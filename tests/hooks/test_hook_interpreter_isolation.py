@@ -287,11 +287,19 @@ def test_the_claude_code_hook_commands_load_nothing_from_the_opened_folder(
             f"{label}, Write",
         )
         assert "pickle.loads" in _context(answer)
-        report = _answer(
+        # A write outside the gate's scope is answered before the matchers
+        # load; one inside it runs every matcher.
+        answer = _answer(
             _run(gate, _write_payload(project), env, project), markers, f"{label}, gate"
         )
-        assert report["orchestrator"] == "conformity-gate"
-        assert report["path"] == str(project / "app.py")
+        assert answer == {}
+        scoped = dict(env, APOTHEM_CONFORMITY_SCOPE=str(project))
+        answer = _answer(
+            _run(gate, _write_payload(project), scoped, project),
+            markers,
+            f"{label}, gate in scope",
+        )
+        assert str(project / "app.py") in str(answer["systemMessage"])
 
 
 # --- the bootstrap stubs ----------------------------------------------------------------
@@ -438,12 +446,13 @@ def test_the_gate_reads_a_non_ascii_payload_as_utf8(
     settings = _install_claude_code()
     project, markers = _plant(tmp_path)
     gate = _handler_argv(settings, "PreToolUse", "Write", "gate.py")
-    env = _env(tmp_path, **encoding_env)
+    env = _env(tmp_path, APOTHEM_CONFORMITY_SCOPE=str(project), **encoding_env)
 
     done = _run(gate, _write_payload(project, _NON_ASCII_NAME), env, project)
 
-    # The write is outside the gate's scope, so the report names the path only.
-    assert _answer(done, markers)["path"] == str(project / _NON_ASCII_NAME)
+    # The write is in scope and has findings, so the answer names the path.
+    answer = _answer(done, markers)
+    assert str(project / _NON_ASCII_NAME) in str(answer["systemMessage"])
 
 
 def test_the_dispatcher_drops_a_byte_order_mark_before_the_payload(
@@ -463,6 +472,7 @@ def test_the_gate_drops_a_byte_order_mark_before_the_payload(tmp_path: Path) -> 
     project, markers = _plant(tmp_path)
     gate = _handler_argv(settings, "PreToolUse", "Write", "gate.py")
 
-    done = _run(gate, _BOM + _write_payload(project), _env(tmp_path), project)
+    env = _env(tmp_path, APOTHEM_CONFORMITY_SCOPE=str(project))
+    done = _run(gate, _BOM + _write_payload(project), env, project)
 
-    assert _answer(done, markers)["path"] == str(project / "app.py")
+    assert str(project / "app.py") in str(_answer(done, markers)["systemMessage"])
