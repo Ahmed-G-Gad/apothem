@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -108,7 +109,7 @@ def test_the_gemini_cli_page_points_new_users_to_antigravity() -> None:
     head = page.split("\n## ", 1)[0]
     assert "legacy" in head.lower()
     assert "/docs/harnesses/antigravity" in head
-    assert "developers.googleblog.com" in head
+    assert re.search(r"\]\(https://developers\.googleblog\.com/", head)
 
 
 def test_the_pin_records_the_vendor_status_and_its_sources() -> None:

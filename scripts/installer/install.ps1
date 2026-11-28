@@ -172,6 +172,9 @@
 #                            automatically (pip) without prompting.
 
 #Requires -Version 5.1
+# AllowDowngrade is read inside Assert-NoDowngrade, which the analyzer's
+# unused-parameter rule cannot see.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'AllowDowngrade')]
 param(
     [switch]$Clean,
     [switch]$Fresh,
