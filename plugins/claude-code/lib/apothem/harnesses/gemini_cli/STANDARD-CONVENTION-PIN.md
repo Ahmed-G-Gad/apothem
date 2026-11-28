@@ -10,9 +10,7 @@
 - Upstream authority: `github.com/google-gemini/gemini-cli` docs read at commit
   `fb972b2f87fe7d5b06d37eac711490162d98de2c` — an immutable pin.
 - Evidence level: official-source-backed for the surfaces below; no vendor-native UI claim is made here.
-- Lifecycle (re-read 2026-11-28): Gemini CLI is a legacy tool, and the
-  registry marks this adapter `legacy` (maintenance only); new users are
-  pointed to the `antigravity` adapter. Google's post "An important update:
+- Lifecycle (re-read 2026-11-28): Google's post "An important update:
   Transitioning Gemini CLI to Antigravity CLI" (2026-05-19,
   <https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/>)
   says Gemini CLI stopped serving Google AI Pro and Ultra plans and free
@@ -27,9 +25,8 @@
   Antigravity for it. The project still ships: the releases page
   (<https://github.com/google-gemini/gemini-cli/releases>, read 2026-11-28)
   lists v0.71.1 (2026-11-24) as the latest release, with nightly and preview
-  builds after it, and the repository is not archived. This adapter therefore
-  stays installable and maintained for those paid and enterprise accounts, and
-  gets no new surfaces.
+  builds after it, and the repository is not archived. So this adapter stays
+  valid for those paid and enterprise accounts.
 
 ## Native Surfaces
 
@@ -112,8 +109,7 @@ Retrieved 2026-10-03 unless marked, at commit `fb972b2f87fe7d5b06d37eac711490162
 
 ## Discovery Targets
 
-- MCP decision (2026-11-28): Apothem does not manage MCP servers for Gemini CLI. It writes no entries into `.gemini/settings.json` or `~/.gemini/settings.json`; users keep their own MCP configuration.
-- Discovery target: mcp_servers by 2027-07-15 — re-review that decision against the vendor's MCP page.
+- Discovery target: mcp_servers by 2027-07-15 — re-review whether Apothem should render the profile's MCP inventory into `.gemini/settings.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 

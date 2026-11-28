@@ -28,12 +28,6 @@ CapabilityStatus = Literal[
 
 HarnessScope = Literal["user", "project"]
 
-# ``active``: a current vendor tool. ``legacy``: the vendor has moved its users
-# to a successor tool but still ships this one for some accounts, so the
-# adapter is kept working (maintenance only, no new surfaces) and its
-# ``lifecycle_note`` names the successor adapter for new users.
-HarnessLifecycle = Literal["active", "legacy"]
-
 REQUIRED_CAPABILITIES: tuple[str, ...] = (
     "commands",
     "skills",
@@ -73,8 +67,6 @@ class HarnessRegistryEntry:
     template_sources: tuple[str, ...] = ()
     capability_status: Mapping[str, CapabilityStatus] = field(default_factory=dict)
     unsupported_rationale: Mapping[str, str] = field(default_factory=dict)
-    lifecycle: HarnessLifecycle = "active"
-    lifecycle_note: str = ""
 
     @property
     def adapter_module(self) -> str:
@@ -376,16 +368,6 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
             statuslines="No Gemini CLI statusline file surface is pinned.",
             output_styles="No Gemini CLI output-style file surface is pinned.",
-        ),
-        # Google moved Gemini CLI's AI Pro, AI Ultra and free individual users
-        # to Antigravity CLI on 2026-06-18; Code Assist Standard and Enterprise
-        # and paid API keys keep it, and releases continue (v0.71.1 on
-        # 2026-11-24). Evidence: the pin's Lifecycle entry (re-read 2026-11-28).
-        lifecycle="legacy",
-        lifecycle_note=(
-            "Gemini CLI serves only Gemini Code Assist Standard and Enterprise "
-            "licenses and paid API keys since 2026-06-18; new users should "
-            "install the antigravity adapter."
         ),
     ),
     HarnessRegistryEntry(
