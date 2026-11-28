@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adapter harness Apothem untuk Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -204,6 +204,30 @@ Skrip ini melaporkan ukuran sumber, `SKILL.md`, dan referensi, ruang sisa
 terhadap anggaran, serta perkiraan jumlah token, dan mencantumkan skill native
 sebagai pembanding. `research-suite`, skill native yang sumbernya tidak
 dipecah, adalah satu-satunya skill yang melebihi batas.
+
+### Nama yang sudah dipakai Claude Code [#names-claude-code-already-uses]
+
+Dua perintah Apothem memakai nama perintah Claude Code: `/plan`, yang di
+Claude Code masuk ke mode rencana, dan `/code-review`, skill bawaan Claude Code
+yang meninjau diff saat ini atau sebuah pull request. Skill di
+`~/.claude/skills/` berjalan menggantikan skill bawaan dengan nama yang sama,
+dan, dalam sesi terminal lokal, menggantikan perintah bawaan dengan nama yang
+sama ([halaman skill](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Jadi setelah `apothem install`, `/plan`
+menjalankan perintah perencanaan Apothem dari spesifikasi sampai desain, dan
+`/code-review` menjalankan tinjauan Apothem satu berkas demi satu berkas.
+Apothem sengaja mempertahankan kedua nama itu: instalasi untuk setiap alat
+lain memakainya, dan panduan serta perintah lain merujuk ke sana.
+
+Versi milik Claude Code sendiri tetap bisa dijangkau:
+
+- Mode rencana: tekan Shift+Tab sampai mode menunjukkan plan, atau mulai
+  Claude Code dengan `claude --permission-mode plan`
+  ([mode izin](https://code.claude.com/docs/en/permission-modes)).
+- Tinjauan diff atau pull request: ketik `/review`. Itu alias dari skill
+  bawaan, dan alias tetap menjalankan skill bawaan.
+
+Plugin tidak terpengaruh. Skill-nya memakai nama plugin (`/apothem:plan`,
+`/apothem:code-review`), sehingga kedua versi dimuat berdampingan.
 
 ## Catatan kompatibilitas
 

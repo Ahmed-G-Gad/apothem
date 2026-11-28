@@ -2,7 +2,7 @@
 title: "متغيّرات بيئة المُثبِّت"
 description: "تحكّم في مُثبِّت السكربت (الوجهة، والمصدر، وإطار العمل، والملف التعريفي، والتحقّق) بمتغيّرات البيئة."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "5481a4a2c68170e0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,6 +28,7 @@ sourceHash: "50b79838c9651500"
 | <bdi>`APOTHEM_REF`</bdi> | مرجع <bdi>Git</bdi> المراد سحبه؛ وغير المضبوط يَحُلّ أحدث وسم <bdi>`vMAJOR.MINOR.PATCH`</bdi> موقَّع، وقيمة الوسم تثبّته، و<bdi>`main`</bdi> يختار الفرع المتحرّك. ويُجهَض التثبيت عند أي مرجع ليس وسمًا، مثل <bdi>`main`</bdi>، ما لم يُضبَط <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi> | غير مضبوط (أحدث وسم موقَّع) |
 | <bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi> | عند ضبطه على <bdi>`1`</bdi> يُخفِّض فشل فحص الوسم في مسار الاستنساخ من إجهاض فادح إلى تحذير، ويسمح بـ <bdi>`APOTHEM_VERIFY=checksum`</bdi>؛ أما مسار <bdi>`release`</bdi> فلا يُخفَّض أبدًا، ولا يتخطّى أي إعداد الفحصَ الذي يتأكّد من أن الوسم الموقَّع هو الوسم المسمّى للإصدار، لكن بما أنه يُمرِّر وسمًا غير موقَّع، أو موقَّعًا بمفتاح آخر، فإن ذلك الفحص لا يحمي إلا الوسوم التي تحمل توقيع مفتاح المشرف | <bdi>`0`</bdi> (يتحقّق، ويرفض عند الفشل) |
 | <bdi>`APOTHEM_VERIFY`</bdi> | <bdi>`auto`</bdi> يستخدم <bdi>`release`</bdi> حين يكون <bdi>`cosign`</bdi> على <bdi>`PATH`</bdi> ولا يكون <bdi>`APOTHEM_HOME`</bdi> نسخة <bdi>git</bdi> مُستنسَخة، و<bdi>`signature`</bdi> فيما عدا ذلك؛ و<bdi>`release`</bdi> يُثبِّت أرشيف المنصّة بعد أن يحمل الوسم توقيع مفتاح المشرف، ويؤكّد <bdi>cosign</bdi> أن سير عمل الإصدار وقّع <bdi>`SHA256SUMS`</bdi> في تشغيل على إيداع الوسم، وتطابق بصمة <bdi>SHA-256</bdi> للأرشيف ما فيه؛ و<bdi>`signature`</bdi> يفحص توقيع <bdi>GPG</bdi> لوسم الإصدار مقابل مفتاح المشرف المثبَّت؛ و<bdi>`checksum`</bdi> يُثبِّت الأرشيف بعد فحص <bdi>SHA-256</bdi> وحده ويحتاج إلى <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>. وضع المجموع الاختباري لا يتحقّق من الإصدار. فملف <bdi>SHA256SUMS</bdi> يأتي من الإصدار نفسه الذي يأتي منه الأرشيف، لذا لا يُثبت التطابق إلا أن التنزيل غير تالف؛ ومن يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين. | <bdi>`auto`</bdi> |
+| <bdi>`APOTHEM_ALLOW_DOWNGRADE`</bdi> | عند ضبطه على <bdi>`1`</bdi> يسمح للمثبّت أو لنص التحديث بنقل <bdi>`APOTHEM_HOME`</bdi> إلى إصدار أقدم من الموجود فيه، كما يفعل <bdi>`--allow-downgrade`</bdi> (<bdi>`-AllowDowngrade`</bdi> على Windows)؛ راجع [الانتقال إلى إصدار أقدم](#moving-to-an-older-release) | <bdi>`0`</bdi> (يُرفض الإصدار الأقدم) |
 | <bdi>`APOTHEM_RELEASE_BASE`</bdi> | قاعدة التنزيل لوضعَي <bdi>`release`</bdi> و<bdi>`checksum`</bdi> | <bdi>`<APOTHEM_REPO>/releases/download`</bdi> |
 | <bdi>`APOTHEM_SOURCE`</bdi> | شجرة مصدر محلية صريحة تُستخدَم بدلًا من الاستنساخ | غير مضبوط (استنساخ) |
 | <bdi>`APOTHEM_HARNESS`</bdi> | إطار العمل ذو نطاق المستخدم المراد تثبيته (<bdi>`antigravity`</bdi>، <bdi>`claude-code`</bdi>، <bdi>`codex`</bdi>، <bdi>`hermes`</bdi>، <bdi>`open-claw`</bdi>، <bdi>`opencode`</bdi>، <bdi>`qwen-code`</bdi>). لا يمرّر المُثبِّت <bdi>`--project`</bdi>، لذا يفشل إطار العمل ذو نطاق المشروع بالرمز <bdi>`project.required`</bdi>؛ ثبِّت تلك الأُطُر بعد ذلك بالأمر <bdi>`apothem install --harness NAME --project PATH`</bdi>. | <bdi>`claude-code`</bdi> |
@@ -195,6 +196,29 @@ sourceHash: "50b79838c9651500"
 دون تغيير. وهو يُجري الفحوص نفسها التي يُجريها التشغيل الفعلي، إلا أنه لا
 يجلب إلى نسخة مُستنسَخة موجودة، ولذلك لا يفحصها بحثًا عن تغييرات على الملفات
 المتتبَّعة، وهو ما يفعله التحديث الفعلي بعد الجلب.
+
+## الانتقال إلى إصدار أقدم [#moving-to-an-older-release]
+
+قبل جلب أي شيء، يقارن المثبّت ونص التحديث وسم الإصدار الذي سيثبّتانه بالإصدار
+المذكور في <bdi>`pyproject.toml`</bdi> لشجرة Apothem في <bdi>`APOTHEM_HOME`</bdi>. إذا كان الوسم أقدم،
+يتوقفان ولا يغيّران شيئًا. للانتقال إلى الإصدار الأقدم عن قصد، مرّر الخيار أو
+اضبط المتغيّر:
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+يؤدي <bdi>`APOTHEM_ALLOW_DOWNGRADE=1`</bdi> الأثر نفسه في جميعها. يقارن الفحص وسوم
+الإصدارات فقط: فلا تُقارن مرجعية مثل <bdi>`main`</bdi>، ولا شجرة <bdi>`APOTHEM_SOURCE`</bdi>، ولا مجلد
+لا يذكر <bdi>`pyproject.toml`</bdi> فيه إصدارًا بسيطًا بصيغة <bdi>`MAJOR.MINOR.PATCH`</bdi>. لا يتأثر
+[<bdi>`apothem rollback`</bdi>](/docs/cli-reference/rollback): فهو يعيد إطار العمل إلى
+حالته قبل تثبيت مسجَّل، من النسخة الاحتياطية التي أخذها ذلك التثبيت، ولا ينقل
+شجرة المصدر إلى إصدار آخر.
 
 ## نموذج الثقة
 

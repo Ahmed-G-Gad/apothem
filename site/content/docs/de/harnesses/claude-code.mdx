@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem-Harness-Adapter für Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -223,6 +223,33 @@ Es meldet die Größen von Quelle, `SKILL.md` und Referenzen, den Spielraum bis
 zum Budget und eine geschätzte Tokenzahl, und es listet die nativen Skills zum
 Vergleich auf. `research-suite`, ein nativer Skill, dessen Quelle nicht
 aufgeteilt wird, ist der einzige Skill über der Obergrenze.
+
+### Namen, die Claude Code bereits verwendet [#names-claude-code-already-uses]
+
+Zwei Apothem-Befehle tragen den Namen eines Claude-Code-Befehls: `/plan`,
+das in Claude Code den Plan-Modus startet, und `/code-review`, ein mit Claude
+Code ausgelieferter Skill, der den aktuellen Diff oder einen Pull Request
+prüft. Ein Skill in `~/.claude/skills/` läuft anstelle eines mitgelieferten
+Skills gleichen Namens und, in einer lokalen Terminalsitzung, anstelle eines
+eingebauten Befehls gleichen Namens ([Skills-Seite](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Nach
+`apothem install` führt `/plan` daher die Apothem-Planungsbefehle von der
+Spezifikation bis zum Design aus und `/code-review` die Apothem-Prüfung Datei
+für Datei. Apothem behält beide Namen bewusst: Die Installation für jedes
+andere Tool verwendet sie, und die Anleitungen und die anderen Befehle
+verweisen darauf.
+
+Die eigenen Versionen von Claude Code bleiben erreichbar:
+
+- Plan-Modus: Drücken Sie Umschalt+Tab, bis der Modus plan anzeigt, oder
+  starten Sie Claude Code mit `claude --permission-mode plan`
+  ([Berechtigungsmodi](https://code.claude.com/docs/en/permission-modes)).
+- Die Prüfung eines Diffs oder Pull Requests: Geben Sie `/review` ein. Es ist
+  ein Alias des mitgelieferten Skills, und ein Alias führt weiterhin den
+  mitgelieferten Skill aus.
+
+Das Plugin ist nicht betroffen. Seine Skills tragen den Plugin-Namen
+(`/apothem:plan`, `/apothem:code-review`), sodass beide Versionen
+nebeneinander geladen werden.
 
 ## Kompatibilitätshinweise
 

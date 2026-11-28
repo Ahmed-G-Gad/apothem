@@ -1,15 +1,28 @@
 ---
 title: "Gemini CLI"
-description: "适用于 Gemini CLI（GA）的 Apothem 工具适配器。"
+description: "适用于 Gemini CLI 的 Apothem 适配器（旧版；新用户请选择 Antigravity）。"
 machineTranslated: true
-sourceHash: "4b2afa3f4a237f9c"
+sourceHash: "d7d509c46fab4a3f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 - **厂商：** Google
 - **安装名称：** `gemini-cli`
-- **状态：** GA
+- **状态：** 旧版（仅维护）
 - **原生配置：** 项目本地的 `GEMINI.md` 和 `.gemini/`
+
+**旧版适配器。** Google 于 2026-06-18 停止向免费账号以及 Pro 和 Ultra
+个人订阅提供 Gemini CLI，并将这些用户迁移到 Antigravity CLI
+（[Google Developers Blog，2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)）。
+Gemini Code Assist Standard 或 Enterprise 账号以及付费的 Gemini API 密钥仍可
+使用 Gemini CLI，Google 也仍在发布它的新版本（[发布](https://github.com/google-gemini/gemini-cli/releases)，读取于
+2026-11-28）。Apothem 为这些账号保留此适配器的可安装性并修复其缺陷，但不再为它
+添加新功能。如果你刚开始使用 Apothem，或使用免费账号、Pro 或 Ultra 个人订阅，
+请改为安装 [Antigravity 适配器](/docs/harnesses/antigravity)：
+
+```bash
+apothem install --harness antigravity
+```
 
 ## 安装
 

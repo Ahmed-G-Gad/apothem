@@ -2,7 +2,7 @@
 title: "Instalasi"
 description: "Ikhtisar instalasi Apothem — delapan kanal instalasi, masing-masing dengan prasyaratnya, satu perintah siap-salin, dan langkah verifikasi: plugin Claude Code, shim npm, pemasang satu langkah, ekstensi keluarga VS Code, tiga ekstensi bootstrap baris perintah, dan mesin langsung."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "74ae8b3f64f6da02"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -243,6 +243,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Sebelum pemasangan, mencadangkan dan menghapus empat folder di direktori home Anda yang dicantumkan [`apothem install`](/docs/cli-reference/install#blast-radius-preview), termasuk `~/.claude` dan `~/.agents`, apa pun harness yang Anda pasang, lalu memasang dari awal. Pemasang meneruskannya ke mesin sebagai `apothem install --clean`, yang bertanya sebelum setiap penghapusan, menyimpan cadangan di bawah `~/.apothem/backups`, dan menulis kembali profil Anda. |
 | `--dry-run` | `-DryRun` | Mengambil dan memeriksa rilis di folder sementara dan menunjukkan apa yang akan diubah pemasangan, tanpa mengubah apa pun (lihat [Model kepercayaan](#model-kepercayaan)). |
 | `--yes` | `-Yes` | Tidak bertanya sebelum setiap penghapusan oleh `--clean`. Juga mengizinkan penggantian isi `APOTHEM_HOME` yang menurut [Model kepercayaan](#model-kepercayaan) memerlukan `--yes`. Juga memasang prasyarat Python yang belum ada (`click`, `rich`) dengan pip tanpa bertanya, seperti yang dilakukan `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `--allow-downgrade` | `-AllowDowngrade` | Memasang rilis yang lebih lama daripada yang ada di `APOTHEM_HOME`, yang bila tidak akan ditolak; `APOTHEM_ALLOW_DOWNGRADE=1` berlaku sama. Lihat [Pindah ke rilis yang lebih lama](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
 | `-h`, `--help` | tidak ada | Mencetak flag dan model kepercayaan, lalu keluar. |
 
 ### Model kepercayaan

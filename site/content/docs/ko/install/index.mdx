@@ -2,7 +2,7 @@
 title: "설치"
 description: "Apothem 설치 개요 — 여덟 개의 설치 채널과 각 채널의 사전 요건, 복사해서 바로 쓸 수 있는 명령 하나, 검증 단계: Claude Code 플러그인, npm 심, 원샷 설치 프로그램, VS Code 계열 확장, 세 개의 명령줄 부트스트랩 확장, 직접 엔진."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "74ae8b3f64f6da02"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -214,6 +214,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | 설치 전에, 어떤 하니스를 설치하든 [`apothem install`](/docs/cli-reference/install#blast-radius-preview)이 나열하는 홈 디렉터리의 네 폴더(`~/.claude`와 `~/.agents` 포함)를 백업한 뒤 제거하고 새로 설치합니다. 설치 프로그램은 이를 `apothem install --clean`으로 엔진에 넘기며, 엔진은 제거할 때마다 묻고, 백업을 `~/.apothem/backups` 아래에 두고, 프로필을 다시 씁니다. |
 | `--dry-run` | `-DryRun` | 임시 폴더에서 릴리스를 가져와 확인하고, 아무것도 바꾸지 않은 채 설치가 무엇을 바꿀지 보여 줍니다([신뢰 모델](#신뢰-모델) 참조). |
 | `--yes` | `-Yes` | `--clean`이 제거할 때마다 묻지 않습니다. 또한 [신뢰 모델](#신뢰-모델)에서 `--yes`가 필요하다고 하는 `APOTHEM_HOME` 내용의 교체도 허용합니다. 또한 `APOTHEM_AUTO_INSTALL_DEPS=1`처럼, 누락된 Python 필수 패키지(`click`, `rich`)를 묻지 않고 pip로 설치합니다. |
+| `--allow-downgrade` | `-AllowDowngrade` | `APOTHEM_HOME`에 있는 것보다 오래된 릴리스를 설치합니다. 지정하지 않으면 거부됩니다. `APOTHEM_ALLOW_DOWNGRADE=1`도 같은 효과입니다. [이전 릴리스로 옮기기](/docs/how-to/installer-environment-variables#moving-to-an-older-release) 참고. |
 | `-h`, `--help` | 없음 | 플래그와 신뢰 모델을 출력한 뒤 종료합니다. |
 
 ### 신뢰 모델

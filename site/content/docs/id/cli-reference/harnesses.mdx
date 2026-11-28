@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "Referensi CLI untuk grup perintah apothem harnesses."
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,10 @@ apothem harnesses show NAME
 
 Mencantumkan semua adapter harness yang terdaftar.
 
+Setiap baris JSON memuat `lifecycle`, `active` atau `legacy`. Di bawah tabel,
+keluaran teks menambahkan satu baris untuk setiap adaptor lama berisi status
+dari vendor dan adaptor yang sebaiknya dipilih pengguna baru.
+
 | Opsi | Deskripsi |
 |---|---|
 | `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
@@ -40,6 +44,10 @@ Mencantumkan semua adapter harness yang terdaftar.
 Menampilkan detail untuk adapter harness tertentu. `NAME` adalah pengidentifikasi
 harness dalam kebab-case; jalankan `apothem harnesses list` untuk melihat
 pengidentifikasi yang tersedia.
+
+Keluaran JSON memuat `lifecycle` dan `successor` (adaptor yang sebaiknya
+dipilih, atau `null`); keluaran teks menambahkan baris Status untuk adaptor
+lama.
 
 | Opsi | Deskripsi |
 |---|---|

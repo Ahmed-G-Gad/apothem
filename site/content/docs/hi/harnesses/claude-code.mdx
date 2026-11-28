@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code (GA) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -193,6 +193,31 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 संख्या रिपोर्ट करता है, और तुलना के लिए नेटिव स्किल सूचीबद्ध करता है।
 `research-suite`, एक नेटिव स्किल जिसका स्रोत विभाजित नहीं होता, सीमा से ऊपर वाला
 एकमात्र स्किल है।
+
+### वे नाम जो Claude Code पहले से उपयोग करता है [#names-claude-code-already-uses]
+
+Apothem के दो कमांड का नाम Claude Code के एक कमांड जैसा है: `/plan`, जो
+Claude Code में प्लान मोड शुरू करता है, और `/code-review`, Claude Code के साथ
+आने वाली एक स्किल जो मौजूदा diff या किसी pull request की समीक्षा करती है।
+`~/.claude/skills/` में रखी स्किल उसी नाम की बंडल स्किल की जगह चलती है, और
+लोकल टर्मिनल सत्र में उसी नाम के बिल्ट-इन कमांड की जगह चलती है
+([स्किल पेज](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name))। इसलिए `apothem install` के बाद `/plan` स्पेसिफ़िकेशन
+से डिज़ाइन तक Apothem के प्लानिंग कमांड चलाता है और `/code-review` एक-एक फ़ाइल
+की Apothem समीक्षा चलाता है। Apothem दोनों नाम जान-बूझकर रखता है: बाकी हर टूल
+का इंस्टॉल इन्हीं नामों का उपयोग करता है, और गाइड तथा दूसरे कमांड इन्हीं का
+हवाला देते हैं।
+
+Claude Code के अपने संस्करण अब भी उपलब्ध हैं:
+
+- प्लान मोड: Shift+Tab तब तक दबाएँ जब तक मोड plan न दिखाए, या Claude Code को
+  `claude --permission-mode plan` से शुरू करें
+  ([अनुमति मोड](https://code.claude.com/docs/en/permission-modes))।
+- किसी diff या pull request की समीक्षा: `/review` टाइप करें। यह बंडल स्किल का
+  उपनाम है, और उपनाम अब भी बंडल स्किल ही चलाता है।
+
+प्लगइन पर इसका असर नहीं पड़ता। उसकी स्किल पर प्लगइन का नाम लगा होता है
+(`/apothem:plan`, `/apothem:code-review`), इसलिए दोनों संस्करण साथ-साथ लोड होते
+हैं।
 
 ## संगतता टिप्पणियाँ
 

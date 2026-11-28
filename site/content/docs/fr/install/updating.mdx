@@ -2,7 +2,7 @@
 title: "Mise à jour"
 description: "Mettre à jour Apothem et les adaptateurs d'environnement."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "f60d7d26797b0dae"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -78,6 +78,14 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Le script de mise à jour et l'installateur refusent une version plus
+ancienne que celle de `APOTHEM_HOME` sauf si vous passez `--allow-downgrade`
+(`-AllowDowngrade` sous Windows) ou définissez `APOTHEM_ALLOW_DOWNGRADE=1` ;
+ils s'arrêtent avant de récupérer quoi que ce soit (voir
+[Revenir à une version plus ancienne](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+`apothem rollback` restaure toujours les fichiers de harness précédents,
+quelle que soit la version.
 
 Le script de mise à jour déplace l'arborescence source dans `APOTHEM_HOME` (par
 défaut `~/.apothem`) vers `APOTHEM_REF` — non définie, il résout la dernière

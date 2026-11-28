@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -180,6 +180,29 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 이 스크립트는 소스, `SKILL.md`, 참조 파일의 크기, 예산까지의 여유분, 추정 토큰
 수를 보고하며, 비교를 위해 네이티브 스킬을 나열합니다. 소스가 분할되지 않는
 네이티브 스킬인 `research-suite`가 상한을 넘는 유일한 스킬입니다.
+
+### Claude Code가 이미 쓰는 이름 [#names-claude-code-already-uses]
+
+Apothem 명령 두 개는 Claude Code 명령과 이름이 같습니다. Claude Code에서
+플랜 모드로 들어가는 `/plan`과, Claude Code에 포함되어 현재 diff나 pull
+request를 검토하는 스킬 `/code-review`입니다. `~/.claude/skills/`에 있는
+스킬은 같은 이름의 번들 스킬 대신 실행되고, 로컬 터미널 세션에서는 같은 이름의
+내장 명령 대신 실행됩니다([스킬 페이지](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). 그래서 `apothem install`
+이후 `/plan`은 사양부터 설계까지 Apothem 계획 명령을 실행하고, `/code-review`는
+파일 하나씩 Apothem 검토를 실행합니다. Apothem은 두 이름을 의도적으로
+유지합니다. 다른 모든 도구용 설치가 이 이름을 쓰고, 가이드와 다른 명령도 이
+이름을 가리키기 때문입니다.
+
+Claude Code 자체 버전은 계속 쓸 수 있습니다.
+
+- 플랜 모드: 모드가 plan으로 표시될 때까지 Shift+Tab을 누르거나,
+  `claude --permission-mode plan`으로 Claude Code를 시작합니다
+  ([권한 모드](https://code.claude.com/docs/en/permission-modes)).
+- diff나 pull request 검토: `/review`를 입력합니다. 번들 스킬의 별칭이며,
+  별칭은 여전히 번들 스킬을 실행합니다.
+
+플러그인은 영향을 받지 않습니다. 플러그인 스킬에는 플러그인 이름이 붙으므로
+(`/apothem:plan`, `/apothem:code-review`) 두 버전이 나란히 로드됩니다.
 
 ## 호환성 참고 사항
 

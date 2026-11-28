@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptateur d'environnement Apothem pour Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -205,6 +205,32 @@ Il indique les tailles de la source, de `SKILL.md` et des références, la marge
 restante par rapport au budget et une estimation du nombre de jetons, et liste
 les skills natifs à titre de comparaison. `research-suite`, un skill natif dont
 la source n'est pas scindée, est le seul skill au-dessus du plafond.
+
+### Noms que Claude Code utilise déjà [#names-claude-code-already-uses]
+
+Deux commandes Apothem portent le nom d'une commande Claude Code : `/plan`,
+qui dans Claude Code passe en mode plan, et `/code-review`, une skill fournie
+avec Claude Code qui relit le diff en cours ou une pull request. Une skill
+placée dans `~/.claude/skills/` s'exécute à la place d'une skill fournie du
+même nom et, dans une session de terminal locale, à la place d'une commande
+intégrée du même nom ([page des skills](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Après `apothem install`,
+`/plan` lance donc les commandes de planification d'Apothem, de la
+spécification à la conception, et `/code-review` lance la revue Apothem fichier
+par fichier. Apothem garde ces deux noms à dessein : l'installation de chacun
+des autres outils les utilise, et les guides et les autres commandes y
+renvoient.
+
+Les versions propres à Claude Code restent accessibles :
+
+- Mode plan : appuyez sur Maj+Tab jusqu'à ce que le mode indique plan, ou
+  lancez Claude Code avec `claude --permission-mode plan`
+  ([modes d'autorisation](https://code.claude.com/docs/en/permission-modes)).
+- La revue d'un diff ou d'une pull request : tapez `/review`. C'est un alias de
+  la skill fournie, et un alias lance toujours la skill fournie.
+
+Le plugin n'est pas concerné. Ses skills portent le nom du plugin
+(`/apothem:plan`, `/apothem:code-review`), si bien que les deux versions se
+chargent côte à côte.
 
 ## Notes de compatibilité
 

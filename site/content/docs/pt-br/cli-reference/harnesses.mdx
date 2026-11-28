@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "Referência da CLI para o grupo de comandos apothem harnesses."
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,10 @@ apothem harnesses show NAME
 
 Lista todos os adaptadores de harness registrados.
 
+Cada linha JSON traz `lifecycle`, `active` ou `legacy`. Abaixo da tabela, a
+saída em texto acrescenta uma linha por adaptador legado com a situação no
+fornecedor e o adaptador que novos usuários devem escolher no lugar.
+
 | Opção | Descrição |
 |---|---|
 | `--quiet`, `-q` | Suprime a saída informativa; apenas erros são emitidos. |
@@ -40,6 +44,10 @@ Lista todos os adaptadores de harness registrados.
 Mostra os detalhes de um adaptador de harness específico. `NAME` é o
 identificador do harness em kebab-case; execute `apothem harnesses list` para
 ver os identificadores disponíveis.
+
+A saída JSON traz `lifecycle` e `successor` (o adaptador a escolher no lugar,
+ou `null`); a saída em texto acrescenta uma linha de status para um adaptador
+legado.
 
 | Opção | Descrição |
 |---|---|

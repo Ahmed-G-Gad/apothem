@@ -2,7 +2,7 @@
 title: "インストーラーの環境変数"
 description: "環境変数でスクリプトインストーラー（インストール先、ソース、ハーネス、プロファイル、検証）を制御します。"
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "5481a4a2c68170e0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -23,6 +23,7 @@ sourceHash: "50b79838c9651500"
 | `APOTHEM_REF` | チェックアウトする Git ref。未設定の場合は、最新の署名付き `vMAJOR.MINOR.PATCH` タグを解決します。タグの値を指定するとそのタグに固定され、`main` は移動するブランチを選びます。`main` のような、タグではない ref は、`APOTHEM_ALLOW_UNVERIFIED=1` が設定されていない限り中止します。 | 未設定（最新の署名付きタグ） |
 | `APOTHEM_ALLOW_UNVERIFIED` | `1` に設定すると、クローン経路でのタグチェックの失敗を、致命的な中断から警告へ格下げし、`APOTHEM_VERIFY=checksum` を許可します。`release` 経路は決して格下げされず、署名付きタグがそのリリース用に名付けられたものであることのチェックは、どの設定でもスキップされません。ただし、この設定は署名のないタグや別の鍵で署名されたタグを通してしまうため、そのチェックが保護するのはメンテナー鍵の署名を持つタグだけです | `0`（検証する、フェイルクローズ） |
 | `APOTHEM_VERIFY` | `auto` は、`cosign` が `PATH` 上にあり、`APOTHEM_HOME` が git クローンでない場合は `release` を、それ以外の場合は `signature` を使います。`release` は、タグがメンテナー鍵の署名を持ち、リリースワークフローがタグのコミット上の実行で `SHA256SUMS` に署名したことを cosign が確認し、アーカイブの SHA-256 がそれと一致した後で、プラットフォーム用アーカイブをインストールします。`signature` は、リリースタグの GPG 署名を、固定されたメンテナー鍵と照合します。`checksum` は、SHA-256 チェックだけでアーカイブをインストールし、`APOTHEM_ALLOW_UNVERIFIED=1` を必要とします。チェックサムモードはリリースを検証しません。SHA256SUMS はアーカイブと同じリリースから取得されるため、一致してもダウンロードが破損していないことしか示せません。リリースのファイルを変更できる人は、その両方を変更できます。 | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | `1` にすると、`--allow-downgrade`（Windows では `-AllowDowngrade`）と同様に、インストーラーまたは更新スクリプトが `APOTHEM_HOME` を現在より古いリリースに移行できるようにします。[古いリリースへの移行](#moving-to-an-older-release) を参照 | `0`（古いリリースは拒否） |
 | `APOTHEM_RELEASE_BASE` | `release` モードと `checksum` モードのダウンロード基点 | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | クローンの代わりに使う、明示的なローカルソースツリー | 未設定（クローン） |
 | `APOTHEM_HARNESS` | インストールするユーザースコープのハーネス（`antigravity`、`claude-code`、`codex`、`hermes`、`open-claw`、`opencode`、`qwen-code`）。インストーラーは `--project` を渡さないため、プロジェクトスコープのハーネスは `project.required` で失敗します。それらは後から `apothem install --harness NAME --project PATH` でインストールしてください。 | `claude-code` |
@@ -105,6 +106,30 @@ Windows では、警告は `install.ps1` と `update.ps1` から出ます。`ins
 いずれかのステップが失敗した場合や、Ctrl+C または終了シグナルで実行が停止した場合、以前のインストールは変更されないまま元に戻されます。強制終了や電源断によって、次の取得型インストールが報告するフォルダーが `APOTHEM_HOME` の隣に残ることがあります。
 `--dry-run`（Windows では `-DryRun`）は一時フォルダーでチェックを行い、`APOTHEM_HOME` を変更しません。
 実際の実行と同じチェックを行いますが、既存のクローンへの fetch は行わないため、実際の更新が fetch の後に行う、追跡対象ファイルへの変更のチェックは行いません。
+
+## 古いリリースへの移行 [#moving-to-an-older-release]
+
+インストーラーと更新スクリプトは、何かを取得する前に、インストールしようとしている
+リリースタグを `APOTHEM_HOME` にある Apothem ツリーの `pyproject.toml` の
+バージョンと比較します。タグの方が古い場合は停止し、何も変更しません。意図して
+古いリリースに移行するには、フラグを渡すか変数を設定します。
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` はどのスクリプトでも同じ効果があります。この
+チェックはリリースタグだけを比較します。`main` のような ref、`APOTHEM_SOURCE` の
+ツリー、`pyproject.toml` に単純な `MAJOR.MINOR.PATCH` のバージョンがない
+フォルダーは比較しません。[`apothem rollback`](/docs/cli-reference/rollback) は
+影響を受けません。記録されたインストールの前の状態に、そのインストールが作成した
+バックアップからハーネスを戻すもので、ソースツリーを別のリリースに移すものでは
+ありません。
 
 ## 信頼モデル
 

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptador de harness do Apothem para o Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -209,6 +209,32 @@ Ele informa os tamanhos da origem, do `SKILL.md` e das referências, a folga at�
 e uma contagem estimada de tokens, e lista as skills nativas para comparação.
 `research-suite`, uma skill nativa cuja origem não é dividida, é a única skill
 acima do limite.
+
+### Nomes que o Claude Code já usa [#names-claude-code-already-uses]
+
+Dois comandos do Apothem têm o nome de um comando do Claude Code: `/plan`,
+que no Claude Code entra no modo de plano, e `/code-review`, uma skill que vem
+com o Claude Code e revisa o diff atual ou um pull request. Uma skill em
+`~/.claude/skills/` é executada no lugar de uma skill incluída com o mesmo
+nome e, em uma sessão de terminal local, no lugar de um comando integrado com
+o mesmo nome ([página de skills](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Por isso, depois de
+`apothem install`, `/plan` executa os comandos de planejamento do Apothem da
+especificação ao design, e `/code-review` executa a revisão do Apothem um
+arquivo por vez. O Apothem mantém os dois nomes de propósito: a instalação de
+cada uma das outras ferramentas os usa, e os guias e os outros comandos se
+referem a eles.
+
+As versões do próprio Claude Code continuam ao seu alcance:
+
+- Modo de plano: pressione Shift+Tab até o modo indicar plan, ou inicie o
+  Claude Code com `claude --permission-mode plan`
+  ([modos de permissão](https://code.claude.com/docs/en/permission-modes)).
+- A revisão de um diff ou de um pull request: digite `/review`. É um alias da
+  skill incluída, e um alias continua executando a skill incluída.
+
+O plugin não é afetado. As skills dele levam o nome do plugin
+(`/apothem:plan`, `/apothem:code-review`), então as duas versões são
+carregadas lado a lado.
 
 ## Notas de compatibilidade
 

@@ -2,7 +2,7 @@
 title: "अपडेट करना"
 description: "Apothem और हार्नेस अडैप्टर अपडेट करें।"
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "f60d7d26797b0dae"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -71,6 +71,14 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+जब तक आप `--allow-downgrade` (Windows पर `-AllowDowngrade`) न दें या
+`APOTHEM_ALLOW_DOWNGRADE=1` सेट न करें, अपडेट स्क्रिप्ट और इंस्टॉलर
+`APOTHEM_HOME` में मौजूद रिलीज़ से पुरानी रिलीज़ अस्वीकार करते हैं; वे कुछ भी
+लाने से पहले रुक जाते हैं (देखें
+[पुरानी रिलीज़ पर जाना](/docs/how-to/installer-environment-variables#moving-to-an-older-release))।
+`apothem rollback` रिलीज़ चाहे जो हो, पहले की हार्नेस फ़ाइलें बहाल करता रहता
+है।
 
 अपडेट स्क्रिप्ट `APOTHEM_HOME` (डिफ़ॉल्ट `~/.apothem`) पर स्रोत ट्री को
 `APOTHEM_REF` पर ले जाती है — अनसेट होने पर नवीनतम हस्ताक्षरित

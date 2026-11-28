@@ -2,7 +2,7 @@
 title: "Variáveis de ambiente do instalador"
 description: "Controle o instalador por script (destino, origem, harness, perfil, verificação) com variáveis de ambiente."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "5481a4a2c68170e0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,7 @@ variáveis de ambiente antes de executá-lo.
 | `APOTHEM_REF` | Ref do Git para fazer checkout; sem definir, resolve a tag `vMAJOR.MINOR.PATCH` assinada mais recente, um valor de tag a fixa, `main` seleciona a branch móvel. Uma ref que não seja tag, como `main`, aborta a operação, a menos que `APOTHEM_ALLOW_UNVERIFIED=1` esteja definido. | não definida (tag assinada mais recente) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Quando definida como `1`, rebaixa uma falha na verificação da tag no caminho do clone, de um aborto fatal para um aviso, e permite `APOTHEM_VERIFY=checksum`; o caminho `release` nunca rebaixa, e nenhuma configuração pula a verificação de que a tag assinada é a nomeada para o lançamento, mas, como ela deixa passar uma tag não assinada ou assinada por outra chave, essa verificação protege apenas as tags que trazem a assinatura da chave do mantenedor | `0` (verifica; na falha, bloqueia) |
 | `APOTHEM_VERIFY` | `auto` usa `release` quando `cosign` está no `PATH` e `APOTHEM_HOME` não é um clone git, e `signature` caso contrário; `release` instala o arquivo da plataforma depois que a tag traz a assinatura da chave do mantenedor, o cosign confirma que o workflow de lançamento assinou o `SHA256SUMS` em uma execução no commit da tag e o SHA-256 do arquivo corresponde a ele; `signature` verifica a assinatura GPG da tag de lançamento com a chave fixada do mantenedor; `checksum` instala o arquivo apenas com a verificação do SHA-256 e precisa de `APOTHEM_ALLOW_UNVERIFIED=1`. O modo checksum não verifica o lançamento. O SHA256SUMS vem do mesmo lançamento que o arquivo, então uma correspondência só mostra que o download não está danificado; quem puder alterar os arquivos do lançamento pode alterar os dois. | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | Permite que o instalador ou o script de atualização levem `APOTHEM_HOME` para uma versão mais antiga do que a que ele contém quando definido como `1`, como faz `--allow-downgrade` (`-AllowDowngrade` no Windows); veja [Voltar para uma versão mais antiga](#moving-to-an-older-release) | `0` (uma versão mais antiga é recusada) |
 | `APOTHEM_RELEASE_BASE` | Base de download para os modos `release` e `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Árvore de código-fonte local explícita a usar em vez de clonar | não definida (clona) |
 | `APOTHEM_HARNESS` | Harness de escopo de usuário a instalar (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). O instalador não passa `--project`, então um harness de escopo de projeto falha com `project.required`; instale-os depois com `apothem install --harness NAME --project PATH`. | `claude-code` |
@@ -200,6 +201,31 @@ verificações em uma pasta temporária e deixa `APOTHEM_HOME` inalterado. Ele f
 as mesmas verificações que uma execução real, exceto que não faz fetch em um
 clone existente e, portanto, não o verifica quanto a alterações em arquivos
 rastreados, o que uma atualização real faz depois do fetch.
+
+## Voltar para uma versão mais antiga [#moving-to-an-older-release]
+
+Antes de baixar qualquer coisa, o instalador e o script de atualização
+comparam a tag de versão que vão instalar com a versão no `pyproject.toml` da
+árvore do Apothem em `APOTHEM_HOME`. Quando a tag é mais antiga, eles param e
+não alteram nada. Para voltar à versão mais antiga de propósito, passe o flag
+ou defina a variável:
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` faz o mesmo em todos eles. A verificação compara
+apenas tags de versão: uma referência como `main`, uma árvore de
+`APOTHEM_SOURCE` e uma pasta cujo `pyproject.toml` não indica uma versão
+`MAJOR.MINOR.PATCH` simples não são comparadas.
+[`apothem rollback`](/docs/cli-reference/rollback) não é afetado: ele devolve
+um harness ao estado anterior a uma instalação registrada, a partir do backup
+que essa instalação guardou, e não muda a árvore de código para outra versão.
 
 ## Modelo de confiança
 

@@ -1,15 +1,31 @@
 ---
 title: "Gemini CLI"
-description: "Apothem-Harness-Adapter für Gemini CLI (GA)."
+description: "Apothem-Harness-Adapter für Gemini CLI (veraltet; neue Nutzer wählen Antigravity)."
 machineTranslated: true
-sourceHash: "4b2afa3f4a237f9c"
+sourceHash: "d7d509c46fab4a3f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 - **Anbieter:** Google
 - **Installationsname:** `gemini-cli`
-- **Status:** GA
+- **Status:** Veraltet (nur Wartung)
 - **Native Konfiguration:** projektlokale `GEMINI.md` und `.gemini/`
+
+**Veralteter Adapter.** Google hat Gemini CLI am 2026-06-18 für kostenlose
+Konten und die Pro- und Ultra-Einzelabos eingestellt und diese Nutzer zu
+Antigravity CLI verschoben
+([Google Developers Blog, 2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+Konten mit Gemini Code Assist Standard oder Enterprise und kostenpflichtige
+Gemini-API-Schlüssel behalten Gemini CLI, und Google veröffentlicht weiterhin
+Releases davon ([Releases](https://github.com/google-gemini/gemini-cli/releases), gelesen am 2026-11-28). Apothem hält
+diesen Adapter für diese Konten installierbar und behebt seine Fehler, fügt
+ihm aber keine neuen Funktionen hinzu. Wenn Sie neu bei Apothem sind oder ein
+kostenloses Konto oder ein Pro- oder Ultra-Einzelabo nutzen, installieren Sie
+stattdessen den [Antigravity-Adapter](/docs/harnesses/antigravity):
+
+```bash
+apothem install --harness antigravity
+```
 
 ## Installation
 

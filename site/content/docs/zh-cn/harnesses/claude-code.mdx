@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -76,6 +76,27 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 ```
 
 它会报告源文件、`SKILL.md` 和参考文件的大小、距离预算的余量以及估算的令牌数，并列出原生技能以供比较。`research-suite` 是一个源文件未被拆分的原生技能，它是唯一超过上限的技能。
+
+### Claude Code 已在使用的名称 [#names-claude-code-already-uses]
+
+有两个 Apothem 命令与 Claude Code 的命令同名：`/plan`，在 Claude Code
+中用于进入计划模式；以及 `/code-review`，这是 Claude Code 自带的技能，用于审查
+当前 diff 或 pull request。位于 `~/.claude/skills/` 的技能会代替同名的内置技能
+运行，并且在本地终端会话中会代替同名的内置命令运行
+（[技能页面](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)）。因此在 `apothem install` 之后，`/plan` 运行 Apothem
+从规格到设计的规划命令，`/code-review` 运行 Apothem 逐个文件的审查。Apothem
+有意保留这两个名称：其他每个工具的安装都使用它们，指南和其他命令也引用它们。
+
+Claude Code 自己的版本仍然可以使用：
+
+- 计划模式：按 Shift+Tab 直到模式显示为 plan，或用
+  `claude --permission-mode plan` 启动 Claude Code
+  （[权限模式](https://code.claude.com/docs/en/permission-modes)）。
+- 审查 diff 或 pull request：输入 `/review`。它是内置技能的别名，别名仍然运行
+  内置技能。
+
+插件不受影响。插件的技能带有插件名（`/apothem:plan`、`/apothem:code-review`），
+因此两个版本会并排加载。
 
 ## 兼容性说明
 

@@ -2,7 +2,7 @@
 title: "Обновление"
 description: "Обновление Apothem и адаптеров окружений."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "f60d7d26797b0dae"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -76,6 +76,14 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Скрипт обновления и установщик отклоняют выпуск старше того, что в
+`APOTHEM_HOME`, если вы не передали `--allow-downgrade` (`-AllowDowngrade` в
+Windows) и не задали `APOTHEM_ALLOW_DOWNGRADE=1`; они останавливаются до
+какой-либо загрузки (см.
+[Переход на более старый выпуск](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+`apothem rollback` по-прежнему восстанавливает прежние файлы harness
+независимо от выпуска.
 
 Скрипт обновления переводит дерево исходного кода в `APOTHEM_HOME` (по умолчанию
 `~/.apothem`) на `APOTHEM_REF`. Если значение не задано, выбирается последний

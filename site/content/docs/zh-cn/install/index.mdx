@@ -2,7 +2,7 @@
 title: "安装"
 description: "Apothem 安装概览——八条安装渠道，每条都附有其前置条件、一条可直接复制的命令和一个验证步骤：Claude Code 插件、npm 垫片、一键安装器、VS Code 系扩展、三个命令行引导扩展，以及直接引擎。"
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "74ae8b3f64f6da02"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -129,6 +129,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | 安装之前，无论你安装哪个工具，都会备份并移除 [`apothem install`](/docs/cli-reference/install#blast-radius-preview) 列出的你主目录中的四个文件夹（其中包括 `~/.claude` 和 `~/.agents`），然后全新安装。安装器把它作为 `apothem install --clean` 传给引擎；引擎在每次移除前询问，把备份保存在 `~/.apothem/backups` 下，并写回你的配置档案。 |
 | `--dry-run` | `-DryRun` | 在临时文件夹中获取并检查发布，显示安装会改变什么，而不做任何改变（参见[信任模型](#信任模型)）。 |
 | `--yes` | `-Yes` | 在 `--clean` 的每次移除之前不再询问。还允许替换 `APOTHEM_HOME` 中[信任模型](#信任模型)列为需要 `--yes` 的内容。还会像 `APOTHEM_AUTO_INSTALL_DEPS=1` 一样，不经询问就用 pip 安装缺少的 Python 前置依赖（`click`、`rich`）。 |
+| `--allow-downgrade` | `-AllowDowngrade` | 安装比 `APOTHEM_HOME` 中更旧的发行版，否则会被拒绝；`APOTHEM_ALLOW_DOWNGRADE=1` 效果相同。参见[换到更旧的发行版](/docs/how-to/installer-environment-variables#moving-to-an-older-release)。 |
 | `-h`, `--help` | 无 | 打印参数和信任模型，然后退出。 |
 
 ### 信任模型

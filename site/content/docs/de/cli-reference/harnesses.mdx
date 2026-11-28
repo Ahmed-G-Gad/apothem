@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "CLI-Referenz für die Befehlsgruppe apothem harnesses."
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,11 @@ apothem harnesses show NAME
 
 Listet alle registrierten Harness-Adapter auf.
 
+Jede JSON-Zeile enthält `lifecycle`, `active` oder `legacy`. Unter der
+Tabelle fügt die Klartextausgabe für jeden veralteten Adapter eine Zeile mit
+dem Status beim Anbieter und dem Adapter hinzu, den neue Nutzer stattdessen
+wählen sollten.
+
 | Option | Beschreibung |
 |---|---|
 | `--quiet`, `-q` | Unterdrückt informative Ausgaben; nur Fehler werden ausgegeben. |
@@ -40,6 +45,10 @@ Listet alle registrierten Harness-Adapter auf.
 Zeigt Details zu einem bestimmten Harness-Adapter an. `NAME` ist der
 Harness-Bezeichner in Kebab-Case; führen Sie `apothem harnesses list` aus, um
 die verfügbaren Bezeichner zu sehen.
+
+Die JSON-Ausgabe enthält `lifecycle` und `successor` (den stattdessen zu
+wählenden Adapter oder `null`); die Klartextausgabe fügt für einen veralteten
+Adapter eine Status-Zeile hinzu.
 
 | Option | Beschreibung |
 |---|---|

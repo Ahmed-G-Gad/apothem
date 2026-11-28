@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptador de entorno de Apothem para Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -201,6 +201,32 @@ Informa de los tamaños del origen, de `SKILL.md` y de las referencias, del marg
 hasta el presupuesto y de un recuento estimado de tokens, y lista las skills
 nativas para comparar. `research-suite`, una skill nativa cuyo origen no se
 divide, es la única skill por encima del límite.
+
+### Nombres que Claude Code ya usa [#names-claude-code-already-uses]
+
+Dos comandos de Apothem tienen el nombre de un comando de Claude Code:
+`/plan`, que en Claude Code entra en el modo de plan, y `/code-review`, una
+skill que viene con Claude Code y revisa el diff actual o un pull request.
+Una skill en `~/.claude/skills/` se ejecuta en lugar de una skill incluida con
+el mismo nombre y, en una sesión de terminal local, en lugar de un comando
+integrado con el mismo nombre ([página de skills](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Por eso, tras
+`apothem install`, `/plan` ejecuta los comandos de planificación de Apothem
+desde la especificación hasta el diseño y `/code-review` ejecuta la revisión
+de Apothem archivo por archivo. Apothem conserva ambos nombres a propósito:
+la instalación de cada una de las demás herramientas los usa, y las guías y
+los demás comandos se refieren a ellos.
+
+Las versiones propias de Claude Code siguen a su alcance:
+
+- Modo de plan: pulse Mayús+Tab hasta que el modo indique plan, o inicie
+  Claude Code con `claude --permission-mode plan`
+  ([modos de permisos](https://code.claude.com/docs/en/permission-modes)).
+- La revisión de un diff o de un pull request: escriba `/review`. Es un alias
+  de la skill incluida, y un alias sigue ejecutando la skill incluida.
+
+El plugin no se ve afectado. Sus skills llevan el nombre del plugin
+(`/apothem:plan`, `/apothem:code-review`), así que ambas versiones se cargan
+una junto a otra.
 
 ## Notas de compatibilidad
 

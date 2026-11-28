@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -138,6 +138,30 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 
 これは、ソース、`SKILL.md`、リファレンスのサイズ、予算までの余裕、推定トークン数を報告し、比較のためにネイティブスキルを一覧表示します。
 ソースが分割されないネイティブスキルである `research-suite` は、上限を超える唯一のスキルです。
+
+### Claude Code がすでに使っている名前 [#names-claude-code-already-uses]
+
+Apothem の 2 つのコマンドは Claude Code のコマンドと同じ名前です。Claude
+Code でプランモードに入る `/plan` と、Claude Code に同梱され、現在の diff
+または pull request をレビューするスキル `/code-review` です。
+`~/.claude/skills/` にあるスキルは、同じ名前の同梱スキルの代わりに実行され、
+ローカルのターミナルセッションでは同じ名前の組み込みコマンドの代わりに実行されます
+（[スキルのページ](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)）。そのため `apothem install` の後、`/plan` は
+仕様から設計までの Apothem の計画コマンドを、`/code-review` はファイルごとの
+Apothem のレビューを実行します。Apothem は両方の名前を意図的に維持しています。
+他のすべてのツール向けのインストールがこの名前を使い、ガイドや他のコマンドも
+この名前を参照するためです。
+
+Claude Code 本来の機能は引き続き使えます。
+
+- プランモード: モードが plan になるまで Shift+Tab を押すか、
+  `claude --permission-mode plan` で Claude Code を起動します
+  （[権限モード](https://code.claude.com/docs/en/permission-modes)）。
+- diff や pull request のレビュー: `/review` と入力します。これは同梱スキルの
+  エイリアスで、エイリアスは引き続き同梱スキルを実行します。
+
+プラグインは影響を受けません。プラグインのスキルにはプラグイン名が付くため
+（`/apothem:plan`、`/apothem:code-review`）、両方が並んで読み込まれます。
 
 ## 互換性に関する注意
 

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Адаптер окружения Apothem для Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -214,6 +214,30 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 бюджета и оценочное число токенов, а также перечисляет нативные навыки для
 сравнения. `research-suite`, нативный навык, исходник которого не разделяется,
 — единственный навык, превышающий предел.
+
+### Имена, которые уже использует Claude Code [#names-claude-code-already-uses]
+
+Две команды Apothem носят имя команды Claude Code: `/plan`, которая в
+Claude Code включает режим планирования, и `/code-review` — навык, который
+поставляется с Claude Code и проверяет текущий diff или pull request. Навык в
+`~/.claude/skills/` запускается вместо встроенного навыка с тем же именем, а
+в локальной сессии терминала — вместо встроенной команды с тем же именем
+([страница навыков](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Поэтому после `apothem install` команда
+`/plan` запускает команды планирования Apothem от спецификации до дизайна, а
+`/code-review` — проверку Apothem по одному файлу. Apothem сохраняет оба
+имени намеренно: их использует установка для каждого другого инструмента, и
+на них ссылаются руководства и другие команды.
+
+Собственные версии Claude Code остаются доступны:
+
+- Режим планирования: нажимайте Shift+Tab, пока режим не покажет plan, или
+  запустите Claude Code командой `claude --permission-mode plan`
+  ([режимы разрешений](https://code.claude.com/docs/en/permission-modes)).
+- Проверка diff или pull request: введите `/review`. Это псевдоним
+  встроенного навыка, и псевдоним по-прежнему запускает встроенный навык.
+
+Плагин это не затрагивает. Его навыки носят имя плагина (`/apothem:plan`,
+`/apothem:code-review`), поэтому обе версии загружаются рядом.
 
 ## Заметки о совместимости
 

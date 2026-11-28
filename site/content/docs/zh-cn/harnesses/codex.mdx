@@ -2,7 +2,7 @@
 title: "Codex"
 description: "适用于 Codex（测试版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "5cf696423e6165ee"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,22 @@ apothem install --harness codex
 `AGENTS.md` 中的 Apothem 区块以一个 Apothem 支持文件小节结尾，该小节写明已安装的技能和规则中每种仓库风格的引用所解析到的绝对目录：`rules/<name>.md` 和 `templates/...` 位于 `~/.config/apothem/` 下，`hooks/...` 位于 `~/.codex/hooks/` 下。Codex 安装不附带 `schemas/` 或 `conformity/` 树，因此该小节两者都不列出。
 
 **由用户调用的技能。** Codex 会忽略 `disable-model-invocation` 键。对于源文件设置了 `disable-model-invocation: true` 的每个技能或命令，适配器都会在其 `SKILL.md` 旁写入带有 `policy.allow_implicit_invocation: false` 的 `agents/openai.yaml`，因此 Codex 不会自行选用该技能；你仍可以通过 `$skill-name` 显式运行它。参见 [Codex 技能文档](https://developers.openai.com/codex/skills)。
+
+**技能列表的大小。** 会话开始时，Codex 会列出每个已安装的技能及其描述，
+预算为模型上下文窗口的 2%，窗口大小未知时为 8,000 个字符。列表更长时会先缩短
+描述，技能很多时 Codex 可能会省略其中一些
+（[build skills](https://learn.chatgpt.com/docs/build-skills)）。Codex 安装会
+写入 Apothem 的所有技能和命令，其描述合计超过 20,000 个字符，因此在默认预算下，
+Codex 可能会截掉描述中指明应改用哪个技能的部分。要保留完整描述，请在
+`~/.codex/config.toml` 中提高预算：
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+Codex 最多接受 10,000 个令牌。该预算只作用于第一次列出的列表；Codex 在运行
+某个技能时才读取它的完整指令。
 
 ## 配置档案到原生配置的映射
 

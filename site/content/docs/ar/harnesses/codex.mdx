@@ -2,7 +2,7 @@
 title: "Codex"
 description: "محوّل إطار عمل Apothem لـ Codex (تجريبي)."
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "5cf696423e6165ee"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -50,6 +50,23 @@ apothem install --harness codex
 <bdi>`policy.allow_implicit_invocation: false`</bdi>، بحيث لا يختار <bdi>Codex</bdi>
 المهارة من تلقاء نفسه؛ ويظل بإمكانك تشغيلها صراحةً باستخدام <bdi>`$skill-name`</bdi>.
 راجع [وثائق مهارات <bdi>Codex</bdi>](https://developers.openai.com/codex/skills).
+
+**حجم قائمة المهارات.** في بداية الجلسة يسرد Codex كل مهارة مثبّتة مع
+وصفها ضمن ميزانية تبلغ 2% من نافذة سياق النموذج، أو 8,000 حرف عندما يكون حجم
+النافذة غير معروف. في القائمة الأطول تُختصر الأوصاف أولًا، وقد يُسقط Codex بعض
+المهارات من مجموعة كبيرة
+([build skills](https://learn.chatgpt.com/docs/build-skills)). يكتب تثبيت Codex
+كل مهارات Apothem وأوامره، وتتجاوز أوصافها 20,000 حرف، لذلك قد يقصّ Codex مع
+الميزانية الافتراضية الجزء من الوصف الذي يسمّي المهارة التي ينبغي استخدامها
+بدلًا منها. لإبقاء الأوصاف كاملة، ارفع الميزانية في <bdi>`~/.codex/config.toml`</bdi>:
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+يقبل Codex حتى 10,000 رمز. تغطي الميزانية تلك القائمة الأولى فقط؛ ويقرأ Codex
+التعليمات الكاملة للمهارة عندما يشغّلها.
 
 ## تعيين الملف التعريفي إلى الإعداد الأصلي
 

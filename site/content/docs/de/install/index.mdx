@@ -2,7 +2,7 @@
 title: "Installation"
 description: "Überblick über die Apothem-Installation — acht Installationskanäle, jeder mit seinen Voraussetzungen, einem kopierbereiten Befehl und einem Verifizierungsschritt: das Claude Code-Plugin, der npm-Shim, die Ein-Schritt-Installer, die Erweiterung für die VS Code-Familie, die drei Kommandozeilen-Bootstrap-Erweiterungen und die direkte Engine."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "74ae8b3f64f6da02"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -243,6 +243,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Vor der Installation werden die vier Ordner in Ihrem Home-Verzeichnis, die [`apothem install`](/docs/cli-reference/install#blast-radius-preview) aufführt, darunter `~/.claude` und `~/.agents`, gesichert und entfernt, gleich welchen Harness Sie installieren; dann wird frisch installiert. Der Installer gibt die Option als `apothem install --clean` an die Engine weiter, die vor jeder Entfernung fragt, die Sicherung unter `~/.apothem/backups` ablegt und Ihr Profil zurückschreibt. |
 | `--dry-run` | `-DryRun` | Holt und prüft das Release in einem temporären Ordner und zeigt, was die Installation ändern würde, ohne etwas zu ändern (siehe [Vertrauensmodell](#vertrauensmodell)). |
 | `--yes` | `-Yes` | Fragt nicht vor jeder Entfernung durch `--clean`. Erlaubt außerdem die Ersetzungen dessen, was unter `APOTHEM_HOME` liegt, für die das [Vertrauensmodell](#vertrauensmodell) `--yes` verlangt. Installiert außerdem fehlende Python-Voraussetzungen (`click`, `rich`) ohne Rückfrage mit pip, wie es `APOTHEM_AUTO_INSTALL_DEPS=1` tut. |
+| `--allow-downgrade` | `-AllowDowngrade` | Installiert ein älteres Release als das unter `APOTHEM_HOME`, was sonst abgelehnt wird; `APOTHEM_ALLOW_DOWNGRADE=1` bewirkt dasselbe. Siehe [Wechsel zu einem älteren Release](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
 | `-h`, `--help` | keine | Gibt die Optionen und das Vertrauensmodell aus und beendet sich. |
 
 ### Vertrauensmodell

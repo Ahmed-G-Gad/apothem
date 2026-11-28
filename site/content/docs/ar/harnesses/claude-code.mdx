@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "محوّل إطار عمل Apothem لـ Claude Code (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "d6d1f7962a14b3e7"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -191,6 +191,29 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 وعدد رموز تقديري، ويسرد المهارات الأصلية للمقارنة.
 و<bdi>`research-suite`</bdi>، وهي مهارة أصلية لا يُقسَم مصدرها، هي المهارة الوحيدة
 التي تتجاوز الحدّ الأقصى.
+
+### أسماء يستخدمها Claude Code بالفعل [#names-claude-code-already-uses]
+
+يحمل أمران من أوامر Apothem اسم أمر في Claude Code: <bdi>`/plan`</bdi> الذي يدخل في
+Claude Code وضع التخطيط، و<bdi>`/code-review`</bdi> وهي مهارة تأتي مع Claude Code وتراجع
+الفرق الحالي أو طلب سحب. تعمل المهارة الموجودة في <bdi>`~/.claude/skills/`</bdi> بدلًا من
+المهارة المرفقة التي تحمل الاسم نفسه، وفي جلسة طرفية محلية بدلًا من الأمر
+المدمج الذي يحمل الاسم نفسه ([صفحة المهارات](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). لذلك بعد
+<bdi>`apothem install`</bdi> يشغّل <bdi>`/plan`</bdi> أوامر التخطيط في Apothem من المواصفات حتى
+التصميم، ويشغّل <bdi>`/code-review`</bdi> مراجعة Apothem لملف واحد في كل مرة. يُبقي Apothem
+على الاسمين عن قصد: فتثبيت كل أداة أخرى يستخدمهما، والأدلة والأوامر الأخرى
+تشير إليهما.
+
+تبقى نسخ Claude Code الخاصة متاحة:
+
+- وضع التخطيط: اضغط Shift+Tab حتى يظهر الوضع plan، أو شغّل Claude Code بالأمر
+  <bdi>`claude --permission-mode plan`</bdi>
+  ([أوضاع الأذونات](https://code.claude.com/docs/en/permission-modes)).
+- مراجعة فرق أو طلب سحب: اكتب <bdi>`/review`</bdi>. إنه اسم بديل للمهارة المرفقة، والاسم
+  البديل لا يزال يشغّل المهارة المرفقة.
+
+لا تتأثر الإضافة. فمهاراتها تحمل اسم الإضافة (<bdi>`/apothem:plan`</bdi>
+و<bdi>`/apothem:code-review`</bdi>)، لذا تُحمَّل النسختان جنبًا إلى جنب.
 
 ## ملاحظات التوافق
 

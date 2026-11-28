@@ -2,7 +2,7 @@
 title: "更新"
 description: "更新 Apothem 与各工具适配器。"
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "f60d7d26797b0dae"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -47,6 +47,12 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+除非传入 `--allow-downgrade`（Windows 上为 `-AllowDowngrade`）或设置
+`APOTHEM_ALLOW_DOWNGRADE=1`，更新脚本和安装程序都会拒绝比 `APOTHEM_HOME` 中
+更旧的发行版，并在获取任何内容之前停止（参见
+[换到更旧的发行版](/docs/how-to/installer-environment-variables#moving-to-an-older-release)）。
+无论哪个发行版，`apothem rollback` 仍会恢复之前的 harness 文件。
 
 更新脚本会将 `APOTHEM_HOME`（默认为 `~/.apothem`）处的源码树移到 `APOTHEM_REF`。未设置时，它会解析最新的已签名 `vMAJOR.MINOR.PATCH` 发布标签；设置为某个标签值时则固定到该标签；只有同时设置了 `APOTHEM_ALLOW_UNVERIFIED=1` 时，`main` 才会选择会持续变动的分支。若没有该覆盖项，更新会在检出任何内容或重新物化之前中止，因为分支不是已签名的发布标签。它会先获取该引用，并在检出之前用 `git verify-tag` 验证标签签名，因此检查失败时克隆会停留在原来的版本。签名必须由 SECURITY.md 中公布的维护者密钥生成，并且已签名的标签必须是为该发布命名的标签；未签名或被篡改的标签，或由任何其他密钥签名的标签，都会导致中止，除非 `APOTHEM_ALLOW_UNVERIFIED=1` 将中止降级为警告（该变量不会绕过“已签名的标签就是发布标签”这一检查）。由于该变量会放行未签名的标签或由其他密钥签名的标签，该检查只保护带有维护者密钥签名的标签。对于诸如 `main` 的非发布引用，克隆会跟随 origin 上该分支的副本。检出绝不会丢弃本地更改：对已跟踪文件有更改的克隆会使更新停止，你需要提交或贮藏（stash）这些更改后重新运行。在获取之前，出现以下情况时更新也会停止：有文件被标记为 assume-unchanged 或 skip-worktree（git 将看不到它们的更改）；克隆的工作树不是 `APOTHEM_HOME`；克隆中含有子模块；`.git/info/attributes` 指定了过滤器或 diff 驱动（`filter=` 或 `diff=`）；它或某个配置文件不是普通文件；克隆从另一个仓库借用对象（`objects/info/alternates`）；或者克隆的 `.git/config` 或 `.git/config.worktree` 含有以下设置之外的设置：`git clone` 和 `git init` 为完整克隆写入的设置、分支设置（分支的 `remote` 和 `pushremote` 必须是 `origin`）、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase` 和 `pull.ff`。用 `--filter` 创建的部分克隆也会在此停止。消息会指出该设置及其所在的文件，[故障排查](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)列出了被接受的设置。在获取之前，它还会在以下情况下停止：工作树中的某个 `.gitattributes` 文件未被 git 跟踪、与已提交的副本不同，或其已提交副本 git 无法读取或指定了过滤器或 diff 驱动（工作树中的副本也会被读取）；克隆中有 git 未跟踪的 git 仓库，且位于引擎自身的数据文件夹（例如 `backups`）之外（git 会读取其中的 `.gitattributes` 文件）；以及 `src`（任意大小写拼写）下有 git 未跟踪的文件，因为引擎可能会加载它们。检出之后，它会在引擎从克隆运行之前删除 `src` 下的 Python 缓存文件夹（`__pycache__`）。更新期间从不运行克隆的 git 钩子，而 Apothem 之外其他项目的克隆完全不会被更新。更新会为其运行设置 `GIT_NO_REPLACE_OBJECTS=1`、`GIT_NO_LAZY_FETCH=1`、`GIT_ALLOW_PROTOCOL` 和 `GIT_ATTR_NOSYSTEM=1`，并且 git 不会读取克隆之外的任何属性文件（参见[安装程序环境变量](/docs/how-to/installer-environment-variables#the-installer-variables)）。每次运行在其整个过程中都持有一个锁 `<APOTHEM_HOME>.lock`，因此对同一 `APOTHEM_HOME` 的第二次安装、更新或卸载会停止；锁被遗留时，参见[故障排查](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock)。如果签名标签的维护者公钥不在本地密钥环中，更新会中止，并给出导入密钥的指引，指向 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中公布的指纹。随后，它会在刷新后的源码树中运行 `apothem update`，重新物化由 `APOTHEM_HARNESS` 指定的工具（默认工具见[安装程序环境变量](/docs/how-to/installer-environment-variables)表）。该操作要求事先已完成安装：当 `APOTHEM_HOME` 处不存在源码树且未设置 `APOTHEM_SOURCE` 时，它会退出并提示你先运行安装程序。
 

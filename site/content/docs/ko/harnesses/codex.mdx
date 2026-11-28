@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Codex(베타)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "5cf696423e6165ee"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -44,6 +44,22 @@ apothem install --harness codex
 `agents/openai.yaml`을 작성하므로 Codex가 스스로 그 스킬을 선택하지 않습니다.
 `$skill-name`으로 명시적으로 실행하는 것은 여전히 가능합니다.
 [Codex 스킬 문서](https://developers.openai.com/codex/skills)를 참조하세요.
+
+**스킬 목록 크기.** 세션이 시작될 때 Codex는 설치된 모든 스킬을 설명과
+함께 나열하며, 그 한도는 모델 컨텍스트 창의 2%, 창 크기를 모르면 8,000자입니다.
+목록이 더 길면 설명부터 줄이고, 스킬이 많으면 일부를 목록에서 뺄 수 있습니다
+([build skills](https://learn.chatgpt.com/docs/build-skills)). Codex 설치는
+Apothem의 모든 스킬과 명령을 쓰고, 그 설명은 20,000자를 넘으므로 기본 한도에서는
+대신 써야 할 스킬을 알려 주는 설명 부분이 잘릴 수 있습니다. 설명을 온전히
+유지하려면 `~/.codex/config.toml`에서 한도를 늘리세요.
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+Codex는 최대 10,000토큰까지 받습니다. 이 한도는 첫 목록에만 적용되며,
+스킬의 전체 지침은 Codex가 그 스킬을 실행할 때 읽습니다.
 
 ## 프로필-네이티브 구성 매핑
 

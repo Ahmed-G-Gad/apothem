@@ -2,7 +2,7 @@
 title: "Установка"
 description: "Обзор установки Apothem — восемь каналов установки, каждый со своими предварительными требованиями, одной готовой к копированию командой и шагом проверки: плагин Claude Code, npm-шим, одношаговые установщики, расширение для семейства VS Code, три загрузочных расширения командной строки и прямой движок."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "74ae8b3f64f6da02"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -233,6 +233,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Перед установкой создаёт резервную копию и удаляет четыре папки в вашем домашнем каталоге, которые перечисляет [`apothem install`](/docs/cli-reference/install#blast-radius-preview), в том числе `~/.claude` и `~/.agents`, какое бы окружение вы ни устанавливали, а затем устанавливает заново. Установщик передаёт флаг движку как `apothem install --clean`; движок спрашивает перед каждым удалением, хранит резервную копию в `~/.apothem/backups` и записывает ваш профиль обратно. |
 | `--dry-run` | `-DryRun` | Загружает и проверяет выпуск во временной папке и показывает, что изменила бы установка, ничего не меняя (см. [Модель доверия](#trust-model)). |
 | `--yes` | `-Yes` | Не спрашивает перед каждым удалением при `--clean`. Также разрешает замены содержимого `APOTHEM_HOME`, для которых [Модель доверия](#trust-model) требует `--yes`. Также без вопроса устанавливает через pip недостающие зависимости Python (`click`, `rich`), как и `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `--allow-downgrade` | `-AllowDowngrade` | Устанавливает выпуск старше того, что в `APOTHEM_HOME`; иначе это отклоняется. `APOTHEM_ALLOW_DOWNGRADE=1` действует так же. См. [Переход на более старый выпуск](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
 | `-h`, `--help` | нет | Выводит флаги и модель доверия и завершает работу. |
 
 ### Модель доверия [#trust-model]

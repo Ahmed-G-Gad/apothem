@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem-Harness-Adapter für Codex (Beta)."
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "5cf696423e6165ee"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -54,6 +54,27 @@ daher führt der Abschnitt keinen von beiden auf.
 sich aus auswählt; Sie können ihn weiterhin explizit mit `$skill-name`
 ausführen. Siehe die
 [Codex-Dokumentation zu Skills](https://developers.openai.com/codex/skills).
+
+**Größe der Skill-Liste.** Zu Beginn einer Sitzung listet Codex jeden
+installierten Skill mit seiner Beschreibung auf, innerhalb eines Budgets von 2 %
+des Kontextfensters des Modells oder 8.000 Zeichen, wenn die Fenstergröße
+unbekannt ist. Bei einer längeren Liste werden zuerst die Beschreibungen
+gekürzt, und Codex kann bei einer großen Menge einige Skills auslassen
+([build skills](https://learn.chatgpt.com/docs/build-skills)). Die
+Codex-Installation schreibt jeden Apothem-Skill und -Befehl, und ihre
+Beschreibungen umfassen mehr als 20.000 Zeichen, sodass Codex beim
+Standardbudget den Teil einer Beschreibung kürzen kann, der den stattdessen zu
+verwendenden Skill nennt. Damit die Beschreibungen vollständig bleiben, erhöhen
+Sie das Budget in `~/.codex/config.toml`:
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+Codex akzeptiert bis zu 10.000 Token. Das Budget gilt nur für diese erste
+Liste; die vollständigen Anweisungen eines Skills liest Codex, wenn es den
+Skill ausführt.
 
 ## Zuordnung von Profil zu nativer Konfiguration
 

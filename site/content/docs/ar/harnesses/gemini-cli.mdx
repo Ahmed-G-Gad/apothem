@@ -1,15 +1,29 @@
 ---
 title: "Gemini CLI"
-description: "محوّل إطار عمل Apothem لـ Gemini CLI (إتاحة عامة)."
+description: "محوّل إطار عمل Apothem لـ Gemini CLI (قديم؛ يختار المستخدمون الجدد Antigravity)."
 machineTranslated: true
-sourceHash: "4b2afa3f4a237f9c"
+sourceHash: "d7d509c46fab4a3f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 - **المورّد:** <bdi>Google</bdi>
 - **اسم التثبيت:** <bdi>`gemini-cli`</bdi>
-- **الحالة:** إتاحة عامة
+- **الحالة:** قديم (صيانة فقط)
 - **الإعداد الأصلي:** <bdi>`GEMINI.md`</bdi> و<bdi>`.gemini/`</bdi> المحلّيان للمشروع
+
+**محوّل قديم.** أوقفت Google تقديم Gemini CLI للحسابات المجانية ولاشتراكات
+Pro وUltra الفردية في 2026-06-18 ونقلت هؤلاء المستخدمين إلى Antigravity CLI
+([Google Developers Blog، 2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+تحتفظ حسابات Gemini Code Assist Standard أو Enterprise ومفاتيح Gemini API
+المدفوعة بـ Gemini CLI، ولا تزال Google تنشر إصداراته
+([الإصدارات](https://github.com/google-gemini/gemini-cli/releases)، بتاريخ 2026-11-28). يُبقي Apothem هذا المحوّل قابلًا للتثبيت
+ويصلح عيوبه لتلك الحسابات، لكنه لا يضيف إليه ميزات جديدة. إذا كنت جديدًا على
+Apothem، أو تستخدم حسابًا مجانيًا أو اشتراك Pro أو Ultra فرديًا، فثبّت بدلًا منه
+[محوّل Antigravity](/docs/harnesses/antigravity):
+
+```bash
+apothem install --harness antigravity
+```
 
 ## التثبيت
 

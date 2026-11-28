@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "مرجع واجهة سطر الأوامر لمجموعة أوامر apothem harnesses."
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,10 @@ apothem harnesses show NAME
 
 يسرد كل محوّلات أُطُر العمل المُسجَّلة.
 
+يحمل كل صف JSON الحقل <bdi>`lifecycle`</bdi> بقيمة <bdi>`active`</bdi> أو <bdi>`legacy`</bdi>. وتحت الجدول
+يضيف الإخراج النصي سطرًا لكل محوّل قديم فيه حالته لدى المورّد والمحوّل الذي
+ينبغي للمستخدمين الجدد اختياره بدلًا منه.
+
 | الخيار | الوصف |
 |---|---|
 | <bdi>`--quiet`</bdi>، <bdi>`-q`</bdi> | يُخمِد المخرجات المعلوماتية؛ لا تُصدَر إلا الأخطاء. |
@@ -40,6 +44,9 @@ apothem harnesses show NAME
 يعرض تفاصيل محوّل إطار عمل محدّد. <bdi>`NAME`</bdi> هو مُعرِّف إطار العمل بصيغة
 <bdi>kebab-case</bdi>؛ شغِّل <bdi>`apothem harnesses list`</bdi> لرؤية المُعرِّفات
 المتاحة.
+
+يحمل إخراج JSON الحقلين <bdi>`lifecycle`</bdi> و<bdi>`successor`</bdi> (المحوّل الذي يُختار بدلًا
+منه، أو <bdi>`null`</bdi>)، ويضيف الإخراج النصي سطر Status للمحوّل القديم.
 
 | الخيار | الوصف |
 |---|---|
