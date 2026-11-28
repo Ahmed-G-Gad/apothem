@@ -2,7 +2,7 @@
 title: "Actualización"
 description: "Actualiza Apothem y los adaptadores de entorno."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -76,6 +76,16 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Una actualización nunca mueve el clon a una versión más antigua que la que
+contiene. Cuando la versión que resolvió, o la que fija `APOTHEM_REF`, es más
+antigua, se detiene antes de descargar nada; con `APOTHEM_REF` sin definir,
+eso significa que el remoto no lista ninguna etiqueta tan nueva como la tuya,
+lo que causaría un remoto que oculta etiquetas. Para volver a una versión más
+antigua a propósito, ejecuta `update.sh --allow-downgrade`
+(`update.ps1 -AllowDowngrade`) o define `APOTHEM_ALLOW_DOWNGRADE=1`.
+`apothem rollback`, que restaura la configuración de tu harness desde sus
+copias de seguridad, no se ve afectado.
 
 El script de actualización mueve el árbol de código fuente en `APOTHEM_HOME`
 (por defecto `~/.apothem`) a `APOTHEM_REF`: sin definir, resuelve la última

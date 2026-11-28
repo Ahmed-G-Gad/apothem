@@ -2,7 +2,7 @@
 title: "安装器环境变量"
 description: "通过环境变量控制脚本安装器（目标位置、来源、工具、配置档案、验证）。"
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "d3e26cd5c1def7cc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,6 +21,7 @@ sourceHash: "50b79838c9651500"
 | `APOTHEM_REPO` | 要克隆的 Git 远程仓库；以 `-` 开头的值会被拒绝 | `https://github.com/ahmed-g-gad/apothem` |
 | `APOTHEM_REF` | 要检出的 Git ref；未设置时解析最新的已签名 `vMAJOR.MINOR.PATCH` 标签，设置为某个标签值则将其固定，设置为 `main` 则选择会持续变动的分支。`main` 这类非标签 ref 会中止，除非设置 `APOTHEM_ALLOW_UNVERIFIED=1`。 | 未设置（最新的已签名标签） |
 | `APOTHEM_ALLOW_UNVERIFIED` | 设置为 `1` 时，将克隆路径上失败的标签检查从致命中止降级为警告，并允许 `APOTHEM_VERIFY=checksum`；`release` 路径从不降级，也没有任何设置能跳过“已签名标签就是为该发布命名的那个标签”这项检查，但由于它会放行未签名的标签或由其他密钥签名的标签，这项检查只保护带有维护者密钥签名的标签 | `0`（验证，失败即关闭） |
+| `APOTHEM_ALLOW_DOWNGRADE` | 设为 `1` 时，像 `--allow-downgrade`（`-AllowDowngrade`）一样，安装或更新到比 `APOTHEM_HOME` 中已有发布更旧的发布；否则，无论旧标签是你用 `APOTHEM_REF` 固定的，还是远程列出的最新标签，安装程序和更新程序都会在获取任何内容之前停止 | `0`（拒绝较旧的发布） |
 | `APOTHEM_VERIFY` | `auto` 在 `cosign` 位于 `PATH` 上且 `APOTHEM_HOME` 不是 git 克隆时使用 `release`，否则使用 `signature`；`release` 在以下条件都满足后安装平台归档：标签带有维护者密钥的签名，cosign 确认发布工作流在针对该标签提交的一次运行中签署了 `SHA256SUMS`，并且归档的 SHA-256 与之相符；`signature` 根据固定的维护者密钥检查发布标签的 GPG 签名；`checksum` 仅在 SHA-256 检查之后就安装归档，并且需要 `APOTHEM_ALLOW_UNVERIFIED=1`。校验和模式并不验证发布。SHA256SUMS 与归档来自同一个发布，因此匹配只能说明下载没有损坏；任何能更改该发布文件的人都能同时更改两者。 | `auto` |
 | `APOTHEM_RELEASE_BASE` | `release` 和 `checksum` 模式的下载基址 | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | 用于替代克隆的显式本地源码树 | 未设置（克隆） |

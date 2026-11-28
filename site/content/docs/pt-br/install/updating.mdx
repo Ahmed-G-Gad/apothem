@@ -2,7 +2,7 @@
 title: "Atualização"
 description: "Atualize o Apothem e os adaptadores de ferramenta."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -73,6 +73,16 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Uma atualização nunca move o clone para uma versão mais antiga do que a que
+ele contém. Quando a versão que ela resolveu, ou a que o `APOTHEM_REF` fixa, é
+mais antiga, ela para antes de buscar qualquer coisa; com `APOTHEM_REF` não
+definido, isso significa que o remoto não lista nenhuma tag tão nova quanto a
+sua, o que um remoto que esconde tags causaria. Para voltar a uma versão mais
+antiga de propósito, execute `update.sh --allow-downgrade`
+(`update.ps1 -AllowDowngrade`) ou defina `APOTHEM_ALLOW_DOWNGRADE=1`. O
+`apothem rollback`, que restaura a configuração do seu harness a partir dos
+backups dela, não é afetado.
 
 O script de atualização move a árvore de código-fonte em `APOTHEM_HOME` (padrão
 `~/.apothem`) para `APOTHEM_REF`: quando não definido, resolve a tag de lançamento

@@ -2,7 +2,7 @@
 title: "インストーラーの環境変数"
 description: "環境変数でスクリプトインストーラー（インストール先、ソース、ハーネス、プロファイル、検証）を制御します。"
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "d3e26cd5c1def7cc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -22,6 +22,7 @@ sourceHash: "50b79838c9651500"
 | `APOTHEM_REPO` | クローンする Git リモート。`-` で始まる値は拒否されます | `https://github.com/ahmed-g-gad/apothem` |
 | `APOTHEM_REF` | チェックアウトする Git ref。未設定の場合は、最新の署名付き `vMAJOR.MINOR.PATCH` タグを解決します。タグの値を指定するとそのタグに固定され、`main` は移動するブランチを選びます。`main` のような、タグではない ref は、`APOTHEM_ALLOW_UNVERIFIED=1` が設定されていない限り中止します。 | 未設定（最新の署名付きタグ） |
 | `APOTHEM_ALLOW_UNVERIFIED` | `1` に設定すると、クローン経路でのタグチェックの失敗を、致命的な中断から警告へ格下げし、`APOTHEM_VERIFY=checksum` を許可します。`release` 経路は決して格下げされず、署名付きタグがそのリリース用に名付けられたものであることのチェックは、どの設定でもスキップされません。ただし、この設定は署名のないタグや別の鍵で署名されたタグを通してしまうため、そのチェックが保護するのはメンテナー鍵の署名を持つタグだけです | `0`（検証する、フェイルクローズ） |
+| `APOTHEM_ALLOW_DOWNGRADE` | `1` に設定すると、`--allow-downgrade`（`-AllowDowngrade`）と同じく、`APOTHEM_HOME` にすでにあるものより古いリリースへのインストールや更新を許可します。設定しない場合、古いタグを `APOTHEM_REF` で固定したときも、それがリモートの示す最新のタグであるときも、インストーラーと更新スクリプトは何かを取得する前に停止します | `0`（古いリリースを拒否） |
 | `APOTHEM_VERIFY` | `auto` は、`cosign` が `PATH` 上にあり、`APOTHEM_HOME` が git クローンでない場合は `release` を、それ以外の場合は `signature` を使います。`release` は、タグがメンテナー鍵の署名を持ち、リリースワークフローがタグのコミット上の実行で `SHA256SUMS` に署名したことを cosign が確認し、アーカイブの SHA-256 がそれと一致した後で、プラットフォーム用アーカイブをインストールします。`signature` は、リリースタグの GPG 署名を、固定されたメンテナー鍵と照合します。`checksum` は、SHA-256 チェックだけでアーカイブをインストールし、`APOTHEM_ALLOW_UNVERIFIED=1` を必要とします。チェックサムモードはリリースを検証しません。SHA256SUMS はアーカイブと同じリリースから取得されるため、一致してもダウンロードが破損していないことしか示せません。リリースのファイルを変更できる人は、その両方を変更できます。 | `auto` |
 | `APOTHEM_RELEASE_BASE` | `release` モードと `checksum` モードのダウンロード基点 | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | クローンの代わりに使う、明示的なローカルソースツリー | 未設定（クローン） |

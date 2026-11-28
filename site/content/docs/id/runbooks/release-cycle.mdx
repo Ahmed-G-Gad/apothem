@@ -2,7 +2,7 @@
 title: "Runbook siklus rilis"
 description: "Alur kerja rilis lengkap dari gerbang lokal melalui GitHub Release yang ditandatangani hingga publikasi npm."
 machineTranslated: true
-sourceHash: "74550dc717817290"
+sourceHash: "774a671d74c6f65d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -611,7 +611,7 @@ mendarat di sini?":
 | 1 | GitHub Release (distribusi Python) | `apothem-X.Y.Z.tar.gz` (sdist) + `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` menyertakan kedua nama berkas |
 | 2 | GitHub Release (SBOM) | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | daftar aset menyertakan keduanya; `metadata.component.purl` milik SBOM adalah `pkg:pypi/apothem@X.Y.Z` dan komponennya mencakup setiap paket di `src/apothem/_vendor/vendor.txt` |
 | 3 | GitHub Release (tanda tangan) | satu `<asset>.cosign.bundle` per sdist, wheel, SBOM, ekstensi VS Code, arsip platform, dan `SHA256SUMS` (rilis sebelumnya menamai bundel arsip dan `SHA256SUMS` sebagai `<asset>.sig`) | `cosign verify-blob` dengan identitas persis di §5.5 keluar dengan kode 0 |
-| 4 | GitHub Release (provenance) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>` keluar dengan kode 0 dan mencetak `chain OK (3 of 3 layers verified: ...)` (§5.5) |
+| 4 | GitHub Release (provenance) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` keluar dengan kode 0 dan mencetak `chain OK (4 of 4 layers verified: ...)` (§5.5) |
 | 5 | GitHub Release (arsip platform) | `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` | daftar aset menyertakan setiap arsip ditambah `SHA256SUMS`. Arsip darwin dan linux adalah byte yang sama dengan dua nama (runtime bersifat netral-platform; `--platform` hanya memilih tar.gz atau zip), sehingga baris `SHA256SUMS` keduanya menampilkan satu digest dua kali |
 | 6 | GitHub Release (ekstensi VS Code) | `apothem.vsix` + `apothem.vsix.cosign.bundle` | daftar aset menyertakan keduanya; `code --install-extension apothem.vsix` memasangnya. Rilis yang dibuat sebelum alur kerja rilis mengemas ekstensi tidak membawa keduanya |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` mengembalikan `X.Y.Z`; `npx @ahmed-g-gad/apothem@X.Y.Z --version` mencetak `Apothem, version X.Y.Z` |
@@ -751,20 +751,25 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-Diharapkan: `Verified OK`, `PASSED: SLSA verification passed`, dan
-`verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest,
-cosign signatures, SLSA provenance)`. Skrip memeriksa `SHA256SUMS`, setiap
-bundel tanda tangan, dan provenance dalam satu run; skrip menurunkan tag dari
-nama wheel (`--tag vX.Y.Z` menimpanya). Skrip melewati pemeriksaan yang alat
-atau berkasnya tidak ada, lalu mencetak `partial check` beserta pemeriksaan
-yang dilewati alih-alih `chain OK`. Tanpa `--require-all`, pemeriksaan parsial
+Hasil yang diharapkan: `Verified OK`, `PASSED: SLSA verification passed`, dan
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`.
+Skrip memeriksa dalam satu proses tanda tangan tag rilis oleh kunci
+pemelihara, setiap bundel tanda tangan terhadap commit yang dinamai tag
+bertanda tangan itu, `SHA256SUMS`, dan provenansnya. Pemeriksaan cosign dan
+SLSA saja tidak menunjukkan bahwa Anda yang merilis berkas-berkas itu: alur
+kerja rilis menandatangani berkas dari tag apa pun yang di-push. Dengan
+`--require-all`, proses memerlukan `--tag vX.Y.Z` (`-Tag` untuk
+`verify-provenance.ps1`), rilis yang ingin Anda periksa; tanpanya skrip
+membaca tag dari nama wheel. Skrip melewati pemeriksaan yang alat atau
+berkasnya tidak ada, lalu mencetak `partial check` beserta pemeriksaan yang
+dilewati alih-alih `chain OK`. Tanpa `--require-all`, pemeriksaan sebagian
 tetap keluar dengan 0; dengan opsi itu (`-RequireAll` untuk
-`verify-provenance.ps1`), pemeriksaan apa pun yang dilewati keluar dengan 1,
-sehingga status keluar saja sudah membedakan pemeriksaan penuh dari yang
-parsial.
+`verify-provenance.ps1`), setiap pemeriksaan yang dilewati keluar dengan 1,
+sehingga status keluar saja sudah membedakan pemeriksaan lengkap dari
+pemeriksaan sebagian.
 
 Smoke menghasilkan satu baris PASS / FAIL per permukaan; catat baris-baris
 itu di log rilis pemelihara.

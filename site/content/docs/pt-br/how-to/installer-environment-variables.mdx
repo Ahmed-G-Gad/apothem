@@ -2,7 +2,7 @@
 title: "Variáveis de ambiente do instalador"
 description: "Controle o instalador por script (destino, origem, harness, perfil, verificação) com variáveis de ambiente."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "d3e26cd5c1def7cc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -25,6 +25,7 @@ variáveis de ambiente antes de executá-lo.
 | `APOTHEM_REPO` | Remoto do Git a clonar; um valor que começa com `-` é recusado | `https://github.com/ahmed-g-gad/apothem` |
 | `APOTHEM_REF` | Ref do Git para fazer checkout; sem definir, resolve a tag `vMAJOR.MINOR.PATCH` assinada mais recente, um valor de tag a fixa, `main` seleciona a branch móvel. Uma ref que não seja tag, como `main`, aborta a operação, a menos que `APOTHEM_ALLOW_UNVERIFIED=1` esteja definido. | não definida (tag assinada mais recente) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Quando definida como `1`, rebaixa uma falha na verificação da tag no caminho do clone, de um aborto fatal para um aviso, e permite `APOTHEM_VERIFY=checksum`; o caminho `release` nunca rebaixa, e nenhuma configuração pula a verificação de que a tag assinada é a nomeada para o lançamento, mas, como ela deixa passar uma tag não assinada ou assinada por outra chave, essa verificação protege apenas as tags que trazem a assinatura da chave do mantenedor | `0` (verifica; na falha, bloqueia) |
+| `APOTHEM_ALLOW_DOWNGRADE` | Instala ou atualiza para uma versão mais antiga do que a que já está em `APOTHEM_HOME` quando definido como `1`, como faz `--allow-downgrade` (`-AllowDowngrade`); caso contrário, os instaladores e atualizadores param antes de buscar qualquer coisa, quer você tenha fixado a tag mais antiga com `APOTHEM_REF`, quer ela seja a tag mais recente que o remoto lista | `0` (recusar uma versão mais antiga) |
 | `APOTHEM_VERIFY` | `auto` usa `release` quando `cosign` está no `PATH` e `APOTHEM_HOME` não é um clone git, e `signature` caso contrário; `release` instala o arquivo da plataforma depois que a tag traz a assinatura da chave do mantenedor, o cosign confirma que o workflow de lançamento assinou o `SHA256SUMS` em uma execução no commit da tag e o SHA-256 do arquivo corresponde a ele; `signature` verifica a assinatura GPG da tag de lançamento com a chave fixada do mantenedor; `checksum` instala o arquivo apenas com a verificação do SHA-256 e precisa de `APOTHEM_ALLOW_UNVERIFIED=1`. O modo checksum não verifica o lançamento. O SHA256SUMS vem do mesmo lançamento que o arquivo, então uma correspondência só mostra que o download não está danificado; quem puder alterar os arquivos do lançamento pode alterar os dois. | `auto` |
 | `APOTHEM_RELEASE_BASE` | Base de download para os modos `release` e `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Árvore de código-fonte local explícita a usar em vez de clonar | não definida (clona) |

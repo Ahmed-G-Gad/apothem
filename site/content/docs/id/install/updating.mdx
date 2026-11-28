@@ -2,7 +2,7 @@
 title: "Pemutakhiran"
 description: "Mutakhirkan Apothem dan adaptor harness."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -75,6 +75,16 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Pembaruan tidak pernah memindahkan klon ke rilis yang lebih lama daripada yang
+dimuatnya. Bila rilis yang ditentukannya, atau yang ditetapkan `APOTHEM_REF`,
+lebih lama, pembaruan berhenti sebelum mengambil apa pun; bila `APOTHEM_REF`
+tidak diatur, itu berarti remote tidak mencantumkan tag yang sebaru milik Anda,
+yang akan terjadi pada remote yang menyembunyikan tag. Untuk kembali ke rilis
+yang lebih lama dengan sengaja, jalankan `update.sh --allow-downgrade`
+(`update.ps1 -AllowDowngrade`) atau atur `APOTHEM_ALLOW_DOWNGRADE=1`.
+`apothem rollback`, yang memulihkan konfigurasi harness Anda dari cadangannya,
+tidak terpengaruh.
 
 Skrip pemutakhiran memindahkan pohon sumber di `APOTHEM_HOME` (bawaan
 `~/.apothem`) ke `APOTHEM_REF`: jika tidak disetel, ia me-resolve tag rilis

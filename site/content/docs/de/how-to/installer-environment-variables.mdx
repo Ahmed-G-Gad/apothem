@@ -2,7 +2,7 @@
 title: "Umgebungsvariablen des Installers"
 description: "Den Skript-Installer (Ziel, Quelle, Harness, Profil, Verifizierung) über Umgebungsvariablen steuern."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "d3e26cd5c1def7cc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,7 @@ Sie Umgebungsvariablen setzen, bevor Sie es ausführen.
 | `APOTHEM_REPO` | Zu klonendes Git-Remote; ein Wert, der mit `-` beginnt, wird abgelehnt | `https://github.com/ahmed-g-gad/apothem` |
 | `APOTHEM_REF` | Auszucheckende Git-Ref; ungesetzt wird das neueste signierte `vMAJOR.MINOR.PATCH`-Tag aufgelöst, ein Tag-Wert pinnt sie, `main` wählt den beweglichen Branch. Eine Ref, die kein Tag ist, etwa `main`, bricht ab, sofern nicht `APOTHEM_ALLOW_UNVERIFIED=1` gesetzt ist. | ungesetzt (neuestes signiertes Tag) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Stuft eine fehlgeschlagene Tag-Prüfung auf dem Klon-Weg von einem fatalen Abbruch zu einer Warnung herab, wenn auf `1` gesetzt, und erlaubt `APOTHEM_VERIFY=checksum`; der `release`-Weg stuft nie herab, und keine Einstellung überspringt die Prüfung, dass das signierte Tag dasjenige ist, das für das Release benannt ist – da sie aber ein unsigniertes oder mit einem anderen Schlüssel signiertes Tag durchlässt, schützt diese Prüfung nur Tags, die die Signatur des Maintainer-Schlüssels tragen | `0` (verifizieren, fail-closed) |
+| `APOTHEM_ALLOW_DOWNGRADE` | Installiert oder aktualisiert auf ein Release, das älter ist als das bereits in `APOTHEM_HOME` vorhandene, wenn auf `1` gesetzt, wie es `--allow-downgrade` (`-AllowDowngrade`) tut; sonst halten die Installer und Updater an, bevor sie etwas holen, ob Sie das ältere Tag mit `APOTHEM_REF` festgelegt haben oder es das neueste Tag ist, das das Remote auflistet | `0` (ein älteres Release ablehnen) |
 | `APOTHEM_VERIFY` | `auto` verwendet `release`, wenn `cosign` im `PATH` liegt und `APOTHEM_HOME` kein Git-Klon ist, sonst `signature`; `release` installiert das Plattform-Archiv, nachdem das Tag die Signatur des Maintainer-Schlüssels trägt, cosign bestätigt, dass der Release-Workflow `SHA256SUMS` in einem Lauf auf dem Commit des Tags signiert hat, und der SHA-256 des Archivs damit übereinstimmt; `signature` prüft die GPG-Signatur des Release-Tags gegen den gepinnten Maintainer-Schlüssel; `checksum` installiert das Archiv allein nach der SHA-256-Prüfung und braucht `APOTHEM_ALLOW_UNVERIFIED=1`. Der Prüfsummenmodus verifiziert das Release nicht. SHA256SUMS stammt aus demselben Release wie das Archiv, daher zeigt eine Übereinstimmung nur, dass der Download nicht beschädigt ist; wer die Dateien des Releases ändern kann, kann beide ändern. | `auto` |
 | `APOTHEM_RELEASE_BASE` | Download-Basis für die Modi `release` und `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Expliziter lokaler Quellbaum, der statt eines Klons verwendet wird | ungesetzt (klonen) |

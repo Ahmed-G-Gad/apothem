@@ -2,7 +2,7 @@
 title: "متغيّرات بيئة المُثبِّت"
 description: "تحكّم في مُثبِّت السكربت (الوجهة، والمصدر، وإطار العمل، والملف التعريفي، والتحقّق) بمتغيّرات البيئة."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "d3e26cd5c1def7cc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,7 @@ sourceHash: "50b79838c9651500"
 | <bdi>`APOTHEM_REPO`</bdi> | مستودع <bdi>Git</bdi> البعيد المراد استنساخه؛ وتُرفَض القيمة التي تبدأ بـ <bdi>`-`</bdi> | <bdi>`https://github.com/ahmed-g-gad/apothem`</bdi> |
 | <bdi>`APOTHEM_REF`</bdi> | مرجع <bdi>Git</bdi> المراد سحبه؛ وغير المضبوط يَحُلّ أحدث وسم <bdi>`vMAJOR.MINOR.PATCH`</bdi> موقَّع، وقيمة الوسم تثبّته، و<bdi>`main`</bdi> يختار الفرع المتحرّك. ويُجهَض التثبيت عند أي مرجع ليس وسمًا، مثل <bdi>`main`</bdi>، ما لم يُضبَط <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi> | غير مضبوط (أحدث وسم موقَّع) |
 | <bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi> | عند ضبطه على <bdi>`1`</bdi> يُخفِّض فشل فحص الوسم في مسار الاستنساخ من إجهاض فادح إلى تحذير، ويسمح بـ <bdi>`APOTHEM_VERIFY=checksum`</bdi>؛ أما مسار <bdi>`release`</bdi> فلا يُخفَّض أبدًا، ولا يتخطّى أي إعداد الفحصَ الذي يتأكّد من أن الوسم الموقَّع هو الوسم المسمّى للإصدار، لكن بما أنه يُمرِّر وسمًا غير موقَّع، أو موقَّعًا بمفتاح آخر، فإن ذلك الفحص لا يحمي إلا الوسوم التي تحمل توقيع مفتاح المشرف | <bdi>`0`</bdi> (يتحقّق، ويرفض عند الفشل) |
+| <bdi>`APOTHEM_ALLOW_DOWNGRADE`</bdi> | عند ضبطه على <bdi>`1`</bdi> يثبّت أو يحدّث إلى إصدار أقدم من الموجود أصلًا في <bdi>`APOTHEM_HOME`</bdi>، كما يفعل <bdi>`--allow-downgrade`</bdi> (<bdi>`-AllowDowngrade`</bdi>)؛ وإلا فإن المثبّتات وأدوات التحديث تتوقّف قبل أن تجلب أي شيء، سواء ثبّتَّ الوسم الأقدم عبر <bdi>`APOTHEM_REF`</bdi> أم كان أحدث وسم يسرده المستودع البعيد | <bdi>`0`</bdi> (رفض الإصدار الأقدم) |
 | <bdi>`APOTHEM_VERIFY`</bdi> | <bdi>`auto`</bdi> يستخدم <bdi>`release`</bdi> حين يكون <bdi>`cosign`</bdi> على <bdi>`PATH`</bdi> ولا يكون <bdi>`APOTHEM_HOME`</bdi> نسخة <bdi>git</bdi> مُستنسَخة، و<bdi>`signature`</bdi> فيما عدا ذلك؛ و<bdi>`release`</bdi> يُثبِّت أرشيف المنصّة بعد أن يحمل الوسم توقيع مفتاح المشرف، ويؤكّد <bdi>cosign</bdi> أن سير عمل الإصدار وقّع <bdi>`SHA256SUMS`</bdi> في تشغيل على إيداع الوسم، وتطابق بصمة <bdi>SHA-256</bdi> للأرشيف ما فيه؛ و<bdi>`signature`</bdi> يفحص توقيع <bdi>GPG</bdi> لوسم الإصدار مقابل مفتاح المشرف المثبَّت؛ و<bdi>`checksum`</bdi> يُثبِّت الأرشيف بعد فحص <bdi>SHA-256</bdi> وحده ويحتاج إلى <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>. وضع المجموع الاختباري لا يتحقّق من الإصدار. فملف <bdi>SHA256SUMS</bdi> يأتي من الإصدار نفسه الذي يأتي منه الأرشيف، لذا لا يُثبت التطابق إلا أن التنزيل غير تالف؛ ومن يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين. | <bdi>`auto`</bdi> |
 | <bdi>`APOTHEM_RELEASE_BASE`</bdi> | قاعدة التنزيل لوضعَي <bdi>`release`</bdi> و<bdi>`checksum`</bdi> | <bdi>`<APOTHEM_REPO>/releases/download`</bdi> |
 | <bdi>`APOTHEM_SOURCE`</bdi> | شجرة مصدر محلية صريحة تُستخدَم بدلًا من الاستنساخ | غير مضبوط (استنساخ) |

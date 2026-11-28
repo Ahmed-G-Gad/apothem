@@ -2,7 +2,7 @@
 title: "Installation"
 description: "Aperçu de l'installation d'Apothem — huit canaux d'installation, chacun avec ses prérequis, une commande prête à copier et une étape de vérification : le plugin Claude Code, le shim npm, les installateurs en une seule étape, l'extension de la famille VS Code, les trois extensions d'amorçage en ligne de commande et le moteur direct."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "66ea891d7a2383b2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -108,6 +108,13 @@ lorsque plusieurs versions le sont et que vous en voulez une précise.
 L'interpréteur que vous nommez doit tout de même passer la vérification
 Python 3.10+ ; lorsqu'il ne la passe pas, le shim se rabat sur `python3`,
 `python`, puis `py -3`.
+
+Le shim cherche `python3`, `python` et `py` uniquement dans les entrées de
+`PATH` qui sont des chemins complets, jamais dans le dossier courant, et lance
+celui qu'il trouve par son chemin complet, si bien qu'un programme de ce nom
+dans un projet depuis lequel vous le lancez ne démarre jamais.
+`APOTHEM_PYTHON` doit être un chemin complet, ou un nom trouvé de la même
+façon.
 
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
@@ -236,12 +243,14 @@ dans le dossier courant.
 
 ### Options des installateurs
 
-`install.sh` accepte les options ci-dessous, et `install.ps1` les mêmes
-commutateurs sous forme de paramètres PowerShell. `install.bat` accepte
-l'écriture de `install.sh` des trois premières lignes et transmet chacune à
-`install.ps1`. Une commande d'une ligne passée par un tube ne peut pas
-transmettre de paramètre PowerShell : téléchargez d'abord `install.ps1` pour en
-utiliser un :
+`install.sh` accepte les options ci-dessous, et `install.ps1` accepte les
+mêmes commutateurs comme paramètres PowerShell. `install.bat` accepte
+l'orthographe `install.sh` des quatre premières lignes et transmet chacune au
+`install.ps1` placé à côté de lui ; il est destiné à un checkout ou à une
+archive de version extraite, il s'arrête donc quand aucun `install.ps1` ne s'y
+trouve, et il lance PowerShell par son chemin complet. Une commande en une
+ligne passée par un tube ne peut pas transmettre de paramètre PowerShell,
+téléchargez donc d'abord `install.ps1` pour en utiliser un :
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -257,6 +266,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Avant l'installation, sauvegarde puis supprime les quatre dossiers de votre répertoire personnel que liste [`apothem install`](/docs/cli-reference/install#blast-radius-preview), dont `~/.claude` et `~/.agents`, quel que soit l'environnement que vous installez, puis installe à neuf. L'installateur le transmet au moteur sous la forme `apothem install --clean`, qui demande avant chaque suppression, garde la sauvegarde sous `~/.apothem/backups` et réécrit votre profil. |
 | `--dry-run` | `-DryRun` | Récupère et vérifie la version dans un dossier temporaire et montre ce que l'installation changerait, sans rien changer (voir [Modèle de confiance](#modèle-de-confiance)). |
 | `--yes` | `-Yes` | Ne demande pas avant chaque suppression de `--clean`. Autorise aussi les remplacements de ce qui se trouve dans `APOTHEM_HOME` pour lesquels le [Modèle de confiance](#modèle-de-confiance) exige `--yes`. Installe aussi avec pip, sans demander, les prérequis Python manquants (`click`, `rich`), comme le fait `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `--allow-downgrade` | `-AllowDowngrade` | Installe une version plus ancienne que celle déjà présente dans `APOTHEM_HOME` (voir [Modèle de confiance](#modèle-de-confiance)). `APOTHEM_ALLOW_DOWNGRADE=1` fait de même. |
 | `-h`, `--help` | aucun | Affiche les options et le modèle de confiance, puis s'arrête. |
 
 ### Modèle de confiance
@@ -503,6 +513,22 @@ défaut est `auto` :
 | `signature` | La signature GPG de l'étiquette de publication, qui doit provenir de la clé du mainteneur, et le fait que l'étiquette signée est bien celle nommée pour la publication |
 | `checksum` | Le SHA-256 de l'archive par rapport à `SHA256SUMS` seul. Exige `APOTHEM_ALLOW_UNVERIFIED=1`, et avertit avant de télécharger. Le mode checksum ne vérifie pas la publication. SHA256SUMS provient de la même publication que l'archive : une correspondance montre seulement que le téléchargement n'est pas endommagé ; quiconque peut modifier les fichiers de la publication peut modifier les deux. Ne l'utilisez que sur un hôte qui n'a ni cosign ni `gpg`, et seulement si vous l'acceptez |
 
+L'installateur ne fait jamais passer `APOTHEM_HOME` à une version plus
+ancienne que celle qu'il contient (la version de son `pyproject.toml`). Il
+s'arrête avant de récupérer quoi que ce soit quand la version qu'il installerait
+est plus ancienne : une étiquette que vous avez fixée avec `APOTHEM_REF` ou,
+sans `APOTHEM_REF`, l'étiquette la plus récente que liste le dépôt distant, qui
+ne serait plus ancienne que si des étiquettes plus récentes lui étaient
+cachées. Une version signée plus ancienne peut contenir des bogues que des
+versions ultérieures ont corrigés, donc une valeur fixée dans un
+environnement partagé, ou un dépôt distant qui cache des étiquettes, ne peut
+pas vous faire revenir en arrière. Pour revenir en arrière volontairement,
+ajoutez `--allow-downgrade` (`-AllowDowngrade`) ou définissez
+`APOTHEM_ALLOW_DOWNGRADE=1`. Les scripts de mise à jour font la même
+vérification. Cette vérification ne concerne que l'arborescence source
+d'Apothem ; `apothem rollback` restaure la configuration de votre harness à
+partir de ses sauvegardes comme avant.
+
 Chaque mode d'archive s'interrompt en cas de non-concordance du condensé avant
 d'extraire quoi que ce soit. Les premières publications nomment le bundle
 `SHA256SUMS.sig`, et l'installateur lit ce nom lorsque
@@ -518,6 +544,7 @@ affiche une commande qui démarre le moteur en excluant le dossier courant de
 
 Les deux scripts lisent les mêmes variables d'environnement de configuration
 (`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
+`APOTHEM_ALLOW_DOWNGRADE`,
 `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`) ; consultez
 [Variables d'environnement de l'installateur](/docs/how-to/installer-environment-variables)

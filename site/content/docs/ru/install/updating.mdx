@@ -2,7 +2,7 @@
 title: "Обновление"
 description: "Обновление Apothem и адаптеров окружений."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -76,6 +76,16 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Обновление никогда не переводит клон на выпуск старше того, что в нём
+находится. Если выпуск, который оно определило, или тот, что закрепляет
+`APOTHEM_REF`, старше, оно останавливается до загрузки чего-либо; когда
+`APOTHEM_REF` не задан, это значит, что удалённый репозиторий не перечисляет ни
+одного тега не старше вашего, что и вызвал бы репозиторий, скрывающий теги.
+Чтобы намеренно вернуться к более старому выпуску, запустите
+`update.sh --allow-downgrade` (`update.ps1 -AllowDowngrade`) или задайте
+`APOTHEM_ALLOW_DOWNGRADE=1`. `apothem rollback`, который восстанавливает
+конфигурацию вашего harness из её резервных копий, это не затрагивает.
 
 Скрипт обновления переводит дерево исходного кода в `APOTHEM_HOME` (по умолчанию
 `~/.apothem`) на `APOTHEM_REF`. Если значение не задано, выбирается последний

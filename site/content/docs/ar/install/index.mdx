@@ -2,7 +2,7 @@
 title: "التثبيت"
 description: "نظرة عامة على تثبيت Apothem — ثماني قنوات تثبيت، لكلٍّ منها متطلّباتها المُسبقة، وأمر واحد جاهز للنسخ، وخطوة تحقّق: إضافة Claude Code، وغلاف npm، والمُثبِّتات بخطوة واحدة، وامتداد عائلة VS Code، وامتدادات سطر الأوامر التمهيدية الثلاثة، والمحرّك المباشر."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "66ea891d7a2383b2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -103,6 +103,11 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 حين تكون عدّة نسخ منه مُثبَّتة وتريد نسخة بعينها. ويظلّ على المُفسِّر الذي تُسمّيه
 أن يجتاز فحص <bdi>Python 3.10+</bdi>؛ وحين لا يجتازه يعود الغلاف إلى
 <bdi>`python3`</bdi>، ثم <bdi>`python`</bdi>، ثم <bdi>`py -3`</bdi>.
+
+لا يبحث الغلاف عن <bdi>`python3`</bdi> و<bdi>`python`</bdi> و<bdi>`py`</bdi> إلا في مُدخلات <bdi>`PATH`</bdi> التي هي
+مسارات كاملة، ولا يبحث أبدًا في المجلّد الحالي، ويشغّل ما يجده عبر مساره الكامل،
+لذا لا يعمل أبدًا برنامج بهذا الاسم موجود في مشروع تشغّله منه. ويجب أن يكون
+<bdi>`APOTHEM_PYTHON`</bdi> مسارًا كاملًا، أو اسمًا يُعثَر عليه بالطريقة نفسها.
 
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
@@ -209,10 +214,12 @@ $env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/in
 
 ### خيارات المُثبِّت
 
-يقبل <bdi>`install.sh`</bdi> الخيارات أدناه، ويقبل <bdi>`install.ps1`</bdi> المفاتيح نفسها في صورة
-معاملات <bdi>PowerShell</bdi>. ويقبل <bdi>`install.bat`</bdi> كتابة <bdi>`install.sh`</bdi> للصفوف الثلاثة
-الأولى ويمرّر كلًّا منها إلى <bdi>`install.ps1`</bdi>. ولا يستطيع الأمر المُمرَّر عبر أنبوب في سطر
-واحد أن يمرّر معاملًا من معاملات <bdi>PowerShell</bdi>، لذا نزّل <bdi>`install.ps1`</bdi> أولًا لاستخدام أحدها:
+يقبل <bdi>`install.sh`</bdi> الخيارات أدناه، ويقبل <bdi>`install.ps1`</bdi> المفاتيح نفسها بوصفها
+معاملات PowerShell. ويقبل <bdi>`install.bat`</bdi> كتابة <bdi>`install.sh`</bdi> للصفوف الأربعة الأولى
+ويمرّر كلًّا منها إلى <bdi>`install.ps1`</bdi> الموجود بجانبه؛ وهو مخصّص لنسخة مسحوبة من
+المستودع أو لأرشيف إصدار مُستخرَج، لذا يتوقّف حين لا يوجد <bdi>`install.ps1`</bdi> هناك،
+ويشغّل PowerShell عبر مساره الكامل. لا يستطيع الأمر ذو السطر الواحد الممرَّر عبر
+أنبوب أن يمرّر معامل PowerShell، لذا نزّل <bdi>`install.ps1`</bdi> أولًا لاستخدام أحدها:
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -228,6 +235,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | <bdi>`--clean`</bdi>، <bdi>`--fresh`</bdi> | <bdi>`-Clean`</bdi>، <bdi>`-Fresh`</bdi> | قبل التثبيت، ينسخ احتياطيًا المجلّدات الأربعة في دليلك المنزلي التي يسردها [<bdi>`apothem install`</bdi>](/docs/cli-reference/install#blast-radius-preview)، ومن بينها <bdi>`~/.claude`</bdi> و<bdi>`~/.agents`</bdi>، ويزيلها، أيًّا كان إطار العمل الذي تثبّته، ثم يثبّت من جديد. ويمرّره المُثبِّت إلى المحرّك في صورة <bdi>`apothem install --clean`</bdi>، الذي يسأل قبل كل إزالة، ويحفظ النسخة الاحتياطية تحت <bdi>`~/.apothem/backups`</bdi>، ويعيد كتابة ملفك التعريفي. |
 | <bdi>`--dry-run`</bdi> | <bdi>`-DryRun`</bdi> | يجلب الإصدار ويفحصه في مجلّد مؤقّت ويعرض ما سيغيّره التثبيت، دون أن يغيّر شيئًا (انظر [نموذج الثقة](#نموذج-الثقة)). |
 | <bdi>`--yes`</bdi> | <bdi>`-Yes`</bdi> | لا يسأل قبل كل إزالة يجريها <bdi>`--clean`</bdi>. ويسمح أيضًا باستبدال ما في <bdi>`APOTHEM_HOME`</bdi> في الحالات التي يذكر [نموذج الثقة](#نموذج-الثقة) أنها تحتاج إلى <bdi>`--yes`</bdi>. ويثبّت أيضًا متطلبات <bdi>Python</bdi> الناقصة (<bdi>`click`</bdi>، <bdi>`rich`</bdi>) باستخدام <bdi>pip</bdi> دون أن يسأل، كما يفعل <bdi>`APOTHEM_AUTO_INSTALL_DEPS=1`</bdi>. |
+| <bdi>`--allow-downgrade`</bdi> | <bdi>`-AllowDowngrade`</bdi> | يثبّت إصدارًا أقدم من الموجود أصلًا في <bdi>`APOTHEM_HOME`</bdi> (انظر [نموذج الثقة](#نموذج-الثقة)). ويفعل <bdi>`APOTHEM_ALLOW_DOWNGRADE=1`</bdi> الشيء نفسه. |
 | <bdi>`-h`</bdi>، <bdi>`--help`</bdi> | لا يوجد | يطبع الخيارات ونموذج الثقة، ثم يخرج. |
 
 ### نموذج الثقة
@@ -433,6 +441,17 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 | <bdi>`signature`</bdi> | توقيع <bdi>GPG</bdi> لوسم الإصدار، الذي يجب أن يأتي من مفتاح المشرف، وأن الوسم الموقَّع هو المسمّى للإصدار |
 | <bdi>`checksum`</bdi> | بصمة <bdi>SHA-256</bdi> للأرشيف مقابل <bdi>`SHA256SUMS`</bdi> وحدها. ويحتاج إلى <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>، ويُحذِّر قبل أن ينزّل. وضع المجموع الاختباري لا يتحقّق من الإصدار. فملف <bdi>SHA256SUMS</bdi> يأتي من الإصدار نفسه الذي يأتي منه الأرشيف، لذا لا يُثبت التطابق إلا أن التنزيل غير تالف؛ ومن يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين. ولا تستخدمه إلا على مضيف لا يوجد فيه <bdi>cosign</bdi> ولا <bdi>`gpg`</bdi>، وفقط حين تقبل ذلك |
 
+لا ينقل المثبّت <bdi>`APOTHEM_HOME`</bdi> أبدًا إلى إصدار أقدم من الذي يحويه (الإصدار في
+ملف <bdi>`pyproject.toml`</bdi> الخاص به). ويتوقّف قبل أن يجلب أي شيء حين يكون الإصدار الذي
+سيثبّته أقدم: وسمًا ثبّتّه عبر <bdi>`APOTHEM_REF`</bdi>، أو، حين لا يكون <bdi>`APOTHEM_REF`</bdi>
+مضبوطًا، أحدث وسم يسرده المستودع البعيد، وهو لن يكون أقدم إلا إذا أُخفيت عنه وسوم
+أحدث. قد يحمل إصدار موقَّع أقدم أخطاءً أصلحتها إصدارات لاحقة، لذا لا تستطيع قيمة
+مثبّتة في بيئة مشتركة، ولا مستودع بعيد يُخفي الوسوم، أن تُرجعك إلى الوراء. وللرجوع
+عمدًا، أضف <bdi>`--allow-downgrade`</bdi> (<bdi>`-AllowDowngrade`</bdi>) أو اضبط
+<bdi>`APOTHEM_ALLOW_DOWNGRADE=1`</bdi>. وتُجري سكربتات التحديث الفحص نفسه. ولا يخصّ هذا الفحص
+إلا شجرة مصدر Apothem؛ إذ يستعيد <bdi>`apothem rollback`</bdi> إعدادات إطار العمل من نسخها
+الاحتياطية كما من قبل.
+
 كل وضع أرشيف يُجهِض عند عدم تطابق البصمة قبل استخراج أي شيء.
 وتسمّي الإصدارات المبكّرة الحزمة <bdi>`SHA256SUMS.sig`</bdi>، ويقرأ المُثبِّت ذلك
 الاسم حين يغيب <bdi>`SHA256SUMS.cosign.bundle`</bdi>.
@@ -446,7 +465,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 
 يقرأ كلا السكربتين متغيّرات بيئة التهيئة نفسها (<bdi>`APOTHEM_HOME`</bdi>،
 و<bdi>`APOTHEM_REPO`</bdi>، و<bdi>`APOTHEM_REF`</bdi>،
-و<bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi>، و<bdi>`APOTHEM_VERIFY`</bdi>،
+و<bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi>، و<bdi>`APOTHEM_ALLOW_DOWNGRADE`</bdi>، و<bdi>`APOTHEM_VERIFY`</bdi>،
 و<bdi>`APOTHEM_RELEASE_BASE`</bdi>، و<bdi>`APOTHEM_SOURCE`</bdi>،
 و<bdi>`APOTHEM_HARNESS`</bdi>، و<bdi>`APOTHEM_PROFILE`</bdi>،
 و<bdi>`APOTHEM_SKIP_VERIFY`</bdi>، و<bdi>`APOTHEM_AUTO_INSTALL_DEPS`</bdi>،

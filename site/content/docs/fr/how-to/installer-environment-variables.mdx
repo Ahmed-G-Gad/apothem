@@ -2,7 +2,7 @@
 title: "Variables d'environnement de l'installateur"
 description: "Piloter l'installateur par script (destination, source, environnement, profil, vérification) avec des variables d'environnement."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "d3e26cd5c1def7cc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,7 @@ définissant des variables d'environnement avant de l'exécuter.
 | `APOTHEM_REPO` | Dépôt Git distant à cloner ; une valeur qui commence par `-` est refusée | `https://github.com/ahmed-g-gad/apothem` |
 | `APOTHEM_REF` | Ref Git à extraire ; non définie, elle résout la dernière étiquette signée `vMAJOR.MINOR.PATCH`, une valeur d'étiquette l'épingle, `main` sélectionne la branche mouvante. Une ref qui n'est pas une étiquette, comme `main`, interrompt l'opération sauf si `APOTHEM_ALLOW_UNVERIFIED=1`. | non définie (dernière étiquette signée) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Lorsqu'elle vaut `1`, rétrograde l'échec du contrôle de l'étiquette sur le chemin du clone d'un arrêt fatal à un avertissement, et autorise `APOTHEM_VERIFY=checksum` ; le chemin `release` ne rétrograde jamais, et aucun réglage n'ignore le contrôle qui vérifie que l'étiquette signée est bien celle nommée pour la publication, mais comme elle laisse passer une étiquette non signée, ou signée par une autre clé, ce contrôle ne protège que les étiquettes qui portent la signature de la clé du mainteneur | `0` (vérification, échec fermé) |
+| `APOTHEM_ALLOW_DOWNGRADE` | Installe ou met à jour vers une version plus ancienne que celle déjà présente dans `APOTHEM_HOME` quand il vaut `1`, comme le fait `--allow-downgrade` (`-AllowDowngrade`) ; sinon, les installateurs et les scripts de mise à jour s'arrêtent avant de récupérer quoi que ce soit, que vous ayez fixé l'étiquette plus ancienne avec `APOTHEM_REF` ou qu'il s'agisse de l'étiquette la plus récente que liste le dépôt distant | `0` (refuser une version plus ancienne) |
 | `APOTHEM_VERIFY` | `auto` utilise `release` lorsque `cosign` est dans le `PATH` et que `APOTHEM_HOME` n'est pas un clone git, et `signature` sinon ; `release` installe l'archive de plateforme une fois que l'étiquette porte la signature de la clé du mainteneur, que cosign confirme que le workflow de publication a signé `SHA256SUMS` lors d'une exécution sur le commit de l'étiquette, et que le SHA-256 de l'archive y correspond ; `signature` vérifie la signature GPG de l'étiquette de publication par rapport à la clé épinglée du mainteneur ; `checksum` installe l'archive après le seul contrôle SHA-256 et exige `APOTHEM_ALLOW_UNVERIFIED=1`. Le mode checksum ne vérifie pas la publication. SHA256SUMS provient de la même publication que l'archive : une correspondance montre seulement que le téléchargement n'est pas endommagé ; quiconque peut modifier les fichiers de la publication peut modifier les deux. | `auto` |
 | `APOTHEM_RELEASE_BASE` | Base de téléchargement pour les modes `release` et `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Arborescence source locale explicite à utiliser au lieu de cloner | non définie (clonage) |

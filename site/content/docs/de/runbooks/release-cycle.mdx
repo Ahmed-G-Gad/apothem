@@ -2,7 +2,7 @@
 title: "Runbook zum Release-Zyklus"
 description: "Vollständiger Release-Workflow von den lokalen Gates über das signierte GitHub Release bis zur npm-Veröffentlichung."
 machineTranslated: true
-sourceHash: "74550dc717817290"
+sourceHash: "774a671d74c6f65d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -629,7 +629,7 @@ hier gelandet?“ beantwortet:
 | 1 | GitHub Release (Python-Distributionen) | `apothem-X.Y.Z.tar.gz` (sdist) + `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` enthält beide Dateinamen |
 | 2 | GitHub Release (SBOM) | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | die Asset-Liste enthält beide; das `metadata.component.purl` des SBOM ist `pkg:pypi/apothem@X.Y.Z`, und seine Komponenten umfassen jedes Paket in `src/apothem/_vendor/vendor.txt` |
 | 3 | GitHub Release (Signaturen) | ein `<asset>.cosign.bundle` je sdist, Wheel, SBOM, VS Code-Erweiterung, Plattformarchiv und `SHA256SUMS` (frühere Releases benennen die Archiv- und `SHA256SUMS`-Bundles `<asset>.sig`) | `cosign verify-blob` mit der exakten Identität aus §5.5 endet mit 0 |
-| 4 | GitHub Release (Provenienz) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>` endet mit 0 und gibt `chain OK (3 of 3 layers verified: ...)` aus (§5.5) |
+| 4 | GitHub Release (Provenienz) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` endet mit 0 und gibt `chain OK (4 of 4 layers verified: ...)` aus (§5.5) |
 | 5 | GitHub Release (Plattformarchive) | `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` | die Asset-Liste enthält jedes Archiv plus `SHA256SUMS`. Die darwin- und linux-Archive sind dieselben Bytes unter zwei Namen (die Laufzeit ist plattformneutral; `--platform` wählt nur tar.gz oder zip), daher zeigen ihre `SHA256SUMS`-Zeilen denselben Digest zweimal |
 | 6 | GitHub Release (VS Code-Erweiterung) | `apothem.vsix` + `apothem.vsix.cosign.bundle` | die Asset-Liste enthält beide; `code --install-extension apothem.vsix` installiert sie. Releases aus der Zeit, bevor der Release-Workflow die Erweiterung paketierte, enthalten keines von beiden |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` gibt `X.Y.Z` zurück; `npx @ahmed-g-gad/apothem@X.Y.Z --version` gibt `Apothem, version X.Y.Z` aus |
@@ -762,17 +762,22 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
 Erwartet: `Verified OK`, `PASSED: SLSA verification passed` und
-`verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest,
-cosign signatures, SLSA provenance)`. Das Skript prüft `SHA256SUMS`, jedes
-Signatur-Bundle und die Provenienz in einem Lauf; es leitet das Tag aus dem
-Wheel-Namen ab (`--tag vX.Y.Z` überschreibt es). Es überspringt eine Prüfung,
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`.
+Das Skript prüft in einem Lauf die Signatur des Release-Tags durch den
+Maintainer-Schlüssel, jedes Signatur-Bundle gegen den Commit, den dieses
+signierte Tag nennt, `SHA256SUMS` und die Provenienz. Die cosign- und
+SLSA-Prüfungen allein zeigen nicht, dass Sie die Dateien veröffentlicht haben:
+Der Release-Workflow signiert die Dateien jedes gepushten Tags. Mit
+`--require-all` braucht der Lauf `--tag vX.Y.Z` (`-Tag` für
+`verify-provenance.ps1`), das Release, das Sie prüfen wollten; ohne die Option
+liest das Skript das Tag aus dem Wheel-Namen. Es überspringt eine Prüfung,
 deren Werkzeug oder Datei fehlt, und gibt dann `partial check` mit den
 übersprungenen Prüfungen statt `chain OK` aus. Ohne `--require-all` endet eine
-Teilprüfung dennoch mit 0; mit der Option (`-RequireAll` für
+Teilprüfung trotzdem mit 0; mit der Option (`-RequireAll` für
 `verify-provenance.ps1`) endet jede übersprungene Prüfung mit 1, sodass der
 Exit-Status allein eine vollständige von einer Teilprüfung unterscheidet.
 

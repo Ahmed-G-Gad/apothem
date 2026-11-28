@@ -2,7 +2,7 @@
 title: "Instalación"
 description: "Resumen de la instalación de Apothem — ocho canales de instalación, cada uno con sus requisitos previos, un comando listo para copiar y un paso de verificación: el plugin de Claude Code, el shim de npm, los instaladores de un solo paso, la extensión de la familia VS Code, las tres extensiones de arranque de línea de comandos y el motor directo."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "66ea891d7a2383b2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -104,6 +104,12 @@ cuando Python está instalado pero no está en el `PATH`, o cuando hay varias
 versiones instaladas y quieres una concreta. El intérprete que indiques sigue
 teniendo que superar la comprobación de Python 3.10+; cuando no la supera, el
 shim recurre a `python3`, `python` y después `py -3`.
+
+El shim busca `python3`, `python` y `py` solo en las entradas de `PATH` que
+son rutas completas, nunca en la carpeta actual, e inicia el que encuentra por
+su ruta completa, así que un programa con ese nombre en un proyecto desde el
+que lo ejecutas nunca se inicia. `APOTHEM_PYTHON` debe ser una ruta completa,
+o un nombre que se encuentre de la misma forma.
 
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
@@ -217,10 +223,12 @@ actual.
 ### Opciones del instalador
 
 `install.sh` acepta las opciones siguientes, e `install.ps1` acepta los mismos
-interruptores como parámetros de PowerShell. `install.bat` acepta la forma de
-`install.sh` de las tres primeras filas y pasa cada una a `install.ps1`. Un comando
-de una línea canalizado no puede pasar un parámetro de PowerShell, así que descarga
-primero `install.ps1` para usar uno:
+modificadores como parámetros de PowerShell. `install.bat` acepta la grafía de
+`install.sh` de las cuatro primeras filas y pasa cada una al `install.ps1` que
+tiene al lado; es para un checkout o un archivo de versión extraído, así que se
+detiene cuando no hay ningún `install.ps1` allí, e inicia PowerShell por su
+ruta completa. Un comando de una línea canalizado no puede pasar un parámetro
+de PowerShell, así que descarga primero `install.ps1` para usar uno:
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -236,6 +244,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Antes de instalar, respalda y elimina las cuatro carpetas de tu directorio personal que lista [`apothem install`](/docs/cli-reference/install#blast-radius-preview), entre ellas `~/.claude` y `~/.agents`, sea cual sea el entorno que instales, y luego instala desde cero. El instalador lo pasa al motor como `apothem install --clean`, que pregunta antes de cada eliminación, guarda la copia de seguridad en `~/.apothem/backups` y vuelve a escribir tu perfil. |
 | `--dry-run` | `-DryRun` | Descarga y comprueba la versión en una carpeta temporal y muestra lo que cambiaría la instalación, sin cambiar nada (consulta [Modelo de confianza](#modelo-de-confianza)). |
 | `--yes` | `-Yes` | No pregunta antes de cada eliminación de `--clean`. También permite los reemplazos de lo que hay en `APOTHEM_HOME` que el [Modelo de confianza](#modelo-de-confianza) indica que necesitan `--yes`. También instala con pip, sin preguntar, los requisitos de Python que falten (`click`, `rich`), como hace `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `--allow-downgrade` | `-AllowDowngrade` | Instala una versión más antigua que la que ya hay en `APOTHEM_HOME` (consulta [Modelo de confianza](#modelo-de-confianza)). `APOTHEM_ALLOW_DOWNGRADE=1` hace lo mismo. |
 | `-h`, `--help` | ninguno | Muestra las opciones y el modelo de confianza, y termina. |
 
 ### Modelo de confianza
@@ -469,6 +478,20 @@ Establece `APOTHEM_VERIFY` para elegir tú mismo la comprobación. El valor pred
 | `signature` | La firma GPG de la etiqueta de lanzamiento, que debe proceder de la clave del mantenedor, y que la etiqueta firmada es la que lleva el nombre del lanzamiento |
 | `checksum` | Solo el SHA-256 del archivo comprimido frente a `SHA256SUMS`. Necesita `APOTHEM_ALLOW_UNVERIFIED=1` y advierte antes de descargar. El modo de suma de comprobación no verifica el lanzamiento. SHA256SUMS procede del mismo lanzamiento que el archivo comprimido, así que una coincidencia solo muestra que la descarga no está dañada; quien pueda cambiar los archivos del lanzamiento puede cambiar ambos. Úsalo solo en un equipo sin cosign ni `gpg`, y solo cuando lo aceptes |
 
+El instalador nunca mueve `APOTHEM_HOME` a una versión más antigua que la que
+contiene (la versión de su `pyproject.toml`). Se detiene antes de descargar
+nada cuando la versión que instalaría es más antigua: una etiqueta que fijaste
+con `APOTHEM_REF` o, con `APOTHEM_REF` sin definir, la etiqueta más reciente
+que lista el remoto, que solo sería más antigua si se le hubieran ocultado
+etiquetas más nuevas. Una versión firmada más antigua puede tener errores que
+versiones posteriores corrigieron, así que un valor fijado en un entorno
+compartido, o un remoto que oculta etiquetas, no puede hacerte retroceder.
+Para volver atrás a propósito, añade `--allow-downgrade` (`-AllowDowngrade`) o
+define `APOTHEM_ALLOW_DOWNGRADE=1`. Los scripts de actualización hacen la misma
+comprobación. Esta comprobación afecta solo al árbol de código de Apothem;
+`apothem rollback` restaura la configuración de tu harness desde sus copias de
+seguridad como antes.
+
 Cada modo de archivo comprimido aborta ante una discrepancia del digest antes de
 extraer nada. Los primeros lanzamientos llaman al bundle `SHA256SUMS.sig`, y el
 instalador lee ese nombre cuando falta `SHA256SUMS.cosign.bundle`.
@@ -483,6 +506,7 @@ copia ese comando del banner.
 
 Ambos scripts leen las mismas variables de entorno de configuración
 (`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
+`APOTHEM_ALLOW_DOWNGRADE`,
 `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); consulta
 [Variables de entorno del instalador](/docs/how-to/installer-environment-variables)

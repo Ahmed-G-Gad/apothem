@@ -2,7 +2,7 @@
 title: "Segurança"
 description: "Postura de segurança do Apothem — meta no OpenSSF Scorecard, reporte de vulnerabilidades, superfícies de endurecimento."
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -122,16 +122,23 @@ variam:
 
 ## Verificar um lançamento
 
-Baixe todos os ativos de um lançamento para um diretório vazio e depois verifique
-as assinaturas e a procedência de build. Substitua `vX.Y.Z` e `X.Y.Z` pelo
-lançamento que você baixou.
+Baixe todos os arquivos de uma versão em um diretório vazio e depois
+verifique a tag da versão, as assinaturas e a procedência da compilação.
+Substitua `vX.Y.Z` e `X.Y.Z` pela versão que você queria baixar. Importe
+primeiro a chave de assinatura do mantenedor, como mostra `SECURITY.md`, e
+confira se a impressão digital dela é
+`5C8998F9F241720445D3F28B70396FED9C634163`.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -140,21 +147,41 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` imprime `Verified OK` e `slsa-verifier` imprime `PASSED: SLSA
-verification passed`. Repita o comando `cosign` para qualquer outro ativo com o
-seu `<asset>.cosign.bundle` (os lançamentos anteriores nomeiam os bundles dos
-arquivos de plataforma e de `SHA256SUMS` como `<asset>.sig`). Os arquivos darwin
-e linux são os mesmos bytes sob dois nomes, então `SHA256SUMS` lista o mesmo
-digest duas vezes. A partir de um clone,
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-executa as três verificações em uma única passagem: o manifesto `SHA256SUMS`, cada bundle
-do cosign e a procedência SLSA do wheel, do sdist, de `apothem.vsix` e do
-SBOM assinado. Ele pula uma verificação cuja ferramenta (`cosign`, `slsa-verifier`) ou
-arquivo (`SHA256SUMS`) esteja ausente, e a sua última linha nomeia as verificações que
-foram executadas e as que ele pulou. Somente `chain OK (3 of 3 layers verified: ...)` significa
-que o lançamento está verificado; uma linha que começa com `partial check` não significa.
-Com `--require-all` (`-RequireAll` para `verify-provenance.ps1`), uma verificação parcial
-sai com 1; sem ele, uma verificação parcial sai com 0.
+`git verify-tag --raw` imprime uma linha `VALIDSIG` cujo último campo é a
+impressão digital da chave do mantenedor; uma assinatura de qualquer outra
+chave não conta, mesmo de uma em que seu chaveiro confia. Coloque o commit que
+`git rev-parse` imprime no lugar de `<commit>`. O `cosign` imprime
+`Verified OK` e o `slsa-verifier` imprime `PASSED: SLSA verification passed`.
+Repita o comando `cosign` para qualquer outro arquivo com o
+`<asset>.cosign.bundle` dele (versões anteriores nomeiam os pacotes dos
+arquivos de plataforma e do `SHA256SUMS` como `<asset>.sig`). Os arquivos
+darwin e linux são os mesmos bytes com dois nomes, então o `SHA256SUMS` lista
+um mesmo resumo duas vezes.
+
+As verificações do cosign e do SLSA sozinhas não mostram que o mantenedor
+publicou esses arquivos. O fluxo de publicação assina os arquivos de qualquer
+tag enviada ao repositório, então uma tag que o mantenedor nunca assinou também
+recebe pacotes do cosign e procedência SLSA válidos. A assinatura do mantenedor
+na tag e o `--certificate-github-workflow-sha`, que liga cada pacote ao commit
+que essa tag assinada nomeia, fecham essa lacuna.
+
+A partir de um clone,
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+executa as quatro verificações de uma vez: a assinatura do mantenedor na tag
+(ele busca só a tag; `--git-repo` o aponta para um clone local em vez disso),
+cada pacote do cosign ligado ao commit da tag assinada, o manifesto
+`SHA256SUMS` e a procedência SLSA do wheel, do sdist, do `apothem.vsix` e do
+SBOM assinado. Ele verifica o manifesto só depois que o cosign verificou a
+assinatura dele, e abre só os nomes de arquivo próprios da versão, nunca um
+caminho que o manifesto nomeie. Ele pula uma verificação cuja ferramenta
+(`git`, `cosign`, `slsa-verifier`) ou arquivo (`SHA256SUMS`) esteja faltando,
+e a última linha dele nomeia as verificações que rodaram e as que ele pulou.
+Só `chain OK (4 of 4 layers verified: ...)` significa que a versão foi
+verificada; uma linha que começa com `partial check` não significa isso. Com
+`--require-all` (`-RequireAll` para `verify-provenance.ps1`), uma verificação
+parcial sai com 1, e a execução precisa de `--tag` (`-Tag`): sem ele, o script
+lê a tag do nome do arquivo wheel, que só diz qual versão os arquivos afirmam
+ser. Sem `--require-all`, uma verificação parcial sai com 0.
 
 Dois detalhes decidem se a verificação tem algum valor:
 

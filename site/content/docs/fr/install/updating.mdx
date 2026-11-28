@@ -2,7 +2,7 @@
 title: "Mise à jour"
 description: "Mettre à jour Apothem et les adaptateurs d'environnement."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -78,6 +78,17 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Une mise à jour ne fait jamais passer le clone à une version plus ancienne
+que celle qu'il contient. Quand la version résolue, ou celle que fixe
+`APOTHEM_REF`, est plus ancienne, elle s'arrête avant de récupérer quoi que ce
+soit ; sans `APOTHEM_REF`, cela signifie que le dépôt distant ne liste aucune
+étiquette aussi récente que la vôtre, ce que causerait un dépôt distant qui
+cache des étiquettes. Pour revenir volontairement à une version plus ancienne,
+exécutez `update.sh --allow-downgrade` (`update.ps1 -AllowDowngrade`) ou
+définissez `APOTHEM_ALLOW_DOWNGRADE=1`. `apothem rollback`, qui restaure la
+configuration de votre harness à partir de ses sauvegardes, n'est pas
+concerné.
 
 Le script de mise à jour déplace l'arborescence source dans `APOTHEM_HOME` (par
 défaut `~/.apothem`) vers `APOTHEM_REF` — non définie, il résout la dernière

@@ -2,7 +2,7 @@
 title: "अपडेट करना"
 description: "Apothem और हार्नेस अडैप्टर अपडेट करें।"
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -71,6 +71,15 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+अपडेट क्लोन को कभी उसमें मौजूद रिलीज़ से पुरानी रिलीज़ पर नहीं ले जाता। जो
+रिलीज़ उसने तय की, या जिसे `APOTHEM_REF` तय करता है, वह पुरानी हो तो वह कुछ भी
+लाने से पहले रुक जाता है; `APOTHEM_REF` न होने पर इसका अर्थ है कि रिमोट आपके
+जितना नया कोई टैग सूचीबद्ध नहीं करता, जो टैग छिपाने वाले रिमोट से होगा। जानबूझकर
+किसी पुरानी रिलीज़ पर लौटने के लिए `update.sh --allow-downgrade`
+(`update.ps1 -AllowDowngrade`) चलाएँ या `APOTHEM_ALLOW_DOWNGRADE=1` सेट करें।
+`apothem rollback`, जो आपके हार्नेस कॉन्फ़िगरेशन को उसके बैकअप से बहाल करता है,
+इससे प्रभावित नहीं होता।
 
 अपडेट स्क्रिप्ट `APOTHEM_HOME` (डिफ़ॉल्ट `~/.apothem`) पर स्रोत ट्री को
 `APOTHEM_REF` पर ले जाती है — अनसेट होने पर नवीनतम हस्ताक्षरित

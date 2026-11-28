@@ -2,7 +2,7 @@
 title: "Aktualisieren"
 description: "Apothem und Harness-Adapter aktualisieren."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "ac67ab697b4a9fb3"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -80,6 +80,16 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+Ein Update verschiebt den Klon nie auf ein älteres Release als das, das er
+enthält. Ist das aufgelöste Release oder das, das `APOTHEM_REF` festlegt,
+älter, hält es an, bevor es etwas holt; ohne `APOTHEM_REF` bedeutet das, dass
+das Remote kein so neues Tag wie Ihres auflistet, was ein Remote verursachen
+würde, das Tags verbirgt. Um absichtlich zu einem älteren Release
+zurückzugehen, führen Sie `update.sh --allow-downgrade`
+(`update.ps1 -AllowDowngrade`) aus oder setzen Sie `APOTHEM_ALLOW_DOWNGRADE=1`.
+`apothem rollback`, das Ihre Harness-Konfiguration aus ihren Backups
+wiederherstellt, ist nicht betroffen.
 
 Das Update-Skript bewegt den Quellbaum unter `APOTHEM_HOME` (Standard `~/.apothem`) auf `APOTHEM_REF` — ungesetzt löst es das neueste signierte Release-Tag `vMAJOR.MINOR.PATCH` auf, ein Tag-Wert fixiert es, und `main` wählt den beweglichen Branch nur dann, wenn zusätzlich `APOTHEM_ALLOW_UNVERIFIED=1` gesetzt ist. Ohne diese Überschreibung bricht das Update ab, bevor es etwas auscheckt oder erneut materialisiert, weil ein Branch kein signiertes Release-Tag ist. Es holt die Ref zuerst per Fetch und prüft die Signatur des Tags mit `git verify-tag` vor dem Checkout, sodass eine fehlgeschlagene Prüfung den Klon auf der Version belässt, auf der er war. Die Signatur muss mit dem in SECURITY.md veröffentlichten Schlüssel des Maintainers erstellt sein, und das signierte Tag muss das für das Release benannte sein; ein unsigniertes oder manipuliertes Tag oder eines, das mit einem anderen Schlüssel signiert ist, bricht den Vorgang ab, sofern nicht `APOTHEM_ALLOW_UNVERIFIED=1` den Abbruch zu einer Warnung herabstuft (diese Variable umgeht nicht die Prüfung, dass das signierte Tag das Release-Tag ist). Weil diese Variable ein unsigniertes Tag oder eines, das mit einem anderen Schlüssel signiert ist, durchlässt, schützt die Prüfung nur Tags, die die Signatur des Maintainer-Schlüssels tragen. Mit einer Ref, die kein Release ist, etwa `main`, folgt der Klon der Kopie dieses Branches auf origin. Der Checkout verwirft nie lokale Änderungen: Ein Klon mit Änderungen an verfolgten Dateien hält das Update an, und Sie committen oder stashen sie und führen es erneut aus. Vor dem Fetch hält das Update außerdem an, wenn Dateien als assume-unchanged oder skip-worktree markiert sind (git würde ihre Änderungen nicht sehen), wenn der Arbeitsbaum des Klons nicht `APOTHEM_HOME` ist, wenn der Klon ein Submodul enthält, wenn `.git/info/attributes` einen Filter- oder Diff-Treiber nennt (`filter=` oder `diff=`), wenn sie oder eine Konfigurationsdatei keine gewöhnliche Datei ist, wenn der Klon Objekte aus einem anderen Repository entleiht (`objects/info/alternates`), oder wenn die Datei
 `.git/config` oder `.git/config.worktree` des Klons eine andere Einstellung enthält als die, die `git clone` und `git init` dort für einen vollständigen Klon schreiben, Branch-Einstellungen (`remote` und `pushremote` eines Branches müssen `origin` sein), `user.name`, `user.email`, `maintenance.auto`, `maintenance.strategy`, `pull.rebase` und `pull.ff`. Ein partieller Klon, erstellt mit `--filter`, hält dort ebenfalls an. Die Meldung nennt die Einstellung und die Datei, in der sie steht, und
