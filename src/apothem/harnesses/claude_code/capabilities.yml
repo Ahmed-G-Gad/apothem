@@ -28,13 +28,11 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
 # fetch capability"). Vendor-confirmed: Claude Code ships built-in WebFetch and
 # WebSearch tools (the CLI surface of the `web_fetch_*` / `web_search_*` server
-# tools). Evidence triple — vendor-doc-url:
-# https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool
-# (the prior docs.claude.com path 302-redirects here); snapshot-id: living MDX
-# (no immutable commit; living-docs host); snapshot-date: 2026-06-21. Canonical
-# evidence home is STANDARD-CONVENTION-PIN.md per
-# rules/agent-capability-discipline-matrix.md §1A; pin refresh tracked as a
-# follow-up to fold this triple into the pin's evidence chain.
+# tools). Evidence: vendor-doc-url https://code.claude.com/docs/en/tools-reference
+# (built-in tool table); snapshot-id: living MDX (no immutable commit;
+# living-docs host); retrieved 2026-11-28. The canonical evidence home is
+# STANDARD-CONVENTION-PIN.md "Web-Fetch / Browser-Retrieval Surface", per
+# rules/agent-capability-discipline-matrix.md §1A.
 web_fetch: "yes"
 # secrets-paths is enforced by the settings template's Read(...) deny rules.
 # Claude Code applies those to its file tools, to file commands it recognizes

@@ -53,11 +53,11 @@
         {
           "registry": "github",
           "name": "google-gemini/gemini-cli",
-          "reviewed": "0.66.0",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "0.71.1",
+          "reviewed_on": "2026-11-28",
+          "reviewed_from": "pin",
           "evidence": "github.com/google-gemini/gemini-cli/releases",
-          "note": "Recorded from the repository's latest release (v0.66.0, published 2026-10-27) on 2026-11-03; the pin reads the docs at a commit and names no release."
+          "note": "The pin's Lifecycle entry names v0.71.1 (published 2026-11-24) as the latest release on 2026-11-28; the pin reads the docs at a commit."
         }
       ]
     },
@@ -80,10 +80,10 @@
           "registry": "npm",
           "name": "@z_ai/coding-helper",
           "tag": "latest",
-          "reviewed": "0.1.1",
-          "reviewed_on": "2026-10-24",
+          "reviewed": "0.2.1",
+          "reviewed_on": "2026-11-28",
           "reviewed_from": "pin",
-          "evidence": "`@z_ai/coding-helper` 0.1.1 (npm, published 2026-08-27)",
+          "evidence": "`@z_ai/coding-helper` 0.2.1 (npm, published 2026-11-23)",
           "note": "GLM is a model backend with no client of its own. The pin's Model Mapping Conflict section quotes this helper's defaults, so a new release can change that record."
         }
       ]

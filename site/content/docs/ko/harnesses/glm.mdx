@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "구성 가능한 모델 백엔드인 GLM (Z.ai)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "fcd06518f021542b"
+sourceHash: "88951a3c879e8074"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -14,7 +14,8 @@ sourceHash: "fcd06518f021542b"
 `glm` 어댑터는 GLM (Z.ai)을 **모델 백엔드**로 구성합니다. Anthropic 호환 또는
 OpenAI 호환 프로토콜을 사용하는 도구에 백엔드 기본 URL과 키를 설정하여 GLM을
 가리키게 하며, 다른 어댑터와 똑같이 `--harness glm`으로 어댑터를 선택합니다.
-어댑터는 두 호환 표면을 모두 기록하는 프로바이더 구성 파일을 작성하므로,
+어댑터는 Z.ai가 나열하는 각 엔드포인트를 기록하는 프로바이더 구성 파일을
+작성하므로,
 호환되는 어떤 도구든 GLM 모델 제품군에 연결할 수 있습니다.
 
 Z.ai는 자사 코딩 도구인 ZCode도 제공하며, Z.ai의
@@ -38,15 +39,19 @@ apothem install --harness glm --project /path/to/project
 
 ## 프로필-네이티브 구성 매핑
 
-프로바이더 파일은 두 백엔드를 기록합니다. Anthropic 호환 백엔드는 기본 URL
+프로바이더 파일은 세 백엔드를 기록합니다. Anthropic 호환 백엔드는 기본 URL
 `https://api.z.ai/api/anthropic`을 사용합니다. Anthropic 프로토콜을 사용하는
 도구는 `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, 그리고 선택적으로
 `API_TIMEOUT_MS`를 설정하여 GLM으로 라우팅합니다. 파일의
 `[backends.anthropic_compatible.env]` 테이블은 이 변수들을 나열하고,
 `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`,
 `ANTHROPIC_DEFAULT_HAIKU_MODEL`도 함께 나열하며, 이 변수들은 도구의 opus,
-sonnet, haiku 역할을 GLM 모델에 매핑합니다. OpenAI 호환 백엔드는 기본 URL
-`https://api.z.ai/api/coding/paas/v4`를 사용합니다. 인증 토큰은 여러분 자신의
+sonnet, haiku 역할을 GLM 모델에 매핑합니다. OpenAI Chat Completions
+프로토콜을 사용하는 도구를 위한 OpenAI 호환 백엔드는 기본 URL
+`https://api.z.ai/api/coding/paas/v4`를 사용합니다. OpenAI Responses 백엔드는
+`https://api.z.ai/api/v1`를 사용하며, Z.ai의
+[빠른 시작](https://docs.z.ai/devpack/quick-start)은 이 프로토콜을 사용하는 도구에
+이 URL을 안내합니다. 인증 토큰은 여러분 자신의
 Z.ai 키로 교체하는 플레이스홀더입니다 — Apothem은 실제 시크릿을 절대 작성하지
 않습니다. 모델 ID는 버전에 따라 바뀌기 쉬우므로 Apothem은 어떤 모델 ID도
 고정하지 않습니다. 파일에는 현재
@@ -61,11 +66,12 @@ Z.ai 키로 교체하는 플레이스홀더입니다 — Apothem은 실제 시�
 `TODO(clarify)` 주석을 둡니다. 어떤 매핑을 사용할지는 여러분이 결정합니다.
 
 - 벤더의 Anthropic 호환 설정 가이드에 있는 수동 `settings.json` 예시는 opus와
-  sonnet을 `glm-5.3[1m]`에, haiku를 `glm-5.3-flash[1m]`에 매핑하고,
+  sonnet을 `glm-5.4[1m]`에, haiku를 `glm-5.3-flash[1m]`에 매핑하고,
   `CLAUDE_CODE_AUTO_COMPACT_WINDOW`를 `1000000`으로 설정합니다.
 - 같은 가이드에 명시된 기본 매핑은 세 역할 모두에 `GLM-5.3-Flash`를 나열합니다.
 - Z.ai의 `@z_ai/coding-helper` 도구는 기본값이 `glm-5.3-flash`이며, 세 역할
-  모두에 `[1m]`을 덧붙이고, 압축 창으로 `1048576`을 작성합니다.
+  모두에 `[1m]`을 덧붙이고, 압축 창으로 `1000000`(`glm-5.4`는
+  `512000`)을 작성합니다.
 
 Apothem은 이 값들 중 어느 것도 고정하지 않으며, 그중 하나를 선택하지도 않습니다.
 

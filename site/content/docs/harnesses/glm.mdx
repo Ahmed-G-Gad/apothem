@@ -13,7 +13,7 @@ The `glm` adapter configures GLM (Z.ai) as a **model backend**. A tool that
 speaks the Anthropic-compatible or OpenAI-compatible protocol is pointed at GLM
 by setting a backend base URL and a key, and you select the adapter with
 `--harness glm` like any other. It writes a provider configuration file that
-records both compatibility surfaces so any compatible tool can be wired to the
+records each endpoint Z.ai lists so any compatible tool can be wired to the
 GLM model family.
 
 Z.ai also ships a first-party coding tool of its own, ZCode, which Z.ai's
@@ -37,14 +37,18 @@ data folder that every project install creates, `.apothem/` by default
 
 ## Profile-to-native-config mapping
 
-The provider file records two backends. The Anthropic-compatible backend uses
+The provider file records three backends. The Anthropic-compatible backend uses
 the base URL `https://api.z.ai/api/anthropic`; a tool that speaks the Anthropic
 protocol routes to GLM by setting `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`,
 and optionally `API_TIMEOUT_MS`. The `[backends.anthropic_compatible.env]` table
 in the file lists those variables and also `ANTHROPIC_DEFAULT_OPUS_MODEL`,
 `ANTHROPIC_DEFAULT_SONNET_MODEL`, and `ANTHROPIC_DEFAULT_HAIKU_MODEL`, which map
 the tool's opus, sonnet, and haiku roles to GLM models. The OpenAI-compatible
-backend uses the base URL `https://api.z.ai/api/coding/paas/v4`. The auth token
+backend, for tools that use the OpenAI Chat Completions protocol, uses the base
+URL `https://api.z.ai/api/coding/paas/v4`. The OpenAI Responses backend uses
+`https://api.z.ai/api/v1`; Z.ai's
+[quick-start](https://docs.z.ai/devpack/quick-start) lists it for tools that
+use that protocol. The auth token
 is a placeholder you replace with your own Z.ai key — Apothem never writes a
 real secret. Model ids are version-volatile, so Apothem pins none; the file
 carries `<GLM_MODEL_ID>`
@@ -59,12 +63,13 @@ leaves the three `ANTHROPIC_DEFAULT_*_MODEL` values as placeholders and carries
 a `TODO(clarify)` comment above them. You decide which mapping to use:
 
 - The manual `settings.json` example in the vendor's Anthropic-compatible setup
-  guide maps opus and sonnet to `glm-5.3[1m]` and haiku to `glm-5.3-flash[1m]`,
+  guide maps opus and sonnet to `glm-5.4[1m]` and haiku to `glm-5.3-flash[1m]`,
   and sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000`.
 - The same guide's stated default mapping lists `GLM-5.3-Flash` for all three
   roles.
 - Z.ai's `@z_ai/coding-helper` tool defaults to `glm-5.3-flash`, appends `[1m]`
-  to all three roles, and writes a compaction window of `1048576`.
+  to all three roles, and writes a compaction window of `1000000`, or `512000`
+  for `glm-5.4`.
 
 Apothem pins none of these values and does not choose between them.
 

@@ -216,9 +216,20 @@ Retrieved 2026-11-03 unless marked.
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-02-15 — re-review whether Apothem should render the profile's MCP inventory into `~/.gemini/config/mcp_config.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
-- Discovery target: agent_memory by 2026-12-31 — re-check the Antigravity docs
-  for a durable-memory surface; record the cell as `unsupported` if none is
-  documented.
+- Agent memory (re-checked 2026-11-28 against the docs index
+  <https://antigravity.google/llms.txt> and the `/learn` page
+  <https://antigravity.google/docs/commands/learn>): the docs name no memory
+  store. The page says agents do not remember conversations; `/learn` reviews
+  the session, writes a `learning_proposal.md` artifact, and after the user
+  approves it saves each lesson as a rule (`GEMINI.md` or `AGENTS.md`, in the
+  workspace, `.agents/` or `~/.gemini/` and `~/.gemini/config/`, or a
+  `rules/<name>.md` file) or a skill (`.agents/skills/` or
+  `~/.gemini/config/skills/`). TODO(clarify): whether a user-approved `/learn`
+  write into those files counts as the `agent_memory` surface (`native`
+  through the `~/.gemini/GEMINI.md` anchor this adapter writes) or the cell is
+  `unsupported`. The cell stays `discovery-pending` until that is decided.
+- Discovery target: agent_memory by 2027-03-31 — decide the `agent_memory`
+  cell from the `/learn` reading above.
 
 ## Recommended Postfix Rendering
 

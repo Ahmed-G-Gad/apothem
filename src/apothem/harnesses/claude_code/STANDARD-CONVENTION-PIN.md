@@ -4,8 +4,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-10-24
-- Snapshot note: refreshed against the Claude Code docs at `code.claude.com/docs/en/` (settings, permissions, memory, hooks, MCP, skills, sub-agents, status line, output styles). Only the skills and memory pages were re-read on 2026-10-24, along with the Cursor docs for the shared roots; the other pages keep their earlier retrieval dates. The memory page settles which rules load at launch and what survives a compaction (see Rule loading below). The 2026-10-24 adapter changes followed the skills page: commands are emitted as a slim `SKILL.md` plus `references/` files (the page recommends about 500 lines and on-demand detail files, and re-attaches only the first 5,000 tokens of an invoked skill after a compaction), the Apothem-only frontmatter keys sit under `metadata`, and the plugin ships its commands as skills. The 2026-10-02 adapter changes followed these pages: agent and command frontmatter name the Task tools, and the settings template carries the documented `$schema` line. Previous 2026-06-25.
+- Snapshot date: 2026-11-28
+- Snapshot note: refreshed against the Claude Code docs at `code.claude.com/docs/en/` (settings, permissions, memory, hooks, MCP, skills, sub-agents, status line, output styles). The 2026-11-28 refresh re-read the status line page, the tools reference and the API web-fetch tool page (see Status Line and Web-Fetch below); the other pages keep their earlier retrieval dates. Only the skills and memory pages were re-read on 2026-10-24, along with the Cursor docs for the shared roots; the other pages keep their earlier retrieval dates. The memory page settles which rules load at launch and what survives a compaction (see Rule loading below). The 2026-10-24 adapter changes followed the skills page: commands are emitted as a slim `SKILL.md` plus `references/` files (the page recommends about 500 lines and on-demand detail files, and re-attaches only the first 5,000 tokens of an invoked skill after a compaction), the Apothem-only frontmatter keys sit under `metadata`, and the plugin ships its commands as skills. The 2026-10-02 adapter changes followed these pages: agent and command frontmatter name the Task tools, and the settings template carries the documented `$schema` line. Previous 2026-10-24, 2026-06-25.
 - Adapter source: `src/apothem/harnesses/claude_code/`
 - Evidence level: vendor-doc pinned (living MDX docs; no immutable pin). No vendor-native UI claim is made here.
 - Authority host: `code.claude.com`; the older `docs.anthropic.com` and `docs.claude.com` paths redirect there.
@@ -42,6 +42,12 @@ Retrieved 2026-10-03 unless marked.
 - <https://code.claude.com/docs/en/sub-agents> (agent frontmatter; retrieved 2026-10-02)
 - <https://code.claude.com/docs/en/setup> (install methods, among them the npm package `@anthropic-ai/claude-code`, which an npm install upgrades through its `latest` tag, and the `latest` and `stable` release channels; retrieved 2026-11-03)
 
+## Status Line
+
+- Vendor surface (status line page, <https://code.claude.com/docs/en/statusline>, retrieved 2026-11-28): Claude Code runs a custom status line only from the `statusLine` settings key, in user or project settings, with `type: "command"`, `command`, and the optional `padding`, `refreshInterval` (seconds, minimum 1) and `hideVimModeIndicator`. It does not scan a `statuslines/` folder.
+- What the install does: the manifest copies `statuslines/render.py`, `statusline.md` and `conformity.json` to `~/.claude/statuslines/` (`src/apothem/lib/propagation-manifest.yaml`, the `statuslines/` entry), and the `settings.json` template carries no `statusLine` key, so the renderer runs only once the operator adds a `statusLine` entry by hand. `conformity.json` holds such an entry, but its `commandWindows` and `description` keys are not documented on the page. That folder sits at the root of the vendor's configuration folder rather than under the Apothem-owned `.apothem/support/` subtree.
+- Open: wiring the `statusLine` key and moving the folder belong to the settings-template and manifest work, which this pin does not change.
+
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-03-15 — re-review whether Apothem should render the profile's MCP inventory into the project `.mcp.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
@@ -67,8 +73,8 @@ Retrieved 2026-10-03 unless marked.
 ## Web-Fetch / Browser-Retrieval Surface
 
 - Capability: `web_fetch` = **yes**. The backing dimension for `rules/source-accessibility.md` step 1 ("retrieve through the host's browser / fetch capability").
-- Vendor-confirmed: Claude Code ships built-in WebFetch and WebSearch tools (the CLI surface of the `web_fetch_*` / `web_search_*` server tools).
-- Evidence: vendor-doc-url <https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool> (the prior `docs.claude.com` path 302-redirects here); snapshot-id living MDX (no immutable commit; living-docs host); snapshot-date 2026-06-21.
+- Vendor-confirmed: Claude Code ships built-in `WebFetch` ("Fetches content from a specified URL") and `WebSearch` ("Performs web searches") tools, both permission-gated; `WebFetch(domain:…)` rules limit fetches by domain.
+- Evidence: vendor-doc-url <https://code.claude.com/docs/en/tools-reference> (the built-in tool table and the WebFetch behavior section); snapshot-id living MDX (no immutable commit; living-docs host); retrieved 2026-11-28. The API server tool these build on is documented at <https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool> (latest version `web_fetch_20260318`; retrieved 2026-11-28).
 
 ## Plugin-alone Persistence
 
@@ -88,7 +94,7 @@ plugin manifest. Installing the plugin *alone* — without running
 | Hooks | Yes | The manifest `hooks` field points at the bundled `hooks.json`, wired with `${CLAUDE_PLUGIN_ROOT}`-relative dispatch — the PreToolUse/SessionStart/etc. pipeline fires from the plugin alone. |
 | Output styles | Yes | The 4 styles ship in the plugin's default `output-styles/` folder, which Claude Code scans when the manifest sets no `outputStyles` key ([plugins reference](https://code.claude.com/docs/en/plugins-reference), retrieved 2026-10-03); they are selectable from `/config` with the plugin alone. |
 | Rules | Degraded — requires `apothem install` for full reference tree | The plugin carries no rules-directory primitive; the embedded directives degrade to a SessionStart `additionalContext` pointer. The full `${HARNESS_ROOT}/rules/` reference tree lands only via the engine. |
-| Settings / statuslines / gate matchers | No — requires `apothem install` | `settings.json` (managed allow/deny gates only — see the MCP row below), `statuslines/`, and the conformity `gate.py` + `schemas/` ride beside the engine install, not the plugin package. The statusline ships as `statuslines/statusline.md`, not as a `settings.json` key. |
+| Settings / statuslines / gate matchers | No — requires `apothem install` | `settings.json` (managed allow/deny gates only — see the MCP row below), `statuslines/`, and the conformity `gate.py` + `schemas/` ride beside the engine install, not the plugin package. The statusline ships as `statuslines/statusline.md`, not as a `settings.json` key. See Status Line below. |
 | MCP | No — operator-owned | MCP servers register via `claude mcp add` into `~/.claude.json` / project `.mcp.json`; neither the plugin nor the engine authors entries. |
 
 Bundle status: this is the reference plugin-alone implementation — commands,

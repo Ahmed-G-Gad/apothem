@@ -9,9 +9,9 @@
 - Snapshot note (review): the Chinese-edition skills page and changelog (`docs.trae.cn`) were read on 2026-10-28 for the global skills folder. Previous 2026-10-27.
 - Snapshot note (agents): the adapter now installs Apothem's agents as Trae subagents in `<project>/.trae/agents/`. The Subagents page (English, `updated_at` 2026-10-09; Chinese, 2026-10-22), the built-in Agent page and the changelog (2026-10-22) were read on 2026-10-27 from the document JSON the pages ship, the same method as the rules page. Previous 2026-10-24.
 - Snapshot note (skills): the adapter now installs skills and command skills at Trae's own `~/.trae/skills/` and the rules and templates corpus at `~/.config/apothem/`. The skills claims were read on 2026-10-24 from the English page through a text-extraction proxy (the page does not render without a browser) and from the Chinese-edition page directly.
-- Snapshot note: the docs site renders its text in the browser, so a plain text extractor sees no body, and its `llms.txt` and `.md` variants redirect to a landing page. The rules page's text ships as document JSON inside the page HTML; the rules claims below were read from that text on 2026-10-03. The MCP claims carry over from the 2026-06-25 reading. Previous 2026-06-25.
+- Snapshot note: the docs site renders its text in the browser, so a plain text extractor sees no body, and its `llms.txt` and `.md` variants redirect to a landing page. The rules page's text ships as document JSON inside the page HTML; the rules claims below were read from that text on 2026-10-03. The MCP claims were read the same way on 2026-11-28 (see MCP and custom agents below). Previous 2026-06-25.
 - Adapter source: `src/apothem/harnesses/trae/`
-- Evidence level: rules page text read 2026-10-03; skills page read 2026-10-24; Subagents page and changelog read 2026-10-27; MCP page last read 2026-06-25 (living docs; no-immutable-source exception). The `Trae-AI/TRAE` repository lists no IDE source, so `docs.trae.ai` is the only primary source. No vendor-native UI claim is made here.
+- Evidence level: rules page text read 2026-10-03; skills page read 2026-10-24; Subagents page and changelog read 2026-10-27; MCP overview, Add MCP servers and custom-agent pages re-read 2026-11-28 (living docs; no-immutable-source exception). The `Trae-AI/TRAE` repository lists no IDE source, so `docs.trae.ai` is the only primary source. No vendor-native UI claim is made here.
 
 ## Official Surface Refresh
 
@@ -111,11 +111,22 @@
 - TODO(clarify): whether `.trae/agents/` applies to the Agent window of the
   merged "all-new TRAE" (v3.6.x) as it does to the IDE window; the Agent window
   pages carry no subagent text.
-- The vendor also documents Agents created in the UI (`docs.trae.ai/ide/agent`,
-  shared by link, no file surface), hooks (`hooks.json`, changelog v3.5.66),
-  `AGENTS.md`, and MCP (`.trae/mcp.json`, three transport types). The adapter
-  authors none of those. The project `.trae/skills/` folder stays
+- The vendor also documents custom agents created in the UI
+  (`docs.trae.ai/ide/agent`, shared by link or imported from one, no file
+  surface), hooks (`hooks.json`, changelog v3.5.66), `AGENTS.md`, and MCP
+  (`.trae/mcp.json`, three transport types). The adapter authors none of
+  those. The custom agents on that page are a different feature from the
+  Markdown subagents in `.trae/agents/` the adapter writes: they are built in
+  the Create Agent panel with a prompt, MCP servers and built-in tools, and
+  the page names no file for them. The project `.trae/skills/` folder stays
   operator-owned.
+- MCP and custom agents (re-read 2026-11-28 from the document JSON the pages
+  ship): the MCP overview (`updated_at` 2026-10-22) names the stdio, SSE and
+  Streamable HTTP transports. The Add MCP servers page (`updated_at`
+  2026-11-06) adds servers from the MCP settings or a raw `mcp.json`, and a
+  project's servers live in `<project>/.trae/mcp.json` once the Project MCP
+  switch under Settings > MCP is on. The custom-agent page (`updated_at`
+  2026-11-06) matches the item above.
 
 ## Vendor Sources
 
@@ -127,7 +138,9 @@
 - <https://docs.trae.ai/ide/changelog> (v3.5.67 adds the `.trae/agents` directory and its switch; retrieved 2026-10-27)
 - <https://docs.trae.cn/ide_skills#991b40ad> (Chinese-edition skills page, its skills-folder section: global skills at `~/.trae-cn/skills`, and no `~/.trae/skills`; moved from `/ide/skills`; retrieved 2026-11-02)
 - <https://docs.trae.cn/ide_changelog#70a158ea> (Chinese-edition changelog, the 2026-06-04 entry: TRAE CN v3.3.63, global skills directories compatible with the international edition, personal edition only; the 2026-06-17 entry, v3.3.67, loads `.trae/agents` behind the Beta switch; moved from `/ide/changelog`; retrieved 2026-11-02)
-- <https://docs.trae.ai/ide/agent> (agents created in the UI, no file surface; retrieved 2026-06-25)
+- <https://docs.trae.ai/ide/agent> (custom agents created in the UI, no file surface; retrieved 2026-11-28)
+- <https://docs.trae.ai/ide/model-context-protocol> (MCP overview, transports; retrieved 2026-11-28)
+- <https://docs.trae.ai/ide/add-mcp-servers> (adding servers, project `.trae/mcp.json` behind the Project MCP switch; retrieved 2026-11-28)
 
 ## Discovery Targets
 

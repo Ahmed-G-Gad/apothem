@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "محوّل إطار عمل Apothem لـ GLM (Z.ai) بوصفه واجهة خلفية للنماذج قابلة للضبط."
 machineTranslated: true
-sourceHash: "fcd06518f021542b"
+sourceHash: "88951a3c879e8074"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -15,7 +15,8 @@ sourceHash: "fcd06518f021542b"
 تُوجَّه إلى <bdi>GLM</bdi> أداةٌ تتحدّث البروتوكول المتوافق مع <bdi>Anthropic</bdi> أو
 المتوافق مع <bdi>OpenAI</bdi>، بضبط عنوان <bdi>URL</bdi> أساسي للواجهة الخلفية ومفتاح،
 وتختار المحوّل بالراية <bdi>`--harness glm`</bdi> مثل أي محوّل آخر. وهو يكتب ملف
-إعداد مزوّد يُسجِّل سطحَي التوافق كليهما، بحيث يمكن ربط أي أداة متوافقة بعائلة
+إعداد مزوّد يُسجِّل كل نقطة
+وصول تذكرها <bdi>Z.ai</bdi>، بحيث يمكن ربط أي أداة متوافقة بعائلة
 نماذج <bdi>GLM</bdi>.
 
 وتشحن <bdi>Z.ai</bdi> أيضًا أداة برمجة رسمية من إنتاجها، هي <bdi>ZCode</bdi>، التي تسمّيها
@@ -39,7 +40,7 @@ apothem install --harness glm --project /path/to/project
 
 ## تعيين الملف التعريفي إلى الإعداد الأصلي
 
-يُسجِّل ملف المزوّد واجهتين خلفيتين. تستخدم الواجهة الخلفية المتوافقة مع
+يُسجِّل ملف المزوّد ثلاث واجهات خلفية. تستخدم الواجهة الخلفية المتوافقة مع
 <bdi>Anthropic</bdi> عنوان <bdi>URL</bdi> الأساسي
 <bdi>`https://api.z.ai/api/anthropic`</bdi>؛ وتتوجّه الأداة التي تتحدّث بروتوكول
 <bdi>Anthropic</bdi> إلى <bdi>GLM</bdi> بضبط <bdi>`ANTHROPIC_BASE_URL`</bdi>،
@@ -48,8 +49,12 @@ apothem install --harness glm --project /path/to/project
 كذلك <bdi>`ANTHROPIC_DEFAULT_OPUS_MODEL`</bdi>،
 و<bdi>`ANTHROPIC_DEFAULT_SONNET_MODEL`</bdi>، و<bdi>`ANTHROPIC_DEFAULT_HAIKU_MODEL`</bdi>،
 التي تربط أدوار <bdi>opus</bdi> و<bdi>sonnet</bdi> و<bdi>haiku</bdi> في الأداة بنماذج
-<bdi>GLM</bdi>. تستخدم الواجهة الخلفية المتوافقة مع <bdi>OpenAI</bdi> عنوان
-<bdi>URL</bdi> الأساسي <bdi>`https://api.z.ai/api/coding/paas/v4`</bdi>. رمز المصادقة
+<bdi>GLM</bdi>. تستخدم الواجهة الخلفية المتوافقة مع <bdi>OpenAI</bdi>،
+للأدوات التي تستخدم بروتوكول <bdi>OpenAI Chat Completions</bdi>، عنوان
+<bdi>URL</bdi> الأساسي <bdi>`https://api.z.ai/api/coding/paas/v4`</bdi>. وتستخدم الواجهة الخلفية
+لـ <bdi>OpenAI Responses</bdi> العنوان <bdi>`https://api.z.ai/api/v1`</bdi>؛ ويذكره
+[دليل البدء السريع](https://docs.z.ai/devpack/quick-start) لدى <bdi>Z.ai</bdi> للأدوات التي
+تستخدم هذا البروتوكول. رمز المصادقة
 عنصر نائب تستبدله بمفتاح <bdi>Z.ai</bdi> الخاص بك — لا يكتب <bdi>Apothem</bdi> سرًّا
 حقيقيًا أبدًا. مُعرِّفات النماذج متقلّبة بتغيّر النسخ، لذا لا يُثبِّت
 <bdi>Apothem</bdi> أيًّا منها؛ ويحمل الملف عناصر نائبة <bdi>`<GLM_MODEL_ID>`</bdi>
@@ -63,13 +68,14 @@ apothem install --harness glm --project /path/to/project
 <bdi>`TODO(clarify)`</bdi> فوقها. وأنت من يقرّر أي ربط يستخدم:
 
 - يربط مثال <bdi>`settings.json`</bdi> اليدوي في دليل الإعداد المتوافق مع
-  <bdi>Anthropic</bdi> لدى المورّد دورَي <bdi>opus</bdi> و<bdi>sonnet</bdi> بـ <bdi>`glm-5.3[1m]`</bdi>
+  <bdi>Anthropic</bdi> لدى المورّد دورَي <bdi>opus</bdi> و<bdi>sonnet</bdi> بـ <bdi>`glm-5.4[1m]`</bdi>
   ودور <bdi>haiku</bdi> بـ <bdi>`glm-5.3-flash[1m]`</bdi>، ويضبط
   <bdi>`CLAUDE_CODE_AUTO_COMPACT_WINDOW`</bdi> على <bdi>`1000000`</bdi>.
 - يسرد الربط الافتراضي المُعلَن في الدليل نفسه <bdi>`GLM-5.3-Flash`</bdi> للأدوار
   الثلاثة كلها.
 - تعتمد أداة <bdi>`@z_ai/coding-helper`</bdi> من <bdi>Z.ai</bdi> افتراضيًا <bdi>`glm-5.3-flash`</bdi>،
-  وتُلحِق <bdi>`[1m]`</bdi> بالأدوار الثلاثة كلها، وتكتب نافذة ضغط قدرها <bdi>`1048576`</bdi>.
+  وتُلحِق <bdi>`[1m]`</bdi> بالأدوار الثلاثة كلها، وتكتب نافذة ضغط قدرها <bdi>`1000000`</bdi>،
+  أو <bdi>`512000`</bdi> لـ <bdi>`glm-5.4`</bdi>.
 
 لا يُثبِّت <bdi>Apothem</bdi> أيًّا من هذه القيم ولا يختار بينها.
 

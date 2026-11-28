@@ -196,7 +196,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
             statuslines="No current Antigravity CLI statusline file surface is pinned.",
             output_styles="No current Antigravity CLI output-style surface is pinned.",
-            agent_memory="The Antigravity docs index (antigravity.google/llms.txt, retrieved 2026-10-03) lists no durable-memory surface.",
+            agent_memory="The Antigravity docs name no memory store; /learn saves user-approved lessons as rules or skills (antigravity.google/docs/commands/learn, retrieved 2026-11-28), and whether that counts is undecided.",
         ),
     ),
     HarnessRegistryEntry(

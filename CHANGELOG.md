@@ -38,6 +38,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   `successor`). The README, the Gemini CLI page and the harness registry
   reference say the same.
 
+- **The GLM provider file records Z.ai's third endpoint.** A new
+  `glm.toml` lists the OpenAI Responses base URL, `https://api.z.ai/api/v1`,
+  beside the Anthropic and OpenAI Chat Completions ones, and its model-mapping
+  note quotes Z.ai's current statements (`glm-5.4[1m]` in the manual example,
+  a `512000` compaction window for `glm-5.4` from Z.ai's setup helper). An
+  existing `glm.toml` is never rewritten, and `apothem uninstall` still
+  removes an unedited copy that 1.3.0 to 1.6.0 wrote.
+
 ### Fixed
 
 - **Skills that compete for one request now name each other.** A model
