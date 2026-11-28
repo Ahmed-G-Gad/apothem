@@ -2,7 +2,7 @@
 title: "Реестр окружений"
 description: "Технический справочник по реестру встроенных адаптеров окружений Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -134,12 +134,13 @@ sourceHash: "c3046b2df0ebf6a9"
 его. `Open-Claw` индексирует
 `~/.agents/skills/` только в своём каталоге состояния по умолчанию (он
 пропускает папку, когда `OPENCLAW_STATE_DIR` указывает в другое место).
-`OpenCode` 1 загружает `~/.claude/CLAUDE.md` только тогда, когда в его папке
+`OpenCode` загружает `~/.claude/CLAUDE.md` только тогда, когда в его папке
 конфигурации (по умолчанию `~/.config/opencode/`) нет `AGENTS.md`, и пропускает
 его, когда задано
 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` или `OPENCODE_DISABLE_CLAUDE_CODE=1`.
-`OpenCode` 2 читает ту же конфигурацию `~/.config/opencode/`, но не использует
-`CLAUDE.md` как резервный вариант, поэтому не загружает `~/.claude/CLAUDE.md`.
+Так поступает `OpenCode` 1, а также `OpenCode` 2 начиная с середины ноября 2026 года, который
+читает ту же конфигурацию `~/.config/opencode/`; более ранние релизы
+`OpenCode` 2 не загружают `~/.claude/CLAUDE.md`.
 `Codex` берёт первый из `AGENTS.override.md` и `AGENTS.md` в каждой папке,
 поэтому загружает `<project>/AGENTS.md` только тогда, когда рядом с этим файлом
 нет `AGENTS.override.md`. `CodeBuddy` использует `<project>/AGENTS.md` как память

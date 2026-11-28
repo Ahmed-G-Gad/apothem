@@ -4,7 +4,7 @@
 # harness anchors project-scope GEMINI.md plus native .gemini/{commands,
 # skills,agents}/ surfaces and .gemini/.apothem/support/ support cohorts. MCP is
 # natively supported via the mcpServers object in the operator-owned
-# settings.json (confirmed live 2026-05-31); Apothem names the native
+# settings.json (re-read 2026-11-28); Apothem names the native
 # surface but does not author MCP server entries. A native settings.json
 # hooks surface (eleven lifecycle events) is documented in the convention
 # pin; Apothem keeps hook prose as support material and does not register

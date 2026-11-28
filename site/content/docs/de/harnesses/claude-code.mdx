@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem-Harness-Adapter für Claude Code (GA)."
 machineTranslated: true
-sourceHash: "a003ee0e58cdba72"
+sourceHash: "64b61edc2a1d4c60"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -60,10 +60,9 @@ installierten Regeln, Skills und Agenten aufgelöst wird: `rules/<name>.md` unte
 `conformity/...` unter `~/.claude/.apothem/support/`. Außerdem verweist er auf
 den Regelindex, `~/.claude/rules/apothem-rule-index.md`. Der Rest der
 Governance-Oberfläche von Apothem erreicht Claude Code über den propagierten
-`rules/`-Baum und den SessionStart-Hook. OpenCode 1 lädt `~/.claude/CLAUDE.md`
-ebenfalls, wenn sein Konfigurationsverzeichnis (standardmäßig
-`~/.config/opencode/`) keine `AGENTS.md` enthält (OpenCode 2 hat
-keinen `CLAUDE.md`-Fallback), und
+`rules/`-Baum und den SessionStart-Hook. OpenCode 1 und OpenCode 2 ab Mitte November 2026
+laden `~/.claude/CLAUDE.md` ebenfalls, wenn ihr Konfigurationsverzeichnis
+(standardmäßig `~/.config/opencode/`) keine `AGENTS.md` enthält, und
 Devin Desktop importiert sie standardmäßig, daher nennt der Block kein einzelnes
 Werkzeug als Leser.
 

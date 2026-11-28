@@ -2,7 +2,7 @@
 title: "हार्नेस रजिस्ट्री"
 description: "अंतर्निर्मित Apothem हार्नेस अडैप्टरों के लिए तकनीकी रजिस्ट्री संदर्भ।"
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -130,12 +130,12 @@ sourceHash: "c3046b2df0ebf6a9"
 तो रजिस्ट्री शर्त दर्ज करती है, और इंस्टॉल नोट उसे दोहराता है।
 `Open-Claw` `~/.agents/skills/` को केवल अपनी डिफ़ॉल्ट स्थिति डायरेक्टरी
 के अंतर्गत अनुक्रमित करता है (जब `OPENCLAW_STATE_DIR` कहीं और इंगित करता है तो यह
-फ़ोल्डर को छोड़ देता है)। `OpenCode` 1 `~/.claude/CLAUDE.md` को केवल तब लोड करता है
+फ़ोल्डर को छोड़ देता है)। `OpenCode` `~/.claude/CLAUDE.md` को केवल तब लोड करता है
 जब उसके कॉन्फ़िगरेशन फ़ोल्डर (डिफ़ॉल्ट रूप से `~/.config/opencode/`) में कोई `AGENTS.md`
 मौजूद न हो, और `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`
-या `OPENCODE_DISABLE_CLAUDE_CODE=1` सेट होने पर उसे छोड़ देता है। `OpenCode` 2 वही
-`~/.config/opencode/` कॉन्फ़िगरेशन पढ़ता है, लेकिन उसमें `CLAUDE.md` फ़ॉलबैक नहीं है,
-इसलिए वह `~/.claude/CLAUDE.md` को लोड नहीं करता। `Codex` हर फ़ोल्डर में
+या `OPENCODE_DISABLE_CLAUDE_CODE=1` सेट होने पर उसे छोड़ देता है। `OpenCode` 1 ऐसा
+करता है, और नवंबर 2026 के मध्य से `OpenCode` 2 भी, जो वही `~/.config/opencode/` कॉन्फ़िगरेशन
+पढ़ता है; `OpenCode` 2 की पहले की रिलीज़ `~/.claude/CLAUDE.md` को लोड नहीं करतीं। `Codex` हर फ़ोल्डर में
 `AGENTS.override.md` और `AGENTS.md` में से पहली फ़ाइल लेता है, इसलिए वह
 `<project>/AGENTS.md` को केवल तब लोड करता है जब प्रोजेक्ट में उसके बगल में
 `AGENTS.override.md` न हो। `CodeBuddy` `<project>/AGENTS.md` को प्रोजेक्ट मेमोरी के रूप

@@ -2,7 +2,7 @@
 title: "Registri harness"
 description: "Referensi registri teknis untuk adapter harness bawaan Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -131,13 +131,14 @@ pemuatan bawaan atas jalur persis tersebut. Ketika sebuah pembaca memuat suatu
 jalur hanya dalam kasus tertentu, registri mencatat syaratnya, dan catatan
 pemasangan mengulanginya. `Open-Claw` mengindeks
 `~/.agents/skills/` hanya di bawah direktori status bawaannya (ia melewati
-folder itu ketika `OPENCLAW_STATE_DIR` menunjuk ke tempat lain). `OpenCode` 1
+folder itu ketika `OPENCLAW_STATE_DIR` menunjuk ke tempat lain). `OpenCode`
 memuat `~/.claude/CLAUDE.md` hanya jika folder konfigurasinya (secara default
 `~/.config/opencode/`) tidak berisi `AGENTS.md`,
 dan melewatinya ketika `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` atau
-`OPENCODE_DISABLE_CLAUDE_CODE=1` ditetapkan. `OpenCode` 2 membaca konfigurasi
-`~/.config/opencode/` yang sama tetapi tidak memiliki fallback `CLAUDE.md`,
-sehingga ia tidak memuat `~/.claude/CLAUDE.md`. `Codex` mengambil yang pertama
+`OPENCODE_DISABLE_CLAUDE_CODE=1` ditetapkan. `OpenCode` 1 berperilaku demikian,
+begitu pula `OpenCode` 2 sejak pertengahan November 2026, yang membaca konfigurasi
+`~/.config/opencode/` yang sama; rilis `OpenCode` 2 sebelumnya tidak memuat
+`~/.claude/CLAUDE.md`. `Codex` mengambil yang pertama
 dari `AGENTS.override.md` dan `AGENTS.md` di setiap folder, sehingga ia memuat
 `<project>/AGENTS.md` hanya jika proyek tidak memiliki `AGENTS.override.md` di
 sebelahnya. `CodeBuddy` memakai `<project>/AGENTS.md` sebagai memori proyek

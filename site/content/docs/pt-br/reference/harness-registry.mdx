@@ -2,7 +2,7 @@
 title: "Registro de harnesses"
 description: "Referência técnica do registro dos adaptadores de harness integrados do Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -128,13 +128,13 @@ caminho exato. Quando um leitor carrega um caminho apenas em alguns casos, o
 registro anota a condição, e a nota de instalação a repete. `Open-Claw` indexa
 `~/.agents/skills/` somente sob o seu diretório de
 estado padrão (ele ignora a pasta quando `OPENCLAW_STATE_DIR` aponta para outro
-lugar). O `OpenCode` 1 carrega `~/.claude/CLAUDE.md` somente quando a sua pasta
+lugar). O `OpenCode` carrega `~/.claude/CLAUDE.md` somente quando a sua pasta
 de configuração (`~/.config/opencode/` por padrão) não contém nenhum
 `AGENTS.md`, e ignora esse arquivo quando
 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` ou `OPENCODE_DISABLE_CLAUDE_CODE=1`
-estiver definido. O `OpenCode` 2 lê a mesma configuração de
-`~/.config/opencode/`, mas não usa `CLAUDE.md` como alternativa, então não
-carrega `~/.claude/CLAUDE.md`. O `Codex` usa o primeiro entre
+estiver definido. O `OpenCode` 1 faz isso, assim como o `OpenCode` 2 a partir da
+metade de novembro de 2026, que lê a mesma configuração de `~/.config/opencode/`; as versões
+anteriores do `OpenCode` 2 não carregam `~/.claude/CLAUDE.md`. O `Codex` usa o primeiro entre
 `AGENTS.override.md` e `AGENTS.md` em cada pasta, então carrega
 `<project>/AGENTS.md` somente quando o projeto não tem `AGENTS.override.md` ao
 lado desse arquivo. O `CodeBuddy` usa `<project>/AGENTS.md` como memória de

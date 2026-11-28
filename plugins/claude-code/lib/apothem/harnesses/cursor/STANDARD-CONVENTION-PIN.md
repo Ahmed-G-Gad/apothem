@@ -4,7 +4,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-10-28
+- Snapshot date: 2026-11-28
+- Snapshot note (re-read): every page under Vendor Sources was re-read on 2026-11-28 (the rules, MCP, skills, subagents, hooks and Browser pages from the Markdown `cursor.com/docs` serves, plus the plugins reference, the third-party hooks page and the CLI changelog). Changed: the Subagents page no longer lists the Codex folders (`.codex/agents/`, `~/.codex/agents/`); it lists Grok folders (`.grok/agents/`, `~/.grok/agents/`) instead, gated by the Third-Party Imports switch, and says the CLI and hosted Cloud Agents do not read user subagents from the home folder. The skills page now lists `paths`, `disable-model-invocation`, `icon`, `color` and `metadata` as frontmatter keys. The hooks page adds `model_id` and `model_params` to the common input and four more environment variables. The CLI changelog entry for a missing hook command does not say the session goes on. Everything else held. Previous 2026-10-28.
 - Snapshot note (hooks): the adapter now registers a hook. The hooks page was re-read on 2026-10-28 from the raw Markdown it serves, with the third-party hooks page (read 2026-10-27) for the Claude Code import. Previous 2026-10-28 (agents review below).
 - Snapshot note (review): the Subagents page was re-read on 2026-10-28 for how it treats Claude-style keys in the Claude-compatibility folders (it does not say). Previous 2026-10-27.
 - Snapshot note (agents): the adapter now installs Apothem's agents as Cursor subagents in `<project>/.cursor/agents/`. The Subagents page, the plugins reference, the third-party hooks page and the CLI changelog were read on 2026-10-27 from the raw Markdown each page serves. Previous 2026-10-24.
@@ -14,12 +15,15 @@
 
 ## Official Surface Refresh
 
-- Rules: `.cursor/rules/*.mdc` with frontmatter `description` / `globs` /
-  `alwaysApply`. The adapter writes only `apothem-rules.mdc`.
-- MCP: `.cursor/mcp.json` (project) and `~/.cursor/mcp.json` (global), plus
-  servers installed from the Customize page or the Cursor Marketplace.
+- Rules (re-read 2026-11-28): `.cursor/rules/*.mdc` with frontmatter
+  `description` / `globs` / `alwaysApply`; a plain `.md` file there is ignored.
+  Cursor also reads `AGENTS.md` in the project root and subfolders. The adapter
+  writes only `apothem-rules.mdc`.
+- MCP (re-read 2026-11-28): `.cursor/mcp.json` (project) and `~/.cursor/mcp.json`
+  (global), plus servers installed from the Customize page or the Cursor
+  Marketplace. Hosted Cloud Agents do not read `~/.cursor/mcp.json`.
   Operator-owned; the adapter names the surface and authors no entries.
-- Skills: Cursor loads `.agents/skills/`, `.cursor/skills/`,
+- Skills (re-read 2026-11-28): Cursor loads `.agents/skills/`, `.cursor/skills/`,
   `~/.agents/skills/`, and `~/.cursor/skills/`, and for compatibility
   `.claude/skills/`, `.codex/skills/`, `~/.claude/skills/`, and
   `~/.codex/skills/`. The Codex adapter's `~/.agents/skills/` and the Claude
@@ -28,21 +32,34 @@
   wrapped as skills, to `~/.agents/skills/`, the one user-level copy shared with
   Codex, GitHub Copilot, Windsurf, and Zed. Cursor may also list the same names
   from `~/.claude/skills/` when a Claude Code install is present, and the docs
-  do not say which copy wins.
+  do not say which copy wins. Cursor does not copy `~/.agents/skills/` to Cloud
+  Agents or remote SSH sessions (only a synced `~/.cursor/skills/` reaches them),
+  so the adapter's skills are local to the desktop machine.
+- Skill frontmatter (re-read 2026-11-28): the page lists `name` (required, must
+  match the folder name), `description` (required), `paths`,
+  `disable-model-invocation`, `icon`, `color` and `metadata` (an arbitrary map),
+  and still accepts the legacy `globs`.
   TODO(clarify): the vendor docs do not say how Cursor treats a `SKILL.md`
-  frontmatter key it does not list. The shared emission sets `user-invocable`,
-  `disable-model-invocation`, `allowed-tools`, `argument-hint`, and a
-  `metadata` map; probe Cursor with the full set before a release and, if it
+  frontmatter key it does not list. The shared emission also sets
+  `user-invocable`, `allowed-tools` and `argument-hint`, which the page does not
+  list; probe Cursor with the full set before a release and, if it
   rejects extras, change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
-- Subagents (re-read 2026-10-27): Cursor loads `.cursor/agents/` and
+- Subagents (re-read 2026-11-28): Cursor loads `.cursor/agents/` and
   `~/.cursor/agents/`, and for compatibility the project folders `.claude/agents/`
-  and `.codex/agents/` and the user folders `~/.claude/agents/` and
-  `~/.codex/agents/`. Project subagents win over user ones on a name clash, and
-  `.cursor/` wins over `.claude/` and `.codex/`. The Claude Code adapter's
-  `~/.claude/agents/` therefore reaches Cursor, and the Codex adapter's
-  `~/.codex/agents/` is a folder Cursor lists (both are shared roots in the
-  registry, which records the user-level folders because those are the ones the
-  adapters write).
+  and `.grok/agents/` and the user folders `~/.claude/agents/` and
+  `~/.grok/agents/`; the `.grok/` folders load only while the Third-Party Imports
+  switch is on. Project subagents win over user ones on a name clash, and
+  `.cursor/` wins over `.claude/` and `.grok/`. Project subagents in
+  `.cursor/agents/` work in the editor, the CLI and Cloud Agents; the CLI and
+  hosted Cloud Agents do not read subagents from the home folder. The Claude Code
+  adapter's `~/.claude/agents/` therefore reaches the Cursor editor (a shared root
+  in the registry, which records the user-level folder because that is the one
+  the adapter writes).
+- Changed 2026-11-28: the page no longer lists `.codex/agents/` or
+  `~/.codex/agents/` (the 2026-10-27 reading did). The Codex adapter's
+  `~/.codex/agents/` is therefore not a documented Cursor folder any more, and
+  the registry's `~/.codex/agents/` shared root, which names Cursor as its
+  reader, rests on a claim the page no longer makes.
 - Agent file: one Markdown file with YAML frontmatter and the system prompt as the
   body. Every key is optional: `name` (lowercase letters and hyphens; the file name
   when absent), `description` (what Cursor matches a request against), `model`
@@ -53,7 +70,8 @@
   `readonly: true` runs the subagent with restricted write permissions: no file
   edits and no state-changing shell commands. It is the only documented
   restriction. A pinned `model` that is blocked, needs Max Mode or is unavailable
-  runs on the parent agent's model (CLI changelog 2026.10.22).
+  runs on the parent agent's model (CLI changelog 2026.10.22); the Subagents page
+  says only that Cursor "falls back to a compatible model" in those cases.
 - Agents the adapter writes: one `<name>.md` per Apothem agent in
   `<project>/.cursor/agents/`, with `name`, `description` and, only for an agent
   that is read-only by its source rule and holds no Bash grant, `readonly: true`.
@@ -76,7 +94,7 @@
   agents folder.
 - Shared roots: the project `.cursor/agents/` copy supersedes the Claude-format
   agents Cursor imports from `~/.claude/agents/` inside an installed project, by
-  the precedence above (`.cursor/` wins over `.claude/` and `.codex/` on a name
+  the precedence above (`.cursor/` wins over `.claude/` and `.grok/` on a name
   clash). The native copy is the one that carries `readonly`, the only restriction
   the Subagents page documents. Cursor still loads `~/.claude/agents/` in every
   project without a native copy, so it stays a reader of that shared root.
@@ -97,11 +115,10 @@
   neither behavior.
 - TODO(clarify): whether Cursor loads both the `.cursor/agents/` copy and a
   `~/.claude/agents/` copy of one agent name, or drops the lower-precedence one.
-- TODO(clarify): the page does not say which file formats Cursor parses in the
-  Codex folders, and Codex writes TOML there.
 - TODO(clarify): whether the Settings > Agents > Third-Party Imports switch
-  (documented, on by default, for Claude Code hooks) also gates the `.claude/` and
-  `.codex/` agent folders.
+  (documented, on by default, for Claude Code hooks and, since the 2026-11-28
+  reading, for the `.grok/` agent folders) also gates the `.claude/` agent
+  folders; the page names the switch for `.grok/` only.
 - TODO(clarify): file extensions other than `.md` in `.cursor/agents/` (the plugin
   `agents/` folder accepts `.md`, `.mdc` and `.markdown`; the Subagents page names
   `.md` only), nested folders (CLI 2026.08.11: subagent scans no longer descend
@@ -116,24 +133,29 @@
 
 ## Hooks
 
-Read 2026-10-28 (<https://cursor.com/docs/hooks>, raw Markdown) and 2026-10-27
-(<https://cursor.com/docs/reference/third-party-hooks>,
-<https://cursor.com/docs/cli/changelog>).
+Re-read 2026-11-28 (<https://cursor.com/docs/hooks>, raw Markdown;
+<https://cursor.com/docs/reference/third-party-hooks>;
+<https://cursor.com/docs/cli/changelog>). Previously read 2026-10-28 and
+2026-10-27.
 
 - Files: `<project>/.cursor/hooks.json` ("run in any trusted workspace and are
   checked into version control with your project") and `~/.cursor/hooks.json`;
   enterprise (macOS `/Library/Application Support/Cursor/hooks.json`, Linux and
   WSL `/etc/cursor/hooks.json`, Windows `C:\ProgramData\Cursor\hooks.json`) and
-  team (cloud dashboard) sources; a plugin's `hooks/hooks.json`. Priority runs
-  Enterprise, Team, Project, User, with plugin hooks after them. Project hook
-  commands run from the project root and user ones from `~/.cursor/`. Cursor
-  watches the files and reloads them on save; the troubleshooting section says to
-  restart Cursor if they still do not load. There is no uncommitted variant of the
-  project file.
+  team (cloud dashboard; the desktop app writes their command hooks under
+  `~/.cursor/managed/team_<team ID>/hooks/`) sources; a plugin's
+  `hooks/hooks.json`. Priority runs Enterprise, Team, Project, User, with plugin
+  hooks after them. Project hook commands run from the project root and user ones
+  from `~/.cursor/`. Cursor watches the files and reloads them on save; the
+  troubleshooting section says to restart Cursor if they still do not load. By
+  default the desktop app waits only a short time for hooks to load before it
+  sends a prompt (a dashboard setting, Block until hooks are ready, makes it
+  wait). There is no uncommitted variant of the project file.
 - Schema: `{"version": 1, "hooks": {"<event>": [{"command": "<string>", "type":
   "command" | "prompt", "timeout": <seconds>, "loop_limit": <n | null>,
   "failClosed": <bool>, "matcher": "<regex>"}]}}`. `version` is required (a
   positive integer). `timeout` has a platform default that the page does not state.
+  `loop_limit` defaults to 5 for Cursor hooks and `null` for Claude Code hooks.
   A prompt hook carries `prompt` instead of `command`; the page marks `command`
   required while its prompt example omits it. `failClosed: true` makes a crash,
   timeout, non-zero exit or empty output block; the permission events block on
@@ -145,7 +167,8 @@ Read 2026-10-28 (<https://cursor.com/docs/hooks>, raw Markdown) and 2026-10-27
   `preCompact`, `stop`, `afterAgentResponse`, `afterAgentThought`,
   `beforeTabFileRead`, `afterTabFileEdit` and `workspaceOpen`).
 - Command contract: JSON on stdin with the common fields `conversation_id`,
-  `generation_id`, `model`, `hook_event_name`, `cursor_version`,
+  `generation_id`, `model`, `model_id`, `model_params` (the last two new in the
+  2026-11-28 reading), `hook_event_name`, `cursor_version`,
   `workspace_roots`, `user_email` and `transcript_path`; sessionStart adds
   `session_id` (the page says it is the same as `conversation_id`),
   `is_background_agent` and `composer_mode`. sessionStart's stdout is
@@ -156,11 +179,13 @@ Read 2026-10-28 (<https://cursor.com/docs/hooks>, raw Markdown) and 2026-10-27
   `CURSOR_PROJECT_DIR` (alias `CLAUDE_PROJECT_DIR`) is the workspace root. The
   page's Environment Variables table lists `CURSOR_PROJECT_DIR`,
   `CURSOR_VERSION` and the `CLAUDE_PROJECT_DIR` alias as set for every hook
-  command (read 2026-10-28); `CURSOR_VERSION` and `CURSOR_PROJECT_DIR` are how
+  command (re-read 2026-11-28; the table now also lists `CURSOR_USER_EMAIL`,
+  `CURSOR_TRANSCRIPT_PATH`, `CURSOR_CODE_REMOTE` and `CURSOR_PLUGIN_ROOT`, each
+  set only in its stated case); `CURSOR_VERSION` and `CURSOR_PROJECT_DIR` are how
   the dispatcher knows it runs under Cursor, and `CLAUDE_PROJECT_DIR` is no
   signal because Cursor exports it as an alias.
 - Where the adapter's context can land: `additional_context` is documented for
-  sessionStart and, on the page read 2026-10-28, for postToolUse and
+  sessionStart and, on the page read 2026-10-28 and 2026-11-28, for postToolUse and
   postToolUseFailure as well. Version 1 of the adapter registers sessionStart only,
   the session bootstrap, on the maintainer's decision; the postToolUse tracker
   stays unregistered until a probe shows its context reaches the model (the
@@ -181,12 +206,15 @@ Read 2026-10-28 (<https://cursor.com/docs/hooks>, raw Markdown) and 2026-10-27
   host, not against Cursor: `pwsh -Command '& "<interpreter>" "<script>" ...'`
   runs the dispatcher, and the same line without `&` fails to parse. The CLI
   changelog (v2026.10.15) reports a hook whose command cannot be
-  found as failed, and the session goes on.
+  found as failed. It does not say the session goes on (corrected 2026-11-28);
+  the hooks page's exit-code rule (a failure other than exit 2 lets the action
+  proceed unless `failClosed` is set) is the documented basis for failing open.
 - Cloud agents: a repository's project hooks run in cloud agents (command hooks
-  only). User hooks do not, and sessionStart is deferred there, so the adapter's
-  hook does not fire. Self-hosted workers fire sessionStart when a session claims
-  the worker; the command then names an interpreter that may not exist there, and
-  fails open.
+  only), and not during read-only turns. User hooks do not, and sessionStart is
+  deferred there, so the adapter's hook does not fire. Self-hosted workers fire
+  sessionStart when a session claims the worker (with a `surface` field since CLI
+  v2026.11.04); the command then names an interpreter that may not exist there,
+  and fails open.
 - Claude Code import: Cursor loads Claude Code hooks from
   `.claude/settings.local.json`, `.claude/settings.json` and
   `~/.claude/settings.json` (below Cursor's own files in priority) while "Include
@@ -242,21 +270,24 @@ Read 2026-10-28 (<https://cursor.com/docs/hooks>, raw Markdown) and 2026-10-27
   view controlled through an MCP server. This replaces the earlier `partial`
   reading, which rested on the user-invoked `@Web` search alone.
 - Evidence: vendor-doc-url <https://cursor.com/docs/agent/tools/browser>;
-  snapshot-id living docs; snapshot-date 2026-10-03.
+  snapshot-id living docs; snapshot-date 2026-11-28 (re-read; the quoted
+  sentence and the MCP-controlled web view still stand. Admins can limit
+  automatic navigation to an origin allowlist, and browser tools need user
+  approval unless auto-run is on).
 
 ## Vendor Sources
 
-Retrieved 2026-10-03 unless marked.
+All retrieved 2026-11-28 (re-read; first retrieval dates in brackets).
 
-- <https://cursor.com/docs/rules> (rules)
-- <https://cursor.com/docs/mcp> (`mcp.json`)
-- <https://cursor.com/docs/skills> (skill directories; retrieved 2026-10-24, the folder the adapter writes)
-- <https://cursor.com/docs/subagents> (subagent folders, keys, `readonly`, precedence; retrieved 2026-10-27, the folder the adapter writes agents to)
-- <https://cursor.com/docs/cli/changelog> (model fallback for a pinned subagent model, no descent into hidden directories; retrieved 2026-10-27)
-- <https://cursor.com/docs/reference/plugins> (the plugin `agents/` folder, a separate surface; retrieved 2026-10-27)
-- <https://cursor.com/docs/reference/third-party-hooks> (the Third-Party Imports switch and the Claude Code hook import, priority order and response compatibility; retrieved 2026-10-27)
-- <https://cursor.com/docs/hooks> (hook files, schema, events, the sessionStart contract, exit codes, the Windows PowerShell note, cloud agents, the Environment Variables table; retrieved 2026-10-28)
-- <https://cursor.com/docs/agent/tools/browser> (Browser tool)
+- <https://cursor.com/docs/rules> (rules; [2026-10-03])
+- <https://cursor.com/docs/mcp> (`mcp.json`; [2026-10-03])
+- <https://cursor.com/docs/skills> (skill directories and frontmatter keys, the folder the adapter writes; [2026-10-24])
+- <https://cursor.com/docs/subagents> (subagent folders, keys, `readonly`, precedence, the folder the adapter writes agents to; the Codex folders are gone and Grok folders added; [2026-10-27])
+- <https://cursor.com/docs/cli/changelog> (model fallback for a pinned subagent model, no descent into hidden directories, failed-hook reporting, the self-hosted `surface` field; [2026-10-27])
+- <https://cursor.com/docs/reference/plugins> (the plugin `agents/` folder, a separate surface; [2026-10-27])
+- <https://cursor.com/docs/reference/third-party-hooks> (the Third-Party Imports switch and the Claude Code hook import, priority order and response compatibility; [2026-10-27])
+- <https://cursor.com/docs/hooks> (hook files, schema, events, the sessionStart contract, exit codes, the Windows PowerShell note, cloud agents, the Environment Variables table; [2026-10-28])
+- <https://cursor.com/docs/agent/tools/browser> (Browser tool; [2026-10-03])
 
 ## Discovery Targets
 

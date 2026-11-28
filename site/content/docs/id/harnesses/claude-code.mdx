@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adapter harness Apothem untuk Claude Code (GA)."
 machineTranslated: true
-sourceHash: "a003ee0e58cdba72"
+sourceHash: "64b61edc2a1d4c60"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -54,10 +54,10 @@ dan agen yang terpasang di-resolve: `rules/<name>.md` di bawah
 `conformity/...` di bawah `~/.claude/.apothem/support/`. Bagian itu juga
 menunjuk ke indeks aturan, `~/.claude/rules/apothem-rule-index.md`. Bagian lain
 dari permukaan tata kelola Apothem menjangkau Claude Code melalui pohon `rules/`
-yang dipropagasikan dan hook SessionStart. OpenCode 1 juga memuat
-`~/.claude/CLAUDE.md` ketika folder konfigurasinya (secara default
-`~/.config/opencode/`) tidak berisi `AGENTS.md`
-(OpenCode 2 tidak memiliki fallback `CLAUDE.md`), dan Devin Desktop
+yang dipropagasikan dan hook SessionStart. OpenCode 1, dan OpenCode 2 sejak
+pertengahan November 2026, juga memuat `~/.claude/CLAUDE.md` ketika folder konfigurasinya
+(secara default `~/.config/opencode/`) tidak berisi `AGENTS.md`, dan Devin
+Desktop
 mengimpornya secara default, sehingga blok tersebut tidak menyebut satu alat
 pun sebagai pembacanya.
 

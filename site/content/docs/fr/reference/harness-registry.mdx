@@ -2,7 +2,7 @@
 title: "Registre des environnements"
 description: "Référence technique du registre des adaptateurs d'environnement intégrés d'Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -137,13 +137,14 @@ par défaut de ce chemin exact. Lorsqu'un lecteur ne charge un chemin que dans
 certains cas, le registre consigne la condition, et la note d'installation la
 répète. `Open-Claw` n'indexe `~/.agents/skills/`
 que sous son répertoire d'état par défaut (il ignore le dossier lorsque
-`OPENCLAW_STATE_DIR` pointe ailleurs). `OpenCode` 1 ne charge
+`OPENCLAW_STATE_DIR` pointe ailleurs). `OpenCode` ne charge
 `~/.claude/CLAUDE.md` que lorsque son répertoire de configuration
 (`~/.config/opencode/` par défaut) ne contient aucun `AGENTS.md`,
 et l'ignore lorsque `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` ou
-`OPENCODE_DISABLE_CLAUDE_CODE=1` est défini. `OpenCode` 2 lit la même
-configuration `~/.config/opencode/` mais n'a pas de repli sur `CLAUDE.md` ; il
-ne charge donc pas `~/.claude/CLAUDE.md`. `Codex` prend le premier de
+`OPENCODE_DISABLE_CLAUDE_CODE=1` est défini. `OpenCode` 1 se comporte ainsi,
+de même que `OpenCode` 2 à partir de la mi-novembre 2026, qui lit la même configuration
+`~/.config/opencode/` ; les versions antérieures d'`OpenCode` 2 ne chargent
+pas `~/.claude/CLAUDE.md`. `Codex` prend le premier de
 `AGENTS.override.md` et `AGENTS.md` dans chaque dossier ; il ne charge donc
 `<project>/AGENTS.md` que lorsqu'aucun `AGENTS.override.md` ne se trouve à côté.
 `CodeBuddy` utilise `<project>/AGENTS.md` comme mémoire de projet uniquement

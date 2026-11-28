@@ -38,6 +38,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **The notes on each supported tool match the tools' current docs.** Every
+  supported tool's documented files, folders and settings were checked again
+  against its vendor's pages on 2026-11-28. OpenCode 2 now reads
+  `~/.claude/CLAUDE.md` from v2.3.1 when its configuration folder holds no
+  `AGENTS.md`, as OpenCode 1 does, so the Claude Code install note no longer
+  says "only in OpenCode 1", and the Claude Code, OpenCode and harness
+  registry pages say the same in every language. The web-fetch entry now
+  records a built-in web reader for Antigravity, CodeBuddy, Kiro, Open-Claw
+  and Trae, and a partial one for Hermes and Zed.
+
 - **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
   stopped serving Gemini CLI to free accounts and to the Pro and Ultra
   individual subscriptions on 2026-06-18; Gemini Code Assist Standard or

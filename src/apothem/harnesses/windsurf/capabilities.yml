@@ -53,9 +53,11 @@ agent_memory_surface: "n/a"
 # Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so the
 # bytes are the same whichever adapter writes the folder: version, updated and
 # portability fold under the standard `metadata` map, and the other source keys
-# stay top-level. Windsurf's docs list name and description; how it
-# treats the keys it does not list is the open question recorded in
-# STANDARD-CONVENTION-PIN.md.
+# stay top-level. The Devin Local Customizations page lists name and
+# description; the Devin CLI creating-skills page (re-read 2026-11-28) also lists
+# argument-hint, model, subagent, agent, allowed-tools (auto-approve only, with
+# lowercase Devin tool names), permissions and triggers. How it treats the keys it
+# does not list is the open question recorded in STANDARD-CONVENTION-PIN.md.
 conversion_losses:
   commands:
     name: "native:name"

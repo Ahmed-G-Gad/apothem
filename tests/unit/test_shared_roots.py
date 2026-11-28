@@ -295,15 +295,14 @@ def test_open_claw_reads_agents_skills_only_under_its_default_state_dir() -> Non
 
 
 def test_opencode_loads_claude_md_only_without_its_global_agents_md() -> None:
-    # The OpenCode rules page: ~/.config/opencode/AGENTS.md takes precedence
-    # over ~/.claude/CLAUDE.md, which OpenCode 1 reads only as a fallback. The
-    # OpenCode 2 Instructions page: version 2 discovers only AGENTS.md files,
-    # with no CLAUDE.md fallback.
+    # The OpenCode Instructions page (re-read 2026-11-28): without a global
+    # ~/.config/opencode/AGENTS.md, OpenCode reads ~/.claude/CLAUDE.md. Both
+    # lines have the fallback since OpenCode 2 v2.3.1, so the condition names
+    # no version.
     root = _DECLARED["~/.claude/CLAUDE.md"]
-    assert "https://opencode.ai/docs/rules/" in root.evidence
-    assert "https://opencode.ai/v2/docs/instructions/" in root.evidence
+    assert "https://opencode.ai/docs/instructions/" in root.evidence
     condition = root.reader_conditions["opencode"]
-    assert "OpenCode 1" in condition
+    assert "OpenCode 1" not in condition
     assert "configuration folder holds no AGENTS.md" in condition
 
 

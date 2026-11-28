@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode（ベータ版）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "78ca79a6242b619e"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -67,8 +67,8 @@ Windows ではジャンクションもリンクとみなされます。
 インストールは 1 つの設定を書き込み、OpenCode 1 はそれをそのまま読み取り、OpenCode 2 は読み替えます。
 どちらも同じ設定フォルダーを読み取り、OpenCode 2 は、インストールが書き込む OpenCode 1 形式を、ファイルを書き換えずにメモリ上で変換します。
 ヘルパーの `permission` リストと `mcp` サーバーエントリは、この読み替えを通じて OpenCode 2 に読み込まれます。
-OpenCode 1 は、その設定フォルダーに `AGENTS.md` がなく、かつ `OPENCODE_DISABLE_CLAUDE_CODE` も `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` も設定されていない場合、Claude Code のインストールが `~/.claude/CLAUDE.md` に書き込むブロックも読み込みます。
-OpenCode 2 には `CLAUDE.md` のフォールバックがないため、そのファイルを読み込みません。
+OpenCode 1 と 2026 年 11 月中旬以降の OpenCode 2 は、その設定フォルダーに `AGENTS.md` がなく、かつ `OPENCODE_DISABLE_CLAUDE_CODE` も `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` も設定されていない場合、Claude Code のインストールが `~/.claude/CLAUDE.md` に書き込むブロックも読み込みます。
+2026 年 11 月中旬より前の OpenCode 2 は、そのファイルを読み込みません。
 
 ヘルパー定義が持つのは `deny` ルールだけで、ヘルパーが使ってはならないツールに対するものです。
 OpenCode はデフォルトですべてのツールを許可し、`.env` ファイルまたは `.env.*` ファイルを読む前に確認を求めます。

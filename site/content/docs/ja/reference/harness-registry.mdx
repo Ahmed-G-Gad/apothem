@@ -2,7 +2,7 @@
 title: "ハーネスレジストリ"
 description: "組み込みの Apothem ハーネスアダプターに関する技術的なレジストリリファレンス。"
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -125,12 +125,12 @@ sourceHash: "c3046b2df0ebf6a9"
 記録し、インストールの注記がそれを繰り返します。
 `Open-Claw` は、デフォルトの状態ディレクトリのもとでのみ `~/.agents/skills/` を
 インデックスします（`OPENCLAW_STATE_DIR` が別の場所を指している場合はそのフォルダーを
-スキップします）。`OpenCode` 1 は、その設定フォルダー（デフォルトでは `~/.config/opencode/`）に
+スキップします）。`OpenCode` は、その設定フォルダー（デフォルトでは `~/.config/opencode/`）に
 `AGENTS.md` が存在しない場合にのみ
 `~/.claude/CLAUDE.md` を読み込み、`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` または
-`OPENCODE_DISABLE_CLAUDE_CODE=1` が設定されている場合は読み込みません。`OpenCode` 2 は同じ
-`~/.config/opencode/` 設定を読み取りますが、`CLAUDE.md` のフォールバックがないため、
-`~/.claude/CLAUDE.md` を読み込みません。`Codex` は各フォルダーで `AGENTS.override.md` と
+`OPENCODE_DISABLE_CLAUDE_CODE=1` が設定されている場合は読み込みません。`OpenCode` 1 はこのように
+動作し、同じ `~/.config/opencode/` 設定を読み取る 2026 年 11 月中旬以降の `OpenCode` 2 も同様です。
+それより前の `OpenCode` 2 は `~/.claude/CLAUDE.md` を読み込みません。`Codex` は各フォルダーで `AGENTS.override.md` と
 `AGENTS.md` のうち最初のものを採用するため、`<project>/AGENTS.md` を読み込むのは、
 その隣に `AGENTS.override.md` がない場合だけです。`CodeBuddy` は、プロジェクトに `CODEBUDDY.md`
 がない場合にのみ、`<project>/AGENTS.md` をプロジェクトメモリとして使います。`Claude Code` は、その[メモリのページ](https://code.claude.com/docs/en/memory#agents-md)が挙げるリリースで `AGENTS.md` を読み取り、インストールの注記がその最初のリリースを示します。既定の **Project

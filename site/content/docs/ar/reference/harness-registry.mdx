@@ -2,7 +2,7 @@
 title: "سجلّ أُطُر العمل"
 description: "مرجع تقني لسجلّ محوّلات أُطُر العمل المُضمَّنة في Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "f4572d1c03d894ca"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -123,12 +123,13 @@ sourceHash: "c3046b2df0ebf6a9"
 لا يُدرَج القارئ إلا حيث تُظهر وثائق مورّده تحميلًا افتراضيًا لذلك المسار بعينه.
 وحين لا يُحمِّل قارئ مسارًا إلا في بعض الحالات، يُسجِّل السجلّ الشرط، وتُكرِّره ملاحظة التثبيت. لا يُفهرِس
 <bdi>`Open-Claw`</bdi> <bdi>`~/.agents/skills/`</bdi> إلا تحت دليل حالته الافتراضي (ويتخطّى المجلّد
-عندما يُشير <bdi>`OPENCLAW_STATE_DIR`</bdi> إلى مكان آخر). ولا يُحمِّل <bdi>`OpenCode`</bdi> 1 الملف
+عندما يُشير <bdi>`OPENCLAW_STATE_DIR`</bdi> إلى مكان آخر). ولا يُحمِّل <bdi>`OpenCode`</bdi> الملف
 <bdi>`~/.claude/CLAUDE.md`</bdi> إلا حين لا يحتوي دليل إعداده (<bdi>`~/.config/opencode/`</bdi>
 افتراضيًا) على <bdi>`AGENTS.md`</bdi>، ويتخطّاه
 عند ضبط <bdi>`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`</bdi> أو <bdi>`OPENCODE_DISABLE_CLAUDE_CODE=1`</bdi>.
-ويقرأ <bdi>`OpenCode`</bdi> 2 إعداد <bdi>`~/.config/opencode/`</bdi> نفسه لكنه لا يرجع احتياطيًا إلى
-<bdi>`CLAUDE.md`</bdi>، لذا لا يُحمِّل <bdi>`~/.claude/CLAUDE.md`</bdi>. ويأخذ <bdi>`Codex`</bdi> في كل مجلّد
+ويفعل <bdi>`OpenCode`</bdi> 1 ذلك، وكذلك <bdi>`OpenCode`</bdi> 2 بدءًا من منتصف نوفمبر 2026، وهو
+يقرأ إعداد <bdi>`~/.config/opencode/`</bdi> نفسه؛ أمّا إصدارات <bdi>`OpenCode`</bdi> 2 الأقدم
+فلا تُحمِّل <bdi>`~/.claude/CLAUDE.md`</bdi>. ويأخذ <bdi>`Codex`</bdi> في كل مجلّد
 أول ملف موجود من <bdi>`AGENTS.override.md`</bdi> ثم <bdi>`AGENTS.md`</bdi>، لذا لا يُحمِّل
 <bdi>`<project>/AGENTS.md`</bdi> إلا عندما لا يحتوي المشروع على <bdi>`AGENTS.override.md`</bdi> بجانب ذلك
 الملف. ولا يستخدم <bdi>`CodeBuddy`</bdi> الملف <bdi>`<project>/AGENTS.md`</bdi> بوصفه ذاكرة المشروع إلا

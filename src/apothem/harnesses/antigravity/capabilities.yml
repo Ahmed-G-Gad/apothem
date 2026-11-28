@@ -28,11 +28,10 @@ hook_learning_capture: "artifact-evolution-cycle"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). The pinned snapshot catalogs config-materialization
-# surfaces, not the vendor tool surface, so the web-fetch tool is not yet
-# discovered against the pin — discovery-pending per
-# rules/agent-capability-discipline-matrix.md §1.
-web_fetch: "discovery-pending"
+# fetch capability"). The Antigravity permissions page documents a built-in
+# web-page reader gated by read_url grants (default Ask) and a browser
+# subagent gated by execute_url; see the pin's Web fetch entry (2026-11-28).
+web_fetch: "yes"
 tool_surface_restrictions:
   - secrets-paths
   - destructive-shell-ops
