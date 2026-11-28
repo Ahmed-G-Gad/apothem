@@ -80,10 +80,10 @@
           "registry": "npm",
           "name": "@z_ai/coding-helper",
           "tag": "latest",
-          "reviewed": "0.1.1",
-          "reviewed_on": "2026-10-24",
+          "reviewed": "0.2.1",
+          "reviewed_on": "2026-11-28",
           "reviewed_from": "pin",
-          "evidence": "`@z_ai/coding-helper` 0.1.1 (npm, published 2026-08-27)",
+          "evidence": "`@z_ai/coding-helper` 0.2.1 (npm, published 2026-11-23)",
           "note": "GLM is a model backend with no client of its own. The pin's Model Mapping Conflict section quotes this helper's defaults, so a new release can change that record."
         }
       ]

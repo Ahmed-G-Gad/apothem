@@ -12,7 +12,10 @@
 ## Official Surface Refresh
 
 - Refreshed 2026-10-24 (ZCode and model mapping; see the Snapshot note) and
-  2026-10-03 (the rest) against the Z.ai documentation (`docs.z.ai`). No
+  2026-10-03 (the rest) against the Z.ai documentation (`docs.z.ai`). The
+  backend endpoints and the model mapping were re-read on 2026-11-28 against
+  the Claude Code guide, the Coding Plan quick-start and the model-switching
+  guide (see Vendor Sources). No
   immutable version pin is exposed (mutable docs site), so every captured
   convention carries a no-immutable-source exception.
 - Z.ai ships a first-party coding tool, **ZCode**. Z.ai's ZCode guide calls it
@@ -26,12 +29,14 @@
   configuration surface (config format, paths, rules, skills, hooks, MCP
   servers), so this pin records none and the adapter targets none. Decide
   whether ZCode needs an adapter target once that surface is checked.
-- Template text: the `glm.toml` template changed on 2026-10-24 (ZCode context
-  and the mapping `TODO(clarify)`). The uninstall deletes an unedited file
-  Apothem created when it equals the current template or matches a digest in the
-  manifest entry's `earlier_digests` list, which holds the SHA-256 digest of each
-  earlier shipped template (v1.0.1 to v1.1.0, and v1.2.0 to v1.2.2). A change to
-  the template adds the previous digest in the same change-set.
+- Template text: the `glm.toml` template changed on 2026-11-28 (the OpenAI
+  Responses backend and the current mapping in the `TODO(clarify)`), and before
+  that on 2026-10-24 (ZCode context and the mapping `TODO(clarify)`). The
+  uninstall deletes an unedited file Apothem created when it equals the current
+  template or matches a digest in the manifest entry's `earlier_digests` list,
+  which holds the SHA-256 digest of each earlier shipped template (v1.0.1 to
+  v1.1.0, v1.2.0 to v1.2.2, and v1.3.0 to v1.6.0). A change to the template
+  adds the previous digest in the same change-set.
 - GLM (Z.ai) is configured here as a **model backend**. An
   Anthropic-compatible or OpenAI-compatible coding agent is pointed at GLM by
   setting backend environment variables.
@@ -40,11 +45,15 @@
   `API_TIMEOUT_MS`, and maps the agent's model roles with
   `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, and
   `ANTHROPIC_DEFAULT_HAIKU_MODEL`.
-- OpenAI-compatible backend: base URL `https://api.z.ai/api/coding/paas/v4`
-  (recorded 2026-06-24; not on the Claude Code guide re-read on 2026-10-03).
+- OpenAI-compatible backends: the Coding Plan quick-start's endpoint table
+  (retrieved 2026-11-28) lists two OpenAI protocols. OpenAI Chat Completions
+  uses the base URL `https://api.z.ai/api/coding/paas/v4`, and OpenAI Responses
+  uses `https://api.z.ai/api/v1`; the model-switching guide names the
+  Responses URL for Codex and the Chat Completions URL for other
+  OpenAI-compatible tools.
 - Canonical filename: `.apothem/providers/glm.toml`. The adapter is
   project-scope and writes only `<project>/.apothem/providers/glm.toml`, an
-  Apothem-owned TOML provider file recording both compatibility surfaces, an
+  Apothem-owned TOML provider file recording the three endpoints, an
   auth-token placeholder (never a real secret), and the model-mapping
   placeholders. No GLM model id is pinned (model ids are version-volatile); the
   operator selects one from the current Z.ai catalog.
@@ -54,18 +63,22 @@
 ## Model Mapping Conflict
 
 Z.ai's statements about the Anthropic-compatible role-to-model mapping and the
-compaction window disagree. The pin records all three and claims none:
+compaction window disagree. The pin records all three and claims none (re-read
+2026-11-28):
 
 - The manual `settings.json` example on `docs.z.ai/devpack/tool/claude` maps
-  opus and sonnet to `glm-5.3[1m]` and haiku to `glm-5.3-flash[1m]`, and sets
-  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000`. This is the only place on the
-  page that carries those model ids and that value.
+  opus and sonnet to `glm-5.4[1m]` and haiku to `glm-5.3-flash[1m]`, and sets
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` to `1000000`. A tip at the top of the page
+  points to the model-switching guide for GLM-5.4. On 2026-10-24 the same
+  example mapped opus and sonnet to `glm-5.3[1m]`.
 - The same page's default mapping lists `GLM-5.3-Flash` for all three roles
   (opus, sonnet, haiku).
-- Z.ai's `@z_ai/coding-helper` 0.1.1 (npm, published 2026-08-27) defaults to
-  `glm-5.3-flash`, appends `[1m]` to all three roles, and writes the
-  compaction window from its model registry, which holds 1048576 for both
-  `glm-5.3` and `glm-5.3-flash`.
+- Z.ai's `@z_ai/coding-helper` 0.2.1 (npm, published 2026-11-23) defaults to
+  `glm-5.3-flash` for all three roles and appends `[1m]` to each. Its model
+  registry treats every known GLM model as a 1,000,000-token window and writes
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` as `1000000`, except `512000` for
+  `glm-5.4`, which disagrees with the manual example's `1000000` for that
+  model. Version 0.1.1 wrote 1048576.
 
 Z.ai's Chinese-language page for the same guide repeats the first two
 statements; it is the same vendor, not an independent source. The template
@@ -74,11 +87,14 @@ above them, and the operator decides which mapping to use.
 
 ## Vendor Sources
 
-Retrieved 2026-10-24.
+Retrieved 2026-11-28 unless marked.
 
 - <https://docs.z.ai/devpack/tool/claude> (Anthropic-compatible setup and model mapping)
-- <https://docs.z.ai/devpack/tool/zcode> (ZCode, Z.ai's first-party coding tool)
-- <https://github.com/zai-org/ZCode> (ZCode source repository)
+- <https://docs.z.ai/devpack/quick-start> (the Coding Plan endpoint table: Anthropic Messages, OpenAI Chat Completions, OpenAI Responses)
+- <https://docs.z.ai/devpack/latest-model> (switching to GLM-5.4; which base URL Codex and other OpenAI-compatible tools use)
+- <https://cdn.jsdelivr.net/npm/@z_ai/coding-helper@0.2.1/dist/lib/model-registry.js> and <https://cdn.jsdelivr.net/npm/@z_ai/coding-helper@0.2.1/dist/lib/claude-code-manager.js> (`@z_ai/coding-helper` 0.2.1 as published to npm: the default models, the `[1m]` suffix and the compaction windows)
+- <https://docs.z.ai/devpack/tool/zcode> (ZCode, Z.ai's first-party coding tool; retrieved 2026-10-24)
+- <https://github.com/zai-org/ZCode> (ZCode source repository; retrieved 2026-10-24)
 
 ## Discovery Targets
 
@@ -100,8 +116,9 @@ Retrieved 2026-10-24.
   discipline lives in the agent harness, not in this backend provider file.
 - Boundary: this pin claims no vendor-native autocompaction or long-context
   size for the backend itself.
-- Compaction-window values: Z.ai's own statements differ (1000000 in the
-  Claude Code guide's manual example, 1048576 from `@z_ai/coding-helper`).
+- Compaction-window values: Z.ai's own statements differ for `glm-5.4`
+  (1000000 in the Claude Code guide's manual example, 512000 from
+  `@z_ai/coding-helper` 0.2.1, which writes 1000000 for its other models).
   The pin records both and claims neither; see Model Mapping Conflict.
 
 ## Large-Codebase Practice Projection
