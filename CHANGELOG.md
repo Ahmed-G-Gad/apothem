@@ -53,6 +53,34 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   token-efficiency rewrite protocol no longer loads on every Markdown file
   without its parent rule.
 
+### Security
+
+- **Release verification checks the maintainer's tag signature and ties
+  each signature to that tag's commit.** The release workflow signs the files
+  of any tag pushed to the repository, so cosign signatures and SLSA
+  provenance alone do not show that the maintainer released those files.
+  `scripts/release/verify-provenance.sh` and `verify-provenance.ps1` now
+  run four checks. The first fetches the release tag alone and requires a
+  valid signature from the maintainer key that `SECURITY.md` publishes, with
+  a signed tag object that names the release; a signature from any other key
+  fails, even one the local keyring trusts. Every cosign check then passes
+  `--certificate-github-workflow-sha` with the commit that signed tag names.
+  `--require-all` (`-RequireAll`) now needs `--tag` (`-Tag`): without it the
+  scripts read the tag from the wheel's file name, which only says which
+  release the files claim to be, and they say so. `--git-repo` (`-GitRepo`)
+  takes a local clone for an offline check. The last line reads
+  `chain OK (4 of 4 layers verified: ...)`. The security page's manual
+  commands add `git verify-tag` and `--certificate-github-workflow-sha`.
+
+- **Release verification no longer opens the paths an unchecked
+  `SHA256SUMS` names.** The scripts ran `sha256sum -c SHA256SUMS` before
+  cosign had checked that file, and `sha256sum -c` opens every path the file
+  lists, absolute and `../` paths, devices and named pipes included, so a
+  crafted file in the download folder could hang the check or probe which
+  local files exist. cosign now checks `SHA256SUMS` first, and the scripts
+  hash only the release's own archive names; a line naming any other path
+  fails the check without opening it.
+
 ## [1.6.0] - 2026-11-28
 
 ### Data loss in earlier releases: recover your files
