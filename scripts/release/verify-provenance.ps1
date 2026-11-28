@@ -112,7 +112,7 @@ try {
         }
         $Tag = 'v' + ($wheels[0].Name -replace '^apothem-', '' -replace '-py3-none-any\.whl$', '')
     }
-    if ($Tag -cnotmatch '^v\d+\.\d+\.\d+\z') { throw "verify-provenance: tag $Tag is not vMAJOR.MINOR.PATCH" }
+    if ($Tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+\z') { throw "verify-provenance: tag $Tag is not vMAJOR.MINOR.PATCH" }
     $Identity = "https://github.com/$GithubRepo/.github/workflows/release.yml@refs/tags/$Tag"
     Write-Information "verify-provenance: $Tag, identity $Identity" -InformationAction Continue
     if (-not $TagGiven) {

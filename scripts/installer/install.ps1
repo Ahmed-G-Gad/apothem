@@ -179,6 +179,10 @@ param(
     [switch]$Yes,
     [switch]$AllowDowngrade
 )
+# The switches are for a run by script path (-File). A piped run
+# (irm ... | iex) passes none (APOTHEM_ALLOW_DOWNGRADE=1 stands in for
+# -AllowDowngrade), and because it shares the caller's scope, PowerShell binds
+# each switch variable there as False and leaves it set when the run ends.
 
 Set-StrictMode -Version Latest
 # A piped run (irm ... | iex) runs in the caller's scope: the caller's

@@ -912,7 +912,7 @@ def test_bootstrap_answers_stop_without_python_when_session_end_is_off(
 
     off = _run_bootstrap(_bootstrap_env(tmp_path), tmp_path, "Stop", "stop")
     assert off.returncode == 0, off.stderr
-    assert off.stdout.strip() == ""
+    assert off.stdout.strip() == "{}"
     assert not marker.exists(), "the Stop hook started Python with the opt-in off"
 
     on = _run_bootstrap(
