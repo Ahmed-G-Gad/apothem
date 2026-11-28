@@ -9,7 +9,8 @@ its import path, so the gate used to die with ``ModuleNotFoundError`` on every
 Write and the harness treated the hook error as non-blocking: no conformity
 check ever ran. This test installs claude-code into an isolated ``HOME``, runs
 the registered command exactly as the harness would (no ``PYTHONPATH``), and
-expects exit 0 with a JSON report from matchers that loaded without error.
+expects exit 0 with a hook answer, and a --json run of the same command
+reports matchers that loaded without error.
 """
 
 from __future__ import annotations
@@ -123,6 +124,19 @@ def test_registered_gate_hook_starts_and_reports(
 
     completed = _run_hook(installed_home, argv, payload)
 
+    assert completed.returncode == 0, completed.stderr
+    assert "Traceback" not in completed.stderr
+    # The registered command answers in the hook format Claude Code reads: {}
+    # on a pass, or an envelope whose additionalContext lists the findings.
+    answer = json.loads(completed.stdout)
+    assert answer == {} or (
+        answer["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+        and answer["hookSpecificOutput"]["additionalContext"]
+    )
+
+    # The same installed gate with --json prints the machine report, which
+    # shows every matcher loaded in the installed layout.
+    completed = _run_hook(installed_home, [*argv, "--json"], payload)
     assert completed.returncode == 0, completed.stderr
     assert "Traceback" not in completed.stderr
     report = json.loads(completed.stdout)
