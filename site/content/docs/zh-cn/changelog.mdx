@@ -35,6 +35,24 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   loop, the synthesis posture and the living-documentation rule, and counts a
   numbered `.mdx` record as the pairing for an override marker.
 
+### Changed
+
+- **The Gemini CLI adapter is now marked legacy.** Google moved Gemini
+  CLI's individual users to Antigravity CLI on June 18, 2026; Gemini CLI
+  still works, and still gets releases, for Gemini Code Assist Standard and
+  Enterprise licenses and paid API keys. The adapter keeps working for those
+  accounts but gets no new features, and its
+  [docs page](https://apothem.ahmedgad.com/docs/harnesses/gemini-cli) now
+  points new users to the Antigravity adapter.
+
+- **The GLM provider file records Z.ai's third endpoint.** A new
+  `glm.toml` lists the OpenAI Responses base URL, `https://api.z.ai/api/v1`,
+  beside the Anthropic and OpenAI Chat Completions ones, and its model-mapping
+  note quotes Z.ai's current statements (`glm-5.4[1m]` in the manual example,
+  a `512000` compaction window for `glm-5.4` from Z.ai's setup helper). An
+  existing `glm.toml` is never rewritten, and `apothem uninstall` still
+  removes an unedited copy that 1.3.0 to 1.6.0 wrote.
+
 ### Fixed
 
 - **The install docs name the installers' clean-slate flags and what
