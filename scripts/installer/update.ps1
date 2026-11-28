@@ -74,6 +74,13 @@
 #                     prerequisites automatically (pip) without prompting.
 
 #Requires -Version 5.1
+# -AllowDowngrade (or APOTHEM_ALLOW_DOWNGRADE=1) lets the update move to a
+# release older than the one in APOTHEM_HOME; without it that update stops
+# before anything is fetched.
+param(
+    [switch]$AllowDowngrade
+)
+
 Set-StrictMode -Version Latest
 # A piped run (irm ... | iex) runs in the caller's scope: the caller's
 # $ErrorActionPreference is kept here and put back as the run ends, as the
@@ -457,6 +464,34 @@ function Test-VerifyTagMissingKey {
 function Test-ReleaseTag {
     param([string]$Ref)
     return ($Ref -cmatch '^v[0-9]+\.[0-9]+\.[0-9]+\z')
+}
+
+# Assert-NoDowngrade REF - stop when REF is a release tag older than the
+# Apothem release whose pyproject.toml APOTHEM_HOME holds, unless
+# -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1 allows it (mirrors the sh
+# scripts' refuse_downgrade). Each part compares as a whole number of any
+# length, so no tag is too large to read.
+function Assert-NoDowngrade {
+    param([string]$Ref)
+    if (-not (Test-ReleaseTag $Ref) -or $AllowDowngrade -or $env:APOTHEM_ALLOW_DOWNGRADE -eq '1') { return }
+    $manifest = Join-Path $ApothemHome 'pyproject.toml'
+    try { $lines = [System.IO.File]::ReadAllLines($manifest) } catch { return }
+    $lines = @($lines | ForEach-Object { $_.TrimEnd([char]13) })
+    if (-not ($lines -ccontains 'name = "apothem"')) { return }
+    $found = @($lines | Where-Object { $_ -cmatch '^version = "[0-9]+\.[0-9]+\.[0-9]+"\z' })
+    if ($found.Count -eq 0) { return }
+    $have = $found[0].Substring(11, $found[0].Length - 12)
+    $want = $Ref.Substring(1).Split('.')
+    $held = $have.Split('.')
+    for ($i = 0; $i -lt 3; $i++) {
+        $w = $want[$i].TrimStart('0')
+        $h = $held[$i].TrimStart('0')
+        $order = if ($w.Length -ne $h.Length) { $w.Length - $h.Length } else { [string]::CompareOrdinal($w, $h) }
+        if ($order -gt 0) { return }
+        if ($order -lt 0) {
+            Write-Fail "$Ref is older than Apothem $have, which $ApothemHome holds. To install the older release, re-run with -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1."
+        }
+    }
 }
 
 # $CloneConfigAllow - the only keys a clone's own git config (its config
@@ -1600,6 +1635,7 @@ if ($env:APOTHEM_SOURCE) {
             }
             Write-Ok "Latest release tag: $ApothemRef"
         }
+        Assert-NoDowngrade $ApothemRef
 
         if ((Test-ReleaseTag $ApothemRef) -and $ApothemAllowUnverified -ne '1') {
             # Release tags carry OpenPGP signatures whatever gpg.format says, so

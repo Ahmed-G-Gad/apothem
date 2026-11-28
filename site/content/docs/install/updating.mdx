@@ -72,6 +72,14 @@ bash scripts/installer/update.sh
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
 
+The update script and the installer refuse a release older than the one at
+`APOTHEM_HOME` unless you pass `--allow-downgrade` (`-AllowDowngrade` on
+Windows) or set `APOTHEM_ALLOW_DOWNGRADE=1`; they stop before anything is
+fetched (see
+[Moving to an older release](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+`apothem rollback` still puts back earlier harness files whatever the
+release.
+
 The update script moves the source tree at `APOTHEM_HOME` (default
 `~/.apothem`) to `APOTHEM_REF` — unset resolves the latest signed
 `vMAJOR.MINOR.PATCH` release tag, a tag value pins it, and `main` selects the

@@ -230,6 +230,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Before the install, back up and remove the four folders in your home directory that [`apothem install`](/docs/cli-reference/install#blast-radius-preview) lists, `~/.claude` and `~/.agents` among them, whichever harness you install, then install fresh. The installer passes it to the engine as `apothem install --clean`, which asks before each removal, keeps the backup under `~/.apothem/backups` and writes your profile back. |
 | `--dry-run` | `-DryRun` | Fetch and check the release in a temporary folder and show what the install would change, without changing anything (see [Trust model](#trust-model)). |
 | `--yes` | `-Yes` | Do not ask before each removal of `--clean`. Also allows the replacements of what is at `APOTHEM_HOME` that the [Trust model](#trust-model) lists as needing `--yes`. Also installs missing Python prerequisites (`click`, `rich`) with pip without asking, as `APOTHEM_AUTO_INSTALL_DEPS=1` does. |
+| `--allow-downgrade` | `-AllowDowngrade` | Install a release older than the one at `APOTHEM_HOME`, which is refused otherwise; `APOTHEM_ALLOW_DOWNGRADE=1` does the same. See [Moving to an older release](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
 | `-h`, `--help` | none | Print the flags and the trust model, then exit. |
 
 ### Trust model

@@ -41,27 +41,13 @@
 #   source it fetches is verified either way): curl -fsSL -o install.sh
 #   https://apothem.ahmedgad.com/install.sh, read it, then sh install.sh.
 #
-# Flags (--clean/--fresh, --dry-run, --yes): see the --help text below.
+# Flags (--clean/--fresh, --dry-run, --yes, --allow-downgrade): see --help.
 #
-# Environment:
-#     APOTHEM_HOME             Source tree destination (default $HOME/.apothem)
-#     APOTHEM_REPO             Git remote
-#                              (default https://github.com/ahmed-g-gad/apothem)
-#     APOTHEM_REF              Ref to check out; unset = the latest release tag.
-#     APOTHEM_ALLOW_UNVERIFIED "1": see Overrides in --help.
-#     APOTHEM_VERIFY           auto (default: release when cosign is on PATH
-#                              and APOTHEM_HOME is not a git clone, else
-#                              signature), release, signature or checksum (see
-#                              Trust model).
-#     APOTHEM_RELEASE_BASE     Release download base for the archive modes
-#                              (default <APOTHEM_REPO>/releases/download).
-#     APOTHEM_SOURCE           Local source tree to use (a checkout holding
-#                              src/apothem); skips tag resolution and checks.
-#     APOTHEM_HARNESS          Harness to install (default: claude-code)
-#     APOTHEM_PROFILE          Path to shared profile YAML
-#     APOTHEM_SKIP_VERIFY      If "1", skip post-install verify
-#     APOTHEM_AUTO_INSTALL_DEPS If "1", install the missing click / rich
-#                              prerequisites automatically (pip) without prompting.
+# Environment (the Overrides in --help and the installer environment
+# variables page describe each): APOTHEM_SOURCE, APOTHEM_HOME, APOTHEM_REPO,
+# APOTHEM_REF, APOTHEM_ALLOW_UNVERIFIED, APOTHEM_ALLOW_DOWNGRADE,
+# APOTHEM_VERIFY, APOTHEM_RELEASE_BASE, APOTHEM_HARNESS, APOTHEM_PROFILE,
+# APOTHEM_SKIP_VERIFY, APOTHEM_AUTO_INSTALL_DEPS.
 
 set -eu
 
@@ -200,6 +186,7 @@ APOTHEM_REPO="${APOTHEM_REPO:-https://github.com/ahmed-g-gad/apothem}"
 # the value is logged once resolved.
 APOTHEM_REF="${APOTHEM_REF:-}"
 APOTHEM_ALLOW_UNVERIFIED="${APOTHEM_ALLOW_UNVERIFIED:-0}"
+ALLOW_DOWNGRADE="${APOTHEM_ALLOW_DOWNGRADE:-0}"
 APOTHEM_VERIFY="${APOTHEM_VERIFY:-auto}"
 APOTHEM_RELEASE_BASE="${APOTHEM_RELEASE_BASE:-${APOTHEM_REPO}/releases/download}"
 HARNESS="${APOTHEM_HARNESS:-claude-code}"
@@ -245,11 +232,13 @@ while [ "$#" -gt 0 ]; do
         --clean|--fresh) CLEAN=1 ;;
         --dry-run)       DRY_RUN=1 ;;
         --yes)           ASSUME_YES=1 ;;
+        --allow-downgrade) ALLOW_DOWNGRADE=1 ;;
         -h|--help)
             cat <<'USAGE'
 Apothem installer
 
-Usage: install.sh [--clean|--fresh] [--dry-run] [--yes] [-h|--help]
+Usage: install.sh [--clean|--fresh] [--dry-run] [--yes] [--allow-downgrade]
+                  [-h|--help]
 
   --clean, --fresh  Back up and remove the bounded config set, then
                     materialize fresh.
@@ -261,6 +250,8 @@ Usage: install.sh [--clean|--fresh] [--dry-run] [--yes] [-h|--help]
                     release archive, and moving a folder that holds no
                     Apothem install aside into
                     <APOTHEM_HOME>.before-apothem-<time>.
+  --allow-downgrade Install a release older than the one in APOTHEM_HOME
+                    (refused otherwise; also APOTHEM_ALLOW_DOWNGRADE=1).
   -h, --help        Show this help and exit.
 
 Trust model (default): resolves the latest vMAJOR.MINOR.PATCH release and
@@ -561,6 +552,21 @@ is_release_tag() {
         v[0-9]*.[0-9]*.[0-9]*) return 0 ;;
         *) return 1 ;;
     esac
+}
+
+# refuse_downgrade REF — stop when REF is a release tag older than the
+# Apothem release whose pyproject.toml APOTHEM_HOME holds, unless
+# --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1 allows it.
+refuse_downgrade() {
+    is_release_tag "$1" && [ "$ALLOW_DOWNGRADE" != 1 ] || return 0
+    _rd_have="$(awk '{sub(/\r$/, "")} /^name = "apothem"$/ {n = 1}
+        !v && /^version = "[0-9]+\.[0-9]+\.[0-9]+"$/ {v = substr($3, 2, length($3) - 2)}
+        END {if (n) print v}' "$APOTHEM_HOME/pyproject.toml" 2>/dev/null || true)"
+    [ -n "$_rd_have" ] || return 0
+    awk -v a="${1#v}" -v b="$_rd_have" 'BEGIN {split(a, x, "."); split(b, y, ".")
+        for (i = 1; i < 4; i++) if (x[i] + 0 != y[i] + 0) exit (x[i] + 0 > y[i] + 0); exit 1}' \
+        || return 0
+    die "${1} is older than Apothem ${_rd_have}, which ${APOTHEM_HOME} holds. To install the older release, re-run with --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1."
 }
 
 # require_gpg — die unless the program `git verify-tag` runs for an OpenPGP
@@ -2272,6 +2278,7 @@ if [ -z "$SOURCE" ] && { [ "$VERIFY_MODE" = "checksum" ] || [ "$VERIFY_MODE" = "
     fi
     is_release_tag "$APOTHEM_REF" \
         || die "APOTHEM_VERIFY=${VERIFY_MODE} needs a vMAJOR.MINOR.PATCH release tag; got '${APOTHEM_REF}'. Pin one with APOTHEM_REF."
+    refuse_downgrade "$APOTHEM_REF"
     # What may happen to APOTHEM_HOME is settled before anything downloads.
     _ck_mode="$(home_mode "the ${APOTHEM_REF} archive")"
     case "$(uname -s 2>/dev/null)" in
@@ -2393,6 +2400,7 @@ if [ -z "$SOURCE" ]; then
         fi
         ok "Latest release tag: ${APOTHEM_REF}"
     fi
+    refuse_downgrade "$APOTHEM_REF"
     if is_release_tag "$APOTHEM_REF" && [ "$APOTHEM_ALLOW_UNVERIFIED" != "1" ]; then
         require_gpg
     fi
