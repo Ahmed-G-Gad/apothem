@@ -31,15 +31,13 @@ and Qwen Code runs hooks through cmd.exe, so on Windows the Codex and Qwen rows
 check the dispatcher and its handlers, not those hosts' own command lines. A
 separate check holds every Codex ``commandWindows`` to the command run here.
 
-Interpreter. The Codex ``command`` names ``python3``, which resolves on the
-host's PATH. On a Windows host that ``python3`` is often the Microsoft Store
-alias, which exits 49 instead of running the dispatcher. Every Codex row
-therefore runs with a shim for this test's interpreter first on PATH
-(``tests._shared.python_shim``), on every platform. The other surfaces need no
-shim: the engine writes an absolute interpreter into the Claude Code and Qwen
-Code commands, and the plugin's bootstrap locates an interpreter and skips
-Store stubs. An autouse fixture puts a ``python3`` that behaves like the Store
-alias first on the host PATH, so a leak fails on any host.
+Interpreter. The engine writes an absolute interpreter into the Claude Code,
+Codex and Qwen Code commands, and the plugin's bootstrap locates an interpreter
+and skips Store stubs, so no command leaves its interpreter to the PATH. On a
+Windows host a bare ``python3`` is often the Microsoft Store alias, which exits
+49 instead of running the dispatcher; an autouse fixture puts a ``python3`` that
+behaves like that alias first on the host PATH, so a command that fell back to
+a bare ``python3`` fails on any host.
 
 Clauses. (1) executes: exit 0 and stdout empty or one JSON object. (2)
 termination: Stop and PostToolUse emissions are bounded per session. (3) output
@@ -74,7 +72,6 @@ from typing import TypeVar
 import pytest
 
 from tests._shared.bash_resolver import SKIP_REASON, find_test_bash
-from tests._shared.python_shim import write_python_shim
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_TREE = REPO_ROOT / "plugins" / "claude-code"
@@ -206,7 +203,7 @@ def _host_python3_that_must_not_be_used(
     a Windows host whose ``python3`` is the Store alias. This one prints the
     alias's message and exits as the alias does. The plugin's interpreter
     locator skips it, as it skips the alias, for being under 1024 bytes, so
-    only a Codex row that bypasses the shim reaches it.
+    only a command that names a bare ``python3`` reaches it.
     """
     host_bin = tmp_path / "host-python-bin"
     host_bin.mkdir()
@@ -481,15 +478,11 @@ def workspace(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     (hostile / "hooks" / "dispatch.py").write_text(
         f"print('{_HOSTILE_MARKER}')\n", encoding="utf-8"
     )
-    codex_python = base / "codex-python"
-    codex_python.mkdir()
-    write_python_shim(codex_python / "python3")
     return {
         "plugin": plugin,
         "home": home,
         "project": project,
         "hostile": hostile,
-        "codex_python": codex_python,
     }
 
 
@@ -517,12 +510,6 @@ def _env_for(
         env["CLAUDE_PLUGIN_ROOT"] = str(ws["plugin"])
     if entry.surface == "codebuddy":
         env["CODEBUDDY_PROJECT_DIR"] = str(ws["project"])
-    if entry.surface == "codex":
-        # The Codex command names python3: this test's interpreter answers it,
-        # not the host's (see "Interpreter" in the module docstring).
-        env["PATH"] = os.pathsep.join(
-            [str(ws["codex_python"]), env.get("PATH", os.defpath)]
-        )
     return env
 
 
@@ -828,9 +815,9 @@ def test_codebuddy_registers_only_events_it_delivers(
 def test_codex_windows_command_mirrors_the_command(workspace: dict[str, Path]) -> None:
     """Codex runs ``commandWindows`` on Windows; it makes the same dispatcher call.
 
-    The clauses above run ``command``. Each override must be the install-resolved
-    interpreter, quoted, followed by that same command with its ``python3``
-    launcher removed, so a clean run covers both strings.
+    The clauses above run ``command``. Both strings must start with the
+    install-resolved interpreter, quoted (never a bare ``python3`` left to the
+    PATH), and make the same call after it, so a clean run covers both.
     """
     config = workspace["home"] / ".codex" / "hooks.json"
     data = json.loads(config.read_text(encoding="utf-8"))
@@ -845,12 +832,14 @@ def test_codex_windows_command_mirrors_the_command(workspace: dict[str, Path]) -
     assert hooks
     for hook in hooks:
         command = hook["command"]
-        assert command.startswith("python3 "), command
+        posix = windows_prefix.match(command)
+        assert posix is not None, command
+        assert Path(posix.group("python")).is_absolute(), command
         windows = hook.get("commandWindows", "")
         match = windows_prefix.match(windows)
         assert match is not None, windows
         assert Path(match.group("python")).is_absolute(), windows
-        assert match.group("rest") == command.removeprefix("python3 "), windows
+        assert match.group("rest") == posix.group("rest"), windows
 
 
 def test_shell_guards_cover_the_powershell_tool(workspace: dict[str, Path]) -> None:

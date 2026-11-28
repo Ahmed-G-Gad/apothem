@@ -85,10 +85,10 @@ def test_install_renders_dispatch_path_into_hooks_json(
 ) -> None:
     """A full install renders ``${HARNESS_ROOT}`` and ``${PYTHON_BIN}`` into hooks.json.
 
-    The POSIX ``command`` names ``python3`` and points at the installed
-    dispatcher by forward-slash absolute path. The Windows ``commandWindows``
-    runs the interpreter resolved at install time, quoted, then the same
-    dispatcher call.
+    Both the POSIX ``command`` and the Windows ``commandWindows`` run the
+    interpreter resolved at install time, quoted, on the installed dispatcher by
+    forward-slash absolute path: a bare ``python3`` would leave the interpreter
+    to Codex's PATH, where it may be missing or older than 3.10.
     """
     from apothem.harnesses.codex import install as install_mod
 
@@ -106,7 +106,7 @@ def test_install_renders_dispatch_path_into_hooks_json(
     root_posix = tmp_path.resolve().as_posix()
     session_hook = parsed["hooks"]["SessionStart"][0]["hooks"][0]
     assert session_hook["command"] == (
-        f'python3 -E -s "{root_posix}/hooks/dispatch.py" SessionStart'
+        f'"{python_bin}" -E -s "{root_posix}/hooks/dispatch.py" SessionStart'
     )
     assert session_hook["commandWindows"] == (
         f'"{python_bin}" -E -s "{root_posix}/hooks/dispatch.py" SessionStart'

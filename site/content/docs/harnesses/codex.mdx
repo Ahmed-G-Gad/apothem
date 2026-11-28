@@ -29,9 +29,10 @@ data folder, `~/.codex/.apothem/` by default, with `contexts/`, `learning/`,
 `memory/` and `plans/` in it.
 
 **Hook interpreter.** Before it writes anything, the install resolves a CPython
-3.10+ interpreter. On Windows, each hook's `commandWindows` entry in
-`hooks.json` runs that interpreter's absolute path instead of the `py -3`
-launcher; the POSIX `command` entries keep `python3`. Re-run
+3.10+ interpreter. Every hook in `hooks.json` runs that interpreter by its
+absolute path: the `command` entries on macOS and Linux, instead of whatever
+`python3` is first on the PATH Codex runs with, and the `commandWindows`
+entries on Windows, instead of the `py -3` launcher. Re-run
 `apothem update --harness codex` after the interpreter moves or is removed. If
 no CPython 3.10+ is found, the install stops before it writes any file.
 
