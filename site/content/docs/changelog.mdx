@@ -34,7 +34,57 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   loop, the synthesis posture and the living-documentation rule, and counts a
   numbered `.mdx` record as the pairing for an override marker.
 
+### Changed
+
+- **The installers and the update scripts refuse to move to an older
+  release.** Before they fetch anything, `install.sh`, `install.ps1`,
+  `update.sh` and `update.ps1` compare the release tag they are about to
+  install with the version of the Apothem tree at `APOTHEM_HOME`, and stop when
+  the tag is older. Pass `--allow-downgrade` (`-AllowDowngrade` on Windows,
+  where `install.bat` and `update.bat` translate the flag) or set
+  `APOTHEM_ALLOW_DOWNGRADE=1` to move to the older release on purpose.
+  `apothem rollback` works as before. The update scripts take this one flag;
+  any other argument is still ignored, now with a warning. See
+  [Moving to an older release](https://apothem.ahmedgad.com/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
+- **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
+  stopped serving Gemini CLI to free accounts and to the Pro and Ultra
+  individual subscriptions on 2026-06-18; Gemini Code Assist Standard or
+  Enterprise accounts and paid API keys keep it. The adapter stays installable
+  and gets fixes, not new features. `apothem harnesses list` and
+  `apothem harnesses show` say so and name Antigravity as the adapter to pick
+  instead, and their JSON output carries `lifecycle` (and, for `show`,
+  `successor`). The Gemini CLI page and the harness registry reference say the
+  same.
+
 ### Fixed
+
+- **Skills that compete for one request now name each other.** A model
+  picks a skill from its description, so each description that shared a
+  request with a sibling now says which skill handles the neighbouring case:
+  `dev-toolkit` and `issue-lifecycle` (splitting a requirement into issues or
+  filing one), `paper-toolkit` and `research-review` (a list of likely
+  reviewer questions or a full referee review), `research-proposal` and
+  `research-disseminate` (grant reviewers or journal reviewers),
+  `threat-model-audit` and `security-audit`, `diagram-authoring`,
+  `research-theory`, `research-analysis`, `docs-review` and
+  `supply-chain-audit`. `code-review` turns away a review of a diff or pull
+  request, and `perf-audit` turns away profiling an application's own code.
+  The session-start skill index marks `perf-audit` and `ecosystem-audit` as
+  checks of an Apothem tree only.
+
+- **The Claude Code page explains the `/plan` and `/code-review` names.**
+  After `apothem install`, these Apothem commands run in place of Claude
+  Code's own `/plan` (plan mode) and its bundled `/code-review`. Apothem keeps
+  the names; the page says how to reach Claude Code's versions (Shift+Tab or
+  `claude --permission-mode plan` for plan mode, `/review` for its review).
+  The plugin namespaces its skills and is not affected.
+
+- **The Codex page explains the skill list budget.** Codex lists skills
+  within 2% of the context window, or 8,000 characters, and shortens
+  descriptions first; the Codex install writes more than 20,000 characters of
+  them. The page shows how to raise the budget with `skills.max_context_tokens`
+  in `~/.codex/config.toml`.
 
 - **The install docs name the installers' clean-slate flags and what
   `--clean` removes.** `install.sh --clean` (or `--fresh`) and
