@@ -15,7 +15,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-_HARNESS = Path(__file__).resolve().parents[2] / "src" / "apothem" / "harnesses" / "claude_code"
+_HARNESS = (
+    Path(__file__).resolve().parents[2]
+    / "src"
+    / "apothem"
+    / "harnesses"
+    / "claude_code"
+)
 
 
 def _hooks() -> list[dict[str, object]]:

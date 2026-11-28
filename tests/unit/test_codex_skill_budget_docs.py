@@ -11,7 +11,6 @@ reaches Codex, so the page names the setting that raises the budget.
 
 from __future__ import annotations
 
-import glob
 from pathlib import Path
 
 import yaml
@@ -24,10 +23,9 @@ _DEFAULT_BUDGET_CHARS = 8000
 def _description_chars() -> int:
     total = 0
     pkg = _ROOT / "src" / "apothem"
-    paths = sorted(glob.glob(str(pkg / "skills" / "*" / "SKILL.md")))
-    paths += sorted(glob.glob(str(pkg / "commands" / "*.md")))
+    paths = sorted(pkg.glob("skills/*/SKILL.md")) + sorted(pkg.glob("commands/*.md"))
     for path in paths:
-        text = Path(path).read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8")
         if not text.startswith("---\n"):
             continue
         fields = yaml.safe_load(text[4 : text.index("\n---\n", 4)])

@@ -33,7 +33,9 @@ def _description(name: str) -> str:
 
 
 def _names(description: str) -> set[str]:
-    return set(re.findall(r"(?<![\w*-])[a-z0-9]+(?:-[a-z0-9]+)+(?![\w*-])", description))
+    return set(
+        re.findall(r"(?<![\w*-])[a-z0-9]+(?:-[a-z0-9]+)+(?![\w*-])", description)
+    )
 
 
 #: (skill, sibling it must route to): every pair the routing review found
@@ -65,12 +67,17 @@ def test_description_routes_to_its_sibling(name: str, sibling: str) -> None:
 
 def test_no_description_routes_to_a_wildcard() -> None:
     sources = sorted(_PKG.glob("skills/*/SKILL.md")) + sorted(
-        p for p in _PKG.glob("commands/*.md") if p.name not in {"README.md", "AGENTS.md"}
+        p
+        for p in _PKG.glob("commands/*.md")
+        if p.name not in {"README.md", "AGENTS.md"}
     )
     wild = [
         p.relative_to(_PKG).as_posix()
         for p in sources
-        if re.search(r"\b[a-z]+-\*", _description(p.parent.name if p.name == "SKILL.md" else p.stem))
+        if re.search(
+            r"\b[a-z]+-\*",
+            _description(p.parent.name if p.name == "SKILL.md" else p.stem),
+        )
     ]
     assert not wild
 
