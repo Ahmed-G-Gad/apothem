@@ -25,7 +25,9 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
 # fetch capability"). Vendor-confirmed PARTIAL: opencode ships an unconditional
 # built-in `webfetch` tool (fetch + read web pages), while `websearch` is
-# provider/env-gated (OpenCode provider or OPENCODE_ENABLE_EXA). The evidence
+# gated (OpenCode 1: the OpenCode or OpenCode Go provider, or
+# OPENCODE_ENABLE_EXA / OPENCODE_ENABLE_PARALLEL; OpenCode 2: a chosen search
+# integration with its own key). The evidence
 # triple (vendor-doc-url, snapshot-id, snapshot-date) lives at its canonical
 # home, STANDARD-CONVENTION-PIN.md "Web-Fetch / Browser-Retrieval Surface", per
 # rules/agent-capability-discipline-matrix.md §1A.

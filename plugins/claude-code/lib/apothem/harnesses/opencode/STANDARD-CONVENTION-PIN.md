@@ -36,12 +36,20 @@
 - Capability: `web_fetch` = **partial**. The backing dimension for
   `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
   fetch capability").
-- Vendor-confirmed PARTIAL: opencode ships an unconditional built-in `webfetch`
-  tool (fetch + read web pages), but the `websearch` tool is available only when
-  using the OpenCode provider or when the `OPENCODE_ENABLE_EXA` env var is set.
-  The `partial` subset boundary is: fetch always-on, search provider/env-gated.
-- Evidence: vendor-doc-url <https://opencode.ai/docs/tools/>; snapshot-id living
-  docs; snapshot-date 2026-06-21 (the URL still resolves on 2026-10-03).
+- Vendor-confirmed PARTIAL: OpenCode 1 ships an unconditional built-in
+  `webfetch` tool (fetch + read web pages), but its `websearch` tool (Exa or
+  Parallel) is available only with the OpenCode or OpenCode Go provider, or when
+  `OPENCODE_ENABLE_EXA` or `OPENCODE_ENABLE_PARALLEL` is set to a truthy value.
+  OpenCode 2 also ships both tools; its `websearch` uses the search integration
+  the user picks (Exa, Firecrawl, Parallel, Tavily, TinyFish, each with its own
+  key, or a connected Claude Agent), asks on first use, and is removed with
+  `"websearch": false`. The `partial` subset boundary is the same on both
+  lines: fetch always-on, search gated on a provider, a key or a choice.
+- Evidence: vendor-doc-url <https://opencode.ai/v1/docs/tools/> (OpenCode 1;
+  the V1 docs moved under `/v1/docs/`) and <https://opencode.ai/docs/tools/>
+  with <https://opencode.ai/docs/websearch/> (OpenCode 2); snapshot-id living
+  docs; retrieved 2026-11-28. The `/docs/` pages now describe OpenCode 2 and no
+  longer name `OPENCODE_ENABLE_EXA`.
 
 ## Vendor Sources
 

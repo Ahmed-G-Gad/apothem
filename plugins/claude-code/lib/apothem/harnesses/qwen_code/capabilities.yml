@@ -28,11 +28,12 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
 # fetch capability"). Vendor-confirmed PARTIAL: qwen-code ships a built-in
-# `web_fetch` tool (URL retrieval); the built-in `web_search` tool was removed
-# and web search is now MCP-only (a documented breaking change). The
-# commit-pinned evidence triple (vendor-doc-url, commit-sha, snapshot-date)
-# lives at its canonical home, STANDARD-CONVENTION-PIN.md "Web-Fetch /
-# Browser-Retrieval Surface", per rules/agent-capability-discipline-matrix.md §1A.
+# `web_fetch` tool (URL retrieval); its built-in `web_search` tool appears only
+# when a DashScope or Qwen subscription backend can back it, and other
+# providers use MCP search servers. The evidence (vendor-doc-url, snapshot-id,
+# retrieval date) lives at its canonical home, STANDARD-CONVENTION-PIN.md
+# "Web-Fetch / Browser-Retrieval Surface", per
+# rules/agent-capability-discipline-matrix.md §1A.
 web_fetch: "partial"
 tool_surface_restrictions:
   - secrets-paths
