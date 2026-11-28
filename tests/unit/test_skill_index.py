@@ -236,3 +236,12 @@ def test_standalone_name_equal_to_a_family_prefix_is_kept(
         for name in ("plan", "plan-spec", "plan-review", "plan-audit")
     ]
     assert si._group_items(entries) == ["plan", "plan-{audit,review,spec}"]
+
+
+@pytest.mark.parametrize("name", ["perf-audit", "ecosystem-audit"])
+def test_apothem_only_audits_say_so_in_the_index(name: str) -> None:
+    # Both refuse any repository but an Apothem one. A session whose skill
+    # listing lost its descriptions sees only the index, so a bare name there
+    # would route a general performance or ecosystem audit to them.
+    body = _model_facing(si.build_index_message(_SRC_ROOT))
+    assert re.search(rf"(?<![\w-]){re.escape(name)} \(Apothem [a-z]+\)", body)
