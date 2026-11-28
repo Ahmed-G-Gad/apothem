@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
 
-# Purpose: Locate a real CPython >= 3.10 on PATH for the PowerShell
-# bootstrap stub, rejecting Microsoft Store launcher shims (zero-byte
-# stubs at AppData\Local\Microsoft\WindowsApps).
+# Purpose: Locate a real CPython >= 3.10 on PATH for the Windows installer
+# (scripts/installer/install.ps1 dot-sources this locator from a local
+# checkout), rejecting Microsoft Store launcher shims (zero-byte stubs at
+# AppData\Local\Microsoft\WindowsApps).
 # Contract: dot-source then call Find-RealPython; returns the absolute
 # path to a working interpreter, or $null when none found. Does not
 # throw on probe failures — silently skips bad candidates.
-# Sibling files in hooks/lib/: find-python.sh (POSIX counterpart),
-# bootstrap.ps1 (the script that dot-sources this locator),
-# bootstrap.sh (POSIX counterpart of the bootstrap stub).
+# Sibling files in hooks/lib/: find-python.sh (POSIX counterpart, which
+# bootstrap.sh dot-sources before every plugin hook).
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

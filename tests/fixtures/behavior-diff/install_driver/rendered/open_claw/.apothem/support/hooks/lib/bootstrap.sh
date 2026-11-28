@@ -96,11 +96,12 @@ fi
 # most of a second on Windows and repeats on every hook. Its answer changes only
 # when Python is installed or removed, so the winner is cached per user, in the
 # state root hooks/lib/state_dir.py uses, and trusted while it still exists, is
-# executable, is named python..., and is not newer than the cache file. A miss,
-# a stale entry, or an unresolvable state root re-probes. Only an absolute state
-# root and an absolute cached path are accepted: a relative one would resolve
-# against the opened project, and the hook must never execute a path the
-# project chose. Deleting the cache file forces a new probe.
+# executable, is named python..., and neither it nor the folder that holds it
+# is newer than the cache file. A miss, a stale entry, or an unresolvable state
+# root re-probes. Only an absolute state root and an absolute cached path are
+# accepted: a relative one would resolve against the opened project, and the
+# hook must never execute a path the project chose. Deleting the cache file
+# forces a new probe.
 is_absolute() {
     case "$1" in
         /* | [A-Za-z]:/* | [A-Za-z]:\\*) return 0 ;;
@@ -132,14 +133,19 @@ if [ -n "$cache_file" ] && [ -f "$cache_file" ]; then
     fi
     # The locator only ever answers a program named python... (python,
     # python3, python3.N), so a cached name of any other form is not its answer.
-    # An interpreter file newer than the cache was replaced after the probe (an
-    # upgrade, or a downgrade below the 3.10 floor): probe again. Both tests are
-    # shell builtins, so a cache hit still forks nothing.
+    # An interpreter newer than the cache was replaced after the probe (an
+    # upgrade, or a downgrade below the 3.10 floor): probe again. Package
+    # managers keep the archive's file dates, so a new program can look older
+    # than the cache; they rename it into place or relink it, which changes the
+    # folder that holds it, so a folder newer than the cache also re-probes. A
+    # switch further along a chain of links (update-alternatives) changes
+    # neither and is not seen. All tests are shell builtins, so a cache hit
+    # still forks nothing.
     case "${py##*[/\\]}" in
         python*) ;;
         *) py="" ;;
     esac
-    if [ -n "$py" ] && [ "$py" -nt "$cache_file" ]; then
+    if [ -n "$py" ] && { [ "$py" -nt "$cache_file" ] || [ "${py%[/\\]*}" -nt "$cache_file" ]; }; then
         py=""
     fi
 fi

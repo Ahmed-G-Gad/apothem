@@ -16,10 +16,9 @@ a warning's message to stderr and drop a debug message. This writer does exactly
 that with the standard library's ``sys`` alone.
 
 Sibling files in hooks/lib/: events.py (event-name single source of
-truth), resolve_root.py (project-root resolver), bootstrap.sh +
-bootstrap.ps1 (the entry stubs that exec the Python hook scripts
-this logger serves), find-python.sh + find-python.ps1 (interpreter
-locators).
+truth), resolve_root.py (project-root resolver), bootstrap.sh (the
+plugin's entry stub that execs the Python hook scripts this logger
+serves), find-python.sh + find-python.ps1 (interpreter locators).
 
 Note on module name: this file is `log.py` rather than `logging.py`
 because ``hooks/lib/`` is inserted at ``sys.path[0]`` by the

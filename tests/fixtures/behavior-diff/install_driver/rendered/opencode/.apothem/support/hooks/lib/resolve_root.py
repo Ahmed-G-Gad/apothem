@@ -11,7 +11,7 @@ The environment-variable strategy consults two names in order
 :func:`resolve_project_root` enumerates five numbered steps below.
 
 The bootstrap stub ``hooks/lib/bootstrap.sh``
-does not use this cascade: it resolves only their own installed tree (the
+does not use this cascade: it resolves only its own installed tree (the
 directory two levels above the stub), because it dot-sources an interpreter
 locator and executes the dispatcher, and taking either from the opened project
 would run project-supplied code inside every hook. This module serves scripts
