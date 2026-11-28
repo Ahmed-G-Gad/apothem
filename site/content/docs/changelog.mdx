@@ -112,10 +112,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   install runs the conformity check on every Write and Edit to its settings
   folders. It wrote its findings only to the error stream, which Claude Code
   drops when a hook succeeds, so they were never seen. They now come back as
-  context the assistant reads, one line per finding (at most 4,000
-  characters), with a one-line notice for you; a clean write answers `{}`.
-  With `--strict` a finding still blocks the write. `gate.py --hook --json`
-  prints the full report.
+  context the assistant reads, one line per finding that names the matched
+  text and its line where the check records them (at most 4,000 characters),
+  with a one-line notice for you; a clean write answers `{}`. With `--strict`
+  a finding still blocks the write. `gate.py --hook --json` prints the full
+  report.
 
 - **Hooks before every tool call are faster.** Measured on Windows: a write
   to a project file no longer loads the conformity check's matchers just to

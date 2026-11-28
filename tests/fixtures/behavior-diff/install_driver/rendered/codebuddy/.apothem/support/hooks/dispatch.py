@@ -303,10 +303,11 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
     """Invoke the call-time AskUserQuestion option-marker validator.
 
     Fail-disposition: fail-open. The validator inspects the live tool payload
-    for ``(Recommended)``-marker well-formedness and emits an advisory
-    ``systemMessage`` (default) or a blocking ``decision`` envelope (strict
-    opt-in). Its own ``main`` swallows every exception and emits an allow
-    envelope, so a validator bug never blocks the operator's question. ``quiet``
+    for ``(Recommended)``-marker well-formedness and emits
+    ``hookSpecificOutput.additionalContext`` for the model (default) or
+    ``hookSpecificOutput.permissionDecision: "deny"`` with the findings as the
+    reason (strict opt-in); a clean question gets an empty envelope. Its own
+    ``main`` swallows every exception and emits an allow envelope, so a validator bug never blocks the operator's question. ``quiet``
     suppresses no output here: a block decision must always reach the harness.
     """
     import askuserquestion_validator as aqv
@@ -323,8 +324,9 @@ def _run_proactive_compaction_tracker(quiet: bool) -> None:
     """Invoke the per-session proactive-compaction activity tracker.
 
     Fail-disposition: fail-open. The tracker maintains per-session activity
-    counters and emits an advisory ``systemMessage`` once a CM-19 threshold is
-    crossed; it NEVER blocks (a PostToolUse hook cannot block the tool call that
+    counters and, once a CM-19 threshold is crossed, emits a ``systemMessage``
+    for the operator plus ``hookSpecificOutput.additionalContext`` for the
+    model; it NEVER blocks (a PostToolUse hook cannot block the tool call that
     already ran). Its own ``main`` swallows every exception and emits an empty
     envelope, so a tracker bug never disrupts the session. ``quiet`` is unused:
     the tracker is already low-noise (silent below threshold), and its advisory

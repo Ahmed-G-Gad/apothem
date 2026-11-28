@@ -4,8 +4,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-10-24
-- Snapshot note: skills and context files re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
+- Snapshot date: 2026-11-28
+- Snapshot note: re-read on 2026-11-28 against the live skills and context-files pages and the `main` branch's configuration, MCP and hooks docs; every claim below still holds, the skills page now settles the two open questions on name clashes and frontmatter keys, and `hermes import-agent claude-code` now comes from the `agent-importers` plugin. Skills and context files were re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
 - Adapter source: `src/apothem/harnesses/hermes/`
 - Evidence level: vendor-repo pinned at commit
   `1c56fed0480e67ffd56675d10862e607fb61a55b`. Hermes is a multi-platform
@@ -14,7 +14,7 @@
   - MCP: the top-level `mcp_servers` map. Each entry is a stdio server
     (`command`, `args`, `env`) or a remote server (`url`, with optional
     `auth: oauth`); `hermes import-agent claude-code` maps Claude Code's
-    `mcpServers` onto it.
+    `mcpServers` onto it (that command comes from the `agent-importers` plugin).
   - Skills: `~/.hermes/skills/` is the primary directory. The documented
     precedence is project skills, then local (`~/.hermes/skills/`), then
     `skills.create_dir`, then `skills.external_dirs` (opt-in extra
@@ -22,7 +22,7 @@
     lists `~/.agents/skills`, an absolute path and `${SKILLS_REPO}/skills`).
     Project skills load from `<project-root>/.hermes/skills/` and
     `<project-root>/.agents/skills/`, and Hermes does not auto-load them from
-    arbitrary cloned repos. `~/.agents/skills` is not a default location; it is
+    arbitrary cloned repos (`hermes skills trust` opts a repository in). `~/.agents/skills` is not a default location; it is
     only the vendor's example of an `external_dirs` entry. Every installed skill
     is available as a slash command, and per-skill settings live under
     `skills.config`.
@@ -65,13 +65,18 @@
     `_agents_md_candidates` takes the first non-empty `AGENTS.override.md`,
     `AGENTS.md` or `agents.md`, and `build_context_files_prompt` loads only the
     first kind of project context that has a non-empty file.
-  - TODO(clarify): the skills page states the precedence order, but the
-    2026-10-24 check quotes no sentence saying which copy Hermes loads when two
-    sources hold a skill of the same name; the adapter reads the order as
-    "earlier wins".
-  - TODO(clarify): the 2026-10-24 check does not name the `SKILL.md`
-    frontmatter keys Hermes reads, so `capabilities.yml` `conversion_losses`
-    keeps every key as `ignored`.
+  - Name clashes (skills page, re-read 2026-11-28): when two sources hold a
+    skill of the same name, the higher-precedence directory wins everywhere and
+    the hidden copy is logged as shadowed, which matches the adapter's "earlier
+    wins" reading; two skills of one name in the same directory make the bare
+    name fail as ambiguous.
+  - Frontmatter (skills page, re-read 2026-11-28): Hermes reads `name`,
+    `description`, `version`, `author`, `platforms`,
+    `required_environment_variables` and `metadata.hermes.*` (`tags`,
+    `category`, `fallback_for_toolsets`, `requires_toolsets`,
+    `fallback_for_tools`, `requires_tools`, `config`). `capabilities.yml`
+    `conversion_losses` maps `name`, `description` and `version` to those keys
+    and lists the others Apothem emits as `ignored`.
   - Sub-agent dispatch: the `delegation` block, bounded by
     `max_concurrent_children` and `max_spawn_depth`.
   - Commands: `quick_commands` plus skill slash commands.
@@ -80,7 +85,7 @@
 
 ## Vendor Sources
 
-Retrieved 2026-10-24 from the live docs site (versionless, no commit SHA — no-immutable-source exception).
+Re-read 2026-11-28 from the live docs site (versionless, no commit SHA — no-immutable-source exception).
 
 - <https://hermes-agent.nousresearch.com/docs/user-guide/features/skills> (skill directories, the precedence order and `skills.external_dirs`)
 - <https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files> (project context-file priority)
