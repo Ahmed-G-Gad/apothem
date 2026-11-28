@@ -53,6 +53,67 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   token-efficiency rewrite protocol no longer loads on every Markdown file
   without its parent rule.
 
+- **Conformity findings on a write now reach the assistant.** The Claude Code
+  install runs the conformity check on every Write and Edit to its settings
+  folders. It wrote its findings only to the error stream, which Claude Code
+  drops when a hook succeeds, so they were never seen. They now come back as
+  context the assistant reads, one line per finding (at most 4,000
+  characters), with a one-line notice for you; a clean write answers `{}`.
+  With `--strict` a finding still blocks the write. `gate.py --hook --json`
+  prints the full report.
+
+- **Hooks before every tool call are faster.** Measured on Windows: a write
+  to a project file no longer loads the conformity check's matchers just to
+  skip them (about 525 ms down to about 160 ms), and the Bash, Write and Edit
+  checks no longer load Python's logging package (about 320 ms down to about
+  230 ms). With the session-end protocol off (the default), the Stop hook
+  answers without loading its handler (about 305 ms down to about 170 ms),
+  and the plugin's Stop hook answers without starting Python at all (about
+  385 ms down to about 75 ms); its status message now says what it checks.
+
+- **Writing a file whose text mentions `git commit` no longer draws a git
+  warning.** The shell check read the whole command, here-document bodies
+  included, so `cat > notes.txt <<EOF` with a commit trailer in the text was
+  reported as a commit with an attribution line. It now reads only commands
+  that run `git`, and a here-document only when it feeds one (a commit
+  message given with `-F -` or `"$(cat <<EOF ...)"`).
+
+- **The session-start context stays inside Claude Code's size limit.** Over
+  10,000 characters Claude Code replaces the whole context with a file path
+  and a short preview. The context is now kept within 8,000 characters by
+  leaving out the skill index first, then the standing posture, then the
+  memory summary, and it says what it left out. The plugin's rules pointer
+  names the rules folder once. The posture no longer says the conformity
+  checks run on every write: they run in CI and pre-commit, and on each write
+  only to the settings folders under the engine install.
+
+- **Hooks on macOS and Linux run the Python the install found.** The Codex
+  `hooks.json` ran whatever `python3` came first on Codex's `PATH`, so a
+  missing or older Python broke every hook. Each hook now runs the
+  interpreter the install resolved, as it already did on Windows.
+
+- **The plugin hook re-checks a cached interpreter.** `bootstrap.sh` used any
+  program its interpreter cache named. It now looks again when the cached
+  program is not named `python...` or has changed since it was cached, for
+  example after a Python upgrade or downgrade. Delete the `interpreter-path`
+  file in the hook state folder to force a new look.
+
+- **The status line ships with the other support files.** Claude Code runs a
+  status line only from the `statusLine` setting and reads no `statuslines/`
+  folder. The renderer and its snippet now install to
+  `~/.claude/.apothem/support/statuslines/`; the snippet keeps only the keys
+  Claude Code documents. The install still never writes `statusLine`, so the
+  setting stays yours: copy the snippet from `conformity.json` there to turn
+  the status line on, or point an existing `statusLine` at the new path. An
+  update removes the copies an earlier release left in `~/.claude/statuslines/`
+  when they are unchanged and your `statusLine` no longer runs them, and names
+  any it keeps.
+
+- **The unused PowerShell hook bootstrap is gone.** No hook configuration ran
+  `hooks/lib/bootstrap.ps1`, and it had drifted from `bootstrap.sh`. The
+  plugin runs `bootstrap.sh` through `bash`, and the engine install runs
+  Python directly, so nothing changes for a working install.
+
 ## [1.6.0] - 2026-11-28
 
 ### Data loss in earlier releases: recover your files
