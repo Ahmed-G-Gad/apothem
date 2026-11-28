@@ -920,7 +920,8 @@ is_release_tag() {
 
 # refuse_downgrade REF — stop when REF is a release tag older than the
 # Apothem release whose pyproject.toml APOTHEM_HOME holds, unless
-# --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1 allows it.
+# --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1 allows it. Parts compare as
+# digit strings, so none is too large to read.
 refuse_downgrade() {
     is_release_tag "$1" && [ "$ALLOW_DOWNGRADE" != 1 ] || return 0
     _rd_have="$(awk '{sub(/\r$/, "")} /^name = "apothem"$/ {n = 1}
@@ -928,7 +929,8 @@ refuse_downgrade() {
         END {if (n) print v}' "$APOTHEM_HOME/pyproject.toml" 2>/dev/null || true)"
     [ -n "$_rd_have" ] || return 0
     awk -v a="${1#v}" -v b="$_rd_have" 'BEGIN {split(a, x, "."); split(b, y, ".")
-        for (i = 1; i < 4; i++) if (x[i] + 0 != y[i] + 0) exit (x[i] + 0 > y[i] + 0); exit 1}' \
+        for (i = 1; i < 4; i++) {p = x[i] ""; q = y[i] ""; sub(/^0+/, "", p); sub(/^0+/, "", q)
+            d = length(p) - length(q); if (p != q) exit (d ? d > 0 : p > q)}; exit 1}' \
         || return 0
     die "${1} is older than Apothem ${_rd_have}, which ${APOTHEM_HOME} holds. To install the older release, re-run with --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1."
 }

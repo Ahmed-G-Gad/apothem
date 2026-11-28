@@ -20,7 +20,6 @@ from pathlib import Path
 import pytest
 
 import apothem
-from apothem.lib.frontmatter import field_value
 
 _SRC = Path(apothem.__file__).resolve().parent
 _PAGE = (
@@ -30,6 +29,17 @@ _PAGE = (
     / "docs"
     / "harnesses"
     / "claude-code.mdx"
+)
+
+_RENDERED_SKILLS = (
+    Path(__file__).resolve().parents[2]
+    / "tests"
+    / "fixtures"
+    / "behavior-diff"
+    / "install_driver"
+    / "rendered"
+    / "claude_code"
+    / "skills"
 )
 
 #: Built-in commands and bundled skills in the table of
@@ -169,17 +179,25 @@ KEPT_CLASHES: frozenset[str] = frozenset({"code-review", "plan"})
 
 
 def _installed_names() -> set[str]:
-    names = {
-        path.parent.name
-        for path in (_SRC / "skills").glob("*/SKILL.md")
-        if field_value(path, "userInvocable") != "false"
-    }
+    # Every skill folder is written, a reference template that is not
+    # user-invocable among them, and a personal skill shadows a bundled one of
+    # the same name whatever its flags, so none is left out.
+    names = {path.parent.name for path in (_SRC / "skills").glob("*/SKILL.md")}
     names |= {
         path.stem
         for path in (_SRC / "commands").glob("*.md")
         if path.name not in {"README.md", "AGENTS.md"}
     }
     return names
+
+
+def test_the_scan_names_every_skill_the_install_writes() -> None:
+    # The rendered Claude Code install is the record of what lands in
+    # ~/.claude/skills/; the names checked against Claude Code's own must be
+    # exactly those.
+    rendered = _RENDERED_SKILLS
+    assert rendered.is_dir(), rendered
+    assert _installed_names() == {path.name for path in rendered.iterdir()}
 
 
 def test_only_the_documented_names_clash() -> None:

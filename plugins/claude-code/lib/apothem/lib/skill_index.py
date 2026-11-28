@@ -70,10 +70,11 @@ DOMAINS: Final[tuple[tuple[str, str, str], ...]] = (
 #: means the name states its own purpose. Every shipped name needs an entry.
 #: Cues stay to a few words: the whole index shares a 1,600 character cap
 #: across more than sixty names, so only names that do not explain themselves
-#: carry one.
+#: carry one. ``plan`` and ``research`` carry none: each stands beside its
+#: ``<family>-{...}`` stages, which marks it as the whole pipeline.
 CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     # Planning
-    "plan": ("planning", "full pipeline"),
+    "plan": ("planning", ""),
     "plan-spec": ("planning", ""),
     "plan-generate": ("planning", ""),
     "plan-review": ("planning", ""),
@@ -83,7 +84,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "plan-status": ("planning", ""),
     "plan-execute": ("planning", "one phase"),
     # Research
-    "research": ("research", "full pipeline"),
+    "research": ("research", ""),
     "research-ideate": ("research", ""),
     "research-spec": ("research", ""),
     "research-theory": ("research", ""),
@@ -145,7 +146,9 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "elevate": ("operations", "audit, critique"),
     "incident-runbook": ("operations", ""),
     "issue-lifecycle": ("operations", ""),
-    "secret-rotation": ("operations", ""),
+    # security-audit's description says it looks for leaked secrets, so the
+    # cue sends a leaked credential to the rotation instead.
+    "secret-rotation": ("operations", "leaked key"),
     "workflow": ("operations", "multi-agent"),
 }
 

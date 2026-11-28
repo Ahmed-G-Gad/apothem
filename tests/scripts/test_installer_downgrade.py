@@ -162,6 +162,33 @@ def test_sh_reads_a_manifest_with_crlf_line_ends(tmp_path: Path, sh_name: str) -
     assert MESSAGE in result.stderr
 
 
+@requires_sh
+@pytest.mark.parametrize("sh_name", SH_NAMES)
+@pytest.mark.parametrize(
+    ("have", "ref", "refused"),
+    [
+        ("1.6.99999999999999999999", "v1.6.1", True),
+        ("1.6.99999999999999999999", "v1.6.99999999999999999998", True),
+        ("1.6.99999999999999999998", "v1.6.99999999999999999999", False),
+        ("1.6.0", "v1.6.00", False),
+        ("1.6.010", "v1.6.9", True),
+    ],
+)
+def test_sh_compares_parts_too_large_for_a_number(
+    tmp_path: Path, sh_name: str, have: str, ref: str, refused: bool
+) -> None:
+    # awk reads a number as a double, which cannot tell these parts apart;
+    # the parts are compared as digit strings, as the PowerShell twin does.
+    home = _manifest(tmp_path / "home", _apothem(have))
+    result = _run_sh(sh_name, home, ref, "0")
+    if refused:
+        assert result.returncode == 1, result.stdout
+        assert MESSAGE in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.strip() == "passed"
+
+
 def _run_ps1(
     ps1_name: str, home: Path, ref: str, *, switch: bool, env_allow: str
 ) -> subprocess.CompletedProcess[str]:
@@ -351,6 +378,66 @@ def test_update_sh_takes_the_flag_and_ignores_other_arguments(
         assert f"Ignoring the argument {warned}" in result.stdout
     else:
         assert "Ignoring" not in result.stdout
+
+
+@requires_pwsh
+@pytest.mark.parametrize(
+    ("args", "allowed", "warned"),
+    [
+        ([], "False", []),
+        (["-AllowDowngrade"], "True", []),
+        (["-Yes", "-AllowDowngrade"], "True", ["-Yes"]),
+        (["-Yes", "--force"], "False", ["-Yes", "--force"]),
+    ],
+)
+def test_update_ps1_takes_the_switch_and_warns_on_other_arguments(
+    tmp_path: Path, args: list[str], allowed: str, warned: list[str]
+) -> None:
+    # The PowerShell twin of the update.sh test above: the script is run with
+    # -File, as update.bat runs it, so the param block binds the switch and
+    # leaves every other argument in $args.
+    script = SCRIPTS["update.ps1"]
+    loop = re.search(
+        r"^foreach \(\$IgnoredArg in \$args\) \{\n.*?^\}$", script, re.M | re.S
+    )
+    assert loop, "update.ps1 never reads the arguments its param block leaves"
+    probe = tmp_path / "probe.ps1"
+    probe.write_bytes(
+        "\n".join(
+            (
+                "param([switch]$AllowDowngrade)",
+                "function Write-Warn { param([string]$Msg) Write-Output $Msg }",
+                loop.group(0),
+                '"allow=$AllowDowngrade"',
+                "",
+            )
+        ).encode("utf-8")
+    )
+    assert _PWSH is not None
+    result = subprocess.run(
+        [
+            _PWSH,
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(probe),
+            *args,
+        ],
+        env=dict(os.environ, NO_COLOR="1", POWERSHELL_TELEMETRY_OPTOUT="1"),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    assert lines[-1] == f"allow={allowed}"
+    tail = ": the update takes only -AllowDowngrade; set everything else in the environment."
+    assert [line for line in lines if line.startswith("Ignoring")] == [
+        f"Ignoring the argument {arg}{tail}" for arg in warned
+    ]
 
 
 def test_the_docs_name_the_flag_and_the_variable() -> None:

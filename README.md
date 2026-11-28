@@ -105,7 +105,7 @@ Apothem cuts the drift at the root, and goes wider than file-copying or rules-on
 | 👁️ | **Preview before write** | `apothem diff --harness <name>` shows every pending change to a harness's native config before anything lands — inspect the full diff, then install. |
 | 🔍 | **Verifiable state** | `apothem verify --harness <name>` reports drift between source profile and harness destination when you pass `--profile <path>` — structured JSON with `--format json` for CI. |
 | ↩️ | **Reversible lifecycle** | Every install has a matching uninstall that removes only the files Apothem wrote — timestamped backups at `~/.apothem/backups/`, a warning for each file of yours it keeps, the reason and a non-zero exit when it cannot finish, confirmation-gated removal (`--yes` for batch). |
-| 🗂️ | **Multi-scope adapters** | User-scope and project-scope targets; `--project .` directs project-scope harnesses such as Cursor, Gemini CLI, GitHub Copilot, and Windsurf. |
+| 🗂️ | **Multi-scope adapters** | User-scope and project-scope targets; `--project .` directs project-scope harnesses such as Cursor, GitHub Copilot, Kiro, and Windsurf. |
 | 🔐 | **Supply-chain hardened releases** | SLSA-3 build provenance · Sigstore signatures · CycloneDX SBOM · npm provenance · OpenSSF Scorecard tracked. |
 | 📦 | **Self-contained runtime** | Runs from a checkout on system Python 3.10+ with vendored dependencies — only `click` and `rich` need to be importable. |
 
@@ -194,8 +194,8 @@ and ends by naming the next commands. `--yes` runs it non-interactively and then
 needs `--harness`; `--format json` emits one structured summary.
 
 Prefer the explicit steps? Run them directly. The `--project` flag is required
-when `all` includes project-scope adapters such as Cursor, Gemini CLI, GitHub
-Copilot, and Windsurf.
+when `all` includes project-scope adapters such as Cursor, GitHub Copilot,
+Kiro, and Windsurf.
 
 ```shell
 npx @ahmed-g-gad/apothem profile init
@@ -240,7 +240,7 @@ and a verification step.
 | 2 | [npm shim (`npx`)](#2--npm-shim-npx) | Full harness, any tool | Node 18+ · Python 3.10+ |
 | 3 | [One-shot installers](#3--one-shot-installers) | Full harness + an `apothem` command | Python 3.10+ (`git` and `gpg` for a network install) |
 | 4 | [VS Code family extension](#4--vs-code-family-extension) | Full harness from the editor | VS Code · Node 18+ · Python 3.10+ |
-| 5 | [Gemini CLI extension](#5--gemini-cli-extension) | Bootstrap that runs the engine | Gemini CLI · Node 18+ · Python 3.10+ |
+| 5 | [Gemini CLI extension](#5--gemini-cli-extension) (legacy; new users pick Antigravity) | Bootstrap that runs the engine | Gemini CLI · Node 18+ · Python 3.10+ |
 | 6 | [Qwen Code extension](#6--qwen-code-extension) | Bootstrap that runs the engine | Qwen Code · Node 18+ · Python 3.10+ |
 | 7 | [Codex plugin](#7--codex-plugin) | Bootstrap that runs the engine | Codex · Node 18+ · Python 3.10+ |
 | 8 | [Direct engine (`python -m apothem`)](#8--direct-engine-python--m-apothem) | Full harness from a checkout | Python 3.10+ (`click`, `rich`) |
@@ -602,6 +602,13 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 
 **Prerequisites:** Gemini CLI, Node.js 18+, and system Python 3.10+ on `PATH`.
 
+> **Legacy:** Gemini CLI gets fixes, not new features. Google moved free
+> accounts and the Google AI Pro and Ultra subscriptions to Antigravity CLI on
+> 2026-06-18; Gemini Code Assist Standard or Enterprise accounts and paid API
+> keys keep Gemini CLI. New users pick the
+> [Antigravity adapter](https://apothem.ahmedgad.com/docs/harnesses/antigravity/)
+> instead: `npx @ahmed-g-gad/apothem install --harness antigravity`.
+
 Install Apothem as a Gemini CLI extension straight from the repository:
 
 ```shell
@@ -793,7 +800,7 @@ The seventeen adapters, their install scope (**User** = your home configuration 
 | CodeBuddy | Project | `<project>/.codebuddy/rules/apothem-rules.md` + `<project>/.codebuddy/agents/` + `<project>/.codebuddy/settings.local.json` + `<project>/.apothem/support/hooks/` + `~/.codebuddy/skills/` + `~/.config/apothem/{rules,templates}/` |
 | Codex | User | `~/.codex/` + `~/.agents/skills/` + `~/.config/apothem/{rules,templates}/` |
 | Cursor | Project | `<project>/.cursor/rules/` + `<project>/.cursor/agents/` + `<project>/.cursor/hooks.json` + `<project>/.apothem/support/cursor/hooks/` + `~/.agents/skills/` + `~/.config/apothem/{rules,templates}/` |
-| Gemini CLI | Project | `<project>/GEMINI.md` + `<project>/.gemini/` |
+| Gemini CLI (legacy; new users pick Antigravity) | Project | `<project>/GEMINI.md` + `<project>/.gemini/` |
 | GitHub Copilot | Project | `<project>/.github/copilot-instructions.md` + `<project>/.github/agents/` + `<project>/.github/hooks/apothem.json` + `<project>/.apothem/support/github-copilot/hooks/` + `~/.agents/skills/` + `~/.config/apothem/{rules,templates}/` |
 | Hermes | User | `~/.hermes/` |
 | Kimi Code | Project | `<project>/AGENTS.md` + `<project>/.kimi-code/skills/` + `<project>/.kimi-code/agents/` + `<project>/.kimi-code/.apothem/support/` |

@@ -164,6 +164,14 @@ function Write-Ok   { param([string]$Msg) $c = Get-ColorParameter Green;  Write-
 function Write-Warn { param([string]$Msg) $c = Get-ColorParameter Yellow; Write-Host "  ! $Msg" @c }
 function Write-Fail { param([string]$Msg) Write-Error "  x $Msg" }
 
+# Earlier releases ignored every argument, and callers pass -Yes out of
+# habit, so an argument other than -AllowDowngrade is ignored with a
+# warning, not refused (mirrors update.sh). PowerShell puts each argument
+# the param block does not bind in $args.
+foreach ($IgnoredArg in $args) {
+    Write-Warn "Ignoring the argument ${IgnoredArg}: the update takes only -AllowDowngrade; set everything else in the environment."
+}
+
 # A git variable set in the calling shell would point every git command
 # below at another repository, work tree, index or object store, add
 # settings, read its configuration from other files or attributes from
