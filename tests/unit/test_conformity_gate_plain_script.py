@@ -46,7 +46,7 @@ def _run_gate_as_plain_script(tmp_path: Path) -> dict:
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     env["APOTHEM_CONFORMITY_SCOPE"] = str(scope)
     completed = subprocess.run(
-        [sys.executable, str(_GATE_SCRIPT), "--hook"],
+        [sys.executable, str(_GATE_SCRIPT), "--hook", "--json"],
         input=json.dumps(payload),
         capture_output=True,
         text=True,

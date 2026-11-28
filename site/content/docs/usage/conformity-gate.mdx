@@ -578,7 +578,13 @@ validator belongs to.
 `<python>` is the interpreter the install found) is the harness-dispatched
 entry point: it reads a tool-input JSON payload from stdin and runs the
 per-write matcher chain against the pending write. This is the form the
-deployed `PreToolUse` hook invokes; you rarely call it by hand.
+deployed `PreToolUse` hook invokes; you rarely call it by hand. It answers in
+the hook format Claude Code reads: `{}` when nothing is found, and otherwise one
+line per finding in `hookSpecificOutput.additionalContext`, which the model
+reads, plus a one-line `systemMessage` for you, and the write goes ahead. With
+`--strict` (or `APOTHEM_CONFORMITY_STRICT=1`) a finding exits `2` with the same
+lines on stderr instead, which blocks the write. Add `--json` to print the full
+report as JSON instead of the hook answer.
 
 Hook mode is **scoped to a set of directories**. It runs the matcher chain
 only on writes whose target falls under one of them; a write outside every
