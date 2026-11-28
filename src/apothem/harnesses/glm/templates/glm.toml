@@ -73,9 +73,13 @@ OPENAI_API_KEY = "<YOUR_ZAI_API_KEY>"
 # OpenAI Responses backend. Z.ai's Coding Plan quick-start lists this endpoint
 # for the OpenAI Responses protocol, and its model-switching guide names it for
 # Codex (https://docs.z.ai/devpack/quick-start). An agent that speaks that
-# protocol takes this base URL and the same Z.ai API key.
+# protocol takes this base URL and the same Z.ai API key, which the OpenAI
+# client libraries read from these two variables.
 [backends.openai_responses]
 base_url = "https://api.z.ai/api/v1"
+[backends.openai_responses.env]
+OPENAI_BASE_URL = "https://api.z.ai/api/v1"
+OPENAI_API_KEY = "<YOUR_ZAI_API_KEY>"
 
 # Operator-configurable model-role placeholders for agents that take a model id
 # directly (for example an OpenAI-compatible agent). An Anthropic-compatible

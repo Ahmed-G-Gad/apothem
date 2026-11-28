@@ -115,6 +115,12 @@ def test_provider_config_records_each_coding_plan_endpoint(
         "openai_compatible": "https://api.z.ai/api/coding/paas/v4",
         "openai_responses": "https://api.z.ai/api/v1",
     }
+    # Each backend also carries an env table with its base URL and a key
+    # placeholder to fill in, never a real key.
+    for name, backend in backends.items():
+        env = backend["env"]
+        assert backend["base_url"] in env.values(), name
+        assert "<YOUR_ZAI_API_KEY>" in env.values(), name
 
 
 def test_uninstall_noop_when_not_installed(adapter: GlmAdapter, tmp_path: Path) -> None:
