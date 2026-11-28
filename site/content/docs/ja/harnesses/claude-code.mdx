@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "e20abf7365825f30"
+sourceHash: "11159ae0c759ffa0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -29,7 +29,7 @@ apothem install --harness claude-code
 }
 ```
 
-コピーされたファイルには、すでにあなたのインタープリターとホームフォルダーが記されています。そのコマンドはフックと同様に `-E -s` 付きで Python を起動し、インタープリターを引用符なしで指定します。インタープリターのパスに空白が含まれ、ボリュームに Windows 8.3 形式の短い名前がある場合、インストールはそこにその短い形式を書き込みます。`settings.json` のフックのエントリーは、完全なパスのまま残ります。インストールや更新が `statusLine` を変更することはありません。1.6.0 までのリリースはレンダラーを `~/.claude/statuslines/` にコピーしていました。更新は、それらのコピーが変更されておらず、`statusLine` がもう実行していない場合に削除し、そうでない場合は残した各コピーを示します。`statusLine` を新しいパスに向けてください。
+コピーされたファイルには、すでにあなたのインタープリターとホームフォルダーが記されています。そのコマンドはフックと同様に `-E -s` 付きで Python を起動し、インタープリターを引用符なしで指定します。インタープリターのパスに空白が含まれ、ボリュームに Windows 8.3 形式の短い名前がある場合、インストールはそこにその短い形式を書き込みます。`settings.json` のフックのエントリーは、完全なパスのまま残ります。インストールや更新が `statusLine` を変更することはありません。以前のリリースはレンダラーを `~/.claude/statuslines/` にコピーしていました。更新は、それらのコピーが変更されておらず、`statusLine` がもう実行していない場合に削除し、そうでない場合は残した各コピーを示します。`statusLine` を新しいパスに向けてください。
 
 **書き込まれるファイル：** `~/.claude/` 配下の `settings.json`、`CLAUDE.md` 内の Apothem ブロック、
 `agents/`、`rules/`、`skills/`、`.apothem/support/statuslines/`、`output-styles/`、および `.apothem/support/`

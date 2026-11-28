@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptador de harness do Apothem para o Claude Code (GA)."
 machineTranslated: true
-sourceHash: "e20abf7365825f30"
+sourceHash: "11159ae0c759ffa0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ pela superfície de skills atual do Claude Code. O renderizador de statusline é
 }
 ```
 
-O arquivo copiado já nomeia o seu interpretador e a sua pasta pessoal. O comando dele inicia o Python com `-E -s`, como os hooks fazem, e nomeia o interpretador sem aspas; quando o caminho do interpretador contém um espaço, a instalação grava ali a forma curta 8.3 do Windows, quando o volume a possui. As entradas de hook em `settings.json` mantêm o caminho completo. Nenhuma instalação ou atualização altera `statusLine`. As versões até a 1.6.0 copiavam o renderizador para `~/.claude/statuslines/`: uma atualização remove essas cópias quando não foram alteradas e o seu `statusLine` não as executa mais e, caso contrário, nomeia cada uma que manteve; então aponte o seu `statusLine` para o novo caminho.
+O arquivo copiado já nomeia o seu interpretador e a sua pasta pessoal. O comando dele inicia o Python com `-E -s`, como os hooks fazem, e nomeia o interpretador sem aspas; quando o caminho do interpretador contém um espaço, a instalação grava ali a forma curta 8.3 do Windows, quando o volume a possui. As entradas de hook em `settings.json` mantêm o caminho completo. Nenhuma instalação ou atualização altera `statusLine`. As versões anteriores copiavam o renderizador para `~/.claude/statuslines/`: uma atualização remove essas cópias quando não foram alteradas e o seu `statusLine` não as executa mais e, caso contrário, nomeia cada uma que manteve; então aponte o seu `statusLine` para o novo caminho.
 
 **Arquivos gravados:** `settings.json`, o bloco do Apothem em `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
 `.apothem/support/statuslines/`, `output-styles/` e a subárvore de suporte `.apothem/support/`

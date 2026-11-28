@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptateur d'environnement Apothem pour Claude Code (GA)."
 machineTranslated: true
-sourceHash: "e20abf7365825f30"
+sourceHash: "11159ae0c759ffa0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ L'adaptateur `claude-code` installe le corpus partagé d'Apothem dans l'arboresc
 }
 ```
 
-Le fichier copié nomme déjà votre interpréteur et votre dossier personnel. Sa commande lance Python avec `-E -s`, comme les hooks, et nomme l'interpréteur sans guillemets ; quand le chemin de l'interpréteur contient une espace, l'installation y écrit sa forme courte Windows 8.3 si le volume en possède une. Les entrées de hook de `settings.json` gardent le chemin complet. Aucune installation ni mise à jour ne modifie `statusLine`. Les versions jusqu'à 1.6.0 copiaient le moteur de rendu dans `~/.claude/statuslines/` : une mise à jour supprime ces copies quand elles sont inchangées et que votre `statusLine` ne les exécute plus, et nomme sinon chacune de celles qu'elle garde ; pointez donc votre `statusLine` vers le nouveau chemin.
+Le fichier copié nomme déjà votre interpréteur et votre dossier personnel. Sa commande lance Python avec `-E -s`, comme les hooks, et nomme l'interpréteur sans guillemets ; quand le chemin de l'interpréteur contient une espace, l'installation y écrit sa forme courte Windows 8.3 si le volume en possède une. Les entrées de hook de `settings.json` gardent le chemin complet. Aucune installation ni mise à jour ne modifie `statusLine`. Les versions antérieures copiaient le moteur de rendu dans `~/.claude/statuslines/` : une mise à jour supprime ces copies quand elles sont inchangées et que votre `statusLine` ne les exécute plus, et nomme sinon chacune de celles qu'elle garde ; pointez donc votre `statusLine` vers le nouveau chemin.
 
 **Fichiers écrits :** `settings.json`, le bloc Apothem de `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
 `.apothem/support/statuslines/`, `output-styles/` et la sous-arborescence de support `.apothem/support/`

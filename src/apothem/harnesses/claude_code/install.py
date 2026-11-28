@@ -88,7 +88,7 @@ def _statusline_interpreter(python: Path) -> Path:
     return windows_short_path(python)
 
 
-#: The files releases up to 1.6.0 copied to ``<harness root>/statuslines/``, a
+#: The files earlier releases copied to ``<harness root>/statuslines/``, a
 #: folder Claude Code does not read. The statusline now ships under the support
 #: subtree (``.apothem/support/statuslines/``) with the other support files.
 _LEGACY_STATUSLINE_FILES: tuple[str, ...] = (
