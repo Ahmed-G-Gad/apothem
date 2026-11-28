@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Адаптер окружения Apothem для Codex (бета)."
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "35cb4bdfa700e252"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -31,9 +31,7 @@ Apothem, по умолчанию `~/.codex/.apothem/`, с `contexts/`, `learning
 `memory/` и `plans/` внутри.
 
 **Интерпретатор хуков.** Прежде чем что-либо записать, установка определяет
-интерпретатор CPython 3.10+. В Windows запись `commandWindows` каждого хука в
-`hooks.json` запускает абсолютный путь этого интерпретатора вместо лаунчера
-`py -3`; записи POSIX `command` по-прежнему используют `python3`. Повторно
+интерпретатор CPython 3.10+. Каждый хук в `hooks.json` запускает этот интерпретатор по абсолютному пути: записи `command` в macOS и Linux — вместо первого `python3` в PATH, с которым работает Codex, а записи `commandWindows` в Windows — вместо лаунчера `py -3`. Повторно
 выполните `apothem update --harness codex` после того, как интерпретатор
 переместили или удалили. Если интерпретатор CPython 3.10+ не найден,
 установка останавливается до записи любого файла.

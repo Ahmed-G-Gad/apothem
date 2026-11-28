@@ -2,7 +2,7 @@
 title: "フック"
 description: "SessionStart、PreToolUse、PostToolUse、Stop で発火するツールイベントハンドラー。git の隔離とプラン規律を強制するメッセージコンテキストを読み込み、テスト済みのランタイム契約とユーザーごとの状態を備えます。"
 machineTranslated: true
-sourceHash: "e510ec34e7c5cded"
+sourceHash: "e73cabe82981a95c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -22,7 +22,7 @@ postToolUse のみ）、Windsurf（Devin Local）の `.devin/config.local.json` 
 | SessionStart | 30 秒 | メモリを読み取り、プランの状態を確認し、準備状況を報告する。圧縮の後には、復旧コンテキストを届ける。ベースライン以降に変化したナレッジベースを知らせる |
 | PreCompact | 30 秒 | 圧縮の前に状態が外部化されていることを検証する（Codex、Qwen Code。Claude Code には登録されない） |
 | PostCompact | 30 秒 | 圧縮の後に作業状態を復元する（Codex、Qwen Code。Claude Code には登録されない） |
-| Stop | 60 秒 | セッション終了プロトコル、オプトイン |
+| Stop | 60 秒 | セッション終了プロトコル、オプトイン。オフの間、フックは Python を起動せずに応答します |
 | PostToolUse | 10 秒 | コンテキストサイズのアドバイザリー: 最初の目安で状態を保存し、2 番目の目安ではセッションが長くなっていることがオペレーターに伝えられる。圧縮サイクルごとに最大 2 回。Claude Code ではバックグラウンドで実行される |
 | PreToolUse（シェル: Bash、PowerShell、`run_shell_command`） | 10 秒 | git 成果物の隔離、プランの局所性、動的評価ガード |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 秒 | プラン参照の隔離、著作者ヘッダー、プランの局所性、依存関係ガードと動的評価ガード |
@@ -40,11 +40,7 @@ Claude Code プラグインは、各フックを Claude Code のデフォルト�
 `sh`、Windows では Git Bash）で
 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`
 として実行します。ブートストラップは Python 3.10 以降のインタープリターを見つけ、同梱の
-ディスパッチャーを実行します。見つけたインタープリターは、フック状態ディレクトリ（後述）の配下の
-`interpreter-path`（`bootstrap.ps1` では `interpreter-path-ps1`）にキャッシュされ、そのインタープリターが
-まだ存在する間は再利用されます。そのため PATH の探索は、ツール呼び出しのたびではなく 1 回だけ
-実行されます。新たな探索を強制するには、キャッシュファイルを削除してください。絶対パスの状態
-ディレクトリと絶対パスのキャッシュ済みパスだけが尊重されます。
+ディスパッチャーを実行します。見つけたインタープリターは、フック状態ディレクトリ（後述）の配下の `interpreter-path` にキャッシュされ、そのプログラムがまだ存在し、`python`（または `python3`、`python3.12` など）という名前で、キャッシュが書き込まれてから変更されていない間は再利用されます。そのため PATH の探索は、ツール呼び出しのたびではなく 1 回だけ実行されます。その場で置き換えられた Python は再び探索されます。新たな探索を強制するには、キャッシュファイルを削除してください。絶対パスの状態ディレクトリと絶対パスのキャッシュ済みパスだけが尊重されます。
 
 すべてのフックコマンドは、プラグインのブートストラップとそのインタープリター探索も含め、Python を `-E -s` 付きで
 起動します。`-E` により Python は `PYTHONPATH` とその他の `PYTHON*` 変数を無視し、`-s` はユーザーの

@@ -2,7 +2,7 @@
 title: "设置"
 description: "settings.json 中的 Claude Code 工具配置，涵盖工具权限和钩子接线。"
 machineTranslated: true
-sourceHash: "ece5596a2a8b8bc1"
+sourceHash: "5e0246ae26324b2a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,7 +18,7 @@ sourceHash: "ece5596a2a8b8bc1"
 | `permissions` | 按匹配器划分的工具白名单与黑名单 |
 | `hooks` | 以事件为键的钩子命令表（规范接线） |
 
-Apothem 的模板不设置其他任何键，因此 `env` 和 `statusLine` 等键仍归你所有。状态行渲染器会被复制到 `~/.claude/statuslines/`，但不会接线；[Claude Code 页面](/docs/harnesses/claude-code)给出了需要你自行添加的 `statusLine` 条目。
+Apothem 的模板不设置其他任何键，因此 `env` 和 `statusLine` 等键仍归你所有。状态行渲染器会被复制到 `~/.claude/.apothem/support/statuslines/`，但不会接线；[Claude Code 页面](/docs/harnesses/claude-code)给出了需要你自行添加的 `statusLine` 条目。
 
 ## 单模板不变式
 

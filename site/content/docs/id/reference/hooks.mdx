@@ -2,7 +2,7 @@
 title: "Hook"
 description: "Penangan peristiwa tool yang terpicu pada SessionStart, PreToolUse, PostToolUse, dan Stop, memuat konteks pesan yang menegakkan isolasi git dan disiplin rencana, dengan kontrak runtime yang teruji dan status per pengguna."
 machineTranslated: true
-sourceHash: "e510ec34e7c5cded"
+sourceHash: "e73cabe82981a95c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -23,7 +23,7 @@ postToolUse), kunci hook Windsurf (Devin Local) `.devin/config.local.json`
 | SessionStart | 30 detik | Membaca memori, memeriksa status rencana, melaporkan kesiapan; setelah pemadatan, mengirimkan konteks pemulihan; menandai basis pengetahuan yang berubah sejak baseline-nya |
 | PreCompact | 30 detik | Memverifikasi status telah dieksternalisasi sebelum pemadatan (Codex, Qwen Code; tidak didaftarkan di Claude Code) |
 | PostCompact | 30 detik | Memulihkan status kerja setelah pemadatan (Codex, Qwen Code; tidak didaftarkan di Claude Code) |
-| Stop | 60 detik | Protokol akhir sesi, opt-in |
+| Stop | 60 detik | Protokol akhir sesi, opt-in; selama nonaktif, hook menjawab tanpa memulai Python |
 | PostToolUse | 10 detik | Saran ukuran konteks: menyimpan status pada tanda pertama, dan pada tanda kedua operator diberi tahu bahwa sesi sudah panjang; paling banyak dua kali per siklus pemadatan; berjalan di latar belakang di Claude Code |
 | PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 detik | Isolasi artefak git, lokalitas rencana, penjaga eval dinamis |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 detik | Isolasi referensi rencana, header kepengarangan, lokalitas rencana, penjaga dependensi dan eval dinamis |
@@ -41,12 +41,7 @@ tidak memerlukan shell. Plugin Claude Code menjalankan setiap hook sebagai
 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`,
 di shell hook bawaan Claude Code (`sh` di macOS dan Linux, Git Bash di
 Windows); bootstrap menemukan interpreter Python 3.10+ dan menjalankan
-dispatcher yang dibundel. Bootstrap menyimpan interpreter yang ditemukannya ke
-cache di `interpreter-path` (`interpreter-path-ps1` untuk `bootstrap.ps1`) di
-bawah direktori status hook (di bawah) dan memakainya kembali selama interpreter
-itu masih ada, sehingga probe PATH berjalan sekali, bukan sebelum setiap
-panggilan tool; hapus berkas cache untuk memaksa probe baru. Hanya direktori
-status absolut dan jalur cache absolut yang dihormati.
+dispatcher yang dibundel. Bootstrap menyimpan interpreter yang ditemukannya ke cache di `interpreter-path` di bawah direktori status hook (di bawah) dan memakainya kembali selama program itu masih ada, bernama `python` (atau `python3`, `python3.12`, dan seterusnya), dan tidak berubah sejak cache ditulis, sehingga probe PATH berjalan sekali, bukan sebelum setiap panggilan tool; Python yang diganti di tempat akan di-probe lagi. Hapus berkas cache untuk memaksa probe baru. Hanya direktori status absolut dan jalur cache absolut yang dihormati.
 
 Setiap perintah hook menjalankan Python dengan `-E -s`, termasuk bootstrap plugin dan
 probe interpreter-nya. `-E` membuat Python mengabaikan `PYTHONPATH` dan variabel

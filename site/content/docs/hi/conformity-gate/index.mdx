@@ -2,7 +2,7 @@
 title: "अनुरूपता गेट"
 description: "Apothem अनुरूपता गेट — पंद्रह-बार प्री-एमिशन गेट (M1-M15) का यांत्रिक अंश, जिसे हर उत्सर्जित आर्टिफ़ैक्ट को पास करना होगा।"
 machineTranslated: true
-sourceHash: "4abccec00243f36d"
+sourceHash: "4952192b867ca027"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -165,7 +165,7 @@ python3 -E -s "$gate" --check naming-grep .
 # List every registered validator as JSON:
 python3 -E -s "$gate" --list
 
-# Single-file dispatch (mimics the PreToolUse hook):
+# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
 echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
     | python3 -E -s "$gate" --hook
 ```

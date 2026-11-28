@@ -2,7 +2,7 @@
 title: "钩子"
 description: "在 SessionStart、PreToolUse、PostToolUse 和 Stop 上触发的工具事件处理器，加载用于强制执行 git 隔离和计划纪律的消息上下文，并具有经过测试的运行时契约和按用户划分的状态。"
 machineTranslated: true
-sourceHash: "e510ec34e7c5cded"
+sourceHash: "e73cabe82981a95c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -13,7 +13,7 @@ sourceHash: "e510ec34e7c5cded"
 | SessionStart | 30 秒 | 读取记忆、检查计划状态、报告就绪情况；在压缩之后，提供恢复上下文；标记自其基线以来已发生变化的知识库 |
 | PreCompact | 30 秒 | 在压缩之前验证状态已外部化（Codex、Qwen Code；不在 Claude Code 上注册） |
 | PostCompact | 30 秒 | 在压缩之后恢复工作状态（Codex、Qwen Code；不在 Claude Code 上注册） |
-| Stop | 60 秒 | 会话结束协议，需主动选择启用 |
+| Stop | 60 秒 | 会话结束协议，需主动选择启用；关闭时，该钩子不启动 Python 即可应答 |
 | PostToolUse | 10 秒 | 上下文大小建议：在第一个标记处保存状态，在第二个标记处告知操作者会话已经很长；每个压缩周期最多两次；在 Claude Code 上于后台运行 |
 | PreToolUse（shell：Bash、PowerShell、`run_shell_command`） | 10 秒 | Git 工件隔离、计划本地性、动态求值防护 |
 | PreToolUse（Write/Edit/NotebookEdit/apply_patch） | 10 秒 | 计划引用隔离、署名头、计划本地性、依赖防护与动态求值防护 |
@@ -21,7 +21,7 @@ sourceHash: "e510ec34e7c5cded"
 
 ## 调度器
 
-由引擎安装的钩子条目使用安装时解析出的解释器，通过绝对脚本路径调用调度器。模板携带 `${PYTHON_BIN}` 和 `${HARNESS_ROOT}` 令牌，安装程序会在安装时渲染它们。Claude Code 和 Qwen Code 将调度器物化到 `<harness-root>/.apothem/support/hooks/` 下；Codex 则物化到 `<harness-root>/hooks/` 下。Claude Code 条目使用 exec 形式（`command` 加 `args`），因此不需要 shell。Claude Code 插件以 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]` 的形式运行每个钩子，所用的是 Claude Code 的默认钩子 shell（在 macOS 和 Linux 上为 `sh`，在 Windows 上为 Git Bash）；该引导脚本会找到一个 Python 3.10+ 解释器并运行捆绑的调度器。它会把找到的解释器缓存在钩子状态目录（见下文）下的 `interpreter-path`（对于 `bootstrap.ps1` 为 `interpreter-path-ps1`）中，并在该解释器仍然存在时复用它，因此 PATH 探测只运行一次，而不是在每次工具调用之前都运行；删除该缓存文件即可强制重新探测。只有绝对路径的状态目录和绝对路径的缓存路径才会被采纳。
+由引擎安装的钩子条目使用安装时解析出的解释器，通过绝对脚本路径调用调度器。模板携带 `${PYTHON_BIN}` 和 `${HARNESS_ROOT}` 令牌，安装程序会在安装时渲染它们。Claude Code 和 Qwen Code 将调度器物化到 `<harness-root>/.apothem/support/hooks/` 下；Codex 则物化到 `<harness-root>/hooks/` 下。Claude Code 条目使用 exec 形式（`command` 加 `args`），因此不需要 shell。Claude Code 插件以 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]` 的形式运行每个钩子，所用的是 Claude Code 的默认钩子 shell（在 macOS 和 Linux 上为 `sh`，在 Windows 上为 Git Bash）；该引导脚本会找到一个 Python 3.10+ 解释器并运行捆绑的调度器。它会把找到的解释器缓存在钩子状态目录（见下文）下的 `interpreter-path` 中，并在该程序仍然存在、名为 `python`（或 `python3`、`python3.12` 等）且自写入缓存以来未改变时复用它，因此 PATH 探测只运行一次，而不是在每次工具调用之前都运行；被原地替换的 Python 会被重新探测。删除该缓存文件即可强制重新探测。只有绝对路径的状态目录和绝对路径的缓存路径才会被采纳。
 
 每条钩子命令都以 `-E -s` 启动 Python，插件的引导程序及其解释器探测也不例外。`-E` 让 Python 忽略 `PYTHONPATH` 和其他 `PYTHON*` 变量，`-s` 则排除你的用户 site-packages。钩子在助手打开的任意文件夹中运行，而 `PYTHONPATH` 中的空条目代表该文件夹，因此如果没有这些标志，放在那里的 `sitecustomize.py` 或 `json.py` 就会在钩子内部运行。钩子只使用标准库和它们自己的文件。调度器和合规闸门会自行以 UTF-8 读取输入，因为 `-E` 也会关闭 `PYTHONUTF8` 和 `PYTHONIOENCODING`。
 

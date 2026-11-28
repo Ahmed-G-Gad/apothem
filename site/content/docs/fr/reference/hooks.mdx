@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Gestionnaires d'événements d'outils qui se déclenchent sur SessionStart, PreToolUse, PostToolUse et Stop, et chargent des contextes de message imposant l'isolation de git et la discipline des plans, avec un contrat d'exécution testé et un état par utilisateur."
 machineTranslated: true
-sourceHash: "e510ec34e7c5cded"
+sourceHash: "e73cabe82981a95c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -25,7 +25,7 @@ PostToolUse uniquement) et dans le fichier de hooks de projet
 | SessionStart | 30 secondes | Lire la mémoire, vérifier l'état du plan, signaler la disponibilité ; après une compaction, fournir le contexte de récupération ; signaler une base de connaissances qui a changé depuis sa référence |
 | PreCompact | 30 secondes | Vérifier que l'état est externalisé avant la compaction (Codex, Qwen Code ; non enregistré sur Claude Code) |
 | PostCompact | 30 secondes | Restaurer l'état de travail après la compaction (Codex, Qwen Code ; non enregistré sur Claude Code) |
-| Stop | 60 secondes | Protocole de fin de session, activé sur demande |
+| Stop | 60 secondes | Protocole de fin de session, activé sur demande ; tant qu'il est désactivé, le hook répond sans démarrer Python |
 | PostToolUse | 10 secondes | Avis sur la taille du contexte : sauvegarder l'état au premier seuil, et au second l'opérateur est averti que la session est longue ; au plus deux fois par cycle de compaction ; s'exécute en arrière-plan sur Claude Code |
 | PreToolUse (shell : Bash, PowerShell, `run_shell_command`) | 10 secondes | Isolation des artefacts git, localité des plans, garde contre l'évaluation dynamique |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 secondes | Isolation des références aux plans, en-tête de paternité, localité des plans, gardes de dépendances et d'évaluation dynamique |
@@ -44,13 +44,7 @@ Claude Code exécute chaque hook sous la forme
 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`,
 dans le shell de hook par défaut de Claude Code (`sh` sur macOS et Linux, Git
 Bash sur Windows) ; l'amorce localise un interpréteur Python 3.10+ et exécute le
-répartiteur fourni. Elle met en cache l'interpréteur trouvé dans
-`interpreter-path` (`interpreter-path-ps1` pour `bootstrap.ps1`) sous le
-répertoire d'état des hooks (voir plus bas) et le réutilise tant que
-l'interpréteur existe encore, de sorte que la recherche dans le PATH s'exécute
-une seule fois plutôt qu'avant chaque appel d'outil ; supprimez le fichier de
-cache pour forcer une nouvelle recherche. Seuls un répertoire d'état absolu et
-un chemin en cache absolu sont pris en compte.
+répartiteur fourni. Elle met en cache l'interpréteur trouvé dans `interpreter-path` sous le répertoire d'état des hooks (voir plus bas) et le réutilise tant que ce programme existe encore, s'appelle `python` (ou `python3`, `python3.12`, etc.) et n'a pas changé depuis l'écriture du cache, de sorte que la recherche dans le PATH s'exécute une seule fois plutôt qu'avant chaque appel d'outil ; un Python remplacé sur place est recherché de nouveau. Supprimez le fichier de cache pour forcer une nouvelle recherche. Seuls un répertoire d'état absolu et un chemin en cache absolu sont pris en compte.
 
 Chaque commande de hook démarre Python avec `-E -s`, y compris l'amorce du
 plugin et sa sonde d'interpréteur. `-E` fait ignorer à Python `PYTHONPATH` et

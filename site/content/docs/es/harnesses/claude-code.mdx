@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptador de entorno de Apothem para Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "e20abf7365825f30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -17,10 +17,19 @@ sourceHash: "4e5a2944b6820b60"
 apothem install --harness claude-code
 ```
 
-El adaptador `claude-code` instala el corpus compartido de Apothem en el árbol de descubrimiento nativo de Claude Code. Los agentes Markdown, las reglas, las skills, los output-styles y los ajustes se instalan en sus ubicaciones nativas; los prompts de comando se convierten en skills para que los flujos de trabajo reutilizables sigan visibles a través de la superficie de skills actual de Claude Code. El renderizador de la línea de estado se copia en `~/.claude/statuslines/`, pero no está conectado: Claude Code lee su línea de estado del ajuste `statusLine`, que el adaptador deja sin definir. Para activarla, añade a `settings.json` una entrada `statusLine` de `"type": "command"` que ejecute `~/.claude/statuslines/render.py`. Los comandos del fragmento inician Python con `-E -s`, igual que los hooks. Ninguna instalación ni actualización cambia `statusLine`, así que si copiaste el comando de un fragmento anterior, que no tenía `-E -s`, añade tú mismo `-E -s` después del intérprete. Su valor `commandWindows` se ejecuta en Windows y nombra el intérprete sin comillas. Cuando la ruta del intérprete contiene un espacio, la instalación escribe en ese valor su forma corta de 8.3 de Windows, si el volumen la tiene. Las entradas de hook de `settings.json` conservan la ruta completa.
+El adaptador `claude-code` instala el corpus compartido de Apothem en el árbol de descubrimiento nativo de Claude Code. Los agentes Markdown, las reglas, las skills, los output-styles y los ajustes se instalan en sus ubicaciones nativas; los prompts de comando se convierten en skills para que los flujos de trabajo reutilizables sigan visibles a través de la superficie de skills actual de Claude Code. El renderizador de la línea de estado se copia en `~/.claude/.apothem/support/statuslines/`, pero no está conectado: Claude Code lee su línea de estado solo del ajuste `statusLine`, que el adaptador nunca escribe. Para activarla, copia el valor `statusLine` de `~/.claude/.apothem/support/statuslines/conformity.json` en `settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+El archivo copiado ya nombra tu intérprete y tu carpeta de inicio. Su comando inicia Python con `-E -s`, igual que los hooks, y nombra el intérprete sin comillas; cuando la ruta del intérprete contiene un espacio, la instalación escribe ahí su forma corta de 8.3 de Windows, si el volumen la tiene. Las entradas de hook de `settings.json` conservan la ruta completa. Ninguna instalación ni actualización cambia `statusLine`. Las versiones hasta la 1.6.0 copiaban el renderizador en `~/.claude/statuslines/`: una actualización elimina esas copias cuando no han cambiado y tu `statusLine` ya no las ejecuta, y en caso contrario nombra cada una que conserva, así que apunta tu `statusLine` a la nueva ruta.
 
 **Archivos escritos:** `settings.json`, el bloque de Apothem en `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/` y el subárbol de soporte `.apothem/support/`
+`.apothem/support/statuslines/`, `output-styles/` y el subárbol de soporte `.apothem/support/`
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) bajo `~/.claude/`.
 La instalación también crea la carpeta de datos de Apothem, `~/.claude/.apothem/`
@@ -307,7 +316,7 @@ Elimina las entradas que el adaptador agregó a `~/.claude/settings.json` (tus
 propias reglas de permisos, claves y manejadores de hooks permanecen, y el
 archivo se elimina solo cuando Apothem lo creó y no queda nada tuyo). También
 elimina los archivos de Apothem en `~/.claude/agents/`, `~/.claude/rules/`,
-`~/.claude/skills/`, `~/.claude/statuslines/`, `~/.claude/output-styles/` y
+`~/.claude/skills/`, `~/.claude/.apothem/support/statuslines/`, `~/.claude/output-styles/` y
 `~/.claude/.apothem/support/`; los demás archivos de esas carpetas permanecen.
 Cada archivo se respalda bajo `~/.apothem/backups/` antes de modificarse o
 eliminarse.

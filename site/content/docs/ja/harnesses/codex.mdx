@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Codex（ベータ）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "35cb4bdfa700e252"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,7 @@ apothem install --harness codex
 `memory/`、`plans/` が置かれます。
 
 **フックインタープリター。** 何かを書き込む前に、インストールは CPython 3.10+ の
-インタープリターを解決します。Windows では、`hooks.json` 内の各フックの
-`commandWindows` エントリは、`py -3` ランチャーの代わりにそのインタープリターの
-絶対パスを実行します。POSIX の `command` エントリは `python3` のままです。
+インタープリターを解決します。`hooks.json` のすべてのフックは、そのインタープリターを絶対パスで実行します。macOS と Linux の `command` エントリーは Codex の実行時の PATH で最初に見つかる `python3` の代わりに、Windows の `commandWindows` エントリーは `py -3` ランチャーの代わりに、そのインタープリターを使います。
 インタープリターが移動または削除された後は、`apothem update --harness codex` を
 再実行してください。CPython 3.10+ が見つからない場合、インストールは
 ファイルを 1 つも書き込む前に停止します。

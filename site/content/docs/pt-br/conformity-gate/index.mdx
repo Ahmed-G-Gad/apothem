@@ -2,7 +2,7 @@
 title: "Conformity gate"
 description: "Conformity gate do Apothem — a fração mecânica do portão de pré-emissão de quinze barras (M1-M15) pelo qual todo artefato emitido precisa passar."
 machineTranslated: true
-sourceHash: "4abccec00243f36d"
+sourceHash: "4952192b867ca027"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -168,7 +168,7 @@ python3 -E -s "$gate" --check naming-grep .
 # List every registered validator as JSON:
 python3 -E -s "$gate" --list
 
-# Single-file dispatch (mimics the PreToolUse hook):
+# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
 echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
     | python3 -E -s "$gate" --hook
 ```

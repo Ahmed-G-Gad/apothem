@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Werkzeug-Ereignishandler, die bei SessionStart, PreToolUse, PostToolUse und Stop auslösen und Nachrichtenkontexte laden, die die Git-Isolation und die Plan-Disziplin durchsetzen, mit einem getesteten Laufzeitvertrag und benutzerspezifischem Zustand."
 machineTranslated: true
-sourceHash: "e510ec34e7c5cded"
+sourceHash: "e73cabe82981a95c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -23,7 +23,7 @@ Cursor-Projekt-Hook-Datei `.cursor/hooks.json` (nur sessionStart).
 | SessionStart | 30 Sekunden | Memory lesen, Planzustand prüfen, Bereitschaft melden; nach einer Kompaktierung den Wiederherstellungskontext liefern; eine Wissensbasis melden, die sich seit ihrer Baseline geändert hat |
 | PreCompact | 30 Sekunden | Vor der Kompaktierung prüfen, ob der Zustand externalisiert ist (Codex, Qwen Code; auf Claude Code nicht registriert) |
 | PostCompact | 30 Sekunden | Arbeitszustand nach der Kompaktierung wiederherstellen (Codex, Qwen Code; auf Claude Code nicht registriert) |
-| Stop | 60 Sekunden | Sitzungsende-Protokoll, Opt-in |
+| Stop | 60 Sekunden | Sitzungsende-Protokoll, Opt-in; solange es aus ist, antwortet der Hook, ohne Python zu starten |
 | PostToolUse | 10 Sekunden | Hinweis zur Kontextgröße: an der ersten Marke den Zustand sichern, und an der zweiten erfährt der Operator, dass die Sitzung lang ist; höchstens zweimal pro Kompaktierungszyklus; läuft auf Claude Code im Hintergrund |
 | PreToolUse (Shell: Bash, PowerShell, `run_shell_command`) | 10 Sekunden | Isolation von Git-Artefakten, Lokalität der Pläne, Dynamic-Eval-Wächter |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 Sekunden | Isolation von Plan-Referenzen, Autorschafts-Header, Lokalität der Pläne, Abhängigkeits- und Dynamic-Eval-Wächter |
@@ -42,13 +42,7 @@ Code-Plugin führt jeden Hook als
 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`
 in der Standard-Hook-Shell von Claude Code aus (`sh` unter macOS und Linux, Git
 Bash unter Windows); der Bootstrap sucht einen Python-3.10+-Interpreter und
-führt den gebündelten Dispatcher aus. Er speichert den gefundenen Interpreter in
-`interpreter-path` (`interpreter-path-ps1` für `bootstrap.ps1`) unter dem
-Hook-Zustandsverzeichnis (siehe unten) zwischen und verwendet ihn wieder, solange
-der Interpreter noch existiert, sodass die PATH-Suche einmal läuft statt vor
-jedem Werkzeugaufruf; löschen Sie die Cache-Datei, um eine neue Suche zu
-erzwingen. Berücksichtigt werden nur ein absolutes Zustandsverzeichnis und ein
-absoluter zwischengespeicherter Pfad.
+führt den gebündelten Dispatcher aus. Er speichert den gefundenen Interpreter in `interpreter-path` unter dem Hook-Zustandsverzeichnis (siehe unten) zwischen und verwendet ihn wieder, solange dieses Programm noch existiert, `python` heißt (oder `python3`, `python3.12` und so weiter) und sich seit dem Schreiben des Caches nicht geändert hat, sodass die PATH-Suche einmal läuft statt vor jedem Werkzeugaufruf; ein an Ort und Stelle ersetztes Python wird erneut gesucht. Löschen Sie die Cache-Datei, um eine neue Suche zu erzwingen. Berücksichtigt werden nur ein absolutes Zustandsverzeichnis und ein absoluter zwischengespeicherter Pfad.
 
 Jeder Hook-Befehl startet Python mit `-E -s`, den Bootstrap des Plugins und
 seine Interpreter-Suche eingeschlossen. `-E` lässt Python `PYTHONPATH` und die

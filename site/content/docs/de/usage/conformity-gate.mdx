@@ -2,7 +2,7 @@
 title: "Konformitäts-Gate"
 description: "Führen Sie das Apothem-Konformitäts-Gate aus, um den Zustand des Ökosystems zu verifizieren."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -660,6 +660,7 @@ Harness aufgerufene Einstiegspunkt: Er liest eine JSON-Nutzlast mit der
 Tool-Eingabe von stdin und führt die Matcher-Kette pro Schreibvorgang gegen den
 ausstehenden Schreibvorgang aus. Dies ist die Form, die der bereitgestellte
 `PreToolUse`-Hook aufruft; Sie rufen sie selten von Hand auf.
+Er antwortet im Hook-Format, das Claude Code liest: `{}`, wenn nichts gefunden wird, sonst eine Zeile pro Befund in `hookSpecificOutput.additionalContext`, die das Modell liest, plus eine einzeilige `systemMessage` für Sie, und der Schreibvorgang läuft weiter. Mit `--strict` (oder `APOTHEM_CONFORMITY_STRICT=1`) endet ein Befund stattdessen mit Exit-Code `2` und denselben Zeilen auf stderr, was den Schreibvorgang blockiert. Fügen Sie `--json` hinzu, um statt der Hook-Antwort den vollständigen Bericht als JSON auszugeben.
 
 Der Hook-Modus ist **auf eine Menge von Verzeichnissen beschränkt**. Er führt die
 Matcher-Kette nur bei Schreibvorgängen aus, deren Ziel unter eines davon fällt;

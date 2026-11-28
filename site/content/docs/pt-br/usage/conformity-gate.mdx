@@ -2,7 +2,7 @@
 title: "Conformity gate"
 description: "Execute o conformity gate do Apothem para verificar a saúde do ecossistema."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -621,6 +621,7 @@ despachado pelo harness: ele lê um payload JSON de entrada de ferramenta da
 stdin e executa a cadeia de matchers por gravação contra a gravação pendente.
 Essa é a forma que o hook `PreToolUse` implantado invoca; raramente você o chama
 manualmente.
+Ele responde no formato de hook que o Claude Code lê: `{}` quando nada é encontrado e, caso contrário, uma linha por achado em `hookSpecificOutput.additionalContext`, que o modelo lê, mais um `systemMessage` de uma linha para você, e a gravação segue adiante. Com `--strict` (ou `APOTHEM_CONFORMITY_STRICT=1`), um achado sai com `2` e as mesmas linhas no stderr, o que bloqueia a gravação. Adicione `--json` para imprimir o relatório completo em JSON em vez da resposta do hook.
 
 O modo hook tem **escopo limitado a um conjunto de diretórios**. Ele executa a
 cadeia de matchers apenas em gravações cujo alvo esteja sob um deles; uma

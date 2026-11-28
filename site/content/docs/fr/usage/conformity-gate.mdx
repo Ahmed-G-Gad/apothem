@@ -2,7 +2,7 @@
 title: "Portail de conformité"
 description: "Exécutez le portail de conformité d'Apothem pour vérifier la santé de l'écosystème."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -647,6 +647,7 @@ d'entrée appelé par le harness : il lit sur stdin une charge utile JSON d'entr
 d'outil et exécute la chaîne de matchers par écriture sur l'écriture en
 attente. C'est la forme qu'invoque le hook `PreToolUse` déployé ; vous
 l'appelez rarement à la main.
+Il répond dans le format de hook que lit Claude Code : `{}` quand rien n'est trouvé et, sinon, une ligne par constat dans `hookSpecificOutput.additionalContext`, que lit le modèle, plus un `systemMessage` d'une ligne pour vous, et l'écriture se poursuit. Avec `--strict` (ou `APOTHEM_CONFORMITY_STRICT=1`), un constat sort avec le code `2` et les mêmes lignes sur stderr, ce qui bloque l'écriture. Ajoutez `--json` pour afficher le rapport complet en JSON au lieu de la réponse du hook.
 
 Le mode hook est **limité à un ensemble de répertoires**. Il n'exécute la
 chaîne de matchers que sur les écritures dont la cible relève de l'un d'eux ;

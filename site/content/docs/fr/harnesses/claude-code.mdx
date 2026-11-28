@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptateur d'environnement Apothem pour Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "e20abf7365825f30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -17,10 +17,19 @@ sourceHash: "4e5a2944b6820b60"
 apothem install --harness claude-code
 ```
 
-L'adaptateur `claude-code` installe le corpus partagé d'Apothem dans l'arborescence de découverte native de Claude Code. Les agents Markdown, les règles, les skills, les output-styles et les settings sont installés à leurs emplacements natifs ; les prompts de commande sont convertis en skills afin que les flux de travail réutilisables restent visibles via la surface de skills actuelle de Claude Code. Le moteur de rendu de la ligne d'état est copié dans `~/.claude/statuslines/` mais n'est pas branché : Claude Code lit sa ligne d'état dans le paramètre `statusLine`, que l'adaptateur laisse non défini. Pour l'activer, ajoutez à `settings.json` une entrée `statusLine` avec `"type": "command"` qui exécute `~/.claude/statuslines/render.py`. Les commandes de l'extrait démarrent Python avec `-E -s`, comme le font les hooks. Aucune installation ni mise à jour ne modifie `statusLine` ; si vous avez copié la commande d'un extrait antérieur, qui n'avait pas `-E -s`, ajoutez vous-même `-E -s` après l'interpréteur. Sa valeur `commandWindows` s'exécute sous Windows et désigne l'interpréteur sans guillemets. Lorsque le chemin de l'interpréteur contient un espace, l'installation écrit dans cette valeur sa forme courte Windows 8.3 si le volume en possède une. Les entrées de hooks dans `settings.json` conservent le chemin complet.
+L'adaptateur `claude-code` installe le corpus partagé d'Apothem dans l'arborescence de découverte native de Claude Code. Les agents Markdown, les règles, les skills, les output-styles et les settings sont installés à leurs emplacements natifs ; les prompts de commande sont convertis en skills afin que les flux de travail réutilisables restent visibles via la surface de skills actuelle de Claude Code. Le moteur de rendu de la ligne d'état est copié dans `~/.claude/.apothem/support/statuslines/` mais n'est pas branché : Claude Code lit sa ligne d'état uniquement depuis le réglage `statusLine`, que l'adaptateur n'écrit jamais. Pour l'activer, copiez la valeur `statusLine` de `~/.claude/.apothem/support/statuslines/conformity.json` dans `settings.json` :
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+Le fichier copié nomme déjà votre interpréteur et votre dossier personnel. Sa commande lance Python avec `-E -s`, comme les hooks, et nomme l'interpréteur sans guillemets ; quand le chemin de l'interpréteur contient une espace, l'installation y écrit sa forme courte Windows 8.3 si le volume en possède une. Les entrées de hook de `settings.json` gardent le chemin complet. Aucune installation ni mise à jour ne modifie `statusLine`. Les versions jusqu'à 1.6.0 copiaient le moteur de rendu dans `~/.claude/statuslines/` : une mise à jour supprime ces copies quand elles sont inchangées et que votre `statusLine` ne les exécute plus, et nomme sinon chacune de celles qu'elle garde ; pointez donc votre `statusLine` vers le nouveau chemin.
 
 **Fichiers écrits :** `settings.json`, le bloc Apothem de `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/` et la sous-arborescence de support `.apothem/support/`
+`.apothem/support/statuslines/`, `output-styles/` et la sous-arborescence de support `.apothem/support/`
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) sous `~/.claude/`.
 L'installation crée aussi le dossier de données d'Apothem, `~/.claude/.apothem/` par
@@ -310,7 +319,7 @@ d'autre. Supprime les entrées que l'adaptateur a ajoutées à
 gestionnaires de hook restent en place, et le fichier n'est supprimé que
 lorsque Apothem l'a créé et qu'il ne reste plus rien qui vous appartienne).
 Supprime aussi les fichiers Apothem de `~/.claude/agents/`, `~/.claude/rules/`,
-`~/.claude/skills/`, `~/.claude/statuslines/`, `~/.claude/output-styles/` et
+`~/.claude/skills/`, `~/.claude/.apothem/support/statuslines/`, `~/.claude/output-styles/` et
 `~/.claude/.apothem/support/` ; les autres fichiers de ces dossiers restent en
 place. Chaque fichier est sauvegardé sous `~/.apothem/backups/` avant d'être
 modifié ou supprimé.

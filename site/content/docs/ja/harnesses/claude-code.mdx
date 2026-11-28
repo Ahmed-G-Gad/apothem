@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "e20abf7365825f30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -20,20 +20,19 @@ apothem install --harness claude-code
 `claude-code` アダプターは、共有の Apothem コーパスを Claude Code のネイティブな検出ツリーに
 インストールします。Markdown のエージェント、ルール、スキル、出力スタイル、設定は、それぞれの
 ネイティブな場所にインストールされます。コマンドプロンプトはスキルに変換されるため、再利用可能な
-ワークフローは、現在の Claude Code のスキル面を通じて見える状態に保たれます。ステータスライン
-レンダラーは `~/.claude/statuslines/` にコピーされますが、接続はされません。Claude Code は
-ステータスラインを `statusLine` 設定から読み取り、アダプターはこの設定を未設定のままにします。
-有効にするには、`~/.claude/statuslines/render.py` を実行する `"type": "command"` の `statusLine`
-エントリーを `settings.json` に追加してください。スニペットのコマンドは、フックと同様に
-`-E -s` 付きで Python を起動します。インストールや更新が `statusLine` を変更することはないため、
-`-E -s` のない以前のスニペットのコマンドをコピーした場合は、インタープリターの後に自分で `-E -s` を
-追加してください。その `commandWindows` の値は Windows で
-実行され、インタープリターを引用符なしで指定します。インタープリターのパスに空白が含まれる場合、
-ボリュームが 8.3 形式の短い名前を持っていれば、インストールはその値に Windows 8.3 形式の短い形式を
-書き込みます。`settings.json` のフックのエントリーは、完全なパスのまま残ります。
+ワークフローは、現在の Claude Code のスキル面を通じて見える状態に保たれます。ステータスラインのレンダラーは `~/.claude/.apothem/support/statuslines/` にコピーされますが、接続はされません。Claude Code はステータスラインを `statusLine` 設定からのみ読み取り、アダプターはこの設定を決して書き込みません。有効にするには、`~/.claude/.apothem/support/statuslines/conformity.json` の `statusLine` の値を `settings.json` にコピーしてください。
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+コピーされたファイルには、すでにあなたのインタープリターとホームフォルダーが記されています。そのコマンドはフックと同様に `-E -s` 付きで Python を起動し、インタープリターを引用符なしで指定します。インタープリターのパスに空白が含まれ、ボリュームに Windows 8.3 形式の短い名前がある場合、インストールはそこにその短い形式を書き込みます。`settings.json` のフックのエントリーは、完全なパスのまま残ります。インストールや更新が `statusLine` を変更することはありません。1.6.0 までのリリースはレンダラーを `~/.claude/statuslines/` にコピーしていました。更新は、それらのコピーが変更されておらず、`statusLine` がもう実行していない場合に削除し、そうでない場合は残した各コピーを示します。`statusLine` を新しいパスに向けてください。
 
 **書き込まれるファイル：** `~/.claude/` 配下の `settings.json`、`CLAUDE.md` 内の Apothem ブロック、
-`agents/`、`rules/`、`skills/`、`statuslines/`、`output-styles/`、および `.apothem/support/`
+`agents/`、`rules/`、`skills/`、`.apothem/support/statuslines/`、`output-styles/`、および `.apothem/support/`
 サポートサブツリー（`.apothem/support/hooks/`、`.apothem/support/conformity/`、
 `.apothem/support/schemas/`、`.apothem/support/templates/`）。
 インストールでは Apothem のデータフォルダー（デフォルトは `~/.claude/.apothem/`）も作成され、
@@ -201,7 +200,7 @@ apothem uninstall --harness claude-code
 `~/.claude/CLAUDE.md` から Apothem ブロックを取り除き、その中にある他のテキストはそのまま残します。
 ファイルが削除されるのは、中に他に何も残っていない場合のみです。
 アダプターが `~/.claude/settings.json` に追加したエントリを取り除きます（あなた自身の権限ルール、キー、フックハンドラーは残り、ファイルが削除されるのは、Apothem が作成したファイルで、かつあなたのものが何も残っていない場合のみです）。
-また、`~/.claude/agents/`、`~/.claude/rules/`、`~/.claude/skills/`、`~/.claude/statuslines/`、`~/.claude/output-styles/`、`~/.claude/.apothem/support/` 内にある Apothem のファイルを取り除きます。これらのフォルダー内の他のファイルはそのまま残ります。
+また、`~/.claude/agents/`、`~/.claude/rules/`、`~/.claude/skills/`、`~/.claude/.apothem/support/statuslines/`、`~/.claude/output-styles/`、`~/.claude/.apothem/support/` 内にある Apothem のファイルを取り除きます。これらのフォルダー内の他のファイルはそのまま残ります。
 各ファイルは、変更または削除される前に `~/.apothem/backups/` 配下にバックアップされます。
 インストール済みの `apothem` パッケージとソースリポジトリには影響しません。
 
