@@ -10,7 +10,20 @@
 - Upstream authority: `github.com/google-gemini/gemini-cli` docs read at commit
   `fb972b2f87fe7d5b06d37eac711490162d98de2c` — an immutable pin.
 - Evidence level: official-source-backed for the surfaces below; no vendor-native UI claim is made here.
-- Lifecycle (recorded 2026-06-25, not re-read on 2026-10-03): Google's
+- Lifecycle (re-read 2026-11-28): legacy, maintenance only. The registry
+  entry sets `lifecycle="legacy"` with `successor="antigravity"`; `apothem
+  harnesses list` and `show` print the notice, and the harness page points new
+  users to the antigravity adapter (decided 2026-11-28). Vendor status: the
+  Google Developers Blog post of 2026-05-19
+  (<https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/>)
+  says Gemini CLI stops serving Google AI Pro, Google AI Ultra and free Gemini
+  Code Assist for individuals users on 2026-06-18, that access for Gemini Code
+  Assist Standard or Enterprise stays unchanged, and that paid Gemini and
+  Gemini Enterprise Agent Platform API keys keep it, with no end date given.
+  Google still ships releases: v0.71.1 on 2026-11-24
+  (<https://github.com/google-gemini/gemini-cli/releases>), and the repository
+  is not archived.
+- Earlier lifecycle note (recorded 2026-06-25, not re-read on 2026-10-03): Google's
   standalone Gemini CLI deprecation for the AI Pro / AI Ultra and free
   individual tiers (dated 2026-06-18) consolidates its developer tooling under
   Antigravity CLI (binary `agy`; see the sibling `antigravity` adapter). Gemini

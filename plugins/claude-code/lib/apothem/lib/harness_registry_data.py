@@ -28,6 +28,11 @@ CapabilityStatus = Literal[
 
 HarnessScope = Literal["user", "project"]
 
+#: Where an adapter stands. ``active`` is the default. ``legacy`` keeps the
+#: adapter installable and maintained for the users the vendor still serves,
+#: while new users are pointed at its ``successor``.
+HarnessLifecycle = Literal["active", "legacy"]
+
 REQUIRED_CAPABILITIES: tuple[str, ...] = (
     "commands",
     "skills",
@@ -67,6 +72,12 @@ class HarnessRegistryEntry:
     template_sources: tuple[str, ...] = ()
     capability_status: Mapping[str, CapabilityStatus] = field(default_factory=dict)
     unsupported_rationale: Mapping[str, str] = field(default_factory=dict)
+    lifecycle: HarnessLifecycle = "active"
+    #: For a legacy adapter: one plain sentence on the vendor's status, dated,
+    #: with the sources recorded in the adapter's standard pin.
+    lifecycle_note: str = ""
+    #: For a legacy adapter: the public id of the adapter new users should pick.
+    successor: str | None = None
 
     @property
     def adapter_module(self) -> str:
@@ -369,6 +380,14 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             statuslines="No Gemini CLI statusline file surface is pinned.",
             output_styles="No Gemini CLI output-style file surface is pinned.",
         ),
+        lifecycle="legacy",
+        lifecycle_note=(
+            "Maintenance only. Google stopped serving Gemini CLI to free, Google AI"
+            " Pro and Google AI Ultra accounts on 2026-06-18 and moved them to"
+            " Antigravity CLI; Gemini Code Assist Standard or Enterprise and paid"
+            " API keys keep it (status read 2026-11-28)."
+        ),
+        successor="antigravity",
     ),
     HarnessRegistryEntry(
         public_id="github-copilot",

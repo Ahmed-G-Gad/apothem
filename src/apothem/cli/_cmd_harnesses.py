@@ -33,6 +33,23 @@ from apothem.cli._helpers import (
 from apothem.cli._json_formatter import emit_json
 
 
+def _lifecycle(name: str) -> str:
+    """Return the registry lifecycle of *name*, or ``active`` when unregistered."""
+    try:
+        return _pkg.get_harness_entry(name).lifecycle
+    except KeyError:
+        return "active"
+
+
+def _legacy_line(name: str) -> str:
+    """Return the one-line notice for a legacy adapter: its status and successor."""
+    entry = _pkg.get_harness_entry(name)
+    return (
+        f"{entry.public_id} is legacy: {entry.lifecycle_note}"
+        f" New users: --harness {entry.successor}."
+    )
+
+
 @main.group(cls=AliasedGroup, context_settings=_CONTEXT)
 def harnesses() -> None:
     """List and inspect registered harness adapters."""
@@ -73,6 +90,7 @@ def harnesses_list(
                     "name": name,
                     "installed": adapter.is_installed(),
                     "output_path": str(adapter.output_path),
+                    "lifecycle": _lifecycle(name),
                 }
             )
         except Exception as exc:
@@ -120,6 +138,9 @@ def harnesses_list(
         )
 
     con.print(table)
+    for entry in entries:
+        if entry.get("lifecycle") == "legacy":
+            con.print(escape(_legacy_line(str(entry["name"]))))
     if exit_code:
         sys.exit(exit_code)
 
@@ -187,6 +208,8 @@ def harnesses_show(
                 "scope": entry.scope,
                 "installed": installed,
                 "output_path": str(adapter.output_path),
+                "lifecycle": entry.lifecycle,
+                "successor": entry.successor,
             }
         )
     else:
@@ -195,3 +218,5 @@ def harnesses_show(
         con.print(f"  [bold]Scope:[/]      {entry.scope}")
         con.print(f"  [bold]Installed:[/]  {installed}")
         con.print(f"  [bold]Output:[/]     {escape(str(adapter.output_path))}")
+        if entry.lifecycle == "legacy":
+            con.print(f"  [bold]Status:[/]     {escape(_legacy_line(entry.public_id))}")
