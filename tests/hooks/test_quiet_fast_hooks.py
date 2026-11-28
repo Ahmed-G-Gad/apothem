@@ -292,6 +292,75 @@ class TestGitReminder:
         assert values is not None
         assert values["findings"]
 
+    _AGENT_TRAILER = "Co-Authored-By: Claude <noreply@anthropic.com>"
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f"(git commit -m 'fix: x' -m '{_AGENT_TRAILER}')",
+            f"{{ git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; }}",
+            f"if true; then git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; fi",
+            f"for f in a; do git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; done",
+            f"while false; do :; done; until true; do :; done; "
+            f"! git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"echo $(git commit -m 'fix: x' -m '{_AGENT_TRAILER}')",
+            f"echo \"$(git commit -m 'fix: x' -m '{_AGENT_TRAILER}')\"",
+            f"echo `git commit -m 'fix: x' -m '{_AGENT_TRAILER}'`",
+            f"if git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; then :; fi",
+            f"true && (cd repo && git commit -m 'fix: x' -m '{_AGENT_TRAILER}')",
+            f"bash -c \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f"sh -ec \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f"eval \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            # A quoted message that spans lines is one argument of one statement.
+            f'git commit -m "fix: x\n\n{_AGENT_TRAILER}"',
+        ],
+    )
+    def test_a_git_write_inside_shell_grouping_is_scanned(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        values = self._bash_guard(command, _project(tmp_path))
+        assert values is not None
+        assert "attribution" in values["findings"]
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f"cat > msg.txt <<'EOF'\nfix: x\n\n{_AGENT_TRAILER}\nEOF\n"
+            "git commit -F msg.txt",
+            f"cat <<EOF > ./msg.txt\nfix: x\n\n{_AGENT_TRAILER}\nEOF\n"
+            "git commit --file=msg.txt",
+            f"tee msg.txt <<'EOF' >/dev/null\nfix: x\n\n{_AGENT_TRAILER}\nEOF\n"
+            "git commit -a --file msg.txt",
+            f"printf 'fix: x\\n\\n{_AGENT_TRAILER}\\n' > msg.txt && "
+            "git commit -Fmsg.txt",
+        ],
+    )
+    def test_a_message_file_the_commit_reads_is_scanned(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        values = self._bash_guard(command, _project(tmp_path))
+        assert values is not None
+        assert "attribution" in values["findings"]
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            # Only the git statement's own words are scanned.
+            f"echo '{_AGENT_TRAILER}' && git commit -m 'fix: x'",
+            "echo 'see CM-7'; git tag v1",
+            # A file the commit does not read is not its message.
+            f"cat > other.txt <<'EOF'\n{_AGENT_TRAILER}\nEOF\ngit commit -F msg.txt",
+            # Quoted text is not a subshell or a command substitution.
+            f"echo \"(git commit -m '{_AGENT_TRAILER}')\"",
+            f"echo '$(git commit -m \"{_AGENT_TRAILER}\")'",
+            f"ls # don't git commit -m '{_AGENT_TRAILER}'",
+        ],
+    )
+    def test_text_beside_a_git_write_is_not_its_message(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        assert self._bash_guard(command, _project(tmp_path)) is None
+
 
 class TestHotPathImports:
     """A per-tool-call hook loads no module it does not use."""
