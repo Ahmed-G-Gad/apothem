@@ -42,6 +42,9 @@ interpreter yourself. Earlier releases
 copied the renderer to `~/.claude/statuslines/`: an update removes those
 copies when they are unchanged and your `statusLine` no longer runs them, and
 otherwise names each one it kept, so point your `statusLine` at the new path.
+The update reads only `~/.claude/settings.json` for this: if a project, local
+or managed settings file runs the old renderer, point that command at the new
+path too. The update says so when it removes the renderer.
 
 **Files written:** `settings.json`, the Apothem block in `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
 `output-styles/`, and the `.apothem/support/` support subtree

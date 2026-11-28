@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptador de entorno de Apothem para Claude Code (GA)."
 machineTranslated: true
-sourceHash: "165bd3d443c4eec1"
+sourceHash: "a05900cad5841150"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ El adaptador `claude-code` instala el corpus compartido de Apothem en el árbol 
 }
 ```
 
-El archivo copiado ya nombra tu intérprete y tu carpeta de inicio. Su comando inicia Python con `-E -s`, igual que los hooks, y nombra el intérprete sin comillas; cuando la ruta del intérprete contiene un espacio, la instalación escribe ahí su forma corta de 8.3 de Windows, si el volumen la tiene. Las entradas de hook de `settings.json` conservan la ruta completa. Ninguna instalación ni actualización cambia `statusLine`, así que si copiaste el comando de un fragmento anterior, que no tenía `-E -s`, añade tú mismo `-E -s` después del intérprete. Las versiones anteriores copiaban el renderizador en `~/.claude/statuslines/`: una actualización elimina esas copias cuando no han cambiado y tu `statusLine` ya no las ejecuta, y en caso contrario nombra cada una que conserva, así que apunta tu `statusLine` a la nueva ruta.
+El archivo copiado ya nombra tu intérprete y tu carpeta de inicio. Su comando inicia Python con `-E -s`, igual que los hooks, y nombra el intérprete sin comillas; cuando la ruta del intérprete contiene un espacio, la instalación escribe ahí su forma corta de 8.3 de Windows, si el volumen la tiene. Las entradas de hook de `settings.json` conservan la ruta completa. Ninguna instalación ni actualización cambia `statusLine`, así que si copiaste el comando de un fragmento anterior, que no tenía `-E -s`, añade tú mismo `-E -s` después del intérprete. Las versiones anteriores copiaban el renderizador en `~/.claude/statuslines/`: una actualización elimina esas copias cuando no han cambiado y tu `statusLine` ya no las ejecuta, y en caso contrario nombra cada una que conserva, así que apunta tu `statusLine` a la nueva ruta. Para esto la actualización solo lee `~/.claude/settings.json`: si un archivo de configuración de proyecto, local o administrada ejecuta el renderizador antiguo, apunta también ese comando a la nueva ruta. La actualización lo avisa cuando elimina el renderizador.
 
 **Archivos escritos:** `settings.json`, el bloque de Apothem en `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
 `.apothem/support/statuslines/`, `output-styles/` y el subárbol de soporte `.apothem/support/`

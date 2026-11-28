@@ -2,7 +2,7 @@
 title: "훅"
 description: "SessionStart, PreToolUse, PostToolUse, Stop에서 발화하는 도구 이벤트 핸들러로, git 격리와 플랜 규율을 강제하는 메시지 컨텍스트를 로드하며 테스트된 런타임 계약과 사용자별 상태를 갖춥니다."
 machineTranslated: true
-sourceHash: "e73cabe82981a95c"
+sourceHash: "52136207e806bf6d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,7 +21,7 @@ Local) `.devin/config.local.json` 훅 키(SessionStart와 PostToolUse만), Curso
 | SessionStart | 30초 | 메모리 읽기, 플랜 상태 확인, 준비 상태 보고. 압축 후에는 복구 컨텍스트 전달. 기준선 이후 변경된 지식 베이스 표시 |
 | PreCompact | 30초 | 압축 전에 상태가 외부화되었는지 검증(Codex, Qwen Code. Claude Code에는 등록되지 않음) |
 | PostCompact | 30초 | 압축 후 작업 상태 복원(Codex, Qwen Code. Claude Code에는 등록되지 않음) |
-| Stop | 60초 | 세션 종료 프로토콜, 옵트인; 꺼져 있는 동안 훅은 Python을 시작하지 않고 응답 |
+| Stop | 60초 | 세션 종료 프로토콜, 옵트인; 꺼져 있는 동안 플러그인의 훅은 Python을 시작하지 않고, 엔진 설치의 디스패처는 핸들러를 불러오지 않고 응답 |
 | PostToolUse | 10초 | 컨텍스트 크기 권고: 첫 번째 지점에서 상태를 저장하고, 두 번째 지점에서 운영자에게 세션이 길다고 알림. 압축 주기당 최대 두 번. Claude Code에서는 백그라운드로 실행 |
 | PreToolUse (셸: Bash, PowerShell, `run_shell_command`) | 10초 | git 아티팩트 격리, 플랜 로컬리티, 동적 평가 가드 |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10초 | 플랜 참조 격리, 작성자 헤더, 플랜 로컬리티, 종속성 및 동적 평가 가드 |
@@ -39,7 +39,7 @@ Local) `.devin/config.local.json` 훅 키(SessionStart와 PostToolUse만), Curso
 기본 훅 셸(macOS와 Linux에서는 `sh`, Windows에서는 Git Bash)에서
 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`로
 실행합니다. 부트스트랩은 Python 3.10+ 인터프리터를 찾아 번들된 디스패처를
-실행합니다. 부트스트랩은 찾은 인터프리터를 훅 상태 디렉터리(아래 참조) 아래의 `interpreter-path`에 캐시하고, 그 프로그램이 여전히 존재하고 이름이 `python`(또는 `python3`, `python3.12` 등)이며 캐시를 쓴 뒤로 바뀌지 않은 동안 재사용하므로, PATH 탐색은 매 도구 호출 전이 아니라 한 번만 실행됩니다. 그 자리에서 교체된 Python은 다시 탐색합니다. 새 탐색을 강제하려면 캐시 파일을 삭제하세요. 절대 경로인 상태 디렉터리와 절대 경로인 캐시 경로만 인정됩니다.
+실행합니다. 부트스트랩은 찾은 인터프리터를 훅 상태 디렉터리(아래 참조) 아래의 `interpreter-path`에 캐시하고, 그 프로그램이 여전히 존재하고 이름이 `python`(또는 `python3`, `python3.12` 등)이며 그 프로그램과 그것을 담은 폴더 모두 캐시 파일보다 새롭지 않은 동안 재사용하므로, PATH 탐색은 매 도구 호출 전이 아니라 한 번만 실행됩니다. 폴더 안의 프로그램을 교체하거나 다시 링크하는 업그레이드 뒤에는 다시 탐색합니다. `update-alternatives`로 하는 것처럼 링크 연결의 더 뒤쪽에서 바꾼 경우는 감지하지 못합니다. 새 탐색을 강제하려면 캐시 파일을 삭제하세요. 절대 경로인 상태 디렉터리와 절대 경로인 캐시 경로만 인정됩니다.
 
 모든 훅 명령은 플러그인의 부트스트랩과 그 인터프리터 탐색을 포함해 Python을 `-E -s`로
 시작합니다. `-E`는 Python이 `PYTHONPATH`와 다른 `PYTHON*` 변수를 무시하게 하고, `-s`는

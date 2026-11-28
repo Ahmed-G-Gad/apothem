@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "165bd3d443c4eec1"
+sourceHash: "a05900cad5841150"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ apothem install --harness claude-code
 }
 ```
 
-복사된 파일에는 이미 여러분의 인터프리터와 홈 폴더가 적혀 있습니다. 그 명령은 훅과 마찬가지로 `-E -s`로 Python을 시작하고 인터프리터를 따옴표 없이 적습니다. 인터프리터 경로에 공백이 있고 볼륨에 Windows 8.3 짧은 이름이 있으면, 설치는 그 자리에 짧은 형식을 씁니다. `settings.json`의 훅 항목은 전체 경로를 유지합니다. 어떤 설치나 업데이트도 `statusLine`을 바꾸지 않으므로, `-E -s`가 없던 이전 스니펫의 명령을 복사했다면 인터프리터 뒤에 `-E -s`를 직접 추가하세요. 이전 릴리스는 렌더러를 `~/.claude/statuslines/`에 복사했습니다. 업데이트는 그 복사본이 바뀌지 않았고 여러분의 `statusLine`이 더 이상 실행하지 않을 때 이를 제거하고, 그렇지 않으면 남겨 둔 각 복사본을 알려 주므로, `statusLine`을 새 경로로 바꾸세요.
+복사된 파일에는 이미 여러분의 인터프리터와 홈 폴더가 적혀 있습니다. 그 명령은 훅과 마찬가지로 `-E -s`로 Python을 시작하고 인터프리터를 따옴표 없이 적습니다. 인터프리터 경로에 공백이 있고 볼륨에 Windows 8.3 짧은 이름이 있으면, 설치는 그 자리에 짧은 형식을 씁니다. `settings.json`의 훅 항목은 전체 경로를 유지합니다. 어떤 설치나 업데이트도 `statusLine`을 바꾸지 않으므로, `-E -s`가 없던 이전 스니펫의 명령을 복사했다면 인터프리터 뒤에 `-E -s`를 직접 추가하세요. 이전 릴리스는 렌더러를 `~/.claude/statuslines/`에 복사했습니다. 업데이트는 그 복사본이 바뀌지 않았고 여러분의 `statusLine`이 더 이상 실행하지 않을 때 이를 제거하고, 그렇지 않으면 남겨 둔 각 복사본을 알려 주므로, `statusLine`을 새 경로로 바꾸세요. 이를 위해 업데이트는 `~/.claude/settings.json`만 읽습니다. 프로젝트, 로컬 또는 관리형 설정 파일이 이전 렌더러를 실행한다면 그 명령도 새 경로로 바꾸세요. 업데이트는 렌더러를 제거할 때 이를 알려 줍니다.
 
 **작성되는 파일:** `~/.claude/` 아래의 `settings.json`, `CLAUDE.md` 안의 Apothem 블록, `agents/`, `rules/`, `skills/`,
 `.apothem/support/statuslines/`, `output-styles/`, 그리고 `.apothem/support/` 지원 하위 트리
