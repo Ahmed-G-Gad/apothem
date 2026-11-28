@@ -65,10 +65,15 @@ _DISCOVERY_TARGET: Final[re.Pattern[str]] = re.compile(
 )
 # A dated sub-claim: the date a page was read for one claim, such as
 # ``retrieved 2026-10-03``, ``snapshot-date 2026-06-21``, ``recorded
-# 2026-06-25``, ``last read 2026-06-25`` or ``re-checked on 2026-10-02``.
+# 2026-06-25``, ``read 2026-06-25``, ``re-checked on 2026-10-02``,
+# ``Refreshed 2026-10-03``, ``Re-pinned 2026-10-27`` or ``verified
+# 2026-11-03``. A bare ``read`` counts only as a word of its own, so
+# ``re-read`` keeps its own alternative and ``spread`` or ``thread`` never
+# match.
 _DATED_CLAIM: Final[re.Pattern[str]] = re.compile(
-    r"\b(?P<verb>snapshot-date|retrieved|recorded|last read|re-read|re-checked"
-    r"|checked|read on)\s*:?\s*(?:on\s+)?(?P<date>\d{4}-\d{2}-\d{2})\b",
+    r"\b(?P<verb>snapshot-date|retrieved|recorded|re-read|re-checked|checked"
+    r"|refreshed|re-pinned|verified|(?<![-\w])read)\s*[:,]?\s*(?:on\s+)?"
+    r"(?P<date>\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
 

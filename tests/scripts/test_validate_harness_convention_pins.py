@@ -300,6 +300,11 @@ def test_discovery_target_line_without_a_date_returns_drift(tmp_path: Path) -> N
         "- MCP page last read 2026-01-01.",
         "- <https://docs.vendor-tool.dev/agent> (agents; retrieved 2026-01-01)",
         "Retrieved 2026-01-01 unless marked.",
+        "- Rules page read 2026-01-01 against the vendor docs.",
+        "- Tools page (read, 2026-01-01).",
+        "- Refreshed 2026-01-01 against the hooks page.",
+        "- Re-pinned 2026-01-01 to the current docs.",
+        "- Plugin manifest verified 2026-01-01 against the source.",
     ],
 )
 def test_dated_claim_older_than_the_window_before_the_snapshot_returns_drift(
@@ -319,11 +324,13 @@ def test_dated_claim_within_the_window_before_the_snapshot_passes(
     tmp_path: Path,
 ) -> None:
     # 2026-02-21 is exactly 90 days before the 2026-05-22 snapshot; a later
-    # claim date (a sub-claim re-read after the snapshot) also passes.
+    # claim date (a sub-claim re-read after the snapshot) also passes. A word
+    # that only ends in "read" ("spread", "thread") dates no reading.
     extra = (
         "\n- <https://docs.vendor-tool.dev/agent> (agents; retrieved 2026-02-21)\n"
         "- Hooks re-checked 2026-05-23 against the hooks page.\n"
         "- Previous 2025-06-01.\n"
+        "- Re-reviews spread 2025-06-01 onward; see the thread 2025-06-01.\n"
     )
     rc, payload = _run(tmp_path, _pin_text("2026-05-22", extra=extra))
 
