@@ -444,9 +444,16 @@ class TestStatuslineLayout:
             tmp_path, {"render.py": "old renderer\n", "statusline.md": "old doc\n"}
         )
 
-        self._install(adapter, tmp_path, monkeypatch)
+        run = self._install(adapter, tmp_path, monkeypatch)
 
         assert not legacy.exists()
+        # Only the user settings file is read for a statusLine that runs the
+        # renderer, so the removal says so and names the new path.
+        warnings = [r.message for r in run.results if r.outcome == "warning"]
+        notice = [m for m in warnings if "removed" in m and "render.py" in m]
+        assert len(notice) == 1
+        assert str(tmp_path / "settings.json") in notice[0]
+        assert ".apothem/support/statuslines/render.py" in notice[0]
 
     def test_a_changed_copy_or_a_wired_one_stays_with_a_warning(
         self,

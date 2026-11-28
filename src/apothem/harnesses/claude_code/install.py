@@ -141,8 +141,10 @@ def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]
 
     A copy goes only while its SHA-256 matches one an install record lists for
     it, so a file the user changed or added stays. ``render.py`` also stays while
-    the user's ``statusLine`` command still runs it. Each kept file is reported
-    with what to do; the folder goes once it is empty.
+    the ``statusLine`` command in the user's ``settings.json`` still runs it;
+    other settings files are not read, so removing it is reported with the new
+    path. Each kept file is reported with what to do; the folder goes once it is
+    empty.
     """
     folder = harness_root / "statuslines"
     if not folder.is_dir() or folder.is_symlink():
@@ -170,11 +172,24 @@ def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]
                 )
             )
         elif file_digest(path) in recorded.get(name, set()):
-            results.append(
-                install_driver._guarded_unlink(
-                    path, allowed_root=harness_root, operation=_RETIRE_OPERATION
-                )
+            removed = install_driver._guarded_unlink(
+                path, allowed_root=harness_root, operation=_RETIRE_OPERATION
             )
+            results.append(removed)
+            if name == "render.py" and removed.changed:
+                # Only the user settings file is read: a project, local or
+                # managed settings file that runs this copy is not seen.
+                results.append(
+                    _result(
+                        "warning",
+                        _RETIRE_OPERATION,
+                        path,
+                        f"removed {path}: only {harness_root / 'settings.json'} "
+                        "was checked for a statusLine command that runs it. If a "
+                        "project, local or managed settings file runs it, point "
+                        "that command at .apothem/support/statuslines/render.py.",
+                    )
+                )
         else:
             results.append(
                 _result(
