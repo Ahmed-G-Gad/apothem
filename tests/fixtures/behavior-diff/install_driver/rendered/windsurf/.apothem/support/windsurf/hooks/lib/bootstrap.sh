@@ -66,12 +66,17 @@ fi
 # the gate would print nothing useful. Any other value goes to the gate, which
 # reads it. The payload is drained with the read builtin (no fork), so the
 # harness never writes into a closed pipe, and the answer is the empty envelope
-# dispatch.py prints for the same case (printf is a builtin too).
+# dispatch.py prints for the same case (printf is a builtin too). With the
+# APOTHEM_HOOKS_DISABLE kill switch on, dispatch.py prints nothing, and so does
+# this shortcut.
 if [ "$event" = "Stop" ] && [ "$#" -eq 1 ] && [ -z "${APOTHEM_SESSION_END_ENABLED:-}" ]; then
     case "$1" in
         stop.md | */stop.md | *\\stop.md)
             while IFS= read -r _line; do :; done
-            printf '{}\n'
+            case "${APOTHEM_HOOKS_DISABLE:-}" in
+                1 | [Tt][Rr][Uu][Ee] | [Yy][Ee][Ss] | [Oo][Nn]) ;;
+                *) printf '{}\n' ;;
+            esac
             exit 0
             ;;
     esac
