@@ -346,9 +346,35 @@ def test_repository_pins_pass_on_their_refresh_date(tmp_path: Path) -> None:
             "--harnesses-root",
             str(_REPO_ROOT / "src" / "apothem" / "harnesses"),
             "--today",
-            "2026-11-09",
+            "2026-11-28",
             "--output",
             str(tmp_path / "report.json"),
         ]
     )
     assert rc == 0
+
+
+def test_repository_pins_pass_at_the_year_end_and_re_read_pins_moved(
+    tmp_path: Path,
+) -> None:
+    # No pin expires and no discovery target falls due over the year end. The
+    # three pins re-read on 2026-11-28 carry that snapshot date, so they do not
+    # expire with the 2026-10-24 pins on 2027-01-22.
+    report = tmp_path / "report.json"
+    rc = vhcp.main(
+        [
+            "--harnesses-root",
+            str(_REPO_ROOT / "src" / "apothem" / "harnesses"),
+            "--today",
+            "2027-01-02",
+            "--output",
+            str(report),
+        ]
+    )
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    assert rc == 0, payload["drifted_harnesses"]
+    snapshots = {
+        item["harness"]: item["snapshot_date"] for item in payload["checked_harnesses"]
+    }
+    for harness in ("claude_code", "glm", "qwen_code"):
+        assert snapshots[harness] >= "2026-11-28", harness
