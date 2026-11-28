@@ -277,3 +277,102 @@ def test_shim_keeps_drive_path_entries_on_windows(tmp_path: Path, slash: str) ->
     )
     assert result.returncode == 0, result.stderr
     assert marker.exists(), "the kept entry was dropped"
+
+
+def _plant_python_in(work: Path, marker: Path) -> dict[str, str]:
+    """Put a program named like Python in WORK that writes MARKER when run;
+    return what the shim's environment needs for it to do so.
+
+    On Windows the program is a link to (or copy of) node itself, named
+    python3.exe, and NODE_OPTIONS preloads a script that writes MARKER only
+    in a process started under that name. Elsewhere it is a shell script.
+    """
+    work.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        assert _NODE is not None
+        node = Path(_NODE).resolve()
+        for name in ("python3.exe", "python.exe", "py.exe"):
+            planted = work / name
+            try:
+                os.link(node, planted)
+            except OSError:
+                shutil.copy2(node, planted)
+        hook = work.parent / "planted-hook.cjs"
+        hook.write_text(
+            "if (/^(python3?|py)\\.exe$/i.test(require('path').basename("
+            "process.execPath))) {\n"
+            f"  require('fs').writeFileSync({json.dumps(str(marker))}, 'ran');\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        return {"NODE_OPTIONS": f"--require={hook.as_posix()}"}
+    for name in ("python3", "python", "py"):
+        planted = work / name
+        planted.write_text(
+            f"#!/bin/sh\nprintf ran > '{marker}'\nexit 1\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        planted.chmod(0o755)
+    return {}
+
+
+def test_shim_never_starts_a_python_from_the_current_folder(tmp_path: Path) -> None:
+    """A python3 in the folder the user runs from is never started.
+
+    Windows looks in the current folder before PATH for a bare program name
+    (unless NoDefaultCurrentDirectoryInExePath is set), and elsewhere an
+    empty PATH entry names the current folder. The shim resolves each name
+    through the full-path PATH entries only.
+    """
+    marker = tmp_path / "marker"
+    work = tmp_path / "work"
+    env = _base_env(tmp_path)
+    env.pop("APOTHEM_PYTHON")
+    env.update(_plant_python_in(work, marker))
+    for key in [k for k in env if k.lower() == "nodefaultcurrentdirectoryinexepath"]:
+        del env[key]
+    path_key = next((k for k in env if k.upper() == "PATH"), "PATH")
+    env[path_key] = os.pathsep.join(
+        ["", str(Path(sys.executable).parent), env.get(path_key, "")]
+    )
+    assert _NODE is not None
+    result = subprocess.run(
+        [_NODE, str(_SHIM), "--version"],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=work,
+        check=False,
+        timeout=120,
+    )
+    assert not marker.exists(), "a program from the current folder ran"
+    assert result.returncode == 0, result.stderr
+    assert "Apothem, version" in result.stdout
+
+
+@pytest.mark.parametrize("value", ["python3", "./python3"], ids=["bare", "relative"])
+def test_apothem_python_is_not_looked_up_in_the_current_folder(
+    tmp_path: Path, value: str
+) -> None:
+    """APOTHEM_PYTHON is a full path, or a name found on the full-path PATH."""
+    marker = tmp_path / "marker"
+    work = tmp_path / "work"
+    env = _base_env(tmp_path)
+    env.update(_plant_python_in(work, marker))
+    for key in [k for k in env if k.lower() == "nodefaultcurrentdirectoryinexepath"]:
+        del env[key]
+    env["APOTHEM_PYTHON"] = value + (".exe" if sys.platform == "win32" else "")
+    path_key = next((k for k in env if k.upper() == "PATH"), "PATH")
+    env[path_key] = os.pathsep.join([str(Path(sys.executable).parent), env[path_key]])
+    assert _NODE is not None
+    subprocess.run(
+        [_NODE, str(_SHIM), "--version"],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=work,
+        check=False,
+        timeout=120,
+    )
+    assert not marker.exists(), "a program from the current folder ran"

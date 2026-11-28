@@ -13,7 +13,8 @@
 // every channel reports a missing prerequisite the same way.
 
 import { spawnSync } from "node:child_process";
-import { delimiter, join } from "node:path";
+import { accessSync, constants, statSync } from "node:fs";
+import { delimiter, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MIN_PYTHON = [3, 10];
@@ -67,6 +68,53 @@ function isWindowsAppsShim(execPath) {
   return /[\\/]Microsoft[\\/]WindowsApps[\\/]/i.test(execPath);
 }
 
+// A bare program name is looked up here, never by the operating system. On
+// Windows, starting `python3` by name checks the current folder before PATH
+// (unless NoDefaultCurrentDirectoryInExePath is set), so a python3.exe in the
+// folder the user runs from would start before any check. Elsewhere an empty
+// PATH entry stands for the current folder. Only full-path PATH entries are
+// searched, and the program found is started by its full path. On Windows a
+// name is tried with .com and .exe, the forms that run without a shell.
+const windows = process.platform === "win32";
+const fullPathDir = windows ? /^([A-Za-z]:[\\/]|[\\/]{2})/ : /^\//;
+
+/** True when `path` is a file this process may run. */
+function isProgram(path) {
+  try {
+    if (!statSync(path).isFile()) {
+      return false;
+    }
+    if (!windows) {
+      accessSync(path, constants.X_OK);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The full path of the program `name`, or null; see above. */
+function resolveProgram(name) {
+  if (/[\\/]/.test(name)) {
+    // A path is used only when it is a full one: a relative path depends on
+    // the current folder.
+    return fullPathDir.test(name) && isAbsolute(name) && isProgram(name) ? name : null;
+  }
+  const names = windows && !/\.(com|exe)$/i.test(name) ? [`${name}.com`, `${name}.exe`] : [name];
+  for (const dir of (process.env.PATH || "").split(delimiter)) {
+    if (!dir || !fullPathDir.test(dir)) {
+      continue;
+    }
+    for (const candidate of names) {
+      const path = join(dir, candidate);
+      if (isProgram(path)) {
+        return path;
+      }
+    }
+  }
+  return null;
+}
+
 /** Interpreter candidates, ordered; each is [command, ...leading args]. */
 const candidates = [];
 if (process.env.APOTHEM_PYTHON) {
@@ -75,6 +123,11 @@ if (process.env.APOTHEM_PYTHON) {
 candidates.push(["python3"], ["python"], ["py", "-3"]);
 
 function probe(candidate) {
+  const resolved = resolveProgram(candidate[0]);
+  if (!resolved) {
+    return false;
+  }
+  candidate[0] = resolved;
   const [command, ...lead] = candidate;
   const result = spawnSync(command, [...lead, "-c", versionProbe], {
     encoding: "utf8",
@@ -100,7 +153,9 @@ if (!interpreter) {
       `${MIN_PYTHON[0]}.${MIN_PYTHON[1]}+` +
       " is required but no suitable interpreter was found.\n" +
       "Install Python from https://www.python.org/downloads/ or point the\n" +
-      "APOTHEM_PYTHON environment variable at an interpreter, then retry.\n",
+      "APOTHEM_PYTHON environment variable at an interpreter's full path,\n" +
+      "then retry. Only full-path PATH entries are searched, never the\n" +
+      "current folder.\n",
   );
   process.exit(1);
 }

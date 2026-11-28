@@ -81,6 +81,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   hash only the release's own archive names; a line naming any other path
   fails the check without opening it.
 
+- **The npm launcher never starts a Python from the current folder.**
+  `npx @ahmed-g-gad/apothem` started `python3`, `python` and `py` by bare
+  name. On Windows that looks in the current folder before `PATH`, so a
+  `python3.exe` in a project you ran it from would start before any check.
+  The launcher now looks each name up in the full-path entries of `PATH`
+  only (with `.com` and `.exe` on Windows) and starts what it finds by its
+  full path. `APOTHEM_PYTHON` must be a full path, or a name found the same
+  way.
+
 ## [1.6.0] - 2026-11-28
 
 ### Data loss in earlier releases: recover your files
