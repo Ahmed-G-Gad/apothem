@@ -939,3 +939,38 @@ def test_bootstrap_reprobes_when_the_interpreter_changed_after_the_cache(
     assert not marker.exists(), "the bootstrap trusted a cache older than its target"
     envelope = json.loads(result.stdout.strip().splitlines()[-1])
     assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_reprobes_when_the_interpreter_folder_changed_after_the_cache(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    # A package manager keeps the archive's file date and renames the new
+    # program into place (or relinks it), so the program looks older than the
+    # cache while the folder that holds it changed after the cache was written.
+    old = fake.stat().st_mtime - 7200
+    os.utime(fake, (old, old))
+    os.utime(cache, (old + 3600, old + 3600))
+    os.utime(fake.parent, (old + 3600, old + 3600))
+
+    hit = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+    assert hit.returncode == 0, hit.stderr
+    assert marker.exists(), "an unchanged program and folder must be a cache hit"
+    marker.unlink()
+
+    _cache(tmp_path, fake.as_posix())
+    os.utime(cache, (old + 3600, old + 3600))
+    os.utime(fake.parent, (old + 7200, old + 7200))
+    result = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the bootstrap trusted a cache older than its folder"
+    envelope = json.loads(result.stdout.strip().splitlines()[-1])
+    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
