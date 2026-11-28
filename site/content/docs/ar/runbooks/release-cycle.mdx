@@ -569,7 +569,7 @@ bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 مدفوع. ومع <bdi>`--require-all`</bdi> يحتاج التشغيل إلى <bdi>`--tag vX.Y.Z`</bdi> (<bdi>`-Tag`</bdi> لـ
 <bdi>`verify-provenance.ps1`</bdi>)، أي الإصدار الذي أردت فحصه؛ ومن دونه يقرأ السكربت الوسم
 من اسم الـ wheel. ويتخطّى الفحص الذي تغيب أداته أو ملفه، ثم يطبع <bdi>`partial check`</bdi>
-مع الفحوص المتخطّاة بدلًا من <bdi>`chain OK`</bdi>. ومن دون <bdi>`--require-all`</bdi> يخرج الفحص
+مع الفحوص المتخطّاة بدلًا من <bdi>`chain OK`</bdi>. ويُستثنى فحص الوسم متى كان <bdi>`git`</bdi> على <bdi>`PATH`</bdi>: فهو يفشل ولا يُتخطّى حين يغيب <bdi>`gpg`</bdi> أو يتعذّر الوصول إلى المستودع البعيد، لذا مرّر إلى <bdi>`--git-repo`</bdi> في الفحص دون اتصال نسخةً محلية تحوي الوسم. ومن دون <bdi>`--require-all`</bdi> يخرج الفحص
 الجزئي بالرمز 0 مع ذلك؛ ومعه (<bdi>`-RequireAll`</bdi> لـ <bdi>`verify-provenance.ps1`</bdi>) يخرج أي
 فحص متخطّى بالرمز 1، فتكفي حالة الخروج وحدها للتمييز بين الفحص الكامل والجزئي.
 

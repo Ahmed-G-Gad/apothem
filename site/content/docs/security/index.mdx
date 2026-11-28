@@ -142,6 +142,7 @@ signing key first, as `SECURITY.md` shows, and check that its fingerprint is
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -158,8 +159,10 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` prints a `VALIDSIG` line whose last field is the
 maintainer key's fingerprint; a signature from any other key does not count,
-even one your keyring trusts. Put the commit `git rev-parse` prints in place
-of `<commit>`. `cosign` prints `Verified OK` and `slsa-verifier` prints
+even one your keyring trusts. `git cat-file tag` prints the signed tag
+object's header: it must show `type commit` and `tag vX.Y.Z`. Any other tag
+name means someone pointed `vX.Y.Z` at an older signed tag object, so stop
+there. Put the commit `git rev-parse` prints in place of `<commit>`. `cosign` prints `Verified OK` and `slsa-verifier` prints
 `PASSED: SLSA verification passed`. Repeat the `cosign` command for any other
 asset with its `<asset>.cosign.bundle` (earlier releases name the
 platform-archive and `SHA256SUMS` bundles `<asset>.sig`). The darwin and
@@ -183,7 +186,10 @@ It checks the manifest only after cosign has checked its signature, and it
 opens only the release's own archive names, never a path the manifest names.
 It skips a check whose tool (`git`, `cosign`, `slsa-verifier`) or file
 (`SHA256SUMS`) is missing, and its last line names the checks that ran and
-the ones it skipped. Only `chain OK (4 of 4 layers verified: ...)` means the
+the ones it skipped.
+The tag check is the exception once `git` is on `PATH`: it fails, and does
+not skip, when `gpg` is missing or the remote cannot be reached, so for an
+offline check pass `--git-repo` a local clone that holds the tag. Only `chain OK (4 of 4 layers verified: ...)` means the
 release is verified; a line that starts `partial check` does not. With
 `--require-all` (`-RequireAll` for `verify-provenance.ps1`) a partial check
 exits 1, and the run needs `--tag` (`-Tag`): without it the script reads the

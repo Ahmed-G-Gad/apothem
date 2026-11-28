@@ -134,6 +134,7 @@ wollten. Importieren Sie zuerst den Signaturschlüssel des Maintainers, wie
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -151,7 +152,7 @@ slsa-verifier verify-artifact \
 `git verify-tag --raw` gibt eine `VALIDSIG`-Zeile aus, deren letztes Feld der
 Fingerabdruck des Maintainer-Schlüssels ist; eine Signatur von einem anderen
 Schlüssel zählt nicht, auch nicht von einem, dem Ihr Schlüsselbund vertraut.
-Setzen Sie den Commit, den `git rev-parse` ausgibt, anstelle von `<commit>`
+`git cat-file tag` gibt den Kopf des signierten Tag-Objekts aus: Er muss `type commit` und `tag vX.Y.Z` zeigen. Jeder andere Tag-Name bedeutet, dass jemand `vX.Y.Z` auf ein älteres signiertes Tag-Objekt gesetzt hat; brechen Sie dann ab. Setzen Sie den Commit, den `git rev-parse` ausgibt, anstelle von `<commit>`
 ein. `cosign` gibt `Verified OK` aus, und `slsa-verifier` gibt `PASSED: SLSA
 verification passed` aus. Wiederholen Sie den `cosign`-Befehl für jedes andere
 Asset mit seinem `<asset>.cosign.bundle` (frühere Releases benennen die Bundles
@@ -178,7 +179,7 @@ cosign dessen Signatur geprüft hat, und öffnet nur die eigenen Archivnamen des
 Release, nie einen Pfad, den das Manifest nennt. Es überspringt eine Prüfung,
 deren Werkzeug (`git`, `cosign`, `slsa-verifier`) oder Datei (`SHA256SUMS`)
 fehlt, und seine letzte Zeile nennt die Prüfungen, die liefen, und die, die es
-übersprungen hat. Nur `chain OK (4 of 4 layers verified: ...)` bedeutet, dass
+übersprungen hat. Die Tag-Prüfung ist die Ausnahme, sobald `git` im `PATH` liegt: Sie schlägt fehl, statt übersprungen zu werden, wenn `gpg` fehlt oder das Remote nicht erreichbar ist; für eine Prüfung ohne Netz übergeben Sie `--git-repo` einen lokalen Klon, der das Tag enthält. Nur `chain OK (4 of 4 layers verified: ...)` bedeutet, dass
 das Release verifiziert ist; eine Zeile, die mit `partial check` beginnt,
 bedeutet das nicht. Mit `--require-all` (`-RequireAll` für
 `verify-provenance.ps1`) endet eine Teilprüfung mit Exit-Code 1, und der Lauf

@@ -136,6 +136,7 @@ descargar. Importa primero la clave de firma del mantenedor, como muestra
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -152,7 +153,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` imprime una línea `VALIDSIG` cuyo último campo es la
 huella de la clave del mantenedor; una firma de cualquier otra clave no
-cuenta, aunque tu anillo de claves confíe en ella. Pon el commit que imprime
+cuenta, aunque tu anillo de claves confíe en ella. `git cat-file tag` imprime la cabecera del objeto de etiqueta firmado: debe mostrar `type commit` y `tag vX.Y.Z`. Cualquier otro nombre de etiqueta significa que alguien apuntó `vX.Y.Z` a un objeto de etiqueta firmado más antiguo, así que detente ahí. Pon el commit que imprime
 `git rev-parse` en lugar de `<commit>`. `cosign` imprime `Verified OK` y
 `slsa-verifier` imprime `PASSED: SLSA verification passed`. Repite el comando
 `cosign` para cualquier otro recurso con su `<asset>.cosign.bundle` (las
@@ -180,7 +181,7 @@ cosign haya comprobado su firma, y abre solo los nombres de los archivos
 propios de la versión, nunca una ruta que nombre el manifiesto. Omite una
 comprobación cuya herramienta (`git`, `cosign`, `slsa-verifier`) o archivo
 (`SHA256SUMS`) falte, y su última línea nombra las comprobaciones que se
-ejecutaron y las que omitió. Solo `chain OK (4 of 4 layers verified: ...)`
+ejecutaron y las que omitió. La comprobación de la etiqueta es la excepción en cuanto `git` está en el `PATH`: falla, y no se omite, cuando falta `gpg` o no se puede llegar al remoto, así que para una comprobación sin conexión pasa a `--git-repo` un clon local que contenga la etiqueta. Solo `chain OK (4 of 4 layers verified: ...)`
 significa que la versión está verificada; una línea que empieza por
 `partial check` no lo significa. Con `--require-all` (`-RequireAll` para
 `verify-provenance.ps1`) una comprobación parcial sale con 1, y la ejecución

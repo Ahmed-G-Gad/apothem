@@ -776,7 +776,7 @@ Der Release-Workflow signiert die Dateien jedes gepushten Tags. Mit
 `verify-provenance.ps1`), das Release, das Sie prüfen wollten; ohne die Option
 liest das Skript das Tag aus dem Wheel-Namen. Es überspringt eine Prüfung,
 deren Werkzeug oder Datei fehlt, und gibt dann `partial check` mit den
-übersprungenen Prüfungen statt `chain OK` aus. Ohne `--require-all` endet eine
+übersprungenen Prüfungen statt `chain OK` aus. Die Tag-Prüfung ist die Ausnahme, sobald `git` im `PATH` liegt: Sie schlägt fehl, statt übersprungen zu werden, wenn `gpg` fehlt oder das Remote nicht erreichbar ist; für eine Prüfung ohne Netz übergeben Sie `--git-repo` einen lokalen Klon, der das Tag enthält. Ohne `--require-all` endet eine
 Teilprüfung trotzdem mit 0; mit der Option (`-RequireAll` für
 `verify-provenance.ps1`) endet jede übersprungene Prüfung mit 1, sodass der
 Exit-Status allein eine vollständige von einer Teilprüfung unterscheidet.

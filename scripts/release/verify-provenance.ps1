@@ -46,6 +46,9 @@
 
     Throws on the first failure, naming the failing layer. A layer whose tool
     (git, cosign, slsa-verifier) or file (SHA256SUMS) is missing is skipped.
+    Layer 1 is the exception once git is on PATH: it then fails, and does not
+    skip, when gpg is missing or the -GitRepo remote cannot be reached, so for
+    an offline check pass -GitRepo a local clone that holds the tag.
     The last line names the layers that ran and the ones skipped; only
     "chain OK (4 of 4 layers verified: ...)" means the release was verified.
     A partial check exits 0 unless -RequireAll is given; with it, any skipped

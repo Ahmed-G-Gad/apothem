@@ -775,7 +775,7 @@ workflow de publication signe les fichiers de toute étiquette poussée. Avec
 `verify-provenance.ps1`), la version que vous vouliez vérifier ; sans lui, le
 script lit l'étiquette dans le nom du wheel. Il saute une vérification dont
 l'outil ou le fichier manque et affiche alors `partial check` avec les
-vérifications sautées au lieu de `chain OK`. Sans `--require-all`, une
+vérifications sautées au lieu de `chain OK`. La vérification de l'étiquette fait exception dès que `git` est dans le `PATH` : elle échoue, au lieu d'être sautée, quand `gpg` manque ou que le dépôt distant est injoignable ; pour une vérification hors ligne, passez à `--git-repo` un clone local qui contient l'étiquette. Sans `--require-all`, une
 vérification partielle se termine quand même avec 0 ; avec lui (`-RequireAll`
 pour `verify-provenance.ps1`), toute vérification sautée se termine avec 1, de
 sorte que le code de sortie seul distingue une vérification complète d'une

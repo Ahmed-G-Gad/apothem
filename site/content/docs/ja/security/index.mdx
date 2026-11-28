@@ -78,6 +78,7 @@ prune` と自動のバックアップ保持は、そのリンクの先にある�
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -94,7 +95,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` は、最後のフィールドがメンテナー鍵のフィンガー
 プリントである `VALIDSIG` 行を出力します。ほかの鍵による署名は、キーリングが
-信頼している鍵のものであっても数えません。`<commit>` の代わりに
+信頼している鍵のものであっても数えません。`git cat-file tag` は署名済みタグオブジェクトのヘッダーを出力します。そこには `type commit` と `tag vX.Y.Z` が表示されなければなりません。ほかのタグ名が表示された場合は、誰かが `vX.Y.Z` を古い署名済みタグオブジェクトに向け直したということなので、そこで中止してください。`<commit>` の代わりに
 `git rev-parse` が出力するコミットを入れます。`cosign` は `Verified OK` を、
 `slsa-verifier` は `PASSED: SLSA verification passed` を出力します。ほかの
 アセットについても、それぞれの `<asset>.cosign.bundle` で `cosign` コマンドを
@@ -120,7 +121,7 @@ cosign と SLSA の確認だけでは、メンテナーがこれらのファイ�
 開くのはリリース自身のアーカイブ名だけで、マニフェストに書かれたパスは決して
 開きません。ツール（`git`、`cosign`、`slsa-verifier`）やファイル
 （`SHA256SUMS`）がない確認は飛ばし、最後の行で実行した確認と飛ばした確認を
-示します。`chain OK (4 of 4 layers verified: ...)` だけがリリースの検証済みを
+示します。ただし `git` が `PATH` にあるときのタグの確認は例外で、`gpg` がない場合やリモートに接続できない場合は飛ばさずに失敗します。オフラインで確認するには、そのタグを含むローカルのクローンを `--git-repo` に渡してください。`chain OK (4 of 4 layers verified: ...)` だけがリリースの検証済みを
 意味し、`partial check` で始まる行はそうではありません。`--require-all`
 （`verify-provenance.ps1` では `-RequireAll`）を付けると部分的な確認は終了
 コード 1 で終わり、実行には `--tag`（`-Tag`）が必要です。付けない場合、

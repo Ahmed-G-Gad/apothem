@@ -736,7 +736,10 @@ files: the release workflow signs the files of any pushed tag. With
 `verify-provenance.ps1`), the release you meant to check; without it the
 script reads the tag from the wheel name. It skips a check whose tool or file
 is missing and then prints `partial check` with the skipped checks instead of
-`chain OK`. Without `--require-all` a partial check still exits 0; with it
+`chain OK`.
+The tag check is the exception once `git` is on `PATH`: it fails, and does
+not skip, when `gpg` is missing or the remote cannot be reached, so for an
+offline check pass `--git-repo` a local clone that holds the tag. Without `--require-all` a partial check still exits 0; with it
 (`-RequireAll` for `verify-provenance.ps1`), any skipped check exits 1, so the
 exit status alone tells a full check from a partial one.
 

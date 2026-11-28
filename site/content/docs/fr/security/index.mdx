@@ -136,6 +136,7 @@ montre `SECURITY.md`, et vérifiez que son empreinte est
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -152,7 +153,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` affiche une ligne `VALIDSIG` dont le dernier champ est
 l'empreinte de la clé du mainteneur ; une signature d'une autre clé ne compte
-pas, même d'une clé à laquelle votre trousseau fait confiance. Mettez le
+pas, même d'une clé à laquelle votre trousseau fait confiance. `git cat-file tag` affiche l'en-tête de l'objet d'étiquette signé : il doit montrer `type commit` et `tag vX.Y.Z`. Tout autre nom d'étiquette signifie que quelqu'un a fait pointer `vX.Y.Z` vers un objet d'étiquette signé plus ancien ; arrêtez-vous là. Mettez le
 commit qu'affiche `git rev-parse` à la place de `<commit>`. `cosign` affiche
 `Verified OK` et `slsa-verifier` affiche `PASSED: SLSA verification passed`.
 Répétez la commande `cosign` pour tout autre fichier avec son
@@ -180,7 +181,7 @@ a vérifié sa signature, et n'ouvre que les noms d'archives propres à la
 version, jamais un chemin que nomme le manifeste. Il saute une vérification
 dont l'outil (`git`, `cosign`, `slsa-verifier`) ou le fichier (`SHA256SUMS`)
 manque, et sa dernière ligne nomme les vérifications exécutées et celles qu'il
-a sautées. Seul `chain OK (4 of 4 layers verified: ...)` signifie que la
+a sautées. La vérification de l'étiquette fait exception dès que `git` est dans le `PATH` : elle échoue, au lieu d'être sautée, quand `gpg` manque ou que le dépôt distant est injoignable ; pour une vérification hors ligne, passez à `--git-repo` un clone local qui contient l'étiquette. Seul `chain OK (4 of 4 layers verified: ...)` signifie que la
 version est vérifiée ; une ligne qui commence par `partial check` ne le
 signifie pas. Avec `--require-all` (`-RequireAll` pour
 `verify-provenance.ps1`), une vérification partielle se termine avec le code 1,

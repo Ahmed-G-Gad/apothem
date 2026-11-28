@@ -747,7 +747,7 @@ publicação assina os arquivos de qualquer tag enviada. Com `--require-all`, a
 execução precisa de `--tag vX.Y.Z` (`-Tag` para `verify-provenance.ps1`), a
 versão que você queria verificar; sem ele, o script lê a tag do nome do wheel.
 Ele pula uma verificação cuja ferramenta ou arquivo esteja faltando e então
-imprime `partial check` com as verificações puladas em vez de `chain OK`. Sem
+imprime `partial check` com as verificações puladas em vez de `chain OK`. A verificação da tag é a exceção quando o `git` está no `PATH`: ela falha, em vez de ser pulada, quando falta o `gpg` ou o remoto não pode ser alcançado, então para uma verificação offline passe a `--git-repo` um clone local que tenha a tag. Sem
 `--require-all`, uma verificação parcial ainda sai com 0; com ele
 (`-RequireAll` para `verify-provenance.ps1`), qualquer verificação pulada sai
 com 1, então só o status de saída já distingue uma verificação completa de uma

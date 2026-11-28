@@ -136,6 +136,7 @@ yang ditunjukkan `SECURITY.md`, dan periksa bahwa sidik jarinya adalah
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -152,7 +153,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` mencetak baris `VALIDSIG` yang kolom terakhirnya
 adalah sidik jari kunci pemelihara; tanda tangan dari kunci lain tidak
-dihitung, bahkan dari kunci yang dipercaya keyring Anda. Masukkan commit yang
+dihitung, bahkan dari kunci yang dipercaya keyring Anda. `git cat-file tag` mencetak header objek tag bertanda tangan: header itu harus menunjukkan `type commit` dan `tag vX.Y.Z`. Nama tag lain apa pun berarti seseorang mengarahkan `vX.Y.Z` ke objek tag bertanda tangan yang lebih lama, jadi berhentilah di situ. Masukkan commit yang
 dicetak `git rev-parse` di tempat `<commit>`. `cosign` mencetak `Verified OK`
 dan `slsa-verifier` mencetak `PASSED: SLSA verification passed`. Ulangi
 perintah `cosign` untuk aset lain dengan `<asset>.cosign.bundle`-nya (rilis
@@ -179,7 +180,7 @@ memeriksa tanda tangannya, dan hanya membuka nama arsip milik rilis itu
 sendiri, tidak pernah jalur yang disebut manifes. Skrip melewati pemeriksaan
 yang alatnya (`git`, `cosign`, `slsa-verifier`) atau berkasnya (`SHA256SUMS`)
 tidak ada, dan baris terakhirnya menyebut pemeriksaan yang berjalan dan yang
-dilewati. Hanya `chain OK (4 of 4 layers verified: ...)` yang berarti rilis
+dilewati. Pemeriksaan tag menjadi pengecualian begitu `git` ada di `PATH`: pemeriksaan itu gagal, bukan dilewati, saat `gpg` tidak ada atau remote tidak dapat dijangkau, jadi untuk pemeriksaan luring berikan `--git-repo` klon lokal yang memuat tag tersebut. Hanya `chain OK (4 of 4 layers verified: ...)` yang berarti rilis
 terverifikasi; baris yang diawali `partial check` tidak berarti demikian.
 Dengan `--require-all` (`-RequireAll` untuk `verify-provenance.ps1`),
 pemeriksaan sebagian keluar dengan kode 1, dan proses memerlukan `--tag`

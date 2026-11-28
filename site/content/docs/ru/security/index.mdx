@@ -132,6 +132,7 @@ prune` и автоматическое хранение резервных ко�
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -148,7 +149,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` выводит строку `VALIDSIG`, последнее поле которой —
 отпечаток ключа сопровождающего; подпись любым другим ключом не засчитывается,
-даже ключом, которому доверяет ваша связка ключей. Подставьте коммит, который
+даже ключом, которому доверяет ваша связка ключей. `git cat-file tag` выводит заголовок подписанного объекта тега: в нём должны быть `type commit` и `tag vX.Y.Z`. Любое другое имя тега означает, что кто-то направил `vX.Y.Z` на более старый подписанный объект тега, поэтому на этом остановитесь. Подставьте коммит, который
 выводит `git rev-parse`, вместо `<commit>`. `cosign` выводит `Verified OK`, а
 `slsa-verifier` — `PASSED: SLSA verification passed`. Повторите команду
 `cosign` для любого другого файла с его `<asset>.cosign.bundle` (в ранних
@@ -174,7 +175,7 @@ slsa-verifier verify-artifact \
 его подпись, и открывает только собственные имена архивов выпуска, никогда —
 путь, названный в манифесте. Он пропускает проверку, для которой нет
 инструмента (`git`, `cosign`, `slsa-verifier`) или файла (`SHA256SUMS`), а его
-последняя строка называет выполненные и пропущенные проверки. Только
+последняя строка называет выполненные и пропущенные проверки. Исключение — проверка тега, когда `git` есть в `PATH`: она не пропускается, а завершается ошибкой, если нет `gpg` или удалённый репозиторий недоступен, поэтому для проверки без сети передайте в `--git-repo` локальный клон, где есть этот тег. Только
 `chain OK (4 of 4 layers verified: ...)` означает, что выпуск проверен; строка,
 начинающаяся с `partial check`, этого не означает. С `--require-all`
 (`-RequireAll` для `verify-provenance.ps1`) частичная проверка завершается с

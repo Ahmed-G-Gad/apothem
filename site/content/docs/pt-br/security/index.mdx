@@ -133,6 +133,7 @@ confira se a impressão digital dela é
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -149,7 +150,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` imprime uma linha `VALIDSIG` cujo último campo é a
 impressão digital da chave do mantenedor; uma assinatura de qualquer outra
-chave não conta, mesmo de uma em que seu chaveiro confia. Coloque o commit que
+chave não conta, mesmo de uma em que seu chaveiro confia. `git cat-file tag` imprime o cabeçalho do objeto de tag assinado: ele deve mostrar `type commit` e `tag vX.Y.Z`. Qualquer outro nome de tag significa que alguém apontou `vX.Y.Z` para um objeto de tag assinado mais antigo, então pare aí. Coloque o commit que
 `git rev-parse` imprime no lugar de `<commit>`. O `cosign` imprime
 `Verified OK` e o `slsa-verifier` imprime `PASSED: SLSA verification passed`.
 Repita o comando `cosign` para qualquer outro arquivo com o
@@ -176,7 +177,7 @@ assinatura dele, e abre só os nomes de arquivo próprios da versão, nunca um
 caminho que o manifesto nomeie. Ele pula uma verificação cuja ferramenta
 (`git`, `cosign`, `slsa-verifier`) ou arquivo (`SHA256SUMS`) esteja faltando,
 e a última linha dele nomeia as verificações que rodaram e as que ele pulou.
-Só `chain OK (4 of 4 layers verified: ...)` significa que a versão foi
+A verificação da tag é a exceção quando o `git` está no `PATH`: ela falha, em vez de ser pulada, quando falta o `gpg` ou o remoto não pode ser alcançado, então para uma verificação offline passe a `--git-repo` um clone local que tenha a tag. Só `chain OK (4 of 4 layers verified: ...)` significa que a versão foi
 verificada; uma linha que começa com `partial check` não significa isso. Com
 `--require-all` (`-RequireAll` para `verify-provenance.ps1`), uma verificação
 parcial sai com 1, e a execução precisa de `--tag` (`-Tag`): sem ele, o script

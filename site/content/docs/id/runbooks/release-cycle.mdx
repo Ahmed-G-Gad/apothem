@@ -765,7 +765,7 @@ kerja rilis menandatangani berkas dari tag apa pun yang di-push. Dengan
 `verify-provenance.ps1`), rilis yang ingin Anda periksa; tanpanya skrip
 membaca tag dari nama wheel. Skrip melewati pemeriksaan yang alat atau
 berkasnya tidak ada, lalu mencetak `partial check` beserta pemeriksaan yang
-dilewati alih-alih `chain OK`. Tanpa `--require-all`, pemeriksaan sebagian
+dilewati alih-alih `chain OK`. Pemeriksaan tag menjadi pengecualian begitu `git` ada di `PATH`: pemeriksaan itu gagal, bukan dilewati, saat `gpg` tidak ada atau remote tidak dapat dijangkau, jadi untuk pemeriksaan luring berikan `--git-repo` klon lokal yang memuat tag tersebut. Tanpa `--require-all`, pemeriksaan sebagian
 tetap keluar dengan 0; dengan opsi itu (`-RequireAll` untuk
 `verify-provenance.ps1`), setiap pemeriksaan yang dilewati keluar dengan 1,
 sehingga status keluar saja sudah membedakan pemeriksaan lengkap dari

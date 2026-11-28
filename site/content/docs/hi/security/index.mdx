@@ -122,6 +122,7 @@ JSON आउटपुट, लॉग, दस्तावेज़ स्निप�
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -138,7 +139,7 @@ slsa-verifier verify-artifact \
 
 `git verify-tag --raw` एक `VALIDSIG` पंक्ति छापता है जिसका आख़िरी फ़ील्ड
 मेंटेनर कुंजी का फ़िंगरप्रिंट होता है; किसी और कुंजी का हस्ताक्षर नहीं गिना
-जाता, चाहे आपका कीरिंग उस पर भरोसा करता हो। `<commit>` की जगह वह कमिट लिखें जो
+जाता, चाहे आपका कीरिंग उस पर भरोसा करता हो। `git cat-file tag` हस्ताक्षरित टैग ऑब्जेक्ट का हेडर छापता है: उसमें `type commit` और `tag vX.Y.Z` दिखना चाहिए। कोई भी दूसरा टैग नाम हो तो इसका मतलब है कि किसी ने `vX.Y.Z` को किसी पुराने हस्ताक्षरित टैग ऑब्जेक्ट पर मोड़ दिया है, इसलिए वहीं रुक जाएँ। `<commit>` की जगह वह कमिट लिखें जो
 `git rev-parse` छापता है। `cosign` `Verified OK` छापता है और `slsa-verifier`
 `PASSED: SLSA verification passed` छापता है। किसी भी दूसरी फ़ाइल के लिए उसके
 `<asset>.cosign.bundle` के साथ `cosign` कमांड दोहराएँ (पुरानी रिलीज़ प्लेटफ़ॉर्म
@@ -162,7 +163,7 @@ linux आर्काइव दो नामों के तहत वही �
 जाँचता है जब cosign उसका हस्ताक्षर जाँच चुका हो, और केवल रिलीज़ के अपने आर्काइव
 नाम खोलता है, मैनिफ़ेस्ट में लिखा कोई पाथ कभी नहीं। यह वह जाँच छोड़ देता है
 जिसका टूल (`git`, `cosign`, `slsa-verifier`) या फ़ाइल (`SHA256SUMS`) मौजूद न हो,
-और इसकी आख़िरी पंक्ति चली हुई और छोड़ी गई जाँचों के नाम बताती है। केवल
+और इसकी आख़िरी पंक्ति चली हुई और छोड़ी गई जाँचों के नाम बताती है। जब `git` `PATH` पर हो, तब टैग जाँच इसका अपवाद है: `gpg` न होने या रिमोट तक न पहुँच पाने पर वह छोड़ी नहीं जाती, विफल होती है, इसलिए ऑफ़लाइन जाँच के लिए `--git-repo` को ऐसा लोकल क्लोन दें जिसमें वह टैग हो। केवल
 `chain OK (4 of 4 layers verified: ...)` का अर्थ है कि रिलीज़ सत्यापित है;
 `partial check` से शुरू होने वाली पंक्ति का यह अर्थ नहीं है। `--require-all`
 (`verify-provenance.ps1` के लिए `-RequireAll`) के साथ आंशिक जाँच 1 के साथ बाहर

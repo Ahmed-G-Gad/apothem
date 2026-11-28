@@ -67,6 +67,7 @@ prune` 和自动备份保留会删除该链接另一端的旧备份组。
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
 git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
 git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
 git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
@@ -82,7 +83,7 @@ slsa-verifier verify-artifact \
 ```
 
 `git verify-tag --raw` 会输出一行 `VALIDSIG`，其最后一个字段是维护者密钥的
-指纹；任何其他密钥的签名都不算数，即使你的密钥环信任该密钥。用 `git rev-parse`
+指纹；任何其他密钥的签名都不算数，即使你的密钥环信任该密钥。`git cat-file tag` 会输出已签名标签对象的头部：其中必须显示 `type commit` 和 `tag vX.Y.Z`。出现任何其他标签名，都说明有人把 `vX.Y.Z` 指向了一个更旧的已签名标签对象，此时应停止。用 `git rev-parse`
 输出的提交替换 `<commit>`。`cosign` 会输出 `Verified OK`，`slsa-verifier` 会输出
 `PASSED: SLSA verification passed`。对其他任何资产，用它的
 `<asset>.cosign.bundle` 重复 `cosign` 命令（早期发布把平台归档和 `SHA256SUMS`
@@ -101,7 +102,7 @@ slsa-verifier verify-artifact \
 清单，以及 wheel、sdist、`apothem.vsix` 和已签名 SBOM 的 SLSA 来源。它只在
 cosign 检查过清单的签名之后才检查清单，并且只打开发布自身的归档名称，从不打开
 清单中写出的路径。缺少工具（`git`、`cosign`、`slsa-verifier`）或文件
-（`SHA256SUMS`）的检查会被跳过，最后一行会列出运行了的检查和跳过的检查。只有
+（`SHA256SUMS`）的检查会被跳过，最后一行会列出运行了的检查和跳过的检查。例外是 `git` 在 `PATH` 中时的标签检查：缺少 `gpg` 或无法连接远程仓库时，它会失败而不是被跳过，因此离线检查时请给 `--git-repo` 传入一个包含该标签的本地克隆。只有
 `chain OK (4 of 4 layers verified: ...)` 表示发布已验证；以 `partial check`
 开头的行不表示已验证。使用 `--require-all`（`verify-provenance.ps1` 用
 `-RequireAll`）时，部分检查以退出码 1 结束，并且运行需要 `--tag`（`-Tag`）：

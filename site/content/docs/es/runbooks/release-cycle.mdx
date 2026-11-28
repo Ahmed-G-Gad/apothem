@@ -788,7 +788,7 @@ etiqueta subida. Con `--require-all` la ejecución necesita `--tag vX.Y.Z`
 (`-Tag` para `verify-provenance.ps1`), la versión que querías comprobar; sin
 él, el script lee la etiqueta del nombre del wheel. Omite una comprobación cuya
 herramienta o archivo falte y entonces imprime `partial check` con las
-comprobaciones omitidas en lugar de `chain OK`. Sin `--require-all` una
+comprobaciones omitidas en lugar de `chain OK`. La comprobación de la etiqueta es la excepción en cuanto `git` está en el `PATH`: falla, y no se omite, cuando falta `gpg` o no se puede llegar al remoto, así que para una comprobación sin conexión pasa a `--git-repo` un clon local que contenga la etiqueta. Sin `--require-all` una
 comprobación parcial sigue saliendo con 0; con él (`-RequireAll` para
 `verify-provenance.ps1`), cualquier comprobación omitida sale con 1, así que
 el estado de salida por sí solo distingue una comprobación completa de una

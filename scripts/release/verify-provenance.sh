@@ -47,7 +47,10 @@
 #
 # Returns non-zero on the first failure, naming the failing layer. A layer
 # whose tool (git, cosign, slsa-verifier) or file (SHA256SUMS) is missing is
-# skipped. The last line names the layers that ran and the ones skipped; only
+# skipped. Layer 1 is the exception once git is on PATH: it then fails, and
+# does not skip, when gpg is missing or the --git-repo remote cannot be
+# reached, so for an offline check pass --git-repo a local clone that holds
+# the tag. The last line names the layers that ran and the ones skipped; only
 # "chain OK (4 of 4 layers verified: ...)" means the release was verified.
 # A partial check exits 0 unless --require-all is given; with it, any skipped
 # layer exits 1, so a caller can rely on the exit status alone.

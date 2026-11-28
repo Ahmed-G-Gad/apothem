@@ -427,7 +427,7 @@ bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 文件是你发布的：发布工作流会为任何推送的标签的文件签名。使用 `--require-all`
 时，运行需要 `--tag vX.Y.Z`（`verify-provenance.ps1` 用 `-Tag`），即你想检查的
 发布；没有它时，脚本从 wheel 名称读取标签。缺少工具或文件的检查会被跳过，此时
-输出带有被跳过检查的 `partial check`，而不是 `chain OK`。不使用 `--require-all`
+输出带有被跳过检查的 `partial check`，而不是 `chain OK`。例外是 `git` 在 `PATH` 中时的标签检查：缺少 `gpg` 或无法连接远程仓库时，它会失败而不是被跳过，因此离线检查时请给 `--git-repo` 传入一个包含该标签的本地克隆。不使用 `--require-all`
 时，部分检查仍以 0 退出；使用时（`verify-provenance.ps1` 用 `-RequireAll`），
 任何被跳过的检查都会以 1 退出，因此仅凭退出状态就能区分完整检查和部分检查。
 
