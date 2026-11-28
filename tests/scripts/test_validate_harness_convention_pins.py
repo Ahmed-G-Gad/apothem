@@ -291,6 +291,45 @@ def test_discovery_target_line_without_a_date_returns_drift(tmp_path: Path) -> N
     assert "Discovery target line" in payload["drifted_harnesses"][0]["reason"]
 
 
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "- Evidence: vendor-doc-url <https://docs.vendor-tool.dev/tools>; "
+        "snapshot-date 2026-01-01.",
+        "- Lifecycle (recorded 2026-01-01, not re-read since): legacy tool.",
+        "- MCP page last read 2026-01-01.",
+        "- <https://docs.vendor-tool.dev/agent> (agents; retrieved 2026-01-01)",
+        "Retrieved 2026-01-01 unless marked.",
+    ],
+)
+def test_dated_claim_older_than_the_window_before_the_snapshot_returns_drift(
+    tmp_path: Path, claim: str
+) -> None:
+    # The snapshot is fresh, but one claim rests on a reading 141 days
+    # before it: the pin cannot pass on the snapshot date alone.
+    rc, payload = _run(tmp_path, _pin_text("2026-05-22", extra=f"\n{claim}\n"))
+
+    assert rc == 2
+    reason = payload["drifted_harnesses"][0]["reason"]
+    assert "2026-01-01" in reason
+    assert "141 days before the snapshot" in reason
+
+
+def test_dated_claim_within_the_window_before_the_snapshot_passes(
+    tmp_path: Path,
+) -> None:
+    # 2026-02-21 is exactly 90 days before the 2026-05-22 snapshot; a later
+    # claim date (a sub-claim re-read after the snapshot) also passes.
+    extra = (
+        "\n- <https://docs.vendor-tool.dev/agent> (agents; retrieved 2026-02-21)\n"
+        "- Hooks re-checked 2026-05-23 against the hooks page.\n"
+        "- Previous 2025-06-01.\n"
+    )
+    rc, payload = _run(tmp_path, _pin_text("2026-05-22", extra=extra))
+
+    assert rc == 0, payload["drifted_harnesses"]
+
+
 def test_repository_pins_pass_on_their_refresh_date(tmp_path: Path) -> None:
     # The committed pins pass the vendor-URL and discovery-target checks.
     # The date is fixed so this test never ages; CI runs the validator with
