@@ -2,7 +2,7 @@
 title: "적합성 게이트"
 description: "Apothem 적합성 게이트를 실행하여 생태계 상태를 검증합니다."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -479,6 +479,7 @@ PYTHONPATH=src python -m apothem.conformity.gate src/apothem/rules/my-rule.md
 진입점입니다. stdin에서 도구 입력 JSON 페이로드를 읽고, 보류 중인 쓰기에 대해
 쓰기별 매처 체인을 실행합니다. 배포된 `PreToolUse` 훅이 호출하는 형태가 이것이며,
 여러분이 직접 호출하는 일은 드뭅니다.
+Claude Code가 읽는 훅 형식으로 응답합니다. 아무것도 찾지 못하면 `{}`를, 그렇지 않으면 발견 사항마다 한 줄을 모델이 읽는 `hookSpecificOutput.additionalContext`에 담고 여러분을 위한 한 줄짜리 `systemMessage`를 더하며, 쓰기는 그대로 진행됩니다. `--strict`(또는 `APOTHEM_CONFORMITY_STRICT=1`)를 쓰면 발견 사항이 있을 때 대신 같은 줄을 stderr에 출력하고 `2`로 종료해 쓰기를 막습니다. 훅 응답 대신 전체 보고서를 JSON으로 출력하려면 `--json`을 추가하세요.
 
 훅 모드는 **일련의 디렉터리로 범위가 한정됩니다**. 대상이 그중 하나의 아래에
 있는 쓰기에 대해서만 매처 체인을 실행하며, 모든 범위 바깥의 쓰기는 즉시 조용한

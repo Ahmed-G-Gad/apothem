@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -E -s \"<ROOT>/hooks/dispatch.py\" SessionStart",
+            "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" SessionStart",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" SessionStart",
             "timeout": 30,
             "statusMessage": "Initializing session posture"
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -E -s \"<ROOT>/hooks/dispatch.py\" PreToolUse pretooluse-bash pretooluse-bash-plan-guard pretooluse-eval-guard",
+            "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PreToolUse pretooluse-bash pretooluse-bash-plan-guard pretooluse-eval-guard",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PreToolUse pretooluse-bash pretooluse-bash-plan-guard pretooluse-eval-guard",
             "timeout": 10,
             "statusMessage": "Checking the shell command"
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -E -s \"<ROOT>/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-header-guard pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
+            "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-header-guard pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PreToolUse pretooluse-write pretooluse-write-header-guard pretooluse-write-plan-guard pretooluse-dependency-guard pretooluse-eval-guard",
             "timeout": 10,
             "statusMessage": "Checking the write target and content"
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -E -s \"<ROOT>/hooks/dispatch.py\" PreCompact precompact",
+            "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PreCompact precompact",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PreCompact precompact",
             "timeout": 30,
             "statusMessage": "Externalizing state before context compression"
@@ -60,7 +60,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -E -s \"<ROOT>/hooks/dispatch.py\" PostCompact postcompact",
+            "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PostCompact postcompact",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" PostCompact postcompact",
             "timeout": 30,
             "statusMessage": "Restoring state from durable files after compaction"
@@ -73,10 +73,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -E -s \"<ROOT>/hooks/dispatch.py\" Stop stop",
+            "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" Stop stop",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/hooks/dispatch.py\" Stop stop",
             "timeout": 60,
-            "statusMessage": "Finalizing session and externalizing state"
+            "statusMessage": "Checking whether the opt-in session-end reminder is due"
           }
         ]
       }

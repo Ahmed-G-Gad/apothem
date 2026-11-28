@@ -21,22 +21,19 @@ Der `claude-code`-Adapter installiert den gemeinsamen Apothem-Korpus in den nati
 Discovery-Baum von Claude Code. Markdown-definierte Agenten, Regeln,
 Skills, Output-Styles und Einstellungen werden an ihren nativen Orten installiert;
 Command-Prompts werden in Skills umgewandelt, damit wiederverwendbare Workflows über
-die aktuelle Skill-Oberfläche von Claude Code sichtbar bleiben. Der
-Statusline-Renderer wird nach `~/.claude/statuslines/` kopiert, aber nicht
-eingebunden: Claude Code liest seine Statuszeile aus der Einstellung `statusLine`,
-die der Adapter nicht setzt. Um sie einzuschalten, ergänze in `settings.json` einen
-Eintrag `statusLine` mit `"type": "command"`, der `~/.claude/statuslines/render.py`
-ausführt. Die Befehle des Snippets starten Python mit `-E -s`, wie es die Hooks
-tun. Keine Installation und kein Update ändert `statusLine`; wenn Sie also den
-Befehl eines früheren Snippets kopiert haben, der kein `-E -s` enthielt, fügen Sie
-`-E -s` selbst nach dem Interpreter ein. Sein Wert `commandWindows` läuft unter
-Windows und nennt den Interpreter ohne Anführungszeichen. Enthält der Interpreter-Pfad ein Leerzeichen,
-schreibt die Installation in diesen Wert die Windows-8.3-Kurzform, sofern das Volume
-eine besitzt. Die Hook-Einträge in `settings.json` behalten den vollständigen Pfad
-bei.
+die aktuelle Skill-Oberfläche von Claude Code sichtbar bleiben. Der Statusline-Renderer wird nach `~/.claude/.apothem/support/statuslines/` kopiert, aber nicht eingebunden: Claude Code liest seine Statuszeile nur aus der Einstellung `statusLine`, die der Adapter nie schreibt. Um sie einzuschalten, kopieren Sie den Wert `statusLine` aus `~/.claude/.apothem/support/statuslines/conformity.json` in `settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+Die kopierte Datei nennt bereits Ihren Interpreter und Ihren Home-Ordner. Ihr Befehl startet Python mit `-E -s`, wie es die Hooks tun, und nennt den Interpreter ohne Anführungszeichen; enthält der Interpreter-Pfad ein Leerzeichen, schreibt die Installation dort die Windows-8.3-Kurzform, sofern das Volume eine besitzt. Die Hook-Einträge in `settings.json` behalten den vollständigen Pfad bei. Keine Installation und kein Update ändert `statusLine`; wenn Sie also den Befehl eines früheren Snippets kopiert haben, der kein `-E -s` enthielt, fügen Sie `-E -s` selbst nach dem Interpreter ein. Frühere Versionen haben den Renderer nach `~/.claude/statuslines/` kopiert: Ein Update entfernt diese Kopien, wenn sie unverändert sind und Ihre `statusLine` sie nicht mehr ausführt, und nennt andernfalls jede, die es behält; richten Sie Ihre `statusLine` daher auf den neuen Pfad aus. Das Update liest dafür nur `~/.claude/settings.json`: Führt eine Projekt-, lokale oder verwaltete Einstellungsdatei den alten Renderer aus, richten Sie auch diesen Befehl auf den neuen Pfad aus. Das Update weist darauf hin, wenn es den Renderer entfernt.
 
 **Geschriebene Dateien:** `settings.json`, der Apothem-Block in `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/` sowie der Unterstützungs-Teilbaum `.apothem/support/`
+`.apothem/support/statuslines/`, `output-styles/` sowie der Unterstützungs-Teilbaum `.apothem/support/`
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) unter `~/.claude/`.
 Die Installation legt außerdem den Apothem-Datenordner an, standardmäßig
@@ -360,7 +357,7 @@ hinzugefügt hat (Ihre eigenen Berechtigungsregeln, Schlüssel und Hook-Handler
 bleiben erhalten, und die Datei wird nur gelöscht, wenn Apothem sie angelegt hat
 und nichts von Ihnen übrig ist). Entfernt außerdem die Apothem-Dateien in
 `~/.claude/agents/`, `~/.claude/rules/`, `~/.claude/skills/`,
-`~/.claude/statuslines/`, `~/.claude/output-styles/` und
+`~/.claude/.apothem/support/statuslines/`, `~/.claude/output-styles/` und
 `~/.claude/.apothem/support/`; andere Dateien in diesen Ordnern bleiben
 bestehen. Jede Datei wird unter `~/.apothem/backups/` gesichert, bevor sie
 geändert oder entfernt wird.

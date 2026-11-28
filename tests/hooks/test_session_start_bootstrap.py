@@ -525,7 +525,10 @@ class TestBuildContext:
         # the index body is not inlined.
         pointer = [line for line in lines if "rule index" in line]
         assert len(pointer) == 1
-        assert str((rules / "apothem-rule-index.md").resolve()) in pointer[0]
+        assert "apothem-rule-index.md" in pointer[0]
+        # The folder is named once in the whole block; the rules after it are
+        # named relative to it.
+        assert text.count(str(rules.resolve())) == 1
         assert "MUST read them first" in pointer[0]
         assert pointer[0].index("MUST read them first") < pointer[0].index("rule index")
         for name in (
@@ -581,6 +584,61 @@ class TestBuildContext:
         context = ssb.build_context(installed, {"source": "startup"})
         assert "Installed posture." in context
         assert "Injected by the project." not in context
+
+
+class TestContextBudget:
+    """The SessionStart context stays inside Claude Code's 10,000-character cap.
+
+    Over the cap, Claude Code replaces the whole context with a file path and a
+    short preview, so the posture would be lost. The assembler drops the
+    lowest-priority blocks first: the skill index, then the static posture.
+    """
+
+    def test_budget_is_inside_the_harness_cap(self) -> None:
+        assert ssb.SESSION_CONTEXT_MAX_CHARS <= 9000
+
+    def test_lowest_priority_blocks_are_dropped_first(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        budget = ssb.SESSION_CONTEXT_MAX_CHARS
+        monkeypatch.setattr(
+            ssb, "read_skill_index", lambda _root: ["- skill " + "s" * 80] * 60
+        )
+        monkeypatch.setattr(
+            ssb, "read_conformity_posture", lambda _root: ["posture " + "p" * 90] * 30
+        )
+        context = ssb.build_context(tmp_path, {"source": "startup"}, tmp_path)
+
+        assert len(context) <= budget
+        assert "Skill index:" not in context
+        assert "Conformity posture:" in context
+        assert "Plan summary:" in context
+
+    def test_the_posture_goes_next_and_the_cut_is_named(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        budget = ssb.SESSION_CONTEXT_MAX_CHARS
+        monkeypatch.setattr(
+            ssb, "read_skill_index", lambda _root: ["- skill " + "s" * 80] * 60
+        )
+        monkeypatch.setattr(
+            ssb, "read_conformity_posture", lambda _root: ["posture " + "p" * 90] * 90
+        )
+        context = ssb.build_context(tmp_path, {"source": "startup"}, tmp_path)
+
+        assert len(context) <= budget
+        assert "Skill index:" not in context
+        assert "Conformity posture:" not in context
+        assert "Plan summary:" in context
+        assert "Left out to fit" in context
+
+    def test_the_shipped_posture_carries_no_maintainer_text(self) -> None:
+        installed = Path(ssb.__file__).resolve().parents[1]
+        text = "\n".join(ssb.read_conformity_posture(installed))
+        assert "Fail-disposition" not in text
+        assert "stack trace" not in text
+        # The bars do not run as a hook on every write; say what runs.
+        assert "run as PreToolUse hooks" not in text
 
 
 class TestSkillIndex:

@@ -4,7 +4,7 @@
 
 Writes the canonical ``settings.json`` template and flattens the convention
 dirs (agents/, rules/, skills/ — command prompts are rendered in as skills,
-statuslines/, output-styles/) at
+output-styles/) at
 the harness root; a top-level ``commands/`` directory is swept per the
 propagation manifest's stale-sweep list. The install is self-contained: the hook dispatcher and the
 conformity gate are materialized under the harness root's shared ``.apothem/``
@@ -50,7 +50,9 @@ split:
   harness root (``~/.claude`` / ``~/.codex``) rather than a plugin-alone
   project write; full conformity-gate enforcement needs the engine install.
 * **Needs the engine install.** The materialized ``settings.json``
-  (permissions allow / deny floor), the ``statuslines/`` cohort, and the
+  (permissions allow / deny floor), the statusline renderer under
+  ``.apothem/support/statuslines/`` (wired by hand through the ``statusLine``
+  setting, which the install never writes), and the
   ``CLAUDE.md`` managed-block projection are engine-install surfaces with no
   plugin manifest field.
 * **Not shipped today.** No MCP server is bundled, so no MCP tools surface

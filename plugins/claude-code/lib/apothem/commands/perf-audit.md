@@ -93,7 +93,7 @@ Read the deployed structural surface. Deploy a Research Team (CM-25A) — one ag
 **Required reads** (verify each driver exists and exposes its invocation form per the `rules/performance-discipline.md` §1 Verifier column):
 
 - `src/apothem/benchmarks/bench_hooks.py` (`--event=<name>`), `bench_validate_ecosystem.py` (`--check=<name>`), `bench_tests.py` (`--module=<path>`), `bench_agents.py` (`--pattern=<name>`), `bench_install.py` (no arguments).
-- `src/apothem/hooks/lib/bootstrap.sh` + `src/apothem/hooks/lib/bootstrap.ps1` — the canonical-pair stubs for the §1.1 shell sub-budget measurement.
+- `src/apothem/hooks/lib/bootstrap.sh` — the bootstrap stub for the §1.1 shell sub-budget measurement (its 1500ms row is the Git Bash run on Windows).
 - `src/apothem/conformity/gate.py` — the orchestrator entry-point for the per-dispatch budget measurement.
 
 **Externalize the inventory** at `_inputs/perf-audit-input-inventory.md` (free-form `{kebab-case-topic}.md` per `rules/context-management-scratch.md` §1). Driver-presence gaps surface in PLAN-NOTES.md under `## Open Performance-Audit Questions` for operator audit before Phase 1.
@@ -120,7 +120,7 @@ Drive the five benchmark drivers against the checkout. Honor `--focus CLASS` whe
 | Test-suite | `time pytest -n auto` (60s); `python src/apothem/benchmarks/bench_tests.py --module=<path>` (per-module 10s) | Full suite; every test module |
 | Agent-spawn | `python src/apothem/benchmarks/bench_agents.py --pattern=<name>` | research · audit · quality · generation (60s each); the driver reports `NOT MEASURED` and exits 3 without a host harness, which the report records as a gap, not a failure |
 | Install-all | `python src/apothem/benchmarks/bench_install.py` | Dry-run install-all resolution sweep across every adapter (0.25s) |
-| Shell-execution (§1.1) | `time bash src/apothem/hooks/lib/bootstrap.sh SessionStart` (500ms); `Measure-Command { pwsh -NoProfile -File src/apothem/hooks/lib/bootstrap.ps1 -Event SessionStart }` (1500ms) | bootstrap stubs; find-python locator (200ms, embedded); shellcheck (5s); Invoke-ScriptAnalyzer (10s); ruff check (5s) |
+| Shell-execution (§1.1) | `time bash src/apothem/hooks/lib/bootstrap.sh SessionStart` (500ms; 1500ms under Git Bash on Windows) | bootstrap stubs; find-python locator (200ms, embedded); shellcheck (5s); Invoke-ScriptAnalyzer (10s); ruff check (5s) |
 
 Record every measurement with its verifier exit code. Exit code 0 attests budget compliance per `rules/performance-discipline.md` §2; non-zero exit codes surface as findings.
 

@@ -107,6 +107,9 @@
     "<ROOT>/.apothem/support/schemas/profile.schema.json",
     "<ROOT>/.apothem/support/schemas/reference-token-denylist.txt",
     "<ROOT>/.apothem/support/schemas/skill.schema.json",
+    "<ROOT>/.apothem/support/statuslines/conformity.json",
+    "<ROOT>/.apothem/support/statuslines/render.py",
+    "<ROOT>/.apothem/support/statuslines/statusline.md",
     "<ROOT>/.apothem/support/templates/agents-md-template.md",
     "<ROOT>/.apothem/support/templates/consideration-log.md",
     "<ROOT>/.apothem/support/templates/expertise-gap-log.md",
@@ -297,10 +300,7 @@
     "<ROOT>/skills/ui-design",
     "<ROOT>/skills/ux-review",
     "<ROOT>/skills/vuln-triage",
-    "<ROOT>/skills/workflow",
-    "<ROOT>/statuslines/conformity.json",
-    "<ROOT>/statuslines/render.py",
-    "<ROOT>/statuslines/statusline.md"
+    "<ROOT>/skills/workflow"
   ],
   "harness": "claude_code",
   "warnings": 1

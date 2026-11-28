@@ -31,10 +31,7 @@ Apothem-Datenordner an, standardmäßig `~/.codex/.apothem/`, mit `contexts/`,
 `learning/`, `memory/` und `plans/` darin.
 
 **Hook-Interpreter.** Bevor sie etwas schreibt, ermittelt die Installation einen
-CPython-Interpreter ab Version 3.10. Unter Windows verwendet der Eintrag
-`commandWindows` jedes Hooks in `hooks.json` den absoluten Pfad dieses
-Interpreters statt des `py -3`-Launchers; die POSIX-Einträge `command` behalten
-`python3` bei. Führen Sie `apothem update --harness codex` erneut aus, nachdem
+CPython-Interpreter ab Version 3.10. Jeder Hook in `hooks.json` führt diesen Interpreter über seinen absoluten Pfad aus: die Einträge `command` unter macOS und Linux statt des ersten `python3` im PATH, mit dem Codex läuft, und die Einträge `commandWindows` unter Windows statt des `py -3`-Launchers. Führen Sie `apothem update --harness codex` erneut aus, nachdem
 der Interpreter verschoben oder entfernt wurde. Wird kein CPython 3.10+ gefunden,
 bricht die Installation ab, bevor sie eine Datei schreibt.
 

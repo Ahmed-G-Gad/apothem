@@ -11,8 +11,7 @@
 # POSIX sh only (no bashisms): runs under dash/ash as well as bash, so a
 # `curl … | sh` installer that dot-sources this locator stays portable.
 # Sibling files in hooks/lib/: find-python.ps1 (PowerShell counterpart),
-# bootstrap.sh (the script that dot-sources this locator), bootstrap.ps1
-# (PowerShell counterpart of the bootstrap stub).
+# bootstrap.sh (the script that dot-sources this locator).
 #
 # Usage (sourced):  . lib/find-python.sh && py="$(find_real_python)" || exit 1
 # Exit codes: prints absolute path on success; exits 1 if none found.

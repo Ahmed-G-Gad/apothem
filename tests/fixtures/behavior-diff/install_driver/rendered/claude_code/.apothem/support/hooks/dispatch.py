@@ -137,6 +137,11 @@ _PROACTIVE_COMPACTION_MESSAGE_BASENAME: Final[str] = "posttooluse-proactive-comp
 # file lives on disk.
 _SESSION_END_MESSAGE_BASENAME: Final[str] = "stop"
 
+#: The session-end gate's opt-in switch (``session_end_gate.ENABLED_ENV``). With
+#: it unset or empty the gate cannot emit, so the dispatcher answers the Stop
+#: route itself, without importing the gate (a test holds the two names equal).
+_SESSION_END_ENABLED_ENV: Final[str] = "APOTHEM_SESSION_END_ENABLED"
+
 
 _FAST_FLAGS: Final[dict[str, str]] = {
     "--event-name": "event",
@@ -345,6 +350,13 @@ def _run_session_end_gate(context_file: str, quiet: bool) -> None:
     operator nothing. ``quiet`` is unused: the gate is already silent by default
     and emits at most one advisory for the whole session.
     """
+    if not os.environ.get(_SESSION_END_ENABLED_ENV, "").strip():
+        # The opt-in is off: the gate's answer is the empty envelope. The
+        # payload is read anyway, so the harness never writes into a closed pipe.
+        with contextlib.suppress(OSError, ValueError):
+            sys.stdin.read()
+        sys.stdout.write("{}\n")
+        return
     import session_end_gate as seg
 
     seg.main(["--context-file", context_file])

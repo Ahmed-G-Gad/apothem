@@ -2,7 +2,7 @@
 title: "Шлюз соответствия"
 description: "Шлюз соответствия Apothem — механическая часть пятнадцатипунктного шлюза предэмиссии (M1-M15), который должен пройти каждый выпускаемый артефакт."
 machineTranslated: true
-sourceHash: "4abccec00243f36d"
+sourceHash: "4952192b867ca027"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -167,7 +167,7 @@ python3 -E -s "$gate" --check naming-grep .
 # List every registered validator as JSON:
 python3 -E -s "$gate" --list
 
-# Single-file dispatch (mimics the PreToolUse hook):
+# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
 echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
     | python3 -E -s "$gate" --hook
 ```

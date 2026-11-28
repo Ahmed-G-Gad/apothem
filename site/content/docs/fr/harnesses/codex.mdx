@@ -31,9 +31,7 @@ données Apothem, `~/.codex/.apothem/` par défaut, qui contient `contexts/`,
 `learning/`, `memory/` et `plans/`.
 
 **Interpréteur des hooks.** Avant d'écrire quoi que ce soit, l'installation résout un interpréteur
-CPython 3.10+. Sous Windows, l'entrée `commandWindows` de chaque hook dans
-`hooks.json` exécute le chemin absolu de cet interpréteur au lieu du lanceur
-`py -3` ; les entrées `command` POSIX conservent `python3`. Relancez
+CPython 3.10+. Chaque hook de `hooks.json` exécute cet interpréteur par son chemin absolu : les entrées `command` sous macOS et Linux, au lieu du premier `python3` du PATH avec lequel Codex s'exécute, et les entrées `commandWindows` sous Windows, au lieu du lanceur `py -3`. Relancez
 `apothem update --harness codex` après le déplacement ou la suppression de
 l'interpréteur. Si aucun CPython 3.10+ n'est trouvé, l'installation s'arrête
 avant d'écrire le moindre fichier.

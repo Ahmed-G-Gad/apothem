@@ -54,7 +54,7 @@ def test_the_bytecode_of_removed_modules_goes_and_the_users_stays(
 ) -> None:
     ClaudeCodeAdapter().install({})
     hooks = claude / ".apothem" / "support" / "hooks"
-    statuslines = claude / "statuslines"
+    statuslines = claude / ".apothem" / "support" / "statuslines"
     assert (hooks / "askuserquestion_validator.py").is_file()
     assert (statuslines / "render.py").is_file()
     own = _plant(

@@ -15,10 +15,11 @@ live under ``~/.config/apothem/`` as support material because Codex reserves
 The hook interpreter is resolved FIRST, before any tree is written, by
 :func:`apothem.lib.python_resolver.resolve_python_bin`. The resolved absolute
 path is substituted for the template's ``${PYTHON_BIN}`` placeholder while
-``hooks.json`` is rendered, so each ``commandWindows`` entry runs a real
-CPython rather than the ``py -3`` launcher. A resolution failure aborts the
-install with nothing on disk. The POSIX ``command`` entries name ``python3``
-and carry no placeholder, so they are unchanged.
+``hooks.json`` is rendered, so every entry runs that CPython: the POSIX
+``command`` (rather than whatever ``python3`` the PATH Codex runs with names,
+which may be missing or older than 3.10) and the Windows ``commandWindows``
+(rather than the ``py -3`` launcher). A resolution failure aborts the install
+with nothing on disk.
 
 Codex runtime configuration lives at ``$CODEX_HOME/config.toml`` and is
 operator-owned; this adapter does not overwrite that file.

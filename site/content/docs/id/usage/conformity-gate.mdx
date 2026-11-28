@@ -2,7 +2,7 @@
 title: "Gerbang konformitas"
 description: "Jalankan gerbang konformitas Apothem untuk memverifikasi kesehatan ekosistem."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -637,6 +637,7 @@ yang di-dispatch oleh harness: mode ini membaca payload JSON tool-input dari
 stdin dan menjalankan rantai matcher per-penulisan terhadap penulisan yang
 tertunda. Inilah bentuk yang dipanggil oleh hook `PreToolUse` yang di-deploy;
 Anda jarang memanggilnya secara manual.
+Mode ini menjawab dalam format hook yang dibaca Claude Code: `{}` bila tidak ada temuan, dan sebaliknya satu baris per temuan di `hookSpecificOutput.additionalContext`, yang dibaca model, ditambah `systemMessage` satu baris untuk Anda, dan penulisan tetap berjalan. Dengan `--strict` (atau `APOTHEM_CONFORMITY_STRICT=1`), sebuah temuan justru keluar dengan `2` dan baris yang sama di stderr, yang memblokir penulisan. Tambahkan `--json` untuk mencetak laporan lengkap sebagai JSON alih-alih jawaban hook.
 
 Mode hook **dibatasi pada sekumpulan direktori**. Mode ini menjalankan rantai
 matcher hanya pada penulisan yang targetnya berada di bawah salah satu

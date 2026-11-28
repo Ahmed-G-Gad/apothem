@@ -2,7 +2,7 @@
 title: "Puerta de conformidad"
 description: "Ejecuta la puerta de conformidad de Apothem para verificar la salud del ecosistema."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -626,6 +626,7 @@ que despacha el entorno: lee desde stdin una carga útil JSON de entrada de
 herramienta y ejecuta la cadena de comparadores por escritura contra la
 escritura pendiente. Esta es la forma que invoca el hook `PreToolUse`
 desplegado; rara vez lo llamas a mano.
+Responde en el formato de hook que lee Claude Code: `{}` cuando no encuentra nada y, en caso contrario, una línea por hallazgo en `hookSpecificOutput.additionalContext`, que lee el modelo, más un `systemMessage` de una línea para ti, y la escritura sigue adelante. Con `--strict` (o `APOTHEM_CONFORMITY_STRICT=1`), un hallazgo sale con `2` y las mismas líneas en stderr, lo que bloquea la escritura. Añade `--json` para imprimir el informe completo en JSON en lugar de la respuesta del hook.
 
 El modo hook está **limitado a un conjunto de directorios**. Ejecuta la cadena
 de comparadores solo en las escrituras cuyo destino está dentro de alguno de

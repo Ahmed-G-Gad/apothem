@@ -163,8 +163,12 @@ harnesses:
         target: "${HARNESS_ROOT}/.apothem/support/schemas/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
+      # Claude Code runs a status line only from the `statusLine` settings key
+      # and reads no statuslines/ folder, so the renderer and its snippet are
+      # support files. The install never writes `statusLine` (the setting stays
+      # the user's); the snippet in conformity.json is what a user adds.
       - source: "statuslines/"
-        target: "${HARNESS_ROOT}/statuslines/"
+        target: "${HARNESS_ROOT}/.apothem/support/statuslines/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
       # output-styles is a Claude Code-native surface — the operator selects a
@@ -203,7 +207,7 @@ harnesses:
     stale-sweep: []
 
     # Per-directory filename exclusions. The package __init__ is import
-    # machinery with no on-disk role at the harness root; the renderer
+    # machinery with no on-disk role in the support subtree; the renderer
     # (`render.py`, standalone stdlib script) and its statusline config
     # snippet (`conformity.json`, whose command points at the installed
     # renderer via the `${HARNESS_ROOT}` token) propagate alongside the

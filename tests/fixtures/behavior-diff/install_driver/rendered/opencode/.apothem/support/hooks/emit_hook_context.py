@@ -126,7 +126,11 @@ _BASH_GIT_TRIGGERS: Final[tuple[str, ...]] = (
 # and inter-token whitespace is matched flexibly (one or more spaces/tabs).
 # The trigger's own trailing token is boundary-anchored too, so ``git branch``
 # still fires on ``git branch feature`` (a branch-CREATE) — the reminder's
-# intended target — as it did before.
+# intended target — as it did before. The Bash guard applies these only to a
+# statement whose command word is ``git`` and never to a heredoc body that does
+# not feed a git command (``_git_write_text``), so the words inside an
+# ``echo "... git commit ..."`` argument or a file written with a heredoc are
+# data, not a git write.
 _BASH_GIT_TRIGGER_RES: Final[tuple[re.Pattern[str], ...]] = tuple(
     re.compile(
         r"(?:^|[\s;&|(){}`])"
@@ -395,7 +399,7 @@ def should_suppress_bash_hook(
     command = tool_input.get("command")
     if not isinstance(command, str):
         return True
-    return not _command_has_git_trigger(command)
+    return not _git_write_text(command)
 
 
 def _context_basename(context_file: str) -> str:
@@ -593,27 +597,43 @@ def classify_plan_target(
     return PLAN_ALLOW
 
 
-def _strip_heredoc_bodies(command: str) -> str:
-    """Drop heredoc bodies, keeping each opener line (which holds its redirect).
+def _split_heredocs(command: str) -> tuple[str, list[tuple[str, str]]]:
+    """Split *command* into its shell text and its heredocs.
 
-    A heredoc body is data, not shell: a redirect-looking token inside an
-    embedded script is not a write, and classifying each such token cost a path
-    resolution.
+    Returns the command with every heredoc body (and terminator line) removed,
+    and one ``(opener line, body)`` pair per heredoc. A heredoc body is data,
+    not shell: a redirect-looking token inside an embedded script is not a
+    write (classifying each one cost a path resolution), and words inside a
+    file written with a heredoc are not a command.
     """
     kept: list[str] = []
+    heredocs: list[tuple[str, str]] = []
+    body: list[str] = []
+    opener = ""
     terminator: str | None = None
     strip_tabs = False
     for line in command.split("\n"):
         if terminator is not None:
             if (line.lstrip("\t") if strip_tabs else line).strip() == terminator:
+                heredocs.append((opener, "\n".join(body)))
                 terminator = None
+            else:
+                body.append(line)
             continue
         kept.append(line)
         match = _HEREDOC_START_RE.search(line)
         if match:
+            opener, body = line, []
             terminator = match.group(3)
             strip_tabs = match.group(1) == "-"
-    return "\n".join(kept)
+    if terminator is not None:
+        heredocs.append((opener, "\n".join(body)))
+    return "\n".join(kept), heredocs
+
+
+def _strip_heredoc_bodies(command: str) -> str:
+    """Drop heredoc bodies, keeping each opener line (which holds its redirect)."""
+    return _split_heredocs(command)[0]
 
 
 def _statement_tokens(statement: str) -> list[str]:
@@ -634,6 +654,241 @@ def _command_word(tokens: list[str]) -> int:
     ):
         index += 1
     return index
+
+
+_GIT_PROGRAMS: Final[frozenset[str]] = frozenset({"git", "git.exe"})
+#: Reserved words and grouping tokens that can stand before a command word.
+_SHELL_LEAD_WORDS: Final[frozenset[str]] = frozenset(
+    {"!", "{", "if", "then", "do", "else", "elif", "while", "until", "time"}
+)
+#: Shells whose ``-c`` script runs as commands (``eval`` runs its arguments).
+_SHELL_PROGRAMS: Final[frozenset[str]] = frozenset({"bash", "sh", "zsh", "dash", "ksh"})
+#: One step of the statement splitter: a run of ordinary characters, or one
+#: character that can change the quoting or end a statement.
+_SHELL_CHUNK_RE: Final[re.Pattern[str]] = re.compile(
+    r"[^'\"\\$`()\n;|&#]+|.", re.DOTALL
+)
+
+
+def _shell_statements(text: str) -> list[str]:
+    """Split shell *text* into simple statements, honouring quotes.
+
+    A statement ends at an unquoted newline, ``;``, ``|``, ``||``, ``&&`` or
+    ``&``. A subshell ``( )``, a command substitution ``$( )`` or a backtick
+    pair opens new statements (a substitution also inside double quotes), so
+    ``(git commit ...)`` and ``echo "$(git commit ...)"`` yield the git command
+    as a statement of its own. Quoted text stays in its statement, so a message
+    that spans lines is one argument and ``echo "(git commit)"`` is one
+    ``echo``. An unquoted ``#`` that starts a word drops the rest of the line.
+    """
+    statements: list[str] = []
+    current: list[str] = []
+    stack: list[tuple[str, str]] = []
+    quote = ""
+    pos = 0
+    end = len(text)
+
+    def flush() -> None:
+        piece = "".join(current).strip()
+        if piece:
+            statements.append(piece)
+        current.clear()
+
+    while pos < end:
+        match = _SHELL_CHUNK_RE.match(text, pos)
+        if match is None:  # pragma: no cover - the pattern matches any character
+            break
+        chunk = match.group()
+        pos = match.end()
+        if quote == "'":
+            current.append(chunk)
+            quote = "" if chunk == "'" else quote
+        elif chunk == "\\":
+            current.append(text[pos - 1 : pos + 1])
+            pos += 1
+        elif (
+            chunk == "$"
+            and text.startswith("(", pos)
+            and not text.startswith("((", pos)
+        ):
+            flush()
+            stack.append(("(", quote))
+            quote = ""
+            pos += 1
+        elif chunk == "`":
+            flush()
+            if stack and stack[-1][0] == "`" and not quote:
+                quote = stack.pop()[1]
+            else:
+                stack.append(("`", quote))
+                quote = ""
+        elif quote == '"':
+            current.append(chunk)
+            quote = "" if chunk == '"' else quote
+        elif chunk in ("'", '"'):
+            quote = chunk
+            current.append(chunk)
+        elif chunk == "(":
+            flush()
+            stack.append(("(", ""))
+        elif chunk == ")":
+            flush()
+            if stack and stack[-1][0] == "(":
+                quote = stack.pop()[1]
+        elif chunk == "#" and (not current or current[-1][-1:].isspace()):
+            newline = text.find("\n", pos)
+            pos = end if newline < 0 else newline
+        elif chunk == "&" and (
+            (current and current[-1][-1:] in (">", "<")) or text.startswith(">", pos)
+        ):
+            current.append(chunk)  # ``2>&1`` and ``&>file`` are redirects
+        elif chunk in ("\n", ";", "|", "&"):
+            flush()
+        else:
+            current.append(chunk)
+    flush()
+    return statements
+
+
+def _unquote(token: str) -> str:
+    """*token* without one pair of matching surrounding quotes."""
+    if len(token) >= 2 and token[0] == token[-1] and token[0] in "'\"":
+        return token[1:-1]
+    return token
+
+
+def _program_name(token: str) -> str:
+    """The lower-cased file name of a command word (``/usr/bin/git`` is ``git``)."""
+    return _unquote(token).replace("\\", "/").rsplit("/", 1)[-1].lower()
+
+
+def _lead_command_word(tokens: list[str]) -> int:
+    """Index of the command word past reserved words, prefixes and assignments."""
+    index = 0
+    while index < len(tokens) and (
+        tokens[index] in _SHELL_LEAD_WORDS
+        or tokens[index] in _COMMAND_PREFIXES
+        or ("=" in tokens[index] and not tokens[index].startswith(("-", "'", '"')))
+    ):
+        index += 1
+    return index
+
+
+def _inline_script(program: str, args: list[str]) -> str:
+    """The script ``bash -c '<script>'`` or ``eval <words>`` runs, or ``""``."""
+    if program == "eval":
+        return " ".join(_unquote(arg) for arg in args)
+    for index, arg in enumerate(args[:-1]):
+        if arg.startswith("-") and not arg.startswith("--") and "c" in arg:
+            return _unquote(args[index + 1])
+    return ""
+
+
+def _git_write_statements(text: str, depth: int = 0) -> list[list[str]]:
+    """The tokens, from ``git`` on, of every git-write statement in *text*.
+
+    The statement's command word, past reserved words (``if`` ``then`` ``do``
+    ``!`` ``{``), wrapper prefixes and ``VAR=value`` assignments, must be
+    ``git`` itself, so the words ``git commit`` inside another command's
+    argument (``echo "... git commit ..."``) are not a git write. The script a
+    ``bash -c`` or ``eval`` runs is read the same way.
+    """
+    found: list[list[str]] = []
+    for statement in _shell_statements(text):
+        tokens = _statement_tokens(statement)
+        word = _lead_command_word(tokens)
+        if word >= len(tokens):
+            continue
+        program = _program_name(tokens[word])
+        if program in _GIT_PROGRAMS:
+            if _command_has_git_trigger(" ".join(tokens[word:])):
+                found.append(tokens[word:])
+        elif depth < 2 and (program == "eval" or program in _SHELL_PROGRAMS):
+            script = _inline_script(program, tokens[word + 1 :])
+            if script:
+                found.extend(_git_write_statements(script, depth + 1))
+    return found
+
+
+def _normal_path(token: str) -> str:
+    """*token* as a comparable path: unquoted, forward slashes, no ``./``."""
+    path = _unquote(token).replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
+def _commit_message_files(statements: list[list[str]]) -> set[str]:
+    """Files a ``git commit -F <file>`` or ``--file=<file>`` reads its message from."""
+    files: set[str] = set()
+    for tokens in statements:
+        if "commit" not in tokens:
+            continue
+        for index, token in enumerate(tokens):
+            value = ""
+            if token in ("-F", "--file") and index + 1 < len(tokens):
+                value = tokens[index + 1]
+            elif token.startswith("--file="):
+                value = token[len("--file=") :]
+            elif token.startswith("-F") and len(token) > 2:
+                value = token[2:]
+            if value and _unquote(value) != "-":
+                files.add(_normal_path(value))
+    return files
+
+
+def _writes_message_file(text: str, files: set[str]) -> bool:
+    """True when shell *text* writes one of *files* (a redirect or ``tee``)."""
+    if not files:
+        return False
+    if any(_normal_path(m.group(1)) in files for m in _REDIRECT_RE.finditer(text)):
+        return True
+    for statement in _shell_statements(text):
+        tokens = _statement_tokens(statement)
+        word = _lead_command_word(tokens)
+        if (
+            word < len(tokens)
+            and _program_name(tokens[word]) == "tee"
+            and any(_normal_path(arg) in files for arg in tokens[word + 1 :])
+        ):
+            return True
+    return False
+
+
+def _git_write_text(command: str) -> str:
+    """The text the git-write scans read; empty when *command* runs no git write.
+
+    That text is the git-write statements' own words, never the rest of the
+    line, so ``echo '<trailer>' && git commit -m ok`` is clean. A heredoc body
+    is data and is kept only when it feeds the commit: its opener line is itself
+    a git write (``git commit -F - <<EOF`` or ``git commit -m "$(cat <<'EOF'``),
+    or the opener writes the file a ``git commit -F <file>`` in the same command
+    reads. A statement that writes that file (``printf ... > msg.txt``) is kept
+    the same way. Any other body (a file written with ``cat > notes.txt <<EOF``)
+    is dropped, so text inside it can neither trigger the scans nor be reported
+    by them. A message file written by an earlier, separate command is not
+    visible to this check.
+    """
+    if "git" not in command.lower():
+        return ""
+    shell_text, heredocs = _split_heredocs(command)
+    statements = _git_write_statements(shell_text)
+    if not statements:
+        return ""
+    files = _commit_message_files(statements)
+    kept = [" ".join(tokens) for tokens in statements]
+    if files:
+        kept.extend(
+            statement
+            for statement in _shell_statements(shell_text)
+            if _writes_message_file(statement, files)
+        )
+    kept.extend(
+        body
+        for opener, body in heredocs
+        if _git_write_statements(opener) or _writes_message_file(opener, files)
+    )
+    return "\n".join(kept)
 
 
 def _posix_write_operands(name: str, args: list[str]) -> list[str]:
@@ -971,7 +1226,8 @@ def guard_values(
             "primitives": ", ".join(found[:3]),
         }
     if basename == "pretooluse-bash.md":
-        findings = _git_write_findings(text) if _command_has_git_trigger(text) else []
+        git_text = _git_write_text(text)
+        findings = _git_write_findings(git_text) if git_text else []
         return {"findings": "; ".join(findings)} if findings else None
     return {}
 

@@ -30,7 +30,7 @@ skill yang dipanggil pengguna, dan berkas pendukung di bawah
 Apothem, secara default `~/.codex/.apothem/`, berisi `contexts/`, `learning/`,
 `memory/`, dan `plans/`.
 
-**Interpreter hook.** Sebelum menulis apa pun, pemasangan me-resolve interpreter CPython 3.10+. Di Windows, entri `commandWindows` pada setiap hook di `hooks.json` menjalankan path absolut interpreter tersebut, bukan peluncur `py -3`; entri `command` POSIX tetap menggunakan `python3`. Jalankan ulang `apothem update --harness codex` setelah interpreter dipindahkan atau dihapus. Jika tidak ada CPython 3.10+ yang ditemukan, pemasangan berhenti sebelum menulis berkas apa pun.
+**Interpreter hook.** Sebelum menulis apa pun, pemasangan me-resolve interpreter CPython 3.10+. Setiap hook di `hooks.json` menjalankan interpreter tersebut lewat path absolutnya: entri `command` di macOS dan Linux, bukan `python3` mana pun yang pertama ada di PATH tempat Codex berjalan, dan entri `commandWindows` di Windows, bukan peluncur `py -3`. Jalankan ulang `apothem update --harness codex` setelah interpreter dipindahkan atau dihapus. Jika tidak ada CPython 3.10+ yang ditemukan, pemasangan berhenti sebelum menulis berkas apa pun.
 
 Blok Apothem di `AGENTS.md` diakhiri dengan bagian berkas pendukung Apothem
 yang menyebutkan direktori absolut tempat setiap kutipan bergaya repositori

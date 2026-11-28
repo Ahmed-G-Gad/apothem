@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Manejadores de eventos de herramientas que se disparan en SessionStart, PreToolUse, PostToolUse y Stop, y cargan contextos de mensaje que imponen el aislamiento de git y la disciplina de planes, con un contrato de ejecución probado y estado por usuario."
 machineTranslated: true
-sourceHash: "e510ec34e7c5cded"
+sourceHash: "52136207e806bf6d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,7 +24,7 @@ SessionStart y PostToolUse) y en el archivo de hooks del proyecto de Cursor
 | SessionStart | 30 segundos | Leer la memoria, comprobar el estado del plan, informar de la disponibilidad; después de una compactación, entregar el contexto de recuperación; señalar una base de conocimiento que ha cambiado desde su línea base |
 | PreCompact | 30 segundos | Verificar que el estado se ha externalizado antes de la compactación (Codex, Qwen Code; no se registra en Claude Code) |
 | PostCompact | 30 segundos | Restaurar el estado de trabajo después de la compactación (Codex, Qwen Code; no se registra en Claude Code) |
-| Stop | 60 segundos | Protocolo de fin de sesión, opcional |
+| Stop | 60 segundos | Protocolo de fin de sesión, opcional; mientras está desactivado, el hook del plugin responde sin iniciar Python y el despachador de la instalación del motor responde sin cargar el manejador |
 | PostToolUse | 10 segundos | Aviso de tamaño del contexto: guardar el estado en la primera marca, y en la segunda se informa al operador de que la sesión es larga; como máximo dos veces por ciclo de compactación; se ejecuta en segundo plano en Claude Code |
 | PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 segundos | Aislamiento de artefactos de git, localidad de los planes, protección contra la evaluación dinámica |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 segundos | Aislamiento de referencias a planes, encabezado de autoría, localidad de los planes, protecciones de dependencias y de evaluación dinámica |
@@ -43,13 +43,7 @@ Claude Code ejecuta cada hook como
 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`,
 en la shell de hooks predeterminada de Claude Code (`sh` en macOS y Linux, Git
 Bash en Windows); el bootstrap localiza un intérprete de Python 3.10+ y ejecuta
-el despachador incluido. Guarda en caché el intérprete que encontró en
-`interpreter-path` (`interpreter-path-ps1` para `bootstrap.ps1`) bajo el
-directorio de estado de los hooks (más abajo) y lo reutiliza mientras el
-intérprete siga existiendo, de modo que la búsqueda en el PATH se ejecuta una
-vez y no antes de cada llamada a una herramienta; borra el archivo de caché para
-forzar una nueva búsqueda. Solo se respetan un directorio de estado absoluto y
-una ruta en caché absoluta.
+el despachador incluido. Guarda en caché el intérprete que encontró en `interpreter-path` bajo el directorio de estado de los hooks (más abajo) y lo reutiliza mientras ese programa siga existiendo, se llame `python` (o `python3`, `python3.12`, etc.) y ni él ni la carpeta que lo contiene sean más recientes que el archivo de caché, de modo que la búsqueda en el PATH se ejecuta una vez y no antes de cada llamada a una herramienta. Una actualización que reemplaza o vuelve a enlazar el programa en su carpeta provoca una nueva búsqueda; un cambio más adelante en una cadena de enlaces, como uno hecho con `update-alternatives`, no. Borra el archivo de caché para forzar una nueva búsqueda. Solo se respetan un directorio de estado absoluto y una ruta en caché absoluta.
 
 Cada comando de hook inicia Python con `-E -s`, incluidos el bootstrap del
 plugin y su sondeo del intérprete. `-E` hace que Python ignore `PYTHONPATH` y

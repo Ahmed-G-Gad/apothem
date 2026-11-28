@@ -2,7 +2,7 @@
 title: "بوابة المطابقة"
 description: "شغّل بوابة المطابقة في Apothem للتحقّق من سلامة المنظومة."
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -561,6 +561,7 @@ PYTHONPATH=src python -m apothem.conformity.gate src/apothem/rules/my-rule.md
 <bdi>stdin</bdi> ويُشغِّل سلسلة المطابِقات الخاصة بكل عملية كتابة على عملية الكتابة
 المعلّقة. هذا هو الشكل الذي يستدعيه خطّاف <bdi>`PreToolUse`</bdi> المنشور؛ ونادرًا ما
 تستدعيه يدويًا.
+ويُجيب بصيغة الخطّاف التي يقرؤها <bdi>Claude Code</bdi>: <bdi>`{}`</bdi> حين لا يجد شيئًا، وإلا سطرًا لكل نتيجة في <bdi>`hookSpecificOutput.additionalContext`</bdi> يقرؤه النموذج، إضافةً إلى <bdi>`systemMessage`</bdi> من سطر واحد لك، وتمضي عملية الكتابة. ومع <bdi>`--strict`</bdi> (أو <bdi>`APOTHEM_CONFORMITY_STRICT=1`</bdi>) تخرج النتيجة بدلًا من ذلك بالرمز <bdi>`2`</bdi> مع الأسطر نفسها على <bdi>stderr</bdi>، مما يمنع الكتابة. أضِف <bdi>`--json`</bdi> لطباعة التقرير الكامل بصيغة <bdi>JSON</bdi> بدلًا من إجابة الخطّاف.
 
 وضع الخطّاف **مقصور على مجموعة من الأدلة**. لا يُشغِّل سلسلة المطابِقات إلا على عمليات
 الكتابة التي يقع هدفها تحت أحدها؛ وعملية الكتابة الواقعة خارج كل النطاقات تنتهي فورًا

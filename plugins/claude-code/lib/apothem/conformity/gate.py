@@ -8,15 +8,18 @@ surface the harness invokes per `PreToolUse` Write/Edit hook. The
 orchestrator reads the tool-input JSON from stdin, extracts the content
 and target path, runs every grep's `check()` callable in sequence, and
 aggregates findings into a single structured report. The gate is
-advisory by default: it emits the consolidated report plus a per-finding
-summary (so findings are never silent) and exits zero, letting the write
-proceed. Strict mode is opt-in — with the ``--strict`` flag or a truthy
+advisory by default: run as a hook it answers with the hook envelope, the
+per-finding summary in ``hookSpecificOutput.additionalContext`` (so the model
+reads the findings; Claude Code drops a hook's stderr when it exits zero), and
+exits zero, letting the write proceed; ``--json`` prints the machine report
+instead. Strict mode is opt-in — with the ``--strict`` flag or a truthy
 ``APOTHEM_CONFORMITY_STRICT`` environment variable, a non-empty findings
-list exits non-zero so the harness or CI blocks the action.
+list exits non-zero, with the summary on stderr, so the harness or CI blocks
+the action.
 
 Performance budget. The hook's wall-clock ceiling is the 10s PreToolUse
 limit per `rules/performance-discipline.md` §1, less the
-PowerShell bootstrap stub's ~1500ms and the interpreter-locator's
+Windows (Git Bash) bootstrap stub's ~1500ms and the interpreter-locator's
 ~200ms; the cumulative grep budget is ~8300ms. Per-grep budget is the
 ``PER_GREP_BUDGET_SECONDS`` constant (~520ms), applied across the registered
 per-Write greps (``len(GREP_MODULES)``) so the figure tracks the live registry
@@ -32,6 +35,80 @@ staged-diff check.
 
 from __future__ import annotations
 
+import os
+import sys
+
+# Hook fast path. The engine install runs ``gate.py --hook`` beside the
+# dispatcher on every Write and Edit, but by default it checks only writes under
+# the harness roots (``~/.claude``, ``~/.codex``). Importing the matchers and
+# the modules below costs a few hundred milliseconds, paid on every project-file
+# write for no output. So, run as a hook, the gate reads the payload with the
+# standard library only and answers a write that is outside every scope before
+# anything else loads. The test is a case-folded prefix test, at least as wide as
+# the full scope check, so a write it cannot place falls through to that check
+# with the payload it already read (``_HOOK_STDIN``). Imports below this block
+# are deliberate (``E402`` is waived for this file in ``pyproject.toml``).
+_HOOK_STDIN: str | None = None
+_HOOK_TRUTHY: frozenset[str] = frozenset({"1", "true", "yes", "on"})
+
+
+def _hook_scope_roots() -> list[str]:
+    """Return the conformity scopes as normalized absolute folder names.
+
+    Mirrors :func:`_resolve_scopes` with ``os.path`` (``pathlib`` costs more to
+    import than the rest of this check).
+    """
+    override = os.environ.get("APOTHEM_CONFORMITY_SCOPE")
+    if override:
+        roots = [os.path.expanduser(override)]  # noqa: PTH111
+    else:
+        home = os.path.expanduser("~")  # noqa: PTH111
+        codex_home = os.environ.get("CODEX_HOME")
+        codex = (
+            os.path.abspath(codex_home)  # noqa: PTH100
+            if codex_home
+            else os.path.join(home, ".codex")  # noqa: PTH118
+        )
+        roots = [os.path.join(home, ".claude"), codex]  # noqa: PTH118
+    return [os.path.normcase(os.path.realpath(root)) for root in roots]
+
+
+def _hook_fast_path() -> str | None:
+    """Answer an out-of-scope or disabled hook run; else return the stdin read.
+
+    Exits the process (status 0) when the hooks kill switch is on, printing
+    nothing, or when the write target is outside every scope, printing ``{}``.
+    Returns the payload text for the full gate in every other case, including a
+    payload it cannot parse, so the full gate decides exactly as before.
+    """
+    if os.environ.get("APOTHEM_HOOKS_DISABLE", "").strip().lower() in _HOOK_TRUTHY:
+        sys.exit(0)
+    raw = sys.stdin.buffer.read().decode("utf-8-sig", errors="replace")
+    import json as _json
+
+    try:
+        file_path = _json.loads(raw)["tool_input"]["file_path"]
+    except (ValueError, TypeError, KeyError):
+        return raw
+    if not isinstance(file_path, str) or not file_path:
+        return raw
+    try:
+        expanded = os.path.expanduser(file_path)  # noqa: PTH111
+        target = os.path.normcase(os.path.realpath(expanded))
+        roots = _hook_scope_roots()
+    except (OSError, ValueError):
+        return raw
+    for root in roots:
+        if target == root or target.startswith(root.rstrip(os.sep) + os.sep):
+            return raw
+    sys.stdout.write("{}\n")
+    sys.stdout.flush()
+    sys.exit(0)
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--hook"]:
+    _HOOK_STDIN = _hook_fast_path()
+
 import argparse
 import concurrent.futures
 import contextlib
@@ -39,9 +116,7 @@ import functools
 import importlib.util
 import json
 import ntpath
-import os
 import subprocess
-import sys
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -419,6 +494,13 @@ LIST_FLAG: Final[str] = "--list"
 ALL_FLAG: Final[str] = "--all"
 ALL_PERWRITE_FLAG: Final[str] = "--all-perwrite"
 HOOK_FLAG: Final[str] = "--hook"
+JSON_FLAG: Final[str] = "--json"
+
+#: Ceiling on the findings text a hook run hands the model. Claude Code caps
+#: ``additionalContext`` at 10,000 characters and replaces a longer one with a
+#: file path and a short preview; the gate stays well inside that.
+HOOK_CONTEXT_MAX_CHARS: Final[int] = 4000
+_MORE_FINDINGS: Final[str] = "  ... and {count} more finding line(s)"
 STRICT_FLAG: Final[str] = "--strict"
 PROG: Final[str] = "conformity-gate"
 STRICT_ENV: Final[str] = "APOTHEM_CONFORMITY_STRICT"
@@ -901,8 +983,12 @@ _POSITION_KEYS: Final[frozenset[str]] = frozenset(
 
 
 def _read_tool_input_from_stdin() -> tuple[str, Path | None, str | None]:
-    """Parse the harness tool-input JSON; extract post / path / pre."""
-    raw = sys.stdin.read()
+    """Parse the harness tool-input JSON; extract post / path / pre.
+
+    Reads the payload the hook fast path already took from stdin when it ran,
+    else stdin itself.
+    """
+    raw = _HOOK_STDIN if _HOOK_STDIN is not None else sys.stdin.read()
     if not raw.strip():
         return "", None, None
     try:
@@ -1615,13 +1701,17 @@ def _run_all_perwrite(root: Path) -> tuple[bool, str]:
     return passed, json.dumps(payload, indent=2)
 
 
-def _silent_pass(path: Path | None) -> int:
-    """Emit a silent pass-through report to stdout; return EXIT_PASS.
+def _silent_pass(path: Path | None, *, as_json: bool) -> int:
+    """Answer a hook run that skips the matcher chain; return EXIT_PASS.
 
     Shared by the hook-mode short-circuits (out-of-scope target,
     per-project harness runtime-state target) so the matcher chain is
-    skipped without blocking the write.
+    skipped without blocking the write. A hook gets an empty envelope (``{}``);
+    ``--json`` gets the empty machine report.
     """
+    if not as_json:
+        print("{}")
+        return EXIT_PASS
     report = OrchestratorReport(
         passed=True,
         path=str(path) if path else None,
@@ -1633,15 +1723,69 @@ def _silent_pass(path: Path | None) -> int:
     return EXIT_PASS
 
 
-def _findings_summary(report: OrchestratorReport, *, strict: bool) -> str:
-    """Build the human-readable findings summary for the hook's stderr surface.
+def _bounded_lines(lines: list[str], limit: int) -> str:
+    """Join *lines* within *limit* characters, naming how many were left out.
 
-    The harness shows a ``PreToolUse`` hook's stderr to the operator; the JSON
-    report on stdout is machine-facing. This summary surfaces the findings so
-    they are never silent. In advisory mode (the default) the write proceeds
-    and the summary points the operator at the fix plus the ``--strict`` opt-in;
-    in strict mode the summary names the block reason. One line per finding;
-    the matcher name plus its issue and detail are surfaced so it is actionable.
+    Each line is kept only when it fits with room for the closing note that
+    would follow it, so the note always fits too; a first line longer than the
+    whole limit is cut.
+    """
+    kept: list[str] = []
+    used = 0
+    for index, line in enumerate(lines):
+        after = len(lines) - index - 1
+        reserve = len(_MORE_FINDINGS.format(count=after)) + 1 if after else 0
+        if kept and used + len(line) + 1 + reserve > limit:
+            kept.append(_MORE_FINDINGS.format(count=len(lines) - index))
+            break
+        kept.append(line)
+        used += len(line) + 1
+    return "\n".join(kept)[:limit]
+
+
+def _hook_answer(report: OrchestratorReport, *, strict: bool) -> int:
+    """Print the hook's answer for *report* and return the exit code.
+
+    Claude Code reads a ``PreToolUse`` hook's stdout as a JSON envelope and
+    drops the stderr of a hook that exits 0. So an advisory finding goes on
+    stdout as ``hookSpecificOutput.additionalContext`` (what the model reads),
+    with a one-line ``systemMessage`` for the operator, and the write proceeds.
+    A pass prints ``{}``. Under strict mode a finding exits non-zero with the
+    summary on stderr, the channel Claude Code shows for a blocking exit.
+    """
+    if report.passed:
+        print("{}")
+        return EXIT_PASS
+    summary = _findings_summary(report, strict=strict)
+    if strict:
+        sys.stderr.write(summary + "\n")
+        return _gate_exit(report.passed, strict=strict)
+    target = report.path or "the proposed content"
+    envelope = {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "additionalContext": _bounded_lines(
+                summary.splitlines(), HOOK_CONTEXT_MAX_CHARS
+            ),
+        },
+        "systemMessage": (
+            f"Apothem conformity check: {report.fail_count} matcher(s) flagged "
+            f"{target} (advisory; the write proceeds)."
+        ),
+    }
+    print(json.dumps(envelope, ensure_ascii=False))
+    return EXIT_PASS
+
+
+def _findings_summary(report: OrchestratorReport, *, strict: bool) -> str:
+    """Build the human-readable findings summary a hook run reports.
+
+    In advisory mode (the default) the hook prints it as the envelope's
+    ``additionalContext`` (:func:`_hook_answer`), so the model reads it, and the
+    write proceeds; the summary points at the fix plus the ``--strict`` opt-in.
+    In strict mode it goes on stderr and names the block reason. A ``--json`` run
+    writes it to stderr beside the machine report. One line per finding; the
+    matcher name plus its issue and detail are surfaced so it is actionable.
     """
     target = report.path or "<stdin>"
     if strict:
@@ -1713,6 +1857,12 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help="run one validator: a per-write matcher over a file or stdin, or a "
         "standalone validator over a root directory",
+    )
+    parser.add_argument(
+        JSON_FLAG,
+        dest="json",
+        action="store_true",
+        help=f"with {HOOK_FLAG}: print the machine report instead of the hook envelope",
     )
     parser.add_argument(
         STRICT_FLAG,
@@ -1801,6 +1951,40 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_INTERRUPTED
 
 
+def _read_hook_input(*, as_json: bool) -> tuple[str, Path, str | None] | int:
+    """Read a hook payload: the write to check, or the exit code of a skip.
+
+    Returns ``(content, path, pre_content)`` for a write the matchers check, or
+    an exit code once the run has answered: the kill switch is on, or the
+    target is missing, outside every scope, or harness runtime state.
+    """
+    if _hooks_disabled():
+        return EXIT_PASS
+    # Harness-dispatched hook mode: parse tool-input JSON from stdin.
+    content, path, pre_content = _read_tool_input_from_stdin()
+    # No resolvable target path: an empty or malformed payload (no
+    # `tool_input.file_path`) carries no write to gate. Fail open rather
+    # than run matchers against a path-less body — a hook invocation we
+    # cannot attribute to a file is not a write the gate should block.
+    if path is None:
+        return _silent_pass(None, as_json=as_json)
+    scopes = _resolve_scopes()
+    # Scope-aware short-circuit: when the write target lives outside the
+    # configured conformity scope, return a silent pass-through report
+    # so the matchers do not block writes against unrelated workspaces.
+    if not _path_in_any_scope(path, scopes):
+        return _silent_pass(path, as_json=as_json)
+    # Harness runtime-state short-circuit: the harness's own ``projects/``
+    # (per-project state incl. project memory) and ``memory/`` (global
+    # memory) subtrees are operator/harness-owned state, not apothem-managed
+    # config. Skip the matcher chain so the operator's memory writes ---
+    # provenance-less and frontmatter-less by the auto-memory convention ---
+    # are not fail-closed.
+    if _is_harness_state_path(path, scopes):
+        return _silent_pass(path, as_json=as_json)
+    return content, path, pre_content
+
+
 def _dispatch(
     parser: argparse.ArgumentParser, args: argparse.Namespace, *, strict: bool
 ) -> int:
@@ -1815,6 +1999,8 @@ def _dispatch(
         parser.error(f"{STDIN_FLAG} applies only to a file check")
     if args.hook and args.target is not None:
         parser.error(f"{HOOK_FLAG} reads its payload from stdin; drop the path")
+    if args.json and not args.hook:
+        parser.error(f"{JSON_FLAG} applies only to {HOOK_FLAG}")
     if args.list:
         if args.target is not None:
             parser.error(f"{LIST_FLAG} takes no path")
@@ -1856,31 +2042,12 @@ def _dispatch(
             return _gate_exit(passed, strict=strict)
         only = canonical
     pre_content: str | None = None
-    if args.hook and _hooks_disabled():
-        return EXIT_PASS
+    path: Path | None
     if args.hook:
-        # Harness-dispatched hook mode: parse tool-input JSON from stdin.
-        content, path, pre_content = _read_tool_input_from_stdin()
-        # No resolvable target path: an empty or malformed payload (no
-        # `tool_input.file_path`) carries no write to gate. Fail open rather
-        # than run matchers against a path-less body — a hook invocation we
-        # cannot attribute to a file is not a write the gate should block.
-        if path is None:
-            return _silent_pass(None)
-        scopes = _resolve_scopes()
-        # Scope-aware short-circuit: when the write target lives outside the
-        # configured conformity scope, return a silent pass-through report
-        # so the matchers do not block writes against unrelated workspaces.
-        if not _path_in_any_scope(path, scopes):
-            return _silent_pass(path)
-        # Harness runtime-state short-circuit: the harness's own ``projects/``
-        # (per-project state incl. project memory) and ``memory/`` (global
-        # memory) subtrees are operator/harness-owned state, not apothem-managed
-        # config. Skip the matcher chain so the operator's memory writes ---
-        # provenance-less and frontmatter-less by the auto-memory convention ---
-        # are not fail-closed.
-        if _is_harness_state_path(path, scopes):
-            return _silent_pass(path)
+        hook_input = _read_hook_input(as_json=args.json)
+        if isinstance(hook_input, int):
+            return hook_input
+        content, path, pre_content = hook_input
     else:
         args.path = args.target
         content, path = read_path_arguments(parser, args)
@@ -1894,11 +2061,12 @@ def _dispatch(
         # strict findings-block code EXIT_FAIL (2).
         sys.stderr.write(f"{exc}\n")
         return EXIT_USAGE
+    if args.hook and not args.json:
+        return _hook_answer(report, strict=strict)
     print(report.to_json())
     if not report.passed:
-        # Surface the findings on stderr so they are never silent. The harness
-        # shows a PreToolUse hook's stderr to the operator; in advisory mode the
-        # write proceeds, in strict mode the non-zero exit blocks it.
+        # A file check or a ``--json`` run prints the machine report on stdout;
+        # the readable findings go to stderr beside it so they are never silent.
         sys.stderr.write(_findings_summary(report, strict=strict) + "\n")
     return _gate_exit(report.passed, strict=strict)
 

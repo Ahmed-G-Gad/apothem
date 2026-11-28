@@ -20,22 +20,37 @@ Code's native discovery tree. Markdown agents, rules, skills, output styles,
 and settings are installed in their native locations; command prompts are
 converted into skills so reusable workflows stay visible through the current
 Claude Code skill surface. The statusline renderer is copied to
-`~/.claude/statuslines/` but not wired: Claude Code reads its status line from
-the `statusLine` setting, which the adapter leaves unset. To turn it on, add a
-`statusLine` entry of `"type": "command"` that runs
-`~/.claude/statuslines/render.py` to `settings.json`. The snippet's commands
-start Python with `-E -s`, as the hooks do. No install or update changes
-`statusLine`, so if you copied an earlier snippet's command, which had no
-`-E -s`, add `-E -s` after the interpreter yourself. Its `commandWindows`
-value runs on Windows and names the interpreter unquoted. When
-the interpreter path contains a space, the install writes its Windows 8.3 short
-form in that value when the volume has one. The hook entries in `settings.json`
-keep the full path.
+`~/.claude/.apothem/support/statuslines/` but not wired: Claude Code reads its
+status line only from the `statusLine` setting, which the adapter never writes.
+To turn it on, copy the `statusLine` value from
+`~/.claude/.apothem/support/statuslines/conformity.json` into `settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+The copied file already names your interpreter and home folder. Its command
+starts Python with `-E -s`, as the hooks do, and names the interpreter unquoted;
+when the interpreter path contains a space, the install writes its Windows 8.3
+short form there when the volume has one. The hook entries in `settings.json`
+keep the full path. No install or update changes `statusLine`, so if you copied
+an earlier snippet's command, which had no `-E -s`, add `-E -s` after the
+interpreter yourself. Earlier releases
+copied the renderer to `~/.claude/statuslines/`: an update removes those
+copies when they are unchanged and your `statusLine` no longer runs them, and
+otherwise names each one it kept, so point your `statusLine` at the new path.
+The update reads only `~/.claude/settings.json` for this: if a project, local
+or managed settings file runs the old renderer, point that command at the new
+path too. The update says so when it removes the renderer.
 
 **Files written:** `settings.json`, the Apothem block in `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/`, and the `.apothem/support/` support subtree
+`output-styles/`, and the `.apothem/support/` support subtree
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
-`.apothem/support/schemas/`, `.apothem/support/templates/`) under `~/.claude/`.
+`.apothem/support/schemas/`, `.apothem/support/templates/`,
+`.apothem/support/statuslines/`) under `~/.claude/`.
 The install also creates the Apothem data folder, `~/.claude/.apothem/` by
 default, with `contexts/`, `learning/`, `memory/` and `plans/` in it.
 Command files are converted into
@@ -327,8 +342,7 @@ entries the adapter added to `~/.claude/settings.json` (your own permission
 rules, keys, and hook handlers stay, and the file is deleted only when Apothem
 created it and nothing of yours is left). Also removes the Apothem files in
 `~/.claude/agents/`, `~/.claude/rules/`, `~/.claude/skills/`,
-`~/.claude/statuslines/`, `~/.claude/output-styles/`, and
-`~/.claude/.apothem/support/`; other files in those folders stay. Each file is
+`~/.claude/output-styles/`, and `~/.claude/.apothem/support/`; other files in those folders stay. Each file is
 backed up under `~/.apothem/backups/` before it is changed or removed.
 The installed `apothem` package and source repository are unaffected.
 

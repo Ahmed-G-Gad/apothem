@@ -218,8 +218,8 @@ def validate_python_hygiene(content_root: Path, reporter: Reporter) -> None:
 
     The approved surface is the interpreter locators
     (``find-python.{ps1,sh}``, ``find-pwsh.{ps1,sh}``) plus the
-    hook-bootstrap wrappers (``bootstrap.{ps1,sh}``). The bootstrap stubs
-    are the documented shell path that locates an interpreter and execs the
+    hook-bootstrap wrapper (``bootstrap.sh``). The bootstrap stub is the
+    documented shell path that locates an interpreter and execs the
     dispatcher; the shipped ``settings.json`` hook entries do not invoke them
     as the entry point — each entry's ``command`` is an install-resolved
     absolute CPython path (the ``${PYTHON_BIN}`` placeholder substituted at
@@ -232,7 +232,6 @@ def validate_python_hygiene(content_root: Path, reporter: Reporter) -> None:
         "find-python.sh",
         "find-pwsh.ps1",
         "find-pwsh.sh",
-        "bootstrap.ps1",
         "bootstrap.sh",
     }
     hooks_dir = content_root / "hooks"

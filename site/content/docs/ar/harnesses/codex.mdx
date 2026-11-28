@@ -31,8 +31,7 @@ apothem install --harness codex
 و<bdi>`memory/`</bdi>، و<bdi>`plans/`</bdi>.
 
 **مُفسِّر الخطّافات.** قبل أن يكتب التثبيت أي شيء، يعثر على مُفسِّر <bdi>CPython 3.10+</bdi>.
-وعلى <bdi>Windows</bdi>، تُشغِّل كل مُدخلة <bdi>`commandWindows`</bdi> في الملف <bdi>`hooks.json`</bdi> المسارَ المطلق
-لذلك المُفسِّر بدلًا من المُشغِّل <bdi>`py -3`</bdi>؛ وتُبقي مُدخلاتُ <bdi>`command`</bdi> في <bdi>POSIX</bdi> على <bdi>`python3`</bdi>.
+يُشغِّل كل خطّاف في <bdi>`hooks.json`</bdi> ذلك المُفسِّر عبر مساره المطلق: مُدخلات <bdi>`command`</bdi> على <bdi>macOS</bdi> و<bdi>Linux</bdi> بدلًا من أول <bdi>`python3`</bdi> في <bdi>PATH</bdi> الذي يعمل به <bdi>Codex</bdi>، ومُدخلات <bdi>`commandWindows`</bdi> على <bdi>Windows</bdi> بدلًا من المُشغِّل <bdi>`py -3`</bdi>.
 أعِد تشغيل <bdi>`apothem update --harness codex`</bdi> بعد نقل المُفسِّر أو إزالته.
 وإذا لم يُعثَر على <bdi>CPython 3.10+</bdi>، يتوقّف التثبيت قبل أن يكتب أي ملف.
 

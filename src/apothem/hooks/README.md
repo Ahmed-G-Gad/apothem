@@ -10,7 +10,7 @@
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-10-02 %%
 %% provenance: hooks/README.md — the hook-dispatch runtime flow %%
-%% cross-reference: src/apothem/hooks/dispatch.py (router); src/apothem/hooks/lib/bootstrap.sh + bootstrap.ps1 (stubs); src/apothem/hooks/messages/ (per-event context) %%
+%% cross-reference: src/apothem/hooks/dispatch.py (router); src/apothem/hooks/lib/bootstrap.sh (stub); src/apothem/hooks/messages/ (per-event context) %%
 flowchart TD
     Event["Harness fires a hook event<br/>PreToolUse · PostToolUse · SessionStart · Stop · PreCompact · …"]
     Stub["Entry — plugin: bash lib/bootstrap.sh (locates Python, execs the dispatcher)<br/>engine install: install-resolved interpreter on dispatch.py, exec form"]
@@ -40,7 +40,7 @@ flowchart TD
 
 | File | Purpose |
 |------|---------|
-| `bootstrap.sh` / `bootstrap.ps1` | Shell bootstrap stubs that locate an interpreter (via the locators below, cached in the hook state directory as `interpreter-path`) and `exec` the dispatcher, with `-E -s`, with every message passed to them. The Claude Code plugin's `hooks.json` runs `bootstrap.sh` through `bash`; the engine-installed `settings.json` entries instead invoke an install-resolved absolute interpreter on `dispatch.py` directly. The stubs resolve the dispatcher relative to their own location, never from the opened project. |
+| `bootstrap.sh` | Shell bootstrap stub that locates an interpreter (via the locators below, cached in the hook state directory as `interpreter-path`) and `exec`s the dispatcher, with `-E -s`, with every message passed to them. The Claude Code plugin's `hooks.json` runs `bootstrap.sh` through `bash`; the engine-installed `settings.json` entries instead invoke an install-resolved absolute interpreter on `dispatch.py` directly. The stub resolves the dispatcher relative to its own location, never from the opened project. |
 | `find-python.sh` / `find-python.ps1` | Python interpreter locators. |
 | `find-pwsh.sh` / `find-pwsh.ps1` | PowerShell interpreter locators. |
 | `events.py` | Single source of truth for the supported hook-event vocabulary. |

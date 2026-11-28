@@ -45,8 +45,8 @@ Retrieved 2026-10-03 unless marked.
 ## Status Line
 
 - Vendor surface (status line page, <https://code.claude.com/docs/en/statusline>, retrieved 2026-11-28): Claude Code runs a custom status line only from the `statusLine` settings key, in user or project settings, with `type: "command"`, `command`, and the optional `padding`, `refreshInterval` (seconds, minimum 1) and `hideVimModeIndicator`. It does not scan a `statuslines/` folder.
-- What the install does: the manifest copies `statuslines/render.py`, `statusline.md` and `conformity.json` to `~/.claude/statuslines/` (`src/apothem/lib/propagation-manifest.yaml`, the `statuslines/` entry), and the `settings.json` template carries no `statusLine` key, so the renderer runs only once the operator adds a `statusLine` entry by hand. `conformity.json` holds such an entry, but its `commandWindows` and `description` keys are not documented on the page. That folder sits at the root of the vendor's configuration folder rather than under the Apothem-owned `.apothem/support/` subtree.
-- Open: wiring the `statusLine` key and moving the folder belong to the settings-template and manifest work, which this pin does not change.
+- What the install does: the manifest copies `statuslines/render.py`, `statusline.md` and `conformity.json` to the Apothem-owned `~/.claude/.apothem/support/statuslines/` (`src/apothem/lib/propagation-manifest.yaml`, the `statuslines/` entry), and the install never writes `statusLine`: the setting stays the user's, so the renderer runs only once the user adds a `statusLine` entry by hand. `conformity.json` holds that entry with only the documented `type` and `command` keys. On update, a copy an earlier release left in `~/.claude/statuslines/` is removed only when its SHA-256 matches the install record and the user's `~/.claude/settings.json` `statusLine` does not run it; the warning names that settings file.
+- Open: none. Wiring `statusLine` stays a user choice.
 
 ## Discovery Targets
 
@@ -94,7 +94,7 @@ plugin manifest. Installing the plugin *alone* — without running
 | Hooks | Yes | The manifest `hooks` field points at the bundled `hooks.json`, wired with `${CLAUDE_PLUGIN_ROOT}`-relative dispatch — the PreToolUse/SessionStart/etc. pipeline fires from the plugin alone. |
 | Output styles | Yes | The 4 styles ship in the plugin's default `output-styles/` folder, which Claude Code scans when the manifest sets no `outputStyles` key ([plugins reference](https://code.claude.com/docs/en/plugins-reference), retrieved 2026-10-03); they are selectable from `/config` with the plugin alone. |
 | Rules | Degraded — requires `apothem install` for full reference tree | The plugin carries no rules-directory primitive; the embedded directives degrade to a SessionStart `additionalContext` pointer. The full `${HARNESS_ROOT}/rules/` reference tree lands only via the engine. |
-| Settings / statuslines / gate matchers | No — requires `apothem install` | `settings.json` (managed allow/deny gates only — see the MCP row below), `statuslines/`, and the conformity `gate.py` + `schemas/` ride beside the engine install, not the plugin package. The statusline ships as `statuslines/statusline.md`, not as a `settings.json` key. See Status Line below. |
+| Settings / statuslines / gate matchers | No — requires `apothem install` | `settings.json` (managed allow/deny gates only — see the MCP row below), `.apothem/support/statuslines/`, and the conformity `gate.py` + `schemas/` ride beside the engine install, not the plugin package. The statusline ships as a renderer plus a `statusLine` snippet under `.apothem/support/statuslines/`, not as a `settings.json` key: the install never writes `statusLine`. |
 | MCP | No — operator-owned | MCP servers register via `claude mcp add` into `~/.claude.json` / project `.mcp.json`; neither the plugin nor the engine authors entries. |
 
 Bundle status: this is the reference plugin-alone implementation — commands,

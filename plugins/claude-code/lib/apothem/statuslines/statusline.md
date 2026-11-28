@@ -4,7 +4,7 @@
 
 > **Role.** The single conformity operating-posture statusline, emitted at the top of every harness session. Minimal, glanceable, cross-platform; surfaces the active plan suite's operating posture and documents the input it consumes and its degradation modes.
 
-The renderer is [`render.py`](./render.py); the harness wires it in through the [`conformity.json`](./conformity.json) `type: command` snippet.
+The renderer is [`render.py`](./render.py). The install copies it, with the [`conformity.json`](./conformity.json) snippet, into the harness's Apothem support folder (`.apothem/support/statuslines/`); the snippet is the `statusLine` value you add to `settings.json` to turn it on (the install never writes that key).
 
 ## Input Contract — JSON on stdin
 

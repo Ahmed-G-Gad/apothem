@@ -30,7 +30,7 @@ skills invocadas pelo usuário e arquivos de suporte sob
 dados do Apothem, `~/.codex/.apothem/` por padrão, com `contexts/`, `learning/`,
 `memory/` e `plans/` dentro dela.
 
-**Interpretador de hook.** Antes de gravar qualquer coisa, a instalação resolve um interpretador CPython 3.10+. No Windows, a entrada `commandWindows` de cada hook em `hooks.json` executa o caminho absoluto desse interpretador em vez do launcher `py -3`; as entradas `command` do POSIX mantêm `python3`. Execute novamente `apothem update --harness codex` depois que o interpretador for movido ou removido. Se nenhum CPython 3.10+ for encontrado, a instalação é interrompida antes de gravar qualquer arquivo.
+**Interpretador de hook.** Antes de gravar qualquer coisa, a instalação resolve um interpretador CPython 3.10+. Cada hook em `hooks.json` executa esse interpretador pelo caminho absoluto: as entradas `command` no macOS e no Linux, em vez do `python3` que vier primeiro no PATH com que o Codex é executado, e as entradas `commandWindows` no Windows, em vez do launcher `py -3`. Execute novamente `apothem update --harness codex` depois que o interpretador for movido ou removido. Se nenhum CPython 3.10+ for encontrado, a instalação é interrompida antes de gravar qualquer arquivo.
 
 O bloco do Apothem em `AGENTS.md` termina com uma seção de arquivos de suporte
 do Apothem que nomeia o diretório absoluto em relação ao qual cada citação no

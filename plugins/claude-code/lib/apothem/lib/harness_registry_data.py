@@ -209,8 +209,8 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         target_paths=(
             "~/.claude/settings.json",
             "~/.claude/CLAUDE.md",
-            "~/.claude/{agents,rules,skills,statuslines,output-styles}/",
-            "~/.claude/.apothem/support/{templates,hooks,conformity,schemas}/",
+            "~/.claude/{agents,rules,skills,output-styles}/",
+            "~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/",
         ),
         docs_path="site/content/docs/harnesses/claude-code.mdx",
         comparison_docs_path="site/content/docs/comparison/vs-raw-claude-code.mdx",

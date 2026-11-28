@@ -16,7 +16,7 @@ the bootstrap stubs are not on that surface's critical path.
 
 | File | Purpose |
 |------|---------|
-| `bootstrap.sh` / `bootstrap.ps1` | Shell bootstrap stubs — resolve the installed hook tree from the stub's own location (never from the opened project), source the interpreter locator, and `exec` the dispatcher with `-E -s`. The plugin's entry path. |
+| `bootstrap.sh` | Shell bootstrap stub — resolves the installed hook tree from the stub's own location (never from the opened project), sources the interpreter locator, and `exec`s the dispatcher with `-E -s`. The plugin's entry path. |
 | `find-python.sh` / `find-python.ps1` | Python interpreter locators — find a real interpreter on PATH (rejecting zero-byte Store launcher shims, enforcing the version floor). The version probe also runs with `-E -s`. |
 | `find-pwsh.sh` / `find-pwsh.ps1` | PowerShell interpreter locators. |
 | `events.py` | Single source of truth for the supported hook-event vocabulary, imported by the dispatcher and handlers. |

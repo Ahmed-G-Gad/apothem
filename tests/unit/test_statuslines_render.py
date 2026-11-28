@@ -443,15 +443,11 @@ def _project_with_suite(base: Path) -> Path:
 
 
 def _command_flags() -> list[str]:
-    """Return the interpreter flags both shipped statusline commands pass."""
+    """Return the interpreter flags the shipped statusline command passes."""
     template = json.loads(
         (_RENDER_SCRIPT.parent / "conformity.json").read_text(encoding="utf-8")
     )
-    posix, windows = (
-        shlex.split(template[key])[1:-1] for key in ("command", "commandWindows")
-    )
-    assert posix == windows, (posix, windows)
-    return posix
+    return shlex.split(template["command"])[1:-1]
 
 
 def _run_command(project: Path, cwd: Path, env: dict[str, str]) -> str:
