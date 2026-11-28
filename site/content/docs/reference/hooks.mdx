@@ -21,7 +21,7 @@ key (SessionStart and PostToolUse only), and the Cursor project hook file
 | SessionStart | 30 seconds | Read memory, check plan state, report readiness; after compaction, deliver the recovery context; flag a knowledge base that changed since its baseline |
 | PreCompact | 30 seconds | Verify state externalized before compaction (Codex, Qwen Code; not registered on Claude Code) |
 | PostCompact | 30 seconds | Restore working state after compaction (Codex, Qwen Code; not registered on Claude Code) |
-| Stop | 60 seconds | Session-end protocol, opt-in |
+| Stop | 60 seconds | Session-end protocol, opt-in; while it is off, the hook answers without starting Python |
 | PostToolUse | 10 seconds | Context-size advisory: save state at the first mark, and at the second the operator is told the session is long; at most twice per compaction cycle; runs in the background on Claude Code |
 | PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 seconds | Git-artifact isolation, plans locality, dynamic-eval guard |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 seconds | Plan-reference isolation, authorship header, plans locality, dependency and dynamic-eval guards |
@@ -40,11 +40,12 @@ shell. The Claude Code plugin runs each hook as
 in Claude Code's default hook shell (`sh` on macOS and Linux, Git Bash on
 Windows); the bootstrap locates a Python 3.10+ interpreter and runs the
 bundled dispatcher. It caches the interpreter it found in `interpreter-path`
-(`interpreter-path-ps1` for `bootstrap.ps1`) under the hook state directory
-(below) and reuses it while the interpreter still exists, so the PATH probe
-runs once rather than before every tool call; delete the cache file to force a
-new probe. Only an absolute state directory and an absolute cached path are
-honoured.
+under the hook state directory (below) and reuses it while that program still
+exists, is named `python` (or `python3`, `python3.12` and so on) and has not
+changed since the cache was written, so the PATH probe runs once rather than
+before every tool call; a Python replaced in place is probed again. Delete the
+cache file to force a new probe. Only an absolute state directory and an
+absolute cached path are honoured.
 
 Every hook command starts Python with `-E -s`, the plugin's bootstrap and its
 interpreter probe included. `-E` makes Python ignore `PYTHONPATH` and the

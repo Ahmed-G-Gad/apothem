@@ -19,7 +19,7 @@ the action.
 
 Performance budget. The hook's wall-clock ceiling is the 10s PreToolUse
 limit per `rules/performance-discipline.md` §1, less the
-PowerShell bootstrap stub's ~1500ms and the interpreter-locator's
+Windows (Git Bash) bootstrap stub's ~1500ms and the interpreter-locator's
 ~200ms; the cumulative grep budget is ~8300ms. Per-grep budget is the
 ``PER_GREP_BUDGET_SECONDS`` constant (~520ms), applied across the registered
 per-Write greps (``len(GREP_MODULES)``) so the figure tracks the live registry

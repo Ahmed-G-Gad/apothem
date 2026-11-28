@@ -16,13 +16,12 @@ marker file when imported, with ``PYTHONPATH`` unset, then holding an empty entr
 first, then an empty entry last. The hook must answer as usual every time and
 no marker may appear. Covered: ``bootstrap.sh`` (the plugin's command), each
 time with a cold interpreter cache so the locator's version probe runs from the
-opened folder too, then a warm one; ``bootstrap.ps1`` on Windows under
-PowerShell 7 and Windows PowerShell, the same way; and the commands the Claude
+opened folder too, then a warm one; and the commands the Claude
 Code install writes into ``settings.json`` (the dispatcher and the conformity
 gate). The unset run is the control: it shows the hook works when nothing is
 planted in reach. A user site-packages folder inside the opened folder is
-kept out of the Claude Code commands, ``bootstrap.sh`` and ``bootstrap.ps1``
-alike, each stub with a cold cache.
+kept out of the Claude Code commands and ``bootstrap.sh`` alike, the stub
+with a cold cache.
 
 ``-E`` also turns off ``PYTHONUTF8`` and ``PYTHONIOENCODING``, so the dispatcher
 and the gate set their streams to UTF-8 themselves. The non-ASCII tests hold
@@ -55,11 +54,6 @@ _PYTHONPATHS: tuple[str | None, ...] = (
     _ELSEWHERE + os.pathsep,
 )
 _BASH = find_test_bash()
-_POWERSHELLS = [
-    shell
-    for shell in (shutil.which("pwsh"), shutil.which("powershell"))
-    if shell is not None and sys.platform == "win32"
-]
 #: A file name whose UTF-8 bytes no single-byte code page reads back as itself.
 _NON_ASCII_NAME = "caf\u00e9-\u6f22\u5b57.py"
 #: Inert payload text that the dynamic-eval guard reports; the report names the
@@ -312,16 +306,6 @@ def test_bootstrap_sh_loads_nothing_from_the_opened_folder(tmp_path: Path) -> No
     _run_stub([_BASH, str(stub)], tmp_path, "interpreter-path")
 
 
-@pytest.mark.skipif(not _POWERSHELLS, reason="bootstrap.ps1 is the Windows stub")
-@pytest.mark.parametrize("shell", _POWERSHELLS or [""], ids=lambda s: Path(s).stem)
-def test_bootstrap_ps1_loads_nothing_from_the_opened_folder(
-    tmp_path: Path, shell: str
-) -> None:
-    stub = _hook_tree(tmp_path) / "hooks" / "lib" / "bootstrap.ps1"
-    argv = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(stub)]
-    _run_stub(argv, tmp_path, "interpreter-path-ps1")
-
-
 # --- the user's site-packages -------------------------------------------------------------
 
 
@@ -396,21 +380,6 @@ def test_a_user_site_inside_the_opened_folder_stays_out_of_the_hooks(
             project,
         )
         assert _event(_answer(done, markers)) == "SessionStart"
-
-    for index, shell in enumerate(_POWERSHELLS):
-        tree = _hook_tree(tmp_path / f"ps-{index}")
-        stub = str(tree / "hooks" / "lib" / "bootstrap.ps1")
-        # A state folder of its own: a cold cache, so the locator runs here too.
-        shell_env = _env(tmp_path, state=f"state-ps-{index}", PYTHONUSERBASE=".")
-        argv = [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", stub]
-        done = _run(
-            [*argv, "SessionStart"],
-            _payload(project, "SessionStart"),
-            shell_env,
-            project,
-        )
-        assert _event(_answer(done, markers, Path(shell).stem)) == "SessionStart"
-        assert (tmp_path / f"state-ps-{index}" / "interpreter-path-ps1").is_file()
 
 
 # --- a payload that is not ASCII --------------------------------------------------------

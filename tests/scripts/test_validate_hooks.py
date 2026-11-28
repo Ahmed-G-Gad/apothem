@@ -2,7 +2,7 @@
 
 """Tests for EN-4 prose reconciliation and bootstrap-stub hardening.
 
-Three concerns:
+Two concerns:
 
 1. ``validate_hooks.validate_hook_command_shape`` asserts the actual
    settings.json entry shape — every hook ``command`` is ``${PYTHON_BIN}`` or
@@ -10,9 +10,6 @@ Three concerns:
 2. ``bootstrap.sh`` emits the intended "no Python interpreter found" envelope
    on the expected no-interpreter path (not the ERR-trap's "unexpected error
    at line N").
-3. ``bootstrap.ps1``'s trap writes its JSON envelope to STDOUT (matching
-   bootstrap.sh and the stub's stated stdout contract), reserving STDERR for
-   the human-readable diagnostic.
 
 Shell-dependent behavioral tests skip when their interpreter is unavailable,
 mirroring ``tests/hooks/test_find_pwsh_locator.py``.
@@ -44,12 +41,10 @@ from validate_hooks import (  # noqa: E402
 )
 
 _BOOTSTRAP_SH = _REPO_ROOT / "src" / "apothem" / "hooks" / "lib" / "bootstrap.sh"
-_BOOTSTRAP_PS1 = _REPO_ROOT / "src" / "apothem" / "hooks" / "lib" / "bootstrap.ps1"
 _HOOKS_SRC = _REPO_ROOT / "src" / "apothem"
 
 # A usable bash (on Windows a git-bash, never the WSL launcher).
 _BASH = find_test_bash()
-_PWSH = shutil.which("pwsh") or shutil.which("powershell")
 
 
 @pytest.fixture
@@ -227,65 +222,6 @@ def test_bootstrap_sh_no_interpreter_diagnostic(tmp_path: Path) -> None:
         "the ERR trap fired on the expected no-interpreter path; "
         f"stdout={result.stdout!r}"
     )
-
-
-# --- bootstrap.ps1 stdout-trap -----------------------------------------------
-
-
-@pytest.mark.skipif(_PWSH is None, reason="no PowerShell on this host")
-def test_bootstrap_ps1_trap_writes_envelope_to_stdout(tmp_path: Path) -> None:
-    """An unexpected error routes the JSON envelope to STDOUT, not STDERR.
-
-    A locator that throws at dot-source time triggers the bare ``trap`` (outside
-    the explicit try/catch around ``Find-RealPython``). The trap must emit its
-    JSON envelope on stdout (the hook-runtime contract); stderr carries only the
-    human-readable diagnostic.
-
-    The stub takes its root from its own location, never from the project, so
-    the throwing locator sits beside a copy of the stub in its own tree.
-    """
-    assert _PWSH is not None
-    root = tmp_path / "ps-root"
-    lib = root / "hooks" / "lib"
-    lib.mkdir(parents=True)
-    (root / "hooks" / "dispatch.py").write_text("import sys\n", encoding="utf-8")
-    stub = lib / "bootstrap.ps1"
-    shutil.copyfile(_BOOTSTRAP_PS1, stub)
-    # Locator throws at dot-source time -> the bare trap fires.
-    (lib / "find-python.ps1").write_text(
-        'throw "boom from locator load"\n', encoding="utf-8"
-    )
-    project = tmp_path / "project"
-    project.mkdir()
-    result = subprocess.run(
-        [
-            _PWSH,
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(stub),
-            "-Event",
-            "SessionStart",
-        ],
-        capture_output=True,
-        text=True,
-        env={**_os_environ(), "CLAUDE_PROJECT_DIR": str(project)},
-        check=False,
-    )
-    assert result.returncode == 0, f"stub must exit 0; stderr={result.stderr!r}"
-    assert "systemMessage" in result.stdout, (
-        f"the trap envelope must be on stdout; stdout={result.stdout!r} "
-        f"stderr={result.stderr!r}"
-    )
-    assert "unexpected error" in result.stdout
-
-
-def _os_environ() -> dict[str, str]:
-    """Return a copy of the process environment for subprocess injection."""
-    import os
-
-    return dict(os.environ)
 
 
 # --- validate_no_hardcoded_paths ---------------------------------------------
