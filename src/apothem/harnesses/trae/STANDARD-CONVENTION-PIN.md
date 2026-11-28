@@ -144,12 +144,10 @@
 
 ## Discovery Targets
 
-- MCP decision (2026-11-28): Apothem does not manage MCP servers for Trae. It
-  writes no entries into `.trae/mcp.json`; users keep their own MCP
-  configuration.
-- Discovery target: mcp_servers by 2027-10-15 — re-review that decision against
-  the vendor's MCP page, and re-read the Trae skills and Subagents pages (the
-  MCP and custom-agent pages were re-read on 2026-11-28).
+- Discovery target: mcp_servers by 2027-10-15 — re-read the Trae skills, agents,
+  and MCP pages, confirm the claims above, and re-review
+  whether Apothem should render the profile's MCP inventory into `.trae/mcp.json` or
+  keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 

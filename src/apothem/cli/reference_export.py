@@ -111,7 +111,6 @@ def export_harnesses() -> dict[str, object]:
             "scope": entry.scope,
             "output_format": entry.output_format,
             "target_paths": sorted(entry.target_paths),
-            "lifecycle": entry.lifecycle,
             "capabilities": dict(entry.capability_status),
             "capability_notes": dict(entry.unsupported_rationale),
         }

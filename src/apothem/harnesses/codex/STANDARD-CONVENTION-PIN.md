@@ -48,8 +48,7 @@ Retrieved 2026-10-03 unless marked.
 
 ## Discovery Targets
 
-- MCP decision (2026-11-28): Apothem does not manage MCP servers for Codex. It writes no entries into `~/.codex/config.toml` or a trusted project's `.codex/config.toml`; users keep their own MCP configuration.
-- Discovery target: mcp_servers by 2027-05-14 — re-review that decision against the vendor's MCP page.
+- Discovery target: mcp_servers by 2027-05-14 — re-review whether Apothem should render the profile's MCP inventory into `~/.codex/config.toml` (which the adapter does not overwrite today) or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 

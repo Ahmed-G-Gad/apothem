@@ -454,8 +454,7 @@ Retrieved 2026-10-27 (the agents the adapter writes).
 
 ## Discovery Targets
 
-- MCP decision (2026-11-28): Apothem does not manage MCP servers for Windsurf. It writes no entries into `~/.config/devin/mcp_config.json`; users keep their own MCP configuration.
-- Discovery target: mcp_servers by 2027-11-15 — re-review that decision against the vendor's MCP page.
+- Discovery target: mcp_servers by 2027-11-15 — re-review whether Apothem should render the profile's MCP inventory into `~/.config/devin/mcp_config.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 
