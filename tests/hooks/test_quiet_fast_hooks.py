@@ -246,6 +246,96 @@ class TestGitReminder:
         findings = ehc._git_write_findings("git mv a.md .apothem/plans/s/00-NOTES.md")
         assert any("numeric prefix" in f for f in findings)
 
+    @staticmethod
+    def _bash_guard(command: str, root: Path) -> dict[str, str] | None:
+        payload: dict[str, object] = {
+            "tool_name": "Bash",
+            "cwd": str(root),
+            "tool_input": {"command": command},
+        }
+        return ehc.guard_values(
+            "PreToolUse", str(_MESSAGES / "pretooluse-bash.md"), payload, root
+        )
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            # A heredoc body is data written to a file, not a git command.
+            "cat > notes.txt <<'EOF'\nThen run git commit with\n"
+            "Co-Authored-By: Claude <noreply@anthropic.com>\nEOF",
+            "cat <<EOF > plan.md\ngit tag CM-7\nEOF\nls",
+            # Git words inside another command's argument are not a git write.
+            'echo "remember to git commit CM-7" && ls',
+            "printf 'git branch Phase-B\\n' > notes.txt",
+        ],
+    )
+    def test_data_that_mentions_git_is_not_a_git_write(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        assert self._bash_guard(command, _project(tmp_path)) is None
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "git commit -F - <<'EOF'\nfix: x\n\n"
+            "Co-Authored-By: Claude <noreply@anthropic.com>\nEOF",
+            "git commit -m \"$(cat <<'EOF'\nfix: x\n\n"
+            'Co-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)"',
+            "cd repo && git commit -m 'close CM-7'",
+            "GIT_AUTHOR_DATE=now git tag -a v1 -m 'Phase-B done'",
+        ],
+    )
+    def test_a_git_write_and_its_heredoc_message_are_scanned(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        values = self._bash_guard(command, _project(tmp_path))
+        assert values is not None
+        assert values["findings"]
+
+
+class TestHotPathImports:
+    """A per-tool-call hook loads no module it does not use."""
+
+    def test_pretooluse_does_not_import_logging(self, tmp_path: Path) -> None:
+        home = tmp_path / "home"
+        home.mkdir()
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        env.update(HOME=str(home), USERPROFILE=str(home))
+        env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
+        payload = {
+            "tool_name": "Bash",
+            "cwd": str(tmp_path),
+            "tool_input": {"command": "ls -la"},
+        }
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-E",
+                "-s",
+                "-X",
+                "importtime",
+                str(_HOOKS_DIR / "dispatch.py"),
+                "PreToolUse",
+                "pretooluse-bash",
+                "pretooluse-bash-plan-guard",
+                "pretooluse-eval-guard",
+            ],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=tmp_path,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr[-2000:]
+        imported = {
+            line.rsplit("|", 1)[-1].strip()
+            for line in result.stderr.splitlines()
+            if line.startswith("import time:")
+        }
+        assert "emit_hook_context" in imported
+        assert "logging" not in imported
+
 
 class TestAdvisoryRendering:
     """A firing guard injects its short template, filled, and nothing else."""
