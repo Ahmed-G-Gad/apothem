@@ -76,7 +76,7 @@
             "command": "python3 -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" Stop stop",
             "commandWindows": "\"${PYTHON_BIN}\" -E -s \"${HARNESS_ROOT}/hooks/dispatch.py\" Stop stop",
             "timeout": 60,
-            "statusMessage": "Finalizing session and externalizing state"
+            "statusMessage": "Checking whether the opt-in session-end reminder is due"
           }
         ]
       }

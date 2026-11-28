@@ -336,6 +336,48 @@ class TestHotPathImports:
         assert "emit_hook_context" in imported
         assert "logging" not in imported
 
+    def test_stop_with_session_end_off_loads_no_handler(self, tmp_path: Path) -> None:
+        home = tmp_path / "home"
+        home.mkdir()
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k != "PYTHONPATH" and not k.startswith("APOTHEM_")
+        }
+        env.update(HOME=str(home), USERPROFILE=str(home))
+        env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-E",
+                "-s",
+                "-X",
+                "importtime",
+                str(_HOOKS_DIR / "dispatch.py"),
+                "Stop",
+                "stop",
+            ],
+            input=json.dumps({"session_id": "s", "cwd": str(tmp_path)}),
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=tmp_path,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr[-2000:]
+        assert json.loads(result.stdout) == {}
+        imported = {
+            line.rsplit("|", 1)[-1].strip()
+            for line in result.stderr.splitlines()
+            if line.startswith("import time:")
+        }
+        assert "session_end_gate" not in imported
+
+    def test_the_dispatcher_reads_the_gate_s_opt_in_variable(self) -> None:
+        import session_end_gate
+
+        assert dispatch._SESSION_END_ENABLED_ENV == session_end_gate.ENABLED_ENV
+
 
 class TestAdvisoryRendering:
     """A firing guard injects its short template, filled, and nothing else."""
@@ -707,3 +749,124 @@ def test_bootstrap_caches_the_interpreter_and_takes_several_messages(
         (tmp_path / "state" / "interpreter-path").read_text(encoding="utf-8").strip()
     )
     assert cached
+
+
+def _bootstrap_env(tmp_path: Path, **extra: str) -> dict[str, str]:
+    home = tmp_path / "home"
+    home.mkdir(exist_ok=True)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("APOTHEM_", "CLAUDE_", "PYTHON"))
+    }
+    env.update(HOME=str(home), USERPROFILE=str(home))
+    env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
+    env.update(extra)
+    return env
+
+
+def _run_bootstrap(
+    env: dict[str, str], tmp_path: Path, event: str, *messages: str
+) -> subprocess.CompletedProcess[str]:
+    assert _BASH is not None
+    payload = json.dumps({"session_id": "s", "cwd": str(tmp_path), "tool_input": {}})
+    return subprocess.run(
+        [
+            _BASH,
+            str(_HOOKS_DIR / "lib" / "bootstrap.sh"),
+            event,
+            *(str(_MESSAGES / f"{m}.md") for m in messages),
+        ],
+        input=payload,
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=tmp_path,
+        check=False,
+    )
+
+
+def _fake_python(folder: Path, marker: Path) -> Path:
+    """An executable named like Python that records each start in *marker*."""
+    folder.mkdir(parents=True, exist_ok=True)
+    fake = folder / "python3"
+    fake.write_text(
+        f"#!/bin/sh\nprintf started >> '{marker.as_posix()}'\nprintf '{{}}\n'\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    fake.chmod(0o755)
+    return fake
+
+
+def _cache(tmp_path: Path, interpreter: str) -> Path:
+    cache = tmp_path / "state" / "interpreter-path"
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(interpreter + "\n", encoding="utf-8", newline="\n")
+    return cache
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_answers_stop_without_python_when_session_end_is_off(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    os.utime(cache, (fake.stat().st_mtime + 60, fake.stat().st_mtime + 60))
+
+    off = _run_bootstrap(_bootstrap_env(tmp_path), tmp_path, "Stop", "stop")
+    assert off.returncode == 0, off.stderr
+    assert off.stdout.strip() == ""
+    assert not marker.exists(), "the Stop hook started Python with the opt-in off"
+
+    on = _run_bootstrap(
+        _bootstrap_env(tmp_path, APOTHEM_SESSION_END_ENABLED="1"),
+        tmp_path,
+        "Stop",
+        "stop",
+    )
+    assert on.returncode == 0, on.stderr
+    assert marker.exists(), "the opted-in Stop hook must still run the gate"
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_reprobes_a_cached_program_that_is_not_python(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    folder = tmp_path / "bin"
+    fake = _fake_python(folder, marker)
+    not_python = fake.rename(folder / "notepad")
+    cache = _cache(tmp_path, not_python.as_posix())
+    os.utime(cache, (not_python.stat().st_mtime + 60,) * 2)
+
+    result = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the bootstrap ran a cached program that is not Python"
+    envelope = json.loads(result.stdout.strip().splitlines()[-1])
+    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    assert "notepad" not in cache.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_reprobes_when_the_interpreter_changed_after_the_cache(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    # The interpreter file is newer than the cache: it was replaced in place.
+    os.utime(cache, (fake.stat().st_mtime - 3600,) * 2)
+
+    result = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the bootstrap trusted a cache older than its target"
+    envelope = json.loads(result.stdout.strip().splitlines()[-1])
+    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
