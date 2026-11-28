@@ -246,6 +246,233 @@ class TestGitReminder:
         findings = ehc._git_write_findings("git mv a.md .apothem/plans/s/00-NOTES.md")
         assert any("numeric prefix" in f for f in findings)
 
+    @staticmethod
+    def _bash_guard(command: str, root: Path) -> dict[str, str] | None:
+        payload: dict[str, object] = {
+            "tool_name": "Bash",
+            "cwd": str(root),
+            "tool_input": {"command": command},
+        }
+        return ehc.guard_values(
+            "PreToolUse", str(_MESSAGES / "pretooluse-bash.md"), payload, root
+        )
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            # A heredoc body is data written to a file, not a git command.
+            "cat > notes.txt <<'EOF'\nThen run git commit with\n"
+            "Co-Authored-By: Claude <noreply@anthropic.com>\nEOF",
+            "cat <<EOF > plan.md\ngit tag CM-7\nEOF\nls",
+            # Git words inside another command's argument are not a git write.
+            'echo "remember to git commit CM-7" && ls',
+            "printf 'git branch Phase-B\\n' > notes.txt",
+        ],
+    )
+    def test_data_that_mentions_git_is_not_a_git_write(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        assert self._bash_guard(command, _project(tmp_path)) is None
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "git commit -F - <<'EOF'\nfix: x\n\n"
+            "Co-Authored-By: Claude <noreply@anthropic.com>\nEOF",
+            "git commit -m \"$(cat <<'EOF'\nfix: x\n\n"
+            'Co-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)"',
+            "cd repo && git commit -m 'close CM-7'",
+            "GIT_AUTHOR_DATE=now git tag -a v1 -m 'Phase-B done'",
+        ],
+    )
+    def test_a_git_write_and_its_heredoc_message_are_scanned(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        values = self._bash_guard(command, _project(tmp_path))
+        assert values is not None
+        assert values["findings"]
+
+    _AGENT_TRAILER = "Co-Authored-By: Claude <noreply@anthropic.com>"
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f"(git commit -m 'fix: x' -m '{_AGENT_TRAILER}')",
+            f"{{ git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; }}",
+            f"if true; then git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; fi",
+            f"for f in a; do git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; done",
+            f"while false; do :; done; until true; do :; done; "
+            f"! git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"echo $(git commit -m 'fix: x' -m '{_AGENT_TRAILER}')",
+            f"echo \"$(git commit -m 'fix: x' -m '{_AGENT_TRAILER}')\"",
+            f"echo `git commit -m 'fix: x' -m '{_AGENT_TRAILER}'`",
+            f"if git commit -m 'fix: x' -m '{_AGENT_TRAILER}'; then :; fi",
+            f"true && (cd repo && git commit -m 'fix: x' -m '{_AGENT_TRAILER}')",
+            f"bash -c \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f"sh -ec \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f"eval \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            # A quoted message that spans lines is one argument of one statement.
+            f'git commit -m "fix: x\n\n{_AGENT_TRAILER}"',
+            # A command that runs another command still reveals the git write.
+            f"xargs git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"timeout 60 git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"env -C repo git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"env -u HOME -S git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"nice -n 5 ionice -c3 git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"stdbuf -oL git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"wsl git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"wsl -d Ubuntu -- git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"wsl bash -lc \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f'cmd /c git commit -m "fix: x" -m "{_AGENT_TRAILER}"',
+            f"cmd.exe /K \"git commit -m fix -m '{_AGENT_TRAILER}'\"",
+            f"pwsh -c \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f"powershell -NoProfile -Command \"git commit -m '{_AGENT_TRAILER}'\"",
+            # Git's global options stand between ``git`` and the subcommand.
+            f"git -C repo commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git -c user.name=x commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git --no-pager commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git -P commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git --git-dir=.git --work-tree . commit -m '{_AGENT_TRAILER}'",
+            f"git --namespace ns -C repo tag -a v1 -m '{_AGENT_TRAILER}'",
+        ],
+    )
+    def test_a_git_write_inside_shell_grouping_is_scanned(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        values = self._bash_guard(command, _project(tmp_path))
+        assert values is not None
+        assert "attribution" in values["findings"]
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            f"cat > msg.txt <<'EOF'\nfix: x\n\n{_AGENT_TRAILER}\nEOF\n"
+            "git commit -F msg.txt",
+            f"cat <<EOF > ./msg.txt\nfix: x\n\n{_AGENT_TRAILER}\nEOF\n"
+            "git commit --file=msg.txt",
+            f"tee msg.txt <<'EOF' >/dev/null\nfix: x\n\n{_AGENT_TRAILER}\nEOF\n"
+            "git commit -a --file msg.txt",
+            f"printf 'fix: x\\n\\n{_AGENT_TRAILER}\\n' > msg.txt && "
+            "git commit -Fmsg.txt",
+        ],
+    )
+    def test_a_message_file_the_commit_reads_is_scanned(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        values = self._bash_guard(command, _project(tmp_path))
+        assert values is not None
+        assert "attribution" in values["findings"]
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            # Only the git statement's own words are scanned.
+            f"echo '{_AGENT_TRAILER}' && git commit -m 'fix: x'",
+            "echo 'see CM-7'; git tag v1",
+            # A file the commit does not read is not its message.
+            f"cat > other.txt <<'EOF'\n{_AGENT_TRAILER}\nEOF\ngit commit -F msg.txt",
+            # Quoted text is not a subshell or a command substitution.
+            f"echo \"(git commit -m '{_AGENT_TRAILER}')\"",
+            f"echo '$(git commit -m \"{_AGENT_TRAILER}\")'",
+            f"ls # don't git commit -m '{_AGENT_TRAILER}'",
+            # ``echo`` prints its words, and a git read is not a git write.
+            f"echo git commit -m '{_AGENT_TRAILER}'",
+            f"git -C repo log --grep '{_AGENT_TRAILER}'",
+            f"pwsh -c \"Write-Output '{_AGENT_TRAILER}'\"",
+            f"cmd /c echo {_AGENT_TRAILER}",
+        ],
+    )
+    def test_text_beside_a_git_write_is_not_its_message(
+        self, command: str, tmp_path: Path
+    ) -> None:
+        assert self._bash_guard(command, _project(tmp_path)) is None
+
+
+class TestHotPathImports:
+    """A per-tool-call hook loads no module it does not use."""
+
+    def test_pretooluse_does_not_import_logging(self, tmp_path: Path) -> None:
+        home = tmp_path / "home"
+        home.mkdir()
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        env.update(HOME=str(home), USERPROFILE=str(home))
+        env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
+        payload = {
+            "tool_name": "Bash",
+            "cwd": str(tmp_path),
+            "tool_input": {"command": "ls -la"},
+        }
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-E",
+                "-s",
+                "-X",
+                "importtime",
+                str(_HOOKS_DIR / "dispatch.py"),
+                "PreToolUse",
+                "pretooluse-bash",
+                "pretooluse-bash-plan-guard",
+                "pretooluse-eval-guard",
+            ],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=tmp_path,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr[-2000:]
+        imported = {
+            line.rsplit("|", 1)[-1].strip()
+            for line in result.stderr.splitlines()
+            if line.startswith("import time:")
+        }
+        assert "emit_hook_context" in imported
+        assert "logging" not in imported
+
+    def test_stop_with_session_end_off_loads_no_handler(self, tmp_path: Path) -> None:
+        home = tmp_path / "home"
+        home.mkdir()
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k != "PYTHONPATH" and not k.startswith("APOTHEM_")
+        }
+        env.update(HOME=str(home), USERPROFILE=str(home))
+        env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-E",
+                "-s",
+                "-X",
+                "importtime",
+                str(_HOOKS_DIR / "dispatch.py"),
+                "Stop",
+                "stop",
+            ],
+            input=json.dumps({"session_id": "s", "cwd": str(tmp_path)}),
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=tmp_path,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr[-2000:]
+        assert json.loads(result.stdout) == {}
+        imported = {
+            line.rsplit("|", 1)[-1].strip()
+            for line in result.stderr.splitlines()
+            if line.startswith("import time:")
+        }
+        assert "session_end_gate" not in imported
+
+    def test_the_dispatcher_reads_the_gate_s_opt_in_variable(self) -> None:
+        import session_end_gate
+
+        assert dispatch._SESSION_END_ENABLED_ENV == session_end_gate.ENABLED_ENV
+
 
 class TestAdvisoryRendering:
     """A firing guard injects its short template, filled, and nothing else."""
@@ -617,3 +844,159 @@ def test_bootstrap_caches_the_interpreter_and_takes_several_messages(
         (tmp_path / "state" / "interpreter-path").read_text(encoding="utf-8").strip()
     )
     assert cached
+
+
+def _bootstrap_env(tmp_path: Path, **extra: str) -> dict[str, str]:
+    home = tmp_path / "home"
+    home.mkdir(exist_ok=True)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("APOTHEM_", "CLAUDE_", "PYTHON"))
+    }
+    env.update(HOME=str(home), USERPROFILE=str(home))
+    env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
+    env.update(extra)
+    return env
+
+
+def _run_bootstrap(
+    env: dict[str, str], tmp_path: Path, event: str, *messages: str
+) -> subprocess.CompletedProcess[str]:
+    assert _BASH is not None
+    payload = json.dumps({"session_id": "s", "cwd": str(tmp_path), "tool_input": {}})
+    return subprocess.run(
+        [
+            _BASH,
+            str(_HOOKS_DIR / "lib" / "bootstrap.sh"),
+            event,
+            *(str(_MESSAGES / f"{m}.md") for m in messages),
+        ],
+        input=payload,
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=tmp_path,
+        check=False,
+    )
+
+
+def _fake_python(folder: Path, marker: Path) -> Path:
+    """An executable named like Python that records each start in *marker*."""
+    folder.mkdir(parents=True, exist_ok=True)
+    fake = folder / "python3"
+    fake.write_text(
+        f"#!/bin/sh\nprintf started >> '{marker.as_posix()}'\nprintf '{{}}\n'\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    fake.chmod(0o755)
+    return fake
+
+
+def _cache(tmp_path: Path, interpreter: str) -> Path:
+    cache = tmp_path / "state" / "interpreter-path"
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(interpreter + "\n", encoding="utf-8", newline="\n")
+    return cache
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_answers_stop_without_python_when_session_end_is_off(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    os.utime(cache, (fake.stat().st_mtime + 60, fake.stat().st_mtime + 60))
+
+    off = _run_bootstrap(_bootstrap_env(tmp_path), tmp_path, "Stop", "stop")
+    assert off.returncode == 0, off.stderr
+    assert off.stdout.strip() == "{}"
+    assert not marker.exists(), "the Stop hook started Python with the opt-in off"
+
+    on = _run_bootstrap(
+        _bootstrap_env(tmp_path, APOTHEM_SESSION_END_ENABLED="1"),
+        tmp_path,
+        "Stop",
+        "stop",
+    )
+    assert on.returncode == 0, on.stderr
+    assert marker.exists(), "the opted-in Stop hook must still run the gate"
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_reprobes_a_cached_program_that_is_not_python(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    folder = tmp_path / "bin"
+    fake = _fake_python(folder, marker)
+    not_python = fake.rename(folder / "notepad")
+    cache = _cache(tmp_path, not_python.as_posix())
+    os.utime(cache, (not_python.stat().st_mtime + 60,) * 2)
+
+    result = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the bootstrap ran a cached program that is not Python"
+    envelope = json.loads(result.stdout.strip().splitlines()[-1])
+    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    assert "notepad" not in cache.read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_reprobes_when_the_interpreter_changed_after_the_cache(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    # The interpreter file is newer than the cache: it was replaced in place.
+    os.utime(cache, (fake.stat().st_mtime - 3600,) * 2)
+
+    result = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the bootstrap trusted a cache older than its target"
+    envelope = json.loads(result.stdout.strip().splitlines()[-1])
+    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+
+
+@pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
+def test_bootstrap_reprobes_when_the_interpreter_folder_changed_after_the_cache(
+    tmp_path: Path,
+) -> None:
+    marker = tmp_path / "started"
+    fake = _fake_python(tmp_path / "bin", marker)
+    cache = _cache(tmp_path, fake.as_posix())
+    # A package manager keeps the archive's file date and renames the new
+    # program into place (or relinks it), so the program looks older than the
+    # cache while the folder that holds it changed after the cache was written.
+    old = fake.stat().st_mtime - 7200
+    os.utime(fake, (old, old))
+    os.utime(cache, (old + 3600, old + 3600))
+    os.utime(fake.parent, (old + 3600, old + 3600))
+
+    hit = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+    assert hit.returncode == 0, hit.stderr
+    assert marker.exists(), "an unchanged program and folder must be a cache hit"
+    marker.unlink()
+
+    _cache(tmp_path, fake.as_posix())
+    os.utime(cache, (old + 3600, old + 3600))
+    os.utime(fake.parent, (old + 7200, old + 7200))
+    result = _run_bootstrap(
+        _bootstrap_env(tmp_path), tmp_path, "PreToolUse", "pretooluse-write"
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert not marker.exists(), "the bootstrap trusted a cache older than its folder"
+    envelope = json.loads(result.stdout.strip().splitlines()[-1])
+    assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"

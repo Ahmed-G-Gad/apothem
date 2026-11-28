@@ -103,6 +103,9 @@
 #                    source is fetched and checked in a temporary folder,
 #                    APOTHEM_HOME is left as it is, and the same refusals
 #                    apply as in a real run. Skips post-install verification.
+#   -AllowDowngrade  Install a release older than the one in APOTHEM_HOME,
+#                    which is refused otherwise (also
+#                    APOTHEM_ALLOW_DOWNGRADE=1).
 #   -Yes             Non-interactive; skip per-target prompts (engine `--yes`).
 #                    Also lets the installer replace what is at APOTHEM_HOME
 #                    when that needs consent: an Apothem git clone replaced
@@ -169,12 +172,20 @@
 #                            automatically (pip) without prompting.
 
 #Requires -Version 5.1
+# AllowDowngrade is read inside Assert-NoDowngrade, which the analyzer's
+# unused-parameter rule cannot see.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'AllowDowngrade')]
 param(
     [switch]$Clean,
     [switch]$Fresh,
     [switch]$DryRun,
-    [switch]$Yes
+    [switch]$Yes,
+    [switch]$AllowDowngrade
 )
+# The switches are for a run by script path (-File). A piped run
+# (irm ... | iex) passes none (APOTHEM_ALLOW_DOWNGRADE=1 stands in for
+# -AllowDowngrade), and because it shares the caller's scope, PowerShell binds
+# each switch variable there as False and leaves it set when the run ends.
 
 Set-StrictMode -Version Latest
 # A piped run (irm ... | iex) runs in the caller's scope: the caller's
@@ -685,6 +696,34 @@ function Test-VerifyTagMissingKey {
 function Test-ReleaseTag {
     param([string]$Ref)
     return ($Ref -cmatch '^v[0-9]+\.[0-9]+\.[0-9]+\z')
+}
+
+# Assert-NoDowngrade REF - stop when REF is a release tag older than the
+# Apothem release whose pyproject.toml APOTHEM_HOME holds, unless
+# -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1 allows it (mirrors the sh
+# scripts' refuse_downgrade). Each part compares as a whole number of any
+# length, so no tag is too large to read.
+function Assert-NoDowngrade {
+    param([string]$Ref)
+    if (-not (Test-ReleaseTag $Ref) -or $AllowDowngrade -or $env:APOTHEM_ALLOW_DOWNGRADE -eq '1') { return }
+    $manifest = Join-Path $ApothemHome 'pyproject.toml'
+    try { $lines = [System.IO.File]::ReadAllLines($manifest) } catch { return }
+    $lines = @($lines | ForEach-Object { $_.TrimEnd([char]13) })
+    if (-not ($lines -ccontains 'name = "apothem"')) { return }
+    $found = @($lines | Where-Object { $_ -cmatch '^version = "[0-9]+\.[0-9]+\.[0-9]+"\z' })
+    if ($found.Count -eq 0) { return }
+    $have = $found[0].Substring(11, $found[0].Length - 12)
+    $want = $Ref.Substring(1).Split('.')
+    $held = $have.Split('.')
+    for ($i = 0; $i -lt 3; $i++) {
+        $w = $want[$i].TrimStart('0')
+        $h = $held[$i].TrimStart('0')
+        $order = if ($w.Length -ne $h.Length) { $w.Length - $h.Length } else { [string]::CompareOrdinal($w, $h) }
+        if ($order -gt 0) { return }
+        if ($order -lt 0) {
+            Write-Fail "$Ref is older than Apothem $have, which $ApothemHome holds; refusing to downgrade (with APOTHEM_REF unset, $ApothemRepo lists no newer tag: possible tampering). To go back on purpose, re-run with -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1."
+        }
+    }
 }
 
 # Assert-GpgAvailable - fail unless the program `git verify-tag` runs for an
@@ -2875,6 +2914,7 @@ if (-not $Source -and ($VerifyMode -eq 'checksum' -or $VerifyMode -eq 'release')
     if (-not (Test-ReleaseTag $ApothemRef)) {
         Write-Fail "APOTHEM_VERIFY=$VerifyMode needs a vMAJOR.MINOR.PATCH release tag; got '$ApothemRef'. Pin one with APOTHEM_REF."
     }
+    Assert-NoDowngrade $ApothemRef
     # What may happen to APOTHEM_HOME is settled before anything downloads.
     $CkMode = Get-HomeMode "the $ApothemRef archive"
     $CkName = "apothem-$ApothemRef-windows.zip"
@@ -3029,6 +3069,7 @@ if (-not $Source) {
         }
         Write-Ok "Latest release tag: $ApothemRef"
     }
+    Assert-NoDowngrade $ApothemRef
     if ((Test-ReleaseTag $ApothemRef) -and $ApothemAllowUnverified -ne '1') { Assert-GpgAvailable }
 
     # An existing clone is fetched, its tag is checked, and only then is it

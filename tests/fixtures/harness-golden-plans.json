@@ -90,7 +90,7 @@
     {
       "mode": "merge_tree_entries",
       "source": "statuslines",
-      "target": "<ROOT>/statuslines"
+      "target": "<ROOT>/.apothem/support/statuslines"
     },
     {
       "mode": "merge_tree_entries",

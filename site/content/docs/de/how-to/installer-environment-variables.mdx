@@ -2,7 +2,7 @@
 title: "Umgebungsvariablen des Installers"
 description: "Den Skript-Installer (Ziel, Quelle, Harness, Profil, Verifizierung) über Umgebungsvariablen steuern."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "f5d1eb6e485611e5"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,6 +28,7 @@ Sie Umgebungsvariablen setzen, bevor Sie es ausführen.
 | `APOTHEM_REF` | Auszucheckende Git-Ref; ungesetzt wird das neueste signierte `vMAJOR.MINOR.PATCH`-Tag aufgelöst, ein Tag-Wert pinnt sie, `main` wählt den beweglichen Branch. Eine Ref, die kein Tag ist, etwa `main`, bricht ab, sofern nicht `APOTHEM_ALLOW_UNVERIFIED=1` gesetzt ist. | ungesetzt (neuestes signiertes Tag) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Stuft eine fehlgeschlagene Tag-Prüfung auf dem Klon-Weg von einem fatalen Abbruch zu einer Warnung herab, wenn auf `1` gesetzt, und erlaubt `APOTHEM_VERIFY=checksum`; der `release`-Weg stuft nie herab, und keine Einstellung überspringt die Prüfung, dass das signierte Tag dasjenige ist, das für das Release benannt ist – da sie aber ein unsigniertes oder mit einem anderen Schlüssel signiertes Tag durchlässt, schützt diese Prüfung nur Tags, die die Signatur des Maintainer-Schlüssels tragen | `0` (verifizieren, fail-closed) |
 | `APOTHEM_VERIFY` | `auto` verwendet `release`, wenn `cosign` im `PATH` liegt und `APOTHEM_HOME` kein Git-Klon ist, sonst `signature`; `release` installiert das Plattform-Archiv, nachdem das Tag die Signatur des Maintainer-Schlüssels trägt, cosign bestätigt, dass der Release-Workflow `SHA256SUMS` in einem Lauf auf dem Commit des Tags signiert hat, und der SHA-256 des Archivs damit übereinstimmt; `signature` prüft die GPG-Signatur des Release-Tags gegen den gepinnten Maintainer-Schlüssel; `checksum` installiert das Archiv allein nach der SHA-256-Prüfung und braucht `APOTHEM_ALLOW_UNVERIFIED=1`. Der Prüfsummenmodus verifiziert das Release nicht. SHA256SUMS stammt aus demselben Release wie das Archiv, daher zeigt eine Übereinstimmung nur, dass der Download nicht beschädigt ist; wer die Dateien des Releases ändern kann, kann beide ändern. | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | Erlaubt dem Installer oder dem Update-Skript, `APOTHEM_HOME` auf ein älteres Release als das vorhandene umzustellen, wenn auf `1` gesetzt, wie es `--allow-downgrade` (`-AllowDowngrade` unter Windows) tut; siehe [Wechsel zu einem älteren Release](#moving-to-an-older-release) | `0` (ein älteres Release wird abgelehnt) |
 | `APOTHEM_RELEASE_BASE` | Download-Basis für die Modi `release` und `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Expliziter lokaler Quellbaum, der statt eines Klons verwendet wird | ungesetzt (klonen) |
 | `APOTHEM_HARNESS` | Zu installierender Harness im Benutzer-Geltungsbereich (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). Der Installer übergibt kein `--project`, daher schlägt ein Harness im Projekt-Geltungsbereich mit `project.required` fehl; installieren Sie solche Harnesses anschließend mit `apothem install --harness NAME --project PATH`. | `claude-code` |
@@ -203,6 +204,39 @@ Ordner aus und lässt `APOTHEM_HOME` unverändert. Er macht dieselben Prüfungen
 echter Lauf, außer dass er nicht in einen vorhandenen Klon abruft und ihn daher nicht
 auf Änderungen an nachverfolgten Dateien prüft, was ein echtes Update nach seinem
 Fetch tut.
+
+## Wechsel zu einem älteren Release [#moving-to-an-older-release]
+
+Bevor sie etwas abrufen, vergleichen der Installer und das Update-Skript
+das Release-Tag, das sie installieren wollen, mit der Version in der
+`pyproject.toml` des Apothem-Baums unter `APOTHEM_HOME`. Ist das Tag älter,
+halten sie an und ändern nichts. Um bewusst zum älteren Release zu wechseln,
+übergeben Sie das Flag oder setzen Sie die Variable:
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` bewirkt dasselbe für alle. Die Prüfung vergleicht
+nur Release-Tags: Ein Ref wie `main`, ein `APOTHEM_SOURCE`-Baum und ein Home,
+dessen `pyproject.toml` keine einfache `MAJOR.MINOR.PATCH`-Version nennt,
+werden nicht verglichen. [`apothem rollback`](/docs/cli-reference/rollback)
+ist nicht betroffen: Es versetzt ein Harness in den Zustand vor einer
+aufgezeichneten Installation zurück, aus der Sicherung, die diese Installation
+angelegt hat, und stellt den Quellbaum nicht auf ein anderes Release um.
+
+Ohne `APOTHEM_REF` ist das verglichene Tag das neueste, das das Remote
+auflistet; eine Ablehnung bedeutet dann, dass das Remote kein Tag auflistet, das
+so neu ist wie Ihres, was ein Remote verursachen würde, das neuere Tags
+verbirgt. Ein älteres signiertes Release kann Fehler enthalten, die spätere
+Releases behoben haben, sodass weder ein in einer gemeinsam genutzten Umgebung
+festgelegtes `APOTHEM_REF` noch ein solches Remote Sie ohne das Flag
+zurücksetzen kann.
 
 ## Vertrauensmodell
 

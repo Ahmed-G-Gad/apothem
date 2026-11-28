@@ -61,19 +61,20 @@ DOMAINS: Final[tuple[tuple[str, str, str], ...]] = (
     ("planning", "Planning", "specs and phased plans"),
     ("research", "Research", "question to paper"),
     ("review", "Review and audit", "find and rank defects"),
-    ("engineering", "Engineering", "build, test, refactor code"),
+    ("engineering", "Engineering", "build, test, refactor"),
     ("authoring", "Authoring and design", "documents, diagrams, UI"),
-    ("operations", "Operations and release", "ship, repair, rotate safely"),
+    ("operations", "Operations and release", "ship, repair, rotate"),
 )
 
 #: Curated cue map: catalog name to ``(domain key, short cue)``. An empty cue
 #: means the name states its own purpose. Every shipped name needs an entry.
 #: Cues stay to a few words: the whole index shares a 1,600 character cap
 #: across more than sixty names, so only names that do not explain themselves
-#: carry one.
+#: carry one. ``plan`` and ``research`` carry none: each stands beside its
+#: ``<family>-{...}`` stages, which marks it as the whole pipeline.
 CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     # Planning
-    "plan": ("planning", "full pipeline"),
+    "plan": ("planning", ""),
     "plan-spec": ("planning", ""),
     "plan-generate": ("planning", ""),
     "plan-review": ("planning", ""),
@@ -83,7 +84,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "plan-status": ("planning", ""),
     "plan-execute": ("planning", "one phase"),
     # Research
-    "research": ("research", "full pipeline"),
+    "research": ("research", ""),
     "research-ideate": ("research", ""),
     "research-spec": ("research", ""),
     "research-theory": ("research", ""),
@@ -104,19 +105,21 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "paper-toolkit": ("research", ""),
     "perspectives": ("research", ""),
     # Review and audit
-    "audit": ("review", "all dimensions"),
+    "audit": ("review", "all areas"),
     "code-audit": ("review", "cross-file"),
     "code-review": ("review", "per file"),
     "architecture-review": ("review", ""),
     "a11y-audit": ("review", ""),
     "dependency-audit": ("review", ""),
     "docs-review": ("review", ""),
-    "perf-audit": ("review", ""),
+    # perf-audit and ecosystem-audit refuse any repository but an Apothem one,
+    # so their cues say so: a bare name would draw general audit requests.
+    "perf-audit": ("review", "Apothem budgets"),
     "security-audit": ("review", ""),
     "supply-chain-audit": ("review", ""),
     "threat-model-audit": ("review", ""),
     "ux-review": ("review", "CLI and DX"),
-    "ecosystem-audit": ("review", ""),
+    "ecosystem-audit": ("review", "Apothem tree"),
     "vuln-triage": ("review", ""),
     # Engineering
     "dev-toolkit": ("engineering", "debug, TDD"),
@@ -124,7 +127,7 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "test-authoring": ("engineering", ""),
     "surgical-guard": ("engineering", "minimal edit"),
     "refactor-extract": ("engineering", ""),
-    "eval": ("engineering", "run model eval"),
+    "eval": ("engineering", "run evals"),
     "eval-harness": ("engineering", ""),
     "prompt-engineering": ("engineering", ""),
     "dependency-upgrade": ("engineering", ""),
@@ -143,6 +146,8 @@ CATALOG_CUES: Final[dict[str, tuple[str, str]]] = {
     "elevate": ("operations", "audit, critique"),
     "incident-runbook": ("operations", ""),
     "issue-lifecycle": ("operations", ""),
+    # security-audit's description says it looks for leaked secrets, so the
+    # cue sends a leaked credential to the rotation instead.
     "secret-rotation": ("operations", "leaked key"),
     "workflow": ("operations", "multi-agent"),
 }

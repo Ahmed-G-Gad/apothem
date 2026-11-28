@@ -556,18 +556,21 @@ def plugin_alone_pointer() -> list[str]:
         (
             "- Apothem is installed as a Claude Code plugin alone (no engine "
             "install). Its behavioral rules are bundled at "
-            f"{rules_dir}{os.sep} (read them with the file tools when a task "
-            "needs them; they are not loaded as always-on context in this posture)."
+            f"{rules_dir}{os.sep} (the rules folder below; read them with the "
+            "file tools when a task needs them; they are not loaded as always-on "
+            "context in this posture)."
         ),
     ]
     rule_index = rules_dir / _RULE_INDEX_NAME
     if rule_index.is_file():
+        # The folder is named once, above: an install path can run to hundreds
+        # of characters, and every SessionStart pays for each repetition.
         lines.append(
             "- Nothing loads the four core rules in this posture, so you MUST "
             f"read them first: {', '.join(_CORE_RULES[:-1])} and "
-            f"{_CORE_RULES[-1]} (each is {rules_dir}{os.sep}<name>.md). Then "
-            f"use the rule index, {rule_index}: it names every rule and when "
-            "to read it."
+            f"{_CORE_RULES[-1]} (each is <name>.md in the rules folder). Then "
+            f"use the rule index, {_RULE_INDEX_NAME} in the same folder: it "
+            "names every rule and when to read it."
         )
     lines.append(
         "- Advisory hooks remain active on tool use: plan-term leak, "
@@ -759,6 +762,56 @@ def read_knowledge_base_drift(project: Path) -> str:
     return ""
 
 
+#: Ceiling on the assembled SessionStart context, in characters. Claude Code
+#: caps ``additionalContext`` at 10,000 characters and replaces a longer one
+#: with a file path and a 2,000-character preview, which would lose the posture.
+#: The margin covers the failure envelope's own text and a vendor contract's
+#: reshaping.
+SESSION_CONTEXT_MAX_CHARS: Final[int] = 8000
+
+#: Block titles in the order they are dropped when the context is over budget:
+#: the skill index first (the harness lists skills itself), then the static
+#: posture, then the memory summary. The plan summary and the session metadata
+#: are kept.
+_DROP_ORDER: Final[tuple[str, ...]] = (
+    "Skill index:",
+    "Conformity posture:",
+    "Memory summary:",
+)
+
+_LEFT_OUT_NOTE: Final[str] = (
+    "(Left out to fit the session-start size limit: {names}. Read the "
+    "installed files for them.)"
+)
+
+
+def _fit_blocks(blocks: list[list[str]], limit: int) -> str:
+    """Join *blocks* into at most *limit* characters, dropping low-priority ones.
+
+    Drops whole blocks in :data:`_DROP_ORDER` until the text fits and names
+    what it left out; text still over the limit after that is cut at the limit.
+    """
+    kept = list(blocks)
+    dropped: list[str] = []
+
+    def render() -> str:
+        flat = [line for block in kept for line in block]
+        if dropped:
+            flat.append(_LEFT_OUT_NOTE.format(names=", ".join(dropped)))
+        return normalize_ascii("\n".join(flat))
+
+    text = render()
+    for title in _DROP_ORDER:
+        if len(text) <= limit:
+            break
+        before = len(kept)
+        kept = [block for block in kept if not block or block[0] != title]
+        if len(kept) != before:
+            dropped.append(title.rstrip(":").lower())
+            text = render()
+    return text[:limit]
+
+
 def build_context(
     root: Path,
     payload: dict[str, object] | None,
@@ -769,7 +822,8 @@ def build_context(
     *root* is the installed tree that ships this hook (its message files are
     read from there); *project* is the operator's project directory, read as
     data for the plan and memory summaries. When *project* is omitted it is
-    resolved from the environment and payload.
+    resolved from the environment and payload. The result holds at most
+    :data:`SESSION_CONTEXT_MAX_CHARS` characters (:func:`_fit_blocks`).
     """
     project_dir = project if project is not None else resolve_project_dir(payload)
     blocks: list[list[str]] = []
@@ -819,8 +873,7 @@ def build_context(
     if posture_lines:
         blocks.append(["Conformity posture:", *posture_lines])
 
-    flat = [line for block in blocks for line in block]
-    return normalize_ascii("\n".join(flat))
+    return _fit_blocks(blocks, SESSION_CONTEXT_MAX_CHARS)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

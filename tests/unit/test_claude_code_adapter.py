@@ -17,6 +17,7 @@ import yaml
 
 from apothem.harnesses import HarnessAdapter
 from apothem.harnesses import claude_code as claude_code_pkg
+from apothem.harnesses._shared.install_driver import MaterializationRun
 from apothem.harnesses.claude_code import ClaudeCodeAdapter
 
 
@@ -352,12 +353,136 @@ class TestStatuslineInterpreter:
         adapter.install({})
 
         root_posix = tmp_path.resolve().as_posix()
+        support = tmp_path / ".apothem" / "support" / "statuslines"
         statusline = json.loads(
-            (tmp_path / "statuslines" / "conformity.json").read_text(encoding="utf-8")
+            (support / "conformity.json").read_text(encoding="utf-8")
         )
-        assert statusline["commandWindows"] == (
-            f'{short.as_posix()} -E -s "{root_posix}/statuslines/render.py"'
+        assert statusline["command"] == (
+            f"{short.as_posix()} -E -s "
+            f'"{root_posix}/.apothem/support/statuslines/render.py"'
         )
         settings = json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))
         hook = settings["hooks"]["SessionStart"][0]["hooks"][0]
         assert hook["command"] == python.as_posix()
+
+
+class TestStatuslineLayout:
+    """The statusline renderer lives in the support subtree, unwired.
+
+    Claude Code runs a status line only from the ``statusLine`` settings key and
+    reads no ``statuslines/`` folder, so the renderer and its snippet are support
+    files, kept with the other support files under ``.apothem/support/``.
+    Settings stay the user's: the install never writes ``statusLine``.
+    """
+
+    @staticmethod
+    def _install(
+        adapter: ClaudeCodeAdapter,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> MaterializationRun:
+        target = tmp_path / "settings.json"
+        monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
+        return adapter.install({})
+
+    def test_renderer_and_snippet_ship_under_the_support_subtree(
+        self,
+        adapter: ClaudeCodeAdapter,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        self._install(adapter, tmp_path, monkeypatch)
+
+        support = tmp_path / ".apothem" / "support" / "statuslines"
+        assert (support / "render.py").is_file()
+        assert not (tmp_path / "statuslines").exists()
+        snippet = json.loads((support / "conformity.json").read_text(encoding="utf-8"))
+        # Only the keys Claude Code documents for statusLine.
+        assert set(snippet) <= {"type", "command", "padding", "refreshInterval"}
+        assert snippet["type"] == "command"
+        root_posix = tmp_path.resolve().as_posix()
+        assert snippet["command"].endswith(
+            f'"{root_posix}/.apothem/support/statuslines/render.py"'
+        )
+        settings = json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))
+        assert "statusLine" not in settings
+
+    @staticmethod
+    def _legacy(tmp_path: Path, files: dict[str, str]) -> Path:
+        """Write an earlier release's statusline copies and its install record."""
+        from apothem.harnesses._shared.install_driver_digests import file_digest
+        from apothem.lib import install_ledger
+
+        legacy = tmp_path / "statuslines"
+        legacy.mkdir()
+        for name, text in files.items():
+            (legacy / name).write_text(text, encoding="utf-8")
+        recorded = {name: file_digest(legacy / name) for name in files}
+        record = install_ledger.LedgerRecord.create(
+            harness="claude_code",
+            root=tmp_path,
+            kind="install",
+            targets=(
+                install_ledger.LedgerTarget(
+                    path=str(legacy),
+                    mode="merge_tree_entries",
+                    ownership_class="apothem-owned",
+                    files={k: v for k, v in recorded.items() if v is not None},
+                ),
+            ),
+        )
+        install_ledger.append_record(record)
+        return legacy
+
+    def test_an_update_removes_the_copies_an_earlier_release_wrote(
+        self,
+        adapter: ClaudeCodeAdapter,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        legacy = self._legacy(
+            tmp_path, {"render.py": "old renderer\n", "statusline.md": "old doc\n"}
+        )
+
+        run = self._install(adapter, tmp_path, monkeypatch)
+
+        assert not legacy.exists()
+        # Only the user settings file is read for a statusLine that runs the
+        # renderer, so the removal says so and names the new path.
+        warnings = [r.message for r in run.results if r.outcome == "warning"]
+        notice = [m for m in warnings if "removed" in m and "render.py" in m]
+        assert len(notice) == 1
+        assert str(tmp_path / "settings.json") in notice[0]
+        assert ".apothem/support/statuslines/render.py" in notice[0]
+
+    def test_a_changed_copy_or_a_wired_one_stays_with_a_warning(
+        self,
+        adapter: ClaudeCodeAdapter,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        legacy = self._legacy(
+            tmp_path, {"render.py": "old renderer\n", "statusline.md": "old doc\n"}
+        )
+        (legacy / "statusline.md").write_text("my notes\n", encoding="utf-8")
+        (tmp_path / "settings.json").write_text(
+            json.dumps(
+                {
+                    "statusLine": {
+                        "type": "command",
+                        "command": f'python3 "{legacy.as_posix()}/render.py"',
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        run = self._install(adapter, tmp_path, monkeypatch)
+
+        assert (legacy / "render.py").is_file()
+        assert (legacy / "statusline.md").read_text(encoding="utf-8") == "my notes\n"
+        warnings = [r.message for r in run.results if r.outcome == "warning"]
+        assert any("statusLine" in m and "render.py" in m for m in warnings)
+        assert any("statusline.md" in m for m in warnings)
+        settings = json.loads((tmp_path / "settings.json").read_text(encoding="utf-8"))
+        assert settings["statusLine"]["command"].endswith('/render.py"')

@@ -1,8 +1,8 @@
 ---
 name: "paper-toolkit"
 version: "0.1.0"
-updated: "2026-10-26"
-description: "Papers with no research suite: 'write a reading note', 'compare these papers', 'draft related work', 'what would reviewers ask', 'dedupe my references', 'turn DOIs into BibTeX entries'. Suite or referee review: research-* commands. Reference checks: citation-auditor. Loose files: source-synthesis."
+updated: "2026-11-28"
+description: "Papers with no research suite: 'write a reading note', 'compare these papers', 'draft related work', 'list the questions reviewers would ask', 'dedupe my references', 'turn DOIs into BibTeX entries'. Referee-style review of a full manuscript: research-review; work inside a research suite: research. Reference checks: citation-auditor. Loose files: source-synthesis."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[--mode note|compare|related|critique|style|entries] [PAPER_DRAFT_OR_IDENTIFIERS...] [--focus QUESTION]"

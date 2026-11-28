@@ -2,7 +2,7 @@
 title: "Instalasi"
 description: "Ikhtisar instalasi Apothem — delapan kanal instalasi, masing-masing dengan prasyaratnya, satu perintah siap-salin, dan langkah verifikasi: plugin Claude Code, shim npm, pemasang satu langkah, ekstensi keluarga VS Code, tiga ekstensi bootstrap baris perintah, dan mesin langsung."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "e5cacc3397201a30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -104,6 +104,12 @@ dahulu, yang Anda perlukan ketika Python terpasang tetapi tidak ada di `PATH`,
 atau ketika beberapa versi terpasang dan Anda menginginkan versi tertentu.
 Interpreter yang Anda sebutkan tetap harus lolos pemeriksaan Python 3.10+;
 jika tidak lolos, shim kembali ke `python3`, `python`, lalu `py -3`.
+
+Shim mencari `python3`, `python`, dan `py` hanya di entri `PATH` yang berupa
+jalur lengkap, tidak pernah di folder saat ini, dan menjalankan yang ditemukan
+melalui jalur lengkapnya, sehingga program bernama sama di proyek tempat Anda
+menjalankannya tidak pernah berjalan. `APOTHEM_PYTHON` harus berupa jalur
+lengkap, atau nama yang ditemukan dengan cara yang sama.
 
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
@@ -225,9 +231,12 @@ repositori di folder saat ini.
 
 `install.sh` menerima flag di bawah, dan `install.ps1` menerima sakelar yang
 sama sebagai parameter PowerShell. `install.bat` menerima ejaan `install.sh`
-untuk tiga baris pertama dan meneruskan masing-masing ke `install.ps1`. Perintah
-satu baris yang disalurkan lewat pipa tidak dapat meneruskan parameter
-PowerShell, jadi unduh `install.ps1` terlebih dahulu untuk menggunakannya:
+untuk empat baris pertama dan meneruskan masing-masing ke `install.ps1` di
+sebelahnya; berkas ini untuk checkout atau arsip rilis yang sudah diekstrak,
+jadi berhenti bila tidak ada `install.ps1` di sana, dan menjalankan PowerShell
+melalui jalur lengkapnya. Perintah satu baris yang di-pipe tidak dapat
+meneruskan parameter PowerShell, jadi unduh `install.ps1` terlebih dahulu untuk
+menggunakannya:
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -243,6 +252,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Sebelum pemasangan, mencadangkan dan menghapus empat folder di direktori home Anda yang dicantumkan [`apothem install`](/docs/cli-reference/install#blast-radius-preview), termasuk `~/.claude` dan `~/.agents`, apa pun harness yang Anda pasang, lalu memasang dari awal. Pemasang meneruskannya ke mesin sebagai `apothem install --clean`, yang bertanya sebelum setiap penghapusan, menyimpan cadangan di bawah `~/.apothem/backups`, dan menulis kembali profil Anda. |
 | `--dry-run` | `-DryRun` | Mengambil dan memeriksa rilis di folder sementara dan menunjukkan apa yang akan diubah pemasangan, tanpa mengubah apa pun (lihat [Model kepercayaan](#model-kepercayaan)). |
 | `--yes` | `-Yes` | Tidak bertanya sebelum setiap penghapusan oleh `--clean`. Juga mengizinkan penggantian isi `APOTHEM_HOME` yang menurut [Model kepercayaan](#model-kepercayaan) memerlukan `--yes`. Juga memasang prasyarat Python yang belum ada (`click`, `rich`) dengan pip tanpa bertanya, seperti yang dilakukan `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `--allow-downgrade` | `-AllowDowngrade` | Memasang rilis yang lebih lama daripada yang ada di `APOTHEM_HOME`, yang bila tidak akan ditolak; `APOTHEM_ALLOW_DOWNGRADE=1` berlaku sama. Lihat [Pindah ke rilis yang lebih lama](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
 | `-h`, `--help` | tidak ada | Mencetak flag dan model kepercayaan, lalu keluar. |
 
 ### Model kepercayaan
@@ -477,6 +487,11 @@ Setel `APOTHEM_VERIFY` untuk memilih pemeriksaannya sendiri. Default-nya adalah 
 | `signature` | Tanda tangan GPG tag rilis, yang harus berasal dari kunci pemelihara, dan bahwa tag bertanda tangan adalah tag yang dinamai untuk rilis itu |
 | `checksum` | SHA-256 arsip terhadap `SHA256SUMS` saja. Membutuhkan `APOTHEM_ALLOW_UNVERIFIED=1`, dan memperingatkan sebelum mengunduh. Mode checksum tidak memverifikasi rilis. SHA256SUMS berasal dari rilis yang sama dengan arsipnya, sehingga kecocokan hanya menunjukkan bahwa unduhan tidak rusak; siapa pun yang dapat mengubah file rilis dapat mengubah keduanya. Gunakan hanya pada host yang tidak memiliki cosign maupun `gpg`, dan hanya bila Anda menerima hal itu |
 
+Installer dan skrip pembaruan tidak pernah memindahkan `APOTHEM_HOME` ke rilis
+yang lebih lama daripada yang dimuatnya, kecuali Anda memintanya; lihat [Pindah
+ke rilis yang lebih
+lama](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
 Setiap mode arsip membatalkan instalasi bila digest tidak cocok sebelum
 mengekstrak apa pun. Rilis awal menamai bundle-nya `SHA256SUMS.sig`, dan
 pemasang membaca nama itu bila `SHA256SUMS.cosign.bundle` tidak ada.
@@ -490,6 +505,7 @@ folder saat ini dijauhkan dari `sys.path`; salin perintah itu dari banner.
 
 Kedua skrip membaca variabel lingkungan konfigurasi yang sama
 (`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
+`APOTHEM_ALLOW_DOWNGRADE`,
 `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); lihat
 [Variabel lingkungan pemasang](/docs/how-to/installer-environment-variables)
@@ -555,6 +571,8 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 
 **Prasyarat:** alat baris perintah host-nya, Node.js 18+, dan Python sistem
 3.10+ pada `PATH`.
+
+> **Lawas:** alat host ini menerima perbaikan dari Apothem, bukan fitur baru. Vendornya memindahkan akun gratis dan langganan perorangan ke alat penerus pada 2026-06-18. Jika Anda baru mengenal Apothem, pasang [adapter Antigravity](/docs/harnesses/antigravity) sebagai gantinya; [halaman adapter ini](/docs/harnesses/gemini-cli) mencantumkan akun yang tetap memakai alat lama.
 
 Pasang Apothem sebagai ekstensi langsung dari repositori — perintahnya memuat
 slug host dan harness yang persis:

@@ -2,7 +2,7 @@
 title: "하니스 어댑터"
 description: "Apothem 하니스 어댑터 — 하나의 공유 프로필, 열일곱 개의 지원 대상."
 machineTranslated: true
-sourceHash: "48a032b0eced79dc"
+sourceHash: "5b74613efea54d7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -32,6 +32,8 @@ windsurf
 zed
 ```
 
+이 목록의 어댑터 하나는 레거시로, 수정은 받지만 새 기능은 받지 않습니다. 그 도구를 아직 쓰는 계정은 [해당 페이지](/docs/harnesses/gemini-cli)에 나와 있으며, 새 사용자는 대신 [Antigravity 어댑터](/docs/harnesses/antigravity)를 고릅니다.
+
 상세한 레지스트리 매트릭스, 대상 경로, 기능 상태, MCP 지원, 규칙-고정 증거는 [기술 레지스트리 참조](/docs/reference/harness-registry)에 있습니다.
 
 ## 여러 하니스 설치
@@ -41,7 +43,7 @@ zed
 ```bash
 apothem install --harness claude-code
 apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
+apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 

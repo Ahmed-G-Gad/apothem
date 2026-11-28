@@ -1,5 +1,5 @@
 ---
-description: "Audits a repository's release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions and minimum permissions. Use when the user asks to 'audit the supply chain', 'check our SLSA and SBOM posture' or 'are our CI actions pinned'. Writes a findings file; never edits source."
+description: "Audits a repository's release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions and minimum permissions. Use when the user asks to 'audit the supply chain', 'check our SLSA and SBOM posture' or 'are our CI actions pinned'. Writes a findings file; never edits source. Dependency CVEs or licenses: dependency-audit; a release go/no-go: release-readiness."
 ---
 
 # /supply-chain-audit — Per-Axis Supply-Chain Audit (SLSA + Sigstore + SBOM)

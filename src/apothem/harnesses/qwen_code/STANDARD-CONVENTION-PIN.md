@@ -4,8 +4,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-10-24
-- Snapshot note: refreshed against `qwenlm.github.io/qwen-code-docs` (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`) and the Qwen Code source. The 2026-10-02 adapter changes followed these pages: hook timeouts are written in seconds, the hook interpreter path is quoted, and the extension's `/apothem` command is Markdown, since TOML commands are deprecated. The 2026-10-24 refresh re-checked skills and hooks against the Qwen Code v0.26.0 source: a skill's tool allow-list is the `allowedTools` array, skills are also read from `.agents/skills/`, and hooks have 22 events (see Skills and Hook Events below). Previous 2026-10-03.
+- Snapshot date: 2026-11-28
+- Snapshot note: refreshed against `qwenlm.github.io/qwen-code-docs` (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`) and the Qwen Code source. The 2026-10-02 adapter changes followed these pages: hook timeouts are written in seconds, the hook interpreter path is quoted, and the extension's `/apothem` command is Markdown, since TOML commands are deprecated. The 2026-10-24 refresh re-checked skills and hooks against the Qwen Code v0.26.0 source: a skill's tool allow-list is the `allowedTools` array, skills are also read from `.agents/skills/`, and hooks have 22 events (see Skills and Hook Events below). The 2026-11-28 refresh re-read the tools introduction and web-search pages, which restore a built-in `web_search` (see Web-Fetch below); the other pages keep their earlier retrieval dates. Previous 2026-10-24, 2026-10-03.
 - Adapter source: `src/apothem/harnesses/qwen_code/`
 - Evidence level: vendor-doc pinned for `~/.qwen/settings.json`, `QWEN.md`
   (`context.fileName`), Markdown+YAML commands (TOML deprecated),
@@ -29,15 +29,30 @@
   `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
   fetch capability").
 - Vendor-confirmed PARTIAL: qwen-code ships a built-in `web_fetch` tool (URL
-  retrieval), but the built-in `web_search` tool was removed and web search is
-  now MCP-only (a documented breaking change). The `partial` subset boundary is:
-  fetch yes, search via MCP only.
+  retrieval) and a built-in `web_search` tool that appears only when the
+  session's provider can back it. The tools page lists `web_search` as
+  "Available at startup when a supported provider can back it". The web-search
+  page names two backends: DashScope (a server-side search call through the
+  DashScope Responses API) and a Qwen Plus or Pro subscription sign-in (the
+  Qwen MCP search service). It is on by default for a subscription,
+  ModelStudio Standard or Token Plan keys, and QwenCloud Standard or Token Plan
+  keys. It is off for the ModelStudio Coding Plan, third-party providers
+  (OpenRouter, DeepSeek, ModelScope), other custom endpoints and local models,
+  where the page points to MCP search servers instead, and off in bare and safe
+  mode. A provider that cannot back it gets no tool and no warning. The
+  `tools.webSearch.*` settings (`enabled`, `model`, `webExtractor`,
+  `timeoutMs`, `allowedHosts`, `maxPerSession`) configure it. The older
+  multi-provider tool (Tavily, Google, GLM, DashScope) and its `webSearch`
+  settings block were removed. The `partial` subset boundary is: fetch always;
+  built-in search only on a DashScope or Qwen subscription backend, MCP search
+  otherwise.
 - Evidence: vendor-doc-url
-  <https://raw.githubusercontent.com/QwenLM/qwen-code/8f8ed0d7c184208ac3fc4b92020b207cec453723/docs/developers/tools/introduction.md>
-  (web_fetch listed built-in) +
-  <https://raw.githubusercontent.com/QwenLM/qwen-code/8f8ed0d7c184208ac3fc4b92020b207cec453723/docs/developers/tools/web-search.md>
-  (web_search removed, MCP-only); commit-sha
-  `8f8ed0d7c184208ac3fc4b92020b207cec453723`; snapshot-date 2026-06-21.
+  <https://qwenlm.github.io/qwen-code-docs/en/developers/tools/introduction/>
+  (`web_fetch` and `web_search` listed) and
+  <https://qwenlm.github.io/qwen-code-docs/en/developers/tools/web-search/>
+  (backends, settings, the removed tool; page last updated 2026-11-13);
+  snapshot-id living docs; retrieved 2026-11-28. This replaces the
+  commit-pinned 2026-06-21 reading, which said web search was MCP-only.
 
 ## Vendor Sources
 

@@ -63,6 +63,19 @@ _DISCOVERY_LINE: Final[re.Pattern[str]] = re.compile(
 _DISCOVERY_TARGET: Final[re.Pattern[str]] = re.compile(
     r"^\s*(?P<capability>[a-z_]+)\s+by\s+(?P<date>\S+)"
 )
+# A dated sub-claim: the date a page was read for one claim, such as
+# ``retrieved 2026-10-03``, ``snapshot-date 2026-06-21``, ``recorded
+# 2026-06-25``, ``read 2026-06-25``, ``re-checked on 2026-10-02``,
+# ``Refreshed 2026-10-03``, ``Re-pinned 2026-10-27`` or ``verified
+# 2026-11-03``. A bare ``read`` counts only as a word of its own, so
+# ``re-read`` keeps its own alternative and ``spread`` or ``thread`` never
+# match.
+_DATED_CLAIM: Final[re.Pattern[str]] = re.compile(
+    r"\b(?P<verb>snapshot-date|retrieved|recorded|re-read|re-checked|checked"
+    r"|refreshed|re-pinned|verified|(?<![-\w])read)\s*[:,]?\s*(?:on\s+)?"
+    r"(?P<date>\d{4}-\d{2}-\d{2})\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -167,6 +180,40 @@ def _discovery_targets(pin_path: Path) -> tuple[dict[str, date], str | None]:
     return targets, None
 
 
+def _stale_claim_error(pin_path: Path, snapshot: date, max_age_days: int) -> str | None:
+    """Return an error for the oldest dated sub-claim read too long before the snapshot.
+
+    The snapshot date alone lets a pin pass while some of its claims rest on
+    an older reading. A claim may be read at most ``max_age_days`` before the
+    snapshot, so refreshing a snapshot also means re-reading those claims.
+
+    The limit is counted from the snapshot, not from ``today``, so a claim can
+    be up to twice ``max_age_days`` old before its pin fails. That is a
+    deliberate choice: counting from ``today`` would fail every pin that still
+    holds a claim read in early October 2026 from 2026-12-31 on, blocking every
+    pull request until all of them are re-read at once. The registry reference
+    page states the 180-day bound.
+    """
+    text = pin_path.read_text(encoding="utf-8")
+    oldest: tuple[date, str] | None = None
+    for match in _DATED_CLAIM.finditer(text):
+        try:
+            read_on = date.fromisoformat(match.group("date"))
+        except ValueError:
+            continue
+        if oldest is None or read_on < oldest[0]:
+            oldest = (read_on, match.group(0))
+    if oldest is None:
+        return None
+    gap = (snapshot - oldest[0]).days
+    if gap <= max_age_days:
+        return None
+    return (
+        f"dated claim '{oldest[1]}' was read {gap} days before the snapshot "
+        f"(limit {max_age_days})"
+    )
+
+
 def _validate(
     harnesses_root: Path,
     today: date,
@@ -232,6 +279,19 @@ def _validate(
                 DriftedHarness(
                     harness=harness_dir.name,
                     reason=f"snapshot is older than {max_age_days} days",
+                    pin_path=rel_pin,
+                    snapshot_date=snapshot.isoformat(),
+                    age_days=age_days,
+                )
+            )
+            continue
+
+        claim_error = _stale_claim_error(pin_path, snapshot, max_age_days)
+        if claim_error is not None:
+            drifted.append(
+                DriftedHarness(
+                    harness=harness_dir.name,
+                    reason=claim_error,
                     pin_path=rel_pin,
                     snapshot_date=snapshot.isoformat(),
                     age_days=age_days,

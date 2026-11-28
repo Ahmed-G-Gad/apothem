@@ -24,6 +24,7 @@ environment variables before you run it.
 | `APOTHEM_REF` | Git ref to check out; unset resolves the latest signed `vMAJOR.MINOR.PATCH` tag, a tag value pins it, `main` selects the moving branch. A non-tag ref such as `main` aborts unless `APOTHEM_ALLOW_UNVERIFIED=1`. | unset (latest signed tag) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Downgrade a failed tag check on the clone path from a fatal abort to a warning when set to `1`, and allow `APOTHEM_VERIFY=checksum`; the `release` path never downgrades, and no setting skips the check that the signed tag is the one named for the release, but since it lets an unsigned tag, or one signed by another key, through, that check protects only tags that carry the maintainer key's signature | `0` (verify, fail-closed) |
 | `APOTHEM_VERIFY` | `auto` uses `release` when `cosign` is on `PATH` and `APOTHEM_HOME` is not a git clone, and `signature` otherwise; `release` installs the platform archive after the tag carries the maintainer key's signature, cosign confirms the release workflow signed `SHA256SUMS` in a run on the tag's commit, and the archive's SHA-256 matches it; `signature` checks the release tag's GPG signature against the pinned maintainer key; `checksum` installs the archive after the SHA-256 check alone and needs `APOTHEM_ALLOW_UNVERIFIED=1`. Checksum mode does not verify the release. SHA256SUMS comes from the same release as the archive, so a match only shows the download isn't damaged; anyone who can change the release's files can change both. | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | Let the installer or the update script move `APOTHEM_HOME` to a release older than the one it holds when set to `1`, as `--allow-downgrade` (`-AllowDowngrade` on Windows) does; see [Moving to an older release](#moving-to-an-older-release) | `0` (an older release is refused) |
 | `APOTHEM_RELEASE_BASE` | Download base for the `release` and `checksum` modes | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Explicit local source tree to use instead of cloning | unset (clone) |
 | `APOTHEM_HARNESS` | User-scope harness to install (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). The installer does not pass `--project`, so a project-scope harness fails with `project.required`; install those afterward with `apothem install --harness NAME --project PATH`. | `claude-code` |
@@ -187,6 +188,37 @@ Windows) does its checks in a temporary folder and leaves `APOTHEM_HOME`
 unchanged. It makes the same checks as a real run, except that it does not
 fetch into an existing clone, and so does not check it for changes to tracked
 files, which a real update does after its fetch.
+
+## Moving to an older release
+
+Before it fetches anything, the installer and the update script compare the
+release tag they are about to install with the version in the
+`pyproject.toml` of the Apothem tree at `APOTHEM_HOME`. When the tag is older,
+they stop and change nothing. To move to the older release on purpose, pass
+the flag or set the variable:
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` does the same for all of them. The check compares
+release tags only: a ref such as `main`, an `APOTHEM_SOURCE` tree, and a home
+whose `pyproject.toml` names no plain `MAJOR.MINOR.PATCH` version are not
+compared. [`apothem rollback`](/docs/cli-reference/rollback) is not affected:
+it returns a harness to the state it was in before a recorded install, from
+the backup that install captured, and does not move the source tree to
+another release.
+
+With `APOTHEM_REF` unset, the tag they compare is the newest one the remote
+lists, so a refusal then means the remote lists no tag as new as yours, which
+a remote that hides newer tags would cause. An older signed release can carry
+bugs that later releases fixed, so neither an `APOTHEM_REF` left pinned in a
+shared environment nor such a remote can move you back without the flag.
 
 ## Trust model
 

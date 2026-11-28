@@ -133,15 +133,22 @@ item:
 ## Verify a release
 
 Download every asset of a release into an empty directory, then check the
-signatures and the build provenance. Replace `vX.Y.Z` and `X.Y.Z` with the
-release you downloaded.
+release tag, the signatures and the build provenance. Replace `vX.Y.Z` and
+`X.Y.Z` with the release you meant to download. Import the maintainer
+signing key first, as `SECURITY.md` shows, and check that its fingerprint is
+`5C8998F9F241720445D3F28B70396FED9C634163`.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -150,20 +157,44 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` prints `Verified OK` and `slsa-verifier` prints `PASSED: SLSA
-verification passed`. Repeat the `cosign` command for any other asset with its
-`<asset>.cosign.bundle` (earlier releases name the platform-archive and
-`SHA256SUMS` bundles `<asset>.sig`). The darwin and linux archives are the same
-bytes under two names, so `SHA256SUMS` lists one digest twice. From a clone,
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-runs the three checks in one pass: the `SHA256SUMS` manifest, every cosign
-bundle, and the SLSA provenance of the wheel, the sdist, `apothem.vsix` and the
-signed SBOM. It skips a check whose tool (`cosign`, `slsa-verifier`) or file
-(`SHA256SUMS`) is missing, and its last line names the checks that ran and the
-ones it skipped. Only `chain OK (3 of 3 layers verified: ...)` means the
+`git verify-tag --raw` prints a `VALIDSIG` line whose last field is the
+maintainer key's fingerprint; a signature from any other key does not count,
+even one your keyring trusts. `git cat-file tag` prints the signed tag
+object's header: it must show `type commit` and `tag vX.Y.Z`. Any other tag
+name means someone pointed `vX.Y.Z` at an older signed tag object, so stop
+there. Put the commit `git rev-parse` prints in place of `<commit>`. `cosign` prints `Verified OK` and `slsa-verifier` prints
+`PASSED: SLSA verification passed`. Repeat the `cosign` command for any other
+asset with its `<asset>.cosign.bundle` (earlier releases name the
+platform-archive and `SHA256SUMS` bundles `<asset>.sig`). The darwin and
+linux archives are the same bytes under two names, so `SHA256SUMS` lists one
+digest twice.
+
+The cosign and SLSA checks alone do not show that the maintainer released
+these files. The release workflow signs the files of any tag that is pushed
+to the repository, so a tag the maintainer never signed still gets valid
+cosign bundles and SLSA provenance. The maintainer's signature on the tag,
+and `--certificate-github-workflow-sha` tying each bundle to the commit that
+signed tag names, close that gap.
+
+From a clone,
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+runs the four checks in one pass: the tag's maintainer signature (it fetches
+the tag alone; `--git-repo` points it at a local clone instead), every cosign
+bundle tied to the signed tag's commit, the `SHA256SUMS` manifest, and the
+SLSA provenance of the wheel, the sdist, `apothem.vsix` and the signed SBOM.
+It checks the manifest only after cosign has checked its signature, and it
+opens only the release's own archive names, never a path the manifest names.
+It skips a check whose tool (`git`, `cosign`, `slsa-verifier`) or file
+(`SHA256SUMS`) is missing, and its last line names the checks that ran and
+the ones it skipped.
+The tag check is the exception once `git` is on `PATH`: it fails, and does
+not skip, when `gpg` is missing or the remote cannot be reached, so for an
+offline check pass `--git-repo` a local clone that holds the tag. Only `chain OK (4 of 4 layers verified: ...)` means the
 release is verified; a line that starts `partial check` does not. With
 `--require-all` (`-RequireAll` for `verify-provenance.ps1`) a partial check
-exits 1; without it, a partial check exits 0.
+exits 1, and the run needs `--tag` (`-Tag`): without it the script reads the
+tag from the wheel's file name, which only says which release the files
+claim to be. Without `--require-all`, a partial check exits 0.
 
 Two details decide whether verification means anything:
 

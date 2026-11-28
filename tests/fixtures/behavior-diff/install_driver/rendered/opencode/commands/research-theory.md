@@ -1,5 +1,5 @@
 ---
-description: "Builds the conceptual framework for a framed research question: theory of change, constructs with operational definitions and a conceptual-model diagram. Use when the user asks to 'build the theoretical framework', 'draw the theory of change' or 'define the constructs'. Needs a research spec."
+description: "Builds the conceptual framework for a framed research question: theory of change, constructs with operational definitions and a conceptual-model diagram. Use when the user asks to 'build the theoretical framework', 'draw the theory of change' or 'define the constructs'. Needs a research spec. Rendering a diagram alone: diagram-authoring; framing the question: research-spec."
 ---
 
 # /research-theory — Conceptual Framework & Theory of Change

@@ -143,7 +143,7 @@ def test_manifest_statuslines_filter_ships_renderer_strips_init() -> None:
     The standalone renderer (``render.py``) and its statusline config
     snippet (``conformity.json``, whose command points at the installed
     renderer via the ``${HARNESS_ROOT}`` token) propagate to the harness
-    root so the snippet's command path resolves; only the package
+    support subtree so the snippet's command path resolves; only the package
     ``__init__.py`` — import machinery with no on-disk role — is filtered.
     """
     rules = propagation.load_manifest()

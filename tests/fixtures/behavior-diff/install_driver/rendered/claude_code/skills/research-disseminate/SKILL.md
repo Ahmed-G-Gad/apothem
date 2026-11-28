@@ -1,12 +1,12 @@
 ---
 name: "research-disseminate"
-description: "Plans post-acceptance dissemination and impact: preprint announcement, FAIR data and code archive, altmetrics tracking, rebuttal loop. Use when the user asks to 'plan the dissemination', 'archive the data and code', or 'draft the reviewer rebuttal'. Stops at a plan; the user posts."
+description: "Plans post-acceptance dissemination and impact: preprint announcement, FAIR data and code archive, altmetrics tracking, rebuttal loop. Use when the user asks to 'plan the dissemination', 'archive the data and code', or 'draft the rebuttal to the journal reviewers'. Answering grant reviewers: research-proposal. Stops at a plan; the user posts."
 argument-hint: "[--suite-name NAME] [--override] [--archive REPO] [--preprint SERVER]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
 metadata:
   version: "0.1.1"
-  updated: "2026-10-26"
+  updated: "2026-11-28"
   portability: "universal"
 ---
 

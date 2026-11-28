@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "apothem harnesses コマンドグループの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,10 @@ apothem harnesses show NAME
 
 登録済みのすべてのハーネスアダプターを一覧表示します。
 
+JSON の各行には `lifecycle`（`active` または `legacy`）が含まれます。テキスト
+出力では、表の下にレガシーアダプターごとに 1 行、ベンダーでの状況と新規ユーザーが
+代わりに選ぶべきアダプターが表示されます。
+
 | オプション | 説明 |
 |---|---|
 | `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
@@ -39,6 +43,10 @@ apothem harnesses show NAME
 
 特定のハーネスアダプターの詳細を表示します。
 `NAME` は kebab-case のハーネス識別子です。利用可能な識別子を確認するには、`apothem harnesses list` を実行します。
+
+JSON 出力には `lifecycle` と `successor`（代わりに選ぶアダプター、または
+`null`）が含まれます。テキスト出力では、レガシーアダプターの場合に Status 行が
+追加されます。
 
 | オプション | 説明 |
 |---|---|

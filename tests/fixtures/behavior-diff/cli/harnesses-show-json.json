@@ -9,10 +9,12 @@
   "json": {
     "display_name": "Claude Code",
     "installed": false,
+    "lifecycle": "active",
     "name": "claude-code",
     "output_path": "<HOME>/.claude/settings.json",
     "schema_version": 1,
-    "scope": "user"
+    "scope": "user",
+    "successor": null
   },
-  "stdout": "{\"schema_version\": 1, \"name\": \"claude-code\", \"display_name\": \"Claude Code\", \"scope\": \"user\", \"installed\": false, \"output_path\": \"<HOME>/.claude/settings.json\"}\n"
+  "stdout": "{\"schema_version\": 1, \"name\": \"claude-code\", \"display_name\": \"Claude Code\", \"scope\": \"user\", \"installed\": false, \"output_path\": \"<HOME>/.claude/settings.json\", \"lifecycle\": \"active\", \"successor\": null}\n"
 }

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adapter harness Apothem untuk Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "a003ee0e58cdba72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -17,10 +17,19 @@ sourceHash: "4e5a2944b6820b60"
 apothem install --harness claude-code
 ```
 
-Adapter `claude-code` memasang korpus Apothem bersama ke dalam pohon penemuan native Claude Code. Agen Markdown, aturan, skill, output-style, dan pengaturan dipasang di lokasi native-nya; prompt command dikonversi menjadi skill sehingga alur kerja yang dapat digunakan ulang tetap terlihat melalui permukaan skill Claude Code saat ini. Perender statusline disalin ke `~/.claude/statuslines/` tetapi tidak disambungkan: Claude Code membaca baris statusnya dari pengaturan `statusLine`, yang dibiarkan tidak disetel oleh adapter. Untuk mengaktifkannya, tambahkan ke `settings.json` sebuah entri `statusLine` dengan `"type": "command"` yang menjalankan `~/.claude/statuslines/render.py`. Perintah pada cuplikan tersebut menjalankan Python dengan `-E -s`, seperti halnya hook. Tidak ada instalasi atau pembaruan yang mengubah `statusLine`, jadi jika Anda menyalin perintah dari cuplikan sebelumnya, yang tidak memiliki `-E -s`, tambahkan sendiri `-E -s` setelah interpreter. Nilai `commandWindows`-nya dijalankan di Windows dan menyebut interpreter tanpa tanda kutip. Ketika jalur interpreter mengandung spasi, pemasangan menulis bentuk pendek 8.3 Windows pada nilai itu jika volume memilikinya. Entri hook di `settings.json` tetap menggunakan jalur lengkap.
+Adapter `claude-code` memasang korpus Apothem bersama ke dalam pohon penemuan native Claude Code. Agen Markdown, aturan, skill, output-style, dan pengaturan dipasang di lokasi native-nya; prompt command dikonversi menjadi skill sehingga alur kerja yang dapat digunakan ulang tetap terlihat melalui permukaan skill Claude Code saat ini. Perender statusline disalin ke `~/.claude/.apothem/support/statuslines/` tetapi tidak dirangkai: Claude Code membaca baris statusnya hanya dari pengaturan `statusLine`, yang tidak pernah ditulis adapter. Untuk menyalakannya, salin nilai `statusLine` dari `~/.claude/.apothem/support/statuslines/conformity.json` ke `settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+Berkas yang disalin sudah menyebut interpreter dan folder home Anda. Perintahnya memulai Python dengan `-E -s`, seperti hook, dan menyebut interpreter tanpa tanda kutip; bila path interpreter berisi spasi, pemasangan menulis bentuk pendek Windows 8.3-nya di sana jika volume memilikinya. Entri hook di `settings.json` tetap memakai path lengkap. Tidak ada pemasangan atau pembaruan yang mengubah `statusLine`, jadi jika Anda menyalin perintah dari cuplikan sebelumnya, yang tidak memiliki `-E -s`, tambahkan sendiri `-E -s` setelah interpreter. Rilis sebelumnya menyalin perender ke `~/.claude/statuslines/`: pembaruan menghapus salinan tersebut bila tidak berubah dan `statusLine` Anda tidak lagi menjalankannya, dan jika tidak, menyebut setiap salinan yang dipertahankannya; jadi arahkan `statusLine` Anda ke path baru. Untuk ini pembaruan hanya membaca `~/.claude/settings.json`: jika berkas pengaturan proyek, lokal, atau terkelola menjalankan perender lama, arahkan juga perintah itu ke path baru. Pembaruan menyebutkannya saat menghapus perender.
 
 **Berkas yang ditulis:** `settings.json`, blok Apothem di `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/`, dan pohon pendukung `.apothem/support/`
+`.apothem/support/statuslines/`, `output-styles/`, dan pohon pendukung `.apothem/support/`
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) di bawah `~/.claude/`.
 Instalasi juga membuat folder data Apothem, secara default `~/.claude/.apothem/`,
@@ -205,6 +214,30 @@ terhadap anggaran, serta perkiraan jumlah token, dan mencantumkan skill native
 sebagai pembanding. `research-suite`, skill native yang sumbernya tidak
 dipecah, adalah satu-satunya skill yang melebihi batas.
 
+### Nama yang sudah dipakai Claude Code [#names-claude-code-already-uses]
+
+Dua perintah Apothem memakai nama perintah Claude Code: `/plan`, yang di
+Claude Code masuk ke mode rencana, dan `/code-review`, skill bawaan Claude Code
+yang meninjau diff saat ini atau sebuah pull request. Skill di
+`~/.claude/skills/` berjalan menggantikan skill bawaan dengan nama yang sama,
+dan, dalam sesi terminal lokal, menggantikan perintah bawaan dengan nama yang
+sama ([halaman skill](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Jadi setelah `apothem install`, `/plan`
+menjalankan perintah perencanaan Apothem dari spesifikasi sampai desain, dan
+`/code-review` menjalankan tinjauan Apothem satu berkas demi satu berkas.
+Apothem sengaja mempertahankan kedua nama itu: instalasi untuk setiap alat
+lain memakainya, dan panduan serta perintah lain merujuk ke sana.
+
+Versi milik Claude Code sendiri tetap bisa dijangkau:
+
+- Mode rencana: tekan Shift+Tab sampai mode menunjukkan plan, atau mulai
+  Claude Code dengan `claude --permission-mode plan`
+  ([mode izin](https://code.claude.com/docs/en/permission-modes)).
+- Tinjauan diff atau pull request: ketik `/review`. Itu alias dari skill
+  bawaan, dan alias tetap menjalankan skill bawaan.
+
+Plugin tidak terpengaruh. Skill-nya memakai nama plugin (`/apothem:plan`,
+`/apothem:code-review`), sehingga kedua versi dimuat berdampingan.
+
 ## Catatan kompatibilitas
 
 Prompt command dikonversi menjadi direktori skill dan aturan dirender seperti
@@ -251,6 +284,10 @@ instalasi mencetak catatan yang menyebutkan alat-alat itu.
 setiap direktori akar.
 
 Claude Code menerapkan semua ikatan hook di settings.json pada setiap awal sesi. Setiap adapter diverifikasi terhadap harness native-nya sendiri — tidak ada harness "referensi" yang diistimewakan.
+
+### Saat penjaga tidak dapat berjalan
+
+Entri hook Apothem membiarkan kolom `onFailure` milik Claude Code tidak diatur, sehingga penjaga gagal secara terbuka: saat hook tidak dapat dimulai, keluar dengan kode yang tidak terduga, atau melewati batas waktunya, penulisan, penyuntingan, atau perintah shell tetap berjalan tanpa pesan penjaga. Penjaga yang memblokir saat dirinya sendiri gagal akan menghentikan setiap penulisan, penyuntingan, dan perintah shell di setiap sesi setelah Python dipindahkan, instalasi rusak, atau pemeriksaan melewati batas waktu di mesin yang lambat, sampai instalasi diperbaiki. Sebagian besar penjaga menjawab melalui dispatcher yang mengembalikan putusan bahkan saat pemeriksaan gagal, sehingga penjaga hanya memblokir karena keputusan yang dicapainya. Di Windows tanpa Git Bash, Claude Code dapat memblokir hook perintah `PreToolUse` yang gagal meskipun kolomnya tidak diatur ([referensi hook](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). Untuk memblokir saat gagal, tambahkan `"onFailure": "block"` ke entri hook `PreToolUse` di `settings.json` (referensi hook menyebutkan rilis Claude Code pertama yang membacanya), dan periksa setelah setiap pembaruan bahwa kolom itu masih ada.
 
 ### Batas aturan izin
 
@@ -309,7 +346,7 @@ Menghapus entri yang ditambahkan adapter ke `~/.claude/settings.json` (aturan
 izin, kunci, dan handler hook milik Anda tetap ada, dan berkas itu dihapus
 hanya jika Apothem yang membuatnya dan tidak ada lagi milik Anda yang
 tersisa). Juga menghapus berkas Apothem di `~/.claude/agents/`,
-`~/.claude/rules/`, `~/.claude/skills/`, `~/.claude/statuslines/`,
+`~/.claude/rules/`, `~/.claude/skills/`, `~/.claude/.apothem/support/statuslines/`,
 `~/.claude/output-styles/`, dan `~/.claude/.apothem/support/`; berkas lain di
 folder-folder tersebut tetap ada. Setiap berkas dicadangkan di bawah
 `~/.apothem/backups/` sebelum diubah atau dihapus.

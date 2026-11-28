@@ -2,7 +2,7 @@
 title: "インストール"
 description: "Apothem のインストール概要 —— 8 つのインストールチャネル。それぞれに前提条件、コピーしてすぐ使える 1 つのコマンド、検証ステップがあります: Claude Code プラグイン、npm シム、ワンショットインストーラー、VS Code 系拡張機能、3 つのコマンドラインブートストラップ拡張機能、そして直接エンジン。"
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "e5cacc3397201a30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -69,6 +69,12 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 シムはインタープリターを見つけ、すべての CLI コマンドを同梱のエンジンへ転送します——システムには何も恒久的に配置されません。
 `python3`、`python`、`py -3` の順に試します。**`APOTHEM_PYTHON`** にインタープリターのパスを設定すると、そのインタープリターが最初に試されます。これは、Python がインストールされているが `PATH` 上にない場合や、複数のバージョンがあり特定のものを使いたい場合に必要な設定です。
 指定したインタープリターも、Python 3.10+ のチェックに合格する必要があります。合格しない場合、シムは `python3`、`python`、`py -3` の順にフォールバックします。
+
+シムは `python3`、`python`、`py` を `PATH` のうち完全なパスのエントリー
+だけで探し、現在のフォルダーでは決して探さず、見つけたものを完全なパスで起動
+します。そのため、シムを実行するプロジェクトに同じ名前のプログラムがあっても
+起動されません。`APOTHEM_PYTHON` は完全なパスか、同じ方法で見つかる名前で
+なければなりません。
 
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
@@ -145,9 +151,13 @@ POSIX の Python（Cygwin や MSYS2 自身の `python3` を含む）は、`:` �
 
 ### インストーラーのフラグ
 
-`install.sh` は以下のフラグを受け付け、`install.ps1` は同じスイッチを PowerShell のパラメーターとして受け付けます。
-`install.bat` は最初の 3 行の `install.sh` の書き方を受け付け、それぞれを `install.ps1` に渡します。
-パイプで実行するワンライナーでは PowerShell のパラメーターを渡せないため、使うときは先に `install.ps1` をダウンロードしてください。
+`install.sh` は以下のフラグを受け付け、`install.ps1` は同じスイッチを
+PowerShell パラメーターとして受け付けます。`install.bat` は最初の四行の
+`install.sh` 形式の書き方を受け付け、それぞれを隣にある `install.ps1` に渡し
+ます。これはチェックアウトか展開済みのリリースアーカイブ用なので、そこに
+`install.ps1` がなければ停止し、PowerShell を完全なパスで起動します。パイプで
+実行するワンライナーでは PowerShell パラメーターを渡せないため、使うには先に
+`install.ps1` をダウンロードします。
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -163,6 +173,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | インストールの前に、どのハーネスをインストールする場合でも、[`apothem install`](/docs/cli-reference/install#blast-radius-preview) が挙げるホームディレクトリ内の 4 つのフォルダー（`~/.claude` と `~/.agents` を含む）をバックアップして削除し、その後新しくインストールします。インストーラーはこれを `apothem install --clean` としてエンジンに渡します。エンジンは削除のたびに確認し、バックアップを `~/.apothem/backups` に残し、プロファイルを書き戻します。 |
 | `--dry-run` | `-DryRun` | 一時フォルダーでリリースを取得して確認し、インストールで何が変わるかを、何も変えずに表示します（[信頼モデル](#信頼モデル)を参照）。 |
 | `--yes` | `-Yes` | `--clean` による各削除の前に確認しません。また、[信頼モデル](#信頼モデル)が `--yes` を必要とするとしている、`APOTHEM_HOME` にあるものの置き換えも許可します。また、`APOTHEM_AUTO_INSTALL_DEPS=1` と同じく、不足している Python の前提パッケージ（`click`、`rich`）を確認せずに pip でインストールします。 |
+| `--allow-downgrade` | `-AllowDowngrade` | `APOTHEM_HOME` にあるものより古いリリースをインストールします（指定しない場合は拒否されます）。`APOTHEM_ALLOW_DOWNGRADE=1` も同じ効果です。[古いリリースへの移行](/docs/how-to/installer-environment-variables#moving-to-an-older-release) を参照。 |
 | `-h`, `--help` | なし | フラグと信頼モデルを表示して終了します。 |
 
 ### 信頼モデル
@@ -281,6 +292,8 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 | `signature` | リリースタグの GPG 署名（メンテナー鍵によるものでなければなりません）と、署名済みタグがそのリリースの名前を持つタグであること |
 | `checksum` | `SHA256SUMS` に対するアーカイブの SHA-256 のみ。`APOTHEM_ALLOW_UNVERIFIED=1` が必要で、ダウンロードの前に警告します。チェックサムモードはリリースを検証しません。SHA256SUMS はアーカイブと同じリリースから取得されるため、一致してもダウンロードが破損していないことを示すだけです。リリースのファイルを変更できる人は、両方を変更できます。cosign も `gpg` もないホストで、それを受け入れる場合にのみ使用してください |
 
+インストーラーと更新スクリプトは、指定しない限り、`APOTHEM_HOME` を、そこにあるものより古いリリースに移しません。[古いリリースへの移行](/docs/how-to/installer-environment-variables#moving-to-an-older-release) を参照してください。
+
 すべてのアーカイブモードは、ダイジェストの不一致があれば何かを展開する前に中止します。
 初期のリリースではバンドルの名前が `SHA256SUMS.sig` であり、`SHA256SUMS.cosign.bundle` がない場合、インストーラーはその名前を読みます。
 
@@ -289,7 +302,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 インストーラーは、書き込んだ `apothem` シムの完全なパスを表示します。
 シムを書き込まなかった場合は、カレントフォルダーを `sys.path` から外した状態でエンジンを起動するコマンドを表示します。そのコマンドをバナーからコピーしてください。
 
-両方のスクリプトは同じ設定用環境変数（`APOTHEM_HOME`、`APOTHEM_REPO`、`APOTHEM_REF`、`APOTHEM_ALLOW_UNVERIFIED`、`APOTHEM_VERIFY`、`APOTHEM_RELEASE_BASE`、`APOTHEM_SOURCE`、`APOTHEM_HARNESS`、`APOTHEM_PROFILE`、`APOTHEM_SKIP_VERIFY`、`APOTHEM_AUTO_INSTALL_DEPS`、`APOTHEM_BIN_DIR`）を読み取ります。
+両方のスクリプトは同じ設定用環境変数（`APOTHEM_HOME`、`APOTHEM_REPO`、`APOTHEM_REF`、`APOTHEM_ALLOW_UNVERIFIED`、`APOTHEM_ALLOW_DOWNGRADE`、`APOTHEM_VERIFY`、`APOTHEM_RELEASE_BASE`、`APOTHEM_SOURCE`、`APOTHEM_HARNESS`、`APOTHEM_PROFILE`、`APOTHEM_SKIP_VERIFY`、`APOTHEM_AUTO_INSTALL_DEPS`、`APOTHEM_BIN_DIR`）を読み取ります。
 完全な表は[インストーラーの環境変数](/docs/how-to/installer-environment-variables)を、`python -m` の呼び出しモデルの仕組みは[自己完結型ランタイム](/docs/architecture/self-contained-runtime)を参照してください。
 
 **`apothem` コマンド。** インストールが成功すると、インストーラーは同梱のエンジンへ転送する `apothem` シムを書き込みます——POSIX では `$HOME/.local/bin` に、Windows では `%LOCALAPPDATA%\Microsoft\WindowsApps`（デフォルトの Windows `PATH` にすでに含まれているユーザーディレクトリ）に書き込みます。
@@ -330,6 +343,8 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 ## 5. コマンドラインブートストラップ（拡張機能ホスト）
 
 **前提条件:** そのホストのコマンドラインツール、Node.js 18+、および `PATH` 上のシステム Python 3.10+。
+
+> **レガシー:** このホストツールは Apothem から修正を受け取りますが、新機能は追加されません。ベンダーは 2026-06-18 に無料アカウントと個人向けサブスクリプションを後継ツールへ移行しました。Apothem を初めて使う場合は、代わりに [Antigravity アダプター](/docs/harnesses/antigravity) をインストールしてください。旧ツールを引き続き使えるアカウントは [このアダプターのページ](/docs/harnesses/gemini-cli) に記載されています。
 
 Apothem をリポジトリから直接、拡張機能としてインストールします——コマンドには正確なホストとハーネスのスラッグが含まれています。
 

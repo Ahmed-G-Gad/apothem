@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem-Harness-Adapter für Codex (Beta)."
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "33871ee89338f69b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -31,10 +31,7 @@ Apothem-Datenordner an, standardmäßig `~/.codex/.apothem/`, mit `contexts/`,
 `learning/`, `memory/` und `plans/` darin.
 
 **Hook-Interpreter.** Bevor sie etwas schreibt, ermittelt die Installation einen
-CPython-Interpreter ab Version 3.10. Unter Windows verwendet der Eintrag
-`commandWindows` jedes Hooks in `hooks.json` den absoluten Pfad dieses
-Interpreters statt des `py -3`-Launchers; die POSIX-Einträge `command` behalten
-`python3` bei. Führen Sie `apothem update --harness codex` erneut aus, nachdem
+CPython-Interpreter ab Version 3.10. Jeder Hook in `hooks.json` führt diesen Interpreter über seinen absoluten Pfad aus: die Einträge `command` unter macOS und Linux statt des ersten `python3` im PATH, mit dem Codex läuft, und die Einträge `commandWindows` unter Windows statt des `py -3`-Launchers. Führen Sie `apothem update --harness codex` erneut aus, nachdem
 der Interpreter verschoben oder entfernt wurde. Wird kein CPython 3.10+ gefunden,
 bricht die Installation ab, bevor sie eine Datei schreibt.
 
@@ -54,6 +51,27 @@ daher führt der Abschnitt keinen von beiden auf.
 sich aus auswählt; Sie können ihn weiterhin explizit mit `$skill-name`
 ausführen. Siehe die
 [Codex-Dokumentation zu Skills](https://developers.openai.com/codex/skills).
+
+**Größe der Skill-Liste.** Zu Beginn einer Sitzung listet Codex jeden
+installierten Skill mit seiner Beschreibung auf, innerhalb eines Budgets von 2 %
+des Kontextfensters des Modells oder 8.000 Zeichen, wenn die Fenstergröße
+unbekannt ist. Bei einer längeren Liste werden zuerst die Beschreibungen
+gekürzt, und Codex kann bei einer großen Menge einige Skills auslassen
+([build skills](https://learn.chatgpt.com/docs/build-skills)). Die
+Codex-Installation schreibt jeden Apothem-Skill und -Befehl, und ihre
+Beschreibungen umfassen mehr als 20.000 Zeichen, sodass Codex beim
+Standardbudget den Teil einer Beschreibung kürzen kann, der den stattdessen zu
+verwendenden Skill nennt. Damit die Beschreibungen vollständig bleiben, erhöhen
+Sie das Budget in `~/.codex/config.toml`:
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+Codex akzeptiert bis zu 10.000 Token. Das Budget gilt nur für diese erste
+Liste; die vollständigen Anweisungen eines Skills liest Codex, wenn es den
+Skill ausführt.
 
 ## Zuordnung von Profil zu nativer Konfiguration
 

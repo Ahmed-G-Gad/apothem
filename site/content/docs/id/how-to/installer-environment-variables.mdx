@@ -2,7 +2,7 @@
 title: "Variabel lingkungan pemasang"
 description: "Kendalikan pemasang skrip (tujuan, sumber, harness, profil, verifikasi) dengan variabel lingkungan."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "f5d1eb6e485611e5"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,7 @@ menyetel variabel lingkungan sebelum Anda menjalankannya.
 | `APOTHEM_REF` | Ref Git yang di-checkout; jika tidak disetel, me-resolve tag `vMAJOR.MINOR.PATCH` bertanda tangan terbaru, sebuah nilai tag mematoknya, dan `main` memilih branch yang bergerak. Ref non-tag seperti `main` membatalkan proses kecuali `APOTHEM_ALLOW_UNVERIFIED=1`. | tidak disetel (tag bertanda tangan terbaru) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Menurunkan pemeriksaan tag yang gagal pada jalur klon dari pembatalan fatal menjadi peringatan ketika disetel ke `1`, dan mengizinkan `APOTHEM_VERIFY=checksum`; jalur `release` tidak pernah menurunkannya, dan tidak ada pengaturan yang melewati pemeriksaan bahwa tag bertanda tangan adalah tag yang dinamai untuk rilis itu, tetapi karena variabel ini meloloskan tag tanpa tanda tangan, atau tag yang ditandatangani kunci lain, pemeriksaan itu hanya melindungi tag yang membawa tanda tangan kunci pemelihara | `0` (verifikasi, gagal-tertutup) |
 | `APOTHEM_VERIFY` | `auto` menggunakan `release` ketika `cosign` ada di `PATH` dan `APOTHEM_HOME` bukan klon git, dan `signature` jika tidak; `release` memasang arsip platform setelah tag membawa tanda tangan kunci pemelihara, cosign memastikan workflow rilis menandatangani `SHA256SUMS` dalam eksekusi pada commit tag tersebut, dan SHA-256 arsip cocok dengannya; `signature` memeriksa tanda tangan GPG tag rilis terhadap kunci pemelihara yang dipatok; `checksum` memasang arsip setelah pemeriksaan SHA-256 saja dan memerlukan `APOTHEM_ALLOW_UNVERIFIED=1`. Mode checksum tidak memverifikasi rilis. SHA256SUMS berasal dari rilis yang sama dengan arsip, sehingga kecocokan hanya menunjukkan bahwa unduhan tidak rusak; siapa pun yang dapat mengubah berkas rilis dapat mengubah keduanya. | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | Mengizinkan installer atau skrip pembaruan memindahkan `APOTHEM_HOME` ke rilis yang lebih lama daripada yang ada di dalamnya bila diatur ke `1`, seperti `--allow-downgrade` (`-AllowDowngrade` di Windows); lihat [Pindah ke rilis yang lebih lama](#moving-to-an-older-release) | `0` (rilis yang lebih lama ditolak) |
 | `APOTHEM_RELEASE_BASE` | Basis unduhan untuk mode `release` dan `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Pohon sumber lokal eksplisit yang digunakan alih-alih mengkloning | tidak disetel (kloning) |
 | `APOTHEM_HARNESS` | Harness bercakupan pengguna yang dipasang (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). Pemasang tidak meneruskan `--project`, sehingga harness bercakupan proyek gagal dengan `project.required`; pasang harness tersebut setelahnya dengan `apothem install --harness NAME --project PATH`. | `claude-code` |
@@ -203,6 +204,40 @@ dan membiarkan `APOTHEM_HOME` tidak berubah. Mode itu melakukan pemeriksaan yang
 sama seperti eksekusi sungguhan, kecuali bahwa ia tidak melakukan fetch ke klon
 yang sudah ada, sehingga tidak memeriksa klon itu untuk perubahan pada berkas
 terlacak, yang dilakukan pembaruan sungguhan setelah fetch-nya.
+
+## Pindah ke rilis yang lebih lama [#moving-to-an-older-release]
+
+Sebelum mengambil apa pun, installer dan skrip pembaruan membandingkan tag
+rilis yang akan dipasang dengan versi di `pyproject.toml` pohon Apothem di
+`APOTHEM_HOME`. Bila tag itu lebih lama, keduanya berhenti dan tidak mengubah
+apa pun. Untuk pindah ke rilis yang lebih lama dengan sengaja, berikan flag
+atau atur variabelnya:
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` berlaku sama untuk semuanya. Pemeriksaan ini
+hanya membandingkan tag rilis: ref seperti `main`, pohon `APOTHEM_SOURCE`, dan
+folder yang `pyproject.toml`-nya tidak menyebut versi `MAJOR.MINOR.PATCH`
+biasa tidak dibandingkan.
+[`apothem rollback`](/docs/cli-reference/rollback) tidak terpengaruh:
+perintah itu mengembalikan harness ke keadaan sebelum instalasi yang tercatat,
+dari cadangan yang dibuat instalasi tersebut, dan tidak memindahkan pohon
+sumber ke rilis lain.
+
+Tanpa `APOTHEM_REF`, tag yang dibandingkan adalah tag terbaru yang dicantumkan
+remote, jadi penolakan saat itu berarti remote tidak mencantumkan tag yang
+sebaru milik Anda, yang akan terjadi pada remote yang menyembunyikan tag yang
+lebih baru. Rilis bertanda tangan yang lebih lama bisa membawa bug yang sudah
+diperbaiki rilis berikutnya, sehingga baik `APOTHEM_REF` yang tertinggal
+tersemat di lingkungan bersama maupun remote semacam itu tidak dapat memundurkan
+Anda tanpa flag tersebut.
 
 ## Model kepercayaan
 

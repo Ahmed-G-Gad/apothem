@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Codex（ベータ）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "33871ee89338f69b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,7 @@ apothem install --harness codex
 `memory/`、`plans/` が置かれます。
 
 **フックインタープリター。** 何かを書き込む前に、インストールは CPython 3.10+ の
-インタープリターを解決します。Windows では、`hooks.json` 内の各フックの
-`commandWindows` エントリは、`py -3` ランチャーの代わりにそのインタープリターの
-絶対パスを実行します。POSIX の `command` エントリは `python3` のままです。
+インタープリターを解決します。`hooks.json` のすべてのフックは、そのインタープリターを絶対パスで実行します。macOS と Linux の `command` エントリーは Codex の実行時の PATH で最初に見つかる `python3` の代わりに、Windows の `commandWindows` エントリーは `py -3` ランチャーの代わりに、そのインタープリターを使います。
 インタープリターが移動または削除された後は、`apothem update --harness codex` を
 再実行してください。CPython 3.10+ が見つからない場合、インストールは
 ファイルを 1 つも書き込む前に停止します。
@@ -43,6 +41,24 @@ Codex のインストールは `schemas/` ツリーも `conformity/` ツリー�
 ソースで `disable-model-invocation: true` が設定されているすべてのスキルまたはコマンドについて、アダプターは `SKILL.md` の隣に `policy.allow_implicit_invocation: false` を指定した `agents/openai.yaml` を書き込みます。
 これにより、Codex がそのスキルを自ら選ぶことはありません。`$skill-name` を使えば、引き続き明示的に実行できます。
 [Codex のスキルに関するドキュメント](https://developers.openai.com/codex/skills)を参照してください。
+
+**スキル一覧のサイズ。** セッションの開始時、Codex はインストール済みの各スキルを
+説明付きで一覧にします。その上限はモデルのコンテキストウィンドウの 2%、
+ウィンドウサイズが不明な場合は 8,000 文字です。一覧がこれより長いと、まず説明が
+短縮され、スキルが多い場合は一部が一覧から外れることがあります
+（[build skills](https://learn.chatgpt.com/docs/build-skills)）。Codex 向けの
+インストールは Apothem のすべてのスキルとコマンドを書き込み、その説明は合計
+20,000 文字を超えるため、既定の上限では、代わりに使うべきスキルを示す説明の部分が
+切られることがあります。説明を省略させないには、`~/.codex/config.toml` で上限を
+引き上げます。
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+Codex が受け付ける上限は 10,000 トークンです。この上限は最初の一覧にだけ
+適用され、スキルの完全な指示は Codex がそのスキルを実行するときに読み込みます。
 
 ## プロファイルからネイティブ設定へのマッピング
 

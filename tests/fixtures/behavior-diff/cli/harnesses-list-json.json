@@ -8,89 +8,106 @@
   "json": [
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "antigravity",
       "output_path": "<HOME>/.gemini/GEMINI.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "claude-code",
       "output_path": "<HOME>/.claude/settings.json"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "codex",
       "output_path": "<HOME>/.codex/AGENTS.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "cursor",
       "output_path": ".cursor/rules/apothem-rules.mdc"
     },
     {
       "installed": false,
+      "lifecycle": "legacy",
       "name": "gemini-cli",
       "output_path": "GEMINI.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "github-copilot",
       "output_path": ".github/copilot-instructions.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "hermes",
       "output_path": "<HOME>/.hermes/config.yaml"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "kimi-code",
       "output_path": "AGENTS.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "open-claw",
       "output_path": "<HOME>/.openclaw/openclaw.json"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "opencode",
       "output_path": "<HOME>/.config/opencode/opencode.json"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "qwen-code",
       "output_path": "<HOME>/.qwen/settings.json"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "windsurf",
       "output_path": ".devin/rules/apothem-rules.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "codebuddy",
       "output_path": ".codebuddy/rules/apothem-rules.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "kiro",
       "output_path": ".kiro/steering/apothem-rules.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "trae",
       "output_path": ".trae/rules/apothem-rules.md"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "zed",
       "output_path": ".rules"
     },
     {
       "installed": false,
+      "lifecycle": "active",
       "name": "glm",
       "output_path": ".apothem/providers/glm.toml"
     }
   ],
-  "stdout": "[{\"name\": \"antigravity\", \"installed\": false, \"output_path\": \"<HOME>/.gemini/GEMINI.md\"}, {\"name\": \"claude-code\", \"installed\": false, \"output_path\": \"<HOME>/.claude/settings.json\"}, {\"name\": \"codex\", \"installed\": false, \"output_path\": \"<HOME>/.codex/AGENTS.md\"}, {\"name\": \"cursor\", \"installed\": false, \"output_path\": \".cursor/rules/apothem-rules.mdc\"}, {\"name\": \"gemini-cli\", \"installed\": false, \"output_path\": \"GEMINI.md\"}, {\"name\": \"github-copilot\", \"installed\": false, \"output_path\": \".github/copilot-instructions.md\"}, {\"name\": \"hermes\", \"installed\": false, \"output_path\": \"<HOME>/.hermes/config.yaml\"}, {\"name\": \"kimi-code\", \"installed\": false, \"output_path\": \"AGENTS.md\"}, {\"name\": \"open-claw\", \"installed\": false, \"output_path\": \"<HOME>/.openclaw/openclaw.json\"}, {\"name\": \"opencode\", \"installed\": false, \"output_path\": \"<HOME>/.config/opencode/opencode.json\"}, {\"name\": \"qwen-code\", \"installed\": false, \"output_path\": \"<HOME>/.qwen/settings.json\"}, {\"name\": \"windsurf\", \"installed\": false, \"output_path\": \".devin/rules/apothem-rules.md\"}, {\"name\": \"codebuddy\", \"installed\": false, \"output_path\": \".codebuddy/rules/apothem-rules.md\"}, {\"name\": \"kiro\", \"installed\": false, \"output_path\": \".kiro/steering/apothem-rules.md\"}, {\"name\": \"trae\", \"installed\": false, \"output_path\": \".trae/rules/apothem-rules.md\"}, {\"name\": \"zed\", \"installed\": false, \"output_path\": \".rules\"}, {\"name\": \"glm\", \"installed\": false, \"output_path\": \".apothem/providers/glm.toml\"}]\n"
+  "stdout": "[{\"name\": \"antigravity\", \"installed\": false, \"output_path\": \"<HOME>/.gemini/GEMINI.md\", \"lifecycle\": \"active\"}, {\"name\": \"claude-code\", \"installed\": false, \"output_path\": \"<HOME>/.claude/settings.json\", \"lifecycle\": \"active\"}, {\"name\": \"codex\", \"installed\": false, \"output_path\": \"<HOME>/.codex/AGENTS.md\", \"lifecycle\": \"active\"}, {\"name\": \"cursor\", \"installed\": false, \"output_path\": \".cursor/rules/apothem-rules.mdc\", \"lifecycle\": \"active\"}, {\"name\": \"gemini-cli\", \"installed\": false, \"output_path\": \"GEMINI.md\", \"lifecycle\": \"legacy\"}, {\"name\": \"github-copilot\", \"installed\": false, \"output_path\": \".github/copilot-instructions.md\", \"lifecycle\": \"active\"}, {\"name\": \"hermes\", \"installed\": false, \"output_path\": \"<HOME>/.hermes/config.yaml\", \"lifecycle\": \"active\"}, {\"name\": \"kimi-code\", \"installed\": false, \"output_path\": \"AGENTS.md\", \"lifecycle\": \"active\"}, {\"name\": \"open-claw\", \"installed\": false, \"output_path\": \"<HOME>/.openclaw/openclaw.json\", \"lifecycle\": \"active\"}, {\"name\": \"opencode\", \"installed\": false, \"output_path\": \"<HOME>/.config/opencode/opencode.json\", \"lifecycle\": \"active\"}, {\"name\": \"qwen-code\", \"installed\": false, \"output_path\": \"<HOME>/.qwen/settings.json\", \"lifecycle\": \"active\"}, {\"name\": \"windsurf\", \"installed\": false, \"output_path\": \".devin/rules/apothem-rules.md\", \"lifecycle\": \"active\"}, {\"name\": \"codebuddy\", \"installed\": false, \"output_path\": \".codebuddy/rules/apothem-rules.md\", \"lifecycle\": \"active\"}, {\"name\": \"kiro\", \"installed\": false, \"output_path\": \".kiro/steering/apothem-rules.md\", \"lifecycle\": \"active\"}, {\"name\": \"trae\", \"installed\": false, \"output_path\": \".trae/rules/apothem-rules.md\", \"lifecycle\": \"active\"}, {\"name\": \"zed\", \"installed\": false, \"output_path\": \".rules\", \"lifecycle\": \"active\"}, {\"name\": \"glm\", \"installed\": false, \"output_path\": \".apothem/providers/glm.toml\", \"lifecycle\": \"active\"}]\n"
 }

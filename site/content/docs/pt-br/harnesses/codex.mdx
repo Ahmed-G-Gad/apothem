@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adaptador de harness do Apothem para o Codex (Beta)."
 machineTranslated: true
-sourceHash: "3aff73a78f7a248b"
+sourceHash: "33871ee89338f69b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ skills invocadas pelo usuário e arquivos de suporte sob
 dados do Apothem, `~/.codex/.apothem/` por padrão, com `contexts/`, `learning/`,
 `memory/` e `plans/` dentro dela.
 
-**Interpretador de hook.** Antes de gravar qualquer coisa, a instalação resolve um interpretador CPython 3.10+. No Windows, a entrada `commandWindows` de cada hook em `hooks.json` executa o caminho absoluto desse interpretador em vez do launcher `py -3`; as entradas `command` do POSIX mantêm `python3`. Execute novamente `apothem update --harness codex` depois que o interpretador for movido ou removido. Se nenhum CPython 3.10+ for encontrado, a instalação é interrompida antes de gravar qualquer arquivo.
+**Interpretador de hook.** Antes de gravar qualquer coisa, a instalação resolve um interpretador CPython 3.10+. Cada hook em `hooks.json` executa esse interpretador pelo caminho absoluto: as entradas `command` no macOS e no Linux, em vez do `python3` que vier primeiro no PATH com que o Codex é executado, e as entradas `commandWindows` no Windows, em vez do launcher `py -3`. Execute novamente `apothem update --harness codex` depois que o interpretador for movido ou removido. Se nenhum CPython 3.10+ for encontrado, a instalação é interrompida antes de gravar qualquer arquivo.
 
 O bloco do Apothem em `AGENTS.md` termina com uma seção de arquivos de suporte
 do Apothem que nomeia o diretório absoluto em relação ao qual cada citação no
@@ -46,6 +46,25 @@ do respectivo `SKILL.md` com `policy.allow_implicit_invocation: false`, de modo
 que o Codex não escolhe a skill por conta própria; você ainda pode executá-la
 explicitamente com `$skill-name`. Consulte a
 [documentação de skills do Codex](https://developers.openai.com/codex/skills).
+
+**Tamanho da lista de skills.** No início de uma sessão, o Codex lista cada
+skill instalada com sua descrição, dentro de um orçamento de 2% da janela de
+contexto do modelo, ou de 8.000 caracteres quando o tamanho da janela é
+desconhecido. Em uma lista maior, as descrições são encurtadas primeiro, e o
+Codex pode deixar algumas skills de fora de um conjunto grande
+([build skills](https://learn.chatgpt.com/docs/build-skills)). A instalação do
+Codex grava cada skill e comando do Apothem, e as descrições somam mais de
+20.000 caracteres; com o orçamento padrão, o Codex pode cortar a parte de uma
+descrição que indica a skill a usar no lugar. Para manter as descrições
+inteiras, aumente o orçamento em `~/.codex/config.toml`:
+
+```toml
+[skills]
+max_context_tokens = 8000
+```
+
+O Codex aceita até 10.000 tokens. O orçamento cobre apenas essa primeira
+lista; o Codex lê as instruções completas de uma skill quando a executa.
 
 ## Mapeamento do perfil para a configuração nativa
 

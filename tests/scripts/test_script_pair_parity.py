@@ -38,6 +38,12 @@ NO_PARITY_EXCEPTIONS: dict[str, str] = {
         "directly. The wrapper's own docstring states it exists for shell-"
         "reflex parity, not as the canonical entrypoint."
     ),
+    "src/apothem/hooks/lib/bootstrap.sh": (
+        "The Claude Code plugin's hook launcher, which the plugin runs through "
+        "bash on every platform, Windows included. No shipped hook "
+        "configuration ran its PowerShell twin, so bootstrap.ps1 was removed; "
+        "the engine install's hooks start Python directly."
+    ),
 }
 
 

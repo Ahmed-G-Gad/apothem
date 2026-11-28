@@ -2,7 +2,7 @@
 title: "Variables de entorno del instalador"
 description: "Controla el instalador por script (destino, origen, entorno, perfil, verificación) con variables de entorno."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "f5d1eb6e485611e5"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,7 @@ estableciendo variables de entorno antes de ejecutarlo.
 | `APOTHEM_REF` | Ref de git de la que se hace checkout; sin definir, resuelve la etiqueta `vMAJOR.MINOR.PATCH` firmada más reciente, un valor de etiqueta la fija y `main` selecciona la rama móvil. Una ref que no es una etiqueta, como `main`, aborta a menos que se defina `APOTHEM_ALLOW_UNVERIFIED=1`. | sin definir (etiqueta firmada más reciente) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Con el valor `1`, degrada una comprobación fallida de la etiqueta en la ruta de clonado de aborto fatal a advertencia, y permite `APOTHEM_VERIFY=checksum`; la ruta `release` nunca se degrada, y ningún ajuste omite la comprobación de que la etiqueta firmada es la que lleva el nombre del lanzamiento, pero como deja pasar una etiqueta sin firmar, o firmada por otra clave, esa comprobación solo protege las etiquetas que llevan la firma de la clave del mantenedor | `0` (verifica; fail-closed) |
 | `APOTHEM_VERIFY` | `auto` usa `release` cuando `cosign` está en el `PATH` y `APOTHEM_HOME` no es un clon de git, y `signature` en caso contrario; `release` instala el archivo comprimido de la plataforma después de que la etiqueta lleve la firma de la clave del mantenedor, cosign confirme que el flujo de trabajo de lanzamiento firmó `SHA256SUMS` en una ejecución sobre el commit de la etiqueta y el SHA-256 del archivo comprimido coincida con él; `signature` comprueba la firma GPG de la etiqueta de lanzamiento con la clave del mantenedor fijada; `checksum` instala el archivo comprimido solo tras la comprobación del SHA-256 y necesita `APOTHEM_ALLOW_UNVERIFIED=1`. El modo de suma de comprobación no verifica el lanzamiento. SHA256SUMS procede del mismo lanzamiento que el archivo comprimido, así que una coincidencia solo muestra que la descarga no está dañada; quien pueda cambiar los archivos del lanzamiento puede cambiar ambos. | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | Permite que el instalador o el script de actualización lleven `APOTHEM_HOME` a una versión anterior a la que contiene cuando vale `1`, como hace `--allow-downgrade` (`-AllowDowngrade` en Windows); consulte [Pasar a una versión anterior](#moving-to-an-older-release) | `0` (se rechaza una versión anterior) |
 | `APOTHEM_RELEASE_BASE` | Base de descarga para los modos `release` y `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Árbol de código fuente local explícito que se usa en lugar de clonar | sin definir (se clona) |
 | `APOTHEM_HARNESS` | Entorno de ámbito de usuario que se instala (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). El instalador no pasa `--project`, así que un entorno de ámbito de proyecto falla con `project.required`; instálalos después con `apothem install --harness NAME --project PATH`. | `claude-code` |
@@ -207,6 +208,40 @@ sin cambios. Hace las mismas comprobaciones que una ejecución real, salvo que n
 hace fetch en un clon existente, y por tanto no lo comprueba en busca de cambios
 en archivos rastreados, algo que una actualización real hace después de su
 fetch.
+
+## Pasar a una versión anterior [#moving-to-an-older-release]
+
+Antes de descargar nada, el instalador y el script de actualización comparan
+la etiqueta de versión que van a instalar con la versión del `pyproject.toml`
+del árbol de Apothem en `APOTHEM_HOME`. Si la etiqueta es anterior, se
+detienen y no cambian nada. Para pasar a la versión anterior a propósito,
+pase el flag o defina la variable:
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` hace lo mismo en todos ellos. La comprobación
+solo compara etiquetas de versión: no se comparan una referencia como `main`,
+un árbol de `APOTHEM_SOURCE` ni un directorio cuyo `pyproject.toml` no indique
+una versión `MAJOR.MINOR.PATCH` simple.
+[`apothem rollback`](/docs/cli-reference/rollback) no se ve afectado: devuelve
+un harness al estado previo a una instalación registrada, a partir de la copia
+de seguridad que esa instalación guardó, y no cambia el árbol de código a otra
+versión.
+
+Con `APOTHEM_REF` sin definir, la etiqueta que comparan es la más reciente que
+lista el remoto, así que un rechazo significa entonces que el remoto no lista
+ninguna etiqueta tan reciente como la tuya, lo que causaría un remoto que oculta
+etiquetas más nuevas. Una versión firmada más antigua puede traer errores que
+versiones posteriores corrigieron, así que ni un `APOTHEM_REF` que quedó fijado
+en un entorno compartido ni un remoto así pueden hacerte retroceder sin la
+opción.
 
 ## Modelo de confianza
 

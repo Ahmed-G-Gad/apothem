@@ -28,6 +28,11 @@ CapabilityStatus = Literal[
 
 HarnessScope = Literal["user", "project"]
 
+#: Where an adapter stands. ``active`` is the default. ``legacy`` keeps the
+#: adapter installable and maintained for the users the vendor still serves,
+#: while new users are pointed at its ``successor``.
+HarnessLifecycle = Literal["active", "legacy"]
+
 REQUIRED_CAPABILITIES: tuple[str, ...] = (
     "commands",
     "skills",
@@ -67,6 +72,12 @@ class HarnessRegistryEntry:
     template_sources: tuple[str, ...] = ()
     capability_status: Mapping[str, CapabilityStatus] = field(default_factory=dict)
     unsupported_rationale: Mapping[str, str] = field(default_factory=dict)
+    lifecycle: HarnessLifecycle = "active"
+    #: For a legacy adapter: one plain sentence on the vendor's status, dated,
+    #: with the sources recorded in the adapter's standard pin.
+    lifecycle_note: str = ""
+    #: For a legacy adapter: the public id of the adapter new users should pick.
+    successor: str | None = None
 
     @property
     def adapter_module(self) -> str:
@@ -185,7 +196,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
             statuslines="No current Antigravity CLI statusline file surface is pinned.",
             output_styles="No current Antigravity CLI output-style surface is pinned.",
-            agent_memory="The Antigravity docs index (antigravity.google/llms.txt, retrieved 2026-10-03) lists no durable-memory surface.",
+            agent_memory="The Antigravity docs name no memory store; /learn saves user-approved lessons as rules or skills (antigravity.google/docs/commands/learn, retrieved 2026-11-28), and whether that counts is undecided.",
         ),
     ),
     HarnessRegistryEntry(
@@ -198,8 +209,8 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         target_paths=(
             "~/.claude/settings.json",
             "~/.claude/CLAUDE.md",
-            "~/.claude/{agents,rules,skills,statuslines,output-styles}/",
-            "~/.claude/.apothem/support/{templates,hooks,conformity,schemas}/",
+            "~/.claude/{agents,rules,skills,output-styles}/",
+            "~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/",
         ),
         docs_path="site/content/docs/harnesses/claude-code.mdx",
         comparison_docs_path="site/content/docs/comparison/vs-raw-claude-code.mdx",
@@ -369,6 +380,14 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             statuslines="No Gemini CLI statusline file surface is pinned.",
             output_styles="No Gemini CLI output-style file surface is pinned.",
         ),
+        lifecycle="legacy",
+        lifecycle_note=(
+            "Maintenance only. Google stopped serving Gemini CLI to free, Google AI"
+            " Pro and Google AI Ultra accounts on 2026-06-18 and moved them to"
+            " Antigravity CLI; Gemini Code Assist Standard or Enterprise and paid"
+            " API keys keep it (status read 2026-11-28)."
+        ),
+        successor="antigravity",
     ),
     HarnessRegistryEntry(
         public_id="github-copilot",

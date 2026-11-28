@@ -2,7 +2,7 @@
 title: "하니스 레지스트리"
 description: "내장 Apothem 하니스 어댑터에 대한 기술 레지스트리 레퍼런스입니다."
 machineTranslated: true
-sourceHash: "2f51bca3eb9467c5"
+sourceHash: "c3046b2df0ebf6a9"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,7 +21,7 @@ sourceHash: "2f51bca3eb9467c5"
 | CodeBuddy | `codebuddy` | project | markdown | `<project>/.codebuddy/rules/apothem-rules.md`; `<project>/.codebuddy/agents/`; `<project>/.codebuddy/settings.local.json`; `<project>/.apothem/support/hooks/`; `~/.codebuddy/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md` |
 | Codex | `codex` | user | markdown | `~/.codex/AGENTS.md`; `hooks.json`; `hooks/`; `agents/*.toml`; `~/.agents/skills/`; `~/.config/apothem/` | discovery-pending | `src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md` |
 | Cursor | `cursor` | project | mdc | `<project>/.cursor/rules/apothem-rules.mdc`; `<project>/.cursor/agents/`; `<project>/.cursor/hooks.json`; `<project>/.apothem/support/cursor/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md` |
-| Gemini CLI | `gemini-cli` | project | markdown | `<project>/GEMINI.md`; `<project>/.gemini/{commands,skills,agents}/`; `<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
+| Gemini CLI (레거시, 새 사용자는 Antigravity 선택) | `gemini-cli` | project | markdown | `<project>/GEMINI.md`; `<project>/.gemini/{commands,skills,agents}/`; `<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
 | GitHub Copilot | `github-copilot` | project | markdown | `<project>/.github/copilot-instructions.md`; `<project>/.github/agents/`; `<project>/.github/hooks/apothem.json`; `<project>/.apothem/support/github-copilot/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | unsupported | `src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md` |
 | GLM (Z.ai) | `glm` | project | toml | `<project>/.apothem/providers/glm.toml` | unsupported | `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` |
 | Hermes | `hermes` | user | yaml | `~/.hermes/config.yaml`; `~/.hermes/.apothem/support/` | native | `src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md` |
@@ -212,7 +212,7 @@ instructions</strong> 설정에서는 세션이 시작될 때 작업 폴더와 �
 
 | 검사 | 목적 |
 | --- | --- |
-| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | 각 어댑터에 작성된 지 90일 이내이고, 벤더 URL을 하나 이상 인용하며, 기한이 지난 디스커버리 대상이 없는 규약 핀이 있는지 확인합니다. CI가 모든 풀 리퀘스트마다, 매주, 그리고 릴리스 전에 실행합니다. |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | 각 어댑터에 작성된 지 90일 이내이고, 벤더 URL을 하나 이상 인용하며, 기한이 지난 디스커버리 대상이 없는 규약 핀이 있는지 확인합니다. 핀이 읽은 날짜를 적은 주장(예: `retrieved 2026-10-03`)은 핀의 스냅숏 날짜보다 최대 90일까지만 오래될 수 있습니다. CI가 모든 풀 리퀘스트마다, 매주, 그리고 릴리스 전에 실행합니다. 이 한도는 검사를 실행한 날이 아니라 스냅숏 날짜부터 세므로, 주장은 핀이 실패하기 전까지 최대 180일까지 오래될 수 있습니다. 스냅숏 날짜를 새로 갱신할 때는 오래된 주장도 다시 읽으세요. |
 | `python scripts/dev/check_vendor_urls.py` | 핀과 하니스 템플릿이 인용하는 모든 벤더 URL을 가져와, 이동했거나 사라진 페이지가 있으면 실패합니다. 더 이상 해석되지 않는 호스트 이름이나 검증에 실패하는 인증서도 여기에 포함됩니다. 타임아웃, 거부되거나 재설정된 연결, 5xx 서버 오류는 도달 불가로 보고되며 검사를 실패시키지 않습니다. 어떤 서버도 가질 수 없는 플레이스홀더 주소로만 해석되는 호스트 이름에는 요청을 보내지 않습니다. 벤더의 네임 서버는 검사가 실행되는 지역에 대해 이런 주소를 반환할 수 있습니다. 그런 호스트는 라우팅 불가로 보고되고, 검사를 실패시키지 않으며, 해당 페이지는 직접 확인해야 합니다. 주간 규약 모니터가 이를 실행하고, 실행할 때마다 그런 호스트 각각에 대해 경고하며, 모니터가 생성하는 이슈에 해당 페이지를 나열합니다. |
 | `python scripts/dev/check_vendor_releases.py` | `scripts/dev/vendor-release-channels.json`의 각 릴리스 채널에 현재 버전을 묻습니다. npm 패키지의 dist-tag, GitHub 저장소의 최신 릴리스(또는 태그 패턴이 있는 채널의 경우 최신 100개 중 태그가 일치하는 가장 새로운 안정 릴리스), 또는 PyPI 프로젝트입니다. 설치 프로그램 주소에 대해서는 그 주소가 어디로 리디렉션되는지 묻습니다. 그 답을 마지막으로 검토한 내용과 비교합니다. 새 메이저 버전, 파일이 명시한 트리거를 넘어선 릴리스, 다른 곳으로 리디렉션되는 설치 프로그램 주소, 또는 더 이상 존재하지 않는 패키지, dist-tag, 릴리스, 주소는 검사를 실패시키며, 최신 100개 중 어떤 안정 릴리스와도 일치하지 않는 태그 패턴도 마찬가지입니다. 더 새로운 마이너 또는 패치 버전은 보고되지만, 채널의 `watch` 수준이 그 수준을 명시하지 않는 한 검사를 실패시키지 않습니다. 응답하지 않거나 응답이 도중에 끊기는 레지스트리도 도달 불가로 보고되며 검사를 실패시키지 않습니다. 각 요청 시도에는 전체 30초가 주어지며, 20분이 지나면 검사는 더 이상 어떤 채널에도 묻지 않으므로 항상 보고서를 작성합니다. 요청하기 전에 모든 하니스 폴더에 항목이 있는지, 그리고 각 채널의 증거 문구가 핀에 있는지 확인하며, 하나라도 없으면 1로 종료합니다. 그러면 보고서와 이슈가 무엇이 잘못되었는지 알려 줍니다. 주간 규약 모니터는 읽기 전용 토큰으로 이를 실행하고, 실행 요약에 모든 채널을 나열하며, 실패하면 이슈를 생성합니다. `--list`는 어떤 레지스트리에도 묻지 않고 채널을 출력합니다. |
 | `python3 -E -s src/apothem/conformity/gate.py --all .` | 문서 및 구현 적합성 검사를 실행합니다. |
@@ -265,11 +265,11 @@ Antigravity, Cursor, Kiro, Trae, Windsurf는 감시하지 않습니다. 각각�
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,statuslines,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
 | Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
-| Gemini CLI (`gemini-cli`) | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
+| Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
 | Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |

@@ -102,7 +102,9 @@ def export_harnesses() -> dict[str, object]:
     Each record carries the registry's capability matrix (``capabilities``:
     surface → status) and the rationale recorded for exempt cells
     (``capability_notes``), so generated pages state per-adapter capability
-    from the registry rather than from hand-written prose.
+    from the registry rather than from hand-written prose. ``lifecycle``,
+    ``lifecycle_note`` and ``successor`` mark a legacy adapter and name the
+    one new users should pick.
     """
     harnesses = [
         {
@@ -113,6 +115,9 @@ def export_harnesses() -> dict[str, object]:
             "target_paths": sorted(entry.target_paths),
             "capabilities": dict(entry.capability_status),
             "capability_notes": dict(entry.unsupported_rationale),
+            "lifecycle": entry.lifecycle,
+            "lifecycle_note": entry.lifecycle_note,
+            "successor": entry.successor,
         }
         for entry in iter_harness_entries()
     ]

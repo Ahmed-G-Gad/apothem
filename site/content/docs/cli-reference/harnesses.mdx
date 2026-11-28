@@ -24,6 +24,10 @@ apothem harnesses show NAME
 
 List all registered harness adapters.
 
+Each JSON row carries `lifecycle`, `active` or `legacy`. Below the table, the
+plain output adds one line per legacy adapter with the vendor's status and the
+adapter new users should pick instead.
+
 | Option | Description |
 |---|---|
 | `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
@@ -37,6 +41,9 @@ List all registered harness adapters.
 
 Show details for a specific harness adapter. `NAME` is the kebab-case harness
 identifier; run `apothem harnesses list` to see the available identifiers.
+The JSON output carries `lifecycle` and `successor` (the adapter to pick
+instead, or `null`); the plain output adds a Status line for a legacy
+adapter.
 
 | Option | Description |
 |---|---|

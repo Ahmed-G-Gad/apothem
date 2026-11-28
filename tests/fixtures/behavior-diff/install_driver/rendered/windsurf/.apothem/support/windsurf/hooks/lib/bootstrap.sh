@@ -15,9 +15,9 @@
 # failures never stall the host harness. Once control reaches the exec at the
 # end, dispatch.py owns the process and its exit code — dispatch.py is itself
 # fail-open, so the effective disposition remains exit 0.
-# Sibling files in hooks/lib/: bootstrap.ps1 (PowerShell counterpart),
-# find-python.sh (interpreter locator this stub sources), find-python.ps1
-# (PowerShell counterpart of the locator).
+# Sibling files in hooks/lib/: find-python.sh (interpreter locator this stub
+# sources), find-python.ps1 (PowerShell counterpart of the locator, used by the
+# Windows installer).
 #
 # Root discovery: the directory two levels above this script, i.e. the
 # installed tree that ships this stub (`<root>/hooks/lib/bootstrap.sh`). That
@@ -32,7 +32,7 @@
 # Divergence from lib/resolve_root.py (deliberate): resolve_root.py locates a
 # project root for scripts that read project files; this stub locates only its
 # own installed tree. Keep both headers in step when either rule changes:
-# bootstrap.sh, bootstrap.ps1, and resolve_root.py's docstring.
+# bootstrap.sh and resolve_root.py's docstring.
 
 # Why `-u` only (not `-euo pipefail`): the dispatch contract is fail-open —
 # any blocking error must surface as a JSON envelope on stdout with exit 0
@@ -59,6 +59,29 @@ if [ -z "$event" ]; then
     exit 0
 fi
 
+# --- Stop with the session-end reminder off -----------------------------------
+# Stop fires at the end of every turn, and its only handler, the session-end
+# gate, does nothing unless APOTHEM_SESSION_END_ENABLED is set (it is opt-in).
+# With the variable unset or empty, answer here, before an interpreter starts:
+# the gate would print nothing useful. Any other value goes to the gate, which
+# reads it. The payload is drained with the read builtin (no fork), so the
+# harness never writes into a closed pipe, and the answer is the empty envelope
+# dispatch.py prints for the same case (printf is a builtin too). With the
+# APOTHEM_HOOKS_DISABLE kill switch on, dispatch.py prints nothing, and so does
+# this shortcut.
+if [ "$event" = "Stop" ] && [ "$#" -eq 1 ] && [ -z "${APOTHEM_SESSION_END_ENABLED:-}" ]; then
+    case "$1" in
+        stop.md | */stop.md | *\\stop.md)
+            while IFS= read -r _line; do :; done
+            case "${APOTHEM_HOOKS_DISABLE:-}" in
+                1 | [Tt][Rr][Uu][Ee] | [Yy][Ee][Ss] | [Oo][Nn]) ;;
+                *) printf '{}\n' ;;
+            esac
+            exit 0
+            ;;
+    esac
+fi
+
 # --- Resolve the installed tree that ships this stub ------------------------
 # Parameter expansion, not `$(cd "$(dirname "$0")" && pwd)`: every command
 # substitution forks, and a fork costs tens of milliseconds under Git Bash on
@@ -79,12 +102,13 @@ fi
 # The locator executes each PATH candidate to read its version, which costs
 # most of a second on Windows and repeats on every hook. Its answer changes only
 # when Python is installed or removed, so the winner is cached per user, in the
-# state root hooks/lib/state_dir.py uses, and trusted while it still exists and
-# is executable. A miss, a stale entry, or an unresolvable state root re-probes.
-# Only an absolute state root and an absolute cached path are accepted: a
-# relative one would resolve against the opened project, and the hook must
-# never execute a path the project chose. bootstrap.ps1 keeps its own file
-# (interpreter-path-ps1) because the two shells spell paths differently.
+# state root hooks/lib/state_dir.py uses, and trusted while it still exists, is
+# executable, is named python..., and neither it nor the folder that holds it
+# is newer than the cache file. A miss, a stale entry, or an unresolvable state
+# root re-probes. Only an absolute state root and an absolute cached path are
+# accepted: a relative one would resolve against the opened project, and the
+# hook must never execute a path the project chose. Deleting the cache file
+# forces a new probe.
 is_absolute() {
     case "$1" in
         /* | [A-Za-z]:/* | [A-Za-z]:\\*) return 0 ;;
@@ -112,6 +136,23 @@ if [ -n "$cache_file" ] && [ -f "$cache_file" ]; then
     { IFS= read -r py < "$cache_file"; } 2>/dev/null || true
     py="${py%$'\r'}"
     if [ -z "$py" ] || ! is_absolute "$py" || [ ! -f "$py" ] || [ ! -x "$py" ]; then
+        py=""
+    fi
+    # The locator only ever answers a program named python... (python,
+    # python3, python3.N), so a cached name of any other form is not its answer.
+    # An interpreter newer than the cache was replaced after the probe (an
+    # upgrade, or a downgrade below the 3.10 floor): probe again. Package
+    # managers keep the archive's file dates, so a new program can look older
+    # than the cache; they rename it into place or relink it, which changes the
+    # folder that holds it, so a folder newer than the cache also re-probes. A
+    # switch further along a chain of links (update-alternatives) changes
+    # neither and is not seen. All tests are shell builtins, so a cache hit
+    # still forks nothing.
+    case "${py##*[/\\]}" in
+        python*) ;;
+        *) py="" ;;
+    esac
+    if [ -n "$py" ] && { [ "$py" -nt "$cache_file" ] || [ "${py%[/\\]*}" -nt "$cache_file" ]; }; then
         py=""
     fi
 fi
@@ -164,8 +205,7 @@ fi
 # whatever folder the harness opened, and an empty PYTHONPATH entry stands for
 # that folder, so without the flags a sitecustomize.py or json.py placed there
 # would load into the hook. The hooks need only the standard library and their
-# own folder, and dispatch.py reads its payload as UTF-8 itself. Mirrors
-# bootstrap.ps1.
+# own folder, and dispatch.py reads its payload as UTF-8 itself.
 # Rebuild the argument list in place: each message becomes one --context-file.
 # Positional parameters, not an array, so an empty list stays safe under `set -u`
 # on bash 3.2.

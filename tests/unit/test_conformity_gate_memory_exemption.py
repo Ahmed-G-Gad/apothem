@@ -89,8 +89,9 @@ def _run_hook(
     *,
     extra_argv: tuple[str, ...] = (),
 ) -> tuple[int, dict, str]:
-    """Drive ``gate.main(['gate', '--hook', *extra_argv])`` with a Write payload.
+    """Drive ``gate.main(['gate', '--hook', '--json', *extra_argv])`` with a Write payload.
 
+    ``--json`` asks for the machine report instead of the hook envelope.
     Returns ``(exit_code, parsed_stdout_report, stderr)``.
     """
     payload = {
@@ -98,7 +99,7 @@ def _run_hook(
         "tool_input": {"file_path": file_path, "content": content},
     }
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
-    exit_code = gate.main(["gate", "--hook", *extra_argv])
+    exit_code = gate.main(["gate", "--hook", "--json", *extra_argv])
     captured = capsys.readouterr()
     return exit_code, json.loads(captured.out), captured.err
 

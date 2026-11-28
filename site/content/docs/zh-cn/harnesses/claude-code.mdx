@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "a003ee0e58cdba72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -17,9 +17,18 @@ sourceHash: "4e5a2944b6820b60"
 apothem install --harness claude-code
 ```
 
-`claude-code` 适配器将共享的 Apothem 语料安装到 Claude Code 的原生发现树中。Markdown 委托、规则、技能、输出样式与设置安装在各自的原生位置；命令提示词转换为技能，使可复用的工作流通过当前的 Claude Code 技能表面保持可见。状态栏渲染器被复制到 `~/.claude/statuslines/`，但未接入：Claude Code 从 `statusLine` 设置读取其状态栏，而适配器不设置该项。若要启用它，请在 `settings.json` 中添加一个类型为 `"type": "command"` 的 `statusLine` 条目，由该条目运行 `~/.claude/statuslines/render.py`。该片段中的命令与钩子一样，以 `-E -s` 启动 Python。任何安装或更新都不会更改 `statusLine`，因此如果你复制过较早片段中不带 `-E -s` 的命令，请自行在解释器之后添加 `-E -s`。其 `commandWindows` 值在 Windows 上运行，并以不加引号的形式指定解释器。当解释器路径包含空格且该卷存在 8.3 短路径时，安装会在该值中写入其 Windows 8.3 短形式。`settings.json` 中的钩子条目保留完整路径。
+`claude-code` 适配器将共享的 Apothem 语料安装到 Claude Code 的原生发现树中。Markdown 委托、规则、技能、输出样式与设置安装在各自的原生位置；命令提示词转换为技能，使可复用的工作流通过当前的 Claude Code 技能表面保持可见。状态栏渲染器被复制到 `~/.claude/.apothem/support/statuslines/`，但未接入：Claude Code 只从 `statusLine` 设置读取状态栏，而适配器从不写入该设置。要启用它，请把 `~/.claude/.apothem/support/statuslines/conformity.json` 中的 `statusLine` 值复制到 `settings.json`：
 
-**写入的文件：** `~/.claude/` 下的 `settings.json`、`CLAUDE.md` 中的 Apothem 区块、`agents/`、`rules/`、`skills/`、`statuslines/`、`output-styles/`，以及 `.apothem/support/` 支持子树（`.apothem/support/hooks/`、`.apothem/support/conformity/`、`.apothem/support/schemas/`、`.apothem/support/templates/`）。安装还会创建 Apothem 数据文件夹（默认为 `~/.claude/.apothem/`），其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。命令文件被转换为子技能目录。钩子调度器和合规闸门从它们的物化副本运行——`settings.json` 中的钩子条目通过绝对路径调用 `~/.claude/.apothem/support/hooks/dispatch.py` 和 `~/.claude/.apothem/support/conformity/gate.py`，因此主机上不需要任何可导入的 `apothem` 包。每个条目都以 `-E -s` 启动 Python，因此 `PYTHONPATH`、其他 `PYTHON*` 变量以及你的用户 site-packages 永远不会到达钩子。
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+复制来的文件已经写好你的解释器和主目录。其命令与钩子一样以 `-E -s` 启动 Python，并且不加引号地写出解释器；当解释器路径包含空格且卷上有 Windows 8.3 短名称时，安装会在那里写入该短名称。`settings.json` 中的钩子条目保留完整路径。任何安装或更新都不会改动 `statusLine`，因此如果你复制过早期片段中不带 `-E -s` 的命令，请自行在解释器之后加上 `-E -s`。早期版本把渲染器复制到 `~/.claude/statuslines/`：更新会在这些副本未被修改且你的 `statusLine` 不再运行它们时删除它们，否则会列出保留的每一个，因此请把你的 `statusLine` 指向新路径。更新只为此读取 `~/.claude/settings.json`：如果项目、本地或托管设置文件运行旧的渲染器，也请把该命令指向新路径。更新在删除渲染器时会说明这一点。
+
+**写入的文件：** `~/.claude/` 下的 `settings.json`、`CLAUDE.md` 中的 Apothem 区块、`agents/`、`rules/`、`skills/`、`.apothem/support/statuslines/`、`output-styles/`，以及 `.apothem/support/` 支持子树（`.apothem/support/hooks/`、`.apothem/support/conformity/`、`.apothem/support/schemas/`、`.apothem/support/templates/`）。安装还会创建 Apothem 数据文件夹（默认为 `~/.claude/.apothem/`），其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。命令文件被转换为子技能目录。钩子调度器和合规闸门从它们的物化副本运行——`settings.json` 中的钩子条目通过绝对路径调用 `~/.claude/.apothem/support/hooks/dispatch.py` 和 `~/.claude/.apothem/support/conformity/gate.py`，因此主机上不需要任何可导入的 `apothem` 包。每个条目都以 `-E -s` 启动 Python，因此 `PYTHONPATH`、其他 `PYTHON*` 变量以及你的用户 site-packages 永远不会到达钩子。
 
 `~/.claude/CLAUDE.md` 仍由操作者所有。适配器向其中写入一个由哨兵标记界定的 Apothem 区块，其中包含配置档案投射（身份、偏好、规则、严肃度以及已选择启用的行为）和一个 Apothem 支持文件小节，并逐字保留哨兵标记之外的每一行。支持文件小节写明已安装的规则、技能和智能体中每种仓库风格的引用所解析到的绝对目录：`rules/<name>.md` 位于 `~/.claude/rules/` 下，`templates/...`、`schemas/...`、`hooks/...` 和 `conformity/...` 位于 `~/.claude/.apothem/support/` 下。它还指向规则索引 `~/.claude/rules/apothem-rule-index.md`。Apothem 治理表面的其余部分通过传播的 `rules/` 树和 SessionStart 钩子触达 Claude Code。OpenCode 1 也会在其配置文件夹（默认为 `~/.config/opencode/`）中不存在 `AGENTS.md` 时加载 `~/.claude/CLAUDE.md`（OpenCode 2 没有 `CLAUDE.md` 回退），而 Devin Desktop 默认会导入它，因此该区块不把任何单一工具指定为其读取者。
 
@@ -77,6 +86,27 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 
 它会报告源文件、`SKILL.md` 和参考文件的大小、距离预算的余量以及估算的令牌数，并列出原生技能以供比较。`research-suite` 是一个源文件未被拆分的原生技能，它是唯一超过上限的技能。
 
+### Claude Code 已在使用的名称 [#names-claude-code-already-uses]
+
+有两个 Apothem 命令与 Claude Code 的命令同名：`/plan`，在 Claude Code
+中用于进入计划模式；以及 `/code-review`，这是 Claude Code 自带的技能，用于审查
+当前 diff 或 pull request。位于 `~/.claude/skills/` 的技能会代替同名的内置技能
+运行，并且在本地终端会话中会代替同名的内置命令运行
+（[技能页面](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)）。因此在 `apothem install` 之后，`/plan` 运行 Apothem
+从规格到设计的规划命令，`/code-review` 运行 Apothem 逐个文件的审查。Apothem
+有意保留这两个名称：其他每个工具的安装都使用它们，指南和其他命令也引用它们。
+
+Claude Code 自己的版本仍然可以使用：
+
+- 计划模式：按 Shift+Tab 直到模式显示为 plan，或用
+  `claude --permission-mode plan` 启动 Claude Code
+  （[权限模式](https://code.claude.com/docs/en/permission-modes)）。
+- 审查 diff 或 pull request：输入 `/review`。它是内置技能的别名，别名仍然运行
+  内置技能。
+
+插件不受影响。插件的技能带有插件名（`/apothem:plan`、`/apothem:code-review`），
+因此两个版本会并排加载。
+
 ## 兼容性说明
 
 命令提示词被转换为技能目录，规则按上文所述进行渲染；技能和输出样式按原样复制，智能体也按原样复制，但配置档案的 `agent_mcp_servers` 键所列出的辅助程序会在其 `tools` 行中为每个指定的服务器增加一个 `mcp__<server>__*` 条目（参见 [MCP 服务器](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)）。安装会校验配置档案格式良好，且 settings.json 中的所有钩子绑定均可解析。适配器不编写任何 MCP 服务器条目：请使用 `claude mcp add` 注册服务器（参见 [MCP 服务器](/docs/reference/mcp)）。
@@ -88,6 +118,10 @@ Claude Code 也会读取项目的 `AGENTS.md`，从其[记忆页面](https://cod
 `~/.claude/agents/` 是一个由 `Claude Code` 拥有的共享根目录，`~/.claude/skills/` 和 `~/.claude/CLAUDE.md` 也是：其他受支持的工具会加载它们，因此 `Claude Code` 安装写入其中的智能体、技能和 Apothem 区块也会出现在这些工具中，安装会打印一条指出这些工具的说明。[工具注册表](/docs/reference/harness-registry)列出了每个根目录的读取者。
 
 Claude Code 在每次会话启动时应用 settings.json 中的所有钩子绑定。每个适配器都针对其自身的原生工具进行验证——不存在享有特权的“参考”工具。
+
+### 守卫无法运行时
+
+Apothem 的钩子条目不设置 Claude Code 的 `onFailure` 字段，因此守卫在失败时放行：钩子无法启动、以意外代码退出或超时时，写入、编辑或 shell 命令会照常进行，不显示守卫消息。若守卫在自身失败时拦截，那么在 Python 被移动、安装损坏或检查在慢速机器上超时之后，它会在每个会话中阻止每一次写入、编辑和 shell 命令，直到安装被修复。大多数守卫通过一个即使检查失败也会返回裁决的调度器作答，因此它们只会依据自己得出的决定进行拦截。在没有 Git Bash 的 Windows 上，即使未设置该字段，Claude Code 也可能拦截失败的 `PreToolUse` 命令钩子（[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)）。若要在失败时拦截，请在 `settings.json` 的 `PreToolUse` 钩子条目中添加 `"onFailure": "block"`（钩子参考列出了首个读取该字段的 Claude Code 版本），并在每次更新后确认该字段仍在。
 
 ### 权限规则的限制
 
@@ -121,7 +155,7 @@ apothem update --harness claude-code
 apothem uninstall --harness claude-code
 ```
 
-从 `~/.claude/CLAUDE.md` 中移除 Apothem 区块，并保留其中的其他任何文本。仅当其中不再剩有任何其他内容时，才会删除该文件。移除适配器添加到 `~/.claude/settings.json` 中的条目（你自己的权限规则、键和钩子处理程序会保留，且仅当该文件由 Apothem 创建并且其中没有留下任何属于你的内容时，才会删除该文件）。同时移除 `~/.claude/agents/`、`~/.claude/rules/`、`~/.claude/skills/`、`~/.claude/statuslines/`、`~/.claude/output-styles/` 和 `~/.claude/.apothem/support/` 中的 Apothem 文件；这些文件夹中的其他文件保持不变。每个文件在被更改或移除之前，都会先备份到 `~/.apothem/backups/` 下。
+从 `~/.claude/CLAUDE.md` 中移除 Apothem 区块，并保留其中的其他任何文本。仅当其中不再剩有任何其他内容时，才会删除该文件。移除适配器添加到 `~/.claude/settings.json` 中的条目（你自己的权限规则、键和钩子处理程序会保留，且仅当该文件由 Apothem 创建并且其中没有留下任何属于你的内容时，才会删除该文件）。同时移除 `~/.claude/agents/`、`~/.claude/rules/`、`~/.claude/skills/`、`~/.claude/.apothem/support/statuslines/`、`~/.claude/output-styles/` 和 `~/.claude/.apothem/support/` 中的 Apothem 文件；这些文件夹中的其他文件保持不变。每个文件在被更改或移除之前，都会先备份到 `~/.apothem/backups/` 下。
 已安装的 `apothem` 包和源代码仓库不受影响。
 
 ## 合规闸门

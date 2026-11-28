@@ -1,8 +1,8 @@
 ---
 name: "code-review"
 version: "0.1.0"
-updated: "2026-10-24"
-description: "Reviews source files one at a time for readability, naming, complexity, idiom fit and comment quality, and reports severity-ranked findings without editing. Use when the user asks to 'review the code', 'check code quality', or 'review these files'. Not for cross-file issues (code-audit)."
+updated: "2026-11-28"
+description: "Reviews source files one at a time for readability, naming, complexity, idiom fit and comment quality, and reports severity-ranked findings without editing. Use when the user asks to 'review the code', 'check code quality', or 'review these files'. Not for cross-file issues (code-audit) or a review of a diff or pull request (the host's own review command)."
 argument-hint: "[path/to/repo/] [--focus FILE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

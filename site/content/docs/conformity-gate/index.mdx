@@ -163,7 +163,7 @@ python3 -E -s "$gate" --check naming-grep .
 # List every registered validator as JSON:
 python3 -E -s "$gate" --list
 
-# Single-file dispatch (mimics the PreToolUse hook):
+# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
 echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
     | python3 -E -s "$gate" --hook
 ```

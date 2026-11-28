@@ -2,7 +2,7 @@
 title: "Harness-Adapter"
 description: "Apothem-Harness-Adapter — ein gemeinsames Profil, siebzehn unterstützte Ziele."
 machineTranslated: true
-sourceHash: "48a032b0eced79dc"
+sourceHash: "5b74613efea54d7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -36,6 +36,8 @@ windsurf
 zed
 ```
 
+Ein Adapter in dieser Liste ist veraltet und erhält Fehlerbehebungen, aber keine neuen Funktionen: [seine Seite](/docs/harnesses/gemini-cli) nennt die Konten, die dieses Werkzeug noch nutzen, und neue Nutzer wählen stattdessen den [Antigravity-Adapter](/docs/harnesses/antigravity).
+
 Die detaillierte Registry-Matrix, Zielpfade, Fähigkeitszustände, MCP-Unterstützung
 und Konventions-Pin-Belege finden Sie in der [technischen Registry-Referenz](/docs/reference/harness-registry).
 
@@ -48,7 +50,7 @@ ein, weil die Registry sowohl Ziele mit Benutzerbereich als auch mit Projektbere
 ```bash
 apothem install --harness claude-code
 apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
+apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 

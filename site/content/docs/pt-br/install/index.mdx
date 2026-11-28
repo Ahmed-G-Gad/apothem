@@ -2,7 +2,7 @@
 title: "Instalação"
 description: "Visão geral da instalação do Apothem — oito canais de instalação, cada um com seus pré-requisitos, um comando pronto para copiar e uma etapa de verificação: o plugin do Claude Code, o shim do npm, os instaladores de uma única etapa, a extensão da família VS Code, as três extensões de bootstrap de linha de comando e o motor direto."
 machineTranslated: true
-sourceHash: "ffdb3d79274d3b88"
+sourceHash: "e5cacc3397201a30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -106,6 +106,12 @@ precisa quando o Python está instalado mas não está no `PATH`, ou quando há
 várias versões e você quer uma específica. O interpretador que você indicar
 ainda precisa passar na verificação do Python 3.10+; quando não passa, o shim
 recorre a `python3`, `python` e depois `py -3`.
+
+O shim procura `python3`, `python` e `py` só nas entradas do `PATH` que são
+caminhos completos, nunca na pasta atual, e inicia o que encontrar pelo caminho
+completo, então um programa com esse nome em um projeto de onde você o executa
+nunca é iniciado. `APOTHEM_PYTHON` precisa ser um caminho completo, ou um nome
+encontrado da mesma forma.
 
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
@@ -214,11 +220,13 @@ que não atuam sobre um clone não leem um repositório na pasta atual.
 
 ### Flags dos instaladores
 
-`install.sh` aceita as flags abaixo, e `install.ps1` aceita as mesmas chaves como
-parâmetros do PowerShell. `install.bat` aceita a grafia de `install.sh` das três
-primeiras linhas e repassa cada uma ao `install.ps1`. Um comando de uma linha
-executado por pipe não consegue passar um parâmetro do PowerShell, então baixe
-primeiro o `install.ps1` para usar um:
+O `install.sh` aceita as opções abaixo, e o `install.ps1` aceita as mesmas
+chaves como parâmetros do PowerShell. O `install.bat` aceita a grafia do
+`install.sh` das quatro primeiras linhas e passa cada uma ao `install.ps1` ao
+lado dele; ele é para um checkout ou um arquivo de versão extraído, então para
+quando não há nenhum `install.ps1` ali, e inicia o PowerShell pelo caminho
+completo. Uma linha única encadeada por pipe não consegue passar um parâmetro do
+PowerShell, então baixe primeiro o `install.ps1` para usar um:
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -234,6 +242,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Antes da instalação, faz backup e remove as quatro pastas do seu diretório pessoal que [`apothem install`](/docs/cli-reference/install#blast-radius-preview) lista, entre elas `~/.claude` e `~/.agents`, seja qual for o harness que você instala, e depois instala do zero. O instalador repassa isso ao motor como `apothem install --clean`, que pergunta antes de cada remoção, guarda o backup em `~/.apothem/backups` e grava seu perfil de volta. |
 | `--dry-run` | `-DryRun` | Busca e verifica a versão em uma pasta temporária e mostra o que a instalação mudaria, sem mudar nada (veja [Modelo de confiança](#trust-model)). |
 | `--yes` | `-Yes` | Não pergunta antes de cada remoção do `--clean`. Também permite as substituições do que está em `APOTHEM_HOME` que o [Modelo de confiança](#trust-model) lista como dependentes de `--yes`. Também instala com pip, sem perguntar, os pré-requisitos Python que faltarem (`click`, `rich`), como faz `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `--allow-downgrade` | `-AllowDowngrade` | Instala uma versão mais antiga do que a de `APOTHEM_HOME`, que é recusada caso contrário; `APOTHEM_ALLOW_DOWNGRADE=1` faz o mesmo. Veja [Voltar para uma versão mais antiga](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
 | `-h`, `--help` | nenhum | Mostra as flags e o modelo de confiança e encerra. |
 
 ### Modelo de confiança [#trust-model]
@@ -461,6 +470,11 @@ Defina `APOTHEM_VERIFY` para escolher você mesmo a verificação. O padrão é 
 | `signature` | A assinatura GPG da tag de lançamento, que precisa vir da chave do mantenedor, e que a tag assinada é a que tem o nome do lançamento |
 | `checksum` | Apenas o SHA-256 do arquivo comparado ao `SHA256SUMS`. Exige `APOTHEM_ALLOW_UNVERIFIED=1` e avisa antes de baixar. O modo checksum não verifica o lançamento. O SHA256SUMS vem do mesmo lançamento que o arquivo, então uma correspondência mostra apenas que o download não está danificado; qualquer pessoa que possa alterar os arquivos do lançamento pode alterar ambos. Use-o apenas em um host sem cosign e sem `gpg`, e somente quando você aceitar isso |
 
+O instalador e os scripts de atualização nunca levam `APOTHEM_HOME` a uma versão
+mais antiga que a que ele contém, a menos que você peça; veja [Voltar para uma
+versão mais
+antiga](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
 Todo modo de arquivo aborta em caso de divergência de digest antes de extrair qualquer coisa.
 Os primeiros lançamentos nomeiam o bundle como `SHA256SUMS.sig`, e o instalador lê esse
 nome quando `SHA256SUMS.cosign.bundle` está ausente.
@@ -475,6 +489,7 @@ imprime um comando que inicia o motor mantendo a pasta atual fora do
 
 Ambos os scripts leem as mesmas variáveis de ambiente de configuração
 (`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
+`APOTHEM_ALLOW_DOWNGRADE`,
 `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); consulte
 [Variáveis de ambiente do instalador](/docs/how-to/installer-environment-variables)
@@ -540,6 +555,8 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 
 **Pré-requisitos:** sua ferramenta host de linha de comando, Node.js 18+ e o
 Python 3.10+ do sistema no `PATH`.
+
+> **Legado:** esta ferramenta host recebe correções do Apothem, não recursos novos. O fornecedor dela levou as contas gratuitas e as assinaturas individuais para uma ferramenta sucessora em 2026-06-18. Se você é novo no Apothem, instale o [adaptador do Antigravity](/docs/harnesses/antigravity) no lugar dela; a [página deste adaptador](/docs/harnesses/gemini-cli) lista as contas que mantêm a ferramenta antiga.
 
 Instale o Apothem como uma extensão diretamente a partir do repositório — o
 comando traz o host e o slug de harness exatos:

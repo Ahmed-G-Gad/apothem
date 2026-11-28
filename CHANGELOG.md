@@ -26,7 +26,63 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   loop, the synthesis posture and the living-documentation rule, and counts a
   numbered `.mdx` record as the pairing for an override marker.
 
+### Changed
+
+- **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
+  stopped serving Gemini CLI to free accounts and to the Pro and Ultra
+  individual subscriptions on 2026-06-18; Gemini Code Assist Standard or
+  Enterprise accounts and paid API keys keep it. The adapter stays installable
+  and gets fixes, not new features. `apothem harnesses list` and
+  `apothem harnesses show` say so and name Antigravity as the adapter to pick
+  instead, and their JSON output carries `lifecycle` (and, for `show`,
+  `successor`). The README, the Gemini CLI page, the harness registry
+  reference, the install page's extension-host section, the harness list and
+  the Gemini CLI comparison page say the same.
+
+- **The Claude Code page says the guards fail open.** A new section explains
+  that Apothem's hook entries leave `onFailure` unset, so a guard that cannot
+  start or times out lets the write, edit or shell command go ahead, why that
+  was chosen, and how to set `"onFailure": "block"` instead (Claude Code
+  v2.1.295 or later). The harness registry reference now also says that a
+  pin's dated claims are counted from its snapshot date, so a claim can be up
+  to 180 days old before the pin check fails.
+
+- **The GLM provider file records Z.ai's third endpoint.** A new
+  `glm.toml` lists the OpenAI Responses base URL, `https://api.z.ai/api/v1`,
+  beside the Anthropic and OpenAI Chat Completions ones, and its model-mapping
+  note quotes Z.ai's current statements (`glm-5.4[1m]` in the manual example,
+  a `512000` compaction window for `glm-5.4` from Z.ai's setup helper). An
+  existing `glm.toml` is never rewritten, and `apothem uninstall` still
+  removes an unedited copy that 1.3.0 to 1.6.0 wrote.
+
 ### Fixed
+
+- **Skills that compete for one request now name each other.** A model
+  picks a skill from its description, so each description that shared a
+  request with a sibling now says which skill handles the neighbouring case:
+  `dev-toolkit` and `issue-lifecycle` (splitting a requirement into issues or
+  filing one), `paper-toolkit` and `research-review` (a list of likely
+  reviewer questions or a full referee review), `research-proposal` and
+  `research-disseminate` (grant reviewers or journal reviewers),
+  `threat-model-audit` and `security-audit`, `diagram-authoring`,
+  `research-theory`, `research-analysis`, `docs-review` and
+  `supply-chain-audit`. `code-review` turns away a review of a diff or pull
+  request, and `perf-audit` turns away profiling an application's own code.
+  The session-start skill index marks `perf-audit` and `ecosystem-audit` as
+  checks of an Apothem tree only.
+
+- **The Claude Code page explains the `/plan` and `/code-review` names.**
+  After `apothem install`, these Apothem commands run in place of Claude
+  Code's own `/plan` (plan mode) and its bundled `/code-review`. Apothem keeps
+  the names; the page says how to reach Claude Code's versions (Shift+Tab or
+  `claude --permission-mode plan` for plan mode, `/review` for its review).
+  The plugin namespaces its skills and is not affected.
+
+- **The Codex page explains the skill list budget.** Codex lists skills
+  within 2% of the context window, or 8,000 characters, and shortens
+  descriptions first; the Codex install writes more than 20,000 characters of
+  them. The page shows how to raise the budget with `skills.max_context_tokens`
+  in `~/.codex/config.toml`.
 
 - **The install docs name the installers' clean-slate flags and what
   `--clean` removes.** `install.sh --clean` (or `--fresh`) and
@@ -52,6 +108,147 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   still write, so staying read-only is an instruction they follow; and the
   token-efficiency rewrite protocol no longer loads on every Markdown file
   without its parent rule.
+
+- **Conformity findings on a write now reach the assistant.** The Claude Code
+  install runs the conformity check on every Write and Edit to its settings
+  folders. It wrote its findings only to the error stream, which Claude Code
+  drops when a hook succeeds, so they were never seen. They now come back as
+  context the assistant reads, one line per finding that names the matched
+  text and its line where the check records them (at most 4,000 characters),
+  with a one-line notice for you; a clean write answers `{}`. With `--strict`
+  a finding still blocks the write. `gate.py --hook --json` prints the full
+  report.
+
+- **Hooks before every tool call are faster.** Measured on Windows: a write
+  to a project file no longer loads the conformity check's matchers just to
+  skip them (about 525 ms down to about 160 ms), and the Bash, Write and Edit
+  checks no longer load Python's logging package (about 320 ms down to about
+  230 ms). With the session-end protocol off (the default), the Stop hook
+  answers without loading its handler (about 305 ms down to about 170 ms),
+  and the plugin's Stop hook answers without starting Python at all (about
+  385 ms down to about 75 ms); its status message now says what it checks.
+
+- **Writing a file whose text mentions `git commit` no longer draws a git
+  warning.** The shell check read the whole command, here-document bodies
+  included, so `cat > notes.txt <<EOF` with a commit trailer in the text was
+  reported as a commit with an attribution line. It now reads only the words
+  of commands that run `git`, also inside a subshell, an `if` or loop body, a
+  `$( )` substitution or a `bash -c` script, so a trailer printed by `echo`
+  before `git commit` is no longer reported either. A `git commit` run
+  through another command is still read: `xargs`, `timeout 60`, `env -C <dir>`,
+  `nice`, `wsl`, `cmd /c` and `pwsh -Command`. Git's global options no longer
+  hide the commit, so `git -C <dir> commit`, `git -c <key>=<value> commit` and
+  `git --no-pager commit` are checked too. A here-document is read
+  only when it supplies the commit message: fed with `-F -` or
+  `"$(cat <<EOF ...)"`, or written to the file a `git commit -F <file>` in the
+  same command reads. A message file written by an earlier command is not
+  checked.
+
+- **The session-start context stays inside Claude Code's size limit.** Over
+  10,000 characters Claude Code replaces the whole context with a file path
+  and a short preview. The context is now kept within 8,000 characters by
+  leaving out the skill index first, then the standing posture, then the
+  memory summary, and it says what it left out. The plugin's rules pointer
+  names the rules folder once. The posture no longer says the conformity
+  checks run on every write: they run in CI and pre-commit, and on each write
+  only to the settings folders under the engine install.
+
+- **Hooks on macOS and Linux run the Python the install found.** The Codex
+  `hooks.json` ran whatever `python3` came first on Codex's `PATH`, so a
+  missing or older Python broke every hook. Each hook now runs the
+  interpreter the install resolved, as it already did on Windows.
+
+- **The plugin hook re-checks a cached interpreter.** `bootstrap.sh` used any
+  program its interpreter cache named. It now looks again when the cached
+  program is not named `python...`, or when the program or the folder that
+  holds it is newer than the cache, as after an upgrade or downgrade that
+  replaces or relinks the program in its folder. A switch further along a
+  chain of links, such as one made with `update-alternatives`, is not seen:
+  delete the `interpreter-path` file in the hook state folder to force a new
+  look.
+
+- **The status line ships with the other support files.** Claude Code runs a
+  status line only from the `statusLine` setting and reads no `statuslines/`
+  folder. The renderer and its snippet now install to
+  `~/.claude/.apothem/support/statuslines/`; the snippet keeps only the keys
+  Claude Code documents. The install still never writes `statusLine`, so the
+  setting stays yours: copy the snippet from `conformity.json` there to turn
+  the status line on, or point an existing `statusLine` at the new path. An
+  update removes the copies an earlier release left in `~/.claude/statuslines/`
+  when they are unchanged and the `statusLine` in `~/.claude/settings.json` no
+  longer runs them, and names any it keeps. It reads no project, local or
+  managed settings file, so when it removes the renderer it says to point any
+  such `statusLine` at the new path.
+
+- **The unused PowerShell hook bootstrap is gone.** No hook configuration ran
+  `hooks/lib/bootstrap.ps1`, and it had drifted from `bootstrap.sh`. The
+  plugin runs `bootstrap.sh` through `bash`, and the engine install runs
+  Python directly, so nothing changes for a working install. An update does
+  not remove the copy an earlier engine install left in its hooks support
+  folder (`hooks/lib/bootstrap.ps1`); nothing runs it, and you can delete it.
+
+### Security
+
+- **Release verification checks the maintainer's tag signature and ties
+  each signature to that tag's commit.** The release workflow signs the files
+  of any tag pushed to the repository, so cosign signatures and SLSA
+  provenance alone do not show that the maintainer released those files.
+  `scripts/release/verify-provenance.sh` and `verify-provenance.ps1` now
+  run four checks. The first fetches the release tag alone and requires a
+  valid signature from the maintainer key that `SECURITY.md` publishes, with
+  a signed tag object that names the release; a signature from any other key
+  fails, even one the local keyring trusts. Every cosign check then passes
+  `--certificate-github-workflow-sha` with the commit that signed tag names.
+  `--require-all` (`-RequireAll`) now needs `--tag` (`-Tag`): without it the
+  scripts read the tag from the wheel's file name, which only says which
+  release the files claim to be, and they say so. `--git-repo` (`-GitRepo`)
+  takes a local clone for an offline check. The last line reads
+  `chain OK (4 of 4 layers verified: ...)`. The security page's manual
+  commands add `git verify-tag` and `--certificate-github-workflow-sha`.
+
+- **Release verification no longer opens the paths an unchecked
+  `SHA256SUMS` names.** The scripts ran `sha256sum -c SHA256SUMS` before
+  cosign had checked that file, and `sha256sum -c` opens every path the file
+  lists, absolute and `../` paths, devices and named pipes included, so a
+  crafted file in the download folder could hang the check or probe which
+  local files exist. cosign now checks `SHA256SUMS` first, and the scripts
+  hash only the release's own archive names; a line naming any other path
+  fails the check without opening it.
+
+- **The npm launcher never starts a Python from the current folder.**
+  `npx @ahmed-g-gad/apothem` started `python3`, `python` and `py` by bare
+  name. On Windows that looks in the current folder before `PATH`, so a
+  `python3.exe` in a project you ran it from would start before any check.
+  The launcher now looks each name up in the full-path entries of `PATH`
+  only (with `.com` and `.exe` on Windows) and starts what it finds by its
+  full path. `APOTHEM_PYTHON` must be a full path, or a name found the same
+  way.
+
+- **The installers and updaters refuse to move to an older release.**
+  `install.sh`, `install.ps1`, `update.sh` and `update.ps1` accepted any
+  release tag the maintainer signed, so a pinned `APOTHEM_REF` left in a
+  shared environment, or a remote that hides newer tags, could roll an
+  install back to an older release with bugs that later releases fixed. They
+  now compare the release tag they are about to install with the version of
+  the Apothem tree at `APOTHEM_HOME` and stop, before fetching anything, when
+  the tag is older. To go back on purpose, pass `--allow-downgrade`
+  (`-AllowDowngrade` on Windows, where `install.bat` and `update.bat`
+  translate the flag) or set `APOTHEM_ALLOW_DOWNGRADE=1`. The update scripts
+  take this one flag; any other argument is still ignored, now with a
+  warning. `apothem rollback`, which restores harness configuration from its
+  backups, is not affected. See
+  [Moving to an older release](https://apothem.ahmedgad.com/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
+- **The CMD wrappers run only the PowerShell script beside them.**
+  `install.bat`, `update.bat` and `uninstall.bat` started PowerShell by its
+  bare name, which cmd.exe looks up in the current folder first, so a
+  `powershell.exe` or `powershell.bat` placed there would run instead. They
+  now start it by its full path. `install.bat` also carried a comment
+  suggesting it be downloaded alone, yet it runs the `install.ps1` beside it,
+  so in a download folder it would run whatever `install.ps1` was there. It
+  now stops when no `install.ps1` is beside it, and the docs site no longer
+  serves the `.bat` files; they ship in the checkout and the release
+  archives, next to the scripts they run.
 
 ## [1.6.0] - 2026-11-28
 

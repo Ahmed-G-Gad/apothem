@@ -42,6 +42,9 @@ from apothem.lib.harness_registry_data import (
     CapabilityStatus as CapabilityStatus,
 )
 from apothem.lib.harness_registry_data import (
+    HarnessLifecycle as HarnessLifecycle,
+)
+from apothem.lib.harness_registry_data import (
     HarnessRegistryEntry as HarnessRegistryEntry,
 )
 from apothem.lib.harness_registry_data import (
@@ -74,6 +77,33 @@ if len(set(SUPPORTED_HARNESS_IDS)) != SUPPORTED_HARNESS_COUNT:  # pragma: no cov
     raise RuntimeError("duplicate public harness ids in registry")
 if len(set(SUPPORTED_PACKAGE_KEYS)) != SUPPORTED_HARNESS_COUNT:  # pragma: no cover
     raise RuntimeError("duplicate harness package keys in registry")
+
+
+def lifecycle_errors(entries: tuple[HarnessRegistryEntry, ...]) -> list[str]:
+    """Return one message per entry whose lifecycle fields do not agree.
+
+    A legacy entry needs a note and a successor that is another registered,
+    active adapter; an active entry carries neither.
+    """
+    by_id = {entry.public_id: entry for entry in entries}
+    errors: list[str] = []
+    for entry in entries:
+        if entry.lifecycle == "legacy":
+            successor = by_id.get(entry.successor or "")
+            if not entry.lifecycle_note:
+                errors.append(f"{entry.public_id}: a legacy adapter needs a note")
+            if successor is None or successor.lifecycle != "active":
+                errors.append(
+                    f"{entry.public_id}: successor {entry.successor!r} is not an"
+                    " active registered adapter"
+                )
+        elif entry.lifecycle_note or entry.successor:
+            errors.append(f"{entry.public_id}: an active adapter has no successor")
+    return errors
+
+
+if lifecycle_errors(HARNESS_REGISTRY):  # pragma: no cover
+    raise RuntimeError("; ".join(lifecycle_errors(HARNESS_REGISTRY)))
 
 
 def normalize_harness_reference(value: object) -> str:
@@ -284,6 +314,7 @@ __all__ = [
     "SUPPORTED_PACKAGE_KEYS",
     "AdapterDiscoveryError",
     "CapabilityStatus",
+    "HarnessLifecycle",
     "HarnessRegistryEntry",
     "HarnessScope",
     "SharedRoot",
@@ -291,6 +322,7 @@ __all__ = [
     "discovered_adapter_map",
     "get_harness_entry",
     "iter_harness_entries",
+    "lifecycle_errors",
     "load_adapter_class",
     "normalize_harness_reference",
     "package_key_for_public_id",

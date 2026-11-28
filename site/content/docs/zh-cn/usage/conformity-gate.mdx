@@ -2,7 +2,7 @@
 title: "合规闸门"
 description: "运行 Apothem 合规闸门以验证生态系统的健康状况。"
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -168,6 +168,7 @@ PYTHONPATH=src python -m apothem.conformity.gate src/apothem/rules/my-rule.md
 逐写入校验器接受要检查的文件，或者接受 `--stdin` 以从标准输入读取内容；两者都不提供时，它会等待标准输入上的输入，因此从终端运行时请传入该文件。独立校验器接受一个根目录（省略时为当前目录）。`--list` 会显示每个校验器所属的分组。
 
 `--hook` 模式（`<python> -E -s .../conformity/gate.py --hook`，其中 `<python>` 是安装时找到的解释器）是由工具调度的入口点：它从 stdin 读取一个工具输入 JSON 载荷，并针对待处理的写入运行逐写入匹配器链。部署后的 `PreToolUse` 钩子调用的就是这种形式；你很少需要手动调用它。
+它以 Claude Code 读取的钩子格式应答：什么都没发现时输出 `{}`，否则在 `hookSpecificOutput.additionalContext` 中每条发现占一行（供模型读取），并附上给你的一行 `systemMessage`，写入照常进行。使用 `--strict`（或 `APOTHEM_CONFORMITY_STRICT=1`）时，发现会改为以 `2` 退出，并在 stderr 上输出同样的行，从而阻止写入。加上 `--json` 可改为以 JSON 打印完整报告，而不是钩子应答。
 
 钩子模式**限定于一组目录**。它只对目标位于其中某个目录之下的写入运行匹配器链；位于所有范围之外的写入会短路为无声通过。默认值是两个根目录：
 

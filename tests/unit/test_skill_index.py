@@ -214,7 +214,7 @@ def test_family_collapse_needs_three_cueless_invocable_members() -> None:
     ] + [si.IndexEntry("plan-execute", True)]
     items = si._group_items(entries)
     assert "plan-{audit,review,spec}" in items
-    assert "plan (full pipeline)" in items
+    assert "plan" in items
     assert "/apothem:plan-execute (one phase)" in items
 
     two = si._group_items(
@@ -236,3 +236,20 @@ def test_standalone_name_equal_to_a_family_prefix_is_kept(
         for name in ("plan", "plan-spec", "plan-review", "plan-audit")
     ]
     assert si._group_items(entries) == ["plan", "plan-{audit,review,spec}"]
+
+
+@pytest.mark.parametrize("name", ["perf-audit", "ecosystem-audit"])
+def test_apothem_only_audits_say_so_in_the_index(name: str) -> None:
+    # Both refuse any repository but an Apothem one. A session whose skill
+    # listing lost its descriptions sees only the index, so a bare name there
+    # would route a general performance or ecosystem audit to them.
+    body = _model_facing(si.build_index_message(_SRC_ROOT))
+    assert re.search(rf"(?<![\w-]){re.escape(name)} \(Apothem [a-z]+\)", body)
+
+
+def test_a_leaked_key_routes_to_secret_rotation() -> None:
+    # security-audit's description says it looks for leaked secrets; with no
+    # cue, a session that sees only the index would send a leaked credential
+    # there instead of to the rotation procedure.
+    body = _model_facing(si.build_index_message(_SRC_ROOT))
+    assert re.search(r"(?<![\w-])secret-rotation \(leaked key\)", body)

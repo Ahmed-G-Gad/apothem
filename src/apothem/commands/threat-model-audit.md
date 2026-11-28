@@ -1,8 +1,8 @@
 ---
 name: "threat-model-audit"
 version: "0.1.0"
-updated: "2026-10-24"
-description: "Threat-models a repository with STRIDE per element and trust boundaries, classifying actors and rating residual risk. Use when the user asks to 'threat model this repo', 'map the attack surface' or 'run STRIDE on this design'. Read-only; writes severity-ranked findings."
+updated: "2026-11-28"
+description: "Threat-models a repository with STRIDE per element and trust boundaries, classifying actors and rating residual risk. Use when the user asks to 'threat model this repo', 'map the attack surface' or 'run STRIDE on this design'. Read-only; writes severity-ranked findings. Not for a code-level vulnerability scan (security-audit)."
 argument-hint: "[path/to/repo/] [--focus BOUNDARY_OR_ACTOR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

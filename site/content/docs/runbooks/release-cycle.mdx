@@ -588,7 +588,7 @@ here?":
 | 1 | GitHub Release (Python distributions) | `apothem-X.Y.Z.tar.gz` (sdist) + `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` includes both filenames |
 | 2 | GitHub Release (SBOM) | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | asset list includes both; the SBOM's `metadata.component.purl` is `pkg:pypi/apothem@X.Y.Z` and its components include every package in `src/apothem/_vendor/vendor.txt` |
 | 3 | GitHub Release (signatures) | one `<asset>.cosign.bundle` per sdist, wheel, SBOM, VS Code extension, platform archive and `SHA256SUMS` (earlier releases name the archive and `SHA256SUMS` bundles `<asset>.sig`) | `cosign verify-blob` with the exact identity in §5.5 exits 0 |
-| 4 | GitHub Release (provenance) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>` exits 0 and prints `chain OK (3 of 3 layers verified: ...)` (§5.5) |
+| 4 | GitHub Release (provenance) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` exits 0 and prints `chain OK (4 of 4 layers verified: ...)` (§5.5) |
 | 5 | GitHub Release (platform archives) | `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` | asset list includes every archive plus `SHA256SUMS`. The darwin and linux archives are the same bytes under two names (the runtime is platform-neutral; `--platform` only picks tar.gz or zip), so their `SHA256SUMS` lines show one digest twice |
 | 6 | GitHub Release (VS Code extension) | `apothem.vsix` + `apothem.vsix.cosign.bundle` | asset list includes both; `code --install-extension apothem.vsix` installs it. Releases before the release workflow packaged the extension carry neither |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` returns `X.Y.Z`; `npx @ahmed-g-gad/apothem@X.Y.Z --version` prints `Apothem, version X.Y.Z` |
@@ -722,16 +722,24 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
 Expected: `Verified OK`, `PASSED: SLSA verification passed`, and
-`verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest,
-cosign signatures, SLSA provenance)`. The script checks `SHA256SUMS`, every
-signature bundle, and the provenance in one run; it derives the tag from the
-wheel name (`--tag vX.Y.Z` overrides it). It skips a check whose tool or file
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign
+signatures, SHA256SUMS manifest, SLSA provenance)`. The script checks the
+release tag's signature by the maintainer key, every signature bundle against
+the commit that signed tag names, `SHA256SUMS`, and the provenance in one
+run. The cosign and SLSA checks alone do not show that you released the
+files: the release workflow signs the files of any pushed tag. With
+`--require-all` the run needs `--tag vX.Y.Z` (`-Tag` for
+`verify-provenance.ps1`), the release you meant to check; without it the
+script reads the tag from the wheel name. It skips a check whose tool or file
 is missing and then prints `partial check` with the skipped checks instead of
-`chain OK`. Without `--require-all` a partial check still exits 0; with it
+`chain OK`.
+The tag check is the exception once `git` is on `PATH`: it fails, and does
+not skip, when `gpg` is missing or the remote cannot be reached, so for an
+offline check pass `--git-repo` a local clone that holds the tag. Without `--require-all` a partial check still exits 0; with it
 (`-RequireAll` for `verify-provenance.ps1`), any skipped check exits 1, so the
 exit status alone tells a full check from a partial one.
 

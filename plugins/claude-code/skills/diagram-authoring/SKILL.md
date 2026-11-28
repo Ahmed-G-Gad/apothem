@@ -1,13 +1,13 @@
 ---
 name: "diagram-authoring"
-description: "Author, validate and render diagrams (flowchart, sequence, state, ER, architecture) and data visualizations to SVG, PNG or PDF. Use when the user asks to 'draw a diagram', 'make a flowchart', 'render this Mermaid' or 'export a diagram to SVG'. Source is syntax-validated before render."
+description: "Author, validate and render diagrams (flowchart, sequence, state, ER, architecture) and data visualizations to SVG, PNG or PDF. Use when the user asks to 'draw a diagram', 'make a flowchart', 'render this Mermaid' or 'export a diagram to SVG'. Source is syntax-validated before render. Not for building a research conceptual model (research-theory) or designing a user interface (ui-design)."
 user-invocable: true
 argument-hint: "[diagram subject] [--notation auto|declarative|data-driven] [--format svg|png|pdf]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, WebSearch"
 metadata:
   version: "0.1.0"
-  updated: "2026-10-26"
+  updated: "2026-11-28"
   archetype: "authoring-template"
 ---
 

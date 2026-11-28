@@ -2,7 +2,7 @@
 title: "सुरक्षा"
 description: "Apothem की सुरक्षा मुद्रा — OpenSSF Scorecard लक्ष्य, भेद्यता रिपोर्टिंग, हार्डनिंग सतहें।"
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "2f2dd415ec82a4f5"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -112,16 +112,23 @@ JSON आउटपुट, लॉग, दस्तावेज़ स्निप�
 
 ## किसी रिलीज़ को सत्यापित करें
 
-किसी रिलीज़ के हर असेट को एक खाली डायरेक्टरी में डाउनलोड करें, फिर हस्ताक्षरों और
-बिल्ड प्रोवेनेंस की जाँच करें। `vX.Y.Z` और `X.Y.Z` को उस रिलीज़ से बदलें जिसे
-आपने डाउनलोड किया है।
+किसी रिलीज़ की सभी फ़ाइलें एक खाली डायरेक्टरी में डाउनलोड करें, फिर रिलीज़
+टैग, हस्ताक्षर और बिल्ड प्रोवेनेंस जाँचें। `vX.Y.Z` और `X.Y.Z` की जगह वह रिलीज़
+लिखें जिसे आप डाउनलोड करना चाहते थे। पहले मेंटेनर की साइनिंग कुंजी इंपोर्ट
+करें, जैसा `SECURITY.md` दिखाता है, और जाँचें कि उसका फ़िंगरप्रिंट
+`5C8998F9F241720445D3F28B70396FED9C634163` है।
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -130,21 +137,39 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` `Verified OK` प्रिंट करता है और `slsa-verifier` `PASSED: SLSA
-verification passed` प्रिंट करता है। किसी भी अन्य असेट के लिए `cosign` कमांड को
-उसके `<asset>.cosign.bundle` के साथ दोहराएँ (पहले की रिलीज़ प्लेटफ़ॉर्म-आर्काइव और
-`SHA256SUMS` बंडलों को `<asset>.sig` नाम देती हैं)। darwin और linux आर्काइव दो
-नामों के अंतर्गत समान बाइट्स हैं, इसलिए `SHA256SUMS` एक ही डाइजेस्ट दो बार
-सूचीबद्ध करता है। किसी क्लोन से,
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-तीनों जाँचें एक ही पास में चलाता है: `SHA256SUMS` मैनिफ़ेस्ट, हर cosign बंडल, और
-wheel, sdist, `apothem.vsix` और हस्ताक्षरित SBOM का SLSA प्रोवेनेंस। जिस जाँच का टूल
-(`cosign`, `slsa-verifier`) या फ़ाइल (`SHA256SUMS`) मौजूद न हो, उसे यह छोड़ देता है,
-और इसकी अंतिम पंक्ति चली हुई और छोड़ी गई जाँचों के नाम बताती है। केवल
-`chain OK (3 of 3 layers verified: ...)` का अर्थ है कि रिलीज़ सत्यापित है;
+`git verify-tag --raw` एक `VALIDSIG` पंक्ति छापता है जिसका आख़िरी फ़ील्ड
+मेंटेनर कुंजी का फ़िंगरप्रिंट होता है; किसी और कुंजी का हस्ताक्षर नहीं गिना
+जाता, चाहे आपका कीरिंग उस पर भरोसा करता हो। `git cat-file tag` हस्ताक्षरित टैग ऑब्जेक्ट का हेडर छापता है: उसमें `type commit` और `tag vX.Y.Z` दिखना चाहिए। कोई भी दूसरा टैग नाम हो तो इसका मतलब है कि किसी ने `vX.Y.Z` को किसी पुराने हस्ताक्षरित टैग ऑब्जेक्ट पर मोड़ दिया है, इसलिए वहीं रुक जाएँ। `<commit>` की जगह वह कमिट लिखें जो
+`git rev-parse` छापता है। `cosign` `Verified OK` छापता है और `slsa-verifier`
+`PASSED: SLSA verification passed` छापता है। किसी भी दूसरी फ़ाइल के लिए उसके
+`<asset>.cosign.bundle` के साथ `cosign` कमांड दोहराएँ (पुरानी रिलीज़ प्लेटफ़ॉर्म
+आर्काइव और `SHA256SUMS` के बंडलों का नाम `<asset>.sig` रखती हैं)। darwin और
+linux आर्काइव दो नामों के तहत वही बाइट्स हैं, इसलिए `SHA256SUMS` एक डाइजेस्ट को
+दो बार सूचीबद्ध करता है।
+
+केवल cosign और SLSA जाँचें यह नहीं दिखातीं कि मेंटेनर ने ये फ़ाइलें रिलीज़
+कीं। रिलीज़ वर्कफ़्लो रिपॉज़िटरी में पुश किए गए किसी भी टैग की फ़ाइलों पर
+हस्ताक्षर करता है, इसलिए जिस टैग पर मेंटेनर ने कभी हस्ताक्षर नहीं किया, उसे भी
+मान्य cosign बंडल और SLSA प्रोवेनेंस मिल जाते हैं। टैग पर मेंटेनर का हस्ताक्षर,
+और `--certificate-github-workflow-sha`, जो हर बंडल को उस कमिट से बाँधता है
+जिसका नाम वह हस्ताक्षरित टैग देता है, यह कमी पूरी करते हैं।
+
+किसी क्लोन से,
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+चारों जाँचें एक बार में चलाता है: टैग पर मेंटेनर का हस्ताक्षर (यह केवल टैग लाता
+है; `--git-repo` इसे इसकी जगह किसी स्थानीय क्लोन की ओर भेजता है), हस्ताक्षरित
+टैग के कमिट से बँधा हर cosign बंडल, `SHA256SUMS` मैनिफ़ेस्ट, और wheel, sdist,
+`apothem.vsix` तथा हस्ताक्षरित SBOM का SLSA प्रोवेनेंस। यह मैनिफ़ेस्ट को तभी
+जाँचता है जब cosign उसका हस्ताक्षर जाँच चुका हो, और केवल रिलीज़ के अपने आर्काइव
+नाम खोलता है, मैनिफ़ेस्ट में लिखा कोई पाथ कभी नहीं। यह वह जाँच छोड़ देता है
+जिसका टूल (`git`, `cosign`, `slsa-verifier`) या फ़ाइल (`SHA256SUMS`) मौजूद न हो,
+और इसकी आख़िरी पंक्ति चली हुई और छोड़ी गई जाँचों के नाम बताती है। जब `git` `PATH` पर हो, तब टैग जाँच इसका अपवाद है: `gpg` न होने या रिमोट तक न पहुँच पाने पर वह छोड़ी नहीं जाती, विफल होती है, इसलिए ऑफ़लाइन जाँच के लिए `--git-repo` को ऐसा लोकल क्लोन दें जिसमें वह टैग हो। केवल
+`chain OK (4 of 4 layers verified: ...)` का अर्थ है कि रिलीज़ सत्यापित है;
 `partial check` से शुरू होने वाली पंक्ति का यह अर्थ नहीं है। `--require-all`
 (`verify-provenance.ps1` के लिए `-RequireAll`) के साथ आंशिक जाँच 1 के साथ बाहर
-निकलती है; उसके बिना, आंशिक जाँच 0 के साथ बाहर निकलती है।
+निकलती है, और रन को `--tag` (`-Tag`) चाहिए: इसके बिना स्क्रिप्ट टैग को wheel की
+फ़ाइल के नाम से पढ़ती है, जो केवल यह बताता है कि फ़ाइलें कौन-सी रिलीज़ होने का दावा
+करती हैं। `--require-all` के बिना आंशिक जाँच 0 के साथ बाहर निकलती है।
 
 दो बातें तय करती हैं कि सत्यापन का कोई अर्थ है या नहीं:
 

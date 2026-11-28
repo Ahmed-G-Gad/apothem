@@ -2,7 +2,7 @@
 title: "リリースサイクルランブック"
 description: "ローカルゲートから、署名済みの GitHub Release を経て、npm 公開に至るまでの完全なリリースワークフロー。"
 machineTranslated: true
-sourceHash: "74550dc717817290"
+sourceHash: "13ef74332c60b24f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -384,7 +384,7 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
 | 1 | GitHub Release（Python ディストリビューション） | `apothem-X.Y.Z.tar.gz`（sdist）+ `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` に両方のファイル名が含まれる |
 | 2 | GitHub Release（SBOM） | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | アセットリストに両方が含まれる。SBOM の `metadata.component.purl` が `pkg:pypi/apothem@X.Y.Z` であり、そのコンポーネントに `src/apothem/_vendor/vendor.txt` のすべてのパッケージが含まれる |
 | 3 | GitHub Release（署名） | sdist、wheel、SBOM、VS Code 拡張機能、プラットフォームアーカイブ、`SHA256SUMS` のそれぞれにつき 1 つの `<asset>.cosign.bundle`（以前のリリースでは、アーカイブと `SHA256SUMS` のバンドルの名前は `<asset>.sig`） | §5.5 の正確なアイデンティティを指定した `cosign verify-blob` が 0 で終了する |
-| 4 | GitHub Release（来歴） | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>` が 0 で終了し、`chain OK (3 of 3 layers verified: ...)` を出力する（§5.5） |
+| 4 | GitHub Release（来歴） | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` が 0 で終了し、`chain OK (4 of 4 layers verified: ...)` を出力する（§5.5） |
 | 5 | GitHub Release（プラットフォームアーカイブ） | `apothem-vX.Y.Z-darwin.tar.gz`、`apothem-vX.Y.Z-linux.tar.gz`、`apothem-vX.Y.Z-windows.zip` | アセットリストにすべてのアーカイブと `SHA256SUMS` が含まれる。darwin と linux のアーカイブは 2 つの名前を持つ同一のバイト列である（ランタイムはプラットフォーム非依存で、`--platform` は tar.gz か zip かを選ぶだけ）ため、それらの `SHA256SUMS` 行には 1 つのダイジェストが 2 回現れる |
 | 6 | GitHub Release（VS Code 拡張機能） | `apothem.vsix` + `apothem.vsix.cosign.bundle` | アセットリストに両方が含まれる。`code --install-extension apothem.vsix` でインストールできる。リリースワークフローが拡張機能をパッケージ化するようになる前のリリースには、どちらも含まれない |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` が `X.Y.Z` を返す。`npx @ahmed-g-gad/apothem@X.Y.Z --version` が `Apothem, version X.Y.Z` を出力する |
@@ -496,15 +496,22 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-期待される結果: `Verified OK`、`PASSED: SLSA verification passed`、そして
-`verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest,
-cosign signatures, SLSA provenance)`。
-スクリプトは `SHA256SUMS`、すべての署名バンドル、来歴を 1 回の実行でチェックします。タグは wheel の名前から導出します（`--tag vX.Y.Z` で上書きできます）。
-ツールやファイルが欠けている検査は飛ばし、その場合は `chain OK` の代わりに、飛ばした検査とともに `partial check` を出力します。
-`--require-all` がなければ、部分的な検査でも 0 で終了します。これを指定すると（`verify-provenance.ps1` では `-RequireAll`）、飛ばした検査が 1 つでもあれば 1 で終了するため、終了ステータスだけで完全な検査と部分的な検査を区別できます。
+期待される出力：`Verified OK`、`PASSED: SLSA verification passed`、そして
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`。
+スクリプトは一回の実行で、メンテナー鍵によるリリースタグの署名、その署名済み
+タグが指すコミットに対する各署名バンドル、`SHA256SUMS`、来歴を確認します。
+cosign と SLSA の確認だけでは、あなたがファイルをリリースしたことは示せません。
+リリースワークフローはプッシュされたどのタグのファイルにも署名するからです。
+`--require-all` を付けると、実行には確認したいリリースである `--tag vX.Y.Z`
+（`verify-provenance.ps1` では `-Tag`）が必要です。付けない場合、スクリプトは
+wheel の名前からタグを読みます。ツールやファイルがない確認は飛ばし、その場合は
+`chain OK` の代わりに飛ばした確認とともに `partial check` を出力します。
+ただし `git` が `PATH` にあるときのタグの確認は例外で、`gpg` がない場合やリモートに接続できない場合は飛ばさずに失敗します。オフラインで確認するには、そのタグを含むローカルのクローンを `--git-repo` に渡してください。`--require-all` がなければ部分的な確認でも 0 で終わります。付けると
+（`verify-provenance.ps1` では `-RequireAll`）、飛ばした確認があれば 1 で終わる
+ため、終了ステータスだけで完全な確認と部分的な確認を区別できます。
 
 スモークテストは面ごとに 1 行の PASS / FAIL を生成します。それらの行をメンテナーのリリースログに記録してください。
 

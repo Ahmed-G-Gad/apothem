@@ -10,14 +10,27 @@
 - Upstream authority: `github.com/google-gemini/gemini-cli` docs read at commit
   `fb972b2f87fe7d5b06d37eac711490162d98de2c` — an immutable pin.
 - Evidence level: official-source-backed for the surfaces below; no vendor-native UI claim is made here.
-- Lifecycle (recorded 2026-06-25, not re-read on 2026-10-03): Google's
-  standalone Gemini CLI deprecation for the AI Pro / AI Ultra and free
-  individual tiers (dated 2026-06-18) consolidates its developer tooling under
-  Antigravity CLI (binary `agy`; see the sibling `antigravity` adapter). Gemini
-  Code Assist Standard / Enterprise and paid API keys keep the legacy CLI
-  working, so this adapter stays valid for those accounts. Primary source:
-  Google Developers Blog "Transitioning Gemini CLI to Antigravity CLI" (I/O,
-  2026-05-19).
+- Lifecycle decision (2026-11-28): legacy, maintenance only. The registry
+  entry sets `lifecycle="legacy"` with `successor="antigravity"`; `apothem
+  harnesses list` and `show` print the notice, and the harness page points new
+  users to the antigravity adapter.
+- Lifecycle (re-read 2026-11-28): Google's post "An important update:
+  Transitioning Gemini CLI to Antigravity CLI" (2026-05-19,
+  <https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/>)
+  says Gemini CLI stopped serving Google AI Pro and Ultra plans and free
+  Gemini Code Assist for individuals on 2026-06-18, in favour of Antigravity
+  CLI (binary `agy`). Organizations with a Gemini Code Assist Standard or
+  Enterprise license keep unchanged access, with continued updates, and so do
+  paid Gemini and Gemini Enterprise Agent Platform API keys; the post gives no
+  end date for them. The live docs (<https://geminicli.com/docs/core/subagents/>,
+  read 2026-11-28) carry a banner that Gemini CLI was replaced by Antigravity
+  CLI for unpaid-tier and Google One users on June 18th, 2026, and a notice
+  that it has not been optimized for the newest Gemini model, pointing to
+  Antigravity for it. The project still ships: the releases page
+  (<https://github.com/google-gemini/gemini-cli/releases>, read 2026-11-28)
+  lists v0.71.1 (2026-11-24) as the latest release, with nightly and preview
+  builds after it, and the repository is not archived. So this adapter stays
+  valid for those paid and enterprise accounts.
 
 ## Native Surfaces
 
@@ -79,8 +92,10 @@
   stored facts load into every session.
 - Web fetch (`web_fetch` = **yes**): built-in `web_fetch` and
   `google_web_search` tools, documented at `docs/tools/web-fetch.md` and
-  `docs/tools/web-search.md` in the same repository (recorded 2026-06-21 at
-  commit `013914071c5412188661014f2670ce3818cb98c3`).
+  `docs/tools/web-search.md` in the same repository (re-read 2026-11-28 at
+  the pinned commit `fb972b2f87fe7d5b06d37eac711490162d98de2c` and at the
+  `v0.71.1` tag; the June 2026 reading was at commit
+  `013914071c5412188661014f2670ce3818cb98c3`).
 
 ## Vendor Sources
 
@@ -98,7 +113,7 @@ Retrieved 2026-10-03 unless marked, at commit `fb972b2f87fe7d5b06d37eac711490162
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2026-12-31 — decide whether Apothem renders the profile's MCP inventory into `.gemini/settings.json` or keeps naming it as operator-owned.
+- Discovery target: mcp_servers by 2027-07-15 — re-review whether Apothem should render the profile's MCP inventory into `.gemini/settings.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 

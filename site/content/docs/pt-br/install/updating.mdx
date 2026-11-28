@@ -2,7 +2,7 @@
 title: "Atualização"
 description: "Atualize o Apothem e os adaptadores de ferramenta."
 machineTranslated: true
-sourceHash: "9a8965434be8f7a4"
+sourceHash: "f60d7d26797b0dae"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -73,6 +73,14 @@ bash scripts/installer/update.sh
 ```powershell title="Windows · PowerShell"
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
+
+O script de atualização e o instalador recusam uma versão mais antiga do que
+a de `APOTHEM_HOME`, a menos que você passe `--allow-downgrade`
+(`-AllowDowngrade` no Windows) ou defina `APOTHEM_ALLOW_DOWNGRADE=1`; eles
+param antes de baixar qualquer coisa (veja
+[Voltar para uma versão mais antiga](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+`apothem rollback` continua restaurando arquivos de harness anteriores,
+qualquer que seja a versão.
 
 O script de atualização move a árvore de código-fonte em `APOTHEM_HOME` (padrão
 `~/.apothem`) para `APOTHEM_REF`: quando não definido, resolve a tag de lançamento

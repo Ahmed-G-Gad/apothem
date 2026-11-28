@@ -2,7 +2,7 @@
 title: "Keamanan"
 description: "Postur keamanan Apothem — target OpenSSF Scorecard, pelaporan kerentanan, permukaan pengerasan."
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "2f2dd415ec82a4f5"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -126,16 +126,23 @@ setiap butir:
 
 ## Verifikasi rilis
 
-Unduh setiap aset dari sebuah rilis ke direktori kosong, lalu periksa tanda
-tangan dan provenance build. Ganti `vX.Y.Z` dan `X.Y.Z` dengan rilis yang Anda
-unduh.
+Unduh semua aset sebuah rilis ke direktori kosong, lalu periksa tag rilis,
+tanda tangan, dan provenans build. Ganti `vX.Y.Z` dan `X.Y.Z` dengan rilis
+yang ingin Anda unduh. Impor dulu kunci penandatanganan pemelihara, seperti
+yang ditunjukkan `SECURITY.md`, dan periksa bahwa sidik jarinya adalah
+`5C8998F9F241720445D3F28B70396FED9C634163`.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src cat-file tag vX.Y.Z | sed -n '1,4p'
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -144,22 +151,42 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` mencetak `Verified OK` dan `slsa-verifier` mencetak `PASSED: SLSA
-verification passed`. Ulangi perintah `cosign` untuk aset lain mana pun dengan
-`<asset>.cosign.bundle`-nya (rilis sebelumnya menamai bundel arsip platform dan
-`SHA256SUMS` sebagai `<asset>.sig`). Arsip darwin dan linux adalah byte yang
-sama dengan dua nama, sehingga `SHA256SUMS` mencantumkan satu digest dua kali.
+`git verify-tag --raw` mencetak baris `VALIDSIG` yang kolom terakhirnya
+adalah sidik jari kunci pemelihara; tanda tangan dari kunci lain tidak
+dihitung, bahkan dari kunci yang dipercaya keyring Anda. `git cat-file tag` mencetak header objek tag bertanda tangan: header itu harus menunjukkan `type commit` dan `tag vX.Y.Z`. Nama tag lain apa pun berarti seseorang mengarahkan `vX.Y.Z` ke objek tag bertanda tangan yang lebih lama, jadi berhentilah di situ. Masukkan commit yang
+dicetak `git rev-parse` di tempat `<commit>`. `cosign` mencetak `Verified OK`
+dan `slsa-verifier` mencetak `PASSED: SLSA verification passed`. Ulangi
+perintah `cosign` untuk aset lain dengan `<asset>.cosign.bundle`-nya (rilis
+sebelumnya menamai bundel arsip platform dan `SHA256SUMS` sebagai
+`<asset>.sig`). Arsip darwin dan linux adalah byte yang sama dengan dua nama,
+jadi `SHA256SUMS` mencantumkan satu digest dua kali.
+
+Pemeriksaan cosign dan SLSA saja tidak menunjukkan bahwa pemelihara merilis
+berkas-berkas ini. Alur kerja rilis menandatangani berkas dari tag apa pun yang
+di-push ke repositori, sehingga tag yang tidak pernah ditandatangani
+pemelihara pun mendapat bundel cosign dan provenans SLSA yang sah. Tanda
+tangan pemelihara pada tag, dan `--certificate-github-workflow-sha` yang
+mengikat setiap bundel ke commit yang dinamai tag bertanda tangan itu, menutup
+celah tersebut.
+
 Dari sebuah klon,
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-menjalankan ketiga pemeriksaan dalam satu pass: manifest `SHA256SUMS`, setiap
-bundel cosign, dan provenance SLSA dari wheel, sdist, `apothem.vsix`, dan SBOM
-yang ditandatangani. Skrip itu melewati pemeriksaan yang alatnya (`cosign`,
-`slsa-verifier`) atau berkasnya (`SHA256SUMS`) tidak ada, dan baris terakhirnya
-menyebutkan pemeriksaan yang dijalankan dan yang dilewati. Hanya
-`chain OK (3 of 3 layers verified: ...)` yang berarti rilis terverifikasi;
-baris yang diawali `partial check` tidak. Dengan `--require-all`
-(`-RequireAll` untuk `verify-provenance.ps1`), pemeriksaan parsial keluar
-dengan 1; tanpanya, pemeriksaan parsial keluar dengan 0.
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+menjalankan keempat pemeriksaan sekaligus: tanda tangan pemelihara pada tag
+(skrip hanya mengambil tag; `--git-repo` mengarahkannya ke klon lokal sebagai
+gantinya), setiap bundel cosign yang terikat ke commit tag bertanda tangan,
+manifes `SHA256SUMS`, dan provenans SLSA dari wheel, sdist, `apothem.vsix`,
+serta SBOM yang ditandatangani. Skrip memeriksa manifes hanya setelah cosign
+memeriksa tanda tangannya, dan hanya membuka nama arsip milik rilis itu
+sendiri, tidak pernah jalur yang disebut manifes. Skrip melewati pemeriksaan
+yang alatnya (`git`, `cosign`, `slsa-verifier`) atau berkasnya (`SHA256SUMS`)
+tidak ada, dan baris terakhirnya menyebut pemeriksaan yang berjalan dan yang
+dilewati. Pemeriksaan tag menjadi pengecualian begitu `git` ada di `PATH`: pemeriksaan itu gagal, bukan dilewati, saat `gpg` tidak ada atau remote tidak dapat dijangkau, jadi untuk pemeriksaan luring berikan `--git-repo` klon lokal yang memuat tag tersebut. Hanya `chain OK (4 of 4 layers verified: ...)` yang berarti rilis
+terverifikasi; baris yang diawali `partial check` tidak berarti demikian.
+Dengan `--require-all` (`-RequireAll` untuk `verify-provenance.ps1`),
+pemeriksaan sebagian keluar dengan kode 1, dan proses memerlukan `--tag`
+(`-Tag`): tanpanya skrip membaca tag dari nama berkas wheel, yang hanya
+menyatakan rilis mana yang diakui oleh berkas-berkas itu. Tanpa
+`--require-all`, pemeriksaan sebagian keluar dengan kode 0.
 
 Dua detail menentukan apakah verifikasi bermakna:
 

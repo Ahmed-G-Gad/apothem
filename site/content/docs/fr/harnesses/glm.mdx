@@ -2,7 +2,7 @@
 title: "GLM (Z.ai)"
 description: "Adaptateur d'environnement Apothem pour GLM (Z.ai) en tant que backend de modèle configurable."
 machineTranslated: true
-sourceHash: "fcd06518f021542b"
+sourceHash: "88951a3c879e8074"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -15,8 +15,8 @@ L'adaptateur `glm` configure GLM (Z.ai) en tant que **backend de modèle**. Un
 outil parlant le protocole compatible Anthropic ou compatible OpenAI est dirigé
 vers GLM en définissant une URL de base de backend et une clé, et vous
 sélectionnez l'adaptateur avec `--harness glm`, comme n'importe quel autre. Il
-écrit un fichier de configuration de fournisseur qui consigne les deux surfaces
-de compatibilité, afin que tout outil compatible puisse être raccordé à la
+écrit un fichier de configuration de fournisseur qui consigne chaque point
+d'accès listé par Z.ai, afin que tout outil compatible puisse être raccordé à la
 famille de modèles GLM.
 
 Z.ai fournit aussi un outil de codage officiel en propre, ZCode, que la
@@ -41,15 +41,19 @@ de données que crée chaque installation de projet, `.apothem/` par défaut
 
 ## Correspondance entre le profil et la configuration native
 
-Le fichier de fournisseur consigne deux backends. Le backend compatible
+Le fichier de fournisseur consigne trois backends. Le backend compatible
 Anthropic utilise l'URL de base `https://api.z.ai/api/anthropic` ; un outil qui
 parle le protocole Anthropic est routé vers GLM en définissant
 `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` et, en option, `API_TIMEOUT_MS`.
 La table `[backends.anthropic_compatible.env]` du fichier liste ces variables
 ainsi que `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` et
 `ANTHROPIC_DEFAULT_HAIKU_MODEL`, qui associent les rôles opus, sonnet et haiku
-de l'outil à des modèles GLM. Le backend compatible OpenAI utilise l'URL de base
-`https://api.z.ai/api/coding/paas/v4`. Le jeton d'authentification est un
+de l'outil à des modèles GLM. Le backend compatible OpenAI,
+pour les outils qui utilisent le protocole OpenAI Chat Completions, utilise
+l'URL de base `https://api.z.ai/api/coding/paas/v4`. Le backend OpenAI
+Responses utilise `https://api.z.ai/api/v1` ; le
+[guide de démarrage](https://docs.z.ai/devpack/quick-start) de Z.ai l'indique pour
+les outils qui utilisent ce protocole. Le jeton d'authentification est un
 espace réservé que vous remplacez par votre propre clé Z.ai — Apothem n'écrit
 jamais de véritable secret. Les identifiants de modèle changent d'une version à
 l'autre ; Apothem n'en épingle donc aucun, et le fichier porte des espaces
@@ -65,12 +69,13 @@ sous forme d'espaces réservés et porte un commentaire `TODO(clarify)` au-dessu
 d'elles. C'est à vous de choisir la correspondance à utiliser :
 
 - L'exemple manuel de `settings.json` du guide de configuration compatible
-  Anthropic de l'éditeur associe opus et sonnet à `glm-5.3[1m]` et haiku à
+  Anthropic de l'éditeur associe opus et sonnet à `glm-5.4[1m]` et haiku à
   `glm-5.3-flash[1m]`, et fixe `CLAUDE_CODE_AUTO_COMPACT_WINDOW` à `1000000`.
 - La correspondance par défaut énoncée dans ce même guide indique
   `GLM-5.3-Flash` pour les trois rôles.
 - L'outil `@z_ai/coding-helper` de Z.ai utilise `glm-5.3-flash` par défaut,
-  ajoute `[1m]` aux trois rôles et écrit une fenêtre de compaction de `1048576`.
+  ajoute `[1m]` aux trois rôles et écrit une fenêtre de compaction de `1000000`, ou `512000` pour
+  `glm-5.4`.
 
 Apothem n'épingle aucune de ces valeurs et ne tranche pas entre elles.
 

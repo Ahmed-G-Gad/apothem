@@ -10,6 +10,12 @@ pairs and per-artifact provenance files the release never ships. These tests
 run the POSIX script against fake ``cosign`` and ``slsa-verifier`` binaries
 that record their arguments, and check every documented identity pattern
 against a forged certificate subject.
+
+Layer 1 checks the release tag's maintainer signature. Each run fetches the
+tag from a local fixture repository whose tag objects carry a stub OpenPGP
+block, and git hands that block to a stub ``gpg`` that replays GnuPG status
+lines, so no key, network or host keyring is involved. Every run gets its own
+HOME, USERPROFILE, APPDATA, LOCALAPPDATA and git global config.
 """
 
 from __future__ import annotations
@@ -25,6 +31,7 @@ from typing import Final
 import pytest
 
 from tests._shared.bash_resolver import SKIP_REASON, find_test_bash
+from tests._shared.git_env import hermetic_git_env
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 SH_SCRIPT: Final[Path] = REPO_ROOT / "scripts" / "release" / "verify-provenance.sh"
@@ -83,23 +90,147 @@ def _release_dir(tmp_path: Path, *, legacy_archive_sigs: bool = True) -> Path:
     return assets
 
 
+MAINTAINER_FINGERPRINT = "5C8998F9F241720445D3F28B70396FED9C634163"
+OTHER_FINGERPRINT = "C2CD460ED9DCEF33C51123AE984AE72EA84995CA"
+
+
+def _validsig(primary: str) -> str:
+    """GnuPG's status lines for a good signature whose primary key is PRIMARY."""
+    return (
+        "[GNUPG:] NEWSIG\n"
+        f"[GNUPG:] GOODSIG {primary[-16:]} Release Signer <signer@example.invalid>\n"
+        f"[GNUPG:] VALIDSIG {primary} 2026-11-28 1795865375 0 4 0 22 10 00 {primary}\n"
+    )
+
+
+GOOD_STATUS = _validsig(MAINTAINER_FINGERPRINT)
+MISSING_KEY_STATUS = (
+    "[GNUPG:] NEWSIG\n"
+    "[GNUPG:] ERRSIG 70396FED9C634163 22 10 00 1795865375 9 "
+    f"{MAINTAINER_FINGERPRINT}\n"
+    "[GNUPG:] NO_PUBKEY 70396FED9C634163\n"
+)
+
+
+def _git(args: list[str], cwd: Path) -> str:
+    result = subprocess.run(
+        ["git", *args],
+        cwd=str(cwd),
+        env=hermetic_git_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    return result.stdout.strip()
+
+
+def _tag_repo(tmp_path: Path, tags: dict[str, str] | None = None) -> tuple[Path, str]:
+    """A repository whose tags carry a stub OpenPGP block; return it and the
+    tagged commit. TAGS maps each ref name to the name its tag object holds."""
+    if shutil.which("git") is None:
+        pytest.skip("git is not on PATH")
+    repo = tmp_path / "origin"
+    repo.mkdir()
+    _git(["init", "--quiet"], repo)
+    (repo / "README").write_text("release\n", encoding="utf-8")
+    _git(["add", "README"], repo)
+    _git(
+        [
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--quiet",
+            "-m",
+            "release",
+        ],
+        repo,
+    )
+    commit = _git(["rev-parse", "HEAD"], repo)
+    for ref, named in (tags or {TAG: TAG, "v9.9.8": "v9.9.8"}).items():
+        body = tmp_path / f"{ref}.tag"
+        body.write_text(
+            f"object {commit}\ntype commit\ntag {named}\n"
+            "tagger Fixture <fixture@example.invalid> 1700000000 +0000\n\n"
+            "release\n-----BEGIN PGP SIGNATURE-----\n\nc3R1Yg==\n"
+            "-----END PGP SIGNATURE-----\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        sha = _git(["hash-object", "-t", "tag", "-w", str(body)], repo)
+        _git(["update-ref", f"refs/tags/{ref}", sha], repo)
+    return repo, commit
+
+
+def _isolated_env(tmp_path: Path, status: str, exit_code: int = 0) -> dict[str, str]:
+    """A copy of the environment with its own home folders and a git global
+    config whose gpg.program is a stub that prints STATUS and exits
+    EXIT_CODE."""
+    home = tmp_path / "home"
+    home.mkdir(exist_ok=True)
+    stub_dir = tmp_path / "stub-gpg"
+    stub_dir.mkdir(exist_ok=True)
+    (stub_dir / "status.txt").write_text(status, encoding="utf-8", newline="\n")
+    stub = stub_dir / "gpg"
+    stub.write_text(
+        "#!/bin/sh\ncat >/dev/null\n"
+        f"cat '{(stub_dir / 'status.txt').as_posix()}'\n"
+        f"exit {exit_code}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    stub.chmod(0o755)
+    gitconfig = tmp_path / "gitconfig"
+    gitconfig.write_text(
+        f"[gpg]\n\tprogram = {stub.as_posix()}\n", encoding="utf-8", newline="\n"
+    )
+    env = hermetic_git_env()
+    for key in [k for k in env if k.startswith(("APOTHEM_", "XDG_"))]:
+        del env[key]
+    env.pop("GNUPGHOME", None)
+    env.update(
+        {
+            "HOME": str(home),
+            "USERPROFILE": str(home),
+            "APPDATA": str(home / "AppData" / "Roaming"),
+            "LOCALAPPDATA": str(home / "AppData" / "Local"),
+            "GIT_CONFIG_GLOBAL": str(gitconfig),
+        }
+    )
+    return env
+
+
 def _run(
-    assets: Path, fake_bin: Path, *args: str, **env_extra: str
+    assets: Path,
+    fake_bin: Path,
+    *args: str,
+    status: str = GOOD_STATUS,
+    gpg_exit: int = 0,
+    tags: dict[str, str] | None = None,
+    **env_extra: str,
 ) -> subprocess.CompletedProcess[str]:
     bash = find_test_bash()
     if bash is None:
         pytest.skip(SKIP_REASON)
-    env = os.environ.copy()
+    tmp = assets.parent
+    repo = tmp / "origin"
+    if not repo.exists():
+        _tag_repo(tmp, tags)
+    env = _isolated_env(tmp, status, gpg_exit)
     env["PATH"] = f"{fake_bin}{os.pathsep}{env.get('PATH', '')}"
-    for key in ("APOTHEM_RELEASE_TAG", "APOTHEM_GITHUB_REPO"):
-        env.pop(key, None)
     env.update(env_extra)
     return subprocess.run(
-        [bash, str(SH_SCRIPT), *args, str(assets)],
+        [bash, str(SH_SCRIPT), "--git-repo", str(repo), *args, str(assets)],
         env=env,
         capture_output=True,
         text=True,
         check=False,
+        timeout=120,
     )
 
 
@@ -211,7 +342,12 @@ def test_unsigned_vsix_fails(tmp_path: Path) -> None:
 def test_explicit_tag_overrides_the_derived_one(tmp_path: Path) -> None:
     fake_bin, log = _fake_bin(tmp_path)
     assets = _release_dir(tmp_path)
-    assert _run(assets, fake_bin, "--tag", "v9.9.8").returncode == 0
+    # The archives and their manifest belong to v9.9.9; without the manifest
+    # the other layers check the files against the named release.
+    for name in ("SHA256SUMS", "SHA256SUMS.sig"):
+        (assets / name).unlink()
+    result = _run(assets, fake_bin, "--tag", "v9.9.8")
+    assert result.returncode == 0, result.stderr
     assert all("refs/tags/v9.9.8" in c for c in _calls(log, "verify-blob"))
 
 
@@ -237,15 +373,15 @@ def test_slsa_failure_fails_the_chain(tmp_path: Path) -> None:
 
 
 _FULL_RUN = (
-    "verify-provenance: chain OK (3 of 3 layers verified: "
-    "SHA256SUMS manifest, cosign signatures, SLSA provenance)"
+    "verify-provenance: chain OK (4 of 4 layers verified: "
+    "tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)"
 )
 
 
 def test_a_full_run_names_every_layer(tmp_path: Path) -> None:
     fake_bin, _ = _fake_bin(tmp_path)
     assets = _release_dir(tmp_path)
-    result = _run(assets, fake_bin)
+    result = _run(assets, fake_bin, "--tag", TAG)
     assert result.returncode == 0, result.stderr
     assert result.stderr.splitlines()[-1] == _FULL_RUN
 
@@ -261,10 +397,10 @@ def test_a_missing_manifest_is_named_as_skipped(tmp_path: Path) -> None:
     last = result.stderr.splitlines()[-1]
     assert "chain OK" not in last
     assert last == (
-        "verify-provenance: partial check, 2 of 3 layers verified "
-        "(cosign signatures, SLSA provenance); skipped: SHA256SUMS manifest "
-        "(no SHA256SUMS file). The release is not verified until all three "
-        "layers run."
+        "verify-provenance: partial check, 3 of 4 layers verified "
+        "(tag signature, cosign signatures, SLSA provenance); skipped: "
+        "SHA256SUMS manifest (no SHA256SUMS file). The release is not "
+        "verified until all four layers run."
     )
 
 
@@ -276,12 +412,12 @@ def test_a_missing_tool_is_named_as_skipped(tmp_path: Path) -> None:
     assets = _release_dir(tmp_path)
     result = _run(assets, fake_bin)
     assert result.returncode == 0, result.stderr
-    assert "slsa-verifier absent; skipping layer 3" in result.stderr
+    assert "slsa-verifier absent; skipping layer 4" in result.stderr
     assert result.stderr.splitlines()[-1] == (
-        "verify-provenance: partial check, 2 of 3 layers verified "
-        "(SHA256SUMS manifest, cosign signatures); skipped: SLSA provenance "
-        "(slsa-verifier not found). The release is not verified until all "
-        "three layers run."
+        "verify-provenance: partial check, 3 of 4 layers verified "
+        "(tag signature, cosign signatures, SHA256SUMS manifest); skipped: "
+        "SLSA provenance (slsa-verifier not found). The release is not "
+        "verified until all four layers run."
     )
 
 
@@ -291,19 +427,37 @@ def test_require_all_fails_a_partial_check(tmp_path: Path) -> None:
     assets = _release_dir(tmp_path, legacy_archive_sigs=False)
     (assets / "SHA256SUMS").unlink()
     (assets / "SHA256SUMS.cosign.bundle").unlink()
-    result = _run(assets, fake_bin, "--require-all")
+    result = _run(assets, fake_bin, "--require-all", "--tag", TAG)
     assert result.returncode == 1, result.stderr
     assert result.stderr.splitlines()[-1].startswith(
-        "verify-provenance: partial check, 2 of 3 layers verified"
+        "verify-provenance: partial check, 3 of 4 layers verified"
     )
 
 
 def test_require_all_passes_a_full_check(tmp_path: Path) -> None:
     fake_bin, _ = _fake_bin(tmp_path)
     assets = _release_dir(tmp_path)
-    result = _run(assets, fake_bin, "--require-all")
+    result = _run(assets, fake_bin, "--require-all", "--tag", TAG)
     assert result.returncode == 0, result.stderr
     assert result.stderr.splitlines()[-1] == _FULL_RUN
+
+
+def test_require_all_needs_the_tag_named(tmp_path: Path) -> None:
+    """The wheel's own file name cannot stand in for the release meant."""
+    fake_bin, log = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin, "--require-all")
+    assert result.returncode == 1, result.stderr
+    assert "--require-all needs --tag" in result.stderr
+    assert _calls(log, "verify-blob") == []
+
+
+def test_a_tag_read_from_the_wheel_name_is_flagged(tmp_path: Path) -> None:
+    fake_bin, _ = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin)
+    assert result.returncode == 0, result.stderr
+    assert "comes from the wheel's file name" in result.stderr
 
 
 def test_checksum_mismatch_fails(tmp_path: Path) -> None:
@@ -321,6 +475,113 @@ def test_no_tag_derivable_fails(tmp_path: Path) -> None:
     result = _run(assets, fake_bin)
     assert result.returncode == 1
     assert "--tag" in result.stderr
+
+
+# --- layer 1: the maintainer's tag signature ---------------------------------
+
+
+def test_cosign_is_bound_to_the_signed_tags_commit(tmp_path: Path) -> None:
+    """Every bundle must come from a run on the commit the signed tag names."""
+    fake_bin, log = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    _, commit = _tag_repo(tmp_path)
+    result = _run(assets, fake_bin, "--tag", TAG)
+    assert result.returncode == 0, result.stderr
+    cosign = _calls(log, "verify-blob")
+    assert len(cosign) == 5, cosign
+    for call in cosign:
+        assert f"--certificate-github-workflow-sha {commit}" in call, call
+
+
+def test_a_tag_signed_by_another_key_fails(tmp_path: Path) -> None:
+    """git verify-tag accepts any key the keyring trusts; the script does not."""
+    fake_bin, log = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin, "--tag", TAG, status=_validsig(OTHER_FINGERPRINT))
+    assert result.returncode == 1, result.stderr
+    assert "layer 1" in result.stderr
+    assert f"not signed by the maintainer key {MAINTAINER_FINGERPRINT}" in (
+        result.stderr
+    )
+    assert _calls(log, "verify-blob") == []
+
+
+def test_a_second_signature_from_another_key_fails(tmp_path: Path) -> None:
+    fake_bin, _ = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    status = GOOD_STATUS + _validsig(OTHER_FINGERPRINT)
+    result = _run(assets, fake_bin, "--tag", TAG, status=status)
+    assert result.returncode == 1, result.stderr
+    # git refuses two signatures itself; either way layer 1 stops the run.
+    assert "verify-provenance: layer 1: " in result.stderr
+    assert "chain OK" not in result.stderr
+
+
+def test_a_missing_maintainer_key_names_the_import(tmp_path: Path) -> None:
+    fake_bin, _ = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin, "--tag", TAG, status=MISSING_KEY_STATUS, gpg_exit=2)
+    assert result.returncode == 1, result.stderr
+    assert "maintainer public key is not in the keyring" in result.stderr
+    assert "gpg --import" in result.stderr
+
+
+def test_a_repointed_tag_fails(tmp_path: Path) -> None:
+    """A signed tag for another release, moved to this name, is refused."""
+    fake_bin, log = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    _tag_repo(tmp_path, {TAG: "v1.0.0"})
+    result = _run(assets, fake_bin, "--tag", TAG)
+    assert result.returncode == 1, result.stderr
+    assert "re-pointed" in result.stderr
+    assert _calls(log, "verify-blob") == []
+
+
+def test_a_tag_missing_from_the_repository_fails(tmp_path: Path) -> None:
+    fake_bin, _ = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin, "--tag", "v9.9.7")
+    assert result.returncode == 1, result.stderr
+    assert "could not fetch the v9.9.7 tag" in result.stderr
+
+
+# --- layer 3: the manifest names only this release's archives ----------------
+
+
+def test_cosign_checks_the_manifest_before_it_is_read(tmp_path: Path) -> None:
+    fake_bin, log = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin, "--tag", TAG)
+    assert result.returncode == 0, result.stderr
+    assert _calls(log, "verify-blob")[0].endswith(" SHA256SUMS")
+    assert result.stderr.index("layer 2") < result.stderr.index("layer 3")
+
+
+@pytest.mark.parametrize("form", ["absolute", "parent"])
+def test_a_manifest_line_naming_another_path_fails_unopened(
+    tmp_path: Path, form: str
+) -> None:
+    """``sha256sum -c`` would open any path the unchecked manifest names."""
+    fake_bin, _ = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    outside = tmp_path / "outside.txt"
+    outside.write_bytes(b"elsewhere")
+    named = outside.as_posix() if form == "absolute" else "../outside.txt"
+    digest = hashlib.sha256(b"elsewhere").hexdigest()
+    with (assets / "SHA256SUMS").open("a", encoding="utf-8", newline="\n") as sums:
+        sums.write(f"{digest}  {named}\n")
+    result = _run(assets, fake_bin, "--tag", TAG)
+    assert result.returncode == 1, result.stderr
+    assert "line 3 does not name a v9.9.9 platform archive" in result.stderr
+    assert "no file it names was opened" in result.stderr
+
+
+def test_a_manifest_for_another_release_fails(tmp_path: Path) -> None:
+    fake_bin, _ = _fake_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run(assets, fake_bin, "--tag", "v9.9.8")
+    assert result.returncode == 1, result.stderr
+    assert "does not name a v9.9.8 platform archive" in result.stderr
 
 
 # --- documented identity patterns --------------------------------------------
@@ -371,12 +632,19 @@ def test_ps1_sibling_matches_the_posix_contract() -> None:
     assert "--bundle" in text
     assert "--certificate-identity" in text
     assert "--certificate-identity-regexp" not in text
+    assert "--certificate-github-workflow-sha" in text
+    assert MAINTAINER_FINGERPRINT in text
     assert "provenance.intoto.jsonl" in text
     assert "--source-tag" in text
     assert "-Filter 'apothem.vsix'" in text, "the .vsix signature is checked"
-    assert "chain OK (3 of 3 layers verified: $($layersOk -join ', '))" in text
-    assert "partial check, $layersRun of 3 layers verified" in text
-    for name in ("SHA256SUMS manifest", "cosign signatures", "SLSA provenance"):
+    assert "chain OK (4 of 4 layers verified: $($layersOk -join ', '))" in text
+    assert "partial check, $layersRun of 4 layers verified" in text
+    for name in (
+        "tag signature",
+        "SHA256SUMS manifest",
+        "cosign signatures",
+        "SLSA provenance",
+    ):
         assert f"$layersOk.Add('{name}')" in text, name
 
 
@@ -400,15 +668,21 @@ def _fake_ps_bin(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _run_ps(
-    assets: Path, fake_bin: Path, *args: str
+    assets: Path,
+    fake_bin: Path,
+    *args: str,
+    status: str = GOOD_STATUS,
+    tags: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     pwsh = shutil.which("pwsh")
     if pwsh is None:
         pytest.skip("pwsh is not on PATH")
-    env = os.environ.copy()
+    tmp = assets.parent
+    repo = tmp / "origin"
+    if not repo.exists():
+        _tag_repo(tmp, tags)
+    env = _isolated_env(tmp, status)
     env["PATH"] = f"{fake_bin}{os.pathsep}{env.get('PATH', '')}"
-    for key in ("APOTHEM_RELEASE_TAG", "APOTHEM_GITHUB_REPO"):
-        env.pop(key, None)
     return subprocess.run(
         [
             pwsh,
@@ -420,6 +694,8 @@ def _run_ps(
             str(PS1_SCRIPT),
             "-AssetsDir",
             str(assets),
+            "-GitRepo",
+            str(repo),
             *args,
         ],
         env=env,
@@ -430,16 +706,31 @@ def _run_ps(
     )
 
 
+_ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def _plain(output: str) -> str:
+    """PowerShell's error view colours and wraps a message behind a ``|``
+    gutter; return its words single-spaced."""
+    words = _ANSI_ESCAPE.sub("", output).split()
+    return " ".join(word for word in words if word != "|")
+
+
 def test_ps1_full_run_names_every_layer(tmp_path: Path) -> None:
     fake_bin, log = _fake_ps_bin(tmp_path)
     assets = _release_dir(tmp_path)
     (assets / "apothem.vsix").write_bytes(b"vsix")
     (assets / "apothem.vsix.cosign.bundle").write_text("{}", encoding="utf-8")
-    result = _run_ps(assets, fake_bin)
+    _, commit = _tag_repo(tmp_path)
+    result = _run_ps(assets, fake_bin, "-Tag", TAG)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines()[-1] == _FULL_RUN
     (slsa,) = _calls(log, "verify-artifact")
     assert "apothem.vsix" in slsa
+    cosign = _calls(log, "verify-blob")
+    assert cosign[0].endswith(" SHA256SUMS")
+    for call in cosign:
+        assert f"--certificate-github-workflow-sha {commit}" in call, call
 
 
 def test_ps1_missing_manifest_is_a_partial_check(tmp_path: Path) -> None:
@@ -450,10 +741,10 @@ def test_ps1_missing_manifest_is_a_partial_check(tmp_path: Path) -> None:
     result = _run_ps(assets, fake_bin)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines()[-1] == (
-        "verify-provenance: partial check, 2 of 3 layers verified "
-        "(cosign signatures, SLSA provenance); skipped: SHA256SUMS manifest "
-        "(no SHA256SUMS file). The release is not verified until all three "
-        "layers run."
+        "verify-provenance: partial check, 3 of 4 layers verified "
+        "(tag signature, cosign signatures, SLSA provenance); skipped: "
+        "SHA256SUMS manifest (no SHA256SUMS file). The release is not "
+        "verified until all four layers run."
     )
 
 
@@ -466,10 +757,10 @@ def test_ps1_missing_tool_is_a_partial_check(tmp_path: Path) -> None:
     result = _run_ps(assets, fake_bin)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines()[-1] == (
-        "verify-provenance: partial check, 2 of 3 layers verified "
-        "(SHA256SUMS manifest, cosign signatures); skipped: SLSA provenance "
-        "(slsa-verifier not found). The release is not verified until all "
-        "three layers run."
+        "verify-provenance: partial check, 3 of 4 layers verified "
+        "(tag signature, cosign signatures, SHA256SUMS manifest); skipped: "
+        "SLSA provenance (slsa-verifier not found). The release is not "
+        "verified until all four layers run."
     )
 
 
@@ -478,6 +769,47 @@ def test_ps1_require_all_fails_a_partial_check(tmp_path: Path) -> None:
     assets = _release_dir(tmp_path, legacy_archive_sigs=False)
     (assets / "SHA256SUMS").unlink()
     (assets / "SHA256SUMS.cosign.bundle").unlink()
+    result = _run_ps(assets, fake_bin, "-RequireAll", "-Tag", TAG)
+    assert result.returncode != 0
+    assert "-RequireAll: 3 of 4 layers ran" in _plain(result.stderr)
+
+
+def test_ps1_require_all_needs_the_tag_named(tmp_path: Path) -> None:
+    fake_bin, log = _fake_ps_bin(tmp_path)
+    assets = _release_dir(tmp_path)
     result = _run_ps(assets, fake_bin, "-RequireAll")
     assert result.returncode != 0
-    assert "-RequireAll: 2 of 3 layers ran" in result.stderr
+    assert "-RequireAll needs -Tag" in _plain(result.stderr)
+    assert _calls(log, "verify-blob") == []
+
+
+def test_ps1_a_tag_signed_by_another_key_fails(tmp_path: Path) -> None:
+    fake_bin, log = _fake_ps_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    result = _run_ps(assets, fake_bin, "-Tag", TAG, status=_validsig(OTHER_FINGERPRINT))
+    assert result.returncode != 0
+    assert "not signed by the maintainer key" in _plain(result.stderr)
+    assert _calls(log, "verify-blob") == []
+
+
+def test_ps1_a_repointed_tag_fails(tmp_path: Path) -> None:
+    fake_bin, _ = _fake_ps_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    _tag_repo(tmp_path, {TAG: "v1.0.0"})
+    result = _run_ps(assets, fake_bin, "-Tag", TAG)
+    assert result.returncode != 0
+    assert "re-pointed" in _plain(result.stderr)
+
+
+def test_ps1_a_manifest_line_naming_another_path_fails_unopened(
+    tmp_path: Path,
+) -> None:
+    fake_bin, _ = _fake_ps_bin(tmp_path)
+    assets = _release_dir(tmp_path)
+    digest = hashlib.sha256(b"elsewhere").hexdigest()
+    (tmp_path / "outside.txt").write_bytes(b"elsewhere")
+    with (assets / "SHA256SUMS").open("a", encoding="utf-8", newline="\n") as sums:
+        sums.write(f"{digest}  ../outside.txt\n")
+    result = _run_ps(assets, fake_bin, "-Tag", TAG)
+    assert result.returncode != 0
+    assert "no file it names was opened" in _plain(result.stderr)

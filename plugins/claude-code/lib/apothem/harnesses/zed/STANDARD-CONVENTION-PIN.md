@@ -4,8 +4,8 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-10-24
-- Snapshot note: the adapter now installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
+- Snapshot date: 2026-11-28
+- Snapshot note: re-read on 2026-11-28 against the three Zed docs pages under Vendor Sources (instructions, skills, MCP); the instruction order, the skill folders and the `context_servers` key are unchanged, the skill catalog cap is now confirmed, and the MCP page names only "your settings file". The adapter installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
 - Adapter source: `src/apothem/harnesses/zed/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 - canonical-filename: `.rules`
@@ -13,14 +13,14 @@
 
 ## Official Surface Refresh
 
-- Refreshed 2026-10-03 against `zed.dev/docs` (instructions, skills, MCP).
+- Refreshed 2026-11-28 against `zed.dev/docs` (instructions, skills, MCP).
 - Surface: Zed reads one project instruction file, the first match in the
   list `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
   `.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`,
   `GEMINI.md`, so `.rules` hides every later file. Zed names `AGENTS.md` its
   primary instruction file and supports `.rules` for compatibility. The format
   is free-form plaintext / Markdown with no schema. The global surface is
-  `~/.config/zed/AGENTS.md`.
+  `~/.config/zed/AGENTS.md` (`%APPDATA%\Zed\AGENTS.md` on Windows).
 - Shared roots (recorded 2026-11-03, against the same instructions page): Zed is
   a registry reader of `<project>/.github/copilot-instructions.md` (the GitHub
   Copilot install), `<project>/AGENTS.md` (Kimi Code) and `<project>/GEMINI.md`
@@ -37,19 +37,22 @@
   pre-existing `.rules` to a timestamped copy under `~/.apothem/backups/`
   before replacement. The operator's prior instruction file is never silently
   lost.
-- MCP: Zed's context servers are configured under `context_servers` in
-  `.zed/settings.json` and the global settings. Operator-owned; the adapter
+- MCP: Zed's context servers are configured under `context_servers` in the
+  settings file (the MCP page names only "your settings file", which the
+  Settings → AI → MCP Servers screen writes). Operator-owned; the adapter
   names the surface and authors no entries.
 - Skills: Zed loads skills only from `~/.agents/skills/` (global) and
   `<worktree>/.agents/skills/` (project), flat layout, with no custom search
   paths. The Zed adapter writes Apothem's skills, plus its commands wrapped as
   skills, to `~/.agents/skills/`, the one user-level copy shared with Codex,
   Cursor, GitHub Copilot, and Windsurf. Only project-local skills are gated on a
-  trusted worktree; the docs tie no such gate to the global folder. One reading
-  reported a size cap on the skill catalog that this pin did not confirm.
+  trusted worktree; the docs tie no such gate to the global folder. The total
+  size of all skill names and descriptions is capped at 50KB; skills past the
+  cap are dropped from the catalog with a warning. A skill with
+  `disable-model-invocation: true` is hidden from the agent's catalog and stays
+  reachable as a slash command or @-mention.
   TODO(clarify): the vendor docs do not say how Zed treats a `SKILL.md`
-  frontmatter key it does not list, and whether a skill that disables model
-  invocation counts toward the catalog cap mentioned above. The shared
+  frontmatter key it does not list. The shared
   emission sets `user-invocable`, `disable-model-invocation`, `allowed-tools`,
   `argument-hint`, and a `metadata` map; probe Zed with the full set before a
   release and, if it rejects extras, change `SHARED_TOPLEVEL_KEYS` in
@@ -59,16 +62,16 @@
 
 ## Vendor Sources
 
-Retrieved 2026-10-03 unless marked.
+Re-read 2026-11-28 unless marked.
 
-- <https://zed.dev/docs/ai/instructions> (instruction files and priority; re-read 2026-11-03)
+- <https://zed.dev/docs/ai/instructions> (instruction files and priority)
 - <https://zed.dev/docs/ai/mcp> (`context_servers`)
-- <https://zed.dev/docs/ai/skills> (skill locations; retrieved 2026-10-24, the folder the adapter writes)
+- <https://zed.dev/docs/ai/skills> (skill locations, the 50KB catalog cap; the folder the adapter writes)
 - <https://github.com/zed-industries/zed/releases> (Zed's releases, in the repository the zed.dev home page links to; retrieved 2026-11-03)
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2026-12-31 — decide whether Apothem renders the profile's MCP inventory into `.zed/settings.json` `context_servers` or keeps naming it as operator-owned.
+- Discovery target: mcp_servers by 2027-12-15 — re-review whether Apothem should render the profile's MCP inventory into `.zed/settings.json` `context_servers` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 

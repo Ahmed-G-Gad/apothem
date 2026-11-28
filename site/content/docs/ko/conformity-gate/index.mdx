@@ -2,7 +2,7 @@
 title: "적합성 게이트"
 description: "Apothem 적합성 게이트 — 방출되는 모든 아티팩트가 통과해야 하는 15개 막대 사전 방출 게이트(M1-M15)의 기계적 부분."
 machineTranslated: true
-sourceHash: "4abccec00243f36d"
+sourceHash: "4952192b867ca027"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -164,7 +164,7 @@ python3 -E -s "$gate" --check naming-grep .
 # List every registered validator as JSON:
 python3 -E -s "$gate" --list
 
-# Single-file dispatch (mimics the PreToolUse hook):
+# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
 echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
     | python3 -E -s "$gate" --hook
 ```

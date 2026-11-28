@@ -407,11 +407,24 @@ delegation.
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2026-12-31 — decide whether Apothem renders
-  the profile's MCP inventory into `.kimi-code/mcp.json` or keeps naming it as
-  operator-owned.
-- Discovery target: tool_surface_restrictions by 2026-12-31 — decide how the
-  universal-deny floor maps onto `[[permission.rules]]` in `config.toml`.
+- Discovery target: mcp_servers by 2027-08-16 — re-review whether Apothem should
+  render the profile's MCP inventory into `.kimi-code/mcp.json` or keep naming
+  it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP
+  servers; users keep their own MCP configuration, and the adapter authors no
+  entries. The date is the re-review, staggered across the pins so they do not
+  all fall due together.
+- Permission rules (configuration page
+  <https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files>,
+  re-read 2026-11-28): each `[[permission.rules]]` entry has a required
+  `decision` (`allow`, `deny` or `ask`) and `pattern` (`ToolName` or
+  `ToolName(arg-pattern)`), and optional `scope` and `reason`; `deny` wins over
+  `ask`, which wins over `allow`. User rules load from the user `config.toml`;
+  project rules load from `<project>/.kimi-code/local.toml`, only in a trusted
+  workspace, and accept only the `project` and `user` scopes. The projection of
+  the universal-deny floor into them is still not built.
+- Discovery target: tool_surface_restrictions by 2027-04-30 — decide how the
+  universal-deny floor maps onto `[[permission.rules]]` (user `config.toml` or
+  project `.kimi-code/local.toml`).
 
 ## Verification
 

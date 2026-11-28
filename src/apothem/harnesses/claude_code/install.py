@@ -45,16 +45,24 @@ construction: the manifest IS the contract.
 
 from __future__ import annotations
 
+import contextlib
+import json
+import os
 from pathlib import Path
 from typing import Any
 
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver import MaterializationRun
+from apothem.harnesses._shared.install_driver import (
+    MaterializationResult,
+    MaterializationRun,
+)
 from apothem.harnesses._shared.install_driver_blocks import (
     stray_begin_install_warnings,
 )
+from apothem.harnesses._shared.install_driver_digests import file_digest
 from apothem.harnesses._shared.install_driver_layout import with_support_announcement
 from apothem.harnesses._shared.install_driver_types import _result, resolve_source
+from apothem.lib import install_ledger
 from apothem.lib.claude_agent_mcp import agent_mcp_grants, grant_problems
 from apothem.lib.profile import coerce_profile
 from apothem.lib.profile_projection import project
@@ -78,6 +86,125 @@ def _statusline_interpreter(python: Path) -> Path:
     if " " not in str(python):
         return python
     return windows_short_path(python)
+
+
+#: The files earlier releases copied to ``<harness root>/statuslines/``, a
+#: folder Claude Code does not read. The statusline now ships under the support
+#: subtree (``.apothem/support/statuslines/``) with the other support files.
+_LEGACY_STATUSLINE_FILES: tuple[str, ...] = (
+    "render.py",
+    "conformity.json",
+    "statusline.md",
+)
+_RETIRE_OPERATION: str = "retire_statusline_copy"
+
+
+def _same_path(left: str | Path, right: Path) -> bool:
+    """Return True when *left* and *right* name one path (case-folded on Windows)."""
+    return os.path.normcase(str(Path(left).absolute())) == os.path.normcase(
+        str(right.absolute())
+    )
+
+
+def _recorded_statusline_digests(folder: Path) -> dict[str, set[str]]:
+    """Return, per file name, every SHA-256 an install record lists in *folder*."""
+    digests: dict[str, set[str]] = {}
+    try:
+        records = install_ledger.read_records(_HARNESS_NAME)
+    except (OSError, install_ledger.LedgerError):
+        return digests
+    for record in records:
+        if record.kind != "install":
+            continue
+        for target in record.targets:
+            if target.files and _same_path(target.path, folder):
+                for name, digest in target.files.items():
+                    digests.setdefault(name, set()).add(digest)
+            elif target.digest and _same_path(Path(target.path).parent, folder):
+                digests.setdefault(Path(target.path).name, set()).add(target.digest)
+    return digests
+
+
+def _statusline_command(harness_root: Path) -> str:
+    """Return the ``statusLine`` command of the user's settings, or ``""``."""
+    try:
+        settings = json.loads((harness_root / "settings.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return ""
+    status = settings.get("statusLine") if isinstance(settings, dict) else None
+    command = status.get("command") if isinstance(status, dict) else None
+    return command if isinstance(command, str) else ""
+
+
+def _retire_legacy_statusline(harness_root: Path) -> list[MaterializationResult]:
+    """Remove the statusline copies an earlier release wrote, when provably its own.
+
+    A copy goes only while its SHA-256 matches one an install record lists for
+    it, so a file the user changed or added stays. ``render.py`` also stays while
+    the ``statusLine`` command in the user's ``settings.json`` still runs it;
+    other settings files are not read, so removing it is reported with the new
+    path. Each kept file is reported with what to do; the folder goes once it is
+    empty.
+    """
+    folder = harness_root / "statuslines"
+    if not folder.is_dir() or folder.is_symlink():
+        return []
+    recorded = _recorded_statusline_digests(folder)
+    # The command may already run the new copy, whose path ends the same way.
+    command = _statusline_command(harness_root).replace("\\", "/")
+    wired = "statuslines/render.py" in command.replace(
+        "support/statuslines/render.py", ""
+    )
+    results: list[MaterializationResult] = []
+    for name in _LEGACY_STATUSLINE_FILES:
+        path = folder / name
+        if not path.is_file() or path.is_symlink():
+            continue
+        if name == "render.py" and wired:
+            results.append(
+                _result(
+                    "warning",
+                    _RETIRE_OPERATION,
+                    path,
+                    f"kept {path}: your statusLine command still runs it. Point "
+                    "the command at .apothem/support/statuslines/render.py, the "
+                    "copy updates now keep current, then delete this one.",
+                )
+            )
+        elif file_digest(path) in recorded.get(name, set()):
+            removed = install_driver._guarded_unlink(
+                path, allowed_root=harness_root, operation=_RETIRE_OPERATION
+            )
+            results.append(removed)
+            if name == "render.py" and removed.changed:
+                # Only the user settings file is read: a project, local or
+                # managed settings file that runs this copy is not seen.
+                results.append(
+                    _result(
+                        "warning",
+                        _RETIRE_OPERATION,
+                        path,
+                        f"removed {path}: only {harness_root / 'settings.json'} "
+                        "was checked for a statusLine command that runs it. If a "
+                        "project, local or managed settings file runs it, point "
+                        "that command at .apothem/support/statuslines/render.py.",
+                    )
+                )
+        else:
+            results.append(
+                _result(
+                    "warning",
+                    _RETIRE_OPERATION,
+                    path,
+                    f"kept {path}: it differs from the copy an earlier release "
+                    "wrote. The statusline now ships under "
+                    ".apothem/support/statuslines/; delete this file when you no "
+                    "longer need it.",
+                )
+            )
+    with contextlib.suppress(OSError):
+        folder.rmdir()  # only once nothing is left in it
+    return results
 
 
 @install_driver.backup_session()
@@ -164,11 +291,14 @@ def install(
         return run.extend(anchor)
     # The record keeps the interpreter this pass wrote into hook commands.
     with install_driver.content_tokens(PYTHON_BIN=python_bin):
-        return install_driver.finalize_install(
+        finished = install_driver.finalize_install(
             run.extend(anchor),
             root=harness_root,
             missing_before=missing,
         )
+    # After the record: the copies an earlier release left are not this
+    # install's files, so they stay out of its record.
+    return finished.extend(_retire_legacy_statusline(harness_root))
 
 
 def plan(output_path: Path) -> list[dict[str, str]]:

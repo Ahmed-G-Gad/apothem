@@ -34,7 +34,6 @@ _APPROVED: tuple[str, ...] = (
     "find-python.sh",
     "find-pwsh.ps1",
     "find-pwsh.sh",
-    "bootstrap.ps1",
     "bootstrap.sh",
 )
 
@@ -80,6 +79,21 @@ def test_rogue_shell_file_fails(tmp_path: Path, reporter: Reporter) -> None:
 
     assert reporter.failed == 1
     assert any("evil.sh" in err for err in reporter.errors)
+
+
+def test_retired_powershell_bootstrap_is_rogue(
+    tmp_path: Path, reporter: Reporter
+) -> None:
+    """No shipped hook configuration ran bootstrap.ps1, so it was removed."""
+    _scaffold(tmp_path)
+    (tmp_path / "hooks" / "lib" / "bootstrap.ps1").write_text(
+        "Write-Host stub\n", encoding="utf-8"
+    )
+
+    validate_python_hygiene(tmp_path, reporter)
+
+    assert reporter.failed == 1
+    assert any("bootstrap.ps1" in err for err in reporter.errors)
 
 
 def test_rogue_powershell_in_hooks_lib_fails(

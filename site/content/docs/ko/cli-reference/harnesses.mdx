@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "apothem harnesses 명령 그룹에 대한 CLI 참조."
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,10 @@ apothem harnesses show NAME
 
 등록된 모든 하니스 어댑터를 나열합니다.
 
+각 JSON 행에는 `lifecycle`(`active` 또는 `legacy`)이 들어 있습니다. 텍스트
+출력은 표 아래에 레거시 어댑터마다 한 줄씩, 공급업체 쪽 상태와 새 사용자가 대신
+골라야 할 어댑터를 덧붙입니다.
+
 | 옵션 | 설명 |
 |---|---|
 | `--quiet`, `-q` | 정보성 출력을 억제하고 오류만 내보냅니다. |
@@ -39,6 +43,9 @@ apothem harnesses show NAME
 
 특정 하니스 어댑터의 세부 정보를 표시합니다. `NAME`은 kebab-case 하니스
 식별자입니다. 사용 가능한 식별자를 보려면 `apothem harnesses list`를 실행하세요.
+
+JSON 출력에는 `lifecycle`과 `successor`(대신 고를 어댑터, 없으면 `null`)가
+들어 있고, 텍스트 출력은 레거시 어댑터일 때 Status 줄을 덧붙입니다.
 
 | 옵션 | 설명 |
 |---|---|

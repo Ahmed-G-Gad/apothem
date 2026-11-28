@@ -2,7 +2,7 @@
 title: "Адаптеры окружений"
 description: "Адаптеры окружений Apothem — один общий профиль, семнадцать поддерживаемых целей."
 machineTranslated: true
-sourceHash: "48a032b0eced79dc"
+sourceHash: "5b74613efea54d7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -36,6 +36,8 @@ windsurf
 zed
 ```
 
+Один адаптер в этом списке устаревший и получает исправления, но не новые возможности: на [его странице](/docs/harnesses/gemini-cli) перечислены учётные записи, которые ещё пользуются этим инструментом, а новые пользователи выбирают вместо него [адаптер Antigravity](/docs/harnesses/antigravity).
+
 Подробная матрица реестра, целевые пути, состояния возможностей, поддержка MCP
 и подтверждения закрепления соглашений находятся в [техническом справочнике по реестру](/docs/reference/harness-registry).
 
@@ -48,7 +50,7 @@ zed
 ```bash
 apothem install --harness claude-code
 apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
+apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 

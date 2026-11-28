@@ -339,7 +339,11 @@ function generateHarnessBlock() {
 		const targets = harness.target_paths
 			.map((path) => `\`${escapePipe(path)}\``)
 			.join('<br />');
-		return `| ${escapeMdx(escapePipe(harness.display_name))} (\`${escapePipe(harness.id)}\`) | ${escapeMdx(escapePipe(harness.scope))} | ${escapeMdx(escapePipe(harness.output_format))} | ${targets} |`;
+		const legacy =
+			harness.lifecycle === 'legacy'
+				? `<br />Legacy: new users pick \`${escapePipe(harness.successor)}\``
+				: '';
+		return `| ${escapeMdx(escapePipe(harness.display_name))} (\`${escapePipe(harness.id)}\`)${legacy} | ${escapeMdx(escapePipe(harness.scope))} | ${escapeMdx(escapePipe(harness.output_format))} | ${targets} |`;
 	});
 	return tableBlock(
 		'Generated Harness Adapter Reference',

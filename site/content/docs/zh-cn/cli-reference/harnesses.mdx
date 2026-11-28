@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "apothem harnesses 命令组的 CLI 参考。"
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,6 +26,9 @@ apothem harnesses show NAME
 
 列出所有已注册的工具适配器。
 
+每一行 JSON 都带有 `lifecycle`，值为 `active` 或 `legacy`。纯文本输出会在
+表格下方为每个旧版适配器加一行，说明供应商方面的状态以及新用户应改选的适配器。
+
 | 选项 | 描述 |
 |---|---|
 | `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
@@ -38,6 +41,9 @@ apothem harnesses show NAME
 ### `harnesses show NAME`
 
 显示特定工具适配器的详细信息。`NAME` 是 kebab-case 形式的工具标识符；运行 `apothem harnesses list` 可查看可用的标识符。
+
+JSON 输出带有 `lifecycle` 和 `successor`（应改选的适配器，或 `null`）；
+对于旧版适配器，纯文本输出会加一行 Status。
 
 | 选项 | 描述 |
 |---|---|

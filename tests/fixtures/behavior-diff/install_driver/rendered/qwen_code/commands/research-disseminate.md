@@ -1,5 +1,5 @@
 ---
-description: "Plans post-acceptance dissemination and impact: preprint announcement, FAIR data and code archive, altmetrics tracking, rebuttal loop. Use when the user asks to 'plan the dissemination', 'archive the data and code', or 'draft the reviewer rebuttal'. Stops at a plan; the user posts."
+description: "Plans post-acceptance dissemination and impact: preprint announcement, FAIR data and code archive, altmetrics tracking, rebuttal loop. Use when the user asks to 'plan the dissemination', 'archive the data and code', or 'draft the rebuttal to the journal reviewers'. Answering grant reviewers: research-proposal. Stops at a plan; the user posts."
 ---
 
 # /research-disseminate — Dissemination & Impact

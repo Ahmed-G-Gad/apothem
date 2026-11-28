@@ -2,7 +2,7 @@
 title: "ハーネスアダプター"
 description: "Apothem のハーネスアダプター — 1 つの共有プロファイル、17 のサポート対象ターゲット。"
 machineTranslated: true
-sourceHash: "48a032b0eced79dc"
+sourceHash: "5b74613efea54d7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -35,6 +35,8 @@ windsurf
 zed
 ```
 
+この一覧のアダプターのうち 1 つはレガシーで、修正は受けますが新機能は追加されません。そのツールを引き続き使うアカウントは [そのページ](/docs/harnesses/gemini-cli) に記載されており、新しく使い始める場合は代わりに [Antigravity アダプター](/docs/harnesses/antigravity) を選びます。
+
 詳細なレジストリマトリクス、ターゲットパス、機能の状態、MCP サポート、規約ピンの根拠は、
 [技術レジストリリファレンス](/docs/reference/harness-registry)にあります。
 
@@ -47,7 +49,7 @@ zed
 ```bash
 apothem install --harness claude-code
 apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
+apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 

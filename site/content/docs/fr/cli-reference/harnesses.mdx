@@ -2,7 +2,7 @@
 title: "harnesses"
 description: "Référence de la CLI pour le groupe de commandes apothem harnesses."
 machineTranslated: true
-sourceHash: "e2eac8d28543091e"
+sourceHash: "2bb18690ba8f9339"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,6 +27,11 @@ apothem harnesses show NAME
 
 Liste tous les adaptateurs d'environnement enregistrés.
 
+Chaque ligne JSON porte `lifecycle`, `active` ou `legacy`. Sous le tableau,
+la sortie texte ajoute une ligne par adaptateur ancien avec l'état chez
+l'éditeur et l'adaptateur que les nouveaux utilisateurs doivent choisir à la
+place.
+
 | Option | Description |
 |---|---|
 | `--quiet`, `-q` | Supprime la sortie informative ; seules les erreurs sont émises. |
@@ -41,6 +46,10 @@ Liste tous les adaptateurs d'environnement enregistrés.
 Affiche les détails d'un adaptateur d'environnement spécifique. `NAME` est
 l'identifiant de l'environnement en kebab-case ; exécutez
 `apothem harnesses list` pour voir les identifiants disponibles.
+
+La sortie JSON porte `lifecycle` et `successor` (l'adaptateur à choisir à la
+place, ou `null`) ; la sortie texte ajoute une ligne d'état pour un
+adaptateur ancien.
 
 | Option | Description |
 |---|---|

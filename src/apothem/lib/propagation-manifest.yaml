@@ -163,8 +163,12 @@ harnesses:
         target: "${HARNESS_ROOT}/.apothem/support/schemas/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
+      # Claude Code runs a status line only from the `statusLine` settings key
+      # and reads no statuslines/ folder, so the renderer and its snippet are
+      # support files. The install never writes `statusLine` (the setting stays
+      # the user's); the snippet in conformity.json is what a user adds.
       - source: "statuslines/"
-        target: "${HARNESS_ROOT}/statuslines/"
+        target: "${HARNESS_ROOT}/.apothem/support/statuslines/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
       # output-styles is a Claude Code-native surface — the operator selects a
@@ -203,7 +207,7 @@ harnesses:
     stale-sweep: []
 
     # Per-directory filename exclusions. The package __init__ is import
-    # machinery with no on-disk role at the harness root; the renderer
+    # machinery with no on-disk role in the support subtree; the renderer
     # (`render.py`, standalone stdlib script) and its statusline config
     # snippet (`conformity.json`, whose command points at the installed
     # renderer via the `${HARNESS_ROOT}` token) propagate alongside the
@@ -1351,8 +1355,9 @@ harnesses:
     # setting backend environment variables. The adapter
     # writes a single provider config file at
     # <project>/.apothem/providers/glm.toml recording the Anthropic-compatible
-    # base URL (https://api.z.ai/api/anthropic), the OpenAI-compatible base URL
-    # (https://api.z.ai/api/coding/paas/v4), an auth-token placeholder, and
+    # base URL (https://api.z.ai/api/anthropic), the OpenAI Chat Completions
+    # base URL (https://api.z.ai/api/coding/paas/v4), the OpenAI Responses base
+    # URL (https://api.z.ai/api/v1), an auth-token placeholder, and
     # operator-configurable model-mapping placeholders. No coding-agent cohort
     # is materialized because a model backend exposes none — and, critically,
     # GLM carries NO projected shared-profile managed block (no rules, no
@@ -1376,10 +1381,11 @@ harnesses:
         ownership_class: operator-owned
         # Earlier releases' copies of glm.toml, so uninstall also removes an
         # unedited file those releases wrote: v1.0.1 to v1.1.0, then v1.2.0
-        # to v1.2.2.
+        # to v1.2.2, then v1.3.0 to v1.6.0.
         earlier_digests:
           - "6cb35635c4b74bf83c4f0abd1800a4676ffba5d4c8165e18e73c53dc4cad787d"
           - "12b32d3e8dfb53d85b8ac702e6d335a6617a140bf66015cc2f18a7a4a302fc10"
+          - "bbea03200583fb815a36c50fd0b093ea120b1bdcf7e79d85fbf404b2ff261a31"
 
     exclude:
       - "__pycache__"

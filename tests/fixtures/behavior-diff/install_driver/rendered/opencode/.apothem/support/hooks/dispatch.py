@@ -88,7 +88,10 @@ def _emit_failure(event_name: str, message: str) -> None:
 
         _rich(event_name, message)
         return
-    except Exception:  # noqa: BLE001, RUF100 - outermost dispatcher boundary; falls back to JSON envelope below (BLE001 is the validator's required intent-marker; RUF100 self-suppresses because ruff's BLE family is not active)
+    # Outermost dispatcher boundary: falls back to the JSON envelope below.
+    # BLE001 is the ecosystem validator's required intent marker; RUF100
+    # suppresses itself because ruff's BLE family is not active.
+    except Exception:  # noqa: BLE001, RUF100 - outermost dispatcher boundary
         pass
     import json as _json
 
@@ -136,6 +139,11 @@ _PROACTIVE_COMPACTION_MESSAGE_BASENAME: Final[str] = "posttooluse-proactive-comp
 # matched on the ``--context-file`` tail, so the route holds wherever the message
 # file lives on disk.
 _SESSION_END_MESSAGE_BASENAME: Final[str] = "stop"
+
+#: The session-end gate's opt-in switch (``session_end_gate.ENABLED_ENV``). With
+#: it unset or empty the gate cannot emit, so the dispatcher answers the Stop
+#: route itself, without importing the gate (a test holds the two names equal).
+_SESSION_END_ENABLED_ENV: Final[str] = "APOTHEM_SESSION_END_ENABLED"
 
 
 _FAST_FLAGS: Final[dict[str, str]] = {
@@ -298,11 +306,13 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
     """Invoke the call-time AskUserQuestion option-marker validator.
 
     Fail-disposition: fail-open. The validator inspects the live tool payload
-    for ``(Recommended)``-marker well-formedness and emits an advisory
-    ``systemMessage`` (default) or a blocking ``decision`` envelope (strict
-    opt-in). Its own ``main`` swallows every exception and emits an allow
-    envelope, so a validator bug never blocks the operator's question. ``quiet``
-    suppresses no output here: a block decision must always reach the harness.
+    for ``(Recommended)``-marker well-formedness and emits
+    ``hookSpecificOutput.additionalContext`` for the model (default) or
+    ``hookSpecificOutput.permissionDecision: "deny"`` with the findings as the
+    reason (strict opt-in); a clean question gets an empty envelope. Its own
+    ``main`` swallows every exception and emits an allow envelope, so a
+    validator bug never blocks the operator's question. ``quiet`` suppresses no
+    output here: a block decision must always reach the harness.
     """
     import askuserquestion_validator as aqv
 
@@ -310,7 +320,7 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
 
 
 def _is_proactive_compaction_route(context_file: str) -> bool:
-    """Return True when the message basename selects the proactive-compaction tracker."""
+    """Return True when the message basename selects the compaction tracker."""
     return _route_matches(context_file, _PROACTIVE_COMPACTION_MESSAGE_BASENAME)
 
 
@@ -318,8 +328,9 @@ def _run_proactive_compaction_tracker(quiet: bool) -> None:
     """Invoke the per-session proactive-compaction activity tracker.
 
     Fail-disposition: fail-open. The tracker maintains per-session activity
-    counters and emits an advisory ``systemMessage`` once a CM-19 threshold is
-    crossed; it NEVER blocks (a PostToolUse hook cannot block the tool call that
+    counters and, once a CM-19 threshold is crossed, emits a ``systemMessage``
+    for the operator plus ``hookSpecificOutput.additionalContext`` for the
+    model; it NEVER blocks (a PostToolUse hook cannot block the tool call that
     already ran). Its own ``main`` swallows every exception and emits an empty
     envelope, so a tracker bug never disrupts the session. ``quiet`` is unused:
     the tracker is already low-noise (silent below threshold), and its advisory
@@ -345,6 +356,13 @@ def _run_session_end_gate(context_file: str, quiet: bool) -> None:
     operator nothing. ``quiet`` is unused: the gate is already silent by default
     and emits at most one advisory for the whole session.
     """
+    if not os.environ.get(_SESSION_END_ENABLED_ENV, "").strip():
+        # The opt-in is off: the gate's answer is the empty envelope. The
+        # payload is read anyway, so the harness never writes into a closed pipe.
+        with contextlib.suppress(OSError, ValueError):
+            sys.stdin.read()
+        sys.stdout.write("{}\n")
+        return
     import session_end_gate as seg
 
     seg.main(["--context-file", context_file])

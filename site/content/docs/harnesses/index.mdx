@@ -34,6 +34,11 @@ windsurf
 zed
 ```
 
+One adapter in this list is legacy and gets fixes, not new features:
+[its page](/docs/harnesses/gemini-cli) lists the accounts that still use that
+tool, and new users pick the [Antigravity adapter](/docs/harnesses/antigravity)
+instead.
+
 The detailed registry matrix, target paths, capability states, MCP support,
 and convention-pin evidence live in the [technical registry reference](/docs/reference/harness-registry).
 
@@ -46,7 +51,7 @@ because the registry includes both user-scope and project-scope targets.
 ```bash
 apothem install --harness claude-code
 apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
+apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 

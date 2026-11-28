@@ -215,7 +215,7 @@
             "type": "command",
             "command": "${PYTHON_BIN}",
             "timeout": 60,
-            "statusMessage": "Finalizing session and externalizing state",
+            "statusMessage": "Checking whether the opt-in session-end reminder is due",
             "args": [
               "-E",
               "-s",

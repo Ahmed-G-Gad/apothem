@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem-Harness-Adapter für Claude Code (GA)."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "a003ee0e58cdba72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,22 +21,19 @@ Der `claude-code`-Adapter installiert den gemeinsamen Apothem-Korpus in den nati
 Discovery-Baum von Claude Code. Markdown-definierte Agenten, Regeln,
 Skills, Output-Styles und Einstellungen werden an ihren nativen Orten installiert;
 Command-Prompts werden in Skills umgewandelt, damit wiederverwendbare Workflows über
-die aktuelle Skill-Oberfläche von Claude Code sichtbar bleiben. Der
-Statusline-Renderer wird nach `~/.claude/statuslines/` kopiert, aber nicht
-eingebunden: Claude Code liest seine Statuszeile aus der Einstellung `statusLine`,
-die der Adapter nicht setzt. Um sie einzuschalten, ergänze in `settings.json` einen
-Eintrag `statusLine` mit `"type": "command"`, der `~/.claude/statuslines/render.py`
-ausführt. Die Befehle des Snippets starten Python mit `-E -s`, wie es die Hooks
-tun. Keine Installation und kein Update ändert `statusLine`; wenn Sie also den
-Befehl eines früheren Snippets kopiert haben, der kein `-E -s` enthielt, fügen Sie
-`-E -s` selbst nach dem Interpreter ein. Sein Wert `commandWindows` läuft unter
-Windows und nennt den Interpreter ohne Anführungszeichen. Enthält der Interpreter-Pfad ein Leerzeichen,
-schreibt die Installation in diesen Wert die Windows-8.3-Kurzform, sofern das Volume
-eine besitzt. Die Hook-Einträge in `settings.json` behalten den vollständigen Pfad
-bei.
+die aktuelle Skill-Oberfläche von Claude Code sichtbar bleiben. Der Statusline-Renderer wird nach `~/.claude/.apothem/support/statuslines/` kopiert, aber nicht eingebunden: Claude Code liest seine Statuszeile nur aus der Einstellung `statusLine`, die der Adapter nie schreibt. Um sie einzuschalten, kopieren Sie den Wert `statusLine` aus `~/.claude/.apothem/support/statuslines/conformity.json` in `settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+Die kopierte Datei nennt bereits Ihren Interpreter und Ihren Home-Ordner. Ihr Befehl startet Python mit `-E -s`, wie es die Hooks tun, und nennt den Interpreter ohne Anführungszeichen; enthält der Interpreter-Pfad ein Leerzeichen, schreibt die Installation dort die Windows-8.3-Kurzform, sofern das Volume eine besitzt. Die Hook-Einträge in `settings.json` behalten den vollständigen Pfad bei. Keine Installation und kein Update ändert `statusLine`; wenn Sie also den Befehl eines früheren Snippets kopiert haben, der kein `-E -s` enthielt, fügen Sie `-E -s` selbst nach dem Interpreter ein. Frühere Versionen haben den Renderer nach `~/.claude/statuslines/` kopiert: Ein Update entfernt diese Kopien, wenn sie unverändert sind und Ihre `statusLine` sie nicht mehr ausführt, und nennt andernfalls jede, die es behält; richten Sie Ihre `statusLine` daher auf den neuen Pfad aus. Das Update liest dafür nur `~/.claude/settings.json`: Führt eine Projekt-, lokale oder verwaltete Einstellungsdatei den alten Renderer aus, richten Sie auch diesen Befehl auf den neuen Pfad aus. Das Update weist darauf hin, wenn es den Renderer entfernt.
 
 **Geschriebene Dateien:** `settings.json`, der Apothem-Block in `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/` sowie der Unterstützungs-Teilbaum `.apothem/support/`
+`.apothem/support/statuslines/`, `output-styles/` sowie der Unterstützungs-Teilbaum `.apothem/support/`
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) unter `~/.claude/`.
 Die Installation legt außerdem den Apothem-Datenordner an, standardmäßig
@@ -224,6 +221,33 @@ zum Budget und eine geschätzte Tokenzahl, und es listet die nativen Skills zum
 Vergleich auf. `research-suite`, ein nativer Skill, dessen Quelle nicht
 aufgeteilt wird, ist der einzige Skill über der Obergrenze.
 
+### Namen, die Claude Code bereits verwendet [#names-claude-code-already-uses]
+
+Zwei Apothem-Befehle tragen den Namen eines Claude-Code-Befehls: `/plan`,
+das in Claude Code den Plan-Modus startet, und `/code-review`, ein mit Claude
+Code ausgelieferter Skill, der den aktuellen Diff oder einen Pull Request
+prüft. Ein Skill in `~/.claude/skills/` läuft anstelle eines mitgelieferten
+Skills gleichen Namens und, in einer lokalen Terminalsitzung, anstelle eines
+eingebauten Befehls gleichen Namens ([Skills-Seite](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Nach
+`apothem install` führt `/plan` daher die Apothem-Planungsbefehle von der
+Spezifikation bis zum Design aus und `/code-review` die Apothem-Prüfung Datei
+für Datei. Apothem behält beide Namen bewusst: Die Installation für jedes
+andere Tool verwendet sie, und die Anleitungen und die anderen Befehle
+verweisen darauf.
+
+Die eigenen Versionen von Claude Code bleiben erreichbar:
+
+- Plan-Modus: Drücken Sie Umschalt+Tab, bis der Modus plan anzeigt, oder
+  starten Sie Claude Code mit `claude --permission-mode plan`
+  ([Berechtigungsmodi](https://code.claude.com/docs/en/permission-modes)).
+- Die Prüfung eines Diffs oder Pull Requests: Geben Sie `/review` ein. Es ist
+  ein Alias des mitgelieferten Skills, und ein Alias führt weiterhin den
+  mitgelieferten Skill aus.
+
+Das Plugin ist nicht betroffen. Seine Skills tragen den Plugin-Namen
+(`/apothem:plan`, `/apothem:code-review`), sodass beide Versionen
+nebeneinander geladen werden.
+
 ## Kompatibilitätshinweise
 
 Command-Prompts werden in Skill-Verzeichnisse umgewandelt, und Regeln werden wie
@@ -273,6 +297,10 @@ Hinweis aus, der sie nennt. Die
 Wurzelverzeichnisses auf.
 
 Claude Code wendet bei jedem Sitzungsstart alle Hook-Bindungen in settings.json an. Jeder Adapter wird gegen seinen eigenen nativen Harness verifiziert — es gibt keinen privilegierten „Referenz“-Harness.
+
+### Wenn ein Wächter nicht laufen kann
+
+Die Hook-Einträge von Apothem lassen das Feld `onFailure` von Claude Code ungesetzt, daher schlagen die Wächter offen fehl: Startet ein Hook nicht, endet er mit einem unerwarteten Code oder überschreitet er sein Zeitlimit, läuft das Schreiben, Bearbeiten oder der Shell-Befehl ohne Wächtermeldung weiter. Ein Wächter, der bei eigenem Versagen blockiert, würde nach einem verschobenen Python, einer defekten Installation oder einer auf einem langsamen Rechner abgelaufenen Prüfung jedes Schreiben, Bearbeiten und jeden Shell-Befehl in jeder Sitzung stoppen, bis die Installation repariert ist. Die meisten Wächter antworten über einen Dispatcher, der auch bei einer fehlgeschlagenen Prüfung ein Urteil liefert; sie blockieren also nur auf eine Entscheidung hin, zu der sie gelangt sind. Unter Windows ohne Git Bash kann Claude Code einen fehlschlagenden Befehls-Hook für `PreToolUse` auch bei ungesetztem Feld blockieren ([Hook-Referenz](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). Um bei einem Fehler stattdessen zu blockieren, ergänzen Sie `"onFailure": "block"` in den Hook-Einträgen für `PreToolUse` in `settings.json` (die Hook-Referenz nennt das erste Release von Claude Code, das es liest) und prüfen Sie nach jedem Update, ob das Feld noch da ist.
 
 ### Grenzen der Berechtigungsregeln
 
@@ -333,7 +361,7 @@ hinzugefügt hat (Ihre eigenen Berechtigungsregeln, Schlüssel und Hook-Handler
 bleiben erhalten, und die Datei wird nur gelöscht, wenn Apothem sie angelegt hat
 und nichts von Ihnen übrig ist). Entfernt außerdem die Apothem-Dateien in
 `~/.claude/agents/`, `~/.claude/rules/`, `~/.claude/skills/`,
-`~/.claude/statuslines/`, `~/.claude/output-styles/` und
+`~/.claude/.apothem/support/statuslines/`, `~/.claude/output-styles/` und
 `~/.claude/.apothem/support/`; andere Dateien in diesen Ordnern bleiben
 bestehen. Jede Datei wird unter `~/.apothem/backups/` gesichert, bevor sie
 geändert oder entfernt wird.

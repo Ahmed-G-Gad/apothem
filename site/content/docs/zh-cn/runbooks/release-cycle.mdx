@@ -2,7 +2,7 @@
 title: "发布周期操作手册"
 description: "从本地闸门、经签名的 GitHub Release，到 npm 发布的完整发布工作流。"
 machineTranslated: true
-sourceHash: "74550dc717817290"
+sourceHash: "13ef74332c60b24f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -333,7 +333,7 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
 | 1 | GitHub Release（Python 分发包） | `apothem-X.Y.Z.tar.gz`（sdist）+ `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` 包含这两个文件名 |
 | 2 | GitHub Release（SBOM） | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | 产物列表包含两者；SBOM 的 `metadata.component.purl` 为 `pkg:pypi/apothem@X.Y.Z`，且其组件包含 `src/apothem/_vendor/vendor.txt` 中的每个包 |
 | 3 | GitHub Release（签名） | sdist、wheel、SBOM、VS Code 扩展、每个平台归档和 `SHA256SUMS` 各对应一个 `<asset>.cosign.bundle`（较早的发布将归档和 `SHA256SUMS` 的签名包命名为 `<asset>.sig`） | 使用 §5.5 中的确切身份运行 `cosign verify-blob`，退出码为 0 |
-| 4 | GitHub Release（出处溯源） | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>` 退出码为 0，并打印 `chain OK (3 of 3 layers verified: ...)`（§5.5） |
+| 4 | GitHub Release（出处溯源） | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` 退出码为 0，并打印 `chain OK (4 of 4 layers verified: ...)`（§5.5） |
 | 5 | GitHub Release（平台归档） | `apothem-vX.Y.Z-darwin.tar.gz`、`apothem-vX.Y.Z-linux.tar.gz`、`apothem-vX.Y.Z-windows.zip` | 产物列表包含每个归档以及 `SHA256SUMS`。darwin 和 linux 归档是同一份字节、两个名称（运行时与平台无关；`--platform` 只决定使用 tar.gz 还是 zip），因此它们的 `SHA256SUMS` 行会两次显示同一个摘要 |
 | 6 | GitHub Release（VS Code 扩展） | `apothem.vsix` + `apothem.vsix.cosign.bundle` | 产物列表包含两者；`code --install-extension apothem.vsix` 可安装它。在发布工作流开始打包该扩展之前的发布两者都不包含 |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` 返回 `X.Y.Z`；`npx @ahmed-g-gad/apothem@X.Y.Z --version` 打印 `Apothem, version X.Y.Z` |
@@ -417,10 +417,19 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-预期：`Verified OK`、`PASSED: SLSA verification passed` 以及 `verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest, cosign signatures, SLSA provenance)`。该脚本在一次运行中检查 `SHA256SUMS`、每个签名包和出处溯源；它从 wheel 文件名推导出标签（`--tag vX.Y.Z` 可覆盖该值）。当某项检查所需的工具或文件缺失时，它会跳过该检查，并打印 `partial check` 及被跳过的检查，而不是 `chain OK`。不带 `--require-all` 时，部分检查仍以 0 退出；带上它（对于 `verify-provenance.ps1` 为 `-RequireAll`）时，任何被跳过的检查都会以 1 退出，因此仅凭退出状态就能区分完整检查和部分检查。
+预期输出：`Verified OK`、`PASSED: SLSA verification passed`，以及
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`。
+脚本在一次运行中检查维护者密钥对发布标签的签名、每个签名捆绑包与该签名标签所指
+提交是否相符、`SHA256SUMS` 以及来源。仅凭 cosign 和 SLSA 检查，不能说明这些
+文件是你发布的：发布工作流会为任何推送的标签的文件签名。使用 `--require-all`
+时，运行需要 `--tag vX.Y.Z`（`verify-provenance.ps1` 用 `-Tag`），即你想检查的
+发布；没有它时，脚本从 wheel 名称读取标签。缺少工具或文件的检查会被跳过，此时
+输出带有被跳过检查的 `partial check`，而不是 `chain OK`。例外是 `git` 在 `PATH` 中时的标签检查：缺少 `gpg` 或无法连接远程仓库时，它会失败而不是被跳过，因此离线检查时请给 `--git-repo` 传入一个包含该标签的本地克隆。不使用 `--require-all`
+时，部分检查仍以 0 退出；使用时（`verify-provenance.ps1` 用 `-RequireAll`），
+任何被跳过的检查都会以 1 退出，因此仅凭退出状态就能区分完整检查和部分检查。
 
 冒烟测试为每个表面产出一行 PASS / FAIL 记录；将这些记录写入维护者的发布日志。
 

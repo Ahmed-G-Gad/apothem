@@ -2,7 +2,7 @@
 title: "Variables d'environnement de l'installateur"
 description: "Piloter l'installateur par script (destination, source, environnement, profil, vérification) avec des variables d'environnement."
 machineTranslated: true
-sourceHash: "50b79838c9651500"
+sourceHash: "f5d1eb6e485611e5"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,6 +28,7 @@ définissant des variables d'environnement avant de l'exécuter.
 | `APOTHEM_REF` | Ref Git à extraire ; non définie, elle résout la dernière étiquette signée `vMAJOR.MINOR.PATCH`, une valeur d'étiquette l'épingle, `main` sélectionne la branche mouvante. Une ref qui n'est pas une étiquette, comme `main`, interrompt l'opération sauf si `APOTHEM_ALLOW_UNVERIFIED=1`. | non définie (dernière étiquette signée) |
 | `APOTHEM_ALLOW_UNVERIFIED` | Lorsqu'elle vaut `1`, rétrograde l'échec du contrôle de l'étiquette sur le chemin du clone d'un arrêt fatal à un avertissement, et autorise `APOTHEM_VERIFY=checksum` ; le chemin `release` ne rétrograde jamais, et aucun réglage n'ignore le contrôle qui vérifie que l'étiquette signée est bien celle nommée pour la publication, mais comme elle laisse passer une étiquette non signée, ou signée par une autre clé, ce contrôle ne protège que les étiquettes qui portent la signature de la clé du mainteneur | `0` (vérification, échec fermé) |
 | `APOTHEM_VERIFY` | `auto` utilise `release` lorsque `cosign` est dans le `PATH` et que `APOTHEM_HOME` n'est pas un clone git, et `signature` sinon ; `release` installe l'archive de plateforme une fois que l'étiquette porte la signature de la clé du mainteneur, que cosign confirme que le workflow de publication a signé `SHA256SUMS` lors d'une exécution sur le commit de l'étiquette, et que le SHA-256 de l'archive y correspond ; `signature` vérifie la signature GPG de l'étiquette de publication par rapport à la clé épinglée du mainteneur ; `checksum` installe l'archive après le seul contrôle SHA-256 et exige `APOTHEM_ALLOW_UNVERIFIED=1`. Le mode checksum ne vérifie pas la publication. SHA256SUMS provient de la même publication que l'archive : une correspondance montre seulement que le téléchargement n'est pas endommagé ; quiconque peut modifier les fichiers de la publication peut modifier les deux. | `auto` |
+| `APOTHEM_ALLOW_DOWNGRADE` | Permet à l'installateur ou au script de mise à jour de faire passer `APOTHEM_HOME` à une version plus ancienne que celle qu'il contient quand la valeur est `1`, comme le fait `--allow-downgrade` (`-AllowDowngrade` sous Windows) ; voir [Revenir à une version plus ancienne](#moving-to-an-older-release) | `0` (une version plus ancienne est refusée) |
 | `APOTHEM_RELEASE_BASE` | Base de téléchargement pour les modes `release` et `checksum` | `<APOTHEM_REPO>/releases/download` |
 | `APOTHEM_SOURCE` | Arborescence source locale explicite à utiliser au lieu de cloner | non définie (clonage) |
 | `APOTHEM_HARNESS` | Environnement de portée utilisateur à installer (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). L'installateur ne transmet pas `--project` ; un environnement de portée projet échoue donc avec `project.required` ; installez ceux-ci ensuite avec `apothem install --harness NAME --project PATH`. | `claude-code` |
@@ -218,6 +219,41 @@ temporaire et laisse `APOTHEM_HOME` inchangé. Il effectue les mêmes contrôles
 qu'une exécution réelle, sauf qu'il ne fait pas de fetch dans un clone
 existant, et ne le contrôle donc pas à la recherche de modifications de
 fichiers suivis, ce que fait une mise à jour réelle après son fetch.
+
+## Revenir à une version plus ancienne [#moving-to-an-older-release]
+
+Avant de récupérer quoi que ce soit, l'installateur et le script de mise à
+jour comparent l'étiquette de version qu'ils vont installer à la version
+indiquée dans le `pyproject.toml` de l'arborescence Apothem de
+`APOTHEM_HOME`. Si l'étiquette est plus ancienne, ils s'arrêtent sans rien
+modifier. Pour revenir volontairement à la version plus ancienne, passez
+l'option ou définissez la variable :
+
+```bash
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
+APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
+```
+
+```powershell
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
+```
+
+`APOTHEM_ALLOW_DOWNGRADE=1` a le même effet pour tous. La vérification ne
+compare que des étiquettes de version : une référence comme `main`, une
+arborescence `APOTHEM_SOURCE` et un dossier dont le `pyproject.toml` n'indique
+pas une simple version `MAJOR.MINOR.PATCH` ne sont pas comparés.
+[`apothem rollback`](/docs/cli-reference/rollback) n'est pas concerné : il
+ramène un harness à l'état qui précédait une installation enregistrée, à
+partir de la sauvegarde faite par cette installation, et ne fait pas passer
+l'arborescence source à une autre version.
+
+Sans `APOTHEM_REF`, l'étiquette comparée est la plus récente que liste le dépôt
+distant ; un refus signifie alors que le dépôt distant ne liste aucune étiquette
+aussi récente que la vôtre, ce que causerait un dépôt distant qui masque les
+étiquettes plus récentes. Une version signée plus ancienne peut contenir des
+bogues que des versions ultérieures ont corrigés : ni un `APOTHEM_REF` resté
+fixé dans un environnement partagé ni un tel dépôt distant ne peuvent donc vous
+faire revenir en arrière sans l'option.
 
 ## Modèle de confiance
 

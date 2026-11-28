@@ -47,7 +47,7 @@
   {
     "mode": "merge_tree_entries",
     "source": "<APOTHEM_SRC>/statuslines",
-    "target": "<ROOT>/statuslines"
+    "target": "<ROOT>/.apothem/support/statuslines"
   },
   {
     "mode": "merge_tree_entries",

@@ -2,7 +2,7 @@
 title: "コンフォーミティゲート"
 description: "Apothem のコンフォーミティゲートを実行して、エコシステムの健全性を検証します。"
 machineTranslated: true
-sourceHash: "0bd3bfad466f605b"
+sourceHash: "007c891de83e51dc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -244,6 +244,7 @@ PYTHONPATH=src python -m apothem.conformity.gate src/apothem/rules/my-rule.md
 ツール入力の JSON ペイロードを読み取り、保留中の書き込みに対して、書き込みごとのマッチャーチェーンを
 実行します。これはデプロイされた `PreToolUse` フックが呼び出す形式であり、手動で呼び出すことは
 ほとんどありません。
+Claude Code が読むフック形式で応答します。何も見つからなければ `{}` を、見つかった場合は検出ごとに 1 行を `hookSpecificOutput.additionalContext`（モデルが読みます）に、加えてあなた向けの 1 行の `systemMessage` を返し、書き込みはそのまま進みます。`--strict`（または `APOTHEM_CONFORMITY_STRICT=1`）を付けると、検出があれば代わりに同じ行を stderr に出して `2` で終了し、書き込みをブロックします。フックの応答の代わりに完全なレポートを JSON で出力するには `--json` を付けてください。
 
 フックモードは**一連のディレクトリにスコープされます**。マッチャーチェーンは、ターゲットが
 それらのいずれかの配下にある書き込みに対してのみ実行されます。どのスコープにも含まれない

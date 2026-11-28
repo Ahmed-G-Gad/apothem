@@ -97,6 +97,32 @@ def test_provider_config_lists_the_documented_model_mapping_env(
     assert {"ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN", "API_TIMEOUT_MS"} <= set(env)
 
 
+def test_provider_config_records_each_coding_plan_endpoint(
+    adapter: GlmAdapter,
+    tmp_path: Path,
+) -> None:
+    # The Coding Plan quick-start (https://docs.z.ai/devpack/quick-start) lists
+    # three protocols: Anthropic Messages, OpenAI Chat Completions and OpenAI
+    # Responses. The provider file names the base URL of each.
+    tomllib = pytest.importorskip("tomllib")
+    adapter.install({}, project=tmp_path)
+    parsed = tomllib.loads(
+        adapter.resolve_output_path(tmp_path).read_text(encoding="utf-8")
+    )
+    backends = parsed["backends"]
+    assert {name: backend["base_url"] for name, backend in backends.items()} == {
+        "anthropic_compatible": "https://api.z.ai/api/anthropic",
+        "openai_compatible": "https://api.z.ai/api/coding/paas/v4",
+        "openai_responses": "https://api.z.ai/api/v1",
+    }
+    # Each backend also carries an env table with its base URL and a key
+    # placeholder to fill in, never a real key.
+    for name, backend in backends.items():
+        env = backend["env"]
+        assert backend["base_url"] in env.values(), name
+        assert "<YOUR_ZAI_API_KEY>" in env.values(), name
+
+
 def test_uninstall_noop_when_not_installed(adapter: GlmAdapter, tmp_path: Path) -> None:
     # No config file present under the project root -> uninstall is a noop.
     adapter.uninstall(project=tmp_path)  # must not raise when target absent
@@ -162,13 +188,15 @@ _FIRST_PARTY_SOURCES = (
     _DOCS_PAGE,
 )
 # The three vendor statements that disagree, as they must appear in the
-# template's TODO(clarify) comment and on the docs page.
+# template's TODO(clarify) comment and on the docs page (re-read 2026-11-28:
+# the manual example maps opus and sonnet to glm-5.4[1m], and
+# @z_ai/coding-helper 0.2.1 writes a 512000 compaction window for glm-5.4).
 _CONFLICTING_VALUES = (
-    "glm-5.3[1m]",
+    "glm-5.4[1m]",
     "glm-5.3-flash[1m]",
     "GLM-5.3-Flash",
     "1000000",
-    "1048576",
+    "512000",
 )
 
 

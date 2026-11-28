@@ -2,7 +2,7 @@
 title: "Adaptateurs d'environnement"
 description: "Adaptateurs d'environnement Apothem — un profil partagé, dix-sept cibles prises en charge."
 machineTranslated: true
-sourceHash: "48a032b0eced79dc"
+sourceHash: "5b74613efea54d7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -35,6 +35,8 @@ windsurf
 zed
 ```
 
+Un adaptateur de cette liste est ancien et reçoit des corrections, pas de nouvelles fonctionnalités : [sa page](/docs/harnesses/gemini-cli) liste les comptes qui utilisent encore cet outil, et les nouveaux utilisateurs choisissent plutôt l'[adaptateur Antigravity](/docs/harnesses/antigravity).
+
 La matrice détaillée du registre, les chemins cibles, les états de capacité, la prise en charge MCP
 et les preuves de convention-pin se trouvent dans la [référence technique du registre](/docs/reference/harness-registry).
 
@@ -47,7 +49,7 @@ car le registre comprend à la fois des cibles à portée utilisateur et à port
 ```bash
 apothem install --harness claude-code
 apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
+apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 

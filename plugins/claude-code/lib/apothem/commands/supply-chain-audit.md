@@ -1,8 +1,8 @@
 ---
 name: "supply-chain-audit"
 version: "0.1.0"
-updated: "2026-10-24"
-description: "Audits a repository's release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions and minimum permissions. Use when the user asks to 'audit the supply chain', 'check our SLSA and SBOM posture' or 'are our CI actions pinned'. Writes a findings file; never edits source."
+updated: "2026-11-28"
+description: "Audits a repository's release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions and minimum permissions. Use when the user asks to 'audit the supply chain', 'check our SLSA and SBOM posture' or 'are our CI actions pinned'. Writes a findings file; never edits source. Dependency CVEs or licenses: dependency-audit; a release go/no-go: release-readiness."
 argument-hint: "[path/to/repo/] [--focus AXIS] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

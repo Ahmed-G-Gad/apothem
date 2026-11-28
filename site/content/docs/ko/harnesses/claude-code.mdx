@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "4e5a2944b6820b60"
+sourceHash: "a003ee0e58cdba72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -17,10 +17,19 @@ sourceHash: "4e5a2944b6820b60"
 apothem install --harness claude-code
 ```
 
-`claude-code` 어댑터는 공유 Apothem 코퍼스를 Claude Code의 네이티브 디스커버리 트리에 설치합니다. Markdown 에이전트, 규칙, 스킬, 출력 스타일, 설정은 각자의 네이티브 위치에 설치됩니다. 커맨드 프롬프트는 스킬로 변환되므로, 재사용 가능한 워크플로가 현재 Claude Code 스킬 표면을 통해 계속 보입니다. 상태 표시줄 렌더러는 `~/.claude/statuslines/`에 복사되지만 연결되지는 않습니다. Claude Code는 상태 표시줄을 `statusLine` 설정에서 읽는데, 어댑터는 이 설정을 비워 둡니다. 켜려면 `settings.json`에 `"type": "command"`인 `statusLine` 항목을 추가하고, 이 항목이 `~/.claude/statuslines/render.py`를 실행하도록 하세요. 스니펫의 명령은 훅과 마찬가지로 `-E -s`로 Python을 시작합니다. 어떤 설치나 업데이트도 `statusLine`을 변경하지 않으므로, `-E -s`가 없던 이전 스니펫의 명령을 복사해 두었다면 인터프리터 뒤에 `-E -s`를 직접 추가하세요. 스니펫의 `commandWindows` 값은 Windows에서 실행되며 인터프리터를 따옴표 없이 지정합니다. 인터프리터 경로에 공백이 있고 볼륨에 8.3 단축 형식이 있으면, 설치 프로그램은 이 값에 Windows 8.3 단축 형식을 씁니다. `settings.json`의 훅 항목은 전체 경로를 유지합니다.
+`claude-code` 어댑터는 공유 Apothem 코퍼스를 Claude Code의 네이티브 디스커버리 트리에 설치합니다. Markdown 에이전트, 규칙, 스킬, 출력 스타일, 설정은 각자의 네이티브 위치에 설치됩니다. 커맨드 프롬프트는 스킬로 변환되므로, 재사용 가능한 워크플로가 현재 Claude Code 스킬 표면을 통해 계속 보입니다. 상태 표시줄 렌더러는 `~/.claude/.apothem/support/statuslines/`에 복사되지만 연결되지는 않습니다. Claude Code는 상태 표시줄을 `statusLine` 설정에서만 읽으며, 어댑터는 이 설정을 절대 쓰지 않습니다. 켜려면 `~/.claude/.apothem/support/statuslines/conformity.json`의 `statusLine` 값을 `settings.json`에 복사하세요.
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "<python> -E -s \"<home>/.claude/.apothem/support/statuslines/render.py\""
+}
+```
+
+복사된 파일에는 이미 여러분의 인터프리터와 홈 폴더가 적혀 있습니다. 그 명령은 훅과 마찬가지로 `-E -s`로 Python을 시작하고 인터프리터를 따옴표 없이 적습니다. 인터프리터 경로에 공백이 있고 볼륨에 Windows 8.3 짧은 이름이 있으면, 설치는 그 자리에 짧은 형식을 씁니다. `settings.json`의 훅 항목은 전체 경로를 유지합니다. 어떤 설치나 업데이트도 `statusLine`을 바꾸지 않으므로, `-E -s`가 없던 이전 스니펫의 명령을 복사했다면 인터프리터 뒤에 `-E -s`를 직접 추가하세요. 이전 릴리스는 렌더러를 `~/.claude/statuslines/`에 복사했습니다. 업데이트는 그 복사본이 바뀌지 않았고 여러분의 `statusLine`이 더 이상 실행하지 않을 때 이를 제거하고, 그렇지 않으면 남겨 둔 각 복사본을 알려 주므로, `statusLine`을 새 경로로 바꾸세요. 이를 위해 업데이트는 `~/.claude/settings.json`만 읽습니다. 프로젝트, 로컬 또는 관리형 설정 파일이 이전 렌더러를 실행한다면 그 명령도 새 경로로 바꾸세요. 업데이트는 렌더러를 제거할 때 이를 알려 줍니다.
 
 **작성되는 파일:** `~/.claude/` 아래의 `settings.json`, `CLAUDE.md` 안의 Apothem 블록, `agents/`, `rules/`, `skills/`,
-`statuslines/`, `output-styles/`, 그리고 `.apothem/support/` 지원 하위 트리
+`.apothem/support/statuslines/`, `output-styles/`, 그리고 `.apothem/support/` 지원 하위 트리
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`).
 설치는 또한 Apothem 데이터 폴더(기본값 `~/.claude/.apothem/`)를 만들고 그 안에
@@ -181,6 +190,29 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
 수를 보고하며, 비교를 위해 네이티브 스킬을 나열합니다. 소스가 분할되지 않는
 네이티브 스킬인 `research-suite`가 상한을 넘는 유일한 스킬입니다.
 
+### Claude Code가 이미 쓰는 이름 [#names-claude-code-already-uses]
+
+Apothem 명령 두 개는 Claude Code 명령과 이름이 같습니다. Claude Code에서
+플랜 모드로 들어가는 `/plan`과, Claude Code에 포함되어 현재 diff나 pull
+request를 검토하는 스킬 `/code-review`입니다. `~/.claude/skills/`에 있는
+스킬은 같은 이름의 번들 스킬 대신 실행되고, 로컬 터미널 세션에서는 같은 이름의
+내장 명령 대신 실행됩니다([스킬 페이지](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). 그래서 `apothem install`
+이후 `/plan`은 사양부터 설계까지 Apothem 계획 명령을 실행하고, `/code-review`는
+파일 하나씩 Apothem 검토를 실행합니다. Apothem은 두 이름을 의도적으로
+유지합니다. 다른 모든 도구용 설치가 이 이름을 쓰고, 가이드와 다른 명령도 이
+이름을 가리키기 때문입니다.
+
+Claude Code 자체 버전은 계속 쓸 수 있습니다.
+
+- 플랜 모드: 모드가 plan으로 표시될 때까지 Shift+Tab을 누르거나,
+  `claude --permission-mode plan`으로 Claude Code를 시작합니다
+  ([권한 모드](https://code.claude.com/docs/en/permission-modes)).
+- diff나 pull request 검토: `/review`를 입력합니다. 번들 스킬의 별칭이며,
+  별칭은 여전히 번들 스킬을 실행합니다.
+
+플러그인은 영향을 받지 않습니다. 플러그인 스킬에는 플러그인 이름이 붙으므로
+(`/apothem:plan`, `/apothem:code-review`) 두 버전이 나란히 로드됩니다.
+
 ## 호환성 참고 사항
 
 커맨드 프롬프트는 스킬 디렉터리로 변환되고 규칙은 위에서 설명한 대로
@@ -222,6 +254,10 @@ instructions** 설정에서는 작업 폴더나 그 상위 폴더에 `CLAUDE.md`
 나열합니다.
 
 Claude Code는 세션이 시작될 때마다 settings.json의 모든 훅 바인딩을 적용합니다. 각 어댑터는 자체 네이티브 하니스에 대해 검증됩니다 — 특권을 가진 "참조" 하니스는 없습니다.
+
+### 가드를 실행할 수 없을 때
+
+Apothem의 훅 항목은 Claude Code의 `onFailure` 필드를 설정하지 않으므로 가드는 열린 상태로 실패합니다. 훅이 시작되지 못하거나, 예상치 못한 코드로 종료되거나, 시간 제한을 넘기면 쓰기, 편집, 셸 명령은 가드 메시지 없이 진행됩니다. 자신의 실패에 차단하는 가드는 Python이 옮겨지거나, 설치가 깨지거나, 느린 컴퓨터에서 검사가 시간 제한을 넘긴 뒤 설치가 복구될 때까지 모든 세션의 모든 쓰기, 편집, 셸 명령을 멈추게 됩니다. 대부분의 가드는 검사가 실패해도 판정을 돌려주는 디스패처를 통해 응답하므로, 스스로 내린 결정에 대해서만 차단합니다. Git Bash가 없는 Windows에서는 필드를 설정하지 않아도 Claude Code가 실패한 `PreToolUse` 명령 훅을 차단할 수 있습니다([훅 참고 문서](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). 실패 시 차단하려면 `settings.json`의 `PreToolUse` 훅 항목에 `"onFailure": "block"`을 추가하고(이 필드를 읽는 첫 Claude Code 릴리스는 훅 참고 문서에 나와 있습니다), 업데이트할 때마다 필드가 남아 있는지 확인하세요.
 
 ### 권한 규칙의 한계
 
@@ -276,7 +312,7 @@ apothem uninstall --harness claude-code
 어댑터가 `~/.claude/settings.json`에 추가한 항목을 제거합니다(여러분이 작성한
 권한 규칙, 키, 훅 핸들러는 그대로 남으며, 파일은 Apothem이 만들었고 여러분의
 내용이 하나도 남지 않은 경우에만 삭제됩니다). 또한 `~/.claude/agents/`,
-`~/.claude/rules/`, `~/.claude/skills/`, `~/.claude/statuslines/`,
+`~/.claude/rules/`, `~/.claude/skills/`, `~/.claude/.apothem/support/statuslines/`,
 `~/.claude/output-styles/`, `~/.claude/.apothem/support/`에 있는 Apothem 파일을
 제거하며, 그 폴더들의 다른 파일은 그대로 남습니다. 각 파일은 변경 또는 제거되기
 전에 `~/.apothem/backups/` 아래에 백업됩니다.
