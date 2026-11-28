@@ -1,8 +1,8 @@
 ---
 name: "docs-review"
 version: "0.1.0"
-updated: "2026-10-24"
-description: "Reviews documentation pages for prose clarity, broken links, code-block tags, citations and public-API coverage, reporting severity-ranked findings per page. Use when the user asks to 'review the docs', 'check documentation quality', or 'find broken doc links'. Does not rewrite pages."
+updated: "2026-11-28"
+description: "Reviews documentation pages for prose clarity, broken links, code-block tags, citations and public-API coverage, reporting severity-ranked findings per page. Use when the user asks to 'review the docs', 'check documentation quality', or 'find broken doc links'. Does not rewrite pages; rewriting: document-authoring."
 argument-hint: "[path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

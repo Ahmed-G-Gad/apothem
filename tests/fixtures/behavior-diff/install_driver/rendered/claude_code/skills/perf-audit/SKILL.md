@@ -1,6 +1,6 @@
 ---
 name: "perf-audit"
-description: "Audits an Apothem installation's per-class budgets (hooks, ecosystem verification, conformity gate, tests, agents, shell, lint, install resolution) with its benchmark drivers, ranking findings HIGH, MEDIUM or LOW. Use for 'audit Apothem performance budgets' or 'check the Apothem performance budgets' on an Apothem checkout. Measures only."
+description: "Audits an Apothem installation's per-class budgets (hooks, ecosystem verification, conformity gate, tests, agents, shell, lint, install resolution) with its benchmark drivers, ranking findings HIGH, MEDIUM or LOW. Use for 'audit Apothem performance budgets' or 'check the Apothem performance budgets' on an Apothem checkout. Measures only. Not for profiling an application's own code."
 argument-hint: "[path/to/repo/] [--focus CLASS] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

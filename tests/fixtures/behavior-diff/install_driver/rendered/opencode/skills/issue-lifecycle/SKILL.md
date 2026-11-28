@@ -1,8 +1,8 @@
 ---
 name: "issue-lifecycle"
 version: "0.1.0"
-updated: "2026-10-24"
-description: "Takes a reported defect from issue to fix, one stage per run. Use for 'create an issue', 'size this issue', 'reproduce this bug', 'fix issue 123', 'ask the reporter for details' or 'open a draft PR'. Manual only; posts nothing unasked. Debug loops go to dev-toolkit, advisories to vuln-triage."
+updated: "2026-11-28"
+description: "Takes a reported defect from issue to fix, one stage per run. Use for 'create an issue', 'size this issue', 'reproduce this bug', 'fix issue 123', 'ask the reporter for details' or 'open a draft PR'. Manual only; posts nothing unasked. Debug loops and splitting a requirement into many issues go to dev-toolkit, advisories to vuln-triage."
 archetype: "engineering-template"
 userInvocable: true
 argument-hint: "[create|size|reproduce|fix|publish] [issue number or description]"

@@ -1,12 +1,12 @@
 ---
 name: "research-theory"
-description: "Builds the conceptual framework for a framed research question: theory of change, constructs with operational definitions and a conceptual-model diagram. Use when the user asks to 'build the theoretical framework', 'draw the theory of change' or 'define the constructs'. Needs a research spec."
+description: "Builds the conceptual framework for a framed research question: theory of change, constructs with operational definitions and a conceptual-model diagram. Use when the user asks to 'build the theoretical framework', 'draw the theory of change' or 'define the constructs'. Needs a research spec. Rendering a diagram alone: diagram-authoring; framing the question: research-spec."
 argument-hint: "[--suite-name NAME] [--override] [--framework NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
 metadata:
   version: "0.1.0"
-  updated: "2026-10-24"
+  updated: "2026-11-28"
   portability: "universal"
 ---
 

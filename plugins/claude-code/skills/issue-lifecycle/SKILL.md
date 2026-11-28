@@ -1,13 +1,13 @@
 ---
 name: "issue-lifecycle"
-description: "Takes a reported defect from issue to fix, one stage per run. Use for 'create an issue', 'size this issue', 'reproduce this bug', 'fix issue 123', 'ask the reporter for details' or 'open a draft PR'. Manual only; posts nothing unasked. Debug loops go to dev-toolkit, advisories to vuln-triage."
+description: "Takes a reported defect from issue to fix, one stage per run. Use for 'create an issue', 'size this issue', 'reproduce this bug', 'fix issue 123', 'ask the reporter for details' or 'open a draft PR'. Manual only; posts nothing unasked. Debug loops and splitting a requirement into many issues go to dev-toolkit, advisories to vuln-triage."
 user-invocable: true
 argument-hint: "[create|size|reproduce|fix|publish] [issue number or description]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep, Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git show *)"
 metadata:
   version: "0.1.0"
-  updated: "2026-10-24"
+  updated: "2026-11-28"
   archetype: "engineering-template"
 ---
 

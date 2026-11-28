@@ -1,12 +1,12 @@
 ---
 name: "research-review"
-description: "Hostile peer review of a paper, from a research suite or a supplied PDF or text: scores novelty, rigor, reproducibility, ethics; ranks revisions. Use for 'review this paper like Reviewer 2', 'referee this PDF'. Rebuttal: research-disseminate; rewrite: research-paper; references: citation-auditor."
+description: "Hostile peer review of a paper, from a research suite or a supplied PDF or text: scores novelty, rigor, reproducibility, ethics; ranks revisions. Use for 'review this paper like Reviewer 2', 'referee this PDF'. Rebuttal to journal reviewers: research-disseminate; rewrite: research-paper; references: citation-auditor; a quick list of likely reviewer questions: paper-toolkit."
 argument-hint: "[--suite-name NAME] [--override] [--venue STANDARD] [--blind] [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
 metadata:
   version: "0.1.2"
-  updated: "2026-10-26"
+  updated: "2026-11-28"
   portability: "universal"
 ---
 
