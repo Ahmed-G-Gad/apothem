@@ -47,7 +47,11 @@ def test_reference_export_harnesses_lists_all_seventeen() -> None:
             "scope",
             "output_format",
             "target_paths",
+            "lifecycle",
         } <= set(entry)
+    lifecycles = {str(e["id"]): e["lifecycle"] for e in payload["harnesses"]}
+    assert lifecycles["gemini-cli"] == "legacy"
+    assert lifecycles["antigravity"] == "active"
 
 
 def test_reference_export_main_emits_json_for_each_kind(capsys) -> None:

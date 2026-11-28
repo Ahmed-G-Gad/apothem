@@ -1,15 +1,32 @@
 ---
 title: "Gemini CLI"
-description: "Adapter harness Apothem untuk Gemini CLI (GA)."
+description: "Adapter harness Apothem untuk Gemini CLI (lama, hanya pemeliharaan)."
 machineTranslated: true
-sourceHash: "4b2afa3f4a237f9c"
+sourceHash: "ecae0efcdff9607d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 - **Vendor:** Google
 - **Nama instalasi:** `gemini-cli`
-- **Status:** GA
+- **Status:** Lama (pemeliharaan)
 - **Konfigurasi native:** `GEMINI.md` dan `.gemini/` lokal-proyek
+
+## Siklus hidup
+
+Pada 18 Juni 2026, Google memindahkan pengguna perorangan Gemini CLI, pada
+paket konsumen berbayar dan pada Gemini Code Assist gratis, ke Antigravity CLI
+([pengumuman Google](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+Gemini CLI tetap berfungsi bagi organisasi dengan lisensi Gemini Code Assist
+Standard atau Enterprise dan bagi kunci API Gemini berbayar, dan Google masih
+menerbitkan rilis barunya.
+
+Apothem menjaga adapter ini tetap berfungsi untuk akun-akun tersebut, tetapi
+tidak menambahkan apa pun yang baru. Jika Anda baru memulai, pasang
+[adapter Antigravity](/docs/harnesses/antigravity) sebagai gantinya:
+
+```bash
+apothem install --harness antigravity
+```
 
 ## Instalasi
 

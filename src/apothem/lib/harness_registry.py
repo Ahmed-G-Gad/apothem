@@ -42,6 +42,9 @@ from apothem.lib.harness_registry_data import (
     CapabilityStatus as CapabilityStatus,
 )
 from apothem.lib.harness_registry_data import (
+    HarnessLifecycle as HarnessLifecycle,
+)
+from apothem.lib.harness_registry_data import (
     HarnessRegistryEntry as HarnessRegistryEntry,
 )
 from apothem.lib.harness_registry_data import (
@@ -284,6 +287,7 @@ __all__ = [
     "SUPPORTED_PACKAGE_KEYS",
     "AdapterDiscoveryError",
     "CapabilityStatus",
+    "HarnessLifecycle",
     "HarnessRegistryEntry",
     "HarnessScope",
     "SharedRoot",

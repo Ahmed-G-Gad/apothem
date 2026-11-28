@@ -1,15 +1,32 @@
 ---
 title: "Gemini CLI"
-description: "Gemini CLI (GA) के लिए Apothem हार्नेस अडैप्टर।"
+description: "Gemini CLI (लीगेसी, केवल रखरखाव) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "4b2afa3f4a237f9c"
+sourceHash: "ecae0efcdff9607d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 - **विक्रेता:** Google
 - **इंस्टॉल नाम:** `gemini-cli`
-- **स्थिति:** GA
+- **स्थिति:** लीगेसी (केवल रखरखाव)
 - **नेटिव कॉन्फ़िग:** प्रोजेक्ट-स्थानीय `GEMINI.md` और `.gemini/`
+
+## जीवनचक्र
+
+18 जून 2026 को Google ने Gemini CLI के व्यक्तिगत उपयोगकर्ताओं को, जो उसके सशुल्क
+उपभोक्ता प्लान और मुफ़्त Gemini Code Assist पर थे, Antigravity CLI पर स्थानांतरित
+कर दिया ([Google की घोषणा](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/))।
+Gemini CLI उन संगठनों के लिए अब भी काम करता है जिनके पास Gemini Code Assist
+Standard या Enterprise लाइसेंस है, और सशुल्क Gemini API कुंजियों के लिए भी, और
+Google अब भी इसकी नई रिलीज़ प्रकाशित करता है।
+
+Apothem इन खातों के लिए इस अडैप्टर को काम करता हुआ रखता है, पर इसमें कुछ नया नहीं
+जोड़ता। यदि आप अभी शुरू कर रहे हैं, तो इसके बजाय
+[Antigravity अडैप्टर](/docs/harnesses/antigravity) इंस्टॉल करें:
+
+```bash
+apothem install --harness antigravity
+```
 
 ## इंस्टॉलेशन
 

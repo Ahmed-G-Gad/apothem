@@ -244,6 +244,33 @@ def test_every_discovery_pending_cell_has_a_dated_target_in_its_pin() -> None:
     assert mismatched == {}
 
 
+def test_gemini_cli_is_the_one_legacy_adapter_and_names_its_successor() -> None:
+    # Google moved Gemini CLI's consumer tiers to Antigravity CLI on
+    # 2026-06-18; the CLI still ships for paid and enterprise accounts, so the
+    # adapter is kept in maintenance and new users are sent to antigravity.
+    lifecycles = {entry.public_id: entry.lifecycle for entry in HARNESS_REGISTRY}
+    assert {key for key, value in lifecycles.items() if value != "active"} == {
+        "gemini-cli"
+    }
+    assert lifecycles["gemini-cli"] == "legacy"
+    gemini = next(e for e in HARNESS_REGISTRY if e.public_id == "gemini-cli")
+    assert "antigravity" in gemini.lifecycle_note
+    for entry in HARNESS_REGISTRY:
+        if entry.lifecycle == "active":
+            assert entry.lifecycle_note == "", entry.public_id
+
+
+def test_legacy_adapter_pin_and_docs_page_state_the_lifecycle() -> None:
+    for entry in HARNESS_REGISTRY:
+        if entry.lifecycle != "legacy":
+            continue
+        pin = (_REPO_ROOT / entry.standard_pin_path).read_text(encoding="utf-8")
+        assert "- Lifecycle (re-read " in pin, entry.public_id
+        page = (_REPO_ROOT / entry.docs_path).read_text(encoding="utf-8")
+        assert "- **Status:** Legacy (maintenance)" in page, entry.public_id
+        assert "/docs/harnesses/antigravity" in page, entry.public_id
+
+
 def test_standard_pins_do_not_use_branch_pointed_evidence_urls() -> None:
     for entry in HARNESS_REGISTRY:
         text = (_REPO_ROOT / entry.standard_pin_path).read_text(encoding="utf-8")
