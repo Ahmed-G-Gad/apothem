@@ -205,6 +205,30 @@ and an estimated token count, and lists the native skills for comparison.
 `research-suite`, a native skill whose source is not split, is the one skill
 above the cap.
 
+### Names Claude Code already uses
+
+Two Apothem commands have the name of a Claude Code command: `/plan`, which
+in Claude Code enters plan mode, and `/code-review`, a skill that comes with
+Claude Code and reviews the current diff or a pull request. A skill in
+`~/.claude/skills/` runs in place of a bundled skill with the same name, and,
+in a local terminal session, in place of a built-in command with the same
+name ([skills page](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)).
+So after `apothem install`, `/plan` runs the Apothem planning commands from
+spec to design and `/code-review` runs the Apothem review of one file at a
+time. Apothem keeps both names on purpose: every other tool's install uses
+them, and the guides and the other commands refer to them.
+
+Claude Code's own versions stay within reach:
+
+- Plan mode: press Shift+Tab until the mode reads plan, or start Claude Code
+  with `claude --permission-mode plan`
+  ([permission modes](https://code.claude.com/docs/en/permission-modes)).
+- The review of a diff or a pull request: type `/review`. It is an alias of
+  the bundled skill, and an alias still runs the bundled skill.
+
+The plugin is not affected. Its skills carry the plugin name
+(`/apothem:plan`, `/apothem:code-review`), so both versions load side by side.
+
 ## Compatibility notes
 
 Command prompts are converted into skill directories and rules are rendered as
