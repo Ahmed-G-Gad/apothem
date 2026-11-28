@@ -243,7 +243,7 @@ Each entry gives its retrieval date.
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2026-12-31 — decide whether Apothem renders the profile's MCP inventory into the project `.mcp.json` or keeps naming it as operator-owned.
+- Discovery target: mcp_servers by 2027-04-15 — re-review whether Apothem should render the profile's MCP inventory into the project `.mcp.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
 ## Recommended Postfix Rendering
 

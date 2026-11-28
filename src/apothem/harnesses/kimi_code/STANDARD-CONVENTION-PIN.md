@@ -407,9 +407,9 @@ delegation.
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2026-12-31 — decide whether Apothem renders
-  the profile's MCP inventory into `.kimi-code/mcp.json` or keeps naming it as
-  operator-owned.
+- Discovery target: mcp_servers by 2027-08-16 — re-review whether Apothem should render
+  the profile's MCP inventory into `.kimi-code/mcp.json` or keep naming it as
+  operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 - Discovery target: tool_surface_restrictions by 2026-12-31 — decide how the
   universal-deny floor maps onto `[[permission.rules]]` in `config.toml`.
 
