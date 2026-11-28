@@ -48,8 +48,13 @@
 # An install made from a release archive (install.sh's cosign or checksum
 # path) has no git clone to update; re-run install.sh to update it.
 #
+# An update never moves the clone to an older release than the one it holds
+# (no_downgrade, mirroring install.sh) unless --allow-downgrade or
+# APOTHEM_ALLOW_DOWNGRADE=1 is given; with APOTHEM_REF unset, a remote that
+# lists no tag as new as the installed release is refused the same way.
+#
 # Usage:
-#     sh scripts/installer/update.sh
+#     sh scripts/installer/update.sh [--allow-downgrade]
 #
 # Environment overrides:
 #     APOTHEM_HOME             Cloned source location (default: $HOME/.apothem)
@@ -63,6 +68,8 @@
 #                             another key, gets through, that check protects
 #                             only tags that carry the maintainer key's
 #                             signature.
+#     APOTHEM_ALLOW_DOWNGRADE If "1", as --allow-downgrade: allow a release
+#                             older than the one the clone holds.
 #     APOTHEM_SOURCE          Explicit local source tree to re-materialize from
 #                             (skips tag resolution and verification)
 #     APOTHEM_HARNESS         Harness to update (default: claude-code)
@@ -247,6 +254,16 @@ ok()    { printf '  %s %s\n' "$(paint "$COLOR_OUT" 32 '✓')" "$*"; }
 warn()  { printf '  %s %s\n' "$(paint "$COLOR_OUT" 33 '!')" "$*"; }
 die()   { printf '  %s %s\n' "$(paint "$COLOR_ERR" 31 '✗')" "$*" >&2; exit 1; }
 
+# --allow-downgrade is the one argument; everything else is set through the
+# APOTHEM_* variables, so any other argument is named and ignored.
+ALLOW_DOWNGRADE="${APOTHEM_ALLOW_DOWNGRADE:-0}"
+for _arg in "$@"; do
+    case "$_arg" in
+        --allow-downgrade) ALLOW_DOWNGRADE=1 ;;
+        *) warn "Ignoring the argument '${_arg}': update.sh takes only --allow-downgrade." ;;
+    esac
+done
+
 # git clone and ls-remote would read a value that starts with "-" as an option.
 case "$APOTHEM_REPO" in
     -*) die "APOTHEM_REPO must be a repository URL or path, not an option: ${APOTHEM_REPO}" ;;
@@ -295,6 +312,17 @@ abs_path() {
         /*) printf '%s\n' "$1" ;;
         *) printf '%s/%s\n' "$(pwd)" "$1" ;;
     esac
+}
+
+# no_downgrade — stop when APOTHEM_REF, a release tag, is older than the
+# release APOTHEM_HOME holds, unless the run allows a downgrade.
+no_downgrade() {
+    is_release_tag "$APOTHEM_REF" && [ "$ALLOW_DOWNGRADE" != 1 ] \
+        && is_apothem_source "$APOTHEM_HOME" || return 0
+    _nd="v$(sed -n 's/^version *= *"\([0-9.]*\)".*/\1/p' "$APOTHEM_HOME/pyproject.toml" 2>/dev/null | head -n 1)"
+    is_release_tag "$_nd" && [ "$_nd" != "$APOTHEM_REF" ] || return 0
+    [ "$(printf '%s\n' "$_nd" "$APOTHEM_REF" | sort -t. -k1.2,1n -k2,2n -k3,3n | head -n 1)" = "$APOTHEM_REF" ] || return 0
+    die "${APOTHEM_REF} is older than ${_nd} in $APOTHEM_HOME; refusing to downgrade (with APOTHEM_REF unset, ${APOTHEM_REPO} lists no newer tag: possible tampering). To go back on purpose, add --allow-downgrade."
 }
 
 # resolve_latest_tag / verify_tag / is_release_tag mirror install.sh; see that
@@ -1100,6 +1128,7 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
         fi
         ok "Latest release tag: ${APOTHEM_REF}"
     fi
+    no_downgrade
     if is_release_tag "$APOTHEM_REF" && [ "$APOTHEM_ALLOW_UNVERIFIED" != "1" ]; then
         # Release tags carry OpenPGP signatures whatever gpg.format says; git
         # runs gpg.openpgp.program for them, else gpg.program, else gpg.

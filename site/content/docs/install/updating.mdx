@@ -72,6 +72,15 @@ bash scripts/installer/update.sh
 pwsh -NoProfile -File scripts/installer/update.ps1
 ```
 
+An update never moves the clone to an older release than the one it holds.
+When the release it resolved, or the one `APOTHEM_REF` pins, is older, it
+stops before it fetches anything; with `APOTHEM_REF` unset that means the
+remote lists no tag as new as yours, which a remote that hides tags would
+cause. To go back to an older release on purpose, run
+`update.sh --allow-downgrade` (`update.ps1 -AllowDowngrade`) or set
+`APOTHEM_ALLOW_DOWNGRADE=1`. `apothem rollback`, which restores your harness
+configuration from its backups, is not affected.
+
 The update script moves the source tree at `APOTHEM_HOME` (default
 `~/.apothem`) to `APOTHEM_REF` — unset resolves the latest signed
 `vMAJOR.MINOR.PATCH` release tag, a tag value pins it, and `main` selects the

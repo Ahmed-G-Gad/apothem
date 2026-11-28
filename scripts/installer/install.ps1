@@ -121,6 +121,8 @@
 #                    holds only the engine's data folders (backups\, state\,
 #                    plans\ and the like) is installed into without -Yes,
 #                    its data kept.
+#   -AllowDowngrade  Install a release older than the one in APOTHEM_HOME
+#                    (also APOTHEM_ALLOW_DOWNGRADE=1); refused otherwise.
 #
 # Environment overrides (set as env vars before running):
 #   APOTHEM_HOME             Install destination for the source tree
@@ -173,7 +175,8 @@ param(
     [switch]$Clean,
     [switch]$Fresh,
     [switch]$DryRun,
-    [switch]$Yes
+    [switch]$Yes,
+    [switch]$AllowDowngrade
 )
 
 Set-StrictMode -Version Latest
@@ -235,6 +238,7 @@ $ApothemRepo = if ($env:APOTHEM_REPO) { $env:APOTHEM_REPO } else { 'https://gith
 $ApothemRef  = if ($env:APOTHEM_REF) { $env:APOTHEM_REF } else { '' }
 $ApothemAllowUnverified = if ($env:APOTHEM_ALLOW_UNVERIFIED) { $env:APOTHEM_ALLOW_UNVERIFIED } else { '0' }
 $ApothemVerify = if ($env:APOTHEM_VERIFY) { $env:APOTHEM_VERIFY } else { 'auto' }
+$AllowDowngradeOn = $AllowDowngrade -or $env:APOTHEM_ALLOW_DOWNGRADE -eq '1'
 $Harness     = if ($env:APOTHEM_HARNESS) { $env:APOTHEM_HARNESS } else { 'claude-code' }
 $ApothemProfile = if ($env:APOTHEM_PROFILE) { $env:APOTHEM_PROFILE } else { [System.IO.Path]::Combine($HOME, '.config', 'apothem', 'profile.yaml') }
 
@@ -685,6 +689,27 @@ function Test-VerifyTagMissingKey {
 function Test-ReleaseTag {
     param([string]$Ref)
     return ($Ref -cmatch '^v[0-9]+\.[0-9]+\.[0-9]+\z')
+}
+
+# Assert-NoDowngrade - stop when $ApothemRef, a release tag, is older than
+# the release APOTHEM_HOME holds (the version its pyproject.toml declares),
+# unless -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1 is given (mirrors
+# install.sh's no_downgrade). With APOTHEM_REF unset, an older ref means the
+# remote lists no tag as new as the installed release.
+function Assert-NoDowngrade {
+    if ($AllowDowngradeOn -or -not (Test-ReleaseTag $ApothemRef) -or -not (Test-ApothemSource $ApothemHome)) { return }
+    $Installed = ''
+    try {
+        foreach ($Line in [System.IO.File]::ReadAllLines((Join-Path $ApothemHome 'pyproject.toml'))) {
+            if ($Line -cmatch '^version *= *"([0-9.]*)"') { $Installed = "v$($Matches[1])"; break }
+        }
+    } catch {
+        return
+    }
+    if (-not (Test-ReleaseTag $Installed) -or $Installed -ceq $ApothemRef) { return }
+    if ([version]$ApothemRef.Substring(1) -lt [version]$Installed.Substring(1)) {
+        Write-Fail "$ApothemRef is older than $Installed in $ApothemHome; refusing to downgrade (with APOTHEM_REF unset, $ApothemRepo lists no newer tag: possible tampering). To go back on purpose, add -AllowDowngrade or set APOTHEM_ALLOW_DOWNGRADE=1."
+    }
 }
 
 # Assert-GpgAvailable - fail unless the program `git verify-tag` runs for an
@@ -2875,6 +2900,7 @@ if (-not $Source -and ($VerifyMode -eq 'checksum' -or $VerifyMode -eq 'release')
     if (-not (Test-ReleaseTag $ApothemRef)) {
         Write-Fail "APOTHEM_VERIFY=$VerifyMode needs a vMAJOR.MINOR.PATCH release tag; got '$ApothemRef'. Pin one with APOTHEM_REF."
     }
+    Assert-NoDowngrade
     # What may happen to APOTHEM_HOME is settled before anything downloads.
     $CkMode = Get-HomeMode "the $ApothemRef archive"
     $CkName = "apothem-$ApothemRef-windows.zip"
@@ -3029,6 +3055,7 @@ if (-not $Source) {
         }
         Write-Ok "Latest release tag: $ApothemRef"
     }
+    Assert-NoDowngrade
     if ((Test-ReleaseTag $ApothemRef) -and $ApothemAllowUnverified -ne '1') { Assert-GpgAvailable }
 
     # An existing clone is fetched, its tag is checked, and only then is it

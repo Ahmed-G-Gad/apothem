@@ -214,7 +214,9 @@ that do not work on a clone do not read a repository in the current folder.
 
 `install.sh` takes the flags below, and `install.ps1` takes the same switches
 as PowerShell parameters. `install.bat` accepts the `install.sh` spelling of
-the first three rows and passes each one to `install.ps1`. A piped one-liner
+the first four rows and passes each one to the `install.ps1` beside it; it is
+for a checkout or an extracted release archive, so it stops when no
+`install.ps1` is there, and it starts PowerShell by its full path. A piped one-liner
 cannot pass a PowerShell parameter, so download `install.ps1` first to use one:
 
 ```bash title="Pass a flag (POSIX)"
@@ -231,6 +233,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 | `--clean`, `--fresh` | `-Clean`, `-Fresh` | Before the install, back up and remove the four folders in your home directory that [`apothem install`](/docs/cli-reference/install#blast-radius-preview) lists, `~/.claude` and `~/.agents` among them, whichever harness you install, then install fresh. The installer passes it to the engine as `apothem install --clean`, which asks before each removal, keeps the backup under `~/.apothem/backups` and writes your profile back. |
 | `--dry-run` | `-DryRun` | Fetch and check the release in a temporary folder and show what the install would change, without changing anything (see [Trust model](#trust-model)). |
 | `--yes` | `-Yes` | Do not ask before each removal of `--clean`. Also allows the replacements of what is at `APOTHEM_HOME` that the [Trust model](#trust-model) lists as needing `--yes`. Also installs missing Python prerequisites (`click`, `rich`) with pip without asking, as `APOTHEM_AUTO_INSTALL_DEPS=1` does. |
+| `--allow-downgrade` | `-AllowDowngrade` | Install a release older than the one already in `APOTHEM_HOME` (see [Trust model](#trust-model)). `APOTHEM_ALLOW_DOWNGRADE=1` does the same. |
 | `-h`, `--help` | none | Print the flags and the trust model, then exit. |
 
 ### Trust model
@@ -457,6 +460,18 @@ Set `APOTHEM_VERIFY` to pick the check yourself. The default is `auto`:
 | `signature` | The release tag's GPG signature, which must come from the maintainer key, and that the signed tag is the one named for the release |
 | `checksum` | The archive's SHA-256 against `SHA256SUMS` alone. Needs `APOTHEM_ALLOW_UNVERIFIED=1`, and warns before it downloads. Checksum mode does not verify the release. SHA256SUMS comes from the same release as the archive, so a match only shows the download isn't damaged; anyone who can change the release's files can change both. Use it only on a host with neither cosign nor `gpg`, and only when you accept that |
 
+The installer never moves `APOTHEM_HOME` to an older release than the one
+it holds (the version in its `pyproject.toml`). It stops before it fetches
+anything when the release it would install is older: a tag you pinned with
+`APOTHEM_REF`, or, with `APOTHEM_REF` unset, the newest tag the remote lists,
+which would be older only if newer tags were hidden from it. An older signed
+release can carry bugs that later releases fixed, so a pinned value in a
+shared environment, or a remote that hides tags, cannot roll you back. To go
+back on purpose, add `--allow-downgrade` (`-AllowDowngrade`) or set
+`APOTHEM_ALLOW_DOWNGRADE=1`. The update scripts make the same check. This
+check concerns the Apothem source tree only; `apothem rollback` restores your
+harness configuration from its backups as before.
+
 Every archive mode aborts on a digest mismatch before extracting anything.
 Early releases name the bundle `SHA256SUMS.sig`, and the installer reads that
 name when `SHA256SUMS.cosign.bundle` is absent.
@@ -470,7 +485,7 @@ prints a command that starts the engine with the current folder kept off
 
 Both scripts read the same configuration environment variables
 (`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
-`APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
+`APOTHEM_ALLOW_DOWNGRADE`, `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); see
 [Installer environment variables](/docs/how-to/installer-environment-variables)
 for the full table and

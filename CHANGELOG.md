@@ -90,6 +90,29 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   full path. `APOTHEM_PYTHON` must be a full path, or a name found the same
   way.
 
+- **The installers and updaters refuse to move to an older release.**
+  `install.sh`, `install.ps1`, `update.sh` and `update.ps1` accepted any
+  release tag the maintainer signed, so a pinned `APOTHEM_REF` left in a
+  shared environment, or a remote that hides newer tags, could roll an
+  install back to an older release with bugs that later releases fixed. They
+  now read the version of the release in `APOTHEM_HOME` and stop, before
+  fetching anything, when the release they would install is older. To go
+  back on purpose, pass `--allow-downgrade` (`-AllowDowngrade`) or set
+  `APOTHEM_ALLOW_DOWNGRADE=1`; `install.bat` passes the flag on, and the
+  update scripts now take it as their one argument. `apothem rollback`, which
+  restores harness configuration from its backups, is not affected.
+
+- **The CMD wrappers run only the PowerShell script beside them.**
+  `install.bat`, `update.bat` and `uninstall.bat` started PowerShell by its
+  bare name, which cmd.exe looks up in the current folder first, so a
+  `powershell.exe` or `powershell.bat` placed there would run instead. They
+  now start it by its full path. `install.bat` also carried a comment
+  suggesting it be downloaded alone, yet it runs the `install.ps1` beside it,
+  so in a download folder it would run whatever `install.ps1` was there. It
+  now stops when no `install.ps1` is beside it, and the docs site no longer
+  serves the `.bat` files; they ship in the checkout and the release
+  archives, next to the scripts they run.
+
 ## [1.6.0] - 2026-11-28
 
 ### Data loss in earlier releases: recover your files

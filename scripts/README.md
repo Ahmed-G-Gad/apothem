@@ -57,8 +57,8 @@ The operator-facing bootstrap, update, and uninstall ceremonies — paired acros
 
 | Script family | Purpose |
 |---------------|---------|
-| `install.sh` / `install.ps1` / `install.bat` | Bootstrap the `apothem` package and materialize harness config. Idempotent; honors `APOTHEM_HARNESS` / `APOTHEM_REF` and sibling environment overrides. The `.bat` translates the documented POSIX flags (`--clean`, `--fresh`, `--dry-run`, `--yes`) to their PowerShell parameters, then delegates to the `.ps1`. |
-| `update.sh` / `update.ps1` / `update.bat` | Update an existing install in place. Driven by environment overrides only (no CLI flags), so the `.bat` forwards its arguments verbatim. |
+| `install.sh` / `install.ps1` / `install.bat` | Bootstrap the `apothem` package and materialize harness config. Idempotent; honors `APOTHEM_HARNESS` / `APOTHEM_REF` and sibling environment overrides. Refuses a release older than the installed one unless `--allow-downgrade` / `-AllowDowngrade` or `APOTHEM_ALLOW_DOWNGRADE=1` is given. The `.bat` translates the documented POSIX flags (`--clean`, `--fresh`, `--dry-run`, `--yes`, `--allow-downgrade`) to their PowerShell parameters, then delegates to the `.ps1` beside it (it is for a checkout or a release archive, and the site does not serve it). |
+| `update.sh` / `update.ps1` / `update.bat` | Update an existing install in place. Driven by environment overrides, plus one flag, `--allow-downgrade` / `-AllowDowngrade` (or `APOTHEM_ALLOW_DOWNGRADE=1`), without which an older release than the installed one is refused; the `.bat` forwards its arguments verbatim. |
 | `uninstall.sh` / `uninstall.ps1` / `uninstall.bat` | Remove the materialized harness config (via the engine) and the `apothem` PATH shim; confirms before removal unless `--yes`. Optional `--remove-source` deletes the managed clone. The `.bat` translates these POSIX flags — plus `--harness NAME` — to their PowerShell parameters, then delegates to the `.ps1`. |
 
 Every pull request lints these scripts with the commands the Pages build runs on its served copies (`.github/workflows/installer-lint.yml`). To run the same lint locally, from the repository root:
