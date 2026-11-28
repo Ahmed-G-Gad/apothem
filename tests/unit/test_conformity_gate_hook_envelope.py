@@ -113,6 +113,23 @@ def test_advisory_findings_reach_the_model_as_additional_context(
     assert err == ""
 
 
+def test_each_finding_line_names_the_matched_text_and_its_line(
+    gate: ModuleType,
+    scope: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # A hedging finding carries the word it matched and its line; the summary
+    # names both, so the reader can find what to change.
+    content = "# Title\n\nThis is basically fine.\n"
+    _code, out, _err = _run(gate, monkeypatch, capsys, scope / "notes.md", content)
+
+    context = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+    hedging = [line for line in context.splitlines() if "[hedging_grep]" in line]
+    assert hedging, context
+    assert "basically (line 3)" in hedging[0], hedging
+
+
 def test_additional_context_is_bounded(
     gate: ModuleType,
     scope: Path,

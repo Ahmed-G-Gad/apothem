@@ -1811,10 +1811,14 @@ def _findings_summary(report: OrchestratorReport, *, strict: bool) -> str:
                 finding.get("issue")
                 or finding.get("value")
                 or finding.get("form")
+                or finding.get("match")
+                or finding.get("text")
                 or "finding"
             )
             detail = finding.get("detail") or finding.get("rule") or ""
-            entry = f"  - [{inv.grep}] {label}"
+            line = finding.get("line")
+            where = f" (line {line})" if isinstance(line, int) and line > 0 else ""
+            entry = f"  - [{inv.grep}] {label}{where}"
             if detail:
                 entry += f": {detail}"
             lines.append(entry)
