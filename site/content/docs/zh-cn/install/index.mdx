@@ -2,7 +2,7 @@
 title: "安装"
 description: "Apothem 安装概览——八条安装渠道，每条都附有其前置条件、一条可直接复制的命令和一个验证步骤：Claude Code 插件、npm 垫片、一键安装器、VS Code 系扩展、三个命令行引导扩展，以及直接引擎。"
 machineTranslated: true
-sourceHash: "17004609938c93cd"
+sourceHash: "e5cacc3397201a30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -221,6 +221,8 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 ## 5. 命令行引导（扩展宿主）
 
 **前置条件：** 其宿主命令行工具、Node.js 18+，以及 `PATH` 上的系统 Python 3.10+。
+
+> **旧版：** 这个宿主工具只从 Apothem 获得修复，不再获得新功能。其厂商已于 2026-06-18 将免费账号和个人订阅迁移到后继工具。如果你刚开始使用 Apothem，请改为安装 [Antigravity 适配器](/docs/harnesses/antigravity)；[该适配器的页面](/docs/harnesses/gemini-cli) 列出了仍保留旧工具的账号。
 
 直接从仓库将 Apothem 作为扩展安装——该命令带有确切的宿主和工具 slug：
 

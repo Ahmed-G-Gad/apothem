@@ -186,6 +186,13 @@ def _stale_claim_error(pin_path: Path, snapshot: date, max_age_days: int) -> str
     The snapshot date alone lets a pin pass while some of its claims rest on
     an older reading. A claim may be read at most ``max_age_days`` before the
     snapshot, so refreshing a snapshot also means re-reading those claims.
+
+    The limit is counted from the snapshot, not from ``today``, so a claim can
+    be up to twice ``max_age_days`` old before its pin fails. That is a
+    deliberate choice: counting from ``today`` would fail every pin that still
+    holds a claim read in early October 2026 from 2026-12-31 on, blocking every
+    pull request until all of them are re-read at once. The registry reference
+    page states the 180-day bound.
     """
     text = pin_path.read_text(encoding="utf-8")
     oldest: tuple[date, str] | None = None

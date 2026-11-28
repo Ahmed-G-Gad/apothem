@@ -286,6 +286,22 @@ each root.
 
 Claude Code applies all hook bindings in settings.json on every session start. Each adapter is verified against its own native harness — there is no privileged "reference" harness.
 
+### When a guard cannot run
+
+Apothem's hook entries leave Claude Code's `onFailure` field unset, so the
+guards fail open: when a hook cannot start, exits with an unexpected code or
+times out, the write, edit or shell command goes ahead with no guard message. A
+guard that blocked on its own failure would stop every write, edit and shell
+command in every session after Python moved, an install broke or a check timed
+out on a slow machine, until the install was repaired. Most guards answer
+through a dispatcher that returns a verdict even when a check fails, so they
+block only on a decision they reached. On Windows without Git Bash, Claude Code
+can block a failing `PreToolUse` command hook even with the field unset
+([hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)).
+To block on a failure instead, add `"onFailure": "block"` to the `PreToolUse`
+hook entries in `settings.json` (Claude Code v2.1.295 or later), and check that
+the field is still there after each update.
+
 ### Permission rule limits
 
 The settings template denies `Read(...)` on secret and cache paths such as

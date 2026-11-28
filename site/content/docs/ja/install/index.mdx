@@ -2,7 +2,7 @@
 title: "インストール"
 description: "Apothem のインストール概要 —— 8 つのインストールチャネル。それぞれに前提条件、コピーしてすぐ使える 1 つのコマンド、検証ステップがあります: Claude Code プラグイン、npm シム、ワンショットインストーラー、VS Code 系拡張機能、3 つのコマンドラインブートストラップ拡張機能、そして直接エンジン。"
 machineTranslated: true
-sourceHash: "17004609938c93cd"
+sourceHash: "e5cacc3397201a30"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -343,6 +343,8 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 ## 5. コマンドラインブートストラップ（拡張機能ホスト）
 
 **前提条件:** そのホストのコマンドラインツール、Node.js 18+、および `PATH` 上のシステム Python 3.10+。
+
+> **レガシー:** このホストツールは Apothem から修正を受け取りますが、新機能は追加されません。ベンダーは 2026-06-18 に無料アカウントと個人向けサブスクリプションを後継ツールへ移行しました。Apothem を初めて使う場合は、代わりに [Antigravity アダプター](/docs/harnesses/antigravity) をインストールしてください。旧ツールを引き続き使えるアカウントは [このアダプターのページ](/docs/harnesses/gemini-cli) に記載されています。
 
 Apothem をリポジトリから直接、拡張機能としてインストールします——コマンドには正確なホストとハーネスのスラッグが含まれています。
 

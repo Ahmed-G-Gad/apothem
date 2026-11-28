@@ -35,8 +35,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   and gets fixes, not new features. `apothem harnesses list` and
   `apothem harnesses show` say so and name Antigravity as the adapter to pick
   instead, and their JSON output carries `lifecycle` (and, for `show`,
-  `successor`). The README, the Gemini CLI page and the harness registry
-  reference say the same.
+  `successor`). The README, the Gemini CLI page, the harness registry
+  reference, the install page's extension-host section, the harness list and
+  the Gemini CLI comparison page say the same.
+
+- **The Claude Code page says the guards fail open.** A new section explains
+  that Apothem's hook entries leave `onFailure` unset, so a guard that cannot
+  start or times out lets the write, edit or shell command go ahead, why that
+  was chosen, and how to set `"onFailure": "block"` instead (Claude Code
+  v2.1.295 or later). The harness registry reference now also says that a
+  pin's dated claims are counted from its snapshot date, so a claim can be up
+  to 180 days old before the pin check fails.
 
 - **The GLM provider file records Z.ai's third endpoint.** A new
   `glm.toml` lists the OpenAI Responses base URL, `https://api.z.ai/api/v1`,

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "10910d270b929d19"
+sourceHash: "b69527b1b7d972d8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -118,6 +118,10 @@ Claude Code 也会读取项目的 `AGENTS.md`，从其[记忆页面](https://cod
 `~/.claude/agents/` 是一个由 `Claude Code` 拥有的共享根目录，`~/.claude/skills/` 和 `~/.claude/CLAUDE.md` 也是：其他受支持的工具会加载它们，因此 `Claude Code` 安装写入其中的智能体、技能和 Apothem 区块也会出现在这些工具中，安装会打印一条指出这些工具的说明。[工具注册表](/docs/reference/harness-registry)列出了每个根目录的读取者。
 
 Claude Code 在每次会话启动时应用 settings.json 中的所有钩子绑定。每个适配器都针对其自身的原生工具进行验证——不存在享有特权的“参考”工具。
+
+### 守卫无法运行时
+
+Apothem 的钩子条目不设置 Claude Code 的 `onFailure` 字段，因此守卫在失败时放行：钩子无法启动、以意外代码退出或超时时，写入、编辑或 shell 命令会照常进行，不显示守卫消息。若守卫在自身失败时拦截，那么在 Python 被移动、安装损坏或检查在慢速机器上超时之后，它会在每个会话中阻止每一次写入、编辑和 shell 命令，直到安装被修复。大多数守卫通过一个即使检查失败也会返回裁决的调度器作答，因此它们只会依据自己得出的决定进行拦截。在没有 Git Bash 的 Windows 上，即使未设置该字段，Claude Code 也可能拦截失败的 `PreToolUse` 命令钩子（[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)）。若要在失败时拦截，请在 `settings.json` 的 `PreToolUse` 钩子条目中添加 `"onFailure": "block"`（Claude Code v2.1.295 或更高版本），并在每次更新后确认该字段仍在。
 
 ### 权限规则的限制
 
