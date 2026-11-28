@@ -40,17 +40,17 @@ agent_memory_surface: "~/.hermes/memories/ (MEMORY.md + USER.md, vendor-managed)
 # What each source frontmatter key becomes in a converted cohort (see
 # tests/unit/test_conversion_losses.py for the value vocabulary). Commands land
 # as SKILL.md under .apothem/support/skills/, which skills.external_dirs lists.
-# TODO(clarify): the 2026-10-24 vendor check shows Hermes is compatible with the
-# agentskills.io standard but does not quote which SKILL.md frontmatter keys it
-# reads, so every key stays "ignored" (kept as text, not shown to be read) until
-# a vendor source names them.
+# The skills page (re-read 2026-11-28) names the SKILL.md frontmatter keys
+# Hermes reads: name, description, version, author, platforms,
+# required_environment_variables and metadata.hermes.*. Every other key is
+# kept as text and not read.
 conversion_losses:
   commands:
-    name: "ignored"
-    description: "ignored"
+    name: "native:name"
+    description: "native:description"
     argument-hint: "ignored"
     disable-model-invocation: "ignored"
     allowed-tools: "ignored"
-    version: "ignored"
+    version: "native:version"
     updated: "ignored"
     portability: "ignored"
