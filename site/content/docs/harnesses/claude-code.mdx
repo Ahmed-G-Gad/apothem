@@ -299,8 +299,9 @@ block only on a decision they reached. On Windows without Git Bash, Claude Code
 can block a failing `PreToolUse` command hook even with the field unset
 ([hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)).
 To block on a failure instead, add `"onFailure": "block"` to the `PreToolUse`
-hook entries in `settings.json` (Claude Code v2.1.295 or later), and check that
-the field is still there after each update.
+hook entries in `settings.json` (the hooks reference names the first Claude Code
+release that reads it), and check that the field is still there after each
+update.
 
 ### Permission rule limits
 

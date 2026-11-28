@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptateur d'environnement Apothem pour Claude Code (GA)."
 machineTranslated: true
-sourceHash: "b69527b1b7d972d8"
+sourceHash: "a003ee0e58cdba72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -288,7 +288,7 @@ Claude Code applique toutes les liaisons de hook de settings.json à chaque dém
 
 ### Quand un garde ne peut pas s'exécuter
 
-Les entrées de hooks d'Apothem laissent le champ `onFailure` de Claude Code non défini : les gardes échouent donc en mode ouvert. Quand un hook ne peut pas démarrer, se termine avec un code inattendu ou dépasse son délai, l'écriture, la modification ou la commande shell se poursuit sans message de garde. Un garde qui bloquerait sur sa propre défaillance arrêterait chaque écriture, modification et commande shell dans chaque session après un déplacement de Python, une installation cassée ou une vérification expirée sur une machine lente, jusqu'à la réparation de l'installation. La plupart des gardes répondent via un répartiteur qui renvoie un verdict même quand une vérification échoue : ils ne bloquent donc que sur une décision qu'ils ont prise. Sous Windows sans Git Bash, Claude Code peut bloquer un hook de commande `PreToolUse` en échec même avec le champ non défini ([référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). Pour bloquer en cas d'échec, ajoutez `"onFailure": "block"` aux entrées de hooks `PreToolUse` de `settings.json` (Claude Code v2.1.295 ou ultérieur) et vérifiez après chaque mise à jour que le champ est toujours là.
+Les entrées de hooks d'Apothem laissent le champ `onFailure` de Claude Code non défini : les gardes échouent donc en mode ouvert. Quand un hook ne peut pas démarrer, se termine avec un code inattendu ou dépasse son délai, l'écriture, la modification ou la commande shell se poursuit sans message de garde. Un garde qui bloquerait sur sa propre défaillance arrêterait chaque écriture, modification et commande shell dans chaque session après un déplacement de Python, une installation cassée ou une vérification expirée sur une machine lente, jusqu'à la réparation de l'installation. La plupart des gardes répondent via un répartiteur qui renvoie un verdict même quand une vérification échoue : ils ne bloquent donc que sur une décision qu'ils ont prise. Sous Windows sans Git Bash, Claude Code peut bloquer un hook de commande `PreToolUse` en échec même avec le champ non défini ([référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). Pour bloquer en cas d'échec, ajoutez `"onFailure": "block"` aux entrées de hooks `PreToolUse` de `settings.json` (la référence des hooks indique la première version de Claude Code qui le lit) et vérifiez après chaque mise à jour que le champ est toujours là.
 
 ### Limites des règles de permission
 

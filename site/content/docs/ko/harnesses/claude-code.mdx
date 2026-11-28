@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "b69527b1b7d972d8"
+sourceHash: "a003ee0e58cdba72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -257,7 +257,7 @@ Claude Code는 세션이 시작될 때마다 settings.json의 모든 훅 바인�
 
 ### 가드를 실행할 수 없을 때
 
-Apothem의 훅 항목은 Claude Code의 `onFailure` 필드를 설정하지 않으므로 가드는 열린 상태로 실패합니다. 훅이 시작되지 못하거나, 예상치 못한 코드로 종료되거나, 시간 제한을 넘기면 쓰기, 편집, 셸 명령은 가드 메시지 없이 진행됩니다. 자신의 실패에 차단하는 가드는 Python이 옮겨지거나, 설치가 깨지거나, 느린 컴퓨터에서 검사가 시간 제한을 넘긴 뒤 설치가 복구될 때까지 모든 세션의 모든 쓰기, 편집, 셸 명령을 멈추게 됩니다. 대부분의 가드는 검사가 실패해도 판정을 돌려주는 디스패처를 통해 응답하므로, 스스로 내린 결정에 대해서만 차단합니다. Git Bash가 없는 Windows에서는 필드를 설정하지 않아도 Claude Code가 실패한 `PreToolUse` 명령 훅을 차단할 수 있습니다([훅 참고 문서](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). 실패 시 차단하려면 `settings.json`의 `PreToolUse` 훅 항목에 `"onFailure": "block"`을 추가하고(Claude Code v2.1.295 이상), 업데이트할 때마다 필드가 남아 있는지 확인하세요.
+Apothem의 훅 항목은 Claude Code의 `onFailure` 필드를 설정하지 않으므로 가드는 열린 상태로 실패합니다. 훅이 시작되지 못하거나, 예상치 못한 코드로 종료되거나, 시간 제한을 넘기면 쓰기, 편집, 셸 명령은 가드 메시지 없이 진행됩니다. 자신의 실패에 차단하는 가드는 Python이 옮겨지거나, 설치가 깨지거나, 느린 컴퓨터에서 검사가 시간 제한을 넘긴 뒤 설치가 복구될 때까지 모든 세션의 모든 쓰기, 편집, 셸 명령을 멈추게 됩니다. 대부분의 가드는 검사가 실패해도 판정을 돌려주는 디스패처를 통해 응답하므로, 스스로 내린 결정에 대해서만 차단합니다. Git Bash가 없는 Windows에서는 필드를 설정하지 않아도 Claude Code가 실패한 `PreToolUse` 명령 훅을 차단할 수 있습니다([훅 참고 문서](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). 실패 시 차단하려면 `settings.json`의 `PreToolUse` 훅 항목에 `"onFailure": "block"`을 추가하고(이 필드를 읽는 첫 Claude Code 릴리스는 훅 참고 문서에 나와 있습니다), 업데이트할 때마다 필드가 남아 있는지 확인하세요.
 
 ### 권한 규칙의 한계
 
