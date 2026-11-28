@@ -73,7 +73,7 @@ def _installed(home: Path, version: str, *, clone: bool) -> None:
     """An earlier install of VERSION at HOME: an archive tree, or a clone."""
     (home / "src" / "apothem").mkdir(parents=True)
     (home / "src" / "apothem" / "__init__.py").write_text(
-        "# SPDX-License-Identifier: MIT\n", encoding="utf-8"
+        '"""Stand-in engine package."""\n', encoding="utf-8"
     )
     (home / "pyproject.toml").write_text(
         f'[project]\nname = "apothem"\nversion = "{version}"\n',
