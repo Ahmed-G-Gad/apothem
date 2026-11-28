@@ -2,17 +2,18 @@
 
 """Shared logger factory for the apothem hook scripts.
 
-Purpose: a single source of truth for how hook modules acquire a
-``logging.Logger``. Both ``hooks/emit_hook_context.py`` and
-``hooks/session_start_bootstrap.py`` previously instantiated their
-loggers via ``logging.getLogger(<hard-coded-name>)``, which drifted
-over time and made downstream handler configuration inconsistent.
+Purpose: a single source of truth for how hook modules acquire a logger.
+``hooks/emit_hook_context.py`` and ``hooks/session_start_bootstrap.py`` both
+call ``get_logger(__name__)``, so the call sites stay uniform and a future
+change to hook diagnostics lands in this one file.
 
-Contract: ``get_logger(name)`` returns a ``logging.Logger`` whose
-name is the caller's ``__name__``. The hook runtime configures
-handlers itself; this factory does not attach handlers, set levels,
-or alter the root logger — it only provides a uniform acquisition
-point so future structured-logging changes land in one file.
+Why it does not use the standard ``logging`` package. The PreToolUse hooks run
+before every Write, Edit and Bash call, and importing ``logging`` (which pulls in
+``traceback``, ``inspect`` and ``dataclasses``) cost about a quarter of each
+call's latency for three diagnostic lines. Nothing in the hook runtime attaches
+a handler, so ``logging`` only ever did what its last-resort handler does: write
+a warning's message to stderr and drop a debug message. This writer does exactly
+that with the standard library's ``sys`` alone.
 
 Sibling files in hooks/lib/: events.py (event-name single source of
 truth), resolve_root.py (project-root resolver), bootstrap.sh +
@@ -29,15 +30,34 @@ caller.
 
 from __future__ import annotations
 
-import logging
+import contextlib
+import sys
 
 
-def get_logger(name: str) -> logging.Logger:
-    """Return a logger named ``name``, typically the caller's ``__name__``.
+class HookLogger:
+    """A minimal logger: warnings go to stderr, debug messages are dropped.
 
-    The factory deliberately does no handler/level/formatter setup —
-    that is the hook runtime's responsibility. Centralizing the
-    acquisition point keeps the call sites uniform and makes future
-    structured-logging migrations a single-file change.
+    The two methods take the ``logging`` calling convention (a ``%`` format
+    string plus its arguments), so the call sites read as they did.
     """
-    return logging.getLogger(name)
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def warning(self, message: str, *args: object) -> None:
+        """Write *message* (``%``-formatted with *args*) as one stderr line."""
+        try:
+            text = message % args if args else message
+        except (TypeError, ValueError):
+            text = f"{message} {args!r}"
+        # A closed or detached stderr must not turn a diagnostic into a crash.
+        with contextlib.suppress(OSError, ValueError, AttributeError):
+            sys.stderr.write(text + "\n")
+
+    def debug(self, message: str, *args: object) -> None:
+        """Drop a debug message, as an unconfigured ``logging`` logger does."""
+
+
+def get_logger(name: str) -> HookLogger:
+    """Return a logger named ``name``, typically the caller's ``__name__``."""
+    return HookLogger(name)

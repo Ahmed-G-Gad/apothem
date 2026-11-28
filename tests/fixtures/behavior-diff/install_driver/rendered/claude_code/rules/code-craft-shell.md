@@ -21,7 +21,7 @@ This rule binds **M13 — Code Craft Conventions** at the **shell per-language t
 
 ## Pre-conditions
 
-Applies whenever a shell artifact matching the `pathFilter` glob list — `*.sh`, `*.bash`, `*.ps1`, `*.psm1`, `*.psd1` — is authored, modified, or reviewed. Ecosystem-internal shell stubs under `hooks/lib/bootstrap.sh` and `hooks/lib/bootstrap.ps1` (and siblings) honor this rule alongside host-project shell. The shell-execution sub-budgets at `rules/performance-discipline.md` §1.1 govern the runtime ceiling for hook bootstrap stubs and shell linters; this rule governs their static-form quality.
+Applies whenever a shell artifact matching the `pathFilter` glob list — `*.sh`, `*.bash`, `*.ps1`, `*.psm1`, `*.psd1` — is authored, modified, or reviewed. Ecosystem-internal shell stubs under `hooks/lib/` (`bootstrap.sh` and its locator siblings) honor this rule alongside host-project shell. The shell-execution sub-budgets at `rules/performance-discipline.md` §1.1 govern the runtime ceiling for hook bootstrap stubs and shell linters; this rule governs their static-form quality.
 
 ## Required behavior
 

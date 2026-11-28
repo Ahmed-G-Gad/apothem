@@ -10,12 +10,12 @@ The environment-variable strategy consults two names in order
 (``CLAUDE_PROJECT_DIR`` then ``LLM_PROJECT_DIR``), which is why
 :func:`resolve_project_root` enumerates five numbered steps below.
 
-The bootstrap stubs ``hooks/lib/bootstrap.sh`` and ``hooks/lib/bootstrap.ps1``
-do not use this cascade: they resolve only their own installed tree (the
-directory two levels above the stub), because they dot-source an interpreter
-locator and execute the dispatcher, and taking either from the opened project
+The bootstrap stub ``hooks/lib/bootstrap.sh``
+does not use this cascade: it resolves only their own installed tree (the
+directory two levels above the stub), because it dot-sources an interpreter
+locator and executes the dispatcher, and taking either from the opened project
 would run project-supplied code inside every hook. This module serves scripts
-that read project files as data. Keep the three headers in step when either
+that read project files as data. Keep the two headers in step when either
 rule changes.
 
 Two marker strategies are supported:

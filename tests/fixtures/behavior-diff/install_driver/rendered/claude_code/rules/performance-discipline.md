@@ -49,7 +49,6 @@ Hook bootstrap stubs run synchronously on the critical path between hook-fire an
 |-------|-------:|---------------------|----------|
 | Bootstrap stub — `hooks/lib/bootstrap.sh` (POSIX bash; Linux / macOS / WSL) | 500ms | stub invocation to `exec` of `dispatch.py` | `time bash hooks/lib/bootstrap.sh SessionStart </dev/null` |
 | Bootstrap stub — `hooks/lib/bootstrap.sh` (Windows Git Bash / mingw64) | 1500ms | stub invocation to `exec` of `dispatch.py` | `time bash hooks/lib/bootstrap.sh SessionStart </dev/null` |
-| Bootstrap stub — `hooks/lib/bootstrap.ps1` | 1500ms | stub invocation to dispatcher exit | `Measure-Command { pwsh -NoProfile -File hooks/lib/bootstrap.ps1 -Event SessionStart }` |
 | Interpreter locator — `find-python.{sh,ps1}` | 200ms | dot-source to first PATH probe success | included in the bootstrap-stub measurements above |
 | Shell linter — `shellcheck` over `hooks/lib/*.sh` | 5s | `shellcheck` invocation to exit | `shellcheck hooks/lib/*.sh` |
 | Shell linter — `Invoke-ScriptAnalyzer` over `hooks/lib/*.ps1` | 10s | analyzer invocation to exit | `pwsh -NoProfile -Command '$f = Invoke-ScriptAnalyzer -Path hooks/lib -Severity Error,Warning,ParseError; if ($f) { $f; exit 1 }'` |

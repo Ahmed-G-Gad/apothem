@@ -1,0 +1,4 @@
+{
+  "type": "command",
+  "command": "${STATUSLINE_PYTHON_BIN} -E -s \"<ROOT>/.apothem/support/statuslines/render.py\""
+}

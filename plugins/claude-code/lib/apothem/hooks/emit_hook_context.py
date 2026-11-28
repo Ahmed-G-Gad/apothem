@@ -126,7 +126,11 @@ _BASH_GIT_TRIGGERS: Final[tuple[str, ...]] = (
 # and inter-token whitespace is matched flexibly (one or more spaces/tabs).
 # The trigger's own trailing token is boundary-anchored too, so ``git branch``
 # still fires on ``git branch feature`` (a branch-CREATE) — the reminder's
-# intended target — as it did before.
+# intended target — as it did before. The Bash guard applies these only to a
+# statement whose command word is ``git`` and never to a heredoc body that does
+# not feed a git command (``_git_write_text``), so the words inside an
+# ``echo "... git commit ..."`` argument or a file written with a heredoc are
+# data, not a git write.
 _BASH_GIT_TRIGGER_RES: Final[tuple[re.Pattern[str], ...]] = tuple(
     re.compile(
         r"(?:^|[\s;&|(){}`])"
@@ -395,7 +399,7 @@ def should_suppress_bash_hook(
     command = tool_input.get("command")
     if not isinstance(command, str):
         return True
-    return not _command_has_git_trigger(command)
+    return not _git_write_text(command)
 
 
 def _context_basename(context_file: str) -> str:
@@ -634,6 +638,62 @@ def _command_word(tokens: list[str]) -> int:
     ):
         index += 1
     return index
+
+
+_GIT_PROGRAMS: Final[frozenset[str]] = frozenset({"git", "git.exe"})
+
+
+def _is_git_write_line(line: str) -> bool:
+    """True when a statement on *line* runs ``git`` with a git-mutation trigger.
+
+    The statement's command word (past ``VAR=value`` and wrapper prefixes) must
+    be ``git`` itself, so the words ``git commit`` inside another command's
+    argument (``echo "... git commit ..."``) are not a git write.
+    """
+    for statement in _STATEMENT_SPLIT_RE.split(line):
+        tokens = _statement_tokens(statement)
+        word = _command_word(tokens)
+        if word >= len(tokens):
+            continue
+        program = tokens[word].strip("\"'").replace("\\", "/").rsplit("/", 1)[-1]
+        if program.lower() in _GIT_PROGRAMS and _command_has_git_trigger(
+            " ".join(tokens[word:])
+        ):
+            return True
+    return False
+
+
+def _git_write_text(command: str) -> str:
+    """The part of *command* the git-write scans read; empty for no git write.
+
+    A heredoc body is data. It is kept only when its opener line is itself a git
+    write, which is how a commit message is fed in (``git commit -F - <<EOF`` or
+    ``git commit -m "$(cat <<'EOF'``); any other body (a file written with
+    ``cat > notes.txt <<EOF``) is dropped, so text inside it can neither trigger
+    the scans nor be reported by them. Returns ``""`` when no remaining line
+    runs a git write.
+    """
+    kept: list[str] = []
+    terminator: str | None = None
+    strip_tabs = False
+    keep_body = False
+    found = False
+    for line in command.split("\n"):
+        if terminator is not None:
+            if (line.lstrip("\t") if strip_tabs else line).strip() == terminator:
+                terminator = None
+            elif keep_body:
+                kept.append(line)
+            continue
+        kept.append(line)
+        is_git = _is_git_write_line(line)
+        found = found or is_git
+        match = _HEREDOC_START_RE.search(line)
+        if match:
+            terminator = match.group(3)
+            strip_tabs = match.group(1) == "-"
+            keep_body = is_git
+    return "\n".join(kept) if found else ""
 
 
 def _posix_write_operands(name: str, args: list[str]) -> list[str]:
@@ -971,7 +1031,8 @@ def guard_values(
             "primitives": ", ".join(found[:3]),
         }
     if basename == "pretooluse-bash.md":
-        findings = _git_write_findings(text) if _command_has_git_trigger(text) else []
+        git_text = _git_write_text(text)
+        findings = _git_write_findings(git_text) if git_text else []
         return {"findings": "; ".join(findings)} if findings else None
     return {}
 
