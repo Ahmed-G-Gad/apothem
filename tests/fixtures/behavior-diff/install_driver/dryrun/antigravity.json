@@ -4,7 +4,7 @@
       "capability": "agent_memory",
       "status": "discovery-pending"
     },
-    "message": "The Antigravity docs index (antigravity.google/llms.txt, retrieved 2026-10-03) lists no durable-memory surface.",
+    "message": "The Antigravity docs name no memory store; /learn saves user-approved lessons as rules or skills (antigravity.google/docs/commands/learn, retrieved 2026-11-28), and whether that counts is undecided.",
     "operation": "capability_projection",
     "outcome": "warning",
     "path": "src/apothem/harnesses/antigravity/capabilities.yml"

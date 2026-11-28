@@ -260,7 +260,8 @@ Retrieved 2026-10-03 unless marked.
 
 ## Discovery Targets
 
-- Discovery target: mcp_servers by 2026-12-31 — decide whether Apothem renders the profile's MCP inventory into `.kiro/settings/mcp.json` or keeps naming it as operator-owned.
+- MCP decision (2026-11-28): Apothem does not manage MCP servers for Kiro. It writes no entries into `.kiro/settings/mcp.json`; users keep their own MCP configuration.
+- Discovery target: mcp_servers by 2027-09-15 — re-review that decision against the vendor's MCP page.
 
 ## Recommended Postfix Rendering
 
