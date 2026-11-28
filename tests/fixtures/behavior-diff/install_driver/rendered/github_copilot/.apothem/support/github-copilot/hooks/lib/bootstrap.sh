@@ -65,11 +65,13 @@ fi
 # With the variable unset or empty, answer here, before an interpreter starts:
 # the gate would print nothing useful. Any other value goes to the gate, which
 # reads it. The payload is drained with the read builtin (no fork), so the
-# harness never writes into a closed pipe.
+# harness never writes into a closed pipe, and the answer is the empty envelope
+# dispatch.py prints for the same case (printf is a builtin too).
 if [ "$event" = "Stop" ] && [ "$#" -eq 1 ] && [ -z "${APOTHEM_SESSION_END_ENABLED:-}" ]; then
     case "$1" in
         stop.md | */stop.md | *\\stop.md)
             while IFS= read -r _line; do :; done
+            printf '{}\n'
             exit 0
             ;;
     esac

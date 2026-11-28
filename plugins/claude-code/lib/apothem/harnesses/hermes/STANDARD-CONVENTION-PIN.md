@@ -7,8 +7,10 @@
 - Snapshot date: 2026-11-28
 - Snapshot note: re-read on 2026-11-28 against the live skills and context-files pages and the `main` branch's configuration, MCP and hooks docs; every claim below still holds, the skills page now settles the two open questions on name clashes and frontmatter keys, and `hermes import-agent claude-code` now comes from the `agent-importers` plugin. Skills and context files were re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
 - Adapter source: `src/apothem/harnesses/hermes/`
-- Evidence level: vendor-repo pinned at commit
-  `1c56fed0480e67ffd56675d10862e607fb61a55b`. Hermes is a multi-platform
+- Evidence level: the live docs site and the vendor repo's `main` branch for
+  the pages re-read on 2026-11-28 (skills, context files, configuration, MCP,
+  hooks); vendor-repo pinned at commit
+  `1c56fed0480e67ffd56675d10862e607fb61a55b` for the rest. Hermes is a multi-platform
   messaging gateway. No vendor-native UI claim is made here.
   - Config: `~/.hermes/config.yaml`.
   - MCP: the top-level `mcp_servers` map. Each entry is a stdio server
@@ -90,14 +92,20 @@ Re-read 2026-11-28 from the live docs site (versionless, no commit SHA — no-im
 - <https://hermes-agent.nousresearch.com/docs/user-guide/features/skills> (skill directories, the precedence order and `skills.external_dirs`)
 - <https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files> (project context-file priority)
 
+Re-read 2026-11-28 from the vendor repo's `main` branch (no commit SHA recorded; these supersede the commit-pinned copies of the same pages below).
+
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/mcp.md> (`mcp_servers`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/hooks.md> (hooks and plugins)
+
 Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607fb61a55b`.
 
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/mcp.md> (`mcp_servers`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`; superseded by the 2026-11-28 re-read above)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/mcp.md> (`mcp_servers`; superseded by the 2026-11-28 re-read above)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/reference/slash-commands.md> (slash commands)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/skills.md> (skill directories, `skills.config`; retrieved 2026-10-02)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/hooks.md> (hooks and plugins; retrieved 2026-10-02)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md> (context-file priority; retrieved 2026-11-02)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/skills.md> (skill directories, `skills.config`; retrieved 2026-10-02; superseded by the live skills page above)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/hooks.md> (hooks and plugins; retrieved 2026-10-02; superseded by the 2026-11-28 re-read above)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md> (context-file priority; retrieved 2026-11-02; superseded by the live context-files page above)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/prompt_builder.py> (the order of the project context kinds and the `AGENTS.md` chain; retrieved 2026-11-03)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/subdirectory_hints.py> (the files a session loads from folders below its working directory; retrieved 2026-11-03)
 - <https://github.com/NousResearch/hermes-agent/releases> (Hermes Agent releases, tagged `v` and the version; live page, not commit-pinned; retrieved 2026-11-03)

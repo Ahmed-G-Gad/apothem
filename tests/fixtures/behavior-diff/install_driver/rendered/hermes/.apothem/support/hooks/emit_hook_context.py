@@ -662,7 +662,30 @@ _SHELL_LEAD_WORDS: Final[frozenset[str]] = frozenset(
     {"!", "{", "if", "then", "do", "else", "elif", "while", "until", "time"}
 )
 #: Shells whose ``-c`` script runs as commands (``eval`` runs its arguments).
-_SHELL_PROGRAMS: Final[frozenset[str]] = frozenset({"bash", "sh", "zsh", "dash", "ksh"})
+_SHELL_PROGRAMS: Final[frozenset[str]] = frozenset(
+    {"bash", "sh", "zsh", "dash", "ksh", "bash.exe", "sh.exe"}
+)
+#: PowerShell hosts whose ``-Command`` (``-c``) arguments run as a script.
+_POWERSHELL_PROGRAMS: Final[frozenset[str]] = frozenset(
+    {"pwsh", "pwsh.exe", "powershell", "powershell.exe"}
+)
+#: ``cmd`` runs the text after ``/c`` or ``/k`` as a command line.
+_CMD_PROGRAMS: Final[frozenset[str]] = frozenset({"cmd", "cmd.exe"})
+#: Commands that print their arguments: a bare ``git commit`` among them is data.
+_PRINT_PROGRAMS: Final[frozenset[str]] = frozenset({"echo", "printf", "print"})
+#: Git global options that take the next token as their value (``-C <path>``).
+_GIT_VALUE_OPTIONS: Final[frozenset[str]] = frozenset(
+    {
+        "-C",
+        "-c",
+        "--git-dir",
+        "--work-tree",
+        "--namespace",
+        "--super-prefix",
+        "--config-env",
+        "--attr-source",
+    }
+)
 #: One step of the statement splitter: a run of ordinary characters, or one
 #: character that can change the quoting or end a statement.
 _SHELL_CHUNK_RE: Final[re.Pattern[str]] = re.compile(
@@ -774,39 +797,97 @@ def _lead_command_word(tokens: list[str]) -> int:
     return index
 
 
+def _is_powershell_command_option(arg: str) -> bool:
+    """True for PowerShell's ``-c`` / ``-Command`` switch or an abbreviation of it."""
+    lowered = arg.lower().replace("/", "-", 1)
+    return lowered == "-c" or (len(lowered) >= 4 and "-command".startswith(lowered))
+
+
 def _inline_script(program: str, args: list[str]) -> str:
-    """The script ``bash -c '<script>'`` or ``eval <words>`` runs, or ``""``."""
+    """The script a shell, ``eval``, ``pwsh -c`` or ``cmd /c`` runs, or ``""``.
+
+    That is ``bash -c '<script>'``, ``eval <words>``, ``pwsh -Command <words>``
+    (also ``powershell``) and ``cmd /c <words>`` (or ``/k``).
+    """
     if program == "eval":
         return " ".join(_unquote(arg) for arg in args)
+    if program in _POWERSHELL_PROGRAMS:
+        for index, arg in enumerate(args):
+            if _is_powershell_command_option(arg):
+                return " ".join(_unquote(word) for word in args[index + 1 :])
+        return ""
+    if program in _CMD_PROGRAMS:
+        for index, arg in enumerate(args):
+            if arg.lower() in ("/c", "/k"):
+                return " ".join(_unquote(word) for word in args[index + 1 :])
+        return ""
+    if program not in _SHELL_PROGRAMS:
+        return ""
     for index, arg in enumerate(args[:-1]):
         if arg.startswith("-") and not arg.startswith("--") and "c" in arg:
             return _unquote(args[index + 1])
     return ""
 
 
+def _git_subcommand_text(tokens: list[str]) -> str:
+    """``git`` and its words from the subcommand on, past git's global options.
+
+    ``git -C repo commit``, ``git -c user.name=x commit`` and
+    ``git --no-pager commit`` all read as ``git commit ...`` so the trigger
+    matches the subcommand however the global options are written.
+    """
+    index = 1
+    while index < len(tokens) and tokens[index].startswith("-"):
+        if tokens[index] == "--":
+            index += 1
+            break
+        index += 2 if tokens[index] in _GIT_VALUE_OPTIONS else 1
+    return " ".join(["git", *tokens[index:]])
+
+
+def _statement_git_writes(tokens: list[str], depth: int) -> list[list[str]]:
+    """The git-write token lists one statement's *tokens* hold.
+
+    The scan starts at the statement's command word, past reserved words
+    (``if`` ``then`` ``do`` ``!`` ``{``), wrapper prefixes and ``VAR=value``
+    assignments, and reads each unquoted word up to the first ``git``. So a
+    command that runs another command (``xargs``, ``timeout 60``,
+    ``env -C repo``, ``nice``, ``wsl``, ``ssh host``) still reveals the git
+    write it runs. The script a shell ``-c``, ``eval``, ``pwsh -Command`` or
+    ``cmd /c`` runs is read the same way, to two levels. A quoted word is data,
+    and so is every word of ``echo`` or ``printf``, so ``echo "... git commit
+    ..."`` is not a git write.
+    """
+    word = _lead_command_word(tokens)
+    if word >= len(tokens) or _program_name(tokens[word]) in _PRINT_PROGRAMS:
+        return []
+    for index in range(word, len(tokens)):
+        token = tokens[index]
+        if token[:1] in ("'", '"'):
+            continue
+        program = _program_name(token)
+        if program in _GIT_PROGRAMS:
+            if _command_has_git_trigger(_git_subcommand_text(tokens[index:])):
+                return [tokens[index:]]
+            return []
+        if depth < 2:
+            script = _inline_script(program, tokens[index + 1 :])
+            if script:
+                return _git_write_statements(script, depth + 1)
+    return []
+
+
 def _git_write_statements(text: str, depth: int = 0) -> list[list[str]]:
     """The tokens, from ``git`` on, of every git-write statement in *text*.
 
-    The statement's command word, past reserved words (``if`` ``then`` ``do``
-    ``!`` ``{``), wrapper prefixes and ``VAR=value`` assignments, must be
-    ``git`` itself, so the words ``git commit`` inside another command's
-    argument (``echo "... git commit ..."``) are not a git write. The script a
-    ``bash -c`` or ``eval`` runs is read the same way.
+    Each statement is read by ``_statement_git_writes``, so the words
+    ``git commit`` inside another command's quoted argument
+    (``echo "... git commit ..."``) are not a git write, while a git write a
+    wrapper command or an inline script runs is.
     """
     found: list[list[str]] = []
     for statement in _shell_statements(text):
-        tokens = _statement_tokens(statement)
-        word = _lead_command_word(tokens)
-        if word >= len(tokens):
-            continue
-        program = _program_name(tokens[word])
-        if program in _GIT_PROGRAMS:
-            if _command_has_git_trigger(" ".join(tokens[word:])):
-                found.append(tokens[word:])
-        elif depth < 2 and (program == "eval" or program in _SHELL_PROGRAMS):
-            script = _inline_script(program, tokens[word + 1 :])
-            if script:
-                found.extend(_git_write_statements(script, depth + 1))
+        found.extend(_statement_git_writes(_statement_tokens(statement), depth))
     return found
 
 

@@ -88,7 +88,10 @@ def _emit_failure(event_name: str, message: str) -> None:
 
         _rich(event_name, message)
         return
-    except Exception:  # noqa: BLE001, RUF100 - outermost dispatcher boundary; falls back to JSON envelope below (BLE001 is the validator's required intent-marker; RUF100 self-suppresses because ruff's BLE family is not active)
+    # Outermost dispatcher boundary: falls back to the JSON envelope below.
+    # BLE001 is the ecosystem validator's required intent marker; RUF100
+    # suppresses itself because ruff's BLE family is not active.
+    except Exception:  # noqa: BLE001, RUF100 - outermost dispatcher boundary
         pass
     import json as _json
 
@@ -307,8 +310,9 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
     ``hookSpecificOutput.additionalContext`` for the model (default) or
     ``hookSpecificOutput.permissionDecision: "deny"`` with the findings as the
     reason (strict opt-in); a clean question gets an empty envelope. Its own
-    ``main`` swallows every exception and emits an allow envelope, so a validator bug never blocks the operator's question. ``quiet``
-    suppresses no output here: a block decision must always reach the harness.
+    ``main`` swallows every exception and emits an allow envelope, so a
+    validator bug never blocks the operator's question. ``quiet`` suppresses no
+    output here: a block decision must always reach the harness.
     """
     import askuserquestion_validator as aqv
 
@@ -316,7 +320,7 @@ def _run_askuserquestion_guard(quiet: bool) -> None:
 
 
 def _is_proactive_compaction_route(context_file: str) -> bool:
-    """Return True when the message basename selects the proactive-compaction tracker."""
+    """Return True when the message basename selects the compaction tracker."""
     return _route_matches(context_file, _PROACTIVE_COMPACTION_MESSAGE_BASENAME)
 
 
