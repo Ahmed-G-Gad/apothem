@@ -105,6 +105,12 @@ versiones instaladas y quieres una concreta. El intérprete que indiques sigue
 teniendo que superar la comprobación de Python 3.10+; cuando no la supera, el
 shim recurre a `python3`, `python` y después `py -3`.
 
+El shim busca `python3`, `python` y `py` solo en las entradas de `PATH` que
+son rutas completas, nunca en la carpeta actual, e inicia el que encuentra por
+su ruta completa, así que un programa con ese nombre en un proyecto desde el
+que lo ejecutas nunca se inicia. `APOTHEM_PYTHON` debe ser una ruta completa,
+o un nombre que se encuentre de la misma forma.
+
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
 ```
@@ -217,10 +223,12 @@ actual.
 ### Opciones del instalador
 
 `install.sh` acepta las opciones siguientes, e `install.ps1` acepta los mismos
-interruptores como parámetros de PowerShell. `install.bat` acepta la forma de
-`install.sh` de las tres primeras filas y pasa cada una a `install.ps1`. Un comando
-de una línea canalizado no puede pasar un parámetro de PowerShell, así que descarga
-primero `install.ps1` para usar uno:
+modificadores como parámetros de PowerShell. `install.bat` acepta la grafía de
+`install.sh` de las cuatro primeras filas y pasa cada una al `install.ps1` que
+tiene al lado; es para un checkout o un archivo de versión extraído, así que se
+detiene cuando no hay ningún `install.ps1` allí, e inicia PowerShell por su
+ruta completa. Un comando de una línea canalizado no puede pasar un parámetro
+de PowerShell, así que descarga primero `install.ps1` para usar uno:
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -470,6 +478,11 @@ Establece `APOTHEM_VERIFY` para elegir tú mismo la comprobación. El valor pred
 | `signature` | La firma GPG de la etiqueta de lanzamiento, que debe proceder de la clave del mantenedor, y que la etiqueta firmada es la que lleva el nombre del lanzamiento |
 | `checksum` | Solo el SHA-256 del archivo comprimido frente a `SHA256SUMS`. Necesita `APOTHEM_ALLOW_UNVERIFIED=1` y advierte antes de descargar. El modo de suma de comprobación no verifica el lanzamiento. SHA256SUMS procede del mismo lanzamiento que el archivo comprimido, así que una coincidencia solo muestra que la descarga no está dañada; quien pueda cambiar los archivos del lanzamiento puede cambiar ambos. Úsalo solo en un equipo sin cosign ni `gpg`, y solo cuando lo aceptes |
 
+El instalador y los scripts de actualización nunca llevan `APOTHEM_HOME` a una
+versión anterior a la que contiene, salvo que lo pidas; consulta [Pasar a una
+versión
+anterior](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
 Cada modo de archivo comprimido aborta ante una discrepancia del digest antes de
 extraer nada. Los primeros lanzamientos llaman al bundle `SHA256SUMS.sig`, y el
 instalador lee ese nombre cuando falta `SHA256SUMS.cosign.bundle`.
@@ -484,6 +497,7 @@ copia ese comando del banner.
 
 Ambos scripts leen las mismas variables de entorno de configuración
 (`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
+`APOTHEM_ALLOW_DOWNGRADE`,
 `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); consulta
 [Variables de entorno del instalador](/docs/how-to/installer-environment-variables)

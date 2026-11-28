@@ -231,6 +231,14 @@ perintah itu mengembalikan harness ke keadaan sebelum instalasi yang tercatat,
 dari cadangan yang dibuat instalasi tersebut, dan tidak memindahkan pohon
 sumber ke rilis lain.
 
+Tanpa `APOTHEM_REF`, tag yang dibandingkan adalah tag terbaru yang dicantumkan
+remote, jadi penolakan saat itu berarti remote tidak mencantumkan tag yang
+sebaru milik Anda, yang akan terjadi pada remote yang menyembunyikan tag yang
+lebih baru. Rilis bertanda tangan yang lebih lama bisa membawa bug yang sudah
+diperbaiki rilis berikutnya, sehingga baik `APOTHEM_REF` yang tertinggal
+tersemat di lingkungan bersama maupun remote semacam itu tidak dapat memundurkan
+Anda tanpa flag tersebut.
+
 ## Model kepercayaan
 
 Tanpa `APOTHEM_REF` yang disetel, pemasang me-resolve rilis terbaru dan

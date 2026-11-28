@@ -173,11 +173,14 @@ jobs:
             echo "Badge artifact unavailable; site ships without badges/." >&2
           fi
 
+      # The .bat wrappers run the .ps1 beside them, so they ship in the
+      # checkout and the release archives only: a .bat downloaded alone
+      # would run whatever install.ps1 sits in the download folder.
       - name: Sync canonical install scripts into site/dist/
         run: |
           set -euo pipefail
           for name in install update uninstall; do
-            for ext in sh ps1 bat; do
+            for ext in sh ps1; do
               [ -f "scripts/installer/${name}.${ext}" ] \
                 && cp "scripts/installer/${name}.${ext}" "site/dist/${name}.${ext}" \
                 || true

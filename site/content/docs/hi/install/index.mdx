@@ -99,6 +99,11 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 जाँच पास करनी होती है; जब वह पास नहीं करता, तो शिम `python3`, `python`, फिर
 `py -3` पर लौट जाता है।
 
+शिम `python3`, `python` और `py` को केवल `PATH` की पूरे पाथ वाली प्रविष्टियों
+में खोजता है, वर्तमान फ़ोल्डर में कभी नहीं, और जो मिलता है उसे उसके पूरे पाथ से
+शुरू करता है, इसलिए जिस प्रोजेक्ट से आप इसे चलाते हैं उसमें उस नाम का प्रोग्राम कभी
+शुरू नहीं होता। `APOTHEM_PYTHON` पूरा पाथ होना चाहिए, या ऐसा नाम जो इसी तरह मिले।
+
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
 ```
@@ -217,9 +222,11 @@ Windows रूप में, `;` से जोड़कर मिलते ह�
 ### इंस्टॉलर फ़्लैग
 
 `install.sh` नीचे दिए फ़्लैग लेता है, और `install.ps1` वही स्विच PowerShell
-पैरामीटर के रूप में लेता है। `install.bat` पहली तीन पंक्तियों की `install.sh`
-वाली वर्तनी स्वीकार करता है और हर एक को `install.ps1` तक पहुँचाता है। पाइप से
-चलाई गई एक-पंक्ति कमांड PowerShell पैरामीटर नहीं दे सकती, इसलिए किसी को
+पैरामीटर के रूप में लेता है। `install.bat` पहली चार पंक्तियों की `install.sh`
+वाली वर्तनी स्वीकार करता है और हर एक को अपने बगल वाले `install.ps1` को देता है;
+यह किसी चेकआउट या निकाले गए रिलीज़ आर्काइव के लिए है, इसलिए वहाँ कोई
+`install.ps1` न हो तो रुक जाता है, और PowerShell को उसके पूरे पाथ से शुरू करता है।
+पाइप किया गया एक-पंक्ति कमांड PowerShell पैरामीटर नहीं दे सकता, इसलिए किसी को
 इस्तेमाल करने के लिए पहले `install.ps1` डाउनलोड करें:
 
 ```bash title="Pass a flag (POSIX)"
@@ -468,6 +475,10 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 | `signature` | रिलीज़ टैग का GPG हस्ताक्षर, जो मेंटेनर कुंजी से आना चाहिए, और यह कि हस्ताक्षरित टैग वही है जिसका नाम उस रिलीज़ के लिए है |
 | `checksum` | केवल `SHA256SUMS` के विरुद्ध आर्काइव का SHA-256। `APOTHEM_ALLOW_UNVERIFIED=1` आवश्यक है, और डाउनलोड से पहले चेतावनी देता है। checksum मोड रिलीज़ को सत्यापित नहीं करता। SHA256SUMS आर्काइव वाली उसी रिलीज़ से आता है, इसलिए मेल केवल यह दिखाता है कि डाउनलोड क्षतिग्रस्त नहीं है; जो कोई भी रिलीज़ की फ़ाइलें बदल सकता है, वह दोनों बदल सकता है। इसका उपयोग केवल ऐसे होस्ट पर करें जिस पर न cosign हो न `gpg`, और केवल तब जब आप यह स्वीकार करते हों |
 
+इंस्टॉलर और अपडेट स्क्रिप्ट `APOTHEM_HOME` को कभी भी उसमें मौजूद रिलीज़ से
+पुरानी रिलीज़ पर नहीं ले जाते, जब तक आप ख़ुद न कहें; देखें [पुरानी रिलीज़ पर
+जाना](/docs/how-to/installer-environment-variables#moving-to-an-older-release)।
+
 हर आर्काइव मोड कुछ भी निकालने से पहले डाइजेस्ट बेमेल होने पर निरस्त कर देता है।
 शुरुआती रिलीज़ बंडल का नाम `SHA256SUMS.sig` रखती हैं, और जब
 `SHA256SUMS.cosign.bundle` अनुपस्थित हो तो इंस्टॉलर वह नाम पढ़ता है।
@@ -481,6 +492,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 
 दोनों स्क्रिप्ट एक ही कॉन्फ़िगरेशन पर्यावरण चर पढ़ती हैं (`APOTHEM_HOME`,
 `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
+`APOTHEM_ALLOW_DOWNGRADE`,
 `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
 `APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); पूर्ण तालिका
 के लिए

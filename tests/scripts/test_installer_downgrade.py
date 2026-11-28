@@ -202,6 +202,7 @@ def _run_ps1(
             _ps1_function(script, "Test-ReleaseTag"),
             _ps1_function(script, "Assert-NoDowngrade"),
             "$ApothemHome = $env:DG_HOME",
+            "$ApothemRepo = 'https://example.invalid/apothem'",
             "$AllowDowngrade = $env:DG_SWITCH -eq '1'",
             "Assert-NoDowngrade $env:DG_REF",
             "'passed'",

@@ -235,6 +235,14 @@ un harness al estado previo a una instalación registrada, a partir de la copia
 de seguridad que esa instalación guardó, y no cambia el árbol de código a otra
 versión.
 
+Con `APOTHEM_REF` sin definir, la etiqueta que comparan es la más reciente que
+lista el remoto, así que un rechazo significa entonces que el remoto no lista
+ninguna etiqueta tan reciente como la tuya, lo que causaría un remoto que oculta
+etiquetas más nuevas. Una versión firmada más antigua puede traer errores que
+versiones posteriores corrigieron, así que ni un `APOTHEM_REF` que quedó fijado
+en un entorno compartido ni un remoto así pueden hacerte retroceder sin la
+opción.
+
 ## Modelo de confianza
 
 Sin `APOTHEM_REF` definido, el instalador resuelve el lanzamiento más reciente y

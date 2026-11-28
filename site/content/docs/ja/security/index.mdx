@@ -2,7 +2,7 @@
 title: "セキュリティ"
 description: "Apothem のセキュリティ姿勢 — OpenSSF Scorecard 目標、脆弱性報告、堅牢化の表面。"
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -68,15 +68,22 @@ prune` と自動のバックアップ保持は、そのリンクの先にある�
 
 ## リリースを検証する
 
-リリースのすべてのアセットを空のディレクトリにダウンロードしてから、署名とビルド来歴をチェックします。
-`vX.Y.Z` と `X.Y.Z` は、ダウンロードしたリリースに置き換えてください。
+リリースのすべてのアセットを空のディレクトリーにダウンロードし、リリース
+タグ、署名、ビルドの来歴を確認します。`vX.Y.Z` と `X.Y.Z` は、ダウンロード
+しようとしたリリースに置き換えてください。先に `SECURITY.md` に示すとおり
+メンテナーの署名鍵をインポートし、そのフィンガープリントが
+`5C8998F9F241720445D3F28B70396FED9C634163` であることを確認します。
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -85,12 +92,41 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` は `Verified OK` を出力し、`slsa-verifier` は `PASSED: SLSA
-verification passed` を出力します。
-その他のアセットについては、それぞれの `<asset>.cosign.bundle` を使って `cosign` コマンドを繰り返します（以前のリリースでは、プラットフォームアーカイブと `SHA256SUMS` のバンドルの名前は `<asset>.sig` です）。
-darwin と linux のアーカイブは 2 つの名前を持つ同一のバイト列であるため、`SHA256SUMS` には 1 つのダイジェストが 2 回記載されます。
-クローンからは、`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-が 3 つのチェックを 1 回で実行します：`SHA256SUMS` マニフェスト、すべての cosign バンドル、そして wheel、sdist、`apothem.vsix`、署名付き SBOM の SLSA 来歴です。ツール（`cosign`、`slsa-verifier`）またはファイル（`SHA256SUMS`）が欠けているチェックはスキップされ、最後の行が実行されたチェックとスキップされたチェックを示します。リリースが検証されたことを意味するのは `chain OK (3 of 3 layers verified: ...)` だけであり、`partial check` で始まる行はそうではありません。`--require-all`（`verify-provenance.ps1` では `-RequireAll`）を指定すると部分的なチェックは 1 で終了し、指定しないと部分的なチェックは 0 で終了します。
+`git verify-tag --raw` は、最後のフィールドがメンテナー鍵のフィンガー
+プリントである `VALIDSIG` 行を出力します。ほかの鍵による署名は、キーリングが
+信頼している鍵のものであっても数えません。`<commit>` の代わりに
+`git rev-parse` が出力するコミットを入れます。`cosign` は `Verified OK` を、
+`slsa-verifier` は `PASSED: SLSA verification passed` を出力します。ほかの
+アセットについても、それぞれの `<asset>.cosign.bundle` で `cosign` コマンドを
+繰り返します（以前のリリースでは、プラットフォームアーカイブと `SHA256SUMS`
+のバンドル名は `<asset>.sig` です）。darwin と linux のアーカイブは同じバイト
+列に二つの名前を付けたものなので、`SHA256SUMS` には同じダイジェストが二回
+並びます。
+
+cosign と SLSA の確認だけでは、メンテナーがこれらのファイルをリリースした
+ことは示せません。リリースワークフローはリポジトリーにプッシュされたどの
+タグのファイルにも署名するため、メンテナーが一度も署名していないタグでも、
+有効な cosign バンドルと SLSA の来歴が得られます。タグに対するメンテナーの
+署名と、各バンドルをその署名済みタグが指すコミットに結び付ける
+`--certificate-github-workflow-sha` が、この隙間を埋めます。
+
+クローンから
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+を実行すると、四つの確認を一度に行います。タグに対するメンテナーの署名
+（タグだけを取得します。`--git-repo` を使うと代わりにローカルのクローンを
+参照します）、署名済みタグのコミットに結び付けた各 cosign バンドル、
+`SHA256SUMS` マニフェスト、そして wheel、sdist、`apothem.vsix`、署名済み SBOM
+の SLSA の来歴です。マニフェストは cosign がその署名を確認した後にだけ確認し、
+開くのはリリース自身のアーカイブ名だけで、マニフェストに書かれたパスは決して
+開きません。ツール（`git`、`cosign`、`slsa-verifier`）やファイル
+（`SHA256SUMS`）がない確認は飛ばし、最後の行で実行した確認と飛ばした確認を
+示します。`chain OK (4 of 4 layers verified: ...)` だけがリリースの検証済みを
+意味し、`partial check` で始まる行はそうではありません。`--require-all`
+（`verify-provenance.ps1` では `-RequireAll`）を付けると部分的な確認は終了
+コード 1 で終わり、実行には `--tag`（`-Tag`）が必要です。付けない場合、
+スクリプトは wheel のファイル名からタグを読みますが、それはファイルがどの
+リリースだと名乗っているかを示すだけです。`--require-all` を付けなければ、
+部分的な確認は終了コード 0 で終わります。
 
 検証に意味があるかどうかは、次の 2 つの点で決まります。
 

@@ -214,6 +214,12 @@ it returns a harness to the state it was in before a recorded install, from
 the backup that install captured, and does not move the source tree to
 another release.
 
+With `APOTHEM_REF` unset, the tag they compare is the newest one the remote
+lists, so a refusal then means the remote lists no tag as new as yours, which
+a remote that hides newer tags would cause. An older signed release can carry
+bugs that later releases fixed, so neither an `APOTHEM_REF` left pinned in a
+shared environment nor such a remote can move you back without the flag.
+
 ## Trust model
 
 With no `APOTHEM_REF` set, the installer resolves the latest release and

@@ -7,7 +7,8 @@ rem arguments, -AllowDowngrade among them, pass through to update.ps1, which
 rem ignores all but -AllowDowngrade with a warning. The loop below is
 rem install.bat's parse loop, so an argument that holds a cmd special
 rem character (an ampersand, caret or percent sign) is read as install.bat
-rem reads it.
+rem reads it. PowerShell is started by its full path: cmd.exe looks in the
+rem current folder before PATH.
 setlocal
 set "HERE=%~dp0"
 set "ARGS="
@@ -19,5 +20,5 @@ set "ARGS=%ARGS% %OUT%"
 shift
 goto parse
 :run
-powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%update.ps1"%ARGS%
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%HERE%update.ps1"%ARGS%
 exit /b %ERRORLEVEL%

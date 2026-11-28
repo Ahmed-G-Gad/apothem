@@ -12,42 +12,34 @@
 #           exits 2. POSIX sh only: the `curl … | sh` one-liner runs under
 #           dash/ash on Debian/Ubuntu/Alpine.
 #
-# Trust model (tag-pinned, verified by default): the Trust model paragraph
-#   and the Overrides of --help below, not repeated here. APOTHEM_VERIFY
-#   (see Environment) picks the path. "release" (cosign on PATH) needs git,
-#   gpg and cosign; cosign itself checks the run's commit
-#   (--certificate-github-workflow-sha), and the installer never reads the
-#   certificate. "signature" (no cosign, or APOTHEM_HOME already a git
-#   clone) clones or fetches, then runs `git verify-tag`; it needs git and
-#   gpg. Either way the tag's signer must be MAINTAINER_FINGERPRINT, as
-#   SECURITY.md publishes it: a key the local keyring trusts is not enough.
-#   A signed git tag names its commit by SHA-1; the release path adds the
-#   SHA-256 checks. New source is built and checked beside APOTHEM_HOME and
-#   swapped in only when every check passed. APOTHEM_SOURCE (a local
-#   checkout) fetches and verifies nothing.
+# Trust model: the Trust model and Overrides of --help below. "release"
+#   (cosign on PATH) needs git, gpg and cosign; cosign itself checks the
+#   run's commit (--certificate-github-workflow-sha). "signature" clones or
+#   fetches, then runs `git verify-tag` (git and gpg). Either way the tag's
+#   signer must be MAINTAINER_FINGERPRINT, as SECURITY.md publishes it. New
+#   source is built beside APOTHEM_HOME and swapped in only once every check
+#   passed; a release older than the installed one is refused
+#   (refuse_downgrade). APOTHEM_SOURCE (a local checkout) verifies nothing.
 #
-# What happens to APOTHEM_HOME when the install replaces it: the
-# APOTHEM_HOME paragraph of --help below. An existing clone is checked
-# before it is fetched or replaced (check_clone_setup), in a dry run too,
-# and git runs on it through cgit; a forced kill can leave folders the next
-# install reports (check_leftovers); one run at a time holds the lock
-# (take_lock).
+# APOTHEM_HOME: see --help. An existing clone is checked before it is
+# fetched or replaced (check_clone_setup), dry run too; git runs on it
+# through cgit; a forced kill leaves folders the next install reports
+# (check_leftovers); one run at a time holds the lock (take_lock).
 #
-# Usage:
-#     curl -fsSL https://apothem.ahmedgad.com/install.sh | sh   # latest release
-#     APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/install.sh  # pinned
-#     sh scripts/installer/install.sh   # from a cloned checkout
-#   To read the script first (the one-liner trusts it on first use; the
-#   source it fetches is verified either way): curl -fsSL -o install.sh
-#   https://apothem.ahmedgad.com/install.sh, read it, then sh install.sh.
+# Usage: curl -fsSL https://apothem.ahmedgad.com/install.sh | sh (latest
+#   release), APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh (pinned), or
+#   sh scripts/installer/install.sh in a checkout. To read the script
+#   first, download it with curl -fsSL -o install.sh, then sh install.sh.
+#   Flags: see --help below.
 #
-# Flags (--clean/--fresh, --dry-run, --yes, --allow-downgrade): see --help.
-#
-# Environment (the Overrides in --help and the installer environment
-# variables page describe each): APOTHEM_SOURCE, APOTHEM_HOME, APOTHEM_REPO,
-# APOTHEM_REF, APOTHEM_ALLOW_UNVERIFIED, APOTHEM_ALLOW_DOWNGRADE,
-# APOTHEM_VERIFY, APOTHEM_RELEASE_BASE, APOTHEM_HARNESS, APOTHEM_PROFILE,
-# APOTHEM_SKIP_VERIFY, APOTHEM_AUTO_INSTALL_DEPS.
+# Environment (defaults below): APOTHEM_HOME (source tree, $HOME/.apothem),
+#   APOTHEM_REPO (git remote), APOTHEM_REF (unset = the latest release tag),
+#   APOTHEM_ALLOW_UNVERIFIED and APOTHEM_VERIFY (see --help),
+#   APOTHEM_ALLOW_DOWNGRADE ("1": as --allow-downgrade), APOTHEM_RELEASE_BASE
+#   (archive download base), APOTHEM_SOURCE (a local checkout; no checks),
+#   APOTHEM_HARNESS (default claude-code), APOTHEM_PROFILE,
+#   APOTHEM_SKIP_VERIFY ("1": skip the post-install verify),
+#   APOTHEM_AUTO_INSTALL_DEPS ("1": pip-install a missing click or rich).
 
 set -eu
 
@@ -568,7 +560,7 @@ refuse_downgrade() {
         for (i = 1; i < 4; i++) {p = x[i] ""; q = y[i] ""; sub(/^0+/, "", p); sub(/^0+/, "", q)
             d = length(p) - length(q); if (p != q) exit (d ? d > 0 : p > q)}; exit 1}' \
         || return 0
-    die "${1} is older than Apothem ${_rd_have}, which ${APOTHEM_HOME} holds. To install the older release, re-run with --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1."
+    die "${1} is older than Apothem ${_rd_have}, which ${APOTHEM_HOME} holds; refusing to downgrade (with APOTHEM_REF unset, ${APOTHEM_REPO} lists no newer tag: possible tampering). To go back on purpose, re-run with --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1."
 }
 
 # require_gpg — die unless the program `git verify-tag` runs for an OpenPGP

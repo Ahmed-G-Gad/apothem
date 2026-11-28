@@ -2,7 +2,7 @@
 title: "Безопасность"
 description: "Позиция безопасности Apothem — целевой показатель OpenSSF Scorecard, сообщение об уязвимостях, поверхности усиления защиты."
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -122,15 +122,22 @@ prune` и автоматическое хранение резервных ко�
 
 ## Проверка релиза
 
-Скачайте все ресурсы релиза в пустой каталог, затем проверьте подписи и
-происхождение сборки. Замените `vX.Y.Z` и `X.Y.Z` на скачанный релиз.
+Скачайте все файлы выпуска в пустой каталог, затем проверьте тег выпуска,
+подписи и происхождение сборки. Замените `vX.Y.Z` и `X.Y.Z` на выпуск, который
+вы собирались скачать. Сначала импортируйте ключ подписи сопровождающего, как
+показано в `SECURITY.md`, и проверьте, что его отпечаток —
+`5C8998F9F241720445D3F28B70396FED9C634163`.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -139,22 +146,41 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` печатает `Verified OK`, а `slsa-verifier` печатает `PASSED: SLSA
-verification passed`. Повторите команду `cosign` для любого другого ресурса с
-его `<asset>.cosign.bundle` (в более ранних релизах бандлы платформенных
-архивов и `SHA256SUMS` называются `<asset>.sig`). Архивы darwin и linux — это
-одни и те же байты под двумя именами, поэтому `SHA256SUMS` перечисляет один
-дайджест дважды. Из клона
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-выполняет три проверки за один проход: манифест `SHA256SUMS`, каждый бандл
-cosign и происхождение SLSA для wheel, sdist, `apothem.vsix` и подписанного
-SBOM. Он пропускает проверку, для которой отсутствует инструмент (`cosign`,
-`slsa-verifier`) или файл (`SHA256SUMS`), а его последняя строка называет
-выполненные и пропущенные проверки. Только
-`chain OK (3 of 3 layers verified: ...)` означает, что релиз проверен; строка,
+`git verify-tag --raw` выводит строку `VALIDSIG`, последнее поле которой —
+отпечаток ключа сопровождающего; подпись любым другим ключом не засчитывается,
+даже ключом, которому доверяет ваша связка ключей. Подставьте коммит, который
+выводит `git rev-parse`, вместо `<commit>`. `cosign` выводит `Verified OK`, а
+`slsa-verifier` — `PASSED: SLSA verification passed`. Повторите команду
+`cosign` для любого другого файла с его `<asset>.cosign.bundle` (в ранних
+выпусках пакеты архивов платформ и `SHA256SUMS` называются `<asset>.sig`).
+Архивы darwin и linux — одни и те же байты под двумя именами, поэтому
+`SHA256SUMS` перечисляет один хеш дважды.
+
+Одни проверки cosign и SLSA не показывают, что эти файлы выпустил
+сопровождающий. Процесс выпуска подписывает файлы любого тега, отправленного в
+репозиторий, поэтому тег, который сопровождающий никогда не подписывал, тоже
+получает действительные пакеты cosign и происхождение SLSA. Подпись
+сопровождающего на теге и `--certificate-github-workflow-sha`, привязывающий
+каждый пакет к коммиту, который называет этот подписанный тег, закрывают этот
+пробел.
+
+Из клона
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+выполняет четыре проверки за один проход: подпись сопровождающего на теге (он
+загружает только тег; `--git-repo` направляет его вместо этого к локальному
+клону), каждый пакет cosign, привязанный к коммиту подписанного тега, манифест
+`SHA256SUMS` и происхождение SLSA для wheel, sdist, `apothem.vsix` и
+подписанного SBOM. Манифест он проверяет только после того, как cosign проверил
+его подпись, и открывает только собственные имена архивов выпуска, никогда —
+путь, названный в манифесте. Он пропускает проверку, для которой нет
+инструмента (`git`, `cosign`, `slsa-verifier`) или файла (`SHA256SUMS`), а его
+последняя строка называет выполненные и пропущенные проверки. Только
+`chain OK (4 of 4 layers verified: ...)` означает, что выпуск проверен; строка,
 начинающаяся с `partial check`, этого не означает. С `--require-all`
 (`-RequireAll` для `verify-provenance.ps1`) частичная проверка завершается с
-кодом 1; без него частичная проверка завершается с кодом 0.
+кодом 1, а запуску нужен `--tag` (`-Tag`): без него скрипт читает тег из имени
+файла wheel, которое лишь говорит, каким выпуском файлы себя называют. Без
+`--require-all` частичная проверка завершается с кодом 0.
 
 От двух деталей зависит, имеет ли проверка какой-либо смысл:
 

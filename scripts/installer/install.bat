@@ -1,16 +1,26 @@
 @echo off
 rem SPDX-License-Identifier: MIT
-:: Network install: curl -fsSL https://apothem.ahmedgad.com/install.bat -o install.bat ^&^& install.bat
+rem
+rem Runs the install.ps1 beside this file, so it is for a checkout or an
+rem extracted release archive only; it is not a network installer. To
+rem install over the network, use the install.ps1 one-liner from the docs.
+rem PowerShell is started by its full path: cmd.exe looks in the current
+rem folder before PATH, so a bare `powershell` could run a powershell.exe or
+rem powershell.bat placed there.
 rem
 rem POSIX->PowerShell flag translation: the documented POSIX installer flags
 rem (--clean, --fresh, --dry-run, --yes, --allow-downgrade) are mapped to
-rem install.ps1's PowerShell
-rem parameters so a CMD user gets the same flag UX as the .sh / .ps1 siblings.
-rem Already-PowerShell-style tokens (-Clean, -Yes, ...) and any other argument
-rem pass through verbatim, matching install.ps1's own handling. %~dp0 is captured
-rem before the loop because `shift` also rewrites %0.
+rem install.ps1's PowerShell parameters so a CMD user gets the same flag UX
+rem as the .sh / .ps1 siblings. Already-PowerShell-style tokens (-Clean,
+rem -Yes, ...) and any other argument pass through verbatim, matching
+rem install.ps1's own handling. %~dp0 is captured before the loop because
+rem `shift` also rewrites %0.
 setlocal
 set "HERE=%~dp0"
+if not exist "%HERE%install.ps1" (
+    echo install.bat: install.ps1 is not beside this file; run it from a checkout or an extracted release archive. 1>&2
+    exit /b 1
+)
 set "ARGS="
 :parse
 if "%~1"=="" goto run
@@ -25,5 +35,5 @@ set "ARGS=%ARGS% %OUT%"
 shift
 goto parse
 :run
-powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%install.ps1"%ARGS%
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%HERE%install.ps1"%ARGS%
 exit /b %ERRORLEVEL%

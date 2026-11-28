@@ -227,6 +227,13 @@ apenas tags de versão: uma referência como `main`, uma árvore de
 um harness ao estado anterior a uma instalação registrada, a partir do backup
 que essa instalação guardou, e não muda a árvore de código para outra versão.
 
+Com `APOTHEM_REF` não definido, a tag comparada é a mais recente que o remoto
+lista, então uma recusa significa que o remoto não lista nenhuma tag tão recente
+quanto a sua, o que um remoto que esconde tags mais novas causaria. Uma versão
+assinada mais antiga pode trazer bugs que versões posteriores corrigiram, então
+nem um `APOTHEM_REF` que ficou fixado em um ambiente compartilhado nem um remoto
+assim conseguem fazer você voltar sem a opção.
+
 ## Modelo de confiança
 
 Sem `APOTHEM_REF` definida, o instalador resolve o lançamento mais recente e o

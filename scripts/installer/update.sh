@@ -48,13 +48,16 @@
 # An install made from a release archive (install.sh's cosign or checksum
 # path) has no git clone to update; re-run install.sh to update it.
 #
+# An update never moves the clone to an older release than the one it holds
+# (refuse_downgrade, mirroring install.sh) unless --allow-downgrade or
+# APOTHEM_ALLOW_DOWNGRADE=1 is given; with APOTHEM_REF unset, a remote that
+# lists no tag as new as the installed release is refused the same way. The
+# check runs before anything is fetched. --allow-downgrade is the only flag:
+# everything else comes from the environment, and any other argument is
+# ignored with a warning.
+#
 # Usage:
 #     sh scripts/installer/update.sh [--allow-downgrade]
-#
-# --allow-downgrade (or APOTHEM_ALLOW_DOWNGRADE=1) lets the update move to a
-# release older than the one in APOTHEM_HOME; without it that update stops
-# before anything is fetched. It is the only flag: everything else comes from
-# the environment, and any other argument is ignored with a warning.
 #
 # Environment overrides:
 #     APOTHEM_HOME             Cloned source location (default: $HOME/.apothem)
@@ -68,7 +71,8 @@
 #                             another key, gets through, that check protects
 #                             only tags that carry the maintainer key's
 #                             signature.
-#     APOTHEM_ALLOW_DOWNGRADE If "1", allow an older release (as --allow-downgrade).
+#     APOTHEM_ALLOW_DOWNGRADE If "1", as --allow-downgrade: allow a release
+#                             older than the one the clone holds.
 #     APOTHEM_SOURCE          Explicit local source tree to re-materialize from
 #                             (skips tag resolution and verification)
 #     APOTHEM_HARNESS         Harness to update (default: claude-code)
@@ -254,6 +258,8 @@ ok()    { printf '  %s %s\n' "$(paint "$COLOR_OUT" 32 '✓')" "$*"; }
 warn()  { printf '  %s %s\n' "$(paint "$COLOR_OUT" 33 '!')" "$*"; }
 die()   { printf '  %s %s\n' "$(paint "$COLOR_ERR" 31 '✗')" "$*" >&2; exit 1; }
 
+# --allow-downgrade is the one argument; everything else is set through the
+# APOTHEM_* variables, so any other argument is named and ignored.
 for _arg in "$@"; do
     case "$_arg" in
         --allow-downgrade) ALLOW_DOWNGRADE=1 ;;
@@ -932,7 +938,7 @@ refuse_downgrade() {
         for (i = 1; i < 4; i++) {p = x[i] ""; q = y[i] ""; sub(/^0+/, "", p); sub(/^0+/, "", q)
             d = length(p) - length(q); if (p != q) exit (d ? d > 0 : p > q)}; exit 1}' \
         || return 0
-    die "${1} is older than Apothem ${_rd_have}, which ${APOTHEM_HOME} holds. To install the older release, re-run with --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1."
+    die "${1} is older than Apothem ${_rd_have}, which ${APOTHEM_HOME} holds; refusing to downgrade (with APOTHEM_REF unset, ${APOTHEM_REPO} lists no newer tag: possible tampering). To go back on purpose, re-run with --allow-downgrade or APOTHEM_ALLOW_DOWNGRADE=1."
 }
 
 # warn_home_access — warn, never stop, when other users can write to

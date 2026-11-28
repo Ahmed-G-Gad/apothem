@@ -2,7 +2,7 @@
 title: "安全"
 description: "Apothem 的安全态势——OpenSSF Scorecard 目标、漏洞报告、加固表面。"
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -59,14 +59,20 @@ prune` 和自动备份保留会删除该链接另一端的旧备份组。
 
 ## 验证发布
 
-将某个发布的每个产物下载到一个空目录中，然后检查签名和构建出处溯源。将 `vX.Y.Z` 和 `X.Y.Z` 替换为你下载的发布。
+将某个发布的所有资产下载到一个空目录，然后检查发布标签、签名和构建来源。
+把 `vX.Y.Z` 和 `X.Y.Z` 替换为你想下载的发布。先按 `SECURITY.md` 所示导入维护者
+签名密钥，并确认其指纹为 `5C8998F9F241720445D3F28B70396FED9C634163`。
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -75,7 +81,32 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` 会打印 `Verified OK`，`slsa-verifier` 会打印 `PASSED: SLSA verification passed`。对任何其他产物，使用其 `<asset>.cosign.bundle` 重复执行 `cosign` 命令（较早的发布将平台归档和 `SHA256SUMS` 的签名包命名为 `<asset>.sig`）。darwin 和 linux 归档是同一份字节、两个名称，因此 `SHA256SUMS` 会两次列出同一个摘要。在克隆的仓库中，`bash scripts/release/verify-provenance.sh --require-all <download-dir>` 会在一次运行中完成这三项检查：`SHA256SUMS` 清单、每个 cosign 签名包，以及 wheel、sdist、`apothem.vsix` 和已签名 SBOM 的 SLSA 出处溯源。当某项检查所需的工具（`cosign`、`slsa-verifier`）或文件（`SHA256SUMS`）缺失时，它会跳过该检查，其最后一行会列出已运行的检查和被跳过的检查。只有 `chain OK (3 of 3 layers verified: ...)` 表示该发布已通过验证；以 `partial check` 开头的行则不表示。使用 `--require-all`（`verify-provenance.ps1` 为 `-RequireAll`）时，部分检查以 1 退出；不使用时，部分检查以 0 退出。
+`git verify-tag --raw` 会输出一行 `VALIDSIG`，其最后一个字段是维护者密钥的
+指纹；任何其他密钥的签名都不算数，即使你的密钥环信任该密钥。用 `git rev-parse`
+输出的提交替换 `<commit>`。`cosign` 会输出 `Verified OK`，`slsa-verifier` 会输出
+`PASSED: SLSA verification passed`。对其他任何资产，用它的
+`<asset>.cosign.bundle` 重复 `cosign` 命令（早期发布把平台归档和 `SHA256SUMS`
+的捆绑包命名为 `<asset>.sig`）。darwin 和 linux 归档是同一组字节的两个名字，
+因此 `SHA256SUMS` 会把同一个摘要列出两次。
+
+仅凭 cosign 和 SLSA 检查，不能说明这些文件是维护者发布的。发布工作流会为推送到
+仓库的任何标签的文件签名，所以维护者从未签名的标签同样会得到有效的 cosign
+捆绑包和 SLSA 来源。标签上的维护者签名，以及把每个捆绑包绑定到该签名标签所指
+提交的 `--certificate-github-workflow-sha`，填补了这个缺口。
+
+在克隆中运行
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+会一次完成四项检查：标签上的维护者签名（它只获取该标签；`--git-repo` 可改为
+指向本地克隆）、绑定到签名标签所指提交的每个 cosign 捆绑包、`SHA256SUMS`
+清单，以及 wheel、sdist、`apothem.vsix` 和已签名 SBOM 的 SLSA 来源。它只在
+cosign 检查过清单的签名之后才检查清单，并且只打开发布自身的归档名称，从不打开
+清单中写出的路径。缺少工具（`git`、`cosign`、`slsa-verifier`）或文件
+（`SHA256SUMS`）的检查会被跳过，最后一行会列出运行了的检查和跳过的检查。只有
+`chain OK (4 of 4 layers verified: ...)` 表示发布已验证；以 `partial check`
+开头的行不表示已验证。使用 `--require-all`（`verify-provenance.ps1` 用
+`-RequireAll`）时，部分检查以退出码 1 结束，并且运行需要 `--tag`（`-Tag`）：
+没有它时，脚本从 wheel 的文件名读取标签，而文件名只能说明这些文件自称是哪个
+发布。不使用 `--require-all` 时，部分检查以退出码 0 结束。
 
 有两个细节决定了验证是否有意义：
 

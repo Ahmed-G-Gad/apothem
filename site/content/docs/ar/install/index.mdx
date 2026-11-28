@@ -104,6 +104,11 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 أن يجتاز فحص <bdi>Python 3.10+</bdi>؛ وحين لا يجتازه يعود الغلاف إلى
 <bdi>`python3`</bdi>، ثم <bdi>`python`</bdi>، ثم <bdi>`py -3`</bdi>.
 
+لا يبحث الغلاف عن <bdi>`python3`</bdi> و<bdi>`python`</bdi> و<bdi>`py`</bdi> إلا في مُدخلات <bdi>`PATH`</bdi> التي هي
+مسارات كاملة، ولا يبحث أبدًا في المجلّد الحالي، ويشغّل ما يجده عبر مساره الكامل،
+لذا لا يعمل أبدًا برنامج بهذا الاسم موجود في مشروع تشغّله منه. ويجب أن يكون
+<bdi>`APOTHEM_PYTHON`</bdi> مسارًا كاملًا، أو اسمًا يُعثَر عليه بالطريقة نفسها.
+
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
 ```
@@ -209,10 +214,12 @@ $env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/in
 
 ### خيارات المُثبِّت
 
-يقبل <bdi>`install.sh`</bdi> الخيارات أدناه، ويقبل <bdi>`install.ps1`</bdi> المفاتيح نفسها في صورة
-معاملات <bdi>PowerShell</bdi>. ويقبل <bdi>`install.bat`</bdi> كتابة <bdi>`install.sh`</bdi> للصفوف الثلاثة
-الأولى ويمرّر كلًّا منها إلى <bdi>`install.ps1`</bdi>. ولا يستطيع الأمر المُمرَّر عبر أنبوب في سطر
-واحد أن يمرّر معاملًا من معاملات <bdi>PowerShell</bdi>، لذا نزّل <bdi>`install.ps1`</bdi> أولًا لاستخدام أحدها:
+يقبل <bdi>`install.sh`</bdi> الخيارات أدناه، ويقبل <bdi>`install.ps1`</bdi> المفاتيح نفسها بوصفها
+معاملات PowerShell. ويقبل <bdi>`install.bat`</bdi> كتابة <bdi>`install.sh`</bdi> للصفوف الأربعة الأولى
+ويمرّر كلًّا منها إلى <bdi>`install.ps1`</bdi> الموجود بجانبه؛ وهو مخصّص لنسخة مسحوبة من
+المستودع أو لأرشيف إصدار مُستخرَج، لذا يتوقّف حين لا يوجد <bdi>`install.ps1`</bdi> هناك،
+ويشغّل PowerShell عبر مساره الكامل. لا يستطيع الأمر ذو السطر الواحد الممرَّر عبر
+أنبوب أن يمرّر معامل PowerShell، لذا نزّل <bdi>`install.ps1`</bdi> أولًا لاستخدام أحدها:
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -434,6 +441,10 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 | <bdi>`signature`</bdi> | توقيع <bdi>GPG</bdi> لوسم الإصدار، الذي يجب أن يأتي من مفتاح المشرف، وأن الوسم الموقَّع هو المسمّى للإصدار |
 | <bdi>`checksum`</bdi> | بصمة <bdi>SHA-256</bdi> للأرشيف مقابل <bdi>`SHA256SUMS`</bdi> وحدها. ويحتاج إلى <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>، ويُحذِّر قبل أن ينزّل. وضع المجموع الاختباري لا يتحقّق من الإصدار. فملف <bdi>SHA256SUMS</bdi> يأتي من الإصدار نفسه الذي يأتي منه الأرشيف، لذا لا يُثبت التطابق إلا أن التنزيل غير تالف؛ ومن يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين. ولا تستخدمه إلا على مضيف لا يوجد فيه <bdi>cosign</bdi> ولا <bdi>`gpg`</bdi>، وفقط حين تقبل ذلك |
 
+لا ينقل المثبّت ولا سكربتات التحديث <bdi>`APOTHEM_HOME`</bdi> أبدًا إلى إصدار
+أقدم من الذي يحويه، إلا إذا طلبت ذلك؛ راجع [الانتقال إلى إصدار
+أقدم](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
 كل وضع أرشيف يُجهِض عند عدم تطابق البصمة قبل استخراج أي شيء.
 وتسمّي الإصدارات المبكّرة الحزمة <bdi>`SHA256SUMS.sig`</bdi>، ويقرأ المُثبِّت ذلك
 الاسم حين يغيب <bdi>`SHA256SUMS.cosign.bundle`</bdi>.
@@ -447,7 +458,7 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 
 يقرأ كلا السكربتين متغيّرات بيئة التهيئة نفسها (<bdi>`APOTHEM_HOME`</bdi>،
 و<bdi>`APOTHEM_REPO`</bdi>، و<bdi>`APOTHEM_REF`</bdi>،
-و<bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi>، و<bdi>`APOTHEM_VERIFY`</bdi>،
+و<bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi>، و<bdi>`APOTHEM_ALLOW_DOWNGRADE`</bdi>، و<bdi>`APOTHEM_VERIFY`</bdi>،
 و<bdi>`APOTHEM_RELEASE_BASE`</bdi>، و<bdi>`APOTHEM_SOURCE`</bdi>،
 و<bdi>`APOTHEM_HARNESS`</bdi>، و<bdi>`APOTHEM_PROFILE`</bdi>،
 و<bdi>`APOTHEM_SKIP_VERIFY`</bdi>، و<bdi>`APOTHEM_AUTO_INSTALL_DEPS`</bdi>،

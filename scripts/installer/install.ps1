@@ -714,7 +714,7 @@ function Assert-NoDowngrade {
         $order = if ($w.Length -ne $h.Length) { $w.Length - $h.Length } else { [string]::CompareOrdinal($w, $h) }
         if ($order -gt 0) { return }
         if ($order -lt 0) {
-            Write-Fail "$Ref is older than Apothem $have, which $ApothemHome holds. To install the older release, re-run with -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1."
+            Write-Fail "$Ref is older than Apothem $have, which $ApothemHome holds; refusing to downgrade (with APOTHEM_REF unset, $ApothemRepo lists no newer tag: possible tampering). To go back on purpose, re-run with -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1."
         }
     }
 }

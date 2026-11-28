@@ -2,7 +2,7 @@
 title: "الأمان"
 description: "وضعية الأمان في Apothem — هدف OpenSSF Scorecard، والإبلاغ عن الثغرات، وأسطح التقوية."
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -109,15 +109,21 @@ sourceHash: "13f553f7cbd0b241"
 
 ## التحقّق من إصدار
 
-نزِّل كل أصول إصدارٍ ما إلى دليل فارغ، ثم افحص التواقيع ومنشأ البناء. استبدل
-<bdi>`vX.Y.Z`</bdi> و<bdi>`X.Y.Z`</bdi> بالإصدار الذي نزّلته.
+نزّل كل أصول الإصدار في مجلّد فارغ، ثم افحص وسم الإصدار والتواقيع ومنشأ
+البناء. استبدل <bdi>`vX.Y.Z`</bdi> و<bdi>`X.Y.Z`</bdi> بالإصدار الذي أردت تنزيله. استورد أولًا مفتاح
+التوقيع الخاص بالمشرف كما يبيّن <bdi>`SECURITY.md`</bdi>، وتأكّد من أن بصمته هي
+<bdi>`5C8998F9F241720445D3F28B70396FED9C634163`</bdi>.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -126,21 +132,35 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-يطبع <bdi>`cosign`</bdi> النص <bdi>`Verified OK`</bdi>، ويطبع <bdi>`slsa-verifier`</bdi>
-النص <bdi>`PASSED: SLSA verification passed`</bdi>. كرّر أمر <bdi>`cosign`</bdi> لأي
-أصل آخر مع ملف <bdi>`<asset>.cosign.bundle`</bdi> الخاص به (تُسمّي الإصدارات السابقة
-حِزم أرشيفات المنصّات و<bdi>`SHA256SUMS`</bdi> بالاسم <bdi>`<asset>.sig`</bdi>).
-أرشيفا <bdi>darwin</bdi> و<bdi>linux</bdi> هما البايتات نفسها تحت اسمين، لذا يسرد
-<bdi>`SHA256SUMS`</bdi> بصمةً واحدة مرّتين. ومن نسخة مُستنسَخة من المستودع، يُشغِّل
-<bdi>`bash scripts/release/verify-provenance.sh --require-all <download-dir>`</bdi>
-الفحوص الثلاثة في تمريرة واحدة: بيان <bdi>`SHA256SUMS`</bdi>، وكل حزمة <bdi>cosign</bdi>، ومنشأ
-<bdi>SLSA</bdi> للـ <bdi>wheel</bdi> والـ <bdi>sdist</bdi> و<bdi>`apothem.vsix`</bdi> والـ <bdi>SBOM</bdi>
-الموقَّع. ويتخطّى الفحصَ الذي تغيب أداته (<bdi>`cosign`</bdi>، <bdi>`slsa-verifier`</bdi>) أو ملفه
-(<bdi>`SHA256SUMS`</bdi>)، ويُسمّي سطره الأخير الفحوص التي جرت والفحوص التي تخطّاها. ولا
-يعني أن الإصدار مُتحقَّق منه إلا <bdi>`chain OK (3 of 3 layers verified: ...)`</bdi>؛ أما السطر
-الذي يبدأ بـ <bdi>`partial check`</bdi> فلا يعني ذلك. ومع <bdi>`--require-all`</bdi>
-(<bdi>`-RequireAll`</bdi> لـ <bdi>`verify-provenance.ps1`</bdi>) يخرج الفحص الجزئي بالرمز 1؛ ومن دونه
-يخرج الفحص الجزئي بالرمز 0.
+يطبع <bdi>`git verify-tag --raw`</bdi> سطر <bdi>`VALIDSIG`</bdi> حقله الأخير هو بصمة مفتاح
+المشرف؛ ولا يُحتسب توقيع من أي مفتاح آخر، حتى لو كانت حلقة مفاتيحك تثق به. ضع
+الإيداع الذي يطبعه <bdi>`git rev-parse`</bdi> مكان <bdi>`<commit>`</bdi>. يطبع <bdi>`cosign`</bdi> النص
+<bdi>`Verified OK`</bdi>، ويطبع <bdi>`slsa-verifier`</bdi> النص <bdi>`PASSED: SLSA verification passed`</bdi>.
+كرّر أمر <bdi>`cosign`</bdi> لأي أصل آخر مع ملف <bdi>`<asset>.cosign.bundle`</bdi> الخاص به (تُسمّي
+الإصدارات السابقة حِزم أرشيفات المنصّات و<bdi>`SHA256SUMS`</bdi> بالاسم <bdi>`<asset>.sig`</bdi>).
+أرشيفا darwin وlinux هما البايتات نفسها تحت اسمين، لذا يسرد <bdi>`SHA256SUMS`</bdi> بصمةً
+واحدة مرّتين.
+
+فحوص cosign وSLSA وحدها لا تُثبت أن المشرف هو من أصدر هذه الملفات. فمسار عمل
+الإصدار يوقّع ملفات أي وسم يُدفَع إلى المستودع، لذا يحصل حتى الوسم الذي لم يوقّعه
+المشرف قطّ على حِزم cosign ومنشأ SLSA صالحة. ويسدّ هذه الثغرة توقيعُ المشرف على
+الوسم، و<bdi>`--certificate-github-workflow-sha`</bdi> الذي يربط كل حزمة بالإيداع الذي يُسمّيه
+ذلك الوسم الموقَّع.
+
+ومن نسخة مُستنسَخة من المستودع، يُشغِّل
+<bdi>`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`</bdi>
+الفحوص الأربعة في تمريرة واحدة: توقيع المشرف على الوسم (يجلب الوسم وحده؛ ويوجّهه
+<bdi>`--git-repo`</bdi> إلى نسخة محلية بدلًا من ذلك)، وكل حزمة cosign مربوطة بإيداع الوسم
+الموقَّع، وبيان <bdi>`SHA256SUMS`</bdi>، ومنشأ SLSA للـ wheel والـ sdist و<bdi>`apothem.vsix`</bdi>
+والـ SBOM الموقَّع. ولا يفحص البيان إلا بعد أن يفحص cosign توقيعه، ولا يفتح إلا
+أسماء أرشيفات الإصدار نفسه، ولا يفتح أبدًا مسارًا يُسمّيه البيان. ويتخطّى الفحصَ
+الذي تغيب أداته (<bdi>`git`</bdi>، <bdi>`cosign`</bdi>، <bdi>`slsa-verifier`</bdi>) أو ملفه (<bdi>`SHA256SUMS`</bdi>)،
+ويُسمّي سطره الأخير الفحوص التي جرت والفحوص التي تخطّاها. ولا يعني أن الإصدار
+مُتحقَّق منه إلا <bdi>`chain OK (4 of 4 layers verified: ...)`</bdi>؛ أما السطر الذي يبدأ بـ
+<bdi>`partial check`</bdi> فلا يعني ذلك. ومع <bdi>`--require-all`</bdi> (<bdi>`-RequireAll`</bdi> لـ
+<bdi>`verify-provenance.ps1`</bdi>) يخرج الفحص الجزئي بالرمز 1، ويحتاج التشغيل إلى <bdi>`--tag`</bdi>
+(<bdi>`-Tag`</bdi>): فمن دونه يقرأ السكربت الوسم من اسم ملف الـ wheel، وهو لا يقول إلا أيّ
+إصدار تدّعي الملفات أنها هو. ومن دون <bdi>`--require-all`</bdi> يخرج الفحص الجزئي بالرمز 0.
 
 تفصيلان يحدّدان ما إذا كان للتحقّق أي معنى:
 

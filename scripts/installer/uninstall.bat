@@ -5,7 +5,8 @@ rem (--yes / -y, --harness NAME, --remove-source) are mapped to uninstall.ps1's
 rem PowerShell parameters so a CMD user gets the same flag UX as the .sh / .ps1
 rem siblings. A --harness value and any already-PowerShell-style or other token
 rem pass through verbatim. %~dp0 is captured before the loop because `shift`
-rem also rewrites %0.
+rem also rewrites %0. PowerShell is started by its full path: cmd.exe looks
+rem in the current folder before PATH.
 setlocal
 set "HERE=%~dp0"
 set "ARGS="
@@ -21,5 +22,5 @@ set "ARGS=%ARGS% %OUT%"
 shift
 goto parse
 :run
-powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%uninstall.ps1"%ARGS%
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%HERE%uninstall.ps1"%ARGS%
 exit /b %ERRORLEVEL%

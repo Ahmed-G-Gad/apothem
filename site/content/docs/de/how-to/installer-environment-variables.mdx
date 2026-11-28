@@ -230,6 +230,14 @@ ist nicht betroffen: Es versetzt ein Harness in den Zustand vor einer
 aufgezeichneten Installation zurück, aus der Sicherung, die diese Installation
 angelegt hat, und stellt den Quellbaum nicht auf ein anderes Release um.
 
+Ohne `APOTHEM_REF` ist das verglichene Tag das neueste, das das Remote
+auflistet; eine Ablehnung bedeutet dann, dass das Remote kein Tag auflistet, das
+so neu ist wie Ihres, was ein Remote verursachen würde, das neuere Tags
+verbirgt. Ein älteres signiertes Release kann Fehler enthalten, die spätere
+Releases behoben haben, sodass weder ein in einer gemeinsam genutzten Umgebung
+festgelegtes `APOTHEM_REF` noch ein solches Remote Sie ohne das Flag
+zurücksetzen kann.
+
 ## Vertrauensmodell
 
 Ist kein `APOTHEM_REF` gesetzt, löst der Installer das neueste Release auf und

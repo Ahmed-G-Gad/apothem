@@ -247,6 +247,14 @@ ramène un harness à l'état qui précédait une installation enregistrée, à
 partir de la sauvegarde faite par cette installation, et ne fait pas passer
 l'arborescence source à une autre version.
 
+Sans `APOTHEM_REF`, l'étiquette comparée est la plus récente que liste le dépôt
+distant ; un refus signifie alors que le dépôt distant ne liste aucune étiquette
+aussi récente que la vôtre, ce que causerait un dépôt distant qui masque les
+étiquettes plus récentes. Une version signée plus ancienne peut contenir des
+bogues que des versions ultérieures ont corrigés : ni un `APOTHEM_REF` resté
+fixé dans un environnement partagé ni un tel dépôt distant ne peuvent donc vous
+faire revenir en arrière sans l'option.
+
 ## Modèle de confiance
 
 Lorsque `APOTHEM_REF` n'est pas définie, l'installateur résout la dernière

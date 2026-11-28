@@ -54,6 +54,11 @@ npx @ahmed-g-gad/apothem verify --harness claude-code
 
 **前置条件：** Node.js 18+（用于 `npx`）以及 `PATH` 上的系统 Python 3.10+。垫片会定位解释器，并将每条 CLI 命令转发给随附的引擎——不会在你的系统上永久放置任何内容。它依次尝试 `python3`、`python`，然后是 `py -3`；将 **`APOTHEM_PYTHON`** 设置为某个解释器路径，即可让垫片优先尝试该解释器——当 Python 已安装但不在 `PATH` 上，或者装有多个版本而你想使用特定的一个时，就需要这样做。你所指定的解释器仍须通过 Python 3.10+ 检查；未通过时，垫片会回退到依次尝试 `python3`、`python`，然后是 `py -3`。
 
+该垫片只在 `PATH` 中的完整路径条目里查找 `python3`、`python` 和 `py`，
+从不在当前文件夹中查找，并按完整路径启动找到的程序，因此你运行它所在的项目中
+同名的程序永远不会启动。`APOTHEM_PYTHON` 必须是完整路径，或是按同样方式找到的
+名称。
+
 ```bash title="npx"
 npx @ahmed-g-gad/apothem install --harness claude-code
 ```
@@ -113,7 +118,11 @@ $env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/in
 
 ### 安装器参数
 
-`install.sh` 接受下列参数，`install.ps1` 以 PowerShell 参数的形式接受相同的开关。`install.bat` 接受前三行的 `install.sh` 写法，并把每一个都传给 `install.ps1`。通过管道运行的单行命令无法传递 PowerShell 参数，因此要使用某个参数，请先下载 `install.ps1`：
+`install.sh` 接受下面的标志，`install.ps1` 以 PowerShell 参数的形式接受相同
+的开关。`install.bat` 接受前四行的 `install.sh` 写法，并把每一个传给它旁边的
+`install.ps1`；它用于检出的代码或解压后的发布归档，所以那里没有 `install.ps1`
+时会停止，并按完整路径启动 PowerShell。通过管道运行的单行命令无法传递
+PowerShell 参数，因此要使用参数，请先下载 `install.ps1`：
 
 ```bash title="Pass a flag (POSIX)"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
@@ -178,11 +187,13 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/
 | `signature` | 发布标签的 GPG 签名（必须来自维护者密钥），以及已签名的标签是以该发布命名的那个标签 |
 | `checksum` | 仅对照 `SHA256SUMS` 检查归档的 SHA-256。需要 `APOTHEM_ALLOW_UNVERIFIED=1`，并会在下载前发出警告。校验和模式不会验证发布。SHA256SUMS 与归档来自同一个发布，因此匹配只能表明下载未损坏；任何能够更改该发布文件的人都能同时更改两者。仅在既没有 cosign 也没有 `gpg` 的主机上、并且只有在你接受这一点时才使用它 |
 
+除非你明确要求，安装程序和更新脚本不会把 `APOTHEM_HOME` 换到比其中现有版本更旧的发行版；参见[换到更旧的发行版](/docs/how-to/installer-environment-variables#moving-to-an-older-release)。
+
 每种归档模式都会在摘要不匹配时、在解压任何内容之前中止。早期发布将该捆绑文件命名为 `SHA256SUMS.sig`，当 `SHA256SUMS.cosign.bundle` 不存在时，安装器会读取该名称。
 
 随后引擎直接从放置好的目录树中运行。除 `click` 和 `rich` 之外的每个第三方依赖都 vendored 在源代码树内，并且入口点会自行将该 vendor 目录放到 `sys.path` 上。安装器会打印它所写入的 `apothem` 垫片的完整路径。当它没有写入垫片时，它会打印一条启动引擎并将当前文件夹排除在 `sys.path` 之外的命令；请从横幅中复制该命令。
 
-两个脚本读取相同的配置环境变量（`APOTHEM_HOME`、`APOTHEM_REPO`、`APOTHEM_REF`、`APOTHEM_ALLOW_UNVERIFIED`、`APOTHEM_VERIFY`、`APOTHEM_RELEASE_BASE`、`APOTHEM_SOURCE`、`APOTHEM_HARNESS`、`APOTHEM_PROFILE`、`APOTHEM_SKIP_VERIFY`、`APOTHEM_AUTO_INSTALL_DEPS`、`APOTHEM_BIN_DIR`）；完整表格见[安装器环境变量](/docs/how-to/installer-environment-variables)，`python -m` 调用模型的工作方式见[自包含运行时](/docs/architecture/self-contained-runtime)。
+两个脚本读取相同的配置环境变量（`APOTHEM_HOME`、`APOTHEM_REPO`、`APOTHEM_REF`、`APOTHEM_ALLOW_UNVERIFIED`、`APOTHEM_ALLOW_DOWNGRADE`、`APOTHEM_VERIFY`、`APOTHEM_RELEASE_BASE`、`APOTHEM_SOURCE`、`APOTHEM_HARNESS`、`APOTHEM_PROFILE`、`APOTHEM_SKIP_VERIFY`、`APOTHEM_AUTO_INSTALL_DEPS`、`APOTHEM_BIN_DIR`）；完整表格见[安装器环境变量](/docs/how-to/installer-environment-variables)，`python -m` 调用模型的工作方式见[自包含运行时](/docs/architecture/self-contained-runtime)。
 
 **`apothem` 命令。** 安装成功后，安装器会写入一个转发给随附引擎的 `apothem` 垫片——在 POSIX 上写入 `$HOME/.local/bin`，在 Windows 上写入 `%LOCALAPPDATA%\Microsoft\WindowsApps`（一个默认已在 Windows `PATH` 上的用户目录）。安装器绝不编辑你的 `PATH`。一旦该目录位于 `PATH` 上，你就可以直接运行 `apothem <command>`，无需手动设置 `PYTHONPATH`。
 

@@ -28,17 +28,6 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- **The installers and the update scripts refuse to move to an older
-  release.** Before they fetch anything, `install.sh`, `install.ps1`,
-  `update.sh` and `update.ps1` compare the release tag they are about to
-  install with the version of the Apothem tree at `APOTHEM_HOME`, and stop when
-  the tag is older. Pass `--allow-downgrade` (`-AllowDowngrade` on Windows,
-  where `install.bat` and `update.bat` translate the flag) or set
-  `APOTHEM_ALLOW_DOWNGRADE=1` to move to the older release on purpose.
-  `apothem rollback` works as before. The update scripts take this one flag;
-  any other argument is still ignored, now with a warning. See
-  [Moving to an older release](https://apothem.ahmedgad.com/docs/how-to/installer-environment-variables#moving-to-an-older-release).
-
 - **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
   stopped serving Gemini CLI to free accounts and to the Pro and Ultra
   individual subscriptions on 2026-06-18; Gemini Code Assist Standard or
@@ -102,6 +91,69 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   still write, so staying read-only is an instruction they follow; and the
   token-efficiency rewrite protocol no longer loads on every Markdown file
   without its parent rule.
+
+### Security
+
+- **Release verification checks the maintainer's tag signature and ties
+  each signature to that tag's commit.** The release workflow signs the files
+  of any tag pushed to the repository, so cosign signatures and SLSA
+  provenance alone do not show that the maintainer released those files.
+  `scripts/release/verify-provenance.sh` and `verify-provenance.ps1` now
+  run four checks. The first fetches the release tag alone and requires a
+  valid signature from the maintainer key that `SECURITY.md` publishes, with
+  a signed tag object that names the release; a signature from any other key
+  fails, even one the local keyring trusts. Every cosign check then passes
+  `--certificate-github-workflow-sha` with the commit that signed tag names.
+  `--require-all` (`-RequireAll`) now needs `--tag` (`-Tag`): without it the
+  scripts read the tag from the wheel's file name, which only says which
+  release the files claim to be, and they say so. `--git-repo` (`-GitRepo`)
+  takes a local clone for an offline check. The last line reads
+  `chain OK (4 of 4 layers verified: ...)`. The security page's manual
+  commands add `git verify-tag` and `--certificate-github-workflow-sha`.
+
+- **Release verification no longer opens the paths an unchecked
+  `SHA256SUMS` names.** The scripts ran `sha256sum -c SHA256SUMS` before
+  cosign had checked that file, and `sha256sum -c` opens every path the file
+  lists, absolute and `../` paths, devices and named pipes included, so a
+  crafted file in the download folder could hang the check or probe which
+  local files exist. cosign now checks `SHA256SUMS` first, and the scripts
+  hash only the release's own archive names; a line naming any other path
+  fails the check without opening it.
+
+- **The npm launcher never starts a Python from the current folder.**
+  `npx @ahmed-g-gad/apothem` started `python3`, `python` and `py` by bare
+  name. On Windows that looks in the current folder before `PATH`, so a
+  `python3.exe` in a project you ran it from would start before any check.
+  The launcher now looks each name up in the full-path entries of `PATH`
+  only (with `.com` and `.exe` on Windows) and starts what it finds by its
+  full path. `APOTHEM_PYTHON` must be a full path, or a name found the same
+  way.
+
+- **The installers and updaters refuse to move to an older release.**
+  `install.sh`, `install.ps1`, `update.sh` and `update.ps1` accepted any
+  release tag the maintainer signed, so a pinned `APOTHEM_REF` left in a
+  shared environment, or a remote that hides newer tags, could roll an
+  install back to an older release with bugs that later releases fixed. They
+  now compare the release tag they are about to install with the version of
+  the Apothem tree at `APOTHEM_HOME` and stop, before fetching anything, when
+  the tag is older. To go back on purpose, pass `--allow-downgrade`
+  (`-AllowDowngrade` on Windows, where `install.bat` and `update.bat`
+  translate the flag) or set `APOTHEM_ALLOW_DOWNGRADE=1`. The update scripts
+  take this one flag; any other argument is still ignored, now with a
+  warning. `apothem rollback`, which restores harness configuration from its
+  backups, is not affected. See
+  [Moving to an older release](https://apothem.ahmedgad.com/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+
+- **The CMD wrappers run only the PowerShell script beside them.**
+  `install.bat`, `update.bat` and `uninstall.bat` started PowerShell by its
+  bare name, which cmd.exe looks up in the current folder first, so a
+  `powershell.exe` or `powershell.bat` placed there would run instead. They
+  now start it by its full path. `install.bat` also carried a comment
+  suggesting it be downloaded alone, yet it runs the `install.ps1` beside it,
+  so in a download folder it would run whatever `install.ps1` was there. It
+  now stops when no `install.ps1` is beside it, and the docs site no longer
+  serves the `.bat` files; they ship in the checkout and the release
+  archives, next to the scripts they run.
 
 ## [1.6.0] - 2026-11-28
 

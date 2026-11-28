@@ -2,7 +2,7 @@
 title: "Sécurité"
 description: "Posture de sécurité d'Apothem : objectif OpenSSF Scorecard, signalement des vulnérabilités, surfaces de durcissement."
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -125,16 +125,23 @@ l'élément :
 
 ## Vérifier une publication
 
-Téléchargez toutes les ressources d'une publication dans un répertoire vide,
-puis vérifiez les signatures et la provenance de build. Remplacez `vX.Y.Z` et
-`X.Y.Z` par la publication que vous avez téléchargée.
+Téléchargez tous les fichiers d'une version dans un répertoire vide, puis
+vérifiez l'étiquette de la version, les signatures et la provenance de la
+compilation. Remplacez `vX.Y.Z` et `X.Y.Z` par la version que vous vouliez
+télécharger. Importez d'abord la clé de signature du mainteneur, comme le
+montre `SECURITY.md`, et vérifiez que son empreinte est
+`5C8998F9F241720445D3F28B70396FED9C634163`.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -143,21 +150,44 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` affiche `Verified OK` et `slsa-verifier` affiche `PASSED: SLSA
-verification passed`. Répétez la commande `cosign` pour toute autre ressource
-avec son `<asset>.cosign.bundle` (les publications antérieures nomment les
-paquets de l'archive de plateforme et de `SHA256SUMS` `<asset>.sig`). Les
-archives darwin et linux sont les mêmes octets sous deux noms ; `SHA256SUMS`
-liste donc deux fois le même condensé. Depuis un clone,
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-exécute les trois vérifications en une seule passe : le manifeste `SHA256SUMS`, chaque paquet
-cosign, et la provenance SLSA du wheel, du sdist, de `apothem.vsix` et du
-SBOM signé. Il saute une vérification dont l'outil (`cosign`, `slsa-verifier`) ou le fichier
-(`SHA256SUMS`) manque, et sa dernière ligne nomme les vérifications exécutées et
-celles qu'il a sautées. Seul `chain OK (3 of 3 layers verified: ...)` signifie que la
-publication est vérifiée ; une ligne qui commence par `partial check` ne le signifie pas. Avec
-`--require-all` (`-RequireAll` pour `verify-provenance.ps1`), une vérification partielle
-se termine avec le code 1 ; sans lui, une vérification partielle se termine avec le code 0.
+`git verify-tag --raw` affiche une ligne `VALIDSIG` dont le dernier champ est
+l'empreinte de la clé du mainteneur ; une signature d'une autre clé ne compte
+pas, même d'une clé à laquelle votre trousseau fait confiance. Mettez le
+commit qu'affiche `git rev-parse` à la place de `<commit>`. `cosign` affiche
+`Verified OK` et `slsa-verifier` affiche `PASSED: SLSA verification passed`.
+Répétez la commande `cosign` pour tout autre fichier avec son
+`<asset>.cosign.bundle` (les versions antérieures nomment les paquets des
+archives de plateforme et de `SHA256SUMS` `<asset>.sig`). Les archives darwin
+et linux sont les mêmes octets sous deux noms, donc `SHA256SUMS` liste une même
+empreinte deux fois.
+
+Les vérifications cosign et SLSA seules ne montrent pas que le mainteneur a
+publié ces fichiers. Le workflow de publication signe les fichiers de toute
+étiquette poussée dans le dépôt, donc une étiquette que le mainteneur n'a
+jamais signée obtient elle aussi des paquets cosign et une provenance SLSA
+valides. La signature du mainteneur sur l'étiquette, et
+`--certificate-github-workflow-sha`, qui lie chaque paquet au commit que
+nomme cette étiquette signée, comblent cette lacune.
+
+Depuis un clone,
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+exécute les quatre vérifications en une passe : la signature du mainteneur sur
+l'étiquette (il récupère l'étiquette seule ; `--git-repo` le dirige plutôt vers
+un clone local), chaque paquet cosign lié au commit de l'étiquette signée, le
+manifeste `SHA256SUMS` et la provenance SLSA du wheel, du sdist, de
+`apothem.vsix` et du SBOM signé. Il ne vérifie le manifeste qu'après que cosign
+a vérifié sa signature, et n'ouvre que les noms d'archives propres à la
+version, jamais un chemin que nomme le manifeste. Il saute une vérification
+dont l'outil (`git`, `cosign`, `slsa-verifier`) ou le fichier (`SHA256SUMS`)
+manque, et sa dernière ligne nomme les vérifications exécutées et celles qu'il
+a sautées. Seul `chain OK (4 of 4 layers verified: ...)` signifie que la
+version est vérifiée ; une ligne qui commence par `partial check` ne le
+signifie pas. Avec `--require-all` (`-RequireAll` pour
+`verify-provenance.ps1`), une vérification partielle se termine avec le code 1,
+et l'exécution exige `--tag` (`-Tag`) : sans lui, le script lit l'étiquette
+dans le nom du fichier wheel, qui dit seulement quelle version les fichiers
+prétendent être. Sans `--require-all`, une vérification partielle se termine
+avec le code 0.
 
 Deux détails déterminent si la vérification a un sens :
 

@@ -2,7 +2,7 @@
 title: "릴리스 주기 런북"
 description: "로컬 게이트에서 서명된 GitHub Release를 거쳐 npm 게시에 이르는 완전한 릴리스 워크플로입니다."
 machineTranslated: true
-sourceHash: "74550dc717817290"
+sourceHash: "774a671d74c6f65d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -534,7 +534,7 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
 | 1 | GitHub Release(Python 배포판) | `apothem-X.Y.Z.tar.gz`(sdist) + `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'`에 두 파일명이 모두 포함된다 |
 | 2 | GitHub Release(SBOM) | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | 자산 목록에 둘 다 포함된다. SBOM의 `metadata.component.purl`은 `pkg:pypi/apothem@X.Y.Z`이고, 그 구성 요소에는 `src/apothem/_vendor/vendor.txt`의 모든 패키지가 포함된다 |
 | 3 | GitHub Release(서명) | sdist, wheel, SBOM, VS Code 확장, 플랫폼 아카이브, `SHA256SUMS`마다 하나씩 있는 `<asset>.cosign.bundle`(이전 릴리스에서는 아카이브와 `SHA256SUMS` 번들의 이름이 `<asset>.sig`) | §5.5의 정확한 신원으로 실행한 `cosign verify-blob`이 0으로 종료한다 |
-| 4 | GitHub Release(출처) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>`이 0으로 종료하고 `chain OK (3 of 3 layers verified: ...)`를 출력한다(§5.5) |
+| 4 | GitHub Release(출처) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`이 0으로 종료하고 `chain OK (4 of 4 layers verified: ...)`를 출력한다(§5.5) |
 | 5 | GitHub Release(플랫폼 아카이브) | `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` | 자산 목록에 모든 아카이브와 `SHA256SUMS`가 포함된다. darwin 아카이브와 linux 아카이브는 두 이름 아래의 같은 바이트이므로(런타임은 플랫폼 중립적이며, `--platform`은 tar.gz와 zip 중 하나만 고름), 두 아카이브의 `SHA256SUMS` 줄에는 같은 다이제스트가 두 번 나타난다 |
 | 6 | GitHub Release(VS Code 확장) | `apothem.vsix` + `apothem.vsix.cosign.bundle` | 자산 목록에 둘 다 포함된다. `code --install-extension apothem.vsix`로 설치된다. 릴리스 워크플로가 확장을 패키징하기 전의 릴리스에는 둘 다 없다 |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version`이 `X.Y.Z`를 반환한다. `npx @ahmed-g-gad/apothem@X.Y.Z --version`이 `Apothem, version X.Y.Z`를 출력한다 |
@@ -655,17 +655,22 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-예상 결과: `Verified OK`, `PASSED: SLSA verification passed`, 그리고
-`verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest, cosign signatures, SLSA provenance)`. 스크립트는 한 번의
-실행으로 `SHA256SUMS`, 모든 서명 번들, 출처를 점검하며, wheel 이름에서 태그를
-도출합니다(`--tag vX.Y.Z`로 재정의 가능). 도구나 파일이 없는 검사는 건너뛰고,
-그때는 `chain OK` 대신 건너뛴 검사와 함께 `partial check`를 출력합니다.
-`--require-all` 없이는 부분 검사도 0으로 종료하지만, 이 옵션을
-주면(`verify-provenance.ps1`에서는 `-RequireAll`) 건너뛴 검사가 하나라도 있을 때
-1로 종료하므로, 종료 상태만으로 전체 검사와 부분 검사를 구별할 수 있습니다.
+예상 출력: `Verified OK`, `PASSED: SLSA verification passed`, 그리고
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`.
+스크립트는 한 번의 실행으로 메인테이너 키에 의한 릴리스 태그 서명, 그 서명된
+태그가 가리키는 커밋에 대한 모든 서명 번들, `SHA256SUMS`, 출처를 검사합니다.
+cosign과 SLSA 검사만으로는 여러분이 파일을 릴리스했다는 것을 보여 주지 못합니다.
+릴리스 워크플로는 푸시된 어떤 태그의 파일에도 서명하기 때문입니다.
+`--require-all`을 주면 실행에는 검사하려던 릴리스인 `--tag vX.Y.Z`
+(`verify-provenance.ps1`에서는 `-Tag`)가 필요하고, 주지 않으면 스크립트는 wheel
+이름에서 태그를 읽습니다. 도구나 파일이 없는 검사는 건너뛰고, 그러면
+`chain OK` 대신 건너뛴 검사와 함께 `partial check`를 출력합니다.
+`--require-all`이 없으면 부분 검사도 0으로 종료하고, 주면
+(`verify-provenance.ps1`에서는 `-RequireAll`) 건너뛴 검사가 있을 때 1로 종료하므로
+종료 상태만으로 전체 검사와 부분 검사를 구분할 수 있습니다.
 
 스모크 테스트는 표면마다 한 줄의 PASS / FAIL 행을 생성합니다. 그 행들을
 메인테이너의 릴리스 로그에 기록하세요.

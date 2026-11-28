@@ -3,7 +3,10 @@
 # Purpose: Re-fetch the bundled Apothem source (self-contained - no package
 #          installation) and re-materialize harness config (PowerShell
 #          parity to update.sh).
-# Usage:   pwsh -NoProfile -File scripts/installer/update.ps1
+# Usage:   pwsh -NoProfile -File scripts/installer/update.ps1 [-AllowDowngrade]
+#          An update never moves the clone to an older release than the one
+#          it holds unless -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1 is
+#          given (Assert-NoDowngrade; mirrors update.sh).
 # Contract: When the engine ends as partial (exit code 2: it left some
 #           files as they are, or it stopped after it had written some),
 #           the update still finishes, then ends with code 2 (see the
@@ -66,6 +69,8 @@
 #                     an unsigned tag, or one signed by another key, gets
 #                     through, that check protects only tags that carry the
 #                     maintainer key's signature.
+#   APOTHEM_ALLOW_DOWNGRADE If "1", as -AllowDowngrade: allow a release
+#                     older than the one the clone holds.
 #   APOTHEM_SOURCE    Explicit local source tree to re-materialize from (skips
 #                     tag resolution and verification)
 #   APOTHEM_HARNESS   Harness to update (default: claude-code)
@@ -167,8 +172,10 @@ function Write-Fail { param([string]$Msg) Write-Error "  x $Msg" }
 # Earlier releases ignored every argument, and callers pass -Yes out of
 # habit, so an argument other than -AllowDowngrade is ignored with a
 # warning, not refused (mirrors update.sh). PowerShell puts each argument
-# the param block does not bind in $args.
+# the param block does not bind in $args. The sh spelling --allow-downgrade
+# lands there too and is taken as the switch.
 foreach ($IgnoredArg in $args) {
+    if ("$IgnoredArg" -ceq '--allow-downgrade') { $AllowDowngrade = [switch]$true; continue }
     Write-Warn "Ignoring the argument ${IgnoredArg}: the update takes only -AllowDowngrade; set everything else in the environment."
 }
 
@@ -497,7 +504,7 @@ function Assert-NoDowngrade {
         $order = if ($w.Length -ne $h.Length) { $w.Length - $h.Length } else { [string]::CompareOrdinal($w, $h) }
         if ($order -gt 0) { return }
         if ($order -lt 0) {
-            Write-Fail "$Ref is older than Apothem $have, which $ApothemHome holds. To install the older release, re-run with -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1."
+            Write-Fail "$Ref is older than Apothem $have, which $ApothemHome holds; refusing to downgrade (with APOTHEM_REF unset, $ApothemRepo lists no newer tag: possible tampering). To go back on purpose, re-run with -AllowDowngrade or APOTHEM_ALLOW_DOWNGRADE=1."
         }
     }
 }

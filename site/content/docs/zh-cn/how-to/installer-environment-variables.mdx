@@ -85,6 +85,8 @@ $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -Allo
 安装所做的备份，把 harness 恢复到该次安装之前的状态，而不会把源码目录树换到
 其他发行版。
 
+未设置 `APOTHEM_REF` 时，比较的标签是远程仓库列出的最新标签，因此此时被拒绝，意味着远程仓库没有列出与你的版本一样新的标签，隐藏较新标签的远程仓库就会造成这种情况。较旧的已签名发行版可能带有后续发行版已修复的缺陷，因此无论是在共享环境中遗留固定的 `APOTHEM_REF`，还是这样的远程仓库，都无法在不加该标志的情况下让你回退。
+
 ## 信任模型
 
 在未设置 `APOTHEM_REF` 时，安装器会解析最新的发布，并在物化任何配置之前对其进行检查。它总是用 `git verify-tag` 验证发布标签，并要求签名来自 SECURITY.md 中公布的维护者密钥；未签名或被篡改的标签、由任何其他密钥签名的标签，以及并非为该发布命名的已签名标签对象（为另一个发布签名、再被改指到此名称的标签），都会中止安装。当 `cosign` 位于 `PATH` 上时，安装器随后会在以下条件满足后安装发布归档：cosign 确认发布工作流签署了 `SHA256SUMS`，并通过其 `--certificate-github-workflow-sha` 检查确认所验证的证书是颁发给针对该标签提交的一次运行的，并且归档的 SHA-256 与之相符。该路径需要 `gpg` 和 cosign。对于已存在的 git 克隆，安装器会先获取并检查标签，再检出该克隆，因此检查失败时克隆保持原样。对于维护者公钥不在本地密钥环中的已签名标签，安装器则会中止并给出密钥导入指引——导入该密钥，并将其指纹与 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中公布的值进行核对。使用 `APOTHEM_REF=<tag>` 固定一个已知的发布，标签取自[发布页面](https://github.com/ahmed-g-gad/apothem/releases)；被固定的标签以同样的方式验证。要选择会持续变动的分支，请使用 `APOTHEM_REF=main` 并同时设置 `APOTHEM_ALLOW_UNVERIFIED=1`；该安装未经验证，而单独设置 `main` 会中止，因为分支不是已签名的标签。设置 `APOTHEM_ALLOW_UNVERIFIED=1`，则会在标签检查失败时带着警告继续（适用于物理隔离网络、本地环境，或早于签名发布的版本）。它只适用于克隆路径，从不适用于 cosign 路径，因此在装有 cosign 的主机上，请同时设置 `APOTHEM_VERIFY=signature`。

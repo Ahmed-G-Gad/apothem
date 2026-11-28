@@ -2,7 +2,7 @@
 title: "रिलीज़-चक्र रनबुक"
 description: "स्थानीय गेट से लेकर हस्ताक्षरित GitHub Release से होते हुए npm प्रकाशन तक का संपूर्ण रिलीज़ वर्कफ़्लो।"
 machineTranslated: true
-sourceHash: "74550dc717817290"
+sourceHash: "774a671d74c6f65d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -585,7 +585,7 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
 | 1 | GitHub Release (Python वितरण) | `apothem-X.Y.Z.tar.gz` (sdist) + `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` में दोनों फ़ाइलनाम शामिल हैं |
 | 2 | GitHub Release (SBOM) | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | असेट सूची में दोनों शामिल हैं; SBOM का `metadata.component.purl` `pkg:pypi/apothem@X.Y.Z` है और उसके घटकों में `src/apothem/_vendor/vendor.txt` का हर पैकेज शामिल है |
 | 3 | GitHub Release (हस्ताक्षर) | प्रत्येक sdist, wheel, SBOM, VS Code एक्सटेंशन, प्लेटफ़ॉर्म आर्काइव और `SHA256SUMS` के लिए एक `<asset>.cosign.bundle` (पहले की रिलीज़ आर्काइव और `SHA256SUMS` बंडलों को `<asset>.sig` नाम देती हैं) | §5.5 में दी गई सटीक पहचान के साथ `cosign verify-blob` 0 के साथ बाहर निकलता है |
-| 4 | GitHub Release (प्रोवेनेंस) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --require-all <download-dir>` 0 के साथ बाहर निकलता है और `chain OK (3 of 3 layers verified: ...)` प्रिंट करता है (§5.5) |
+| 4 | GitHub Release (प्रोवेनेंस) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` 0 के साथ बाहर निकलता है और `chain OK (4 of 4 layers verified: ...)` प्रिंट करता है (§5.5) |
 | 5 | GitHub Release (प्लेटफ़ॉर्म आर्काइव) | `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` | असेट सूची में हर आर्काइव और `SHA256SUMS` शामिल हैं। darwin और linux आर्काइव दो नामों के अंतर्गत समान बाइट्स हैं (रनटाइम प्लेटफ़ॉर्म-तटस्थ है; `--platform` केवल tar.gz या zip चुनता है), इसलिए उनकी `SHA256SUMS` पंक्तियाँ एक ही डाइजेस्ट दो बार दिखाती हैं |
 | 6 | GitHub Release (VS Code एक्सटेंशन) | `apothem.vsix` + `apothem.vsix.cosign.bundle` | असेट सूची में दोनों शामिल हैं; `code --install-extension apothem.vsix` इसे इंस्टॉल करता है। रिलीज़ वर्कफ़्लो द्वारा एक्सटेंशन पैकेज किए जाने से पहले की रिलीज़ में इनमें से कोई भी नहीं है |
 | 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` `X.Y.Z` लौटाता है; `npx @ahmed-g-gad/apothem@X.Y.Z --version` `Apothem, version X.Y.Z` प्रिंट करता है |
@@ -719,19 +719,22 @@ slsa-verifier verify-artifact \
   --source-uri github.com/Ahmed-G-Gad/apothem \
   --source-tag vX.Y.Z \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
-bash ../scripts/release/verify-provenance.sh --require-all .
+bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
 अपेक्षित: `Verified OK`, `PASSED: SLSA verification passed`, और
-`verify-provenance: chain OK (3 of 3 layers verified: SHA256SUMS manifest,
-cosign signatures, SLSA provenance)`। स्क्रिप्ट एक ही रन में `SHA256SUMS`, हर
-हस्ताक्षर बंडल, और प्रोवेनेंस की जाँच करती है; यह टैग को wheel नाम से व्युत्पन्न
-करती है (`--tag vX.Y.Z` इसे ओवरराइड करता है)। जिस जाँच का उपकरण या फ़ाइल गायब हो,
-उसे यह छोड़ देती है और तब `chain OK` के बजाय छोड़ी गई जाँचों के साथ
-`partial check` प्रिंट करती है। `--require-all` के बिना आंशिक जाँच भी 0 के साथ
-बाहर निकलती है; इसके साथ (`verify-provenance.ps1` के लिए `-RequireAll`), कोई भी
-छोड़ी गई जाँच 1 के साथ बाहर निकलती है, इसलिए केवल निकास स्थिति ही पूरी जाँच को
-आंशिक जाँच से अलग बता देती है।
+`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`।
+स्क्रिप्ट एक रन में रिलीज़ टैग पर मेंटेनर कुंजी का हस्ताक्षर, उस हस्ताक्षरित टैग
+के बताए कमिट के मुक़ाबले हर हस्ताक्षर बंडल, `SHA256SUMS` और प्रोवेनेंस जाँचती है।
+केवल cosign और SLSA जाँचें यह नहीं दिखातीं कि फ़ाइलें आपने रिलीज़ कीं: रिलीज़
+वर्कफ़्लो पुश किए गए किसी भी टैग की फ़ाइलों पर हस्ताक्षर करता है। `--require-all`
+के साथ रन को `--tag vX.Y.Z` (`verify-provenance.ps1` के लिए `-Tag`) चाहिए, यानी
+वह रिलीज़ जिसे आप जाँचना चाहते थे; इसके बिना स्क्रिप्ट टैग को wheel के नाम से
+पढ़ती है। यह वह जाँच छोड़ देती है जिसका टूल या फ़ाइल मौजूद न हो और तब `chain OK`
+की जगह छोड़ी गई जाँचों के साथ `partial check` छापती है। `--require-all` के बिना
+आंशिक जाँच फिर भी 0 के साथ बाहर निकलती है; इसके साथ (`verify-provenance.ps1` के
+लिए `-RequireAll`) कोई भी छोड़ी गई जाँच 1 के साथ बाहर निकलती है, इसलिए केवल
+एग्ज़िट स्टेटस ही पूरी जाँच को आंशिक जाँच से अलग बता देता है।
 
 स्मोक प्रति सतह एक-पंक्ति PASS / FAIL प्रविष्टि उत्पन्न करता है; इन प्रविष्टियों
 को अनुरक्षक के रिलीज़ लॉग में दर्ज करें।

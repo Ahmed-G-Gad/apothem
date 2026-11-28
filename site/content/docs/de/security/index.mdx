@@ -2,7 +2,7 @@
 title: "Sicherheit"
 description: "Apothems Sicherheitshaltung — OpenSSF-Scorecard-Ziel, Schwachstellenmeldung, Härtungsoberflächen."
 machineTranslated: true
-sourceHash: "13f553f7cbd0b241"
+sourceHash: "bb1f5c1dcf56155b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -123,16 +123,23 @@ unterscheidet sich je Eintrag:
 
 ## Ein Release verifizieren
 
-Laden Sie jedes Asset eines Release in ein leeres Verzeichnis herunter und
-prüfen Sie dann die Signaturen und die Build-Provenienz. Ersetzen Sie `vX.Y.Z`
-und `X.Y.Z` durch das Release, das Sie heruntergeladen haben.
+Laden Sie alle Assets eines Release in ein leeres Verzeichnis herunter und
+prüfen Sie dann das Release-Tag, die Signaturen und die Build-Provenienz.
+Ersetzen Sie `vX.Y.Z` und `X.Y.Z` durch das Release, das Sie herunterladen
+wollten. Importieren Sie zuerst den Signaturschlüssel des Maintainers, wie
+`SECURITY.md` es zeigt, und prüfen Sie, dass sein Fingerabdruck
+`5C8998F9F241720445D3F28B70396FED9C634163` lautet.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
+git clone --quiet --no-checkout https://github.com/ahmed-g-gad/apothem apothem-src
+git -C apothem-src verify-tag --raw vX.Y.Z
+git -C apothem-src rev-parse 'vX.Y.Z^{commit}'
 cosign verify-blob \
   --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
   --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-sha <commit> \
   apothem-X.Y.Z-py3-none-any.whl
 slsa-verifier verify-artifact \
   --provenance-path provenance.intoto.jsonl \
@@ -141,22 +148,43 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`cosign` gibt `Verified OK` aus, und `slsa-verifier` gibt `PASSED: SLSA
+`git verify-tag --raw` gibt eine `VALIDSIG`-Zeile aus, deren letztes Feld der
+Fingerabdruck des Maintainer-Schlüssels ist; eine Signatur von einem anderen
+Schlüssel zählt nicht, auch nicht von einem, dem Ihr Schlüsselbund vertraut.
+Setzen Sie den Commit, den `git rev-parse` ausgibt, anstelle von `<commit>`
+ein. `cosign` gibt `Verified OK` aus, und `slsa-verifier` gibt `PASSED: SLSA
 verification passed` aus. Wiederholen Sie den `cosign`-Befehl für jedes andere
 Asset mit seinem `<asset>.cosign.bundle` (frühere Releases benennen die Bundles
 für Plattformarchive und `SHA256SUMS` `<asset>.sig`). Die darwin- und
 linux-Archive sind dieselben Bytes unter zwei Namen, daher listet `SHA256SUMS`
-einen Digest zweimal. Aus einem Klon heraus führt
-`bash scripts/release/verify-provenance.sh --require-all <download-dir>`
-die drei Prüfungen in einem Durchlauf aus: das `SHA256SUMS`-Manifest, jedes
-cosign-Bundle und die SLSA-Provenienz des Wheels, des sdist, von `apothem.vsix`
-und des signierten SBOM. Es überspringt eine Prüfung, deren Werkzeug (`cosign`,
-`slsa-verifier`) oder Datei (`SHA256SUMS`) fehlt, und seine letzte Zeile nennt
-die Prüfungen, die liefen, und die, die es übersprungen hat. Nur
-`chain OK (3 of 3 layers verified: ...)` bedeutet, dass das Release verifiziert
-ist; eine Zeile, die mit `partial check` beginnt, bedeutet das nicht. Mit
-`--require-all` (`-RequireAll` für `verify-provenance.ps1`) endet eine
-Teilprüfung mit Exit-Code 1; ohne die Option endet sie mit Exit-Code 0.
+einen Digest zweimal.
+
+Die cosign- und SLSA-Prüfungen allein zeigen nicht, dass der Maintainer
+diese Dateien veröffentlicht hat. Der Release-Workflow signiert die Dateien
+jedes Tags, das in das Repository gepusht wird, sodass auch ein Tag, das der
+Maintainer nie signiert hat, gültige cosign-Bundles und SLSA-Provenienz
+erhält. Die Signatur des Maintainers auf dem Tag und
+`--certificate-github-workflow-sha`, das jedes Bundle an den Commit bindet,
+den dieses signierte Tag nennt, schließen diese Lücke.
+
+Aus einem Klon heraus führt
+`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
+die vier Prüfungen in einem Durchlauf aus: die Maintainer-Signatur des Tags
+(es holt nur das Tag; `--git-repo` verweist stattdessen auf einen lokalen
+Klon), jedes cosign-Bundle, gebunden an den Commit des signierten Tags, das
+`SHA256SUMS`-Manifest und die SLSA-Provenienz des Wheels, des sdist, von
+`apothem.vsix` und des signierten SBOM. Es prüft das Manifest erst, nachdem
+cosign dessen Signatur geprüft hat, und öffnet nur die eigenen Archivnamen des
+Release, nie einen Pfad, den das Manifest nennt. Es überspringt eine Prüfung,
+deren Werkzeug (`git`, `cosign`, `slsa-verifier`) oder Datei (`SHA256SUMS`)
+fehlt, und seine letzte Zeile nennt die Prüfungen, die liefen, und die, die es
+übersprungen hat. Nur `chain OK (4 of 4 layers verified: ...)` bedeutet, dass
+das Release verifiziert ist; eine Zeile, die mit `partial check` beginnt,
+bedeutet das nicht. Mit `--require-all` (`-RequireAll` für
+`verify-provenance.ps1`) endet eine Teilprüfung mit Exit-Code 1, und der Lauf
+braucht `--tag` (`-Tag`): ohne die Option liest das Skript das Tag aus dem
+Dateinamen des Wheels, der nur sagt, welches Release die Dateien zu sein
+behaupten. Ohne `--require-all` endet eine Teilprüfung mit Exit-Code 0.
 
 Zwei Details entscheiden, ob die Verifizierung etwas bedeutet:
 
