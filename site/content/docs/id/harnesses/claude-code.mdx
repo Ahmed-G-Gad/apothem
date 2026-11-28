@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adapter harness Apothem untuk Claude Code (GA)."
 machineTranslated: true
-sourceHash: "11159ae0c759ffa0"
+sourceHash: "165bd3d443c4eec1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ Adapter `claude-code` memasang korpus Apothem bersama ke dalam pohon penemuan na
 }
 ```
 
-Berkas yang disalin sudah menyebut interpreter dan folder home Anda. Perintahnya memulai Python dengan `-E -s`, seperti hook, dan menyebut interpreter tanpa tanda kutip; bila path interpreter berisi spasi, pemasangan menulis bentuk pendek Windows 8.3-nya di sana jika volume memilikinya. Entri hook di `settings.json` tetap memakai path lengkap. Tidak ada pemasangan atau pembaruan yang mengubah `statusLine`. Rilis sebelumnya menyalin perender ke `~/.claude/statuslines/`: pembaruan menghapus salinan tersebut bila tidak berubah dan `statusLine` Anda tidak lagi menjalankannya, dan jika tidak, menyebut setiap salinan yang dipertahankannya; jadi arahkan `statusLine` Anda ke path baru.
+Berkas yang disalin sudah menyebut interpreter dan folder home Anda. Perintahnya memulai Python dengan `-E -s`, seperti hook, dan menyebut interpreter tanpa tanda kutip; bila path interpreter berisi spasi, pemasangan menulis bentuk pendek Windows 8.3-nya di sana jika volume memilikinya. Entri hook di `settings.json` tetap memakai path lengkap. Tidak ada pemasangan atau pembaruan yang mengubah `statusLine`, jadi jika Anda menyalin perintah dari cuplikan sebelumnya, yang tidak memiliki `-E -s`, tambahkan sendiri `-E -s` setelah interpreter. Rilis sebelumnya menyalin perender ke `~/.claude/statuslines/`: pembaruan menghapus salinan tersebut bila tidak berubah dan `statusLine` Anda tidak lagi menjalankannya, dan jika tidak, menyebut setiap salinan yang dipertahankannya; jadi arahkan `statusLine` Anda ke path baru.
 
 **Berkas yang ditulis:** `settings.json`, blok Apothem di `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
 `.apothem/support/statuslines/`, `output-styles/`, dan pohon pendukung `.apothem/support/`

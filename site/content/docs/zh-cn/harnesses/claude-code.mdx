@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "11159ae0c759ffa0"
+sourceHash: "165bd3d443c4eec1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ apothem install --harness claude-code
 }
 ```
 
-复制来的文件已经写好你的解释器和主目录。其命令与钩子一样以 `-E -s` 启动 Python，并且不加引号地写出解释器；当解释器路径包含空格且卷上有 Windows 8.3 短名称时，安装会在那里写入该短名称。`settings.json` 中的钩子条目保留完整路径。任何安装或更新都不会改动 `statusLine`。早期版本把渲染器复制到 `~/.claude/statuslines/`：更新会在这些副本未被修改且你的 `statusLine` 不再运行它们时删除它们，否则会列出保留的每一个，因此请把你的 `statusLine` 指向新路径。
+复制来的文件已经写好你的解释器和主目录。其命令与钩子一样以 `-E -s` 启动 Python，并且不加引号地写出解释器；当解释器路径包含空格且卷上有 Windows 8.3 短名称时，安装会在那里写入该短名称。`settings.json` 中的钩子条目保留完整路径。任何安装或更新都不会改动 `statusLine`，因此如果你复制过早期片段中不带 `-E -s` 的命令，请自行在解释器之后加上 `-E -s`。早期版本把渲染器复制到 `~/.claude/statuslines/`：更新会在这些副本未被修改且你的 `statusLine` 不再运行它们时删除它们，否则会列出保留的每一个，因此请把你的 `statusLine` 指向新路径。
 
 **写入的文件：** `~/.claude/` 下的 `settings.json`、`CLAUDE.md` 中的 Apothem 区块、`agents/`、`rules/`、`skills/`、`.apothem/support/statuslines/`、`output-styles/`，以及 `.apothem/support/` 支持子树（`.apothem/support/hooks/`、`.apothem/support/conformity/`、`.apothem/support/schemas/`、`.apothem/support/templates/`）。安装还会创建 Apothem 数据文件夹（默认为 `~/.claude/.apothem/`），其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。命令文件被转换为子技能目录。钩子调度器和合规闸门从它们的物化副本运行——`settings.json` 中的钩子条目通过绝对路径调用 `~/.claude/.apothem/support/hooks/dispatch.py` 和 `~/.claude/.apothem/support/conformity/gate.py`，因此主机上不需要任何可导入的 `apothem` 包。每个条目都以 `-E -s` 启动 Python，因此 `PYTHONPATH`、其他 `PYTHON*` 变量以及你的用户 site-packages 永远不会到达钩子。
 

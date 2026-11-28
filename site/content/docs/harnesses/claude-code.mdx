@@ -36,7 +36,9 @@ The copied file already names your interpreter and home folder. Its command
 starts Python with `-E -s`, as the hooks do, and names the interpreter unquoted;
 when the interpreter path contains a space, the install writes its Windows 8.3
 short form there when the volume has one. The hook entries in `settings.json`
-keep the full path. No install or update changes `statusLine`. Earlier releases
+keep the full path. No install or update changes `statusLine`, so if you copied
+an earlier snippet's command, which had no `-E -s`, add `-E -s` after the
+interpreter yourself. Earlier releases
 copied the renderer to `~/.claude/statuslines/`: an update removes those
 copies when they are unchanged and your `statusLine` no longer runs them, and
 otherwise names each one it kept, so point your `statusLine` at the new path.

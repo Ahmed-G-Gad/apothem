@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem-Harness-Adapter für Claude Code (GA)."
 machineTranslated: true
-sourceHash: "11159ae0c759ffa0"
+sourceHash: "165bd3d443c4eec1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ die aktuelle Skill-Oberfläche von Claude Code sichtbar bleiben. Der Statusline-
 }
 ```
 
-Die kopierte Datei nennt bereits Ihren Interpreter und Ihren Home-Ordner. Ihr Befehl startet Python mit `-E -s`, wie es die Hooks tun, und nennt den Interpreter ohne Anführungszeichen; enthält der Interpreter-Pfad ein Leerzeichen, schreibt die Installation dort die Windows-8.3-Kurzform, sofern das Volume eine besitzt. Die Hook-Einträge in `settings.json` behalten den vollständigen Pfad bei. Keine Installation und kein Update ändert `statusLine`. Frühere Versionen haben den Renderer nach `~/.claude/statuslines/` kopiert: Ein Update entfernt diese Kopien, wenn sie unverändert sind und Ihre `statusLine` sie nicht mehr ausführt, und nennt andernfalls jede, die es behält; richten Sie Ihre `statusLine` daher auf den neuen Pfad aus.
+Die kopierte Datei nennt bereits Ihren Interpreter und Ihren Home-Ordner. Ihr Befehl startet Python mit `-E -s`, wie es die Hooks tun, und nennt den Interpreter ohne Anführungszeichen; enthält der Interpreter-Pfad ein Leerzeichen, schreibt die Installation dort die Windows-8.3-Kurzform, sofern das Volume eine besitzt. Die Hook-Einträge in `settings.json` behalten den vollständigen Pfad bei. Keine Installation und kein Update ändert `statusLine`; wenn Sie also den Befehl eines früheren Snippets kopiert haben, der kein `-E -s` enthielt, fügen Sie `-E -s` selbst nach dem Interpreter ein. Frühere Versionen haben den Renderer nach `~/.claude/statuslines/` kopiert: Ein Update entfernt diese Kopien, wenn sie unverändert sind und Ihre `statusLine` sie nicht mehr ausführt, und nennt andernfalls jede, die es behält; richten Sie Ihre `statusLine` daher auf den neuen Pfad aus.
 
 **Geschriebene Dateien:** `settings.json`, der Apothem-Block in `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
 `.apothem/support/statuslines/`, `output-styles/` sowie der Unterstützungs-Teilbaum `.apothem/support/`
