@@ -1698,7 +1698,7 @@ def test_apothems_files_left_after_a_finished_uninstall_are_removed(
     kept = {path for w in envelope["warnings"] for path in w.get("files", [])}
     assert kept == {
         str(claude / ".apothem" / "support" / "conformity" / "gate.py"),
-        str(claude / "statuslines" / "conformity.json"),
+        str(claude / ".apothem" / "support" / "statuslines" / "conformity.json"),
     }
 
 
@@ -1737,9 +1737,9 @@ def test_an_interpreter_you_repointed_stays_after_a_finished_uninstall(
     claude: Path, tmp_path: Path
 ) -> None:
     ClaudeCodeAdapter().install({})
-    statusline = claude / "statuslines" / "conformity.json"
+    statusline = claude / ".apothem" / "support" / "statuslines" / "conformity.json"
     data = statusline.read_bytes()
-    ours = json.loads(data)["commandWindows"].split(" ", 1)[0]
+    ours = json.loads(data)["command"].split(" ", 1)[0]
     other = tmp_path / "other-python" / "python.exe"
     other.parent.mkdir()
     other.write_bytes(b"")
