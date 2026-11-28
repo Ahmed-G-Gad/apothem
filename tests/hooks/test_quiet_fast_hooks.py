@@ -313,6 +313,27 @@ class TestGitReminder:
             f"eval \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
             # A quoted message that spans lines is one argument of one statement.
             f'git commit -m "fix: x\n\n{_AGENT_TRAILER}"',
+            # A command that runs another command still reveals the git write.
+            f"xargs git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"timeout 60 git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"env -C repo git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"env -u HOME -S git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"nice -n 5 ionice -c3 git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"stdbuf -oL git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"wsl git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"wsl -d Ubuntu -- git commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"wsl bash -lc \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f'cmd /c git commit -m "fix: x" -m "{_AGENT_TRAILER}"',
+            f"cmd.exe /K \"git commit -m fix -m '{_AGENT_TRAILER}'\"",
+            f"pwsh -c \"git commit -m 'fix: x' -m '{_AGENT_TRAILER}'\"",
+            f"powershell -NoProfile -Command \"git commit -m '{_AGENT_TRAILER}'\"",
+            # Git's global options stand between ``git`` and the subcommand.
+            f"git -C repo commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git -c user.name=x commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git --no-pager commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git -P commit -m 'fix: x' -m '{_AGENT_TRAILER}'",
+            f"git --git-dir=.git --work-tree . commit -m '{_AGENT_TRAILER}'",
+            f"git --namespace ns -C repo tag -a v1 -m '{_AGENT_TRAILER}'",
         ],
     )
     def test_a_git_write_inside_shell_grouping_is_scanned(
@@ -354,6 +375,11 @@ class TestGitReminder:
             f"echo \"(git commit -m '{_AGENT_TRAILER}')\"",
             f"echo '$(git commit -m \"{_AGENT_TRAILER}\")'",
             f"ls # don't git commit -m '{_AGENT_TRAILER}'",
+            # ``echo`` prints its words, and a git read is not a git write.
+            f"echo git commit -m '{_AGENT_TRAILER}'",
+            f"git -C repo log --grep '{_AGENT_TRAILER}'",
+            f"pwsh -c \"Write-Output '{_AGENT_TRAILER}'\"",
+            f"cmd /c echo {_AGENT_TRAILER}",
         ],
     )
     def test_text_beside_a_git_write_is_not_its_message(

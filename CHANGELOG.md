@@ -125,7 +125,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   reported as a commit with an attribution line. It now reads only the words
   of commands that run `git`, also inside a subshell, an `if` or loop body, a
   `$( )` substitution or a `bash -c` script, so a trailer printed by `echo`
-  before `git commit` is no longer reported either. A here-document is read
+  before `git commit` is no longer reported either. A `git commit` run
+  through another command is still read: `xargs`, `timeout 60`, `env -C <dir>`,
+  `nice`, `wsl`, `cmd /c` and `pwsh -Command`. Git's global options no longer
+  hide the commit, so `git -C <dir> commit`, `git -c <key>=<value> commit` and
+  `git --no-pager commit` are checked too. A here-document is read
   only when it supplies the commit message: fed with `-F -` or
   `"$(cat <<EOF ...)"`, or written to the file a `git commit -F <file>` in the
   same command reads. A message file written by an earlier command is not
