@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Adaptador de harness do Apothem para o Kiro (GA)."
 machineTranslated: true
-sourceHash: "8edb56102e3e27a7"
+sourceHash: "043d79552dc967fe"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,7 +21,7 @@ O adaptador grava um arquivo de direcionamento (steering) do Kiro com escopo de
 projeto a partir da superfície compartilhada de regras e governança do Apothem,
 os auxiliares do Apothem como arquivos de agente personalizado do Kiro no projeto
 (consulte [Arquivos de agente personalizado](#arquivos-de-agente-personalizado)) e
-um hook (consulte [Hooks](#hooks)).
+dois hooks (consulte [Hooks](#hooks)).
 
 Ele também grava as skills do Apothem, e as regras e templates que elas citam, no
 seu diretório pessoal, antes de tocar no projeto (consulte
@@ -138,21 +138,22 @@ Pontos a saber:
 
 O Kiro executa hooks a partir de arquivos JSON em `<project>/.kiro/hooks/`, conforme a
 [documentação de hooks do Kiro](https://kiro.dev/docs/hooks/). A instalação grava um
-arquivo ali, `apothem.json` (versão de arquivo de hook `v1`), com um hook:
+arquivo ali, `apothem.json` (versão de arquivo de hook `v1`), com dois hooks:
 
 | Gatilho | O que é executado |
 | --- | --- |
 | `SessionStart` | O bootstrap da sessão: metadados da sessão, o índice de skills, os resumos de memória e de plano e a postura permanente, adicionados ao contexto do modelo. |
+| `PostCompact` | Depois que o Kiro compacta a conversa, os passos que restauram o estado de trabalho a partir de arquivos (os arquivos de memória, o arquivo de progresso do plano e os arquivos que ele lista) são adicionados à conversa. |
 
-O hook adiciona contexto para o modelo. Ele não bloqueia uma chamada de ferramenta nem uma sessão.
+Os hooks adicionam contexto para o modelo. Eles não bloqueiam uma chamada de ferramenta, uma compactação nem uma sessão. As versões do Kiro anteriores aos gatilhos de compactação, e o Kiro Web, não executam o hook `PostCompact`.
 
 O Apothem não registra nenhum hook `PreToolUse` ou `PostToolUse` no Kiro. O Kiro adiciona a
-saída de um comando ao contexto do modelo apenas para `SessionStart` e `UserPromptSubmit`
+saída de um comando ao contexto do modelo apenas para `SessionStart`, `UserPromptSubmit` e `PostCompact`
 e a ignora para eventos de ferramenta. Uma proteção registrada em um evento de ferramenta
 custaria o início de um processo a cada chamada de ferramenta e não entregaria nada, então as proteções de gravação, edição
 e shell, o aviso de tamanho de contexto e o protocolo de fim de sessão permanecem nas
 ferramentas que os entregam. A instalação não grava nenhum hook para `UserPromptSubmit`,
-e não grava nenhum hook na pasta de usuário `~/.kiro/hooks/`.
+e não grava nenhum hook na pasta de usuário `~/.kiro/hooks/`. Também não grava nenhum para `PreCompact`: o Kiro entrega a saída desse hook ao resumidor, ou a adiciona logo antes da compactação, quando o modelo não tem vez para agir sobre ela.
 
 **Para onde vão os arquivos**
 
@@ -166,6 +167,7 @@ no lugar dos dois caminhos:
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 `-E -s` faz o Python ignorar o `PYTHONPATH` e as outras variáveis `PYTHON*`
@@ -173,7 +175,7 @@ e pular os site-packages do usuário, de modo que nenhum arquivo do projeto pode
 ser carregado no hook.
 
 `--contract kiro` faz o despachante imprimir o contexto como texto simples, que é
-o que o Kiro adiciona ao contexto para `SessionStart`. O Kiro não documenta nenhum shell para
+o que o Kiro adiciona ao contexto nos dois gatilhos. O Kiro não documenta nenhum shell para
 ações de comando no Windows. O comando é escrito para sh e cmd.exe, com um
 caminho de interpretador com barras normais entre aspas; se o Kiro o executar sob o PowerShell na
 sua máquina, o caminho entre aspas precisa de um operador de chamada (`&`) na frente, e você pode
@@ -208,7 +210,7 @@ JSON no qual o comando é gravado. O erro nomeia o caminho; mova ou renomeie o
 projeto e execute a instalação novamente. Um espaço ou um apóstrofo em um caminho não causa problema.
 
 **Desativando o hook.** Defina `APOTHEM_HOOKS_DISABLE=1` no ambiente do Kiro para
-silenciar o hook do Apothem. Uma atualização regrava a entrada do Apothem, então uma edição nela
+silenciar os hooks do Apothem. Uma atualização regrava a entrada do Apothem, então uma edição nela
 não dura, com uma exceção: defina `"enabled": false` nela, o que o Kiro
 documenta como ignorar um hook sem excluí-lo, e uma atualização mantém isso.
 

@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adapter harness Apothem untuk Codex (Beta)."
 machineTranslated: true
-sourceHash: "33871ee89338f69b"
+sourceHash: "b294830bded7ff2f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -97,7 +97,7 @@ Apothem belum memastikan rilis mana itu, dan Apothem tidak menulis
 
 ## Catatan kompatibilitas
 
-`~/.agents/skills/` adalah direktori akar bersama yang dimiliki Codex: sembilan
+`~/.agents/skills/` adalah direktori akar bersama yang dimiliki Codex: sepuluh
 alat lain yang didukung juga memuatnya
 ([registri harness](/docs/reference/harness-registry) mencantumkannya),
 sehingga skill Apothem yang ditulis instalasi Codex di sana juga muncul di
@@ -120,15 +120,7 @@ mana pun yang masih memakainya, dan catatan instalasi menyebutkannya. Folder
 skill yang tidak ditulis Apothem dan memiliki nama yang sama dengan skill
 Apothem dibiarkan, dengan peringatan yang menyebutkan namanya. Instalasi
 mencetak catatan yang menyebutkan alat-alat tersebut.
-`~/.codex/agents/` adalah direktori akar bersama kedua: alat lain yang didukung
-mencantumkan folder itu sebagai lokasi kompatibilitas (registri menyebutkannya),
-dan dokumentasinya tidak menyatakan apakah alat itu membaca berkas TOML yang
-ditulis instalasi `Codex` di sana. Dengan `CODEX_HOME` disetel ke folder lain,
-instalasi menulis agennya di bawah folder itu, yang tidak tercantum dalam
-dokumentasi alat tersebut (dokumentasinya hanya menyebut `~/.codex/agents/`),
-sehingga catatan instalasi tidak menyebut folder itu. Jika instalasi sebelumnya
-meninggalkan agen Apothem di `~/.codex/agents/`, catatan itu menyebutkannya,
-karena instalasi ini tidak memperbarui maupun menghapusnya.
+`~/.codex/agents/`, tempat instalasi menulis agennya, bukan direktori akar bersama: tidak ada alat lain yang didukung yang mendokumentasikan pemuatannya, sehingga catatan instalasi tidak menyebutnya.
 
 Apothem membaca `CODEX_HOME` dengan cara yang sama seperti Codex. Nilainya
 dipakai apa adanya: `~` di awal tidak diekspansi, dan nilai relatif menunjuk

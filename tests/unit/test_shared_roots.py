@@ -218,6 +218,7 @@ def test_codex_owns_the_shared_agents_skills_root() -> None:
     # the ledger decides which install removes it. The rest only load it.
     assert root.co_installers == ("cursor", "github-copilot", "windsurf", "zed")
     assert {
+        "antigravity",
         "gemini-cli",
         "kimi-code",
         "open-claw",
@@ -271,22 +272,48 @@ def test_support_roots_are_written_by_codex_and_the_seven_rules_adapters() -> No
         ("trae", "~/.trae/skills"),
     ],
 )
-def test_own_skill_folders_are_registered_and_not_shared(
+def test_own_skill_folders_are_written_by_their_own_adapter_only(
     public_id: str, folder: str
 ) -> None:
     # CodeBuddy, Kiro and Trae document their own user folder and not
     # ~/.agents/skills, so each writes its own folder and no other adapter does.
     assert _written_paths()[folder] == [public_id]
-    assert folder not in _DECLARED
+
+
+def test_only_the_kiro_skills_folder_has_a_reader_besides_its_own_tool() -> None:
+    # Devin (Windsurf) imports Kiro's skill folders by default from Devin CLI
+    # v3000.13.4 (read 2026-11-29); no other tool documents loading the
+    # CodeBuddy or Trae folder.
+    assert "~/.codebuddy/skills" not in _DECLARED
+    assert "~/.trae/skills" not in _DECLARED
+    root = _DECLARED["~/.kiro/skills"]
+    assert root.owner == "kiro"
+    assert root.readers == ("windsurf",)
+    assert "read_config_from.kiro" in root.reader_conditions["windsurf"]
+    assert (
+        "https://docs.devin.ai/cli/reference/configuration/read-config-from.md#kiro"
+        in root.evidence
+    )
 
 
 def test_agents_skills_root_lists_no_tool_the_vendor_docs_leave_open() -> None:
-    # Antigravity, Kiro, CodeBuddy and Trae do not document a default load of
+    # Kiro, CodeBuddy and Trae do not document a default load of
     # ~/.agents/skills, and Hermes names it only as a skills.external_dirs
     # example. Add one only with a vendor page that shows the load.
     root = _DECLARED["~/.agents/skills"]
-    open_gaps = {"antigravity", "codebuddy", "hermes", "kiro", "trae"}
+    open_gaps = {"codebuddy", "hermes", "kiro", "trae"}
     assert open_gaps.isdisjoint(root.readers)
+
+
+def test_antigravity_reads_agents_skills_from_the_releases_that_added_it() -> None:
+    # The Antigravity changelog: CLI 1.5.16 (2026-11-24) and App 2.36.0
+    # (2026-11-27) discover user-global skills in ~/.agents/skills.
+    root = _DECLARED["~/.agents/skills"]
+    assert "antigravity" in root.readers
+    assert root.reader_conditions["antigravity"] == (
+        "only in CLI 1.5.16, App 2.36.0 or later"
+    )
+    assert "https://antigravity.google/docs/changelog" in root.evidence
 
 
 def test_open_claw_reads_agents_skills_only_under_its_default_state_dir() -> None:
@@ -306,18 +333,17 @@ def test_opencode_loads_claude_md_only_without_its_global_agents_md() -> None:
     assert "configuration folder holds no AGENTS.md" in condition
 
 
-@pytest.mark.parametrize(
-    ("path", "owner"),
-    [("~/.claude/agents", "claude-code"), ("~/.codex/agents", "codex")],
-)
-def test_cursor_reads_the_agents_folders_of_claude_code_and_codex(
-    path: str, owner: str
-) -> None:
-    root = _DECLARED[path]
-    assert root.owner == owner
+def test_cursor_reads_the_claude_code_agents_folder() -> None:
+    root = _DECLARED["~/.claude/agents"]
+    assert root.owner == "claude-code"
     assert root.readers == ("cursor",)
-    # Where the owner writes the folder is not a condition on Cursor's reading it.
     assert not root.reader_conditions
+
+
+def test_the_codex_agents_folder_is_not_shared() -> None:
+    # Cursor's subagents page no longer lists the Codex folders (re-read
+    # 2026-11-28 and 2026-11-29), and no other tool documents loading it.
+    assert "~/.codex/agents" not in _DECLARED
 
 
 def test_github_copilot_is_not_a_reader_of_the_claude_agents_folder() -> None:

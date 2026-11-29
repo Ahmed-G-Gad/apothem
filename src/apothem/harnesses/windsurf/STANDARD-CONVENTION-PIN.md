@@ -5,6 +5,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-11-28
+- Snapshot note (2026-11-29 follow-ups): the CLI creating-skills page, the skills overview, the configuration import page and the CLI changelog were read again from their raw Markdown. `allowed-tools` and `argument-hint` now map to native keys in `conversion_losses` (see Skill frontmatter), and the registry records Windsurf as a reader of Kiro's `~/.kiro/skills/` (see the skills entry).
 - Snapshot note (re-read): every page this pin cites was re-read on 2026-11-28 from the raw Markdown each page serves, and the old Cascade URLs were re-checked for their redirects (skills, hooks, memories, `AGENTS.md` and MCP still land on the Customizations page, web search on the Cascade (legacy) page, the Devin Local page on the Overview; the workspace-rules page still answers 404). The claims below hold, with four corrections: the CLI changelog does name a web search tool, `web_search`; the configuration import page's Claude Code rows are rules, skills and MCP servers (no commands row); the CLI changelog names a `ContextInput` hook event; and Devin now imports Kiro's skill folders (`.kiro/skills/`, `~/.kiro/skills/`). Previous 2026-11-02.
 - Snapshot note (moved pages): the Devin docs moved the Desktop pages this pin cites. The Cascade skills, hooks, memories, `AGENTS.md` and MCP pages now redirect to the Devin Local Customizations page, the Devin Local page to the Devin Local Overview page, and the Cascade web search page to the one Cascade (legacy) page. Those three pages, the CLI pages they defer to and the CLI team settings page were read on 2026-11-02 from the raw Markdown each page serves, and the claims below are re-checked against them. Previous 2026-10-28.
 - Snapshot note (hooks): the adapter now registers Devin Local hooks. The CLI hooks overview, the lifecycle hooks page, the configuration import page and the Devin Local page were re-read on 2026-10-28 from the raw Markdown each page serves, and the Cascade hooks page the day before. Previous 2026-10-27.
@@ -165,16 +166,49 @@
   skills, `.kiro/skills/**/SKILL.md` in the project and `~/.kiro/skills/**/SKILL.md`
   (option `kiro`, default `true`; CLI v3000.13.4, 2026-11-16), so the skills an
   Apothem Kiro install writes to `~/.kiro/skills/` load here beside the copy in
-  `~/.agents/skills/` (re-read 2026-11-28). The registry does not yet record
-  Windsurf as a reader of `~/.kiro/skills/`.
+  `~/.agents/skills/` (re-read 2026-11-28 and 2026-11-29). The registry records
+  Windsurf as a reader of `~/.kiro/skills/` since 2026-11-29, with the condition
+  that `read_config_from.kiro` is on (the default), so the Kiro install note
+  names Windsurf and a Windsurf install that finds Apothem skills there names
+  the Kiro install. Installing both does not merge the two copies: the CLI
+  changelog says that "When the same skill name is loaded from more than one
+  location, each copy now surfaces with a location prefix (`/agents:foo`,
+  `/claude:foo`)" (<https://docs.devin.ai/cli/changelog/stable.md>, read
+  2026-11-29), so each Apothem skill is listed twice, as `/agents:<name>` and
+  `/kiro:<name>`, with the same text. The adapters do not remove either copy:
+  each is the documented folder of the tool it serves, and the Kiro copy is
+  what Kiro loads. Setting `"read_config_from": {"kiro": false}` in
+  `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` on Windows)
+  stops the Kiro import; the harness registry page says so.
+- Skill frontmatter (re-read 2026-11-29,
+  <https://docs.devin.ai/cli/extensibility/skills/creating-skills.md> and
+  <https://docs.devin.ai/cli/extensibility/skills/overview.md>): the CLI
+  creating-skills page lists `name`, `description`, `argument-hint` ("Hint shown
+  after the command name"), `model`, `subagent`, `agent`, `allowed-tools`,
+  `permissions` and `triggers`. `allowed-tools` lists "Tools that are
+  auto-approved (no permission prompt) while the skill runs" and "Does **not**
+  restrict tool availability", which is what Claude Code's `allowed-tools`
+  means, so `conversion_losses` maps `allowed-tools` (and `argument-hint`) to
+  the native key: the shared emission already writes both top-level, and a
+  skill's listed tools run in Devin without a permission prompt while the skill
+  runs inline (not when it runs as a subagent). The value form differs from the
+  page's examples: the page shows a YAML list of lowercase names (`read`,
+  `edit`, `grep`, `glob`, `exec`, `write` from v3000.11.1, and `mcp__` names),
+  while the shared emission writes Claude Code's comma-separated string
+  (`Read, Glob, Grep` in most Apothem skills). The shared folder must carry one
+  byte form for every reader, and GitHub Copilot's page shows the string form,
+  so the emission is not translated for Devin. TODO(clarify): whether Devin
+  reads the comma-separated string and matches `Read`, `Glob` and `Grep` to its
+  lowercase tools (its permission rules spell tools `Read(...)` and `Exec(...)`,
+  and it reads Claude Code's `.claude/skills/` in place); if it does not, the
+  listed tools only keep their normal permission prompt, which is the
+  behavior before this mapping. Devin documents no `disable-model-invocation`
+  (its `triggers: [user]` does that job) and no `user-invocable`.
   TODO(clarify): the vendor docs do not say how Windsurf treats a `SKILL.md`
-  frontmatter key it does not list. The CLI creating-skills page lists `name`,
-  `description`, `argument-hint`, `model`, `subagent`, `agent`, `allowed-tools`
-  (auto-approve only, lowercase Devin tool names), `permissions` and `triggers`
-  (re-read 2026-11-28). The shared emission sets `user-invocable`,
-  `disable-model-invocation`, `allowed-tools`, `argument-hint`, and a
-  `metadata` map; probe Windsurf with the full set before a release and, if it
-  rejects extras, change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
+  frontmatter key it does not list. The shared emission sets `user-invocable`,
+  `disable-model-invocation` and a `metadata` map that Devin does not list;
+  probe Windsurf with the full set before a release and, if it rejects extras,
+  change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
 - Hooks (resolved, two agents, two formats): the Cascade hooks page (read
   2026-10-27) said the legacy Cascade agent reads `hooks.json` at
   `.devin/hooks.json` in the workspace (the legacy `.windsurf/hooks.json` only

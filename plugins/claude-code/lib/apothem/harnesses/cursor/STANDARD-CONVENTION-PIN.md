@@ -5,6 +5,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-11-28
+- Snapshot note (2026-11-29 follow-ups): the skills and subagents pages were read again. `disable-model-invocation` now maps to the native key in `conversion_losses`, and the registry drops `~/.codex/agents/` as a Cursor-read shared root.
 - Snapshot note (re-read): every page under Vendor Sources was re-read on 2026-11-28 (the rules, MCP, skills, subagents, hooks and Browser pages from the Markdown `cursor.com/docs` serves, plus the plugins reference, the third-party hooks page and the CLI changelog). Changed: the Subagents page no longer lists the Codex folders (`.codex/agents/`, `~/.codex/agents/`); it lists Grok folders (`.grok/agents/`, `~/.grok/agents/`) instead, gated by the Third-Party Imports switch, and says the CLI and hosted Cloud Agents do not read user subagents from the home folder. The skills page now lists `paths`, `disable-model-invocation`, `icon`, `color` and `metadata` as frontmatter keys. The hooks page adds `model_id` and `model_params` to the common input and four more environment variables. The CLI changelog entry for a missing hook command does not say the session goes on. Everything else held. Previous 2026-10-28.
 - Snapshot note (hooks): the adapter now registers a hook. The hooks page was re-read on 2026-10-28 from the raw Markdown it serves, with the third-party hooks page (read 2026-10-27) for the Claude Code import. Previous 2026-10-28 (agents review below).
 - Snapshot note (review): the Subagents page was re-read on 2026-10-28 for how it treats Claude-style keys in the Claude-compatibility folders (it does not say). Previous 2026-10-27.
@@ -35,10 +36,18 @@
   do not say which copy wins. Cursor does not copy `~/.agents/skills/` to Cloud
   Agents or remote SSH sessions (only a synced `~/.cursor/skills/` reaches them),
   so the adapter's skills are local to the desktop machine.
-- Skill frontmatter (re-read 2026-11-28): the page lists `name` (required, must
+- Skill frontmatter (re-read 2026-11-28 and 2026-11-29,
+  <https://cursor.com/docs/skills>): the page lists `name` (required, must
   match the folder name), `description` (required), `paths`,
   `disable-model-invocation`, `icon`, `color` and `metadata` (an arbitrary map),
-  and still accepts the legacy `globs`.
+  and still accepts the legacy `globs`. For `disable-model-invocation` it says
+  "When `true`, the skill is only included when explicitly invoked via
+  `/skill-name`", and the agent does not apply it on its own, which is what the
+  key means in Claude Code. So `conversion_losses` maps it to the native key: the
+  shared emission already writes it top-level, unchanged, and the sixteen Apothem
+  skills and commands that set it to `true` load in Cursor only when you type
+  their `/name`. Cursor documents no `allowed-tools`, so a skill's tool list
+  grants nothing there.
   TODO(clarify): the vendor docs do not say how Cursor treats a `SKILL.md`
   frontmatter key it does not list. The shared emission also sets
   `user-invocable`, `allowed-tools` and `argument-hint`, which the page does not
@@ -56,10 +65,11 @@
   in the registry, which records the user-level folder because that is the one
   the adapter writes).
 - Changed 2026-11-28: the page no longer lists `.codex/agents/` or
-  `~/.codex/agents/` (the 2026-10-27 reading did). The Codex adapter's
-  `~/.codex/agents/` is therefore not a documented Cursor folder any more, and
-  the registry's `~/.codex/agents/` shared root, which names Cursor as its
-  reader, rests on a claim the page no longer makes.
+  `~/.codex/agents/` (the 2026-10-27 reading did), and a 2026-11-29 reading
+  confirms it names no Codex folder. The Codex adapter's `~/.codex/agents/` is
+  therefore not a documented Cursor folder any more, and since 2026-11-29 the
+  registry no longer lists `~/.codex/agents/` as a shared root with Cursor as its
+  reader, so neither the Codex nor the Cursor install note mentions it.
 - Agent file: one Markdown file with YAML frontmatter and the system prompt as the
   body. Every key is optional: `name` (lowercase letters and hyphens; the file name
   when absent), `description` (what Cursor matches a request against), `model`

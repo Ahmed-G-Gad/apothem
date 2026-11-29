@@ -10,12 +10,15 @@
 # agents as Kiro custom agents (Markdown, IDE 1.0 and CLI V3) in
 # .kiro/agents/ (project scope only), installs skills and command skills at
 # Kiro's user-level ~/.kiro/skills/ and the rules and templates corpus at
-# ~/.config/apothem/, and does not author spec cohorts. It registers one hook,
-# SessionStart, in the Apothem-owned .kiro/hooks/apothem.json (a v1 hook file)
-# with the scripts under .apothem/support/kiro/hooks/; Kiro adds a hook's stdout
-# to the context for SessionStart and UserPromptSubmit (and, since CLI 3.1.0, the
-# PreCompact and PostCompact triggers) and ignores it for tool events, so no
-# tool-event hook is registered. Kiro CLI V3, the default harness since CLI
+# ~/.config/apothem/, and does not author spec cohorts. It registers two hooks,
+# SessionStart and PostCompact, in the Apothem-owned .kiro/hooks/apothem.json (a
+# v1 hook file) with the scripts under .apothem/support/kiro/hooks/; Kiro adds a
+# hook's stdout to the context for SessionStart and UserPromptSubmit, and a
+# PostCompact hook's output to the conversation after compaction (IDE 1.4.121,
+# CLI 3.1.0), and ignores it for tool events, so no tool-event hook is
+# registered. PreCompact is not registered: its stdout reaches the summarizer
+# (IDE) or the context just before compaction (CLI V3), when the model has no
+# turn to act on it. Kiro CLI V3, the default harness since CLI
 # 3.0.0, loads the hook after the workspace is trusted. Kiro documents custom
 # agents invoked as sub-agents, so sub_agent_dispatch is true.
 

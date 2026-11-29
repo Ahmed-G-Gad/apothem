@@ -2,7 +2,7 @@
 title: "हार्नेस रजिस्ट्री"
 description: "अंतर्निर्मित Apothem हार्नेस अडैप्टरों के लिए तकनीकी रजिस्ट्री संदर्भ।"
 machineTranslated: true
-sourceHash: "f4572d1c03d894ca"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -105,12 +105,12 @@ sourceHash: "f4572d1c03d894ca"
 
 | पथ | स्वामी | सह-इंस्टॉलर | पाठक |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | कोई नहीं |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | कोई नहीं |
 | `~/.claude/skills/` | Claude Code | कोई नहीं | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | कोई नहीं | Cursor |
-| `~/.codex/agents/` | Codex | कोई नहीं | Cursor |
+| `~/.kiro/skills/` | Kiro | कोई नहीं | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | कोई नहीं | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | कोई नहीं | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | कोई नहीं | Antigravity, GitHub Copilot, Zed |
@@ -120,17 +120,14 @@ sourceHash: "f4572d1c03d894ca"
 
 `~/.config/apothem/rules/` और `~/.config/apothem/templates/` वे फ़ाइलें रखते हैं
 जिन्हें Apothem के अपने स्किल और निर्देश फ़ाइलें उद्धृत करती हैं। कोई अन्य टूल
-उन्हें लोड नहीं करता, इसलिए उनके कोई पाठक और कोई वेंडर पृष्ठ नहीं हैं। `CodeBuddy`,
-`Kiro`, और `Trae` अपना स्वयं का एक स्किल फ़ोल्डर भी लिखते हैं
-(`~/.codebuddy/skills/`, `~/.kiro/skills/`, और `~/.trae/skills/`); उसे केवल वही
-टूल लोड करता है, इसलिए वह साझा रूट नहीं है।
+उन्हें लोड नहीं करता, इसलिए उनके कोई पाठक और कोई वेंडर पृष्ठ नहीं हैं। `CodeBuddy` और `Trae` अपना स्वयं का एक स्किल फ़ोल्डर भी लिखते हैं (`~/.codebuddy/skills/` और `~/.trae/skills/`); उसे केवल वही टूल लोड करता है, इसलिए वह साझा रूट नहीं है। `Kiro` भी अपना फ़ोल्डर `~/.kiro/skills/` लिखता है, और `Windsurf` उसे आयात करता है, इसलिए वह फ़ोल्डर साझा रूट है। `~/.codex/agents/`, जहाँ `Codex` इंस्टॉल अपने हेल्पर लिखता है, साझा रूट नहीं है: कोई अन्य समर्थित टूल उसे लोड करने का दस्तावेज़ नहीं देता।
 
 कोई पाठक केवल वहीं सूचीबद्ध होता है जहाँ उसके वेंडर दस्तावेज़ उसी सटीक पथ का
 डिफ़ॉल्ट लोड दिखाते हैं। जब कोई पाठक किसी पथ को केवल कुछ मामलों में लोड करता है,
 तो रजिस्ट्री शर्त दर्ज करती है, और इंस्टॉल नोट उसे दोहराता है।
 `Open-Claw` `~/.agents/skills/` को केवल अपनी डिफ़ॉल्ट स्थिति डायरेक्टरी
 के अंतर्गत अनुक्रमित करता है (जब `OPENCLAW_STATE_DIR` कहीं और इंगित करता है तो यह
-फ़ोल्डर को छोड़ देता है)। `OpenCode` `~/.claude/CLAUDE.md` को केवल तब लोड करता है
+फ़ोल्डर को छोड़ देता है)। `Antigravity` नवंबर 2026 के अंत से आए अपने कमांड-लाइन टूल और डेस्कटॉप ऐप के रिलीज़ में `~/.agents/skills/` लोड करता है; पहले के रिलीज़ ऐसा नहीं करते। `Windsurf` `~/.kiro/skills/` को तब तक लोड करता है जब तक Devin की `read_config_from.kiro` सेटिंग चालू है, जो डिफ़ॉल्ट है। `OpenCode` `~/.claude/CLAUDE.md` को केवल तब लोड करता है
 जब उसके कॉन्फ़िगरेशन फ़ोल्डर (डिफ़ॉल्ट रूप से `~/.config/opencode/`) में कोई `AGENTS.md`
 मौजूद न हो, और `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`
 या `OPENCODE_DISABLE_CLAUDE_CODE=1` सेट होने पर उसे छोड़ देता है। `OpenCode` 1 ऐसा
@@ -180,11 +177,7 @@ sourceHash: "f4572d1c03d894ca"
 की किसी फ़ाइल पर काम करता है, चाहे प्रोजेक्ट में `.hermes.md` या `HERMES.md` कुछ भी
 हो। `Hermes` होम फ़ोल्डर में और कुछ कंटेनर फ़ोल्डरों में इसे छोड़ देता है।
 
-`Cursor` दस्तावेज़ `~/.codex/agents/` को
-एक `Codex` संगतता फ़ोल्डर के रूप में सूचीबद्ध करते हैं, लेकिन यह नहीं बताते कि
-`Cursor` वहाँ किन फ़ाइल प्रारूपों को पार्स करता है, और एक `Codex` इंस्टॉल TOML
-फ़ाइलें लिखता है, इसलिए यह पुष्ट नहीं है कि `Cursor` उन हेल्परों को पढ़ता है या
-नहीं। `Cursor` इंस्टॉल हेल्परों की अपनी `<project>/.cursor/agents/` प्रति भी लिखता
+`Cursor` इंस्टॉल हेल्परों की अपनी `<project>/.cursor/agents/` प्रति भी लिखता
 है, जिसे वेंडर की प्राथमिकता उसके द्वारा आयात किए जाने वाले फ़ोल्डरों से ऊपर रखती
 है, इसलिए किसी इंस्टॉल किए गए प्रोजेक्ट में नेटिव प्रति `~/.claude/agents/` वाली
 प्रति का स्थान ले लेती है।
@@ -195,9 +188,11 @@ sourceHash: "f4572d1c03d894ca"
 द्वारा लिखा गया ब्लॉक लोड करता है, और `Cursor` इंस्टॉल की
 `<project>/.cursor/rules/apothem-rules.mdc` को भी लोड करता है, जिसका
 `alwaysApply: true` फ़्रंटमैटर उसे हर सत्र में सक्रिय रखता है। यह आयात किसी
-प्रोजेक्ट की `CLAUDE.md` भी पढ़ता है, जिसे कोई भी Apothem इंस्टॉल नहीं लिखता।
+प्रोजेक्ट की `CLAUDE.md` भी पढ़ता है, जिसे कोई भी Apothem इंस्टॉल नहीं लिखता। Devin इसी तरह `Kiro` के स्किल फ़ोल्डर भी आयात करता है, इसलिए वह `Kiro` इंस्टॉल द्वारा `~/.kiro/skills/` में लिखे गए स्किल `~/.agents/skills/` वाली प्रति के साथ लोड करता है। Devin अलग-अलग फ़ोल्डरों से आए एक ही नाम के दो स्किल को मिलाता नहीं है: वह दोनों को सूचीबद्ध करता है, फ़ोल्डर को उपसर्ग के रूप में लगाकर (`/agents:<name>` और `/kiro:<name>`)। Devin के कॉन्फ़िगरेशन में `read_config_from.kiro` को `false` करने से यह आयात रुक जाता है ([Windsurf पृष्ठ](/docs/harnesses/windsurf) देखें)।
 
-कुछ टूल जानबूझकर `~/.agents/skills/` के पाठक नहीं हैं: `Antigravity`, `CodeBuddy`,
+`Antigravity` अपने प्लगइन के स्किल को `<plugin>:<skill>` नाम देता है, इसलिए वे कभी अन्य स्किल से टकराते नहीं। इसलिए जिस मशीन पर `Antigravity` इंस्टॉल और `~/.agents/skills/` लिखने वाला कोई इंस्टॉल दोनों हों, वहाँ `Antigravity` हर Apothem स्किल को दो बार सूचीबद्ध करता है: एक बार अपने प्लगइन से `apothem:<skill>` के रूप में और एक बार साझा फ़ोल्डर से `<skill>` के रूप में, एक ही पाठ के साथ। Apothem दोनों प्रतियाँ रखता है: `Antigravity` के पहले के रिलीज़ साझा फ़ोल्डर नहीं पढ़ते, और वह फ़ोल्डर अन्य इंस्टॉल का है।
+
+कुछ टूल जानबूझकर `~/.agents/skills/` के पाठक नहीं हैं: `CodeBuddy`,
 `Kiro`, और `Trae` के दस्तावेज़ यह नहीं कहते कि वे इसे डिफ़ॉल्ट रूप से लोड करते हैं
 (`Trae` प्रोजेक्ट का `.agents/skills/` फ़ोल्डर केवल एक सेटिंग चालू करने के बाद
 लोड करता है), यही कारण है कि `CodeBuddy`, `Kiro`, और `Trae` को अपना स्वयं का स्किल

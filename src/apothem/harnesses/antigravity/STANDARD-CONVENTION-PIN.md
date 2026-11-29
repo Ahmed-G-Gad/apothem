@@ -6,6 +6,7 @@
 
 - Snapshot date: 2026-11-28
 - Snapshot note: re-read on 2026-11-28 against every page listed under Vendor Sources, the cited tracker issues, the Gemini CLI transition post, and the permissions page (new source, for the web-fetch cell). Still true: the plugin folder, the rule files, triggers and size limits, the `plugin.json` schema, the skill folders, the hook locations, the MCP config paths, the sidecar data folder, the self-updater, and the docs index's lack of a memory page. Changed or new: the MCP page now also names a per-server tool-schema cache under the app-data folder and still keeps OAuth tokens in `~/.gemini/antigravity/mcp_oauth_tokens.json`; CLI 1.5.16 (2026-11-24) and App 2.36.0 (2026-11-27) also load user-global skills from `~/.agents/skills/`; the hooks pages list six events; plugin skills are namespaced `<plugin>:<skill>`; a plugin's `rules/AGENTS.md` loads as an always-on rule without frontmatter; the web-fetch cell moves from `discovery-pending` to `yes`; the transition post is dated 2026-05-19 and sets 2026-06-18 as the cutover. Previous snapshot 2026-11-03: refreshed against the Antigravity docs at `antigravity.google/docs` (plugins, build plugins, customization discovery, rules, skills, hooks, MCP, sidecars, CLI migration, CLI settings, CLI troubleshooting, changelog), the docs index, and the `google-antigravity/antigravity-cli` issue tracker. The plugin folder is now `~/.gemini/config/plugins/apothem/`, no longer `~/.gemini/antigravity-cli/plugins/apothem/` (see Plugin Location). The refresh also corrects the global hooks locations, the skills locations, the role of `~/.gemini/antigravity-cli/` (the CLI's app-data folder, not its customization root), and the `plugin.json` field list. The global rule files, the rule frontmatter and size limits, and the MCP paths read the same as on 2026-10-03. Previous 2026-10-03.
+- Snapshot note (2026-11-29 follow-ups): the customization discovery page and the changelog were read again for the `~/.agents/skills/` double listing (see Skills), which is now confirmed from the docs and documented; the registry records Antigravity as a reader of `~/.agents/skills/`. The `capabilities.yml` `web_fetch` comment now carries the evidence triple of the Web fetch entry.
 - Adapter source: `src/apothem/harnesses/antigravity/`.
 - Evidence level: vendor-doc pinned (living docs; the pages carry no version or commit, so the no-immutable-source exception stands; the CLI changelog and the issue tracker supply the version evidence for the plugin folder). No vendor-native UI claim is made here.
 
@@ -205,12 +206,30 @@
   the registry skills cell is `native`. Plugin skills are named
   `apothem:<skill>`, so a same-name skill that another Apothem adapter (Codex,
   Cursor, GitHub Copilot, Windsurf, Zed) writes into `~/.agents/skills/` does
-  not collide by name: on a machine with both installs, CLI 1.5.16 lists each
-  Apothem skill twice, once from the plugin and once from `~/.agents/skills/`.
-  TODO(clarify): whether the Antigravity adapter should account for that
-  (for example by documenting it, or by not shipping plugin skills when the
-  shared folder is populated); `agy` does not run in the repository's checks,
-  so the double listing is read from the changelog, not observed.
+  not collide by name: on a machine with both installs, CLI 1.5.16 and App
+  2.36.0 list each Apothem skill twice, once from the plugin and once from
+  `~/.agents/skills/`. Confirmed from the docs on 2026-11-29: the customization
+  discovery page (<https://antigravity.google/docs/customization-discovery>)
+  says "Skills from a plugin are named `<plugin>:<skill>`, so they don't
+  conflict with your other skills", and its same-name rule keeps one of two
+  skills "When two skills or two custom agents have the same name", which a
+  namespaced plugin skill never is; the changelog
+  (<https://antigravity.google/docs/changelog>, CLI 1.5.16 of 2026-11-24 and App
+  2.36.0 of 2026-11-27) adds discovery of `~/.agents/skills` "with skills in
+  ~/.gemini taking precedence if two skills share the same name", a rule that
+  again compares bare names. `agy` does not run in the repository's checks, so
+  the double listing is read from those pages, not observed. Decided
+  2026-11-29: documented, not avoided. Skipping the plugin skills when the
+  shared folder already holds them would leave an Antigravity release older
+  than CLI 1.5.16 or App 2.36.0 without Apothem's skills, would make the
+  Antigravity install depend on other installs (an uninstall of the last of
+  them would remove the only copy Antigravity loads), and would change what
+  `apothem verify` checks; the plugin copy is also the one with the
+  `apothem:` prefix the rest of the plugin uses. The registry instead lists
+  Antigravity as a reader of `~/.agents/skills/` ("only in CLI 1.5.16, App
+  2.36.0 or later"), so the Antigravity install note names the install whose
+  skills it finds there, and the harness registry page describes the double
+  listing.
 - Commands: converted into Antigravity skills under the Apothem plugin because
   the CLI routes command-like prompts through skills.
 - Hooks: `hooks.json` at `.agents/hooks.json` (workspace), at

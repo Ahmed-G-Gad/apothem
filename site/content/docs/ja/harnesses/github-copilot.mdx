@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "GitHub Copilot（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -181,7 +181,8 @@ Apothem リポジトリ内では、`.github/copilot-instructions.md` は、そ�
 
 GitHub Copilot は個人用スキルの場所の 1 つとして `~/.agents/skills/` を挙げているため、インストールが書き込むスキルは、Copilot が読み込めるようにあなたのマシン上にあります。
 GitHub 上で動作する面であるクラウドコーディングサービスとコードレビューは別の場所で実行され、あなたのホームフォルダーを参照できません。そのため、命令ファイル自体がディシプリンを含んでいます。
-記載のない `SKILL.md` のヘッダーキーを Copilot がどう扱うかを、Apothem は確認していません。スキルには `user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint`、そして `metadata` マップが含まれます。
+
+Copilot は、スキルの `allowed-tools` リストを Claude Code と同じように読みます。スキルの実行中、Copilot はリストにあるツールを事前に確認せずに使え、リストにないツールは通常どおり許可を求めます。Apothem のスキルは、読み取り、検索、計画のためのツール（ファイルの読み取りと検索、Web 検索、タスクリスト、ヘルパーへの作業の引き渡し、1 つのスキルでは読み取り専用の `git` コマンドをいくつか）を Claude Code のツール名で挙げています。Copilot のドキュメントは、これらの名前をどう照合するかを述べていません。照合されないツールは、通常どおり許可を求めます。記載のない `SKILL.md` のヘッダーキーを Copilot がどう扱うかを、Apothem は確認していません。スキルには `user-invocable`、`disable-model-invocation`、`argument-hint`、そして `metadata` マップも含まれます。
 
 ## 検証
 

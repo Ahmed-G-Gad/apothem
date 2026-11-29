@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "محوّل إطار عمل Apothem لـ Kiro (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "8edb56102e3e27a7"
+sourceHash: "043d79552dc967fe"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -20,7 +20,7 @@ apothem install --harness kiro --project /path/to/project
 يكتب المحوّل ملف توجيه (<bdi>steering</bdi>) واحدًا لـ <bdi>Kiro</bdi> على نطاق
 المشروع انطلاقًا من القواعد المشتركة لـ <bdi>Apothem</bdi> وسطح الحوكمة، ويكتب مساعِدات
 <bdi>Apothem</bdi> بوصفها ملفات عوامل مخصّصة لـ <bdi>Kiro</bdi> في المشروع (راجع
-[ملفات العوامل المخصّصة](#ملفات-العوامل-المخصّصة))، وخطّافًا واحدًا (راجع
+[ملفات العوامل المخصّصة](#ملفات-العوامل-المخصّصة))، وخطّافين (راجع
 [الخطّافات](#الخطّافات)).
 
 ويكتب أيضًا مهارات <bdi>Apothem</bdi>، والقواعد والقوالب التي تستشهد بها، في دليلك
@@ -137,21 +137,21 @@ apothem install --harness kiro --project /path/to/project
 
 يُشغِّل <bdi>Kiro</bdi> الخطّافات من ملفات <bdi>JSON</bdi> في <bdi>`<project>/.kiro/hooks/`</bdi>، وفق
 [وثائق الخطّافات في <bdi>Kiro</bdi>](https://kiro.dev/docs/hooks/). ويكتب التثبيت ملفًا
-واحدًا هناك، <bdi>`apothem.json`</bdi> (إصدار ملف الخطّافات <bdi>`v1`</bdi>)، فيه خطّاف واحد:
+واحدًا هناك، <bdi>`apothem.json`</bdi> (إصدار ملف الخطّافات <bdi>`v1`</bdi>)، فيه خطّافان:
 
 | المُحفِّز | ما يُشغَّل |
 | --- | --- |
 | <bdi>`SessionStart`</bdi> | تمهيد الجلسة: البيانات الوصفية للجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط، والوضعية الدائمة، تُضاف إلى سياق النموذج. |
+| <bdi>`PostCompact`</bdi> | بعد أن يضغط <bdi>Kiro</bdi> المحادثة، تُضاف إلى المحادثة الخطوات التي تستعيد حالة العمل من الملفات (ملفات الذاكرة، وملف تقدّم الخطة، والملفات التي يسردها). |
 
-يضيف الخطّاف سياقًا للنموذج. ولا يحجب استدعاء أداة أو جلسة.
+تضيف الخطّافات سياقًا للنموذج. ولا تحجب استدعاء أداة أو عملية ضغط أو جلسة. ولا تُشغِّل إصدارات <bdi>Kiro</bdi> السابقة لمُحفِّزات الضغط، ولا <bdi>Kiro Web</bdi>، الخطّاف <bdi>`PostCompact`</bdi>.
 
 لا يسجّل <bdi>Apothem</bdi> أي خطّاف <bdi>`PreToolUse`</bdi> أو <bdi>`PostToolUse`</bdi> على <bdi>Kiro</bdi>. إذ
-يضيف <bdi>Kiro</bdi> مُخرَج الأمر إلى سياق النموذج للحدثين <bdi>`SessionStart`</bdi>
-و<bdi>`UserPromptSubmit`</bdi> فقط، ويتجاهله لأحداث الأدوات. والحارس المسجَّل على حدث أداة
+يضيف <bdi>Kiro</bdi> مُخرَج الأمر إلى سياق النموذج للأحداث <bdi>`SessionStart`</bdi> و<bdi>`UserPromptSubmit`</bdi> و<bdi>`PostCompact`</bdi> فقط، ويتجاهله لأحداث الأدوات. والحارس المسجَّل على حدث أداة
 سيكلّف بدء عملية في كل استدعاء أداة ولا يوصل شيئًا، لذا تبقى حُرّاس الكتابة والتعديل
 والصدفة، وتنبيه حجم السياق، وبروتوكول نهاية الجلسة، على الأدوات التي توصلها. ولا يكتب
 التثبيت أي خطّاف للحدث <bdi>`UserPromptSubmit`</bdi>، ولا يكتب أي خطّاف في مجلّد المستخدم
-<bdi>`~/.kiro/hooks/`</bdi>.
+<bdi>`~/.kiro/hooks/`</bdi>. ولا يكتب أيضًا أي خطّاف للحدث <bdi>`PreCompact`</bdi>: إذ يعطي <bdi>Kiro</bdi> مُخرَج ذلك الخطّاف لأداة التلخيص، أو يضيفه قبيل الضغط مباشرة، حين لا يكون للنموذج دور ليتصرّف بناءً عليه.
 
 **أين تذهب الملفات**
 
@@ -165,6 +165,7 @@ apothem install --harness kiro --project /path/to/project
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 يجعل <bdi>`-E -s`</bdi> بايثون يتجاهل <bdi>`PYTHONPATH`</bdi> ومتغيّرات <bdi>`PYTHON*`</bdi> الأخرى
@@ -172,7 +173,7 @@ apothem install --harness kiro --project /path/to/project
 في الخطّاف.
 
 يجعل <bdi>`--contract kiro`</bdi> المُوزِّعَ يطبع السياق نصًّا عاديًا، وهو ما يضيفه <bdi>Kiro</bdi>
-إلى السياق للحدث <bdi>`SessionStart`</bdi>. ولا يوثّق <bdi>Kiro</bdi> أي صدفة لإجراءات الأوامر على
+إلى السياق في كلا المُحفِّزين. ولا يوثّق <bdi>Kiro</bdi> أي صدفة لإجراءات الأوامر على
 <bdi>Windows</bdi>. والأمر مكتوب لـ <bdi>sh</bdi> و<bdi>cmd.exe</bdi>، مع مسار مُفسِّر بشرطات مائلة أمامية
 بين علامتَي اقتباس؛ فإن شغّله <bdi>Kiro</bdi> تحت <bdi>PowerShell</bdi> على جهازك، احتاج المسار
 المقتبس إلى مُعامِل استدعاء (<bdi>`&`</bdi>) أمامه، ويمكنك إضافته يدويًا.
@@ -204,8 +205,7 @@ apothem install --harness kiro --project /path/to/project
 <bdi>JSON</bdi> الذي يُكتَب فيه الأمر. ويسمّي الخطأ المسار؛ انقل المشروع أو أعد تسميته
 ثم شغّل التثبيت مجدّدًا. والمسافة أو الفاصلة العليا في المسار لا تضرّ.
 
-**إيقاف الخطّاف.** اضبط <bdi>`APOTHEM_HOOKS_DISABLE=1`</bdi> في بيئة <bdi>Kiro</bdi> لإسكات خطّاف
-<bdi>Apothem</bdi>. ويُعيد التحديث كتابة مُدخَل <bdi>Apothem</bdi>، لذا لا يدوم أي تعديل عليه، مع
+**إيقاف الخطّاف.** اضبط <bdi>`APOTHEM_HOOKS_DISABLE=1`</bdi> في بيئة <bdi>Kiro</bdi> لإسكات خطّافات <bdi>Apothem</bdi>. ويُعيد التحديث كتابة مُدخَل <bdi>Apothem</bdi>، لذا لا يدوم أي تعديل عليه، مع
 استثناء واحد: اضبط عليه <bdi>`"enabled": false`</bdi>، الذي يوثّقه <bdi>Kiro</bdi> بوصفه تخطّيًا
 للخطّاف دون حذفه، ويُبقي التحديث على ذلك.
 

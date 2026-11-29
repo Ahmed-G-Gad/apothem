@@ -17,8 +17,8 @@ apothem install --harness kiro --project /path/to/project
 
 The adapter writes one project-scope Kiro steering file from the shared
 Apothem rules and governance surface, Apothem's helpers as Kiro custom agent
-files in the project (see [Custom agent files](#custom-agent-files)), and one
-hook (see [Hooks](#hooks)).
+files in the project (see [Custom agent files](#custom-agent-files)), and two
+hooks (see [Hooks](#hooks)).
 
 It also writes Apothem's skills, and the rules and templates they cite, to
 your user home, before it touches the project (see
@@ -135,21 +135,26 @@ Things to know:
 
 Kiro runs hooks from JSON files in `<project>/.kiro/hooks/`, per the
 [Kiro hooks documentation](https://kiro.dev/docs/hooks/). The install writes one
-file there, `apothem.json` (hook file version `v1`), with one hook:
+file there, `apothem.json` (hook file version `v1`), with two hooks:
 
 | Trigger | What runs |
 | --- | --- |
 | `SessionStart` | The session bootstrap: session metadata, the skill index, the memory and plan summaries and the standing posture, added to the model's context. |
+| `PostCompact` | After Kiro compacts the conversation, the steps that restore the working state from files (the memory files, the plan's progress file and the files it lists) are added to the conversation. |
 
-The hook adds context for the model. It does not block a tool call or a session.
+The hooks add context for the model. They do not block a tool call, a compaction
+or a session. Kiro releases from before the compaction triggers, and Kiro Web, do
+not run the `PostCompact` hook.
 
 Apothem registers no `PreToolUse` or `PostToolUse` hook on Kiro. Kiro adds a
-command's output to the model's context for `SessionStart` and `UserPromptSubmit`
-only and ignores it for tool events. A guard registered on a tool event would
+command's output to the model's context for `SessionStart`, `UserPromptSubmit`
+and `PostCompact` only and ignores it for tool events. A guard registered on a tool event would
 cost a process start on every tool call and deliver nothing, so the write, edit
 and shell guards, the context-size advisory and the session-end protocol stay on
-the tools that deliver them. The install writes no hook for `UserPromptSubmit`,
-and it writes no hook to the user folder `~/.kiro/hooks/`.
+the tools that deliver them. The install writes no hook for `UserPromptSubmit`.
+It writes none for `PreCompact` either: Kiro gives that hook's output to the
+summarizer, or adds it just before the compaction, when the model has no turn to
+act on it. It writes no hook to the user folder `~/.kiro/hooks/`.
 
 **Where the files go**
 
@@ -158,11 +163,12 @@ and it writes no hook to the user folder `~/.kiro/hooks/`.
 | `<project>/.kiro/hooks/apothem.json` | The hook registration. Apothem owns this one file. |
 | `<project>/.apothem/support/kiro/hooks/` | The dispatcher script, its helpers and its message files. |
 
-The command in the hook file looks like this, with your interpreter and project
+The commands in the hook file look like this, with your interpreter and project
 path in place of the two paths:
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 `-E -s` makes Python ignore `PYTHONPATH` and the other `PYTHON*` variables
@@ -170,7 +176,7 @@ and skip your user site-packages, so no file in the project can load into
 the hook.
 
 `--contract kiro` makes the dispatcher print the context as plain text, which is
-what Kiro adds to the context for `SessionStart`. Kiro documents no shell for
+what Kiro adds to the context for both triggers. Kiro documents no shell for
 command actions on Windows. The command is written for sh and cmd.exe, with a
 forward-slash interpreter path in quotes; if Kiro runs it under PowerShell on
 your machine, the quoted path needs a call operator (`&`) in front, and you can
@@ -205,8 +211,8 @@ JSON the command is written into. The error names the path; move or rename the
 project and run the install again. A space or an apostrophe in a path is fine.
 
 **Turning the hook off.** Set `APOTHEM_HOOKS_DISABLE=1` in Kiro's environment to
-silence the Apothem hook. An update rewrites the Apothem entry, so an edit to it
-does not last, with one exception: set `"enabled": false` on it, which Kiro
+silence the Apothem hooks. An update rewrites the Apothem entries, so an edit to
+one does not last, with one exception: set `"enabled": false` on it, which Kiro
 documents as skipping a hook without deleting it, and an update keeps that.
 
 ## Profile-to-native-config mapping

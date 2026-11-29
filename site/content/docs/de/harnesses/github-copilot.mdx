@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Apothem-Harness-Adapter für GitHub Copilot (GA)."
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -286,10 +286,9 @@ Skill-Speicherorten auf, sodass die Skills, die die Installation schreibt, auf
 Ihrer Maschine liegen, damit Copilot sie laden kann. Oberflächen, die auf GitHub
 laufen, der Cloud-Coding-Dienst und das Code-Review, laufen anderswo und sehen
 Ihren Home-Ordner nicht, weshalb die Anweisungsdatei die Disziplinen selbst
-enthält. Apothem hat nicht bestätigt, wie Copilot einen
-`SKILL.md`-Header-Schlüssel behandelt, den es nicht auflistet; die Skills tragen
-`user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint`
-und eine `metadata`-Map.
+enthält.
+
+Copilot liest die Liste `allowed-tools` eines Skills so, wie Claude Code sie liest: Solange der Skill läuft, kann Copilot die darin genannten Werkzeuge verwenden, ohne Sie vorher zu fragen, und ein nicht genanntes Werkzeug fragt wie gewohnt nach. Apothems Skills nennen Werkzeuge zum Lesen, Suchen und Planen (Dateien lesen und durchsuchen, Websuche, die Aufgabenliste, das Übergeben von Arbeit an einen Helfer und in einem Skill ein paar nur lesende `git`-Befehle), mit den Werkzeugnamen von Claude Code. Die Copilot-Dokumentation sagt nicht, wie Copilot diese Namen zuordnet; ein Werkzeug, das es nicht zuordnet, behält seine übliche Nachfrage. Apothem hat nicht bestätigt, wie Copilot einen `SKILL.md`-Header-Schlüssel behandelt, den es nicht auflistet; die Skills tragen außerdem `user-invocable`, `disable-model-invocation`, `argument-hint` und eine `metadata`-Map.
 
 ## Verifizierung
 

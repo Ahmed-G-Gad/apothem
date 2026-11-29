@@ -6,6 +6,7 @@
 
 - Snapshot date: 2026-11-28
 - Snapshot note (2026-11-28 full re-read): every page under Vendor Sources was re-read on 2026-11-28 from the raw Markdown each page serves (`<page>.md`), plus the CLI 3.0.0 and 2.33.0 changelog entries, the agent-harness page and the web-tools and code-intelligence pages. Changed since 2026-10-28: Kiro CLI 3.0.0 (2026-11-03) made V3 the default harness, so V3 is no longer opt-in; Kiro Web now runs the Session Start, Prompt Submit, Agent Stop, Pre Tool Use and Post Tool Use hook triggers; the trigger list gained `SubagentStop`, `PreCompact`, `PostCompact`, `PermissionRequest` and `Manual`; custom agents can run as sub-agents from Mobile too; the steering page now says custom agents do not include steering automatically; the `code` tool documents AST rewrites; `cli/v3/agent-config` moved to the configuration reference; and the web-fetch surface is now pinned (`web_fetch: yes`). Every other claim below held and carries the 2026-11-28 read date. Previous 2026-10-28.
+- Snapshot note (2026-11-29 follow-ups): the hook-types, hooks and hook-actions pages were read again from their raw Markdown for the compaction triggers, and the adapter now registers `PostCompact` beside `SessionStart` (see Hooks). The Devin CLI configuration import page and skills overview were read for `~/.kiro/skills/`: Windsurf (Devin) imports it by default, so the registry now records `~/.kiro/skills/` as a shared root with Windsurf as its reader (see Skills).
 - Snapshot note (hooks): the adapter now registers a hook in `<project>/.kiro/hooks/apothem.json`. The hooks, hook-types, hook-actions and hooks-migration pages were re-read on 2026-10-28 (the actions page from its raw Markdown); the IDE 1.0 hooks and permissions pages were read on 2026-10-27. Previous 2026-10-28 (tool categories) and 2026-10-27.
 - Snapshot note (tool categories): the Built-in tools page was read on 2026-10-28 from its raw Markdown, which closes the open question about which tools the `read` tag covers. Previous 2026-10-27.
 - Snapshot note (agents): the adapter now installs Apothem's agents as Kiro custom agents in `<project>/.kiro/agents/`, as Markdown files for Kiro IDE 1.0 and Kiro CLI V3. The custom-agents pages, the configuration reference, the sub-agents page, the permissions page, the V3 pages and the changelog were read on 2026-10-27 from the raw Markdown each page serves. Previous 2026-10-24.
@@ -50,7 +51,13 @@
   wins over a global one. The skills page does not mention `.agents/skills/`. The
   adapter writes Apothem's skills, plus its commands wrapped as skills, to
   `~/.kiro/skills/`, and not to the cross-tool folder (re-read 2026-11-28; global
-  skills apply in the IDE and the CLI, not on Web or Mobile). Whether a custom
+  skills apply in the IDE and the CLI, not on Web or Mobile). Another tool reads
+  this folder: the Devin CLI, and so Windsurf's Devin Local agent, imports
+  `.kiro/skills/**/SKILL.md` and `~/.kiro/skills/**/SKILL.md` by default (option
+  `read_config_from.kiro`, default `true`; CLI v3000.13.4, 2026-11-16;
+  <https://docs.devin.ai/cli/reference/configuration/read-config-from.md#kiro>,
+  read 2026-11-29). The registry records `~/.kiro/skills/` as a shared root,
+  owner Kiro, reader Windsurf, so the Kiro install note names Windsurf. Whether a custom
   agent sees those skills is a conflict between vendor pages, still present on
   the 2026-11-28 read: the skills page says custom agents load skills only
   through a `skill://` resource, and the steering page now says the same of
@@ -213,8 +220,9 @@ Previous reads 2026-10-28 and 2026-10-27.
   Tool Use triggers, and Web and Mobile read the project's `.kiro/hooks/`;
   Mobile does not run or manage hooks. A Web session runs in a cloud sandbox
   that has neither this machine's interpreter path nor the gitignored
-  `.apothem/` tree, so there the Apothem SessionStart command fails. The
-  adapter writes one file, `apothem.json`, and never `~/.kiro/hooks/`.
+  `.apothem/` tree, so there the Apothem SessionStart command fails (Web does
+  not run the compaction triggers). The adapter writes one file, `apothem.json`,
+  and never `~/.kiro/hooks/`.
 - Schema (version `v1`): `{"version": "v1", "hooks": [{"name": ...,
   "description": ..., "trigger": ..., "matcher": ..., "action": {"type":
   "command", "command": ...}, "timeout": ..., "enabled": ...}]}`. `version`,
@@ -258,13 +266,31 @@ Previous reads 2026-10-28 and 2026-10-27.
   the prompt; its IDE text says exit 0 adds stdout to the context with no trigger
   restriction, and any non-zero exit sends stderr to the agent and blocks a
   PreToolUse or Prompt Submit hook.
-- Why SessionStart only: a PreToolUse or PostToolUse hook's stdout is ignored, so
-  the write, edit and shell guards would run on every tool call and deliver
-  nothing. UserPromptSubmit does deliver stdout, but Apothem has no handler for
-  it that is worth a process start on every prompt. The `PreCompact` and
-  `PostCompact` triggers (new since the 2026-10-28 read) do deliver output, so a
-  compaction hook is now possible; the adapter registers none yet. The
-  dispatcher never blocks and never uses exit 2 or a Stop decision.
+- Why SessionStart and PostCompact: a PreToolUse or PostToolUse hook's stdout is
+  ignored, so the write, edit and shell guards would run on every tool call and
+  deliver nothing. UserPromptSubmit does deliver stdout, but Apothem has no
+  handler for it that is worth a process start on every prompt. Since
+  2026-11-29 the adapter also registers `PostCompact`, with the
+  `postcompact` message (the read sequence that restores the working state from
+  files, about 1,200 characters, under the CLI's 3,000-character cap): the
+  hook-types page (<https://kiro.dev/docs/hooks/types.md>, read 2026-11-29)
+  says "The Hook's output is added to the conversation, so the agent keeps
+  details the summary left out", in the IDE from 1.4.121 and in CLI V3 from
+  3.1.0, and the trigger takes no matcher. The trigger name in the hook file is
+  `PostCompact`, the PascalCase name the same page gives for CLI 3.1.0; the
+  hooks page says a hook file's `trigger` takes the PascalCase names that page
+  lists. `PreCompact` is not registered: at exit 0 "In the IDE, Kiro gives the
+  command's standard output to the summarizer as guidance. In CLI V3, STDOUT is
+  added to the agent's context", and compaction then goes on, so the model gets
+  no turn to act on Apothem's pre-compaction protocol (externalize state to
+  files first). The `kiro` contract delivers `PostCompact` as plain text: the
+  dispatcher's PostCompact envelope carries the message as `systemMessage`,
+  which the contract hands to Kiro as stdout. Older Kiro releases and Kiro Web
+  do not fire the trigger, so the hook stays idle there. TODO(clarify): the IDE
+  hook editor shows the trigger as "Post Compaction"; the page does not spell
+  the IDE's file name for it, so a probe in the IDE confirms that `PostCompact`
+  in a hook file fires there too. The dispatcher never blocks and never uses
+  exit 2 or a Stop decision.
 - Timeout: the schema table, the migration examples, the IDE 1.0 reference and
   the IDE text of the actions page give seconds with a 60-second default (`0`
   disables it). As re-read on 2026-11-28, the CLI text of the same actions page
@@ -385,7 +411,7 @@ engine run.
 | Rules (steering-as-text) | No — requires `apothem install` | The merged `apothem-rules.md` steering file (carrying the embedded behavioral mandates) is written only by the engine into the vendor-native `.kiro/steering/` directory. Nothing persists before that run. |
 | Skills and commands | No — requires `apothem install` | The engine writes them as skills to the user-level `~/.kiro/skills/`. Nothing persists before that run. |
 | Agents | No — requires `apothem install` | The engine writes them as Markdown custom agents to the project's `.kiro/agents/`. Nothing persists before that run. |
-| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/kiro/hooks/` and registers SessionStart in `<project>/.kiro/hooks/apothem.json`. Nothing persists before that run, and Kiro CLI V3 loads the hook only after the operator trusts the workspace. |
+| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/kiro/hooks/` and registers SessionStart and PostCompact in `<project>/.kiro/hooks/apothem.json`. Nothing persists before that run, and Kiro CLI V3 loads the hook only after the operator trusts the workspace. |
 | Specs / MCP / Settings | No — operator-owned | Kiro documents specs (`.kiro/specs/`); the adapter authors none. `.kiro/settings/mcp.json` (MCP) and the foundation steering files are operator-owned; the adapter authors no entries. |
 
 Kiro documents installable powers, but Apothem ships no Kiro power, so the

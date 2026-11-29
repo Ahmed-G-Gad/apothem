@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adaptador de entorno de Apothem para Codex (Beta)."
 machineTranslated: true
-sourceHash: "33871ee89338f69b"
+sourceHash: "b294830bded7ff2f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -100,7 +100,7 @@ archivo de ayudante; Apothem no ha establecido qué versión es esa, y no escrib
 ## Notas de compatibilidad
 
 `~/.agents/skills/` es una raíz compartida que es propiedad de Codex: otras
-nueve herramientas compatibles también la cargan (el
+diez herramientas compatibles también la cargan (el
 [registro de entornos](/docs/reference/harness-registry) las lista), así que las
 skills de Apothem que una instalación de Codex escribe allí también aparecen en
 esas herramientas. Cuatro de esas herramientas también escriben la carpeta por
@@ -122,15 +122,7 @@ ruta. La instalación que colocó los archivos es la que todavía los use, y la
 nota de instalación la nombra. Una carpeta de skill que Apothem no escribió y
 que tiene el mismo nombre que una skill de Apothem se deja intacta, con una
 advertencia que la nombra. La instalación imprime una nota que nombra esas
-herramientas. `~/.codex/agents/` es una segunda raíz compartida: otra
-herramienta compatible lista esa carpeta como ubicación de compatibilidad (el
-registro la nombra), y su documentación no dice si lee los archivos TOML que una
-instalación de `Codex` escribe allí. Con `CODEX_HOME` establecido en otra
-carpeta, la instalación escribe sus agentes bajo esa carpeta, que la
-documentación de esa herramienta no lista (solo nombra `~/.codex/agents/`), así
-que la nota de instalación omite la carpeta. Si una instalación anterior dejó
-agentes de Apothem en `~/.codex/agents/`, la nota lo indica, ya que esta
-instalación no los actualiza ni los elimina.
+herramientas. `~/.codex/agents/`, donde la instalación escribe sus agentes, no es una raíz compartida: ninguna otra herramienta compatible documenta que la cargue, así que la nota de instalación no la nombra.
 
 Apothem lee `CODEX_HOME` igual que Codex. Usa el valor tal como está escrito:
 un `~` inicial no se expande, y un valor relativo nombra una carpeta bajo la

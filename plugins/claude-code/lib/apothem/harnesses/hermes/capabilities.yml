@@ -31,9 +31,11 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # `web_extract` (page content as markdown or text) both need a search-provider
 # key (EXA, PARALLEL, FIRECRAWL, TAVILY, PERPLEXITY or KEENABLE), while the
 # `browser` toolset's `browser_exec` drives a browser without one. The evidence
-# triple (vendor-doc-url, snapshot-id, snapshot-date) lives at its canonical
-# home, STANDARD-CONVENTION-PIN.md "Web fetch", per
-# rules/agent-capability-discipline-matrix.md §1A.
+# triple: vendor-doc-url
+# https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/reference/tools-reference.md,
+# snapshot-id the vendor repo's main branch (no commit recorded),
+# snapshot-date 2026-11-28. Its canonical home is STANDARD-CONVENTION-PIN.md
+# "Web fetch", per rules/agent-capability-discipline-matrix.md §1A.
 web_fetch: "partial"
 tool_surface_restrictions:
   - secrets-paths

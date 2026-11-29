@@ -2,7 +2,7 @@
 title: "Хуки"
 description: "Обработчики событий инструментов, срабатывающие на SessionStart, PreToolUse, PostToolUse и Stop и загружающие контексты сообщений, которые обеспечивают изоляцию git и дисциплину планов, с протестированным контрактом времени выполнения и состоянием для каждого пользователя."
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -12,7 +12,7 @@ sourceHash: "52136207e806bf6d"
 в `hooks.json` плагина (установка плагина), в файле хуков `hooks.json` Codex,
 в карте хуков `settings.json` Qwen Code, в ключе hooks файла
 `.codebuddy/settings.local.json` CodeBuddy (только SessionStart и PostToolUse),
-в файле хуков Kiro `.kiro/hooks/apothem.json` (только SessionStart), в
+в файле хуков Kiro `.kiro/hooks/apothem.json` (только SessionStart и PostCompact), в
 файле хуков GitHub Copilot `.github/hooks/apothem.json` (только sessionStart и
 postToolUse), в ключе hooks файла `.devin/config.local.json` Windsurf (Devin Local)
 (только SessionStart и PostToolUse) и в проектном файле хуков Cursor
@@ -88,7 +88,7 @@ exec-форме оболочка не нужна. Диспетчер — это 
 | `devin` | stdin Claude с именами инструментов в нижнем регистре (`exec`, `write`, `edit`); корень проекта из `DEVIN_PROJECT_DIR` | конверт Claude | SessionStart, UserPromptSubmit, PostToolUse |
 | `cursor` | события в camelCase, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | `sessionId`, `toolName`, `toolArgs` в camelCase или форма PascalCase со snake_case | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | stdin, похожий на Claude, идентификаторы инструментов Kiro (`execute_bash`, `fs_write`, `str_replace`) | голый текст | SessionStart, UserPromptSubmit |
+| `kiro` | stdin, похожий на Claude, идентификаторы инструментов Kiro (`execute_bash`, `fs_write`, `str_replace`) | голый текст | SessionStart, UserPromptSubmit, PostCompact |
 | `claude` | stdin Claude | конверт Claude | все события |
 
 Контракты `codebuddy`, `copilot`, `cursor`, `devin` и `kiro` уже сегодня
@@ -114,9 +114,7 @@ Codex и Qwen Code она никогда не читает маркер. Мар�
 переключение вендора для отключения импорта (в Cursor — «Include Third-Party
 Plugins, Skills, and Other Configs»; в Devin — `read_config_from.claude`).
 
-Команда регистрируется только там, где вендор передаёт её вывод модели. Kiro
-добавляет stdout хука в контекст только для `SessionStart` и `UserPromptSubmit`,
-поэтому файл Kiro регистрирует только `SessionStart`. Copilot читает
+Команда регистрируется только там, где вендор передаёт её вывод модели. Kiro добавляет stdout хука в контекст для `SessionStart` и `UserPromptSubmit`, а вывод хука `PostCompact` — в разговор после сжатия, поэтому файл Kiro регистрирует `SessionStart` и `PostCompact`. Copilot читает
 `additionalContext` из `sessionStart` и `postToolUse` и только поля разрешений
 из `preToolUse`, поэтому файл Copilot регистрирует эти два события под их
 именами в camelCase и ни одной защиты. Каждая запись Copilot содержит команду

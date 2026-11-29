@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Apothem-Harness-Adapter für Kiro (GA)."
 machineTranslated: true
-sourceHash: "8edb56102e3e27a7"
+sourceHash: "043d79552dc967fe"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,7 +21,7 @@ Der Adapter schreibt aus der gemeinsamen Regel- und Governance-Oberfläche von
 Apothem eine Kiro-Steering-Datei mit Projektgeltungsbereich, die Helfer von
 Apothem als Kiro-Dateien für benutzerdefinierte Agenten in das Projekt (siehe
 [Dateien für benutzerdefinierte Agenten](#dateien-für-benutzerdefinierte-agenten))
-und einen Hook (siehe [Hooks](#hooks)).
+und zwei Hooks (siehe [Hooks](#hooks)).
 
 Außerdem schreibt er die Skills von Apothem sowie die Regeln und Templates, auf
 die sie verweisen, in Ihr Home-Verzeichnis, bevor er das Projekt anfasst (siehe
@@ -150,24 +150,24 @@ Gut zu wissen:
 
 Kiro führt Hooks aus JSON-Dateien in `<project>/.kiro/hooks/` aus, laut der
 [Kiro-Dokumentation zu Hooks](https://kiro.dev/docs/hooks/). Die Installation
-schreibt dort eine Datei, `apothem.json` (Hook-Dateiversion `v1`), mit einem Hook:
+schreibt dort eine Datei, `apothem.json` (Hook-Dateiversion `v1`), mit zwei Hooks:
 
 | Auslöser | Was ausgeführt wird |
 | --- | --- |
 | `SessionStart` | Der Sitzungs-Bootstrap: Sitzungsmetadaten, der Skill-Index, die Memory- und Plan-Zusammenfassungen und die ständige Haltung, dem Kontext des Modells hinzugefügt. |
+| `PostCompact` | Nachdem Kiro die Unterhaltung verdichtet hat, werden die Schritte, die den Arbeitsstand aus Dateien wiederherstellen (die Memory-Dateien, die Fortschrittsdatei des Plans und die darin aufgeführten Dateien), der Unterhaltung hinzugefügt. |
 
-Der Hook fügt dem Modell Kontext hinzu. Er blockiert keinen Werkzeugaufruf und
-keine Sitzung.
+Die Hooks fügen dem Modell Kontext hinzu. Sie blockieren keinen Werkzeugaufruf, keine Verdichtung und keine Sitzung. Kiro-Releases aus der Zeit vor den Verdichtungs-Auslösern und Kiro Web führen den `PostCompact`-Hook nicht aus.
 
 Apothem registriert bei Kiro keinen `PreToolUse`- oder `PostToolUse`-Hook. Kiro
-fügt die Ausgabe eines Befehls nur für `SessionStart` und `UserPromptSubmit` dem
+fügt die Ausgabe eines Befehls nur für `SessionStart`, `UserPromptSubmit` und `PostCompact` dem
 Kontext des Modells hinzu und ignoriert sie bei Werkzeugereignissen. Ein auf einem
 Werkzeugereignis registrierter Guard würde bei jedem Werkzeugaufruf einen
 Prozessstart kosten und nichts zustellen, daher bleiben die Schreib-,
 Bearbeitungs- und Shell-Guards, der Hinweis zur Kontextgröße und das
 Sitzungsende-Protokoll bei den Werkzeugen, die sie zustellen. Die Installation
 schreibt keinen Hook für `UserPromptSubmit`, und sie schreibt keinen Hook in den
-Benutzerordner `~/.kiro/hooks/`.
+Benutzerordner `~/.kiro/hooks/`. Auch für `PreCompact` schreibt sie keinen: Kiro gibt die Ausgabe dieses Hooks an die Zusammenfassung weiter oder fügt sie direkt vor der Verdichtung hinzu, wenn das Modell keinen Zug mehr hat, um darauf zu reagieren.
 
 **Wohin die Dateien gehen**
 
@@ -181,6 +181,7 @@ Projektpfad anstelle der beiden Pfade:
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 `-E -s` sorgt dafür, dass Python `PYTHONPATH` und die anderen
@@ -188,7 +189,7 @@ Projektpfad anstelle der beiden Pfade:
 sodass keine Datei im Projekt in den Hook geladen werden kann.
 
 `--contract kiro` lässt den Dispatcher den Kontext als reinen Text ausgeben, was
-Kiro für `SessionStart` dem Kontext hinzufügt. Kiro dokumentiert keine Shell für
+Kiro bei beiden Auslösern dem Kontext hinzufügt. Kiro dokumentiert keine Shell für
 Befehlsaktionen unter Windows. Der Befehl ist für sh und cmd.exe geschrieben, mit
 einem Interpreterpfad mit Schrägstrichen in Anführungszeichen; wenn Kiro ihn auf
 Ihrer Maschine unter PowerShell ausführt, braucht der angeführte Pfad einen
@@ -229,7 +230,7 @@ benennen Sie das Projekt um und führen Sie die Installation erneut aus. Ein
 Leerzeichen oder ein Apostroph in einem Pfad ist in Ordnung.
 
 **Den Hook ausschalten.** Setzen Sie `APOTHEM_HOOKS_DISABLE=1` in Kiros Umgebung,
-um den Apothem-Hook stummzuschalten. Eine Aktualisierung schreibt den
+um die Apothem-Hooks stummzuschalten. Eine Aktualisierung schreibt den
 Apothem-Eintrag neu, sodass eine Änderung daran nicht bestehen bleibt, mit einer
 Ausnahme: Setzen Sie `"enabled": false` darauf, was Kiro als Überspringen eines
 Hooks ohne dessen Löschung dokumentiert, und eine Aktualisierung behält das bei.

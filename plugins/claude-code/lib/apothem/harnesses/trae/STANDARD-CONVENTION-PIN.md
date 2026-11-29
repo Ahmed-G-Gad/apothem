@@ -11,6 +11,7 @@
 - Snapshot note (agents): the adapter now installs Apothem's agents as Trae subagents in `<project>/.trae/agents/`. The Subagents page (English, `updated_at` 2026-10-09; Chinese, 2026-10-22), the built-in Agent page and the changelog (2026-10-22) were read on 2026-10-27 from the document JSON the pages ship, the same method as the rules page. Previous 2026-10-24.
 - Snapshot note (skills): the adapter now installs skills and command skills at Trae's own `~/.trae/skills/` and the rules and templates corpus at `~/.config/apothem/`. The skills claims were read on 2026-10-24 from the English page through a text-extraction proxy (the page does not render without a browser) and from the Chinese-edition page directly.
 - Snapshot note: the docs site renders its text in the browser, so a plain text extractor sees no body, and its `llms.txt` and `.md` variants redirect to a landing page. The rules page's text ships as document JSON inside the page HTML; the rules claims below were read from that text on 2026-10-03. The MCP claims were read the same way on 2026-11-28 (see MCP and custom agents below). Previous 2026-06-25.
+- Snapshot note (2026-11-29 follow-up): the commands page was read again; the adapter keeps shipping commands as skills, and the reason is recorded under Commands.
 - Adapter source: `src/apothem/harnesses/trae/`
 - Evidence level: every cited page (rules, skills, commands, Subagents, built-in Agent, custom agents, hooks overview and configuration reference, MCP overview, Add MCP servers, the all-new TRAE notice, both changelogs and the Chinese-edition skills and Subagents pages) re-read 2026-11-28 (living docs; no-immutable-source exception). The `Trae-AI/TRAE` repository lists no IDE source, so `docs.trae.ai` is the only primary source. No vendor-native UI claim is made here.
 
@@ -78,9 +79,19 @@
   one by typing `/` in the chat box. The Agent window also creates commands,
   scoped Local or Cloud. The adapter does not write this folder: it wraps
   Apothem's commands as skills in `~/.trae/skills/` (`custom_command_support:
-  "skills"`). TODO(clarify): whether the adapter should move commands to
-  `~/.trae/commands/`; the page documents only name and description, and
-  gives no frontmatter key list for a command file.
+  "skills"`). Decided 2026-11-29, after reading
+  <https://docs.trae.ai/ide/slash-commands> again (the document JSON the page
+  ships): the commands stay skills, because the page does not give the command
+  file's format. It names three fields, Name ("automatically populated with the
+  command name"), Description and Instructions ("Below `---`, define the
+  specific actions"), as the labels of the Create Command form, and spells no
+  frontmatter key, no argument placeholder, no tool list and no rule for a
+  command and a skill of one name. Apothem's commands carry `argument-hint`,
+  `disable-model-invocation` and `allowed-tools`, and a long command is split
+  into a `SKILL.md` and `references/` files, which a single command file cannot
+  hold and a skill folder does. Writing both would list
+  each command twice. Re-check when the page shows a command file's
+  frontmatter.
 - Agents (read 2026-10-27, re-read 2026-11-28): a subagent is one Markdown file with YAML
   frontmatter (standard YAML, no BOM) and the system prompt as the body. The
   project folder is `{project_folder}/.trae/agents/<name>.md`, corroborated by

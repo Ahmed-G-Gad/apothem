@@ -58,7 +58,7 @@ KIRO = Spec(
     hook_file=".kiro/hooks/apothem.json",
     support=".apothem/support/kiro/hooks",
     template=_SRC / "harnesses" / "kiro" / "templates" / "apothem-hooks.json",
-    events=("SessionStart",),
+    events=("SessionStart", "PostCompact"),
     sibling=".kiro/hooks/lint.json",
 )
 COPILOT = Spec(
@@ -185,12 +185,15 @@ def test_only_the_events_the_vendor_delivers_are_registered(
 
     if spec.is_list:
         assert [h["trigger"] for h in _hooks(spec, doc)] == list(spec.events)
-        assert [h["name"] for h in _hooks(spec, doc)] == ["apothem-session-start"]
+        assert [h["name"] for h in _hooks(spec, doc)] == [
+            "apothem-session-start",
+            "apothem-post-compact",
+        ]
         for hook in _hooks(spec, doc):
             # Only the keys Kiro's hooks page lists for a v1 command hook.
             assert set(hook) <= {"name", "description", "trigger", "action", "timeout"}
             assert hook["action"]["type"] == "command"
-            assert "matcher" not in hook, "SessionStart is not matched"
+            assert "matcher" not in hook, "neither trigger takes a matcher"
             assert "timeout_ms" not in hook
     else:
         assert sorted(doc["hooks"]) == sorted(spec.events)
@@ -216,7 +219,11 @@ def test_each_command_runs_the_installed_dispatcher_under_the_contract(
     expected = [
         f'"{python}" -E -s "{dispatcher}" --contract {spec.contract} {spec.events[0]}'
     ]
-    if not spec.is_list:
+    if spec.is_list:
+        expected.append(
+            f'"{python}" -E -s "{dispatcher}" --contract kiro PostCompact postcompact'
+        )
+    else:
         expected.append(
             f'"{python}" -E -s "{dispatcher}" --contract copilot postToolUse '
             "posttooluse-proactive-compaction"
@@ -388,7 +395,7 @@ def test_operator_entries_in_the_file_survive_install_update_and_uninstall(
     merged = _load(spec, project)
     if spec.is_list:
         assert merged["hooks"][0] == _OPERATOR_LIST_HOOK
-        assert len(merged["hooks"]) == 2
+        assert len(merged["hooks"]) == 1 + len(spec.events)
     else:
         assert merged["hooks"]["preToolUse"] == [_OPERATOR_MAP_HOOK]
         assert merged["hooks"]["postToolUse"][0] == _OPERATOR_MAP_HOOK

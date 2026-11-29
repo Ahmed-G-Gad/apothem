@@ -2,7 +2,7 @@
 title: "Hook"
 description: "Penangan peristiwa tool yang terpicu pada SessionStart, PreToolUse, PostToolUse, dan Stop, memuat konteks pesan yang menegakkan isolasi git dan disiplin rencana, dengan kontrak runtime yang teruji dan status per pengguna."
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -12,7 +12,7 @@ asisten sebagai prompt sistem tambahan. Pengabelannya berada di blok hook
 (pemasangan plugin), berkas hook `hooks.json` Codex, map hook
 `settings.json` Qwen Code, kunci hook CodeBuddy
 `.codebuddy/settings.local.json` (hanya SessionStart dan PostToolUse), berkas
-hook Kiro `.kiro/hooks/apothem.json` (hanya SessionStart), berkas hook
+hook Kiro `.kiro/hooks/apothem.json` (hanya SessionStart dan PostCompact), berkas hook
 GitHub Copilot `.github/hooks/apothem.json` (hanya sessionStart dan
 postToolUse), kunci hook Windsurf (Devin Local) `.devin/config.local.json`
 (hanya SessionStart dan PostToolUse), dan berkas hook proyek Cursor
@@ -90,7 +90,7 @@ itu adalah bagian dari baris perintah dispatcher yang terdokumentasi: `dispatch.
 | `devin` | stdin Claude dengan nama tool huruf kecil (`exec`, `write`, `edit`); root proyek dari `DEVIN_PROJECT_DIR` | amplop Claude | SessionStart, UserPromptSubmit, PostToolUse |
 | `cursor` | peristiwa camelCase, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | camelCase `sessionId`, `toolName`, `toolArgs`, atau bentuk snake_case PascalCase | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | stdin mirip Claude, id tool Kiro (`execute_bash`, `fs_write`, `str_replace`) | teks polos | SessionStart, UserPromptSubmit |
+| `kiro` | stdin mirip Claude, id tool Kiro (`execute_bash`, `fs_write`, `str_replace`) | teks polos | SessionStart, UserPromptSubmit, PostCompact |
 | `claude` | stdin Claude | amplop Claude | setiap peristiwa |
 
 Kontrak `codebuddy`, `copilot`, `cursor`, `devin` dan `kiro` saat ini dipasang
@@ -117,8 +117,7 @@ impor tersebut ("Include Third-Party Plugins, Skills, and Other Configs" milik
 Cursor; `read_config_from.claude` milik Devin).
 
 Sebuah perintah didaftarkan hanya di tempat vendor menyerahkan keluarannya ke
-model. Kiro menambahkan stdout hook ke konteks hanya untuk `SessionStart` dan
-`UserPromptSubmit`, sehingga berkas Kiro hanya mendaftarkan `SessionStart`.
+model. Kiro menambahkan stdout hook ke konteks untuk `SessionStart` dan `UserPromptSubmit`, serta keluaran hook `PostCompact` ke percakapan setelah pemadatan, sehingga berkas Kiro mendaftarkan `SessionStart` dan `PostCompact`.
 Copilot membaca `additionalContext` dari `sessionStart` dan `postToolUse` dan
 hanya bidang izin dari `preToolUse`, sehingga berkas Copilot mendaftarkan kedua
 peristiwa tersebut, dengan nama camelCase-nya, dan tanpa penjaga. Setiap entri

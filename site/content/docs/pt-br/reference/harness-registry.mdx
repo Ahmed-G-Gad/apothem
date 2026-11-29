@@ -2,7 +2,7 @@
 title: "Registro de harnesses"
 description: "Referência técnica do registro dos adaptadores de harness integrados do Apothem."
 machineTranslated: true
-sourceHash: "f4572d1c03d894ca"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -104,12 +104,12 @@ coinstalador coloca o conteúdo do Apothem diante de cada leitor.
 
 | Caminho | Proprietário | Coinstaladores | Leitores |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | nenhum |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | nenhum |
 | `~/.claude/skills/` | Claude Code | nenhum | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | nenhum | Cursor |
-| `~/.codex/agents/` | Codex | nenhum | Cursor |
+| `~/.kiro/skills/` | Kiro | nenhum | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | nenhum | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | nenhum | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | nenhum | Antigravity, GitHub Copilot, Zed |
@@ -119,16 +119,14 @@ coinstalador coloca o conteúdo do Apothem diante de cada leitor.
 
 `~/.config/apothem/rules/` e `~/.config/apothem/templates/` contêm os arquivos
 que as skills e os arquivos de instruções do próprio Apothem citam. Nenhuma outra ferramenta os carrega, então
-eles não têm leitores nem páginas do fornecedor. `CodeBuddy`, `Kiro` e `Trae` também
-gravam uma pasta de skills própria (`~/.codebuddy/skills/`, `~/.kiro/skills/`
-e `~/.trae/skills/`); somente essa ferramenta a carrega, então ela não é uma raiz compartilhada.
+eles não têm leitores nem páginas do fornecedor. `CodeBuddy` e `Trae` também gravam uma pasta de skills própria (`~/.codebuddy/skills/` e `~/.trae/skills/`); somente essa ferramenta a carrega, então ela não é uma raiz compartilhada. O `Kiro` também grava sua própria pasta, `~/.kiro/skills/`, e o `Windsurf` a importa, então essa pasta é uma raiz compartilhada. `~/.codex/agents/`, onde a instalação do `Codex` grava seus auxiliares, não é uma raiz compartilhada: nenhuma outra ferramenta suportada documenta que a carrega.
 
 Um leitor só é listado onde a documentação do seu fornecedor mostra um carregamento padrão desse
 caminho exato. Quando um leitor carrega um caminho apenas em alguns casos, o
 registro anota a condição, e a nota de instalação a repete. `Open-Claw` indexa
 `~/.agents/skills/` somente sob o seu diretório de
 estado padrão (ele ignora a pasta quando `OPENCLAW_STATE_DIR` aponta para outro
-lugar). O `OpenCode` carrega `~/.claude/CLAUDE.md` somente quando a sua pasta
+lugar). O `Antigravity` carrega `~/.agents/skills/` nas versões da sua ferramenta de linha de comando e do seu aplicativo de desktop a partir do fim de novembro de 2026; as versões anteriores não carregam. O `Windsurf` carrega `~/.kiro/skills/` enquanto a configuração `read_config_from.kiro` do Devin está ativada, como vem por padrão. O `OpenCode` carrega `~/.claude/CLAUDE.md` somente quando a sua pasta
 de configuração (`~/.config/opencode/` por padrão) não contém nenhum
 `AGENTS.md`, e ignora esse arquivo quando
 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` ou `OPENCODE_DISABLE_CLAUDE_CODE=1`
@@ -181,10 +179,7 @@ dele, na primeira vez em que ela trabalha em um arquivo do projeto,
 independentemente do `.hermes.md` ou `HERMES.md` que o projeto tenha. O `Hermes`
 ignora isso em um diretório pessoal e em algumas pastas contêiner.
 
-A documentação do `Cursor`
-lista `~/.codex/agents/` como uma pasta de compatibilidade com o `Codex`, mas não diz
-quais formatos de arquivo o `Cursor` interpreta ali, e uma instalação do `Codex` grava arquivos
-TOML, então não está confirmado se o `Cursor` lê esses auxiliares. A instalação do `Cursor`
+A instalação do `Cursor`
 também grava sua própria cópia `<project>/.cursor/agents/` dos auxiliares,
 que a precedência do fornecedor classifica acima das pastas que ele importa, de modo que, em um
 projeto instalado, a cópia nativa prevalece sobre a de `~/.claude/agents/`.
@@ -196,10 +191,12 @@ Assim, ele carrega o bloco de `~/.claude/CLAUDE.md` que a instalação do
 `Claude Code` grava e o arquivo da instalação do `Cursor`,
 `<project>/.cursor/rules/apothem-rules.mdc`, cujo frontmatter
 `alwaysApply: true` o mantém ativo em todas as sessões. A importação também lê
-um `CLAUDE.md` do projeto, que nenhuma instalação do Apothem grava.
+um `CLAUDE.md` do projeto, que nenhuma instalação do Apothem grava. O Devin importa do mesmo jeito as pastas de skills do `Kiro`, então carrega as skills que a instalação do `Kiro` grava em `~/.kiro/skills/` ao lado da cópia em `~/.agents/skills/`. O Devin não junta duas skills de mesmo nome vindas de pastas diferentes: ele lista as duas, com a pasta como prefixo (`/agents:<name>` e `/kiro:<name>`). Definir `read_config_from.kiro` como `false` na configuração do Devin interrompe a importação (veja a [página do Windsurf](/docs/harnesses/windsurf)).
+
+O `Antigravity` nomeia as skills dos seus próprios plugins como `<plugin>:<skill>`, de modo que elas nunca colidem com outras skills. Em uma máquina com a instalação do `Antigravity` e uma instalação que grava `~/.agents/skills/`, o `Antigravity` portanto lista cada skill do Apothem duas vezes, uma como `apothem:<skill>` vinda do plugin e outra como `<skill>` vinda da pasta compartilhada, com o mesmo texto. O Apothem mantém as duas cópias: versões anteriores do `Antigravity` não leem a pasta compartilhada, e essa pasta pertence às outras instalações.
 
 Algumas ferramentas deliberadamente não são leitoras de `~/.agents/skills/`: a documentação do
-`Antigravity`, do `CodeBuddy`, do `Kiro` e do `Trae` não diz que elas a carregam por
+`CodeBuddy`, do `Kiro` e do `Trae` não diz que elas a carregam por
 padrão (o `Trae` carrega a pasta `.agents/skills/` do projeto somente depois que uma configuração
 é ativada), e é por isso que `CodeBuddy`, `Kiro` e `Trae` recebem uma pasta de skills
 própria. A documentação do `Hermes` a nomeia apenas como um valor de exemplo para

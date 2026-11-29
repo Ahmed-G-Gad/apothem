@@ -100,12 +100,12 @@ co-installer puts Apothem content in front of every reader.
 
 | Path | Owner | Co-installers | Readers |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | none |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | none |
 | `~/.claude/skills/` | Claude Code | none | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | none | Cursor |
-| `~/.codex/agents/` | Codex | none | Cursor |
+| `~/.kiro/skills/` | Kiro | none | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | none | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | none | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | none | Antigravity, GitHub Copilot, Zed |
@@ -115,15 +115,21 @@ co-installer puts Apothem content in front of every reader.
 
 `~/.config/apothem/rules/` and `~/.config/apothem/templates/` hold the files
 Apothem's own skills and instruction files cite. No other tool loads them, so
-they have no readers and no vendor pages. `CodeBuddy`, `Kiro`, and `Trae` also
-write a skills folder of their own (`~/.codebuddy/skills/`, `~/.kiro/skills/`,
-and `~/.trae/skills/`); only that tool loads it, so it is not a shared root.
+they have no readers and no vendor pages. `CodeBuddy` and `Trae` also write a
+skills folder of their own (`~/.codebuddy/skills/` and `~/.trae/skills/`); only
+that tool loads it, so it is not a shared root. `Kiro` writes its own
+`~/.kiro/skills/` too, and `Windsurf` imports that folder, so it is a shared root.
+`~/.codex/agents/`, where the `Codex` install writes its helpers, is not a shared
+root: no other supported tool documents loading it.
 
 A reader is listed only where its vendor docs show a default load of that
 exact path. When a reader loads a path only in some cases, the registry records
 the condition, and the install note repeats it. `Open-Claw` indexes
 `~/.agents/skills/` only under its default state directory (it skips the folder
-when `OPENCLAW_STATE_DIR` points elsewhere). `OpenCode` loads
+when `OPENCLAW_STATE_DIR` points elsewhere). `Antigravity` loads
+`~/.agents/skills/` in its command-line tool and desktop app releases from late
+November 2026; earlier releases do not. `Windsurf` loads `~/.kiro/skills/` while
+Devin's `read_config_from.kiro` setting is on, which is the default. `OpenCode` loads
 `~/.claude/CLAUDE.md` only when its configuration folder (`~/.config/opencode/`
 by default) holds no `AGENTS.md`, and
 skips it when `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` or
@@ -175,9 +181,7 @@ beside it, the first time it works on a file in the project, whatever
 `.hermes.md` or `HERMES.md` the project has. `Hermes` skips this in a home
 folder and in a few container folders.
 
-The `Cursor` docs list `~/.codex/agents/` as a `Codex` compatibility folder but
-do not say which file formats `Cursor` parses there, and a `Codex` install writes TOML
-files, so whether `Cursor` reads those helpers is not confirmed. The `Cursor`
+The `Cursor`
 install also writes its own `<project>/.cursor/agents/` copy of the helpers,
 which the vendor's precedence ranks above the folders it imports, so in an
 installed project the native copy supersedes the one from `~/.claude/agents/`.
@@ -188,10 +192,24 @@ the Devin CLI does. So it loads the `~/.claude/CLAUDE.md` block the
 `Claude Code` install writes, and the `Cursor` install's
 `<project>/.cursor/rules/apothem-rules.mdc`, whose `alwaysApply: true`
 frontmatter keeps it active in every session. The import also reads a project
-`CLAUDE.md`, which no Apothem install writes.
+`CLAUDE.md`, which no Apothem install writes. Devin imports `Kiro`'s skill
+folders the same way, so it loads the skills the `Kiro` install writes to
+`~/.kiro/skills/` beside the copy in `~/.agents/skills/`. Devin does not merge
+two skills of one name from different folders: it lists both, with the folder as
+a prefix (`/agents:<name>` and `/kiro:<name>`). Setting `read_config_from.kiro`
+to `false` in Devin's configuration stops the import (see the
+[Windsurf page](/docs/harnesses/windsurf)).
+
+`Antigravity` names the skills of its own plugins `<plugin>:<skill>`, so they
+never clash with other skills. On a machine with the `Antigravity` install and
+an install that writes `~/.agents/skills/`, `Antigravity` therefore lists each
+Apothem skill twice, once as `apothem:<skill>` from its plugin and once as
+`<skill>` from the shared folder, with the same text. Apothem keeps both copies:
+earlier `Antigravity` releases do not read the shared folder, and the other
+installs own it.
 
 Some tools are deliberately not readers of `~/.agents/skills/`: the
-`Antigravity`, `CodeBuddy`, `Kiro`, and `Trae` docs do not say they load it by
+`CodeBuddy`, `Kiro`, and `Trae` docs do not say they load it by
 default (`Trae` loads the project `.agents/skills/` folder only after a setting
 is switched on), which is why `CodeBuddy`, `Kiro`, and `Trae` get a skills
 folder of their own. The `Hermes` docs name it only as an example value for

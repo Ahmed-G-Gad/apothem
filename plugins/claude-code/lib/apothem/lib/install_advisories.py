@@ -74,31 +74,12 @@ from apothem.lib.harness_registry import (
 
 _HOME_PREFIX = "~/"
 _PROJECT_PREFIX = "<project>/"
-# Claude Code writes agents as ``<name>.md`` and Codex as ``<name>.toml``.
-_AGENT_SUFFIXES = (".md", ".toml")
+# The one shared agents root is Claude Code's, which holds ``<name>.md`` files.
+_AGENT_SUFFIXES = (".md",)
 
 
 def _display_name(public_id: str) -> str:
     return get_harness_entry(public_id).display_name
-
-
-def _written_elsewhere(root: SharedRoot, home: Path) -> bool:
-    """Return whether the owner's install writes *root* away from its path.
-
-    A Codex root under ``~/.codex/`` moves with ``CODEX_HOME``: the Codex
-    install then writes the folder under that home, which the registry does not
-    list for the tools that load the registry path. Two spellings of one folder
-    (a case-insensitive volume, a bind mount) count as the same folder.
-    """
-    if root.owner != "codex" or not root.path.startswith(f"{_HOME_PREFIX}.codex/"):
-        return False
-    moved, default = codex_home(home), home / ".codex"
-    try:
-        if moved.exists() and default.exists():
-            return not moved.samefile(default)
-        return moved.resolve() != default.resolve()
-    except (OSError, RuntimeError):
-        return moved != default
 
 
 def _resolve(path: str, *, home: Path, project: Path | None) -> Path | None:
@@ -211,27 +192,6 @@ def _entry(
     }
 
 
-def _left_behind(
-    public_id: str, root: SharedRoot, resolved: Path, loaders: Sequence[str]
-) -> dict[str, object]:
-    """Return the note for a root an earlier install filled and this one skips.
-
-    ``CODEX_HOME`` points the Codex home elsewhere, so this install writes there,
-    but the registry path still holds Apothem content from an install made
-    before, which its readers load and which this install neither updates nor
-    removes.
-    """
-    readers = ", ".join(_qualified(root, reader) for reader in loaders)
-    message = (
-        f"{root.path} still holds Apothem content from an earlier "
-        f"{_display_name(root.owner)} install, and {readers} "
-        f"{'loads' if len(loaders) == 1 else 'load'} it. CODEX_HOME points the "
-        f"Codex home elsewhere, so this install neither updates nor removes that "
-        f"copy; delete it if you no longer want it."
-    )
-    return _entry(public_id, root, resolved, "owner", message)
-
-
 def shared_root_advisories(
     public_id: str,
     *,
@@ -248,12 +208,7 @@ def shared_root_advisories(
     *public_id* only reads that already holds Apothem content (an Apothem skill
     folder or agent file in a skills or agents root, or the Apothem managed block
     in an instruction file), one ``reader`` advisory names the install that
-    placed it there. Project roots are skipped when *project* is ``None``. When
-    ``CODEX_HOME`` points the Codex home elsewhere, the Codex install writes a
-    root under ``~/.codex/`` there instead, so that root gets no ``owner``
-    advisory naming its readers; if an earlier install left Apothem content at
-    the registry path, the advisory says this install neither updates nor
-    removes it.
+    placed it there. Project roots are skipped when *project* is ``None``.
 
     *holders* maps a resolved root path to the public ids of the installs that
     hold it now, oldest first, read from the install ledger. With it the
@@ -272,12 +227,6 @@ def shared_root_advisories(
             continue
         resolved = _resolve(root.path, home=home, project=project)
         if resolved is None:
-            continue
-        if public_id == root.owner and _written_elsewhere(root, home):
-            # The install writes the folder elsewhere, so the registry path is
-            # news only when an earlier install left Apothem content there.
-            if _holds_apothem_content(resolved):
-                advisories.append(_left_behind(public_id, root, resolved, loaders))
             continue
         held = tuple(holders(resolved)) if holders is not None else ()
         if public_id == root.owner:
@@ -371,7 +320,7 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
     ),
     "kiro": (
         ".kiro/hooks/apothem.json",
-        "Apothem registers its SessionStart hook in {path}. Kiro CLI 2.33 and "
+        "Apothem registers its SessionStart and PostCompact hooks in {path}. Kiro CLI 2.33 and "
         "later loads a workspace's hooks only after you trust the workspace: "
         "accept the 'Trust this workspace?' screen the first time you start an "
         "interactive V3 session (kiro-cli --v3) in this folder. Kiro Web "

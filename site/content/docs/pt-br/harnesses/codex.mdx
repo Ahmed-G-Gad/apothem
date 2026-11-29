@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adaptador de harness do Apothem para o Codex (Beta)."
 machineTranslated: true
-sourceHash: "33871ee89338f69b"
+sourceHash: "b294830bded7ff2f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -95,7 +95,7 @@ o Apothem não determinou qual versão é essa, e não grava nenhum
 ## Notas de compatibilidade
 
 `~/.agents/skills/` é uma raiz compartilhada de propriedade do Codex: outras
-nove ferramentas suportadas também a carregam (o
+dez ferramentas suportadas também a carregam (o
 [registro de harnesses](/docs/reference/harness-registry) as lista), então as
 skills do Apothem que uma instalação do Codex grava ali também aparecem nessas
 ferramentas. Quatro dessas ferramentas também gravam a pasta elas mesmas quando você as
@@ -114,14 +114,7 @@ para a qual o fornecedor documenta o caminho. A instalação que colocou os arqu
 que ainda os usa, e a nota da instalação a nomeia. Uma pasta de skill que o Apothem
 não gravou e que tem o mesmo nome de uma skill do Apothem é deixada intacta, com
 um aviso que a nomeia. A instalação imprime uma nota que nomeia essas ferramentas.
-`~/.codex/agents/` é uma segunda raiz compartilhada: outra ferramenta suportada lista essa pasta como local de compatibilidade (o
-registro a nomeia), e sua documentação não diz se ela lê os arquivos TOML que uma
-instalação do `Codex` grava ali. Com `CODEX_HOME` definido como outra pasta, a
-instalação grava seus agentes nessa pasta, que a documentação dessa ferramenta
-não lista (ela nomeia apenas `~/.codex/agents/`), então a nota da instalação
-deixa a pasta de fora. Se uma instalação anterior deixou agentes do Apothem em
-`~/.codex/agents/`, a nota informa isso, já que esta instalação não os atualiza
-nem os remove.
+`~/.codex/agents/`, onde a instalação grava seus agentes, não é uma raiz compartilhada: nenhuma outra ferramenta suportada documenta que a carrega, então a nota da instalação não a menciona.
 
 O Apothem lê `CODEX_HOME` da mesma forma que o Codex. Ele usa o valor como está
 escrito: um `~` inicial não é expandido, e um valor relativo nomeia uma pasta

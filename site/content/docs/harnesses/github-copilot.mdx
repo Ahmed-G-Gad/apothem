@@ -256,9 +256,17 @@ GitHub Copilot lists `~/.agents/skills/` among its personal skill locations,
 so the skills the install writes are on your machine for Copilot to load.
 Surfaces that run on GitHub, the cloud coding service and code review, run
 elsewhere and do not see your home folder, which is why the instructions file carries the
-disciplines itself. Apothem has not confirmed how Copilot treats a `SKILL.md`
-header key it does not list; the skills carry `user-invocable`,
-`disable-model-invocation`, `allowed-tools`, `argument-hint`, and a `metadata`
+disciplines itself.
+
+Copilot reads a skill's `allowed-tools` list the way Claude Code does: while
+the skill runs, Copilot can use the tools it lists without asking you first,
+and a tool it does not list asks as usual. Apothem's skills list tools that
+read, search and plan (reading and searching files, web search, the task list,
+handing work to a helper, and in one skill a few read-only `git` commands), in
+Claude Code's tool names. Copilot's docs do not say how it matches those names;
+a tool it does not match keeps its usual prompt. Apothem has not confirmed how
+Copilot treats a `SKILL.md` header key it does not list; the skills also carry
+`user-invocable`, `disable-model-invocation`, `argument-hint`, and a `metadata`
 map.
 
 ## Verification

@@ -2,7 +2,7 @@
 title: "Реестр окружений"
 description: "Технический справочник по реестру встроенных адаптеров окружений Apothem."
 machineTranslated: true
-sourceHash: "f4572d1c03d894ca"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -108,12 +108,12 @@ sourceHash: "f4572d1c03d894ca"
 
 | Путь | Владелец | Соустановщики | Читатели |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | нет |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | нет |
 | `~/.claude/skills/` | Claude Code | нет | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | нет | Cursor |
-| `~/.codex/agents/` | Codex | нет | Cursor |
+| `~/.kiro/skills/` | Kiro | нет | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | нет | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | нет | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | нет | Antigravity, GitHub Copilot, Zed |
@@ -124,16 +124,14 @@ sourceHash: "f4572d1c03d894ca"
 `~/.config/apothem/rules/` и `~/.config/apothem/templates/` содержат файлы, на
 которые ссылаются собственные навыки и файлы инструкций Apothem. Ни один другой
 инструмент их не загружает, поэтому у них нет читателей и страниц вендора.
-`CodeBuddy`, `Kiro` и `Trae` также записывают собственную папку навыков
-(`~/.codebuddy/skills/`, `~/.kiro/skills/` и `~/.trae/skills/`); её загружает
-только этот инструмент, поэтому она не является общим корнем.
+`CodeBuddy` и `Trae` также записывают собственную папку навыков (`~/.codebuddy/skills/` и `~/.trae/skills/`); её загружает только этот инструмент, поэтому она не является общим корнем. `Kiro` тоже записывает собственную папку `~/.kiro/skills/`, но её импортирует `Windsurf`, поэтому эта папка является общим корнем. `~/.codex/agents/`, куда установка `Codex` записывает своих помощников, не является общим корнем: ни один другой поддерживаемый инструмент не документирует её загрузку.
 
 Читатель указывается только там, где документация его вендора показывает
 загрузку именно этого пути по умолчанию. Когда читатель загружает путь только в
 некоторых случаях, реестр записывает условие, а примечание установки повторяет
 его. `Open-Claw` индексирует
 `~/.agents/skills/` только в своём каталоге состояния по умолчанию (он
-пропускает папку, когда `OPENCLAW_STATE_DIR` указывает в другое место).
+пропускает папку, когда `OPENCLAW_STATE_DIR` указывает в другое место). `Antigravity` загружает `~/.agents/skills/` в выпусках своего инструмента командной строки и настольного приложения с конца ноября 2026 года; более ранние выпуски этого не делают. `Windsurf` загружает `~/.kiro/skills/`, пока включена настройка Devin `read_config_from.kiro`, а по умолчанию она включена.
 `OpenCode` загружает `~/.claude/CLAUDE.md` только тогда, когда в его папке
 конфигурации (по умолчанию `~/.config/opencode/`) нет `AGENTS.md`, и пропускает
 его, когда задано
@@ -187,10 +185,7 @@ sourceHash: "f4572d1c03d894ca"
 `.hermes.md` или `HERMES.md` есть в проекте. `Hermes` пропускает это в домашнем
 каталоге и в нескольких папках-контейнерах.
 
-Документация `Cursor` называет
-`~/.codex/agents/` папкой совместимости с `Codex`, но не говорит, какие форматы
-файлов `Cursor` там разбирает, а установка `Codex` записывает файлы TOML, поэтому
-то, читает ли `Cursor` этих помощников, не подтверждено. Установка `Cursor` также
+Установка `Cursor` также
 записывает собственную копию помощников в `<project>/.cursor/agents/`, которую
 порядок приоритета вендора ставит выше импортируемых папок, поэтому в проекте с
 установкой нативная копия заменяет копию из `~/.claude/agents/`.
@@ -201,10 +196,12 @@ Devin, который включён по умолчанию, и агент Loca
 который записывает установка `Claude Code`, и файл установки `Cursor` —
 `<project>/.cursor/rules/apothem-rules.mdc`, который благодаря фронтматтеру
 `alwaysApply: true` остаётся активным в каждой сессии. Импорт также читает
-`CLAUDE.md` проекта, который не записывает ни одна установка Apothem.
+`CLAUDE.md` проекта, который не записывает ни одна установка Apothem. Таким же образом Devin импортирует папки навыков `Kiro`, поэтому он загружает навыки, которые установка `Kiro` записывает в `~/.kiro/skills/`, рядом с копией в `~/.agents/skills/`. Devin не объединяет два одноимённых навыка из разных папок: он показывает оба, с папкой в качестве префикса (`/agents:<name>` и `/kiro:<name>`). Значение `false` для `read_config_from.kiro` в конфигурации Devin отключает этот импорт (см. [страницу Windsurf](/docs/harnesses/windsurf)).
+
+`Antigravity` называет навыки собственных плагинов `<plugin>:<skill>`, поэтому они никогда не конфликтуют с другими навыками. Поэтому на машине с установкой `Antigravity` и установкой, которая записывает `~/.agents/skills/`, `Antigravity` показывает каждый навык Apothem дважды: один раз как `apothem:<skill>` из своего плагина и один раз как `<skill>` из общей папки, с одинаковым текстом. Apothem сохраняет обе копии: более ранние выпуски `Antigravity` не читают общую папку, а сама папка принадлежит другим установкам.
 
 Некоторые инструменты намеренно не являются читателями `~/.agents/skills/`:
-документация `Antigravity`, `CodeBuddy`, `Kiro` и `Trae` не говорит, что они
+документация `CodeBuddy`, `Kiro` и `Trae` не говорит, что они
 загружают её по умолчанию (`Trae` загружает проектную папку `.agents/skills/`
 только после включения настройки), поэтому `CodeBuddy`, `Kiro` и `Trae` получают
 собственную папку навыков. Документация `Hermes` называет её только как пример

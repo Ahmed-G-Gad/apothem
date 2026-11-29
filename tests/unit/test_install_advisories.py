@@ -86,15 +86,53 @@ def test_owner_note_states_the_condition_a_reader_loads_the_root_under(
     assert "Cursor (" not in message
 
 
-def test_codex_agents_folder_is_shared_with_cursor(tmp_path: Path) -> None:
+def test_codex_agents_folder_is_not_shared(tmp_path: Path) -> None:
+    # Cursor's subagents page no longer lists ~/.codex/agents/ (2026-11-28).
     advisories = shared_root_advisories("codex", home=tmp_path, project=None)
-    entry = _owner_entry(advisories, "~/.codex/agents/")
-    assert entry["path"] == str(tmp_path / ".codex" / "agents")
-    assert entry["readers"] == ["cursor"]
-    # Where Codex writes the folder is not a condition on Cursor's reading it.
+    assert str(tmp_path / ".codex" / "agents") not in {a["path"] for a in advisories}
+    assert all(root.path != "~/.codex/agents/" for root in SHARED_ROOTS)
+
+
+def test_kiro_skills_folder_is_shared_with_windsurf(tmp_path: Path) -> None:
+    advisories = shared_root_advisories("kiro", home=tmp_path, project=tmp_path)
+    entry = _owner_entry(advisories, "~/.kiro/skills/")
+    assert entry["path"] == str(tmp_path / ".kiro" / "skills")
+    assert entry["readers"] == ["windsurf"]
     assert str(entry["message"]) == (
-        "~/.codex/agents/ is shared: Cursor also loads it. Installing or "
-        "uninstalling Codex changes what that tool loads."
+        "~/.kiro/skills/ is shared: Windsurf (while its read_config_from.kiro "
+        "setting is on, the default) also loads it. Installing or uninstalling "
+        "Kiro changes what that tool loads."
+    )
+
+
+def test_windsurf_install_names_the_kiro_install_whose_skills_devin_imports(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / ".kiro" / "skills" / "workflow"
+    folder.mkdir(parents=True)
+    (folder / "SKILL.md").write_text("---\nname: workflow\n---\n", encoding="utf-8")
+    advisories = shared_root_advisories(
+        "windsurf", home=tmp_path, project=None, holders=lambda _path: ["kiro"]
+    )
+    [reader] = [a for a in advisories if a["role"] == "reader"]
+    assert str(reader["message"]).startswith(
+        "Windsurf (while its read_config_from.kiro setting is on, the default) "
+        "also loads ~/.kiro/skills/, which holds Apothem content from the Kiro "
+        "install."
+    )
+
+
+def test_antigravity_install_names_the_install_whose_shared_skills_it_lists(
+    tmp_path: Path,
+) -> None:
+    _skill(tmp_path, "workflow")
+    advisories = shared_root_advisories(
+        "antigravity", home=tmp_path, project=None, holders=lambda _path: ["codex"]
+    )
+    [reader] = [a for a in advisories if a["role"] == "reader"]
+    assert str(reader["message"]).startswith(
+        "Antigravity (only in CLI 1.5.16, App 2.36.0 or later) also loads "
+        "~/.agents/skills/, which holds Apothem content from the Codex install."
     )
 
 
@@ -370,7 +408,6 @@ def test_opencode_reader_note_carries_its_claude_md_condition(tmp_path: Path) ->
     ("folder", "filename", "owner", "owner_name"),
     [
         (".claude/agents", "test-runner.md", "claude-code", "Claude Code"),
-        (".codex/agents", "test-runner.toml", "codex", "Codex"),
     ],
 )
 def test_cursor_install_names_the_owner_of_record_when_apothem_agents_are_present(
@@ -516,7 +553,7 @@ def test_cli_codex_install_lists_the_readers(cli_env: tuple[Path, Path]) -> None
     payload = json.loads(runner.invoke(main, [*args, "--format", "json"]).output)
     shared = [w for w in payload["warnings"] if w.get("operation") == "shared_root"]
     assert {w["owner"] for w in shared} == {"codex"}
-    assert len(shared) == 2  # ~/.agents/skills/ and ~/.codex/agents/
+    assert len(shared) == 1  # ~/.agents/skills/
     assert {w["outcome"] for w in shared} == {"advisory"}
 
 
@@ -1132,21 +1169,35 @@ def test_the_advisory_and_the_adapter_use_the_same_codex_home(
     assert note["target"] == str(CodexAdapter().output_path)
 
 
-def test_the_codex_agents_note_follows_codex_home(
+def test_the_codex_note_names_only_the_skills_folder_whatever_codex_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Cursor reads ~/.codex/agents/, so the note names it only while the Codex
-    # install writes its agents there.
-    agents = str(tmp_path / ".codex" / "agents")
     skills = str(tmp_path / ".agents" / "skills")
-    monkeypatch.delenv("CODEX_HOME", raising=False)
+    for configured in (False, True):
+        if configured:
+            monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-elsewhere"))
+        else:
+            monkeypatch.delenv("CODEX_HOME", raising=False)
+        advisories = shared_root_advisories("codex", home=tmp_path, project=None)
+        assert {a["path"] for a in advisories} == {skills}
+
+
+@pytest.mark.parametrize("configured", [False, True])
+def test_agents_left_in_the_default_codex_home_get_no_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, configured: bool
+) -> None:
+    # No registered tool loads ~/.codex/agents/ any more, so Apothem agents an
+    # earlier install left there are no news to the Codex install.
+    agents = tmp_path / ".codex" / "agents"
+    agents.mkdir(parents=True)
+    name = sorted(_apothem_agent_names())[0]
+    (agents / f"{name}.toml").write_text('name = "x"\n', encoding="utf-8")
+    if configured:
+        monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-elsewhere"))
+    else:
+        monkeypatch.delenv("CODEX_HOME", raising=False)
     advisories = shared_root_advisories("codex", home=tmp_path, project=None)
-    assert {agents, skills} <= {a["path"] for a in advisories}
-    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-elsewhere"))
-    advisories = shared_root_advisories("codex", home=tmp_path, project=None)
-    paths = {a["path"] for a in advisories}
-    assert agents not in paths
-    assert skills in paths
+    assert str(agents) not in {a["path"] for a in advisories}
 
 
 def test_cli_codex_dry_runs_and_the_plain_line_name_a_hiding_override(
@@ -1290,40 +1341,6 @@ def test_cli_verify_after_uninstall_keeps_operator_text_and_gives_no_note(
     assert "# My own rules" in agents_md.read_text(encoding="utf-8")
     verify = ["verify", "--harness", "codex", "--no-color", "--format", "json"]
     assert _override_notes(json.loads(runner.invoke(main, verify).output)) == []
-
-
-def test_agents_left_in_the_default_codex_home_get_a_note(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # CODEX_HOME moved, but an earlier install left Apothem agents where Cursor
-    # reads them; this install neither updates nor removes them.
-    agents = tmp_path / ".codex" / "agents"
-    agents.mkdir(parents=True)
-    name = sorted(_apothem_agent_names())[0]
-    (agents / f"{name}.toml").write_text('name = "x"\n', encoding="utf-8")
-    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-elsewhere"))
-    advisories = shared_root_advisories("codex", home=tmp_path, project=None)
-    [note] = [a for a in advisories if a["path"] == str(agents)]
-    message = " ".join(str(note["message"]).split())
-    assert "still holds Apothem content from an earlier Codex install" in message
-    assert "neither updates nor removes" in message
-
-
-def test_an_unreadable_default_agents_folder_gives_no_note_instead_of_an_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    agents = tmp_path / ".codex" / "agents"
-    real_is_dir = Path.is_dir
-
-    def is_dir(self: Path, *args: object, **kwargs: object) -> bool:
-        if self == agents:
-            raise PermissionError(13, "Permission denied", str(self))
-        return real_is_dir(self, *args, **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-elsewhere"))
-    monkeypatch.setattr(Path, "is_dir", is_dir)
-    advisories = shared_root_advisories("codex", home=tmp_path, project=None)
-    assert str(agents) not in {a["path"] for a in advisories}
 
 
 # --- OpenCode: a same-folder opencode.jsonc replaces the instructions list ------

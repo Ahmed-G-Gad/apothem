@@ -2,7 +2,7 @@
 title: "Harness-Registry"
 description: "Technische Registry-Referenz für die integrierten Apothem-Harness-Adapter."
 machineTranslated: true
-sourceHash: "f4572d1c03d894ca"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -108,12 +108,12 @@ jedem Leser bereit.
 
 | Pfad | Eigentümer | Mitinstallierer | Leser |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | keine |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | keine |
 | `~/.claude/skills/` | Claude Code | keine | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | keine | Cursor |
-| `~/.codex/agents/` | Codex | keine | Cursor |
+| `~/.kiro/skills/` | Kiro | keine | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | keine | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | keine | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | keine | Antigravity, GitHub Copilot, Zed |
@@ -124,16 +124,14 @@ jedem Leser bereit.
 `~/.config/apothem/rules/` und `~/.config/apothem/templates/` enthalten die
 Dateien, die Apothems eigene Skills und Anweisungsdateien zitieren. Kein anderes
 Werkzeug lädt sie, daher haben sie keine Leser und keine Vendor-Seiten.
-`CodeBuddy`, `Kiro` und `Trae` schreiben außerdem einen eigenen Skills-Ordner
-(`~/.codebuddy/skills/`, `~/.kiro/skills/` und `~/.trae/skills/`); nur das
-jeweilige Werkzeug lädt ihn, daher ist er kein gemeinsames Wurzelverzeichnis.
+`CodeBuddy` und `Trae` schreiben außerdem einen eigenen Skills-Ordner (`~/.codebuddy/skills/` und `~/.trae/skills/`); nur das jeweilige Werkzeug lädt ihn, daher ist er kein gemeinsames Wurzelverzeichnis. `Kiro` schreibt ebenfalls einen eigenen Ordner, `~/.kiro/skills/`, und `Windsurf` importiert ihn, daher ist dieser Ordner ein gemeinsames Wurzelverzeichnis. `~/.codex/agents/`, wohin die `Codex`-Installation ihre Helfer schreibt, ist kein gemeinsames Wurzelverzeichnis: Kein anderes unterstütztes Werkzeug dokumentiert, dass es diesen Ordner lädt.
 
 Ein Leser wird nur dort aufgeführt, wo seine Vendor-Dokumentation ein
 standardmäßiges Laden genau dieses Pfads zeigt. Wenn ein Leser einen Pfad nur
 in manchen Fällen lädt, erfasst die Registry die Bedingung, und der
 Installationshinweis wiederholt sie. `Open-Claw`
 indiziert `~/.agents/skills/` nur unter seinem Standard-Zustandsverzeichnis (es
-überspringt den Ordner, wenn `OPENCLAW_STATE_DIR` woandershin zeigt). `OpenCode`
+überspringt den Ordner, wenn `OPENCLAW_STATE_DIR` woandershin zeigt). `Antigravity` lädt `~/.agents/skills/` in den Releases seines Kommandozeilenwerkzeugs und seiner Desktop-App ab Ende November 2026; frühere Releases tun das nicht. `Windsurf` lädt `~/.kiro/skills/`, solange Devins Einstellung `read_config_from.kiro` eingeschaltet ist, was standardmäßig der Fall ist. `OpenCode`
 lädt `~/.claude/CLAUDE.md` nur, wenn sein Konfigurationsverzeichnis
 (standardmäßig `~/.config/opencode/`) keine `AGENTS.md` enthält, und überspringt
 sie, wenn `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`
@@ -187,10 +185,7 @@ trotzdem laden, wenn sie zum ersten Mal an einer Datei im Projekt arbeitet,
 gleich welche `.hermes.md` oder `HERMES.md` das Projekt hat. `Hermes`
 überspringt dies in einem Home-Ordner und in einigen Containerordnern.
 
-Die `Cursor`-Dokumentation führt `~/.codex/agents/` als `Codex`-Kompatibilitätsordner
-auf, sagt aber nicht, welche Dateiformate `Cursor` dort parst, und eine
-`Codex`-Installation schreibt TOML-Dateien, daher ist nicht bestätigt, ob
-`Cursor` diese Helfer liest. Die `Cursor`-Installation schreibt außerdem eine
+Die `Cursor`-Installation schreibt außerdem eine
 eigene Kopie der Helfer nach `<project>/.cursor/agents/`, die die Rangfolge des
 Vendors über die importierten Ordner stellt, sodass in einem installierten
 Projekt die native Kopie die aus `~/.claude/agents/` ablöst.
@@ -203,10 +198,12 @@ Daher lädt er den Block aus `~/.claude/CLAUDE.md`, den die Installation für
 `<project>/.cursor/rules/apothem-rules.mdc` schreibt und die dank des
 Frontmatters `alwaysApply: true` in jeder Sitzung aktiv bleibt. Der Import liest
 außerdem eine `CLAUDE.md` im Projekt, die keine Installation von Apothem
-schreibt.
+schreibt. Devin importiert die Skills-Ordner von `Kiro` auf dieselbe Weise und lädt daher die Skills, die die `Kiro`-Installation nach `~/.kiro/skills/` schreibt, neben der Kopie in `~/.agents/skills/`. Devin führt zwei gleichnamige Skills aus verschiedenen Ordnern nicht zusammen: Es listet beide, mit dem Ordner als Präfix (`/agents:<name>` und `/kiro:<name>`). Wird `read_config_from.kiro` in Devins Konfiguration auf `false` gesetzt, endet der Import (siehe die [Windsurf-Seite](/docs/harnesses/windsurf)).
+
+`Antigravity` benennt die Skills seiner eigenen Plugins `<plugin>:<skill>`, sodass sie nie mit anderen Skills kollidieren. Auf einem Rechner mit der `Antigravity`-Installation und einer Installation, die `~/.agents/skills/` schreibt, listet `Antigravity` daher jeden Apothem-Skill zweimal, einmal als `apothem:<skill>` aus seinem Plugin und einmal als `<skill>` aus dem gemeinsamen Ordner, mit demselben Text. Apothem behält beide Kopien: Frühere `Antigravity`-Releases lesen den gemeinsamen Ordner nicht, und er gehört den anderen Installationen.
 
 Manche Werkzeuge sind bewusst keine Leser von `~/.agents/skills/`: Die
-Dokumentation von `Antigravity`, `CodeBuddy`, `Kiro` und `Trae` sagt nicht, dass
+Dokumentation von `CodeBuddy`, `Kiro` und `Trae` sagt nicht, dass
 sie ihn standardmäßig laden (`Trae` lädt den Projektordner `.agents/skills/` erst,
 nachdem eine Einstellung aktiviert wurde), weshalb `CodeBuddy`, `Kiro` und `Trae`
 einen eigenen Skills-Ordner erhalten. Die `Hermes`-Dokumentation nennt ihn nur

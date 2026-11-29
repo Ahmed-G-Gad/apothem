@@ -28,9 +28,14 @@ hook_learning_capture: "artifact-evolution-cycle"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). The Antigravity permissions page documents a built-in
-# web-page reader gated by read_url grants (default Ask) and a browser
-# subagent gated by execute_url; see the pin's Web fetch entry (2026-11-28).
+# fetch capability"). Vendor-confirmed: the Antigravity permissions page
+# documents a built-in web-page reader gated by read_url grants (default Ask),
+# and the browser page a browser subagent gated by execute_url. The evidence
+# triple: vendor-doc-url https://antigravity.google/docs/permissions (with
+# https://antigravity.google/docs/browser), snapshot-id living docs (no
+# immutable source), snapshot-date 2026-11-28. Its canonical home is the pin's
+# "Web fetch" entry in STANDARD-CONVENTION-PIN.md, per
+# rules/agent-capability-discipline-matrix.md §1A.
 web_fetch: "yes"
 tool_surface_restrictions:
   - secrets-paths

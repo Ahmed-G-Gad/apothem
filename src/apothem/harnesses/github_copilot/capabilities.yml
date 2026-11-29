@@ -51,11 +51,13 @@ agent_memory_surface: "n/a"
 # Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so the
 # bytes are the same whichever adapter writes the folder: version, updated and
 # portability fold under the standard `metadata` map, and the other source keys
-# stay top-level. GitHub Copilot's docs list name, description, license and
-# allowed-tools (re-read 2026-11-28); Copilot reads allowed-tools as tools it may
-# use without asking, so the "ignored" value below no longer matches the docs
-# (a value change is pending review). How it treats the keys it does not list
-# is the open question recorded in
+# stay top-level. GitHub Copilot's CLI create-skills page (re-read 2026-11-29,
+# https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills)
+# lists name, description, license and allowed-tools, "the tools Copilot may use
+# without asking for confirmation each time", which is Claude Code's meaning, so
+# allowed-tools maps natively: the tools a skill lists run without a prompt. How
+# Copilot matches the Claude Code tool names in the list, and how it treats the
+# keys it does not list, are the open questions recorded in
 # STANDARD-CONVENTION-PIN.md.
 conversion_losses:
   commands:
@@ -63,7 +65,7 @@ conversion_losses:
     description: "native:description"
     argument-hint: "ignored"
     disable-model-invocation: "ignored"
-    allowed-tools: "ignored"
+    allowed-tools: "native:allowed-tools"
     version: "native:metadata.version"
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"

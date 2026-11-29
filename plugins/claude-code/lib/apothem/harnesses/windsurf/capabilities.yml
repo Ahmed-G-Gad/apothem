@@ -54,17 +54,24 @@ agent_memory_surface: "n/a"
 # bytes are the same whichever adapter writes the folder: version, updated and
 # portability fold under the standard `metadata` map, and the other source keys
 # stay top-level. The Devin Local Customizations page lists name and
-# description; the Devin CLI creating-skills page (re-read 2026-11-28) also lists
-# argument-hint, model, subagent, agent, allowed-tools (auto-approve only, with
-# lowercase Devin tool names), permissions and triggers. How it treats the keys it
-# does not list is the open question recorded in STANDARD-CONVENTION-PIN.md.
+# description; the Devin CLI creating-skills page (re-read 2026-11-29,
+# https://docs.devin.ai/cli/extensibility/skills/creating-skills.md) also lists
+# argument-hint, model, subagent, agent, allowed-tools, permissions and triggers.
+# Devin reads allowed-tools as tools "auto-approved (no permission prompt) while
+# the skill runs" that are not a restriction, Claude Code's meaning, so the key
+# maps natively: the tools a skill lists run without a prompt while it runs
+# inline. The page's examples are a YAML list of lowercase names, and the shared
+# emission writes Claude Code's comma-separated string; whether Devin matches it
+# is recorded as TODO(clarify) in STANDARD-CONVENTION-PIN.md. Devin documents no
+# disable-model-invocation (triggers does that job). How it treats the keys it
+# does not list is the open question recorded in the pin.
 conversion_losses:
   commands:
     name: "native:name"
     description: "native:description"
-    argument-hint: "ignored"
+    argument-hint: "native:argument-hint"
     disable-model-invocation: "ignored"
-    allowed-tools: "ignored"
+    allowed-tools: "native:allowed-tools"
     version: "native:metadata.version"
     updated: "native:metadata.updated"
     portability: "native:metadata.portability"
