@@ -714,8 +714,12 @@ def test_kiro_hook_registration_asks_for_the_workspace_trust(tmp_path: Path) -> 
     message = " ".join(str(advisory["message"]).split())
     assert str(path) in message
     assert "Trust this workspace?" in message
-    assert "kiro-cli --v3" in message
-    assert "Web sessions run no hooks" in message
+    assert "the default from Kiro CLI 3.0.0" in message
+    assert "kiro-cli --v3" not in message
+    assert "run no hooks" not in message
+    assert "Kiro Web reads a committed hook file" in message
+    assert "SessionStart hook (not PostCompact)" in message
+    assert "the command fails there" in message
 
 
 def test_copilot_hook_registration_names_the_committed_file_hazard(

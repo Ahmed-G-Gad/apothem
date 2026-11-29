@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Adaptador de entorno de Apothem para Kiro (GA)."
 machineTranslated: true
-sourceHash: "043d79552dc967fe"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -155,7 +155,7 @@ escribe un archivo allí, `apothem.json` (versión de archivo de hooks `v1`), co
 | `SessionStart` | El arranque de la sesión: los metadatos de la sesión, el índice de skills, los resúmenes de memoria y de planes y la postura permanente, añadidos al contexto del modelo. |
 | `PostCompact` | Después de que Kiro compacta la conversación, se añaden a la conversación los pasos que restauran el estado de trabajo a partir de archivos (los archivos de memoria, el archivo de progreso del plan y los archivos que este enumera). |
 
-Los hooks añaden contexto para el modelo. No bloquean una llamada a herramienta, una compactación ni una sesión. Las versiones de Kiro anteriores a los disparadores de compactación, y Kiro Web, no ejecutan el hook `PostCompact`.
+Los hooks añaden contexto para el modelo. No bloquean una llamada a herramienta, una compactación ni una sesión. Kiro documenta el hook `PostCompact` para el IDE y para Kiro CLI 3.1 y posteriores, y Kiro Web no lo ejecuta. Apothem aún no ha confirmado que el IDE lo ejecute desde el archivo de hooks (su editor de hooks llama al disparador «Post Compaction»), ni que las versiones anteriores de Kiro omitan solo esa entrada y sigan ejecutando `SessionStart`.
 
 Apothem no registra ningún hook `PreToolUse` ni `PostToolUse` en Kiro. Kiro añade
 la salida de un comando al contexto del modelo solo para `SessionStart`, `UserPromptSubmit` y `PostCompact`, y la ignora para los eventos de herramientas. Una guarda
@@ -194,9 +194,12 @@ un operador de llamada (`&`) delante, y puedes añadirlo a mano.
 
 **Confía en el espacio de trabajo.** Kiro CLI 2.33 y posteriores cargan los hooks
 de un espacio de trabajo solo después de que confíes en el espacio de trabajo:
-pregunta «Trust this workspace?» la primera vez que inicias una sesión V3
-interactiva (`kiro-cli --v3`) en una carpeta. Las sesiones de Kiro Web no
-ejecutan hooks. La instalación imprime esto como una nota.
+pregunta «Trust this workspace?» la primera vez que inicias una sesión interactiva
+en una carpeta (V3, la predeterminada desde Kiro CLI 3.0). La instalación
+imprime esto como una nota. Kiro Web ejecuta el hook `SessionStart` desde un
+archivo de hooks confirmado en el repositorio, en un espacio de trabajo en la nube
+que no tiene ni el intérprete de esta máquina ni la carpeta `.apothem/`, así que
+el comando falla allí.
 
 **Confirma con cuidado.** El comando nombra el intérprete que Apothem encontró al
 ejecutarse y la ruta absoluta del proyecto, así que el archivo es específico de tu
@@ -363,7 +366,7 @@ instalaciones.
 | No se encuentra el archivo de configuración | Vuelve a ejecutar `apothem install --harness kiro --project /path/to/project` |
 | La verificación falló | Ejecuta `apothem update --harness kiro --project /path/to/project` y luego verifica de nuevo |
 | Kiro no lista ninguno de los ayudantes de Apothem | Confía en el espacio de trabajo (la CLI pregunta «Trust this workspace?» en la primera sesión V3 interactiva en una carpeta), y usa el IDE o `kiro-cli --v3` |
-| El hook de Apothem no se ejecuta | Confía en el espacio de trabajo (la CLI pregunta «Trust this workspace?» en la primera sesión V3 interactiva en una carpeta), y usa el IDE o `kiro-cli --v3`. Las sesiones de Kiro Web no ejecutan hooks. Una advertencia sobre el comando al inicio de una sesión significa que el intérprete o la carpeta `.apothem/support/kiro/hooks/` falta en esta máquina: ejecuta `apothem install --harness kiro --project /path/to/project` allí |
+| El hook de Apothem no se ejecuta | Confía en el espacio de trabajo (la CLI pregunta «Trust this workspace?» en la primera sesión V3 interactiva en una carpeta), y usa el IDE o `kiro-cli --v3` (V3 es la predeterminada desde Kiro CLI 3.0). En Kiro Web el comando falla, porque el espacio de trabajo en la nube no tiene ni el intérprete de esta máquina ni la carpeta `.apothem/`. Una advertencia sobre el comando al inicio de una sesión significa que el intérprete o la carpeta `.apothem/support/kiro/hooks/` falta en esta máquina: ejecuta `apothem install --harness kiro --project /path/to/project` allí |
 | `apothem verify` nombra una carpeta de skill que falta | Ejecuta `apothem install --harness kiro --project /path/to/project`; restaura la carpeta |
 | Una instalación o actualización advierte que omitió una carpeta de skill | Ya existe en la carpeta de skills una carpeta con el nombre de una skill de Apothem y Apothem no la escribió. Cámbiale el nombre o muévela y luego ejecuta `apothem update` |
 | Una instalación se detiene antes de cambiar el proyecto | Falló una escritura en tu directorio personal. Lee el error, corrige la carpeta que nombra (un enlace que sale de tu directorio personal, un archivo donde debería haber una carpeta o una carpeta de solo lectura) e instala de nuevo |

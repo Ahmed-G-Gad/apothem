@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "محوّل إطار عمل Apothem لـ Kiro (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "043d79552dc967fe"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -144,7 +144,7 @@ apothem install --harness kiro --project /path/to/project
 | <bdi>`SessionStart`</bdi> | تمهيد الجلسة: البيانات الوصفية للجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط، والوضعية الدائمة، تُضاف إلى سياق النموذج. |
 | <bdi>`PostCompact`</bdi> | بعد أن يضغط <bdi>Kiro</bdi> المحادثة، تُضاف إلى المحادثة الخطوات التي تستعيد حالة العمل من الملفات (ملفات الذاكرة، وملف تقدّم الخطة، والملفات التي يسردها). |
 
-تضيف الخطّافات سياقًا للنموذج. ولا تحجب استدعاء أداة أو عملية ضغط أو جلسة. ولا تُشغِّل إصدارات <bdi>Kiro</bdi> السابقة لمُحفِّزات الضغط، ولا <bdi>Kiro Web</bdi>، الخطّاف <bdi>`PostCompact`</bdi>.
+تضيف الخطّافات سياقًا للنموذج. ولا تحجب استدعاء أداة أو عملية ضغط أو جلسة. ويوثّق <bdi>Kiro</bdi> الخطّاف <bdi>`PostCompact`</bdi> لبيئة التطوير المتكاملة ولـ <bdi>Kiro CLI 3.1</bdi> وما بعده، ولا يُشغِّله <bdi>Kiro Web</bdi>. ولم يتحقّق <bdi>Apothem</bdi> بعدُ من أن بيئة التطوير المتكاملة تُشغِّله من ملف الخطّافات (إذ يسمّي محرّر الخطّافات فيها المُحفِّز "<bdi>Post Compaction</bdi>")، ولا من أن إصدارات <bdi>Kiro</bdi> الأقدم تتخطّى هذا الإدخال وحده وتظل تُشغِّل <bdi>`SessionStart`</bdi>.
 
 لا يسجّل <bdi>Apothem</bdi> أي خطّاف <bdi>`PreToolUse`</bdi> أو <bdi>`PostToolUse`</bdi> على <bdi>Kiro</bdi>. إذ
 يضيف <bdi>Kiro</bdi> مُخرَج الأمر إلى سياق النموذج للأحداث <bdi>`SessionStart`</bdi> و<bdi>`UserPromptSubmit`</bdi> و<bdi>`PostCompact`</bdi> فقط، ويتجاهله لأحداث الأدوات. والحارس المسجَّل على حدث أداة
@@ -180,8 +180,10 @@ apothem install --harness kiro --project /path/to/project
 
 **امنح مساحة العمل الثقة.** لا يُحمِّل <bdi>Kiro CLI 2.33</bdi> وما بعده خطّافات مساحة العمل
 إلا بعد أن تمنح مساحة العمل الثقة: إذ يسأل "<bdi>Trust this workspace?</bdi>" في المرة الأولى
-التي تبدأ فيها جلسة <bdi>V3</bdi> تفاعلية (<bdi>`kiro-cli --v3`</bdi>) في مجلّد. ولا تُشغِّل جلسات
-<bdi>Kiro Web</bdi> أي خطّافات. ويطبع التثبيت هذا بوصفه ملاحظة.
+التي تبدأ فيها جلسة تفاعلية في مجلّد (<bdi>V3</bdi>، وهي الافتراضية منذ <bdi>Kiro CLI 3.0</bdi>).
+ويطبع التثبيت هذا بوصفه ملاحظة. ويُشغِّل <bdi>Kiro Web</bdi> الخطّاف <bdi>`SessionStart`</bdi> من ملف
+خطّافات مُودَع في المستودع، داخل مساحة عمل سحابية لا تحوي مُفسِّر هذا الجهاز ولا المجلّد
+<bdi>`.apothem/`</bdi>، فيفشل الأمر هناك.
 
 **أودِع بحذر.** يسمّي الأمر المُفسِّر الذي عثر عليه <bdi>Apothem</bdi> حين عمل، والمسار المطلق
 للمشروع، لذا فالملف خاص بجهازك، والسكربتات التي يُشغِّلها موجودة في <bdi>`.apothem/`</bdi>،
@@ -334,7 +336,7 @@ python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 | ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi> |
 | فشل التحقّق | شغّل <bdi>`apothem update --harness kiro --project /path/to/project`</bdi>، ثم تحقّق مجدّدًا |
 | لا يسرد <bdi>Kiro</bdi> أيًّا من مساعِدات <bdi>Apothem</bdi> | امنح مساحة العمل الثقة (تسأل واجهة سطر الأوامر "<bdi>Trust this workspace?</bdi>" في أول جلسة <bdi>V3</bdi> تفاعلية في مجلّد)، واستخدم بيئة التطوير المتكاملة أو <bdi>`kiro-cli --v3`</bdi> |
-| لا يعمل خطّاف <bdi>Apothem</bdi> | امنح مساحة العمل الثقة (تسأل واجهة سطر الأوامر "<bdi>Trust this workspace?</bdi>" في أول جلسة <bdi>V3</bdi> تفاعلية في مجلّد)، واستخدم بيئة التطوير المتكاملة أو <bdi>`kiro-cli --v3`</bdi>. ولا تُشغِّل جلسات <bdi>Kiro Web</bdi> أي خطّافات. ويعني تحذير بشأن الأمر في بداية الجلسة أن المُفسِّر أو المجلّد <bdi>`.apothem/support/kiro/hooks/`</bdi> مفقود على هذا الجهاز: شغّل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi> هناك |
+| لا يعمل خطّاف <bdi>Apothem</bdi> | امنح مساحة العمل الثقة (تسأل واجهة سطر الأوامر "<bdi>Trust this workspace?</bdi>" في أول جلسة <bdi>V3</bdi> تفاعلية في مجلّد)، واستخدم بيئة التطوير المتكاملة أو <bdi>`kiro-cli --v3`</bdi> (و<bdi>V3</bdi> هي الافتراضية منذ <bdi>Kiro CLI 3.0</bdi>). وعلى <bdi>Kiro Web</bdi> يفشل الأمر، لأن مساحة العمل السحابية لا تحوي مُفسِّر هذا الجهاز ولا المجلّد <bdi>`.apothem/`</bdi>. ويعني تحذير بشأن الأمر في بداية الجلسة أن المُفسِّر أو المجلّد <bdi>`.apothem/support/kiro/hooks/`</bdi> مفقود على هذا الجهاز: شغّل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi> هناك |
 | يسمّي <bdi>`apothem verify`</bdi> مجلّد مهارة مفقودًا | شغّل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi>؛ فهو يستعيد المجلّد |
 | يحذّر تثبيت أو تحديث من أنه تخطّى مجلّد مهارة | يوجد بالفعل في مجلّد المهارات مجلّد يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi>. أعد تسميته أو انقله، ثم شغّل <bdi>`apothem update`</bdi> |
 | يتوقّف التثبيت قبل أن يغيّر المشروع | فشلت عملية كتابة في دليلك المنزلي. اقرأ الخطأ، وأصلح المجلّد الذي يسمّيه (رابط يخرج من دليلك المنزلي، أو ملف في موضع مجلّد، أو مجلّد للقراءة فقط)، ثم ثبّت مجدّدًا |

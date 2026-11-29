@@ -320,14 +320,16 @@ _HOOK_REVIEW: dict[str, tuple[str, str]] = {
     ),
     "kiro": (
         ".kiro/hooks/apothem.json",
-        "Apothem registers its SessionStart and PostCompact hooks in {path}. Kiro CLI 2.33 and "
-        "later loads a workspace's hooks only after you trust the workspace: "
-        "accept the 'Trust this workspace?' screen the first time you start an "
-        "interactive V3 session (kiro-cli --v3) in this folder. Kiro Web "
-        "sessions run no hooks. The file names this machine's Python "
+        "Apothem registers its SessionStart and PostCompact hooks in {path}. "
+        "Kiro CLI 2.33 and later loads a workspace's hooks only after you "
+        "trust the workspace: accept the 'Trust this workspace?' screen the "
+        "first time you start an interactive session in this folder (V3, the "
+        "default from Kiro CLI 3.0.0). The file names this machine's Python "
         "interpreter and this project's path, so commit it only if your team "
         "shares that layout; where the command is missing, Kiro shows a "
-        "warning and the session goes on.",
+        "warning and the session goes on. Kiro Web reads a committed hook "
+        "file and runs its SessionStart hook (not PostCompact) in a cloud "
+        "workspace that has neither path, so the command fails there.",
     ),
     "github-copilot": (
         ".github/hooks/apothem.json",

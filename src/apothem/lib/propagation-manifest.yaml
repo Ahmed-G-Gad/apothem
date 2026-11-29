@@ -1204,8 +1204,8 @@ harnesses:
       # the conversation after compaction (https://kiro.dev/docs/hooks/types/,
       # read 2026-11-29), and ignores it for the tool events, so a PreToolUse or
       # PostToolUse hook could deliver nothing. PreCompact output reaches the
-      # summarizer or the context just before compaction, so it is not registered. The user folder
-      # ~/.kiro/hooks/ is not written. The command names the install-resolved
+      # summarizer or the context just before compaction, so it is not
+      # registered. The user folder ~/.kiro/hooks/ is not written. The command names the install-resolved
       # interpreter and the project path, which are machine-specific, in a file
       # the project can share through version control; the dispatcher sits in the Apothem-owned
       # support tree under the project's gitignored .apothem/, so a fresh clone has

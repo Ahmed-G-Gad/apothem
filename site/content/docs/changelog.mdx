@@ -36,28 +36,37 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - **Kiro gets the post-compaction hook.** The Kiro install now registers a
   second hook in `.kiro/hooks/apothem.json`: after Kiro compacts the
-  conversation (Kiro IDE 1.4.121 and Kiro CLI 3.1.0 or later), it adds the
-  steps that restore the working state from files, the same recovery text the
-  other tools get. No `PreCompact` hook is registered, because Kiro hands that
+  conversation, it adds the steps that restore the working state from files,
+  the same recovery text the other tools get. Kiro documents the hook for
+  Kiro CLI 3.1.0 and later and Kiro IDE 1.4.121 and later. Apothem has not yet
+  confirmed that the IDE runs it from the hook file, or that older releases
+  skip the new entry and still run the session-start hook, and Kiro Web does
+  not run it. No `PreCompact` hook is registered, because Kiro hands that
   output to the summarizer or adds it just before the compaction, when the
-  model cannot act on it. The Kiro page says so in every language.
+  model cannot act on it. The Kiro install note and page also stop saying that
+  Kiro Web runs no hooks: Web runs the session-start hook from a committed
+  hook file, and the command fails there because it names this machine's
+  paths. They now say that V3 is the default from Kiro CLI 3.0.0. The Kiro
+  page says all of this in every language.
 
 ### Changed
 
-- **Skill tool lists and user-only skills behave as the tools document them.**
+- **The docs say what skill tool lists and user-only skills do in more tools.**
   GitHub Copilot and Windsurf (Devin) read a skill's `allowed-tools` as tools
   that run without a permission prompt while the skill runs, and Cursor reads
   `disable-model-invocation: true` as "load only when the user types its
   `/name`", the meanings Claude Code gives both keys. The skills Apothem writes
-  to `~/.agents/skills/` already carry the keys, so in those tools the tools a
-  skill lists (reading and searching files, web search, the task list) can run
-  without asking, and Apothem's user-only skills and commands load only on
-  request. The GitHub Copilot, Windsurf and Cursor pages explain this in every
-  language.
+  to `~/.agents/skills/` already carry both keys, and the files do not change.
+  Apothem's user-only skills and commands load only on request. The tools a
+  skill lists (reading and searching files, web search, the task list, handing
+  work to a helper, and a few read-only `git` commands) can run without asking
+  where the tool recognizes Claude Code's tool names. Apothem has not confirmed
+  that match yet, and a tool that does not match keeps its usual prompt. The
+  GitHub Copilot, Windsurf and Cursor pages explain this in every language.
 
 - **The install notes name the folders other tools now share.** The Codex
   install no longer calls `~/.codex/agents/` shared, because Cursor's docs no
-  longer list that folder. The Kiro install names Windsurf, whose Devin agent
+  longer list that folder. The Kiro install names Windsurf (Devin), which
   imports `~/.kiro/skills/` by default, and the Codex install and the other
   installs that write `~/.agents/skills/` name Antigravity, which loads that
   folder from CLI 1.5.16 and App 2.36.0. On a machine with both installs, Devin

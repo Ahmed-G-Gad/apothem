@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Apothem-Harness-Adapter für Kiro (GA)."
 machineTranslated: true
-sourceHash: "043d79552dc967fe"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -157,7 +157,7 @@ schreibt dort eine Datei, `apothem.json` (Hook-Dateiversion `v1`), mit zwei Hook
 | `SessionStart` | Der Sitzungs-Bootstrap: Sitzungsmetadaten, der Skill-Index, die Memory- und Plan-Zusammenfassungen und die ständige Haltung, dem Kontext des Modells hinzugefügt. |
 | `PostCompact` | Nachdem Kiro die Unterhaltung verdichtet hat, werden die Schritte, die den Arbeitsstand aus Dateien wiederherstellen (die Memory-Dateien, die Fortschrittsdatei des Plans und die darin aufgeführten Dateien), der Unterhaltung hinzugefügt. |
 
-Die Hooks fügen dem Modell Kontext hinzu. Sie blockieren keinen Werkzeugaufruf, keine Verdichtung und keine Sitzung. Kiro-Releases aus der Zeit vor den Verdichtungs-Auslösern und Kiro Web führen den `PostCompact`-Hook nicht aus.
+Die Hooks fügen dem Modell Kontext hinzu. Sie blockieren keinen Werkzeugaufruf, keine Verdichtung und keine Sitzung. Kiro dokumentiert den `PostCompact`-Hook für die IDE und für Kiro CLI 3.1 und neuer, und Kiro Web führt ihn nicht aus. Apothem hat noch nicht bestätigt, dass die IDE ihn aus der Hook-Datei ausführt (ihr Hook-Editor nennt den Auslöser „Post Compaction“), und auch nicht, dass ältere Kiro-Releases nur diesen einen Eintrag überspringen und `SessionStart` weiterhin ausführen.
 
 Apothem registriert bei Kiro keinen `PreToolUse`- oder `PostToolUse`-Hook. Kiro
 fügt die Ausgabe eines Befehls nur für `SessionStart`, `UserPromptSubmit` und `PostCompact` dem
@@ -197,9 +197,11 @@ Aufrufoperator (`&`) davor, und Sie können ihn von Hand hinzufügen.
 
 **Vertrauen Sie dem Workspace.** Kiro CLI 2.33 und neuer lädt die Hooks eines
 Workspaces erst, nachdem Sie dem Workspace vertraut haben: Es fragt „Trust this
-workspace?“, wenn Sie zum ersten Mal eine interaktive V3-Sitzung
-(`kiro-cli --v3`) in einem Ordner starten. Kiro-Web-Sitzungen führen keine Hooks
-aus. Die Installation gibt dies als Hinweis aus.
+workspace?“, wenn Sie zum ersten Mal eine interaktive Sitzung in einem Ordner
+starten (V3, ab Kiro CLI 3.0 der Standard). Die Installation gibt dies als
+Hinweis aus. Kiro Web führt den `SessionStart`-Hook aus einer eingecheckten
+Hook-Datei aus, in einem Cloud-Workspace, der weder den Interpreter dieser
+Maschine noch den Ordner `.apothem/` hat, daher schlägt der Befehl dort fehl.
 
 **Committen Sie mit Bedacht.** Der Befehl nennt den Interpreter, den Apothem bei
 seinem Lauf gefunden hat, und den absoluten Pfad des Projekts, sodass die Datei
@@ -372,7 +374,7 @@ Installationen.
 | Konfigurationsdatei nicht gefunden | Führen Sie `apothem install --harness kiro --project /path/to/project` erneut aus |
 | Verifizierung fehlgeschlagen | Führen Sie `apothem update --harness kiro --project /path/to/project` aus und verifizieren Sie dann erneut |
 | Kiro listet keinen der Apothem-Helfer auf | Vertrauen Sie dem Workspace (die CLI fragt „Trust this workspace?“ bei der ersten interaktiven V3-Sitzung in einem Ordner) und verwenden Sie die IDE oder `kiro-cli --v3` |
-| Der Apothem-Hook läuft nicht | Vertrauen Sie dem Workspace (die CLI fragt „Trust this workspace?“ bei der ersten interaktiven V3-Sitzung in einem Ordner) und verwenden Sie die IDE oder `kiro-cli --v3`. Kiro-Web-Sitzungen führen keine Hooks aus. Eine Warnung zum Befehl beim Start einer Sitzung bedeutet, dass der Interpreter oder der Ordner `.apothem/support/kiro/hooks/` auf dieser Maschine fehlt: Führen Sie dort `apothem install --harness kiro --project /path/to/project` aus |
+| Der Apothem-Hook läuft nicht | Vertrauen Sie dem Workspace (die CLI fragt „Trust this workspace?“ bei der ersten interaktiven V3-Sitzung in einem Ordner) und verwenden Sie die IDE oder `kiro-cli --v3` (V3 ist ab Kiro CLI 3.0 der Standard). In Kiro Web schlägt der Befehl fehl, weil der Cloud-Workspace weder den Interpreter dieser Maschine noch den Ordner `.apothem/` hat. Eine Warnung zum Befehl beim Start einer Sitzung bedeutet, dass der Interpreter oder der Ordner `.apothem/support/kiro/hooks/` auf dieser Maschine fehlt: Führen Sie dort `apothem install --harness kiro --project /path/to/project` aus |
 | `apothem verify` nennt einen fehlenden Skill-Ordner | Führen Sie `apothem install --harness kiro --project /path/to/project` aus; es stellt den Ordner wieder her |
 | Eine Installation oder Aktualisierung warnt, dass sie einen Skill-Ordner übersprungen hat | Ein Ordner mit dem Namen eines Apothem-Skills existiert bereits im Skills-Ordner, und Apothem hat ihn nicht geschrieben. Benennen Sie ihn um oder verschieben Sie ihn und führen Sie dann `apothem update` aus |
 | Eine Installation bricht ab, bevor sie das Projekt ändert | Ein Schreibvorgang in Ihrem Home-Verzeichnis ist fehlgeschlagen. Lesen Sie den Fehler, beheben Sie das Problem mit dem genannten Ordner (ein Link, der aus Ihrem Home-Verzeichnis herausführt, eine Datei, wo ein Ordner hingehört, oder ein schreibgeschützter Ordner) und installieren Sie erneut |

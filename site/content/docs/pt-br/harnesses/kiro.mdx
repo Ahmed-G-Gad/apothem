@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Adaptador de harness do Apothem para o Kiro (GA)."
 machineTranslated: true
-sourceHash: "043d79552dc967fe"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -145,7 +145,7 @@ arquivo ali, `apothem.json` (versão de arquivo de hook `v1`), com dois hooks:
 | `SessionStart` | O bootstrap da sessão: metadados da sessão, o índice de skills, os resumos de memória e de plano e a postura permanente, adicionados ao contexto do modelo. |
 | `PostCompact` | Depois que o Kiro compacta a conversa, os passos que restauram o estado de trabalho a partir de arquivos (os arquivos de memória, o arquivo de progresso do plano e os arquivos que ele lista) são adicionados à conversa. |
 
-Os hooks adicionam contexto para o modelo. Eles não bloqueiam uma chamada de ferramenta, uma compactação nem uma sessão. As versões do Kiro anteriores aos gatilhos de compactação, e o Kiro Web, não executam o hook `PostCompact`.
+Os hooks adicionam contexto para o modelo. Eles não bloqueiam uma chamada de ferramenta, uma compactação nem uma sessão. O Kiro documenta o hook `PostCompact` para a IDE e para o Kiro CLI 3.1 e posteriores, e o Kiro Web não o executa. O Apothem ainda não confirmou que a IDE o executa a partir do arquivo de hooks (o editor de hooks dela chama o gatilho de "Post Compaction"), nem que as versões mais antigas do Kiro ignoram só essa entrada e continuam executando o `SessionStart`.
 
 O Apothem não registra nenhum hook `PreToolUse` ou `PostToolUse` no Kiro. O Kiro adiciona a
 saída de um comando ao contexto do modelo apenas para `SessionStart`, `UserPromptSubmit` e `PostCompact`
@@ -183,8 +183,10 @@ adicioná-lo manualmente.
 
 **Confie no workspace.** O Kiro CLI 2.33 e posteriores carrega os hooks de um workspace somente
 depois que você confia no workspace: ele pergunta "Trust this workspace?" na primeira vez que você
-inicia uma sessão V3 interativa (`kiro-cli --v3`) em uma pasta. As sessões do Kiro Web
-não executam hooks. A instalação exibe isso como uma nota.
+inicia uma sessão interativa em uma pasta (V3, o padrão desde o Kiro CLI 3.0). A instalação
+exibe isso como uma nota. O Kiro Web executa o hook `SessionStart` a partir de um arquivo de hooks
+commitado, em um workspace na nuvem que não tem nem o interpretador desta máquina nem a pasta
+`.apothem/`, então o comando falha lá.
 
 **Faça commit com cuidado.** O comando nomeia o interpretador que o Apothem encontrou quando
 foi executado e o caminho absoluto do projeto, então o arquivo é específico da sua
@@ -343,7 +345,7 @@ explica os dois e as outras instalações.
 | Arquivo de configuração não encontrado | Execute novamente `apothem install --harness kiro --project /path/to/project` |
 | Falha na verificação | Execute `apothem update --harness kiro --project /path/to/project` e depois verifique novamente |
 | O Kiro não lista nenhum dos auxiliares do Apothem | Confie no workspace (a CLI pergunta "Trust this workspace?" na primeira sessão V3 interativa em uma pasta) e use a IDE ou `kiro-cli --v3` |
-| O hook do Apothem não é executado | Confie no workspace (a CLI pergunta "Trust this workspace?" na primeira sessão V3 interativa em uma pasta) e use a IDE ou `kiro-cli --v3`. As sessões do Kiro Web não executam hooks. Um aviso sobre o comando no início de uma sessão significa que o interpretador ou a pasta `.apothem/support/kiro/hooks/` está ausente nesta máquina: execute `apothem install --harness kiro --project /path/to/project` nela |
+| O hook do Apothem não é executado | Confie no workspace (a CLI pergunta "Trust this workspace?" na primeira sessão V3 interativa em uma pasta) e use a IDE ou `kiro-cli --v3` (o V3 é o padrão desde o Kiro CLI 3.0). No Kiro Web o comando falha, porque o workspace na nuvem não tem nem o interpretador desta máquina nem a pasta `.apothem/`. Um aviso sobre o comando no início de uma sessão significa que o interpretador ou a pasta `.apothem/support/kiro/hooks/` está ausente nesta máquina: execute `apothem install --harness kiro --project /path/to/project` nela |
 | `apothem verify` nomeia uma pasta de skill ausente | Execute `apothem install --harness kiro --project /path/to/project`; ele restaura a pasta |
 | Uma instalação ou atualização avisa que ignorou uma pasta de skill | Uma pasta com o nome de uma skill do Apothem já existe na pasta de skills e o Apothem não a gravou. Renomeie-a ou mova-a e depois execute `apothem update` |
 | Uma instalação para antes de alterar o projeto | Uma gravação no seu diretório pessoal falhou. Leia o erro, corrija a pasta que ele nomeia (um link que sai do seu diretório pessoal, um arquivo onde deveria haver uma pasta ou uma pasta somente leitura) e instale novamente |

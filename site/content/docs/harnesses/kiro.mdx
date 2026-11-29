@@ -143,8 +143,11 @@ file there, `apothem.json` (hook file version `v1`), with two hooks:
 | `PostCompact` | After Kiro compacts the conversation, the steps that restore the working state from files (the memory files, the plan's progress file and the files it lists) are added to the conversation. |
 
 The hooks add context for the model. They do not block a tool call, a compaction
-or a session. Kiro releases from before the compaction triggers, and Kiro Web, do
-not run the `PostCompact` hook.
+or a session. Kiro documents the `PostCompact` hook for the IDE and for Kiro CLI
+3.1 and later, and Kiro Web does not run it. Apothem has not yet confirmed that
+the IDE runs it from the hook file (its hook editor calls the trigger "Post
+Compaction"), or that older Kiro releases skip that one entry and still run
+`SessionStart`.
 
 Apothem registers no `PreToolUse` or `PostToolUse` hook on Kiro. Kiro adds a
 command's output to the model's context for `SessionStart`, `UserPromptSubmit`
@@ -184,8 +187,10 @@ add it by hand.
 
 **Trust the workspace.** Kiro CLI 2.33 and later loads a workspace's hooks only
 after you trust the workspace: it asks "Trust this workspace?" the first time you
-start an interactive V3 session (`kiro-cli --v3`) in a folder. Kiro Web sessions
-run no hooks. The install prints this as a note.
+start an interactive session in a folder (V3, the default from Kiro CLI 3.0).
+The install prints this as a note. Kiro Web runs the `SessionStart` hook from a
+committed hook file, in a cloud workspace that has neither this machine's
+interpreter nor the `.apothem/` folder, so the command fails there.
 
 **Commit with care.** The command names the interpreter Apothem found when it
 ran and the absolute path of the project, so the file is specific to your
@@ -340,7 +345,7 @@ explains both and the other installs.
 | Config file not found | Re-run `apothem install --harness kiro --project /path/to/project` |
 | Verification failed | Run `apothem update --harness kiro --project /path/to/project`, then verify again |
 | Kiro lists none of the Apothem helpers | Trust the workspace (the CLI asks "Trust this workspace?" on the first interactive V3 session in a folder), and use the IDE or `kiro-cli --v3` |
-| The Apothem hook does not run | Trust the workspace (the CLI asks "Trust this workspace?" on the first interactive V3 session in a folder), and use the IDE or `kiro-cli --v3`. Kiro Web sessions run no hooks. A warning about the command at the start of a session means the interpreter or the `.apothem/support/kiro/hooks/` folder is missing on this machine: run `apothem install --harness kiro --project /path/to/project` there |
+| The Apothem hook does not run | Trust the workspace (the CLI asks "Trust this workspace?" on the first interactive V3 session in a folder), and use the IDE or `kiro-cli --v3` (V3 is the default from Kiro CLI 3.0). On Kiro Web the command fails, because the cloud workspace has neither this machine's interpreter nor the `.apothem/` folder. A warning about the command at the start of a session means the interpreter or the `.apothem/support/kiro/hooks/` folder is missing on this machine: run `apothem install --harness kiro --project /path/to/project` there |
 | `apothem verify` names a missing skill folder | Run `apothem install --harness kiro --project /path/to/project`; it restores the folder |
 | An install or update warns that it skipped a skill folder | A folder with an Apothem skill's name already exists in the skills folder and Apothem did not write it. Rename or move it, then run `apothem update` |
 | An install stops before it changes the project | A write in your home failed. Read the error, fix the folder it names (a link that leaves your home directory, a file where a folder belongs, or a read-only folder), and install again |

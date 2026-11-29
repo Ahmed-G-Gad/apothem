@@ -6,7 +6,7 @@
 
 - Snapshot date: 2026-11-28
 - Snapshot note (2026-11-28 full re-read): every page under Vendor Sources was re-read on 2026-11-28 from the raw Markdown each page serves (`<page>.md`), plus the CLI 3.0.0 and 2.33.0 changelog entries, the agent-harness page and the web-tools and code-intelligence pages. Changed since 2026-10-28: Kiro CLI 3.0.0 (2026-11-03) made V3 the default harness, so V3 is no longer opt-in; Kiro Web now runs the Session Start, Prompt Submit, Agent Stop, Pre Tool Use and Post Tool Use hook triggers; the trigger list gained `SubagentStop`, `PreCompact`, `PostCompact`, `PermissionRequest` and `Manual`; custom agents can run as sub-agents from Mobile too; the steering page now says custom agents do not include steering automatically; the `code` tool documents AST rewrites; `cli/v3/agent-config` moved to the configuration reference; and the web-fetch surface is now pinned (`web_fetch: yes`). Every other claim below held and carries the 2026-11-28 read date. Previous 2026-10-28.
-- Snapshot note (2026-11-29 follow-ups): the hook-types, hooks and hook-actions pages were read again from their raw Markdown for the compaction triggers, and the adapter now registers `PostCompact` beside `SessionStart` (see Hooks). The Devin CLI configuration import page and skills overview were read for `~/.kiro/skills/`: Windsurf (Devin) imports it by default, so the registry now records `~/.kiro/skills/` as a shared root with Windsurf as its reader (see Skills).
+- Snapshot note (2026-11-29 follow-ups): the hook-types, hooks and hook-actions pages were read again from their raw Markdown for the compaction triggers, and the adapter now registers `PostCompact` beside `SessionStart` (see Hooks). The Devin CLI configuration import page and skills overview were read for `~/.kiro/skills/`: Windsurf (Devin) imports it by default, so the registry now records `~/.kiro/skills/` as a shared root with Windsurf as its reader (see Skills). The hook install note and the Kiro page now say that Kiro Web runs the SessionStart hook from a committed hook file and the command fails there, and that V3 is the default from CLI 3.0.0 (see Hooks).
 - Snapshot note (hooks): the adapter now registers a hook in `<project>/.kiro/hooks/apothem.json`. The hooks, hook-types, hook-actions and hooks-migration pages were re-read on 2026-10-28 (the actions page from its raw Markdown); the IDE 1.0 hooks and permissions pages were read on 2026-10-27. Previous 2026-10-28 (tool categories) and 2026-10-27.
 - Snapshot note (tool categories): the Built-in tools page was read on 2026-10-28 from its raw Markdown, which closes the open question about which tools the `read` tag covers. Previous 2026-10-27.
 - Snapshot note (agents): the adapter now installs Apothem's agents as Kiro custom agents in `<project>/.kiro/agents/`, as Markdown files for Kiro IDE 1.0 and Kiro CLI V3. The custom-agents pages, the configuration reference, the sub-agents page, the permissions page, the V3 pages and the changelog were read on 2026-10-27 from the raw Markdown each page serves. Previous 2026-10-24.
@@ -285,8 +285,13 @@ Previous reads 2026-10-28 and 2026-10-27.
   no turn to act on Apothem's pre-compaction protocol (externalize state to
   files first). The `kiro` contract delivers `PostCompact` as plain text: the
   dispatcher's PostCompact envelope carries the message as `systemMessage`,
-  which the contract hands to Kiro as stdout. Older Kiro releases and Kiro Web
-  do not fire the trigger, so the hook stays idle there. TODO(clarify): the IDE
+  which the contract hands to Kiro as stdout. Kiro Web does not fire the
+  trigger. Kiro releases before IDE 1.4.121 and CLI 3.1.0 are expected not to
+  fire it either, but no source read says how an older loader treats a
+  `trigger` value it does not know. TODO(clarify): whether Kiro releases before
+  IDE 1.4.121 / CLI 3.1.0 skip an unknown trigger entry or reject the hook
+  file; if they reject the file, the `PostCompact` entry also stops
+  `SessionStart` from loading there, so check on an older CLI. TODO(clarify): the IDE
   hook editor shows the trigger as "Post Compaction"; the page does not spell
   the IDE's file name for it, so a probe in the IDE confirms that `PostCompact`
   in a hook file fires there too. The dispatcher never blocks and never uses
