@@ -298,6 +298,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   serves the `.bat` files; they ship in the checkout and the release
   archives, next to the scripts they run.
 
+- **The VS Code packaging tool's lockfile takes the `minimatch` 11.0.9 fix.**
+  The locked `vsce` toolchain (`tools/vsce`) moves its transitive `minimatch`
+  from 11.0.1 to 11.0.9, which fixes GHSA-cf2h-pxjq-68xw (a denial of service:
+  long wildcard patterns take quadratic time to compile in 11.0.0 through
+  11.0.6). vsce 4.1.1 still requires `minimatch` 10.x, so Dependabot cannot
+  update it and `tools/vsce/package.json` overrides it. vsce matches only its
+  own ignore list and the extension's `.vscodeignore`, so it did not compile
+  attacker-chosen patterns. The packaged extension is unchanged.
+
 ## [1.6.0] - 2026-11-28
 
 ### Data loss in earlier releases: recover your files
