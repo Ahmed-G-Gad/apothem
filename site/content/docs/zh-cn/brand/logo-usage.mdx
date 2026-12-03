@@ -2,7 +2,7 @@
 title: "Logo 使用规范"
 description: "Logo 使用规则，包括变体、栅格尺寸、留白要求，以及允许与禁止的用法。"
 machineTranslated: true
-sourceHash: "f94b6386f2ef8bfb"
+sourceHash: "da2c8ea0e279c788"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,13 +18,15 @@ sourceHash: "f94b6386f2ef8bfb"
 | 文字标志，深色表面 | `assets/logo-wordmark-dark.svg` | 深色表面上的宽幅组合 |
 | 浏览器站点图标 | `assets/favicon.svg`、`assets/favicon.ico`、`assets/favicon-16x16.png`、`assets/favicon-32x32.png` | 浏览器标签页与 ICO 回退使用方 |
 | Apple 触摸图标 | `assets/apple-touch-icon-180.png` | iOS 书签 |
-| 社交卡片 | `assets/og-banner-1200x630.png`、`assets/twitter-card.png`、`assets/social-preview.svg` | Open Graph、Twitter/X 以及 GitHub 仓库预览表面 |
+| 应用与扩展图标 | `assets/logo-tile-192.png`、`assets/logo-tile-512.png`、`vscode-extension/icon.png`、`plugins/apothem/assets/logo.png` | Web 应用安装图标、编辑器扩展列表页、插件卡片 |
+| 社交卡片 | `assets/og-banner-1200x630.png`、`assets/twitter-card.png`、`assets/social-preview.svg` | Open Graph 与 Twitter/X 分享卡片（Open Graph 卡片同时也是 GitHub 仓库的社交图片），以及 README 预览 |
 
 ## 栅格尺寸
 
 预生成的标志栅格图提供 16、32、64、128、192、256、512 与 1024px 尺寸。
-浅色与深色变体均有提供，唯 192px 栅格图仅有浅色（PWA `purpose: "any"`
-安装图标）。站点图标使用简化的字母组合标记，
+浅色与深色变体均有提供，唯 192px 栅格图仅有浅色。由宿主放在其自有背景上的图标
+（Web 应用安装图标、编辑器扩展图标与插件标志）改为在不透明的深色方块上显示标志，
+以便在浅色与深色表面上都清晰可读。站点图标使用简化的字母组合标记，
 而非完整的标志，因此在浏览器标签页尺寸下仍保持清晰可辨。
 
 ## 留白

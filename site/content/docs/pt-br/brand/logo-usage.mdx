@@ -2,7 +2,7 @@
 title: "Uso do logo"
 description: "Regras de uso do logo, incluindo variantes, tamanhos de raster, requisitos de espaço livre e aplicações permitidas versus proibidas."
 machineTranslated: true
-sourceHash: "f94b6386f2ef8bfb"
+sourceHash: "da2c8ea0e279c788"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,13 +18,17 @@ sourceHash: "f94b6386f2ef8bfb"
 | Logotipo de texto, superfície escura | `assets/logo-wordmark-dark.svg` | Composições largas sobre superfícies escuras |
 | Favicon do navegador | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Abas do navegador e consumidores de fallback ICO |
 | Ícone de toque da Apple | `assets/apple-touch-icon-180.png` | Marcador do iOS |
-| Cartões sociais | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Superfícies de pré-visualização do Open Graph, Twitter/X e do repositório do GitHub |
+| Ícones de aplicativo e extensão | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Ícone de instalação do aplicativo web, página da extensão do editor, cartão do plugin |
+| Cartões sociais | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Cartões de compartilhamento do Open Graph e do Twitter/X (o cartão do Open Graph também é a imagem social do repositório do GitHub) e pré-visualização do README |
 
 ## Tamanhos de raster
 
 Rasters de marca pré-gerados estão disponíveis em 16, 32, 64, 128, 192, 256, 512 e 1024px.
 Tanto a variante clara quanto a escura são fornecidas, exceto o raster de 192px,
-que é apenas claro (o ícone de instalação PWA `purpose: "any"`). O favicon usa um
+que é apenas claro. Os ícones que um host coloca sobre um fundo próprio (o ícone de
+instalação do aplicativo web, o ícone da extensão do editor e o logotipo do plugin)
+mostram a marca sobre um bloco escuro opaco, para que fiquem legíveis em superfícies
+claras e escuras. O favicon usa um
 monograma simplificado, não a marca completa, de modo que permanece
 legível nos tamanhos de aba do navegador.
 

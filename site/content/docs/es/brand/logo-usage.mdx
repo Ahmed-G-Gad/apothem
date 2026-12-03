@@ -2,7 +2,7 @@
 title: "Uso del logo"
 description: "Reglas de uso del logo, incluidas variantes, tamaños de ráster, requisitos de espacio libre y aplicaciones permitidas frente a prohibidas."
 machineTranslated: true
-sourceHash: "f94b6386f2ef8bfb"
+sourceHash: "da2c8ea0e279c788"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,13 +18,17 @@ sourceHash: "f94b6386f2ef8bfb"
 | Logotipo de texto, superficie oscura | `assets/logo-wordmark-dark.svg` | Composiciones anchas sobre superficies oscuras |
 | Favicon del navegador | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Pestañas del navegador y consumidores de respaldo ICO |
 | Icono de toque de Apple | `assets/apple-touch-icon-180.png` | Marcador de iOS |
-| Tarjetas sociales | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Superficies de vista previa de Open Graph, Twitter/X y del repositorio de GitHub |
+| Iconos de aplicación y extensión | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Icono de instalación de la aplicación web, ficha de la extensión del editor, tarjeta del plugin |
+| Tarjetas sociales | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Tarjetas para compartir de Open Graph y Twitter/X (la tarjeta de Open Graph es también la imagen social del repositorio de GitHub) y vista previa del README |
 
 ## Tamaños de ráster
 
 Hay rásteres de marca pregenerados disponibles en 16, 32, 64, 128, 192, 256, 512 y 1024px.
 Se proporcionan tanto la variante clara como la oscura, excepto el ráster de 192px,
-que es solo claro (el icono de instalación PWA `purpose: "any"`). El favicon usa un
+que es solo claro. Los iconos que un anfitrión coloca sobre un fondo propio (el icono
+de instalación de la aplicación web, el icono de la extensión del editor y el logotipo
+del plugin) muestran en su lugar la marca sobre un mosaico oscuro opaco, para que se lean
+sobre superficies claras y oscuras. El favicon usa un
 monograma simplificado, no la marca completa, de modo que permanece
 legible a los tamaños de pestaña del navegador.
 
