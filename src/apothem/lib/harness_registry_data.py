@@ -927,8 +927,9 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # is a reader. Installing a writer places Apothem content in front of every
 # reader, and removing the last install that holds the folder removes it from
 # every reader, so the install advisories name the readers. Evidence retrieved
-# 2026-10-02, except ~/.agents/skills/ and the two agents roots, which were read
-# on 2026-10-24, and ~/.claude/CLAUDE.md, the Cursor rules file and the Devin
+# 2026-10-02, except ~/.agents/skills/ and ~/.claude/agents/, which were read
+# on 2026-10-24 (the Antigravity reader of ~/.agents/skills/ on 2026-11-29),
+# ~/.kiro/skills/, read on 2026-11-29, and ~/.claude/CLAUDE.md, the Cursor rules file and the Devin
 # Desktop pages, read on 2026-11-02 (the two OpenCode pages for
 # ~/.claude/CLAUDE.md again on 2026-11-03). The project AGENTS.md, GEMINI.md
 # and .github/copilot-instructions.md roots carry 2026-11-03, when the Zed,
@@ -985,11 +986,11 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # instruction files test_shared_roots.py checks.
 # These gaps are open, so the tools they name are not readers yet:
 # TODO(clarify): ~/.agents/skills/ - the 2026-10-24 vendor check found no default
-# load for Antigravity (its docs name ~/.gemini/config/skills/ and the workspace
-# .agents/skills/), Kiro and CodeBuddy (their skills pages do not mention
+# load for Kiro and CodeBuddy (their skills pages do not mention
 # .agents/skills), Trae (the project .agents/skills folder is an opt-in setting
 # and ~/.agents/skills is not documented) or Hermes (its docs name
-# ~/.agents/skills only as a skills.external_dirs example).
+# ~/.agents/skills only as a skills.external_dirs example). Antigravity is a
+# reader since CLI 1.5.16 and App 2.36.0 (see the ~/.agents/skills/ entry).
 # TODO(clarify): ~/.claude/skills/ - only the VS Code docs list it for GitHub
 # Copilot, Windsurf's Claude Code config import names only the project's
 # .claude/skills/ (the Devin CLI configuration import page, read 2026-11-02),
@@ -1020,6 +1021,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         owner="codex",
         co_installers=("cursor", "github-copilot", "windsurf", "zed"),
         readers=(
+            "antigravity",
             "gemini-cli",
             "kimi-code",
             "open-claw",
@@ -1028,6 +1030,7 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         ),
         evidence=(
             "https://learn.chatgpt.com/docs/build-skills",
+            "https://antigravity.google/docs/changelog",
             "https://cursor.com/docs/skills",
             "https://geminicli.com/docs/cli/skills/",
             "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
@@ -1041,8 +1044,19 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         retrieved="2026-10-24",
         # Open-Claw indexes ~/.agents/skills only under its default state
         # directory; with OPENCLAW_STATE_DIR pointing elsewhere it skips home
-        # scoped roots such as this one.
-        reader_conditions={"open-claw": "only under its default state directory"},
+        # scoped roots such as this one. Antigravity discovers the folder from
+        # CLI 1.5.16 (2026-11-24) and App 2.36.0 (2026-11-27), per its changelog
+        # (read 2026-11-29); its customization discovery page does not list the
+        # folder yet. The Antigravity install writes its skills into its own
+        # plugin, where they are named apothem:<skill> "so they don't conflict
+        # with your other skills" (that page), so on a machine with both installs
+        # Antigravity lists each Apothem skill twice; the reader note names the
+        # install whose skills it finds here, and the harness registry page and
+        # the Antigravity pin describe the double listing.
+        reader_conditions={
+            "antigravity": "only in CLI 1.5.16, App 2.36.0 or later",
+            "open-claw": "only under its default state directory",
+        },
     ),
     # The rules and templates corpus the skills and the project anchors cite. Codex
     # writes it, and so do the seven rules-file adapters, with the same bytes. No
@@ -1089,16 +1103,35 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         evidence=("https://cursor.com/docs/subagents",),
         retrieved="2026-10-24",
     ),
-    # Codex writes standalone TOML files here. The Cursor page lists the folder
-    # as a Codex compatibility location, and the 2026-10-24 check did not settle
-    # which file formats Cursor parses in it.
-    # TODO(clarify): confirm that Cursor reads the TOML files Codex writes here.
+    # ~/.codex/agents/, where Codex writes its TOML agents, is not a shared root:
+    # Cursor's subagents page listed it as a Codex compatibility folder on
+    # 2026-10-24, and the 2026-11-28 and 2026-11-29 readings of that page list
+    # Grok's folders instead and no Codex folder. No other registered tool
+    # documents loading it.
+    # Kiro writes its skills here. Devin (Windsurf) imports Kiro's skill folders
+    # by default from Devin CLI v3000.13.4 (2026-11-16; read_config_from.kiro,
+    # default true), read 2026-11-29 on the configuration import page and the
+    # skills overview. Devin Desktop's Local agent finds skills the way the CLI
+    # does. A machine with the Kiro and Windsurf installs then holds each Apothem
+    # skill in ~/.kiro/skills/ and in ~/.agents/skills/, and Devin lists a skill
+    # found in two places once per place with a location prefix (/agents:<name>,
+    # /kiro:<name>; changelog). The reader condition names the switch that turns
+    # the Kiro import off, and the harness registry page describes the double
+    # listing.
     SharedRoot(
-        path="~/.codex/agents/",
-        owner="codex",
-        readers=("cursor",),
-        evidence=("https://cursor.com/docs/subagents",),
-        retrieved="2026-10-24",
+        path="~/.kiro/skills/",
+        owner="kiro",
+        readers=("windsurf",),
+        evidence=(
+            "https://kiro.dev/docs/skills/",
+            "https://docs.devin.ai/cli/reference/configuration/read-config-from.md#kiro",
+            "https://docs.devin.ai/cli/extensibility/skills/overview.md",
+            "https://docs.devin.ai/cli/changelog/stable.md",
+        ),
+        retrieved="2026-11-29",
+        reader_conditions={
+            "windsurf": "while its read_config_from.kiro setting is on, the default"
+        },
     ),
     SharedRoot(
         path="~/.claude/CLAUDE.md",
@@ -1106,26 +1139,24 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         readers=("opencode", "windsurf"),
         evidence=(
             "https://code.claude.com/docs/en/memory",
-            "https://opencode.ai/docs/rules/",
-            "https://opencode.ai/v2/docs/instructions/",
+            "https://opencode.ai/docs/instructions/",
             "https://docs.devin.ai/cli/reference/configuration/read-config-from.md#claude-code",
             "https://docs.devin.ai/cli/extensibility/rules.md#global-rules",
             "https://docs.devin.ai/desktop/devin-local/customizations.md",
         ),
-        retrieved="2026-11-03",
-        # OpenCode 1 falls back to ~/.claude/CLAUDE.md only when no
+        retrieved="2026-11-28",
+        # OpenCode falls back to ~/.claude/CLAUDE.md only when no
         # <config dir>/AGENTS.md exists, and skips it when
         # OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1 or OPENCODE_DISABLE_CLAUDE_CODE=1
-        # is set (the OpenCode rules page, read 2026-11-03). The config dir is
+        # is set (the OpenCode Instructions page, which the old rules page
+        # redirects to, re-read 2026-11-28). The config dir is
         # OPENCODE_CONFIG_DIR when set, else $XDG_CONFIG_HOME/opencode, so
-        # ~/.config/opencode by default (the v1.19.5 source). OpenCode 2 reads
-        # the same ~/.config/opencode/ configuration but discovers only
-        # AGENTS.md files, with no CLAUDE.md fallback (its Instructions page,
-        # read 2026-11-03).
+        # ~/.config/opencode by default (the v1.19.5 source). OpenCode 1 has
+        # the fallback; OpenCode 2 gained it in v2.3.1 (2026-11-18), after
+        # a 2026-11-03 reading that found none (v2.4.2
+        # packages/core/src/config/plugin/instruction.ts).
         reader_conditions={
-            "opencode": (
-                "only in OpenCode 1, when its configuration folder holds no AGENTS.md"
-            )
+            "opencode": "when its configuration folder holds no AGENTS.md"
         },
     ),
     SharedRoot(

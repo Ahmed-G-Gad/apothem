@@ -2,7 +2,7 @@
 title: "हुक"
 description: "SessionStart, PreToolUse, PostToolUse और Stop पर सक्रिय होने वाले टूल इवेंट हैंडलर, जो git आइसोलेशन और प्लान अनुशासन लागू करने वाले संदेश संदर्भ लोड करते हैं, परीक्षित रनटाइम अनुबंध और प्रति-उपयोगकर्ता स्थिति के साथ।"
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -11,8 +11,7 @@ sourceHash: "52136207e806bf6d"
 `settings.json` हुक ब्लॉक (इंजन इंस्टॉल) या प्लगइन के `hooks.json` (प्लगइन
 इंस्टॉल), Codex की `hooks.json` हुक फ़ाइल, Qwen Code के `settings.json` हुक
 मैप, CodeBuddy की `.codebuddy/settings.local.json` हुक कुंजी (केवल SessionStart
-और PostToolUse), Kiro की हुक फ़ाइल `.kiro/hooks/apothem.json` (केवल
-SessionStart), GitHub Copilot की हुक फ़ाइल `.github/hooks/apothem.json` (केवल
+और PostToolUse), Kiro की हुक फ़ाइल `.kiro/hooks/apothem.json` (केवल SessionStart और PostCompact), GitHub Copilot की हुक फ़ाइल `.github/hooks/apothem.json` (केवल
 sessionStart और postToolUse), Windsurf (Devin Local) की
 `.devin/config.local.json` हुक कुंजी (केवल SessionStart और PostToolUse), और
 Cursor की प्रोजेक्ट हुक फ़ाइल `.cursor/hooks.json` (केवल sessionStart) में रहती
@@ -88,7 +87,7 @@ Git Bash) में चलाता है; बूटस्ट्रैप ए�
 | `devin` | लोअरकेस टूल नामों (`exec`, `write`, `edit`) वाला Claude का stdin; `DEVIN_PROJECT_DIR` से प्रोजेक्ट रूट | Claude एनवेलप | SessionStart, UserPromptSubmit, PostToolUse |
 | `cursor` | camelCase इवेंट, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | camelCase `sessionId`, `toolName`, `toolArgs`, या PascalCase snake_case रूप | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | Claude-जैसा stdin, Kiro टूल id (`execute_bash`, `fs_write`, `str_replace`) | सादा पाठ | SessionStart, UserPromptSubmit |
+| `kiro` | Claude-जैसा stdin, Kiro टूल id (`execute_bash`, `fs_write`, `str_replace`) | सादा पाठ | SessionStart, UserPromptSubmit, PostCompact |
 | `claude` | Claude का stdin | Claude एनवेलप | हर इवेंट |
 
 `codebuddy`, `copilot`, `cursor`, `devin` और `kiro` अनुबंध आज एक Apothem
@@ -114,8 +113,7 @@ Third-Party Plugins, Skills, and Other Configs"; Devin का
 `read_config_from.claude`)।
 
 कोई कमांड केवल वहीं पंजीकृत होता है जहाँ वेंडर उसका आउटपुट मॉडल को सौंपता है।
-Kiro किसी हुक का stdout केवल `SessionStart` और `UserPromptSubmit` के लिए संदर्भ
-में जोड़ता है, इसलिए Kiro फ़ाइल केवल `SessionStart` पंजीकृत करती है। Copilot
+Kiro किसी हुक का stdout `SessionStart` और `UserPromptSubmit` के लिए संदर्भ में जोड़ता है, और किसी `PostCompact` हुक का आउटपुट संक्षेपण के बाद बातचीत में जोड़ता है, इसलिए Kiro फ़ाइल `SessionStart` और `PostCompact` पंजीकृत करती है। Copilot
 `sessionStart` और `postToolUse` से `additionalContext` पढ़ता है और `preToolUse`
 से केवल अनुमति फ़ील्ड, इसलिए Copilot फ़ाइल वे दो इवेंट, उनके camelCase नामों के
 अंतर्गत, पंजीकृत करती है और कोई गार्ड नहीं। हर Copilot प्रविष्टि एक `bash` और एक

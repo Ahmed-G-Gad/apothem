@@ -158,12 +158,23 @@ def test_a_harness_with_its_own_folder_says_it_is_shared_by_projects_only(
 ) -> None:
     from apothem.cli._user_level_report import user_level_write_advisory
 
-    note = user_level_write_advisory("kiro")
+    note = user_level_write_advisory("trae")
     assert note is not None
-    assert "~/.kiro/skills/" in str(note["message"])
+    assert "~/.trae/skills/" in str(note["message"])
     assert "shared by every project that installs it" in str(note["message"])
     assert "other tools" not in str(note["message"])
     assert user_level_write_advisory("claude-code") is None
+
+
+def test_kiros_skill_folder_note_names_the_other_tools_that_load_it() -> None:
+    # Windsurf imports ~/.kiro/skills/ by default, so the folder is shared
+    # beyond Kiro's own projects.
+    from apothem.cli._user_level_report import user_level_write_advisory
+
+    note = user_level_write_advisory("kiro")
+    assert note is not None
+    assert "~/.kiro/skills/" in str(note["message"])
+    assert "other tools that load them" in str(note["message"])
 
 
 def test_a_user_scope_install_has_no_outside_project_note(profile: Path) -> None:

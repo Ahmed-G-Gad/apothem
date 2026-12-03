@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Adaptador de entorno de Apothem para GitHub Copilot (GA)."
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -280,10 +280,9 @@ personales, así que las skills que escribe la instalación están en tu máquin
 para que Copilot las cargue. Las superficies que se ejecutan en GitHub, el
 servicio de programación en la nube y la revisión de código, se ejecutan en otro
 lugar y no ven tu directorio personal, por eso el archivo de instrucciones lleva
-las disciplinas en sí mismo. Apothem no ha confirmado cómo trata Copilot una clave
-de cabecera de `SKILL.md` que no lista; las skills llevan `user-invocable`,
-`disable-model-invocation`, `allowed-tools`, `argument-hint` y un mapa
-`metadata`.
+las disciplinas en sí mismo.
+
+Copilot lee la lista `allowed-tools` de una skill igual que Claude Code: mientras la skill se ejecuta, Copilot puede usar las herramientas que lista sin preguntarte antes, y una herramienta que no lista pide permiso como siempre. Las skills de Apothem listan herramientas que leen, buscan y planifican (leer y buscar archivos, la búsqueda web, la lista de tareas, pasar trabajo a un ayudante y, en una skill, unos pocos comandos `git` de solo lectura), con los nombres de herramienta de Claude Code. La documentación de Copilot no dice cómo hace corresponder esos nombres; una herramienta que no reconoce sigue pidiendo permiso como siempre. Apothem no ha confirmado cómo trata Copilot una clave de cabecera de `SKILL.md` que no lista; las skills también llevan `user-invocable`, `disable-model-invocation`, `argument-hint` y un mapa `metadata`.
 
 ## Verificación
 

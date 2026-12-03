@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Adaptador de harness do Apothem para o Kiro (GA)."
 machineTranslated: true
-sourceHash: "8edb56102e3e27a7"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -21,7 +21,7 @@ O adaptador grava um arquivo de direcionamento (steering) do Kiro com escopo de
 projeto a partir da superfície compartilhada de regras e governança do Apothem,
 os auxiliares do Apothem como arquivos de agente personalizado do Kiro no projeto
 (consulte [Arquivos de agente personalizado](#arquivos-de-agente-personalizado)) e
-um hook (consulte [Hooks](#hooks)).
+dois hooks (consulte [Hooks](#hooks)).
 
 Ele também grava as skills do Apothem, e as regras e templates que elas citam, no
 seu diretório pessoal, antes de tocar no projeto (consulte
@@ -138,21 +138,22 @@ Pontos a saber:
 
 O Kiro executa hooks a partir de arquivos JSON em `<project>/.kiro/hooks/`, conforme a
 [documentação de hooks do Kiro](https://kiro.dev/docs/hooks/). A instalação grava um
-arquivo ali, `apothem.json` (versão de arquivo de hook `v1`), com um hook:
+arquivo ali, `apothem.json` (versão de arquivo de hook `v1`), com dois hooks:
 
 | Gatilho | O que é executado |
 | --- | --- |
 | `SessionStart` | O bootstrap da sessão: metadados da sessão, o índice de skills, os resumos de memória e de plano e a postura permanente, adicionados ao contexto do modelo. |
+| `PostCompact` | Depois que o Kiro compacta a conversa, os passos que restauram o estado de trabalho a partir de arquivos (os arquivos de memória, o arquivo de progresso do plano e os arquivos que ele lista) são adicionados à conversa. |
 
-O hook adiciona contexto para o modelo. Ele não bloqueia uma chamada de ferramenta nem uma sessão.
+Os hooks adicionam contexto para o modelo. Eles não bloqueiam uma chamada de ferramenta, uma compactação nem uma sessão. O Kiro documenta o hook `PostCompact` para a IDE e para o Kiro CLI 3.1 e posteriores, e o Kiro Web não o executa. O Apothem ainda não confirmou que a IDE o executa a partir do arquivo de hooks (o editor de hooks dela chama o gatilho de "Post Compaction"), nem que as versões mais antigas do Kiro ignoram só essa entrada e continuam executando o `SessionStart`.
 
 O Apothem não registra nenhum hook `PreToolUse` ou `PostToolUse` no Kiro. O Kiro adiciona a
-saída de um comando ao contexto do modelo apenas para `SessionStart` e `UserPromptSubmit`
+saída de um comando ao contexto do modelo apenas para `SessionStart`, `UserPromptSubmit` e `PostCompact`
 e a ignora para eventos de ferramenta. Uma proteção registrada em um evento de ferramenta
 custaria o início de um processo a cada chamada de ferramenta e não entregaria nada, então as proteções de gravação, edição
 e shell, o aviso de tamanho de contexto e o protocolo de fim de sessão permanecem nas
 ferramentas que os entregam. A instalação não grava nenhum hook para `UserPromptSubmit`,
-e não grava nenhum hook na pasta de usuário `~/.kiro/hooks/`.
+e não grava nenhum hook na pasta de usuário `~/.kiro/hooks/`. Também não grava nenhum para `PreCompact`: o Kiro entrega a saída desse hook ao resumidor, ou a adiciona logo antes da compactação, quando o modelo não tem vez para agir sobre ela.
 
 **Para onde vão os arquivos**
 
@@ -166,6 +167,7 @@ no lugar dos dois caminhos:
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 `-E -s` faz o Python ignorar o `PYTHONPATH` e as outras variáveis `PYTHON*`
@@ -173,7 +175,7 @@ e pular os site-packages do usuário, de modo que nenhum arquivo do projeto pode
 ser carregado no hook.
 
 `--contract kiro` faz o despachante imprimir o contexto como texto simples, que é
-o que o Kiro adiciona ao contexto para `SessionStart`. O Kiro não documenta nenhum shell para
+o que o Kiro adiciona ao contexto nos dois gatilhos. O Kiro não documenta nenhum shell para
 ações de comando no Windows. O comando é escrito para sh e cmd.exe, com um
 caminho de interpretador com barras normais entre aspas; se o Kiro o executar sob o PowerShell na
 sua máquina, o caminho entre aspas precisa de um operador de chamada (`&`) na frente, e você pode
@@ -181,8 +183,10 @@ adicioná-lo manualmente.
 
 **Confie no workspace.** O Kiro CLI 2.33 e posteriores carrega os hooks de um workspace somente
 depois que você confia no workspace: ele pergunta "Trust this workspace?" na primeira vez que você
-inicia uma sessão V3 interativa (`kiro-cli --v3`) em uma pasta. As sessões do Kiro Web
-não executam hooks. A instalação exibe isso como uma nota.
+inicia uma sessão interativa em uma pasta (V3, o padrão desde o Kiro CLI 3.0). A instalação
+exibe isso como uma nota. O Kiro Web executa o hook `SessionStart` a partir de um arquivo de hooks
+commitado, em um workspace na nuvem que não tem nem o interpretador desta máquina nem a pasta
+`.apothem/`, então o comando falha lá.
 
 **Faça commit com cuidado.** O comando nomeia o interpretador que o Apothem encontrou quando
 foi executado e o caminho absoluto do projeto, então o arquivo é específico da sua
@@ -208,7 +212,7 @@ JSON no qual o comando é gravado. O erro nomeia o caminho; mova ou renomeie o
 projeto e execute a instalação novamente. Um espaço ou um apóstrofo em um caminho não causa problema.
 
 **Desativando o hook.** Defina `APOTHEM_HOOKS_DISABLE=1` no ambiente do Kiro para
-silenciar o hook do Apothem. Uma atualização regrava a entrada do Apothem, então uma edição nela
+silenciar os hooks do Apothem. Uma atualização regrava a entrada do Apothem, então uma edição nela
 não dura, com uma exceção: defina `"enabled": false` nela, o que o Kiro
 documenta como ignorar um hook sem excluí-lo, e uma atualização mantém isso.
 
@@ -341,7 +345,7 @@ explica os dois e as outras instalações.
 | Arquivo de configuração não encontrado | Execute novamente `apothem install --harness kiro --project /path/to/project` |
 | Falha na verificação | Execute `apothem update --harness kiro --project /path/to/project` e depois verifique novamente |
 | O Kiro não lista nenhum dos auxiliares do Apothem | Confie no workspace (a CLI pergunta "Trust this workspace?" na primeira sessão V3 interativa em uma pasta) e use a IDE ou `kiro-cli --v3` |
-| O hook do Apothem não é executado | Confie no workspace (a CLI pergunta "Trust this workspace?" na primeira sessão V3 interativa em uma pasta) e use a IDE ou `kiro-cli --v3`. As sessões do Kiro Web não executam hooks. Um aviso sobre o comando no início de uma sessão significa que o interpretador ou a pasta `.apothem/support/kiro/hooks/` está ausente nesta máquina: execute `apothem install --harness kiro --project /path/to/project` nela |
+| O hook do Apothem não é executado | Confie no workspace (a CLI pergunta "Trust this workspace?" na primeira sessão V3 interativa em uma pasta) e use a IDE ou `kiro-cli --v3` (o V3 é o padrão desde o Kiro CLI 3.0). No Kiro Web o comando falha, porque o workspace na nuvem não tem nem o interpretador desta máquina nem a pasta `.apothem/`. Um aviso sobre o comando no início de uma sessão significa que o interpretador ou a pasta `.apothem/support/kiro/hooks/` está ausente nesta máquina: execute `apothem install --harness kiro --project /path/to/project` nela |
 | `apothem verify` nomeia uma pasta de skill ausente | Execute `apothem install --harness kiro --project /path/to/project`; ele restaura a pasta |
 | Uma instalação ou atualização avisa que ignorou uma pasta de skill | Uma pasta com o nome de uma skill do Apothem já existe na pasta de skills e o Apothem não a gravou. Renomeie-a ou mova-a e depois execute `apothem update` |
 | Uma instalação para antes de alterar o projeto | Uma gravação no seu diretório pessoal falhou. Leia o erro, corrija a pasta que ele nomeia (um link que sai do seu diretório pessoal, um arquivo onde deveria haver uma pasta ou uma pasta somente leitura) e instale novamente |

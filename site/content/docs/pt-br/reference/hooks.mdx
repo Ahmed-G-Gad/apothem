@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Manipuladores de eventos de ferramentas que disparam em SessionStart, PreToolUse, PostToolUse e Stop, carregando contextos de mensagem que impõem o isolamento do git e a disciplina de planos, com um contrato de tempo de execução testado e estado por usuário."
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -12,7 +12,7 @@ hooks do `settings.json` do Claude Code (instalação pelo motor) ou no
 `hooks.json` do plugin (instalação pelo plugin), no arquivo de hooks `hooks.json` do Codex,
 no mapa de hooks do `settings.json` do Qwen Code, na chave de hooks do
 `.codebuddy/settings.local.json` do CodeBuddy (somente SessionStart e PostToolUse),
-no arquivo de hooks do Kiro `.kiro/hooks/apothem.json` (somente SessionStart), no
+no arquivo de hooks do Kiro `.kiro/hooks/apothem.json` (somente SessionStart e PostCompact), no
 arquivo de hooks do GitHub Copilot `.github/hooks/apothem.json` (somente sessionStart e
 postToolUse), na chave de hooks do `.devin/config.local.json` do Windsurf (Devin Local)
 (somente SessionStart e PostToolUse) e no arquivo de hooks de projeto do Cursor
@@ -88,7 +88,7 @@ linha de comando documentada do despachante: `dispatch.py [--contract <id>]
 | `devin` | o stdin do Claude com nomes de ferramentas em minúsculas (`exec`, `write`, `edit`); a raiz do projeto a partir de `DEVIN_PROJECT_DIR` | o envelope do Claude | SessionStart, UserPromptSubmit, PostToolUse |
 | `cursor` | eventos em camelCase, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | `sessionId`, `toolName`, `toolArgs` em camelCase, ou a forma PascalCase com snake_case | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | stdin semelhante ao do Claude, ids de ferramentas do Kiro (`execute_bash`, `fs_write`, `str_replace`) | texto simples | SessionStart, UserPromptSubmit |
+| `kiro` | stdin semelhante ao do Claude, ids de ferramentas do Kiro (`execute_bash`, `fs_write`, `str_replace`) | texto simples | SessionStart, UserPromptSubmit, PostCompact |
 | `claude` | o stdin do Claude | o envelope do Claude | todos os eventos |
 
 Os contratos `codebuddy`, `copilot`, `cursor`, `devin` e `kiro` já são instalados
@@ -113,9 +113,7 @@ que nomeia a opção do fornecedor para desligar a importação ("Include
 Third-Party Plugins, Skills, and Other Configs" do Cursor;
 `read_config_from.claude` do Devin).
 
-Um comando é registrado somente onde o fornecedor entrega sua saída ao modelo. O Kiro
-adiciona o stdout de um hook ao contexto somente para `SessionStart` e `UserPromptSubmit`,
-de modo que o arquivo do Kiro registra apenas `SessionStart`. O Copilot lê
+Um comando é registrado somente onde o fornecedor entrega sua saída ao modelo. O Kiro adiciona o stdout de um hook ao contexto para `SessionStart` e `UserPromptSubmit`, e a saída de um hook `PostCompact` à conversa depois da compactação, de modo que o arquivo do Kiro registra `SessionStart` e `PostCompact`. O Copilot lê
 `additionalContext` de `sessionStart` e `postToolUse` e apenas campos de permissão
 de `preToolUse`, de modo que o arquivo do Copilot registra esses dois eventos, sob
 seus nomes em camelCase, e nenhuma proteção. Cada entrada do Copilot carrega um comando `bash` e um

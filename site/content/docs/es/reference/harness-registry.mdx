@@ -2,7 +2,7 @@
 title: "Registro de entornos"
 description: "Referencia técnica del registro de los adaptadores de entorno integrados de Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -108,12 +108,12 @@ o un coinstalador pone el contenido de Apothem delante de cada lector.
 
 | Ruta | Propietario | Coinstaladores | Lectores |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | ninguno |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | ninguno |
 | `~/.claude/skills/` | Claude Code | ninguno | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | ninguno | Cursor |
-| `~/.codex/agents/` | Codex | ninguno | Cursor |
+| `~/.kiro/skills/` | Kiro | ninguno | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | ninguno | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | ninguno | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | ninguno | Antigravity, GitHub Copilot, Zed |
@@ -124,22 +124,21 @@ o un coinstalador pone el contenido de Apothem delante de cada lector.
 `~/.config/apothem/rules/` y `~/.config/apothem/templates/` contienen los archivos
 que citan las propias skills y archivos de instrucciones de Apothem. Ninguna otra
 herramienta los carga, así que no tienen lectores ni páginas de proveedor.
-`CodeBuddy`, `Kiro` y `Trae` también escriben una carpeta de skills propia
-(`~/.codebuddy/skills/`, `~/.kiro/skills/` y `~/.trae/skills/`); solo esa
-herramienta la carga, así que no es una raíz compartida.
+`CodeBuddy` y `Trae` también escriben una carpeta de skills propia (`~/.codebuddy/skills/` y `~/.trae/skills/`); solo esa herramienta la carga, así que no es una raíz compartida. `Kiro` también escribe su propia carpeta, `~/.kiro/skills/`, y `Windsurf` la importa, así que esa carpeta sí es una raíz compartida. `~/.codex/agents/`, donde la instalación de `Codex` escribe sus asistentes, no es una raíz compartida: ninguna otra herramienta compatible documenta que la cargue.
 
 Un lector solo figura donde la documentación de su proveedor muestra una carga
 por defecto de esa ruta exacta. Cuando un lector carga una ruta solo en algunos
 casos, el registro anota la condición, y la nota de instalación la repite.
 `Open-Claw` indexa `~/.agents/skills/` solo bajo su
 directorio de estado predeterminado (omite la carpeta cuando
-`OPENCLAW_STATE_DIR` apunta a otro lugar). `OpenCode` 1 carga
+`OPENCLAW_STATE_DIR` apunta a otro lugar). `Antigravity` carga `~/.agents/skills/` en las versiones de su herramienta de línea de comandos y de su aplicación de escritorio desde finales de noviembre de 2026; las versiones anteriores no lo hacen. `Windsurf` carga `~/.kiro/skills/` mientras el ajuste `read_config_from.kiro` de Devin está activado, como lo está por defecto. `OpenCode` carga
 `~/.claude/CLAUDE.md` solo cuando su directorio de configuración
 (`~/.config/opencode/` por defecto) no contiene ningún `AGENTS.md`, y lo
 omite cuando está definido `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` o
-`OPENCODE_DISABLE_CLAUDE_CODE=1`. `OpenCode` 2 lee la misma configuración de
-`~/.config/opencode/` pero no tiene `CLAUDE.md` como alternativa, así que no
-carga `~/.claude/CLAUDE.md`. `Codex` toma el primero de `AGENTS.override.md` y
+`OPENCODE_DISABLE_CLAUDE_CODE=1`. Así lo hace `OpenCode` 1, y también
+`OpenCode` 2 desde mediados de noviembre de 2026, que lee la misma configuración de
+`~/.config/opencode/`; las versiones anteriores de `OpenCode` 2 no cargan
+`~/.claude/CLAUDE.md`. `Codex` toma el primero de `AGENTS.override.md` y
 `AGENTS.md` en cada carpeta, así que carga `<project>/AGENTS.md` solo cuando el
 proyecto no tiene un `AGENTS.override.md` junto a él. `CodeBuddy` usa
 `<project>/AGENTS.md` como memoria del proyecto solo cuando el proyecto no tiene
@@ -187,10 +186,7 @@ vez que trabaja con un archivo del proyecto, sea cual sea el `.hermes.md` o
 `HERMES.md` que tenga el proyecto. `Hermes` omite esto en un directorio personal
 y en unas pocas carpetas de contenedores.
 
-La documentación de `Cursor` enumera `~/.codex/agents/` como
-carpeta de compatibilidad con `Codex`, pero no dice qué formatos de archivo analiza
-`Cursor` allí, y una instalación de `Codex` escribe archivos TOML, así que no está
-confirmado si `Cursor` lee esos asistentes. La instalación de `Cursor` también
+La instalación de `Cursor` también
 escribe su propia copia de los asistentes en `<project>/.cursor/agents/`, que la
 precedencia del proveedor sitúa por encima de las carpetas que importa, así que en
 un proyecto instalado la copia nativa sustituye a la de `~/.claude/agents/`.
@@ -203,10 +199,12 @@ Por eso carga el bloque de `~/.claude/CLAUDE.md` que escribe la instalación de
 `<project>/.cursor/rules/apothem-rules.mdc`, cuyo frontmatter
 `alwaysApply: true` lo mantiene activo en todas las sesiones. La importación
 también lee un `CLAUDE.md` de proyecto, que ninguna instalación de Apothem
-escribe.
+escribe. Devin importa del mismo modo las carpetas de skills de `Kiro`, así que carga las skills que la instalación de `Kiro` escribe en `~/.kiro/skills/` junto a la copia de `~/.agents/skills/`. Devin no fusiona dos skills del mismo nombre de carpetas distintas: enumera ambas, con la carpeta como prefijo (`/agents:<name>` y `/kiro:<name>`). Poner `read_config_from.kiro` en `false` en la configuración de Devin detiene la importación (consulta la [página de Windsurf](/docs/harnesses/windsurf)).
+
+`Antigravity` nombra las skills de sus propios plugins `<plugin>:<skill>`, así que nunca chocan con otras skills. En una máquina con la instalación de `Antigravity` y una instalación que escribe `~/.agents/skills/`, `Antigravity` enumera por tanto cada skill de Apothem dos veces, una como `apothem:<skill>` desde su plugin y otra como `<skill>` desde la carpeta compartida, con el mismo texto. Apothem conserva ambas copias: las versiones anteriores de `Antigravity` no leen la carpeta compartida, y esa carpeta pertenece a las otras instalaciones.
 
 Algunas herramientas no son lectoras de `~/.agents/skills/` de forma deliberada:
-la documentación de `Antigravity`, `CodeBuddy`, `Kiro` y `Trae` no dice que la
+la documentación de `CodeBuddy`, `Kiro` y `Trae` no dice que la
 carguen por defecto (`Trae` carga la carpeta `.agents/skills/` del proyecto solo
 después de activar un ajuste), y por eso `CodeBuddy`, `Kiro` y `Trae` reciben una
 carpeta de skills propia. La documentación de `Hermes` la nombra solo como valor

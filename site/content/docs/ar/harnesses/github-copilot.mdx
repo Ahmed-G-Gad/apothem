@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "محوّل إطار عمل Apothem لـ GitHub Copilot (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -252,10 +252,9 @@ apothem install --harness github-copilot --project /path/to/project
 لذا تكون المهارات التي يكتبها التثبيت على جهازك كي يُحمِّلها <bdi>Copilot</bdi>.
 أما الأسطح التي تعمل على <bdi>GitHub</bdi>، أي خدمة البرمجة السحابية ومراجعة الشيفرة، فتعمل
 في مكان آخر ولا ترى دليلك المنزلي، ولهذا يحمل ملف التعليمات
-الانضباطات بنفسه. ولم يتحقّق <bdi>Apothem</bdi> من كيفية تعامل <bdi>Copilot</bdi> مع مفتاح ترويسة في
-<bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات <bdi>`user-invocable`</bdi>،
-و<bdi>`disable-model-invocation`</bdi>، و<bdi>`allowed-tools`</bdi>، و<bdi>`argument-hint`</bdi>، وخريطة
-<bdi>`metadata`</bdi>.
+الانضباطات بنفسه.
+
+يقرأ <bdi>Copilot</bdi> قائمة <bdi>`allowed-tools`</bdi> في المهارة كما يقرؤها <bdi>Claude Code</bdi>: ما دامت المهارة تعمل، يستطيع <bdi>Copilot</bdi> استخدام الأدوات التي تسردها دون أن يسألك أولًا، أما الأداة التي لا تسردها فتطلب الإذن كالمعتاد. وتسرد مهارات <bdi>Apothem</bdi> أدوات للقراءة والبحث والتخطيط (قراءة الملفات والبحث فيها، والبحث في الويب، وقائمة المهام، وتسليم العمل إلى مساعد، وفي مهارة واحدة بضعة أوامر <bdi>`git`</bdi> للقراءة فقط)، بأسماء الأدوات في <bdi>Claude Code</bdi>. ولا تقول وثائق <bdi>Copilot</bdi> كيف يطابق تلك الأسماء؛ والأداة التي لا يطابقها تبقى تطلب الإذن كالمعتاد. ولم يتحقّق <bdi>Apothem</bdi> من كيفية تعامل <bdi>Copilot</bdi> مع مفتاح ترويسة في <bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات أيضًا <bdi>`user-invocable`</bdi>، و<bdi>`disable-model-invocation`</bdi>، و<bdi>`argument-hint`</bdi>، وخريطة <bdi>`metadata`</bdi>.
 
 ## التحقّق
 

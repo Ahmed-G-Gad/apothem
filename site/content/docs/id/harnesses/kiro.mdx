@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Adapter harness Apothem untuk Kiro (GA)."
 machineTranslated: true
-sourceHash: "8edb56102e3e27a7"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -20,7 +20,7 @@ apothem install --harness kiro --project /path/to/project
 Adapter menulis satu berkas steering Kiro berlingkup proyek dari permukaan
 aturan dan tata kelola Apothem bersama, helper Apothem sebagai berkas agen
 kustom Kiro di dalam proyek (lihat [Berkas agen kustom](#berkas-agen-kustom)),
-dan satu hook (lihat [Hook](#hook)).
+dan dua hook (lihat [Hook](#hook)).
 
 Adapter juga menulis skill Apothem, beserta aturan dan templat yang dikutipnya,
 ke direktori home pengguna Anda, sebelum menyentuh proyek (lihat
@@ -143,23 +143,22 @@ Hal yang perlu diketahui:
 
 Kiro menjalankan hook dari berkas JSON di `<project>/.kiro/hooks/`, menurut
 [dokumentasi hook Kiro](https://kiro.dev/docs/hooks/). Instalasi menulis satu
-berkas di sana, `apothem.json` (versi berkas hook `v1`), dengan satu hook:
+berkas di sana, `apothem.json` (versi berkas hook `v1`), dengan dua hook:
 
 | Pemicu | Apa yang dijalankan |
 | --- | --- |
 | `SessionStart` | Bootstrap sesi: metadata sesi, indeks skill, ringkasan memori dan plan, serta postur tetap, ditambahkan ke konteks model. |
+| `PostCompact` | Setelah Kiro memadatkan percakapan, langkah-langkah yang memulihkan keadaan kerja dari berkas (berkas memori, berkas kemajuan plan, dan berkas yang dicantumkannya) ditambahkan ke percakapan. |
 
-Hook ini menambahkan konteks bagi model. Hook ini tidak memblokir pemanggilan
-alat maupun sesi.
+Hook ini menambahkan konteks bagi model. Hook ini tidak memblokir pemanggilan alat, pemadatan, maupun sesi. Kiro mendokumentasikan hook `PostCompact` untuk IDE serta Kiro CLI 3.1 dan yang lebih baru, dan Kiro Web tidak menjalankannya. Apothem belum memastikan bahwa IDE menjalankannya dari file hook (editor hook-nya menyebut pemicu itu "Post Compaction"), atau bahwa rilis Kiro yang lebih lama hanya melewati entri itu dan tetap menjalankan `SessionStart`.
 
 Apothem tidak mendaftarkan hook `PreToolUse` atau `PostToolUse` di Kiro. Kiro
-menambahkan keluaran perintah ke konteks model hanya untuk `SessionStart` dan
-`UserPromptSubmit` dan mengabaikannya untuk peristiwa alat. Penjaga yang
+menambahkan keluaran perintah ke konteks model hanya untuk `SessionStart`, `UserPromptSubmit`, dan `PostCompact`, dan mengabaikannya untuk peristiwa alat. Penjaga yang
 didaftarkan pada peristiwa alat akan memakan satu permulaan proses pada setiap
 pemanggilan alat tanpa menyampaikan apa pun, sehingga penjaga tulis, sunting
 dan shell, peringatan ukuran konteks dan protokol akhir sesi tetap berada di
 alat yang menyampaikannya. Instalasi tidak menulis hook untuk
-`UserPromptSubmit`, dan tidak menulis hook ke folder pengguna `~/.kiro/hooks/`.
+`UserPromptSubmit`, dan tidak menulis hook ke folder pengguna `~/.kiro/hooks/`. Instalasi juga tidak menulis hook untuk `PreCompact`: Kiro memberikan keluaran hook itu kepada peringkas, atau menambahkannya tepat sebelum pemadatan, saat model tidak mendapat giliran untuk menindaklanjutinya.
 
 **Ke mana berkas ditulis**
 
@@ -173,6 +172,7 @@ proyek Anda menggantikan kedua jalur tersebut:
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 `-E -s` membuat Python mengabaikan `PYTHONPATH` dan variabel `PYTHON*` lainnya
@@ -180,7 +180,7 @@ serta melewati site-packages pengguna Anda, sehingga tidak ada berkas di proyek 
 dapat dimuat ke dalam hook.
 
 `--contract kiro` membuat dispatcher mencetak konteks sebagai teks biasa, yang
-merupakan apa yang ditambahkan Kiro ke konteks untuk `SessionStart`. Kiro tidak
+merupakan apa yang ditambahkan Kiro ke konteks untuk kedua pemicu. Kiro tidak
 mendokumentasikan shell untuk tindakan perintah di Windows. Perintah ditulis
 untuk sh dan cmd.exe, dengan jalur interpreter bergaris miring maju dalam tanda
 kutip; jika Kiro menjalankannya di bawah PowerShell di mesin Anda, jalur yang
@@ -189,9 +189,11 @@ menambahkannya secara manual.
 
 **Percayai workspace.** Kiro CLI 2.33 dan yang lebih baru memuat hook sebuah
 workspace hanya setelah Anda memercayai workspace itu: Kiro menanyakan "Trust
-this workspace?" saat pertama kali Anda memulai sesi V3 interaktif
-(`kiro-cli --v3`) di sebuah folder. Sesi Kiro Web tidak menjalankan hook.
-Instalasi mencetak hal ini sebagai catatan.
+this workspace?" saat pertama kali Anda memulai sesi interaktif di sebuah folder
+(V3, bawaan sejak Kiro CLI 3.0). Instalasi mencetak hal ini sebagai catatan.
+Kiro Web menjalankan hook `SessionStart` dari file hook yang di-commit, di
+workspace cloud yang tidak memiliki interpreter mesin ini maupun folder
+`.apothem/`, sehingga perintah itu gagal di sana.
 
 **Commit dengan hati-hati.** Perintah itu memuat interpreter yang ditemukan
 Apothem saat dijalankan dan jalur absolut proyek, sehingga berkas itu khusus
@@ -221,7 +223,7 @@ tersebut; pindahkan atau ganti nama proyek dan jalankan instalasi lagi. Spasi
 atau apostrof dalam jalur tidak masalah.
 
 **Mematikan hook.** Tetapkan `APOTHEM_HOOKS_DISABLE=1` di lingkungan Kiro untuk
-membungkam hook Apothem. Pembaruan menulis ulang entri Apothem, sehingga
+membungkam hook-hook Apothem. Pembaruan menulis ulang entri Apothem, sehingga
 suntingan padanya tidak bertahan, dengan satu pengecualian: tetapkan
 `"enabled": false` padanya, yang didokumentasikan Kiro sebagai melewati hook
 tanpa menghapusnya, dan pembaruan mempertahankan itu.
@@ -353,7 +355,7 @@ menjelaskan keduanya dan instalasi lainnya.
 | Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness kiro --project /path/to/project` |
 | Verifikasi gagal | Jalankan `apothem update --harness kiro --project /path/to/project`, lalu verifikasi lagi |
 | Kiro tidak mencantumkan satu pun helper Apothem | Percayai workspace (CLI menanyakan "Trust this workspace?" pada sesi V3 interaktif pertama di sebuah folder), dan gunakan IDE atau `kiro-cli --v3` |
-| Hook Apothem tidak berjalan | Percayai workspace (CLI menanyakan "Trust this workspace?" pada sesi V3 interaktif pertama di sebuah folder), dan gunakan IDE atau `kiro-cli --v3`. Sesi Kiro Web tidak menjalankan hook. Peringatan tentang perintah di awal sesi berarti interpreter atau folder `.apothem/support/kiro/hooks/` tidak ada di mesin ini: jalankan `apothem install --harness kiro --project /path/to/project` di sana |
+| Hook Apothem tidak berjalan | Percayai workspace (CLI menanyakan "Trust this workspace?" pada sesi V3 interaktif pertama di sebuah folder), dan gunakan IDE atau `kiro-cli --v3` (V3 menjadi bawaan sejak Kiro CLI 3.0). Di Kiro Web perintah itu gagal, karena workspace cloud tidak memiliki interpreter mesin ini maupun folder `.apothem/`. Peringatan tentang perintah di awal sesi berarti interpreter atau folder `.apothem/support/kiro/hooks/` tidak ada di mesin ini: jalankan `apothem install --harness kiro --project /path/to/project` di sana |
 | `apothem verify` menyebutkan folder skill yang hilang | Jalankan `apothem install --harness kiro --project /path/to/project`; perintah itu memulihkan folder tersebut |
 | Instalasi atau pembaruan memperingatkan bahwa ia melewati sebuah folder skill | Folder dengan nama skill Apothem sudah ada di folder skill dan tidak ditulis oleh Apothem. Ganti nama atau pindahkan folder itu, lalu jalankan `apothem update` |
 | Instalasi berhenti sebelum mengubah proyek | Penulisan di direktori home Anda gagal. Baca galatnya, perbaiki folder yang disebutkannya (tautan yang keluar dari direktori home Anda, berkas di tempat yang seharusnya folder, atau folder hanya-baca), lalu pasang lagi |

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "محوّل إطار عمل Apothem لـ OpenCode (إصدار تجريبي)."
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "78ca79a6242b619e"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -95,11 +95,12 @@ allowed materialization root`</bdi> حين يقود ذلك الرابط إلى �
 الإعداد نفسه، ويحوّل <bdi>OpenCode</bdi> 2 في الذاكرة أشكال <bdi>OpenCode</bdi> 1 التي
 يكتبها التثبيت، من دون إعادة كتابة الملف. وتُحمَّل قوائم <bdi>`permission`</bdi> الخاصة
 بالمساعِدات، وكذلك مُدخَلات الخوادم ضمن <bdi>`mcp`</bdi>، في <bdi>OpenCode</bdi> 2 عبر
-تلك الترجمة. ويُحمِّل <bdi>OpenCode</bdi> 1 أيضًا الكتلة التي يكتبها تثبيت
-<bdi>Claude Code</bdi> في <bdi>`~/.claude/CLAUDE.md`</bdi> حين لا يحتوي دليل إعداده على
+تلك الترجمة. ويُحمِّل <bdi>OpenCode</bdi> 1، وكذلك <bdi>OpenCode</bdi> 2 بدءًا من
+منتصف نوفمبر 2026، الكتلة التي يكتبها تثبيت <bdi>Claude Code</bdi> في
+<bdi>`~/.claude/CLAUDE.md`</bdi> حين لا يحتوي دليل إعدادهما على
 <bdi>`AGENTS.md`</bdi> ولا يكون أيٌّ من <bdi>`OPENCODE_DISABLE_CLAUDE_CODE`</bdi>
-و<bdi>`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`</bdi> مضبوطًا؛ أمّا <bdi>OpenCode</bdi> 2
-فلا يرجع احتياطيًا إلى <bdi>`CLAUDE.md`</bdi>، لذا لا يُحمِّل ذلك الملف.
+و<bdi>`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`</bdi> مضبوطًا؛ أمّا إصدارات
+<bdi>OpenCode</bdi> 2 السابقة لمنتصف نوفمبر 2026 فلا تُحمِّل ذلك الملف.
 
 تحمل تعريفات المساعِدات قواعد <bdi>`deny`</bdi> فقط، للأدوات التي يجب ألّا يستخدمها
 المساعِد. ويسمح <bdi>OpenCode</bdi> بكل أداة افتراضيًا ويسأل قبل أن يقرأ ملف

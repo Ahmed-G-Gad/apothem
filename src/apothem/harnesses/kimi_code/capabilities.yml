@@ -10,7 +10,7 @@
 # cohorts it does not install natively (rules, templates, hooks). MCP is
 # the recognized operator-owned surface at <project>/.kimi-code/mcp.json; Apothem
 # names it but defers authoring entries. The vendor docs are pinned in
-# STANDARD-CONVENTION-PIN.md (snapshot-date 2026-10-27); the model FAMILY is
+# STANDARD-CONVENTION-PIN.md (snapshot-date 2026-11-28); the model FAMILY is
 # vendor-pinned, never adapter-authored.
 
 mcp_servers:
@@ -31,7 +31,7 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # fetch capability"). Vendor-confirmed: Kimi Code ships built-in FetchURL (page
 # body text) and WebSearch tools, both auto-allowed. Evidence: vendor-doc-url
 # https://moonshotai.github.io/kimi-code/en/reference/tools; snapshot-id living
-# docs; snapshot-date 2026-10-03 (canonical home: STANDARD-CONVENTION-PIN.md).
+# docs; snapshot-date 2026-11-28 (canonical home: STANDARD-CONVENTION-PIN.md).
 web_fetch: "yes"
 tool_surface_restrictions:
   - secrets-paths

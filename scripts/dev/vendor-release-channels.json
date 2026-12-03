@@ -107,11 +107,11 @@
           "registry": "npm",
           "name": "@moonshot-ai/kimi-code",
           "tag": "latest",
-          "reviewed": "2.5.2",
-          "reviewed_on": "2026-11-07",
+          "reviewed": "2.8.1",
+          "reviewed_on": "2026-11-28",
           "reviewed_from": "pin",
-          "evidence": "latest `@moonshot-ai/kimi-code@2.5.2`, 2026-11-06",
-          "note": "The pin read the changelog through release 2.5.2 on 2026-11-07."
+          "evidence": "latest `@moonshot-ai/kimi-code@2.8.1`, 2026-11-26",
+          "note": "The pin read the changelog and the source through release 2.8.1 on 2026-11-28."
         }
       ]
     },
@@ -189,11 +189,11 @@
           "registry": "github",
           "name": "QwenLM/qwen-code",
           "tag_pattern": "v[0-9]+[.][0-9]+[.][0-9]+",
-          "reviewed": "0.26.0",
-          "reviewed_on": "2026-10-24",
+          "reviewed": "0.29.0",
+          "reviewed_on": "2026-11-28",
           "reviewed_from": "pin",
-          "evidence": "raw.githubusercontent.com/QwenLM/qwen-code/v0.26.0",
-          "note": "The repository also publishes SDK, desktop and nightly releases, so only stable releases tagged v followed by the version count: on 2026-11-03 its latest release was sdk-typescript-v0.1.27 and its newest CLI release v0.26.6. The pin reads the v0.26.0 source."
+          "evidence": "raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0",
+          "note": "The repository also publishes SDK, desktop and nightly releases, so only stable releases tagged v followed by the version count: on 2026-11-03 its latest release was sdk-typescript-v0.1.27 and its newest CLI release v0.26.6. The pin reads the v0.29.0 source (re-read 2026-11-28; first pinned to v0.26.0 on 2026-10-24)."
         }
       ]
     },

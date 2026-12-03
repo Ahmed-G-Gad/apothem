@@ -2,7 +2,7 @@
 title: "الخطّافات"
 description: "معالِجات أحداث الأدوات التي تنطلق عند SessionStart وPreToolUse وPostToolUse وStop، وتُحمِّل سياقات رسائل تفرض عزل git وانضباط الخطط، مع عقد وقت تشغيل مُختبَر وحالة لكل مستخدم."
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -13,8 +13,7 @@ sourceHash: "52136207e806bf6d"
 <bdi>Codex</bdi>، وفي خريطة الخطّافات في <bdi>`settings.json`</bdi> الخاص بـ
 <bdi>Qwen Code</bdi>، وفي مفتاح الخطّافات في
 <bdi>`.codebuddy/settings.local.json`</bdi> الخاص بـ <bdi>CodeBuddy</bdi> (<bdi>SessionStart</bdi>
-و<bdi>PostToolUse</bdi> فقط)، وفي ملف خطّافات <bdi>Kiro</bdi> <bdi>`.kiro/hooks/apothem.json`</bdi>
-(<bdi>SessionStart</bdi> فقط)، وفي ملف خطّافات <bdi>GitHub Copilot</bdi>
+و<bdi>PostToolUse</bdi> فقط)، وفي ملف خطّافات <bdi>Kiro</bdi> <bdi>`.kiro/hooks/apothem.json`</bdi> (<bdi>SessionStart</bdi> و<bdi>PostCompact</bdi> فقط)، وفي ملف خطّافات <bdi>GitHub Copilot</bdi>
 <bdi>`.github/hooks/apothem.json`</bdi> (<bdi>sessionStart</bdi> و<bdi>postToolUse</bdi>
 فقط)، وفي مفتاح الخطّافات في <bdi>`.devin/config.local.json`</bdi> الخاص بـ
 <bdi>Windsurf</bdi> (<bdi>Devin Local</bdi>) (<bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi>
@@ -92,7 +91,7 @@ sourceHash: "52136207e806bf6d"
 | <bdi>`devin`</bdi> | دخل <bdi>Claude</bdi> القياسي بأسماء أدوات بأحرف صغيرة (<bdi>`exec`</bdi>، و<bdi>`write`</bdi>، و<bdi>`edit`</bdi>)؛ وجذر المشروع من <bdi>`DEVIN_PROJECT_DIR`</bdi> | غلاف <bdi>Claude</bdi> | <bdi>SessionStart</bdi>، و<bdi>UserPromptSubmit</bdi>، و<bdi>PostToolUse</bdi> |
 | <bdi>`cursor`</bdi> | أحداث بصيغة <bdi>camelCase</bdi>، و<bdi>`conversation_id`</bdi>، و<bdi>`workspace_roots`</bdi> | <bdi>`{"additional_context": ...}`</bdi> | <bdi>SessionStart</bdi> |
 | <bdi>`copilot`</bdi> | <bdi>`sessionId`</bdi> و<bdi>`toolName`</bdi> و<bdi>`toolArgs`</bdi> بصيغة <bdi>camelCase</bdi>، أو الصيغة <bdi>PascalCase</bdi> مع <bdi>snake_case</bdi> | <bdi>`{"additionalContext": ...}`</bdi> | <bdi>SessionStart</bdi>، و<bdi>PostToolUse</bdi>، و<bdi>Notification</bdi> |
-| <bdi>`kiro`</bdi> | دخل قياسي شبيه بدخل <bdi>Claude</bdi>، ومُعرِّفات أدوات <bdi>Kiro</bdi> (<bdi>`execute_bash`</bdi>، و<bdi>`fs_write`</bdi>، و<bdi>`str_replace`</bdi>) | نص مجرّد | <bdi>SessionStart</bdi>، و<bdi>UserPromptSubmit</bdi> |
+| <bdi>`kiro`</bdi> | دخل قياسي شبيه بدخل <bdi>Claude</bdi>، ومُعرِّفات أدوات <bdi>Kiro</bdi> (<bdi>`execute_bash`</bdi>، و<bdi>`fs_write`</bdi>، و<bdi>`str_replace`</bdi>) | نص مجرّد | <bdi>SessionStart</bdi>، و<bdi>UserPromptSubmit</bdi>، و<bdi>PostCompact</bdi> |
 | <bdi>`claude`</bdi> | دخل <bdi>Claude</bdi> القياسي | غلاف <bdi>Claude</bdi> | كل حدث |
 
 يُثبِّت مُحوّلٌ من <bdi>Apothem</bdi> اليوم العقودَ <bdi>`codebuddy`</bdi> و<bdi>`copilot`</bdi>
@@ -117,9 +116,7 @@ sourceHash: "52136207e806bf6d"
 "<bdi>Include Third-Party Plugins, Skills, and Other Configs</bdi>"؛ وفي <bdi>Devin</bdi>:
 <bdi>`read_config_from.claude`</bdi>).
 
-لا يُسجَّل أمر إلا حيث يُسلِّم المورّد خرجه إلى النموذج. يُضيف <bdi>Kiro</bdi> الخرج
-القياسي للخطّاف إلى السياق لـ <bdi>`SessionStart`</bdi> و<bdi>`UserPromptSubmit`</bdi>
-فقط، لذا يُسجِّل ملف <bdi>Kiro</bdi> الحدث <bdi>`SessionStart`</bdi> وحده. ويقرأ
+لا يُسجَّل أمر إلا حيث يُسلِّم المورّد خرجه إلى النموذج. يُضيف <bdi>Kiro</bdi> الخرج القياسي للخطّاف إلى السياق لـ <bdi>`SessionStart`</bdi> و<bdi>`UserPromptSubmit`</bdi>، ويُضيف خرج خطّاف <bdi>`PostCompact`</bdi> إلى المحادثة بعد الضغط، لذا يُسجِّل ملف <bdi>Kiro</bdi> الحدثين <bdi>`SessionStart`</bdi> و<bdi>`PostCompact`</bdi>. ويقرأ
 <bdi>Copilot</bdi> القيمة <bdi>`additionalContext`</bdi> من <bdi>`sessionStart`</bdi>
 و<bdi>`postToolUse`</bdi> ولا يقرأ من <bdi>`preToolUse`</bdi> إلا حقول الأذونات، لذا يُسجِّل
 ملف <bdi>Copilot</bdi> هذين الحدثين، بأسمائهما بصيغة <bdi>camelCase</bdi>، ولا يُسجِّل أي

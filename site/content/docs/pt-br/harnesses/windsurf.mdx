@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Adaptador de harness do Apothem para o Windsurf (GA)."
 machineTranslated: true
-sourceHash: "6ddfbde9bafb1d18"
+sourceHash: "d067c1f1c63d278a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -263,10 +263,11 @@ O Devin Desktop (Windsurf) descobre `~/.agents/skills/`, então as skills que a
 instalação grava aparecem sem configuração adicional. Sua importação do Claude Code,
 ativada por padrão, lê skills apenas da pasta `.claude/skills/` do projeto, então não está
 documentado que as skills que uma instalação do Apothem para o Claude Code grava em
-`~/.claude/skills/` apareçam lá também. O Apothem não confirmou como o
-Windsurf trata uma chave de cabeçalho de `SKILL.md` que ele não lista; as skills trazem
-`user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint`
-e um mapa `metadata`.
+`~/.claude/skills/` apareçam lá também.
+
+O Devin lê a lista `allowed-tools` de uma skill do mesmo jeito que o Claude Code: enquanto a skill roda, as ferramentas que ela lista rodam sem pedido de permissão, e uma ferramenta que ela não lista pede permissão como de costume. A lista não limita quais ferramentas a skill pode usar. As skills do Apothem listam ferramentas que leem, pesquisam e planejam, com os nomes de ferramenta do Claude Code em uma linha separada por vírgulas. A documentação do Devin mostra nomes em minúsculas em uma lista YAML, então o Apothem não confirmou que o Devin os reconhece; uma ferramenta que ele não reconhece continua pedindo permissão como de costume. O Devin também mostra o `argument-hint` de uma skill depois do nome do comando. O Apothem não confirmou como o Windsurf trata uma chave de cabeçalho de `SKILL.md` que ele não lista; as skills também trazem `user-invocable`, `disable-model-invocation` e um mapa `metadata`.
+
+O Devin também importa por padrão a pasta de skills do Kiro, `~/.kiro/skills/`. Em uma máquina com a instalação do Kiro e a do Windsurf, o Devin lista cada skill do Apothem duas vezes, como `/agents:<name>` e como `/kiro:<name>`, com o mesmo texto. Para listar cada skill uma só vez, defina `"read_config_from": {"kiro": false}` em `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` no Windows), o que faz o Devin parar de importar as skills do Kiro.
 
 O Devin Local também importa arquivos de regras que outras ferramentas usam, e
 essas importações vêm ativadas por padrão. Três desses arquivos podem conter um

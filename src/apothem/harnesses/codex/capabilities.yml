@@ -23,7 +23,8 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
 # fetch capability"). Vendor-confirmed: Codex CLI ships a first-party web search
-# tool, enabled by default for local tasks (cache-served); `--search` or
+# tool, enabled by default for local tasks (cache-served; live under full
+# access, re-read 2026-11-28); `--search` or
 # `web_search = "live"` fetches live results, `"disabled"` turns it off. The
 # evidence triple (vendor-doc-url, snapshot-id, snapshot-date) lives at its
 # canonical home, STANDARD-CONVENTION-PIN.md "Web-Fetch / Browser-Retrieval
