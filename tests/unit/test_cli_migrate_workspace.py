@@ -125,3 +125,23 @@ def test_dry_run_says_a_blocked_plans_tree_will_not_move(
     assert result.exit_code == 0
     output = " ".join(result.output.split())
     assert "will not move" in output
+    # The blocked tree is the only legacy source: running the command moves
+    # nothing, so the dry run must not tell the operator to run it.
+    assert "Run 'apothem migrate-workspace'" not in output
+
+
+def test_dry_run_with_a_blocked_plans_tree_and_a_data_home_suggests_the_run(
+    runner: CliRunner, tmp_path: Path
+) -> None:
+    _block_legacy_plans(tmp_path)
+    _seed_legacy_home(tmp_path, "claude_code")
+
+    result = runner.invoke(
+        main,
+        ["migrate-workspace", "--project", str(tmp_path), "--dry-run", "--no-color"],
+    )
+
+    assert result.exit_code == 0
+    output = " ".join(result.output.split())
+    assert "Run 'apothem migrate-workspace'" in output
+    assert "will not move" in output

@@ -152,6 +152,11 @@ def detect_legacy_layout(base: Path) -> bool:
     return (base / ".plans").is_dir()
 
 
+def has_legacy_data_homes(base: Path) -> bool:
+    """Return ``True`` when *base* holds a per-harness ``.apothem/<harness>/`` home."""
+    return bool(_legacy_home_dirs(base))
+
+
 def legacy_plans_blocked(base: Path) -> bool:
     """Return ``True`` when a legacy ``.plans`` tree cannot be moved.
 
@@ -383,6 +388,7 @@ __all__ = [
     "MigrationOutcome",
     "WorkspaceMigrationError",
     "detect_legacy_layout",
+    "has_legacy_data_homes",
     "legacy_plans_blocked",
     "migrate_workspace",
 ]
