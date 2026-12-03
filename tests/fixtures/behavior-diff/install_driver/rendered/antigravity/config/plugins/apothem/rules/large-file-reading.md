@@ -1,7 +1,7 @@
 ---
 trigger: glob
 description: "Large file reading via targeted segments — Grep to locate, Glob for traversal, Read with offset/limit; never load a full file when a segment suffices. Read-side analogue of large-file-generation. Demand-loaded on file-consult touches; the always-on read-side budget invariant lives in context-management.md §7."
-globs: "**/.apothem/plans/**, **/.plans/**, **/*.md, **/docs/**"
+globs: "**/.apothem/plans/**, **/.plans/**, **/docs/**"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

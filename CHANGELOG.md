@@ -28,6 +28,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Eight rules no longer load on nearly every file read.** `propagation`,
+  `surgical-manipulation`, `code-craft-markdown`, `large-file-generation`,
+  `large-file-reading`, `authority-inquiry-categories`,
+  `bidirectional-binding` and `visual-leverage` matched every Markdown file,
+  and the first two also every Python, JSON, YAML and script file, so a tool
+  that loads rules by path pulled them into almost every session. Each now
+  names only the files it governs, and the rule index still points to it for
+  everything else. Reading a README now loads 13 rules instead of 21, and a
+  Python file 3 instead of 5. The always-on rules check also adds up the
+  scoped rules that eight ordinary file reads load (`README.md`, a Python
+  file, `package.json` and others), reports them as `path-loaded`, and fails
+  when any one read is over 100,000 bytes.
+
 - **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
   stopped serving Gemini CLI to free accounts and to the Pro and Ultra
   individual subscriptions on 2026-06-18; Gemini Code Assist Standard or
@@ -56,6 +69,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   removes an unedited copy that 1.3.0 to 1.6.0 wrote.
 
 ### Fixed
+
+- **The 500-word limit on always-on rules counts every instruction.** The
+  check used to skip any line that carried a pointer to a companion rule, so
+  instructions written on the same line went uncounted, and three of the four
+  core rules were over the limit while the check passed. It now skips only the
+  pointer itself. `context-management`, `authority-inquiry` and
+  `session-closure` were shortened to fit, with the detail moved into the
+  companion rules that load on demand, and the always-on rules now load about
+  5 KB less in every session. The rule and the rules folder README now state
+  the limit as 500 words, which is what the check counts.
 
 - **Skills that compete for one request now name each other.** A model
   picks a skill from its description, so each description that shared a

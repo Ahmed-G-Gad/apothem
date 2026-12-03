@@ -1,6 +1,6 @@
 ---
 name: "token-budget-discipline"
-description: "Caps every always-on rule body at 500 substantive tokens and the whole always-on set at a byte ceiling (four core rules plus the rule index); over-budget bodies decompose into path-filtered companion sub-rules per the established demand-load pattern; mechanical matcher and PreToolUse hook enforce the budget at write time."
+description: "Caps every always-on rule body at 500 words and the whole always-on set at a byte ceiling (four core rules plus the rule index); over-budget bodies decompose into path-filtered companion sub-rules per the established demand-load pattern; mechanical matcher and PreToolUse hook enforce the budget at write time."
 pathFilter: "src/apothem/rules/*.md, **/rules/*.md"
 alwaysApply: false
 paths:
@@ -20,18 +20,18 @@ Always-on rules load every session; body length multiplies every turn's cost. Th
 
 ### 1. Ceiling and Warn Band
 
-- **MAX_SUBSTANTIVE_TOKENS = 500.** Hard ceiling per always-on body. An always-on body over 500 MUST NOT ship.
+- **MAX_SUBSTANTIVE_WORDS = 500.** Hard ceiling per always-on body, counted in whitespace-separated words (a word is often several model tokens; the matcher keeps `MAX_SUBSTANTIVE_TOKENS` as an alias). An always-on body over 500 words MUST NOT ship.
 - **WARN_BAND_THRESHOLD = 450.** Bodies at 450–500 pass but emit an advisory; the author SHOULD plan a companion before the ceiling triggers.
 
-### 2. Substantive-Token Counter
+### 2. Substantive-Word Counter
 
-A substantive token is a whitespace-separated token in the body after excluding three regions:
+A substantive word is a whitespace-separated word in the body after excluding three regions:
 
 1. YAML frontmatter (between the head `---` delimiters).
 2. The trailing `## Bindings (§0.j five-direction)` section through end of file.
-3. Every line containing `(Companion Sub-Rule Anchor)`.
+3. Each companion pointer: the `(Companion Sub-Rule Anchor)` marker and the `See <path> §N` reference after it.
 
-None of the three is a standing directive — frontmatter classifies, bindings point, pointer lines name surfaces — so none counts.
+None of the three is a standing directive — frontmatter classifies, bindings point, pointers name surfaces — so none counts. Every other word on a marker's line counts, so a pointer sits on its own line and cannot carry directive text past the budget.
 
 ### 3. Always-On Classification
 
@@ -43,7 +43,7 @@ When an always-on body would exceed the ceiling, decompose along a natural path-
 
 - Author a sibling at `rules/<parent-name>-<aspect>.md` with `alwaysApply: false` and a `pathFilter:` matching the demand-load triggers.
 - Move detail (catalogs, sub-cases, exhaustive enumerations, executable specs, worked examples) to the companion.
-- Trim the parent to load-bearing anchors plus the `(Companion Sub-Rule Anchor)` pointer naming the companion path.
+- Trim the parent to load-bearing anchors plus a pointer line, `(Companion Sub-Rule Anchor) See rules/<parent-name>-<aspect>.md §N`, naming the companion path.
 - Cite the companion under the parent's `Cross-bound with ↔`.
 
 Precedents: `rules/context-management.md` ↔ `rules/context-management-scratch.md`; `rules/interactive-questions.md` ↔ `rules/interactive-questions-sweep-matchers.md`.
@@ -54,7 +54,7 @@ Mid-session, read only the needed segment: `Read` with `offset` / `limit`; `Grep
 
 ### 6. Mechanical Enforcement
 
-`conformity/always_on_budget_grep.py` measures every `rules/*.md`; PreToolUse Write/Edit hooks fire it on rule edits; the pre-emission gate FAILs on any always-on body over the ceiling. Pointed at the shipped rules directory, it also enforces the aggregate ceiling of §7.
+`conformity/always_on_budget_grep.py` measures every `rules/*.md`; PreToolUse Write/Edit hooks fire it on rule edits; the pre-emission gate FAILs on any always-on body over the ceiling. Pointed at the shipped rules directory, it also enforces the aggregate ceiling of §7 and the path-loaded ceiling of §8.
 
 ### 7. Aggregate Ceiling
 
@@ -64,6 +64,13 @@ The always-on set is exactly four rules — `agnostic-posture`, `authority-inqui
 - **MAX_INDEX_LOADED_BYTES = 5,250.** Ceiling on the index file alone.
 - A rule MUST NOT join the always-on set unless the same change-set edits the core list in the unit test and, if the bytes require it, both ceilings. That edit is the review gate on what loads in every session.
 - Every other rule carries `alwaysApply: false` and a non-empty `pathFilter`, and the index names it, so it stays reachable when no path matches.
+
+### 8. Path-Loaded Ceiling
+
+A path-filtered rule is outside the word budget and the aggregate ceiling, yet a harness that matches `paths` globs loads it whenever a matching file is read. A `pathFilter` MUST name the surfaces the rule governs — never every Markdown, source or configuration file (`**/*.md`, `**/*.py`, `**/*.json`); the index reaches the rule everywhere else.
+
+- **PROBE_PATHS.** Routine reads of generic host files (`README.md`, `CHANGELOG.md`, `notes.md`, `src/app/main.py`, `web/app.ts`, `package.json`, `pyproject.toml`, `config/settings.yaml`).
+- **MAX_PATH_LOADED_BYTES = 100,000.** Ceiling on the loaded bytes of the path-filtered rules any one probe matches, counted like §7. The matcher reports each probe under `path-loaded`.
 
 ## Seriousness Scaling
 
@@ -78,7 +85,9 @@ The always-on set is exactly four rules — `agnostic-posture`, `authority-inqui
 
 - **DON'T** add a paragraph to an always-on body for an edge case — **BECAUSE** the edge case belongs in a path-filtered companion that loads only when on the touch surface.
 - **DON'T** raise the ceiling to fit content — **BECAUSE** the ceiling is the discipline; raising it inverts the gradient.
-- **DON'T** count pointer lines toward the budget — **BECAUSE** the pointer is the demand-load handle, not a directive.
+- **DON'T** count the pointer toward the budget — **BECAUSE** the pointer is the demand-load handle, not a directive.
+- **DON'T** put directive text on a pointer line — **BECAUSE** it still counts, and a pointer line that carries directives hides nothing.
+- **DON'T** give a scoped rule a catch-all `pathFilter` — **BECAUSE** it then loads on nearly every read while counting toward neither always-on ceiling.
 - **DON'T** promote a rule to always-on to make sure it is seen — **BECAUSE** the index names it and a path match loads it; promotion spends the aggregate ceiling every session.
 
 ## Enforcement

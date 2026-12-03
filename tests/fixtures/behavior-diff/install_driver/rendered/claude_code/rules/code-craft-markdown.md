@@ -1,11 +1,18 @@
 ---
 name: "code-craft-markdown"
 description: "Per-language code-craft for Markdown / prose artifacts — purpose-driven structure, sentence-level justification, precision over politeness, active-voice construction, hedge-elimination per the clean-room generation projection. Honors host's ratified Markdown linter (markdownlint, vale, prose-linter) and frontmatter conventions; passes the host's lint clean."
-pathFilter: "**/*.md, **/*.markdown"
+pathFilter: "**/docs/**/*.md, **/doc/**/*.md, **/*.markdown, **/CONTRIBUTING.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 paths:
-  - "**/*.md"
+  - "**/docs/**/*.md"
+  - "**/doc/**/*.md"
   - "**/*.markdown"
+  - "**/CONTRIBUTING.md"
+  - "**/rules/**/*.md"
+  - "**/commands/**/*.md"
+  - "**/skills/**/*.md"
+  - "**/agents/**/*.md"
+  - "**/output-styles/**/*.md"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
