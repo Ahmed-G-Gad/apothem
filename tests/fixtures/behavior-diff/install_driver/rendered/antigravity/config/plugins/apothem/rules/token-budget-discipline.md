@@ -65,8 +65,9 @@ The always-on set is exactly four rules — `agnostic-posture`, `authority-inqui
 
 A path-filtered rule is outside the word budget and the aggregate ceiling, yet a harness that matches `paths` globs loads it whenever a matching file is read. A `pathFilter` MUST name the surfaces the rule governs — never every Markdown, source or configuration file (`**/*.md`, `**/*.py`, `**/*.json`); the index reaches the rule everywhere else.
 
-- **PROBE_PATHS.** Routine reads of generic host files (`README.md`, `CHANGELOG.md`, `notes.md`, `src/app/main.py`, `web/app.ts`, `package.json`, `pyproject.toml`, `config/settings.yaml`).
-- **MAX_PATH_LOADED_BYTES = 100,000.** Ceiling on the loaded bytes of the path-filtered rules any one probe matches, counted like §7. The matcher reports each probe under `path-loaded`.
+- **PROBE_PATHS.** Routine reads of generic host files (`README.md`, `CHANGELOG.md`, `notes.md`, `src/app/main.py`, `web/app.ts`, `package.json`, `pyproject.toml`, `config/settings.yaml`, `packages/core/README.md`), of the instruction anchors (`CLAUDE.md`, `AGENTS.md`) and of documentation pages (`docs/guide.md`, `site/content/docs/guide.mdx`).
+- **MAX_PATH_LOADED_BYTES = 115,000.** Ceiling on the loaded bytes of the path-filtered rules any one ordinary-file probe matches, counted like §7. The matcher reports each probe, with its ceiling, under `path-loaded`.
+- **MAX_ANCHOR_PATH_LOADED_BYTES = 320,000; MAX_DOCS_PATH_LOADED_BYTES = 180,000.** Ceilings for the anchor and documentation probes. They sit just above what those reads load today (about 300 KB and 170 KB), so they stop growth but do not cut the cost: the rules for authoring instruction files and documentation still load on those reads.
 
 ## Seriousness Scaling
 

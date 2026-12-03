@@ -2,7 +2,7 @@
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
 description: "Pelihara dan perluas ekosistem Apothem dengan menulis aturan, command, helper, skill, dan hook menggunakan skema kanonis, persyaratan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "dd888fb583e42c23"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -978,11 +978,16 @@ ketika jumlah tersebut melampaui batas atas byte (dilaporkan sebagai
 `always-on-ceiling-bytes`) atau indeks aturan melampaui batas atasnya sendiri.
 Claude Code, OpenCode, dan Antigravity memuat salinan aturannya tanpa bagian
 Bindings, sehingga yang dimuat lebih kecil daripada angka yang dilaporkan
-pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk delapan pembacaan
-berkas biasa, seperti `README.md` dan sebuah berkas Python, jumlah byte aturan
-berfilter jalur yang dimuat setiap pembacaan. Ketika diarahkan ke direktori
-aturan yang dikirimkan, pemeriksaan ini gagal bila satu pembacaan memuat lebih
-dari `path-loaded-ceiling-bytes`.
+pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk tiga belas
+pembacaan rutin, seperti `README.md`, sebuah berkas Python, `CLAUDE.md`, dan
+sebuah halaman dokumentasi, jumlah byte aturan berfilter jalur yang dimuat
+setiap pembacaan beserta batas atas yang berlaku untuknya. Ketika diarahkan ke
+direktori aturan yang dikirimkan, pemeriksaan ini gagal bila suatu pembacaan
+memuat lebih dari batas atasnya. Berkas biasa berbagi satu batas atas
+(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md`, `AGENTS.md`, dan halaman
+dokumentasi memiliki batas atas yang lebih tinggi, ditetapkan sedikit di atas
+yang dimuatnya saat ini: pembacaan itu tidak bisa bertambah, tetapi pemeriksaan
+ini tidak membuatnya lebih kecil.
 
 ## Audit Ekosistem: Menjalankan Validasi
 

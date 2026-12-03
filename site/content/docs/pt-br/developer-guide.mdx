@@ -2,7 +2,7 @@
 title: "Contribuindo com o Apothem — Guia do Desenvolvedor"
 description: "Mantenha e estenda o ecossistema do Apothem criando regras, comandos, auxiliares, skills e hooks com schemas canônicos, requisitos de frontmatter e procedimentos de validação."
 machineTranslated: true
-sourceHash: "dd888fb583e42c23"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -982,11 +982,15 @@ quando essa soma excede um teto de bytes (reportado como
 `always-on-ceiling-bytes`) ou quando o índice de regras excede o seu próprio. O
 Claude Code, o OpenCode e o Antigravity carregam as suas cópias das regras sem a
 seção Bindings, portanto carregam menos do que o valor que esta verificação
-reporta. O relatório também traz `path-loaded`: para oito leituras de arquivos
-comuns, como `README.md` e um arquivo Python, os bytes das regras filtradas por
-caminho que cada leitura carrega. Apontada para o diretório de regras
-distribuído, a verificação falha quando uma única leitura carrega mais do que
-`path-loaded-ceiling-bytes`.
+reporta. O relatório também traz `path-loaded`: para treze leituras de rotina,
+como `README.md`, um arquivo Python, `CLAUDE.md` e uma página de documentação,
+os bytes das regras filtradas por caminho que cada leitura carrega e o teto que
+se aplica a ela. Apontada para o diretório de regras distribuído, a verificação
+falha quando uma leitura carrega mais do que o seu teto. Os arquivos comuns
+compartilham um teto (`path-loaded-ceiling-bytes`). As leituras de
+`CLAUDE.md`, `AGENTS.md` e de páginas de documentação têm tetos mais altos,
+fixados logo acima do que carregam hoje: essas leituras não podem crescer, mas
+esta verificação não as reduz.
 
 ## Auditoria do ecossistema: executando a validação
 

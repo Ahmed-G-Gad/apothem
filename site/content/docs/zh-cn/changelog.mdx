@@ -37,7 +37,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
-- **Every instruction file Apothem writes carries the same short rule
+- **Eleven instruction files now carry the same short rule
   summary.** The "Engineering disciplines in force" list differed from tool to
   tool: Cursor had eight entries, Gemini CLI six, and Codex, Kimi Code and
   Qwen Code had none. All eleven instruction files now carry one shared list of
@@ -71,9 +71,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   names only the files it governs, and the rule index still points to it for
   everything else. Reading a README now loads 13 rules instead of 21, and a
   Python file 3 instead of 5. The always-on rules check also adds up the
-  scoped rules that eight ordinary file reads load (`README.md`, a Python
-  file, `package.json` and others), reports them as `path-loaded`, and fails
-  when any one read is over 100,000 bytes.
+  scoped rules that thirteen routine file reads load (`README.md`, a Python
+  file, `package.json`, `CLAUDE.md`, a documentation page and others),
+  reports them as `path-loaded`, and fails when an ordinary file read is over
+  115,000 bytes. Reading `CLAUDE.md` or `AGENTS.md` still loads about 300 KB
+  of rules, and a documentation page about 170 KB; this change does not cut
+  those reads, and their own ceilings (320,000 and 180,000 bytes) only stop
+  them from growing.
 
 - **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
   stopped serving Gemini CLI to free accounts and to the Pro and Ultra

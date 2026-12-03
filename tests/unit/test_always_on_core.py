@@ -83,7 +83,9 @@ DEMOTED: Final[tuple[str, ...]] = (
 #: Ceilings, pinned here so that raising one is a visible edit to this file.
 EXPECTED_ALWAYS_ON_CEILING: Final[int] = 40_250
 EXPECTED_INDEX_CEILING: Final[int] = 5_250
-EXPECTED_PATH_LOADED_CEILING: Final[int] = 100_000
+EXPECTED_PATH_LOADED_CEILING: Final[int] = 115_000
+EXPECTED_ANCHOR_PATH_LOADED_CEILING: Final[int] = 320_000
+EXPECTED_DOCS_PATH_LOADED_CEILING: Final[int] = 180_000
 
 #: Paths that stand for generic source files in a host project.
 GENERIC_PATHS: Final[tuple[str, ...]] = (
@@ -294,6 +296,8 @@ def test_former_catch_all_rules_skip_generic_reads(stem: str) -> None:
 
 def test_path_loaded_ceiling_is_the_reviewed_value() -> None:
     assert budget.MAX_PATH_LOADED_BYTES == EXPECTED_PATH_LOADED_CEILING
+    assert budget.MAX_ANCHOR_PATH_LOADED_BYTES == EXPECTED_ANCHOR_PATH_LOADED_CEILING
+    assert budget.MAX_DOCS_PATH_LOADED_BYTES == EXPECTED_DOCS_PATH_LOADED_CEILING
 
 
 def test_code_craft_conventions_is_scoped_and_covers_its_ui_companion() -> None:

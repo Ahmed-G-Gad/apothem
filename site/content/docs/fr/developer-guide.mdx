@@ -2,7 +2,7 @@
 title: "Contribuer à Apothem — Guide du développeur"
 description: "Maintenir et étendre l'écosystème Apothem en rédigeant des règles, des commandes, des auxiliaires, des skills et des hooks à l'aide de schémas canoniques, d'exigences de frontmatter et de procédures de validation."
 machineTranslated: true
-sourceHash: "dd888fb583e42c23"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -1007,11 +1007,15 @@ aussi lorsque cette somme dépasse un plafond en octets (signalé sous
 `always-on-ceiling-bytes`) ou que l'index des règles dépasse le sien. Claude
 Code, OpenCode et Antigravity chargent leurs copies des règles sans la section
 Bindings, et chargent donc moins que le chiffre que rapporte cette vérification.
-Le rapport porte aussi `path-loaded` : pour huit lectures de fichiers ordinaires,
-comme `README.md` et un fichier Python, les octets des règles filtrées par
-chemin que charge chaque lecture. Pointée sur le répertoire des règles livrées,
-la vérification échoue lorsqu'une seule lecture charge plus de
-`path-loaded-ceiling-bytes`.
+Le rapport porte aussi `path-loaded` : pour treize lectures courantes, comme
+`README.md`, un fichier Python, `CLAUDE.md` et une page de documentation, les
+octets des règles filtrées par chemin que charge chaque lecture et le plafond
+qui s'y applique. Pointée sur le répertoire des règles livrées, la vérification
+échoue lorsqu'une lecture charge plus que son plafond. Les fichiers ordinaires
+partagent un plafond (`path-loaded-ceiling-bytes`). Les lectures de
+`CLAUDE.md`, d'`AGENTS.md` et des pages de documentation ont des plafonds plus
+élevés, fixés juste au-dessus de ce qu'elles chargent aujourd'hui : ces lectures
+ne peuvent pas grossir, mais cette vérification ne les réduit pas.
 
 ## Audit de l'écosystème : exécuter la validation
 

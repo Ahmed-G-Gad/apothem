@@ -8,8 +8,9 @@ A path-filtered rule is out of the always-on budget, but a harness that matches
 match ``**/*.md`` or ``**/*.py`` therefore loads in nearly every session. The
 matcher reads a fixed set of generic host-project paths (``PROBE_PATHS``), sums
 the loaded bytes of the scoped rules each one matches, reports the sums under
-``path-loaded``, and in directory mode fails when any probe is over
-``MAX_PATH_LOADED_BYTES``.
+``path-loaded``, and in directory mode fails when any probe is over its
+ceiling: ``MAX_PATH_LOADED_BYTES`` for ordinary files, and separate ceilings
+for instruction-anchor and documentation reads.
 """
 
 from __future__ import annotations
@@ -62,6 +63,15 @@ def test_probes_are_generic_host_files() -> None:
     assert isinstance(_MOD.MAX_PATH_LOADED_BYTES, int)
 
 
+def test_anchor_docs_and_nested_reads_are_probed() -> None:
+    ceilings = _MOD.PROBE_CEILINGS
+    assert set(ceilings) == set(_MOD.PROBE_PATHS)
+    assert ceilings["packages/core/README.md"] == _MOD.MAX_PATH_LOADED_BYTES
+    assert ceilings["CLAUDE.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    assert ceilings["AGENTS.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    assert ceilings["docs/guide.md"] == _MOD.MAX_DOCS_PATH_LOADED_BYTES
+
+
 def test_report_names_each_probe_and_the_ceiling(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -72,7 +82,11 @@ def test_report_names_each_probe_and_the_ceiling(
     assert set(loaded) == set(_MOD.PROBE_PATHS)
     assert loaded["README.md"]["rules"] == 1
     assert loaded["README.md"]["bytes"] > 0
-    assert loaded["src/app/main.py"] == {"rules": 0, "bytes": 0}
+    assert loaded["src/app/main.py"] == {
+        "rules": 0,
+        "bytes": 0,
+        "ceiling": _MOD.MAX_PATH_LOADED_BYTES,
+    }
 
 
 def test_a_catch_all_scoped_rule_over_the_ceiling_fails(
@@ -108,8 +122,29 @@ def test_a_single_file_never_trips_the_probe_ceiling(
 ) -> None:
     rule = tmp_path / "big.md"
     rule.write_text(_scoped("**/*.py", 490, 200), encoding="utf-8")
-    code, _ = _run(rule, capsys)
+    code, payload = _run(rule, capsys)
     assert code == _MOD.EXIT_PASS
+    assert payload["path-loaded"] == {}
+
+
+def test_an_anchor_read_is_held_to_its_own_ceiling(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # About 80 KB each: over the ordinary-file ceiling together, under the
+    # anchor ceiling with two, over it with five.
+    for name in ("a.md", "b.md"):
+        (tmp_path / name).write_text(_scoped("**/AGENTS.md", 400, 200), "utf-8")
+    code, payload = _run(tmp_path, capsys)
+    entry = payload["path-loaded"]["AGENTS.md"]
+    assert _MOD.MAX_PATH_LOADED_BYTES < entry["bytes"] < entry["ceiling"]
+    assert code == _MOD.EXIT_PASS
+    for name in ("c.md", "d.md", "e.md"):
+        (tmp_path / name).write_text(_scoped("**/AGENTS.md", 400, 200), "utf-8")
+    code, payload = _run(tmp_path, capsys)
+    assert payload["path-loaded"]["AGENTS.md"]["bytes"] > (
+        _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    )
+    assert code == _MOD.EXIT_FAIL
 
 
 def test_glob_matching_follows_gitignore_semantics() -> None:
@@ -130,7 +165,7 @@ def test_the_shipped_corpus_is_under_the_probe_ceiling(
     over = {
         probe: v["bytes"]
         for probe, v in payload["path-loaded"].items()
-        if v["bytes"] > payload["path-loaded-ceiling-bytes"]
+        if v["bytes"] > v["ceiling"]
     }
     assert not over, over
     assert code == _MOD.EXIT_PASS

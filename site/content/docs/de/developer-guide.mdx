@@ -2,7 +2,7 @@
 title: "Zu Apothem beitragen — Entwicklerhandbuch"
 description: "Pflegen und erweitern Sie das Apothem-Ökosystem, indem Sie Regeln, Befehle, Helfer, Skills und Hooks mit kanonischen Schemas, Frontmatter-Anforderungen und Validierungsverfahren verfassen."
 machineTranslated: true
-sourceHash: "dd888fb583e42c23"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -1008,11 +1008,15 @@ fehl, wenn diese Summe eine Byte-Obergrenze überschreitet (gemeldet als
 `always-on-ceiling-bytes`) oder der Regelindex seine eigene überschreitet.
 Claude Code, OpenCode und Antigravity laden ihre Regelkopien ohne den Abschnitt
 Bindings, laden also weniger als der Wert, den diese Prüfung meldet. Der Bericht
-enthält außerdem `path-loaded`: für acht Lesezugriffe auf gewöhnliche Dateien,
-etwa `README.md` und eine Python-Datei, die Bytes der pfadgefilterten Regeln, die
-jeder Lesezugriff lädt. Auf das ausgelieferte Regelverzeichnis angewendet,
-schlägt die Prüfung fehl, wenn ein einzelner Lesezugriff mehr als
-`path-loaded-ceiling-bytes` lädt.
+enthält außerdem `path-loaded`: für dreizehn alltägliche Lesezugriffe, etwa
+`README.md`, eine Python-Datei, `CLAUDE.md` und eine Dokumentationsseite, die
+Bytes der pfadgefilterten Regeln, die jeder Lesezugriff lädt, und die
+Obergrenze, die für ihn gilt. Auf das ausgelieferte Regelverzeichnis angewendet,
+schlägt die Prüfung fehl, wenn ein Lesezugriff mehr als seine Obergrenze lädt.
+Gewöhnliche Dateien teilen sich eine Obergrenze (`path-loaded-ceiling-bytes`).
+Lesezugriffe auf `CLAUDE.md`, `AGENTS.md` und Dokumentationsseiten haben höhere
+Obergrenzen, knapp über dem, was sie heute laden: Diese Lesezugriffe können
+nicht wachsen, aber diese Prüfung macht sie nicht kleiner.
 
 ## Ecosystem-Audit: Validierung ausführen
 
