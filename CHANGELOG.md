@@ -28,6 +28,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **OpenCode and Antigravity load less rule text in every session.** Both
+  load the always-on rules whole, and each rule ended with a `## Bindings`
+  section of cross-references for maintainers, about 14 KB across the five
+  files. Their rule copies now leave that section out, as the Claude Code
+  copies already did, so each session starts with about 4,000 fewer tokens.
+  The source rules keep the section.
+
 - **Eight rules no longer load on nearly every file read.** `propagation`,
   `surgical-manipulation`, `code-craft-markdown`, `large-file-generation`,
   `large-file-reading`, `authority-inquiry-categories`,

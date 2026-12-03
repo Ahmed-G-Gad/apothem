@@ -60,7 +60,7 @@
       "ownership_class": "apothem-owned"
     },
     "message": "dry run: no filesystem changes made",
-    "operation": "merge_tree_entries",
+    "operation": "opencode_rules",
     "outcome": "created",
     "path": "<ROOT>/.apothem/support/rules",
     "source": "<APOTHEM_SRC>/rules"

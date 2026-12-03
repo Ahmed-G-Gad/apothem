@@ -26,11 +26,3 @@ Each tell names one broken discipline and the shape it takes in practice:
 ## Enforcement
 
 Path-filtered (the eight glob patterns in this rule's `pathFilter` field — CLAUDE.md / AGENTS.md / rules / commands / skills / agents / hooks / output-styles), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/tool-use-discipline.md` §Failure-tells. The parent rule carries the §1 parallel-tool-execution directive, the §2 observe → decide → act loop, and the §3 verifiable-exit directive; this companion carries the five failure tells that betray each discipline broken. Advisory under the agnostic posture, matching the parent's disposition.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** ● The self-check every tool-loop cadence applies before claiming a step done (the five failure-shape diagnostics). ● The reviewer's read of a landed tool-loop for the sequential-where-parallel, act-without-observe, and unchecked-exit tells.
-- **Satisfies →** ● its row in the `rules/README.md` family tables. ● `rules/tool-use-discipline.md` §Failure-tells anchor (the parent rule's pointer to this companion's enumeration).
-- **Established by ↑** ● `rules/tool-use-discipline.md` §1 / §2 / §3 (the three disciplines whose broken shapes this companion enumerates). ● `rules/agnostic-posture.md` §2 (advisory disposition inherited from the parent).
-- **Gated by ←** ● The path-filter (the eight glob patterns) — this rule demand-loads only on CLAUDE.md / AGENTS.md / rule / command / skill / agent / hook / output-style authoring surfaces. ● `rules/tool-use-discipline.md` baseline (the parent's three directives must be live for the failure tells to diagnose coherently).
-- **Cross-bound with ↔** ↔ `rules/tool-use-discipline.md` (parent rule; §1 / §2 / §3 / §Failure-tells anchors bind this companion). ↔ `rules/agent-orchestration.md` (§3 single-message parallel-launch — the sequential-where-parallel tell is its violation at the ordinary-tool tier). ↔ `rules/large-file-reading.md` (locate-before-read is the observe-step discipline the act-without-observe tell violates). ↔ `rules/multi-agent-workflow.md` (§1 open-loop verifiable-exit — the no-verifiable-exit and fixed-count-stop tells are its violations below the multi-agent threshold).

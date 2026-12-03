@@ -195,6 +195,22 @@ def test_instructions_load_the_profile_and_at_most_the_always_on_rule_bytes(
     assert config["instructions"] == instruction_entries()
 
 
+def test_installed_rules_leave_out_the_bindings_section(
+    adapter: OpenCodeAdapter, isolated_home: Path
+) -> None:
+    # OpenCode loads the always-on rules whole in every session. The closing
+    # ``## Bindings`` section is maintainer cross-references, not instructions,
+    # so the copies leave it out, as the Claude Code copies do.
+    adapter.install({})
+    support_rules = adapter.output_path.parent / ".apothem" / "support" / "rules"
+    _, always_on_names = _always_on_rules()
+    for name in sorted(always_on_names):
+        copy = (support_rules / name).read_text(encoding="utf-8")
+        assert "\n## Bindings" not in copy, name
+        source = (_RULES_SRC / name).read_text(encoding="utf-8")
+        assert copy.split("\n---\n", 1)[0] == source.split("\n---\n", 1)[0], name
+
+
 def _write_legacy_install(target: Path, config: dict[str, object]) -> None:
     """Write *config* plus the install record an earlier release left."""
     target.parent.mkdir(parents=True, exist_ok=True)

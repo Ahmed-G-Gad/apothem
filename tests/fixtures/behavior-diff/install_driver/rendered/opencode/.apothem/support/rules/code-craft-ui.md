@@ -67,11 +67,3 @@ A palette, font, spacing scale, icon set or pattern lookup MAY return nothing. T
 ## Enforcement
 
 Path-filtered to the globs in this rule's `pathFilter` field and demand-loaded as the companion to `rules/code-craft-conventions.md` §6. A change that touches a matching file without the verify report, or that matches a refuse entry, is a finding in code review. The `ui-design` skill's baseline rules and pre-delivery checklist are the extended form of §2 and §3.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** The craft floor on every edit to component, markup and stylesheet files matching the path filter.
-- **Satisfies →** `rules/code-craft-conventions.md` §6 Companion Sub-Rule Anchor pointer.
-- **Established by ↑** `rules/code-craft-conventions.md` (parent rule; M13 code craft). The `ui-design` skill, whose baseline verify and refuse lists match this rule's §2 and §3, and whose banded rule catalog holds the full baseline.
-- **Gated by ←** The path-filter. The parent rule's host-discovery walk, which supplies the host's tokens and contrast target before this rule's checks run.
-- **Cross-bound with ↔** `rules/code-craft-conventions.md` (parent rule; the parent cites it back under its own `↔` line).

@@ -431,6 +431,14 @@ def test_engine_install_leaves_only_the_core_and_index_unscoped(
     assert launch == ALWAYS_ON
 
 
+def test_antigravity_copies_leave_out_the_bindings_section() -> None:
+    # Antigravity loads a trigger: always_on rule whole in every session; the
+    # closing ``## Bindings`` section is maintainer text, not instructions.
+    for stem in sorted(ALWAYS_ON | {"propagation", "surgical-manipulation"}):
+        rendered = _antigravity_rule_text(_RULES / f"{stem}.md")
+        assert "\n## Bindings (" not in rendered, stem
+
+
 def test_antigravity_marks_exactly_the_five_always_on() -> None:
     always_on_bytes = 0
     triggers: dict[str, str] = {}

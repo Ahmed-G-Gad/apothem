@@ -585,7 +585,8 @@ def _antigravity_rule_text(source_path: Path) -> str:
     The source activation maps one-to-one: ``alwaysApply: true`` becomes
     ``always_on``, a non-empty ``pathFilter`` becomes ``glob`` with the same
     comma-separated patterns, and any other rule is ``model_decision``. Only
-    the documented keys are emitted; the body follows unchanged.
+    the documented keys are emitted; the body follows without its closing
+    ``## Bindings`` section (see :func:`_rule_body`).
     """
     description = field_value(source_path, "description") or (
         f"Apothem {source_path.stem} rule."
@@ -603,8 +604,27 @@ def _antigravity_rule_text(source_path: Path) -> str:
     if not always and path_filter:
         lines.append(f"globs: {_yaml_scalar(path_filter)}")
     lines.append("---")
-    body = _agent_body(source_path).strip()
+    body = _rule_body(source_path).strip()
     return "\n".join(lines) + f"\n\n{body}\n"
+
+
+def _rule_body(source_path: Path) -> str:
+    """Return a rule's body minus frontmatter and ``## Bindings`` (maintainer text)."""
+    text = source_path.read_text(encoding="utf-8")
+    if split_frontmatter(text) is not None:
+        text = without_bindings(text)
+    return _strip_markdown_frontmatter(text)
+
+
+def _opencode_rule_text(source_path: Path) -> str:
+    """Render a rule for OpenCode's support tree: the source minus ``## Bindings``.
+
+    OpenCode loads each file its ``instructions`` list names whole, every session.
+    """
+    text = source_path.read_text(encoding="utf-8")
+    if split_frontmatter(text) is None:
+        return text
+    return without_bindings(text).rstrip("\n") + "\n"
 
 
 def _gemini_command_text(source_path: Path) -> str:
@@ -652,8 +672,8 @@ def _claude_rule_text(source_path: Path) -> str:
     skill (:func:`without_bindings`): it holds reciprocal pointers for
     maintainers and the conformity gate, not instructions, and an always-on rule
     pays for it in every session. Every other section is kept, including one
-    that follows Bindings. The source keeps the section, and the other harnesses
-    keep it in their copies.
+    that follows Bindings. The source keeps the section; the ``antigravity`` and
+    ``opencode`` copies leave it out too, and the other harnesses keep it.
     """
     text = source_path.read_text(encoding="utf-8")
     if split_frontmatter(text) is None:

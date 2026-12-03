@@ -28,11 +28,3 @@ A free low-trust page cited where the vendor's gated doc is the real source of r
 ## Enforcement
 
 Path-filtered (the nine glob patterns in this rule's `pathFilter` field — docs / site / README / research / manuscript / paper / literature / bibliography and TeX files), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/source-accessibility.md` §Seriousness-Scaling / §Failure-tells. The parent rule carries the §1 trust-outranks-accessibility obligation, the §2 escalation ladder, and the §3 record-the-decision obligation; this companion carries the four-level scaling table and the failure-tells enumeration.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** ● The per-level enforcement calibration every source-selection decision applies (advisory at EXPLORING through blocking at PUBLIC_LAUNCH). ● The self-check and reviewer read of a landed claim for the low-trust-page, no-browser-attempt, forum-sourced-pin, and unrecorded-downgrade tells.
-- **Satisfies →** ● its row in the `rules/README.md` family tables. ● `rules/source-accessibility.md` §Seriousness-Scaling / §Failure-tells anchors (the parent rule's pointers to this companion's table and enumeration).
-- **Established by ↑** ● `rules/source-accessibility.md` §1 / §2 / §3 (the three obligations this companion scales and diagnoses). ● The operator's standing-mandate set (the inaccessible-source mandate the parent binds).
-- **Gated by ←** ● The path-filter (the nine glob patterns) — this rule demand-loads only on documentation / site / research-manuscript touches where a source is selected and cited. ● `rules/source-accessibility.md` baseline (the parent's three obligations must be live for the scaling and tells to apply coherently).
-- **Cross-bound with ↔** ↔ `rules/source-accessibility.md` (parent rule; §1 / §2 / §3 / §Seriousness-Scaling / §Failure-tells anchors bind this companion). ↔ `rules/authoritative-referencing.md` (the trust-outranks-accessibility ranking decides which source the referencing mandate cites — the scaling calibrates how strictly). ↔ `rules/disclosure-ledger.md` (M2 — the unrecorded-trust-downgrade tell is a ledger omission). ↔ `rules/authority-inquiry.md` (M5 — the operator-interview escalation step whose absence the no-interview-logged tell betrays).
