@@ -765,7 +765,7 @@ graph LR
 Where this README is shown without diagram support, such as on the npm
 package page, the diagram above appears as code; the
 [architecture overview](https://apothem.ahmedgad.com/docs/architecture/) draws
-the same flow.
+the overall flow.
 
 Each harness has its own per-harness adapter that:
 
