@@ -88,3 +88,40 @@ def test_missing_project_root_is_expected_error(
     )
 
     assert result.exit_code != 0
+
+
+def _block_legacy_plans(base: Path) -> None:
+    """Leave a legacy .plans tree that cannot move: shared plans/ has content."""
+    (base / ".plans" / "legacy-suite").mkdir(parents=True)
+    (base / ".apothem" / "plans" / "existing-suite").mkdir(parents=True)
+
+
+def test_blocked_plans_tree_is_reported_in_text_mode(
+    runner: CliRunner, tmp_path: Path
+) -> None:
+    _block_legacy_plans(tmp_path)
+
+    result = runner.invoke(
+        main, ["migrate-workspace", "--project", str(tmp_path), "--no-color"]
+    )
+
+    assert result.exit_code == 0
+    output = " ".join(result.output.split())
+    assert "nothing to migrate" not in output
+    assert "merge manually" in output
+    assert not (tmp_path / ".apothem" / "backups").exists()
+
+
+def test_dry_run_says_a_blocked_plans_tree_will_not_move(
+    runner: CliRunner, tmp_path: Path
+) -> None:
+    _block_legacy_plans(tmp_path)
+
+    result = runner.invoke(
+        main,
+        ["migrate-workspace", "--project", str(tmp_path), "--dry-run", "--no-color"],
+    )
+
+    assert result.exit_code == 0
+    output = " ".join(result.output.split())
+    assert "will not move" in output
