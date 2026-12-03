@@ -407,6 +407,11 @@ def _context_basename(context_file: str) -> str:
     return Path(context_file).name
 
 
+def _tool_name(payload: dict[str, object] | None) -> str:
+    raw = payload.get("tool_name") if payload else None
+    return raw if isinstance(raw, str) else ""
+
+
 def _tool_input(payload: dict[str, object] | None) -> dict[str, object]:
     if not payload:
         return {}
@@ -1021,16 +1026,25 @@ def _powershell_write_operands(name: str, args: list[str]) -> list[str]:
     return [positional[slot]] if len(positional) > slot else []
 
 
-def _mask_quoted(text: str) -> str:
-    """*text* with every quoted or backslash-escaped character replaced by ``_``.
+#: Characters after which an unquoted ``#`` starts a comment: it must begin a
+#: word, so ``a#b`` and ``${#var}`` hold none.
+_COMMENT_LEADERS: Final[str] = " \t\n;&|()<>"
+
+
+def _mask_quoted(text: str, *, powershell: bool = False) -> str:
+    """*text* with every quoted, escaped or commented character replaced by ``_``.
 
     The quote characters themselves stay, so the result has the same length as
     *text*: a match found in it has the same span in *text*, and a quoted
     redirect target such as ``>"a b.md"`` still matches as quoted. Single quotes
     hold everything up to the next single quote, mixed with double quotes or
-    not; a backslash outside single quotes escapes the next character, so
-    ``a\\>b`` holds no redirect.
+    not. Outside single quotes the escape character (a backslash, or a backtick
+    when *powershell* is true, where a backslash is a path separator) escapes
+    the next character, so ``a\\>b`` holds no redirect. An unquoted ``#`` that
+    begins a word starts a comment up to the newline: its text is masked, so a
+    quote in ``# don't`` opens nothing and the newline still ends the statement.
     """
+    escape = "`" if powershell else "\\"
     out: list[str] = []
     quote = ""
     index = 0
@@ -1040,13 +1054,19 @@ def _mask_quoted(text: str) -> str:
         if quote == "'":
             out.append(char if char == "'" else "_")
             quote = "" if char == "'" else quote
-        elif char == "\\" and index + 1 < end:
+        elif char == escape and index + 1 < end:
             out.append("__")
             index += 2
             continue
         elif quote == '"':
             out.append(char if char == '"' else "_")
             quote = "" if char == '"' else quote
+        elif char == "#" and (index == 0 or text[index - 1] in _COMMENT_LEADERS):
+            stop = text.find("\n", index)
+            stop = end if stop < 0 else stop
+            out.append("#" + "_" * (stop - index - 1))
+            index = stop
+            continue
         else:
             quote = char if char in "'\"" else ""
             out.append(char)
@@ -1054,26 +1074,27 @@ def _mask_quoted(text: str) -> str:
     return "".join(out)
 
 
-def _unquoted_statements(text: str) -> list[str]:
+def _unquoted_statements(text: str, *, powershell: bool = False) -> list[str]:
     """Split *text* at the statement separators that stand outside quotes."""
     pieces: list[str] = []
     start = 0
-    for match in _STATEMENT_SPLIT_RE.finditer(_mask_quoted(text)):
+    masked = _mask_quoted(text, powershell=powershell)
+    for match in _STATEMENT_SPLIT_RE.finditer(masked):
         pieces.append(text[start : match.start()])
         start = match.end()
     pieces.append(text[start:])
     return pieces
 
 
-def _unquoted_redirect_targets(text: str) -> list[str]:
+def _unquoted_redirect_targets(text: str, *, powershell: bool = False) -> list[str]:
     """The targets of the redirects in *text* whose operator is not quoted."""
     return [
         text[match.start(1) : match.end(1)]
-        for match in _REDIRECT_RE.finditer(_mask_quoted(text))
+        for match in _REDIRECT_RE.finditer(_mask_quoted(text, powershell=powershell))
     ]
 
 
-def shell_write_targets(command: str) -> list[str]:
+def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     """Return the paths a shell command writes, de-duplicated and capped.
 
     Covers the forms ``pretooluse-bash-plan-guard.md`` names: POSIX redirects
@@ -1082,15 +1103,23 @@ def shell_write_targets(command: str) -> list[str]:
     and the PowerShell write cmdlets by parameter or position. Heredoc bodies
     and comments are not inspected, null devices are dropped, and at most
     ``_MAX_SHELL_TARGETS`` distinct targets are returned. A ``>``, ``|`` or
-    ``;`` inside single or double quotes (a search pattern, a message) is
-    data, never a redirect or a statement break.
+    ``;`` inside single or double quotes (a search pattern, a message) or in a
+    ``#`` comment is data, never a redirect or a statement break. Set
+    *powershell* for a PowerShell command: its escape character is the
+    backtick, so a backslash is a path separator and a double-quoted Windows
+    path that ends in one still closes its quote.
     """
     targets: list[str] = []
-    for statement in _unquoted_statements(_strip_heredoc_bodies(command)):
+    statements = _unquoted_statements(
+        _strip_heredoc_bodies(command), powershell=powershell
+    )
+    for statement in statements:
         tokens = _statement_tokens(statement)
         if not tokens:
             continue
-        targets.extend(_unquoted_redirect_targets(" ".join(tokens)))
+        targets.extend(
+            _unquoted_redirect_targets(" ".join(tokens), powershell=powershell)
+        )
         word = _command_word(tokens)
         if word >= len(tokens):
             continue
@@ -1323,7 +1352,9 @@ def guard_values(
     if basename == "pretooluse-bash-plan-guard.md":
         flagged = [
             (target, verdict)
-            for target in shell_write_targets(text)
+            for target in shell_write_targets(
+                text, powershell=_tool_name(payload) == "PowerShell"
+            )
             if (
                 verdict := classify_plan_target(
                     target, "", root, lambda: _exempt_roots(payload), base

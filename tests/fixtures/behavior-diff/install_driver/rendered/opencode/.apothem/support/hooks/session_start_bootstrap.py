@@ -278,6 +278,11 @@ def project_slug(root: Path) -> str:
     every ASCII letter and digit, case included, and turning every other
     character into ``-`` (``/work/my_app v2`` becomes ``-work-my-app-v2``).
     Runs of ``-`` are kept, as on disk.
+
+    Known limit: Claude Code may shorten the folder name of a very long
+    project path and add a hash to it. That rule is not reproduced here, so
+    the memory index of such a project is not found and no summary loads. The
+    lookup only misses; it never loads another project's memory.
     """
     return _SLUG_UNSAFE.sub("-", str(root).rstrip("/\\"))
 

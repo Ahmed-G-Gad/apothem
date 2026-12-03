@@ -72,7 +72,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   stays where it is. The command used to print "nothing to migrate" and leave
   another empty backup folder on every run. It now says the folder was not
   moved and where to merge it from by hand, creates no backup folder when
-  there is nothing to move, and `--dry-run` says the same.
+  there is nothing to move, and `--dry-run` says the same. When that folder
+  is the only thing left, `--dry-run` no longer tells you to run the command.
 
 - **The session start finds plans and memory it used to miss.** Every install
   creates an empty `.apothem/plans/`, so a project whose plans were still in a
@@ -84,23 +85,29 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   underscore or a space is found, and a project is never given the memory of
   another project whose name ends the same way. On a harness with no
   per-project memory folder, `MEMORY.md` can live in the project's
-  `.apothem/memory/`, and the session start reads it there.
+  `.apothem/memory/`, and the session start reads it there when the project
+  has no Claude Code memory folder.
 
 - **A user-scope install no longer creates a global plans folder.**
   Installing into `~/.claude`, or with `workspace.scope: user-home`, created
   `~/.claude/.apothem/plans/` or `~/.apothem/plans/`, the global plans
   folders the plans rules forbid. The memory, contexts and learning stores are
-  still created there; the plans folder is created only in a project.
+  still created there; the plans folder is created only in a project. The
+  harness pages say so in every language.
 
 - **The shell plan check no longer reads quoted text as a write.** A `>` or
   `|` inside quotes, such as a search pattern, was taken for a redirect or a
   pipe, so a read-only `grep` could be reported as a write to a plans folder.
   Quoted and escaped characters are now data, and `>|` counts as a redirect.
+  A quote inside a `#` comment, as in `# don't`, no longer hides the lines
+  after it, and a PowerShell command is read with PowerShell's quoting, where
+  a backslash is a path separator.
 
 - **The plan commands, rules and messages match what the code does.**
-  `/plan-spec --quick` writes every frontmatter field the plan schema
-  requires and adds the documented `.gitignore` lines (`.apothem/*` and
-  `!.apothem/.keep`). `/plan-execute`, `/plan-design`, `/plan-review` and
+  `/plan-spec --quick` and `/research-spec --quick` write every frontmatter
+  field the plan schema requires, and `/plan-spec --quick` adds the
+  documented `.gitignore` lines (`.apothem/*` and `!.apothem/.keep`).
+  `/plan-execute`, `/plan-design`, `/plan-review` and
   `/plan-status` pick the most recently changed plan when none is named, and
   in a project with no plan they say so and point to `/plan-spec` instead of
   sending you to another stage. With no plan, the step before context
