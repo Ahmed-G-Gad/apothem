@@ -2,7 +2,7 @@
 title: "Plan-Disziplin — Projektlokaler, flüchtiger Arbeitsspeicher"
 description: "Verwalten Sie projektlokalen, flüchtigen Arbeitsspeicher in .apothem/plans/ (ein Legacy-.plans/-Baum wird per apothem migrate-workspace aktualisiert) mit Frontmatter-Schema, Lebenszyklus-Übergängen, Promotion zu ADRs und Durchsetzung über Hooks und Validatoren."
 machineTranslated: true
-sourceHash: "54218082c544af87"
+sourceHash: "30ff3e5bf94bc704"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,7 +41,7 @@ Pläne gehen ADRs voraus. Wenn ein Plan zu einer dauerhaften Entscheidung konver
 - **Sichtbarkeit.** Der Ordner wird gemäß dem kanonischen Snippet in §6 in der `.gitignore` des Projekts registriert. Die Laufzeit des Harnesses **MUSS** vor jedem Schreibvorgang verifizieren, dass dieser Eintrag vorhanden ist; falls er fehlt, hängt sie den Eintrag mit einem einzeiligen Header-Kommentar und dem Link zu diesem Dokument an.
 - **Dateinamenskonvention.** `YYYY-MM-DD--<kebab-case-slug>.md`. Für größere Arbeitsbereiche unterkategorisieren Sie unter `.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`.
   - Beispiele: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`, `.apothem/plans/api/2026-04-30--rate-limit-rollout.md`.
-- **Index.** Eine optionale `.apothem/plans/INDEX.md` (ebenfalls gitignored) kann Links und Status aggregieren; falls vorhanden, pflegt die Laufzeit des Harnesses sie bei jedem Plan-Schreibvorgang.
+- **Index.** Eine optionale `.apothem/plans/INDEX.md` (ebenfalls gitignored) kann Links und Status aggregieren. Kein Werkzeug legt sie an oder aktualisiert sie; wer eine führt, pflegt sie von Hand.
 - **Archivierung.** Konvergierte oder aufgegebene Pläne werden nach `.apothem/plans/_archive/` verschoben. Niemals ohne ausdrückliche Bestätigung per strukturierter Rückfrage gelöscht.
 - **Autorschafts-Header bei Plänen.** Pläne sind von der SPDX-Zeile des Autorschafts-Headers **ausgenommen** (gemäß [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Ausnahmeliste). Sie sind gitignored-Ephemera; einen permanenten Herkunftsmarker auf flüchtigen Arbeitsspeicher anzuwenden, ist ein Kategorienfehler. Das Frontmatter (§3) trägt die Herkunft des Plans.
 
@@ -55,16 +55,16 @@ Jede Plan-Datei trägt:
 ---
 title: <human-readable title>
 project: <git-remote-url-or-canonical-local-path>
-created: <ISO-8601 timestamp>
-updated: <ISO-8601 timestamp>
-status: draft | in-progress | converged | abandoned
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
-supersedes: <prior-plan-relative-path or null>
-promotes-to: <ADR path or null>
+supersedes: [<prior-plan-relative-path>, ...]  # [] when none
+promotes-to: [<ADR path>, ...]  # [] when none
 ---
 ```
 
-Ein JSON Schema für Pläne lebt unter [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json). Der Slash-Befehl `/plan` (und der Validator `plans-discipline-language`) validiert bei jedem Schreibvorgang dagegen.
+Ein JSON Schema für Pläne lebt unter [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json), und jedes Feld oben ist Pflicht. Der Befehl `/plan-spec --quick` schreibt Frontmatter, das ihm entspricht. Nach dem Schreiben prüft nichts die Plan-Dateien gegen das Schema: Pläne sind gitignored, daher sieht keine CI-Prüfung sie.
 
 ---
 
@@ -159,8 +159,8 @@ Die Disziplin muss jede zukünftige Sitzung überdauern. Die folgenden Durchsetz
 2. **In-Repo-Anweisungsdatei pro Harness** — spiegelt dieselbe Direktive in der für die Anweisungsfläche dieses Harness angemessenen Rahmung wider (§4 *Plan-Disziplin*); vom selben Validator auf jeder registrierten Harness-Fläche erkannt.
 3. **Standard-Ausgabestil** — wenn eine Antwort planförmigen Inhalt produzieren würde (mehrstufige Strategie, Zerlegung, Design-Durchlauf, Debugging-Journal), leitet der Stil das Artefakt zu einem projektlokalen `.apothem/plans/`-Schreibvorgang, statt es inline zu drucken-und-verwerfen. Der Stil weist ausdrücklich an: *„Wenn keine Projektwurzel auffindbar ist, halten Sie mit einer strukturierten Rückfrage an, die den Operator fragt, wo geplant werden soll."*
 4. **Jeder delegierte Worker-Prompt** — trägt eine *Ausgabeflächen*-Strophe, die `.apothem/plans/` als Ziel für jedes Planungsartefakt benennt, und eine *Anti-Pattern*-Strophe, die harness-lokale Plan-Verzeichnisse als verboten benennt.
-5. **Ein dedizierter Slash-Befehl `/plan`** — akzeptiert einen Slug + Body, schreibt nach `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` mit korrektem Frontmatter, stellt sicher, dass die `.gitignore` des Ziels korrekt ist, weigert sich, in harness-config-root-Pfade zu schreiben.
-6. **Ein `pre-tool-use`-Hook — `plan-write-guard`** — fängt jeden Datei-Schreib-Tool-Aufruf ab. Wenn der Zielpfad mit einem harness-lokalen Plan-Speicherort übereinstimmt (zum Beispiel `~/.claude/plans/...` oder `~/.codex/.plans/...`) oder mit irgendeinem anderen globalen Ökosystem-Pfad, den die Heuristik als planförmig identifiziert, blockiert der Hook den Schreibvorgang und stellt eine strukturierte Rückfrage, die eine Umleitung in das `.apothem/plans/` des aktuellen Projekts vorschlägt.
+5. **Ein Befehl für schnelle Pläne, `/plan-spec --quick <slug>`** — schreibt `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` mit dem Frontmatter aus §3, stellt sicher, dass die `.gitignore` des Projekts das Snippet aus §6 enthält, und weigert sich, in harness-config-root-Pfade zu schreiben. (`/plan` selbst führt die vollständige Planungs-Pipeline aus.)
+6. **Ein `pre-tool-use`-Hook — `plan-write-guard`** — prüft jeden Datei-Schreib-Tool-Aufruf und jeden Shell-Befehl. Wenn der Zielpfad mit einem harness-lokalen Plan-Speicherort übereinstimmt (zum Beispiel `~/.claude/plans/...` oder `~/.codex/.plans/...`) oder mit irgendeinem anderen globalen Ökosystem-Pfad, den die Heuristik als planförmig identifiziert, fügt der Hook der Sitzung einen Hinweis hinzu, der eine strukturierte Rückfrage mit dem Vorschlag einer Umleitung in das `.apothem/plans/` des aktuellen Projekts empfiehlt. Der Hook ist beratend: Er meldet den Schreibvorgang und blockiert ihn nie. Die CI-Validatoren unten setzen die Regel durch.
 7. **CI-Validatoren** — `no-global-plans` lässt den Build fehlschlagen, wenn versionierter Plan-Arbeitsspeicher im veröffentlichten Baum wieder auftaucht; `plans-discipline-language` schlägt fehl, wenn die kanonische Direktive aus irgendeiner registrierten Harness-Anweisungsdatei oder dem Standard-Ausgabestil herausfällt. Die kanonischen Zielflächen des Validators (als Dateisystem-Verträge bewahrt) sind im umzäunten Block unten aufgeführt.
 
 ```text

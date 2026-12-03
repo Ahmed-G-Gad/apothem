@@ -2,7 +2,7 @@
 title: "계획 디시플린 — 프로젝트 로컬 임시 작업 메모리"
 description: "프론트매터 스키마, 라이프사이클 전이, ADR로의 승격, 훅과 검증기를 통한 강제를 사용하여 .apothem/plans/(레거시 .plans/ 트리는 apothem migrate-workspace로 업그레이드됨)에 있는 프로젝트 로컬 임시 작업 메모리를 관리합니다."
 machineTranslated: true
-sourceHash: "54218082c544af87"
+sourceHash: "30ff3e5bf94bc704"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,7 +41,7 @@ sourceHash: "54218082c544af87"
 - **가시성.** 이 폴더는 §6의 정규 스니펫에 따라 프로젝트의 `.gitignore`에 등록됩니다. 하니스는 어떤 쓰기 전에도 이 항목이 있는지 반드시 검증해야 합니다. 없으면 한 줄짜리 헤더 주석과 이 문서로의 링크와 함께 항목을 추가합니다.
 - **파일명 규약.** `YYYY-MM-DD--<kebab-case-slug>.md`. 더 큰 워크스페이스의 경우 `.apothem/plans/<area>/YYYY-MM-DD--<slug>.md` 아래에 하위 분류합니다.
   - 예: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`, `.apothem/plans/api/2026-04-30--rate-limit-rollout.md`.
-- **인덱스.** 선택 사항인 `.apothem/plans/INDEX.md`(역시 gitignore 대상)는 링크와 상태를 집계할 수 있으며, 존재하는 경우 하니스가 계획을 쓸 때마다 이를 유지합니다.
+- **인덱스.** 선택 사항인 `.apothem/plans/INDEX.md`(역시 gitignore 대상)는 링크와 상태를 집계할 수 있습니다. 이를 만들거나 갱신하는 도구는 없으며, 두는 사람이 직접 갱신합니다.
 - **아카이브.** 수렴되었거나 포기된 계획은 `.apothem/plans/_archive/`로 옮깁니다. 명시적인 구조화된 질의 확인 없이는 결코 삭제되지 않습니다.
 - **계획의 저작권 헤더.** 계획은 저작권 헤더 SPDX 라인에서 **면제**됩니다([`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header)의 §면제 목록 참조). 계획은 gitignore 대상의 일시적 산출물이며, 일시적 작업 메모리에 영구 출처 표지를 붙이는 것은 범주 오류입니다. 프런트매터(§3)가 계획의 출처를 담습니다.
 
@@ -55,16 +55,16 @@ sourceHash: "54218082c544af87"
 ---
 title: <human-readable title>
 project: <git-remote-url-or-canonical-local-path>
-created: <ISO-8601 timestamp>
-updated: <ISO-8601 timestamp>
-status: draft | in-progress | converged | abandoned
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
-supersedes: <prior-plan-relative-path or null>
-promotes-to: <ADR path or null>
+supersedes: [<prior-plan-relative-path>, ...]  # [] when none
+promotes-to: [<ADR path>, ...]  # [] when none
 ---
 ```
 
-계획용 JSON 스키마는 [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json)에 있습니다. `/plan` 슬래시 명령(및 `plans-discipline-language` 검증기)은 모든 쓰기 시 이 스키마에 대해 검증합니다.
+계획용 JSON 스키마는 [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json)에 있으며, 위의 모든 필드는 필수입니다. `/plan-spec --quick` 명령은 이 스키마에 맞는 프런트매터를 씁니다. 작성된 뒤에 계획 파일을 스키마와 대조하는 것은 없습니다. 계획은 gitignore 대상이라 어떤 CI 검사도 이를 보지 못합니다.
 
 ---
 
@@ -159,8 +159,8 @@ promotes-to: <ADR path or null>
 2. **하니스별 저장소 내 지시 파일** — 그 하니스의 지시 표면에 맞는 틀로 같은 지시를 미러링합니다(§4 *Plans Discipline*). 등록된 각 하니스 표면에서 같은 검증기가 감지합니다.
 3. **기본 출력 스타일** — 응답이 계획 형태의 내용(다단계 전략, 분해, 설계 워크스루, 디버깅 일지)을 만들어 낼 때, 스타일은 그 산출물을 인라인으로 출력하고 버리는 대신 프로젝트 로컬 `.apothem/plans/`에 쓰도록 보냅니다. 스타일은 명시적으로 지시합니다: *"프로젝트 루트를 찾을 수 없으면, 어디에 계획할지 운영자에게 묻는 구조화된 질의로 중단한다."*
 4. **모든 위임된 워커 프롬프트** — 계획 산출물의 대상으로 `.apothem/plans/`를 명시하는 *Output Surface* 조항과, 하니스 로컬 계획 디렉터리를 금지 대상으로 명시하는 *Anti-Pattern* 조항을 담습니다.
-5. **전용 `/plan` 슬래시 명령** — slug와 본문을 받아 올바른 프런트매터로 `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md`에 씁니다. 대상의 `.gitignore`가 올바른지 보장하며, 하니스 구성 루트 경로에 쓰는 것을 거부합니다.
-6. **`pre-tool-use` 훅 — `plan-write-guard`** — 모든 파일 쓰기 도구 호출을 가로챕니다. 대상 경로가 하니스 로컬 계획 위치(예: `~/.claude/plans/...` 또는 `~/.codex/.plans/...`)이거나, 휴리스틱이 계획 형태로 식별하는 다른 전역 생태계 경로와 일치하면, 훅은 쓰기를 차단하고 현재 프로젝트의 `.apothem/plans/`로 방향을 바꾸도록 제안하는 구조화된 질의를 띄웁니다.
+5. **빠른 계획 명령 `/plan-spec --quick <slug>`** — §3의 프런트매터로 `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md`에 씁니다. 프로젝트의 `.gitignore`에 §6의 스니펫이 있는지 확인하며, 하니스 구성 루트 경로에 쓰는 것을 거부합니다. (`/plan` 자체는 전체 계획 파이프라인을 실행합니다.)
+6. **`pre-tool-use` 훅 — `plan-write-guard`** — 모든 파일 쓰기 도구 호출과 셸 명령을 검사합니다. 대상 경로가 하니스 로컬 계획 위치(예: `~/.claude/plans/...` 또는 `~/.codex/.plans/...`)이거나, 휴리스틱이 계획 형태로 식별하는 다른 전역 생태계 경로와 일치하면, 훅은 세션에 메모를 추가해 현재 프로젝트의 `.apothem/plans/`로 방향을 바꾸도록 제안하는 구조화된 질의를 권합니다. 이 훅은 권고용입니다. 쓰기를 알리기만 하고 절대 차단하지 않습니다. 규칙은 아래의 CI 검증기가 강제합니다.
 7. **CI 검증기** — `no-global-plans`는 커밋된 계획 작업 메모리가 게시된 트리에 다시 나타나면 빌드를 실패시킵니다. `plans-discipline-language`는 정식 지시가 등록된 하니스 지시 파일이나 기본 출력 스타일에서 빠지면 실패합니다. 검증기가 다루는 정식 대상 표면(파일시스템 계약으로 보존됨)은 아래 펜스 블록에 나열되어 있습니다.
 
 ```text

@@ -39,7 +39,7 @@ Plans precede ADRs. When a plan converges to a durable decision, the decision is
 - **Visibility.** The folder is registered in the project's `.gitignore` per the canonical snippet at §6. The harness MUST verify this entry is present before any write; if absent, it appends the entry with a one-line header comment and the link to this document.
 - **Filename convention.** `YYYY-MM-DD--<kebab-case-slug>.md`. For larger workspaces, sub-categorize under `.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`.
   - Examples: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`, `.apothem/plans/api/2026-04-30--rate-limit-rollout.md`.
-- **Index.** An optional `.apothem/plans/INDEX.md` (also gitignored) may aggregate links and statuses; if present, the harness maintains it on every plan write.
+- **Index.** An optional `.apothem/plans/INDEX.md` (also gitignored) may aggregate links and statuses. No tool creates or updates it; whoever keeps one updates it by hand.
 - **Archive.** Converged or abandoned plans relocate to `.apothem/plans/_archive/`. Never deleted without explicit structured inquiry confirmation.
 - **Authorship header on plans.** Plans are **exempt** from the authorship-header SPDX line (per [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Exception List). They are gitignored ephemera; applying a permanent provenance marker to transient working memory is a category error. Frontmatter (§3) carries the plan's provenance.
 
@@ -53,16 +53,16 @@ Every plan file carries:
 ---
 title: <human-readable title>
 project: <git-remote-url-or-canonical-local-path>
-created: <ISO-8601 timestamp>
-updated: <ISO-8601 timestamp>
-status: draft | in-progress | converged | abandoned
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
-supersedes: <prior-plan-relative-path or null>
-promotes-to: <ADR path or null>
+supersedes: [<prior-plan-relative-path>, ...]  # [] when none
+promotes-to: [<ADR path>, ...]  # [] when none
 ---
 ```
 
-A JSON Schema for plans lives at [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json). The `/plan` slash command (and the `plans-discipline-language` validator) validates against it on every write.
+A JSON Schema for plans lives at [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json), and every field above is required. The `/plan-spec --quick` command writes frontmatter that matches it. Nothing checks plan files against the schema after they are written: plans are gitignored, so no CI check sees them.
 
 ---
 
@@ -157,8 +157,8 @@ The discipline must survive every future session. The following enforcement surf
 2. **Per-harness in-repo instruction file** — mirrors the same directive in the framing appropriate to that harness's instruction surface (§4 *Plans Discipline*); detected by the same validator on each registered harness surface.
 3. **Default output-style** — when a response would produce plan-shaped content (multi-step strategy, decomposition, design walkthrough, debugging journal), the style routes the artifact to a project-local `.apothem/plans/` write rather than printing-and-discarding inline. The style explicitly instructs: *"If no project root is discoverable, halt with a structured inquiry asking the operator where to plan."*
 4. **Every delegated worker prompt** — carries an *Output Surface* stanza naming `.apothem/plans/` as the destination for any planning artifact, and an *Anti-Pattern* stanza naming harness-local plan directories as forbidden.
-5. **A dedicated `/plan` slash command** — accepts a slug + body, writes to `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` with correct frontmatter, ensures the destination's `.gitignore` is correct, refuses to write to harness-config-root paths.
-6. **A `pre-tool-use` hook — `plan-write-guard`** — intercepts every file-write tool call. If the target path matches a harness-local plan location (for example `~/.claude/plans/...` or `~/.codex/.plans/...`) or any other global-ecosystem path the heuristic identifies as plan-shaped, the hook blocks the write and raises a structured inquiry proposing redirection to the current project's `.apothem/plans/`.
+5. **A quick-plan command, `/plan-spec --quick <slug>`** — writes `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` with the §3 frontmatter, makes sure the project's `.gitignore` carries the §6 snippet, and refuses to write to harness-config-root paths. (`/plan` itself runs the full planning pipeline.)
+6. **A `pre-tool-use` hook — `plan-write-guard`** — inspects every file-write tool call and shell command. If the target path matches a harness-local plan location (for example `~/.claude/plans/...` or `~/.codex/.plans/...`) or any other global-ecosystem path the heuristic identifies as plan-shaped, the hook adds a note to the session recommending a structured inquiry that proposes redirection to the current project's `.apothem/plans/`. The hook is advisory: it reports the write and never blocks it. The CI validators below enforce the rule.
 7. **CI validators** — `no-global-plans` fails the build if committed plan working memory reappears in the published tree; `plans-discipline-language` fails if the canonical directive drops out of any registered harness instruction file or the default output-style. The validator's canonical target surfaces (preserved as filesystem contracts) are listed in the fenced block below.
 
 ```text
