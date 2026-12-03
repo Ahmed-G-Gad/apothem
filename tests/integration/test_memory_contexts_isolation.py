@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from apothem.harnesses._shared.install_driver import (
     _materialize_data_surfaces,
     run_install,
@@ -113,3 +115,44 @@ def test_re_materialization_preserves_operator_records(tmp_path: Path) -> None:
     assert store_a.contains(record.id)
     assert store_a.count() == 1
     assert all(result.outcome == "unchanged" for result in results)
+
+
+def test_user_scope_install_creates_no_plans_folder(tmp_path: Path) -> None:
+    # Plans live only in a project. A user-scope install seeds its data
+    # stores under the harness root, which is a harness configuration folder,
+    # so it must not create a plans folder there.
+    harness_root = tmp_path / "home" / ".claude"
+
+    run_install("claude_code", harness_root=harness_root)
+
+    home = resolve_shared_data_home(base=harness_root)
+    assert home.memory.is_dir()
+    assert not home.plans.exists()
+
+
+def test_project_scope_install_keeps_its_plans_folder(tmp_path: Path) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+
+    _materialize_data_surfaces("zed", project, project_scope=True)
+
+    assert resolve_shared_data_home(base=project).plans.is_dir()
+
+
+def test_user_home_workspace_scope_creates_no_plans_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # ``workspace.scope: user-home`` puts the stores in the user home, which
+    # is not a project either.
+    home = tmp_path / "user-home"
+    home.mkdir()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    project = tmp_path / "project"
+    project.mkdir()
+    profile = {"workspace": {"scope": "user-home"}}
+
+    _materialize_data_surfaces("zed", project, profile=profile, project_scope=True)
+
+    shared = resolve_shared_data_home(base=home)
+    assert shared.memory.is_dir()
+    assert not shared.plans.exists()
