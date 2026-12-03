@@ -268,7 +268,7 @@ def numbered_under(
 
 
 #: Every character Claude Code replaces with ``-`` in a project folder name.
-_SLUG_UNSAFE = re.compile(r"[^A-Za-z0-9]")
+_SLUG_UNSAFE: Final[re.Pattern[str]] = re.compile(r"[^A-Za-z0-9]")
 
 
 def project_slug(root: Path) -> str:
@@ -276,8 +276,8 @@ def project_slug(root: Path) -> str:
 
     Claude Code names a project's folder under ``<root>/projects/`` by keeping
     every ASCII letter and digit, case included, and turning every other
-    character into ``-`` (``C:\\Users\\me\\my_app`` becomes
-    ``C--Users-me-my-app``). Runs of ``-`` are kept, as on disk.
+    character into ``-`` (``/work/my_app v2`` becomes ``-work-my-app-v2``).
+    Runs of ``-`` are kept, as on disk.
     """
     return _SLUG_UNSAFE.sub("-", str(root).rstrip("/\\"))
 

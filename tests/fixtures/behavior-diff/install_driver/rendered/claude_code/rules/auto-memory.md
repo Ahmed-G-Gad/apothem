@@ -35,7 +35,7 @@ Memory is one of four persistent-state artifacts. Place content by destination:
 
 ### 1.1 Which Memory Store
 
-- **A harness with its own project memory** (Claude Code: `<harness-root>/projects/{hash}/memory/`, keyed by the project path): write `MEMORY.md` and its topic files there.
+- **A harness with its own project memory** (the `claude_code` harness: `<harness-root>/projects/{hash}/memory/`, keyed by the project path): write `MEMORY.md` and its topic files there.
 - **A harness with no per-project memory folder**: write `MEMORY.md` and its topic files under the project's shared working directory, `<project-root>/.apothem/memory/`. Never invent a `projects/{hash}/memory/` path inside that harness's configuration folder; it is the vendor's folder, and nothing reads it. The session-start bootstrap reads `<project-root>/.apothem/memory/MEMORY.md` when the harness has no index of its own.
 - **`.apothem/memory/records.json`** is the engine's structured store, not an agent notebook: schema-checked records that Apothem commands write (`apothem install` seeds it, `apothem migrate-workspace` merges legacy stores into it). Do not edit it by hand; keep agent memory in the Markdown files beside it.
 
