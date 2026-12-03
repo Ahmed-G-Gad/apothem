@@ -6,8 +6,9 @@ PEP 639's ``License-Expression`` describes the whole distribution. The wheel
 and sdist declared ``MIT`` while shipping ``apothem/_vendor/typing_extensions.py``
 under PSF-2.0, so license scanners under-reported the obligations. The
 expression and ``license-files`` now follow the licenses REUSE.toml records
-for the vendored tree. The npm package and the Claude Code plugin ship the same
-vendored tree, so their manifests carry the same expression.
+for the vendored tree. The npm package, the Claude Code plugin and the Gemini
+CLI and Qwen Code extensions ship the same vendored tree, so their manifests
+carry the same expression.
 """
 
 from __future__ import annotations
@@ -72,9 +73,11 @@ def _marketplace_entry_license() -> object:
     return entry["license"]
 
 
-# The npm package and the Claude Code plugin both ship the engine with its
-# vendored tree (npm's ``files`` lists ``src/apothem/``; the plugin copies it to
-# ``lib/apothem/``), so each declares the same expression as the wheel.
+# The npm package, the Claude Code plugin and the Gemini CLI and Qwen Code
+# extensions all ship the engine with its vendored tree (npm's ``files`` lists
+# ``src/apothem/``; the plugin copies it to ``lib/apothem/``; both extensions
+# install by cloning the whole repository), so each declares the same
+# expression as the wheel.
 @pytest.mark.parametrize(
     ("surface", "declared"),
     [
@@ -85,8 +88,17 @@ def _marketplace_entry_license() -> object:
             lambda: _json("plugins/claude-code/.claude-plugin/plugin.json")["license"],
         ),
         (".claude-plugin/marketplace.json", _marketplace_entry_license),
+        ("gemini-extension.json", lambda: _json("gemini-extension.json")["license"]),
+        ("qwen-extension.json", lambda: _json("qwen-extension.json")["license"]),
     ],
-    ids=["npm-package", "plugin-constant", "plugin-manifest", "marketplace-entry"],
+    ids=[
+        "npm-package",
+        "plugin-constant",
+        "plugin-manifest",
+        "marketplace-entry",
+        "gemini-extension",
+        "qwen-extension",
+    ],
 )
 def test_engine_carrying_manifests_declare_the_wheel_expression(
     surface: str, declared: Callable[[], object]
