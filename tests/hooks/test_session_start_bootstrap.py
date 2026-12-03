@@ -271,7 +271,14 @@ class TestProjectSlug:
     def test_windows_path_slugified(self) -> None:
         result = ssb.project_slug(Path("C:/Users/test-user/.claude"))
 
-        assert result == "c--users-test-user--claude"
+        assert result == "C--Users-test-user--claude"
+
+    def test_every_other_character_becomes_a_dash(self) -> None:
+        # Claude Code keeps letters and digits, case included, and turns every
+        # other character (``_``, a space, ``.``) into ``-``.
+        result = ssb.project_slug(Path("/home/Dev/my_app v2.1"))
+
+        assert result == "-home-Dev-my-app-v2-1"
 
 
 class TestFindMemoryIndex:
@@ -324,26 +331,38 @@ class TestFindMemoryIndex:
     def test_missing_projects_dir_returns_none(self, tmp_path: Path) -> None:
         assert ssb.find_memory_index(tmp_path / "empty") is None
 
-    def test_leaf_fallback_matches_boundary_suffix(self, tmp_path: Path) -> None:
-        # The leaf is the trailing kebab segment of the project slug, so a
-        # slug ending in ``-<leaf>`` is a genuine match for this project.
-        project = tmp_path / "my-app"
-        fallback = (
+    def test_project_with_underscore_and_space_is_found(self, tmp_path: Path) -> None:
+        # The on-disk folder Claude Code makes for ``.../my_app v2``.
+        project = tmp_path / "work" / "my_app v2"
+        slug = "".join(
+            ch if ch.isascii() and ch.isalnum() else "-" for ch in str(project)
+        )
+        direct = tmp_path / "harness" / "projects" / slug / "memory" / "MEMORY.md"
+        direct.parent.mkdir(parents=True)
+        direct.write_text("# m", encoding="utf-8")
+
+        assert ssb.find_memory_index(project) == direct
+
+    def test_another_project_ending_in_the_same_leaf_is_never_used(
+        self, tmp_path: Path
+    ) -> None:
+        # ``-`` is also the slug separator, so a leaf-suffix match would take
+        # ``.../other-proj`` for ``.../proj``: another project's memory.
+        project = tmp_path / "work" / "proj"
+        other = (
             tmp_path
             / "harness"
             / "projects"
-            / "c--work-my-app"
+            / "c--elsewhere-other-proj"
             / "memory"
             / "MEMORY.md"
         )
-        fallback.parent.mkdir(parents=True)
-        fallback.write_text("# m", encoding="utf-8")
+        other.parent.mkdir(parents=True)
+        other.write_text("# m", encoding="utf-8")
 
-        assert ssb.find_memory_index(project) == fallback
+        assert ssb.find_memory_index(project) is None
 
-    def test_leaf_fallback_rejects_bare_substring(self, tmp_path: Path) -> None:
-        # A mere substring must NOT cross-match: a project named ``my-app-fork``
-        # is NOT this ``my-app`` project's memory.
+    def test_bare_substring_never_matches(self, tmp_path: Path) -> None:
         project = tmp_path / "my-app"
         other = (
             tmp_path
@@ -357,6 +376,34 @@ class TestFindMemoryIndex:
         other.write_text("# m", encoding="utf-8")
 
         assert ssb.find_memory_index(project) is None
+
+    def test_shared_project_store_is_the_fallback(self, tmp_path: Path) -> None:
+        # A harness with no per-project memory folder keeps the index in the
+        # project's shared working directory.
+        project = tmp_path / "work" / "proj"
+        shared = project / ".apothem" / "memory" / "MEMORY.md"
+        shared.parent.mkdir(parents=True)
+        shared.write_text("# m", encoding="utf-8")
+
+        assert ssb.find_memory_index(project) == shared
+
+    def test_harness_store_wins_over_the_shared_store(self, tmp_path: Path) -> None:
+        project = tmp_path / "work" / "proj"
+        shared = project / ".apothem" / "memory" / "MEMORY.md"
+        shared.parent.mkdir(parents=True)
+        shared.write_text("# shared", encoding="utf-8")
+        direct = (
+            tmp_path
+            / "harness"
+            / "projects"
+            / ssb.project_slug(project)
+            / "memory"
+            / "MEMORY.md"
+        )
+        direct.parent.mkdir(parents=True)
+        direct.write_text("# harness", encoding="utf-8")
+
+        assert ssb.find_memory_index(project) == direct
 
 
 class TestResolveProjectDir:
@@ -448,6 +495,50 @@ class TestBuildContext:
 
         assert "Plan summary:" in context
         assert "No active plan suite detected" in context
+
+    @staticmethod
+    def _suite(plans: Path, name: str) -> Path:
+        suite = plans / name
+        suite.mkdir(parents=True)
+        (suite / "PROGRESS.md").write_text("## Status: active\n", encoding="utf-8")
+        (suite / "PLAN-NOTES.md").write_text("", encoding="utf-8")
+        return suite
+
+    def test_legacy_suite_is_read_when_the_canonical_tree_is_empty(
+        self, tmp_path: Path
+    ) -> None:
+        # Every install creates an empty .apothem/plans/, so the folder's
+        # existence must not hide a legacy suite that has not been migrated.
+        project = tmp_path / "project"
+        (project / ".apothem" / "plans").mkdir(parents=True)
+        self._suite(project / ".plans", "legacy-suite")
+
+        context = ssb.build_context(tmp_path / "installed", None, project)
+
+        assert "legacy-suite" in context
+        assert "No active plan suite detected" not in context
+        assert "apothem migrate-workspace" in context
+
+    def test_canonical_suite_wins_and_legacy_tree_still_gets_the_notice(
+        self, tmp_path: Path
+    ) -> None:
+        project = tmp_path / "project"
+        self._suite(project / ".apothem" / "plans", "new-suite")
+        self._suite(project / ".plans", "old-suite")
+
+        context = ssb.build_context(tmp_path / "installed", None, project)
+
+        assert "new-suite" in context
+        assert "old-suite" not in context
+        assert "apothem migrate-workspace" in context
+
+    def test_no_migration_notice_without_a_legacy_tree(self, tmp_path: Path) -> None:
+        project = tmp_path / "project"
+        self._suite(project / ".apothem" / "plans", "new-suite")
+
+        context = ssb.build_context(tmp_path / "installed", None, project)
+
+        assert "migrate-workspace" not in context
 
     def test_full_context_assembly(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
