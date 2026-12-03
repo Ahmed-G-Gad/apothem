@@ -28,6 +28,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Every instruction file Apothem writes carries the same short rule
+  summary.** The "Engineering disciplines in force" list differed from tool to
+  tool: Cursor had eight entries, Gemini CLI six, and Codex, Kimi Code and
+  Qwen Code had none. All eleven instruction files now carry one shared list of
+  ten, which adds the end-of-session close. The Antigravity file leaves it out
+  because Antigravity loads the full rules. The install, uninstall and backup
+  instructions at the end of each file, which loaded into every session, are
+  now one sentence; the full steps stay on each tool's page.
+
 - **The session-start notes are shorter and fit the session.** The fixed
   "Conformity posture" text added at the start of every session went from
   about 2,600 characters to about 420 when no plan is in progress. The two
