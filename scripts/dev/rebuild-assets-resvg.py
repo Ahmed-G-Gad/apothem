@@ -141,6 +141,11 @@ def sync_runtime_svgs() -> None:
 def mirror_site_public() -> None:
     """Mirror the web-served asset subset into the Next.js public directory."""
     SITE_PUBLIC.mkdir(parents=True, exist_ok=True)
+    # The light logo rasters (logo.png, logo-192/256/512.png) stay mirrored on
+    # purpose even though no page or manifest names them any more: they are
+    # published URLs on the live site, and an app installed from an earlier
+    # manifest still points at logo-192.png and logo-512.png until the browser
+    # refetches it.
     for name in (
         "logo.svg",
         "logo-dark.svg",

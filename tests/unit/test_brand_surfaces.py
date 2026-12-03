@@ -162,6 +162,12 @@ def test_codex_plugin_logo_is_an_opaque_dark_tile() -> None:
     _assert_opaque_dark_tile(_CODEX_LOGO, 256)
 
 
+def test_codex_plugin_logo_matches_the_tile_icon() -> None:
+    # The generator renders both from the same master at 512 px. Neither is
+    # edited by hand, so a difference means one of them was.
+    assert _CODEX_LOGO.read_bytes() == (_ASSETS / "logo-tile-512.png").read_bytes()
+
+
 def test_installed_app_label_uses_the_product_name() -> None:
     manifest = _manifest()
     assert manifest["short_name"] == "Apothem"
