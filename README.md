@@ -762,6 +762,11 @@ graph LR
     A --> GL["project .apothem/providers/glm.toml<br/>GLM (Z.ai)"]
 ```
 
+Where this README is shown without diagram support, such as on the npm
+package page, the diagram above appears as code; the
+[architecture overview](https://apothem.ahmedgad.com/docs/architecture/) draws
+the same flow.
+
 Each harness has its own per-harness adapter that:
 
 - **Maps** profile elements (rules, skills, helpers, hooks) onto harness-native primitives where they exist and Apothem-owned support paths where they do not.
@@ -784,6 +789,10 @@ flowchart LR
     PL["/plan<br/>spec · generate · review · execute"] --> FO["/fortress<br/>detect · remediate · re-audit · gate"]
     FO --> SH["ship<br/>release gate"]
 ```
+
+Where the diagram above appears as code, the paragraph before it describes the
+same loop; the [pipeline overview](https://apothem.ahmedgad.com/docs/pipeline/)
+covers each stage.
 
 For a non-trivial mission, an opt-in `/workflow` capability dispatches genuinely-independent critique-synthesis workers that keep the main conversation lean — each finding is verified before it survives, and beyond-mission fixes are disclosed. It is **default-off**: a clean install never auto-invokes it; you turn it on when you want it.
 

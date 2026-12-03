@@ -5,17 +5,17 @@
     "email": "me@ahmedgad.com",
     "url": "https://github.com/ahmed-g-gad"
   },
-  "description": "Marketplace for the apothem plugin: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand, bundled with the self-contained apothem engine that materializes native configs for 17 AI harnesses.",
+  "description": "Marketplace for the Apothem plugin: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand, bundled with the self-contained Apothem engine that materializes native configs for 17 AI harnesses.",
   "version": "1.6.0",
   "metadata": {
-    "description": "Marketplace for the apothem plugin: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand, bundled with the self-contained apothem engine that materializes native configs for 17 AI harnesses.",
+    "description": "Marketplace for the Apothem plugin: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand, bundled with the self-contained Apothem engine that materializes native configs for 17 AI harnesses.",
     "version": "1.6.0"
   },
   "plugins": [
     {
       "name": "apothem",
       "source": "./plugins/claude-code",
-      "description": "Host-agnostic AI-harness configuration catalog: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand — bundled with the self-contained apothem engine that materializes native configs for 17 harnesses behind a conformity governance gate and signed releases.",
+      "description": "Host-agnostic AI-harness configuration catalog: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand — bundled with the self-contained Apothem engine that materializes native configs for 17 harnesses behind a conformity governance gate and signed releases.",
       "author": {
         "name": "Ahmed G. Gad",
         "email": "me@ahmedgad.com",
@@ -23,7 +23,7 @@
       },
       "homepage": "https://apothem.ahmedgad.com",
       "repository": "https://github.com/ahmed-g-gad/apothem",
-      "license": "MIT",
+      "license": "MIT AND PSF-2.0",
       "category": "productivity",
       "keywords": [
         "configuration",

@@ -8,7 +8,7 @@
   "homepage": "https://apothem.ahmedgad.com/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ahmed-g-gad/apothem.git",
+    "url": "https://github.com/ahmed-g-gad/apothem",
     "directory": "vscode-extension"
   },
   "bugs": {

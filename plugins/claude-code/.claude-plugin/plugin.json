@@ -2,7 +2,7 @@
   "name": "apothem",
   "displayName": "Apothem",
   "version": "1.6.0",
-  "description": "Host-agnostic AI-harness configuration catalog: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand \u2014 bundled with the self-contained apothem engine.",
+  "description": "Host-agnostic AI-harness configuration catalog: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand \u2014 bundled with the self-contained Apothem engine.",
   "author": {
     "name": "Ahmed G. Gad",
     "email": "me@ahmedgad.com",
@@ -10,7 +10,7 @@
   },
   "homepage": "https://apothem.ahmedgad.com",
   "repository": "https://github.com/ahmed-g-gad/apothem",
-  "license": "MIT",
+  "license": "MIT AND PSF-2.0",
   "keywords": [
     "configuration",
     "profiles",

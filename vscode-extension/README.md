@@ -9,8 +9,9 @@ editor. One profile, materialized into the editor's native configuration surface
 lock-step with the Apothem engine.
 
 This extension is a thin convenience layer: every command runs the Apothem
-engine itself, so it always reflects your installed Apothem version and never
-duplicates engine logic.
+engine itself and never duplicates engine logic. By default that is the engine
+release pinned to this extension's version; set your own runner (see
+[Requirements](#requirements)) to use a different one.
 
 ## Commands
 
