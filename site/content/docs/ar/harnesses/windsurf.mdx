@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "محوّل إطار عمل Apothem لـ Windsurf (إصدار عام)."
 machineTranslated: true
-sourceHash: "6ddfbde9bafb1d18"
+sourceHash: "d067c1f1c63d278a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -265,10 +265,11 @@ section of src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md. */}
 المهارات التي يكتبها التثبيت دون إعداد إضافي. أما استيراده من <bdi>Claude Code</bdi>، المفعّل
 افتراضيًا، فيقرأ المهارات من مجلّد <bdi>`.claude/skills/`</bdi> في المشروع فقط، لذا ليس
 موثّقًا أن المهارات التي يكتبها تثبيت <bdi>Apothem</bdi> لـ <bdi>Claude Code</bdi> في
-<bdi>`~/.claude/skills/`</bdi> تظهر هناك أيضًا. ولم يتحقّق <bdi>Apothem</bdi> من كيفية تعامل
-<bdi>Windsurf</bdi> مع مفتاح ترويسة في <bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات
-<bdi>`user-invocable`</bdi>، و<bdi>`disable-model-invocation`</bdi>، و<bdi>`allowed-tools`</bdi>، و<bdi>`argument-hint`</bdi>،
-وخريطة <bdi>`metadata`</bdi>.
+<bdi>`~/.claude/skills/`</bdi> تظهر هناك أيضًا.
+
+يقرأ <bdi>Devin</bdi> قائمة <bdi>`allowed-tools`</bdi> في المهارة كما يقرؤها <bdi>Claude Code</bdi>: ما دامت المهارة تعمل، تعمل الأدوات التي تسردها دون طلب إذن، أما الأداة التي لا تسردها فتطلب الإذن كالمعتاد. ولا تُقيِّد القائمة الأدوات التي تستطيع المهارة استخدامها. وتسرد مهارات <bdi>Apothem</bdi> أدوات للقراءة والبحث والتخطيط، بأسماء الأدوات في <bdi>Claude Code</bdi> على سطر واحد مفصول بفواصل. وتعرض وثائق <bdi>Devin</bdi> أسماء بأحرف صغيرة في قائمة <bdi>YAML</bdi>، لذا لم يتحقّق <bdi>Apothem</bdi> من أن <bdi>Devin</bdi> يطابقها؛ والأداة التي لا يطابقها تبقى تطلب الإذن كالمعتاد. ويعرض <bdi>Devin</bdi> أيضًا <bdi>`argument-hint`</bdi> الخاص بالمهارة بعد اسم أمرها. ولم يتحقّق <bdi>Apothem</bdi> من كيفية تعامل <bdi>Windsurf</bdi> مع مفتاح ترويسة في <bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات أيضًا <bdi>`user-invocable`</bdi>، و<bdi>`disable-model-invocation`</bdi>، وخريطة <bdi>`metadata`</bdi>.
+
+ويستورد <bdi>Devin</bdi> أيضًا مجلّد مهارات <bdi>Kiro</bdi> <bdi>`~/.kiro/skills/`</bdi> افتراضيًا. وعلى جهاز فيه تثبيت <bdi>Kiro</bdi> وتثبيت <bdi>Windsurf</bdi> معًا، يسرد <bdi>Devin</bdi> كل مهارة من مهارات <bdi>Apothem</bdi> مرتين، باسم <bdi>`/agents:<name>`</bdi> وباسم <bdi>`/kiro:<name>`</bdi>، بالنص نفسه. ولكي تُسرَد كل مهارة مرة واحدة، اضبط <bdi>`"read_config_from": {"kiro": false}`</bdi> في <bdi>`~/.config/devin/config.json`</bdi> (<bdi>`%APPDATA%\devin\config.json`</bdi> على <bdi>Windows</bdi>)، فيتوقّف <bdi>Devin</bdi> عن استيراد مهارات <bdi>Kiro</bdi>.
 
 يستورد <bdi>Devin Local</bdi> أيضًا ملفات قواعد تستخدمها أدوات أخرى، وهذه الاستيرادات
 مفعّلة افتراضيًا. ويمكن أن يحمل ثلاثة من تلك الملفات كتلة <bdi>Apothem</bdi>: ملف قواعد

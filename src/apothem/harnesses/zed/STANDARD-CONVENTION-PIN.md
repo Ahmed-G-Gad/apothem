@@ -5,7 +5,7 @@
 ## Snapshot
 
 - Snapshot date: 2026-11-28
-- Snapshot note: re-read on 2026-11-28 against the three Zed docs pages under Vendor Sources (instructions, skills, MCP); the instruction order, the skill folders and the `context_servers` key are unchanged, the skill catalog cap is now confirmed, and the MCP page names only "your settings file". The adapter installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
+- Snapshot note: re-read on 2026-11-28 against the four Zed docs pages under Vendor Sources (instructions, skills, MCP, tools) and the release list; the instruction order, the skill folders, the 50KB catalog cap and the `context_servers` key are unchanged, and the MCP page names only "your settings file". The tools page, read for the first time, settles the web-fetch cell (`partial`) and documents a built-in `spawn_agent` subagent tool; no Zed docs page documents agent hooks. The adapter installs skills and command skills at the shared `~/.agents/skills/` and the rules and templates corpus at `~/.config/apothem/`.
 - Adapter source: `src/apothem/harnesses/zed/`
 - Evidence level: vendor-doc pinned (living docs; no-immutable-source exception). No vendor-native UI claim is made here.
 - canonical-filename: `.rules`
@@ -13,7 +13,8 @@
 
 ## Official Surface Refresh
 
-- Refreshed 2026-11-28 against `zed.dev/docs` (instructions, skills, MCP).
+- Refreshed 2026-11-28 against `zed.dev/docs` (instructions, skills, MCP,
+  tools).
 - Surface: Zed reads one project instruction file, the first match in the
   list `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
   `.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`,
@@ -58,7 +59,15 @@
   release and, if it rejects extras, change `SHARED_TOPLEVEL_KEYS` in
   `install_driver_shared.py`.
 - The vendor documents threads, agent profiles, and external agents as
-  separate surfaces; the adapter authors none of them.
+  separate surfaces; the adapter authors none of them. Agent profiles (built-in
+  Write, Ask and Minimal, plus custom ones) live in settings and control which
+  tools the Zed Agent may use.
+- Subagents: the Zed Agent's built-in `spawn_agent` tool spawns a subagent with
+  its own context window. The docs define no file-based subagent format, so the
+  adapter authors no agents and `sub_agent_dispatch` stays `false`.
+- Hooks: no Zed docs page documents agent hooks or hook events (checked
+  2026-11-28 against the tools page and a search of `zed.dev/docs`); the
+  adapter authors none.
 
 ## Vendor Sources
 
@@ -67,7 +76,23 @@ Re-read 2026-11-28 unless marked.
 - <https://zed.dev/docs/ai/instructions> (instruction files and priority)
 - <https://zed.dev/docs/ai/mcp> (`context_servers`)
 - <https://zed.dev/docs/ai/skills> (skill locations, the 50KB catalog cap; the folder the adapter writes)
-- <https://github.com/zed-industries/zed/releases> (Zed's releases, in the repository the zed.dev home page links to; retrieved 2026-11-03)
+- <https://zed.dev/docs/ai/tools> (built-in agent tools: `fetch`, `search_web`, `spawn_agent`; tool lists vary by agent profile)
+- <https://zed.dev/docs/ai/agent-profiles> (the built-in Write, Ask and Minimal profiles and custom profiles; read 2026-11-29)
+- <https://github.com/zed-industries/zed/releases> (Zed's releases, in the repository the zed.dev home page links to; active, latest stable v1.30.2 and preview v1.31.0-pre on 2026-11-25)
+
+## Web-Fetch / Browser-Retrieval Surface
+
+- Capability: `web_fetch` = **partial**. The backing dimension for
+  `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
+  fetch capability").
+- Vendor-confirmed PARTIAL: the Zed Agent ships a built-in `fetch` tool that
+  fetches a URL and returns it as Markdown, available in every profile that
+  enables it; its built-in `search_web` tool is available only to Zed Pro
+  subscribers using the Zed provider.
+- Boundary: the tools belong to the Zed Agent; External Agents and Terminal
+  Threads bring their own tools.
+- Evidence: <https://zed.dev/docs/ai/tools> (living docs, no-immutable-source
+  exception), read 2026-11-28.
 
 ## Discovery Targets
 

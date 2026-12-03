@@ -2,11 +2,11 @@
 title: "钩子"
 description: "在 SessionStart、PreToolUse、PostToolUse 和 Stop 上触发的工具事件处理器，加载用于强制执行 git 隔离和计划纪律的消息上下文，并具有经过测试的运行时契约和按用户划分的状态。"
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
-钩子在工具事件上触发，并加载助手视为附加系统提示词的消息上下文。接线位于 Claude Code 的 `settings.json` 钩子区块（引擎安装）或插件的 `hooks.json`（插件安装）、Codex 的 `hooks.json` 钩子文件、Qwen Code 的 `settings.json` 钩子映射、CodeBuddy 的 `.codebuddy/settings.local.json` 钩子键（仅 SessionStart 和 PostToolUse）、Kiro 钩子文件 `.kiro/hooks/apothem.json`（仅 SessionStart）、GitHub Copilot 钩子文件 `.github/hooks/apothem.json`（仅 sessionStart 和 postToolUse）、Windsurf（Devin Local）的 `.devin/config.local.json` 钩子键（仅 SessionStart 和 PostToolUse），以及 Cursor 项目钩子文件 `.cursor/hooks.json`（仅 sessionStart）中。
+钩子在工具事件上触发，并加载助手视为附加系统提示词的消息上下文。接线位于 Claude Code 的 `settings.json` 钩子区块（引擎安装）或插件的 `hooks.json`（插件安装）、Codex 的 `hooks.json` 钩子文件、Qwen Code 的 `settings.json` 钩子映射、CodeBuddy 的 `.codebuddy/settings.local.json` 钩子键（仅 SessionStart 和 PostToolUse）、Kiro 钩子文件 `.kiro/hooks/apothem.json`（仅 SessionStart 和 PostCompact）、GitHub Copilot 钩子文件 `.github/hooks/apothem.json`（仅 sessionStart 和 postToolUse）、Windsurf（Devin Local）的 `.devin/config.local.json` 钩子键（仅 SessionStart 和 PostToolUse），以及 Cursor 项目钩子文件 `.cursor/hooks.json`（仅 sessionStart）中。
 
 | 事件 | 超时 | 用途 |
 |-------|--------:|---------|
@@ -38,14 +38,14 @@ sourceHash: "52136207e806bf6d"
 | `devin` | 带小写工具名（`exec`、`write`、`edit`）的 Claude stdin；项目根目录取自 `DEVIN_PROJECT_DIR` | Claude 信封 | SessionStart、UserPromptSubmit、PostToolUse |
 | `cursor` | camelCase 事件、`conversation_id`、`workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | camelCase 的 `sessionId`、`toolName`、`toolArgs`，或 PascalCase 加 snake_case 的形式 | `{"additionalContext": ...}` | SessionStart、PostToolUse、Notification |
-| `kiro` | 类 Claude 的 stdin、Kiro 工具 id（`execute_bash`、`fs_write`、`str_replace`） | 纯文本 | SessionStart、UserPromptSubmit |
+| `kiro` | 类 Claude 的 stdin、Kiro 工具 id（`execute_bash`、`fs_write`、`str_replace`） | 纯文本 | SessionStart、UserPromptSubmit、PostCompact |
 | `claude` | Claude 的 stdin | Claude 信封 | 每个事件 |
 
 `codebuddy`、`copilot`、`cursor`、`devin` 和 `kiro` 契约目前由某个 Apothem 适配器安装（`devin` 由 Windsurf 适配器安装）；`claude` 契约证明默认命令行未被改变。调度器在每种契约下都保持建议性：没有任何形状携带权限、决定、阻断或改写后的工具输入。
 
 Cursor 和 Devin Local 除了加载自身的钩子外，还会加载 Claude Code 设置文件中的钩子，因此当同一台机器上也有 Apothem 的 Claude Code 安装时，可能会运行两套钩子。SessionStart 引导只交付一次：厂商自己的命令（`--contract cursor` 或 `--contract devin`）与 Claude Code 副本（即默认命令行）在钩子状态目录中按会话和来源共享一个标记，后运行的那一个保持静默。只有当进程环境指明宿主（`CURSOR_PROJECT_DIR`、`CURSOR_VERSION` 或 `DEVIN_PROJECT_DIR`）时，默认命令行才会参与；在 Claude Code、Codex 和 Qwen Code 下，它从不读取该标记。该标记的约束持续十秒，因此同一会话之后的一次启动（例如第二次压缩）仍会交付其恢复上下文。PostToolUse 计数器不做去重，因此上下文大小计数器会在两处同时运行，并会提前达到其阈值。安装会打印一条说明，指出用于关闭该导入的厂商开关（Cursor 的“Include Third-Party Plugins, Skills, and Other Configs”；Devin 的 `read_config_from.claude`）。
 
-命令只在厂商会把其输出交给模型的地方注册。Kiro 仅在 `SessionStart` 和 `UserPromptSubmit` 时将钩子的 stdout 加入上下文，因此 Kiro 文件只注册 `SessionStart`。Copilot 从 `sessionStart` 和 `postToolUse` 读取 `additionalContext`，而从 `preToolUse` 只读取权限字段，因此 Copilot 文件以其 camelCase 名称注册这两个事件，且不注册任何防护。每个 Copilot 条目都带有一个 `bash` 命令和一个 `powershell` 命令。这两个文件都归 Apothem 所有，并写明执行安装那台机器的解释器和项目路径；各工具页面说明了这对仓库提交的文件意味着什么。
+命令只在厂商会把其输出交给模型的地方注册。Kiro 在 `SessionStart` 和 `UserPromptSubmit` 时将钩子的 stdout 加入上下文，并在压缩之后把 `PostCompact` 钩子的输出加入对话，因此 Kiro 文件注册 `SessionStart` 和 `PostCompact`。Copilot 从 `sessionStart` 和 `postToolUse` 读取 `additionalContext`，而从 `preToolUse` 只读取权限字段，因此 Copilot 文件以其 camelCase 名称注册这两个事件，且不注册任何防护。每个 Copilot 条目都带有一个 `bash` 命令和一个 `powershell` 命令。这两个文件都归 Apothem 所有，并写明执行安装那台机器的解释器和项目路径；各工具页面说明了这对仓库提交的文件意味着什么。
 
 Devin Local 从 `SessionStart`、`UserPromptSubmit` 和 `PostToolUse` 读取 `additionalContext`，且未为 `PreToolUse` 文档化任何此类字段，因此 Windsurf 的注册包含 `SessionStart` 和 `PostToolUse`，且不带匹配器（Devin 的匹配器是正则表达式，省略时匹配所有工具）。它写入本地覆盖文件 `.devin/config.local.json`，Devin 将该文件文档化为已被 gitignore，并自行通过 `.git/info/exclude` 将其排除在 git 之外。Cursor 的 `sessionStart` 钩子会将 `additional_context` 加入对话的初始上下文；第一个版本只注册该事件。Cursor 的 `.cursor/hooks.json` 是唯一的项目钩子文件，因此它归操作者所有：安装会向其中合并一个条目，保留操作者的条目和键，拒绝处理它无法无损改写的文件，并通过命令中的调度器路径识别自己的条目。Cursor 桌面应用在 Windows 上通过 PowerShell 运行钩子命令，因此在 Windows 宿主上，命令以 `& ` 开头。
 

@@ -1199,10 +1199,13 @@ harnesses:
       # never read or changed, and a hook an operator added to apothem.json is
       # kept (the hooks Apothem wrote are told apart by the dispatcher path in their
       # command, which holds with or without an install record). The file registers
-      # SessionStart only: Kiro adds a command's stdout to the context for
-      # SessionStart and UserPromptSubmit and ignores it for the tool events, so
-      # a PreToolUse or PostToolUse hook could deliver nothing. The user folder
-      # ~/.kiro/hooks/ is not written. The command names the install-resolved
+      # SessionStart and PostCompact: Kiro adds a command's stdout to the context
+      # for SessionStart and UserPromptSubmit, adds a PostCompact hook's output to
+      # the conversation after compaction (https://kiro.dev/docs/hooks/types/,
+      # read 2026-11-29), and ignores it for the tool events, so a PreToolUse or
+      # PostToolUse hook could deliver nothing. PreCompact output reaches the
+      # summarizer or the context just before compaction, so it is not
+      # registered. The user folder ~/.kiro/hooks/ is not written. The command names the install-resolved
       # interpreter and the project path, which are machine-specific, in a file
       # the project can share through version control; the dispatcher sits in the Apothem-owned
       # support tree under the project's gitignored .apothem/, so a fresh clone has

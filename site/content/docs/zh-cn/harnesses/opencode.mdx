@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "适用于 OpenCode（测试版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "78ca79a6242b619e"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -49,7 +49,7 @@ allowed materialization root`。
 
 ## 兼容性说明
 
-该安装同时适用于 OpenCode 1 和 OpenCode 2。它写入一份配置，OpenCode 1 按原样读取，OpenCode 2 则对其进行转换：两者读取同一个配置文件夹，OpenCode 2 会在内存中转换安装所写入的 OpenCode 1 形式，而不重写该文件。辅助器的 `permission` 列表和 `mcp` 服务器条目通过这一转换在 OpenCode 2 中加载。OpenCode 1 还会加载 Claude Code 安装写入 `~/.claude/CLAUDE.md` 的块，条件是 OpenCode 1 的配置文件夹中不存在 `AGENTS.md`，且 `OPENCODE_DISABLE_CLAUDE_CODE` 与 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` 均未设置；OpenCode 2 没有 `CLAUDE.md` 回退，因此不会加载该文件。
+该安装同时适用于 OpenCode 1 和 OpenCode 2。它写入一份配置，OpenCode 1 按原样读取，OpenCode 2 则对其进行转换：两者读取同一个配置文件夹，OpenCode 2 会在内存中转换安装所写入的 OpenCode 1 形式，而不重写该文件。辅助器的 `permission` 列表和 `mcp` 服务器条目通过这一转换在 OpenCode 2 中加载。OpenCode 1 以及 2026 年 11 月中旬 起的 OpenCode 2 还会加载 Claude Code 安装写入 `~/.claude/CLAUDE.md` 的块，条件是其配置文件夹中不存在 `AGENTS.md`，且 `OPENCODE_DISABLE_CLAUDE_CODE` 与 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` 均未设置；2026 年 11 月中旬 之前的 OpenCode 2 版本不会加载该文件。
 
 辅助器定义只包含 `deny` 规则，用于辅助器不得使用的工具。OpenCode 默认允许每一个工具，并会在读取 `.env` 或 `.env.*` 文件之前询问。辅助器中的 `allow` 规则会关闭这一询问，并会覆盖你自己的 OpenCode 配置中更严格的规则，因此辅助器遵循你的 `permission` 设置。
 

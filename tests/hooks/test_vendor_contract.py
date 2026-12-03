@@ -398,6 +398,26 @@ def test_system_message_is_not_model_context() -> None:
     assert vc.shape_output(contract, "PostToolUse", captured) == ""
 
 
+def test_a_compaction_message_is_model_context_where_the_event_has_no_envelope() -> (
+    None
+):
+    # PostCompact has no hookSpecificOutput, so its handler writes the recovery
+    # read sequence as systemMessage; Kiro adds a PostCompact hook's output to the
+    # conversation after compaction.
+    kiro = vc.get_contract("kiro")
+    captured = json.dumps({"systemMessage": "Restore state."}) + "\n"
+    assert vc.shape_output(kiro, "PostCompact", captured) == "Restore state.\n"
+    # A systemMessage on an event with an envelope stays the operator's.
+    assert vc.shape_output(kiro, "SessionStart", captured) == ""
+    assert vc.shape_output(kiro, "PostCompact", "{}\n") == ""
+
+
+def test_kiro_delivers_post_compact_and_not_pre_compact() -> None:
+    kiro = vc.get_contract("kiro")
+    assert "PostCompact" in kiro.delivers
+    assert "PreCompact" not in kiro.delivers
+
+
 @pytest.mark.parametrize("contract_id", sorted(vc.CONTRACTS))
 def test_no_shape_carries_a_decision(contract_id: str) -> None:
     contract = vc.get_contract(contract_id)

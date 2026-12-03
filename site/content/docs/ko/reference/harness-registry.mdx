@@ -2,7 +2,7 @@
 title: "하니스 레지스트리"
 description: "내장 Apothem 하니스 어댑터에 대한 기술 레지스트리 레퍼런스입니다."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -101,12 +101,12 @@ sourceHash: "c3046b2df0ebf6a9"
 
 | 경로 | 소유자 | 공동 설치자 | 리더 |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | 없음 |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | 없음 |
 | `~/.claude/skills/` | Claude Code | 없음 | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | 없음 | Cursor |
-| `~/.codex/agents/` | Codex | 없음 | Cursor |
+| `~/.kiro/skills/` | Kiro | 없음 | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | 없음 | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | 없음 | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | 없음 | Antigravity, GitHub Copilot, Zed |
@@ -116,20 +116,19 @@ sourceHash: "c3046b2df0ebf6a9"
 
 `~/.config/apothem/rules/`와 `~/.config/apothem/templates/`는 Apothem 자체의
 스킬과 지침 파일이 인용하는 파일을 담습니다. 다른 어떤 도구도 이를 로드하지
-않으므로, 리더도 벤더 페이지도 없습니다. `CodeBuddy`, `Kiro`, `Trae`는 자체 스킬
-폴더(`~/.codebuddy/skills/`, `~/.kiro/skills/`, `~/.trae/skills/`)도 씁니다. 그
-도구만 그 폴더를 로드하므로 공유 루트가 아닙니다.
+않으므로, 리더도 벤더 페이지도 없습니다. `CodeBuddy`와 `Trae`는 자체 스킬 폴더(`~/.codebuddy/skills/`, `~/.trae/skills/`)도 씁니다. 그 도구만 그 폴더를 로드하므로 공유 루트가 아닙니다. `Kiro`도 자체 폴더 `~/.kiro/skills/`를 쓰지만 `Windsurf`가 이 폴더를 가져오므로, 이 폴더는 공유 루트입니다. `Codex` 설치가 도우미를 쓰는 `~/.codex/agents/`는 공유 루트가 아닙니다. 지원되는 다른 어떤 도구도 이 폴더를 로드한다고 문서화하지 않습니다.
 
 리더는 벤더 문서가 바로 그 경로의 기본 로드를 보여 주는 곳에만 나열됩니다.
 리더가 일부 경우에만 어떤 경로를 로드하면, 레지스트리가 그 조건을 기록하고
 설치 안내가 이를 반복합니다.
 `Open-Claw`는 기본 상태 디렉터리에서만 `~/.agents/skills/`를
-인덱싱합니다(`OPENCLAW_STATE_DIR`가 다른 곳을 가리키면 그 폴더를 건너뜁니다).
-`OpenCode` 1은 자체 구성 폴더(기본값은 `~/.config/opencode/`)에 `AGENTS.md`가 없을
+인덱싱합니다(`OPENCLAW_STATE_DIR`가 다른 곳을 가리키면 그 폴더를 건너뜁니다). `Antigravity`는 2026년 11월 하순 이후의 명령줄 도구와 데스크톱 앱 릴리스에서 `~/.agents/skills/`를 로드하며, 그 이전 릴리스는 로드하지 않습니다. `Windsurf`는 Devin의 `read_config_from.kiro` 설정이 켜져 있는 동안(기본값) `~/.kiro/skills/`를 로드합니다.
+`OpenCode`는 자체 구성 폴더(기본값은 `~/.config/opencode/`)에 `AGENTS.md`가 없을
 때만 `~/.claude/CLAUDE.md`를 로드하며, `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` 또는
-`OPENCODE_DISABLE_CLAUDE_CODE=1`이 설정되면 건너뜁니다. `OpenCode` 2는 같은
-`~/.config/opencode/` 구성을 읽지만 `CLAUDE.md` 폴백이 없으므로
-`~/.claude/CLAUDE.md`를 로드하지 않습니다. `Codex`는 각 폴더에서
+`OPENCODE_DISABLE_CLAUDE_CODE=1`이 설정되면 건너뜁니다. `OpenCode` 1이 이렇게
+동작하며, 같은 `~/.config/opencode/` 구성을 읽는 2026년 11월 중순 이후의 `OpenCode` 2도
+마찬가지입니다. 그 이전의 `OpenCode` 2 릴리스는 `~/.claude/CLAUDE.md`를 로드하지
+않습니다. `Codex`는 각 폴더에서
 `AGENTS.override.md`와 `AGENTS.md` 중 첫 번째를 사용하므로,
 `<project>/AGENTS.md`는 프로젝트에서 그 옆에 `AGENTS.override.md`가 없을 때만
 로드합니다. `CodeBuddy`는 프로젝트에 `CODEBUDDY.md`가 없을 때만
@@ -173,10 +172,7 @@ instructions</strong> 설정에서는 세션이 시작될 때 작업 폴더와 �
 로드할 수 있습니다. `Hermes`는 홈 폴더와 일부 컨테이너 폴더에서는 이를
 건너뜁니다.
 
-`Cursor` 문서는 `~/.codex/agents/`를 `Codex` 호환
-폴더로 나열하지만 `Cursor`가 그곳에서 어떤 파일 형식을 파싱하는지는 밝히지 않으며,
-`Codex` 설치는 TOML 파일을 쓰므로 `Cursor`가 그 도우미를 읽는지는 확인되지
-않았습니다. `Cursor` 설치는 또한 도우미의 자체 `<project>/.cursor/agents/` 사본을
+`Cursor` 설치는 또한 도우미의 자체 `<project>/.cursor/agents/` 사본을
 쓰며, 벤더의 우선순위는 이를 가져오는 폴더보다 위에 두므로, 설치된 프로젝트에서는
 네이티브 사본이 `~/.claude/agents/`에서 온 사본보다 우선합니다.
 
@@ -186,10 +182,12 @@ instructions</strong> 설정에서는 세션이 시작될 때 작업 폴더와 �
 쓰는 블록과, `Cursor` 설치가 쓰는 `<project>/.cursor/rules/apothem-rules.mdc`를
 로드하며, 이 파일은 `alwaysApply: true` 프런트매터 덕분에 모든 세션에서 활성
 상태로 유지됩니다. 이 가져오기는 프로젝트의 `CLAUDE.md`도 읽지만, 어떤 Apothem
-설치도 이 파일을 쓰지 않습니다.
+설치도 이 파일을 쓰지 않습니다. Devin은 같은 방식으로 `Kiro`의 스킬 폴더도 가져오므로, `Kiro` 설치가 `~/.kiro/skills/`에 쓰는 스킬을 `~/.agents/skills/`의 사본과 함께 로드합니다. Devin은 서로 다른 폴더에서 온 같은 이름의 스킬 두 개를 합치지 않고, 폴더를 접두사로 붙여 둘 다 나열합니다(`/agents:<name>`, `/kiro:<name>`). Devin 구성에서 `read_config_from.kiro`를 `false`로 설정하면 이 가져오기가 멈춥니다([Windsurf 페이지](/docs/harnesses/windsurf) 참조).
+
+`Antigravity`는 자체 플러그인의 스킬 이름을 `<plugin>:<skill>`로 정하므로, 다른 스킬과 이름이 충돌하지 않습니다. 따라서 `Antigravity` 설치와 `~/.agents/skills/`를 쓰는 설치가 함께 있는 머신에서 `Antigravity`는 각 Apothem 스킬을 두 번 나열합니다. 한 번은 플러그인의 `apothem:<skill>`로, 한 번은 공유 폴더의 `<skill>`로 나열되며 내용은 같습니다. Apothem은 두 사본을 모두 유지합니다. 이전 `Antigravity` 릴리스는 공유 폴더를 읽지 않고, 그 폴더는 다른 설치의 것이기 때문입니다.
 
 일부 도구는 의도적으로 `~/.agents/skills/`의 리더가 아닙니다.
-`Antigravity`, `CodeBuddy`, `Kiro`, `Trae` 문서는 이 폴더를 기본으로 로드한다고
+`CodeBuddy`, `Kiro`, `Trae` 문서는 이 폴더를 기본으로 로드한다고
 밝히지 않으며(`Trae`는 설정을 켠 후에만 프로젝트 `.agents/skills/` 폴더를
 로드합니다), 그래서 `CodeBuddy`, `Kiro`, `Trae`는 자체 스킬 폴더를 받습니다.
 `Hermes` 문서는 이 폴더를 `skills.external_dirs`의 예시 값으로만 언급합니다.

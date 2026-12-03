@@ -2,7 +2,7 @@
 
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. The open_claw
 # harness (a multi-channel messaging gateway) pins ~/.openclaw/openclaw.json
-# (JSON5). Per the 2026-11-03 pin: skills load from the workspace, ~/.agents/skills,
+# (JSON5). Per the 2026-11-03 pin (re-read 2026-11-28): skills load from the workspace, ~/.agents/skills,
 # ~/.openclaw/skills and, after the agent's other skill sources, each directory
 # listed under skills.load.extraDirs; the adapter lists its support skills
 # directory there and authors nothing else for skills. The agents.defaults.skills
@@ -30,11 +30,13 @@ hook_learning_capture: "artifact-evolution-cycle"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). The pinned snapshot catalogs config-materialization
-# surfaces, not the vendor tool surface, so the web-fetch tool is not yet
-# discovered against the pin — discovery-pending per
-# rules/agent-capability-discipline-matrix.md §1.
-web_fetch: "discovery-pending"
+# fetch capability"). Vendor-confirmed: OpenClaw ships the built-in web_fetch
+# tool (plain HTTP GET with readable-content extraction), on by default and
+# turned off with tools.web.fetch.enabled: false; web_search and a browser tool
+# are separate. Evidence: vendor-doc-url https://docs.openclaw.ai/tools/web-fetch;
+# snapshot-id living docs (openclaw/openclaw commit a737f42590c1);
+# snapshot-date 2026-11-28 (canonical home: STANDARD-CONVENTION-PIN.md).
+web_fetch: "yes"
 tool_surface_restrictions:
   - secrets-paths
   - destructive-shell-ops
@@ -45,7 +47,7 @@ agent_memory_surface: "<agent workspace>/MEMORY.md and USER.md (vendor-managed; 
 # tests/unit/test_conversion_losses.py for the value vocabulary). Commands land
 # as SKILL.md under .apothem/support/skills/, which skills.load.extraDirs lists.
 # TODO(clarify): the skills page lists OpenClaw's optional SKILL.md frontmatter
-# keys (#optional-frontmatter-keys, read 2026-11-03), but every key stays
+# keys (#optional-frontmatter-keys, read 2026-11-03, re-read 2026-11-28), but every key stays
 # "ignored" (kept as text, not shown to be read) until a change maps each
 # Apothem key to what OpenClaw does with it.
 conversion_losses:

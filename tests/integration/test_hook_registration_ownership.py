@@ -58,7 +58,8 @@ CODEBUDDY = Harness(
 )
 WINDSURF = Harness("windsurf", "windsurf", ".devin/config.local.json", "claude", 2)
 CURSOR = Harness("cursor", "cursor", ".cursor/hooks.json", "cursor", 1)
-KIRO = Harness("kiro", "kiro", ".kiro/hooks/apothem.json", "kiro", 1)
+# SessionStart plus PostCompact (the recovery read after compaction).
+KIRO = Harness("kiro", "kiro", ".kiro/hooks/apothem.json", "kiro", 2)
 COPILOT = Harness(
     "github-copilot", "github_copilot", ".github/hooks/apothem.json", "copilot", 4
 )

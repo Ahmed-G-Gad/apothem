@@ -259,10 +259,25 @@ Devin Desktop (Windsurf) discovers `~/.agents/skills/`, so the skills the
 install writes appear without further setup. Its Claude Code import, on by
 default, reads skills from the project's `.claude/skills/` folder only, so the
 skills an Apothem install for Claude Code writes to `~/.claude/skills/` are not
-documented to appear there as well. Apothem has not confirmed how
-Windsurf treats a `SKILL.md` header key it does not list; the skills carry
-`user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint`,
-and a `metadata` map.
+documented to appear there as well.
+
+Devin reads a skill's `allowed-tools` list the way Claude Code does: while the
+skill runs, the tools it lists run without a permission prompt, and a tool it
+does not list asks as usual. The list does not limit which tools the skill can
+use. Apothem's skills list tools that read, search and plan, in Claude Code's
+tool names on one comma-separated line. Devin's docs show lowercase names in a
+YAML list, so Apothem has not confirmed that Devin matches them; a tool it does
+not match keeps its usual prompt. Devin also shows a skill's `argument-hint`
+after its command name. Apothem has not confirmed how Windsurf treats a
+`SKILL.md` header key it does not list; the skills also carry `user-invocable`,
+`disable-model-invocation`, and a `metadata` map.
+
+Devin also imports the Kiro skill folder `~/.kiro/skills/` by default. On a
+machine with both the Kiro install and the Windsurf install, Devin lists each
+Apothem skill twice, as `/agents:<name>` and `/kiro:<name>`, with the same text.
+To list each skill once, set `"read_config_from": {"kiro": false}` in
+`~/.config/devin/config.json` (`%APPDATA%\devin\config.json` on Windows), which
+stops Devin importing Kiro's skills.
 
 Devin Local also imports rule files that other tools use, and those imports are
 on by default. Three of them can hold an Apothem block: the project rules file
