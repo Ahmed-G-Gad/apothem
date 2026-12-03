@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adaptateur d'environnement Apothem pour Codex (bêta)."
 machineTranslated: true
-sourceHash: "809f3a310b269ee2"
+sourceHash: "183d005329944c57"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -104,7 +104,7 @@ s'agit, et n'écrit aucun `sandbox_mode` dans un cas comme dans l'autre.
 
 ## Notes de compatibilité
 
-`~/.agents/skills/` est une racine partagée dont Codex est propriétaire : neuf
+`~/.agents/skills/` est une racine partagée dont Codex est propriétaire : dix
 autres outils pris en charge la chargent aussi (le
 [registre des environnements](/docs/reference/harness-registry) les liste) ;
 les skills Apothem qu'une installation Codex y écrit apparaissent donc
@@ -128,14 +128,7 @@ fichiers est celle qui les utilise encore, et la note d'installation la nomme.
 Un dossier de skill qu'Apothem n'a pas écrit et qui porte le même nom qu'un
 skill Apothem est laissé tel quel, avec un avertissement qui le nomme.
 L'installation affiche une note qui nomme ces outils.
-`~/.codex/agents/` est une seconde racine partagée : un autre outil pris en charge liste ce dossier comme emplacement de compatibilité (le
-registre le nomme), et sa documentation ne dit pas s'il lit les fichiers TOML
-qu'une installation `Codex` y écrit. Lorsque `CODEX_HOME` désigne un autre
-dossier, l'installation écrit ses agents sous ce dossier, que la documentation
-de cet outil ne liste pas (elle ne nomme que `~/.codex/agents/`) ; la note
-d'installation omet donc ce dossier. Si une installation antérieure a laissé des
-agents Apothem dans `~/.codex/agents/`, la note le signale, car cette
-installation ne les met pas à jour et ne les supprime pas.
+`~/.codex/agents/`, où l'installation écrit ses agents, n'est pas une racine partagée : aucun autre outil pris en charge ne documente son chargement, la note d'installation ne le nomme donc pas.
 
 Apothem lit `CODEX_HOME` comme le fait Codex. Il utilise la valeur telle
 qu'elle est écrite : un `~` initial n'est pas développé, et une valeur relative

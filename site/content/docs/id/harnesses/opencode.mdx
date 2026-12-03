@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Adapter harness Apothem untuk OpenCode (Beta)."
 machineTranslated: true
-sourceHash: "24405a18f780cf76"
+sourceHash: "0ebbb03a5eb33d67"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -101,11 +101,11 @@ konfigurasi, yang dibaca OpenCode 1 apa adanya dan diterjemahkan oleh OpenCode 2
 keduanya membaca folder konfigurasi yang sama, dan OpenCode 2 mengonversi di dalam
 memori bentuk OpenCode 1 yang ditulis instalasi, tanpa menulis ulang berkas.
 Daftar `permission` helper dan entri server `mcp` dimuat di OpenCode 2 melalui
-terjemahan itu. OpenCode 1 juga memuat blok yang ditulis instalasi Claude Code ke
-`~/.claude/CLAUDE.md` ketika folder konfigurasinya tidak berisi `AGENTS.md` dan
-baik `OPENCODE_DISABLE_CLAUDE_CODE` maupun `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`
-tidak disetel; OpenCode 2 tidak memiliki fallback `CLAUDE.md`, sehingga ia tidak
-memuat berkas itu.
+terjemahan itu. OpenCode 1, dan OpenCode 2 sejak pertengahan November 2026, juga memuat blok yang
+ditulis instalasi Claude Code ke `~/.claude/CLAUDE.md` ketika folder
+konfigurasinya tidak berisi `AGENTS.md` dan baik `OPENCODE_DISABLE_CLAUDE_CODE`
+maupun `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` tidak disetel; rilis OpenCode 2
+sebelum pertengahan November 2026 tidak memuat berkas itu.
 
 Definisi helper hanya membawa aturan `deny`, untuk alat yang tidak boleh
 digunakan sebuah helper. OpenCode mengizinkan setiap alat secara default dan

@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Adapter harness Apothem untuk Cursor (GA)."
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -288,10 +288,9 @@ Cursor memuat skill dari `~/.agents/skills/`, sehingga skill yang ditulis
 instalasi muncul di Cursor tanpa penyiapan lebih lanjut. Cursor juga memuat
 `~/.claude/skills/`, sehingga di mesin yang juga memiliki instalasi Claude Code,
 Cursor dapat mencantumkan nama skill yang sama dua kali, dan dokumentasinya
-tidak menyebutkan salinan mana yang menang. Apothem belum memastikan bagaimana
-Cursor memperlakukan kunci header `SKILL.md` yang tidak dicantumkannya; skill
-membawa `user-invocable`, `disable-model-invocation`, `allowed-tools`,
-`argument-hint`, dan sebuah peta `metadata`.
+tidak menyebutkan salinan mana yang menang.
+
+Cursor membaca `disable-model-invocation` sebuah skill dengan cara yang sama seperti Claude Code: skill yang menyetelnya ke `true` hanya dimuat saat Anda mengetik `/name`-nya, dan Cursor tidak memilihnya sendiri. Cursor tidak mendokumentasikan `allowed-tools`, sehingga daftar tool sebuah skill tidak membuat tool apa pun berjalan tanpa bertanya di sana. Apothem belum memastikan bagaimana Cursor memperlakukan kunci header `SKILL.md` yang tidak dicantumkannya; skill juga membawa `user-invocable`, `allowed-tools`, `argument-hint`, dan sebuah peta `metadata`.
 
 ## Verifikasi
 

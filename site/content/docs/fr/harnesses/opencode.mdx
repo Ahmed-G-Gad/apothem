@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Adaptateur d'environnement Apothem pour OpenCode (bêta)."
 machineTranslated: true
-sourceHash: "24405a18f780cf76"
+sourceHash: "0ebbb03a5eb33d67"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -107,12 +107,12 @@ configuration, qu'OpenCode 1 lit telle quelle et qu'OpenCode 2 traduit : les
 deux lisent le même répertoire de configuration, et OpenCode 2 convertit en
 mémoire les formes d'OpenCode 1 que l'installation écrit, sans réécrire le
 fichier. Les listes `permission` des auxiliaires et les entrées de serveur `mcp`
-se chargent dans OpenCode 2 grâce à cette traduction. OpenCode 1 charge aussi le
-bloc qu'une installation de Claude Code écrit dans `~/.claude/CLAUDE.md` lorsque
-son répertoire de configuration ne contient aucun `AGENTS.md` et que ni
-`OPENCODE_DISABLE_CLAUDE_CODE` ni `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` n'est
-défini ; OpenCode 2 n'a pas de repli sur `CLAUDE.md`, il ne charge donc pas ce
-fichier.
+se chargent dans OpenCode 2 grâce à cette traduction. OpenCode 1, et OpenCode 2
+à partir de la mi-novembre 2026, chargent aussi le bloc qu'une installation de Claude Code
+écrit dans `~/.claude/CLAUDE.md` lorsque leur répertoire de configuration ne
+contient aucun `AGENTS.md` et que ni `OPENCODE_DISABLE_CLAUDE_CODE` ni
+`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` n'est défini ; les versions d'OpenCode 2
+antérieures à la mi-novembre 2026 ne chargent pas ce fichier.
 
 Les définitions d'auxiliaires ne portent que des règles `deny`, pour les outils
 qu'un auxiliaire ne doit pas utiliser. OpenCode autorise tous les outils par

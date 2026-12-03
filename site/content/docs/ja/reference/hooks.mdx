@@ -2,7 +2,7 @@
 title: "フック"
 description: "SessionStart、PreToolUse、PostToolUse、Stop で発火するツールイベントハンドラー。git の隔離とプラン規律を強制するメッセージコンテキストを読み込み、テスト済みのランタイム契約とユーザーごとの状態を備えます。"
 machineTranslated: true
-sourceHash: "52136207e806bf6d"
+sourceHash: "fb655692d8ef114b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -11,7 +11,7 @@ sourceHash: "52136207e806bf6d"
 （エンジンインストール）またはプラグインの `hooks.json`（プラグインインストール）、
 Codex の `hooks.json` フックファイル、Qwen Code の `settings.json` のフックマップ、CodeBuddy の
 `.codebuddy/settings.local.json` のフックキー（SessionStart と PostToolUse のみ）、
-Kiro のフックファイル `.kiro/hooks/apothem.json`（SessionStart のみ）、
+Kiro のフックファイル `.kiro/hooks/apothem.json`（SessionStart と PostCompact のみ）、
 GitHub Copilot のフックファイル `.github/hooks/apothem.json`（sessionStart と
 postToolUse のみ）、Windsurf（Devin Local）の `.devin/config.local.json` のフック
 キー（SessionStart と PostToolUse のみ）、そして Cursor のプロジェクトフックファイル
@@ -84,7 +84,7 @@ Claude Code ではないハーネスは、同じディスパッチャーを、�
 | `devin` | 小文字のツール名（`exec`、`write`、`edit`）を持つ Claude の stdin。プロジェクトルートは `DEVIN_PROJECT_DIR` から | Claude のエンベロープ | SessionStart、UserPromptSubmit、PostToolUse |
 | `cursor` | camelCase のイベント、`conversation_id`、`workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | camelCase の `sessionId`、`toolName`、`toolArgs`、または PascalCase と snake_case の形式 | `{"additionalContext": ...}` | SessionStart、PostToolUse、Notification |
-| `kiro` | Claude に似た stdin、Kiro のツール ID（`execute_bash`、`fs_write`、`str_replace`） | 素のテキスト | SessionStart、UserPromptSubmit |
+| `kiro` | Claude に似た stdin、Kiro のツール ID（`execute_bash`、`fs_write`、`str_replace`） | 素のテキスト | SessionStart、UserPromptSubmit、PostCompact |
 | `claude` | Claude の stdin | Claude のエンベロープ | すべてのイベント |
 
 `codebuddy`、`copilot`、`cursor`、`devin`、`kiro` の各契約は、現在 Apothem のアダプターによって
@@ -106,9 +106,7 @@ Codex、Qwen Code のもとでは、マーカーを読むことは決してあ�
 （Cursor の「Include Third-Party Plugins, Skills, and Other Configs」、Devin の
 `read_config_from.claude`）。
 
-コマンドが登録されるのは、ベンダーがその出力をモデルに渡す場所だけです。Kiro は、`SessionStart` と
-`UserPromptSubmit` についてのみフックの stdout をコンテキストに加えるため、Kiro のファイルは
-`SessionStart` だけを登録します。Copilot は `sessionStart` と `postToolUse` から `additionalContext` を
+コマンドが登録されるのは、ベンダーがその出力をモデルに渡す場所だけです。Kiro は、`SessionStart` と `UserPromptSubmit` についてフックの stdout をコンテキストに加え、圧縮の後には `PostCompact` フックの出力を会話に加えるため、Kiro のファイルは `SessionStart` と `PostCompact` を登録します。Copilot は `sessionStart` と `postToolUse` から `additionalContext` を
 読み、`preToolUse` からは権限のフィールドしか読まないため、Copilot のファイルはこの 2 つのイベントを
 camelCase の名前で登録し、ガードは登録しません。各 Copilot エントリは `bash` と `powershell` の
 コマンドを持ちます。どちらのファイルも Apothem が所有し、インストールを実行したマシンの

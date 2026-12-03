@@ -5,12 +5,12 @@
 ## Snapshot
 
 - Snapshot date: 2026-11-28
-- Snapshot note: re-read on 2026-11-28 against the live skills and context-files pages and the `main` branch's configuration, MCP and hooks docs; every claim below still holds, the skills page now settles the two open questions on name clashes and frontmatter keys, and `hermes import-agent claude-code` now comes from the `agent-importers` plugin. Skills and context files were re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
+- Snapshot note: every surface re-read on 2026-11-28 (latest release v0.23.5, 2026-11-27): the live skills and context-files pages, and on the vendor repo's `main` branch the configuration, MCP, hooks, plugins, delegation, slash-commands and tools-reference docs plus `agent/prompt_builder.py`, `agent/subdirectory_hints.py` and `agent/search_policy.py`. Every claim below still holds. New since the last read: a skill whose name matches a built-in slash command gets no `/<name>` of its own (the built-in `/plan` now hides the `/plan` of a skill named `plan`, which stays reachable as `/skill plan`), `quick_commands` take only the `exec` and `alias` types, and the `web` toolset (`web_search` and `web_extract`, both needing a search-provider key) and the `browser` toolset are now pinned for the web-fetch cell. Earlier on 2026-11-28 the skills page settled the two open questions on name clashes and frontmatter keys, and `hermes import-agent claude-code` was found to come from the `agent-importers` plugin. Skills and context files were re-checked against the live Hermes docs on 2026-10-24; the rest was refreshed against the Hermes docs at commit `1c56fed0480e67ffd56675d10862e607fb61a55b` of `github.com/NousResearch/hermes-agent` (configuration, MCP, skills, hooks, context files, slash commands). Corrections: MCP servers live in the top-level `mcp_servers` map of `~/.hermes/config.yaml`, not an `auxiliary.mcp` block; `skills.external_dirs` is a documented key for extra skill directories, which the adapter now points at its support skills directory; and `skills.config` stores per-skill settings rather than a package list. Previous 2026-10-03 at that commit.
 - Adapter source: `src/apothem/harnesses/hermes/`
-- Evidence level: the live docs site and the vendor repo's `main` branch for
-  the pages re-read on 2026-11-28 (skills, context files, configuration, MCP,
-  hooks); vendor-repo pinned at commit
-  `1c56fed0480e67ffd56675d10862e607fb61a55b` for the rest. Hermes is a multi-platform
+- Evidence level: the live docs site and the vendor repo's `main` branch,
+  every page and source file re-read on 2026-11-28 (no commit SHA recorded);
+  the earlier copies pinned at commit
+  `1c56fed0480e67ffd56675d10862e607fb61a55b` are kept below as history. Hermes is a multi-platform
   messaging gateway. No vendor-native UI claim is made here.
   - Config: `~/.hermes/config.yaml`.
   - MCP: the top-level `mcp_servers` map. Each entry is a stdio server
@@ -34,6 +34,12 @@
     writes into none of the earlier locations in the precedence order, so
     install, update and uninstall never replace a skill the operator keeps in
     any of them. `apothem verify` requires the entry.
+  - Skill slash commands (slash-commands reference, re-read 2026-11-28): a
+    skill whose name matches a built-in command or one of its aliases gets no
+    `/<name>` of its own; the built-in wins and the skill stays loadable as
+    `/skill <name>`. `/plan` is now a built-in (it writes a plan to
+    `.hermes/plans/`), so Apothem's `plan` skill is reached as `/skill plan` in
+    Hermes. No other Apothem command or skill name matches a built-in or alias.
   - Context files: Hermes loads one kind of project context per session, the
     first kind with a non-empty file, in the order `.hermes.md` or `HERMES.md`
     (the nearest, from the working directory up to the git root), the
@@ -59,10 +65,12 @@
     folder directly under `/home`, `/root` or `/workspace`, or a path with a
     `.home`, `host-home` or `host_home` part), and a project below a pruned
     folder name such as
-    `node_modules` or `vendor` gets none (`agent/subdirectory_hints.py`).
+    `node_modules` or `vendor` gets none (`agent/subdirectory_hints.py`, with
+    the pruned names from `SEARCH_PRUNE_DIR_NAMES` in `agent/search_policy.py`;
+    both re-read on `main` 2026-11-28).
   - Resolved 2026-11-03: the context-files page lists `AGENTS.override.md` in
     its "Priority system" section but leaves it out of its "At startup" scan
-    step. The pinned `agent/prompt_builder.py` settles it: in each directory of
+    step. `agent/prompt_builder.py` settles it (re-read on `main` 2026-11-28, unchanged): in each directory of
     the `AGENTS.md` chain, from the git root down to the working directory,
     `_agents_md_candidates` takes the first non-empty `AGENTS.override.md`,
     `AGENTS.md` or `agents.md`, and `build_context_files_prompt` loads only the
@@ -81,9 +89,24 @@
     and lists the others Apothem emits as `ignored`.
   - Sub-agent dispatch: the `delegation` block, bounded by
     `max_concurrent_children` and `max_spawn_depth`.
-  - Commands: `quick_commands` plus skill slash commands.
+  - Commands: `quick_commands` (each of type `exec`, a shell command run with
+    no model call, or `alias`, a rewrite to another slash command) plus skill
+    slash commands.
   - Memory: `~/.hermes/memories/` (`MEMORY.md`, `USER.md`).
-  - Hooks and plugins: `~/.hermes/hooks/<name>/` and `~/.hermes/plugins/<name>/`.
+  - Hooks and plugins: gateway hooks at `~/.hermes/hooks/<name>/` (a
+    `HOOK.yaml` with a non-empty `events` list plus `handler.py`; events such as
+    `gateway:startup`, `session:start`, `agent:step` and `command:*`), plugins
+    at `~/.hermes/plugins/<name>/` (`plugin.yaml` plus Python; plugin hooks such
+    as `pre_tool_call` and `post_tool_call`; the gateway does not load
+    project-local `./.hermes/plugins/`), and shell hooks under the `hooks:` key
+    of `config.yaml`. Apothem authors none of them.
+  - Web fetch (tools reference, re-read 2026-11-28): the `web` toolset offers
+    `web_search` and `web_extract` (page content as markdown or text, PDF URLs
+    too, up to 5 URLs a call), both needing one of `EXA_API_KEY`,
+    `PARALLEL_API_KEY`, `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`,
+    `PERPLEXITY_API_KEY` or `KEENABLE_API_KEY`; the `browser` toolset's
+    `browser_exec` drives a launched, cloud or attached browser without such a
+    key. `capabilities.yml` reads this as `web_fetch: "partial"`.
 
 ## Vendor Sources
 
@@ -94,21 +117,28 @@ Re-read 2026-11-28 from the live docs site (versionless, no commit SHA — no-im
 
 Re-read 2026-11-28 from the vendor repo's `main` branch (no commit SHA recorded; these supersede the commit-pinned copies of the same pages below).
 
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`, `auxiliary.mcp`, `~/.hermes/memories/`)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/mcp.md> (`mcp_servers`)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/hooks.md> (hooks and plugins)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/plugins.md> (`~/.hermes/plugins/<name>/`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/features/delegation.md> (`max_concurrent_children`, `max_spawn_depth`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/reference/slash-commands.md> (slash commands, skill commands, the built-in `/plan`)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/reference/tools-reference.md> (the `web` and `browser` toolsets)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/agent/prompt_builder.py> (the order of the project context kinds and the `AGENTS.md` chain)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/agent/subdirectory_hints.py> (the files a session loads from folders below its working directory)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/main/agent/search_policy.py> (`SEARCH_PRUNE_DIR_NAMES`)
+- <https://github.com/NousResearch/hermes-agent/releases> (Hermes Agent releases, tagged `v` and the version; latest stable v0.23.5, 2026-11-27, with daily canary builds; live page)
 
 Retrieved 2026-10-03 unless marked, at commit `1c56fed0480e67ffd56675d10862e607fb61a55b`.
 
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/configuration.md> (`config.yaml`, `delegation`, `quick_commands`; superseded by the 2026-11-28 re-read above)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/mcp.md> (`mcp_servers`; superseded by the 2026-11-28 re-read above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/reference/slash-commands.md> (slash commands)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/reference/slash-commands.md> (slash commands; superseded by the 2026-11-28 re-read above)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/skills.md> (skill directories, `skills.config`; retrieved 2026-10-02; superseded by the live skills page above)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/hooks.md> (hooks and plugins; retrieved 2026-10-02; superseded by the 2026-11-28 re-read above)
 - <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md> (context-file priority; retrieved 2026-11-02; superseded by the live context-files page above)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/prompt_builder.py> (the order of the project context kinds and the `AGENTS.md` chain; retrieved 2026-11-03)
-- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/subdirectory_hints.py> (the files a session loads from folders below its working directory; retrieved 2026-11-03)
-- <https://github.com/NousResearch/hermes-agent/releases> (Hermes Agent releases, tagged `v` and the version; live page, not commit-pinned; retrieved 2026-11-03)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/prompt_builder.py> (the order of the project context kinds and the `AGENTS.md` chain; retrieved 2026-11-03; superseded by the 2026-11-28 re-read above)
+- <https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/agent/subdirectory_hints.py> (the files a session loads from folders below its working directory; retrieved 2026-11-03; superseded by the 2026-11-28 re-read above)
 
 ## Discovery Targets
 

@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "适用于 Windsurf（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "6ddfbde9bafb1d18"
+sourceHash: "d067c1f1c63d278a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -144,7 +144,11 @@ section of src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md. */}
 
 Windsurf 当前的规则表面位于 `.devin/rules/` 下，作用范围为项目级（这是首选位置，优先于用于向后兼容的回退位置 `.windsurf/rules/`）。工作流和机器本地的记忆归操作者所有；Apothem 不写入它们，也不写入 Cascade 钩子文件和共享的 Devin 配置。单文件形式的 `.windsurfrules` 被有意不写入。
 
-Devin Desktop（Windsurf）会发现 `~/.agents/skills/`，因此安装写入的技能无需进一步设置即可出现。它的 Claude Code 导入默认开启，且只从项目的 `.claude/skills/` 文件夹读取技能，因此没有文档表明，Apothem 为 Claude Code 安装时写入 `~/.claude/skills/` 的技能也会出现在那里。Apothem 尚未确认 Windsurf 如何处理一个它未列出的 `SKILL.md` 头部键；这些技能带有 `user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint` 以及一个 `metadata` 映射。
+Devin Desktop（Windsurf）会发现 `~/.agents/skills/`，因此安装写入的技能无需进一步设置即可出现。它的 Claude Code 导入默认开启，且只从项目的 `.claude/skills/` 文件夹读取技能，因此没有文档表明，Apothem 为 Claude Code 安装时写入 `~/.claude/skills/` 的技能也会出现在那里。
+
+Devin 读取技能的 `allowed-tools` 列表的方式与 Claude Code 相同：技能运行期间，列表中的工具无需许可提示即可运行，未列出的工具仍会照常请求许可。该列表并不限制技能可以使用哪些工具。Apothem 的技能列出的是用于读取、搜索和规划的工具，使用 Claude Code 的工具名称，写在一行以逗号分隔的文本中。Devin 的文档展示的是 YAML 列表中的小写名称，因此 Apothem 尚未确认 Devin 是否能匹配它们；它没有匹配上的工具仍会照常请求许可。Devin 还会在技能的命令名称之后显示其 `argument-hint`。Apothem 尚未确认 Windsurf 如何处理一个它未列出的 `SKILL.md` 头部键；这些技能还带有 `user-invocable`、`disable-model-invocation` 以及一个 `metadata` 映射。
+
+Devin 还会默认导入 Kiro 的技能文件夹 `~/.kiro/skills/`。在同时装有 Kiro 安装和 Windsurf 安装的机器上，Devin 会把每个 Apothem 技能列出两次，分别为 `/agents:<name>` 和 `/kiro:<name>`，内容相同。要让每个技能只列出一次，请在 `~/.config/devin/config.json`（Windows 上为 `%APPDATA%\devin\config.json`）中设置 `"read_config_from": {"kiro": false}`，这样 Devin 就不再导入 Kiro 的技能。
 
 Devin Local 还会导入其他工具使用的规则文件，且这些导入默认开启。其中有三个文件可能包含 Apothem 块：Apothem 为另一个编辑器安装时写入的项目规则文件、Apothem 为 Claude Code 安装时写入的 `~/.claude/CLAUDE.md` 文件，以及 Apothem 为 Kimi Code 安装时写入的项目指令文件：
 

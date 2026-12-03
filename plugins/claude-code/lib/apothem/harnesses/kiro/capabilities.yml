@@ -10,13 +10,17 @@
 # agents as Kiro custom agents (Markdown, IDE 1.0 and CLI V3) in
 # .kiro/agents/ (project scope only), installs skills and command skills at
 # Kiro's user-level ~/.kiro/skills/ and the rules and templates corpus at
-# ~/.config/apothem/, and does not author spec cohorts. It registers one hook,
-# SessionStart, in the Apothem-owned .kiro/hooks/apothem.json (a v1 hook file)
-# with the scripts under .apothem/support/kiro/hooks/; Kiro adds a hook's stdout
-# to the context for SessionStart and UserPromptSubmit only, so no tool-event
-# hook is registered. Kiro CLI V3 loads the hook after the workspace is trusted.
-# Kiro documents custom agents invoked as sub-agents, so sub_agent_dispatch is
-# true.
+# ~/.config/apothem/, and does not author spec cohorts. It registers two hooks,
+# SessionStart and PostCompact, in the Apothem-owned .kiro/hooks/apothem.json (a
+# v1 hook file) with the scripts under .apothem/support/kiro/hooks/; Kiro adds a
+# hook's stdout to the context for SessionStart and UserPromptSubmit, and a
+# PostCompact hook's output to the conversation after compaction (IDE 1.4.121,
+# CLI 3.1.0), and ignores it for tool events, so no tool-event hook is
+# registered. PreCompact is not registered: its stdout reaches the summarizer
+# (IDE) or the context just before compaction (CLI V3), when the model has no
+# turn to act on it. Kiro CLI V3, the default harness since CLI
+# 3.0.0, loads the hook after the workspace is trusted. Kiro documents custom
+# agents invoked as sub-agents, so sub_agent_dispatch is true.
 
 mcp_servers:
   - workspace-scope-.kiro/settings/mcp.json
@@ -34,11 +38,13 @@ hook_learning_capture: "hooks/apothem.json-hooks"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). The pinned snapshot catalogs config-materialization
-# surfaces, not the vendor tool surface, so the web-fetch tool is not yet
-# discovered against the pin — discovery-pending per
-# rules/agent-capability-discipline-matrix.md §1.
-web_fetch: "discovery-pending"
+# fetch capability"). Vendor-confirmed: Kiro ships the built-in web_fetch (text
+# from a URL) and remote_web_search (shown as web_search) tools on the IDE, CLI,
+# Web and Mobile; enterprise administrators can turn web tools off. Evidence:
+# vendor-doc-url https://kiro.dev/docs/tools/web/ (and https://kiro.dev/docs/tools/);
+# snapshot-id living docs; snapshot-date 2026-11-28 (canonical home:
+# STANDARD-CONVENTION-PIN.md).
+web_fetch: "yes"
 tool_surface_restrictions:
   - secrets-paths
   - destructive-shell-ops

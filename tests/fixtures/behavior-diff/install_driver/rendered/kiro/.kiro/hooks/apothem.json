@@ -10,6 +10,16 @@
         "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/.apothem/support/kiro/hooks/dispatch.py\" --contract kiro SessionStart"
       },
       "timeout": 30
+    },
+    {
+      "name": "apothem-post-compact",
+      "description": "Apothem post-compaction recovery: after Kiro compacts the conversation, adds the read sequence that restores the working state from files.",
+      "trigger": "PostCompact",
+      "action": {
+        "type": "command",
+        "command": "\"${PYTHON_BIN}\" -E -s \"<ROOT>/.apothem/support/kiro/hooks/dispatch.py\" --contract kiro PostCompact postcompact"
+      },
+      "timeout": 30
     }
   ]
 }

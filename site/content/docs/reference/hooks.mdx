@@ -10,7 +10,7 @@ the Claude Code `settings.json` hook block (engine install) or the plugin's
 `hooks.json` (plugin install), the Codex `hooks.json` hook file,
 the Qwen Code `settings.json` hooks map, the CodeBuddy
 `.codebuddy/settings.local.json` hooks key (SessionStart and PostToolUse only),
-the Kiro hook file `.kiro/hooks/apothem.json` (SessionStart only), the
+the Kiro hook file `.kiro/hooks/apothem.json` (SessionStart and PostCompact only), the
 GitHub Copilot hook file `.github/hooks/apothem.json` (sessionStart and
 postToolUse only), the Windsurf (Devin Local) `.devin/config.local.json` hooks
 key (SessionStart and PostToolUse only), and the Cursor project hook file
@@ -93,7 +93,7 @@ documented command line of the dispatcher: `dispatch.py [--contract <id>]
 | `devin` | Claude's stdin with lowercase tool names (`exec`, `write`, `edit`); the project root from `DEVIN_PROJECT_DIR` | the Claude envelope | SessionStart, UserPromptSubmit, PostToolUse |
 | `cursor` | camelCase events, `conversation_id`, `workspace_roots` | `{"additional_context": ...}` | SessionStart |
 | `copilot` | camelCase `sessionId`, `toolName`, `toolArgs`, or the PascalCase snake_case form | `{"additionalContext": ...}` | SessionStart, PostToolUse, Notification |
-| `kiro` | Claude-like stdin, Kiro tool ids (`execute_bash`, `fs_write`, `str_replace`) | bare text | SessionStart, UserPromptSubmit |
+| `kiro` | Claude-like stdin, Kiro tool ids (`execute_bash`, `fs_write`, `str_replace`) | bare text | SessionStart, UserPromptSubmit, PostCompact |
 | `claude` | Claude's stdin | the Claude envelope | every event |
 
 The `codebuddy`, `copilot`, `cursor`, `devin` and `kiro` contracts are installed
@@ -118,9 +118,7 @@ that names the vendor's switch for turning the import off (Cursor's "Include
 Third-Party Plugins, Skills, and Other Configs"; Devin's
 `read_config_from.claude`).
 
-A command registers only where the vendor hands its output to the model. Kiro
-adds a hook's stdout to the context for `SessionStart` and `UserPromptSubmit`
-only, so the Kiro file registers `SessionStart` alone. Copilot reads
+A command registers only where the vendor hands its output to the model. Kiro adds a hook's stdout to the context for `SessionStart` and `UserPromptSubmit`, and a `PostCompact` hook's output to the conversation after compaction, so the Kiro file registers `SessionStart` and `PostCompact`. Copilot reads
 `additionalContext` from `sessionStart` and `postToolUse` and only permission
 fields from `preToolUse`, so the Copilot file registers those two events, under
 their camelCase names, and no guard. Each Copilot entry carries a `bash` and a

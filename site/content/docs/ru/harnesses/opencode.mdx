@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Адаптер окружения Apothem для OpenCode (бета)."
 machineTranslated: true
-sourceHash: "24405a18f780cf76"
+sourceHash: "0ebbb03a5eb33d67"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -100,12 +100,12 @@ Apothem, копируется в корень резервных копий Apot
 одну и ту же папку конфигурации, а OpenCode 2 в памяти приводит формы
 OpenCode 1, которые записывает установка, к своим, не переписывая файл. Списки
 `permission` помощников и записи серверов `mcp` загружаются в OpenCode 2
-благодаря этому преобразованию. OpenCode 1 также загружает блок, который
-установка Claude Code записывает в `~/.claude/CLAUDE.md`, когда в папке
-конфигурации OpenCode 1 нет `AGENTS.md` и не задана ни
-`OPENCODE_DISABLE_CLAUDE_CODE`, ни `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`;
-OpenCode 2 не использует `CLAUDE.md` как резервный вариант, поэтому не загружает
-этот файл.
+благодаря этому преобразованию. OpenCode 1, а также OpenCode 2 начиная с
+середины ноября 2026 года, тоже загружают блок, который установка Claude Code записывает в
+`~/.claude/CLAUDE.md`, когда в их папке конфигурации нет `AGENTS.md` и не
+задана ни `OPENCODE_DISABLE_CLAUDE_CODE`, ни
+`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`; релизы OpenCode 2 до середины ноября 2026 года этот файл
+не загружают.
 
 Определения помощников содержат только правила `deny`, для инструментов,
 которыми помощник не должен пользоваться. OpenCode по умолчанию разрешает любой

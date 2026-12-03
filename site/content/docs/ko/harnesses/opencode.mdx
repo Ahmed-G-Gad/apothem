@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode(베타)를 위한 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "24405a18f780cf76"
+sourceHash: "0ebbb03a5eb33d67"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -89,10 +89,11 @@ Apothem 코호트를 OpenCode 네이티브 표면 또는 Apothem 소유 지원 �
 작성하며, OpenCode 1은 이를 그대로 읽고 OpenCode 2는 번역해서 읽습니다. 두 버전은
 같은 구성 폴더를 읽고, OpenCode 2는 설치가 작성한 OpenCode 1 형태를 파일을 다시
 쓰지 않고 메모리에서 변환합니다. 도우미의 `permission` 목록과 `mcp` 서버 항목은 이
-번역을 거쳐 OpenCode 2에서 로드됩니다. OpenCode 1은 자체 구성 폴더에 `AGENTS.md`가
-없고 `OPENCODE_DISABLE_CLAUDE_CODE`도 `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`도
-설정되지 않았을 때, Claude Code 설치가 `~/.claude/CLAUDE.md`에 작성하는 블록도
-로드합니다. OpenCode 2에는 `CLAUDE.md` 폴백이 없으므로 그 파일을 로드하지 않습니다.
+번역을 거쳐 OpenCode 2에서 로드됩니다. OpenCode 1과 2026년 11월 중순 이후의 OpenCode 2는 자체
+구성 폴더에 `AGENTS.md`가 없고 `OPENCODE_DISABLE_CLAUDE_CODE`도
+`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`도 설정되지 않았을 때, Claude Code 설치가
+`~/.claude/CLAUDE.md`에 작성하는 블록도 로드합니다. 2026년 11월 중순 이전의 OpenCode 2
+릴리스는 그 파일을 로드하지 않습니다.
 
 도우미 정의에는 도우미가 사용해서는 안 되는 도구에 대한 `deny` 규칙만 들어
 있습니다. OpenCode는 기본적으로 모든 도구를 허용하고 `.env` 또는 `.env.*` 파일을

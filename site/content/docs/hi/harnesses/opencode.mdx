@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode (बीटा) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "24405a18f780cf76"
+sourceHash: "0ebbb03a5eb33d67"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -98,11 +98,11 @@ Apothem-स्वामित्व वाले समर्थन उप-व�
 अनुवाद करता है: दोनों एक ही कॉन्फ़िगरेशन फ़ोल्डर पढ़ते हैं, और OpenCode 2
 इंस्टॉल द्वारा लिखे गए OpenCode 1 रूपों को फ़ाइल को दोबारा लिखे बिना मेमोरी में
 परिवर्तित कर लेता है। सहायक की `permission` सूचियाँ और `mcp` सर्वर प्रविष्टियाँ उस
-अनुवाद के माध्यम से OpenCode 2 में लोड होती हैं। OpenCode 1 उस ब्लॉक को भी लोड करता
-है जो Claude Code इंस्टॉल `~/.claude/CLAUDE.md` में लिखता है, जब उसके कॉन्फ़िगरेशन
-फ़ोल्डर में कोई `AGENTS.md` मौजूद नहीं होती और न `OPENCODE_DISABLE_CLAUDE_CODE` सेट है
-और न `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`; OpenCode 2 में `CLAUDE.md` फ़ॉलबैक नहीं है,
-इसलिए वह उस फ़ाइल को लोड नहीं करता।
+अनुवाद के माध्यम से OpenCode 2 में लोड होती हैं। OpenCode 1, और नवंबर 2026 के मध्य से OpenCode 2,
+उस ब्लॉक को भी लोड करते हैं जो Claude Code इंस्टॉल `~/.claude/CLAUDE.md` में लिखता
+है, जब उनके कॉन्फ़िगरेशन फ़ोल्डर में कोई `AGENTS.md` मौजूद नहीं होती और न
+`OPENCODE_DISABLE_CLAUDE_CODE` सेट है और न `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`;
+नवंबर 2026 के मध्य से पहले की OpenCode 2 रिलीज़ उस फ़ाइल को लोड नहीं करतीं।
 
 सहायक परिभाषाएँ केवल `deny` नियम रखती हैं, उन टूल के लिए जिनका सहायक को उपयोग नहीं
 करना है। OpenCode डिफ़ॉल्ट रूप से हर टूल की अनुमति देता है और `.env` या `.env.*`

@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "适用于 GitHub Copilot（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -145,7 +145,9 @@ Copilot 还会加载其他 Apothem 安装向其中写入区块的两个项目文
 
 在 Apothem 仓库内，`.github/copilot-instructions.md` 是该仓库各助手指令表面中的一个声音。在该仓库的检出中，合规闸门的多表面一致性检查会比较 `AGENTS.md`、`CLAUDE.md` 和 `.github/copilot-instructions.md` 中的共享主张。它会报告这三个文件之一所遗漏的共享主张，以及与 `AGENTS.md` 所作主张相矛盾的文件。该检查不会读取 Apothem 写入你项目中的指令文件。该闸门默认是建议性的：它报告发现项并以 `0` 退出。
 
-GitHub Copilot 将 `~/.agents/skills/` 列为其个人技能位置之一，因此安装写入的技能位于你的机器上，供 Copilot 加载。在 GitHub 上运行的表面，即云端编码服务和代码评审，运行在别处，看不到你的主目录文件夹，这就是指令文件自身承载各项纪律的原因。Apothem 尚未确认 Copilot 如何处理一个它未列出的 `SKILL.md` 头部键；这些技能带有 `user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint` 以及一个 `metadata` 映射。
+GitHub Copilot 将 `~/.agents/skills/` 列为其个人技能位置之一，因此安装写入的技能位于你的机器上，供 Copilot 加载。在 GitHub 上运行的表面，即云端编码服务和代码评审，运行在别处，看不到你的主目录文件夹，这就是指令文件自身承载各项纪律的原因。
+
+Copilot 读取技能的 `allowed-tools` 列表的方式与 Claude Code 相同：技能运行期间，Copilot 可以使用列表中的工具而无需先询问你，未列出的工具仍会照常请求许可。Apothem 的技能列出的是用于读取、搜索和规划的工具（读取和搜索文件、网页搜索、任务列表、把工作交给辅助程序，以及在一个技能中的几条只读 `git` 命令），使用的是 Claude Code 的工具名称。Copilot 的文档没有说明它如何匹配这些名称；它没有匹配上的工具仍会照常请求许可。Apothem 尚未确认 Copilot 如何处理一个它未列出的 `SKILL.md` 头部键；这些技能还带有 `user-invocable`、`disable-model-invocation`、`argument-hint` 以及一个 `metadata` 映射。
 
 ## 验证
 

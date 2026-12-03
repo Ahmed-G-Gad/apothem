@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem-Harness-Adapter für Codex (Beta)."
 machineTranslated: true
-sourceHash: "809f3a310b269ee2"
+sourceHash: "183d005329944c57"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -105,7 +105,7 @@ ermittelt, welches Release das ist, und schreibt in keinem Fall `sandbox_mode`.
 ## Kompatibilitätshinweise
 
 `~/.agents/skills/` ist ein gemeinsames Wurzelverzeichnis, das Codex gehört:
-Neun weitere unterstützte Werkzeuge laden es ebenfalls (die
+Zehn weitere unterstützte Werkzeuge laden es ebenfalls (die
 [Harness-Registry](/docs/reference/harness-registry) listet sie auf), daher
 erscheinen die Apothem-Skills, die eine Codex-Installation dort schreibt, auch
 in diesen Werkzeugen. Vier dieser Werkzeuge schreiben den Ordner außerdem selbst,
@@ -128,15 +128,7 @@ abgelegt hat, ist diejenige, die sie noch nutzt, und der Installationshinweis
 nennt sie. Ein Skill-Ordner, den Apothem nicht geschrieben hat und der denselben
 Namen wie ein Apothem-Skill trägt, bleibt unangetastet, mit einer Warnung, die
 ihn nennt. Die Installation gibt einen Hinweis aus, der diese Werkzeuge nennt.
-`~/.codex/agents/` ist ein zweites gemeinsames Wurzelverzeichnis: Ein anderes unterstütztes Werkzeug führt diesen Ordner als Kompatibilitätsort auf (die
-Registry nennt es), und dessen Dokumentation sagt nicht, ob es die TOML-Dateien
-liest, die eine `Codex`-Installation dort schreibt. Ist `CODEX_HOME` auf einen
-anderen Ordner gesetzt, schreibt die Installation ihre Agenten stattdessen unter
-diesen Ordner, den die Dokumentation jenes Werkzeugs nicht aufführt (sie nennt
-nur `~/.codex/agents/`), daher lässt der Installationshinweis den Ordner weg.
-Hat eine frühere Installation Apothem-Agenten in `~/.codex/agents/`
-hinterlassen, sagt der Hinweis das, da diese Installation sie weder aktualisiert
-noch entfernt.
+`~/.codex/agents/`, wohin die Installation ihre Agenten schreibt, ist kein gemeinsames Wurzelverzeichnis: Kein anderes unterstütztes Werkzeug dokumentiert, dass es diesen Ordner lädt, daher nennt der Installationshinweis ihn nicht.
 
 Apothem liest `CODEX_HOME` so, wie Codex es tut. Es verwendet den Wert so, wie er
 geschrieben ist: Eine führende `~` wird nicht expandiert, und ein relativer Wert

@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Adapter harness Apothem untuk Windsurf (GA)."
 machineTranslated: true
-sourceHash: "6ddfbde9bafb1d18"
+sourceHash: "d067c1f1c63d278a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -276,10 +276,10 @@ ditulis instalasi muncul tanpa penyiapan lebih lanjut. Impor Claude Code-nya,
 yang aktif secara default, membaca skill hanya dari folder `.claude/skills/`
 proyek, sehingga tidak ada dokumentasi bahwa skill yang ditulis instalasi
 Apothem untuk Claude Code ke `~/.claude/skills/` juga muncul di sana.
-Apothem belum memastikan bagaimana Windsurf memperlakukan kunci header
-`SKILL.md` yang tidak dicantumkannya; skill membawa `user-invocable`,
-`disable-model-invocation`, `allowed-tools`, `argument-hint`, dan sebuah peta
-`metadata`.
+
+Devin membaca daftar `allowed-tools` sebuah skill dengan cara yang sama seperti Claude Code: selama skill berjalan, tool yang dicantumkannya berjalan tanpa permintaan izin, dan tool yang tidak dicantumkan meminta izin seperti biasa. Daftar itu tidak membatasi tool mana yang dapat dipakai skill. Skill Apothem mencantumkan tool untuk membaca, mencari, dan merencanakan, dengan nama tool Claude Code dalam satu baris yang dipisahkan koma. Dokumentasi Devin menampilkan nama huruf kecil dalam daftar YAML, sehingga Apothem belum memastikan bahwa Devin mencocokkannya; tool yang tidak dicocokkannya tetap meminta izin seperti biasa. Devin juga menampilkan `argument-hint` sebuah skill setelah nama perintahnya. Apothem belum memastikan bagaimana Windsurf memperlakukan kunci header `SKILL.md` yang tidak dicantumkannya; skill juga membawa `user-invocable`, `disable-model-invocation`, dan sebuah peta `metadata`.
+
+Devin juga mengimpor folder skill Kiro, `~/.kiro/skills/`, secara default. Di mesin yang memiliki instalasi Kiro dan instalasi Windsurf sekaligus, Devin mencantumkan setiap skill Apothem dua kali, sebagai `/agents:<name>` dan `/kiro:<name>`, dengan teks yang sama. Agar setiap skill tercantum sekali saja, setel `"read_config_from": {"kiro": false}` di `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` di Windows), yang menghentikan Devin mengimpor skill Kiro.
 
 Devin Local juga mengimpor berkas aturan yang dipakai alat lain, dan impor itu
 aktif secara default. Tiga di antara berkas tersebut dapat memuat blok Apothem:

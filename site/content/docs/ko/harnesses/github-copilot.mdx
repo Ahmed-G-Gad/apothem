@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "GitHub Copilot(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -258,10 +258,9 @@ GitHub Copilot은 개인 스킬 위치 가운데 하나로 `~/.agents/skills/`�
 설치가 작성하는 스킬은 Copilot이 로드할 수 있도록 여러분의 머신에 있습니다.
 GitHub에서 실행되는 표면인 클라우드 코딩 서비스와 코드 리뷰는 다른 곳에서
 실행되어 여러분의 홈 폴더를 보지 못하며, 이것이 지침 파일이 규율 자체를 담는
-이유입니다. Apothem은 Copilot이 자신이 나열하지 않는 `SKILL.md` 헤더 키를 어떻게
-처리하는지 확인하지 않았습니다. 스킬은 `user-invocable`,
-`disable-model-invocation`, `allowed-tools`, `argument-hint`, 그리고 `metadata`
-맵을 담습니다.
+이유입니다.
+
+Copilot은 스킬의 `allowed-tools` 목록을 Claude Code와 같은 방식으로 읽습니다. 스킬이 실행되는 동안 Copilot은 목록에 있는 도구를 먼저 묻지 않고 사용할 수 있으며, 목록에 없는 도구는 평소처럼 허락을 구합니다. Apothem의 스킬은 읽기, 검색, 계획용 도구(파일 읽기와 검색, 웹 검색, 작업 목록, 도우미에게 작업 넘기기, 그리고 한 스킬에서는 읽기 전용 `git` 명령 몇 개)를 Claude Code의 도구 이름으로 나열합니다. Copilot 문서는 이 이름을 어떻게 대응시키는지 밝히지 않으며, 대응되지 않는 도구는 평소처럼 허락을 구합니다. Apothem은 Copilot이 자신이 나열하지 않는 `SKILL.md` 헤더 키를 어떻게 처리하는지 확인하지 않았습니다. 스킬은 `user-invocable`, `disable-model-invocation`, `argument-hint`, 그리고 `metadata` 맵도 담습니다.
 
 ## 검증
 

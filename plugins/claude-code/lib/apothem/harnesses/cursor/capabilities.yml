@@ -32,7 +32,7 @@ standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
 # fetch capability"). Vendor-confirmed: Cursor's agent has a Browser tool that
 # visits URLs and browses web pages (cursor.com/docs/agent/tools/browser,
-# retrieved 2026-10-03). The evidence triple
+# retrieved 2026-10-03, re-read 2026-11-28). The evidence triple
 # (vendor-doc-url, snapshot-id, snapshot-date) lives at its canonical home,
 # STANDARD-CONVENTION-PIN.md "Web-Fetch / Browser-Retrieval Surface", per
 # rules/agent-capability-discipline-matrix.md §1A.
@@ -47,15 +47,19 @@ agent_memory_surface: "n/a"
 # Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so the
 # bytes are the same whichever adapter writes the folder: version, updated and
 # portability fold under the standard `metadata` map, and the other source keys
-# stay top-level. Cursor's docs list name and description; how it
-# treats the keys it does not list is the open question recorded in
-# STANDARD-CONVENTION-PIN.md.
+# stay top-level. Cursor's skills page (re-read 2026-11-29,
+# https://cursor.com/docs/skills) lists name, description, paths,
+# disable-model-invocation, icon, color and metadata. "When true, the skill is
+# only included when explicitly invoked via /skill-name", which is Claude Code's
+# meaning, so disable-model-invocation maps natively. Cursor documents no
+# allowed-tools; how it treats the keys it does not list is the open question
+# recorded in STANDARD-CONVENTION-PIN.md.
 conversion_losses:
   commands:
     name: "native:name"
     description: "native:description"
     argument-hint: "ignored"
-    disable-model-invocation: "ignored"
+    disable-model-invocation: "native:disable-model-invocation"
     allowed-tools: "ignored"
     version: "native:metadata.version"
     updated: "native:metadata.updated"

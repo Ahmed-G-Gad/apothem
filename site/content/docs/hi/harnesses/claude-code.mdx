@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code (GA) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "f96ddfb3a8f93c90"
+sourceHash: "29cea23a733f1f2c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -54,9 +54,9 @@ Apothem ब्लॉक, `agents/`, `rules/`, `skills/`, `.apothem/support/statu
 `~/.claude/.apothem/support/` के अंतर्गत। यह नियम सूचकांक,
 `~/.claude/rules/apothem-rule-index.md`, की ओर भी इशारा करता है। Apothem शासन सतह
 का शेष भाग प्रसारित `rules/` वृक्ष और SessionStart हुक के माध्यम से Claude Code तक
-पहुँचता है। जब OpenCode 1 के कॉन्फ़िगरेशन फ़ोल्डर (डिफ़ॉल्ट रूप से `~/.config/opencode/`)
-में कोई `AGENTS.md` मौजूद नहीं होती, तब वह भी
-`~/.claude/CLAUDE.md` लोड करता है (OpenCode 2 में `CLAUDE.md` फ़ॉलबैक नहीं है),
+पहुँचता है। जब OpenCode 1 और नवंबर 2026 के मध्य से OpenCode 2 के कॉन्फ़िगरेशन फ़ोल्डर
+(डिफ़ॉल्ट रूप से `~/.config/opencode/`) में कोई `AGENTS.md` मौजूद नहीं होती, तब वे
+भी `~/.claude/CLAUDE.md` लोड करते हैं,
 और Devin Desktop इसे डिफ़ॉल्ट रूप से आयात करता है, इसलिए यह ब्लॉक किसी एक टूल को
 अपने पाठक के रूप में नामित नहीं करता।
 

@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Adaptador de entorno de Apothem para Cursor (GA)."
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -294,10 +294,9 @@ Cursor carga skills desde `~/.agents/skills/`, así que las skills que escribe l
 instalación aparecen en Cursor sin más configuración. Cursor también carga
 `~/.claude/skills/`, así que en una máquina que también tiene una instalación de
 Claude Code puede listar los mismos nombres de skill dos veces, y su
-documentación no dice qué copia gana. Apothem no ha confirmado cómo trata Cursor
-una clave de cabecera de `SKILL.md` que no lista; las skills llevan
-`user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint` y
-un mapa `metadata`.
+documentación no dice qué copia gana.
+
+Cursor lee `disable-model-invocation` de una skill igual que Claude Code: una skill que lo pone en `true` se carga solo cuando escribes su `/name`, y Cursor no la elige por su cuenta. Cursor no documenta `allowed-tools`, así que la lista de herramientas de una skill no deja que ninguna herramienta se ejecute allí sin preguntar. Apothem no ha confirmado cómo trata Cursor una clave de cabecera de `SKILL.md` que no lista; las skills también llevan `user-invocable`, `allowed-tools`, `argument-hint` y un mapa `metadata`.
 
 ## Verificación
 

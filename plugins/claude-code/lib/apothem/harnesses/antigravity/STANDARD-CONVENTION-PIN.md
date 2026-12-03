@@ -4,8 +4,9 @@
 
 ## Snapshot
 
-- Snapshot date: 2026-11-03
-- Snapshot note: refreshed against the Antigravity docs at `antigravity.google/docs` (plugins, build plugins, customization discovery, rules, skills, hooks, MCP, sidecars, CLI migration, CLI settings, CLI troubleshooting, changelog), the docs index, and the `google-antigravity/antigravity-cli` issue tracker. The plugin folder is now `~/.gemini/config/plugins/apothem/`, no longer `~/.gemini/antigravity-cli/plugins/apothem/` (see Plugin Location). The refresh also corrects the global hooks locations, the skills locations, the role of `~/.gemini/antigravity-cli/` (the CLI's app-data folder, not its customization root), and the `plugin.json` field list. The global rule files, the rule frontmatter and size limits, and the MCP paths read the same as on 2026-10-03. Previous 2026-10-03.
+- Snapshot date: 2026-11-28
+- Snapshot note: re-read on 2026-11-28 against every page listed under Vendor Sources, the cited tracker issues, the Gemini CLI transition post, and the permissions page (new source, for the web-fetch cell). Still true: the plugin folder, the rule files, triggers and size limits, the `plugin.json` schema, the skill folders, the hook locations, the MCP config paths, the sidecar data folder, the self-updater, and the docs index's lack of a memory page. Changed or new: the MCP page now also names a per-server tool-schema cache under the app-data folder and still keeps OAuth tokens in `~/.gemini/antigravity/mcp_oauth_tokens.json`; CLI 1.5.16 (2026-11-24) and App 2.36.0 (2026-11-27) also load user-global skills from `~/.agents/skills/`; the hooks pages list six events; plugin skills are namespaced `<plugin>:<skill>`; a plugin's `rules/AGENTS.md` loads as an always-on rule without frontmatter; the web-fetch cell moves from `discovery-pending` to `yes`; the transition post is dated 2026-05-19 and sets 2026-06-18 as the cutover. Previous snapshot 2026-11-03: refreshed against the Antigravity docs at `antigravity.google/docs` (plugins, build plugins, customization discovery, rules, skills, hooks, MCP, sidecars, CLI migration, CLI settings, CLI troubleshooting, changelog), the docs index, and the `google-antigravity/antigravity-cli` issue tracker. The plugin folder is now `~/.gemini/config/plugins/apothem/`, no longer `~/.gemini/antigravity-cli/plugins/apothem/` (see Plugin Location). The refresh also corrects the global hooks locations, the skills locations, the role of `~/.gemini/antigravity-cli/` (the CLI's app-data folder, not its customization root), and the `plugin.json` field list. The global rule files, the rule frontmatter and size limits, and the MCP paths read the same as on 2026-10-03. Previous 2026-10-03.
+- Snapshot note (2026-11-29 follow-ups): the customization discovery page and the changelog were read again for the `~/.agents/skills/` double listing (see Skills), which is now confirmed from the docs and documented; the registry records Antigravity as a reader of `~/.agents/skills/`. The `capabilities.yml` `web_fetch` comment now carries the evidence triple of the Web fetch entry.
 - Adapter source: `src/apothem/harnesses/antigravity/`.
 - Evidence level: vendor-doc pinned (living docs; the pages carry no version or commit, so the no-immutable-source exception stands; the CLI changelog and the issue tracker supply the version evidence for the plugin folder). No vendor-native UI claim is made here.
 
@@ -30,8 +31,8 @@
   `/mcp` header read `Plugins (~/.gemini/antigravity-cli/plugins)` on
   2026-05-29 (issue 233). The docs kept naming that folder after the CLI's
   install target moved (issue 1067, 2026-09-20, reports the mismatch against
-  CLI 1.2.7); the pages retrieved 2026-11-03 name `~/.gemini/config/plugins/`
-  and none of them names the earlier plugin folder.
+  CLI 1.2.7); the pages retrieved 2026-11-03 and again on 2026-11-28 name
+  `~/.gemini/config/plugins/` and none of them names the earlier plugin folder.
 - Evidence for the move (issue numbers are in
   `google-antigravity/antigravity-cli`):
   - CLI changelog, v1.0.2: the `agy plugin` subcommand installs downloaded
@@ -78,20 +79,27 @@
   definitions apply in the App and IDE as well as the CLI. `plugin.json` has no
   field that limits a plugin to one surface and the docs describe no other
   per-surface switch; issue 1165 asks for one.
-- TODO(clarify): whether the current CLI (1.4.12 on 2026-11-03) still loads a
+- TODO(clarify): whether the current CLI (1.5.16, released 2026-11-24, the
+  changelog's latest on 2026-11-28; 1.4.12 on 2026-11-03) still loads a
   plugin from `~/.gemini/antigravity-cli/plugins/`. `agy` does not run in the
   repository's checks and no CI job installs it, so a run of a current `agy`
   against a plugin staged there settles it. Issue 1165 reports that such a
   plugin is not loaded; the adapter writes only the new folder either way.
 
-## Plugin rules and manifest (verified 2026-11-03)
+## Plugin rules and manifest (verified 2026-11-28)
 
 - Rules: every `.md` file inside a `rules/` directory must start with YAML
   frontmatter declaring a valid `trigger` (`always_on`, `model_decision`,
   `glob`, or `manual`); a file without one, or with an unrecognised value, is
   silently discarded. `model_decision` requires `description`; `glob` requires
-  `globs` (comma-separated patterns). The Antigravity CLI activates the rules
-  packaged under `~/.gemini/config/plugins/<plugin-folder>/rules/`.
+  `globs` (a comma-separated string, not a YAML array; the singular `glob` key
+  is also accepted). The Antigravity CLI activates the rules packaged under
+  `~/.gemini/config/plugins/<plugin-folder>/rules/`. The one exception is a
+  plugin's `rules/AGENTS.md` or `rules/GEMINI.md`, which loads as an always-on
+  rule with no frontmatter (build-plugins page); an `AGENTS.md` at the plugin
+  root is ignored and `agy plugin validate` warns about it. The adapter writes
+  neither file. `manual` rules load only on an `@` mention, which the CLI does
+  not support.
   The adapter therefore converts each Apothem rule (`antigravity_rules` install
   mode): `alwaysApply: true` becomes `trigger: always_on`, a non-empty
   `pathFilter` becomes `trigger: glob` with `globs`, any other rule becomes
@@ -115,7 +123,17 @@
   `suggestedPrompts`, `skills`, `author`, `homepage`, `repository`, `license`,
   `keywords`, and `extensions`; `displayName`, `description`, `version`, `logo`,
   and `author` are required only for a Marketplace submission. The template
-  carries `name` and `description` only.
+  carries `name` and `description` only. The customization discovery page also
+  accepts the manifest in a `.gemini-plugin/` subfolder.
+- Agents: plugin agents live in `agents/<name>.md` (or
+  `agents/<name>/agent.md`) with required `name` and `description`; the
+  optional `mainAgent` and `subagent` keys both default to `true`, so each
+  Apothem helper definition can run as a delegated subagent and can also be
+  picked as the session's main agent. `tools` is an allowlist defaulting to all
+  tools; the adapter leaves it out (see `conversion_losses` in
+  `capabilities.yml`).
+- Skill names: skills from a plugin are named `<plugin>:<skill>`, so the
+  Apothem plugin's skills do not collide with same-name skills elsewhere.
 
 ## Antigravity CLI Surface Projection
 
@@ -129,23 +147,30 @@
   file's owner. The sibling project-scope gemini_cli adapter writes
   `<project>/GEMINI.md`.
 - Migration: the earlier reading records Google folding the standalone Gemini
-  CLI for individual tiers into Antigravity CLI (binary `agy`), dated
-  2026-06-18 on the launch blog; `GEMINI.md` and `AGENTS.md` keep working. The
-  launch blog was not re-read on 2026-11-03; the CLI migration page, re-read
-  that day, confirms that `~/.gemini/GEMINI.md`, workspace `GEMINI.md`, and
-  `AGENTS.md` keep working.
+  CLI for individual tiers into Antigravity CLI (binary `agy`). The Google
+  Developers Blog transition post, re-read 2026-11-28, is dated 2026-05-19 and
+  sets 2026-06-18 as the date Gemini CLI stops serving Google AI Pro and Ultra
+  subscribers and free Gemini Code Assist for individuals; access through
+  Gemini Code Assist Standard or Enterprise licenses and through paid API keys
+  is unchanged. The post does not mention `GEMINI.md` or `AGENTS.md`; the CLI
+  migration page, re-read 2026-11-28, confirms that `~/.gemini/GEMINI.md`,
+  workspace `GEMINI.md`, and `AGENTS.md` keep working.
 - Customization root: `~/.gemini/config/`, shared by the CLI, the App, and the
   IDE. It holds `rules/`, `skills/`, `agents/`, `plugins/`, `hooks.json`, and
   `mcp_config.json`, plus the optional discovery manifests `skills.json`,
-  `rules.json`, `agents.json`, and `plugins.json`.
+  `rules.json`, `agents.json`, and `plugins.json`. The sidecars page adds
+  `sidecars/` and the global `config.json` that switches sidecars on.
 - App-data folders: `~/.gemini/antigravity-cli/` is the CLI's own folder
   (`settings.json`, `keybindings.json`, `cache/`, `updater/`, `brain/`),
   `~/.gemini/antigravity/` is the App's, and `~/.gemini/antigravity-ide/` is the
   IDE's; the hooks page names all three as `<app_data_dir>`, which holds each
-  one's session transcripts under `brain/`. The App's folder also holds
-  `mcp_oauth_tokens.json` (MCP page), `sidecar_data/` (sidecars page) and the
-  legacy global skills folder `skills/` (skills page). Apothem writes no file
-  into them. Releases before 2026-11-03 also listed `antigravity` (the retired
+  one's session transcripts under `brain/`. `~/.gemini/antigravity/` also
+  holds `sidecar_data/` (sidecars page), the legacy global skills folder
+  `skills/` (the skills page now lists it under the IDE), and an MCP
+  tool-schema cache under `mcp/<serverName>/` that the MCP page assigns to both
+  the App and the IDE (the CLI's is `~/.gemini/antigravity-cli/mcp/`), and the
+  MCP OAuth tokens in `mcp_oauth_tokens.json` (MCP page, re-read
+  2026-11-28). Apothem writes no file into these folders. Releases before 2026-11-03 also listed `antigravity` (the retired
   pre-v1.0.1 Apothem tree at `~/.gemini/antigravity/`, a layout Apothem used
   before its first release) in the manifest's stale-sweep list, so every
   install and update backed up and removed the App's folder, with its MCP OAuth
@@ -160,51 +185,103 @@
   Location).
 - MCP: `mcpServers` in `mcp_config.json`, globally at
   `~/.gemini/config/mcp_config.json` and per workspace at
-  `.agents/mcp_config.json` (stdio and remote servers; OAuth tokens in
-  `~/.gemini/antigravity/mcp_oauth_tokens.json`). Apothem names this surface and
-  authors no entries. This settles the earlier ambiguity between
+  `.agents/mcp_config.json`, plus `<plugin-root>/mcp_config.json` for an
+  enabled plugin (stdio servers through `command`; remote servers through
+  `serverUrl` or `url` over Streamable HTTP only, since the legacy HTTP+SSE
+  transport and the `httpUrl` key are not supported). Tools load lazily by
+  default. Apothem names this surface and authors no entries. This settles the earlier ambiguity between
   `~/.gemini/config/`, `~/.gemini/antigravity-cli/`, and `~/.gemini/antigravity/`:
   the first holds the configuration and the other two are app-data folders.
 - Skills: workspace `.agents/skills/`, global `~/.gemini/config/skills/` (shared
   by the CLI and the App), and plugin-provided
   `~/.gemini/config/plugins/<plugin-folder>/skills/`. The CLI also loads
   `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`, which the App does
-  not read and which take priority over a same-name skill elsewhere. Apothem
-  installs its skills into its own plugin's `skills/` directory, a documented
-  location, so the registry skills cell is `native`.
+  not read and which take priority over a same-name skill elsewhere
+  (customization discovery page). CLI 1.5.16 (2026-11-24 changelog entry) and
+  App 2.36.0 (2026-11-27 entry) also discover user-global skills in
+  `~/.agents/skills/`, with skills under
+  `~/.gemini` winning a name collision; the skills and customization discovery
+  pages re-read 2026-11-28 do not list that folder yet. Apothem installs its
+  skills into its own plugin's `skills/` directory, a documented location, so
+  the registry skills cell is `native`. Plugin skills are named
+  `apothem:<skill>`, so a same-name skill that another Apothem adapter (Codex,
+  Cursor, GitHub Copilot, Windsurf, Zed) writes into `~/.agents/skills/` does
+  not collide by name: on a machine with both installs, CLI 1.5.16 and App
+  2.36.0 list each Apothem skill twice, once from the plugin and once from
+  `~/.agents/skills/`. Confirmed from the docs on 2026-11-29: the customization
+  discovery page (<https://antigravity.google/docs/customization-discovery>)
+  says "Skills from a plugin are named `<plugin>:<skill>`, so they don't
+  conflict with your other skills", and its same-name rule keeps one of two
+  skills "When two skills or two custom agents have the same name", which a
+  namespaced plugin skill never is; the changelog
+  (<https://antigravity.google/docs/changelog>, CLI 1.5.16 of 2026-11-24 and App
+  2.36.0 of 2026-11-27) adds discovery of `~/.agents/skills` "with skills in
+  ~/.gemini taking precedence if two skills share the same name", a rule that
+  again compares bare names. `agy` does not run in the repository's checks, so
+  the double listing is read from those pages, not observed. Decided
+  2026-11-29: documented, not avoided. Skipping the plugin skills when the
+  shared folder already holds them would leave an Antigravity release older
+  than CLI 1.5.16 or App 2.36.0 without Apothem's skills, would make the
+  Antigravity install depend on other installs (an uninstall of the last of
+  them would remove the only copy Antigravity loads), and would change what
+  `apothem verify` checks; the plugin copy is also the one with the
+  `apothem:` prefix the rest of the plugin uses. The registry instead lists
+  Antigravity as a reader of `~/.agents/skills/` ("only in CLI 1.5.16, App
+  2.36.0 or later"), so the Antigravity install note names the install whose
+  skills it finds there, and the harness registry page describes the double
+  listing.
 - Commands: converted into Antigravity skills under the Apothem plugin because
   the CLI routes command-like prompts through skills.
 - Hooks: `hooks.json` at `.agents/hooks.json` (workspace), at
   `~/.gemini/config/hooks.json` (global), and at the root of an installed
-  plugin. The hooks page now states that hooks in
-  `~/.gemini/antigravity-cli/settings.json` are not loaded; an archived copy of
-  the page from 2026-10-16 still listed that file as a global location.
+  plugin. The hooks page states that hooks in
+  `~/.gemini/antigravity-cli/settings.json` are not loaded (re-read
+  2026-11-28); an archived copy of the page from 2026-10-16 still listed that
+  file as a global location. Each top-level key of `hooks.json` is a named hook
+  group; the events are `SessionStart`, `PreToolUse`, `PostToolUse`,
+  `PreInvocation`, `PostInvocation`, and `Stop`. `PreToolUse` and
+  `PostToolUse` wrap handlers in `{ "matcher": "<tool regex>", "hooks": [...] }`;
+  the other four take a flat handler array. A command hook reads JSON on stdin
+  and must exit 0 with a JSON object on stdout; a non-zero exit is logged and
+  ignored. A plugin's command hooks run with the plugin root as their working
+  directory and should use relative `./scripts/...` paths.
   Apothem registers no hooks for Antigravity and writes no `hooks.json` at the
   plugin root or in `~/.gemini/config/`: its hook scripts, with a copy of its
   `hooks.json`, ship as support files under the plugin's
   `.apothem/support/hooks/`, where Antigravity does not read them. Building the
   hook translation is adapter work, not a documentation gap.
-- Memory: the docs index (`antigravity.google/llms.txt`, re-read 2026-11-03)
+- Memory: the docs index (`antigravity.google/llms.txt`, re-read 2026-11-28)
   lists no durable-memory page, and `antigravity.google/docs/memory` answered
-  404 on 2026-10-03, so the registry memory cell stays `discovery-pending`.
+  404 on 2026-10-03 and again on 2026-11-28, so the registry memory cell stays
+  `discovery-pending`.
+- Web fetch: the permissions page (re-read 2026-11-28) documents a built-in
+  web-page reader: "When the agent fetches web page Markdown for research, it
+  checks your `read_url` grants", and `read_url` defaults to Ask. A browser
+  subagent, gated by `execute_url`, opens pages (browser page). The
+  `capabilities.yml` `web_fetch` cell is therefore `yes`; it was
+  `discovery-pending` before this reading.
 
 ## Vendor Sources
 
-Retrieved 2026-11-03 unless marked.
+Retrieved 2026-11-28 unless marked.
 
 - <https://antigravity.google/docs/rules> (rules and context files)
-- <https://antigravity.google/docs/skills> (skill locations, including the legacy `~/.gemini/antigravity/skills/`)
-- <https://antigravity.google/docs/mcp> (`mcp_config.json`, `mcp_oauth_tokens.json`)
+- <https://antigravity.google/docs/skills> (skill locations, including the legacy `~/.gemini/antigravity/skills/`, now listed under the IDE)
+- <https://antigravity.google/docs/mcp> (`mcp_config.json`, remote transports, the `<app-data-dir>/mcp/` tool-schema cache, `mcp_oauth_tokens.json`)
 - <https://antigravity.google/docs/plugins> (plugins and their folders)
-- <https://antigravity.google/docs/build-plugins> (`plugin.json` and its schema, plugin layout)
+- <https://antigravity.google/docs/build-plugins> (`plugin.json` and its schema, plugin layout, plugin agents, rules and hooks)
 - <https://antigravity.google/docs/customization-discovery> (customization folders, discovery manifests)
-- <https://antigravity.google/docs/hooks> (`hooks.json`, `<app_data_dir>`)
-- <https://antigravity.google/docs/sidecars> (`sidecar_data/`)
+- <https://antigravity.google/docs/hooks> (`hooks.json`, its events, `<app_data_dir>`)
+- <https://antigravity.google/docs/sidecars> (`sidecar_data/`, `sidecars/`, `config.json`)
 - <https://antigravity.google/docs/cli/gcli-migration> (CLI migration)
 - <https://antigravity.google/docs/cli/troubleshooting> (the CLI self-updater)
 - <https://antigravity.google/docs/cli/using> (the CLI's `settings.json` and `keybindings.json`)
 - <https://antigravity.google/docs/cli/commands/changelog> (the CLI's `cache/` folder)
-- <https://antigravity.google/docs/changelog> (CLI changelog, v1.0.2 and v1.2.11)
+- <https://antigravity.google/docs/changelog> (CLI changelog, v1.0.2, v1.2.11, and v1.5.16 for `~/.agents/skills/`)
+- <https://antigravity.google/docs/permissions> (`read_url` and the web-page reader)
+- <https://antigravity.google/docs/browser> (the browser subagent)
+- <https://antigravity.google/docs/commands/learn> (`/learn`)
+- <https://developers.googleblog.com/en/an-important-update-transitioning-gemini-cli-to-antigravity-cli/> (Gemini CLI transition post, dated 2026-05-19)
 - <https://antigravity.google/llms.txt> (docs index)
 - <https://github.com/google-antigravity/antigravity-cli/issues/123> (plugin installation default; the CLI's and the App's and IDE's install paths on 2026-05-22)
 - <https://github.com/google-antigravity/antigravity-cli/issues/1067> (CLI 1.2.7 installs to `~/.gemini/config/plugins/`)

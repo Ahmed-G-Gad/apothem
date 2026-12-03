@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Adaptador de harness do Apothem para o OpenCode (Beta)."
 machineTranslated: true
-sourceHash: "24405a18f780cf76"
+sourceHash: "0ebbb03a5eb33d67"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -101,11 +101,12 @@ configuração, que o OpenCode 1 lê como está e o OpenCode 2 traduz: os dois l
 a mesma pasta de configuração, e o OpenCode 2 converte em memória as formas do
 OpenCode 1 que a instalação grava, sem reescrever o arquivo. As listas
 `permission` dos auxiliares e as entradas de servidor `mcp` são carregadas no
-OpenCode 2 por meio dessa tradução. O OpenCode 1 também carrega o bloco que uma
-instalação do Claude Code grava em `~/.claude/CLAUDE.md` quando a pasta de
-configuração do OpenCode 1 não contém nenhum `AGENTS.md` e não estão definidos
-nem `OPENCODE_DISABLE_CLAUDE_CODE` nem `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`; o
-OpenCode 2 não usa `CLAUDE.md` como alternativa, então não carrega esse arquivo.
+OpenCode 2 por meio dessa tradução. O OpenCode 1, e o OpenCode 2 a partir da
+metade de novembro de 2026, também carregam o bloco que uma instalação do Claude Code grava em
+`~/.claude/CLAUDE.md` quando a pasta de configuração deles não contém nenhum
+`AGENTS.md` e não estão definidos nem `OPENCODE_DISABLE_CLAUDE_CODE` nem
+`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`; as versões do OpenCode 2 anteriores à
+metade de novembro de 2026 não carregam esse arquivo.
 
 As definições de auxiliares contêm apenas regras `deny`, para as ferramentas que
 um auxiliar não deve usar. O OpenCode permite todas as ferramentas por padrão e

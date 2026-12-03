@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Адаптер окружения Apothem для Claude Code (GA)."
 machineTranslated: true
-sourceHash: "f96ddfb3a8f93c90"
+sourceHash: "29cea23a733f1f2c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -59,9 +59,9 @@ Apothem, и дословно сохраняет каждую строку за �
 `~/.claude/.apothem/support/`. Он также указывает на индекс правил,
 `~/.claude/rules/apothem-rule-index.md`. Остальная часть поверхности управления
 Apothem достигает Claude Code через распространяемое дерево `rules/` и хук
-SessionStart. OpenCode 1 также загружает `~/.claude/CLAUDE.md`, когда в его
-папке конфигурации (по умолчанию `~/.config/opencode/`) нет `AGENTS.md`
-(OpenCode 2 не использует `CLAUDE.md` как резервный вариант), а Devin Desktop
+SessionStart. OpenCode 1, а также OpenCode 2 начиная с середины ноября 2026 года, тоже загружают
+`~/.claude/CLAUDE.md`, когда в их папке конфигурации (по умолчанию
+`~/.config/opencode/`) нет `AGENTS.md`, а Devin Desktop
 импортирует его по умолчанию, поэтому блок не называет своим читателем ни один
 конкретный инструмент.
 

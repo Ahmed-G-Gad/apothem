@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "محوّل إطار عمل Apothem لـ Cursor (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -268,10 +268,9 @@ section of src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md. */}
 يُحمِّل <bdi>Cursor</bdi> المهارات من <bdi>`~/.agents/skills/`</bdi>، لذا تظهر المهارات التي يكتبها
 التثبيت في <bdi>Cursor</bdi> دون إعداد إضافي. ويُحمِّل <bdi>Cursor</bdi> أيضًا <bdi>`~/.claude/skills/`</bdi>،
 لذا فعلى جهاز فيه أيضًا تثبيت لـ <bdi>Claude Code</bdi> قد يسرد أسماء المهارات نفسها
-مرتين، ولا تقول وثائقه أيّ النسختين تتقدّم. ولم يتحقّق <bdi>Apothem</bdi> من كيفية
-تعامل <bdi>Cursor</bdi> مع مفتاح ترويسة في <bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات
-<bdi>`user-invocable`</bdi>، و<bdi>`disable-model-invocation`</bdi>، و<bdi>`allowed-tools`</bdi>،
-و<bdi>`argument-hint`</bdi>، وخريطة <bdi>`metadata`</bdi>.
+مرتين، ولا تقول وثائقه أيّ النسختين تتقدّم.
+
+يقرأ <bdi>Cursor</bdi> المفتاح <bdi>`disable-model-invocation`</bdi> في المهارة كما يقرؤه <bdi>Claude Code</bdi>: المهارة التي تضبطه على <bdi>`true`</bdi> لا تُحمَّل إلا حين تكتب <bdi>`/name`</bdi> الخاص بها، ولا يختارها <bdi>Cursor</bdi> من تلقاء نفسه. ولا يوثّق <bdi>Cursor</bdi> المفتاح <bdi>`allowed-tools`</bdi>، لذا لا تسمح قائمة أدوات المهارة هناك لأي أداة بالعمل دون طلب إذن. ولم يتحقّق <bdi>Apothem</bdi> من كيفية تعامل <bdi>Cursor</bdi> مع مفتاح ترويسة في <bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات أيضًا <bdi>`user-invocable`</bdi>، و<bdi>`allowed-tools`</bdi>، و<bdi>`argument-hint`</bdi>، وخريطة <bdi>`metadata`</bdi>.
 
 ## التحقّق
 

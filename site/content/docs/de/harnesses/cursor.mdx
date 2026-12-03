@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Apothem-Harness-Adapter für Cursor (GA)."
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -300,10 +300,9 @@ Cursor lädt Skills aus `~/.agents/skills/`, sodass die Skills, die die
 Installation schreibt, ohne weitere Einrichtung in Cursor erscheinen. Cursor lädt
 außerdem `~/.claude/skills/`, sodass es auf einer Maschine, die auch eine
 Installation für Claude Code hat, dieselben Skill-Namen zweimal auflisten kann, und
-seine Dokumentation sagt nicht, welche Kopie gewinnt. Apothem hat nicht
-bestätigt, wie Cursor einen `SKILL.md`-Header-Schlüssel behandelt, den es nicht
-auflistet; die Skills tragen `user-invocable`, `disable-model-invocation`,
-`allowed-tools`, `argument-hint` und eine `metadata`-Map.
+seine Dokumentation sagt nicht, welche Kopie gewinnt.
+
+Cursor liest `disable-model-invocation` eines Skills so, wie Claude Code es liest: Ein Skill, der es auf `true` setzt, wird nur geladen, wenn Sie seinen `/name` eingeben, und Cursor wählt ihn nicht von sich aus. Cursor dokumentiert kein `allowed-tools`, daher lässt die Werkzeugliste eines Skills dort kein Werkzeug ohne Nachfrage laufen. Apothem hat nicht bestätigt, wie Cursor einen `SKILL.md`-Header-Schlüssel behandelt, den es nicht auflistet; die Skills tragen außerdem `user-invocable`, `allowed-tools`, `argument-hint` und eine `metadata`-Map.
 
 ## Verifizierung
 

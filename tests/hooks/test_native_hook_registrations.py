@@ -56,7 +56,7 @@ def _calls(template: Path) -> list[tuple[str, str, list[str], str]]:
 @pytest.mark.parametrize(
     ("template", "contract_id", "events"),
     [
-        (_KIRO, "kiro", ["SessionStart"]),
+        (_KIRO, "kiro", ["SessionStart", "PostCompact"]),
         (_COPILOT, "copilot", ["sessionStart", "postToolUse"]),
     ],
     ids=["kiro", "copilot"],
@@ -72,16 +72,24 @@ def test_every_registered_event_is_one_the_vendor_delivers(
         assert contract.canonical_event(trigger) in contract.delivers, trigger
 
 
-def test_kiro_registers_session_start_only() -> None:
+def test_kiro_registers_session_start_and_post_compact_only() -> None:
     # Kiro adds a command's stdout to the context for SessionStart and
-    # UserPromptSubmit; PreToolUse and PostToolUse stdout is ignored, so a hook
-    # there would run and say nothing.
-    assert vc.get_contract("kiro").delivers == {"SessionStart", "UserPromptSubmit"}
-    assert [c[0] for c in _calls(_KIRO)] == ["SessionStart"]
+    # UserPromptSubmit, and a PostCompact hook's output to the conversation after
+    # compaction; PreToolUse and PostToolUse stdout is ignored, so a hook there
+    # would run and say nothing. PreCompact output reaches the summarizer, or the
+    # context just before compaction, when the model cannot act on it.
+    assert vc.get_contract("kiro").delivers == {
+        "SessionStart",
+        "UserPromptSubmit",
+        "PostCompact",
+    }
+    calls = _calls(_KIRO)
+    assert [c[0] for c in calls] == ["SessionStart", "PostCompact"]
+    assert {c[0]: c[2] for c in calls}["PostCompact"] == ["postcompact"]
     doc = json.loads(_KIRO.read_text(encoding="utf-8"))
     assert doc["version"] == "v1"
     for hook in doc["hooks"]:
-        assert hook["trigger"] in {"SessionStart"}
+        assert hook["trigger"] in {"SessionStart", "PostCompact"}
         assert "matcher" not in hook
 
 
