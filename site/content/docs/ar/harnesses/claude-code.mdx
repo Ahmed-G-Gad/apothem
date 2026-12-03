@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "محوّل إطار عمل Apothem لـ Claude Code (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "a003ee0e58cdba72"
+sourceHash: "f96ddfb3a8f93c90"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -35,7 +35,7 @@ apothem install --harness claude-code
 (<bdi>`.apothem/support/hooks/`</bdi>، و<bdi>`.apothem/support/conformity/`</bdi>،
 و<bdi>`.apothem/support/schemas/`</bdi>، و<bdi>`.apothem/support/templates/`</bdi>)
 تحت <bdi>`~/.claude/`</bdi>. وينشئ التثبيت أيضًا مجلّد بيانات <bdi>Apothem</bdi>، وهو <bdi>`~/.claude/.apothem/`</bdi>
-افتراضيًا، وفيه <bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>، و<bdi>`memory/`</bdi>، و<bdi>`plans/`</bdi>.
+افتراضيًا، وفيه <bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>، و<bdi>`memory/`</bdi>. لا توجد الخطط إلا داخل مشروع، تحت <bdi>`.apothem/plans/`</bdi>.
 تُحوَّل ملفات الأوامر إلى أدلّة مهارات فرعية. يعمل موزّع
 الخطّافات وبوابة المطابقة من نسختيهما المُجسَّدتين — تستدعي مدخلات الخطّافات في
 <bdi>`settings.json`</bdi> الملف <bdi>`~/.claude/.apothem/support/hooks/dispatch.py`</bdi>

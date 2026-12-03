@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Apothem-Harness-Adapter für Codex (Beta)."
 machineTranslated: true
-sourceHash: "33871ee89338f69b"
+sourceHash: "809f3a310b269ee2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,7 +28,7 @@ Command-Prompts als Codex-Skills.
 vom Benutzer aufgerufene Skills sowie Unterstützungsdateien unter
 `~/.config/apothem/{rules,templates}/`. Die Installation legt außerdem den
 Apothem-Datenordner an, standardmäßig `~/.codex/.apothem/`, mit `contexts/`,
-`learning/`, `memory/` und `plans/` darin.
+`learning/` und `memory/` darin. Pläne liegen nur in einem Projekt, unter `.apothem/plans/`.
 
 **Hook-Interpreter.** Bevor sie etwas schreibt, ermittelt die Installation einen
 CPython-Interpreter ab Version 3.10. Jeder Hook in `hooks.json` führt diesen Interpreter über seinen absoluten Pfad aus: die Einträge `command` unter macOS und Linux statt des ersten `python3` im PATH, mit dem Codex läuft, und die Einträge `commandWindows` unter Windows statt des `py -3`-Launchers. Führen Sie `apothem update --harness codex` erneut aus, nachdem

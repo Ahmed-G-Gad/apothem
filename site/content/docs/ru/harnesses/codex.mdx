@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Адаптер окружения Apothem для Codex (бета)."
 machineTranslated: true
-sourceHash: "33871ee89338f69b"
+sourceHash: "809f3a310b269ee2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,8 +27,8 @@ apothem install --harness codex
 `~/.agents/skills/*/SKILL.md`, `~/.agents/skills/*/agents/openai.yaml` для
 навыков, вызываемых пользователем, и вспомогательные файлы в
 `~/.config/apothem/{rules,templates}/`. Установка также создаёт каталог данных
-Apothem, по умолчанию `~/.codex/.apothem/`, с `contexts/`, `learning/`,
-`memory/` и `plans/` внутри.
+Apothem, по умолчанию `~/.codex/.apothem/`, с `contexts/`, `learning/`
+и `memory/` внутри. Планы хранятся только в проекте, в `.apothem/plans/`.
 
 **Интерпретатор хуков.** Прежде чем что-либо записать, установка определяет
 интерпретатор CPython 3.10+. Каждый хук в `hooks.json` запускает этот интерпретатор по абсолютному пути: записи `command` в macOS и Linux — вместо первого `python3` в PATH, с которым работает Codex, а записи `commandWindows` в Windows — вместо лаунчера `py -3`. Повторно

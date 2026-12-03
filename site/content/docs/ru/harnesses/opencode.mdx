@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Адаптер окружения Apothem для OpenCode (бета)."
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "24405a18f780cf76"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -34,8 +34,8 @@ apothem install --harness opencode
 ```
 
 Установка также создаёт папку данных Apothem, по умолчанию
-`~/.config/opencode/.apothem/`, с `contexts/`, `learning/`,
-`memory/` и `plans/` внутри.
+`~/.config/opencode/.apothem/`, с `contexts/`, `learning/`
+и `memory/` внутри. Планы хранятся только в проекте, в `.apothem/plans/`.
 
 Это пути по умолчанию. Когда для `XDG_CONFIG_HOME` задан абсолютный путь к
 папке, адаптер вместо этого записывает в `$XDG_CONFIG_HOME/opencode/` — папку,

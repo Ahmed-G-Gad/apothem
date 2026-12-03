@@ -2,7 +2,7 @@
 title: "Codex"
 description: "适用于 Codex（测试版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "33871ee89338f69b"
+sourceHash: "809f3a310b269ee2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -20,7 +20,7 @@ apothem install --harness codex
 
 适配器安装 Codex 原生指令和钩子，将 Apothem 智能体转换为 Codex TOML 智能体，并将可复用的命令提示词封装为 Codex 技能。
 
-**写入的文件：** `~/.codex/AGENTS.md`、`~/.codex/hooks.json`、`~/.codex/hooks/`、`~/.codex/agents/*.toml`、`~/.agents/skills/*/SKILL.md`、针对由用户调用的技能的 `~/.agents/skills/*/agents/openai.yaml`，以及 `~/.config/apothem/{rules,templates}/` 下的支持文件。安装还会创建 Apothem 数据文件夹（默认为 `~/.codex/.apothem/`），其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。
+**写入的文件：** `~/.codex/AGENTS.md`、`~/.codex/hooks.json`、`~/.codex/hooks/`、`~/.codex/agents/*.toml`、`~/.agents/skills/*/SKILL.md`、针对由用户调用的技能的 `~/.agents/skills/*/agents/openai.yaml`，以及 `~/.config/apothem/{rules,templates}/` 下的支持文件。安装还会创建 Apothem 数据文件夹（默认为 `~/.codex/.apothem/`），其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。
 
 **钩子解释器。** 安装在写入任何内容之前，会先解析一个 CPython 3.10+ 解释器。`hooks.json` 中的每个钩子都通过绝对路径运行该解释器：macOS 和 Linux 上的 `command` 条目不再使用 Codex 运行时 PATH 中排在最前的 `python3`，Windows 上的 `commandWindows` 条目不再使用 `py -3` 启动器。解释器移动或被移除之后，请重新运行 `apothem update --harness codex`。如果找不到 CPython 3.10+，安装会在写入任何文件之前停止。
 

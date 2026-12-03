@@ -52,7 +52,8 @@ path too. The update says so when it removes the renderer.
 `.apothem/support/schemas/`, `.apothem/support/templates/`,
 `.apothem/support/statuslines/`) under `~/.claude/`.
 The install also creates the Apothem data folder, `~/.claude/.apothem/` by
-default, with `contexts/`, `learning/`, `memory/` and `plans/` in it.
+default, with `contexts/`, `learning/` and `memory/` in it.
+Plans live only in a project, under `.apothem/plans/`.
 Command files are converted into
 child skill directories. The hook dispatcher and conformity gate run from
 their materialized copies — `settings.json` hook entries invoke
