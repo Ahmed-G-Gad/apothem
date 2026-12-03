@@ -164,6 +164,44 @@ class TestShellWriteTargets:
     def test_targets(self, command: str, expected: list[str]) -> None:
         assert ehc.shell_write_targets(command) == expected
 
+    @pytest.mark.parametrize(
+        ("command", "expected"),
+        [
+            # The audit's false positive: a ``>`` and a ``|`` inside a
+            # double-quoted grep pattern that also holds single quotes.
+            (
+                "grep -n \"'<project>/.plans/'\\|plans belong under\" a.md",
+                [],
+            ),
+            ('echo "a > b.md"', []),
+            ("echo 'x | tee y.md'", []),
+            ('echo "it\'s > here.md" > out.md', ["out.md"]),
+            ("echo a\\>b.md", []),
+            ('echo hi >"out file.md"', ['"out file.md"']),
+            ("echo hi >| clobber.md", ["clobber.md"]),
+        ],
+    )
+    def test_quoted_redirects_are_data(self, command: str, expected: list[str]) -> None:
+        assert ehc.shell_write_targets(command) == expected
+
+    def test_quoted_redirect_never_reaches_the_plan_guard(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root = _project(tmp_path)
+        command = "grep -n \"'<project>/.plans/'\\|plans belong under\" a.md"
+        payload = {"cwd": str(root), "tool_input": {"command": command}}
+        text = _run(
+            monkeypatch,
+            capsys,
+            payload,
+            "pretooluse-bash",
+            "pretooluse-bash-plan-guard",
+        )
+        assert text == ""
+
     def test_reading_the_plans_tree_is_silent(
         self,
         tmp_path: Path,
