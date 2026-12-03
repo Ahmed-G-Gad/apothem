@@ -67,8 +67,13 @@ marked 2026-10-27 (the refuted and confirmed claims of the design note):
 * copilot: https://docs.github.com/en/copilot/reference/hooks-reference. A
   camelCase event name selects camelCase stdin and a flat ``additionalContext``;
   the PascalCase spelling selects Claude-shaped stdin.
-* kiro: https://kiro.dev/docs/hooks/ and /hooks/types/ (2026-10-27). Plain
-  stdout joins the context for SessionStart and UserPromptSubmit only.
+* kiro: https://kiro.dev/docs/hooks/ and /hooks/types/ (2026-10-27; the
+  compaction triggers 2026-11-29). Plain stdout joins the context for
+  SessionStart and UserPromptSubmit, and a PostCompact hook's output is added to
+  the conversation after compaction (IDE 1.4.121 and CLI 3.1.0 or later). A
+  PreCompact command's stdout reaches the summarizer (IDE) or the context just
+  before compaction (CLI V3), when the model gets no turn to act on it, so the
+  contract does not deliver PreCompact.
 
 TODO(clarify): whether Cursor and Devin Local set ``CURSOR_PROJECT_DIR``,
 ``CURSOR_VERSION`` and ``DEVIN_PROJECT_DIR`` for a hook they import from
@@ -267,7 +272,7 @@ CONTRACTS: Final[Mapping[str, Contract]] = {
     "kiro": Contract(
         "kiro",
         PLAIN,
-        frozenset({"SessionStart", "UserPromptSubmit"}),
+        frozenset({"SessionStart", "UserPromptSubmit", "PostCompact"}),
         tools=_KIRO_TOOLS,
     ),
 }
@@ -354,11 +359,15 @@ def normalise_payload(
     return out
 
 
-def _context_of(captured: str) -> str:
+def _context_of(captured: str, event: str = "") -> str:
     """Return the model-facing text of the handler's output, or ``""``.
 
     The advice is the envelope's ``hookSpecificOutput.additionalContext``. A
-    ``systemMessage`` is addressed to the operator and is not context.
+    ``systemMessage`` is addressed to the operator and is not context, except for
+    an event whose envelope has no ``hookSpecificOutput`` (the compaction events,
+    :data:`events.HOOK_SPECIFIC_OUTPUT_EVENTS`): there the handler writes its
+    message as ``systemMessage``, and a contract that delivers the event hands
+    that message to the model.
     """
     text = captured.strip()
     if not text:
@@ -369,6 +378,12 @@ def _context_of(captured: str) -> str:
         return text
     if not isinstance(parsed, dict):
         return ""
+    if event:
+        from events import HOOK_SPECIFIC_OUTPUT_EVENTS
+
+        if event not in HOOK_SPECIFIC_OUTPUT_EVENTS:
+            message = parsed.get("systemMessage")
+            return message.strip() if isinstance(message, str) else ""
     specific = parsed.get("hookSpecificOutput")
     context = specific.get("additionalContext") if isinstance(specific, dict) else None
     return context.strip() if isinstance(context, str) else ""
@@ -384,7 +399,7 @@ def shape_output(contract: Contract, event: str, captured: str) -> str:
     shape = contract.output
     if shape == ENVELOPE:
         return captured
-    context = _context_of(captured)
+    context = _context_of(captured, event)
     if not context:
         return ""
     if shape == PLAIN:

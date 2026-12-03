@@ -2,7 +2,7 @@
 title: "سجلّ أُطُر العمل"
 description: "مرجع تقني لسجلّ محوّلات أُطُر العمل المُضمَّنة في Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -101,12 +101,12 @@ sourceHash: "c3046b2df0ebf6a9"
 
 | المسار | المالك | المُثبِّتون المشاركون | القرّاء |
 | --- | --- | --- | --- |
-| <bdi>`~/.agents/skills/`</bdi> | <bdi>Codex</bdi> | <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | <bdi>Gemini CLI</bdi>، <bdi>Kimi Code</bdi>، <bdi>Open-Claw</bdi>، <bdi>OpenCode</bdi>، <bdi>Qwen Code</bdi> |
+| <bdi>`~/.agents/skills/`</bdi> | <bdi>Codex</bdi> | <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | <bdi>Antigravity</bdi>، <bdi>Gemini CLI</bdi>، <bdi>Kimi Code</bdi>، <bdi>Open-Claw</bdi>، <bdi>OpenCode</bdi>، <bdi>Qwen Code</bdi> |
 | <bdi>`~/.config/apothem/rules/`</bdi> | <bdi>Codex</bdi> | <bdi>CodeBuddy</bdi>، <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Kiro</bdi>، <bdi>Trae</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | لا أحد |
 | <bdi>`~/.config/apothem/templates/`</bdi> | <bdi>Codex</bdi> | <bdi>CodeBuddy</bdi>، <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Kiro</bdi>، <bdi>Trae</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> | لا أحد |
 | <bdi>`~/.claude/skills/`</bdi> | <bdi>Claude Code</bdi> | لا أحد | <bdi>Cursor</bdi>، <bdi>OpenCode</bdi> |
 | <bdi>`~/.claude/agents/`</bdi> | <bdi>Claude Code</bdi> | لا أحد | <bdi>Cursor</bdi> |
-| <bdi>`~/.codex/agents/`</bdi> | <bdi>Codex</bdi> | لا أحد | <bdi>Cursor</bdi> |
+| <bdi>`~/.kiro/skills/`</bdi> | <bdi>Kiro</bdi> | لا أحد | <bdi>Windsurf</bdi> |
 | <bdi>`~/.claude/CLAUDE.md`</bdi> | <bdi>Claude Code</bdi> | لا أحد | <bdi>OpenCode</bdi>، <bdi>Windsurf</bdi> |
 | <bdi>`<project>/AGENTS.md`</bdi> | <bdi>Kimi Code</bdi> | لا أحد | <bdi>Antigravity</bdi>، <bdi>Claude Code</bdi>، <bdi>CodeBuddy</bdi>، <bdi>Codex</bdi>، <bdi>Cursor</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Hermes</bdi>، <bdi>Kiro</bdi>، <bdi>OpenCode</bdi>، <bdi>Windsurf</bdi>، <bdi>Zed</bdi> |
 | <bdi>`<project>/GEMINI.md`</bdi> | <bdi>Gemini CLI</bdi> | لا أحد | <bdi>Antigravity</bdi>، <bdi>GitHub Copilot</bdi>، <bdi>Zed</bdi> |
@@ -116,19 +116,18 @@ sourceHash: "c3046b2df0ebf6a9"
 
 يحمل <bdi>`~/.config/apothem/rules/`</bdi> و<bdi>`~/.config/apothem/templates/`</bdi> الملفات
 التي تستشهد بها مهارات <bdi>Apothem</bdi> وملفات تعليماته. ولا تُحمِّلها أي أداة أخرى، لذا
-لا قرّاء لها ولا صفحات مورّدين. ويكتب <bdi>`CodeBuddy`</bdi> و<bdi>`Kiro`</bdi> و<bdi>`Trae`</bdi>
-أيضًا مجلّد مهارات خاصًا بكل منها (<bdi>`~/.codebuddy/skills/`</bdi>، و<bdi>`~/.kiro/skills/`</bdi>،
-و<bdi>`~/.trae/skills/`</bdi>)؛ ولا تُحمِّله إلا تلك الأداة، لذا فهو ليس جذرًا مشتركًا.
+لا قرّاء لها ولا صفحات مورّدين. ويكتب <bdi>`CodeBuddy`</bdi> و<bdi>`Trae`</bdi> أيضًا مجلّد مهارات خاصًا بكل منهما (<bdi>`~/.codebuddy/skills/`</bdi> و<bdi>`~/.trae/skills/`</bdi>)؛ ولا تُحمِّله إلا تلك الأداة، لذا فهو ليس جذرًا مشتركًا. ويكتب <bdi>`Kiro`</bdi> أيضًا مجلّده الخاص <bdi>`~/.kiro/skills/`</bdi>، ويستورده <bdi>`Windsurf`</bdi>، لذا فهذا المجلّد جذر مشترك. أما <bdi>`~/.codex/agents/`</bdi>، حيث يكتب تثبيت <bdi>`Codex`</bdi> مساعِديه، فليس جذرًا مشتركًا: إذ لا توثّق أي أداة مدعومة أخرى أنها تُحمِّله.
 
 لا يُدرَج القارئ إلا حيث تُظهر وثائق مورّده تحميلًا افتراضيًا لذلك المسار بعينه.
 وحين لا يُحمِّل قارئ مسارًا إلا في بعض الحالات، يُسجِّل السجلّ الشرط، وتُكرِّره ملاحظة التثبيت. لا يُفهرِس
 <bdi>`Open-Claw`</bdi> <bdi>`~/.agents/skills/`</bdi> إلا تحت دليل حالته الافتراضي (ويتخطّى المجلّد
-عندما يُشير <bdi>`OPENCLAW_STATE_DIR`</bdi> إلى مكان آخر). ولا يُحمِّل <bdi>`OpenCode`</bdi> 1 الملف
+عندما يُشير <bdi>`OPENCLAW_STATE_DIR`</bdi> إلى مكان آخر). ويُحمِّل <bdi>`Antigravity`</bdi> المجلّد <bdi>`~/.agents/skills/`</bdi> في إصدارات أداة سطر الأوامر وتطبيق سطح المكتب الصادرة منذ أواخر نوفمبر 2026، ولا تفعل ذلك الإصدارات الأقدم. ويُحمِّل <bdi>`Windsurf`</bdi> المجلّد <bdi>`~/.kiro/skills/`</bdi> ما دام إعداد <bdi>`read_config_from.kiro`</bdi> في <bdi>Devin</bdi> مفعّلًا، وهو مفعّل افتراضيًا. ولا يُحمِّل <bdi>`OpenCode`</bdi> الملف
 <bdi>`~/.claude/CLAUDE.md`</bdi> إلا حين لا يحتوي دليل إعداده (<bdi>`~/.config/opencode/`</bdi>
 افتراضيًا) على <bdi>`AGENTS.md`</bdi>، ويتخطّاه
 عند ضبط <bdi>`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`</bdi> أو <bdi>`OPENCODE_DISABLE_CLAUDE_CODE=1`</bdi>.
-ويقرأ <bdi>`OpenCode`</bdi> 2 إعداد <bdi>`~/.config/opencode/`</bdi> نفسه لكنه لا يرجع احتياطيًا إلى
-<bdi>`CLAUDE.md`</bdi>، لذا لا يُحمِّل <bdi>`~/.claude/CLAUDE.md`</bdi>. ويأخذ <bdi>`Codex`</bdi> في كل مجلّد
+ويفعل <bdi>`OpenCode`</bdi> 1 ذلك، وكذلك <bdi>`OpenCode`</bdi> 2 بدءًا من منتصف نوفمبر 2026، وهو
+يقرأ إعداد <bdi>`~/.config/opencode/`</bdi> نفسه؛ أمّا إصدارات <bdi>`OpenCode`</bdi> 2 الأقدم
+فلا تُحمِّل <bdi>`~/.claude/CLAUDE.md`</bdi>. ويأخذ <bdi>`Codex`</bdi> في كل مجلّد
 أول ملف موجود من <bdi>`AGENTS.override.md`</bdi> ثم <bdi>`AGENTS.md`</bdi>، لذا لا يُحمِّل
 <bdi>`<project>/AGENTS.md`</bdi> إلا عندما لا يحتوي المشروع على <bdi>`AGENTS.override.md`</bdi> بجانب ذلك
 الملف. ولا يستخدم <bdi>`CodeBuddy`</bdi> الملف <bdi>`<project>/AGENTS.md`</bdi> بوصفه ذاكرة المشروع إلا
@@ -171,10 +170,7 @@ sourceHash: "c3046b2df0ebf6a9"
 <bdi>`HERMES.md`</bdi> الموجود في المشروع. ويتخطّى <bdi>`Hermes`</bdi> ذلك في الدليل المنزلي وفي بضعة
 مجلّدات خاصة بالحاويات.
 
-تسرد وثائق <bdi>`Cursor`</bdi>
-<bdi>`~/.codex/agents/`</bdi> بوصفه مجلّد توافق مع <bdi>`Codex`</bdi> لكنها لا تقول أي صيغ
-ملفات يُحلِّلها <bdi>`Cursor`</bdi> هناك، وتثبيت <bdi>`Codex`</bdi> يكتب ملفات <bdi>TOML</bdi>،
-لذا فإن قراءة <bdi>`Cursor`</bdi> لأولئك المساعِدين غير مؤكَّدة. ويكتب تثبيت
+يكتب تثبيت
 <bdi>`Cursor`</bdi> أيضًا نسخته الخاصة <bdi>`<project>/.cursor/agents/`</bdi> من
 المساعِدين، التي يُرتِّبها سُلَّم الأسبقية لدى المورّد فوق المجلّدات التي يستوردها، لذا تحلّ
 النسخة الأصلية في المشروع المُثبَّت محلّ النسخة الآتية من <bdi>`~/.claude/agents/`</bdi>.
@@ -185,10 +181,12 @@ sourceHash: "c3046b2df0ebf6a9"
 يكتبها تثبيت <bdi>`Claude Code`</bdi>، والملف الذي يكتبه تثبيت <bdi>`Cursor`</bdi> في
 <bdi>`<project>/.cursor/rules/apothem-rules.mdc`</bdi>، الذي تُبقيه بياناته الأمامية
 <bdi>`alwaysApply: true`</bdi> مفعّلًا في كل جلسة. ويقرأ الاستيراد أيضًا ملف <bdi>`CLAUDE.md`</bdi>
-على مستوى المشروع، الذي لا يكتبه أي تثبيت من <bdi>Apothem</bdi>.
+على مستوى المشروع، الذي لا يكتبه أي تثبيت من <bdi>Apothem</bdi>. ويستورد <bdi>Devin</bdi> مجلّدات مهارات <bdi>`Kiro`</bdi> بالطريقة نفسها، لذا يُحمِّل المهارات التي يكتبها تثبيت <bdi>`Kiro`</bdi> في <bdi>`~/.kiro/skills/`</bdi> إلى جانب النسخة الموجودة في <bdi>`~/.agents/skills/`</bdi>. ولا يدمج <bdi>Devin</bdi> مهارتين بالاسم نفسه من مجلّدين مختلفين، بل يسرد كلتيهما مع اسم المجلّد بادئةً (<bdi>`/agents:<name>`</bdi> و<bdi>`/kiro:<name>`</bdi>). ويؤدي ضبط <bdi>`read_config_from.kiro`</bdi> على <bdi>`false`</bdi> في إعداد <bdi>Devin</bdi> إلى إيقاف الاستيراد (انظر [صفحة <bdi>Windsurf</bdi>](/docs/harnesses/windsurf)).
+
+يُسمّي <bdi>`Antigravity`</bdi> مهارات إضافاته الخاصة <bdi>`<plugin>:<skill>`</bdi>، لذا لا تتعارض أبدًا مع المهارات الأخرى. ولذلك، على جهاز فيه تثبيت <bdi>`Antigravity`</bdi> وتثبيت يكتب <bdi>`~/.agents/skills/`</bdi>، يسرد <bdi>`Antigravity`</bdi> كل مهارة من مهارات <bdi>Apothem</bdi> مرتين، مرة باسم <bdi>`apothem:<skill>`</bdi> من إضافته ومرة باسم <bdi>`<skill>`</bdi> من المجلّد المشترك، بالنص نفسه. ويُبقي <bdi>Apothem</bdi> النسختين كلتيهما: فالإصدارات الأقدم من <bdi>`Antigravity`</bdi> لا تقرأ المجلّد المشترك، وهذا المجلّد يخصّ التثبيتات الأخرى.
 
 بعض الأدوات ليست قارئة لـ <bdi>`~/.agents/skills/`</bdi> عن قصد: لا تقول وثائق
-<bdi>`Antigravity`</bdi> و<bdi>`CodeBuddy`</bdi> و<bdi>`Kiro`</bdi> و<bdi>`Trae`</bdi> إنها
+<bdi>`CodeBuddy`</bdi> و<bdi>`Kiro`</bdi> و<bdi>`Trae`</bdi> إنها
 تُحمِّله افتراضيًا (ولا يُحمِّل <bdi>`Trae`</bdi> مجلّد المشروع <bdi>`.agents/skills/`</bdi>
 إلا بعد تفعيل إعداد)، ولهذا يحصل <bdi>`CodeBuddy`</bdi> و<bdi>`Kiro`</bdi> و<bdi>`Trae`</bdi>
 على مجلّد مهارات خاص بكل منها. ولا تُسمّيه وثائق <bdi>`Hermes`</bdi> إلا بوصفه قيمة مثال

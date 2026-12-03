@@ -28,9 +28,10 @@ shared driver at ``apothem.harnesses._shared.install_driver``. The
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and
 the folders under it are shared with every other install that names them.
 
-The hook registration is the SessionStart bootstrap, the one event whose stdout
-Kiro adds to the context among the events Apothem has a handler for
-(https://kiro.dev/docs/hooks/, retrieved 2026-10-28). The command runs the
+The hook registrations are the SessionStart bootstrap and the PostCompact
+recovery read sequence, the events whose output Kiro adds to the context among
+the events Apothem has a handler for (https://kiro.dev/docs/hooks/, retrieved
+2026-10-28; the compaction triggers on /hooks/types/, retrieved 2026-11-29). The command runs the
 dispatcher with the install-resolved interpreter, the ``${PYTHON_BIN}`` token,
 which :func:`python_bin_tokens` resolves once, before anything is written, so a
 host with no usable CPython aborts the install with nothing on disk. The update

@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "محوّل إطار عمل Apothem لـ Kiro (إتاحة عامة)."
 machineTranslated: true
-sourceHash: "8edb56102e3e27a7"
+sourceHash: "1655338261c917db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -20,7 +20,7 @@ apothem install --harness kiro --project /path/to/project
 يكتب المحوّل ملف توجيه (<bdi>steering</bdi>) واحدًا لـ <bdi>Kiro</bdi> على نطاق
 المشروع انطلاقًا من القواعد المشتركة لـ <bdi>Apothem</bdi> وسطح الحوكمة، ويكتب مساعِدات
 <bdi>Apothem</bdi> بوصفها ملفات عوامل مخصّصة لـ <bdi>Kiro</bdi> في المشروع (راجع
-[ملفات العوامل المخصّصة](#ملفات-العوامل-المخصّصة))، وخطّافًا واحدًا (راجع
+[ملفات العوامل المخصّصة](#ملفات-العوامل-المخصّصة))، وخطّافين (راجع
 [الخطّافات](#الخطّافات)).
 
 ويكتب أيضًا مهارات <bdi>Apothem</bdi>، والقواعد والقوالب التي تستشهد بها، في دليلك
@@ -137,21 +137,21 @@ apothem install --harness kiro --project /path/to/project
 
 يُشغِّل <bdi>Kiro</bdi> الخطّافات من ملفات <bdi>JSON</bdi> في <bdi>`<project>/.kiro/hooks/`</bdi>، وفق
 [وثائق الخطّافات في <bdi>Kiro</bdi>](https://kiro.dev/docs/hooks/). ويكتب التثبيت ملفًا
-واحدًا هناك، <bdi>`apothem.json`</bdi> (إصدار ملف الخطّافات <bdi>`v1`</bdi>)، فيه خطّاف واحد:
+واحدًا هناك، <bdi>`apothem.json`</bdi> (إصدار ملف الخطّافات <bdi>`v1`</bdi>)، فيه خطّافان:
 
 | المُحفِّز | ما يُشغَّل |
 | --- | --- |
 | <bdi>`SessionStart`</bdi> | تمهيد الجلسة: البيانات الوصفية للجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط، والوضعية الدائمة، تُضاف إلى سياق النموذج. |
+| <bdi>`PostCompact`</bdi> | بعد أن يضغط <bdi>Kiro</bdi> المحادثة، تُضاف إلى المحادثة الخطوات التي تستعيد حالة العمل من الملفات (ملفات الذاكرة، وملف تقدّم الخطة، والملفات التي يسردها). |
 
-يضيف الخطّاف سياقًا للنموذج. ولا يحجب استدعاء أداة أو جلسة.
+تضيف الخطّافات سياقًا للنموذج. ولا تحجب استدعاء أداة أو عملية ضغط أو جلسة. ويوثّق <bdi>Kiro</bdi> الخطّاف <bdi>`PostCompact`</bdi> لبيئة التطوير المتكاملة ولـ <bdi>Kiro CLI 3.1</bdi> وما بعده، ولا يُشغِّله <bdi>Kiro Web</bdi>. ولم يتحقّق <bdi>Apothem</bdi> بعدُ من أن بيئة التطوير المتكاملة تُشغِّله من ملف الخطّافات (إذ يسمّي محرّر الخطّافات فيها المُحفِّز "<bdi>Post Compaction</bdi>")، ولا من أن إصدارات <bdi>Kiro</bdi> الأقدم تتخطّى هذا الإدخال وحده وتظل تُشغِّل <bdi>`SessionStart`</bdi>.
 
 لا يسجّل <bdi>Apothem</bdi> أي خطّاف <bdi>`PreToolUse`</bdi> أو <bdi>`PostToolUse`</bdi> على <bdi>Kiro</bdi>. إذ
-يضيف <bdi>Kiro</bdi> مُخرَج الأمر إلى سياق النموذج للحدثين <bdi>`SessionStart`</bdi>
-و<bdi>`UserPromptSubmit`</bdi> فقط، ويتجاهله لأحداث الأدوات. والحارس المسجَّل على حدث أداة
+يضيف <bdi>Kiro</bdi> مُخرَج الأمر إلى سياق النموذج للأحداث <bdi>`SessionStart`</bdi> و<bdi>`UserPromptSubmit`</bdi> و<bdi>`PostCompact`</bdi> فقط، ويتجاهله لأحداث الأدوات. والحارس المسجَّل على حدث أداة
 سيكلّف بدء عملية في كل استدعاء أداة ولا يوصل شيئًا، لذا تبقى حُرّاس الكتابة والتعديل
 والصدفة، وتنبيه حجم السياق، وبروتوكول نهاية الجلسة، على الأدوات التي توصلها. ولا يكتب
 التثبيت أي خطّاف للحدث <bdi>`UserPromptSubmit`</bdi>، ولا يكتب أي خطّاف في مجلّد المستخدم
-<bdi>`~/.kiro/hooks/`</bdi>.
+<bdi>`~/.kiro/hooks/`</bdi>. ولا يكتب أيضًا أي خطّاف للحدث <bdi>`PreCompact`</bdi>: إذ يعطي <bdi>Kiro</bdi> مُخرَج ذلك الخطّاف لأداة التلخيص، أو يضيفه قبيل الضغط مباشرة، حين لا يكون للنموذج دور ليتصرّف بناءً عليه.
 
 **أين تذهب الملفات**
 
@@ -165,6 +165,7 @@ apothem install --harness kiro --project /path/to/project
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
+"/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
 يجعل <bdi>`-E -s`</bdi> بايثون يتجاهل <bdi>`PYTHONPATH`</bdi> ومتغيّرات <bdi>`PYTHON*`</bdi> الأخرى
@@ -172,15 +173,17 @@ apothem install --harness kiro --project /path/to/project
 في الخطّاف.
 
 يجعل <bdi>`--contract kiro`</bdi> المُوزِّعَ يطبع السياق نصًّا عاديًا، وهو ما يضيفه <bdi>Kiro</bdi>
-إلى السياق للحدث <bdi>`SessionStart`</bdi>. ولا يوثّق <bdi>Kiro</bdi> أي صدفة لإجراءات الأوامر على
+إلى السياق في كلا المُحفِّزين. ولا يوثّق <bdi>Kiro</bdi> أي صدفة لإجراءات الأوامر على
 <bdi>Windows</bdi>. والأمر مكتوب لـ <bdi>sh</bdi> و<bdi>cmd.exe</bdi>، مع مسار مُفسِّر بشرطات مائلة أمامية
 بين علامتَي اقتباس؛ فإن شغّله <bdi>Kiro</bdi> تحت <bdi>PowerShell</bdi> على جهازك، احتاج المسار
 المقتبس إلى مُعامِل استدعاء (<bdi>`&`</bdi>) أمامه، ويمكنك إضافته يدويًا.
 
 **امنح مساحة العمل الثقة.** لا يُحمِّل <bdi>Kiro CLI 2.33</bdi> وما بعده خطّافات مساحة العمل
 إلا بعد أن تمنح مساحة العمل الثقة: إذ يسأل "<bdi>Trust this workspace?</bdi>" في المرة الأولى
-التي تبدأ فيها جلسة <bdi>V3</bdi> تفاعلية (<bdi>`kiro-cli --v3`</bdi>) في مجلّد. ولا تُشغِّل جلسات
-<bdi>Kiro Web</bdi> أي خطّافات. ويطبع التثبيت هذا بوصفه ملاحظة.
+التي تبدأ فيها جلسة تفاعلية في مجلّد (<bdi>V3</bdi>، وهي الافتراضية منذ <bdi>Kiro CLI 3.0</bdi>).
+ويطبع التثبيت هذا بوصفه ملاحظة. ويُشغِّل <bdi>Kiro Web</bdi> الخطّاف <bdi>`SessionStart`</bdi> من ملف
+خطّافات مُودَع في المستودع، داخل مساحة عمل سحابية لا تحوي مُفسِّر هذا الجهاز ولا المجلّد
+<bdi>`.apothem/`</bdi>، فيفشل الأمر هناك.
 
 **أودِع بحذر.** يسمّي الأمر المُفسِّر الذي عثر عليه <bdi>Apothem</bdi> حين عمل، والمسار المطلق
 للمشروع، لذا فالملف خاص بجهازك، والسكربتات التي يُشغِّلها موجودة في <bdi>`.apothem/`</bdi>،
@@ -204,8 +207,7 @@ apothem install --harness kiro --project /path/to/project
 <bdi>JSON</bdi> الذي يُكتَب فيه الأمر. ويسمّي الخطأ المسار؛ انقل المشروع أو أعد تسميته
 ثم شغّل التثبيت مجدّدًا. والمسافة أو الفاصلة العليا في المسار لا تضرّ.
 
-**إيقاف الخطّاف.** اضبط <bdi>`APOTHEM_HOOKS_DISABLE=1`</bdi> في بيئة <bdi>Kiro</bdi> لإسكات خطّاف
-<bdi>Apothem</bdi>. ويُعيد التحديث كتابة مُدخَل <bdi>Apothem</bdi>، لذا لا يدوم أي تعديل عليه، مع
+**إيقاف الخطّاف.** اضبط <bdi>`APOTHEM_HOOKS_DISABLE=1`</bdi> في بيئة <bdi>Kiro</bdi> لإسكات خطّافات <bdi>Apothem</bdi>. ويُعيد التحديث كتابة مُدخَل <bdi>Apothem</bdi>، لذا لا يدوم أي تعديل عليه، مع
 استثناء واحد: اضبط عليه <bdi>`"enabled": false`</bdi>، الذي يوثّقه <bdi>Kiro</bdi> بوصفه تخطّيًا
 للخطّاف دون حذفه، ويُبقي التحديث على ذلك.
 
@@ -334,7 +336,7 @@ python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 | ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi> |
 | فشل التحقّق | شغّل <bdi>`apothem update --harness kiro --project /path/to/project`</bdi>، ثم تحقّق مجدّدًا |
 | لا يسرد <bdi>Kiro</bdi> أيًّا من مساعِدات <bdi>Apothem</bdi> | امنح مساحة العمل الثقة (تسأل واجهة سطر الأوامر "<bdi>Trust this workspace?</bdi>" في أول جلسة <bdi>V3</bdi> تفاعلية في مجلّد)، واستخدم بيئة التطوير المتكاملة أو <bdi>`kiro-cli --v3`</bdi> |
-| لا يعمل خطّاف <bdi>Apothem</bdi> | امنح مساحة العمل الثقة (تسأل واجهة سطر الأوامر "<bdi>Trust this workspace?</bdi>" في أول جلسة <bdi>V3</bdi> تفاعلية في مجلّد)، واستخدم بيئة التطوير المتكاملة أو <bdi>`kiro-cli --v3`</bdi>. ولا تُشغِّل جلسات <bdi>Kiro Web</bdi> أي خطّافات. ويعني تحذير بشأن الأمر في بداية الجلسة أن المُفسِّر أو المجلّد <bdi>`.apothem/support/kiro/hooks/`</bdi> مفقود على هذا الجهاز: شغّل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi> هناك |
+| لا يعمل خطّاف <bdi>Apothem</bdi> | امنح مساحة العمل الثقة (تسأل واجهة سطر الأوامر "<bdi>Trust this workspace?</bdi>" في أول جلسة <bdi>V3</bdi> تفاعلية في مجلّد)، واستخدم بيئة التطوير المتكاملة أو <bdi>`kiro-cli --v3`</bdi> (و<bdi>V3</bdi> هي الافتراضية منذ <bdi>Kiro CLI 3.0</bdi>). وعلى <bdi>Kiro Web</bdi> يفشل الأمر، لأن مساحة العمل السحابية لا تحوي مُفسِّر هذا الجهاز ولا المجلّد <bdi>`.apothem/`</bdi>. ويعني تحذير بشأن الأمر في بداية الجلسة أن المُفسِّر أو المجلّد <bdi>`.apothem/support/kiro/hooks/`</bdi> مفقود على هذا الجهاز: شغّل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi> هناك |
 | يسمّي <bdi>`apothem verify`</bdi> مجلّد مهارة مفقودًا | شغّل <bdi>`apothem install --harness kiro --project /path/to/project`</bdi>؛ فهو يستعيد المجلّد |
 | يحذّر تثبيت أو تحديث من أنه تخطّى مجلّد مهارة | يوجد بالفعل في مجلّد المهارات مجلّد يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi>. أعد تسميته أو انقله، ثم شغّل <bdi>`apothem update`</bdi> |
 | يتوقّف التثبيت قبل أن يغيّر المشروع | فشلت عملية كتابة في دليلك المنزلي. اقرأ الخطأ، وأصلح المجلّد الذي يسمّيه (رابط يخرج من دليلك المنزلي، أو ملف في موضع مجلّد، أو مجلّد للقراءة فقط)، ثم ثبّت مجدّدًا |

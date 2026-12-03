@@ -38,8 +38,9 @@ web_fetch: "yes"
 # Claude Code applies those to its file tools, to file commands it recognizes
 # in Bash (cat, head, tail, sed, tee) and to redirection targets, but not to a
 # Bash search such as `grep -r` or a script that opens files itself
-# (https://code.claude.com/docs/en/permissions.md, retrieved 2026-10-02). The
-# OS-level boundary is the Claude Code sandbox, which the adapter does not set.
+# (https://code.claude.com/docs/en/permissions.md, retrieved 2026-10-02,
+# re-read 2026-11-28). The OS-level boundary is the Claude Code sandbox, which
+# the adapter does not set.
 tool_surface_restrictions:
   - secrets-paths
   - destructive-shell-ops

@@ -30,11 +30,14 @@ hook_learning_capture: "artifact-evolution-cycle"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
 # rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). The pinned snapshot catalogs config-materialization
-# surfaces, not the vendor tool surface, so the web-fetch tool is not yet
-# discovered against the pin — discovery-pending per
-# rules/agent-capability-discipline-matrix.md §1.
-web_fetch: "discovery-pending"
+# fetch capability"). Vendor-confirmed PARTIAL: the Zed Agent ships a built-in
+# `fetch` tool (URL to Markdown), while its built-in `search_web` tool needs Zed
+# Pro with the Zed provider. The evidence triple: vendor-doc-url
+# https://zed.dev/docs/ai/tools, snapshot-id living docs (no immutable source),
+# snapshot-date 2026-11-28. Its canonical home is STANDARD-CONVENTION-PIN.md
+# "Web-Fetch / Browser-Retrieval Surface", per
+# rules/agent-capability-discipline-matrix.md §1A.
+web_fetch: "partial"
 tool_surface_restrictions:
   - secrets-paths
   - destructive-shell-ops

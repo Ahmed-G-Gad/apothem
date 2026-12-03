@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Cursor(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -267,10 +267,9 @@ Cursor에는 이 어댑터가 관리할 수 있는, 문서화된 파일 기반 �
 Cursor는 `~/.agents/skills/`에서 스킬을 로드하므로, 설치가 작성하는 스킬은 추가
 설정 없이 Cursor에 나타납니다. Cursor는 `~/.claude/skills/`도 로드하므로, Claude
 Code 설치도 있는 머신에서는 같은 스킬 이름을 두 번 나열할 수 있으며, 그 문서는
-어느 사본이 우선하는지 밝히지 않습니다. Apothem은 Cursor가 자신이 나열하지 않는
-`SKILL.md` 헤더 키를 어떻게 처리하는지 확인하지 않았습니다. 스킬은
-`user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint`,
-그리고 `metadata` 맵을 담습니다.
+어느 사본이 우선하는지 밝히지 않습니다.
+
+Cursor는 스킬의 `disable-model-invocation`을 Claude Code와 같은 방식으로 읽습니다. 이를 `true`로 설정한 스킬은 여러분이 그 `/name`을 입력할 때만 로드되며, Cursor가 스스로 고르지 않습니다. Cursor는 `allowed-tools`를 문서화하지 않으므로, 그곳에서는 스킬의 도구 목록이 어떤 도구도 묻지 않고 실행되게 하지 않습니다. Apothem은 Cursor가 자신이 나열하지 않는 `SKILL.md` 헤더 키를 어떻게 처리하는지 확인하지 않았습니다. 스킬은 `user-invocable`, `allowed-tools`, `argument-hint`, 그리고 `metadata` 맵도 담습니다.
 
 ## 검증
 

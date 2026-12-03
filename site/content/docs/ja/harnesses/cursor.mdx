@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Cursor（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -177,7 +177,8 @@ Devin に読み込ませないようにするには、`~/.config/devin/config.js
 
 Cursor は `~/.agents/skills/` からスキルを読み込むため、インストールが書き込むスキルは追加の設定なしで Cursor に表示されます。
 Cursor は `~/.claude/skills/` も読み込むため、Claude Code のインストールもあるマシンでは同じスキル名を 2 回一覧表示することがあり、そのドキュメントはどちらのコピーが優先されるかを述べていません。
-記載のない `SKILL.md` のヘッダーキーを Cursor がどう扱うかを、Apothem は確認していません。スキルは `user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint`、および `metadata` マップを持ちます。
+
+Cursor は、スキルの `disable-model-invocation` を Claude Code と同じように読みます。これを `true` に設定したスキルは、あなたがその `/name` を入力したときにだけ読み込まれ、Cursor が自分で選ぶことはありません。Cursor は `allowed-tools` を文書化していないため、スキルのツールリストによって、確認なしで実行されるツールはありません。記載のない `SKILL.md` のヘッダーキーを Cursor がどう扱うかを、Apothem は確認していません。スキルは `user-invocable`、`allowed-tools`、`argument-hint`、および `metadata` マップも持ちます。
 
 ## 検証
 

@@ -2,7 +2,7 @@
 title: "GitHub Copilot"
 description: "Adapter harness Apothem untuk GitHub Copilot (GA)."
 machineTranslated: true
-sourceHash: "040eeddf99d35ec6"
+sourceHash: "8fba01343f05daa8"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -276,11 +276,9 @@ GitHub Copilot mencantumkan `~/.agents/skills/` di antara lokasi skill
 pribadinya, sehingga skill yang ditulis instalasi ada di mesin Anda untuk dimuat
 Copilot. Permukaan yang berjalan di GitHub, yaitu layanan pengodean cloud dan
 tinjauan kode, berjalan di tempat lain dan tidak melihat folder home Anda,
-itulah sebabnya berkas instruksi membawa disiplin-disiplin itu sendiri. Apothem
-belum memastikan bagaimana Copilot memperlakukan kunci header `SKILL.md` yang
-tidak dicantumkannya; skill membawa `user-invocable`,
-`disable-model-invocation`, `allowed-tools`, `argument-hint`, dan sebuah peta
-`metadata`.
+itulah sebabnya berkas instruksi membawa disiplin-disiplin itu sendiri.
+
+Copilot membaca daftar `allowed-tools` sebuah skill dengan cara yang sama seperti Claude Code: selama skill berjalan, Copilot dapat memakai tool yang dicantumkannya tanpa bertanya kepada Anda lebih dulu, dan tool yang tidak dicantumkan meminta izin seperti biasa. Skill Apothem mencantumkan tool untuk membaca, mencari, dan merencanakan (membaca dan mencari berkas, pencarian web, daftar tugas, menyerahkan pekerjaan kepada helper, dan di satu skill beberapa perintah `git` yang hanya membaca), dengan nama tool Claude Code. Dokumentasi Copilot tidak menyebutkan bagaimana ia mencocokkan nama-nama itu; tool yang tidak dicocokkannya tetap meminta izin seperti biasa. Apothem belum memastikan bagaimana Copilot memperlakukan kunci header `SKILL.md` yang tidak dicantumkannya; skill juga membawa `user-invocable`, `disable-model-invocation`, `argument-hint`, dan sebuah peta `metadata`.
 
 ## Verifikasi
 

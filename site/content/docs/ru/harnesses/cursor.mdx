@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Адаптер окружения Apothem для Cursor (GA)."
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -291,10 +291,9 @@ Cursor загружает навыки из `~/.agents/skills/`, поэтому 
 записывает установка, появляются в Cursor без дополнительной настройки. Cursor
 также загружает `~/.claude/skills/`, поэтому на машине, где есть и установка
 Claude Code, он может показать одни и те же имена навыков дважды, а его
-документация не сообщает, какая копия побеждает. Apothem не подтвердил, как
-Cursor обрабатывает ключ заголовка `SKILL.md`, который в документации не указан;
-навыки содержат `user-invocable`, `disable-model-invocation`, `allowed-tools`,
-`argument-hint` и карту `metadata`.
+документация не сообщает, какая копия побеждает.
+
+Cursor читает `disable-model-invocation` навыка так же, как Claude Code: навык, который задаёт его как `true`, загружается только тогда, когда вы вводите его `/name`, и Cursor не выбирает его сам. Cursor не документирует `allowed-tools`, поэтому список инструментов навыка там не позволяет ни одному инструменту работать без запроса. Apothem не подтвердил, как Cursor обрабатывает ключ заголовка `SKILL.md`, который в документации не указан; навыки также содержат `user-invocable`, `allowed-tools`, `argument-hint` и карту `metadata`.
 
 ## Проверка
 

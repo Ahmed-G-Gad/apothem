@@ -2,7 +2,7 @@
 title: "Cursor"
 description: "Cursor (GA) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "0aa24ff454d74139"
+sourceHash: "9ec094f26f31a087"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -278,10 +278,9 @@ Cursor `~/.agents/skills/` से स्किल लोड करता है,
 बिना किसी अतिरिक्त सेटअप के Cursor में दिखाई देती हैं। Cursor `~/.claude/skills/`
 भी लोड करता है, इसलिए ऐसी मशीन पर जिसमें Claude Code इंस्टॉल भी है, वह एक ही स्किल
 नाम दो बार सूचीबद्ध कर सकता है, और उसके दस्तावेज़ यह नहीं बताते कि कौन-सी प्रति
-प्राथमिकता पाती है। Apothem ने पुष्टि नहीं की है कि Cursor किसी ऐसी `SKILL.md` हेडर
-कुंजी के साथ कैसा व्यवहार करता है जिसे वह सूचीबद्ध नहीं करता; स्किल
-`user-invocable`, `disable-model-invocation`, `allowed-tools`, `argument-hint`, और
-एक `metadata` मैप रखती हैं।
+प्राथमिकता पाती है।
+
+Cursor किसी स्किल के `disable-model-invocation` को उसी तरह पढ़ता है जैसे Claude Code पढ़ता है: जो स्किल इसे `true` पर सेट करती है, वह केवल तब लोड होती है जब आप उसका `/name` टाइप करते हैं, और Cursor उसे अपने आप नहीं चुनता। Cursor `allowed-tools` का कोई दस्तावेज़ नहीं देता, इसलिए वहाँ किसी स्किल की टूल सूची किसी भी टूल को बिना पूछे चलने नहीं देती। Apothem ने पुष्टि नहीं की है कि Cursor किसी ऐसी `SKILL.md` हेडर कुंजी के साथ कैसा व्यवहार करता है जिसे वह सूचीबद्ध नहीं करता; स्किल `user-invocable`, `allowed-tools`, `argument-hint`, और एक `metadata` मैप भी रखती हैं।
 
 ## सत्यापन
 

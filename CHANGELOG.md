@@ -26,6 +26,21 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   loop, the synthesis posture and the living-documentation rule, and counts a
   numbered `.mdx` record as the pairing for an override marker.
 
+- **Kiro gets the post-compaction hook.** The Kiro install now registers a
+  second hook in `.kiro/hooks/apothem.json`: after Kiro compacts the
+  conversation, it adds the steps that restore the working state from files,
+  the same recovery text the other tools get. Kiro documents the hook for
+  Kiro CLI 3.1.0 and later and Kiro IDE 1.4.121 and later. Apothem has not yet
+  confirmed that the IDE runs it from the hook file, or that older releases
+  skip the new entry and still run the session-start hook, and Kiro Web does
+  not run it. No `PreCompact` hook is registered, because Kiro hands that
+  output to the summarizer or adds it just before the compaction, when the
+  model cannot act on it. The Kiro install note and page also stop saying that
+  Kiro Web runs no hooks: Web runs the session-start hook from a committed
+  hook file, and the command fails there because it names this machine's
+  paths. They now say that V3 is the default from Kiro CLI 3.0.0. The Kiro
+  page says all of this in every language.
+
 ### Changed
 
 - **Eleven instruction files now carry the same short rule
@@ -69,6 +84,39 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   of rules, and a documentation page about 170 KB; this change does not cut
   those reads, and their own ceilings (320,000 and 180,000 bytes) only stop
   them from growing.
+
+- **The docs say what skill tool lists and user-only skills do in more tools.**
+  GitHub Copilot and Windsurf (Devin) read a skill's `allowed-tools` as tools
+  that run without a permission prompt while the skill runs, and Cursor reads
+  `disable-model-invocation: true` as "load only when the user types its
+  `/name`", the meanings Claude Code gives both keys. The skills Apothem writes
+  to `~/.agents/skills/` already carry both keys, and the files do not change.
+  Apothem's user-only skills and commands load only on request. The tools a
+  skill lists (reading and searching files, web search, the task list, handing
+  work to a helper, and a few read-only `git` commands) can run without asking
+  where the tool recognizes Claude Code's tool names. Apothem has not confirmed
+  that match yet, and a tool that does not match keeps its usual prompt. The
+  GitHub Copilot, Windsurf and Cursor pages explain this in every language.
+
+- **The install notes name the folders other tools now share.** The Codex
+  install no longer calls `~/.codex/agents/` shared, because Cursor's docs no
+  longer list that folder. The Kiro install names Windsurf (Devin), which
+  imports `~/.kiro/skills/` by default, and the Codex install and the other
+  installs that write `~/.agents/skills/` name Antigravity, which loads that
+  folder from CLI 1.5.16 and App 2.36.0. On a machine with both installs, Devin
+  and Antigravity list each Apothem skill twice; the harness registry and
+  Windsurf pages say why and how to turn Devin's Kiro import off, in every
+  language.
+
+- **The notes on each supported tool match the tools' current docs.** Every
+  supported tool's documented files, folders and settings were checked again
+  against its vendor's pages on 2026-11-28. OpenCode 2 now reads
+  `~/.claude/CLAUDE.md` from v2.3.1 when its configuration folder holds no
+  `AGENTS.md`, as OpenCode 1 does, so the Claude Code install note no longer
+  says "only in OpenCode 1", and the Claude Code, OpenCode and harness
+  registry pages say the same in every language. The web-fetch entry now
+  records a built-in web reader for Antigravity, CodeBuddy, Kiro, Open-Claw
+  and Trae, and a partial one for Hermes and Zed.
 
 - **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
   stopped serving Gemini CLI to free accounts and to the Pro and Ultra

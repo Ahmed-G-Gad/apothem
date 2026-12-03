@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Windsurf（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "6ddfbde9bafb1d18"
+sourceHash: "d067c1f1c63d278a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -179,7 +179,10 @@ Windsurf の現在のルール面は `.devin/rules/` 配下のプロジェクト
 
 Devin Desktop（Windsurf）は `~/.agents/skills/` を検出するため、インストールが書き込むスキルは追加の設定なしで表示されます。
 デフォルトでオンになっている Claude Code のインポートは、プロジェクトの `.claude/skills/` フォルダーからのみスキルを読み込むため、Claude Code 向けの Apothem のインストールが `~/.claude/skills/` に書き込むスキルがそこにも表示されるとは文書化されていません。
-記載のない `SKILL.md` のヘッダーキーを Windsurf がどう扱うかを、Apothem は確認していません。スキルは `user-invocable`、`disable-model-invocation`、`allowed-tools`、`argument-hint`、および `metadata` マップを持ちます。
+
+Devin は、スキルの `allowed-tools` リストを Claude Code と同じように読みます。スキルの実行中、リストにあるツールは許可の確認なしで実行され、リストにないツールは通常どおり許可を求めます。このリストは、スキルが使えるツールを制限しません。Apothem のスキルは、読み取り、検索、計画のためのツールを、Claude Code のツール名でカンマ区切りの 1 行に挙げています。Devin のドキュメントは YAML リストの小文字の名前を示しているため、Devin がそれらを照合するかを Apothem は確認していません。照合されないツールは、通常どおり許可を求めます。Devin は、スキルの `argument-hint` もコマンド名の後に表示します。記載のない `SKILL.md` のヘッダーキーを Windsurf がどう扱うかを、Apothem は確認していません。スキルは `user-invocable`、`disable-model-invocation`、および `metadata` マップも持ちます。
+
+Devin は、Kiro のスキルフォルダー `~/.kiro/skills/` もデフォルトでインポートします。Kiro のインストールと Windsurf のインストールの両方があるマシンでは、Devin は Apothem の各スキルを `/agents:<name>` と `/kiro:<name>` として 2 回一覧表示し、内容は同じです。各スキルを 1 回だけ表示するには、`~/.config/devin/config.json`（Windows では `%APPDATA%\devin\config.json`）に `"read_config_from": {"kiro": false}` を設定します。これで Devin は Kiro のスキルをインポートしなくなります。
 
 Devin Local は他のツールが使うルールファイルもインポートし、それらのインポートはデフォルトでオンです。
 これらのうち、Apothem のブロックを含む可能性があるファイルは 3 つあります。

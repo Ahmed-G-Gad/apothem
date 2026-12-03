@@ -17,12 +17,15 @@ per https://kiro.dev/docs/custom-agents/, retrieved 2026-10-27. Markdown agents
 are the format IDE 1.0 and Kiro CLI V3 (``kiro-cli --v3``) read; no CLI 2.x JSON
 profile is written, and the user folder ``~/.kiro/agents/`` is not.
 
-The install registers one hook (SessionStart) in ``<project>/.kiro/hooks/apothem.json``,
+The install registers two hooks (SessionStart and PostCompact) in
+``<project>/.kiro/hooks/apothem.json``,
 a version ``v1`` hook file Apothem owns (the ``native_hooks`` mode), running the
 dispatcher in the support tree under ``<project>/.apothem/support/kiro/hooks/``
 with ``--contract kiro``, per https://kiro.dev/docs/hooks/, retrieved 2026-10-28.
-Kiro adds a command's output to the context for SessionStart and UserPromptSubmit
-only, so no tool-event hook is registered. The user folder ``~/.kiro/hooks/`` is not
+Kiro adds a command's output to the context for SessionStart and UserPromptSubmit,
+and a PostCompact hook's output to the conversation after compaction (IDE 1.4.121
+and CLI 3.1.0 or later, https://kiro.dev/docs/hooks/types/, retrieved
+2026-11-29), and ignores it for tool events, so no tool-event hook is registered. The user folder ``~/.kiro/hooks/`` is not
 written.
 
 Ahead of the project file the install also writes the user-level folders: the

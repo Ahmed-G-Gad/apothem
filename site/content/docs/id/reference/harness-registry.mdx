@@ -2,7 +2,7 @@
 title: "Registri harness"
 description: "Referensi registri teknis untuk adapter harness bawaan Apothem."
 machineTranslated: true
-sourceHash: "c3046b2df0ebf6a9"
+sourceHash: "ffc4cc189577325d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -106,12 +106,12 @@ pemilik atau co-installer menempatkan konten Apothem di hadapan setiap pembaca.
 
 | Jalur | Pemilik | Co-installer | Pembaca |
 | --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
 | `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | tidak ada |
 | `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | tidak ada |
 | `~/.claude/skills/` | Claude Code | tidak ada | Cursor, OpenCode |
 | `~/.claude/agents/` | Claude Code | tidak ada | Cursor |
-| `~/.codex/agents/` | Codex | tidak ada | Cursor |
+| `~/.kiro/skills/` | Kiro | tidak ada | Windsurf |
 | `~/.claude/CLAUDE.md` | Claude Code | tidak ada | OpenCode, Windsurf |
 | `<project>/AGENTS.md` | Kimi Code | tidak ada | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
 | `<project>/GEMINI.md` | Gemini CLI | tidak ada | Antigravity, GitHub Copilot, Zed |
@@ -122,22 +122,21 @@ pemilik atau co-installer menempatkan konten Apothem di hadapan setiap pembaca.
 `~/.config/apothem/rules/` dan `~/.config/apothem/templates/` memuat berkas yang
 dikutip oleh skill dan berkas instruksi milik Apothem sendiri. Tidak ada tool
 lain yang memuatnya, sehingga keduanya tidak memiliki pembaca dan halaman
-vendor. `CodeBuddy`, `Kiro`, dan `Trae` juga menulis folder skill milik mereka
-sendiri (`~/.codebuddy/skills/`, `~/.kiro/skills/`, dan `~/.trae/skills/`);
-hanya tool tersebut yang memuatnya, sehingga folder itu bukan root bersama.
+vendor. `CodeBuddy` dan `Trae` juga menulis folder skill milik mereka sendiri (`~/.codebuddy/skills/` dan `~/.trae/skills/`); hanya tool tersebut yang memuatnya, sehingga folder itu bukan root bersama. `Kiro` juga menulis foldernya sendiri, `~/.kiro/skills/`, dan `Windsurf` mengimpornya, sehingga folder itu adalah root bersama. `~/.codex/agents/`, tempat pemasangan `Codex` menulis helper-nya, bukan root bersama: tidak ada tool lain yang didukung yang mendokumentasikan pemuatannya.
 
 Sebuah pembaca dicantumkan hanya jika dokumentasi vendornya memperlihatkan
 pemuatan bawaan atas jalur persis tersebut. Ketika sebuah pembaca memuat suatu
 jalur hanya dalam kasus tertentu, registri mencatat syaratnya, dan catatan
 pemasangan mengulanginya. `Open-Claw` mengindeks
 `~/.agents/skills/` hanya di bawah direktori status bawaannya (ia melewati
-folder itu ketika `OPENCLAW_STATE_DIR` menunjuk ke tempat lain). `OpenCode` 1
+folder itu ketika `OPENCLAW_STATE_DIR` menunjuk ke tempat lain). `Antigravity` memuat `~/.agents/skills/` pada rilis alat baris perintah dan aplikasi desktopnya sejak akhir November 2026; rilis sebelumnya tidak. `Windsurf` memuat `~/.kiro/skills/` selama pengaturan `read_config_from.kiro` milik Devin aktif, yang merupakan bawaannya. `OpenCode`
 memuat `~/.claude/CLAUDE.md` hanya jika folder konfigurasinya (secara default
 `~/.config/opencode/`) tidak berisi `AGENTS.md`,
 dan melewatinya ketika `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` atau
-`OPENCODE_DISABLE_CLAUDE_CODE=1` ditetapkan. `OpenCode` 2 membaca konfigurasi
-`~/.config/opencode/` yang sama tetapi tidak memiliki fallback `CLAUDE.md`,
-sehingga ia tidak memuat `~/.claude/CLAUDE.md`. `Codex` mengambil yang pertama
+`OPENCODE_DISABLE_CLAUDE_CODE=1` ditetapkan. `OpenCode` 1 berperilaku demikian,
+begitu pula `OpenCode` 2 sejak pertengahan November 2026, yang membaca konfigurasi
+`~/.config/opencode/` yang sama; rilis `OpenCode` 2 sebelumnya tidak memuat
+`~/.claude/CLAUDE.md`. `Codex` mengambil yang pertama
 dari `AGENTS.override.md` dan `AGENTS.md` di setiap folder, sehingga ia memuat
 `<project>/AGENTS.md` hanya jika proyek tidak memiliki `AGENTS.override.md` di
 sebelahnya. `CodeBuddy` memakai `<project>/AGENTS.md` sebagai memori proyek
@@ -185,11 +184,7 @@ sebelahnya, saat sesi itu pertama kali mengerjakan sebuah berkas di proyek, apa
 pun `.hermes.md` atau `HERMES.md` yang dimiliki proyek. `Hermes` melewati hal ini
 di folder home dan di beberapa folder kontainer.
 
-Dokumentasi `Cursor` mencantumkan
-`~/.codex/agents/` sebagai folder kompatibilitas `Codex` tetapi tidak menyebut
-format berkas mana yang diurai `Cursor` di sana, dan pemasangan `Codex` menulis
-berkas TOML, sehingga apakah `Cursor` membaca helper tersebut belum
-terkonfirmasi. Pemasangan `Cursor` juga menulis salinan helper miliknya sendiri
+Pemasangan `Cursor` juga menulis salinan helper miliknya sendiri
 di `<project>/.cursor/agents/`, yang oleh urutan prioritas vendor ditempatkan di
 atas folder yang diimpornya, sehingga di proyek yang terpasang salinan native
 itu menggantikan salinan dari `~/.claude/agents/`.
@@ -201,10 +196,12 @@ dengan cara yang sama seperti Devin CLI. Karena itu ia memuat blok
 yang ditulis oleh pemasangan `Cursor`, yaitu
 `<project>/.cursor/rules/apothem-rules.mdc`, yang frontmatter
 `alwaysApply: true`-nya membuatnya tetap aktif di setiap sesi. Impor itu juga
-membaca `CLAUDE.md` proyek, yang tidak ditulis oleh pemasangan Apothem mana pun.
+membaca `CLAUDE.md` proyek, yang tidak ditulis oleh pemasangan Apothem mana pun. Devin mengimpor folder skill `Kiro` dengan cara yang sama, sehingga ia memuat skill yang ditulis pemasangan `Kiro` ke `~/.kiro/skills/` di samping salinan di `~/.agents/skills/`. Devin tidak menggabungkan dua skill bernama sama dari folder yang berbeda: ia mencantumkan keduanya, dengan nama folder sebagai awalan (`/agents:<name>` dan `/kiro:<name>`). Mengatur `read_config_from.kiro` ke `false` di konfigurasi Devin menghentikan impor itu (lihat [halaman Windsurf](/docs/harnesses/windsurf)).
+
+`Antigravity` menamai skill dari plugin miliknya sendiri `<plugin>:<skill>`, sehingga tidak pernah bentrok dengan skill lain. Karena itu, di mesin yang memiliki pemasangan `Antigravity` dan pemasangan yang menulis `~/.agents/skills/`, `Antigravity` mencantumkan setiap skill Apothem dua kali, sekali sebagai `apothem:<skill>` dari plugin-nya dan sekali sebagai `<skill>` dari folder bersama, dengan teks yang sama. Apothem mempertahankan kedua salinan: rilis `Antigravity` yang lebih lama tidak membaca folder bersama, dan folder itu milik pemasangan lain.
 
 Sebagian tool sengaja tidak menjadi pembaca `~/.agents/skills/`: dokumentasi
-`Antigravity`, `CodeBuddy`, `Kiro`, dan `Trae` tidak menyatakan bahwa mereka
+`CodeBuddy`, `Kiro`, dan `Trae` tidak menyatakan bahwa mereka
 memuatnya secara bawaan (`Trae` memuat folder proyek `.agents/skills/` hanya
 setelah sebuah pengaturan diaktifkan), itulah sebabnya `CodeBuddy`, `Kiro`, dan
 `Trae` mendapat folder skill milik mereka sendiri. Dokumentasi `Hermes`

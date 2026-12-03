@@ -270,10 +270,14 @@ MCP servers.
 Cursor loads skills from `~/.agents/skills/`, so the skills the install writes
 appear in Cursor without further setup. Cursor also loads `~/.claude/skills/`,
 so on a machine that also has a Claude Code install it can list the same skill
-names twice, and its documentation does not say which copy wins. Apothem has
-not confirmed how Cursor treats a `SKILL.md` header key it does not list; the
-skills carry `user-invocable`, `disable-model-invocation`, `allowed-tools`,
-`argument-hint`, and a `metadata` map.
+names twice, and its documentation does not say which copy wins.
+
+Cursor reads a skill's `disable-model-invocation` the way Claude Code does: a
+skill that sets it to `true` loads only when you type its `/name`, and Cursor does not pick it on its own. Cursor documents no `allowed-tools`, so a skill's
+tool list does not let any tool run without asking there. Apothem has not
+confirmed how Cursor treats a `SKILL.md` header key it does not list; the skills
+also carry `user-invocable`, `allowed-tools`, `argument-hint`, and a `metadata`
+map.
 
 ## Verification
 
