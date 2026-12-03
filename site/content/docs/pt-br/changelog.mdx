@@ -67,6 +67,58 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- **`apothem migrate-workspace` reports a `.plans/` folder it cannot move.**
+  When `.apothem/plans/` already holds plans, the legacy `.plans/` folder
+  stays where it is. The command used to print "nothing to migrate" and leave
+  another empty backup folder on every run. It now says the folder was not
+  moved and where to merge it from by hand, creates no backup folder when
+  there is nothing to move, and `--dry-run` says the same.
+
+- **The session start finds plans and memory it used to miss.** Every install
+  creates an empty `.apothem/plans/`, so a project whose plans were still in a
+  legacy `.plans/` folder showed "No active plan suite detected". The session
+  start now reads the legacy folder while the new one holds no plan, and says
+  to run `apothem migrate-workspace`. The memory summary looks up a project's
+  memory folder by the name Claude Code gives it (letters and digits kept as
+  they are, every other character turned into `-`), so a project path with an
+  underscore or a space is found, and a project is never given the memory of
+  another project whose name ends the same way. On a harness with no
+  per-project memory folder, `MEMORY.md` can live in the project's
+  `.apothem/memory/`, and the session start reads it there.
+
+- **A user-scope install no longer creates a global plans folder.**
+  Installing into `~/.claude`, or with `workspace.scope: user-home`, created
+  `~/.claude/.apothem/plans/` or `~/.apothem/plans/`, the global plans
+  folders the plans rules forbid. The memory, contexts and learning stores are
+  still created there; the plans folder is created only in a project.
+
+- **The shell plan check no longer reads quoted text as a write.** A `>` or
+  `|` inside quotes, such as a search pattern, was taken for a redirect or a
+  pipe, so a read-only `grep` could be reported as a write to a plans folder.
+  Quoted and escaped characters are now data, and `>|` counts as a redirect.
+
+- **The plan commands, rules and messages match what the code does.**
+  `/plan-spec --quick` writes every frontmatter field the plan schema
+  requires and adds the documented `.gitignore` lines (`.apothem/*` and
+  `!.apothem/.keep`). `/plan-execute`, `/plan-design`, `/plan-review` and
+  `/plan-status` pick the most recently changed plan when none is named, and
+  in a project with no plan they say so and point to `/plan-spec` instead of
+  sending you to another stage. With no plan, the step before context
+  compaction writes notes to a dated plan in `.apothem/plans/`, never into a
+  harness configuration folder, and the compaction messages name the
+  harnesses that run them. The memory rule says which memory store each
+  harness uses, and the plan-folder rule loads for a legacy `.plans/` folder
+  as its text says. The plans scan also finds today's global plans paths
+  (`~/.apothem/plans/`, `~/.claude/.apothem/plans/` and the like) and points
+  to `.apothem/plans/` in the project.
+
+- **The plans rules page describes the plan check as it works.** The page
+  now says the check is advisory (it reports a write to a global plans folder
+  and never blocks it), names `/plan-spec --quick` as the quick-plan command,
+  gives the frontmatter fields as the plan schema defines them, and no longer
+  claims that a tool keeps `INDEX.md` up to date or checks plans against the
+  schema on every write. All 12 languages are updated.
+
 - **Skills that compete for one request now name each other.** A model
   picks a skill from its description, so each description that shared a
   request with a sibling now says which skill handles the neighbouring case:

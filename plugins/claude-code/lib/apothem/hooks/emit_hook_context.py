@@ -195,7 +195,8 @@ _REDIRECT_RE: Final[re.Pattern[str]] = re.compile(
 )
 _REDIRECT_TOKEN_RE: Final[re.Pattern[str]] = re.compile(r"^(?:\d*>|&>|<)")
 _TOKEN_RE: Final[re.Pattern[str]] = re.compile(r"\"[^\"]*\"|'[^']*'|\S+")
-_STATEMENT_SPLIT_RE: Final[re.Pattern[str]] = re.compile(r"&&|\|\||[;|\n]")
+#: A statement separator. ``>|`` is the noclobber redirect, not a pipe.
+_STATEMENT_SPLIT_RE: Final[re.Pattern[str]] = re.compile(r"&&|\|\||(?<!>)\||[;\n]")
 #: A heredoc opener (not a ``<<<`` here-string): ``<<EOF``, ``<<-'EOF'``.
 _HEREDOC_START_RE: Final[re.Pattern[str]] = re.compile(
     r"(?<!<)<<(-?)(?!<)[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2"
@@ -1020,6 +1021,58 @@ def _powershell_write_operands(name: str, args: list[str]) -> list[str]:
     return [positional[slot]] if len(positional) > slot else []
 
 
+def _mask_quoted(text: str) -> str:
+    """*text* with every quoted or backslash-escaped character replaced by ``_``.
+
+    The quote characters themselves stay, so the result has the same length as
+    *text*: a match found in it has the same span in *text*, and a quoted
+    redirect target such as ``>"a b.md"`` still matches as quoted. Single quotes
+    hold everything up to the next single quote, mixed with double quotes or
+    not; a backslash outside single quotes escapes the next character, so
+    ``a\\>b`` holds no redirect.
+    """
+    out: list[str] = []
+    quote = ""
+    index = 0
+    end = len(text)
+    while index < end:
+        char = text[index]
+        if quote == "'":
+            out.append(char if char == "'" else "_")
+            quote = "" if char == "'" else quote
+        elif char == "\\" and index + 1 < end:
+            out.append("__")
+            index += 2
+            continue
+        elif quote == '"':
+            out.append(char if char == '"' else "_")
+            quote = "" if char == '"' else quote
+        else:
+            quote = char if char in "'\"" else ""
+            out.append(char)
+        index += 1
+    return "".join(out)
+
+
+def _unquoted_statements(text: str) -> list[str]:
+    """Split *text* at the statement separators that stand outside quotes."""
+    pieces: list[str] = []
+    start = 0
+    for match in _STATEMENT_SPLIT_RE.finditer(_mask_quoted(text)):
+        pieces.append(text[start : match.start()])
+        start = match.end()
+    pieces.append(text[start:])
+    return pieces
+
+
+def _unquoted_redirect_targets(text: str) -> list[str]:
+    """The targets of the redirects in *text* whose operator is not quoted."""
+    return [
+        text[match.start(1) : match.end(1)]
+        for match in _REDIRECT_RE.finditer(_mask_quoted(text))
+    ]
+
+
 def shell_write_targets(command: str) -> list[str]:
     """Return the paths a shell command writes, de-duplicated and capped.
 
@@ -1028,14 +1081,16 @@ def shell_write_targets(command: str) -> list[str]:
     operand), the destination of ``cp`` / ``mv`` / ``install`` (``-t`` aware),
     and the PowerShell write cmdlets by parameter or position. Heredoc bodies
     and comments are not inspected, null devices are dropped, and at most
-    ``_MAX_SHELL_TARGETS`` distinct targets are returned.
+    ``_MAX_SHELL_TARGETS`` distinct targets are returned. A ``>``, ``|`` or
+    ``;`` inside single or double quotes (a search pattern, a message) is
+    data, never a redirect or a statement break.
     """
     targets: list[str] = []
-    for statement in _STATEMENT_SPLIT_RE.split(_strip_heredoc_bodies(command)):
+    for statement in _unquoted_statements(_strip_heredoc_bodies(command)):
         tokens = _statement_tokens(statement)
         if not tokens:
             continue
-        targets.extend(m.group(1) for m in _REDIRECT_RE.finditer(" ".join(tokens)))
+        targets.extend(_unquoted_redirect_targets(" ".join(tokens)))
         word = _command_word(tokens)
         if word >= len(tokens):
             continue

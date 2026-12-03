@@ -4,11 +4,13 @@
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
+%% verified: 2026-12-03 %%
 %% provenance: commands/plan-review.md §Workflow %%
 %% cross-reference: src/apothem/commands/ (slash-command cohort) %%
 flowchart TD
-    Start[/plan-review invoked/] --> Suite{Suite files present?}
+    Start[/plan-review invoked/] --> Found{Any suite under .apothem/plans/?}
+    Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]
+    Found -->|yes| Suite{Suite files present?}
     Suite -->|no| Recommend[STOP — recommend /plan-generate]
     Suite -->|yes| Focus{--focus argument?}
     Focus -->|yes| Narrow[Audit scoped dimensions only]

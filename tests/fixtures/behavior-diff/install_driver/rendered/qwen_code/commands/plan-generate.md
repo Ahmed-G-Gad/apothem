@@ -53,7 +53,7 @@ Plan suites land at `<project-root>/.apothem/plans/{suite}/` per the `CLAUDE.md`
 
 ### File-Authoring Contract
 
-Plan-suite infrastructure files (PREAMBLE, MASTER-PLAN, PROGRESS, PLAN-NOTES) and per-phase PHASE.md files are plan-internal artifacts; they are header-exempt per the `.apothem/**` exception class at `src/apothem/schemas/header-exceptions.txt`. The injector at `scripts/inject-header.{sh,py}` is therefore NOT invoked on plan-suite emissions. When this command incidentally augments a host-project artifact outside the suite folder (the canonical `<project-root>/.gitignore` snippet for the `.plans/` ignore is the only such case), the file is treated under the host's existing convention — append-with-comment if the snippet is absent, never overwrite.
+Plan-suite infrastructure files (PREAMBLE, MASTER-PLAN, PROGRESS, PLAN-NOTES) and per-phase PHASE.md files are plan-internal artifacts; they are header-exempt per the `.apothem/**` exception class at `src/apothem/schemas/header-exceptions.txt`. The injector at `scripts/inject-header.{sh,py}` is therefore NOT invoked on plan-suite emissions. When this command incidentally augments a host-project artifact outside the suite folder (the canonical `<project-root>/.gitignore` snippet, `.apothem/*` plus `!.apothem/.keep` from `site/content/docs/reference/plans-discipline.mdx` §6, is the only such case), the file is treated under the host's existing convention — append-with-comment if the snippet is absent, never overwrite.
 
 ### Structured Inquiry on Ambiguity
 

@@ -21,12 +21,18 @@ Memory is one of four persistent-state artifacts. Place content by destination:
 
 | Artifact | Location | Holds |
 | -------- | -------- | ------- |
-| **Memory** | `<harness-root>/projects/{hash}/memory/` | Stable patterns, conventions, preferences, architectural decisions, debugging insights |
+| **Memory** | The harness's project memory folder (see §1.1) | Stable patterns, conventions, preferences, architectural decisions, debugging insights |
 | **PROGRESS.md** | Plan suite directory | Current task state, phase tracker, Resumption Contract |
 | **PLAN-NOTES.md** | Plan suite directory | Decisions, Q&A audit trail, gap analysis |
 | **Skills** | `skills/*/SKILL.md` | Reusable techniques with detection signals and procedures |
 
 **Decision rule.** Plan- or task-specific → PROGRESS.md or PLAN-NOTES.md. Reusable technique with a detection signal → skill. Stable fact, convention, preference, or insight → memory.
+
+### 1.1 Which Memory Store
+
+- **A harness with its own project memory** (Claude Code: `<harness-root>/projects/{hash}/memory/`, keyed by the project path): write `MEMORY.md` and its topic files there.
+- **A harness with no per-project memory folder**: write `MEMORY.md` and its topic files under the project's shared working directory, `<project-root>/.apothem/memory/`. Never invent a `projects/{hash}/memory/` path inside that harness's configuration folder; it is the vendor's folder, and nothing reads it. The session-start bootstrap reads `<project-root>/.apothem/memory/MEMORY.md` when the harness has no index of its own.
+- **`.apothem/memory/records.json`** is the engine's structured store, not an agent notebook: schema-checked records that Apothem commands write (`apothem install` seeds it, `apothem migrate-workspace` merges legacy stores into it). Do not edit it by hand; keep agent memory in the Markdown files beside it.
 
 ### 2. What NOT to Write
 
@@ -60,7 +66,7 @@ Applies at every seriousness level, scaling per the table above. Implements CM-2
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** ● Every memory write/update/prune cycle across every project's `<harness-root>/projects/{hash}/memory/` tree. ● Session-end memory evaluation per the Stop hook's CM-26 dispatch. ● `MEMORY.md` index discipline (under-200-lines invariant). ◐ Cross-project pattern extraction at the highest seriousness tier (the promotion-ledger discipline at `rules/auto-memory-topic-files.md` §2 records every promotion event). ◐ The two-tier memory layout (project-specific `<harness-root>/projects/{hash}/memory/` vs. global `<harness-root>/memory/`).
+- **Drives →** ● Every memory write/update/prune cycle across every project's memory store (`<harness-root>/projects/{hash}/memory/`, or `<project-root>/.apothem/memory/` per §1.1). ● Session-end memory evaluation per the Stop hook's CM-26 dispatch. ● `MEMORY.md` index discipline (under-200-lines invariant). ◐ Cross-project pattern extraction at the highest seriousness tier (the promotion-ledger discipline at `rules/auto-memory-topic-files.md` §2 records every promotion event). ◐ The two-tier memory layout (project-specific `<harness-root>/projects/{hash}/memory/` vs. global `<harness-root>/memory/`).
 - **Satisfies →** ● CM-26 (Auto Memory Lifecycle — rule-delegated mandate). ● its row in the `rules/README.md` family tables. ● the artifact directories (project vs. global memory tier declaration).
 - **Established by ↑** ● CM-26. ● the artifact directories (memory paths declared there). ● `rules/context-management.md` §2.5 Externalize-On-Phase-Exit (memory evaluation is delegated here).
 - **Gated by ←** ● Session-end Stop hook firing (the canonical session-boundary trigger). ● PROGRESS.md / PLAN-NOTES.md / skill artifacts taking precedence per the §1 decision rule (memory is the residual destination).

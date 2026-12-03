@@ -267,20 +267,19 @@ def numbered_under(
     return out
 
 
-def project_slug(root: Path) -> str:
-    """Convert an absolute path to the canonical project-directory slug.
+#: Every character Claude Code replaces with ``-`` in a project folder name.
+_SLUG_UNSAFE = re.compile(r"[^A-Za-z0-9]")
 
-    The slug deliberately preserves consecutive ``-`` runs that arise from
-    adjacent separators (e.g., ``\\.`` becomes ``--``). This matches the
-    on-disk folder names already created by Claude Code under
-    ``<root>/projects/`` — collapsing runs would break lookup of existing
-    memory directories. The ``find_memory_index`` boundary-anchored
-    leaf-suffix fallback (below) covers any residual slug drift.
+
+def project_slug(root: Path) -> str:
+    """Convert an absolute path to Claude Code's project-directory slug.
+
+    Claude Code names a project's folder under ``<root>/projects/`` by keeping
+    every ASCII letter and digit, case included, and turning every other
+    character into ``-`` (``C:\\Users\\me\\my_app`` becomes
+    ``C--Users-me-my-app``). Runs of ``-`` are kept, as on disk.
     """
-    text = str(root).rstrip("/\\").lower()
-    for ch in (":", "\\", "/", "."):
-        text = text.replace(ch, "-")
-    return text
+    return _SLUG_UNSAFE.sub("-", str(root).rstrip("/\\"))
 
 
 def _claude_config_dir() -> Path:
@@ -292,44 +291,35 @@ def _claude_config_dir() -> Path:
 def find_memory_index(
     project: Path, harness_roots: tuple[Path, ...] = ()
 ) -> Path | None:
-    """Locate ``MEMORY.md`` for *project* under a harness ``projects/`` tree.
+    """Locate ``MEMORY.md`` for *project*.
 
     The memory store is keyed by the slug of the **project** directory under
     each candidate harness root's ``projects/`` folder (the Claude Code config
     root first, then any extra roots the caller passes, such as the installed
     tree). Keying it by the harness root instead, as an earlier version did,
-    could never match the operator's project.
+    could never match the operator's project. A harness with no per-project
+    memory folder keeps the index in the project's shared working directory,
+    ``<project>/.apothem/memory/MEMORY.md``, which is read last.
     """
     roots = (_claude_config_dir(), *harness_roots)
     for root in roots:
         found = _memory_index_under(root / "projects", project)
         if found is not None:
             return found
-    return None
+    shared = project / ".apothem" / "memory" / "MEMORY.md"
+    return shared if shared.is_file() else None
 
 
 def _memory_index_under(projects_root: Path, project: Path) -> Path | None:
     if not projects_root.is_dir():
         return None
+    # Only the project's own folder counts. There is no partial-name fallback:
+    # ``-`` is also the slug's separator, so a match on the last segment takes
+    # ``.../other-proj`` for ``.../proj`` and loads another project's memory.
+    # The lookup follows the file system's case rule, so a folder whose name
+    # differs only in case is found where the file system ignores case.
     direct = projects_root / project_slug(project) / "memory" / "MEMORY.md"
-    if direct.is_file():
-        return direct
-    # Fallback for a project whose on-disk slug does not match ``project_slug``
-    # byte-for-byte (path-separator or drive-letter drift). The project's leaf
-    # directory name is the trailing kebab segment of the slug, so match it as a
-    # boundary-anchored suffix — NEVER a bare substring. A substring test lets a
-    # short leaf ('app') resolve another project's memory dir ('my-app-fork'),
-    # crossing into an unrelated project's memory. Exact first, then a
-    # separator-delimited suffix ('…-<leaf>'), so only a true leaf match wins.
-    leaf = project.name.lower().lstrip(".")
-    if not leaf:
-        return None
-    candidates = sorted(projects_root.glob("*/memory/MEMORY.md"), reverse=True)
-    for candidate in candidates:
-        parent_name = candidate.parent.parent.name.lower()
-        if parent_name == leaf or parent_name.endswith(f"-{leaf}"):
-            return candidate
-    return None
+    return direct if direct.is_file() else None
 
 
 def resolve_project_dir(payload: dict[str, object] | None) -> Path:
@@ -366,21 +356,36 @@ def read_memory_summary(memory_path: Path) -> MemorySummary:
 def _resolve_plan_suites_root(project_root: Path) -> Path:
     """Resolve the plans-suite root for the session-start Plan summary.
 
-    Mirrors the statusline resolver in :mod:`apothem.statuslines.render`: the
-    ``LLM_PLAN_SUITES_DIR`` override wins when set, else the canonical
-    ``.apothem/plans`` tree, else the legacy ``.plans`` tree — the dual-read
-    compatibility window for a workspace not yet upgraded with
-    ``apothem migrate-workspace``. Defaulting to the legacy name alone would
-    blind this summary to a migrated workspace's suite that the statusline
-    already resolves correctly.
+    The ``LLM_PLAN_SUITES_DIR`` override wins when set. Otherwise the root is
+    chosen by where a suite is, not by which folder exists: every install
+    creates an empty ``.apothem/plans``, so the canonical tree is used when it
+    holds a suite (or when there is no legacy tree), and the legacy ``.plans``
+    tree of a workspace not yet upgraded with ``apothem migrate-workspace`` is
+    used otherwise. The statusline resolver in :mod:`apothem.statuslines.render`
+    reads the canonical tree only; it shows a status, not the recovery state.
     """
     override = os.environ.get("LLM_PLAN_SUITES_DIR")
     if override:
         return project_root / override
     canonical = project_root / ".apothem" / "plans"
-    if canonical.is_dir():
+    legacy = project_root / ".plans"
+    if find_active_suite(canonical) is not None or not legacy.is_dir():
         return canonical
-    return project_root / ".plans"
+    return legacy
+
+
+#: The line added to the Plan summary while a legacy ``.plans`` tree exists.
+_LEGACY_PLANS_NOTICE: Final[str] = (
+    "- A legacy .plans/ folder is still in this project. Run "
+    "`apothem migrate-workspace` to move it under .apothem/plans/."
+)
+
+
+def legacy_plans_notice(project_root: Path) -> list[str]:
+    """Return the migration notice when *project_root* has a legacy ``.plans``."""
+    if os.environ.get("LLM_PLAN_SUITES_DIR"):
+        return []
+    return [_LEGACY_PLANS_NOTICE] if (project_root / ".plans").is_dir() else []
 
 
 def find_active_suite(plans_root: Path) -> Path | None:
@@ -854,14 +859,16 @@ def build_context(
             blocks.append(["Memory summary:", *memory_lines])
 
     active_suite = find_active_suite(_resolve_plan_suites_root(project_dir))
+    notice = legacy_plans_notice(project_dir)
     if active_suite is not None:
         plan_lines = read_plan_summary(active_suite).lines()
-        blocks.append(["Plan summary:", *plan_lines])
+        blocks.append(["Plan summary:", *plan_lines, *notice])
     else:
         blocks.append(
             [
                 "Plan summary:",
                 "- No active plan suite detected. Ready for ad-hoc work.",
+                *notice,
             ]
         )
 

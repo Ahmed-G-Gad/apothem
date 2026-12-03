@@ -26,6 +26,7 @@ from apothem.cli._json_formatter import emit_json
 from apothem.lib.workspace_migration import (
     WorkspaceMigrationError,
     detect_legacy_layout,
+    legacy_plans_blocked,
     migrate_workspace,
 )
 
@@ -90,6 +91,12 @@ def migrate_workspace_command(
                 f"[yellow]Legacy layout detected under {escape(str(base))}.[/] "
                 "Run 'apothem migrate-workspace' to migrate it."
             )
+            if legacy_plans_blocked(base):
+                con.print(
+                    "  [yellow]Note:[/] .apothem/plans/ already has content, so "
+                    "the legacy .plans/ tree will not move; merge it by hand "
+                    f"from {escape(str(base / '.plans'))}."
+                )
         else:
             con.print(
                 f"[green]No legacy layout under {escape(str(base))}; "
@@ -126,6 +133,16 @@ def migrate_workspace_command(
         return
 
     if not outcome.migrated:
+        if detect_legacy_layout(base):
+            # A legacy source is still there but could not be migrated (a
+            # .plans tree blocked by a populated .apothem/plans): say why,
+            # never "nothing to migrate".
+            con.print(
+                f"[yellow]Legacy layout under {escape(str(base))} was not migrated.[/]"
+            )
+            for note in outcome.notes:
+                con.print(f"  [yellow]Note:[/] {escape(note)}")
+            return
         con.print(
             f"[green]No legacy layout under {escape(str(base))}; nothing to migrate.[/]"
         )

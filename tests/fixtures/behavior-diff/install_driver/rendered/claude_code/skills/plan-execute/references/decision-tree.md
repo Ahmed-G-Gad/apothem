@@ -8,11 +8,13 @@ invocation.
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-16 %%
+%% verified: 2026-12-03 %%
 %% provenance: commands/plan-execute.md §Workflow %%
 %% cross-reference: src/apothem/commands/ (slash-command cohort) %%
 flowchart TD
-    Start[/plan-execute invoked/] --> Suite{Suite files present?}
+    Start[/plan-execute invoked/] --> Found{Any suite under .apothem/plans/?}
+    Found -->|no| NoSuite[STOP — no suite yet · recommend /plan-spec]
+    Found -->|yes| Suite{Suite files present?}
     Suite -->|no| Recommend[STOP — recommend /plan-generate]
     Suite -->|yes| Resolve{Phase argument given?}
     Resolve -->|yes| Target[Target = named phase]
