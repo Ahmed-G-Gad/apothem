@@ -28,6 +28,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **The session-start notes are shorter and fit the session.** The fixed
+  "Conformity posture" text added at the start of every session went from
+  about 2,600 characters to about 420 when no plan is in progress. The two
+  paragraphs about an active plan (where to pick up, and which open
+  questions to raise first) now appear only when the project has one. A
+  paragraph that only said nothing happens at session start is gone, the
+  pre-emission check is now one pointer to its rule, and the text no longer
+  names a single tool's instruction file.
+
 - **OpenCode and Antigravity load less rule text in every session.** Both
   load the always-on rules whole, and each rule ended with a `## Bindings`
   section of cross-references for maintainers, about 14 KB across the five
