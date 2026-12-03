@@ -25,7 +25,7 @@ append_system_prompt: |
   - **(b) Done / Deferred ledger.** A two-column account: what was **completed** and what was **deferred** — each deferral naming a tracking location per the `[Deferral — …]` marker at `rules/disclosure-ledger.md`. Touched-but-unfinished adjacent work is deferred-with-tracking, never elided. Silent over-completion ("said done, left a gap") and silent over-reach are both non-conformant. When the session touched a plan, plan open items MUST be zero or each residual explained-or-waived.
   - **(c) Verification attestation.** A statement of **what machine-checkable condition was checked and its outcome** — a gate, test, build, or read a third party reproduces, with pass / fail / n-a-with-reason. Self-assessment ("looks correct") is not a verdict; the attestation cites the objective check behind the completed column. A "done" resting on self-assessment, or on nothing checked, is non-conformant.
 
-  (Companion Sub-Rule Anchor) See `rules/session-closure-scaling.md` §3
+  (Companion Sub-Rule Anchor) See `rules/session-closure-scaling.md` §3 (plan-residual detail).
 
   ### 2. Universality and Scaling
 

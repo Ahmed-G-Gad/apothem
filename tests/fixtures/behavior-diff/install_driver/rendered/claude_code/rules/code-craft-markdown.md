@@ -1,6 +1,6 @@
 ---
 name: "code-craft-markdown"
-description: "Per-language code-craft for Markdown / prose artifacts — purpose-driven structure, sentence-level justification, precision over politeness, active-voice construction, hedge-elimination per the clean-room generation projection. Honors host's ratified Markdown linter (markdownlint, vale, prose-linter) and frontmatter conventions; passes the host's lint clean."
+description: "Per-language code-craft for Markdown / prose artifacts — purpose-driven structure, sentence-level justification, precision over politeness, active-voice construction, hedge-elimination per the clean-room generation projection. Honors host's ratified Markdown linter (markdownlint, vale, prose-linter) and frontmatter conventions; passes the host's lint clean. Path-loaded for documentation trees, contributing guides and the instruction corpus; for a README, changelog or other Markdown file the rule index names it."
 pathFilter: "**/docs/**/*.md, **/doc/**/*.md, **/*.markdown, **/CONTRIBUTING.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 paths:
@@ -25,7 +25,7 @@ This rule binds **M13 — Code Craft Conventions** at the **Markdown / prose per
 
 ## Pre-conditions
 
-Applies whenever a Markdown artifact (any file matching the `pathFilter` globs — `*.md`, `*.markdown`) is authored, modified, or reviewed. Fenced code blocks remain governed by the per-language code-craft rule for the block's language (`python` → `rules/code-craft-python.md`; `bash` → `rules/code-craft-shell.md`); this rule governs the surrounding prose, document structure, link discipline, and frontmatter.
+Applies whenever a Markdown artifact is authored, modified, or reviewed. The `pathFilter` loads this rule automatically only for documentation trees (`docs/`, `doc/`), `*.markdown` files, `CONTRIBUTING.md` and the instruction corpus (rules, commands, skills, agents, output styles); for a README, a changelog or any other Markdown file the rule index (`rules/apothem-rule-index.md`, "Judging output, wording prose, setting depth") points to it and the same floor applies. Fenced code blocks remain governed by the per-language code-craft rule for the block's language (`python` → `rules/code-craft-python.md`; `bash` → `rules/code-craft-shell.md`); this rule governs the surrounding prose, document structure, link discipline, and frontmatter.
 
 ## Required behavior
 

@@ -1,6 +1,6 @@
 ---
 name: "surgical-manipulation"
-description: "Every mutation of an existing artifact is surgical — a precise, minimal, anchor-bounded or managed-block edit that touches only the span the change requires, never a blunt whole-file overwrite where a scoped edit suffices, and never a strip of a surrounding banner or unrelated content. The mutation produces a minimal diff attested against the host's green conformity baseline (the golden-corpus invariant). The surgical-edit + reactive-guard mechanism is the surgical-guard skill."
+description: "Every mutation of an existing artifact is surgical — a precise, minimal, anchor-bounded or managed-block edit that touches only the span the change requires, never a blunt whole-file overwrite where a scoped edit suffices, and never a strip of a surrounding banner or unrelated content. The mutation produces a minimal diff attested against the host's green conformity baseline (the golden-corpus invariant). The surgical-edit + reactive-guard mechanism is the surgical-guard skill. Path-loaded only for instruction anchors, rule files, harness configuration files and test fixtures; the rule index names it for every other edit."
 pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/GEMINI.md, **/copilot-instructions.md, **/*.mdc, **/rules/**/*.md, **/settings.json, **/opencode.json, **/hooks.json, **/tests/fixtures/**"
 alwaysApply: false
 paths:
@@ -26,7 +26,7 @@ Every mutation of an **existing** artifact MUST be **surgical**: a precise, mini
 
 ## Pre-conditions
 
-Applies whenever an existing artifact is mutated (an Edit, an in-place rewrite, a managed-block refresh). It does NOT apply to green-field file creation (no existing content to preserve) — that is authoring, governed by `rules/clean-room-generation.md`. Trivial-scope single-line edits inherit the discipline at the touch site (preserve surroundings) without further ceremony.
+Applies whenever an existing artifact is mutated (an Edit, an in-place rewrite, a managed-block refresh). The `pathFilter` loads this rule automatically only for instruction anchors, rule files, harness configuration files and test fixtures, where a blunt overwrite does the most damage; for every other edit, source code included, the rule index (`rules/apothem-rule-index.md`, "Writing or changing code") points to it and the same discipline applies. It does NOT apply to green-field file creation (no existing content to preserve) — that is authoring, governed by `rules/clean-room-generation.md`. Trivial-scope single-line edits inherit the discipline at the touch site (preserve surroundings) without further ceremony.
 
 ## Required behavior
 

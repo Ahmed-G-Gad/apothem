@@ -155,13 +155,13 @@ Six error classes for structured recovery. Escalate to user after 3 cumulative f
 
 ### 7. Seriousness Scaling and Further Anti-Patterns
 
-The parent rule's behavior scales with the seriousness level:
+The parent rule's behavior scales with the seriousness level (bare § numbers are this file's sections):
 
 | Level | Context Management Behavior |
 | ----- | --------------------------- |
-| EXPLORING | Basic externalize-on-decide; compact between phases (§3 detailed triggers from PERSONAL_USE+); Blind Bootstrap at session start; budget awareness (§7.1); no periodic snapshots |
-| PERSONAL_USE | Full externalization (§2); compact per §3; budget discipline (§7); periodic snapshots every 20 tool calls; Blind Bootstrap + Phase Exit Protocol active |
-| SHARED | Add long-conversation resilience (§4); Resumption-Contract convention anchoring; regression detection; graceful degradation (§5); full Blind Execution Protocol (§6) including Output Validation Gate; budget discipline enforced |
+| EXPLORING | Basic externalize-on-decide; compact between phases (§2 detailed triggers from PERSONAL_USE+); Blind Bootstrap at session start; budget awareness (`context-management-budget.md` §7.1); no periodic snapshots |
+| PERSONAL_USE | Full externalization (§1); compact per §2; budget discipline (`context-management-budget.md` §7); periodic snapshots every 20 tool calls; Blind Bootstrap + Phase Exit Protocol active |
+| SHARED | Add long-conversation resilience (§3); Resumption-Contract convention anchoring; regression detection; graceful degradation (§4); full Blind Execution Protocol (§5) including Output Validation Gate; budget discipline enforced |
 | PUBLIC_LAUNCH | Aggressive compaction; snapshots every 15 tool calls; externalization failures block continuation; Output Validation Gate failures block execution (no override); budget discipline strictly enforced |
 
 Alongside the parent rule's anti-patterns:
