@@ -118,9 +118,8 @@ WARN_BAND_THRESHOLD: Final[int] = 450
 COUNT_UNIT: Final[str] = "whitespace-separated words"
 
 # Aggregate byte ceilings over the frontmatter-stripped source text, the
-# ``## Bindings`` section included: the text the ``opencode`` and
-# ``antigravity`` adapters load. The ``claude_code`` adapter writes each rule
-# without that section and loads less.
+# ``## Bindings`` section included. The ``claude_code``, ``opencode`` and
+# ``antigravity`` adapters write each rule without that section and load less.
 # The always-on set is the four core rules plus the rule index: 27,887 B of
 # core text plus a 3,686 B index (31,573 B, measured 2026-12-03), with
 # headroom for one revision of either. Raising a ceiling is a decision, not a drift fix (see

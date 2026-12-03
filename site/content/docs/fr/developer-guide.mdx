@@ -2,7 +2,7 @@
 title: "Contribuer à Apothem — Guide du développeur"
 description: "Maintenir et étendre l'écosystème Apothem en rédigeant des règles, des commandes, des auxiliaires, des skills et des hooks à l'aide de schémas canoniques, d'exigences de frontmatter et de procédures de validation."
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "dd888fb583e42c23"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -997,15 +997,21 @@ mesurée n'a pas eu lieu) ou `3` en l'absence de mesure.
   `make benchmarks` ne l'exécute pas.
 
 La vérification du budget des règles toujours actives (`always-on-budget-grep`)
-compte les mots séparés par des espaces, en excluant la section Bindings et les
-lignes de renvoi vers les compagnons. Son rapport JSON porte aussi
+compte les mots séparés par des espaces, en excluant la section Bindings et chaque
+renvoi vers un compagnon (le marqueur et sa référence `See`, pas le reste de la
+ligne). Son rapport JSON porte aussi
 `always-on-loaded` : les octets, caractères et mots des corps sans frontmatter
 qu'un environnement charge, additionnés sur l'ensemble des règles toujours
 actives. Pointée sur le répertoire des règles livrées, la vérification échoue
 aussi lorsque cette somme dépasse un plafond en octets (signalé sous
 `always-on-ceiling-bytes`) ou que l'index des règles dépasse le sien. Claude
-Code charge ses copies des règles sans la section Bindings, de sorte que sa
-taille chargée est inférieure au chiffre que rapporte cette vérification.
+Code, OpenCode et Antigravity chargent leurs copies des règles sans la section
+Bindings, et chargent donc moins que le chiffre que rapporte cette vérification.
+Le rapport porte aussi `path-loaded` : pour huit lectures de fichiers ordinaires,
+comme `README.md` et un fichier Python, les octets des règles filtrées par
+chemin que charge chaque lecture. Pointée sur le répertoire des règles livrées,
+la vérification échoue lorsqu'une seule lecture charge plus de
+`path-loaded-ceiling-bytes`.
 
 ## Audit de l'écosystème : exécuter la validation
 

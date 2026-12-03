@@ -2,7 +2,7 @@
 title: "Contribuindo com o Apothem — Guia do Desenvolvedor"
 description: "Mantenha e estenda o ecossistema do Apothem criando regras, comandos, auxiliares, skills e hooks com schemas canônicos, requisitos de frontmatter e procedimentos de validação."
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "dd888fb583e42c23"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -972,15 +972,21 @@ orçamento, `2` erro (a execução medida não foi executada) ou `3` não medido
   não o executa.
 
 A verificação do orçamento das regras sempre ativas (`always-on-budget-grep`)
-conta palavras separadas por espaços em branco, excluindo a seção Bindings e as
-linhas de ponteiro companheiras. Seu relatório JSON também traz
+conta palavras separadas por espaços em branco, excluindo a seção Bindings e cada
+ponteiro para um companheiro (o marcador e a referência `See` depois dele, não o
+resto da linha). Seu relatório JSON também traz
 `always-on-loaded`: os bytes, os caracteres e as palavras dos corpos sem
 frontmatter que um harness carrega, somados sobre as regras sempre ativas.
 Apontada para o diretório de regras distribuído, a verificação também falha
 quando essa soma excede um teto de bytes (reportado como
 `always-on-ceiling-bytes`) ou quando o índice de regras excede o seu próprio. O
-Claude Code carrega as suas cópias das regras sem a seção Bindings, portanto o
-seu tamanho carregado é menor do que o valor que esta verificação reporta.
+Claude Code, o OpenCode e o Antigravity carregam as suas cópias das regras sem a
+seção Bindings, portanto carregam menos do que o valor que esta verificação
+reporta. O relatório também traz `path-loaded`: para oito leituras de arquivos
+comuns, como `README.md` e um arquivo Python, os bytes das regras filtradas por
+caminho que cada leitura carrega. Apontada para o diretório de regras
+distribuído, a verificação falha quando uma única leitura carrega mais do que
+`path-loaded-ceiling-bytes`.
 
 ## Auditoria do ecossistema: executando a validação
 

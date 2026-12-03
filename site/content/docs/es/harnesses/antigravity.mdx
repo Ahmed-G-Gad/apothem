@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Adaptador de entorno de Apothem para Antigravity (vista previa)."
 machineTranslated: true
-sourceHash: "c5d8a954306518e0"
+sourceHash: "78ead6cdf9aa4161"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,13 +61,14 @@ instalación así respalda esa carpeta y la elimina (consulta
 así que cada regla de Apothem se convierte durante la instalación. Una regla que
 siempre se aplica recibe `trigger: always_on`; una regla limitada a rutas recibe
 `trigger: glob` con los mismos patrones en `globs`; cualquier otra regla recibe
-`trigger: model_decision`. Cada regla conserva su `description`. Cinco reglas
+`trigger: model_decision`. Cada regla conserva su `description` y su cuerpo sin la sección final
+`## Bindings` de referencias cruzadas para los mantenedores. Cinco reglas
 siempre se aplican: `agnostic-posture`, `authority-inquiry`, `session-closure`,
 `context-management` y el índice de reglas `apothem-rule-index`, que nombra cada
 una de las demás reglas y cuándo leerla. Las demás reglas llevan
 `trigger: glob`. Antigravity comparte un presupuesto de 20,000 tokens entre las
 reglas siempre activas y, cuando se supera, convierte las más grandes en
-referencias bajo demanda; las cinco reglas suman unos 11,000 tokens, así que
+referencias bajo demanda; las cinco reglas suman unos 5,000 tokens, así que
 ninguna se convierte en una referencia.
 
 **Manifiesto del plugin.** `plugin.json` lleva solo `name` y `description`. El

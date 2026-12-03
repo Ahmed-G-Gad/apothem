@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Antigravity (पूर्वावलोकन) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "c5d8a954306518e0"
+sourceHash: "78ead6cdf9aa4161"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -59,13 +59,14 @@ Antigravity CLI, App और IDE के बीच साझा है, इसल�
 प्रत्येक Apothem नियम इंस्टॉल के समय परिवर्तित किया जाता है। जो नियम हमेशा लागू
 होता है उसे `trigger: always_on` मिलता है; पथों तक सीमित नियम को `globs` में
 उन्हीं पैटर्नों के साथ `trigger: glob` मिलता है; किसी भी अन्य नियम को
-`trigger: model_decision` मिलता है। हर नियम अपना `description` बनाए रखता है।
+`trigger: model_decision` मिलता है। हर नियम अपना `description` और अपनी बॉडी बनाए रखता है, अनुरक्षकों के
+क्रॉस-रेफ़रेंस वाले समापन `## Bindings` अनुभाग के बिना।
 पाँच नियम हमेशा लागू होते हैं: `agnostic-posture`, `authority-inquiry`,
 `session-closure`, `context-management`, और नियम इंडेक्स `apothem-rule-index`, जो
 हर अन्य नियम और उसे कब पढ़ना है, इसका नाम बताता है। बाकी नियम `trigger: glob` रखते
 हैं। Antigravity हमेशा-चालू नियमों के बीच 20,000-टोकन का एक बजट साझा करता है और उस
 सीमा के पार सबसे बड़े नियमों को माँग-पर पॉइंटरों में बदल देता है; पाँचों नियम लगभग
-11,000 टोकन के होते हैं, इसलिए किसी को भी पॉइंटर में नहीं बदला जाता।
+5,000 टोकन के होते हैं, इसलिए किसी को भी पॉइंटर में नहीं बदला जाता।
 
 **प्लगइन मैनिफ़ेस्ट।** `plugin.json` केवल `name` और `description` रखता है।
 Antigravity के [Build plugins पेज](https://antigravity.google/docs/build-plugins)

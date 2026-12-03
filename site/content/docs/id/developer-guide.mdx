@@ -2,7 +2,7 @@
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
 description: "Pelihara dan perluas ekosistem Apothem dengan menulis aturan, command, helper, skill, dan hook menggunakan skema kanonis, persyaratan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "dd888fb583e42c23"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -969,15 +969,20 @@ anggaran, `2` galat (eksekusi yang diukur tidak berjalan), atau `3` tidak diukur
   harness host dan pemanggilan model. `make benchmarks` tidak menjalankannya.
 
 Pemeriksaan anggaran selalu aktif (`always-on-budget-grep`) menghitung kata yang
-dipisahkan spasi dengan mengecualikan bagian Bindings dan baris penunjuk
-pendamping. Laporan JSON-nya juga memuat `always-on-loaded`: jumlah byte,
+dipisahkan spasi dengan mengecualikan bagian Bindings dan setiap penunjuk
+pendamping (penanda dan rujukan `See` sesudahnya, bukan sisa barisnya). Laporan JSON-nya juga memuat `always-on-loaded`: jumlah byte,
 karakter, dan kata dari isi tanpa frontmatter yang dimuat oleh sebuah harness,
 dijumlahkan atas seluruh aturan selalu aktif.
 Ketika diarahkan ke direktori aturan yang dikirimkan, pemeriksaan ini juga gagal
 ketika jumlah tersebut melampaui batas atas byte (dilaporkan sebagai
 `always-on-ceiling-bytes`) atau indeks aturan melampaui batas atasnya sendiri.
-Claude Code memuat salinan aturannya tanpa bagian Bindings, sehingga ukuran yang
-dimuatnya lebih kecil daripada angka yang dilaporkan pemeriksaan ini.
+Claude Code, OpenCode, dan Antigravity memuat salinan aturannya tanpa bagian
+Bindings, sehingga yang dimuat lebih kecil daripada angka yang dilaporkan
+pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk delapan pembacaan
+berkas biasa, seperti `README.md` dan sebuah berkas Python, jumlah byte aturan
+berfilter jalur yang dimuat setiap pembacaan. Ketika diarahkan ke direktori
+aturan yang dikirimkan, pemeriksaan ini gagal bila satu pembacaan memuat lebih
+dari `path-loaded-ceiling-bytes`.
 
 ## Audit Ekosistem: Menjalankan Validasi
 

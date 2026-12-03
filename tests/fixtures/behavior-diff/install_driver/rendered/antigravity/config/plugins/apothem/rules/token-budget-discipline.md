@@ -54,7 +54,7 @@ Mid-session, read only the needed segment: `Read` with `offset` / `limit`; `Grep
 
 ### 7. Aggregate Ceiling
 
-The always-on set is exactly four rules — `agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management` — plus `rules/apothem-rule-index.md`. The ceilings count the source text after the frontmatter, `## Bindings` section included, which is what the `opencode` and `antigravity` adapters load. The `claude_code` adapter writes each rule without that section, so it loads less than the ceilings allow:
+The always-on set is exactly four rules — `agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management` — plus `rules/apothem-rule-index.md`. The ceilings count the source text after the frontmatter, `## Bindings` section included. The `claude_code`, `opencode` and `antigravity` adapters write each rule without that section, so they load less than the ceilings allow:
 
 - **MAX_ALWAYS_ON_LOADED_BYTES = 40,250.** Ceiling on the loaded bytes of the whole set, about 11.5K tokens at bytes/3.5.
 - **MAX_INDEX_LOADED_BYTES = 5,250.** Ceiling on the index file alone.

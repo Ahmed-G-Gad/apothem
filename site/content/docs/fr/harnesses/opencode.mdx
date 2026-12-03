@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Adaptateur d'environnement Apothem pour OpenCode (bêta)."
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "5a20ad7d776cf759"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -213,7 +213,9 @@ est absolu lorsque le répertoire de configuration se trouve en dehors de
 celui-ci, et l'arborescence de support se trouve toujours sous le répertoire de
 configuration. Ces règles sont
 `agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure` et l'index des règles, `apothem-rule-index`. OpenCode ne
+`session-closure` et l'index des règles, `apothem-rule-index`. Chaque copie de
+règle omet la section finale `## Bindings` de renvois destinés aux mainteneurs,
+puisqu'OpenCode charge ces fichiers en entier à chaque session. OpenCode ne
 restreint aucune règle par chemin ; toute autre règle est donc lue à la demande.
 Elle reste installée comme matériel de référence sous
 `~/.config/opencode/.apothem/support/`, et l'index nomme chaque règle et la

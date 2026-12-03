@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Apothem-Harness-Adapter für OpenCode (Beta)."
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "5a20ad7d776cf759"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -213,7 +213,9 @@ Konfigurationsverzeichnis außerhalb des Home-Verzeichnisses liegt, und der
 Unterstützungs-Teilbaum liegt immer unter dem Konfigurationsverzeichnis. Diese
 Regeln sind
 `agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure` und der Regelindex, `apothem-rule-index`. OpenCode beschränkt
+`session-closure` und der Regelindex, `apothem-rule-index`. Jede Regelkopie lässt
+den abschließenden Abschnitt `## Bindings` mit Querverweisen für Maintainer weg,
+da OpenCode diese Dateien in jeder Sitzung vollständig lädt. OpenCode beschränkt
 keine Regel auf Pfade, daher wird jede andere Regel bei Bedarf gelesen. Sie
 bleibt als Referenzmaterial unter `~/.config/opencode/.apothem/support/`
 installiert, und der Index nennt jede Regel und die Situation, die sie erfordert.

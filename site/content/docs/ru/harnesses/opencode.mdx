@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Адаптер окружения Apothem для OpenCode (бета)."
 machineTranslated: true
-sourceHash: "52003fe2932f10e5"
+sourceHash: "5a20ad7d776cf759"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -200,7 +200,9 @@ OpenCode объединяет каждый файл, указанный в сп�
 находится вне него, а поддерево поддержки всегда лежит в папке конфигурации. Это
 правила `agnostic-posture`,
 `authority-inquiry`, `context-management`, `session-closure` и индекс правил,
-`apothem-rule-index`. OpenCode не ограничивает ни одно правило по путям, поэтому
+`apothem-rule-index`. Каждая копия правила не содержит замыкающего раздела
+`## Bindings` со ссылками для сопровождающих, поскольку OpenCode загружает эти
+файлы целиком в каждой сессии. OpenCode не ограничивает ни одно правило по путям, поэтому
 каждое другое правило читается по требованию. Оно остаётся установленным как
 справочный материал в `~/.config/opencode/.apothem/support/`, а индекс называет
 каждое правило и ситуацию, которая его требует. Правило, навык или команда,

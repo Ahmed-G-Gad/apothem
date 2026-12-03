@@ -931,13 +931,18 @@ except `bench_agents.py`. Each driver exits `0` pass, `1` over budget, `2` error
   host harness and a model call. `make benchmarks` does not run it.
 
 The always-on budget check (`always-on-budget-grep`) counts whitespace-separated
-words with the Bindings section and companion pointer lines excluded. Its JSON
+words with the Bindings section and each companion pointer (the marker and its
+`See` reference, not the rest of the line) excluded. Its JSON
 report also carries `always-on-loaded`: the bytes, characters and words of the
 frontmatter-stripped bodies a harness loads, summed over the always-on rules.
 Pointed at the shipped rules directory, the check also fails when that sum
 exceeds a byte ceiling (reported as `always-on-ceiling-bytes`) or the rule index
-exceeds its own. Claude Code loads its rule copies without the Bindings section,
-so its loaded size is smaller than the figure this check reports.
+exceeds its own. Claude Code, OpenCode and Antigravity load their rule copies
+without the Bindings section, so they load less than the figure this check
+reports. The report also carries `path-loaded`: for eight reads of ordinary
+files, such as `README.md` and a Python file, the bytes of the path-filtered
+rules each read loads. Pointed at the shipped rules directory, the check fails
+when any one read loads more than `path-loaded-ceiling-bytes`.
 
 ## Ecosystem Audit: Running Validation
 

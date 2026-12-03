@@ -2,7 +2,7 @@
 title: "Apothem への貢献 — 開発者ガイド"
 description: "正規スキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、ヘルパー、スキル、フックを作成し、Apothem エコシステムを保守・拡張します。"
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "dd888fb583e42c23"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -772,10 +772,12 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
 - `bench_agents.py` は `NOT MEASURED`（終了コード 3）を報告します: サブエージェントの起動には、ホストハーネスとモデル呼び出しが必要だからです。
   `make benchmarks` はこれを実行しません。
 
-常時オンの予算チェック（`always-on-budget-grep`）は、Bindings セクションとコンパニオンポインター行を除外して、空白区切りの単語を数えます。
+常時オンの予算チェック（`always-on-budget-grep`）は、Bindings セクションと各コンパニオンポインター（マーカーとそれに続く `See` 参照。行の残りは含みません）を除外して、空白区切りの単語を数えます。
 その JSON レポートには `always-on-loaded` も含まれます: ハーネスが読み込む、フロントマターを除去した本文のバイト数、文字数、単語数を、常時オンのルール全体で合計したものです。
 出荷されるルールディレクトリを対象にした場合、この合計がバイト上限（`always-on-ceiling-bytes` として報告されます）を超えるか、ルールインデックスがそれ自体の上限を超えると、チェックは失敗します。
-Claude Code は Bindings セクションを除いたルールのコピーを読み込むため、その読み込みサイズは、このチェックが報告する値より小さくなります。
+Claude Code、OpenCode、Antigravity は Bindings セクションを除いたルールのコピーを読み込むため、読み込む量はこのチェックが報告する値より小さくなります。
+レポートには `path-loaded` も含まれます: `README.md` や Python ファイルなど、通常のファイルを読む 8 つのケースについて、それぞれの読み込みで読み込まれるパスフィルター付きルールのバイト数です。
+出荷されるルールディレクトリを対象にした場合、いずれか 1 つの読み込みが `path-loaded-ceiling-bytes` を超えると、チェックは失敗します。
 
 ## エコシステム監査: 検証の実行
 
