@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import click
+from rich.console import Console
 from rich.markup import escape
 
 from apothem.cli import main
@@ -87,32 +88,7 @@ def migrate_workspace_command(
                 }
             )
             return
-        blocked = detected and legacy_plans_blocked(base)
-        if blocked and not has_legacy_data_homes(base):
-            # The blocked .plans tree is the only legacy source: running the
-            # migration would move nothing, so do not suggest it.
-            con.print(
-                f"[yellow]Legacy .plans/ tree under {escape(str(base))}.[/] "
-                ".apothem/plans/ already has content, so the legacy .plans/ "
-                "tree will not move; merge it by hand from "
-                f"{escape(str(base / '.plans'))}."
-            )
-        elif detected:
-            con.print(
-                f"[yellow]Legacy layout detected under {escape(str(base))}.[/] "
-                "Run 'apothem migrate-workspace' to migrate it."
-            )
-            if blocked:
-                con.print(
-                    "  [yellow]Note:[/] .apothem/plans/ already has content, so "
-                    "the legacy .plans/ tree will not move; merge it by hand "
-                    f"from {escape(str(base / '.plans'))}."
-                )
-        else:
-            con.print(
-                f"[green]No legacy layout under {escape(str(base))}; "
-                "nothing to migrate.[/]"
-            )
+        _print_dry_run(con, base, detected=detected)
         return
 
     try:
@@ -177,3 +153,32 @@ def migrate_workspace_command(
         )
     for note in outcome.notes:
         con.print(f"  [yellow]Note:[/] {escape(note)}")
+
+
+def _print_dry_run(con: Console, base: Path, *, detected: bool) -> None:
+    """Print the text-mode ``--dry-run`` report for *base*."""
+    blocked = detected and legacy_plans_blocked(base)
+    if blocked and not has_legacy_data_homes(base):
+        # The blocked .plans tree is the only legacy source: running the
+        # migration would move nothing, so do not suggest it.
+        con.print(
+            f"[yellow]Legacy .plans/ tree under {escape(str(base))}.[/] "
+            ".apothem/plans/ already has content, so the legacy .plans/ "
+            "tree will not move; merge it by hand from "
+            f"{escape(str(base / '.plans'))}."
+        )
+    elif detected:
+        con.print(
+            f"[yellow]Legacy layout detected under {escape(str(base))}.[/] "
+            "Run 'apothem migrate-workspace' to migrate it."
+        )
+        if blocked:
+            con.print(
+                "  [yellow]Note:[/] .apothem/plans/ already has content, so "
+                "the legacy .plans/ tree will not move; merge it by hand "
+                f"from {escape(str(base / '.plans'))}."
+            )
+    else:
+        con.print(
+            f"[green]No legacy layout under {escape(str(base))}; nothing to migrate.[/]"
+        )
