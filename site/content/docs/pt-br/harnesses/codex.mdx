@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adaptador de harness do Apothem para o Codex (Beta)."
 machineTranslated: true
-sourceHash: "398fde279e7f85b9"
+sourceHash: "d546db16ceb52a6d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,8 +27,8 @@ como skills do Codex.
 `~/.agents/skills/*/SKILL.md`, `~/.agents/skills/*/agents/openai.yaml` para
 skills invocadas pelo usuário e arquivos de suporte sob
 `~/.config/apothem/{rules,templates}/`. A instalação também cria a pasta de
-dados do Apothem, `~/.codex/.apothem/` por padrão, com `contexts/`, `learning/`,
-`memory/` e `plans/` dentro dela.
+dados do Apothem, `~/.codex/.apothem/` por padrão, com `contexts/`, `learning/`
+e `memory/` dentro dela. Os planos ficam apenas em um projeto, em `.apothem/plans/`.
 
 **Interpretador de hook.** Antes de gravar qualquer coisa, a instalação resolve um interpretador CPython 3.10+. Cada hook em `hooks.json` executa esse interpretador pelo caminho absoluto: as entradas `command` no macOS e no Linux, em vez do `python3` que vier primeiro no PATH com que o Codex é executado, e as entradas `commandWindows` no Windows, em vez do launcher `py -3`. Execute novamente `apothem update --harness codex` depois que o interpretador for movido ou removido. Se nenhum CPython 3.10+ for encontrado, a instalação é interrompida antes de gravar qualquer arquivo.
 

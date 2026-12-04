@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "适用于 OpenCode（测试版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "6f315ce6bc84df58"
+sourceHash: "06d77588683321e6"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ apothem install --harness opencode
 ~/.config/opencode/.apothem/support/{rules,templates,hooks}/
 ```
 
-安装还会创建 Apothem 数据文件夹，默认为 `~/.config/opencode/.apothem/`，其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。
+安装还会创建 Apothem 数据文件夹，默认为 `~/.config/opencode/.apothem/`，其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。
 
 以上是默认路径。当 `XDG_CONFIG_HOME` 设置为某个文件夹的绝对路径时，适配器会改为写入 `$XDG_CONFIG_HOME/opencode/`，这是 OpenCode 1 和 OpenCode 2 都会读取的文件夹。相对路径的值或文件系统根目录不会被使用，安装会指出这一点。`OPENCODE_CONFIG_DIR` 不会被遵循：OpenCode 1 会在读取默认文件夹的同时读取该文件夹，而 OpenCode 2 则改读该文件夹，不再读取默认文件夹，因此当该变量指向另一个文件夹时，安装会警告 OpenCode 2 不会加载此安装。
 

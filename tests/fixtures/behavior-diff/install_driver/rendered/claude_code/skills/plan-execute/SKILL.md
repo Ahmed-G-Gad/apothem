@@ -48,7 +48,7 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
-| `path/to/plan-suite/` | Path | Yes | Root directory of the plan suite (must contain `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, `phases/`). |
+| `path/to/plan-suite/` | Path | No | Root directory of the plan suite (must contain `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, `phases/`). Omit to use the most recently modified suite under `<project-root>/.apothem/plans/` (see the Sequence Gate's suite resolution). |
 | `phase-id` | String | No | Specific phase or sub-phase to execute (e.g., `03`, `02A`). Omit to auto-select the next pending phase per `PROGRESS.md`. |
 | `--dry-run` | Flag | No | Analyze what would be executed and report — no files modified, no commits made. |
 | `--no-pause` | Flag | No | Opt into `continuous` mode for this invocation and suppress the granular per-phase amendment loop. Continuous advancement is opt-in — the shipped default halts at each phase boundary — so this flag (or the profile `enforcement.continuous_execution` flag) is how the operator opts in. With it set, execution advances phase-to-phase inside the same session: each boundary runs the Phase Exit Protocol, compacts, bootstraps, and continues to the next unblocked phase. |
@@ -56,6 +56,8 @@ Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, writ
 ---
 
 ## Sequence Gate
+
+**Suite resolution (runs first).** When `path/to/plan-suite/` is omitted, choose the most recently modified suite under the host project's `<project-root>/.apothem/plans/` directory and state that resolution explicitly. When that directory is missing or holds no suite, the project has no plan yet: emit the single definitive line `No plan suite found under <project-root>/.apothem/plans/ — run /plan-spec (or /plan <mission>) to start one` and stop, without running the scorecard check below. A project with no suite is never sent to a later stage's predecessor.
 
 `/plan-execute` is the terminal stage; it MUST NOT run out of order. Before Step 1, verify the predecessor preconditions on disk:
 

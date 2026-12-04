@@ -25,8 +25,9 @@ skills.
 `~/.agents/skills/*/SKILL.md`, `~/.agents/skills/*/agents/openai.yaml` for
 user-invoked skills, and support files under
 `~/.config/apothem/{rules,templates}/`. The install also creates the Apothem
-data folder, `~/.codex/.apothem/` by default, with `contexts/`, `learning/`,
-`memory/` and `plans/` in it.
+data folder, `~/.codex/.apothem/` by default, with `contexts/`, `learning/`
+and `memory/` in it.
+Plans live only in a project, under `.apothem/plans/`.
 
 **Hook interpreter.** Before it writes anything, the install resolves a CPython
 3.10+ interpreter. Every hook in `hooks.json` runs that interpreter by its

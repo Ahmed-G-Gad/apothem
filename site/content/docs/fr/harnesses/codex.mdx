@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adaptateur d'environnement Apothem pour Codex (bêta)."
 machineTranslated: true
-sourceHash: "398fde279e7f85b9"
+sourceHash: "d546db16ceb52a6d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,7 +28,7 @@ réutilisables sous forme de skills Codex.
 les skills invoqués par l'utilisateur, et les fichiers de support sous
 `~/.config/apothem/{rules,templates}/`. L'installation crée aussi le dossier de
 données Apothem, `~/.codex/.apothem/` par défaut, qui contient `contexts/`,
-`learning/`, `memory/` et `plans/`.
+`learning/` et `memory/`. Les plans ne se trouvent que dans un projet, sous `.apothem/plans/`.
 
 **Interpréteur des hooks.** Avant d'écrire quoi que ce soit, l'installation résout un interpréteur
 CPython 3.10+. Chaque hook de `hooks.json` exécute cet interpréteur par son chemin absolu : les entrées `command` sous macOS et Linux, au lieu du premier `python3` du PATH avec lequel Codex s'exécute, et les entrées `commandWindows` sous Windows, au lieu du lanceur `py -3`. Relancez

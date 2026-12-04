@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import click
+from rich.console import Console
 from rich.markup import escape
 
 from apothem.cli import main
@@ -26,6 +27,8 @@ from apothem.cli._json_formatter import emit_json
 from apothem.lib.workspace_migration import (
     WorkspaceMigrationError,
     detect_legacy_layout,
+    has_legacy_data_homes,
+    legacy_plans_blocked,
     migrate_workspace,
 )
 
@@ -85,16 +88,7 @@ def migrate_workspace_command(
                 }
             )
             return
-        if detected:
-            con.print(
-                f"[yellow]Legacy layout detected under {escape(str(base))}.[/] "
-                "Run 'apothem migrate-workspace' to migrate it."
-            )
-        else:
-            con.print(
-                f"[green]No legacy layout under {escape(str(base))}; "
-                "nothing to migrate.[/]"
-            )
+        _print_dry_run(con, base, detected=detected)
         return
 
     try:
@@ -126,6 +120,16 @@ def migrate_workspace_command(
         return
 
     if not outcome.migrated:
+        if detect_legacy_layout(base):
+            # A legacy source is still there but could not be migrated (a
+            # .plans tree blocked by a populated .apothem/plans): say why,
+            # never "nothing to migrate".
+            con.print(
+                f"[yellow]Legacy layout under {escape(str(base))} was not migrated.[/]"
+            )
+            for note in outcome.notes:
+                con.print(f"  [yellow]Note:[/] {escape(note)}")
+            return
         con.print(
             f"[green]No legacy layout under {escape(str(base))}; nothing to migrate.[/]"
         )
@@ -149,3 +153,32 @@ def migrate_workspace_command(
         )
     for note in outcome.notes:
         con.print(f"  [yellow]Note:[/] {escape(note)}")
+
+
+def _print_dry_run(con: Console, base: Path, *, detected: bool) -> None:
+    """Print the text-mode ``--dry-run`` report for *base*."""
+    blocked = detected and legacy_plans_blocked(base)
+    if blocked and not has_legacy_data_homes(base):
+        # The blocked .plans tree is the only legacy source: running the
+        # migration would move nothing, so do not suggest it.
+        con.print(
+            f"[yellow]Legacy .plans/ tree under {escape(str(base))}.[/] "
+            ".apothem/plans/ already has content, so the legacy .plans/ "
+            "tree will not move; merge it by hand from "
+            f"{escape(str(base / '.plans'))}."
+        )
+    elif detected:
+        con.print(
+            f"[yellow]Legacy layout detected under {escape(str(base))}.[/] "
+            "Run 'apothem migrate-workspace' to migrate it."
+        )
+        if blocked:
+            con.print(
+                "  [yellow]Note:[/] .apothem/plans/ already has content, so "
+                "the legacy .plans/ tree will not move; merge it by hand "
+                f"from {escape(str(base / '.plans'))}."
+            )
+    else:
+        con.print(
+            f"[green]No legacy layout under {escape(str(base))}; nothing to migrate.[/]"
+        )

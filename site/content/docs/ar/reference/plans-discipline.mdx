@@ -2,7 +2,7 @@
 title: "انضباط الخطط — ذاكرة عمل عابرة محلية للمشروع"
 description: "إدارة ذاكرة عمل عابرة محلية للمشروع في \u2066.apothem/plans/\u2069 (تُرقَّى شجرة \u2066.plans/\u2069 القديمة عبر apothem migrate-workspace) مع مخطط الواجهة الأمامية وانتقالات دورة الحياة والترقية إلى سجلات قرار معمارية والفرض عبر الخطافات والمُتحقِّقات."
 machineTranslated: true
-sourceHash: "54218082c544af87"
+sourceHash: "30ff3e5bf94bc704"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,7 +41,7 @@ sourceHash: "54218082c544af87"
 - **الظهور.** يُسجَّل المجلد في ملف <bdi>`.gitignore`</bdi> الخاص بالمشروع وفق المقتطف الكنسي في §6. يجب على وقت تشغيل إطار العمل التحقق من وجود هذا المُدخَل قبل أي كتابة؛ وإن غاب، فإنه يُلحِق المُدخَل مع سطر تعليق ترويسي واحد ورابط إلى هذا المستند.
 - **اصطلاح اسم الملف.** <bdi>`YYYY-MM-DD--<kebab-case-slug>.md`</bdi>. لمساحات العمل الأكبر، صنِّف فرعيًّا تحت <bdi>`.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`</bdi>.
   - أمثلة: <bdi>`.apothem/plans/2026-04-30--auth-refactor-strategy.md`</bdi>، <bdi>`.apothem/plans/api/2026-04-30--rate-limit-rollout.md`</bdi>.
-- **الفهرس.** قد يُجمِّع ملف <bdi>`.apothem/plans/INDEX.md`</bdi> اختياري (مستثنى عبر <bdi>gitignore</bdi> أيضًا) الروابط والحالات؛ وإن وُجد، يصونه وقت تشغيل إطار العمل عند كل كتابة خطة.
+- **الفهرس.** قد يُجمِّع ملف <bdi>`.apothem/plans/INDEX.md`</bdi> اختياري (مستثنى عبر <bdi>gitignore</bdi> أيضًا) الروابط والحالات. لا تُنشئه أي أداة ولا تُحدِّثه؛ ومن يحتفظ به يُحدِّثه يدويًّا.
 - **الأرشيف.** تُنقَل الخطط المتقاربة أو المهجورة إلى <bdi>`.apothem/plans/_archive/`</bdi>. ولا تُحذَف أبدًا دون تأكيد استعلام منظم صريح.
 - **ترويسة الكِتابة في الخطط.** الخطط **مُعفاة** من سطر <bdi>SPDX</bdi> لترويسة الكِتابة (وفق [<bdi>`site/content/docs/reference/authorship-header.mdx`</bdi>](/docs/reference/authorship-header) §قائمة الاستثناءات). فهي عابرات مستثناة عبر <bdi>gitignore</bdi>؛ وتطبيق علامة منشأ دائمة على ذاكرة عمل عابرة هو خطأ فئوي. تحمل الواجهة الأمامية (§3) منشأ الخطة.
 
@@ -55,16 +55,16 @@ sourceHash: "54218082c544af87"
 ---
 title: <human-readable title>
 project: <git-remote-url-or-canonical-local-path>
-created: <ISO-8601 timestamp>
-updated: <ISO-8601 timestamp>
-status: draft | in-progress | converged | abandoned
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
-supersedes: <prior-plan-relative-path or null>
-promotes-to: <ADR path or null>
+supersedes: [<prior-plan-relative-path>, ...]  # [] when none
+promotes-to: [<ADR path>, ...]  # [] when none
 ---
 ```
 
-يوجد مخطط <bdi>JSON Schema</bdi> للخطط في [<bdi>`src/apothem/schemas/plan.schema.json`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json). يتحقق الأمر المائل <bdi>`/plan`</bdi> (والمُتحقِّق <bdi>`plans-discipline-language`</bdi>) تجاهه عند كل كتابة.
+يوجد مخطط <bdi>JSON Schema</bdi> للخطط في [<bdi>`src/apothem/schemas/plan.schema.json`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json)، وكل حقل أعلاه إلزامي. يكتب الأمر <bdi>`/plan-spec --quick`</bdi> واجهة أمامية مطابقة له. لا شيء يتحقق من ملفات الخطط مقابل المخطط بعد كتابتها: فالخطط مستثناة عبر <bdi>gitignore</bdi>، ولذا لا يراها أي فحص في <bdi>CI</bdi>.
 
 ---
 
@@ -159,8 +159,8 @@ promotes-to: <ADR path or null>
 2. **ملف تعليمات داخل المستودع لكل إطار عمل** — يعكس التوجيه نفسه بالصياغة الملائمة لسطح تعليمات إطار العمل ذلك (§4 *انضباط الخطط*)؛ ويكتشفه المُتحقِّق نفسه على كل سطح إطار عمل مُسجَّل.
 3. **نمط الإخراج الافتراضي** — حين تنتج استجابةٌ محتوًى بشكل خطة (استراتيجية متعددة الخطوات، تفكيك، جولة تصميم، يوميات تنقيح أخطاء)، يوجِّه النمطُ الأثرَ إلى كتابة <bdi>`.apothem/plans/`</bdi> محلية للمشروع بدل الطباعة-والإهمال السطري. ويوعِز النمط صراحةً: *«إن تعذَّر اكتشاف جذر المشروع، فتوقّف باستعلام منظم يسأل المُشغِّل أين يُخطِّط.»*
 4. **كل مُوجِّه عامل مُفوَّض** — يحمل مقطع *<bdi>Output Surface</bdi>* الذي يسمّي <bdi>`.apothem/plans/`</bdi> وجهةً لأي أثر تخطيط، ومقطع *<bdi>Anti-Pattern</bdi>* الذي يسمّي أدلة الخطط المحلية لإطار العمل ممنوعةً.
-5. **أمر مائل <bdi>`/plan`</bdi> مُخصَّص** — يقبل <bdi>slug</bdi> + متنًا، ويكتب إلى <bdi>`<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md`</bdi> بواجهة أمامية صحيحة، ويتأكد من صحة <bdi>`.gitignore`</bdi> الوجهة، ويرفض الكتابة إلى مسارات جذر تهيئة إطار العمل.
-6. **خطّاف <bdi>`pre-tool-use`</bdi> — <bdi>`plan-write-guard`</bdi>** — يعترض كل استدعاء أداة كتابة ملف. إن طابق مسار الهدف موقع خطة محليًّا لإطار العمل (مثل <bdi>`~/.claude/plans/...`</bdi> أو <bdi>`~/.codex/.plans/...`</bdi>) أو أي مسار منظومة عام آخر تُحدِّده الاستدلالية على أنه بشكل خطة، فإن الخطّاف يحجب الكتابة ويرفع استعلامًا منظمًا يقترح إعادة التوجيه إلى <bdi>`.apothem/plans/`</bdi> الخاصة بالمشروع الحالي.
+5. **أمر الخطة السريعة <bdi>`/plan-spec --quick <slug>`</bdi>** — يكتب <bdi>`<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md`</bdi> بواجهة أمامية وفق §3، ويتأكد من أن <bdi>`.gitignore`</bdi> المشروع يحمل مقتطف §6، ويرفض الكتابة إلى مسارات جذر تهيئة إطار العمل. (أما <bdi>`/plan`</bdi> نفسه فيشغّل خط التخطيط كاملًا.)
+6. **خطّاف <bdi>`pre-tool-use`</bdi> — <bdi>`plan-write-guard`</bdi>** — يفحص كل استدعاء أداة كتابة ملف وكل أمر صدفة. إن طابق مسار الهدف موقع خطة محليًّا لإطار العمل (مثل <bdi>`~/.claude/plans/...`</bdi> أو <bdi>`~/.codex/.plans/...`</bdi>) أو أي مسار منظومة عام آخر تُحدِّده الاستدلالية على أنه بشكل خطة، فإن الخطّاف يضيف إلى الجلسة ملاحظة توصي باستعلام منظم يقترح إعادة التوجيه إلى <bdi>`.apothem/plans/`</bdi> الخاصة بالمشروع الحالي. الخطّاف استشاري: يُبلِّغ عن الكتابة ولا يحجبها أبدًا. وتفرض مُتحقِّقات <bdi>CI</bdi> أدناه القاعدة.
 7. **مُتحقِّقات <bdi>CI</bdi>** — يُفشِل <bdi>`no-global-plans`</bdi> البناءَ إذا عادت ذاكرة عمل الخطط المُودَعة للظهور في الشجرة المنشورة؛ ويُفشِل <bdi>`plans-discipline-language`</bdi> إذا سقط التوجيه الكنسي من أي ملف تعليمات إطار عمل مُسجَّل أو من نمط الإخراج الافتراضي. أسطح الهدف الكنسية للمُتحقِّق (محفوظة كعقود نظام ملفات) مُدرَجة في الكتلة المُسيَّجة أدناه.
 
 ```text

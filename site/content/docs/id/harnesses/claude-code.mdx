@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adapter harness Apothem untuk Claude Code (GA)."
 machineTranslated: true
-sourceHash: "53800500c1c5a02a"
+sourceHash: "14972d2c5a5f5ebc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,7 +33,7 @@ Berkas yang disalin sudah menyebut interpreter dan folder home Anda. Perintahnya
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) di bawah `~/.claude/`.
 Instalasi juga membuat folder data Apothem, secara default `~/.claude/.apothem/`,
-berisi `contexts/`, `learning/`, `memory/`, dan `plans/`.
+berisi `contexts/`, `learning/`, dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
 Berkas command dikonversi menjadi
 direktori skill anak. Dispatcher hook dan gerbang konformitas berjalan dari
 salinan termaterialisasinya — entri hook di `settings.json` memanggil

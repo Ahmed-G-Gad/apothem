@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "适用于 Hermes（预览版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "6b5e4589566e8d9c"
+sourceHash: "afa4e3b9d99bfe13"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -19,7 +19,7 @@ apothem install --harness hermes
 
 适配器将共享配置档案转换为 Hermes Agent 的用户全局配置文件，并在工具根目录下安装 Apothem 支持集合。
 
-**写入的文件：** `~/.hermes/config.yaml`、配置档案文档 `~/.hermes/apothem/rules/00-apothem-profile.md`，以及 `~/.hermes/.apothem/support/` 下的支持文件。安装还会创建 Apothem 数据文件夹（默认为 `~/.hermes/.apothem/`），其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。
+**写入的文件：** `~/.hermes/config.yaml`、配置档案文档 `~/.hermes/apothem/rules/00-apothem-profile.md`，以及 `~/.hermes/.apothem/support/` 下的支持文件。安装还会创建 Apothem 数据文件夹（默认为 `~/.hermes/.apothem/`），其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。
 
 每次安装和更新都会删除 `~/.hermes/apothem/rules/` 中并非由 Apothem 放入的每个文件，删除前会先把它保存到 `~/.apothem/backups/` 下的一个备份组中。一旦该工具存在 10 个更新的备份组，该备份就会被删除，因此请把你自己的文件保存在别处。
 

@@ -95,8 +95,17 @@ def test_quick_mode_specifies_gitignore_augmentation(command_text: str) -> None:
 
 
 def test_quick_mode_declares_frontmatter_required_fields(command_text: str) -> None:
-    """The mode section enumerates the required plan-file frontmatter fields."""
-    required = ("name", "created", "project", "status", "tags")
+    """The mode section enumerates the fields ``plan.schema.json`` requires."""
+    required = (
+        "title",
+        "project",
+        "created",
+        "updated",
+        "status",
+        "tags",
+        "supersedes",
+        "promotes-to",
+    )
     for field in required:
         assert f"`{field}`" in command_text, (
             f"required frontmatter field `{field}` not declared in --quick spec"

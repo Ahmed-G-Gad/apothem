@@ -57,7 +57,9 @@ The dominant mode is non-interactive (read tracking files, emit prose). When unc
 
 ### Step 1: Load State
 
-Lean ingestion — extract summary data only (CM-12a, CM-24). Deploy a Research Team (CM-25A) for parallel file reads on large suites. Verify the plan folder holds the required files; if missing → STOP and recommend `/plan-generate`.
+Lean ingestion — extract summary data only (CM-12a, CM-24). Deploy a Research Team (CM-25A) for parallel file reads on large suites.
+
+**Suite resolution.** When `path/to/plan-suite/` is omitted, choose the most recently modified suite under the host project's `<project-root>/.apothem/plans/` directory and state that resolution explicitly. When that directory is missing or holds no suite, the status report is the single line `No plan suite found under <project-root>/.apothem/plans/ — run /plan-spec (or /plan <mission>) to start one`; that line is this command's output, so the run still ends with a report. When a suite is found but some required files are missing, report the status the present files support, name the missing files, and recommend `/plan-generate`.
 
 1. If resuming: run the Session Start Protocol (CM-14), including rules from `rules/*.md`.
 2. Load rules (`rules/*.md`) and relevant skills.

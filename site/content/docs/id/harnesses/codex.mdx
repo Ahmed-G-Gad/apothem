@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Adapter harness Apothem untuk Codex (Beta)."
 machineTranslated: true
-sourceHash: "398fde279e7f85b9"
+sourceHash: "d546db16ceb52a6d"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,7 +28,7 @@ ulang sebagai skill Codex.
 skill yang dipanggil pengguna, dan berkas pendukung di bawah
 `~/.config/apothem/{rules,templates}/`. Instalasi juga membuat folder data
 Apothem, secara default `~/.codex/.apothem/`, berisi `contexts/`, `learning/`,
-`memory/`, dan `plans/`.
+dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
 
 **Interpreter hook.** Sebelum menulis apa pun, pemasangan me-resolve interpreter CPython 3.10+. Setiap hook di `hooks.json` menjalankan interpreter tersebut lewat path absolutnya: entri `command` di macOS dan Linux, bukan `python3` mana pun yang pertama ada di PATH tempat Codex berjalan, dan entri `commandWindows` di Windows, bukan peluncur `py -3`. Jalankan ulang `apothem update --harness codex` setelah interpreter dipindahkan atau dihapus. Jika tidak ada CPython 3.10+ yang ditemukan, pemasangan berhenti sebelum menulis berkas apa pun.
 

@@ -2,7 +2,7 @@
 title: "計画ディシプリン — プロジェクトローカルな一時的作業メモリ"
 description: "フロントマタースキーマ、ライフサイクル遷移、ADR への昇格、フックとバリデーターによる強制を用いて、プロジェクトローカルの一時的な作業メモリを .apothem/plans/ で管理します（レガシーの .plans/ ツリーは apothem migrate-workspace でアップグレードされます）。"
 machineTranslated: true
-sourceHash: "54218082c544af87"
+sourceHash: "30ff3e5bf94bc704"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,7 +41,7 @@ sourceHash: "54218082c544af87"
 - **可視性。** このフォルダーは、§6 の正規スニペットに従ってプロジェクトの `.gitignore` に登録されます。ハーネスは、いかなる書き込みの前にも、このエントリの存在を検証しなければなりません。存在しない場合は、一行のヘッダーコメントと本ドキュメントへのリンクを添えて、エントリを追記します。
 - **ファイル名の規約。** `YYYY-MM-DD--<kebab-case-slug>.md`。より大きなワークスペースでは、`.apothem/plans/<area>/YYYY-MM-DD--<slug>.md` の下でサブカテゴリ化します。
   - 例: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`、`.apothem/plans/api/2026-04-30--rate-limit-rollout.md`。
-- **インデックス。** 任意の `.apothem/plans/INDEX.md`（これも gitignore 対象）は、リンクとステータスを集約してもよく、存在する場合は、ハーネスがすべての計画の書き込み時にそれを維持します。
+- **インデックス。** 任意の `.apothem/plans/INDEX.md`（これも gitignore 対象）は、リンクとステータスを集約してもかまいません。これを作成・更新するツールはありません。置く場合は、置いた人が手で更新します。
 - **アーカイブ。** 収束した、または放棄された計画は `.apothem/plans/_archive/` に移動します。明示的な構造化照会による確認なしに削除されることは決してありません。
 - **計画の著作者ヘッダー。** 計画は、著作者ヘッダーの SPDX 行から **免除** されます（[`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) の §Exception List による）。それらは gitignore 対象の一時的なものであり、一時的な作業メモリに永続的な来歴マーカーを適用するのはカテゴリの誤りです。フロントマター（§3）が計画の来歴を担います。
 
@@ -55,16 +55,16 @@ sourceHash: "54218082c544af87"
 ---
 title: <human-readable title>
 project: <git-remote-url-or-canonical-local-path>
-created: <ISO-8601 timestamp>
-updated: <ISO-8601 timestamp>
-status: draft | in-progress | converged | abandoned
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
-supersedes: <prior-plan-relative-path or null>
-promotes-to: <ADR path or null>
+supersedes: [<prior-plan-relative-path>, ...]  # [] when none
+promotes-to: [<ADR path>, ...]  # [] when none
 ---
 ```
 
-計画用の JSON スキーマは [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json) にあります。`/plan` スラッシュコマンド（および `plans-discipline-language` バリデーター）は、すべての書き込み時にこれに対して検証します。
+計画用の JSON スキーマは [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json) にあり、上のフィールドはすべて必須です。`/plan-spec --quick` コマンドは、これに合致するフロントマターを書き込みます。書き込み後に計画ファイルをスキーマと照合するものはありません。計画は gitignore 対象なので、CI のチェックからは見えません。
 
 ---
 
@@ -159,8 +159,8 @@ promotes-to: <ADR path or null>
 2. **ハーネスごとのリポジトリ内指示ファイル** — そのハーネスの指示面に適したフレーミングで、同じ指令をミラーします（§4 *Plans Discipline*）。登録された各ハーネスの面で、同じバリデーターによって検出されます。
 3. **デフォルトの出力スタイル** — 応答が計画の形状を持つ内容（多段階の戦略、分解、設計のウォークスルー、デバッグ日誌）を生み出す場合、スタイルはその成果物をインラインで出力して破棄するのではなく、プロジェクトローカルの `.apothem/plans/` への書き込みへ振り向けます。スタイルは明示的に次のように指示します: *「プロジェクトルートが発見できない場合、どこで計画するかをオペレーターに尋ねる構造化照会で停止する。」*
 4. **すべての委任ワーカープロンプト** — 計画の成果物の宛先として `.apothem/plans/` を指定する *Output Surface* のスタンザと、ハーネスローカルの計画ディレクトリを禁止として指定する *Anti-Pattern* のスタンザを持ちます。
-5. **専用の `/plan` スラッシュコマンド** — スラッグと本文を受け取り、正しいフロントマターを付けて `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` に書き込みます。宛先の `.gitignore` が正しいことを確かめ、ハーネス設定ルートのパスへの書き込みは拒否します。
-6. **`pre-tool-use` フック — `plan-write-guard`** — すべてのファイル書き込みツールの呼び出しをインターセプトします。対象パスが、ハーネスローカルの計画の場所（例: `~/.claude/plans/...` や `~/.codex/.plans/...`）、またはヒューリスティックが計画の形状を持つと判定する他のグローバルなエコシステムのパスに一致する場合、フックは書き込みをブロックし、現在のプロジェクトの `.apothem/plans/` へのリダイレクトを提案する構造化照会を提示します。
+5. **クイック計画コマンド `/plan-spec --quick <slug>`** — §3 のフロントマターを付けて `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` に書き込みます。プロジェクトの `.gitignore` に §6 のスニペットがあることを確かめ、ハーネス設定ルートのパスへの書き込みは拒否します。（`/plan` そのものは計画パイプライン全体を実行します。）
+6. **`pre-tool-use` フック — `plan-write-guard`** — すべてのファイル書き込みツールの呼び出しとシェルコマンドを検査します。対象パスが、ハーネスローカルの計画の場所（例: `~/.claude/plans/...` や `~/.codex/.plans/...`）、またはヒューリスティックが計画の形状を持つと判定する他のグローバルなエコシステムのパスに一致する場合、フックはセッションに注記を加え、現在のプロジェクトの `.apothem/plans/` へのリダイレクトを提案する構造化照会を勧めます。このフックは助言のみで、書き込みを報告するだけで決してブロックしません。ルールは下記の CI バリデーターが強制します。
 7. **CI バリデーター** — `no-global-plans` は、コミットされた計画の作業メモリが公開ツリーに再び現れると、ビルドを失敗させます。`plans-discipline-language` は、正規の指令がいずれかの登録済みハーネスの指示ファイル、またはデフォルトの出力スタイルから抜け落ちると失敗します。バリデーターの正規のターゲットの面（ファイルシステム契約として保持）は、下のフェンスブロックに列挙されています。
 
 ```text

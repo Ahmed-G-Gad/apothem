@@ -164,6 +164,101 @@ class TestShellWriteTargets:
     def test_targets(self, command: str, expected: list[str]) -> None:
         assert ehc.shell_write_targets(command) == expected
 
+    @pytest.mark.parametrize(
+        ("command", "expected"),
+        [
+            # The audit's false positive: a ``>`` and a ``|`` inside a
+            # double-quoted grep pattern that also holds single quotes.
+            (
+                "grep -n \"'<project>/.plans/'\\|plans belong under\" a.md",
+                [],
+            ),
+            ('echo "a > b.md"', []),
+            ("echo 'x | tee y.md'", []),
+            ('echo "it\'s > here.md" > out.md', ["out.md"]),
+            ("echo a\\>b.md", []),
+            ('echo hi >"out file.md"', ['"out file.md"']),
+            ("echo hi >| clobber.md", ["clobber.md"]),
+        ],
+    )
+    def test_quoted_redirects_are_data(self, command: str, expected: list[str]) -> None:
+        assert ehc.shell_write_targets(command) == expected
+
+    @pytest.mark.parametrize(
+        ("command", "expected"),
+        [
+            # A quote inside a comment opens nothing: the next line still runs.
+            (
+                "# don't touch\necho x > ~/.claude/.plans/a.md",
+                ["~/.claude/.plans/a.md"],
+            ),
+            (
+                "ls # what's here\ncp a.md ~/.claude/.plans/a.md",
+                ["~/.claude/.plans/a.md"],
+            ),
+            ("echo hi # > not.md", []),
+            # A ``#`` inside a word starts no comment.
+            ("echo a#b > out.md", ["out.md"]),
+        ],
+    )
+    def test_comments_are_data(self, command: str, expected: list[str]) -> None:
+        assert ehc.shell_write_targets(command) == expected
+
+    @pytest.mark.parametrize(
+        ("command", "expected"),
+        [
+            # A backslash is a path separator: the quoted path still closes.
+            (
+                'echo x > "C:\\tmp\\" ; echo y > ~/.claude/.plans/d.md',
+                ['"C:\\tmp\\"', "~/.claude/.plans/d.md"],
+            ),
+            (
+                'Copy-Item a "C:\\dest\\" ; Set-Content -Path ~/.plans/e.md -Value x',
+                ['"C:\\dest\\"', "~/.plans/e.md"],
+            ),
+            # The backtick escapes a quote.
+            ('Write-Output "a`" > b" ; echo y > out.md', ["out.md"]),
+        ],
+    )
+    def test_powershell_quoting(self, command: str, expected: list[str]) -> None:
+        assert ehc.shell_write_targets(command, powershell=True) == expected
+
+    def test_powershell_tool_reaches_the_plan_guard(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root = _project(tmp_path)
+        target = (tmp_path / "home" / ".plans" / "d.md").as_posix()
+        payload = {
+            "tool_name": "PowerShell",
+            "cwd": str(root),
+            "tool_input": {"command": f'echo x > "C:\\tmp\\" ; echo y > {target}'},
+        }
+        text = _run(monkeypatch, capsys, payload, "pretooluse-bash-plan-guard")
+        assert "redirect-required" in text
+        # Read with POSIX quoting, the quote stays open and the target is garbled.
+        assert f"`{target}`" in text
+
+    def test_quoted_redirect_never_reaches_the_plan_guard(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        root = _project(tmp_path)
+        command = "grep -n \"'<project>/.plans/'\\|plans belong under\" a.md"
+        payload = {"cwd": str(root), "tool_input": {"command": command}}
+        text = _run(
+            monkeypatch,
+            capsys,
+            payload,
+            "pretooluse-bash",
+            "pretooluse-bash-plan-guard",
+        )
+        assert text == ""
+
     def test_reading_the_plans_tree_is_silent(
         self,
         tmp_path: Path,

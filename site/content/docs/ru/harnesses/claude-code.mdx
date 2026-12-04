@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Адаптер окружения Apothem для Claude Code (GA)."
 machineTranslated: true
-sourceHash: "53800500c1c5a02a"
+sourceHash: "14972d2c5a5f5ebc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -37,7 +37,7 @@ Claude Code. Markdown-исполнители, правила, навыки, outp
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) в `~/.claude/`.
 Установка также создаёт каталог данных Apothem, по умолчанию `~/.claude/.apothem/`,
-с `contexts/`, `learning/`, `memory/` и `plans/` внутри.
+с `contexts/`, `learning/` и `memory/` внутри. Планы хранятся только в проекте, в `.apothem/plans/`.
 Файлы команд преобразуются в
 дочерние каталоги навыков. Диспетчер хуков и шлюз соответствия запускаются из
 своих материализованных копий — записи хуков в `settings.json` вызывают

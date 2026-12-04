@@ -16,5 +16,5 @@ No active suite: step 1, then re-read any files referenced in the user's most re
 ## Bindings (§0.j five-direction)
 
 - **Drives →** The post-compaction blind bootstrap: reload memory, the pickup point, and the critical files in order, then verify the latest request against the loaded state.
-- **Established by ↑** The PostCompact registration in `hooks/hooks.json` and the harness settings templates.
+- **Established by ↑** The PostCompact registration on the harnesses that deliver its context: Codex (`harnesses/codex/templates/hooks.json`) and Qwen Code (`harnesses/qwen_code/materializer.py`). Claude Code discards PostCompact output, so `hooks/hooks.json` registers no PostCompact hook; the SessionStart bootstrap injects this text on a `source: compact` start instead.
 - **Cross-bound with ↔** `rules/context-management.md` + `rules/context-management-protocol.md` (the blind-bootstrap procedure this context runs). `hooks/messages/precompact.md` (externalizes what this context restores). `hooks/messages/sessionstart.md` (the same bootstrap at session start).

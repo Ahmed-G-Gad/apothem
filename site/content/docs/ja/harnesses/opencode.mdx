@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode（ベータ版）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "6f315ce6bc84df58"
+sourceHash: "06d77588683321e6"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ apothem install --harness opencode
 ~/.config/opencode/.apothem/support/{rules,templates,hooks}/
 ```
 
-インストールは、Apothem のデータフォルダー（デフォルトでは `~/.config/opencode/.apothem/`）も作成し、その中に `contexts/`、`learning/`、`memory/`、`plans/` を置きます。
+インストールは、Apothem のデータフォルダー（デフォルトでは `~/.config/opencode/.apothem/`）も作成し、その中に `contexts/`、`learning/`、`memory/` を置きます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
 
 これらはデフォルトのパスです。
 `XDG_CONFIG_HOME` が絶対パスのフォルダーに設定されている場合、アダプターは代わりに `$XDG_CONFIG_HOME/opencode/` に書き込みます。これは OpenCode 1 と OpenCode 2 の両方が読み取るフォルダーです。

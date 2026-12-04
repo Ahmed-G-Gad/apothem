@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "53800500c1c5a02a"
+sourceHash: "14972d2c5a5f5ebc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -36,7 +36,7 @@ apothem install --harness claude-code
 サポートサブツリー（`.apothem/support/hooks/`、`.apothem/support/conformity/`、
 `.apothem/support/schemas/`、`.apothem/support/templates/`）。
 インストールでは Apothem のデータフォルダー（デフォルトは `~/.claude/.apothem/`）も作成され、
-その中に `contexts/`、`learning/`、`memory/`、`plans/` が置かれます。
+その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
 コマンドファイルは子スキルディレクトリに変換されます。
 フックディスパッチャーとコンフォーミティゲートは、それぞれのマテリアライズされたコピーから実行されます。`settings.json` のフックエントリは `~/.claude/.apothem/support/hooks/dispatch.py` と `~/.claude/.apothem/support/conformity/gate.py` を絶対パスで呼び出すため、ホスト上にインポート可能な `apothem` パッケージは必要ありません。各エントリーは `-E -s` 付きで Python を起動するため、`PYTHONPATH`、その他の `PYTHON*` 変数、あなたのユーザー site-packages がフックに届くことはありません。
 
