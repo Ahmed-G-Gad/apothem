@@ -2,7 +2,7 @@
 title: "技能"
 description: "存放在 SKILL.md 文件中的可复用、可检测的技术，带有检测信号、流程，以及面向计划套件与生态系统审计的强制执行钩子。"
 machineTranslated: true
-sourceHash: "1da6fb98ea6f21d4"
+sourceHash: "63f7052645103f46"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -46,6 +46,7 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 - **检测信号。** 技能正文以触发该技术的检测信号开头。
 - **流程 + 强制执行。** 技能同时携带要应用的流程，以及闭合循环的强制执行信号。
 - **描述长度。** `description` 最多 1,024 个字符，这是 [Agent Skills](https://agentskills.io/specification) 的限制。更严格的工具会拒绝或截断更长的描述，而 schema 会强制执行该限制。
+- **Apothem 自身的上限。** Apothem 自带的技能、命令和代理将 `description` 控制在 250 个字符以内，因为每个工具都会在每个会话中加载所有描述。仓库检查会强制执行这一点。
 
 ## 生成的技能清单
 

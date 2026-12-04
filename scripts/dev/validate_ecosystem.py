@@ -10,6 +10,7 @@ Checks performed:
 * Every ``version`` field matches semantic-version shape (``MAJOR.MINOR.PATCH``).
 * Every ``updated`` field matches ISO 8601 date shape (``YYYY-MM-DD``).
 * Every ``name`` field uses kebab-case (lowercase + digits + hyphens).
+* Every skill, command and agent ``description`` is at most 250 characters.
 * Delegates hook-specific validation to :func:`validate_hooks.main`.
 
 Exit codes: 0 when no FAIL outcomes occur, 1 otherwise.
@@ -39,7 +40,8 @@ _SRC_DIR: Final[Path] = Path(__file__).resolve().parent.parent.parent / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
-from frontmatter import field_value, has_all_fields  # noqa: E402
+import yaml  # noqa: E402
+from frontmatter import extract_frontmatter, field_value, has_all_fields  # noqa: E402
 from reporter import Reporter  # noqa: E402
 from resolve_root import (  # noqa: E402
     Mode,
@@ -280,6 +282,81 @@ def validate_frontmatter(
             label,
             reporter,
             skip_kebab_for=name_exempt,
+        )
+
+
+# Apothem's own cap on a listed artifact's ``description``. Each tool loads the
+# description of every installed skill, command and agent into each session's
+# skill or agent list, so the cap is about context cost rather than any single
+# tool's hard limit. The tools' own limits, read 2026-12-04, are all looser:
+#
+# * Agent Skills specification (https://agentskills.io/specification): at most
+#   1,024 characters; Codex, Gemini CLI, GitHub Copilot, Kiro and the other
+#   tools that read SKILL.md follow it, and Kiro's skills page states the same
+#   1,024 maximum. ``skill.schema.json`` and ``command.schema.json`` keep 1,024.
+# * Claude Code (https://code.claude.com/docs/en/skills): each listing entry is
+#   cut at 1,536 characters, and the whole listing fits 1% of the context
+#   window; past that it drops descriptions, least-used skills first.
+# * Codex (https://learn.chatgpt.com/docs/build-skills): the first skill list
+#   uses at most 2% of the context window, or 8,000 characters, and shortens
+#   descriptions first.
+# * Gemini CLI loads every enabled skill's name and description at session
+#   start and states no length limit; GitHub Copilot custom agents state none
+#   for the description either.
+#
+# At 250 characters the 85 shipped descriptions come to about 20,000 characters.
+_DESCRIPTION_MAX_CHARS: Final[int] = 250
+
+
+def _description_of(path: Path) -> str | None:
+    """Return the parsed ``description`` of *path*'s frontmatter, or ``None``."""
+    block = extract_frontmatter(path)
+    if block is None:
+        return None
+    try:
+        fields = yaml.safe_load(block)
+    except yaml.YAMLError:
+        return None
+    if not isinstance(fields, dict) or "description" not in fields:
+        return None
+    return str(fields["description"])
+
+
+def validate_description_length(content_root: Path, reporter: Reporter) -> None:
+    """Fail every skill, command or agent description over the 250-character cap.
+
+    Reads ``skills/*/SKILL.md``, ``commands/*.md`` and ``agents/*.md`` under
+    *content_root* (``src/apothem`` in this repository); folder READMEs carry no
+    frontmatter and are skipped. A file whose frontmatter does not parse is left
+    to the frontmatter checks. Fails when no artifact is found, so a wrong
+    content root cannot pass by checking nothing.
+    """
+    paths = (
+        sorted(content_root.glob("skills/*/SKILL.md"))
+        + sorted(content_root.glob("commands/*.md"))
+        + sorted(content_root.glob("agents/*.md"))
+    )
+    checked = 0
+    over = 0
+    for path in paths:
+        description = _description_of(path)
+        if description is None:
+            continue
+        checked += 1
+        if len(description) > _DESCRIPTION_MAX_CHARS:
+            over += 1
+            rel = path.relative_to(content_root).as_posix()
+            reporter.fail(
+                f"Description over {_DESCRIPTION_MAX_CHARS} characters: "
+                f"{rel} ({len(description)})"
+            )
+    if checked == 0:
+        reporter.fail(
+            f"No skill, command or agent description found under {content_root}"
+        )
+    elif over == 0:
+        reporter.ok(
+            f"Descriptions within {_DESCRIPTION_MAX_CHARS} characters: {checked} artifacts"
         )
 
 
@@ -1247,6 +1324,7 @@ def run(
         reporter,
     )
     validate_rule_bind(targets["rules"], root, reporter)
+    validate_description_length(cr, reporter)
     validate_frontmatter(
         targets["commands"],
         _COMMAND_FIELDS,

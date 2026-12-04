@@ -2,7 +2,7 @@
 title: "스킬"
 description: "플랜 스위트와 생태계 감사를 위한 탐지 신호, 절차, 시행 훅을 갖춘, SKILL.md 파일 속 재사용 가능한 탐지형 기법입니다."
 machineTranslated: true
-sourceHash: "1da6fb98ea6f21d4"
+sourceHash: "63f7052645103f46"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -57,6 +57,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 - **설명 길이.** `description`은 최대 1,024자이며, 이는
   [Agent Skills](https://agentskills.io/specification) 한도입니다. 더 엄격한
   도구는 더 긴 설명을 거부하거나 잘라 내며, 스키마가 이 한도를 강제합니다.
+- **Apothem 자체 상한.** Apothem의 스킬, 명령, 에이전트는 `description`을
+  250자 이내로 유지합니다. 각 도구가 모든 설명을 세션마다 불러오기 때문입니다.
+  저장소 검사가 이를 강제합니다.
 
 ## 생성된 스킬 인벤토리
 

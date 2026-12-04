@@ -2,7 +2,7 @@
 title: "スキル"
 description: "SKILL.md ファイルに記述された、再利用可能で検出可能なテクニック。プランスイートとエコシステム監査のための検出シグナル、手順、強制フックを備えます。"
 machineTranslated: true
-sourceHash: "1da6fb98ea6f21d4"
+sourceHash: "63f7052645103f46"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -58,6 +58,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 - **説明の長さ。** `description` は最大 1,024 文字で、これは
   [Agent Skills](https://agentskills.io/specification) の上限です。より厳格なツールは、
   それより長いものを拒否するか切り詰めます。スキーマはこの上限を強制します。
+- **Apothem 独自の上限。** Apothem 自身のスキル、コマンド、エージェントは
+  `description` を 250 文字以内に収めます。各ツールがすべての説明をセッションごとに
+  読み込むためです。リポジトリのチェックがこれを強制します。
 
 ## 生成されたスキルインベントリ
 

@@ -2,7 +2,7 @@
 title: "Skills"
 description: "Técnicas reutilizables y detectables en archivos SKILL.md, con señales de detección, procedimientos y hooks de aplicación para suites de plan y auditorías del ecosistema."
 machineTranslated: true
-sourceHash: "1da6fb98ea6f21d4"
+sourceHash: "63f7052645103f46"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -60,6 +60,10 @@ invocabilidad por el usuario y exige exactamente una de ellas.
   caracteres, el límite de [Agent Skills](https://agentskills.io/specification).
   Las herramientas más estrictas rechazan o recortan una más larga, y el esquema
   impone el límite.
+- **Límite propio de Apothem.** Las skills, los comandos y los agentes de
+  Apothem mantienen `description` en 250 caracteres como máximo, porque cada
+  herramienta carga todas las descripciones en cada sesión. Una comprobación
+  del repositorio lo exige.
 
 ## Inventario de skills generado
 

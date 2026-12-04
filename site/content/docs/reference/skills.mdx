@@ -56,6 +56,9 @@ requires exactly one of them.
 - **Description length.** `description` is at most 1,024 characters, the
   [Agent Skills](https://agentskills.io/specification) limit. Stricter tools
   reject or cut off a longer one, and the schema enforces the limit.
+- **Apothem's own limit.** Apothem's own skills, commands and agents keep
+  `description` to 250 characters, because each tool loads every description
+  into each session. A repository check enforces it.
 
 ## Generated Skill Inventory
 

@@ -2,7 +2,7 @@
 title: "المهارات"
 description: "تقنيات قابلة لإعادة الاستخدام والاكتشاف في ملفات SKILL.md، مع إشارات اكتشاف، وإجراءات، وخطّافات إنفاذ لحِزم الخطط وعمليات تدقيق المنظومة."
 machineTranslated: true
-sourceHash: "1da6fb98ea6f21d4"
+sourceHash: "63f7052645103f46"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -58,6 +58,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 - **طول الوصف.** لا يتجاوز <bdi>`description`</bdi> 1,024 حرفًا، وهو حدّ
   [<bdi>Agent Skills</bdi>](https://agentskills.io/specification). والأدوات الأكثر صرامة
   ترفض الوصف الأطول أو تقتطعه، ويفرض المخطط هذا الحد.
+- **حدّ Apothem الخاص.** تُبقي مهارات Apothem وأوامره ووكلاؤه <bdi>`description`</bdi>
+  في حدود 250 حرفًا، لأن كل أداة تحمّل كل الأوصاف في كل جلسة. ويفرض ذلك فحصٌ
+  في المستودع.
 
 ## جرد المهارات المُولَّد
 
