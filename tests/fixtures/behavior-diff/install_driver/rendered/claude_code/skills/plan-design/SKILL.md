@@ -46,6 +46,8 @@ Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation
 
 ## Sequence Gate
 
+**Suite resolution (runs first).** When `path/to/plan-suite/` is omitted, choose the most recently modified suite under the host project's `<project-root>/.apothem/plans/` directory and state that resolution explicitly. When that directory is missing or holds no suite, the project has no plan yet: emit the single definitive line `No plan suite found under <project-root>/.apothem/plans/ — run /plan-spec (or /plan <mission>) to start one` and stop, without running the scorecard check below. A project with no suite is never sent to a later stage's predecessor.
+
 `/plan-design` is the conditional fifth stage; it MUST NOT run out of order. Before Phase 0, verify the predecessor preconditions on disk:
 
 - A reviewed suite — Review Scorecards recorded in PLAN-NOTES.md under `## Review Scorecards`.
@@ -61,7 +63,7 @@ An explicit `--override` flag bypasses the predecessor-precondition check. When 
 
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
-| `path/to/plan-suite/` | Path | Yes | Root directory of the plan suite. MUST contain PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, `_spec/spec.md`, `phases/`. Review Scorecards in PLAN-NOTES.md required at SHARED+. |
+| `path/to/plan-suite/` | Path | No | Root directory of the plan suite; omit to use the most recently modified suite under `<project-root>/.apothem/plans/` (see the Sequence Gate's suite resolution). MUST contain PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, `_spec/spec.md`, `phases/`. Review Scorecards in PLAN-NOTES.md required at SHARED+. |
 | `--refine-existing` | Flag | No | When the suite's `_inputs/design.md` exists, treat the existing artifact as the starting point and apply iterative refinement; otherwise the run starts fresh and emits the artifact ex nihilo. Useful when an architectural amendment surfaces after initial design ratification. |
 | `--dry-run` | Flag | No | Analyze what would be emitted and report — no files modified. The dry-run output enumerates the seven-axes-of-breadth coverage, the inferred component count, the diagram count, and the open-question count without committing the artifact. |
 

@@ -2,7 +2,7 @@
 title: "Codex"
 description: "محوّل إطار عمل Apothem لـ Codex (تجريبي)."
 machineTranslated: true
-sourceHash: "b294830bded7ff2f"
+sourceHash: "183d005329944c57"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,7 +28,7 @@ apothem install --harness codex
 للمهارات التي يستدعيها المستخدم، وملفات الدعم تحت
 <bdi>`~/.config/apothem/{rules,templates}/`</bdi>. وينشئ التثبيت أيضًا مجلّد بيانات
 <bdi>Apothem</bdi>، وهو <bdi>`~/.codex/.apothem/`</bdi> افتراضيًا، وفيه <bdi>`contexts/`</bdi>، و<bdi>`learning/`</bdi>،
-و<bdi>`memory/`</bdi>، و<bdi>`plans/`</bdi>.
+و<bdi>`memory/`</bdi>. لا توجد الخطط إلا داخل مشروع، تحت <bdi>`.apothem/plans/`</bdi>.
 
 **مُفسِّر الخطّافات.** قبل أن يكتب التثبيت أي شيء، يعثر على مُفسِّر <bdi>CPython 3.10+</bdi>.
 يُشغِّل كل خطّاف في <bdi>`hooks.json`</bdi> ذلك المُفسِّر عبر مساره المطلق: مُدخلات <bdi>`command`</bdi> على <bdi>macOS</bdi> و<bdi>Linux</bdi> بدلًا من أول <bdi>`python3`</bdi> في <bdi>PATH</bdi> الذي يعمل به <bdi>Codex</bdi>، ومُدخلات <bdi>`commandWindows`</bdi> على <bdi>Windows</bdi> بدلًا من المُشغِّل <bdi>`py -3`</bdi>.

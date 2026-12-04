@@ -79,7 +79,10 @@ majority of Bash commands fall into this class.
 - Glob patterns are inspected as literal paths (a redirect target is a
   single file, not a glob expansion site).
 - Statements separated by `;`, `&&`, `||`, `|` or a newline are inspected one
-  by one; heredoc bodies and `#` comments are not read as commands.
+  by one; heredoc bodies and `#` comments are not read as commands. A
+  separator or `>` inside quotes or a comment is data, so a quote in a
+  comment such as `# don't` opens nothing. A PowerShell call escapes with
+  the backtick, so a backslash there is a path separator.
 - `tee` and `touch` write every operand; `cp`, `mv` and `install` write
   their last operand or the `-t` / `--target-directory` directory; the
   PowerShell cmdlets (`Out-File`, `Set-Content`, `Add-Content`, `New-Item`,

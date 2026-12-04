@@ -44,6 +44,13 @@ from apothem.lib.harness_registry import SUPPORTED_PACKAGE_KEYS
 from apothem.lib.learning import LearningSignal, LearningStore
 from apothem.lib.memory import MemoryStore
 
+#: The note recorded when a legacy ``.plans`` tree cannot be moved because the
+#: shared ``plans/`` already holds content.
+_PLANS_BLOCKED_NOTE = (
+    "shared plans/ already populated — legacy .plans left in place; "
+    "merge manually from {legacy_plans}"
+)
+
 #: Marker file written into the backup root so a backup directory is never
 #: mistaken for a live working directory.
 _BACKUP_README = "MIGRATION-BACKUP.txt"
@@ -143,6 +150,25 @@ def detect_legacy_layout(base: Path) -> bool:
     if _legacy_home_dirs(base):
         return True
     return (base / ".plans").is_dir()
+
+
+def has_legacy_data_homes(base: Path) -> bool:
+    """Return ``True`` when *base* holds a per-harness ``.apothem/<harness>/`` home."""
+    return bool(_legacy_home_dirs(base))
+
+
+def legacy_plans_blocked(base: Path) -> bool:
+    """Return ``True`` when a legacy ``.plans`` tree cannot be moved.
+
+    The migration moves ``<base>/.plans`` only into an absent or empty
+    ``<base>/.apothem/plans``; it never merges two plans trees. When both hold
+    content, the legacy tree stays where it is and the operator merges it by
+    hand, so a caller reports that instead of "nothing to migrate".
+    """
+    if not (base / ".plans").is_dir():
+        return False
+    shared_plans = base / _APOTHEM_SUBTREE / _PLANS_CHILD
+    return shared_plans.is_dir() and any(shared_plans.iterdir())
 
 
 def _merge_memory(legacy: MemoryStore, shared: MemoryStore) -> tuple[int, list[str]]:
@@ -293,6 +319,14 @@ def migrate_workspace(
         outcome.notes.append("no legacy layout detected — nothing to migrate")
         return outcome
 
+    plans_blocked = legacy_plans_blocked(base)
+    if plans_blocked:
+        outcome.notes.append(_PLANS_BLOCKED_NOTE.format(legacy_plans=legacy_plans))
+    if not legacy_homes and plans_blocked:
+        # Nothing can be consumed, so nothing is backed up or created: a
+        # re-run must not leave another empty backup folder behind.
+        return outcome
+
     home_write_guard.refuse_real_home_write(
         base / _APOTHEM_SUBTREE, legacy_plans, operation="migrate", tree=True
     )
@@ -338,20 +372,14 @@ def migrate_workspace(
             )
         outcome.migrated = True
 
-    if has_legacy_plans:
-        if shared.plans.exists() and any(shared.plans.iterdir()):
-            outcome.notes.append(
-                "shared plans/ already populated — legacy .plans left in place; "
-                f"merge manually from {legacy_plans}"
-            )
-        else:
-            _backup_tree(legacy_plans, backup_root, "plans")
-            # Remove the empty placeholder so the rename lands cleanly.
-            if shared.plans.exists():
-                shared.plans.rmdir()
-            shutil.move(str(legacy_plans), str(shared.plans))
-            outcome.plans_moved = True
-            outcome.migrated = True
+    if has_legacy_plans and not plans_blocked:
+        _backup_tree(legacy_plans, backup_root, "plans")
+        # Remove the empty placeholder so the rename lands cleanly.
+        if shared.plans.exists():
+            shared.plans.rmdir()
+        shutil.move(str(legacy_plans), str(shared.plans))
+        outcome.plans_moved = True
+        outcome.migrated = True
 
     return outcome
 
@@ -360,5 +388,7 @@ __all__ = [
     "MigrationOutcome",
     "WorkspaceMigrationError",
     "detect_legacy_layout",
+    "has_legacy_data_homes",
+    "legacy_plans_blocked",
     "migrate_workspace",
 ]

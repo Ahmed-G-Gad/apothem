@@ -16,6 +16,7 @@ from apothem.lib.memory import MemoryRecord, MemoryStore
 from apothem.lib.workspace_migration import (
     WorkspaceMigrationError,
     detect_legacy_layout,
+    legacy_plans_blocked,
     migrate_workspace,
 )
 
@@ -270,3 +271,40 @@ def test_migrate_refuses_a_custom_working_directory_name(tmp_path: Path) -> None
     # The message names both the unsupported value and the reason.
     assert ".custom" in str(excinfo.value)
     assert "wrong tree" in str(excinfo.value)
+
+
+def test_blocked_plans_tree_creates_no_backup(tmp_path: Path) -> None:
+    # Arrange: only a legacy .plans tree, and the shared plans/ already holds
+    # a suite, so the legacy tree cannot move.
+    (tmp_path / ".plans" / "legacy-suite").mkdir(parents=True)
+    shared = resolve_shared_data_home(base=tmp_path).ensure()
+    (shared.plans / "existing-suite").mkdir(parents=True)
+
+    # Act: run twice, as an operator re-running the command would.
+    first = migrate_workspace(tmp_path)
+    second = migrate_workspace(tmp_path)
+
+    # Assert: nothing was backed up, because nothing was consumed, and the
+    # repeat run did not pile up empty backup folders.
+    assert first.migrated is False
+    assert first.backup_root is None
+    assert second.backup_root is None
+    assert not (tmp_path / ".apothem" / "backups").exists()
+    assert any("merge manually" in note for note in first.notes)
+
+
+def test_legacy_plans_blocked_reports_the_stuck_tree(tmp_path: Path) -> None:
+    # A legacy tree with an empty shared plans/ can move: not blocked.
+    (tmp_path / ".plans" / "legacy-suite").mkdir(parents=True)
+    assert legacy_plans_blocked(tmp_path) is False
+    resolve_shared_data_home(base=tmp_path).ensure()
+    assert legacy_plans_blocked(tmp_path) is False
+
+    # Once the shared plans/ holds content, the legacy tree is stuck.
+    (tmp_path / ".apothem" / "plans" / "existing-suite").mkdir()
+    assert legacy_plans_blocked(tmp_path) is True
+
+
+def test_legacy_plans_blocked_is_false_without_a_legacy_tree(tmp_path: Path) -> None:
+    (tmp_path / ".apothem" / "plans" / "existing-suite").mkdir(parents=True)
+    assert legacy_plans_blocked(tmp_path) is False

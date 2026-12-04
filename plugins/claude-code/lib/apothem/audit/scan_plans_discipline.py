@@ -4,22 +4,17 @@
 
 Why this scan exists. The harness-agnostic plans discipline forbids any
 agent from writing plan artifacts to a global user-config root in any
-host project — plans belong under ``<project-root>/.plans/``. For the
-Claude Code harness specifically, the user-config root carries an
-unfortunate recursion: the apothem plan-suite itself lives under
-``~/.claude/.plans/`` during authoring, while the discipline being
-installed forbids any agent from writing to that path in any host
-project. The recursion is resolved by gitignoring the suite folder
-once the migration is complete; before that, every directive that
-points an agent at ``~/.claude/.plans/...`` (or any other harness's
-global plans path) as a WRITE target is a discipline violation that
-the refit phases need to remove. Read-references inside the discipline
-documentation (rules, site docs, plan-suite specs) are exempt because they
-describe the discipline itself.
+host project — plans belong under ``<project-root>/.apothem/plans/``. Every
+directive that points an agent at a plans folder in the user home or under a
+harness configuration root (``~/.claude/.plans/``, ``~/.claude/plans/``,
+``~/.claude/.apothem/plans/``, ``~/.apothem/plans/``, ``~/.codex/.plans/``, and
+so on) as a WRITE target is a discipline violation. Read-references inside the
+discipline documentation (rules, site docs, plan-suite specs) are exempt
+because they describe the discipline itself.
 
-What this scan covers per finding. Lines mentioning
-``~/.claude/.plans/``, ``$CLAUDE_PROJECT_DIR/.plans/``, or equivalent
-global-plans path variants in a directive context. The scan flags
+What this scan covers per finding. Lines mentioning one of those paths, spelled
+from ``~``, ``$HOME``, ``${HOME}`` or ``%USERPROFILE%``, or the legacy
+``$CLAUDE_PROJECT_DIR/.plans/`` tree, in a directive context. The scan flags
 write-intent verbs adjacent to the path (``write to``, ``create at``,
 ``store under``, ``save to``, ``emit at``, ``land at``) as HIGH
 severity; bare references without write intent are flagged at MEDIUM
@@ -54,10 +49,16 @@ from _scan_lib import (
     read_text_safely,
 )
 
-# Path patterns that indicate a reference to the user-scope plans dir.
+# Path patterns that indicate a reference to a user-scope plans dir: from the
+# user home, an optional harness root (``.claude``, ``.codex``, ...) and then a
+# ``.plans`` or ``.apothem/plans`` folder, or a harness root's bare ``plans``
+# folder; plus the legacy ``$CLAUDE_PROJECT_DIR/.plans/`` tree.
+_HOME_PREFIX: Final[str] = r"(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%)[\\/]"
+_SEP: Final[str] = r"[\\/]"
 _PLANS_PATH_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:~/\.claude/\.plans/|\$HOME/\.claude/\.plans/|\$CLAUDE_PROJECT_DIR/\.plans/"
-    r"|%USERPROFILE%[\\/]\.claude[\\/]\.plans[\\/])",
+    rf"(?:{_HOME_PREFIX}(?:\.[\w-]+{_SEP})?(?:\.plans|\.apothem{_SEP}plans){_SEP}"
+    rf"|{_HOME_PREFIX}\.[\w-]+{_SEP}plans{_SEP}"
+    r"|\$CLAUDE_PROJECT_DIR/\.plans/)",
     re.IGNORECASE,
 )
 
@@ -120,7 +121,7 @@ def _scan_file(rel: str, content: str) -> list[Hit]:
                 remediation=(
                     "Replace the user-scope plans path with a"
                     " host-project-relative path (e.g.,"
-                    " '<project>/.plans/'); the discipline forbids the"
+                    " '<project-root>/.apothem/plans/'); the discipline forbids the"
                     " ecosystem from emitting plan artifacts under the"
                     " user-config root."
                 ),

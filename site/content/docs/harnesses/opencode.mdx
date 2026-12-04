@@ -31,8 +31,9 @@ files, and normalizes Apothem helper definitions as OpenCode subhelpers.
 ```
 
 The install also creates the Apothem data folder,
-`~/.config/opencode/.apothem/` by default, with `contexts/`, `learning/`,
-`memory/` and `plans/` in it.
+`~/.config/opencode/.apothem/` by default, with `contexts/`, `learning/`
+and `memory/` in it.
+Plans live only in a project, under `.apothem/plans/`.
 
 These are the default paths. When `XDG_CONFIG_HOME` is set to an absolute
 folder, the adapter writes to `$XDG_CONFIG_HOME/opencode/` instead, the folder

@@ -46,6 +46,33 @@ class TestPlansPathRegex:
         assert spd._PLANS_PATH_RE.search("the project-local .plans/ directory") is None
         assert spd._PLANS_PATH_RE.search("/var/lib/plans/data") is None
 
+    def test_current_global_plans_forms_match(self) -> None:
+        # The shared working directory and every harness root count too.
+        for ref in (
+            "see ~/.claude/.apothem/plans/suite/PHASE.md",
+            "under ~/.apothem/plans/suite",
+            "at ~/.codex/.plans/notes.md",
+            "at ~/.claude/plans/notes.md",
+            "under $HOME/.gemini/.apothem/plans/x",
+            r"to %USERPROFILE%\.apothem\plans\suite",
+        ):
+            assert spd._PLANS_PATH_RE.search(ref), ref
+
+    def test_project_local_canonical_tree_does_not_match(self) -> None:
+        assert spd._PLANS_PATH_RE.search("<project-root>/.apothem/plans/x") is None
+        assert spd._PLANS_PATH_RE.search("~/.config/apothem/profile.yaml") is None
+
+
+class TestRemediation:
+    """The fix text points at the canonical project-local plans tree."""
+
+    def test_remediation_names_the_canonical_tree(self) -> None:
+        hits = spd._scan_file("rules/x.md", "write plans to ~/.apothem/plans/x\n")
+        assert hits
+        assert "<project-root>/.apothem/plans/" in hits[0].remediation
+        assert "/.plans/'" not in hits[0].remediation
+        assert "<project-root>/.plans/" not in (spd.__doc__ or "")
+
 
 class TestWriteIntentRegex:
     """Detecting write intent in prose.

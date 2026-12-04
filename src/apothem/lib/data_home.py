@@ -76,13 +76,20 @@ class DataHome:
             learning=root / "learning",
         )
 
-    def ensure(self) -> DataHome:
+    def ensure(self, *, plans: bool = True) -> DataHome:
         """Create the data-home directory tree if absent and return self.
 
         Creating an existing tree is a no-op, so the call is idempotent and
         never disturbs records already written under any of the surfaces. The
         ``plans`` child is included so the shared working directory carries its
         plan-suite home alongside the data stores.
+
+        Args:
+            plans: Create the ``plans`` child too. Pass ``False`` for a data
+                home that is not in a project (under a harness configuration
+                folder or the user home): plans live only in a project, so a
+                plans folder there is the global location the plans
+                discipline forbids.
 
         Returns:
             This :class:`DataHome`, for call chaining.
@@ -101,7 +108,7 @@ class DataHome:
         )
         for directory in (
             self.root,
-            self.plans,
+            *((self.plans,) if plans else ()),
             self.memory,
             self.contexts,
             self.learning,
