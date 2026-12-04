@@ -69,6 +69,9 @@ def test_anchor_docs_and_nested_reads_are_probed() -> None:
     assert ceilings["packages/core/README.md"] == _MOD.MAX_PATH_LOADED_BYTES
     assert ceilings["CLAUDE.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
     assert ceilings["AGENTS.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    assert (
+        ceilings[".github/copilot-instructions.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    )
     assert ceilings["docs/guide.md"] == _MOD.MAX_DOCS_PATH_LOADED_BYTES
 
 
@@ -130,21 +133,45 @@ def test_a_single_file_never_trips_the_probe_ceiling(
 def test_an_anchor_read_is_held_to_its_own_ceiling(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # About 80 KB each: over the ordinary-file ceiling together, under the
-    # anchor ceiling with two, over it with five.
-    for name in ("a.md", "b.md"):
-        (tmp_path / name).write_text(_scoped("**/AGENTS.md", 400, 200), "utf-8")
+    # About 20 KB: under the anchor ceiling with one rule. Two are over the
+    # anchor ceiling while still under the ordinary-file ceiling, so an anchor
+    # read is held to its own, lower ceiling.
+    (tmp_path / "a.md").write_text(_scoped("**/AGENTS.md", 100, 200), "utf-8")
     code, payload = _run(tmp_path, capsys)
     entry = payload["path-loaded"]["AGENTS.md"]
-    assert _MOD.MAX_PATH_LOADED_BYTES < entry["bytes"] < entry["ceiling"]
+    assert 0 < entry["bytes"] < entry["ceiling"]
     assert code == _MOD.EXIT_PASS
-    for name in ("c.md", "d.md", "e.md"):
-        (tmp_path / name).write_text(_scoped("**/AGENTS.md", 400, 200), "utf-8")
+    (tmp_path / "b.md").write_text(_scoped("**/AGENTS.md", 100, 200), "utf-8")
     code, payload = _run(tmp_path, capsys)
-    assert payload["path-loaded"]["AGENTS.md"]["bytes"] > (
-        _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
-    )
+    loaded = payload["path-loaded"]["AGENTS.md"]["bytes"]
+    assert _MOD.MAX_ANCHOR_PATH_LOADED_BYTES < loaded < _MOD.MAX_PATH_LOADED_BYTES
     assert code == _MOD.EXIT_FAIL
+
+
+def test_anchor_reads_load_only_instruction_file_rules() -> None:
+    # The general authoring rules reach CLAUDE.md, AGENTS.md and the Copilot
+    # instruction file through the rule index; only the rules that govern an
+    # instruction file match them.
+    allowed = {
+        "CLAUDE.md": {
+            "host-discovery",
+            "host-discovery-manifests",
+            "propagation",
+            "surgical-manipulation",
+        },
+        "AGENTS.md": {"agents-md-convention", "propagation", "surgical-manipulation"},
+        ".github/copilot-instructions.md": {"propagation", "surgical-manipulation"},
+    }
+    for probe, names in allowed.items():
+        matched = set()
+        for rule in sorted(_RULES_DIR.glob("*.md")):
+            frontmatter, _ = _MOD.parse_frontmatter(rule.read_text(encoding="utf-8"))
+            if _MOD.is_always_on(frontmatter):
+                continue
+            globs = _MOD.path_globs(frontmatter)
+            if globs and _MOD.glob_matches(globs, probe):
+                matched.add(rule.stem)
+        assert matched == names, probe
 
 
 def test_glob_matching_follows_gitignore_semantics() -> None:

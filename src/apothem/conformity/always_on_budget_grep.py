@@ -125,7 +125,7 @@ COUNT_UNIT: Final[str] = "whitespace-separated words"
 # ``## Bindings`` section included. The ``claude_code``, ``opencode`` and
 # ``antigravity`` adapters write each rule without that section and load less.
 # The always-on set is the four core rules plus the rule index: 27,911 B of
-# core text plus a 3,686 B index (31,597 B, measured 2026-12-04), with
+# core text plus a 3,874 B index (31,785 B, measured 2026-12-04), with
 # headroom for one revision of either. Raising a ceiling is a decision, not a drift fix (see
 # rules/token-budget-discipline.md, "Aggregate Ceiling").
 MAX_ALWAYS_ON_LOADED_BYTES: Final[int] = 40_250
@@ -139,10 +139,12 @@ INDEX_RULE_STEM: Final[str] = "apothem-rule-index"
 # rules it matches are summed (loaded bytes, as above) and held to the ceiling
 # of its class. Figures measured 2026-12-04.
 #
-# Ordinary files. A README inside a source tree is the heaviest: 107,602 B over
+# Ordinary files. A README inside a source tree is the heaviest: 108,062 B over
 # 14 rules (the 13 that name README files plus clean-architecture-layers); the
-# root README.md loads 95,939 B. A new rule that matches every Markdown or
-# source file trips this ceiling.
+# root README.md loads 96,399 B. clean-architecture-layers matches the whole
+# source tree because a glob list cannot name every source-file type; the
+# 11,663 B it adds to such a README fits under this ceiling. A new rule that
+# matches every Markdown or source file trips this ceiling.
 FILE_PROBE_PATHS: Final[tuple[str, ...]] = (
     "README.md",
     "CHANGELOG.md",
@@ -155,19 +157,29 @@ FILE_PROBE_PATHS: Final[tuple[str, ...]] = (
     "packages/core/README.md",
 )
 MAX_PATH_LOADED_BYTES: Final[int] = 115_000
-# Instruction anchors. A CLAUDE.md read loads 34 rules (298,063 B) and an
-# AGENTS.md read 30 (250,705 B), most of them rules for authoring instruction
-# files. This ceiling holds that cost where it is; narrowing those rules is a
-# separate decision.
-ANCHOR_PROBE_PATHS: Final[tuple[str, ...]] = ("CLAUDE.md", "AGENTS.md")
-MAX_ANCHOR_PATH_LOADED_BYTES: Final[int] = 320_000
-# Documentation pages: 152,906 B for docs/guide.md and 168,067 B for a page
-# under site/content/docs/. Held where it is, as for the anchors.
+# Instruction anchors. Only the rules that govern an instruction file load on
+# one: a CLAUDE.md read loads 4 rules (30,316 B: host-discovery and its
+# companion, propagation, surgical-manipulation) and an AGENTS.md read 3
+# (24,117 B: agents-md-convention, propagation, surgical-manipulation). A
+# .github/copilot-instructions.md read loads 2 (12,352 B: propagation,
+# surgical-manipulation); the rules that govern other .github files name
+# those files, not the whole folder. The general authoring rules reach these
+# files through the rule index instead. The ceiling is the largest read plus
+# about 5%.
+ANCHOR_PROBE_PATHS: Final[tuple[str, ...]] = (
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".github/copilot-instructions.md",
+)
+MAX_ANCHOR_PATH_LOADED_BYTES: Final[int] = 32_000
+# Documentation pages: 124,786 B over 17 rules for docs/guide.md and
+# 139,947 B over 20 rules for a page under site/content/docs/, each a rule that
+# governs writing a docs page. The ceiling is the larger read plus about 5%.
 DOCS_PROBE_PATHS: Final[tuple[str, ...]] = (
     "docs/guide.md",
     "site/content/docs/guide.mdx",
 )
-MAX_DOCS_PATH_LOADED_BYTES: Final[int] = 180_000
+MAX_DOCS_PATH_LOADED_BYTES: Final[int] = 147_000
 PROBE_PATHS: Final[tuple[str, ...]] = (
     FILE_PROBE_PATHS + ANCHOR_PROBE_PATHS + DOCS_PROBE_PATHS
 )

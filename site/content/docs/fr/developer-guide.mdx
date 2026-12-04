@@ -2,7 +2,7 @@
 title: "Contribuer à Apothem — Guide du développeur"
 description: "Maintenir et étendre l'écosystème Apothem en rédigeant des règles, des commandes, des auxiliaires, des skills et des hooks à l'aide de schémas canoniques, d'exigences de frontmatter et de procédures de validation."
 machineTranslated: true
-sourceHash: "cb3549df25cb5b7f"
+sourceHash: "9f582398ffce43e2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -1012,10 +1012,11 @@ Le rapport porte aussi `path-loaded` : pour treize lectures courantes, comme
 octets des règles filtrées par chemin que charge chaque lecture et le plafond
 qui s'y applique. Pointée sur le répertoire des règles livrées, la vérification
 échoue lorsqu'une lecture charge plus que son plafond. Les fichiers ordinaires
-partagent un plafond (`path-loaded-ceiling-bytes`). Les lectures de
-`CLAUDE.md`, d'`AGENTS.md` et des pages de documentation ont des plafonds plus
-élevés, fixés juste au-dessus de ce qu'elles chargent aujourd'hui : ces lectures
-ne peuvent pas grossir, mais cette vérification ne les réduit pas.
+partagent un plafond (`path-loaded-ceiling-bytes`). Les lectures de `CLAUDE.md`
+et d'`AGENTS.md` ont un plafond plus bas, car seules les règles des fichiers
+d'instructions s'y chargent, et les pages de documentation un plafond plus
+élevé. Chaque plafond se situe environ 5 % au-dessus de ce que ce type de
+lecture charge aujourd'hui.
 
 ## Audit de l'écosystème : exécuter la validation
 

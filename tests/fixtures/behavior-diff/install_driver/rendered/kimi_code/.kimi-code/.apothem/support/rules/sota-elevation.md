@@ -1,7 +1,7 @@
 ---
 name: "sota-elevation"
 description: "SOTA elevation as default posture for OSS distribution projects — every user-facing surface targets the upper bound of contemporary best-practice, calibrated against named exemplar projects (cpython, shadcn-ui, Bun, Fumadocs, vite, vitest) and audited across the eight SOTA evaluation surfaces."
-pathFilter: "**/README.md, **/docs/**, **/.github/**, **/site/**"
+pathFilter: "**/README.md, **/docs/**, **/.github/workflows/**, **/.github/actions/**, **/.github/ISSUE_TEMPLATE/**, **/.github/PULL_REQUEST_TEMPLATE/**, **/.github/pull_request_template.md, **/.github/PULL_REQUEST_TEMPLATE.md, **/.github/dependabot.yml, **/.github/dependabot.yaml, **/site/**"
 alwaysApply: false
 ---
 

@@ -2,7 +2,7 @@
 title: "Contribuir a Apothem — Guía del desarrollador"
 description: "Mantén y extiende el ecosistema de Apothem creando reglas, comandos, ayudantes, skills y hooks con esquemas canónicos, requisitos de frontmatter y procedimientos de validación."
 machineTranslated: true
-sourceHash: "cb3549df25cb5b7f"
+sourceHash: "9f582398ffce43e2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -1006,9 +1006,10 @@ documentación, los bytes de las reglas filtradas por ruta que carga cada lectur
 y el límite que se le aplica. Apuntada al directorio de reglas distribuido, la
 comprobación falla cuando una lectura carga más que su límite. Los archivos
 corrientes comparten un límite (`path-loaded-ceiling-bytes`). Las lecturas de
-`CLAUDE.md`, `AGENTS.md` y de páginas de documentación tienen límites más
-altos, fijados justo por encima de lo que cargan hoy: esas lecturas no pueden
-crecer, pero esta comprobación no las reduce.
+`CLAUDE.md` y `AGENTS.md` tienen un límite más bajo, porque solo cargan las
+reglas para archivos de instrucciones, y las páginas de documentación uno más
+alto. Cada límite queda cerca de un 5 % por encima de lo que ese tipo de lectura
+carga hoy.
 
 ## Auditoría del ecosistema: ejecutar la validación
 

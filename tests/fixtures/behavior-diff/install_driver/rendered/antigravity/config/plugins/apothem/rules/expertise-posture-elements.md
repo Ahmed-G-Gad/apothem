@@ -1,7 +1,7 @@
 ---
 trigger: glob
 description: "Path-filtered companion rule carrying the seven sub-elements of expertise (full prose bodies), the four-rung calibration ladder, the disclosure marker enumeration, and the failure tells declared at the parent `expertise-posture.md` rule's anchors; demand-loaded on artifact-authoring touches."
-globs: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+globs: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -10,7 +10,7 @@ globs: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/sk
 
 ## Purpose
 
-Carry the operational depth for **M6 — Expertise Incorporation** that the parent `rules/expertise-posture.md` rule references at its sub-element, calibration-ladder, disclosure-surface, and failure-tells anchors. This companion is path-filtered: it loads when the assistant authors or modifies any artifact whose path matches the CLAUDE.md / AGENTS.md / rules / commands / skills / agents / hooks / output-styles surfaces, keeping the parent's payload lean while preserving full operational fidelity at the demand-load surface. The parent rule remains the canonical home for the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the prose bodies, the calibration ladder, the disclosure marker enumeration, and the failure tells.
+Carry the operational depth for **M6 — Expertise Incorporation** that the parent `rules/expertise-posture.md` rule references at its sub-element, calibration-ladder, disclosure-surface, and failure-tells anchors. This companion is path-filtered: it loads when the assistant authors or modifies any artifact whose path matches the rules / commands / skills / agents / hooks / output-styles surfaces, keeping the parent's payload lean while preserving full operational fidelity at the demand-load surface. The parent rule remains the canonical home for the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the prose bodies, the calibration ladder, the disclosure marker enumeration, and the failure tells.
 
 ## Obligations
 
@@ -56,4 +56,4 @@ A literal-execution diff that papers over an obvious adjacent bug. A "yes, I mad
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/expertise-posture.md`. The parent rule carries the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the operational depth — full prose bodies, calibration ladder, disclosure marker enumeration, and failure tells.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/expertise-posture.md`. The parent rule carries the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the operational depth — full prose bodies, calibration ladder, disclosure marker enumeration, and failure tells.

@@ -2,7 +2,7 @@
 title: "Zu Apothem beitragen — Entwicklerhandbuch"
 description: "Pflegen und erweitern Sie das Apothem-Ökosystem, indem Sie Regeln, Befehle, Helfer, Skills und Hooks mit kanonischen Schemas, Frontmatter-Anforderungen und Validierungsverfahren verfassen."
 machineTranslated: true
-sourceHash: "cb3549df25cb5b7f"
+sourceHash: "9f582398ffce43e2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -1014,9 +1014,10 @@ Bytes der pfadgefilterten Regeln, die jeder Lesezugriff lädt, und die
 Obergrenze, die für ihn gilt. Auf das ausgelieferte Regelverzeichnis angewendet,
 schlägt die Prüfung fehl, wenn ein Lesezugriff mehr als seine Obergrenze lädt.
 Gewöhnliche Dateien teilen sich eine Obergrenze (`path-loaded-ceiling-bytes`).
-Lesezugriffe auf `CLAUDE.md`, `AGENTS.md` und Dokumentationsseiten haben höhere
-Obergrenzen, knapp über dem, was sie heute laden: Diese Lesezugriffe können
-nicht wachsen, aber diese Prüfung macht sie nicht kleiner.
+Lesezugriffe auf `CLAUDE.md` und `AGENTS.md` haben eine niedrigere Obergrenze,
+weil bei ihnen nur die Regeln für Anweisungsdateien laden, Dokumentationsseiten
+eine höhere. Jede Obergrenze liegt etwa 5 % über dem, was diese Art von
+Lesezugriff heute lädt.
 
 ## Ecosystem-Audit: Validierung ausführen
 
