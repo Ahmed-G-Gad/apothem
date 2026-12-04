@@ -223,6 +223,53 @@ class TestShellWriteTargets:
     def test_powershell_quoting(self, command: str, expected: list[str]) -> None:
         assert ehc.shell_write_targets(command, powershell=True) == expected
 
+    @pytest.mark.parametrize(
+        ("command", "expected"),
+        [
+            # A block comment is data, on one line or across several.
+            ("Write-Output x <# > a.md #> > out.md", ["out.md"]),
+            (
+                "<#\nSet-Content -Path ~/.plans/a.md -Value x\necho y > b.md\n#>\n"
+                "echo z > out.md",
+                ["out.md"],
+            ),
+            # A here-string is data, single- or double-quoted.
+            (
+                "$t = @'\necho x > ~/.plans/a.md\nit's > b.md\n'@\n"
+                "Set-Content -Path out.md -Value $t",
+                ["out.md"],
+            ),
+            (
+                '$t = @"\nCopy-Item a ~/.plans/b.md\n"quoted" > c.md\n"@\n'
+                "$t | Out-File -FilePath out.md",
+                ["out.md"],
+            ),
+            # A real redirect right after the closing delimiter still counts.
+            ("@'\nx > a.md\n'@ > ~/.plans/c.md", ["~/.plans/c.md"]),
+            ("<# note #> echo x > ~/.plans/d.md", ["~/.plans/d.md"]),
+            # A closing delimiter that does not start a line closes nothing.
+            ("@'\n x '@ > a.md\n'@ > out.md", ["out.md"]),
+            # ``<#`` or ``@'`` inside a quoted string or a line comment opens
+            # nothing.
+            ('Write-Output "<# not a comment" > out.md', ["out.md"]),
+            ("Write-Output '@'\necho x > out.md", ["out.md"]),
+            ("# see <# here\necho x > out.md", ["out.md"]),
+            # An unterminated construct holds the rest of the command.
+            ("echo x <# open\necho y > a.md", []),
+            ("$t = @'\necho y > a.md\nSet-Content -Path b.md -Value x", []),
+            ('echo x > out.md ; $t = @"\necho y > a.md', ["out.md"]),
+        ],
+    )
+    def test_powershell_blocks_are_data(
+        self, command: str, expected: list[str]
+    ) -> None:
+        assert ehc.shell_write_targets(command, powershell=True) == expected
+
+    def test_bash_keeps_its_own_reading(self) -> None:
+        # ``<#`` is not a block comment in a POSIX shell: ``#`` starts a word,
+        # so the rest of the line is a comment and the next line still runs.
+        assert ehc.shell_write_targets("cat <# x #> a.md\necho y > b.md") == ["b.md"]
+
     def test_powershell_tool_reaches_the_plan_guard(
         self,
         tmp_path: Path,
@@ -880,6 +927,8 @@ class TestReviewRegressions:
         started = time.perf_counter()
         ehc._git_write_findings("git commit -m '" + long_line + "'")
         ehc.shell_write_targets(many_tokens)
+        ehc.shell_write_targets("<# @' " * 20_000, powershell=True)
+        ehc.shell_write_targets("@'\n" + "'@ x\n" * 20_000, powershell=True)
         ehc._eval_primitives(yaml_calls)
         assert time.perf_counter() - started < 2.0
 

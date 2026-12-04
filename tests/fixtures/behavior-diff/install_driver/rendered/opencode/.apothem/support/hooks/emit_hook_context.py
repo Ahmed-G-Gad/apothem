@@ -1074,6 +1074,77 @@ def _mask_quoted(text: str, *, powershell: bool = False) -> str:
     return "".join(out)
 
 
+#: A PowerShell here-string opener: ``@'`` or ``@"`` with nothing after it on
+#: its line but blanks.
+_PS_HERE_OPEN_RE: Final[re.Pattern[str]] = re.compile(r"@(['\"])[ \t]*\r?\n")
+
+
+def _ps_block_end(text: str, index: int) -> tuple[int, str] | None:
+    """The end of a block comment or here-string that opens at *index*.
+
+    Returns ``(end, replacement)`` or ``None`` when no block opens there. A
+    block comment ``<# ... #>`` becomes a blank; a here-string ``@' ... '@`` or
+    ``@" ... "@`` (its closing delimiter starts a line) becomes the empty
+    string ``''``. A construct never closed holds the rest of *text*.
+    """
+    if text.startswith("<#", index):
+        stop = text.find("#>", index + 2)
+        return (len(text) if stop < 0 else stop + 2), " "
+    opener = _PS_HERE_OPEN_RE.match(text, index)
+    if opener is None:
+        return None
+    stop = text.find("\n" + opener.group(1) + "@", opener.end() - 1)
+    return (len(text) if stop < 0 else stop + 3), "''"
+
+
+def _strip_powershell_blocks(text: str) -> str:
+    """*text* with every PowerShell block comment and here-string replaced.
+
+    Their text is data: a ``>`` or a cmdlet name inside one is not a write, and
+    a newline inside one ends no statement. Quoted strings and ``#`` line
+    comments are skipped as they are read, so a ``<#`` or ``@'`` inside them
+    opens nothing. Each jump uses ``str.find``, so the scan stays linear.
+    """
+    if "<#" not in text and "@" not in text:
+        return text
+    out: list[str] = []
+    start = index = 0
+    end = len(text)
+    while index < end:
+        char = text[index]
+        if char == "`":
+            index += 2
+        elif char == "'":
+            stop = text.find("'", index + 1)
+            index = end if stop < 0 else stop + 1
+        elif char == '"':
+            index = _ps_double_quote_end(text, index + 1)
+        elif char == "#" and (index == 0 or text[index - 1] in _COMMENT_LEADERS):
+            stop = text.find("\n", index)
+            index = end if stop < 0 else stop
+        elif (block := _ps_block_end(text, index)) is not None:
+            out.append(text[start:index] + block[1])
+            start = index = block[0]
+        else:
+            index += 1
+    out.append(text[start:])
+    return "".join(out)
+
+
+def _ps_double_quote_end(text: str, index: int) -> int:
+    """The index just past the ``"`` that closes a string body at *index*."""
+    end = len(text)
+    while index < end:
+        char = text[index]
+        if char == "`":
+            index += 2
+            continue
+        if char == '"':
+            return index + 1
+        index += 1
+    return end
+
+
 def _unquoted_statements(text: str, *, powershell: bool = False) -> list[str]:
     """Split *text* at the statement separators that stand outside quotes."""
     pieces: list[str] = []
@@ -1101,7 +1172,8 @@ def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     (``>``, ``>>``, ``2>``, ``&>``, ``>|``), ``tee`` and ``touch`` (every
     operand), the destination of ``cp`` / ``mv`` / ``install`` (``-t`` aware),
     and the PowerShell write cmdlets by parameter or position. Heredoc bodies
-    and comments are not inspected, null devices are dropped, and at most
+    and comments (PowerShell block comments and here-strings included) are
+    not inspected, null devices are dropped, and at most
     ``_MAX_SHELL_TARGETS`` distinct targets are returned. A ``>``, ``|`` or
     ``;`` inside single or double quotes (a search pattern, a message) or in a
     ``#`` comment is data, never a redirect or a statement break. Set
@@ -1110,6 +1182,8 @@ def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     path that ends in one still closes its quote.
     """
     targets: list[str] = []
+    if powershell:
+        command = _strip_powershell_blocks(command)
     statements = _unquoted_statements(
         _strip_heredoc_bodies(command), powershell=powershell
     )

@@ -214,6 +214,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   after it, and a PowerShell command is read with PowerShell's quoting, where
   a backslash is a path separator.
 
+- **The shell plan check reads PowerShell block comments and here-strings as
+  data.** In a PowerShell command, text inside a `<# ... #>` block comment or
+  a `@' ... '@` or `@" ... "@` here-string could be taken for a redirect or a
+  write, and its lines for separate commands, so a note or a string value could
+  be reported as a write to a plans folder. That text is now data, a redirect
+  after the closing delimiter still counts, and a block comment or here-string
+  that is never closed holds the rest of the command.
+
 - **The plan commands, rules and messages match what the code does.**
   `/plan-spec --quick` and `/research-spec --quick` write every frontmatter
   field the plan schema requires, and `/plan-spec --quick` adds the
