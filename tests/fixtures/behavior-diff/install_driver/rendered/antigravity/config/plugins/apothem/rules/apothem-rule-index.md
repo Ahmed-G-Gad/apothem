@@ -24,6 +24,7 @@ A step that cites a rule as its procedure (`per rules/<name>.md`) MUST have that
 - **Asking the user, or closing a turn.** `interactive-questions`, `option-annotation`, `recommend-next-step`, `determinism`.
 - **Planning or executing phases.** `planning-techniques`, `agile-sprints`, `canonical-layout`.
 - **Spawning agents, or touching a harness adapter.** `agent-orchestration`, `multi-agent-workflow`, `agent-capability-discipline`, `harness-adapter-shape`.
+- **Editing CLAUDE.md, AGENTS.md or another instruction file.** `agents-md-convention`, `host-discovery`, `clean-room-generation`, `definitiveness`, `pre-emission-gate`, `plain-language`.
 - **Editing docs, README, AGENTS.md, site, or other public surfaces.** `living-docs`, `agents-md-convention`, `freshness-facade`, `plain-language`, `dynamism`, `sota-elevation`, `i18n-discipline`.
 - **Citing a claim, or choosing a source.** `authoritative-referencing`, `source-accessibility`.
 - **Writing memory, or editing the rule corpus.** `auto-memory`, `persistent-conventions-vigilance`, `bidirectional-binding`, `token-budget-discipline`.

@@ -161,6 +161,8 @@ def test_anchor_reads_load_only_instruction_file_rules() -> None:
         matched = set()
         for rule in sorted(_RULES_DIR.glob("*.md")):
             frontmatter, _ = _MOD.parse_frontmatter(rule.read_text(encoding="utf-8"))
+            if _MOD.is_always_on(frontmatter):
+                continue
             globs = _MOD.path_globs(frontmatter)
             if globs and _MOD.glob_matches(globs, probe):
                 matched.add(rule.stem)

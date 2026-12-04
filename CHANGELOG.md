@@ -86,13 +86,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **Reading `CLAUDE.md`, `AGENTS.md` or a docs page loads far fewer rules.**
   Most of the 34 rules that loaded on a `CLAUDE.md` read apply to any writing,
   not to instruction files: `clean-room-generation`, `definitiveness`,
-  `pre-emission-gate` and 27 others. `bidirectional-binding` and
-  `authority-inquiry-categories` also loaded on every documentation page.
-  These rules now load on the rule, command, skill and agent files they cover,
-  and the rule index still points to them everywhere else. Reading `CLAUDE.md`
-  now loads 4 rules (about 30 KB) instead of 34 (about 300 KB), and
-  `AGENTS.md` 3 instead of 30. A documentation page loads about 125 KB instead
-  of 153 KB, and a page of the docs site about 140 KB instead of 168 KB. The
+  `pre-emission-gate` and 24 others. Three more that are not writing rules
+  loaded there too: `bidirectional-binding`, `visual-leverage` and
+  `authority-inquiry-categories`, and the first and last of these also loaded
+  on every documentation page. These rules now load on the rule, command,
+  skill, agent, hook and output-style files they cover. The rule index still
+  points to them everywhere else, and a new index entry names the rules for
+  editing an instruction file. Reading `CLAUDE.md` now loads 4 rules (about
+  30 KB) instead of 34 (about 300 KB), and `AGENTS.md` 3 instead of 30. A page
+  under `docs/` loads about 125 KB instead of 153 KB, and a page of the docs
+  site about 140 KB instead of 168 KB. The
   check's ceilings for those reads drop to 32,000 and 147,000 bytes.
 
 - **The docs say what skill tool lists and user-only skills do in more tools.**

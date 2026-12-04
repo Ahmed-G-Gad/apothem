@@ -125,7 +125,7 @@ COUNT_UNIT: Final[str] = "whitespace-separated words"
 # ``## Bindings`` section included. The ``claude_code``, ``opencode`` and
 # ``antigravity`` adapters write each rule without that section and load less.
 # The always-on set is the four core rules plus the rule index: 27,911 B of
-# core text plus a 3,686 B index (31,597 B, measured 2026-12-04), with
+# core text plus a 3,874 B index (31,785 B, measured 2026-12-04), with
 # headroom for one revision of either. Raising a ceiling is a decision, not a drift fix (see
 # rules/token-budget-discipline.md, "Aggregate Ceiling").
 MAX_ALWAYS_ON_LOADED_BYTES: Final[int] = 40_250
