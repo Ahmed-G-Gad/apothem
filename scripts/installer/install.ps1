@@ -1631,10 +1631,13 @@ function Lock-ApothemHome {
             try { $LkPid = ([System.IO.File]::ReadAllText((Join-Path $LkItem.FullName 'pid'))).Trim() } catch { $LkPid = '' }
             if ($LkPid -notmatch '^[0-9]+$') {
                 # A POSIX run that has just made the lock folder writes
-                # its process ID a moment later; look again before
-                # calling the lock stale.
-                Start-Sleep -Seconds 1
-                try { $LkPid = ([System.IO.File]::ReadAllText((Join-Path $LkItem.FullName 'pid'))).Trim() } catch { $LkPid = '' }
+                # its process ID a moment later; keep looking for up to
+                # 3 seconds before calling the lock stale.
+                $LkWait = [System.Diagnostics.Stopwatch]::StartNew()
+                while ($LkPid -notmatch '^[0-9]+$' -and $LkWait.Elapsed.TotalSeconds -lt 3) {
+                    Start-Sleep -Milliseconds 100
+                    try { $LkPid = ([System.IO.File]::ReadAllText((Join-Path $LkItem.FullName 'pid'))).Trim() } catch { $LkPid = '' }
+                }
             }
         }
         if ($LkPid -notmatch '^[0-9]+$') {

@@ -788,7 +788,11 @@ def test_a_lock_folder_whose_process_id_comes_a_moment_later_reads_as_held(
         assert time.monotonic() < deadline, "Lock-ApothemHome never started"
         time.sleep(0.02)
     time.sleep(0.3)
-    (lock / "pid").write_text("4242\n", encoding="utf-8")
+    # Write then rename, so the script never reads a pid file that exists
+    # but is still empty.
+    staged = lock / "pid.tmp"
+    staged.write_text("4242\n", encoding="utf-8")
+    staged.replace(lock / "pid")
 
     out, err = run.communicate(timeout=120)
 
