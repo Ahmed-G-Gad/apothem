@@ -940,14 +940,16 @@ class TestReviewRegressions:
         long_line = "Co-Authored-By: " + "a" * 50_000
         many_tokens = "cp " + " ".join(f"f{i}" for i in range(20_000)) + " dest"
         yaml_calls = "yaml.load(" * 20_000
-        started = time.perf_counter()
+        # This process's CPU time, not wall time: a runaway pattern burns
+        # CPU, while a busy CI runner only makes the test wait its turn.
+        started = time.process_time()
         ehc._git_write_findings("git commit -m '" + long_line + "'")
         ehc.shell_write_targets(many_tokens)
         ehc.shell_write_targets("<# @' " * 20_000, powershell=True)
         ehc.shell_write_targets("@'\n" + "'@ x\n" * 20_000, powershell=True)
         ehc.shell_write_targets('"$("' * 20_000, powershell=True)
         ehc._eval_primitives(yaml_calls)
-        assert time.perf_counter() - started < 2.0
+        assert time.process_time() - started < 2.0
 
 
 @pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
