@@ -1,6 +1,6 @@
 ---
 name: "perspectives"
-description: "Answers a contested question by arguing it from several separate viewpoints, then reconciling them. Use for 'argue both sides', 'what would a skeptic say' or 'we are split on'. Weighted choices: decision-matrix; claim checks: fact-checker."
+description: "Answers a contested question by arguing several viewpoints, then reconciling them. Use for 'argue both sides', 'what would a skeptic say' or 'we are split on'. Weighted choices: decision-matrix; claims: fact-checker; builds and reviews: workflow."
 user-invocable: true
 argument-hint: "[contested question] [--isolated]"
 disable-model-invocation: false

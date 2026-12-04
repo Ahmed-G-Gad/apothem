@@ -2,7 +2,7 @@
 name: "paper-toolkit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Paper tasks outside a research suite: reading notes, paper comparisons, related work, likely reviewer questions, reference dedupe, DOIs to BibTeX. Full referee review: research-review; inside a suite: research; reference checks: citation-auditor."
+description: "Paper tasks outside a research suite: reading notes, comparisons, related work, reviewer questions, reference dedupe, DOIs to BibTeX. Referee review: research-review; suites: research; references: citation-auditor; loose files: source-synthesis."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[--mode note|compare|related|critique|style|entries] [PAPER_DRAFT_OR_IDENTIFIERS...] [--focus QUESTION]"

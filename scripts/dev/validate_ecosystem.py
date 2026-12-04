@@ -309,16 +309,22 @@ _DESCRIPTION_MAX_CHARS: Final[int] = 250
 
 
 def _description_of(path: Path) -> str | None:
-    """Return the parsed ``description`` of *path*'s frontmatter, or ``None``."""
+    """Return the parsed ``description`` of *path*'s frontmatter.
+
+    Returns ``None`` when *path* has no frontmatter (a folder README). Raises
+    ``ValueError`` when the frontmatter does not parse as a YAML mapping or has
+    no ``description`` field, so the caller reports the file rather than
+    skipping it.
+    """
     block = extract_frontmatter(path)
     if block is None:
         return None
     try:
         fields = yaml.safe_load(block)
-    except yaml.YAMLError:
-        return None
+    except yaml.YAMLError as exc:
+        raise ValueError("frontmatter does not parse as YAML") from exc
     if not isinstance(fields, dict) or "description" not in fields:
-        return None
+        raise ValueError("frontmatter has no description field")
     return str(fields["description"])
 
 
@@ -327,9 +333,10 @@ def validate_description_length(content_root: Path, reporter: Reporter) -> None:
 
     Reads ``skills/*/SKILL.md``, ``commands/*.md`` and ``agents/*.md`` under
     *content_root* (``src/apothem`` in this repository); folder READMEs carry no
-    frontmatter and are skipped. A file whose frontmatter does not parse is left
-    to the frontmatter checks. Fails when no artifact is found, so a wrong
-    content root cannot pass by checking nothing.
+    frontmatter and are skipped. A file whose frontmatter does not parse, or
+    has no description field, fails, so it cannot pass by being unreadable.
+    Fails when no artifact is found, so a wrong content root cannot pass by
+    checking nothing.
     """
     paths = (
         sorted(content_root.glob("skills/*/SKILL.md"))
@@ -337,24 +344,29 @@ def validate_description_length(content_root: Path, reporter: Reporter) -> None:
         + sorted(content_root.glob("agents/*.md"))
     )
     checked = 0
-    over = 0
+    failures = 0
     for path in paths:
-        description = _description_of(path)
+        rel = path.relative_to(content_root).as_posix()
+        try:
+            description = _description_of(path)
+        except ValueError as exc:
+            failures += 1
+            reporter.fail(f"Description unreadable: {rel} ({exc})")
+            continue
         if description is None:
             continue
         checked += 1
         if len(description) > _DESCRIPTION_MAX_CHARS:
-            over += 1
-            rel = path.relative_to(content_root).as_posix()
+            failures += 1
             reporter.fail(
                 f"Description over {_DESCRIPTION_MAX_CHARS} characters: "
                 f"{rel} ({len(description)})"
             )
-    if checked == 0:
+    if checked == 0 and failures == 0:
         reporter.fail(
             f"No skill, command or agent description found under {content_root}"
         )
-    elif over == 0:
+    elif failures == 0:
         reporter.ok(
             f"Descriptions within {_DESCRIPTION_MAX_CHARS} characters: {checked} artifacts"
         )

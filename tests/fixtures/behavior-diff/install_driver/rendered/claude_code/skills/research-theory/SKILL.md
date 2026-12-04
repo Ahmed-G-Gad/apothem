@@ -1,6 +1,6 @@
 ---
 name: "research-theory"
-description: "Builds the conceptual framework for a framed research question: theory of change, defined constructs and a conceptual-model diagram. Use for 'build the theoretical framework'. Needs a research spec. A diagram alone: diagram-authoring."
+description: "Builds the conceptual framework for a framed research question: theory of change, defined constructs and a conceptual-model diagram. Use for 'build the theoretical framework'. Framing the question: research-spec. A diagram alone: diagram-authoring."
 argument-hint: "[--suite-name NAME] [--override] [--framework NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

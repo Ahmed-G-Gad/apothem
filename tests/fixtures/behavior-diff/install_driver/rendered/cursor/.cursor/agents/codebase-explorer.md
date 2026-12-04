@@ -1,6 +1,6 @@
 ---
 name: "codebase-explorer"
-description: "Codebase exploration: finds every instance of a pattern, traces call and import dependencies, maps conventions and architecture, with path:line evidence. Use for 'where is X used' or 'find all callers of Y'. No edits or review verdicts."
+description: "Codebase search: finds every use of a pattern, traces call and import dependencies, maps conventions and architecture with path:line evidence. Use for 'where is X used' or 'find all callers of Y'. Verdicts: code-audit, architecture-review."
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

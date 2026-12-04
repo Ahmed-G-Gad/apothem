@@ -2,7 +2,7 @@
 name: "codebase-explorer"
 version: "0.1.0"
 updated: "2026-06-23"
-description: "Read-only codebase exploration: finds every instance of a pattern, traces call and import dependencies, maps conventions and architecture, with path:line evidence. Use for 'where is X used' or 'find all callers of Y'. No edits or review verdicts."
+description: "Read-only codebase search: finds every use of a pattern, traces call and import dependencies, maps conventions and architecture with path:line evidence. Use for 'where is X used' or 'find all callers of Y'. Verdicts: code-audit, architecture-review."
 tools: "Read, Glob, Grep, Bash"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 20

@@ -56,12 +56,23 @@ def test_cap_is_250() -> None:
     assert VE._DESCRIPTION_MAX_CHARS == 250
 
 
+def _shipped_artifact_count() -> int:
+    paths = (
+        list(CONTENT_ROOT.glob("skills/*/SKILL.md"))
+        + list(CONTENT_ROOT.glob("commands/*.md"))
+        + list(CONTENT_ROOT.glob("agents/*.md"))
+    )
+    return sum(
+        1 for path in paths if path.read_text(encoding="utf-8").startswith("---")
+    )
+
+
 def test_shipped_descriptions_fit() -> None:
     passed, failed, out = _check(CONTENT_ROOT)
     assert failed == 0, out
     assert passed == 1
     count = int(out.split(": ")[-1].split()[0])
-    assert count >= 80
+    assert count == _shipped_artifact_count() > 0
 
 
 @pytest.mark.parametrize(
@@ -102,6 +113,31 @@ def test_readme_without_frontmatter_is_skipped(tmp_path: Path) -> None:
     (tmp_path / "commands" / "README.md").write_text("# Commands\n", "utf-8")
     passed, failed, _ = _check(tmp_path)
     assert (passed, failed) == (1, 0)
+
+
+def test_unparseable_frontmatter_fails(tmp_path: Path) -> None:
+    # A long description behind broken YAML must not pass by being unread.
+    path = tmp_path / "commands" / "bad.md"
+    path.parent.mkdir(parents=True)
+    description = "a" * 400
+    path.write_text(
+        f'---\nname: [bad\ndescription: "{description}"\n---\n', encoding="utf-8"
+    )
+    passed, failed, out = _check(tmp_path)
+    assert (passed, failed) == (0, 1), out
+    assert "commands/bad.md" in out
+    assert "does not parse" in out
+
+
+def test_missing_description_fails(tmp_path: Path) -> None:
+    _artifact(tmp_path, "commands/demo.md", "short")
+    path = tmp_path / "agents" / "nodesc.md"
+    path.parent.mkdir(parents=True)
+    path.write_text("---\nname: nodesc\n---\n\nBody.\n", encoding="utf-8")
+    passed, failed, out = _check(tmp_path)
+    assert (passed, failed) == (0, 1), out
+    assert "agents/nodesc.md" in out
+    assert "no description field" in out
 
 
 def test_empty_root_fails(tmp_path: Path) -> None:

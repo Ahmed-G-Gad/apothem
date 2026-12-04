@@ -1,6 +1,6 @@
 ---
 name: "codebase-explorer"
-description: "Read-only codebase exploration: finds every instance of a pattern, traces call and import dependencies, maps conventions and architecture, with path:line evidence. Use for 'where is X used' or 'find all callers of Y'. No edits or review verdicts."
+description: "Read-only codebase search: finds every use of a pattern, traces call and import dependencies, maps conventions and architecture with path:line evidence. Use for 'where is X used' or 'find all callers of Y'. Verdicts: code-audit, architecture-review."
 kind: local
 tools:
   - "read_file"
