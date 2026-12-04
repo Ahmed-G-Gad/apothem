@@ -195,6 +195,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- **The pull-request fuzz check no longer runs into its time limit.** Before
+  fuzzing, ClusterFuzzLite looked for a coverage report to skip the fuzz
+  targets a change cannot reach. The project saves no such report, so the
+  check kept every target anyway, but the search went through every run
+  artifact the repository stores and sometimes did not stop until GitHub
+  refused further requests. The check then hit its 25-minute limit and was
+  cancelled. The check now keeps every target without searching, as it did in
+  practice before, and finishes in a few minutes.
+
 - **The PowerShell installers wait longer for a Git Bash run's lock.**
   `install.sh`, `update.sh` and `uninstall.sh` make their lock folder first
   and write their process ID into it a moment later. `install.ps1`,

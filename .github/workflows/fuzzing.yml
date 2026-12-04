@@ -22,6 +22,15 @@
 # pull-request run covers it lightly; the daily batch runs carry most of its
 # coverage.
 #
+# The pull-request build keeps every target (keep-unaffected-fuzz-targets).
+# Without it, ClusterFuzzLite looks for a coverage report to drop the targets a
+# change cannot reach. This workflow saves no coverage report, so the lookup
+# always ends in keeping every target anyway, and on the way it pages through
+# all of the repository's Actions artifacts. Its paging stops only once it has
+# seen as many artifacts as the first page's total count, so when that count
+# shrinks during the walk it requests empty pages until the token's rate limit
+# refuses it, and the job ran into its timeout.
+#
 # ClusterFuzzLite stores the corpus as Actions artifacts (no storage repository),
 # so the jobs need only `contents: read` and `actions: read` (to download the
 # previous run's artifacts). The actions are pinned by commit; they run the
@@ -69,6 +78,7 @@ jobs:
         with:
           language: python
           sanitizer: address
+          keep-unaffected-fuzz-targets: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Run fuzzers
         uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1  # v1
