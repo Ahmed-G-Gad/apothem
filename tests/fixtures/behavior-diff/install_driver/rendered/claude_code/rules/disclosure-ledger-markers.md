@@ -1,11 +1,9 @@
 ---
 name: "disclosure-ledger-markers"
 description: "Path-filtered companion rule carrying the full marker-class enumeration, ledger-completeness detail, rationale-specificity detail, and failure-tells body declared at the parent `disclosure-ledger.md` rule's anchor; demand-loaded on disclosure-bearing artifact touches."
-pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 paths:
-  - "**/CLAUDE.md"
-  - "**/AGENTS.md"
   - "**/rules/**/*.md"
   - "**/commands/**/*.md"
   - "**/skills/**/*.md"
@@ -20,7 +18,7 @@ paths:
 
 ## Purpose
 
-Specify the marker-class enumeration, ledger-completeness detail, rationale-specificity detail, and failure-tells body that the parent rule `rules/disclosure-ledger.md` anchors. This companion is path-filtered: it loads when the assistant edits any artifact that may carry a disclosure ledger (CLAUDE.md, AGENTS.md, and rule, command, skill, agent, hook, and output-style Markdown files), keeping the parent's payload lean while preserving full marker fidelity at the demand-load surface. The parent rule remains the canonical home for the M2 standing directive, the marker-class one-line list, the §2 ledger-placement paragraph, and the parent-side bindings; this companion carries the full marker-class bodies and the failure-catalog.
+Specify the marker-class enumeration, ledger-completeness detail, rationale-specificity detail, and failure-tells body that the parent rule `rules/disclosure-ledger.md` anchors. This companion is path-filtered: it loads when the assistant edits any artifact that may carry a disclosure ledger (rule, command, skill, agent, hook, and output-style Markdown files), keeping the parent's payload lean while preserving full marker fidelity at the demand-load surface. The parent rule remains the canonical home for the M2 standing directive, the marker-class one-line list, the §2 ledger-placement paragraph, and the parent-side bindings; this companion carries the full marker-class bodies and the failure-catalog.
 
 ## Obligations
 
@@ -56,4 +54,4 @@ A diff that touches files the user did not name without comment. A response that
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/disclosure-ledger.md`. The parent rule carries the M2 standing directive, the one-line marker-class list, the §2 ledger-placement paragraph, and the parent-side bindings; this companion carries the full marker-class bodies, the ledger-completeness detail, the rationale-specificity detail, and the failure-tells catalog.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/disclosure-ledger.md`. The parent rule carries the M2 standing directive, the one-line marker-class list, the §2 ledger-placement paragraph, and the parent-side bindings; this companion carries the full marker-class bodies, the ledger-completeness detail, the rationale-specificity detail, and the failure-tells catalog.

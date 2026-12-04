@@ -1,7 +1,7 @@
 ---
 name: "tool-use-discipline-failure-tells"
 description: "Path-filtered companion to tool-use-discipline carrying the failure-tells enumeration for the three tool-loop disciplines — sequential-where-parallel, act-without-observe, no-verifiable-exit, fixed-count-stop, and false-sequencing — declared at the parent rule's §Failure-tells anchor; demand-loaded on rule, command, skill, agent, hook, and output-style authoring surfaces where tool-loop cadence is exercised."
-pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 ---
 
@@ -11,7 +11,7 @@ alwaysApply: false
 
 ## Purpose
 
-Carry the failure-tells enumeration for the three tool-loop disciplines that `rules/tool-use-discipline.md` §1 (parallel calls), §2 (observe → decide → act), and §3 (verifiable exit) bind. The parent rule keeps the three standing directives; this companion carries the catalog of failure shapes that betray each discipline broken, so the parent stays lean while the diagnostic detail loads on the authoring surfaces where the tool-loop cadence is exercised. Path-filtered: it demand-loads when the assistant authors or edits a CLAUDE.md, AGENTS.md, rule, command, skill, agent, hook, or output-style file — the surfaces that specify or drive tool-loop behavior.
+Carry the failure-tells enumeration for the three tool-loop disciplines that `rules/tool-use-discipline.md` §1 (parallel calls), §2 (observe → decide → act), and §3 (verifiable exit) bind. The parent rule keeps the three standing directives; this companion carries the catalog of failure shapes that betray each discipline broken, so the parent stays lean while the diagnostic detail loads on the authoring surfaces where the tool-loop cadence is exercised. Path-filtered: it demand-loads when the assistant authors or edits a rule, command, skill, agent, hook, or output-style file — the surfaces that specify or drive tool-loop behavior.
 
 ## Failure tells
 
@@ -25,4 +25,4 @@ Each tell names one broken discipline and the shape it takes in practice:
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — CLAUDE.md / AGENTS.md / rules / commands / skills / agents / hooks / output-styles), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/tool-use-discipline.md` §Failure-tells. The parent rule carries the §1 parallel-tool-execution directive, the §2 observe → decide → act loop, and the §3 verifiable-exit directive; this companion carries the five failure tells that betray each discipline broken. Advisory under the agnostic posture, matching the parent's disposition.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field — rules / commands / skills / agents / hooks / output-styles), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/tool-use-discipline.md` §Failure-tells. The parent rule carries the §1 parallel-tool-execution directive, the §2 observe → decide → act loop, and the §3 verifiable-exit directive; this companion carries the five failure tells that betray each discipline broken. Advisory under the agnostic posture, matching the parent's disposition.

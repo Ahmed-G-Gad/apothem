@@ -1,7 +1,7 @@
 ---
 trigger: glob
 description: "Structural subject matter — architecture, control flow, data flow, dependency graph, state machine, sequence, decision tree, hierarchy, precedence stack, lifecycle, permission matrix — carries a current-reality diagram alongside its prose, with provenance and a verification date. Mermaid is the recommended default for Markdown-centric ecosystems; the host's existing notation is honored per M1 host-discovery."
-globs: "**/docs/**, **/CLAUDE.md, **/rules/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/commands/**/*.md, **/adr/**, **/rfcs/**, **/architecture*, **/design*"
+globs: "**/docs/**, **/rules/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/commands/**/*.md, **/adr/**, **/rfcs/**, **/architecture*, **/design*"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

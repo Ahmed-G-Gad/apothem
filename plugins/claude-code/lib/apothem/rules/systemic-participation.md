@@ -1,7 +1,7 @@
 ---
 name: "systemic-participation"
 description: "Every artifact apothem introduces into a host project joins the host as a systemic participant — declares its upstream / downstream / peers / enforcers; honors sibling conventions; lands at the host's canonical layout; updates the host's index registries in the same change. Silos (self-contained artifacts diverging from sibling conventions) and orphans (artifacts with no consumer / no index entry / no producer attribution) are structural failures, not aesthetic preferences."
-pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md, **/__init__.py, **/CONTRIBUTING.md, **/CODEOWNERS, **/migrations/**, **/.github/**"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md, **/__init__.py, **/CONTRIBUTING.md, **/CODEOWNERS, **/migrations/**, **/.github/**"
 alwaysApply: false
 ---
 

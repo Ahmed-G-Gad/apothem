@@ -71,7 +71,7 @@ A path-filtered rule is outside the word budget and the aggregate ceiling, yet a
 
 - **PROBE_PATHS.** Routine reads of generic host files (`README.md`, `CHANGELOG.md`, `notes.md`, `src/app/main.py`, `web/app.ts`, `package.json`, `pyproject.toml`, `config/settings.yaml`, `packages/core/README.md`), of the instruction anchors (`CLAUDE.md`, `AGENTS.md`) and of documentation pages (`docs/guide.md`, `site/content/docs/guide.mdx`).
 - **MAX_PATH_LOADED_BYTES = 115,000.** Ceiling on the loaded bytes of the path-filtered rules any one ordinary-file probe matches, counted like §7. The matcher reports each probe, with its ceiling, under `path-loaded`.
-- **MAX_ANCHOR_PATH_LOADED_BYTES = 320,000; MAX_DOCS_PATH_LOADED_BYTES = 180,000.** Ceilings for the anchor and documentation probes. They sit just above what those reads load today (about 300 KB and 170 KB), so they stop growth but do not cut the cost: the rules for authoring instruction files and documentation still load on those reads.
+- **MAX_ANCHOR_PATH_LOADED_BYTES = 32,000; MAX_DOCS_PATH_LOADED_BYTES = 147,000.** Ceilings for the anchor and documentation probes, each about 5% above the heavier read of its class (about 30 KB and 140 KB). An anchor read loads only the rules that govern an instruction file (`host-discovery`, `agents-md-convention`, `propagation`, `surgical-manipulation`); a documentation read loads only the rules for writing docs. A general authoring rule reaches those files through the index, not through a `**/CLAUDE.md`, `**/AGENTS.md` or `**/docs/**` glob.
 
 ## Seriousness Scaling
 

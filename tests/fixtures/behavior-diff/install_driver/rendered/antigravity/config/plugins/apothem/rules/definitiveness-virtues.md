@@ -1,7 +1,7 @@
 ---
 trigger: glob
-description: "Path-filtered companion to `rules/definitiveness.md` carrying the operational depth of M8 — Definitiveness, Airtightness, and the Family of Rigorous-Systems Virtues. Demand-loaded when the assistant edits authoring surfaces (CLAUDE.md, AGENTS.md, rules, skills, agents, commands, hooks, output-styles) where prescriptive prose lands: the three hedge-resolution paths with worked examples, the seven-virtue floor, the definitive-form Right/Wrong examples, the airtightness checks, and the failure tells."
-globs: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+description: "Path-filtered companion to `rules/definitiveness.md` carrying the operational depth of M8 — Definitiveness, Airtightness, and the Family of Rigorous-Systems Virtues. Demand-loaded when the assistant edits authoring surfaces (rules, skills, agents, commands, hooks, output-styles) where prescriptive prose lands: the three hedge-resolution paths with worked examples, the seven-virtue floor, the definitive-form Right/Wrong examples, the airtightness checks, and the failure tells."
+globs: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -10,7 +10,7 @@ globs: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/sk
 
 ## Purpose
 
-Carry the operational depth of **M8 — Definitiveness, Airtightness, and the Family of Rigorous-Systems Virtues** — the three hedge-resolution paths with worked examples, the seven-virtue numbered list with full prose, the definitive-form Right/Wrong examples, the airtightness-checks-beyond-hedging bullet body, and the failure-tells full prose. This companion is path-filtered: it loads when the assistant edits authoring surfaces (CLAUDE.md, AGENTS.md, rules, skills, agents, commands, hooks, output-styles) where prescriptive prose lands, keeping the parent's payload lean while preserving full fidelity at the demand-load surface. The parent rule remains the canonical home for the standing directive, the closed hedging-vocabulary list (load-bearing for the mechanical matcher), and the one-line summary of the seven virtues.
+Carry the operational depth of **M8 — Definitiveness, Airtightness, and the Family of Rigorous-Systems Virtues** — the three hedge-resolution paths with worked examples, the seven-virtue numbered list with full prose, the definitive-form Right/Wrong examples, the airtightness-checks-beyond-hedging bullet body, and the failure-tells full prose. This companion is path-filtered: it loads when the assistant edits authoring surfaces (rules, skills, agents, commands, hooks, output-styles) where prescriptive prose lands, keeping the parent's payload lean while preserving full fidelity at the demand-load surface. The parent rule remains the canonical home for the standing directive, the closed hedging-vocabulary list (load-bearing for the mechanical matcher), and the one-line summary of the seven virtues.
 
 ## Obligations
 
@@ -55,4 +55,4 @@ Hedging-vocabulary elimination is the surface signal; airtightness reaches deepe
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/CLAUDE.md`, `**/AGENTS.md`, `**/rules/**/*.md`, `**/commands/**/*.md`, `**/skills/**/*.md`, `**/agents/**/*.md`, `**/hooks/**/*.md`, `**/output-styles/**/*.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/definitiveness.md`. The parent rule carries the standing directive, the closed hedging-vocabulary list, and the one-line summary of the seven virtues; this companion carries the operational depth — three hedge-resolution paths with worked examples, the seven-virtue numbered list with prose, the definitive-form Right/Wrong examples, the airtightness-checks-beyond-hedging bullet body, and the failure-tells full prose.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field — `**/rules/**/*.md`, `**/commands/**/*.md`, `**/skills/**/*.md`, `**/agents/**/*.md`, `**/hooks/**/*.md`, `**/output-styles/**/*.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/definitiveness.md`. The parent rule carries the standing directive, the closed hedging-vocabulary list, and the one-line summary of the seven virtues; this companion carries the operational depth — three hedge-resolution paths with worked examples, the seven-virtue numbered list with prose, the definitive-form Right/Wrong examples, the airtightness-checks-beyond-hedging bullet body, and the failure-tells full prose.

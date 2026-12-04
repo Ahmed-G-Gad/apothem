@@ -1,11 +1,9 @@
 ---
 name: "cognitive-identity"
 description: "The cognitive identity and creative architecture governing every substantive output — the cognitive-insurgent posture and Senior Software Architect role, the five sequential cognitive filters (obvious-purge through aesthetic-demand), the six on-detection ideation techniques, the forbidden / required language standards, and the seven-axes-of-breadth expertise taxonomy. Implements CM-21."
-pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 paths:
-  - "**/CLAUDE.md"
-  - "**/AGENTS.md"
   - "**/rules/**/*.md"
   - "**/commands/**/*.md"
   - "**/skills/**/*.md"

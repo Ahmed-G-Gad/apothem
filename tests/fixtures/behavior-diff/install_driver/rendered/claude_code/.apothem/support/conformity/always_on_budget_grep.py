@@ -141,8 +141,10 @@ INDEX_RULE_STEM: Final[str] = "apothem-rule-index"
 #
 # Ordinary files. A README inside a source tree is the heaviest: 107,602 B over
 # 14 rules (the 13 that name README files plus clean-architecture-layers); the
-# root README.md loads 95,939 B. A new rule that matches every Markdown or
-# source file trips this ceiling.
+# root README.md loads 95,939 B. clean-architecture-layers matches the whole
+# source tree because a glob list cannot name every source-file type; the
+# 11,663 B it adds to such a README fits under this ceiling. A new rule that
+# matches every Markdown or source file trips this ceiling.
 FILE_PROBE_PATHS: Final[tuple[str, ...]] = (
     "README.md",
     "CHANGELOG.md",
@@ -155,19 +157,22 @@ FILE_PROBE_PATHS: Final[tuple[str, ...]] = (
     "packages/core/README.md",
 )
 MAX_PATH_LOADED_BYTES: Final[int] = 115_000
-# Instruction anchors. A CLAUDE.md read loads 34 rules (298,063 B) and an
-# AGENTS.md read 30 (250,705 B), most of them rules for authoring instruction
-# files. This ceiling holds that cost where it is; narrowing those rules is a
-# separate decision.
+# Instruction anchors. Only the rules that govern an instruction file load on
+# one: a CLAUDE.md read loads 4 rules (30,316 B: host-discovery and its
+# companion, propagation, surgical-manipulation) and an AGENTS.md read 3
+# (24,117 B: agents-md-convention, propagation, surgical-manipulation). The
+# general authoring rules reach these files through the rule index instead.
+# The ceiling is the larger read plus about 5%.
 ANCHOR_PROBE_PATHS: Final[tuple[str, ...]] = ("CLAUDE.md", "AGENTS.md")
-MAX_ANCHOR_PATH_LOADED_BYTES: Final[int] = 320_000
-# Documentation pages: 152,906 B for docs/guide.md and 168,067 B for a page
-# under site/content/docs/. Held where it is, as for the anchors.
+MAX_ANCHOR_PATH_LOADED_BYTES: Final[int] = 32_000
+# Documentation pages: 124,631 B over 17 rules for docs/guide.md and
+# 139,792 B over 20 rules for a page under site/content/docs/, each a rule that
+# governs writing a docs page. The ceiling is the larger read plus about 5%.
 DOCS_PROBE_PATHS: Final[tuple[str, ...]] = (
     "docs/guide.md",
     "site/content/docs/guide.mdx",
 )
-MAX_DOCS_PATH_LOADED_BYTES: Final[int] = 180_000
+MAX_DOCS_PATH_LOADED_BYTES: Final[int] = 147_000
 PROBE_PATHS: Final[tuple[str, ...]] = (
     FILE_PROBE_PATHS + ANCHOR_PROBE_PATHS + DOCS_PROBE_PATHS
 )
