@@ -14,7 +14,7 @@ cat > 'README.md' <<'FIXTURE'
 Rules live in `rules/`, skills in `skills/<name>/SKILL.md`.
 
 - File and folder names are kebab-case.
-- Every Markdown file starts with the `SPDX-License-Identifier: MIT` comment.
+- Every Markdown file starts with the SPDX license comment that names MIT.
 - Cross-references use relative paths and must resolve.
 
 ## Index
