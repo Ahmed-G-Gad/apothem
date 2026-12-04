@@ -2,7 +2,7 @@
 title: "Hook"
 description: "Penangan peristiwa tool yang terpicu pada SessionStart, PreToolUse, PostToolUse, dan Stop, memuat konteks pesan yang menegakkan isolasi git dan disiplin rencana, dengan kontrak runtime yang teruji dan status per pengguna."
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -188,11 +188,14 @@ Teksnya tetap di bawah 1.600 karakter, dan `generate_skill_index.py
 Ketika Apothem berjalan sebagai plugin Claude Code saja, tidak ada berkas aturan
 yang dimuat saat peluncuran. Hook SessionStart kemudian menambahkan penunjuk
 singkat ke direktori `rules/` yang dibundel. Jika direktori itu memuat
-`apothem-rule-index.md`, penunjuk itu juga memberi tahu sesi untuk membaca empat
-aturan inti terlebih dahulu, karena tidak ada yang memuatnya dalam postur ini
-(`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`), dan menyebut indeksnya, yang menyatakan aturan mana yang
-dibaca untuk tugas mana. Teks indeks tidak disisipkan langsung.
+`apothem-rule-index.md`, penunjuk itu juga memberikan empat aturan inti secara
+ringkas, masing-masing satu baris, karena tidak ada yang memuatnya dalam postur
+ini (`agnostic-posture`, `authority-inquiry`, `session-closure`,
+`context-management`). Penunjuk itu memberi tahu sesi untuk membaca aturan inti
+secara lengkap sebelum pekerjaan yang diatur aturan itu, dan menyebut indeksnya,
+yang menyatakan aturan mana yang dibaca untuk tugas mana. Baik berkas aturan
+maupun teks indeks tidak disisipkan langsung, sehingga sesi tidak lagi membaca
+sekitar 35 KB aturan sebelum tugas pertamanya.
 
 Ketika proyek memuat basis pengetahuan yang dibuat oleh skill `knowledge-wiki`,
 hook SessionStart membandingkan sidik jarinya dengan yang tercatat pada baseline

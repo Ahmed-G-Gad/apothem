@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Gestionnaires d'événements d'outils qui se déclenchent sur SessionStart, PreToolUse, PostToolUse et Stop, et chargent des contextes de message imposant l'isolation de git et la discipline des plans, avec un contrat d'exécution testé et un état par utilisateur."
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -197,11 +197,14 @@ reste sous 1 600 caractères, et `generate_skill_index.py
 Lorsque Apothem s'exécute seul en tant que plugin Claude Code, aucun fichier de
 règle ne se charge au lancement. Le hook SessionStart ajoute alors un court
 pointeur vers le répertoire `rules/` fourni. Si ce répertoire contient
-`apothem-rule-index.md`, le pointeur indique aussi à la session de lire d'abord
-les quatre règles de base, car rien ne les charge dans cette configuration
+`apothem-rule-index.md`, le pointeur donne aussi les quatre règles de base en
+abrégé, une ligne chacune, car rien ne les charge dans cette configuration
 (`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`), et nomme l'index, qui indique quelle règle lire pour
-quelle tâche. Le texte de l'index n'est pas inséré en ligne.
+`context-management`). Il indique à la session de lire une règle de base en
+entier avant un travail que cette règle encadre, et nomme l'index, qui indique
+quelle règle lire pour quelle tâche. Ni les fichiers de règle ni le texte de
+l'index ne sont insérés en ligne, si bien qu'une session ne lit plus environ
+35 Ko de règles avant sa première tâche.
 
 Lorsque le projet contient une base de connaissances créée par la skill
 `knowledge-wiki`, le hook SessionStart compare son empreinte à celle enregistrée

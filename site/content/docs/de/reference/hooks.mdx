@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Werkzeug-Ereignishandler, die bei SessionStart, PreToolUse, PostToolUse und Stop auslösen und Nachrichtenkontexte laden, die die Git-Isolation und die Plan-Disziplin durchsetzen, mit einem getesteten Laufzeitvertrag und benutzerspezifischem Zustand."
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -192,11 +192,14 @@ unter 1.600 Zeichen, und `generate_skill_index.py
 Wenn Apothem allein als Claude Code-Plugin läuft, wird beim Start keine
 Regeldatei geladen. Der SessionStart-Hook fügt dann einen kurzen Verweis auf das
 gebündelte Verzeichnis `rules/` hinzu. Enthält dieses Verzeichnis
-`apothem-rule-index.md`, weist der Verweis die Sitzung außerdem an, zuerst die
-vier Kernregeln zu lesen, weil sie in dieser Konstellation nichts lädt
+`apothem-rule-index.md`, gibt der Verweis außerdem die vier Kernregeln in
+Kurzform wieder, je eine Zeile, weil sie in dieser Konstellation nichts lädt
 (`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`), und nennt den Index, der angibt, welche Regel für welche
-Aufgabe zu lesen ist. Der Indextext wird nicht eingebettet.
+`context-management`). Er weist die Sitzung an, eine Kernregel vollständig zu
+lesen, bevor sie Arbeit beginnt, die diese Regel betrifft, und nennt den Index,
+der angibt, welche Regel für welche Aufgabe zu lesen ist. Weder die Regeldateien
+noch der Indextext werden eingebettet, sodass eine Sitzung vor ihrer ersten
+Aufgabe nicht mehr rund 35 KB Regeln liest.
 
 Wenn das Projekt eine vom Skill `knowledge-wiki` erstellte Wissensbasis enthält,
 vergleicht der SessionStart-Hook ihren Fingerabdruck mit dem bei der letzten

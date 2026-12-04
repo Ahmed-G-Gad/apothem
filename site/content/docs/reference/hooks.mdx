@@ -183,10 +183,12 @@ prefix. The text stays under 1,600 characters, and `generate_skill_index.py
 When Apothem runs as a Claude Code plugin alone, no rule file loads at launch.
 The SessionStart hook then adds a short pointer to the bundled `rules/`
 directory. If that directory holds `apothem-rule-index.md`, the pointer also
-tells the session to read the four core rules first, because nothing loads them
-in this posture (`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`), and names the index, which says which rule to read for
-which task. The index text is not inlined.
+gives the four core rules in short, one line each, because nothing loads them in
+this posture (`agnostic-posture`, `authority-inquiry`, `session-closure`,
+`context-management`). It tells the session to read a core rule in full before
+work that rule governs, and names the index, which says which rule to read for
+which task. Neither the rule files nor the index text are inlined, so a session
+no longer reads about 35 KB of rules before its first task.
 
 When the project holds a knowledge base made by the `knowledge-wiki` skill, the
 SessionStart hook compares its fingerprint with the one recorded at the last

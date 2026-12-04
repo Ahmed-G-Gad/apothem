@@ -542,6 +542,36 @@ _CORE_RULES: Final[tuple[str, ...]] = (
     "context-management",
 )
 
+#: One line per core rule, carried in the plugin-alone pointer so a session
+#: starts with the core in hand instead of reading about 35 KB of rule files
+#: before its first task. Each line restates its rule's obligations; the rule
+#: file stays the authority and is read in full before work it governs.
+#: ``tests/hooks/test_session_start_bootstrap.py`` holds the keys to
+#: ``_CORE_RULES``.
+_CORE_DIGEST: Final[dict[str, str]] = {
+    "agnostic-posture": (
+        "workflow behaviors stay off until the user opts in; lint, test and "
+        "other gates report findings with a next step but never block; no "
+        "surface is tailored to one harness; model, effort and workflow "
+        "choices come only from the user."
+    ),
+    "authority-inquiry": (
+        "never invent names, emails, handles, hosts, organizations, scope, "
+        "security posture, naming, infrastructure or version pins; find them "
+        "in the project or ask the user."
+    ),
+    "session-closure": (
+        "end every session, ad-hoc ones included, with a Recommended Next "
+        "Step, a done / deferred ledger, and an attestation of what was "
+        "checked and how it came out."
+    ),
+    "context-management": (
+        "keep working state in durable files so a fresh session could resume "
+        "from them alone; write state out before the context runs low or is "
+        "compacted."
+    ),
+}
+
 
 def plugin_alone_pointer() -> list[str]:
     """Return a lean rules-pointer block when running plugin-alone, else [].
@@ -561,9 +591,12 @@ def plugin_alone_pointer() -> list[str]:
     under the plugin root (``rules/`` in the assembled bundle, or
     ``src/apothem/rules/`` when the repository root is the plugin root) and
     cites whichever exists, falling back to the assembled location. When that
-    directory holds the rule index it adds one line that tells the session to
-    read the four core rules first, since nothing loads them in this posture,
-    and names the index, so the session learns which rule to read for a task.
+    directory holds the rule index it adds the four core rules in short (one
+    line each from ``_CORE_DIGEST``), since nothing loads them in this posture,
+    tells the session to read a core rule in full before work it governs, and
+    names the index, so the session learns which rule to read for a task.
+    Reading all four files up front cost about 35 KB of context and a turn
+    before the session's first task.
     The index body is not inlined: the SessionStart context is shared with
     other blocks.
 
@@ -595,12 +628,13 @@ def plugin_alone_pointer() -> list[str]:
         # The folder is named once, above: an install path can run to hundreds
         # of characters, and every SessionStart pays for each repetition.
         lines.append(
-            "- Nothing loads the four core rules in this posture, so you MUST "
-            f"read them first: {', '.join(_CORE_RULES[:-1])} and "
-            f"{_CORE_RULES[-1]} (each is <name>.md in the rules folder). Then "
-            f"use the rule index, {_RULE_INDEX_NAME} in the same folder: it "
-            "names every rule and when to read it."
+            "- Four core rules apply in every session and nothing loads them "
+            "in this posture, so here they are in short. You MUST read a "
+            "core rule in full (<name>.md in the rules folder) before work it "
+            f"governs, and use the rule index, {_RULE_INDEX_NAME} in the same "
+            "folder, to find when to read every other rule:"
         )
+        lines.extend(f"  - {name}: {_CORE_DIGEST[name]}" for name in _CORE_RULES)
     lines.append(
         "- Advisory hooks remain active on tool use: plan-term leak, "
         "authorship-header and plans-locality guards on writes, dependency "
