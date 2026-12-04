@@ -7,7 +7,7 @@ archetype: "refactor-template"
 userInvocable: true
 argument-hint: "[--target SYMBOL_OR_FILE]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -34,6 +34,8 @@ The skill carries a deliberately narrow surface. It is NOT:
 ## Workflow
 
 Five ordered steps, each operationalizing a clause of the Re-Writing Protocol at `rules/clean-room-generation.md` §3. Step N's criterion gates step N+1.
+
+**Delegation default.** Step 1 stays interactive: the skill confirms the target and its boundary with the user. Once step 1's criterion holds, the skill MUST dispatch one `refactor-surgeon` subagent through the Agent tool for steps 2–5, even on a small repository, passing the confirmed target, the call-site set, and the verbatim-unchanged boundary. The skill builds its Return Contract from the subagent's report. Every item the subagent returns under its **Inquiry surface** (naming of the extracted public surface, and each delete / rename / move of an existing file) MUST be routed to the user through the structured-inquiry channel per the Structured Inquiry on Ambiguity stanza below before the skill reports the extraction as complete. The skill MAY run steps 2–5 inline only when the Agent tool or the `refactor-surgeon` subagent is unavailable, and the report MUST then say so under **Surfaced gaps**.
 
 1. **Resolve and bound the target.** Confirm the named symbol or file. Use `Grep` to locate **every** call site and `Glob` to map siblings of the target's kind (so the extracted unit lands where its peers live). Bound the extraction to the named target and enumerate the unchanged code that stays verbatim. **Criterion:** the target is confirmed, the call-site set is complete, and the verbatim-unchanged boundary is explicit.
 
@@ -81,5 +83,5 @@ When the extraction reaches a decision in any authoritative-data category per `r
 - **Drives →** ● Every extraction refactor's clean-room re-derivation of the named target. ● Every call-site update for the extracted unit. ● The behavioral-contract verification at step 5.
 - **Satisfies →** ● `CLAUDE.md` Source Layout row "refactor-extract" (skills/ class). ● The behavior-preserving extraction mission for the developer cohort.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/clean-room-generation.md` §3 (the re-writing protocol this skill operationalizes).
-- **Gated by ←** ● The harness's Read / Write / Edit / Glob / Grep / Bash tool surface. ● The presence of a resolvable target symbol or file (the skill confirms the target before proceeding).
+- **Gated by ←** ● The harness's Read / Write / Edit / Glob / Grep / Bash tool surface, and the Agent tool that dispatches `refactor-surgeon` for steps 2–5. ● The presence of a resolvable target symbol or file (the skill confirms the target before proceeding).
 - **Cross-bound with ↔** ↔ `rules/clean-room-generation.md` (§3 Re-Writing Protocol — behavioral extraction, clean-room barrier, quality elevation, regression gate). ↔ `rules/interactive-questions.md` (structured-inquiry channel for target naming and per-file destructive ops). ↔ `rules/host-discovery.md` (M1 — sibling-convention location for the extracted unit). ↔ `rules/operational-mandates.md` (CM-7 — natural domain language in extracted code). ↔ `skills/plan-suite/SKILL.md` + `skills/ecosystem-audit/SKILL.md` (sibling skills under the same registry section). ↔ `agents/refactor-surgeon.md` (the dispatched agent counterpart of this interactive skill; same extract, re-derive, verify contract on one named target).

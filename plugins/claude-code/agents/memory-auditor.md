@@ -2,7 +2,7 @@
 name: "memory-auditor"
 version: "0.1.0"
 updated: "2026-06-23"
-description: "Read-only memory audit: checks each claim in MEMORY.md and its topic files (counts, paths, scopes, dates) against the filesystem, with a PASS/FAIL verdict and evidence per claim. Use for 'audit MEMORY.md'. Artifact correctness: convention-auditor."
+description: "Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor."
 tools: "Read, Glob, Grep"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

@@ -6,7 +6,7 @@ description: "Cross-file forensic audit: hidden coupling, type-hint gaps, covera
 argument-hint: "[path/to/repo/] [--focus AREA] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -102,7 +102,7 @@ Read the target repository in full. Deploy a Research Team (CM-25A) for parallel
 
 **Externalise** a working inventory at the consuming suite's `_inputs/code-audit-input-inventory.md` (free-form scratch per `rules/context-management-scratch.md` §1); its freshness anchors subsequent phases.
 
-**CI Gate.** SHARED+: verify the host's CI gate runs green against the audited commit. PUBLIC_LAUNCH: failing CI hard-blocks with no override. Surface gate failures through the structured-inquiry channel.
+**CI Gate.** SHARED+: verify the host's CI gate runs green against the audited commit. The default step for this sweep is to dispatch the `quality-gate` subagent through the Agent tool, even on a small repository, and use its per-gate PASS / FAIL report as the gate evidence; do not run the gate commands inline instead. Run the sweep inline only when the Agent tool or the `quality-gate` subagent is unavailable, and say so in the §5 Per-Phase Tool-Output Attestations. PUBLIC_LAUNCH: failing CI hard-blocks with no override. Surface gate failures through the structured-inquiry channel.
 
 ### Phase 1 — Cross-File Dependency Walk
 

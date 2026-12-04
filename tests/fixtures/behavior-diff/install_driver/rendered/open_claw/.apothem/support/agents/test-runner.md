@@ -2,7 +2,7 @@
 name: "test-runner"
 version: "0.1.0"
 updated: "2026-06-23"
-description: "Read-only test runner: finds the host's test command, runs it, and triages every failure by root cause with test, file, line and assertion evidence; never fixes. Use for 'run the tests and tell me what fails'. Lint, types and security: quality-gate."
+description: "Read-only test runner: finds the test command, runs it, triages failures by root cause (file:line, assertion); never fixes. Use proactively for 'run the tests', 'triage the failures'. Writing tests: test-authoring. Lint/types/security: quality-gate."
 tools: "Read, Glob, Grep, Bash"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

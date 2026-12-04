@@ -2,7 +2,7 @@
 name: "security-scanner"
 version: "0.1.0"
 updated: "2026-06-23"
-description: "Read-only first-pass sweep for committed secrets, injection and unsafe-eval patterns, unsafe deserialization and CI config risk. Full audit: security-audit; vulnerable dependencies: dependency-auditor; CVEs: vuln-triage; leaked keys: secret-rotation."
+description: 'Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation'
 tools: "Read, Glob, Grep, Bash"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 20

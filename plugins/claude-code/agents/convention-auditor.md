@@ -2,7 +2,7 @@
 name: "convention-auditor"
 version: "0.1.0"
 updated: "2026-06-23"
-description: "Read-only conventions audit of changed artifacts: naming, cross-references, SPDX headers, frontmatter, orphans and registry gaps, with a PASS/FINDING verdict per instance. Use for 'audit naming'. Whole tree or fixes: ecosystem-audit."
+description: "Read-only audit of named repo files: naming, cross-refs, SPDX headers, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit."
 tools: "Read, Glob, Grep"
 disallowedTools: "Write, Edit, Bash, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

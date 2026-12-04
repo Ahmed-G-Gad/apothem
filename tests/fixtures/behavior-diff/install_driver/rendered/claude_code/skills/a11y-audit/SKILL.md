@@ -3,7 +3,7 @@ name: "a11y-audit"
 description: "Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page; fixes nothing. Use for 'audit accessibility', 'check WCAG compliance' or 'find contrast problems'. Visual design critique: design-critic."
 argument-hint: "[path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 metadata:
   version: "0.1.0"
   updated: "2026-10-24"
@@ -36,7 +36,7 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-fortress sequence; Handoff Manifest; Pre-flight inquiry; Pre-emission gate; Inquiry Cadence (D4).
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-fortress sequence; Handoff Manifest; Pre-flight inquiry; Pre-emission gate; Design-Critique Handoff; Inquiry Cadence (D4).
 
 ---
 

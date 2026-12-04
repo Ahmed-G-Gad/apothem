@@ -1,6 +1,6 @@
 ---
 name: "refactor-surgeon"
-description: "Delegated behavior-preserving refactor of one named target: extracts its contract, re-derives it clean-room, checks with the host's tests, touches nothing else. Use for 'untangle this module without changing output'. Interactive: refactor-extract."
+description: "Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract."
 tools: ["read", "write", "shell"]
 ---
 

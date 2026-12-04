@@ -57,6 +57,16 @@ improvement-classification taxonomy, the failure-recovery table, the cadence
 guidance, and the phase-thread diagram are at
 [`references/procedure.md`](references/procedure.md).
 
+**Sweep handoff.** For the Phase-2 structure sweep (Agent A) and the memory
+sweep (Agent C), the audit MUST dispatch the `convention-auditor` and
+`memory-auditor` subagents respectively through the Agent tool, one subagent
+per sweep, and use their reports as those dimensions' findings. This is the
+default step, even on a small repository; the audit MUST NOT replace it with
+an inline read because the tree looks small. The artifact sweep (Agent B) is
+unchanged. The audit MAY run a sweep inline only when the Agent tool or the
+subagent is unavailable, and the report MUST then say so and name the sweep
+that ran inline.
+
 ## Arguments
 
 - `--focus [area]` — Narrow to a specific area: `rules`, `commands`, `hooks`, `memory`, `agents`, `skills`.
@@ -106,4 +116,4 @@ Structured markdown report. Maximum 2000 tokens without `--fix`; unlimited with 
 - **Satisfies →** ● `CLAUDE.md` Source Layout row "ecosystem-audit". ● `rules/persistent-conventions-vigilance.md` §3 Ecosystem Coherence (the audit-template archetype materializes the coherence-verification surface).
 - **Established by ↑** ● `CLAUDE.md` Source Layout. ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention).
 - **Gated by ←** ● The harness's Skill tool surface and the operator's explicit invocation. ● The ecosystem's mandatory-file presence (rules/, commands/, skills/, agents/, hooks/, CLAUDE.md, settings*.json).
-- **Cross-bound with ↔** ↔ `skills/ecosystem-audit/references/audit-fortress.md` (the bundled reference surface housing the Audit-Fortress Phase Skeleton this skill points to). ↔ `skills/ecosystem-audit/references/procedure.md` (the bundled reference surface housing the five-phase procedure, classification, recovery, cadence, and phase-thread diagram this skill points to). ↔ `rules/persistent-conventions-vigilance.md` (the convention-coherence specification this audit consumes). ↔ `scripts/dev/validate_ecosystem.py` (the verifier suite the audit cross-references). ↔ `agents/convention-auditor.md` + `agents/memory-auditor.md` (sibling audit-class artifacts that may dispatch within this skill's protocol). ↔ `skills/plan-suite/SKILL.md` (sibling skill under the same registry section). ↔ `commands/code-review.md` + `commands/code-audit.md` + `commands/security-audit.md` + `commands/perf-audit.md` + `commands/architecture-review.md` + `commands/ux-review.md` + `commands/a11y-audit.md` + `commands/docs-review.md` + `commands/dependency-audit.md` + `commands/supply-chain-audit.md` + `commands/threat-model-audit.md` (the 11 audit-fortress commands whose Decision Tree sections cite the `references/audit-fortress.md` Audit-Fortress Phase Skeleton + per-command parameter-table row).
+- **Cross-bound with ↔** ↔ `skills/ecosystem-audit/references/audit-fortress.md` (the bundled reference surface housing the Audit-Fortress Phase Skeleton this skill points to). ↔ `skills/ecosystem-audit/references/procedure.md` (the bundled reference surface housing the five-phase procedure, classification, recovery, cadence, and phase-thread diagram this skill points to). ↔ `rules/persistent-conventions-vigilance.md` (the convention-coherence specification this audit consumes). ↔ `scripts/dev/validate_ecosystem.py` (the verifier suite the audit cross-references). ↔ `agents/convention-auditor.md` + `agents/memory-auditor.md` (sibling audit-class subagents this skill dispatches through the Agent tool by default for the Phase-2 structure and memory sweeps). ↔ `skills/plan-suite/SKILL.md` (sibling skill under the same registry section). ↔ `commands/code-review.md` + `commands/code-audit.md` + `commands/security-audit.md` + `commands/perf-audit.md` + `commands/architecture-review.md` + `commands/ux-review.md` + `commands/a11y-audit.md` + `commands/docs-review.md` + `commands/dependency-audit.md` + `commands/supply-chain-audit.md` + `commands/threat-model-audit.md` (the 11 audit-fortress commands whose Decision Tree sections cite the `references/audit-fortress.md` Audit-Fortress Phase Skeleton + per-command parameter-table row).

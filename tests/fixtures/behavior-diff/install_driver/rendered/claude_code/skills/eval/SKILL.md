@@ -3,7 +3,7 @@ name: "eval"
 description: "Runs an eval campaign for a model or prompt: scores each output on a dataset, reports metrics by category and regressions against a baseline. Use for 'run an eval campaign', 'evaluate this prompt' or 'check for regressions'. Harness: eval-harness."
 argument-hint: "[--dataset PATH] [--scorer NAME]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 metadata:
   version: "0.1.0"
   updated: "2026-10-24"
@@ -59,7 +59,7 @@ Execute `/eval`. Define the evaluation dataset and scorer via the eval-harness s
 
 1. **Define the eval dataset + scorer.** Load the dataset via the eval-harness skill at `skills/eval-harness/SKILL.md` — validate the row schema (input · expected · category), resolve the scorer definition (`--scorer NAME`), and confirm the candidate endpoint is operator-ratified. The harness emits a normalized campaign manifest the downstream phases consume; ambiguities surface as structured inquiries per `rules/authority-inquiry.md`.
 2. **Run the candidate over the dataset.** Invoke the candidate model-or-prompt against every dataset row, recording the raw output and the per-row latency. The candidate endpoint is provider-agnostic — the harness wraps the call so the same campaign runs against any backend. Externalise the raw run log at `_inputs/eval-run-log.md`.
-3. **Score outputs with the prompt-evaluator agent.** Dispatch the prompt-evaluator agent at `agents/prompt-evaluator.md` to score every candidate output against the scorer definition. Each return carries the per-row score, the score rationale, and the category tag, max 200 tokens per return (audit return budget). Scores are never estimated — every score traces to a dataset row.
+3. **Score outputs with the prompt-evaluator agent.** Dispatch the prompt-evaluator agent at `agents/prompt-evaluator.md` through the Agent tool to score every candidate output against the scorer definition, and use its returns as the scores. This handoff is the default step even for a small dataset; the command MUST NOT score the outputs inline in its place. Score inline only when the Agent tool or the prompt-evaluator agent is unavailable: apply the same scorer definition and the rubric in `agents/prompt-evaluator.md`, keep the same per-row return shape so every score still traces to a dataset row, and record the fallback in the findings artifact. Each return carries the per-row score, the score rationale, and the category tag, max 200 tokens per return (audit return budget). Scores are never estimated — every score traces to a dataset row.
 4. **Aggregate metrics + per-category breakdown.** Compute the campaign aggregate (overall score, mean latency, score distribution) and the per-category breakdown (per-category score, per-category sample count, per-category variance). The per-category breakdown is the load-bearing surface — the aggregate hides category-level regressions.
 5. **Report with regressions.** Emit the findings artifact at `_inputs/eval-findings.md` carrying the executive summary, the per-category measurement tables, the regression ledger against the prior baseline (`EVAL-<N>: <category> <delta> vs baseline`), and the validation-gate attestation. Apply incremental generation per `rules/large-file-generation.md` when the artifact exceeds 500 lines.
 

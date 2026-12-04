@@ -51,6 +51,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Claude Code now hands narrow jobs to Apothem's subagents.** Each of the
+  14 subagents' descriptions now says when to use it proactively (for example
+  "run the tests" for `test-runner` or "find every caller of X" for
+  `codebase-explorer`), the wording Claude Code's documentation gives for
+  automatic delegation. Fourteen commands and skills that overlap a subagent
+  (among them `dependency-audit`, `security-audit`, `test-suite`, `ui-design`
+  and `refactor-extract`) now hand that sweep to the subagent as their default
+  step, even on a small repository, and do it themselves only when the
+  subagent is unavailable. The `agnostic-posture` rule now says that handing
+  one bounded task to a single subagent is not agent-team dispatch, which stays
+  off by default.
+
 - **The Claude Code plugin starts a session with the core rules in short.**
   Installed as a plugin alone, Apothem used to tell each new session to read
   its four core rules in full before anything else: about 35 KB of rule text

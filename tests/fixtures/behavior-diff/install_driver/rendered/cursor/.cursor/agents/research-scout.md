@@ -1,6 +1,6 @@
 ---
 name: "research-scout"
-description: "Read-only source discovery: splits a question into facets, searches in parallel, returns a deduplicated list ranked by authority, recency and relevance; also finds DOIs and libraries. Cited report: multi-source-research; claims: fact-checker."
+description: "Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: multi-source-research; claims: fact-checker."
 readonly: true
 ---
 

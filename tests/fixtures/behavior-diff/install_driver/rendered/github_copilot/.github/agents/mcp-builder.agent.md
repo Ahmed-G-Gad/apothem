@@ -1,6 +1,6 @@
 ---
 name: "mcp-builder"
-description: "Scaffolds a Model Context Protocol (MCP) server from a tool and resource contract: typed tools, minimal surface, a list-tools smoke test, the SDK chosen by stack. Use for 'build an MCP server for <API>'. Not for tuning or securing an existing server."
+description: "Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for <API>' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one."
 tools: ["read", "edit", "search", "execute"]
 ---
 

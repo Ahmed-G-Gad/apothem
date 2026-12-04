@@ -90,7 +90,7 @@ Write the token sheet, the base sheet, and the build record first (`references/d
 
 ### 7. Sweep and finish review
 
-Run the sweep in `references/pre-delivery-checklist.md`, then the finish review, within the checklist's verification budget for each stage (section 2). Each review runs through the `design-critic` subagent in review mode, or by the same-thread route; a run without a hero stage runs the finish review alone (checklist, section 3). Captures go in the Output Surface capture folder (checklist, section 1). Then print the material request.
+Run the sweep in `references/pre-delivery-checklist.md`, then the finish review, within the checklist's verification budget for each stage (section 2). Each review MUST dispatch the `design-critic` subagent in review mode through the Agent tool, in the foreground, and use its verdict as the review result. Take the same-thread route only when the host has no subagents, has no `design-critic` agent, or knows no installed skill folder, and record `via: same-thread` for that review in the record's `review:` field. A run without a hero stage runs the finish review alone (checklist, section 3). Captures go in the Output Surface capture folder (checklist, section 1). Then print the material request.
 
 ### Fast mode
 

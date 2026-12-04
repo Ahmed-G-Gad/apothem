@@ -98,7 +98,7 @@ Read the manifest tree and lockfiles in full. Deploy a Research Team (CM-25A) fo
 
 ### Phase 1 — Per-Dependency Walk
 
-Dispatch the `agents/dependency-auditor.md` read-only risk scan first (it enumerates every direct + transitive entry and ranks known-vulnerable → unpinned → duplicate → stale against the host's audit tooling), then deepen its findings with the license + deprecation analyses below. The command consumes the agent's risk-ranked table; it does not re-derive the four risk classes. Run five complementary tools across the present ecosystems:
+Dispatch the `dependency-auditor` subagent (`agents/dependency-auditor.md`) through the Agent tool first for the read-only risk scan (it enumerates every direct + transitive entry and ranks known-vulnerable → unpinned → duplicate → stale against the host's audit tooling), then deepen its findings with the license + deprecation analyses below. This dispatch is the default step and MUST run even on a small repository; the command MUST NOT do the scan inline because the tree looks small enough to read directly. The command consumes the agent's risk-ranked table; it does not re-derive the four risk classes. Only when the Agent tool or the `dependency-auditor` subagent is unavailable does the command run the scan inline, and the report MUST say so. Run five complementary tools across the present ecosystems:
 
 | Tool | Scope | Surface |
 | ---- | ----- | ------- |

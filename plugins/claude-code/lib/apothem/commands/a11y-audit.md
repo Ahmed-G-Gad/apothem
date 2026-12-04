@@ -6,7 +6,7 @@ description: "Audits rendered pages of a web surface against WCAG 2.2 AA and rep
 argument-hint: "[path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -45,6 +45,10 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 **Pre-flight inquiry.** Phase 0 emits the typed inquiry set per `rules/authority-inquiry.md` when the deployed-surface shape is ambiguous (the root URL returns no reachable pages; the focus argument points at a non-existent page; the rendered site requires authentication credentials the audit does not carry). Each ambiguity carries the three-segment option annotation per `rules/interactive-questions.md` §3.
 
 **Pre-emission gate.** Phase 4 runs the fifteen-bar pre-emission gate (`rules/pre-emission-gate.md`) over the candidate artifact; the attestation block is recorded inside it; any bar failure blocks promotion until resolved per the iterate-on-failure protocol (`rules/pre-emission-gate.md` §3).
+
+### Design-Critique Handoff
+
+When the request is a visual design critique of a UI (a design review, or what is wrong with a screen) rather than a WCAG 2.2 AA sweep, this command MUST NOT run that critique inline. It MUST dispatch the `design-critic` subagent through the Agent tool as the default step, even on a small repository or a single screen, pass it the UI in scope (code paths, screenshots, or the page URL), and use its report as the critique result. Fall back to doing the critique inline only when the Agent tool or the `design-critic` subagent is unavailable, and say so in the report.
 
 ### Inquiry Cadence (D4)
 

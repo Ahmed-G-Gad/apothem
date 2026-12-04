@@ -1,6 +1,6 @@
 ---
 name: "prompt-evaluator"
-description: "Rubric scoring of existing prompt or model outputs: PASS/FAIL per criterion with evidence, pass rates and regressions against a baseline. Needs an explicit rubric. Building an eval: eval-harness; a full campaign: eval."
+description: "Scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval."
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -4,7 +4,7 @@ description: "Writes new behavior-first tests (Arrange-Act-Assert, failing first
 user-invocable: true
 argument-hint: "[--focus PATH] [--framework NAME]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 metadata:
   version: "0.1.0"
   updated: "2026-11-28"
@@ -29,7 +29,7 @@ A deliberately narrow surface. The skill is NOT:
 
 - **An implementation generator.** It authors tests against the unit's behavior contract; it never writes, edits, or repairs the production code the tests exercise. Implementation lands through the host's normal codegen surface, governed by `rules/host-discovery.md`.
 - **A green-bar chaser.** A test that passes before the implementation exists asserts nothing. The skill writes assertions that fail against the absent or current behavior first; the contract is satisfied by implementation outside this skill.
-- **A test runner.** It authors test files; it does not execute the suite, compute a coverage percentage, or gate on a threshold. Execution is the host's `pytest` / `vitest` / `go test` surface and the consuming command's responsibility.
+- **A test runner.** It authors test files; it does not execute the suite inline, compute a coverage percentage, or gate on a threshold. Running the authored tests is handed to the `test-runner` subagent (see Recommended Next Step), which drives the host's `pytest` / `vitest` / `go test` surface.
 - **A mock-everything tool.** Tests assert behavior, not implementation detail. The skill mocks only at owned boundaries (adapters, injected ports) and never mocks the unit under test itself.
 - **A coverage-config editor.** Threshold configuration, CI wiring, and coverage-tool selection are operator decisions surfaced as findings, never silently installed.
 
@@ -76,7 +76,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 
 ## Recommended Next Step
 
-**Run the host's test command against the authored files** (e.g., `python -m pytest <focus-path>`) to confirm every new assertion fails before the implementation lands and every control reports its expected failure, then hand the failing suite to the implementation surface.
+**Dispatch the `test-runner` subagent through the Agent tool against the authored files** (e.g., the host's `python -m pytest <focus-path>`) to confirm every new assertion fails before the implementation lands and every control reports its expected failure, and use its report as the run result. This handoff is the default step, even on a small repository; the skill MUST NOT run the tests inline instead. Only when the Agent tool or the `test-runner` subagent is unavailable MAY the run happen inline, and the report MUST say so. Then hand the failing suite to the implementation surface.
 
 ## Bindings (§0.j five-direction)
 

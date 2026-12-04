@@ -7,7 +7,7 @@ archetype: "ai-template"
 userInvocable: true
 argument-hint: "[--dataset PATH] [--scorer NAME]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -20,7 +20,7 @@ Reproducibility is the load-bearing discipline. Every run records four reproduci
 
 ## Detection Signal
 
-Triggers when the operator asks to "build an eval", "measure the model", set up an "evaluation harness", regression-test generation quality, or compare two candidate models on a labeled task. Scoring outputs that already exist routes to the prompt-evaluator agent, and a single evaluation campaign to the eval command. The signal is the demand to *measure* a candidate against labeled ground truth under a stated pass bar — not to author the prompt, tune weights, or watch production traffic.
+Triggers when the operator asks to "build an eval", "measure the model", set up an "evaluation harness", regression-test generation quality, or compare two candidate models on a labeled task. When the request is to score outputs that already exist, the skill MUST dispatch a single prompt-evaluator subagent through the Agent tool for that scoring, even for a small set of outputs, and use that subagent's report. Only when the Agent tool or the prompt-evaluator subagent is unavailable does the skill score the outputs inline, and its report says so. A single evaluation campaign routes to the eval command. The signal is the demand to *measure* a candidate against labeled ground truth under a stated pass bar — not to author the prompt, tune weights, or watch production traffic.
 
 ## Non-Goals
 
@@ -85,5 +85,5 @@ When the harness reaches a decision in any of the seven authoritative-data categ
 - **Drives →** ● Every eval-dataset definition under the host's ratified eval location. ● Every scorer specification (exact-match / rubric / LLM-judge) with its pass criterion. ● Every metrics report's reproducibility stamp (dataset version, scorer, candidate, seed).
 - **Satisfies →** ● `CLAUDE.md` Source Layout row "eval-harness" (skills/ class). ● The ai-engineering cohort's reproducible-LLM-evaluation mission.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
-- **Gated by ←** ● The harness's tool surface (Read / Write / Edit / Glob / Grep / Bash). ● The host's ratified eval-dataset format and candidate-invocation surface, discovered per `rules/host-discovery.md`.
+- **Gated by ←** ● The harness's tool surface (Read / Write / Edit / Glob / Grep / Bash, plus Agent for the single prompt-evaluator hand-off). ● The host's ratified eval-dataset format and candidate-invocation surface, discovered per `rules/host-discovery.md`.
 - **Cross-bound with ↔** ↔ `rules/host-discovery.md` (M1 — dataset format, candidate surface, confidence level discovered, never invented). ↔ `rules/interactive-questions.md` (M5 — undefined pass criteria and authoritative-data gaps route through the structured-inquiry channel). ↔ `rules/definitiveness.md` (M8 — the pass criterion is a stated threshold, never a hedged expectation). ↔ `skills/ecosystem-audit/SKILL.md` (sibling skill under the same registry section).
