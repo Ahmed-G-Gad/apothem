@@ -19,10 +19,8 @@ from apothem.lib.propagation import (
 )
 
 from .install_driver_agent_emitters import AGENT_EMITTERS, AgentEmitter
-from .install_driver_apply import _cohort_members
+from .install_driver_apply import RULE_RENDERERS, _cohort_members
 from .install_driver_converters import (
-    _antigravity_rule_text,
-    _claude_rule_text,
     _command_skill_files,
     _gemini_command_text,
     _native_markdown_command_text,
@@ -158,7 +156,7 @@ def _generated_targets_for_entry(
         return [
             dst / f"{source_path.stem}.toml" for source_path in _cohort_members(src)
         ]
-    if entry.mode in {"markdown_commands", "claude_rules", "antigravity_rules"}:
+    if entry.mode in {"markdown_commands", *RULE_RENDERERS}:
         return [dst / source_path.name for source_path in _cohort_members(src)]
     return []
 
@@ -305,8 +303,7 @@ _DRY_RUN_MESSAGE: Final[str] = DRY_RUN_MESSAGE
 #: so is every agent mode, which :data:`AGENT_EMITTERS` describes.
 _NATIVE_FILE_CONVERTERS: Final[dict[str, Callable[[Path], str]]] = {
     "markdown_commands": _native_markdown_command_text,
-    "claude_rules": _claude_rule_text,
-    "antigravity_rules": _antigravity_rule_text,
+    **RULE_RENDERERS,
 }
 
 

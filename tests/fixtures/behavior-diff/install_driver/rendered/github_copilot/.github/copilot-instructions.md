@@ -40,17 +40,18 @@ This install writes this one file and, in `.github/agents/`, Apothem's sub-agent
 
 ## Engineering disciplines in force
 
-Apothem's foundational mandates apply in every tool that reads this block:
+Apothem's foundational mandates apply in every session:
 
 - **Plans-Locality.** Plan-suite artefacts (PROGRESS.md, PLAN-NOTES.md, PHASE.md, REPORT.md) live under `<project>/.apothem/plans/{suite}/` — the sole canonical home; a legacy `<project>/.plans/` tree upgrades via `apothem migrate-workspace`. They never land in a global plans directory or any other global-ecosystem location.
-- **Authority hygiene.** Never fabricate identity, scope, security posture, or version-pin data. When generation requires data the operator has not supplied, surface the ambiguity through a question instead of inventing a plausible-looking value.
+- **Authority hygiene.** Never fabricate identity, scope, security posture, or version-pin data. Surface ambiguity through a question instead of inventing a plausible-looking value.
 - **Definitiveness.** Hedging vocabulary (`maybe`, `might`, `usually`, `generally`, `typically`, `probably`) is eliminated where binding prescription is possible. Pre / post / failure conditions are stated on every contract.
 - **Production-ready discipline.** Every change ships in production-ready form — tests, docs, CHANGELOG entry, conformant commit message, CI green — in the same change-set.
-- **Plain-language.** Codebase artefacts and user-facing prose read as natural domain language with zero trace of internal planning structure. Generated code uses domain-native names (`calculate_portfolio_risk`, not `process_data`).
-- **Human-only authorship.** Git commit messages, PR descriptions, branch names, and tag annotations carry human contributors only — never name the underlying language model, the runtime, the IDE extension, or any automated tool as a co-author.
-- **Lean-context delegation.** Where the host provides delegated-worker dispatch, broad reads and heavy workloads route to a spawned worker by default so the main working context stays lean. The heavy parallel apparatus stays opt-in; routing delegable work away from the main thread is the standing posture once dispatch is available.
-- **Observe-decide-act discipline.** Tool use runs as a loop — observe the current state, decide the next move from what was observed, then act — never an edit before a read or a result asserted before a check. Independent reads and searches run together in one pass, not one per turn; the loop closes on a verifiable condition (a gate green, a read confirmed), never a fixed number of tries. Advisory, never an auto-applied behavior.
-- **Source accessibility.** When the authoritative source for a claim, convention, or version pin is closed, paywalled, login-gated, or otherwise unreachable, ask the operator for it in full rather than substituting a lower-trust open page. Trust outranks reachability.
+- **Plain-language.** Codebase artefacts and user-facing prose read as natural domain language with zero trace of internal planning structure.
+- **Human-only authorship.** Git commit messages, PR descriptions, branch names, and tag annotations carry human contributors only — never the underlying language model, runtime, IDE extension, or any automated tool as a co-author.
+- **Lean-context delegation.** Where the host provides delegated-worker dispatch, broad reads and heavy workloads route to a spawned worker by default so the main working context stays lean. The heavy parallel apparatus stays opt-in.
+- **Observe-decide-act discipline.** Tool use runs as a loop — observe, decide from what was observed, then act — never an edit before a read or a result asserted before a check; the loop closes on a verifiable condition, never a fixed number of tries.
+- **Source accessibility.** When the authoritative source for a claim, convention, or version pin is unreachable, ask the operator for it in full rather than substituting a lower-trust open page.
+- **Session closure.** Every session ends with a recommended next step, a done / deferred account, and a statement of what was checked and how it came out.
 
 ## Modal hierarchy
 
@@ -58,7 +59,7 @@ When the operator's request conflicts with an apothem rule, the rule wins; surfa
 
 ## Maintaining this block
 
-Text outside the Apothem managed block is operator-owned and survives every re-install. Re-run `apothem install --harness github-copilot --project <this-project-root>` to refresh the block; the operation is idempotent. `apothem uninstall --harness github-copilot --project <this-project-root>` removes the block, backing the prior file up under the Apothem backup root (`~/.apothem/backups/<timestamp>/github_copilot/`) first, and removes the file only when nothing but the block remained. `apothem verify --harness github-copilot --project <this-project-root>` checks that the file is present and non-empty, and that every Apothem skill folder is in place. The skills and support folders in your user home are shared by every Apothem install that uses them, so `apothem uninstall` removes them only when no other install still lists them.
+Apothem manages this block: `apothem install --harness github-copilot --project <this-project-root>` refreshes it and `apothem uninstall --harness github-copilot --project <this-project-root>` removes it; text outside the block is left as is.
 
 ## Apothem support files
 

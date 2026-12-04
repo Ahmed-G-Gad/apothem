@@ -18,6 +18,7 @@ import re
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Final
 
 import pytest
 
@@ -675,6 +676,63 @@ class TestBuildContext:
         context = ssb.build_context(installed, {"source": "startup"})
         assert "Installed posture." in context
         assert "Injected by the project." not in context
+
+
+class TestPostureScope:
+    """The shipped posture says only what applies to the session in front of it.
+
+    The plan-suite paragraphs (the pickup point and the unresolved inquiries)
+    reach the model only when an active suite exists; the posture names no
+    single harness's instruction file and repeats no rule text beyond a
+    pointer to the pre-emission gate.
+    """
+
+    _INSTALLED: Final[Path] = Path(ssb.__file__).resolve().parents[1]
+
+    @staticmethod
+    def _project_with_suite(tmp_path: Path) -> Path:
+        project = tmp_path / "project"
+        suite = project / ".apothem" / "plans" / "suite"
+        suite.mkdir(parents=True)
+        (suite / "PROGRESS.md").write_text("## Status: active\n", encoding="utf-8")
+        (suite / "PLAN-NOTES.md").write_text("", encoding="utf-8")
+        return project
+
+    def _posture(self, context: str) -> str:
+        assert "Conformity posture:" in context
+        return context.split("Conformity posture:", 1)[1]
+
+    def test_no_plan_paragraphs_without_an_active_suite(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("LLM_PLAN_SUITES_DIR", raising=False)
+        context = ssb.build_context(self._INSTALLED, {"source": "startup"}, tmp_path)
+        posture = self._posture(context)
+        assert "No active plan suite detected" in context
+        assert "Working-trace surface" not in posture
+        assert "Unresolved-inquiry enumeration" not in posture
+        assert "rules/pre-emission-gate.md" in posture
+        assert len(posture) < 800, len(posture)
+
+    def test_plan_paragraphs_with_an_active_suite(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("LLM_PLAN_SUITES_DIR", raising=False)
+        project = self._project_with_suite(tmp_path)
+        context = ssb.build_context(self._INSTALLED, {"source": "startup"}, project)
+        posture = self._posture(context)
+        assert "Working-trace surface" in posture
+        assert "Unresolved-inquiry enumeration" in posture
+        assert ssb.PLAN_POSTURE_HEADING not in context
+
+    def test_posture_is_harness_neutral_and_drops_the_no_op_paragraph(self) -> None:
+        text = "\n".join(
+            ssb.read_conformity_posture(self._INSTALLED)
+            + ssb.read_plan_posture(self._INSTALLED)
+        )
+        assert "CLAUDE.md" not in text
+        assert "Host-discovery freshness" not in text
+        assert "fifteen-bar pre-emission gate (`rules" not in text
 
 
 class TestContextBudget:

@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode（ベータ版）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "0ebbb03a5eb33d67"
+sourceHash: "06d77588683321e6"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -116,6 +116,7 @@ OpenCode は、`instructions` リストが指定するすべてのファイル�
 OpenCode は先頭の `~/` をあなたのホームディレクトリに展開します。
 設定フォルダーがホームディレクトリの外にある場合、パスは絶対パスになり、サポートツリーは常に設定フォルダーの配下に置かれます。
 それらのルールは、`agnostic-posture`、`authority-inquiry`、`context-management`、`session-closure`、そしてルールインデックスの `apothem-rule-index` です。
+各ルールのコピーは、メンテナー向けの相互参照である末尾の `## Bindings` セクションを含みません。OpenCode はこれらのファイルをすべてのセッションで丸ごと読み込むためです。
 OpenCode はどのルールもパスでスコープしないため、それ以外のすべてのルールはオンデマンドで読み込まれます。
 それらは `~/.config/opencode/.apothem/support/` 配下に参照素材としてインストールされたまま残り、インデックスが各ルールとそれを必要とする状況を名指しします。
 ルール、テンプレート、フックプロンプトを参照するルール、スキル、コマンドは、そこからそれを読み込みます。

@@ -2,7 +2,7 @@
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
 description: "Pelihara dan perluas ekosistem Apothem dengan menulis aturan, command, helper, skill, dan hook menggunakan skema kanonis, persyaratan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -969,15 +969,25 @@ anggaran, `2` galat (eksekusi yang diukur tidak berjalan), atau `3` tidak diukur
   harness host dan pemanggilan model. `make benchmarks` tidak menjalankannya.
 
 Pemeriksaan anggaran selalu aktif (`always-on-budget-grep`) menghitung kata yang
-dipisahkan spasi dengan mengecualikan bagian Bindings dan baris penunjuk
-pendamping. Laporan JSON-nya juga memuat `always-on-loaded`: jumlah byte,
+dipisahkan spasi dengan mengecualikan bagian Bindings dan setiap penunjuk
+pendamping (penanda dan rujukan `See` sesudahnya, bukan sisa barisnya). Laporan JSON-nya juga memuat `always-on-loaded`: jumlah byte,
 karakter, dan kata dari isi tanpa frontmatter yang dimuat oleh sebuah harness,
 dijumlahkan atas seluruh aturan selalu aktif.
 Ketika diarahkan ke direktori aturan yang dikirimkan, pemeriksaan ini juga gagal
 ketika jumlah tersebut melampaui batas atas byte (dilaporkan sebagai
 `always-on-ceiling-bytes`) atau indeks aturan melampaui batas atasnya sendiri.
-Claude Code memuat salinan aturannya tanpa bagian Bindings, sehingga ukuran yang
-dimuatnya lebih kecil daripada angka yang dilaporkan pemeriksaan ini.
+Claude Code, OpenCode, dan Antigravity memuat salinan aturannya tanpa bagian
+Bindings, sehingga yang dimuat lebih kecil daripada angka yang dilaporkan
+pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk tiga belas
+pembacaan rutin, seperti `README.md`, sebuah berkas Python, `CLAUDE.md`, dan
+sebuah halaman dokumentasi, jumlah byte aturan berfilter jalur yang dimuat
+setiap pembacaan beserta batas atas yang berlaku untuknya. Ketika diarahkan ke
+direktori aturan yang dikirimkan, pemeriksaan ini gagal bila suatu pembacaan
+memuat lebih dari batas atasnya. Berkas biasa berbagi satu batas atas
+(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md`, `AGENTS.md`, dan halaman
+dokumentasi memiliki batas atas yang lebih tinggi, ditetapkan sedikit di atas
+yang dimuatnya saat ini: pembacaan itu tidak bisa bertambah, tetapi pemeriksaan
+ini tidak membuatnya lebih kecil.
 
 ## Audit Ekosistem: Menjalankan Validasi
 

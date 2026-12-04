@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "29cea23a733f1f2c"
+sourceHash: "14972d2c5a5f5ebc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -62,7 +62,7 @@ Claude Code 以 `.gitignore` 语义，将这些 glob 与文件相对于工作目
 
 约束 Apothem 自身表面的规则限定于 `CLAUDE.md`、`AGENTS.md`，以及 `rules/`、`commands/`、`skills/`、`agents/`、`hooks/` 和 `output-styles/` 下的 Markdown。应用程序仓库很少包含这些文件，因此在这样的仓库中，这些规则通过索引、通过引用它们的技能、命令或辅助程序，以及通过钩子触达会话，而不是通过路径匹配。
 
-规则副本在写入时不带其末尾的 `## Bindings` 小节，命令技能也是如此。该小节保存供维护者和合规闸门使用的相互引用。源文件保留它，其他工具收到的副本也保留它。
+规则副本在写入时不带其末尾的 `## Bindings` 小节，命令技能也是如此。该小节保存供维护者和合规闸门使用的相互引用。源文件保留它；OpenCode 和 Antigravity 的副本同样不含它。
 
 若要让某条限定范围的规则在每个会话中都保持开启，你可以尝试在 `~/.claude/CLAUDE.md` 中 Apothem 区块之外的文本里导入它，例如 `@rules/definitiveness.md`。Claude Code 的记忆页面记载了这种导入，并说明导入的路径相对于执行导入的文件进行解析。它没有说明被导入规则的 `paths` 列表会如何处理，Apothem 也尚未验证这一点。请使用 `InstructionsLoaded` 钩子检查该规则是否在启动时加载，并且不会因路径匹配而再次加载。
 

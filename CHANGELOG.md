@@ -43,6 +43,48 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Eleven instruction files now carry the same short rule
+  summary.** The "Engineering disciplines in force" list differed from tool to
+  tool: Cursor had eight entries, Gemini CLI six, and Codex, Kimi Code and
+  Qwen Code had none. All eleven instruction files now carry one shared list of
+  ten, which adds the end-of-session close. The Antigravity file leaves it out
+  because Antigravity loads the full rules. The install, uninstall and backup
+  instructions at the end of each file, which loaded into every session, are
+  now one sentence; the full steps stay on each tool's page.
+
+- **The session-start notes are shorter and fit the session.** The fixed
+  "Conformity posture" text added at the start of every session went from
+  about 2,600 characters to about 420 when no plan is in progress. The two
+  paragraphs about an active plan (where to pick up, and which open
+  questions to raise first) now appear only when the project has one. A
+  paragraph that only said nothing happens at session start is gone, the
+  pre-emission check is now one pointer to its rule, and the text no longer
+  names a single tool's instruction file.
+
+- **OpenCode and Antigravity load less rule text in every session.** Both
+  load the always-on rules whole, and each rule ended with a `## Bindings`
+  section of cross-references for maintainers, about 14 KB across the five
+  files. Their rule copies now leave that section out, as the Claude Code
+  copies already did, so each session starts with about 4,000 fewer tokens.
+  The source rules keep the section.
+
+- **Eight rules no longer load on nearly every file read.** `propagation`,
+  `surgical-manipulation`, `code-craft-markdown`, `large-file-generation`,
+  `large-file-reading`, `authority-inquiry-categories`,
+  `bidirectional-binding` and `visual-leverage` matched every Markdown file,
+  and the first two also every Python, JSON, YAML and script file, so a tool
+  that loads rules by path pulled them into almost every session. Each now
+  names only the files it governs, and the rule index still points to it for
+  everything else. Reading a README now loads 13 rules instead of 21, and a
+  Python file 3 instead of 5. The always-on rules check also adds up the
+  scoped rules that thirteen routine file reads load (`README.md`, a Python
+  file, `package.json`, `CLAUDE.md`, a documentation page and others),
+  reports them as `path-loaded`, and fails when an ordinary file read is over
+  115,000 bytes. Reading `CLAUDE.md` or `AGENTS.md` still loads about 300 KB
+  of rules, and a documentation page about 170 KB; this change does not cut
+  those reads, and their own ceilings (320,000 and 180,000 bytes) only stop
+  them from growing.
+
 - **The docs say what skill tool lists and user-only skills do in more tools.**
   GitHub Copilot and Windsurf (Devin) read a skill's `allowed-tools` as tools
   that run without a permission prompt while the skill runs, and Cursor reads
@@ -163,6 +205,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   gives the frontmatter fields as the plan schema defines them, and no longer
   claims that a tool keeps `INDEX.md` up to date or checks plans against the
   schema on every write. All 12 languages are updated.
+
+- **The 500-word limit on always-on rules counts every instruction.** The
+  check used to skip any line that carried a pointer to a companion rule, so
+  instructions written on the same line went uncounted, and three of the four
+  core rules were over the limit while the check passed. It now skips only the
+  pointer itself. `context-management`, `authority-inquiry` and
+  `session-closure` were shortened to fit, with the detail moved into the
+  companion rules that load on demand, and the always-on rules now load about
+  5 KB less in every session. The rule and the rules folder README now state
+  the limit as 500 words, which is what the check counts.
 
 - **Skills that compete for one request now name each other.** A model
   picks a skill from its description, so each description that shared a

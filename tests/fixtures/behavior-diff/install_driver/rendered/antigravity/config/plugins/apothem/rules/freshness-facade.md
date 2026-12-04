@@ -53,11 +53,3 @@ Applies at every seriousness level, scaling per the table above. Findings surfac
 ## Failure tells
 
 An "AI-generated" disclosure on a shipped page; a "replaces the legacy" replacement narrative; a "coming soon" deferral; a stale earlier-launch narrative restyled rather than documented as a platform limit.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** Every shipped-surface emission (README, docs / site, end-user release notes, commit / PR narrative); the `conformity/freshness_token_grep.py` matcher operationalizing the closed token-class list.
-- **Satisfies →** The standing-mandate end-state that shipped surfaces carry no AI-disclosure / legacy / placeholder / fix narrative; the current-version-only release facade.
-- **Established by ↑** The operator's standing-mandate set (the plain-language mandate — zero AI-disclosure / backward / placeholder / legacy narrative on shipped surfaces).
-- **Gated by ←** The shipped-vs-developer-surface boundary (developer surfaces retain process vocabulary); `rules/agnostic-posture.md` §2 (the matcher surfaces findings advisorily; CI enforces strictly).
-- **Cross-bound with ↔** `rules/plain-language.md` (sibling shipped-surface sweep — plain-language owns the mechanistic-vocabulary token-class; this rule owns the freshness-narrative token-class, same scope, non-overlapping sets); `rules/production-ready-prs.md` (M15 — the current-version-only facade and same-change-set release discipline); `conformity/freshness_token_grep.py` (the mechanical matcher this rule's §4 operationalizes). ↔ `rules/i18n-discipline.md` (the shipped translated facade is current-version-only — no machine-seeded / pending / partial deferral banner). ↔ `rules/i18n-discipline-locale-cohorts.md` (the §4 banner-free facade is current-version-only — no machine-seeded / pending / partial deferral banner).

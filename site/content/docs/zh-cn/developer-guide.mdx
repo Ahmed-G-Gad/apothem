@@ -2,7 +2,7 @@
 title: "为 Apothem 做贡献——开发者指南"
 description: "依照规范 schema、frontmatter 要求与验证流程编写规则、命令、辅助器、技能和钩子，以维护并扩展 Apothem 生态。"
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -695,7 +695,7 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
 - `bench_hooks.py` 按每个事件和匹配器，在真实负载上按原样运行 `hooks/hooks.json` 注册的每条 `shell: bash` 命令，并报告中位总耗时、最慢的命令（对照该事件的预算进行检查）以及注入的字符数。无法按注册方式运行的命令（脚本缺少可执行位时退出码为 126）算作错误，而不是通过。
 - `bench_agents.py` 报告 `NOT MEASURED`（退出码 3）：生成子代理需要一个宿主工具和一次模型调用。`make benchmarks` 不会运行它。
 
-始终生效预算检查（`always-on-budget-grep`）统计以空白分隔的单词数，并排除 Bindings 部分和配套指针行。其 JSON 报告还带有 `always-on-loaded`：某个工具加载的、去除 frontmatter 后的正文的字节数、字符数和单词数，按所有始终生效规则求和。当指向随附的规则目录时，若该总和超过字节上限（报告为 `always-on-ceiling-bytes`），或规则索引超过其自身的上限，该检查也会失败。Claude Code 加载的规则副本不含 Bindings 部分，因此其加载大小小于该检查报告的数值。
+始终生效预算检查（`always-on-budget-grep`）统计以空白分隔的单词数，并排除 Bindings 部分和每个配套指针（标记及其后的 `See` 引用，而非该行其余内容）。其 JSON 报告还带有 `always-on-loaded`：某个工具加载的、去除 frontmatter 后的正文的字节数、字符数和单词数，按所有始终生效规则求和。当指向随附的规则目录时，若该总和超过字节上限（报告为 `always-on-ceiling-bytes`），或规则索引超过其自身的上限，该检查也会失败。Claude Code、OpenCode 和 Antigravity 加载的规则副本不含 Bindings 部分，因此其加载量小于该检查报告的数值。报告还带有 `path-loaded`：对于十三种常规读取（例如 `README.md`、一个 Python 文件、`CLAUDE.md` 和一个文档页面），每次读取所加载的按路径过滤规则的字节数，以及该读取适用的上限。当指向随附的规则目录时，若任意一次读取加载的内容超过其上限，该检查即失败。普通文件共用一个上限（`path-loaded-ceiling-bytes`）。读取 `CLAUDE.md`、`AGENTS.md` 和文档页面的上限更高，设定在它们当前加载量之上不远处：这些读取无法再增长，但该检查不会让它们变小。
 
 ## 生态审计：运行验证
 

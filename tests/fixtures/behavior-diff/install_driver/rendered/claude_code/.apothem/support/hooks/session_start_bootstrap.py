@@ -425,18 +425,37 @@ def read_plan_summary(suite_dir: Path) -> PlanSummary:
     )
 
 
+#: Heading in ``hooks/messages/sessionstart.md`` above the paragraphs that apply
+#: only while a plan suite is active. The heading line never reaches the model.
+PLAN_POSTURE_HEADING: Final[str] = "### With an active plan suite"
+
+
+def _posture_parts(root: Path) -> tuple[list[str], list[str]]:
+    """Split the posture message into its standing and plan-suite lines."""
+    lines = _message_lines(root / "hooks" / "messages" / "sessionstart.md")
+    if PLAN_POSTURE_HEADING not in lines:
+        return lines, []
+    cut = lines.index(PLAN_POSTURE_HEADING)
+    return lines[:cut], lines[cut + 1 :]
+
+
 def read_conformity_posture(root: Path) -> list[str]:
-    """Read the conformity-posture context message, returning its lines.
+    """Read the standing conformity-posture lines (the pre-emission gate pointer).
 
-    The conformity posture lives at ``hooks/messages/sessionstart.md``
-    and surfaces a standing reminder block (working-trace pickup point,
-    unresolved-inquiry enumeration, host-discovery freshness, gate
-    awareness, trivial threshold). The bootstrap degrades gracefully
-    into a three-block envelope when the file is absent or unreadable;
-    a missing posture file does not break SessionStart.
+    The posture lives at ``hooks/messages/sessionstart.md``. The bootstrap
+    degrades gracefully when the file is absent or unreadable; a missing
+    posture file does not break SessionStart.
     """
+    return _posture_parts(root)[0]
 
-    return _message_lines(root / "hooks" / "messages" / "sessionstart.md")
+
+def read_plan_posture(root: Path) -> list[str]:
+    """Read the posture lines that apply only while a plan suite is active.
+
+    They name the suite's pickup point and its unresolved inquiries, so the
+    bootstrap adds them only when :func:`find_active_suite` finds a suite.
+    """
+    return _posture_parts(root)[1]
 
 
 def _message_lines(path: Path) -> list[str]:
@@ -882,6 +901,8 @@ def build_context(
         blocks.append([kb_line])
 
     posture_lines = read_conformity_posture(root)
+    if active_suite is not None:
+        posture_lines = [*posture_lines, *read_plan_posture(root)]
     if posture_lines:
         blocks.append(["Conformity posture:", *posture_lines])
 

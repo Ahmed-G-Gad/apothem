@@ -2,7 +2,7 @@
 title: "Apothem에 기여하기 — 개발자 가이드"
 description: "정식 스키마, 프런트매터 요구 사항, 검증 절차에 따라 규칙, 명령, 도우미, 스킬, 훅을 작성하여 Apothem 생태계를 유지 관리하고 확장합니다."
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -922,14 +922,22 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
   생성에는 호스트 하니스와 모델 호출이 필요하기 때문입니다.
   `make benchmarks`는 이를 실행하지 않습니다.
 
-상시 적용 예산 검사(`always-on-budget-grep`)는 Bindings 섹션과 동반 포인터
-줄을 제외하고 공백으로 구분된 단어 수를 셉니다. 이 검사의 JSON 보고서에는
+상시 적용 예산 검사(`always-on-budget-grep`)는 Bindings 섹션과 각 동반 포인터
+(표시와 그 뒤의 `See` 참조이며, 줄의 나머지는 아님)를 제외하고 공백으로 구분된 단어 수를 셉니다. 이 검사의 JSON 보고서에는
 `always-on-loaded`도 담겨 있습니다. 이는 하니스가 로드하는, 프런트매터를 제거한
 본문의 바이트, 문자, 단어 수를 상시 적용 규칙 전체에 걸쳐 합산한 값입니다.
 배포되는 규칙 디렉터리를 대상으로 실행하면, 이 검사는 그 합계가 바이트
 상한(`always-on-ceiling-bytes`로 보고됨)을 넘거나 규칙 색인이 자체 상한을 넘을
-때에도 실패합니다. Claude Code는 Bindings 섹션이 없는 규칙 사본을 로드하므로,
-그 로드 크기는 이 검사가 보고하는 수치보다 작습니다.
+때에도 실패합니다. Claude Code, OpenCode, Antigravity는 Bindings 섹션이 없는 규칙 사본을
+로드하므로, 이 검사가 보고하는 수치보다 적게 로드합니다. 보고서에는
+`path-loaded`도 담겨 있습니다. 이는 `README.md`, Python 파일, `CLAUDE.md`,
+문서 페이지 같은 일상적인 읽기 열세 가지마다, 그 읽기가 로드하는 경로 필터
+규칙의 바이트 수와 그 읽기에 적용되는 상한입니다. 배포되는 규칙 디렉터리를
+대상으로 실행하면, 이 검사는 어떤 읽기가 자기 상한보다 많이 로드할 때
+실패합니다. 일반 파일은 하나의 상한(`path-loaded-ceiling-bytes`)을 함께
+씁니다. `CLAUDE.md`, `AGENTS.md`, 문서 페이지 읽기에는 지금 로드하는 양 바로
+위로 정한 더 높은 상한이 있습니다. 이 읽기들은 더 커질 수 없지만, 이 검사가
+이들을 줄이지는 않습니다.
 
 ## 생태계 감사: 검증 실행하기
 

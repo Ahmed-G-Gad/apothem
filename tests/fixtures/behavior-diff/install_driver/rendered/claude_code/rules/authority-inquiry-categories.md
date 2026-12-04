@@ -1,16 +1,18 @@
 ---
 name: "authority-inquiry-categories"
 description: "Path-filtered companion sub-rule carrying the seven-category inquiry catalog (full forbidden-to-invent + inquire-because columns), the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, and the failure-tells enumeration declared at the parent `authority-inquiry.md` rule's anchors; demand-loaded on host-project artifact authoring."
-pathFilter: "**/*.md, **/CLAUDE.md, **/rules/**, **/commands/**, **/skills/**, **/agents/**, **/docs/**"
+pathFilter: "**/CLAUDE.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/docs/**, **/CODEOWNERS, **/SECURITY.md, **/CITATION.cff"
 alwaysApply: false
 paths:
-  - "**/*.md"
   - "**/CLAUDE.md"
-  - "**/rules/**"
-  - "**/commands/**"
-  - "**/skills/**"
-  - "**/agents/**"
+  - "**/rules/**/*.md"
+  - "**/commands/**/*.md"
+  - "**/skills/**/*.md"
+  - "**/agents/**/*.md"
   - "**/docs/**"
+  - "**/CODEOWNERS"
+  - "**/SECURITY.md"
+  - "**/CITATION.cff"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -67,6 +69,14 @@ Anything outside this carve-out goes through the inquiry surface.
 
 A `mailto:` field with a plausible-looking but unverified address. An invented domain in an MCP endpoint. A `CODEOWNERS` line with a guessed handle. A README "maintainer" field that the user has not stated. A version pin on a host-mutable dependency without the user's ratification. A `package.json` `author` field populated from `.git/config` without inquiry. A test-fixture user record with a synthetic-looking name and email. An emitted artifact carrying an unfilled `<USER-CONFIRM:…>` placeholder. A required-category decision (identity / scope / security / public-surface naming) silently resolved to an internal default.
 
+### 4. Disclosure Surface
+
+Inquiry outcomes are recorded in the disclosure ledger per `rules/disclosure-ledger.md`:
+
+- `[Inquiry — id: <inquiry-id>; category: <category>; outcome: <user-choice|fallback-to-recommended>]` for every inquired-and-resolved choice.
+- `[Default — applied: <auto-decision>; class: <carve-out class>]` for every carve-out auto-decision.
+- `<USER-CONFIRM:id=<id>>` placeholders for unresolved required inquiries (these block emission per the pre-emission gate row 5 at `rules/pre-emission-gate.md`; the mechanical matcher at `conformity/user_confirm_grep.py` enforces the placeholder absence at hook level).
+
 ## Enforcement
 
-Path-filtered (the seven glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/authority-inquiry.md`. The parent rule carries the M5 standing directive, the canonical-channel routing through `rules/interactive-questions.md`, and the disclosure-surface anchors; this companion carries the seven-row inquiry catalog with full columns, the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, and the failure-tells enumeration. Together they constitute the canonical specification for M5 — Authority Principle (inquiry half).
+Path-filtered (the glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/authority-inquiry.md`. The parent rule carries the M5 standing directive, the canonical-channel routing through `rules/interactive-questions.md`, and the disclosure-surface anchors; this companion carries the seven-row inquiry catalog with full columns, the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, the failure-tells enumeration, and the disclosure-marker list. Together they constitute the canonical specification for M5 — Authority Principle (inquiry half).

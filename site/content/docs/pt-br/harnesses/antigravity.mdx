@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "Adaptador de harness do Apothem para o Antigravity (Prévia)."
 machineTranslated: true
-sourceHash: "731f51590cf3168d"
+sourceHash: "118489f90032784e"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -59,13 +59,14 @@ remove (veja [Desinstalação](#desinstalação)).
 então cada regra do Apothem é convertida na instalação. Uma regra que sempre se
 aplica recebe `trigger: always_on`; uma regra com escopo de caminhos recebe
 `trigger: glob` com os mesmos padrões em `globs`; qualquer outra regra recebe
-`trigger: model_decision`. Toda regra mantém sua `description`. Cinco regras
+`trigger: model_decision`. Toda regra mantém sua `description` e seu corpo, sem a seção final
+`## Bindings` de referências cruzadas para mantenedores. Cinco regras
 sempre se aplicam: `agnostic-posture`, `authority-inquiry`, `session-closure`,
 `context-management` e o índice de regras `apothem-rule-index`, que nomeia todas
 as outras regras e quando lê-las. As demais regras recebem `trigger: glob`. O
 Antigravity reparte um orçamento de 20.000 tokens entre as regras sempre ativas
 e, além dele, transforma as maiores em ponteiros sob demanda; as cinco regras
-somam cerca de 11.000 tokens, então nenhuma é transformada em ponteiro.
+somam cerca de 5.000 tokens, então nenhuma é transformada em ponteiro.
 
 **Manifesto do plugin.** `plugin.json` carrega apenas `name` e `description`. O
 schema de plugin publicado na

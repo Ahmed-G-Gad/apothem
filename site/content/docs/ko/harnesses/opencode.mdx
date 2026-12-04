@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode(베타)를 위한 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "0ebbb03a5eb33d67"
+sourceHash: "06d77588683321e6"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -175,7 +175,9 @@ OpenCode는 `instructions` 목록이 명시하는 모든 파일을 모든 세션
 확장합니다. 구성 폴더가 홈 디렉터리 밖에 있으면 경로는 절대 경로가 되며, 지원 하위
 트리는 항상 구성 폴더 아래에 있습니다. 그 규칙들은 `agnostic-posture`,
 `authority-inquiry`, `context-management`, `session-closure`, 그리고 규칙 색인
-`apothem-rule-index`입니다. OpenCode는 어떤 규칙도 경로로 범위를 지정하지
+`apothem-rule-index`입니다. 각 규칙 사본에는 유지 관리자용 상호 참조인 마지막
+`## Bindings` 섹션이 빠져 있습니다. OpenCode가 이 파일들을 모든 세션에서 통째로
+로드하기 때문입니다. OpenCode는 어떤 규칙도 경로로 범위를 지정하지
 않으므로, 다른 모든 규칙은 필요할 때 읽힙니다. 이 규칙들은
 `~/.config/opencode/.apothem/support/` 아래에 참조 자료로 설치된 채 남으며, 색인은
 각 규칙과 그 규칙이 필요한 상황을 명시합니다. 규칙, 템플릿, 또는 훅 프롬프트를

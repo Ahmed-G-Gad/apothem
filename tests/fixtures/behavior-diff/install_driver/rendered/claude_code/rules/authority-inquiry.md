@@ -15,32 +15,32 @@ This rule binds **M5 — Authority Principle** (inquiry half; the discovery half
 
 ## Pre-conditions
 
-The rule applies whenever any host-project artifact about to be emitted depends on data in one of the seven inquiry categories below. Required-category inquiries (Identity, Scope direction, Security, Naming-of-public-surfaces) MUST block emission until answered; optional-category inquiries fall back to the recommended option per `rules/option-annotation.md` and record the fallback as a finding.
+The rule applies whenever any host-project artifact about to be emitted depends on data in one of the seven inquiry categories below. Required-category inquiries (Identity, Scope direction, Security, Naming-of-public-surfaces) MUST block emission until answered; optional-category inquiries fall back to the **Recommended** option per `rules/option-annotation.md` and record the fallback as a finding.
 
 ## Required behavior
 
-### The Seven Inquiry Categories (Companion Sub-Rule Anchor)
+### The Seven Inquiry Categories
 
-The seven categories are: **Identity**, **Scope direction**, **Preference**, **Security**, **Naming**, **Infrastructure**, **Version pins**. Required-category inquiries (Identity, Scope direction, Security, Naming-of-public-surfaces) block emission via `<USER-CONFIRM:id=<id>>` placeholders rejected at pre-emission gate row 5; optional-category inquiries fall back to the **Recommended** option per `rules/option-annotation.md` and record the fallback as a finding. Full per-category "Forbidden to invent" / "Inquire because" columns and the required-vs-optional explanatory paragraph live at `rules/authority-inquiry-categories.md` §1 (Companion Sub-Rule Anchor).
+The seven categories are: **Identity**, **Scope direction**, **Preference**, **Security**, **Naming**, **Infrastructure**, **Version pins**. An unanswered required inquiry stays in the artifact as a `<USER-CONFIRM:id=<id>>` placeholder, which pre-emission gate row 5 rejects.
+
+(Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §1
 
 ### Inquiry surface — canonical channel
 
-Every inquiry MUST route through the canonical structured-inquiry schema at `rules/interactive-questions.md` §2 Structured-Inquiry Shape. The structured-inquiry subset (the `questions` array, the option-set shape, the three-segment annotation, the recommendation taxonomy, the per-file destructive-op confirmation) is owned there; this rule carries the **outward-projection form** — the seven-category catalog naming *what* must be inquired, *when*, and *which* categories are required versus optional.
+Every inquiry MUST route through the structured-inquiry schema at `rules/interactive-questions.md` §2, which owns the question shape, options, annotations and destructive-op confirmation. This rule names *what* must be inquired, *when*, and which categories are required. Where the host runtime exposes no structured inquiry, the prose fallback at `rules/interactive-questions.md` §5 replaces it, and every fallback use MUST be logged in the change ledger per `rules/disclosure-ledger.md`.
 
-Where the host runtime exposes no structured inquiry, the structured prose fallback at `rules/interactive-questions.md` §5 replaces the tool invocation. Every fallback use MUST be logged in the change ledger per `rules/disclosure-ledger.md` so the degradation is never silent.
+### Carved-Out Auto-Decisions
 
-### Carved-Out Auto-Decisions (Companion Sub-Rule Anchor)
+A closed catalog of carve-out classes (pure validity, pure rigor, universally-safe security, pure formatting normalization, internal reference repair) is decided **without inquiry** and disclosed as `[Default — applied: <decision>; class: <carve-out>]`. Anything outside the carve-out goes through the inquiry surface.
 
-To prevent inquiry fatigue, a closed catalog of carve-out classes (pure validity, pure rigor, universally-safe security, pure formatting normalization, internal reference repair) is decided **without inquiry** — disclosed in the change ledger as `[Default — applied: <decision>; class: <carve-out>]`. Anything outside the carve-out goes through the inquiry surface. The full bulleted carve-out catalog lives at `rules/authority-inquiry-categories.md` §2 (Companion Sub-Rule Anchor).
+(Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §2
 
 ## Disclosure surface
 
-Inquiry outcomes are recorded in the disclosure ledger per `rules/disclosure-ledger.md`:
+Every inquiry outcome, carve-out default and unresolved placeholder is recorded in the disclosure ledger per `rules/disclosure-ledger.md`; `conformity/user_confirm_grep.py` enforces placeholder absence at hook level.
 
-- `[Inquiry — id: <inquiry-id>; category: <category>; outcome: <user-choice|fallback-to-recommended>]` for every inquired-and-resolved choice.
-- `[Default — applied: <auto-decision>; class: <carve-out class>]` for every carve-out auto-decision.
-- `<USER-CONFIRM:id=<id>>` placeholders for unresolved required inquiries (these block emission per the pre-emission gate row 5 at `rules/pre-emission-gate.md`; the mechanical matcher at `conformity/user_confirm_grep.py` enforces the placeholder absence at hook level).
+(Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §4
 
-## Failure tells (Companion Sub-Rule Anchor)
+## Failure tells
 
-The full failure-tells enumeration — invented identity / endpoint / handle data, unverified `mailto:` fields, guessed CODEOWNERS handles, host-mutable version pins without ratification, unfilled `<USER-CONFIRM:…>` placeholders, silently-resolved required-category decisions — lives at `rules/authority-inquiry-categories.md` §3 (Companion Sub-Rule Anchor).
+(Companion Sub-Rule Anchor) See `rules/authority-inquiry-categories.md` §3

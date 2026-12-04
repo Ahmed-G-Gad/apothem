@@ -50,7 +50,7 @@ Externalize critical state to durable files before it can decay:
 
 ### 2. Compaction Discipline — Detailed Trigger Catalog
 
-Compaction is the primary defense against context rot. Trigger proactively (scope per the parent rule's Seriousness Scaling table — EXPLORING applies phase-boundary triggers only; PERSONAL_USE+ applies all detailed triggers):
+Compaction is the primary defense against context rot. Trigger proactively (scope per the §7 Seriousness Scaling table — EXPLORING applies phase-boundary triggers only; PERSONAL_USE+ applies all detailed triggers):
 
 - **After every phase completion** (mandatory — execute Phase Exit Protocol first).
 - **Between phases** during continuous execution (mandatory at PERSONAL_USE+).
@@ -106,7 +106,7 @@ For conversations exceeding ~50 tool calls or ~30 minutes (`RATIONALE-2026-04-26
 
 **3.5 — Concurrent Modification Awareness:** When subagents write to shared files (PROGRESS.md, PLAN-NOTES.md, memory files), sequence these writes — never dispatch parallel agents that modify the same file. If a file was modified externally since last read, re-read before editing.
 
-**3.6 — Continuous Single-Session Execution:** Full-suite `/plan-execute` invocations advance phase-to-phase inside the same execution session by default. Boundary sequence: finish verification → write the Phase Exit Protocol → commit codebase changes → compact → run the Blind Bootstrap Sequence → start the next unblocked phase. Granular pause modes remain explicit opt-ins through the persisted `Execution mode` line.
+**3.6 — Continuous Single-Session Execution:** Full-suite plan execution halts at each phase boundary by default; continuous advancement is opt-in per `agnostic-posture.md` (the operator sets the profile `enforcement.continuous_execution` flag, passes `--no-pause`, or requests it). Once opted in, a full-suite `/plan-execute` invocation advances phase-to-phase inside the same execution session. Boundary sequence: finish verification → write the Phase Exit Protocol → commit codebase changes → compact → run the Blind Bootstrap Sequence → start the next unblocked phase. Granular pause modes remain explicit opt-ins through the persisted `Execution mode` line.
 
 Stop conditions are limited and concrete: explicit single-phase invocation; final phase complete; current phase BLOCKED; no unblocked next phase in the dependency graph; or a §1 context-health signal that persists after one recovery cycle. The recovery cycle is mandatory before stopping — externalize all observations and decisions, compact or start a fresh session, re-read the Resumption Contract and target phase, rerun the relevant output/input validation, then continue if the contradiction or degradation is gone. Silent quality degradation is forbidden.
 
@@ -163,6 +163,24 @@ Six error classes for structured recovery. Escalate to user after 3 cumulative f
 | **External** | Tool failures, API errors, permission denied, timeout | Retry once with adjusted parameters, then attempt alternative approach, then escalate |
 | **State** | Stale context, contradictions between artifacts, convention drift | Re-read authoritative source, externalize corrected state, trigger compaction if context-induced |
 
+### 7. Seriousness Scaling and Further Anti-Patterns
+
+The parent rule's behavior scales with the seriousness level (bare § numbers are this file's sections):
+
+| Level | Context Management Behavior |
+| ----- | --------------------------- |
+| EXPLORING | Basic externalize-on-decide; compact between phases (§2 detailed triggers from PERSONAL_USE+); Blind Bootstrap at session start; budget awareness (`context-management-budget.md` §7.1); no periodic snapshots |
+| PERSONAL_USE | Full externalization (§1); compact per §2; budget discipline (`context-management-budget.md` §7); periodic snapshots every 20 tool calls; Blind Bootstrap + Phase Exit Protocol active |
+| SHARED | Add long-conversation resilience (§3); Resumption-Contract convention anchoring; regression detection; graceful degradation (§4); full Blind Execution Protocol (§5) including Output Validation Gate; budget discipline enforced |
+| PUBLIC_LAUNCH | Aggressive compaction; snapshots every 15 tool calls; externalization failures block continuation; Output Validation Gate failures block execution (no override); budget discipline strictly enforced |
+
+Alongside the parent rule's anti-patterns:
+
+- **DON'T** ignore recall-degradation signals — **BECAUSE** continuing compounds the error.
+- **DON'T** hold more than 5 active threads without externalization — **BECAUSE** overflow is structural.
+- **DON'T** re-read full sources when Resumption Contract snapshots suffice — **BECAUSE** it inflates context.
+- **DON'T** redispatch a full-suite execution merely because a phase boundary was reached — **BECAUSE** continuous mode already externalizes, compacts, bootstraps, and proceeds.
+
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/PROGRESS.md`, `**/PLAN-NOTES.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/REPORT.md`, `**/PREAMBLE.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/context-management.md` §2 / §3 / §4 / §4A / §5 / §6 / §8: the parent owns the context-health signals (§1), externalization-invariant summary (§2), compaction summary (§3), blind-execution invariant (§6), context-budget summary (§7), and §2.6 scratch-convention anchor (delegated to `context-management-scratch.md`); this companion owns the operational depth.
+Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/PROGRESS.md`, `**/PLAN-NOTES.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/REPORT.md`, `**/PREAMBLE.md`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/context-management.md` §2 / §3 / §4 / §4A / §5 / §6 / §8: the parent owns the context-health signals (§1), externalization-invariant summary (§2), compaction summary (§3), blind-execution invariant (§6), context-budget summary (§7), and §2.6 scratch-convention anchor (delegated to `context-management-scratch.md`); this companion owns the operational depth, plus the seriousness-scaling table and the further anti-patterns (§7).

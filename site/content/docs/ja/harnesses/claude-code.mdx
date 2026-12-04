@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code（GA）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "29cea23a733f1f2c"
+sourceHash: "14972d2c5a5f5ebc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -105,7 +105,7 @@ Apothem 自身の面を統制するルールは、`CLAUDE.md`、`AGENTS.md`、�
 
 ルールのコピーは、コマンドスキルと同様に、末尾の `## Bindings` セクションを除いて書き込まれます。
 このセクションは、メンテナーとコンフォーミティゲートのための相互参照を保持します。
-ソースファイルはこれを保持し、他のハーネスが受け取るコピーも同様です。
+ソースファイルはこれを保持します。OpenCode と Antigravity のコピーもこのセクションを除きます。
 
 スコープ付きのルールをすべてのセッションで有効にしておくには、`~/.claude/CLAUDE.md` 内の Apothem ブロックの外にあるテキストから、たとえば `@rules/definitiveness.md` のようにインポートすることを試せます。
 Claude Code のメモリのページはこのインポートを文書化しており、インポートされたパスはインポート元のファイルからの相対パスとして解決されると述べています。

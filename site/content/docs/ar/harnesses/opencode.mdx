@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "محوّل إطار عمل Apothem لـ OpenCode (إصدار تجريبي)."
 machineTranslated: true
-sourceHash: "0ebbb03a5eb33d67"
+sourceHash: "06d77588683321e6"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -183,7 +183,9 @@ allowed materialization root`</bdi> حين يقود ذلك الرابط إلى �
 <bdi>OpenCode</bdi> بادئة <bdi>`~/`</bdi> نسبةً إلى دليلك المنزلي؛ ويكون المسار مطلقًا
 حين يقع دليل الإعداد خارجه، وتقع شجرة الدعم دائمًا تحت دليل الإعداد. وتلك القواعد هي
 <bdi>`agnostic-posture`</bdi>، و<bdi>`authority-inquiry`</bdi>، و<bdi>`context-management`</bdi>،
-و<bdi>`session-closure`</bdi>، وفهرس القواعد <bdi>`apothem-rule-index`</bdi>. ولا يقصر
+و<bdi>`session-closure`</bdi>، وفهرس القواعد <bdi>`apothem-rule-index`</bdi>. وتُكتَب كل نسخة قاعدة دون القسم الختامي
+<bdi>`## Bindings`</bdi> الذي يحمل إحالات المشرفين على الصيانة، لأن <bdi>OpenCode</bdi>
+يُحمِّل هذه الملفات كاملةً في كل جلسة. ولا يقصر
 <bdi>OpenCode</bdi> أي قاعدة على مسارات، لذا تُقرَأ كل قاعدة أخرى عند الطلب. وتبقى
 مُثبَّتةً بوصفها مادة مرجعية تحت <bdi>`~/.config/opencode/.apothem/support/`</bdi>،
 ويُسمّي الفهرس كل قاعدة والموقف الذي يستدعيها. وأيُّ قاعدة أو مهارة أو أمر يُحيل

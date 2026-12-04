@@ -29,6 +29,7 @@ from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_converters import (
     _antigravity_rule_text,
     _claude_rule_text,
+    _opencode_rule_text,
 )
 from apothem.lib.claude_skill_split import without_bindings
 from apothem.lib.frontmatter import field_value
@@ -160,11 +161,17 @@ def test_the_source_file_is_not_modified(tmp_path: Path) -> None:
     assert source.read_bytes() == before
 
 
-def test_the_other_harnesses_keep_the_section(tmp_path: Path) -> None:
+def test_antigravity_and_opencode_copies_drop_the_section_too(tmp_path: Path) -> None:
+    # Both harnesses load an always-on rule whole in every session, so their
+    # copies leave the maintainer-only section out as well.
     source = _rule(tmp_path, "# Rule\n\nBody.\n\n" + _BINDINGS_SECTION)
-    assert "## Bindings" in _antigravity_rule_text(source)
+    for render in (_antigravity_rule_text, _opencode_rule_text):
+        rendered = render(source)
+        assert "## Bindings" not in rendered, render.__name__
+        assert "Body." in rendered, render.__name__
     shipped = _RULES / "definitiveness.md"
-    assert "## Bindings" in _antigravity_rule_text(shipped)
+    assert _real_bindings_headings(_antigravity_rule_text(shipped)) == []
+    assert _real_bindings_headings(_opencode_rule_text(shipped)) == []
 
 
 # --------------------------------------------------------------------------
