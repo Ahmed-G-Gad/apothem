@@ -1,4 +1,4 @@
-description = "Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page, without fixing anything. Use when the user asks to 'audit accessibility', 'check WCAG compliance', or 'find keyboard or contrast problems'. Not for visual design critique (design-critic)."
+description = "Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page; fixes nothing. Use for 'audit accessibility', 'check WCAG compliance' or 'find contrast problems'. Visual design critique: design-critic."
 
 prompt = """
 # /a11y-audit — Per-Page Accessibility Audit (WCAG 2.2 AA)

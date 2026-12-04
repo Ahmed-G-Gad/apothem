@@ -2,7 +2,7 @@
 name: "dependency-upgrade"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Upgrade a project's third-party dependencies with changelog review, pinned versions and the host's lint, test and type-check gates. Runs only when the user invokes it (for example to bump deps or refresh the lockfile). Breaking and major bumps stop for a question; --dry-run classifies without writing; --package NAME scopes to one dependency."
+description: "Upgrades third-party dependencies with changelog review, pinned versions and the host's lint, test and type-check gates. Manual only ('bump deps', 'refresh the lockfile'). Major bumps stop for a question; --dry-run classifies only."
 archetype: "maintenance-template"
 userInvocable: true
 argument-hint: "[--package NAME] [--dry-run]"

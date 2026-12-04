@@ -2,7 +2,7 @@
 name: "plan-amend"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Changes an existing plan suite without losing resolved decisions, re-deriving only the affected spec, phases and notes. Use when the user asks to 'amend the plan', 'add a phase to the plan' or 'revert a plan change'. Needs an existing suite; to create one use plan-generate."
+description: "Changes an existing plan suite without losing resolved decisions, re-deriving only the affected spec, phases and notes. Use for 'amend the plan', 'add a phase to the plan' or 'revert a plan change'. To create a suite: plan-generate."
 argument-hint: "[amend|extend|refine|revert|weave] [suite-path] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

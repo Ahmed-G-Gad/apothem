@@ -1,6 +1,6 @@
 ---
 name: "citation-auditor"
-description: "Read-only citation audit — checks that each reference in a bibliography or cited passage exists, matches its record, and that the opened source states what the text attributes to it. Use when a draft cites sources: 'check my references', 'are these DOIs real', 'does this paper say what I cite it for'. Finding new sources routes to research-scout; a free-standing claim routes to fact-checker."
+description: "Read-only citation audit: checks that each reference exists, matches its record, and says what the text attributes to it. Use for 'check my references' or 'are these DOIs real'. New sources: research-scout; a free-standing claim: fact-checker."
 kind: local
 tools:
   - "read_file"

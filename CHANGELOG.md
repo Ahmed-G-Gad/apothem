@@ -269,6 +269,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   The session-start skill index marks `perf-audit` and `ecosystem-audit` as
   checks of an Apothem tree only.
 
+- **Skill, command and agent descriptions are at most 250 characters.**
+  Each tool loads the description of every installed skill, command and
+  agent into each session's list, and all 85 were longer, up to 1,058
+  characters. Each now says what the artifact does and the requests that
+  call it, then which sibling handles the neighbouring case, in 250
+  characters or fewer; together they went from about 33,000 characters to
+  about 20,000. `scripts/dev/validate_ecosystem.py` fails a longer one, and
+  the skills reference page states the limit.
+
 - **The Claude Code page explains the `/plan` and `/code-review` names.**
   After `apothem install`, these Apothem commands run in place of Claude
   Code's own `/plan` (plan mode) and its bundled `/code-review`. Apothem keeps
@@ -278,7 +287,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - **The Codex page explains the skill list budget.** Codex lists skills
   within 2% of the context window, or 8,000 characters, and shortens
-  descriptions first; the Codex install writes more than 20,000 characters of
+  descriptions first; the Codex install writes more than 16,000 characters of
   them. The page shows how to raise the budget with `skills.max_context_tokens`
   in `~/.codex/config.toml`.
 

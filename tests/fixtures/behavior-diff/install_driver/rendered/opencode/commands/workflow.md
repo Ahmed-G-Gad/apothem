@@ -1,5 +1,5 @@
 ---
-description: "Use for a non-trivial mission that needs independent parallel work plus adversarial verification: decomposes it, dispatches independent subagents under named return contracts, runs a refute-by-default critique on every finding, and discloses any beyond-mission fixes. Runs only when the user invokes it, as in 'fan out and verify'."
+description: "Runs a non-trivial mission as independent parallel subagents under named return contracts, critiques every finding refute-by-default, and discloses any beyond-mission fixes. Manual only, as in 'fan out and verify'."
 ---
 
 # /workflow — General-Purpose Multi-Agent Workflow Harness

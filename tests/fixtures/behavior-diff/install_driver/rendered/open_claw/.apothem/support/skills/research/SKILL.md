@@ -2,7 +2,7 @@
 name: "research"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Runs the research pipeline from idea to peer-reviewed paper, verifying each stage hand-off and halting before data collection or publication. Use for 'take this question all the way to a paper' or 'run the study from idea to paper'. Literature report: multi-source-research; one stage: that stage."
+description: "Runs the research pipeline from idea to peer-reviewed paper, checking each stage hand-off and halting before data collection or publication. Use for 'take this question all the way to a paper'. Literature report: multi-source-research."
 argument-hint: "[<<question>> | suite path] [--autonomous] [--max-rounds N] [--quick] [--verify-panel N] [--from ideate|spec|theory|sources|synthesis|proposal|design|experiment|analysis|paper|review|publish|disseminate]"
 disable-model-invocation: false
 portability: "universal"

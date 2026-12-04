@@ -1,6 +1,6 @@
 ---
 name: "multi-source-research"
-description: "Produces a cited, cross-verified research report with confidence levels, when the user asks to 'research X deeply', 'find sources on' or 'gather evidence about'. Finds new sources and writes the report; given documents: source-synthesis, one claim: fact-checker, a bare source list: research-scout."
+description: "Writes a cited, cross-verified research report with confidence levels, finding new sources. Use for 'research X deeply' or 'find sources on'. Given documents: source-synthesis; one claim: fact-checker; a bare source list: research-scout."
 user-invocable: true
 argument-hint: "[research question]"
 disable-model-invocation: false

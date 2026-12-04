@@ -1,4 +1,4 @@
-description = "Reconciles collected sources into a state-of-the-art map, a literature matrix and a research-gap statement. Use when the user asks to 'map the SOTA', 'build the literature matrix' or 'state the research gap'. Needs a source ledger from research-sources; loose documents: source-synthesis."
+description = "Reconciles collected sources into a state-of-the-art map, a literature matrix and a research-gap statement. Use for 'map the SOTA' or 'state the research gap'. Needs a research-sources ledger; loose documents: source-synthesis."
 
 prompt = """
 # /research-synthesis — SOTA Map & Gap Analysis

@@ -1,6 +1,6 @@
 ---
 name: "vuln-triage"
-description: "Triages one named CVE or security advisory: severity band, affected surface in the lockfile, reachability, and a patch, upgrade, mitigate or accept route, when the user asks to 'triage this CVE' or 'does this advisory affect us'. Does not apply fixes or scan the whole repository."
+description: "Triages one named CVE or advisory: severity, affected lockfile surface, reachability, and a patch, upgrade, mitigate or accept route. Use for 'triage this CVE' or 'does this advisory affect us'. Applies no fixes; repo-wide scans: security-audit."
 user-invocable: true
 argument-hint: "[--advisory ID] [--focus PATH]"
 disable-model-invocation: false

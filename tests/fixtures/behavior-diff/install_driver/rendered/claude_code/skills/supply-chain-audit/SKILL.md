@@ -1,6 +1,6 @@
 ---
 name: "supply-chain-audit"
-description: "Audits a repository's release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions and minimum permissions. Use when the user asks to 'audit the supply chain', 'check our SLSA and SBOM posture' or 'are our CI actions pinned'. Writes a findings file; never edits source. Dependency CVEs or licenses: dependency-audit; a release go/no-go: release-readiness."
+description: "Audits a release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions, minimal permissions. Use for 'audit the supply chain' or 'are our CI actions pinned'. Dependency CVEs: dependency-audit; go/no-go: release-readiness."
 argument-hint: "[path/to/repo/] [--focus AXIS] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

@@ -1,5 +1,5 @@
 ---
-description: "Reviews documentation pages for prose clarity, broken links, code-block tags, citations and public-API coverage, reporting severity-ranked findings per page. Use when the user asks to 'review the docs', 'check documentation quality', or 'find broken doc links'. Does not rewrite pages; rewriting: document-authoring."
+description: "Reviews documentation pages for clarity, broken links, code-block tags, citations and API coverage, ranking findings per page. Use for 'review the docs' or 'find broken doc links'. Does not rewrite pages; rewriting: document-authoring."
 ---
 
 # /docs-review — Per-Page Documentation Review

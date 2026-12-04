@@ -1,6 +1,6 @@
 ---
 name: "security-audit"
-description: "Audits a repository's security posture: secrets, injection, unsafe deserialization, path traversal, vulnerable dependencies. Use when the user asks to 'run a security audit', 'check this repo for vulnerabilities' or 'look for leaked secrets'. Writes findings. One named CVE goes to vuln-triage, threat modeling to threat-model-audit."
+description: "Audits a repo's security: secrets, injection, unsafe deserialization, path traversal, vulnerable dependencies. Use for 'run a security audit', 'check for vulnerabilities' or 'find leaked secrets'. One CVE: vuln-triage; threats: threat-model-audit."
 argument-hint: "[path/to/repo/] [--focus CATEGORY] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

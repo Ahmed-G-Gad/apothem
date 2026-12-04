@@ -1,6 +1,6 @@
 ---
 name: "a11y-audit"
-description: "Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page, without fixing anything. Use when the user asks to 'audit accessibility', 'check WCAG compliance', or 'find keyboard or contrast problems'. Not for visual design critique (design-critic)."
+description: "Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page; fixes nothing. Use for 'audit accessibility', 'check WCAG compliance' or 'find contrast problems'. Visual design critique: design-critic."
 argument-hint: "[path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

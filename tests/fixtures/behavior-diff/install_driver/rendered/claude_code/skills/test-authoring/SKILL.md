@@ -1,6 +1,6 @@
 ---
 name: "test-authoring"
-description: "Writes new behavior-first tests in Arrange-Act-Assert form, failing assertions first, covering happy path, edge boundaries and failures, when the user asks to 'write tests' or 'test this function'. Authors tests only. Whole-repo suite: test-suite; running tests: test-runner; a test-driven change to code: dev-toolkit."
+description: "Writes new behavior-first tests (Arrange-Act-Assert, failing first) for happy path, edges and failures. Use for 'write tests' or 'test this function'. Whole-repo suite: test-suite; running tests: test-runner; test-driven code change: dev-toolkit."
 user-invocable: true
 argument-hint: "[--focus PATH] [--framework NAME]"
 disable-model-invocation: false

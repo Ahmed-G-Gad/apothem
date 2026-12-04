@@ -2,7 +2,7 @@
 name: "refactor-extract"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Extracts a symbol or file without changing behavior, interactively: specifies what it does, re-derives it clean-room, then checks nothing regressed, when the user asks to 'extract this function' or 'pull this out into its own module'. Delegated refactors: refactor-surgeon."
+description: "Extracts a symbol or file without changing behavior, interactively: states what it does, re-derives it clean-room, then checks nothing regressed. Use for 'extract this function' or 'move this into a module'. Delegated refactors: refactor-surgeon."
 archetype: "refactor-template"
 userInvocable: true
 argument-hint: "[--target SYMBOL_OR_FILE]"

@@ -1,5 +1,5 @@
 ---
-description: "Sweeps a repository across all eleven review dimensions in one multi-agent run and returns one verified, severity-ranked report; it never fixes anything. Use when the user asks to 'audit the whole repo', 'run every review', or 'full audit'. For a single dimension use that dimension's own review."
+description: "Sweeps a repository across all eleven review dimensions in one multi-agent run and returns one verified, severity-ranked report; fixes nothing. Use for 'audit the whole repo' or 'full audit'. One dimension: that dimension's own review."
 ---
 
 # /audit — The Audit Fortress as a Wrapped Dynamic Workflow

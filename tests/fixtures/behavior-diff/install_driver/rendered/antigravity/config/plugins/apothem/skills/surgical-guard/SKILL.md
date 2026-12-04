@@ -2,7 +2,7 @@
 name: "surgical-guard"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Makes a minimal, anchor-bounded edit, then reviews only its diff for swallowed errors, hollow tests and docs drift, when the user asks to 'edit surgically', 'make a minimal diff' or 'guard this change'. Not for working out what the change should be (dev-toolkit)."
+description: "Makes a minimal, anchor-bounded edit, then reviews only its diff for swallowed errors, hollow tests and docs drift. Use for 'edit surgically', 'make a minimal diff' or 'guard this change'. Working out what to change: dev-toolkit."
 archetype: "guard-template"
 userInvocable: true
 argument-hint: "[change target] [--guard clean-code|test|docs|all]"

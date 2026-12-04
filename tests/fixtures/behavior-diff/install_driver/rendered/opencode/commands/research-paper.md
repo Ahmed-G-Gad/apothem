@@ -1,5 +1,5 @@
 ---
-description: "Assembles a paper draft from the synthesis, study design, and analysis, with every citation checked to resolve. Use when the user asks to 'write up the results as a paper', 'assemble the manuscript' or 'build the references section'. Not for critique (research-review) or theses (document-authoring)."
+description: "Assembles a paper draft from the synthesis, study design and analysis, with every citation checked to resolve. Use for 'write up the results as a paper' or 'assemble the manuscript'. Critique: research-review; theses: document-authoring."
 ---
 
 # /research-paper — Top-Tier Paper Draft

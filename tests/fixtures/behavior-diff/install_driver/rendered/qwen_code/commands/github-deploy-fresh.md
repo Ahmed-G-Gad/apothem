@@ -1,5 +1,5 @@
 ---
-description: "Use when a GitHub repository needs one clean first release on origin/main: a single v0.1.0 release commit, green workflow cards, a first-version changelog, and no residual runs, branches, tags, releases or history. Builds on freshify. Runs only when the user invokes it; every destructive step is confirmed."
+description: "Gives a GitHub repository one clean first release on origin/main: a single v0.1.0 commit, green workflows, a first-version changelog, no leftover runs, branches, tags or history. Builds on freshify. Manual only; destructive steps confirmed."
 ---
 
 # /github-deploy-fresh — GitHub First-Version Fresh Deployment

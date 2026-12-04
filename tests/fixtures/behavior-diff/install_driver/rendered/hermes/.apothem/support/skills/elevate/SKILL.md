@@ -2,7 +2,7 @@
 name: "elevate"
 version: "0.4.1"
 updated: "2026-10-24"
-description: "Whole-repository elevation: runs the audit sweep, then critiques naming, structure, storytelling and extensibility, remediates what it finds (deletions are confirmation-gated), propagates each change and hands off to freshify. A long multi-pass run that edits files, so it runs only when the user invokes it; bound it with --dimensions or --max-passes."
+description: "Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and hands off to freshify. Edits files, so manual only; bound with --dimensions or --max-passes."
 argument-hint: "[path/to/repo/] [--dimensions all|<list>] [--max-passes N] [--open-loop] [--autonomous] [--verify-panel N] [--strict]"
 disable-model-invocation: true
 portability: "universal"

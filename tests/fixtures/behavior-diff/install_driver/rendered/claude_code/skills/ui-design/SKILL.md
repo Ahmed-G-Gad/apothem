@@ -1,6 +1,6 @@
 ---
 name: "ui-design"
-description: "Designs, redesigns, or audits a user interface to a banded floor. Reads the project first, asks one intake question, sets scope and genre, and builds the hero first. Records each decision in a build record and a build log; writes DESIGN.md only when asked or a multi-page redesign needs it. Use when the user asks to 'design a landing page', 'redesign this page', 'restyle', 'build this component with all its states', 'audit this UI before a redesign', or 'pick a palette and type scale'. Not for a critique that ends in ranked fixes (design-critic) or backend logic."
+description: "Designs, redesigns or audits a user interface to a banded quality floor, hero first, with a build record. Use for 'design a landing page', 'redesign this page' or 'pick a palette and type scale'. Ranked critique: design-critic. Not backend logic."
 user-invocable: true
 argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--custom] [--fast] [--verbatim]"
 disable-model-invocation: false

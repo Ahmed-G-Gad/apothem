@@ -1,6 +1,6 @@
 ---
 name: "teaching-pack"
-description: "Builds a teaching pack from one paper or technical document: goals, curriculum, formula walk-throughs, worked examples, quiz with key, glossary, slides on request. For 'teach me this paper' or 'make a study guide from this spec'. Several sources: source-synthesis; critique: research-review."
+description: "Builds a teaching pack from one paper or technical document: goals, curriculum, formula walk-throughs, worked examples, quiz, glossary, optional slides. Use for 'teach me this paper'. Several sources: source-synthesis; critique: research-review."
 user-invocable: true
 argument-hint: "[source path] [--audience newcomer|practitioner|specialist] [--parts LIST] [--slides]"
 disable-model-invocation: false

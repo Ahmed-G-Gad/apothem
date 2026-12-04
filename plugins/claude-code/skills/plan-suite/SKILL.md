@@ -1,6 +1,6 @@
 ---
 name: "plan-suite"
-description: "Master Plan Suite template, read by path by the /plan pipeline stages (spec, generate, review, design, audit, execute, status, amend). Holds master-template.md, the canonical plan-suite specification. A template, not invoked directly and not listed; use the /plan commands instead."
+description: "Master Plan Suite template that the /plan stages read by path; holds master-template.md, the plan-suite specification. Not invoked directly and not listed; use the /plan commands."
 user-invocable: false
 disable-model-invocation: true
 allowed-tools: "Read"

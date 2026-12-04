@@ -1,6 +1,6 @@
 ---
 name: "dependency-auditor"
-description: "Read-only dependency-tree risk audit — flags unpinned, stale, duplicate, and known-vulnerable dependencies with manifest/lockfile evidence. Dispatch within a dependency audit, before a release cut, or after adding a dependency; one named CVE or advisory routes to the vuln-triage skill, and a signing or provenance review to the supply-chain-audit command. Detects the ecosystem via host-discovery: npm (package.json + package-lock/yarn/pnpm), pip (pyproject/requirements + lock), cargo (Cargo.toml + Cargo.lock), go (go.mod + go.sum). Runs npm audit / pip-audit / cargo audit / govulncheck and returns a risk-ranked table (known-vulnerable → unpinned → duplicate → stale) with per-row evidence; never widens a pin or escalates a scope — gaps surface as inquiry."
+description: "Read-only dependency-tree risk audit: flags known-vulnerable, unpinned, duplicate and stale dependencies with manifest and lockfile evidence, using the ecosystem's own audit tool. One CVE: vuln-triage; signing or provenance: supply-chain-audit."
 tools: "Read, Glob, Grep, Bash"
 disallowedTools: "Write, Edit, TodoWrite"
 ---

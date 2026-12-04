@@ -2,7 +2,7 @@
 name: "research-suite"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Research Suite template, read by path by the /research pipeline stages (ideate through disseminate). Holds the canonical research-suite surface: the ten rigor mandates and the thirteen-stage lifecycle. A template, not invoked directly and not listed; use the /research commands instead."
+description: "Research Suite template that the /research stages read by path: the ten rigor mandates and the thirteen-stage lifecycle. Not invoked directly and not listed; use the /research commands."
 archetype: "workflow-template"
 userInvocable: false
 disable-model-invocation: true

@@ -1,6 +1,6 @@
 ---
 name: "plan-design"
-description: "Writes the architectural design for a reviewed plan suite at _inputs/design.md: components, interfaces, decisions and diagrams. Use for 'design the architecture for this plan' or 'write the design doc for the suite'. Runs after plan-review, only for suites with architecture-bearing surfaces."
+description: "Writes the architecture design for a reviewed plan suite at _inputs/design.md: components, interfaces, decisions and diagrams. Use for 'design the architecture for this plan'. Runs after plan-review, for suites with architecture surfaces."
 argument-hint: "[path/to/plan-suite/] [--refine-existing] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

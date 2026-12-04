@@ -2,7 +2,7 @@
 name: "plan"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Runs the planning pipeline (spec, generate, review, design) with independent verification, confirming at each hand-off; execute stays a manual step the operator runs. Use when the user asks to 'plan this end to end' or 'run the full plan pipeline'. For one stage, use that stage's command."
+description: "Runs the planning pipeline (spec, generate, review, design) with independent checks and a confirmation at each hand-off; execute stays a manual step. Use for 'plan this end to end'. For one stage, use that stage's command."
 argument-hint: "[<<mission>> | suite path] [--autonomous] [--max-rounds N] [--verify-panel N] [--from spec|generate|review|design|execute]"
 disable-model-invocation: false
 portability: "universal"

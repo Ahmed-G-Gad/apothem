@@ -2,7 +2,7 @@
 name: "research-analysis"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Runs the preregistered statistical analysis on collected data: effect sizes with confidence intervals, multiple-comparison correction, robustness checks, deviation log. Use when the user asks to 'run the preregistered analysis' or 'compute effect sizes and CIs'. Not for planning the study (research-design) or writing up results (research-paper)."
+description: "Runs the preregistered statistical analysis: effect sizes with confidence intervals, multiple-comparison correction, robustness checks, deviation log. Use for 'run the preregistered analysis'. Planning: research-design; write-up: research-paper."
 argument-hint: "[--suite-name NAME] [--override] [--correction METHOD] [--alpha LEVEL]"
 disable-model-invocation: false
 portability: "universal"

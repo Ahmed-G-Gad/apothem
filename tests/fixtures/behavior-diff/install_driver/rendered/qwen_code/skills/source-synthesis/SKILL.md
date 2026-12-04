@@ -2,7 +2,7 @@
 name: "source-synthesis"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Reconciles given documents into one cited synthesis separating consensus from contested claims, when the user asks to 'synthesize these sources', 'combine these documents' or 'what do these say together'. Needs two or more sources. Finding them: multi-source-research; gap map: research-synthesis."
+description: "Reconciles two or more given documents into one cited synthesis that separates consensus from contested claims. Use for 'synthesize these sources' or 'combine these documents'. Finding sources: multi-source-research; gap map: research-synthesis."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[--sources GLOB_OR_PATHS]"

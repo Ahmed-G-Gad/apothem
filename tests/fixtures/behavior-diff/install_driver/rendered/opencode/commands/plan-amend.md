@@ -1,5 +1,5 @@
 ---
-description: "Changes an existing plan suite without losing resolved decisions, re-deriving only the affected spec, phases and notes. Use when the user asks to 'amend the plan', 'add a phase to the plan' or 'revert a plan change'. Needs an existing suite; to create one use plan-generate."
+description: "Changes an existing plan suite without losing resolved decisions, re-deriving only the affected spec, phases and notes. Use for 'amend the plan', 'add a phase to the plan' or 'revert a plan change'. To create a suite: plan-generate."
 ---
 
 # /plan-amend — Amend an Existing Plan Suite

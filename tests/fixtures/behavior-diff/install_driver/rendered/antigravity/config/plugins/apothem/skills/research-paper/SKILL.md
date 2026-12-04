@@ -2,7 +2,7 @@
 name: "research-paper"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Assembles a paper draft from the synthesis, study design, and analysis, with every citation checked to resolve. Use when the user asks to 'write up the results as a paper', 'assemble the manuscript' or 'build the references section'. Not for critique (research-review) or theses (document-authoring)."
+description: "Assembles a paper draft from the synthesis, study design and analysis, with every citation checked to resolve. Use for 'write up the results as a paper' or 'assemble the manuscript'. Critique: research-review; theses: document-authoring."
 argument-hint: "[--suite-name NAME] [--override] [--venue STYLE] [--anonymized]"
 disable-model-invocation: false
 portability: "universal"

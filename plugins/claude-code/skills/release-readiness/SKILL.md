@@ -1,6 +1,6 @@
 ---
 name: "release-readiness"
-description: "Pre-release gate sweep: use before shipping a repository to check lint, format, types, tests, dependency and supply-chain risk, visibility surfaces, changelog and version-to-tag consistency. Writes a READY or BLOCKED verdict with a blocking list to _inputs/release-readiness-findings.md. Manual only."
+description: "Pre-release gate: checks lint, format, types, tests, dependency and supply-chain risk, public surfaces, changelog and version-to-tag match, then writes a READY or BLOCKED verdict with a blocking list. Use before shipping. Manual only."
 argument-hint: "[path/to/repo/] [--strict]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"

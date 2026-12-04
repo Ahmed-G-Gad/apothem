@@ -2,7 +2,7 @@
 name: "eval"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Runs one evaluation campaign for a language model or prompt: scores each output over a dataset and reports metrics by category plus regressions against a baseline. Use when the user asks to 'run an eval campaign', 'evaluate this prompt' or 'check for regressions'. A reusable harness is eval-harness."
+description: "Runs an eval campaign for a model or prompt: scores each output on a dataset, reports metrics by category and regressions against a baseline. Use for 'run an eval campaign', 'evaluate this prompt' or 'check for regressions'. Harness: eval-harness."
 argument-hint: "[--dataset PATH] [--scorer NAME]"
 disable-model-invocation: false
 portability: "universal"

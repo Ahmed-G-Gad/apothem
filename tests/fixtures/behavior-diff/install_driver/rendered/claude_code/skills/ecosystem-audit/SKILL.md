@@ -1,6 +1,6 @@
 ---
 name: "ecosystem-audit"
-description: "Audit the apothem configuration tree as a whole for drift, orphans, dangling references and invalid frontmatter. Use when the user asks to 'audit the ecosystem', 'validate the apothem tree' or 'sweep for drift'. Report-only unless --fix is passed. Changed artifacts only: convention-auditor."
+description: "Audits the Apothem configuration tree as a whole for drift, orphans, dangling references and invalid frontmatter. Use for 'audit the ecosystem' or 'sweep for drift'. Report-only unless --fix. Changed artifacts only: convention-auditor."
 user-invocable: true
 argument-hint: "[--focus area] [--fix]"
 disable-model-invocation: false
