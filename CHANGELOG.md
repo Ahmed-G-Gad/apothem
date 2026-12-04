@@ -210,7 +210,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   write, and its lines for separate commands, so a note or a string value could
   be reported as a write to a plans folder. That text is now data, a redirect
   after the closing delimiter still counts, and a block comment or here-string
-  that is never closed holds the rest of the command.
+  that is never closed holds the rest of the command. Typographic quotes count
+  as quotes, a `$( ... )` inside a double-quoted string keeps its own quotes,
+  and a `#` after an escaped character starts no comment.
 
 - **The plan commands, rules and messages match what the code does.**
   `/plan-spec --quick` and `/research-spec --quick` write every frontmatter

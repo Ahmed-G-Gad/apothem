@@ -258,6 +258,20 @@ class TestShellWriteTargets:
             ("echo x <# open\necho y > a.md", []),
             ("$t = @'\necho y > a.md\nSet-Content -Path b.md -Value x", []),
             ('echo x > out.md ; $t = @"\necho y > a.md', ["out.md"]),
+            # CRLF line endings close a here-string like LF ones.
+            ("$t = @'\r\necho > a.md\r\n'@\r\necho > out.md", ["out.md"]),
+            # A closer with leading blanks closes nothing, so this one never
+            # closes.
+            ("$t=@'\nx > a.md\n  '@\necho > out.md", []),
+            # Typographic quotes are quotes, and open here-strings too.
+            ("echo \u2018<#\u2019 > out.md", ["out.md"]),
+            ("echo \u201c<#\u201d > out.md", ["out.md"]),
+            ("$t = @\u2018\necho > a.md\n\u2019@\necho > out.md", ["out.md"]),
+            # A ``$( ... )`` subexpression in a string holds its own quotes.
+            ('echo "$("a<#b")" > out.md', ["out.md"]),
+            ('echo "$( "x$("y")" )" ; echo z > out.md', ["out.md"]),
+            # An escaped ``<`` makes ``#`` part of a word, not a comment.
+            ("echo `<# > a.md", ["a.md"]),
         ],
     )
     def test_powershell_blocks_are_data(
@@ -269,6 +283,8 @@ class TestShellWriteTargets:
         # ``<#`` is not a block comment in a POSIX shell: ``#`` starts a word,
         # so the rest of the line is a comment and the next line still runs.
         assert ehc.shell_write_targets("cat <# x #> a.md\necho y > b.md") == ["b.md"]
+        # After an escaped ``<`` the ``#`` is part of a word, not a comment.
+        assert ehc.shell_write_targets("echo \\<# > a.md") == ["a.md"]
 
     def test_powershell_tool_reaches_the_plan_guard(
         self,
@@ -929,6 +945,7 @@ class TestReviewRegressions:
         ehc.shell_write_targets(many_tokens)
         ehc.shell_write_targets("<# @' " * 20_000, powershell=True)
         ehc.shell_write_targets("@'\n" + "'@ x\n" * 20_000, powershell=True)
+        ehc.shell_write_targets('"$("' * 20_000, powershell=True)
         ehc._eval_primitives(yaml_calls)
         assert time.perf_counter() - started < 2.0
 

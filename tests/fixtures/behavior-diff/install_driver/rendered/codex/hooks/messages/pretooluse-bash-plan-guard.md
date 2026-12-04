@@ -85,7 +85,8 @@ majority of Bash commands fall into this class.
   the backtick, so a backslash there is a path separator, and its block
   comments (`<# ... #>`) and here-strings (`@' ... '@`, `@" ... "@`, closed by
   the delimiter at the start of a line) are data, newlines included; one never
-  closed holds the rest of the command.
+  closed holds the rest of the command. Typographic quotes count as quotes, and
+  a `$( ... )` inside a double-quoted string keeps its own quotes.
 - `tee` and `touch` write every operand; `cp`, `mv` and `install` write
   their last operand or the `-t` / `--target-directory` directory; the
   PowerShell cmdlets (`Out-File`, `Set-Content`, `Add-Content`, `New-Item`,
