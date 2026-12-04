@@ -9,7 +9,7 @@ description: "The always-on index of the rule corpus — names the four rules th
 
 ## What loads
 
-Four rules apply in every session: `agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management`. A harness that loads rule files at launch has put them in your context with this index. Where yours did not, you MUST read them now. Every other rule is installed under `rules/` and scoped to the files it governs. A harness that scopes rules by path loads a scoped rule when a matching file is read or edited. A harness that does not scope by path loads none of them, so you MUST read the rule yourself. A companion (`<parent>-<aspect>`) is opened from the anchor line in its parent.
+Four rules apply in every session: `agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management`. A harness that loads rule files at launch has put them in your context with this index. Where yours did not, you MUST read them now, unless your session-start context already carries them in short; then read each one in full before work it governs. Every other rule is installed under `rules/` and scoped to the files it governs. A harness that scopes rules by path loads a scoped rule when a matching file is read or edited. A harness that does not scope by path loads none of them, so you MUST read the rule yourself. A companion (`<parent>-<aspect>`) is opened from the anchor line in its parent.
 
 After a context compaction, a scoped rule is no longer in context. Read again any rule you were applying.
 

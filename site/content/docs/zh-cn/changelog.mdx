@@ -64,6 +64,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   one bounded task to a single subagent is not agent-team dispatch, which stays
   off by default.
 
+- **The Claude Code plugin starts a session with the core rules in short.**
+  Installed as a plugin alone, Apothem used to tell each new session to read
+  its four core rules in full before anything else: about 35 KB of rule text
+  and a turn before the first task. The session-start message now gives each
+  core rule in one line and says to read a rule in full before work it
+  governs; the rule index says the same. The behavioral eval cases that test
+  whether a request reaches the right subagent, skill or command now seed the
+  files their prompts name, so a run measures routing rather than an empty
+  folder.
+
 - **Eleven instruction files now carry the same short rule
   summary.** The "Engineering disciplines in force" list differed from tool to
   tool: Cursor had eight entries, Gemini CLI six, and Codex, Kimi Code and

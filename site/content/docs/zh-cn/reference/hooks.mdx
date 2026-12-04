@@ -2,7 +2,7 @@
 title: "钩子"
 description: "在 SessionStart、PreToolUse、PostToolUse 和 Stop 上触发的工具事件处理器，加载用于强制执行 git 隔离和计划纪律的消息上下文，并具有经过测试的运行时契约和按用户划分的状态。"
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -66,7 +66,7 @@ Devin Local 从 `SessionStart`、`UserPromptSubmit` 和 `PostToolUse` 读取 `ad
 `skill-index.md` 是生成的，而非手写的：`scripts/dev/generate_skill_index.py` 从技能与命令目录渲染它，每个任务组一行，手动技能显示为 `/apothem:<name>`。在 Claude Code 上，当该文件存在时，SessionStart 钩子会将其加入会话上下文。它之所以存在，是因为一旦技能列表超出其字符预算，Claude Code 就会从列表中丢弃技能描述，而该索引让每个技能都能按任务被找到。插件安装将手动技能显示为 `/apothem:<name>`；引擎安装则去掉该前缀。该文本保持在 1,600 个字符以内，并且当已提交的文件不再与目录匹配时，`generate_skill_index.py
 --check` 会失败。
 
-当 Apothem 仅作为 Claude Code 插件运行时，启动时不会加载任何规则文件。此时 SessionStart 钩子会添加一个指向捆绑的 `rules/` 目录的简短指引。如果该目录包含 `apothem-rule-index.md`，该指引还会告诉会话先读取四条核心规则，因为在这种姿态下没有任何东西会加载它们（`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`），并点出该索引，索引说明了针对哪项任务应读取哪条规则。索引文本不会被内联。
+当 Apothem 仅作为 Claude Code 插件运行时，启动时不会加载任何规则文件。此时 SessionStart 钩子会添加一个指向捆绑的 `rules/` 目录的简短指引。如果该目录包含 `apothem-rule-index.md`，该指引还会以简短形式给出四条核心规则，每条一行，因为在这种姿态下没有任何东西会加载它们（`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`）。它告诉会话在开展某条核心规则所约束的工作之前先完整读取该规则，并点出该索引，索引说明了针对哪项任务应读取哪条规则。规则文件和索引文本都不会被内联，因此会话不再需要在第一项任务之前读取约 35 KB 的规则。
 
 当项目包含由 `knowledge-wiki` 技能创建的知识库时，SessionStart 钩子会将其指纹与上一次基线时记录的指纹进行比较；如果两者不同，就添加一行建议使用该技能的漂移模式（`--mode drift --kb <path>`）。指纹是页面数加上最新的日志条目；记录的副本是该知识库 `log.md` 中最新的一行 `baseline`，而只有漂移模式会写入它。钩子按顺序查看项目根目录下的四个路径：`knowledge-base/`、`wiki/`、`docs/knowledge-base/` 和 `docs/wiki/`，并且只考虑同时包含 `index.md` 和 `log.md` 的目录。没有知识库的项目付出的开销不到一毫秒。有知识库时，钩子最多读取 `log.md` 的最后 256 KiB，并列出三个扁平目录；它从不遍历整棵树，也从不写入。这一行只携带一个固定路径、一个日期和两个页面数，绝不包含来自知识库的文本。当没有知识库、没有基线、没有变化，或存在它无法读取的文件时，它保持静默；并且它会在每个会话中重复出现，直到漂移模式记录新的基线。位于任何其他路径的知识库在每种技能模式下都能工作，但不会获得会话开始时的这一行。
 
