@@ -1030,6 +1030,24 @@ def _powershell_write_operands(name: str, args: list[str]) -> list[str]:
 #: word, so ``a#b`` and ``${#var}`` hold none.
 _COMMENT_LEADERS: Final[str] = " \t\n;&|()<>"
 
+#: PowerShell reads the typographic quotes as the plain ones: U+2018 to
+#: U+201B as ``'`` and U+201C to U+201E as ``"``. Each maps to one character.
+_PS_SMART_QUOTES: Final[dict[int, str]] = str.maketrans(
+    "\u2018\u2019\u201a\u201b\u201c\u201d\u201e", "''''\"\"\""
+)
+
+
+def _starts_comment(text: str, index: int, escaped: int) -> bool:
+    """Whether the unquoted ``#`` at *index* starts a comment.
+
+    It must begin a word: the character before it is a comment leader that no
+    escape consumed (*escaped* is the index just past the last escape), so in
+    ``a`<#b`` or ``a\\<#b`` the ``#`` is part of a word.
+    """
+    if index == 0:
+        return True
+    return index != escaped and text[index - 1] in _COMMENT_LEADERS
+
 
 def _mask_quoted(text: str, *, powershell: bool = False) -> str:
     """*text* with every quoted, escaped or commented character replaced by ``_``.
@@ -1043,11 +1061,13 @@ def _mask_quoted(text: str, *, powershell: bool = False) -> str:
     the next character, so ``a\\>b`` holds no redirect. An unquoted ``#`` that
     begins a word starts a comment up to the newline: its text is masked, so a
     quote in ``# don't`` opens nothing and the newline still ends the statement.
+    A ``#`` after an escaped character begins no word. In a PowerShell string a
+    ``$( ... )`` subexpression is skipped whole, quotes inside it included.
     """
     escape = "`" if powershell else "\\"
     out: list[str] = []
     quote = ""
-    index = 0
+    index = escaped = 0
     end = len(text)
     while index < end:
         char = text[index]
@@ -1056,12 +1076,21 @@ def _mask_quoted(text: str, *, powershell: bool = False) -> str:
             quote = "" if char == "'" else quote
         elif char == escape and index + 1 < end:
             out.append("__")
-            index += 2
+            index = escaped = index + 2
             continue
         elif quote == '"':
             out.append(char if char == '"' else "_")
             quote = "" if char == '"' else quote
-        elif char == "#" and (index == 0 or text[index - 1] in _COMMENT_LEADERS):
+        elif powershell and char == '"':
+            # A PowerShell string may hold ``$( ... )`` with quotes of its own.
+            close = _ps_string_close(text, index + 1)
+            if close < 0:
+                out.append('"' + "_" * (end - index - 1))
+                break
+            out.append('"' + "_" * (close - index - 1) + '"')
+            index = close + 1
+            continue
+        elif char == "#" and _starts_comment(text, index, escaped):
             stop = text.find("\n", index)
             stop = end if stop < 0 else stop
             out.append("#" + "_" * (stop - index - 1))
@@ -1072,6 +1101,102 @@ def _mask_quoted(text: str, *, powershell: bool = False) -> str:
             out.append(char)
         index += 1
     return "".join(out)
+
+
+#: A PowerShell here-string opener: ``@'`` or ``@"`` with nothing after it on
+#: its line but blanks.
+_PS_HERE_OPEN_RE: Final[re.Pattern[str]] = re.compile(r"@(['\"])[ \t]*\r?\n")
+
+
+def _ps_block_end(text: str, index: int) -> tuple[int, str] | None:
+    """The end of a block comment or here-string that opens at *index*.
+
+    Returns ``(end, replacement)`` or ``None`` when no block opens there. A
+    block comment ``<# ... #>`` becomes a blank; a here-string ``@' ... '@`` or
+    ``@" ... "@`` (its closing delimiter starts a line) becomes the empty
+    string ``''``. A construct never closed holds the rest of *text*.
+    """
+    if text.startswith("<#", index):
+        stop = text.find("#>", index + 2)
+        return (len(text) if stop < 0 else stop + 2), " "
+    opener = _PS_HERE_OPEN_RE.match(text, index)
+    if opener is None:
+        return None
+    stop = text.find("\n" + opener.group(1) + "@", opener.end() - 1)
+    return (len(text) if stop < 0 else stop + 3), "''"
+
+
+def _strip_powershell_blocks(text: str) -> str:
+    """*text* with every PowerShell block comment and here-string replaced.
+
+    Their text is data: a ``>`` or a cmdlet name inside one is not a write, and
+    a newline inside one ends no statement. Quoted strings and ``#`` line
+    comments are skipped as they are read, so a ``<#`` or ``@'`` inside them
+    opens nothing. Each jump uses ``str.find``, so the scan stays linear.
+    """
+    if "<#" not in text and "@'" not in text and '@"' not in text:
+        return text
+    out: list[str] = []
+    start = index = escaped = 0
+    end = len(text)
+    while index < end:
+        char = text[index]
+        if char == "`":
+            index = escaped = index + 2
+        elif char == "'":
+            stop = text.find("'", index + 1)
+            index = end if stop < 0 else stop + 1
+        elif char == '"':
+            index = _ps_double_quote_end(text, index + 1)
+        elif char == "#" and _starts_comment(text, index, escaped):
+            stop = text.find("\n", index)
+            index = end if stop < 0 else stop
+        elif (block := _ps_block_end(text, index)) is not None:
+            out.append(text[start:index] + block[1])
+            start = index = block[0]
+        else:
+            index += 1
+    out.append(text[start:])
+    return "".join(out)
+
+
+def _ps_double_quote_end(text: str, index: int) -> int:
+    """The index just past the ``"`` that closes a string body at *index*."""
+    close = _ps_string_close(text, index)
+    return len(text) if close < 0 else close + 1
+
+
+def _ps_string_close(text: str, index: int) -> int:
+    """The index of the ``"`` that closes a string body at *index*, or ``-1``.
+
+    A ``$( ... )`` subexpression inside the string is code: its own quoted
+    strings and parentheses nest, so ``"$("a")"`` closes at its last quote. A
+    stack replaces recursion, so deep nesting stays linear and safe.
+    """
+    end = len(text)
+    stack = ['"']
+    while index < end:
+        char = text[index]
+        if char == "`":
+            index += 2
+            continue
+        if stack[-1] == '"':
+            if char == '"':
+                stack.pop()
+                if not stack:
+                    return index
+            elif text.startswith("$(", index):
+                stack.append("(")
+                index += 1
+        elif char == "'":
+            stop = text.find("'", index + 1)
+            index = end if stop < 0 else stop
+        elif char == '"' or char == "(":
+            stack.append(char)
+        elif char == ")":
+            stack.pop()
+        index += 1
+    return -1
 
 
 def _unquoted_statements(text: str, *, powershell: bool = False) -> list[str]:
@@ -1101,7 +1226,8 @@ def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     (``>``, ``>>``, ``2>``, ``&>``, ``>|``), ``tee`` and ``touch`` (every
     operand), the destination of ``cp`` / ``mv`` / ``install`` (``-t`` aware),
     and the PowerShell write cmdlets by parameter or position. Heredoc bodies
-    and comments are not inspected, null devices are dropped, and at most
+    and comments (PowerShell block comments and here-strings included) are
+    not inspected, null devices are dropped, and at most
     ``_MAX_SHELL_TARGETS`` distinct targets are returned. A ``>``, ``|`` or
     ``;`` inside single or double quotes (a search pattern, a message) or in a
     ``#`` comment is data, never a redirect or a statement break. Set
@@ -1110,6 +1236,8 @@ def shell_write_targets(command: str, *, powershell: bool = False) -> list[str]:
     path that ends in one still closes its quote.
     """
     targets: list[str] = []
+    if powershell:
+        command = _strip_powershell_blocks(command.translate(_PS_SMART_QUOTES))
     statements = _unquoted_statements(
         _strip_heredoc_bodies(command), powershell=powershell
     )

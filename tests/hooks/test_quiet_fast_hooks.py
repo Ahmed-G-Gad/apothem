@@ -223,6 +223,69 @@ class TestShellWriteTargets:
     def test_powershell_quoting(self, command: str, expected: list[str]) -> None:
         assert ehc.shell_write_targets(command, powershell=True) == expected
 
+    @pytest.mark.parametrize(
+        ("command", "expected"),
+        [
+            # A block comment is data, on one line or across several.
+            ("Write-Output x <# > a.md #> > out.md", ["out.md"]),
+            (
+                "<#\nSet-Content -Path ~/.plans/a.md -Value x\necho y > b.md\n#>\n"
+                "echo z > out.md",
+                ["out.md"],
+            ),
+            # A here-string is data, single- or double-quoted.
+            (
+                "$t = @'\necho x > ~/.plans/a.md\nit's > b.md\n'@\n"
+                "Set-Content -Path out.md -Value $t",
+                ["out.md"],
+            ),
+            (
+                '$t = @"\nCopy-Item a ~/.plans/b.md\n"quoted" > c.md\n"@\n'
+                "$t | Out-File -FilePath out.md",
+                ["out.md"],
+            ),
+            # A real redirect right after the closing delimiter still counts.
+            ("@'\nx > a.md\n'@ > ~/.plans/c.md", ["~/.plans/c.md"]),
+            ("<# note #> echo x > ~/.plans/d.md", ["~/.plans/d.md"]),
+            # A closing delimiter that does not start a line closes nothing.
+            ("@'\n x '@ > a.md\n'@ > out.md", ["out.md"]),
+            # ``<#`` or ``@'`` inside a quoted string or a line comment opens
+            # nothing.
+            ('Write-Output "<# not a comment" > out.md', ["out.md"]),
+            ("Write-Output '@'\necho x > out.md", ["out.md"]),
+            ("# see <# here\necho x > out.md", ["out.md"]),
+            # An unterminated construct holds the rest of the command.
+            ("echo x <# open\necho y > a.md", []),
+            ("$t = @'\necho y > a.md\nSet-Content -Path b.md -Value x", []),
+            ('echo x > out.md ; $t = @"\necho y > a.md', ["out.md"]),
+            # CRLF line endings close a here-string like LF ones.
+            ("$t = @'\r\necho > a.md\r\n'@\r\necho > out.md", ["out.md"]),
+            # A closer with leading blanks closes nothing, so this one never
+            # closes.
+            ("$t=@'\nx > a.md\n  '@\necho > out.md", []),
+            # Typographic quotes are quotes, and open here-strings too.
+            ("echo \u2018<#\u2019 > out.md", ["out.md"]),
+            ("echo \u201c<#\u201d > out.md", ["out.md"]),
+            ("$t = @\u2018\necho > a.md\n\u2019@\necho > out.md", ["out.md"]),
+            # A ``$( ... )`` subexpression in a string holds its own quotes.
+            ('echo "$("a<#b")" > out.md', ["out.md"]),
+            ('echo "$( "x$("y")" )" ; echo z > out.md', ["out.md"]),
+            # An escaped ``<`` makes ``#`` part of a word, not a comment.
+            ("echo `<# > a.md", ["a.md"]),
+        ],
+    )
+    def test_powershell_blocks_are_data(
+        self, command: str, expected: list[str]
+    ) -> None:
+        assert ehc.shell_write_targets(command, powershell=True) == expected
+
+    def test_bash_keeps_its_own_reading(self) -> None:
+        # ``<#`` is not a block comment in a POSIX shell: ``#`` starts a word,
+        # so the rest of the line is a comment and the next line still runs.
+        assert ehc.shell_write_targets("cat <# x #> a.md\necho y > b.md") == ["b.md"]
+        # After an escaped ``<`` the ``#`` is part of a word, not a comment.
+        assert ehc.shell_write_targets("echo \\<# > a.md") == ["a.md"]
+
     def test_powershell_tool_reaches_the_plan_guard(
         self,
         tmp_path: Path,
@@ -877,11 +940,16 @@ class TestReviewRegressions:
         long_line = "Co-Authored-By: " + "a" * 50_000
         many_tokens = "cp " + " ".join(f"f{i}" for i in range(20_000)) + " dest"
         yaml_calls = "yaml.load(" * 20_000
-        started = time.perf_counter()
+        # This process's CPU time, not wall time: a runaway pattern burns
+        # CPU, while a busy CI runner only makes the test wait its turn.
+        started = time.process_time()
         ehc._git_write_findings("git commit -m '" + long_line + "'")
         ehc.shell_write_targets(many_tokens)
+        ehc.shell_write_targets("<# @' " * 20_000, powershell=True)
+        ehc.shell_write_targets("@'\n" + "'@ x\n" * 20_000, powershell=True)
+        ehc.shell_write_targets('"$("' * 20_000, powershell=True)
         ehc._eval_primitives(yaml_calls)
-        assert time.perf_counter() - started < 2.0
+        assert time.process_time() - started < 2.0
 
 
 @pytest.mark.skipif(_BASH is None, reason=SKIP_REASON)
