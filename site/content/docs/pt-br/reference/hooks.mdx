@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Manipuladores de eventos de ferramentas que disparam em SessionStart, PreToolUse, PostToolUse e Stop, carregando contextos de mensagem que impõem o isolamento do git e a disciplina de planos, com um contrato de tempo de execução testado e estado por usuário."
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -178,10 +178,12 @@ prefixo. O texto fica abaixo de 1.600 caracteres, e `generate_skill_index.py
 Quando o Apothem é executado apenas como plugin do Claude Code, nenhum arquivo de regra é carregado na inicialização.
 O hook SessionStart então adiciona um breve ponteiro para o diretório `rules/`
 empacotado. Se esse diretório contiver `apothem-rule-index.md`, o ponteiro também
-instrui a sessão a ler primeiro as quatro regras centrais, porque nada as carrega
-nesta postura (`agnostic-posture`, `authority-inquiry`, `session-closure`,
-`context-management`), e nomeia o índice, que diz qual regra ler para
-qual tarefa. O texto do índice não é incorporado.
+traz as quatro regras centrais em forma resumida, uma linha cada, porque nada as
+carrega nesta postura (`agnostic-posture`, `authority-inquiry`, `session-closure`,
+`context-management`). Ele instrui a sessão a ler uma regra central por completo
+antes do trabalho que essa regra rege, e nomeia o índice, que diz qual regra ler
+para qual tarefa. Nem os arquivos de regra nem o texto do índice são incorporados,
+então a sessão não lê mais cerca de 35 KB de regras antes da primeira tarefa.
 
 Quando o projeto contém uma base de conhecimento criada pela skill `knowledge-wiki`, o
 hook SessionStart compara sua impressão digital com a registrada na última

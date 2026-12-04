@@ -2,7 +2,7 @@
 title: "훅"
 description: "SessionStart, PreToolUse, PostToolUse, Stop에서 발화하는 도구 이벤트 핸들러로, git 격리와 플랜 규율을 강제하는 메시지 컨텍스트를 로드하며 테스트된 런타임 계약과 사용자별 상태를 갖춥니다."
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -169,11 +169,13 @@ Claude Code에서는 압축 후 세션이 재개될 때 SessionStart 훅이 `pos
 
 Apothem이 Claude Code 플러그인으로만 실행될 때는 시작 시 어떤 규칙 파일도 로드되지
 않습니다. 그러면 SessionStart 훅이 번들된 `rules/` 디렉터리를 가리키는 짧은 포인터를
-추가합니다. 그 디렉터리에 `apothem-rule-index.md`가 있으면, 포인터는 이 상태에서는
-아무것도 네 가지 핵심 규칙(`agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management`)을 로드하지 않으므로 세션에 이를 먼저 읽으라고
-알리고, 어떤 작업에 어떤 규칙을 읽어야 하는지 알려 주는 인덱스를 명시합니다. 인덱스
-텍스트는 인라인되지 않습니다.
+추가합니다. 그 디렉터리에 `apothem-rule-index.md`가 있으면, 이 상태에서는 네 가지 핵심
+규칙(`agnostic-posture`, `authority-inquiry`, `session-closure`,
+`context-management`)을 로드하는 것이 없으므로 포인터는 이 규칙들을 각각 한 줄로
+요약해 함께 제공합니다. 또한 세션에 핵심 규칙이 다루는 작업을 하기 전에 그 규칙 전체를
+읽으라고 알리고, 어떤 작업에 어떤 규칙을 읽어야 하는지 알려 주는 인덱스를
+명시합니다. 규칙 파일도 인덱스 텍스트도 인라인되지 않으므로, 세션은 더 이상 첫 작업
+전에 약 35 KB의 규칙을 읽지 않습니다.
 
 프로젝트에 `knowledge-wiki` 스킬이 만든 지식 베이스가 있으면, SessionStart 훅은 그
 지문을 마지막 기준선에서 기록된 지문과 비교하고, 서로 다르면 스킬의 드리프트

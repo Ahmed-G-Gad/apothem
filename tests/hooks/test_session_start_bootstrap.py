@@ -612,24 +612,28 @@ class TestBuildContext:
         monkeypatch.setenv("CLAUDE_PLUGIN_ROOT", str(tmp_path / "plugin"))
         lines = ssb.plugin_alone_pointer()
         text = "\n".join(lines)
-        # One line tells the session to read the four core rules first (nothing
-        # loads them in this posture) and names the index by its resolved path;
-        # the index body is not inlined.
+        # One line says the four core rules follow in short (nothing loads them
+        # in this posture), when to read one in full, and names the index; the
+        # index body is not inlined.
         pointer = [line for line in lines if "rule index" in line]
         assert len(pointer) == 1
         assert "apothem-rule-index.md" in pointer[0]
+        assert "MUST read a core rule in full" in pointer[0]
         # The folder is named once in the whole block; the rules after it are
         # named relative to it.
         assert text.count(str(rules.resolve())) == 1
-        assert "MUST read them first" in pointer[0]
-        assert pointer[0].index("MUST read them first") < pointer[0].index("rule index")
-        for name in (
+        # Then one digest line per core rule, in order, right after it.
+        start = lines.index(pointer[0]) + 1
+        names = (
             "agnostic-posture",
             "authority-inquiry",
             "session-closure",
             "context-management",
-        ):
-            assert name in pointer[0]
+        )
+        for offset, name in enumerate(names):
+            assert lines[start + offset].startswith(f"  - {name}: ")
+        # A summary, not the rule bodies: the whole block stays small.
+        assert len(text.encode("utf-8")) < 2500
         assert "# Index" not in text
         assert "${" not in text
         assert text.isascii()
@@ -657,6 +661,12 @@ class TestBuildContext:
             )
         }
         assert always_on - {"apothem-rule-index"} == set(ssb._CORE_RULES)
+
+    def test_plugin_pointer_digest_covers_exactly_the_core_rules(self) -> None:
+        assert set(ssb._CORE_DIGEST) == set(ssb._CORE_RULES)
+        for name, line in ssb._CORE_DIGEST.items():
+            assert line.isascii(), name
+            assert len(line) <= 260, name
 
     def test_posture_comes_from_the_installed_tree_not_the_project(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

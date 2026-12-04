@@ -2,7 +2,7 @@
 title: "フック"
 description: "SessionStart、PreToolUse、PostToolUse、Stop で発火するツールイベントハンドラー。git の隔離とプラン規律を強制するメッセージコンテキストを読み込み、テスト済みのランタイム契約とユーザーごとの状態を備えます。"
 machineTranslated: true
-sourceHash: "fb655692d8ef114b"
+sourceHash: "9b3f960111f89b51"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -168,8 +168,10 @@ Apothem を Claude Code プラグインとしてだけ実行する場合、起�
 ありません。そのとき SessionStart フックは、同梱の `rules/` ディレクトリへの短いポインターを加えます。
 そのディレクトリに `apothem-rule-index.md` がある場合、ポインターは、この形態では何もそれらを
 読み込まないため 4 つのコアルール（`agnostic-posture`、`authority-inquiry`、`session-closure`、
-`context-management`）を最初に読むようセッションに伝え、どのタスクにどのルールを読むべきかを示す
-インデックスの名前も挙げます。インデックスのテキストはインライン化されません。
+`context-management`）をそれぞれ 1 行の要約で示します。そして、コアルールが扱う作業の前にはその
+ルールを全文で読むようセッションに伝え、どのタスクにどのルールを読むべきかを示すインデックスの名前も
+挙げます。ルールファイルもインデックスのテキストもインライン化されないため、セッションは最初のタスクの
+前に約 35 KB のルールを読むことがなくなりました。
 
 プロジェクトに `knowledge-wiki` スキルで作られたナレッジベースがある場合、SessionStart フックは
 そのフィンガープリントを前回のベースラインで記録されたものと比較し、異なっていれば、スキルの
