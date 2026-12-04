@@ -2,7 +2,7 @@
 name: "eval-harness"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Build a reproducible evaluation harness for a prompt or model: versioned labeled dataset, scorer, runner and a report with pass rate, interval and regressions. Use when the user asks to 'build an eval' or 'compare models on a labeled task'. One campaign: eval; rubric scoring: prompt-evaluator."
+description: "Builds a reproducible evaluation harness for a prompt or model: versioned labeled dataset, scorer, runner and a report with pass rate and regressions. Use for 'build an eval'. One campaign: eval; rubric scoring: prompt-evaluator."
 archetype: "ai-template"
 userInvocable: true
 argument-hint: "[--dataset PATH] [--scorer NAME]"

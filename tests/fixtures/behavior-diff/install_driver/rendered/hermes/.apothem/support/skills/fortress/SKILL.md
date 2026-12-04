@@ -2,7 +2,7 @@
 name: "fortress"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Hardens a repository end to end: runs the audit sweep, verifies each finding, remediates survivors through the surgical-guard, secret-rotation and vuln-triage skills, re-audits within --max-rounds, then gates through release-readiness and reports one next move. Runs only when the user invokes it; every irreversible step is confirmed."
+description: "Hardens a repository end to end: audit sweep, finding checks, fixes through surgical-guard, secret-rotation and vuln-triage, re-audit within --max-rounds, then the release-readiness gate. Manual only; every irreversible step is confirmed."
 argument-hint: "[path/to/repo/] [--scope security|hardening|all] [--autonomous] [--max-rounds N] [--verify-panel N]"
 disable-model-invocation: true
 portability: "universal"

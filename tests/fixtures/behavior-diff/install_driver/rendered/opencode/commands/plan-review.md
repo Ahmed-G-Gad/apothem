@@ -1,5 +1,5 @@
 ---
-description: "Reads an existing plan suite line by line for fidelity, consistency, completeness and risk, then applies only the revisions the user approves. Use when the user asks to 'review the plan', 'check the phases for gaps' or 'is the plan complete'. Writes no new plan; unattended fix loop: plan-audit."
+description: "Reviews an existing plan suite line by line for fidelity, consistency, completeness and risk, then applies only the revisions the user approves. Use for 'review the plan' or 'check the phases for gaps'. Unattended fix loop: plan-audit."
 ---
 
 # /plan-review — Review and Refine an Existing Plan Suite

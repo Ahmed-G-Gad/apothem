@@ -1,5 +1,5 @@
 ---
-description: "Use when a repository must be made fresh and release-clean: purges caches and stale artifacts, removes legacy narrative and back-references, normalizes file and folder names, keeps a current-version-only changelog, and drives quality gates green. Forge-agnostic. Runs only when the user invokes it; every destructive step is confirmation-gated."
+description: "Makes a repository fresh and release-clean: purges caches and stale artifacts, removes legacy narrative, normalizes names, keeps a current-version-only changelog, drives gates green. Manual only; every destructive step is confirmed."
 ---
 
 # /freshify — Agnostic Freshening Core

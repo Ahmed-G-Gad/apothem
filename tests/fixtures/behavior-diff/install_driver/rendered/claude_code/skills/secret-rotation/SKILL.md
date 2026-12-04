@@ -1,6 +1,6 @@
 ---
 name: "secret-rotation"
-description: "Use when a credential has leaked or been committed ('rotate a secret', 'a key leaked') and must be retired safely: revokes the exposed secret at its issuer first, re-issues a least-privilege replacement, rewires config through env vars or a secret manager, then checks no plaintext remains. Runs only when the user invokes it."
+description: "Use when a credential has leaked or been committed ('rotate a secret', 'a key leaked'): revokes it at the issuer first, issues a least-privilege replacement, moves config to env vars or a secret manager, checks no plaintext remains. Manual only."
 user-invocable: true
 argument-hint: "[--scope PATH]"
 disable-model-invocation: true

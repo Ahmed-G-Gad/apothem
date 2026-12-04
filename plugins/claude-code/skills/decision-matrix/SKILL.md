@@ -1,6 +1,6 @@
 ---
 name: "decision-matrix"
-description: "Choose between two or more options with a weighted, evidence-cited matrix, a runner-up and a first step. Use when the user asks to 'compare these options', 'help me choose between', 'weigh the trade-offs' or 'which one should we pick'. Not for single-answer lookups or building a chosen option."
+description: "Chooses between two or more options with a weighted, evidence-cited matrix, a runner-up and a first step. Use for 'compare these options', 'help me choose between' or 'which one should we pick'. Not for single-answer lookups."
 user-invocable: true
 argument-hint: "[decision question]"
 disable-model-invocation: false

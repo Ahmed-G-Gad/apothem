@@ -2,7 +2,7 @@
 name: "code-audit"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Cross-file forensic audit: hidden coupling, type-hint gaps, coverage holes, dead and duplicate code. Use when the user asks to 'find hidden coupling', 'find dead code' or 'check cross-file consistency'. Not per-file style (code-review), layer rules (architecture-review) or a full sweep (audit)."
+description: "Cross-file forensic audit: hidden coupling, type-hint gaps, coverage holes, dead and duplicate code. Use for 'find hidden coupling' or 'find dead code'. Per-file style: code-review; layer rules: architecture-review; full sweep: audit."
 argument-hint: "[path/to/repo/] [--focus AREA] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

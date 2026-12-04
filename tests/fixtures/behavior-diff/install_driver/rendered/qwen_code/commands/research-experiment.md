@@ -1,5 +1,5 @@
 ---
-description: "Runs the preregistered study protocol and records raw data with provenance: experiment log, data, and reproducibility manifest (environment, seed, version pins). Manual only, because it executes the protocol and writes data. Deviations are disclosed; null results are recorded as faithfully as confirming ones."
+description: "Runs the preregistered study protocol and records raw data with provenance: experiment log, data and a reproducibility manifest. Manual only, because it runs the protocol and writes data. Deviations and null results are recorded faithfully."
 ---
 
 # /research-experiment — Run & Record (Reproducible)

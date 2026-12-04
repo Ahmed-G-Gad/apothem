@@ -2,7 +2,7 @@
 name: "multi-source-research"
 version: "0.2.0"
 updated: "2026-10-26"
-description: "Produces a cited, cross-verified research report with confidence levels, when the user asks to 'research X deeply', 'find sources on' or 'gather evidence about'. Finds new sources and writes the report; given documents: source-synthesis, one claim: fact-checker, a bare source list: research-scout."
+description: "Writes a cited, cross-verified research report with confidence levels, finding new sources. Use for 'research X deeply' or 'find sources on'. Given documents: source-synthesis; one claim: fact-checker; a bare source list: research-scout."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[research question]"

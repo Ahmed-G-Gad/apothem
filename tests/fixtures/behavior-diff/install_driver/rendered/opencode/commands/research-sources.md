@@ -1,5 +1,5 @@
 ---
-description: "Collects and screens the literature for a ratified research spec: deduplication, ranking and extraction with provenance. Use when the user asks to 'collect the sources', 'build the source ledger' or 'screen the literature for the spec'. No spec yet: multi-source-research. Does not synthesize."
+description: "Collects and screens the literature for a ratified research spec: dedupe, ranking and extraction with provenance. Use for 'collect the sources' or 'build the source ledger'. No spec yet: multi-source-research. Does not synthesize."
 ---
 
 # /research-sources — Systematic Source Collection

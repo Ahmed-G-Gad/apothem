@@ -2,7 +2,7 @@
 name: "plan-spec"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Turns free-form prose, notes or rough requirements into a spec-grade _spec/spec.md that keeps the author's wording and settles open questions by inquiry. Use when the user asks to 'turn these notes into a spec', 'refine these requirements' or 'prepare this for planning'. Research: research-spec."
+description: "Turns prose, notes or rough requirements into a spec-grade _spec/spec.md that keeps the author's wording and settles open questions by asking. Use for 'turn these notes into a spec' or 'refine these requirements'. Research: research-spec."
 argument-hint: "[path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]"
 disable-model-invocation: false
 portability: "universal"

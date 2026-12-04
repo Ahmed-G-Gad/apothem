@@ -2,7 +2,7 @@
 name: "dependency-audit"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins, ranking findings per dependency. Use when the user asks to 'audit dependencies' or 'review licenses'. Not for one named CVE (vuln-triage) or release signing (supply-chain-audit)."
+description: "Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins. Use for 'audit dependencies' or 'review licenses'. One named CVE: vuln-triage; release signing: supply-chain-audit."
 argument-hint: "[path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

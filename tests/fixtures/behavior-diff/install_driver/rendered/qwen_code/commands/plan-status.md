@@ -1,5 +1,5 @@
 ---
-description: "Reports plan-suite progress from its tracking files across tasks, phases and artifacts, read-only. Use when the user asks 'where are we on the plan', 'show plan status', or 'what is left in the phases'. Changes no files; --verbose adds a health grade and spot checks."
+description: "Reports plan-suite progress across tasks, phases and artifacts from its tracking files; read-only. Use for 'where are we on the plan' or 'what is left in the phases'. --verbose adds a health grade and spot checks."
 ---
 
 # /plan-status — Show Plan Progress

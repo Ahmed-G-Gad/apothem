@@ -2,7 +2,7 @@
 name: "security-audit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Audits a repository's security posture: secrets, injection, unsafe deserialization, path traversal, vulnerable dependencies. Use when the user asks to 'run a security audit', 'check this repo for vulnerabilities' or 'look for leaked secrets'. Writes findings. One named CVE goes to vuln-triage, threat modeling to threat-model-audit."
+description: "Audits a repository's security posture: secrets, injection, unsafe deserialization, path traversal, vulnerable dependencies. Use for 'run a security audit' or 'look for leaked secrets'. One CVE: vuln-triage; threat modeling: threat-model-audit."
 argument-hint: "[path/to/repo/] [--focus CATEGORY] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

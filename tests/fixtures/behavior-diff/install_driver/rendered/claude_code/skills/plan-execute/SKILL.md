@@ -1,6 +1,6 @@
 ---
 name: "plan-execute"
-description: "Use to implement one phase of a reviewed plan suite: reads the phase file and progress notes, verifies prerequisites and review scorecards, implements each task with per-task commits, runs quality gates, and writes the phase report. Runs only when the user invokes it, because it changes code and commits."
+description: "Implements one phase of a reviewed plan suite: checks prerequisites and review scorecards, commits per task, runs quality gates and writes the phase report. Runs only when the user invokes it, because it changes code and commits."
 argument-hint: "[path/to/plan-suite/] [phase-id] [--dry-run]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"

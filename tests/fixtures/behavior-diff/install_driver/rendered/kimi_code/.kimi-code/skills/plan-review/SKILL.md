@@ -2,7 +2,7 @@
 name: "plan-review"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Reads an existing plan suite line by line for fidelity, consistency, completeness and risk, then applies only the revisions the user approves. Use when the user asks to 'review the plan', 'check the phases for gaps' or 'is the plan complete'. Writes no new plan; unattended fix loop: plan-audit."
+description: "Reviews an existing plan suite line by line for fidelity, consistency, completeness and risk, then applies only the revisions the user approves. Use for 'review the plan' or 'check the phases for gaps'. Unattended fix loop: plan-audit."
 argument-hint: "[path/to/plan-suite/] [--focus AREA] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

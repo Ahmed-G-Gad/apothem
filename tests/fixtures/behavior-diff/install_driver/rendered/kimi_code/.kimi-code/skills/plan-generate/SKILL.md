@@ -2,7 +2,7 @@
 name: "plan-generate"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Generates a full plan suite (master plan, progress log, decision notes, per-phase files) from a written spec or raw prose. Use when the user asks to 'generate the plan suite', 'turn this spec into a phased plan', or 'break this project into phases'. Not for refining prose (plan-spec)."
+description: "Generates a full plan suite (master plan, progress log, decision notes, per-phase files) from a written spec or raw prose. Use for 'generate the plan suite' or 'break this project into phases'. Refining prose: plan-spec."
 argument-hint: "[path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

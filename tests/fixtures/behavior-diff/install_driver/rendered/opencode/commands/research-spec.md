@@ -1,5 +1,5 @@
 ---
-description: "Frames a research question or notes into a testable spec: falsifiable hypotheses, inclusion and exclusion scope, success metrics. Use when the user asks to 'frame this research question', 'turn my notes into a research spec', or 'scope this study'. Not for generating questions (research-ideate)."
+description: "Frames a research question or notes into a testable spec: falsifiable hypotheses, scope, success metrics. Use for 'frame this research question' or 'scope this study'. Generating questions: research-ideate."
 ---
 
 # /research-spec — Frame the Research Question

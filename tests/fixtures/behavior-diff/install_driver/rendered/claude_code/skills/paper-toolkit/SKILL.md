@@ -1,6 +1,6 @@
 ---
 name: "paper-toolkit"
-description: "Papers with no research suite: 'write a reading note', 'compare these papers', 'draft related work', 'list the questions reviewers would ask', 'dedupe my references', 'turn DOIs into BibTeX entries'. Referee-style review of a full manuscript: research-review; work inside a research suite: research. Reference checks: citation-auditor. Loose files: source-synthesis."
+description: "Paper tasks outside a research suite: reading notes, paper comparisons, related work, likely reviewer questions, reference dedupe, DOIs to BibTeX. Full referee review: research-review; inside a suite: research; reference checks: citation-auditor."
 user-invocable: true
 argument-hint: "[--mode note|compare|related|critique|style|entries] [PAPER_DRAFT_OR_IDENTIFIERS...] [--focus QUESTION]"
 disable-model-invocation: false

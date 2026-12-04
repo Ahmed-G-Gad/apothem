@@ -1,6 +1,6 @@
 ---
 name: "github-deploy-next"
-description: "Use to run the next release cycle on a GitHub repository: merge ready pull requests, resolve the issues the release addresses, derive the SemVer bump from commits, roll the changelog, and publish a signed tag with release notes. For the first release use github-deploy-fresh. Runs only when the user invokes it; merge and publish are confirmed."
+description: "Runs the next release cycle on GitHub: merges ready pull requests, closes addressed issues, derives the SemVer bump, rolls the changelog, publishes a signed tag with notes. First release: github-deploy-fresh. Manual only; merge and publish confirmed."
 argument-hint: "[path/to/repo/] [--bump major|minor|patch] [--strict]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"

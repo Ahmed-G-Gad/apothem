@@ -1,5 +1,5 @@
 ---
-description: "Reviews source files one at a time for readability, naming, complexity, idiom fit and comment quality, and reports severity-ranked findings without editing. Use when the user asks to 'review the code', 'check code quality', or 'review these files'. Not for cross-file issues (code-audit) or a review of a diff or pull request (the host's own review command)."
+description: "Reviews source files one at a time for readability, naming, complexity, idioms and comments; ranked findings, no edits. Use for 'review the code' or 'review these files'. Cross-file: code-audit; a diff or pull request: the host's review command."
 ---
 
 # /code-review — Per-File Code Quality Review

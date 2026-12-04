@@ -1,6 +1,6 @@
 ---
 name: "knowledge-wiki"
-description: "Adds sources to and audits an index-first Markdown knowledge base, when the user asks to 'add this paper to the wiki', 'ingest these sources', 'lint the wiki' or 'what changed in the knowledge base'. Modes: ingest, lint, drift, hubs. Not source discovery or a one-off summary."
+description: "Adds sources to and audits an index-first Markdown knowledge base. Use for 'add this paper to the wiki', 'ingest these sources' or 'lint the wiki'. Modes: ingest, lint, drift, hubs. Not source discovery or a one-off summary."
 user-invocable: true
 argument-hint: "[--mode ingest|lint|drift|hubs] [--kb PATH] [--source PATH_OR_ID] [--focus QUESTION]"
 disable-model-invocation: false

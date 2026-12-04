@@ -1,6 +1,6 @@
 ---
 name: "prompt-engineering"
-description: "Designs a structured prompt and validates it against happy, edge and adversarial eval cases, when the user asks to 'design a prompt', 'write a system prompt for' or 'improve this prompt'. Delivers the prompt plus its eval set; not a running agent or a model benchmark (eval-harness)."
+description: "Designs a structured prompt and tests it on happy, edge and adversarial eval cases. Use for 'design a prompt', 'write a system prompt for' or 'improve this prompt'. Not a running agent or a model benchmark (eval-harness)."
 user-invocable: true
 argument-hint: "[--task DESCRIPTION]"
 disable-model-invocation: false

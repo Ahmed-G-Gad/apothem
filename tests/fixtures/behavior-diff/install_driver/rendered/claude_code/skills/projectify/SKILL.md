@@ -1,6 +1,6 @@
 ---
 name: "projectify"
-description: "Builds the Description, Instruction and knowledge files for a chat-app Project or custom assistant within a measured context budget, when the user asks to 'projectify this', 'write Project instructions' or 'set up a custom assistant'. Not for repository rules, skills or commands."
+description: "Builds the description, instructions and knowledge files for a chat-app Project or custom assistant within a measured context budget. Use for 'projectify this' or 'write Project instructions'. Not for repository rules, skills or commands."
 user-invocable: true
 argument-hint: "[project subject] [--platform claude|chatgpt|gemini] [--autonomous]"
 disable-model-invocation: false

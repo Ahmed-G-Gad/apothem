@@ -1,5 +1,5 @@
 ---
-description: "Reviews a repository's developer experience from a first-time user's view: CLI ergonomics, error messages, install flow and docs discoverability. Use when the user asks to 'review the CLI UX', 'audit the install flow' or 'is this easy to adopt'. Read-only. Screens: design-critic."
+description: "Reviews a repository's developer experience as a first-time user: CLI ergonomics, error messages, install flow, docs discoverability. Use for 'review the CLI UX' or 'audit the install flow'. Read-only. Screens: design-critic."
 ---
 
 # /ux-review — Developer-Experience Review (CLI · Install · Docs · Errors)

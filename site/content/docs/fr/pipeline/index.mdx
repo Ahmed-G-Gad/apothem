@@ -153,50 +153,50 @@ page générée à partir de la même définition.
 
 | Command | Summary |
 | --- | --- |
-| [/plan](/docs/pipeline/plan) | Runs the planning pipeline (spec, generate, review, design) with independent verification, confirming at each hand-off; execute stays a manual step the … |
-| [/plan-spec](/docs/pipeline/plan-spec) | Turns free-form prose, notes or rough requirements into a spec-grade _spec/spec.md that keeps the author's wording and settles open questions by inquiry. |
+| [/plan](/docs/pipeline/plan) | Runs the planning pipeline (spec, generate, review, design) with independent checks and a confirmation at each hand-off; execute stays a manual step. |
+| [/plan-spec](/docs/pipeline/plan-spec) | Turns prose, notes or rough requirements into a spec-grade _spec/spec.md that keeps the author's wording and settles open questions by asking. |
 | [/plan-generate](/docs/pipeline/plan-generate) | Generates a full plan suite (master plan, progress log, decision notes, per-phase files) from a written spec or raw prose. |
-| [/plan-review](/docs/pipeline/plan-review) | Reads an existing plan suite line by line for fidelity, consistency, completeness and risk, then applies only the revisions the user approves. |
-| [/plan-design](/docs/pipeline/plan-design) | Writes the architectural design for a reviewed plan suite at _inputs/design.md: components, interfaces, decisions and diagrams. |
-| [/plan-execute](/docs/pipeline/plan-execute) | Use to implement one phase of a reviewed plan suite: reads the phase file and progress notes, verifies prerequisites and review scorecards, implements each … |
+| [/plan-review](/docs/pipeline/plan-review) | Reviews an existing plan suite line by line for fidelity, consistency, completeness and risk, then applies only the revisions the user approves. |
+| [/plan-design](/docs/pipeline/plan-design) | Writes the architecture design for a reviewed plan suite at _inputs/design.md: components, interfaces, decisions and diagrams. |
+| [/plan-execute](/docs/pipeline/plan-execute) | Implements one phase of a reviewed plan suite: checks prerequisites and review scorecards, commits per task, runs quality gates and writes the phase report. |
 | [/plan-amend](/docs/pipeline/plan-amend) | Changes an existing plan suite without losing resolved decisions, re-deriving only the affected spec, phases and notes. |
 | [/plan-audit](/docs/pipeline/plan-audit) | Audits a plan suite across spec, generate and review, then fixes findings in a loop without per-revision approval until none remain or the cap is hit. |
-| [/plan-status](/docs/pipeline/plan-status) | Reports plan-suite progress from its tracking files across tasks, phases and artifacts, read-only. |
-| [/research](/docs/pipeline/research) | Runs the research pipeline from idea to peer-reviewed paper, verifying each stage hand-off and halting before data collection or publication. |
-| [/research-ideate](/docs/pipeline/research-ideate) | Finds a research question from zero by scanning opportunities, gaps, and invalidated hypotheses, then ranking candidates. |
-| [/research-spec](/docs/pipeline/research-spec) | Frames a research question or notes into a testable spec: falsifiable hypotheses, inclusion and exclusion scope, success metrics. |
-| [/research-theory](/docs/pipeline/research-theory) | Builds the conceptual framework for a framed research question: theory of change, constructs with operational definitions and a conceptual-model diagram. |
-| [/research-sources](/docs/pipeline/research-sources) | Collects and screens the literature for a ratified research spec: deduplication, ranking and extraction with provenance. |
+| [/plan-status](/docs/pipeline/plan-status) | Reports plan-suite progress across tasks, phases and artifacts from its tracking files; read-only. |
+| [/research](/docs/pipeline/research) | Runs the research pipeline from idea to peer-reviewed paper, checking each stage hand-off and halting before data collection or publication. |
+| [/research-ideate](/docs/pipeline/research-ideate) | Finds a research question from scratch by scanning opportunities, gaps and invalidated hypotheses, then ranking candidates. |
+| [/research-spec](/docs/pipeline/research-spec) | Frames a research question or notes into a testable spec: falsifiable hypotheses, scope, success metrics. |
+| [/research-theory](/docs/pipeline/research-theory) | Builds the conceptual framework for a framed research question: theory of change, defined constructs and a conceptual-model diagram. |
+| [/research-sources](/docs/pipeline/research-sources) | Collects and screens the literature for a ratified research spec: dedupe, ranking and extraction with provenance. |
 | [/research-synthesis](/docs/pipeline/research-synthesis) | Reconciles collected sources into a state-of-the-art map, a literature matrix and a research-gap statement. |
-| [/research-proposal](/docs/pipeline/research-proposal) | Turns a research gap and theoretical framework into a fundable proposal: SMART aims, feasibility, risk register with contingencies, impact pathway, data … |
+| [/research-proposal](/docs/pipeline/research-proposal) | Turns a research gap and framework into a fundable proposal: aims, feasibility, risk register, impact pathway, data plan, funder-call matrix. |
 | [/research-design](/docs/pipeline/research-design) | Turns a synthesized research gap into testable predictions, a study design and a frozen preregistration. |
-| [/research-experiment](/docs/pipeline/research-experiment) | Runs the preregistered study protocol and records raw data with provenance: experiment log, data, and reproducibility manifest … |
-| [/research-analysis](/docs/pipeline/research-analysis) | Runs the preregistered statistical analysis on collected data: effect sizes with confidence intervals, multiple-comparison correction, robustness checks, … |
-| [/research-paper](/docs/pipeline/research-paper) | Assembles a paper draft from the synthesis, study design, and analysis, with every citation checked to resolve. |
-| [/research-review](/docs/pipeline/research-review) | Hostile peer review of a paper, from a research suite or a supplied PDF or text: scores novelty, rigor, reproducibility, ethics; ranks revisions. |
-| [/research-publish](/docs/pipeline/research-publish) | Builds the venue submission package for a reviewed paper: template formatting, cover letter, data and code availability statement, ethics and conflict … |
-| [/research-disseminate](/docs/pipeline/research-disseminate) | Plans post-acceptance dissemination and impact: preprint announcement, FAIR data and code archive, altmetrics tracking, rebuttal loop. |
-| [/audit](/docs/pipeline/audit) | Sweeps a repository across all eleven review dimensions in one multi-agent run and returns one verified, severity-ranked report; it never fixes anything. |
-| [/a11y-audit](/docs/pipeline/a11y-audit) | Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page, without fixing anything. |
-| [/architecture-review](/docs/pipeline/architecture-review) | Reviews a repository against its design document and layer rules, reporting boundary violations, coupling and wiring gaps as ranked findings. |
+| [/research-experiment](/docs/pipeline/research-experiment) | Runs the preregistered study protocol and records raw data with provenance: experiment log, data and a reproducibility manifest. |
+| [/research-analysis](/docs/pipeline/research-analysis) | Runs the preregistered statistical analysis: effect sizes with confidence intervals, multiple-comparison correction, robustness checks, deviation log. |
+| [/research-paper](/docs/pipeline/research-paper) | Assembles a paper draft from the synthesis, study design and analysis, with every citation checked to resolve. |
+| [/research-review](/docs/pipeline/research-review) | Hostile peer review of a paper from a research suite or a supplied PDF: scores novelty, rigor, reproducibility and ethics, ranks revisions. |
+| [/research-publish](/docs/pipeline/research-publish) | Builds the venue submission package for a reviewed paper: formatting, cover letter, availability and ethics statements, tool-use statement, license, archive … |
+| [/research-disseminate](/docs/pipeline/research-disseminate) | Plans post-acceptance dissemination: preprint announcement, FAIR data and code archive, altmetrics, rebuttal loop. |
+| [/audit](/docs/pipeline/audit) | Sweeps a repository across all eleven review dimensions in one multi-agent run and returns one verified, severity-ranked report; fixes nothing. |
+| [/a11y-audit](/docs/pipeline/a11y-audit) | Audits rendered pages of a web surface against WCAG 2.2 AA and reports severity-ranked findings per page; fixes nothing. |
+| [/architecture-review](/docs/pipeline/architecture-review) | Reviews a repository against its design document and layer rules, ranking boundary violations, coupling and wiring gaps. |
 | [/code-audit](/docs/pipeline/code-audit) | Cross-file forensic audit: hidden coupling, type-hint gaps, coverage holes, dead and duplicate code. |
-| [/code-review](/docs/pipeline/code-review) | Reviews source files one at a time for readability, naming, complexity, idiom fit and comment quality, and reports severity-ranked findings without editing. |
-| [/dependency-audit](/docs/pipeline/dependency-audit) | Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins, ranking findings per dependency. |
-| [/docs-review](/docs/pipeline/docs-review) | Reviews documentation pages for prose clarity, broken links, code-block tags, citations and public-API coverage, reporting severity-ranked findings per page. |
-| [/perf-audit](/docs/pipeline/perf-audit) | Audits an Apothem installation's per-class budgets (hooks, ecosystem verification, conformity gate, tests, agents, shell, lint, install resolution) with its … |
+| [/code-review](/docs/pipeline/code-review) | Reviews source files one at a time for readability, naming, complexity, idioms and comments; ranked findings, no edits. |
+| [/dependency-audit](/docs/pipeline/dependency-audit) | Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins. |
+| [/docs-review](/docs/pipeline/docs-review) | Reviews documentation pages for clarity, broken links, code-block tags, citations and API coverage, ranking findings per page. |
+| [/perf-audit](/docs/pipeline/perf-audit) | Audits an Apothem checkout's performance budgets (hooks, conformity gate, tests, agents, install) with its benchmark drivers and ranks findings by severity. |
 | [/security-audit](/docs/pipeline/security-audit) | Audits a repository's security posture: secrets, injection, unsafe deserialization, path traversal, vulnerable dependencies. |
-| [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Audits a repository's release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions and minimum permissions. |
+| [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Audits a release pipeline: build provenance, artifact signing, SBOM completeness, pinned CI actions, minimal permissions. |
 | [/threat-model-audit](/docs/pipeline/threat-model-audit) | Threat-models a repository with STRIDE per element and trust boundaries, classifying actors and rating residual risk. |
-| [/ux-review](/docs/pipeline/ux-review) | Reviews a repository's developer experience from a first-time user's view: CLI ergonomics, error messages, install flow and docs discoverability. |
-| [/fortress](/docs/pipeline/fortress) | Hardens a repository end to end: runs the audit sweep, verifies each finding, remediates survivors through the surgical-guard, secret-rotation and vuln-triage … |
-| [/elevate](/docs/pipeline/elevate) | Whole-repository elevation: runs the audit sweep, then critiques naming, structure, storytelling and extensibility, remediates what it finds … |
-| [/eval](/docs/pipeline/eval) | Runs one evaluation campaign for a language model or prompt: scores each output over a dataset and reports metrics by category plus regressions against a … |
-| [/freshify](/docs/pipeline/freshify) | Use when a repository must be made fresh and release-clean: purges caches and stale artifacts, removes legacy narrative and back-references, normalizes file … |
-| [/github-deploy-fresh](/docs/pipeline/github-deploy-fresh) | Use when a GitHub repository needs one clean first release on origin/main: a single v0.1.0 release commit, green workflow cards, a first-version changelog, and … |
-| [/github-deploy-next](/docs/pipeline/github-deploy-next) | Use to run the next release cycle on a GitHub repository: merge ready pull requests, resolve the issues the release addresses, derive the SemVer bump from … |
-| [/projectify](/docs/pipeline/projectify) | Builds the Description, Instruction and knowledge files for a chat-app Project or custom assistant within a measured context budget, when the user asks to … |
-| [/release-readiness](/docs/pipeline/release-readiness) | Pre-release gate sweep: use before shipping a repository to check lint, format, types, tests, dependency and supply-chain risk, visibility surfaces, changelog … |
-| [/test-suite](/docs/pipeline/test-suite) | Authors and runs behavior-first tests for a repository, triages failures and reports coverage gaps on critical paths. |
-| [/workflow](/docs/pipeline/workflow) | Use for a non-trivial mission that needs independent parallel work plus adversarial verification: decomposes it, dispatches independent subagents under named … |
+| [/ux-review](/docs/pipeline/ux-review) | Reviews a repository's developer experience as a first-time user: CLI ergonomics, error messages, install flow, docs discoverability. |
+| [/fortress](/docs/pipeline/fortress) | Hardens a repository end to end: audit sweep, finding checks, fixes through surgical-guard, secret-rotation and vuln-triage, re-audit within --max-rounds, then … |
+| [/elevate](/docs/pipeline/elevate) | Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and … |
+| [/eval](/docs/pipeline/eval) | Runs one evaluation campaign for a model or prompt: scores each output over a dataset, reports metrics by category and regressions against a baseline. |
+| [/freshify](/docs/pipeline/freshify) | Makes a repository fresh and release-clean: purges caches and stale artifacts, removes legacy narrative, normalizes names, keeps a current-version-only … |
+| [/github-deploy-fresh](/docs/pipeline/github-deploy-fresh) | Gives a GitHub repository one clean first release on origin/main: a single v0.1.0 commit, green workflows, a first-version changelog, no leftover runs, … |
+| [/github-deploy-next](/docs/pipeline/github-deploy-next) | Runs the next release cycle on GitHub: merges ready pull requests, closes addressed issues, derives the SemVer bump, rolls the changelog, publishes a signed … |
+| [/projectify](/docs/pipeline/projectify) | Builds the description, instructions and knowledge files for a chat-app Project or custom assistant within a measured context budget. |
+| [/release-readiness](/docs/pipeline/release-readiness) | Pre-release gate: checks lint, format, types, tests, dependency and supply-chain risk, public surfaces, changelog and version-to-tag match, then writes a READY … |
+| [/test-suite](/docs/pipeline/test-suite) | Writes and runs behavior-first tests for a repository, triages failures and reports coverage gaps on critical paths. |
+| [/workflow](/docs/pipeline/workflow) | Runs a non-trivial mission as independent parallel subagents under named return contracts, critiques every finding refute-by-default, and discloses any … |
 
 {/* apothem:generated-reference:end */}

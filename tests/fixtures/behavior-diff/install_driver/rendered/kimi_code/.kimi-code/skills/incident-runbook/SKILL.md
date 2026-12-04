@@ -2,7 +2,7 @@
 name: "incident-runbook"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Write or run an incident runbook (Trigger, Diagnosis, Action, Verification, Rollback) with a rollback per action and confirmation before live changes. Use when the user asks to 'write a runbook', 'define an on-call procedure' or 'document recovery steps'. Not for post-mortems."
+description: "Writes or runs an incident runbook (trigger, diagnosis, action, verification, rollback), with a rollback per action and confirmation before live changes. Use for 'write a runbook' or 'document recovery steps'. Not for post-mortems."
 archetype: "runbook-template"
 userInvocable: true
 argument-hint: "[--service NAME]"
