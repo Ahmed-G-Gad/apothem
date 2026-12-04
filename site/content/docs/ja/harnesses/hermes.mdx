@@ -2,7 +2,7 @@
 title: "Hermes"
 description: "Hermes（プレビュー）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "6b5e4589566e8d9c"
+sourceHash: "afa4e3b9d99bfe13"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -22,8 +22,7 @@ apothem install --harness hermes
 **書き込まれるファイル：** `~/.hermes/config.yaml`、プロファイルドキュメント
 `~/.hermes/apothem/rules/00-apothem-profile.md`、および
 `~/.hermes/.apothem/support/` 配下のサポートファイル。インストールでは Apothem のデータフォルダー
-（デフォルトは `~/.hermes/.apothem/`）も作成され、その中に `contexts/`、`learning/`、
-`memory/`、`plans/` が置かれます。
+（デフォルトは `~/.hermes/.apothem/`）も作成され、その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
 
 インストールと更新のたびに、`~/.hermes/apothem/rules/` 内にある、Apothem が置いたのではないすべてのファイルが、`~/.apothem/backups/` 配下のバックアップセットに保存されたうえで削除されます。
 そのバックアップは、このハーネスのより新しいバックアップセットが 10 個できた時点で削除されるため、あなた自身のファイルは別の場所に保管してください。

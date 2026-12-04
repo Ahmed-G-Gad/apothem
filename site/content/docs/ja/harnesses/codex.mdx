@@ -2,7 +2,7 @@
 title: "Codex"
 description: "Codex（ベータ）向けの Apothem ハーネスアダプター。"
 machineTranslated: true
-sourceHash: "b294830bded7ff2f"
+sourceHash: "183d005329944c57"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,8 +24,7 @@ apothem install --harness codex
 `~/.codex/hooks/`、`~/.codex/agents/*.toml`、
 `~/.agents/skills/*/SKILL.md`、ユーザー起動スキル向けの `~/.agents/skills/*/agents/openai.yaml`、
 および `~/.config/apothem/{rules,templates}/` 配下のサポートファイル。インストールでは Apothem の
-データフォルダー（デフォルトは `~/.codex/.apothem/`）も作成され、その中に `contexts/`、`learning/`、
-`memory/`、`plans/` が置かれます。
+データフォルダー（デフォルトは `~/.codex/.apothem/`）も作成され、その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
 
 **フックインタープリター。** 何かを書き込む前に、インストールは CPython 3.10+ の
 インタープリターを解決します。`hooks.json` のすべてのフックは、そのインタープリターを絶対パスで実行します。macOS と Linux の `command` エントリーは Codex の実行時の PATH で最初に見つかる `python3` の代わりに、Windows の `commandWindows` エントリーは `py -3` ランチャーの代わりに、そのインタープリターを使います。

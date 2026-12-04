@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Adaptateur d'environnement Apothem pour Claude Code (GA)."
 machineTranslated: true
-sourceHash: "53800500c1c5a02a"
+sourceHash: "14972d2c5a5f5ebc"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,7 +33,7 @@ Le fichier copié nomme déjà votre interpréteur et votre dossier personnel. S
 (`.apothem/support/hooks/`, `.apothem/support/conformity/`,
 `.apothem/support/schemas/`, `.apothem/support/templates/`) sous `~/.claude/`.
 L'installation crée aussi le dossier de données d'Apothem, `~/.claude/.apothem/` par
-défaut, avec `contexts/`, `learning/`, `memory/` et `plans/` à l'intérieur.
+défaut, avec `contexts/`, `learning/` et `memory/` à l'intérieur. Les plans ne se trouvent que dans un projet, sous `.apothem/plans/`.
 Les fichiers de commande sont convertis en
 répertoires de skills enfants. Le répartiteur de hooks et le portail de
 conformité s'exécutent depuis leurs copies matérialisées — les entrées de hook

@@ -190,7 +190,11 @@ def _dispatch_install_entry(
 
 
 def _materialize_data_surfaces(
-    harness_name: str, root: Path, *, profile: dict[str, Any] | None = None
+    harness_name: str,
+    root: Path,
+    *,
+    profile: dict[str, Any] | None = None,
+    project_scope: bool = True,
 ) -> list[MaterializationResult]:
     """Materialize the shared memory, contexts, and learning data surfaces.
 
@@ -218,6 +222,11 @@ def _materialize_data_surfaces(
             working directory is anchored to under project-local scope.
         profile: The install profile dict carrying the ``workspace`` block, or
             ``None`` for the non-interactive path (project-local ``.apothem``).
+        project_scope: ``True`` when *root* is a project root. The home's
+            ``plans`` child is created only when the home sits in that project:
+            a user-scope install (*root* is a harness configuration folder) or
+            the ``user-home`` workspace scope gets the data stores without a
+            plans folder, because plans live only in a project.
 
     Returns:
         One materialization result per data surface (memory, contexts,
@@ -231,8 +240,9 @@ def _materialize_data_surfaces(
     home_spec = resolve_install_data_home(root, profile=profile)
     preexisting = home_spec.root.exists()
     outcome: MaterializationOutcome = "unchanged" if preexisting else "created"
+    in_project = project_scope and home_spec.root.parent == root
     try:
-        home = home_spec.ensure()
+        home = home_spec.ensure(plans=in_project)
         memory_path = MemoryStore(home).ensure_initialized()
         contexts_path = ContextStore(home).ensure_initialized()
         learning_path = LearningStore(home).ensure_initialized()
@@ -419,7 +429,12 @@ def run_install(
                         ),
                     )
             results.extend(
-                _materialize_data_surfaces(harness_name, root, profile=profile)
+                _materialize_data_surfaces(
+                    harness_name,
+                    root,
+                    profile=profile,
+                    project_scope=harness_root is None,
+                )
             )
         except BaseException:
             undone = [*prior_results, *results]

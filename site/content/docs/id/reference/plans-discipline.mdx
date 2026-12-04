@@ -2,7 +2,7 @@
 title: "Disiplin Plan — Memori Kerja Efemeral Lokal-Proyek"
 description: "Mengelola memori kerja efemeral lokal-proyek di .apothem/plans/ (pohon warisan .plans/ ditingkatkan melalui apothem migrate-workspace) dengan skema frontmatter, transisi siklus hidup, promosi ke ADR, dan penegakan melalui hook dan validator."
 machineTranslated: true
-sourceHash: "54218082c544af87"
+sourceHash: "30ff3e5bf94bc704"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,7 +41,7 @@ Rencana mendahului ADR. Ketika sebuah rencana mengerucut menjadi keputusan yang 
 - **Visibilitas.** Folder didaftarkan di `.gitignore` proyek sesuai snippet kanonis pada §6. Harness HARUS memverifikasi keberadaan entri ini sebelum penulisan apa pun; jika tidak ada, ia menambahkan entri dengan komentar header satu baris dan tautan ke dokumen ini.
 - **Konvensi nama berkas.** `YYYY-MM-DD--<kebab-case-slug>.md`. Untuk ruang kerja yang lebih besar, kelompokkan di bawah `.apothem/plans/<area>/YYYY-MM-DD--<slug>.md`.
   - Contoh: `.apothem/plans/2026-04-30--auth-refactor-strategy.md`, `.apothem/plans/api/2026-04-30--rate-limit-rollout.md`.
-- **Indeks.** `.apothem/plans/INDEX.md` opsional (juga di-gitignore) dapat mengagregasi tautan dan status; jika berkas itu ada, harness memeliharanya pada setiap penulisan rencana.
+- **Indeks.** `.apothem/plans/INDEX.md` opsional (juga di-gitignore) dapat mengagregasi tautan dan status. Tidak ada alat yang membuat atau memperbaruinya; siapa pun yang menyimpannya memperbaruinya secara manual.
 - **Arsip.** Rencana yang mengerucut atau ditinggalkan dipindahkan ke `.apothem/plans/_archive/`. Tidak pernah dihapus tanpa konfirmasi pertanyaan terstruktur yang eksplisit.
 - **Header penulis pada rencana.** Rencana **dikecualikan** dari baris SPDX header penulis (sesuai [`site/content/docs/reference/authorship-header.mdx`](/docs/reference/authorship-header) §Daftar Pengecualian). Rencana adalah artefak sementara yang di-gitignore; menerapkan penanda provenans permanen pada memori kerja sementara adalah kesalahan kategori. Frontmatter (§3) membawa provenans rencana.
 
@@ -55,16 +55,16 @@ Setiap berkas rencana memuat:
 ---
 title: <human-readable title>
 project: <git-remote-url-or-canonical-local-path>
-created: <ISO-8601 timestamp>
-updated: <ISO-8601 timestamp>
-status: draft | in-progress | converged | abandoned
+created: <YYYY-MM-DD>
+updated: <YYYY-MM-DD>
+status: draft | in-progress | converged | abandoned | superseded
 tags: [<kebab>, ...]
-supersedes: <prior-plan-relative-path or null>
-promotes-to: <ADR path or null>
+supersedes: [<prior-plan-relative-path>, ...]  # [] when none
+promotes-to: [<ADR path>, ...]  # [] when none
 ---
 ```
 
-Skema JSON untuk rencana ada di [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json). Perintah slash `/plan` (dan validator `plans-discipline-language`) memvalidasi terhadap skema itu pada setiap penulisan.
+Skema JSON untuk rencana ada di [`src/apothem/schemas/plan.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/plan.schema.json), dan setiap field di atas wajib. Perintah `/plan-spec --quick` menulis frontmatter yang sesuai dengan skema itu. Tidak ada yang memeriksa berkas rencana terhadap skema setelah ditulis: rencana di-gitignore, sehingga tidak ada pemeriksaan CI yang melihatnya.
 
 ---
 
@@ -159,8 +159,8 @@ Disiplin ini harus bertahan di setiap sesi mendatang. Permukaan penegakan beriku
 2. **Berkas instruksi dalam-repo per-harness** — mencerminkan direktif yang sama dalam bingkai yang sesuai dengan permukaan instruksi harness tersebut (§4 *Plans Discipline*); dideteksi oleh validator yang sama pada setiap permukaan harness yang terdaftar.
 3. **Output-style default** — ketika sebuah respons akan menghasilkan konten berbentuk rencana (strategi multi-langkah, dekomposisi, penelusuran desain, jurnal debugging), style merutekan artefak ke penulisan `.apothem/plans/` lokal-proyek alih-alih mencetaknya inline lalu membuangnya. Style secara eksplisit menginstruksikan: *"Jika root proyek tidak dapat ditemukan, hentikan dengan pertanyaan terstruktur yang menanyakan kepada operator di mana harus membuat rencana."*
 4. **Setiap prompt pekerja terdelegasi** — membawa stanza *Output Surface* yang menamai `.apothem/plans/` sebagai tujuan untuk artefak perencanaan apa pun, dan stanza *Anti-Pattern* yang menamai direktori rencana lokal-harness sebagai terlarang.
-5. **Slash command `/plan` khusus** — menerima slug + badan, menulis ke `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` dengan frontmatter yang benar, memastikan `.gitignore` tujuan sudah benar, dan menolak menulis ke path root konfigurasi harness.
-6. **Hook `pre-tool-use` — `plan-write-guard`** — mencegat setiap pemanggilan alat penulisan berkas. Jika path target cocok dengan lokasi rencana lokal-harness (misalnya `~/.claude/plans/...` atau `~/.codex/.plans/...`) atau path ekosistem global lain yang diidentifikasi secara heuristik sebagai berbentuk rencana, hook memblokir penulisan dan memunculkan pertanyaan terstruktur yang mengusulkan pengalihan ke `.apothem/plans/` proyek saat ini.
+5. **Perintah rencana cepat, `/plan-spec --quick <slug>`** — menulis `<project-root>/.apothem/plans/YYYY-MM-DD--<slug>.md` dengan frontmatter §3, memastikan `.gitignore` proyek memuat cuplikan §6, dan menolak menulis ke path root konfigurasi harness. (`/plan` sendiri menjalankan pipeline perencanaan lengkap.)
+6. **Hook `pre-tool-use` — `plan-write-guard`** — memeriksa setiap pemanggilan alat penulisan berkas dan setiap perintah shell. Jika path target cocok dengan lokasi rencana lokal-harness (misalnya `~/.claude/plans/...` atau `~/.codex/.plans/...`) atau path ekosistem global lain yang diidentifikasi secara heuristik sebagai berbentuk rencana, hook menambahkan catatan ke sesi yang menyarankan pertanyaan terstruktur yang mengusulkan pengalihan ke `.apothem/plans/` proyek saat ini. Hook ini hanya memberi saran: ia melaporkan penulisan dan tidak pernah memblokirnya. Validator CI di bawah menegakkan aturannya.
 7. **Validator CI** — `no-global-plans` menggagalkan build jika memori kerja rencana yang di-commit muncul kembali dalam pohon yang dipublikasikan; `plans-discipline-language` gagal jika direktif kanonis hilang dari berkas instruksi harness terdaftar mana pun atau dari output-style default. Permukaan target kanonis validator (dipertahankan sebagai kontrak sistem berkas) tercantum dalam blok berpagar di bawah.
 
 ```text

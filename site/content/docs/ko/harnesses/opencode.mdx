@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode(베타)를 위한 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "6f315ce6bc84df58"
+sourceHash: "06d77588683321e6"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,7 +33,7 @@ apothem install --harness opencode
 ```
 
 설치는 Apothem 데이터 폴더(기본값은 `~/.config/opencode/.apothem/`)도 만들며,
-그 안에 `contexts/`, `learning/`, `memory/`, `plans/`를 둡니다.
+그 안에 `contexts/`, `learning/`, `memory/`를 둡니다. 계획은 프로젝트 안의 `.apothem/plans/`에만 둡니다.
 
 이것은 기본 경로입니다. `XDG_CONFIG_HOME`이 절대 경로의 폴더로 설정되면, 어댑터는
 대신 `$XDG_CONFIG_HOME/opencode/`에 작성하며, 이 폴더는 OpenCode 1과 OpenCode 2가

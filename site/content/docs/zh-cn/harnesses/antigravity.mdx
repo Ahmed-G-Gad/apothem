@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "适用于 Antigravity（预览版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "78ead6cdf9aa4161"
+sourceHash: "118489f90032784e"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -20,7 +20,7 @@ apothem install --harness antigravity
 
 该适配器将共享配置档案渲染到 `~/.gemini/GEMINI.md`，并将 Apothem 支持集合作为一个 Antigravity 插件安装。该插件文件夹由 Antigravity CLI、App 和 IDE 共用，因此三者都会加载该插件。
 
-**写入的文件：** `~/.gemini/GEMINI.md`、`~/.gemini/config/plugins/apothem/plugin.json`、`~/.gemini/config/plugins/apothem/skills/`、`~/.gemini/config/plugins/apothem/rules/`、插件内已转换的本地辅助程序定义、`~/.gemini/config/plugins/apothem/.apothem/support/templates/`，以及 `~/.gemini/config/plugins/apothem/.apothem/support/hooks/`。安装还会创建 Apothem 数据文件夹（默认为 `~/.gemini/.apothem/`），其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。
+**写入的文件：** `~/.gemini/GEMINI.md`、`~/.gemini/config/plugins/apothem/plugin.json`、`~/.gemini/config/plugins/apothem/skills/`、`~/.gemini/config/plugins/apothem/rules/`、插件内已转换的本地辅助程序定义、`~/.gemini/config/plugins/apothem/.apothem/support/templates/`，以及 `~/.gemini/config/plugins/apothem/.apothem/support/hooks/`。安装还会创建 Apothem 数据文件夹（默认为 `~/.gemini/.apothem/`），其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。
 
 `~/.gemini/GEMINI.md` 中的 Apothem 区块以一个 Apothem 支持文件小节结尾，该小节写明每种仓库风格的引用所解析到的绝对目录：`rules/<name>.md` 位于插件的 `rules/` 下，`templates/...` 和 `hooks/...` 位于插件的 `.apothem/support/` 下。
 
