@@ -299,6 +299,7 @@ def test_former_catch_all_rules_skip_generic_reads(stem: str) -> None:
 ANCHOR_AND_DOCS_READS: Final[tuple[str, ...]] = (
     "CLAUDE.md",
     "AGENTS.md",
+    ".github/copilot-instructions.md",
     "docs/guide.md",
     "site/content/docs/guide.mdx",
 )
@@ -329,6 +330,25 @@ def test_authoring_rules_skip_anchor_and_docs_reads(stem: str) -> None:
         globs = _globs(name)
         hits = [path for path in ANCHOR_AND_DOCS_READS if matches(globs, path)]
         assert not hits, f"{name} loads on anchor or docs reads: {hits}"
+
+
+#: Rules for ``.github`` files name the files they govern, so the Copilot
+#: instruction file under ``.github`` loads none of them.
+GITHUB_FILE_RULES: Final[tuple[str, ...]] = (
+    "production-ready-prs",
+    "sota-elevation",
+    "systemic-participation",
+)
+
+
+@pytest.mark.parametrize("stem", GITHUB_FILE_RULES)
+def test_github_rules_skip_the_copilot_instruction_file(stem: str) -> None:
+    family = [stem, *(p.stem for p in _RULES.glob(f"{stem}-*.md"))]
+    for name in family:
+        globs = _globs(name)
+        assert not matches(globs, ".github/copilot-instructions.md"), name
+        assert matches(globs, ".github/workflows/ci.yml"), name
+        assert matches(globs, ".github/actions/setup/action.yml"), name
 
 
 def test_path_loaded_ceiling_is_the_reviewed_value() -> None:

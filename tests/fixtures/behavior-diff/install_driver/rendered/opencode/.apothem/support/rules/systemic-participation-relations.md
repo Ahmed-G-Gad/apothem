@@ -1,7 +1,7 @@
 ---
 name: "systemic-participation-relations"
 description: "Path-filtered companion rule carrying the operational detail of M14 systemic participation — the four systemic relations table, sibling-convention convergence detail, index/registry update table, the three orphan classes, the three silo classes, retirement discipline, and the cross-component reference graph invariant. Demand-loaded when the parent `systemic-participation.md` rule's anchors surface on host-project component touches."
-pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md, **/__init__.py, **/CONTRIBUTING.md, **/CODEOWNERS, **/migrations/**, **/.github/**"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md, **/__init__.py, **/CONTRIBUTING.md, **/CODEOWNERS, **/migrations/**, **/.github/workflows/**, **/.github/actions/**"
 alwaysApply: false
 ---
 
@@ -11,7 +11,7 @@ alwaysApply: false
 
 ## Purpose
 
-Carry the operational detail of M14 systemic participation that the parent rule `rules/systemic-participation.md` anchors. The companion is path-filtered: it loads when the assistant edits a governed-core authoring surface (rule, command, skill, agent, hook, and output-style Markdown files), CI workflows under `.github/`, migrations, a package `__init__.py`, or a contribution surface (`CONTRIBUTING.md`, `CODEOWNERS`). The parent rule retains the canonical directive paragraph, the pre-conditions, the disclosure surface, and the failure-tells catalog; this companion carries the seven sub-section bodies that operationalize the directive at the component-touch surface.
+Carry the operational detail of M14 systemic participation that the parent rule `rules/systemic-participation.md` anchors. The companion is path-filtered: it loads when the assistant edits a governed-core authoring surface (rule, command, skill, agent, hook, and output-style Markdown files), CI workflows and actions under `.github/`, migrations, a package `__init__.py`, or a contribution surface (`CONTRIBUTING.md`, `CODEOWNERS`). The parent rule retains the canonical directive paragraph, the pre-conditions, the disclosure surface, and the failure-tells catalog; this companion carries the seven sub-section bodies that operationalize the directive at the component-touch surface.
 
 ## Obligations
 
@@ -97,4 +97,4 @@ The reference-graph state is the host's **systemic invariant**. Every change pre
 
 ## Enforcement
 
-Path-filtered (the eleven glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/systemic-participation.md`. The parent rule carries the canonical M14 directive, pre-conditions, disclosure surface, and failure-tells catalog; this companion carries the seven operational sub-sections (four relations, sibling convergence, index/registry update, orphan classes, silo classes, retirement, reference graph).
+Path-filtered (the twelve glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/systemic-participation.md`. The parent rule carries the canonical M14 directive, pre-conditions, disclosure surface, and failure-tells catalog; this companion carries the seven operational sub-sections (four relations, sibling convergence, index/registry update, orphan classes, silo classes, retirement, reference graph).

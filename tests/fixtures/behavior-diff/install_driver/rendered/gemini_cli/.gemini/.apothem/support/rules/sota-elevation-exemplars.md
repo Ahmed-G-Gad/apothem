@@ -1,7 +1,7 @@
 ---
 name: "sota-elevation-exemplars"
-description: "Path-filtered companion to `sota-elevation.md` carrying the eight-surface SOTA evaluation lens, the named-exemplar catalogue (cpython / shadcn-ui / Bun / Fumadocs / vite / vitest), per-surface exemplar walks, the upper-bound calibration binding, the Filter-5 aesthetic-demand binding, the gap-surfacing protocol, the disclosure markers, and the failure tells; demand-loaded on README / docs / `.github/` / `site/` touches."
-pathFilter: "**/README.md, **/docs/**, **/.github/**, **/site/**"
+description: "Path-filtered companion to `sota-elevation.md` carrying the eight-surface SOTA evaluation lens, the named-exemplar catalogue (cpython / shadcn-ui / Bun / Fumadocs / vite / vitest), per-surface exemplar walks, the upper-bound calibration binding, the Filter-5 aesthetic-demand binding, the gap-surfacing protocol, the disclosure markers, and the failure tells; demand-loaded on README / docs / `.github/` workflow, action, template and Dependabot / `site/` touches."
+pathFilter: "**/README.md, **/docs/**, **/.github/workflows/**, **/.github/actions/**, **/.github/ISSUE_TEMPLATE/**, **/.github/PULL_REQUEST_TEMPLATE/**, **/.github/pull_request_template.md, **/.github/PULL_REQUEST_TEMPLATE.md, **/.github/dependabot.yml, **/.github/dependabot.yaml, **/site/**"
 alwaysApply: false
 ---
 
@@ -69,8 +69,8 @@ A README rewrite that adopts a single SOTA element (e.g., a logo) without the su
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** Every OSS-distribution user-facing surface emission under the path-filter; the eight-surface audit at every README / docs / `.github/` / `site/` touch; the named-exemplar citation requirement at every `[SOTA — …]` marker; the architectural-rework rung escalation on `MAXIMAL` directives.
+- **Drives →** Every OSS-distribution user-facing surface emission under the path-filter; the eight-surface audit at every README / docs / `.github/` workflow, action, template and Dependabot / `site/` touch; the named-exemplar citation requirement at every `[SOTA — …]` marker; the architectural-rework rung escalation on `MAXIMAL` directives.
 - **Satisfies →** `rules/sota-elevation.md` companion anchors (the parent rule's pointers to this companion's eight-surface table, exemplar catalogue, calibration binding, Filter-5 binding, gap-surfacing protocol, disclosure markers, and failure tells).
 - **Established by ↑** `rules/sota-elevation.md` (parent-rule anchor). Exemplar attestation, SOTA-elevation meta-mandate, and README + workflow SOTA directives.
-- **Gated by ←** The path-filter (`**/README.md`, `**/docs/**`, `**/.github/**`, `**/site/**`) — this rule demand-loads only on OSS-distribution user-facing surface touches. `rules/sota-elevation.md` always-on baseline (parent rule must be live for this companion's anchors to surface coherently).
+- **Gated by ←** The path-filter (`**/README.md`, `**/docs/**`, the `.github/` workflow, action, issue / PR template and Dependabot globs, `**/site/**`) — this rule demand-loads only on OSS-distribution user-facing surface touches; an instruction file under `.github/` does not load it. `rules/sota-elevation.md` always-on baseline (parent rule must be live for this companion's anchors to surface coherently).
 - **Cross-bound with ↔** `rules/sota-elevation.md` (parent rule; companion anchors bind here). `rules/production-ready-prs-surfaces.md` (§6.5 modern-README escalation cites the parent; this companion's surface 1 + surface 2 materialise the SOTA tier above the production-ready floor). `rules/cognitive-identity-techniques.md` §1 (Filter 5 aesthetic-demand binding at §4). `rules/expertise-posture-elements.md` §2 (calibration ladder at §3). `rules/interactive-questions-canonical-shapes.md` §3.2.1 (concrete-driver class 6 citation requirement) + §3.2.2 (vague-rationale forbid list). `rules/persistent-conventions-vigilance.md` §4 (gap-detection surface). `rules/disclosure-ledger.md` (M2 — disclosure markers at §6).

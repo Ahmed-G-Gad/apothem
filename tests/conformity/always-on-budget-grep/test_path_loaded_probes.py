@@ -69,6 +69,9 @@ def test_anchor_docs_and_nested_reads_are_probed() -> None:
     assert ceilings["packages/core/README.md"] == _MOD.MAX_PATH_LOADED_BYTES
     assert ceilings["CLAUDE.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
     assert ceilings["AGENTS.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    assert (
+        ceilings[".github/copilot-instructions.md"] == _MOD.MAX_ANCHOR_PATH_LOADED_BYTES
+    )
     assert ceilings["docs/guide.md"] == _MOD.MAX_DOCS_PATH_LOADED_BYTES
 
 
@@ -146,8 +149,9 @@ def test_an_anchor_read_is_held_to_its_own_ceiling(
 
 
 def test_anchor_reads_load_only_instruction_file_rules() -> None:
-    # The general authoring rules reach CLAUDE.md and AGENTS.md through the
-    # rule index; only the rules that govern an instruction file match them.
+    # The general authoring rules reach CLAUDE.md, AGENTS.md and the Copilot
+    # instruction file through the rule index; only the rules that govern an
+    # instruction file match them.
     allowed = {
         "CLAUDE.md": {
             "host-discovery",
@@ -156,6 +160,7 @@ def test_anchor_reads_load_only_instruction_file_rules() -> None:
             "surgical-manipulation",
         },
         "AGENTS.md": {"agents-md-convention", "propagation", "surgical-manipulation"},
+        ".github/copilot-instructions.md": {"propagation", "surgical-manipulation"},
     }
     for probe, names in allowed.items():
         matched = set()
