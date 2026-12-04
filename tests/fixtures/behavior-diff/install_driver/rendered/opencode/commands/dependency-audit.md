@@ -1,5 +1,5 @@
 ---
-description: "Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins, ranking findings per dependency. Use when the user asks to 'audit dependencies' or 'review licenses'. Not for one named CVE (vuln-triage) or release signing (supply-chain-audit)."
+description: "Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins. Use for 'audit dependencies' or 'review licenses'. One named CVE: vuln-triage; release signing: supply-chain-audit."
 ---
 
 # /dependency-audit — Per-Dependency Audit (Direct + Transitive)

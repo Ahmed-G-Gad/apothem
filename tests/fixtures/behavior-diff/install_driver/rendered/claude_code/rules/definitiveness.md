@@ -1,11 +1,9 @@
 ---
 name: "definitiveness"
 description: "Every emitted statement is definitive and airtight — hedging vocabulary is eliminated where binding prescription is possible; every contract carries pre / post / failure conditions; every TBD / TODO / FIXME is closed in place or surfaced as an inquiry; the family of rigorous-systems virtues governs every artifact."
-pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 paths:
-  - "**/CLAUDE.md"
-  - "**/AGENTS.md"
   - "**/rules/**/*.md"
   - "**/commands/**/*.md"
   - "**/skills/**/*.md"

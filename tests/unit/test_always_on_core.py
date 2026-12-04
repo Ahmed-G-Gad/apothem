@@ -84,8 +84,8 @@ DEMOTED: Final[tuple[str, ...]] = (
 EXPECTED_ALWAYS_ON_CEILING: Final[int] = 40_250
 EXPECTED_INDEX_CEILING: Final[int] = 5_250
 EXPECTED_PATH_LOADED_CEILING: Final[int] = 115_000
-EXPECTED_ANCHOR_PATH_LOADED_CEILING: Final[int] = 320_000
-EXPECTED_DOCS_PATH_LOADED_CEILING: Final[int] = 180_000
+EXPECTED_ANCHOR_PATH_LOADED_CEILING: Final[int] = 32_000
+EXPECTED_DOCS_PATH_LOADED_CEILING: Final[int] = 147_000
 
 #: Paths that stand for generic source files in a host project.
 GENERIC_PATHS: Final[tuple[str, ...]] = (
@@ -113,16 +113,16 @@ INTENDED_PATH: Final[dict[str, str]] = {
     "authoritative-referencing": "docs/guide.md",
     "canonical-layout": ".apothem/plans/suite/phases/01-setup/REPORT.md",
     "clean-room-generation": ".claude/skills/review/SKILL.md",
-    "cognitive-identity": "CLAUDE.md",
+    "cognitive-identity": ".claude/skills/review/SKILL.md",
     "definitiveness": "src/apothem/rules/definitiveness.md",
     "disclosure-ledger": ".claude/commands/ship.md",
-    "etc-extension": "AGENTS.md",
+    "etc-extension": ".claude/commands/ship.md",
     "expertise-posture": ".claude/agents/reviewer.md",
     "freshness-facade": "README.md",
     "host-discovery": "pyproject.toml",
     "interactive-questions": ".claude/commands/ship.md",
     "multi-agent-workflow": ".claude/commands/workflow.md",
-    "operational-mandates": "CLAUDE.md",
+    "operational-mandates": ".claude/agents/reviewer.md",
     "option-annotation": ".claude/output-styles/terse.md",
     "persistent-conventions-vigilance": ".claude/hooks/notes.md",
     "pre-emission-gate": ".claude/skills/review/SKILL.md",
@@ -292,6 +292,63 @@ def test_former_catch_all_rules_skip_generic_reads(stem: str) -> None:
     hits = [path for path in GENERIC_READS if matches(globs, path)]
     assert not hits, f"{stem} loads on generic reads: {hits}"
     assert matches(globs, FORMER_CATCH_ALL[stem]), stem
+
+
+#: Anchor and docs reads load only the rules that govern those files. The
+#: general authoring rules below reach them through the rule index.
+ANCHOR_AND_DOCS_READS: Final[tuple[str, ...]] = (
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".github/copilot-instructions.md",
+    "docs/guide.md",
+    "site/content/docs/guide.mdx",
+)
+OFF_ANCHOR_AND_DOCS: Final[tuple[str, ...]] = (
+    "authority-inquiry-categories",
+    "bidirectional-binding",
+    "clean-room-generation",
+    "cognitive-identity",
+    "definitiveness",
+    "disclosure-ledger",
+    "etc-extension",
+    "expertise-posture",
+    "interactive-questions",
+    "operational-mandates",
+    "option-annotation",
+    "persistent-conventions-vigilance",
+    "pre-emission-gate",
+    "systemic-participation",
+    "ten-dimension-check",
+    "tool-use-discipline",
+)
+
+
+@pytest.mark.parametrize("stem", OFF_ANCHOR_AND_DOCS)
+def test_authoring_rules_skip_anchor_and_docs_reads(stem: str) -> None:
+    family = [stem, *(p.stem for p in _RULES.glob(f"{stem}-*.md"))]
+    for name in family:
+        globs = _globs(name)
+        hits = [path for path in ANCHOR_AND_DOCS_READS if matches(globs, path)]
+        assert not hits, f"{name} loads on anchor or docs reads: {hits}"
+
+
+#: Rules for ``.github`` files name the files they govern, so the Copilot
+#: instruction file under ``.github`` loads none of them.
+GITHUB_FILE_RULES: Final[tuple[str, ...]] = (
+    "production-ready-prs",
+    "sota-elevation",
+    "systemic-participation",
+)
+
+
+@pytest.mark.parametrize("stem", GITHUB_FILE_RULES)
+def test_github_rules_skip_the_copilot_instruction_file(stem: str) -> None:
+    family = [stem, *(p.stem for p in _RULES.glob(f"{stem}-*.md"))]
+    for name in family:
+        globs = _globs(name)
+        assert not matches(globs, ".github/copilot-instructions.md"), name
+        assert matches(globs, ".github/workflows/ci.yml"), name
+        assert matches(globs, ".github/actions/setup/action.yml"), name
 
 
 def test_path_loaded_ceiling_is_the_reviewed_value() -> None:

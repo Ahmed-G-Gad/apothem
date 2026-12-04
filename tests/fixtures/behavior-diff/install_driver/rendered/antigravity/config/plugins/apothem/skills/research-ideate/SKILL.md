@@ -2,7 +2,7 @@
 name: "research-ideate"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Finds a research question from zero by scanning opportunities, gaps, and invalidated hypotheses, then ranking candidates. Use when the user asks to 'help me find a research question', 'what is worth studying here', or 'generate research questions'. Not for framing a chosen one (research-spec)."
+description: "Finds a research question from scratch by scanning opportunities, gaps and invalidated hypotheses, then ranking candidates. Use for 'help me find a research question' or 'what is worth studying here'. Framing a chosen one: research-spec."
 argument-hint: "[path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]"
 disable-model-invocation: false
 portability: "universal"

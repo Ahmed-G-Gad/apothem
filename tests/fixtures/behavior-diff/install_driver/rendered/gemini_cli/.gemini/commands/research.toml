@@ -1,4 +1,4 @@
-description = "Runs the research pipeline from idea to peer-reviewed paper, verifying each stage hand-off and halting before data collection or publication. Use for 'take this question all the way to a paper' or 'run the study from idea to paper'. Literature report: multi-source-research; one stage: that stage."
+description = "Runs the research pipeline from idea to peer-reviewed paper, checking each stage hand-off and halting before data collection or publication. Use for 'take this question all the way to a paper'. Literature report: multi-source-research."
 
 prompt = """
 # /research — The Research Pipeline as a Wrapped Dynamic Workflow

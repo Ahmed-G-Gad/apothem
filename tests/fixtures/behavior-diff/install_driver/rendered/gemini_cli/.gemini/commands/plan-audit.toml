@@ -1,4 +1,4 @@
-description = "Audits a plan suite across spec, generate and review, then fixes findings in a loop without per-revision approval until none remain or the cap is hit. Use for 'audit and fix the plan', 'get the plan suite to zero findings' or 'loop until the plan is clean'. Approve revisions first: plan-review."
+description = "Audits a plan suite across spec, generate and review, then fixes findings in a loop without per-fix approval until none remain. Use for 'audit and fix the plan', 'loop until the plan is clean' or 'zero findings'. Approve each fix: plan-review."
 
 prompt = """
 # /plan-audit — Full-Cycle Pipeline Audit & Active Remediation

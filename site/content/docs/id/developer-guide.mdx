@@ -2,7 +2,7 @@
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
 description: "Pelihara dan perluas ekosistem Apothem dengan menulis aturan, command, helper, skill, dan hook menggunakan skema kanonis, persyaratan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "cb3549df25cb5b7f"
+sourceHash: "9f582398ffce43e2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -984,10 +984,11 @@ sebuah halaman dokumentasi, jumlah byte aturan berfilter jalur yang dimuat
 setiap pembacaan beserta batas atas yang berlaku untuknya. Ketika diarahkan ke
 direktori aturan yang dikirimkan, pemeriksaan ini gagal bila suatu pembacaan
 memuat lebih dari batas atasnya. Berkas biasa berbagi satu batas atas
-(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md`, `AGENTS.md`, dan halaman
-dokumentasi memiliki batas atas yang lebih tinggi, ditetapkan sedikit di atas
-yang dimuatnya saat ini: pembacaan itu tidak bisa bertambah, tetapi pemeriksaan
-ini tidak membuatnya lebih kecil.
+(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md` dan `AGENTS.md` memiliki
+batas atas yang lebih rendah, karena hanya aturan untuk berkas instruksi yang
+dimuat, sedangkan halaman dokumentasi memiliki batas atas yang lebih tinggi.
+Setiap batas atas berada sekitar 5% di atas yang dimuat jenis pembacaan itu saat
+ini.
 
 ## Audit Ekosistem: Menjalankan Validasi
 

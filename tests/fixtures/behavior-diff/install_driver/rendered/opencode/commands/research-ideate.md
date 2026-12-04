@@ -1,5 +1,5 @@
 ---
-description: "Finds a research question from zero by scanning opportunities, gaps, and invalidated hypotheses, then ranking candidates. Use when the user asks to 'help me find a research question', 'what is worth studying here', or 'generate research questions'. Not for framing a chosen one (research-spec)."
+description: "Finds a research question from scratch by scanning opportunities, gaps and invalidated hypotheses, then ranking candidates. Use for 'help me find a research question' or 'what is worth studying here'. Framing a chosen one: research-spec."
 ---
 
 # /research-ideate — Problem Formulation & Question Generation

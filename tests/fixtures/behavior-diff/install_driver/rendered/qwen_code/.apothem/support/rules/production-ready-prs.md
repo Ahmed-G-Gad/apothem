@@ -1,7 +1,7 @@
 ---
 name: "production-ready-prs"
 description: "Every change the agent makes in a host project is delivered in production-ready form — tests + docs + CHANGELOG entry + conformant commit message + CI green in the same change-set. The seven visibility surfaces (what-is-this / how-to-install / is-it-alive / is-it-safe / how-to-contribute / can-I-trust / what-changed) are honored; gaps surface as findings rather than silently entrenched."
-pathFilter: "**/README.md, **/CHANGELOG.md, **/CONTRIBUTING.md, **/LICENSE, **/.github/**, **/scripts/installer/**, **/install.sh, **/install.ps1, **/update.sh, **/update.ps1, **/uninstall.sh, **/uninstall.ps1, **/CODEOWNERS, **/SECURITY.md, **/SUPPORT.md"
+pathFilter: "**/README.md, **/CHANGELOG.md, **/CONTRIBUTING.md, **/LICENSE, **/.github/workflows/**, **/.github/actions/**, **/.github/ISSUE_TEMPLATE/**, **/.github/PULL_REQUEST_TEMPLATE/**, **/.github/pull_request_template.md, **/.github/PULL_REQUEST_TEMPLATE.md, **/.github/dependabot.yml, **/.github/dependabot.yaml, **/.github/release.yml, **/.github/FUNDING.yml, **/scripts/installer/**, **/install.sh, **/install.ps1, **/update.sh, **/update.ps1, **/uninstall.sh, **/uninstall.ps1, **/CODEOWNERS, **/SECURITY.md, **/SUPPORT.md"
 alwaysApply: false
 ---
 

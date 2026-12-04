@@ -2,7 +2,7 @@
 name: "architecture-review"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Reviews a repository against its design document and layer rules, reporting boundary violations, coupling and wiring gaps as ranked findings. Use when the user asks to 'review the architecture', 'check layer boundaries', or 'compare code to the design'. Not for per-file style (code-review)."
+description: "Reviews a repository against its design document and layer rules, ranking boundary violations, coupling and wiring gaps. Use for 'review the architecture' or 'check layer boundaries'. Per-file style: code-review; cross-file forensics: code-audit."
 argument-hint: "[path/to/repo/] [--focus LAYER] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

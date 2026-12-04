@@ -1,6 +1,6 @@
 ---
 name: "research-design"
-description: "Turns a synthesized research gap into testable predictions, a study design and a frozen preregistration. Use when the user asks to 'design the experiment', 'run the power analysis', or 'preregister the plan'. Writes study-design.md and preregistration.md; collects no data."
+description: "Turns a synthesized research gap into testable predictions, a study design and a frozen preregistration. Use for 'design the experiment', 'run the power analysis' or 'preregister the plan'. Collects no data."
 argument-hint: "[--suite-name NAME] [--override] [--design TYPE] [--alpha LEVEL] [--power LEVEL]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

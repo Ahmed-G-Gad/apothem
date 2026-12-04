@@ -1,6 +1,6 @@
 ---
 name: "test-suite"
-description: "Authors and runs behavior-first tests for a repository, triages failures and reports coverage gaps on critical paths. Use when the user asks to 'build a test suite', 'write and run tests for this repo' or 'find coverage gaps'. Tests for one named unit alone fit test-authoring."
+description: "Writes and runs behavior-first tests for a repository, triages failures and reports coverage gaps on critical paths. Use for 'build a test suite' or 'find coverage gaps'. Tests for one named unit: test-authoring."
 argument-hint: "[path/to/repo/] [--focus FILE_OR_DIR]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

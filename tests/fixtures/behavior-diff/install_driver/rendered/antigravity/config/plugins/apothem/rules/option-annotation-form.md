@@ -1,7 +1,7 @@
 ---
 trigger: glob
 description: "Path-filtered companion rule carrying the prose-and-document annotation form, rationale-specificity citations, cross-channel consistency invariant, cardinality bounds, and failure-tells enumeration declared at the parent `option-annotation.md` rule's anchor lines; demand-loaded on prose-and-document artifact touches."
-globs: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+globs: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -10,7 +10,7 @@ globs: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/sk
 
 ## Purpose
 
-Specify the executable details of the prose-and-document option-annotation discipline declared at the parent `rules/option-annotation.md`. This companion is path-filtered: it loads when the assistant edits any prose-and-document artifact (CLAUDE.md, AGENTS.md, and rule, command, skill, agent, hook, and output-style Markdown files), keeping the parent's payload lean while preserving full form fidelity at the demand-load surface. The parent rule remains the canonical home for the M7 standing directive and channel-routing summary; this companion carries the prose-and-document form, rationale specificity, cross-channel consistency, cardinality bounds, and failure tells.
+Specify the executable details of the prose-and-document option-annotation discipline declared at the parent `rules/option-annotation.md`. This companion is path-filtered: it loads when the assistant edits any prose-and-document artifact (rule, command, skill, agent, hook, and output-style Markdown files), keeping the parent's payload lean while preserving full form fidelity at the demand-load surface. The parent rule remains the canonical home for the M7 standing directive and channel-routing summary; this companion carries the prose-and-document form, rationale specificity, cross-channel consistency, cardinality bounds, and failure tells.
 
 ## Obligations
 
@@ -48,4 +48,4 @@ Floor: two options (a single option is a notification, not a question). Ceiling:
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/option-annotation.md`. The parent rule carries the M7 standing directive and channel-routing summary; this companion carries the prose-and-document form, rationale specificity, cross-channel consistency, cardinality bounds, and failure tells.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/option-annotation.md`. The parent rule carries the M7 standing directive and channel-routing summary; this companion carries the prose-and-document form, rationale specificity, cross-channel consistency, cardinality bounds, and failure tells.

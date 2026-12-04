@@ -1,12 +1,19 @@
 ---
 name: "sota-elevation-exemplars"
-description: "Path-filtered companion to `sota-elevation.md` carrying the eight-surface SOTA evaluation lens, the named-exemplar catalogue (cpython / shadcn-ui / Bun / Fumadocs / vite / vitest), per-surface exemplar walks, the upper-bound calibration binding, the Filter-5 aesthetic-demand binding, the gap-surfacing protocol, the disclosure markers, and the failure tells; demand-loaded on README / docs / `.github/` / `site/` touches."
-pathFilter: "**/README.md, **/docs/**, **/.github/**, **/site/**"
+description: "Path-filtered companion to `sota-elevation.md` carrying the eight-surface SOTA evaluation lens, the named-exemplar catalogue (cpython / shadcn-ui / Bun / Fumadocs / vite / vitest), per-surface exemplar walks, the upper-bound calibration binding, the Filter-5 aesthetic-demand binding, the gap-surfacing protocol, the disclosure markers, and the failure tells; demand-loaded on README / docs / `.github/` workflow, action, template and Dependabot / `site/` touches."
+pathFilter: "**/README.md, **/docs/**, **/.github/workflows/**, **/.github/actions/**, **/.github/ISSUE_TEMPLATE/**, **/.github/PULL_REQUEST_TEMPLATE/**, **/.github/pull_request_template.md, **/.github/PULL_REQUEST_TEMPLATE.md, **/.github/dependabot.yml, **/.github/dependabot.yaml, **/site/**"
 alwaysApply: false
 paths:
   - "**/README.md"
   - "**/docs/**"
-  - "**/.github/**"
+  - "**/.github/workflows/**"
+  - "**/.github/actions/**"
+  - "**/.github/ISSUE_TEMPLATE/**"
+  - "**/.github/PULL_REQUEST_TEMPLATE/**"
+  - "**/.github/pull_request_template.md"
+  - "**/.github/PULL_REQUEST_TEMPLATE.md"
+  - "**/.github/dependabot.yml"
+  - "**/.github/dependabot.yaml"
   - "**/site/**"
 ---
 

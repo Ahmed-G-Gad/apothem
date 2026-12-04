@@ -1,7 +1,7 @@
 ---
 name: "authority-inquiry-categories"
 description: "Path-filtered companion sub-rule carrying the seven-category inquiry catalog (full forbidden-to-invent + inquire-because columns), the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, and the failure-tells enumeration declared at the parent `authority-inquiry.md` rule's anchors; demand-loaded on host-project artifact authoring."
-pathFilter: "**/CLAUDE.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/docs/**, **/CODEOWNERS, **/SECURITY.md, **/CITATION.cff"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/CODEOWNERS, **/SECURITY.md, **/CITATION.cff"
 alwaysApply: false
 ---
 

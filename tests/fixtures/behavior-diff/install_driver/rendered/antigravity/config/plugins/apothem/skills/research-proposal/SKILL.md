@@ -2,7 +2,7 @@
 name: "research-proposal"
 version: "0.2.0"
 updated: "2026-11-28"
-description: "Turns a research gap and theoretical framework into a fundable proposal: SMART aims, feasibility, risk register with contingencies, impact pathway, data management and sharing plan, reporting-guideline choice, and a requirement matrix for a supplied funder call. Also runs standalone on a funder's critique of an earlier application. Use when the user asks to 'write the research proposal', 'build the aims hierarchy', or 'answer the grant reviewers'. Answering journal reviewers: research-disseminate. Precedes study design, which owns preregistration."
+description: "Turns a research gap and framework into a fundable proposal: aims, feasibility, risk register, impact pathway, data plan, funder-call matrix. Use for 'write the proposal' or 'answer the grant reviewers'. Journal reviewers: research-disseminate."
 argument-hint: "[--suite-name NAME] [--override] [--guideline NAME] [--prereg-registry NAME] [--call PATH] [--resubmission PATH]"
 disable-model-invocation: false
 portability: "universal"

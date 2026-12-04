@@ -2,7 +2,7 @@
 title: "Apothem への貢献 — 開発者ガイド"
 description: "正規スキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、ヘルパー、スキル、フックを作成し、Apothem エコシステムを保守・拡張します。"
 machineTranslated: true
-sourceHash: "cb3549df25cb5b7f"
+sourceHash: "9f582398ffce43e2"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -778,7 +778,7 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
 Claude Code、OpenCode、Antigravity は Bindings セクションを除いたルールのコピーを読み込むため、読み込む量はこのチェックが報告する値より小さくなります。
 レポートには `path-loaded` も含まれます: `README.md`、Python ファイル、`CLAUDE.md`、ドキュメントページなど、日常的な読み込み 13 ケースについて、それぞれの読み込みで読み込まれるパスフィルター付きルールのバイト数と、その読み込みに適用される上限です。
 出荷されるルールディレクトリを対象にした場合、いずれかの読み込みが自身の上限を超えると、チェックは失敗します。
-通常のファイルは 1 つの上限（`path-loaded-ceiling-bytes`）を共有します。`CLAUDE.md`、`AGENTS.md`、ドキュメントページの読み込みには、現在の読み込み量のすぐ上に設定した、より高い上限があります。これらの読み込みは増えることはできませんが、このチェックがそれらを小さくするわけではありません。
+通常のファイルは 1 つの上限（`path-loaded-ceiling-bytes`）を共有します。`CLAUDE.md` と `AGENTS.md` の読み込みでは指示ファイル向けのルールだけが読み込まれるため上限が低く、ドキュメントページの読み込みの上限は高くなっています。各上限は、その種類の読み込みが現在読み込む量の約 5% 上にあります。
 
 ## エコシステム監査: 検証の実行
 

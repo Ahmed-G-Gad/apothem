@@ -1,6 +1,6 @@
 ---
 name: "dev-toolkit"
-description: "Run a disciplined engineering loop: reproduce-first debugging, test-first red-green-refactor, vertical slices, or a requirement split into issues. Use for 'diagnose a bug', 'do TDD', 'break this into vertical slices' or 'turn this into issues'. Not for one-line edits or multi-agent orchestration; new tests for a unit with no code change: test-authoring; filing or sizing a single issue: issue-lifecycle."
+description: "Runs an engineering loop: reproduce-first debugging, red-green TDD, vertical slices, or a requirement split into issues. Use for 'diagnose a bug', 'do TDD', 'break this into vertical slices', 'turn this into issues'. One issue: issue-lifecycle."
 user-invocable: true
 argument-hint: "[task or defect] [--mode diagnose|tdd|slice|decompose]"
 disable-model-invocation: false

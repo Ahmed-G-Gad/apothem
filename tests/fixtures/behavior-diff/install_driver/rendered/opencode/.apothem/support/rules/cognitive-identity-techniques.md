@@ -1,7 +1,7 @@
 ---
 name: "cognitive-identity-techniques"
 description: "Path-filtered companion to `rules/cognitive-identity.md` carrying the detailed bodies of the five cognitive filters, the six ideation techniques (with detection signals and decision tree), the language-standards forbidden-phrase / required-quality / structural-format catalogs, and the five philosophical principles. Demand-loaded on substantive-output authoring surfaces."
-pathFilter: "**/CLAUDE.md, **/AGENTS.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
+pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 ---
 
@@ -11,7 +11,7 @@ alwaysApply: false
 
 ## Purpose
 
-Specify the operational depth of the cognitive-identity discipline declared at the parent rule's `rules/cognitive-identity.md` §2–§5 anchors. This companion is path-filtered: it loads when the assistant authors any substantive-output surface (CLAUDE.md, AGENTS.md, and ecosystem rule / skill / agent / command / hook / output-style surfaces), keeping the parent's payload lean while preserving full technique fidelity at the demand-load surface. The parent rule remains the canonical home for the Core Identity declaration (§1) and the high-level filter / technique enumeration; this companion carries the detailed filter bodies, ideation-technique bodies, language standards, and philosophical principles.
+Specify the operational depth of the cognitive-identity discipline declared at the parent rule's `rules/cognitive-identity.md` §2–§5 anchors. This companion is path-filtered: it loads when the assistant authors any substantive-output surface (the ecosystem rule / skill / agent / command / hook / output-style surfaces), keeping the parent's payload lean while preserving full technique fidelity at the demand-load surface. The parent rule remains the canonical home for the Core Identity declaration (§1) and the high-level filter / technique enumeration; this companion carries the detailed filter bodies, ideation-technique bodies, language standards, and philosophical principles.
 
 ## Obligations
 
@@ -169,4 +169,4 @@ The detection signals are the trigger conditions documented at the top of §2. A
 
 ## Enforcement
 
-Path-filtered (the eight glob patterns in this rule's `pathFilter` field — CLAUDE.md / AGENTS.md / ecosystem rule / skill / agent / command / hook / output-style surfaces), demand-loaded companion to `rules/cognitive-identity.md` §2–§5. The parent rule carries the Core Identity declaration (§1), the seven-axes-of-breadth taxonomy, the high-level filter / technique enumeration, and the seriousness-scaling table; this companion carries the detailed filter bodies, ideation-technique bodies + decision tree, language standards, and philosophical principles. Together they constitute the canonical specification for cognitive identity and creative architecture per CM-21.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field — ecosystem rule / skill / agent / command / hook / output-style surfaces), demand-loaded companion to `rules/cognitive-identity.md` §2–§5. The parent rule carries the Core Identity declaration (§1), the seven-axes-of-breadth taxonomy, the high-level filter / technique enumeration, and the seriousness-scaling table; this companion carries the detailed filter bodies, ideation-technique bodies + decision tree, language standards, and philosophical principles. Together they constitute the canonical specification for cognitive identity and creative architecture per CM-21.

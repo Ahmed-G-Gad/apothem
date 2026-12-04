@@ -2,7 +2,7 @@
 name: "document-authoring"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Write a long, cited document (thesis, report, LaTeX) from an approved outline, with checked citations and a PDF compile. Use when the user asks to 'write a thesis', 'author a LaTeX document', 'compile this to PDF' or 'manage the bibliography'. Not for short edits; pipeline papers: research-paper."
+description: "Writes a long, cited document (thesis, report, LaTeX) from an approved outline, with checked citations and a PDF compile. Use for 'write a thesis', 'compile this to PDF' or 'manage the bibliography'. Not short edits; pipeline papers: research-paper."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[document subject] [--kind thesis|paper|report|book] [--format latex|markdown]"
