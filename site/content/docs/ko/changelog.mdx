@@ -195,6 +195,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- **The PowerShell installers wait longer for a Git Bash run's lock.**
+  `install.sh`, `update.sh` and `uninstall.sh` make their lock folder first
+  and write their process ID into it a moment later. `install.ps1`,
+  `update.ps1` and `uninstall.ps1` looked once more after 1 second, so a run
+  on a busy machine could call a live lock one that a stopped run left. They
+  now keep looking for up to 3 seconds and report the lock as held as soon as
+  the process ID appears.
+
 - **`apothem migrate-workspace` reports a `.plans/` folder it cannot move.**
   When `.apothem/plans/` already holds plans, the legacy `.plans/` folder
   stays where it is. The command used to print "nothing to migrate" and leave
