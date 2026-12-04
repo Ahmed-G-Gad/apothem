@@ -769,9 +769,11 @@ harnesses:
         target: "${HARNESS_ROOT}/agents/"
         mode: opencode_agents
         ownership_class: apothem-owned
+      # OpenCode loads each always-on rule whole through `instructions`, so
+      # opencode_rules copies every rule without its closing `## Bindings`.
       - source: "rules/"
         target: "${HARNESS_ROOT}/.apothem/support/rules/"
-        mode: merge_tree_entries
+        mode: opencode_rules
         ownership_class: apothem-owned
       - source: "templates/"
         target: "${HARNESS_ROOT}/.apothem/support/templates/"

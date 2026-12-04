@@ -38,7 +38,13 @@ CITED_CORPUS_DIRS: Final[tuple[str, ...]] = (
 #: Converting modes that rename files (TOML commands, skill-wrapped commands)
 #: are not citation targets.
 _PATH_KEEPING_MODES: Final[frozenset[str]] = frozenset(
-    {"merge_tree_entries", "replace_tree", "claude_rules", "antigravity_rules"}
+    {
+        "merge_tree_entries",
+        "replace_tree",
+        "claude_rules",
+        "antigravity_rules",
+        "opencode_rules",
+    }
 )
 
 #: Heading of the per-skill note generated command skills carry.

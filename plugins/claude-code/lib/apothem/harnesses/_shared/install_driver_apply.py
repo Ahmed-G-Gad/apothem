@@ -21,6 +21,7 @@ from .install_driver_converters import (
     _command_skill_files,
     _gemini_command_text,
     _native_markdown_command_text,
+    _opencode_rule_text,
 )
 from .install_driver_merge import (
     _apply_operator_owned_file,
@@ -573,6 +574,31 @@ def apply_claude_rules(
     )
 
 
+def apply_opencode_rules(
+    entry: InstallEntry,
+    *,
+    ignore: IgnoreFn | None = None,
+    exclude: list[str] | None = None,
+    harness_root: Path | None = None,
+    project_root: Path | None = None,
+    harness_name: str = "manual",
+) -> list[MaterializationResult]:
+    """Install rules for OpenCode, each without its closing ``## Bindings``.
+
+    *ignore* and *exclude* are accepted for the shared emission signature (see
+    :data:`HARNESS_EMISSION_APPLIERS`); a flat rules cohort uses neither.
+    """
+    del ignore, exclude
+    return _apply_rendered_cohort(
+        entry,
+        renderer=_opencode_rule_text,
+        operation="opencode_rules",
+        harness_root=harness_root,
+        project_root=project_root,
+        harness_name=harness_name,
+    )
+
+
 def apply_antigravity_rules(
     entry: InstallEntry,
     *,
@@ -606,4 +632,13 @@ HARNESS_EMISSION_APPLIERS: dict[str, Callable[..., list[MaterializationResult]]]
     "antigravity_rules": apply_antigravity_rules,
     "claude_rules": apply_claude_rules,
     "native_skills": apply_native_skills,
+    "opencode_rules": apply_opencode_rules,
+}
+
+#: The rule-cohort modes and the renderer each writes a member with; every one
+#: keeps the source file name.
+RULE_RENDERERS: dict[str, Callable[[Path], str]] = {
+    "claude_rules": _claude_rule_text,
+    "antigravity_rules": _antigravity_rule_text,
+    "opencode_rules": _opencode_rule_text,
 }

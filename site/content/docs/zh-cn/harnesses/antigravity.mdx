@@ -2,7 +2,7 @@
 title: "Antigravity"
 description: "适用于 Antigravity（预览版）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "c5d8a954306518e0"
+sourceHash: "78ead6cdf9aa4161"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ apothem install --harness antigravity
 
 **插件文件夹。** Antigravity 从 `~/.gemini/config/plugins/<name>/` 加载插件，无需注册步骤（[Antigravity 插件文档](https://antigravity.google/docs/plugins)），适配器会把 Apothem 插件写到那里。当前的 CLI 版本从此文件夹加载插件；CLI 会自行更新，因此如果你用 `AGY_CLI_DISABLE_AUTO_UPDATE=true` 关闭了更新，请先更新它，再依赖该插件。Antigravity App 和 IDE 加载同一个文件夹，因此 Apothem 插件及其始终开启的规则、技能和辅助程序定义在三者中都会生效。Antigravity 没有为插件记载按工具区分的开关：`plugin.json` 中没有任何字段能把插件限定于其中之一。较早的 Apothem 版本把插件写到 CLI 自己的数据文件夹 `~/.gemini/antigravity-cli/plugins/apothem/` 中；在这样的安装之上进行安装或更新时，会备份该文件夹并将其移除（参见[卸载](#卸载)）。
 
-**插件规则。** Antigravity 会丢弃插件 `rules/` 目录中任何不以有效 `trigger` 开头的文件（[Antigravity 规则文档](https://antigravity.google/docs/rules)），因此每条 Apothem 规则都会在安装时被转换。始终适用的规则获得 `trigger: always_on`；限定于特定路径的规则获得 `trigger: glob`，并在 `globs` 中带有相同的模式；其他任何规则获得 `trigger: model_decision`。每条规则都保留其 `description`。有五条规则始终适用：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`，以及规则索引 `apothem-rule-index`，后者指明其他每条规则以及何时读取它。其他规则带有 `trigger: glob`。Antigravity 让所有始终开启的规则共享 20,000 个令牌的预算，超出该预算时会将其中最大的规则转为按需加载的指针；这五条规则总计约 11,000 个令牌，因此没有一条会被转为指针。
+**插件规则。** Antigravity 会丢弃插件 `rules/` 目录中任何不以有效 `trigger` 开头的文件（[Antigravity 规则文档](https://antigravity.google/docs/rules)），因此每条 Apothem 规则都会在安装时被转换。始终适用的规则获得 `trigger: always_on`；限定于特定路径的规则获得 `trigger: glob`，并在 `globs` 中带有相同的模式；其他任何规则获得 `trigger: model_decision`。每条规则都保留其 `description`，以及去掉末尾供维护者使用的交叉引用 `## Bindings` 小节后的正文。有五条规则始终适用：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`，以及规则索引 `apothem-rule-index`，后者指明其他每条规则以及何时读取它。其他规则带有 `trigger: glob`。Antigravity 让所有始终开启的规则共享 20,000 个令牌的预算，超出该预算时会将其中最大的规则转为按需加载的指针；这五条规则总计约 5,000 个令牌，因此没有一条会被转为指针。
 
 **插件清单。** `plugin.json` 只携带 `name` 和 `description`。Antigravity 的[构建插件页面](https://antigravity.google/docs/build-plugins)上发布的插件 schema 要求 `name`，还列出了 `displayName`、`version` 和 `author` 等键，并且不接受其他任何键，因此 `agy plugin validate` 会报告它未列出的键。
 

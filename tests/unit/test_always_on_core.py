@@ -83,6 +83,9 @@ DEMOTED: Final[tuple[str, ...]] = (
 #: Ceilings, pinned here so that raising one is a visible edit to this file.
 EXPECTED_ALWAYS_ON_CEILING: Final[int] = 40_250
 EXPECTED_INDEX_CEILING: Final[int] = 5_250
+EXPECTED_PATH_LOADED_CEILING: Final[int] = 115_000
+EXPECTED_ANCHOR_PATH_LOADED_CEILING: Final[int] = 320_000
+EXPECTED_DOCS_PATH_LOADED_CEILING: Final[int] = 180_000
 
 #: Paths that stand for generic source files in a host project.
 GENERIC_PATHS: Final[tuple[str, ...]] = (
@@ -256,6 +259,47 @@ def test_no_scoped_rule_is_unconditional_in_claude_code() -> None:
         assert not catch_all & set(globs), stem
 
 
+#: Rules whose globs once matched nearly every file a session reads
+#: (``**/*.md``, ``**/*.py``, ``**/*.json`` ...). Each now names the surfaces
+#: it governs, mapped here to one path it must still match.
+FORMER_CATCH_ALL: Final[dict[str, str]] = {
+    "propagation": ".claude-plugin/plugin.json",
+    "surgical-manipulation": ".cursor/rules/apothem-rules.mdc",
+    "code-craft-markdown": "docs/guide.md",
+    "large-file-generation": ".apothem/plans/suite/MASTER-PLAN.md",
+    "large-file-reading": ".apothem/plans/suite/PROGRESS.md",
+    "authority-inquiry-categories": ".github/CODEOWNERS",
+    "bidirectional-binding": "docs/adr/0001-record.md",
+    "visual-leverage": "docs/architecture.md",
+}
+
+#: Generic reads: none of the former catch-all rules may load on these.
+GENERIC_READS: Final[tuple[str, ...]] = (
+    *GENERIC_PATHS,
+    "README.md",
+    "notes.md",
+    "src/app/README.md",
+    "config/settings.yaml",
+    "package.json",
+    "pyproject.toml",
+    "data/report.json",
+)
+
+
+@pytest.mark.parametrize("stem", sorted(FORMER_CATCH_ALL))
+def test_former_catch_all_rules_skip_generic_reads(stem: str) -> None:
+    globs = _globs(stem)
+    hits = [path for path in GENERIC_READS if matches(globs, path)]
+    assert not hits, f"{stem} loads on generic reads: {hits}"
+    assert matches(globs, FORMER_CATCH_ALL[stem]), stem
+
+
+def test_path_loaded_ceiling_is_the_reviewed_value() -> None:
+    assert budget.MAX_PATH_LOADED_BYTES == EXPECTED_PATH_LOADED_CEILING
+    assert budget.MAX_ANCHOR_PATH_LOADED_BYTES == EXPECTED_ANCHOR_PATH_LOADED_CEILING
+    assert budget.MAX_DOCS_PATH_LOADED_BYTES == EXPECTED_DOCS_PATH_LOADED_CEILING
+
+
 def test_code_craft_conventions_is_scoped_and_covers_its_ui_companion() -> None:
     globs = _globs("code-craft-conventions")
     assert set(_globs("code-craft-ui")) <= set(globs)
@@ -389,6 +433,14 @@ def test_engine_install_leaves_only_the_core_and_index_unscoped(
         p.stem for p in installed if loads_at_launch_text(p.read_text(encoding="utf-8"))
     }
     assert launch == ALWAYS_ON
+
+
+def test_antigravity_copies_leave_out_the_bindings_section() -> None:
+    # Antigravity loads a trigger: always_on rule whole in every session; the
+    # closing ``## Bindings`` section is maintainer text, not instructions.
+    for stem in sorted(ALWAYS_ON | {"propagation", "surgical-manipulation"}):
+        rendered = _antigravity_rule_text(_RULES / f"{stem}.md")
+        assert "\n## Bindings (" not in rendered, stem
 
 
 def test_antigravity_marks_exactly_the_five_always_on() -> None:

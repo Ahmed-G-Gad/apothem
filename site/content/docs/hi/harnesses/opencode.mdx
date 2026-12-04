@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "OpenCode (बीटा) के लिए Apothem हार्नेस अडैप्टर।"
 machineTranslated: true
-sourceHash: "78ca79a6242b619e"
+sourceHash: "6f315ce6bc84df58"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -187,7 +187,9 @@ OpenCode `instructions` सूची में नामित हर फ़ा�
 बाहर हो तो पथ निरपेक्ष होता है, और समर्थन वृक्ष हमेशा कॉन्फ़िगरेशन फ़ोल्डर के
 अंतर्गत रहता है। वे नियम
 `agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure`, और नियम इंडेक्स, `apothem-rule-index`, हैं। OpenCode किसी भी
+`session-closure`, और नियम इंडेक्स, `apothem-rule-index`, हैं। हर नियम प्रति
+अनुरक्षकों के क्रॉस-रेफ़रेंस वाले समापन `## Bindings` अनुभाग को छोड़ देती है, क्योंकि
+OpenCode इन फ़ाइलों को हर सत्र में पूरा लोड करता है। OpenCode किसी भी
 नियम को पथ से स्कोप नहीं करता, इसलिए हर अन्य नियम माँग पर पढ़ा जाता है। वह
 `~/.config/opencode/.apothem/support/` के अंतर्गत संदर्भ सामग्री के रूप में इंस्टॉल
 रहता है, और इंडेक्स हर नियम और उस स्थिति का नाम बताता है जिसमें उसकी आवश्यकता होती

@@ -2,7 +2,7 @@
 title: "Contribuir a Apothem — Guía del desarrollador"
 description: "Mantén y extiende el ecosistema de Apothem creando reglas, comandos, ayudantes, skills y hooks con esquemas canónicos, requisitos de frontmatter y procedimientos de validación."
 machineTranslated: true
-sourceHash: "a2dea5f7e64b7fbc"
+sourceHash: "cb3549df25cb5b7f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -990,15 +990,25 @@ si no se midió.
   ejecuta.
 
 La comprobación de presupuesto always-on (`always-on-budget-grep`) cuenta las
-palabras separadas por espacios en blanco, excluyendo la sección Bindings y las
-líneas de puntero a archivos complementarios. Su informe JSON también lleva
+palabras separadas por espacios en blanco, excluyendo la sección Bindings y cada
+puntero a un archivo complementario (la marca y su referencia `See`, no el resto
+de la línea). Su informe JSON también lleva
 `always-on-loaded`: los bytes, caracteres y palabras de los cuerpos sin
 frontmatter que carga un entorno, sumados sobre las reglas siempre activas.
 Apuntada al directorio de reglas distribuido, la comprobación también falla
 cuando esa suma supera un límite de bytes (informado como
 `always-on-ceiling-bytes`) o cuando el índice de reglas supera el suyo propio.
-Claude Code carga sus copias de las reglas sin la sección Bindings, así que su
-tamaño cargado es menor que la cifra que informa esta comprobación.
+Claude Code, OpenCode y Antigravity cargan sus copias de las reglas sin la
+sección Bindings, así que cargan menos que la cifra que informa esta
+comprobación. El informe también lleva `path-loaded`: para trece lecturas
+habituales, como `README.md`, un archivo Python, `CLAUDE.md` y una página de
+documentación, los bytes de las reglas filtradas por ruta que carga cada lectura
+y el límite que se le aplica. Apuntada al directorio de reglas distribuido, la
+comprobación falla cuando una lectura carga más que su límite. Los archivos
+corrientes comparten un límite (`path-loaded-ceiling-bytes`). Las lecturas de
+`CLAUDE.md`, `AGENTS.md` y de páginas de documentación tienen límites más
+altos, fijados justo por encima de lo que cargan hoy: esas lecturas no pueden
+crecer, pero esta comprobación no las reduce.
 
 ## Auditoría del ecosistema: ejecutar la validación
 

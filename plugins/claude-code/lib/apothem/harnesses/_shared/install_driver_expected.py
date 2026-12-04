@@ -20,10 +20,8 @@ from pathlib import Path
 from apothem.lib.propagation import HarnessRules, InstallEntry
 
 from .install_driver_agent_emitters import AGENT_EMITTERS
-from .install_driver_apply import _cohort_members
+from .install_driver_apply import RULE_RENDERERS, _cohort_members
 from .install_driver_converters import (
-    _antigravity_rule_text,
-    _claude_rule_text,
     _command_skill_files,
     _gemini_command_text,
     _native_markdown_command_text,
@@ -49,8 +47,7 @@ _SINGLE_FILE_MODES = frozenset({"write_text", "sentinel_merge", HOOK_FILE_MODE})
 _RENDERED: dict[str, tuple[Callable[[Path], str], str | None]] = {
     "gemini_commands": (_gemini_command_text, "toml"),
     "markdown_commands": (_native_markdown_command_text, None),
-    "claude_rules": (_claude_rule_text, None),
-    "antigravity_rules": (_antigravity_rule_text, None),
+    **{mode: (renderer, None) for mode, renderer in RULE_RENDERERS.items()},
 }
 
 

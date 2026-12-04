@@ -1,7 +1,7 @@
 ---
 name: "authority-inquiry-categories"
 description: "Path-filtered companion sub-rule carrying the seven-category inquiry catalog (full forbidden-to-invent + inquire-because columns), the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, and the failure-tells enumeration declared at the parent `authority-inquiry.md` rule's anchors; demand-loaded on host-project artifact authoring."
-pathFilter: "**/*.md, **/CLAUDE.md, **/rules/**, **/commands/**, **/skills/**, **/agents/**, **/docs/**"
+pathFilter: "**/CLAUDE.md, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/docs/**, **/CODEOWNERS, **/SECURITY.md, **/CITATION.cff"
 alwaysApply: false
 ---
 
@@ -59,14 +59,22 @@ Anything outside this carve-out goes through the inquiry surface.
 
 A `mailto:` field with a plausible-looking but unverified address. An invented domain in an MCP endpoint. A `CODEOWNERS` line with a guessed handle. A README "maintainer" field that the user has not stated. A version pin on a host-mutable dependency without the user's ratification. A `package.json` `author` field populated from `.git/config` without inquiry. A test-fixture user record with a synthetic-looking name and email. An emitted artifact carrying an unfilled `<USER-CONFIRM:…>` placeholder. A required-category decision (identity / scope / security / public-surface naming) silently resolved to an internal default.
 
+### 4. Disclosure Surface
+
+Inquiry outcomes are recorded in the disclosure ledger per `rules/disclosure-ledger.md`:
+
+- `[Inquiry — id: <inquiry-id>; category: <category>; outcome: <user-choice|fallback-to-recommended>]` for every inquired-and-resolved choice.
+- `[Default — applied: <auto-decision>; class: <carve-out class>]` for every carve-out auto-decision.
+- `<USER-CONFIRM:id=<id>>` placeholders for unresolved required inquiries (these block emission per the pre-emission gate row 5 at `rules/pre-emission-gate.md`; the mechanical matcher at `conformity/user_confirm_grep.py` enforces the placeholder absence at hook level).
+
 ## Enforcement
 
-Path-filtered (the seven glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/authority-inquiry.md`. The parent rule carries the M5 standing directive, the canonical-channel routing through `rules/interactive-questions.md`, and the disclosure-surface anchors; this companion carries the seven-row inquiry catalog with full columns, the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, and the failure-tells enumeration. Together they constitute the canonical specification for M5 — Authority Principle (inquiry half).
+Path-filtered (the glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/authority-inquiry.md`. The parent rule carries the M5 standing directive, the canonical-channel routing through `rules/interactive-questions.md`, and the disclosure-surface anchors; this companion carries the seven-row inquiry catalog with full columns, the required-vs-optional explanatory paragraph, the carved-out auto-decisions catalog, the failure-tells enumeration, and the disclosure-marker list. Together they constitute the canonical specification for M5 — Authority Principle (inquiry half).
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** ● Every host-project artifact authoring session under the seven path-filter globs (every authoritative-data emission consults the §1 catalog). ● The carve-out auto-decision routing at §2 (every default-applied decision is recorded with the named class). ● The failure-tells sweep at §3 (every emitted artifact passes the failure-tell screening). ◐ The pre-emission gate row 5 at `rules/pre-emission-gate.md` (the placeholder-presence check operationalizes this companion's required-inquiry blocking).
+- **Drives →** ● Every host-project artifact authoring session under the path-filter globs (every authoritative-data emission consults the §1 catalog). ● The carve-out auto-decision routing at §2 (every default-applied decision is recorded with the named class). ● The failure-tells sweep at §3 (every emitted artifact passes the failure-tell screening). ◐ The pre-emission gate row 5 at `rules/pre-emission-gate.md` (the placeholder-presence check operationalizes this companion's required-inquiry blocking).
 - **Satisfies →** ● the fifteen-mandate registry row **M5 — Authority Principle** (inquiry-half catalog surface). ● `rules/authority-inquiry.md` — Required Categories (the seven-row catalog). ● `rules/authority-inquiry.md` Carved-Out Auto-Decisions (the carve-out catalog). ● `rules/authority-inquiry.md` companion-sub-rule anchors (the parent rule's pointers to this companion's full catalogs).
 - **Established by ↑** ● `rules/authority-inquiry.md` (parent-rule anchors). ● the fifteen-mandate registry (ratifies M5). ● `rules/authority-inquiry.md` Carved-Out Auto-Decisions (the upstream catalog specifications this companion reproduces with operational depth).
-- **Gated by ←** ● The path-filter (the seven glob patterns) — this rule demand-loads only on host-project artifact authoring touches. ● `rules/authority-inquiry.md` always-on baseline (parent rule must be live for the companion's anchors to surface).
+- **Gated by ←** ● The path-filter (the globs in `pathFilter`) — this rule demand-loads only on host-project artifact authoring touches. ● `rules/authority-inquiry.md` always-on baseline (parent rule must be live for the companion's anchors to surface).
 - **Cross-bound with ↔** ↔ `rules/authority-inquiry.md` (parent rule; companion-sub-rule anchors bind this companion). ↔ `rules/interactive-questions.md` (the canonical-channel routing the parent rule delegates; every §1 inquiry routes through the structured inquiry schema). ↔ `rules/host-discovery.md` (M5 discovery half — the discovery and inquiry halves form a complete coverage of authority data; §1 categories are the inquiry-half projection of M1's discovery walk). ↔ `rules/disclosure-ledger.md` (M2 — every §1 inquiry outcome and §2 carve-out default is recorded in the ledger). ↔ `rules/option-annotation.md` (M7 — every §1 inquiry's option set carries the recommended marker). ↔ `rules/pre-emission-gate.md` (M4 — bar 5 of the gate enforces this companion's `<USER-CONFIRM:…>`-placeholder absence and unresolved-inquiry array population).

@@ -42,11 +42,3 @@ Every artifact MUST pass each of the ten dimensions individually before emission
 ## Enforcement
 
 Path-filtered (the eight glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/ten-dimension-check.md`: the parent owns the M3 standing directive, multiplicative-failure clause, trivial-work abbreviated check, self-check-at-emission paragraph, cross-cutting failure tells, and disclosure surface; this companion owns the ten per-dimension bodies and their failure tells.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** ● Every artifact-emission surface's per-dimension self-check (the ten verbatim per-dimension bodies enumerated above are the dimension-by-dimension specification the gate's bar 3 inspects). ● Every per-dimension failure-tell match at the pre-emission gate. ◐ The dimension-by-dimension marking on the gate attestation.
-- **Satisfies →** ● the fifteen-mandate registry row **M3 — Ten Quality Dimensions** (per-dimension specification surface). ● `rules/ten-dimension-check.md` anchor (parent rule's pointer to this companion's full per-dimension fidelity).
-- **Established by ↑** ● `rules/ten-dimension-check.md` (parent-rule anchor). ● the fifteen-mandate registry (ratifies M3). ● the Pre-Emission Gate row 3.
-- **Gated by ←** ● The path-filter (the eight glob patterns in this rule's frontmatter) — this rule demand-loads only on artifact-emission-surface touches. ● `rules/ten-dimension-check.md` baseline (parent rule's anchor must be live for the companion to demand-load coherently).
-- **Cross-bound with ↔** ↔ `rules/ten-dimension-check.md` (parent rule; anchor binds this companion). ↔ `rules/pre-emission-gate.md` (M4 — bar 3 of the fifteen-bar gate inspects each of the ten verbatim per-dimension bodies enumerated here). ↔ `rules/code-craft-python.md` + `rules/code-craft-shell.md` + `rules/code-craft-markdown.md` + `rules/code-craft-conventions.md` (per-language code-craft rules apply dimensions 4, 7, 8, 10 with language-specific failure tells). ↔ `rules/disclosure-ledger.md` (M2 — deferred dimensions surface as deferrals per the parent rule's disclosure surface).

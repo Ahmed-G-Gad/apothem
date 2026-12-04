@@ -187,7 +187,9 @@ by default. OpenCode expands a leading `~/` against your home directory; the
 path is absolute when the configuration folder is outside it, and the
 support tree always sits under the configuration folder. Those rules are
 `agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure`, and the rule index, `apothem-rule-index`. OpenCode scopes no
+`session-closure`, and the rule index, `apothem-rule-index`. Every rule copy
+leaves out the closing `## Bindings` section of maintainer cross-references,
+since OpenCode loads these files whole in every session. OpenCode scopes no
 rule by path, so every other rule is read on demand. It stays installed as
 reference material under `~/.config/opencode/.apothem/support/`, and the index
 names each rule and the situation that calls for it. A rule, skill, or command

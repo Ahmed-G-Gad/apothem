@@ -70,11 +70,3 @@ Path-filtered: the globs in this rule's `pathFilter` field load it when a resear
 ## Failure tells
 
 A proof with no stated assumptions, or a sketch called a proof. A theorem resting on a floating-point run. A formal file that admits a step, labelled `computer-checked`. A figure with no unit, or with more digits than the repeats support. A number whose code or data changed after it was recorded. The best seed shown as the result. "First" with no closest prior work named. One result listed as three contributions. A withdrawn priority claim still in the abstract or cover letter. A model-assisted output that says nothing about it. Text drafted by a tool under a policy that restricts the use. A threshold chosen after the results were opened and presented as planned.
-
-## Bindings (§0.j five-direction)
-
-- **Drives →** Every proof, reported number, novelty sentence, tool-and-model use statement, and gate outcome emitted on a research artifact under the path-filter; the assumption list, run binding, closest-neighbour sentence, use statement (or the stop that a restricting policy requires), and frozen gate each carries before it is stated as settled.
-- **Satisfies →** `rules/authoritative-referencing.md` — the assurance half of the referencing discipline: the parent binds which source supports a claim and the provenance companion binds how far it was examined, while this companion binds whether the claim itself was checked, reproduced, placed against prior work, disclosed, and tested against a gate set in advance.
-- **Established by ↑** `rules/authoritative-referencing.md` (parent rule — the citable-source requirement and the evidence-provenance anchor this companion extends); the meaningful-scope threshold the parent inherits.
-- **Gated by ←** The path-filter (research, manuscript, paper, literature directories and bibliography or TeX files); the parent's baseline, which must be live for this companion to bound coherently.
-- **Cross-bound with ↔** `rules/authoritative-referencing.md` (parent rule — the parent binds which source and when; this companion binds the proof, number, novelty, disclosure, and gate checks beyond the source).

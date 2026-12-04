@@ -165,7 +165,9 @@ def test_anchor_template_names_the_skills_folder_and_no_longer_says_rules_only(
     assert "`~/.config/apothem/`" in text
     assert "installed beside it" not in text
     assert "are not installed here" not in text
-    assert "skill folder is in place" in text  # the verify sentence
+    # The anchor loads every session, so its operator note is one sentence
+    # naming install and uninstall; the harness page documents verify.
+    assert f"apothem uninstall --harness {public_id}" in text
 
 
 @pytest.mark.parametrize("public_id", _IDS)

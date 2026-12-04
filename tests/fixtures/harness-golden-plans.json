@@ -379,7 +379,7 @@
       "target": "<ROOT>/agents"
     },
     {
-      "mode": "merge_tree_entries",
+      "mode": "opencode_rules",
       "source": "rules",
       "target": "<ROOT>/.apothem/support/rules"
     },

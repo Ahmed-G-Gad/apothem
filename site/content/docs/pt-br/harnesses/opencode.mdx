@@ -2,7 +2,7 @@
 title: "OpenCode"
 description: "Adaptador de harness do Apothem para o OpenCode (Beta)."
 machineTranslated: true
-sourceHash: "78ca79a6242b619e"
+sourceHash: "6f315ce6bc84df58"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -203,7 +203,10 @@ expande um `~/` inicial em relação ao seu diretório home; o caminho é absolu
 quando a pasta de configuração fica fora dele, e a árvore de suporte fica sempre
 sob a pasta de configuração. Essas regras são
 `agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure` e o índice de regras, `apothem-rule-index`. O OpenCode não
+`session-closure` e o índice de regras, `apothem-rule-index`. Cada cópia de
+regra deixa de fora a seção final `## Bindings` de referências cruzadas para
+mantenedores, já que o OpenCode carrega esses arquivos inteiros em todas as
+sessões. O OpenCode não
 limita nenhuma regra por caminho, então todas as outras regras são lidas sob
 demanda. Elas permanecem instaladas como material de referência sob
 `~/.config/opencode/.apothem/support/`, e o índice nomeia cada regra e a
