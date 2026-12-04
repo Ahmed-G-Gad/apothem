@@ -2,7 +2,7 @@
 name: "decision-matrix"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Chooses between two or more options with a weighted, evidence-cited matrix, a runner-up and a first step. Use for 'compare these options', 'help me choose between' or 'which one should we pick'. Not for single-answer lookups."
+description: "Chooses between two or more options with a weighted, evidence-cited matrix, a runner-up and a first step. Use for 'compare these options', 'help me choose between', 'weigh the trade-offs' or 'which one should we pick'. Not for lookups."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[decision question]"

@@ -2,7 +2,7 @@
 name: "code-review"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Reviews source files one at a time for readability, naming, complexity, idioms and comments; ranked findings, no edits. Use for 'review the code' or 'review these files'. Cross-file: code-audit; a diff or pull request: the host's review command."
+description: "Reviews source files one at a time for readability, naming, complexity, idioms and comments; findings, no edits. Use for 'review the code', 'check code quality' or 'review these files'. Cross-file: code-audit; diff or pull request: host review."
 argument-hint: "[path/to/repo/] [--focus FILE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

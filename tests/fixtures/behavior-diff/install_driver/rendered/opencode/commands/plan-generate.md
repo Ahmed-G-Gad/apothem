@@ -1,5 +1,5 @@
 ---
-description: "Generates a full plan suite (master plan, progress log, decision notes, per-phase files) from a written spec or raw prose. Use for 'generate the plan suite' or 'break this project into phases'. Refining prose: plan-spec."
+description: "Generates a phased implementation plan suite (master plan, progress log, decisions, phase files) from requirements, a spec or prose. Use for 'generate the plan suite', 'turn these requirements into a phased plan' or 'break this into phases'."
 ---
 
 # /plan-generate — Create a New Master Plan Suite

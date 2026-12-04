@@ -1,6 +1,6 @@
 ---
 name: "plan-audit"
-description: "Audits a plan suite across spec, generate and review, then fixes findings in a loop without per-revision approval until none remain or the cap is hit. Use for 'audit and fix the plan'. To approve each revision first: plan-review."
+description: "Audits a plan suite across spec, generate and review, then fixes findings in a loop without per-fix approval until none remain. Use for 'audit and fix the plan', 'loop until the plan is clean' or 'zero findings'. Approve each fix: plan-review."
 argument-hint: "[suite-path] [--cap N] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
