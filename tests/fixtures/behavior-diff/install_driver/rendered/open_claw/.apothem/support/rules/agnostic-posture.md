@@ -17,7 +17,7 @@ Govern the shipped posture so a clean install imposes nothing — no workflow ce
 
 ### 1. Default-off behaviors
 
-Workflow behaviors — the sprint apparatus, agent-team dispatch, parallel multitasking, continuous multi-step advancement, and continuous-learning capture — ship **default-off**. A clean install MUST run a request with none of them engaged. Each is opt-in through the shared profile's `enforcement` flags (every flag defaults `false`); set a flag `true` to invoke that behavior. Where a sibling rule marks one of these behaviors "always-on", "mandatory", or "required at" a tier, that marking describes the behavior's shape **once the operator opts in** — never an imposition on a clean install.
+Workflow behaviors — the sprint apparatus, agent-team dispatch, parallel multitasking, continuous multi-step advancement, and continuous-learning capture — ship **default-off**. A clean install MUST run a request with none of them engaged. Each is opt-in through the shared profile's `enforcement` flags (every flag defaults `false`); set a flag `true` to invoke that behavior. Where a sibling rule marks one of these behaviors "always-on", "mandatory", or "required at" a tier, that marking describes the behavior's shape **once the operator opts in** — never an imposition on a clean install. Agent-team dispatch means several agents run as a coordinated team. Handing one bounded task to a single subagent, as that subagent's description or a component's step directs, is not agent-team dispatch and runs on a clean install.
 
 ### 2. Advisory correctness gates
 

@@ -1,6 +1,6 @@
 ---
 name: "fact-checker"
-description: "Read-only adversarial claim check: splits input into atomic claims, seeks two or more independent sources, tries to refute each, and gives cited verdicts with confidence. Use when a statistic, comparison or citation must be proven before it ships."
+description: "Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for \"fact-check this claim\", \"verify this stat/citation\". Research: multi-source-research."
 tools:
   - "Read"
   - "Glob"

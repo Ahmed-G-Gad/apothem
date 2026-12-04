@@ -1,6 +1,6 @@
 ---
 name: "dependency-auditor"
-description: "Read-only dependency-tree risk audit: flags known-vulnerable, unpinned, duplicate and stale dependencies with manifest and lockfile evidence, using the ecosystem's own audit tool. One CVE: vuln-triage; signing or provenance: supply-chain-audit."
+description: "Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for \"audit our dependencies\", \"dependency risk before release\". One CVE: vuln-triage; signing: supply-chain-audit."
 model: "inherit"
 tools:
   - "read_file"

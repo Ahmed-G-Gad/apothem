@@ -1,6 +1,6 @@
 ---
 name: "security-scanner"
-description: "First-pass sweep for committed secrets, injection and unsafe-eval patterns, unsafe deserialization and CI config risk. Full audit: security-audit; vulnerable dependencies: dependency-auditor; CVEs: vuln-triage; leaked keys: secret-rotation."
+description: "Sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for \"scan for secrets\" or \"check for injection\". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

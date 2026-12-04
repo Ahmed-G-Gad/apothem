@@ -2,7 +2,7 @@
 name: "quality-gate"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Read-only quality-gate runner: finds the host's build, type-check, test, lint and security commands, runs them in order and gives a PASS/FAIL verdict per gate with evidence; never fixes. Use for 'gate this branch'. Tests alone: test-runner."
+description: "Read-only gate runner: runs the host's build, type-check, test, lint and security commands in order; PASS/FAIL per gate with evidence; never fixes. Use proactively for 'gate this branch', 'run all checks before I push'. Tests only: test-runner."
 tools: "Bash, Read, Glob, Grep"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

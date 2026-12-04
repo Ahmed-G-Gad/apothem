@@ -6,7 +6,7 @@ description: "Reviews a repository's developer experience as a first-time user: 
 argument-hint: "[path/to/repo/] [--focus SURFACE] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -28,6 +28,8 @@ Apply the Five Cognitive Filters at full intensity. Filter 1 (Obvious Purge) and
 Execute `/ux-review`: ingest the deployed repository (the operator-facing artifact set — installed binaries, install scripts, documentation site, CLI surface), apply four review phases, and emit a severity-ranked findings ledger at the consuming suite's `_inputs/ux-review-findings.md` ready for audit-fortress consumption.
 
 **Reference frame.** clig.dev (Command Line Interface Guidelines) is the canonical CLI-ergonomics rulebook; the Nielsen Norman Group ten usability heuristics govern documentation discoverability and error-recovery affordances; the GNU coreutils convention manual governs argument naming, short/long flag parity, and standard-stream discipline. Governance scales with seriousness per the seriousness-scaling discipline.
+
+**Screen critique handoff.** When the request asks for visual critique of a rendered screen (a web page, a screenshot, or UI component code) rather than the CLI, install, docs-discoverability, or error surfaces, the command MUST dispatch the `design-critic` subagent through the Agent tool for that critique, even on a small repository. Record its ranked fixes as `F-<N>` entries whose Observed Surface cites the `design-critic` report, and note the handoff in §1 Executive Summary. The command MUST NOT do that critique inline because the repository looks small enough to read directly. Documentation discoverability (navigation, TOC, search, landing-page structure) stays in Phase 3 and is not handed off. Fall back to an inline critique only when the Agent tool or the `design-critic` subagent is unavailable, and say so in the ledger's §1 Executive Summary.
 
 ---
 

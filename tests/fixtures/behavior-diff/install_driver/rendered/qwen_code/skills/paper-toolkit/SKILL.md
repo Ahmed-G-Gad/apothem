@@ -12,6 +12,7 @@ allowedTools:
   - "Glob"
   - "Grep"
   - "WebSearch"
+  - "Agent"
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -29,8 +30,8 @@ The user supplies one or more papers, or a draft, and asks for a note on a paper
 ## Non-Goals
 
 - **Not a pipeline stage.** When the request concerns a research suite's own material, point to the stage that owns it: sources and per-source extraction to `commands/research-sources.md`, the literature matrix to `commands/research-synthesis.md`, the manuscript and its related-work section to `commands/research-paper.md`, review of the manuscript to `commands/research-review.md`. Files outside the suite stay here.
-- **Not a reference verifier.** Whether a reference exists, and whether the opened source says what the text attributes to it, belongs to `agents/citation-auditor.md`. The style pass makes no existence or support claim, and `entries` mode claims only that a record was opened.
-- **Not source discovery.** Finding papers belongs to `skills/multi-source-research/SKILL.md` or `agents/research-scout.md`; `related` mode never searches.
+- **Not a reference verifier.** Whether a reference exists, and whether the opened source says what the text attributes to it, belongs to `agents/citation-auditor.md`. When a request asks for that check, the skill MUST dispatch the `citation-auditor` subagent through the Agent tool as the default step, even for a short reference list or a small repository, and use its report. It does the check inline only when the Agent tool or the subagent is unavailable, and says so in the report. The style pass makes no existence or support claim, and `entries` mode claims only that a record was opened.
+- **Not source discovery.** Finding papers belongs to `skills/multi-source-research/SKILL.md` or `agents/research-scout.md`. When a request asks to find papers, the skill MUST dispatch the `research-scout` subagent through the Agent tool as the default step, even for a narrow search or a small repository, and use its report. It searches inline only when the Agent tool or the subagent is unavailable, and says so in the report. `related` mode never searches.
 - **Not a synthesis of loose documents.** Notes, reports, and pages with no paper focus belong to `skills/source-synthesis/SKILL.md`.
 - **Not a knowledge base.** Filing a paper into a project wiki is `skills/knowledge-wiki/SKILL.md`; picking one approach among several is `skills/decision-matrix/SKILL.md`.
 - **Not a referee review.** A scored review with a verdict, a venue profile, or a recommendation on a scale is `commands/research-review.md`, which also takes a paper outside any suite through its `--paper` mode. The critique here is the author's own pre-submission reading: it gives no verdict and no score, and is labelled a model-assisted reading.
@@ -118,12 +119,12 @@ The mode, the focus question, the contribution statement, which papers a compari
 
 ## Recommended Next Step
 
-**Send the result to the check that fits it** — run `agents/citation-auditor.md` over the references a related-work draft, a cleaned bibliography, or a new entry set relies on, and re-run `critique` on the draft after the three changes land.
+**Send the result to the check that fits it** — dispatch the `citation-auditor` subagent (`agents/citation-auditor.md`) through the Agent tool over the references a related-work draft, a cleaned bibliography, or a new entry set relies on, and re-run `critique` on the draft after the three changes land.
 
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every reading note, comparison, related-work draft with its coverage report, critique, style-pass report, and entry set this skill emits.
 - **Satisfies →** ● `CLAUDE.md` Source Layout row for the skills/ class. ● The research cohort's suite-free paper surface. ● `rules/authoritative-referencing-assurance.md` §1 to §4 and `rules/authoritative-referencing-provenance.md` §1 to §3, which load by path only when a research file is open; the `critique` and `related` modes carry them into a plain chat about a draft. ● `rules/authoritative-referencing-provenance.md` §7 in every mode and §8 in `note` and `critique`, which a plain chat about a paper does not load by path.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
-- **Gated by ←** ● The harness's Read / Glob / Grep / WebSearch surface. ● Supplied papers or drafts, and the user's answer on mode and focus.
+- **Gated by ←** ● The harness's Read / Glob / Grep / WebSearch / Agent surface (Agent dispatches `citation-auditor` and `research-scout`). ● Supplied papers or drafts, and the user's answer on mode and focus.
 - **Cross-bound with ↔** ↔ `rules/authoritative-referencing-provenance.md` (access labels, the model-reading limit, the data boundary, and the standing-is-not-evidence limit). ↔ `rules/authoritative-referencing-assurance.md` (proof, number, and novelty checks). ↔ `rules/source-accessibility.md` (unreachable sources). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `rules/host-discovery.md` (the suite is discovered). ↔ `agents/citation-auditor.md` + `agents/research-scout.md` (verification and discovery). ↔ `skills/source-synthesis/SKILL.md` + `skills/multi-source-research/SKILL.md` + `skills/knowledge-wiki/SKILL.md` + `skills/decision-matrix/SKILL.md` (sibling research skills). ↔ `commands/research-sources.md` + `commands/research-synthesis.md` + `commands/research-paper.md` + `commands/research-review.md` (the suite stages this skill defers to).

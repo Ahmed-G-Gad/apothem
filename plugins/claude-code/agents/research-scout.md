@@ -2,7 +2,7 @@
 name: "research-scout"
 version: "0.3.0"
 updated: "2026-10-26"
-description: "Read-only source discovery: splits a question into facets, searches in parallel, returns a deduplicated list ranked by authority, recency and relevance; also finds DOIs and libraries. Cited report: multi-source-research; claims: fact-checker."
+description: "Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: multi-source-research; claims: fact-checker."
 tools: "Read, Glob, Grep, WebSearch, WebFetch"
 disallowedTools: "Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell, Monitor, Agent, Artifact, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

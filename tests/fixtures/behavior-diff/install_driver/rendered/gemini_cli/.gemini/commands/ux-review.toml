@@ -19,6 +19,8 @@ Execute `/ux-review`: ingest the deployed repository (the operator-facing artifa
 
 **Reference frame.** clig.dev (Command Line Interface Guidelines) is the canonical CLI-ergonomics rulebook; the Nielsen Norman Group ten usability heuristics govern documentation discoverability and error-recovery affordances; the GNU coreutils convention manual governs argument naming, short/long flag parity, and standard-stream discipline. Governance scales with seriousness per the seriousness-scaling discipline.
 
+**Screen critique handoff.** When the request asks for visual critique of a rendered screen (a web page, a screenshot, or UI component code) rather than the CLI, install, docs-discoverability, or error surfaces, the command MUST dispatch the `design-critic` subagent through the Agent tool for that critique, even on a small repository. Record its ranked fixes as `F-<N>` entries whose Observed Surface cites the `design-critic` report, and note the handoff in §1 Executive Summary. The command MUST NOT do that critique inline because the repository looks small enough to read directly. Documentation discoverability (navigation, TOC, search, landing-page structure) stays in Phase 3 and is not handed off. Fall back to an inline critique only when the Agent tool or the `design-critic` subagent is unavailable, and say so in the ledger's §1 Executive Summary.
+
 ---
 
 ## Pipeline Contract

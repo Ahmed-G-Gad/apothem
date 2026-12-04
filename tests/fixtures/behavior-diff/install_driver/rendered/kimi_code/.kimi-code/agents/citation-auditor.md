@@ -1,6 +1,6 @@
 ---
 name: "citation-auditor"
-description: "Read-only citation audit: checks that each reference exists, matches its record, and says what the text attributes to it. Use for 'check my references' or 'are these DOIs real'. New sources: research-scout; a free-standing claim: fact-checker."
+description: "Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker."
 tools:
   - "Read"
   - "Glob"

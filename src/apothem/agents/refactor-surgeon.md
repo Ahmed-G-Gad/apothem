@@ -2,7 +2,7 @@
 name: "refactor-surgeon"
 version: "0.1.0"
 updated: "2026-10-02"
-description: "Delegated behavior-preserving refactor of one named target: extracts its contract, re-derives it clean-room, checks with the host's tests, touches nothing else. Use for 'untangle this module without changing output'. Interactive: refactor-extract."
+description: "Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract."
 tools: "Read, Write, Edit, Glob, Grep, Bash"
 disallowedTools: ""
 maxTurns: 20

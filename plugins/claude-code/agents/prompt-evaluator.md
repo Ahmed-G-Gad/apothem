@@ -2,7 +2,7 @@
 name: "prompt-evaluator"
 version: "0.1.0"
 updated: "2026-06-23"
-description: "Read-only rubric scoring of existing prompt or model outputs: PASS/FAIL per criterion with evidence, pass rates and regressions against a baseline. Needs an explicit rubric. Building an eval: eval-harness; a full campaign: eval."
+description: "Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval."
 tools: "Read, Glob, Grep, Bash"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

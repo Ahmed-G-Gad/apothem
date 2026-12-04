@@ -43,6 +43,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Claude Code now hands narrow jobs to Apothem's subagents.** Each of the
+  14 subagents' descriptions now says when to use it proactively (for example
+  "run the tests" for `test-runner` or "find every caller of X" for
+  `codebase-explorer`), the wording Claude Code's documentation gives for
+  automatic delegation. Fourteen commands and skills that overlap a subagent
+  (among them `dependency-audit`, `security-audit`, `test-suite`, `ui-design`
+  and `refactor-extract`) now hand that sweep to the subagent as their default
+  step, even on a small repository, and do it themselves only when the
+  subagent is unavailable. The `agnostic-posture` rule now says that handing
+  one bounded task to a single subagent is not agent-team dispatch, which stays
+  off by default.
+
 - **Eleven instruction files now carry the same short rule
   summary.** The "Engineering disciplines in force" list differed from tool to
   tool: Cursor had eight entries, Gemini CLI six, and Codex, Kimi Code and

@@ -1,6 +1,6 @@
 ---
 name: "quality-gate"
-description: "Quality-gate runner: finds the host's build, type-check, test, lint and security commands, runs them in order and gives a PASS/FAIL verdict per gate with evidence; never fixes. Use for 'gate this branch'. Tests alone: test-runner."
+description: "Gate runner: runs the host's build, type-check, test, lint and security commands in order; PASS/FAIL per gate with evidence; never fixes. Use proactively for 'gate this branch', 'run all checks before I push'. Tests only: test-runner."
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

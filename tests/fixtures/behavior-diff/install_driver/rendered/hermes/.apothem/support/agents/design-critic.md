@@ -2,7 +2,7 @@
 name: "design-critic"
 version: "0.2.0"
 updated: "2026-11-28"
-description: "Read-only UI critique of code, screenshots or a running page that returns fixes ranked by user impact. Use for a design review or 'what is wrong with this screen'. Pre-redesign floor audit: ui-design; WCAG sweep: a11y-audit; CLI: ux-review."
+description: "Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review."
 tools: "Read, Glob, Grep, Bash"
 disallowedTools: "Write, Edit, TodoWrite, TaskCreate, TaskUpdate"
 maxTurns: 15

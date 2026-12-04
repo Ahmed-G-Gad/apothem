@@ -1,6 +1,6 @@
 ---
 name: "memory-auditor"
-description: "Memory audit: checks each claim in MEMORY.md and its topic files (counts, paths, scopes, dates) against the filesystem, with a PASS/FAIL verdict and evidence per claim. Use for 'audit MEMORY.md'. Artifact correctness: convention-auditor."
+description: "Audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor."
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

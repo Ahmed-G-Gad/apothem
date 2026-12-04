@@ -1,6 +1,6 @@
 ---
 name: "design-critic"
-description: "Read-only UI critique of code, screenshots or a running page that returns fixes ranked by user impact. Use for a design review or 'what is wrong with this screen'. Pre-redesign floor audit: ui-design; WCAG sweep: a11y-audit; CLI: ux-review."
+description: "Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review."
 model: "inherit"
 tools:
   - "read_file"

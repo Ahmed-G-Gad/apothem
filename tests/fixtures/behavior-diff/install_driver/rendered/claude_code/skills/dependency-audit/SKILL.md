@@ -3,7 +3,7 @@ name: "dependency-audit"
 description: "Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins. Use for 'audit dependencies' or 'review licenses'. One named CVE: vuln-triage; release signing: supply-chain-audit."
 argument-hint: "[path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]"
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep"
+allowed-tools: "Read, Glob, Grep, Agent"
 metadata:
   version: "0.1.0"
   updated: "2026-10-24"
@@ -79,29 +79,21 @@ Read the manifest tree and lockfiles in full. Deploy a Research Team (CM-25A) fo
 
 ### Phase 1 — Per-Dependency Walk
 
-Dispatch the `agents/dependency-auditor.md` read-only risk scan first (it enumerates every direct + transitive entry and ranks known-vulnerable → unpinned → duplicate → stale against the host's audit tooling), then deepen its findings with the license + deprecation analyses below. The command consumes the agent's risk-ranked table; it does not re-derive the four risk classes. Run five complementary tools across the present ecosystems:
-
-| Tool | Scope | Surface |
-| ---- | ----- | ------- |
-| **pip-audit** | Python | PyPA Advisory Database + OSV CVEs per resolved version |
-| **safety** | Python | sibling CVE feed; cross-referenced with pip-audit |
-| **osv-scanner** | multi-language | Google OSV across Python / JS / Rust / Go / Ruby — the canonical cross-ecosystem CVE surface |
-| **License analysis** | all | each dependency's declared `license` field resolved against the host's accepted-license list (SPDX-license-expression standard) |
-| **Deprecation analysis** | all | registry deprecation markers (npm `deprecated`, crates.io `yanked`) per resolved version |
-
-Attest each detected issue as one canonical finding class:
-
-- **CVE** — a known CVE on the resolved version. Carry the CVE ID, CVSS score (CVSS v3.1 baseline), affected version range, and fixed version.
-- **License incompatibility** — the license is off the host's accepted list (or no list exists and a long-lived ratification is needed).
-- **Deprecation** — the resolved version (or whole package) is deprecated / yanked at the registry.
-- **Unpinned production dependency** — a production-tier dependency declared with a range rather than a specific version (per the host's ratified pinning policy).
-- **Transitive-depth concern** — a security-relevant dependency surfacing at transitive depth ≥ 3 (pulled indirectly, without explicit declaration).
-
-**Externalise** per-dependency finding drafts at the suite's `_inputs/dependency-audit-per-dep/` (one file per dependency carrying a finding), each enumerating raw findings with `package@version` + the detecting tool's advisory ID before triage.
+> Moved to `references/step-02-per-dependency-walk.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Per-Finding Triage
 
-> Moved to `references/step-03-per-finding-triage.md`. MUST read it in full before executing this step.
+Assign each drafted finding a severity from the closed taxonomy `{HIGH, MEDIUM, LOW}` with concrete-driver rationale per `rules/interactive-questions-canonical-shapes.md` §3.2.1:
+
+- **HIGH** — CVE with CVSS v3.1 ≥ 7.0 and an exploit-available indicator; license incompatibility with a production-distributed dependency (GPL / AGPL into MIT / Apache redistribution surfaces); security-critical dependency at transitive depth ≥ 3 with no direct equivalent; or yanked production dependency with no published replacement. Cites class 3 (named constraint — CVE / SPDX identifier) or class 6 (tool advisory).
+- **MEDIUM** — CVE with CVSS v3.1 in 4.0–6.9; license uncertainty (dual-licensed dependency, active license unclear); deprecation of a development-tier dependency; unpinned production dependency without an active CVE; or transitive-depth concern at depth = 2. Cites class 3 or class 6.
+- **LOW** — CVE with CVSS v3.1 < 4.0; license drift (a non-load-bearing dev dependency on an unusual but permissive license); deprecation of a test-only dependency; or a transitive-depth concern without a security or licensing trigger. Cites class 5 (rule citation) or class 6.
+
+**Axis attestation.** Every finding names which seven-axes it touches: CVE findings load Security heavily + Tooling (scanner instrumentation); license findings load Security + Architecture (redistribution-surface implications); deprecation findings load Tooling + Observability (registry-marker drift). Multi-axis findings carry the full set.
+
+**Borderline calls route through inquiry.** When severity is genuinely underdetermined (CVSS 6.9 vs. the 7.0 floor; dual-license disposition; transitive-depth = 2 borderline), surface the triage through the structured-inquiry channel — the option set names both candidate severities with concrete-driver rationale per `rules/interactive-questions.md` §3.
+
+**Remediation routing.** Each CVE finding routes its disposition through `skills/vuln-triage` (the seven-field severity-band + reachability + route record); each finding whose remediation is an audited version bump routes through `skills/dependency-upgrade` (changelog-reviewed, pinned, gate-verified). The command records the routed owner per finding; it never re-publishes CVSS, re-solves the graph, or authors the bump inline.
 
 ### Phase 3 — Findings Emission
 
