@@ -45,7 +45,7 @@ PLUGIN_DESCRIPTION: Final[str] = (
     "Host-agnostic AI-harness configuration catalog: review and audit "
     "slash-commands, research and quality agents, reusable skills, mechanical "
     "conformity hooks, and behavioral rules referenced on-demand — bundled "
-    "with the self-contained apothem engine."
+    "with the self-contained Apothem engine."
 )
 
 #: Manifest metadata embedded in every generated plugin manifest.
@@ -74,7 +74,10 @@ PLUGIN_LISTING_URLS: Final[dict[str, str]] = {
     "documentationUrl": "https://apothem.ahmedgad.com/docs",
     "supportUrl": "https://github.com/ahmed-g-gad/apothem/issues",
 }
-PLUGIN_LICENSE: Final[str] = "MIT"
+#: SPDX expression for the whole plugin. It ships the engine with its vendored
+#: tree, including ``typing_extensions`` under PSF-2.0, so it declares the same
+#: expression as the wheel (``pyproject.toml`` ``[project].license``).
+PLUGIN_LICENSE: Final[str] = "MIT AND PSF-2.0"
 PLUGIN_KEYWORDS: Final[tuple[str, ...]] = (
     "configuration",
     "profiles",

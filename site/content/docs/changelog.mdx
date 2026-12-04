@@ -153,6 +153,27 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   existing `glm.toml` is never rewritten, and `apothem uninstall` still
   removes an unedited copy that 1.3.0 to 1.6.0 wrote.
 
+- **Icons stay visible on dark backgrounds.** The VS Code extension icon
+  and the web-app install icons were the light-surface mark on a transparent
+  background, so the slate hexagon nearly vanished on the dark Marketplace
+  banner, a dark editor theme and the dark install splash. They are now the
+  mark on an opaque dark tile, rendered by the asset generator from the same
+  master as the Apple touch icons. The installed web app is labelled
+  `Apothem`, and the Codex plugin now shows as Apothem with that logo, a short
+  description, the website and a brand color instead of the bare `apothem`
+  id.
+
+- **Package listings read in full.** The npm and Python package descriptions
+  were cut off mid-sentence on the npm page, because the registry keeps only
+  the first 255 characters; the new description fits. The npm package, the
+  Claude Code plugin and its marketplace entry, and the Gemini CLI and Qwen
+  Code extensions now declare the same license expression as the wheel,
+  naming the Python Software Foundation license of the vendored
+  `typing_extensions` beside MIT. The Marketplace's Source and Get Started
+  links no longer end in `.git`. `SECURITY-INSIGHTS.yml` now lists the
+  release channels, the changelog and the release signatures and provenance in
+  its `repository.release` block.
+
 ### Fixed
 
 - **The 500-word limit on always-on rules counts every instruction.** The
@@ -294,6 +315,19 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   Python directly, so nothing changes for a working install. An update does
   not remove the copy an earlier engine install left in its hooks support
   folder (`hooks/lib/bootstrap.ps1`); nothing runs it, and you can delete it.
+
+- **The homepage badges describe the badge, not the link.** Each external
+  badge's image text no longer ends in "(opens in new tab)"; the link carries
+  that hint as hidden text instead, so a screen reader hears it once, for the
+  link.
+
+- **The README's diagrams point to the site.** Pages that show the README
+  without diagram support, such as the npm package page, show its two
+  diagrams as code. A line after each one now links to the site page that
+  covers the same flow. The VS Code extension's README no longer says it runs
+  your installed Apothem version: by default it runs the engine release
+  pinned to the extension. The X (Twitter) share card now carries the same
+  text as the Open Graph card.
 
 ### Security
 

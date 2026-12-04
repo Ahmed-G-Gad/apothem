@@ -1,6 +1,6 @@
 {
   "name": "Apothem",
-  "short_name": "apothem",
+  "short_name": "Apothem",
   "description": "One shared profile, materialized into seventeen harnesses.",
   "start_url": "/",
   "display": "standalone",
@@ -10,8 +10,8 @@
     { "src": "/favicon-16x16.png", "sizes": "16x16", "type": "image/png" },
     { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
     { "src": "/apple-touch-icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-tile-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-tile-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/logo-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]

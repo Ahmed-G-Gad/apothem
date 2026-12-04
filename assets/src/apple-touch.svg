@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-labelledby="title desc">
-  <title id="title">Apothem touch icon</title>
-  <desc id="desc">The Apothem mark on a solid dark tile, sized for home-screen and pinned-tab icons that composite over an opaque background.</desc>
+  <title id="title">Apothem tile icon</title>
+  <desc id="desc">The Apothem mark on a solid dark tile, for icons a host composites over a background of its own: home-screen and pinned-tab icons, the web-app install icons, and the editor extension and plugin icons.</desc>
   <defs>
     <linearGradient id="apo-emerald-at" x1="110" y1="110" x2="110" y2="40.7" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#059669"/>

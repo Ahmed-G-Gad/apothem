@@ -16,14 +16,18 @@ description: "Logo usage rules including variants, raster sizes, clear space req
 | Wordmark, dark surface | `assets/logo-wordmark-dark.svg` | Wide lockups on dark surfaces |
 | Browser favicon | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Browser tabs and ICO fallback consumers |
 | Apple touch icon | `assets/apple-touch-icon-180.png` | iOS bookmark |
-| Social cards | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open Graph, Twitter/X, and GitHub repository preview surfaces |
+| App and extension icons | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Web-app install icon, editor extension listing, plugin card |
+| Social cards | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open Graph and Twitter/X share cards (the Open Graph card is also the GitHub repository's social image), README preview |
 
 ## Raster sizes
 
 Pre-generated mark rasters are available at 16, 32, 64, 128, 192, 256, 512, and 1024px.
 Both light and dark variants are provided, except the 192px raster, which is
-light-only (the PWA `purpose: "any"` install icon). The favicon uses a simplified
-monogram, not the full mark, so it remains legible at browser-tab sizes.
+light-only. Icons that a host places over a background of its own (the web-app
+install icon, the editor extension icon and the plugin logo) show the mark on an
+opaque dark tile instead, so they read on light and dark surfaces. The favicon
+uses a simplified monogram, not the full mark, so it remains legible at
+browser-tab sizes.
 
 ## Clear space
 

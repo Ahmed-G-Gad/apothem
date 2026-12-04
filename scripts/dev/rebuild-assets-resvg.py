@@ -33,6 +33,11 @@ ASSETS = REPO_ROOT / "assets"
 SRC = ASSETS / "src"
 SITE_PUBLIC = REPO_ROOT / "site" / "public"
 VSCODE_ICON = REPO_ROOT / "vscode-extension" / "icon.png"
+CODEX_PLUGIN_LOGO = REPO_ROOT / "plugins" / "apothem" / "assets" / "logo.png"
+#: The dark-tile master. Every icon a host composites over a background
+#: Apothem does not choose is rendered from it: the transparent light-surface
+#: mark loses its slate hexagon on a dark surface (about 1.6:1 contrast).
+TILE_MASTER = SRC / "apple-touch.svg"
 
 
 def find_resvg(operator_override: str | None) -> Path:
@@ -136,6 +141,11 @@ def sync_runtime_svgs() -> None:
 def mirror_site_public() -> None:
     """Mirror the web-served asset subset into the Next.js public directory."""
     SITE_PUBLIC.mkdir(parents=True, exist_ok=True)
+    # The light logo rasters (logo.png, logo-192/256/512.png) stay mirrored on
+    # purpose even though no page or manifest names them any more: they are
+    # published URLs on the live site, and an app installed from an earlier
+    # manifest still points at logo-192.png and logo-512.png until the browser
+    # refetches it.
     for name in (
         "logo.svg",
         "logo-dark.svg",
@@ -149,6 +159,8 @@ def mirror_site_public() -> None:
         "logo-512.png",
         "logo-maskable-192.png",
         "logo-maskable-512.png",
+        "logo-tile-192.png",
+        "logo-tile-512.png",
         "favicon.svg",
         "favicon.ico",
         "favicon-16x16.png",
@@ -203,16 +215,22 @@ def main() -> int:
     for size in (120, 144, 152, 180):
         render_png(
             resvg,
-            SRC / "apple-touch.svg",
+            TILE_MASTER,
             ASSETS / f"apple-touch-icon-{size}.png",
             size,
         )
     print("[OK] apple-touch-icon set (120/144/152/180)")
 
-    # 4) Logo raster set (light). 192 + 512 are the manifest's `purpose: "any"`
-    # installability icons in site/public/manifest.json. The maskable pair is a
-    # different pair of files, rendered from the full-bleed tile master at 5b —
-    # an "any" icon has no safe zone and is cropped by a maskable mask.
+    # 3b) Web-app manifest `purpose: "any"` icons. Android shows them on the
+    # #0f172a background_color during the install splash and on the user's
+    # wallpaper on the home screen, so they come from the dark-tile master. The
+    # maskable pair at 5b is a different pair of files: an "any" icon has no
+    # safe zone and is cropped by a maskable mask.
+    for size in (192, 512):
+        render_png(resvg, TILE_MASTER, ASSETS / f"logo-tile-{size}.png", size)
+    print("[OK] manifest any-purpose icon set (192/512)")
+
+    # 4) Logo raster set (light).
     for size in (16, 32, 64, 128, 192, 256, 512, 1024):
         render_png(resvg, SRC / "logo.svg", ASSETS / f"logo-{size}.png", size)
     print("[OK] logo raster set (light; 16..1024)")
@@ -260,10 +278,15 @@ def main() -> int:
     print("[OK] site asset mirror")
 
     # 10) VS Code extension icon. The Marketplace listing needs a PNG of at
-    # least 128 px; it is the 256 px light mark, rendered from the same master
-    # as logo.png so the two cannot drift.
-    render_png(resvg, SRC / "logo.svg", VSCODE_ICON, 256)
+    # least 128 px. It sits on the dark gallery banner and on light and dark
+    # editor themes, so it is the 256 px dark tile, not the transparent mark.
+    render_png(resvg, TILE_MASTER, VSCODE_ICON, 256)
     print("[OK] vscode-extension/icon.png (256)")
+
+    # 11) Codex plugin logo, named by interface.logo and interface.composerIcon
+    # in plugins/apothem/.codex-plugin/plugin.json. Same dark tile, 512 px.
+    render_png(resvg, TILE_MASTER, CODEX_PLUGIN_LOGO, 512)
+    print("[OK] plugins/apothem/assets/logo.png (512)")
 
     print("\nRebuild complete. Run 'git diff --stat assets/' to review.")
     return 0

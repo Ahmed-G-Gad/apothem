@@ -11,5 +11,15 @@
     "email": "me@ahmedgad.com",
     "url": "https://github.com/ahmed-g-gad"
   },
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Apothem",
+    "shortDescription": "One profile, every harness: install and manage the Apothem shared profile from Codex.",
+    "developerName": "Ahmed G. Gad",
+    "category": "Productivity",
+    "websiteURL": "https://apothem.ahmedgad.com/",
+    "brandColor": "#059669",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png"
+  }
 }

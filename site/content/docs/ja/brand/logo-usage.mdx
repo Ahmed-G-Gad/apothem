@@ -2,7 +2,7 @@
 title: "ロゴの使用"
 description: "バリアント、ラスターサイズ、余白の要件、許可された用途と禁止された用途を含む、ロゴの使用ルール。"
 machineTranslated: true
-sourceHash: "f94b6386f2ef8bfb"
+sourceHash: "da2c8ea0e279c788"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,13 +18,16 @@ sourceHash: "f94b6386f2ef8bfb"
 | ワードマーク、暗い表面 | `assets/logo-wordmark-dark.svg` | 暗い表面上のワイドなロックアップ |
 | ブラウザの favicon | `assets/favicon.svg`、`assets/favicon.ico`、`assets/favicon-16x16.png`、`assets/favicon-32x32.png` | ブラウザのタブと ICO フォールバックの利用者 |
 | Apple タッチアイコン | `assets/apple-touch-icon-180.png` | iOS のブックマーク |
-| ソーシャルカード | `assets/og-banner-1200x630.png`、`assets/twitter-card.png`、`assets/social-preview.svg` | Open Graph、Twitter/X、GitHub リポジトリのプレビュー表面 |
+| アプリと拡張機能のアイコン | `assets/logo-tile-192.png`、`assets/logo-tile-512.png`、`vscode-extension/icon.png`、`plugins/apothem/assets/logo.png` | Web アプリのインストールアイコン、エディター拡張機能の掲載ページ、プラグインカード |
+| ソーシャルカード | `assets/og-banner-1200x630.png`、`assets/twitter-card.png`、`assets/social-preview.svg` | Open Graph と Twitter/X の共有カード（Open Graph カードは GitHub リポジトリのソーシャル画像も兼ねる）、README のプレビュー |
 
 ## ラスターサイズ
 
 事前生成されたマークのラスターは 16、32、64、128、192、256、512、1024px で利用できます。
 明るいバリアントと暗いバリアントの両方が提供されますが、192px のラスターは例外で
-ライトのみです（PWA の `purpose: "any"` インストールアイコン）。favicon は完全な
+ライトのみです。ホストが独自の背景の上に置くアイコン（Web アプリのインストールアイコン、
+エディター拡張機能のアイコン、プラグインのロゴ）は、明るい表面でも暗い表面でも判読できるよう、
+不透明な暗いタイルの上にマークを表示します。favicon は完全な
 マークではなく簡略化したモノグラムを使用するため、ブラウザのタブサイズでも判読可能な
 まま保たれます。
 

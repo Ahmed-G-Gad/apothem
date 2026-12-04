@@ -2,7 +2,7 @@
 title: "로고 사용"
 description: "변형, 래스터 크기, 여백 요구 사항, 허용된 사용과 금지된 사용을 포함한 로고 사용 규칙."
 machineTranslated: true
-sourceHash: "f94b6386f2ef8bfb"
+sourceHash: "da2c8ea0e279c788"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,13 +18,16 @@ sourceHash: "f94b6386f2ef8bfb"
 | 워드마크, 어두운 표면 | `assets/logo-wordmark-dark.svg` | 어두운 표면 위의 넓은 록업 |
 | 브라우저 파비콘 | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | 브라우저 탭과 ICO 폴백 소비자 |
 | Apple 터치 아이콘 | `assets/apple-touch-icon-180.png` | iOS 북마크 |
-| 소셜 카드 | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open Graph, Twitter/X, GitHub 리포지토리 미리보기 표면 |
+| 앱 및 확장 아이콘 | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | 웹 앱 설치 아이콘, 편집기 확장 목록, 플러그인 카드 |
+| 소셜 카드 | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open Graph 및 Twitter/X 공유 카드(Open Graph 카드는 GitHub 리포지토리의 소셜 이미지이기도 함), README 미리보기 |
 
 ## 래스터 크기
 
 사전 생성된 마크 래스터는 16, 32, 64, 128, 192, 256, 512, 1024px로 제공됩니다.
 밝은 변형과 어두운 변형 모두 제공되지만, 192px 래스터는 예외로 밝은 변형만
-제공됩니다(PWA `purpose: "any"` 설치 아이콘). 파비콘은 전체 마크가 아니라
+제공됩니다. 호스트가 자체 배경 위에 놓는 아이콘(웹 앱 설치 아이콘, 편집기 확장 아이콘,
+플러그인 로고)은 밝은 표면과 어두운 표면 모두에서 읽히도록 불투명한 어두운 타일 위에
+마크를 표시합니다. 파비콘은 전체 마크가 아니라
 단순화된 모노그램을 사용하므로 브라우저 탭 크기에서도 판독 가능한 상태를
 유지합니다.
 

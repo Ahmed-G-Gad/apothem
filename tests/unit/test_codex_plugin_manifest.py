@@ -205,3 +205,30 @@ def test_marketplace_entry_carries_a_policy_with_documented_values() -> None:
         assert isinstance(policy, dict), f"{entry.get('name')!r} sets no policy"
         assert policy.get("installation") in _INSTALLATION_VALUES
         assert policy.get("authentication") in _AUTHENTICATION_VALUES
+
+
+def test_fallback_carries_a_display_interface() -> None:
+    """Codex reads the plugin's card from ``interface`` in the fallback manifest.
+
+    Without it, Codex lists the plugin under its lowercase id with no icon. The
+    root manifest cannot carry it (the portable schema forbids the key), and
+    the fallback is where OpenAI-specific settings live.
+    """
+    interface = _load(_LEGACY_MANIFEST).get("interface")
+    assert isinstance(interface, dict), "fallback manifest has no interface block"
+    assert interface.get("displayName") == "Apothem"
+    for key in ("shortDescription", "developerName", "websiteURL", "brandColor"):
+        value = interface.get(key)
+        assert isinstance(value, str), f"interface.{key} is missing"
+        assert value.strip(), f"interface.{key} is empty"
+    assert re.fullmatch(r"#[0-9a-fA-F]{6}", interface["brandColor"])
+    assert interface["websiteURL"].startswith("https://")
+    for key in ("logo", "composerIcon"):
+        path = interface.get(key)
+        assert isinstance(path, str), f"interface.{key} is missing"
+        # Codex resolves asset paths from the plugin root and requires ./
+        assert path.startswith("./"), f"interface.{key} must start with ./"
+        target = (_PLUGIN_ROOT / path).resolve()
+        assert target.is_relative_to(_PLUGIN_ROOT.resolve())
+        assert target.is_file(), f"interface.{key} names a missing file: {path}"
+        assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

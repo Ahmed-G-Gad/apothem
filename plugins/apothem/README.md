@@ -19,7 +19,8 @@ It is a hand-authored bootstrap, not authoritative source. What lives here:
 | Path | Holds |
 | ---- | ----- |
 | `plugin.json` | The Codex plugin manifest, at the location Codex documents for a new package: a root `plugin.json` that declares the Agent Plugins 1.0.0 schema and carries the name, version, description, author, homepage, repository, license, and keywords. It names no skills path, because Codex discovers `skills/` from the plugin root. Its `version` is held in lockstep with `apothem.__version__` by `tests/unit/test_manifest_version_sync.py`. |
-| `.codex-plugin/plugin.json` | The compatibility fallback, for Codex builds that read only this older manifest location. Codex documents it as still supported, with the root manifest canonical for identity; the fallback supplies only OpenAI-specific settings, and only when the root manifest has no `extensions.com.openai` object. It keeps the `skills` path the older layout needs. Its `version` is held in lockstep with the root manifest by the same test. |
+| `.codex-plugin/plugin.json` | The compatibility fallback, for Codex builds that read only this older manifest location. Codex documents it as still supported, with the root manifest canonical for identity; the fallback supplies only OpenAI-specific settings, and only when the root manifest has no `extensions.com.openai` object. It keeps the `skills` path the older layout needs, and its `interface` block gives Codex the plugin card: the display name `Apothem`, a short description, the developer, the website, the brand color and the logo. Its `version` is held in lockstep with the root manifest by the same test. |
+| `assets/logo.png` | The 512 px plugin logo named by `interface.logo` and `interface.composerIcon`: the Apothem mark on an opaque dark tile, so it reads on light and dark themes. `scripts/dev/rebuild-assets-resvg.py` renders it from `assets/src/apple-touch.svg`; do not edit it by hand. |
 | `skills/apothem/SKILL.md` | The Apothem entry skill Codex loads. |
 | `README.md` | This file. |
 
@@ -46,8 +47,11 @@ The marketplace entry that points Codex at this directory is
   `NOT_AVAILABLE`) and `policy.authentication` (`ON_INSTALL` or `ON_USE`) on each
   entry. The entry sets the defaults Codex documents for a new entry,
   `AVAILABLE` and `ON_INSTALL`.
-- This bundle ships a skill and nothing else. Codex plugins can also carry an
-  `mcp.json`, hooks, and assets; a plugin that carries lifecycle hooks is not
+- The fallback's `interface` block MUST name `Apothem` as its display name,
+  and its `logo` and `composerIcon` paths MUST start with `./` and resolve to a
+  PNG inside this directory.
+- This bundle ships a skill and its logo and nothing else. Codex plugins can
+  also carry an `mcp.json` and hooks; a plugin that carries lifecycle hooks is not
   eligible for the public plugin directory, and installing it does not trust its
   hooks.
 

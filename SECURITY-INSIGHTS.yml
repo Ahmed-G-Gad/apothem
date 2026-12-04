@@ -9,8 +9,8 @@
 
 header:
   schema-version: 2.2.0
-  last-updated: '2026-11-28'
-  last-reviewed: '2026-11-28'
+  last-updated: '2026-12-03'
+  last-reviewed: '2026-12-03'
   url: https://raw.githubusercontent.com/ahmed-g-gad/apothem/main/SECURITY-INSIGHTS.yml
   comment: |
     Single-repository Security Insights file: it carries both a project and a
@@ -52,6 +52,57 @@ repository:
   license:
     url: https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE
     expression: MIT
+  release:
+    automated-pipeline: true
+    changelog: https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md
+    license:
+      url: https://github.com/ahmed-g-gad/apothem/tree/main/LICENSES
+      expression: MIT AND PSF-2.0
+    distribution-points:
+      - uri: https://github.com/ahmed-g-gad/apothem/releases
+        comment: |
+          Each vMAJOR.MINOR.PATCH tag publishes a GitHub Release carrying the
+          sdist, wheel, apothem.vsix, CycloneDX SBOM, per-file cosign bundles,
+          SLSA provenance and SHA256SUMS.
+      - uri: https://www.npmjs.com/package/@ahmed-g-gad/apothem
+        comment: |
+          The npm package, published with npm provenance from the tagged
+          release workflow.
+      - uri: https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode
+        comment: |
+          The VS Code extension, the same apothem.vsix attached to the GitHub
+          Release.
+      - uri: https://github.com/ahmed-g-gad/apothem
+        comment: |
+          The repository itself is the source for the tool-native channels:
+          the Claude Code and Codex plugin marketplaces, the Gemini CLI and
+          Qwen Code extensions, and the one-shot install.sh / install.ps1
+          installers.
+    attestations:
+      - name: SLSA provenance
+        location: https://github.com/ahmed-g-gad/apothem/releases
+        predicate-uri: https://slsa.dev/provenance/v0.2
+        comment: |
+          provenance.intoto.jsonl on each GitHub Release, from the
+          slsa-github-generator generic workflow (SLSA Build Level 3); its
+          subjects are every release file, the SBOM included.
+      - name: GitHub build provenance
+        location: https://github.com/ahmed-g-gad/apothem/attestations
+        predicate-uri: https://slsa.dev/provenance/v1
+        comment: |
+          The same release files recorded to GitHub's attestation store by
+          actions/attest-build-provenance; check with gh attestation verify.
+      - name: npm provenance
+        location: https://www.npmjs.com/package/@ahmed-g-gad/apothem
+        predicate-uri: https://slsa.dev/provenance/v1
+        comment: |
+          Sigstore-signed provenance npm records for each published version.
+      - name: CycloneDX SBOM
+        location: https://github.com/ahmed-g-gad/apothem/releases
+        predicate-uri: https://cyclonedx.org/bom
+        comment: |
+          sbom.cdx.json on each GitHub Release, signed with a keyless cosign
+          bundle like every other release file.
   security:
     assessments:
       self:

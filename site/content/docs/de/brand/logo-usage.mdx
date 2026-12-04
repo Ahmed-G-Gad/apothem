@@ -2,7 +2,7 @@
 title: "Logo-Verwendung"
 description: "Regeln zur Logo-Verwendung einschließlich Varianten, Rastergrößen, Anforderungen an den Freiraum sowie erlaubter versus verbotener Anwendungen."
 machineTranslated: true
-sourceHash: "f94b6386f2ef8bfb"
+sourceHash: "da2c8ea0e279c788"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,13 +18,17 @@ sourceHash: "f94b6386f2ef8bfb"
 | Wortmarke, dunkle Oberfläche | `assets/logo-wordmark-dark.svg` | Breite Sperrungen auf dunklen Oberflächen |
 | Browser-Favicon | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Browser-Tabs und ICO-Fallback-Konsumenten |
 | Apple-Touch-Icon | `assets/apple-touch-icon-180.png` | iOS-Lesezeichen |
-| Social Cards | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open-Graph-, Twitter/X- und GitHub-Repository-Vorschauflächen |
+| App- und Erweiterungs-Icons | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Installations-Icon der Web-App, Eintrag der Editor-Erweiterung, Plugin-Karte |
+| Social Cards | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open-Graph- und Twitter/X-Vorschaukarten (die Open-Graph-Karte ist zugleich das Social-Bild des GitHub-Repositorys), README-Vorschau |
 
 ## Rastergrößen
 
 Vorgenerierte Bildmarken-Raster sind in 16, 32, 64, 128, 192, 256, 512 und 1024px verfügbar.
 Sowohl helle als auch dunkle Varianten werden bereitgestellt, außer beim 192px-Raster, das
-nur hell vorliegt (das PWA-Installations-Icon mit `purpose: "any"`). Das Favicon verwendet ein
+nur hell vorliegt. Icons, die ein Host auf einen eigenen Hintergrund legt (das
+Installations-Icon der Web-App, das Icon der Editor-Erweiterung und das Plugin-Logo),
+zeigen die Bildmarke stattdessen auf einer deckenden dunklen Kachel, damit sie auf hellen
+und dunklen Flächen lesbar bleiben. Das Favicon verwendet ein
 vereinfachtes Monogramm, nicht die vollständige Bildmarke, damit es bei
 Browser-Tab-Größen lesbar bleibt.
 

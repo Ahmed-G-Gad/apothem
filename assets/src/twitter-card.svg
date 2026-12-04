@@ -32,8 +32,8 @@
   <g font-family="Inter, Segoe UI, Arial, sans-serif">
     <text x="498" y="216" font-size="84" font-weight="780" letter-spacing="-1.5" fill="#f8fafc">Apothem</text>
     <text x="498" y="278" font-size="33" font-weight="650" fill="#c2ccda">one profile, every harness</text>
-    <text x="498" y="338" font-size="28" font-weight="450" fill="#94a2b8">Rules, skills, commands, hooks, and agents</text>
-    <text x="498" y="376" font-size="28" font-weight="450" fill="#94a2b8">installed consistently across seventeen tools.</text>
+    <text x="498" y="338" font-size="28" font-weight="450" fill="#94a2b8">Materialize rules, skills, commands, hooks,</text>
+    <text x="498" y="376" font-size="28" font-weight="450" fill="#94a2b8">and agents into seventeen native tool configs.</text>
   </g>
   <g text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650">
     <rect x="498" y="444" width="152" height="42" rx="8" fill="#1c2434" stroke="#333c50"/><text x="574" y="472" fill="#c2ccda">17 harnesses</text>

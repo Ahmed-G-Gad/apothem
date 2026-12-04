@@ -81,13 +81,11 @@ export function HeroBadges() {
           className="inline-flex min-h-6 items-center rounded-sm py-1 transition-opacity hover:opacity-80"
         >
           {/* shields.io renders the live value as an SVG; native <img> keeps
-              it static-export friendly and unproxied. */}
-          <img
-            src={b.img}
-            alt={b.href.startsWith('/') ? b.alt : `${b.alt} (opens in new tab)`}
-            height={20}
-            className="h-5"
-          />
+              it static-export friendly and unproxied. The alt describes the
+              badge only; the new-tab hint belongs to the link, so it is
+              visually hidden text inside the anchor, not part of the alt. */}
+          <img src={b.img} alt={b.alt} height={20} className="h-5" />
+          {b.href.startsWith('/') ? null : <span className="sr-only"> (opens in new tab)</span>}
         </a>
       ))}
     </div>

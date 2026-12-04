@@ -64,19 +64,19 @@ regenerated from them by `scripts/dev/rebuild-assets-resvg.py` (see
 
 | Asset | Variant role | Produced by |
 |-------|--------------|-------------|
-| `src/logo.svg` → `logo.svg`, `logo.png`, `logo-16…1024.png`, `../vscode-extension/icon.png` | Primary mark, light (includes the `logo-192.png` / `logo-512.png` `purpose: any` manifest icons and the VS Code extension icon) | Generator |
+| `src/logo.svg` → `logo.svg`, `logo.png`, `logo-16…1024.png` | Primary mark, light | Generator |
 | `src/logo-dark.svg` → `logo-dark.svg`, `logo-dark-16…1024.png` | Primary mark, dark | Generator |
 | `src/logo-animated.svg` → `logo-animated.svg` | Animated mark for dark surfaces (apothem draws in; reduced-motion-safe) | Generator |
 | `src/logo-animated-light.svg` → `logo-animated-light.svg` | Animated mark for light surfaces; the site hero swaps the two animated files by theme | Generator |
 | `src/icon-maskable.svg` → `logo-maskable-192.png`, `logo-maskable-512.png` | Maskable PWA icons (`purpose: maskable`), full-bleed dark tile | Generator |
 | `logo-wordmark.svg` | Horizontal lockup: mark + wordmark + tagline, light | Hand-authored |
 | `logo-wordmark-dark.svg` | Horizontal lockup, dark | Hand-authored |
-| `favicon.svg` → `favicon.ico` (16, 32, 48 px), `favicon-16/32.png` | Compact tab monogram (filled hexagon) | Hand-authored master; generator renders the ICO and PNGs |
-| `src/apple-touch.svg` → `apple-touch-icon-120…180.png` | Apple touch-icon set, dark tile | Generator |
+| `favicon.svg` → `favicon.ico` (16, 32, 48 px), `favicon-16/32.png` | Compact tab monogram (outlined hexagon and emerald apothem on a dark rounded tile) | Hand-authored master; generator renders the ICO and PNGs |
+| `src/apple-touch.svg` → `apple-touch-icon-120…180.png`, `logo-tile-192.png`, `logo-tile-512.png`, `../vscode-extension/icon.png`, `../plugins/apothem/assets/logo.png` | Dark tile, for every icon a host composites over a background of its own: the Apple touch-icon set, the `purpose: any` manifest icons, the 256 px VS Code extension icon and the 512 px Codex plugin logo. The transparent light mark loses its slate hexagon on a dark surface, so none of these use it | Generator |
 | `github-avatar.svg` | 420 px org/repo avatar on a dark tile | Hand-authored |
 | `src/og-banner.svg` → `og-banner-1200x630.png` | Open Graph share card, dark | Generator |
 | `src/twitter-card.svg` → `twitter-card.png` | Twitter/X share card, dark | Generator |
-| `social-preview.svg` | GitHub social-image / README preview, light | Hand-authored |
+| `social-preview.svg` | README preview, light (the repository's GitHub social image is `og-banner-1200x630.png`) | Hand-authored |
 
 The tagline carried by the lockups and share cards is `one profile, every
 harness`.

@@ -139,6 +139,8 @@ class TestMirrorSitePublic:
             "logo-512.png",
             "logo-maskable-192.png",
             "logo-maskable-512.png",
+            "logo-tile-192.png",
+            "logo-tile-512.png",
             "favicon.svg",
             "favicon.ico",
             "favicon-16x16.png",

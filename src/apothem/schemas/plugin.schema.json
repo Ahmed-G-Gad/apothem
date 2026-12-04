@@ -70,7 +70,7 @@
     },
     "license": {
       "type": "string",
-      "description": "SPDX license identifier."
+      "description": "SPDX license identifier or expression."
     },
     "keywords": {
       "type": "array",

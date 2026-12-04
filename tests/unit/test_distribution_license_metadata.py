@@ -6,15 +6,21 @@ PEP 639's ``License-Expression`` describes the whole distribution. The wheel
 and sdist declared ``MIT`` while shipping ``apothem/_vendor/typing_extensions.py``
 under PSF-2.0, so license scanners under-reported the obligations. The
 expression and ``license-files`` now follow the licenses REUSE.toml records
-for the vendored tree.
+for the vendored tree. The npm package, the Claude Code plugin and the Gemini
+CLI and Qwen Code extensions ship the same vendored tree, so their manifests
+carry the same expression.
 """
 
 from __future__ import annotations
 
+import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+
+from apothem.lib import plugin_tree
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -52,3 +58,58 @@ def test_every_declared_license_text_ships() -> None:
         rel = f"LICENSES/{license_id}.txt"
         assert rel in files, f"license-files omits {rel}"
         assert (_REPO_ROOT / rel).is_file(), f"{rel} does not exist"
+
+
+def _json(rel: str) -> dict[str, object]:
+    data = json.loads((_REPO_ROOT / rel).read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
+
+
+def _marketplace_entry_license() -> object:
+    entries = _json(".claude-plugin/marketplace.json")["plugins"]
+    assert isinstance(entries, list)
+    (entry,) = [e for e in entries if e.get("name") == plugin_tree.PLUGIN_NAME]
+    return entry["license"]
+
+
+# The npm package, the Claude Code plugin and the Gemini CLI and Qwen Code
+# extensions all ship the engine with its vendored tree (npm's ``files`` lists
+# ``src/apothem/``; the plugin copies it to ``lib/apothem/``; both extensions
+# install by cloning the whole repository), so each declares the same
+# expression as the wheel.
+@pytest.mark.parametrize(
+    ("surface", "declared"),
+    [
+        ("package.json", lambda: _json("package.json")["license"]),
+        ("plugin_tree.PLUGIN_LICENSE", lambda: plugin_tree.PLUGIN_LICENSE),
+        (
+            "plugins/claude-code/.claude-plugin/plugin.json",
+            lambda: _json("plugins/claude-code/.claude-plugin/plugin.json")["license"],
+        ),
+        (".claude-plugin/marketplace.json", _marketplace_entry_license),
+        ("gemini-extension.json", lambda: _json("gemini-extension.json")["license"]),
+        ("qwen-extension.json", lambda: _json("qwen-extension.json")["license"]),
+    ],
+    ids=[
+        "npm-package",
+        "plugin-constant",
+        "plugin-manifest",
+        "marketplace-entry",
+        "gemini-extension",
+        "qwen-extension",
+    ],
+)
+def test_engine_carrying_manifests_declare_the_wheel_expression(
+    surface: str, declared: Callable[[], object]
+) -> None:
+    expected = str(_project()["license"])
+    assert declared() == expected, f"{surface} license differs from {expected!r}"
+
+
+def test_npm_package_ships_every_declared_license_text() -> None:
+    files = _json("package.json")["files"]
+    assert isinstance(files, list)
+    assert "src/apothem/" in files
+    assert "LICENSE" in files
+    assert "LICENSES/" in files
