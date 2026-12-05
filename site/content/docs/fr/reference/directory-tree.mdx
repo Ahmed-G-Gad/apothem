@@ -2,7 +2,7 @@
 title: "Arbre de hiérarchie des répertoires"
 description: "Carte visuelle de la structure de l'arbre des sources d'Apothem montrant les artefacts de configuration de l'écosystème, les niveaux d'exécution et l'emplacement des règles, commandes, compétences, travailleurs délégués, hooks et fichiers de support."
 machineTranslated: true
-sourceHash: "7d06d2d56aee5f3a"
+sourceHash: "845fc88a31063c08"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -10,10 +10,11 @@ sourceHash: "7d06d2d56aee5f3a"
 forme de graphe Mermaid.** Chaque adaptateur par environnement sous
 `src/apothem/harnesses/<harness>/` projette cet arbre dans le répertoire de
 configuration natif de l'environnement (par exemple `~/.claude/` pour Claude Code).
-Chaque classe d'artefact déclarée à la Section 7 de `CLAUDE.md` y trouve sa
-place. Les répertoires d'état d'exécution (locaux à la machine, dans gitignore)
-sont inclus pour l'orientation mais ne contiennent jamais d'artefacts de
-configuration de l'écosystème.
+Les principales classes d'artefacts fournies par Apothem (règles, commandes,
+compétences, travailleurs délégués, hooks et fichiers de support) y trouvent
+leur place. Les répertoires d'état d'exécution (locaux à la machine, dans
+gitignore) sont inclus pour l'orientation mais ne contiennent jamais
+d'artefacts de configuration de l'écosystème.
 
 ## Disposition
 
@@ -60,7 +61,7 @@ graph TD
 
 ## Références croisées faisant autorité
 
-- `CLAUDE.md` Section 3 — table complète des répertoires d'artefacts.
-- `CLAUDE.md` Section 7 — registres (commandes, règles, travailleurs délégués, compétences, hooks).
+- `CLAUDE.md` Source Layout — la liste complète des répertoires sources.
+- Le `README.md` de chaque dossier de premier niveau sous `src/apothem/` (sauf `_vendor/`) — ce que contient ce dossier et, pour les dossiers de contenu fournis, comment ses fichiers sont enregistrés.
 - `site/content/docs/architecture/source-layout.mdx` — résumé narratif des répertoires.
 - `README.md` Quick Start — aperçu destiné à l'opérateur.

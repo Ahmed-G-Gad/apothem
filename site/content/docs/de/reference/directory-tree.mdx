@@ -2,7 +2,7 @@
 title: "Verzeichnishierarchie-Baum"
 description: "Visuelle Karte der Struktur des Apothem-Quellbaums, die Ökosystem-Konfigurationsartefakte, Laufzeitebenen und den Speicherort von Regeln, Befehlen, Skills, delegierten Workern, Hooks und unterstützenden Dateien zeigt."
 machineTranslated: true
-sourceHash: "7d06d2d56aee5f3a"
+sourceHash: "845fc88a31063c08"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -10,9 +10,11 @@ sourceHash: "7d06d2d56aee5f3a"
 Mermaid-Graph.** Jeder Per-Harness-Adapter unter
 `src/apothem/harnesses/<harness>/` projiziert diesen Baum in das native
 Konfigurationsverzeichnis des Harness (z. B. `~/.claude/` für Claude Code).
-Jede in Abschnitt 7 von `CLAUDE.md` deklarierte Artefaktklasse hat hier ihr
-Zuhause. Laufzeitzustands-Verzeichnisse (maschinenlokal, in gitignore) sind zur
-Orientierung enthalten, enthalten aber niemals Ökosystem-Konfigurationsartefakte.
+Die wichtigsten Artefaktklassen, die Apothem ausliefert (Regeln, Befehle,
+Skills, delegierte Worker, Hooks und unterstützende Dateien), haben hier ihr
+Zuhause. Laufzeitzustands-Verzeichnisse (maschinenlokal, in gitignore) sind
+zur Orientierung enthalten, enthalten aber niemals
+Ökosystem-Konfigurationsartefakte.
 
 ## Aufbau
 
@@ -59,7 +61,7 @@ graph TD
 
 ## Maßgebliche Querverweise
 
-- `CLAUDE.md` Abschnitt 3 — vollständige Artefakt-Verzeichnistabelle.
-- `CLAUDE.md` Abschnitt 7 — Registries (Befehle, Regeln, delegierte Worker, Skills, Hooks).
+- `CLAUDE.md` Source Layout — die vollständige Auflistung der Quellverzeichnisse.
+- Die `README.md` in jedem Ordner der obersten Ebene unter `src/apothem/` (außer `_vendor/`) — was dieser Ordner enthält und, bei den ausgelieferten Inhaltsordnern, wie seine Dateien registriert werden.
 - `site/content/docs/architecture/source-layout.mdx` — narrative Verzeichniszusammenfassung.
 - `README.md` Quick Start — bedienerorientierter Überblick.

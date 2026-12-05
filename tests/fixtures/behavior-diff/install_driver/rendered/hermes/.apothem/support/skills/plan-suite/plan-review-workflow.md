@@ -362,6 +362,6 @@ The selection routes the post-synthesis flow: `All clear` proceeds directly to S
 
 ## Step 12: Create or Evolve Artifacts and Handoff
 
-Per CLAUDE.md Section 7.6 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
+Per `rules/persistent-conventions-vigilance.md` §2 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
 
 **Pipeline Handoff (CM-20):** recommend `/plan-execute` Phase 01. Present scorecard grades as evidence of plan readiness.

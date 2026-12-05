@@ -8,9 +8,10 @@ description: "Visual map of the Apothem source tree structure showing ecosystem-
 Mermaid graph.** Each per-harness adapter under
 `src/apothem/harnesses/<harness>/` projects this tree into the harness's
 native configuration directory (e.g. `~/.claude/` for Claude Code).
-Every artifact class declared in `CLAUDE.md` Section 7 has its home
-here. Runtime-state directories (machine-local, gitignored) are
-included for orientation but never contain ecosystem-config artifacts.
+The main artifact classes Apothem ships (rules, commands, skills,
+delegated workers, hooks, and supporting files) have their home here.
+Runtime-state directories (machine-local, gitignored) are included for
+orientation but never contain ecosystem-config artifacts.
 
 ## Layout
 
@@ -57,7 +58,7 @@ graph TD
 
 ## Authoritative cross-references
 
-- `CLAUDE.md` Section 3 — full artifact-directory table.
-- `CLAUDE.md` Section 7 — registries (commands, rules, delegated workers, skills, hooks).
+- `CLAUDE.md` Source Layout — the full source-directory listing.
+- The `README.md` in each top-level folder under `src/apothem/` (except `_vendor/`) — what that folder holds and, for the shipped content folders, how its files are registered.
 - `site/content/docs/architecture/source-layout.mdx` — narrative directory summary.
 - `README.md` Quick Start — operator-facing overview.
