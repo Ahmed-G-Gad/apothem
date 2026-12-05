@@ -66,6 +66,8 @@ claude plugin eval "$tmp/plugin" --trust-plugin --scaffold --allow-tools Write E
 
 `--tag rule-scoping-regression --ablation none` runs only the rule-effect pairs; `--tag trigger` and so on select one kind. CI runs the same command from the manual `Evals` workflow (`.github/workflows/evals.yml`), gated on the repository variable `RUN_PAID_EVALS` and the `ANTHROPIC_API_KEY` secret. Each case's prompt body opens with the repository's SPDX comment line; the runner sends the body verbatim, so the model sees that one comment line in every case and in both arms.
 
+Eight trigger cases are known to fail: `trigger-codebase-explorer`, `trigger-design-critic`, `trigger-mcp-builder`, `trigger-memory-auditor`, `trigger-paper-toolkit`, `trigger-prompt-evaluator`, `trigger-refactor-surgeon` and `trigger-test-runner`. In each, Claude Code answered the request itself, without a `Skill` or `Agent` call, and the answers were correct. This was measured on 2026-12-05 with `claude-sonnet-5-5`: they failed all 40 of their runs (local runs, about $17 for the whole round, results not committed). That one model and date are the scope. The plugin keeps this behavior on purpose, because telling every session to delegate would add text to every session and could send near misses to a subagent. A run that includes these cases still exits 1. Read their failures as expected and a failure of any other trigger case as a regression.
+
 ## Operating in this folder
 
 - **Adding a case:** create `<kind-dir>/<case-name>/prompt.md` and at least one `graders/<name>.md`, tag it, and keep the directory name equal to the case name. Prefer free graders (`regex`, `tool_used`, `file_exists`); an `llm` grader states concrete PASS and FAIL conditions.
