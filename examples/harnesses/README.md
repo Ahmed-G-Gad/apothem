@@ -13,7 +13,7 @@ project-local configuration.
 | Path | Role |
 |------|------|
 | [`claude-code/native-install/settings.json`](claude-code/native-install/settings.json) | A materialized Claude Code `settings.json` — the shape an install writes into the harness's native location. |
-| [`claude-code/settings.local.example.json`](claude-code/settings.local.example.json) | A template for a project-local `settings.local.json`. Copy it to `<project-root>/settings.local.json`, edit, and keep it out of version control (the `.local.json` suffix matches the gitignore pattern). |
+| [`claude-code/settings.local.example.json`](claude-code/settings.local.example.json) | A template for a project-local `settings.local.json`. Copy it to `<project-root>/.claude/settings.local.json`, edit, and keep it out of version control (add `settings.local.json` to your `.gitignore`). |
 | [`opencode/native-install/opencode.json`](opencode/native-install/opencode.json) | A materialized OpenCode `opencode.json` — a profile-rendered native config: the `$schema` pin, the `instructions` list naming each always-on rule in the `.apothem/support/` subtree, and the shared MCP inventory rendered into OpenCode's native `mcp` surface (`type: local`/`remote`, `{env:VAR}` secret indirection, written from a profile `${VAR}`). |
 | [`cursor/native-install/apothem-rules.mdc`](cursor/native-install/apothem-rules.mdc) | A materialized Cursor rules file — the shape a project-scope install writes into `<project-root>/.cursor/rules/`. The template's frontmatter opens the file, and the rest of the template and the profile-projected section are folded together inside the `<!-- BEGIN/END APOTHEM MANAGED BLOCK -->` sentinels that follow it; operator prose outside them is preserved on re-install. |
 
@@ -66,5 +66,5 @@ apothem install --harness cursor --project . --dry-run --json
 ```
 
 To add a local override, copy `settings.local.example.json` to
-`settings.local.json` in your project root and fill in the placeholders. The
+`.claude/settings.local.json` in your project and fill in the placeholders. The
 local file layers on top of the installed configuration and is never committed.

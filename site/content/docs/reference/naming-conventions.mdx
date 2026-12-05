@@ -28,4 +28,4 @@ Numeric prefixes (`NN-`) on filesystem paths convey ordering and apply only wher
 
 ## 5. Validators
 
-The naming-grep at `src/apothem/conformity/naming_grep.py` is the mechanical enforcement surface. CI invokes it via `make validate`.
+The naming-grep at `src/apothem/conformity/naming_grep.py` is the mechanical enforcement surface. CI runs it with the other validators through `python -m apothem.conformity.gate --all . --strict`. Locally, `make validate` runs the same check.

@@ -40,8 +40,10 @@ pages, blog posts, and static assets.
   content tree uses must be reachable from here or the page fails to render.
 - `scripts/` holds the build/guard scripts (each documented in
   `scripts/README.md`): `update-reference-inventory.mjs`, `build-llms-txt.mjs`,
-  `author-ia.mjs`, `check-search-index-sizes.mjs`, `export-to-dist.mjs`, and
-  `github-slugger-table.mjs`.
+  `author-ia.mjs`, `check-built-docs.mjs`, `check-search-index-sizes.mjs`,
+  `cut-at-word.mjs`, `export-to-dist.mjs`, `github-slugger-table.mjs`,
+  `moved-page-redirects.mjs`, `trailing-slash-redirects.mjs`, and
+  `translation-sources.mjs`.
 - `public/` contains static files copied into the published artifact, including
   `CNAME`, `robots.txt`, `security.txt`, `ai.txt`, the `llms.txt` /
   `llms-full.txt` summaries, the logo set, and the social-preview images.

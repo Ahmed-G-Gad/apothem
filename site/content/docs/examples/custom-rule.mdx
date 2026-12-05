@@ -58,9 +58,13 @@ A well-formed rule reports a clean pass:
 }
 ```
 
-## Propagate to harnesses
+## Reach other harnesses
 
-Run the update command once per installed harness:
+Claude Code reads the file from `~/.claude/rules/` directly. `apothem update`
+does not copy it to other harnesses, because it copies only the rules that ship
+with Apothem. To apply the same rule everywhere, add a one-line version of it to
+the `rules:` list in `~/.config/apothem/profile.yaml`. Then run the update
+command once for each installed harness:
 
 ```bash
 apothem update --harness claude-code

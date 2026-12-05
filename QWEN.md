@@ -25,8 +25,8 @@ npx @ahmed-g-gad/apothem@1.6.0 uninstall --harness qwen-code
 
 `install` materializes the profile into Qwen Code's user-global configuration
 under `~/.qwen/` — the `QWEN.md` context file, `settings.json`, and the
-`commands`, `skills`, and `agents` directories; pass `--harness all` to sync
-every supported tool at once. `verify` checks that the managed files are
+`commands`, `skills`, and `agents` directories; pass `--harness all --project .`
+from your project folder to sync every supported tool at once. `verify` checks that the managed files are
 present and valid; add `--profile PATH` to report drift from the profile and
 `--json` for structured JSON. Every install backs up existing targets first.
 The matching `uninstall` removes only the files Apothem wrote and lists any

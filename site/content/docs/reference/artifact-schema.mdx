@@ -69,7 +69,7 @@ alwaysApply: true | false
 
 ### Optional Fields
 
-Rules carry no optional frontmatter fields, and — unlike other artifact classes — no `version` / `updated` / `scope` / `portability` fields either. The four mandatory fields above are the complete rule frontmatter contract enforced by `frontmatter_grep`.
+Rules carry no optional frontmatter fields, and — unlike other artifact classes — no `version` / `updated` / `scope` / `portability` fields either. The four mandatory fields above are the complete rule frontmatter contract. `frontmatter_grep` checks that `name`, `description` and `alwaysApply` are present.
 
 ### Example
 
@@ -165,7 +165,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -337,7 +336,7 @@ Every hook command routes through the same Python dispatcher:
 
 | File | Role |
 | ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | Routes `SessionStart` to `session_start_bootstrap.main()` and every other whitelisted event to `emit_hook_context.main()`. Always exits 0. |
+| `src/apothem/hooks/dispatch.py` | Routes `SessionStart` to `session_start_bootstrap.main()`. Routes the AskUserQuestion message (`PreToolUse`) to `askuserquestion_validator.main()`, the compaction message (`PostToolUse`) to `proactive_compaction_tracker.main()`, and the session-end message (`Stop`) to `session_end_gate.main()`. Sends every other message to `emit_hook_context.run_hook_entry()`. Always exits 0. |
 | `src/apothem/hooks/session_start_bootstrap.py` | Session-start hook script — emits memory and plan-suite summary context. |
 | `src/apothem/hooks/emit_hook_context.py` | Default hook emitter — writes a valid envelope carrying the registered `--context-file` payload. |
 | `src/apothem/hooks/messages/*.md` | Static context payload referenced by `--context-file`. |
@@ -348,9 +347,9 @@ Every hook command routes through the same Python dispatcher:
 
 - `settings.json` parses as JSON and declares each of the five events in the table; a missing event is a warning, not a failure.
 - All three Python scripts exist and parse as valid Python.
-- All message files referenced by `--context-file` arguments exist.
+- Seven core message files exist in `src/apothem/hooks/messages/`: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md` and `stop.md`. A missing file is a warning, not a failure.
 - No hardcoded absolute user paths (`C:\Users\...` etc.) appear in `src/apothem/hooks/**.py`.
-- Shell artifacts under `src/apothem/hooks/` and `scripts/` are limited to the approved locator / bootstrap stubs.
+- Shell files under `src/apothem/hooks/` are limited to the approved stubs: `bootstrap.sh`, `find-python.{ps1,sh}` and `find-pwsh.{ps1,sh}`.
 
 ---
 

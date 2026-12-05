@@ -62,8 +62,8 @@ repository:
       - uri: https://github.com/ahmed-g-gad/apothem/releases
         comment: |
           Each vMAJOR.MINOR.PATCH tag publishes a GitHub Release carrying the
-          sdist, wheel, apothem.vsix, CycloneDX SBOM, per-file cosign bundles,
-          SLSA provenance and SHA256SUMS.
+          sdist, wheel, apothem.vsix, CycloneDX SBOM, the three platform
+          archives, per-file cosign bundles, SLSA provenance and SHA256SUMS.
       - uri: https://www.npmjs.com/package/@ahmed-g-gad/apothem
         comment: |
           The npm package, published with npm provenance from the tagged
@@ -85,7 +85,8 @@ repository:
         comment: |
           provenance.intoto.jsonl on each GitHub Release, from the
           slsa-github-generator generic workflow (SLSA Build Level 3); its
-          subjects are every release file, the SBOM included.
+          subjects are the sdist, the wheel, apothem.vsix and the SBOM. The
+          platform archives and SHA256SUMS have cosign signatures only.
       - name: GitHub build provenance
         location: https://github.com/ahmed-g-gad/apothem/attestations
         predicate-uri: https://slsa.dev/provenance/v1

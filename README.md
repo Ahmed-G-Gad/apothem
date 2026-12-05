@@ -148,8 +148,8 @@ Swap `claude-code` for the tool you use in both commands
 supported tool and is never the default.
 
 That is the whole path: `quickstart` scaffolds a shared profile when none
-exists, previews every file it will write, installs, and names the next
-commands; `verify` confirms the installed files are present and valid (add
+exists, installs, and names the next commands. With `--harness all` it first
+previews every file it will write; `verify` confirms the installed files are present and valid (add
 `--profile PATH` to also check them against the profile). What
 follows is the longer tour — the same one command explained in full, then the
 explicit step-by-step alternative.
@@ -186,10 +186,11 @@ The `quickstart` command walks the whole canonical path in one guided step:
 npx @ahmed-g-gad/apothem quickstart
 ```
 
-It asks which harness to install (unless you pass `--harness`), ensures a
-profile (scaffolding one with a personalize nudge if it is missing), previews
-the writes grouped by project root versus your home directory, asks before
-writing outside the project, installs with the grouped capability-note output,
+It asks which harness to install (unless you pass `--harness`) and ensures a
+profile (scaffolding one with a personalize nudge if it is missing). With
+`--harness all`, it previews the writes grouped by project root versus your home
+directory and asks before writing outside the project. It then installs with the
+grouped capability-note output,
 and ends by naming the next commands. `--yes` runs it non-interactively and then
 needs `--harness`; `--format json` emits one structured summary.
 
@@ -264,12 +265,11 @@ Inside Claude Code:
 /plugin install apothem@apothem
 ```
 
-**Verify:** run `/help` inside Claude Code and confirm the Apothem commands are
-listed, or check the install with:
-
-```shell
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+**Verify:** run `/plugin` inside Claude Code and check that **apothem** shows
+as installed, or run `/help` and confirm the Apothem commands are listed. The
+plugin does not write the files that `apothem verify --harness claude-code`
+checks. That command checks only an install made with the npm shim, an
+installer or the engine.
 
 ### 2 — npm shim (`npx`)
 
@@ -345,12 +345,15 @@ APOTHEM_HARNESS=claude-code sh scripts/installer/install.sh                     
 $env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/install.ps1   # Windows
 ```
 
-The installers take three flags: `--dry-run` shows what the install would
+The installers take four flags: `--dry-run` shows what the install would
 change and changes nothing, `--yes` skips the questions (and installs missing
 `click` and `rich` with pip without asking), and `--clean` (or `--fresh`) backs
 up and removes `~/.claude`, `~/.codex`, `~/.agents` and `~/.config/apothem`
-before a fresh install, whichever harness you install.
-`install.ps1` spells them `-DryRun`, `-Yes`, `-Clean` and `-Fresh`. See
+before a fresh install, whichever harness you install. `--allow-downgrade`
+installs a release older than the one at `APOTHEM_HOME`, which is refused
+otherwise.
+`install.ps1` spells them `-DryRun`, `-Yes`, `-Clean`, `-Fresh` and
+`-AllowDowngrade`. See
 [Installer flags](https://apothem.ahmedgad.com/docs/install/#installer-flags).
 
 A piped one-liner never uses a local tree: `curl ... | sh` and `irm ... | iex`
@@ -501,9 +504,10 @@ prerequisite install, the installer never modifies your Python environment.
 
 **What it does.** Prerequisite-check (Python ≥ 3.10, `click`, `rich`) →
 locate the source (your own checkout, when you run the script by path from
-inside it or set `APOTHEM_SOURCE`; otherwise resolve the latest signed tag and
-clone the repository at it) → verify the
-tag signature (fail-closed) → create a starter profile from the example when
+inside it or set `APOTHEM_SOURCE`; otherwise resolve the latest signed tag.
+With `cosign` on `PATH`, download the release archive; without it, or when
+`APOTHEM_HOME` is already a clone, clone or update the repository at the tag)
+→ verify the tag signature, and with `cosign` the archive too (fail-closed) → create a starter profile from the example when
 none exists → run the engine's `install --harness <name>` from that
 source → verify → place an `apothem` command on PATH → print the next-step
 banner, all in one run. Re-running is idempotent: an existing clone is fetched,
@@ -530,7 +534,9 @@ advertises a bare `apothem` command the run did not resolve.
 | `APOTHEM_REPO` | `https://github.com/ahmed-g-gad/apothem` | Git remote to clone; a value that starts with `-` is refused |
 | `APOTHEM_REF` | *(latest signed tag)* | Git ref to check out; unset resolves the latest release tag, or set a tag to pin / `main` for the moving branch |
 | `APOTHEM_ALLOW_UNVERIFIED` | *(unset)* | Set to `1` to downgrade a failed tag check on the clone path to a warning and proceed, and to allow `APOTHEM_VERIFY=checksum`; the `release` path never downgrades, and neither does the check that the signed tag is the one named for the release |
+| `APOTHEM_ALLOW_DOWNGRADE` | *(unset)* | Set to `1` to install a release older than the one at `APOTHEM_HOME`. Without it, the installer refuses. Same as `--allow-downgrade` / `-AllowDowngrade` |
 | `APOTHEM_VERIFY` | `auto` | `auto` uses `release` when `cosign` is on `PATH` and `APOTHEM_HOME` is not a git clone, `signature` otherwise; `release` installs the platform archive after the tag carries the maintainer key's signature, cosign confirms the release workflow signed `SHA256SUMS` in a run on the tag's commit, and the archive's SHA-256 matches; `signature` checks the release tag against the pinned maintainer key; `checksum` installs the archive after the SHA-256 check alone and needs `APOTHEM_ALLOW_UNVERIFIED=1`. Checksum mode does not verify the release. SHA256SUMS comes from the same release as the archive, so a match only shows the download isn't damaged; anyone who can change the release's files can change both. |
+| `APOTHEM_ALLOW_DOWNGRADE` | *(unset)* | Set to `1` to install a release older than the one in `APOTHEM_HOME`. Without it the installer refuses (same as `--allow-downgrade`) |
 | `APOTHEM_RELEASE_BASE` | `${APOTHEM_REPO}/releases/download` | Download base for the `release` and `checksum` modes |
 | `APOTHEM_SOURCE` | *(unset)* | Explicit local source tree to use instead of cloning (skips tag resolution and verification) |
 | `APOTHEM_HARNESS` | `claude-code` | Harness to materialize |
@@ -592,10 +598,11 @@ through the configured runner (`npx @ahmed-g-gad/apothem@<extension version>`
 by default). Source lives under [`vscode-extension/`](vscode-extension/).
 
 **Verify:** run the **Apothem: Verify** command from the editor's command
-palette, or from a terminal:
+palette, or from a terminal in the workspace folder (use `cursor` or
+`windsurf` in place of `github-copilot` in those editors):
 
 ```shell
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ### 5 — Gemini CLI extension
@@ -805,7 +812,7 @@ The seventeen adapters, their install scope (**User** = your home configuration 
 | Harness | Scope | Materialization root |
 |---|---|---|
 | Antigravity | User | `~/.gemini/GEMINI.md` + `~/.gemini/config/plugins/apothem/` |
-| Claude Code | User | `~/.claude/` + `~/.claude/.apothem/support/{templates,hooks,conformity,schemas}/` |
+| Claude Code | User | `~/.claude/` + `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/` |
 | CodeBuddy | Project | `<project>/.codebuddy/rules/apothem-rules.md` + `<project>/.codebuddy/agents/` + `<project>/.codebuddy/settings.local.json` + `<project>/.apothem/support/hooks/` + `~/.codebuddy/skills/` + `~/.config/apothem/{rules,templates}/` |
 | Codex | User | `~/.codex/` + `~/.agents/skills/` + `~/.config/apothem/{rules,templates}/` |
 | Cursor | Project | `<project>/.cursor/rules/` + `<project>/.cursor/agents/` + `<project>/.cursor/hooks.json` + `<project>/.apothem/support/cursor/hooks/` + `~/.agents/skills/` + `~/.config/apothem/{rules,templates}/` |
@@ -824,7 +831,7 @@ The seventeen adapters, their install scope (**User** = your home configuration 
 
 Seven of the project-scope adapters (CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, and Zed) also write Apothem's skills, and the rules and templates they cite, to shared folders in your home directory, so no skill or shared rule file is copied into your repository. Inside the project each writes its own rules or instruction file and, by default, the `.apothem/` folder, plus the hook and subagent files described below for the adapters that get them.
 CodeBuddy, Cursor, GitHub Copilot, Kiro and Windsurf also get hook entries in one file inside the project (`.codebuddy/settings.local.json`, `.cursor/hooks.json`, `.github/hooks/apothem.json`, `.kiro/hooks/apothem.json` and `.devin/config.local.json`); the hook scripts those entries run sit under `.apothem/support/`.
-CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae and Windsurf also receive Apothem's helpers as subagent files inside the project, in `.codebuddy/agents/`, `.cursor/agents/`, `.github/agents/`, `.kiro/agents/`, `.trae/agents/` and `.devin/agents/` (Windsurf holds back the three helpers that need web tools), and Kimi Code receives them in `.kimi-code/agents/`. One copy serves every project, every install that names a folder writes the same files, and `apothem uninstall` keeps a folder while another install still uses it.
+CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae and Windsurf also receive Apothem's helpers as subagent files inside the project, in `.codebuddy/agents/`, `.cursor/agents/`, `.github/agents/`, `.kiro/agents/`, `.trae/agents/` and `.devin/agents/` (Windsurf holds back the three helpers that need web tools), and Kimi Code receives them in `.kimi-code/agents/`. The home folders are shared: one copy serves every project, every install that names a folder writes the same files, and `apothem uninstall` keeps a folder while another install still uses it.
 
 Adapters live at [`src/apothem/harnesses/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/harnesses). Authoring a new adapter? See the [new-harness-adapter authoring runbook](https://apothem.ahmedgad.com/docs/runbooks/new-harness-adapter-authoring/).
 
@@ -861,10 +868,11 @@ the current shared profile; it is not a CLI self-updater, and the current
 command surface does not include `update --self`, `update --check`, or
 `update --apply`.
 
-| Platform | Scheduler integration |
-|---|---|
-| **macOS / Linux** | `cron`, `systemd-timer`, `launchd` — update scheduling guidance at [Updating](https://apothem.ahmedgad.com/docs/install/updating/) |
-| **Windows** | Task Scheduler — update scheduling guidance at [Updating](https://apothem.ahmedgad.com/docs/install/updating/) |
+To run updates on a schedule, add the update script (`scripts/installer/update.sh`
+on macOS and Linux, `scripts/installer/update.ps1` on Windows) to your own
+scheduler, such as `cron`, a `systemd` timer, `launchd` or Task Scheduler. The
+[Updating](https://apothem.ahmedgad.com/docs/install/updating/) guide covers
+what each run does.
 
 Updates do not silently discard operator edits: matching managed targets are
 backed up before replacement, shared directories are merged child-by-child, and

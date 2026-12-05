@@ -7,7 +7,7 @@ The smallest viable output-style definition.
 ## What it demonstrates
 
 - The flat `.md` output-style convention — one file per style, kebab-case filename.
-- The required frontmatter fields per [`output-style.schema.json`](../../src/apothem/schemas/output-style.schema.json): `name` and `description` (the schema admits `id`, `applies-to`, `version`, and `last-reviewed` as optional extensions; the shipped styles carry only the two required fields).
+- The required frontmatter fields per [`output-style.schema.json`](../../src/apothem/schemas/output-style.schema.json): `name` and `description` (the schema admits `id`, `applies-to`, `version`, and `last-reviewed` as optional extensions). Every shipped style also sets `keep-coding-instructions: true`. Add it when you copy this example. Without it, a host that reads this key turns off its built-in coding instructions.
 - A supplement-not-replacement body: a posture that layers on the `default.md` baseline without weakening any behavioral mandate, preserving every conformity-bearing marker.
 
 ## How to use it

@@ -34,9 +34,9 @@ Cowork.
 
 ## Working in this folder
 
-Never hand-edit `claude-code/`. After changing any command, agent, skill, rule,
-output style, or hook message under `src/apothem/`, regenerate and commit the
-result in the same change-set:
+Never hand-edit `claude-code/`. It holds a full copy of the engine under
+`lib/apothem/`. After changing any file under `src/apothem/`, code included,
+regenerate and commit the result in the same change-set:
 
 ```bash
 python scripts/dev/assemble_plugin_tree.py

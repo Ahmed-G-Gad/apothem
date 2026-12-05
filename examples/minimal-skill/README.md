@@ -15,7 +15,7 @@ The smallest viable skill folder.
 1. Copy this folder to `src/apothem/skills/<your-skill-name>/` in your apothem checkout (the active harness adapter materializes it into the harness's native config location on install / sync), renaming as appropriate.
 2. Update the `name` and `description` frontmatter fields.
 3. Replace the procedure with your skill's actual logic.
-4. The skill is now available via the `Skill` tool when its detection signals match.
+4. The skill is now available, but only when you run it by name. The example sets `disable-model-invocation: true`. Set it to `false` to let the model load the skill when a request matches its description.
 
 ## Expected effect
 

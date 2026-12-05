@@ -11,13 +11,13 @@
 | Child | Holds |
 |-------|-------|
 | [`audit/`](audit/) | Inventory and drift scanners that map the ecosystem and surface staleness, leakage, and convention findings. |
-| [`benchmarks/`](benchmarks/) | Per-class performance benchmark drivers (hooks, tests, agents, ecosystem sweep). |
+| [`benchmarks/`](benchmarks/) | Per-class performance benchmark drivers (hooks, tests, agents, install, ecosystem sweep). |
 | [`cli/`](cli/) | The `apothem` command-line surface, shared flags, JSON formatter, propagation loader, and shell completions. |
 | [`conformity/`](conformity/) | Pre-emission conformity validators — the gate orchestrator plus mechanical `*_grep` matchers and the link checker. |
 | [`harnesses/`](harnesses/) | Per-harness adapter subpackages implementing the `HarnessAdapter` protocol — one per supported AI tool. |
 | [`hooks/`](hooks/) | The hook dispatcher, bootstrap stubs, event vocabulary, and per-event Markdown context messages. |
 | [`lib/`](lib/) | Shared internal helpers (frontmatter probing, materializer building blocks, parallel sweep, reporting). |
-| [`statuslines/`](statuslines/) | The conformity-posture statusline renderer plus shell shims and reference docs. |
+| [`statuslines/`](statuslines/) | The conformity-posture statusline renderer, its `statusLine` settings snippet, and reference docs. |
 
 ### Content / asset directories
 
@@ -46,7 +46,7 @@
 
 ## Operating in this folder
 
-- **Self-contained run model.** The engine runs from source via `PYTHONPATH=src python -m apothem ...` with its dependencies vendored under `_vendor/`; do not assume an installed entry point when verifying changes here. `_vendor/` is a vendored tree an agent does not hand-edit.
+- **Self-contained run model.** The engine runs from source via `PYTHONPATH=src python -m apothem ...` with every dependency except `click` and `rich` vendored under `_vendor/` (the host Python must provide those two; if either is missing, the engine prints the `pip install` command to run); do not assume an installed entry point when verifying changes here. `_vendor/` is a vendored tree an agent does not hand-edit.
 - Add or modify code inside the owning subpackage rather than at this root; add corpus artifacts inside the owning content directory.
 - After any change, validate with `python -m ruff check . --fix`, then `python -m mypy` (bare — it reads the `[tool.mypy] files` key in `pyproject.toml`, whose strict scope is `cli`, `harnesses`, `lib`, `conformity`; passing paths on the command line overrides that key and silently drops the rest), then `python -m pytest`, then `python -m apothem.conformity.gate --all .`.
 - A new harness adapter touches several coupled surfaces beyond its subpackage (registry, manifest, golden fixtures, profile schema, tests) — consult `harnesses/README.md` before adding one.

@@ -13,7 +13,7 @@ body:
     id: affected-version
     attributes:
       label: Affected version
-      description: The Apothem version on which the defect was observed. Run `python -m apothem --version` (or `apothem doctor`) — this works for every install path (wheel, npm shim, one-shot installer). For a source checkout, `git -C <checkout-root> rev-parse --short HEAD` gives the commit SHA.
+      description: The Apothem version on which the defect was observed. Run `apothem --version` after a one-shot install, `npx @ahmed-g-gad/apothem --version` for the npm shim, or `python -m apothem --version` for a wheel install. The `doctor` command also prints the version. For a source checkout, `git -C <checkout-root> rev-parse --short HEAD` gives the commit SHA.
       placeholder: "vX.Y.Z or commit abcdef0"
     validations:
       required: true

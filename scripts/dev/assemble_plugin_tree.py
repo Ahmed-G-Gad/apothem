@@ -3,9 +3,9 @@
 """Assemble the committed Claude Code plugin distribution tree.
 
 The repository is not itself a shippable plugin package. Claude Cowork caps a
-plugin package at 5,000 files; this repository carries 6,153 tracked files,
-because ``site/`` (the documentation site) and ``tests/`` (the behaviour-diff
-golden corpus, mirrored across ten harnesses) together account for 85% of it.
+plugin package at 5,000 files; this repository carries over 9,000 tracked
+files, and ``site/`` (the documentation site) and ``tests/`` together account
+for about 70% of it.
 Neither is plugin content. Claude Code clones a marketplace locally and applies
 no file cap, so a marketplace whose plugin ``source`` is the repository root
 installs there and fails in Cowork.

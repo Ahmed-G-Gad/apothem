@@ -26,8 +26,10 @@ The kiro adapter renders the shared rules into a dedicated `apothem-rules.md`
 steering file with `inclusion: always` front matter and does not touch Kiro's
 operator-authored foundation files. It also writes Apothem's fourteen helpers
 as Kiro custom agents in `<project>/.kiro/agents/`, for Kiro IDE 1.0 and Kiro CLI
-V3. Kiro documents agent hooks, which the adapter does not write, so guardrail
-intent lives in the rule prose rather than a tool-call interception point.
+V3. It also writes `.kiro/hooks/apothem.json` with two hooks: one runs when a
+session starts, and one restores the working state after Kiro compacts the
+conversation. It adds no hook on tool calls, so guardrail intent lives in the
+rule prose rather than a tool-call interception point.
 Every change to the shared rules re-renders the file on the next
 `apothem update`.
 
