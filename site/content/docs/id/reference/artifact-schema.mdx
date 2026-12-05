@@ -2,7 +2,7 @@
 title: "Spesifikasi Skema Artefak"
 description: "Skema frontmatter YAML kanonik dan field wajib untuk semua tipe artefak di pohon sumber Apothem, dengan templat per-kelas dan aturan validasi."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -171,12 +171,12 @@ maxTurns: 20
 | `tools` | string (dipisahkan koma) | Tool yang diizinkan | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (dipisahkan koma) | Tool yang dilarang | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | Jumlah maksimum giliran percakapan (umumnya 5–20; nilai di atas 20 memerlukan komentar alasan sebaris) | `20` |
-| `effort` | enum | Cakupan komputasi | `"high"` |
 
 ### Field Opsional
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

@@ -2,7 +2,7 @@
 title: "Especificación del esquema de artefactos"
 description: "Esquema canónico de frontmatter YAML y campos obligatorios para todos los tipos de artefacto del árbol de fuentes de Apothem, con plantillas por clase y reglas de validación."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -170,12 +170,12 @@ maxTurns: 20
 | `tools` | string (separado por comas) | Herramientas permitidas | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (separado por comas) | Herramientas prohibidas | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | Número máximo de turnos de conversación (típicamente 5–20; los valores superiores a 20 requieren un comentario de justificación en línea) | `20` |
-| `effort` | enum | Alcance computacional | `"high"` |
 
 ### Campos opcionales
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

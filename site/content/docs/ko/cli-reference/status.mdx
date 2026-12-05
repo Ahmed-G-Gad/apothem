@@ -2,7 +2,7 @@
 title: "status"
 description: "apothem status 명령에 대한 CLI 참조."
 machineTranslated: true
-sourceHash: "fe8df509dd01788b"
+sourceHash: "89da63b01cee914c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -62,7 +62,7 @@ apothem status [--profile PATH] [--project PATH]
 | `--profile PATH` | 드리프트 기준을 선택하는 공유 프로필 YAML. 지정하지 않으면 기본 프로필(`~/.config/apothem/profile.yaml`)을 사용합니다. |
 | `--project PATH` | 프로젝트 범위 하니스의 프로젝트 루트. 지정하지 않으면 프로젝트 범위 하니스는 `needs-project`를 보고합니다. |
 | `--quiet`, `-q` | 정보성 출력을 억제하며, 오류만 출력합니다. |
-| `--verbose`, `-v` | 받아들이지만 효과는 없습니다. `status`는 추가 출력을 내보내지 않습니다. |
+| `--verbose`, `-v` | 다른 명령과의 일관성을 위해 받아들입니다. 이 명령은 추가 출력을 내보내지 않습니다. |
 | `--format plain\|json` | 출력 형식(기본값: `plain`). |
 | `--json` | `--format json`의 단축형. |
 | `--no-color` | 출력에서 ANSI 색상 코드를 비활성화합니다. |

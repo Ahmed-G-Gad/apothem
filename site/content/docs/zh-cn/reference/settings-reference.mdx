@@ -2,7 +2,7 @@
 title: "settings.json 文档"
 description: "为 Apothem 生态配置 Claude Code 的钩子执行、权限、事件、超时、Python 运行时、校验以及分层设置优先级。"
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -50,6 +50,10 @@ fixture 位于其旁的 `~/.claude/.apothem/support/schemas/`）都是独立的�
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+上面的 `deny` 列表有所删减。模板还会拒绝读取缓存、构建和依赖文件夹，
+拒绝对根目录或主目录执行 `rm -rf`、拒绝 `exec`，并拒绝来自 Bash 和 PowerShell 的
+强制推送（包括 `--force-with-lease`）。
 
 不在 `allow` 中的工具需要显式的逐调用批准或工作区级权限。
 只读工具已预先批准；写操作（`Write`、`Edit`、`NotebookEdit`、
@@ -126,9 +130,10 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### 每个 Write/Edit 都被阻止
 
-这些钩子只提供建议，因此只有在钩子运行的环境中设置了 `APOTHEM_CONFORMITY_STRICT=1` 时，写入才会被阻止。此时合规闸门会阻止带有发现项的写入。取消设置该变量即可恢复为仅报告，或者修复闸门指出的发现项。
-检查内容是否存在 CM-7 违规（见
-`src/apothem/rules/persistent-conventions-vigilance.md`）。代码库制品只能用领域语言。
+这些钩子只提供建议。只有在钩子运行的环境中把 `APOTHEM_CONFORMITY_STRICT`
+设为 `1`、`true`、`yes` 或 `on` 时，写入才会被阻止。此时
+合规闸门会阻止带有发现项的写入。修复闸门指出的发现项，
+或者取消设置该变量即可恢复为仅报告。
 
 ### settings.json 未加载
 

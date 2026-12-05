@@ -2,7 +2,7 @@
 title: "Spécification du schéma d'artefacts"
 description: "Schéma canonique de frontmatter YAML et champs requis pour tous les types d'artefacts de l'arbre des sources d'Apothem, avec modèles par classe et règles de validation."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -172,12 +172,12 @@ maxTurns: 20
 | `tools` | string (séparée par des virgules) | Outils autorisés | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (séparée par des virgules) | Outils interdits | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | Nombre maximal de tours de conversation (typiquement 5–20 ; les valeurs supérieures à 20 exigent un commentaire de justification en ligne) | `20` |
-| `effort` | enum | Portée de calcul | `"high"` |
 
 ### Champs optionnels
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

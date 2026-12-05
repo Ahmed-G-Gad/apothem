@@ -2,7 +2,7 @@
 title: "フロントマタースキーマ"
 description: "アーティファクトクラス全体にわたる、YAML フロントマターブロックの構造、クラスごとの必須キー、バリデーターによる強制ルールのリファレンスガイド。"
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. バリデーター
 
-上に列挙したクラスごとの JSON Schema が、各クラスの必須キーを持っています。`scripts/dev/validate_ecosystem.py` は `CLAUDE.md` のキーをチェックします。`src/apothem/conformity/frontmatter_grep.py` にある `frontmatter-grep` チェックはコンフォーミティゲートの中で実行され、より小さなセットをチェックします。ルール、ヘルパー、スキル、コマンド、出力スタイルの `name` と `description`、さらにルールの `alwaysApply` です。
+上に列挙したクラスごとの JSON Schema が、各クラスのキーを定義しています。表に挙げたより少ないキーしか必須にしないスキーマもあります。ヘルパーのスキーマが必須にするのは `name` と `description` だけです。`scripts/dev/validate_ecosystem.py` は `CLAUDE.md` のキーをチェックします。`src/apothem/conformity/frontmatter_grep.py` にある `frontmatter-grep` チェックはコンフォーミティゲートの中で実行され、より小さなセットをチェックします。ルール、ヘルパー、スキル、コマンド、出力スタイルの `name` と `description`、ルールの `alwaysApply`、そしてフックメッセージの `description` です。

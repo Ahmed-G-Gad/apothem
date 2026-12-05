@@ -2,7 +2,7 @@
 title: "アーティファクトスキーマ仕様"
 description: "Apothem ソースツリー内のすべてのアーティファクトタイプに対する正規の YAML フロントマタースキーマと必須フィールド。クラスごとのテンプレートと検証ルールを含みます。"
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -166,12 +166,12 @@ maxTurns: 20
 | `tools` | string（カンマ区切り） | 許可されるツール | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string（カンマ区切り） | 禁止されるツール | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | 最大会話ターン数（通常は 5–20。20 を超える値にはインラインの根拠コメントが必要） | `20` |
-| `effort` | enum | 計算の範囲 | `"high"` |
 
 ### 任意フィールド
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

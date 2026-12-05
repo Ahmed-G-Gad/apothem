@@ -2,7 +2,7 @@
 title: "Вклад в Apothem — руководство разработчика"
 description: "Сопровождайте и расширяйте экосистему Apothem, создавая правила, команды, помощников, навыки и хуки с каноническими схемами, требованиями к фронтматтеру и процедурами проверки."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -143,11 +143,12 @@ Schema, приоритет у схем.
   запускают `hooks/lib/bootstrap.sh` через `bash`; эта заглушка находит Python и запускает
   `dispatch.py`, поэтому обработчики остаются на Python. Новый хук регистрируйте в
   `hooks.json` и в шаблоне `settings.json` для Claude Code. `dispatch.py` направляет
-  `SessionStart` в `session_start_bootstrap.main()`, а каждое другое разрешённое событие — в
-  `emit_hook_context.main()`. Единственные shell-заглушки, разрешённые в
+  `SessionStart` в `session_start_bootstrap.main()`, сообщения AskUserQuestion, сжатия
+  контекста и завершения сеанса — в их собственные защитные обработчики, а каждое другое
+  сообщение — в `emit_hook_context.run_hook_entry()`. Единственные shell-заглушки, разрешённые в
   `src/apothem/hooks/`, — это пять файлов локатора и начальной загрузки
   (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); любой другой файл
-  `.ps1` / `.sh` там не проходит проверку гигиены `scripts/dev/validate_hooks.py`.
+  `.ps1` или `.sh` там не проходит проверку гигиены `scripts/dev/validate_hooks.py`.
 
 ### Перекрёстные ссылки
 
@@ -1044,7 +1045,7 @@ pytest tests                                    # Unit tests for the hook runtim
 Обращайтесь к:
 
 - Схема фронтматтера: `site/content/docs/reference/artifact-schema.mdx`
-- Жизненный цикл артефактов: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- Жизненный цикл артефактов: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Операционные мандаты: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Справочник по набору планов: `src/apothem/skills/plan-suite/master-template.md`
 - Примечания к релизам: `CHANGELOG.md`

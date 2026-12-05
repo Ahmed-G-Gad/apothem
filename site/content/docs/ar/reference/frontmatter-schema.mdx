@@ -2,7 +2,7 @@
 title: "مخطط البيانات الأمامية"
 description: "دليل مرجعي لبنية كتلة البيانات الأمامية بصيغة YAML، والمفاتيح المطلوبة لكل صنف، وقواعد الإنفاذ لدى المدقّقات عبر أصناف المُنتَجات."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. المدقّقات
 
-تحمل مخططات <bdi>JSON Schema</bdi> لكل صنف، المدرجة أعلاه، المفاتيحَ المطلوبة لأصنافها. ويفحص <bdi>`scripts/dev/validate_ecosystem.py`</bdi> مفاتيح <bdi>`CLAUDE.md`</bdi>. أما فحص <bdi>`frontmatter-grep`</bdi> في <bdi>`src/apothem/conformity/frontmatter_grep.py`</bdi> فيعمل ضمن بوابة المطابقة ويفحص مجموعة أصغر: <bdi>`name`</bdi> و<bdi>`description`</bdi> في القواعد والمساعِدين والمهارات والأوامر وأنماط الإخراج، إضافةً إلى <bdi>`alwaysApply`</bdi> في القواعد.
+تُعرِّف مخططات <bdi>JSON Schema</bdi> لكل صنف، المدرجة أعلاه، مفاتيحَ كل صنف. وبعضها يشترط مفاتيح أقل مما يسرده الجدول: فمخطط المساعِدين لا يشترط إلا <bdi>`name`</bdi> و<bdi>`description`</bdi>. ويفحص <bdi>`scripts/dev/validate_ecosystem.py`</bdi> مفاتيح <bdi>`CLAUDE.md`</bdi>. أما فحص <bdi>`frontmatter-grep`</bdi> في <bdi>`src/apothem/conformity/frontmatter_grep.py`</bdi> فيعمل ضمن بوابة المطابقة ويفحص مجموعة أصغر: <bdi>`name`</bdi> و<bdi>`description`</bdi> في القواعد والمساعِدين والمهارات والأوامر وأنماط الإخراج، و<bdi>`alwaysApply`</bdi> في القواعد، و<bdi>`description`</bdi> في رسائل الخطّاف.

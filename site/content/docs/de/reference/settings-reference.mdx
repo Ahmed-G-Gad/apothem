@@ -2,7 +2,7 @@
 title: "settings.json-Dokumentation"
 description: "Konfigurieren Sie die Hook-Ausführung von Claude Code, Berechtigungen, Ereignisse, Timeouts, die Python-Laufzeit, Validierung und die geschichtete Einstellungspräzedenz für das Apothem-Ökosystem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -53,6 +53,10 @@ einen Hook geladen wird.
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+Die obige `deny`-Liste ist gekürzt. Die Vorlage verbietet außerdem das Lesen von Cache-,
+Build- und Abhängigkeitsordnern, `rm -rf` auf dem Stamm- oder Home-Ordner, `exec` und
+erzwungene Pushes (einschließlich `--force-with-lease`) aus Bash und PowerShell.
 
 Werkzeuge, die nicht in `allow` stehen, erfordern eine explizite Genehmigung pro Aufruf oder eine Berechtigung auf Arbeitsbereichsebene.
 Nur-Lese-Werkzeuge sind vorab genehmigt; Schreiboperationen (`Write`, `Edit`, `NotebookEdit`,
@@ -129,10 +133,10 @@ installieren Sie ein echtes CPython 3.10+ und stellen Sie sicher, dass es im PAT
 
 ### Jedes Write/Edit wird blockiert
 
-Die Hooks geben nur Hinweise; ein Schreibvorgang wird daher nur blockiert, wenn `APOTHEM_CONFORMITY_STRICT=1` in der Umgebung gesetzt ist, in der die Hooks laufen. Dann blockiert das Konformitäts-Gate einen Schreibvorgang mit einem Befund. Entfernen Sie die Variable, um wieder nur Berichte zu erhalten, oder beheben Sie den Befund, den das Gate nennt.
-Überprüfen Sie den Inhalt auf CM-7-Verstöße (siehe
-`src/apothem/rules/persistent-conventions-vigilance.md`). Nur Domänensprache für
-Codebasis-Artefakte.
+Die Hooks geben nur Hinweise. Ein Schreibvorgang wird nur blockiert, wenn `APOTHEM_CONFORMITY_STRICT`
+in der Umgebung, in der die Hooks laufen, auf `1`, `true`, `yes` oder `on` gesetzt ist. Dann
+blockiert das Konformitäts-Gate einen Schreibvorgang mit einem Befund. Beheben Sie den Befund, den das Gate
+nennt, oder entfernen Sie die Variable, um wieder nur Berichte zu erhalten.
 
 ### settings.json wird nicht geladen
 

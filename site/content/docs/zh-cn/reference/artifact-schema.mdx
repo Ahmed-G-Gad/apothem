@@ -2,7 +2,7 @@
 title: "制品 Schema 规范"
 description: "Apothem 源码树中所有制品类型的规范 YAML frontmatter schema 与必填字段，附逐类模板与校验规则。"
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -174,12 +174,12 @@ maxTurns: 20
 | `tools` | string（逗号分隔） | 允许的工具 | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string（逗号分隔） | 禁止的工具 | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | 最大对话轮次（通常为 5–20；超过 20 的值需要一条内联理由注释） | `20` |
-| `effort` | enum | 计算范围 | `"high"` |
 
 ### 可选字段
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

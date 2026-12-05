@@ -2,7 +2,7 @@
 title: "आर्टिफ़ैक्ट स्कीमा विनिर्देश"
 description: "Apothem स्रोत वृक्ष में सभी आर्टिफ़ैक्ट प्रकारों के लिए कैनोनिकल YAML frontmatter स्कीमा और आवश्यक फ़ील्ड, प्रति-वर्ग टेम्पलेट और सत्यापन नियमों के साथ।"
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -169,12 +169,12 @@ maxTurns: 20
 | `tools` | string (अल्पविराम-पृथक) | अनुमत टूल | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (अल्पविराम-पृथक) | निषिद्ध टूल | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | अधिकतम वार्तालाप टर्न (सामान्यतः 5–20; 20 से ऊपर के मानों के लिए एक इनलाइन औचित्य टिप्पणी आवश्यक है) | `20` |
-| `effort` | enum | गणनात्मक दायरा | `"high"` |
 
 ### वैकल्पिक फ़ील्ड
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

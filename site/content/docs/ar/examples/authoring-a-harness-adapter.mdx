@@ -2,7 +2,7 @@
 title: "تأليف محوّل إطار عمل"
 description: "دليل خطوة بخطوة لتأليف محوّل إطار عمل جديد لـ Apothem."
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-لا يكتشف <bdi>Apothem</bdi> المحوّلات التابعة لجهات خارجية. أضِف المحوّل أولًا إلى القائمة <bdi>`HARNESS_REGISTRY`</bdi> في <bdi>`src/apothem/lib/harness_registry_data.py`</bdi> داخل نسخة مسحوبة من <bdi>Apothem</bdi>. وزِد قيمة <bdi>`SUPPORTED_HARNESS_COUNT`</bdi> في الملف نفسه بمقدار واحد. وحتى ذلك الحين، يرفض <bdi>`apothem install --harness my-harness`</bdi> المعرّف.
+لا يكتشف <bdi>Apothem</bdi> المحوّلات التابعة لجهات خارجية. أضِف المحوّل أولًا إلى الصفّ (<bdi>tuple</bdi>) <bdi>`HARNESS_REGISTRY`</bdi> في <bdi>`src/apothem/lib/harness_registry_data.py`</bdi> داخل نسخة مسحوبة من <bdi>Apothem</bdi>. وزِد قيمة <bdi>`SUPPORTED_HARNESS_COUNT`</bdi> في الملف نفسه بمقدار واحد. وحتى ذلك الحين، يرفض <bdi>`apothem install --harness my-harness`</bdi> المعرّف.
 
 ## الخطوة 3: التثبيت والاختبار
 

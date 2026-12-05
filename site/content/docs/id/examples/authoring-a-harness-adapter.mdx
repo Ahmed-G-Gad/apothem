@@ -2,7 +2,7 @@
 title: "Membuat adapter harness"
 description: "Panduan langkah demi langkah untuk membuat adapter harness Apothem baru."
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem tidak mendeteksi adapter pihak ketiga. Tambahkan adapter ke daftar `HARNESS_REGISTRY` di `src/apothem/lib/harness_registry_data.py` dalam checkout Apothem terlebih dahulu. Naikkan `SUPPORTED_HARNESS_COUNT` di file yang sama sebanyak satu. Sampai saat itu, `apothem install --harness my-harness` menolak id tersebut.
+Apothem tidak mendeteksi adapter pihak ketiga. Tambahkan adapter ke tuple `HARNESS_REGISTRY` di `src/apothem/lib/harness_registry_data.py` dalam checkout Apothem terlebih dahulu. Naikkan `SUPPORTED_HARNESS_COUNT` di file yang sama sebanyak satu. Sampai saat itu, `apothem install --harness my-harness` menolak id tersebut.
 
 ## Langkah 3: Pasang dan uji
 

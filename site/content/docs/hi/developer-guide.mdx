@@ -2,7 +2,7 @@
 title: "Apothem में योगदान — डेवलपर मार्गदर्शिका"
 description: "कैनोनिकल स्कीमा, फ़्रंटमैटर आवश्यकताओं और सत्यापन प्रक्रियाओं के साथ नियम, कमांड, हेल्पर, स्किल और हुक लिखकर Apothem इकोसिस्टम का रखरखाव और विस्तार करें।"
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -141,10 +141,11 @@ sourceHash: "9f582398ffce43e2"
   `dispatch.py` चलाता है, इसलिए हैंडलर Python में ही रहते हैं। नया हुक `hooks.json` में
   और Claude Code `settings.json` टेम्पलेट में पंजीकृत करें। `dispatch.py`
   `SessionStart` को
-  `session_start_bootstrap.main()` पर, और हर अन्य अनुमत-सूची वाले इवेंट को
-  `emit_hook_context.main()` पर रूट करता है। `src/apothem/hooks/` के अंतर्गत
+  `session_start_bootstrap.main()` पर, AskUserQuestion, कॉम्पैक्शन और सत्र-समाप्ति
+  संदेशों को उनके अपने गार्ड पर, और हर अन्य संदेश को
+  `emit_hook_context.run_hook_entry()` पर रूट करता है। `src/apothem/hooks/` के अंतर्गत
   अनुमत शेल स्टब केवल पाँच लोकेटर और बूटस्ट्रैप फ़ाइलें हैं
-  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); वहाँ कोई भी अन्य `.ps1` /
+  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); वहाँ कोई भी अन्य `.ps1` या
   `.sh` फ़ाइल `scripts/dev/validate_hooks.py` स्वच्छता जाँच में विफल होती है।
 
 ### क्रॉस-संदर्भ
@@ -1005,7 +1006,7 @@ pytest tests                                    # Unit tests for the hook runtim
 देखें:
 
 - फ़्रंटमैटर स्कीमा: `site/content/docs/reference/artifact-schema.mdx`
-- आर्टिफ़ैक्ट जीवनचक्र: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- आर्टिफ़ैक्ट जीवनचक्र: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - परिचालन अधिदेश: `src/apothem/rules/operational-mandates.md` CM-1–10
 - प्लान सूट संदर्भ: `src/apothem/skills/plan-suite/master-template.md`
 - रिलीज़ नोट्स: `CHANGELOG.md`

@@ -2,7 +2,7 @@
 title: "Спецификация схемы артефактов"
 description: "Каноническая схема YAML-фронтматтера и обязательные поля для всех типов артефактов в дереве исходного кода Apothem, с шаблонами по классам и правилами валидации."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -171,12 +171,12 @@ maxTurns: 20
 | `tools` | строка (через запятую) | Разрешённые инструменты | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | строка (через запятую) | Запрещённые инструменты | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | целое число | Максимальное число ходов диалога (обычно 5–20; значения выше 20 требуют встроенного комментария с обоснованием) | `20` |
-| `effort` | enum | Вычислительный объём | `"high"` |
 
 ### Необязательные поля
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

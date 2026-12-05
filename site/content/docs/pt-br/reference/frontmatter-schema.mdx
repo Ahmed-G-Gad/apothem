@@ -2,7 +2,7 @@
 title: "Schema de frontmatter"
 description: "Guia de referência para a estrutura do bloco de frontmatter YAML, as chaves obrigatórias por classe e as regras de imposição dos validadores entre as classes de artefato."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ Os schemas por classe em [`src/apothem/schemas/`](https://github.com/ahmed-g-gad
 
 ## 3. Validadores
 
-Os JSON Schemas por classe listados acima trazem as chaves obrigatórias das suas classes. `scripts/dev/validate_ecosystem.py` verifica as chaves de `CLAUDE.md`. A verificação `frontmatter-grep`, em `src/apothem/conformity/frontmatter_grep.py`, roda no conformity gate e verifica um conjunto menor: `name` e `description` em regras, auxiliares, skills, comandos e output-styles, além de `alwaysApply` nas regras.
+Os JSON Schemas por classe listados acima definem as chaves de cada classe. Alguns exigem menos chaves do que a tabela lista: o schema de auxiliares exige apenas `name` e `description`. `scripts/dev/validate_ecosystem.py` verifica as chaves de `CLAUDE.md`. A verificação `frontmatter-grep`, em `src/apothem/conformity/frontmatter_grep.py`, roda no conformity gate e verifica um conjunto menor: `name` e `description` em regras, auxiliares, skills, comandos e output-styles, `alwaysApply` nas regras e `description` nas mensagens de hook.

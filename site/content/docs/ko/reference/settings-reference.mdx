@@ -2,7 +2,7 @@
 title: "settings.json 문서"
 description: "Apothem 생태계를 위해 Claude Code 훅 실행, 권한, 이벤트, 타임아웃, Python 런타임, 검증, 계층화된 설정 우선순위를 구성합니다."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -52,6 +52,10 @@ sourceHash: "a7175abd0e0c77ac"
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+위의 `deny` 목록은 줄인 것입니다. 템플릿은 캐시, 빌드, 의존성 폴더 읽기,
+루트 또는 홈 폴더에 대한 `rm -rf`, `exec`, 그리고 Bash 와 PowerShell 에서의
+강제 푸시(`--force-with-lease` 포함)도 거부합니다.
 
 `allow` 에 없는 도구는 호출별 명시적 승인 또는 워크스페이스 수준 권한이 필요합니다.
 읽기 전용 도구는 사전 승인되어 있으며, 쓰기 작업(`Write`, `Edit`, `NotebookEdit`,
@@ -128,10 +132,10 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### 모든 Write/Edit 가 차단됨
 
-훅은 조언만 하므로, 쓰기는 훅이 실행되는 환경에 `APOTHEM_CONFORMITY_STRICT=1` 이 설정된 경우에만 차단됩니다. 그때 적합성 게이트가 발견 사항이 있는 쓰기를 차단합니다. 보고만 하는 상태로 돌아가려면 변수를 해제하거나, 게이트가 알려 주는 발견 사항을 수정하세요.
-내용에 CM-7 위반이 없는지 검토하세요(
-`src/apothem/rules/persistent-conventions-vigilance.md` 참조). 코드베이스 산출물에는
-도메인 언어만 사용합니다.
+훅은 조언만 합니다. 쓰기는 훅이 실행되는 환경에서 `APOTHEM_CONFORMITY_STRICT` 가
+`1`, `true`, `yes`, `on` 중 하나로 설정된 경우에만 차단됩니다. 그때
+적합성 게이트가 발견 사항이 있는 쓰기를 차단합니다. 게이트가 알려 주는 발견 사항을 수정하거나,
+보고만 하는 상태로 돌아가려면 변수를 해제하세요.
 
 ### settings.json 이 로드되지 않음
 

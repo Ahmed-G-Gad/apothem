@@ -2,7 +2,7 @@
 title: "Criando um adaptador de harness"
 description: "Guia passo a passo para criar um novo adaptador de harness do Apothem."
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-O Apothem não descobre adaptadores de terceiros. Antes, adicione o adaptador à lista `HARNESS_REGISTRY` em `src/apothem/lib/harness_registry_data.py`, em um checkout do Apothem. Aumente em um o `SUPPORTED_HARNESS_COUNT` no mesmo arquivo. Até fazer isso, `apothem install --harness my-harness` rejeita o identificador.
+O Apothem não descobre adaptadores de terceiros. Antes, adicione o adaptador à tupla `HARNESS_REGISTRY` em `src/apothem/lib/harness_registry_data.py`, em um checkout do Apothem. Aumente em um o `SUPPORTED_HARNESS_COUNT` no mesmo arquivo. Até fazer isso, `apothem install --harness my-harness` rejeita o identificador.
 
 ## Passo 3: Instalar e testar
 

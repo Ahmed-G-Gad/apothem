@@ -2,7 +2,7 @@
 title: "settings.json ドキュメント"
 description: "Apothem エコシステム向けに、Claude Code のフック実行・権限・イベント・タイムアウト・Python ランタイム・検証・レイヤー化された設定の優先順位を構成します。"
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -52,6 +52,10 @@ sourceHash: "a7175abd0e0c77ac"
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+上の `deny` リストは一部を省略しています。テンプレートは、キャッシュ、ビルド、依存関係のフォルダーの読み取り、
+ルートまたはホームフォルダーに対する `rm -rf`、`exec`、そして Bash と PowerShell からの
+強制プッシュ（`--force-with-lease` を含む）も拒否します。
 
 `allow` にないツールは、呼び出しごとの明示的な承認、またはワークスペースレベルの権限を必要とします。
 読み取り専用ツールは事前承認されています。書き込み操作（`Write`、`Edit`、`NotebookEdit`、
@@ -128,10 +132,10 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### すべての Write/Edit がブロックされる
 
-フックは助言するだけなので、書き込みがブロックされるのは、フックを実行する環境で `APOTHEM_CONFORMITY_STRICT=1` が設定されている場合だけです。その場合、コンフォーミティゲートは検出事項のある書き込みをブロックします。報告のみに戻すには変数を解除するか、ゲートが示す検出事項を修正してください。
-内容に CM-7 違反がないか確認してください（
-`src/apothem/rules/persistent-conventions-vigilance.md` を参照）。コードベース成果物には
-ドメイン言語のみを使用します。
+フックは助言するだけです。書き込みがブロックされるのは、フックを実行する環境で `APOTHEM_CONFORMITY_STRICT`
+が `1`、`true`、`yes`、`on` のいずれかに設定されている場合だけです。その場合、
+コンフォーミティゲートは検出事項のある書き込みをブロックします。ゲートが示す検出事項を修正するか、
+報告のみに戻すには変数を解除してください。
 
 ### settings.json が読み込まれない
 

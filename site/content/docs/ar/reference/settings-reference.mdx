@@ -2,7 +2,7 @@
 title: "توثيق settings.json"
 description: "اضبط تنفيذ خطّافات Claude Code والأذونات والأحداث والمُهَل وزمن تشغيل Python والتحقّق وأسبقية الإعدادات الطبقيّة لمنظومة Apothem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -52,6 +52,8 @@ sourceHash: "a7175abd0e0c77ac"
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+قائمة <bdi>`deny`</bdi> أعلاه مختصرة. يمنع القالب أيضًا قراءة مجلدات الذاكرة المؤقتة والبناء والاعتماديات، و<bdi>`rm -rf`</bdi> على مجلد الجذر أو المجلد الرئيسي، و<bdi>`exec`</bdi>، والدفع القسري (بما فيه <bdi>`--force-with-lease`</bdi>) من <bdi>Bash</bdi> و<bdi>PowerShell</bdi>.
 
 تتطلّب الأدوات غير الموجودة في <bdi>`allow`</bdi> موافقة صريحة لكل استدعاء أو إذنًا على مستوى مساحة العمل.
 الأدوات للقراءة فقط مُوافَق عليها مسبقًا؛ عمليّات الكتابة (<bdi>`Write`</bdi> و<bdi>`Edit`</bdi> و<bdi>`NotebookEdit`</bdi>
@@ -128,10 +130,10 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### كل <bdi>Write/Edit</bdi> مَحظور
 
-الخطّافات تنصح فقط، لذا لا تُحظَر الكتابة إلا عند ضبط <bdi>`APOTHEM_CONFORMITY_STRICT=1`</bdi> في البيئة التي تعمل فيها الخطّافات. عندها تحظر بوابة المطابقة الكتابة التي فيها نتيجة. أزِل ضبط المتغيّر للعودة إلى التقارير فقط، أو أصلِح النتيجة التي تسمّيها البوابة.
-راجِع المحتوى بحثًا عن انتهاكات <bdi>CM-7</bdi> (انظر
-<bdi>`src/apothem/rules/persistent-conventions-vigilance.md`</bdi>). لغة النطاق فقط
-لأدوات قاعدة الشِّفرة.
+الخطّافات تنصح فقط. لا تُحظَر الكتابة إلا عند ضبط <bdi>`APOTHEM_CONFORMITY_STRICT`</bdi>
+على <bdi>`1`</bdi> أو <bdi>`true`</bdi> أو <bdi>`yes`</bdi> أو <bdi>`on`</bdi> في البيئة التي تعمل فيها الخطّافات. عندها
+تحظر بوابة المطابقة الكتابة التي فيها نتيجة. أصلِح النتيجة التي تسمّيها البوابة،
+أو أزِل ضبط المتغيّر للعودة إلى التقارير فقط.
 
 ### عدم تحميل <bdi>settings.json</bdi>
 

@@ -2,7 +2,7 @@
 title: "Contribuir a Apothem — Guía del desarrollador"
 description: "Mantén y extiende el ecosistema de Apothem creando reglas, comandos, ayudantes, skills y hooks con esquemas canónicos, requisitos de frontmatter y procedimientos de validación."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -147,11 +147,12 @@ Patrón: minúsculas, guiones entre palabras, sin espacios ni guiones bajos.
   `hooks/lib/bootstrap.sh` mediante `bash`; ese stub localiza Python y ejecuta
   `dispatch.py`, de modo que los manejadores siguen siendo de Python. Registra un
   hook nuevo en `hooks.json` y en la plantilla `settings.json` de Claude Code.
-  `dispatch.py` enruta `SessionStart` a `session_start_bootstrap.main()` y todos
-  los demás eventos de la lista de permitidos a `emit_hook_context.main()`. Los
+  `dispatch.py` enruta `SessionStart` a `session_start_bootstrap.main()`, los
+  mensajes de AskUserQuestion, de compactación y de fin de sesión a sus propias
+  protecciones, y todos los demás mensajes a `emit_hook_context.run_hook_entry()`. Los
   únicos stubs de shell permitidos bajo `src/apothem/hooks/` son los
   cinco archivos de localizador y arranque (`find-python.{ps1,sh}`,
-  `find-pwsh.{ps1,sh}`, `bootstrap.sh`); cualquier otro archivo `.ps1` /
+  `find-pwsh.{ps1,sh}`, `bootstrap.sh`); cualquier otro archivo `.ps1` o
   `.sh` que esté allí no supera la comprobación de higiene de `scripts/dev/validate_hooks.py`.
 
 ### Referencias cruzadas
@@ -1053,7 +1054,7 @@ Si se informa `FINDINGS`:
 Consulta:
 
 - Esquema de frontmatter: `site/content/docs/reference/artifact-schema.mdx`
-- Ciclo de vida de los artefactos: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- Ciclo de vida de los artefactos: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Mandatos operativos: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Referencia de la suite de plan: `src/apothem/skills/plan-suite/master-template.md`
 - Notas de lanzamiento: `CHANGELOG.md`

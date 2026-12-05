@@ -2,7 +2,7 @@
 title: "Схема фронтматтера"
 description: "Справочное руководство по структуре блока YAML-фронтматтера, обязательным ключам по классам и правилам их применения валидаторами для всех классов артефактов."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. Валидаторы
 
-Перечисленные выше JSON Schema по классам содержат обязательные ключи своих классов. `scripts/dev/validate_ecosystem.py` проверяет ключи `CLAUDE.md`. Проверка `frontmatter-grep` в `src/apothem/conformity/frontmatter_grep.py` выполняется в шлюзе соответствия и проверяет меньший набор: `name` и `description` у правил, помощников, навыков, команд и output-стилей, а также `alwaysApply` у правил.
+Перечисленные выше JSON Schema по классам определяют ключи каждого класса. Некоторые из них требуют меньше ключей, чем перечислено в таблице: схема помощников требует только `name` и `description`. `scripts/dev/validate_ecosystem.py` проверяет ключи `CLAUDE.md`. Проверка `frontmatter-grep` в `src/apothem/conformity/frontmatter_grep.py` выполняется в шлюзе соответствия и проверяет меньший набор: `name` и `description` у правил, помощников, навыков, команд и output-стилей, `alwaysApply` у правил и `description` у сообщений хуков.

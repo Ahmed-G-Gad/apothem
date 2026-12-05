@@ -2,7 +2,7 @@
 title: "Documentación de settings.json"
 description: "Configura la ejecución de hooks de Claude Code, permisos, eventos, tiempos de espera, runtime de Python, validación y precedencia de ajustes por capas para el ecosistema Apothem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -52,6 +52,10 @@ del proyecto que abrió el asistente se carga en un hook.
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+La lista `deny` de arriba está abreviada. La plantilla también deniega la lectura de carpetas de caché,
+compilación y dependencias, `rm -rf` sobre la carpeta raíz o la carpeta personal, `exec` y
+los push forzados (incluido `--force-with-lease`) desde Bash y PowerShell.
 
 Las herramientas que no están en `allow` requieren aprobación explícita por llamada o permiso a nivel de espacio de trabajo.
 Las herramientas de solo lectura están preaprobadas; las operaciones de escritura (`Write`, `Edit`, `NotebookEdit`,
@@ -128,10 +132,10 @@ instala un CPython 3.10+ real y asegúrate de que esté en el PATH o sea descubr
 
 ### Cada Write/Edit queda bloqueado
 
-Los hooks solo avisan, así que una escritura solo se bloquea cuando `APOTHEM_CONFORMITY_STRICT=1` está definido en el entorno donde se ejecutan los hooks. En ese caso, la puerta de conformidad bloquea la escritura que tenga un hallazgo. Quita la variable para volver a solo informes, o corrige el hallazgo que indica la puerta.
-Revisa el contenido en busca de violaciones de CM-7 (ver
-`src/apothem/rules/persistent-conventions-vigilance.md`). Solo lenguaje de dominio para
-los artefactos del código base.
+Los hooks solo avisan. Una escritura solo se bloquea cuando `APOTHEM_CONFORMITY_STRICT`
+vale `1`, `true`, `yes` u `on` en el entorno donde se ejecutan los hooks. En ese caso,
+la puerta de conformidad bloquea la escritura que tenga un hallazgo. Corrige el hallazgo que indica
+la puerta, o quita la variable para volver a solo informes.
 
 ### settings.json no se carga
 

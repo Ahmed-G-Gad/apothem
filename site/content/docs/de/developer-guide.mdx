@@ -2,7 +2,7 @@
 title: "Zu Apothem beitragen — Entwicklerhandbuch"
 description: "Pflegen und erweitern Sie das Apothem-Ökosystem, indem Sie Regeln, Befehle, Helfer, Skills und Hooks mit kanonischen Schemas, Frontmatter-Anforderungen und Validierungsverfahren verfassen."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -148,8 +148,9 @@ Unterstriche.
   Shell-Befehle, die `hooks/lib/bootstrap.sh` über `bash` ausführen; dieser Stub findet
   Python und führt `dispatch.py` aus, sodass die Handler in Python bleiben. Registrieren Sie
   einen neuen Hook in `hooks.json` und in der `settings.json`-Vorlage für Claude Code.
-  `dispatch.py` leitet `SessionStart` an `session_start_bootstrap.main()` weiter und jedes
-  andere zugelassene Ereignis an `emit_hook_context.main()`. Die einzigen Shell-Stubs, die
+  `dispatch.py` leitet `SessionStart` an `session_start_bootstrap.main()` weiter, die
+  Nachrichten zu AskUserQuestion, zur Kontextverdichtung und zum Sitzungsende an ihre
+  eigenen Wächter und jede andere Nachricht an `emit_hook_context.run_hook_entry()`. Die einzigen Shell-Stubs, die
   unter `src/apothem/hooks/` zulässig sind, sind die fünf Locator- und
   Bootstrap-Dateien (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`);
   jede andere `.ps1`- oder `.sh`-Datei dort fällt bei der Hygieneprüfung
@@ -1062,7 +1063,7 @@ Wenn `FINDINGS` gemeldet werden:
 Siehe:
 
 - Frontmatter-Schema: `site/content/docs/reference/artifact-schema.mdx`
-- Artefakt-Lebenszyklus: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- Artefakt-Lebenszyklus: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Operative Mandate: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Plan-Suite-Referenz: `src/apothem/skills/plan-suite/master-template.md`
 - Release-Notes: `CHANGELOG.md`

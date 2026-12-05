@@ -2,7 +2,7 @@
 title: "Frontmatter 模式"
 description: "YAML frontmatter 块结构、逐类必需键，以及各制品类别校验器强制规则的参考指南。"
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. 校验器
 
-上面列出的逐类 JSON Schema 载有各自类别的必需键。`scripts/dev/validate_ecosystem.py` 检查 `CLAUDE.md` 的键。位于 `src/apothem/conformity/frontmatter_grep.py` 的 `frontmatter-grep` 检查在合规闸门中运行，检查的集合更小：规则、辅助器、技能、命令和输出样式上的 `name` 与 `description`，以及规则上的 `alwaysApply`。
+上面列出的逐类 JSON Schema 定义了每个类别的键。其中一些要求的键比表中列出的少：辅助器 schema 只要求 `name` 和 `description`。`scripts/dev/validate_ecosystem.py` 检查 `CLAUDE.md` 的键。位于 `src/apothem/conformity/frontmatter_grep.py` 的 `frontmatter-grep` 检查在合规闸门中运行，检查的集合更小：规则、辅助器、技能、命令和输出样式上的 `name` 与 `description`，规则上的 `alwaysApply`，以及钩子消息上的 `description`。

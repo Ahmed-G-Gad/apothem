@@ -2,7 +2,7 @@
 title: "Documentation de settings.json"
 description: "Configurez l'exécution des hooks de Claude Code, les permissions, les événements, les délais d'attente, le runtime Python, la validation et la précédence des réglages en couches pour l'écosystème Apothem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -51,6 +51,10 @@ dans le projet ouvert par l'assistant ne se charge dans un hook.
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+La liste `deny` ci-dessus est abrégée. Le modèle refuse aussi la lecture des dossiers de cache,
+de build et de dépendances, `rm -rf` sur le dossier racine ou personnel, `exec` et
+les push forcés (`--force-with-lease` compris) depuis Bash et PowerShell.
 
 Les outils absents de `allow` requièrent une approbation explicite par appel ou une permission au niveau de l'espace de travail.
 Les outils en lecture seule sont préapprouvés ; les opérations d'écriture (`Write`, `Edit`, `NotebookEdit`,
@@ -127,10 +131,10 @@ installez un CPython 3.10+ réel et assurez-vous qu'il est sur le PATH ou détec
 
 ### Chaque Write/Edit est bloqué
 
-Les hooks ne font que conseiller : une écriture n'est donc bloquée que si `APOTHEM_CONFORMITY_STRICT=1` est défini dans l'environnement où les hooks s'exécutent. Le portail de conformité bloque alors une écriture qui comporte un constat. Retirez la variable pour revenir aux seuls rapports, ou corrigez le constat que le portail indique.
-Examinez le contenu à la recherche de violations CM-7 (voir
-`src/apothem/rules/persistent-conventions-vigilance.md`). Langage de domaine uniquement pour
-les artefacts de la base de code.
+Les hooks ne font que conseiller. Une écriture n'est bloquée que si `APOTHEM_CONFORMITY_STRICT`
+vaut `1`, `true`, `yes` ou `on` dans l'environnement où les hooks s'exécutent. Le
+portail de conformité bloque alors une écriture qui comporte un constat. Corrigez le constat que le portail
+indique, ou retirez la variable pour revenir aux seuls rapports.
 
 ### settings.json non chargé
 

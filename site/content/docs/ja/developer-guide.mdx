@@ -2,7 +2,7 @@
 title: "Apothem への貢献 — 開発者ガイド"
 description: "正規スキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、ヘルパー、スキル、フックを作成し、Apothem エコシステムを保守・拡張します。"
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -102,7 +102,7 @@ sourceHash: "9f582398ffce43e2"
 - **コマンド:** `{name}.md`
 - **ヘルパー:** `{name}.md`
 - **スキル:** フォルダ `src/apothem/skills/{name}/SKILL.md` の中（大文字小文字は厳密に `SKILL.md`）
-- **フック:** フォルダ `src/apothem/hooks/` の中。すべてのイベントハンドラーは Python です。Claude Code の `settings.json` テンプレートにあるすべてのフックコマンドは exec 形式を使い、`command` はインストール時に解決されるインタープリターのプレースホルダー `${PYTHON_BIN}`、`args` には `-E`、`-s`、スクリプトのパスとその引数が入ります。この 2 つのフラグは、`PYTHONPATH`、その他の `PYTHON*` 変数、ユーザーの site-packages をすべてのフックから締め出します。追加するフックにも必ず付けてください。このテンプレートは、`${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` と `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook` を絶対パスで実行するため、インストール済みのコピーにはインポート可能な `apothem` パッケージは不要です。Claude Code プラグインは、代わりに `src/apothem/hooks/hooks.json` にフックを登録します。これらは `bash` を介して `hooks/lib/bootstrap.sh` を実行するシェルコマンドです。このスタブが Python を見つけて `dispatch.py` を実行するため、ハンドラーは Python のままです。新しいフックは、`hooks.json` と Claude Code の `settings.json` テンプレートの両方に登録します。`dispatch.py` は、`SessionStart` を `session_start_bootstrap.main()` へ、許可リストにあるそのほかのすべてのイベントを `emit_hook_context.main()` へルーティングします。`src/apothem/hooks/` の下で許可されるシェルスタブは、5 つのロケーターおよびブートストラップファイル（`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.sh`）だけです。そこにあるそれ以外の `.ps1` / `.sh` ファイルは、`scripts/dev/validate_hooks.py` の衛生チェックで不合格になります。
+- **フック:** フォルダ `src/apothem/hooks/` の中。すべてのイベントハンドラーは Python です。Claude Code の `settings.json` テンプレートにあるすべてのフックコマンドは exec 形式を使い、`command` はインストール時に解決されるインタープリターのプレースホルダー `${PYTHON_BIN}`、`args` には `-E`、`-s`、スクリプトのパスとその引数が入ります。この 2 つのフラグは、`PYTHONPATH`、その他の `PYTHON*` 変数、ユーザーの site-packages をすべてのフックから締め出します。追加するフックにも必ず付けてください。このテンプレートは、`${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` と `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook` を絶対パスで実行するため、インストール済みのコピーにはインポート可能な `apothem` パッケージは不要です。Claude Code プラグインは、代わりに `src/apothem/hooks/hooks.json` にフックを登録します。これらは `bash` を介して `hooks/lib/bootstrap.sh` を実行するシェルコマンドです。このスタブが Python を見つけて `dispatch.py` を実行するため、ハンドラーは Python のままです。新しいフックは、`hooks.json` と Claude Code の `settings.json` テンプレートの両方に登録します。`dispatch.py` は、`SessionStart` を `session_start_bootstrap.main()` へ、AskUserQuestion、コンパクション、セッション終了のメッセージをそれぞれ専用のガードへ、そのほかのすべてのメッセージを `emit_hook_context.run_hook_entry()` へルーティングします。`src/apothem/hooks/` の下で許可されるシェルスタブは、5 つのロケーターおよびブートストラップファイル（`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.sh`）だけです。そこにあるそれ以外の `.ps1` や `.sh` ファイルは、`scripts/dev/validate_hooks.py` の衛生チェックで不合格になります。
 
 ### 相互参照
 
@@ -821,7 +821,7 @@ pytest tests                                    # Unit tests for the hook runtim
 次を参照してください:
 
 - フロントマタースキーマ: `site/content/docs/reference/artifact-schema.mdx`
-- アーティファクトのライフサイクル: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- アーティファクトのライフサイクル: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - 運用マンデート: `src/apothem/rules/operational-mandates.md` CM-1–10
 - プランスイートのリファレンス: `src/apothem/skills/plan-suite/master-template.md`
 - リリースノート: `CHANGELOG.md`

@@ -2,7 +2,7 @@
 title: "编写工具适配器"
 description: "从零编写一个新的 Apothem 工具适配器的分步指南。"
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -82,7 +82,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem 不会发现第三方适配器。请先在 Apothem 检出中，把该适配器添加到 `src/apothem/lib/harness_registry_data.py` 的 `HARNESS_REGISTRY` 列表中，并将同一文件中的 `SUPPORTED_HARNESS_COUNT` 加一。在此之前，`apothem install --harness my-harness` 会拒绝该 id。
+Apothem 不会发现第三方适配器。请先在 Apothem 检出中，把该适配器添加到 `src/apothem/lib/harness_registry_data.py` 的 `HARNESS_REGISTRY` 元组中，并将同一文件中的 `SUPPORTED_HARNESS_COUNT` 加一。在此之前，`apothem install --harness my-harness` 会拒绝该 id。
 
 ## 第 3 步：安装并测试
 

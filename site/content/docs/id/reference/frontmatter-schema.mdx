@@ -2,7 +2,7 @@
 title: "Skema Frontmatter"
 description: "Panduan referensi untuk struktur blok frontmatter YAML, kunci wajib per kelas, dan aturan penegakan validator di seluruh kelas artefak."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ Skema per kelas di [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apoth
 
 ## 3. Validator
 
-JSON Schema per kelas yang tercantum di atas memuat kunci wajib untuk kelasnya masing-masing. `scripts/dev/validate_ecosystem.py` memeriksa kunci `CLAUDE.md`. Pemeriksaan `frontmatter-grep` di `src/apothem/conformity/frontmatter_grep.py` berjalan di gerbang konformitas dan memeriksa himpunan yang lebih kecil: `name` dan `description` pada aturan, helper, skill, command, dan output-style, ditambah `alwaysApply` pada aturan.
+JSON Schema per kelas yang tercantum di atas mendefinisikan kunci setiap kelas. Sebagian mewajibkan lebih sedikit kunci daripada yang dicantumkan tabel: skema helper hanya mewajibkan `name` dan `description`. `scripts/dev/validate_ecosystem.py` memeriksa kunci `CLAUDE.md`. Pemeriksaan `frontmatter-grep` di `src/apothem/conformity/frontmatter_grep.py` berjalan di gerbang konformitas dan memeriksa himpunan yang lebih kecil: `name` dan `description` pada aturan, helper, skill, command, dan output-style, `alwaysApply` pada aturan, dan `description` pada pesan hook.

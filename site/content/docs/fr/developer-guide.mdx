@@ -2,7 +2,7 @@
 title: "Contribuer à Apothem — Guide du développeur"
 description: "Maintenir et étendre l'écosystème Apothem en rédigeant des règles, des commandes, des auxiliaires, des skills et des hooks à l'aide de schémas canoniques, d'exigences de frontmatter et de procédures de validation."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -150,11 +150,12 @@ soulignement.
   `dispatch.py`, de sorte que les gestionnaires restent en Python. Enregistrez un
   nouveau hook dans `hooks.json` et dans le template `settings.json` de Claude
   Code. `dispatch.py` achemine `SessionStart` vers
-  `session_start_bootstrap.main()` et tout autre événement de la liste blanche
-  vers `emit_hook_context.main()`. Les seuls stubs shell autorisés sous
+  `session_start_bootstrap.main()`, les messages d'AskUserQuestion, de compaction
+  et de fin de session vers leurs propres gardes, et tout autre message vers
+  `emit_hook_context.run_hook_entry()`. Les seuls stubs shell autorisés sous
   `src/apothem/hooks/` sont les cinq fichiers de localisation et
   d'amorçage (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`) ;
-  tout autre fichier `.ps1` / `.sh` qui s'y trouve échoue à la vérification d'hygiène de
+  tout autre fichier `.ps1` ou `.sh` qui s'y trouve échoue à la vérification d'hygiène de
   `scripts/dev/validate_hooks.py`.
 
 ### Références croisées
@@ -1061,7 +1062,7 @@ Si des `FINDINGS` sont signalés :
 Consultez :
 
 - Schéma de frontmatter : `site/content/docs/reference/artifact-schema.mdx`
-- Cycle de vie des artefacts : `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- Cycle de vie des artefacts : `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Mandats opérationnels : `src/apothem/rules/operational-mandates.md` CM-1–10
 - Référence de la suite de planification : `src/apothem/skills/plan-suite/master-template.md`
 - Notes de publication : `CHANGELOG.md`

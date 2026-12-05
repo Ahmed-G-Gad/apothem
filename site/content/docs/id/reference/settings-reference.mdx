@@ -2,7 +2,7 @@
 title: "Dokumentasi settings.json"
 description: "Konfigurasikan eksekusi hook Claude Code, izin, event, timeout, runtime Python, validasi, dan presedensi pengaturan berlapis untuk ekosistem Apothem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -52,6 +52,10 @@ proyek yang dibuka asisten yang dimuat ke dalam hook.
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+Daftar `deny` di atas dipersingkat. Template juga menolak pembacaan folder cache,
+build, dan dependensi, `rm -rf` pada folder root atau home, `exec`, serta
+push paksa (termasuk `--force-with-lease`) dari Bash dan PowerShell.
 
 Tool yang tidak ada di `allow` memerlukan persetujuan eksplisit per-panggilan atau izin tingkat workspace.
 Tool read-only sudah disetujui sebelumnya; operasi tulis (`Write`, `Edit`, `NotebookEdit`,
@@ -128,10 +132,10 @@ pasang CPython 3.10+ sungguhan dan pastikan ia ada di PATH atau dapat ditemukan 
 
 ### Setiap Write/Edit terblokir
 
-Hook hanya memberi saran, jadi penulisan hanya diblokir bila `APOTHEM_CONFORMITY_STRICT=1` disetel di lingkungan tempat hook berjalan. Dalam kondisi itu, gerbang konformitas memblokir penulisan yang memiliki temuan. Hapus variabel itu untuk kembali ke laporan saja, atau perbaiki temuan yang disebutkan gerbang.
-Tinjau konten untuk pelanggaran CM-7 (lihat
-`src/apothem/rules/persistent-conventions-vigilance.md`). Hanya bahasa domain untuk
-artefak basis kode.
+Hook hanya memberi saran. Penulisan hanya diblokir bila `APOTHEM_CONFORMITY_STRICT`
+disetel ke `1`, `true`, `yes`, atau `on` di lingkungan tempat hook berjalan. Dalam kondisi itu,
+gerbang konformitas memblokir penulisan yang memiliki temuan. Perbaiki temuan yang disebutkan
+gerbang, atau hapus variabel itu untuk kembali ke laporan saja.
 
 ### settings.json tidak dimuat
 

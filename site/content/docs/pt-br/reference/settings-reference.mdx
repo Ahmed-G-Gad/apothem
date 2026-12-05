@@ -2,7 +2,7 @@
 title: "Documentação do settings.json"
 description: "Configure a execução de hooks do Claude Code, permissões, eventos, tempos limite, runtime Python, validação e precedência de configurações em camadas para o ecossistema Apothem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -52,6 +52,10 @@ nada no projeto que o assistente abriu é carregado em um hook.
   "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+A lista `deny` acima está abreviada. O template também nega a leitura de pastas de cache,
+build e dependências, `rm -rf` na pasta raiz ou home, `exec` e
+pushes forçados (incluindo `--force-with-lease`) a partir do Bash e do PowerShell.
 
 Ferramentas que não estão em `allow` exigem aprovação explícita por chamada ou permissão em nível de workspace.
 Ferramentas somente leitura são pré-aprovadas; operações de escrita (`Write`, `Edit`, `NotebookEdit`,
@@ -128,10 +132,10 @@ instale um CPython 3.10+ real e garanta que ele esteja no PATH ou seja descobrí
 
 ### Todo Write/Edit é bloqueado
 
-Os hooks apenas aconselham, então uma gravação só é bloqueada quando `APOTHEM_CONFORMITY_STRICT=1` está definido no ambiente em que os hooks rodam. Nesse caso, o conformity gate bloqueia uma gravação que tenha um achado. Remova a variável para voltar a apenas relatórios, ou corrija o achado que o gate aponta.
-Revise o conteúdo em busca de violações de CM-7 (veja
-`src/apothem/rules/persistent-conventions-vigilance.md`). Apenas linguagem de domínio para
-artefatos do código base.
+Os hooks apenas aconselham. Uma gravação só é bloqueada quando `APOTHEM_CONFORMITY_STRICT`
+está definido como `1`, `true`, `yes` ou `on` no ambiente em que os hooks rodam. Nesse caso,
+o conformity gate bloqueia uma gravação que tenha um achado. Corrija o achado que o gate
+aponta, ou remova a variável para voltar a apenas relatórios.
 
 ### settings.json não carregado
 

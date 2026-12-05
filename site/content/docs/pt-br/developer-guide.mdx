@@ -2,7 +2,7 @@
 title: "Contribuindo com o Apothem — Guia do Desenvolvedor"
 description: "Mantenha e estenda o ecossistema do Apothem criando regras, comandos, auxiliares, skills e hooks com schemas canônicos, requisitos de frontmatter e procedimentos de validação."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -143,11 +143,12 @@ Padrão: letras minúsculas, hífens entre as palavras, sem espaços nem sublinh
   `dispatch.py`, de modo que os manipuladores continuam em Python. Registre um novo hook em
   `hooks.json` e no template `settings.json` do Claude Code. `dispatch.py` encaminha
   `SessionStart` para
-  `session_start_bootstrap.main()` e
-  todos os demais eventos da lista de permissões para `emit_hook_context.main()`. Os únicos stubs
+  `session_start_bootstrap.main()`, as mensagens de AskUserQuestion, de compactação e
+  de fim de sessão para as próprias proteções, e todas as demais mensagens para
+  `emit_hook_context.run_hook_entry()`. Os únicos stubs
   de shell permitidos em `src/apothem/hooks/` são os cinco arquivos de localizador e
   bootstrap (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); qualquer outro
-  arquivo `.ps1` / `.sh` ali reprova na verificação de higiene de `scripts/dev/validate_hooks.py`.
+  arquivo `.ps1` ou `.sh` ali reprova na verificação de higiene de `scripts/dev/validate_hooks.py`.
 
 ### Referências cruzadas
 
@@ -1033,7 +1034,7 @@ Se `FINDINGS` for reportado:
 Consulte:
 
 - Schema de frontmatter: `site/content/docs/reference/artifact-schema.mdx`
-- Ciclo de vida dos artefatos: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- Ciclo de vida dos artefatos: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Mandatos operacionais: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Referência da suíte de planejamento: `src/apothem/skills/plan-suite/master-template.md`
 - Notas de lançamento: `CHANGELOG.md`

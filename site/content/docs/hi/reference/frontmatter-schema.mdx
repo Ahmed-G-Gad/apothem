@@ -2,7 +2,7 @@
 title: "Frontmatter स्कीमा"
 description: "YAML frontmatter ब्लॉक संरचना, प्रति-वर्ग आवश्यक कुंजियों, और सभी आर्टिफ़ैक्ट वर्गों में वैलिडेटर प्रवर्तन नियमों के लिए संदर्भ मार्गदर्शिका।"
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. वैलिडेटर
 
-ऊपर सूचीबद्ध प्रति-वर्ग JSON स्कीमा अपने-अपने वर्गों की आवश्यक कुंजियाँ रखते हैं। `scripts/dev/validate_ecosystem.py` `CLAUDE.md` की कुंजियों की जाँच करता है। `src/apothem/conformity/frontmatter_grep.py` पर स्थित `frontmatter-grep` जाँच अनुरूपता गेट में चलती है और एक छोटे समुच्चय की जाँच करती है: नियमों, सहायकों, स्किल, कमांड और आउटपुट-स्टाइल पर `name` और `description`, तथा नियमों पर `alwaysApply` भी।
+ऊपर सूचीबद्ध प्रति-वर्ग JSON स्कीमा हर वर्ग की कुंजियाँ परिभाषित करते हैं। कुछ स्कीमा तालिका में सूचीबद्ध कुंजियों से कम कुंजियाँ आवश्यक करते हैं: सहायक स्कीमा केवल `name` और `description` आवश्यक करता है। `scripts/dev/validate_ecosystem.py` `CLAUDE.md` की कुंजियों की जाँच करता है। `src/apothem/conformity/frontmatter_grep.py` पर स्थित `frontmatter-grep` जाँच अनुरूपता गेट में चलती है और एक छोटे समुच्चय की जाँच करती है: नियमों, सहायकों, स्किल, कमांड और आउटपुट-स्टाइल पर `name` और `description`, नियमों पर `alwaysApply`, और हुक संदेशों पर `description`।
