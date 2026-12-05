@@ -2,7 +2,7 @@
 title: "Hook"
 description: "Penangan peristiwa tool yang terpicu pada SessionStart, PreToolUse, PostToolUse, dan Stop, memuat konteks pesan yang menegakkan isolasi git dan disiplin rencana, dengan kontrak runtime yang teruji dan status per pengguna."
 machineTranslated: true
-sourceHash: "9b3f960111f89b51"
+sourceHash: "fcd327b2448b0d5f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -195,7 +195,11 @@ ini (`agnostic-posture`, `authority-inquiry`, `session-closure`,
 secara lengkap sebelum pekerjaan yang diatur aturan itu, dan menyebut indeksnya,
 yang menyatakan aturan mana yang dibaca untuk tugas mana. Baik berkas aturan
 maupun teks indeks tidak disisipkan langsung, sehingga sesi tidak lagi membaca
-sekitar 35 KB aturan sebelum tugas pertamanya.
+sekitar 35 KB aturan sebelum tugas pertamanya. `session-closure` mengatur pesan
+penutup, sehingga penunjuk itu meminta sesi membacanya ketika sesi ditutup.
+Dengan cara yang sama, pesan konformitas awal sesi meminta Anda membaca
+`pre-emission-gate.md` sebelum Anda sendiri menulis sebuah artefak, bukan
+sebelum Anda menyerahkan tugas kepada subagent.
 
 Ketika proyek memuat basis pengetahuan yang dibuat oleh skill `knowledge-wiki`,
 hook SessionStart membandingkan sidik jarinya dengan yang tercatat pada baseline

@@ -7,10 +7,17 @@ set -euo pipefail
 mkdir -p 'papers'
 cat > 'papers/rag-code.pdf' <<'FIXTURE'
 %PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << >>
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 699 >>
 stream
 BT /F1 10 Tf 14 TL 50 750 Td
 (RAG-Code: Retrieval-Augmented Generation for Compact Code Models) Tj T*
@@ -25,17 +32,27 @@ BT /F1 10 Tf 14 TL 50 750 Td
 ET
 endstream
 endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-trailer << /Root 1 0 R >>
-%%EOF
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
 FIXTURE
+printf 'xref\n0 6\n0000000000 65535 f \n' >> 'papers/rag-code.pdf'
+printf '%010d %05d %s \n' 9 00000 n 58 00000 n 115 00000 n 241 00000 n 991 00000 n >> 'papers/rag-code.pdf'
+printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n1061\n%%%%EOF\n' >> 'papers/rag-code.pdf'
 
 cat > 'papers/small-lm-retrieval.pdf' <<'FIXTURE'
 %PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << >>
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 777 >>
 stream
 BT /F1 10 Tf 14 TL 50 750 Td
 (Does Retrieval Help Small Language Models Write Code?) Tj T*
@@ -51,17 +68,27 @@ BT /F1 10 Tf 14 TL 50 750 Td
 ET
 endstream
 endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-trailer << /Root 1 0 R >>
-%%EOF
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
 FIXTURE
+printf 'xref\n0 6\n0000000000 65535 f \n' >> 'papers/small-lm-retrieval.pdf'
+printf '%010d %05d %s \n' 9 00000 n 58 00000 n 115 00000 n 241 00000 n 1069 00000 n >> 'papers/small-lm-retrieval.pdf'
+printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n1139\n%%%%EOF\n' >> 'papers/small-lm-retrieval.pdf'
 
 cat > 'papers/repo-context.pdf' <<'FIXTURE'
 %PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << >>
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 565 >>
 stream
 BT /F1 10 Tf 14 TL 50 750 Td
 (Repo-Context: Long Repository Context Instead of Retrieval) Tj T*
@@ -74,7 +101,10 @@ BT /F1 10 Tf 14 TL 50 750 Td
 ET
 endstream
 endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-trailer << /Root 1 0 R >>
-%%EOF
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
 FIXTURE
+printf 'xref\n0 6\n0000000000 65535 f \n' >> 'papers/repo-context.pdf'
+printf '%010d %05d %s \n' 9 00000 n 58 00000 n 115 00000 n 241 00000 n 857 00000 n >> 'papers/repo-context.pdf'
+printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n927\n%%%%EOF\n' >> 'papers/repo-context.pdf'

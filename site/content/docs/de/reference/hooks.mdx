@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Werkzeug-Ereignishandler, die bei SessionStart, PreToolUse, PostToolUse und Stop auslösen und Nachrichtenkontexte laden, die die Git-Isolation und die Plan-Disziplin durchsetzen, mit einem getesteten Laufzeitvertrag und benutzerspezifischem Zustand."
 machineTranslated: true
-sourceHash: "9b3f960111f89b51"
+sourceHash: "fcd327b2448b0d5f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -199,7 +199,11 @@ Kurzform wieder, je eine Zeile, weil sie in dieser Konstellation nichts lädt
 lesen, bevor sie Arbeit beginnt, die diese Regel betrifft, und nennt den Index,
 der angibt, welche Regel für welche Aufgabe zu lesen ist. Weder die Regeldateien
 noch der Indextext werden eingebettet, sodass eine Sitzung vor ihrer ersten
-Aufgabe nicht mehr rund 35 KB Regeln liest.
+Aufgabe nicht mehr rund 35 KB Regeln liest. `session-closure` regelt die
+Abschlussnachricht, daher weist der Verweis an, sie zu lesen, wenn die Sitzung
+endet. Ebenso weist die Konformitätsnachricht des SessionStart-Hooks an,
+`pre-emission-gate.md` zu lesen, bevor Sie selbst ein Artefakt schreiben, nicht
+bevor Sie eine Aufgabe an einen Subagenten übergeben.
 
 Wenn das Projekt eine vom Skill `knowledge-wiki` erstellte Wissensbasis enthält,
 vergleicht der SessionStart-Hook ihren Fingerabdruck mit dem bei der letzten

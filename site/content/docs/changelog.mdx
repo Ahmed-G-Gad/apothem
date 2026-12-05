@@ -51,6 +51,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **A session no longer reads two rule files before its first task.** Eval
+  traces showed sessions spending their first turns reading `session-closure`
+  (6 KB) and the pre-emission gate (8 KB) in full before any work. The
+  plugin's session-start pointer now
+  says to read `session-closure` when the session closes, and the
+  session-start conformity message says to read the pre-emission gate before
+  you write an artifact yourself, not before you hand a task to a subagent.
+  The rules themselves are unchanged. Two trigger eval cases also measure
+  routing again: `trigger-paper-toolkit` seeds PDFs that readers can open, and
+  `trigger-memory-auditor` names the seeded `memory/MEMORY.md`.
+
 - **Claude Code now hands narrow jobs to Apothem's subagents.** Each of the
   14 subagents' descriptions now says when to use it proactively (for example
   "run the tests" for `test-runner` or "find every caller of X" for

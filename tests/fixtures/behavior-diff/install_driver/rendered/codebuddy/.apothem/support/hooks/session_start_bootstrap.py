@@ -631,8 +631,10 @@ def plugin_alone_pointer() -> list[str]:
             "- Four core rules apply in every session and nothing loads them "
             "in this posture, so here they are in short. You MUST read a "
             "core rule in full (<name>.md in the rules folder) before work it "
-            f"governs, and use the rule index, {_RULE_INDEX_NAME} in the same "
-            "folder, to find when to read every other rule:"
+            "governs: session-closure governs your closing message, so read "
+            "it when you close, not at the start. Use the rule index, "
+            f"{_RULE_INDEX_NAME} in the same folder, to find when to read "
+            "every other rule:"
         )
         lines.extend(f"  - {name}: {_CORE_DIGEST[name]}" for name in _CORE_RULES)
     lines.append(
