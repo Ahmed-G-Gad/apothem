@@ -39,9 +39,10 @@ def test_the_descriptions_outgrow_the_default_budget() -> None:
 
 
 def test_the_page_states_the_description_total() -> None:
-    # The page says "nearly 10,000 characters"; keep the tree and the page in step.
+    # The page says "more than 10,000 characters"; keep the tree and the page in step.
     assert 10_000 < _description_chars() <= 12_000
-    assert "10,000" in _PAGE.read_text(encoding="utf-8")
+    page = " ".join(_PAGE.read_text(encoding="utf-8").split())
+    assert "descriptions come to more than 10,000 characters" in page
 
 
 def test_the_codex_page_names_the_budget_setting() -> None:

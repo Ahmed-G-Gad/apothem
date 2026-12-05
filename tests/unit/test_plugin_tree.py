@@ -478,8 +478,12 @@ _LISTING_BUDGET_CHARS = 7_500
 def test_model_invocable_skill_listing_fits_the_budget() -> None:
     """Names plus descriptions of the model-invocable plugin skills stay small.
 
-    Claude Code lists them every session within a character budget; a skill
-    marked ``disable-model-invocation: true`` is not listed and is excluded.
+    Claude Code lists them every session within a character budget of 1% of
+    the context window, about 8,000 characters at 200K, shared with every
+    other installed skill
+    (https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short).
+    7,500 leaves room for per-entry formatting. A skill marked
+    ``disable-model-invocation: true`` is not listed and is excluded.
     """
     total = 0
     for path in sorted((_DIST_ROOT / "skills").glob("*/SKILL.md")):
