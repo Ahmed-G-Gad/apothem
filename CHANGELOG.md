@@ -43,6 +43,18 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Changed
 
+- **Apothem's skills fit in Claude Code's skill list again.** Claude Code gives
+  every skill description a shared budget of about 1% of the context window.
+  Apothem's 54 skills used about 13,500 characters, over that budget, so most
+  of their descriptions were dropped and Claude could not pick those skills
+  from a request. Each description now says what the skill does and when to
+  use it in about 120 characters, 6,943 in all. The notes on which other skill
+  to use instead moved into each skill's body. The `plan-review` command is
+  shorter too: its rules and output come first, and the per-pass detail is in
+  a linked reference file, so the rules survive when Claude Code compacts the
+  conversation. Long reference files in the skills now open with a contents
+  list.
+
 - **A session no longer reads two rule files before its first task.** Eval
   traces showed sessions spending their first turns reading `session-closure`
   (6 KB) and the pre-emission gate (8 KB) in full before any work. The
@@ -218,6 +230,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   its `repository.release` block.
 
 ### Fixed
+
+- **A failing Stop hook no longer keeps the session going.** When an Apothem
+  hook failed on Stop, its error note went out as context that Claude Code
+  answers with another turn. It is now a plain message. The asynchronous
+  activity hook no longer sets a timeout that Claude Code ignores, in the
+  plugin and in the engine install. Skill pages that cited rule sections that
+  do not exist, or a registry that `CLAUDE.md` does not hold, now cite the
+  right place.
 
 - **The docs match the code again.** About a hundred statements in the README,
   the docs site, the folder READMEs, the root files and the GitHub templates had
