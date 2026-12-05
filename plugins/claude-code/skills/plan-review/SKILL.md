@@ -76,83 +76,6 @@ An explicit `--override` flag bypasses this gate. When `--override` is used, the
 
 ---
 
-## Workflow
-
-### Step 1: Load Plan Suite
-
-> Moved to `references/step-01-load-plan-suite.md`. MUST read it in full before executing this step.
-
-### Step 2: Prose Fidelity Audit (CM-11A)
-
-> Moved to `references/step-02-prose-fidelity-audit.md`. MUST read it in full before executing this step.
-
-### Step 2.7: Pre-Flight Canonical-Audit Dimensions
-
-> Moved to `references/step-03-pre-flight-canonical-audit-dimensions.md`. MUST read it in full before executing this step.
-
-### Step 3: Internal Consistency Audit (CM-11B)
-
-> Moved to `references/step-04-internal-consistency-audit.md`. MUST read it in full before executing this step.
-
-### Step 4: Gap and Quality Analysis
-
-> Moved to `references/step-05-gap-and-quality-analysis.md`. MUST read it in full before executing this step.
-
-### Step 5: Risk Assessment
-
-> Moved to `references/step-06-risk-assessment.md`. MUST read it in full before executing this step.
-
-### Step 6: Synthesis
-
-> Moved to `references/step-07-synthesis.md`. MUST read it in full before executing this step.
-
-### Step 7: User Clarification Batches
-
-Present each finding with:
-
-- The evidence (exact quote and location)
-- The impact (what goes wrong if unaddressed)
-- The recommended fix (specific, actionable)
-- The remediation class (mechanical / judgment / defer / waive)
-- Alternative fixes if applicable (with trade-off analysis)
-
-Batch thematically — group related findings so the user can see patterns and make coherent decisions. Collect the user's disposition on each finding (accept fix / reject / alternative / defer) via the structured-inquiry channel — one invocation per thematic batch, up to 4 findings per invocation per the tool schema; the implicit Other option accepts free-text rationale when the user declines a canned disposition. Document ALL responses in PLAN-NOTES.md immediately.
-
-### Step 8: Propose Revisions
-
-Document all proposed revisions in PLAN-NOTES.md. Organize by severity (Critical first, then Important, then Advisory). For each revision:
-
-- State what changes and where
-- State why it fixes the finding
-- State the blast radius (what other files / elements the change affects)
-- State which finding status will change after application
-
-Identify the single most impactful revision — the one change that fixes the most findings or addresses the deepest structural issue. Apply the **Obvious Purge** (Filter 1): the obvious revision addresses the symptom; find the one that addresses the root structural issue.
-
-### Step 9: STOP — Wait for Approval
-
-> Moved to `references/step-10-stop-wait-for-approval.md`. MUST read it in full before executing this step.
-
-### Step 10: Apply Revisions
-
-> Moved to `references/step-11-apply-revisions.md`. MUST read it in full before executing this step.
-
-### Step 11: Final Verification
-
-> Moved to `references/step-12-final-verification.md`. MUST read it in full before executing this step.
-
-### Step 11.5: End-of-Command Synthesis
-
-> Moved to `references/step-13-end-of-command-synthesis.md`. MUST read it in full before executing this step.
-
-### Step 12: Create or Evolve Artifacts and Handoff
-
-Per CLAUDE.md Section 7.6 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
-
-**Pipeline Handoff (CM-20):** recommend `/plan-execute` Phase 01. Present scorecard grades as evidence of plan readiness.
-
----
-
 ## Critical Rules
 
 - **NEVER apply revisions** without user approval (Step 9).
@@ -206,6 +129,27 @@ All template and config mandates are in effect (CM-13 and CM-16 not applicable �
 - Skills created or evolved (if applicable)
 - If `--dry-run`: scorecards and findings registry only (no revisions)
 - If `--focus` narrowed scope: explicit declaration of which dimensions were audited and which remain for a future full review
+
+---
+
+## Workflow
+
+Run the passes in order. Each pass's detail lives in `skills/plan-suite/plan-review-workflow.md`: read the named section of that file before doing the pass. If unsure, read the whole reference before the first pass.
+
+1. Load the suite and build the Pre-Audit Baseline: read § Step 1: Load Plan Suite.
+2. Audit prose fidelity against the original spec: read § Step 2: Prose Fidelity Audit (CM-11A).
+3. Run the pre-flight canonical-audit dimensions: read § Step 2.7: Pre-Flight Canonical-Audit Dimensions.
+4. Audit internal consistency: read § Step 3: Internal Consistency Audit (CM-11B).
+5. Analyze gaps and quality: read § Step 4: Gap and Quality Analysis.
+6. Assess risk: read § Step 5: Risk Assessment.
+7. Synthesize the findings registry and scorecards: read § Step 6: Synthesis.
+8. Batch the clarification inquiries: read § Step 7: User Clarification Batches.
+9. Propose revisions: read § Step 8: Propose Revisions.
+10. Stop and wait for approval: read § Step 9: STOP — Wait for Approval.
+11. Apply the approved revisions: read § Step 10: Apply Revisions.
+12. Verify the revised suite: read § Step 11: Final Verification.
+13. Run the end-of-command synthesis: read § Step 11.5: End-of-Command Synthesis.
+14. Evolve artifacts and hand off: read § Step 12: Create or Evolve Artifacts and Handoff.
 
 ---
 

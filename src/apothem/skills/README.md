@@ -54,7 +54,7 @@ selectively.
 
 - **One folder per skill**, named in kebab-case, under `skills/`.
 - **Entry point is always `SKILL.md`** with YAML frontmatter validated against [`../schemas/skill.schema.json`](../schemas/skill.schema.json). Required frontmatter fields (per `skill.schema.json`): `name`, `version`, `updated`, `description` (the detection signal), `archetype` (the skill's shape class, e.g. `audit-template`, `workflow-template`), `userInvocable` (the Claude Code emission spells it `user-invocable`; the schema requires exactly one of the two spellings), `disable-model-invocation`, and `allowed-tools`; the optional `argument-hint` field may also appear.
-- **Supporting files** live alongside `SKILL.md` in the same folder. The `plan-suite/` skill ships `master-template.md` — the canonical plan-suite template the `/plan` pipeline stages consume.
+- **Supporting files** live alongside `SKILL.md` in the same folder. The `plan-suite/` skill ships `master-template.md` — the canonical plan-suite template the `/plan` pipeline stages consume — and `plan-review-workflow.md`, the `/plan-review` per-pass reference.
 - Every file carries the canonical single-line SPDX license header.
 
 ## Folder contents
@@ -66,6 +66,7 @@ selectively.
 | `ecosystem-audit/references/audit-fortress.md` | The Audit-Fortress Phase Skeleton (canonical flowchart + per-command parameter table) the eleven audit-fortress commands cite. |
 | `plan-suite/SKILL.md` | The plan-suite skill's entry point. |
 | `plan-suite/master-template.md` | The canonical Master Plan Suite template resolved by `/plan-spec`, `/plan-generate`, `/plan-review`, `/plan-audit`, `/plan-design`, `/plan-execute`, `/plan-status`, `/plan-amend`, and the `/plan` orchestrator that runs them. |
+| `plan-suite/plan-review-workflow.md` | The per-pass workflow detail (Steps 1 to 12) of `/plan-review`, read section by section by that command. |
 | `research-suite/SKILL.md` | The research-suite skill's concise entry-point router. |
 | `research-suite/research-template.md` | The canonical Research Suite template resolved by the `/research-<stage>` commands. |
 | `research-suite/references/directory-structure.md` | The research-suite directory-structure map (progressively disclosed by the router). |
