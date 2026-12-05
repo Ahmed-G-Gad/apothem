@@ -54,8 +54,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 - **A session no longer reads two rule files before its first task.** Eval
   traces showed sessions spending their first turns reading `session-closure`
-  (6 KB) and the pre-emission gate (8 KB) in full, then running out of turns
-  before handing work to a subagent. The plugin's session-start pointer now
+  (6 KB) and the pre-emission gate (8 KB) in full before any work. The
+  plugin's session-start pointer now
   says to read `session-closure` when the session closes, and the
   session-start conformity message says to read the pre-emission gate before
   you write an artifact yourself, not before you hand a task to a subagent.
