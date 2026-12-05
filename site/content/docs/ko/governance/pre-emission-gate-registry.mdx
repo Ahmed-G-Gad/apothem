@@ -2,13 +2,13 @@
 title: "사전 방출 게이트 레지스트리 — 필수 열다섯 항목 검사"
 description: "의미 있는 범위를 방출하기 전에 실행하는 필수 열다섯 막대 적합성 검사입니다. 실패 조치 매핑과 게이트 결과 스키마를 포함합니다."
 machineTranslated: true
-sourceHash: "69b0b6994504621b"
+sourceHash: "a481dacc5ea669f1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **열다섯 막대 사전 방출 게이트의 정규 레지스트리.** 이 문서는 열다섯 막대 게이트 표 전체와 게이트 결과 스키마 YAML 블록을 담습니다. 실질적인 표와 스키마는 여기에 있으며, `src/apothem/rules/pre-emission-gate.md`에 의해 운용됩니다.
 
-의미 있는 범위의 아티팩트를 방출하기 전에(`site/content/docs/governance/outward-conformity-registry.mdx` §1의 사소함과 비사소함 임계값에 따라) 열다섯 막대 사전 방출 게이트를 실행합니다. 가능한 곳에서는 PreToolUse 훅으로 기계화합니다(`src/apothem/conformity/gate.py`가 조율하는 `src/apothem/conformity/*-grep.py`의 기계적 grep). 기계화가 불가능한 곳에서는 추론으로 검토합니다. **막대 하나라도 실패하면 방출이 차단됩니다. 모든 막대가 통과할 때까지 수정하고, 게이트 결과를 기록한 채로 방출합니다.**
+의미 있는 범위의 아티팩트를 방출하기 전에(`site/content/docs/governance/outward-conformity-registry.mdx` §1의 사소함과 비사소함 임계값에 따라) 열다섯 막대 사전 방출 게이트를 실행합니다. 가능한 곳에서는 PreToolUse 훅으로 기계화합니다(`src/apothem/conformity/gate.py`가 조율하는 `src/apothem/conformity/*_grep.py`의 기계적 grep). 기계화가 불가능한 곳에서는 추론으로 검토합니다. **막대 하나라도 실패하면 방출이 차단됩니다. 모든 막대가 통과할 때까지 수정하고, 게이트 결과를 기록한 채로 방출합니다.**
 
 | # | 막대 | 검사 종류 | 실패 → 조치 |
 | - | --- | ---------- | ---------------- |

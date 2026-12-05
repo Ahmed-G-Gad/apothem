@@ -2,7 +2,7 @@
 title: "钩子"
 description: "在 SessionStart、PreToolUse、PostToolUse 和 Stop 上触发的工具事件处理器，加载用于强制执行 git 隔离和计划纪律的消息上下文，并具有经过测试的运行时契约和按用户划分的状态。"
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -14,7 +14,7 @@ sourceHash: "3d08c7b15b66ec65"
 | PreCompact | 30 秒 | 在压缩之前验证状态已外部化（Codex、Qwen Code；不在 Claude Code 上注册） |
 | PostCompact | 30 秒 | 在压缩之后恢复工作状态（Codex、Qwen Code；不在 Claude Code 上注册） |
 | Stop | 60 秒 | 会话结束协议，需主动选择启用；关闭时，插件的钩子不启动 Python 即可应答，引擎安装的调度器不加载处理程序即可应答 |
-| PostToolUse | 10 秒 | 上下文大小建议：在第一个标记处保存状态，在第二个标记处告知操作者会话已经很长；每个压缩周期最多两次；在 Claude Code 上于后台运行 |
+| PostToolUse | 10 秒（在 Claude Code 上无超时，钩子在后台运行） | 上下文大小建议：在第一个标记处保存状态，在第二个标记处告知操作者会话已经很长；每个压缩周期最多两次；在 Claude Code 上于后台运行 |
 | PreToolUse（shell：Bash、PowerShell、`run_shell_command`） | 10 秒 | Git 工件隔离、计划本地性、动态求值防护 |
 | PreToolUse（Write/Edit/NotebookEdit/apply_patch） | 10 秒 | 计划引用隔离、署名头、计划本地性、依赖防护与动态求值防护 |
 | PreToolUse（AskUserQuestion） | 10 秒 | `(Recommended)` 标记的格式正确性 |

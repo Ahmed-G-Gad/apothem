@@ -2,13 +2,13 @@
 title: "预发布闸门登记册——必填十五项检查"
 description: "强制性十五关卡合规检查，于发出具有实质范围的工件之前运行，附带失败与行动的映射以及闸门结果模式。"
 machineTranslated: true
-sourceHash: "69b0b6994504621b"
+sourceHash: "a481dacc5ea669f1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **十五关卡预发布闸门的规范登记册。** 本文档承载完整的十五关卡闸门表格与闸门结果模式 YAML 块；实质性的表格与模式存放于此，并由 `src/apothem/rules/pre-emission-gate.md` 操作化。
 
-在发出任何有实质范围的工件之前（依据 `site/content/docs/governance/outward-conformity-registry.mdx` §1 中琐碎与非琐碎的阈值），运行十五关卡预发布闸门。可能时通过 PreToolUse 钩子实现机械化（由 `src/apothem/conformity/gate.py` 编排的、位于 `src/apothem/conformity/*-grep.py` 的机械 grep）；无法机械化之处则通过推理完成。**任一关卡失败即阻止发出；修订直至每道关卡都通过；发出时记录闸门结果。**
+在发出任何有实质范围的工件之前（依据 `site/content/docs/governance/outward-conformity-registry.mdx` §1 中琐碎与非琐碎的阈值），运行十五关卡预发布闸门。可能时通过 PreToolUse 钩子实现机械化（由 `src/apothem/conformity/gate.py` 编排的、位于 `src/apothem/conformity/*_grep.py` 的机械 grep）；无法机械化之处则通过推理完成。**任一关卡失败即阻止发出；修订直至每道关卡都通过；发出时记录闸门结果。**
 
 | # | 关卡 | 检查种类 | 失败 → 行动 |
 | - | --- | ---------- | ---------------- |

@@ -186,14 +186,14 @@ página generada a partir de la misma definición.
 | [/code-review](/docs/pipeline/code-review) | Reviews source files one by one for readability, naming, idioms; not a diff or pull request. |
 | [/dependency-audit](/docs/pipeline/dependency-audit) | Audits dependencies for known vulnerabilities, license conflicts and loose pins. |
 | [/docs-review](/docs/pipeline/docs-review) | Reviews doc pages for clarity, broken links and API coverage. |
-| [/perf-audit](/docs/pipeline/perf-audit) | Audits an Apothem checkout's performance budgets with its benchmark drivers. |
-| [/security-audit](/docs/pipeline/security-audit) | Audits a repo for secrets, injection and unsafe code. |
+| [/perf-audit](/docs/pipeline/perf-audit) | Audits an Apothem checkout's performance budgets with its benchmarks. |
+| [/security-audit](/docs/pipeline/security-audit) | Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. |
 | [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Audits a release pipeline: provenance, signing, SBOM, pinned actions. |
 | [/threat-model-audit](/docs/pipeline/threat-model-audit) | Threat-models a repo with STRIDE and trust boundaries. |
 | [/ux-review](/docs/pipeline/ux-review) | Reviews a repo's developer experience as a first-time user: CLI, errors, install, docs. |
 | [/fortress](/docs/pipeline/fortress) | Hardens a repository end to end: audit sweep, finding checks, fixes through surgical-guard, secret-rotation and vuln-triage, re-audit within --max-rounds, then … |
 | [/elevate](/docs/pipeline/elevate) | Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and … |
-| [/eval](/docs/pipeline/eval) | Runs an eval campaign scoring a model or prompt over a dataset, with regressions. |
+| [/eval](/docs/pipeline/eval) | Runs an eval campaign over a dataset and flags regressions against a baseline. |
 | [/freshify](/docs/pipeline/freshify) | Makes a repository fresh and release-clean: purges caches and stale artifacts, removes legacy narrative, normalizes names, keeps a current-version-only … |
 | [/github-deploy-fresh](/docs/pipeline/github-deploy-fresh) | Gives a GitHub repository one clean first release on origin/main: a single v0.1.0 commit, green workflows, a first-version changelog, no leftover runs, … |
 | [/github-deploy-next](/docs/pipeline/github-deploy-next) | Runs the next release cycle on GitHub: merges ready pull requests, closes addressed issues, derives the SemVer bump, rolls the changelog, publishes a signed … |

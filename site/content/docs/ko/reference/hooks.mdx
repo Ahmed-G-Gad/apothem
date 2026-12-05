@@ -2,7 +2,7 @@
 title: "훅"
 description: "SessionStart, PreToolUse, PostToolUse, Stop에서 발화하는 도구 이벤트 핸들러로, git 격리와 플랜 규율을 강제하는 메시지 컨텍스트를 로드하며 테스트된 런타임 계약과 사용자별 상태를 갖춥니다."
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -22,7 +22,7 @@ Local) `.devin/config.local.json` 훅 키(SessionStart와 PostToolUse만), Curso
 | PreCompact | 30초 | 압축 전에 상태가 외부화되었는지 검증(Codex, Qwen Code. Claude Code에는 등록되지 않음) |
 | PostCompact | 30초 | 압축 후 작업 상태 복원(Codex, Qwen Code. Claude Code에는 등록되지 않음) |
 | Stop | 60초 | 세션 종료 프로토콜, 옵트인; 꺼져 있는 동안 플러그인의 훅은 Python을 시작하지 않고, 엔진 설치의 디스패처는 핸들러를 불러오지 않고 응답 |
-| PostToolUse | 10초 | 컨텍스트 크기 권고: 첫 번째 지점에서 상태를 저장하고, 두 번째 지점에서 운영자에게 세션이 길다고 알림. 압축 주기당 최대 두 번. Claude Code에서는 백그라운드로 실행 |
+| PostToolUse | 10초 (Claude Code에서는 없음. 훅이 백그라운드로 실행됨) | 컨텍스트 크기 권고: 첫 번째 지점에서 상태를 저장하고, 두 번째 지점에서 운영자에게 세션이 길다고 알림. 압축 주기당 최대 두 번. Claude Code에서는 백그라운드로 실행 |
 | PreToolUse (셸: Bash, PowerShell, `run_shell_command`) | 10초 | git 아티팩트 격리, 플랜 로컬리티, 동적 평가 가드 |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10초 | 플랜 참조 격리, 작성자 헤더, 플랜 로컬리티, 종속성 및 동적 평가 가드 |
 | PreToolUse (AskUserQuestion) | 10초 | `(Recommended)` 마커의 형식 정합성 |

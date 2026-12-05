@@ -2,7 +2,7 @@
 title: "フック"
 description: "SessionStart、PreToolUse、PostToolUse、Stop で発火するツールイベントハンドラー。git の隔離とプラン規律を強制するメッセージコンテキストを読み込み、テスト済みのランタイム契約とユーザーごとの状態を備えます。"
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -23,7 +23,7 @@ postToolUse のみ）、Windsurf（Devin Local）の `.devin/config.local.json` 
 | PreCompact | 30 秒 | 圧縮の前に状態が外部化されていることを検証する（Codex、Qwen Code。Claude Code には登録されない） |
 | PostCompact | 30 秒 | 圧縮の後に作業状態を復元する（Codex、Qwen Code。Claude Code には登録されない） |
 | Stop | 60 秒 | セッション終了プロトコル、オプトイン。オフの間、プラグインのフックは Python を起動せずに、エンジンインストールのディスパッチャーはハンドラーを読み込まずに応答します |
-| PostToolUse | 10 秒 | コンテキストサイズのアドバイザリー: 最初の目安で状態を保存し、2 番目の目安ではセッションが長くなっていることがオペレーターに伝えられる。圧縮サイクルごとに最大 2 回。Claude Code ではバックグラウンドで実行される |
+| PostToolUse | 10 秒 (Claude Code ではなし。フックはバックグラウンドで実行される) | コンテキストサイズのアドバイザリー: 最初の目安で状態を保存し、2 番目の目安ではセッションが長くなっていることがオペレーターに伝えられる。圧縮サイクルごとに最大 2 回。Claude Code ではバックグラウンドで実行される |
 | PreToolUse（シェル: Bash、PowerShell、`run_shell_command`） | 10 秒 | git 成果物の隔離、プランの局所性、動的評価ガード |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 秒 | プラン参照の隔離、著作者ヘッダー、プランの局所性、依存関係ガードと動的評価ガード |
 | PreToolUse (AskUserQuestion) | 10 秒 | `(Recommended)` マーカーの整形式性 |

@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Gestionnaires d'événements d'outils qui se déclenchent sur SessionStart, PreToolUse, PostToolUse et Stop, et chargent des contextes de message imposant l'isolation de git et la discipline des plans, avec un contrat d'exécution testé et un état par utilisateur."
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -25,7 +25,7 @@ PostToolUse uniquement) et dans le fichier de hooks de projet
 | PreCompact | 30 secondes | Vérifier que l'état est externalisé avant la compaction (Codex, Qwen Code ; non enregistré sur Claude Code) |
 | PostCompact | 30 secondes | Restaurer l'état de travail après la compaction (Codex, Qwen Code ; non enregistré sur Claude Code) |
 | Stop | 60 secondes | Protocole de fin de session, activé sur demande ; tant qu'il est désactivé, le hook du plugin répond sans démarrer Python et le répartiteur de l'installation du moteur répond sans charger le gestionnaire |
-| PostToolUse | 10 secondes | Avis sur la taille du contexte : sauvegarder l'état au premier seuil, et au second l'opérateur est averti que la session est longue ; au plus deux fois par cycle de compaction ; s'exécute en arrière-plan sur Claude Code |
+| PostToolUse | 10 secondes (aucun sur Claude Code, où le hook s'exécute en arrière-plan) | Avis sur la taille du contexte : sauvegarder l'état au premier seuil, et au second l'opérateur est averti que la session est longue ; au plus deux fois par cycle de compaction ; s'exécute en arrière-plan sur Claude Code |
 | PreToolUse (shell : Bash, PowerShell, `run_shell_command`) | 10 secondes | Isolation des artefacts git, localité des plans, garde contre l'évaluation dynamique |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 secondes | Isolation des références aux plans, en-tête de paternité, localité des plans, gardes de dépendances et d'évaluation dynamique |
 | PreToolUse (AskUserQuestion) | 10 secondes | Bonne formation du marqueur `(Recommended)` |

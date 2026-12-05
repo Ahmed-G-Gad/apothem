@@ -2,13 +2,13 @@
 title: "Registri Gerbang Pra-Emisi — Pemeriksaan Wajib Lima Belas Bilah"
 description: "Pemeriksaan konformitas lima-belas-bar yang wajib, dijalankan sebelum emisi berlingkup berarti, dengan pemetaan aksi-saat-gagal dan skema hasil gerbang."
 machineTranslated: true
-sourceHash: "69b0b6994504621b"
+sourceHash: "a481dacc5ea669f1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **Registri kanonis gerbang pra-emisi lima-belas-bar.** Dokumen ini memuat tabel gerbang lima-belas-bar lengkap dan blok YAML skema hasil gerbang; tabel dan skema substantif berada di sini, dioperasionalkan oleh `src/apothem/rules/pre-emission-gate.md`.
 
-Sebelum emisi artefak berlingkup berarti apa pun (sesuai ambang sepele-vs-tak-sepele di `site/content/docs/governance/outward-conformity-registry.mdx` §1), jalankan gerbang pra-emisi lima-belas-bar. Mekanisasi melalui hook PreToolUse jika memungkinkan (grep mekanis di `src/apothem/conformity/*-grep.py` yang diorkestrasi oleh `src/apothem/conformity/gate.py`); bernalar di tempat mekanisasi tidak mungkin. **Kegagalan satu bar mana pun memblokir emisi; revisi hingga setiap bar lulus; emisikan dengan hasil gerbang tercatat.**
+Sebelum emisi artefak berlingkup berarti apa pun (sesuai ambang sepele-vs-tak-sepele di `site/content/docs/governance/outward-conformity-registry.mdx` §1), jalankan gerbang pra-emisi lima-belas-bar. Mekanisasi melalui hook PreToolUse jika memungkinkan (grep mekanis di `src/apothem/conformity/*_grep.py` yang diorkestrasi oleh `src/apothem/conformity/gate.py`); bernalar di tempat mekanisasi tidak mungkin. **Kegagalan satu bar mana pun memblokir emisi; revisi hingga setiap bar lulus; emisikan dengan hasil gerbang tercatat.**
 
 | # | Bar | Jenis pemeriksaan | Gagal → aksi |
 | - | --- | ---------- | ---------------- |

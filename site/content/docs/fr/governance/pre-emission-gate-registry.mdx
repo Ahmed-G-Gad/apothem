@@ -2,13 +2,13 @@
 title: "Registre du portail de pré-émission — Vérification obligatoire à quinze barres"
 description: "Vérification de conformité obligatoire à quinze barres, exécutée avant l'émission de portée significative, avec les correspondances action-en-cas-d'échec et le schéma du résultat du portail."
 machineTranslated: true
-sourceHash: "69b0b6994504621b"
+sourceHash: "a481dacc5ea669f1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **Registre canonique du portail de pré-émission à quinze barres.** Ce document porte le tableau complet à quinze barres du portail et le bloc YAML du schéma du résultat du portail ; le tableau substantiel et le schéma vivent ici, opérationnalisés par `src/apothem/rules/pre-emission-gate.md`.
 
-Avant toute émission d'artefact de portée significative (selon le seuil trivial / non trivial défini dans `site/content/docs/governance/outward-conformity-registry.mdx` §1), exécute le portail de pré-émission à quinze barres. Mécanise via les hooks PreToolUse lorsque c'est possible (les greps mécaniques dans `src/apothem/conformity/*-grep.py`, orchestrés par `src/apothem/conformity/gate.py`) ; raisonne là où la mécanisation est impossible. **L'échec d'une seule barre bloque l'émission ; révise jusqu'à ce que chaque barre passe ; émets avec le résultat du portail consigné.**
+Avant toute émission d'artefact de portée significative (selon le seuil trivial / non trivial défini dans `site/content/docs/governance/outward-conformity-registry.mdx` §1), exécute le portail de pré-émission à quinze barres. Mécanise via les hooks PreToolUse lorsque c'est possible (les greps mécaniques dans `src/apothem/conformity/*_grep.py`, orchestrés par `src/apothem/conformity/gate.py`) ; raisonne là où la mécanisation est impossible. **L'échec d'une seule barre bloque l'émission ; révise jusqu'à ce que chaque barre passe ; émets avec le résultat du portail consigné.**
 
 | # | Barre | Type de vérification | Échec → action |
 | - | --- | ---------- | ---------------- |
