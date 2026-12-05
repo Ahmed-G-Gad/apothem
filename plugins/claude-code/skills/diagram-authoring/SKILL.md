@@ -1,6 +1,6 @@
 ---
 name: "diagram-authoring"
-description: "Draws and renders diagrams and charts to SVG, PNG or PDF. Use for 'draw a diagram'. Not research-theory or ui-design."
+description: "Draws and renders diagrams and charts to SVG, PNG or PDF. Use for 'draw a diagram' or 'render this Mermaid'. Research models: research-theory; UI: ui-design."
 user-invocable: true
 argument-hint: "[diagram subject] [--notation auto|declarative|data-driven] [--format svg|png|pdf]"
 disable-model-invocation: false

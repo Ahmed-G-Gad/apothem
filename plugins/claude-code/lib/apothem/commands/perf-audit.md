@@ -2,7 +2,7 @@
 name: "perf-audit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Audits an Apothem checkout's performance budgets with its benchmark drivers. Not for profiling an application's own code."
+description: "Audits an Apothem checkout's performance budgets with its benchmarks. Use for 'audit Apothem performance budgets'. Not for profiling an application's own code."
 argument-hint: "[path/to/repo/] [--focus CLASS] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

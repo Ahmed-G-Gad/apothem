@@ -1,6 +1,6 @@
 ---
 name: "research"
-description: "Runs the research pipeline from question to peer-reviewed paper. Use for 'take this question all the way to a paper'."
+description: "Runs the research pipeline from question to peer-reviewed paper. Use for 'take this question all the way to a paper'. Reports: multi-source-research."
 argument-hint: "[<<question>> | suite path] [--autonomous] [--max-rounds N] [--quick] [--verify-panel N] [--from ideate|spec|theory|sources|synthesis|proposal|design|experiment|analysis|paper|review|publish|disseminate]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

@@ -1,6 +1,6 @@
 ---
 name: "ui-design"
-description: "Designs, redesigns or audits a user interface to a quality floor. Use for 'design a landing page' or 'redesign this page'."
+description: "Designs, redesigns or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic."
 user-invocable: true
 argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--custom] [--fast] [--verbatim]"
 disable-model-invocation: false
