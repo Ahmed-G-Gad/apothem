@@ -944,9 +944,8 @@ such as `README.md`, a Python file, `CLAUDE.md` and a documentation page, the
 bytes of the path-filtered rules each read loads and the ceiling that read is
 held to. Pointed at the shipped rules directory, the check fails when any read
 loads more than its ceiling. Ordinary files share one ceiling
-(`path-loaded-ceiling-bytes`). Reads of `CLAUDE.md`, `AGENTS.md` and
-`.github/copilot-instructions.md` have a lower
-ceiling, since only the rules for instruction files load on them, and
+(`path-loaded-ceiling-bytes`). Reads of `CLAUDE.md`, `AGENTS.md` and the instruction file under `.github/`
+have a lower ceiling, since only the rules for instruction files load on them, and
 documentation pages a higher one. Each ceiling sits about 5% above what that
 kind of read loads today.
 

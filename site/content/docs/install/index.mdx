@@ -81,9 +81,9 @@ for how the commands are split, and [Slash commands](/docs/reference/commands)
 for the full command catalog.
 
 **Verify:** run `/plugin` inside Claude Code and confirm **apothem** is listed
-as installed. The terminal command `apothem verify --harness claude-code`
-checks only the files the engine install writes under `~/.claude/`, so it
-reports a failure when you installed only the plugin.
+as installed. The engine's own `verify` command checks only the files the
+engine install writes under `~/.claude/`, so it reports a failure when you
+installed only the plugin.
 
 ## 2. npm shim (`npx`)
 
@@ -532,8 +532,8 @@ a workspace cannot change it, and the extension runs only in a trusted
 workspace.
 
 **Verify:** run the **Apothem: Verify** command from the editor's command
-palette, or from a terminal in the workspace folder (use `cursor` or
-`windsurf` in place of `github-copilot` in those editors):
+palette, or from a terminal in the workspace folder. In another editor, put
+that editor's harness name, from its harness page, after `--harness`:
 
 ```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
