@@ -2,7 +2,7 @@
 title: "Árvore de hierarquia de diretórios"
 description: "Mapa visual da estrutura da árvore de fontes do Apothem mostrando os artefatos de configuração do ecossistema, os níveis de runtime e a localização de regras, comandos, habilidades, trabalhadores delegados, hooks e arquivos de apoio."
 machineTranslated: true
-sourceHash: "0bfa8cbdf6450695"
+sourceHash: "845fc88a31063c08"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -10,9 +10,10 @@ sourceHash: "0bfa8cbdf6450695"
 grafo Mermaid.** Cada adaptador per-harness sob
 `src/apothem/harnesses/<harness>/` projeta esta árvore no diretório de
 configuração nativo do harness (por exemplo, `~/.claude/` para Claude Code).
-Cada classe de artefato que o Apothem distribui (regras, comandos, habilidades, trabalhadores delegados, hooks e seus arquivos de suporte) tem aqui o seu lar.
-Os diretórios de estado de runtime (locais da máquina, em gitignore) são
-incluídos para orientação, mas nunca contêm artefatos de configuração do
+As principais classes de artefato que o Apothem distribui (regras, comandos,
+habilidades, trabalhadores delegados, hooks e arquivos de apoio) têm aqui o
+seu lar. Os diretórios de estado de runtime (locais da máquina, em gitignore)
+são incluídos para orientação, mas nunca contêm artefatos de configuração do
 ecossistema.
 
 ## Disposição
@@ -60,7 +61,7 @@ graph TD
 
 ## Referências cruzadas autoritativas
 
-- `CLAUDE.md` Source Layout — a tabela completa de diretórios de código-fonte.
-- O `README.md` de cada pasta em `src/apothem/` — o que essa pasta contém e como seus arquivos são registrados.
+- `CLAUDE.md` Source Layout — a lista completa de diretórios de código-fonte.
+- O `README.md` de cada pasta de primeiro nível em `src/apothem/` (exceto `_vendor/`) — o que essa pasta contém e, para as pastas de conteúdo distribuído, como seus arquivos são registrados.
 - `site/content/docs/architecture/source-layout.mdx` — resumo narrativo de diretórios.
 - `README.md` Quick Start — visão geral voltada ao operador.

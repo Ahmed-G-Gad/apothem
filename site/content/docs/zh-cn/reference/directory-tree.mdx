@@ -2,14 +2,15 @@
 title: "目录层级树"
 description: "Apothem 源代码树结构的可视化映射，展示生态系统配置制品、运行时层级，以及规则、命令、技能、委派工作者、钩子和支持文件的位置。"
 machineTranslated: true
-sourceHash: "0bfa8cbdf6450695"
+sourceHash: "845fc88a31063c08"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 **以 Mermaid 图渲染的 Apothem 源代码树的规范结构映射。**
 `src/apothem/harnesses/<harness>/` 下的每个逐工具适配器都会将此树
 投射到该工具的原生配置目录中（例如 Claude Code 对应 `~/.claude/`）。
-Apothem 提供的每个制品类（规则、命令、技能、委派工作者、钩子及其支持文件）在此处都有其归属。
+Apothem 提供的主要制品类（规则、命令、技能、委派工作者、钩子和支持文件）
+在此处都有其归属。
 运行时状态目录（机器本地、已 gitignore）出于定位目的而包含在内，
 但绝不容纳生态系统配置制品。
 
@@ -55,7 +56,7 @@ graph TD
 
 ## 权威交叉引用
 
-- `CLAUDE.md` Source Layout——完整的源代码目录表。
-- `src/apothem/` 下每个文件夹中的 `README.md`——说明该文件夹包含的内容及其文件的注册方式。
+- `CLAUDE.md` Source Layout——完整的源代码目录清单。
+- `src/apothem/` 下每个顶层文件夹（`_vendor/` 除外）中的 `README.md`——说明该文件夹包含的内容，对于随附发布的内容文件夹，还说明其文件的注册方式。
 - `site/content/docs/architecture/source-layout.mdx`——叙述式目录摘要。
 - `README.md` Quick Start——面向操作者的概览。

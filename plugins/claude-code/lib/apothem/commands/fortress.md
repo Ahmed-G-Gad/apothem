@@ -31,7 +31,7 @@ Execute `/fortress` in six phases (see §Workflow): **Frame** the hardening miss
 
 The deep workflow procedure lives in the `workflow` skill (`skills/workflow/SKILL.md`); the detect logic is the first-class `/audit` and its eleven dimensions; the remediation logic is the `surgical-guard`, `secret-rotation`, and `vuln-triage` skills plus the scoped `/elevate` route; the gate is `/release-readiness`. This command orchestrates them and authors no hardening logic of its own.
 
-**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). Governance scales with seriousness per the Seriousness Scaling section of `rules/operational-mandates.md`; creative architecture (`rules/cognitive-identity.md`, CM-21) is active throughout.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). Governance scales with seriousness per each rule's scaling table; creative architecture (`rules/cognitive-identity.md`, CM-21) is active throughout.
 
 ---
 

@@ -247,10 +247,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   that event, so the failure no longer uses a shape the event rejects.
   The plugin's asynchronous activity hook no longer sets a timeout that Claude
   Code ignores; the engine install keeps it for tools that import Claude Code's
-  settings and run the hook synchronously. Skill, command, template and rule
-  pages, and the directory-tree reference page, that cited rule sections that
-  do not exist or sections of `CLAUDE.md` it does not have now cite the file
-  that holds the text.
+  settings and run the hook synchronously.
+
+- **Stale references point to real files.** Skill, command, template and rule
+  pages, and six reference pages on the docs site, cited rule sections that do
+  not exist, or sent readers to `CLAUDE.md` for a section, registry or template
+  path it does not hold. Each now names the file or heading that holds the
+  text.
 
 - **The docs match the code again.** About a hundred statements in the README,
   the docs site, the folder READMEs, the root files and the GitHub templates had

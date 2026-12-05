@@ -2,17 +2,18 @@
 title: "Pohon Hierarki Direktori"
 description: "Peta visual struktur pohon sumber Apothem yang menampilkan artefak konfigurasi ekosistem, tingkatan runtime, serta lokasi aturan, perintah, keterampilan, pekerja terdelegasi, hook, dan berkas pendukung."
 machineTranslated: true
-sourceHash: "0bfa8cbdf6450695"
+sourceHash: "845fc88a31063c08"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 **Peta struktural kanonik dari pohon sumber Apothem yang dirender sebagai
 graf Mermaid.** Setiap adaptor per-harness di bawah
 `src/apothem/harnesses/<harness>/` memproyeksikan pohon ini ke dalam direktori
-konfigurasi native milik harness (mis. `~/.claude/` untuk Claude Code). Setiap
-kelas artefak yang dikirimkan Apothem (aturan, perintah, keterampilan, pekerja terdelegasi, hook beserta berkas pendukungnya) memiliki tempatnya di
-sini. Direktori state runtime (lokal-mesin, di-gitignore) disertakan untuk
-orientasi tetapi tidak pernah berisi artefak konfigurasi ekosistem.
+konfigurasi native milik harness (mis. `~/.claude/` untuk Claude Code). Kelas
+artefak utama yang dikirimkan Apothem (aturan, perintah, keterampilan, pekerja
+terdelegasi, hook, dan berkas pendukung) memiliki tempatnya di sini. Direktori
+state runtime (lokal-mesin, di-gitignore) disertakan untuk orientasi tetapi
+tidak pernah berisi artefak konfigurasi ekosistem.
 
 ## Tata Letak
 
@@ -59,7 +60,7 @@ graph TD
 
 ## Referensi Silang Otoritatif
 
-- `CLAUDE.md` Source Layout — tabel direktori sumber lengkap.
-- `README.md` di setiap direktori di bawah `src/apothem/` — apa isi direktori tersebut dan bagaimana berkas-berkasnya didaftarkan.
+- `CLAUDE.md` Source Layout — daftar direktori sumber lengkap.
+- `README.md` di setiap folder tingkat atas di bawah `src/apothem/` (kecuali `_vendor/`) — apa isi folder tersebut dan, untuk folder konten yang dikirimkan, bagaimana berkas-berkasnya didaftarkan.
 - `site/content/docs/architecture/source-layout.mdx` — ringkasan direktori naratif.
 - `README.md` Quick Start — gambaran umum berorientasi operator.

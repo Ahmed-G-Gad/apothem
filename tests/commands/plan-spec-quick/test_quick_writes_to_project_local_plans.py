@@ -140,7 +140,7 @@ def test_quick_mode_mutual_exclusivity_with_forge(command_text: str) -> None:
 
 
 def test_foundational_stanzas_present(command_text: str) -> None:
-    """All four foundational stanzas inherited from CLAUDE.md §5 are present."""
+    """All four foundational stanzas are present."""
     stanzas = (
         "### Refusal & Escalation",
         "### Output Surface",

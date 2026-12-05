@@ -2,7 +2,7 @@
 title: "Árbol de jerarquía de directorios"
 description: "Mapa visual de la estructura del árbol de fuentes de Apothem que muestra los artefactos de configuración del ecosistema, los niveles de tiempo de ejecución y la ubicación de reglas, comandos, skills, trabajadores delegados, hooks y archivos de apoyo."
 machineTranslated: true
-sourceHash: "0bfa8cbdf6450695"
+sourceHash: "845fc88a31063c08"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -10,9 +10,10 @@ sourceHash: "0bfa8cbdf6450695"
 un grafo Mermaid.** Cada adaptador por entorno bajo
 `src/apothem/harnesses/<harness>/` proyecta este árbol en el directorio de
 configuración nativo del entorno (p. ej. `~/.claude/` para Claude Code).
-Cada clase de artefacto que Apothem distribuye (reglas, comandos, skills,
-trabajadores delegados, hooks y sus archivos de apoyo) tiene aquí su hogar. Los directorios de estado de tiempo de ejecución (locales de la máquina,
-en gitignore) se incluyen para orientación pero nunca contienen artefactos de
+Las principales clases de artefactos que Apothem distribuye (reglas, comandos,
+skills, trabajadores delegados, hooks y archivos de apoyo) tienen aquí su hogar.
+Los directorios de estado de tiempo de ejecución (locales de la máquina, en
+gitignore) se incluyen para orientación pero nunca contienen artefactos de
 configuración del ecosistema.
 
 ## Disposición
@@ -60,7 +61,7 @@ graph TD
 
 ## Referencias cruzadas autoritativas
 
-- `CLAUDE.md` Source Layout — la tabla completa de directorios de fuentes.
-- El `README.md` de cada carpeta bajo `src/apothem/` — qué contiene esa carpeta y cómo se registran sus archivos.
+- `CLAUDE.md` Source Layout — el listado completo de directorios de fuentes.
+- El `README.md` de cada carpeta de primer nivel bajo `src/apothem/` (excepto `_vendor/`) — qué contiene esa carpeta y, en las carpetas de contenido distribuido, cómo se registran sus archivos.
 - `site/content/docs/architecture/source-layout.mdx` — resumen narrativo de directorios.
 - `README.md` Quick Start — visión general orientada al operador.

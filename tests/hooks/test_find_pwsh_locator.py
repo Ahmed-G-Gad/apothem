@@ -21,7 +21,7 @@ Four behaviors are asserted:
    locator walks past a Store-stub directory, a candidate under the size
    guard, one below the version floor, and one whose probe exits non-zero.
 4. Paired-template parity — find-pwsh.sh's documented contract mirrors
-   find-python.sh's shape per CLAUDE.md §11.4.
+   find-python.sh's shape.
 """
 
 from __future__ import annotations
