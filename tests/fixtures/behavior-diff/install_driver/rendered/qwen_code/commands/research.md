@@ -1,5 +1,5 @@
 ---
-description: "Runs the research pipeline from question to peer-reviewed paper. Use for 'take this question all the way to a paper'."
+description: "Runs the research pipeline from question to peer-reviewed paper. Use for 'take this question all the way to a paper'. Reports: multi-source-research."
 ---
 
 # /research — The Research Pipeline as a Wrapped Dynamic Workflow

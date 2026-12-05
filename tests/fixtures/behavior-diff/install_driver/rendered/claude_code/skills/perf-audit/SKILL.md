@@ -1,6 +1,6 @@
 ---
 name: "perf-audit"
-description: "Audits an Apothem checkout's performance budgets with its benchmark drivers. Not for profiling an application's own code."
+description: "Audits an Apothem checkout's performance budgets with its benchmarks. Use for 'audit Apothem performance budgets'. Not for profiling an application's own code."
 argument-hint: "[path/to/repo/] [--focus CLASS] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

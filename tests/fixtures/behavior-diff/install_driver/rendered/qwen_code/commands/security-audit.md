@@ -1,5 +1,5 @@
 ---
-description: "Audits a repo for secrets, injection and unsafe code. Use for 'run a security audit'. Threat models: threat-model-audit."
+description: "Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. Use for 'run a security audit' or 'check for vulnerabilities'. Threat models: threat-model-audit."
 ---
 
 # /security-audit — Security Posture Audit (OWASP ASVS + Top 10 + CWE Top 25)

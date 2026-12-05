@@ -1,6 +1,6 @@
 ---
 name: "multi-source-research"
-description: "Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply'."
+description: "Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply' or 'find sources on X'."
 user-invocable: true
 argument-hint: "[research question]"
 disable-model-invocation: false

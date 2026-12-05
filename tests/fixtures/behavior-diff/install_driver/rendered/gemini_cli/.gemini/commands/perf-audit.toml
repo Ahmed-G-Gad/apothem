@@ -1,4 +1,4 @@
-description = "Audits an Apothem checkout's performance budgets with its benchmark drivers. Not for profiling an application's own code."
+description = "Audits an Apothem checkout's performance budgets with its benchmarks. Use for 'audit Apothem performance budgets'. Not for profiling an application's own code."
 
 prompt = """
 # /perf-audit — Per-Class Performance-Budget Audit

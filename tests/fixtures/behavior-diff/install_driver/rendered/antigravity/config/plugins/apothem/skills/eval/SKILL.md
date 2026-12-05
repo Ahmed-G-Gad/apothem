@@ -2,7 +2,7 @@
 name: "eval"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Runs an eval campaign scoring a model or prompt over a dataset, with regressions. Use for 'evaluate this prompt'."
+description: "Runs an eval campaign over a dataset and flags regressions against a baseline. Use for 'run an eval campaign' or 'evaluate this prompt'."
 argument-hint: "[--dataset PATH] [--scorer NAME]"
 disable-model-invocation: false
 portability: "universal"

@@ -1,6 +1,6 @@
 ---
 name: "dev-toolkit"
-description: "Engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug' or 'do TDD'."
+description: "Runs engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug', 'do TDD' or 'turn this into issues'."
 user-invocable: true
 argument-hint: "[task or defect] [--mode diagnose|tdd|slice|decompose]"
 disable-model-invocation: false

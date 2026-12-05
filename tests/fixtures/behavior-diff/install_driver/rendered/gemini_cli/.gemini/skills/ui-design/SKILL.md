@@ -2,7 +2,7 @@
 name: "ui-design"
 version: "0.2.0"
 updated: "2026-11-28"
-description: "Designs, redesigns or audits a user interface to a quality floor. Use for 'design a landing page' or 'redesign this page'."
+description: "Designs, redesigns or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--custom] [--fast] [--verbatim]"

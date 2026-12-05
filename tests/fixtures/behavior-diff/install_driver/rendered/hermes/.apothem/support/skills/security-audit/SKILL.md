@@ -2,7 +2,7 @@
 name: "security-audit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Audits a repo for secrets, injection and unsafe code. Use for 'run a security audit'. Threat models: threat-model-audit."
+description: "Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. Use for 'run a security audit' or 'check for vulnerabilities'. Threat models: threat-model-audit."
 argument-hint: "[path/to/repo/] [--focus CATEGORY] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"

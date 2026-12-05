@@ -2,7 +2,7 @@
 name: "multi-source-research"
 version: "0.2.0"
 updated: "2026-10-26"
-description: "Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply'."
+description: "Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply' or 'find sources on X'."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[research question]"

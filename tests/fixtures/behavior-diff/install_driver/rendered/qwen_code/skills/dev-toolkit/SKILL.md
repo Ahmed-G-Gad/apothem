@@ -2,7 +2,7 @@
 name: "dev-toolkit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug' or 'do TDD'."
+description: "Runs engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug', 'do TDD' or 'turn this into issues'."
 archetype: "engineering-template"
 userInvocable: true
 argument-hint: "[task or defect] [--mode diagnose|tdd|slice|decompose]"
