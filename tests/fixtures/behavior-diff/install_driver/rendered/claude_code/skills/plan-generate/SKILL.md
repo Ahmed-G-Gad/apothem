@@ -115,7 +115,7 @@ Deploy a parallel Generation Team (CM-25A — each agent creates one phase folde
 
 ### Step 8: Create or Evolve Artifacts
 
-Per CLAUDE.md Section 7.6 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
+Per `rules/persistent-conventions-vigilance.md` §2 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
 
 ### Step 8.5: End-of-Command Synthesis
 

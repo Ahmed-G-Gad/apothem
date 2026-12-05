@@ -2,14 +2,14 @@
 title: "شجرة هرمية الأدلّة"
 description: "خريطة بصرية لبنية شجرة مصدر Apothem تُظهر أدوات تهيئة المنظومة، وطبقات وقت-التشغيل، وموقع القواعد والأوامر والمهارات والعاملين المُفوَّضين والخطّافات وملفات الدعم."
 machineTranslated: true
-sourceHash: "7d06d2d56aee5f3a"
+sourceHash: "0bfa8cbdf6450695"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 **الخريطة البنيوية الكنسية لشجرة مصدر <bdi>Apothem</bdi> المُصيَّرة كرسم بياني <bdi>Mermaid</bdi>.**
 كل مُحوِّل <bdi>per-harness</bdi> تحت <bdi>`src/apothem/harnesses/<harness>/`</bdi> يُسقِط هذه
 الشجرة في دليل التهيئة الأصلي الخاص بإطار العمل (مثلًا <bdi>`~/.claude/`</bdi> لِـ
-<bdi>Claude Code</bdi>). كل صنف أداة مُعلَن في القسم 7 من <bdi>`CLAUDE.md`</bdi> له موطنه هنا.
+<bdi>Claude Code</bdi>). كل صنف أداة يشحنه <bdi>Apothem</bdi> (القواعد، الأوامر، المهارات، العاملون المُفوَّضون، الخطّافات وملفات دعمها) له موطنه هنا.
 أدلّة حالة وقت-التشغيل (محلّية-للجهاز، مُدرَجة في <bdi>gitignore</bdi>) مُضمَّنة لأغراض
 التوجيه ولكنها لا تحتوي أبدًا على أدوات تهيئة المنظومة.
 
@@ -56,7 +56,7 @@ graph TD
 
 ## الإحالات المرجعية المعتمَدة
 
-- <bdi>`CLAUDE.md`</bdi> القسم 3 — جدول أدلّة-الأدوات الكامل.
-- <bdi>`CLAUDE.md`</bdi> القسم 7 — السجلّات (الأوامر، القواعد، العاملون المُفوَّضون، المهارات، الخطّافات).
+- <bdi>`CLAUDE.md` Source Layout</bdi> — جدول أدلّة المصدر الكامل.
+- ملف <bdi>`README.md`</bdi> في كل مجلد تحت <bdi>`src/apothem/`</bdi> — ما يحتويه ذلك المجلد وكيف تُسجَّل ملفاته.
 - <bdi>`site/content/docs/architecture/source-layout.mdx`</bdi> — ملخّص أدلّة سردي.
 - <bdi>`README.md` Quick Start</bdi> — نظرة عامة موجَّهة للمُشغِّل.
