@@ -2,7 +2,7 @@
 name: "dev-toolkit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Runs an engineering loop: reproduce-first debugging, red-green TDD, vertical slices, or a requirement split into issues. Use for 'diagnose a bug', 'do TDD', 'break this into vertical slices', 'turn this into issues'. One issue: issue-lifecycle."
+description: "Runs engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug', 'do TDD' or 'turn this into issues'."
 archetype: "engineering-template"
 userInvocable: true
 argument-hint: "[task or defect] [--mode diagnose|tdd|slice|decompose]"
@@ -43,6 +43,7 @@ Each boundary routes the out-of-scope work to its canonical owner — encoding t
 - **Not a diagram tool.** Technical diagrams (architecture, sequence, data-flow) route to `diagram-authoring` — this skill references a diagram, it does not render one.
 - **Not a guard / surgical-edit tool.** Minimal-diff editing discipline and post-edit quality guarding route to `surgical-guard` — this skill produces the change, that skill guards how it lands.
 - **Not a host-tool replacement.** It drives the host's discovered test runner / linter / type-checker; it ships none of its own. The toolchain is discovered, not assumed.
+- **When not to use.** Work on one tracked issue belongs to issue-lifecycle.
 
 ## Conformity Posture
 
@@ -122,7 +123,7 @@ When the task's acceptance criteria, the slice boundaries, the reproduction step
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every disciplined engineering loop applied to a host task or defect. ● The host's discovered quality gates at the Self-Check step. ◐ Cross-references to `/workflow`, `diagram-authoring`, `surgical-guard` for the out-of-scope overlaps (EF-2 boundary).
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "dev-toolkit" (skills/ class). ● The elevation dimension **expressiveness** (named, sequenced, composable engineering loops vs. a loose bag of commands). ● `rules/operational-mandates.md` (CM-4 search-before-implement; CM-8 root-cause-not-symptom).
+- **Satisfies →** ● `skills/README.md` registry row "dev-toolkit" (skills/ class). ● The elevation dimension **expressiveness** (named, sequenced, composable engineering loops vs. a loose bag of commands). ● `rules/operational-mandates.md` (CM-4 search-before-implement; CM-8 root-cause-not-symptom).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/own-voice-reimplementation.md` (zero-verbatim; `reference-token-grep` = 0). ● `rules/agnostic-posture.md` (17-harness agnostic floor).
 - **Gated by ←** ● The host's discovered test runner / linter / type-checker (the gap is surfaced where absent). ● The per-mode gates (no fix before confirmed hypothesis; no green before red). ● The host's structured-inquiry + Edit + Write + Bash tool surface.
 - **Cross-bound with ↔** ↔ `skills/workflow/SKILL.md` (orchestration owner — overlaps route there). ↔ `skills/diagram-authoring/SKILL.md` (diagram owner). ↔ `skills/surgical-guard/SKILL.md` (minimal-diff + guard owner; this skill produces the change, that skill guards how it lands). ↔ `rules/own-voice-reimplementation.md` + `rules/agnostic-posture.md` (own-voice + agnostic floors). ↔ `skills/document-authoring/SKILL.md` (sibling own-voice authoring skill).

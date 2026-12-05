@@ -140,25 +140,35 @@ _ASSEMBLED_ENGINE_ROOT_REL: Final[str] = "lib/apothem"
 #: a harness root (``~/.claude`` / ``~/.codex``), not a plugin-alone project
 #: write — wiring it plugin-alone would require an engine install. The per-event
 #: timeouts and matchers track the ``settings.json`` block so the plugin-alone
-#: and engine-install postures stay coherent. ``PreCompact`` and ``PostCompact``
-#: are not registered on Claude Code surfaces: Claude Code discards both events'
-#: ``systemMessage`` and accepts no ``additionalContext`` from them, so the
-#: post-compaction recovery context travels on ``SessionStart`` with
-#: ``source: compact`` instead. Shell guards match ``Bash|PowerShell`` so the
-#: PowerShell tool, where enabled, is covered too.
+#: and engine-install postures stay coherent, except that an async entry carries
+#: no timeout here: Claude Code does not enforce ``timeout`` on a command hook
+#: run with ``async: true``, so the field would promise a bound that never
+#: applies. The engine ``settings.json`` template keeps ``"timeout": 10`` on
+#: that entry anyway: Cursor and Devin Local import the file, run the hook
+#: synchronously, and need the cap.
+#:
+#: ``PreCompact`` and ``PostCompact`` are not registered on Claude Code
+#: surfaces: Claude Code discards both events' ``systemMessage`` and accepts no
+#: ``additionalContext`` from them, so the post-compaction recovery context
+#: travels on ``SessionStart`` with ``source: compact`` instead. Shell guards
+#: match ``Bash|PowerShell`` so the PowerShell tool, where enabled, is covered
+#: too.
 #:
 #: Each tuple is ``(event_name, matcher, timeout_seconds, message_basenames,
-#: run_async)``. Every guard for one matcher shares a single entry: the
-#: bootstrap passes all of its messages to one dispatcher process, which reads
-#: the payload once and returns one envelope, so a Write starts one interpreter
-#: rather than one per guard. ``message_basenames`` is empty for events the
-#: dispatcher handles without a Markdown context (``SessionStart`` runs the
-#: session-start bootstrap directly). ``run_async`` marks a hook Claude Code
-#: runs in the background: the compaction tracker only counts activity and its
-#: advisory may arrive on the next turn, so it never delays a tool result
+#: run_async)``; ``timeout_seconds`` is ``None`` on an async entry. Every guard
+#: for one matcher shares a single entry: the bootstrap passes all of its
+#: messages to one dispatcher process, which reads the payload once and returns
+#: one envelope, so a Write starts one interpreter rather than one per guard.
+#: ``message_basenames`` is empty for events the dispatcher handles without a
+#: Markdown context (``SessionStart`` runs the session-start bootstrap
+#: directly). ``run_async`` marks a hook Claude Code runs in the background: the
+#: compaction tracker only counts activity and its advisory may arrive on the
+#: next turn, so it never delays a tool result
 #: (https://code.claude.com/docs/en/hooks, "Run hooks in the background",
 #: retrieved 2026-10-24).
-_PLUGIN_HOOK_ENTRIES: Final[tuple[tuple[str, str, int, tuple[str, ...], bool], ...]] = (
+_PLUGIN_HOOK_ENTRIES: Final[
+    tuple[tuple[str, str, int | None, tuple[str, ...], bool], ...]
+] = (
     ("SessionStart", "*", 30, (), False),
     (
         "PreToolUse",
@@ -207,7 +217,7 @@ _PLUGIN_HOOK_ENTRIES: Final[tuple[tuple[str, str, int, tuple[str, ...], bool], .
         ("pretooluse-askuserquestion-recommended",),
         False,
     ),
-    ("PostToolUse", "*", 10, ("posttooluse-proactive-compaction",), True),
+    ("PostToolUse", "*", None, ("posttooluse-proactive-compaction",), True),
     ("Stop", "*", 60, ("stop",), False),
 )
 
@@ -482,7 +492,7 @@ def _bootstrap_command(engine_root_rel: str, suffix: str) -> str:
 def _entry_command_block(
     engine_root_rel: str,
     event: str,
-    timeout: int,
+    timeout: int | None,
     messages: tuple[str, ...],
     run_async: bool = False,
 ) -> list[dict[str, object]]:
@@ -501,7 +511,9 @@ def _entry_command_block(
         engine_root_rel: Plugin-root-relative engine prefix.
         event: The hook event name (e.g. ``PreToolUse``).
         timeout: Per-entry timeout in seconds, mirrored from the engine's
-            ``settings.json`` block.
+            ``settings.json`` block. Left out of the entry when it is ``None``
+            or when *run_async* is set, because Claude Code does not enforce a
+            timeout on a command hook run with ``async: true``.
         messages: The message-file basenames (without ``.md``) the one
             dispatcher process evaluates; empty for events the dispatcher
             handles without a Markdown context.
@@ -521,8 +533,9 @@ def _entry_command_block(
     entry: dict[str, object] = {
         "type": "command",
         "command": _bootstrap_command(engine_root_rel, suffix),
-        "timeout": timeout,
     }
+    if timeout is not None and not run_async:
+        entry["timeout"] = timeout
     if run_async:
         entry["async"] = True
     return [entry]
@@ -542,7 +555,8 @@ def build_plugin_hooks_json(engine_root_rel: str) -> dict[str, object]:
     substitution the engine ``settings.json`` relies on.
 
     The event set, matchers, and per-event timeouts mirror the engine's
-    claude_code ``settings.json`` block, minus the ``gate.py --hook``
+    claude_code ``settings.json`` block (an async entry carries no timeout),
+    minus the ``gate.py --hook``
     conformity entries (the bootstrap stub drives only the dispatcher, and the
     gate's scope default targets a harness root, not a plugin-alone project
     write — see ``_PLUGIN_HOOK_ENTRIES``).

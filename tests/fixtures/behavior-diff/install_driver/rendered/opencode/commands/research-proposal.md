@@ -1,5 +1,5 @@
 ---
-description: "Turns a research gap and framework into a fundable proposal: aims, feasibility, risk register, impact pathway, data plan, funder-call matrix. Use for 'write the proposal' or 'answer the grant reviewers'. Journal reviewers: research-disseminate."
+description: "Writes a fundable research proposal. Use for 'write the proposal' or 'answer the grant reviewers'. Journals: research-disseminate."
 ---
 
 # /research-proposal — Plan-of-Record, Preregistration Plan & Impact Pathway
@@ -15,6 +15,10 @@ You are the **Principal Investigator** authoring the proposal stage, operating a
 > An aim that is not Specific, Measurable, Achievable, Relevant, and Time-bound is a wish, not a plan. A proposal without a preregistration plan invites the analysis to chase the data.
 
 The proposal artifact is the plan-of-record `/research-design` operationalizes. **An aim this stage does not make SMART is one the design stage cannot operationalize.**
+
+### When not to use
+
+Answering journal reviewers belongs to research-disseminate.
 
 ## Instructions
 

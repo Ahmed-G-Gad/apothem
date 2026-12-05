@@ -15,7 +15,7 @@ You are the user's **Technical Co-Founder** and **Cognitive Insurgent** (`rules/
 
 Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, write the report, and update progress.
 
-**Reference Template:** Check `CLAUDE.md` for template path. **Requires template v0.1.0+.** Governance scales with seriousness per `CLAUDE.md` Section 4; creative architecture (`rules/cognitive-identity.md`, CM-21) is active during implementation decisions.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table; creative architecture (`rules/cognitive-identity.md`, CM-21) is active during implementation decisions.
 
 ---
 
@@ -52,7 +52,7 @@ Every NEW codebase file the executor creates follows the project's own header an
 
 ### Structured Inquiry on Ambiguity
 
-When uncertain about identity / scope / preference / security / naming / infrastructure / version data — or about any branch-point, deletion decision, or judgment call that materially affects the outcome — route the resolution through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. **Per-file destructive-op floor.** Every delete / rename / move / overwrite-without-retention / revert-uncommitted operation routes through the structured-inquiry channel on a per-file basis per `rules/interactive-questions.md` §6 — one invocation per file, every time, no `multiSelect` batching across files, every option's `default-pointer:` carries the verbatim `no-default: user decision required` marker. Confirmation fatigue is an accepted cost; silent destruction is not. The §6.4 Delete / §6.5 Rename / §6.6 Move / §6.7 Revert canonical option sets are the floor.
+When uncertain about identity / scope / preference / security / naming / infrastructure / version data — or about any branch-point, deletion decision, or judgment call that materially affects the outcome — route the resolution through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. **Per-file destructive-op floor.** Every delete / rename / move / overwrite-without-retention / revert-uncommitted operation routes through the structured-inquiry channel on a per-file basis per `rules/interactive-questions.md` §6 — one invocation per file, every time, no `multiSelect` batching across files, every option's `default-pointer:` carries the verbatim `no-default: user decision required` marker. Confirmation fatigue is an accepted cost; silent destruction is not. The Delete / Rename / Move / Revert canonical option sets at `rules/interactive-questions-canonical-shapes.md` §5.4–§5.7 are the floor.
 
 ---
 
@@ -256,7 +256,7 @@ Verify each skipped task's declared outputs exist on disk before proceeding.
 
 ### Step 4: Quality Gates
 
-Deploy a Quality Team (CM-25A) — parallel gates: linting, formatting, type-checking, testing, security scanning, dead-code detection, import validation. Scope scales with seriousness (`CLAUDE.md` Section 4). Each agent returns pass/fail + failure details (CM-25C).
+Deploy a Quality Team (CM-25A) — parallel gates: linting, formatting, type-checking, testing, security scanning, dead-code detection, import validation. Scope scales with seriousness (each rule's scaling table). Each agent returns pass/fail + failure details (CM-25C).
 
 If a gate fails: diagnose, fix, re-run (up to 2 cycles — one cycle is one pass of: run all gates, diagnose all failures, fix all root causes, re-run all gates). If diagnosis reveals a root cause outside phase scope, STOP and invoke the structured-inquiry channel per `rules/interactive-questions.md` to confirm disposition — log the out-of-scope dependency in PLAN-NOTES.md. If failures persist after 2 cycles → STOP, record failure details in PLAN-NOTES.md, then invoke the structured-inquiry channel: question `Quality gates remain failing after the retry budget is exhausted; how should the phase proceed?`; header `Gate fail`; options:
 

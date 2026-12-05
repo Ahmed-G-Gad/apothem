@@ -4,6 +4,25 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. All scopes. It covers the words on the page, the chrome around them (labels, nav, footer), and what the page can claim. Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `cpy-00.<section>`. Control states and form behavior live in [interaction and motion](interaction-and-motion.md). Sample sections live in [page anatomy](page-anatomy.md).
 
+## Contents
+
+- [1. Write like the owner talking](#1-write-like-the-owner-talking)
+- [2. Structure budgets](#2-structure-budgets)
+- [3. Banned phrasing](#3-banned-phrasing)
+- [4. Microcopy](#4-microcopy)
+- [5. Punctuation](#5-punctuation)
+- [6. Repeated facts](#6-repeated-facts)
+- [7. Announcer labels](#7-announcer-labels)
+- [8. Twelve ways to open a section](#8-twelve-ways-to-open-a-section)
+- [9. Template punctuation and decoration text](#9-template-punctuation-and-decoration-text)
+- [10. Navigation](#10-navigation)
+- [11. Footer](#11-footer)
+- [12. No invented proof](#12-no-invented-proof)
+- [13. Missing facts and unknown links](#13-missing-facts-and-unknown-links)
+- [14. Forms with no endpoint](#14-forms-with-no-endpoint)
+- [15. Sample data, testimonials, and pricing](#15-sample-data-testimonials-and-pricing)
+- [16. Model tics to refuse](#16-model-tics-to-refuse)
+
 ## 1. Write like the owner talking
 
 - Use the brief's own nouns, its real places, the user's figures, and the verb a customer would use ("book a table", not "secure your experience").

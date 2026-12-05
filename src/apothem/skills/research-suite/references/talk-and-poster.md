@@ -9,6 +9,19 @@ time budget, the question and backup list, the paper-to-poster procedure, the
 figure rule, the host hand-off, and the compiled-artifact check. Loads
 selectively, beside `SKILL.md`, so the router's entry-point stays tight.
 
+## Contents
+
+- [Scope](#scope)
+- [Talk intake](#talk-intake)
+- [Time budget](#time-budget)
+- [Anticipated questions and backup material](#anticipated-questions-and-backup-material)
+- [Poster adaptation](#poster-adaptation)
+- [Figures in talks and posters](#figures-in-talks-and-posters)
+- [Host-skill hand-off](#host-skill-hand-off)
+- [Compiled-artifact check](#compiled-artifact-check)
+- [Checklist lines this surface adds](#checklist-lines-this-surface-adds)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to three existing rigor mandates: **R4** as
 `/research-disseminate` applies it (a public claim traces to the published
 paper), **R2** (a figure is a view of recorded data) and **R7** (the qualifiers

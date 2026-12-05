@@ -1,5 +1,21 @@
 <!-- SPDX-License-Identifier: MIT -->
 
+## Contents
+
+- [0. Project Brief](#0-project-brief)
+- [0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)](#0s-scalability-tier-d7--rulescanonical-layoutmd-7)
+- [1. Protocol Overview](#1-protocol-overview)
+- [2. Plan Suite Architecture](#2-plan-suite-architecture)
+- [3. File Templates](#3-file-templates)
+- [4. General Mandates](#4-general-mandates)
+- [5. Execution Framework](#5-execution-framework)
+- [6. Core Principles](#6-core-principles)
+- [7. Agent Skills Registry](#7-agent-skills-registry)
+- [8. Usage Instructions](#8-usage-instructions)
+- [9. Appendix: Plan Suite Completeness Checklist](#9-appendix-plan-suite-completeness-checklist)
+- [10. Appendix: Definition of Done](#10-appendix-definition-of-done)
+- [11. Appendix: Domain-Specific Standard Bundles](#11-appendix-domain-specific-standard-bundles)
+
 ## 0. Project Brief
 
 > **Replace `[PROSE_BODY_GOES_HERE]` below with your actual project prose/requirements.**
@@ -370,7 +386,7 @@ After completing EVERY phase or sub-phase, verify before marking done:
 
 Before beginning ANY work in a new session:
 
-- [ ] Read `MEMORY.md` from `<harness-root>/projects/{project-hash}/memory/` — read relevant topic files on-demand (auto-memory rule §3–§4). Memory is always read first per CM-24 §6.2 — it provides stable context that informs interpretation of all subsequent files
+- [ ] Read the harness's memory index (located per `rules/auto-memory.md` §1.1) and load relevant topic files on demand (`rules/auto-memory.md` §3). Memory is always read first per the blind-execution protocol at `rules/context-management-protocol.md` §5 — it provides stable context that informs interpretation of all subsequent files
 - [ ] **Blind Bootstrap (CM-24 §6):** Read PROGRESS.md Resumption Contract — it contains the complete cold-start manifest including convention anchors, active decisions, critical files, and next action. Trust the contract; do not rely on active context from prior sessions
 - [ ] Read `rules/*.md` for always-on behavioral directives
 - [ ] Read `skills/*/SKILL.md` for relevant skills

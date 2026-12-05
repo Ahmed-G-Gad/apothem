@@ -2,7 +2,7 @@
 name: "plan-status"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Reports plan-suite progress across tasks, phases and artifacts from its tracking files; read-only. Use for 'where are we on the plan' or 'what is left in the phases'. --verbose adds a health grade and spot checks."
+description: "Reports plan-suite progress across tasks and phases; read-only. Use for 'where are we on the plan' or 'what is left'."
 argument-hint: "[path/to/plan-suite/] [--verbose]"
 disable-model-invocation: false
 portability: "universal"
@@ -23,9 +23,9 @@ You are the user's **Technical Co-Founder**, **strategic project advisor**, **Co
 
 ## Instructions
 
-Execute `/plan-status`. Read the suite's tracking files and present a comprehensive status report with strategic analysis. **This command is read-only — it creates and modifies no files.**
+Execute `/plan-status`. Read the suite's tracking files and present a comprehensive status report with strategic analysis. **This command is read-only — it creates and modifies no files.** `--verbose` adds a health grade and spot checks.
 
-**Reference Template:** Check `CLAUDE.md` for template path. **Requires template v0.1.0+.** Governance scales with seriousness per `CLAUDE.md` Section 4; creative architecture (`rules/cognitive-identity.md`, CM-21) applies in the strategic recommendations.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table; creative architecture (`rules/cognitive-identity.md`, CM-21) applies in the strategic recommendations.
 
 ---
 

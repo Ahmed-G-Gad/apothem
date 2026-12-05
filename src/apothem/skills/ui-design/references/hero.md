@@ -4,6 +4,18 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. Page scope only (see [surface classes](surface-classes.md)); [SKILL.md](../SKILL.md), "Reference loading", says when it loads. It covers the opening screen: its posture, its fit to the fold, its visual, its words, and its entrance. What the hero shows comes from the visitor's job in [page anatomy](page-anatomy.md); the theme decorates it ([direction and themes](direction-and-themes.md)). Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `hro-00.<section>`.
 
+## Contents
+
+- [1. The hero is the first screen](#1-the-hero-is-the-first-screen)
+- [2. Eight postures](#2-eight-postures)
+- [3. Fold fit](#3-fold-fit)
+- [4. Vertical balance](#4-vertical-balance)
+- [5. Height units and centering](#5-height-units-and-centering)
+- [6. The visual](#6-the-visual)
+- [7. Text budget](#7-text-budget)
+- [8. Entrance](#8-entrance)
+- [9. Hero-first build stage](#9-hero-first-build-stage)
+
 ## 1. The hero is the first screen
 
 The hero fills the first screen: the next section begins inside the band that section 3 sets. It is not taller, and it does not stop short over an empty strip. The short header is the one exception: it follows its own limit (section 3). Check the hero on the first-screen captures that the [pre-delivery checklist](pre-delivery-checklist.md), section 1, lists.

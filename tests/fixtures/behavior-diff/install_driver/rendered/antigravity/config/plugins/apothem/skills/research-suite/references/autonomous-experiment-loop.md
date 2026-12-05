@@ -7,6 +7,23 @@ opt-in, default-off autonomous iterate-and-decide loop that drives a mutable
 target against a frozen harness until a stop condition is met. Loads
 selectively, beside `SKILL.md`, so the router's entry-point stays tight.
 
+## Contents
+
+- [Opt-in, default-off posture](#opt-in-default-off-posture)
+- [One confirmation gate, then non-stopping](#one-confirmation-gate-then-non-stopping)
+- [Isolated campaign workspace — version control as ledger](#isolated-campaign-workspace--version-control-as-ledger)
+- [Frozen harness versus mutable target](#frozen-harness-versus-mutable-target)
+- [Search and admission signals — keeping the selector off the test](#search-and-admission-signals--keeping-the-selector-off-the-test)
+- [The loop: propose, commit, run, extract, decide](#the-loop-propose-commit-run-extract-decide)
+- [Decision gate — gain against complexity](#decision-gate--gain-against-complexity)
+- [Noise-aware acceptance rule](#noise-aware-acceptance-rule)
+- [Budget and resource discipline](#budget-and-resource-discipline)
+- [Crash handling](#crash-handling)
+- [Results journal — the auditable runbook](#results-journal--the-auditable-runbook)
+- [Idea generation when the queue empties](#idea-generation-when-the-queue-empties)
+- [Close-out record](#close-out-record)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to existing rigor mandates — it
 operationalizes R2 (reproducibility), R5 (preregistration discipline), and R7
 (statistical rigor) for the autonomous-campaign case, and applies R3

@@ -2,7 +2,7 @@
 name: "research-disseminate"
 version: "0.1.1"
 updated: "2026-11-28"
-description: "Plans post-acceptance dissemination: preprint announcement, FAIR data and code archive, altmetrics, rebuttal loop. Use for 'plan the dissemination' or 'answer the journal reviewers'. Grant reviewers: research-proposal. Plans only; the user posts."
+description: "Plans post-acceptance dissemination and rebuttals. Use for 'answer the journal reviewers'. Grants: research-proposal."
 argument-hint: "[--suite-name NAME] [--override] [--archive REPO] [--preprint SERVER]"
 disable-model-invocation: false
 portability: "universal"
@@ -28,6 +28,10 @@ You are a **steward of reach, not an author** — the publish stage settled the 
 Apply the Five Cognitive Filters at full intensity: **Filter 1 (Obvious Purge)** discards the assumption that "publication is the finish line" — impact begins after acceptance, not before; **Filter 3 (Inversion Press)** demands the strongest case that the work will be ignored before the dissemination plan is called ready, so at least one reach risk survives into the plan as a verified-mitigated item; **Filter 5 (Aesthetic Demand)** governs the precision of the public artifacts and the clarity of the impact pathway.
 
 The stage runs as one disciplined sprint: a single dissemination-and-impact record at `{suite}/_outputs/dissemination-plan.md` and one Handoff Manifest closure. This is the **terminal** stage — its successor is the operator. Route the dissemination plan through `agents/fact-checker.md` adversarial verification of two surfaces — every archival identifier resolves (R8) and every public artifact's claims match the published paper (R4) — before the plan earns the `ready` verdict.
+
+### When not to use
+
+Answering grant reviewers belongs to research-proposal. Plans only; the user posts.
 
 ## Instructions
 

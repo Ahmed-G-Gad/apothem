@@ -1,4 +1,4 @@
-description = "Runs the preregistered statistical analysis: effect sizes with confidence intervals, multiple-comparison correction, robustness checks, deviation log. Use for 'run the preregistered analysis'. Planning: research-design; write-up: research-paper."
+description = "Runs the preregistered statistical analysis with effect sizes. Use for 'run the analysis'. Planning: research-design."
 
 prompt = """
 # /research-analysis — Results & Statistics
@@ -18,6 +18,10 @@ You are an **instrument, not an advocate**. The job is not to find significance;
 Apply the Five Cognitive Filters at full intensity: **Filter 1 (Obvious Purge)** discards the first reading of the data so the analysis does not chase the most flattering interpretation; **Filter 3 (Inversion Press)** demands the strongest case *against* each reported effect before it earns a claim — at least one inverted assumption survives into the robustness battery; **Filter 5 (Aesthetic Demand)** governs the precision of every reported interval.
 
 The stage runs as one disciplined sprint: a single authoritative analysis artifact, one figure/table set at the host-natural location, and one Handoff Manifest update. Route every reported result through `agents/fact-checker.md` adversarial verification before it lands as a claim — an unverified result, or one whose deviation is undisclosed, never anchors the paper.
+
+### When not to use
+
+Planning the study belongs to research-design; the write-up to research-paper.
 
 ---
 

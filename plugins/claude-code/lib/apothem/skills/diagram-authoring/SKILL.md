@@ -2,7 +2,7 @@
 name: "diagram-authoring"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Authors, validates and renders diagrams (flowchart, sequence, state, ER, architecture) and charts to SVG, PNG or PDF. Use for 'draw a diagram', 'make a flowchart' or 'render this Mermaid'. Research models: research-theory; UI design: ui-design."
+description: "Draws and renders diagrams and charts to SVG, PNG or PDF. Use for 'draw a diagram' or 'render this Mermaid'. Research models: research-theory; UI: ui-design."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[diagram subject] [--notation auto|declarative|data-driven] [--format svg|png|pdf]"
@@ -29,6 +29,7 @@ The operator asks to "draw / author a diagram", names a diagram class (flowchart
 - **Not a bundled rendering server.** A deterministic procedure that invokes whatever diagram renderer the host makes available (a headless diagram CLI, a headless browser, or a render service in the MCP inventory) — it ships or assumes no specific vendor's server. The renderer is discovered, not bundled.
 - **Not a notation monoculture.** It selects the right notation for the subject — declarative diagram grammar for relationship / flow / state pictures, a data-viz grammar for quantitative pictures — never forcing one notation onto every subject.
 - **Not an unvalidated emitter.** Diagram source is syntax-validated before render; a render of invalid source is a failure surfaced with the offending construct, not a silently-broken image.
+- **When not to use.** A research conceptual model belongs to research-theory; interface design to ui-design.
 
 ## Conformity Posture
 
@@ -107,7 +108,7 @@ When the notation, the diagram class, the dataset shape, the target format, or t
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every authored-and-rendered diagram across the host's structural artifacts. ● The validate-then-render contract that gates every image emission. ◐ The document-authoring skill, which consumes this skill's render output for embedded figures.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "diagram-authoring" (skills/ class). ● The elevation dimension **structural novelty** (one unified author→validate→render→export pipeline across declarative + data-driven notation — a shape no single source capability carries alone). ● `rules/visual-leverage.md` (M9 diagram provenance + verification-date discipline).
+- **Satisfies →** ● `skills/README.md` registry row "diagram-authoring" (skills/ class). ● The elevation dimension **structural novelty** (one unified author→validate→render→export pipeline across declarative + data-driven notation — a shape no single source capability carries alone). ● `rules/visual-leverage.md` (M9 diagram provenance + verification-date discipline).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/own-voice-reimplementation.md` (zero-verbatim own-voice; `reference-token-grep` = 0). ● `rules/agnostic-posture.md` (17-harness agnostic floor).
 - **Gated by ←** ● A discovered diagram renderer (the gap is surfaced where absent). ● The host's structured-inquiry + Edit + Write + Bash tool surface. ● A statable subject (and, for data-viz, a supplied / discovered dataset — never invented).
 - **Cross-bound with ↔** ↔ `rules/visual-leverage.md` (M9 — provenance + `verified:` metadata; this skill is the authoring instrument for the diagrams that rule mandates). ↔ `rules/own-voice-reimplementation.md` + `rules/agnostic-posture.md` (own-voice + agnostic floors). ↔ `rules/determinism.md` (deterministic pipeline). ↔ `skills/research-suite/references/figure-integrity.md` (the honesty and accessibility floor a data-driven chart meets before it renders). ↔ `skills/document-authoring/SKILL.md` (sibling own-voice authoring skill; consumes this skill's render output for embedded figures).

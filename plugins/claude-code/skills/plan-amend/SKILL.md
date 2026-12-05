@@ -1,6 +1,6 @@
 ---
 name: "plan-amend"
-description: "Changes an existing plan suite without losing resolved decisions, re-deriving only the affected spec, phases and notes. Use for 'amend the plan', 'add a phase to the plan' or 'revert a plan change'. To create a suite: plan-generate."
+description: "Changes an existing plan suite, keeping resolved decisions. Use for 'amend the plan' or 'add a phase'."
 argument-hint: "[amend|extend|refine|revert|weave] [suite-path] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -19,6 +19,10 @@ metadata:
 ## Role
 
 You are the steward of an existing plan suite. Where `/plan-generate` produces a suite from scratch and `/plan-review` audits one, `/plan-amend` **modifies one in place** — applying a requested amendment mode while preserving every prior resolved decision. It loads the existing suite, treats the PLAN-NOTES.md decision ledger as authoritative and append-only, applies the amendment, and re-derives **only** the downstream artifacts the amendment actually touches. It never re-derives the whole suite, never overwrites a resolved decision, and never invents scope, identity, or decisions the operator has not supplied.
+
+### When not to use
+
+Creating a new suite belongs to plan-generate.
 
 ## Pipeline Contract
 

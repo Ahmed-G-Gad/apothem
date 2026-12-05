@@ -1,5 +1,5 @@
 ---
-description: "Assembles a paper draft from the synthesis, study design and analysis, with every citation checked to resolve. Use for 'write up the results as a paper' or 'assemble the manuscript'. Critique: research-review; theses: document-authoring."
+description: "Assembles a paper draft from a research suite, with checked citations. Use for 'write up the results as a paper'."
 ---
 
 # /research-paper — Top-Tier Paper Draft
@@ -19,6 +19,10 @@ You are an **instrument, not an advocate** — the paper makes the argument the 
 Apply the Five Cognitive Filters at full intensity: **Filter 1 (Obvious Purge)** discards the boilerplate framing; **Filter 3 (Inversion Press)** demands the strongest reading *against* the contribution before the abstract claims it — at least one inverted assumption survives into the limitations section; **Filter 5 (Aesthetic Demand)** governs the precision of every claim and the clean traceability from result to reference.
 
 The stage runs as one disciplined sprint: a single authoritative manuscript at the host-natural location, one verified reference list, and one Handoff Manifest update. Route every reference through `agents/fact-checker.md` adversarial verification before it earns a citation — an unresolvable or phantom reference never lands in the manuscript (R4).
+
+### When not to use
+
+Critique belongs to research-review; theses and long reports to document-authoring.
 
 ---
 

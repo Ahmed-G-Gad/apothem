@@ -2,13 +2,13 @@
 title: "Registro de la puerta de pre-emisión — Comprobación obligatoria de quince barras"
 description: "Comprobación de conformidad obligatoria de quince barras, ejecutada antes de la emisión de un alcance significativo, con las asignaciones de acción ante fallo y el esquema del resultado de la puerta."
 machineTranslated: true
-sourceHash: "69b0b6994504621b"
+sourceHash: "a481dacc5ea669f1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **Registro canónico de la puerta de pre-emisión de quince barras.** Este documento contiene la tabla completa de quince barras de la puerta y el bloque YAML del esquema del resultado de la puerta; la tabla sustantiva y el esquema viven aquí, operacionalizados por `src/apothem/rules/pre-emission-gate.md`.
 
-Antes de cualquier emisión de artefacto de alcance significativo (según el umbral trivial frente a no trivial en `site/content/docs/governance/outward-conformity-registry.mdx` §1), ejecuta la puerta de pre-emisión de quince barras. Mecaniza mediante hooks PreToolUse donde sea posible (los greps mecánicos en `src/apothem/conformity/*-grep.py` orquestados por `src/apothem/conformity/gate.py`); razona donde la mecanización sea imposible. **El fallo de cualquier barra individual bloquea la emisión; revisa hasta que cada barra pase; emite con el resultado de la puerta registrado.**
+Antes de cualquier emisión de artefacto de alcance significativo (según el umbral trivial frente a no trivial en `site/content/docs/governance/outward-conformity-registry.mdx` §1), ejecuta la puerta de pre-emisión de quince barras. Mecaniza mediante hooks PreToolUse donde sea posible (los greps mecánicos en `src/apothem/conformity/*_grep.py` orquestados por `src/apothem/conformity/gate.py`); razona donde la mecanización sea imposible. **El fallo de cualquier barra individual bloquea la emisión; revisa hasta que cada barra pase; emite con el resultado de la puerta registrado.**
 
 | # | Barra | Tipo de comprobación | Fallo → acción |
 | - | --- | ---------- | ---------------- |

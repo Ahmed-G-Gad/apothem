@@ -364,7 +364,8 @@ def _context_of(captured: str, event: str = "") -> str:
 
     The advice is the envelope's ``hookSpecificOutput.additionalContext``. A
     ``systemMessage`` is addressed to the operator and is not context, except for
-    an event whose envelope has no ``hookSpecificOutput`` (the compaction events,
+    an event whose envelope has no ``hookSpecificOutput`` (the compaction events
+    and Notification, the events outside
     :data:`events.HOOK_SPECIFIC_OUTPUT_EVENTS`): there the handler writes its
     message as ``systemMessage``, and a contract that delivers the event hands
     that message to the model.
@@ -486,15 +487,9 @@ def host_contract_id(environ: Mapping[str, str] | None = None) -> str:
 
 def _failure_envelope(event: str, message: str) -> str:
     """Return the handler-shaped failure output the dispatcher would have written."""
-    from events import HOOK_SPECIFIC_OUTPUT_EVENTS
+    from events import failure_envelope
 
-    text = f"Hook execution failure: {message}"
-    if event in HOOK_SPECIFIC_OUTPUT_EVENTS:
-        envelope: dict[str, object] = {
-            "hookSpecificOutput": {"hookEventName": event, "additionalContext": text}
-        }
-    else:
-        envelope = {"systemMessage": text}
+    envelope = failure_envelope(event, f"Hook execution failure: {message}")
     return json.dumps(envelope, separators=(",", ":")) + "\n"
 
 

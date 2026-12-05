@@ -10,6 +10,16 @@ Houses the honesty, disclosure and accessibility floor a research figure meets
 before it is embedded in a paper. Loads selectively, beside `SKILL.md`, so the
 router's entry-point stays tight.
 
+## Contents
+
+- [Encoding Honesty](#encoding-honesty)
+- [Uncertainty and Raw Data](#uncertainty-and-raw-data)
+- [Binning, Smoothing and Normalization](#binning-smoothing-and-normalization)
+- [Colour and Accessibility](#colour-and-accessibility)
+- [Provenance and Final-Size Inspection](#provenance-and-final-size-inspection)
+- [Experimental Images](#experimental-images)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to an existing rigor mandate: it
 operationalizes **R7 — Statistical rigor** (a figure carries the interval and the
 replication unit its claim rests on), with the provenance rule and the

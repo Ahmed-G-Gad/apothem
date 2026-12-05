@@ -2,7 +2,7 @@
 name: "ui-design"
 version: "0.2.0"
 updated: "2026-11-28"
-description: "Designs, redesigns or audits a user interface to a banded quality floor, hero first, with a build record. Use for 'design a landing page', 'redesign this page' or 'pick a palette and type scale'. Ranked critique: design-critic. Not backend logic."
+description: "Designs, redesigns or audits a UI to a quality floor. Use for 'design a landing page' or 'redesign this page'. Critique: design-critic."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[surface or page] [--scope page|component|app] [--genre editorial|product-minimal|atmospheric|playful] [--redesign full|restyle|polish] [--custom] [--fast] [--verbatim]"
@@ -28,6 +28,7 @@ The user asks to design, restyle, or redesign a page, screen, component, form, o
 - **Not a reviewer.** An independent critique that ends in ranked fixes belongs to the `design-critic` subagent. This skill's audit records a before-state against its banded floor as the first step of a redesign; otherwise the skill grades only its own output.
 - **Not a copywriter.** It edits and arranges the user's material and marks each gap with `TODO(clarify)`.
 - **Not an application builder.** Behavior it wires up on request is graded only on the surface it renders.
+- **When not to use.** A ranked critique belongs to the design-critic agent. Not for backend logic.
 
 ## Workflow
 
@@ -191,7 +192,7 @@ Brand identity, target audience, supported devices, framework, and accessibility
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every interface this skill builds or audits. ● The records, log entries, and `DESIGN.md` files later work reads.
-- **Satisfies →** ● `CLAUDE.md` Source Layout, skills/ row. ● The lists in `rules/code-craft-ui.md`.
+- **Satisfies →** ● `skills/README.md` registry. ● The lists in `rules/code-craft-ui.md`.
 - **Established by ↑** ● `CLAUDE.md` Ambiguity Handling. ● `skills/README.md`.
 - **Gated by ←** ● A statable brief. ● The host's read, search, fetch, and subagent tools.
 - **Cross-bound with ↔** `rules/code-craft-ui.md` (baseline), `rules/host-discovery.md`, `rules/interactive-questions.md`, `agents/design-critic.md` (reviewer), and every file in the Reference loading table.

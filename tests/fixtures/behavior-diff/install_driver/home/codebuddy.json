@@ -59,6 +59,7 @@
   ".codebuddy/skills/plan-suite/SKILL.md",
   ".codebuddy/skills/plan-suite/agents/openai.yaml",
   ".codebuddy/skills/plan-suite/master-template.md",
+  ".codebuddy/skills/plan-suite/plan-review-workflow.md",
   ".codebuddy/skills/plan/SKILL.md",
   ".codebuddy/skills/projectify/SKILL.md",
   ".codebuddy/skills/prompt-engineering/SKILL.md",

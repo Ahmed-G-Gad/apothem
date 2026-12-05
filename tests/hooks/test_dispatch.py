@@ -230,3 +230,40 @@ class TestEmitFailure:
         dispatch._emit_failure("PreToolUse", nasty)
         envelope = json.loads(capsys.readouterr().out)
         assert nasty in envelope["hookSpecificOutput"]["additionalContext"]
+
+    @pytest.mark.parametrize("rich", [True, False])
+    @pytest.mark.parametrize("event", ["Stop", "Notification"])
+    def test_stop_and_notification_failures_use_systemmessage(
+        self,
+        event: str,
+        rich: bool,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """A Stop or Notification failure never rides ``hookSpecificOutput``.
+
+        On Stop, ``additionalContext`` continues the conversation, so a crash
+        would make the model take a turn on the error text; Notification takes
+        no ``hookSpecificOutput`` at all. Both writers use ``systemMessage``.
+        """
+        if not rich:
+            monkeypatch.setitem(sys.modules, "emit_hook_context", None)
+        dispatch._emit_failure(event, "boom")
+        envelope = json.loads(capsys.readouterr().out)
+        assert set(envelope) == {"systemMessage"}
+        assert envelope["systemMessage"].endswith("failure: boom")
+
+    def test_main_stop_route_crash_does_not_continue_conversation(
+        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """A raising Stop route yields a ``systemMessage``-only envelope."""
+
+        def _boom(*_args: object, **_kwargs: object) -> None:
+            raise RuntimeError("stop gate exploded")
+
+        _mock_tty_stdin(monkeypatch)
+        monkeypatch.setattr(dispatch, "dispatch", _boom)
+        dispatch.main(["Stop", "stop.md"])
+        envelope = json.loads(capsys.readouterr().out)
+        assert "hookSpecificOutput" not in envelope
+        assert "stop gate exploded" in envelope["systemMessage"]

@@ -456,6 +456,50 @@ class TestFailureEnvelope:
         envelope = json.loads(capsys.readouterr().out)
         assert envelope["systemMessage"] == "Hook execution failure: boom"
 
+    def test_failure_envelope_stop_uses_systemmessage(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        # Stop's additionalContext continues the conversation; a failure must
+        # not make the model take a turn on the error text.
+        ehc.emit_failure_envelope("Stop", "boom")
+        envelope = json.loads(capsys.readouterr().out)
+        assert envelope == {"systemMessage": "Hook execution failure: boom"}
+
+    def test_failure_envelope_notification_uses_systemmessage(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        # Claude Code takes no hookSpecificOutput from a Notification hook.
+        ehc.emit_failure_envelope("Notification", "boom")
+        envelope = json.loads(capsys.readouterr().out)
+        assert envelope == {"systemMessage": "Hook execution failure: boom"}
+
+    def test_build_envelope_keeps_stop_context_and_drops_notification_shape(
+        self,
+    ) -> None:
+        # The non-failure Stop context still rides additionalContext (the
+        # session-end gate relies on it); Notification gets systemMessage.
+        stop = ehc.build_envelope("Stop", "ctx")
+        assert stop == {
+            "hookSpecificOutput": {"hookEventName": "Stop", "additionalContext": "ctx"}
+        }
+        assert ehc.build_envelope("Notification", "ctx") == {"systemMessage": "ctx"}
+
+    @pytest.mark.parametrize(
+        "event",
+        ["SessionStart", "PreToolUse", "PostToolUse", "UserPromptSubmit"],
+    )
+    def test_failure_envelope_other_events_unchanged(
+        self, event: str, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        ehc.emit_failure_envelope(event, "boom")
+        envelope = json.loads(capsys.readouterr().out)
+        assert envelope == {
+            "hookSpecificOutput": {
+                "hookEventName": event,
+                "additionalContext": "Hook execution failure: boom",
+            }
+        }
+
     def test_failure_envelope_empty_event_name_falls_back(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:

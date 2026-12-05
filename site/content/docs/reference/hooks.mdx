@@ -22,7 +22,7 @@ key (SessionStart and PostToolUse only), and the Cursor project hook file
 | PreCompact | 30 seconds | Verify state externalized before compaction (Codex, Qwen Code; not registered on Claude Code) |
 | PostCompact | 30 seconds | Restore working state after compaction (Codex, Qwen Code; not registered on Claude Code) |
 | Stop | 60 seconds | Session-end protocol, opt-in; while it is off, the plugin's hook answers without starting Python and the engine install's dispatcher answers without loading the handler |
-| PostToolUse | 10 seconds | Context-size advisory: save state at the first mark, and at the second the operator is told the session is long; at most twice per compaction cycle; runs in the background on Claude Code |
+| PostToolUse | 10 seconds (none on Claude Code, where the hook runs in the background) | Context-size advisory: save state at the first mark, and at the second the operator is told the session is long; at most twice per compaction cycle; runs in the background on Claude Code |
 | PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 seconds | Git-artifact isolation, plans locality, dynamic-eval guard |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 seconds | Plan-reference isolation, authorship header, plans locality, dependency and dynamic-eval guards |
 | PreToolUse (AskUserQuestion) | 10 seconds | `(Recommended)`-marker well-formedness |

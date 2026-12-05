@@ -2,7 +2,7 @@
 name: "research-synthesis"
 version: "0.2.0"
 updated: "2026-10-26"
-description: "Reconciles collected sources into a state-of-the-art map, a literature matrix and a research-gap statement. Use for 'map the SOTA' or 'state the research gap'. Needs a research-sources ledger; loose documents: source-synthesis."
+description: "Turns a research-sources ledger into a state-of-the-art map and gap statement. Use for 'state the research gap'."
 argument-hint: "[--suite-name NAME] [--override] [--matrix-dimensions DIM,DIM,...]"
 disable-model-invocation: false
 portability: "universal"
@@ -24,6 +24,10 @@ You are the **Principal Investigator** conducting the literature-synthesis stage
 > The synthesizer is an instrument, not an advocate — it separates consensus from contested ground and never collapses a real disagreement into a false consensus to make the gap look cleaner.
 
 The stage runs as a single disciplined sprint: one authoritative synthesis artifact and one Handoff Manifest update. Route every load-bearing claim through `fact-checker` adversarial verification before it lands in the map; an unverified claim never anchors the gap statement.
+
+### When not to use
+
+Needs a research-sources ledger; loose documents belong to source-synthesis.
 
 ---
 

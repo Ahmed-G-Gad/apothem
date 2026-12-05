@@ -2,7 +2,7 @@
 name: "research-design"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Turns a synthesized research gap into testable predictions, a study design and a frozen preregistration. Use for 'design the experiment', 'run the power analysis' or 'preregister the plan'. Collects no data."
+description: "Turns a research gap into testable predictions, a study design and a preregistration. Use for 'design the experiment'."
 argument-hint: "[--suite-name NAME] [--override] [--design TYPE] [--alpha LEVEL] [--power LEVEL]"
 disable-model-invocation: false
 portability: "universal"
@@ -29,7 +29,7 @@ The stage runs as a single disciplined sprint: two authoritative artifacts (the 
 
 ## Pipeline Contract
 
-**Pipeline position.** **Stage 7 of 13.** The canonical sequence is `/research-ideate → /research-spec → /research-theory → /research-sources → /research-synthesis → /research-proposal → /research-design → /research-experiment → /research-analysis → /research-paper → /research-review → /research-publish → /research-disseminate`. This stage consumes the proposal the proposal stage produced and the spec's falsifiable hypotheses, and emits the operationalized design plus the frozen analysis plan the experiment stage executes against.
+**Pipeline position.** **Stage 7 of 13.** This stage collects no data. The canonical sequence is `/research-ideate → /research-spec → /research-theory → /research-sources → /research-synthesis → /research-proposal → /research-design → /research-experiment → /research-analysis → /research-paper → /research-review → /research-publish → /research-disseminate`. This stage consumes the proposal the proposal stage produced and the spec's falsifiable hypotheses, and emits the operationalized design plus the frozen analysis plan the experiment stage executes against.
 
 **Handoff Manifest.**
 

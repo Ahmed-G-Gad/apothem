@@ -4,6 +4,13 @@
 
 Reference for the [`knowledge-wiki`](../SKILL.md) skill, `lint` mode. Each check is a Glob or Grep procedure with a fixed pattern, so two runs over the same base give the same findings. No check edits a page. Patterns are ripgrep syntax; `<kb>` is the resolved base directory and `<pages>` means `<kb>/sources`, `<kb>/entities`, and `<kb>/syntheses`.
 
+## Contents
+
+- [Checks at a glance](#checks-at-a-glance)
+- [Procedures](#procedures)
+- [Inventory (reported with every lint run, not counted as findings)](#inventory-reported-with-every-lint-run-not-counted-as-findings)
+- [Report layout](#report-layout)
+
 ## Checks at a glance
 
 | ID | Check | Severity | Skipped when |

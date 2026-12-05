@@ -1,5 +1,5 @@
 ---
-description: "Runs the planning pipeline (spec, generate, review, design) with independent checks and a confirmation at each hand-off; execute stays a manual step. Use for 'plan this end to end'. For one stage, use that stage's command."
+description: "Runs the whole planning pipeline (spec, generate, review, design) with checks. Use for 'plan this end to end'."
 ---
 
 # /plan — The Plan Pipeline as a Wrapped Dynamic Workflow
@@ -14,6 +14,10 @@ Apply the Five Cognitive Filters where they bite: **Filter 1 (Obvious Purge)** r
 
 `/plan` is the single wrapped-workflow entry to the pipeline: it wraps the stage chain in the workflow harness — independent-critique verification, named return contracts, a deterministic result surface — and reimplements no stage. The first-class `/plan-<stage>` commands remain individually invocable for stage-at-a-time work.
 
+### When not to use
+
+For one stage, use that stage's command (plan-spec, plan-generate, plan-review, plan-design). Execution stays a manual step.
+
 ---
 
 ## Instructions
@@ -22,7 +26,7 @@ Execute `/plan` in six phases (see §Workflow): **Frame** the mission and resolv
 
 The deep workflow procedure lives in the `workflow` skill (`skills/workflow/SKILL.md`); the planning knowledge surface is the `plan-suite` skill (`skills/plan-suite/SKILL.md`); the stage logic is the first-class `commands/plan-*.md`. This command orchestrates them and authors no stage logic of its own.
 
-**Reference Template:** Check `CLAUDE.md` for template path. Governance scales with seriousness per `CLAUDE.md` Section 4; creative architecture (`rules/cognitive-identity.md`, CM-21) is active throughout.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). Governance scales with seriousness per each rule's scaling table; creative architecture (`rules/cognitive-identity.md`, CM-21) is active throughout.
 
 ---
 

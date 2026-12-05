@@ -1,6 +1,6 @@
 ---
 name: "projectify"
-description: "Builds the description, instructions and knowledge files for a chat-app Project or custom assistant within a measured context budget. Use for 'projectify this' or 'write Project instructions'. Not for repository rules, skills or commands."
+description: "Writes instructions and knowledge files for a chat-app Project or custom assistant. Use for 'projectify this'."
 user-invocable: true
 argument-hint: "[project subject] [--platform claude|chatgpt|gemini] [--autonomous]"
 disable-model-invocation: false
@@ -29,6 +29,7 @@ Triggers when the operator asks to "projectify", "build a Project", "set up a Cu
 - **Not a hardcoded-limit calculator.** The per-platform context limit is **discovered** from the platform's current published documentation at runtime per `rules/dynamism.md`, never inlined as a static number that rots when the platform changes its limit.
 - **Not a silent file-restructurer.** Consolidating or dividing knowledge files is granted but routes through the structured-inquiry channel — the operator ratifies the file partition.
 - **Not a default-on autonomy switch.** Multi-step elaboration engages under opt-in per `rules/agnostic-posture.md`; a clean invocation elicits and confirms.
+- **When not to use.** Not for repository rules, skills or commands.
 
 ## Foundational Stanzas
 
@@ -112,7 +113,7 @@ Invoke `/projectify <subject> --platform <claude|chatgpt|gemini>`; answer the sc
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every operator chat-app Project authored or elevated via `/projectify` (the skill is user-invocable). ● Every knowledge-file set held within the per-platform ≤2% context budget. ● Every file consolidate / divide decision routed through the structured-inquiry channel. ◐ The opt-in autonomy path for large-corpus elaboration.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "projectify" (skills/ class). ● The deterministic-output contract at `rules/determinism.md`. ● The agnostic default-off posture at `rules/agnostic-posture.md`.
+- **Satisfies →** ● `skills/README.md` registry row "projectify" (skills/ class). ● The deterministic-output contract at `rules/determinism.md`. ● The agnostic default-off posture at `rules/agnostic-posture.md`.
 - **Established by ↑** ● `rules/interactive-questions.md` (the inquiry-saturated elicitation discipline). ● `rules/determinism.md` (the deterministic-output contract). ● `rules/dynamism.md` (the discovered, never-inlined context limit). ● `rules/agnostic-posture.md` (the opt-in default-off frame).
 - **Gated by ←** ● The harness's structured-inquiry + Edit + Write + WebSearch + WebFetch tool surface. ● A statable Project subject + target platform. ● The operator's opt-in for autonomous elaboration.
 - **Cross-bound with ↔** ↔ `commands/projectify.md` (the `/projectify` command entry point). ↔ `rules/interactive-questions.md` (the maximally-enabled inquiry channel). ↔ `rules/determinism.md` (deterministic output). ↔ `rules/dynamism.md` (discovered per-platform context limit). ↔ `rules/agnostic-posture.md` (opt-in autonomy). ↔ `rules/option-annotation.md` (consolidate / divide recommendation). ↔ `skills/workflow/SKILL.md` (sibling deterministic-SOTA orchestration skill).

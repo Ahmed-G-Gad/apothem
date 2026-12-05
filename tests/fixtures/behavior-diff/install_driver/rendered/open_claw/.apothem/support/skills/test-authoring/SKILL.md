@@ -2,7 +2,7 @@
 name: "test-authoring"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Writes new behavior-first tests (Arrange-Act-Assert, failing first) for happy path, edges and failures. Use for 'write tests' or 'test this function'. Whole-repo suite: test-suite; running tests: test-runner; test-driven code change: dev-toolkit."
+description: "Writes behavior-first tests for one unit: happy path, edges, failures. Use for 'write tests for this function'."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[--focus PATH] [--framework NAME]"
@@ -31,6 +31,7 @@ A deliberately narrow surface. The skill is NOT:
 - **A test runner.** It authors test files; it does not execute the suite inline, compute a coverage percentage, or gate on a threshold. Running the authored tests is handed to the `test-runner` subagent (see Recommended Next Step), which drives the host's `pytest` / `vitest` / `go test` surface.
 - **A mock-everything tool.** Tests assert behavior, not implementation detail. The skill mocks only at owned boundaries (adapters, injected ports) and never mocks the unit under test itself.
 - **A coverage-config editor.** Threshold configuration, CI wiring, and coverage-tool selection are operator decisions surfaced as findings, never silently installed.
+- **When not to use.** A whole-repo suite belongs to test-suite; running tests to the test-runner agent; a test-driven code change to dev-toolkit.
 
 ## Workflow
 
@@ -80,7 +81,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every behavior-first test file authored at the host's ratified test location. ● The AAA-shaped assertion discipline at every emitted test. ● The coverage-map summary that surfaces residual gaps for operator triage.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "test-authoring" (skills/ class). ● The behavior-first test-authoring mission with strict Arrange-Act-Assert discipline.
+- **Satisfies →** ● `skills/README.md` registry row "test-authoring" (skills/ class). ● The behavior-first test-authoring mission with strict Arrange-Act-Assert discipline.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `rules/code-craft-python.md` §3 Testing Directives (AAA shape, behavior-descriptive names, one assertion per test). ● `rules/ten-dimension-check-dimensions.md` dimension 10 (examples / tests / docstrings).
 - **Gated by ←** ● The harness's Write / Edit / Read / Glob / Grep / Bash tool surface. ● The presence of a locatable unit under test and a discoverable test framework per `rules/host-discovery.md`.
 - **Cross-bound with ↔** ↔ `rules/code-craft-python.md` (test-craft discipline for Python units). ↔ `rules/host-discovery.md` (framework and layout discovery). ↔ `rules/interactive-questions.md` (structured-inquiry channel for ambiguity and destructive-op floor). ↔ `rules/clean-room-generation.md` §4.2 (test-behavioral derivation). ↔ `skills/ecosystem-audit/SKILL.md` + `skills/plan-suite/SKILL.md` (sibling skills under the same registry section).

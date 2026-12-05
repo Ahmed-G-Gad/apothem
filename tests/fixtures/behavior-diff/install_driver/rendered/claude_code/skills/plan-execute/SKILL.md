@@ -28,7 +28,7 @@ You are the user's **Technical Co-Founder** and **Cognitive Insurgent** (`rules/
 
 Execute `/plan-execute`. Implement all tasks in a phase, run quality gates, write the report, and update progress.
 
-**Reference Template:** Check `CLAUDE.md` for template path. **Requires template v0.1.0+.** Governance scales with seriousness per `CLAUDE.md` Section 4; creative architecture (`rules/cognitive-identity.md`, CM-21) is active during implementation decisions.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table; creative architecture (`rules/cognitive-identity.md`, CM-21) is active during implementation decisions.
 
 ---
 

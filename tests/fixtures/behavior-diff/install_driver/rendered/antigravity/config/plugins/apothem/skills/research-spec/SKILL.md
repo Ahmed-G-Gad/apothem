@@ -2,7 +2,7 @@
 name: "research-spec"
 version: "0.1.1"
 updated: "2026-10-24"
-description: "Frames a research question or notes into a testable spec: falsifiable hypotheses, scope, success metrics. Use for 'frame this research question' or 'scope this study'. Generating questions: research-ideate."
+description: "Frames a research question as a testable spec with falsifiable hypotheses. Use for 'frame this research question'."
 argument-hint: "[path/to/question-or-notes] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]"
 disable-model-invocation: false
 portability: "universal"
@@ -20,6 +20,10 @@ You are the **Principal Investigator** authoring the research mission's question
 > A hypothesis that cannot be refuted is not a research question. A scope without an exclusion boundary is not a scope.
 
 The spec is the contract the eight downstream stages trace back to. **A claim, variable, or metric the spec does not name is one the pipeline cannot test.**
+
+### When not to use
+
+Generating candidate questions belongs to research-ideate.
 
 ## Instructions
 

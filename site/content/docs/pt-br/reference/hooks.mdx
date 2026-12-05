@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Manipuladores de eventos de ferramentas que disparam em SessionStart, PreToolUse, PostToolUse e Stop, carregando contextos de mensagem que impõem o isolamento do git e a disciplina de planos, com um contrato de tempo de execução testado e estado por usuário."
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,7 +24,7 @@ postToolUse), na chave de hooks do `.devin/config.local.json` do Windsurf (Devin
 | PreCompact | 30 segundos | Verificar que o estado foi externalizado antes da compactação (Codex, Qwen Code; não registrado no Claude Code) |
 | PostCompact | 30 segundos | Restaurar o estado de trabalho após a compactação (Codex, Qwen Code; não registrado no Claude Code) |
 | Stop | 60 segundos | Protocolo de fim de sessão, por adesão explícita; enquanto está desativado, o hook do plugin responde sem iniciar o Python e o despachante da instalação do motor responde sem carregar o handler |
-| PostToolUse | 10 segundos | Aviso de tamanho de contexto: salvar o estado na primeira marca e, na segunda, o operador é avisado de que a sessão está longa; no máximo duas vezes por ciclo de compactação; executa em segundo plano no Claude Code |
+| PostToolUse | 10 segundos (nenhum no Claude Code, onde o hook executa em segundo plano) | Aviso de tamanho de contexto: salvar o estado na primeira marca e, na segunda, o operador é avisado de que a sessão está longa; no máximo duas vezes por ciclo de compactação; executa em segundo plano no Claude Code |
 | PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 segundos | Isolamento de artefatos do git, localidade dos planos, proteção contra avaliação dinâmica |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 segundos | Isolamento de referências a planos, cabeçalho de autoria, localidade dos planos, proteções de dependências e de avaliação dinâmica |
 | PreToolUse (AskUserQuestion) | 10 segundos | Boa formação do marcador `(Recommended)` |

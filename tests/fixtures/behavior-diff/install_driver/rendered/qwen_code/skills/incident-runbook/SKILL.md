@@ -2,7 +2,7 @@
 name: "incident-runbook"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Writes or runs an incident runbook (trigger, diagnosis, action, verification, rollback), with a rollback per action and confirmation before live changes. Use for 'write a runbook' or 'document recovery steps'. Not for post-mortems."
+description: "Writes or runs an incident runbook with a rollback per action. Use for 'write a runbook'. Not post-mortems."
 archetype: "runbook-template"
 userInvocable: true
 argument-hint: "[--service NAME]"
@@ -33,6 +33,7 @@ This skill carries a deliberately narrow surface. It is NOT:
 - **Not an incident-management platform.** It authors the procedure document; it does not page on-call rotations, open incident channels, or track timelines in a tracker.
 - **Not a post-mortem writer.** The runbook is the forward-acting recovery procedure, not the retrospective. Post-incident analysis lands in a separate document.
 - **Not a remediation auto-runner.** When executing a runbook, the skill performs each Action against live infrastructure only after the operator confirms via the structured-inquiry channel; it never batch-executes destructive steps unattended.
+- **When not to use.** Not for post-mortems.
 
 ## Workflow — Authoring
 
@@ -89,7 +90,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every authored runbook's Trigger / Diagnosis / Action / Verification / Rollback structure. ● The Action–Rollback parity invariant at every emitted runbook. ● Every live-infrastructure Action step's destructive-op confirmation gate.
-- **Satisfies →** ● The developer and security cohorts' need for tested, reversible operational procedures. ● `CLAUDE.md` Source Layout row "incident-runbook" (skills/ class).
+- **Satisfies →** ● The developer and security cohorts' need for tested, reversible operational procedures. ● `skills/README.md` registry row "incident-runbook" (skills/ class).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Write / Edit / Bash tool surface. ● The host's discovered runbook conventions per `rules/host-discovery.md`.
 - **Cross-bound with ↔** ↔ `rules/interactive-questions.md` (structured-inquiry channel; per-file destructive-op floor for live Actions). ↔ `rules/host-discovery.md` (service-surface discovery). ↔ `scripts/inject-header.py` (authorship-header injection, inside the Apothem repository only). ↔ `src/apothem/schemas/header-exceptions.txt` (header-exempt classes). ↔ `skills/plan-suite/SKILL.md` + `skills/ecosystem-audit/SKILL.md` (sibling skills under the same registry section).

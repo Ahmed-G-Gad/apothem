@@ -7,6 +7,15 @@ explicit definition-of-done gate a deliverable clears before it advances, and
 the auditable runbook that records each clearance. Loads selectively, beside
 `SKILL.md`, so the router's entry-point stays tight.
 
+## Contents
+
+- [The advance gate — definition of done](#the-advance-gate--definition-of-done)
+- [Auditable runbook](#auditable-runbook)
+- [Contribution parsimony and distinctness](#contribution-parsimony-and-distinctness)
+- [Rigor scaled to venue ambition](#rigor-scaled-to-venue-ambition)
+- [Sequential program and 1:1 mapping](#sequential-program-and-11-mapping)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to two existing rigor mandates — R7
 (statistical rigor) and R5 (preregistration discipline) — and introduces no new
 R-mandate; R1–R10 is a closed set of ten. The advance gate is the point where

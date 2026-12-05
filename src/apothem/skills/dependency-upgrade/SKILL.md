@@ -99,7 +99,7 @@ At every version-pin decision per `rules/authority-inquiry.md` — which version
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every dependency-upgrade engagement against a host project's manifest and lockfile. ● The changelog-review-before-bump discipline at every candidate. ● The host-pin-policy honoring at every applied version bump. ◐ The production-ready change-set shape (bump + lockfile + CHANGELOG + commit).
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "dependency-upgrade" (skills/ class). ● The maintenance-template archetype's audited-version-bump mission.
+- **Satisfies →** ● `skills/README.md` registry row "dependency-upgrade" (skills/ class). ● The maintenance-template archetype's audited-version-bump mission.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Bash tool surface (the outdated-report, lock-regeneration, and gate commands run through it). ● The presence of a recognizable host manifest and lockfile (host-discovery resolves the package manager).
 - **Cross-bound with ↔** ↔ `rules/host-discovery.md` (manifest / lockfile / pin-policy discovery). ↔ `rules/production-ready-prs.md` (the change-set ships tests + CHANGELOG + conformant commit in one set). ↔ `rules/interactive-questions.md` (version-pin inquiries route through the canonical channel). ↔ `skills/ecosystem-audit/SKILL.md` (sibling maintenance-tier skill).

@@ -43,16 +43,16 @@ for _path in (_HOOK_DIR, _LIB_DIR):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-# Both event sets come from the single source of truth at
+# The event vocabulary comes from the single source of truth at
 # ``hooks/lib/events.py``. ``_VALID_EVENTS`` is the dispatcher
-# whitelist; ``_HOOK_SPECIFIC_EVENTS`` is the envelope-schema
-# subset used by the failure-fallback path so it remains usable
-# even when ``emit_hook_context`` itself fails to import.
-from events import (
-    HOOK_SPECIFIC_OUTPUT_EVENTS as _HOOK_SPECIFIC_EVENTS,
-)
+# whitelist; ``_failure_envelope`` picks the failure shape for the
+# failure-fallback path so it remains usable even when
+# ``emit_hook_context`` itself fails to import.
 from events import (
     SUPPORTED_EVENTS as _VALID_EVENTS,
+)
+from events import (
+    failure_envelope as _failure_envelope,
 )
 
 #: Global kill switch. A truthy value silences every dispatcher-routed hook:
@@ -97,16 +97,7 @@ def _emit_failure(event_name: str, message: str) -> None:
 
     name = event_name or "UnknownEvent"
     text = f"Hook bootstrap failure: {message}"
-    payload: dict[str, object]
-    if name in _HOOK_SPECIFIC_EVENTS:
-        payload = {
-            "hookSpecificOutput": {
-                "hookEventName": name,
-                "additionalContext": text,
-            }
-        }
-    else:
-        payload = {"systemMessage": text}
+    payload = _failure_envelope(name, text)
     sys.stdout.write(_json.dumps(payload, separators=(",", ":")) + "\n")
 
 

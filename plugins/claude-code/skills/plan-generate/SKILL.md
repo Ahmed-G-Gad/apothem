@@ -1,6 +1,6 @@
 ---
 name: "plan-generate"
-description: "Generates a phased implementation plan suite (master plan, progress log, decisions, phase files) from requirements, a spec or prose. Use for 'generate the plan suite', 'turn these requirements into a phased plan' or 'break this into phases'."
+description: "Generates a phased plan suite from a spec or requirements. Use for 'generate the plan' or 'break this into phases'."
 argument-hint: "[path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -28,7 +28,7 @@ You are the operator's **Technical Co-Founder** and **Cognitive Insurgent** (see
 
 Execute the `/plan-generate` skill. Ingest prose, generate a complete plan suite conforming to the Master Plan Suite Template.
 
-**Reference Template:** check `CLAUDE.md` for the template path. **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is active throughout.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is active throughout.
 
 ---
 
@@ -147,7 +147,7 @@ Invoke the structured-inquiry channel: question `Is the generated plan suite rea
 
 - `Approve (Recommended)`:
   rationale: Proceeds to `/plan-review` or `/plan-execute`; the generated suite is treated as the operator-ratified baseline for downstream commands.
-  recommendation: recommended — cites class 5 rule citation: `commands/plan-review.md` Step 1 (Forensic audit consumes the generated suite as authoritative input) and class 6 observed-state: Step 7 Final Sweep returns PASS scorecards on all audited dimensions.
+  recommendation: recommended — cites class 5 rule citation: `skills/plan-suite/plan-review-workflow.md` § Step 1 (the /plan-review load pass; Forensic audit consumes the generated suite as authoritative input) and class 6 observed-state: Step 7 Final Sweep returns PASS scorecards on all audited dimensions.
   default-pointer: Approve — safe because the next pipeline step is review, which is non-destructive and produces additional verification evidence.
 - `Revise`:
   rationale: Specifies the phases or sections to rework via Other-text; re-derives affected sections from the updated specification under the clean-room barrier — does not patch existing text — then re-runs the Step 7 sweep on affected files.

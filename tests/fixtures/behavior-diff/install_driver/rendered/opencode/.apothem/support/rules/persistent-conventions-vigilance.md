@@ -25,7 +25,7 @@ The agent MUST continuously evaluate whether existing artifacts remain sufficien
 
 ### 3. Ecosystem Coherence
 
-Cross-references between CM-N / TM-N / rules / skills / commands MUST be bidirectional and accurate; naming MUST be identical across surfaces; every rule / skill / command MUST be registered in `CLAUDE.md` (no orphans). New artifacts MUST be verified against existing mandates, with resolution order documented when tension exists.
+Cross-references between CM-N / TM-N / rules / skills / commands MUST be bidirectional and accurate; naming MUST be identical across surfaces; every rule / skill / command MUST be registered in its folder's `README.md` registry (no orphans). New artifacts MUST be verified against existing mandates, with resolution order documented when tension exists.
 
 ### 4. Ecosystem Gap Detection (Companion Sub-Rule Anchor)
 

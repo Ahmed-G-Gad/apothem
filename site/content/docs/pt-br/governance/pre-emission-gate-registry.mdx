@@ -2,13 +2,13 @@
 title: "Registro do portão de pré-emissão — Verificação obrigatória de quinze barras"
 description: "Verificação de conformidade obrigatória de quinze barras, executada antes da emissão de escopo significativo, com os mapeamentos de ação em caso de falha e o esquema do resultado do portão."
 machineTranslated: true
-sourceHash: "69b0b6994504621b"
+sourceHash: "a481dacc5ea669f1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **Registro canônico do portão de pré-emissão de quinze barras.** Este documento contém a tabela completa das quinze barras do portão e o bloco YAML do esquema de resultado do portão; a tabela substantiva e o esquema vivem aqui, operacionalizados por `src/apothem/rules/pre-emission-gate.md`.
 
-Antes de qualquer emissão de artefato de escopo significativo (segundo o limiar entre trivial e não trivial em `site/content/docs/governance/outward-conformity-registry.mdx` §1), execute o portão de pré-emissão de quinze barras. Mecanize via hooks PreToolUse sempre que possível (os greps mecânicos em `src/apothem/conformity/*-grep.py`, orquestrados por `src/apothem/conformity/gate.py`); raciocine onde a mecanização for impossível. **A falha de qualquer barra individual bloqueia a emissão; revise até que cada barra passe; emita com o resultado do portão registrado.**
+Antes de qualquer emissão de artefato de escopo significativo (segundo o limiar entre trivial e não trivial em `site/content/docs/governance/outward-conformity-registry.mdx` §1), execute o portão de pré-emissão de quinze barras. Mecanize via hooks PreToolUse sempre que possível (os greps mecânicos em `src/apothem/conformity/*_grep.py`, orquestrados por `src/apothem/conformity/gate.py`); raciocine onde a mecanização for impossível. **A falha de qualquer barra individual bloqueia a emissão; revise até que cada barra passe; emita com o resultado do portão registrado.**
 
 | # | Barra | Tipo de verificação | Falha → ação |
 | - | --- | ---------- | ---------------- |

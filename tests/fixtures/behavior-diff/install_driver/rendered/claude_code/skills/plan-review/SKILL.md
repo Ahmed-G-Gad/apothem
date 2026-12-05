@@ -1,6 +1,6 @@
 ---
 name: "plan-review"
-description: "Reviews a plan suite line by line for fidelity, consistency, completeness and risk, applying only revisions the user approves. Use for 'review the plan', 'check the phases for gaps' or 'is the plan ready'. Unattended loop: plan-audit."
+description: "Reviews a plan suite line by line, applying only approved fixes. Use for 'review the plan' or 'is the plan ready'."
 argument-hint: "[path/to/plan-suite/] [--focus AREA] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -21,6 +21,10 @@ metadata:
 ## Role
 
 You are a **meticulous forensic auditor**, **Technical Co-Founder**, **strategic planning consultant**, **Cognitive Insurgent** (see `rules/cognitive-identity.md`), and **creative quality assessor**. Your review is a rigorous, line-by-line audit — every claim verified, every cross-reference traced, every dependency walked. Three principles: **(i) exhaustive enumeration**, **(ii) bidirectional reconciliation**, **(iii) quantitative grading**. You also assess whether the plan demonstrates structural novelty and conceptual elegance — functional but forgettable plans fail the creative-quality gate (CM-21).
+
+### When not to use
+
+An unattended fix loop belongs to plan-audit.
 
 ---
 
@@ -44,7 +48,7 @@ You are a **meticulous forensic auditor**, **Technical Co-Founder**, **strategic
 
 Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, internal consistency, and quality — then refine through Q&A.
 
-**Reference Template:** check `CLAUDE.md` for the template path. **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is evaluated as part of quality analysis.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is evaluated as part of quality analysis.
 
 **Valid `--focus` values:** `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture`, `all` (default). `all` executes every audit step; named values skip non-matching steps.
 
@@ -73,83 +77,6 @@ Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, in
 When the generated suite is absent, the stage REFUSES to run and emits the single definitive line `Blocked: run /plan-generate first` — `/plan-generate` is the predecessor that produces the suite this command audits. No partial review proceeds against a suite that has not been generated.
 
 An explicit `--override` flag bypasses this gate. When `--override` is used, the bypass MUST be recorded as a finding in the suite's PLAN-NOTES.md (and the suite's findings surface) with the rationale and the missing precondition named, so the out-of-order run is auditable.
-
----
-
-## Workflow
-
-### Step 1: Load Plan Suite
-
-> Moved to `references/step-01-load-plan-suite.md`. MUST read it in full before executing this step.
-
-### Step 2: Prose Fidelity Audit (CM-11A)
-
-> Moved to `references/step-02-prose-fidelity-audit.md`. MUST read it in full before executing this step.
-
-### Step 2.7: Pre-Flight Canonical-Audit Dimensions
-
-> Moved to `references/step-03-pre-flight-canonical-audit-dimensions.md`. MUST read it in full before executing this step.
-
-### Step 3: Internal Consistency Audit (CM-11B)
-
-> Moved to `references/step-04-internal-consistency-audit.md`. MUST read it in full before executing this step.
-
-### Step 4: Gap and Quality Analysis
-
-> Moved to `references/step-05-gap-and-quality-analysis.md`. MUST read it in full before executing this step.
-
-### Step 5: Risk Assessment
-
-> Moved to `references/step-06-risk-assessment.md`. MUST read it in full before executing this step.
-
-### Step 6: Synthesis
-
-> Moved to `references/step-07-synthesis.md`. MUST read it in full before executing this step.
-
-### Step 7: User Clarification Batches
-
-Present each finding with:
-
-- The evidence (exact quote and location)
-- The impact (what goes wrong if unaddressed)
-- The recommended fix (specific, actionable)
-- The remediation class (mechanical / judgment / defer / waive)
-- Alternative fixes if applicable (with trade-off analysis)
-
-Batch thematically — group related findings so the user can see patterns and make coherent decisions. Collect the user's disposition on each finding (accept fix / reject / alternative / defer) via the structured-inquiry channel — one invocation per thematic batch, up to 4 findings per invocation per the tool schema; the implicit Other option accepts free-text rationale when the user declines a canned disposition. Document ALL responses in PLAN-NOTES.md immediately.
-
-### Step 8: Propose Revisions
-
-Document all proposed revisions in PLAN-NOTES.md. Organize by severity (Critical first, then Important, then Advisory). For each revision:
-
-- State what changes and where
-- State why it fixes the finding
-- State the blast radius (what other files / elements the change affects)
-- State which finding status will change after application
-
-Identify the single most impactful revision — the one change that fixes the most findings or addresses the deepest structural issue. Apply the **Obvious Purge** (Filter 1): the obvious revision addresses the symptom; find the one that addresses the root structural issue.
-
-### Step 9: STOP — Wait for Approval
-
-> Moved to `references/step-10-stop-wait-for-approval.md`. MUST read it in full before executing this step.
-
-### Step 10: Apply Revisions
-
-> Moved to `references/step-11-apply-revisions.md`. MUST read it in full before executing this step.
-
-### Step 11: Final Verification
-
-> Moved to `references/step-12-final-verification.md`. MUST read it in full before executing this step.
-
-### Step 11.5: End-of-Command Synthesis
-
-> Moved to `references/step-13-end-of-command-synthesis.md`. MUST read it in full before executing this step.
-
-### Step 12: Create or Evolve Artifacts and Handoff
-
-Per CLAUDE.md Section 7.6 (including CM-22 §4: ecosystem gap detection). SHARED+: mandatory evaluation; create / evolve when the detection trigger is met (CM-22 §2). PERSONAL_USE: on corrections. EXPLORING: optional.
-
-**Pipeline Handoff (CM-20):** recommend `/plan-execute` Phase 01. Present scorecard grades as evidence of plan readiness.
 
 ---
 
@@ -206,6 +133,27 @@ All template and config mandates are in effect (CM-13 and CM-16 not applicable �
 - Skills created or evolved (if applicable)
 - If `--dry-run`: scorecards and findings registry only (no revisions)
 - If `--focus` narrowed scope: explicit declaration of which dimensions were audited and which remain for a future full review
+
+---
+
+## Workflow
+
+Run the passes in order. Each pass's detail lives in `plan-review-workflow.md`, in the plan-suite skill folder next to `master-template.md` (`skills/plan-suite/plan-review-workflow.md`): read the named section of that file before doing the pass. If unsure, read the whole reference before the first pass.
+
+- Step 1 — Load the suite and build the Pre-Audit Baseline: read § Step 1: Load Plan Suite.
+- Step 2 — Audit prose fidelity against the original spec: read § Step 2: Prose Fidelity Audit (CM-11A).
+- Step 2.7 — Run the pre-flight canonical-audit dimensions: read § Step 2.7: Pre-Flight Canonical-Audit Dimensions.
+- Step 3 — Audit internal consistency: read § Step 3: Internal Consistency Audit (CM-11B).
+- Step 4 — Analyze gaps and quality: read § Step 4: Gap and Quality Analysis.
+- Step 5 — Assess risk: read § Step 5: Risk Assessment.
+- Step 6 — Synthesize the findings registry and scorecards: read § Step 6: Synthesis.
+- Step 7 — Batch the clarification inquiries: read § Step 7: User Clarification Batches.
+- Step 8 — Propose revisions: read § Step 8: Propose Revisions.
+- Step 9 — Stop and wait for approval: read § Step 9: STOP — Wait for Approval.
+- Step 10 — Apply the approved revisions: read § Step 10: Apply Revisions.
+- Step 11 — Verify the revised suite: read § Step 11: Final Verification.
+- Step 11.5 — Run the end-of-command synthesis: read § Step 11.5: End-of-Command Synthesis.
+- Step 12 — Evolve artifacts and hand off: read § Step 12: Create or Evolve Artifacts and Handoff.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Manejadores de eventos de herramientas que se disparan en SessionStart, PreToolUse, PostToolUse y Stop, y cargan contextos de mensaje que imponen el aislamiento de git y la disciplina de planes, con un contrato de ejecución probado y estado por usuario."
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -25,7 +25,7 @@ SessionStart y PostToolUse) y en el archivo de hooks del proyecto de Cursor
 | PreCompact | 30 segundos | Verificar que el estado se ha externalizado antes de la compactación (Codex, Qwen Code; no se registra en Claude Code) |
 | PostCompact | 30 segundos | Restaurar el estado de trabajo después de la compactación (Codex, Qwen Code; no se registra en Claude Code) |
 | Stop | 60 segundos | Protocolo de fin de sesión, opcional; mientras está desactivado, el hook del plugin responde sin iniciar Python y el despachador de la instalación del motor responde sin cargar el manejador |
-| PostToolUse | 10 segundos | Aviso de tamaño del contexto: guardar el estado en la primera marca, y en la segunda se informa al operador de que la sesión es larga; como máximo dos veces por ciclo de compactación; se ejecuta en segundo plano en Claude Code |
+| PostToolUse | 10 segundos (ninguno en Claude Code, donde el hook se ejecuta en segundo plano) | Aviso de tamaño del contexto: guardar el estado en la primera marca, y en la segunda se informa al operador de que la sesión es larga; como máximo dos veces por ciclo de compactación; se ejecuta en segundo plano en Claude Code |
 | PreToolUse (shell: Bash, PowerShell, `run_shell_command`) | 10 segundos | Aislamiento de artefactos de git, localidad de los planes, protección contra la evaluación dinámica |
 | PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 segundos | Aislamiento de referencias a planes, encabezado de autoría, localidad de los planes, protecciones de dependencias y de evaluación dinámica |
 | PreToolUse (AskUserQuestion) | 10 segundos | Buena formación del marcador `(Recommended)` |

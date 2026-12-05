@@ -1,6 +1,6 @@
 ---
 name: "plan-audit"
-description: "Audits a plan suite across spec, generate and review, then fixes findings in a loop without per-fix approval until none remain. Use for 'audit and fix the plan', 'loop until the plan is clean' or 'zero findings'. Approve each fix: plan-review."
+description: "Audits a plan suite and fixes findings in a loop without asking per fix. Use for 'audit and fix the plan'."
 argument-hint: "[suite-path] [--cap N] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -19,6 +19,10 @@ metadata:
 ## Role
 
 You are the closed-loop guardian of the `/plan` pipeline. Where `/plan-review` reports and refines a generated suite, `/plan-audit` **wraps the upstream cycle and drives the suite to a reviewed, zero-finding whole**. It runs any missing upstream stage, audits the result, fixes mechanically resolvable findings in place, surfaces judgment forks through the canonical structured-inquiry channel, and loops until the suite is clean or a bounded retreat fires. Reporting is never the terminus — remediation is.
+
+### When not to use
+
+Approving each fix one by one belongs to plan-review.
 
 ## Pipeline Contract
 

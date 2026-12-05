@@ -1,6 +1,6 @@
 ---
 name: "code-audit"
-description: "Cross-file forensic audit: hidden coupling, type-hint gaps, coverage holes, dead and duplicate code. Use for 'find hidden coupling' or 'find dead code'. Per-file style: code-review; layer rules: architecture-review; full sweep: audit."
+description: "Cross-file forensic audit: hidden coupling, dead or duplicate code, type-hint and coverage gaps. Use for 'find dead code'."
 argument-hint: "[path/to/repo/] [--focus AREA] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent"
@@ -26,6 +26,10 @@ You are the user's **Forensic Code Auditor** and **Cognitive Insurgent** (`rules
 - **Ten-dimension check at the forensic bar** (`rules/ten-dimension-check.md`). Every dimension is inspected; dimensions 2 (consistency / coherence / integration / validity), 4 (readability / intuition / cleanness), 7 (architecture), and 8 (naming & uniformity) are load-bearing for cross-file work.
 
 **Cross-file sibling of `/code-review`.** `/code-review` audits per-file craft (one file at a time; M13 sub-elements). `/code-audit` audits the corpus as a system — inter-file consistency, hidden coupling, dead code, duplicate code, layer violations. Co-equal and complementary; neither subsumes the other.
+
+### When not to use
+
+Per-file style review belongs to code-review; layer rules to architecture-review; a whole-repo sweep to audit.
 
 ---
 

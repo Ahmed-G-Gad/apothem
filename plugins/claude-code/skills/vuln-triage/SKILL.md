@@ -1,6 +1,6 @@
 ---
 name: "vuln-triage"
-description: "Triages one named CVE or advisory: severity, affected lockfile surface, reachability, and a patch, upgrade, mitigate or accept route. Use for 'triage this CVE' or 'does this advisory affect us'. Applies no fixes; repo-wide scans: security-audit."
+description: "Triages one named CVE or advisory: severity, reachability, fix route. Use for 'does this advisory affect us'."
 user-invocable: true
 argument-hint: "[--advisory ID] [--focus PATH]"
 disable-model-invocation: false
@@ -32,6 +32,7 @@ A deliberately narrow surface. The skill is NOT:
 - **A penetration tester.** Exploitability is assessed by reachability analysis and advisory metadata, not by constructing or executing an exploit. No proof-of-concept payload is authored or run.
 - **A CVSS authority.** It applies a CVSS-style classification to rank the advisory against the host's actual exposure; it does not publish or amend the upstream CVSS base score.
 - **A dependency-graph resolver.** Transitive-dependency math is the package manager's job; the skill reads the resolved lockfile, it does not re-solve the graph.
+- **When not to use.** Applies no fixes. A repo-wide scan belongs to security-audit.
 
 ## Workflow
 
@@ -86,7 +87,7 @@ When triage reaches a decision in any of the seven authoritative-data categories
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every single-advisory triage record's seven-field shape (the Return Contract is the disposition's authoritative surface). ● Every remediation route selection against the closed `{patch, upgrade, mitigate, accept}` set. ● Every downstream remediation change-set the triage record routes to. ◐ The host's security-advisory ledger append where one exists.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "vuln-triage" (skills/ class). ● The security-cohort triage mission (severity-classify and route remediation for vulnerabilities and advisories).
+- **Satisfies →** ● `skills/README.md` registry row "vuln-triage" (skills/ class). ● The security-cohort triage mission (severity-classify and route remediation for vulnerabilities and advisories).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Read / Glob / Grep / Bash surface (the skill maps the advisory to host state by discovery). ● The presence of a resolvable advisory ID and a readable host manifest (the skill STOPs and surfaces recovery when either is absent).
 - **Cross-bound with ↔** ↔ `rules/host-discovery.md` (M1 — affected surface and manifest discovered, never assumed). ↔ `rules/interactive-questions.md` (the structured-inquiry channel for accepted-risk and version-pin decisions). ↔ `rules/production-ready-prs.md` (M15 — the remediation change-set the Recommended Next Step routes to). ↔ `rules/disclosure-ledger.md` (M2 — triage dispositions recorded as findings). ↔ `skills/ecosystem-audit/SKILL.md` (sibling skill under the same registry section).

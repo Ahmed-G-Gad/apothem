@@ -20,6 +20,8 @@ Houses the Master Plan Suite Template — the canonical specification referenced
 ## Contents
 
 - `master-template.md` — the full template defining plan-suite structure, the mandate catalog (TM-1–28), the core-principle catalog (CP-1–27), and the Technical Co-Founder Framework.
+  The file opens with its own `## Contents` list. A stage reads the sections it needs, using the "What the command reads" column of the Invoking Surfaces table, and not the whole file.
+- `plan-review-workflow.md` — the per-pass workflow detail of `/plan-review` (Steps 1 to 12), read section by section by that command.
 
 ## Auto-Load Contract
 
@@ -81,7 +83,7 @@ The skill emits **no artifacts of its own**; it is a passive template read by co
 
 ### File-Authoring Contract
 
-The skill is `allowed-tools: "Read"` — it authors no files directly. The contract applies to consuming `/plan` pipeline stages: every NEW codebase file the consumer creates follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the consumer MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical header through `scripts/inject-header.py`, and the header-inject-guard hook at `hooks/messages/pretooluse-{write,edit}-header-guard.md` reports a missing one. Plan-suite artifacts (PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, per-phase PHASE.md / REPORT.md) are header-exempt under the `.apothem/plans/**` exception class.
+The skill is a passive template read by path; it authors no files itself. The contract applies to consuming `/plan` pipeline stages: every NEW codebase file the consumer creates follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the consumer MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical header through `scripts/inject-header.py`, and the header-inject-guard hook at `hooks/messages/pretooluse-{write,edit}-header-guard.md` reports a missing one. Plan-suite artifacts (PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, per-phase PHASE.md / REPORT.md) are header-exempt under the `.apothem/plans/**` exception class.
 
 ### Structured Inquiry on Ambiguity
 
@@ -95,11 +97,11 @@ The three-element conformity discipline applies to **consumers** of this templat
 
 **Authority inquiry surface (M5).** Per the Structured Inquiry on Ambiguity stanza above; this anchor binds the M5 discipline to the seven-category inquiry catalog at `rules/authority-inquiry-categories.md` §1.
 
-**Pre-emission self-check (M4).** Every plan-suite artifact emitted from this template — `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, every `phases/NN-topic/PHASE.md`, every `phases/NN-topic/REPORT.md` — passes the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` before the consuming `/plan` stage considers the artifact complete. The gate's attestation lands in the artifact's working trace (specifically, the corresponding REPORT.md's "Pre-Emission Gate Attestation" section per the established reporting convention). Mechanical-fraction bars run via the per-bar matchers at `conformity/*-grep.py`; reasoned bars are evaluated inline by the consuming command.
+**Pre-emission self-check (M4).** Every plan-suite artifact emitted from this template — `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, every `phases/NN-topic/PHASE.md`, every `phases/NN-topic/REPORT.md` — passes the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` before the consuming `/plan` stage considers the artifact complete. The gate's attestation lands in the artifact's working trace (specifically, the corresponding REPORT.md's "Pre-Emission Gate Attestation" section per the established reporting convention). Mechanical-fraction bars run via the per-bar matchers at `conformity/*_grep.py`; reasoned bars are evaluated inline by the consuming command.
 
 ## Resolution & Recovery
 
-Not directly invocable. The `/plan` pipeline stages resolve this template via the path declared in `CLAUDE.md` Source Layout (currently `skills/plan-suite/master-template.md`). Resolution is path-based, not registry-based — there is no fallback registry and no auto-discovery; the path must match exactly.
+Not directly invocable. The `/plan` pipeline stages resolve this template by its fixed path `skills/plan-suite/master-template.md`. Resolution is path-based, not registry-based — there is no fallback registry and no auto-discovery; the path must match exactly.
 
 **Fallback handling.** If the template file is missing, malformed (corrupted YAML/markdown that prevents parsing of the TM-N / CP-N sections), or unreachable: STOP and inform the user. Do NOT regenerate the template from training-time memory or scaffold a partial replacement — `/plan` pipeline stages depend on the canonical TM-N / CP-N IDs, and any divergence silently corrupts every cross-reference downstream. Recovery options surfaced via the structured-inquiry channel: (a) re-clone or re-install the apothem ecosystem from version control (Recommended); (b) restore the template file from a backup; (c) point commands at a known-good template via an explicit override path.
 
@@ -112,7 +114,7 @@ Invoke `/plan-generate` to consume this skill's `master-template.md` and materia
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every `/plan` stage's resolution of the master template at `skills/plan-suite/master-template.md`. ● Every TM-N / CP-N cross-reference resolution across the eight `/plan` pipeline stages. ● Every plan-suite emission's structural conformity (the template is the canonical schema). ◐ The version-compatibility gate (`Requires template v0.1.0+`).
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "plan-suite". ● `CLAUDE.md` Project Purpose (the eight `/plan` pipeline stages consume this skill's template).
-- **Established by ↑** ● `CLAUDE.md` Source Layout. ● `CLAUDE.md` Project Purpose (the path declaration `skills/plan-suite/master-template.md`). ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention).
+- **Satisfies →** ● `skills/README.md` registry row "plan-suite". ● `CLAUDE.md` Project Purpose (the eight `/plan` pipeline stages consume this skill's template).
+- **Established by ↑** ● `CLAUDE.md` Source Layout. ● `skills/plan-suite/master-template.md` (the fixed template path). ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention).
 - **Gated by ←** ● The harness's Read tool surface (commands resolve the template by reading the canonical path). ● The presence of the template file at the canonical path (path-based resolution per the Resolution & Recovery clause).
 - **Cross-bound with ↔** ↔ `commands/plan-spec.md` + `commands/plan-generate.md` + `commands/plan-review.md` + `commands/plan-audit.md` + `commands/plan-design.md` + `commands/plan-execute.md` + `commands/plan-status.md` + `commands/plan-amend.md` (the eight consumer commands). ↔ `skills/ecosystem-audit/SKILL.md` (sibling skill under the same registry section).

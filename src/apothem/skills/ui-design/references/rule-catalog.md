@@ -4,6 +4,18 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file governs every check. It sets the band of each rule, the grade of each finding, the way each check is made, and the way an exception is written down. The detail of a rule lives in the file named in its row. This file does not repeat that detail.
 
+## Contents
+
+- [Bands](#bands)
+- [Grades](#grades)
+- [Grade words in topic files](#grade-words-in-topic-files)
+- [Check classes](#check-classes)
+- [Precedence](#precedence)
+- [Rule index](#rule-index)
+- [Exception lines](#exception-lines)
+- [Flags and downgrades](#flags-and-downgrades)
+- [Scope of taste](#scope-of-taste)
+
 **One home per value.** Every number, threshold, size, duration, ratio, token value, and exemption list has exactly one home file. Any other file cites that home by file and section instead of restating the value. This file is the home for grades, bands, guards, ids, check classes, the `not checked` reasons, downgrade lists, the baseline, baseline-subject, and material-guard section lists, and the exception-line syntax. It is also the home for the WCAG thresholds in the baseline rows and the state sets of `lay-02`. It holds the `tgt-04` house target with its hit-area definition, scope, and exemptions, the `typ-01` house limits, the `tok-01` token-derived forms and optical-adjustment marker, and the rotation and bookkeeping thresholds. Every other value lives in the file named in the row's Detail column.
 
 ## Bands

@@ -2,7 +2,7 @@
 name: "multi-source-research"
 version: "0.2.0"
 updated: "2026-10-26"
-description: "Writes a cited, cross-verified research report with confidence levels, finding new sources. Use for 'research X deeply' or 'find sources on'. Given documents: source-synthesis; one claim: fact-checker; a bare source list: research-scout."
+description: "Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply' or 'find sources on X'."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[research question]"
@@ -36,6 +36,7 @@ This skill carries a deliberately narrow surface. It is NOT:
 - **Not a plan-suite generator.** Phase decomposition and plan structure belong to the `/plan` pipeline stages; this skill consumes no plan template and writes no plan-suite artifact.
 - **Not a documentation generator.** The report is working research evidence, not user-facing documentation. User-facing docs land at the host's documentation surfaces per `rules/host-discovery.md`.
 - **Not a single-source summarizer.** A claim resting on one source is reported at the lowest confidence with the dependency named; one source never closes a claim.
+- **When not to use.** Combining documents already in hand belongs to source-synthesis; checking one claim to the fact-checker agent; a bare ranked source list to the research-scout agent.
 
 ## Workflow
 
@@ -90,7 +91,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every multi-source research engagement's decompose → fan-out → fetch → verify → synthesize workflow. ● Every cited report's claim / source / confidence / open-question shape. ● Every parallel source-discovery fan-out via the Research Team pattern.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "multi-source-research" (skills/ class). ● The research cohort mission (fan-out, fetch, adversarially verify, synthesize a cited report).
+- **Satisfies →** ● `skills/README.md` registry row "multi-source-research" (skills/ class). ● The research cohort mission (fan-out, fetch, adversarially verify, synthesize a cited report).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's WebSearch / WebFetch / Agent tool surfaces (the skill fans out and fetches through them). ● The structured-inquiry channel for underspecified questions.
 - **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (the Research Team fan-out pattern Step 2 dispatches). ↔ `rules/interactive-questions.md` (the structured-inquiry channel for ambiguity). ↔ `skills/ecosystem-audit/SKILL.md` + `skills/plan-suite/SKILL.md` (sibling skills under the same registry section).

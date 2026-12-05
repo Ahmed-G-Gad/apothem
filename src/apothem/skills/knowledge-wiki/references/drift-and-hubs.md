@@ -4,6 +4,11 @@
 
 Reference for the [`knowledge-wiki`](../SKILL.md) skill, `drift` and `hubs` modes. Both are computed from the files with Glob, Grep, and Read; neither depends on a script. Page shapes and log syntax are in [`page-templates.md`](page-templates.md).
 
+## Contents
+
+- [Drift](#drift)
+- [Hubs](#hubs)
+
 ## Drift
 
 Drift answers one question: did the base change since the last time anyone looked? It stays silent when the answer is no.

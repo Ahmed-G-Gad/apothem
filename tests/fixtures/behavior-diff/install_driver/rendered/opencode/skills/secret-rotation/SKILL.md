@@ -84,7 +84,7 @@ When the rotation reaches a decision in any of the seven authoritative-data cate
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every exposed-credential rotation the operator invokes. ● Every plaintext-to-indirection config rewiring under the host's ratified secret surface. ◐ The per-ref history-rewrite decision under the destructive-op floor.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "secret-rotation" (skills/ class). ● `rules/production-ready-prs.md` supply-chain-posture preservation (no secret literal in tracked source).
+- **Satisfies →** ● `skills/README.md` registry row "secret-rotation" (skills/ class). ● `rules/production-ready-prs.md` supply-chain-posture preservation (no secret literal in tracked source).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's tool surface (Read / Write / Edit / Glob / Grep / Bash). ● Operator confirmation of revocation before re-issue.
 - **Cross-bound with ↔** ↔ `rules/host-discovery.md` (secret-manager and `.env` convention discovery). ↔ `rules/interactive-questions.md` (per-ref destructive-op floor on history rewrites). ↔ `rules/production-ready-prs.md` (supply-chain posture). ↔ `conformity/secret_leak_grep.py` (the mechanical sweep this skill routes to). ↔ `skills/ecosystem-audit/SKILL.md` (sibling skill under the same registry section).

@@ -2,7 +2,7 @@
 title: "الخطّافات"
 description: "معالِجات أحداث الأدوات التي تنطلق عند SessionStart وPreToolUse وPostToolUse وStop، وتُحمِّل سياقات رسائل تفرض عزل git وانضباط الخطط، مع عقد وقت تشغيل مُختبَر وحالة لكل مستخدم."
 machineTranslated: true
-sourceHash: "3d08c7b15b66ec65"
+sourceHash: "679bb1dc3ebba207"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -26,7 +26,7 @@ sourceHash: "3d08c7b15b66ec65"
 | <bdi>PreCompact</bdi> | 30 ثانية | التحقّق من إخراج الحالة خارجيًا قبل الضغط (<bdi>Codex</bdi>، و<bdi>Qwen Code</bdi>؛ غير مُسجَّل على <bdi>Claude Code</bdi>) |
 | <bdi>PostCompact</bdi> | 30 ثانية | استعادة حالة العمل بعد الضغط (<bdi>Codex</bdi>، و<bdi>Qwen Code</bdi>؛ غير مُسجَّل على <bdi>Claude Code</bdi>) |
 | <bdi>Stop</bdi> | 60 ثانية | بروتوكول نهاية الجلسة، اختياري؛ وما دام مُعطَّلًا، يُجيب خطّاف الإضافة دون تشغيل <bdi>Python</bdi>، ويُجيب مُوزِّع تثبيت المحرّك دون تحميل المُعالِج |
-| <bdi>PostToolUse</bdi> | 10 ثوانٍ | تنبيه بحجم السياق: حفظ الحالة عند العلامة الأولى، وعند الثانية يُبلَّغ المُشغِّل بأن الجلسة طويلة؛ مرتين على الأكثر لكل دورة ضغط؛ ويعمل في الخلفية على <bdi>Claude Code</bdi> |
+| <bdi>PostToolUse</bdi> | 10 ثوانٍ (بلا مهلة على <bdi>Claude Code</bdi>، حيث يعمل الخطاف في الخلفية) | تنبيه بحجم السياق: حفظ الحالة عند العلامة الأولى، وعند الثانية يُبلَّغ المُشغِّل بأن الجلسة طويلة؛ مرتين على الأكثر لكل دورة ضغط؛ ويعمل في الخلفية على <bdi>Claude Code</bdi> |
 | <bdi>PreToolUse</bdi> (الصدفة: <bdi>Bash</bdi>، و<bdi>PowerShell</bdi>، و<bdi>`run_shell_command`</bdi>) | 10 ثوانٍ | عزل مُنتَجات <bdi>Git</bdi>، ومحلّية الخطط، وحارس التقييم الديناميكي |
 | <bdi>PreToolUse</bdi> (<bdi>Write/Edit/NotebookEdit/apply_patch</bdi>) | 10 ثوانٍ | عزل مراجع الخطط، وترويسة التأليف، ومحلّية الخطط، وحارسا الاعتماديات والتقييم الديناميكي |
 | <bdi>PreToolUse</bdi> (<bdi>AskUserQuestion</bdi>) | 10 ثوانٍ | سلامة صياغة الواسم <bdi>`(Recommended)`</bdi> |

@@ -1,6 +1,6 @@
 ---
 name: "paper-toolkit"
-description: "Paper tasks outside a research suite: reading notes, comparisons, related work, reviewer questions, reference dedupe, DOIs to BibTeX. Referee review: research-review; suites: research; references: citation-auditor; loose files: source-synthesis."
+description: "Paper tasks: reading notes, related work, likely reviewer questions, DOIs to BibTeX. Referee review: research-review."
 user-invocable: true
 argument-hint: "[--mode note|compare|related|critique|style|entries] [PAPER_DRAFT_OR_IDENTIFIERS...] [--focus QUESTION]"
 disable-model-invocation: false
@@ -31,6 +31,7 @@ The user supplies one or more papers, or a draft, and asks for a note on a paper
 - **Not a synthesis of loose documents.** Notes, reports, and pages with no paper focus belong to `skills/source-synthesis/SKILL.md`.
 - **Not a knowledge base.** Filing a paper into a project wiki is `skills/knowledge-wiki/SKILL.md`; picking one approach among several is `skills/decision-matrix/SKILL.md`.
 - **Not a referee review.** A scored review with a verdict, a venue profile, or a recommendation on a scale is `commands/research-review.md`, which also takes a paper outside any suite through its `--paper` mode. The critique here is the author's own pre-submission reading: it gives no verdict and no score, and is labelled a model-assisted reading.
+- **When not to use.** A referee review belongs to research-review; a full research pipeline to research; reference checking to the citation-auditor agent; combining loose files to source-synthesis.
 
 ## Workflow
 
@@ -120,7 +121,7 @@ The mode, the focus question, the contribution statement, which papers a compari
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every reading note, comparison, related-work draft with its coverage report, critique, style-pass report, and entry set this skill emits.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row for the skills/ class. ● The research cohort's suite-free paper surface. ● `rules/authoritative-referencing-assurance.md` §1 to §4 and `rules/authoritative-referencing-provenance.md` §1 to §3, which load by path only when a research file is open; the `critique` and `related` modes carry them into a plain chat about a draft. ● `rules/authoritative-referencing-provenance.md` §7 in every mode and §8 in `note` and `critique`, which a plain chat about a paper does not load by path.
+- **Satisfies →** ● `skills/README.md` registry (skills/ class). ● The research cohort's suite-free paper surface. ● `rules/authoritative-referencing-assurance.md` §1 to §4 and `rules/authoritative-referencing-provenance.md` §1 to §3, which load by path only when a research file is open; the `critique` and `related` modes carry them into a plain chat about a draft. ● `rules/authoritative-referencing-provenance.md` §7 in every mode and §8 in `note` and `critique`, which a plain chat about a paper does not load by path.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Read / Glob / Grep / WebSearch / Agent surface (Agent dispatches `citation-auditor` and `research-scout`). ● Supplied papers or drafts, and the user's answer on mode and focus.
 - **Cross-bound with ↔** ↔ `rules/authoritative-referencing-provenance.md` (access labels, the model-reading limit, the data boundary, and the standing-is-not-evidence limit). ↔ `rules/authoritative-referencing-assurance.md` (proof, number, and novelty checks). ↔ `rules/source-accessibility.md` (unreachable sources). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `rules/host-discovery.md` (the suite is discovered). ↔ `agents/citation-auditor.md` + `agents/research-scout.md` (verification and discovery). ↔ `skills/source-synthesis/SKILL.md` + `skills/multi-source-research/SKILL.md` + `skills/knowledge-wiki/SKILL.md` + `skills/decision-matrix/SKILL.md` (sibling research skills). ↔ `commands/research-sources.md` + `commands/research-synthesis.md` + `commands/research-paper.md` + `commands/research-review.md` (the suite stages this skill defers to).

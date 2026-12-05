@@ -9,6 +9,22 @@ the evidence base was searched, the study identity that sits above a source,
 the screening disclosures that keep the flow counts auditable, and the
 risk-of-bias record.
 
+## Contents
+
+- [1. Where the record lives](#1-where-the-record-lives)
+- [2. The per-pass record](#2-the-per-pass-record)
+- [3. Reconciliation and incomplete passes](#3-reconciliation-and-incomplete-passes)
+- [4. Strategy check against known items](#4-strategy-check-against-known-items)
+- [5. Supplementary passes](#5-supplementary-passes)
+- [6. Evidence classes](#6-evidence-classes)
+- [7. Study identity above the source](#7-study-identity-above-the-source)
+- [8. Flow counts](#8-flow-counts)
+- [9. Eligibility is independent of rank](#9-eligibility-is-independent-of-rank)
+- [10. Reviewer mode and adjudication](#10-reviewer-mode-and-adjudication)
+- [11. Integrity status](#11-integrity-status)
+- [12. Risk-of-bias record](#12-risk-of-bias-record)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to R9 (the PRISMA flow and its search
 reporting) and to R2 (the search is itself a method a third party can re-run).
 `rules/authoritative-referencing-provenance.md` §2 requires a search record

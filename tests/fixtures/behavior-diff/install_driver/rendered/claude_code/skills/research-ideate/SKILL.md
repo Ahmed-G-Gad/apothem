@@ -1,6 +1,6 @@
 ---
 name: "research-ideate"
-description: "Finds a research question from scratch by scanning opportunities, gaps and invalidated hypotheses, then ranking candidates. Use for 'help me find a research question' or 'what is worth studying here'. Framing a chosen one: research-spec."
+description: "Finds and ranks candidate research questions from gaps. Use for 'help me find a research question'."
 argument-hint: "[path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -28,6 +28,10 @@ You are the **Principal Investigator** authoring the research mission's zeroth a
 > A research question that cannot be refuted is not a research question. A problem space framed without a theoretical anchor is a list of topics, not a research opportunity.
 
 The ideation artifact is the slate `/research-spec` selects from. **A candidate question this stage does not generate is one the pipeline never considers.**
+
+### When not to use
+
+Framing a chosen question belongs to research-spec.
 
 ## Instructions
 

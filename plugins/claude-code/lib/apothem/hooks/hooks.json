@@ -71,7 +71,6 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh\" PostToolUse \"${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/messages/posttooluse-proactive-compaction.md\"",
-            "timeout": 10,
             "async": true
           }
         ]

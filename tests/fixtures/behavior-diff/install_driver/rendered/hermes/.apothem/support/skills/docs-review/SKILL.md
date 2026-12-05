@@ -2,7 +2,7 @@
 name: "docs-review"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Reviews documentation pages for clarity, broken links, code-block tags, citations and API coverage, ranking findings per page. Use for 'review the docs' or 'find broken doc links'. Does not rewrite pages; rewriting: document-authoring."
+description: "Reviews doc pages for clarity, broken links and API coverage. Use for 'review the docs'. Rewrites: document-authoring."
 argument-hint: "[path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
@@ -21,6 +21,10 @@ You are the user's **Senior Technical Writer** and **Cognitive Insurgent** (`rul
 
 - **Cognitive filters** per `rules/cognitive-identity.md` §2 — Obvious Purge and Aesthetic Demand on every severity call.
 - **Seven-axes attestation** per §1: the published prose is the observed surface; each non-trivial finding names the axes it touches.
+
+### When not to use
+
+This review does not rewrite pages; rewriting belongs to document-authoring.
 
 ---
 

@@ -37,6 +37,7 @@ if str(_LIB_DIR) not in sys.path:
 from events import (
     HOOK_SPECIFIC_OUTPUT_EVENTS as _HOOK_SPECIFIC_OUTPUT_EVENTS,
 )
+from events import failure_envelope as _failure_envelope
 from header_check import edit_lacks_header, project_adopts_header, write_lacks_header
 from log import get_logger
 from message_text import advisory_section, fill_placeholders, strip_maintainer_text
@@ -1649,8 +1650,13 @@ def emit_hook_envelope(event_name: str, additional_context: str, quiet: bool) ->
 
 
 def emit_failure_envelope(event_name: str, message: str) -> None:
-    """Print a failure envelope to stdout; used as the last-resort path."""
-    envelope = build_envelope(
+    """Print a failure envelope to stdout; used as the last-resort path.
+
+    A failure on ``Stop`` goes in ``systemMessage``, never in the
+    ``additionalContext`` that would continue the conversation
+    (:func:`events.failure_envelope`).
+    """
+    envelope = _failure_envelope(
         event_name or "UnknownEvent",
         f"Hook execution failure: {message}",
     )

@@ -83,7 +83,7 @@ Every diagram reflects **current reality**, never historical or aspirational sta
 | `commands/*.md` | Pipeline-shaped commands emit a flowchart of the pipeline's decision-tree (every `commands/plan-*.md` carries a Mermaid `flowchart TD` of its workflow). |
 | `output-styles/*.md` | Preserve diagram blocks rather than flattening them — a concise output style does not collapse a Mermaid `flowchart` to a bulleted list. |
 | `hooks/messages/*.md` | Carry diagrams when the hook's subject matter is structural (the dispatcher's flow, the precedence stack of overlapping matchers). |
-| `conformity/*-grep.py` headers | Carry no diagrams (single-purpose scripts; structural surface is the dispatch tree at `conformity/gate.py`). |
+| `conformity/*_grep.py` headers | Carry no diagrams (single-purpose scripts; structural surface is the dispatch tree at `conformity/gate.py`). |
 
 ### 6. Failure Recovery — When a Diagram Is Missing or Stale
 

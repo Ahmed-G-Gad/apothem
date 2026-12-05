@@ -15,13 +15,13 @@ the dimensional level when an audit team is deployed.
 
 ### 1. Census
 
-Glob all ecosystem files. Count rules, commands, skills, agents, hooks. Verify counts match `CLAUDE.md` registries and `MEMORY.md` claims.
+Glob all ecosystem files. Count rules, commands, skills, agents, hooks. Verify counts match the registry tables in each folder's `README.md` (`rules/README.md`, `skills/README.md`, `commands/`, `agents/`, `hooks/`) and `MEMORY.md` claims.
 
 ### 2. Cross-Reference Audit (parallel)
 
 Deploy three parallel agents (use the persistent agent definitions from `agents/` where available: `convention-auditor.md` for Agent A, `memory-auditor.md` for Agent C):
 
-- **Agent A (Structure)** — Verify `CLAUDE.md` registries: every listed file exists, every file on disk is listed. Check scope labels against actual frontmatter. Verify the Rule-Delegated Mandates table against rule file contents. Check CM-N / TM-N / CP-N reference integrity.
+- **Agent A (Structure)** — Verify the per-folder `README.md` registries: every listed file exists, every file on disk is listed. Check scope labels against actual frontmatter. Check CM-N / TM-N / CP-N reference integrity.
 - **Agent B (Artifacts)** — Verify commands, skills, agents, hooks: frontmatter validity, internal cross-references, pipeline-ordering consistency, hook CM-N alignment with CM-14. Apply the Harness-Component Alignment Dimension below to every shipped harness component (skill, command, agent, hook, MCP surface).
 - **Agent C (Memory + Quality)** — Verify `MEMORY.md` accuracy against filesystem state. Spot-check rules for required sections. Identify stale references. Brainstorm improvement opportunities classified FIX / ENHANCE / CONSIDER / DEFER.
 
@@ -43,7 +43,7 @@ Apply FIX-classified items **only**. Report changes with before / after line cou
 
 ### 6. Pre-Emission Self-Check
 
-Before emitting the report (and before applying any `--fix` change), run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the audit's own outputs as the artifact under review. Each bar is marked `pass` or `n/a` (with reason); the attestation is recorded in the report's closing section. Mechanical bars (M5 authority placeholders, M7 option annotation, M8 hedging vocabulary, M10 binding reciprocity, M13 code craft) are operationalized by the per-bar matchers at `conformity/*-grep.py`; mechanical-and-reasoned bars (M3 ten dimensions, M9 visual leverage, M12 phase layout, M14 systemicity, M15 production readiness) pair a matcher with inline evaluation of the part no matcher covers; reasoned bars (M1 host agnosticism, M2 editorial disclosure, M4 self-application, M6 expertise, M11 agile sprints) are evaluated inline. A failing bar blocks emission until the defect is corrected — the audit's own emission honors the discipline it audits in the host.
+Before emitting the report (and before applying any `--fix` change), run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the audit's own outputs as the artifact under review. Each bar is marked `pass` or `n/a` (with reason); the attestation is recorded in the report's closing section. Mechanical bars (M5 authority placeholders, M7 option annotation, M8 hedging vocabulary, M10 binding reciprocity, M13 code craft) are operationalized by the per-bar matchers at `conformity/*_grep.py`; mechanical-and-reasoned bars (M3 ten dimensions, M9 visual leverage, M12 phase layout, M14 systemicity, M15 production readiness) pair a matcher with inline evaluation of the part no matcher covers; reasoned bars (M1 host agnosticism, M2 editorial disclosure, M4 self-application, M6 expertise, M11 agile sprints) are evaluated inline. A failing bar blocks emission until the defect is corrected — the audit's own emission honors the discipline it audits in the host.
 
 ## Improvement Classification
 

@@ -1,6 +1,6 @@
 ---
 name: "refactor-extract"
-description: "Extracts a symbol or file without changing behavior, interactively: states what it does, re-derives it clean-room, then checks nothing regressed. Use for 'extract this function' or 'move this into a module'. Delegated refactors: refactor-surgeon."
+description: "Extracts a function or file without changing behavior, then checks nothing regressed. Use for 'extract this function'."
 user-invocable: true
 argument-hint: "[--target SYMBOL_OR_FILE]"
 disable-model-invocation: false
@@ -31,6 +31,7 @@ The skill carries a deliberately narrow surface. It is NOT:
 - **Not a whole-file rewrite.** The clean-room barrier applies to the named target only. Unchanged code in the same artifact is preserved verbatim; the skill never re-derives code it was not asked to touch.
 - **Not a test author.** The skill verifies existing behavioral contracts. Where no tests exist, the skill writes behavioral assertions to capture the contract before re-derivation, but it does not build a test suite as a deliverable.
 - **Not a formatter pass.** Pure formatting normalization is a carve-out auto-decision, not an extraction refactor. The skill applies the host's ratified formatter to its own output but does not present formatting as the refactor.
+- **When not to use.** A delegated, non-interactive refactor belongs to the refactor-surgeon agent.
 
 ## Workflow
 
@@ -82,7 +83,7 @@ When the extraction reaches a decision in any authoritative-data category per `r
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every extraction refactor's clean-room re-derivation of the named target. ● Every call-site update for the extracted unit. ● The behavioral-contract verification at step 5.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "refactor-extract" (skills/ class). ● The behavior-preserving extraction mission for the developer cohort.
+- **Satisfies →** ● `skills/README.md` registry row "refactor-extract" (skills/ class). ● The behavior-preserving extraction mission for the developer cohort.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/clean-room-generation.md` §3 (the re-writing protocol this skill operationalizes).
 - **Gated by ←** ● The harness's Read / Write / Edit / Glob / Grep / Bash tool surface, and the Agent tool that dispatches `refactor-surgeon` for steps 2–5. ● The presence of a resolvable target symbol or file (the skill confirms the target before proceeding).
 - **Cross-bound with ↔** ↔ `rules/clean-room-generation.md` (§3 Re-Writing Protocol — behavioral extraction, clean-room barrier, quality elevation, regression gate). ↔ `rules/interactive-questions.md` (structured-inquiry channel for target naming and per-file destructive ops). ↔ `rules/host-discovery.md` (M1 — sibling-convention location for the extracted unit). ↔ `rules/operational-mandates.md` (CM-7 — natural domain language in extracted code). ↔ `skills/plan-suite/SKILL.md` + `skills/ecosystem-audit/SKILL.md` (sibling skills under the same registry section). ↔ `agents/refactor-surgeon.md` (the dispatched agent counterpart of this interactive skill; same extract, re-derive, verify contract on one named target).

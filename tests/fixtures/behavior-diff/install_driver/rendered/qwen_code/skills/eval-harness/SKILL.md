@@ -2,7 +2,7 @@
 name: "eval-harness"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Builds a reproducible evaluation harness for a prompt or model: versioned labeled dataset, scorer, runner and a report with pass rate and regressions. Use for 'build an eval'. One campaign: eval; rubric scoring: prompt-evaluator."
+description: "Builds a reproducible eval harness: labeled dataset, scorer, runner, report. Use for 'build an eval'."
 archetype: "ai-template"
 userInvocable: true
 argument-hint: "[--dataset PATH] [--scorer NAME]"
@@ -35,6 +35,7 @@ This skill carries a deliberately narrow surface. It is NOT:
 - **Not a prompt-authoring tool.** The harness scores outputs against a dataset. Authoring the prompt under test is the operator's upstream responsibility.
 - **Not a one-shot benchmark.** A single un-versioned run is a sample, not an eval. The harness stamps the four reproducibility coordinates so runs are comparable across time.
 - **Not a live-monitoring dashboard.** The harness emits a point-in-time report; continuous production telemetry is the host's observability surface, not this skill's.
+- **When not to use.** Running one campaign belongs to eval; rubric scoring of existing outputs to the prompt-evaluator agent.
 
 ## Workflow
 
@@ -87,7 +88,7 @@ When the harness reaches a decision in any of the seven authoritative-data categ
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every eval-dataset definition under the host's ratified eval location. ● Every scorer specification (exact-match / rubric / LLM-judge) with its pass criterion. ● Every metrics report's reproducibility stamp (dataset version, scorer, candidate, seed).
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "eval-harness" (skills/ class). ● The ai-engineering cohort's reproducible-LLM-evaluation mission.
+- **Satisfies →** ● `skills/README.md` registry row "eval-harness" (skills/ class). ● The ai-engineering cohort's reproducible-LLM-evaluation mission.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's tool surface (Read / Write / Edit / Glob / Grep / Bash, plus Agent for the single prompt-evaluator hand-off). ● The host's ratified eval-dataset format and candidate-invocation surface, discovered per `rules/host-discovery.md`.
 - **Cross-bound with ↔** ↔ `rules/host-discovery.md` (M1 — dataset format, candidate surface, confidence level discovered, never invented). ↔ `rules/interactive-questions.md` (M5 — undefined pass criteria and authoritative-data gaps route through the structured-inquiry channel). ↔ `rules/definitiveness.md` (M8 — the pass criterion is a stated threshold, never a hedged expectation). ↔ `skills/ecosystem-audit/SKILL.md` (sibling skill under the same registry section).

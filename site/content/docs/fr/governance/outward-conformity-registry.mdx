@@ -2,13 +2,13 @@
 title: "Registre de conformité externe — Lors d'opérations sur des projets hôtes"
 description: "Registre de quinze mandats (M1–M15) spécifiant les exigences de conformité pour tous les artefacts générés dans les projets hôtes, croisé avec les mandats internes à l'écosystème."
 machineTranslated: true
-sourceHash: "1be6fc81ce56e10d"
+sourceHash: "b4ee14240845737a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
 > **Registre canonique des quinze mandats de production.** Ce document porte le registre complet de quinze mandats (M1–M15), la ratification du seuil trivial vs non trivial, la politique de croisement M↔CM et le protocole d'introduction de mandat ; les énumérations substantielles vivent ici, opérationnalisées par les fichiers de règles par mandat.
 
-Lorsque cet écosystème génère, édite, retravaille, adapte, étend ou supprime un artefact quelconque dans un projet hôte (la cible d'invocation de l'utilisateur — dépôt git, arborescence de documentation, corpus de recherche, manifeste d'infrastructure, bloc-notes), chaque artefact produit satisfait à la **barre de quinze mandats (M1–M15)** déclarée ci-dessous. Cela est non négociable et s'applique à toute surface de l'écosystème (auxiliaire, assistant, commande, hook, réponse, diff, message). L'application se fait par le portail de pré-émission (voir `site/content/docs/governance/pre-emission-gate-registry.mdx`) ; l'application de la fraction mécanique vit dans `src/apothem/conformity/*-grep.py`, orchestrée par `src/apothem/conformity/gate.py`.
+Lorsque cet écosystème génère, édite, retravaille, adapte, étend ou supprime un artefact quelconque dans un projet hôte (la cible d'invocation de l'utilisateur — dépôt git, arborescence de documentation, corpus de recherche, manifeste d'infrastructure, bloc-notes), chaque artefact produit satisfait à la **barre de quinze mandats (M1–M15)** déclarée ci-dessous. Cela est non négociable et s'applique à toute surface de l'écosystème (auxiliaire, assistant, commande, hook, réponse, diff, message). L'application se fait par le portail de pré-émission (voir `site/content/docs/governance/pre-emission-gate-registry.mdx`) ; l'application de la fraction mécanique vit dans `src/apothem/conformity/*_grep.py`, orchestrée par `src/apothem/conformity/gate.py`.
 
 Les quinze mandats opèrent **aux côtés des** mandats CM-N selon la politique de vocabulaire parallèle (voir `site/content/docs/governance/cross-cutting-mandates.mdx`) ; M et CM sont des dimensions de gouvernance orthogonales (M est l'axe externe — artefacts de projets hôtes ; CM est l'axe interne — artefacts internes à l'écosystème). Chaque règle listée ci-dessous est le foyer canonique de son mandat ; ce registre est l'index.
 

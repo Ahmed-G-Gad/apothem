@@ -4,6 +4,23 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the type system: the number of faces, how to choose and source them, the scale, the setting of headings, body text, and labels, and font loading. App screens use the fixed app steps of the [template](design-md-template.md), as [surface classes](surface-classes.md) says. Rule ids come from the [rule catalog](rule-catalog.md). The chosen faces go in the `faces:` field of the [build record](build-record.md) and the log entry, and the reasons for them go on the log entry's `why:` line. A project that keeps a locked `DESIGN.md` ([template](design-md-template.md)) holds its faces there too.
 
+## Contents
+
+- [1. Family limits](#1-family-limits)
+- [2. Choosing a face](#2-choosing-a-face)
+- [3. Habitual faces](#3-habitual-faces)
+- [4. Selection criteria](#4-selection-criteria)
+- [5. Weights](#5-weights)
+- [6. Scale](#6-scale)
+- [7. Display setting](#7-display-setting)
+- [8. Body text](#8-body-text)
+- [9. Labels and small text](#9-labels-and-small-text)
+- [10. One weight, style, and color per heading](#10-one-weight-style-and-color-per-heading)
+- [11. Font loading](#11-font-loading)
+- [12. Typographic details](#12-typographic-details)
+- [13. Wordmark](#13-wordmark)
+- [14. Missing brand font](#14-missing-brand-font)
+
 ## 1. Family limits
 
 - A page runs on two running families at most: one for display and one for reading (`typ-00.1`). One family MAY do both jobs. `typ-00.1` counts running families only; a single-job outlier is not one.

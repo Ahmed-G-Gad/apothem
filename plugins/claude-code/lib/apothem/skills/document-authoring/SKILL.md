@@ -2,7 +2,7 @@
 name: "document-authoring"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Writes a long, cited document (thesis, report, LaTeX) from an approved outline, with checked citations and a PDF compile. Use for 'write a thesis', 'compile this to PDF' or 'manage the bibliography'. Not short edits; pipeline papers: research-paper."
+description: "Writes a long cited document (thesis, report, LaTeX) and compiles the PDF. Use for 'write a thesis' or 'compile to PDF'."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[document subject] [--kind thesis|paper|report|book] [--format latex|markdown]"
@@ -31,6 +31,7 @@ The operator asks to write a thesis / dissertation / paper / report / book, auth
 - **Not a blind compiler.** The compile step detects the source's build requirements (engine, bibliography tool, index, special packages) and routes them deterministically; it does not run one fixed toolchain blindly and hope.
 - **Not an unapproved drafter.** At thesis / dissertation scale, the outline is approved before prose is drafted (approval-gated), so the operator's structure governs — the skill does not draft a 200-page document off an unconfirmed outline.
 - **Not a figure renderer.** Figures route to `diagram-authoring`; this skill composes them into the document, it does not reimplement diagram rendering.
+- **When not to use.** Not for short edits. A paper assembled from a research suite belongs to research-paper.
 
 ## Conformity Posture
 
@@ -113,7 +114,7 @@ When the document kind, the target structure, the citation style, the bibliograp
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every long-form structured document authored across the host. ● The verified-citation contract that gates every reference. ● The deterministic detect→route compile pipeline. ◐ Embedded figures, delegated to `diagram-authoring`.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "document-authoring" (skills/ class). ● The elevation dimension **robustness** (detection-signal-driven compile pipeline + citation verification — failure modes handled by rule, not retry-and-hope). ● `rules/authority-inquiry.md` (citations verified, never invented).
+- **Satisfies →** ● `skills/README.md` registry row "document-authoring" (skills/ class). ● The elevation dimension **robustness** (detection-signal-driven compile pipeline + citation verification — failure modes handled by rule, not retry-and-hope). ● `rules/authority-inquiry.md` (citations verified, never invented).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication). ● `rules/own-voice-reimplementation.md` (zero-verbatim; `reference-token-grep` = 0). ● `rules/agnostic-posture.md` (17-harness agnostic floor).
 - **Gated by ←** ● A discovered document toolchain (the gap is surfaced where absent). ● The outline-approval gate (no full draft before approval). ● The host's structured-inquiry + Edit + Write + Bash tool surface.
 - **Cross-bound with ↔** ↔ `skills/diagram-authoring/SKILL.md` (figures are authored + rendered there and composed here). ↔ `skills/research-suite/references/talk-and-poster.md` (the compiled-artifact check applied to the compiled PDF). ↔ `rules/own-voice-reimplementation.md` + `rules/agnostic-posture.md` (own-voice + agnostic floors). ↔ `rules/authority-inquiry.md` (citation verification). ↔ `rules/determinism.md` (deterministic pipeline). ↔ `skills/dev-toolkit/SKILL.md` + `skills/surgical-guard/SKILL.md` (sibling own-voice engineering skills).

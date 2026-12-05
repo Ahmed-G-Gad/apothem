@@ -162,6 +162,7 @@
   ".kiro/skills/plan-suite/SKILL.md",
   ".kiro/skills/plan-suite/agents/openai.yaml",
   ".kiro/skills/plan-suite/master-template.md",
+  ".kiro/skills/plan-suite/plan-review-workflow.md",
   ".kiro/skills/plan/SKILL.md",
   ".kiro/skills/projectify/SKILL.md",
   ".kiro/skills/prompt-engineering/SKILL.md",
