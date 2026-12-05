@@ -20,8 +20,8 @@ Houses the Master Plan Suite Template — the canonical specification referenced
 ## Contents
 
 - `master-template.md` — the full template defining plan-suite structure, the mandate catalog (TM-1–28), the core-principle catalog (CP-1–27), and the Technical Co-Founder Framework.
-- `plan-review-workflow.md` — the per-pass workflow detail of `/plan-review` (Steps 1 to 12), read section by section by that command.
   The file opens with its own `## Contents` list. A stage reads the sections it needs, using the "What the command reads" column of the Invoking Surfaces table, and not the whole file.
+- `plan-review-workflow.md` — the per-pass workflow detail of `/plan-review` (Steps 1 to 12), read section by section by that command.
 
 ## Auto-Load Contract
 

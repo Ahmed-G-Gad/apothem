@@ -10,6 +10,7 @@ from pathlib import Path
 
 import jsonschema
 import pytest
+import yaml
 
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared.install_driver_converters import (
@@ -444,6 +445,50 @@ def test_hooks_json_async_entries_carry_no_timeout() -> None:
                 else:
                     assert isinstance(cmd.get("timeout"), int), cmd
     assert seen_async, "expected the async PostToolUse tracker entry"
+
+
+def test_engine_template_async_entry_keeps_its_timeout() -> None:
+    """The engine template keeps ``timeout: 10`` on its async entry.
+
+    Claude Code ignores the field on an async hook, but Cursor and Devin Local
+    import ``~/.claude/settings.json`` and run the hook synchronously, so the
+    cap stays there. Every other template hook keeps an int timeout too.
+    """
+    template = json.loads(
+        (
+            _SRC_ROOT / "harnesses" / "claude_code" / "templates" / "settings.json"
+        ).read_text(encoding="utf-8")
+    )
+    seen_async = False
+    for groups in template["hooks"].values():
+        for group in groups:
+            for cmd in group["hooks"]:
+                if cmd.get("type") != "command":
+                    continue
+                assert isinstance(cmd.get("timeout"), int), cmd
+                if cmd.get("async") is True:
+                    seen_async = True
+                    assert cmd["timeout"] == 10, cmd
+    assert seen_async, "expected the async PostToolUse tracker entry"
+
+
+_LISTING_BUDGET_CHARS = 7_500
+
+
+def test_model_invocable_skill_listing_fits_the_budget() -> None:
+    """Names plus descriptions of the model-invocable plugin skills stay small.
+
+    Claude Code lists them every session within a character budget; a skill
+    marked ``disable-model-invocation: true`` is not listed and is excluded.
+    """
+    total = 0
+    for path in sorted((_DIST_ROOT / "skills").glob("*/SKILL.md")):
+        text = path.read_text(encoding="utf-8")
+        fields = yaml.safe_load(text[4 : text.index("\n---\n", 4)])
+        if fields.get("disable-model-invocation") is True:
+            continue
+        total += len(str(fields["name"])) + len(str(fields["description"]))
+    assert total <= _LISTING_BUDGET_CHARS, total
 
 
 def test_assemble_writes_hooks_json(tmp_path: Path) -> None:

@@ -6,7 +6,7 @@ Both ``hooks/dispatch.py`` and ``hooks/emit_hook_context.py`` import
 their event-vocabulary sets from this module. Future event additions
 land here only; both consumers re-derive at import time.
 
-Two sets are exposed:
+Three sets and one helper are exposed:
 
 * ``SUPPORTED_EVENTS`` — the whitelist of every hook event the
   dispatcher accepts. Adding an event here makes it routable; removing
@@ -30,7 +30,11 @@ Two sets are exposed:
   turn on the text). A hook *failure* on these events is reported in the
   top-level ``systemMessage`` instead, so a crashing hook never makes the
   model act on an error message; :func:`failure_envelope` applies that
-  rule for every failure writer.
+  rule for every Python failure writer.
+
+* ``failure_envelope`` — the helper that builds the failure envelope for
+  an event, choosing ``hookSpecificOutput.additionalContext`` or the
+  top-level ``systemMessage`` by the rules above.
 """
 
 from __future__ import annotations

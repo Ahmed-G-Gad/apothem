@@ -38,6 +38,12 @@ def test_the_descriptions_outgrow_the_default_budget() -> None:
     assert _description_chars() > _DEFAULT_BUDGET_CHARS
 
 
+def test_the_page_states_the_description_total() -> None:
+    # The page says "nearly 10,000 characters"; keep the tree and the page in step.
+    assert 9_000 < _description_chars() <= 10_000
+    assert "10,000" in _PAGE.read_text(encoding="utf-8")
+
+
 def test_the_codex_page_names_the_budget_setting() -> None:
     page = _PAGE.read_text(encoding="utf-8")
     assert "[skills]\nmax_context_tokens = " in page

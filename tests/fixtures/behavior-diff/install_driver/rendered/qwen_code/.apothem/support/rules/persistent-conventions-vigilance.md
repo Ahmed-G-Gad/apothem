@@ -54,7 +54,7 @@ Applies at every seriousness level, scaling per the table above. Implements CM-2
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** ● Every non-trivial ecosystem action's pre-flight convention check (§1 Convention Awareness). ● Every artifact-evolution decision (§2 Proactive Evolution — refine vs. create heuristic). ● Every gap-detection sweep (§4 Ecosystem Gap Detection — agent / hook / rule / plugin / config / skill / command classes). ● Every CHANGELOG / CLAUDE.md registry update on artifact lifecycle events. ◐ Cross-reference accuracy enforcement on every artifact change at SHARED+.
+- **Drives →** ● Every non-trivial ecosystem action's pre-flight convention check (§1 Convention Awareness). ● Every artifact-evolution decision (§2 Proactive Evolution — refine vs. create heuristic). ● Every gap-detection sweep (§4 Ecosystem Gap Detection — agent / hook / rule / plugin / config / skill / command classes). ● Every CHANGELOG / per-folder README.md registry update on artifact lifecycle events. ◐ Cross-reference accuracy enforcement on every artifact change at SHARED+.
 - **Satisfies →** ● CM-22 (Conventions Vigilance — rule-delegated mandate). ● its row in the `rules/README.md` family tables. ● `rules/persistent-conventions-vigilance.md` (the five-step Detect / Search / Act / Validate / Retire cycle).
 - **Established by ↑** ● CM-22. ● `rules/persistent-conventions-vigilance.md`. ● the hooks pipeline timeout-value canonical block (this rule's §1 cites the canonical column for hook-timeout values).
 - **Gated by ←** ● This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces). ● `rules/operational-mandates.md` (CM-6 self-improvement gates artifact-evolution triggers).

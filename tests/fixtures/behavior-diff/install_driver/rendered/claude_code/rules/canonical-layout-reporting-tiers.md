@@ -134,7 +134,7 @@ Orphan outputs are **structural failures**. The `orphan-output-grep` mechanical 
 - **Add the consumer.** If the artifact is genuinely needed but no consumer exists, surface the gap as a finding for the user's decision (the artifact's existence is justifiable but its consumer is missing).
 - **Add the index entry.** Update the enclosing directory's index in the same change-set. The index update is part of the artifact's emission, not a follow-up.
 - **Add the producer attribution.** Update the producer's report to record the artifact's emission. Update the artifact's frontmatter / header to cite the producer.
-- **Retire the artifact.** When investigation reveals the artifact has no genuine consumer, it is retired in the same change-set rather than left as an orphan. Retirement routes through the destructive-op confirmation surface at `rules/interactive-questions.md` §6.4 (the canonical Delete option set).
+- **Retire the artifact.** When investigation reveals the artifact has no genuine consumer, it is retired in the same change-set rather than left as an orphan. Retirement routes through the destructive-op confirmation surface at `rules/interactive-questions-canonical-shapes.md` §5.4 (the canonical Delete option set).
 
 ### 4. Reciprocal Producer / Consumer Cross-References
 

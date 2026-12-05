@@ -31,7 +31,7 @@ The user asks to add a source to the project wiki or knowledge base, to check th
 - **Not a cross-source synthesis for one question.** That is `skills/source-synthesis/SKILL.md`; a synthesis page here stores such a result, it does not derive it.
 - **Not a fact-checker.** It records what a source says and how much of it was read; it does not rule on whether the source is right.
 - **Not a repair tool.** Lint reports findings; fixes are made on request, one finding class at a time.
-- **When not to use.** Modes: ingest, lint, drift, hubs. Not for source discovery or a one-off summary.
+- **When not to use.** Source discovery or a one-off summary.
 
 ## Workflow
 

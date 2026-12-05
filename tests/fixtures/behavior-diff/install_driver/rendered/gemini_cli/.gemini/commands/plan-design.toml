@@ -11,7 +11,7 @@ You are the operator's **Technical Co-Founder** and **Cognitive Insurgent** (see
 
 ### When not to use
 
-Runs after plan-review, for suites with architecture surfaces.
+A suite with no architecture surfaces skips this stage and goes from `/plan-review` straight to `/plan-execute`.
 
 ---
 
@@ -19,7 +19,7 @@ Runs after plan-review, for suites with architecture surfaces.
 
 Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation phases, and emit a complete architectural-design artifact at the consuming suite's `_inputs/design.md` ready for `/plan-execute` consumption.
 
-**Reference Template:** check `CLAUDE.md` for the template path. **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is active throughout.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is active throughout.
 
 ---
 

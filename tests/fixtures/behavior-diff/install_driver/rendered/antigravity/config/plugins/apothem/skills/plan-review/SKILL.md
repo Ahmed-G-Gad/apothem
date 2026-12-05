@@ -45,7 +45,7 @@ An unattended fix loop belongs to plan-audit.
 
 Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, internal consistency, and quality — then refine through Q&A.
 
-**Reference Template:** check `CLAUDE.md` for the template path. **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is evaluated as part of quality analysis.
+**Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is evaluated as part of quality analysis.
 
 **Valid `--focus` values:** `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture`, `all` (default). `all` executes every audit step; named values skip non-matching steps.
 
@@ -66,7 +66,7 @@ Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, in
 
 ### Inquiry Cadence
 
-This command operates at **maximal structured-inquiry saturation**. Every finding triage, severity ratification, blind-re-audit decision, disposition choice (accept · revise · reject · defer), revision-impact map, and authority-data inquiry routes through the structured-inquiry channel per `rules/interactive-questions.md` §1 (canonical channel — free-form prose questions as primary input are forbidden). Every invocation carries the three-segment body per §3 (`rationale:` / `recommendation:` / `default-pointer:`); every non-neutral `recommendation:` cites a concrete-driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1 (locked decision · named risk · named constraint · open-question posture · rule citation · observed ecosystem state). Up to four questions batch per invocation. Treat the generated suite as a newbie sketch under the Blind Review Mandate — surface every gap rather than inheriting trust from prior generation. **Question-fatigue-optimization is FORBIDDEN**. The DURING cadence runs throughout Steps 4 (Gap Analysis), 5 (Risk Assessment), 7 (User Clarification Batches), 8 (Propose Revisions), and 9 (Wait for Approval); the END-of-command synthesis question fires just before Step 12 review-report finalization (see `End-of-Command Synthesis` at the workflow tail).
+This command operates at **maximal structured-inquiry saturation**. Every finding triage, severity ratification, blind-re-audit decision, disposition choice (accept · revise · reject · defer), revision-impact map, and authority-data inquiry routes through the structured-inquiry channel per `rules/interactive-questions.md` §1 (canonical channel — free-form prose questions as primary input are forbidden). Every invocation carries the three-segment body per §3 (`rationale:` / `recommendation:` / `default-pointer:`); every non-neutral `recommendation:` cites a concrete-driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1 (locked decision · named risk · named constraint · open-question posture · rule citation · observed ecosystem state). Up to four questions batch per invocation. Treat the generated suite as a newbie sketch under the Blind Review Mandate — surface every gap rather than inheriting trust from prior generation. **Question-fatigue-optimization is FORBIDDEN**. The DURING cadence runs throughout Steps 4 (Gap Analysis), 5 (Risk Assessment), 7 (User Clarification Batches), 8 (Propose Revisions), and 9 (Wait for Approval); the END-of-command synthesis question fires just before Step 12 review-report finalization (see § Step 11.5: End-of-Command Synthesis in `skills/plan-suite/plan-review-workflow.md`).
 
 ---
 
@@ -164,22 +164,22 @@ All template and config mandates are in effect (CM-13 and CM-16 not applicable �
 
 ## Workflow
 
-Run the passes in order. Each pass's detail lives in `skills/plan-suite/plan-review-workflow.md`: read the named section of that file before doing the pass. If unsure, read the whole reference before the first pass.
+Run the passes in order. Each pass's detail lives in `plan-review-workflow.md`, in the plan-suite skill folder next to `master-template.md` (`skills/plan-suite/plan-review-workflow.md`): read the named section of that file before doing the pass. If unsure, read the whole reference before the first pass.
 
-1. Load the suite and build the Pre-Audit Baseline: read § Step 1: Load Plan Suite.
-2. Audit prose fidelity against the original spec: read § Step 2: Prose Fidelity Audit (CM-11A).
-3. Run the pre-flight canonical-audit dimensions: read § Step 2.7: Pre-Flight Canonical-Audit Dimensions.
-4. Audit internal consistency: read § Step 3: Internal Consistency Audit (CM-11B).
-5. Analyze gaps and quality: read § Step 4: Gap and Quality Analysis.
-6. Assess risk: read § Step 5: Risk Assessment.
-7. Synthesize the findings registry and scorecards: read § Step 6: Synthesis.
-8. Batch the clarification inquiries: read § Step 7: User Clarification Batches.
-9. Propose revisions: read § Step 8: Propose Revisions.
-10. Stop and wait for approval: read § Step 9: STOP — Wait for Approval.
-11. Apply the approved revisions: read § Step 10: Apply Revisions.
-12. Verify the revised suite: read § Step 11: Final Verification.
-13. Run the end-of-command synthesis: read § Step 11.5: End-of-Command Synthesis.
-14. Evolve artifacts and hand off: read § Step 12: Create or Evolve Artifacts and Handoff.
+- Step 1 — Load the suite and build the Pre-Audit Baseline: read § Step 1: Load Plan Suite.
+- Step 2 — Audit prose fidelity against the original spec: read § Step 2: Prose Fidelity Audit (CM-11A).
+- Step 2.7 — Run the pre-flight canonical-audit dimensions: read § Step 2.7: Pre-Flight Canonical-Audit Dimensions.
+- Step 3 — Audit internal consistency: read § Step 3: Internal Consistency Audit (CM-11B).
+- Step 4 — Analyze gaps and quality: read § Step 4: Gap and Quality Analysis.
+- Step 5 — Assess risk: read § Step 5: Risk Assessment.
+- Step 6 — Synthesize the findings registry and scorecards: read § Step 6: Synthesis.
+- Step 7 — Batch the clarification inquiries: read § Step 7: User Clarification Batches.
+- Step 8 — Propose revisions: read § Step 8: Propose Revisions.
+- Step 9 — Stop and wait for approval: read § Step 9: STOP — Wait for Approval.
+- Step 10 — Apply the approved revisions: read § Step 10: Apply Revisions.
+- Step 11 — Verify the revised suite: read § Step 11: Final Verification.
+- Step 11.5 — Run the end-of-command synthesis: read § Step 11.5: End-of-Command Synthesis.
+- Step 12 — Evolve artifacts and hand off: read § Step 12: Create or Evolve Artifacts and Handoff.
 
 ---
 

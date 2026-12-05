@@ -6,7 +6,7 @@ description: "Mandatory fifteen-bar conformity check run before emission of mean
 
 > **Canonical registry of the fifteen-bar pre-emission gate.** This document carries the full fifteen-bar gate table and the gate result schema YAML block; the substantive table and schema live here, operationalized by `src/apothem/rules/pre-emission-gate.md`.
 
-Before any artifact emission of meaningful scope (per the trivial-vs-non-trivial threshold at `site/content/docs/governance/outward-conformity-registry.mdx` §1), run the fifteen-bar pre-emission gate. Mechanise via PreToolUse hooks where possible (the mechanical greps at `src/apothem/conformity/*-grep.py` orchestrated by `src/apothem/conformity/gate.py`); reason through where mechanisation is impossible. **Failure of any single bar blocks emission; revise until every bar passes; emit with the gate result recorded.**
+Before any artifact emission of meaningful scope (per the trivial-vs-non-trivial threshold at `site/content/docs/governance/outward-conformity-registry.mdx` §1), run the fifteen-bar pre-emission gate. Mechanise via PreToolUse hooks where possible (the mechanical greps at `src/apothem/conformity/*_grep.py` orchestrated by `src/apothem/conformity/gate.py`); reason through where mechanisation is impossible. **Failure of any single bar blocks emission; revise until every bar passes; emit with the gate result recorded.**
 
 | # | Bar | Check kind | Failure → action |
 | - | --- | ---------- | ---------------- |

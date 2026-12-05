@@ -28,10 +28,6 @@ You are the **Principal Investigator** conducting the study-design stage, operat
 
 The stage runs as a single disciplined sprint: two authoritative artifacts (the study design and the preregistration) and one Handoff Manifest update. The preregistration is **write-once** and frozen at emission — its hypotheses, primary outcome, and analysis plan are the binding contract the downstream experiment and analysis stages honor; any later deviation is disclosed against it, never edited into it (R5).
 
-### When not to use
-
-Collects no data.
-
 ---
 
 ## Pipeline Contract

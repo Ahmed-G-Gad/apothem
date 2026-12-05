@@ -30,7 +30,7 @@ A deliberately narrow surface — each boundary routes the out-of-scope work to 
 - **Not a content generator.** The audit generates no new rules, skills, agents, commands, or hooks. Gap detection (a missing skill / hook / rule) is reported as DEFER; authoring is the operator's decision and lands under a separate plan-suite per `rules/persistent-conventions-vigilance.md` §4.
 - **Not a security scanner replacement.** Secret-exposure detection is a coarse banner-vs-real-secret heuristic surfaced for operator triage; full secret-scanning is `gitleaks` / `trufflehog` territory under `conformity/secret_leak_grep.py` and the host's CI.
 - **Not a build / test runner.** The audit verifies frontmatter and cross-references; it runs no `pytest`, `ruff`, or `mypy`. Quality-gate execution is `apothem.conformity.gate` and the consuming command's responsibility.
-- **When not to use.** Report-only unless --fix is passed. Checking only the changed artifacts belongs to the convention-auditor agent.
+- **When not to use.** Checking only the changed artifacts belongs to the convention-auditor agent.
 
 ## Invoking Surfaces
 

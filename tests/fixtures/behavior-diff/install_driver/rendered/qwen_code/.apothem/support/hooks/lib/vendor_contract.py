@@ -365,7 +365,8 @@ def _context_of(captured: str, event: str = "") -> str:
     The advice is the envelope's ``hookSpecificOutput.additionalContext``. A
     ``systemMessage`` is addressed to the operator and is not context, except for
     an event whose envelope has no ``hookSpecificOutput`` (the compaction events
-    and Notification, :data:`events.HOOK_SPECIFIC_OUTPUT_EVENTS`): there the handler writes its
+    and Notification, the events outside
+    :data:`events.HOOK_SPECIFIC_OUTPUT_EVENTS`): there the handler writes its
     message as ``systemMessage``, and a contract that delivers the event hands
     that message to the model.
     """

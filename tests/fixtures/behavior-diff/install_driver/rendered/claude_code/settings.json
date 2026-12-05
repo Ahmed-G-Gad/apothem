@@ -201,6 +201,7 @@
               "PostToolUse",
               "posttooluse-proactive-compaction"
             ],
+            "timeout": 10,
             "async": true
           }
         ]
