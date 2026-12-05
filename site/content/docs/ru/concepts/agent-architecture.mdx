@@ -34,15 +34,15 @@ PreToolUse, которую подключает адаптер (если окр�
 | codebuddy | Нативные SessionStart и PostToolUse в `.codebuddy/settings.local.json`; без защиты PreToolUse (вендор не документирует там `additionalContext`) | Файл проектных правил `.codebuddy/rules/apothem-rules.md` | Класс I | нет |
 | codex | Нативные хуки жизненного цикла `hooks.json` | `AGENTS.md` плюс вспомогательные правила, на которые ссылаются установленные навыки | Класс I | нет |
 | cursor | Нативный `sessionStart` в `.cursor/hooks.json` проекта; хука событий инструментов пока нет | Один файл правил рабочей области `.mdc` (фронтматтер MDC: `description` / `globs` / `alwaysApply`) | Класс I | нет |
-| gemini-cli | Нативная поверхность хуков существует; только вспомогательный материал Apothem | Правила, встроенные в единый `GEMINI.md` | Класс I | нет |
+| gemini-cli | Нативная поверхность хуков существует; только вспомогательный материал Apothem | `GEMINI.md` плюс вспомогательные правила в `.gemini/.apothem/support/rules/` | Класс I | нет |
 | github-copilot | Нативные sessionStart и postToolUse в `.github/hooks/apothem.json`; без защиты preToolUse (вендор читает там только поля разрешений) | Правила в `.github/copilot-instructions.md` | Класс I | нет |
 | glm | Нет (бэкенд модели; нет поверхности инструментов исполнителя) | `.apothem/providers/glm.toml` конфигурация провайдера бэкенда (без группы правил) | Класс I | нет |
 | hermes | Только вспомогательный материал | `config.yaml` плюс внешний каталог навыков | Класс II-B | `config.yaml` |
 | kimi-code | Только вспомогательный материал | `AGENTS.md` плюс вспомогательные правила в `.kimi-code/.apothem/support/` | Класс I | нет |
-| kiro | Нативный SessionStart в `.kiro/hooks/apothem.json`; без хука событий инструментов (вендор игнорирует их вывод) | Управляющий файл `.kiro/steering/apothem-rules.md` | Класс I | нет |
+| kiro | Нативные SessionStart и PostCompact в `.kiro/hooks/apothem.json`; без хука событий инструментов (вендор игнорирует их вывод) | Управляющий файл `.kiro/steering/apothem-rules.md` | Класс I | нет |
 | open-claw | Только вспомогательный материал | `openclaw.json` плюс дополнительный каталог навыков и файл правил рабочей области `apothem/AGENTS.md`, загружаемый хуком `bootstrap-extra-files` | Класс II-B | `openclaw.json` |
 | opencode | Только вспомогательный материал | JSON, отрендеренный из профиля, плюс нативные команды, навыки и исполнители | Класс II-B | `opencode.json` |
-| qwen-code | Нативные PreToolUse / Stop / SessionStart | `QWEN.md` плюс нативные команды, навыки и исполнители | Класс II-B | `settings.json` / `QWEN.md` |
+| qwen-code | Нативные SessionStart / PreToolUse / PreCompact / PostCompact / Stop | `QWEN.md` плюс нативные команды, навыки и исполнители | Класс II-B | `settings.json` / `QWEN.md` |
 | trae | Нет | Файл проектных правил `.trae/rules/apothem-rules.md` | Класс I | нет |
 | windsurf | Нативные SessionStart и PostToolUse для Devin Local в `.devin/config.local.json`; без защиты PreToolUse (вендор не документирует там канал контекста) | Один файл правил в `.devin/rules/` | Класс I | нет |
 | zed | Нет | Плоский файл `.rules` в корне проекта | Класс I | нет |
@@ -87,7 +87,7 @@ Apothem применяет **конвергенцию по соглашения�
 Каноническая эталонная группа находится по адресу:
 
 ```
-src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines}/
+src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
 Каждый адаптер распространяет подмножество этой группы. Подмножество для каждого окружения
@@ -140,7 +140,7 @@ CLI против окружения:
 
 | Ось | Диапазон, наблюдаемый среди семнадцати окружений |
 |------|---------------------------------------------|
-| Поверхность хуков | Нативные многособытийные (claude-code, codex, qwen-code) → нативные на событиях, которые вендор доставляет модели (codebuddy: SessionStart и PostToolUse; cursor: sessionStart; github-copilot: sessionStart и postToolUse; kiro: SessionStart; windsurf: SessionStart и PostToolUse) → только вспомогательный материал хуков (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → адаптер не регистрирует хук (glm, trae, zed) |
+| Поверхность хуков | Нативные многособытийные (claude-code, codex, qwen-code) → нативные на событиях, которые вендор доставляет модели (codebuddy: SessionStart и PostToolUse; cursor: sessionStart; github-copilot: sessionStart и postToolUse; kiro: SessionStart и PostCompact; windsurf: SessionStart и PostToolUse) → только вспомогательный материал хуков (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → адаптер не регистрирует хук (glm, trae, zed) |
 | Формат активации правил | Плоский `.md` (claude-code) → правила плагина (antigravity) → рабочая область `.mdc` (cursor) → правила каталога (codebuddy, trae, windsurf) → управляющий файл (kiro) → плоский файл в корне проекта (zed) → единый встроенный файл (codex, gemini-cli, github-copilot, kimi-code) → файл правил рабочей области, загружаемый хуком (open-claw) → вспомогательный материал, на который ссылается конфигурация (hermes, opencode, qwen-code) → конфигурация провайдера бэкенда (glm) |
 | Класс адаптера | Класс I — прямое распространение → Класс II-A — прямое распространение + настройки вендора → Класс II-B — единая поверхность, рендеримая из профиля |
 

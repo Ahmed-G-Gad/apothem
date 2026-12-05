@@ -63,8 +63,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-वैलिडेटर की `frontmatter-cohort` जाँच (Command शाखा) हर कमांड फ़ाइल पर अनुबंध को
-सत्यापित करती है। `allowed-tools` उन टूल की सूची देता है जिन्हें कमांड सक्रिय रहते
+अनुरूपता गेट हर कमांड फ़ाइल पर अनुबंध की जाँच करता है।
+`frontmatter-grep` जाँचता है कि `name` और `description` मौजूद हैं, और
+`frontmatter-value-grep` हर मान को `command.schema.json` के विरुद्ध जाँचता है। `allowed-tools` उन टूल की सूची देता है जिन्हें कमांड सक्रिय रहते
 हुए कोई हार्नेस बिना पूछे चला सकता है, इसलिए यह डिफ़ॉल्ट रूप से केवल-पठन रहता है:
 कोई साइड-इफ़ेक्ट वाला टूल (Bash, PowerShell, Write, Edit, NotebookEdit, WebFetch)
 केवल `Bash(git log *)` जैसे दायरा-सीमित नियम के रूप में आता है, और स्कीमा सादे

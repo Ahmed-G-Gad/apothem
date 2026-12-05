@@ -48,7 +48,7 @@ antes de cambiar nada en el proyecto:
 
 Estas carpetas son compartidas. No son privadas del proyecto:
 
-- Cada proyecto en el que instalas `kiro` usa la misma copia de `~/.kiro/skills/`, y la instalación escribe en ella los mismos archivos cada vez. Kiro es la única herramienta que lee esa carpeta. Las reglas y plantillas bajo `~/.config/apothem/` también las escriben las instalaciones de las demás herramientas, con los mismos archivos.
+- Cada proyecto en el que instalas `kiro` usa la misma copia de `~/.kiro/skills/`, y la instalación escribe en ella los mismos archivos cada vez. Kiro lee esa carpeta. Otro editor también la lee mientras su ajuste `read_config_from.kiro` esté activado, que es lo predeterminado. Las reglas y plantillas bajo `~/.config/apothem/` también las escriben las instalaciones de las demás herramientas, con los mismos archivos.
 - `--project` elige el archivo de steering que se escribe y el proyecto al que
   pertenece la instalación. No cambia adónde van las skills.
 - La instalación no añade ningún archivo de skill ni de regla a tu repositorio. El

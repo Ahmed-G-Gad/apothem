@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | `CLAUDE.md`（ルート設定） | `name`、`version`、`updated`、`description`、`scope`、`portability` |
 | ルール（`src/apothem/rules/*.md`） | `name`、`description`、`pathFilter`、`alwaysApply` |
 | コマンド（`src/apothem/commands/*.md`） | `name`、`version`、`updated`、`description`、`argument-hint`、`disable-model-invocation`、`portability`、`allowed-tools` |
-| ヘルパー、別名委任ワーカー（`src/apothem/agents/*.md`） | `name`、`version`、`updated`、`description`、`tools`（任意: これを省略したヘルパーはすべてのツールを継承します。`tools` を列挙するヘルパーに MCP サーバーを与えるには、プロファイルの `agent_mcp_servers` キーでそのサーバーを指定します）、`disallowedTools`、`maxTurns`、`effort` |
+| ヘルパー、別名委任ワーカー（`src/apothem/agents/*.md`） | `name`、`version`、`updated`、`description`、`tools`（任意: これを省略したヘルパーはすべてのツールを継承します。`tools` を列挙するヘルパーに MCP サーバーを与えるには、プロファイルの `agent_mcp_servers` キーでそのサーバーを指定します）、`disallowedTools`、`maxTurns`。`effort` は任意で、同梱のヘルパーはどれも設定していないため、各ヘルパーはセッションの effort レベルを使います |
 | スキル（`src/apothem/skills/*/SKILL.md`） | `name`、`version`、`updated`、`description`、`archetype`、`userInvocable`、`disable-model-invocation`、`allowed-tools`。Claude Code のインストールとプラグイン、および共有のユーザーレベルのスキルフォルダーでは `userInvocable` が `user-invocable` に名前変更され、スキーマは、各スキルが 2 つの綴りのうちちょうど 1 つを持つことを要求し、両方を持つことは決して認めない。`Qwen Code` のインストールは `allowed-tools` を `allowedTools` リストとして書き込む。これは `Qwen Code` が読み取るキーと形式である |
 | 出力スタイル（`src/apothem/output-styles/*.md`） | `name`、`description`。出荷されるすべてのスタイルは `keep-coding-instructions: true` も設定しており、Claude Code がソフトウェアエンジニアリングの指示を保持するようにしている |
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. バリデーター
 
-`scripts/dev/validate_ecosystem.py` はアーティファクトツリーを走査し、上記の必須キーのセットを適用して、必須フィールドが欠けているアーティファクトがあれば `[FAIL]` を報告します。`src/apothem/conformity/frontmatter_grep.py` にある書き込みごとの `frontmatter-grep` は、PreToolUse の Write/Edit フックの境界で同じ形を強制します。
+上に列挙したクラスごとの JSON Schema が、各クラスの必須キーを持っています。`scripts/dev/validate_ecosystem.py` は `CLAUDE.md` のキーをチェックします。`src/apothem/conformity/frontmatter_grep.py` にある `frontmatter-grep` チェックはコンフォーミティゲートの中で実行され、より小さなセットをチェックします。ルール、ヘルパー、スキル、コマンド、出力スタイルの `name` と `description`、さらにルールの `alwaysApply` です。

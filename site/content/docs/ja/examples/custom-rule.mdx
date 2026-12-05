@@ -54,9 +54,9 @@ python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatte
 }
 ```
 
-## ハーネスへ伝播する
+## ほかのハーネスに届ける
 
-インストール済みのハーネスごとに、更新コマンドを 1 回ずつ実行します。
+Claude Code はこのファイルを `~/.claude/rules/` から直接読み込みます。`apothem update` は Apothem に同梱されたルールだけをコピーするため、このファイルをほかのハーネスにはコピーしません。同じルールをすべてのハーネスに適用するには、その内容を 1 行にまとめて `~/.config/apothem/profile.yaml` の `rules:` リストに追加します。そのうえで、インストール済みのハーネスごとに、更新コマンドを 1 回ずつ実行します。
 
 ```bash
 apothem update --harness claude-code

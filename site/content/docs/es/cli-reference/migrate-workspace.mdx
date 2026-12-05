@@ -27,7 +27,10 @@ Los almacenes de memoria, de contextos y de aprendizaje por entorno se fusionan
 por unión en el almacén compartido según el id; las señales de aprendizaje se
 concatenan y se deduplican; un registro en conflicto (mismo id, cuerpo distinto)
 se omite, nunca se sobrescribe. Un árbol `.plans/` heredado se mueve bajo
-`.apothem/plans/`. De cada origen consumido se hace primero una copia de
+`.apothem/plans/` cuando esa carpeta no existe o está vacía. Si
+`.apothem/plans/` ya tiene contenido, `.plans/` se queda donde está y la
+ejecución añade una nota (también en las `notes` del JSON) que indica la carpeta
+que hay que fusionar a mano. De cada origen consumido se hace primero una copia de
 seguridad. La migración es idempotente: volver a ejecutarla sobre un árbol ya
 migrado no tiene ningún efecto.
 
@@ -38,7 +41,7 @@ migrado no tiene ningún efecto.
 | `--project PATH` | Carpeta cuyo diseño heredado se migra. Sin ella, se usa el directorio de trabajo actual. |
 | `--dry-run` | Detecta la estructura heredada e informa qué se migraría, sin escribir. |
 | `--quiet`, `-q` | Suprime la salida informativa; solo se emiten errores. |
-| `--verbose`, `-v` | Emite salida de diagnóstico adicional. |
+| `--verbose`, `-v` | Se acepta, pero este comando no imprime ninguna salida adicional. |
 | `--format plain\|json` | Formato de salida (por defecto: `plain`). |
 | `--json` | Abreviatura de `--format json`. |
 | `--no-color` | Desactiva los códigos de color ANSI en la salida. |

@@ -53,6 +53,10 @@ the project the assistant opened loads into a hook.
 }
 ```
 
+The `deny` list above is shortened. The template also denies reads of cache,
+build and dependency folders, `rm -rf` on the root or home folder, `exec`, and
+forced pushes (`--force-with-lease` included) from Bash and PowerShell.
+
 Tools not in `allow` require explicit per-call approval or workspace-level permission.
 Read-only tools are pre-approved; write operations (`Write`, `Edit`, `NotebookEdit`,
 `Bash`) run through the `PreToolUse` validator.
@@ -130,10 +134,10 @@ install a real CPython 3.10+ and ensure it is on PATH or discoverable by the loc
 
 ### Every Write/Edit is blocked
 
-The hooks only advise, so a write is blocked only when `APOTHEM_CONFORMITY_STRICT=1` is set in the environment the hooks run in. Then the conformity gate blocks a write that has a finding. Unset the variable to go back to reports only, or fix the finding the gate names.
-Review the content for CM-7 violations (see
-`src/apothem/rules/persistent-conventions-vigilance.md`). Domain language only for
-codebase artifacts.
+The hooks only advise. A write is blocked only when `APOTHEM_CONFORMITY_STRICT`
+is set to `1`, `true`, `yes` or `on` in the environment the hooks run in. Then
+the conformity gate blocks a write that has a finding. Fix the finding the gate
+names, or unset the variable to go back to reports only.
 
 ### settings.json not loaded
 

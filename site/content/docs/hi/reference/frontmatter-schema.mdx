@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | `CLAUDE.md` (रूट कॉन्फ़िग) | `name`, `version`, `updated`, `description`, `scope`, `portability` |
 | नियम (`src/apothem/rules/*.md`) | `name`, `description`, `pathFilter`, `alwaysApply` |
 | कमांड (`src/apothem/commands/*.md`) | `name`, `version`, `updated`, `description`, `argument-hint`, `disable-model-invocation`, `portability`, `allowed-tools` |
-| सहायक, जिन्हें प्रत्यायोजित वर्कर भी कहा जाता है (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (वैकल्पिक: जो सहायक इसे छोड़ देता है वह हर टूल विरासत में पाता है; `tools` सूचीबद्ध करने वाले सहायक को कोई MCP सर्वर देने के लिए, प्रोफ़ाइल की `agent_mcp_servers` कुंजी में उस सर्वर का नाम दें), `disallowedTools`, `maxTurns`, `effort` |
+| सहायक, जिन्हें प्रत्यायोजित वर्कर भी कहा जाता है (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (वैकल्पिक: जो सहायक इसे छोड़ देता है वह हर टूल विरासत में पाता है; `tools` सूचीबद्ध करने वाले सहायक को कोई MCP सर्वर देने के लिए, प्रोफ़ाइल की `agent_mcp_servers` कुंजी में उस सर्वर का नाम दें), `disallowedTools`, `maxTurns`; `effort` वैकल्पिक है, और कोई भी शामिल सहायक इसे सेट नहीं करता, इसलिए हर सहायक सत्र का effort स्तर उपयोग करता है |
 | स्किल (`src/apothem/skills/*/SKILL.md`) | `name`, `version`, `updated`, `description`, `archetype`, `userInvocable`, `disable-model-invocation`, `allowed-tools`; Claude Code इंस्टॉल और प्लगइन, तथा साझा उपयोगकर्ता-स्तरीय स्किल फ़ोल्डर, `userInvocable` का नाम बदलकर `user-invocable` कर देते हैं, और स्कीमा हर स्किल से दोनों वर्तनियों में से ठीक एक रखने की माँग करता है, दोनों कभी नहीं; `Qwen Code` इंस्टॉल `allowed-tools` को एक `allowedTools` सूची के रूप में लिखता है, वह कुंजी और आकार जिसे `Qwen Code` पढ़ता है |
 | आउटपुट-स्टाइल (`src/apothem/output-styles/*.md`) | `name`, `description`; हर शिप की गई स्टाइल `keep-coding-instructions: true` भी सेट करती है ताकि Claude Code अपने सॉफ़्टवेयर इंजीनियरिंग निर्देश बनाए रखे |
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. वैलिडेटर
 
-`scripts/dev/validate_ecosystem.py` आर्टिफ़ैक्ट वृक्ष पर चलता है, ऊपर दिए आवश्यक-कुंजी समुच्चय लागू करता है, और किसी आवश्यक फ़ील्ड से रहित हर आर्टिफ़ैक्ट पर `[FAIL]` रिपोर्ट करता है। `src/apothem/conformity/frontmatter_grep.py` पर स्थित प्रति-लेखन `frontmatter-grep` PreToolUse Write/Edit हुक सीमाओं पर वही आकार लागू करता है।
+ऊपर सूचीबद्ध प्रति-वर्ग JSON स्कीमा अपने-अपने वर्गों की आवश्यक कुंजियाँ रखते हैं। `scripts/dev/validate_ecosystem.py` `CLAUDE.md` की कुंजियों की जाँच करता है। `src/apothem/conformity/frontmatter_grep.py` पर स्थित `frontmatter-grep` जाँच अनुरूपता गेट में चलती है और एक छोटे समुच्चय की जाँच करती है: नियमों, सहायकों, स्किल, कमांड और आउटपुट-स्टाइल पर `name` और `description`, तथा नियमों पर `alwaysApply` भी।

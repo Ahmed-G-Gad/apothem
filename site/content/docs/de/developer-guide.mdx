@@ -150,9 +150,9 @@ Unterstriche.
   einen neuen Hook in `hooks.json` und in der `settings.json`-Vorlage für Claude Code.
   `dispatch.py` leitet `SessionStart` an `session_start_bootstrap.main()` weiter und jedes
   andere zugelassene Ereignis an `emit_hook_context.main()`. Die einzigen Shell-Stubs, die
-  unter `src/apothem/hooks/` oder `scripts/` zulässig sind, sind die sechs Locator- und
-  Bootstrap-Dateien (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`);
-  jede andere `.ps1`- oder `.sh`-Datei fällt bei der Hygieneprüfung
+  unter `src/apothem/hooks/` zulässig sind, sind die fünf Locator- und
+  Bootstrap-Dateien (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`);
+  jede andere `.ps1`- oder `.sh`-Datei dort fällt bei der Hygieneprüfung
   `scripts/dev/validate_hooks.py` durch.
 
 ### Querverweise
@@ -300,7 +300,7 @@ Die Artefaktregel oben gilt nicht für Plan-Suiten. Die Version einer Plan-Suite
 - Erkennungssignale müssen die tatsächlichen Formulierungen der Benutzer im
   aktuellen Gebrauch widerspiegeln.
 - Teilen Sie einen Skill auf, sobald er ~150 Zeilen überschreitet (siehe
-  `auto-memory.md` § Topic File Management).
+  `auto-memory-topic-files.md` § Topic File Management).
 
 ## Schritt für Schritt: Eine neue Regel hinzufügen
 
@@ -310,7 +310,7 @@ Die Artefaktregel oben gilt nicht für Plan-Suiten. Die Version einer Plan-Suite
 `src/apothem/rules/` nach verwandtem Inhalt.
 
 Bei einer Überschneidung von >50 % erwägen Sie stattdessen, eine bestehende
-Regel zu erweitern. Siehe `persistent-conventions-vigilance.md` § Artifact
+Regel zu erweitern. Siehe `persistent-conventions-vigilance.md` § Proactive
 Evolution.
 
 ### 2. Inhalt schreiben
@@ -1008,13 +1008,14 @@ fehl, wenn diese Summe eine Byte-Obergrenze überschreitet (gemeldet als
 `always-on-ceiling-bytes`) oder der Regelindex seine eigene überschreitet.
 Claude Code, OpenCode und Antigravity laden ihre Regelkopien ohne den Abschnitt
 Bindings, laden also weniger als der Wert, den diese Prüfung meldet. Der Bericht
-enthält außerdem `path-loaded`: für dreizehn alltägliche Lesezugriffe, etwa
+enthält außerdem `path-loaded`: für vierzehn alltägliche Lesezugriffe, etwa
 `README.md`, eine Python-Datei, `CLAUDE.md` und eine Dokumentationsseite, die
 Bytes der pfadgefilterten Regeln, die jeder Lesezugriff lädt, und die
 Obergrenze, die für ihn gilt. Auf das ausgelieferte Regelverzeichnis angewendet,
 schlägt die Prüfung fehl, wenn ein Lesezugriff mehr als seine Obergrenze lädt.
 Gewöhnliche Dateien teilen sich eine Obergrenze (`path-loaded-ceiling-bytes`).
-Lesezugriffe auf `CLAUDE.md` und `AGENTS.md` haben eine niedrigere Obergrenze,
+Lesezugriffe auf `CLAUDE.md`, `AGENTS.md` und
+die Anweisungsdatei unter `.github/` haben eine niedrigere Obergrenze,
 weil bei ihnen nur die Regeln für Anweisungsdateien laden, Dokumentationsseiten
 eine höhere. Jede Obergrenze liegt etwa 5 % über dem, was diese Art von
 Lesezugriff heute lädt.
@@ -1061,7 +1062,7 @@ Wenn `FINDINGS` gemeldet werden:
 Siehe:
 
 - Frontmatter-Schema: `site/content/docs/reference/artifact-schema.mdx`
-- Artefakt-Lebenszyklus: `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- Artefakt-Lebenszyklus: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
 - Operative Mandate: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Plan-Suite-Referenz: `src/apothem/skills/plan-suite/master-template.md`
 - Release-Notes: `CHANGELOG.md`

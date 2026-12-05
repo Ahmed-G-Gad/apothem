@@ -22,7 +22,7 @@ Python 3.10 と Node.js 18 および 20 は上流のサポート終了を過ぎ�
 |---|---------|----------|---------------|
 | 1 | [Claude Code プラグイン](#1-claude-code-プラグイン) | Claude Code での完全なハーネス | Claude Code · Python 3.10+ |
 | 2 | [npm シム（`npx`）](#2-npm-シムnpx) | 完全なハーネス、任意のツール | Node 18+ · Python 3.10+ |
-| 3 | [ワンショットインストーラー](#3-ワンショットインストーラー) | 完全なハーネス + `apothem` コマンド | Python 3.10+（ネットワークインストールには `git`） |
+| 3 | [ワンショットインストーラー](#3-ワンショットインストーラー) | 完全なハーネス + `apothem` コマンド | Python 3.10+（ネットワークインストールには `git` と `gpg`） |
 | 4 | [VS Code 系拡張機能](#4-vs-code-系拡張機能) | エディターからの完全なハーネス | VS Code · Node 18+ · Python 3.10+ |
 | 5 | [コマンドラインブートストラップ（拡張機能ホスト）](#5-コマンドラインブートストラップ拡張機能ホスト) | エンジンを実行するブートストラップ | そのホストツール · Node 18+ · Python 3.10+ |
 | 6 | [コマンドラインブートストラップ（`qwen-code` ホスト）](#6-コマンドラインブートストラップqwen-code-ホスト) | エンジンを実行するブートストラップ | そのホストツール · Node 18+ · Python 3.10+ |
@@ -57,11 +57,7 @@ Apothem エンジンを、そのスラッシュコマンド、委任ワーカー
 `projectify` と `workflow` の 2 つの名前はネイティブスキルでもあります。プラグインとエンジンのインストールが出荷するのはネイティブスキルであり、コマンドから派生させたスキルではありません。
 コマンドがどのように分割されるかは [Claude Code](/docs/harnesses/claude-code#command-skills-and-reference-files) を、コマンドの完全なカタログは[スラッシュコマンド](/docs/reference/commands)を参照してください。
 
-**検証:** Claude Code 内で `/plugin` を実行し、**apothem** がインストール済みとして一覧に表示されることを確認するか、ターミナルからドリフトレポートを確認します。
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+**検証:** Claude Code 内で `/plugin` を実行し、**apothem** がインストール済みとして一覧に表示されることを確認します。エンジン自体の `verify` コマンドは、エンジンのインストールが `~/.claude/` の下に書き込むファイルだけを確認するため、プラグインだけをインストールした場合は失敗を報告します。
 
 ## 2. npm シム（`npx`）
 
@@ -330,14 +326,14 @@ apothem verify --harness claude-code
 `cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix` を実行します。
 以前の `apothem.vsix` からインストールしたコピーは、識別子 `ahmed-g-gad.apothem` を持ちます。両方のコピーが同じコマンドを登録しないように、`code --uninstall-extension ahmed-g-gad.apothem` で削除してください。
 1 つの拡張機能で、VS Code 系のエディターをカバーします。
-そのパレットコマンド（`Apothem: Install`、`Verify`、`Update`、`Uninstall`、`Doctor`）は、設定されたランナーを通して同じエンジンを実行します（デフォルトは `npx @ahmed-g-gad/apothem@<extension version>` で、拡張機能は自身とともに出荷されたバージョンのエンジンを実行します。ソースから実行するには、ユーザー設定 `apothem.runner` をローカルチェックアウトに向けます）。
+そのパレットコマンド（`Apothem: Install in this workspace`、`Verify`、`Update`、`Uninstall`、`Doctor`）は、設定されたランナーを通して同じエンジンを実行します（デフォルトは `npx @ahmed-g-gad/apothem@<extension version>` で、拡張機能は自身とともに出荷されたバージョンのエンジンを実行します。ソースから実行するには、ユーザー設定 `apothem.runner` をローカルチェックアウトに向けます）。
 Install、Verify、Update、Uninstall はどのハーネスを対象にするかを尋ね、エディター自身のハーネスを最初に提示します。`all` は選択肢の 1 つであり、決してデフォルトにはなりません。
 `apothem.runner` 設定はマシンスコープであるため、ワークスペースから変更することはできません。また、拡張機能は信頼されたワークスペースでのみ動作します。
 
-**検証:** エディターのコマンドパレットから **Apothem: Verify** コマンドを実行するか、ターミナルから次を実行します。
+**検証:** エディターのコマンドパレットから **Apothem: Verify** コマンドを実行するか、ワークスペースフォルダーのターミナルから次を実行します。ほかのエディターでは、`--harness` の後ろにそのエディターのハーネス名（そのアダプターのページに記載）を指定します。
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. コマンドラインブートストラップ（拡張機能ホスト）

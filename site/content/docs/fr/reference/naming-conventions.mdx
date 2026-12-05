@@ -30,4 +30,4 @@ Les préfixes numériques (`NN-`) sur les chemins du système de fichiers transm
 
 ## 5. Validateurs
 
-Le naming-grep dans `src/apothem/conformity/naming_grep.py` est la surface d'application mécanique. La CI l'invoque via `make validate`.
+Le naming-grep dans `src/apothem/conformity/naming_grep.py` est la surface d'application mécanique. La CI l'exécute avec les autres validateurs via `python -m apothem.conformity.gate --all . --strict`. En local, `make validate` exécute la même vérification.

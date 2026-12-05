@@ -48,7 +48,8 @@ proyek yang dibuka asisten yang dimuat ke dalam hook.
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
 
@@ -64,9 +65,9 @@ Tool read-only sudah disetujui sebelumnya; operasi tulis (`Write`, `Edit`, `Note
 | Event | Pemicu | Timeout | Tujuan | Mandat |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | Sesi Claude Code baru | 30 detik | Inisialisasi konteks, baca memori, periksa status plan | CM-14 |
-| **PreToolUse** | Sebelum Write/Edit/NotebookEdit/Bash | 10 detik | Validasi kepatuhan CM-7 + frontmatter | CM-7, CM-22 |
+| **PreToolUse** | Sebelum Write, Edit, NotebookEdit, Bash, PowerShell, dan AskUserQuestion | 10 detik | Pemeriksaan istilah plan, frontmatter, header, lokasi plan, dependensi, dan eval; gerbang konformitas pada Write dan Edit; pemeriksaan penanda `(Recommended)` pada pertanyaan | CM-7, CM-22 |
 | **PostToolUse** | Setelah setiap pemanggilan tool (matcher `*`) | 10 detik | Saran kompaksi proaktif | Manajemen konteks (kompaksi proaktif) |
-| **Stop** | Keluar sesi | 60 detik | Eksternalisasi akhir-sesi | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | Setiap akhir giliran | 60 detik | Pengingat akhir sesi, nonaktif kecuali `APOTHEM_SESSION_END_ENABLED` disetel | CM-14/CM-22/CM-24/CM-26 |
 
 Templat ini mendaftarkan empat peristiwa. Templat ini tidak mendaftarkan `PreCompact` atau `PostCompact`; templat Codex dan Qwen Code mendaftarkannya, dan [referensi hook](/docs/reference/hooks) mencantumkannya per harness.
 
@@ -127,7 +128,7 @@ pasang CPython 3.10+ sungguhan dan pastikan ia ada di PATH atau dapat ditemukan 
 
 ### Setiap Write/Edit terblokir
 
-`PreToolUse` menandai istilah internal plan dalam konten yang ditulis di luar akar pemasangan harness (`~/.claude/` untuk adapter Claude Code).
+Hook hanya memberi saran, jadi penulisan hanya diblokir bila `APOTHEM_CONFORMITY_STRICT=1` disetel di lingkungan tempat hook berjalan. Dalam kondisi itu, gerbang konformitas memblokir penulisan yang memiliki temuan. Hapus variabel itu untuk kembali ke laporan saja, atau perbaiki temuan yang disebutkan gerbang.
 Tinjau konten untuk pelanggaran CM-7 (lihat
 `src/apothem/rules/persistent-conventions-vigilance.md`). Hanya bahasa domain untuk
 artefak basis kode.

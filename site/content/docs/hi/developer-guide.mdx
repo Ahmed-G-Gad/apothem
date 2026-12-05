@@ -142,9 +142,9 @@ sourceHash: "9f582398ffce43e2"
   और Claude Code `settings.json` टेम्पलेट में पंजीकृत करें। `dispatch.py`
   `SessionStart` को
   `session_start_bootstrap.main()` पर, और हर अन्य अनुमत-सूची वाले इवेंट को
-  `emit_hook_context.main()` पर रूट करता है। `src/apothem/hooks/` या `scripts/` के अंतर्गत
-  अनुमत शेल स्टब केवल छह लोकेटर और बूटस्ट्रैप फ़ाइलें हैं
-  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`); कोई भी अन्य `.ps1` /
+  `emit_hook_context.main()` पर रूट करता है। `src/apothem/hooks/` के अंतर्गत
+  अनुमत शेल स्टब केवल पाँच लोकेटर और बूटस्ट्रैप फ़ाइलें हैं
+  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); वहाँ कोई भी अन्य `.ps1` /
   `.sh` फ़ाइल `scripts/dev/validate_hooks.py` स्वच्छता जाँच में विफल होती है।
 
 ### क्रॉस-संदर्भ
@@ -290,7 +290,7 @@ alwaysApply: false
 - पहचान संकेतों को वर्तमान उपयोग में उपयोगकर्ताओं की वास्तविक शब्दावली को अवश्य
   प्रतिबिंबित करना चाहिए।
 - कोई स्किल ~150 पंक्तियाँ पार करते ही उसे विभाजित करें (देखें
-  `auto-memory.md` § Topic File Management)।
+  `auto-memory-topic-files.md` § Topic File Management)।
 
 ## चरण-दर-चरण: नया नियम जोड़ना
 
@@ -300,7 +300,7 @@ alwaysApply: false
 `src/apothem/rules/` में खोजें।
 
 यदि ओवरलैप >50% है, तो इसके बजाय किसी मौजूदा नियम का विस्तार करने पर विचार करें।
-देखें `persistent-conventions-vigilance.md` § Artifact Evolution।
+देखें `persistent-conventions-vigilance.md` § Proactive Evolution।
 
 ### 2. सामग्री लिखें
 
@@ -955,12 +955,12 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
 किसी बाइट सीमा (`always-on-ceiling-bytes` के रूप में रिपोर्ट की गई) से अधिक हो या
 नियम सूचकांक अपनी सीमा से अधिक हो। Claude Code, OpenCode और Antigravity अपनी नियम प्रतियाँ Bindings अनुभाग के
 बिना लोड करते हैं, इसलिए वे इस जाँच द्वारा रिपोर्ट किए गए आँकड़े से कम लोड करते हैं।
-रिपोर्ट में `path-loaded` भी होता है: तेरह सामान्य पाठों के लिए, जैसे
+रिपोर्ट में `path-loaded` भी होता है: चौदह सामान्य पाठों के लिए, जैसे
 `README.md`, एक Python फ़ाइल, `CLAUDE.md` और एक दस्तावेज़ पृष्ठ, हर पाठ द्वारा
 लोड किए गए पथ-फ़िल्टर किए गए नियमों के बाइट और उस पाठ पर लागू सीमा। शिप किए गए
 नियम निर्देशिका पर चलाए जाने पर, जाँच तब विफल होती है जब कोई पाठ अपनी सीमा से
 अधिक लोड करता है। साधारण फ़ाइलें एक ही सीमा (`path-loaded-ceiling-bytes`) साझा
-करती हैं। `CLAUDE.md` और `AGENTS.md` के पाठों की सीमा कम है, क्योंकि उन पर केवल
+करती हैं। `CLAUDE.md`, `AGENTS.md` और `.github/` के अंतर्गत निर्देश फ़ाइल के पाठों की सीमा कम है, क्योंकि उन पर केवल
 निर्देश फ़ाइलों के नियम लोड होते हैं, और दस्तावेज़ पृष्ठों के पाठों की सीमा ऊँची
 है। हर सीमा आज उस तरह का पाठ जितना लोड करता है उससे लगभग 5% ऊपर है।
 
@@ -1005,7 +1005,7 @@ pytest tests                                    # Unit tests for the hook runtim
 देखें:
 
 - फ़्रंटमैटर स्कीमा: `site/content/docs/reference/artifact-schema.mdx`
-- आर्टिफ़ैक्ट जीवनचक्र: `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- आर्टिफ़ैक्ट जीवनचक्र: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
 - परिचालन अधिदेश: `src/apothem/rules/operational-mandates.md` CM-1–10
 - प्लान सूट संदर्भ: `src/apothem/skills/plan-suite/master-template.md`
 - रिलीज़ नोट्स: `CHANGELOG.md`

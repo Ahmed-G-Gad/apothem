@@ -37,6 +37,7 @@ apothem status [--profile PATH] [--project PATH]
 | <bdi>`absent`</bdi> | إطار العمل غير مُثبَّت، فلا يوجد ما يُقارَن. |
 | <bdi>`needs-project`</bdi> | جرى الإبلاغ عن إطار عمل ذي نطاق مشروع دون <bdi>`--project`</bdi>، لذا يتعذّر تحليل هدفه. مرِّر <bdi>`--project PATH`</bdi> لفحصه. |
 | <bdi>`unknown`</bdi> | تعذّر تحميل الملف التعريفي الافتراضي، لذا لا يملك إطار العمل المُثبَّت خطَّ أساس يُقارَن به. أصلِح الملف التعريفي لاستعادة حكم الانحراف. |
+| <bdi>`error`</bdi> | أخفق المحوّل أثناء الإبلاغ عن حالته. يحمل الصفّ أيضًا <bdi>`outcome: "error"`</bdi> و<bdi>`message`</bdi>، ويخرج الأمر بالرمز 2. |
 
 يُبلَّغ عن الانحراف ولا يُعامَل أبدًا بوصفه خطأً: يخرج <bdi>`status`</bdi> بالرمز 0 حتى
 عندما يُبلِغ إطار عمل واحد أو أكثر عن <bdi>`drift`</bdi>. الانحراف حقيقة عن إعدادك، لا
@@ -61,7 +62,7 @@ apothem status [--profile PATH] [--project PATH]
 | <bdi>`--profile PATH`</bdi> | ملف <bdi>YAML</bdi> للملف التعريفي المشترك الذي يحدّد خط أساس الانحراف. ومن دونه، يُستخدَم الملف التعريفي الافتراضي (<bdi>`~/.config/apothem/profile.yaml`</bdi>). |
 | <bdi>`--project PATH`</bdi> | جذر المشروع لأُطُر العمل ذات نطاق المشروع. ومن دونه، تُبلِغ أُطُر العمل ذات نطاق المشروع عن <bdi>`needs-project`</bdi>. |
 | <bdi>`--quiet`</bdi>، <bdi>`-q`</bdi> | يُخمِد المخرجات المعلوماتية؛ لا تُصدَر إلا الأخطاء. |
-| <bdi>`--verbose`</bdi>، <bdi>`-v`</bdi> | يُصدِر مخرجات تشخيصية إضافية. |
+| <bdi>`--verbose`</bdi>، <bdi>`-v`</bdi> | مقبول لكن بلا أي أثر: لا يطبع <bdi>`status`</bdi> أي مخرجات إضافية. |
 | <bdi>`--format plain\|json`</bdi> | صيغة المخرجات (الافتراضي: <bdi>`plain`</bdi>). |
 | <bdi>`--json`</bdi> | اختصار لـ <bdi>`--format json`</bdi>. |
 | <bdi>`--no-color`</bdi> | يُعطِّل رموز ألوان <bdi>ANSI</bdi> في المخرجات. |

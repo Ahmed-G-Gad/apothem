@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. 校验器
 
-位于 `src/apothem/conformity/naming_grep.py` 的 naming-grep 是机械化的强制执行表面。CI 通过 `make validate` 调用它。
+位于 `src/apothem/conformity/naming_grep.py` 的 naming-grep 是机械化的强制执行表面。CI 通过 `python -m apothem.conformity.gate --all . --strict` 将它与其他校验器一起运行。在本地，`make validate` 运行相同的检查。

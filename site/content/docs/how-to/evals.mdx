@@ -69,7 +69,8 @@ claude plugin eval "$tmp/plugin" --trust-plugin --scaffold \
 
 `--scaffold` runs the cases' seeding scripts. Outcome cases and the trigger
 cases whose prompt names files both need it. `--allow-tools Write Edit` lets
-outcome cases write their artifacts, and only outcome cases need it. To iterate on one case cheaply, add `--case <name> --runs 1 --ablation none`.
+outcome cases write their artifacts, and only outcome cases need it. To iterate
+on one case cheaply, add `--case <name> --runs 1 --ablation none`.
 The rule-effect pairs run with `--tag rule-scoping-regression --ablation none`, since
 the comparison that matters is between the two cases of a pair.
 

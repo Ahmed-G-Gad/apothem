@@ -54,9 +54,9 @@ Rule yang valid melaporkan lolos bersih:
 }
 ```
 
-## Propagasikan ke harness
+## Menjangkau harness lain
 
-Jalankan perintah update sekali untuk setiap harness yang terpasang:
+Claude Code membaca file itu langsung dari `~/.claude/rules/`. `apothem update` tidak menyalinnya ke harness lain, karena perintah itu hanya menyalin aturan yang dibawa Apothem. Untuk menerapkan aturan yang sama di mana saja, tambahkan versi satu barisnya ke daftar `rules:` di `~/.config/apothem/profile.yaml`. Lalu jalankan perintah update sekali untuk setiap harness yang terpasang:
 
 ```bash
 apothem update --harness claude-code

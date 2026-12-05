@@ -30,4 +30,4 @@ Prefiks numerik (`NN-`) pada path sistem berkas menyampaikan pengurutan dan hany
 
 ## 5. Validator
 
-naming-grep di `src/apothem/conformity/naming_grep.py` adalah permukaan penegakan mekanis. CI memanggilnya melalui `make validate`.
+naming-grep di `src/apothem/conformity/naming_grep.py` adalah permukaan penegakan mekanis. CI menjalankannya bersama validator lain melalui `python -m apothem.conformity.gate --all . --strict`. Secara lokal, `make validate` menjalankan pemeriksaan yang sama.

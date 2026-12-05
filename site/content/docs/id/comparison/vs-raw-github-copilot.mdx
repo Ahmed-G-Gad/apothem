@@ -24,9 +24,10 @@ melalui Apothem.
 ## Apa yang dikelola Apothem
 
 Adaptor github-copilot menyematkan aturan bersama ke
-`.github/copilot-instructions.md`. Copilot mendokumentasikan hook di
-`.github/hooks/*.json`, yang tidak ditulis oleh adaptor, jadi maksud pagar pengaman dibawa
-sepenuhnya di dalam instruksi yang dirender. Setiap perubahan pada aturan bersama
+`.github/copilot-instructions.md`. Adaptor ini juga menulis
+`.github/hooks/apothem.json`. Berkas itu menambahkan satu hook yang berjalan saat sesi dimulai
+dan satu hook yang berjalan setelah setiap panggilan alat. Berkas itu tidak menambahkan hook
+yang berjalan sebelum panggilan alat, jadi pagar pengaman dibawa oleh instruksi yang dirender. Setiap perubahan pada aturan bersama
 merender ulang berkas pada `apothem update` berikutnya.
 
 ## Jalur migrasi

@@ -32,10 +32,9 @@ alwaysApply: <true | false>
 
 常時オンのルールでは、`pathFilter` は空文字列（`""`）で、`alwaysApply` は `true` です。
 パスフィルター型のルールでは、`pathFilter` が glob のリストを持ち、`alwaysApply` は `false` です。
-機械可読の契約は
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-（`{name, description, pathFilter, alwaysApply}`）であり、バリデーターの
-`frontmatter-cohort` チェックが、すべてのルールファイルでこれを検証します。
+チェックは、すべてのルールに `name`、`description`、`alwaysApply` を必須とします。
+`pathFilter` は許可しますが、必須ではありません。
 
 `pathFilter` と `alwaysApply` はハーネスに中立です。各アダプターは、そのハーネスにネイティブな
 スコープ指定フィールドがある場合に、それらを変換します。Claude Code はルールから `paths:` だけを

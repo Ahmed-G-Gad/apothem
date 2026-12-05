@@ -34,11 +34,10 @@ alwaysApply: <true | false>
 
 Pada aturan yang selalu aktif, `pathFilter` berupa string kosong (`""`) dan
 `alwaysApply` bernilai `true`; pada aturan yang tersaring jalur, `pathFilter`
-membawa daftar glob dan `alwaysApply` bernilai `false`. Kontrak yang dapat
-dibaca mesin adalah
+membawa daftar glob dan `alwaysApply` bernilai `false`. Pemeriksaan
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`); pemeriksaan
-`frontmatter-cohort` milik validator memverifikasinya pada setiap berkas aturan.
+mewajibkan `name`, `description`, dan `alwaysApply` pada setiap aturan.
+Pemeriksaan ini mengizinkan `pathFilter`, tetapi tidak mewajibkannya.
 
 `pathFilter` dan `alwaysApply` bersifat netral terhadap harness. Setiap adapter
 menerjemahkannya bila harness-nya memiliki field cakupan native. Claude Code

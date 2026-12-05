@@ -36,15 +36,15 @@ y si el adaptador renderiza una configuración nativa mediante un materializador
 | codebuddy | SessionStart y PostToolUse nativos en `.codebuddy/settings.local.json`; sin protección PreToolUse (el proveedor no documenta ningún `additionalContext` ahí) | archivo de reglas de proyecto `.codebuddy/rules/apothem-rules.md` | Clase I | ninguno |
 | codex | hooks de ciclo de vida nativos `hooks.json` | `AGENTS.md` más reglas de soporte referenciadas por las skills instaladas | Clase I | ninguno |
 | cursor | `sessionStart` nativo en el `.cursor/hooks.json` del proyecto; todavía sin hook de eventos de herramienta | un solo archivo de reglas de workspace `.mdc` (frontmatter MDC: `description` / `globs` / `alwaysApply`) | Clase I | ninguno |
-| gemini-cli | Existe superficie de hook nativa; Apothem solo aporta material de soporte | reglas incrustadas en un único `GEMINI.md` | Clase I | ninguno |
+| gemini-cli | Existe superficie de hook nativa; Apothem solo aporta material de soporte | `GEMINI.md` más reglas de soporte bajo `.gemini/.apothem/support/rules/` | Clase I | ninguno |
 | github-copilot | sessionStart y postToolUse nativos en `.github/hooks/apothem.json`; sin protección preToolUse (el proveedor solo lee ahí los campos de permisos) | reglas en `.github/copilot-instructions.md` | Clase I | ninguno |
 | glm | Ninguna (backend de modelo; sin superficie de herramientas de agente) | configuración de proveedor backend `.apothem/providers/glm.toml` (sin cohorte de reglas) | Clase I | ninguno |
 | hermes | Solo material de soporte | `config.yaml` más directorio de skills externo | Clase II-B | `config.yaml` |
 | kimi-code | Solo material de soporte | `AGENTS.md` más reglas de soporte bajo `.kimi-code/.apothem/support/` | Clase I | ninguno |
-| kiro | SessionStart nativo en `.kiro/hooks/apothem.json`; sin hook de eventos de herramienta (el proveedor ignora su salida) | archivo de dirección `.kiro/steering/apothem-rules.md` | Clase I | ninguno |
+| kiro | SessionStart y PostCompact nativos en `.kiro/hooks/apothem.json`; sin hook de eventos de herramienta (el proveedor ignora su salida) | archivo de dirección `.kiro/steering/apothem-rules.md` | Clase I | ninguno |
 | open-claw | Solo material de soporte | `openclaw.json` más directorio de skills adicional, y un archivo de reglas de espacio de trabajo `apothem/AGENTS.md` que carga el hook `bootstrap-extra-files` | Clase II-B | `openclaw.json` |
 | opencode | Solo material de soporte | JSON renderizado desde el perfil más comandos, skills y agentes nativos | Clase II-B | `opencode.json` |
-| qwen-code | PreToolUse / Stop / SessionStart nativos | `QWEN.md` más comandos, skills y agentes nativos | Clase II-B | `settings.json` / `QWEN.md` |
+| qwen-code | SessionStart / PreToolUse / PreCompact / PostCompact / Stop nativos | `QWEN.md` más comandos, skills y agentes nativos | Clase II-B | `settings.json` / `QWEN.md` |
 | trae | Ninguna | archivo de reglas de proyecto `.trae/rules/apothem-rules.md` | Clase I | ninguno |
 | windsurf | SessionStart y PostToolUse nativos para Devin Local en `.devin/config.local.json`; sin protección PreToolUse (el proveedor no documenta ningún canal de contexto ahí) | un solo archivo de reglas en `.devin/rules/` | Clase I | ninguno |
 | zed | Ninguna | archivo plano `.rules` en la raíz del proyecto | Clase I | ninguno |
@@ -73,7 +73,7 @@ intención, el dialecto de cada entorno.
 La cohorte maestra canónica reside en:
 
 ```
-src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines}/
+src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
 Cada adaptador propaga un subconjunto de esta cohorte. El subconjunto por entorno se
@@ -129,7 +129,7 @@ la matriz se reduce a uno de ellos.
 
 | Eje | Rango observado entre los diecisiete entornos |
 |------|---------------------------------------------|
-| Superficie de hook | Multi-evento nativo (claude-code, codex, qwen-code) → nativo en los eventos que el proveedor entrega al modelo (codebuddy: SessionStart y PostToolUse; cursor: sessionStart; github-copilot: sessionStart y postToolUse; kiro: SessionStart; windsurf: SessionStart y PostToolUse) → solo material de soporte de hooks (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → ningún hook registrado por el adaptador (glm, trae, zed) |
+| Superficie de hook | Multi-evento nativo (claude-code, codex, qwen-code) → nativo en los eventos que el proveedor entrega al modelo (codebuddy: SessionStart y PostToolUse; cursor: sessionStart; github-copilot: sessionStart y postToolUse; kiro: SessionStart y PostCompact; windsurf: SessionStart y PostToolUse) → solo material de soporte de hooks (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → ningún hook registrado por el adaptador (glm, trae, zed) |
 | Formato de activación de reglas | `.md` plano (claude-code) → reglas de plugin (antigravity) → workspace `.mdc` (cursor) → reglas de directorio (codebuddy, trae, windsurf) → archivo de dirección (kiro) → archivo plano en la raíz del proyecto (zed) → archivo único incrustado (codex, gemini-cli, github-copilot, kimi-code) → archivo de reglas de espacio de trabajo cargado por hook (open-claw) → material de soporte referenciado por la configuración (hermes, opencode, qwen-code) → configuración de proveedor backend (glm) |
 | Clase de adaptador | Clase I, propagación directa → Clase II-A, directa más ajustes del proveedor → Clase II-B, superficie única renderizada desde el perfil |
 

@@ -47,7 +47,8 @@ dans le projet ouvert par l'assistant ne se charge dans un hook.
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
 
@@ -63,9 +64,9 @@ Les outils en lecture seule sont préapprouvés ; les opérations d'écriture (`
 | Événement | Déclencheur | Délai d'attente | Objet | Mandat |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | Nouvelle session Claude Code | 30 secondes | Initialiser le contexte, lire la mémoire, vérifier l'état du plan | CM-14 |
-| **PreToolUse** | Avant Write/Edit/NotebookEdit/Bash | 10 secondes | Valider la conformité CM-7 + le frontmatter | CM-7, CM-22 |
+| **PreToolUse** | Avant Write, Edit, NotebookEdit, Bash, PowerShell et AskUserQuestion | 10 secondes | Contrôles des termes de plan, du frontmatter, de l'en-tête, de l'emplacement des plans, des dépendances et des evals ; portail de conformité sur Write et Edit ; contrôle du marqueur `(Recommended)` sur les questions | CM-7, CM-22 |
 | **PostToolUse** | Après chaque appel d'outil (matcher `*`) | 10 secondes | Avis de compactage proactif | Gestion du contexte (compactage proactif) |
-| **Stop** | Sortie de session | 60 secondes | Externalisation en fin de session | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | À chaque fin de tour | 60 secondes | Rappel de fin de session, désactivé sauf si `APOTHEM_SESSION_END_ENABLED` est défini | CM-14/CM-22/CM-24/CM-26 |
 
 Ce template enregistre quatre événements. Il n'enregistre ni `PreCompact` ni `PostCompact` ; les templates Codex et Qwen Code les enregistrent, et la [référence des hooks](/docs/reference/hooks) les répertorie par environnement.
 
@@ -126,7 +127,7 @@ installez un CPython 3.10+ réel et assurez-vous qu'il est sur le PATH ou détec
 
 ### Chaque Write/Edit est bloqué
 
-`PreToolUse` signale des termes internes au plan dans du contenu écrit en dehors de la racine d'installation de l'environnement (`~/.claude/` pour l'adaptateur Claude Code).
+Les hooks ne font que conseiller : une écriture n'est donc bloquée que si `APOTHEM_CONFORMITY_STRICT=1` est défini dans l'environnement où les hooks s'exécutent. Le portail de conformité bloque alors une écriture qui comporte un constat. Retirez la variable pour revenir aux seuls rapports, ou corrigez le constat que le portail indique.
 Examinez le contenu à la recherche de violations CM-7 (voir
 `src/apothem/rules/persistent-conventions-vigilance.md`). Langage de domaine uniquement pour
 les artefacts de la base de code.

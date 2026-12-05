@@ -64,8 +64,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-La vérification `frontmatter-cohort` du validateur (branche Command) vérifie le
-contrat sur chaque fichier de commande. `allowed-tools` liste les outils qu'un
+Le portail de conformité vérifie le contrat sur chaque fichier de commande.
+`frontmatter-grep` vérifie que `name` et `description` sont présents, et
+`frontmatter-value-grep` vérifie chaque valeur par rapport à `command.schema.json`. `allowed-tools` liste les outils qu'un
 environnement peut exécuter sans demander tant que la commande est active ; ce
 champ reste donc en lecture seule par défaut : un outil à effets de bord (Bash,
 PowerShell, Write, Edit, NotebookEdit, WebFetch) n'y apparaît que sous forme de

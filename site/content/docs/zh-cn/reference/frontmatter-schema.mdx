@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | `CLAUDE.md`（根配置） | `name`、`version`、`updated`、`description`、`scope`、`portability` |
 | 规则（`src/apothem/rules/*.md`） | `name`、`description`、`pathFilter`、`alwaysApply` |
 | 命令（`src/apothem/commands/*.md`） | `name`、`version`、`updated`、`description`、`argument-hint`、`disable-model-invocation`、`portability`、`allowed-tools` |
-| 辅助器，也称为委派工作者（`src/apothem/agents/*.md`） | `name`、`version`、`updated`、`description`、`tools`（可选：省略它的辅助器会继承所有工具；若要为列出了 `tools` 的辅助器提供某个 MCP 服务器，请在配置档案的 `agent_mcp_servers` 键中指明该服务器）、`disallowedTools`、`maxTurns`、`effort` |
+| 辅助器，也称为委派工作者（`src/apothem/agents/*.md`） | `name`、`version`、`updated`、`description`、`tools`（可选：省略它的辅助器会继承所有工具；若要为列出了 `tools` 的辅助器提供某个 MCP 服务器，请在配置档案的 `agent_mcp_servers` 键中指明该服务器）、`disallowedTools`、`maxTurns`；`effort` 为可选，且没有任何随附的辅助器设置它，因此每个辅助器都使用会话的 effort 级别 |
 | 技能（`src/apothem/skills/*/SKILL.md`） | `name`、`version`、`updated`、`description`、`archetype`、`userInvocable`、`disable-model-invocation`、`allowed-tools`；Claude Code 安装和插件以及共享的用户级技能文件夹会将 `userInvocable` 重命名为 `user-invocable`，并且 schema 要求每个技能恰好带有这两种拼写中的一种，绝不能同时带有两种；`Qwen Code` 安装会把 `allowed-tools` 写成一个 `allowedTools` 列表，这是 `Qwen Code` 读取的键与形态 |
 | 输出样式（`src/apothem/output-styles/*.md`） | `name`、`description`；每个随附样式还会设置 `keep-coding-instructions: true`，以便 Claude Code 保留其软件工程指令 |
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. 校验器
 
-`scripts/dev/validate_ecosystem.py` 遍历制品树，应用上述必需键集合，并对任何缺少必需字段的制品报告 `[FAIL]`。位于 `src/apothem/conformity/frontmatter_grep.py` 的逐次写入 `frontmatter-grep` 在 PreToolUse Write/Edit 钩子边界处强制执行相同的形态。
+上面列出的逐类 JSON Schema 载有各自类别的必需键。`scripts/dev/validate_ecosystem.py` 检查 `CLAUDE.md` 的键。位于 `src/apothem/conformity/frontmatter_grep.py` 的 `frontmatter-grep` 检查在合规闸门中运行，检查的集合更小：规则、辅助器、技能、命令和输出样式上的 `name` 与 `description`，以及规则上的 `alwaysApply`。

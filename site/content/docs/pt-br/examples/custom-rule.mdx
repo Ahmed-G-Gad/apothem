@@ -55,9 +55,9 @@ Uma regra bem formada gera uma aprovação limpa:
 }
 ```
 
-## Propagar para os harnesses
+## Levar a outros harnesses
 
-Execute o comando de atualização uma vez para cada harness instalado:
+O Claude Code lê o arquivo diretamente de `~/.claude/rules/`. O `apothem update` não o copia para outros harnesses, porque copia apenas as regras que vêm com o Apothem. Para aplicar a mesma regra em todos os lugares, adicione uma versão de uma linha dela à lista `rules:` em `~/.config/apothem/profile.yaml`. Depois, execute o comando de atualização uma vez para cada harness instalado:
 
 ```bash
 apothem update --harness claude-code

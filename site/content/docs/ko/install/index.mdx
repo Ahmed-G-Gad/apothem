@@ -28,7 +28,7 @@ npm 심(채널 2), VS Code 계열 확장(채널 4), 명령줄 부트스트랩(�
 |---|---------|----------|---------------|
 | 1 | [Claude Code 플러그인](#1-claude-code-플러그인) | Claude Code의 전체 하니스 | Claude Code · Python 3.10+ |
 | 2 | [npm 심(`npx`)](#2-npm-심npx) | 전체 하니스, 어떤 도구든 | Node 18+ · Python 3.10+ |
-| 3 | [원샷 설치 프로그램](#3-원샷-설치-프로그램) | 전체 하니스 + `apothem` 명령 | Python 3.10+ (네트워크 설치에는 `git`) |
+| 3 | [원샷 설치 프로그램](#3-원샷-설치-프로그램) | 전체 하니스 + `apothem` 명령 | Python 3.10+ (네트워크 설치에는 `git`과 `gpg`) |
 | 4 | [VS Code 계열 확장](#4-vs-code-계열-확장) | 에디터에서 전체 하니스 | VS Code · Node 18+ · Python 3.10+ |
 | 5 | [명령줄 부트스트랩(확장 호스트)](#5-명령줄-부트스트랩확장-호스트) | 엔진을 실행하는 부트스트랩 | 해당 호스트 도구 · Node 18+ · Python 3.10+ |
 | 6 | [명령줄 부트스트랩(`qwen-code` 호스트)](#6-명령줄-부트스트랩qwen-code-호스트) | 엔진을 실행하는 부트스트랩 | 해당 호스트 도구 · Node 18+ · Python 3.10+ |
@@ -79,11 +79,9 @@ Claude Code 자체가 사용합니다. `/plan`은 플랜 모드로 들어가고 
 카탈로그는 [슬래시 명령](/docs/reference/commands)을 참조하세요.
 
 **검증:** Claude Code 내부에서 `/plugin`을 실행하여 **apothem**이 설치됨으로
-나열되는지 확인하거나, 터미널에서 드리프트 보고서를 확인하세요.
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+나열되는지 확인하세요. 엔진 자체의 `verify` 명령은 엔진
+설치가 `~/.claude/` 아래에 쓰는 파일만 검사하므로, 플러그인만 설치한 경우에는
+실패를 보고합니다.
 
 ## 2. npm 심(`npx`)
 
@@ -469,7 +467,7 @@ Node.js 22 이상이 필요합니다)로 체크아웃에서 패키지를 빌드�
 `cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix`를
 실행합니다. 이전 `apothem.vsix`로 설치한 사본은 식별자 `ahmed-g-gad.apothem`을 가지므로,
 두 사본이 같은 명령을 모두 등록하지 않도록 `code --uninstall-extension ahmed-g-gad.apothem`으로
-제거하세요. 하나의 확장이 VS Code 계열의 에디터를 모두 다룹니다. 팔레트 명령(`Apothem: Install`, `Verify`,
+제거하세요. 하나의 확장이 VS Code 계열의 에디터를 모두 다룹니다. 팔레트 명령(`Apothem: Install in this workspace`, `Verify`,
 `Update`, `Uninstall`, `Doctor`)은 구성된 러너를 통해 동일한 엔진을 실행합니다(기본
 러너는 `npx @ahmed-g-gad/apothem@<extension version>`이므로 확장은 함께 배포된 엔진
 버전을 실행합니다. 소스에서 실행하려면 `apothem.runner` 사용자 설정이 로컬
@@ -479,10 +477,11 @@ Node.js 22 이상이 필요합니다)로 체크아웃에서 패키지를 빌드�
 변경할 수 없으며, 확장은 신뢰할 수 있는 워크스페이스에서만 실행됩니다.
 
 **검증:** 에디터의 명령 팔레트에서 **Apothem: Verify** 명령을 실행하거나,
-터미널에서 다음을 실행하세요.
+워크스페이스 폴더의 터미널에서 다음을 실행하세요. 다른 에디터에서는 `--harness` 뒤에
+그 에디터의 하니스 이름(해당 어댑터 페이지에 나와 있음)을 넣으세요.
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. 명령줄 부트스트랩(확장 호스트)

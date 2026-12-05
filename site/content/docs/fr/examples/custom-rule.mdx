@@ -54,9 +54,9 @@ Une règle bien formée signale une réussite sans réserve :
 }
 ```
 
-## Propager vers les environnements
+## Atteindre les autres environnements
 
-Exécutez la commande de mise à jour une fois par environnement installé :
+Claude Code lit le fichier directement depuis `~/.claude/rules/`. `apothem update` ne le copie pas vers les autres environnements, car il ne copie que les règles fournies avec Apothem. Pour appliquer la même règle partout, ajoutez-en une version d'une ligne à la liste `rules:` de `~/.config/apothem/profile.yaml`. Exécutez ensuite la commande de mise à jour une fois par environnement installé :
 
 ```bash
 apothem update --harness claude-code

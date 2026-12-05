@@ -34,10 +34,10 @@ alwaysApply: <true | false>
 
 Bei einer Always-on-Regel ist `pathFilter` die leere Zeichenkette (`""`) und
 `alwaysApply` ist `true`; bei einer pfadgefilterten Regel trägt `pathFilter` die
-Glob-Liste und `alwaysApply` ist `false`. Der maschinenlesbare Vertrag ist
+Glob-Liste und `alwaysApply` ist `false`. Die Prüfung
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`); die `frontmatter-cohort`-Prüfung
-des Validators verifiziert ihn bei jeder Regeldatei.
+verlangt bei jeder Regel `name`, `description` und `alwaysApply`. Sie
+erlaubt `pathFilter`, verlangt es aber nicht.
 
 `pathFilter` und `alwaysApply` sind harness-neutral. Jeder Adapter übersetzt sie
 dort, wo sein Harness ein natives Feld zur Eingrenzung hat. Claude Code liest aus

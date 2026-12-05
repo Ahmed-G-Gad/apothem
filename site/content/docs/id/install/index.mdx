@@ -31,7 +31,7 @@ Delapan kanal instalasi tersedia. Pilih berdasarkan cara Anda sudah bekerja.
 |---|---------|----------|---------------|
 | 1 | [Plugin Claude Code](#1-plugin-claude-code) | Harness lengkap di Claude Code | Claude Code · Python 3.10+ |
 | 2 | [Shim npm (`npx`)](#2-shim-npm-npx) | Harness lengkap, alat apa pun | Node 18+ · Python 3.10+ |
-| 3 | [Pemasang satu langkah](#3-pemasang-satu-langkah) | Harness lengkap + perintah `apothem` | Python 3.10+ (`git` untuk instalasi jaringan) |
+| 3 | [Pemasang satu langkah](#3-pemasang-satu-langkah) | Harness lengkap + perintah `apothem` | Python 3.10+ (`git` dan `gpg` untuk instalasi jaringan) |
 | 4 | [Ekstensi keluarga VS Code](#4-ekstensi-keluarga-vs-code) | Harness lengkap dari editor | VS Code · Node 18+ · Python 3.10+ |
 | 5 | [Bootstrap baris perintah (host ekstensi)](#5-bootstrap-baris-perintah-host-ekstensi) | Bootstrap yang menjalankan mesin | Alat host-nya · Node 18+ · Python 3.10+ |
 | 6 | [Bootstrap baris perintah (host `qwen-code`)](#6-bootstrap-baris-perintah-host-qwen-code) | Bootstrap yang menjalankan mesin | Alat host-nya · Node 18+ · Python 3.10+ |
@@ -86,12 +86,10 @@ untuk cara perintah dipecah, dan [Perintah slash](/docs/reference/commands)
 untuk katalog perintah lengkap.
 
 **Verifikasi:** jalankan `/plugin` di dalam Claude Code dan konfirmasikan bahwa
-**apothem** tercantum sebagai terpasang, atau periksa laporan penyimpangan dari
-terminal:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+**apothem** tercantum sebagai terpasang. Perintah `verify`
+milik mesin itu sendiri hanya memeriksa file yang ditulis oleh
+instalasi mesin di bawah `~/.claude/`, sehingga perintah itu melaporkan kegagalan
+bila Anda hanya memasang plugin.
 
 ## 2. Shim npm (`npx`)
 
@@ -548,7 +546,7 @@ jalankan `npm ci --prefix tools/vsce --ignore-scripts`, lalu
 Salinan yang dipasang dari `apothem.vsix` versi sebelumnya membawa pengenal
 `ahmed-g-gad.apothem`; hapus salinan tersebut (`code --uninstall-extension ahmed-g-gad.apothem`)
 agar kedua salinan tidak sama-sama mendaftarkan perintah yang sama. Satu ekstensi
-mencakup editor-editor dalam keluarga VS Code. Perintah paletnya (`Apothem: Install`, `Verify`,
+mencakup editor-editor dalam keluarga VS Code. Perintah paletnya (`Apothem: Install in this workspace`, `Verify`,
 `Update`, `Uninstall`, `Doctor`) menjalankan mesin yang sama melalui runner
 yang dikonfigurasi (`npx @ahmed-g-gad/apothem@<extension version>` secara
 default, sehingga ekstensi menjalankan versi mesin yang dikirim bersamanya;
@@ -561,10 +559,11 @@ sehingga workspace tidak dapat mengubahnya, dan ekstensi hanya berjalan di
 workspace tepercaya.
 
 **Verifikasi:** jalankan perintah **Apothem: Verify** dari palet perintah
-editor, atau dari terminal:
+editor, atau dari terminal di folder workspace. Di editor lain, tulis
+nama harness editor itu, yang tercantum di halaman adapternya, setelah `--harness`:
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. Bootstrap baris perintah (host ekstensi)

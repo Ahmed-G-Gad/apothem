@@ -39,4 +39,4 @@ Per-class schemas at [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apo
 
 ## 3. Validators
 
-The per-class JSON Schemas listed above carry the required keys for their classes. `scripts/dev/validate_ecosystem.py` checks the `CLAUDE.md` keys. The `frontmatter-grep` check at `src/apothem/conformity/frontmatter_grep.py` runs in the conformity gate and checks a smaller set: `name` and `description` on rules, helpers, skills, commands and output styles, plus `alwaysApply` on rules.
+The per-class JSON Schemas listed above define each class's keys. Some require fewer keys than the table lists: the helper schema requires only `name` and `description`. `scripts/dev/validate_ecosystem.py` checks the `CLAUDE.md` keys. The `frontmatter-grep` check at `src/apothem/conformity/frontmatter_grep.py` runs in the conformity gate and checks a smaller set: `name` and `description` on rules, helpers, skills, commands and output styles, `alwaysApply` on rules, and `description` on hook messages.

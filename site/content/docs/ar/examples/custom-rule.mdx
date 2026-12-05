@@ -54,9 +54,9 @@ python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatte
 }
 ```
 
-## النشر إلى أُطُر العمل
+## الوصول إلى أُطُر العمل الأخرى
 
-شغّل أمر التحديث مرة واحدة لكل إطار عمل مثبّت:
+يقرأ <bdi>Claude Code</bdi> الملف من <bdi>`~/.claude/rules/`</bdi> مباشرةً. لا ينسخه <bdi>`apothem update`</bdi> إلى أُطُر العمل الأخرى، لأنه ينسخ فقط القواعد التي تأتي مع <bdi>Apothem</bdi>. لتطبيق القاعدة نفسها في كل مكان، أضف نسخة من سطر واحد منها إلى قائمة <bdi>`rules:`</bdi> في <bdi>`~/.config/apothem/profile.yaml`</bdi>. ثم شغّل أمر التحديث مرة واحدة لكل إطار عمل مثبّت:
 
 ```bash
 apothem update --harness claude-code

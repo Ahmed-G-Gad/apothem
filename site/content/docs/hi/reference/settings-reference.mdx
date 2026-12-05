@@ -48,7 +48,8 @@ sourceHash: "a7175abd0e0c77ac"
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
 
@@ -64,9 +65,9 @@ sourceHash: "a7175abd0e0c77ac"
 | इवेंट | ट्रिगर | टाइमआउट | उद्देश्य | अधिदेश |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | नया Claude Code सत्र | 30 सेकंड | संदर्भ आरंभ करें, मेमोरी पढ़ें, प्लान स्थिति जाँचें | CM-14 |
-| **PreToolUse** | Write/Edit/NotebookEdit/Bash से पहले | 10 सेकंड | CM-7 अनुपालन + frontmatter सत्यापित करें | CM-7, CM-22 |
+| **PreToolUse** | Write, Edit, NotebookEdit, Bash, PowerShell और AskUserQuestion से पहले | 10 सेकंड | प्लान-शब्द, frontmatter, हेडर, प्लान-स्थान, निर्भरता और eval जाँचें; Write और Edit पर अनुरूपता गेट; प्रश्नों पर `(Recommended)` चिह्न की जाँच | CM-7, CM-22 |
 | **PostToolUse** | हर टूल कॉल के बाद (मैचर `*`) | 10 सेकंड | प्रोएक्टिव संघनन सलाह | संदर्भ प्रबंधन (प्रोएक्टिव संघनन) |
-| **Stop** | सत्र निकास | 60 सेकंड | सत्र-अंत बाह्यीकरण | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | हर टर्न के अंत में | 60 सेकंड | सत्र-अंत रिमाइंडर, जो `APOTHEM_SESSION_END_ENABLED` सेट न होने तक बंद रहता है | CM-14/CM-22/CM-24/CM-26 |
 
 यह टेम्पलेट चार इवेंट पंजीकृत करता है। यह `PreCompact` या `PostCompact` पंजीकृत नहीं करता; ऐसा Codex और Qwen Code टेम्पलेट करते हैं, और [हुक संदर्भ](/docs/reference/hooks) उन्हें प्रति हार्नेस सूचीबद्ध करता है।
 
@@ -127,7 +128,7 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### प्रत्येक Write/Edit अवरुद्ध है
 
-`PreToolUse` harness इंस्टॉल रूट (Claude Code अडैप्टर के लिए `~/.claude/`) के बाहर लिखी जा रही सामग्री में प्लान-आंतरिक शब्दों को फ़्लैग कर रहा है।
+हुक केवल सलाह देते हैं, इसलिए कोई लेखन तभी अवरुद्ध होता है जब हुक जिस एनवायरनमेंट में चलते हैं उसमें `APOTHEM_CONFORMITY_STRICT=1` सेट हो। तब अनुरूपता गेट उस लेखन को रोकता है जिसमें कोई निष्कर्ष हो। केवल रिपोर्ट पर लौटने के लिए वेरिएबल हटाएँ, या गेट जिस निष्कर्ष का नाम बताता है उसे ठीक करें।
 सामग्री में CM-7 उल्लंघनों के लिए समीक्षा करें (देखें
 `src/apothem/rules/persistent-conventions-vigilance.md`)। कोडबेस आर्टिफ़ैक्ट के लिए
 केवल डोमेन भाषा।

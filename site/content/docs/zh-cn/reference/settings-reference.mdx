@@ -46,7 +46,8 @@ fixture 位于其旁的 `~/.claude/.apothem/support/schemas/`）都是独立的�
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
 
@@ -62,9 +63,9 @@ fixture 位于其旁的 `~/.claude/.apothem/support/schemas/`）都是独立的�
 | 事件 | 触发条件 | 超时 | 用途 | 强制项 |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | 新的 Claude Code 会话 | 30 秒 | 初始化上下文、读取记忆、检查计划状态 | CM-14 |
-| **PreToolUse** | 在 Write/Edit/NotebookEdit/Bash 之前 | 10 秒 | 校验 CM-7 合规性 + frontmatter | CM-7、CM-22 |
+| **PreToolUse** | 在 Write、Edit、NotebookEdit、Bash、PowerShell 和 AskUserQuestion 之前 | 10 秒 | 计划术语、frontmatter、文件头、计划位置、依赖和 eval 检查；对 Write 和 Edit 运行合规闸门；对提问检查 `(Recommended)` 标记 | CM-7、CM-22 |
 | **PostToolUse** | 在每次工具调用之后（匹配器 `*`） | 10 秒 | 主动压缩建议 | 上下文管理（主动压缩） |
-| **Stop** | 会话退出 | 60 秒 | 会话结束外化 | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | 每轮结束时 | 60 秒 | 会话结束提醒；除非设置了 `APOTHEM_SESSION_END_ENABLED`，否则关闭 | CM-14/CM-22/CM-24/CM-26 |
 
 本模板注册四个事件。它不注册 `PreCompact` 或 `PostCompact`；Codex 与 Qwen Code 的模板会注册这两者，[钩子参考](/docs/reference/hooks) 按工具列出了它们。
 
@@ -125,7 +126,7 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### 每个 Write/Edit 都被阻止
 
-`PreToolUse` 正在标记写入到工具安装根目录之外（Claude Code 适配器为 `~/.claude/`）内容中的计划内部术语。
+这些钩子只提供建议，因此只有在钩子运行的环境中设置了 `APOTHEM_CONFORMITY_STRICT=1` 时，写入才会被阻止。此时合规闸门会阻止带有发现项的写入。取消设置该变量即可恢复为仅报告，或者修复闸门指出的发现项。
 检查内容是否存在 CM-7 违规（见
 `src/apothem/rules/persistent-conventions-vigilance.md`）。代码库制品只能用领域语言。
 

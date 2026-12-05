@@ -135,12 +135,13 @@ Pattern: lowercase, hyphens between words, no spaces or underscores.
   run `hooks/lib/bootstrap.sh` through `bash`; that stub locates Python and runs
   `dispatch.py`, so the handlers stay Python. Register a new hook in `hooks.json`
   and in the Claude Code `settings.json` template. `dispatch.py` routes
-  `SessionStart` to
-  `session_start_bootstrap.main()` and
-  every other whitelisted event to `emit_hook_context.main()`. The only shell
-  stubs permitted under `src/apothem/hooks/` are the five locator and bootstrap
-  files (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); any other `.ps1` /
-  `.sh` file there fails the `scripts/dev/validate_hooks.py` hygiene check.
+  `SessionStart` to `session_start_bootstrap.main()`, the AskUserQuestion,
+  compaction and session-end messages to their own guards, and every other
+  message to `emit_hook_context.run_hook_entry()`. The only shell stubs
+  permitted under `src/apothem/hooks/` are the five locator and bootstrap files
+  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); any other
+  `.ps1` or `.sh` file there fails the `scripts/dev/validate_hooks.py` hygiene
+  check.
 
 ### Cross-References
 
@@ -990,7 +991,7 @@ If `FINDINGS` reported:
 Refer to:
 
 - Frontmatter schema: `site/content/docs/reference/artifact-schema.mdx`
-- Artifact lifecycle: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
+- Artifact lifecycle: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Operational mandates: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Plan suite reference: `src/apothem/skills/plan-suite/master-template.md`
 - Release notes: `CHANGELOG.md`

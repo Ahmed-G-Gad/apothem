@@ -152,9 +152,9 @@ soulignement.
   Code. `dispatch.py` achemine `SessionStart` vers
   `session_start_bootstrap.main()` et tout autre événement de la liste blanche
   vers `emit_hook_context.main()`. Les seuls stubs shell autorisés sous
-  `src/apothem/hooks/` ou `scripts/` sont les six fichiers de localisation et
-  d'amorçage (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`) ;
-  tout autre fichier `.ps1` / `.sh` échoue à la vérification d'hygiène de
+  `src/apothem/hooks/` sont les cinq fichiers de localisation et
+  d'amorçage (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`) ;
+  tout autre fichier `.ps1` / `.sh` qui s'y trouve échoue à la vérification d'hygiène de
   `scripts/dev/validate_hooks.py`.
 
 ### Références croisées
@@ -303,7 +303,7 @@ La règle sur les artefacts ci-dessus ne s'applique pas aux suites de planificat
 - Les signaux de détection doivent refléter la formulation réelle des
   utilisateurs dans l'usage actuel.
 - Scindez une skill dès qu'elle dépasse ~150 lignes (voir
-  `auto-memory.md` § Topic File Management).
+  `auto-memory-topic-files.md` § Topic File Management).
 
 ## Pas à pas : ajouter une nouvelle règle
 
@@ -312,7 +312,7 @@ La règle sur les artefacts ci-dessus ne s'applique pas aux suites de planificat
 Cette règle chevauche-t-elle des règles existantes ? Cherchez du contenu connexe dans `src/apothem/rules/`.
 
 Si le chevauchement dépasse 50 %, envisagez plutôt d'étendre une règle
-existante. Voir `persistent-conventions-vigilance.md` § Artifact Evolution.
+existante. Voir `persistent-conventions-vigilance.md` § Proactive Evolution.
 
 ### 2. Rédiger le contenu
 
@@ -1007,13 +1007,13 @@ aussi lorsque cette somme dépasse un plafond en octets (signalé sous
 `always-on-ceiling-bytes`) ou que l'index des règles dépasse le sien. Claude
 Code, OpenCode et Antigravity chargent leurs copies des règles sans la section
 Bindings, et chargent donc moins que le chiffre que rapporte cette vérification.
-Le rapport porte aussi `path-loaded` : pour treize lectures courantes, comme
+Le rapport porte aussi `path-loaded` : pour quatorze lectures courantes, comme
 `README.md`, un fichier Python, `CLAUDE.md` et une page de documentation, les
 octets des règles filtrées par chemin que charge chaque lecture et le plafond
 qui s'y applique. Pointée sur le répertoire des règles livrées, la vérification
 échoue lorsqu'une lecture charge plus que son plafond. Les fichiers ordinaires
-partagent un plafond (`path-loaded-ceiling-bytes`). Les lectures de `CLAUDE.md`
-et d'`AGENTS.md` ont un plafond plus bas, car seules les règles des fichiers
+partagent un plafond (`path-loaded-ceiling-bytes`). Les lectures de `CLAUDE.md`,
+d'`AGENTS.md` et du fichier d'instructions sous `.github/` ont un plafond plus bas, car seules les règles des fichiers
 d'instructions s'y chargent, et les pages de documentation un plafond plus
 élevé. Chaque plafond se situe environ 5 % au-dessus de ce que ce type de
 lecture charge aujourd'hui.
@@ -1061,7 +1061,7 @@ Si des `FINDINGS` sont signalés :
 Consultez :
 
 - Schéma de frontmatter : `site/content/docs/reference/artifact-schema.mdx`
-- Cycle de vie des artefacts : `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- Cycle de vie des artefacts : `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
 - Mandats opérationnels : `src/apothem/rules/operational-mandates.md` CM-1–10
 - Référence de la suite de planification : `src/apothem/skills/plan-suite/master-template.md`
 - Notes de publication : `CHANGELOG.md`

@@ -39,6 +39,7 @@ O valor de `drift` é um dos seguintes:
 | `absent` | O harness não está instalado, portanto não há nada a comparar. |
 | `needs-project` | Um harness com escopo de projeto foi relatado sem `--project`, então o seu alvo não pode ser resolvido. Passe `--project PATH` para inspecioná-lo. |
 | `unknown` | O perfil padrão não pôde ser carregado, então um harness instalado não tem nenhuma linha de base com a qual ser comparado. Corrija o perfil para restaurar o veredito de desvio. |
+| `error` | O adaptador falhou ao relatar o seu status. A linha também carrega `outcome: "error"` e uma `message`, e o comando sai com o código 2. |
 
 O desvio é relatado, nunca tratado como erro: `status` sai com 0 mesmo quando um
 ou mais harnesses relatam `drift`. O desvio é um fato sobre a sua configuração,
@@ -64,7 +65,7 @@ linha de base nunca foi carregada.
 | `--profile PATH` | YAML do perfil compartilhado que seleciona a linha de base do desvio. Sem ele, é usado o perfil padrão (`~/.config/apothem/profile.yaml`). |
 | `--project PATH` | Raiz do projeto para os harnesses com escopo de projeto. Sem ela, os harnesses com escopo de projeto relatam `needs-project`. |
 | `--quiet`, `-q` | Suprime a saída informativa; apenas erros são emitidos. |
-| `--verbose`, `-v` | Emite saída de diagnóstico adicional. |
+| `--verbose`, `-v` | Aceito, mas sem efeito: `status` não imprime nenhuma saída adicional. |
 | `--format plain\|json` | Formato de saída (padrão: `plain`). |
 | `--json` | Abreviação de `--format json`. |
 | `--no-color` | Desativa os códigos de cor ANSI na saída. |

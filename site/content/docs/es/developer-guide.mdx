@@ -149,10 +149,10 @@ Patrón: minúsculas, guiones entre palabras, sin espacios ni guiones bajos.
   hook nuevo en `hooks.json` y en la plantilla `settings.json` de Claude Code.
   `dispatch.py` enruta `SessionStart` a `session_start_bootstrap.main()` y todos
   los demás eventos de la lista de permitidos a `emit_hook_context.main()`. Los
-  únicos stubs de shell permitidos bajo `src/apothem/hooks/` o `scripts/` son los
-  seis archivos de localizador y arranque (`find-python.{ps1,sh}`,
-  `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`); cualquier otro archivo `.ps1` /
-  `.sh` no supera la comprobación de higiene de `scripts/dev/validate_hooks.py`.
+  únicos stubs de shell permitidos bajo `src/apothem/hooks/` son los
+  cinco archivos de localizador y arranque (`find-python.{ps1,sh}`,
+  `find-pwsh.{ps1,sh}`, `bootstrap.sh`); cualquier otro archivo `.ps1` /
+  `.sh` que esté allí no supera la comprobación de higiene de `scripts/dev/validate_hooks.py`.
 
 ### Referencias cruzadas
 
@@ -299,7 +299,7 @@ La regla de artefactos anterior no se aplica a las suites de plan. La versión d
 - Las señales de detección deben reflejar la formulación real de los usuarios en
   el uso actual.
 - Divide una skill en cuanto supere las ~150 líneas (consulta
-  `auto-memory.md` § Topic File Management).
+  `auto-memory-topic-files.md` § Topic File Management).
 
 ## Paso a paso: añadir una nueva regla
 
@@ -308,7 +308,7 @@ La regla de artefactos anterior no se aplica a las suites de plan. La versión d
 ¿Se solapa esta regla con reglas existentes? Busca contenido relacionado en `src/apothem/rules/`.
 
 Si el solapamiento supera el 50 %, plantéate ampliar una regla existente en su
-lugar. Consulta `persistent-conventions-vigilance.md` § Artifact Evolution.
+lugar. Consulta `persistent-conventions-vigilance.md` § Proactive Evolution.
 
 ### 2. Escribe el contenido
 
@@ -1000,13 +1000,13 @@ cuando esa suma supera un límite de bytes (informado como
 `always-on-ceiling-bytes`) o cuando el índice de reglas supera el suyo propio.
 Claude Code, OpenCode y Antigravity cargan sus copias de las reglas sin la
 sección Bindings, así que cargan menos que la cifra que informa esta
-comprobación. El informe también lleva `path-loaded`: para trece lecturas
+comprobación. El informe también lleva `path-loaded`: para catorce lecturas
 habituales, como `README.md`, un archivo Python, `CLAUDE.md` y una página de
 documentación, los bytes de las reglas filtradas por ruta que carga cada lectura
 y el límite que se le aplica. Apuntada al directorio de reglas distribuido, la
 comprobación falla cuando una lectura carga más que su límite. Los archivos
 corrientes comparten un límite (`path-loaded-ceiling-bytes`). Las lecturas de
-`CLAUDE.md` y `AGENTS.md` tienen un límite más bajo, porque solo cargan las
+`CLAUDE.md`, `AGENTS.md` y el archivo de instrucciones bajo `.github/` tienen un límite más bajo, porque solo cargan las
 reglas para archivos de instrucciones, y las páginas de documentación uno más
 alto. Cada límite queda cerca de un 5 % por encima de lo que ese tipo de lectura
 carga hoy.
@@ -1053,7 +1053,7 @@ Si se informa `FINDINGS`:
 Consulta:
 
 - Esquema de frontmatter: `site/content/docs/reference/artifact-schema.mdx`
-- Ciclo de vida de los artefactos: `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- Ciclo de vida de los artefactos: `src/apothem/rules/persistent-conventions-vigilance.md` § 2 Proactive Evolution
 - Mandatos operativos: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Referencia de la suite de plan: `src/apothem/skills/plan-suite/master-template.md`
 - Notas de lanzamiento: `CHANGELOG.md`

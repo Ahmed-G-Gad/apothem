@@ -48,7 +48,8 @@ del proyecto que abrió el asistente se carga en un hook.
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
 
@@ -64,9 +65,9 @@ Las herramientas de solo lectura están preaprobadas; las operaciones de escritu
 | Evento | Disparador | Tiempo de espera | Propósito | Mandato |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | Nueva sesión de Claude Code | 30 segundos | Inicializar contexto, leer memoria, comprobar el estado del plan | CM-14 |
-| **PreToolUse** | Antes de Write/Edit/NotebookEdit/Bash | 10 segundos | Validar el cumplimiento de CM-7 y el frontmatter | CM-7, CM-22 |
+| **PreToolUse** | Antes de Write, Edit, NotebookEdit, Bash, PowerShell y AskUserQuestion | 10 segundos | Comprobaciones de términos de plan, frontmatter, encabezado, ubicación de los planes, dependencias y evals; puerta de conformidad en Write y Edit; comprobación de la marca `(Recommended)` en las preguntas | CM-7, CM-22 |
 | **PostToolUse** | Después de cada llamada a una herramienta (matcher `*`) | 10 segundos | Aviso consultivo de compactación proactiva | Gestión del contexto (compactación proactiva) |
-| **Stop** | Salida de la sesión | 60 segundos | Externalización al final de la sesión | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | Al final de cada turno | 60 segundos | Recordatorio de fin de sesión, desactivado salvo que `APOTHEM_SESSION_END_ENABLED` esté definido | CM-14/CM-22/CM-24/CM-26 |
 
 Esta plantilla registra cuatro eventos. No registra `PreCompact` ni `PostCompact`; sí lo hacen las plantillas de Codex y de Qwen Code, y la [referencia de hooks](/docs/reference/hooks) los enumera por entorno.
 
@@ -127,7 +128,7 @@ instala un CPython 3.10+ real y asegúrate de que esté en el PATH o sea descubr
 
 ### Cada Write/Edit queda bloqueado
 
-`PreToolUse` está marcando términos internos de plan en contenido que se escribe fuera de la raíz de instalación del entorno (`~/.claude/` para el adaptador de Claude Code).
+Los hooks solo avisan, así que una escritura solo se bloquea cuando `APOTHEM_CONFORMITY_STRICT=1` está definido en el entorno donde se ejecutan los hooks. En ese caso, la puerta de conformidad bloquea la escritura que tenga un hallazgo. Quita la variable para volver a solo informes, o corrige el hallazgo que indica la puerta.
 Revisa el contenido en busca de violaciones de CM-7 (ver
 `src/apothem/rules/persistent-conventions-vigilance.md`). Solo lenguaje de dominio para
 los artefactos del código base.

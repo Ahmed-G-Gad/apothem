@@ -149,8 +149,9 @@ supported tool and is never the default.
 
 That is the whole path: `quickstart` scaffolds a shared profile when none
 exists, installs, and names the next commands. With `--harness all` it first
-previews every file it will write; `verify` confirms the installed files are present and valid (add
-`--profile PATH` to also check them against the profile). What
+previews every file it will write. `verify` confirms the installed files are
+present and valid (add `--profile PATH` to also check them against the
+profile). What
 follows is the longer tour — the same one command explained in full, then the
 explicit step-by-step alternative.
 
@@ -190,8 +191,8 @@ It asks which harness to install (unless you pass `--harness`) and ensures a
 profile (scaffolding one with a personalize nudge if it is missing). With
 `--harness all`, it previews the writes grouped by project root versus your home
 directory and asks before writing outside the project. It then installs with the
-grouped capability-note output,
-and ends by naming the next commands. `--yes` runs it non-interactively and then
+grouped capability-note output and ends by naming the next commands. `--yes`
+runs it non-interactively and then
 needs `--harness`; `--format json` emits one structured summary.
 
 Prefer the explicit steps? Run them directly. The `--project` flag is required
@@ -507,8 +508,9 @@ locate the source (your own checkout, when you run the script by path from
 inside it or set `APOTHEM_SOURCE`; otherwise resolve the latest signed tag.
 With `cosign` on `PATH`, download the release archive; without it, or when
 `APOTHEM_HOME` is already a clone, clone or update the repository at the tag)
-→ verify the tag signature, and with `cosign` the archive too (fail-closed) → create a starter profile from the example when
-none exists → run the engine's `install --harness <name>` from that
+→ verify the tag signature, and with `cosign` the archive too (fail-closed)
+→ create a starter profile from the example when none exists → run the
+engine's `install --harness <name>` from that
 source → verify → place an `apothem` command on PATH → print the next-step
 banner, all in one run. Re-running is idempotent: an existing clone is fetched,
 its new tag is checked, and only then is the clone checked out to the resolved
@@ -536,7 +538,6 @@ advertises a bare `apothem` command the run did not resolve.
 | `APOTHEM_ALLOW_UNVERIFIED` | *(unset)* | Set to `1` to downgrade a failed tag check on the clone path to a warning and proceed, and to allow `APOTHEM_VERIFY=checksum`; the `release` path never downgrades, and neither does the check that the signed tag is the one named for the release |
 | `APOTHEM_ALLOW_DOWNGRADE` | *(unset)* | Set to `1` to install a release older than the one at `APOTHEM_HOME`. Without it, the installer refuses. Same as `--allow-downgrade` / `-AllowDowngrade` |
 | `APOTHEM_VERIFY` | `auto` | `auto` uses `release` when `cosign` is on `PATH` and `APOTHEM_HOME` is not a git clone, `signature` otherwise; `release` installs the platform archive after the tag carries the maintainer key's signature, cosign confirms the release workflow signed `SHA256SUMS` in a run on the tag's commit, and the archive's SHA-256 matches; `signature` checks the release tag against the pinned maintainer key; `checksum` installs the archive after the SHA-256 check alone and needs `APOTHEM_ALLOW_UNVERIFIED=1`. Checksum mode does not verify the release. SHA256SUMS comes from the same release as the archive, so a match only shows the download isn't damaged; anyone who can change the release's files can change both. |
-| `APOTHEM_ALLOW_DOWNGRADE` | *(unset)* | Set to `1` to install a release older than the one in `APOTHEM_HOME`. Without it the installer refuses (same as `--allow-downgrade`) |
 | `APOTHEM_RELEASE_BASE` | `${APOTHEM_REPO}/releases/download` | Download base for the `release` and `checksum` modes |
 | `APOTHEM_SOURCE` | *(unset)* | Explicit local source tree to use instead of cloning (skips tag resolution and verification) |
 | `APOTHEM_HARNESS` | `claude-code` | Harness to materialize |

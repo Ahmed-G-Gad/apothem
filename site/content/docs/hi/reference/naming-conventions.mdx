@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. सत्यापनकर्ता
 
-`src/apothem/conformity/naming_grep.py` पर naming-grep यांत्रिक प्रवर्तन सतह है। CI इसे `make validate` के माध्यम से आह्वान करता है।
+`src/apothem/conformity/naming_grep.py` पर naming-grep यांत्रिक प्रवर्तन सतह है। CI इसे अन्य सत्यापनकर्ताओं के साथ `python -m apothem.conformity.gate --all . --strict` के माध्यम से चलाता है। स्थानीय रूप से, `make validate` वही जाँच चलाता है।

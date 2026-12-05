@@ -280,6 +280,7 @@ ejecutan los proveedores con `tests/integration/test_native_hook_files_roundtrip
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Llamadas a herramientas por ventana de aviso, usado solo cuando no se puede medir el tamaño del contexto |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Bytes de salida de herramientas por ventana de aviso, usado solo cuando no se puede medir el tamaño del contexto |
 | `APOTHEM_HOOK_STATE_DIR` | consulta más abajo | Directorio para el estado de los hooks por sesión |
+| `APOTHEM_CONFORMITY_STRICT` | sin definir | `1`, `true`, `yes` u `on` hace que la protección de AskUserQuestion rechace una pregunta mal formada en lugar de solo aconsejar, y que el hook de la puerta de conformidad de la instalación del motor bloquee una escritura con un hallazgo |
 
 El aviso de compactación mide el contexto a partir del registro de uso más
 reciente de la transcripción de la sesión (tokens de entrada más tokens en caché),

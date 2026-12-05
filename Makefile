@@ -40,7 +40,7 @@ help:
 	@echo "  audit                  Run audit_all.py (drift / inventory / classification refresh)."
 	@echo ""
 	@echo "  plans-doctor           Check that no plans sit in a global folder and that the instruction files carry the plans rule."
-	@echo "  headers-doctor         Run file-header-grep across every applicable file (read-only check)."
+	@echo "  headers-doctor         Run inject-header.py --mode check across every applicable file (read-only check)."
 	@echo "  headers-fix            Run inject-header.py --mode fix-in-place across every applicable file."
 	@echo "  ai-surfaces-doctor     Run multi-surface-coherence + copilot-instructions-presence + license-author-consistency."
 	@echo ""

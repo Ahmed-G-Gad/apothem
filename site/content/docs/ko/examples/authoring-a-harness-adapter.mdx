@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem은 서드파티 어댑터를 자동으로 찾지 않습니다. 먼저 Apothem 체크아웃의 `src/apothem/lib/harness_registry.py`에 있는 정적 레지스트리에 어댑터를 추가하세요. 그 전까지 `apothem install --harness my-harness`는 그 식별자를 거부합니다.
+Apothem은 서드파티 어댑터를 자동으로 찾지 않습니다. 먼저 Apothem 체크아웃의 `src/apothem/lib/harness_registry_data.py`에 있는 `HARNESS_REGISTRY` 목록에 어댑터를 추가하세요. 같은 파일의 `SUPPORTED_HARNESS_COUNT`를 1 늘리세요. 그 전까지 `apothem install --harness my-harness`는 그 식별자를 거부합니다.
 
 ## 3단계: 설치하고 테스트하기
 

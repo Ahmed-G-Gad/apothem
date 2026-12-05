@@ -33,15 +33,15 @@ PreToolUse 훅 표면(하니스가 훅을 문서화했지만 어댑터가 등록
 | codebuddy | `.codebuddy/settings.local.json`의 네이티브 SessionStart 및 PostToolUse; PreToolUse 가드 없음(벤더가 그곳에 `additionalContext`를 문서화하지 않음) | `.codebuddy/rules/apothem-rules.md` 프로젝트 규칙 파일 | Class I | 없음 |
 | codex | 네이티브 `hooks.json` 라이프사이클 훅 | `AGENTS.md` 및 설치된 스킬이 참조하는 지원 규칙 | Class I | 없음 |
 | cursor | 프로젝트의 `.cursor/hooks.json`에 있는 네이티브 `sessionStart`; 아직 도구 이벤트 훅 없음 | 하나의 `.mdc` 워크스페이스 규칙 파일(MDC 프런트매터: `description` / `globs` / `alwaysApply`) | Class I | 없음 |
-| gemini-cli | 네이티브 훅 표면이 있음; Apothem 지원 자료만 | 단일 `GEMINI.md`에 임베드된 규칙 | Class I | 없음 |
+| gemini-cli | 네이티브 훅 표면이 있음; Apothem 지원 자료만 | `GEMINI.md` 및 `.gemini/.apothem/support/rules/` 아래 지원 규칙 | Class I | 없음 |
 | github-copilot | `.github/hooks/apothem.json`의 네이티브 sessionStart 및 postToolUse; preToolUse 가드 없음(벤더가 그곳에서 권한 필드만 읽음) | `.github/copilot-instructions.md`의 규칙 | Class I | 없음 |
 | glm | 없음(모델 백엔드, 에이전트 도구 표면 없음) | `.apothem/providers/glm.toml` 백엔드 프로바이더 구성(규칙 코호트 없음) | Class I | 없음 |
 | hermes | 지원 자료만 | `config.yaml` 및 외부 스킬 디렉터리 | Class II-B | `config.yaml` |
 | kimi-code | 지원 자료만 | `AGENTS.md` 및 `.kimi-code/.apothem/support/` 아래 지원 규칙 | Class I | 없음 |
-| kiro | `.kiro/hooks/apothem.json`의 네이티브 SessionStart; 도구 이벤트 훅 없음(벤더가 그 출력을 무시함) | `.kiro/steering/apothem-rules.md` 스티어링 파일 | Class I | 없음 |
+| kiro | `.kiro/hooks/apothem.json`의 네이티브 SessionStart 및 PostCompact; 도구 이벤트 훅 없음(벤더가 그 출력을 무시함) | `.kiro/steering/apothem-rules.md` 스티어링 파일 | Class I | 없음 |
 | open-claw | 지원 자료만 | `openclaw.json` 및 추가 스킬 디렉터리, 그리고 `bootstrap-extra-files` 훅이 로드하는 워크스페이스 규칙 파일 `apothem/AGENTS.md` | Class II-B | `openclaw.json` |
 | opencode | 지원 자료만 | 프로필 렌더링 JSON 및 네이티브 커맨드, 스킬, 에이전트 | Class II-B | `opencode.json` |
-| qwen-code | 네이티브 PreToolUse / Stop / SessionStart | `QWEN.md` 및 네이티브 커맨드, 스킬, 에이전트 | Class II-B | `settings.json` / `QWEN.md` |
+| qwen-code | 네이티브 SessionStart / PreToolUse / PreCompact / PostCompact / Stop | `QWEN.md` 및 네이티브 커맨드, 스킬, 에이전트 | Class II-B | `settings.json` / `QWEN.md` |
 | trae | 없음 | `.trae/rules/apothem-rules.md` 프로젝트 규칙 파일 | Class I | 없음 |
 | windsurf | `.devin/config.local.json`에 있는 Devin Local용 네이티브 SessionStart 및 PostToolUse; PreToolUse 가드 없음(벤더가 그곳에 컨텍스트 채널을 문서화하지 않음) | `.devin/rules/`의 규칙 파일 하나 | Class I | 없음 |
 | zed | 없음 | 프로젝트 루트 `.rules` 평면 파일 | Class I | 없음 |
@@ -69,7 +69,7 @@ Apothem은 **형제 규약 수렴**을 적용합니다. 동일한 운영자 호�
 정식 마스터 코호트는 다음 위치에 있습니다:
 
 ```
-src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines}/
+src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
 각 어댑터는 이 코호트의 부분집합을 전파합니다. 하니스별 부분집합은
@@ -121,7 +121,7 @@ Apothem은 공유 프로필을 하니스 네이티브 출력으로 변환하는 
 
 | 축 | 열일곱 개 하니스에서 관찰된 범위 |
 |------|---------------------------------------------|
-| 훅 표면 | 네이티브 다중 이벤트(claude-code, codex, qwen-code) → 벤더가 모델에 전달하는 이벤트에 한한 네이티브(codebuddy: SessionStart 및 PostToolUse; cursor: sessionStart; github-copilot: sessionStart 및 postToolUse; kiro: SessionStart; windsurf: SessionStart 및 PostToolUse) → 지원 전용 훅 자료(antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → 어댑터가 등록한 훅 없음(glm, trae, zed) |
+| 훅 표면 | 네이티브 다중 이벤트(claude-code, codex, qwen-code) → 벤더가 모델에 전달하는 이벤트에 한한 네이티브(codebuddy: SessionStart 및 PostToolUse; cursor: sessionStart; github-copilot: sessionStart 및 postToolUse; kiro: SessionStart 및 PostCompact; windsurf: SessionStart 및 PostToolUse) → 지원 전용 훅 자료(antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → 어댑터가 등록한 훅 없음(glm, trae, zed) |
 | 규칙 활성화 형식 | 평면 `.md`(claude-code) → 플러그인 규칙(antigravity) → `.mdc` 워크스페이스(cursor) → 디렉터리 규칙(codebuddy, trae, windsurf) → 스티어링 파일(kiro) → 프로젝트 루트 평면 파일(zed) → 단일 임베드 파일(codex, gemini-cli, github-copilot, kimi-code) → 훅으로 로드되는 워크스페이스 규칙 파일(open-claw) → 구성 참조 지원 자료(hermes, opencode, qwen-code) → 백엔드 프로바이더 구성(glm) |
 | 어댑터 클래스 | Class I 원본 전파 → Class II-A 원본 + 벤더 설정 → Class II-B 프로필 렌더링 단일 표면 |
 

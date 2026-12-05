@@ -292,6 +292,7 @@ fournisseurs les exécutent par
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Appels d'outils par fenêtre d'avis, utilisé uniquement lorsque la taille du contexte ne peut pas être mesurée |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Octets de sortie d'outil par fenêtre d'avis, utilisé uniquement lorsque la taille du contexte ne peut pas être mesurée |
 | `APOTHEM_HOOK_STATE_DIR` | voir ci-dessous | Répertoire de l'état de hook par session |
+| `APOTHEM_CONFORMITY_STRICT` | non définie | `1`, `true`, `yes` ou `on` fait refuser par la garde AskUserQuestion une question mal formée au lieu de simplement conseiller, et fait bloquer par le hook du portail de conformité de l'installation par le moteur une écriture qui comporte un constat |
 
 L'avis de compaction mesure le contexte à partir de l'enregistrement d'usage le
 plus récent de la transcription de la session (jetons d'entrée plus jetons en

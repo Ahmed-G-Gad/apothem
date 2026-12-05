@@ -70,7 +70,7 @@ alwaysApply: true | false
 
 ### Campos opcionais
 
-As regras não têm campos opcionais de frontmatter e — ao contrário das outras classes de artefato — também não têm os campos `version` / `updated` / `scope` / `portability`. Os quatro campos obrigatórios acima são o contrato completo de frontmatter de regras imposto por `frontmatter_grep`.
+As regras não têm campos opcionais de frontmatter e — ao contrário das outras classes de artefato — também não têm os campos `version` / `updated` / `scope` / `portability`. Os quatro campos obrigatórios acima são o contrato completo de frontmatter de regras. `frontmatter_grep` verifica se `name`, `description` e `alwaysApply` estão presentes.
 
 ### Exemplo
 
@@ -167,7 +167,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -340,7 +339,7 @@ Todo comando de hook passa pelo mesmo despachante Python:
 
 | Arquivo | Papel |
 | ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | Encaminha `SessionStart` para `session_start_bootstrap.main()` e todos os outros eventos da lista de permissões para `emit_hook_context.main()`. Sempre sai com 0. |
+| `src/apothem/hooks/dispatch.py` | Encaminha `SessionStart` para `session_start_bootstrap.main()`. Encaminha a mensagem do AskUserQuestion (`PreToolUse`) para `askuserquestion_validator.main()`, a mensagem de compactação (`PostToolUse`) para `proactive_compaction_tracker.main()` e a mensagem de fim de sessão (`Stop`) para `session_end_gate.main()`. Envia qualquer outra mensagem para `emit_hook_context.run_hook_entry()`. Sempre sai com 0. |
 | `src/apothem/hooks/session_start_bootstrap.py` | Script de hook de início de sessão — emite o contexto de resumo da memória e da suíte de planejamento. |
 | `src/apothem/hooks/emit_hook_context.py` | Emissor de hook padrão — grava um envelope válido que carrega a carga registrada de `--context-file`. |
 | `src/apothem/hooks/messages/*.md` | Carga de contexto estática referenciada por `--context-file`. |
@@ -351,9 +350,9 @@ Todo comando de hook passa pelo mesmo despachante Python:
 
 - `settings.json` é analisado como JSON e declara cada um dos cinco eventos da tabela; um evento ausente é um aviso, não uma falha.
 - Os três scripts Python existem e são analisados como Python válido.
-- Todos os arquivos de mensagem referenciados pelos argumentos `--context-file` existem.
+- Sete arquivos de mensagem principais existem em `src/apothem/hooks/messages/`: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md` e `stop.md`. Um arquivo ausente é um aviso, não uma falha.
 - Nenhum caminho absoluto de usuário fixo no código (`C:\Users\...` etc.) aparece em `src/apothem/hooks/**.py`.
-- Os artefatos de shell sob `src/apothem/hooks/` e `scripts/` limitam-se aos stubs aprovados de localizador / bootstrap.
+- Os arquivos de shell sob `src/apothem/hooks/` limitam-se aos stubs aprovados: `bootstrap.sh`, `find-python.{ps1,sh}` e `find-pwsh.{ps1,sh}`.
 
 ---
 

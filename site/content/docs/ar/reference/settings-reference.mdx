@@ -48,7 +48,8 @@ sourceHash: "a7175abd0e0c77ac"
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
 
@@ -64,9 +65,9 @@ sourceHash: "a7175abd0e0c77ac"
 | الحدث | المُطلِق | المُهلة | الغرض | التفويض |
 | ----- | ------- | ------- | ------- | ------- |
 | **<bdi>SessionStart</bdi>** | جلسة <bdi>Claude Code</bdi> جديدة | 30 ثانية | تهيئة السياق، وقراءة الذاكرة، وفحص حالة الخطّة | <bdi>CM-14</bdi> |
-| **<bdi>PreToolUse</bdi>** | قبل <bdi>Write/Edit/NotebookEdit/Bash</bdi> | 10 ثوانٍ | التحقّق من امتثال <bdi>CM-7</bdi> + البيانات الأمامية | <bdi>CM-7</bdi>، <bdi>CM-22</bdi> |
+| **<bdi>PreToolUse</bdi>** | قبل <bdi>Write</bdi> و<bdi>Edit</bdi> و<bdi>NotebookEdit</bdi> و<bdi>Bash</bdi> و<bdi>PowerShell</bdi> و<bdi>AskUserQuestion</bdi> | 10 ثوانٍ | فحوص مصطلحات الخطّة والبيانات الأمامية والترويسة وموقع الخطط والاعتماديات والتقييمات؛ بوابة المطابقة على <bdi>Write</bdi> و<bdi>Edit</bdi>؛ فحص العلامة <bdi>`(Recommended)`</bdi> في الأسئلة | <bdi>CM-7</bdi>، <bdi>CM-22</bdi> |
 | **<bdi>PostToolUse</bdi>** | بعد كل استدعاء أداة (المطابِق <bdi>`*`</bdi>) | 10 ثوانٍ | تنبيه استشاري للضغط الاستباقي | إدارة السياق (الضغط الاستباقي) |
-| **<bdi>Stop</bdi>** | الخروج من الجلسة | 60 ثانية | التخريج عند نهاية الجلسة | <bdi>CM-14/CM-22/CM-24/CM-26</bdi> |
+| **<bdi>Stop</bdi>** | نهاية كل دور | 60 ثانية | تذكير نهاية الجلسة، معطَّل ما لم يُضبط <bdi>`APOTHEM_SESSION_END_ENABLED`</bdi> | <bdi>CM-14/CM-22/CM-24/CM-26</bdi> |
 
 يُسجِّل هذا القالب أربعة أحداث. ولا يُسجِّل <bdi>`PreCompact`</bdi> ولا <bdi>`PostCompact`</bdi>؛ أما قالبا <bdi>Codex</bdi> و<bdi>Qwen Code</bdi> فيسجّلانهما، ويسردهما [مرجع الخطّافات](/docs/reference/hooks) لكل إطار عمل على حدة.
 
@@ -127,7 +128,7 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### كل <bdi>Write/Edit</bdi> مَحظور
 
-يُعلِّم <bdi>`PreToolUse`</bdi> المصطلحات الداخليّة للخطّة في محتوى يُكتَب خارج جذر تثبيت إطار العمل (<bdi>`~/.claude/`</bdi> لمُحوِّل <bdi>Claude Code</bdi>).
+الخطّافات تنصح فقط، لذا لا تُحظَر الكتابة إلا عند ضبط <bdi>`APOTHEM_CONFORMITY_STRICT=1`</bdi> في البيئة التي تعمل فيها الخطّافات. عندها تحظر بوابة المطابقة الكتابة التي فيها نتيجة. أزِل ضبط المتغيّر للعودة إلى التقارير فقط، أو أصلِح النتيجة التي تسمّيها البوابة.
 راجِع المحتوى بحثًا عن انتهاكات <bdi>CM-7</bdi> (انظر
 <bdi>`src/apothem/rules/persistent-conventions-vigilance.md`</bdi>). لغة النطاق فقط
 لأدوات قاعدة الشِّفرة.

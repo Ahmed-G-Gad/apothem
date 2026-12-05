@@ -62,8 +62,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-バリデーターの `frontmatter-cohort` チェック（Command ブランチ）が、すべてのコマンドファイルで
-この契約を検証します。`allowed-tools` は、コマンドがアクティブな間にハーネスが確認なしで実行して
+コンフォーミティゲートが、すべてのコマンドファイルでこの契約をチェックします。
+`frontmatter-grep` は `name` と `description` があることを確認し、
+`frontmatter-value-grep` は各値を `command.schema.json` と照合します。`allowed-tools` は、コマンドがアクティブな間にハーネスが確認なしで実行して
 よいツールを列挙するため、デフォルトでは読み取り専用に保たれます。副作用のあるツール（Bash、
 PowerShell、Write、Edit、NotebookEdit、WebFetch）は `Bash(git log *)` のようなスコープ付きの
 ルールとしてのみ現れ、裸の `"*"` ワイルドカードはスキーマによって拒否されます。不可逆な副作用を

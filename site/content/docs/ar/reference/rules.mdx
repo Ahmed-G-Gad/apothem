@@ -34,10 +34,10 @@ alwaysApply: <true | false>
 في القاعدة دائمة التفعيل يكون <bdi>`pathFilter`</bdi> السلسلةَ الفارغة (<bdi>`""`</bdi>)
 ويكون <bdi>`alwaysApply`</bdi> هو <bdi>`true`</bdi>؛ وفي القاعدة المُصفّاة بالمسار يحمل
 <bdi>`pathFilter`</bdi> قائمة أنماط <bdi>glob</bdi> ويكون <bdi>`alwaysApply`</bdi> هو
-<bdi>`false`</bdi>. والعقد المقروء آليًا هو
+<bdi>`false`</bdi>. ويشترط فحص
 [<bdi>`frontmatter_grep`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(<bdi>`{name, description, pathFilter, alwaysApply}`</bdi>)؛ ويتحقّق منه فحص
-<bdi>`frontmatter-cohort`</bdi> في أداة التحقّق على كل ملف قاعدة.
+وجود <bdi>`name`</bdi> و<bdi>`description`</bdi> و<bdi>`alwaysApply`</bdi> في كل قاعدة.
+وهو يسمح بالحقل <bdi>`pathFilter`</bdi> لكنه لا يشترطه.
 
 الحقلان <bdi>`pathFilter`</bdi> و<bdi>`alwaysApply`</bdi> محايدان تجاه أُطُر العمل.
 ويترجمهما كل محوّل حيث يملك إطار عمله حقل تحديد نطاق أصليًا. لا يقرأ

@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. Валидаторы
 
-naming-grep в `src/apothem/conformity/naming_grep.py` — это поверхность механического принуждения. CI вызывает его через `make validate`.
+naming-grep в `src/apothem/conformity/naming_grep.py` — это поверхность механического принуждения. CI запускает его вместе с остальными валидаторами через `python -m apothem.conformity.gate --all . --strict`. Локально ту же проверку выполняет `make validate`.

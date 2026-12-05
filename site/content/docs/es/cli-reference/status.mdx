@@ -39,6 +39,7 @@ El valor de `drift` es uno de los siguientes:
 | `absent` | El entorno no está instalado, así que no hay nada que comparar. |
 | `needs-project` | Se informó un entorno con alcance de proyecto sin `--project`, así que su destino no puede resolverse. Pasa `--project PATH` para inspeccionarlo. |
 | `unknown` | No se pudo cargar el perfil predeterminado, así que un entorno instalado no tiene una referencia con la que compararse. Corrige el perfil para recuperar el veredicto de deriva. |
+| `error` | El adaptador falló al informar su estado. La fila también lleva `outcome: "error"` y un `message`, y el comando sale con el código 2. |
 
 La deriva se informa y nunca se trata como un error: `status` sale con 0
 incluso cuando uno o más entornos informan `drift`. La deriva es un hecho
@@ -64,7 +65,7 @@ referencia nunca se cargó.
 | `--profile PATH` | YAML del perfil compartido que selecciona la referencia de deriva. Sin esta opción, se usa el perfil predeterminado (`~/.config/apothem/profile.yaml`). |
 | `--project PATH` | Raíz del proyecto para los entornos con alcance de proyecto. Sin esta opción, los entornos con alcance de proyecto informan `needs-project`. |
 | `--quiet`, `-q` | Suprime la salida informativa; solo se emiten errores. |
-| `--verbose`, `-v` | Emite salida de diagnóstico adicional. |
+| `--verbose`, `-v` | Se acepta, pero no tiene efecto: `status` no imprime ninguna salida adicional. |
 | `--format plain\|json` | Formato de salida (por defecto: `plain`). |
 | `--json` | Abreviatura de `--format json`. |
 | `--no-color` | Desactiva los códigos de color ANSI en la salida. |

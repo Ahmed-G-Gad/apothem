@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem ne découvre pas les adaptateurs tiers. Ajoutez d'abord l'adaptateur au registre statique de `src/apothem/lib/harness_registry.py`, dans un checkout d'Apothem. Tant que ce n'est pas fait, `apothem install --harness my-harness` rejette l'identifiant.
+Apothem ne découvre pas les adaptateurs tiers. Ajoutez d'abord l'adaptateur à la liste `HARNESS_REGISTRY` de `src/apothem/lib/harness_registry_data.py`, dans un checkout d'Apothem. Augmentez de un `SUPPORTED_HARNESS_COUNT` dans le même fichier. Tant que ce n'est pas fait, `apothem install --harness my-harness` rejette l'identifiant.
 
 ## Étape 3 : Installer et tester
 

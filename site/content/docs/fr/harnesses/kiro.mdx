@@ -48,7 +48,7 @@ avant de modifier quoi que ce soit dans le projet :
 
 Ces dossiers sont partagés. Ils ne sont pas propres au projet :
 
-- Chaque projet dans lequel vous installez `kiro` utilise la même copie de `~/.kiro/skills/`, et l'installation y écrit les mêmes fichiers à chaque fois. Kiro est le seul outil qui lit ce dossier. Les règles et templates sous `~/.config/apothem/` sont aussi écrits par les installations des autres outils, avec les mêmes fichiers.
+- Chaque projet dans lequel vous installez `kiro` utilise la même copie de `~/.kiro/skills/`, et l'installation y écrit les mêmes fichiers à chaque fois. Kiro lit ce dossier. Un autre éditeur le lit aussi tant que son réglage `read_config_from.kiro` est activé, ce qui est le cas par défaut. Les règles et templates sous `~/.config/apothem/` sont aussi écrits par les installations des autres outils, avec les mêmes fichiers.
 - `--project` choisit le fichier de pilotage à écrire et le projet auquel
   l'installation appartient. Il ne change pas l'emplacement des skills.
 - L'installation n'ajoute aucun fichier de skill ni de règle à votre dépôt. Le

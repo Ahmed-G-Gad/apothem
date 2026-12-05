@@ -54,9 +54,9 @@ python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatte
 }
 ```
 
-## 传播到各工具
+## 应用到其他工具
 
-为每个已安装的工具各运行一次更新命令：
+Claude Code 直接从 `~/.claude/rules/` 读取该文件。`apothem update` 只复制 Apothem 自带的规则，因此不会把它复制到其他工具。要在所有工具中应用同一条规则，请把它的单行版本添加到 `~/.config/apothem/profile.yaml` 的 `rules:` 列表中。然后为每个已安装的工具各运行一次更新命令：
 
 ```bash
 apothem update --harness claude-code

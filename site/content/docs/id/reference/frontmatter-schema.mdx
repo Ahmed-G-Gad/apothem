@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | `CLAUDE.md` (konfigurasi root) | `name`, `version`, `updated`, `description`, `scope`, `portability` |
 | Aturan (`src/apothem/rules/*.md`) | `name`, `description`, `pathFilter`, `alwaysApply` |
 | Command (`src/apothem/commands/*.md`) | `name`, `version`, `updated`, `description`, `argument-hint`, `disable-model-invocation`, `portability`, `allowed-tools` |
-| Helper, disebut juga pekerja terdelegasi (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (opsional: helper yang menghilangkannya mewarisi setiap tool; untuk memberikan server MCP kepada helper yang mencantumkan `tools`, sebutkan server tersebut di kunci `agent_mcp_servers` pada profil), `disallowedTools`, `maxTurns`, `effort` |
+| Helper, disebut juga pekerja terdelegasi (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (opsional: helper yang menghilangkannya mewarisi setiap tool; untuk memberikan server MCP kepada helper yang mencantumkan `tools`, sebutkan server tersebut di kunci `agent_mcp_servers` pada profil), `disallowedTools`, `maxTurns`; `effort` bersifat opsional, dan tidak ada helper bawaan yang mengaturnya, sehingga setiap helper memakai tingkat effort sesi |
 | Skill (`src/apothem/skills/*/SKILL.md`) | `name`, `version`, `updated`, `description`, `archetype`, `userInvocable`, `disable-model-invocation`, `allowed-tools`; instalasi Claude Code dan plugin, serta folder skill tingkat pengguna bersama, mengganti nama `userInvocable` menjadi `user-invocable`, dan skema mewajibkan setiap skill membawa tepat salah satu dari kedua ejaan tersebut, tidak pernah keduanya; instalasi `Qwen Code` menulis `allowed-tools` sebagai daftar `allowedTools`, yaitu kunci dan bentuk yang dibaca `Qwen Code` |
 | Output-style (`src/apothem/output-styles/*.md`) | `name`, `description`; setiap gaya yang dikirimkan juga menetapkan `keep-coding-instructions: true` agar Claude Code mempertahankan instruksi rekayasa perangkat lunaknya |
 
@@ -41,4 +41,4 @@ Skema per kelas di [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apoth
 
 ## 3. Validator
 
-`scripts/dev/validate_ecosystem.py` menelusuri pohon artefak, menerapkan himpunan kunci wajib di atas, dan melaporkan `[FAIL]` untuk setiap artefak yang tidak memiliki field wajib. `frontmatter-grep` per penulisan di `src/apothem/conformity/frontmatter_grep.py` menegakkan bentuk yang sama pada batas hook PreToolUse Write/Edit.
+JSON Schema per kelas yang tercantum di atas memuat kunci wajib untuk kelasnya masing-masing. `scripts/dev/validate_ecosystem.py` memeriksa kunci `CLAUDE.md`. Pemeriksaan `frontmatter-grep` di `src/apothem/conformity/frontmatter_grep.py` berjalan di gerbang konformitas dan memeriksa himpunan yang lebih kecil: `name` dan `description` pada aturan, helper, skill, command, dan output-style, ditambah `alwaysApply` pada aturan.

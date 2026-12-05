@@ -34,10 +34,10 @@ alwaysApply: <true | false>
 
 Em uma regra sempre ativa, `pathFilter` é a string vazia (`""`) e `alwaysApply`
 é `true`; em uma regra filtrada por caminho, `pathFilter` carrega a lista de
-globs e `alwaysApply` é `false`. O contrato legível por máquina é
+globs e `alwaysApply` é `false`. A verificação
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`); a verificação
-`frontmatter-cohort` do validador o confere em cada arquivo de regra.
+exige `name`, `description` e `alwaysApply` em toda regra. Ela
+permite `pathFilter`, mas não o exige.
 
 `pathFilter` e `alwaysApply` são neutros em relação ao harness. Cada adaptador
 os traduz onde seu harness tem um campo nativo de escopo. O Claude Code lê

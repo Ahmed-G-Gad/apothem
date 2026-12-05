@@ -27,8 +27,10 @@ terhadap pengelolaannya dengan Apothem.
 Adapter kiro merender aturan bersama menjadi file pengarah `apothem-rules.md` khusus
 dengan front matter `inclusion: always` dan tidak menyentuh file fondasi yang ditulis
 operator milik Kiro. Adapter juga menulis empat belas helper Apothem sebagai agen kustom
-Kiro di `<project>/.kiro/agents/`, untuk Kiro IDE 1.0 dan Kiro CLI V3. Kiro
-mendokumentasikan hook agen, yang tidak ditulis oleh adapter, sehingga niat pagar pengaman
+Kiro di `<project>/.kiro/agents/`, untuk Kiro IDE 1.0 dan Kiro CLI V3. Adapter juga
+menulis `.kiro/hooks/apothem.json` dengan dua hook: satu berjalan saat sesi dimulai, dan
+satu lagi memulihkan keadaan kerja setelah Kiro memadatkan percakapan. Adapter tidak
+menambahkan hook pada panggilan alat, sehingga niat pagar pengaman
 berdiam di dalam prosa aturan alih-alih di titik penyadapan panggilan alat. Setiap
 perubahan pada aturan bersama merender ulang file pada `apothem update` berikutnya.
 

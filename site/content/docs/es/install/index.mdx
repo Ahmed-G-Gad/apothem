@@ -31,7 +31,7 @@ Hay ocho canales de instalación disponibles. Elige según cómo trabajas ya.
 |---|---------|----------|---------------|
 | 1 | [Plugin de Claude Code](#1-plugin-de-claude-code) | Entorno completo en Claude Code | Claude Code · Python 3.10+ |
 | 2 | [Shim de npm (`npx`)](#2-shim-de-npm-npx) | Entorno completo, cualquier herramienta | Node 18+ · Python 3.10+ |
-| 3 | [Instaladores de un solo paso](#3-instaladores-de-un-solo-paso) | Entorno completo + un comando `apothem` | Python 3.10+ (`git` para una instalación por red) |
+| 3 | [Instaladores de un solo paso](#3-instaladores-de-un-solo-paso) | Entorno completo + un comando `apothem` | Python 3.10+ (`git` y `gpg` para una instalación por red) |
 | 4 | [Extensión de la familia VS Code](#4-extensión-de-la-familia-vs-code) | Entorno completo desde el editor | VS Code · Node 18+ · Python 3.10+ |
 | 5 | [Arranque de línea de comandos (host de extensión)](#5-arranque-de-línea-de-comandos-host-de-extensión) | Arranque que ejecuta el motor | Su herramienta anfitriona · Node 18+ · Python 3.10+ |
 | 6 | [Arranque de línea de comandos (host `qwen-code`)](#6-arranque-de-línea-de-comandos-host-qwen-code) | Arranque que ejecuta el motor | Su herramienta anfitriona · Node 18+ · Python 3.10+ |
@@ -87,11 +87,9 @@ para ver cómo se dividen los comandos, y [Comandos de barra](/docs/reference/co
 para ver el catálogo completo de comandos.
 
 **Verifica:** ejecuta `/plugin` dentro de Claude Code y confirma que **apothem**
-aparece como instalado, o comprueba el informe de deriva desde una terminal:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+aparece como instalado. El propio comando `verify` del motor
+solo comprueba los archivos que la instalación del motor escribe en `~/.claude/`,
+así que informa de un fallo cuando solo instalaste el plugin.
 
 ## 2. Shim de npm (`npx`)
 
@@ -542,7 +540,7 @@ Una copia instalada desde un `apothem.vsix` anterior lleva el identificador
 `ahmed-g-gad.apothem`; desinstálala (`code --uninstall-extension ahmed-g-gad.apothem`)
 para que las dos copias no registren los mismos comandos. Una sola extensión
 cubre los editores de la familia VS Code. Sus comandos de la paleta
-(`Apothem: Install`, `Verify`,
+(`Apothem: Install in this workspace`, `Verify`,
 `Update`, `Uninstall`, `Doctor`) ejecutan el mismo motor a través del ejecutor
 configurado (`npx @ahmed-g-gad/apothem@<extension version>` de forma
 predeterminada, de modo que la extensión ejecuta la versión del motor con la que
@@ -555,10 +553,12 @@ puede cambiarla, y la extensión solo se ejecuta en un espacio de trabajo de
 confianza.
 
 **Verifica:** ejecuta el comando **Apothem: Verify** desde la paleta de comandos
-del editor, o desde una terminal:
+del editor, o desde una terminal en la carpeta del espacio de trabajo. En otro
+editor, escribe después de `--harness` el nombre del adaptador de ese editor, que
+figura en su página:
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. Arranque de línea de comandos (host de extensión)

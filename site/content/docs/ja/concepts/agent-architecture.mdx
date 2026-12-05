@@ -35,15 +35,15 @@ Apothem は単一の共有プロファイル(`~/.config/apothem/profile.yaml`)�
 | codebuddy | `.codebuddy/settings.local.json` 内のネイティブの SessionStart と PostToolUse。PreToolUse ガードはなし（ベンダーはそこで `additionalContext` を文書化していない） | `.codebuddy/rules/apothem-rules.md` プロジェクトルールファイル | クラス I | なし |
 | codex | ネイティブの `hooks.json` ライフサイクルフック | `AGENTS.md` と、インストール済みスキルが参照するサポートルール | クラス I | なし |
 | cursor | プロジェクトの `.cursor/hooks.json` 内のネイティブの `sessionStart`。ツールイベントのフックはまだない | 1 つの `.mdc` ワークスペースルールファイル（MDC フロントマター: `description` / `globs` / `alwaysApply`） | クラス I | なし |
-| gemini-cli | ネイティブのフック面は存在するが、Apothem はサポート資料のみ | 単一の `GEMINI.md` に埋め込まれたルール | クラス I | なし |
+| gemini-cli | ネイティブのフック面は存在するが、Apothem はサポート資料のみ | `GEMINI.md` と、`.gemini/.apothem/support/rules/` 配下のサポートルール | クラス I | なし |
 | github-copilot | `.github/hooks/apothem.json` 内のネイティブの sessionStart と postToolUse。preToolUse ガードはなし（ベンダーはそこで権限フィールドのみを読み取る） | `.github/copilot-instructions.md` 内のルール | クラス I | なし |
 | glm | なし（モデルバックエンドであり、エージェントツール面はない） | `.apothem/providers/glm.toml` バックエンドプロバイダー構成（ルールコホートなし） | クラス I | なし |
 | hermes | サポート資料のみ | `config.yaml` と外部スキルディレクトリ | クラス II-B | `config.yaml` |
 | kimi-code | サポート資料のみ | `AGENTS.md` と、`.kimi-code/.apothem/support/` 配下のサポートルール | クラス I | なし |
-| kiro | `.kiro/hooks/apothem.json` 内のネイティブの SessionStart。ツールイベントのフックはなし（ベンダーはその出力を無視する） | `.kiro/steering/apothem-rules.md` ステアリングファイル | クラス I | なし |
+| kiro | `.kiro/hooks/apothem.json` 内のネイティブの SessionStart と PostCompact。ツールイベントのフックはなし（ベンダーはその出力を無視する） | `.kiro/steering/apothem-rules.md` ステアリングファイル | クラス I | なし |
 | open-claw | サポート資料のみ | `openclaw.json` と追加のスキルディレクトリ、および `bootstrap-extra-files` フックが読み込むワークスペースのルールファイル `apothem/AGENTS.md` | クラス II-B | `openclaw.json` |
 | opencode | サポート資料のみ | プロファイルでレンダリングされた JSON と、ネイティブのコマンド、スキル、エージェント | クラス II-B | `opencode.json` |
-| qwen-code | ネイティブの PreToolUse / Stop / SessionStart | `QWEN.md` と、ネイティブのコマンド、スキル、エージェント | クラス II-B | `settings.json` / `QWEN.md` |
+| qwen-code | ネイティブの SessionStart / PreToolUse / PreCompact / PostCompact / Stop | `QWEN.md` と、ネイティブのコマンド、スキル、エージェント | クラス II-B | `settings.json` / `QWEN.md` |
 | trae | なし | `.trae/rules/apothem-rules.md` プロジェクトルールファイル | クラス I | なし |
 | windsurf | `.devin/config.local.json` 内の、Devin Local 向けのネイティブの SessionStart と PostToolUse。PreToolUse ガードはなし（ベンダーはそこでコンテキストチャネルを文書化していない） | `.devin/rules/` 内の 1 つのルールファイル | クラス I | なし |
 | zed | なし | プロジェクトルートの `.rules` フラットファイル | クラス I | なし |
@@ -88,7 +88,7 @@ Apothem は **姉妹規約への収束** を適用します。すなわち、同
 正規マスターコホートは次の場所にあります:
 
 ```
-src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines}/
+src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
 各アダプターはこのコホートのサブセットを伝播します。ハーネスごとの
@@ -144,7 +144,7 @@ CLI を実行するとき —— に現れます:
 
 | 軸 | 17 種類のハーネスにわたって観測される範囲 |
 |------|---------------------------------------------|
-| フック面 | ネイティブな複数イベント（claude-code、codex、qwen-code）→ ベンダーがモデルに届けるイベントでのネイティブ（codebuddy: SessionStart と PostToolUse、cursor: sessionStart、github-copilot: sessionStart と postToolUse、kiro: SessionStart、windsurf: SessionStart と PostToolUse）→ サポート専用のフック資料（antigravity、gemini-cli、hermes、kimi-code、open-claw、opencode）→ アダプターがフックを登録しない（glm、trae、zed） |
+| フック面 | ネイティブな複数イベント（claude-code、codex、qwen-code）→ ベンダーがモデルに届けるイベントでのネイティブ（codebuddy: SessionStart と PostToolUse、cursor: sessionStart、github-copilot: sessionStart と postToolUse、kiro: SessionStart と PostCompact、windsurf: SessionStart と PostToolUse）→ サポート専用のフック資料（antigravity、gemini-cli、hermes、kimi-code、open-claw、opencode）→ アダプターがフックを登録しない（glm、trae、zed） |
 | ルール有効化形式 | フラットな `.md`（claude-code）→ プラグインルール（antigravity）→ `.mdc` ワークスペース（cursor）→ ディレクトリルール（codebuddy、trae、windsurf）→ ステアリングファイル（kiro）→ プロジェクトルートのフラットファイル（zed）→ 単一の埋め込みファイル（codex、gemini-cli、github-copilot、kimi-code）→ フックで読み込まれるワークスペースのルールファイル（open-claw）→ 構成から参照されるサポート資料（hermes、opencode、qwen-code）→ バックエンドプロバイダー構成（glm） |
 | アダプタークラス | クラス I の生の伝播 → クラス II-A の生の伝播 + ベンダー設定 → クラス II-B のプロファイルレンダリングによる単一面 |
 

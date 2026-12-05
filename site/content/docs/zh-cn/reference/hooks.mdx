@@ -95,6 +95,7 @@ Devin Local 从 `SessionStart`、`UserPromptSubmit` 和 `PostToolUse` 读取 `ad
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | 每个建议窗口内的工具调用次数，仅在无法测量上下文大小时使用 |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | 每个建议窗口内的工具输出字节数，仅在无法测量上下文大小时使用 |
 | `APOTHEM_HOOK_STATE_DIR` | 见下文 | 存放按会话钩子状态的目录 |
+| `APOTHEM_CONFORMITY_STRICT` | 未设置 | `1`、`true`、`yes` 或 `on` 会使 AskUserQuestion 防护拒绝格式错误的问题而不只是给出建议，并使引擎安装的合规闸门钩子阻止存在发现项的写入 |
 
 压缩建议根据会话记录中最新的用量记录（输入令牌加缓存令牌）测量上下文，因此它反映的是模型实际持有的内容。该大小的骤降标志着一次压缩，并会重新开始两次建议的额度。在没有会话记录可用的地方，它改为统计工具调用次数和输出字节数。
 

@@ -64,8 +64,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-Проверка `frontmatter-cohort` валидатора (ветвь Command) проверяет этот
-контракт в каждом файле команды. `allowed-tools` перечисляет инструменты,
+Шлюз соответствия проверяет этот контракт в каждом файле команды.
+`frontmatter-grep` проверяет, что `name` и `description` присутствуют, а
+`frontmatter-value-grep` сверяет каждое значение с `command.schema.json`. `allowed-tools` перечисляет инструменты,
 которые окружение может запускать без запроса, пока команда активна, поэтому
 по умолчанию этот список остаётся только для чтения: инструмент с побочными
 эффектами (Bash, PowerShell, Write, Edit, NotebookEdit, WebFetch) появляется

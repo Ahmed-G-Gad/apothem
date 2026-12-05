@@ -63,7 +63,7 @@ alwaysApply: true | false
 
 ### Field Opsional
 
-Aturan tidak membawa field frontmatter opsional, dan — tidak seperti kelas artefak lainnya — juga tidak membawa field `version` / `updated` / `scope` / `portability`. Empat field wajib di atas adalah kontrak frontmatter aturan yang lengkap, yang ditegakkan oleh `frontmatter_grep`.
+Aturan tidak membawa field frontmatter opsional, dan — tidak seperti kelas artefak lainnya — juga tidak membawa field `version` / `updated` / `scope` / `portability`. Empat field wajib di atas adalah kontrak frontmatter aturan yang lengkap. `frontmatter_grep` memeriksa bahwa `name`, `description`, dan `alwaysApply` ada.
 
 ### Contoh
 
@@ -159,7 +159,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -333,7 +332,7 @@ Setiap perintah hook dirutekan melalui dispatcher Python yang sama:
 
 | Berkas | Peran |
 | ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | Merutekan `SessionStart` ke `session_start_bootstrap.main()` dan setiap peristiwa lain dalam daftar izin ke `emit_hook_context.main()`. Selalu keluar dengan kode 0. |
+| `src/apothem/hooks/dispatch.py` | Merutekan `SessionStart` ke `session_start_bootstrap.main()`. Merutekan pesan AskUserQuestion (`PreToolUse`) ke `askuserquestion_validator.main()`, pesan pemadatan (`PostToolUse`) ke `proactive_compaction_tracker.main()`, dan pesan akhir sesi (`Stop`) ke `session_end_gate.main()`. Mengirim setiap pesan lain ke `emit_hook_context.run_hook_entry()`. Selalu keluar dengan kode 0. |
 | `src/apothem/hooks/session_start_bootstrap.py` | Skrip hook awal sesi — memancarkan konteks memori dan ringkasan suite rencana. |
 | `src/apothem/hooks/emit_hook_context.py` | Pemancar hook default — menulis amplop valid yang membawa payload `--context-file` yang terdaftar. |
 | `src/apothem/hooks/messages/*.md` | Payload konteks statis yang dirujuk oleh `--context-file`. |
@@ -344,9 +343,9 @@ Setiap perintah hook dirutekan melalui dispatcher Python yang sama:
 
 - `settings.json` dapat diurai sebagai JSON dan mendeklarasikan masing-masing dari lima peristiwa pada tabel; peristiwa yang hilang adalah peringatan, bukan kegagalan.
 - Ketiga skrip Python ada dan dapat diurai sebagai Python yang valid.
-- Semua berkas pesan yang dirujuk oleh argumen `--context-file` ada.
+- Tujuh berkas pesan inti ada di `src/apothem/hooks/messages/`: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md`, dan `stop.md`. Berkas yang hilang adalah peringatan, bukan kegagalan.
 - Tidak ada jalur pengguna absolut yang di-hardcode (`C:\Users\...` dsb.) yang muncul di `src/apothem/hooks/**.py`.
-- Artefak shell di bawah `src/apothem/hooks/` dan `scripts/` dibatasi pada stub locator / bootstrap yang disetujui.
+- Berkas shell di bawah `src/apothem/hooks/` dibatasi pada stub yang disetujui: `bootstrap.sh`, `find-python.{ps1,sh}`, dan `find-pwsh.{ps1,sh}`.
 
 ---
 

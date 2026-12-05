@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. أدوات التحقّق
 
-إنّ <bdi>naming-grep</bdi> في <bdi>`src/apothem/conformity/naming_grep.py`</bdi> هو سطح الإنفاذ الميكانيكي. ويستدعيه التكامل المستمرّ عبر <bdi>`make validate`</bdi>.
+إنّ <bdi>naming-grep</bdi> في <bdi>`src/apothem/conformity/naming_grep.py`</bdi> هو سطح الإنفاذ الميكانيكي. ويشغّله التكامل المستمرّ مع المدقّقات الأخرى عبر <bdi>`python -m apothem.conformity.gate --all . --strict`</bdi>. ومحليًّا، يشغّل <bdi>`make validate`</bdi> الفحص نفسه.

@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. 검증기
 
-`src/apothem/conformity/naming_grep.py`의 naming-grep이 기계적 강제 실행 표면입니다. CI는 `make validate`를 통해 이를 호출합니다.
+`src/apothem/conformity/naming_grep.py`의 naming-grep이 기계적 강제 실행 표면입니다. CI는 다른 검증기와 함께 `python -m apothem.conformity.gate --all . --strict`를 통해 이를 실행합니다. 로컬에서는 `make validate`가 같은 검사를 실행합니다.

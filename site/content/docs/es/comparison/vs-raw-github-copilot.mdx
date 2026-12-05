@@ -24,9 +24,11 @@ frente a gestionarla con Apothem.
 ## Qué gestiona Apothem
 
 El adaptador github-copilot incrusta las reglas compartidas en
-`.github/copilot-instructions.md`. Copilot documenta los hooks en
-`.github/hooks/*.json`, que el adaptador no escribe, por lo que la intención de
-salvaguarda se transmite enteramente en las instrucciones renderizadas. Cada
+`.github/copilot-instructions.md`. También escribe
+`.github/hooks/apothem.json`. Ese archivo añade un hook que se ejecuta al iniciar una
+sesión y otro que se ejecuta después de cada llamada a una herramienta. No añade ningún
+hook que se ejecute antes de una llamada a una herramienta, por lo que las instrucciones
+renderizadas llevan las salvaguardas. Cada
 cambio en las reglas compartidas vuelve a renderizar el archivo en el siguiente
 `apothem update`.
 

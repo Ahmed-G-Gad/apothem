@@ -243,6 +243,7 @@ Claude Code のエンジンインストール、Codex、Qwen Code、CodeBuddy �
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | アドバイザリーウィンドウあたりのツール呼び出し数。コンテキストサイズを測定できない場合にのみ使われます |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | アドバイザリーウィンドウあたりのツール出力のバイト数。コンテキストサイズを測定できない場合にのみ使われます |
 | `APOTHEM_HOOK_STATE_DIR` | 下記を参照 | セッションごとのフック状態を置くディレクトリ |
+| `APOTHEM_CONFORMITY_STRICT` | 未設定 | `1`、`true`、`yes`、`on` のいずれかで、AskUserQuestion ガードは形式の誤った質問に助言するだけでなくそれを拒否し、エンジンインストールのコンフォーミティゲートフックは指摘のある書き込みをブロックします |
 
 圧縮アドバイザリーは、セッションのトランスクリプトにある最新の使用量レコード（入力トークンと
 キャッシュ済みトークン）からコンテキストを測定するため、モデルが実際に保持しているものを反映します。

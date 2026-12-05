@@ -47,7 +47,7 @@ mengubah apa pun di dalam proyek:
 
 Folder-folder ini dipakai bersama. Folder ini tidak privat bagi proyek:
 
-- Setiap proyek tempat Anda memasang `kiro` memakai salinan `~/.kiro/skills/` yang sama, dan instalasi menulis berkas yang sama ke dalamnya setiap kali. Kiro adalah satu-satunya alat yang membaca folder itu. Aturan dan templat di bawah `~/.config/apothem/` juga ditulis oleh instalasi alat-alat lain, dengan berkas yang sama.
+- Setiap proyek tempat Anda memasang `kiro` memakai salinan `~/.kiro/skills/` yang sama, dan instalasi menulis berkas yang sama ke dalamnya setiap kali. Kiro membaca folder itu. Satu editor lain juga membacanya selama pengaturan `read_config_from.kiro`-nya aktif, yang merupakan default. Aturan dan templat di bawah `~/.config/apothem/` juga ditulis oleh instalasi alat-alat lain, dengan berkas yang sama.
 - `--project` memilih berkas steering yang ditulis dan proyek tempat instalasi
   itu berada. Opsi ini tidak mengubah ke mana skill ditulis.
 - Instalasi tidak menambahkan berkas skill atau aturan ke repositori Anda.

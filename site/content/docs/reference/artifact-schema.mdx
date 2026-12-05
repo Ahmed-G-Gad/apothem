@@ -177,12 +177,12 @@ maxTurns: 20
 | `tools` | string (comma-separated) | Allowed tools | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (comma-separated) | Prohibited tools | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | Maximum conversation turns (typical 5–20; values above 20 require an inline rationale comment) | `20` |
-| `effort` | enum | Computational scope | `"high"` |
 
 ### Optional Fields
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"

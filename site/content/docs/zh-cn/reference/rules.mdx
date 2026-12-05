@@ -25,7 +25,7 @@ alwaysApply: <true | false>
 ---
 ```
 
-在常驻规则上，`pathFilter` 是空字符串（`""`），`alwaysApply` 为 `true`；在按路径筛选的规则上，`pathFilter` 携带 glob 列表，`alwaysApply` 为 `false`。机器可读的契约是 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)（`{name, description, pathFilter, alwaysApply}`）；校验器的 `frontmatter-cohort` 检查会在每个规则文件上验证它。
+在常驻规则上，`pathFilter` 是空字符串（`""`），`alwaysApply` 为 `true`；在按路径筛选的规则上，`pathFilter` 携带 glob 列表，`alwaysApply` 为 `false`。[`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py) 检查要求每条规则都带有 `name`、`description` 和 `alwaysApply`。它允许 `pathFilter`，但不强制要求。
 
 `pathFilter` 和 `alwaysApply` 与工具无关。在工具具有原生作用域字段的地方，每个适配器都会转换它们。Claude Code 只从规则中读取 `paths:`，并在启动时加载每条不带该字段的规则，对 `paths:` 仅为 `**` 的规则也是如此，因此引擎安装（`apothem install --harness claude-code`）会将每条按路径筛选的规则写入 `~/.claude/rules/`，并附带一个由其 `pathFilter` 构建的 `paths:` 列表，且写入的每份规则副本都不含其结尾的 Bindings 部分。有五条规则在每个会话中加载：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management` 以及规则索引。其余 90 条规则按路径筛选，在助手读取匹配的文件时加载。将某条规则加入常驻集合时，须在同一次变更中修改核心列表和字节上限。
 

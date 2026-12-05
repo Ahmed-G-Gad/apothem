@@ -24,8 +24,8 @@ npx @ahmed-g-gad/apothem@1.6.0 uninstall --harness gemini-cli --project .
 ```
 
 `install` materializes the profile into this project's `GEMINI.md` and
-the `.gemini/commands/`, `.gemini/skills/` and `.gemini/agents/` folders; pass `--harness all` to sync every supported tool at
-once. `verify` checks that the managed files are present and valid; add
+the `.gemini/commands/`, `.gemini/skills/` and `.gemini/agents/` folders;
+pass `--harness all` to sync every supported tool at once. `verify` checks that the managed files are present and valid; add
 `--profile PATH` to report drift from the profile and `--json` for structured
 JSON. Every install backs up existing targets first. The matching `uninstall`
 removes only the files Apothem wrote and lists any file of yours it kept; when

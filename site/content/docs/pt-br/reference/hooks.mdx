@@ -266,6 +266,7 @@ por `tests/integration/test_native_hook_files_roundtrip.py`,
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Chamadas de ferramenta por janela de aviso, usado somente quando o tamanho do contexto não pode ser medido |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Bytes de saída de ferramentas por janela de aviso, usado somente quando o tamanho do contexto não pode ser medido |
 | `APOTHEM_HOOK_STATE_DIR` | veja abaixo | Diretório para o estado de hook por sessão |
+| `APOTHEM_CONFORMITY_STRICT` | não definida | `1`, `true`, `yes` ou `on` faz a proteção de AskUserQuestion recusar uma pergunta malformada em vez de apenas aconselhar, e faz o hook do conformity gate da instalação pelo motor bloquear uma gravação com um achado |
 
 O aviso de compactação mede o contexto a partir do registro de uso mais recente na
 transcrição da sessão (tokens de entrada mais tokens em cache), de modo que reflete o que o modelo

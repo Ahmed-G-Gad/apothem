@@ -65,8 +65,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-Pemeriksaan `frontmatter-cohort` milik validator (cabang Command) memverifikasi
-kontrak tersebut pada setiap berkas perintah. `allowed-tools` mencantumkan tool
+Gerbang konformitas memeriksa kontrak tersebut pada setiap berkas perintah.
+`frontmatter-grep` memeriksa bahwa `name` dan `description` ada, dan
+`frontmatter-value-grep` memeriksa setiap nilai terhadap `command.schema.json`. `allowed-tools` mencantumkan tool
 yang boleh dijalankan harness tanpa bertanya selama perintah aktif, sehingga
 secara bawaan tetap hanya-baca: tool yang menimbulkan efek samping (Bash,
 PowerShell, Write, Edit, NotebookEdit, WebFetch) muncul hanya sebagai aturan

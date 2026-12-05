@@ -277,6 +277,7 @@ vendor menjalankannya oleh `tests/integration/test_native_hook_files_roundtrip.p
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Panggilan tool per jendela saran, hanya digunakan ketika ukuran konteks tidak dapat diukur |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Byte keluaran tool per jendela saran, hanya digunakan ketika ukuran konteks tidak dapat diukur |
 | `APOTHEM_HOOK_STATE_DIR` | lihat di bawah | Direktori untuk status hook per sesi |
+| `APOTHEM_CONFORMITY_STRICT` | tidak diatur | `1`, `true`, `yes` atau `on` membuat penjaga AskUserQuestion menolak pertanyaan yang bentuknya salah alih-alih hanya memberi saran, dan membuat hook gerbang konformitas milik pemasangan mesin memblokir penulisan yang memiliki temuan |
 
 Saran pemadatan mengukur konteks dari catatan penggunaan terbaru di transkrip
 sesi (input ditambah token yang di-cache), sehingga mencerminkan apa yang
