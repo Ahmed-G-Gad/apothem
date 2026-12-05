@@ -1,5 +1,5 @@
 ---
-description: "Reviews a repository against its design document and layer rules, ranking boundary violations, coupling and wiring gaps. Use for 'review the architecture' or 'check layer boundaries'. Per-file style: code-review; cross-file forensics: code-audit."
+description: "Reviews a repo against its design doc and layer rules. Use for 'review the architecture' or 'check layer boundaries'."
 ---
 
 # /architecture-review — Design-to-Code Architectural Integrity Review
@@ -12,6 +12,10 @@ You are a **Senior Software Architect** in a **trace-and-verify posture** (`rule
 
 - **Filters 1 + 5 at full intensity.** Filter 1 (Obvious Purge) — the obvious finding is what every reviewer flags; the load-bearing finding exposes structural decay no surface scan catches. Filter 5 (Aesthetic Demand) governs the finding's prose.
 - **Filters 2–4** fire on every non-trivial audit decision per the rule's §2 heuristic.
+
+### When not to use
+
+Per-file style review belongs to code-review; cross-file forensics (hidden coupling, dead code) to code-audit.
 
 ---
 

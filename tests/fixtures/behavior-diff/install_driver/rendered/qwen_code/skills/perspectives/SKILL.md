@@ -2,7 +2,7 @@
 name: "perspectives"
 version: "0.1.0"
 updated: "2026-10-25"
-description: "Answers a contested question by arguing several viewpoints, then reconciling them. Use for 'argue both sides', 'what would a skeptic say' or 'we are split on'. Weighted choices: decision-matrix; claims: fact-checker; builds and reviews: workflow."
+description: "Argues a contested question from several viewpoints, then reconciles them. Use for 'argue both sides'."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[contested question] [--isolated]"
@@ -34,6 +34,7 @@ The user asks to `argue both sides`, `what would a skeptic say`, or `we are spli
 - **Not claim verification.** A claim to confirm or refute goes to `agents/fact-checker.md`. A viewpoint marks the claims it could not check; it does not verify them.
 - **Not a build or review mission.** Multi-agent construction or audit goes to `skills/workflow/SKILL.md`.
 - **Not professional advice.** Personal medical, legal, or investment advice is out of scope; the skill can lay out the positions and the evidence in general terms.
+- **When not to use.** A weighted choice between options belongs to decision-matrix; checking claims to the fact-checker agent; builds and reviews to workflow.
 
 ## Workflow
 

@@ -2,7 +2,7 @@
 name: "refactor-extract"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Extracts a symbol or file without changing behavior, interactively: states what it does, re-derives it clean-room, then checks nothing regressed. Use for 'extract this function' or 'move this into a module'. Delegated refactors: refactor-surgeon."
+description: "Extracts a function or file without changing behavior, then checks nothing regressed. Use for 'extract this function'."
 archetype: "refactor-template"
 userInvocable: true
 argument-hint: "[--target SYMBOL_OR_FILE]"
@@ -30,6 +30,7 @@ The skill carries a deliberately narrow surface. It is NOT:
 - **Not a whole-file rewrite.** The clean-room barrier applies to the named target only. Unchanged code in the same artifact is preserved verbatim; the skill never re-derives code it was not asked to touch.
 - **Not a test author.** The skill verifies existing behavioral contracts. Where no tests exist, the skill writes behavioral assertions to capture the contract before re-derivation, but it does not build a test suite as a deliverable.
 - **Not a formatter pass.** Pure formatting normalization is a carve-out auto-decision, not an extraction refactor. The skill applies the host's ratified formatter to its own output but does not present formatting as the refactor.
+- **When not to use.** A delegated, non-interactive refactor belongs to the refactor-surgeon agent.
 
 ## Workflow
 

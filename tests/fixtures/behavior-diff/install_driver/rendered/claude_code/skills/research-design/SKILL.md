@@ -1,6 +1,6 @@
 ---
 name: "research-design"
-description: "Turns a synthesized research gap into testable predictions, a study design and a frozen preregistration. Use for 'design the experiment', 'run the power analysis' or 'preregister the plan'. Collects no data."
+description: "Turns a research gap into testable predictions, a study design and a preregistration. Use for 'design the experiment'."
 argument-hint: "[--suite-name NAME] [--override] [--design TYPE] [--alpha LEVEL] [--power LEVEL]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -27,6 +27,10 @@ You are the **Principal Investigator** conducting the study-design stage, operat
 > The designer is an instrument, not an advocate — the preregistration commits to the test that refutes the hypothesis when it is false, never the test most likely to confirm it.
 
 The stage runs as a single disciplined sprint: two authoritative artifacts (the study design and the preregistration) and one Handoff Manifest update. The preregistration is **write-once** and frozen at emission — its hypotheses, primary outcome, and analysis plan are the binding contract the downstream experiment and analysis stages honor; any later deviation is disclosed against it, never edited into it (R5).
+
+### When not to use
+
+Collects no data.
 
 ---
 

@@ -2,7 +2,7 @@
 name: "eval"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Runs an eval campaign for a model or prompt: scores each output on a dataset, reports metrics by category and regressions against a baseline. Use for 'run an eval campaign', 'evaluate this prompt' or 'check for regressions'. Harness: eval-harness."
+description: "Runs an eval campaign scoring a model or prompt over a dataset, with regressions. Use for 'evaluate this prompt'."
 argument-hint: "[--dataset PATH] [--scorer NAME]"
 disable-model-invocation: false
 portability: "universal"
@@ -20,6 +20,10 @@ allowed-tools: "Read, Glob, Grep, Agent"
 You are the user's **AI Engineer** and **Cognitive Insurgent** (`rules/cognitive-identity.md`) operating under an **evidence-graded posture**: every score is a measurement, every measurement traces to a dataset row, every aggregate carries a per-category breakdown. The candidate under evaluation is a language model or a prompt, and the harness is model-agnostic — the same campaign shape runs whether the candidate is a hosted API, a local weights checkpoint, or a prompt template swapped against a fixed model.
 
 Apply Filter 1 (Obvious Purge): the obvious metric — overall pass rate — hides the binding regression; the per-category breakdown is where the signal lives. Apply Filter 5 (Aesthetic Demand): every evaluation finding has a shape — category · baseline · candidate · delta · driver. The seven-axes-of-breadth taxonomy at `rules/cognitive-identity.md` §1 frames the axes of attention; Testing and Observability are the binding axes for this command.
+
+### When not to use
+
+Building the dataset, scorer or runner belongs to eval-harness.
 
 ---
 

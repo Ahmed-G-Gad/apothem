@@ -2,7 +2,7 @@
 name: "teaching-pack"
 version: "0.1.0"
 updated: "2026-10-25"
-description: "Builds a teaching pack from one paper or technical document: goals, curriculum, formula walk-throughs, worked examples, quiz, glossary, optional slides. Use for 'teach me this paper'. Several sources: source-synthesis; critique: research-review."
+description: "Turns one paper or document into a teaching pack: curriculum, worked examples, quiz. Use for 'teach me this paper'."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[source path] [--audience newcomer|practitioner|specialist] [--parts LIST] [--slides]"
@@ -29,6 +29,7 @@ The user supplies one paper, specification, white paper, RFC, or design document
 - **Not a multi-document synthesis.** Several documents go to `skills/source-synthesis/SKILL.md`; filing a paper into a project knowledge base goes to `skills/knowledge-wiki/SKILL.md`.
 - **Not a deck builder.** It writes a slide outline and hands it on; it never describes an outline as a deck.
 - **Not teaching from memory.** Nothing about the document is used that was not read in this session.
+- **When not to use.** Several sources belong to source-synthesis; critique to research-review.
 
 ## Workflow
 

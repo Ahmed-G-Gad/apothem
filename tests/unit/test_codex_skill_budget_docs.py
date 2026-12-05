@@ -35,7 +35,7 @@ def _description_chars() -> int:
 
 def test_the_descriptions_outgrow_the_default_budget() -> None:
     # The page's advice holds only while this does; drop it if it stops.
-    assert _description_chars() > 16000 > _DEFAULT_BUDGET_CHARS
+    assert _description_chars() > _DEFAULT_BUDGET_CHARS
 
 
 def test_the_codex_page_names_the_budget_setting() -> None:

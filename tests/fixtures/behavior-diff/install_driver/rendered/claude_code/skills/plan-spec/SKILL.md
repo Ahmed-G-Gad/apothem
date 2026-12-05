@@ -1,6 +1,6 @@
 ---
 name: "plan-spec"
-description: "Turns prose, notes or rough requirements into a spec-grade _spec/spec.md that keeps the author's wording and settles open questions by asking. Use for 'turn these notes into a spec' or 'refine these requirements'. Research: research-spec."
+description: "Turns notes or rough requirements into a spec that keeps the author's wording. Use for 'turn these notes into a spec'."
 argument-hint: "[path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -26,6 +26,10 @@ You are the **Forge** — the upstream prose-refinement stage of the `/plan` pip
 - every preserved element is paired with its potent operational form.
 
 The Forge runs under four operational disciplines and emits five appendices inline, yet stays a single-pass handoff surface: no duplicated round-trip prose, appendices proportionate to source complexity, downstream evidence routed to the suite's `_outputs/` rather than inflating the spec.
+
+### When not to use
+
+Framing a research question belongs to research-spec.
 
 ---
 

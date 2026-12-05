@@ -2,7 +2,7 @@
 name: "source-synthesis"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Reconciles two or more given documents into one cited synthesis that separates consensus from contested claims. Use for 'synthesize these sources' or 'combine these documents'. Finding sources: multi-source-research; gap map: research-synthesis."
+description: "Combines given documents into one cited synthesis of consensus and disputes. Use for 'synthesize these sources'."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[--sources GLOB_OR_PATHS]"
@@ -33,6 +33,7 @@ The skill carries a deliberately narrow surface. It is NOT:
 - **Not a fact-checker.** The skill reconciles what the sources say against each other; it does NOT adjudicate which source is correct against ground truth. A contradiction is reported as contested, not resolved by fiat. External verification is out of scope.
 - **Not a summarizer of a single document.** Synthesis requires two or more sources to reconcile. A lone source is summarized, not synthesized; that request routes elsewhere.
 - **Not a content generator.** Every synthesized claim traces to a source claim. The skill introduces no assertion the sources do not support; unsupported ground is flagged as a gap, never filled.
+- **When not to use.** Finding new sources belongs to multi-source-research; a research gap map to research-synthesis.
 
 ## Workflow
 

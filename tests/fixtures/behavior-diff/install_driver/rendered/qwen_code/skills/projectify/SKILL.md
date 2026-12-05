@@ -2,7 +2,7 @@
 name: "projectify"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Builds the description, instructions and knowledge files for a chat-app Project or custom assistant within a measured context budget. Use for 'projectify this' or 'write Project instructions'. Not for repository rules, skills or commands."
+description: "Writes instructions and knowledge files for a chat-app Project or custom assistant. Use for 'projectify this'."
 archetype: "elicitation-template"
 userInvocable: true
 argument-hint: "[project subject] [--platform claude|chatgpt|gemini] [--autonomous]"
@@ -37,6 +37,7 @@ Triggers when the operator asks to "projectify", "build a Project", "set up a Cu
 - **Not a hardcoded-limit calculator.** The per-platform context limit is **discovered** from the platform's current published documentation at runtime per `rules/dynamism.md`, never inlined as a static number that rots when the platform changes its limit.
 - **Not a silent file-restructurer.** Consolidating or dividing knowledge files is granted but routes through the structured-inquiry channel — the operator ratifies the file partition.
 - **Not a default-on autonomy switch.** Multi-step elaboration engages under opt-in per `rules/agnostic-posture.md`; a clean invocation elicits and confirms.
+- **When not to use.** Not for repository rules, skills or commands.
 
 ## Foundational Stanzas
 

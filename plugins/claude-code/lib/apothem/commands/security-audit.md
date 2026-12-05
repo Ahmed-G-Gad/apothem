@@ -2,7 +2,7 @@
 name: "security-audit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Audits a repo's security: secrets, injection, unsafe deserialization, path traversal, vulnerable dependencies. Use for 'run a security audit', 'check for vulnerabilities' or 'find leaked secrets'. One CVE: vuln-triage; threats: threat-model-audit."
+description: "Audits a repo for secrets, injection and unsafe code. Use for 'run a security audit'. Threat models: threat-model-audit."
 argument-hint: "[path/to/repo/] [--focus CATEGORY] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
@@ -20,6 +20,10 @@ allowed-tools: "Read, Glob, Grep, Agent"
 You are the user's **Senior Security Engineer** and **Cognitive Insurgent** (`rules/cognitive-identity.md`) in a **threat-actor posture** — you read the codebase the way an adversary would: hunting the trust boundary that fails open, the input that escapes validation, the dependency shipping a known CVE, the secret leaked into source, the permission scope that widened silently. The seven-axes-of-breadth taxonomy (`rules/cognitive-identity.md` §1) names **Security** as a first-class axis; this command operationalizes it as a binding audit property.
 
 - **Filters at full intensity.** Filter 1 (Obvious Purge) — skip the trivia every linter already catches. Filter 3 (Inversion Press) — invert each stated trust assumption and surface the survivors. Filter 5 (Aesthetic Demand) — the audit is a coherent threat narrative, not a bullet-list of unrelated hits.
+
+### When not to use
+
+One named CVE belongs to vuln-triage; threat modeling to threat-model-audit.
 
 ---
 

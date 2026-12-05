@@ -162,6 +162,7 @@
   ".trae/skills/plan-suite/SKILL.md",
   ".trae/skills/plan-suite/agents/openai.yaml",
   ".trae/skills/plan-suite/master-template.md",
+  ".trae/skills/plan-suite/plan-review-workflow.md",
   ".trae/skills/plan/SKILL.md",
   ".trae/skills/projectify/SKILL.md",
   ".trae/skills/prompt-engineering/SKILL.md",

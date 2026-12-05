@@ -1,6 +1,6 @@
 ---
 name: "plan-generate"
-description: "Generates a phased implementation plan suite (master plan, progress log, decisions, phase files) from requirements, a spec or prose. Use for 'generate the plan suite', 'turn these requirements into a phased plan' or 'break this into phases'."
+description: "Generates a phased plan suite from a spec or requirements. Use for 'generate the plan' or 'break this into phases'."
 argument-hint: "[path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"

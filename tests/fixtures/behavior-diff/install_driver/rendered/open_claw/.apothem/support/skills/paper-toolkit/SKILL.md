@@ -2,7 +2,7 @@
 name: "paper-toolkit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Paper tasks outside a research suite: reading notes, comparisons, related work, reviewer questions, reference dedupe, DOIs to BibTeX. Referee review: research-review; suites: research; references: citation-auditor; loose files: source-synthesis."
+description: "Paper tasks: reading notes, related work, likely reviewer questions, DOIs to BibTeX. Referee review: research-review."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[--mode note|compare|related|critique|style|entries] [PAPER_DRAFT_OR_IDENTIFIERS...] [--focus QUESTION]"
@@ -30,6 +30,7 @@ The user supplies one or more papers, or a draft, and asks for a note on a paper
 - **Not a synthesis of loose documents.** Notes, reports, and pages with no paper focus belong to `skills/source-synthesis/SKILL.md`.
 - **Not a knowledge base.** Filing a paper into a project wiki is `skills/knowledge-wiki/SKILL.md`; picking one approach among several is `skills/decision-matrix/SKILL.md`.
 - **Not a referee review.** A scored review with a verdict, a venue profile, or a recommendation on a scale is `commands/research-review.md`, which also takes a paper outside any suite through its `--paper` mode. The critique here is the author's own pre-submission reading: it gives no verdict and no score, and is labelled a model-assisted reading.
+- **When not to use.** A referee review belongs to research-review; a full research pipeline to research; reference checking to the citation-auditor agent; combining loose files to source-synthesis.
 
 ## Workflow
 

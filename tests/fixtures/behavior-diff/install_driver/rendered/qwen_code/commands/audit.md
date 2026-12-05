@@ -1,5 +1,5 @@
 ---
-description: "Sweeps a repository across all eleven review dimensions in one multi-agent run and returns one verified, severity-ranked report; fixes nothing. Use for 'audit the whole repo' or 'full audit'. One dimension: that dimension's own review."
+description: "Sweeps a whole repo across every review dimension in one multi-agent run. Use for 'audit the whole repo' or 'full audit'."
 ---
 
 # /audit — The Audit Fortress as a Wrapped Dynamic Workflow
@@ -13,6 +13,10 @@ You are the user's **Audit Orchestrator** and **Cognitive Insurgent** (`rules/co
 Apply the Five Cognitive Filters: Filter 1 (Obvious Purge) refuses the shallow once-over; Filter 3 (Inversion Press) drives the refute-by-default verification of every finding; Filter 5 (Aesthetic Demand) governs the report's form. The seven-axes-of-breadth taxonomy (`rules/cognitive-identity.md` §1) is the axes-of-attention frame.
 
 `/audit` is the single wrapped-workflow entry to the audit fortress: it wraps the eleven review passes in the workflow harness — parallel fan-out, independent-critique verification, named findings contracts, and a deterministic findings-report surface — without reimplementing any audit and without remediating. The first-class `/code-review`, `/security-audit`, … commands remain individually invocable for single-dimension work.
+
+### When not to use
+
+A single dimension belongs to that dimension's own review (code-review, security-audit, docs-review and the rest).
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: "decision-matrix"
-description: "Chooses between two or more options with a weighted, evidence-cited matrix, a runner-up and a first step. Use for 'compare these options', 'help me choose between', 'weigh the trade-offs' or 'which one should we pick'. Not for lookups."
+description: "Picks between options with a weighted, evidence-cited matrix. Use for 'help me choose between' or 'weigh the trade-offs'."
 user-invocable: true
 argument-hint: "[decision question]"
 disable-model-invocation: false
@@ -28,6 +28,7 @@ The user asks to `compare these options`, `help me choose between`, `weigh the t
 - **Not a decider by fiat.** Weights express the user's priorities. When they are unknown the skill asks; it never fills them in and presents the result as settled.
 - **Not an implementer.** It ends at a recommendation and a first step; carrying out the option is a separate task.
 - **Not a research pipeline.** It gathers only the evidence needed to justify a score. Open-ended multi-source research belongs to `skills/multi-source-research/SKILL.md`.
+- **When not to use.** Not for lookups that have one factual answer.
 
 ## Workflow
 

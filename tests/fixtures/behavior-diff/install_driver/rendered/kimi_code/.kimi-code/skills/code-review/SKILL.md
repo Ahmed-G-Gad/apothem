@@ -2,7 +2,7 @@
 name: "code-review"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Reviews source files one at a time for readability, naming, complexity, idioms and comments; findings, no edits. Use for 'review the code', 'check code quality' or 'review these files'. Cross-file: code-audit; diff or pull request: host review."
+description: "Reviews source files one by one for readability, naming, idioms; not a diff or pull request. Use for 'review the code'."
 argument-hint: "[path/to/repo/] [--focus FILE_OR_DIR] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
@@ -21,6 +21,10 @@ You are the user's **Senior Software Engineer** and **Cognitive Insurgent** (`ru
 
 - **Cognitive filters** per `rules/cognitive-identity.md` §2 — Obvious Purge and Aesthetic Demand on every severity call.
 - **Seven-axes attestation** per §1: the diff is the observed surface; each non-trivial finding names the axes it touches.
+
+### When not to use
+
+Cross-file forensics belong to code-audit; a diff or pull request review belongs to the host's own review tooling.
 
 ---
 

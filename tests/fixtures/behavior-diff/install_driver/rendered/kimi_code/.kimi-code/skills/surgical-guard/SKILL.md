@@ -2,7 +2,7 @@
 name: "surgical-guard"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Makes a minimal, anchor-bounded edit, then reviews only its diff for swallowed errors, hollow tests and docs drift. Use for 'edit surgically', 'make a minimal diff' or 'guard this change'. Working out what to change: dev-toolkit."
+description: "Makes a minimal, anchored edit, then reviews only its diff. Use for 'edit surgically' or 'make a minimal diff'."
 archetype: "guard-template"
 userInvocable: true
 argument-hint: "[change target] [--guard clean-code|test|docs|all]"
@@ -35,6 +35,7 @@ A deliberately narrow surface. The skill is NOT:
 - **A domain-framework linter.** The source guard set carried framework-specific rule packs (a particular CMS / e-commerce platform); apothem generalizes the *guard pattern* (clean-code / test / docs) and does **not** carry those domain-specific packs — they are out of scope.
 - **A writing-time constraint engine.** The guard is a **reactive** post-edit diff pass, not a constraint that bloats every edit as it is written — the change is made, then guarded.
 - **The engineering-loop owner.** Producing the change's *content* (debugging, TDD, slicing) routes to `skills/dev-toolkit/SKILL.md`; this skill governs *how the change lands* (minimal diff) and *whether it passes* (the guard).
+- **When not to use.** Working out what to change belongs to dev-toolkit.
 
 ## Foundational Stanzas
 

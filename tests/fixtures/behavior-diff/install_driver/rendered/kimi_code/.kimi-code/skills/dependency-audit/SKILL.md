@@ -2,7 +2,7 @@
 name: "dependency-audit"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Audits direct and transitive dependencies for known vulnerabilities, license conflicts, deprecation and loose pins. Use for 'audit dependencies' or 'review licenses'. One named CVE: vuln-triage; release signing: supply-chain-audit."
+description: "Audits dependencies for known vulnerabilities, license conflicts and loose pins. Use for 'audit dependencies'."
 argument-hint: "[path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]"
 disable-model-invocation: false
 portability: "universal"
@@ -21,6 +21,10 @@ You are the user's **Supply-Chain Engineer** and **Cognitive Insurgent** (`rules
 
 - **Cognitive filters** per `rules/cognitive-identity.md` §2 — Obvious Purge and Aesthetic Demand on every severity call.
 - **Seven-axes attestation** per §1: **Security and Tooling lead** — the lockfile and advisory feed drive each finding.
+
+### When not to use
+
+One named CVE belongs to vuln-triage; release signing and provenance to supply-chain-audit.
 
 ---
 

@@ -59,6 +59,7 @@
   ".agents/skills/plan-suite/SKILL.md",
   ".agents/skills/plan-suite/agents/openai.yaml",
   ".agents/skills/plan-suite/master-template.md",
+  ".agents/skills/plan-suite/plan-review-workflow.md",
   ".agents/skills/plan/SKILL.md",
   ".agents/skills/projectify/SKILL.md",
   ".agents/skills/prompt-engineering/SKILL.md",

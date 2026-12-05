@@ -2,7 +2,7 @@
 name: "multi-source-research"
 version: "0.2.0"
 updated: "2026-10-26"
-description: "Writes a cited, cross-verified research report with confidence levels, finding new sources. Use for 'research X deeply' or 'find sources on'. Given documents: source-synthesis; one claim: fact-checker; a bare source list: research-scout."
+description: "Finds new sources and writes a cited, cross-verified research report. Use for 'research X deeply'."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[research question]"
@@ -31,6 +31,7 @@ This skill carries a deliberately narrow surface. It is NOT:
 - **Not a plan-suite generator.** Phase decomposition and plan structure belong to the `/plan` pipeline stages; this skill consumes no plan template and writes no plan-suite artifact.
 - **Not a documentation generator.** The report is working research evidence, not user-facing documentation. User-facing docs land at the host's documentation surfaces per `rules/host-discovery.md`.
 - **Not a single-source summarizer.** A claim resting on one source is reported at the lowest confidence with the dependency named; one source never closes a claim.
+- **When not to use.** Combining documents already in hand belongs to source-synthesis; checking one claim to the fact-checker agent; a bare ranked source list to the research-scout agent.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 ---
 name: "diagram-authoring"
-description: "Authors, validates and renders diagrams (flowchart, sequence, state, ER, architecture) and charts to SVG, PNG or PDF. Use for 'draw a diagram', 'make a flowchart' or 'render this Mermaid'. Research models: research-theory; UI design: ui-design."
+description: "Draws and renders diagrams and charts to SVG, PNG or PDF. Use for 'draw a diagram'. Not research-theory or ui-design."
 user-invocable: true
 argument-hint: "[diagram subject] [--notation auto|declarative|data-driven] [--format svg|png|pdf]"
 disable-model-invocation: false
@@ -30,6 +30,7 @@ The operator asks to "draw / author a diagram", names a diagram class (flowchart
 - **Not a bundled rendering server.** A deterministic procedure that invokes whatever diagram renderer the host makes available (a headless diagram CLI, a headless browser, or a render service in the MCP inventory) — it ships or assumes no specific vendor's server. The renderer is discovered, not bundled.
 - **Not a notation monoculture.** It selects the right notation for the subject — declarative diagram grammar for relationship / flow / state pictures, a data-viz grammar for quantitative pictures — never forcing one notation onto every subject.
 - **Not an unvalidated emitter.** Diagram source is syntax-validated before render; a render of invalid source is a failure surfaced with the offending construct, not a silently-broken image.
+- **When not to use.** A research conceptual model belongs to research-theory; interface design to ui-design.
 
 ## Conformity Posture
 

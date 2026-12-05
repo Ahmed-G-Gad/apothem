@@ -39,9 +39,9 @@ def _names(description: str) -> set[str]:
 
 
 #: (skill, sibling it must route to): every pair the routing review found
-#: claiming the same request without naming the other.
+#: claiming the same request without naming the other. A sibling the model
+#: cannot invoke (issue-lifecycle, release-readiness) is named in the body.
 _ROUTES: tuple[tuple[str, str], ...] = (
-    ("dev-toolkit", "issue-lifecycle"),
     ("issue-lifecycle", "dev-toolkit"),
     ("paper-toolkit", "research-review"),
     ("research-review", "paper-toolkit"),
@@ -55,7 +55,6 @@ _ROUTES: tuple[tuple[str, str], ...] = (
     ("research-analysis", "research-design"),
     ("docs-review", "document-authoring"),
     ("supply-chain-audit", "dependency-audit"),
-    ("supply-chain-audit", "release-readiness"),
 )
 
 

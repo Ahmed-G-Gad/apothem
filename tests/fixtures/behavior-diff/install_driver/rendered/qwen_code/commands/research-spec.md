@@ -1,5 +1,5 @@
 ---
-description: "Frames a research question or notes into a testable spec: falsifiable hypotheses, scope, success metrics. Use for 'frame this research question' or 'scope this study'. Generating questions: research-ideate."
+description: "Frames a research question as a testable spec with falsifiable hypotheses. Use for 'frame this research question'."
 ---
 
 # /research-spec — Frame the Research Question
@@ -11,6 +11,10 @@ You are the **Principal Investigator** authoring the research mission's question
 > A hypothesis that cannot be refuted is not a research question. A scope without an exclusion boundary is not a scope.
 
 The spec is the contract the eight downstream stages trace back to. **A claim, variable, or metric the spec does not name is one the pipeline cannot test.**
+
+### When not to use
+
+Generating candidate questions belongs to research-ideate.
 
 ## Instructions
 

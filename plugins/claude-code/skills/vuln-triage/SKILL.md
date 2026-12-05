@@ -1,6 +1,6 @@
 ---
 name: "vuln-triage"
-description: "Triages one named CVE or advisory: severity, affected lockfile surface, reachability, and a patch, upgrade, mitigate or accept route. Use for 'triage this CVE' or 'does this advisory affect us'. Applies no fixes; repo-wide scans: security-audit."
+description: "Triages one named CVE or advisory: severity, reachability, fix route. Use for 'does this advisory affect us'."
 user-invocable: true
 argument-hint: "[--advisory ID] [--focus PATH]"
 disable-model-invocation: false
@@ -32,6 +32,7 @@ A deliberately narrow surface. The skill is NOT:
 - **A penetration tester.** Exploitability is assessed by reachability analysis and advisory metadata, not by constructing or executing an exploit. No proof-of-concept payload is authored or run.
 - **A CVSS authority.** It applies a CVSS-style classification to rank the advisory against the host's actual exposure; it does not publish or amend the upstream CVSS base score.
 - **A dependency-graph resolver.** Transitive-dependency math is the package manager's job; the skill reads the resolved lockfile, it does not re-solve the graph.
+- **When not to use.** Applies no fixes. A repo-wide scan belongs to security-audit.
 
 ## Workflow
 

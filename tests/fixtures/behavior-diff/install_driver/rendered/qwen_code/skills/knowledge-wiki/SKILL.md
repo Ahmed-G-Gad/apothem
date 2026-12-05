@@ -2,7 +2,7 @@
 name: "knowledge-wiki"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Adds sources to and audits an index-first Markdown knowledge base. Use for 'add this paper to the wiki', 'ingest these sources' or 'lint the wiki'. Modes: ingest, lint, drift, hubs. Not source discovery or a one-off summary."
+description: "Ingests sources into and lints a Markdown knowledge base. Use for 'add this paper to the wiki' or 'lint the wiki'."
 archetype: "research-template"
 userInvocable: true
 argument-hint: "[--mode ingest|lint|drift|hubs] [--kb PATH] [--source PATH_OR_ID] [--focus QUESTION]"
@@ -31,6 +31,7 @@ The user asks to add a source to the project wiki or knowledge base, to check th
 - **Not a cross-source synthesis for one question.** That is `skills/source-synthesis/SKILL.md`; a synthesis page here stores such a result, it does not derive it.
 - **Not a fact-checker.** It records what a source says and how much of it was read; it does not rule on whether the source is right.
 - **Not a repair tool.** Lint reports findings; fixes are made on request, one finding class at a time.
+- **When not to use.** Modes: ingest, lint, drift, hubs. Not for source discovery or a one-off summary.
 
 ## Workflow
 

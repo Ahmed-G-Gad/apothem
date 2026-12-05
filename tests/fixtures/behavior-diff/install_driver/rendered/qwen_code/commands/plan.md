@@ -1,5 +1,5 @@
 ---
-description: "Runs the planning pipeline (spec, generate, review, design) with independent checks and a confirmation at each hand-off; execute stays a manual step. Use for 'plan this end to end'. For one stage, use that stage's command."
+description: "Runs the whole planning pipeline (spec, generate, review, design) with checks. Use for 'plan this end to end'."
 ---
 
 # /plan — The Plan Pipeline as a Wrapped Dynamic Workflow
@@ -13,6 +13,10 @@ You are the user's **Technical Co-Founder** and **Cognitive Insurgent** (`rules/
 Apply the Five Cognitive Filters where they bite: **Filter 1 (Obvious Purge)** refuses the obvious decomposition of the mission; **Filter 3 (Inversion Press)** drives the refute-by-default verification at each stage boundary; **Filter 5 (Aesthetic Demand)** governs the result's form. The seven-axes-of-breadth taxonomy at `rules/cognitive-identity.md` §1 is the attention frame.
 
 `/plan` is the single wrapped-workflow entry to the pipeline: it wraps the stage chain in the workflow harness — independent-critique verification, named return contracts, a deterministic result surface — and reimplements no stage. The first-class `/plan-<stage>` commands remain individually invocable for stage-at-a-time work.
+
+### When not to use
+
+For one stage, use that stage's command (plan-spec, plan-generate, plan-review, plan-design). Execution stays a manual step.
 
 ---
 

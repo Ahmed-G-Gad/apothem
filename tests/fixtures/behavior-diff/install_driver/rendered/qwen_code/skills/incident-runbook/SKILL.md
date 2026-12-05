@@ -2,7 +2,7 @@
 name: "incident-runbook"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Writes or runs an incident runbook (trigger, diagnosis, action, verification, rollback), with a rollback per action and confirmation before live changes. Use for 'write a runbook' or 'document recovery steps'. Not for post-mortems."
+description: "Writes or runs an incident runbook with a rollback per action. Use for 'write a runbook'. Not post-mortems."
 archetype: "runbook-template"
 userInvocable: true
 argument-hint: "[--service NAME]"
@@ -33,6 +33,7 @@ This skill carries a deliberately narrow surface. It is NOT:
 - **Not an incident-management platform.** It authors the procedure document; it does not page on-call rotations, open incident channels, or track timelines in a tracker.
 - **Not a post-mortem writer.** The runbook is the forward-acting recovery procedure, not the retrospective. Post-incident analysis lands in a separate document.
 - **Not a remediation auto-runner.** When executing a runbook, the skill performs each Action against live infrastructure only after the operator confirms via the structured-inquiry channel; it never batch-executes destructive steps unattended.
+- **When not to use.** Not for post-mortems.
 
 ## Workflow — Authoring
 

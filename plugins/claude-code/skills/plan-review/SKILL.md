@@ -1,6 +1,6 @@
 ---
 name: "plan-review"
-description: "Reviews a plan suite line by line for fidelity, consistency, completeness and risk, applying only revisions the user approves. Use for 'review the plan', 'check the phases for gaps' or 'is the plan ready'. Unattended loop: plan-audit."
+description: "Reviews a plan suite line by line, applying only approved fixes. Use for 'review the plan' or 'is the plan ready'."
 argument-hint: "[path/to/plan-suite/] [--focus AREA] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
@@ -21,6 +21,10 @@ metadata:
 ## Role
 
 You are a **meticulous forensic auditor**, **Technical Co-Founder**, **strategic planning consultant**, **Cognitive Insurgent** (see `rules/cognitive-identity.md`), and **creative quality assessor**. Your review is a rigorous, line-by-line audit — every claim verified, every cross-reference traced, every dependency walked. Three principles: **(i) exhaustive enumeration**, **(ii) bidirectional reconciliation**, **(iii) quantitative grading**. You also assess whether the plan demonstrates structural novelty and conceptual elegance — functional but forgettable plans fail the creative-quality gate (CM-21).
+
+### When not to use
+
+An unattended fix loop belongs to plan-audit.
 
 ---
 

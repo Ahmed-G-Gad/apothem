@@ -2,7 +2,7 @@
 name: "prompt-engineering"
 version: "0.1.0"
 updated: "2026-10-24"
-description: "Designs a structured prompt and tests it on happy, edge and adversarial eval cases. Use for 'design a prompt', 'write a system prompt for' or 'improve this prompt'. Not a running agent or a model benchmark (eval-harness)."
+description: "Designs a prompt and tests it on edge and adversarial cases. Use for 'write a system prompt' or 'improve this prompt'."
 archetype: "ai-template"
 userInvocable: true
 argument-hint: "[--task DESCRIPTION]"
@@ -31,6 +31,7 @@ The skill carries a deliberately narrow surface. It is NOT:
 - **Not a fine-tuning pipeline.** The skill shapes behavior through instruction, not through weight adjustment. Dataset curation, training runs, and checkpoint management are out of scope.
 - **Not a benchmark suite.** The eval cases the skill defines are scoped to the prompt under design — they verify this prompt against its contract. Standardized cross-model benchmarking is a separate workstream.
 - **Not a vendor-specific feature exploiter.** The prompt avoids single-vendor primitives (proprietary tags, vendor-only tool schemas) unless the operator ratifies the target vendor; portability is the default posture.
+- **When not to use.** Not for a running agent. A model benchmark or eval suite belongs to eval-harness.
 
 ## Workflow
 

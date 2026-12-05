@@ -2,7 +2,7 @@
 name: "document-authoring"
 version: "0.1.0"
 updated: "2026-10-26"
-description: "Writes a long, cited document (thesis, report, LaTeX) from an approved outline, with checked citations and a PDF compile. Use for 'write a thesis', 'compile this to PDF' or 'manage the bibliography'. Not short edits; pipeline papers: research-paper."
+description: "Writes a long cited document (thesis, report, LaTeX) and compiles the PDF. Use for 'write a thesis' or 'compile to PDF'."
 archetype: "authoring-template"
 userInvocable: true
 argument-hint: "[document subject] [--kind thesis|paper|report|book] [--format latex|markdown]"
@@ -40,6 +40,7 @@ The operator asks to write a thesis / dissertation / paper / report / book, auth
 - **Not a blind compiler.** The compile step detects the source's build requirements (engine, bibliography tool, index, special packages) and routes them deterministically; it does not run one fixed toolchain blindly and hope.
 - **Not an unapproved drafter.** At thesis / dissertation scale, the outline is approved before prose is drafted (approval-gated), so the operator's structure governs — the skill does not draft a 200-page document off an unconfirmed outline.
 - **Not a figure renderer.** Figures route to `diagram-authoring`; this skill composes them into the document, it does not reimplement diagram rendering.
+- **When not to use.** Not for short edits. A paper assembled from a research suite belongs to research-paper.
 
 ## Conformity Posture
 

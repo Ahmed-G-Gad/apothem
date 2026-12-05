@@ -1,6 +1,6 @@
 ---
 name: "test-authoring"
-description: "Writes new behavior-first tests (Arrange-Act-Assert, failing first) for happy path, edges and failures. Use for 'write tests' or 'test this function'. Whole-repo suite: test-suite; running tests: test-runner; test-driven code change: dev-toolkit."
+description: "Writes behavior-first tests for one unit: happy path, edges, failures. Use for 'write tests for this function'."
 user-invocable: true
 argument-hint: "[--focus PATH] [--framework NAME]"
 disable-model-invocation: false
@@ -32,6 +32,7 @@ A deliberately narrow surface. The skill is NOT:
 - **A test runner.** It authors test files; it does not execute the suite inline, compute a coverage percentage, or gate on a threshold. Running the authored tests is handed to the `test-runner` subagent (see Recommended Next Step), which drives the host's `pytest` / `vitest` / `go test` surface.
 - **A mock-everything tool.** Tests assert behavior, not implementation detail. The skill mocks only at owned boundaries (adapters, injected ports) and never mocks the unit under test itself.
 - **A coverage-config editor.** Threshold configuration, CI wiring, and coverage-tool selection are operator decisions surfaced as findings, never silently installed.
+- **When not to use.** A whole-repo suite belongs to test-suite; running tests to the test-runner agent; a test-driven code change to dev-toolkit.
 
 ## Workflow
 

@@ -2,7 +2,7 @@
 name: "dev-toolkit"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Runs an engineering loop: reproduce-first debugging, red-green TDD, vertical slices, or a requirement split into issues. Use for 'diagnose a bug', 'do TDD', 'break this into vertical slices', 'turn this into issues'. One issue: issue-lifecycle."
+description: "Engineering loops: reproduce-first debugging, red-green TDD, vertical slices, issue breakdown. Use for 'diagnose a bug' or 'do TDD'."
 archetype: "engineering-template"
 userInvocable: true
 argument-hint: "[task or defect] [--mode diagnose|tdd|slice|decompose]"
@@ -35,6 +35,7 @@ Each boundary routes the out-of-scope work to its canonical owner — encoding t
 - **Not a diagram tool.** Technical diagrams (architecture, sequence, data-flow) route to `diagram-authoring` — this skill references a diagram, it does not render one.
 - **Not a guard / surgical-edit tool.** Minimal-diff editing discipline and post-edit quality guarding route to `surgical-guard` — this skill produces the change, that skill guards how it lands.
 - **Not a host-tool replacement.** It drives the host's discovered test runner / linter / type-checker; it ships none of its own. The toolchain is discovered, not assumed.
+- **When not to use.** Work on one tracked issue belongs to issue-lifecycle.
 
 ## Conformity Posture
 

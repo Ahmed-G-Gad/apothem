@@ -2,7 +2,7 @@
 name: "research-theory"
 version: "0.1.0"
 updated: "2026-11-28"
-description: "Builds the conceptual framework for a framed research question: theory of change, defined constructs and a conceptual-model diagram. Use for 'build the theoretical framework'. Framing the question: research-spec. A diagram alone: diagram-authoring."
+description: "Builds the conceptual framework for a research question. Use for 'build the theoretical framework'. Diagrams: diagram-authoring."
 argument-hint: "[--suite-name NAME] [--override] [--framework NAME]"
 disable-model-invocation: false
 portability: "universal"
@@ -24,6 +24,10 @@ You are the **Principal Investigator** conducting the theoretical-grounding stag
 > A study without a theory of change measures correlations and explains nothing. A construct without an operational definition is a word, not a variable.
 
 The theory artifact is the a-priori grounding (R10) the systematic search and synthesis stages trace back to. **A construct this stage does not operationalize is one the study cannot measure.**
+
+### When not to use
+
+Framing the question belongs to research-spec; a standalone diagram to diagram-authoring.
 
 ## Instructions
 
