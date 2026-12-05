@@ -184,7 +184,7 @@ Each animation clarifies, directs attention, or confirms. Ask what an instant ch
 - Banned: `transition: all`, and animation of layout properties such as `width`, `height`, `top`, and `left` (`mot-00.13.2`). Animating `margin` or `padding` is flagged unless the outer height stays constant.
 - One layout animation is permitted: `grid-template-rows` from `0fr` to `1fr` on a disclosure panel, as the accordion in section 11 uses. It collapses the panel to its content height with no height measured in script.
 - Arrivals decelerate (`ease-out`). Departures accelerate (`ease-in`). Two-way toggles use `ease-in-out`. The browser's default `ease` is not used. `linear` is kept for progress bars and scrubbing.
-- UI state never bounces or overshoots. A playful direction MAY use a spring on its main action and one moment of character, under a waiver line that meets the material guard (`scl-00.genre-registers`), with the device named in `declared:`.
+- UI state never bounces or overshoots (`scl-00.genre-registers`). A playful direction MAY use a spring on its main action and one moment of character, under a waiver line that meets the material guard (`scl-00.genre-registers`), with the device named in `declared:`.
 
 The curves follow one rule. `ease-out` spends most of its change early and lands without overshoot. `ease-in` is `ease-out` played backward: swap the two control points and subtract each value from 1. `ease-in-out` is symmetric about its midpoint.
 
