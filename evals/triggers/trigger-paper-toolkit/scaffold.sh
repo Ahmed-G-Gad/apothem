@@ -17,7 +17,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 700 >>
+<< /Length 699 >>
 stream
 BT /F1 10 Tf 14 TL 50 750 Td
 (RAG-Code: Retrieval-Augmented Generation for Compact Code Models) Tj T*
@@ -35,20 +35,10 @@ endobj
 5 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000241 00000 n 
-0000000991 00000 n 
-trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-1061
-%%EOF
 FIXTURE
+printf 'xref\n0 6\n0000000000 65535 f \n' >> 'papers/rag-code.pdf'
+printf '%010d %05d %s \n' 9 00000 n 58 00000 n 115 00000 n 241 00000 n 991 00000 n >> 'papers/rag-code.pdf'
+printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n1061\n%%%%EOF\n' >> 'papers/rag-code.pdf'
 
 cat > 'papers/small-lm-retrieval.pdf' <<'FIXTURE'
 %PDF-1.4
@@ -62,7 +52,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 778 >>
+<< /Length 777 >>
 stream
 BT /F1 10 Tf 14 TL 50 750 Td
 (Does Retrieval Help Small Language Models Write Code?) Tj T*
@@ -81,20 +71,10 @@ endobj
 5 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000241 00000 n 
-0000001069 00000 n 
-trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-1139
-%%EOF
 FIXTURE
+printf 'xref\n0 6\n0000000000 65535 f \n' >> 'papers/small-lm-retrieval.pdf'
+printf '%010d %05d %s \n' 9 00000 n 58 00000 n 115 00000 n 241 00000 n 1069 00000 n >> 'papers/small-lm-retrieval.pdf'
+printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n1139\n%%%%EOF\n' >> 'papers/small-lm-retrieval.pdf'
 
 cat > 'papers/repo-context.pdf' <<'FIXTURE'
 %PDF-1.4
@@ -108,7 +88,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
 endobj
 4 0 obj
-<< /Length 566 >>
+<< /Length 565 >>
 stream
 BT /F1 10 Tf 14 TL 50 750 Td
 (Repo-Context: Long Repository Context Instead of Retrieval) Tj T*
@@ -124,17 +104,7 @@ endobj
 5 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000241 00000 n 
-0000000857 00000 n 
-trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-927
-%%EOF
 FIXTURE
+printf 'xref\n0 6\n0000000000 65535 f \n' >> 'papers/repo-context.pdf'
+printf '%010d %05d %s \n' 9 00000 n 58 00000 n 115 00000 n 241 00000 n 857 00000 n >> 'papers/repo-context.pdf'
+printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n927\n%%%%EOF\n' >> 'papers/repo-context.pdf'
