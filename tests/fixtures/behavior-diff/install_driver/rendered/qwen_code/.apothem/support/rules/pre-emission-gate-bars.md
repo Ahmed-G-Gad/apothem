@@ -17,7 +17,7 @@ Carry the executable detail of the fifteen-bar pre-emission gate the parent `rul
 
 ### 1. The Fifteen Bars — Full Detail
 
-Every emitted artifact passes each bar individually. Mechanical bars (M5, M7, M8, M10, M13) carry executable matchers at `conformity/*-grep.py`, run as `PreToolUse` hook checks orchestrated by `conformity/gate.py`. Mechanical-and-reasoned bars (M3, M9, M12, M14, M15) have matchers that cover one named part of the bar; the agent evaluates the rest. Reasoned bars (M1, M2, M4, M6, M11) have no matcher and are agent-evaluated and recorded in the attestation block. The class and the matcher files named in each row's Check cell are the evidence for that classification.
+Every emitted artifact passes each bar individually. Mechanical bars (M5, M7, M8, M10, M13) carry executable matchers at `conformity/*_grep.py`, run as `PreToolUse` hook checks orchestrated by `conformity/gate.py`. Mechanical-and-reasoned bars (M3, M9, M12, M14, M15) have matchers that cover one named part of the bar; the agent evaluates the rest. Reasoned bars (M1, M2, M4, M6, M11) have no matcher and are agent-evaluated and recorded in the attestation block. The class and the matcher files named in each row's Check cell are the evidence for that classification.
 
 | # | Bar | Check (mechanical or reasoned) | Failure → action |
 |---|---|---|---|

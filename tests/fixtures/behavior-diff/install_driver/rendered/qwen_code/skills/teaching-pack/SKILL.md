@@ -108,7 +108,7 @@ Audience, prior knowledge, the parts wanted, the output path, which formulas cou
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every teaching pack this skill produces. ● The slide outline handed to a slide or document skill.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row for the skills/ class. ● `CLAUDE.md` Ambiguity Handling (audience and scope are asked, never assumed).
+- **Satisfies →** ● `skills/README.md` registry (skills/ class). ● `CLAUDE.md` Ambiguity Handling (audience and scope are asked, never assumed).
 - **Established by ↑** ● `skills/README.md` (this skill's index entry). ● `CLAUDE.md` Source Layout (folder-with-`SKILL.md` convention).
 - **Gated by ←** ● A readable source document. ● The harness's Read / Glob / Grep surface. ● User-confirmed audience and parts before writing starts.
 - **Cross-bound with ↔** ↔ `rules/authoritative-referencing.md` (a claim cites its source or is marked). ↔ `rules/authoritative-referencing-provenance.md` (how far the source was read is stated). ↔ `rules/authoritative-referencing-quotation.md` (paraphrase by default, brief marked quotation). ↔ `rules/source-accessibility.md` (an unreachable source is requested, not guessed). ↔ `rules/host-discovery.md` (the slide skill and output location are discovered). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `skills/source-synthesis/SKILL.md` + `skills/knowledge-wiki/SKILL.md` + `skills/diagram-authoring/SKILL.md` (neighbouring skills).

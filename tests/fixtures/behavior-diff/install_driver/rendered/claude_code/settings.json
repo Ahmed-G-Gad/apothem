@@ -193,7 +193,6 @@
           {
             "type": "command",
             "command": "${PYTHON_BIN}",
-            "timeout": 10,
             "statusMessage": "Tracking activity for proactive-compaction advisory",
             "args": [
               "-E",

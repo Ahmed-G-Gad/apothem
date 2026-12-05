@@ -25,7 +25,7 @@ Each bar MUST pass individually before emission:
 
 - **M1** Host agnosticism · **M2** Editorial disclosure · **M3** Ten dimensions · **M4** Self-application · **M5** Authority · **M6** Expertise · **M7** Option annotation · **M8** Definitiveness · **M9** Visual leverage · **M10** Bidirectional binding · **M11** Agile sprints · **M12** Phase reporting & layout · **M13** Code craft · **M14** Systemicity · **M15** Production-ready.
 
-Mechanical bars (M5, M7, M8, M10, M13) carry executable matchers at `conformity/*-grep.py` orchestrated by `conformity/gate.py`. Mechanical-and-reasoned bars (M3, M9, M12, M14, M15) have matchers that cover one named part of the bar; the agent evaluates the rest. Reasoned bars (M1, M2, M4, M6, M11) have no matcher and are agent-evaluated and recorded in the attestation.
+Mechanical bars (M5, M7, M8, M10, M13) carry executable matchers at `conformity/*_grep.py` orchestrated by `conformity/gate.py`. Mechanical-and-reasoned bars (M3, M9, M12, M14, M15) have matchers that cover one named part of the bar; the agent evaluates the rest. Reasoned bars (M1, M2, M4, M6, M11) have no matcher and are agent-evaluated and recorded in the attestation.
 
 (Companion Sub-Rule Anchor) See `rules/pre-emission-gate-bars.md` §1 for the per-bar Check + Failure→action table.
 
@@ -43,11 +43,11 @@ The attestation block IS the disclosure surface. Surfaced gaps (M6), unresolved 
 
 ## Failure tells
 
-A commit that breaks the host's lint. A PR description with a dead link. A doc page citing a phantom URL. A diagram describing a flow the code does not implement. An attestation marked `pass` while a checked condition demonstrably fails. A bar marked `n/a` with no reason. An attestation missing the `date` or `ecosystem-version` field. A `pass` attestation on an artifact a mechanical `conformity/*-grep.py` flags as failing.
+A commit that breaks the host's lint. A PR description with a dead link. A doc page citing a phantom URL. A diagram describing a flow the code does not implement. An attestation marked `pass` while a checked condition demonstrably fails. A bar marked `n/a` with no reason. An attestation missing the `date` or `ecosystem-version` field. A `pass` attestation on an artifact a mechanical `conformity/*_grep.py` flags as failing.
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** Every host-project artifact emission across every ecosystem surface (the gate is the literal last step before emission). The mechanical-fraction enforcement at `conformity/*-grep.py` orchestrated by `conformity/gate.py`. The gate-attestation requirement at every `commands/*.md` Step N closing emission. The gate-attestation block at every `agents/*.md` return format.
+- **Drives →** Every host-project artifact emission across every ecosystem surface (the gate is the literal last step before emission). The mechanical-fraction enforcement at `conformity/*_grep.py` orchestrated by `conformity/gate.py`. The gate-attestation requirement at every `commands/*.md` Step N closing emission. The gate-attestation block at every `agents/*.md` return format.
 - **Satisfies →** the fifteen-mandate registry row **M4 — Self-application**. the Pre-Emission Gate (this rule is the canonical operationalization). the Pre-Emission Gate Attestation Schema.
 - **Established by ↑** the fifteen-mandate registry (ratifies M4). the Pre-Emission Gate (the gate table this rule mirrors at full body bar). the Pre-Emission Gate attestation schema (the attestation schema this rule reproduces).
 - **Gated by ←** The §8.1 trivial-vs-non-trivial threshold (trivial emissions run the abbreviated gate). This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces).

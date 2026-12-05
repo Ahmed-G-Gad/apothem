@@ -86,7 +86,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every multi-source research engagement's decompose → fan-out → fetch → verify → synthesize workflow. ● Every cited report's claim / source / confidence / open-question shape. ● Every parallel source-discovery fan-out via the Research Team pattern.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "multi-source-research" (skills/ class). ● The research cohort mission (fan-out, fetch, adversarially verify, synthesize a cited report).
+- **Satisfies →** ● `skills/README.md` registry row "multi-source-research" (skills/ class). ● The research cohort mission (fan-out, fetch, adversarially verify, synthesize a cited report).
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's WebSearch / WebFetch / Agent tool surfaces (the skill fans out and fetches through them). ● The structured-inquiry channel for underspecified questions.
 - **Cross-bound with ↔** ↔ `rules/agent-orchestration.md` (the Research Team fan-out pattern Step 2 dispatches). ↔ `rules/interactive-questions.md` (the structured-inquiry channel for ambiguity). ↔ `skills/ecosystem-audit/SKILL.md` + `skills/plan-suite/SKILL.md` (sibling skills under the same registry section).

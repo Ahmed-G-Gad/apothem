@@ -17,9 +17,20 @@ Two sets are exposed:
 
 * ``HOOK_SPECIFIC_OUTPUT_EVENTS`` — the subset of ``SUPPORTED_EVENTS``
   whose envelope schema accepts the ``hookSpecificOutput`` shape.
-  Events outside this subset (currently ``PreCompact`` and
-  ``PostCompact``) fail strict schema validation on that shape and
-  must use the top-level ``systemMessage`` field instead.
+  Events outside this subset (currently ``PreCompact``, ``PostCompact``
+  and ``Notification``) fail strict schema validation on that shape and
+  must use the top-level ``systemMessage`` field instead. Claude Code
+  takes no ``hookSpecificOutput`` from a ``Notification`` hook and
+  discards its ``systemMessage``, so the top-level field is the
+  harmless shape there.
+
+* ``CONTINUING_CONTEXT_EVENTS`` — the subset of
+  ``HOOK_SPECIFIC_OUTPUT_EVENTS`` whose ``additionalContext`` keeps the
+  conversation going (Claude Code's ``Stop``: the model takes another
+  turn on the text). A hook *failure* on these events is reported in the
+  top-level ``systemMessage`` instead, so a crashing hook never makes the
+  model act on an error message; :func:`failure_envelope` applies that
+  rule for every failure writer.
 """
 
 from __future__ import annotations
@@ -46,6 +57,28 @@ HOOK_SPECIFIC_OUTPUT_EVENTS: Final[frozenset[str]] = frozenset(
         "PreToolUse",
         "PostToolUse",
         "UserPromptSubmit",
-        "Notification",
     }
 )
+
+CONTINUING_CONTEXT_EVENTS: Final[frozenset[str]] = frozenset({"Stop"})
+
+
+def failure_envelope(event_name: str, text: str) -> dict[str, object]:
+    """Return the envelope that reports the hook failure *text* for *event_name*.
+
+    A failure goes in ``hookSpecificOutput.additionalContext`` on an event
+    that accepts that shape, except a :data:`CONTINUING_CONTEXT_EVENTS`
+    event, where it would continue the conversation; there, and on every
+    other event, it goes in the top-level ``systemMessage``.
+    """
+    if (
+        event_name in HOOK_SPECIFIC_OUTPUT_EVENTS
+        and event_name not in CONTINUING_CONTEXT_EVENTS
+    ):
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": event_name,
+                "additionalContext": text,
+            }
+        }
+    return {"systemMessage": text}

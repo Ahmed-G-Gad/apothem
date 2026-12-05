@@ -1,5 +1,23 @@
 <!-- SPDX-License-Identifier: MIT -->
 
+## Contents
+
+- [0. Research Brief](#0-research-brief)
+- [0.S Scalability Tier (D7 — `rules/canonical-layout.md` §7)](#0s-scalability-tier-d7--rulescanonical-layoutmd-7)
+- [1. Pipeline Overview](#1-pipeline-overview)
+- [2. Research Suite Architecture](#2-research-suite-architecture)
+- [3. The Nine Stages](#3-the-nine-stages)
+- [4. Rigor Mandates](#4-rigor-mandates)
+- [5. Stage Framework](#5-stage-framework)
+- [6. Research Principles](#6-research-principles)
+- [7. Stage Command Registry](#7-stage-command-registry)
+- [8. Usage Instructions](#8-usage-instructions)
+- [9. Appendix: Research Suite Completeness Checklist](#9-appendix-research-suite-completeness-checklist)
+- [10. Appendix: Field-Specific Standard Bundles](#10-appendix-field-specific-standard-bundles)
+- [Decision Tree](#decision-tree)
+- [Recommended Next Step](#recommended-next-step)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 ## 0. Research Brief
 
 > **Replace `[QUESTION_BODY_GOES_HERE]` below with your actual research question, raw notes, or ad-hoc requirements.**

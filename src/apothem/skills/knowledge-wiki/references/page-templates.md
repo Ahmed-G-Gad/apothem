@@ -4,6 +4,20 @@
 
 Reference for the [`knowledge-wiki`](../SKILL.md) skill. Every file the skill writes into a base follows one of the shapes below. Placeholders in angle brackets are filled per page; everything else is literal, because the lint checks match on it.
 
+## Contents
+
+- [Layout](#layout)
+- [IDs and links](#ids-and-links)
+- [index.md](#indexmd)
+- [log.md](#logmd)
+- [Source page](#source-page)
+- [Unread stub (source not opened)](#unread-stub-source-not-opened)
+- [Entity page](#entity-page)
+- [Synthesis page](#synthesis-page)
+- [Relation line grammar](#relation-line-grammar)
+- [Redirect stub (renamed page)](#redirect-stub-renamed-page)
+- [Retired stub](#retired-stub)
+
 ## Layout
 
 ```text

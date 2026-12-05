@@ -4,6 +4,17 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the visual direction. Page scope uses the whole file. Component scope takes its direction from the host project's own tokens and skips sections 5 to 7. App scope uses a direction cut to its palette, type faces, radius, and surfaces ([surface classes](surface-classes.md), section "App scope"). It covers what a theme holds and what it excludes, how candidate directions are proposed and picked, when a custom direction is allowed, optional composition comps, and how a real brand's values are captured. The skill ships no preset themes. A direction comes from the project's `DESIGN.md` when one exists, from a real brand, or from the candidates proposed here. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `dir-00`.
 
+## Contents
+
+- [1. A theme supplies materials only](#1-a-theme-supplies-materials-only)
+- [2. The theme contract](#2-the-theme-contract)
+- [3. Required tokens](#3-required-tokens)
+- [4. What a theme excludes](#4-what-a-theme-excludes)
+- [5. Three candidates, one pick](#5-three-candidates-one-pick)
+- [6. The custom route](#6-the-custom-route)
+- [7. Composition comps](#7-composition-comps)
+- [8. Real-brand capture](#8-real-brand-capture)
+
 ## 1. A theme supplies materials only
 
 A theme defines what the page is made of: paper, ink, typefaces, rules, corner radius, depth, texture, motion, controls, and voice. It never sets content, section order, page shape, spacing, or density. It never ships a component, a signature object, a drawing, or a required part. Content and order come from [page anatomy](page-anatomy.md). Shape comes from [page shapes](page-shapes.md). Spacing and composition come from [layout and composition](layout-and-composition.md). Those rules hold for every theme.

@@ -6,6 +6,18 @@ The shapes the six parts take. Placeholders sit in angle brackets. A line that
 teaches, a walk-through step, an example step, a key line, and a glossary entry
 each end with one marker; headings, question stems, and the pack header need none.
 
+## Contents
+
+- [Marker legend](#marker-legend)
+- [Pack header](#pack-header)
+- [Goal](#goal)
+- [Curriculum module](#curriculum-module)
+- [Formula or algorithm walk-through](#formula-or-algorithm-walk-through)
+- [Worked example](#worked-example)
+- [Quiz item and key](#quiz-item-and-key)
+- [Glossary entry](#glossary-entry)
+- [Thin notice](#thin-notice)
+
 ## Marker legend
 
 | Marker | Meaning | Where it may appear |

@@ -4,6 +4,17 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the canvas, the spacing, the section rules, the composition library, and responsive behavior for page scope. Which of its sections an app screen or a component skips is listed only in the [rule catalog](rule-catalog.md), "Flags and downgrades", under page-only layout sections and the component and app scopes. Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `lay-00.<heading>`, where the heading is the one it sits under, in kebab case. Hero rules live in [hero](hero.md); page structure lives in [page anatomy](page-anatomy.md) and [page shapes](page-shapes.md).
 
+## Contents
+
+- [The canvas](#the-canvas)
+- [Spacing](#spacing)
+- [Page-wide invariants](#page-wide-invariants)
+- [Density budget](#density-budget)
+- [Section rules](#section-rules)
+- [Overflow and stacking guards](#overflow-and-stacking-guards)
+- [Compositions](#compositions)
+- [Responsive behavior](#responsive-behavior)
+
 All measurements assume a 1440 x 900 reference viewport unless a line says otherwise. Every padding, margin, and gap value comes from a spacing token in the [`DESIGN.md` template](design-md-template.md) (`tok-01`). Each length below names its token. Token values, including how they change at each breakpoint, live only in the template's "Reference scale".
 
 ## The canvas

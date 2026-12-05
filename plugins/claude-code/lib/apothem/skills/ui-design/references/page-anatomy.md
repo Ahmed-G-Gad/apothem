@@ -4,6 +4,18 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. Page scope only (see [surface classes](surface-classes.md)). This file decides what a page contains and in what order. Two inputs drive it: the material the user supplied and the job the visitor came to do. The page shape decides how each section looks ([page shapes](page-shapes.md)). The theme decorates the anatomy; it never replaces it ([direction and themes](direction-and-themes.md)). Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `pag-00.<section>`.
 
+## Contents
+
+- [1. Material inventory](#1-material-inventory)
+- [2. The visitor's job](#2-the-visitors-job)
+- [3. Endings](#3-endings)
+- [4. Sample content for missing sections](#4-sample-content-for-missing-sections)
+- [5. Order and earned sections](#5-order-and-earned-sections)
+- [6. The first screen](#6-the-first-screen)
+- [7. Pacing and variety](#7-pacing-and-variety)
+- [8. Section count and height](#8-section-count-and-height)
+- [9. The SaaS card deck](#9-the-saas-card-deck)
+
 ## 1. Material inventory
 
 Before any structure is chosen, write a one-line inventory in three buckets. It feeds the Material row of the decision summary ([build record](build-record.md)).

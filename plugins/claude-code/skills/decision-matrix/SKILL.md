@@ -83,7 +83,7 @@ Unknown weights, an unclear dealbreaker, an option list that may be incomplete, 
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every decision record emitted with the nine fields of the Return Contract. ● The first-step recommendation handed to the user.
-- **Satisfies →** ● `CLAUDE.md` Ambiguity Handling (unknown weights are asked about, never invented). ● `CLAUDE.md` Source Layout row for the skills/ class.
+- **Satisfies →** ● `CLAUDE.md` Ambiguity Handling (unknown weights are asked about, never invented). ● `skills/README.md` registry (skills/ class).
 - **Established by ↑** ● `skills/README.md` (this skill's index entry). ● `CLAUDE.md` Source Layout (folder-with-`SKILL.md` convention).
 - **Gated by ←** ● The harness's Read / Glob / Grep / WebSearch surface for gathering evidence. ● User-confirmed options, dealbreakers, and weights before scoring starts.
 - **Cross-bound with ↔** ↔ `rules/interactive-questions.md` (the channel for weight and dealbreaker questions). ↔ `rules/host-discovery.md` (host facts are discovered, never assumed). ↔ `skills/multi-source-research/SKILL.md` (deeper evidence gathering when a score needs it).

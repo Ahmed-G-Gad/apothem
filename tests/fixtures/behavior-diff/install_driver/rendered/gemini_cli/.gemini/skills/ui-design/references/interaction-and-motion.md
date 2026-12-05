@@ -4,6 +4,22 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. All scopes; component scope loads this file on its own (see [surface classes](surface-classes.md)). It covers control states, forms, overlays, feedback, and motion. Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `mot-00.<section>`. Color values for states come from [color and surfaces](color-and-surfaces.md). State copy follows [copy and honesty](copy-and-honesty.md).
 
+## Contents
+
+- [1. States per control](#1-states-per-control)
+- [2. Focus ring](#2-focus-ring)
+- [3. Hit area](#3-hit-area)
+- [4. Buttons and hierarchy](#4-buttons-and-hierarchy)
+- [5. Fields](#5-fields)
+- [6. Form behavior](#6-form-behavior)
+- [7. Native-first controls](#7-native-first-controls)
+- [8. Page-level access](#8-page-level-access)
+- [9. Overlays](#9-overlays)
+- [10. Undo, loading, and empty](#10-undo-loading-and-empty)
+- [11. Microinteractions](#11-microinteractions)
+- [12. Feedback honesty](#12-feedback-honesty)
+- [13. Motion](#13-motion)
+
 ## 1. States per control
 
 Which states a control, a link, a field, or a data region needs is set only in the `lay-02` row of the [rule catalog](rule-catalog.md). This section gives the look of each state that row asks for. A missing state leaves the component unfinished (`lay-02`). Generated interfaces style the default state and skip the rest, so check the others first. Text inputs, textareas, selects, and comboboxes take the field recipes in section 5 instead.

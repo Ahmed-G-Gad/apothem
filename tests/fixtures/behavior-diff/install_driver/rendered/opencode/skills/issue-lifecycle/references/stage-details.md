@@ -4,6 +4,22 @@
 
 Supporting detail for `SKILL.md`. Read the section for the stage being run; the last five sections serve `publish` and the reporter request.
 
+## Contents
+
+- [Issue draft layout](#issue-draft-layout)
+- [Duplicate search](#duplicate-search)
+- [Sizing signals](#sizing-signals)
+- [Repro checkpoint](#repro-checkpoint)
+- [Ownership evidence](#ownership-evidence)
+- [Option table](#option-table)
+- [Fix branch and references](#fix-branch-and-references)
+- [Reporter request](#reporter-request)
+- [Publish pre-flight](#publish-pre-flight)
+- [Pull request title and body](#pull-request-title-and-body)
+- [Closing-keyword scan](#closing-keyword-scan)
+- [Shell-safe text](#shell-safe-text)
+- [Publish gates](#publish-gates)
+
 ## Issue draft layout
 
 Use the repository's own template when one fits. When none exists, use this order:

@@ -128,7 +128,7 @@ Route the question through the structured-inquiry channel with the three-segment
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every issue draft, sizing note, repro checkpoint, fix branch, reporter request draft, and publish plan the stages emit.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row for the skills/ class. ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
+- **Satisfies →** ● `skills/README.md` registry (skills/ class). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Established by ↑** ● `skills/README.md` (this skill's index entry). ● `rules/operational-mandates.md` (CM-8, root cause over symptom).
 - **Gated by ←** ● The operator's approval before any issue is filed or any branch leaves the machine. ● The observed failing run that stage 3 requires. ● The operator's separate confirmation of each external step in stage 5.
 - **Cross-bound with ↔** ↔ `skills/dev-toolkit/SKILL.md` (debugging and test-first mechanics). ↔ `skills/dependency-upgrade/SKILL.md` (the version-change option). ↔ `rules/host-discovery.md` (tracker, branches, and test runner discovered). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `rules/production-ready-prs.md` (the fix change-set).

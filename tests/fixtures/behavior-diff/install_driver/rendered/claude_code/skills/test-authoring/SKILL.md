@@ -81,7 +81,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every behavior-first test file authored at the host's ratified test location. ● The AAA-shaped assertion discipline at every emitted test. ● The coverage-map summary that surfaces residual gaps for operator triage.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "test-authoring" (skills/ class). ● The behavior-first test-authoring mission with strict Arrange-Act-Assert discipline.
+- **Satisfies →** ● `skills/README.md` registry row "test-authoring" (skills/ class). ● The behavior-first test-authoring mission with strict Arrange-Act-Assert discipline.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `rules/code-craft-python.md` §3 Testing Directives (AAA shape, behavior-descriptive names, one assertion per test). ● `rules/ten-dimension-check-dimensions.md` dimension 10 (examples / tests / docstrings).
 - **Gated by ←** ● The harness's Write / Edit / Read / Glob / Grep / Bash tool surface. ● The presence of a locatable unit under test and a discoverable test framework per `rules/host-discovery.md`.
 - **Cross-bound with ↔** ↔ `rules/code-craft-python.md` (test-craft discipline for Python units). ↔ `rules/host-discovery.md` (framework and layout discovery). ↔ `rules/interactive-questions.md` (structured-inquiry channel for ambiguity and destructive-op floor). ↔ `rules/clean-room-generation.md` §4.2 (test-behavioral derivation). ↔ `skills/ecosystem-audit/SKILL.md` + `skills/plan-suite/SKILL.md` (sibling skills under the same registry section).

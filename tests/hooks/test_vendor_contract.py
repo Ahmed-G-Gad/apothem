@@ -496,6 +496,20 @@ def test_a_handler_error_under_an_envelope_contract_is_an_envelope(
     assert "handler broke" in parsed["hookSpecificOutput"]["additionalContext"]
 
 
+def test_a_stop_handler_error_under_the_claude_contract_never_continues(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Stop's additionalContext continues the conversation; a failure there is
+    # reported to the operator in systemMessage instead.
+    def boom(event: str) -> None:
+        raise RuntimeError("handler broke")
+
+    monkeypatch.setattr(sys, "stdin", io.StringIO("{}"))
+    vc.run_contracted("claude", "Stop", boom)
+    parsed = json.loads(capsys.readouterr().out)
+    assert parsed == {"systemMessage": "Hook execution failure: handler broke"}
+
+
 def test_stdin_is_restored_after_a_contracted_run(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

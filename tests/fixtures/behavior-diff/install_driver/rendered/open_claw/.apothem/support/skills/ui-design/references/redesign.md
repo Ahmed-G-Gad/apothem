@@ -4,6 +4,17 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file covers changing pages that already exist: a redesign, a restyle, a polish pass, an audit, or a fix to a page this skill did not build. A redesign lands as one reviewable diff that keeps everything the page does. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `rds-00`.
 
+## Contents
+
+- [1. Preservation contract](#1-preservation-contract)
+- [2. Depths](#2-depths)
+- [3. Before-record](#3-before-record)
+- [4. Intake and plan](#4-intake-and-plan)
+- [5. Editing existing stylesheets](#5-editing-existing-stylesheets)
+- [6. Regression sweep](#6-regression-sweep)
+- [7. Several pages](#7-several-pages)
+- [8. Pages this skill did not build](#8-pages-this-skill-did-not-build)
+
 ## 1. Preservation contract
 
 These hold at every depth. Two baseline rules grade them: `rds-01` for wiring and `rds-02` for content. Their [rule catalog](rule-catalog.md) rows set each grade and how a loss closes.

@@ -9,6 +9,17 @@ bounded futures, the evidence labels on the numbers the plan rests on, and the
 contingency record that closes each register row. Loads selectively, beside
 `SKILL.md`, so the router's entry-point stays tight.
 
+## Contents
+
+- [Stating the Perturbation](#stating-the-perturbation)
+- [Building the Branch Set](#building-the-branch-set)
+- [Evidence Status of Plan Inputs](#evidence-status-of-plan-inputs)
+- [Likelihood and Confidence](#likelihood-and-confidence)
+- [Specifying a Contingency](#specifying-a-contingency)
+- [Chaining Branches](#chaining-branches)
+- [Where the Record Lands](#where-the-record-lands)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to two existing rigor mandates — R3
 (falsifiability) and R5 (preregistration discipline) — and uses R1 for the
 evidence labels on plan inputs. It introduces no new R-mandate; R1–R10 is a

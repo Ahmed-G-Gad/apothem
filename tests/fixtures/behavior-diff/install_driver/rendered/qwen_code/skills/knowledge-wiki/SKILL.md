@@ -98,7 +98,7 @@ Base location, the focus question, the ID chosen on a title collision, and the c
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every page, focus block, relation line, and log entry written into a knowledge base. ● Every lint, drift, and hub report this skill emits.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row for the skills/ class. ● The research cohort's durable source-and-claim record surface.
+- **Satisfies →** ● `skills/README.md` registry (skills/ class). ● The research cohort's durable source-and-claim record surface.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Read / Glob / Grep surface and its file-edit permission flow. ● A resolvable base, or the user's answer on where to create one.
 - **Cross-bound with ↔** ↔ `rules/authoritative-referencing.md` (a claim cites its source or is marked unverified). ↔ `rules/source-accessibility.md` (unreachable sources become stubs). ↔ `rules/host-discovery.md` (the base is discovered). ↔ `rules/interactive-questions.md` (the inquiry channel). ↔ `skills/source-synthesis/SKILL.md` + `skills/multi-source-research/SKILL.md` (sibling research skills). ↔ `agents/fact-checker.md` (the verification surface for unverified claims).

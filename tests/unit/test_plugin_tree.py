@@ -411,15 +411,39 @@ def test_hooks_json_timeouts_mirror_engine() -> None:
     events = hooks_json["hooks"]
     assert isinstance(events, dict)
 
-    def _timeout(event: str) -> set[int]:
+    def _timeout(event: str) -> set[int | None]:
         groups = events[event]
         assert isinstance(groups, list)
-        return {cmd["timeout"] for group in groups for cmd in group["hooks"]}
+        return {cmd.get("timeout") for group in groups for cmd in group["hooks"]}
 
     assert _timeout("SessionStart") == {30}
     assert _timeout("PreToolUse") == {10}
-    assert _timeout("PostToolUse") == {10}
+    # The async tracker carries no timeout (see the test below).
+    assert _timeout("PostToolUse") == {None}
     assert _timeout("Stop") == {60}
+
+
+def test_hooks_json_async_entries_carry_no_timeout() -> None:
+    """An async command hook omits ``timeout``; every sync hook keeps one.
+
+    Claude Code does not enforce ``timeout`` on a command hook run with
+    ``async: true`` (https://code.claude.com/docs/en/hooks, common fields), so
+    the field would promise a bound that never applies.
+    """
+    hooks_json = build_plugin_hooks_json("lib/apothem")
+    events = hooks_json["hooks"]
+    assert isinstance(events, dict)
+    seen_async = False
+    for groups in events.values():
+        assert isinstance(groups, list)
+        for group in groups:
+            for cmd in group["hooks"]:
+                if cmd.get("async") is True:
+                    seen_async = True
+                    assert "timeout" not in cmd, cmd
+                else:
+                    assert isinstance(cmd.get("timeout"), int), cmd
+    assert seen_async, "expected the async PostToolUse tracker entry"
 
 
 def test_assemble_writes_hooks_json(tmp_path: Path) -> None:

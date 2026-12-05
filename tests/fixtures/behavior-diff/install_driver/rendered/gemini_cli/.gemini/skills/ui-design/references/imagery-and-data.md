@@ -4,6 +4,22 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file covers pictures, product captures, icons, logos, video, and charts: where each one comes from, how large it is, how it is framed, and what it MUST NOT pretend to be. Rule ids and grading live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `img-00.<section>`. What the page needs comes from the material inventory in [page anatomy](page-anatomy.md). The hero visual's size is set in [hero](hero.md).
 
+## Contents
+
+- [1. Where pictures come from](#1-where-pictures-come-from)
+- [2. Capturing the product](#2-capturing-the-product)
+- [3. Framing captures](#3-framing-captures)
+- [4. Rebuilding the product](#4-rebuilding-the-product)
+- [5. Scale, crop, and share](#5-scale-crop-and-share)
+- [6. Text over a photo](#6-text-over-a-photo)
+- [7. Captions, treatment, frame, and credits](#7-captions-treatment-frame-and-credits)
+- [8. Replaceable picture positions](#8-replaceable-picture-positions)
+- [9. Responsive images and loading](#9-responsive-images-and-loading)
+- [10. Banned imagery](#10-banned-imagery)
+- [11. Icons and logos](#11-icons-and-logos)
+- [12. Video and 3D](#12-video-and-3d)
+- [13. Charts](#13-charts)
+
 ## 1. Where pictures come from
 
 Fill each picture position from the highest tier that works. User material wins any position.

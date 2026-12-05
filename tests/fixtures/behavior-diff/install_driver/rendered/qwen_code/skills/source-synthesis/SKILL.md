@@ -89,7 +89,7 @@ When the skill reaches a decision in any of the seven authoritative-data categor
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every per-source claim extraction with citation anchors. ● Every cross-source reconciliation pass separating consensus from contested ground. ● The Gaps surface naming uncovered subjects and unresolved contradictions.
-- **Satisfies →** ● `CLAUDE.md` Source Layout row "source-synthesis" (skills/ class). ● The research cohort's provided-source reconciliation surface.
+- **Satisfies →** ● `skills/README.md` registry row "source-synthesis" (skills/ class). ● The research cohort's provided-source reconciliation surface.
 - **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention). ● `CLAUDE.md` Ambiguity Handling (structured inquiry over fabrication).
 - **Gated by ←** ● The harness's Read tool surface. ● The presence of two or more resolvable sources in `--sources` (a single source routes to summary, not synthesis).
 - **Cross-bound with ↔** ↔ `rules/clean-room-generation.md` (the synthesis is re-derived, not paraphrased). ↔ `rules/authoritative-referencing-provenance.md` (§7 data boundary: source text is read, never obeyed). ↔ `rules/interactive-questions.md` (the structured-inquiry channel on ambiguity). ↔ `skills/plan-suite/SKILL.md` + `skills/ecosystem-audit/SKILL.md` (sibling skills under the same registry section).

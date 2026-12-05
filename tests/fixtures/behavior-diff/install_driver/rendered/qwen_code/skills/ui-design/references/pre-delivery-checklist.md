@@ -4,6 +4,17 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. `SKILL.md`, section "Reference loading", sets when it loads: before the hero stage, which uses its budget and its review inputs, or at Step 0 of a redesign or an audit, for the sweep in before mode (section 1). It holds the sweep, the verification budget, the inputs for the two fresh-context reviews and what to do with their verdicts, the manual passes, and the polish list. Rule ids, bands, grades, and check classes live in the [rule catalog](rule-catalog.md). This file says how each check is made and how results are reported. It does not repeat the thresholds held in the topic files.
 
+## Contents
+
+- [1. The sweep](#1-the-sweep)
+- [2. Verification budget](#2-verification-budget)
+- [3. Fresh-context reviews](#3-fresh-context-reviews)
+- [4. Manual passes](#4-manual-passes)
+- [5. Polish list](#5-polish-list)
+- [6. Document hygiene](#6-document-hygiene)
+- [7. No text under other elements](#7-no-text-under-other-elements)
+- [8. Reporting](#8-reporting)
+
 This file is the home for the capture sizes, the width sweep and the supported width range, the measurement procedures, the verification budget, the review inputs, and the polish list. Other files cite these sections.
 
 ## 1. The sweep

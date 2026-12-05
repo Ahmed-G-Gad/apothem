@@ -11,6 +11,20 @@ suite cross-checks. Section 11, the claim types and recurring appraisal errors,
 also serves the statistical-review and rigor axes of a suite-mode review.
 Loads selectively, beside `SKILL.md`.
 
+## Contents
+
+- [1. Paper type and the checks that apply](#1-paper-type-and-the-checks-that-apply)
+- [2. Reviewer roles](#2-reviewer-roles)
+- [3. Equation and notation checks](#3-equation-and-notation-checks)
+- [4. Ablation checks](#4-ablation-checks)
+- [5. Baseline and comparison checks](#5-baseline-and-comparison-checks)
+- [6. Footnote, caption, and appendix fairness](#6-footnote-caption-and-appendix-fairness)
+- [7. Numeric and figure consistency sweep](#7-numeric-and-figure-consistency-sweep)
+- [8. Reproducibility pointers (no re-run)](#8-reproducibility-pointers-no-re-run)
+- [9. Citation spot-check](#9-citation-spot-check)
+- [10. Recording a check](#10-recording-a-check)
+- [11. Claim types and recurring appraisal errors](#11-claim-types-and-recurring-appraisal-errors)
+
 ## 1. Paper type and the checks that apply
 
 Classify the paper once at intake and record the type in the report header. The

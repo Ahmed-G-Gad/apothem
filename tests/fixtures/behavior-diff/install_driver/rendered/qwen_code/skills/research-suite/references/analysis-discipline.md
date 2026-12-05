@@ -11,6 +11,16 @@ Bayesian plan are handled, how a null is read once the data are in, and the unit
 at which bias is judged. Loads selectively, beside `SKILL.md`, so the router's
 entry-point stays tight.
 
+## Contents
+
+- [Test Selection by Design](#test-selection-by-design)
+- [Unit of Analysis and Dependence](#unit-of-analysis-and-dependence)
+- [Missing Data](#missing-data)
+- [Reading a Null After the Data Are In](#reading-a-null-after-the-data-are-in)
+- [Bayesian Plans](#bayesian-plans)
+- [Result-Level Bias Appraisal](#result-level-bias-appraisal)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to existing rigor mandates: it
 operationalizes **R7 — Statistical rigor**, with the fallback and missing-data
 rules serving **R5 — Preregistration discipline** and the dependence rule

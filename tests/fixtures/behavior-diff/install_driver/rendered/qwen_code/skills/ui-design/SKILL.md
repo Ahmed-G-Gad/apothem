@@ -196,7 +196,7 @@ Brand identity, target audience, supported devices, framework, and accessibility
 ## Bindings (§0.j five-direction)
 
 - **Drives →** ● Every interface this skill builds or audits. ● The records, log entries, and `DESIGN.md` files later work reads.
-- **Satisfies →** ● `CLAUDE.md` Source Layout, skills/ row. ● The lists in `rules/code-craft-ui.md`.
+- **Satisfies →** ● `skills/README.md` registry. ● The lists in `rules/code-craft-ui.md`.
 - **Established by ↑** ● `CLAUDE.md` Ambiguity Handling. ● `skills/README.md`.
 - **Gated by ←** ● A statable brief. ● The host's read, search, fetch, and subagent tools.
 - **Cross-bound with ↔** `rules/code-craft-ui.md` (baseline), `rules/host-discovery.md`, `rules/interactive-questions.md`, `agents/design-critic.md` (reviewer), and every file in the Reference loading table.

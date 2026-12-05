@@ -4,6 +4,16 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. `SKILL.md`, section "Reference loading", sets when it loads: shape and direction choices read the build log, and the before-record of an audit holds a check-only record (section 2). A build leaves two written traces: a record at the top of the stylesheet, and an entry in the project's build log. Later sessions, linters, and reviewers read these instead of rebuilding past decisions from memory. Both survive context compaction; memory does not.
 
+## Contents
+
+- [1. The stylesheet record](#1-the-stylesheet-record)
+- [2. Check-only record](#2-check-only-record)
+- [3. Self-critique](#3-self-critique)
+- [4. Decision summary](#4-decision-summary)
+- [5. Build log](#5-build-log)
+- [6. Handoff material request](#6-handoff-material-request)
+- [7. Honesty rules](#7-honesty-rules)
+
 This file holds procedure and record format only, so it has no file code in the [rule catalog](rule-catalog.md). Its MUSTs are procedure MUSTs. A rule id it cites grades as the catalog row says. This file is the home for the record and log formats, the record's position in the stylesheet, and the self-critique scale.
 
 ## 1. The stylesheet record

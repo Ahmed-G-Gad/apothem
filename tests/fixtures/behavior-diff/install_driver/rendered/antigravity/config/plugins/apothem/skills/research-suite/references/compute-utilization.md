@@ -8,6 +8,14 @@ trials under — the unified budget, the tuning-split discipline, the execution
 plan, and the reproducibility floor. Loads selectively, beside `SKILL.md`, so
 the router's entry-point stays tight.
 
+## Contents
+
+- [Unified Budget Parity](#unified-budget-parity)
+- [Automated Configuration on Disjoint Splits](#automated-configuration-on-disjoint-splits)
+- [Execution Plan](#execution-plan)
+- [Reproducibility Floor](#reproducibility-floor)
+- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+
 This surface adds operational detail to an existing rigor mandate; it
 operationalizes **R2 (reproducibility)** and introduces no new R-mandate —
 R1–R10 is a closed set of ten. Where a comparison spends compute unevenly

@@ -4,6 +4,14 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file holds three templates and the token rules. `DESIGN.md` is the optional locked system. The token sheet and the base sheet are the two stylesheets every build writes by hand; no scaffold command exists. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `tok-00`.
 
+## Contents
+
+- [1. DESIGN.md, the locked system](#1-designmd-the-locked-system)
+- [2. Token sheet](#2-token-sheet)
+- [3. Base sheet](#3-base-sheet)
+- [4. Framework mapping](#4-framework-mapping)
+- [5. Token JSON export](#5-token-json-export)
+
 ## 1. DESIGN.md, the locked system
 
 `DESIGN.md` is optional. It freezes a design system so later pages, and other projects, reuse it instead of choosing again. A normal single-page build does not write it.

@@ -4,6 +4,13 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. A page shape is a complete set of structural decisions for a page. The entries below name finished structures; they are not options to pick from. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `shp-00`.
 
+## Contents
+
+- [1. The six-axis fingerprint](#1-the-six-axis-fingerprint)
+- [2. The shapes](#2-the-shapes)
+- [3. Selecting a shape](#3-selecting-a-shape)
+- [4. Opening-line specificity](#4-opening-line-specificity)
+
 Name a shape by the steps in section 3; coin a kebab-case name when none matches.
 
 - You MUST NOT start a build by picking from this list. Starting from the menu pulls every brief toward the same few shapes.

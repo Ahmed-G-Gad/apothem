@@ -8,6 +8,14 @@ apply. It holds six generic venue profiles, the rule that turns axis verdicts
 into an overall verdict, and the tables that map that verdict onto a
 recommendation scale. Loads selectively, beside `SKILL.md`.
 
+## Contents
+
+- [What a profile is](#what-a-profile-is)
+- [The six profiles](#the-six-profiles)
+- [From axis verdicts to the overall verdict](#from-axis-verdicts-to-the-overall-verdict)
+- [Recommendation scales](#recommendation-scales)
+- [Standing limits](#standing-limits)
+
 ## What a profile is
 
 A profile is a starting stance for one *shape* of venue. Apothem authored the

@@ -4,6 +4,16 @@
 
 Reference for the [`ui-design`](../SKILL.md) skill. Every build is classified on two axes before shaping begins. **Scope** says how much is being built: a component, a page, or an app screen. **Genre** says what register a page speaks in: editorial, product-minimal, atmospheric, or playful. Scope picks the rule set. Genre picks the defaults inside it. Every build writes both into the `scope:` and `genre:` fields of its build record (see [build-record.md](build-record.md)). When a `DESIGN.md` exists, it carries them too (see [design-md-template.md](design-md-template.md)).
 
+## Contents
+
+- [Reading older DESIGN.md files](#reading-older-designmd-files)
+- [Scope detection](#scope-detection)
+- [Component scope](#component-scope)
+- [App scope](#app-scope)
+- [Genre routing](#genre-routing)
+- [Genre registers](#genre-registers)
+- [Dials](#dials)
+
 ## Reading older DESIGN.md files
 
 Earlier files name one of four classes. Read them through this map; do not rewrite them unless the user asks.
