@@ -218,6 +218,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- **The ui-design skill grades bounce in UI state under one rule.** The
+  motion reference's "UI state never bounces or overshoots" sentence now cites
+  `scl-00.genre-registers`, the rule the hero reference already uses for
+  bounce. A playful direction's spring waiver can now close it, where before
+  it graded as an open polish item.
+
 - **The pull-request fuzz check no longer runs into its time limit.** Before
   fuzzing, ClusterFuzzLite looked for a coverage report to skip the fuzz
   targets a change cannot reach. The project saves no such report, so the
