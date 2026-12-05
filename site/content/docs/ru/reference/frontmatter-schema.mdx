@@ -2,7 +2,7 @@
 title: "Схема фронтматтера"
 description: "Справочное руководство по структуре блока YAML-фронтматтера, обязательным ключам по классам и правилам их применения валидаторами для всех классов артефактов."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | `CLAUDE.md` (корневая конфигурация) | `name`, `version`, `updated`, `description`, `scope`, `portability` |
 | Правила (`src/apothem/rules/*.md`) | `name`, `description`, `pathFilter`, `alwaysApply` |
 | Команды (`src/apothem/commands/*.md`) | `name`, `version`, `updated`, `description`, `argument-hint`, `disable-model-invocation`, `portability`, `allowed-tools` |
-| Помощники, они же делегированные исполнители (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (необязательный: помощник, который его опускает, наследует все инструменты; чтобы дать помощнику, перечисляющему `tools`, MCP-сервер, укажите этот сервер в ключе профиля `agent_mcp_servers`), `disallowedTools`, `maxTurns`, `effort` |
+| Помощники, они же делегированные исполнители (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (необязательный: помощник, который его опускает, наследует все инструменты; чтобы дать помощнику, перечисляющему `tools`, MCP-сервер, укажите этот сервер в ключе профиля `agent_mcp_servers`), `disallowedTools`, `maxTurns`; `effort` необязателен, и ни один поставляемый помощник его не задаёт, поэтому каждый помощник использует уровень effort сессии |
 | Навыки (`src/apothem/skills/*/SKILL.md`) | `name`, `version`, `updated`, `description`, `archetype`, `userInvocable`, `disable-model-invocation`, `allowed-tools`; установка для Claude Code и плагин, а также общие папки навыков уровня пользователя, переименовывают `userInvocable` в `user-invocable`, а схема требует, чтобы каждый навык нёс ровно одно из двух написаний, но не оба сразу; установка `Qwen Code` записывает `allowed-tools` как список `allowedTools` — ключ и форму, которые читает `Qwen Code` |
 | Output-стили (`src/apothem/output-styles/*.md`) | `name`, `description`; каждый поставляемый стиль также задаёт `keep-coding-instructions: true`, чтобы Claude Code сохранял свои инструкции по программной инженерии |
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. Валидаторы
 
-`scripts/dev/validate_ecosystem.py` обходит дерево артефактов, применяет приведённые выше наборы обязательных ключей и сообщает `[FAIL]` для любого артефакта, в котором отсутствует обязательное поле. Проверка `frontmatter-grep` при каждой записи, расположенная в `src/apothem/conformity/frontmatter_grep.py`, обеспечивает ту же форму на границах хука PreToolUse для Write/Edit.
+Перечисленные выше JSON Schema по классам определяют ключи каждого класса. Некоторые из них требуют меньше ключей, чем перечислено в таблице: схема помощников требует только `name` и `description`. `scripts/dev/validate_ecosystem.py` проверяет ключи `CLAUDE.md`. Проверка `frontmatter-grep` в `src/apothem/conformity/frontmatter_grep.py` выполняется в шлюзе соответствия и проверяет меньший набор: `name` и `description` у правил, помощников, навыков, команд и output-стилей, `alwaysApply` у правил и `description` у сообщений хуков.

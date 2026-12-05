@@ -2,7 +2,7 @@
 title: "多表面工具约定"
 description: "关于多表面工具配置及其在聊天、IDE 补全和 PR 评审运行时之间一致性的规范性权威参考。"
 machineTranslated: true
-sourceHash: "7ae40cdfd63ce888"
+sourceHash: "c7b3c290573c93ef"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -109,7 +109,7 @@ IDE 内指令文件**不是** `AGENTS.md` 或 `CLAUDE.md` 的逐字副本。`AGE
 三个校验器共同实现该一致性契约：
 
 ```text
-- in-IDE-instructions-presence    (src/apothem/conformity/copilot_instructions_presence_grep.py)
+- copilot-instructions-presence   (src/apothem/conformity/copilot_instructions_presence_grep.py)
 - multi-surface-coherence         (src/apothem/conformity/multi_surface_coherence_grep.py)
 - license-author-consistency      (src/apothem/conformity/license_author_consistency_grep.py)
 ```

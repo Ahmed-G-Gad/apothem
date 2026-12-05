@@ -227,6 +227,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- **The docs match the code again.** About a hundred statements in the README,
+  the docs site, the folder READMEs, the root files and the GitHub templates had
+  fallen behind the code, and each now says what the code does. Among them:
+  `quickstart` previews its writes only with `--harness all`; the installers
+  take a fourth flag, `--allow-downgrade`; a Claude Code marketplace is removed
+  by its name, `apothem`; and the editor extension is checked with the
+  editor's own harness name, not `claude-code`. The changed pages are updated
+  in every language.
+
 - **The ui-design skill grades bounce in UI state under one rule.** The
   motion reference's "UI state never bounces or overshoots" sentence now cites
   `scl-00.genre-registers`, the rule the hero reference already uses for

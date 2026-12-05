@@ -15,7 +15,7 @@ Plan-suite and ledger templates — the canonical starting shapes the planning p
 
 | Template | Purpose |
 |----------|---------|
-| [`agents-md-template.md`](agents-md-template.md) | Folder-parameterizable starting shape for a per-folder `AGENTS.md` companion per `../rules/agents-md-convention.md`. Copied into a meaningful folder beside its `README.md`; orients an agent to the folder's purpose, artifacts, conventions, and safe-operation guidance. |
+| [`agents-md-template.md`](agents-md-template.md) | Starting shape for the agent section of a folder's `README.md`, as set out in `../rules/agents-md-convention.md`. In rare cases it becomes a standalone `<folder>/AGENTS.md`. It tells an agent the folder's purpose, artifacts, conventions, and safe-operation guidance. |
 
 ## `/plan-spec` discipline ledgers
 

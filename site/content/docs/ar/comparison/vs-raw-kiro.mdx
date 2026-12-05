@@ -2,7 +2,7 @@
 title: "\u200FApothem مقابل تهيئة Kiro اليدوية"
 description: "صيانة ملفّات توجيه Kiro ضمن \u2066.kiro/steering/\u2069 يدويًّا، مقابل تصييرها من الملف التعريفي المشترك لـ Apothem."
 machineTranslated: true
-sourceHash: "58351c9a748f4d91"
+sourceHash: "5db0b15000bb5f73"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,8 +28,9 @@ sourceHash: "58351c9a748f4d91"
 مخصّص يحمل بيانات أمامية <bdi>`inclusion: always`</bdi>، ولا يمسّ ملفّات الأساس التي
 كتبها مشغّل <bdi>Kiro</bdi>. ويكتب أيضًا مساعِدات <bdi>Apothem</bdi> الأربعة عشر بوصفها وكلاء
 مخصّصين لـ <bdi>Kiro</bdi> في <bdi>`<project>/.kiro/agents/`</bdi>، لكلٍّ من <bdi>Kiro IDE 1.0</bdi>
-و<bdi>Kiro CLI V3</bdi>. ويوثّق <bdi>Kiro</bdi> خطّافات الوكلاء، ولا يكتبها المحوِّل، لذا
-يسكن مقصد المتراس في نصّ القواعد بدلًا من نقطة اعتراض لاستدعاء الأداة. وكلّ تغيير في
+و<bdi>Kiro CLI V3</bdi>. ويكتب أيضًا <bdi>`.kiro/hooks/apothem.json`</bdi> بخطّافين: أحدهما يعمل عند
+بدء الجلسة، والآخر يستعيد حالة العمل بعد أن يضغط <bdi>Kiro</bdi> المحادثة. ولا يضيف
+أيّ خطّاف على استدعاءات الأدوات، لذا يسكن مقصد المتراس في نصّ القواعد بدلًا من نقطة اعتراض لاستدعاء الأداة. وكلّ تغيير في
 القواعد المشتركة يعيد تصيير الملفّ عند <bdi>`apothem update`</bdi> التالي.
 
 ## مسار الترحيل

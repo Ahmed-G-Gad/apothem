@@ -2,7 +2,7 @@
 title: "हार्नेस अडैप्टर लिखना"
 description: "नया Apothem हार्नेस अडैप्टर शुरू से लिखने के लिए चरण-दर-चरण गाइड।"
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem तृतीय-पक्ष अडैप्टरों की खोज नहीं करता। पहले Apothem चेकआउट में अडैप्टर को `src/apothem/lib/harness_registry.py` की स्थिर रजिस्ट्री में जोड़ें। तब तक `apothem install --harness my-harness` उस आईडी को अस्वीकार करता है।
+Apothem तृतीय-पक्ष अडैप्टरों की खोज नहीं करता। पहले Apothem चेकआउट में अडैप्टर को `src/apothem/lib/harness_registry_data.py` की `HARNESS_REGISTRY` टपल में जोड़ें। उसी फ़ाइल में `SUPPORTED_HARNESS_COUNT` को एक से बढ़ाएँ। तब तक `apothem install --harness my-harness` उस आईडी को अस्वीकार करता है।
 
 ## चरण 3: इंस्टॉल करें और परीक्षण करें
 

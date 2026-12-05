@@ -2,7 +2,7 @@
 title: "migrate-workspace"
 description: "Referência da CLI para o comando apothem migrate-workspace."
 machineTranslated: true
-sourceHash: "815adead2049cfc3"
+sourceHash: "5c4ab077cf1c93ba"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,7 +27,10 @@ Os armazenamentos de memória, de contextos e de aprendizado por harness são
 mesclados por união no armazenamento compartilhado, por id; os sinais de
 aprendizado são concatenados e deduplicados; um registro em conflito (mesmo id,
 corpo diferente) é ignorado, nunca sobrescrito. Uma árvore `.plans/` legada é
-movida para `.apothem/plans/`. Cada origem consumida recebe backup primeiro. A
+movida para `.apothem/plans/` quando essa pasta não existe ou está vazia.
+Quando `.apothem/plans/` já tem conteúdo, `.plans/` fica onde está, e a
+execução adiciona uma nota (também nas `notes` do JSON) indicando a pasta a
+mesclar manualmente. Cada origem consumida recebe backup primeiro. A
 migração é idempotente — executá-la novamente sobre uma árvore já migrada não
 tem efeito.
 
@@ -38,7 +41,7 @@ tem efeito.
 | `--project PATH` | Pasta cujo layout legado é migrado. Sem ela, o diretório de trabalho atual é usado. |
 | `--dry-run` | Detecta o layout legado e relata o que seria migrado, sem gravar. |
 | `--quiet`, `-q` | Suprime a saída informativa; apenas erros são emitidos. |
-| `--verbose`, `-v` | Emite saída de diagnóstico adicional. |
+| `--verbose`, `-v` | Aceito por consistência com os outros comandos; este comando não imprime nenhuma saída adicional. |
 | `--format plain\|json` | Formato de saída (padrão: `plain`). |
 | `--json` | Abreviação de `--format json`. |
 | `--no-color` | Desativa os códigos de cor ANSI na saída. |

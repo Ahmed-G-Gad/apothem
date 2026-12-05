@@ -2,7 +2,7 @@
 title: "Пользовательское правило"
 description: "Создание пользовательского постоянного правила для вашего проекта."
 machineTranslated: true
-sourceHash: "69efcab14f844e72"
+sourceHash: "b10860a1d73b6100"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -54,9 +54,9 @@ python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatte
 }
 ```
 
-## Распространите на окружения
+## Применение в других окружениях
 
-Запустите команду обновления по одному разу для каждого установленного окружения:
+Claude Code читает файл прямо из `~/.claude/rules/`. `apothem update` не копирует его в другие окружения, потому что копирует только правила, которые поставляются с Apothem. Чтобы применить то же правило везде, добавьте его однострочную версию в список `rules:` в `~/.config/apothem/profile.yaml`. Затем запустите команду обновления по одному разу для каждого установленного окружения:
 
 ```bash
 apothem update --harness claude-code

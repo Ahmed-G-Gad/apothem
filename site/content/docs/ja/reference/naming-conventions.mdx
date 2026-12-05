@@ -2,7 +2,7 @@
 title: "命名規則"
 description: "kebab-case のファイル名、frontmatter キーの形式、タイプ接頭辞付きのブランチ命名、および順序付き成果物シーケンスの数字接頭辞のセマンティクスを規定します。"
 machineTranslated: true
-sourceHash: "7818aa30c9a5c364"
+sourceHash: "d74d3a4b6c70f986"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. バリデーター
 
-`src/apothem/conformity/naming_grep.py` の naming-grep が機械的な強制実行表面です。CI は `make validate` を介してこれを呼び出します。
+`src/apothem/conformity/naming_grep.py` の naming-grep が機械的な強制実行表面です。CI は他のバリデーターとともに `python -m apothem.conformity.gate --all . --strict` でこれを実行します。ローカルでは `make validate` が同じチェックを実行します。

@@ -2,7 +2,7 @@
 title: "Comandos"
 description: "Definições de comandos de barra que implementam o pipeline da suíte de planejamento, além de auditorias de código, arquitetura, segurança, dependências e revisão de documentação."
 machineTranslated: true
-sourceHash: "fee2a74aa199f41c"
+sourceHash: "049cab1b893e2b7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -64,8 +64,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-A verificação `frontmatter-cohort` do validador (ramo Command) confere o
-contrato em cada arquivo de comando. `allowed-tools` lista as ferramentas que um
+O conformity gate confere o contrato em cada arquivo de comando.
+`frontmatter-grep` confere se `name` e `description` estão presentes, e
+`frontmatter-value-grep` confere cada valor com `command.schema.json`. `allowed-tools` lista as ferramentas que um
 harness pode executar sem perguntar enquanto o comando está ativo, por isso ele
 permanece somente leitura por padrão: uma ferramenta com efeitos colaterais
 (Bash, PowerShell, Write, Edit, NotebookEdit, WebFetch) aparece somente como uma

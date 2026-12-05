@@ -2,7 +2,7 @@
 title: "settings.json-Dokumentation"
 description: "Konfigurieren Sie die Hook-Ausführung von Claude Code, Berechtigungen, Ereignisse, Timeouts, die Python-Laufzeit, Validierung und die geschichtete Einstellungspräzedenz für das Apothem-Ökosystem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -49,9 +49,14 @@ einen Hook geladen wird.
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+Die obige `deny`-Liste ist gekürzt. Die Vorlage verbietet außerdem das Lesen von Cache-,
+Build- und Abhängigkeitsordnern, `rm -rf` auf dem Stamm- oder Home-Ordner, `exec` und
+erzwungene Pushes (einschließlich `--force-with-lease`) aus Bash und PowerShell.
 
 Werkzeuge, die nicht in `allow` stehen, erfordern eine explizite Genehmigung pro Aufruf oder eine Berechtigung auf Arbeitsbereichsebene.
 Nur-Lese-Werkzeuge sind vorab genehmigt; Schreiboperationen (`Write`, `Edit`, `NotebookEdit`,
@@ -65,9 +70,9 @@ Nur-Lese-Werkzeuge sind vorab genehmigt; Schreiboperationen (`Write`, `Edit`, `N
 | Ereignis | Auslöser | Timeout | Zweck | Mandat |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | Neue Claude-Code-Sitzung | 30 Sekunden | Kontext initialisieren, Speicher lesen, Planzustand prüfen | CM-14 |
-| **PreToolUse** | Vor Write/Edit/NotebookEdit/Bash | 10 Sekunden | CM-7-Konformität und Frontmatter validieren | CM-7, CM-22 |
+| **PreToolUse** | Vor Write, Edit, NotebookEdit, Bash, PowerShell und AskUserQuestion | 10 Sekunden | Prüfungen auf Planbegriffe, Frontmatter, Header, Ablageort der Pläne, Abhängigkeiten und Evals; Konformitäts-Gate bei Write und Edit; Prüfung der Markierung `(Recommended)` bei Fragen | CM-7, CM-22 |
 | **PostToolUse** | Nach jedem Tool-Aufruf (Matcher `*`) | 10 Sekunden | Hinweis zur proaktiven Kompaktierung | Kontextverwaltung (proaktive Kompaktierung) |
-| **Stop** | Sitzungsende | 60 Sekunden | Externalisierung am Sitzungsende | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | Am Ende jeder Runde | 60 Sekunden | Erinnerung am Sitzungsende, aus, solange `APOTHEM_SESSION_END_ENABLED` nicht gesetzt ist | CM-14/CM-22/CM-24/CM-26 |
 
 Diese Vorlage registriert vier Ereignisse. Sie registriert weder `PreCompact` noch `PostCompact`; die Vorlagen für Codex und Qwen Code tun dies, und die [Hook-Referenz](/docs/reference/hooks) listet sie je Harness auf.
 
@@ -128,10 +133,10 @@ installieren Sie ein echtes CPython 3.10+ und stellen Sie sicher, dass es im PAT
 
 ### Jedes Write/Edit wird blockiert
 
-`PreToolUse` markiert planinterne Begriffe in Inhalten, die außerhalb der harness-Installationswurzel geschrieben werden (`~/.claude/` für den Claude Code Adapter).
-Überprüfen Sie den Inhalt auf CM-7-Verstöße (siehe
-`src/apothem/rules/persistent-conventions-vigilance.md`). Nur Domänensprache für
-Codebasis-Artefakte.
+Die Hooks geben nur Hinweise. Ein Schreibvorgang wird nur blockiert, wenn `APOTHEM_CONFORMITY_STRICT`
+in der Umgebung, in der die Hooks laufen, auf `1`, `true`, `yes` oder `on` gesetzt ist. Dann
+blockiert das Konformitäts-Gate einen Schreibvorgang mit einem Befund. Beheben Sie den Befund, den das Gate
+nennt, oder entfernen Sie die Variable, um wieder nur Berichte zu erhalten.
 
 ### settings.json wird nicht geladen
 

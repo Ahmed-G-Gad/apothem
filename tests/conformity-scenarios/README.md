@@ -38,7 +38,7 @@ CI invokes the driver in strict mode with JSON output:
 python tests/conformity-scenarios/verify.py --strict --json
 ```
 
-`--strict` fails the run on any fixture whose recorded verdict matrix diverges from `expected-behavior.md`; `--json` emits a machine-readable result for the workflow runner. The driver is also exercised by the suite via `python -m pytest`.
+`--strict` fails the run on any fixture whose recorded verdict matrix diverges from `expected-behavior.md`; `--json` emits a machine-readable result for the workflow runner. The default `pytest` run does not collect this folder; run the driver directly with the command above.
 
 ## Conventions
 

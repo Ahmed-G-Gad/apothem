@@ -2,7 +2,7 @@
 title: "settings.json ドキュメント"
 description: "Apothem エコシステム向けに、Claude Code のフック実行・権限・イベント・タイムアウト・Python ランタイム・検証・レイヤー化された設定の優先順位を構成します。"
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -48,9 +48,14 @@ sourceHash: "a7175abd0e0c77ac"
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+上の `deny` リストは一部を省略しています。テンプレートは、キャッシュ、ビルド、依存関係のフォルダーの読み取り、
+ルートまたはホームフォルダーに対する `rm -rf`、`exec`、そして Bash と PowerShell からの
+強制プッシュ（`--force-with-lease` を含む）も拒否します。
 
 `allow` にないツールは、呼び出しごとの明示的な承認、またはワークスペースレベルの権限を必要とします。
 読み取り専用ツールは事前承認されています。書き込み操作（`Write`、`Edit`、`NotebookEdit`、
@@ -64,9 +69,9 @@ sourceHash: "a7175abd0e0c77ac"
 | イベント | トリガー | タイムアウト | 目的 | マンデート |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | 新しい Claude Code セッション | 30 秒 | コンテキストの初期化、メモリの読み取り、プラン状態の確認 | CM-14 |
-| **PreToolUse** | Write/Edit/NotebookEdit/Bash の前 | 10 秒 | CM-7 準拠とフロントマターの検証 | CM-7、CM-22 |
+| **PreToolUse** | Write、Edit、NotebookEdit、Bash、PowerShell、AskUserQuestion の前 | 10 秒 | プラン用語、フロントマター、ヘッダー、プランの配置場所、依存関係、eval の検査。Write と Edit ではコンフォーミティゲート。質問では `(Recommended)` マーカーの検査 | CM-7、CM-22 |
 | **PostToolUse** | すべてのツール呼び出しの後（マッチャー `*`） | 10 秒 | プロアクティブなコンテキスト圧縮の助言 | コンテキスト管理（プロアクティブなコンテキスト圧縮） |
-| **Stop** | セッション終了 | 60 秒 | セッション終了時の外部化 | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | 各ターンの終了時 | 60 秒 | セッション終了時のリマインダー。`APOTHEM_SESSION_END_ENABLED` が設定されていない限りオフ | CM-14/CM-22/CM-24/CM-26 |
 
 このテンプレートは 4 つのイベントを登録します。`PreCompact` と `PostCompact` は登録しません。Codex と Qwen Code のテンプレートはこれらを登録し、[フックリファレンス](/docs/reference/hooks) では、これらをハーネスごとに一覧しています。
 
@@ -127,10 +132,10 @@ python src/apothem/hooks/dispatch.py --event-name SessionStart
 
 ### すべての Write/Edit がブロックされる
 
-`PreToolUse` が、ハーネスのインストールルート（Claude Code アダプターでは `~/.claude/`）の外に書き込まれる内容の中のプラン内部用語をフラグしています。
-内容に CM-7 違反がないか確認してください（
-`src/apothem/rules/persistent-conventions-vigilance.md` を参照）。コードベース成果物には
-ドメイン言語のみを使用します。
+フックは助言するだけです。書き込みがブロックされるのは、フックを実行する環境で `APOTHEM_CONFORMITY_STRICT`
+が `1`、`true`、`yes`、`on` のいずれかに設定されている場合だけです。その場合、
+コンフォーミティゲートは検出事項のある書き込みをブロックします。ゲートが示す検出事項を修正するか、
+報告のみに戻すには変数を解除してください。
 
 ### settings.json が読み込まれない
 

@@ -266,6 +266,7 @@ by `tests/integration/test_native_hook_files_roundtrip.py`,
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Tool calls per advisory window, used only when the context size cannot be measured |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Tool-output bytes per advisory window, used only when the context size cannot be measured |
 | `APOTHEM_HOOK_STATE_DIR` | see below | Directory for per-session hook state |
+| `APOTHEM_CONFORMITY_STRICT` | unset | `1`, `true`, `yes` or `on` makes the AskUserQuestion guard deny a malformed question instead of advising, and makes the engine install's conformity-gate hook block a write with a finding |
 
 The compaction advisory measures the context from the newest usage record in
 the session transcript (input plus cached tokens), so it reflects what the model

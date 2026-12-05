@@ -2,7 +2,7 @@
 title: "डायरेक्टरी पदानुक्रम वृक्ष"
 description: "Apothem स्रोत वृक्ष संरचना का दृश्य मानचित्र जो एकोसिस्टम-कॉन्फ़िग आर्टिफ़ैक्ट, रनटाइम स्तर, और नियमों, कमांड, स्किल, प्रत्यायोजित वर्कर, हुक तथा सहायक फ़ाइलों की स्थिति दिखाता है।"
 machineTranslated: true
-sourceHash: "431f3f29c7bbf614"
+sourceHash: "7d06d2d56aee5f3a"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ graph TD
     ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
     ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
     ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.{ps1,sh}<br/>find-python.{ps1,sh}<br/>resolve_root.py"]
+    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
     HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
     HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
     ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]

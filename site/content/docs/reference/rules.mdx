@@ -32,10 +32,10 @@ alwaysApply: <true | false>
 
 On an always-on rule `pathFilter` is the empty string (`""`) and `alwaysApply`
 is `true`; on a path-filtered rule `pathFilter` carries the glob list and
-`alwaysApply` is `false`. The machine-readable contract is
+`alwaysApply` is `false`. The
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`); the validator's
-`frontmatter-cohort` check verifies it on every rule file.
+check requires `name`, `description` and `alwaysApply` on every rule. It
+allows `pathFilter` but does not require it.
 
 `pathFilter` and `alwaysApply` are harness-neutral. Each adapter translates
 them where its harness has a native scoping field. Claude Code reads only

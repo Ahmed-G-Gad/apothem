@@ -2,7 +2,7 @@
 title: "ハーネスアダプターの作成"
 description: "新しい Apothem ハーネスアダプターをゼロから作成するためのステップバイステップガイド。"
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem はサードパーティ製のアダプターを検出しません。まず Apothem のチェックアウトで、`src/apothem/lib/harness_registry.py` の静的レジストリにアダプターを追加してください。それまでは、`apothem install --harness my-harness` が ID を拒否します。
+Apothem はサードパーティ製のアダプターを検出しません。まず Apothem のチェックアウトで、`src/apothem/lib/harness_registry_data.py` の `HARNESS_REGISTRY` タプルにアダプターを追加してください。同じファイルの `SUPPORTED_HARNESS_COUNT` も 1 増やしてください。それまでは、`apothem install --harness my-harness` が ID を拒否します。
 
 ## ステップ 3：インストールしてテストする
 

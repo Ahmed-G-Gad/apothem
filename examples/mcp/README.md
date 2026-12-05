@@ -15,7 +15,7 @@
 
 ## Populating a Local Config
 
-1. Copy `example-server.json` to a sibling `*.local.json` (e.g., `mcp/my-server.local.json`). The `.local.json` suffix matches the gitignore pattern `*.local.json` so the file never lands in version control.
+1. Copy `example-server.json` to a file outside this repository, or to a name that your own `.gitignore` excludes. This repository's `.gitignore` ignores `settings.local.json` but no other `*.local.json` file. A copy such as `examples/mcp/my-server.local.json` is not ignored, so git can commit it along with any tokens in it.
 2. Edit the local copy to fill in the operator-specific fields named in the template:
    - `command` — absolute path or PATH-resolvable executable that runs the server.
    - `args` — array of CLI arguments passed to the command.

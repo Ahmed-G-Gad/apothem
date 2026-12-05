@@ -28,7 +28,7 @@ Eight install channels are available. Pick by how you already work.
 |---|---------|----------|---------------|
 | 1 | [Claude Code plugin](#1-claude-code-plugin) | Full harness in Claude Code | Claude Code · Python 3.10+ |
 | 2 | [npm shim (`npx`)](#2-npm-shim-npx) | Full harness, any tool | Node 18+ · Python 3.10+ |
-| 3 | [One-shot installers](#3-one-shot-installers) | Full harness + an `apothem` command | Python 3.10+ (`git` for a network install) |
+| 3 | [One-shot installers](#3-one-shot-installers) | Full harness + an `apothem` command | Python 3.10+ (`git` and `gpg` for a network install) |
 | 4 | [VS Code family extension](#4-vs-code-family-extension) | Full harness from the editor | VS Code · Node 18+ · Python 3.10+ |
 | 5 | [Command-line bootstrap (extension host)](#5-command-line-bootstrap-extension-host) | Bootstrap that runs the engine | Its host tool · Node 18+ · Python 3.10+ |
 | 6 | [Command-line bootstrap (`qwen-code` host)](#6-command-line-bootstrap-qwen-code-host) | Bootstrap that runs the engine | Its host tool · Node 18+ · Python 3.10+ |
@@ -81,11 +81,9 @@ for how the commands are split, and [Slash commands](/docs/reference/commands)
 for the full command catalog.
 
 **Verify:** run `/plugin` inside Claude Code and confirm **apothem** is listed
-as installed, or check the drift report from a terminal:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+as installed. The engine's own `verify` command checks only the files the
+engine install writes under `~/.claude/`, so it reports a failure when you
+installed only the plugin.
 
 ## 2. npm shim (`npx`)
 
@@ -523,7 +521,7 @@ run `npm ci --prefix tools/vsce --ignore-scripts`, then
 A copy installed from an earlier `apothem.vsix` carries the identifier
 `ahmed-g-gad.apothem`; uninstall it (`code --uninstall-extension ahmed-g-gad.apothem`)
 so the two copies do not both register the same commands. One extension covers the editors of the VS Code family. Its palette
-commands (`Apothem: Install`, `Verify`,
+commands (`Apothem: Install in this workspace`, `Verify`,
 `Update`, `Uninstall`, `Doctor`) run the same engine through the configured
 runner (`npx @ahmed-g-gad/apothem@<extension version>` by default, so the
 extension runs the engine version it shipped with; point the `apothem.runner`
@@ -534,10 +532,11 @@ a workspace cannot change it, and the extension runs only in a trusted
 workspace.
 
 **Verify:** run the **Apothem: Verify** command from the editor's command
-palette, or from a terminal:
+palette, or from a terminal in the workspace folder. In another editor, put
+that editor's harness name, from its harness page, after `--harness`:
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. Command-line bootstrap (extension host)

@@ -2,7 +2,7 @@
 title: "Documentação do settings.json"
 description: "Configure a execução de hooks do Claude Code, permissões, eventos, tempos limite, runtime Python, validação e precedência de configurações em camadas para o ecossistema Apothem."
 machineTranslated: true
-sourceHash: "a7175abd0e0c77ac"
+sourceHash: "30f2c5d8f7bafd06"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -48,9 +48,14 @@ nada no projeto que o assistente abriu é carregado em um hook.
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+A lista `deny` acima está abreviada. O template também nega a leitura de pastas de cache,
+build e dependências, `rm -rf` na pasta raiz ou home, `exec` e
+pushes forçados (incluindo `--force-with-lease`) a partir do Bash e do PowerShell.
 
 Ferramentas que não estão em `allow` exigem aprovação explícita por chamada ou permissão em nível de workspace.
 Ferramentas somente leitura são pré-aprovadas; operações de escrita (`Write`, `Edit`, `NotebookEdit`,
@@ -64,9 +69,9 @@ Ferramentas somente leitura são pré-aprovadas; operações de escrita (`Write`
 | Evento | Gatilho | Tempo limite | Propósito | Mandato |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | Nova sessão do Claude Code | 30 segundos | Inicializar contexto, ler memória, verificar estado do plano | CM-14 |
-| **PreToolUse** | Antes de Write/Edit/NotebookEdit/Bash | 10 segundos | Validar conformidade com CM-7 + frontmatter | CM-7, CM-22 |
+| **PreToolUse** | Antes de Write, Edit, NotebookEdit, Bash, PowerShell e AskUserQuestion | 10 segundos | Verificações de termos de plano, frontmatter, cabeçalho, local dos planos, dependências e evals; conformity gate em Write e Edit; verificação do marcador `(Recommended)` nas perguntas | CM-7, CM-22 |
 | **PostToolUse** | Após cada chamada de ferramenta (matcher `*`) | 10 segundos | Aviso de compactação proativa | Gerenciamento de contexto (compactação proativa) |
-| **Stop** | Saída da sessão | 60 segundos | Externalização no fim da sessão | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | Fim de cada turno | 60 segundos | Lembrete de fim de sessão, desligado a menos que `APOTHEM_SESSION_END_ENABLED` esteja definido | CM-14/CM-22/CM-24/CM-26 |
 
 Este template registra quatro eventos. Ele não registra `PreCompact` nem `PostCompact`; os templates do Codex e do Qwen Code os registram, e a [referência de hooks](/docs/reference/hooks) os lista por harness.
 
@@ -127,10 +132,10 @@ instale um CPython 3.10+ real e garanta que ele esteja no PATH ou seja descobrí
 
 ### Todo Write/Edit é bloqueado
 
-`PreToolUse` está sinalizando termos internos de plano em conteúdo sendo escrito fora da raiz de instalação do harness (`~/.claude/` para o adaptador do Claude Code).
-Revise o conteúdo em busca de violações de CM-7 (veja
-`src/apothem/rules/persistent-conventions-vigilance.md`). Apenas linguagem de domínio para
-artefatos do código base.
+Os hooks apenas aconselham. Uma gravação só é bloqueada quando `APOTHEM_CONFORMITY_STRICT`
+está definido como `1`, `true`, `yes` ou `on` no ambiente em que os hooks rodam. Nesse caso,
+o conformity gate bloqueia uma gravação que tenha um achado. Corrija o achado que o gate
+aponta, ou remova a variável para voltar a apenas relatórios.
 
 ### settings.json não carregado
 

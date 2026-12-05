@@ -2,7 +2,7 @@
 title: "ルール"
 description: "行動ルールセット全体にわたって、問題解決、コードの技法、クリーンアーキテクチャ、計画、品質を統制する、常時オンおよびパスフィルター型の行動ルール。"
 machineTranslated: true
-sourceHash: "b788af5e664eae8a"
+sourceHash: "800a2a337214d1f0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -32,10 +32,9 @@ alwaysApply: <true | false>
 
 常時オンのルールでは、`pathFilter` は空文字列（`""`）で、`alwaysApply` は `true` です。
 パスフィルター型のルールでは、`pathFilter` が glob のリストを持ち、`alwaysApply` は `false` です。
-機械可読の契約は
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-（`{name, description, pathFilter, alwaysApply}`）であり、バリデーターの
-`frontmatter-cohort` チェックが、すべてのルールファイルでこれを検証します。
+チェックは、すべてのルールに `name`、`description`、`alwaysApply` を必須とします。
+`pathFilter` は許可しますが、必須ではありません。
 
 `pathFilter` と `alwaysApply` はハーネスに中立です。各アダプターは、そのハーネスにネイティブな
 スコープ指定フィールドがある場合に、それらを変換します。Claude Code はルールから `paths:` だけを

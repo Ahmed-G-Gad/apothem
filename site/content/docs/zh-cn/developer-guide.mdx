@@ -2,7 +2,7 @@
 title: "为 Apothem 做贡献——开发者指南"
 description: "依照规范 schema、frontmatter 要求与验证流程编写规则、命令、辅助器、技能和钩子，以维护并扩展 Apothem 生态。"
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -90,7 +90,7 @@ sourceHash: "9f582398ffce43e2"
 - **命令：** `{name}.md`
 - **辅助器：** `{name}.md`
 - **技能：** 位于文件夹 `src/apothem/skills/{name}/SKILL.md` 中（大小写须精确：`SKILL.md`）
-- **钩子：** 位于文件夹 `src/apothem/hooks/` 中。所有事件处理器都用 Python 编写。Claude Code `settings.json` 模板中的每条钩子命令都使用 exec 形式：`command` 是在安装时解析的解释器占位符 `${PYTHON_BIN}`，`args` 则保存 `-E`、`-s`、脚本路径及其参数。这两个标志使 `PYTHONPATH`、其他 `PYTHON*` 变量以及用户的 site-packages 不进入任何钩子；你添加的任何钩子都要保留它们。该模板通过绝对路径运行 `${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` 和 `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook`，因此已安装的副本无需可导入的 `apothem` 包。Claude Code 插件则改为在 `src/apothem/hooks/hooks.json` 中注册钩子，这些钩子是通过 `bash` 运行 `hooks/lib/bootstrap.sh` 的 shell 命令；该存根会定位 Python 并运行 `dispatch.py`，因此处理器仍然是 Python。在 `hooks.json` 和 Claude Code `settings.json` 模板中注册新钩子。`dispatch.py` 将 `SessionStart` 路由到 `session_start_bootstrap.main()`，并将其他每个白名单内的事件路由到 `emit_hook_context.main()`。`src/apothem/hooks/` 或 `scripts/` 下唯一允许的 shell 存根是六个定位器与引导文件（`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.{ps1,sh}`）；任何其他 `.ps1` / `.sh` 文件都无法通过 `scripts/dev/validate_hooks.py` 的卫生检查。
+- **钩子：** 位于文件夹 `src/apothem/hooks/` 中。所有事件处理器都用 Python 编写。Claude Code `settings.json` 模板中的每条钩子命令都使用 exec 形式：`command` 是在安装时解析的解释器占位符 `${PYTHON_BIN}`，`args` 则保存 `-E`、`-s`、脚本路径及其参数。这两个标志使 `PYTHONPATH`、其他 `PYTHON*` 变量以及用户的 site-packages 不进入任何钩子；你添加的任何钩子都要保留它们。该模板通过绝对路径运行 `${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` 和 `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook`，因此已安装的副本无需可导入的 `apothem` 包。Claude Code 插件则改为在 `src/apothem/hooks/hooks.json` 中注册钩子，这些钩子是通过 `bash` 运行 `hooks/lib/bootstrap.sh` 的 shell 命令；该存根会定位 Python 并运行 `dispatch.py`，因此处理器仍然是 Python。在 `hooks.json` 和 Claude Code `settings.json` 模板中注册新钩子。`dispatch.py` 将 `SessionStart` 路由到 `session_start_bootstrap.main()`，将 AskUserQuestion、上下文压缩和会话结束消息路由到各自的守卫，并将其他每条消息路由到 `emit_hook_context.run_hook_entry()`。`src/apothem/hooks/` 下唯一允许的 shell 存根是五个定位器与引导文件（`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.sh`）；该目录下任何其他 `.ps1` 或 `.sh` 文件都无法通过 `scripts/dev/validate_hooks.py` 的卫生检查。
 
 ### 交叉引用
 
@@ -216,7 +216,7 @@ alwaysApply: false
 
 - 保持流程步骤和示例与实际情况同步。
 - 检测信号必须反映当前使用中用户的实际措辞。
-- 技能一旦超过约 150 行就将其拆分（参见 `auto-memory.md` § Topic File Management）。
+- 技能一旦超过约 150 行就将其拆分（参见 `auto-memory-topic-files.md` § Topic File Management）。
 
 ## 分步指南：添加新规则
 
@@ -224,7 +224,7 @@ alwaysApply: false
 
 这条规则是否与现有规则重叠？在 `src/apothem/rules/` 中搜索相关内容。
 
-如果重叠超过 50%，请考虑改为扩展一条现有规则。参见 `persistent-conventions-vigilance.md` § Artifact Evolution。
+如果重叠超过 50%，请考虑改为扩展一条现有规则。参见 `persistent-conventions-vigilance.md` § Proactive Evolution。
 
 ### 2. 撰写内容
 
@@ -695,7 +695,7 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
 - `bench_hooks.py` 按每个事件和匹配器，在真实负载上按原样运行 `hooks/hooks.json` 注册的每条 `shell: bash` 命令，并报告中位总耗时、最慢的命令（对照该事件的预算进行检查）以及注入的字符数。无法按注册方式运行的命令（脚本缺少可执行位时退出码为 126）算作错误，而不是通过。
 - `bench_agents.py` 报告 `NOT MEASURED`（退出码 3）：生成子代理需要一个宿主工具和一次模型调用。`make benchmarks` 不会运行它。
 
-始终生效预算检查（`always-on-budget-grep`）统计以空白分隔的单词数，并排除 Bindings 部分和每个配套指针（标记及其后的 `See` 引用，而非该行其余内容）。其 JSON 报告还带有 `always-on-loaded`：某个工具加载的、去除 frontmatter 后的正文的字节数、字符数和单词数，按所有始终生效规则求和。当指向随附的规则目录时，若该总和超过字节上限（报告为 `always-on-ceiling-bytes`），或规则索引超过其自身的上限，该检查也会失败。Claude Code、OpenCode 和 Antigravity 加载的规则副本不含 Bindings 部分，因此其加载量小于该检查报告的数值。报告还带有 `path-loaded`：对于十三种常规读取（例如 `README.md`、一个 Python 文件、`CLAUDE.md` 和一个文档页面），每次读取所加载的按路径过滤规则的字节数，以及该读取适用的上限。当指向随附的规则目录时，若任意一次读取加载的内容超过其上限，该检查即失败。普通文件共用一个上限（`path-loaded-ceiling-bytes`）。读取 `CLAUDE.md` 和 `AGENTS.md` 时只加载针对指令文件的规则，因此其上限更低；文档页面的上限更高。每个上限都比这类读取当前加载的量高出约 5%。
+始终生效预算检查（`always-on-budget-grep`）统计以空白分隔的单词数，并排除 Bindings 部分和每个配套指针（标记及其后的 `See` 引用，而非该行其余内容）。其 JSON 报告还带有 `always-on-loaded`：某个工具加载的、去除 frontmatter 后的正文的字节数、字符数和单词数，按所有始终生效规则求和。当指向随附的规则目录时，若该总和超过字节上限（报告为 `always-on-ceiling-bytes`），或规则索引超过其自身的上限，该检查也会失败。Claude Code、OpenCode 和 Antigravity 加载的规则副本不含 Bindings 部分，因此其加载量小于该检查报告的数值。报告还带有 `path-loaded`：对于十四种常规读取（例如 `README.md`、一个 Python 文件、`CLAUDE.md` 和一个文档页面），每次读取所加载的按路径过滤规则的字节数，以及该读取适用的上限。当指向随附的规则目录时，若任意一次读取加载的内容超过其上限，该检查即失败。普通文件共用一个上限（`path-loaded-ceiling-bytes`）。读取 `CLAUDE.md`、`AGENTS.md` 和 `.github/` 下的指令文件时只加载针对指令文件的规则，因此其上限更低；文档页面的上限更高。每个上限都比这类读取当前加载的量高出约 5%。
 
 ## 生态审计：运行验证
 
@@ -738,7 +738,7 @@ pytest tests                                    # Unit tests for the hook runtim
 请参考：
 
 - frontmatter schema：`site/content/docs/reference/artifact-schema.mdx`
-- 制品生命周期：`src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- 制品生命周期：`src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - 操作强制规定：`src/apothem/rules/operational-mandates.md` CM-1–10
 - 计划套件参考：`src/apothem/skills/plan-suite/master-template.md`
 - 发布说明：`CHANGELOG.md`

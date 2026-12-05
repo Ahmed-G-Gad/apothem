@@ -2,7 +2,7 @@
 title: "Namenskonventionen"
 description: "Schreibt kebab-case-Dateinamen, das Frontmatter-Schlüsselformat, die Branch-Benennung mit Typ-Präfixen und die Semantik numerischer Präfixe für geordnete Artefaktsequenzen vor."
 machineTranslated: true
-sourceHash: "7818aa30c9a5c364"
+sourceHash: "d74d3a4b6c70f986"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,4 +30,4 @@ Numerische Präfixe (`NN-`) auf Dateisystempfaden vermitteln eine Reihenfolge un
 
 ## 5. Validatoren
 
-Der naming-grep in `src/apothem/conformity/naming_grep.py` ist die mechanische Durchsetzungsoberfläche. Die CI ruft ihn über `make validate` auf.
+Der naming-grep in `src/apothem/conformity/naming_grep.py` ist die mechanische Durchsetzungsoberfläche. Die CI führt ihn zusammen mit den anderen Validatoren über `python -m apothem.conformity.gate --all . --strict` aus. Lokal führt `make validate` dieselbe Prüfung aus.

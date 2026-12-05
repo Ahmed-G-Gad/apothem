@@ -2,7 +2,7 @@
 title: "Regla personalizada"
 description: "Crear una regla permanente personalizada para tu proyecto."
 machineTranslated: true
-sourceHash: "69efcab14f844e72"
+sourceHash: "b10860a1d73b6100"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -54,9 +54,9 @@ Una regla bien formada informa de una superación limpia:
 }
 ```
 
-## Propagar a los entornos
+## Llegar a otros entornos
 
-Ejecuta el comando de actualización una vez por cada entorno instalado:
+Claude Code lee el archivo directamente desde `~/.claude/rules/`. `apothem update` no lo copia a otros entornos, porque solo copia las reglas que vienen con Apothem. Para aplicar la misma regla en todas partes, añade una versión de una línea a la lista `rules:` de `~/.config/apothem/profile.yaml`. Después ejecuta el comando de actualización una vez por cada entorno instalado:
 
 ```bash
 apothem update --harness claude-code

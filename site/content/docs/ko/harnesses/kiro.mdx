@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Kiro(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "1655338261c917db"
+sourceHash: "65a8b9fe5ef932ea"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -46,7 +46,7 @@ apothem install --harness kiro --project /path/to/project
 
 이 폴더들은 공유됩니다. 프로젝트 전용이 아닙니다.
 
-- `kiro`를 설치하는 모든 프로젝트는 같은 `~/.kiro/skills/` 사본을 사용하며, 설치는 매번 같은 파일을 그곳에 작성합니다. 그 폴더를 읽는 도구는 Kiro뿐입니다. `~/.config/apothem/` 아래의 규칙과 템플릿은 다른 도구의 설치도 같은 파일로 작성합니다.
+- `kiro`를 설치하는 모든 프로젝트는 같은 `~/.kiro/skills/` 사본을 사용하며, 설치는 매번 같은 파일을 그곳에 작성합니다. 그 폴더는 Kiro가 읽습니다. 다른 편집기 하나도 자체 `read_config_from.kiro` 설정이 켜져 있는 동안(기본값) 그 폴더를 읽습니다. `~/.config/apothem/` 아래의 규칙과 템플릿은 다른 도구의 설치도 같은 파일로 작성합니다.
 - `--project`는 작성할 스티어링 파일과 설치가 속하는 프로젝트를 선택합니다.
   스킬이 가는 위치는 바꾸지 않습니다.
 - 설치는 저장소에 스킬이나 규칙 파일을 추가하지 않습니다. 프로젝트에는

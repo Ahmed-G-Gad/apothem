@@ -2,7 +2,7 @@
 title: "Registros de artefatos"
 description: "Enumeração completa dos artefatos do ecossistema Apothem: comandos, regras, trabalhadores delegados, hooks, habilidades, output-styles, disciplina de evolução de artefatos e declarações de classes de artefato vazias."
 machineTranslated: true
-sourceHash: "674816056b11a213"
+sourceHash: "dfb76c4efc751170"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,7 +61,7 @@ Três comandos entram em um procedimento profundo em vez de carregar lógica de 
 | ------- | ---- | ----------- |
 | `/workflow` | `src/apothem/commands/workflow.md` | Ponto de entrada de aproveitamento de fluxo de trabalho de propósito geral (`/goal <<mission>>`): impulsiona fluxos de trabalho dinâmicos multitrabalhador genuinamente independentes sob contratos de retorno nomeados, verificação por refutação-por-padrão antes de qualquer achado sobreviver, remediação além da missão divulgada conforme o livro-razão de mudanças, e saída determinística; o despacho multitrabalhador e a autoexecução são opt-in / com portão de confirmação. Respaldado pela habilidade `workflow` |
 | `/projectify` | `src/apothem/commands/projectify.md` | Elevação de Projetos de aplicativos de chat: redige os entregáveis de Description / Instruction / Files de conhecimento de um Claude Project, Custom GPT ou Gem às convenções SOTA atuais, dentro de um orçamento de contexto mensurável por plataforma; saída determinística, autonomia opt-in. Respaldado pela habilidade `projectify` |
-| `/plan` | `src/apothem/commands/plan.md` | Orquestrador fino que encadeia as etapas de plan de primeira classe (`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`), retomando cada uma a partir do Manifesto de Transferência da etapa anterior; não carrega lógica de etapa — o encadeamento é opt-in / com portão de confirmação (`--auto` encadeia continuamente) |
+| `/plan` | `src/apothem/commands/plan.md` | Orquestrador fino que encadeia as etapas de plan de primeira classe (`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`), retomando cada uma a partir do Manifesto de Transferência da etapa anterior; não carrega lógica de etapa — o encadeamento é opt-in / com portão de confirmação (`--autonomous` encadeia continuamente); `plan-execute` continua sendo um passo manual |
 
 ## 2. Regras
 
@@ -69,7 +69,7 @@ As regras de comportamento vivem sob `src/apothem/rules/` — um pequeno núcleo
 
 > **Delineação de facetas do CM-21** (três regras coimplementam o CM-21 com facetas distintas e não sobrepostas): **filtros criativos e identidade cognitiva** → `cognitive-identity.md`; **metodologia de geração (protocolos de escrita e reescrita)** → `clean-room-generation.md`; **técnicas de planejamento/revisão** → `planning-techniques.md`. Cada regra possui sua faceta; as demais remetem para fora.
 
-> **Ponteiro do esquema de perguntas interativas.** O esquema canônico de invocação de consulta estruturada — campos obrigatórios, tabela de resumo de campos, dois exemplos executáveis (seleção única em §2.1 e seleção múltipla em §2.2) — vive em `src/apothem/rules/interactive-questions.md` §2 "Structured-Inquiry Shape". Os artefatos descendentes podem copiar §2.1 ou §2.2 como modelos de invocação; o esquema de anotação de opções de três segmentos que o corpo `description` de cada opção carrega é especificado no §3 do mesmo arquivo.
+> **Ponteiro do esquema de perguntas interativas.** O esquema canônico de invocação de consulta estruturada — campos obrigatórios, tabela de resumo de campos, dois exemplos executáveis — está resumido em `src/apothem/rules/interactive-questions.md` §2 "Structured-Inquiry Shape". Os exemplos ficam em `src/apothem/rules/interactive-questions-canonical-shapes.md`: §1.1 (seleção única) e §1.2 (seleção múltipla). Os artefatos descendentes podem copiar §1.1 ou §1.2 como modelos de invocação. O corpo `description` de cada opção carrega um esquema de anotação de opções de três segmentos. `interactive-questions.md` §3 o resume, e `interactive-questions-canonical-shapes.md` §2 o especifica por completo.
 
 ## 3. Trabalhadores delegados
 

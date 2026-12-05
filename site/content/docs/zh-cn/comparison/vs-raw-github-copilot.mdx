@@ -2,7 +2,7 @@
 title: "Apothem 对比原生 GitHub Copilot 配置"
 description: "手工维护 GitHub Copilot 的 copilot-instructions.md，与从 Apothem 的共享配置档案渲染它。"
 machineTranslated: true
-sourceHash: "67bed0c39bcbf059"
+sourceHash: "ad741d397e5c9316"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -23,8 +23,9 @@ Apothem 管理它进行对比。
 ## Apothem 管理什么
 
 github-copilot 适配器将共享规则内嵌进 `.github/copilot-instructions.md`。
-Copilot 在 `.github/hooks/*.json` 中记载钩子，而适配器不写入这些文件，因此护栏意图完全承载于渲染出的
-指令之中。每次对共享规则的变更都会在下一次 `apothem update` 时重新渲染该文件。
+它还会写入 `.github/hooks/apothem.json`。该文件添加一个在会话开始时运行的钩子，
+以及一个在每次工具调用之后运行的钩子。它不添加在工具调用之前运行的钩子，因此护栏由渲染出的
+指令承载。每次对共享规则的变更都会在下一次 `apothem update` 时重新渲染该文件。
 
 ## 迁移路径
 

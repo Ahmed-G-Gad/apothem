@@ -2,7 +2,7 @@
 title: "Convenciones de nomenclatura"
 description: "Prescribe nombres de archivo en kebab-case, formato de claves de frontmatter, nomenclatura de ramas con prefijos de tipo y la semántica de los prefijos numéricos para secuencias de artefactos ordenadas."
 machineTranslated: true
-sourceHash: "7818aa30c9a5c364"
+sourceHash: "d74d3a4b6c70f986"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,4 +30,4 @@ Los prefijos numéricos (`NN-`) en las rutas del sistema de archivos transmiten 
 
 ## 5. Validadores
 
-El naming-grep en `src/apothem/conformity/naming_grep.py` es la superficie de aplicación mecánica. CI lo invoca mediante `make validate`.
+El naming-grep en `src/apothem/conformity/naming_grep.py` es la superficie de aplicación mecánica. CI lo ejecuta junto con los demás validadores mediante `python -m apothem.conformity.gate --all . --strict`. En local, `make validate` ejecuta la misma comprobación.

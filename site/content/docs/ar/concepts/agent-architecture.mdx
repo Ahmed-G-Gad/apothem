@@ -2,7 +2,7 @@
 title: "بنية العامل"
 description: "كيف يُسقِط Apothem حزمة قدرات عاملة واحدة عبر سبعة عشر إطار عمل ذات أسطح خطافات وصيغ قواعد متباينة."
 machineTranslated: true
-sourceHash: "be0f8df513fb3c8f"
+sourceHash: "010507f641498ee1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -32,15 +32,15 @@ sourceHash: "be0f8df513fb3c8f"
 | <bdi>codebuddy</bdi> | <bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi> أصليان في <bdi>`.codebuddy/settings.local.json`</bdi>؛ بلا حارس <bdi>PreToolUse</bdi> (لا يوثّق المورّد <bdi>`additionalContext`</bdi> هناك) | ملف قواعد المشروع <bdi>`.codebuddy/rules/apothem-rules.md`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>codex</bdi> | خطافات دورة الحياة الأصلية عبر <bdi>`hooks.json`</bdi> | <bdi>`AGENTS.md`</bdi> بالإضافة إلى قواعد دعم تشير إليها المهارات المثبَّتة | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>cursor</bdi> | <bdi>`sessionStart`</bdi> أصلي في <bdi>`.cursor/hooks.json`</bdi> الخاص بالمشروع؛ لا خطاف لأحداث الأدوات بعد | ملف قواعد مساحة عمل <bdi>`.mdc`</bdi> واحد (واجهة <bdi>MDC</bdi> الأمامية: <bdi>`description`</bdi> / <bdi>`globs`</bdi> / <bdi>`alwaysApply`</bdi>) | الصنف <bdi>I</bdi> | لا يوجد |
-| <bdi>gemini-cli</bdi> | سطح خطاف أصلي موجود؛ مادة دعم <bdi>Apothem</bdi> فقط | قواعد مُضمَّنة في <bdi>`GEMINI.md`</bdi> واحد | الصنف <bdi>I</bdi> | لا يوجد |
+| <bdi>gemini-cli</bdi> | سطح خطاف أصلي موجود؛ مادة دعم <bdi>Apothem</bdi> فقط | <bdi>`GEMINI.md`</bdi> بالإضافة إلى قواعد دعم تحت <bdi>`.gemini/.apothem/support/rules/`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>github-copilot</bdi> | <bdi>sessionStart</bdi> و<bdi>postToolUse</bdi> أصليان في <bdi>`.github/hooks/apothem.json`</bdi>؛ بلا حارس <bdi>preToolUse</bdi> (لا يقرأ المورّد هناك سوى حقول الأذونات) | قواعد في <bdi>`.github/copilot-instructions.md`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>glm</bdi> | لا يوجد (خلفية نموذج؛ بلا سطح أدوات للعامل) | <bdi>`.apothem/providers/glm.toml`</bdi> تهيئة مورّد الخلفية (بلا حزمة قواعد) | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>hermes</bdi> | مادة دعم فقط | <bdi>`config.yaml`</bdi> بالإضافة إلى دليل مهارات خارجي | الصنف <bdi>II-B</bdi> | <bdi>`config.yaml`</bdi> |
 | <bdi>kimi-code</bdi> | مادة دعم فقط | <bdi>`AGENTS.md`</bdi> بالإضافة إلى قواعد دعم تحت <bdi>`.kimi-code/.apothem/support/`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
-| <bdi>kiro</bdi> | <bdi>SessionStart</bdi> أصلي في <bdi>`.kiro/hooks/apothem.json`</bdi>؛ لا خطاف لأحداث الأدوات (يتجاهل المورّد مخرجاتها) | ملف التوجيه <bdi>`.kiro/steering/apothem-rules.md`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
+| <bdi>kiro</bdi> | <bdi>SessionStart</bdi> و<bdi>PostCompact</bdi> أصليان في <bdi>`.kiro/hooks/apothem.json`</bdi>؛ لا خطاف لأحداث الأدوات (يتجاهل المورّد مخرجاتها) | ملف التوجيه <bdi>`.kiro/steering/apothem-rules.md`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>open-claw</bdi> | مادة دعم فقط | <bdi>`openclaw.json`</bdi> بالإضافة إلى دليل مهارات إضافي، وملف قواعد لمساحة العمل <bdi>`apothem/AGENTS.md`</bdi> يحمّله الخطّاف <bdi>`bootstrap-extra-files`</bdi> | الصنف <bdi>II-B</bdi> | <bdi>`openclaw.json`</bdi> |
 | <bdi>opencode</bdi> | مادة دعم فقط | <bdi>JSON</bdi> مُجسَّد من الملف التعريفي بالإضافة إلى الأوامر والمهارات والعوامل الأصلية | الصنف <bdi>II-B</bdi> | <bdi>`opencode.json`</bdi> |
-| <bdi>qwen-code</bdi> | <bdi>PreToolUse</bdi> / <bdi>Stop</bdi> / <bdi>SessionStart</bdi> أصلي | <bdi>`QWEN.md`</bdi> بالإضافة إلى الأوامر والمهارات والعوامل الأصلية | الصنف <bdi>II-B</bdi> | <bdi>`settings.json`</bdi> / <bdi>`QWEN.md`</bdi> |
+| <bdi>qwen-code</bdi> | <bdi>SessionStart</bdi> / <bdi>PreToolUse</bdi> / <bdi>PreCompact</bdi> / <bdi>PostCompact</bdi> / <bdi>Stop</bdi> أصلي | <bdi>`QWEN.md`</bdi> بالإضافة إلى الأوامر والمهارات والعوامل الأصلية | الصنف <bdi>II-B</bdi> | <bdi>`settings.json`</bdi> / <bdi>`QWEN.md`</bdi> |
 | <bdi>trae</bdi> | لا يوجد | ملف قواعد المشروع <bdi>`.trae/rules/apothem-rules.md`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>windsurf</bdi> | <bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi> أصليان لـ <bdi>Devin Local</bdi> في <bdi>`.devin/config.local.json`</bdi>؛ بلا حارس <bdi>PreToolUse</bdi> (لا يوثّق المورّد قناة سياق هناك) | ملف قواعد واحد في <bdi>`.devin/rules/`</bdi> | الصنف <bdi>I</bdi> | لا يوجد |
 | <bdi>zed</bdi> | لا يوجد | ملف <bdi>`.rules`</bdi> مسطّح في جذر المشروع | الصنف <bdi>I</bdi> | لا يوجد |
@@ -68,7 +68,7 @@ sourceHash: "be0f8df513fb3c8f"
 تعيش الحزمة الرئيسية المعيارية في:
 
 ```
-src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines}/
+src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
 ينشر كل محوّل مجموعة فرعية من هذه الحزمة. تُعلَن المجموعة الفرعية لكل إطار عمل في
@@ -118,7 +118,7 @@ src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statusl
 
 | المحور | المدى المرصود عبر أُطُر العمل السبعة عشر |
 |------|---------------------------------------------|
-| سطح الخطافات | متعدد الأحداث أصلي (<bdi>claude-code</bdi>، <bdi>codex</bdi>، <bdi>qwen-code</bdi>) ← أصلي على الأحداث التي يسلّمها المورّد إلى النموذج (<bdi>codebuddy</bdi>: <bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi>؛ <bdi>cursor</bdi>: <bdi>sessionStart</bdi>؛ <bdi>github-copilot</bdi>: <bdi>sessionStart</bdi> و<bdi>postToolUse</bdi>؛ <bdi>kiro</bdi>: <bdi>SessionStart</bdi>؛ <bdi>windsurf</bdi>: <bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi>) ← مادة خطافات دعم فقط (<bdi>antigravity</bdi>، <bdi>gemini-cli</bdi>، <bdi>hermes</bdi>، <bdi>kimi-code</bdi>، <bdi>open-claw</bdi>، <bdi>opencode</bdi>) ← لا خطاف يسجّله المحوّل (<bdi>glm</bdi>، <bdi>trae</bdi>، <bdi>zed</bdi>) |
+| سطح الخطافات | متعدد الأحداث أصلي (<bdi>claude-code</bdi>، <bdi>codex</bdi>، <bdi>qwen-code</bdi>) ← أصلي على الأحداث التي يسلّمها المورّد إلى النموذج (<bdi>codebuddy</bdi>: <bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi>؛ <bdi>cursor</bdi>: <bdi>sessionStart</bdi>؛ <bdi>github-copilot</bdi>: <bdi>sessionStart</bdi> و<bdi>postToolUse</bdi>؛ <bdi>kiro</bdi>: <bdi>SessionStart</bdi> و<bdi>PostCompact</bdi>؛ <bdi>windsurf</bdi>: <bdi>SessionStart</bdi> و<bdi>PostToolUse</bdi>) ← مادة خطافات دعم فقط (<bdi>antigravity</bdi>، <bdi>gemini-cli</bdi>، <bdi>hermes</bdi>، <bdi>kimi-code</bdi>، <bdi>open-claw</bdi>، <bdi>opencode</bdi>) ← لا خطاف يسجّله المحوّل (<bdi>glm</bdi>، <bdi>trae</bdi>، <bdi>zed</bdi>) |
 | صيغة تفعيل القواعد | <bdi>`.md`</bdi> مسطّح (<bdi>claude-code</bdi>) ← قواعد الإضافة (<bdi>antigravity</bdi>) ← مساحة عمل <bdi>`.mdc`</bdi> (<bdi>cursor</bdi>) ← قواعد الدليل (<bdi>codebuddy</bdi>، <bdi>trae</bdi>، <bdi>windsurf</bdi>) ← ملف التوجيه (<bdi>kiro</bdi>) ← ملف مسطّح في جذر المشروع (<bdi>zed</bdi>) ← ملف مُضمَّن واحد (<bdi>codex</bdi>، <bdi>gemini-cli</bdi>، <bdi>github-copilot</bdi>، <bdi>kimi-code</bdi>) ← ملف قواعد لمساحة العمل يحمّله خطّاف (<bdi>open-claw</bdi>) ← مادة دعم مُشار إليها من التهيئة (<bdi>hermes</bdi>، <bdi>opencode</bdi>، <bdi>qwen-code</bdi>) ← تهيئة مورّد خلفية (<bdi>glm</bdi>) |
 | صنف المحوّل | الصنف <bdi>I</bdi> انتشار خام ← الصنف <bdi>II-A</bdi> خام + إعدادات المورّد ← الصنف <bdi>II-B</bdi> سطح واحد مُجسَّد من الملف التعريفي |
 

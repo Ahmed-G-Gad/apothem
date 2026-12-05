@@ -2,7 +2,7 @@
 title: "status"
 description: "apothem status コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "fe8df509dd01788b"
+sourceHash: "89da63b01cee914c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -37,6 +37,7 @@ apothem status [--profile PATH] [--project PATH]
 | `absent` | ハーネスがインストールされていないため、比較するものがない。 |
 | `needs-project` | プロジェクトスコープのハーネスが `--project` なしで報告されたため、そのターゲットを解決できない。検査するには `--project PATH` を渡す。 |
 | `unknown` | デフォルトのプロファイルを読み込めなかったため、インストール済みのハーネスに比較の基準がない。ドリフトの判定を取り戻すには、プロファイルを修正する。 |
+| `error` | アダプターが自身の状態を報告する途中で失敗した。その行には `outcome: "error"` と `message` も含まれ、コマンドはコード 2 で終了する。 |
 
 ドリフトは報告されるものであり、エラーとして扱われることは決してありません。1 つ以上のハーネスが `drift` を報告しても、`status` は 0 で終了します。
 ドリフトはあなたのセットアップに関する事実であり、コマンドの失敗ではありません。
@@ -54,7 +55,7 @@ apothem status [--profile PATH] [--project PATH]
 | `--profile PATH` | ドリフトの基準を選択する共有プロファイル YAML。指定しない場合は、デフォルトのプロファイル（`~/.config/apothem/profile.yaml`）が使用されます。 |
 | `--project PATH` | プロジェクトスコープのハーネス向けのプロジェクトルート。指定しない場合、プロジェクトスコープのハーネスは `needs-project` を報告します。 |
 | `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
-| `--verbose`, `-v` | 追加の診断出力を出力します。 |
+| `--verbose`, `-v` | 他のコマンドとの一貫性のために指定できます。このコマンドは追加の出力を表示しません。 |
 | `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
 | `--json` | `--format json` の短縮形です。 |
 | `--no-color` | 出力中の ANSI カラーコードを無効にします。 |

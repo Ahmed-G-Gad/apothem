@@ -2,7 +2,7 @@
 title: "Создание адаптера окружения"
 description: "Пошаговое руководство по созданию нового адаптера окружения Apothem."
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem не обнаруживает сторонние адаптеры. Сначала добавьте адаптер в статический реестр `src/apothem/lib/harness_registry.py` в чекауте Apothem. До этого `apothem install --harness my-harness` отклоняет идентификатор.
+Apothem не обнаруживает сторонние адаптеры. Сначала добавьте адаптер в кортеж `HARNESS_REGISTRY` в `src/apothem/lib/harness_registry_data.py` в чекауте Apothem. Увеличьте `SUPPORTED_HARNESS_COUNT` в том же файле на единицу. До этого `apothem install --harness my-harness` отклоняет идентификатор.
 
 ## Шаг 3. Установить и протестировать
 

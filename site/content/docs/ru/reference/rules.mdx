@@ -2,7 +2,7 @@
 title: "Правила"
 description: "Постоянные и фильтруемые по пути правила поведения, управляющие решением задач, мастерством написания кода, чистой архитектурой, планированием и качеством во всём наборе правил поведения."
 machineTranslated: true
-sourceHash: "b788af5e664eae8a"
+sourceHash: "800a2a337214d1f0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -34,10 +34,10 @@ alwaysApply: <true | false>
 
 В постоянном правиле `pathFilter` — пустая строка (`""`), а `alwaysApply`
 равно `true`; в правиле, фильтруемом по пути, `pathFilter` содержит список
-glob-шаблонов, а `alwaysApply` равно `false`. Машиночитаемый контракт —
+glob-шаблонов, а `alwaysApply` равно `false`. Проверка
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`); проверка `frontmatter-cohort`
-валидатора проверяет его в каждом файле правила.
+требует `name`, `description` и `alwaysApply` в каждом правиле. Поле
+`pathFilter` она допускает, но не требует.
 
 `pathFilter` и `alwaysApply` не зависят от окружения. Каждый адаптер
 преобразует их там, где у его окружения есть нативное поле области действия.

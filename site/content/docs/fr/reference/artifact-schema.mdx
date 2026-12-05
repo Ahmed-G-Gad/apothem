@@ -2,7 +2,7 @@
 title: "Spécification du schéma d'artefacts"
 description: "Schéma canonique de frontmatter YAML et champs requis pour tous les types d'artefacts de l'arbre des sources d'Apothem, avec modèles par classe et règles de validation."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -64,7 +64,7 @@ alwaysApply: true | false
 
 ### Champs optionnels
 
-Les règles ne portent aucun champ de frontmatter optionnel et, contrairement aux autres classes d'artefacts, aucun champ `version` / `updated` / `scope` / `portability` non plus. Les quatre champs obligatoires ci-dessus constituent le contrat complet de frontmatter des règles, appliqué par `frontmatter_grep`.
+Les règles ne portent aucun champ de frontmatter optionnel et, contrairement aux autres classes d'artefacts, aucun champ `version` / `updated` / `scope` / `portability` non plus. Les quatre champs obligatoires ci-dessus constituent le contrat complet de frontmatter des règles. `frontmatter_grep` vérifie que `name`, `description` et `alwaysApply` sont présents.
 
 ### Exemple
 
@@ -160,7 +160,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -173,12 +172,12 @@ effort: "high" | "medium" | "low"
 | `tools` | string (séparée par des virgules) | Outils autorisés | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (séparée par des virgules) | Outils interdits | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | Nombre maximal de tours de conversation (typiquement 5–20 ; les valeurs supérieures à 20 exigent un commentaire de justification en ligne) | `20` |
-| `effort` | enum | Portée de calcul | `"high"` |
 
 ### Champs optionnels
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"
@@ -335,7 +334,7 @@ Chaque commande de hook passe par le même répartiteur Python :
 
 | Fichier | Rôle |
 | ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | Achemine `SessionStart` vers `session_start_bootstrap.main()` et chaque autre événement de la liste d'autorisation vers `emit_hook_context.main()`. Se termine toujours avec le code 0. |
+| `src/apothem/hooks/dispatch.py` | Achemine `SessionStart` vers `session_start_bootstrap.main()`. Achemine le message AskUserQuestion (`PreToolUse`) vers `askuserquestion_validator.main()`, le message de compactage (`PostToolUse`) vers `proactive_compaction_tracker.main()` et le message de fin de session (`Stop`) vers `session_end_gate.main()`. Envoie tout autre message vers `emit_hook_context.run_hook_entry()`. Se termine toujours avec le code 0. |
 | `src/apothem/hooks/session_start_bootstrap.py` | Script de hook de démarrage de session : émet un contexte de synthèse de la mémoire et de la suite de planification. |
 | `src/apothem/hooks/emit_hook_context.py` | Émetteur de hook par défaut : écrit une enveloppe valide portant la charge utile `--context-file` enregistrée. |
 | `src/apothem/hooks/messages/*.md` | Charge utile de contexte statique référencée par `--context-file`. |
@@ -346,9 +345,9 @@ Chaque commande de hook passe par le même répartiteur Python :
 
 - `settings.json` s'analyse comme du JSON et déclare chacun des cinq événements du tableau ; un événement manquant est un avertissement, et non un échec.
 - Les trois scripts Python existent et s'analysent comme du Python valide.
-- Tous les fichiers de message référencés par des arguments `--context-file` existent.
+- Sept fichiers de message de base existent dans `src/apothem/hooks/messages/` : `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md` et `stop.md`. Un fichier manquant est un avertissement, pas un échec.
 - Aucun chemin utilisateur absolu codé en dur (`C:\Users\...`, etc.) n'apparaît dans `src/apothem/hooks/**.py`.
-- Les artefacts shell sous `src/apothem/hooks/` et `scripts/` se limitent aux stubs approuvés de localisation / d'amorçage.
+- Les fichiers shell sous `src/apothem/hooks/` se limitent aux stubs approuvés : `bootstrap.sh`, `find-python.{ps1,sh}` et `find-pwsh.{ps1,sh}`.
 
 ---
 

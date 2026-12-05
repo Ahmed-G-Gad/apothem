@@ -59,7 +59,7 @@ Three commands enter a deep procedure rather than carry stage logic of their own
 | ------- | ---- | ----------- |
 | `/workflow` | `src/apothem/commands/workflow.md` | General-purpose workflow-harnessing entry point (`/goal <<mission>>`): drives genuinely-independent multi-agent dynamic workflows under named return contracts, refute-by-default verification before any finding survives, beyond-mission remediation disclosed per the change ledger, and deterministic output; multi-agent dispatch and auto-execution are opt-in / confirmation-gated. Backed by the `workflow` skill |
 | `/projectify` | `src/apothem/commands/projectify.md` | Chat-app Project elevation: authors the Description / Instruction / knowledge-Files deliverables for a Claude Project, Custom GPT, or Gem to current SOTA conventions, within a measurable per-platform context budget; deterministic output, opt-in autonomy. Backed by the `projectify` skill |
-| `/plan` | `src/apothem/commands/plan.md` | Thin orchestrator chaining the first-class plan stages (`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`), resuming each from the prior stage's Handoff Manifest; carries no stage logic — chaining is opt-in / confirmation-gated (`--auto` chains continuously) |
+| `/plan` | `src/apothem/commands/plan.md` | Thin orchestrator chaining the first-class plan stages (`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`), resuming each from the prior stage's Handoff Manifest; carries no stage logic — chaining is opt-in / confirmation-gated (`--autonomous` chains continuously); `plan-execute` stays a manual step |
 
 ## 2. Rules
 
@@ -67,7 +67,7 @@ Behavioral rules live under `src/apothem/rules/` — a small always-on core plus
 
 > **CM-21 facet delineation** (three rules co-implement CM-21 with distinct non-overlapping facets): **creative filters & cognitive identity** → `cognitive-identity.md`; **generation methodology (writing & re-writing protocols)** → `clean-room-generation.md`; **planning/review techniques** → `planning-techniques.md`. Each rule owns its facet; the others refer out.
 
-> **Interactive-questions schema pointer.** The canonical structured-inquiry invocation schema — required fields, field-summary table, two executable worked examples (single-select at §2.1 and multi-select at §2.2) — lives at `src/apothem/rules/interactive-questions.md` §2 "Structured-Inquiry Shape". Downstream artifacts may copy §2.1 or §2.2 as invocation templates; the three-segment option-annotation schema that every option's `description` body carries is specified in the same file's §3.
+> **Interactive-questions schema pointer.** The canonical structured-inquiry invocation schema — required fields, field-summary table, two executable worked examples — is summarized at `src/apothem/rules/interactive-questions.md` §2 "Structured-Inquiry Shape". The worked examples are in `src/apothem/rules/interactive-questions-canonical-shapes.md`: §1.1 (single-select) and §1.2 (multi-select). Downstream artifacts may copy §1.1 or §1.2 as invocation templates. Every option's `description` body carries a three-segment option-annotation schema. `interactive-questions.md` §3 summarizes it, and `interactive-questions-canonical-shapes.md` §2 specifies it in full.
 
 ## 3. Delegated Workers
 

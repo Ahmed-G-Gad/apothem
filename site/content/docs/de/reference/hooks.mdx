@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Werkzeug-Ereignishandler, die bei SessionStart, PreToolUse, PostToolUse und Stop auslösen und Nachrichtenkontexte laden, die die Git-Isolation und die Plan-Disziplin durchsetzen, mit einem getesteten Laufzeitvertrag und benutzerspezifischem Zustand."
 machineTranslated: true
-sourceHash: "fcd327b2448b0d5f"
+sourceHash: "3d08c7b15b66ec65"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -287,6 +287,7 @@ ausgeführt, wie die Anbieter sie ausführen):
 | `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | Werkzeugaufrufe pro Hinweisfenster, nur verwendet, wenn die Kontextgröße nicht gemessen werden kann |
 | `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | Bytes an Werkzeugausgabe pro Hinweisfenster, nur verwendet, wenn die Kontextgröße nicht gemessen werden kann |
 | `APOTHEM_HOOK_STATE_DIR` | siehe unten | Verzeichnis für den Hook-Zustand pro Sitzung |
+| `APOTHEM_CONFORMITY_STRICT` | nicht gesetzt | `1`, `true`, `yes` oder `on` lässt den AskUserQuestion-Wächter eine fehlerhafte Frage ablehnen, statt nur Hinweise zu geben, und lässt den Konformitäts-Gate-Hook der Engine-Installation einen Schreibvorgang mit einem Befund blockieren |
 
 Der Kompaktierungshinweis misst den Kontext anhand des neuesten Nutzungseintrags
 im Sitzungstranskript (Eingabe- plus zwischengespeicherte Tokens), sodass er

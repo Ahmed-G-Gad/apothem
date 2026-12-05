@@ -33,14 +33,14 @@ help:
 	@echo "  update                 Re-fetch the Apothem source and re-materialize harness config (paired scripts/installer/update.sh / update.ps1)."
 	@echo ""
 	@echo "  lint                   Run ruff check, ruff format --check, and mypy (strict, scoped)."
-	@echo "  format                 Run ruff format (writes); follow with lint to verify."
+	@echo "  format                 Run ruff format and ruff check --fix (both write); follow with lint to verify."
 	@echo "  test                   Run pytest across tests/."
 	@echo "  validate               Run the conformity gate --all --strict (every standalone validator; findings fail the run)."
 	@echo "  validate-ecosystem     Run validate_ecosystem.py (structural + frontmatter validator)."
 	@echo "  audit                  Run audit_all.py (drift / inventory / classification refresh)."
 	@echo ""
-	@echo "  plans-doctor           Walk plan-suite layout invariants (forge/spec/_inputs/_spec/phases)."
-	@echo "  headers-doctor         Run file-header-grep across every applicable file (read-only check)."
+	@echo "  plans-doctor           Check that no plans sit in a global folder and that the instruction files carry the plans rule."
+	@echo "  headers-doctor         Run inject-header.py --mode check across every applicable file (read-only check)."
 	@echo "  headers-fix            Run inject-header.py --mode fix-in-place across every applicable file."
 	@echo "  ai-surfaces-doctor     Run multi-surface-coherence + copilot-instructions-presence + license-author-consistency."
 	@echo ""
@@ -89,7 +89,7 @@ plans-doctor:
 	$(CONFORMITY) --check no-global-plans
 
 headers-doctor:
-	$(PYTHON) src/apothem/conformity/file_header_grep.py
+	$(INJECT) --mode check .
 
 headers-fix:
 	$(INJECT) --mode fix-in-place .

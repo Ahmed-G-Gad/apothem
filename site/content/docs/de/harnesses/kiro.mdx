@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Apothem-Harness-Adapter für Kiro (GA)."
 machineTranslated: true
-sourceHash: "1655338261c917db"
+sourceHash: "65a8b9fe5ef932ea"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -48,7 +48,7 @@ Home-Verzeichnis, bevor sie irgendetwas im Projekt ändert:
 
 Diese Ordner werden gemeinsam genutzt. Sie gehören nicht exklusiv zum Projekt:
 
-- Jedes Projekt, in das Sie `kiro` installieren, nutzt dieselbe Kopie von `~/.kiro/skills/`, und die Installation schreibt jedes Mal dieselben Dateien hinein. Kiro ist das einzige Werkzeug, das diesen Ordner liest. Die Regeln und Templates unter `~/.config/apothem/` werden auch von den Installationen der anderen Werkzeuge geschrieben, mit denselben Dateien.
+- Jedes Projekt, in das Sie `kiro` installieren, nutzt dieselbe Kopie von `~/.kiro/skills/`, und die Installation schreibt jedes Mal dieselben Dateien hinein. Kiro liest diesen Ordner. Ein weiterer Editor liest ihn ebenfalls, solange seine Einstellung `read_config_from.kiro` eingeschaltet ist, was der Standard ist. Die Regeln und Templates unter `~/.config/apothem/` werden auch von den Installationen der anderen Werkzeuge geschrieben, mit denselben Dateien.
 - `--project` legt fest, welche Steering-Datei geschrieben wird und zu welchem
   Projekt die Installation gehört. Es ändert nicht, wohin die Skills gehen.
 - Die Installation fügt Ihrem Repository keine Skill- oder Regeldatei hinzu. Das

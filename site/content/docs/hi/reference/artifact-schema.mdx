@@ -2,7 +2,7 @@
 title: "आर्टिफ़ैक्ट स्कीमा विनिर्देश"
 description: "Apothem स्रोत वृक्ष में सभी आर्टिफ़ैक्ट प्रकारों के लिए कैनोनिकल YAML frontmatter स्कीमा और आवश्यक फ़ील्ड, प्रति-वर्ग टेम्पलेट और सत्यापन नियमों के साथ।"
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,7 +61,7 @@ alwaysApply: true | false
 
 ### वैकल्पिक फ़ील्ड
 
-नियमों में कोई वैकल्पिक frontmatter फ़ील्ड नहीं होता, और — अन्य आर्टिफ़ैक्ट वर्गों के विपरीत — कोई `version` / `updated` / `scope` / `portability` फ़ील्ड भी नहीं होता। ऊपर के चार अनिवार्य फ़ील्ड ही `frontmatter_grep` द्वारा लागू किया जाने वाला पूर्ण नियम frontmatter अनुबंध हैं।
+नियमों में कोई वैकल्पिक frontmatter फ़ील्ड नहीं होता, और — अन्य आर्टिफ़ैक्ट वर्गों के विपरीत — कोई `version` / `updated` / `scope` / `portability` फ़ील्ड भी नहीं होता। ऊपर के चार अनिवार्य फ़ील्ड ही पूर्ण नियम frontmatter अनुबंध हैं। `frontmatter_grep` जाँचता है कि `name`, `description` और `alwaysApply` मौजूद हैं।
 
 ### उदाहरण
 
@@ -157,7 +157,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -170,12 +169,12 @@ effort: "high" | "medium" | "low"
 | `tools` | string (अल्पविराम-पृथक) | अनुमत टूल | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string (अल्पविराम-पृथक) | निषिद्ध टूल | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | अधिकतम वार्तालाप टर्न (सामान्यतः 5–20; 20 से ऊपर के मानों के लिए एक इनलाइन औचित्य टिप्पणी आवश्यक है) | `20` |
-| `effort` | enum | गणनात्मक दायरा | `"high"` |
 
 ### वैकल्पिक फ़ील्ड
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"
@@ -329,7 +328,7 @@ Claude Code टेम्पलेट चार इवेंट पंजीक�
 
 | फ़ाइल | भूमिका |
 | ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | `SessionStart` को `session_start_bootstrap.main()` पर और हर अन्य श्वेतसूचीबद्ध इवेंट को `emit_hook_context.main()` पर भेजता है। हमेशा 0 के साथ बाहर निकलता है। |
+| `src/apothem/hooks/dispatch.py` | `SessionStart` को `session_start_bootstrap.main()` पर भेजता है। AskUserQuestion संदेश (`PreToolUse`) को `askuserquestion_validator.main()` पर, संघनन संदेश (`PostToolUse`) को `proactive_compaction_tracker.main()` पर और सत्र-समाप्ति संदेश (`Stop`) को `session_end_gate.main()` पर भेजता है। हर अन्य संदेश को `emit_hook_context.run_hook_entry()` पर भेजता है। हमेशा 0 के साथ बाहर निकलता है। |
 | `src/apothem/hooks/session_start_bootstrap.py` | सत्र-आरंभ हुक स्क्रिप्ट — मेमोरी और प्लान-सूट सारांश संदर्भ उत्सर्जित करती है। |
 | `src/apothem/hooks/emit_hook_context.py` | डिफ़ॉल्ट हुक एमिटर — पंजीकृत `--context-file` पेलोड वहन करने वाला एक वैध एनवेलप लिखता है। |
 | `src/apothem/hooks/messages/*.md` | `--context-file` द्वारा संदर्भित स्थैतिक संदर्भ पेलोड। |
@@ -340,9 +339,9 @@ Claude Code टेम्पलेट चार इवेंट पंजीक�
 
 - `settings.json` JSON के रूप में पार्स होता है और तालिका के पाँचों इवेंटों में से प्रत्येक को घोषित करता है; कोई इवेंट गायब हो तो वह विफलता नहीं, चेतावनी है।
 - तीनों Python स्क्रिप्ट मौजूद हैं और वैध Python के रूप में पार्स होती हैं।
-- `--context-file` आर्ग्युमेंट द्वारा संदर्भित सभी संदेश फ़ाइलें मौजूद हैं।
+- `src/apothem/hooks/messages/` में सात मूल संदेश फ़ाइलें मौजूद हैं: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md` और `stop.md`। कोई फ़ाइल न मिलने पर चेतावनी दी जाती है, विफलता नहीं।
 - `src/apothem/hooks/**.py` में कोई हार्डकोडेड निरपेक्ष उपयोगकर्ता पथ (`C:\Users\...` आदि) नहीं दिखता।
-- `src/apothem/hooks/` और `scripts/` के अंतर्गत शेल आर्टिफ़ैक्ट अनुमोदित लोकेटर / बूटस्ट्रैप स्टब तक सीमित हैं।
+- `src/apothem/hooks/` के अंतर्गत शेल फ़ाइलें अनुमोदित स्टब तक सीमित हैं: `bootstrap.sh`, `find-python.{ps1,sh}` और `find-pwsh.{ps1,sh}`।
 
 ---
 

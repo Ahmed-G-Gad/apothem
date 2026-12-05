@@ -2,7 +2,7 @@
 title: "Kiro"
 description: "Adaptador de harness do Apothem para o Kiro (GA)."
 machineTranslated: true
-sourceHash: "1655338261c917db"
+sourceHash: "65a8b9fe5ef932ea"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -48,7 +48,7 @@ alterar qualquer coisa no projeto:
 
 Essas pastas são compartilhadas. Elas não são privadas do projeto:
 
-- Todo projeto em que você instala `kiro` usa a mesma cópia de `~/.kiro/skills/`, e a instalação grava os mesmos arquivos nela a cada vez. O Kiro é a única ferramenta que lê essa pasta. As regras e os templates sob `~/.config/apothem/` também são gravados pelas instalações das outras ferramentas, com os mesmos arquivos.
+- Todo projeto em que você instala `kiro` usa a mesma cópia de `~/.kiro/skills/`, e a instalação grava os mesmos arquivos nela a cada vez. O Kiro lê essa pasta. Outro editor também a lê enquanto a configuração `read_config_from.kiro` dele estiver ativada, que é o padrão. As regras e os templates sob `~/.config/apothem/` também são gravados pelas instalações das outras ferramentas, com os mesmos arquivos.
 - `--project` escolhe o arquivo de direcionamento a gravar e a qual projeto a
   instalação pertence. Ele não muda para onde vão as skills.
 - A instalação não adiciona nenhum arquivo de skill ou de regra ao seu repositório. O projeto

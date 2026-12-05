@@ -2,7 +2,7 @@
 title: "الأوامر"
 description: "تعريفات أوامر الشَّرطة المائلة التي تُنفِّذ خطّ أنابيب حزمة الخطّة، إضافةً إلى عمليات تدقيق للشيفرة والمعمارية والأمان والاعتماديات ومراجعة التوثيق."
 machineTranslated: true
-sourceHash: "fee2a74aa199f41c"
+sourceHash: "049cab1b893e2b7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -65,8 +65,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-يتحقّق فحص <bdi>`frontmatter-cohort`</bdi> في أداة التحقّق (فرع الأوامر) من العقد في
-كل ملف أمر. ويسرد <bdi>`allowed-tools`</bdi> الأدوات التي يجوز لإطار العمل تشغيلها دون
+تتحقّق بوابة المطابقة من العقد في كل ملف أمر: يتحقّق <bdi>`frontmatter-grep`</bdi> من
+وجود <bdi>`name`</bdi> و<bdi>`description`</bdi>، ويتحقّق <bdi>`frontmatter-value-grep`</bdi>
+من كل قيمة مقابل <bdi>`command.schema.json`</bdi>. ويسرد <bdi>`allowed-tools`</bdi> الأدوات التي يجوز لإطار العمل تشغيلها دون
 أن يسأل ما دام الأمر نشطًا، لذا يبقى للقراءة فقط افتراضيًا: لا تظهر الأداة ذات الآثار
 الجانبية (<bdi>Bash</bdi>، و<bdi>PowerShell</bdi>، و<bdi>Write</bdi>، و<bdi>Edit</bdi>،
 و<bdi>NotebookEdit</bdi>، و<bdi>WebFetch</bdi>) إلا في صورة قاعدة مُقيَّدة النطاق مثل

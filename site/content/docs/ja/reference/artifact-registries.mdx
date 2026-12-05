@@ -2,7 +2,7 @@
 title: "アーティファクトレジストリ"
 description: "Apothem エコシステムのアーティファクトの完全な一覧：コマンド、ルール、委任ワーカー、フック、スキル、出力スタイル、アーティファクト進化の規律、および空のアーティファクトクラスの宣言。"
 machineTranslated: true
-sourceHash: "674816056b11a213"
+sourceHash: "dfb76c4efc751170"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,7 +61,7 @@ sourceHash: "674816056b11a213"
 | ------- | ---- | ----------- |
 | `/workflow` | `src/apothem/commands/workflow.md` | 汎用のワークフローハーネシングのエントリーポイント（`/goal <<mission>>`）：真に独立したマルチワーカーの動的ワークフローを、名前付きリターン契約、所見が生き残る前の既定で反証する検証、変更台帳に開示されたミッションを超えた是正、決定的な出力のもとで駆動する。マルチワーカーのディスパッチと自動実行はオプトイン／確認ゲート付き。`workflow` スキルに支えられる |
 | `/projectify` | `src/apothem/commands/projectify.md` | チャットアプリのプロジェクト引き上げ：Claude Project、Custom GPT、または Gem のために、Description／Instruction／knowledge-Files のデリバラブルを現行の SOTA 規約へ、プラットフォームごとの測定可能なコンテキスト予算内で作成する。決定的な出力、オプトインの自律性。`projectify` スキルに支えられる |
-| `/plan` | `src/apothem/commands/plan.md` | 第一級のプランステージを連鎖させる薄いオーケストレーター（`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`）で、各ステージを前ステージの Handoff Manifest から再開する。ステージロジックは持たない——連鎖はオプトイン／確認ゲート付き（`--auto` は連続的に連鎖する） |
+| `/plan` | `src/apothem/commands/plan.md` | 第一級のプランステージを連鎖させる薄いオーケストレーター（`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`）で、各ステージを前ステージの Handoff Manifest から再開する。ステージロジックは持たない——連鎖はオプトイン／確認ゲート付き（`--autonomous` は連続的に連鎖する）。`plan-execute` は手動のステップのまま |
 
 ## 2. ルール
 
@@ -69,7 +69,7 @@ sourceHash: "674816056b11a213"
 
 > **CM-21 のファセット区分**（3 つのルールが、異なる重複しないファセットで CM-21 を共同実装します）：**創造的フィルタ＆認知的アイデンティティ** → `cognitive-identity.md`；**生成方法論（執筆＆再執筆プロトコル）** → `clean-room-generation.md`；**計画／レビュー技法** → `planning-techniques.md`。各ルールは自身のファセットを所有し、他は外部を参照します。
 
-> **Interactive-questions スキーマのポインタ。** 構造化インクワイアリの規約上の呼び出しスキーマ——必須フィールド、フィールド要約テーブル、2 つの実行可能な作業例（§2.1 のシングルセレクトと §2.2 のマルチセレクト）——は `src/apothem/rules/interactive-questions.md` §2「Structured-Inquiry Shape」に存在します。下流のアーティファクトは §2.1 または §2.2 を呼び出しテンプレートとしてコピーできます。各オプションの `description` 本体が担う 3 セグメントのオプションアノテーションスキーマは、同ファイルの §3 で規定されています。
+> **Interactive-questions スキーマのポインタ。** 構造化インクワイアリの規約上の呼び出しスキーマ——必須フィールド、フィールド要約テーブル、2 つの実行可能な作業例——の概要は `src/apothem/rules/interactive-questions.md` §2「Structured-Inquiry Shape」にあります。作業例は `src/apothem/rules/interactive-questions-canonical-shapes.md` の §1.1（シングルセレクト）と §1.2（マルチセレクト）にあります。下流のアーティファクトは §1.1 または §1.2 を呼び出しテンプレートとしてコピーできます。各オプションの `description` 本体は 3 セグメントのオプションアノテーションスキーマを担います。`interactive-questions.md` の §3 がその概要を示し、`interactive-questions-canonical-shapes.md` の §2 が完全に規定しています。
 
 ## 3. 委任ワーカー
 

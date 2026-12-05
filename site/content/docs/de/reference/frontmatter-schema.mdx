@@ -2,7 +2,7 @@
 title: "Frontmatter-Schema"
 description: "Referenzleitfaden zur Struktur des YAML-Frontmatter-Blocks, zu den Pflichtschlüsseln pro Klasse und zu den Durchsetzungsregeln der Validatoren über alle Artefaktklassen hinweg."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | `CLAUDE.md` (Wurzelkonfiguration) | `name`, `version`, `updated`, `description`, `scope`, `portability` |
 | Regeln (`src/apothem/rules/*.md`) | `name`, `description`, `pathFilter`, `alwaysApply` |
 | Commands (`src/apothem/commands/*.md`) | `name`, `version`, `updated`, `description`, `argument-hint`, `disable-model-invocation`, `portability`, `allowed-tools` |
-| Helfer, auch delegierte Worker genannt (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (optional: Ein Helfer, der ihn weglässt, erbt jedes Werkzeug; um einem Helfer, der `tools` auflistet, einen MCP-Server zu geben, nennen Sie den Server im Profilschlüssel `agent_mcp_servers`), `disallowedTools`, `maxTurns`, `effort` |
+| Helfer, auch delegierte Worker genannt (`src/apothem/agents/*.md`) | `name`, `version`, `updated`, `description`, `tools` (optional: Ein Helfer, der ihn weglässt, erbt jedes Werkzeug; um einem Helfer, der `tools` auflistet, einen MCP-Server zu geben, nennen Sie den Server im Profilschlüssel `agent_mcp_servers`), `disallowedTools`, `maxTurns`; `effort` ist optional, und kein mitgelieferter Helfer setzt ihn, daher nutzt jeder Helfer die Effort-Stufe der Sitzung |
 | Skills (`src/apothem/skills/*/SKILL.md`) | `name`, `version`, `updated`, `description`, `archetype`, `userInvocable`, `disable-model-invocation`, `allowed-tools`; die Claude Code-Installation und das Plugin sowie die gemeinsam genutzten Skill-Ordner auf Benutzerebene benennen `userInvocable` in `user-invocable` um, und das Schema verlangt, dass jeder Skill genau eine der beiden Schreibweisen trägt, niemals beide; die `Qwen Code`-Installation schreibt `allowed-tools` als `allowedTools`-Liste, den Schlüssel und die Form, die `Qwen Code` liest |
 | Output-Styles (`src/apothem/output-styles/*.md`) | `name`, `description`; jeder ausgelieferte Stil setzt außerdem `keep-coding-instructions: true`, damit Claude Code seine Anweisungen für Software-Engineering beibehält |
 
@@ -41,4 +41,4 @@ Die Schemas pro Klasse unter [`src/apothem/schemas/`](https://github.com/ahmed-g
 
 ## 3. Validatoren
 
-`scripts/dev/validate_ecosystem.py` durchläuft den Artefaktbaum, wendet die obigen Mengen an Pflichtschlüsseln an und meldet `[FAIL]` für jedes Artefakt, dem ein Pflichtfeld fehlt. Der bei jedem Schreibvorgang laufende `frontmatter-grep` in `src/apothem/conformity/frontmatter_grep.py` setzt dieselbe Struktur an den Grenzen der PreToolUse-Hooks für Write/Edit durch.
+Die oben aufgeführten JSON-Schemas pro Klasse legen die Schlüssel jeder Klasse fest. Manche verlangen weniger Schlüssel, als die Tabelle auflistet: Das Helfer-Schema verlangt nur `name` und `description`. `scripts/dev/validate_ecosystem.py` prüft die Schlüssel von `CLAUDE.md`. Die Prüfung `frontmatter-grep` in `src/apothem/conformity/frontmatter_grep.py` läuft im Konformitäts-Gate und prüft eine kleinere Menge: `name` und `description` bei Regeln, Helfern, Skills, Commands und Output-Styles, `alwaysApply` bei Regeln und `description` bei Hook-Nachrichten.

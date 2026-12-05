@@ -2,7 +2,7 @@
 title: "아티팩트 레지스트리"
 description: "Apothem 생태계 아티팩트의 완전한 열거: 명령어, 규칙, 헬퍼, 훅, 스킬, 출력 스타일, 아티팩트 진화 규율, 빈 아티팩트 클래스 선언."
 machineTranslated: true
-sourceHash: "674816056b11a213"
+sourceHash: "dfb76c4efc751170"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,7 +61,7 @@ sourceHash: "674816056b11a213"
 | ------- | ---- | ----------- |
 | `/workflow` | `src/apothem/commands/workflow.md` | 범용 워크플로 하니싱 진입점(`/goal <<mission>>`): 진정으로 독립적인 멀티 헬퍼 동적 워크플로를, 명명된 반환 계약, 소견이 살아남기 전 기본 반박 검증, 변경 원장에 공개된 미션을 넘어선 시정, 결정론적 출력 아래에서 구동; 멀티 헬퍼 디스패치와 자동 실행은 옵트인/확인 게이트 적용. `workflow` 스킬에 의해 뒷받침됨 |
 | `/projectify` | `src/apothem/commands/projectify.md` | 채팅 앱 프로젝트 격상: Claude Project, Custom GPT, 또는 Gem을 위해 Description / Instruction / knowledge-Files 산출물을 현행 SOTA 규약으로, 플랫폼별 측정 가능한 컨텍스트 예산 내에서 작성; 결정론적 출력, 옵트인 자율성. `projectify` 스킬에 의해 뒷받침됨 |
-| `/plan` | `src/apothem/commands/plan.md` | 일급 플랜 스테이지를 연결하는 얇은 오케스트레이터(`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`)로, 각 스테이지를 이전 스테이지의 Handoff Manifest에서 재개; 스테이지 로직을 지니지 않음 — 연결은 옵트인/확인 게이트 적용(`--auto`는 연속적으로 연결) |
+| `/plan` | `src/apothem/commands/plan.md` | 일급 플랜 스테이지를 연결하는 얇은 오케스트레이터(`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`)로, 각 스테이지를 이전 스테이지의 Handoff Manifest에서 재개; 스테이지 로직을 지니지 않음 — 연결은 옵트인/확인 게이트 적용(`--autonomous`는 연속적으로 연결); `plan-execute`는 수동 단계로 남음 |
 
 ## 2. 규칙
 
@@ -69,7 +69,7 @@ sourceHash: "674816056b11a213"
 
 > **CM-21 패싯 구분**(세 규칙이 서로 겹치지 않는 패싯으로 CM-21을 공동 구현): **창의적 필터 & 인지적 정체성** → `cognitive-identity.md`; **생성 방법론(작성 & 재작성 프로토콜)** → `clean-room-generation.md`; **계획/리뷰 기법** → `planning-techniques.md`. 각 규칙은 자신의 패싯을 소유하고, 다른 규칙은 외부를 참조합니다.
 
-> **Interactive-questions 스키마 포인터.** 구조화 질의의 정규 호출 스키마 — 필수 필드, 필드 요약 테이블, 두 개의 실행 가능한 작업 예시(§2.1의 단일 선택과 §2.2의 다중 선택) — 는 `src/apothem/rules/interactive-questions.md` §2 "Structured-Inquiry Shape"에 존재합니다. 하류 아티팩트는 §2.1 또는 §2.2를 호출 템플릿으로 복사할 수 있습니다. 각 옵션의 `description` 본문이 담는 3-세그먼트 옵션 주석 스키마는 동일 파일의 §3에 명시되어 있습니다.
+> **Interactive-questions 스키마 포인터.** 구조화 질의의 정규 호출 스키마 — 필수 필드, 필드 요약 테이블, 두 개의 실행 가능한 작업 예시 — 의 요약은 `src/apothem/rules/interactive-questions.md` §2 "Structured-Inquiry Shape"에 있습니다. 작업 예시는 `src/apothem/rules/interactive-questions-canonical-shapes.md`의 §1.1(단일 선택)과 §1.2(다중 선택)에 있습니다. 하류 아티팩트는 §1.1 또는 §1.2를 호출 템플릿으로 복사할 수 있습니다. 각 옵션의 `description` 본문은 3-세그먼트 옵션 주석 스키마를 담습니다. `interactive-questions.md` §3이 이를 요약하고, `interactive-questions-canonical-shapes.md` §2가 전체를 명시합니다.
 
 ## 3. 헬퍼
 

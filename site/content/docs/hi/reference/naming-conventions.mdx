@@ -2,7 +2,7 @@
 title: "नामकरण परंपराएँ"
 description: "kebab-case फ़ाइल नाम, frontmatter कुंजी प्रारूप, टाइप उपसर्गों के साथ ब्रांच नामकरण, और क्रमबद्ध आर्टिफ़ैक्ट अनुक्रमों के लिए संख्यात्मक उपसर्ग शब्दार्थ निर्धारित करता है।"
 machineTranslated: true
-sourceHash: "7818aa30c9a5c364"
+sourceHash: "d74d3a4b6c70f986"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,4 +30,4 @@ sourceHash: "7818aa30c9a5c364"
 
 ## 5. सत्यापनकर्ता
 
-`src/apothem/conformity/naming_grep.py` पर naming-grep यांत्रिक प्रवर्तन सतह है। CI इसे `make validate` के माध्यम से आह्वान करता है।
+`src/apothem/conformity/naming_grep.py` पर naming-grep यांत्रिक प्रवर्तन सतह है। CI इसे अन्य सत्यापनकर्ताओं के साथ `python -m apothem.conformity.gate --all . --strict` के माध्यम से चलाता है। स्थानीय रूप से, `make validate` वही जाँच चलाता है।

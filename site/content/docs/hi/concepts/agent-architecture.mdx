@@ -2,7 +2,7 @@
 title: "एजेंट आर्किटेक्चर"
 description: "Apothem किस तरह एक ही एजेंटिक-क्षमता समूह को सत्रह हार्नेस पर—जिनके हुक सतह और नियम प्रारूप भिन्न हैं—प्रक्षेपित करता है।"
 machineTranslated: true
-sourceHash: "be0f8df513fb3c8f"
+sourceHash: "010507f641498ee1"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -34,15 +34,15 @@ Apothem एक साझा प्रोफ़ाइल (`~/.config/apothem/prof
 | codebuddy | `.codebuddy/settings.local.json` में नेटिव SessionStart और PostToolUse; कोई PreToolUse गार्ड नहीं (वेंडर वहाँ कोई `additionalContext` प्रलेखित नहीं करता) | `.codebuddy/rules/apothem-rules.md` प्रोजेक्ट नियम फ़ाइल | वर्ग I | कोई नहीं |
 | codex | नेटिव `hooks.json` लाइफ़साइकल हुक | `AGENTS.md` साथ ही इंस्टॉल की गई स्किलों द्वारा संदर्भित समर्थन नियम | वर्ग I | कोई नहीं |
 | cursor | प्रोजेक्ट की `.cursor/hooks.json` में नेटिव `sessionStart`; अभी कोई टूल-इवेंट हुक नहीं | एक `.mdc` वर्कस्पेस नियम फ़ाइल (MDC फ़्रंटमैटर: `description` / `globs` / `alwaysApply`) | वर्ग I | कोई नहीं |
-| gemini-cli | नेटिव हुक सतह मौजूद है; केवल Apothem समर्थन सामग्री | एकल `GEMINI.md` में अंतःस्थापित नियम | वर्ग I | कोई नहीं |
+| gemini-cli | नेटिव हुक सतह मौजूद है; केवल Apothem समर्थन सामग्री | `GEMINI.md` साथ ही `.gemini/.apothem/support/rules/` के अंतर्गत समर्थन नियम | वर्ग I | कोई नहीं |
 | github-copilot | `.github/hooks/apothem.json` में नेटिव sessionStart और postToolUse; कोई preToolUse गार्ड नहीं (वेंडर वहाँ केवल अनुमति फ़ील्ड पढ़ता है) | `.github/copilot-instructions.md` में नियम | वर्ग I | कोई नहीं |
 | glm | कोई नहीं (मॉडल बैकएंड; कोई एजेंट टूल सतह नहीं) | `.apothem/providers/glm.toml` बैकएंड प्रोवाइडर कॉन्फ़िग (कोई नियम समूह नहीं) | वर्ग I | कोई नहीं |
 | hermes | केवल समर्थन सामग्री | `config.yaml` साथ ही बाहरी स्किल निर्देशिका | वर्ग II-B | `config.yaml` |
 | kimi-code | केवल समर्थन सामग्री | `AGENTS.md` साथ ही `.kimi-code/.apothem/support/` के अंतर्गत समर्थन नियम | वर्ग I | कोई नहीं |
-| kiro | `.kiro/hooks/apothem.json` में नेटिव SessionStart; कोई टूल-इवेंट हुक नहीं (वेंडर उनके आउटपुट को अनदेखा करता है) | `.kiro/steering/apothem-rules.md` स्टीयरिंग फ़ाइल | वर्ग I | कोई नहीं |
+| kiro | `.kiro/hooks/apothem.json` में नेटिव SessionStart और PostCompact; कोई टूल-इवेंट हुक नहीं (वेंडर उनके आउटपुट को अनदेखा करता है) | `.kiro/steering/apothem-rules.md` स्टीयरिंग फ़ाइल | वर्ग I | कोई नहीं |
 | open-claw | केवल समर्थन सामग्री | `openclaw.json` साथ ही अतिरिक्त स्किल निर्देशिका, और `bootstrap-extra-files` हुक द्वारा लोड की जाने वाली वर्कस्पेस नियम फ़ाइल `apothem/AGENTS.md` | वर्ग II-B | `openclaw.json` |
 | opencode | केवल समर्थन सामग्री | प्रोफ़ाइल-रेंडर किया गया JSON साथ ही नेटिव कमांड, स्किल और एजेंट | वर्ग II-B | `opencode.json` |
-| qwen-code | नेटिव PreToolUse / Stop / SessionStart | `QWEN.md` साथ ही नेटिव कमांड, स्किल और एजेंट | वर्ग II-B | `settings.json` / `QWEN.md` |
+| qwen-code | नेटिव SessionStart / PreToolUse / PreCompact / PostCompact / Stop | `QWEN.md` साथ ही नेटिव कमांड, स्किल और एजेंट | वर्ग II-B | `settings.json` / `QWEN.md` |
 | trae | कोई नहीं | `.trae/rules/apothem-rules.md` प्रोजेक्ट नियम फ़ाइल | वर्ग I | कोई नहीं |
 | windsurf | `.devin/config.local.json` में Devin Local के लिए नेटिव SessionStart और PostToolUse; कोई PreToolUse गार्ड नहीं (वेंडर वहाँ कोई संदर्भ चैनल प्रलेखित नहीं करता) | `.devin/rules/` में एक नियम फ़ाइल | वर्ग I | कोई नहीं |
 | zed | कोई नहीं | प्रोजेक्ट-रूट `.rules` सपाट फ़ाइल | वर्ग I | कोई नहीं |
@@ -71,7 +71,7 @@ gemini-cli के तहत `GEMINI.md` का एक अंतःस्था�
 केननिकल-मास्टर समूह यहाँ रहता है:
 
 ```
-src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines}/
+src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
 प्रत्येक अडैप्टर इस समूह के एक उपसमुच्चय का प्रसार करता है। प्रति-टूल उपसमुच्चय
@@ -123,7 +123,7 @@ CLI चलाता है:
 
 | अक्ष | सत्रह हार्नेस के आर-पार देखी गई सीमा |
 |------|---------------------------------------------|
-| हुक सतह | नेटिव मल्टी-इवेंट (claude-code, codex, qwen-code) → उन इवेंट पर नेटिव जिन्हें वेंडर मॉडल तक पहुँचाता है (codebuddy: SessionStart और PostToolUse; cursor: sessionStart; github-copilot: sessionStart और postToolUse; kiro: SessionStart; windsurf: SessionStart और PostToolUse) → केवल-समर्थन हुक सामग्री (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → अडैप्टर द्वारा कोई हुक पंजीकृत नहीं (glm, trae, zed) |
+| हुक सतह | नेटिव मल्टी-इवेंट (claude-code, codex, qwen-code) → उन इवेंट पर नेटिव जिन्हें वेंडर मॉडल तक पहुँचाता है (codebuddy: SessionStart और PostToolUse; cursor: sessionStart; github-copilot: sessionStart और postToolUse; kiro: SessionStart और PostCompact; windsurf: SessionStart और PostToolUse) → केवल-समर्थन हुक सामग्री (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → अडैप्टर द्वारा कोई हुक पंजीकृत नहीं (glm, trae, zed) |
 | नियम-सक्रियण प्रारूप | सपाट `.md` (claude-code) → प्लगइन नियम (antigravity) → `.mdc` वर्कस्पेस (cursor) → निर्देशिका नियम (codebuddy, trae, windsurf) → स्टीयरिंग फ़ाइल (kiro) → प्रोजेक्ट-रूट सपाट फ़ाइल (zed) → एकल अंतःस्थापित फ़ाइल (codex, gemini-cli, github-copilot, kimi-code) → हुक-लोडेड वर्कस्पेस नियम फ़ाइल (open-claw) → कॉन्फ़िग-संदर्भित समर्थन सामग्री (hermes, opencode, qwen-code) → बैकएंड प्रोवाइडर कॉन्फ़िग (glm) |
 | अडैप्टर वर्ग | वर्ग I रॉ-प्रसार → वर्ग II-A रॉ + वेंडर सेटिंग्स → वर्ग II-B प्रोफ़ाइल-रेंडर्ड एकल-सतह |
 

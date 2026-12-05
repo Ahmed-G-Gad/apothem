@@ -23,7 +23,10 @@ directory (the project-local default).
 Per-harness memory, contexts, and learning stores union-merge into the shared
 store by id; learning signals concatenate-dedup; a conflicting record (same id,
 different body) is skipped, never overwritten. A legacy `.plans/` tree moves
-under `.apothem/plans/`. Every consumed source is backed up first. The
+under `.apothem/plans/` when that folder is missing or empty. When
+`.apothem/plans/` already has content, `.plans/` stays where it is, and the
+run adds a note (also in the JSON `notes`) naming the folder to merge by hand.
+Every consumed source is backed up first. The
 migration is idempotent — re-running on an already-migrated tree is a no-op.
 
 ## Options
@@ -33,7 +36,7 @@ migration is idempotent — re-running on an already-migrated tree is a no-op.
 | `--project PATH` | Folder whose legacy layout is migrated. Without it, the current working directory is used. |
 | `--dry-run` | Detect the legacy layout and report what would migrate without writing. |
 | `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Emit additional diagnostic output. |
+| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |

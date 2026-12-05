@@ -2,7 +2,7 @@
 title: "Berkontribusi ke Apothem — Panduan Pengembang"
 description: "Pelihara dan perluas ekosistem Apothem dengan menulis aturan, command, helper, skill, dan hook menggunakan skema kanonis, persyaratan frontmatter, dan prosedur validasi."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -144,12 +144,13 @@ Pola: huruf kecil, tanda hubung di antara kata, tanpa spasi atau garis bawah.
   dan menjalankan `dispatch.py`, sehingga penangan tetap berupa Python. Daftarkan
   hook baru di `hooks.json` dan di templat `settings.json` Claude Code.
   `dispatch.py` merutekan `SessionStart` ke
-  `session_start_bootstrap.main()` dan
-  setiap peristiwa lain yang masuk daftar izin ke `emit_hook_context.main()`.
-  Satu-satunya stub shell yang diizinkan di bawah `src/apothem/hooks/` atau
-  `scripts/` adalah enam berkas pelokasi dan bootstrap
-  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`); berkas
-  `.ps1` / `.sh` lain mana pun gagal dalam pemeriksaan higiene
+  `session_start_bootstrap.main()`, pesan AskUserQuestion, pemadatan, dan akhir sesi
+  ke penjaganya masing-masing, dan setiap pesan lain ke
+  `emit_hook_context.run_hook_entry()`.
+  Satu-satunya stub shell yang diizinkan di bawah `src/apothem/hooks/`
+  adalah lima berkas pelokasi dan bootstrap
+  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); berkas
+  `.ps1` atau `.sh` lain mana pun di sana gagal dalam pemeriksaan higiene
   `scripts/dev/validate_hooks.py`.
 
 ### Rujukan Silang
@@ -295,7 +296,7 @@ Aturan artefak di atas tidak berlaku untuk suite rencana. Versi suite rencana ad
 - Jaga langkah Procedure dan Examples tetap selaras dengan kenyataan.
 - Sinyal deteksi harus mencerminkan ungkapan pengguna yang sebenarnya dalam penggunaan saat ini.
 - Pecah sebuah skill begitu panjangnya melewati ~150 baris (lihat
-  `auto-memory.md` § Topic File Management).
+  `auto-memory-topic-files.md` § Topic File Management).
 
 ## Langkah demi Langkah: Menambahkan Aturan Baru
 
@@ -304,7 +305,7 @@ Aturan artefak di atas tidak berlaku untuk suite rencana. Versi suite rencana ad
 Apakah aturan ini tumpang tindih dengan aturan yang sudah ada? Cari konten terkait di `src/apothem/rules/`.
 
 Jika tumpang tindihnya >50%, pertimbangkan untuk memperluas aturan yang sudah ada sebagai gantinya. Lihat
-`persistent-conventions-vigilance.md` § Artifact Evolution.
+`persistent-conventions-vigilance.md` § Proactive Evolution.
 
 ### 2. Tulis Konten
 
@@ -978,13 +979,14 @@ ketika jumlah tersebut melampaui batas atas byte (dilaporkan sebagai
 `always-on-ceiling-bytes`) atau indeks aturan melampaui batas atasnya sendiri.
 Claude Code, OpenCode, dan Antigravity memuat salinan aturannya tanpa bagian
 Bindings, sehingga yang dimuat lebih kecil daripada angka yang dilaporkan
-pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk tiga belas
+pemeriksaan ini. Laporan itu juga memuat `path-loaded`: untuk empat belas
 pembacaan rutin, seperti `README.md`, sebuah berkas Python, `CLAUDE.md`, dan
 sebuah halaman dokumentasi, jumlah byte aturan berfilter jalur yang dimuat
 setiap pembacaan beserta batas atas yang berlaku untuknya. Ketika diarahkan ke
 direktori aturan yang dikirimkan, pemeriksaan ini gagal bila suatu pembacaan
 memuat lebih dari batas atasnya. Berkas biasa berbagi satu batas atas
-(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md` dan `AGENTS.md` memiliki
+(`path-loaded-ceiling-bytes`). Pembacaan `CLAUDE.md`, `AGENTS.md`, dan
+berkas instruksi di bawah `.github/` memiliki
 batas atas yang lebih rendah, karena hanya aturan untuk berkas instruksi yang
 dimuat, sedangkan halaman dokumentasi memiliki batas atas yang lebih tinggi.
 Setiap batas atas berada sekitar 5% di atas yang dimuat jenis pembacaan itu saat
@@ -1031,7 +1033,7 @@ Jika `FINDINGS` dilaporkan:
 Lihat:
 
 - Skema frontmatter: `site/content/docs/reference/artifact-schema.mdx`
-- Siklus hidup artefak: `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- Siklus hidup artefak: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Mandat operasional: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Rujukan suite rencana: `src/apothem/skills/plan-suite/master-template.md`
 - Catatan rilis: `CHANGELOG.md`

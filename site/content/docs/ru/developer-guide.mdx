@@ -2,7 +2,7 @@
 title: "Вклад в Apothem — руководство разработчика"
 description: "Сопровождайте и расширяйте экосистему Apothem, создавая правила, команды, помощников, навыки и хуки с каноническими схемами, требованиями к фронтматтеру и процедурами проверки."
 machineTranslated: true
-sourceHash: "9f582398ffce43e2"
+sourceHash: "91b9fc9ddab9769b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -143,11 +143,12 @@ Schema, приоритет у схем.
   запускают `hooks/lib/bootstrap.sh` через `bash`; эта заглушка находит Python и запускает
   `dispatch.py`, поэтому обработчики остаются на Python. Новый хук регистрируйте в
   `hooks.json` и в шаблоне `settings.json` для Claude Code. `dispatch.py` направляет
-  `SessionStart` в `session_start_bootstrap.main()`, а каждое другое разрешённое событие — в
-  `emit_hook_context.main()`. Единственные shell-заглушки, разрешённые в
-  `src/apothem/hooks/` или `scripts/`, — это шесть файлов локатора и начальной загрузки
-  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`); любой другой файл
-  `.ps1` / `.sh` не проходит проверку гигиены `scripts/dev/validate_hooks.py`.
+  `SessionStart` в `session_start_bootstrap.main()`, сообщения AskUserQuestion, сжатия
+  контекста и завершения сеанса — в их собственные защитные обработчики, а каждое другое
+  сообщение — в `emit_hook_context.run_hook_entry()`. Единственные shell-заглушки, разрешённые в
+  `src/apothem/hooks/`, — это пять файлов локатора и начальной загрузки
+  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); любой другой файл
+  `.ps1` или `.sh` там не проходит проверку гигиены `scripts/dev/validate_hooks.py`.
 
 ### Перекрёстные ссылки
 
@@ -297,7 +298,7 @@ alwaysApply: false
 - Сигналы обнаружения должны отражать реальные формулировки пользователей в
   текущем использовании.
 - Разделяйте навык, как только он превышает ~150 строк (см.
-  `auto-memory.md` § Topic File Management).
+  `auto-memory-topic-files.md` § Topic File Management).
 
 ## Пошагово: добавление нового правила
 
@@ -307,7 +308,7 @@ alwaysApply: false
 содержимое в `src/apothem/rules/`.
 
 Если пересечение >50%, рассмотрите вместо этого расширение существующего
-правила. См. `persistent-conventions-vigilance.md` § Artifact Evolution.
+правила. См. `persistent-conventions-vigilance.md` § Proactive Evolution.
 
 ### 2. Напишите содержимое
 
@@ -992,13 +993,13 @@ glm             Nothing: GLM is a model backend and loads no instruction files.
 `always-on-ceiling-bytes`) или индекс правил превышает собственный порог.
 Claude Code, OpenCode и Antigravity загружают свои копии правил без раздела
 Bindings, поэтому загружают меньше значения, которое сообщает эта проверка.
-Отчёт также содержит `path-loaded`: для тринадцати обычных чтений, например
+Отчёт также содержит `path-loaded`: для четырнадцати обычных чтений, например
 `README.md`, файла Python, `CLAUDE.md` и страницы документации, — байты правил
 с фильтром по путям, которые загружает каждое чтение, и порог, который к нему
 применяется. Если направить проверку на поставляемый каталог правил, она
 завершается с ошибкой, когда какое-либо чтение загружает больше своего порога.
 Обычные файлы делят один порог (`path-loaded-ceiling-bytes`). У чтений
-`CLAUDE.md` и `AGENTS.md` порог ниже, потому что при них загружаются только
+`CLAUDE.md`, `AGENTS.md` и файла инструкций в `.github/` порог ниже, потому что при них загружаются только
 правила для файлов инструкций, а у страниц документации — выше. Каждый порог
 примерно на 5 % выше того, что такое чтение загружает сейчас.
 
@@ -1044,7 +1045,7 @@ pytest tests                                    # Unit tests for the hook runtim
 Обращайтесь к:
 
 - Схема фронтматтера: `site/content/docs/reference/artifact-schema.mdx`
-- Жизненный цикл артефактов: `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- Жизненный цикл артефактов: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Операционные мандаты: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Справочник по набору планов: `src/apothem/skills/plan-suite/master-template.md`
 - Примечания к релизам: `CHANGELOG.md`

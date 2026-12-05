@@ -23,7 +23,7 @@ the `click` and `rich` packages, on the `PATH`):
 - `npx @ahmed-g-gad/apothem@1.6.0 update --harness codex` — refresh to the current profile.
 - `npx @ahmed-g-gad/apothem@1.6.0 uninstall --harness codex` — remove the files the install wrote.
 
-Pass `--harness all` to sync every supported tool at once. Every install backs
+Pass `--harness all --project .` from your project folder to sync every supported tool at once. Every install backs
 up existing targets first. The matching uninstall removes only the files
 Apothem wrote and lists any file of yours it kept; when it cannot finish, it
 says why and exits non-zero, so a second run can finish.

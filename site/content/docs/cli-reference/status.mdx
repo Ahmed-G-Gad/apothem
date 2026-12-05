@@ -36,6 +36,7 @@ The `drift` value is one of:
 | `absent` | The harness is not installed, so there is nothing to compare. |
 | `needs-project` | A project-scope harness was reported without `--project`, so its target cannot be resolved. Pass `--project PATH` to inspect it. |
 | `unknown` | The default profile could not be loaded, so an installed harness has no baseline to compare against. Fix the profile to restore the drift verdict. |
+| `error` | The adapter failed while reporting its status. The row also carries `outcome: "error"` and a `message`, and the command exits 2. |
 
 Drift is reported, never treated as an error: `status` exits 0 even when one or
 more harnesses report `drift`. Drift is a fact about your setup, not a failure
@@ -59,7 +60,7 @@ exists, so the advisory is the only signal that the baseline never loaded.
 | `--profile PATH` | Shared profile YAML that selects the drift baseline. Without it, the default profile (`~/.config/apothem/profile.yaml`) is used. |
 | `--project PATH` | Project root for project-scope harnesses. Without it, project-scope harnesses report `needs-project`. |
 | `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Emit additional diagnostic output. |
+| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |

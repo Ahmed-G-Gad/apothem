@@ -2,7 +2,7 @@
 title: "Apothem बनाम कच्चा GitHub Copilot कॉन्फ़िगरेशन"
 description: "GitHub Copilot की copilot-instructions.md को हाथ से अनुरक्षित करने बनाम उसे Apothem की साझा प्रोफ़ाइल से रेंडर करने की तुलना।"
 machineTranslated: true
-sourceHash: "67bed0c39bcbf059"
+sourceHash: "ad741d397e5c9316"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,9 +24,10 @@ Apothem का github-copilot अडैप्टर उस फ़ाइल क�
 ## Apothem क्या प्रबंधित करता है
 
 github-copilot अडैप्टर साझा नियमों को `.github/copilot-instructions.md` में
-अंतःस्थापित करता है। Copilot हुक को `.github/hooks/*.json` में दस्तावेज़ित करता है,
-जिसे अडैप्टर नहीं लिखता, इसलिए गार्डरेल का अभिप्राय पूरी तरह रेंडर किए गए
-निर्देशों में वहन किया जाता है। साझा नियमों में हर बदलाव अगले `apothem update` पर
+अंतःस्थापित करता है। यह `.github/hooks/apothem.json` भी लिखता है।
+यह फ़ाइल एक हुक जोड़ती है जो सत्र शुरू होने पर चलता है और एक जो हर टूल कॉल के
+बाद चलता है। यह कोई ऐसा हुक नहीं जोड़ती जो टूल कॉल से पहले चले, इसलिए गार्डरेल
+रेंडर किए गए निर्देशों में ही रहते हैं। साझा नियमों में हर बदलाव अगले `apothem update` पर
 फ़ाइल को फिर से रेंडर करता है।
 
 ## माइग्रेशन पथ

@@ -2,7 +2,7 @@
 title: "migrate-workspace"
 description: "Referensi CLI untuk perintah apothem migrate-workspace."
 machineTranslated: true
-sourceHash: "815adead2049cfc3"
+sourceHash: "5c4ab077cf1c93ba"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -25,7 +25,10 @@ kerja saat ini (default lokal-proyek).
 Penyimpanan memori, konteks, dan pembelajaran per-harness digabung secara union
 ke dalam penyimpanan bersama berdasarkan id; sinyal pembelajaran disambung lalu
 dideduplikasi; rekaman yang berkonflik (id sama, isi berbeda) dilewati, tidak
-pernah ditimpa. Pohon `.plans/` warisan dipindahkan ke bawah `.apothem/plans/`.
+pernah ditimpa. Pohon `.plans/` warisan dipindahkan ke bawah `.apothem/plans/` bila folder itu belum ada atau kosong.
+Bila `.apothem/plans/` sudah berisi, `.plans/` tetap di tempatnya, dan proses
+menambahkan catatan (juga di `notes` pada JSON) yang menyebut folder yang perlu
+digabung secara manual.
 Setiap sumber yang dikonsumsi dicadangkan terlebih dahulu. Migrasi ini
 idempoten — menjalankannya ulang pada pohon yang sudah dimigrasi tidak
 melakukan apa pun.
@@ -37,7 +40,7 @@ melakukan apa pun.
 | `--project PATH` | Folder yang tata letak warisannya dimigrasi. Tanpa opsi ini, direktori kerja saat ini yang digunakan. |
 | `--dry-run` | Mendeteksi tata letak warisan dan melaporkan apa yang akan dimigrasi tanpa menulis. |
 | `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Memancarkan keluaran diagnostik tambahan. |
+| `--verbose`, `-v` | Diterima demi konsistensi dengan perintah lain; perintah ini tidak mencetak keluaran tambahan. |
 | `--format plain\|json` | Format keluaran (default: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
 | `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |

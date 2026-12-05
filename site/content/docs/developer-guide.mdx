@@ -135,12 +135,13 @@ Pattern: lowercase, hyphens between words, no spaces or underscores.
   run `hooks/lib/bootstrap.sh` through `bash`; that stub locates Python and runs
   `dispatch.py`, so the handlers stay Python. Register a new hook in `hooks.json`
   and in the Claude Code `settings.json` template. `dispatch.py` routes
-  `SessionStart` to
-  `session_start_bootstrap.main()` and
-  every other whitelisted event to `emit_hook_context.main()`. The only shell
-  stubs permitted under `src/apothem/hooks/` or `scripts/` are the six locator and bootstrap
-  files (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.{ps1,sh}`); any other `.ps1` /
-  `.sh` file fails the `scripts/dev/validate_hooks.py` hygiene check.
+  `SessionStart` to `session_start_bootstrap.main()`, the AskUserQuestion,
+  compaction and session-end messages to their own guards, and every other
+  message to `emit_hook_context.run_hook_entry()`. The only shell stubs
+  permitted under `src/apothem/hooks/` are the five locator and bootstrap files
+  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); any other
+  `.ps1` or `.sh` file there fails the `scripts/dev/validate_hooks.py` hygiene
+  check.
 
 ### Cross-References
 
@@ -284,7 +285,7 @@ The artifact rule above does not apply to plan suites. A plan suite's version is
 - Keep Procedure steps and Examples synchronized with reality.
 - Detection signals must reflect actual user phrasing in current usage.
 - Split a skill once it crosses ~150 lines (see
-  `auto-memory.md` § Topic File Management).
+  `auto-memory-topic-files.md` § Topic File Management).
 
 ## Step-by-Step: Adding a New Rule
 
@@ -293,7 +294,7 @@ The artifact rule above does not apply to plan suites. A plan suite's version is
 Does this rule overlap with existing rules? Search `src/apothem/rules/` for related content.
 
 If overlap >50%, consider extending an existing rule instead. See
-`persistent-conventions-vigilance.md` § Artifact Evolution.
+`persistent-conventions-vigilance.md` § Proactive Evolution.
 
 ### 2. Write Content
 
@@ -939,13 +940,13 @@ Pointed at the shipped rules directory, the check also fails when that sum
 exceeds a byte ceiling (reported as `always-on-ceiling-bytes`) or the rule index
 exceeds its own. Claude Code, OpenCode and Antigravity load their rule copies
 without the Bindings section, so they load less than the figure this check
-reports. The report also carries `path-loaded`: for thirteen routine reads,
+reports. The report also carries `path-loaded`: for fourteen routine reads,
 such as `README.md`, a Python file, `CLAUDE.md` and a documentation page, the
 bytes of the path-filtered rules each read loads and the ceiling that read is
 held to. Pointed at the shipped rules directory, the check fails when any read
 loads more than its ceiling. Ordinary files share one ceiling
-(`path-loaded-ceiling-bytes`). Reads of `CLAUDE.md` and `AGENTS.md` have a lower
-ceiling, since only the rules for instruction files load on them, and
+(`path-loaded-ceiling-bytes`). Reads of `CLAUDE.md`, `AGENTS.md` and the instruction file under `.github/`
+have a lower ceiling, since only the rules for instruction files load on them, and
 documentation pages a higher one. Each ceiling sits about 5% above what that
 kind of read loads today.
 
@@ -990,7 +991,7 @@ If `FINDINGS` reported:
 Refer to:
 
 - Frontmatter schema: `site/content/docs/reference/artifact-schema.mdx`
-- Artifact lifecycle: `src/apothem/rules/persistent-conventions-vigilance.md` § Artifact Evolution
+- Artifact lifecycle: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
 - Operational mandates: `src/apothem/rules/operational-mandates.md` CM-1–10
 - Plan suite reference: `src/apothem/skills/plan-suite/master-template.md`
 - Release notes: `CHANGELOG.md`

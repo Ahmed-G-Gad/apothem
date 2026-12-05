@@ -2,7 +2,7 @@
 title: "Eigene Regel"
 description: "Eine eigene, dauerhaft aktive Regel für Ihr Projekt erstellen."
 machineTranslated: true
-sourceHash: "69efcab14f844e72"
+sourceHash: "b10860a1d73b6100"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -55,9 +55,9 @@ Eine korrekt aufgebaute Regel meldet einen fehlerfreien Durchlauf:
 }
 ```
 
-## An die Harnesses verteilen
+## Andere Harnesses erreichen
 
-Führen Sie den Update-Befehl einmal je installiertem Harness aus:
+Claude Code liest die Datei direkt aus `~/.claude/rules/`. `apothem update` kopiert sie nicht in andere Harnesses, weil es nur die Regeln kopiert, die mit Apothem ausgeliefert werden. Um dieselbe Regel überall anzuwenden, fügen Sie eine einzeilige Fassung davon der Liste `rules:` in `~/.config/apothem/profile.yaml` hinzu. Führen Sie dann den Update-Befehl einmal je installiertem Harness aus:
 
 ```bash
 apothem update --harness claude-code

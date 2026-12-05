@@ -2,7 +2,7 @@
 title: "아티팩트 스키마 명세"
 description: "Apothem 소스 트리의 모든 아티팩트 타입에 대한 정식 YAML 프런트매터 스키마와 필수 필드, 그리고 클래스별 템플릿과 검증 규칙입니다."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -65,7 +65,7 @@ alwaysApply: true | false
 
 ### 선택 필드
 
-규칙에는 선택 프런트매터 필드가 없으며, 다른 아티팩트 클래스와 달리 `version` / `updated` / `scope` / `portability` 필드도 없습니다. 위의 네 가지 필수 필드가 `frontmatter_grep`이 강제하는 규칙 프런트매터 계약의 전부입니다.
+규칙에는 선택 프런트매터 필드가 없으며, 다른 아티팩트 클래스와 달리 `version` / `updated` / `scope` / `portability` 필드도 없습니다. 위의 네 가지 필수 필드가 규칙 프런트매터 계약의 전부입니다. `frontmatter_grep`은 `name`, `description`, `alwaysApply`가 있는지 확인합니다.
 
 ### 예시
 
@@ -161,7 +161,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -174,12 +173,12 @@ effort: "high" | "medium" | "low"
 | `tools` | string(쉼표로 구분) | 허용 도구 | `"Read, Glob, Grep, Bash"` |
 | `disallowedTools` | string(쉼표로 구분) | 금지 도구 | `"Write, Edit, TodoWrite"` |
 | `maxTurns` | integer | 최대 대화 턴 수(일반적으로 5–20, 20을 초과하는 값에는 인라인 근거 주석이 필요) | `20` |
-| `effort` | enum | 연산 범위 | `"high"` |
 
 ### 선택 필드
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"
@@ -334,7 +333,7 @@ Claude Code 템플릿은 SessionStart, PreToolUse, PostToolUse, Stop의 네 가�
 
 | 파일 | 역할 |
 | ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | `SessionStart`는 `session_start_bootstrap.main()`으로, 허용 목록에 있는 다른 모든 이벤트는 `emit_hook_context.main()`으로 라우팅합니다. 항상 0으로 종료합니다. |
+| `src/apothem/hooks/dispatch.py` | `SessionStart`는 `session_start_bootstrap.main()`으로 라우팅합니다. AskUserQuestion 메시지(`PreToolUse`)는 `askuserquestion_validator.main()`으로, 압축 메시지(`PostToolUse`)는 `proactive_compaction_tracker.main()`으로, 세션 종료 메시지(`Stop`)는 `session_end_gate.main()`으로 라우팅합니다. 그 밖의 모든 메시지는 `emit_hook_context.run_hook_entry()`로 보냅니다. 항상 0으로 종료합니다. |
 | `src/apothem/hooks/session_start_bootstrap.py` | 세션 시작 훅 스크립트 — 메모리와 플랜 스위트 요약 컨텍스트를 내보냅니다. |
 | `src/apothem/hooks/emit_hook_context.py` | 기본 훅 이미터 — 등록된 `--context-file` 페이로드를 담은 유효한 엔벨로프를 씁니다. |
 | `src/apothem/hooks/messages/*.md` | `--context-file`이 참조하는 정적 컨텍스트 페이로드. |
@@ -345,9 +344,9 @@ Claude Code 템플릿은 SessionStart, PreToolUse, PostToolUse, Stop의 네 가�
 
 - `settings.json`이 JSON으로 파싱되고 표의 다섯 가지 이벤트를 각각 선언합니다. 누락된 이벤트는 실패가 아니라 경고입니다.
 - 세 Python 스크립트가 모두 존재하고 유효한 Python으로 파싱됩니다.
-- `--context-file` 인수가 참조하는 모든 메시지 파일이 존재합니다.
+- `src/apothem/hooks/messages/`에 7개의 핵심 메시지 파일이 존재합니다: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md`, `stop.md`. 파일이 없으면 실패가 아니라 경고입니다.
 - 하드코딩된 절대 사용자 경로(`C:\Users\...` 등)가 `src/apothem/hooks/**.py`에 나타나지 않습니다.
-- `src/apothem/hooks/`와 `scripts/` 아래의 셸 아티팩트는 승인된 로케이터 / 부트스트랩 스텁으로 제한됩니다.
+- `src/apothem/hooks/` 아래의 셸 파일은 승인된 스텁으로 제한됩니다: `bootstrap.sh`, `find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`.
 
 ---
 

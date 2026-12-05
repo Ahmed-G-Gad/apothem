@@ -3,9 +3,11 @@
 <!-- REUSE-IgnoreStart -->
 # Site build & guard scripts
 
-Node build-and-guard scripts for the documentation site. Each is a self-contained
-`.mjs` using only Node built-ins, anchored to its own location (`SCRIPT_DIR`) so
-it resolves the same tree regardless of the working directory it is invoked from.
+Node build-and-guard scripts for the documentation site. Each is an `.mjs` file
+anchored to its own location (`SCRIPT_DIR`), so it resolves the same tree
+regardless of the working directory it is invoked from. Most use only Node
+built-ins. `cut-at-word.mjs`, `update-reference-inventory.mjs` and
+`github-slugger-table.mjs` also need the packages that `npm ci` installs.
 Run any of them from `site/`.
 
 ## Scripts

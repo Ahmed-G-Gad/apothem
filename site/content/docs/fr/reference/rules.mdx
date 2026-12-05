@@ -2,7 +2,7 @@
 title: "Règles"
 description: "Règles comportementales toujours actives et filtrées par chemin régissant la résolution de problèmes, l'artisanat du code, l'architecture propre, la planification et la qualité à travers l'ensemble des règles comportementales."
 machineTranslated: true
-sourceHash: "b788af5e664eae8a"
+sourceHash: "800a2a337214d1f0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -34,11 +34,10 @@ alwaysApply: <true | false>
 
 Sur une règle toujours active, `pathFilter` est la chaîne vide (`""`) et
 `alwaysApply` vaut `true` ; sur une règle filtrée par chemin, `pathFilter` porte
-la liste de globs et `alwaysApply` vaut `false`. Le contrat lisible par machine
-est
+la liste de globs et `alwaysApply` vaut `false`. La vérification
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`) ; la vérification
-`frontmatter-cohort` du validateur le vérifie sur chaque fichier de règle.
+exige `name`, `description` et `alwaysApply` sur chaque règle. Elle
+accepte `pathFilter` mais ne l'exige pas.
 
 `pathFilter` et `alwaysApply` sont neutres vis-à-vis de l'environnement. Chaque
 adaptateur les traduit là où son environnement dispose d'un champ de portée

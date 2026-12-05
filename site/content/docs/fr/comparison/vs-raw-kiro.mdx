@@ -2,7 +2,7 @@
 title: "Apothem face à la configuration manuelle de Kiro"
 description: "Maintenir à la main les fichiers de pilotage de Kiro sous .kiro/steering/ face à les rendre depuis le profil partagé d'Apothem."
 machineTranslated: true
-sourceHash: "58351c9a748f4d91"
+sourceHash: "5db0b15000bb5f73"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,8 +28,10 @@ L'adaptateur kiro rend les règles partagées dans un fichier de pilotage
 `apothem-rules.md` dédié avec un front matter `inclusion: always` et ne touche pas aux
 fichiers de fondation rédigés par l'opérateur de Kiro. Il écrit aussi les quatorze
 auxiliaires d'Apothem sous forme d'agents personnalisés Kiro dans
-`<project>/.kiro/agents/`, pour Kiro IDE 1.0 et Kiro CLI V3. Kiro documente des
-hooks d'agent, que l'adaptateur n'écrit pas, l'intention de garde-fou réside donc dans la prose des règles plutôt que dans un point
+`<project>/.kiro/agents/`, pour Kiro IDE 1.0 et Kiro CLI V3. Il écrit aussi
+`.kiro/hooks/apothem.json` avec deux hooks : l'un s'exécute au démarrage d'une session,
+l'autre restaure l'état de travail après que Kiro a compacté la conversation. Il
+n'ajoute aucun hook sur les appels d'outil ; l'intention de garde-fou réside donc dans la prose des règles plutôt que dans un point
 d'interception des appels d'outil. Chaque modification des règles partagées rend à
 nouveau le fichier lors du prochain `apothem update`.
 

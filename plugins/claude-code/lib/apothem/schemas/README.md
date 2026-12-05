@@ -78,7 +78,7 @@ identifier, so the same record applies across every installation target.
 
 | File | Purpose |
 |------|---------|
-| [`authorship-header.txt`](authorship-header.txt) | Byte-exact canonical authorship-header fixture (all variant families). The conformity tooling renders per-variant blocks from these lines. |
+| [`authorship-header.txt`](authorship-header.txt) | Byte-exact canonical authorship-header fixture: one line, the MIT license tag in hash-comment form. The injector and the header checks build every other comment family's form from it. |
 | [`header-exceptions.txt`](header-exceptions.txt) | Glob list of file classes exempt from authorship-header injection — a pathspec fixture, one pattern per non-comment line. |
 | [`profile.example.yaml`](profile.example.yaml) | Worked example of a shared profile — copy to `~/.config/apothem/profile.yaml` and edit; validated against `profile.schema.json`. |
 | [`profile.minimal.yaml`](profile.minimal.yaml) | Minimal valid shared profile — the smallest profile that validates against `profile.schema.json`; consumed by `../cli/_helpers.py`, `__init__.py`, and the profile / rollback / learning tests. |

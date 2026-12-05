@@ -98,8 +98,8 @@ top-level `.github/README.md` would, and none exists.
   it. No job uses write-all.
 - **Runner hardening.** Every job's first step is `step-security/harden-runner`;
   jobs with a small, stable endpoint set (`dco.yml`, `dependency-review.yml`,
-  `installer-lint.yml`, `scorecard.yml`) set `egress-policy: block` with an
-  explicit allowlist, and the rest run `audit`. `zizmor.yml` and
+  `installer-lint.yml`, `pr-title.yml`, `scorecard.yml`) set
+  `egress-policy: block` with an explicit allowlist, and the rest run `audit`. `zizmor.yml` and
   `license-audit.yml` stay on `audit` because their endpoint sets are not
   stable enough to allowlist without false-failing the job.
 - **Concurrency.** Each workflow except the reusable `reusable-python-setup.yml`

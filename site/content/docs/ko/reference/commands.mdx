@@ -2,7 +2,7 @@
 title: "명령"
 description: "플랜 스위트 파이프라인을 구현하는 슬래시 명령 정의와 코드, 아키텍처, 보안, 종속성, 문서 검토를 위한 감사입니다."
 machineTranslated: true
-sourceHash: "fee2a74aa199f41c"
+sourceHash: "049cab1b893e2b7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -62,8 +62,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-검증기의 `frontmatter-cohort` 검사(Command 분기)는 모든 명령 파일에서 이
-계약을 검증합니다. `allowed-tools`는 명령이 활성 상태인 동안 하니스가 묻지 않고
+적합성 게이트는 모든 명령 파일에서 이 계약을 검사합니다.
+`frontmatter-grep`은 `name`과 `description`이 있는지 검사하고,
+`frontmatter-value-grep`은 각 값을 `command.schema.json`에 대조해 검사합니다. `allowed-tools`는 명령이 활성 상태인 동안 하니스가 묻지 않고
 실행할 수 있는 도구를 나열하므로, 기본적으로 읽기 전용으로 유지됩니다. 부작용이
 있는 도구(Bash, PowerShell, Write, Edit, NotebookEdit, WebFetch)는
 `Bash(git log *)` 같은 범위 지정 규칙으로만 나타나며, 맨

@@ -21,9 +21,10 @@ page contrasts hand-maintaining that config against managing it with Apothem.
 ## What Apothem manages
 
 The github-copilot adapter embeds the shared rules into
-`.github/copilot-instructions.md`. Copilot documents hooks in
-`.github/hooks/*.json`, which the adapter does not write, so guardrail intent is
-carried entirely in the rendered instructions. Every change to the shared rules
+`.github/copilot-instructions.md`. It also writes `.github/hooks/apothem.json`.
+That file adds one hook that runs when a session starts and one that runs after
+each tool call. It adds no hook that runs before a tool call, so the rendered
+instructions carry the guardrails. Every change to the shared rules
 re-renders the file on the next `apothem update`.
 
 ## Migration path

@@ -2,7 +2,7 @@
 title: "Apothem im Vergleich zur manuellen Kiro-Konfiguration"
 description: "Die Steuerungsdateien von Kiro unter .kiro/steering/ von Hand pflegen, verglichen mit dem Rendern aus dem gemeinsamen Profil von Apothem."
 machineTranslated: true
-sourceHash: "58351c9a748f4d91"
+sourceHash: "5db0b15000bb5f73"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,8 +28,10 @@ Der kiro-Adapter rendert die geteilten Regeln in eine dedizierte
 `apothem-rules.md`-Steuerungsdatei mit `inclusion: always`-Front-Matter und rührt die
 vom Operator verfassten Fundamentdateien von Kiro nicht an. Außerdem schreibt er die
 vierzehn Helfer von Apothem als benutzerdefinierte Kiro-Agenten in
-`<project>/.kiro/agents/`, für Kiro IDE 1.0 und Kiro CLI V3. Kiro dokumentiert
-Agent-Hooks, die der Adapter nicht schreibt, daher lebt die Schutzschranken-Absicht
+`<project>/.kiro/agents/`, für Kiro IDE 1.0 und Kiro CLI V3. Außerdem schreibt er
+`.kiro/hooks/apothem.json` mit zwei Hooks: Einer läuft beim Start einer Sitzung, der
+andere stellt den Arbeitsstand wieder her, nachdem Kiro die Unterhaltung verdichtet hat.
+Einen Hook für Tool-Aufrufe legt er nicht an, daher lebt die Schutzschranken-Absicht
 in der Regelprosa statt an einem Tool-Aufruf-Abfangpunkt. Jede Änderung an den geteilten Regeln rendert die Datei
 beim nächsten `apothem update` neu.
 

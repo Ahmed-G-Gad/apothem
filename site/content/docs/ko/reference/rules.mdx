@@ -2,7 +2,7 @@
 title: "규칙"
 description: "행동 규칙 세트 전반에서 문제 해결, 코드 작성 기술, 클린 아키텍처, 계획 수립, 품질을 관장하는 상시 적용 및 경로 필터링 행동 규칙입니다."
 machineTranslated: true
-sourceHash: "b788af5e664eae8a"
+sourceHash: "800a2a337214d1f0"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,10 +33,10 @@ alwaysApply: <true | false>
 
 상시 적용 규칙에서는 `pathFilter`가 빈 문자열(`""`)이고 `alwaysApply`가
 `true`입니다. 경로 필터링 규칙에서는 `pathFilter`가 glob 목록을 담고
-`alwaysApply`가 `false`입니다. 기계 판독 가능한 계약은
+`alwaysApply`가 `false`입니다.
 [`frontmatter_grep`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/frontmatter_grep.py)
-(`{name, description, pathFilter, alwaysApply}`)이며, 검증기의
-`frontmatter-cohort` 검사가 모든 규칙 파일에서 이를 검증합니다.
+검사는 모든 규칙에 `name`, `description`, `alwaysApply`를 요구합니다.
+`pathFilter`는 허용하지만 요구하지는 않습니다.
 
 `pathFilter`와 `alwaysApply`는 하니스 중립적입니다. 각 어댑터는 하니스에
 네이티브 범위 지정 필드가 있는 경우 이를 변환합니다. Claude Code는 규칙에서

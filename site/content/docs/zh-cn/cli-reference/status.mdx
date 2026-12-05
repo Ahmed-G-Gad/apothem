@@ -2,7 +2,7 @@
 title: "status"
 description: "apothem status 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "fe8df509dd01788b"
+sourceHash: "89da63b01cee914c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -35,6 +35,7 @@ apothem status [--profile PATH] [--project PATH]
 | `absent` | 该工具未安装，因此没有可比较的内容。 |
 | `needs-project` | 一个项目范围的工具在未提供 `--project` 的情况下被报告，因此无法解析其目标。传入 `--project PATH` 以检查它。 |
 | `unknown` | 无法加载默认配置档案，因此已安装的工具没有可供比较的基线。修复配置档案即可恢复漂移判定。 |
+| `error` | 适配器在报告其状态时失败。该行还会携带 `outcome: "error"` 和一条 `message`，且命令以代码 2 退出。 |
 
 漂移会被报告，但绝不会被视为错误：即使一个或多个工具报告 `drift`，`status` 也以 0 退出。漂移是关于你的设置的一项事实，而不是该命令的失败。
 
@@ -49,7 +50,7 @@ apothem status [--profile PATH] [--project PATH]
 | `--profile PATH` | 用于选择漂移基线的共享配置档案 YAML。未提供时，使用默认配置档案（`~/.config/apothem/profile.yaml`）。 |
 | `--project PATH` | 项目范围工具的项目根目录。未提供时，项目范围的工具报告 `needs-project`。 |
 | `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 输出额外的诊断信息。 |
+| `--verbose`, `-v` | 为与其他命令保持一致而接受；此命令不会输出任何额外内容。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
 | `--json` | `--format json` 的简写。 |
 | `--no-color` | 在输出中禁用 ANSI 颜色代码。 |

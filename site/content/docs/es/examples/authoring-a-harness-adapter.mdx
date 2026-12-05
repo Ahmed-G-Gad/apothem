@@ -2,7 +2,7 @@
 title: "Crear un adaptador de entorno"
 description: "Guía paso a paso para crear un nuevo adaptador de entorno de Apothem."
 machineTranslated: true
-sourceHash: "6a5252c560462438"
+sourceHash: "58a15cfb0b9fdb68"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -83,7 +83,7 @@ class MyHarnessAdapter(HarnessAdapter):
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem no descubre adaptadores de terceros. Primero, añade el adaptador al registro estático de entornos en `src/apothem/lib/harness_registry.py`, dentro de un checkout de Apothem. Hasta entonces, `apothem install --harness my-harness` rechaza el identificador.
+Apothem no descubre adaptadores de terceros. Primero, añade el adaptador a la tupla `HARNESS_REGISTRY` en `src/apothem/lib/harness_registry_data.py`, dentro de un checkout de Apothem. Aumenta en uno `SUPPORTED_HARNESS_COUNT` en el mismo archivo. Hasta entonces, `apothem install --harness my-harness` rechaza el identificador.
 
 ## Paso 3: Instalar y probar
 

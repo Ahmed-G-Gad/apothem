@@ -2,7 +2,7 @@
 title: "status"
 description: "Referensi CLI untuk perintah apothem status."
 machineTranslated: true
-sourceHash: "fe8df509dd01788b"
+sourceHash: "89da63b01cee914c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -39,6 +39,7 @@ Nilai `drift` adalah salah satu dari:
 | `absent` | Harness tidak terpasang, sehingga tidak ada yang dibandingkan. |
 | `needs-project` | Harness berlingkup-proyek dilaporkan tanpa `--project`, sehingga targetnya tidak dapat di-resolve. Berikan `--project PATH` untuk memeriksanya. |
 | `unknown` | Profil default tidak dapat dimuat, sehingga harness yang terpasang tidak memiliki acuan dasar untuk dibandingkan. Perbaiki profil untuk memulihkan putusan penyimpangan. |
+| `error` | Adapter gagal saat melaporkan statusnya. Baris tersebut juga membawa `outcome: "error"` dan sebuah `message`, dan perintah keluar dengan kode 2. |
 
 Penyimpangan dilaporkan, tidak pernah diperlakukan sebagai galat: `status`
 keluar dengan 0 bahkan ketika satu atau lebih harness melaporkan `drift`.
@@ -64,7 +65,7 @@ sinyal bahwa acuan dasar tidak pernah dimuat.
 | `--profile PATH` | YAML profil bersama yang memilih acuan dasar penyimpangan. Tanpa opsi ini, profil default (`~/.config/apothem/profile.yaml`) digunakan. |
 | `--project PATH` | Root proyek untuk harness berlingkup-proyek. Tanpa opsi ini, harness berlingkup-proyek melaporkan `needs-project`. |
 | `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Memancarkan keluaran diagnostik tambahan. |
+| `--verbose`, `-v` | Diterima agar konsisten dengan perintah lain; perintah ini tidak mencetak keluaran tambahan. |
 | `--format plain\|json` | Format keluaran (default: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
 | `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |

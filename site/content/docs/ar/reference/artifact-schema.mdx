@@ -2,7 +2,7 @@
 title: "مواصفة مخطط المُنتَجات"
 description: "مخطط البيانات الأمامية المرجعي بصيغة YAML والحقول المطلوبة لكل أنواع المُنتَجات في شجرة مصدر Apothem، مع قوالب لكل صنف وقواعد تحقّق."
 machineTranslated: true
-sourceHash: "3fbf2c23ed47249f"
+sourceHash: "344ef7a692b3f6db"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,7 +61,7 @@ alwaysApply: true | false
 
 ### الحقول الاختيارية
 
-لا تحمل القواعد أيّ حقول اختيارية في البيانات الأمامية، ولا تحمل كذلك — خلافًا لأصناف المُنتَجات الأخرى — حقول <bdi>`version`</bdi> / <bdi>`updated`</bdi> / <bdi>`scope`</bdi> / <bdi>`portability`</bdi>. الحقول الإلزامية الأربعة أعلاه هي عقد البيانات الأمامية الكامل للقاعدة الذي يفرضه <bdi>`frontmatter_grep`</bdi>.
+لا تحمل القواعد أيّ حقول اختيارية في البيانات الأمامية، ولا تحمل كذلك — خلافًا لأصناف المُنتَجات الأخرى — حقول <bdi>`version`</bdi> / <bdi>`updated`</bdi> / <bdi>`scope`</bdi> / <bdi>`portability`</bdi>. الحقول الإلزامية الأربعة أعلاه هي عقد البيانات الأمامية الكامل للقاعدة. ويتحقّق <bdi>`frontmatter_grep`</bdi> من وجود <bdi>`name`</bdi> و<bdi>`description`</bdi> و<bdi>`alwaysApply`</bdi>.
 
 ### المثال
 
@@ -157,7 +157,6 @@ description: "What this agent specializes in"
 tools: "Tool1, Tool2, Tool3"
 disallowedTools: "Write, Edit"
 maxTurns: 20
-effort: "high" | "medium" | "low"
 ---
 ```
 
@@ -170,12 +169,12 @@ effort: "high" | "medium" | "low"
 | <bdi>`tools`</bdi> | <bdi>string</bdi> (مفصولة بفواصل) | الأدوات المسموح بها | <bdi>`"Read, Glob, Grep, Bash"`</bdi> |
 | <bdi>`disallowedTools`</bdi> | <bdi>string</bdi> (مفصولة بفواصل) | الأدوات المحظورة | <bdi>`"Write, Edit, TodoWrite"`</bdi> |
 | <bdi>`maxTurns`</bdi> | <bdi>integer</bdi> | الحدّ الأقصى لأدوار المحادثة (عادةً 5–20؛ وتتطلّب القيم التي تتجاوز 20 تعليق تبرير مُضمَّنًا في السطر) | <bdi>`20`</bdi> |
-| <bdi>`effort`</bdi> | <bdi>enum</bdi> | النطاق الحسابي | <bdi>`"high"`</bdi> |
 
 ### الحقول الاختيارية
 
 ```yaml
 permissionMode: "default"       # Permission handling
+effort: "high"                  # Overrides the session effort level; no shipped helper sets it
 memory: user | project | local  # Persistent-memory scope; omit for none
 pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
 portability: "universal"
@@ -329,7 +328,7 @@ argument-hint: "[--focus area] [--fix]"
 
 | الملف | الدور |
 | ---- | ---- |
-| <bdi>`src/apothem/hooks/dispatch.py`</bdi> | يُوجِّه <bdi>`SessionStart`</bdi> إلى <bdi>`session_start_bootstrap.main()`</bdi> وكل حدث آخر مُدرَج في قائمة السماح إلى <bdi>`emit_hook_context.main()`</bdi>. يخرج دائمًا بالرمز 0. |
+| <bdi>`src/apothem/hooks/dispatch.py`</bdi> | يُوجِّه <bdi>`SessionStart`</bdi> إلى <bdi>`session_start_bootstrap.main()`</bdi>. ويُوجِّه رسالة <bdi>AskUserQuestion</bdi> (<bdi>`PreToolUse`</bdi>) إلى <bdi>`askuserquestion_validator.main()`</bdi>، ورسالة الضغط (<bdi>`PostToolUse`</bdi>) إلى <bdi>`proactive_compaction_tracker.main()`</bdi>، ورسالة نهاية الجلسة (<bdi>`Stop`</bdi>) إلى <bdi>`session_end_gate.main()`</bdi>. ويُرسل كل رسالة أخرى إلى <bdi>`emit_hook_context.run_hook_entry()`</bdi>. يخرج دائمًا بالرمز 0. |
 | <bdi>`src/apothem/hooks/session_start_bootstrap.py`</bdi> | برنامج خطّاف بدء الجلسة — يُصدِر سياق الذاكرة وملخّص حزمة الخطّة. |
 | <bdi>`src/apothem/hooks/emit_hook_context.py`</bdi> | مُصدِر الخطّافات الافتراضي — يكتب مظروفًا صالحًا يحمل حمولة <bdi>`--context-file`</bdi> المُسجَّلة. |
 | <bdi>`src/apothem/hooks/messages/*.md`</bdi> | حمولة سياق ثابتة يُشار إليها عبر <bdi>`--context-file`</bdi>. |
@@ -340,9 +339,9 @@ argument-hint: "[--focus area] [--fix]"
 
 - يُحلَّل <bdi>`settings.json`</bdi> بوصفه <bdi>JSON</bdi> ويُعلِن كل حدث من الأحداث الخمسة الواردة في الجدول؛ والحدث المفقود تحذير لا إخفاق.
 - توجد برامج <bdi>Python</bdi> النصية الثلاثة جميعها وتُحلَّل بوصفها شيفرة <bdi>Python</bdi> صالحة.
-- توجد كل ملفات الرسائل التي تشير إليها وسائط <bdi>`--context-file`</bdi>.
+- توجد سبعة ملفات رسائل أساسية في <bdi>`src/apothem/hooks/messages/`</bdi>: <bdi>`pretooluse-write.md`</bdi> و<bdi>`pretooluse-edit.md`</bdi> و<bdi>`pretooluse-notebookedit.md`</bdi> و<bdi>`pretooluse-bash.md`</bdi> و<bdi>`precompact.md`</bdi> و<bdi>`postcompact.md`</bdi> و<bdi>`stop.md`</bdi>. وغياب أيّ ملف منها تحذير لا إخفاق.
 - لا تظهر مسارات مستخدم مطلقة مكتوبة حرفيًا في الشيفرة (<bdi>`C:\Users\...`</bdi> وما شابه) في <bdi>`src/apothem/hooks/**.py`</bdi>.
-- تقتصر مُنتَجات الصدفة تحت <bdi>`src/apothem/hooks/`</bdi> و<bdi>`scripts/`</bdi> على الملفات الوسيطة المعتمدة لتحديد الموقع / الإقلاع.
+- تقتصر ملفات الصدفة تحت <bdi>`src/apothem/hooks/`</bdi> على الملفات الوسيطة المعتمدة: <bdi>`bootstrap.sh`</bdi> و<bdi>`find-python.{ps1,sh}`</bdi> و<bdi>`find-pwsh.{ps1,sh}`</bdi>.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Apothem frente a la configuración manual de Kiro"
 description: "Mantener a mano los archivos de dirección de Kiro bajo .kiro/steering/ frente a renderizarlos desde el perfil compartido de Apothem."
 machineTranslated: true
-sourceHash: "58351c9a748f4d91"
+sourceHash: "5db0b15000bb5f73"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,7 +28,9 @@ El adaptador kiro renderiza las reglas compartidas en un archivo de dirección
 `apothem-rules.md` dedicado con front matter `inclusion: always` y no toca los archivos
 de base escritos por el operador de Kiro. También escribe los catorce ayudantes de
 Apothem como agentes personalizados de Kiro en `<project>/.kiro/agents/`, para Kiro IDE
-1.0 y Kiro CLI V3. Kiro documenta hooks de agente, que el adaptador no escribe, por lo que
+1.0 y Kiro CLI V3. También escribe `.kiro/hooks/apothem.json` con dos hooks: uno se
+ejecuta al iniciar una sesión y otro restaura el estado de trabajo después de que Kiro
+compacta la conversación. No añade ningún hook en las llamadas a herramientas, por lo que
 la intención de los guardarraíles vive en la prosa de las reglas en lugar de en un
 punto de interceptación de llamadas a herramientas. Cada cambio en las reglas
 compartidas vuelve a renderizar el archivo en el siguiente `apothem update`.

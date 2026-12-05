@@ -48,9 +48,14 @@ the project the assistant opened loads into a hook.
 
 ```json
 "permissions": {
-  "allow": ["Read", "Glob", "Grep"]
+  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
+  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
 }
 ```
+
+The `deny` list above is shortened. The template also denies reads of cache,
+build and dependency folders, `rm -rf` on the root or home folder, `exec`, and
+forced pushes (`--force-with-lease` included) from Bash and PowerShell.
 
 Tools not in `allow` require explicit per-call approval or workspace-level permission.
 Read-only tools are pre-approved; write operations (`Write`, `Edit`, `NotebookEdit`,
@@ -64,9 +69,9 @@ Read-only tools are pre-approved; write operations (`Write`, `Edit`, `NotebookEd
 | Event | Trigger | Timeout | Purpose | Mandate |
 | ----- | ------- | ------- | ------- | ------- |
 | **SessionStart** | New Claude Code session | 30 seconds | Initialize context, read memory, check plan state | CM-14 |
-| **PreToolUse** | Before Write/Edit/NotebookEdit/Bash | 10 seconds | Validate CM-7 compliance + frontmatter | CM-7, CM-22 |
+| **PreToolUse** | Before Write, Edit, NotebookEdit, Bash, PowerShell and AskUserQuestion | 10 seconds | Plan-term, frontmatter, header, plans-location, dependency and eval checks; conformity gate on Write and Edit; `(Recommended)` marker check on questions | CM-7, CM-22 |
 | **PostToolUse** | After every tool call (matcher `*`) | 10 seconds | Proactive-compaction advisory | Context management (proactive compaction) |
-| **Stop** | Session exit | 60 seconds | Session-end externalization | CM-14/CM-22/CM-24/CM-26 |
+| **Stop** | Each turn end | 60 seconds | Session-end reminder, off unless `APOTHEM_SESSION_END_ENABLED` is set | CM-14/CM-22/CM-24/CM-26 |
 
 This template registers four events. It does not register `PreCompact` or
 `PostCompact`; the Codex and Qwen Code templates do, and the
@@ -129,10 +134,10 @@ install a real CPython 3.10+ and ensure it is on PATH or discoverable by the loc
 
 ### Every Write/Edit is blocked
 
-`PreToolUse` is flagging plan-internal terms in content being written outside the harness install root (`~/.claude/` for the Claude Code adapter).
-Review the content for CM-7 violations (see
-`src/apothem/rules/persistent-conventions-vigilance.md`). Domain language only for
-codebase artifacts.
+The hooks only advise. A write is blocked only when `APOTHEM_CONFORMITY_STRICT`
+is set to `1`, `true`, `yes` or `on` in the environment the hooks run in. Then
+the conformity gate blocks a write that has a finding. Fix the finding the gate
+names, or unset the variable to go back to reports only.
 
 ### settings.json not loaded
 

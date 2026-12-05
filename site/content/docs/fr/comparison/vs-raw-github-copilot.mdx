@@ -2,7 +2,7 @@
 title: "Apothem face à la configuration GitHub Copilot brute"
 description: "Maintenir à la main le copilot-instructions.md de GitHub Copilot versus le rendre depuis le profil partagé d'Apothem."
 machineTranslated: true
-sourceHash: "67bed0c39bcbf059"
+sourceHash: "ad741d397e5c9316"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,9 +24,11 @@ gestion avec Apothem.
 ## Ce que gère Apothem
 
 L'adaptateur github-copilot intègre les règles partagées dans
-`.github/copilot-instructions.md`. Copilot documente les hooks dans
-`.github/hooks/*.json`, que l'adaptateur n'écrit pas, de sorte que l'intention de
-garde-fou est portée entièrement dans les instructions rendues. Chaque changement des règles
+`.github/copilot-instructions.md`. Il écrit aussi
+`.github/hooks/apothem.json`. Ce fichier ajoute un hook qui s'exécute au démarrage d'une
+session et un autre qui s'exécute après chaque appel d'outil. Il n'ajoute aucun hook qui
+s'exécute avant un appel d'outil, de sorte que les instructions rendues portent les
+garde-fous. Chaque changement des règles
 partagées re-rend le fichier lors du prochain `apothem update`.
 
 ## Chemin de migration

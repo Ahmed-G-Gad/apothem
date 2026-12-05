@@ -2,7 +2,7 @@
 title: "Apothem против сырой конфигурации GitHub Copilot"
 description: "Ручное сопровождение copilot-instructions.md GitHub Copilot против его рендеринга из общего профиля Apothem."
 machineTranslated: true
-sourceHash: "67bed0c39bcbf059"
+sourceHash: "ad741d397e5c9316"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,9 +24,11 @@ GitHub Copilot читает свои инструкции из `.github/copilot-
 ## Чем управляет Apothem
 
 Адаптер github-copilot встраивает общие правила в
-`.github/copilot-instructions.md`. Copilot документирует хуки в
-`.github/hooks/*.json`, которые адаптер не записывает, поэтому намерение ограждения целиком
-несётся в отрендеренных инструкциях. Каждое изменение общих правил повторно
+`.github/copilot-instructions.md`. Он также записывает
+`.github/hooks/apothem.json`. Этот файл добавляет один хук, который запускается при старте
+сеанса, и один, который запускается после каждого вызова инструмента. Хука, который
+запускается перед вызовом инструмента, он не добавляет, поэтому ограждения несут
+отрендеренные инструкции. Каждое изменение общих правил повторно
 рендерит файл при следующем `apothem update`.
 
 ## Путь миграции

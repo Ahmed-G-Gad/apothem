@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "14972d2c5a5f5ebc"
+sourceHash: "2d9a705f3aeda203"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -60,7 +60,7 @@ Claude Code 以 `.gitignore` 语义，将这些 glob 与文件相对于工作目
 
 索引列出每条规则的名称以及需要用到它的情形。将 `rules/<name>.md` 引用为其流程的步骤会先读取该文件。在上下文压缩之后，请重新读取你正在应用的任何规则：在再次触碰到匹配文件之前，Claude Code 不会重新注入限定路径的规则。名称 `apothem-rule-index.md` 是保留的，因为安装会备份并覆盖具有该名称的规则文件。
 
-约束 Apothem 自身表面的规则限定于 `CLAUDE.md`、`AGENTS.md`，以及 `rules/`、`commands/`、`skills/`、`agents/`、`hooks/` 和 `output-styles/` 下的 Markdown。应用程序仓库很少包含这些文件，因此在这样的仓库中，这些规则通过索引、通过引用它们的技能、命令或辅助程序，以及通过钩子触达会话，而不是通过路径匹配。
+约束 Apothem 自身表面的规则限定于 `rules/`、`commands/`、`skills/`、`agents/`、`hooks/` 和 `output-styles/` 下的 Markdown。应用程序仓库很少包含这些文件，因此在这样的仓库中，这些规则通过索引、通过引用它们的技能、命令或辅助程序，以及通过钩子触达会话，而不是通过路径匹配。
 
 规则副本在写入时不带其末尾的 `## Bindings` 小节，命令技能也是如此。该小节保存供维护者和合规闸门使用的相互引用。源文件保留它；OpenCode 和 Antigravity 的副本同样不含它。
 

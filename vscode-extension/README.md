@@ -34,7 +34,9 @@ as a task in the terminal panel, with the workspace folder as `--project`.
 ## Requirements
 
 The extension drives the Apothem engine through the npm shim by default
-(`npx @ahmed-g-gad/apothem@1.6.0`), which needs Node.js on the `PATH`. To run from a
+(`npx @ahmed-g-gad/apothem@1.6.0`). The shim needs Node.js 18 or later and
+Python 3.10 or later on the `PATH`, and Python must be able to import the
+`click` and `rich` packages. To run from a
 local checkout instead, set **`apothem.runner`** in your user Settings (for
 example, `python -m apothem`). The setting is machine-scoped: a workspace's
 `.vscode/settings.json` cannot change it. The runner is split on spaces into a
@@ -57,7 +59,7 @@ It is also distributed as the signed `apothem.vsix` that the release workflow
 attaches to each new GitHub Release (or built from a checkout with the vsce locked in
 `tools/vsce/`, which needs Node.js 22 or later: run
 `npm ci --prefix tools/vsce --ignore-scripts` at the repository root, then
-`../tools/vsce/node_modules/.bin/vsce package --no-dependencies` in this
+`../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix` in this
 folder) — install with
 `code --install-extension apothem.vsix`, or the editor's *Install from VSIX…*
 command. It installs across the VS Code family and manages the

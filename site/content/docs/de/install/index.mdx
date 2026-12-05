@@ -2,7 +2,7 @@
 title: "Installation"
 description: "Überblick über die Apothem-Installation — acht Installationskanäle, jeder mit seinen Voraussetzungen, einem kopierbereiten Befehl und einem Verifizierungsschritt: das Claude Code-Plugin, der npm-Shim, die Ein-Schritt-Installer, die Erweiterung für die VS Code-Familie, die drei Kommandozeilen-Bootstrap-Erweiterungen und die direkte Engine."
 machineTranslated: true
-sourceHash: "e5cacc3397201a30"
+sourceHash: "a8ec36ecf71fdf64"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -32,7 +32,7 @@ bereits arbeiten.
 |---|---------|----------|---------------|
 | 1 | [Claude Code-Plugin](#1-claude-code-plugin) | Vollständiger Harness in Claude Code | Claude Code · Python 3.10+ |
 | 2 | [npm-Shim (`npx`)](#2-npm-shim-npx) | Vollständiger Harness, jedes Werkzeug | Node 18+ · Python 3.10+ |
-| 3 | [Ein-Schritt-Installer](#3-ein-schritt-installer) | Vollständiger Harness + ein `apothem`-Befehl | Python 3.10+ (`git` für eine Netzwerkinstallation) |
+| 3 | [Ein-Schritt-Installer](#3-ein-schritt-installer) | Vollständiger Harness + ein `apothem`-Befehl | Python 3.10+ (`git` und `gpg` für eine Netzwerkinstallation) |
 | 4 | [Erweiterung für die VS Code-Familie](#4-erweiterung-für-die-vs-code-familie) | Vollständiger Harness aus dem Editor | VS Code · Node 18+ · Python 3.10+ |
 | 5 | [Kommandozeilen-Bootstrap (Erweiterungs-Host)](#5-kommandozeilen-bootstrap-erweiterungs-host) | Bootstrap, der die Engine ausführt | Das zugehörige Host-Werkzeug · Node 18+ · Python 3.10+ |
 | 6 | [Kommandozeilen-Bootstrap (`qwen-code`-Host)](#6-kommandozeilen-bootstrap-qwen-code-host) | Bootstrap, der die Engine ausführt | Das zugehörige Host-Werkzeug · Node 18+ · Python 3.10+ |
@@ -90,12 +90,10 @@ dazu, wie die Befehle aufgeteilt sind, und [Slash-Befehle](/docs/reference/comma
 den vollständigen Befehlskatalog.
 
 **Verifizieren:** Führen Sie `/plugin` innerhalb von Claude Code aus und
-bestätigen Sie, dass **apothem** als installiert aufgeführt ist, oder prüfen
-Sie den Drift-Bericht in einem Terminal:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+bestätigen Sie, dass **apothem** als installiert aufgeführt ist. Der
+eigene `verify`-Befehl der Engine prüft nur die Dateien,
+die die Engine-Installation unter `~/.claude/` schreibt; er meldet daher einen
+Fehler, wenn Sie nur das Plugin installiert haben.
 
 ## 2. npm-Shim (`npx`)
 
@@ -552,7 +550,7 @@ Bezeichner `ahmed-g-gad.apothem`; deinstallieren Sie sie
 (`code --uninstall-extension ahmed-g-gad.apothem`), damit die beiden Kopien nicht
 dieselben Befehle registrieren. Eine Erweiterung deckt die Editoren der
 VS Code-Familie ab. Ihre
-Palettenbefehle (`Apothem: Install`, `Verify`, `Update`, `Uninstall`, `Doctor`)
+Palettenbefehle (`Apothem: Install in this workspace`, `Verify`, `Update`, `Uninstall`, `Doctor`)
 führen dieselbe Engine über den konfigurierten Runner aus (standardmäßig
 `npx @ahmed-g-gad/apothem@<extension version>`, sodass die Erweiterung die
 Engine-Version ausführt, mit der sie ausgeliefert wurde; richten Sie die
@@ -565,10 +563,12 @@ Einstellung `apothem.runner` gilt maschinenweit, sodass ein Workspace sie nicht
 Workspace.
 
 **Verifizieren:** Führen Sie den Befehl **Apothem: Verify** über die
-Befehlspalette des Editors aus oder in einem Terminal:
+Befehlspalette des Editors aus oder in einem Terminal im Workspace-Ordner.
+Setzen Sie in einem anderen Editor den Harness-Namen dieses Editors, den seine
+Adapter-Seite nennt, hinter `--harness`:
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. Kommandozeilen-Bootstrap (Erweiterungs-Host)

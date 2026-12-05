@@ -2,7 +2,7 @@
 title: "Comandos"
 description: "Definiciones de comandos de barra que implementan la canalización de la suite de planes, además de auditorías de código, arquitectura, seguridad y dependencias, y revisión de la documentación."
 machineTranslated: true
-sourceHash: "fee2a74aa199f41c"
+sourceHash: "049cab1b893e2b7b"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -65,8 +65,9 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-La comprobación `frontmatter-cohort` del validador (rama Command) verifica el
-contrato en cada archivo de comando. `allowed-tools` lista las herramientas que
+La puerta de conformidad comprueba el contrato en cada archivo de comando.
+`frontmatter-grep` comprueba que `name` y `description` estén presentes, y
+`frontmatter-value-grep` comprueba cada valor contra `command.schema.json`. `allowed-tools` lista las herramientas que
 un entorno puede ejecutar sin preguntar mientras el comando está activo, por lo
 que se mantiene de solo lectura por defecto: una herramienta con efectos
 secundarios (Bash, PowerShell, Write, Edit, NotebookEdit, WebFetch) solo aparece

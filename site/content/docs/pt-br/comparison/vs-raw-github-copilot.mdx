@@ -2,7 +2,7 @@
 title: "Apothem vs. configuração bruta do GitHub Copilot"
 description: "Manter à mão o copilot-instructions.md do GitHub Copilot versus renderizá-lo a partir do perfil compartilhado do Apothem."
 machineTranslated: true
-sourceHash: "67bed0c39bcbf059"
+sourceHash: "ad741d397e5c9316"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -24,9 +24,10 @@ o gerenciamento dela pelo Apothem.
 ## O que o Apothem gerencia
 
 O adaptador github-copilot embute as regras compartilhadas em
-`.github/copilot-instructions.md`. O Copilot documenta hooks em
-`.github/hooks/*.json`, que o adaptador não grava, então a intenção de proteção é carregada
-inteiramente nas instruções renderizadas. Cada mudança nas regras compartilhadas
+`.github/copilot-instructions.md`. Ele também grava
+`.github/hooks/apothem.json`. Esse arquivo adiciona um hook que roda quando uma sessão começa
+e outro que roda depois de cada chamada de ferramenta. Ele não adiciona nenhum hook que rode
+antes de uma chamada de ferramenta, então as instruções renderizadas carregam as proteções. Cada mudança nas regras compartilhadas
 re-renderiza o arquivo no próximo `apothem update`.
 
 ## Caminho de migração

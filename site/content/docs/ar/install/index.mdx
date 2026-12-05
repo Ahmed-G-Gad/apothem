@@ -2,7 +2,7 @@
 title: "التثبيت"
 description: "نظرة عامة على تثبيت Apothem — ثماني قنوات تثبيت، لكلٍّ منها متطلّباتها المُسبقة، وأمر واحد جاهز للنسخ، وخطوة تحقّق: إضافة Claude Code، وغلاف npm، والمُثبِّتات بخطوة واحدة، وامتداد عائلة VS Code، وامتدادات سطر الأوامر التمهيدية الثلاثة، والمحرّك المباشر."
 machineTranslated: true
-sourceHash: "e5cacc3397201a30"
+sourceHash: "a8ec36ecf71fdf64"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -30,7 +30,7 @@ sourceHash: "e5cacc3397201a30"
 |---|---------|----------|---------------|
 | 1 | [إضافة <bdi>Claude Code</bdi>](#1-إضافة-claude-code) | إطار العمل الكامل في <bdi>Claude Code</bdi> | <bdi>Claude Code</bdi> · <bdi>Python 3.10+</bdi> |
 | 2 | [غلاف <bdi>npm</bdi> (<bdi>`npx`</bdi>)](#2-غلاف-npm-npx) | إطار العمل الكامل، لأي أداة | <bdi>Node 18+</bdi> · <bdi>Python 3.10+</bdi> |
-| 3 | [المُثبِّتات بخطوة واحدة](#3-المُثبِّتات-بخطوة-واحدة) | إطار العمل الكامل + أمر <bdi>`apothem`</bdi> | <bdi>Python 3.10+</bdi> (<bdi>`git`</bdi> للتثبيت الشبكي) |
+| 3 | [المُثبِّتات بخطوة واحدة](#3-المُثبِّتات-بخطوة-واحدة) | إطار العمل الكامل + أمر <bdi>`apothem`</bdi> | <bdi>Python 3.10+</bdi> (<bdi>`git`</bdi> و<bdi>`gpg`</bdi> للتثبيت الشبكي) |
 | 4 | [امتداد عائلة <bdi>VS Code</bdi>](#4-امتداد-عائلة-vs-code) | إطار العمل الكامل من المحرِّر | <bdi>VS Code</bdi> · <bdi>Node 18+</bdi> · <bdi>Python 3.10+</bdi> |
 | 5 | [مدخل سطر الأوامر التمهيدي (مضيف الامتدادات)](#5-مدخل-سطر-الأوامر-التمهيدي-مضيف-الامتدادات) | مدخل تمهيدي يشغّل المحرّك | أداته المضيفة · <bdi>Node 18+</bdi> · <bdi>Python 3.10+</bdi> |
 | 6 | [مدخل سطر الأوامر التمهيدي (مضيف <bdi>`qwen-code`</bdi>)](#6-مدخل-سطر-الأوامر-التمهيدي-مضيف-qwen-code) | مدخل تمهيدي يشغّل المحرّك | أداته المضيفة · <bdi>Node 18+</bdi> · <bdi>Python 3.10+</bdi> |
@@ -85,11 +85,9 @@ sourceHash: "e5cacc3397201a30"
 للاطّلاع على الكتالوج الكامل للأوامر.
 
 **التحقّق:** شغِّل <bdi>`/plugin`</bdi> داخل <bdi>Claude Code</bdi> وتأكّد من أن
-**<bdi>apothem</bdi>** مُدرَج بوصفه مُثبَّتًا، أو افحص تقرير الانحراف من طرفية:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+**<bdi>apothem</bdi>** مُدرَج بوصفه مُثبَّتًا. أما أمر <bdi>`verify`</bdi> الخاص بالمحرّك نفسه
+فيفحص فقط الملفات التي يكتبها تثبيت المحرّك تحت <bdi>`~/.claude/`</bdi>، لذا يُبلغ عن
+إخفاق حين لا تُثبِّت سوى الإضافة.
 
 ## 2. غلاف <bdi>npm</bdi> (<bdi>`npx`</bdi>)
 
@@ -500,7 +498,7 @@ apothem verify --harness claude-code
 <bdi>`cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix`</bdi>.
 تحمل نسخةٌ مُثبَّتة سابقًا من <bdi>`apothem.vsix`</bdi> المُعرِّفَ <bdi>`ahmed-g-gad.apothem`</bdi>؛ أزِلها (<bdi>`code --uninstall-extension ahmed-g-gad.apothem`</bdi>) حتى لا تسجّل النسختان معًا الأوامرَ نفسها.
 يغطّي امتداد واحد محرِّرات عائلة <bdi>VS Code</bdi>. تشغّل أوامره في
-لوحة الأوامر (<bdi>`Apothem: Install`</bdi>، و<bdi>`Verify`</bdi>،
+لوحة الأوامر (<bdi>`Apothem: Install in this workspace`</bdi>، و<bdi>`Verify`</bdi>،
 و<bdi>`Update`</bdi>، و<bdi>`Uninstall`</bdi>، و<bdi>`Doctor`</bdi>) المحرّكَ نفسه
 عبر المُشغِّل المُهيَّأ (<bdi>`npx @ahmed-g-gad/apothem@<extension version>`</bdi>
 افتراضيًا، فيشغّل الامتداد نسخة المحرّك التي شُحن معها؛ وجِّه إعداد المستخدم
@@ -512,10 +510,11 @@ apothem verify --harness claude-code
 الامتداد إلا في مساحة عمل موثوقة.
 
 **التحقّق:** شغِّل الأمر **<bdi>Apothem: Verify</bdi>** من لوحة أوامر المحرِّر، أو
-من طرفية:
+من طرفية في مجلد مساحة العمل. وفي محرِّر آخر، ضع بعد <bdi>`--harness`</bdi> اسم
+إطار العمل الخاص بذلك المحرِّر، كما تذكره صفحة محوّله:
 
 ```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness claude-code
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
 ```
 
 ## 5. مدخل سطر الأوامر التمهيدي (مضيف الامتدادات)

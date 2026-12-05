@@ -2,7 +2,7 @@
 title: "سجلّات الأدوات (Artifact Registries)"
 description: "تعداد كامل لأدوات منظومة Apothem: الأوامر، القواعد، العاملون المساعِدون المُفوَّضون، الخطّافات، المهارات، أنماط الإخراج، انضباط تطوّر الأدوات، وإعلانات صنف الأداة الفارغ."
 machineTranslated: true
-sourceHash: "674816056b11a213"
+sourceHash: "dfb76c4efc751170"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -61,7 +61,7 @@ sourceHash: "674816056b11a213"
 | ------- | ---- | ----------- |
 | <bdi>`/workflow`</bdi> | <bdi>`src/apothem/commands/workflow.md`</bdi> | نقطة دخول لتسخير-سير-العمل عامّة-الغرض (<bdi>`/goal <<mission>>`</bdi>): تُشغِّل سير عمل ديناميًّا متعدّد-العمّال مستقلًّا حقًّا تحت عقود-إرجاع مُسمّاة، وتحقُّق <bdi>refute-by-default</bdi> قبل بقاء أي نتيجة، ومعالجة تتجاوز-المهمّة مُفصَح عنها في سجلّ التغييرات، وإخراج حتمي؛ توزيع متعدّد-العمّال والتنفيذ-التلقائي اختياريّان / مُبَوَّبان بالتأكيد. مدعومة بمهارة <bdi>`workflow`</bdi> |
 | <bdi>`/projectify`</bdi> | <bdi>`src/apothem/commands/projectify.md`</bdi> | رفع مشروع تطبيق-المحادثة: يؤلّف مُخرجات <bdi>Description</bdi> / <bdi>Instruction</bdi> / <bdi>knowledge-Files</bdi> لِـ <bdi>Claude Project</bdi> أو <bdi>Custom GPT</bdi> أو <bdi>Gem</bdi> إلى أحدث أعراف <bdi>SOTA</bdi>، ضمن ميزانية سياق لكل-منصّة قابلة للقياس؛ إخراج حتمي، استقلالية اختيارية. مدعومة بمهارة <bdi>`projectify`</bdi> |
-| <bdi>`/plan`</bdi> | <bdi>`src/apothem/commands/plan.md`</bdi> | مُنسِّق رفيع يسلسل مراحل الخطّة من الدرجة الأولى (<bdi>`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`</bdi>)، مُستأنِفًا كلًّا منها من بيان التسليم للمرحلة السابقة؛ لا يحمل منطق مرحلة — التسلسل اختياري / مُبَوَّب بالتأكيد (<bdi>`--auto`</bdi> يسلسل باستمرار) |
+| <bdi>`/plan`</bdi> | <bdi>`src/apothem/commands/plan.md`</bdi> | مُنسِّق رفيع يسلسل مراحل الخطّة من الدرجة الأولى (<bdi>`plan-spec → plan-generate → plan-review → plan-design (conditional) → plan-execute`</bdi>)، مُستأنِفًا كلًّا منها من بيان التسليم للمرحلة السابقة؛ لا يحمل منطق مرحلة — التسلسل اختياري / مُبَوَّب بالتأكيد (<bdi>`--autonomous`</bdi> يسلسل باستمرار)؛ وتبقى <bdi>`plan-execute`</bdi> خطوة يدوية |
 
 ## ٢. القواعد
 
@@ -69,7 +69,7 @@ sourceHash: "674816056b11a213"
 
 > **تحديد جانب <bdi>CM-21</bdi>** (ثلاث قواعد تُنفِّذ <bdi>CM-21</bdi> معًا بجوانب مميّزة غير متداخلة): **الفلاتر الإبداعية والهوية المعرفية** ← <bdi>`cognitive-identity.md`</bdi>؛ **منهجية التوليد (بروتوكولات الكتابة وإعادة-الكتابة)** ← <bdi>`clean-room-generation.md`</bdi>؛ **تقنيات التخطيط/المراجعة** ← <bdi>`planning-techniques.md`</bdi>. كل قاعدة تملك جانبها؛ والأخريات تُحيل إلى الخارج.
 
-> **مؤشّر مخطّط <bdi>interactive-questions</bdi>.** مخطّط استدعاء الاستفسار-المُهيكل الكنسي — الحقول المطلوبة، جدول ملخّص-الحقول، مثالان عمليّان قابلان للتنفيذ (<bdi>single-select</bdi> في §2.1 و<bdi>multi-select</bdi> في §2.2) — يعيش في <bdi>`src/apothem/rules/interactive-questions.md`</bdi> §2 "<bdi>Structured-Inquiry Shape</bdi>". قد تنسخ الأدوات النهائية §2.1 أو §2.2 كقوالب استدعاء؛ ومخطّط تعليق-الخيار ثلاثي-الأجزاء الذي يحمله جسم <bdi>`description`</bdi> لكل خيار مُحدَّد في §3 من الملف نفسه.
+> **مؤشّر مخطّط <bdi>interactive-questions</bdi>.** مخطّط استدعاء الاستفسار-المُهيكل الكنسي — الحقول المطلوبة، جدول ملخّص-الحقول، مثالان عمليّان قابلان للتنفيذ — مُلخَّص في <bdi>`src/apothem/rules/interactive-questions.md`</bdi> §2 "<bdi>Structured-Inquiry Shape</bdi>". المثالان العمليّان موجودان في <bdi>`src/apothem/rules/interactive-questions-canonical-shapes.md`</bdi>: §1.1 (<bdi>single-select</bdi>) و§1.2 (<bdi>multi-select</bdi>). قد تنسخ الأدوات النهائية §1.1 أو §1.2 كقوالب استدعاء. يحمل جسم <bdi>`description`</bdi> لكل خيار مخطّط تعليق-خيار ثلاثي-الأجزاء: يلخّصه §3 من <bdi>`interactive-questions.md`</bdi>، ويحدّده §2 من <bdi>`interactive-questions-canonical-shapes.md`</bdi> بالكامل.
 
 ## ٣. العاملون المساعِدون المُفوَّضون
 

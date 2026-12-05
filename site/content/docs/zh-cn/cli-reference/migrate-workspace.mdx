@@ -2,7 +2,7 @@
 title: "migrate-workspace"
 description: "apothem migrate-workspace 命令的 CLI 参考。"
 machineTranslated: true
-sourceHash: "815adead2049cfc3"
+sourceHash: "5c4ab077cf1c93ba"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -18,7 +18,7 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 
 `migrate-workspace` 会将旧有的按工具划分的数据主目录（`.apothem/<harness>/...`）和旧有的 `.plans/` 树合并到单一的共享工作目录 `.apothem/{plans,memory,learning,contexts}` 中。基准目录在提供了根目录时为解析后的 `--project` 根目录，否则为当前工作目录（项目本地的默认值）。
 
-按工具划分的记忆、上下文和学习存储会按 id 以并集方式合并到共享存储中；学习信号会被拼接并去重；冲突的记录（id 相同、内容不同）会被跳过，绝不会被覆盖。旧有的 `.plans/` 树会被移动到 `.apothem/plans/` 下。每个被合并吸收的来源都会先被备份。该迁移是幂等的——在已迁移的树上重新运行是一个无操作。
+按工具划分的记忆、上下文和学习存储会按 id 以并集方式合并到共享存储中；学习信号会被拼接并去重；冲突的记录（id 相同、内容不同）会被跳过，绝不会被覆盖。当 `.apothem/plans/` 不存在或为空时，旧有的 `.plans/` 树会被移动到 `.apothem/plans/` 下。如果 `.apothem/plans/` 中已有内容，`.plans/` 会保留在原处，本次运行会添加一条说明（也会出现在 JSON 的 `notes` 中），指出需要手动合并的文件夹。每个被合并吸收的来源都会先被备份。该迁移是幂等的——在已迁移的树上重新运行是一个无操作。
 
 ## 选项
 
@@ -27,7 +27,7 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 | `--project PATH` | 要迁移其旧版布局的文件夹。未提供时使用当前工作目录。 |
 | `--dry-run` | 检测旧有布局并报告将会迁移的内容，而不写入任何内容。 |
 | `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 输出额外的诊断信息。 |
+| `--verbose`, `-v` | 为与其他命令保持一致而接受；此命令不会输出任何额外内容。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
 | `--json` | `--format json` 的简写。 |
 | `--no-color` | 在输出中禁用 ANSI 颜色代码。 |

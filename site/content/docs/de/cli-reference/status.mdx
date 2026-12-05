@@ -2,7 +2,7 @@
 title: "status"
 description: "CLI-Referenz für den Befehl apothem status."
 machineTranslated: true
-sourceHash: "fe8df509dd01788b"
+sourceHash: "89da63b01cee914c"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -40,6 +40,7 @@ Der Wert von `drift` ist einer der folgenden:
 | `absent` | Der Harness ist nicht installiert, es gibt also nichts zu vergleichen. |
 | `needs-project` | Ein Harness mit Projektgeltungsbereich wurde ohne `--project` gemeldet, sodass sein Ziel nicht aufgelöst werden kann. Übergeben Sie `--project PATH`, um ihn zu inspizieren. |
 | `unknown` | Das Standardprofil konnte nicht geladen werden, sodass ein installierter Harness keine Vergleichsbasis hat. Korrigieren Sie das Profil, um das Drift-Urteil wiederherzustellen. |
+| `error` | Der Adapter ist beim Melden seines Zustands fehlgeschlagen. Die Zeile enthält außerdem `outcome: "error"` und eine `message`, und der Befehl endet mit Code 2. |
 
 Drift wird gemeldet, niemals als Fehler behandelt: `status` beendet sich mit 0,
 selbst wenn ein oder mehrere Harnesses `drift` melden. Drift ist eine Tatsache
@@ -65,7 +66,7 @@ Signal dafür ist, dass die Vergleichsbasis nie geladen wurde.
 | `--profile PATH` | YAML-Datei des gemeinsamen Profils, die die Drift-Vergleichsbasis festlegt. Ohne diese Option wird das Standardprofil (`~/.config/apothem/profile.yaml`) verwendet. |
 | `--project PATH` | Projektwurzel für Harnesses mit Projektgeltungsbereich. Ohne diese Option melden Harnesses mit Projektgeltungsbereich `needs-project`. |
 | `--quiet`, `-q` | Unterdrückt informative Ausgaben; nur Fehler werden ausgegeben. |
-| `--verbose`, `-v` | Gibt zusätzliche Diagnoseausgaben aus. |
+| `--verbose`, `-v` | Wird zur Einheitlichkeit mit anderen Befehlen akzeptiert; dieser Befehl gibt keine zusätzliche Ausgabe aus. |
 | `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
 | `--json` | Kurzform für `--format json`. |
 | `--no-color` | Deaktiviert ANSI-Farbcodes in der Ausgabe. |

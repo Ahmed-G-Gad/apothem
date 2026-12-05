@@ -2,7 +2,7 @@
 title: "مخطط البيانات الأمامية"
 description: "دليل مرجعي لبنية كتلة البيانات الأمامية بصيغة YAML، والمفاتيح المطلوبة لكل صنف، وقواعد الإنفاذ لدى المدقّقات عبر أصناف المُنتَجات."
 machineTranslated: true
-sourceHash: "6b7ec2a30917de07"
+sourceHash: "0537efe5ee9d9400"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -33,7 +33,7 @@ src/apothem/schemas/plan.schema.json
 | <bdi>`CLAUDE.md`</bdi> (إعداد الجذر) | <bdi>`name`</bdi>، <bdi>`version`</bdi>، <bdi>`updated`</bdi>، <bdi>`description`</bdi>، <bdi>`scope`</bdi>، <bdi>`portability`</bdi> |
 | القواعد (<bdi>`src/apothem/rules/*.md`</bdi>) | <bdi>`name`</bdi>، <bdi>`description`</bdi>، <bdi>`pathFilter`</bdi>، <bdi>`alwaysApply`</bdi> |
 | الأوامر (<bdi>`src/apothem/commands/*.md`</bdi>) | <bdi>`name`</bdi>، <bdi>`version`</bdi>، <bdi>`updated`</bdi>، <bdi>`description`</bdi>، <bdi>`argument-hint`</bdi>، <bdi>`disable-model-invocation`</bdi>، <bdi>`portability`</bdi>، <bdi>`allowed-tools`</bdi> |
-| المساعِدون، ويُسمَّون أيضًا العمّال المُفوَّضين (<bdi>`src/apothem/agents/*.md`</bdi>) | <bdi>`name`</bdi>، <bdi>`version`</bdi>، <bdi>`updated`</bdi>، <bdi>`description`</bdi>، <bdi>`tools`</bdi> (اختياري: المساعِد الذي يحذفه يرث كل أداة؛ ولإعطاء مساعِدٍ يسرد <bdi>`tools`</bdi> خادمَ <bdi>MCP</bdi>، سمِّ الخادم في المفتاح <bdi>`agent_mcp_servers`</bdi> من الملف التعريفي)، <bdi>`disallowedTools`</bdi>، <bdi>`maxTurns`</bdi>، <bdi>`effort`</bdi> |
+| المساعِدون، ويُسمَّون أيضًا العمّال المُفوَّضين (<bdi>`src/apothem/agents/*.md`</bdi>) | <bdi>`name`</bdi>، <bdi>`version`</bdi>، <bdi>`updated`</bdi>، <bdi>`description`</bdi>، <bdi>`tools`</bdi> (اختياري: المساعِد الذي يحذفه يرث كل أداة؛ ولإعطاء مساعِدٍ يسرد <bdi>`tools`</bdi> خادمَ <bdi>MCP</bdi>، سمِّ الخادم في المفتاح <bdi>`agent_mcp_servers`</bdi> من الملف التعريفي)، <bdi>`disallowedTools`</bdi>، <bdi>`maxTurns`</bdi>؛ والمفتاح <bdi>`effort`</bdi> اختياري، ولا يضبطه أي مساعِد مشحون، لذا يستخدم كل مساعِد مستوى الجهد الخاص بالجلسة |
 | المهارات (<bdi>`src/apothem/skills/*/SKILL.md`</bdi>) | <bdi>`name`</bdi>، <bdi>`version`</bdi>، <bdi>`updated`</bdi>، <bdi>`description`</bdi>، <bdi>`archetype`</bdi>، <bdi>`userInvocable`</bdi>، <bdi>`disable-model-invocation`</bdi>، <bdi>`allowed-tools`</bdi>؛ ويُعيد تثبيت <bdi>Claude Code</bdi> وإضافته، ومجلّدات المهارات المشتركة على مستوى المستخدم، تسمية <bdi>`userInvocable`</bdi> إلى <bdi>`user-invocable`</bdi>، ويشترط المخطط أن تحمل كل مهارة تهجئة واحدة بالضبط من التهجئتين، لا الاثنتين معًا؛ ويكتب تثبيت <bdi>`Qwen Code`</bdi> الحقل <bdi>`allowed-tools`</bdi> في صورة قائمة <bdi>`allowedTools`</bdi>، وهو المفتاح والشكل اللذان يقرؤهما <bdi>`Qwen Code`</bdi> |
 | أنماط الإخراج (<bdi>`src/apothem/output-styles/*.md`</bdi>) | <bdi>`name`</bdi>، <bdi>`description`</bdi>؛ ويضبط كل نمط مشحون أيضًا <bdi>`keep-coding-instructions: true`</bdi> كي يحتفظ <bdi>Claude Code</bdi> بتعليماته الخاصة بهندسة البرمجيات |
 
@@ -41,4 +41,4 @@ src/apothem/schemas/plan.schema.json
 
 ## 3. المدقّقات
 
-يجتاز <bdi>`scripts/dev/validate_ecosystem.py`</bdi> شجرة المُنتَجات، ويطبّق مجموعات المفاتيح المطلوبة أعلاه، ويُبلِغ عن <bdi>`[FAIL]`</bdi> لأي مُنتَج ينقصه حقل مطلوب. ويفرض <bdi>`frontmatter-grep`</bdi> العامل عند كل كتابة في <bdi>`src/apothem/conformity/frontmatter_grep.py`</bdi> الشكل نفسه عند حدود خطّاف <bdi>PreToolUse Write/Edit</bdi>.
+تُعرِّف مخططات <bdi>JSON Schema</bdi> لكل صنف، المدرجة أعلاه، مفاتيحَ كل صنف. وبعضها يشترط مفاتيح أقل مما يسرده الجدول: فمخطط المساعِدين لا يشترط إلا <bdi>`name`</bdi> و<bdi>`description`</bdi>. ويفحص <bdi>`scripts/dev/validate_ecosystem.py`</bdi> مفاتيح <bdi>`CLAUDE.md`</bdi>. أما فحص <bdi>`frontmatter-grep`</bdi> في <bdi>`src/apothem/conformity/frontmatter_grep.py`</bdi> فيعمل ضمن بوابة المطابقة ويفحص مجموعة أصغر: <bdi>`name`</bdi> و<bdi>`description`</bdi> في القواعد والمساعِدين والمهارات والأوامر وأنماط الإخراج، و<bdi>`alwaysApply`</bdi> في القواعد، و<bdi>`description`</bdi> في رسائل الخطّاف.

@@ -2,7 +2,7 @@
 title: "कस्टम नियम"
 description: "अपनी परियोजना के लिए एक कस्टम सदैव-सक्रिय नियम लिखना।"
 machineTranslated: true
-sourceHash: "69efcab14f844e72"
+sourceHash: "b10860a1d73b6100"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -55,9 +55,9 @@ python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatte
 }
 ```
 
-## हार्नेस में प्रसारित करें
+## दूसरे हार्नेस तक पहुँचाएँ
 
-हर इंस्टॉल किए गए हार्नेस के लिए अपडेट कमांड एक बार चलाएँ:
+Claude Code फ़ाइल को सीधे `~/.claude/rules/` से पढ़ता है। `apothem update` इसे दूसरे हार्नेस में कॉपी नहीं करता, क्योंकि वह केवल Apothem के साथ आने वाले नियम कॉपी करता है। एक ही नियम हर जगह लागू करने के लिए, उसका एक-पंक्ति वाला रूप `~/.config/apothem/profile.yaml` की `rules:` सूची में जोड़ें। फिर हर इंस्टॉल किए गए हार्नेस के लिए अपडेट कमांड एक बार चलाएँ:
 
 ```bash
 apothem update --harness claude-code
