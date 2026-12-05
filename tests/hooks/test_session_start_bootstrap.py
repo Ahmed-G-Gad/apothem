@@ -619,6 +619,9 @@ class TestBuildContext:
         assert len(pointer) == 1
         assert "apothem-rule-index.md" in pointer[0]
         assert "MUST read a core rule in full" in pointer[0]
+        # session-closure governs only the close, so it is read then, not
+        # before the first task (that read cost a turn in every session).
+        assert "read it when you close, not at the start" in pointer[0]
         # The folder is named once in the whole block; the rules after it are
         # named relative to it.
         assert text.count(str(rules.resolve())) == 1

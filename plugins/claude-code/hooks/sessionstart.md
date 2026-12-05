@@ -2,7 +2,7 @@
 
 Session-start conformity posture.
 
-**Pre-emission gate.** Before emitting a host-project artifact of meaningful scope, read `rules/pre-emission-gate.md`: it sets the trivial-vs-non-trivial threshold (a single-file edit of 5 lines or fewer, with no public-API change and no behavioral shift, is trivial) and the fifteen bars every non-trivial emission passes. The project's own instruction file may override the threshold.
+**Pre-emission gate.** Before you write a host-project artifact of meaningful scope yourself, read `rules/pre-emission-gate.md`. Handing a task to a subagent is not an emission, so read the gate when you are about to write, not before you delegate. The gate sets the trivial-vs-non-trivial threshold (a single-file edit of 5 lines or fewer, with no public-API change and no behavioral shift, is trivial) and the fifteen bars every non-trivial emission passes. The project's own instruction file may override the threshold.
 
 ### With an active plan suite
 

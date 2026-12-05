@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Gestionnaires d'événements d'outils qui se déclenchent sur SessionStart, PreToolUse, PostToolUse et Stop, et chargent des contextes de message imposant l'isolation de git et la discipline des plans, avec un contrat d'exécution testé et un état par utilisateur."
 machineTranslated: true
-sourceHash: "9b3f960111f89b51"
+sourceHash: "fcd327b2448b0d5f"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -204,7 +204,11 @@ abrégé, une ligne chacune, car rien ne les charge dans cette configuration
 entier avant un travail que cette règle encadre, et nomme l'index, qui indique
 quelle règle lire pour quelle tâche. Ni les fichiers de règle ni le texte de
 l'index ne sont insérés en ligne, si bien qu'une session ne lit plus environ
-35 Ko de règles avant sa première tâche.
+35 Ko de règles avant sa première tâche. `session-closure` encadre le message
+de clôture, si bien que le pointeur indique de lire cette règle à la fermeture
+de la session. De la même manière, le message de conformité du démarrage de
+session indique de lire `pre-emission-gate.md` avant d'écrire vous-même un
+artefact, et non avant de confier une tâche à un sous-agent.
 
 Lorsque le projet contient une base de connaissances créée par la skill
 `knowledge-wiki`, le hook SessionStart compare son empreinte à celle enregistrée
