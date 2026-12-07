@@ -5,7 +5,7 @@
 # apothem and its vendored dependencies from the checkout. The base is pinned by
 # digest, and Dependabot proposes a new digest (the docker entry for
 # /.clusterfuzzlite in .github/dependabot.yml).
-FROM gcr.io/oss-fuzz-base/base-builder-python:v1@sha256:555fd42d9373f7ca4b3dcc1f2f7c7e38b77c614ebe34a127967e08d83d7f6fae
+FROM gcr.io/oss-fuzz-base/base-builder-python:v1@sha256:14e5e4959046013b03dd824d214812310842f5850604970781c59c7bdcb4082a
 COPY . $SRC/apothem
 WORKDIR $SRC/apothem
 COPY .clusterfuzzlite/build.sh $SRC/
