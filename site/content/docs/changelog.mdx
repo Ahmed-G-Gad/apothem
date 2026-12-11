@@ -2343,8 +2343,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   active; uninstalling with the home spelled that way ends it.
 - **A rollback keeps the shared folders the same tool's other install uses.**
   When one tool was installed twice with the home spelled in two cases
-  (`C:\Users\gad` and `C:\Users\Gad` on Windows, `/Users/gad` and
-  `/Users/Gad` on macOS), `apothem rollback` under one spelling treated both
+  (`C:\Users\user` and `C:\Users\User` on Windows, `/Users/user` and
+  `/Users/User` on macOS), `apothem rollback` under one spelling treated both
   installs as the one it rolled back. It removed `~/.agents/skills/` and
   `~/.config/apothem/rules/` and `templates/` while the other install still
   used them, and that install then failed `apothem verify`. A rollback now
