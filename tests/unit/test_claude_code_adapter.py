@@ -309,7 +309,9 @@ class TestStatuslineInterpreter:
             raise AssertionError("no short-name lookup for a path without a space")
 
         monkeypatch.setattr(install_mod, "windows_short_path", _no_lookup)
-        python = Path("C:/Users/Gad/AppData/Local/Programs/Python/Python314/python.exe")
+        python = Path(
+            "C:/Users/User/AppData/Local/Programs/Python/Python314/python.exe"
+        )
 
         assert install_mod._statusline_interpreter(python) == python
 
