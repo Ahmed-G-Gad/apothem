@@ -10,7 +10,7 @@ stops at once instead of changing it at the same time. A lock whose process
 is gone (a forced kill leaves one) is reported with how to remove it, never
 taken over.
 
-The scripts run against a stand-in checkout (``APOTHEM_SOURCE``) whose engine
+The scripts run against a fake checkout (``APOTHEM_SOURCE``) whose engine
 records the process ID in the lock while it runs and, on request, waits for
 the test, fails, or sends SIGTERM to the script that started it.
 
@@ -67,10 +67,10 @@ pytestmark = pytest.mark.skipif(
     shutil.which("sh") is None
     or shutil.which("curl") is None
     or sys.platform == "win32",
-    reason="exercises the POSIX installers; the ps1 twins cover Windows",
+    reason="exercises the POSIX installers; the ps1 counterparts cover Windows",
 )
 
-# The stand-in engine: records its command and the process ID the lock
+# The fake engine: records its command and the process ID the lock
 # holds while it runs, then does what FAKE_ENGINE_MODE asks.
 _ENGINE = """\
 # SPDX-License-Identifier: MIT
@@ -113,7 +113,7 @@ def _require_click_and_rich() -> None:
 
 
 def _checkout(root: Path) -> Path:
-    """A stand-in Apothem checkout whose engine is _ENGINE."""
+    """A fake Apothem checkout whose engine is _ENGINE."""
     _write(root / "pyproject.toml", '[project]\nname = "lock-fixture"\n')
     _write(root / "src" / "apothem" / "__init__.py", "")
     _write(root / "src" / "apothem" / "__main__.py", _ENGINE)
@@ -123,7 +123,7 @@ def _checkout(root: Path) -> Path:
 
 def _lock_env(tmp_path: Path, **extra: str) -> dict[str, str]:
     """The isolated environment of test_installer_cwd_isolation, running the
-    stand-in checkout, with a profile and no post-install verify."""
+    fake checkout, with a profile and no post-install verify."""
     profile = tmp_path / "profile.yaml"
     profile.write_text("identity: {}\n", encoding="utf-8")
     env = _env(

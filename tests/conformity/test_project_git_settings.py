@@ -2370,7 +2370,7 @@ def test_a_refused_checkout_does_not_pass_a_staged_check(
 
 
 def _git_must_not_run(argv: list[str], **_kwargs: object) -> None:
-    """Stand in for ``run_bounded`` where a check has to finish without git."""
+    """Stub for ``run_bounded`` where a check has to finish without git."""
     raise AssertionError(f"git ran: {argv}")
 
 
@@ -3173,7 +3173,7 @@ def test_in_checkout_stops_at_another_file_system(
     below_mount = {mounted.resolve(), inner.resolve()}
 
     def device(folder: Path) -> int:
-        # Stand in for a mount: "mounted" and below are a file system apart.
+        # Fake a mount: "mounted" and below are a file system apart.
         return 2 if folder in below_mount else 1
 
     monkeypatch.setattr(_grep_base, "_device", device)

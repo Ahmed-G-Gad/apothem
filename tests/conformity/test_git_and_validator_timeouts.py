@@ -87,7 +87,7 @@ _SHORT_VALIDATOR_TIMEOUT_SECONDS = 2
 # enough for the child to start git, shorter than the commit-subject
 # validator's own git limit, so the gate's limit is the one that ends the run.
 _STALL_VALIDATOR_TIMEOUT_SECONDS = 4
-# How long the stand-in validators sleep: longer than the deadline above, so a
+# How long the fake validators sleep: longer than the deadline above, so a
 # gate that waits for them fails the test.
 _SLEEP_SECONDS = 45
 # How long a stopped process may take to disappear.
@@ -307,7 +307,7 @@ def _no_release() -> None:
 def _timing_out_run(
     argv: list[str], *, timeout: float | None, **_kwargs: object
 ) -> subprocess.CompletedProcess[str]:
-    """Stand in for ``run_bounded``: every git call runs past its time limit."""
+    """Stub for ``run_bounded``: every git call runs past its time limit."""
     assert isinstance(timeout, (int, float)), "git ran without a time limit"
     assert timeout > 0
     raise subprocess.TimeoutExpired(cmd=argv, timeout=timeout)
@@ -476,7 +476,7 @@ def test_companion_history_read_past_its_limit_does_not_pass(
 def _history_read_failing(
     config: subprocess.CompletedProcess[str] | None,
 ) -> Callable[..., subprocess.CompletedProcess[str]]:
-    """Stand in for ``run_bounded``: a history exists, but its read fails.
+    """Stub for ``run_bounded``: a history exists, but its read fails.
 
     ``git rev-parse`` finds a commit and ``git log`` exits 128. ``git config``
     answers with *config*, or runs past its limit when *config* is None.
@@ -1852,7 +1852,7 @@ def test_interrupt_inside_the_start_does_not_leave_the_program_behind(
 ) -> None:
     """A Ctrl+C that lands inside Popen, after the program exists, stops it.
 
-    The stand-in Popen raises SIGINT right after the real one created the
+    The fake Popen raises SIGINT right after the real one created the
     program, before it returns. Without the held-back interrupt the
     KeyboardInterrupt left Popen with no object. On Windows the program,
     never in the job and never resumed, stayed suspended for good. Outside
@@ -2150,7 +2150,7 @@ def test_a_handler_the_caller_installed_stays_during_the_start(
         return process
 
     def own_handler(_signum: int, _frame: FrameType | None) -> None:
-        """Stand in for a handler the caller installed."""
+        """Stub for a handler the caller installed."""
 
     monkeypatch.setattr(_bounded_run.subprocess, "Popen", watching_popen)
     with _python_interrupt_handler():
@@ -2240,7 +2240,7 @@ def test_suspended_program_resumes_without_a_thread_snapshot(
 
 
 def _failing_nt_resume(_handle: int) -> int:
-    """Stand in for an NtResumeProcess that fails (STATUS_UNSUCCESSFUL)."""
+    """Stub for an NtResumeProcess that fails (STATUS_UNSUCCESSFUL)."""
     return -0x3FFFFFFF
 
 
@@ -2340,7 +2340,7 @@ def test_a_change_a_signal_stopped_is_made_again(
 
     CPython runs the handler of a signal that has arrived before
     ``signal.signal`` changes anything, so a pending ``SIGTERM`` whose
-    handler raises ``SystemExit`` stops that change. The stand-in raises the
+    handler raises ``SystemExit`` stops that change. The stub raises the
     way CPython does, before the real change. That pair used to stay unset
     (``SIGTERM`` kept the hold's handler); it is now set in the next pass,
     the pair after it is set in the first, and the error is kept to go on. A
@@ -2466,7 +2466,7 @@ def test_an_error_at_every_change_ends_the_tries(
     list of errors growing. It now ends at the second ``RuntimeError``, the
     run raises it, nothing is left blocked, and one error is kept. A
     ``KeyboardInterrupt``, which a signal's handler raises once per signal,
-    is tried again, but only up to the bound. The stand-in gives up after a
+    is tried again, but only up to the bound. The stub gives up after a
     thousand calls, so a regression fails the test instead of hanging it.
     """
     real_signal = signal.signal
@@ -2972,7 +2972,7 @@ def test_a_hold_closed_late_does_not_undo_the_outer_restore() -> None:
 def _swap_raising_as_it_begins(
     raising: dict[int, BaseException], calls: list[int]
 ) -> Callable[..., bool]:
-    """Return a stand-in for ``_swap`` that raises as some of its calls begin.
+    """Return a stub for ``_swap`` that raises as some of its calls begin.
 
     Call *n* (from 1) raises ``raising[n]`` before it changes anything, as a
     signal's handler that Python runs at the start of the call would. Each
@@ -3029,7 +3029,7 @@ def test_a_restore_stopped_as_it_begins_is_made_again(
     """The handlers come back even when the call that restores them raises.
 
     A signal's handler can raise as that call begins, before it changed
-    anything; the stand-in raises there. The restore is made again, and the
+    anything; the stub raises there. The restore is made again, and the
     error still goes on. A ``TimeoutError`` comes once here, so it does not
     end the tries.
     """
@@ -3445,7 +3445,7 @@ class _InterruptingCount:
 
     def __init__(self) -> None:
         self.compared = False
-        # Read before the stand-in replaces it.
+        # Read before the stub replaces it.
         self.tries = _bounded_run._TRIES
 
     def __gt__(self, other: int) -> bool:
@@ -3938,7 +3938,7 @@ def test_a_termination_handler_set_during_the_run_stays() -> None:
     """
 
     def own_handler(_signum: int, _frame: FrameType | None) -> None:
-        """Stand in for a handler the caller installs."""
+        """Stub for a handler the caller installs."""
 
     with _default_terminations():
         with _bounded_run._exit_on_termination(True):
@@ -3981,7 +3981,7 @@ def test_a_mask_change_made_during_a_change_of_handlers_stays(
                 pass
             monkeypatch.undo()
         after = signal.pthread_sigmask(signal.SIG_BLOCK, [])
-        assert added, "the stand-in never ran"
+        assert added, "the stub never ran"
         assert set(after) == set(before) | ours
     finally:
         signal.pthread_sigmask(signal.SIG_UNBLOCK, ours)

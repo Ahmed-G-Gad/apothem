@@ -5,7 +5,7 @@
 # A 3 OS × 5 Python matrix running pytest with xdist-driven parallelism per
 # cell; each Windows Python version runs as two shard cells, so the job has
 # twenty cells in all. Complements ci.yml's `quality` job (2 OS × 5 Python,
-# with the full lint + format + type-check + ecosystem-validator slate) by
+# with the full lint + format + type-check + ecosystem-validator set) by
 # adding macOS coverage and isolating the test suite for expanded
 # interpreter / OS reach.
 #

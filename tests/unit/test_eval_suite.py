@@ -14,7 +14,7 @@ both the format and the coverage contract:
   ``disable-model-invocation: true``, and every subagent) has a should-trigger
   and a should-not-trigger case, and each command that is user-invoked by
   maintainer decision has a should-not-auto-trigger case instead;
-* a "never fires" grader is scored in both arms, so the no-plugin baseline is
+* a "never fires" grader is scored with and without the plugin, so the no-plugin baseline is
   comparable;
 * every stage of the plan, research and audit pipelines has an outcome case;
 * rule-effect cases come in pairs that differ only by ``append_system_prompt``,
@@ -277,7 +277,7 @@ def test_trigger_graders_name_their_component() -> None:
             )
 
 
-def test_never_fire_graders_score_in_both_arms() -> None:
+def test_never_fire_graders_score_in_both_conditions() -> None:
     for case in _CASES:
         for name, grader in case.graders.items():
             if grader["type"] == "tool_used" and grader.get("max") == 0:
@@ -321,17 +321,19 @@ def test_rule_effect_cases_are_paired() -> None:
     pairs: dict[str, dict[str, Case]] = {}
     for case in _by_kind("rule-effect"):
         (rule,) = case.tag_values("rule")
-        (arm,) = case.tag_values("arm")
+        (condition,) = case.tag_values("condition")
         assert "rule-scoping-regression" in case.tags, case.path
-        assert arm not in pairs.setdefault(rule, {}), f"{rule}: two {arm} cases"
-        pairs[rule][arm] = case
+        assert condition not in pairs.setdefault(rule, {}), (
+            f"{rule}: two {condition} cases"
+        )
+        pairs[rule][condition] = case
     assert len(pairs) >= 6, "sample at least six rules"
     index = (_CORPUS / "rules" / "apothem-rule-index.md").read_text(encoding="utf-8")
-    for rule, arms in pairs.items():
-        assert set(arms) == {"rule-on", "rule-off"}, (
+    for rule, conditions in pairs.items():
+        assert set(conditions) == {"rule-on", "rule-off"}, (
             f"{rule}: needs one rule-on and one rule-off case"
         )
-        on, off = arms["rule-on"], arms["rule-off"]
+        on, off = conditions["rule-on"], conditions["rule-off"]
         rule_file = _CORPUS / "rules" / f"{rule}.md"
         assert rule_file.is_file(), f"{rule}: the sampled rule does not exist"
         source = _frontmatter_of(rule_file)

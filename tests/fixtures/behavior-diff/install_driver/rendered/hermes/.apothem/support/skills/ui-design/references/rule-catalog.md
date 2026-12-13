@@ -39,7 +39,7 @@ Each finding gets one grade. The table lists the eleven grades in the order the 
 |-------|---------|-------------|
 | `fail` | A baseline rule is broken | The page is fixed |
 | `habit-open` | A habit clause fired and no accepted waiver covers it | The page is fixed or a waiver is accepted |
-| `warn` | A check suspects a breach and cannot settle it on its own | By one of three routes, named per source below: a fix; an accepted dismissal; or, for a `judgment` check, an accepted confirmation line. For `rds-02` only, an accepted drop line also closes it |
+| `warn` | A check suspects a violation and cannot settle it on its own | By one of three routes, named per source below: a fix; an accepted dismissal; or, for a `judgment` check, an accepted confirmation line. For `rds-02` only, an accepted drop line also closes it |
 | `waived` | A habit clause is set aside; the report shows the reason | Already closed |
 | `dismissed` | A `warn` was judged false; the report shows the reason | Already closed |
 | `confirmed` | A `judgment` `warn` that the user confirmed in chat, recorded by a confirmation line with the user's words | Already closed |
@@ -65,7 +65,7 @@ Each finding gets one grade. The table lists the eleven grades in the order the 
 
 **Exemptions are not skips.** When a row exempts a shape, a posture, or a genre, the clause does not fire there. It produces no finding and no `not checked` entry.
 
-**`warn` is for suspicions only.** A check that settles its breach grades `fail`, `habit-open`, `note`, or polish, never `warn`. The full list of `warn` sources:
+**`warn` is for suspicions only.** A check that settles its violation grades `fail`, `habit-open`, `note`, or polish, never `warn`. The full list of `warn` sources:
 
 | Source | Check | Closes by |
 |--------|-------|-----------|
@@ -110,12 +110,12 @@ The topic files state rules in prose, and most sentences name no id. This table 
 | [layout and composition](layout-and-composition.md) | Overflow and stacking guards | `lay-00.overflow-and-stacking-guards` |
 | [color and surfaces](color-and-surfaces.md) | 6. Dark mode, "Check both modes" | `col-00.6` |
 | [copy and honesty](copy-and-honesty.md) | 13. Missing facts and unknown links | `cpy-00.13` |
-| [imagery and data](imagery-and-data.md) | 1. Where pictures come from, "Openly licensed photographs" and "Pictures never stand in for facts or people" | `img-00.1` |
+| [imagery and data](imagery-and-data.md) | 1. Where pictures come from, "Openly licensed photographs" and "Pictures never replace facts or people" | `img-00.1` |
 | [`DESIGN.md` template](design-md-template.md) | 2. Token sheet, "Rules" | `tok-00.2` |
 
 Outside the two tables, a sentence grades by its citation, then by its wording, and nothing else. A topic file that states a baseline requirement outside them cites the baseline id.
 
-- A sentence about procedure is not a page check, whatever its wording and in every section, the two tables above included. Procedure covers the order of steps, how scope, genre, shape, and direction are chosen, what the handoff lists, and which section governs. It also covers how to measure, which tool a value comes from, and how a fetch is made and which addresses it can reach. The report names any breach of it.
+- A sentence about procedure is not a page check, whatever its wording and in every section, the two tables above included. Procedure covers the order of steps, how scope, genre, shape, and direction are chosen, what the handoff lists, and which section governs. It also covers how to measure, which tool a value comes from, and how a fetch is made and which addresses it can reach. The report names any violation of it.
 - A catch-all sentence that states its own exception ("unless ...") does not fire while the exception holds. An exception that holds only because `declared:`, the recorded direction, or `DESIGN.md` names a device is not such an exception: the sentence fires, and only an accepted waiver line that meets the material guard (section "Habit") closes it.
 - A sentence that cites a lettered clause takes that clause's catalog row as written. The clause fires whenever its condition holds. Its guard takes effect only through an accepted waiver line, never as an "unless" or "otherwise" in a topic file.
 - The section part of a clause is the section number. A numbered subsection uses its full number, for example `mot-00.13.8` and `pol-00.mot-13.5`. An unnumbered subsection takes the number of the section it sits in. A file with unnumbered sections uses the heading in kebab case, for example `lay-00.section-gaps`.
@@ -160,7 +160,7 @@ The skill's own tools include no browser. When the host offers none:
 - A `render or judgment` rule is judged from the source, and the report says so.
 - The report labels the delivery "render not verified". The Return Contract's `checklist` row lists every `not checked` item.
 
-Do not drive a desktop browser by hand to stand in for the render pass.
+Do not drive a desktop browser by hand to replace the render pass.
 
 A host with a browser follows the same list with the reason "no app" when no page can be opened: no server ran under the run gate, and the user supplied no running URL. When the browser runs but cannot apply an emulation a render row needs, only that row grades `not checked`, with the reason "no tool".
 
@@ -248,7 +248,7 @@ The accessibility rows (`acc-01` to `acc-30`, `tgt-01` to `tgt-03`, and the SC c
 | img-01 | No text rendered inside images (SC 1.4.5). Logotypes are exempt | judgment | [imagery and data](imagery-and-data.md) |
 | dat-01 | Bar axes always start at zero. A zoomed axis is allowed on line charts and dot plots only, labeled with its start value. Axes and units are labeled; each series has a cue besides color | render or judgment | [imagery and data](imagery-and-data.md) |
 | tok-01 | Every color, font family, padding, margin, gap, and `z-index` value comes from a declared token, and no undeclared token is referenced. The token-derived forms are listed below this table. A literal px length inside one of them does not count as token-derived. A page MAY carry three off-scale optical adjustments. Each one is a literal on a declaration that ends with the marker comment `/* optical: <what it corrects> */`. The static check counts marked literals only: an unmarked off-scale literal fails, and so does a fourth marked one | static | [`DESIGN.md` template](design-md-template.md) |
-| cpy-01 | No placeholder text in a delivered page, stand-in person names and stock company names included | static | [copy and honesty](copy-and-honesty.md) |
+| cpy-01 | No placeholder text in a delivered page, invented person names and stock company names included | static | [copy and honesty](copy-and-honesty.md) |
 | cpy-02 | No invented figures, quotes, customers, logos, awards, or brand values. No stranger's photo or generated avatar poses as a customer, colleague, or reviewer | judgment | [copy and honesty](copy-and-honesty.md) |
 | cpy-03 | Fonts and images have a recorded license, or are system or project-owned. An empty lookup is reported as defaults used | judgment | [copy and honesty](copy-and-honesty.md) |
 | cpy-04 | House rule: no announcer label, meaning a short line by a heading that only names or hypes it. The allowed lines are in the detail file | judgment | [copy and honesty](copy-and-honesty.md), section 7 |
@@ -299,7 +299,7 @@ A clause that depends on a number, a limit, or an exemption list cites the secti
 | typ-02 | a. Gradient-filled text. b. More type families than section 1 of the detail file lets a page carry without a finding. A page past that section's running-family limit grades once, under `typ-00.1`, and not under this clause | a. One hue (stops within 40 degrees), built from tokens, passing `acc-01`. b. Each family beyond the running limit is a single-job outlier named in `declared:`, and the total stays within the waivable ceiling in section 1 | static | [typography](typography.md) |
 | typ-03 | a. A lone italic word inside an upright heading. b. One word or phrase in a heading picked out by color, weight, highlight, or underline | a. None. b. In the hero only, once, with the device and the word named in `declared:` | static plus render | [typography](typography.md) |
 | col-01 | a. Accent area at the fold past the aim in section 2, "Accent footprint". The clause grades `habit-open` in two bands: the middle band, from the aim up to the limit, and the upper band, past the limit. That section sets the aim, the limit, the fold size, and the areas that do not count. b. A gradient background with no source in the tokens | a. Middle band: the accent area past the aim marks a signal use that section 2 lists, or `declared:` names the accent's job and its area allowance. Upper band: the area past the limit marks a signal use that section 2 lists. b. The gradient is named as material in `declared:` | static plus render | [color and surfaces](color-and-surfaces.md) |
-| col-02 | a. One container recipe boxes content where the containment ladder calls for a varied step. A recipe is one radius, shadow, and border together. The static measure, and what never fires it alone, are in section 7. b. Frosted or translucent panels over a plain background | a. The direction sets one surface treatment, named in `declared:`. b. Something sits behind the panel to show through | static | [color and surfaces](color-and-surfaces.md) |
+| col-02 | a. One container recipe boxes content where the containment steps call for a varied step. A recipe is one radius, shadow, and border together. The static measure, and what never fires it alone, are in section 7. b. Frosted or translucent panels over a plain background | a. The direction sets one surface treatment, named in `declared:`. b. Something sits behind the panel to show through | static | [color and surfaces](color-and-surfaces.md) |
 | col-03 | a. A purple-to-blue or purple-to-pink gradient, or cyan on a dark ground. b. A color token at 0 or 100 percent lightness, outside the exemption in section 1 | a. The hues come from a captured or supplied brand spec. b. The value is named in `declared:` and passes `acc-01` | static | [color and surfaces](color-and-surfaces.md) |
 | mot-01 | a. More than one entrance choreography on a page, or an entrance on every section. The clause counts choreographies; the hero entrance's duration is `hro-00.8`. b. Hover lift on cards that do nothing. c. More than one scroll-driven pattern on a page | a. The user set the motion dial to `expressive`, recorded in `motion:`. A genre default does not meet it. b. None: a lift promises a click. c. None | static | [interaction and motion](interaction-and-motion.md) |
 | img-02 | a. Emoji used as icons, or icons from more than one family on a page, outside the brand-mark allowance in section 11. b. Abstract filler art where a product view belongs. c. An icon in a colored disc or tile, or one icon over each heading in a row of equal columns | a. For emoji only: the voice named in `declared:` allows emoji. Mixed families have no guard. b. No product view exists yet, and the build record says so. c. None | static plus render | [imagery and data](imagery-and-data.md) |
@@ -317,7 +317,7 @@ In the Clauses column, a bare section number points into that row's Detail file.
 | Id | Rule | Check | Detail |
 |----|------|-------|--------|
 | pol-00 | Open guidance. Clause `<code>-<section>`: any SHOULD, "never", "always", or plain instruction in a topic file that cites no id; for the checklist this is `chk-<section>`. Clause `chk-list-<n>`: item n of the checklist's polish list | as the item needs | The file for `<code>`; the [pre-delivery checklist](pre-delivery-checklist.md) |
-| pol-01 | Spacing follows the ladder tiers, and a heading sits closer to what it introduces than to what precedes it | static plus render | [layout and composition](layout-and-composition.md) |
+| pol-01 | Spacing follows the spacing-scale tiers, and a heading sits closer to what it introduces than to what precedes it | static plus render | [layout and composition](layout-and-composition.md) |
 | pol-02 | Running text keeps the measure the detail file sets, in section 8 | render | [typography](typography.md) |
 | pol-03 | No single-word last line in a heading | render | [typography](typography.md) |
 | pol-04 | Numbers that align in columns, and display numbers, use tabular figures | static | [typography](typography.md) |
@@ -343,14 +343,14 @@ Waivers, dismissals, confirmations, acknowledgments, and drops are single commen
 ```css
 /* waive <id>.<clause> | guard: <evidence the guard is met> | reason: <why, for this page> */
 /* ack <finding-id> | reason: <why the polish item stays as it is> */
-/* dismiss <finding-id> | reason: <why the suspected breach is not there> */
+/* dismiss <finding-id> | reason: <why the suspected violation is not there> */
 /* confirm <finding-id> | user: "<the user's words in chat>" | reason: <what the user confirmed> */
 /* drop rds-02@<where> | reason: <why this page no longer carries the item> */
 ```
 
 A finding id is `<id>[.<clause>]@<where>`. The `where` part is a selector, a section name, or `file:line`. Examples: `pol-03@#menu h2`, `col-01.a@hero`, `lay-00.section-gaps@#visit`.
 
-The check pass computes each waiver's guard again on its own; the written evidence does not stand in for that. A waiver is rejected when:
+The check pass computes each waiver's guard again on its own; the written evidence does not replace that. A waiver is rejected when:
 
 - it targets a baseline rule;
 - it names a whole rule instead of one clause;
@@ -361,7 +361,7 @@ The check pass computes each waiver's guard again on its own; the written eviden
 - its reason shares no word, beyond common short words, with the page's own text or brief;
 - the recomputed guard is not met.
 
-A dismissal, a confirmation, an acknowledgment, or a drop is rejected on the duplicate, boilerplate, length, and copied-reason grounds. A dismissal MAY close a `warn` on a baseline rule. It states that the breach is not there; it does not set the rule aside.
+A dismissal, a confirmation, an acknowledgment, or a drop is rejected on the duplicate, boilerplate, length, and copied-reason grounds. A dismissal MAY close a `warn` on a baseline rule. It states that the violation is not there; it does not set the rule aside.
 
 A confirmation closes a `warn` whose check is `judgment`, and nothing else. It records that the user, asked in chat, confirmed the item stays. It is also rejected when the finding is not a `judgment` `warn`, when the `user:` field does not quote the user's own words, or when the run is headless. A headless run leaves such a `warn` open and names it in the report.
 
@@ -390,7 +390,7 @@ Apart from those five routes, a host with no browser grades render checks `not c
 - **Redesign that keeps the layout** (`depth: restyle` or `depth: polish`). These grade as `note`: `lay-03`, `lay-04`, `lay-07`, `hro-01`, `rot-01`, `pol-01`, `pol-06`, and the catch-alls `lay-00` (not `lay-00.overflow-and-stacking-guards`), `pag-00`, and `shp-00`. At `depth: polish`, the scale section of the typography file (`typ-00.6`) also grades as `note`. Baseline layout rules (`lay-01`, `lay-02`, `lay-05`, `lay-08`) keep their band. The page already exists and its layout stays, so the run skips both the hero stage and its review. The pass edits the whole page, runs the sweep, and runs the finish review alone; the record writes `hero not run (depth)`.
 - **Page-only layout sections.** These headings of [layout and composition](layout-and-composition.md) govern a page's sections. They have nothing to check on an app screen or in one component.
   - Canvas and spacing: "Two layers per section", "Section gaps", "Space is earned by mass", and "Density budget".
-  - Section rules: "Content first", "Skeletons", "The heading group", "Width and mass", "Balance and height", "Containment ladder", and "Stat rows".
+  - Section rules: "Content first", "Skeletons", "The heading group", "Width and mass", "Balance and height", "Containment steps", and "Stat rows".
   - Compositions: "Compositions" and "Stacking order per composition".
 
   At app and component scope, every uncited clause in them grades `not checked`, reason "scope": the catch-all `lay-00.<heading>` and the polish clause `pol-00.lay-<heading>`. A sentence there that cites its own id grades under that id's row and the lists below.

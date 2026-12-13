@@ -18,7 +18,7 @@
 - Option `Stop session`:
   - `rationale:` Halts the execute session; the PROGRESS.md Resumption Contract preserves current state; the operator resumes in a later session via a fresh `/plan-execute` invocation.
   - `recommendation:` destructive-no-default — cites class 5 rule citation: `rules/interactive-questions.md` §6.2 + §7.3 (destructive-irreversible class — once a session halts, intra-session active-context state is lost; the Resumption Contract is the only recovery surface and only captures externalised state) and class 6 observed-state: at PUBLIC_LAUNCH, a session halt mid-phase forfeits intra-session decisions not yet externalised to PROGRESS.md per CM-24 §2.5.
-  - `default-pointer:` no-default: user decision required (per the §6 destructive-op floor — the verbatim marker is required because the Stop-session leg is the destructive option of the set).
+  - `default-pointer:` no-default: user decision required (per the §6 destructive-op floor — the verbatim marker is required because the Stop-session option is the destructive one of the set).
 
 After Continue is selected (or the question is skipped under continuous / `--no-pause`):
 

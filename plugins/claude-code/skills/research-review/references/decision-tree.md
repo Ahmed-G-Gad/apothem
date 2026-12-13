@@ -18,7 +18,7 @@ flowchart TD
     Venue -->|no| Inquire[Structured inquiry: ratify venue bar]
     Venue -->|yes| Score[Phase 2 score seven axes refute-by-default]
     Inquire --> Score
-    Score --> Rerun[Phase 3 reproducibility re-run · headline numbers vs analysis]
+    Score --> Rerun[Phase 3 reproducibility re-run · key numbers vs analysis]
     Rerun --> Cite[Phase 3 citation-integrity audit vs source ledger]
     Cite --> Triage[Phase 4 triage findings HIGH/MEDIUM/LOW + concrete-driver rationale]
     Triage --> Verify[Phase 4 fact-checker re-derives each finding refute-by-default]

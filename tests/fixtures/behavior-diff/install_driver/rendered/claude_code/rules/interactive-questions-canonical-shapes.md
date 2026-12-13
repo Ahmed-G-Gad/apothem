@@ -292,7 +292,7 @@ A fallback invocation that lands on the conversation without its ledger-append r
 
 #### 4.4 Invariant — Fallback Is the Sole Permitted Free-Form Prompt
 
-Outside the fallback context defined by §4.1's activation predicate, free-form prose questions as primary input are forbidden ecosystem-wide. The fallback's structured prose shape (§4.2) is the SOLE permitted free-form-looking prompt, and even that form carries the §4.3 conversation marker so the degradation is unambiguous. Every non-fallback free-form question across commands, rules, skills, agents, and hook code is a violation of heuristic H1, H2, or H3 and fails the interactive-channel compliance gate admitted to the airtightness composite. The invariant's enforcement arm is the heuristic sweep at `rules/interactive-questions-sweep-matchers.md`; this subsection declares the invariant itself.
+Outside the fallback context defined by §4.1's activation predicate, free-form prose questions as primary input are forbidden ecosystem-wide. The fallback's structured prose shape (§4.2) is the SOLE permitted free-form-looking prompt, and even that form carries the §4.3 conversation marker so the degradation is unambiguous. Every non-fallback free-form question across commands, rules, skills, agents, and hook code is a violation of heuristic H1, H2, or H3 and fails the interactive-channel compliance gate admitted to the airtightness composite. The invariant's enforcement is the heuristic sweep at `rules/interactive-questions-sweep-matchers.md`; this subsection declares the invariant itself.
 
 ### 5. Per-File Destructive-Op Confirmation — Canonical Option Sets
 
@@ -447,7 +447,7 @@ options:
       default-pointer:   no-default: user decision required
 ```
 
-Every option's `default-pointer:` carries the verbatim no-default marker; no named default is admissible because the Retire leg is irreversible. No option carries the ` (Recommended)` label postfix — §5.8 forbids the postfix on destructive options, and the only `recommendation: recommended`-eligible candidate would be the Retire leg, which is destructive.
+Every option's `default-pointer:` carries the verbatim no-default marker; no named default is admissible because the Retire option is irreversible. No option carries the ` (Recommended)` label postfix — §5.8 forbids the postfix on destructive options, and the only `recommendation: recommended`-eligible candidate would be the Retire option, which is destructive.
 
 ### 5.9 Canonical Option Set — Plans-Locality Guard
 

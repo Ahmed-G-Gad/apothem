@@ -111,7 +111,7 @@ def _stage_inline(
 
 def test_required_python_derived_from_pyproject_classifiers(tmp_path: Path) -> None:
     # A pyproject declaring 3.10-3.14 makes 3.14 part of the required set: a
-    # matrix that stops at 3.13 must now be flagged for the missing 3.14 lane.
+    # matrix that stops at 3.13 must now be flagged for the missing 3.14 job.
     classifiers = "\n".join(
         f'  "Programming Language :: Python :: {v}",'
         for v in ("3.10", "3.11", "3.12", "3.13", "3.14")
@@ -167,7 +167,7 @@ def test_versioned_runner_labels_credit_os_family(tmp_path: Path) -> None:
 
 def test_fallback_python_set_when_no_pyproject(tmp_path: Path) -> None:
     # With no pyproject.toml the fallback set (through 3.14) governs, so a
-    # 4-version matrix is flagged for the missing 3.14 lane.
+    # 4-version matrix is flagged for the missing 3.14 job.
     root = _stage_inline(
         tmp_path,
         os_line="ubuntu-latest, macos-latest, windows-latest",

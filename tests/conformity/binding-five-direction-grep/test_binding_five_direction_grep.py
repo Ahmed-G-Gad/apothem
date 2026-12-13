@@ -126,7 +126,7 @@ def test_fenced_example_is_not_a_bindings_section(repo: Path) -> None:
 
 
 def test_direction_outside_the_section_does_not_count(repo: Path) -> None:
-    """A direction label in the body cannot stand in for a missing bullet."""
+    """A direction label in the body cannot replace a missing bullet."""
     body = "\nSee **Gated by ←** in the prose.\n" + _FULL.replace(
         "- **Gated by ←** the activation condition.\n", ""
     )

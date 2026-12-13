@@ -53,7 +53,7 @@ on:
         type: string
         default: ""
       ablation:
-        description: "with-without adds the no-plugin baseline arm; none runs one arm"
+        description: "with-without adds the no-plugin baseline run; none runs only the plugin run"
         required: false
         type: choice
         options:

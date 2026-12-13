@@ -244,7 +244,7 @@ scope/short-circuit logic. The invariants a matcher must hold to:
   to the project can still make a read wait by holding an opportunistic
   lock on the file and not letting go: no open option avoids that wait, so
   only a validator's time limit ends it, and `--all-perwrite` has none. The
-  tests stand in for a cloud placeholder or a deduplicated file by its
+  tests fake a cloud placeholder or a deduplicated file by its
   reparse tag; no test reads a real one.
   `tests/conformity/test_validators_stay_in_project.py` runs every `--all`
   validator against a project made of links. Add each file a new validator

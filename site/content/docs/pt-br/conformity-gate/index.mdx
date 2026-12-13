@@ -2,7 +2,7 @@
 title: "Conformity gate"
 description: "Conformity gate do Apothem — a fração mecânica do portão de pré-emissão de quinze barras (M1-M15) pelo qual todo artefato emitido precisa passar."
 machineTranslated: true
-sourceHash: "4952192b867ca027"
+sourceHash: "828b0fa782853525"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,9 @@ sourceHash: "4952192b867ca027"
 
 O portão executa apenas validadores verificáveis por máquina. O julgamento raciocinado que as barras Raciocinadas exigem, e a metade raciocinada de cada barra Mecânica + raciocinada, é avaliado na revisão.
 
-## Escala de severidade
+## Níveis de severidade
 
-O portão não tem a escala Crítica, Importante ou Consultiva e não tem limite de dois achados. Sem `--strict` (ou `APOTHEM_CONFORMITY_STRICT=1`), o portão relata os achados e sai com `0`. Com `--strict`, uma verificação de arquivo único ou de hook sai com `2` quando qualquer matcher falha, e uma execução sobre o corpus (`--all` ou `--all-perwrite`) sai com `2` quando um validador ou matcher bloqueante falha; os achados consultivos são apenas relatados. Uma execução `--all-perwrite` que não leu nenhum arquivo, encontrou uma entrada do índice que sai do projeto, ou encontrou um arquivo que não conseguiu ler ou um arquivo de texto acima do seu limite de tamanho, relata `passed: false`, com um `check_error` quando a lista de arquivos rastreados não pode ser lida (por exemplo, em uma pasta fora de uma árvore de trabalho do git), então com `--strict` ela também sai com `2`. O hook de Write/Edit instalado não passa `--strict`, então ele relata os achados e a gravação prossegue, a menos que `APOTHEM_CONFORMITY_STRICT=1` esteja definido no ambiente do hook.
+O portão não tem os níveis Crítico, Importante ou Consultivo e não tem limite de dois achados. Sem `--strict` (ou `APOTHEM_CONFORMITY_STRICT=1`), o portão relata os achados e sai com `0`. Com `--strict`, uma verificação de arquivo único ou de hook sai com `2` quando qualquer matcher falha, e uma execução sobre o corpus (`--all` ou `--all-perwrite`) sai com `2` quando um validador ou matcher bloqueante falha; os achados consultivos são apenas relatados. Uma execução `--all-perwrite` que não leu nenhum arquivo, encontrou uma entrada do índice que sai do projeto, ou encontrou um arquivo que não conseguiu ler ou um arquivo de texto acima do seu limite de tamanho, relata `passed: false`, com um `check_error` quando a lista de arquivos rastreados não pode ser lida (por exemplo, em uma pasta fora de uma árvore de trabalho do git), então com `--strict` ela também sai com `2`. O hook de Write/Edit instalado não passa `--strict`, então ele relata os achados e a gravação prossegue, a menos que `APOTHEM_CONFORMITY_STRICT=1` esteja definido no ambiente do hook.
 
 Em execuções `--all` e `--check`, um validador standalone que não conseguiu terminar também não passa. Um que ainda esteja em execução após 10 minutos é interrompido, e um cujo próprio comando `git` ultrapassa seu limite de tempo, ou falha em um checkout que ele encontrou, relata isso; qualquer desses resultados traz `passed: false` e um `check_error` que diz o motivo, então com `--strict` ele também sai com `2`. [Executar o conformity gate](/docs/usage/conformity-gate) lista os limites.
 

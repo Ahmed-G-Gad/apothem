@@ -225,7 +225,7 @@ Dark mode is a second full rendering of the same token system. Recompute each to
 - Each nesting depth has one radius (`lay-00.page-wide-invariants`, owned by [layout and composition](layout-and-composition.md)). Nested corners share a center: the inner radius is the outer radius minus the padding, and never below 2px.
 - Cap image radii, for example with `min(1vw, var(--radius-card))`.
 - When a page commits to a palette, the browser's own surfaces follow it: `::selection`, `caret-color`, `scrollbar-color`, the focus ring, and link underlines.
-- A single container recipe boxing content where the containment ladder calls for a varied step is `col-02.a`. A recipe is one radius, shadow, and border together. The static check fires when one card recipe wraps 6 or more selectors that are not instances of one repeated item. It also fires when pill rounding sits on more than 4 selectors that are not controls. The one-radius-per-depth and one-shadow-style rules above never fire it alone. Frosted panels over a plain background are `col-02.b`.
+- A single container recipe boxing content where the containment steps call for a varied step is `col-02.a`. A recipe is one radius, shadow, and border together. The static check fires when one card recipe wraps 6 or more selectors that are not instances of one repeated item. It also fires when pill rounding sits on more than 4 selectors that are not controls. The one-radius-per-depth and one-shadow-style rules above never fire it alone. Frosted panels over a plain background are `col-02.b`.
 
 ## 8. Texture
 

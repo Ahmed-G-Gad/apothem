@@ -41,7 +41,7 @@ The first write holds every field the plan settles, with `grades: pending` and n
    | lowest: execution | change: <what was changed because of it> */
 /* waive col-01.a | guard: <evidence the guard is met> | reason: <why, for this page> */
 /* ack pol-03@#menu h2 | reason: <why the polish item stays> */
-/* dismiss img-00.12@.hero video | reason: <why the suspected breach is not there> */
+/* dismiss img-00.12@.hero video | reason: <why the suspected violation is not there> */
 /* confirm cpy-00.3@footer | user: "<the user's words in chat>" | reason: <what the user confirmed> */
 /* drop rds-02@#pricing h2 | reason: <why this page no longer carries the item> */
 ```
@@ -179,7 +179,7 @@ Picture a second brief from the same category. If that brief would end with the 
 Every build ends with a material list:
 
 - Each placeholder position, with its dimensions and intended content.
-- Each stand-in image and rebuilt product sample, with its place, its dimensions, and what the replacement is to show.
+- Each substitute image and rebuilt product sample, with its place, its dimensions, and what the replacement is to show.
 - Each openly licensed photo, with the facts [imagery and data](imagery-and-data.md), section 1, records for it.
 - Then one line naming the single item whose arrival would improve the page most.
 

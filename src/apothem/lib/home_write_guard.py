@@ -184,7 +184,7 @@ _LOG_LIMIT = 100
 #: ``FOLDERID_Profile``, the account's profile folder on Windows.
 _FOLDERID_PROFILE = "5E6C858F-0E22-4760-9AFE-EA3317B67173"
 
-#: What one home lookup may raise when the system, or a test's stand-in for
+#: What one home lookup may raise when the system, or a test's fake for
 #: part of ``ctypes`` or ``winreg``, cannot answer: the next lookup is tried.
 _LOOKUP_ERRORS = (
     ImportError,
@@ -673,8 +673,8 @@ def _protected_root_of(path: str, *, tree: bool) -> str | None:
     found = _match(real, roots, tree=tree)
     if found is not None:
         return found
-    for twin in _local_twins((lexical, real), roots):
-        found = _match(twin, roots, tree=tree)
+    for counterpart in _local_counterparts((lexical, real), roots):
+        found = _match(counterpart, roots, tree=tree)
         if found is not None:
             return found
     return None
@@ -692,7 +692,7 @@ def _home_among(spellings: tuple[str, ...]) -> str | None:
     """Return the account home, or added home, one of *spellings* names.
 
     *spellings* are canonical (:func:`_canonical`). A share path among them
-    is placed by file identity as well (:func:`_local_twins`), each share
+    is placed by file identity as well (:func:`_local_counterparts`), each share
     folder read at most once for all of them.
     """
     homes = [
@@ -703,7 +703,7 @@ def _home_among(spellings: tuple[str, ...]) -> str | None:
     found = list(dict.fromkeys(spellings))
     if any(_is_share(spelling) for spelling in found):
         roots = _roots(account_home(), tuple(_extra_homes))
-        found += _local_twins(tuple(found), roots)
+        found += _local_counterparts(tuple(found), roots)
     for spelling in found:
         for home, keys in homes:
             if _folded(spelling) in keys:
@@ -787,7 +787,7 @@ def _is_share(canonical: str) -> bool:
     return os.name == "nt" and canonical.startswith("\\\\")
 
 
-def _local_twins(
+def _local_counterparts(
     spellings: tuple[str, ...], roots: tuple[tuple[tuple[str, ...], str], ...]
 ) -> list[str]:
     """Return the local paths that the share paths among *spellings* name.
@@ -810,23 +810,23 @@ def _local_twins(
     seen: dict[str, tuple[int, int] | None] = {}
     local: dict[tuple[int, int], str] = {}
     unreachable: set[str] = set()
-    twins: list[str] = []
+    counterparts: list[str] = []
     for share in shares:
         if ntpath.splitdrive(share)[0] in unreachable:
             continue
         if not local:
             local = _local_identities(roots)
         try:
-            twin = _local_twin(share, local, seen)
+            counterpart = _local_counterpart(share, local, seen)
         except _UnreachableShareError:
             unreachable.add(ntpath.splitdrive(share)[0])
             continue
-        if twin is not None:
-            twins.append(twin)
-    return twins
+        if counterpart is not None:
+            counterparts.append(counterpart)
+    return counterparts
 
 
-def _local_twin(
+def _local_counterpart(
     share_path: str,
     local: dict[tuple[int, int], str],
     seen: dict[str, tuple[int, int] | None],

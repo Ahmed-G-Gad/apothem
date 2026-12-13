@@ -126,7 +126,7 @@ Emit `_inputs/perf-audit-findings.md` with canonical sections:
 **Severity classification — mechanical, no judgment at the boundary** (concrete-driver class 6 observed-state in every case):
 
 - **HIGH** — exceedance > 100% (the class consumes more than twice its budget). The measurement crosses the order-of-magnitude threshold where downstream timeouts fire — an exceedance > 100% means the class would trip the hook-event timeout under load.
-- **MEDIUM** — exceedance 25–100% (1.25× to 2× budget). Within the same order of magnitude but breaches the engineering-margin threshold; remediation needed before release, does not block development.
+- **MEDIUM** — exceedance 25–100% (1.25× to 2× budget). Within the same order of magnitude but exceeds the engineering-margin threshold; remediation needed before release, does not block development.
 - **LOW** — exceedance ≤ 25% (up to 1.25× budget). Within engineering margin; recorded for trend-tracking, routed to `memory/expertise-gap-log.md` per `rules/performance-discipline.md` §2.
 
 Apply incremental generation (`rules/large-file-generation.md`) past 500 lines.

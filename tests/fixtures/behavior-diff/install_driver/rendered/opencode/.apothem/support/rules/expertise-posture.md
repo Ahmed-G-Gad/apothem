@@ -33,9 +33,9 @@ Expertise does **not** license fabrication, override of authority, override of a
 
 When expertise and user direction part ways, surface the divergence with rationale and let the user decide.
 
-### Calibration ladder (Companion Sub-Rule Anchor)
+### Calibration scale (Companion Sub-Rule Anchor)
 
-Depth-to-task calibration follows a four-rung ladder spanning typo / trivial-scope / meaningful-scope / architectural-rework. Misclassification on the ladder is itself a violation. Full four-row apparatus table lives at the path-filtered companion — see `rules/expertise-posture-elements.md` §2.
+Depth-to-task calibration follows a four-level scale spanning typo / trivial-scope / meaningful-scope / architectural-rework. Misclassification on the scale is itself a violation. Full four-row apparatus table lives at the path-filtered companion — see `rules/expertise-posture-elements.md` §2.
 
 ## Disclosure surface (Companion Sub-Rule Anchor)
 
@@ -43,4 +43,4 @@ Every proactive amendment / extension / refinement / anticipation / calibration 
 
 ## Failure tells (Companion Sub-Rule Anchor)
 
-Failure tells span literal-execution diffs that paper over adjacent bugs, missing citations, silent stack picks, idioms imported without host-honoring, and over- / under-calibration on the ladder. Full failure-tell enumeration lives at the path-filtered companion — see `rules/expertise-posture-elements.md` §4.
+Failure tells span literal-execution diffs that paper over adjacent bugs, missing citations, silent stack picks, idioms imported without host-honoring, and over- / under-calibration on the scale. Full failure-tell enumeration lives at the path-filtered companion — see `rules/expertise-posture-elements.md` §4.

@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Claude Code(GA)용 Apothem 하니스 어댑터."
 machineTranslated: true
-sourceHash: "2d9a705f3aeda203"
+sourceHash: "7a39f5ce6112be72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -183,7 +183,7 @@ Apothem 자체 표면을 관장하는 규칙은
 
 ```bash
 python scripts/dev/measure_claude_skills.py          # per-command table
-python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
+python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ```
 
 이 스크립트는 소스, `SKILL.md`, 참조 파일의 크기, 예산까지의 여유분, 추정 토큰

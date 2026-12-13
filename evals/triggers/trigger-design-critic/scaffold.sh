@@ -78,7 +78,7 @@ export function PaymentForm({ onSubmit }: Props) {
         onSubmit(new FormData(e.currentTarget));
       }}
     >
-      {/* Placeholders stand in for labels. */}
+      {/* Placeholders replace labels. */}
       <input name="name" placeholder="Name" />
       <input name="card" placeholder="Card" />
       <div className="row">

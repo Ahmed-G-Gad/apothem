@@ -31,7 +31,7 @@ _ERROR = "probe adapter requires --project <path>"
 
 
 class _Driver:
-    """Stand-ins for the driver entry points, recording what each call rendered."""
+    """Stubs for the driver entry points, recording what each call rendered."""
 
     def __init__(self, project: Path) -> None:
         self.project = project

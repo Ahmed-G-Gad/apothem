@@ -104,7 +104,7 @@ def field_value(path: Path, field_name: str) -> str | None:
 def field_value_in_text(text: str, field_name: str) -> str | None:
     """Return the value of ``field_name`` from the frontmatter of *text*.
 
-    The in-memory twin of :func:`field_value`, for emitters that hold rendered
+    The in-memory counterpart of :func:`field_value`, for emitters that hold rendered
     text rather than a source path. Same parsing rules and return contract.
     """
     return _block_field_value(_frontmatter_block(text), field_name)

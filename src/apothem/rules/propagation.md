@@ -1,6 +1,6 @@
 ---
 name: "propagation"
-description: "Every mutation of any artifact propagates, in the SAME change-set, to every dependent reference across the whole repository's reference graph — code, tests, docs, root files, `.github`, CHANGELOG, harness-rendered templates, the harness registry, plugin manifests, and cross-rule bindings. A mutation (add / edit / remove / rename / move / split / merge / deprecate) that lands without its reference updates is an orphan / half-edge finding. Unifies the docs-tier (living-docs) and component-tier (systemic-participation) propagation disciplines to the full reference graph; the existing drift gates are its mechanical arm."
+description: "Every mutation of any artifact propagates, in the SAME change-set, to every dependent reference across the whole repository's reference graph — code, tests, docs, root files, `.github`, CHANGELOG, harness-rendered templates, the harness registry, plugin manifests, and cross-rule bindings. A mutation (add / edit / remove / rename / move / split / merge / deprecate) that lands without its reference updates is an orphan / half-edge finding. Unifies the docs-tier (living-docs) and component-tier (systemic-participation) propagation disciplines to the full reference graph; the existing drift gates are its mechanical check."
 pathFilter: "**/CHANGELOG.md, **/CLAUDE.md, **/AGENTS.md, **/copilot-instructions.md, **/CONTRIBUTING.md, **/.env.example, **/.github/**, **/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/templates/**, **/harnesses/**, **/.claude-plugin/**, **/*registry*.py, **/*manifest*.yaml, **/site/content/docs/**, **/tests/fixtures/**"
 alwaysApply: false
 ---
@@ -11,7 +11,7 @@ alwaysApply: false
 
 ## What this rule enforces
 
-Every mutation of any artifact MUST propagate, **in the same change-set**, to **every reference** across the repository's reference graph. A mutation is not done when the artifact changes — it is done when every dependent surface that references it is updated alongside it. This rule is the unifying generalization of the two existing propagation disciplines — `rules/living-docs.md` (docs tier) and `rules/systemic-participation.md` (component tier) — extended to the **full** reference graph, with the existing drift gates as its mechanical arm. Visibility is part of doneness — a change that works but is not surfaced where readers will find it is not finished; surface it.
+Every mutation of any artifact MUST propagate, **in the same change-set**, to **every reference** across the repository's reference graph. A mutation is not done when the artifact changes — it is done when every dependent surface that references it is updated alongside it. This rule is the unifying generalization of the two existing propagation disciplines — `rules/living-docs.md` (docs tier) and `rules/systemic-participation.md` (component tier) — extended to the **full** reference graph, with the existing drift gates as its mechanical check. Visibility is part of doneness — a change that works but is not surfaced where readers will find it is not finished; surface it.
 
 ## Pre-conditions
 
@@ -40,9 +40,9 @@ Every mutation propagates to the union below. The **component tier** (Code, Test
 - **Website catalog** — the docs-site catalog entry for the surface.
 - **Cross-rule bindings** — reciprocal `## Bindings` back-pointers per `rules/bidirectional-binding.md`.
 
-### 3. Mechanically attestable — the drift-gate arm
+### 3. Mechanically attestable — the drift gates
 
-A mutation landing without its reference updates is an orphan / half-edge finding. The mechanical arm is the existing gate set; this rule binds, not duplicates, them:
+A mutation landing without its reference updates is an orphan / half-edge finding. The mechanical check is the existing gate set; this rule binds, not duplicates, them:
 
 - `conformity/orphan_output_grep.py` — orphan outputs (no consumer / no index / no provenance).
 - `conformity/binding_reciprocity_grep.py` — half-edge cross-rule bindings.
@@ -63,4 +63,4 @@ A renamed symbol whose old name still appears at a call-site. A new command adde
 - **Gated by ←** The Pre-conditions trivial-scope carve-out: a single-line edit with no downstream reference is exempt; a change to a name, path, signature, count, public surface, or depended-on value is not. The frontmatter `pathFilter` (the reference-graph hubs: CHANGELOG, agent-instruction files, `.github`, the rule / command / skill / agent corpus, templates, harness adapters, plugin manifests, registries, docs pages, and golden fixtures); the rule index reaches it for every other mutation. The documented-public-surface rule in `AGENTS.md` and the docs-reference-sync drift gate that holds regenerated reference pages to the source.
 - **Satisfies →** The MAXIMAL reference-graph integrity end-state (no orphan, no half-edge, no stale reference); the CM-8 keystone (once propagation is mechanically attestable, every workstream's same-change-set obligation is enforced rather than manual).
 - **Established by ↑** `rules/living-docs.md` (the docs-tier propagation this rule generalizes); `rules/systemic-participation.md` (the component-tier propagation this rule generalizes); `rules/bidirectional-binding.md` (the reciprocity surface).
-- **Cross-bound with ↔** `rules/living-docs.md` (docs tier) · `rules/systemic-participation.md` (component tier) · `rules/bidirectional-binding.md` (binding reciprocity) · `rules/canonical-layout.md` (orphan prevention) · `rules/dynamism.md` (version/badge propagation) · `conformity/orphan_output_grep.py` + `conformity/binding_reciprocity_grep.py` + `.github/workflows/docs-drift.yml` (the mechanical drift-gate arm).
+- **Cross-bound with ↔** `rules/living-docs.md` (docs tier) · `rules/systemic-participation.md` (component tier) · `rules/bidirectional-binding.md` (binding reciprocity) · `rules/canonical-layout.md` (orphan prevention) · `rules/dynamism.md` (version/badge propagation) · `conformity/orphan_output_grep.py` + `conformity/binding_reciprocity_grep.py` + `.github/workflows/docs-drift.yml` (the mechanical drift gates).

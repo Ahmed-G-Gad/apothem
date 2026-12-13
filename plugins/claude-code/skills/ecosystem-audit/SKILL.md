@@ -48,7 +48,7 @@ The skill is user-invocable per `CLAUDE.md` Source Layout; the `/plan-execute` d
 
 ## Procedure
 
-A fixed five-phase cadence — **Census → Cross-Reference Audit (parallel
+A fixed five-phase cadence — **Inventory → Cross-Reference Audit (parallel
 three-agent team) → Synthesis → Report → Apply (under `--fix`)**, sequential at
 the phase level and parallelizable at the dimensional level when an audit team
 is deployed, closing with a Phase-6 fifteen-bar pre-emission self-check.

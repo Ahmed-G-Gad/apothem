@@ -46,7 +46,7 @@ type selects the checks.
 paper reports cost (parameters, training or inference compute, latency, memory,
 data volume) for its own method and for each baseline. A claim of efficiency
 with no cost column for the baselines cannot be judged at equal budget; record
-it as a finding at MEDIUM, or HIGH when efficiency is the headline.
+it as a finding at MEDIUM, or HIGH when efficiency is the main claim.
 
 ## 2. Reviewer roles
 
@@ -57,7 +57,7 @@ default set is `methods`, `domain`, and `skeptical`; `--roles` replaces it.
 | ---- | ---- | ----- | -------- |
 | `methods` | Does the evidence support the claim? | Design, data, metrics, statistics, equations, ablations, baselines, reproducibility pointers (§3 to §8) | Findings with loci; the check rows of §10 |
 | `domain` | Is the contribution new and significant, and is the paper honest about its neighbours? | Related work, the claim's scope, the prior results the paper relies on | The novelty delta over the closest work, missing neighbours named by title or identifier, the search record (see below) |
-| `skeptical` | If the headline claim is false, what is the cheapest explanation? | The whole paper, taking the claim as the hypothesis to refute | A ranked list of alternative explanations, each with the evidence that would separate it from the claim and whether the paper supplies that evidence |
+| `skeptical` | If the main claim is false, what is the cheapest explanation? | The whole paper, taking the claim as the hypothesis to refute | A ranked list of alternative explanations, each with the evidence that would separate it from the claim and whether the paper supplies that evidence |
 | `ethics-and-reporting` (optional) | Are people, data, and disclosures handled as the field requires? | Consent and approval statements, data provenance and licence, conflicts, the reporting-guideline checklist, anonymisation | Ethics and reporting findings |
 | `statistics` (optional) | Do the tests, intervals, and corrections fit the data? | Every inferential claim, against the claim types and errors of §11 | Findings against the statistical-review axis |
 | `reader` (optional) | Can a reader from the adjacent field follow the argument? | Abstract to conclusion, figures, terms | Clarity findings |
@@ -106,7 +106,7 @@ works were opened.
 2. **Shapes and units.** The dimensions, tensor shapes, or physical units
    agree on both sides of each equation. Index ranges and summation limits
    match the quantities they sum.
-3. **Derivation steps.** Re-derive each headline equation step by step from the
+3. **Derivation steps.** Re-derive each key equation step by step from the
    paper's stated assumptions. Mark each step `holds`, `unjustified`, or
    `fails`. A step that needs an assumption the paper never states
    (independence, smoothness, convexity, boundedness) is a finding that names
@@ -144,7 +144,7 @@ works were opened.
    inside the noise is not support for the component.
 5. **Interaction.** When the claim is that two components are both necessary,
    a joint removal is expected. One-factor-at-a-time ablations cannot show it.
-6. **Setting.** The ablation runs on the data and metric of the headline
+6. **Setting.** The ablation runs on the data and metric of the main
    claim, not on an easier setting.
 
 ## 5. Baseline and comparison checks
@@ -218,7 +218,7 @@ not opened is recorded as `not opened`.
 
 ## 9. Citation spot-check
 
-Check the references the headline claims rest on, and every reference the
+Check the references the main claims rest on, and every reference the
 review itself cites: the work exists, its record matches the entry, and the
 opened source supports the sentence that cites it. Use the `citation-auditor`
 subagent for a full list. A source that cannot be reached is `unchecked`, never
@@ -256,7 +256,7 @@ guards against is not a finding. The statistical rules the errors below are
 read against sit in [`analysis-discipline.md`](analysis-discipline.md); this
 section names the errors and does not restate those rules.
 
-**Claim type.** Type every headline claim as descriptive (what was observed),
+**Claim type.** Type every main claim as descriptive (what was observed),
 associational (two quantities vary together), or causal (changing one changes
 the other), and test the claim against its type. A causal claim needs a design
 or an identification argument that licenses it: a manipulation the investigator

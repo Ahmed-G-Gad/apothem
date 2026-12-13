@@ -54,7 +54,7 @@ def record(
         line_count=10,
         frontmatter_project=None,
         signals=Signals(),
-        inferred_destination="dc-kit",
+        inferred_destination="example-kit",
         confidence=confidence,
         proposed_destination_filename=proposed,
         notes=[],
@@ -64,7 +64,7 @@ def record(
 def verdict(
     suite: str = "s",
     confidence: str = CONFIDENCE_HIGH,
-    destination: str = "dc-kit",
+    destination: str = "example-kit",
     rationale: list[str] | None = None,
 ) -> SuiteVerdict:
     """Build a suite verdict with only the fields a rendering test varies."""

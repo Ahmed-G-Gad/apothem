@@ -36,7 +36,7 @@ new R-mandate; R1–R10 is a closed set of ten.
 
 The record is the `## Search Record` section of `{suite}/_inputs/source-ledger.md`.
 Phase 1 opens it with the planned passes; Phases 2 and 3 complete it. The
-discovery lineage in `{suite}/_inputs/notes.md` is distilled into the section
+discovery record in `{suite}/_inputs/notes.md` is distilled into the section
 before the notes are deleted. A stage exit that deletes the notes while the
 record is missing from the ledger MUST NOT pass the gate.
 

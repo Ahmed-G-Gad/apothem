@@ -97,7 +97,7 @@ Read the release-engineering surface in full. Deploy a Research Team (CM-25A) �
 
 Walk the seven canonical axes:
 
-- **SLSA** (Supply-chain Levels for Software Artifacts) — score against L1 (build process documented) · L2 (build service generates provenance) · L3 (isolated build platform + signed provenance) — the maximum build level in the current SLSA v1.0 / v1.1 ladder. Detect `attestation.intoto.jsonl` presence, `slsa-github-generator` invocation, provenance-signing posture.
+- **SLSA** (Supply-chain Levels for Software Artifacts) — score against L1 (build process documented) · L2 (build service generates provenance) · L3 (isolated build platform + signed provenance) — the maximum build level in the current SLSA v1.0 / v1.1 levels. Detect `attestation.intoto.jsonl` presence, `slsa-github-generator` invocation, provenance-signing posture.
 - **Sigstore** — cosign-signature presence on release artifacts (`cosign sign-blob` in the release workflow); keyless (OIDC-backed) vs key-bound posture; Rekor transparency-log entry verification.
 - **SBOM** — per-release generation against CycloneDX/SPDX; completeness (every direct + transitive dependency cataloged with version + hash); SBOM signing.
 - **OpenSSF Scorecard** — total score and per-check pass/fail across the twenty checks (Binary-Artifacts · Branch-Protection · CI-Tests · CII-Best-Practices · Code-Review · Contributors · Dangerous-Workflow · Dependency-Update-Tool · Fuzzing · License · Maintained · Packaging · Pinned-Dependencies · SAST · SBOM · Security-Policy · Signed-Releases · Token-Permissions · Vulnerabilities · Webhooks).

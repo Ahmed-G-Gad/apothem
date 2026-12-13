@@ -48,7 +48,7 @@ The hero review returns at most 5 findings. The finish review returns at most 8,
 
 Runs only where the catalog's hero stage runs: at page scope, in a new build or a redesign at `depth: full` ([rule catalog](rule-catalog.md), section "Flags and downgrades"). Component and app scope, a redesign at `restyle` or `polish` depth, and a repair of an outside page have no hero review.
 
-Inputs: everything the invoker passed after the mode line `review: hero` and the two paths. On a custom run, the idea sentence and the `look` row stand in for the Direction row.
+Inputs: everything the invoker passed after the mode line `review: hero` and the two paths. On a custom run, the idea sentence and the `look` row replace the Direction row.
 
 Questions:
 
@@ -67,7 +67,7 @@ Variants:
 
 ## 4. Finish review
 
-Inputs: everything the invoker passed after the mode line `review: finish` and the two paths. On a custom run, the idea sentence and the `look` row stand in for the Direction rows. At component and app scope, the record shows `hero not run (scope)`; at `restyle` or `polish` depth, `hero not run (depth)`.
+Inputs: everything the invoker passed after the mode line `review: finish` and the two paths. On a custom run, the idea sentence and the `look` row replace the Direction rows. At component and app scope, the record shows `hero not run (scope)`; at `restyle` or `polish` depth, `hero not run (depth)`.
 
 Questions:
 

@@ -37,7 +37,7 @@ Non-trivial mutations MUST be reviewed reactively (a diff pass) for the systemat
 
 ## Failure tells
 
-A whole-file overwrite where a three-line anchor-bounded edit would suffice. A diff that strips or relocates the SPDX banner during an unrelated change. A managed-block edit that rewrites the sentinel boundaries instead of the enclosed content. A mutation that sweeps unrelated lines into its diff. A change accepted while a conformity gate it touched is red (golden-corpus breach).
+A whole-file overwrite where a three-line anchor-bounded edit would suffice. A diff that strips or relocates the SPDX banner during an unrelated change. A managed-block edit that rewrites the sentinel boundaries instead of the enclosed content. A mutation that sweeps unrelated lines into its diff. A change accepted while a conformity gate it touched is red (golden-corpus failure).
 
 ## Bindings (§0.j five-direction)
 

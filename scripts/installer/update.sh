@@ -1190,7 +1190,7 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
             die "Tag ${APOTHEM_REF} is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or re-materialized."
         fi
         # The commit recorded above is checked out by its ID, so neither a
-        # tag ref moved since nor a branch named like the tag can stand in
+        # tag ref moved since nor a branch named like the tag can substitute
         # for it, and HEAD must then be that commit. Changes to tracked files
         # stop the update first, and there is no --force, so other local
         # changes the checkout would overwrite stop it instead of being lost.
@@ -1215,7 +1215,7 @@ elif { [ -e "$APOTHEM_HOME/.git" ] || [ -L "$APOTHEM_HOME/.git" ]; } && is_apoth
             && cgit -C "$APOTHEM_HOME" diff --cached --quiet --no-textconv --no-ext-diff; } \
             || die "$APOTHEM_HOME has changes to tracked files. Commit or stash them, then re-run."
         # What origin has for the ref comes first, so a stale local branch
-        # of the same name cannot stand in for it; otherwise the ref is taken
+        # of the same name cannot substitute for it; otherwise the ref is taken
         # as given (a commit, or a branch only the clone has).
         if cgit -C "$APOTHEM_HOME" rev-parse --verify --quiet "refs/remotes/origin/${APOTHEM_REF}" >/dev/null 2>&1; then
             cgit -C "$APOTHEM_HOME" checkout --quiet --detach "refs/remotes/origin/${APOTHEM_REF}" \

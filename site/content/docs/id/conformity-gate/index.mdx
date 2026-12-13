@@ -2,7 +2,7 @@
 title: "Gerbang konformitas"
 description: "Gerbang konformitas Apothem — bagian mekanis dari gerbang pra-emisi lima-belas-bar (M1-M15) yang harus dilalui setiap artefak yang dipancarkan."
 machineTranslated: true
-sourceHash: "4952192b867ca027"
+sourceHash: "828b0fa782853525"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,9 @@ sourceHash: "4952192b867ca027"
 
 Gerbang hanya menjalankan validator yang dapat diperiksa mesin. Pertimbangan bernalar yang dituntut oleh bar Bernalar, beserta separuh bernalar dari setiap bar Mekanis + bernalar, dievaluasi dalam tinjauan.
 
-## Tangga tingkat keparahan
+## Tingkat keparahan
 
-Gerbang ini tidak memiliki tangga Kritis, Penting, atau Advisori dan tidak memiliki ambang dua-temuan. Tanpa `--strict` (atau `APOTHEM_CONFORMITY_STRICT=1`), gerbang melaporkan temuan dan keluar dengan `0`. Dengan `--strict`, pemeriksaan berkas-tunggal atau hook keluar dengan `2` ketika matcher mana pun gagal, dan eksekusi korpus (`--all` atau `--all-perwrite`) keluar dengan `2` ketika validator atau matcher pemblokir gagal; temuan advisori hanya dilaporkan. Eksekusi `--all-perwrite` yang tidak membaca berkas apa pun, menemukan entri indeks yang keluar dari proyek, atau menemukan berkas yang tidak dapat dibacanya atau berkas teks yang melebihi batas ukurannya, melaporkan `passed: false`, dengan `check_error` ketika daftar berkas yang dilacak tidak dapat dibaca (misalnya di folder di luar work tree git), sehingga dengan `--strict` eksekusi itu juga keluar dengan `2`. Hook Write/Edit yang terpasang tidak menyertakan `--strict`, sehingga ia melaporkan temuan dan penulisan tetap dilanjutkan kecuali `APOTHEM_CONFORMITY_STRICT=1` disetel di lingkungannya.
+Gerbang ini tidak memiliki tingkat Kritis, Penting, atau Advisori dan tidak memiliki ambang dua-temuan. Tanpa `--strict` (atau `APOTHEM_CONFORMITY_STRICT=1`), gerbang melaporkan temuan dan keluar dengan `0`. Dengan `--strict`, pemeriksaan berkas-tunggal atau hook keluar dengan `2` ketika matcher mana pun gagal, dan eksekusi korpus (`--all` atau `--all-perwrite`) keluar dengan `2` ketika validator atau matcher pemblokir gagal; temuan advisori hanya dilaporkan. Eksekusi `--all-perwrite` yang tidak membaca berkas apa pun, menemukan entri indeks yang keluar dari proyek, atau menemukan berkas yang tidak dapat dibacanya atau berkas teks yang melebihi batas ukurannya, melaporkan `passed: false`, dengan `check_error` ketika daftar berkas yang dilacak tidak dapat dibaca (misalnya di folder di luar work tree git), sehingga dengan `--strict` eksekusi itu juga keluar dengan `2`. Hook Write/Edit yang terpasang tidak menyertakan `--strict`, sehingga ia melaporkan temuan dan penulisan tetap dilanjutkan kecuali `APOTHEM_CONFORMITY_STRICT=1` disetel di lingkungannya.
 
 Dalam eksekusi `--all` dan `--check`, validator standalone yang tidak dapat selesai juga tidak lolos. Validator yang masih berjalan setelah 10 menit dihentikan, dan validator yang perintah `git`-nya sendiri berjalan melewati batas waktunya, atau gagal di checkout yang ditemukannya, melaporkan hal itu; kedua hasil membawa `passed: false` dan `check_error` yang menyebutkan alasannya, sehingga dengan `--strict` eksekusi itu juga keluar dengan `2`. [Menjalankan gerbang konformitas](/docs/usage/conformity-gate) mencantumkan batas-batasnya.
 

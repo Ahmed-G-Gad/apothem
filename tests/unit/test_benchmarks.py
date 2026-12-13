@@ -105,7 +105,7 @@ class TestDriversMeasureAndGate:
 
     Marked ``benchmark``: these drivers spawn real subprocesses and assert
     against wall-clock budgets, so a loaded CI runner can deselect them with
-    ``-m "not benchmark"`` and route them to a dedicated performance lane. A
+    ``-m "not benchmark"`` and route them to a dedicated performance job. A
     plain ``pytest tests/unit`` run still executes them.
     """
 

@@ -8,7 +8,7 @@ mkdir -p '.apothem/plans/typed-python/_inputs'
 cat > '.apothem/plans/typed-python/_inputs/ideation.md' <<'FIXTURE'
 # Ideation
 Problem space: static typing in dynamically typed codebases. Anchor: defect-prevention theory.
-Ranked slate: 1) type hints and bug-report rates (chosen); 2) type hints and onboarding time.
+Ranked list: 1) type hints and bug-report rates (chosen); 2) type hints and onboarding time.
 FIXTURE
 
 mkdir -p '.apothem/plans/typed-python/_spec'

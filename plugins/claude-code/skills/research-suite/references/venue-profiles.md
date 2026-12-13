@@ -58,12 +58,12 @@ weight of 0 marks the axis not applicable; the report names the reason.
 - **Fits.** A selective conference that accepts chiefly empirical method
   papers.
 - **Bar.** The contribution is new over the closest work, matters to the
-  field, and the headline claim survives a comparison run at equal budget.
-- **Checklist.** The abstract's headline claim matches the evidence in the
+  field, and the main claim survives a comparison run at equal budget.
+- **Checklist.** The abstract's main claim matches the evidence in the
   results. The strongest current baseline is in the comparison. Replication and
   significance meet `empirical-comparison-rigor.md`. A limitations section
   exists. Compute, data, and code availability are stated.
-- **Severity notes.** A headline gain inside run-to-run variation is HIGH. A
+- **Severity notes.** A key gain inside run-to-run variation is HIGH. A
   missing limitations section is MEDIUM.
 
 ### `systems-conference`
@@ -172,7 +172,7 @@ The procedure is Apothem's own convention and applies to every profile.
 4. Apply the gates, which override the band. An unresolved HIGH finding caps
    the verdict at `major-revision`. An improvement claimed without significance
    over its comparators caps it at `major-revision`. A `failing` verdict on any
-   axis with weight 20 or more caps it at `major-revision`. A refuted headline
+   axis with weight 20 or more caps it at `major-revision`. A refuted main
    claim sets `reject`.
 5. Bracket any unjudged axes and test the weights. When an axis is unjudged,
    recompute the mean twice: with every unjudged axis scored 3, then with every

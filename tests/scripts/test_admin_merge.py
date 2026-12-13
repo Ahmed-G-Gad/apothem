@@ -26,7 +26,7 @@ import admin_merge as am  # noqa: E402
 
 
 class _FakeProc:
-    """Stand-in for a completed subprocess.
+    """Stub for a completed subprocess.
 
     Carries only the fields the ceremony reads — return code and captured
     output — so the double cannot imply a dependency the code does not have.

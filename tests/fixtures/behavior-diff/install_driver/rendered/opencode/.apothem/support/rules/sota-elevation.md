@@ -29,7 +29,7 @@ Every SOTA citation MUST name a **currently-shipping** exemplar project as concr
 
 ### 3. Upper-Bound Calibration & Filter-5 Binding (Companion Sub-Rule Anchor)
 
-A `MAXIMAL` directive (or synonyms) escalates the calibration ladder at `rules/expertise-posture-elements.md` §2 to the architectural-rework rung. Production-ready is the floor `rules/production-ready-prs.md` enforces; SOTA-elevation lifts the ceiling. SOTA is the outward projection of cognitive-identity Filter 5 (aesthetic demand) per `rules/cognitive-identity-techniques.md` §1 — passing every mechanical bar without conceptual elegance is not yet SOTA. Full bindings at `rules/sota-elevation-exemplars.md` §§3–4.
+A `MAXIMAL` directive (or synonyms) escalates the calibration scale at `rules/expertise-posture-elements.md` §2 to the architectural-rework level. Production-ready is the floor `rules/production-ready-prs.md` enforces; SOTA-elevation lifts the ceiling. SOTA is the outward projection of cognitive-identity Filter 5 (aesthetic demand) per `rules/cognitive-identity-techniques.md` §1 — passing every mechanical bar without conceptual elegance is not yet SOTA. Full bindings at `rules/sota-elevation-exemplars.md` §§3–4.
 
 ### 4. Gap-Surfacing
 

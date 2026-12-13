@@ -30,7 +30,7 @@ deliverables so the structure is predictable rather than reinvented:
 - **`pilot/`** — small-scale calibration runs. A pilot **MUST** run before the
   full comparison to fix the budget, the parameter ranges, and the
   configurations. A pilot calibrates; it **MUST NOT** be reported as a result
-  and **MUST NOT** enter the headline claim. Pilot records are retained for
+  and **MUST NOT** enter the main claim. Pilot records are retained for
   provenance, marked as calibration, and excluded from the comparison tables.
 - **`comparison/`** — the full head-to-head: all comparators, across all
   instances, under one unified budget. The budget parity and the fairness of

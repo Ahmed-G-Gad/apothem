@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
 machineTranslated: true
-sourceHash: "2d9a705f3aeda203"
+sourceHash: "7a39f5ce6112be72"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -81,7 +81,7 @@ Claude Code 以 `.gitignore` 语义，将这些 glob 与文件相对于工作目
 
 ```bash
 python scripts/dev/measure_claude_skills.py          # per-command table
-python scripts/dev/measure_claude_skills.py --check  # exit 1 on a breach
+python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ```
 
 它会报告源文件、`SKILL.md` 和参考文件的大小、距离预算的余量以及估算的令牌数，并列出原生技能以供比较。`research-suite` 是一个源文件未被拆分的原生技能，它是唯一超过上限的技能。

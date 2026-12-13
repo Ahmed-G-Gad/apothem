@@ -110,7 +110,7 @@ def test_every_listed_name_is_a_shipped_skill() -> None:
     manual_listed: set[str] = set()
     for line in _group_lines(body):
         # Cues in parentheses are prose; a cue word that equals a skill name
-        # must not stand in for that skill.
+        # must not substitute for that skill.
         items = re.sub(r"\([^)]*\)", "", line.split("): ", 1)[1])
         manual_listed.update(re.findall(r"/apothem:([a-z0-9-]+)", items))
         for token in re.findall(

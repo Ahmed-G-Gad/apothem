@@ -125,7 +125,7 @@ def kimi_agent_text(source_path: Path) -> str:
     and ``disallowedTools`` as YAML lists of Kimi tool names. A source grant
     becomes ``tools`` (``tools: []`` when none of its names exists in Kimi, since
     an omitted ``tools`` would allow every tool); a source without a grant leaves
-    ``tools`` out, as the source does, and its denials stand in
+    ``tools`` out, as the source does, and its denials take the place of
     ``disallowedTools``, which Kimi applies after ``tools``.
     """
     frontmatter = _head(source_path, _agent_description(source_path))

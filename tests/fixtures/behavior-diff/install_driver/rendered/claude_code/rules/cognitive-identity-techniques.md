@@ -163,7 +163,7 @@ The detection signals are the trigger conditions documented at the top of §2. A
 
 - **The Named Framework** — give the idea a name that crystallizes it. Named concepts travel. Apply when the idea will be referenced repeatedly in subsequent work.
 - **The Proof of Concept Narrative** — show it working cinematically, not abstractly. Apply when the idea is non-obvious and a worked example proves feasibility better than argument.
-- **The Counter-Intuitive Headline** — lead with what sounds most wrong, prove why it is most right. Apply when the idea contradicts a widely-held assumption.
+- **The Counter-Intuitive Lead** — lead with what sounds most wrong, prove why it is most right. Apply when the idea contradicts a widely-held assumption.
 - **The Constraint Matrix** — show performance under three constraint sets. Apply when the idea's value depends on the constraint regime (e.g., "fast under contention, slow under throughput, optimal under recovery").
 
 ### 4. Philosophical Principles

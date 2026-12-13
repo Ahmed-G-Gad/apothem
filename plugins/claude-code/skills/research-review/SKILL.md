@@ -113,7 +113,7 @@ Suite mode only: with `--paper` there is no predecessor and no gate (see the `--
 | Discipline | Rule | Enforcement point |
 | ---------- | ---- | ----------------- |
 | Authoritative sources (R1) | `rules/ten-dimension-check.md` | Every passed claim traces to the manuscript's own data or a cited primary source; confidence is never accepted as evidence. |
-| Reproducibility (R2) | `rules/ten-dimension-check.md` | Phase 3 re-derives the headline numbers from `_outputs/analysis.md`; a result with no reproducibility path is HIGH. |
+| Reproducibility (R2) | `rules/ten-dimension-check.md` | Phase 3 re-derives the key numbers from `_outputs/analysis.md`; a result with no reproducibility path is HIGH. |
 | Falsifiability (R3) | `rules/definitiveness.md` | Hypotheses scored as testable, refutable predictions; an unfalsifiable claim is a rigor defect. |
 | Citation integrity (R4) | `rules/ten-dimension-check.md` | Phase 3 audits every citation against the source ledger; a phantom or mismatched citation is HIGH (dim 9). |
 | Preregistration discipline (R5) | `rules/disclosure-ledger.md` | Confirmatory claims trace to preregistered tests; an unplanned test reported as confirmatory is a rigor defect. |

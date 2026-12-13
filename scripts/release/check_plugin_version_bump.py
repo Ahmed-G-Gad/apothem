@@ -5,11 +5,10 @@ manifest version did not.
 
 Why this check exists. When a plugin manifest pins ``version``, Claude Code
 keeps every user on the cached copy until that string changes; ``claude
-plugin update`` reports "already at the latest version". After v1.1.0 the
-marketplace source moved from the repository root to ``plugins/claude-code``
-and the hooks paths changed, all under the same 1.1.0, so users who
-installed before the move never received later fixes, and "1.1.0" named two
-different packages.
+plugin update`` reports "already at the latest version". So the version
+must change whenever the plugin's contents or its source directory change;
+otherwise existing users never receive the new copy, and one version string
+names two different packages.
 
 The check resolves each plugin through ``.claude-plugin/marketplace.json`` at
 HEAD (working tree) and at the base release tag, then fails when the plugin's

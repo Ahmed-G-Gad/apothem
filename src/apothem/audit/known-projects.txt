@@ -5,7 +5,6 @@
 # are comments. Edit freely; re-run the provenance scanner to refresh
 # .audit/plans-provenance.{json,md}.
 
-dc-kit=https://github.com/ahmed-g-gad/dc-kit
 slsa-github-generator=https://github.com/slsa-framework/slsa-github-generator
 # Local-path entries are operator-specific. Add lines like
 #   <project-name>=<absolute-path>

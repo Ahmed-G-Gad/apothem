@@ -83,7 +83,7 @@ The interactive-channel compliance gate is a named member of the airtightness co
 - For every conversational-form heuristic H1–H3: total hit count equals the documented exclusion-zone count. Equivalently, every conversational-question pattern that appears in the ecosystem is inside a declared exclusion zone (§3).
 - For every annotation-compliance heuristic H4–H7: zero hits. The annotation sweep has no exclusion zone — every structured-inquiry invocation in the ecosystem must satisfy the annotation schema (parent rule's §3 three-segment body, §4 recommendation taxonomy, §6.2 default-floor on destructive ops, §3 bidirectional label-postfix rule).
 
-Gate failures at HIGH severity block the composite's pass verdict. The gate's downstream enforcement arm is the semantic blind re-audit in the diagnostic phase, which re-executes §4's sweep specifications and verifies the exclusion-zone count matches the documented values. A drift (e.g., the H2 exclusion count rises without a corresponding definitional-use change recorded in the remediation ledger) is itself a gate finding.
+Gate failures at HIGH severity block the composite's pass verdict. The gate's downstream enforcement is the semantic blind re-audit in the diagnostic phase, which re-executes §4's sweep specifications and verifies the exclusion-zone count matches the documented values. A drift (e.g., the H2 exclusion count rises without a corresponding definitional-use change recorded in the remediation ledger) is itself a gate finding.
 
 ### 6. H4–H7 Machine Matchers — Annotation-Compliance Heuristics
 
@@ -177,7 +177,7 @@ Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** ● The H1–H7 heuristic sweep across the governed-core surface classes (commands, rules, skills, agents, hooks, `settings.json`, `CLAUDE.md`). ● The interactive-channel compliance gate's pass/fail verdict (§5 Gate Admission). ● The `scripts/dev/validate_ecosystem.py --check option-annotation` subcommand (the H4–H7 annotation-compliance matchers operationalize here). ◐ The semantic blind re-audit in the diagnostic phase (the gate's downstream-enforcement arm).
+- **Drives →** ● The H1–H7 heuristic sweep across the governed-core surface classes (commands, rules, skills, agents, hooks, `settings.json`, `CLAUDE.md`). ● The interactive-channel compliance gate's pass/fail verdict (§5 Gate Admission). ● The `scripts/dev/validate_ecosystem.py --check option-annotation` subcommand (the H4–H7 annotation-compliance matchers operationalize here). ◐ The semantic blind re-audit in the diagnostic phase (the gate's downstream enforcement).
 - **Satisfies →** ● CM-2 extension (rule-delegated companion sub-rule). ● its row in the `rules/README.md` family tables. ● `rules/interactive-questions.md` §8 anchor (the parent rule's pointer to this companion's full executable matcher catalog).
 - **Established by ↑** ● `rules/interactive-questions.md` §8 (parent-rule anchor). ● CM-2 extension. ● Option Annotation Discipline (the mandate the H4–H7 matchers enforce).
 - **Gated by ←** ● The path-filter (the six glob patterns) — this rule demand-loads only on governed-core surface touches. ● `rules/interactive-questions.md` baseline (parent rule must be live for the §8 anchor to surface).

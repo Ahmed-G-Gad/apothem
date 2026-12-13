@@ -270,10 +270,7 @@ def main() -> int:
         )
         print("[OK] twitter-card.png (1200x628)")
 
-    # 9) Site asset mirror. Only site/public/ — a src/assets mirror used to be
-    # written here for "Fumadocs hero images", but nothing under site/ ever
-    # imported it and site/src/ is not in the tree, so it created a directory
-    # and two files no build step read.
+    # 9) Site asset mirror: copy the rendered assets into site/public/.
     mirror_site_public()
     print("[OK] site asset mirror")
 

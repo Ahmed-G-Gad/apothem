@@ -4,7 +4,7 @@
 
 The provenance builder emits a JSON record per plan file, and downstream
 consumers — the migration-confirmation pass among them — read that record by
-its vocabulary: the confidence ladder, the destination text, the suite-name
+its vocabulary: the confidence levels, the destination text, the suite-name
 hint table. Those consumers care about the terms, not about how a file gets
 scanned, so the terms are held apart from the scanning.
 
@@ -56,8 +56,8 @@ PLAN_EXTENSIONS: Final[frozenset[str]] = frozenset({".md", ".yml", ".yaml"})
 # destination, and the suite name's prefix is the strongest single
 # indicator of which destination that is.
 SUITE_NAME_HINTS: Final[tuple[tuple[str, str], ...]] = (
-    ("dc-kit-mini-", "dc-kit-mini"),
-    ("dc-kit-ieee", "dc-kit"),
+    ("example-kit-mini-", "example-kit-mini"),
+    ("example-kit-ieee", "example-kit"),
     ("claude-", "<ecosystem-self>"),
     ("agent-home-", "<ecosystem-self>"),
 )

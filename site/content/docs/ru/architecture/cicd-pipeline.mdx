@@ -1,8 +1,8 @@
 ---
 title: "Диаграмма конвейера CI/CD"
-description: "Визуальная карта и разбивка по дорожкам этапов рабочего процесса сборки, тестирования, lint, безопасности и публикации, которые контролируют каждое изменение кода и каждый релиз."
+description: "Визуальная карта и разбивка по этапам рабочего процесса сборки, тестирования, lint, безопасности и публикации, которые контролируют каждое изменение кода и каждый релиз."
 machineTranslated: true
-sourceHash: "7e2fefad4781e0ec"
+sourceHash: "1ef9396ab8be8f83"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -23,23 +23,23 @@ flowchart LR
         PUSH["Push to main"]
         TAG["Tag release vX.Y.Z"]
     end
-    subgraph Static["Static analysis lane"]
+    subgraph Static["Static analysis stage"]
         LINT["Ruff lint + format check"]
         TYPE["Mypy strict"]
         FRONT["Frontmatter validator"]
     end
-    subgraph Test["Test lane"]
+    subgraph Test["Test stage"]
         PYTEST["pytest tests/hooks"]
         ECO["validate_ecosystem.py"]
         CHAOS["chaos_pass.py (CI quality job)"]
         BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
     end
-    subgraph Security["Security lane"]
+    subgraph Security["Security stage"]
         SECRETS["Secret scan"]
         SBOM["SBOM generation (tags only)"]
         LICENSE["License audit"]
     end
-    subgraph Publish["Publish lane (tags only)"]
+    subgraph Publish["Publish stage (tags only)"]
         SIGN["Signed-tag verification"]
         ATTEST["Provenance attestation"]
         RELEASE["Release notes from CHANGELOG.md"]
@@ -56,7 +56,7 @@ flowchart LR
     TAG --> Test
     TAG --> Security
     TAG --> Publish
-    Static --> GATE{All lanes green?}
+    Static --> GATE{All stages green?}
     Test --> GATE
     Security --> GATE
     GATE -->|yes| MERGE[Merge / publish]
@@ -64,12 +64,12 @@ flowchart LR
     Publish --> MERGE
 ```
 
-## Роли дорожек
+## Роли этапов
 
-- **Дорожка статического анализа** — быстрая обратная связь. Ruff покрывает стиль Python и тщательно подобранный набор правил; mypy навязывает дисциплину типов в режиме strict; валидатор фронтматтера контролирует соответствие схеме артефактов для правил, навыков, делегированных исполнителей и команд. markdownlint в эту дорожку не входит: рабочий процесс Markdown Lint запускает его хук pre-commit в CI при изменении файлов Markdown (см. [Соглашения по Markdown](/docs/reference/markdown-conventions)).
-- **Дорожка тестов** — `pytest tests/hooks` прогоняет среду выполнения хуков по полной матрице событий; `validate_ecosystem.py` — основной структурный шлюз для проверки согласованности между артефактами; `chaos_pass.py` запускается в задании контроля качества CI при push и pull request в `main` (с фильтром по путям), чтобы выявлять деградацию при ухудшенных входных данных. Драйверы бенчмарков по классам в `src/apothem/benchmarks/` выполняются в CI через набор pytest и через задание `metrics`. Каждый полный запуск pytest в CI собирает `tests/unit/test_benchmarks.py`, который вызывает все драйверы, кроме `bench_install.py`. Задание `metrics` запускает `scripts/dev/collect_metrics.py`, который выполняет `bench_hooks.py --json` и записывает результат как `hook_e2e_ms`. `bench_tests.py` и `bench_install.py` замеряют реальные запуски только в рамках `make benchmarks`. Ни один рабочий процесс не запускает `make benchmarks`.
-- **Дорожка безопасности** — gitleaks в `ci.yml` выявляет случайно закоммиченные учётные данные. Аудит лицензий (`license-audit.yml`) завершается ошибкой, если лицензия зависимости не входит в список разрешённых. Он запускается еженедельно и при изменении файлов зависимостей или лицензий. Шлюз REUSE (`reuse.yml`) запускается при каждом изменении и завершается ошибкой, если у файла нет строки лицензии или выражение SPDX не разбирается. `release.yml` генерирует SBOM для каждого релиза с тегом.
-- **Дорожка публикации** — рабочие процессы релиза запускаются push-ами тегов; публикаторов npm и VS Code также можно перезапустить вручную для существующего тега. Проверка подписанного тега подтверждает происхождение релизной ветки; заметки о релизе формируются из `CHANGELOG.md` в формате Keep-A-Changelog. Сайт проекта публикуется из `site/dist/` в цель GitHub Pages при push в `main`, которые затрагивают его входные данные сборки, либо по ручному запуску.
+- **Этап статического анализа** — быстрая обратная связь. Ruff покрывает стиль Python и тщательно подобранный набор правил; mypy навязывает дисциплину типов в режиме strict; валидатор фронтматтера контролирует соответствие схеме артефактов для правил, навыков, делегированных исполнителей и команд. markdownlint в этот этап не входит: рабочий процесс Markdown Lint запускает его хук pre-commit в CI при изменении файлов Markdown (см. [Соглашения по Markdown](/docs/reference/markdown-conventions)).
+- **Этап тестов** — `pytest tests/hooks` прогоняет среду выполнения хуков по полной матрице событий; `validate_ecosystem.py` — основной структурный шлюз для проверки согласованности между артефактами; `chaos_pass.py` запускается в задании контроля качества CI при push и pull request в `main` (с фильтром по путям), чтобы выявлять деградацию при ухудшенных входных данных. Драйверы бенчмарков по классам в `src/apothem/benchmarks/` выполняются в CI через набор pytest и через задание `metrics`. Каждый полный запуск pytest в CI собирает `tests/unit/test_benchmarks.py`, который вызывает все драйверы, кроме `bench_install.py`. Задание `metrics` запускает `scripts/dev/collect_metrics.py`, который выполняет `bench_hooks.py --json` и записывает результат как `hook_e2e_ms`. `bench_tests.py` и `bench_install.py` замеряют реальные запуски только в рамках `make benchmarks`. Ни один рабочий процесс не запускает `make benchmarks`.
+- **Этап безопасности** — gitleaks в `ci.yml` выявляет случайно закоммиченные учётные данные. Аудит лицензий (`license-audit.yml`) завершается ошибкой, если лицензия зависимости не входит в список разрешённых. Он запускается еженедельно и при изменении файлов зависимостей или лицензий. Шлюз REUSE (`reuse.yml`) запускается при каждом изменении и завершается ошибкой, если у файла нет строки лицензии или выражение SPDX не разбирается. `release.yml` генерирует SBOM для каждого релиза с тегом.
+- **Этап публикации** — рабочие процессы релиза запускаются push-ами тегов; публикаторов npm и VS Code также можно перезапустить вручную для существующего тега. Проверка подписанного тега подтверждает происхождение релизной ветки; заметки о релизе формируются из `CHANGELOG.md` в формате Keep-A-Changelog. Сайт проекта публикуется из `site/dist/` в цель GitHub Pages при push в `main`, которые затрагивают его входные данные сборки, либо по ручному запуску.
 
 ## Конкретная конфигурация
 

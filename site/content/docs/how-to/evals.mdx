@@ -45,7 +45,7 @@ variable `RUN_PAID_EVALS` is `true`.
 | `judge_model` | yes | The model id for judge graders. |
 | `claude_code_version` | yes | The CLI version to install, as `x.y.z`; it must ship `claude plugin eval`. |
 | `tag` | no | Run only the cases carrying this tag, such as `rule-scoping-regression` or `trigger`. |
-| `ablation` | no | `with-without` (default) also runs every case without the plugin and reports the difference; `none` runs one arm. |
+| `ablation` | no | `with-without` (default) also runs every case without the plugin and reports the difference; `none` runs only the plugin run. |
 
 The run uploads `eval-results` with `results.json`, `aggregate-result.json` and
 the HTML report. The eval step exits `0` when every case met the threshold,
@@ -77,7 +77,7 @@ the comparison that matters is between the two cases of a pair.
 ## Read the results
 
 A case runs three times by default. Its score is the mean share of graders
-that passed; with the no-plugin arm, the difference between the two scores is
+that passed; with the no-plugin baseline, the difference between the two scores is
 what the plugin contributed. For a rule-effect pair, compare the score of the
 `-on` case with the `-off` case under the same model: a rule that changes
 nothing scores the same in both.

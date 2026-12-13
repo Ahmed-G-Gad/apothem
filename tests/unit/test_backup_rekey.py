@@ -30,7 +30,7 @@ def test_out_of_root_targets_keep_full_path_and_restore(
     # Pin the backup timestamp: `_timestamp_slug` has only second granularity,
     # so a real run that straddles a second boundary keys foo and bar under two
     # timestamp directories and the restore round-trip turns order-sensitive (an
-    # observed intermittent failure on the Windows py3.10 leg). Pinning forces
+    # observed intermittent failure on the Windows py3.10 job). Pinning forces
     # the HARDER same-directory case — distinct boundary-relative paths under one
     # timestamp — which is exactly the full-path-keying invariant under test.
     monkeypatch.setattr(install_driver, "_timestamp_slug", lambda: "20260101T000000Z")

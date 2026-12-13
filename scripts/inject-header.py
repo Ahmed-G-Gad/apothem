@@ -528,10 +528,9 @@ def _strip_existing_banner(
     the author line at row 2 of the banner) from the legacy 5-line form
     (no SPDX line, with the author line at row 1 of the banner). The
     contiguous block sized accordingly (plus any immediately following
-    blank line) is removed. This logic is required because the codebase
-    may carry both shapes during the D9 migration window: legacy headers
-    are removed and replaced with the new form on first injection, and
-    subsequent runs are no-ops against the new form.
+    blank line) is removed. A file can carry either shape: a legacy header
+    is removed and replaced with the new form on first injection, and
+    later runs are no-ops against the new form.
     """
     scan_end = min(len(lines), insertion_index + SCAN_LINE_BUDGET)
     author_line_index: int | None = None

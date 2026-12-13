@@ -41,7 +41,7 @@ NO_PARITY_EXCEPTIONS: dict[str, str] = {
     "src/apothem/hooks/lib/bootstrap.sh": (
         "The Claude Code plugin's hook launcher, which the plugin runs through "
         "bash on every platform, Windows included. No shipped hook "
-        "configuration ran its PowerShell twin, so bootstrap.ps1 was removed; "
+        "configuration ran its PowerShell counterpart, so bootstrap.ps1 was removed; "
         "the engine install's hooks start Python directly."
     ),
 }

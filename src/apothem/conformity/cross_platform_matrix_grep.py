@@ -117,7 +117,7 @@ class Finding:
     """One cross-platform matrix drift in the inspected workflow.
 
     Pre-conditions: ``drift_class`` names the drift category (a missing
-    operating-system leg, an unbalanced interpreter axis, or an excluded
+    operating-system job, an unbalanced interpreter axis, or an excluded
     combination that removes declared coverage); ``detail`` states the observed
     versus expected matrix in operator-facing prose. Post-conditions: ``rule``
     defaults to :data:`RULE_ANCHOR` so every finding cites its authority.

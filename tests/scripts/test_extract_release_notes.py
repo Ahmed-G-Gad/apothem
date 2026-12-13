@@ -290,12 +290,12 @@ def test_a_wrapped_line_that_starts_with_an_unknown_tag_stays_in_its_entry() -> 
     ],
 )
 def test_an_entry_without_a_clean_bold_title_is_not_cut(entry: str) -> None:
-    assert extract_release_notes._Entry([entry]).headline() is None
+    assert extract_release_notes._Entry([entry]).summary_line() is None
 
 
 def test_a_clean_bold_title_with_code_is_cut() -> None:
     entry = extract_release_notes._Entry(["- **Run `apothem verify` again.** rest", ""])
-    assert entry.headline() == ["- **Run `apothem verify` again.**", ""]
+    assert entry.summary_line() == ["- **Run `apothem verify` again.**", ""]
 
 
 @pytest.mark.parametrize(
@@ -310,7 +310,7 @@ def test_a_clean_bold_title_with_code_is_cut() -> None:
 )
 def test_an_entry_with_an_unusual_title_is_dropped_not_cut(entry: str) -> None:
     lines = entry.rstrip("\n").split("\n")
-    title = extract_release_notes._Entry(lines).headline()
+    title = extract_release_notes._Entry(lines).summary_line()
     assert title is None or title[0] == "- **Title**"
 
 

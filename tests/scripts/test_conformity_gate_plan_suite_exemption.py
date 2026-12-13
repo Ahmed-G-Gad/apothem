@@ -2,8 +2,7 @@
 
 """Tests for the conformity-gate orchestrator's plan-suite exemption.
 
-provenance: cluster-1 hardening (commit lineage from `17e0d9f` settings.json
-refit). The conformity-gate at ``src/apothem/conformity/gate.py``
+The conformity-gate at ``src/apothem/conformity/gate.py``
 short-circuits on plan-suite paths so per-Write hooks do not block plan-suite
 emissions whose Markdown enumerations (dates, version identifiers, phase
 identifiers, kebab-case directory paths) trigger structural false positives on

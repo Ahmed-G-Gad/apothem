@@ -14,8 +14,8 @@ exits 1 without writing, which is what the eval-suite test runs.
 The copied text is the rule as a harness delivers it at runtime: the rule file
 without its YAML frontmatter, without the SPDX comment line, and without the
 trailing ``## Bindings`` section (maintainer cross-references, stripped from
-runtime bodies). A case names its rule with the tag ``rule:<name>`` and its arm
-with ``arm:rule-on`` or ``arm:rule-off``.
+runtime bodies). A case names its rule with the tag ``rule:<name>`` and its condition
+with ``condition:rule-on`` or ``condition:rule-off``.
 
 Exit codes: 0 in sync (or rewritten); 1 drift found with ``--check``.
 """
@@ -102,12 +102,12 @@ def split_markdown(path: Path) -> tuple[dict[str, Any], str]:
 
 
 def rule_on_cases(evals: Path) -> list[tuple[Path, str]]:
-    """Return ``(prompt.md, rule name)`` for every ``arm:rule-on`` case."""
+    """Return ``(prompt.md, rule name)`` for every ``condition:rule-on`` case."""
     found = []
     for prompt in sorted(evals.rglob("prompt.md")):
         fields, _body = split_markdown(prompt)
         tags = [str(tag) for tag in fields.get("tags", [])]
-        if "arm:rule-on" not in tags:
+        if "condition:rule-on" not in tags:
             continue
         names = [tag.split(":", 1)[1] for tag in tags if tag.startswith("rule:")]
         if len(names) != 1:

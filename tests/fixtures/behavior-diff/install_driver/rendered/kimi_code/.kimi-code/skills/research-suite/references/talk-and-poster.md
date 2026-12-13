@@ -54,8 +54,8 @@ page and the date read are recorded in `{suite}/_outputs/dissemination-plan.md`
 1. Start from the slot. Subtract the time for in-slot questions (none when they follow the slot), for transitions between sections, and for a reserve the operator confirms. The remainder is the speaking time.
 2. Allocate the speaking time to the talk's sections: question and motivation, approach, results, limits and implications, conclusion. The sections MUST sum exactly to the speaking time, and the speaking time plus the in-slot questions, transitions and reserve MUST sum exactly to the slot. The plan prints both sums.
 3. Derive the slide count from the allocated time at a pace the operator confirms. The plan states the pace; it never carries a default.
-4. Follow the paper's order: question, approach, results, limits, implications. The motivation and background slides carry only what the paper states and cites, and a fresh literature search adds none. The implications slide carries only implications the paper states (R4). A headline number on a slide keeps the qualifiers named in step 5 of the poster procedure (R7).
-5. Write the cut plan: an ordered list of what to drop when the talk runs behind, each entry naming its slide. The conclusion and the headline result MUST NOT appear on it.
+4. Follow the paper's order: question, approach, results, limits, implications. The motivation and background slides carry only what the paper states and cites, and a fresh literature search adds none. The implications slide carries only implications the paper states (R4). A key number on a slide keeps the qualifiers named in step 5 of the poster procedure (R7).
+5. Write the cut plan: an ordered list of what to drop when the talk runs behind, each entry naming its slide. The conclusion and the main result MUST NOT appear on it.
 
 The arithmetic is the same for every talk kind. A shorter slot removes sections
 from the plan and lists them as dropped; it never skips the sums.
@@ -85,10 +85,10 @@ time budget.
 ## Poster adaptation
 
 1. **Read the specification.** Take the poster's size, orientation, accepted file type and submission stage from the venue-rule register in the publication record §1. When they are absent, read them from the venue's official page and record the page and the date in the dissemination plan §3, or ask.
-2. **Fix the budgets at intake.** Record the number of headline messages, the word budget and the figure budget as operator-confirmed values. The plan carries no default for any of the three.
-3. **Choose the headline messages from the paper.** Each headline traces to a contribution the paper states in its abstract or results. A claim the paper makes only in passing is not promoted to a headline.
+2. **Fix the budgets at intake.** Record the number of key messages, the word budget and the figure budget as operator-confirmed values. The plan carries no default for any of the three.
+3. **Choose the key messages from the paper.** Each key message traces to a contribution the paper states in its abstract or results. A claim the paper makes only in passing is not promoted to a key message.
 4. **Map sections to panels.** Record a table with one row per manuscript section: the panel it feeds, what carries over, what is dropped.
-5. **Condense with the qualifiers attached.** Every headline number keeps the sample size, effect size and uncertainty interval the paper reports for it, and the limitation the paper attaches to it (R7, R4). A number on the poster without its qualifiers fails the claim-match check.
+5. **Condense with the qualifiers attached.** Every key number keeps the sample size, effect size and uncertainty interval the paper reports for it, and the limitation the paper attaches to it (R7, R4). A number on the poster without its qualifiers fails the claim-match check.
 6. **List what was dropped.** Every section, result and reference left off the poster is listed in the plan, never removed silently.
 7. **Point to the full record.** The poster carries the reserved DOI or the archive link from the publication record, so a reader can reach the paper and its evidence. The link passes item 6 of the compiled-artifact check.
 
@@ -161,7 +161,7 @@ evidence for `met`, for each of these:
 - the talk's sections sum to the speaking time, the speaking time plus in-slot questions, transitions and reserve sum to the slot, and the slide count follows from the speaking time;
 - every prepared answer traces to the paper, and each `outside-the-paper` question is routed;
 - every figure appears in the figure-provenance table with a paper or regeneration source;
-- the poster's section-to-panel map and dropped list are present, and every headline number carries its qualifiers;
+- the poster's section-to-panel map and dropped list are present, and every key number carries its qualifiers;
 - the hand-off outcome is recorded, either the builder and the file passed or the statement that nothing was built;
 - the compiled-artifact check passed for each poster or deck PDF the stage produced or received, or is recorded as not applicable because none exists.
 

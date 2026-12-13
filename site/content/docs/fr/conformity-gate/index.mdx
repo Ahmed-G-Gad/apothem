@@ -2,7 +2,7 @@
 title: "Portail de conformité"
 description: "Portail de conformité d'Apothem — la fraction mécanique du portail de pré-émission à quinze barres (M1-M15) que chaque artefact émis doit franchir."
 machineTranslated: true
-sourceHash: "4952192b867ca027"
+sourceHash: "828b0fa782853525"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,9 @@ sourceHash: "4952192b867ca027"
 
 Le portail n'exécute que des validateurs vérifiables par machine. Le jugement raisonné que réclament les barres de classe Raisonnée, ainsi que la moitié raisonnée de chaque barre de classe Mécanique + raisonnée, est évalué en revue.
 
-## Échelle de sévérité
+## Niveaux de sévérité
 
-Le portail ne comporte ni échelle de sévérité Critique, Importante ou Consultative, ni seuil de deux constats. Sans `--strict` (ou `APOTHEM_CONFORMITY_STRICT=1`), le portail signale les constats et se termine avec le code `0`. Avec `--strict`, un contrôle sur un seul fichier ou un hook se termine avec le code `2` dès qu'un matcher échoue, et une exécution sur le corpus (`--all` ou `--all-perwrite`) se termine avec le code `2` lorsqu'un validateur ou un matcher bloquant échoue ; les constats consultatifs sont uniquement signalés. Une exécution `--all-perwrite` qui n'a lu aucun fichier, a rencontré une entrée d'index qui sort du projet, ou a rencontré un fichier qu'elle n'a pas pu lire ou un fichier texte dépassant sa limite de taille, signale `passed: false`, avec un `check_error` lorsque la liste des fichiers suivis ne peut pas être lue (par exemple dans un dossier hors d'un arbre de travail git), si bien qu'avec `--strict` elle se termine aussi avec le code `2`. Le hook Write/Edit installé ne passe pas `--strict` : il signale les constats et l'écriture se poursuit, sauf si `APOTHEM_CONFORMITY_STRICT=1` est défini dans son environnement.
+Le portail ne comporte ni niveaux Critique, Important ou Consultatif, ni seuil de deux constats. Sans `--strict` (ou `APOTHEM_CONFORMITY_STRICT=1`), le portail signale les constats et se termine avec le code `0`. Avec `--strict`, un contrôle sur un seul fichier ou un hook se termine avec le code `2` dès qu'un matcher échoue, et une exécution sur le corpus (`--all` ou `--all-perwrite`) se termine avec le code `2` lorsqu'un validateur ou un matcher bloquant échoue ; les constats consultatifs sont uniquement signalés. Une exécution `--all-perwrite` qui n'a lu aucun fichier, a rencontré une entrée d'index qui sort du projet, ou a rencontré un fichier qu'elle n'a pas pu lire ou un fichier texte dépassant sa limite de taille, signale `passed: false`, avec un `check_error` lorsque la liste des fichiers suivis ne peut pas être lue (par exemple dans un dossier hors d'un arbre de travail git), si bien qu'avec `--strict` elle se termine aussi avec le code `2`. Le hook Write/Edit installé ne passe pas `--strict` : il signale les constats et l'écriture se poursuit, sauf si `APOTHEM_CONFORMITY_STRICT=1` est défini dans son environnement.
 
 Dans les exécutions `--all` et `--check`, un validateur autonome qui n'a pas pu terminer ne passe pas non plus. Un validateur encore en cours après 10 minutes est arrêté, et un validateur dont la propre commande `git` dépasse son délai, ou échoue dans un checkout qu'il a trouvé, le signale ; l'un ou l'autre résultat porte `passed: false` et un `check_error` qui en donne la raison, si bien qu'avec `--strict` l'exécution se termine aussi avec le code `2`. [Exécuter le portail de conformité](/docs/usage/conformity-gate) liste ces limites.
 

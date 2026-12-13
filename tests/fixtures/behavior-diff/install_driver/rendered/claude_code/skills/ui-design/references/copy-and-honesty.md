@@ -56,7 +56,7 @@ Reference for the [`ui-design`](../SKILL.md) skill. All scopes. It covers the wo
 
 The product's recorded name or term never matches any list below. A word used in its literal sense does not match either.
 
-- **Stand-in names.** Placeholder person names and stock startup company names are placeholder text (`cpy-01`).
+- **Invented names.** Invented person names and stock startup company names are placeholder text (`cpy-01`).
 - **Banned words.** These words, used as praise, break the house rule `cpy-09`: `unlock`, `best-in-class`, `seamless`, `journey`, `next-generation`, `empower`, `mission-critical`, `effortless`, `world-class`, `supercharge`, `future-proof`, `elevate`, `industry-leading`, `unleash`, `robust`, `game-changer`, `reimagine`.
 - **Stock cadences** (`cpy-07.a`). The "Not X. Y." rebuttal three or more times on a page; "whether you are X or Y"; "it is not just X, it is Y"; "say goodbye to"; a "quietly trusted by" line; titles built around a colon.
 - **Stock openers** (`cpy-07.a`). Filler about modern teams, today's landscape, or the fast-moving world.
@@ -146,7 +146,7 @@ Decoration text that carries no information is a finding (`cpy-00.9`):
 - Version or beta badges in the hero.
 - Weather or location strips.
 - Monospace capitals strips under the hero.
-- Credit captions under stand-in images.
+- Credit captions under substitute images.
 - Tile counters such as "01 / 4".
 
 The exception is a launch, venue, or studio spread across cities, where the text states a real fact. A real fact removed this way moves into a caption or the footer.
@@ -226,7 +226,7 @@ Variants, each with its `footer:` slug:
 
 ## 15. Sample data, testimonials, and pricing
 
-- **Sample data** inside a rebuilt product view uses `example.com`, the field names from the brief, and values that read as samples: round figures and generic labels such as "Project 1". Never numbers that read as claims. Stock company names and stand-in person names fall under `cpy-01`. Sample sections follow [page anatomy](page-anatomy.md).
+- **Sample data** inside a rebuilt product view uses `example.com`, the field names from the brief, and values that read as samples: round figures and generic labels such as "Project 1". Never numbers that read as claims. Stock company names and placeholder person names fall under `cpy-01`. Sample sections follow [page anatomy](page-anatomy.md).
 - **Testimonials** appear only when supplied. Attribution aligns to the bottom of the block. The avatar is the real person or nothing (`cpy-02`). Pull quotes use hanging punctuation.
 - **Pricing.** Mark the featured tier with its button and one word, not a card in another color. All tier buttons share one bottom line. When the featured tier stands taller, place it on explicit grid rows with its siblings. Never lift it with negative margins.
 

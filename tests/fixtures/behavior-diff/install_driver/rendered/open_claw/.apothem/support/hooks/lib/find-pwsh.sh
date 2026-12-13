@@ -22,7 +22,7 @@
 # Exit codes: prints absolute path on success; exits 1 if none found.
 
 # Walk every PATH entry and print each executable file matching $1, in PATH
-# order — the manual stand-in for `type -ap`. `type -ap` resolves an empty
+# order — the manual substitute for `type -ap`. `type -ap` resolves an empty
 # PATH segment (a doubled "::" or a leading/trailing delimiter) to the current
 # directory; this locator's result is version-probed (executed), so a
 # cwd-planted `pwsh` reached through an empty segment would be run. This walk

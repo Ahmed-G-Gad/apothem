@@ -11,7 +11,7 @@ unreadable message file must not consume the session's single emission,
 fail-open on missing / garbage session_id and corrupt state, and the dispatch
 routing.
 
-The headline test is ``TestTermination::test_many_stops_emit_exactly_once``: it
+The key test is ``TestTermination::test_many_stops_emit_exactly_once``: it
 replays the shape that produced the original loop (a long run of Stop firings)
 and pins the emission count at one. Before the gate, that count was unbounded.
 """
@@ -59,7 +59,7 @@ def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def message(tmp_path: Path) -> str:
-    """Write a stand-in protocol message and return its path."""
+    """Write a fake protocol message and return its path."""
     path = tmp_path / "stop.md"
     path.write_text(_PROTOCOL, encoding="utf-8")
     return str(path)

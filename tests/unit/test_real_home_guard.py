@@ -1441,7 +1441,7 @@ def test_the_session_finish_and_unconfigure_wrappers_fail_a_passing_exit(
 ) -> None:
     """Both wrappers turn a passing exit from a hook they wrap into a failure.
 
-    Each is driven on its own with a stand-in config, and the guard's
+    Each is driven on its own with a fake config, and the guard's
     holding and reporting helpers are replaced by no-ops for the duration,
     so this checks only that the wrapper passes a ``SystemExit`` from its
     ``yield`` through :func:`_a_passing_exit_fails`. The pytester cases do

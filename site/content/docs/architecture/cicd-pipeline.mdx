@@ -1,6 +1,6 @@
 ---
 title: "CI/CD Pipeline Diagram"
-description: "Visual map and lane breakdown of the build, test, lint, security, and publish workflow stages that gate every code change and release."
+description: "Visual map and stage breakdown of the build, test, lint, security, and publish workflow stages that gate every code change and release."
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -25,23 +25,23 @@ flowchart LR
         PUSH["Push to main"]
         TAG["Tag release vX.Y.Z"]
     end
-    subgraph Static["Static analysis lane"]
+    subgraph Static["Static analysis stage"]
         LINT["Ruff lint + format check"]
         TYPE["Mypy strict"]
         FRONT["Frontmatter validator"]
     end
-    subgraph Test["Test lane"]
+    subgraph Test["Test stage"]
         PYTEST["pytest tests/hooks"]
         ECO["validate_ecosystem.py"]
         CHAOS["chaos_pass.py (CI quality job)"]
         BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
     end
-    subgraph Security["Security lane"]
+    subgraph Security["Security stage"]
         SECRETS["Secret scan"]
         SBOM["SBOM generation (tags only)"]
         LICENSE["License audit"]
     end
-    subgraph Publish["Publish lane (tags only)"]
+    subgraph Publish["Publish stage (tags only)"]
         SIGN["Signed-tag verification"]
         ATTEST["Provenance attestation"]
         RELEASE["Release notes from CHANGELOG.md"]
@@ -58,7 +58,7 @@ flowchart LR
     TAG --> Test
     TAG --> Security
     TAG --> Publish
-    Static --> GATE{All lanes green?}
+    Static --> GATE{All stages green?}
     Test --> GATE
     Security --> GATE
     GATE -->|yes| MERGE[Merge / publish]
@@ -66,15 +66,15 @@ flowchart LR
     Publish --> MERGE
 ```
 
-## Lane roles
+## Stage roles
 
-- **Static analysis lane** — fast feedback. Ruff covers Python style and a
+- **Static analysis stage** — fast feedback. Ruff covers Python style and a
   curated rule set; mypy enforces type discipline at strict; the frontmatter
   validator gates artifact-schema compliance for rules, skills, delegated
-  workers, and commands. markdownlint is not in this lane: the Markdown Lint
+  workers, and commands. markdownlint is not in this stage: the Markdown Lint
   workflow runs its pre-commit hook in CI on changed Markdown (see
   [Markdown conventions](/docs/reference/markdown-conventions)).
-- **Test lane** — `pytest tests/hooks` exercises the hook runtime against the
+- **Test stage** — `pytest tests/hooks` exercises the hook runtime against the
   full event matrix; `validate_ecosystem.py` is the primary structural gate
   for cross-artifact consistency; `chaos_pass.py` runs in the CI quality job on
   pushes and pull requests to `main` (path-filtered) to catch degradation under
@@ -87,13 +87,13 @@ flowchart LR
   records the result as `hook_e2e_ms`. `bench_tests.py` and `bench_install.py`
   time real runs only under `make benchmarks`. No workflow runs
   `make benchmarks`.
-- **Security lane** — gitleaks in `ci.yml` catches accidental committed
+- **Security stage** — gitleaks in `ci.yml` catches accidental committed
   credentials. The license audit (`license-audit.yml`) fails on a dependency
   license outside its allowlist. It runs weekly and when dependency or license
   files change. The REUSE gate (`reuse.yml`) runs on every change and fails
   when a file has no license line or an SPDX expression does not parse.
   `release.yml` generates the SBOM for each tagged release.
-- **Publish lane** — the release workflows are triggered by tag pushes; the npm
+- **Publish stage** — the release workflows are triggered by tag pushes; the npm
   and VS Code publishers can also be re-run by manual dispatch for an existing
   tag. Signed-tag verification confirms release-branch provenance; release notes
   derive from `CHANGELOG.md` Keep-A-Changelog format. The project website

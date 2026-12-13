@@ -13,7 +13,7 @@ kept out of the skill's entry-point router so the router stays tight.
 A fixed five-phase cadence — sequential at the phase level, parallelizable at
 the dimensional level when an audit team is deployed.
 
-### 1. Census
+### 1. Inventory
 
 Glob all ecosystem files. Count rules, commands, skills, agents, hooks. Verify counts match the registry tables in each folder's `README.md` (`rules/README.md`, `skills/README.md`, `commands/`, `agents/`, `hooks/`) and `MEMORY.md` claims.
 

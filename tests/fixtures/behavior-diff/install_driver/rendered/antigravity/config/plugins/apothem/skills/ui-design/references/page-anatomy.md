@@ -24,7 +24,7 @@ Before any structure is chosen, write a one-line inventory in three buckets. It 
 - **Pictures.** Everything that will be shown, and its source: the user's own files, captures of the working product, the product rebuilt in HTML, or openly licensed photos ([imagery and data](imagery-and-data.md)).
 - **Absent.** Every type of proof the page will lack: logos, quotes, reviews, metrics, press.
 
-Shape follows inventory. A picture-rich inventory opens with pictures. A word-based inventory runs on type and facts. An item in the absent bucket MUST NOT reappear on the page as an invented stand-in (`cpy-02`, [copy and honesty](copy-and-honesty.md)).
+Shape follows inventory. A picture-rich inventory opens with pictures. A word-based inventory runs on type and facts. An item in the absent bucket MUST NOT reappear on the page as an invented substitute (`cpy-02`, [copy and honesty](copy-and-honesty.md)).
 
 ## 2. The visitor's job
 
@@ -79,7 +79,7 @@ A final email sign-up section is flagged (`pag-00.3`) unless one of these holds:
 
 ## 4. Sample content for missing sections
 
-When the category expects a section and nothing was supplied for it, build it as a sample that is plainly swappable. Examples: a specimen issue, dishes typical of the cuisine, products labeled as samples, track titles marked as samples. Each sample section says it is a sample in a `figcaption` under its content, so it is not placeholder text under `cpy-01`. [Copy and honesty](copy-and-honesty.md), section 7, lists that caption among the lines `cpy-04` allows. The notice never sits as a line above or beside the section heading, where it would read as an announcer label (`cpy-04`). A picture position inside it carries no such label; it follows the stand-in rules in [imagery and data](imagery-and-data.md), section 8. List every sample in the handoff material request ([build record](build-record.md)).
+When the category expects a section and nothing was supplied for it, build it as a sample that is plainly swappable. Examples: a specimen issue, dishes typical of the cuisine, products labeled as samples, track titles marked as samples. Each sample section says it is a sample in a `figcaption` under its content, so it is not placeholder text under `cpy-01`. [Copy and honesty](copy-and-honesty.md), section 7, lists that caption among the lines `cpy-04` allows. The notice never sits as a line above or beside the section heading, where it would read as an announcer label (`cpy-04`). A picture position inside it carries no such label; it follows the substitute-image rules in [imagery and data](imagery-and-data.md), section 8. List every sample in the handoff material request ([build record](build-record.md)).
 
 A sample shows shape. It asserts nothing that reads as true. Prices, dates, people's names, counts, and reviews MUST NOT appear in a sample section (`cpy-02`). A product rebuilt inside a picture position is different: its sample data MAY show round amounts, as [imagery and data](imagery-and-data.md) and [copy and honesty](copy-and-honesty.md), section 15, allow. Some sections hold nothing but unsupplied facts, such as a line-up or a tour. Cut such a section to one line and a marked blank ([copy and honesty](copy-and-honesty.md), section 13), or leave it out until the facts arrive.
 

@@ -101,7 +101,7 @@ After the build, run the check pass again and compare it with the before-record.
 
 Each rule's [rule catalog](rule-catalog.md) row sets its grade.
 
-- Restore each lost item. For a content item, a drop line MAY record the loss instead, for example `/* drop rds-02@#pricing h2 | reason: <why this page no longer carries it> */`. A dismissal never records a drop: it states only that a suspected breach is absent ([rule catalog](rule-catalog.md), section "Exception lines").
+- Restore each lost item. For a content item, a drop line MAY record the loss instead, for example `/* drop rds-02@#pricing h2 | reason: <why this page no longer carries it> */`. A dismissal never records a drop: it states only that a suspected violation is absent ([rule catalog](rule-catalog.md), section "Exception lines").
 - Record reworded and removed lines in the handoff table below.
 - When the host offers a file-write tool, build a side-by-side before and after comparison page in `<project-root>/.apothem/ui-design/` from the two sets of screenshots, which need a browser. Otherwise the `Comparison` row reads `not built (<reason>)`, such as no browser or no file write.
 - Run the project's own type check, build, and tests only under the run gate in `SKILL.md`, section "Agent operations", with the approval Step 0 obtained for each exact command. Otherwise ask the user to run them and report the results. List each one the user does not report in the `Checks` row as not run. If any of them breaks, the work is not done.

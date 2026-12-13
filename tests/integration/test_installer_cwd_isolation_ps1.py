@@ -84,7 +84,7 @@ USER_PYTHONPATHS = [
 #: The subfolder of the poisoned folder that ``C:rel`` names.
 RELATIVE_ENTRY = "rel"
 
-# The engine stand-in imports click and json (both shadowed in the poisoned
+# The fake engine imports click and json (both shadowed in the poisoned
 # folder) and records sys.argv, the working directory, sys.path, the
 # PYTHONPATH its child processes would get and whether
 # APOTHEM_USER_PYTHONPATH (the shim's hand-over variable) is still set, one
@@ -616,7 +616,7 @@ def test_a_relative_apothem_home_gives_the_shim_full_engine_paths(
 
 
 def _retag_with_engine(repo: Path, root: Path) -> None:
-    """Add the recording engine stand-in to REPO and move its TAG (a tag
+    """Add the recording fake engine to REPO and move its TAG (a tag
     object with a signature block the stub gpg accepts) to that commit."""
     git_env = hermetic_git_env()
 
@@ -631,7 +631,7 @@ def _retag_with_engine(repo: Path, root: Path) -> None:
 
     (repo / "src" / "apothem" / "__main__.py").write_text(ENGINE_MAIN, encoding="utf-8")
     git("add", "-A")
-    git("commit", "--quiet", "-m", "engine stand-in")
+    git("commit", "--quiet", "-m", "fake engine")
     commit = git("rev-parse", "HEAD")
     tag_file = root / f"{TAG}-engine.tag"
     old = git("cat-file", "tag", f"refs/tags/{TAG}")

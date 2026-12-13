@@ -904,14 +904,14 @@ def test_a_refusal_survives_a_copy_and_a_pickle(fake_home: Path) -> None:
     with pytest.raises(home_write_guard.RealHomeWriteError) as caught:
         _write(fake_home / ".claude" / "x")
     error = caught.value
-    for twin in (
+    for restored in (
         copy.copy(error),
         copy.deepcopy(error),
         pickle.loads(pickle.dumps(error)),  # noqa: S301 - our own bytes
     ):
-        assert type(twin) is home_write_guard.RealHomeWriteError
-        assert str(twin) == str(error)
-        assert (twin.path, twin.protected_root, twin.operation) == (
+        assert type(restored) is home_write_guard.RealHomeWriteError
+        assert str(restored) == str(error)
+        assert (restored.path, restored.protected_root, restored.operation) == (
             error.path,
             error.protected_root,
             error.operation,

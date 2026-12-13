@@ -25,7 +25,7 @@ symlink-chain probes run against an actual filesystem:
   no false-safe and no false-reject beyond containment-plus-symlink.
 
 No symlinks are created, so the symlink-chain guard is a no-op here and the
-verdict isolates the escape check; the symlink leg has its own unit coverage.
+verdict isolates the escape check; the symlink case has its own unit coverage.
 Segments are lowercase-only so the independent exact-containment oracle is not
 perturbed by the case-fold path the validator takes on case-insensitive volumes.
 
