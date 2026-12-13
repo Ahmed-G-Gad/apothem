@@ -123,7 +123,7 @@ def test_doctor_fails_when_a_registered_hook_cannot_start(
 def test_doctor_checks_the_hooks_of_the_root_it_examines(
     runner: CliRunner, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A newer install at a since-deleted ``CODEX_HOME`` does not stand in."""
+    """A newer install at a since-deleted ``CODEX_HOME`` does not count."""
     _install(runner, "codex")
     elsewhere = tmp_path / "codex-elsewhere"
     monkeypatch.setenv("CODEX_HOME", str(elsewhere))
@@ -145,7 +145,7 @@ def test_doctor_checks_the_hooks_of_the_root_it_examines(
 def test_doctor_checks_the_hooks_of_the_project_it_is_given(
     runner: CliRunner, home: Path, tmp_path: Path
 ) -> None:
-    """A newer install in a since-deleted project does not stand in."""
+    """A newer install in a since-deleted project does not count."""
     first, second = tmp_path / "first", tmp_path / "second"
     for project in (first, second):
         project.mkdir()

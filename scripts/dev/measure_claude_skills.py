@@ -15,7 +15,7 @@ Usage::
 
     python scripts/dev/measure_claude_skills.py                 # table
     python scripts/dev/measure_claude_skills.py --json          # machine-readable
-    python scripts/dev/measure_claude_skills.py --check         # exit 1 on a breach
+    python scripts/dev/measure_claude_skills.py --check         # exit 1 when over budget
     python scripts/dev/measure_claude_skills.py --cap 18000     # what-if cap
 
 ``--check`` exits 1 when a command-derived skill exceeds the cap even under a
@@ -88,7 +88,7 @@ class Row:
     step_files: int
     moved_sections: tuple[str, ...]
     budget_bytes: int
-    headroom_bytes: int  # budget minus plugin_bytes; negative is a breach
+    headroom_bytes: int  # budget minus plugin_bytes; negative means over budget
     headroom_warning: bool
     fits_cap: bool  # engine_bytes within the cap
     fits_cap_long_root: bool  # the same under a 120-character install root

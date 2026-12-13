@@ -36,7 +36,7 @@ Provenance §1 lists the status labels; this section fixes what each requires.
 - Give every number its unit, and no more digits than the spread across repeats or the stated error bound supports.
 - Record, beside the number or in a linked run record: the command, the code commit, the data version or checksum, the seeds, the library versions that can change the result, and the hardware where results depend on it. Name the output field the value came from (for example, the `loss` field of `run-3/metrics.json`), not only the file.
 - When code, data, seed, or settings change, the number is stale until the run is repeated, and the new value replaces the old one everywhere it appears.
-- For a stochastic result, report the number of repeats and the spread. A best single run is labelled as best and is not the headline.
+- For a stochastic result, report the number of repeats and the spread. A best single run is labelled as best and is not the main result.
 - Repeat the run once from a clean state before reporting. Report the number only if the repeat agrees within a stated tolerance; otherwise give both values and mark the result `not reproduced`. Copying text from output is covered in provenance §5.
 
 ### 4. A novelty claim names its closest neighbour

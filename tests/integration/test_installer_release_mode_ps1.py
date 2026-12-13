@@ -1340,7 +1340,7 @@ def test_the_updater_checks_out_the_tag_not_a_branch_of_the_same_name(
     tmp_path: Path,
 ) -> None:
     """update.ps1 checks out refs/tags/TAG and checks HEAD is the tag's
-    commit, so a local branch named like the tag cannot stand in for it."""
+    commit, so a local branch named like the tag cannot substitute for it."""
     repo, tagged = make_tagged_repo(tmp_path, TAG)
     git(["checkout", "--quiet", "-b", TAG], repo)
     (repo / "planted.txt").write_text("not in the release\n", encoding="utf-8")
@@ -1933,7 +1933,7 @@ def test_a_branch_named_like_the_tag_ref_is_not_checked_out(
     tmp_path: Path, script: str
 ) -> None:
     """A local branch literally named refs/tags/TAG (refs/heads/refs/tags/TAG)
-    does not stand in for the tag: the scripts check out the tag's commit."""
+    does not substitute for the tag: the scripts check out the tag's commit."""
     repo, home, old_commit = _clone_at_old_tag(tmp_path)
     repoint_tag(repo, TAG, TAG)
     new_commit = _head(repo)

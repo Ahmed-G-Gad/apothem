@@ -2,7 +2,7 @@
 title: "Puerta de conformidad"
 description: "Puerta de conformidad de Apothem — la fracción mecánica de la puerta de pre-emisión de quince barras (M1-M15) que todo artefacto emitido debe superar."
 machineTranslated: true
-sourceHash: "4952192b867ca027"
+sourceHash: "828b0fa782853525"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,9 @@ sourceHash: "4952192b867ca027"
 
 La puerta ejecuta solo validadores comprobables por máquina. El juicio razonado que exigen las barras Razonadas, y la mitad razonada de cada barra Mecánica + razonada, se evalúa en la revisión.
 
-## Escala de severidad
+## Niveles de severidad
 
-La puerta de conformidad no tiene escala Crítica, Importante ni Consultiva, y tampoco umbral de dos hallazgos. Sin `--strict` (o `APOTHEM_CONFORMITY_STRICT=1`), la puerta informa los hallazgos y termina con `0`. Con `--strict`, una comprobación de un archivo o de hook termina con `2` cuando falla cualquier comparador, y una ejecución sobre el corpus (`--all` o `--all-perwrite`) termina con `2` cuando falla un validador o comparador bloqueante; los hallazgos consultivos solo se informan. Una ejecución `--all-perwrite` que no leyó ningún archivo, encontró una entrada del índice que sale del proyecto, o encontró un archivo que no pudo leer o un archivo de texto que supera su límite de tamaño, informa `passed: false`, con un `check_error` cuando no se puede leer la lista de archivos rastreados (por ejemplo, en una carpeta fuera de un árbol de trabajo de git), así que con `--strict` también termina con `2`. El hook de Write/Edit instalado no pasa `--strict`, así que informa los hallazgos y la escritura continúa, salvo que `APOTHEM_CONFORMITY_STRICT=1` esté definido en el entorno de ese hook.
+La puerta de conformidad no tiene niveles Crítico, Importante ni Consultivo, y tampoco umbral de dos hallazgos. Sin `--strict` (o `APOTHEM_CONFORMITY_STRICT=1`), la puerta informa los hallazgos y termina con `0`. Con `--strict`, una comprobación de un archivo o de hook termina con `2` cuando falla cualquier comparador, y una ejecución sobre el corpus (`--all` o `--all-perwrite`) termina con `2` cuando falla un validador o comparador bloqueante; los hallazgos consultivos solo se informan. Una ejecución `--all-perwrite` que no leyó ningún archivo, encontró una entrada del índice que sale del proyecto, o encontró un archivo que no pudo leer o un archivo de texto que supera su límite de tamaño, informa `passed: false`, con un `check_error` cuando no se puede leer la lista de archivos rastreados (por ejemplo, en una carpeta fuera de un árbol de trabajo de git), así que con `--strict` también termina con `2`. El hook de Write/Edit instalado no pasa `--strict`, así que informa los hallazgos y la escritura continúa, salvo que `APOTHEM_CONFORMITY_STRICT=1` esté definido en el entorno de ese hook.
 
 En las ejecuciones `--all` y `--check`, un validador independiente que no pudo terminar tampoco pasa. Uno que sigue en ejecución después de 10 minutos se detiene, y uno cuyo propio comando `git` supera su límite de tiempo, o falla en un checkout que encontró, lo informa; cualquiera de los dos resultados lleva `passed: false` y un `check_error` que indica el motivo, así que con `--strict` también termina con `2`. [Ejecutar la puerta de conformidad](/docs/usage/conformity-gate) enumera los límites.
 

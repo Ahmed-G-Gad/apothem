@@ -77,7 +77,7 @@ def extract_section(changelog: str, version: str) -> str:
 # as bold: no '*', backslash, '<', '[', ']' or '|' inside, no space just
 # inside the markers, and a space or the end after them. Other entries are
 # dropped and counted, never cut to a title the input did not show.
-_HEADLINE = re.compile(
+_SUMMARY_LINE = re.compile(
     r"^(- \*\*[^\s*\\<\[\]|](?:[^*\\<\[\]|]*[^\s*\\<\[\]|])?\*\*)(?=\s|$)"
 )
 # A line that starts a new block (quote, list item, heading, table row), so
@@ -119,7 +119,7 @@ class _Entry:
     def size(self) -> int:
         return sum(len(line) + 1 for line in self.lines)
 
-    def headline(self) -> list[str] | None:
+    def summary_line(self) -> list[str] | None:
         """Return the entry cut to its bold title, or None when it cannot be."""
         if self.short:
             return None
@@ -129,7 +129,7 @@ class _Entry:
             if not text or (first and _BLOCK_START.match(text)):
                 break
             first.append(text)
-        match = _HEADLINE.match(" ".join(first))
+        match = _SUMMARY_LINE.match(" ".join(first))
         title = match.group(1) if match else ""
         if not title or title.count("`") % 2 or "``" in title:
             return None  # no plain bold title, or its '**' sits inside code
@@ -244,12 +244,13 @@ def _shorten_one(sections: list[_Section]) -> bool:
     for protected in (False, True):
         pool = [s for s in sections if s.protected == protected]
         cuts = [
-            sum(e.size() for e in s.entries if e.headline() is not None) for s in pool
+            sum(e.size() for e in s.entries if e.summary_line() is not None)
+            for s in pool
         ]
         if any(cuts):
             section = pool[cuts.index(max(cuts))]
             for entry in reversed(section.entries):
-                title = entry.headline()
+                title = entry.summary_line()
                 if title is not None:
                     entry.lines = title
                     entry.short = True

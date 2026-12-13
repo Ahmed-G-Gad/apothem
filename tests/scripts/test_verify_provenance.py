@@ -443,7 +443,7 @@ def test_require_all_passes_a_full_check(tmp_path: Path) -> None:
 
 
 def test_require_all_needs_the_tag_named(tmp_path: Path) -> None:
-    """The wheel's own file name cannot stand in for the release meant."""
+    """The wheel's own file name cannot substitute for the release meant."""
     fake_bin, log = _fake_bin(tmp_path)
     assets = _release_dir(tmp_path)
     result = _run(assets, fake_bin, "--require-all")

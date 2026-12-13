@@ -1192,7 +1192,7 @@ def test_antigravity_command_skill_note_points_to_plugin_support_tree(
 def test_apply_codex_agents_converts_markdown_to_toml(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Agents convert to TOML and the stale markdown twin is removed."""
+    """Agents convert to TOML and the stale markdown copy is removed."""
     fake_package_root = tmp_path / "package"
     agents_src = fake_package_root / "agents"
     agents_src.mkdir(parents=True)

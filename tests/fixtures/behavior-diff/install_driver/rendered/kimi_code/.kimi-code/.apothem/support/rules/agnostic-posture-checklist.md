@@ -40,7 +40,7 @@ A shipped profile with an `enforcement` flag defaulting `true`. A correctness ga
 
 ## Bindings (§0.j five-direction)
 
-- **Drives →** every phase's agnosticism definition-of-done check; the planning-pipeline commands' per-phase acceptance criteria; the learning loop's clean-install-imposition guard; the agnosticism sweep's two detection classes (the mechanical arm of invariants 4 and 5).
+- **Drives →** every phase's agnosticism definition-of-done check; the planning-pipeline commands' per-phase acceptance criteria; the learning loop's clean-install-imposition guard; the agnosticism sweep's two detection classes (the mechanical check of invariants 4 and 5).
 - **Driven by ←** the parent rule `agnostic-posture.md` (the posture this checklist verifies); the operator directive that the agent impose no workflow, model, or effort.
 - **Gated by ←** The frontmatter `pathFilter` (commands, rules, output-styles, statuslines, and the plans trees): the checklist loads when a shipped surface or a plan suite is touched. A phase that changes a shipped surface (the §1 trigger; an unchanged surface carries no checklist obligation). `conformity/agnosticism_grep.py` (the mechanical harness-neutrality and default-off sweep under `gate --all`).
 - **Satisfies →** the default-off and opt-in invariant enumeration with per-invariant verification; the phase-level agnosticism gate.

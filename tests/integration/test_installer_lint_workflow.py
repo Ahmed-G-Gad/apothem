@@ -33,7 +33,7 @@ _PAGES_DIR = "site/dist/"
 _SOURCE_DIR = "scripts/installer/"
 _SETTINGS = "-Settings PSScriptAnalyzerSettings.psd1"
 
-# Static Site build step -> its installer-lint.yml twin.
+# Static Site build step -> its installer-lint.yml counterpart.
 _MIRRORED_STEPS = [
     ("Validate synced shell scripts", "Validate installer shell scripts"),
     ("Validate synced PowerShell scripts", "Validate installer PowerShell scripts"),

@@ -17,7 +17,7 @@
 # Exit codes: prints absolute path on success; exits 1 if none found.
 
 # Walk every PATH entry and print each executable file matching $1, in PATH
-# order — the POSIX stand-in for bash's `type -ap`, which lists all matches
+# order — the POSIX substitute for bash's `type -ap`, which lists all matches
 # rather than only the first (so a WindowsApps shim earlier on PATH does not
 # mask a real interpreter found later).
 _find_python_path_candidates() {

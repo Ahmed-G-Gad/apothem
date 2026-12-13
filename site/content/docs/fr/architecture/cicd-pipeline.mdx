@@ -1,8 +1,8 @@
 ---
 title: "Diagramme du pipeline CI/CD"
-description: "Carte visuelle et décomposition par couloirs des étapes du flux de travail de build, de test, de lint, de sécurité et de publication qui contrôlent chaque changement de code et chaque publication."
+description: "Carte visuelle et décomposition par étapes des étapes du flux de travail de build, de test, de lint, de sécurité et de publication qui contrôlent chaque changement de code et chaque publication."
 machineTranslated: true
-sourceHash: "7e2fefad4781e0ec"
+sourceHash: "1ef9396ab8be8f83"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,23 +27,23 @@ flowchart LR
         PUSH["Push to main"]
         TAG["Tag release vX.Y.Z"]
     end
-    subgraph Static["Static analysis lane"]
+    subgraph Static["Static analysis stage"]
         LINT["Ruff lint + format check"]
         TYPE["Mypy strict"]
         FRONT["Frontmatter validator"]
     end
-    subgraph Test["Test lane"]
+    subgraph Test["Test stage"]
         PYTEST["pytest tests/hooks"]
         ECO["validate_ecosystem.py"]
         CHAOS["chaos_pass.py (CI quality job)"]
         BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
     end
-    subgraph Security["Security lane"]
+    subgraph Security["Security stage"]
         SECRETS["Secret scan"]
         SBOM["SBOM generation (tags only)"]
         LICENSE["License audit"]
     end
-    subgraph Publish["Publish lane (tags only)"]
+    subgraph Publish["Publish stage (tags only)"]
         SIGN["Signed-tag verification"]
         ATTEST["Provenance attestation"]
         RELEASE["Release notes from CHANGELOG.md"]
@@ -60,7 +60,7 @@ flowchart LR
     TAG --> Test
     TAG --> Security
     TAG --> Publish
-    Static --> GATE{All lanes green?}
+    Static --> GATE{All stages green?}
     Test --> GATE
     Security --> GATE
     GATE -->|yes| MERGE[Merge / publish]
@@ -68,17 +68,17 @@ flowchart LR
     Publish --> MERGE
 ```
 
-## Rôles des couloirs
+## Rôles des étapes
 
-- **Couloir d'analyse statique** — retour rapide. Ruff couvre le style Python et
+- **Étape d'analyse statique** — retour rapide. Ruff couvre le style Python et
   un ensemble de règles sélectionnées ; mypy impose la discipline de typage en
   mode strict ; le validateur de frontmatter contrôle la conformité des artefacts
   au schéma pour les règles, les skills, les travailleurs délégués et les
-  commandes. markdownlint ne fait pas partie de ce couloir : son hook de
+  commandes. markdownlint ne fait pas partie de cette étape : son hook de
   pre-commit s'exécute dans la CI, via le flux de travail Markdown Lint,
   lorsque des fichiers Markdown changent (voir
   [Conventions Markdown](/docs/reference/markdown-conventions)).
-- **Couloir de tests** — `pytest tests/hooks` exerce le runtime des hooks contre
+- **Étape de tests** — `pytest tests/hooks` exerce le runtime des hooks contre
   la matrice complète des événements ; `validate_ecosystem.py` est le principal
   portail structurel de la cohérence inter-artefacts ; `chaos_pass.py` s'exécute
   dans le job qualité de la CI, sur les push et pull requests vers `main`
@@ -91,7 +91,7 @@ flowchart LR
   le résultat sous le nom `hook_e2e_ms`. `bench_tests.py` et `bench_install.py`
   ne chronométrent de véritables exécutions que sous `make benchmarks`. Aucun
   flux de travail n'exécute `make benchmarks`.
-- **Couloir de sécurité** — gitleaks dans `ci.yml` repère les identifiants commités
+- **Étape de sécurité** — gitleaks dans `ci.yml` repère les identifiants commités
   par accident. L'audit de licences (`license-audit.yml`) échoue lorsqu'une
   licence de dépendance ne figure pas dans sa liste d'autorisation. Il s'exécute
   chaque semaine et lorsque les fichiers de dépendances ou de licences changent.
@@ -99,7 +99,7 @@ flowchart LR
   lorsqu'un fichier n'a pas de ligne de licence ou qu'une expression SPDX ne
   s'analyse pas.
   `release.yml` génère le SBOM de chaque version étiquetée.
-- **Couloir de publication** — les flux de travail de publication sont déclenchés
+- **Étape de publication** — les flux de travail de publication sont déclenchés
   par les push de tags ; les publieurs npm et VS Code peuvent aussi être relancés
   manuellement pour une étiquette existante. La vérification de l'étiquette
   signée confirme la provenance de la branche de publication ; les notes de

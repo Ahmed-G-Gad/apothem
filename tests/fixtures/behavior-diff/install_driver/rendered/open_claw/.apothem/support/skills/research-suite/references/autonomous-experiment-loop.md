@@ -148,7 +148,7 @@ enter selection.
   trial is reverted with its cause recorded as selection overfitting, never
   kept because the search signal improved. A widening gap between the
   incumbent's gain on the search signal and on the admission signal is reported
-  as an overfitting finding, not absorbed into the headline.
+  as an overfitting finding, not absorbed into the main result.
 - **The final untouched set is read once.** No trial, proposal, or diagnosis
   reads it. At close-out the baseline and the final incumbent are each
   evaluated on it in a single evaluation event, run at the full Repetition

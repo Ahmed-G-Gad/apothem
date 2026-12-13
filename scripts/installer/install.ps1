@@ -2012,7 +2012,7 @@ if (-not $PY) { Write-Fail "No Python >= 3.10 found in PATH" }
 # executable, so `".".join(...)` would reach python as `..join(...)` and raise
 # a SyntaxError. The %-format prints the same MAJOR.MINOR.MICRO string with no
 # quoting, and only the built-in sys module is imported, so nothing in the
-# current folder can stand in for it (a platform.py there would).
+# current folder can substitute for it (a platform.py there would).
 $PyVer = & $PY -c "import sys; print('%d.%d.%d' % sys.version_info[:3])"
 Write-Ok "$PY ($PyVer)"
 

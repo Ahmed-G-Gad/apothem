@@ -13,7 +13,7 @@ This surface adds operational detail to two existing rigor mandates — R1
 compares against. It introduces no new R-mandate; R1–R10 is a closed set of
 ten. Where R1 and R4 govern the sourcing and resolution of any load-bearing
 claim, this surface operationalizes them for the comparison set a study stands
-or falls on, so a headline claim of improvement rests on comparators that are
+or falls on, so a main claim of improvement rests on comparators that are
 real, sourced, and fairly run.
 
 ## Comparator Selection
@@ -28,7 +28,7 @@ advance, drawn across the method families the field itself recognizes.
 ## Provenance Resolution
 
 Every selected comparator MUST resolve to a retrievable origin before it earns
-a place in a headline claim.
+a place in a main claim.
 
 - **Resolve to a retrievable source.** Each comparator MUST resolve to a retrievable source — a permalink or DOI that a third party can open and confirm. A comparator whose origin cannot be opened is not yet admissible.
 - **Pin the implementation where one exists.** Where a reference implementation exists, the comparator MUST resolve to a commit-pinned artifact — a fixed revision, not a moving branch — so the exact instance run is recoverable. Where no reference implementation exists, the comparator is marked reimplemented, and the reimplementation's provenance is recorded in its place.
@@ -40,7 +40,7 @@ An unsourceable or unfetchable comparator is disclosed, never quietly dropped
 and never quietly retained.
 
 - **Mark, do not hide.** A comparator whose source cannot be confirmed MUST carry an explicit `cannot-confirm` marker; one whose artifact cannot be retrieved MUST carry an explicit `cannot-fetch` marker. The marker is recorded in the ledger, not omitted.
-- **Exclude from headline claims until resolved.** A marked comparator MUST be excluded from every headline claim until the marker is resolved. The study MAY still record the attempt, but a claim of superiority MUST NOT rest on a comparator that has not resolved.
+- **Exclude from main claims until resolved.** A marked comparator MUST be excluded from every main claim until the marker is resolved. The study MAY still record the attempt, but a claim of superiority MUST NOT rest on a comparator that has not resolved.
 - **Disclose the gap.** The presence of a marked comparator MUST be disclosed in the study's working trace and carried forward, so a reader sees which parts of the field the comparison could not reach and why.
 
 ## The Per-Comparator Provenance Ledger
@@ -61,7 +61,7 @@ in the comparator/baseline provenance pass of `/research-sources` (Phase 4b);
 it co-lands with the source ledger so a single retrievable record carries both
 the cited literature and the executed baselines. The `fact-checker` agent
 adversarially verifies each comparator source resolves — refute-by-default —
-before any comparator earns a place in a headline claim; an entry the
+before any comparator earns a place in a main claim; an entry the
 fact-checker cannot resolve is returned to a `cannot-confirm` state.
 
 ## Bindings (§0.j five-direction)

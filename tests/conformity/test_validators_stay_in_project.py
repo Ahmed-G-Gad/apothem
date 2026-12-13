@@ -557,7 +557,7 @@ _PLANS_SWEEP = "no-global-plans-grep"
 # find; each must name what it left out under ``skipped_links`` in every case
 # here.
 # naming-grep reads no content: it checks each link by its own name, so it
-# lists no skipped link and its report counts names the links-deleted twin
+# lists no skipped link and its report counts names the links-deleted counterpart
 # lacks. Its own test covers it.
 _NAME_CHECKER = "naming-grep"
 
@@ -591,15 +591,15 @@ def _comparable(result: list[object]) -> list[object]:
 
 
 def _differs(linked: list[object], missing: list[object]) -> bool:
-    """Return True when a linked run does not match its links-deleted twin.
+    """Return True when a linked run does not match its links-deleted counterpart.
 
     A run that checked nothing because a link was in the way must not pass;
     apart from that it reports what the run without the link reports.
     """
     report = json.loads(str(linked[1]))
     if report.get("inspected") == 0 and report.get("skipped_links"):
-        twin = json.loads(str(missing[1]))
-        return report.get("passed") is not False or report.get("findings") != twin.get(
+        bare = json.loads(str(missing[1]))
+        return report.get("passed") is not False or report.get("findings") != bare.get(
             "findings"
         )
     return _comparable(linked) != _comparable(missing)

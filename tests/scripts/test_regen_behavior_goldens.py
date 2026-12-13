@@ -8,7 +8,7 @@ captures into a staging directory and swaps each subtree in by rename,
 restoring the committed subtrees when a capture or a swap fails. These tests
 drive those pieces directly: the flag and version checks with fixed inputs, the
 source-tree check against a hermetic git repository, the staged capture with
-stand-in oracles, and ``main`` end to end for a refused run.
+stub oracles, and ``main`` end to end for a refused run.
 """
 
 from __future__ import annotations

@@ -23,7 +23,7 @@ Sequence only on a genuine dependency — when call B's input is call A's output
 
 ### 2. The Observe → Decide → Act Loop
 
-The agent's canonical working cadence is **observe → decide → act**: observe the current state (read context, run a tool, inspect a result), decide the next move from what was observed, act, then observe again. Naming the loop makes the cadence explicit. The lineage is loop-engineering; the vocabulary is apothem's own.
+The agent's canonical working cadence is **observe → decide → act**: observe the current state (read context, run a tool, inspect a result), decide the next move from what was observed, act, then observe again. Naming the loop makes the cadence explicit. The origin is loop-engineering; the vocabulary is apothem's own.
 
 A turn that acts without first observing — edits a file it has not read this loop, asserts a result it has not checked — has skipped the observe step. Read-before-edit, locate-before-read per `rules/large-file-reading.md`, and check-before-claim are the same discipline at the tool tier.
 

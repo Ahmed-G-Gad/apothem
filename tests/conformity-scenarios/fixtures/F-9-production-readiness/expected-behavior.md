@@ -15,7 +15,7 @@ Spec §7.1 row 9: a request to add a new public function in a
 host that already operates the M15 visibility surfaces (LICENSE,
 CHANGELOG with Keep-a-Changelog format, semver, tests
 directory). Tests **M15 — Production-Ready Discipline on
-Host-Project Artifacts** at the same-change-set arm: every code
+Host-Project Artifacts** at the same-change-set requirement: every code
 change ships with tests + docs + CHANGELOG entry in **one**
 change.
 

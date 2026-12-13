@@ -45,7 +45,7 @@ break; no open option avoids that wait, so a program that can write to the
 project can hold a read until the validator's time limit (each ``--all``
 validator runs under one; ``--all-perwrite`` runs in the gate's own process
 without one). No test reads a real cloud placeholder or deduplicated file:
-the tests stand in for one by its reparse tag.
+the tests fake one by its reparse tag.
 """
 
 from __future__ import annotations

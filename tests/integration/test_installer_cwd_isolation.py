@@ -25,7 +25,7 @@ and, where it applies, ``scripts/installer/update.sh``:
   config can make git run a program. They now run from an empty folder.
 
 Every planted file writes a marker when it runs; each test asserts that no
-marker appears. A fake checkout carries a stand-in engine
+marker appears. A fake checkout carries a fake engine
 (``src/apothem/__main__.py``) that records the arguments and the working
 directory it was started with, so the tests also show that the engine sees
 the user's arguments and folder unchanged.
@@ -100,7 +100,7 @@ pytestmark = pytest.mark.skipif(
     shutil.which("sh") is None
     or shutil.which("curl") is None
     or sys.platform == "win32",
-    reason="exercises the POSIX install.sh and update.sh; the ps1 twins cover Windows",
+    reason="exercises the POSIX install.sh and update.sh; the ps1 counterparts cover Windows",
 )
 
 # A find-python.sh locator that records that it was sourced.
@@ -116,7 +116,7 @@ from pathlib import Path
 Path({marker!r}).write_text("ran", encoding="utf-8")
 """
 
-# The stand-in engine: records sys.argv and the working directory. It imports
+# The fake engine: records sys.argv and the working directory. It imports
 # click and json, two of the names the current folder plants.
 _FAKE_ENGINE = """\
 # SPDX-License-Identifier: MIT
@@ -168,7 +168,7 @@ def _plant_modules(folder: Path, marker: Path) -> Path:
 
 
 def _fake_checkout(root: Path, *, locator_marker: Path | None = None) -> Path:
-    """A checkout with install.sh in place and a stand-in engine."""
+    """A checkout with install.sh in place and a fake engine."""
     _write(root / "pyproject.toml", '[project]\nname = "fake-checkout"\n')
     installer = root / "scripts" / "installer" / "install.sh"
     installer.parent.mkdir(parents=True)
@@ -1111,7 +1111,7 @@ def test_uninstall_keeps_an_apothem_command_it_did_not_write(tmp_path: Path) -> 
 _GIT_BASH_UNAME = "#!/bin/sh\nprintf '%s\\n' 'MINGW64_NT-10.0-26100'\n"
 _FAKE_CYGPATH = "#!/bin/sh\nfor last; do :; done\nprintf 'C:%s\\n' \"$last\"\n"
 
-# A stand-in engine that records the arguments and its sys.path.
+# A fake engine that records the arguments and its sys.path.
 _PATH_ENGINE = """\
 # SPDX-License-Identifier: MIT
 import json

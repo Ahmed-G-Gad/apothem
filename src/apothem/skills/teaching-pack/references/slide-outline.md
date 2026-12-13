@@ -47,7 +47,7 @@ are listed in the outline's footer rather than deleted silently.
 - Figures and tables are referred to by number and placed by the deck builder from
   the user's own copy; the outline never reproduces them.
 - Every point carries a marker, as in the pack.
-- A claim that the source makes only in passing is not promoted to a headline.
+- A claim that the source makes only in passing is not promoted to a key message.
 
 ## Hand-off
 

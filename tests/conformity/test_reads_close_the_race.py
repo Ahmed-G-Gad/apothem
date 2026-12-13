@@ -116,11 +116,11 @@ class _Race:
         """Swap :attr:`target` for its kind of entry, once."""
         if self.swapped is not None:
             return
-        twin = self.outside / self.target.relative_to(self.root)
+        counterpart = self.outside / self.target.relative_to(self.root)
         if self.kind == "parent-link":
             folder = self.target.parent
             folder.rename(folder.with_name(folder.name + ".moved"))
-            _link_folder(folder, twin.parent)
+            _link_folder(folder, counterpart.parent)
             self.swapped = folder
             return
         self.target.unlink()
@@ -128,9 +128,9 @@ class _Race:
             os.mkfifo(self.target)
             self.fifos.append(self.target)
         elif os.name == "nt":
-            _link_folder(self.target, twin.parent)
+            _link_folder(self.target, counterpart.parent)
         else:
-            self.target.symlink_to(twin)
+            self.target.symlink_to(counterpart)
         self.swapped = self.target
 
     def after(

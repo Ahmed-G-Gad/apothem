@@ -32,7 +32,7 @@ keep closed.
 Scope — rule-to-rule edges only. Only ``rules/<name>.md`` → ``rules/<name>.md``
 citations are considered. A ``Cross-bound with ↔`` citation to a non-rule
 surface (``conformity/*.py``, ``skills/<name>/SKILL.md``, ``hooks/...``, a
-``.github/workflows/*.yml`` drift-gate arm) is ignored: those surfaces carry no
+``.github/workflows/*.yml`` drift gate) is ignored: those surfaces carry no
 Bindings section and are not subject to reciprocity. Name resolution is by
 basename — the citation ``rules/token-budget-discipline.md`` resolves to the
 ``token-budget-discipline`` rule regardless of any path prefix.

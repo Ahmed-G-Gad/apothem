@@ -47,9 +47,9 @@ Compaction is the primary defense against context rot. Trigger proactively (scop
 - **Between phases** during continuous execution (mandatory at PERSONAL_USE+).
 - **Between sub-phases** within a parent phase (mandatory at PERSONAL_USE+ — lighter externalization: update Resumption Contract task pointer only, skip full Phase Exit Protocol).
 - **After heavy reads** (3+ files exceeding 150 lines each in sequence, or cumulative read volume exceeding 500 lines without externalization).
-- **After substantial output** (generating 500+ lines of content) — `OBSERVED-2026-04-26` against the audit's emission-volume sample (1,106-line and 706-line phase REPORTs both exceeded the threshold and triggered incremental-append per CM-23); register row at `scripts/dev/per-claim-register.md`. Falsifier: a sample emission below 500 lines that consistently fails to trigger context pressure invalidates the threshold.
+- **After substantial output** (generating 500+ lines of content) — `OBSERVED-2026-04-26` against the audit's emission-volume sample (1,106-line and 706-line phase REPORTs both exceeded the threshold and triggered incremental-append per CM-23). Falsifier: a sample emission below 500 lines that consistently fails to trigger context pressure invalidates the threshold.
 - **After error recovery** (failed attempts consume context without producing value).
-- **After ~18 tool calls** (tool results accumulate faster than their value persists) — `RATIONALE-2026-04-26`: tool-result accumulation rate observed across the audit's sub-phase emissions (~22 tool calls per sub-phase before compaction-after-large-output triggered; "~18" sits at the lower-quartile of that distribution as a defensive margin); register row at `scripts/dev/per-claim-register.md`. Falsifier: a controlled measurement showing post-18-call results retain reusable value with negligible accumulation cost invalidates the trigger.
+- **After ~18 tool calls** (tool results accumulate faster than their value persists) — `RATIONALE-2026-04-26`: tool-result accumulation rate observed across the audit's sub-phase emissions (~22 tool calls per sub-phase before compaction-after-large-output triggered; "~18" sits at the lower-quartile of that distribution as a defensive margin). Falsifier: a controlled measurement showing post-18-call results retain reusable value with negligible accumulation cost invalidates the trigger.
 - **After multi-agent results** (any wave of 3+ agents — post-wave compaction is the norm, not exceptional, since 3+ matches the deployment threshold in `rules/agent-orchestration.md` §2.1; OR cumulative agent results exceeding 2000 tokens across waves without compaction). Post-wave compaction may be deferred only when the immediate next action requires the raw agent results in active context (rare — synthesize first, then compact).
 - **When recall degrades** (unable to reference earlier content without re-reading).
 
@@ -85,7 +85,7 @@ instead) by advising
 
 ### 3. Long Conversation Resilience
 
-For conversations exceeding ~50 tool calls or ~30 minutes (`RATIONALE-2026-04-26`: observed conversation-degradation onset across the audit's session sample averaged 47 tool calls before periodic-snapshot pressure surfaced; "~50" is the rounded upper bound of that distribution; register row at `scripts/dev/per-claim-register.md`; falsifier: a controlled session that holds zero degradation past 50 calls / 30 minutes invalidates the threshold):
+For conversations exceeding ~50 tool calls or ~30 minutes (`RATIONALE-2026-04-26`: observed conversation-degradation onset across the audit's session sample averaged 47 tool calls before periodic-snapshot pressure surfaced; "~50" is the rounded upper bound of that distribution; falsifier: a controlled session that holds zero degradation past 50 calls / 30 minutes invalidates the threshold):
 
 **3.1 — Periodic State Snapshots:** Every 15–20 tool calls, verify: actions aligned with original request, conventions not drifted, cross-references accurate. When a periodic snapshot coincides with a compaction trigger, execute the snapshot first, then proceed with pre-compaction externalization and compaction.
 

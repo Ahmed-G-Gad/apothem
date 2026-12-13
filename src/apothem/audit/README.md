@@ -81,7 +81,7 @@ scanner.
 
 | File | Purpose |
 |------|---------|
-| `plans_provenance_vocabulary.py` | Confidence ladder, destination text, plan extensions, suite-name hints. |
+| `plans_provenance_vocabulary.py` | Confidence levels, destination text, plan extensions, suite-name hints. |
 | `plans_provenance_model.py` | The three shapes the pipeline speaks in: scan signals, suite verdict, file record. |
 | `plans_provenance_render.py` | Emit `plans-provenance.json` and its markdown mirror. |
 | `plan_frontmatter.py` | The frontmatter grammar and the two readers over it. |

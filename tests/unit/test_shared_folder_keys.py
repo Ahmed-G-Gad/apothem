@@ -558,7 +558,7 @@ def _keep_case_as_spelled(monkeypatch: pytest.MonkeyPatch) -> None:
     if sys.platform != "win32":
         pytest.skip("the plain run covers this where the OS does not fold case")
     monkeypatch.setattr(os.path, "normcase", os.fspath)
-    # Path.resolve calls os.path.realpath, so the stand-in cannot use it.
+    # Path.resolve calls os.path.realpath, so the stub cannot use it.
     absolute = os.path.abspath
     monkeypatch.setattr(os.path, "realpath", lambda path, **_kw: absolute(path))
 

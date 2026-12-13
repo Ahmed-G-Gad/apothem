@@ -136,7 +136,7 @@ The stage runs as one disciplined sprint: a single venue-formatted package at th
 - **NEVER ship a phantom citation.** Every citation in the formatted manuscript resolves to a permalinked/DOI-pinned source; Phase 4 re-dereferences each one; an unresolvable citation blocks the package (R4).
 - **NEVER fabricate a DOI.** The reserved DOI is a real, resolvable identifier minted through the archival authority, never a placeholder string (R4, R6).
 - **NEVER omit a required declaration.** A nil ethics or conflict-of-interest statement is declared explicitly when accurate, never silently dropped (R6).
-- **NEVER enter a venue rule without its source, its read date, and its stage.** A rule from another cycle, track, or neighbouring venue is not a stand-in, and the rules enforced are those of the stage in hand.
+- **NEVER enter a venue rule without its source, its read date, and its stage.** A rule from another cycle, track, or neighbouring venue is not a substitute, and the rules enforced are those of the stage in hand.
 - **NEVER alter the venue's template files.** A locally written starting file is reported as such and never as the venue's template.
 - **NEVER call a package ready with an unmet checklist line.** Only an all-`met` submission checklist earns the `ready` verdict; a single `unmet` line holds the package at `not-ready`.
 - **NEVER call a package ready on the strength of its inputs.** The produced archive is retrieved, its contents and checksums are verified against the manifest, and the outcome is recorded before the `ready` verdict.

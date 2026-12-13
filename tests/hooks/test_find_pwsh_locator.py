@@ -241,7 +241,7 @@ _STUB_SIZE_FLOOR = 1024
 def _write_fake_pwsh(
     directory: Path, *, major: int, exit_code: int = 0, padded: bool = True
 ) -> Path:
-    """Write a ``pwsh`` stand-in that answers the locator's version probe.
+    """Write a fake ``pwsh`` that answers the locator's version probe.
 
     The locator runs ``pwsh -NoProfile -Command '$PSVersionTable...Major'`` and
     reads the major version from stdout, so the script prints *major* and exits

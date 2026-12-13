@@ -5,7 +5,7 @@
 ``apothem.audit.plan_filename`` proposes the canonical ``<date>--<slug>.md``
 name for a plan file. The interesting behavior is not any one of the three
 functions but the precedence between them, so the ``proposed_filename`` tests
-below exercise each rung of the title ladder and each date source rather than
+below exercise each step of the title fallback order and each date source rather than
 the happy path alone.
 
 These are characterization tests: they pin current behavior, including the

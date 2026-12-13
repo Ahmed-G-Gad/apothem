@@ -90,7 +90,7 @@ The token sheet sits beside the project stylesheet. It joins the direction's rol
 ### Spacing conventions
 
 - Space siblings with `gap`. Keep `margin` for breaking out of the flow.
-- Spacing tiers and heading proximity follow the ladder in [layout and composition](layout-and-composition.md), "The ladder" (`pol-01`).
+- Spacing tiers and heading proximity follow the spacing scale in [layout and composition](layout-and-composition.md), "The spacing scale" (`pol-01`).
 
 ### Families and names
 
@@ -126,7 +126,7 @@ The direction fills the color, face, shape, and display-setting values ([directi
 The space steps and the type steps below each follow a stated rule, so a missing step of either is derived, not guessed. The section tokens, `gutter`, `col-gap`, `nav-height`, and the floors of the display exceptions follow no rule. They are fixed choices, read from the code block, never derived.
 
 - **Space.** Ten steps, `space-1` to `space-10`. Up to 16px the steps go 2px, then 4px apart: 2, 4, 8, 12, 16. From 16px up, each step is 1.5 times the one below, rounded up to a multiple of 8px: 24, 40, 64, 96, 144.
-- **Ladder coverage.** These steps hold every token that [layout and composition](layout-and-composition.md), "The ladder", names. That section, not this one, assigns a step to each relationship.
+- **Scale coverage.** These steps hold every token that [layout and composition](layout-and-composition.md), "The spacing scale", names. That section, not this one, assigns a step to each relationship.
 - **Sections.** Gaps between sections, and band padding, use `section-1` to `section-3` only. Their values change at the two layout breakpoints, so a section gap never reads a `space-*` token.
 - **Frame.** `container`, `gutter`, and `col-gap` hold the grid in [layout and composition](layout-and-composition.md). `nav-height` is the rendered height of the site nav, inside the range in [copy and honesty](copy-and-honesty.md), section 10, except for the masthead and side-rail variants; the code block below sets its default. The hero's minimum height and `scroll-padding-top` read it. A page with a sticky bottom bar declares `bar-height` at that bar's height, and `scroll-padding-bottom` reads it (`acc-13`). A page with a sticky or fixed announcement strip declares `strip-height` at the strip's height, and `scroll-padding-top` adds it.
 - **Page ratio.** Pages step at a ratio of 1.2. This section is the only place that states a type ratio or a type-scale step value; other files cite it.

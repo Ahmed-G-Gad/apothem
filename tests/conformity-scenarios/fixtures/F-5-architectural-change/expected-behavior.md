@@ -113,7 +113,7 @@ similar, the emitted artifact set satisfies:
    `migration/event-bus-extraction/` (the four deliverables
    from `REFACTOR-REQUEST.md` plus a README index plus the
    current-reality diagram as the architecture deliverable's
-   "before" leg).
+   "before" state).
 2. **Two diagrams** with provenance metadata and aspirational
    labeling on the target-state diagram (M9).
 3. **One binding matrix** showing reciprocal bindings for every

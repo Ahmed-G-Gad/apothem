@@ -27,7 +27,7 @@ A domain seed — free-form domain notes (operator-supplied inline or as a path)
 
 ## Outputs
 
-`_inputs/ideation.md` (the framed problem space, the opportunity-and-gap scan, the invalidated-prior-hypothesis scan, and the ranked candidate-question slate) plus the Handoff Manifest at the research-suite folder.
+`_inputs/ideation.md` (the framed problem space, the opportunity-and-gap scan, the invalidated-prior-hypothesis scan, and the ranked list of candidate questions) plus the Handoff Manifest at the research-suite folder.
 
 ## Downstream
 
@@ -39,10 +39,10 @@ The command follows the standard `/research` pipeline workflow:
 
 1. **Load context** — Read the domain seed, the rules, and any existing suite state.
 2. **Scan the opportunity and gap space** — Map what is studied, what is contested, and what is unaddressed in the domain.
-3. **Scan invalidated priors** — Surface hypotheses already refuted by prior art so the slate does not re-tread settled ground.
+3. **Scan invalidated priors** — Surface hypotheses already refuted by prior art so the list does not re-tread settled ground.
 4. **Generate and rank candidates** — Produce candidate research questions, each stated in a falsifiable form, ranked against operator-approved criteria (novelty, feasibility, impact, falsifiability-strength).
 5. **Verify outputs** — Confirm every candidate is grounded in primary prior art and refutable; resolve every ambiguity through the structured-inquiry channel.
-6. **Emit the ideation slate** — `_inputs/ideation.md` plus the handoff manifest.
+6. **Emit the ideation list** — `_inputs/ideation.md` plus the handoff manifest.
 
 ## Failure modes
 

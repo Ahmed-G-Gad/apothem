@@ -6,7 +6,7 @@ Read `{suite}/_inputs/study-design.md` and `{suite}/_inputs/preregistration.md` 
 
 #### Pilot Pass
 
-**A pilot calibrates the program; it is never reported as a result.** Before the full comparison opens, run small-scale **pilot** runs to fix the per-trial budget, the parameter ranges, and the configurations the comparison will consume unchanged, per `skills/research-suite/references/experiment-program-scaffold.md` (R2). The pilot outcomes and the settings they lock in MUST be recorded and marked as calibration; the calibrated values become the comparison's frozen inputs. A pilot record MUST NOT enter the headline claim, the comparison tables, or any reported result — it is retained for provenance and excluded from the analysis-stage battery. A comparison opened without a pilot having fixed its budget and ranges is executed against unratified inputs and blocks until the pilot pass records its calibration.
+**A pilot calibrates the program; it is never reported as a result.** Before the full comparison opens, run small-scale **pilot** runs to fix the per-trial budget, the parameter ranges, and the configurations the comparison will consume unchanged, per `skills/research-suite/references/experiment-program-scaffold.md` (R2). The pilot outcomes and the settings they lock in MUST be recorded and marked as calibration; the calibrated values become the comparison's frozen inputs. A pilot record MUST NOT enter the main claim, the comparison tables, or any reported result — it is retained for provenance and excluded from the analysis-stage battery. A comparison opened without a pilot having fixed its budget and ranges is executed against unratified inputs and blocks until the pilot pass records its calibration.
 
 #### Compute-Utilization / Execution Plan
 

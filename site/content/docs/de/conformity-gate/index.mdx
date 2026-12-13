@@ -2,7 +2,7 @@
 title: "Konformitäts-Gate"
 description: "Apothems Konformitäts-Gate — der mechanische Anteil des fünfzehnstufigen Pre-Emission-Gates (M1-M15), den jedes ausgegebene Artefakt bestehen muss."
 machineTranslated: true
-sourceHash: "4952192b867ca027"
+sourceHash: "828b0fa782853525"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,9 +28,9 @@ sourceHash: "4952192b867ca027"
 
 Das Gate führt nur maschinell prüfbare Validatoren aus. Die abwägende Beurteilung, die die abwägungsbasierten Stufen verlangen, und die abwägende Hälfte jeder Stufe der Klasse Mechanisch + abwägungsbasiert werden im Review bewertet.
 
-## Schweregradleiter
+## Schweregradstufen
 
-Das Gate kennt keine Leiter aus Kritisch, Wichtig oder Beratend und keinen Schwellenwert von zwei Befunden. Ohne `--strict` (oder `APOTHEM_CONFORMITY_STRICT=1`) meldet das Gate Befunde und endet mit `0`. Mit `--strict` endet eine Prüfung einer einzelnen Datei oder eines Hooks mit `2`, sobald ein Matcher fehlschlägt, und ein Korpuslauf (`--all` oder `--all-perwrite`) endet mit `2`, wenn ein blockierender Validator oder Matcher fehlschlägt; beratende Befunde werden nur gemeldet. Ein `--all-perwrite`-Lauf, der keine Datei gelesen hat, auf einen Indexeintrag gestoßen ist, der das Projekt verlässt, oder auf eine Datei, die er nicht lesen konnte, oder eine Textdatei über seiner Größengrenze, meldet `passed: false`, mit einem `check_error`, wenn die Liste der versionierten Dateien nicht gelesen werden kann (zum Beispiel in einem Ordner außerhalb eines Git-Arbeitsbaums), sodass er mit `--strict` ebenfalls mit `2` endet. Der installierte Write/Edit-Hook übergibt kein `--strict`. Er meldet daher Befunde, und der Schreibvorgang läuft weiter, sofern nicht `APOTHEM_CONFORMITY_STRICT=1` in seiner Umgebung gesetzt ist.
+Das Gate kennt keine Stufen Kritisch, Wichtig oder Beratend und keinen Schwellenwert von zwei Befunden. Ohne `--strict` (oder `APOTHEM_CONFORMITY_STRICT=1`) meldet das Gate Befunde und endet mit `0`. Mit `--strict` endet eine Prüfung einer einzelnen Datei oder eines Hooks mit `2`, sobald ein Matcher fehlschlägt, und ein Korpuslauf (`--all` oder `--all-perwrite`) endet mit `2`, wenn ein blockierender Validator oder Matcher fehlschlägt; beratende Befunde werden nur gemeldet. Ein `--all-perwrite`-Lauf, der keine Datei gelesen hat, auf einen Indexeintrag gestoßen ist, der das Projekt verlässt, oder auf eine Datei, die er nicht lesen konnte, oder eine Textdatei über seiner Größengrenze, meldet `passed: false`, mit einem `check_error`, wenn die Liste der versionierten Dateien nicht gelesen werden kann (zum Beispiel in einem Ordner außerhalb eines Git-Arbeitsbaums), sodass er mit `--strict` ebenfalls mit `2` endet. Der installierte Write/Edit-Hook übergibt kein `--strict`. Er meldet daher Befunde, und der Schreibvorgang läuft weiter, sofern nicht `APOTHEM_CONFORMITY_STRICT=1` in seiner Umgebung gesetzt ist.
 
 In Läufen mit `--all` und `--check` besteht ein Standalone-Validator, der nicht zu Ende laufen konnte, ebenfalls nicht. Einer, der nach 10 Minuten noch läuft, wird gestoppt, und einer, dessen eigener `git`-Befehl über sein Zeitlimit hinaus läuft oder in einem gefundenen Checkout fehlschlägt, meldet dies; beide Ergebnisse tragen `passed: false` und einen `check_error`, der den Grund nennt, sodass er mit `--strict` ebenfalls mit `2` endet. [Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate) listet die Grenzen auf.
 

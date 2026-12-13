@@ -168,7 +168,7 @@ def _satisfies_floor(major: int, minor: int) -> bool:
 def _path_candidates(name: str) -> list[Path]:
     """Return every executable named *name* found across ``PATH``, in order.
 
-    The Python stand-in for ``find-python.sh``'s PATH walk: it lists *all*
+    The Python substitute for ``find-python.sh``'s PATH walk: it lists *all*
     matches rather than only the first, so a WindowsApps shim early on ``PATH``
     does not mask a real interpreter found later. Empty ``PATH`` segments are
     skipped, not resolved to the current directory — a cwd-resident interpreter

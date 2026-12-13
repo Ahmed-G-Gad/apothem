@@ -101,7 +101,7 @@ Then look by eye for what the measurements miss:
 
 ### With no browser tool
 
-Follow the [rule catalog](rule-catalog.md), section "Hosts with no browser". Do not drive a desktop browser by hand to stand in for the render pass.
+Follow the [rule catalog](rule-catalog.md), section "Hosts with no browser". Do not drive a desktop browser by hand to replace the render pass.
 
 ## 2. Verification budget
 

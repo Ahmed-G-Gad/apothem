@@ -30,7 +30,7 @@ from apothem.lib import python_resolver as pr
 
 
 class _FakeCompleted:
-    """Stand-in for ``subprocess.CompletedProcess`` (returncode + stdout only)."""
+    """Stub for ``subprocess.CompletedProcess`` (returncode + stdout only)."""
 
     def __init__(self, returncode: int, stdout: str = "") -> None:
         self.returncode = returncode

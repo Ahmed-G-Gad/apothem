@@ -37,7 +37,7 @@ Give one per pair per claim.
 
 One row per paper, one column per item.
 
-| Paper (key) | Basis | Question or task | Data | Metric | Protocol | Headline result as printed | Variation reported |
+| Paper (key) | Basis | Question or task | Data | Metric | Protocol | Main result as printed | Variation reported |
 |-------------|-------|------------------|------|--------|----------|----------------------------|--------------------|
 
 Below the table, list where results agree, where they differ, and for each difference the axis that most plausibly explains it, or `unexplained`.

@@ -158,9 +158,9 @@ def test_entry_point_shim_smoke_covers_both_runners() -> None:
     )
     assert posix, "shim smoke must run on a POSIX runner"
     assert windows, "shim smoke must run on a Windows runner"
-    # POSIX leg resolves the shim and runs the engine through it.
+    # POSIX job resolves the shim and runs the engine through it.
     assert "command -v apothem" in posix
     assert "apothem harnesses list" in posix
-    # Windows leg resolves the shim and runs the engine through it.
+    # Windows job resolves the shim and runs the engine through it.
     assert "Get-Command apothem" in windows
     assert "apothem harnesses list" in windows

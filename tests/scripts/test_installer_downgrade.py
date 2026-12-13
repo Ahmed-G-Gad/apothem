@@ -2,7 +2,7 @@
 
 """The installers and updaters refuse to move to an older release.
 
-install.sh, update.sh and their PowerShell twins read the version from the
+install.sh, update.sh and their PowerShell counterparts read the version from the
 ``pyproject.toml`` of the Apothem tree in APOTHEM_HOME. When the release tag
 they are about to install is older, they stop before anything is fetched,
 unless the user passes ``--allow-downgrade`` (``-AllowDowngrade``) or sets
@@ -178,7 +178,7 @@ def test_sh_compares_parts_too_large_for_a_number(
     tmp_path: Path, sh_name: str, have: str, ref: str, refused: bool
 ) -> None:
     # awk reads a number as a double, which cannot tell these parts apart;
-    # the parts are compared as digit strings, as the PowerShell twin does.
+    # the parts are compared as digit strings, as the PowerShell counterpart does.
     home = _manifest(tmp_path / "home", _apothem(have))
     result = _run_sh(sh_name, home, ref, "0")
     if refused:
@@ -394,7 +394,7 @@ def test_update_sh_takes_the_flag_and_ignores_other_arguments(
 def test_update_ps1_takes_the_switch_and_warns_on_other_arguments(
     tmp_path: Path, args: list[str], allowed: str, warned: list[str]
 ) -> None:
-    # The PowerShell twin of the update.sh test above: the script is run with
+    # The PowerShell counterpart of the update.sh test above: the script is run with
     # -File, as update.bat runs it, so the param block binds the switch and
     # leaves every other argument in $args.
     script = SCRIPTS["update.ps1"]

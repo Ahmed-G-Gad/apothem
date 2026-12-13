@@ -12,7 +12,7 @@ payload on stdin: a ``Write`` of ``app.py`` for ``PreToolUse:Write``, an
 ``PreToolUse:AskUserQuestion``, and so on. That is the full path a harness
 takes on a real event: the bootstrap stub, interpreter discovery, the
 dispatcher, the handler, and the message emission. ``PowerShell`` entries are
-the Windows twins of the bash entries and are not run.
+the Windows counterparts of the bash entries and are not run.
 
 Each run uses a fresh session id, a scratch ``HOME``, ``TMPDIR`` and project
 directory, so per-session state (the Stop gate, the compaction tracker) starts

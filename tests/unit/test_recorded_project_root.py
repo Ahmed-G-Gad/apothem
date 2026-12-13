@@ -418,7 +418,7 @@ def test_the_install_whose_files_are_in_the_folder_wins(tmp_path: Path) -> None:
     # taken, though the other is newer; when both have their files there,
     # the newest wins. Two real installs of one release write the same
     # names and cannot be told apart this way, so these records, with one
-    # file each, stand in for installs from two releases.
+    # file each, represent installs from two releases.
     folder = tmp_path / "Y"
     (folder / ".cursor").mkdir(parents=True)
     (folder / ".cursor" / "b.md").write_text("b", encoding="utf-8")

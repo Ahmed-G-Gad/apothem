@@ -757,15 +757,13 @@ jobs:
       - name: Check CHANGELOG link definitions
         # Every "## [x.y.z]" heading needs a link definition naming tag vx.y.z,
         # and [Unreleased] must compare from the latest heading. Both are kept
-        # by hand: after 1.1.0 the [1.1.0] link was never added and
-        # [Unreleased] still compared from v1.0.2, so the docs site rendered a
-        # literal "[1.1.0]" and readers diffed the wrong range.
+        # by hand; a missing definition renders as literal "[x.y.z]" text on
+        # the docs site, and a stale [Unreleased] base diffs the wrong range.
         run: python scripts/dev/check_changelog_links.py
       - name: Check the plugin version changed with the plugin
         # A pinned plugin version keeps every Claude Code user on the cached
-        # copy until the string changes. After v1.1.0 the package moved to
-        # plugins/claude-code under the same 1.1.0, so earlier installs never
-        # updated. This fails when the marketplace plugin differs from the last
+        # copy until the string changes, so the version must change whenever
+        # the plugin does. This fails when the marketplace plugin differs from the last
         # release tag while its version is unchanged; the full-history checkout
         # above supplies the tags, and with no tag it skips and says so.
         # Between releases the plugin always differs from the last tag, so pull

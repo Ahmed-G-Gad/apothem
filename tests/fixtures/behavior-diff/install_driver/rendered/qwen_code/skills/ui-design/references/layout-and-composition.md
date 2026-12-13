@@ -51,7 +51,7 @@ Each section is two nested elements.
 
 ## Spacing
 
-### The ladder
+### The spacing scale
 
 The tiers below are `pol-01`. Raw lengths outside the scale fall under `tok-01`.
 
@@ -82,7 +82,7 @@ When a page feels empty, enlarge the heading or the visual, or give the section 
 
 - A heading sits nearer to what it introduces than to what precedes it (`pol-01`). Aim for twice as much space above as below.
 - Flag an `h2` to `h4` whose top space is under 0.75 times its bottom space and short by 12 px or more (`pol-01`). Headings inside boxes under 200 px tall are exempt.
-- **Minimum inset.** Text inside a filled or side-bordered box larger than 100 x 30 px keeps at least `clamp(var(--space-3), 0.5em, var(--space-6))` from the sides and `clamp(var(--space-2), 0.3em, var(--space-4))` from the top and bottom. Chips, callouts, and bands take this minimum. Cards and wells take the card padding in "The ladder", which meets or exceeds it. Both clamps are token-derived forms under `tok-01`.
+- **Minimum inset.** Text inside a filled or side-bordered box larger than 100 x 30 px keeps at least `clamp(var(--space-3), 0.5em, var(--space-6))` from the sides and `clamp(var(--space-2), 0.3em, var(--space-4))` from the top and bottom. Chips, callouts, and bands take this minimum. Cards and wells take the card padding in "The spacing scale", which meets or exceeds it. Both clamps are token-derived forms under `tok-01`.
 - On a phone, the `gutter` token sets the inset of running text from the screen edge.
 - Icons, opening quotes, and large type align optically at edges, not by their boxes (`pol-06`).
 
@@ -144,9 +144,9 @@ At most two adjacent sections share a skeleton, such as "heading group, then one
 - Under 360 px is for bands only: an action strip, a logo strip, or one statement. The number of bands a page carries is set in [page anatomy](page-anatomy.md), section 7.
 - The footer and a colophon are exempt from these section-height rules. The footer follows [copy and honesty](copy-and-honesty.md), section 11.
 
-### Containment ladder
+### Containment steps
 
-Divide content by climbing this ladder, and vary the step from join to join:
+Divide content by moving through these steps, and vary the step from join to join:
 
 1. Open space.
 2. A 1 px rule.

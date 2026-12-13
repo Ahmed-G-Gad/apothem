@@ -846,7 +846,7 @@ def test_the_lock_is_held_for_the_run_and_released_after_it(
 
 
 def test_the_uninstaller_holds_the_lock_and_releases_it(tmp_path: Path) -> None:
-    """The uninstaller holds the lock while the engine runs (a stand-in that
+    """The uninstaller holds the lock while the engine runs (a stub that
     looks) and lets it go when it ends."""
     record = tmp_path / "lock-state"
     source = tmp_path / "source"
@@ -1266,7 +1266,7 @@ def test_a_clone_git_cannot_read_is_named(tmp_path: Path, script: str) -> None:
 _PWSH_IS_7 = _PWSH is not None and Path(_PWSH).stem.lower() == "pwsh"
 
 
-# Invoke-WebRequest stand-ins: each writes the file and returns a response
+# Invoke-WebRequest stubs: each writes the file and returns a response
 # whose final address is $env:T_FINAL, laid out as Windows PowerShell 5.1
 # (BaseResponse.ResponseUri) or PowerShell 7 (BaseResponse.RequestMessage
 # .RequestUri) gives it.
@@ -1303,7 +1303,7 @@ def test_a_download_redirected_off_https_fails(
     https:// address that ended at another scheme fails and leaves no file;
     an http:// base (a local mirror) is used as given, as install.sh's curl
     --proto-redir =https allows. Windows PowerShell 5.1 follows an https://
-    download's redirects one hop at a time instead, which these stand-ins
+    download's redirects one hop at a time instead, which these stubs
     do not answer; test_windows_powershell_checks_every_redirect
     covers that."""
     if asked.startswith("https://") and not _PWSH_IS_7:
@@ -1999,7 +1999,7 @@ def test_a_run_in_the_callers_session_puts_its_git_variables_back(
 
 # D8: Windows PowerShell 5.1 follows each redirect by hand -------------------------
 
-# An Invoke-WebRequest stand-in for Windows PowerShell 5.1 with
+# An Invoke-WebRequest stub for Windows PowerShell 5.1 with
 # -MaximumRedirection 0: it logs each address asked for and answers from
 # $env:T_MAP (address -> Location; an empty Location is the file itself).
 _IWR_HOPS = (
@@ -2209,7 +2209,7 @@ def test_a_lock_folder_made_while_the_lock_is_opened_is_named_as_held(
     """A Git Bash run can make its lock folder between the look for one and
     the open of the lock file. The open then fails as it does on a folder,
     and the run says another run holds the lock, not that it cannot write
-    beside APOTHEM_HOME. Here the first look finds nothing (a stand-in
+    beside APOTHEM_HOME. Here the first look finds nothing (a stub
     Get-Item), and the folder is already there for the open."""
     home = tmp_path / "apothem-home"
     lock = tmp_path / "apothem-home.lock"
@@ -2248,7 +2248,7 @@ def test_powershell_7s_own_redirect_refusal_says_what_happened(tmp_path: Path) -
     """PowerShell 7 refuses a redirect from https to http itself, with the
     error InsecureRedirection, whose message ("Operation is not valid due to
     the current state of the object.") says nothing of it. Save-Download
-    says what happened and why it stops, and leaves no file. A stand-in Invoke-WebRequest raises that error here."""
+    says what happened and why it stops, and leaves no file. A stub Invoke-WebRequest raises that error here."""
     out = tmp_path / "download.bin"
     body = (
         "function Invoke-WebRequest { [CmdletBinding()] param([switch]$UseBasicParsing, "

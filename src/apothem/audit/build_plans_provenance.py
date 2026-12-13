@@ -16,8 +16,8 @@ that follows.
 How destinations resolve. A suite's destination is decided once at the
 suite level using two complementary signals: the suite name's prefix
 (``claude-*`` and ``agent-home-*`` describe the user-config ecosystem
-itself; ``dc-kit-mini-*`` describes the dc-kit-mini project; ``dc-kit-
-ieee`` describes the dc-kit IEEE-deliverable work hosted in the dc-kit
+itself; a project prefix such as ``example-kit-mini-*`` names that
+project, and ``example-kit-ieee`` names work hosted in the example-kit
 repository), and aggregate body signals across the suite's files
 (repository URLs, absolute paths, ecosystem-class path mentions). The
 suite-name heuristic is authoritative when it fires; body signals
@@ -107,7 +107,7 @@ from apothem.audit.plans_provenance_render import (
 )
 
 # ---------------------------------------------------------------------------
-# The confidence ladder, destination text, plan extensions, suite-name
+# The confidence levels, destination text, plan extensions, suite-name
 # hints, and ecosystem-self marker live in
 # ``plans_provenance_vocabulary`` — the terms downstream consumers read.
 # The detection regexes stay below: private machinery, not contract.
@@ -261,8 +261,8 @@ def _resolve_suite(
 ) -> SuiteVerdict:
     """Compute the suite-level destination + confidence.
 
-    A ladder of nine rungs, tried in order, and the order carries the
-    design: the earlier a rung sits, the stronger the evidence it reads.
+    Nine steps, tried in order, and the order carries the design: the
+    earlier a step sits, the stronger the evidence it reads.
     The recursive-self suite comes first because moving it would amputate
     the migration's own working tree, and no later signal may override
     that. Suite-name prefixes come next, because a name is an authoring
@@ -272,7 +272,7 @@ def _resolve_suite(
     The floor is an explicit ``<unmappable>`` verdict rather than a guess,
     so an undecidable suite reaches the operator as a question.
 
-    Each rung decides just two things — where the suite goes and how much
+    Each step decides just two things — where the suite goes and how much
     that answer is trusted — and appends its reasoning to the shared
     rationale, which travels with the verdict so the record shows its
     work.
@@ -280,12 +280,12 @@ def _resolve_suite(
     rationale: list[str] = []
 
     def verdict(destination: str, confidence: str) -> SuiteVerdict:
-        """Build a verdict from the two fields a rung actually decides.
+        """Build a verdict from the two fields a step actually decides.
 
         Everything else is invariant for this call: the suite identity, the
-        aggregates it was handed, and the rationale list the rungs append to.
-        Closing over them keeps each rung down to its decision, and removes
-        the way a rung could drift from its siblings by restating one of the
+        aggregates it was handed, and the rationale list the steps append to.
+        Closing over them keeps each step down to its decision, and removes
+        the way a step could drift from its siblings by restating one of the
         shared fields differently.
         """
         return SuiteVerdict(
@@ -323,8 +323,8 @@ def _resolve_suite(
     if hint is not None:
         # Resolve the named project against the known-projects list.
         # Exact-name match wins over substring containment so a hint
-        # of ``dc-kit-mini`` does not collapse onto a known-project
-        # entry named ``dc-kit`` via substring overlap.
+        # of ``example-kit-mini`` does not collapse onto a known-project
+        # entry named ``example-kit`` via substring overlap.
         exact = next(
             (p for p in known_projects if p["name"].lower() == hint.lower()),
             None,
@@ -409,8 +409,8 @@ def _derive_known_projects(
     project name is the segment immediately following the root).
 
     The auto-derivation deliberately discards nested paths under a
-    project root: a body reference to ``/Users/<name>/Projects/dc-kit-
-    mini/docs/index.md`` contributes one entry for ``dc-kit-mini`` and
+    project root: a body reference to ``/Users/<name>/Projects/example-kit-
+    mini/docs/index.md`` contributes one entry for ``example-kit-mini`` and
     suppresses every deeper segment, because nested files are not
     themselves projects and would confuse the suite-name match step.
     """

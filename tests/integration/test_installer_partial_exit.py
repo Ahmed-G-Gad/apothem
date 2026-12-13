@@ -15,7 +15,7 @@ piped PowerShell run (``irm ... | iex``) has no script file, and ``exit``
 there would close the session it runs in, so it leaves ``$LASTEXITCODE`` at 2
 and the session open. Any other non-zero code stops the script as before.
 
-Each test runs the real script against a stand-in engine: a checkout named by
+Each test runs the real script against a fake engine: a checkout named by
 ``APOTHEM_SOURCE`` whose ``apothem/__main__.py`` records its arguments and,
 for ``install`` and ``update``, exits with the code in
 ``APOTHEM_TEST_ENGINE_EXIT``; ``verify`` exits 0. The sh scripts run under
@@ -51,7 +51,7 @@ PARTIAL_WARNING = (
     f"name, then run 'apothem update --harness {HARNESS}' again."
 )
 
-#: The stand-in engine. ``print`` ends each record with a newline.
+#: The fake engine. ``print`` ends each record with a newline.
 STAND_IN_ENGINE = """\
 # SPDX-License-Identifier: MIT
 import json
@@ -92,8 +92,8 @@ def _write(path: Path, text: str) -> None:
 
 
 def _stand_in_checkout(root: Path) -> Path:
-    """A source tree whose engine is the stand-in, for ``APOTHEM_SOURCE``."""
-    _write(root / "pyproject.toml", '[project]\nname = "stand-in"\n')
+    """A source tree whose engine is the stub, for ``APOTHEM_SOURCE``."""
+    _write(root / "pyproject.toml", '[project]\nname = "fake-engine"\n')
     _write(root / "src" / "apothem" / "__init__.py", "")
     _write(root / "src" / "apothem" / "__main__.py", STAND_IN_ENGINE)
     return root
@@ -107,7 +107,7 @@ def _profile(tmp_path: Path) -> Path:
 
 def _test_env(tmp_path: Path, engine_exit: int) -> dict[str, str]:
     """The host environment without Apothem or Python settings, plus the
-    stand-in engine's record file and exit code."""
+    fake engine's record file and exit code."""
     env = {
         key: value
         for key, value in os.environ.items()
@@ -171,7 +171,7 @@ def _sh_path(path: Path) -> str:
 def _run_sh(
     tmp_path: Path, script: str, *args: str, engine_exit: int
 ) -> subprocess.CompletedProcess[str]:
-    """Run SCRIPT from scripts/installer with ARGS against the stand-in engine.
+    """Run SCRIPT from scripts/installer with ARGS against the fake engine.
 
     A driver program exports the script's folders (under TMP_PATH) in the
     form the shell reads, puts the test's Python first on PATH as
@@ -299,7 +299,7 @@ def test_update_sh_still_stops_on_a_failed_engine_run(
 
 def _ps_env(tmp_path: Path, engine_exit: int) -> dict[str, str]:
     """The PowerShell scripts' environment: an isolated home and temp folder,
-    the stand-in source, the shim folder and an existing profile."""
+    the fake source, the shim folder and an existing profile."""
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     temp = tmp_path / "temp"

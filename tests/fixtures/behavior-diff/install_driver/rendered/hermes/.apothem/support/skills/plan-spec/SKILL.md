@@ -59,7 +59,7 @@ REFUSE any task whose scope exceeds this command's mission — Forge mode produc
 
 ### Output Surface
 
-Forge mode emits to `{suite}/_spec/spec.md` (the promoted spec), `{suite}/_inputs/forge.md` (pre-promotion draft, deleted at G4), `{suite}/_inputs/extract-chunk-*.md` (extraction lineage), and `{suite}/_inputs/handoff-manifest.yml` (the G5 Manifest) per the suite-locality invariant at `rules/context-management.md` §2.6.1. `--quick` mode emits to `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`. NEVER write to a global plans directory under any harness config root (e.g., `~/.claude/.plans/` on the claude_code harness) from a downstream-project context, and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees). `--quick` refuses any path resolving under a harness config root or sibling global location; refusal is explicit per §Mode `--quick` Behavior step 2.
+Forge mode emits to `{suite}/_spec/spec.md` (the promoted spec), `{suite}/_inputs/forge.md` (pre-promotion draft, deleted at G4), `{suite}/_inputs/extract-chunk-*.md` (extraction record), and `{suite}/_inputs/handoff-manifest.yml` (the G5 Manifest) per the suite-locality invariant at `rules/context-management.md` §2.6.1. `--quick` mode emits to `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`. NEVER write to a global plans directory under any harness config root (e.g., `~/.claude/.plans/` on the claude_code harness) from a downstream-project context, and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees). `--quick` refuses any path resolving under a harness config root or sibling global location; refusal is explicit per §Mode `--quick` Behavior step 2.
 
 ### File-Authoring Contract
 
@@ -124,7 +124,7 @@ When uncertain about identity / scope / preference / security / naming / infrast
 
 ### Phase 1 — Discovery & Extraction (Pre-G1)
 
-Read the prose source in full. For MASSIVE prose (>50K tokens), chunk via parallel `Explore` agents (one chunk per agent, ≤10K tokens each) and persist each extraction at `{suite}/_inputs/extract-chunk-{A,B,...}.md`. Capture extraction lineage explicitly — every chunk file is an authoritative signal-lineage anchor referenced at Phase 6's Question-Resolution Audit.
+Read the prose source in full. For MASSIVE prose (>50K tokens), chunk via parallel `Explore` agents (one chunk per agent, ≤10K tokens each) and persist each extraction at `{suite}/_inputs/extract-chunk-{A,B,...}.md`. Capture the extraction record explicitly — every chunk file is an authoritative signal-source anchor referenced at Phase 6's Question-Resolution Audit.
 
 **Establish the suite folder.** Per `rules/context-management.md` §2.6.1, every `_inputs/` and `_spec/` directory is a direct child of a plan-suite folder. Two sub-cases:
 
@@ -240,7 +240,7 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 | -------- | ---- | ------- |
 | Spec | `{suite}/_spec/spec.md` | The promoted spec ready for `/plan-generate`. Carries five appendices inline. |
 | Forge scratch | `{suite}/_inputs/forge.md` | Pre-promotion draft (deleted at G4 after promotion per the forge → spec lifecycle in `rules/context-management.md` §2.6.1). |
-| Extraction lineage | `{suite}/_inputs/extract-chunk-*.md` | Per-chunk extraction files for MASSIVE prose; preserved as authoritative signal-lineage anchors. |
+| Extraction record | `{suite}/_inputs/extract-chunk-*.md` | Per-chunk extraction files for MASSIVE prose; preserved as authoritative signal-source anchors. |
 | Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Emitted unconditionally at G5 with `p0-unresolved: 0` and `p1-unresolved: 0` attestations. |
 
 **Five appendices inline** in `{suite}/_spec/spec.md`: Consideration Log (A) · Potency Map (B) · Preservation Audit (C) · Expertise-Gap Log (D) · Question-Resolution Audit (E). Appendices are proportionate — enough evidence to verify preservation and downstream generation, never repeated full-source transcripts or duplicate review reports.
@@ -335,8 +335,8 @@ This command's restatement of the fifteen mandates (M1–M15, `rules/pre-emissio
 - **§I.0.j Bidirectional binding** — every cross-reference carries the five-direction stamping.
 - **§I.0.k Agile** — this command is a single-sprint operation with the G5 Handoff Manifest as the Sprint Review artifact.
 - **§I.0.l Phase reporting** — the spec.md IS the rollup; the Handoff Manifest IS the per-phase report.
-- **§I.0.m Code-craft** — N/A on a prose-class command; the operational disciplines stand in.
-- **§I.0.n Systemicity** — no orphan; this command is reciprocally bound to `/plan-generate` (downstream consumer) and to the prose source (upstream lineage).
+- **§I.0.m Code-craft** — N/A on a prose-class command; the operational disciplines apply instead.
+- **§I.0.n Systemicity** — no orphan; this command is reciprocally bound to `/plan-generate` (downstream consumer) and to the prose source (upstream source).
 - **§I.0.o Production-readiness** — N/A on a `commands/` artifact; production-readiness applies to the suite the command produces.
 
 ---

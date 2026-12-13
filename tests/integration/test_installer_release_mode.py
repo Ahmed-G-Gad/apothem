@@ -1856,7 +1856,7 @@ def test_replacing_a_clone_never_runs_git_inside_a_nested_repository(
 
 # --- the warning when others can write to APOTHEM_HOME ------------------------
 
-# A stand-in engine and example profile, so a run gets past the engine call
+# A fake engine and example profile, so a run gets past the engine call
 # and ends with exit 0.
 ENGINE_STAND_IN: dict[str, bytes] = {
     "src/apothem/__main__.py": b"",

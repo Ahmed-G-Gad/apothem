@@ -489,7 +489,7 @@ def test_tracked_link_to_a_device_is_not_read(tmp_path: Path) -> None:
 def _timing_out_run(
     *args: object, **kwargs: object
 ) -> subprocess.CompletedProcess[str]:
-    """Stand in for ``_bounded_run.run_bounded``, which starts every git the
+    """Stub for ``_bounded_run.run_bounded``, which starts every git the
     checks run: each call runs past its timeout."""
     timeout = kwargs.get("timeout")
     raise subprocess.TimeoutExpired(
@@ -541,7 +541,7 @@ def test_corpus_listing_timeout_does_not_pass(
 def _failing_run(
     argv: list[str], *, timeout: float | None, **_kwargs: object
 ) -> subprocess.CompletedProcess[str]:
-    """Stand in for ``_bounded_run.run_bounded``: git exits 128 and prints
+    """Stub for ``_bounded_run.run_bounded``: git exits 128 and prints
     text that must stay out of every report."""
     return subprocess.CompletedProcess(argv, 128, "", "fatal: /outside/secret")
 
@@ -549,7 +549,7 @@ def _failing_run(
 def _git_that_does_not_start(
     argv: list[str], *, timeout: float | None, **_kwargs: object
 ) -> subprocess.CompletedProcess[str]:
-    """Stand in for ``_bounded_run.run_bounded``: git cannot be started."""
+    """Stub for ``_bounded_run.run_bounded``: git cannot be started."""
     raise FileNotFoundError(2, "No such file or directory", argv[0])
 
 

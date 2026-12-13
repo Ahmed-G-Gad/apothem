@@ -30,7 +30,7 @@ from apothem.lib import python_resolver
 
 
 class FakeGetShortPathNameW:
-    """Stand-in for kernel32's ``GetShortPathNameW``, honouring its two-call contract.
+    """Stub for kernel32's ``GetShortPathNameW``, honouring its two-call contract.
 
     ``names`` maps a long path to its short form. A path missing from the map has
     no short name, so the call returns the long path unchanged, as Windows does

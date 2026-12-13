@@ -2,7 +2,7 @@
 title: "合规闸门"
 description: "Apothem 合规闸门——每个发布的工件都必须通过的十五道预发布闸门关卡（M1-M15）中的机械部分。"
 machineTranslated: true
-sourceHash: "4952192b867ca027"
+sourceHash: "828b0fa782853525"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -28,7 +28,7 @@ sourceHash: "4952192b867ca027"
 
 闸门只运行可由机器检查的校验器。推理判断类关卡所要求的推理判断，以及每个机械 + 推理判断类关卡中的推理判断部分，都在评审中评估。
 
-## 严重级别阶梯
+## 严重级别
 
 闸门没有关键、重要或建议性的分级，也没有两项发现的阈值。不带 `--strict`（或 `APOTHEM_CONFORMITY_STRICT=1`）时，闸门只报告发现项，并以 `0` 退出。带 `--strict` 时，单文件或钩子检查在任一匹配器失败时以 `2` 退出；语料库运行（`--all` 或 `--all-perwrite`）在某个阻断性校验器或匹配器失败时以 `2` 退出；建议性发现项只报告。一次 `--all-perwrite` 运行如果没有读取任何文件、遇到了一个离开项目的索引条目，或遇到了一个它无法读取的文件或一个超出其大小上限的文本文件，就会报告 `passed: false`；当无法读取已跟踪文件的列表时（例如在 git 工作树之外的文件夹中），还会带有一个 `check_error`，因此带 `--strict` 时它同样以 `2` 退出。已安装的 Write/Edit 钩子不传递 `--strict`，因此它只报告发现项，写入会继续进行，除非其环境中设置了 `APOTHEM_CONFORMITY_STRICT=1`。
 

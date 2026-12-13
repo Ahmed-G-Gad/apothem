@@ -72,10 +72,10 @@ _ADVISORY_MODULES = _advisory_modules()
 
 
 class _FailingResult:
-    """Minimal stand-in whose ``to_json`` mimics a failing advisory verdict.
+    """Minimal stub whose ``to_json`` mimics a failing advisory verdict.
 
     ``_main`` on an advisory validator only consumes ``result.to_json()``; the
-    verdict must travel in the JSON, never the exit code. This stand-in carries a
+    verdict must travel in the JSON, never the exit code. This stub carries a
     ``passed: false`` advisory payload with a non-empty ``findings`` list so the
     test proves the exit-0 contract holds *with findings present*, not just on a
     clean run.

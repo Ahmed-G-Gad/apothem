@@ -6,7 +6,7 @@
 The matcher validates frontmatter VALUES against the per-class JSON Schema's
 ``enum`` / ``pattern`` constraints — the gap the sibling ``frontmatter_grep``
 (keys only) and the doc-example test (example keys only) leave open. The
-headline scenario is the documented drift: an agent shipping
+key scenario is the documented drift: an agent shipping
 ``permissionMode: "ask"`` when ``ask`` is not in the schema enum.
 
 These tests exercise the branch logic against the real shipped schemas, the

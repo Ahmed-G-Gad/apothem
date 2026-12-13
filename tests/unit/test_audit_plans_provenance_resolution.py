@@ -3,17 +3,15 @@
 """Characterization coverage for the provenance resolution core.
 
 ``_resolve_suite`` decides, once per suite, where every file in that suite is
-headed and how much the tool trusts the answer. It is a nine-rung ladder — the
+headed and how much the tool trusts the answer. It tries nine steps in order — the
 recursive-self suite, the ecosystem-prefix hint, an exact known-project match,
 a substring one, an unratified hint, an eco-density majority, a URL match, an
 unmatched URL, an absolute-path match, and finally the unmappable floor — and
-each rung returns a different destination/confidence pair.
+each step returns a different destination/confidence pair.
 
-Before these tests the whole ladder was dark: not one rung executed under the
-suite. That matters more here than in most modules, because the rungs are
-*ordered* — the behavior worth pinning is not what each rung returns on its
-own but which rung wins when several could fire. Each test below therefore
-sets up a case where a lower rung would also match, and asserts the higher one
+The steps are *ordered*, so the behavior worth pinning is not what each step
+returns on its own but which step wins when several could fire. Each test
+below therefore sets up a case where a lower step would also match, and asserts the higher one
 takes it.
 
 These are characterization tests: they pin current behavior, not a
@@ -46,8 +44,11 @@ from apothem.audit.plans_provenance_vocabulary import (
 )
 
 KNOWN = [
-    {"name": "dc-kit-mini", "ref": "https://example.invalid/owner/dc-kit-mini"},
-    {"name": "dc-kit", "ref": "https://example.invalid/owner/dc-kit"},
+    {
+        "name": "example-kit-mini",
+        "ref": "https://example.invalid/owner/example-kit-mini",
+    },
+    {"name": "example-kit", "ref": "https://example.invalid/owner/example-kit"},
 ]
 
 
@@ -60,7 +61,7 @@ def resolve(
 ) -> SuiteVerdict:
     """Call ``_resolve_suite`` with everything but the case under test held flat.
 
-    The ladder takes six positional arguments and every test varies one or two
+    The resolver takes six positional arguments and every test varies one or two
     of them; naming the defaults once keeps each test's setup down to the
     signal it is actually exercising.
     """
@@ -129,7 +130,7 @@ def test_scan_signals_counts_ecosystem_hits_without_deduplicating() -> None:
 
 def test_suite_name_hint_maps_a_known_prefix_to_its_project() -> None:
     """The prefix table resolves a suite name to its destination marker."""
-    assert _suite_name_hint("dc-kit-mini-hardening") == "dc-kit-mini"
+    assert _suite_name_hint("example-kit-mini-hardening") == "example-kit-mini"
 
 
 def test_suite_name_hint_maps_ecosystem_prefixes_to_the_self_marker() -> None:
@@ -177,19 +178,19 @@ def test_aggregate_suite_of_no_files_is_zero_density_not_a_crash() -> None:
     assert _aggregate_suite("s", []) == ([], [], 0.0)
 
 
-# --- resolution ladder, in precedence order ---------------------------------
+# --- resolution steps, in precedence order ----------------------------------
 
 
 def test_recursive_self_suite_outranks_every_other_signal() -> None:
     """The suite running the migration stays put no matter what it contains.
 
     Handed a URL that matches a known project — which would otherwise resolve
-    high-confidence to that project — the recursive-self rung still wins.
+    high-confidence to that project — the recursive-self step still wins.
     Moving this suite would amputate the migration's own working tree.
     """
     verdict = resolve(
         suite=RECURSIVE_SELF_SUITE,
-        urls=["https://example.invalid/owner/dc-kit"],
+        urls=["https://example.invalid/owner/example-kit"],
         density=1.0,
     )
 
@@ -211,14 +212,14 @@ def test_ecosystem_prefix_resolves_high_even_with_zero_eco_density() -> None:
 
 
 def test_an_exact_known_project_match_beats_a_substring_one() -> None:
-    """``dc-kit-mini`` must not collapse onto ``dc-kit`` by containment.
+    """``example-kit-mini`` must not collapse onto ``example-kit`` by containment.
 
     Both registry entries match the hint by substring; only the exact-name
-    rung distinguishes them, and it is the reason that rung exists.
+    step distinguishes them, and it is the reason that step exists.
     """
-    verdict = resolve(suite="dc-kit-mini-hardening")
+    verdict = resolve(suite="example-kit-mini-hardening")
 
-    assert verdict.destination == "dc-kit-mini"
+    assert verdict.destination == "example-kit-mini"
     assert verdict.confidence == CONFIDENCE_HIGH
     assert "(exact match)" in " ".join(verdict.rationale)
 
@@ -226,18 +227,18 @@ def test_an_exact_known_project_match_beats_a_substring_one() -> None:
 def test_a_substring_match_resolves_high_when_no_exact_entry_exists() -> None:
     """Without the exact entry, the shorter project name does swallow the hint.
 
-    This is the collapse the rung above prevents, shown happening: the hint is
-    ``dc-kit-mini`` and the only registered project is ``dc-kit``, whose name
+    This is the collapse the step above prevents, shown happening: the hint is
+    ``example-kit-mini`` and the only registered project is ``example-kit``, whose name
     is contained in the hint, so it matches. Note the direction — containment
     runs project-name-inside-hint, so a *shorter* registered name captures a
     longer hint and never the reverse.
     """
     verdict = resolve(
-        suite="dc-kit-mini-hardening",
-        known=[{"name": "dc-kit", "ref": ""}],
+        suite="example-kit-mini-hardening",
+        known=[{"name": "example-kit", "ref": ""}],
     )
 
-    assert verdict.destination == "dc-kit"
+    assert verdict.destination == "example-kit"
     assert verdict.confidence == CONFIDENCE_HIGH
     assert "(substring match)" in " ".join(verdict.rationale)
 
@@ -248,9 +249,9 @@ def test_an_unratified_hint_resolves_medium_to_the_hint_itself() -> None:
     The destination is the hint text rather than a ratified project name,
     which is precisely what the medium tier is signalling to the operator.
     """
-    verdict = resolve(suite="dc-kit-mini-hardening", known=[])
+    verdict = resolve(suite="example-kit-mini-hardening", known=[])
 
-    assert verdict.destination == "dc-kit-mini"
+    assert verdict.destination == "example-kit-mini"
     assert verdict.confidence == CONFIDENCE_MEDIUM
 
 
@@ -269,9 +270,9 @@ def test_eco_density_just_below_the_threshold_does_not_decide() -> None:
 
 def test_a_url_matching_a_known_project_resolves_high() -> None:
     """A body URL naming a registered project is a high-confidence route."""
-    verdict = resolve(urls=["https://example.invalid/owner/dc-kit"])
+    verdict = resolve(urls=["https://example.invalid/owner/example-kit"])
 
-    assert verdict.destination == "dc-kit"
+    assert verdict.destination == "example-kit"
     assert verdict.confidence == CONFIDENCE_HIGH
 
 
@@ -289,9 +290,9 @@ def test_an_unmatched_url_becomes_the_destination_at_medium() -> None:
 
 def test_an_absolute_path_match_resolves_medium_below_urls() -> None:
     """A path mention is weaker evidence than a URL, and ranks below it."""
-    verdict = resolve(paths=["/home/dev/dc-kit/notes.md"])
+    verdict = resolve(paths=["/home/dev/example-kit/notes.md"])
 
-    assert verdict.destination == "dc-kit"
+    assert verdict.destination == "example-kit"
     assert verdict.confidence == CONFIDENCE_MEDIUM
 
 

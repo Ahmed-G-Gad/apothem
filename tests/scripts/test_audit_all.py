@@ -26,7 +26,7 @@ import audit_all as aa  # noqa: E402
 
 
 class _FakeProc:
-    """Stand-in for a completed subprocess, carrying only a return code.
+    """Stub for a completed subprocess, carrying only a return code.
 
     The runner reads nothing but ``returncode`` from the process object, so the
     double deliberately implements only that — a fuller fake would imply the

@@ -78,7 +78,7 @@ Choosing among openly licensed photos:
 
 Imagine the page with the image deleted. When the visitor would learn nothing less, the image is undersized or idle. Make it larger, swap it, or drop it. Generic establishing shots are a finding (`img-00.1`): a night skyline, a laptop on a desk, an office front.
 
-### Pictures never stand in for facts or people
+### Pictures never replace facts or people
 
 Numbers, names, and claims are set in type. A stranger's photo MUST NOT pose as a customer, a colleague, or a testimonial (`cpy-02`, [copy and honesty](copy-and-honesty.md)).
 
@@ -149,7 +149,7 @@ A photo is large or absent: at least 6 of 12 columns and 440px tall, or full-ble
 
 ### Fact captions
 
-A caption states one fact from the brief, set as a label next to or under the image. Examples: a plate's price, a room's opening hours, a date, a place. Credits never go in a caption. A stand-in image is never captioned as the user's own people, premises, or goods.
+A caption states one fact from the brief, set as a label next to or under the image. Examples: a plate's price, a room's opening hours, a date, a place. Credits never go in a caption. A substitute image is never captioned as the user's own people, premises, or goods.
 
 ### One photo treatment per theme
 
@@ -193,7 +193,7 @@ Credit every openly licensed photo in one footer line. The line opens with the l
 
 A picture the user will replace sits in a named position. Each position is in one of two states:
 
-- **Holding a stand-in.** The position shows something real: an archive photo, a product capture, or a product rebuild. It shows no placeholder wording, ratio notes, or "sample" chips.
+- **Holding a substitute.** The position shows something real: an archive photo, a product capture, or a product rebuild. It shows no placeholder wording, ratio notes, or "sample" chips.
 - **Empty.** The position shows only its wash. A page carries two empty positions at most (`img-04.a`). Each one is listed in the handoff material request with its size and intended content (`img-04.b`).
 
 A section the user named but gave no material for MAY use one of those two empty positions ([copy and honesty](copy-and-honesty.md), section 13).
@@ -208,7 +208,7 @@ A section the user named but gave no material for MAY use one of those two empty
 
 Each image points at a real file.
 
-- **Swap script.** A small script maps position names to files and swaps them in without moving the layout. When a stand-in's file does not load, the script removes it, and the position is left empty.
+- **Swap script.** A small script maps position names to files and swaps them in without moving the layout. When a substitute's file does not load, the script removes it, and the position is left empty.
 - **Loading wash.** The position's `wash` fill shows while loading and in an empty position. When the direction declares `wash-2`, the fill runs from `wash` to `wash-2` ([template](design-md-template.md)).
 - **Keep flag.** Children that a swap leaves in place, such as credits or plate numbers, carry a keep flag.
 - **Layering.** Text over a photo lives in a sibling layer: the image at `var(--z-raise)`, the text at `calc(var(--z-raise) + 1)` (`tok-01`). Never inside the photo's own position.

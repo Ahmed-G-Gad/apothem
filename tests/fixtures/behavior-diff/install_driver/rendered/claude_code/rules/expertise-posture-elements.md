@@ -1,6 +1,6 @@
 ---
 name: "expertise-posture-elements"
-description: "Path-filtered companion rule carrying the seven sub-elements of expertise (full prose bodies), the four-rung calibration ladder, the disclosure marker enumeration, and the failure tells declared at the parent `expertise-posture.md` rule's anchors; demand-loaded on artifact-authoring touches."
+description: "Path-filtered companion rule carrying the seven sub-elements of expertise (full prose bodies), the four-level calibration scale, the disclosure marker enumeration, and the failure tells declared at the parent `expertise-posture.md` rule's anchors; demand-loaded on artifact-authoring touches."
 pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md"
 alwaysApply: false
 paths:
@@ -18,7 +18,7 @@ paths:
 
 ## Purpose
 
-Carry the operational depth for **M6 — Expertise Incorporation** that the parent `rules/expertise-posture.md` rule references at its sub-element, calibration-ladder, disclosure-surface, and failure-tells anchors. This companion is path-filtered: it loads when the assistant authors or modifies any artifact whose path matches the rules / commands / skills / agents / hooks / output-styles surfaces, keeping the parent's payload lean while preserving full operational fidelity at the demand-load surface. The parent rule remains the canonical home for the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the prose bodies, the calibration ladder, the disclosure marker enumeration, and the failure tells.
+Carry the operational depth for **M6 — Expertise Incorporation** that the parent `rules/expertise-posture.md` rule references at its sub-element, calibration-scale, disclosure-surface, and failure-tells anchors. This companion is path-filtered: it loads when the assistant authors or modifies any artifact whose path matches the rules / commands / skills / agents / hooks / output-styles surfaces, keeping the parent's payload lean while preserving full operational fidelity at the demand-load surface. The parent rule remains the canonical home for the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the prose bodies, the calibration scale, the disclosure marker enumeration, and the failure tells.
 
 ## Obligations
 
@@ -34,9 +34,9 @@ Every meaningful-scope artifact MUST pass through all seven sub-elements before 
 6. **Calibrate depth to task.** A typo gets a paragraph; a structural rework gets a multi-sprint plan per `rules/agile-sprints.md`. Over-engineering a trivial ask and under-engineering a structural one are both non-conformant.
 7. **Import lessons from adjacent domains.** Unix tradition, infrastructure-as-code, API versioning, supply-chain security, scientific reproducibility — every domain carries lessons that travel. Cite the source domain when importing a lesson; NEVER silently import a foreign idiom without first honoring the host's idioms per `rules/host-discovery.md`.
 
-### 2. Calibration Ladder
+### 2. Calibration Scale
 
-Depth-to-task calibration follows a four-rung ladder:
+Depth-to-task calibration follows a four-level scale:
 
 | Task class | Calibration | Apparatus |
 |---|---|---|
@@ -45,7 +45,7 @@ Depth-to-task calibration follows a four-rung ladder:
 | Meaningful-scope change (everything above the trivial threshold) | Full pre-emission gate; seven sub-elements; ledger | `rules/pre-emission-gate.md` |
 | Architectural rework / multi-sprint planning surface | Sprint apparatus; phase reporting; canonical layout | `rules/agile-sprints.md` + `rules/canonical-layout.md` |
 
-Misclassification on the ladder is itself a violation — a multi-sprint apparatus on a typo, or a meaningful-scope change shipped through the trivial path.
+Misclassification on the scale is itself a violation — a multi-sprint apparatus on a typo, or a meaningful-scope change shipped through the trivial path.
 
 ### 3. Disclosure Surface
 
@@ -64,4 +64,4 @@ A literal-execution diff that papers over an obvious adjacent bug. A "yes, I mad
 
 ## Enforcement
 
-Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/expertise-posture.md`. The parent rule carries the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the operational depth — full prose bodies, calibration ladder, disclosure marker enumeration, and failure tells.
+Path-filtered (the six glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/expertise-posture.md`. The parent rule carries the M6 standing directive, the one-line list of seven sub-elements, the Never-Silent-Override Guard summary, and the pre-conditions; this companion carries the operational depth — full prose bodies, calibration scale, disclosure marker enumeration, and failure tells.

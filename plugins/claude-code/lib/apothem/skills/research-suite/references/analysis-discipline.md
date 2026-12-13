@@ -128,7 +128,7 @@ Two principles govern how the table is used:
 - **Run a sensitivity analysis when the mechanism is doubtful or the loss differs
   across conditions.** Re-analyse under at least one departure from the primary
   assumption (a stated shift for the missing outcomes, or best-case and worst-case
-  fills) and report whether the headline direction and interval survive; a result
+  fills) and report whether the main direction and interval survive; a result
   that does not is fragile, with the departure named.
 - **Fix the handling before outcomes are compared across conditions.** A
   preregistration silent on missing data or exclusions is a Phase 1 inquiry item
@@ -184,7 +184,7 @@ Two principles govern how the table is used:
 - **The unit of judgement is the result.** A bias judgement attaches to an outcome
   in a comparison at a time point, not to the study; one study can carry low
   concern for one result and high concern for another.
-- **Judge each headline result by domain, with the instrument that fits the
+- **Judge each main result by domain, with the instrument that fits the
   design.** For a comparison with assigned units the domains are the assignment
   process, departures from the planned protocol, missing outcome data
   ([Missing Data](#missing-data)), measurement of the outcome, and the selection of

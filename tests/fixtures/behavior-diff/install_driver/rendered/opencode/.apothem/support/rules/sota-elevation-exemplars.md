@@ -45,7 +45,7 @@ Every SOTA citation names a **currently-shipping** exemplar as concrete-driver c
 
 ### 3. Upper-Bound Calibration
 
-When the operator's directive carries `MAXIMAL` (or "best possible", "world-class", "no expense spared", "ALL diversified dimensions"), the calibration ladder at `rules/expertise-posture-elements.md` §2 escalates to the **architectural-rework** rung. Every surface in §1 is inspected; no surface is skipped under time pressure. Mid-tier "production-ready" is the floor `rules/production-ready-prs.md` enforces; SOTA-elevation lifts the ceiling.
+When the operator's directive carries `MAXIMAL` (or "best possible", "world-class", "no expense spared", "ALL diversified dimensions"), the calibration scale at `rules/expertise-posture-elements.md` §2 escalates to the **architectural-rework** level. Every surface in §1 is inspected; no surface is skipped under time pressure. Mid-tier "production-ready" is the floor `rules/production-ready-prs.md` enforces; SOTA-elevation lifts the ceiling.
 
 ### 4. Filter-5 Aesthetic-Demand Binding
 

@@ -38,7 +38,7 @@ The parts keep their names; what fills them changes with the type of document.
 | Research paper | A stated result, theorem, or finding | An equation or procedure a result depends on | A small instance of the method, or one row of the paper's own table |
 | Specification or standard | A requirement and its conditions | A state machine, message exchange, or encoding rule | One exchange traced step by step, with one compliant and one non-compliant case |
 | Design document | A decision and its stated reason | A data flow or control flow the decision rests on | One scenario followed through the design |
-| White paper | An assertion with its supporting figure | A calculation behind a headline number | The calculation redone with the stated inputs |
+| White paper | An assertion with its supporting figure | A calculation behind a key number | The calculation redone with the stated inputs |
 
 For a specification, the `limits` module lists what the document says is out of
 scope, and quiz items test the exact wording of the requirement terms it defines.

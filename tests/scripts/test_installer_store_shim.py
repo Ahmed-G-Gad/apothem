@@ -8,7 +8,7 @@ a copy outside the checkout), the script probes the bare interpreter names on
 ``PATH`` itself. ``update.sh`` and ``uninstall.sh`` have no locator and always
 probe ``PATH`` that way. No probe may execute a candidate that resolves under
 a ``WindowsApps`` directory: the Store launcher alias opens the Store page
-instead of Python. The PowerShell twins and the npm shim reject the same alias.
+instead of Python. The PowerShell counterparts and the npm shim reject the same alias.
 
 Each case runs a copy of the script placed outside the source tree, so the
 install.sh locator is absent and the inline probe is the only one that runs in

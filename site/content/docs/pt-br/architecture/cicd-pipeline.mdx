@@ -1,8 +1,8 @@
 ---
 title: "Diagrama do pipeline de CI/CD"
-description: "Mapa visual e detalhamento por faixas dos estágios do fluxo de trabalho de build, teste, lint, segurança e publicação que controlam cada alteração de código e cada lançamento."
+description: "Mapa visual e detalhamento por estágios dos estágios do fluxo de trabalho de build, teste, lint, segurança e publicação que controlam cada alteração de código e cada lançamento."
 machineTranslated: true
-sourceHash: "7e2fefad4781e0ec"
+sourceHash: "1ef9396ab8be8f83"
 ---
 {/* SPDX-License-Identifier: MIT */}
 
@@ -27,23 +27,23 @@ flowchart LR
         PUSH["Push to main"]
         TAG["Tag release vX.Y.Z"]
     end
-    subgraph Static["Static analysis lane"]
+    subgraph Static["Static analysis stage"]
         LINT["Ruff lint + format check"]
         TYPE["Mypy strict"]
         FRONT["Frontmatter validator"]
     end
-    subgraph Test["Test lane"]
+    subgraph Test["Test stage"]
         PYTEST["pytest tests/hooks"]
         ECO["validate_ecosystem.py"]
         CHAOS["chaos_pass.py (CI quality job)"]
         BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
     end
-    subgraph Security["Security lane"]
+    subgraph Security["Security stage"]
         SECRETS["Secret scan"]
         SBOM["SBOM generation (tags only)"]
         LICENSE["License audit"]
     end
-    subgraph Publish["Publish lane (tags only)"]
+    subgraph Publish["Publish stage (tags only)"]
         SIGN["Signed-tag verification"]
         ATTEST["Provenance attestation"]
         RELEASE["Release notes from CHANGELOG.md"]
@@ -60,7 +60,7 @@ flowchart LR
     TAG --> Test
     TAG --> Security
     TAG --> Publish
-    Static --> GATE{All lanes green?}
+    Static --> GATE{All stages green?}
     Test --> GATE
     Security --> GATE
     GATE -->|yes| MERGE[Merge / publish]
@@ -68,16 +68,16 @@ flowchart LR
     Publish --> MERGE
 ```
 
-## Papéis das faixas
+## Papéis dos estágios
 
-- **Faixa de análise estática** — feedback rápido. O Ruff cobre o estilo do
+- **Estágio de análise estática** — feedback rápido. O Ruff cobre o estilo do
   Python e um conjunto curado de regras; o mypy impõe disciplina de tipos no
   modo strict; o validador de frontmatter controla a conformidade dos artefatos
   com o schema para regras, skills, trabalhadores delegados e comandos. O
-  markdownlint não faz parte desta faixa: seu hook de pre-commit roda no CI
+  markdownlint não faz parte deste estágio: seu hook de pre-commit roda no CI
   pelo fluxo de trabalho Markdown Lint quando arquivos Markdown mudam
   (consulte [Convenções de Markdown](/docs/reference/markdown-conventions)).
-- **Faixa de testes** — `pytest tests/hooks` exercita o runtime de hooks contra
+- **Estágio de testes** — `pytest tests/hooks` exercita o runtime de hooks contra
   a matriz completa de eventos; `validate_ecosystem.py` é o principal portão
   estrutural para a consistência entre artefatos; `chaos_pass.py` roda no job de
   qualidade do CI em pushes e pull requests para `main` (com filtro de caminho),
@@ -88,14 +88,14 @@ flowchart LR
   `bench_install.py`. O job `metrics` executa `scripts/dev/collect_metrics.py`,
   que roda `bench_hooks.py --json` e registra o resultado como `hook_e2e_ms`.
   `bench_tests.py` e `bench_install.py` medem execuções reais somente sob `make benchmarks`. Nenhum fluxo de trabalho executa `make benchmarks`.
-- **Faixa de segurança** — gitleaks em `ci.yml` detecta credenciais incluídas em
+- **Estágio de segurança** — gitleaks em `ci.yml` detecta credenciais incluídas em
   commits por acidente. A auditoria de licenças (`license-audit.yml`) falha
   quando a licença de uma dependência está fora da sua lista de permissões. Ela
   roda semanalmente e quando arquivos de dependência ou de licença mudam. O
   gate REUSE (`reuse.yml`) roda em cada mudança e falha quando um arquivo não
   tem uma linha de licença ou quando uma expressão SPDX não pode ser analisada.
   `release.yml` gera o SBOM de cada release marcada com tag.
-- **Faixa de publicação** — os fluxos de trabalho de release são disparados por
+- **Estágio de publicação** — os fluxos de trabalho de release são disparados por
   pushes de tags; os publicadores do npm e do VS Code também podem ser
   reexecutados por disparo manual para uma tag existente. A verificação de tag
   assinada confirma a procedência da branch de release; as notas de release
