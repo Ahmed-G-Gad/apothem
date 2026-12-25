@@ -28,7 +28,9 @@ shared driver at ``apothem.harnesses._shared.install_driver``. The
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and
-the folders under it are shared with every other install that names them.
+the folders under it are shared with every other install that names them. In
+Devin's own user config the install adds one key, where it is not set (see
+:mod:`apothem.lib.user_settings`).
 
 The hook registration is the SessionStart bootstrap and the PostToolUse
 proactive-compaction tracker, the two events whose ``additionalContext`` Devin Local

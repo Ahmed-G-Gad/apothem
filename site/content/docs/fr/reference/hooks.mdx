@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Ce que font les hooks d'Apothem au début d'une session, avant et après les appels d'outils et à la fin d'une session, sur quel harnais, comment les régler ou les faire taire, et ce qui peut mal se passer."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 Les hooks s'exécutent quand l'assistant démarre une session, appelle un outil ou s'arrête. Ceux d'Apothem
@@ -266,8 +266,10 @@ les quatre règles principales en une ligne chacune, dit comment traiter une dem
 ## Windows sans bash
 
 Les commandes de hooks du plugin commencent par `bash`. Sous Windows, Claude Code les exécute dans Git Bash quand Git for
-Windows est installé, et sinon dans PowerShell, où elles échouent. Claude Code bloque alors l'appel d'outil
-avec un message disant que Git Bash est introuvable. Le `bash.exe` que Windows fournit pour WSL ne compte pas.
+Windows est installé, et sinon dans PowerShell, où elles échouent. Vos appels d'outils se poursuivent alors
+sans les vérifications d'Apothem. Une version plus ancienne de Claude Code peut
+encore les bloquer : la [référence des hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+nomme la première version qui lit ce réglage. Le `bash.exe` que Windows fournit pour WSL ne compte pas.
 
 Installez Git for Windows, ou utilisez l'installation avec la CLI, `apothem install --harness claude-code`, dont les hooks n'ont besoin
 d'aucun shell. [`apothem doctor`](/docs/cli-reference/doctor) signale le problème sous le nom `hook.plugin_shell_missing`.

@@ -2,7 +2,7 @@
 title: "훅"
 description: "Apothem의 훅이 세션 시작, 도구 호출 전후, 세션 종료 때 하는 일, 어느 하니스에서 동작하는지, 조정하거나 끄는 방법, 잘못될 수 있는 것을 설명합니다."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 훅은 어시스턴트가 세션을 시작하거나, 도구를 호출하거나, 멈출 때 실행됩니다. Apothem의 훅은
@@ -260,8 +260,9 @@ Claude Code에서는 목록이 너무 길어지면 Claude Code가 설명을 잘�
 ## bash가 없는 Windows
 
 플러그인의 훅 명령은 `bash`로 시작합니다. Windows에서 Claude Code는 Git for Windows가 설치되어 있으면
-Git Bash에서, 그렇지 않으면 PowerShell에서 명령을 실행하는데, PowerShell에서는 실패합니다. 그러면 Claude
-Code는 Git Bash를 찾지 못했다는 메시지와 함께 도구 호출을 차단합니다. Windows가 WSL용으로 제공하는
+Git Bash에서, 그렇지 않으면 PowerShell에서 명령을 실행하는데, PowerShell에서는 실패합니다. 그러면 도구
+호출은 Apothem의 검사 없이 그대로 진행됩니다. 이전 버전의 Claude Code는 여전히
+차단할 수 있습니다. 이 설정을 읽는 첫 릴리스는 [훅 참조](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)에 나와 있습니다. Windows가 WSL용으로 제공하는
 `bash.exe`는 해당하지 않습니다.
 
 Git for Windows를 설치하거나, 훅에 셸이 필요 없는 CLI 설치 `apothem install --harness claude-code`를

@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem が Windsurf（現 Devin Desktop）に設定する内容: ルールファイル、サブエージェント、2 つのフックと共有スキル、Devin が他のツールから取り込むもの、起こりうる問題。"
 machineTranslated: true
-sourceHash: "ac7dc324a3cadb19"
+sourceHash: "23298fc264d008b6"
 ---
 
 かつて Codeium のものだった Windsurf は、現在は Devin Desktop です。ルールファイル 1 つ、Apothem の 12 個のサブエージェントのうち 9 個、2 つのフック、Apothem のスキルが入ります。このアダプターは一般提供（GA）で、名前は引き続き `windsurf` です。
@@ -28,7 +28,7 @@ apothem install --harness windsurf --project /path/to/project
 - **`.devin/rules/` は、旧来の `.windsurf/rules/` より優先されます。** Apothem はそのフォルダーにも `.windsurfrules` ファイルにも書き込みません。
 - **これらのファイルは Devin Local 向けです。** Devin Local は Devin Desktop と Devin CLI で共通です。Devin Desktop は Cascade の会話を[開始することも開くこともできなくなりました](https://docs.devin.ai/desktop/cascade.md)（2026-11-28 に確認）。
 - **ワークフロー、メモリー、MCP サーバー、共有の `.devin/config.json` はあなたのものです。**
-- **Devin はコミットやプルリクエストに自身のクレジットを入れます。** Apothem はプロジェクト単位ではこれを無効にできません。[ユーザー設定](https://docs.devin.ai/cli/reference/configuration/config-file)で `"attribution": false` を設定してください（2026-12-22 に確認）。
+- **コミットやプルリクエストに入る Devin のクレジットはオフになります。** インストールは、あなたの[ユーザー設定](https://docs.devin.ai/cli/reference/configuration/config-file)に `"attribution": false` を追加します（2026-12-25 に確認）。あなたが設定した値はそのまま残り、最後のアンインストールで Apothem の値が取り除かれます。Devin のフォルダーがまだない場合や、ファイルにコメントがある場合、インストールはそこを変更せず、追加すべき行を表示します。
 
 ユーザー設定は `~/.config/devin/config.json` です。Windows では `%APPDATA%\devin\config.json` です。
 

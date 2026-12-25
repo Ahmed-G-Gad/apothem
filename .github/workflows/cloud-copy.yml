@@ -141,7 +141,7 @@ jobs:
           LC_ALL=C sort "${work}/listed" > "${work}/there"
 
           LC_ALL=C comm -13 "${work}/here" "${work}/there" > "${work}/gone"
-          gone="$(wc -l < "${work}/gone")"
+          gone="$(($(wc -l < "${work}/gone")))"
           echo "Files here: $(wc -l < "${work}/here"). In the copy: $(wc -l < "${work}/there"). To remove: ${gone}."
           if (( gone > DELETE_LIMIT )); then
             head -n 20 "${work}/gone"

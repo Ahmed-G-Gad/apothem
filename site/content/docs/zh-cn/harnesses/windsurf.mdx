@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem 为 Windsurf（现名 Devin Desktop）配置的内容：一个规则文件、作为子代理的 Apothem 子代理、两个钩子和共享技能，Devin 从其他工具导入什么，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "ac7dc324a3cadb19"
+sourceHash: "23298fc264d008b6"
 ---
 
 原属 Codeium 的 Windsurf 现名 Devin Desktop。它会得到一个规则文件、以子代理形式提供的 Apothem
@@ -31,8 +31,8 @@ apothem install --harness windsurf --project /path/to/project
 - **这些文件供 Devin Local 使用，** 它由 Devin Desktop 和 Devin CLI 共用。Devin Desktop
   [不再启动或打开](https://docs.devin.ai/desktop/cascade.md) Cascade 对话（读取于 2026-11-28）。
 - **工作流、记忆、MCP 服务器和共享的 `.devin/config.json` 归你管理。**
-- **Devin 在提交和拉取请求中为自己署名。** Apothem 无法在项目中关闭它。在你的[用户配置](https://docs.devin.ai/cli/reference/configuration/config-file)中设置
-  `"attribution": false`（读取于 2026-12-22）。
+- **Devin 在提交和拉取请求中的署名已关闭。** 安装会在你的[用户配置](https://docs.devin.ai/cli/reference/configuration/config-file)中添加
+  `"attribution": false`（读取于 2026-12-25）。你设置的值会保留，最后一次卸载会移除 Apothem 添加的值。如果 Devin 的文件夹尚不存在，或文件中有注释，安装不会改动那里，并显示需要添加的那一行。
 
 你的用户配置是 `~/.config/devin/config.json`，在 Windows 上是
 `%APPDATA%\devin\config.json`。

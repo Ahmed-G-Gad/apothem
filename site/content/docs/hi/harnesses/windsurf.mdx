@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Apothem Windsurf, अब Devin Desktop, के लिए क्या सेट अप करता है: एक नियम फ़ाइल, सबएजेंट, दो हुक और साझा स्किल, Devin दूसरे टूल से क्या लाता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "ac7dc324a3cadb19"
+sourceHash: "23298fc264d008b6"
 ---
 
 Windsurf, जो पहले Codeium का था, अब Devin Desktop है। इसे एक नियम फ़ाइल, Apothem के
@@ -33,10 +33,11 @@ apothem install --harness windsurf --project /path/to/project
   Desktop अब Cascade बातचीत [शुरू या खोलता नहीं](https://docs.devin.ai/desktop/cascade.md)
   (2026-11-28 को पढ़ा गया)।
 - **Workflows, memories, MCP सर्वर और साझा `.devin/config.json` आपके हैं।**
-- **Devin कमिट और पुल रिक्वेस्ट में खुद को श्रेय देता है।** Apothem इसे किसी प्रोजेक्ट में बंद नहीं कर
-  सकता। अपने [उपयोगकर्ता कॉन्फ़िग](https://docs.devin.ai/cli/reference/configuration/config-file)
-  में `"attribution": false` सेट करें
-  (2026-12-22 को पढ़ा गया)।
+- **कमिट और पुल रिक्वेस्ट में Devin का श्रेय बंद है।** इंस्टॉल आपके
+  [उपयोगकर्ता कॉन्फ़िग](https://docs.devin.ai/cli/reference/configuration/config-file)
+  में `"attribution": false` जोड़ता है (2026-12-25 को पढ़ा गया)। आपका सेट किया हुआ मान बना रहता है, और आख़िरी
+  अनइंस्टॉल Apothem का मान हटा देता है। अगर Devin का फ़ोल्डर अभी मौजूद नहीं है, या फ़ाइल में टिप्पणियाँ हैं, तो
+  इंस्टॉल वहाँ कुछ नहीं बदलता और जोड़ने वाली पंक्ति दिखाता है।
 
 आपका उपयोगकर्ता कॉन्फ़िग `~/.config/devin/config.json` है, या Windows पर
 `%APPDATA%\devin\config.json`।

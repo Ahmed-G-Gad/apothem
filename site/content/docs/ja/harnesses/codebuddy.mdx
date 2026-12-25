@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Apothem がプロジェクトの Tencent CodeBuddy 向けに設定するもの: ルールファイル、サブエージェント、レビューが必要な 2 つのフック、共有スキル、それぞれの置き場所と起こりうる問題。"
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 Tencent の CodeBuddy には、プロジェクトにルールファイル、サブエージェント、2 つのフックが入り、ホームフォルダーに Apothem のスキルが入ります。CodeBuddy Code（コマンドラインツール）と CodeBuddy IDE は、同じルールフォルダーとサブエージェントフォルダーを読みます。このアダプターは一般提供（GA）です。
@@ -31,7 +31,7 @@ apothem install --harness codebuddy --project /path/to/project
 - **`AGENTS.md` も読み込まれることがあります。** CodeBuddy Code は、プロジェクトに `CODEBUDDY.md` がない場合にこのファイルを読みます。別のインストールがそこに書き込んだ Apothem ブロックも含まれます。
 - **含めない名前:** `plan` と `goal`。CodeBuddy 自身のコマンドです。
 - **スキルのキー。** CodeBuddy は `disable-model-invocation`、`user-invocable`、`allowed-tools` を一覧に載せています。`metadata` と `argument-hint` は載せておらず、受け付けるかどうかを Apothem は確認していません。
-- **共同作者の行。** CodeBuddy は既定でコミットとプルリクエストに `co-authored-by CodeBuddy` の行を追加します。インストールはこれを変更しません。止めるには、`codebuddy config set -g includeCoAuthoredBy false` を実行してください（[settings](https://www.codebuddy.ai/docs/cli/settings)、2026-12-22 閲覧）。
+- **共同作者の行はオフになります。** CodeBuddy は既定でコミットとプルリクエストに `co-authored-by CodeBuddy` の行を追加します。インストールは、あなた自身の `~/.codebuddy/settings.json` に `"includeCoAuthoredBy": false` を追加します（[settings](https://www.codebuddy.ai/docs/cli/settings)、2026-12-22 閲覧）。あなたが設定した値はそのまま残り、最後のアンインストールで Apothem の値が取り除かれます。ファイルにコメントがある場合、インストールはファイルを変更せず、追加すべき行を表示します。
 
 **ブラウザーとデスクトップ:** CodeBuddy には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
 

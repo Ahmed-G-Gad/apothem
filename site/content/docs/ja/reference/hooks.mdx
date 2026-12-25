@@ -2,7 +2,7 @@
 title: "フック"
 description: "Apothem のフックがセッション開始時、ツール呼び出しの前後、セッション終了時に何をするか、どのハーネスで動くか、調整や停止の方法、起こりうる問題を説明します。"
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 フックは、アシスタントがセッションを開始するとき、ツールを呼び出すとき、停止するときに実行されます。Apothem のフックは、アシスタントに短い手引きを追加します。フックは助言するだけです。ツール呼び出しを止められるのは、[フックの制限](#ハーネスごとのフックの制限)に挙げる 2 つの回答だけです。
@@ -178,7 +178,7 @@ Claude Code では、一覧が長くなりすぎると Claude Code が自身の�
 
 ## bash のない Windows
 
-プラグインのフックコマンドは `bash` で始まります。Windows では、Git for Windows がインストールされていれば Claude Code は Git Bash で実行し、なければ PowerShell で実行するため、失敗します。その場合 Claude Code は、Git Bash が見つからないというメッセージを出してツール呼び出しをブロックします。Windows が WSL 用に提供する `bash.exe` は対象になりません。
+プラグインのフックコマンドは `bash` で始まります。Windows では、Git for Windows がインストールされていれば Claude Code は Git Bash で実行し、なければ PowerShell で実行するため、失敗します。その場合、ツール呼び出しは Apothem のチェックなしでそのまま進みます。古い Claude Code では引き続きブロックされることがあります。この設定を読み取る最初のリリースは[フックのリファレンス](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)に記載されています。Windows が WSL 用に提供する `bash.exe` は対象になりません。
 
 Git for Windows をインストールするか、CLI インストール `apothem install --harness claude-code` を使ってください。後者のフックはシェルを必要としません。[`apothem doctor`](/docs/cli-reference/doctor) は、この問題を `hook.plugin_shell_missing` として報告します。
 

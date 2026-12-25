@@ -5355,7 +5355,8 @@ if __name__ == "__main__":
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/lib/bootstrap.sh\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-write.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-write-plan-guard.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-dependency-guard.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-eval-guard.md\"",
-            "timeout": 30
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       },
@@ -5365,7 +5366,8 @@ if __name__ == "__main__":
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/lib/bootstrap.sh\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-edit.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-write-plan-guard.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-dependency-guard.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-eval-guard.md\"",
-            "timeout": 30
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       },
@@ -5375,7 +5377,8 @@ if __name__ == "__main__":
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/lib/bootstrap.sh\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-notebookedit.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-write-plan-guard.md\"",
-            "timeout": 30
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       },
@@ -5385,7 +5388,8 @@ if __name__ == "__main__":
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/lib/bootstrap.sh\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-bash.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-bash-plan-guard.md\" \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-eval-guard.md\"",
-            "timeout": 30
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       },
@@ -5395,7 +5399,8 @@ if __name__ == "__main__":
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/lib/bootstrap.sh\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md\"",
-            "timeout": 30
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       },
@@ -5405,7 +5410,8 @@ if __name__ == "__main__":
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/lib/bootstrap.sh\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/src/apothem/hooks/messages/pretooluse-usage-pause.md\"",
-            "timeout": 30
+            "timeout": 30,
+            "onFailure": "continue"
           }
         ]
       }
@@ -45644,7 +45650,7 @@ jobs:
           LC_ALL=C sort "${work}/listed" > "${work}/there"
 
           LC_ALL=C comm -13 "${work}/here" "${work}/there" > "${work}/gone"
-          gone="$(wc -l < "${work}/gone")"
+          gone="$(($(wc -l < "${work}/gone")))"
           echo "Files here: $(wc -l < "${work}/here"). In the copy: $(wc -l < "${work}/there"). To remove: ${gone}."
           if (( gone > DELETE_LIMIT )); then
             head -n 20 "${work}/gone"

@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Yang disiapkan Apothem untuk Windsurf, kini Devin Desktop: berkas aturan, agen pembantu sebagai subagen, dua hook dan skill bersama, apa yang diimpor Devin dari alat lain, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "ac7dc324a3cadb19"
+sourceHash: "23298fc264d008b6"
 ---
 
 Windsurf, yang dulu milik Codeium, kini bernama Devin Desktop. Ia mendapat satu berkas aturan, sembilan dari
@@ -33,10 +33,12 @@ apothem install --harness windsurf --project /path/to/project
   Desktop [tidak lagi memulai atau membuka](https://docs.devin.ai/desktop/cascade.md) percakapan
   Cascade (dibaca 2026-11-28).
 - **Workflow, memori, server MCP, dan `.devin/config.json` bersama adalah milik Anda.**
-- **Devin mencantumkan dirinya di commit dan pull request.** Apothem tidak bisa mematikannya di
-  sebuah proyek. Atur `"attribution": false` di
+- **Pencantuman Devin di commit dan pull request dimatikan.** Instalasi menambahkan
+  `"attribution": false` ke
   [konfigurasi pengguna](https://docs.devin.ai/cli/reference/configuration/config-file) Anda
-  (dibaca 2026-12-22).
+  (dibaca 2026-12-25). Nilai yang Anda atur tetap ada, dan pencopotan terakhir menghapus nilai dari
+  Apothem. Jika folder Devin belum ada, atau file itu berisi komentar, instalasi tidak mengubah apa pun
+  di sana dan menampilkan baris yang perlu ditambahkan.
 
 Konfigurasi pengguna Anda adalah `~/.config/devin/config.json`, atau `%APPDATA%\devin\config.json` di
 Windows.

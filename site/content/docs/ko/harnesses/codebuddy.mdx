@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Apothem이 프로젝트에서 Tencent CodeBuddy에 설정하는 것: 규칙 파일, 서브에이전트, 검토할 훅 두 개, 공유 스킬, 각각이 놓이는 곳과 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 Tencent의 CodeBuddy에는 프로젝트에 규칙 파일, 서브에이전트, 훅 두 개가
@@ -46,10 +46,11 @@ apothem install --harness codebuddy --project /path/to/project
 - **스킬 키.** CodeBuddy는 `disable-model-invocation`, `user-invocable`,
   `allowed-tools`를 나열합니다. `metadata`와 `argument-hint`는 나열하지 않으며,
   CodeBuddy가 이 키를 받아들이는지 Apothem은 확인하지 않았습니다.
-- **공동 저자 줄.** CodeBuddy는 기본적으로 커밋과 풀 리퀘스트에
-  `co-authored-by CodeBuddy` 줄을 추가하며, 설치는 이를 바꾸지 않습니다. 끄려면
-  `codebuddy config set -g includeCoAuthoredBy false`를 실행하세요
-  ([settings](https://www.codebuddy.ai/docs/cli/settings), 2026-12-22에 읽음).
+- **공동 저자 줄은 꺼집니다.** CodeBuddy는 기본적으로 커밋과 풀 리퀘스트에
+  `co-authored-by CodeBuddy` 줄을 추가합니다. 설치는 사용자의 `~/.codebuddy/settings.json`에
+  `"includeCoAuthoredBy": false`를 추가합니다([settings](https://www.codebuddy.ai/docs/cli/settings), 2026-12-22에 읽음).
+  직접 설정한 값은 그대로 유지되며, 마지막 제거 때 Apothem이 넣은 값이 삭제됩니다. 파일에 주석이 있으면
+  설치는 파일을 그대로 두고 추가할 줄을 보여 줍니다.
 
 **브라우저와 데스크톱:** CodeBuddy에는 자체 브라우저나 데스크톱 도구가 없습니다. 둘 다 여러분이 추가하는 MCP 서버에서 옵니다.
 

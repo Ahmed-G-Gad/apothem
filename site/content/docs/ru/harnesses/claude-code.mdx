@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Что Apothem настраивает для Claude Code: плагин с навыками и помощниками, правила, хуки, разрешения и строку состояния, куда всё это попадает и что может пойти не так."
 machineTranslated: true
-sourceHash: "c2f4d073d94430d2"
+sourceHash: "97d5dd95e0a2934c"
 ---
 
 Claude Code от Anthropic получает полный набор Apothem: навыки, помощников и
@@ -216,8 +216,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 вместо этого блокировать, добавьте `"onFailure": "block"` к записям `PreToolUse`
 в `settings.json` и после каждого обновления проверяйте, что это осталось на
 месте. [Справочник по хукам](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
-называет первый релиз Claude Code, который это читает. В Windows без Git Bash
-Claude Code может блокировать и без этого поля.
+называет первый релиз Claude Code, который это читает.
 
 ### Ограничения правил разрешений
 

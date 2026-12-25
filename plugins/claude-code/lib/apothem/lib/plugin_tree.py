@@ -628,6 +628,12 @@ def _entry_command_block(
     CLI install (``apothem install --harness claude-code``), whose hooks run
     in exec form against an install-resolved interpreter and need no shell.
 
+    A ``PreToolUse`` entry sets ``onFailure`` to ``continue``. Left unset, a
+    shell-form hook that cannot start can block the tool call on Windows
+    without Git Bash; everywhere else the call goes ahead either way
+    (https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails,
+    retrieved 2026-12-25; Claude Code v2.1.295 or later).
+
     Args:
         engine_root_rel: Plugin-root-relative engine prefix.
         event: The hook event name (e.g. ``PreToolUse``).
@@ -659,6 +665,8 @@ def _entry_command_block(
         entry["timeout"] = timeout
     if run_async:
         entry["async"] = True
+    if event == "PreToolUse":
+        entry["onFailure"] = "continue"
     return [entry]
 
 

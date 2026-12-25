@@ -73,8 +73,8 @@
   which Qwen Code migrates; the install leaves such a value as it is.
 - Not set by the adapter: `review.attribution` (boolean, default `true`) adds a
   footer naming the model and CLI version to what `/review` posts; `false` also
-  drops the visible severity markers. TODO(clarify): whether the install should
-  write it as `false`.
+  drops the visible severity markers. The install leaves it to the operator,
+  because switching it off also costs the severity markers.
 - Evidence: <https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/settings.md>
   (living docs, no-immutable-source exception), read 2026-12-22. The boolean
   migration: <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0/packages/cli/src/config/migration/versions/v3-to-v4.ts>,

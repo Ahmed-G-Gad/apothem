@@ -2,7 +2,7 @@
 title: "हुक"
 description: "Apothem के हुक सत्र की शुरुआत में, टूल कॉल से पहले और बाद में और सत्र के अंत में क्या करते हैं, किस हार्नेस पर, उन्हें कैसे समायोजित या चुप करें, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 सहायक जब सत्र शुरू करता है, टूल कॉल करता है या रुकता है, तब हुक चलते हैं। Apothem के हुक सहायक के लिए
@@ -261,8 +261,9 @@ Claude Code पर सत्र की शुरुआत काम के ह�
 ## bash के बिना Windows
 
 प्लगइन के हुक कमांड `bash` से शुरू होते हैं। Windows पर Git for Windows इंस्टॉल होने पर Claude Code उन्हें
-Git Bash में चलाता है, वरना PowerShell में, जहाँ वे विफल होते हैं। तब Claude Code टूल कॉल रोक देता है और
-संदेश देता है कि Git Bash नहीं मिला। Windows के साथ WSL के लिए आने वाला `bash.exe` इसमें नहीं गिना जाता।
+Git Bash में चलाता है, वरना PowerShell में, जहाँ वे विफल होते हैं। तब आपके टूल कॉल Apothem की जाँच के बिना
+आगे बढ़ते हैं। पुराना Claude Code उन्हें अब भी रोक सकता है: [हुक संदर्भ](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+में लिखा है कि इस सेटिंग को पढ़ने वाली पहली रिलीज़ कौन-सी है। Windows के साथ WSL के लिए आने वाला `bash.exe` इसमें नहीं गिना जाता।
 
 Git for Windows इंस्टॉल करें, या CLI इंस्टॉल `apothem install --harness claude-code` इस्तेमाल करें, जिसके हुकों को कोई
 शेल नहीं चाहिए। [`apothem doctor`](/docs/cli-reference/doctor) इस समस्या को `hook.plugin_shell_missing` के रूप में बताता है।

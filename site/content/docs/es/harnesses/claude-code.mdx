@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Qué configura Apothem para Claude Code: el plugin con sus skills y ayudantes, reglas, hooks, permisos y línea de estado, dónde va cada cosa y qué puede fallar."
 machineTranslated: true
-sourceHash: "c2f4d073d94430d2"
+sourceHash: "97d5dd95e0a2934c"
 ---
 
 Claude Code, de Anthropic, recibe el conjunto completo de Apothem: skills, ayudantes y estilos de salida como un plugin,
@@ -182,7 +182,7 @@ Si un hook no puede iniciarse, falla o agota su tiempo, la escritura, la edició
 ningún mensaje. De lo contrario, una sola ruta de Python rota detendría todo tu trabajo. Para bloquear en su lugar, agrega
 `"onFailure": "block"` a las entradas `PreToolUse` de `settings.json`, y comprueba después de cada actualización que siga
 ahí. La [referencia de hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) nombra la primera
-versión de Claude Code que lo lee. En Windows sin Git Bash, Claude Code puede bloquear incluso sin ese campo.
+versión de Claude Code que lo lee.
 
 ### Límites de las reglas de permisos
 

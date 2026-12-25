@@ -2,7 +2,7 @@
 title: "Windsurf"
 description: "Qué configura Apothem para Windsurf, ahora Devin Desktop: un archivo de reglas, ayudantes como subagentes, dos hooks y skills compartidas, qué importa Devin de otras herramientas y qué puede fallar."
 machineTranslated: true
-sourceHash: "ac7dc324a3cadb19"
+sourceHash: "23298fc264d008b6"
 ---
 
 Windsurf, antes de Codeium, ahora es Devin Desktop. Recibe un archivo de reglas, nueve de
@@ -35,10 +35,12 @@ mientras está en Restricted Mode.
   conversaciones de Cascade (consultado el 2026-11-28).
 - **Los flujos de trabajo (workflows), las memorias, los servidores MCP y el
   `.devin/config.json` compartido son tuyos.**
-- **Devin se atribuye crédito en los commits y pull requests.** Apothem no puede desactivar
-  eso en un proyecto. Pon `"attribution": false` en tu
+- **El crédito de Devin en los commits y pull requests está desactivado.** La instalación agrega
+  `"attribution": false` a tu
   [configuración de usuario](https://docs.devin.ai/cli/reference/configuration/config-file)
-  (consultado el 2026-12-22).
+  (consultado el 2026-12-25). Un valor que hayas puesto tú se conserva, y la última desinstalación
+  quita el de Apothem. Si la carpeta de Devin aún no existe, o el archivo tiene comentarios, la
+  instalación no cambia nada allí y muestra la línea que debes agregar.
 
 Tu configuración de usuario es `~/.config/devin/config.json`, o
 `%APPDATA%\devin\config.json` en Windows.

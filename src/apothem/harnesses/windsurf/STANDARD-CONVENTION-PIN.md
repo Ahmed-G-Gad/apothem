@@ -486,9 +486,8 @@ the adapter does not write.
 ## Commit Attribution
 
 - Vendor-confirmed: `attribution` (`true` or `false`, default `true`) controls whether the agent adds a `Generated with Devin` line and a `Co-Authored-By: Devin` trailer to the commits and pull requests it creates. The config-file reference marks it "user only": it belongs in the user config (`~/.config/devin/config.json`, on Windows `%APPDATA%\devin\config.json`), and project configs take only `permissions`, `read_config_from` and `hooks`.
-- Not set by the adapter: the only Devin config file Apothem writes is the project's `.devin/config.local.json` (its hooks), where the key is not available. The user-level folders the install writes (`~/.agents/skills/`, `~/.config/apothem/`) hold no Devin config.
-- TODO(clarify): whether the install should write `attribution: false` to that user config, which the adapter does not touch today.
-- Evidence: <https://docs.devin.ai/cli/reference/configuration/config-file> (living docs, no-immutable-source exception), read 2026-12-22.
+- Set by the install: `false` in that user config, through `lib/user_settings.py` and `harnesses/_shared/user_setting.py`. A value the operator set is kept, a file with comments is left alone with a note (the page allows comments), and the last uninstall takes the key out while it still holds Apothem's value. The install never makes the `devin` folder, because `lib/harness-presence.yaml` reads it as a sign that Devin is installed; without it the run shows the line to add.
+- Evidence: <https://docs.devin.ai/cli/reference/configuration/config-file> (living docs, no-immutable-source exception), read 2026-12-25.
 
 ## Vendor Sources
 

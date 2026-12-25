@@ -65,6 +65,7 @@ from .install_driver_reversal import removing_new_dirs_on_error
 from .install_driver_shared import shared_scope
 from .install_driver_types import _result, resolve_source
 from .install_driver_written import kept_file_warnings
+from .user_setting import add_user_setting, remove_user_setting
 
 # Lifecycle-delegate closure signatures shared by the class factories below.
 _ProjectInstallFn = Callable[..., MaterializationRun]
@@ -634,12 +635,13 @@ def make_project_scope_install(
         # passed validation, so a refused install leaves the ledger as it was.
         with _rendering_tokens(content_tokens):
             if dry_run:
-                return install_driver.run_install(
+                preview = install_driver.run_install(
                     harness_name,
                     project_root=recorded_root(harness_name, project),
                     profile=profile,
                     dry_run=True,
                 )
+                return preview.extend([*add_user_setting(harness_name, dry_run=True)])
             project, moving = install_spelling(harness_name, project)
             move = (
                 None
@@ -659,9 +661,11 @@ def make_project_scope_install(
                         profile=profile,
                         before_writes=move,
                     )
-                return install_driver.finalize_install(
+                run = install_driver.finalize_install(
                     run, root=project, missing_before=missing
                 )
+            # After the record and its lock: the setting has a record of its own.
+            return run.extend([*add_user_setting(harness_name)])
 
     install.__doc__ = _INSTALL_DOC_PROJECT
     return install
@@ -735,8 +739,9 @@ def make_project_scope_uninstall(
         return MaterializationRun(
             harness=harness_name,
             dry_run=False,
-            results=tuple(
-                install_driver.run_uninstall(harness_name, project_root=project_root)
+            results=(
+                *install_driver.run_uninstall(harness_name, project_root=project_root),
+                *remove_user_setting(harness_name),
             ),
         )
 

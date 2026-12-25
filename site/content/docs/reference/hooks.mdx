@@ -260,8 +260,10 @@ line each, says how to handle a request and which stages work moves through, and
 ## Windows without bash
 
 The plugin's hook commands start with `bash`. On Windows, Claude Code runs them in Git Bash when Git for
-Windows is installed, and in PowerShell otherwise, where they fail. Claude Code then blocks the tool call
-with a message that Git Bash wasn't found. The `bash.exe` that Windows ships for WSL does not count.
+Windows is installed, and in PowerShell otherwise, where they fail. Your tool
+calls then go ahead without Apothem's checks. An older Claude Code
+can still block them: the [hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+names the first release that reads the setting. The `bash.exe` that Windows ships for WSL does not count.
 
 Install Git for Windows, or use the CLI install, `apothem install --harness claude-code`, whose hooks need no
 shell. [`apothem doctor`](/docs/cli-reference/doctor) reports the problem as `hook.plugin_shell_missing`.

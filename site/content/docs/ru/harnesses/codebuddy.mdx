@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Что Apothem настраивает для Tencent CodeBuddy в проекте: файл правил, субагенты, два хука, которые нужно проверить, и общие навыки, куда всё попадает и что может пойти не так."
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 CodeBuddy от Tencent получает в вашем проекте файл правил, субагентов и два хука, а
@@ -46,11 +46,12 @@ CodeBuddy читает настройки при запуске и выполн�
 - **Ключи навыков.** CodeBuddy перечисляет `disable-model-invocation`,
   `user-invocable` и `allowed-tools`. Он не перечисляет `metadata` и `argument-hint`,
   и Apothem не проверил, принимает ли он их.
-- **Строки о соавторстве.** CodeBuddy по умолчанию добавляет строку
-  `co-authored-by CodeBuddy` в коммиты и pull request, и установка этого не меняет.
-  Чтобы отключить это, выполните
-  `codebuddy config set -g includeCoAuthoredBy false`
-  ([настройки](https://www.codebuddy.ai/docs/cli/settings), прочитано 2026-12-22).
+- **Строки о соавторстве отключены.** CodeBuddy по умолчанию добавляет строку
+  `co-authored-by CodeBuddy` в коммиты и pull request. Установка добавляет
+  `"includeCoAuthoredBy": false` в ваш собственный `~/.codebuddy/settings.json`
+  ([настройки](https://www.codebuddy.ai/docs/cli/settings), прочитано 2026-12-22). Заданное вами значение сохраняется, а последнее удаление
+  убирает значение Apothem. Если в файле есть комментарии, установка не меняет его и показывает
+  строку, которую нужно добавить.
 
 **Браузер и рабочий стол:** у CodeBuddy нет собственного инструмента для браузера или рабочего стола; то и другое даёт MCP-сервер, который вы добавляете.
 

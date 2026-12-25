@@ -285,8 +285,7 @@ in `rules/agent-capability-discipline-matrix.md`).
 ## Commit Attribution
 
 - Vendor-confirmed: `includeCoAuthoredBy` (boolean, default `true`) adds a `co-authored-by CodeBuddy` line to git commits and pull requests. The Settings page lists it in the `settings.json` options table without a scope; its command example, `codebuddy config set -g includeCoAuthoredBy false`, sits under the comment "Set global-only configuration (requires -g flag)", which points to the user file `~/.codebuddy/settings.json`.
-- Not set by the adapter: the only settings file Apothem writes is the project's `.codebuddy/settings.local.json` (its hooks); it leaves `.codebuddy/settings.json` to the operator, and under `~/.codebuddy/` it writes only `skills/`, never the user settings file. Whether a project-level value of this key is honored is unconfirmed.
-- Decision: the install does not write it. The key belongs to the operator's own settings file, which the adapter never touches; the docs page tells the operator how to turn the line off.
+- Set by the install: `false` in the operator's `~/.codebuddy/settings.json`, through `lib/user_settings.py` and `harnesses/_shared/user_setting.py`. A value the operator set is kept, a file with comments is left alone with a note, and the last uninstall takes the key out while it still holds Apothem's value. The project's `.codebuddy/settings.json` stays the operator's; whether a project-level value of this key is honored is unconfirmed.
 - Evidence: <https://www.codebuddy.ai/docs/cli/settings> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources

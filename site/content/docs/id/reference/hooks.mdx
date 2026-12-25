@@ -2,7 +2,7 @@
 title: "Hook"
 description: "Apa yang dilakukan hook Apothem saat sesi dimulai, sebelum dan sesudah pemanggilan alat, dan di akhir sesi, di harness mana, cara menyetel atau membungkamnya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 Hook berjalan saat asisten memulai sesi, memanggil alat, atau berhenti. Hook Apothem menambahkan
@@ -272,8 +272,10 @@ sebuah aturan dibaca lengkap hanya saat tugas memerlukannya.
 ## Windows tanpa bash
 
 Perintah hook plugin diawali dengan `bash`. Di Windows, Claude Code menjalankannya di Git Bash jika Git
-for Windows terpasang, dan di PowerShell jika tidak, tempat perintah itu gagal. Claude Code lalu
-memblokir pemanggilan alat dengan pesan bahwa Git Bash tidak ditemukan. `bash.exe` yang disertakan
+for Windows terpasang, dan di PowerShell jika tidak, tempat perintah itu gagal. Pemanggilan alat
+Anda lalu tetap berjalan tanpa pemeriksaan Apothem. Claude Code yang lebih lama masih
+bisa memblokirnya: [referensi hook](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+menyebut rilis pertama yang membaca setelan ini. `bash.exe` yang disertakan
 Windows untuk WSL tidak dihitung.
 
 Pasang Git for Windows, atau gunakan instalasi CLI, `apothem install --harness claude-code`, yang hook-nya

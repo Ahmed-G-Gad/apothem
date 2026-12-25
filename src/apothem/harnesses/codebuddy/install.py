@@ -7,7 +7,8 @@ page (https://www.codebuddy.ai/docs/cli/memory, section "Modular Rules with
 .codebuddy/rules/"). The adapter writes a dedicated ``apothem-rules.md`` file
 so the operator's own rules files are never clobbered. The ``CODEBUDDY.md`` memory file and ``.codebuddy/settings.json``
 permissions/MCP surface are operator-owned and out of Apothem's adapter
-scope.
+scope. In the user's own ``~/.codebuddy/settings.json`` the install adds one key,
+where it is not set (see :mod:`apothem.lib.user_settings`).
 
 The propagation contract is declared in the canonical manifest at
 ``src/apothem/lib/propagation-manifest.yaml`` under the ``codebuddy`` key

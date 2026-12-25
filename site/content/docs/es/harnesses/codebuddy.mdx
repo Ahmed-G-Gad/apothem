@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Qué configura Apothem para Tencent CodeBuddy en un proyecto: un archivo de reglas, subagentes, dos hooks que debes revisar y skills compartidas, con dónde va cada cosa y qué puede fallar."
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 CodeBuddy, de Tencent, recibe un archivo de reglas, subagentes y dos hooks en tu proyecto, además
@@ -45,10 +45,12 @@ revises allí.
 - **Claves de las skills.** CodeBuddy enumera `disable-model-invocation`, `user-invocable` y
   `allowed-tools`. No enumera `metadata` ni `argument-hint`, y Apothem no ha confirmado que las
   acepte.
-- **Líneas de coautoría.** CodeBuddy agrega de forma predeterminada una línea
-  `co-authored-by CodeBuddy` a los commits y pull requests, y la instalación no cambia eso. Para
-  evitarlo, ejecuta `codebuddy config set -g includeCoAuthoredBy false`
-  ([ajustes](https://www.codebuddy.ai/docs/cli/settings), consultado el 2026-12-22).
+- **Las líneas de coautoría están desactivadas.** CodeBuddy agrega de forma predeterminada una línea
+  `co-authored-by CodeBuddy` a los commits y pull requests. La instalación agrega
+  `"includeCoAuthoredBy": false` a tu propio `~/.codebuddy/settings.json`
+  ([ajustes](https://www.codebuddy.ai/docs/cli/settings), consultado el 2026-12-22). Un valor que hayas puesto tú se conserva, y la última
+  desinstalación quita el de Apothem. Si el archivo tiene comentarios, la instalación no lo toca y
+  muestra la línea que debes agregar.
 
 **Navegador y escritorio:** CodeBuddy no tiene una herramienta propia de navegador ni de escritorio; ambas provienen de un servidor MCP que tú agregas.
 

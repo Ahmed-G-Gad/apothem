@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "Was Apothems Hooks beim Sitzungsstart, vor und nach Werkzeugaufrufen und am Ende einer Sitzung tun, auf welchem Harness, wie Sie sie anpassen oder stummschalten und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 Hooks laufen, wenn der Assistent eine Sitzung startet, ein Werkzeug aufruft oder anhält. Apothems
@@ -276,8 +276,10 @@ nur dann vollständig gelesen wird, wenn eine Aufgabe sie braucht.
 ## Windows ohne bash
 
 Die Hook-Befehle des Plugins beginnen mit `bash`. Unter Windows führt Claude Code sie in Git Bash aus,
-wenn Git for Windows installiert ist, sonst in PowerShell, wo sie scheitern. Claude Code blockiert dann
-den Werkzeugaufruf mit der Meldung, dass Git Bash nicht gefunden wurde. Die `bash.exe`, die Windows für
+wenn Git for Windows installiert ist, sonst in PowerShell, wo sie scheitern. Ihre Werkzeugaufrufe
+laufen dann ohne Apothems Prüfungen weiter. Ein älteres Claude Code kann sie
+weiterhin blockieren: Die [Hooks-Referenz](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+nennt das erste Release, das die Einstellung liest. Die `bash.exe`, die Windows für
 WSL mitliefert, zählt nicht.
 
 Installieren Sie Git for Windows oder nutzen Sie die CLI-Installation,

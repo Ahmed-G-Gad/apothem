@@ -2,7 +2,7 @@
 title: "الخطّافات"
 description: "ما تفعله خطّافات Apothem عند بدء الجلسة، وقبل استدعاءات الأدوات وبعدها، وفي نهاية الجلسة، وفي أي مساعد برمجي، وكيف تضبطها أو تُسكتها، وما قد يفشل."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 تعمل الخطّافات حين يبدأ المساعد جلسة أو يستدعي أداة أو يتوقّف. تضيف خطّافات Apothem إرشادًا
@@ -265,8 +265,9 @@ python -m apothem.lib.learning record --kind correction --topic <short-name> --s
 
 تبدأ أوامر خطّافات الإضافة بالأمر `bash`. في <bdi>Windows</bdi>، يشغّلها <bdi>Claude Code</bdi> في
 <bdi>Git Bash</bdi> حين يكون <bdi>Git for Windows</bdi> مثبَّتًا، وإلا ففي <bdi>PowerShell</bdi>
-حيث تفشل. وعندئذ يمنع <bdi>Claude Code</bdi> استدعاء الأداة برسالة مفادها أن <bdi>Git Bash</bdi>
-لم يُعثَر عليه. ولا يُحتسَب ملف `bash.exe` الذي يوفّره <bdi>Windows</bdi> من أجل <bdi>WSL</bdi>.
+حيث تفشل. وعندئذ تمضي استدعاءات الأدوات من دون فحوص Apothem.
+وقد يظل إصدار أقدم من <bdi>Claude Code</bdi> يمنعها: يذكر
+[مرجع الخطّافات](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails) أول إصدار يقرأ هذا الإعداد. ولا يُحتسَب ملف `bash.exe` الذي يوفّره <bdi>Windows</bdi> من أجل <bdi>WSL</bdi>.
 
 ثبِّت <bdi>Git for Windows</bdi>، أو استعمل التثبيت عبر CLI،
 `apothem install --harness claude-code`، فخطّافاته لا تحتاج إلى صدفة. ويُبلغ

@@ -2,7 +2,7 @@
 title: "钩子"
 description: "Apothem 的钩子在会话开始、工具调用前后和会话结束时做什么，在哪些工具上运行，如何调整或静音，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 钩子在助手开始会话、调用工具或停止时运行。Apothem 的钩子会给助手补充简短的指引。它们只提建议：只有[钩子限制](#各工具的钩子限制)下列出的两种应答能阻止工具调用。
@@ -178,7 +178,7 @@ Claude Code、CodeBuddy、Codex 和 Qwen Code 直接把它显示给你。在其�
 
 ## 没有 bash 的 Windows
 
-插件的钩子命令以 `bash` 开头。在 Windows 上，如果安装了 Git for Windows，Claude Code 在 Git Bash 中运行它们；否则在 PowerShell 中运行，命令会失败。此时 Claude Code 会阻止工具调用，并提示找不到 Git Bash。Windows 为 WSL 附带的 `bash.exe` 不算。
+插件的钩子命令以 `bash` 开头。在 Windows 上，如果安装了 Git for Windows，Claude Code 在 Git Bash 中运行它们；否则在 PowerShell 中运行，命令会失败。此时工具调用会照常进行，但没有 Apothem 的检查。较旧的 Claude Code 仍可能阻止它们：[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取该设置的版本。Windows 为 WSL 附带的 `bash.exe` 不算。
 
 安装 Git for Windows，或改用 CLI 安装 `apothem install --harness claude-code`，它的钩子不需要 shell。[`apothem doctor`](/docs/cli-reference/doctor) 会把这个问题报告为 `hook.plugin_shell_missing`。
 

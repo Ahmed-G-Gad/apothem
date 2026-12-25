@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Apothem 在项目中为 Tencent CodeBuddy 设置什么：一个规则文件、子代理、两个需复查的钩子和共享技能，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 Tencent 的 CodeBuddy 会在你的项目中得到一个规则文件、子代理和两个钩子，并在用户主目录中得到 Apothem 的技能。CodeBuddy Code（命令行工具）和 CodeBuddy
@@ -36,9 +36,9 @@ apothem install --harness codebuddy --project /path/to/project
 - **省略的名称：** `plan` 和 `goal`，它们是 CodeBuddy 自己的命令。
 - **技能键。** CodeBuddy 列出了 `disable-model-invocation`、`user-invocable` 和
   `allowed-tools`。它没有列出 `metadata` 或 `argument-hint`，Apothem 尚未确认它是否接受它们。
-- **共同作者行。** CodeBuddy 默认在提交和拉取请求中添加
-  `co-authored-by CodeBuddy` 行，安装不改变这一点。要停止添加，运行
-  `codebuddy config set -g includeCoAuthoredBy false`（[settings](https://www.codebuddy.ai/docs/cli/settings)，2026-12-22 查阅）。
+- **共同作者行已关闭。** CodeBuddy 默认在提交和拉取请求中添加
+  `co-authored-by CodeBuddy` 行。安装会在你自己的 `~/.codebuddy/settings.json` 中添加
+  `"includeCoAuthoredBy": false`（[settings](https://www.codebuddy.ai/docs/cli/settings)，2026-12-22 查阅）。你设置的值会保留，最后一次卸载会移除 Apothem 添加的值。如果文件中有注释，安装会保持文件不变，并显示需要添加的那一行。
 
 **浏览器与桌面：** CodeBuddy 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
 

@@ -42,10 +42,11 @@ review them there.
 - **Skill keys.** CodeBuddy lists `disable-model-invocation`, `user-invocable` and
   `allowed-tools`. It does not list `metadata` or `argument-hint`, and Apothem has not
   confirmed that it accepts them.
-- **Co-author lines.** CodeBuddy adds a `co-authored-by CodeBuddy` line to commits and
-  pull requests by default, and the install does not change that. To stop it, run
-  `codebuddy config set -g includeCoAuthoredBy false`
-  ([settings](https://www.codebuddy.ai/docs/cli/settings), read 2026-12-22).
+- **Co-author lines are turned off.** CodeBuddy adds a `co-authored-by CodeBuddy` line to commits and pull
+  requests by default. The install adds `"includeCoAuthoredBy": false` to your own
+  `~/.codebuddy/settings.json` ([settings](https://www.codebuddy.ai/docs/cli/settings), read 2026-12-22). A value you set stays, and
+  the last uninstall takes Apothem's out. If the file has comments, the install leaves it
+  as it is and shows the line to add.
 
 **Browser and desktop:** CodeBuddy has no browser or desktop tool of its own; both come from an MCP server you add.
 

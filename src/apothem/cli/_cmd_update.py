@@ -49,6 +49,7 @@ from apothem.harnesses._shared.install_driver_homelink import (
 )
 from apothem.harnesses._shared.install_driver_reversal import LEFT_IN_PLACE
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
+from apothem.harnesses._shared.user_setting import remove_user_setting
 from apothem.lib import install_ledger
 from apothem.lib.install_ledger import LedgerRecord
 
@@ -410,6 +411,8 @@ def _rollback_harness(
             )
         )
         install_driver.apply_retention(entry.package_key)
+        # Once no project has the harness any more, the setting goes too.
+        after = [*after, *remove_user_setting(entry.package_key)]
     _record_rollback_results(run, tally, harness_id, record, target_results)
     _record_after_rollback(run, tally, harness_id, after)
     return True

@@ -228,8 +228,15 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
   second copy, and never turns it on or off for you. Facts that travel with the repository go to
   `.apothem/memory/MEMORY.md`
   (see [Shared project memory](https://apothem.ahmedgad.com/docs/reference/directory-tree#shared-project-memory)).
-- **AI co-author lines are off in Claude Code and Qwen Code.** Both add one to commits and pull
-  requests by default. The install turns it off and keeps a value you set yourself.
+- **AI co-author lines are off in Claude Code, CodeBuddy, Devin and Qwen Code.** Each adds one to
+  commits and pull requests by default. The install turns it off and keeps a value you set
+  yourself. For CodeBuddy and Devin it adds the setting to your own settings file, and the last
+  uninstall takes it out (see [CodeBuddy](https://apothem.ahmedgad.com/docs/harnesses/codebuddy)
+  and [Windsurf](https://apothem.ahmedgad.com/docs/harnesses/windsurf)).
+- **On Windows without Git Bash, the Claude Code plugin no longer stops your work.** Its hooks
+  cannot run there, so tool calls go ahead without Apothem's checks. An older Claude Code can still
+  stop them
+  (see [Windows without bash](https://apothem.ahmedgad.com/docs/reference/hooks#windows-without-bash)).
 - **`/release` works with any code host, or none,** and `next` and `first` stop when `check` says
   `BLOCKED` (see [/release](https://apothem.ahmedgad.com/docs/pipeline/release)).
 - **Plans check more.** A plan's spec is a folder of linked files. `/plan-execute` starts a phase

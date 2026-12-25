@@ -510,6 +510,8 @@ def _redirect_home(monkeypatch: pytest.MonkeyPatch, home: Path) -> None:
     # that lists its home still finds it empty.
     if sys.platform == "win32":
         monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
+        # Devin keeps its user settings in %APPDATA% there.
+        monkeypatch.setenv("APPDATA", str(home / "AppData" / "Roaming"))
     resolved = Path.home().resolve()
     assert resolved == home.resolve(), (
         f"test HOME isolation failed: Path.home() is {resolved}, expected {home}"

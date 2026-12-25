@@ -31,10 +31,12 @@ apothem install --harness windsurf --project /path/to/project
   Desktop [no longer starts or opens](https://docs.devin.ai/desktop/cascade.md) Cascade
   conversations (read 2026-11-28).
 - **Workflows, memories, MCP servers and the shared `.devin/config.json` are yours.**
-- **Devin credits itself in commits and pull requests.** Apothem cannot turn that off in a
-  project. Set `"attribution": false` in your
+- **Devin's credit in commits and pull requests is turned off.** The install adds
+  `"attribution": false` to your
   [user config](https://docs.devin.ai/cli/reference/configuration/config-file)
-  (read 2026-12-22).
+  (read 2026-12-25). A value you set stays, and the last uninstall takes Apothem's out. If
+  Devin's folder does not exist yet, or the file has comments, the install changes nothing
+  there and shows the line to add.
 
 Your user config is `~/.config/devin/config.json`, or `%APPDATA%\devin\config.json` on
 Windows.

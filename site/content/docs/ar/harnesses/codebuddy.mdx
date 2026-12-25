@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "ما يُعدّه Apothem لأداة Tencent CodeBuddy في مشروع: ملف قواعد، ووكلاء فرعيون، وخطّافان تراجعهما، ومهارات مشتركة، مع موضع كل منها وما قد يفشل."
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 تحصل <bdi>CodeBuddy</bdi> من Tencent على ملف قواعد ووكلاء فرعيين وخطّافين في مشروعك، إضافةً إلى
@@ -43,9 +43,10 @@ apothem install --harness codebuddy --project /path/to/project
 - **أسماء مستبعَدة:** `plan` و`goal`، وهما أمران من أوامر <bdi>CodeBuddy</bdi> نفسها.
 - **مفاتيح المهارات.** تسرد <bdi>CodeBuddy</bdi> المفاتيح `disable-model-invocation` و`user-invocable` و`allowed-tools`. ولا تسرد `metadata` ولا `argument-hint`، ولم يتأكد Apothem
   من أنها تقبلهما.
-- **أسطر المؤلّف المشارك.** تضيف <bdi>CodeBuddy</bdi> افتراضيًا سطر `co-authored-by CodeBuddy` إلى الإيداعات وطلبات السحب، ولا يغيّر التثبيت ذلك. لإيقافه، شغِّل
-  `codebuddy config set -g includeCoAuthoredBy false`
-  ([الإعدادات](https://www.codebuddy.ai/docs/cli/settings)، قُرئت في 2026-12-22).
+- **أسطر المؤلّف المشارك متوقّفة.** تضيف <bdi>CodeBuddy</bdi> افتراضيًا سطر `co-authored-by CodeBuddy` إلى الإيداعات وطلبات السحب.
+  يضيف التثبيت `"includeCoAuthoredBy": false` إلى ملفك `~/.codebuddy/settings.json`
+  ([الإعدادات](https://www.codebuddy.ai/docs/cli/settings)، قُرئت في 2026-12-22). تبقى القيمة التي ضبطتَها أنت، وتزيل آخر عملية إلغاء تثبيت قيمة Apothem.
+  وإذا كان في الملف تعليقات، يتركه التثبيت كما هو ويعرض السطر المطلوب إضافته.
 
 **المتصفّح وسطح المكتب:** ليست في <bdi>CodeBuddy</bdi> أداة متصفّح ولا سطح مكتب خاصة بها؛ كلتاهما تأتي من خادم MCP تضيفه أنت.
 

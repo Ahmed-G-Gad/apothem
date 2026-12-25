@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem 为 Claude Code 设置什么：含技能和子代理的插件、规则、钩子、权限和状态栏，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "c2f4d073d94430d2"
+sourceHash: "97d5dd95e0a2934c"
 ---
 
 Anthropic 的 Claude Code 会得到完整的 Apothem 套件：技能、子代理和输出样式以插件形式提供，另有规则、钩子、权限，以及你的
@@ -145,7 +145,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ### 当防护检查无法运行时
 
 如果钩子无法启动、崩溃或超时，写入、编辑或 shell 命令会照常进行，且没有任何消息。否则，一个损坏的 Python 路径就会让你的所有工作停摆。要改为阻断，在 `settings.json` 的 `PreToolUse` 条目中添加
-`"onFailure": "block"`，并在每次更新后检查它是否还在。[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取它的 Claude Code 版本。在没有 Git Bash 的 Windows 上，即使没有该字段，Claude Code 也可能阻断。
+`"onFailure": "block"`，并在每次更新后检查它是否还在。[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取它的 Claude Code 版本。
 
 ### 权限规则的限制
 

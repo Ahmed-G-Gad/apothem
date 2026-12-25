@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Apothem किसी प्रोजेक्ट में Tencent CodeBuddy के लिए क्या सेट अप करता है: नियम फ़ाइल, सबएजेंट, समीक्षा के लिए दो हुक, और साझा स्किल, हर एक कहाँ जाता है और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 Tencent के CodeBuddy को आपके प्रोजेक्ट में एक नियम फ़ाइल, सबएजेंट और दो हुक मिलते हैं, साथ में
@@ -44,10 +44,11 @@ CodeBuddy अपनी सेटिंग्स शुरू होते सम
 - **स्किल की कुंजियाँ।** CodeBuddy `disable-model-invocation`, `user-invocable` और
   `allowed-tools` सूची में देता है। `metadata` या `argument-hint` नहीं देता, और Apothem ने
   पुष्टि नहीं की है कि वह उन्हें स्वीकार करता है।
-- **सह-लेखक की पंक्तियाँ।** CodeBuddy डिफ़ॉल्ट रूप से कमिट और पुल रिक्वेस्ट में
-  `co-authored-by CodeBuddy` पंक्ति जोड़ता है, और इंस्टॉल इसे नहीं बदलता। इसे रोकने के लिए
-  `codebuddy config set -g includeCoAuthoredBy false` चलाएँ
-  ([settings](https://www.codebuddy.ai/docs/cli/settings), 2026-12-22 को पढ़ा गया)।
+- **सह-लेखक की पंक्तियाँ बंद हैं।** CodeBuddy डिफ़ॉल्ट रूप से कमिट और पुल रिक्वेस्ट में
+  `co-authored-by CodeBuddy` पंक्ति जोड़ता है। इंस्टॉल आपकी अपनी `~/.codebuddy/settings.json` में
+  `"includeCoAuthoredBy": false` जोड़ता है ([settings](https://www.codebuddy.ai/docs/cli/settings), 2026-12-22 को पढ़ा गया)।
+  आपका सेट किया हुआ मान बना रहता है, और आख़िरी अनइंस्टॉल Apothem का मान हटा देता है। अगर फ़ाइल में टिप्पणियाँ हैं,
+  तो इंस्टॉल उसे जैसा का तैसा छोड़ता है और जोड़ने वाली पंक्ति दिखाता है।
 
 **ब्राउज़र और डेस्कटॉप:** CodeBuddy का अपना कोई ब्राउज़र या डेस्कटॉप टूल नहीं है; दोनों उस MCP सर्वर से आते हैं जो आप जोड़ते हैं।
 

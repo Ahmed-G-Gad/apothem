@@ -2,7 +2,7 @@
 title: "Хуки"
 description: "Что делают хуки Apothem в начале сессии, до и после вызовов инструментов и в конце сессии, в каком харнессе, как их настроить или отключить и что может пойти не так."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 Хуки выполняются, когда ассистент начинает сессию, вызывает инструмент или останавливается. Хуки Apothem
@@ -263,8 +263,10 @@ Gemini CLI или Qwen Code, одна строка предлагает
 ## Windows без bash
 
 Команды хуков плагина начинаются с `bash`. В Windows Claude Code запускает их в Git Bash, если установлен
-Git for Windows, а иначе в PowerShell, где они завершаются ошибкой. Тогда Claude Code блокирует вызов
-инструмента с сообщением о том, что Git Bash не найден. `bash.exe`, который Windows поставляет для WSL, не
+Git for Windows, а иначе в PowerShell, где они завершаются ошибкой. Тогда вызовы инструментов
+выполняются без проверок Apothem. Более старый Claude Code всё ещё может
+их блокировать: [справочник по хукам](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+называет первый релиз, который читает эту настройку. `bash.exe`, который Windows поставляет для WSL, не
 считается.
 
 Установите Git for Windows или воспользуйтесь установкой через CLI, `apothem install --harness claude-code`:

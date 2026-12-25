@@ -168,6 +168,7 @@ FALLBACK_ROOTS: tuple[str, ...] = (
     ".codebuddy",
     ".codex",
     ".config/apothem",
+    ".config/devin/config.json",
     ".config/opencode",
     ".dsh",
     ".gemini",
@@ -177,6 +178,7 @@ FALLBACK_ROOTS: tuple[str, ...] = (
     ".qwen",
     ".trae",
     "AppData/Local/hermes",
+    "AppData/Roaming/devin/config.json",
 )
 
 #: How many refusals the in-process log keeps.
@@ -1202,8 +1204,9 @@ def _derived_roots() -> tuple[str, ...]:
     """Return the protected home folders and paths, read once from the sources.
 
     The folders come from the registry (:func:`derive_roots`), the paths
-    outside them from the manifest (:func:`manifest_paths`). ``lru_cache``
-    keeps no failure.
+    outside them from the manifest (:func:`manifest_paths`) and the table of
+    user settings (:mod:`apothem.lib.user_settings`). ``lru_cache`` keeps no
+    failure.
     """
     registry = importlib.import_module("apothem.lib.harness_registry_data")
     propagation = importlib.import_module("apothem.lib.propagation")
@@ -1215,7 +1218,8 @@ def _derived_roots() -> tuple[str, ...]:
         ]
     )
     paths = manifest_paths(propagation.load_manifest(), entries)
-    return narrowest_roots(folders, paths)
+    settings = importlib.import_module("apothem.lib.user_settings")
+    return narrowest_roots(folders, [*paths, *settings.HOME_PATHS])
 
 
 def derive_roots(paths: list[str]) -> tuple[str, ...]:

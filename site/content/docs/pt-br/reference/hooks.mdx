@@ -2,7 +2,7 @@
 title: "Hooks"
 description: "O que os hooks do Apothem fazem no início da sessão, antes e depois de chamadas de ferramenta e no fim de uma sessão, em qual harness, como ajustá-los ou silenciá-los e o que pode dar errado."
 machineTranslated: true
-sourceHash: "e60d58efb7141c49"
+sourceHash: "10d4b85b8c521e94"
 ---
 
 Os hooks rodam quando o assistente inicia uma sessão, chama uma ferramenta ou para. Os hooks do Apothem
@@ -265,8 +265,10 @@ seja lida por completo só quando uma tarefa precisar dela.
 ## Windows sem bash
 
 Os comandos de hook do plugin começam com `bash`. No Windows, o Claude Code os executa no Git Bash quando o Git
-for Windows está instalado, e no PowerShell caso contrário, onde eles falham. O Claude Code então bloqueia a
-chamada de ferramenta com uma mensagem de que o Git Bash não foi encontrado. O `bash.exe` que o Windows traz
+for Windows está instalado, e no PowerShell caso contrário, onde eles falham. Suas chamadas de
+ferramenta então seguem sem as verificações do Apothem. Um Claude Code mais antigo ainda
+pode bloqueá-las: a [referência de hooks](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+indica a primeira versão que lê essa configuração. O `bash.exe` que o Windows traz
 para o WSL não conta.
 
 Instale o Git for Windows ou use a instalação pela CLI, `apothem install --harness claude-code`, cujos hooks não

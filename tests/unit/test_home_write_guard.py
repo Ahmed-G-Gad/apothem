@@ -30,6 +30,7 @@ from apothem.lib import (
     harness_registry_data,
     home_write_guard,
     propagation,
+    user_settings,
 )
 from apothem.lib.data_home import DataHome
 
@@ -44,6 +45,7 @@ _ROOTS = (
     ".codebuddy",
     ".codex",
     ".config/apothem",
+    ".config/devin/config.json",
     ".config/opencode",
     ".dsh",
     ".gemini",
@@ -53,6 +55,7 @@ _ROOTS = (
     ".qwen",
     ".trae",
     "AppData/Local/hermes",
+    "AppData/Roaming/devin/config.json",
 )
 
 #: How a refusal outside any test names ``PYTEST_VERSION`` in a process that
@@ -612,7 +615,9 @@ def test_the_protected_folders_follow_the_registry_and_the_manifest() -> None:
         ]
     )
     paths = home_write_guard.manifest_paths(propagation.load_manifest(), entries)
-    derived = home_write_guard.narrowest_roots(folders, paths)
+    derived = home_write_guard.narrowest_roots(
+        folders, [*paths, *user_settings.HOME_PATHS]
+    )
     # A new tool folder, or a manifest path outside every folder (an earlier
     # release's file a stale sweep removes), fails here until it is listed in
     # both places.

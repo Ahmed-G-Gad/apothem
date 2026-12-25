@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Apothem Claude Code के लिए क्या सेट अप करता है: स्किल और सबएजेंट वाला प्लगइन, नियम, हुक, अनुमतियाँ और स्टेटस लाइन, हर एक कहाँ जाता है, और क्या गड़बड़ हो सकती है।"
 machineTranslated: true
-sourceHash: "c2f4d073d94430d2"
+sourceHash: "97d5dd95e0a2934c"
 ---
 
 Anthropic के Claude Code को Apothem का पूरा सेट मिलता है: स्किल, सबएजेंट और आउटपुट
@@ -198,8 +198,7 @@ python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 देता। इसके बजाय रोकने के लिए `settings.json` की `PreToolUse` प्रविष्टियों में
 `"onFailure": "block"` जोड़ें, और हर अपडेट के बाद जाँचें कि वह अब भी वहाँ है।
 [hooks reference](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
-में लिखा है कि इसे पढ़ने वाली पहली Claude Code रिलीज़ कौन-सी है। Git Bash के बिना
-Windows पर Claude Code उस फ़ील्ड के बिना भी रोक सकता है।
+में लिखा है कि इसे पढ़ने वाली पहली Claude Code रिलीज़ कौन-सी है।
 
 ### अनुमति नियमों की सीमाएँ
 

@@ -2,7 +2,7 @@
 title: "CodeBuddy"
 description: "Yang disiapkan Apothem untuk Tencent CodeBuddy di sebuah proyek: berkas aturan, subagen, dua hook untuk ditinjau, dan skill bersama, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "277254e8f729ccfd"
+sourceHash: "1766c354fdbe0285"
 ---
 
 CodeBuddy milik Tencent mendapat berkas aturan, subagen, dan dua hook di proyek Anda, ditambah
@@ -44,10 +44,11 @@ meninjaunya di sana.
 - **Kunci skill.** CodeBuddy mencantumkan `disable-model-invocation`, `user-invocable`, dan
   `allowed-tools`. CodeBuddy tidak mencantumkan `metadata` atau `argument-hint`, dan Apothem belum
   memastikan bahwa CodeBuddy menerimanya.
-- **Baris rekan penulis.** CodeBuddy secara bawaan menambahkan baris `co-authored-by CodeBuddy` ke commit dan
-  pull request, dan instalasi tidak mengubahnya. Untuk menghentikannya, jalankan
-  `codebuddy config set -g includeCoAuthoredBy false`
-  ([pengaturan](https://www.codebuddy.ai/docs/cli/settings), dibaca 2026-12-22).
+- **Baris rekan penulis dimatikan.** CodeBuddy secara bawaan menambahkan baris `co-authored-by CodeBuddy` ke commit dan
+  pull request. Instalasi menambahkan `"includeCoAuthoredBy": false` ke
+  `~/.codebuddy/settings.json` milik Anda ([pengaturan](https://www.codebuddy.ai/docs/cli/settings), dibaca 2026-12-22). Nilai yang
+  Anda atur tetap ada, dan pencopotan terakhir menghapus nilai dari Apothem. Jika file itu berisi komentar,
+  instalasi membiarkannya apa adanya dan menampilkan baris yang perlu ditambahkan.
 
 **Browser dan desktop:** CodeBuddy tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
 
