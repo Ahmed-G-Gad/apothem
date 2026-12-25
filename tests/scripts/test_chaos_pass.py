@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +15,10 @@ from chaos_pass import (  # noqa: E402
     _extract_envelope,
     _is_gate_verdict,
     _is_valid_envelope,
+    _judge,
+    degraded_resolution_check,
+    malformed_stdin_check,
+    missing_context_check,
 )
 
 
@@ -43,6 +48,24 @@ def test_is_gate_verdict_rejects_non_gate_envelope() -> None:
 
 def test_is_valid_envelope_accepts_system_message() -> None:
     assert _is_valid_envelope({"systemMessage": "hello"})
+
+
+def test_an_empty_reply_is_valid_only_with_exit_code_zero() -> None:
+    assert _is_valid_envelope({})
+    assert _judge(subprocess.CompletedProcess([], 0, "{}\n", ""))[0]
+    assert not _judge(subprocess.CompletedProcess([], 1, "{}\n", "boom"))[0]
+    assert not _judge(subprocess.CompletedProcess([], 0, "", ""))[0]
+
+
+def test_the_dispatcher_answers_bad_input_with_a_valid_envelope() -> None:
+    content = _REPO_ROOT / "src" / "apothem"
+    for check in (
+        malformed_stdin_check,
+        missing_context_check,
+        degraded_resolution_check,
+    ):
+        result = check(_REPO_ROOT, content)
+        assert result.passed, result
 
 
 def test_is_valid_envelope_rejects_foreign_keys() -> None:

@@ -163,6 +163,18 @@ def test_the_hermes_home_expands_variables_as_the_install_does(
         assert hermes_home(tmp_path / "home") == tmp_path / "team"
 
 
+def _posix_expandvars(text: str) -> str:
+    """Return what Python's POSIX ``expandvars`` makes of *text*.
+
+    An unclosed ``${`` keeps the rest of the text as written. Python's older
+    patch releases go on expanding after it, so that rest is not handed to them.
+    """
+    cut = text.find("${", text.rfind("}") + 1)
+    if cut < 0:
+        return posixpath.expandvars(text)
+    return posixpath.expandvars(text[:cut]) + text[cut:]
+
+
 @pytest.mark.parametrize("platform", ["linux", "win32"])
 def test_variables_expand_as_python_expands_them(
     monkeypatch: pytest.MonkeyPatch, platform: str
@@ -170,7 +182,7 @@ def test_variables_expand_as_python_expands_them(
     env = {"TEAM": "found"}
     monkeypatch.setenv("TEAM", "found")
     monkeypatch.delenv("NONE", raising=False)
-    python = (ntpath if platform == "win32" else posixpath).expandvars
+    python = ntpath.expandvars if platform == "win32" else _posix_expandvars
     pieces = ["$TEAM", "${TEAM}", "%TEAM%", "$NONE", "'", "%", "$", "${", "}", "/a"]
     differ = {
         text: (expanded, python(text))

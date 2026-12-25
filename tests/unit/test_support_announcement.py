@@ -84,6 +84,8 @@ def _install(
     project.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
+    # Hermes keeps its home there on Windows.
+    monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
     adapter = load_adapter_class(entry)()
     if getattr(adapter, "requires_project", False):
         adapter.install({}, project=project)  # type: ignore[attr-defined]

@@ -47,7 +47,7 @@ def golden_plans() -> dict[str, list[dict[str, str]]]:
     from apothem.lib.harness_registry import HARNESS_REGISTRY
     from tests.unit.test_harness_golden_contract import _normalize_plan
 
-    base = Path(tempfile.gettempdir()) / "apothem-golden-plans"
+    base = Path(tempfile.gettempdir()).resolve() / "apothem-golden-plans"
     saved = propagation.USER_HOME
     propagation.USER_HOME = base / "home"
     try:

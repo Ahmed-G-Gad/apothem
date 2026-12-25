@@ -2,14 +2,16 @@
 
 Checks:
 
-* **storm:** every hook command in settings.json exits 0 with empty stdout
-  (hook contract: quiet success).
+* **storm:** every hook command in settings.json exits 0 with a valid
+  envelope.
 * **emit:malformed-stdin:** garbled JSON on stdin still yields a valid
   envelope.
 * **emit:missing-context:** a missing context file still yields a valid
   envelope.
 * **degraded-resolution:** scripts run from a temp directory with a fake
   HOME still yield a valid envelope.
+
+``{}`` is a valid envelope: a hook with nothing to say answers it.
 
 Exits 0 when every check passes, 1 otherwise.
 """
@@ -60,10 +62,18 @@ _ENVELOPE_KEYS: Final[tuple[str, ...]] = (
 
 
 def _is_valid_envelope(envelope: dict[str, object] | None) -> bool:
-    """Return True when the envelope carries a recognized top-level key."""
+    """Return True for ``{}`` (nothing to say) or a recognized top-level key."""
     if not isinstance(envelope, dict):
         return False
-    return any(key in envelope for key in _ENVELOPE_KEYS)
+    return not envelope or any(key in envelope for key in _ENVELOPE_KEYS)
+
+
+def _judge(proc: subprocess.CompletedProcess[str]) -> tuple[bool, str]:
+    """Return whether *proc* exited 0 with a valid envelope, and what it did."""
+    if proc.returncode == 0 and _is_valid_envelope(_extract_envelope(proc.stdout)):
+        return True, "valid JSON"
+    raw = proc.stdout.strip()[:180]
+    return False, f"exit={proc.returncode}, raw={raw}, {proc.stderr.strip()[-180:]}"
 
 
 def _is_gate_verdict(envelope: dict[str, object] | None, code: int) -> bool:
@@ -280,9 +290,7 @@ def malformed_stdin_check(root: Path, content_root: Path) -> Check:
         cwd=str(root),
         check=False,
     )
-    envelope = _extract_envelope(proc.stdout)
-    ok = _is_valid_envelope(envelope)
-    detail = "valid JSON" if ok else f"raw={proc.stdout.strip()[:180]}"
+    ok, detail = _judge(proc)
     return Check("emit:malformed-stdin", ok, detail)
 
 
@@ -307,14 +315,13 @@ def missing_context_check(root: Path, content_root: Path) -> Check:
             "--context-file",
             "src/apothem/hooks/messages/missing.md",
         ],
+        input="",
         capture_output=True,
         text=True,
         cwd=str(root),
         check=False,
     )
-    envelope = _extract_envelope(proc.stdout)
-    ok = _is_valid_envelope(envelope)
-    detail = "valid JSON" if ok else f"raw={proc.stdout.strip()[:180]}"
+    ok, detail = _judge(proc)
     return Check("emit:missing-context", ok, detail)
 
 
@@ -348,15 +355,14 @@ def degraded_resolution_check(root: Path, content_root: Path) -> Check:
                 "--context-file",
                 "src/apothem/hooks/messages/pretooluse-write.md",
             ],
+            input="",
             capture_output=True,
             text=True,
             cwd=str(root),
             env=env,
             check=False,
         )
-    envelope = _extract_envelope(proc.stdout)
-    ok = _is_valid_envelope(envelope)
-    detail = "valid JSON" if ok else f"raw={proc.stdout.strip()[:180]}"
+    ok, detail = _judge(proc)
     return Check("dispatch:degraded-resolution", ok, detail)
 
 
