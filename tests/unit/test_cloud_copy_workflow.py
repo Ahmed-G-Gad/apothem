@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -35,14 +36,25 @@ def _load(path: Path) -> dict[Any, Any]:
     return data
 
 
-def test_only_the_egress_settings_differ() -> None:
-    """Every other key, pin and script line is the same in both files."""
+def _drop_action_pins(workflow: dict[Any, Any]) -> None:
+    """Check that each action is pinned by commit, then keep only its name."""
+    for step in workflow["jobs"]["copy"]["steps"]:
+        if "uses" in step:
+            step["uses"], commit = step["uses"].split("@")
+            assert re.fullmatch(r"[0-9a-f]{40}", commit), step["uses"]
+
+
+def test_only_the_egress_settings_and_action_pins_differ() -> None:
+    """Every other key and script line is the same in both files. Dependabot
+    updates the pins of the workflow only, so the template's may be older."""
     template, workflow = _load(_TEMPLATE), _load(_WORKFLOW)
     egress = workflow["jobs"]["copy"]["steps"][0].pop("with")
     assert egress["egress-policy"] == "block"
     assert template["jobs"]["copy"]["steps"][0].pop("with") == {
         "egress-policy": "audit"
     }
+    for data in (template, workflow):
+        _drop_action_pins(data)
     assert workflow == template
 
 

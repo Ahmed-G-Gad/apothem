@@ -3,8 +3,9 @@
 # read back into the repository, and nothing here publishes anything.
 #
 # This is the shipped template src/apothem/templates/cloud-copy-workflow.yml
-# with one difference: egress is blocked except for GitHub and the two Google
-# hosts rclone calls. tests/unit/test_cloud_copy_workflow.py keeps the rest equal.
+# with two differences: egress is blocked except for GitHub and the two Google
+# hosts rclone calls, and Dependabot updates the action pins here only.
+# tests/unit/test_cloud_copy_workflow.py keeps the rest equal.
 #
 # Guards. The job runs only when the repository variable CLOUD_COPY_READY is
 # "true", never on a fork, and only on the default branch. The one secret,
