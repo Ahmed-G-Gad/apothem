@@ -18,7 +18,7 @@ custom domain without the maintainer's word.
 ## Scorecard
 
 Read it with `curl -s https://api.scorecard.dev/projects/github.com/Ahmed-G-Gad/apothem`. It was 8.8 on 2026-12-07.
-`scorecard.yml` needs `file_mode: git`, because `.gitattributes` leaves workflows out of the archive. A `pip install`
+Keep `file_mode: git` in `scorecard.yml`, so that Scorecard reads the workflows from a clone. A `pip install`
 counts as pinned only with a literal `--require-hashes`, or as `--no-deps -e <path>`. Pinned-Dependencies stays at 9
 by design: the SLSA generator must be referenced by tag.
 
