@@ -232,6 +232,8 @@ def _driver(root: Path, command: str) -> str:
         "APOTHEM_BIN_DIR": _posix(root / "bin"),
         "APOTHEM_SOURCE": _posix(REPO),
         "APOTHEM_PROFILE": _posix(home / ".config" / "apothem" / "profile.yaml"),
+        # These tests run the engine, whether or not Claude Code is installed.
+        "APOTHEM_INCLUDE_ABSENT": "1",
     }
     lines = [f"export {name}={_sq(value)}" for name, value in exports.items()]
     lines.append(f'export PATH={_sq(_posix(python_dir))}:"$PATH"')

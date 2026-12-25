@@ -353,8 +353,9 @@ def _isolated_home() -> Iterator[Path]:
         # An operator's OPENCODE_CONFIG_DIR would add an OpenCode install note.
         os.environ.pop("OPENCODE_CONFIG_DIR", None)
         os.environ.pop("CLAUDE_CONFIG_DIR", None)
-        os.environ.pop("HERMES_HOME", None)
-        # On Windows the Hermes home is below LOCALAPPDATA.
+        # The default Hermes home differs on Windows, and `harnesses list` shows
+        # it, so the capture names one folder on every platform.
+        os.environ["HERMES_HOME"] = str(home / ".hermes")
         os.environ["LOCALAPPDATA"] = str(home / "AppData" / "Local")
         # APOTHEM_CLAUDE_CLI=none runs no `claude` command (an empty value
         # would not reach a child process on Windows): the capture is
