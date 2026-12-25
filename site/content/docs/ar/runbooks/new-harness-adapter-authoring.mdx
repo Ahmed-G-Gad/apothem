@@ -1,78 +1,49 @@
 ---
-title: "تأليف محوّل إطار عمل جديد"
-description: "دليل تشغيلي لتأليف ونشر محوّل إطار عمل جديد لـ Apothem."
+title: "تأليف محوِّل مساعد برمجي جديد"
+description: "دليل تشغيل لتأليف محوِّل مساعد برمجي جديد في Apothem ونشره."
 machineTranslated: true
-sourceHash: "052a507105e6d031"
+sourceHash: "8aa64885beabf8fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-استخدم هذا الدليل التشغيلي عند تأليف محوّل إطار عمل جديد ليُدرَج بشكل أصيل في
-<bdi>Apothem</bdi> أو كحزمة طرف ثالث.
+ما يحتاج إليه طلب سحب لمساعد برمجي جديد، بعد أن يعمل المحوِّل. اكتب المحوِّل أولًا بالاستعانة بصفحة [تأليف محوِّل مساعد برمجي](/docs/examples/authoring-a-harness-adapter).
 
-## المتطلّبات المسبقة
+## 1. سجِّل نص القالب السابق
 
-- الإلمام بـ [بروتوكول <bdi>HarnessAdapter</bdi>](/docs/architecture/harness-adapter-abstraction)
-- فهم صيغة تهيئة إطار العمل المستهدف
-- <bdi>Python 3.10+</bdi>
+لا ينطبق هذا إلا حين يثبِّت المحوِّل قالبًا نصيًا عاديًا (ليس JSON ولا YAML) مع `mode: write_text` و`ownership_class: operator-owned`. لا يحذف `uninstall` مثل هذا الملف إلا ما دام نسخة غير معدَّلة من قالب شحنه Apothem.
 
-## الخطوات
-
-### 1. نفِّذ المحوّل
-
-اتبع مثال [تأليف محوّل إطار عمل](/docs/examples/authoring-a-harness-adapter)
-لتنفيذ <bdi>`HarnessAdapter`</bdi> لإطار العمل المستهدف.
-
-إذا كان المحوّل يكتب قالبًا نصيًا عاديًا (ملفًا ليس <bdi>JSON</bdi> ولا <bdi>YAML</bdi>)
-باستخدام <bdi>`mode: write_text`</bdi> و<bdi>`ownership_class: operator-owned`</bdi>، فإن <bdi>`uninstall`</bdi>
-لا يحذف الملف إلا ما دام نسخة غير معدَّلة من قالب شحنه <bdi>Apothem</bdi>. وحين يغيّر
-إصدار لاحق القالب، أضف بصمة <bdi>SHA-256</bdi> للنص السابق إلى قائمة <bdi>`earlier_digests`</bdi>
-في مُدخل البيان ذاك ضمن التغيير نفسه، وإلا ترك <bdi>`uninstall`</bdi> في مكانها كل نسخة
-غير معدَّلة كتبها الإصدار الأقدم. خذ بصمة النص عند وسم آخر إصدار باستخدام
-<bdi>`git show <tag>:<template path> | sha256sum`</bdi>؛ ويجب ألا يحمل القالب أي رمز مسار
-<bdi>`${...}`</bdi>. يفشل <bdi>`tests/unit/test_template_digests.py`</bdi> حين لا يُؤخذ قالب مشحون
-في الحسبان.
-
-### 2. اكتب صفحة التوثيق
-
-أنشئ <bdi>`site/content/docs/harnesses/<slug>.mdx`</bdi> يغطّي:
-
-- تدفّق التثبيت
-- تخطيط الملف التعريفي إلى التهيئة الأصلية
-- محاذير التوافق
-- وصفات التحقّق
-- وصفات التحديث وإلغاء التثبيت
-- سطح بوّابة المطابقة
-- جدول استكشاف الأخطاء وإصلاحها
-- جدول مقابض التهيئة
-
-### 3. اكتب الاختبارات
+حين تغيّر القالب بعد إصدار، أضِف مجموع SHA-256 الاختباري للنص السابق إلى قائمة `earlier_digests` في مُدخَلة البيان ضمن التغيير نفسه. وإلا ترك `uninstall` كل نسخة غير معدَّلة كتبها الإصدار السابق.
 
 ```bash
-tests/packaging/test_<slug>_adapter.py
-tests/unit/test_<slug>_adapter.py
+git show <latest release tag>:<template path> | sha256sum
 ```
 
-الحد الأدنى لتغطية الاختبارات:
-- <bdi>`test_install_creates_expected_files`</bdi>
-- <bdi>`test_verify_passes_after_install`</bdi>
-- <bdi>`test_uninstall_removes_files`</bdi>
+يجب ألا يحوي القالب أي رمز مسار بصيغة `${...}`. ويفشل `tests/unit/test_template_digests.py` حين لا يكون قالب مشحون محسوبًا.
 
-### 4. تحقّق محليًا
+## 2. اكتب صفحة المساعد البرمجي
 
-من جذر نسخة <bdi>Apothem</bdi> المستنسخة لديك:
+أنشئ `site/content/docs/harnesses/<slug>.mdx`. اتخذ صفحة موجودة نموذجًا وغطِّ:
+
+- كيف تثبِّته وتفحصه وتحدِّثه وتلغي تثبيته
+- أين ينتهي كل جزء من الملف التعريفي، وكل إعداد يمكنك تغييره
+- ما لا تستطيع الأداة أن تفعله به
+- ما تفحصه بوابة المطابقة
+- جدولًا لحل المشكلات
+
+## 3. اختبره
+
+في `tests/unit/test_<slug>_adapter.py`، افحص على الأقل أن التثبيت ينشئ الملفات المتوقّعة، وأن `verify` ينجح بعده، وأن إلغاء التثبيت يُزيلها ويُبقي نص المستخدم. وتلتقط اختبارات دورة الحياة في `tests/integration/` المحوِّل من السجلّ.
+
+ثم جرِّبه من جذر نسختك المحلية. أضِف `--project <folder>` لأداة تُهيَّأ لكل مشروع، و`--include-absent` إلى `install` حين لا تكون الأداة لديك.
 
 ```bash
-apothem install --harness <slug>
-apothem verify --harness <slug>
+PYTHONPATH=src python -m apothem install --harness <slug>
+PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-### 5. قدِّم طلب السحب
+## 4. افتح طلب السحب
 
-افتح <bdi>PR</bdi> يتضمّن:
-
-- تنفيذ المحوّل
-- صفحة التوثيق في <bdi>`site/content/docs/harnesses/<slug>.mdx`</bdi>
-- الاختبارات
-- تسجيل نقطة الدخول في <bdi>`pyproject.toml`</bdi>، ومدخل <bdi>`HARNESS_REGISTRY`</bdi> في <bdi>`src/apothem/lib/harness_registry_data.py`</bdi> (مع رفع <bdi>`SUPPORTED_HARNESS_COUNT`</bdi> هناك)، والمعرّف في تعداد <bdi>`harnessId`</bdi> الخاص بـ<bdi>`src/apothem/schemas/profile.schema.json`</bdi>
-- مدخل في سجلّ التغييرات
+- [ ] كل ملف في [جدول دليل المطوِّر](/docs/developer-guide#add-or-change-a-harness-adapter)، ومنها صف `HARNESS_REGISTRY`، ورفع `SUPPORTED_HARNESS_COUNT` بواحد، ومُدخَلة الوجود، وقيمة `harnessId`
+- [ ] نقطة الدخول في `pyproject.toml`
+- [ ] صفحة المساعد البرمجي والاختبارات
+- [ ] مُدخَلة في سجل التغييرات

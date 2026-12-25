@@ -1,53 +1,44 @@
 ---
-title: "हुक विकास"
-description: "Apothem हुक पाइपलाइन में हुक लिखें और पंजीकृत करें।"
+title: "हुक बनाना"
+description: "Apothem में ही हुक जोड़ें: हुक कैसे चलता है, इवेंट, संदेश फ़ाइलें, और उसे register और जाँचने का तरीका।"
 machineTranslated: true
-sourceHash: "3f0b73e4a7f319cb"
+sourceHash: "f3fa0647b620027c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-हुक shell कमांड हैं जो हार्नेस इवेंट पर ट्रिगर होते हैं। वे ऑपरेटर के हस्तक्षेप के
-बिना अनुरूपता लागू करते हैं, संदर्भ इंजेक्ट करते हैं, और गुणवत्ता गेट चलाते हैं।
+हुक एक कमांड है जिसे हार्नेस किसी इवेंट पर चलाता है, जैसे टूल कॉल से पहले। Apothem के हुक सहायक को संदर्भ (context) और चेतावनियाँ देते हैं; [टूल कॉल रोकने वाले कुछ जवाबों](/docs/reference/hooks#hook-limits-by-harness) को छोड़कर वे कभी कुछ नहीं रोकते।
 
-## हुक इवेंट
+यह पेज Apothem में हुक जोड़ने के लिए है। अपना खुद का हुक बनाने के लिए [न्यूनतम हुक](/docs/examples/minimal-hook) देखें।
 
-| इवेंट | कब ट्रिगर होता है |
+## इवेंट
+
+| इवेंट | Claude Code पर कब चलता है |
 |-------|--------------|
-| `PreToolUse` | हर टूल कॉल से पहले |
-| `PostToolUse` | हर टूल कॉल के बाद |
-| `SessionStart` | सत्र बूटस्ट्रैप पर |
-| `PreCompact` | संदर्भ संघनन से पहले |
-| `PostCompact` | संदर्भ संघनन के बाद |
-| `Stop` | सत्र समाप्ति पर |
+| `SessionStart` | जब सत्र शुरू, resume या clear होता है, और कम्पैक्शन (संदर्भ को छोटा करना) के बाद |
+| `PreToolUse` | टूल कॉल से पहले |
+| `PostToolUse` | सफल हुई टूल कॉल के बाद |
+| `PostToolUseFailure` | विफल हुई टूल कॉल के बाद |
+| `Stop` | हर बार जब सहायक एक turn पूरा करता है |
 
-## हुक संदेश फ़ाइलें
+कुछ हार्नेस में `PreCompact` और `PostCompact` भी हैं, कम्पैक्शन से पहले और बाद में। Apothem सिर्फ़ `PostCompact` register करता है, और वह भी सिर्फ़ Kiro पर, जो उसका टेक्स्ट सहायक को देता है। [हुक](/docs/reference/hooks) में हर हार्नेस के लिए Apothem क्या register करता है, समय-सीमाओं के साथ दिया गया है।
 
-प्रत्येक हुक की `src/apothem/hooks/messages/<event>-<name>.md` पर एक संगत संदेश
-फ़ाइल होती है, जो हुक के ट्रिगर होने के क्षण पर सहायक को संदर्भ प्रदान करती है।
+## एक हुक जोड़ें
 
-## हुक पंजीकृत करना
+1. **text या handler लिखें।** ज़्यादातर हुक सिर्फ़ text भेजते हैं: `src/apothem/hooks/messages/` में एक संदेश फ़ाइल, जिसका नाम lowercase में `<event>-<name>.md` हो। जिस हुक को कुछ तय करना हो, उसे `src/apothem/hooks/` में एक Python handler भी चाहिए, सिर्फ़ standard library का उपयोग करते हुए, और `dispatch.py` में उस तक का route।
+2. **इसे Claude Code के लिए register करें।** दोनों इंस्टॉल रास्ते अलग फ़ाइलें पढ़ते हैं, और हुक वहीं चलता है जहाँ वह register हो। वहाँ पहले से मौजूद प्रविष्टियों का रूप कॉपी करें। [डेवलपर गाइड](/docs/developer-guide#add-or-change-a-hook) दोनों समझाती है, और यह भी कि `-E -s` क्यों रहना चाहिए।
 
-हुक कमांड को `settings.json` में जोड़ें:
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **प्लगइन दोबारा build करें और जाँचें।** प्लगइन में `src/apothem/` की एक कॉपी जाती है, और वह कॉपी पुरानी होने पर CI विफल होता है:
 
-## हुक डिस्पैचर
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-सभी हुक `src/apothem/hooks/dispatch.py` के माध्यम से रूट होते हैं, जो किसी भी हुक
-त्रुटि को fail-open लिफ़ाफ़े में बदल देता है ताकि हुक कभी हार्नेस को अवरुद्ध न करें।
+`src/apothem/hooks/dispatch.py` अनुरूपता गेट के हुक को छोड़कर हर हुक चलाता है। यह हमेशा 0 के साथ ख़त्म होता है और त्रुटि को संदेश में बदल देता है, इसलिए खराब handler कभी हार्नेस को नहीं रोकता। `APOTHEM_HOOKS_DISABLE=1` इन सबको चुप कर देता है, गेट वाले को भी।
+
+हर हार्नेस का अनुबंध और नए इवेंट के चरण [hooks README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md) में हैं।

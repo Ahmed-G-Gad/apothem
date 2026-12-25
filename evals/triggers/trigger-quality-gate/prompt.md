@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Run the full quality matrix on this branch (lint, types, tests, security) and tell me what fails before I push.

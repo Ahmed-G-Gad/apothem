@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Contrast test for the code-block syntax colours.
 //
 // The docs highlight code with Shiki's github-light and github-dark themes.

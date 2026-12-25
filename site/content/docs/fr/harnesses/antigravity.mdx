@@ -1,240 +1,130 @@
 ---
 title: "Antigravity"
-description: "Adaptateur d'environnement Apothem pour Antigravity (préversion)."
+description: "Ce qu'Apothem met en place pour Google Antigravity : un plugin pour son CLI, son App et son IDE avec des skills, des règles et des sous-agents, où va chaque élément, et ce qu'une mise à jour supprime."
 machineTranslated: true
-sourceHash: "118489f90032784e"
+sourceHash: "3fb75bedaf50414b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** Google
-- **Nom d'installation :** `antigravity`
-- **Statut :** Préversion
-- **Configuration native :** `~/.gemini/GEMINI.md` plus
-  `~/.gemini/config/plugins/apothem/`
+Pour Antigravity de Google, Apothem écrit un bloc dans `~/.gemini/GEMINI.md` et un seul
+plugin avec ses skills, ses règles et ses sous-agents. La CLI, l'App et l'IDE chargent
+tous ce plugin. L'adaptateur est en préversion.
 
-## Installation
+## Installer
 
 ```bash
 apothem install --harness antigravity
 ```
 
-L'adaptateur rend le profil partagé dans `~/.gemini/GEMINI.md` et installe les
-cohortes de support Apothem sous la forme d'un plugin Antigravity. Le dossier du
-plugin est partagé par la CLI, l'App et l'IDE Antigravity ; les trois chargent
-donc le plugin.
+La CLI se met à jour toute seule. Si vous avez désactivé cette mise à jour avec
+`AGY_CLI_DISABLE_AUTO_UPDATE=true`, mettez-le d'abord à jour : les versions plus anciennes
+ne chargent pas les plugins depuis ce dossier.
 
-**Fichiers écrits :** `~/.gemini/GEMINI.md`,
-`~/.gemini/config/plugins/apothem/plugin.json`,
-`~/.gemini/config/plugins/apothem/skills/`,
-`~/.gemini/config/plugins/apothem/rules/`,
-les définitions d'auxiliaires locaux converties à l'intérieur du plugin,
-`~/.gemini/config/plugins/apothem/.apothem/support/templates/` et
-`~/.gemini/config/plugins/apothem/.apothem/support/hooks/`. L'installation crée
-aussi le dossier de données d'Apothem, `~/.gemini/.apothem/` par défaut, avec
-`contexts/`, `learning/` et `memory/` à l'intérieur. Les plans ne se trouvent que dans un projet, sous `.apothem/plans/`.
+## Ce qui est écrit
 
-Le bloc Apothem de `~/.gemini/GEMINI.md` se termine par une section consacrée
-aux fichiers de support Apothem, qui nomme le répertoire absolu par rapport
-auquel se résout chaque citation de style dépôt : `rules/<name>.md` sous le
-`rules/` du plugin, et `templates/...` et `hooks/...` sous le
-`.apothem/support/` du plugin.
+| Sous `~/.gemini/` | Ce que c'est |
+| --- | --- |
+| `GEMINI.md` | Un bloc d'Apothem : votre profil et les chemins complets des fichiers annexes. Votre texte autour reste |
+| `config/plugins/apothem/plugin.json` | Le nom du plugin, sa version et les informations de sa fiche |
+| `config/plugins/apothem/README.md`, `assets/logo.svg` | Ce qu'affiche la page du plugin |
+| `config/plugins/apothem/skills/` | Les skills, et les commandes sous forme de skills |
+| `config/plugins/apothem/rules/` | Les règles |
+| `config/plugins/apothem/agents/` | Les sous-agents |
+| `config/plugins/apothem/.apothem/support/` | Les modèles de fichiers et les fichiers de hooks, pour référence |
+| `.apothem/` | Vos données : `contexts/`, `learning/` et `memory/`. Les [plans](/docs/reference/plans-discipline) restent dans chaque projet |
 
-**Dossier du plugin.** Antigravity charge un plugin depuis
-`~/.gemini/config/plugins/<name>/` sans étape d'enregistrement
-([documentation des plugins d'Antigravity](https://antigravity.google/docs/plugins)),
-et l'adaptateur y écrit le plugin Apothem. Les versions actuelles de la CLI
-chargent les plugins depuis ce dossier ; la CLI se met à jour elle-même : si vous
-avez désactivé les mises à jour avec `AGY_CLI_DISABLE_AUTO_UPDATE=true`,
-mettez-la à jour avant de compter sur le plugin. L'App et l'IDE Antigravity
-chargent le même dossier ; le plugin Apothem, avec ses règles toujours actives,
-ses skills et ses définitions d'auxiliaires, s'applique donc dans les trois.
-Antigravity ne documente aucun interrupteur par outil pour un plugin :
-`plugin.json` n'a aucun champ qui limite un plugin à l'un d'eux. Une version
-antérieure d'Apothem écrivait le plugin dans
-`~/.gemini/antigravity-cli/plugins/apothem/`, dans le dossier de données propre à
-la CLI ; une installation ou une mise à jour par-dessus une telle installation
-sauvegarde ce dossier puis le supprime (voir [Désinstallation](#désinstallation)).
+- **Aucune étape d'enregistrement.** Antigravity charge tout plugin placé dans
+  `~/.gemini/config/plugins/<name>/`
+  ([plugins](https://antigravity.google/docs/plugins)). Il ne documente aucun moyen de
+  limiter un plugin à la CLI, à l'App ou à l'IDE.
+- **D'autres outils lisent aussi `~/.gemini/GEMINI.md` :** le bloc ne désigne donc aucun
+  outil unique comme lecteur. Le [registre](/docs/reference/harness-registry#shared-roots)
+  les énumère.
+- **Les hooks ne sont pas enregistrés.** Antigravity utilise son propre format
+  `hooks.json`, qu'Apothem n'écrit pas encore.
+- **Si vous ajoutez des clés à `plugin.json` :** `agy plugin validate` signale toute clé
+  absente du [schéma publié](https://antigravity.google/docs/build-plugins).
 
-**Règles du plugin.** Antigravity écarte tout fichier du répertoire `rules/`
-d'un plugin qui ne commence pas par un `trigger` valide
-([documentation des règles d'Antigravity](https://antigravity.google/docs/rules)) ;
-chaque règle Apothem est donc convertie à l'installation. Une règle qui
-s'applique toujours reçoit `trigger: always_on` ; une règle limitée à des
-chemins reçoit `trigger: glob` avec les mêmes motifs dans `globs` ; toute autre
-règle reçoit `trigger: model_decision`. Chaque règle conserve sa `description` et son corps, sans la section finale
-`## Bindings` de renvois destinés aux mainteneurs.
-Cinq règles s'appliquent toujours : `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management` et l'index des règles
-`apothem-rule-index`, qui nomme chaque autre règle et le moment de la lire. Les
-autres règles portent `trigger: glob`. Antigravity partage un budget de 20 000
-jetons entre les règles toujours actives et, au-delà de ce budget, transforme
-les plus volumineuses en pointeurs à la demande ; les cinq règles totalisent
-environ 5 000 jetons, de sorte qu'aucune n'est transformée en pointeur.
+**Navigateur et bureau :** le contrôle du navigateur est intégré : l'application Antigravity exécute un assistant de navigation, et la CLI et l'IDE proposent une commande `/browser` qui pilote votre Chrome local. Le contrôle du bureau passe par un serveur MCP que vous ajoutez.
 
-**Manifeste du plugin.** `plugin.json` ne porte que `name` et `description`. Le
-schéma de plugin publié sur la page
-[Build plugins](https://antigravity.google/docs/build-plugins) d'Antigravity exige
-`name`, liste aussi des clés telles que `displayName`, `version` et `author`, et
-n'admet aucune autre clé ; `agy plugin validate` signale donc une clé qu'il ne
-liste pas.
+### Règles
 
-**Auxiliaires du plugin.** Les définitions d'auxiliaires du répertoire `agents/`
-du plugin portent `name` et `description`. La liste `tools` d'Antigravity
-utilise ses propres noms d'outils, et la documentation avertit qu'un nom
-inconnu peut bloquer le sous-assistant ; aucune liste d'outils n'est donc émise
-et les auxiliaires héritent des outils du parent. Comme rien dans Antigravity
-n'impose de limite en lecture seule, les descriptions de ces auxiliaires
-abandonnent l'étiquette « lecture seule ».
+Antigravity ignore une règle de plugin qui ne commence pas par un `trigger` valide
+([rules](https://antigravity.google/docs/rules)) ; l'installation convertit donc chacune :
 
-**Ancre utilisateur partagée.** `~/.gemini/GEMINI.md` est aussi l'ancre de
-portée utilisateur des outils de la famille Gemini. L'adaptateur Antigravity
-conserve ses règles, skills, définitions d'auxiliaires, templates et fichiers de
-hooks à l'intérieur du plugin `apothem` sous `~/.gemini/config/plugins/`, de
-sorte qu'il ne s'approprie pas les répertoires de projet génériques de Gemini
-CLI. Le dossier de données d'Apothem se trouve hors du plugin, à
-`~/.gemini/.apothem/` par défaut. Comme plus d'un outil charge
-`~/.gemini/GEMINI.md`, le bloc Apothem qui s'y trouve est rédigé comme une
-consigne globale qui ne désigne aucun outil unique comme son lecteur.
+- **Cinq règles sont toujours actives :** `agnostic-posture`, `authority-inquiry`,
+  `session-closure`, `context-management` et `apothem-rule-index`, qui nomme toutes les
+  autres règles et dit quand les lire.
+- **Les autres se chargent selon le chemin,** avec `trigger: glob` et les motifs de la
+  règle dans `globs`.
+- Chacune garde sa `description` et son texte, sans la section finale `## Bindings`
+  destinée aux mainteneurs.
 
-## Correspondance entre le profil et la configuration native
+Les règles toujours actives et globales, les vôtres comprises, se partagent 20 000 tokens.
+Au-delà, Antigravity transforme les plus grosses en renvois qu'il lit à la demande. Les
+cinq d'Apothem en prennent environ 6 000.
 
-L'adaptateur lit le profil partagé d'Apothem et rend l'ancre d'instructions
-ainsi que les cohortes de support à chaque exécution de `apothem install` ou de
-`apothem update`.
+### Sous-agents
 
-## Notes de compatibilité
+Un fichier de sous-agent a un `name` et une `description` mais aucune liste d'outils : le
+sous-agent reçoit donc les outils de son parent. Antigravity a ses propres noms d'outils,
+et sa documentation avertit qu'un nom inconnu peut bloquer un sous-agent. Rien n'y impose
+non plus une limite en lecture seule : les descriptions ne disent donc pas « read-only ».
 
-Adaptateur en préversion. L'ancre `GEMINI.md` est un contenu d'instructions
-actif ; le plugin Antigravity conserve les skills de commande convertis, les
-skills réutilisables, les définitions d'auxiliaires locaux, les règles, les
-templates et le matériel de support des hooks dans un espace de noms clair
-détenu par Apothem.
-Les fichiers de hooks ne sont pas enregistrés comme événements de hook
-Antigravity actifs tant que l'adaptateur ne possède pas de couche de traduction
-de schéma pour le `hooks.json` d'Antigravity.
+### Noms des skills
 
-## Vérification
+La documentation d'Antigravity donne deux formes pour un skill de plugin : `apothem:<name>`
+sur une page, et `/<name>` sur les pages des plugins. Elle ne dit pas laquelle s'applique.
+Pour voir les vôtres, exécutez `/skills` dans la CLI, ou dans l'App ouvrez **Settings** (en
+bas de la barre latérale gauche), choisissez le projet et regardez sous **Customizations**.
+`agy plugin list --json` n'aide pas : il omet le préfixe.
 
-```bash
-apothem verify --harness antigravity
-```
+`/plan` et `/goal` appartiennent à Antigravity : l'installation n'écrit donc pas de skills
+portant ces noms.
 
-La commande verify confirme que :
+Un skill peut être [listé deux fois](/docs/reference/harness-registry#skills-listed-twice)
+si vous installez aussi Apothem pour un outil qui utilise `~/.agents/skills/`.
 
-1. Le fichier de contexte natif, `~/.gemini/GEMINI.md`, existe et n'est pas vide.
-2. Chaque cible gérée du dossier du plugin est en place : le manifeste de plugin
-   `plugin.json` existe, n'est pas vide et s'analyse comme du JSON, et les
-   dossiers `skills/`, `rules/`, `agents/`, `.apothem/support/templates/` et
-   `.apothem/support/hooks/` du plugin existent. Un dossier manquant fait échouer
-   la vérification. La vérification ne contrôle pas le nom du plugin ; inspectez
-   ce champ vous-même après l'avoir modifié.
+## Vérifier, mettre à jour et désinstaller
 
-Ajoutez `--profile PATH` pour confirmer aussi que les fichiers installés
-correspondent à ce profil.
+[La section commune](/docs/harnesses#check-update-and-uninstall) couvre les trois. Pour
+Antigravity :
 
-## Mise à jour
+- **Verify** ne vérifie pas le nom du plugin dans `plugin.json`. Regardez-le vous-même si
+  vous l'avez modifié.
+- **Deux anciens chemins sont supprimés** à chaque installation, mise à jour et
+  désinstallation, avec tous vos fichiers qui s'y trouvent. Les deux sont d'abord
+  sauvegardés :
+  - `~/.gemini/antigravity-cli/plugins/apothem/`, où une version antérieure plaçait le plugin.
+  - `~/.antigravity/profile.yaml`. Aucune version d'Apothem ne l'écrit : déplacez donc
+    d'abord un fichier à vous qui s'y trouverait.
+- **Un lien arrête cette suppression.** Un lien symbolique ou une jonction Windows à
+  l'ancien chemin du plugin, au-dessus ou à l'intérieur reste en place, avec un
+  avertissement qui le nomme, et sa cible n'est pas touchée. S'il pointe vers le plugin
+  actuel, supprimez-le vous-même quand plus rien n'utilise l'ancien chemin.
+- **Une désinstallation échoue** si elle ne peut pas supprimer l'ancien dossier du plugin.
 
-```bash
-apothem update --harness antigravity
-```
+### Si des données de l'App ont disparu
 
-Redérive la configuration native à partir de l'état actuel du profil partagé.
-Exécutez cette commande après avoir modifié `~/.config/apothem/profile.yaml` ou
-mis à niveau le paquet Apothem installé.
+Des versions antérieures supprimaient `~/.gemini/antigravity/`, le dossier propre à l'App,
+à chaque installation et mise à jour. Il contient les jetons de connexion des serveurs MCP
+(`mcp_oauth_tokens.json`), les transcriptions de sessions (`brain/`), les anciens skills
+globaux (`skills/`) et `sidecar_data/`. Cette version n'y touche jamais. Les dossiers de la CLI
+(`~/.gemini/antigravity-cli/`) et de l'IDE (`~/.gemini/antigravity-ide/`) ont conservé leurs
+paramètres et leur historique.
 
-## Désinstallation
+Chaque suppression a d'abord enregistré une copie dans
+`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. Cette version ne
+supprime jamais une telle copie, mais une version antérieure ne gardait que les 10 plus
+récentes et a pu en supprimer.
 
-```bash
-apothem uninstall --harness antigravity
-```
+1. Copiez `~/.apothem/backups/` ailleurs avant de relancer Apothem.
+2. Recopiez à la main ce dont vous avez besoin vers `~/.gemini/antigravity/`. Chaque
+   `<timestamp>` contient le dossier tel qu'il était lors de cette installation ou mise à
+   jour.
 
-Supprime le bloc Apothem de `~/.gemini/GEMINI.md` et conserve tout autre texte
-qui s'y trouve. Le fichier n'est supprimé que lorsqu'il n'y reste plus rien
-d'autre. Supprime aussi les clés d'Apothem de `plugin.json` dans le dossier du
-plugin `~/.gemini/config/plugins/apothem/` et conserve les vôtres, et supprime
-les fichiers Apothem des sous-dossiers `skills/`, `rules/`, `agents/` et
-`.apothem/support/` de ce dossier ; les autres fichiers qui s'y trouvent restent
-en place. Les stockages `memory/`, `contexts/` et `learning/` du dossier de
-données sont aussi supprimés, sauf si une autre installation d'Apothem les
-utilise encore. Chaque fichier est sauvegardé sous `~/.apothem/backups/` avant
-d'être modifié ou supprimé. Le YAML du profil partagé et le moteur Apothem ne
-sont pas affectés.
+Le [journal des modifications](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
+nomme les versions concernées.
 
-Une installation réalisée par une version antérieure place le plugin dans
-`~/.gemini/antigravity-cli/plugins/apothem/`, dans le dossier de données propre à
-la CLI. Une installation, une mise à jour ou une désinstallation par-dessus une
-telle installation sauvegarde ce dossier sous `~/.apothem/backups/` puis le
-supprime, y compris les fichiers à vous qu'il contient. Un lien symbolique ou une
-jonction Windows situé à ce chemin, au-dessus ou à l'intérieur du dossier est
-laissé en place, avec un avertissement qui le nomme, et rien de ce vers quoi il
-pointe n'est modifié ni sauvegardé. Un lien situé à ce chemin qui pointe vers le
-dossier actuel du plugin est laissé en place à chaque exécution, avec un
-avertissement : il subsiste après une désinstallation ; supprimez-le donc
-vous-même lorsque plus rien n'utilise l'ancien chemin. Une désinstallation
-supprime donc le dossier antérieur et, du dossier actuel, uniquement les fichiers
-Apothem décrits ci-dessus. Elle affiche chaque avertissement, et signale un échec
-plutôt qu'une réussite lorsque la suppression du dossier antérieur échoue.
-
-Chaque installation, mise à jour et désinstallation sauvegarde aussi
-`~/.antigravity/profile.yaml` sous `~/.apothem/backups/`, puis le supprime.
-Aucune version d'Apothem n'écrit ce fichier ; déplacez donc tout fichier à vous
-qui s'y trouverait avant d'exécuter l'une de ces commandes.
-
-L'installation, la mise à jour et la désinstallation ne touchent jamais
-`~/.gemini/antigravity/`, le dossier de données de l'App Antigravity. (Celui de
-la CLI est `~/.gemini/antigravity-cli/` et celui de l'IDE est
-`~/.gemini/antigravity-ide/`.) Le dossier de l'App contient ses jetons de
-connexion aux serveurs MCP (`mcp_oauth_tokens.json`), ses transcriptions de
-session (`brain/`), l'ancien dossier global de skills (`skills/`) et
-`sidecar_data/`. Les versions antérieures traitaient ce dossier comme une
-disposition qu'Apothem utilisait avant sa première version : elles le
-sauvegardaient sous `~/.apothem/backups/` et le supprimaient à chaque
-installation et mise à jour. Les paramètres et l'historique de session propres à
-la CLI, dans `~/.gemini/antigravity-cli/`, n'étaient pas affectés.
-
-Si une connexion de l'App, une transcription de session ou un skill à vous a
-disparu, les copies se trouvent dans
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` : un ensemble
-pour chaque installation ou mise à jour antérieure qui a trouvé le dossier,
-chacun contenant le dossier tel qu'il était alors. Apothem ne conserve que les
-10 ensembles de sauvegarde Antigravity les plus récents ; les copies issues
-d'installations plus anciennes ont donc peut-être déjà disparu, et la prochaine
-installation, mise à jour, désinstallation ou le prochain rollback en élague de
-nouveau. Copiez d'abord hors de `~/.apothem/backups/` les ensembles dont vous
-avez besoin.
-
-## Portail de conformité
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python` à
-la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-l'emplacement où l'installateur place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness antigravity` |
-| Échec de la vérification | Exécutez `apothem update --harness antigravity`, puis vérifiez à nouveau |
-| Contenu de configuration inattendu | Vérifiez `~/.config/apothem/profile.yaml` ou `--profile PATH`, puis relancez `apothem update --harness antigravity` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
-
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

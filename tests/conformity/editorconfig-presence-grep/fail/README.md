@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
 Fixture: editorconfig-presence-grep / fail
 

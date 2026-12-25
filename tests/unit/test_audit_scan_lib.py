@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the shared drift/classification scan scaffolding.
 
 ``apothem.audit._scan_lib`` is the foundation every drift scanner, the

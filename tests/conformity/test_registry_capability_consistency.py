@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behaviour contract for the registry-capability-consistency validator.
 
 The validator (``apothem.conformity.registry_capability_consistency_grep``)
@@ -32,7 +30,7 @@ _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 
 
 def test_passing_corpus_corrected_matrix_is_clean() -> None:
-    """Every non-exempt cell across all 17 harnesses is backed by evidence."""
+    """Every non-exempt cell across all 20 harnesses is backed by evidence."""
     result = rccg.check(_REPO_ROOT)
 
     assert result.passed is True, [
@@ -43,7 +41,7 @@ def test_passing_corpus_corrected_matrix_is_clean() -> None:
 
 
 def test_passing_corpus_sweeps_full_cohort() -> None:
-    """The sweep covers all 17 harnesses and a non-trivial cell count."""
+    """The sweep covers all 20 harnesses and a non-trivial cell count."""
     result = rccg.check(_REPO_ROOT)
 
     assert result.harnesses_checked == harness_registry.SUPPORTED_HARNESS_COUNT
@@ -184,4 +182,4 @@ def test_materializer_detection_against_real_authoring_harnesses() -> None:
     assert rccg._materializer_authors_mcp(_REPO_ROOT, "opencode") is True
     assert rccg._materializer_authors_mcp(_REPO_ROOT, "qwen_code") is True
     assert rccg._materializer_authors_mcp(_REPO_ROOT, "hermes") is True
-    assert rccg._materializer_authors_mcp(_REPO_ROOT, "cursor") is False
+    assert rccg._materializer_authors_mcp(_REPO_ROOT, "grok-build") is False

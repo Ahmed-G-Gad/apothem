@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Codex plugin under ``plugins/apothem/`` matches the documented layout.
 
 Codex documents a portable plugin as a root ``plugin.json`` manifest, a root

@@ -1,21 +1,23 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-10-25 %%
-%% provenance: commands/research-review.md §Workflow and §Mode --paper %%
-%% cross-reference: agents/fact-checker.md, commands/research-paper.md, commands/research-publish.md, rules/pre-emission-gate.md, skills/research-suite/references/external-paper-checks.md %%
+%% verified: 2026-12-20 %%
+%% cross-reference: agents/fact-checker.md, commands/research-paper.md, commands/research-publish.md, rules/pre-emission-gate.md, skills/research-suite/references/external-paper-checks.md, skills/research-suite/references/rebuttal-and-recovery.md %%
 flowchart TD
-    Start[/research-review invoked] --> Mode{"--paper supplied, or a paper given with no suite?"}
+    Start[/research-review invoked] --> After{"--rebuttal or --recover?"}
+    After -->|--rebuttal| Reb["Triage comments · route evidence requests · draft response · check manuscript against letter"]
+    After -->|--recover| Rec["Preserve · classify · choose one route · next-venue objection · recovery memo"]
+    Reb --> GateN
+    Rec --> GateN
+    After -->|no| Mode{"--paper supplied, or a paper given with no suite?"}
     Mode -->|yes| Ext["Mode --paper: intake · venue profile · roles · consistency audit"]
     Ext --> Score
     Mode -->|no| Gate0{Sequence Gate: paper + analysis + synthesis present?}
     Gate0 -->|no| Blocked[Halt: 'Blocked: run /research-paper first']
     Gate0 -->|yes| Ingest[Phase 1 read paper + evidence base · resolve venue standard]
     Ingest --> Venue{Venue standard resolved?}
-    Venue -->|no| Inquire[Structured inquiry: ratify venue bar]
+    Venue -->|no| Inquire[Structured inquiry: approve venue bar]
     Venue -->|yes| Score[Phase 2 score seven axes refute-by-default]
     Inquire --> Score
     Score --> Rerun[Phase 3 reproducibility re-run · key numbers vs analysis]

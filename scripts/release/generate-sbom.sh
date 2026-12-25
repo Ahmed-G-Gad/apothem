@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
-# Generate the CycloneDX SBOM for the built apothem distributions.
+# Generate the CycloneDX SBOM for the built Apothem distributions.
 #
 # A thin wrapper around generate_sbom.py, the same generator the release
 # workflow runs. It reads the wheel and sdist in DIST_DIR (default: dist/),

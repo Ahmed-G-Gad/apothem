@@ -1,13 +1,12 @@
 ---
 title: "diff"
-description: "Référence de la CLI pour la commande apothem diff."
+description: "Référence CLI de la commande apothem diff."
 machineTranslated: true
-sourceHash: "c04c91f0e63a082f"
+sourceHash: "4ab9d72cd05f8cae"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Prévisualise les changements de configuration en attente pour un seul
-environnement.
+Affichez ce que `apothem install` changerait maintenant pour un harnais. La commande n'écrit
+rien.
 
 ## Synopsis
 
@@ -17,68 +16,40 @@ apothem diff --harness NAME [--profile PATH] [--project PATH]
              [--format plain|json] [--json] [--no-color]
 ```
 
-`diff` est une commande d'inspection en lecture seule. Elle exécute la même
-matérialisation que celle qu'exécuterait la commande `install`, mais en mode
-simulation — rien n'est écrit sur le disque. Pour chaque cible en attente, elle
-affiche une action formulée en langage clair (par exemple `Write file`,
-`Merge directory`, `Install skills` ou `Prune stale files`), le chemin de la
-cible, un statut d'aperçu (`would create`, `would update`, `would remove` ou
-`no change`) et — pour les ancres détenues par l'opérateur qui seraient
-fusionnées — le diff unifié du changement. Le statut est calculé en comparant
-la source à la cible actuellement présente sur le disque ; une cible déjà
-conforme affiche donc `no change` et est masquée dans la vue par défaut. C'est
-la réponse à « que ferait `apothem install` à cet environnement en ce moment ? »,
-sans effectuer le changement.
+Chaque ligne donne une action (comme `Write file`, `Merge directory`, `Install
+skills` ou `Prune stale files`), le chemin et un état : `would create`, `would
+update` ou `would remove`. Pour un fichier qui contient votre texte à côté du bloc d'Apothem,
+`diff` affiche aussi les lignes qui changeraient. Les chemins qui correspondent déjà indiquent
+`no change` et ne s'affichent qu'avec `--verbose`.
 
-Le plan couvre chaque chemin que l'installation écrit : les entrées du
-manifeste, le fichier de configuration propre à l'environnement (par exemple
-`opencode.json` ou `config.yaml`), l'ancre d'instructions ou le document de
-profil dans lequel le profil partagé est projeté (comme `CLAUDE.md`), et les
-magasins de données partagés sous `.apothem/`. Juste après une installation,
-`diff` ne signale aucun changement en attente ; une réinstallation n'écrit alors
-rien et ne crée aucune nouvelle sauvegarde. `install --dry-run` affiche le même
-plan.
-
-Pour les adaptateurs qui écrivent des skills dans votre répertoire personnel, le
-plan liste ces dossiers avec leurs chemins dans le répertoire personnel, avant
-les fichiers du projet, et un dossier de skill qu'Apothem n'a pas écrit apparaît
-sous la forme d'un avertissement `skill_conflict`.
-
-Pour les cibles détenues par l'opérateur — des fichiers qui portent à la fois
-votre propre contenu et un bloc géré par Apothem — le diff montre les lignes
-exactes qui changeraient. Pour les autres cibles, l'action prévue et le statut
-d'aperçu sont résumés.
-
-La vue par défaut ne liste que les changements en attente. Passez `--verbose`
-pour voir le plan complet, y compris les cibles inchangées, annoté avec le type
-d'opération interne brut et le résultat. L'enveloppe `--json` n'est pas
-affectée par la couche d'affichage : elle porte toujours les champs bruts
-`operation` et `outcome` pour les consommateurs automatisés.
-
-`diff` opère sur un seul environnement. Contrairement à `install` ou à `verify`,
-elle n'accepte pas `all` ; passez un seul nom d'environnement.
+- Le plan couvre chaque chemin qu'écrit l'installation, y compris les dossiers de skills de votre
+  dossier personnel et les dossiers de données sous `.apothem/`. C'est le plan qu'affiche
+  `apothem install --dry-run`.
+- Juste après une installation, `diff` ne signale rien. Installer de nouveau n'écrit alors rien et
+  ne fait aucune sauvegarde.
+- Un dossier de skill qu'Apothem n'a pas écrit apparaît comme un avertissement `skill_conflict`.
+- La commande ne liste pas les fichiers d'une version antérieure que
+  [`update`](/docs/cli-reference/update#what-an-update-changes) supprime.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Adaptateur d'environnement à prévisualiser (obligatoire ; un seul environnement, pas `all`). |
-| `--profile PATH` | Chemin vers le YAML du profil partagé. Par défaut : `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Racine de projet pour les environnements à portée de projet. Obligatoire lorsque l'environnement sélectionné est à portée de projet. |
-| `--quiet`, `-q` | Supprime la sortie informative ; seules les erreurs sont émises. |
-| `--verbose`, `-v` | Affiche le plan complet, y compris les cibles inchangées, annoté avec le type d'opération brut et le résultat. |
+| `--harness NAME` | Harnais à prévisualiser (obligatoire). Un seul harnais ; `all` n'est pas accepté. |
+| `--profile PATH` | Profil à utiliser (par défaut : `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Dossier du projet. Obligatoire pour un harnais de projet. |
+| `--quiet`, `-q` | N'affiche que les erreurs. |
+| `--verbose`, `-v` | Affiche aussi les chemins inchangés, ainsi que l'opération interne et le résultat de chacun. |
 | `--format plain\|json` | Format de sortie (par défaut : `plain`). |
-| `--json` | Raccourci de `--format json`. |
+| `--json` | Raccourci pour `--format json`. |
 | `--no-color` | Désactive les codes de couleur ANSI dans la sortie. |
 | `-h`, `--help` | Affiche l'aide et quitte. |
 
 ## Sortie JSON
 
-L'enveloppe `--json` reflète l'enveloppe de l'installation en mode simulation.
-`status` vaut `dry_run`, `files_written` est toujours vide, et le bloc
-`materialization` ainsi que la liste `results` portent le détail complet des
-cibles prévues. Le champ `detail.diff` de chaque ligne de résultat détenue par
-l'opérateur porte la chaîne du diff unifié.
+Le document a la forme de celui d'un `install --dry-run`. `files_written` est toujours vide,
+`results` liste chaque chemin du plan, et `detail.diff` contient le diff d'un fichier que vous
+partagez avec Apothem.
 
 ```json
 {
@@ -111,20 +82,18 @@ l'opérateur porte la chaîne du diff unifié.
 
 ```bash
 apothem diff --harness claude-code
-apothem diff --harness cursor --project .
-apothem diff --harness claude-code --json
+apothem diff --harness grok-build --project . --json
 ```
 
 ## Codes de sortie
 
 | Code | Signification |
 |---|---|
-| 0 | Diff signalé (les changements en attente sont signalés ; ce n'est pas une erreur) |
-| 1 | Erreur attendue de validation, de profil, d'environnement ou de projet |
-| 64 | Erreur d'utilisation : une option ou une commande inconnue, ou une valeur d'option manquante ou invalide. Sous `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
+| 0 | Plan affiché, avec ou sans changements. |
+| 1 | Erreur attendue dans le profil, le harnais ou le projet. |
+| 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi
 
-- [apothem status](/docs/cli-reference/status) — signale l'état d'installation, de vérification et de dérive de chaque environnement
-- [apothem verify](/docs/cli-reference/verify) — vérifie l'installation d'un adaptateur d'environnement
-- [apothem install](/docs/cli-reference/install) — applique les changements prévisualisés
+- [apothem status](/docs/cli-reference/status) : la dérive de chaque harnais
+- [apothem install](/docs/cli-reference/install) : appliquer les changements

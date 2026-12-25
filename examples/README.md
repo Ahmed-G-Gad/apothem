@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Examples
 
 Minimal, runnable demonstrations of every artifact class in Apothem. Each subdirectory ships the smallest possible working example for one class plus a per-example `README.md` explaining what it demonstrates and how to use it.
@@ -14,7 +12,7 @@ Minimal, runnable demonstrations of every artifact class in Apothem. Each subdir
 | [`minimal-command/`](minimal-command/) | Slash command | A flat `.md` command definition with frontmatter and workflow |
 | [`minimal-hook/`](minimal-hook/) | Hook | A POSIX shell hook script wired into a `PreToolUse` event |
 | [`minimal-output-style/`](minimal-output-style/) | Output style | A flat `.md` output-style definition with `name` + `description` frontmatter |
-| [`minimal-plan-pipeline/`](minimal-plan-pipeline/) | Plan pipeline | A walkthrough of the core `/plan-spec` → `/plan-generate` → `/plan-review` → `/plan-execute` pipeline (`/plan-design` adds the architecture stage for architecture-bearing suites) |
+| [`minimal-plan-pipeline/`](minimal-plan-pipeline/) | Plan pipeline | A walkthrough of the core `/plan-spec` → `/plan-generate` → `/plan-review` → `/plan-execute` pipeline (`/plan-design` adds the design stage when the work has parts that must fit together) |
 | [`minimal-research-pipeline/`](minimal-research-pipeline/) | Research pipeline | A walkthrough of the thirteen-stage `/research-ideate` → `/research-spec` → `/research-theory` → `/research-sources` → `/research-synthesis` → `/research-proposal` → `/research-design` → `/research-experiment` → `/research-analysis` → `/research-paper` → `/research-review` → `/research-publish` → `/research-disseminate` pipeline (also driven end-to-end by the wrapped `/research` workflow) |
 | [`mcp/`](mcp/) | MCP server config | MCP server-configuration template (`example-server.json`) — templates only, no secrets |
 | [`harnesses/`](harnesses/) | Harness-native layout | Per-harness native install layouts (e.g. a Claude Code `settings.local.example.json`) |

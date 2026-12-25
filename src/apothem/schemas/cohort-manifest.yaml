@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Apothem cohort manifest.
 #
 # Validates against cohort.schema.json. Defines all six cohorts
@@ -28,7 +26,6 @@ cohorts:
         - ecosystem-audit
         - plan-suite
       agents:
-        - codebase-explorer
         - convention-auditor
         - quality-gate
         - memory-auditor
@@ -40,7 +37,7 @@ cohorts:
         - plan-audit
         - plan-execute
         - plan-status
-        - code-review
+        - code-audit
       rules:
         - agent-orchestration
         - context-management
@@ -53,8 +50,7 @@ cohorts:
     name: Developer
     description: >-
       The day-to-day build loop: review, audit, refactor, test, architecture,
-      documentation, dependencies, performance, accessibility, and user
-      experience. Code-craft and quality surfaces.
+      documentation, dependencies, accessibility, and user experience. Code-craft and quality surfaces.
     members:
       skills:
         - test-authoring
@@ -62,20 +58,17 @@ cohorts:
         - dependency-upgrade
         - incident-runbook
       agents:
-        - test-runner
         - refactor-surgeon
         - dependency-auditor
       commands:
-        - code-review
         - code-audit
         - architecture-review
         - docs-review
-        - perf-audit
         - a11y-audit
         - ux-review
         - dependency-audit
         - test-suite
-        - release-readiness
+        - release
       rules:
         - code-craft-python
         - code-craft-shell
@@ -103,7 +96,7 @@ cohorts:
         - supply-chain-audit
         - threat-model-audit
         - dependency-audit
-        - release-readiness
+        - release
       rules:
         - production-ready-prs
         - authority-inquiry
@@ -113,13 +106,12 @@ cohorts:
   - id: research
     name: Research
     description: >-
-      Multi-source investigation: research orchestration, source discovery,
-      synthesis, and adversarial fact-checking. The primary output is a cited
-      research artifact.
+      Investigation across sources: research orchestration, source discovery,
+      synthesis of given documents, and adversarial fact-checking. The primary
+      output is a cited research artifact.
     members:
       skills:
-        - multi-source-research
-        - source-synthesis
+        - knowledge-wiki
       agents:
         - research-scout
         - fact-checker
@@ -166,16 +158,13 @@ cohorts:
         - incident-runbook
         - secret-rotation
         - vuln-triage
-        - multi-source-research
-        - source-synthesis
+        - knowledge-wiki
         - prompt-engineering
         - eval-harness
       agents:
-        - codebase-explorer
         - convention-auditor
         - quality-gate
         - memory-auditor
-        - test-runner
         - refactor-surgeon
         - dependency-auditor
         - security-scanner
@@ -191,11 +180,9 @@ cohorts:
         - plan-audit
         - plan-execute
         - plan-status
-        - code-review
         - code-audit
         - architecture-review
         - docs-review
-        - perf-audit
         - a11y-audit
         - ux-review
         - dependency-audit
@@ -205,7 +192,7 @@ cohorts:
         - research
         - test-suite
         - eval
-        - release-readiness
+        - release
       rules:
         - agent-orchestration
         - context-management
@@ -231,11 +218,16 @@ per_harness_targets:
   harnesses:
     - antigravity
     - claude_code
+    - cline
     - codex
-    - cursor
+    - deepseek_harness
     - gemini_cli
     - github_copilot
+    - glm
+    - grok_build
     - hermes
+    - kimi_code
+    - muse_code
     - open_claw
     - opencode
     - qwen_code

@@ -2,47 +2,73 @@
 title: "migrate-workspace"
 description: "apothem migrate-workspace コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "5c4ab077cf1c93ba"
+sourceHash: "8eec9ce2710fba2d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-ハーネスごとのレガシーなワークスペースを、共有の `.apothem` レイアウトへ移行します。
+古い Apothem のレイアウトを共有の `.apothem/` フォルダーへ移動します。`--adopt` を付けると、Apothem を使う前に始めた作業を取り込みます。
 
-## 構文
+## 書式
 
 ```
 apothem migrate-workspace [--project PATH] [--dry-run]
+                          [--adopt [--move [--yes]] [--pattern GLOB]...]
                           [--quiet|-q] [--verbose|-v]
                           [--format plain|json] [--json] [--no-color]
 ```
 
-`migrate-workspace` は、ハーネスごとのレガシーなデータホーム（`.apothem/<harness>/...`）とレガシーな `.plans/` ツリーを、単一の共有作業ディレクトリ `.apothem/{plans,memory,learning,contexts}` へ統合します。
-基点は、`--project` が指定された場合はその解決済みのルート、指定されない場合は現在の作業ディレクトリ（プロジェクトローカルのデフォルト）です。
+`--project` のフォルダー、または現在のフォルダーで動作します。
 
-ハーネスごとのメモリ、コンテキスト、学習のストアは、id 単位で共有ストアへ和集合マージされます。学習シグナルは連結したうえで重複が除去されます。競合するレコード（同じ id で本体が異なるもの）はスキップされ、上書きされることは決してありません。
-レガシーな `.plans/` ツリーは `.apothem/plans/` の下へ移動します（そのフォルダーが存在しないか空の場合）。
-`.apothem/plans/` にすでに内容がある場合、`.plans/` はその場に残り、手動でマージすべきフォルダーを示すメモが追加されます（JSON の `notes` にも含まれます）。
-取り込まれる各ソースは、事前にバックアップされます。
-この移行はべき等です。すでに移行済みのツリーに対して再実行しても、何も起こりません。
+## 移行されるもの
+
+- **ハーネスごとの保存先**である `.apothem/<harness>/{memory,contexts,learning}`: `.apothem/memory/`、`contexts/`、`learning/` にマージします。ID が同じで本文が異なるレコードはスキップし、上書きしません。重複した学習シグナルは 1 つだけ残します。
+- **`.plans/`**: `.apothem/plans/` がないか空の場合は、そこへ移動します。そうでない場合はそのまま残り、手作業でマージするフォルダーを示す注記が出ます。
+
+取り込むものはすべて、先にバックアップします。再実行しても何も変わりません。
+
+## 未完了の作業の取り込み
+
+`--adopt` は、古いレイアウトがあれば上記の移行を実行してから、次をコピーします。
+
+- プロジェクトフォルダー直下にある、**名前が一致する作業ファイル**: `plan.md`、`plans.md`、`master-plan.md`、`spec.md`、`specs.md`、`requirements.md`、`roadmap.md`、`tasks.md`、`notes.md`、`todo.md`、`progress.md`、`handoff.md`、`open-items.md`、`-plan.md`、`-spec.md`、`-notes.md`（`-` の代わりに `_` でも可）で終わる名前、`.plan.md` で終わる名前。大文字と小文字は区別しません。`--pattern` を指定すると、この一覧が置き換わります。git が追跡するファイルは取り込みません。git が追跡対象を一覧表示できない場合は、プロジェクトのファイルを一切取り込みません。
+- **ハーネスがこのプロジェクト用に非公開フォルダーに保持しているメモリー**。ハーネスとパスは[メモリーフォルダー](/docs/reference/directory-tree#memory-folders)にまとめてあります。
+
+何かを取り込むまでは、`apothem install` は、該当するファイルを見つけるとこのドライランを案内します。フックが動く環境では、セッション開始時にも案内し、メモリーがある場合も対象です。
+
+リンクはたどりません。また、`.env*`、`*.pem`、`*.key`、`id_*` という名前のファイルは、パターンにかかわらず取り込みません。除外したものは注記で 1 つずつ示します。
+
+**コピー先。** `.apothem/adopted/<YYYY-MM-DD>/` です。ファイルは `files/` に、メモリーは `memories/<harness>/` に入り、各ソースとそのコピーを列挙する `REPORT.md` を作ります。
+
+**元のファイルは残ります。** `--move` を付けると、すべてのコピーを作成してレポートを書き込み、コピーの内容が同じであることを確認してから、取り込んだプロジェクトファイルを 1 つずつ削除します。`--yes` を付けない限り、先に確認を求めます。`--json` では、`--yes` がないと削除を拒否します。メモリーは、ハーネスが引き続き読むため、削除しません。
+
+**git が `.apothem/adopted/` を無視する必要があります。** メモリーは非公開のため、git リポジトリでは、プロジェクトフォルダーの `.gitignore` がこのフォルダーを対象に含めるまで何もコピーしません。[完全なブロック](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)を使えば対象に含まれ、プランはコミットできます。次の 2 行でも対象に含まれますが、その場合はすべてが git の対象外になります。
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+`.apothem/`、`adopted/`、日付フォルダーのいずれかがリンクの場合も、何もコピーしません。
+
+**再実行しても安全です。** 同じ内容ですでに取り込んだファイルはスキップします。前の日より後に変わったファイルは、新しい日付のフォルダーにコピーします。同じ日に変わったファイルは競合として列挙し、そのまま残します。コピーや削除ができないファイルは `failed` に列挙し、残りは処理を続けます。
 
 ## オプション
 
 | オプション | 説明 |
 |---|---|
-| `--project PATH` | レガシーなレイアウトを移行するフォルダー。指定しない場合は、現在の作業ディレクトリが使われます。 |
-| `--dry-run` | レガシーなレイアウトを検出し、書き込みを行わずに、移行される内容を報告します。 |
-| `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
-| `--verbose`, `-v` | 他のコマンドとの一貫性のために受け付けますが、このコマンドでは追加の出力はありません。 |
-| `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
-| `--json` | `--format json` の短縮形です。 |
-| `--no-color` | 出力中の ANSI カラーコードを無効にします。 |
+| `--project PATH` | 作業するフォルダー（既定値: 現在のフォルダー）。 |
+| `--dry-run` | 何が起こるかを報告するだけで、何も書き込みません。 |
+| `--adopt` | 未完了の作業も `.apothem/adopted/<YYYY-MM-DD>/` にコピーします。 |
+| `--move` | `--adopt` と併用: 取り込んだ各プロジェクトファイルを、コピーを確認した後に削除します。 |
+| `--yes` | `--adopt --move` と併用: 確認せずに削除します。 |
+| `--pattern GLOB` | `--adopt` と併用: 既定の一覧の代わりに使うファイル名のパターン。複数回指定できます。 |
+| `--quiet`, `-q` | エラーだけを出力します。 |
+| `--verbose`, `-v` | 一貫性のために受け付けます。追加の出力はありません。 |
+| `--format plain\|json` | 出力形式（既定値: `plain`）。 |
+| `--json` | `--format json` の短縮形。 |
+| `--no-color` | 出力の ANSI カラーコードを無効にします。 |
 | `-h`, `--help` | ヘルプを表示して終了します。 |
 
 ## JSON 出力
-
-`--json` のエンベロープは、移行の結果を含みます。
-移行が完了した場合、`status` は `success` となり、ペイロードはマージされたレコード数、`.plans/` ツリーが再配置されたかどうか、バックアップのルート、そしてスキップされた競合があればそれを報告します。
-`--dry-run` で呼び出した場合は、代わりに `legacy_layout_detected` を報告します。
 
 ```json
 {
@@ -61,37 +87,30 @@ apothem migrate-workspace [--project PATH] [--dry-run]
 }
 ```
 
-レガシーなレイアウトが存在しない場合、`migrated` は `false` となり、何も書き込まれません。
-`--dry-run` のエンベロープは結果のカウントを省略し、検出結果のみを報告します。
-
-```json
-{
-  "schema_version": 1,
-  "command": "migrate-workspace",
-  "base": "/home/example/project",
-  "dry_run": true,
-  "legacy_layout_detected": false
-}
-```
+- 古いレイアウトがない場合、`migrated` は `false` で、何も書き込みません。
+- `--dry-run` は、件数の代わりに `base`、`"dry_run": true`、`legacy_layout_detected` を返します。
+- `--adopt` は `migration`（上記の結果、または `null`）と `adoption` を返します。後者には `base`、日付の `folder`、`adopted`、`skipped`、`conflicts` の各一覧（各エントリーは `kind`、`origin`、`source`、`target` を持ちます）、`moved` のソース、`failed` の一覧（`path` と `reason`）、`notes`、`report` のパス（書き込まれなかった場合は `null`）があります。ファイルの処理に失敗した場合、`status` は `partial` です。
+- `--adopt --dry-run` は、`notes`、同じエントリーキーを持つ `adoptable` の一覧、そして `--move` を付けた場合は `would_remove` のパスを追加します。
 
 ## 例
 
 ```bash
-apothem migrate-workspace
+apothem migrate-workspace --dry-run
 apothem migrate-workspace --project .
-apothem migrate-workspace --dry-run --json
+apothem migrate-workspace --adopt --dry-run
+apothem migrate-workspace --adopt --move
 ```
 
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | 移行が完了した、またはレガシーなレイアウトが見つからなかった（移行するものがない） |
-| 1 | 予期されるエラー — 検証またはプロジェクトルートのエラー、あるいは移行の失敗 |
-| 64 | 使用法エラー: 不明なオプションまたはコマンド、あるいは欠落した、または無効なオプション値。`--json` の下では、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
+| 0 | 完了した、または移行するものがありません。 |
+| 1 | 想定内のエラー: 不正なプロジェクトフォルダー、移行の失敗、または拒否された取り込み。 |
+| 2 | `--adopt` の場合: 一部のファイルをコピーまたは削除できませんでした。残りは取り込みました。 |
+| 64 | 使用法エラー: 不明なオプションやコマンド、オプション値の欠落や不正、`--adopt` なしの `--move` や `--pattern`、または `--move` なしの `--yes`。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
 
 ## 関連項目
 
-- [apothem install](/docs/cli-reference/install) — 共有プロファイルからハーネスをマテリアライズする
-- [apothem status](/docs/cli-reference/status) — インストール、検証、ドリフトの状態を報告する
-- [計画ディシプリン](/docs/reference/plans-discipline) — 共有の `.apothem/plans/` レイアウト
+- [apothem status](/docs/cli-reference/status): インストールの状態とドリフト（内容のずれ）
+- [プランの規律](/docs/reference/plans-discipline): `.apothem/` に入れるもの

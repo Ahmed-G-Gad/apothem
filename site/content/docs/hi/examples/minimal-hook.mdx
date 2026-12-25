@@ -1,27 +1,29 @@
 ---
 title: "न्यूनतम हुक"
-description: "न्यूनतम Apothem हुक उदाहरण — हर फ़ाइल लेखन पर एक जाँच सक्रिय करें।"
+description: "Apothem हुक का न्यूनतम उदाहरण: हर फ़ाइल लिखने पर एक जाँच चलाएँ।"
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-यह उदाहरण संभव सबसे छोटा Apothem हुक दिखाता है: एक PreToolUse हुक जो हर `Write`
-टूल कॉल से पहले सक्रिय होता है और लक्ष्य पथ को लॉग करता है।
+Claude Code के लिए आपका अपना हुक: यह हर `Write` टूल कॉल से पहले चलता है और आपको फ़ाइल का पाथ दिखाता है।
 
-## हुक स्क्रिप्ट
+## स्क्रिप्ट लिखें
+
+इसे अपने प्रोजेक्ट में `.claude/hooks/log_writes.py` के रूप में सहेजें:
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## settings.json में पंजीकरण
+Claude Code आपको `systemMessage` दिखाता है। सफल हुक stderr पर जो लिखता है, उसे वह नहीं दिखाता।
+
+## उसे रजिस्टर करें
+
+इसे प्रोजेक्ट की `.claude/settings.json` में जोड़ें। Windows पर `python3` की जगह `python` लिखें:
 
 ```json
 {
@@ -32,7 +34,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,15 +44,16 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## हुक का परीक्षण
+matcher के रूप में `Write|Edit` संपादनों को भी शामिल करता है। Claude Code में `/hooks` उसके लोड किए हुक की सूची देता है। उससे कोई फ़ाइल बनाने को कहें, तो संदेश दिखता है। अगर Python को स्क्रिप्ट न मिले, तो वह 2 पर बाहर निकलता है, जिससे हर लेखन रुक जाता है: पाथ जाँचें।
 
-Claude Code में कोई भी फ़ाइल लेखन करें और हुक ट्रेस पैनल में stderr आउटपुट देखें।
+## लेखन रोकें
 
-## लेखन को अवरुद्ध करना
-
-लेखन को ब्लॉक करने के लिए, deny एनवेलप को stdout पर प्रिंट करें और फिर भी 0 के साथ बाहर निकलें, जैसा Apothem के अपने हुक करते हैं:
+इसकी जगह यह छापें, और तब भी 0 पर ही बाहर निकलें। Claude Code लेखन रोक देता है और मॉडल को कारण बताता है:
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+एग्ज़िट कोड 2 भी रोकता है, और stderr को कारण माना जाता है। किसी दूसरी त्रुटि के बाद लेखन आगे बढ़ जाता है। [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) में हर इवेंट और फ़ील्ड की सूची है।
+
+खुद Apothem में हुक जोड़ने के लिए [हुक बनाना](/docs/usage/hook-development) देखें।

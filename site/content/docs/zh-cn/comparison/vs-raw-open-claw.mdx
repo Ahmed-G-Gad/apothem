@@ -1,53 +1,39 @@
 ---
-title: "Apothem 对比原生 Open-Claw 配置"
-description: "手工维护 Open-Claw 配置，还是经由 Apothem 的共享 profile 来管理它。"
+title: "Apothem 与手工配置 Open-Claw 的对比"
+description: "在 Open-Claw 的 openclaw.json 和工作区中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "a63d807f20acee09"
+sourceHash: "94c7d42fedeadfdd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Open-Claw 读取 `~/.openclaw/openclaw.json`。Apothem 在
-`~/.openclaw/.apothem/support/skills/` 下安装共享的命令集合和技能集合，并编辑
-`~/.openclaw/openclaw.json` 中的两处。它把该目录添加到 `skills.load.extraDirs`，以便
-OpenClaw 加载这些技能。它把路径 `apothem/AGENTS.md` 添加到钩子条目
-`hooks.internal.entries.bootstrap-extra-files` 的路径列表中，没有该条目时会以
-`enabled: true` 创建它，以便 OpenClaw 加载它写入每个工作区的 Apothem 规则文件。它的
-`agents.defaults.skills` 是一个归你所有的名称白名单，且 MCP 是一个 CLI 面，因此
-Apothem 两者都不编写。
+Open-Claw 读取 `~/.openclaw/openclaw.json`，以及每个工作区中的指令文件（[技能设置](https://docs.openclaw.ai/tools/skills-config)、[工作区文件](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)）。Apothem 对它的支持处于预览阶段。
 
-## 状态
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | 工作区的 `AGENTS.md` | 每个工作区中的 `apothem/AGENTS.md`，由 `bootstrap-extra-files` 钩子加载；如果你没有该钩子的条目，安装时会启用它 |
+| 技能和命令 | `~/.openclaw/skills/` 或工作区中的文件夹 | 位于 `~/.openclaw/.apothem/support/skills/`，安装时把它加入 `skills.load.extraDirs` |
+| 规则、子代理和钩子 | 在 Open-Claw 中设置 | `~/.openclaw/.apothem/support/` 中的参考文件 |
 
-**预览。** Open-Claw 适配器面向当前已文档化的配置文件、额外的技能目录面以及内置的
-`bootstrap-extra-files` 钩子。规则通过工作区文件 `apothem/AGENTS.md` 加载；模板、agents
-与钩子材料仍属于 Apothem 支持材料。
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## 工作量对比
+## 仍归你管理的内容
 
-| 任务 | 原生手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写可复用技能 | 手工编辑配置和技能目录 | 在共享语料中编写一次 |
-| 让各工具的集合保持一致 | 逐工具手动 | `apothem update` 时自动 |
-| 安装 / 移除配置 | 手动 | `apothem install` / `apothem uninstall` |
-| 验证配置是否正确 | 手动检查 | `apothem verify --harness open-claw` |
+- 每个工作区自己的 `AGENTS.md`，以及 `openclaw.json` 中的所有其他键。
+- MCP 服务器（由 `openclaw mcp` 命令管理）和技能允许列表
+  `agents.defaults.skills`。
+- 与某个 Apothem 技能同名的你的技能：Open-Claw 最后读取
+  `skills.load.extraDirs`，因此使用你的那个。
+- 不要把自己的文件放在 `~/.openclaw/apothem/rules/` 中：每次安装和更新都会先备份、再删除其中不是
+  Apothem 放进去的内容。
 
-## Apothem 管理什么
+## 迁移过来
 
-Open-Claw 适配器写入 `openclaw.json`，把 Apothem 斜杠命令封装为技能，把 Apothem
-技能复制进被引用的支持目录，并把规则、模板、agents 与钩子材料保留在 Apothem
-支持子树下。
-它还会把 `apothem/AGENTS.md` 写入每个工作区，并在内置的 `bootstrap-extra-files` 钩子中
-注册它，因此 OpenClaw 无需改动工作区自己的 `AGENTS.md` 就能加载 Apothem 规则。
-OpenClaw 在你的工作区、`~/.agents/skills` 与 `~/.openclaw/skills` 这些来源之后才读取
-`skills.load.extraDirs`，因此其中任何一处的同名技能都会取代 Apothem 的副本被使用。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 迁移路径
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. 如果尚未创建共享 profile，运行 `apothem profile init`。
-2. 把可复用的 Open-Claw 技能或命令提示词移入共享语料。
-3. 运行 `apothem install --harness open-claw` 以渲染原生配置和支持技能目录。
-4. 运行 `apothem verify --harness open-claw` 以确认配置已落地。
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness open-claw`。
 
-## 接着阅读
-
-- [Open-Claw 适配器参考](/docs/harnesses/open-claw)
-- [对比概览](/docs/comparison)
+[Open-Claw 页面](/docs/harnesses/open-claw)列出了所有文件、限制和已知问题。

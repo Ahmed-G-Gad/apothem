@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Hook dispatcher and per-event context emitters.
 
-This package carries the apothem hook-event pipeline. The runtime
+This package carries the Apothem hook-event pipeline. The runtime
 entry-points are:
 
 * ``apothem.hooks.dispatch`` — the harness-side dispatcher. Harness

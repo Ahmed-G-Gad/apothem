@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The ``--all-perwrite`` corpus runner over a git-tracked fixture tree.
 
 Why these tests exist. The corpus mode routes every git-tracked file through
@@ -11,10 +9,10 @@ never gate.
 
 These tests are HERMETIC: each constructs a throwaway git repository in a
 ``tmp_path`` (the runner enumerates the corpus via ``git ls-files``, so the
-fixture must be a real work tree) and never touches the live apothem repo. The
+fixture must be a real work tree) and never touches the live Apothem repo. The
 fixtures plant one violation per representative matcher class — a blocking
-``unpinned-action`` (to drive the strict FAIL), plus advisory ``bare-except``,
-``magic-number``, ``hedging``, and ``file-header`` (SPDX) violations — and assert
+``unpinned-action`` (to drive the strict FAIL), plus advisory ``bare-except`` and
+``magic-number`` violations, plus ``hedging`` prose — and assert
 both the aggregate strict verdict and the per-suffix scoping invariant (a
 Markdown file is never bare-except-scanned; a Python file is).
 """
@@ -30,17 +28,6 @@ import pytest
 from apothem.conformity import gate
 from tests._shared.git_env import hermetic_git_env
 
-# The canonical SPDX header lines the fixtures prepend so the planted fixture
-# files pass the file-header matcher. Held as standalone constants (no trailing
-# newline adjacent to the identifier token) so the REUSE linter parses a clean
-# ``MIT`` expression rather than ``MIT\n\n``. The fixture block below is bracketed
-# by REUSE-Ignore markers regardless, since these embedded header lines are test
-# DATA, not this file's own license declaration (which is the line-1 header).
-#
-# REUSE-IgnoreStart
-_SPDX_HASH = "# SPDX-License-Identifier: MIT"
-_SPDX_HTML = "<!-- SPDX-License-Identifier: MIT -->"
-
 # A GitHub Actions ``uses:`` ref pinned by 40-char commit SHA — the
 # unpinned-action matcher's GREEN form. Its unpinned counterpart (``@v4``) is
 # the blocking violation the FAIL fixtures plant.
@@ -49,14 +36,12 @@ _UNPINNED_USES = "actions/checkout@v4"
 
 # A workflow body that is clean for the blocking unpinned-action matcher.
 _CLEAN_WORKFLOW = (
-    f"{_SPDX_HASH}\n\n"
     "name: ci\non: [push]\n"
     "jobs:\n  build:\n    runs-on: ubuntu-latest\n"
     f"    steps:\n      - uses: {_PINNED_USES}\n"
 )
 # Same workflow with the unpinned ``@v4`` ref — trips the BLOCKING matcher.
 _BLOCKING_WORKFLOW = (
-    f"{_SPDX_HASH}\n\n"
     "name: ci\non: [push]\n"
     "jobs:\n  build:\n    runs-on: ubuntu-latest\n"
     f"    steps:\n      - uses: {_UNPINNED_USES}\n"
@@ -66,29 +51,22 @@ _BLOCKING_WORKFLOW = (
 # matcher (and is a deterministic, suffix-scoped check that must NOT fire on
 # a Markdown file).
 _BARE_EXCEPT_PY = (
-    f"{_SPDX_HASH}\n\n"
     "def f() -> None:\n    try:\n        pass\n    except:\n        pass\n"
 )
 # Python source with a repeated magic number — trips the ADVISORY magic-number
 # matcher (the literal 4242 appears twice; 0/1/2/-1 are exempt).
 _MAGIC_NUMBER_PY = (
-    f"{_SPDX_HASH}\n\n"
     "def g(x: int) -> int:\n    a = x * 4242\n    b = x + 4242\n    return a + b\n"
 )
 # Markdown prose carrying hedging vocabulary AND the token ``except:`` — the
 # hedging matcher (ADVISORY) fires on "usually"/"typically"; the bare-except
 # matcher must NOT fire on this Markdown file (per-suffix scoping).
 _HEDGING_MD = (
-    f"{_SPDX_HTML}\n\n"
     "# Notes\n\n"
     "This usually works and is typically fine. Prose mentioning except: inline.\n"
 )
-# A Python file with NO SPDX header — trips the ADVISORY file-header matcher.
-_HEADERLESS_PY = 'x = "no header here"\n'
-
 # A clean Python body used by the clean-tree fixtures.
-_CLEAN_PY = f"{_SPDX_HASH}\n\ndef h(x: int) -> int:\n    return x\n"
-# REUSE-IgnoreEnd
+_CLEAN_PY = "def h(x: int) -> int:\n    return x\n"
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -160,7 +138,6 @@ def test_strict_fail_on_blocking_violation(tmp_path: Path) -> None:
             "src/planted.py": _BARE_EXCEPT_PY,
             "src/magic.py": _MAGIC_NUMBER_PY,
             "docs/notes.md": _HEDGING_MD,
-            "src/headerless.py": _HEADERLESS_PY,
         },
     )
     payload = _run(repo)
@@ -185,11 +162,11 @@ def test_strict_exit_nonzero_on_blocking_violation(tmp_path: Path) -> None:
 def test_advisory_violations_reported_not_gating(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The planted bare-except / magic-number / hedging / SPDX violations
+    """The planted bare-except / magic-number / hedging violations
     surface in the ADVISORY set but do NOT flip the blocking verdict.
 
-    ``file_header_grep`` (and the other anchor-scoped matchers) resolve a file
-    relative to the apothem repo root OR a configured conformity scope; the
+    The anchor-scoped matchers resolve a file
+    relative to the Apothem repo root OR a configured conformity scope; the
     throwaway repo is neither by default, so the test points the conformity
     scope at it via the ``APOTHEM_CONFORMITY_SCOPE`` seam — exactly how a
     per-write hook scopes a write under a hook-capable harness root.
@@ -215,29 +192,6 @@ def test_advisory_violations_reported_not_gating(
     assert "magic_number_grep" in advisory
     assert "hedging_grep" in advisory
     assert payload["advisory_findings_present"] is True
-
-
-def test_headerless_file_blocks(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A file without the SPDX header line is a BLOCKING finding.
-
-    ``file_header_grep`` joined the blocking set once it was green over the
-    tracked corpus, so a header-less file fails the strict verdict.
-    """
-    monkeypatch.setenv("APOTHEM_CONFORMITY_SCOPE", str(tmp_path))
-    repo = _seed_repo(
-        tmp_path,
-        {
-            "workflow.yml": _CLEAN_WORKFLOW,
-            "src/headerless.py": _HEADERLESS_PY,
-        },
-    )
-    payload = _run(repo)
-    assert payload["passed"] is False
-    blocking = payload["blocking"]
-    assert isinstance(blocking, list)
-    assert "file_header_grep" in {entry["matcher"] for entry in blocking}
 
 
 # --- Per-suffix scoping invariant -------------------------------------------

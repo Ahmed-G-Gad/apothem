@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Claude Code rule scoping: ``pathFilter`` becomes the native ``paths:`` list.
 
@@ -49,7 +47,7 @@ def _rule(tmp_path: Path, path_filter: str, always: bool) -> Path:
         'description: "A rule."\n'
         f'pathFilter: "{path_filter}"\n'
         f"alwaysApply: {'true' if always else 'false'}\n"
-        "---\n\n<!-- SPDX-License-Identifier: MIT -->\n\n# Rule\n",
+        "---\n\n# Rule\n",
         encoding="utf-8",
     )
     return path

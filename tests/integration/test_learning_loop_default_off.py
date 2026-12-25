@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """End-to-end test that the continuous-learning loop is default-off.
 
 Covers Phase 00I task 10 (loop half): with the opt-in flag unset in the shared
@@ -17,8 +15,10 @@ from apothem.lib.learning import (
     LearningSignal,
     LearningStore,
     capture,
+    capture_event,
     extract_patterns,
     promote,
+    run_cycle,
 )
 from apothem.lib.profile import load_profile_file
 from apothem.schemas import profile_minimal_path
@@ -66,3 +66,25 @@ def test_loop_is_inert_when_flag_unset(tmp_path: Path) -> None:
             is None
         )
     assert not skills_dir.exists()
+
+
+def test_hook_entry_and_cycle_are_inert_when_flag_unset(tmp_path: Path) -> None:
+    # Arrange: default-off profile + an empty data home.
+    profile = load_profile_file(profile_minimal_path())
+    home = resolve_shared_data_home(base=tmp_path).ensure()
+
+    # Act: a hook reports an event, then a learning cycle runs.
+    captured = capture_event(
+        {"kind": "correction", "summary": "x", "agent": "quality-gate"},
+        profile=profile,
+        data_home=home,
+    )
+    result = run_cycle(profile, home, today="2026-12-21")
+
+    # Assert: nothing captured, no lessons files, nothing promoted.
+    assert captured is None
+    assert LearningStore(home).count() == 0
+    assert result.signals == 0
+    assert result.promoted == ()
+    assert not (home.learning / "lessons").exists()
+    assert not (home.learning / "skills").exists()

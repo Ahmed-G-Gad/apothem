@@ -1,63 +1,35 @@
 ---
-title: "\u2066/supply-chain-audit\u2069"
-description: "\u200F\u2066/supply-chain-audit\u2069 — تدقيق سلسلة التوريد مقابل معايير \u2066SLSA + Sigstore + SBOM\u2069."
+title: "/supply-chain-audit"
+description: "يدقِّق خط معالجة الإصدار: إثبات المصدر والتوقيع وSBOM وتثبيت الإجراءات والأذونات."
 machineTranslated: true
-sourceHash: "ead7430551f8a6af"
+sourceHash: "38cdaf3009ea45a5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **الدور:** مُدقِّق سلسلة التوريد
-- **موضع خط الأنابيب:** القلعة
+يفحص كيف يبني المشروع وينشر، وفق <bdi>SLSA Build track</bdi> و<bdi>Sigstore</bdi>
+و<bdi>OpenSSF Scorecard</bdi>. أما الحزم التي يستعملها المشروع، فشغِّل لها
+[`/dependency-audit`](/docs/pipeline/dependency-audit)؛ ويقرأ هذا التدقيق ملاحظاته
+إذا وُجدت.
 
-تدقيق سلسلة التوريد مقابل معايير <bdi>SLSA + Sigstore + SBOM</bdi>.
+## الاستخدام
 
-## الاستدعاء المعياري
-
-```bash
-/supply-chain-audit
+```text
+/supply-chain-audit path/to/repo/ [--focus AXIS] [--dry-run]
 ```
 
-مع وسائط:
+| الوسيطة | ما تفعله |
+| --- | --- |
+| `path/to/repo/` | مطلوبة. المستودع. |
+| `--focus AXIS` | يفحص مجالًا واحدًا: `slsa` أو `sigstore` أو `sbom` أو `scorecard` أو `reuse` أو `action-pinning` أو `permissions`. |
+| `--dry-run` | يذكر ما كان سيفحصه، ولا يكتب شيئًا. |
 
-```bash
-/supply-chain-audit [path/to/repo/] [--focus AXIS] [--dry-run]
-```
+## ما يحتاج إليه
 
-## المدخلات
+يحتاج إلى واحد على الأقل من: تهيئة تكامل مستمر (CI)، أو سكربت إصدار، أو بيان بناء؛ ويرفض
+إذا لم يوجد أيّ منها. دون تكامل مستمر يسأل قبل أن يواصل.
 
-خط أنابيب إصدار مستودع المُضيف
+المشروع الذي يوقّع بنظام غير <bdi>Sigstore</bdi> يُحكَم عليه وفق نظامه هو.
 
-## المخرجات
+## ما يكتبه
 
-نتائج سلسلة التوريد في <bdi>`_inputs/supply-chain-audit-findings.md`</bdi>
-
-## في اتجاه المصبّ
-
-مرحلة <bdi>supply-chain-audit</bdi> من تسلسل مراجعة التدقيق
-
-## مراحل سير العمل
-
-يُنفِّذ الأمر خمس مراحل للتدقيق: استيعاب المدخلات، وجولة على كل محور، وفرز كل نتيجة، وإصدار النتائج، وبوابة التحقّق.
-
-## أنماط الفشل
-
-| العَرَض | السبب | الاستعادة |
-|---------|-------|----------|
-| متطلب مسبق غير مكتمل | لم تنتهِ المرحلة المعتمَد عليها | أكمل المرحلة في اتجاه المنبع أولًا |
-| بوابة الجودة <bdi>FAIL</bdi> | المُخرَج لا يفي بالمعايير | أصلِح المُخرَج وأعِد التشغيل |
-| رفض الهدف | الهدف يفتقر إلى سطح إصدار | مرِّر جذر مستودع يحتوي <bdi>.github/workflows/</bdi> أو سكربت إصدار أو بيان بناء |
-
-## أمثلة
-
-```bash
-# Dry-run to preview what would happen
-/supply-chain-audit --dry-run
-
-# Execute against a host repository
-/supply-chain-audit path/to/repo/
-```
-
-## إحالات مرجعية
-
-- [نظرة عامة على خط الأنابيب](/docs/pipeline)
-- [قالب حزمة الخطة الرئيسية](/docs/reference/commands)
+`_inputs/supply-chain-audit-findings.md`. انظر
+[القواعد المشتركة بين عمليات التدقيق](/docs/pipeline#rules-the-audits-share).

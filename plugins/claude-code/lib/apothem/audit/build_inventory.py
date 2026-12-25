@@ -1,22 +1,17 @@
-# SPDX-License-Identifier: MIT
-
 """Walk an ecosystem root and produce a machine-readable inventory.
 
-Why this tool exists. Subsequent audit work (drift detection, header
-coverage, multi-surface conventions, validator authoring) needs a single
+Why this tool exists. Subsequent audit work (drift detection,
+multi-surface conventions, validator authoring) needs a single
 authoritative description of every file in the working tree: its path,
-size, content hash, line count, ecosystem-class, and authorship-banner
-status. Without that one source of truth, each consumer would re-walk
-the tree with subtly different filters and produce drift between scans.
+size, content hash, line count, and ecosystem-class. Without that one
+source of truth, each consumer would re-walk the tree with subtly
+different filters and produce drift between scans.
 This tool emits ``inventory.json`` once; every downstream pass reads it.
 
 What the inventory captures. Per file: ``path`` (relative to root),
 ``size`` (bytes), ``mtime`` (ISO 8601 UTC), ``sha256`` (hex digest),
 ``line-count`` (text files only — None for binaries), ``class`` (one of
-the canonical thirteen classes below), ``header-status`` (
-``present-canonical`` / ``present-malformed`` / ``absent`` /
-``not-applicable``), and ``header-variant`` (the comment-syntax family
-the file's authorship banner would use, when applicable).
+the canonical thirteen classes below).
 
 What the inventory excludes. Version-control internals (``.git``),
 Python bytecode caches (``__pycache__``), virtual environments
@@ -39,8 +34,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Final
 
-# Thirteen canonical ecosystem classes. The classification matrix at the
-# next audit phase refines these verdicts; this pass assigns one class per
+# Thirteen canonical ecosystem classes. ``classify_artifacts`` gives each file
+# its verdict from them; this pass assigns one class per
 # file via path-prefix lookup with extension-based fallbacks.
 CLASS_MEMORY: Final[str] = "memory"
 CLASS_AGENT: Final[str] = "agent"
@@ -72,19 +67,6 @@ ALL_CLASSES: Final[tuple[str, ...]] = (
     CLASS_UNKNOWN,
 )
 
-# Header-status taxonomy. The four values are mutually exclusive per file.
-HEADER_PRESENT_CANONICAL: Final[str] = "present-canonical"
-HEADER_PRESENT_MALFORMED: Final[str] = "present-malformed"
-HEADER_ABSENT: Final[str] = "absent"
-HEADER_NOT_APPLICABLE: Final[str] = "not-applicable"
-
-ALL_HEADER_STATUSES: Final[tuple[str, ...]] = (
-    HEADER_PRESENT_CANONICAL,
-    HEADER_PRESENT_MALFORMED,
-    HEADER_ABSENT,
-    HEADER_NOT_APPLICABLE,
-)
-
 # Path-prefix to class mapping. The ordering is irrelevant — every key is
 # matched against the file's relative-path top-level segment. Files outside
 # any registered prefix fall through to extension-based classification.
@@ -113,6 +95,10 @@ PATH_PREFIX_CLASSES: Final[dict[str, str]] = {
     ".plans": CLASS_PLAN_ARTIFACT,
 }
 
+# The plans home. The other folders of ``.apothem`` hold other state, so its
+# top-level segment alone does not make a file a plan-artifact.
+PLANS_HOME: Final[tuple[str, str]] = (".apothem", "plans")
+
 # Settings files at the working-tree root carry the settings class regardless
 # of the absent ``settings/`` directory. The Claude-Code installable example
 # (``settings.json``) lives under
@@ -127,7 +113,7 @@ ROOT_SETTINGS_FILES: Final[frozenset[str]] = frozenset(
 
 # Files at the working-tree root that contribute to the scaffolding class.
 # Covers the build-runner, lint configs, line-ending policy, install/update/
-# uninstall scripts, version pin, secret-scan config, license header policy,
+# uninstall scripts, version pin, secret-scan config, license policy,
 # and contributor mapping that any modern dotfiles repository carries at root.
 ROOT_SCAFFOLDING_FILES: Final[frozenset[str]] = frozenset(
     {
@@ -222,8 +208,7 @@ SKIPPED_DIRS: Final[frozenset[str]] = frozenset(
     }
 )
 
-# File extensions treated as binary. The header-status check skips these and
-# the line-count returns None.
+# File extensions treated as binary. The line-count returns None for these.
 BINARY_EXTENSIONS: Final[frozenset[str]] = frozenset(
     {
         ".png",
@@ -259,101 +244,6 @@ BINARY_EXTENSIONS: Final[frozenset[str]] = frozenset(
     }
 )
 
-# Lockfiles, generated assets, and vendored data are all not-applicable for
-# the authorship banner. Adding a banner to JSON / lockfiles would break
-# parsing; vendored content carries upstream attribution and must not be
-# overwritten.
-NOT_APPLICABLE_EXTENSIONS: Final[frozenset[str]] = frozenset(
-    {
-        ".json",
-        ".lock",
-        ".min.js",
-        ".min.css",
-    }
-)
-
-# Filename patterns that mark a file as not-applicable for banner injection.
-NOT_APPLICABLE_NAMES: Final[frozenset[str]] = frozenset(
-    {
-        "LICENSE",
-        "VERSION",
-        "go.sum",
-        "package-lock.json",
-        "yarn.lock",
-        "pnpm-lock.yaml",
-        "Pipfile.lock",
-        "poetry.lock",
-        "uv.lock",
-    }
-)
-
-# Header-variant family per filetype. The variants enumerate which comment
-# syntax the canonical single-line ``SPDX-License-Identifier: MIT`` header uses
-# on this filetype. The values are intent labels; the byte-exact header line
-# lives in the ``src/apothem/schemas/authorship-header.txt`` fixture.
-HEADER_VARIANT_HASH: Final[str] = "hash"  # `# ...` line-comments
-HEADER_VARIANT_DOUBLE_SLASH: Final[str] = "double-slash"  # `// ...`
-HEADER_VARIANT_HTML: Final[str] = "html"  # `<!-- ... -->`
-HEADER_VARIANT_C_BLOCK: Final[str] = "c-block"  # `/* ... */`
-HEADER_VARIANT_SEMICOLON: Final[str] = "semicolon"  # `; ...`
-HEADER_VARIANT_DOUBLE_DASH: Final[str] = "double-dash"  # `-- ...`
-HEADER_VARIANT_NONE: Final[str] = "none"  # not-applicable
-
-EXTENSION_VARIANT: Final[dict[str, str]] = {
-    ".py": HEADER_VARIANT_HASH,
-    ".sh": HEADER_VARIANT_HASH,
-    ".bash": HEADER_VARIANT_HASH,
-    ".zsh": HEADER_VARIANT_HASH,
-    ".ps1": HEADER_VARIANT_HASH,
-    ".psm1": HEADER_VARIANT_HASH,
-    ".psd1": HEADER_VARIANT_HASH,
-    ".yaml": HEADER_VARIANT_HASH,
-    ".yml": HEADER_VARIANT_HASH,
-    ".toml": HEADER_VARIANT_HASH,
-    ".ini": HEADER_VARIANT_SEMICOLON,
-    ".cfg": HEADER_VARIANT_HASH,
-    ".conf": HEADER_VARIANT_HASH,
-    ".md": HEADER_VARIANT_HTML,
-    ".markdown": HEADER_VARIANT_HTML,
-    ".html": HEADER_VARIANT_HTML,
-    ".htm": HEADER_VARIANT_HTML,
-    ".xml": HEADER_VARIANT_HTML,
-    ".svg": HEADER_VARIANT_HTML,
-    ".js": HEADER_VARIANT_DOUBLE_SLASH,
-    ".ts": HEADER_VARIANT_DOUBLE_SLASH,
-    ".jsx": HEADER_VARIANT_DOUBLE_SLASH,
-    ".tsx": HEADER_VARIANT_DOUBLE_SLASH,
-    ".java": HEADER_VARIANT_DOUBLE_SLASH,
-    ".go": HEADER_VARIANT_DOUBLE_SLASH,
-    ".rs": HEADER_VARIANT_DOUBLE_SLASH,
-    ".swift": HEADER_VARIANT_DOUBLE_SLASH,
-    ".kt": HEADER_VARIANT_DOUBLE_SLASH,
-    ".c": HEADER_VARIANT_C_BLOCK,
-    ".cpp": HEADER_VARIANT_C_BLOCK,
-    ".h": HEADER_VARIANT_C_BLOCK,
-    ".hpp": HEADER_VARIANT_C_BLOCK,
-    ".css": HEADER_VARIANT_C_BLOCK,
-    ".scss": HEADER_VARIANT_C_BLOCK,
-    ".sql": HEADER_VARIANT_DOUBLE_DASH,
-    ".lua": HEADER_VARIANT_DOUBLE_DASH,
-    ".hs": HEADER_VARIANT_DOUBLE_DASH,
-}
-
-# Banner heuristic markers. The narrowed canonical header is the single
-# ``SPDX-License-Identifier:`` line; its presence near the file head marks
-# ``present-canonical``. The retired branded-banner author mark is retained
-# as a legacy signal: a file still carrying it (but not the SPDX line) is a
-# not-yet-narrowed header and counts ``present-malformed``. This stays a
-# coarse sizing heuristic; the per-file authoritative verdict is recomputed
-# downstream by the header-coverage scanner.
-SPDX_PREFIX_TEXT: Final[str] = "SPDX-License-Identifier:"
-LEGACY_AUTHOR_MARK: Final[str] = "Copyright (c) Ahmed G. Gad"
-
-# Number of leading lines scanned for banner presence. Forty lines covers
-# every shebang + interpreter-pragma + copyright-block prelude shape the
-# canonical filetype variants emit.
-BANNER_SCAN_LINE_BUDGET: Final[int] = 40
-
 # Buffer size for SHA-256 streaming digest. Sized to balance syscall count
 # against memory residency for the small-to-medium file sizes typical in
 # this ecosystem.
@@ -373,8 +263,6 @@ class FileRecord:
     sha256: str
     line_count: int | None
     file_class: str
-    header_status: str
-    header_variant: str
 
     def to_json(self) -> dict[str, object]:
         """Render the record as the JSON-friendly dict the inventory emits."""
@@ -385,8 +273,6 @@ class FileRecord:
             "sha256": self.sha256,
             "line-count": self.line_count,
             "class": self.file_class,
-            "header-status": self.header_status,
-            "header-variant": self.header_variant,
         }
 
 
@@ -396,8 +282,6 @@ class InventoryStats:
 
     total_files: int = 0
     by_class: dict[str, int] = field(default_factory=dict)
-    by_header_status: dict[str, int] = field(default_factory=dict)
-    by_header_variant: dict[str, int] = field(default_factory=dict)
     skipped_directories: list[str] = field(default_factory=list)
 
 
@@ -407,6 +291,16 @@ def classify_file(relative_path: Path) -> str:
     Path-prefix lookup is the primary signal; root-level filename matches
     cover the scaffolding / docs / settings cases at the working-tree root
     where no enclosing directory carries a registered prefix.
+
+    Args:
+        relative_path: The file's path under the root.
+
+    Returns:
+        One of :data:`ALL_CLASSES`; :data:`CLASS_UNKNOWN` when nothing matches.
+
+    Example:
+        >>> classify_file(Path("rules/session-closure.md"))
+        'docs'
     """
     parts = relative_path.parts
     if not parts:
@@ -422,6 +316,9 @@ def classify_file(relative_path: Path) -> str:
             return CLASS_DOCS
         return CLASS_UNKNOWN
 
+    if parts[:2] == PLANS_HOME and len(parts) > 2:
+        return CLASS_PLAN_ARTIFACT
+
     top = parts[0]
     if top in PATH_PREFIX_CLASSES:
         return PATH_PREFIX_CLASSES[top]
@@ -429,33 +326,24 @@ def classify_file(relative_path: Path) -> str:
     return CLASS_UNKNOWN
 
 
-def header_variant_for(relative_path: Path) -> str:
-    """Resolve the comment-syntax variant the canonical banner would use."""
-    name = relative_path.name
-    if name in NOT_APPLICABLE_NAMES:
-        return HEADER_VARIANT_NONE
-
-    suffix = relative_path.suffix.lower()
-    if suffix in NOT_APPLICABLE_EXTENSIONS:
-        return HEADER_VARIANT_NONE
-    if suffix in BINARY_EXTENSIONS:
-        return HEADER_VARIANT_NONE
-
-    return EXTENSION_VARIANT.get(suffix, HEADER_VARIANT_NONE)
-
-
 def is_binary_file(relative_path: Path) -> bool:
     """Treat the file as binary based on its extension.
 
-    Conservative — when the suffix is not a known binary extension and the
-    file is otherwise text-shaped (carries a banner-eligible variant or
-    falls outside the binary set entirely), the file is read as text.
+    Conservative — when the suffix is not a known binary extension, the
+    file is read as text.
     """
     return relative_path.suffix.lower() in BINARY_EXTENSIONS
 
 
 def compute_sha256(absolute_path: Path) -> str:
-    """Stream the file through SHA-256 and return the lowercase hex digest."""
+    """Stream the file through SHA-256 and return the lowercase hex digest.
+
+    Args:
+        absolute_path: The file to read, in chunks, so its size does not matter.
+
+    Returns:
+        64 hexadecimal digits.
+    """
     digest = hashlib.sha256()
     with absolute_path.open("rb") as handle:
         while chunk := handle.read(SHA256_BUFFER_BYTES):
@@ -464,7 +352,15 @@ def compute_sha256(absolute_path: Path) -> str:
 
 
 def count_lines(absolute_path: Path) -> int | None:
-    """Count newline-terminated lines; return None when the file is binary."""
+    """Count the lines of a file, whatever its encoding.
+
+    Args:
+        absolute_path: The file to read.
+
+    Returns:
+        The number of lines, a last one without a newline included, or None when the
+        file cannot be read.
+    """
     try:
         with absolute_path.open("rb") as handle:
             count = 0
@@ -475,37 +371,16 @@ def count_lines(absolute_path: Path) -> int | None:
         return None
 
 
-def scan_banner(absolute_path: Path, variant: str) -> str:
-    """Inspect the file's leading lines for the canonical banner pattern.
-
-    The scan returns one of the four header-status values. Files whose
-    variant resolves to ``none`` (binary, lockfile, vendored, generated)
-    short-circuit to ``not-applicable``. Otherwise the leading scan-line
-    budget is read as text; the count of distinct banner marks observed
-    determines the verdict.
-    """
-    if variant == HEADER_VARIANT_NONE:
-        return HEADER_NOT_APPLICABLE
-
-    try:
-        with absolute_path.open("r", encoding="utf-8", errors="replace") as handle:
-            head_lines: list[str] = []
-            for _, line in zip(range(BANNER_SCAN_LINE_BUDGET), handle, strict=False):
-                head_lines.append(line)
-    except OSError:
-        return HEADER_ABSENT
-
-    head_text = "".join(head_lines)
-
-    if SPDX_PREFIX_TEXT in head_text:
-        return HEADER_PRESENT_CANONICAL
-    if LEGACY_AUTHOR_MARK in head_text:
-        return HEADER_PRESENT_MALFORMED
-    return HEADER_ABSENT
-
-
 def walk_root(root: Path) -> tuple[list[FileRecord], list[str]]:
-    """Walk the working tree and emit a record per file plus the skipped dirs."""
+    """Walk the working tree and emit a record per file plus the skipped dirs.
+
+    Args:
+        root: The folder to walk.
+
+    Returns:
+        ``(records, skipped)``: one record per readable file, and the relative path of
+        each folder of :data:`SKIPPED_DIRS` that was not entered.
+    """
     records: list[FileRecord] = []
     skipped: list[str] = []
 
@@ -532,14 +407,12 @@ def walk_root(root: Path) -> tuple[list[FileRecord], list[str]]:
                 continue
 
             file_class = classify_file(relative)
-            variant = header_variant_for(relative)
             try:
                 sha256 = compute_sha256(absolute)
             except OSError:
                 continue
 
             line_count = None if is_binary_file(relative) else count_lines(absolute)
-            header_status = scan_banner(absolute, variant)
             mtime = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat()
 
             records.append(
@@ -550,8 +423,6 @@ def walk_root(root: Path) -> tuple[list[FileRecord], list[str]]:
                     sha256=sha256,
                     line_count=line_count,
                     file_class=file_class,
-                    header_status=header_status,
-                    header_variant=variant,
                 )
             )
 
@@ -570,21 +441,21 @@ def _ordered_walk(
 
 
 def aggregate_stats(records: list[FileRecord], skipped: list[str]) -> InventoryStats:
-    """Build the stats block emitted alongside the per-file array."""
+    """Build the stats block emitted alongside the per-file array.
+
+    Args:
+        records: The file records :func:`walk_root` returned.
+        skipped: The skipped folders; repeats are dropped.
+
+    Returns:
+        The totals, with a count of 0 for each class that has no file.
+    """
     stats = InventoryStats(skipped_directories=sorted(set(skipped)))
     stats.total_files = len(records)
     for cls in ALL_CLASSES:
         stats.by_class[cls] = 0
-    for status in ALL_HEADER_STATUSES:
-        stats.by_header_status[status] = 0
     for record in records:
         stats.by_class[record.file_class] = stats.by_class.get(record.file_class, 0) + 1
-        stats.by_header_status[record.header_status] = (
-            stats.by_header_status.get(record.header_status, 0) + 1
-        )
-        stats.by_header_variant[record.header_variant] = (
-            stats.by_header_variant.get(record.header_variant, 0) + 1
-        )
     return stats
 
 
@@ -597,8 +468,6 @@ def emit_inventory(
         "generated-at": datetime.now(tz=timezone.utc).isoformat(),
         "total-files": stats.total_files,
         "by-class": stats.by_class,
-        "by-header-status": stats.by_header_status,
-        "by-header-variant": stats.by_header_variant,
         "skipped-directories": stats.skipped_directories,
         "files": [record.to_json() for record in records],
     }
@@ -609,7 +478,14 @@ def emit_inventory(
 
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
-    """CLI surface — root and output are required."""
+    """Parse the command line; every option is required.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        The two paths as given.
+    """
     parser = argparse.ArgumentParser(
         prog="build_inventory",
         description="Walk an ecosystem root and emit inventory.json.",
@@ -630,7 +506,14 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str]) -> int:
-    """Entry point — returns the exit code."""
+    """Run the script: read the inputs, write the output, print one summary line.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        0 when the inventory was written, 1 when the root is not a folder.
+    """
     args = parse_arguments(argv)
     root = args.root.resolve()
     output = args.output.resolve()

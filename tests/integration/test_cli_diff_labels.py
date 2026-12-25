@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Intent-level guarantees for the ``diff`` preview renderer.
 
 The behavior-diff golden freezes the exact default-mode text byte-for-byte; this
@@ -22,7 +20,7 @@ from . import _cli_oracle as oracle
 _HARNESS = "claude-code"
 # Claude Code sweeps nothing; OpenCode still sweeps its own apothem/rules folder.
 _SWEEPING = "opencode"
-_RAW_KINDS = ("sweep_stale", "write_text", "merge_tree_entries", "command_skills")
+_RAW_KINDS = ("sweep_stale", "write_text", "merge_tree_entries", "claude_plugin")
 
 
 def _capture(tmp_path: Path, slug: str, argv: list[str]) -> dict[str, Any]:
@@ -39,7 +37,7 @@ def test_default_uses_human_labels_not_raw_kinds(tmp_path: Path) -> None:
     out = _capture(tmp_path, "default", ["diff", "--harness", _HARNESS])["stdout"]
     assert "Write file" in out
     assert "Merge directory" in out
-    assert "Install skills" in out
+    assert "Install Claude Code plugin" in out
     for kind in _RAW_KINDS:
         assert kind not in out, f"raw op-kind {kind!r} leaked into the default preview"
 

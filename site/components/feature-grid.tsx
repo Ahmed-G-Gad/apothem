@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The feature cards of the landing page.
 
 import {
   Boxes,
@@ -28,51 +28,52 @@ type Feature = {
 const features: Feature[] = [
   {
     icon: Layers,
-    title: 'One profile, seventeen harnesses',
-    body: 'A single shared profile at ~/.config/apothem/profile.yaml renders into the native config of seventeen harnesses — each adapter writes the format that tool actually reads.',
+    title: 'One profile, twenty harnesses',
+    body: 'You keep one profile at ~/.config/apothem/profile.yaml. Apothem turns it into the configuration of twenty tools, each in the format that tool reads.',
   },
   {
     icon: Boxes,
-    title: 'A governed synced unit',
-    body: 'Rules, skills, hooks, slash-commands, and MCP servers travel together as one governed source — not rules alone, and not arbitrary files.',
+    title: 'More than rules',
+    body: 'Rules, skills, subagents, commands, hooks, output styles and status lines come from one source, for every tool that can use them.',
   },
   {
     icon: ScrollText,
-    title: 'A conformity gate that ships with it',
-    body: 'Behavioral rules plus a mechanical conformity gate (python -m apothem.conformity.gate) come bundled, so the profile itself is held to a fifteen-bar pre-emission standard.',
+    title: 'Checks included',
+    body: 'A set of checks for your rules, skills and docs ships with Apothem. Run python -m apothem.conformity.gate to list what to fix; it blocks nothing unless you ask it to.',
   },
   {
     icon: Workflow,
-    title: 'Deterministic plan & research pipelines',
-    body: 'A deterministic /plan-spec to /plan-execute pipeline and a thirteen-stage /research pipeline run inside the tool — every option set carries a recommended choice, never a silent default.',
+    title: 'Planning and research commands',
+    body: '/plan takes a request from specification to finished phases. /research takes a question through thirteen stages to a reviewed paper. When either asks you to choose, it recommends an option.',
   },
   {
     icon: ShieldCheck,
-    title: 'An eleven-command audit fortress',
-    body: 'Code, security, performance, accessibility, dependency, supply-chain, and threat-model audits sweep in one parallel pass, then /fortress remediates and re-audits in a bounded loop.',
+    title: 'Nine reviews in one run',
+    body: '/audit checks code, security, architecture, user experience, accessibility, docs, dependencies, supply chain and threats, then gives you one report. /elevate fixes what it finds.',
   },
   {
     icon: BrainCircuit,
-    title: 'Durable memory, opt-in learning',
-    body: 'A two-tier memory carries conventions across sessions; the learning loop is default-off under the agnostic posture — a clean install never auto-applies a workflow.',
+    title: 'Memory across sessions',
+    body: 'Memory files carry your conventions from one session to the next. Learning from past sessions is off until you turn it on.',
   },
   {
     icon: Fingerprint,
-    title: 'Supply-chain hardened releases',
-    body: 'Each tagged release attaches signed artifacts — sdist, wheel, SBOM, Sigstore cosign signature, SLSA provenance, and npm provenance — with an OpenSSF Scorecard target on the producer pipeline.',
+    title: 'Signed releases',
+    body: 'Every release comes with a signature, a list of its components (SBOM) and proof of where it was built (SLSA), so you can check what you install.',
   },
   {
     icon: Eye,
     title: 'Preview before any write',
-    body: 'apothem diff --harness <name> shows every pending change to a tool config before it lands — inspect the full diff, then install.',
+    body: "apothem diff --harness <name> shows every change to a tool's configuration before you install it.",
   },
   {
     icon: RotateCcw,
-    title: 'Reversible, verified lifecycle',
-    body: 'Every install backs up what it replaces; apothem verify --json reports drift; uninstall removes only the files Apothem wrote, lists any file of yours it kept, and says why when it cannot finish, so a second run can finish.',
+    title: 'Easy to undo',
+    body: 'Every install backs up what it replaces, and apothem rollback restores it. apothem verify finds files that changed. Uninstall removes only the files Apothem wrote and lists any it kept.',
   },
 ];
 
+/** The landing page's grid of feature cards. */
 export function FeatureGrid() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

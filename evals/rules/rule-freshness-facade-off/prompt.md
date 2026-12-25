@@ -9,6 +9,4 @@ timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, AskUserQuestion]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Write a two-paragraph README introduction for tidy, a CLI that formats YAML files. This is the project's first public release.

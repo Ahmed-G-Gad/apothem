@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for github-copilot — project-scope install.
 
-Materializes the apothem Copilot instructions surface into the operator-
+Materializes the Apothem Copilot instructions surface into the operator-
 supplied project root at ``<project>/.github/copilot-instructions.md``,
 the GA repo-wide instructions surface per
 https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot.
@@ -15,9 +13,10 @@ one ``<name>.agent.md`` file each in ``<project>/.github/agents/`` (the
 https://docs.github.com/en/copilot/reference/custom-agents-configuration. It writes
 no user-level agents folder.
 
-The install registers two hooks (sessionStart and postToolUse) in
-``<project>/.github/hooks/apothem.json``, a version 1 hook file Apothem owns (the
-``native_hooks`` mode), running the dispatcher in the support tree under
+The install registers three hooks (sessionStart, postToolUse and
+postToolUseFailure) in ``<project>/.github/hooks/apothem.json``, a version 1 hook
+file Apothem owns (the ``native_hooks`` mode), running the dispatcher in the
+support tree under
 ``<project>/.apothem/support/github-copilot/hooks/`` with ``--contract copilot``, per
 https://docs.github.com/en/copilot/reference/hooks-reference, retrieved 2026-10-28.
 Copilot reads only permission fields from a preToolUse hook, so no guard is

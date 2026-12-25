@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Shared helpers, constants, and the ``AliasedGroup`` for the apothem CLI.
+"""Shared helpers, constants, and the ``AliasedGroup`` for the Apothem CLI.
 
 Carries the cross-command building blocks the per-command modules consume:
 the structured CLI-error type, the adapter protocol + load helpers, the
@@ -14,8 +12,10 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Protocol, cast
 
@@ -48,6 +48,7 @@ from apothem.harnesses._shared.install_driver_homelink import (
     link_leaving_home_refusal,
     link_refusal_reason_and_fix,
 )
+from apothem.harnesses._shared.install_driver_types import ADVISORY
 from apothem.lib import home_write_guard
 from apothem.lib.harness_registry import (
     SUPPORTED_HARNESS_IDS,
@@ -55,6 +56,7 @@ from apothem.lib.harness_registry import (
     iter_harness_entries,
     load_adapter_class,
 )
+from apothem.lib.next_command import command_parts, fill_commands
 from apothem.lib.profile import (
     ProfileValidationError,
     current_schema_version,
@@ -218,6 +220,22 @@ def _adapter_resolve_output_path(adapter: _Adapter, project: Path | None) -> Pat
     return adapter.output_path
 
 
+def _adapter_harness_root(adapter: object, output_path: Path) -> Path:
+    """Return the user-scope harness root of *adapter* whose anchor is *output_path*.
+
+    A user-scope adapter whose anchor sits below its harness folder (cline
+    keeps it in ``~/.cline/rules/``) answers through its ``harness_root_for``
+    method; every other one keeps its anchor at the top of its harness folder,
+    so the root is ``output_path.parent``.
+    """
+    root_for = getattr(adapter, "harness_root_for", None)
+    if callable(root_for):
+        root = root_for(output_path)
+        if isinstance(root, Path):
+            return root
+    return output_path.parent
+
+
 def _stdin_is_interactive() -> bool:
     """Whether an interactive confirmation may be prompted (a TTY is attached).
 
@@ -325,10 +343,9 @@ def _placeholder_advisory_entry(
         "path": str(profile_path),
         "fields": list(fields),
         "message": (
-            "Profile identity is still the scaffold placeholder ("
+            "The profile identity still holds starter values ("
             + ", ".join(fields)
-            + "); personalize it so a real identity is projected. Edit the "
-            + "profile or run 'apothem profile set identity.name \"Your Name\"'."
+            + "). Personalize it: edit the profile or run 'apothem profile set identity.name \"Your Name\"'."
         ),
     }
 
@@ -565,12 +582,11 @@ def _write_profile_text_safely(
     if result.outcome == "error":
         reason, fix = link_refusal_reason_and_fix(result) or (
             result.message,
-            "Choose a profile path inside a normal directory and check "
-            "file permissions.",
+            "Check that you can write to the profile's folder, or pass --profile PATH.",
         )
         raise _CliUserError(
             code="profile.write_failed",
-            message="Apothem profile write failed.",
+            message="Apothem could not write the profile.",
             field="profile",
             reason=reason,
             fix=fix,
@@ -583,7 +599,45 @@ def _profile_error(exc: ProfileValidationError) -> dict[str, object]:
     return exc.diagnostic.to_dict()
 
 
-def _parse_set_value(raw: str) -> object:
+#: Matches a plain decimal integer or decimal number (no exponent, no sign
+#: other than a leading minus), the only numeric forms ``profile set`` reads
+#: under a key the schema types as a number.
+_NUMBER_LITERAL = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def _schema_types_at(dotted_key: str) -> frozenset[str]:
+    """Return the JSON types the profile schema allows at *dotted_key*.
+
+    Walks the schema along the key, following ``$ref`` into ``$defs`` and an
+    object's ``additionalProperties`` for a key it does not list (a map entry
+    such as ``agents.return_contract_tokens.<name>``). An unknown key gives an
+    empty set.
+    """
+    schema = json.loads(profile_schema_path().read_text(encoding="utf-8"))
+    defs: dict[str, Any] = schema.get("$defs", {})
+
+    def resolve(node: dict[str, Any]) -> dict[str, Any]:
+        while isinstance(node.get("$ref"), str):
+            node = defs.get(node["$ref"].rsplit("/", 1)[-1], {})
+        return node
+
+    node: dict[str, Any] = schema
+    for part in dotted_key.split("."):
+        node = resolve(node)
+        properties = node.get("properties", {})
+        if part in properties:
+            node = properties[part]
+        elif isinstance(node.get("additionalProperties"), dict):
+            node = node["additionalProperties"]
+        else:
+            return frozenset()
+    kind = resolve(node).get("type")
+    if isinstance(kind, str):
+        return frozenset({kind})
+    return frozenset(kind) if isinstance(kind, list) else frozenset()
+
+
+def _parse_set_value(raw: str, key: str = "") -> object:
     """Parse a ``profile set`` VALUE without YAML scalar-coercion footguns.
 
     Explicit structured input (a value whose first non-space char is ``[`` or
@@ -593,6 +647,14 @@ def _parse_set_value(raw: str) -> object:
     Norway-problem coercion of ``no``/``yes``/``on``/``off``, no date or number
     coercion (``2024-01-01``, ``1.0`` stay strings). Schema validation, not
     guesswork, decides whether the literal is acceptable.
+
+    The exception is a *key* the schema types as a number or allows null:
+    there a plain number becomes an int or float, and ``null`` (or ``~``)
+    becomes ``None`` where null is allowed, so
+    ``orchestration.limits.compact_at_percent 80``, ``review.round_cap 4`` and
+    ``orchestration.max_parallel_agents null`` work as written. A key typed as
+    a string, such as a ``routing.tiers.<tier>`` model id, keeps a
+    numeric-looking value such as ``4`` or ``1.5`` a string.
     """
     import yaml
 
@@ -604,6 +666,11 @@ def _parse_set_value(raw: str) -> object:
             return raw
     if stripped.lower() in {"true", "false"}:
         return stripped.lower() == "true"
+    types = _schema_types_at(key) if key else frozenset()
+    if "null" in types and stripped.lower() in {"null", "~"}:
+        return None
+    if types & {"integer", "number"} and _NUMBER_LITERAL.fullmatch(stripped):
+        return float(stripped) if "." in stripped else int(stripped)
     return raw
 
 
@@ -627,9 +694,17 @@ def _set_nested(data: dict[str, Any], dotted_key: str, value: object) -> dict[st
 
 
 def _format_error_plain(
-    error: dict[str, object], *, profile_path: Path | None = None
+    error: dict[str, object],
+    *,
+    profile_path: Path | None = None,
+    batch_files: list[str] | None = None,
 ) -> str:
-    """Format an expected error with the diagnostic fields operators need."""
+    """Format an expected error with the diagnostic fields operators need.
+
+    *batch_files* is what the whole run left written. The files of the
+    harnesses that finished before the error are counted, not listed: the
+    lines printed above the error name those harnesses.
+    """
     files = error.get("files_written", [])
     if isinstance(files, list) and files:
         files_written = ", ".join(str(item) for item in files)
@@ -655,6 +730,12 @@ def _format_error_plain(
             [item for item in problems[1:] if isinstance(item, dict)]
         ):
             lines.insert(-1, line)
+    earlier = len(batch_files or []) - (len(files) if isinstance(files, list) else 0)
+    if earlier > 0:
+        lines.append(
+            f"Files the harnesses above wrote before this error: {earlier} "
+            "(they stay installed)."
+        )
     return "\n".join(lines)
 
 
@@ -714,7 +795,9 @@ def _emit_expected_error(
             )
         )
         sys.exit(exit_code)
-    message = _format_error_plain(error, profile_path=profile_path)
+    message = _format_error_plain(
+        error, profile_path=profile_path, batch_files=files_written
+    )
     if exit_code == _EXIT_EXPECTED:
         raise click.ClickException(message)
     # click.ClickException hard-codes exit 1; emit the same `Error:` prefix
@@ -822,13 +905,20 @@ def kept_listing(message: str, paths: list[str], own: str | None) -> str:
 def _warning_dicts(
     harness: str, materialization: MaterializationRun | None
 ) -> list[dict[str, object]]:
-    """Return warning result dictionaries tagged by public harness id."""
+    """Return warning result dictionaries tagged by public harness id.
+
+    A warning the adapter marks with :data:`ADVISORY` keeps its message but
+    carries ``outcome: "advisory"``, as the install advisories do.
+    """
     if materialization is None:
         return []
-    return [
-        {"harness": harness, **warning.to_dict()}
-        for warning in materialization.warnings
-    ]
+    entries: list[dict[str, object]] = []
+    for warning in materialization.warnings:
+        entry: dict[str, object] = {"harness": harness, **warning.to_dict()}
+        if warning.detail.get(ADVISORY):
+            entry["outcome"] = "advisory"
+        entries.append(entry)
+    return entries
 
 
 def _adapter_failure_result(
@@ -859,10 +949,10 @@ def _load_adapter_for_entry(entry: HarnessRegistryEntry) -> _Adapter:
     except _ADAPTER_LOAD_ERRORS as exc:
         raise _CliUserError(
             code="harness.load_failed",
-            message="Apothem adapter loading failed.",
+            message="Apothem could not load a harness adapter.",
             field="harness",
             reason=f"{entry.public_id}: {exc}",
-            fix="Reinstall Apothem or inspect the adapter package import.",
+            fix="Reinstall Apothem, then run the command again.",
         ) from exc
 
 
@@ -871,10 +961,10 @@ def _unknown_harness_error(harness: str) -> _CliUserError:
     available = ", ".join(SUPPORTED_HARNESS_IDS)
     return _CliUserError(
         code="harness.unknown",
-        message="Apothem validation failed.",
+        message="Unknown harness.",
         field="harness",
         reason=f"{harness!r} is not a supported harness.",
-        fix=f"Use one of: {available}, or use 'all' for batch lifecycle commands.",
+        fix=f"Use one of: {available}, or 'all' where the command accepts it.",
     )
 
 
@@ -891,10 +981,11 @@ def _selected_harness_ids(
         if not selected:
             raise _CliUserError(
                 code="harness.none_selected",
-                message="Apothem validation failed.",
+                message="No harness is selected.",
                 field="harness",
-                reason="batch selection resolved to zero harnesses.",
-                fix="Remove at least one entry from exclude_harnesses or select a named harness.",
+                reason="the profile's exclude_harnesses lists every harness.",
+                fix="Remove an entry from exclude_harnesses, or name one harness with "
+                "--harness.",
             )
         return selected
     try:
@@ -916,10 +1007,11 @@ def _require_project_for_selection(
         joined = ", ".join(project_scoped)
         raise _CliUserError(
             code="project.required",
-            message="Apothem validation failed.",
+            message="A project folder is needed.",
             field="project",
             reason=f"project-scope harnesses require --project: {joined}.",
-            fix="Pass --project PATH or select only user-scope harnesses.",
+            fix="Pass --project PATH, or name a harness that installs into your "
+            "home directory.",
         )
 
 
@@ -982,18 +1074,18 @@ def _resolve_project_root(project: str | None) -> Path | None:
     if not project_root.exists():
         raise _CliUserError(
             code="project.not_found",
-            message="Apothem validation failed.",
+            message="The project folder does not exist.",
             field="project",
             reason=f"project root does not exist: {project_root}",
-            fix="Create the project directory or pass an existing --project PATH.",
+            fix="Create the folder, or pass an existing --project PATH.",
         )
     if not project_root.is_dir():
         raise _CliUserError(
             code="project.invalid_type",
-            message="Apothem validation failed.",
+            message="The project path is not a folder.",
             field="project",
             reason=f"project root is not a directory: {project_root}",
-            fix="Pass a directory path as --project.",
+            fix="Pass a folder as --project PATH.",
         )
     return project_root
 
@@ -1003,9 +1095,8 @@ _project_option = click.option(
     default=None,
     metavar="PATH",
     help=(
-        "Project root for project-scope harnesses (e.g., cursor). Required "
-        "by adapters that materialize into a project tree rather than a "
-        "user-scope configuration directory."
+        "Project folder. Harnesses that install into a project, such as "
+        "grok-build, need it."
     ),
 )
 
@@ -1019,8 +1110,23 @@ _harness_option = click.option(
     "--harness",
     required=True,
     metavar="NAME",
-    help="Harness adapter name or 'all' for every supported harness.",
+    help="Harness name, or 'all' for every supported harness.",
     shell_complete=_complete_harness,
+)
+
+# Shared `--include-absent` decorator for the commands that create an install
+# (install, quickstart, update, and the continuous-form aliases). Without it a
+# harness whose tool is not found is skipped (--harness all) or refused (a
+# named harness); see apothem.cli._presence_gate.
+_include_absent_option = click.option(
+    "--include-absent",
+    "include_absent",
+    is_flag=True,
+    help=(
+        "Install a harness even when its tool is not found on this machine "
+        "(also APOTHEM_INCLUDE_ABSENT=1 or install.include_absent in the "
+        "profile)."
+    ),
 )
 
 # Shared `--profile` decorator for every command that resolves the shared
@@ -1032,8 +1138,73 @@ _profile_option = click.option(
     "--profile",
     default=None,
     metavar="PATH",
-    help="Path to shared profile YAML.",
+    help="Shared profile file (default: ~/.config/apothem/profile.yaml).",
 )
+
+
+def _run_step(
+    purpose: str,
+    action: str,
+    *,
+    harness: str | None = None,
+    project: Path | None = None,
+    profile: Path | None = None,
+) -> str:
+    """Return the ending of a printed line that gives the command to run next.
+
+    The command stands last, after a colon and with no quotes around it, so a
+    quoted folder ends where the line does. Each path is quoted for the shell
+    (:func:`~apothem.lib.shell_quote.shell_quoted`); one those quotes cannot
+    carry is named after the command in words, and the colon is left out.
+
+    Args:
+        purpose: What the command is for (``to repair it``).
+        action: The Apothem command (``update``).
+        harness: The harness to name; None for a command that takes none.
+        project: The project folder; None for a user-scope harness.
+        profile: The profile file; None when the default one applies.
+
+    Returns:
+        The text, starting with ``; ``. It is plain text: escape it before
+        printing it as Rich markup.
+
+    Example:
+        >>> _run_step("to repair it", "update", harness="codex")
+        '; to repair it, run: apothem update --harness codex'
+    """
+    command, words = command_parts(
+        action, harness=harness, project=project, profile=profile
+    )
+    if words:
+        return f"; {purpose}, run {command} with {words}"
+    return f"; {purpose}, run: {command}"
+
+
+def _with_commands(
+    run: MaterializationRun,
+    harness: str,
+    project: Path | None,
+    profile: Path | None = None,
+) -> MaterializationRun:
+    """Return *run* with the commands its messages name made whole.
+
+    The install driver writes ``apothem update --harness <name>``; the CLI
+    knows the harness, the folder of a project-scope one (*project*) and the
+    file ``--profile`` gave (see
+    :func:`~apothem.lib.next_command.fill_commands`).
+    """
+    return replace(
+        run,
+        results=tuple(
+            replace(
+                result,
+                message=fill_commands(
+                    result.message, harness=harness, project=project, profile=profile
+                ),
+            )
+            for result in run.results
+        ),
+    )
 
 
 def _harness_roots(
@@ -1047,11 +1218,13 @@ def _harness_roots(
     take a user-scope ``harness_root`` (the home-rooted configuration directory)
     XOR a project-scope ``project_root``. Project-scope adapters thread the
     operator-supplied ``--project`` value; user-scope adapters resolve their
-    home root as the parent of the adapter's static ``output_path``.
+    home root from the adapter's static ``output_path`` (see
+    :func:`_adapter_harness_root`).
     """
     if entry.scope == "project":
         return None, project_root
-    return _adapter_resolve_output_path(adapter, project_root).parent, None
+    output_path = _adapter_resolve_output_path(adapter, project_root)
+    return _adapter_harness_root(adapter, output_path), None
 
 
 def _drift_state(
@@ -1119,7 +1292,8 @@ def _materialization_error(
     A result that carries its own structured ``code`` / ``fix`` in ``detail``
     (for example ``config.unparseable`` for an operator config the install
     refuses to rewrite) surfaces those instead of the generic pair; a link
-    refusal names the link (see ``link_refusal_reason_and_fix``).
+    refusal names the link (see ``link_refusal_reason_and_fix``). The reason
+    always names the file.
     """
     first = exc.run.errors[0] if exc.run.errors else None
     detail = first.detail if first is not None else {}
@@ -1128,13 +1302,15 @@ def _materialization_error(
         first.message if first is not None else str(exc),
         detail.get(
             "fix",
-            "Review the target path, permissions, and harness "
-            "support files before retrying.",
+            "Check that the path above exists and that you can write to it, "
+            "then run the command again.",
         ),
     )
+    if first is not None and first.path not in reason:
+        reason = f"{first.path}: {reason}"
     return _CliUserError(
         code=detail.get("code", "materialization.failed"),
-        message="Apothem materialization failed.",
+        message="Apothem could not write the configuration.",
         field=first.operation if first is not None else "materialization",
         reason=reason,
         fix=fix,

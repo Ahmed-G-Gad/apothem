@@ -1,44 +1,37 @@
 ---
-title: "Apothem と手作業の Claude Code 構成の比較"
-description: "Claude Code のネイティブ構成ツリー全体を手作業で維持するのと、Apothem の共有プロファイルを通じて管理するのとの比較。"
+title: "素の Claude Code 設定と Apothem の比較"
+description: "Claude Code の ~/.claude フォルダーに手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "71c12697cb396172"
+sourceHash: "6d962b37a20002d2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Claude Code（提供元 Anthropic）はネイティブ構成を `~/.claude/` の下に保持します。
-Apothem の claude-code アダプターは全表面アダプターであり、共有コーパスをその
-ツリーへ直接伝播します。本ページは、構成を手作業で維持するのと Apothem で管理する
-のとを対比します。
+Claude Code は、設定、ルール、スキル、エージェント、出力スタイルを、`~/.claude/`（または `CLAUDE_CONFIG_DIR` で指定したフォルダー）とプラグインから読み込みます（[settings](https://code.claude.com/docs/en/settings)）。Apothem の出力スタイルとステータスラインを受け取るツールは Claude Code だけです。
 
-## 労力の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `~/.claude/CLAUDE.md` | そのファイル内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| ルール | `~/.claude/rules/` 内のファイル | 同じフォルダーに書き込みます |
+| スキルとコマンド | `~/.claude/skills/` と `~/.claude/commands/` 内のファイル | Apothem プラグイン内に `/apothem:<name>` として配置 |
+| サブエージェントと出力スタイル | `~/.claude/agents/` と `~/.claude/output-styles/` 内のファイル | Apothem プラグイン内に配置 |
+| フック | `~/.claude/settings.json` のエントリー | そのファイルに `SessionStart`、`PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`Stop` のエントリーを追加 |
+| ステータスライン | `settings.json` の `statusLine` | スクリプトはインストールします。有効化は自分で行います |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| ルール、エージェント、コマンド、スキルを書く | `~/.claude/` の各表面を手で編集 | 共有コーパスに一度書く |
-| 出力スタイルとステータスラインを維持する | 表面ごとに手で編集 | 共有コーパスから伝播 |
-| フックを構成する | `settings.json` のフックエントリを手で編集 | 伝播（PreToolUse/PostToolUse/Stop/SessionStart） |
-| 構成を他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 構成が正しいか検証する | 手作業の検査 | `apothem verify --harness claude-code` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理するもの
+## そのまま残るもの
 
-アダプターはルール、エージェント、コマンド、スキル、出力スタイル、ステータス
-ライン、`settings.json` を `~/.claude/` へ伝播します。ネイティブの PreToolUse、
-PostToolUse、Stop、SessionStart の各フックは共有コーパスから構成されます。
+- すべてのプロジェクトの `CLAUDE.md` と、上記のフォルダー内のあなた自身のファイル。
+- MCP サーバー、モデル、そのほか Apothem が設定しない項目。
 
-Apothem は、ユーザースコープの `~/.claude/CLAUDE.md` に、センチネルで区切られた管理ブロックを 1 つ書き込みます。`apothem update` は、そのブロックだけを書き直し、その外側にあるあなたの文章は保持します。プロジェクトの `CLAUDE.md` ファイルには触れません。Apothem は、その周囲の伝播される表面を統治します。
+## 乗り換え
 
-## 移行手順
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-1. まだ作成していなければ、`apothem profile init` を実行して共有プロファイルを作成します。
-2. 既存の `~/.claude/` のルール、エージェント、コマンド、スキルを、共有コーパスへ移します。
-3. `CLAUDE.md` はそのまま残します。Apothem はその管理ブロックの外側にあるあなたの文章を保持し、そのブロックだけを書き直します。
-4. `apothem install --harness claude-code` を実行して、コーパスを伝播させます。
-5. `apothem verify --harness claude-code` を実行して、構成が配置されたことを確認します。
-6. 以降の変更には毎回 `apothem update --harness claude-code` を使います。
+```bash
+apothem install --harness claude-code
+apothem verify --harness claude-code
+```
 
-## 次に読む
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness claude-code` を実行してください。
 
-- [Claude Code アダプターのリファレンス](/docs/harnesses/claude-code)
-- [比較の概要](/docs/comparison)
+すべてのファイル、制限、既知の問題は [Claude Code のページ](/docs/harnesses/claude-code)にあります。

@@ -1,63 +1,41 @@
 ---
 title: "/a11y-audit"
-description: "/a11y-audit — Barrierefreiheits-Audit gegen WCAG 2.2 AA für jede gerenderte Seite."
+description: "Prüft gerenderte Webseiten gegen WCAG 2.2 AA."
 machineTranslated: true
-sourceHash: "541c5f5146eea5d5"
+sourceHash: "e7275f6e180e3bfa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Barrierefreiheits-Prüfer
-- **Pipeline-Position:** Festung
+Prüft jede Seite einer Website gegen WCAG 2.2 Konformitätsstufe AA und ordnet die Befunde
+je Seite nach Rang. Für eine Kritik der visuellen Gestaltung fragen Sie stattdessen nach
+`design-critic`.
 
-Barrierefreiheits-Audit gegen WCAG 2.2 AA für jede gerenderte Seite.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/a11y-audit
+```text
+/a11y-audit path/to/site/ or URL [--focus PAGE_OR_DIR] [--dry-run]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/site/ or URL` | Erforderlich. Der Ordner einer gebauten Website oder die Adresse einer erreichbaren Staging- oder Produktionsseite. |
+| `--focus PAGE_OR_DIR` | Prüft nur diese Seite oder diesen Ordner. |
+| `--dry-run` | Berichtet, was geprüft würde, und schreibt nichts. |
 
-```bash
-/a11y-audit [path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]
-```
+## Was Sie erwartet
 
-## Eingaben
+- Es führt die projekteigenen Werkzeuge für Barrierefreiheit aus oder, wenn es keine gibt,
+  Werkzeuge wie axe-core, Pa11y und Lighthouse, und prüft die Tastaturbedienung auf der
+  gerenderten Seite, wenn ein Browser verfügbar ist.
+- Was kein Werkzeug testen kann, wird von Hand geprüft oder als „not checked“ vermerkt.
+- Stufe AAA wird nur geprüft, wenn Sie es genehmigen.
 
-Bereitgestellte oder lokal ausgelieferte Projekt-Website
+## Was schiefgehen kann
 
-## Ausgaben
+- **Es startet nicht, wenn die Seiten der Website kein klares Ende haben.** Übergeben Sie
+  `--focus`.
+- **Die Website verlangt eine Anmeldung.** Es fragt, wie es weitergehen soll.
 
-Barrierefreiheits-Befunde unter `_inputs/a11y-audit-findings.md`
+## Was geschrieben wird
 
-## Nachgelagert
-
-Die Barrierefreiheits-Prüfungsstufe der Audit-Review-Sequenz
-
-## Workflow-Phasen
-
-Der Befehl durchläuft fünf Audit-Phasen: Eingabeaufnahme, Audit je Seite, Triage je
-Befund, Ausgabe der Befunde und das Validierungs-Gate.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Qualitätstor FAIL | Die Ausgabe erfüllt die Standards nicht | Behebe die Ausgabe und führe erneut aus |
-| Fehlende Eingabedatei | Pfad zur Website oder URL wird nicht aufgelöst | Übergib ein gebautes Website-Verzeichnis oder eine erreichbare URL |
-
-## Beispiele
-
-```bash
-# Dry-run to preview what would happen
-/a11y-audit --dry-run
-
-# Execute against a built site directory
-/a11y-audit path/to/site/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Master-Plan-Suite-Vorlage](/docs/reference/commands)
+`_inputs/a11y-audit-findings.md`. Siehe die
+[gemeinsamen Regeln der Audits](/docs/pipeline#rules-the-audits-share).

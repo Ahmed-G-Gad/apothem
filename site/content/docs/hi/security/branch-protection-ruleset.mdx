@@ -1,45 +1,49 @@
 ---
-title: "ब्रांच सुरक्षा"
-description: "main पर Apothem ब्रांच सुरक्षा: लाइव सुरक्षा नियम, उसके आवश्यक स्टेटस चेक, और जोड़े जाने के लिए लंबित चेक।"
+title: "ब्रांच प्रोटेक्शन"
+description: "main पर Apothem का ब्रांच प्रोटेक्शन: लाइव सेटिंग्स, ज़रूरी status checks, और अभी जोड़ी जानी बाकी जाँचें।"
 machineTranslated: true
-sourceHash: "ba617c87452fda60"
+sourceHash: "ca05f9ce8f0c39cf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem की `main` ब्रांच एक क्लासिक GitHub ब्रांच सुरक्षा नियम द्वारा सुरक्षित है। रिपॉज़िटरी में कोई रूलसेट नहीं है। यह सुरक्षा `rules/production-ready-prs.md` में घोषित चेंज-सेट अनुशासन को लागू करती है और OpenSSF Scorecard की **Branch-Protection** और **Code-Review** जाँचों को इनपुट देती है।
+`main` एक क्लासिक GitHub ब्रांच प्रोटेक्शन नियम से सुरक्षित है; रिपॉज़िटरी में कोई ruleset नहीं है। नीचे की सेटिंग्स लाइव हैं, 2026-12-22 को GitHub API से पढ़ी गईं। जो सेटिंग सोची गई है पर लागू नहीं हुई, वह सिर्फ़ [मेंटेनर के लंबित बदलाव](#मेंटेनर-के-लंबित-बदलाव) के नीचे दिखती है।
 
-यह पृष्ठ लाइव सेटिंग्स को ठीक उसी रूप में दर्ज करता है जैसा उन्हें 2026-10-07 को GitHub API से अंतिम बार पढ़ा गया था। जो सेटिंग अनुरक्षक लागू करना चाहता है लेकिन अभी तक लागू नहीं की गई है, वह केवल [लंबित अनुरक्षक परिवर्तन](#लंबित-अनुरक्षक-परिवर्तन) के अंतर्गत दिखाई देती है।
+इन्हें खुद यूँ पढ़ें:
 
-## सुरक्षा सेटिंग्स
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
-| सेटिंग | API फ़ील्ड | लाइव मान | प्रभाव |
+## प्रोटेक्शन सेटिंग्स
+
+GitHub हर सेटिंग [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) में समझाता है।
+
+| सेटिंग | API फ़ील्ड | लाइव मान | असर |
 |---|---|---|---|
-| **मर्ज से पहले पुल रिक्वेस्ट आवश्यक करें** | `required_pull_request_reviews` (मौजूद) | ✅ | परिवर्तन पुल रिक्वेस्ट के माध्यम से `main` तक पहुँचते हैं। |
-| **आवश्यक अनुमोदक समीक्षाएँ** | `required_approving_review_count` | **0** | पुल रिक्वेस्ट किसी अनुमोदक समीक्षा के बिना मर्ज होता है। [एकल-अनुरक्षक मॉडल](#एकल-अनुरक्षक-मॉडल) देखें। |
-| **नई कमिट पर पुराने अनुमोदन रद्द करें** | `dismiss_stale_reviews` | ✅ | किसी नए पुश से पहले दिया गया अनुमोदन अब नहीं गिना जाता। |
-| **Code Owners से समीक्षा आवश्यक करें** | `require_code_owner_reviews` | ❌ | दूसरे अनुरक्षक के जुड़ने से पहले इसे सक्षम करने से एकल-अनुरक्षक पुल रिक्वेस्ट गतिरोध में फँस जाते हैं। |
-| **सबसे हालिया समीक्षा-योग्य पुश का अनुमोदन आवश्यक करें** | `require_last_push_approval` | ❌ | GitHub अपेक्षा करता है कि वह अनुमोदन पुश करने वाले के अलावा किसी अन्य व्यक्ति से आए, जो एकल अनुरक्षक प्रदान नहीं कर सकता। |
-| **स्टेटस चेक का पास होना आवश्यक करें** | `required_status_checks` | ✅ | [आवश्यक स्टेटस चेक](#आवश्यक-स्टेटस-चेक) के अंतर्गत सूचीबद्ध 12 संदर्भों का पास होना अनिवार्य है। |
-| **मर्ज से पहले ब्रांच का अद्यतन होना आवश्यक करें** | `required_status_checks.strict` | ❌ | कोई पुल रिक्वेस्ट तब भी मर्ज हो सकता है जब उसके आवश्यक चेक किसी पुराने `main` के विरुद्ध पास हुए हों। फिर `main` पर पुश होने पर चलने वाले वर्कफ़्लो मर्ज किए गए परिणाम का परीक्षण करते हैं। |
-| **मर्ज से पहले वार्तालाप समाधान आवश्यक करें** | `required_conversation_resolution` | ✅ | खुले समीक्षा थ्रेड मर्ज को अवरुद्ध करते हैं। |
-| **हस्ताक्षरित कमिट आवश्यक करें** | `required_signatures` | ❌ | रिलीज़ कमिट `main` तक स्क्वैश मर्ज के रूप में पहुँचते हैं, जिन पर GitHub अपनी कुंजी से हस्ताक्षर करता है; मेंटेनर का हस्ताक्षर रिलीज़ टैग पर होता है। प्रवर्तन तब तक प्रतीक्षा करता है जब तक योगदानकर्ता ऑनबोर्डिंग दस्तावेज़ SSH या GPG हस्ताक्षर सेटअप का वर्णन न कर दें। |
-| **रैखिक इतिहास आवश्यक करें** | `required_linear_history` | ✅ | `main` के सार्वजनिक इतिहास को एक ही रेखा में रखता है। |
-| **ब्रांच लॉक करें** | `lock_branch` | ❌ | `main` मर्ज स्वीकार करता है। |
-| **ऊपर दी गई सेटिंग्स को बायपास करने की अनुमति न दें** | `enforce_admins` | ❌ | ऊपर दी गई सेटिंग्स किसी रिपॉज़िटरी व्यवस्थापक पर बाध्यकारी नहीं हैं। कोई व्यवस्थापक आवश्यक चेक के बिना मर्ज कर सकता है या सीधे `main` पर पुश कर सकता है। |
-| **फ़ोर्स पुश की अनुमति दें** | `allow_force_pushes` | ❌ | `main` पर फ़ोर्स पुश सभी के लिए अवरुद्ध हैं, व्यवस्थापकों सहित। |
-| **विलोपन की अनुमति दें** | `allow_deletions` | ❌ | कोई भी `main` को हटा नहीं सकता, व्यवस्थापकों सहित। |
+| **Require a pull request before merging** | `required_pull_request_reviews` (मौजूद) | ✅ | बदलाव `main` तक पुल रिक्वेस्ट से पहुँचते हैं। |
+| **Required approving reviews** | `required_approving_review_count` | **0** | Pull request बिना अनुमोदन के मर्ज होता है। [अकेले मेंटेनर का मॉडल](#अकेले-मेंटेनर-का-मॉडल) देखें। |
+| **Dismiss stale approvals on new कमिट** | `dismiss_stale_reviews` | ✅ | नए push से पहले दिया अनुमोदन अब नहीं गिना जाता। |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | एक ही मेंटेनर होने पर यह मेंटेनर का हर पुल रिक्वेस्ट रोक देता। |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | अनुमोदन push करने वाले के अलावा किसी और से आना चाहिए। |
+| **Require status checks to pass** | `required_status_checks` | ✅ | 12 [ज़रूरी status checks](#ज़रूरी-status-checks) पास होने चाहिए। |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | जाँचें पुराने `main` के विरुद्ध पास हुई हो सकती हैं। `main` पर push से चलने वाले वर्कफ़्लो मर्ज हुए नतीजे को परखते हैं। |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | खुले समीक्षा थ्रेड मर्ज रोकते हैं। |
+| **Require signed कमिट** | `required_signatures` | ❌ | Squash मर्ज पर GitHub हस्ताक्षर करता है; मेंटेनर का हस्ताक्षर रिलीज़ टैग पर होता है। इसे लागू करना तब तक रुका है जब तक योगदानकर्ता गाइड SSH या GPG हस्ताक्षर कवर न करे। |
+| **Require linear history** | `required_linear_history` | ✅ | `main` एक सीधी रेखा रहता है। |
+| **Lock ब्रांच** | `lock_branch` | ❌ | `main` मर्ज स्वीकार करता है। |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | रिपॉज़िटरी का admin ज़रूरी जाँचों के बिना मर्ज कर सकता है या सीधे `main` पर push कर सकता है। |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | सबके लिए बंद, admins समेत। |
+| **Allow deletions** | `allow_deletions` | ❌ | सबके लिए बंद, admins समेत। |
 
-## एकल-अनुरक्षक मॉडल
+## अकेले मेंटेनर का मॉडल
 
-रिपॉज़िटरी का एक ही अनुरक्षक है। GitHub कहता है: "पुल रिक्वेस्ट के लेखक अपने स्वयं के पुल रिक्वेस्ट को अनुमोदित नहीं कर सकते।" इसलिए 0 से अधिक आवश्यक अनुमोदन संख्या अनुरक्षक के हर पुल रिक्वेस्ट को अवरुद्ध कर देगी। लाइव नियम 0 अनुमोदनों के साथ एक पुल रिक्वेस्ट की माँग करता है और `enforce_admins` को बंद रखता है।
+रिपॉज़िटरी का एक मेंटेनर है, और GitHub लेखकों को [अपने ही पुल रिक्वेस्ट अनुमोदित](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews) नहीं करने देता। कोई भी ज़रूरी अनुमोदन मेंटेनर का हर पुल रिक्वेस्ट रोक देता, इसलिए नियम 0 माँगता है और `enforce_admins` बंद रखता है।
 
-व्यवस्थापक अनुमति के बिना किसी के लिए भी, मर्ज के लिए अब भी आवश्यक स्टेटस चेक का हरा होना, समीक्षा वार्तालापों का हल होना, और रैखिक इतिहास आवश्यक है। `main` पर फ़ोर्स पुश और उसका विलोपन हर खाते के लिए अवरुद्ध रहते हैं।
+जब दूसरा मेंटेनर जुड़ेगा, तो सेटिंग्स यह हो जाएँगी: कम से कम एक अनुमोदन, latest-push अनुमोदन, CODEOWNERS समीक्षा, और `enforce_admins` चालू। [अकेले मेंटेनर की मर्ज प्रक्रिया](/docs/runbooks/solo-maintainer-merge) सिर्फ़ ऐसे नियम के लिए है जो अनुमोदन माँगता है और उसे admins पर भी लागू करता है।
 
-जब कोई दूसरा अनुरक्षक जुड़ता है, तब अधिक मज़बूत सेटिंग्स हैं: कम से कम एक आवश्यक अनुमोदन, नवीनतम-पुश अनुमोदन, CODEOWNERS समीक्षा, और `enforce_admins` चालू। [एकल-अनुरक्षक मर्ज समारोह](/docs/runbooks/solo-maintainer-merge) केवल उस सुरक्षा पर लागू होता है जो एक अनुमोदन की माँग करती है और उसे व्यवस्थापकों पर भी लागू करती है।
+## ज़रूरी status checks
 
-## आवश्यक स्टेटस चेक
-
-इन 12 संदर्भों में से प्रत्येक आवश्यक है, और प्रत्येक का स्रोत GitHub Actions (ऐप ID `15368`) है:
+इन 12 contexts में से हर एक ज़रूरी है, GitHub Actions (app ID `15368`) को स्रोत मानकर:
 
 ```text
 quality / ubuntu-latest / py3.10
@@ -56,77 +60,29 @@ coverage
 Require Signed-off-by
 ```
 
-| संदर्भ | वर्कफ़्लो और जॉब | यह हर पुल रिक्वेस्ट पर कैसे रिपोर्ट करता है |
+| Context | वर्कफ़्लो और job | हर पुल रिक्वेस्ट इसे क्यों रिपोर्ट करता है |
 |---|---|---|
-| `quality / <os> / py<ver>` (10) | `ci.yml`, `ubuntu-latest` के लिए जॉब `quality`; `windows-latest` के लिए जॉब `quality-windows` | `ci.yml` तब चलता है जब कोई पुल रिक्वेस्ट किसी कोड या कॉन्फ़िग पथ को छूता है। केवल-दस्तावेज़ पुल रिक्वेस्ट पर `ci-docs-stub.yml` वही संदर्भ रिपोर्ट करता है। |
-| `coverage` | `ci.yml`, जॉब `coverage` | `quality` के समान। |
-| `Require Signed-off-by` | `dco.yml`, जॉब `dco` | इसके पुल-रिक्वेस्ट ट्रिगर में कोई `paths` फ़िल्टर नहीं है, इसलिए यह `main` के हर पुल रिक्वेस्ट पर चलता है। |
+| `quality / <os> / py<ver>` (10) | `ci.yml`, `ubuntu-latest` के लिए job `quality` और `windows-latest` के लिए job `quality-windows` | `ci.yml` कोड या कॉन्फ़िग का कोई पाथ बदलने पर चलता है। सिर्फ़-दस्तावेज़ वाले पुल रिक्वेस्ट पर `ci-docs-stub.yml` वही contexts रिपोर्ट करता है। |
+| `coverage` | `ci.yml`, job `coverage` | `quality` जैसा ही। |
+| `Require Signed-off-by` | `dco.yml`, job `dco` | कोई `paths` फ़िल्टर नहीं। |
 
-Windows पर, `quality` जॉब हर Python संस्करण के टेस्ट दो हिस्सों में चलाता है, सेल `quality / windows-latest / py<ver> / shard 1 of 2` और `shard 2 of 2` के रूप में। ये सेल आवश्यक नहीं हैं। `quality-windows` जॉब आवश्यक `quality / windows-latest / py<ver>` संदर्भ रिपोर्ट करता है, और हर संदर्भ तभी पास होता है जब हर `quality` सेल पास हुआ हो, इसलिए किसी भी सेल में विफलता पाँचों Windows संदर्भों को लाल कर देती है।
+Windows पर `quality` हर Python संस्करण के टेस्ट दो हिस्सों में चलाता है, `quality / windows-latest / py<ver> / shard 1 of 2` और `shard 2 of 2`। ये हिस्से खुद ज़रूरी नहीं हैं: `quality-windows` ज़रूरी contexts रिपोर्ट करता है और तभी पास होता है जब हर `quality` cell पास हो, इसलिए एक विफल cell सभी छह Windows contexts को लाल कर देता है।
 
-`quality / ubuntu-latest / py3.15` प्रीरिलीज़ सेल `ci.yml` में `continue-on-error` के साथ चलता है और आवश्यक नहीं है। CodeQL, Scorecard और pip-audit सहित कोई भी अन्य वर्कफ़्लो स्टेटस रिपोर्ट कर सकता है, लेकिन उसका परिणाम मर्ज को तब तक गेट नहीं करता जब तक उसका संदर्भ इस सूची में न जोड़ा जाए।
+और कुछ भी मर्ज को नहीं रोकता। इसमें CodeQL, Scorecard और pip-audit शामिल हैं।
 
-## लंबित अनुरक्षक परिवर्तन
+## मेंटेनर के लंबित बदलाव
 
-अनुरक्षक इन 25 संदर्भों को आवश्यक सूची में जोड़ना चाहता है। प्रत्येक वर्कफ़्लो का हेडर जॉब को एक आवश्यक चेक घोषित करता है, और उसके पुल-रिक्वेस्ट ट्रिगर में कोई `paths` फ़िल्टर नहीं है, इसलिए वह `main` के हर पुल रिक्वेस्ट पर चलता है। जब तक कोई संदर्भ जोड़ा नहीं जाता, तब तक उसमें विफलता मर्ज को अवरुद्ध नहीं करती।
+मेंटेनर 30 और contexts ज़रूरी करना चाहता है। वे पहले से `main` के हर पुल रिक्वेस्ट पर रिपोर्ट होते हैं: `ci.yml` वाले उसी तरह जैसे उसके ज़रूरी contexts, और बाकी इसलिए कि उनके वर्कफ़्लो में कोई `paths` फ़िल्टर नहीं है। जब तक कोई context जोड़ा न जाए, उसकी विफलता अकेले मर्ज नहीं रोकती। विफल Python 3.15 cell पहले से रोकता है, क्योंकि वह ज़रूरी Windows contexts को लाल कर देता है।
 
-`clean-install-gate.yml`, 7 संदर्भ:
+| वर्कफ़्लो | Contexts |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` और `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `ubuntu-latest`, `macos-latest`, `windows-latest` के लिए `installer-shell-compat / <os>`; `ubuntu-latest`, `windows-latest` के लिए `clean-install-gate / <os>` और `wheel-smoke / <os>` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`, job के matrix के हर अडैप्टर के लिए एक |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
+`harness-matrix.yml` के contexts ज़रूरी हो जाने पर, अडैप्टर पंजीकृत करने वाला बदलाव उसका context भी ज़रूरी सूची में जोड़ता है। "Require branches to be up to date before merging" बंद ही रहता है। कोई लंबित बदलाव लागू होने पर, उसी बदलाव में उसे ऊपर के लाइव खंडों में ले जाएँ।
 
-`harness-matrix.yml`, 17 संदर्भ, जॉब के मैट्रिक्स में प्रति अडैप्टर एक `matrix (<adapter>)`:
+## ऑडिट की आवृत्ति
 
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
-
-`installer-lint.yml`, 1 संदर्भ:
-
-```text
-installer-lint
-```
-
-एक बार `harness-matrix.yml` संदर्भ आवश्यक हो जाने पर, कोई नया अडैप्टर पंजीकृत करने से एक `matrix (<adapter>)` संदर्भ जुड़ता है, और आवश्यक सूची में वह उसी परिवर्तन में जुड़ जाता है। "मर्ज से पहले ब्रांच का अद्यतन होना आवश्यक करें" बंद रहता है। जब कोई लंबित परिवर्तन लागू किया जाए, तो उसे उसी परिवर्तन में ऊपर के लाइव अनुभागों में ले जाएँ।
-
-## ऑडिट ताल
-
-इस फ़ाइल की समीक्षा हर सुरक्षा ऑडिट पर और हर रिलीज़-इंजीनियरिंग चेकपॉइंट पर की जाती है। इस फ़ाइल और वास्तविक ब्रांच सुरक्षा कॉन्फ़िगरेशन के बीच विचलन एक उच्च-गंभीरता निष्कर्ष है। लाइव कॉन्फ़िगरेशन इन कमांड से पढ़ें:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## संदर्भ
-
-- [OpenSSF Scorecard — Branch-Protection जाँच](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — संरक्षित ब्रांचों के बारे में](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — ब्रांच सुरक्षा नियम का प्रबंधन](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — आवश्यक समीक्षाओं के साथ पुल रिक्वेस्ट का अनुमोदन](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [Apothem CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — पथ-स्कोप्ड समीक्षा स्वामित्व
-- [Apothem CI वर्कफ़्लो](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — वे वर्कफ़्लो जिनसे प्रत्येक आवश्यक संदर्भ आता है
-- `rules/production-ready-prs.md` §1 — समान-चेंज-सेट अनुशासन जिसे यह सुरक्षा लागू करती है
+हर सुरक्षा ऑडिट में और हर रिलीज़ से पहले इस पेज को लाइव नियम से मिलाएँ। कोई अंतर उच्च गंभीरता का निष्कर्ष है।

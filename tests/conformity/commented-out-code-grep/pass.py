@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Sample module — every comment is why-not-what prose.
 
 Why-not-what comments are welcome; commented-out logic is not. This

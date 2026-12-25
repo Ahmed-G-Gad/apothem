@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Plans-Discipline write guard for Bash tool calls (companion to
 `pretooluse-write-plan-guard.md`).
 
@@ -56,7 +54,7 @@ applies the same path-classification predicate as
 
 Invoke the structured-inquiry channel using the canonical Plans-Locality option-set at `rules/interactive-questions-canonical-shapes.md` §5.9.1 (the 2-option redirect-required variant; Bash-tool label form: `rewrite-redirect-to-project-plans` / `cancel`). Substitute the actual rejected path and resolved project root at invocation time. The recommended option redirects the shell-redirected write to the canonical project-local plans tree `<project-root>/.apothem/plans/`; the operator decides.
 
-Recursion-self case: when the resolved project root IS the Apothem source repo itself (for Claude Code users this is `~/.claude/`), the redirection IS canonical. Pass through silently. The recursion case is the ONLY allowed shell-redirect path under the apothem-source-repo plans tree `.apothem/plans/`.
+Recursion-self case: when the resolved project root IS the Apothem source repo itself, the redirection IS canonical. Pass through silently. The recursion case is the ONLY allowed shell-redirect path under the apothem-source-repo plans tree `.apothem/plans/`.
 
 **Action — soft-flag path.**
 
@@ -116,7 +114,7 @@ mechanically in CI and pre-commit via the strict conformity corpus gate
 
 Plans locality ({verdict}): this command writes {targets}, outside this project's plans tree `{plans_dir}`. Ask the operator whether to redirect the output there (recommended) or run it as written.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The redirect recommendation for a shell redirection that would land a plan outside `<project-root>/.apothem/plans/`.
 - **Established by ↑** The PreToolUse Bash registration in `hooks/hooks.json` and the harness settings templates. The Plans Discipline section of `AGENTS.md`. `conformity/no_global_plans_grep.py` (the CI-side enforcement this guard surfaces early).

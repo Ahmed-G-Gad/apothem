@@ -1,19 +1,13 @@
 ---
 title: "Windsurf"
-description: "محوّل إطار عمل Apothem لـ Windsurf (إصدار عام)."
+description: "ما يهيّئه Apothem من أجل Windsurf، الذي صار Devin Desktop: ملف قواعد، ومساعِدون مفوَّضون في صورة وكلاء فرعيين، وخطّافان ومهارات مشتركة، وما يستورده Devin من أدوات أخرى، وما قد يفشل."
 machineTranslated: true
-sourceHash: "d067c1f1c63d278a"
+sourceHash: "23298fc264d008b6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **المورّد:** <bdi>Devin Desktop</bdi> (سابقًا <bdi>Codeium Windsurf</bdi>)
-- **اسم التثبيت:** <bdi>`windsurf`</bdi>
-- **الحالة:** إصدار عام
-- **الإعداد الأصلي:** <bdi>`<project>/.devin/rules/apothem-rules.md`</bdi>
-
-أصبح <bdi>Windsurf</bdi> الآن <bdi>Devin Desktop</bdi>، و<bdi>`.devin/rules/`</bdi> هو
-الموقع المُفضَّل لقواعد مساحة العمل (وتكون له الأسبقية على
-<bdi>`.windsurf/rules/`</bdi>).
+صار <bdi>Windsurf</bdi>، الذي كان يتبع <bdi>Codeium</bdi>، هو <bdi>Devin Desktop</bdi> الآن. يحصل على ملف قواعد واحد، وتسعة من مساعِدي Apothem المفوَّضين الاثني
+عشر في صورة وكلاء فرعيين، وخطّافين ومهارات Apothem. والمحوِّل متاح للعموم
+(GA) وما زال يستعمل الاسم `windsurf`.
 
 ## التثبيت
 
@@ -21,397 +15,154 @@ sourceHash: "d067c1f1c63d278a"
 apothem install --harness windsurf --project /path/to/project
 ```
 
-يكتب المحوّل ملف قواعد واحدًا لـ <bdi>Windsurf</bdi> على نطاق المشروع انطلاقًا من
-القواعد المشتركة لـ <bdi>Apothem</bdi> وسطح الحوكمة، ويكتب أحد عشر من مساعِدات
-<bdi>Apothem</bdi> بوصفها عوامل فرعية لـ <bdi>Devin Local</bdi> في المشروع (راجع
-[العوامل الفرعية](#العوامل-الفرعية))، ويسجّل خطّافين لـ <bdi>Devin Local</bdi> (راجع
-[الخطّافات](#الخطّافات)).
+**ثم امنح مساحة العمل ثقتك.** لا يشغّل <bdi>Devin</bdi> أي خطّاف وهو في <bdi>Restricted Mode</bdi>.
 
-ويكتب أيضًا مهارات <bdi>Apothem</bdi>، والقواعد والقوالب التي تستشهد بها، في دليلك
-المنزلي، قبل أن يمسّ المشروع (راجع
-[الملفات خارج المشروع](#الملفات-خارج-المشروع)).
+## ما يكتبه
 
-**الملفات المكتوبة:**
-
-- <bdi>`<project>/.devin/rules/apothem-rules.md`</bdi>، ملف القواعد.
-- <bdi>`<project>/.devin/agents/<name>.md`</bdi> لأحد عشر مساعِدًا من مساعِدات <bdi>Apothem</bdi>، في المشروع.
-- <bdi>`<project>/.devin/config.local.json`</bdi>، تسجيل الخطّافات، في المشروع. وتبقى مُدخلاتك الخاصة فيه.
-- <bdi>`<project>/.apothem/support/windsurf/hooks/`</bdi>، سكربتات الخطّافات، في المشروع.
-- <bdi>`~/.agents/skills/<name>/SKILL.md`</bdi> لكل مهارة وأمر من <bdi>Apothem</bdi>، في دليلك المنزلي.
-- <bdi>`~/.config/apothem/rules/`</bdi> و<bdi>`~/.config/apothem/templates/`</bdi>، في دليلك المنزلي.
-
-## الملفات خارج المشروع
-
-يكتب التثبيت أيضًا مهارات <bdi>Apothem</bdi> في دليلك المنزلي، قبل أن يغيّر أي شيء
-في المشروع:
-
-| المجلّد | ما يكتبه <bdi>Apothem</bdi> فيه |
+| المسار | ما هو |
 | --- | --- |
-| <bdi>`~/.agents/skills/`</bdi> | لكل مهارة من <bdi>Apothem</bdi> مجلّد واحد يحوي <bdi>`SKILL.md`</bdi>، ولكل أمر من <bdi>Apothem</bdi> مجلّد (يصبح الأمر مهارة بالاسم نفسه). |
-| <bdi>`~/.config/apothem/rules/`</bdi>، <bdi>`~/.config/apothem/templates/`</bdi> | القواعد والقوالب التي تُحيل إليها المهارات وملف القواعد. |
+| `<project>/.devin/rules/apothem-rules.md` | القواعد، مفعَّلة دائمًا (`trigger: always_on`). يبقى النص الذي تضيفه تحت كتلة Apothem |
+| `<project>/.devin/agents/<name>.md` | [وكيل فرعي](#الوكلاء-الفرعيون) واحد لكل مساعِد مفوَّض مثبَّت |
+| `<project>/.devin/config.local.json` | [خطّافان](#الخطّافات)، مدمجان في ملفك |
+| `<project>/.apothem/support/windsurf/hooks/` | السكربتات التي تشغّلها الخطّافات |
+| `~/.agents/skills/` | مهارات Apothem وأوامره، [في مجلدك الرئيسي](/docs/harnesses#skills-in-your-user-home)، مع القواعد والقوالب التي تستشهد بها |
 
-هذه المجلّدات مشتركة، وليست خاصة بالمشروع:
+- **يتقدّم `.devin/rules/` على `.windsurf/rules/` الأقدم.** لا يكتب Apothem في ذلك
+  المجلد ولا في ملف `.windsurfrules`.
+- **هذه الملفات خاصة بالأداة <bdi>Devin Local</bdi>،** الذي يشترك فيه <bdi>Devin Desktop</bdi> و<bdi>Devin CLI</bdi>.
+  [لم يعد <bdi>Devin Desktop</bdi> يبدأ أو يفتح](https://docs.devin.ai/desktop/cascade.md) محادثات
+  <bdi>Cascade</bdi> (قُرئ 2026-11-28).
+- **مسارات العمل والذكريات وخوادم MCP والملف المشترك `.devin/config.json` لك.**
+- **نسبة الفضل إلى <bdi>Devin</bdi> في الإيداعات وطلبات السحب متوقّفة.** يضيف التثبيت `"attribution": false` إلى
+  [تهيئة المستخدم](https://docs.devin.ai/cli/reference/configuration/config-file) لديك
+  (قُرئ 2026-12-25). تبقى القيمة التي ضبطتَها أنت، وتزيل آخر عملية إلغاء تثبيت قيمة Apothem.
+  وإذا لم يكن مجلد <bdi>Devin</bdi> موجودًا بعد، أو كان في الملف تعليقات، فلا يغيّر التثبيت شيئًا هناك ويعرض السطر المطلوب إضافته.
 
-- كل مشروع تثبّت فيه <bdi>`windsurf`</bdi>، وكل تثبيت آخر لـ <bdi>Apothem</bdi> يسمّي المجلّد، يستخدم النسخة نفسها ويكتب الملفات نفسها، لذا لا يهمّ الترتيب الذي تثبّت به. وتقرأ أدوات أخرى عديدة <bdi>`~/.agents/skills/`</bdi> أيضًا؛ ويسردها [سجلّ أُطُر العمل](/docs/reference/harness-registry#shared-roots).
-- يختار <bdi>`--project`</bdi> ملف القواعد الذي يُكتَب والمشروعَ الذي ينتمي إليه
-  التثبيت. ولا يغيّر المكان الذي تذهب إليه المهارات.
-- لا يضيف التثبيت أي ملف مهارة أو قاعدة إلى مستودعك. ويحصل المشروع على ملف
-  القواعد، وملفات العوامل الفرعية في <bdi>`.devin/agents/`</bdi>، وتسجيل الخطّافات
-  في <bdi>`.devin/config.local.json`</bdi>، إضافةً إلى المجلّد <bdi>`.apothem/`</bdi> الذي
-  يُنشئه كل تثبيت على مستوى المشروع، والذي يحوي أيضًا سكربتات الخطّافات.
-- تُكتَب المجلّدات المنزلية أولًا. فإن فشل ذلك، مثلًا لأن مجلّدًا في المسار رابطٌ
-  يخرج من دليلك المنزلي (أما الرابط الذي يبقى داخله فيُتَّبَع) أو لا يمكن الكتابة فيه،
-  يتوقّف التثبيت مع الخطأ قبل أن يتغيّر أي شيء في المشروع.
-- مجلّد المهارة الذي يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi>
-  يُترَك كما هو، ويطبع التثبيت تحذيرًا يسمّيه. أعد تسميته أو انقله، ثم شغّل
-  <bdi>`apothem update`</bdi>. ويفشل <bdi>`apothem verify`</bdi> ما دام ذلك الاسم محجوزًا.
-- يبلغ مجموع الملفات بضعة ميغابايتات.
+تهيئة المستخدم لديك هي `~/.config/devin/config.json`، أو `%APPDATA%\devin\config.json` على
+Windows.
 
-يطبع التثبيت ملاحظة تسمّي المجلّدات التي يكتبها خارج <bdi>`--project`</bdi>، ويسردها
-<bdi>`--dry-run`</bdi>.
+**المتصفّح وسطح المكتب:** التحكّم في المتصفّح مدمج: يستطيع <bdi>Devin Local</bdi> قيادة ألسنة المتصفّح في <bdi>Devin Desktop</bdi>. أما التحكّم في سطح المكتب فيأتي من خادم MCP تضيفه أنت؛ ولا يعمل استعمال <bdi>Devin</bdi> نفسه للحاسوب إلا في الجلسات السحابية.
 
-## العوامل الفرعية
+## الوكلاء الفرعيون
 
-يقرأ <bdi>Devin Local</bdi>، الذي تبدأ عليه علامات التبويب الجديدة في <bdi>Devin Desktop</bdi>،
-العاملَ الفرعي من ملف <bdi>Markdown</bdi> في <bdi>`<project>/.devin/agents/`</bdi>، وفق
-[وثائق العوامل الفرعية في <bdi>Devin</bdi>](https://docs.devin.ai/cli/subagents.md). أما
-<bdi>Cascade</bdi>، الوضع الأقدم، فليس فيه عوامل فرعية. ويكتب التثبيت أحد عشر من
-مساعِدات <bdi>Apothem</bdi> الأربعة عشر في ذلك المجلّد. وهو يثبّت للمشروع فقط ولا
-يكتب أي مجلّد عوامل فرعية على مستوى المستخدم (<bdi>`~/.config/devin/agents/`</bdi> على
-<bdi>Linux</bdi> و<bdi>macOS</bdi>، و<bdi>`%APPDATA%\devin\agents\`</bdi> على <bdi>Windows</bdi>).
+يقرأ <bdi>Devin</bdi> ملف Markdown واحدًا لكل وكيل فرعي من `.devin/agents/`
+([الوكلاء الفرعيون في Devin](https://docs.devin.ai/cli/subagents.md)). ملفات Apothem ملفات
+مشروع عادية ([أودعها في المستودع أو تجاهلها](/docs/harnesses#helper-files-in-a-project)). ولا
+يذهب أيّ منها إلى مجلد المستخدم لديك.
 
-يُبقي كل ملف تعليمات المساعِد دون تغيير ويحمل مفاتيح البيانات الأمامية
-التالية:
-
-| المفتاح | ما يكتبه <bdi>Apothem</bdi> |
-| --- | --- |
-| <bdi>`name`</bdi>، <bdi>`description`</bdi> | اسم المساعِد ووصفه. |
-| <bdi>`allowed-tools`</bdi> | الأدوات التي يجوز للمساعِد استخدامها، بوصفها قائمة بأسماء أدوات <bdi>Devin</bdi>: <bdi>`read`</bdi>، و<bdi>`edit`</bdi>، و<bdi>`grep`</bdi>، و<bdi>`glob`</bdi>، و<bdi>`exec`</bdi> (أداة <bdi>`Bash`</bdi> الخاصة بالمساعِد)، و<bdi>`write`</bdi>. |
-
-لا يملك <bdi>Devin</bdi> مفتاحًا يحظر أداة، لذا تصبح الأدوات المسموح بها للمساعِد،
-مطروحًا منها أدواته المحظورة، قائمةَ <bdi>`allowed-tools`</bdi> الوحيدة. وأداة <bdi>`Bash`</bdi>
-الخاصة بالمساعِد هي <bdi>`exec`</bdi> في <bdi>Devin</bdi>، والأداة التي لا يسرد لها <bdi>Devin</bdi>
-اسمًا تُستبعَد. وتحصل المساعِدات للقراءة فقط على <bdi>`read`</bdi> و<bdi>`glob`</bdi>
-و<bdi>`grep`</bdi>، إضافةً إلى <bdi>`exec`</bdi> لتلك التي تُشغِّل أوامر، ولا تحصل أبدًا على
-<bdi>`write`</bdi> أو <bdi>`edit`</bdi>.
-
-ثلاثة مساعِدات لا تُثبَّت: <bdi>`citation-auditor`</bdi>، و<bdi>`fact-checker`</bdi>،
-و<bdi>`research-scout`</bdi>. فهي تحتاج إلى البحث على الويب وجلب صفحات الويب، ولا يوثّق
-<bdi>Devin</bdi> اسمًا في <bdi>`allowed-tools`</bdi> لأيٍّ منهما، لذا يحجبها التثبيت بدلًا من
-كتابة نسخة لا تستطيع البحث أو نسخة تملك كل الأدوات. والملف الخاص بك في
-<bdi>`.devin/agents/`</bdi> الذي يحمل أحد تلك الأسماء لا يُمَسّ أبدًا.
-
-لا يكتب التثبيت أي مفتاح <bdi>`model`</bdi>. ويُشغِّل <bdi>Devin</bdi> العامل الفرعي على نموذجه
-الافتراضي الخاص بالعوامل الفرعية، وهو ليس نموذج الجلسة التي بدأته. ولا يكتب كذلك
-<bdi>`max-nesting`</bdi> ولا أيًّا من مفاتيح <bdi>Apothem</bdi>: <bdi>`maxTurns`</bdi> و<bdi>`version`</bdi>
-و<bdi>`updated`</bdi> و<bdi>`portability`</bdi>.
-
-أمور ينبغي معرفتها:
-
-- العوامل الفرعية المخصّصة تجريبية. إذ يصف <bdi>Devin</bdi> الصيغة والخيارات بأنها عرضة
-  للتغيير، ويحوي <bdi>Devin Desktop</bdi> مفتاح <bdi>Subagents (Preview)</bdi> في <bdi>Devin Settings</bdi>
-  (والإعداد <bdi>`subagents_enabled`</bdi> في <bdi>Devin CLI</bdi> مفعّل افتراضيًا).
-- ملفات العوامل الفرعية ملفات مشروع عادية. أودِعها مع المشروع أو
-  أدرِج <bdi>`.devin/agents/`</bdi> في <bdi>`.gitignore`</bdi>؛ ولا يختار <bdi>Apothem</bdi> نيابةً عنك.
-- الملف الخاص بك الذي يحمل اسم مساعِد من <bdi>Apothem</bdi> يُحفَظ تحت
-  <bdi>`~/.apothem/backups/`</bdi> ثم يُستبدَل. ولا يُعيده إلغاء التثبيت.
-  ولا تُمَسّ الملفات ذات الأسماء الأخرى أبدًا.
-- يقرأ <bdi>Devin</bdi> أيضًا المجلّد المشترك <bdi>`.agents/agents/`</bdi>، الذي لا يكتبه
-  <bdi>Apothem</bdi> أبدًا، وتوثّق <bdi>Devin CLI</bdi> استيراد العوامل الفرعية من مجلّد
-  <bdi>`.claude/`</bdi> دون تسمية المسار. ويعثر <bdi>Devin Local</bdi> على ملفاته بالطريقة
-  نفسها التي تتبعها <bdi>Devin CLI</bdi>، لذا ينطبق ذلك الاستيراد هناك أيضًا.
-- لم يتحقّق <bdi>Apothem</bdi> من أسماء <bdi>`allowed-tools`</bdi> لأدوات الويب، ولا من القيم
-  التي يقبلها <bdi>`model`</bdi>، ولا من كيفية قراءة قائمة <bdi>`allowed-tools`</bdi> فارغة.
-
-{/* TODO(clarify): the allowed-tools names for Devin's web tools (the three held
-back helpers wait on them), the model values, the .claude/ subagent import path,
-and how allowed-tools: [] is read; see the
-subagent entries in src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md. */}
+- **هي تجريبية.** يقول <bdi>Devin</bdi> إن الصيغة قد تتغيّر. في <bdi>Devin Desktop</bdi> مفتاح
+  **Subagents (Preview)** ضمن <bdi>Devin Settings</bdi>. وفي CLI هو
+  `subagents_enabled`، وهو مفعَّل افتراضيًا.
+- **ثلاثة مساعِدين مفوَّضين لا يُثبَّتون:** `citation-auditor` و`fact-checker` و`research-scout`. يحتاجون إلى البحث في الويب وجلب صفحاته، ولا يقول <bdi>Devin</bdi> إن
+  `allowed-tools` يقبل أيًّا منهما. ولا يُمَسّ أبدًا ملف لك يحمل أحد هذه
+  الأسماء.
+- **الأدوات.** إلى جانب `name` و`description`، في الملف `allowed-tools`: ما يجوز للمساعِد المفوَّض
+  استعماله، ناقصًا ما هو مرفوض عليه، لأن <bdi>Devin</bdi> ليس لديه مفتاح يرفض أداة. الأسماء
+  هي `read` و`edit` و`grep` و`glob` و`exec` (مقابل `Bash`) و`write`. أما غيرها فيُترَك.
+  والمساعِدون المفوَّضون للقراءة فقط لا يحصلون أبدًا على `write` ولا `edit`.
+- **النموذج.** يشغّل <bdi>Devin</bdi> الوكيل الفرعي بنموذج الوكلاء الفرعيين الافتراضي لديه، لا بنموذج
+  جلستك. لا يكتب Apothem `model` ولا `max-nesting` ولا حدّ أدوار.
+- **مصادر أخرى.** يقرأ <bdi>Devin</bdi> أيضًا `.agents/agents/`، الذي لا يكتب فيه Apothem أبدًا، ويقول إنه يستورد الوكلاء الفرعيين من مجلد `.claude/` دون أن يسمّي المسار.
+- **لم يتأكّد:** ما القيم التي يقبلها `model`، وكيف تُقرأ قائمة `allowed-tools`
+  فارغة.
 
 ## الخطّافات
 
-يُشغِّل <bdi>Devin Local</bdi> الخطّافات من المفتاح <bdi>`hooks`</bdi> في ملفات إعداده، وفق
-[وثائق الخطّافات في <bdi>Devin</bdi>](https://docs.devin.ai/cli/extensibility/hooks/overview.md).
-ويسجّل التثبيت خطّافين:
+يشغّل <bdi>Devin</bdi> الخطّافات التي في ملفات تهيئته
+([خطّافات Devin](https://docs.devin.ai/cli/extensibility/hooks/overview.md)). ويضيف خطّافا Apothem
+[سياقًا للنموذج](/docs/reference/hooks). ولا يمنع أيّ منهما استدعاء أداة ولا
+جلسة.
 
-| الحدث | ما يُشغَّل |
+| الحدث | ما يضيفه |
 | --- | --- |
-| <bdi>`SessionStart`</bdi> | تمهيد الجلسة: البيانات الوصفية للجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط، والوضعية الدائمة، تُضاف إلى سياق النموذج. |
-| <bdi>`PostToolUse`</bdi> (كل أداة) | متتبّع الضغط الاستباقي. يَعُدّ النشاط، ويطلب من النموذج، مرتين على الأكثر في كل دورة ضغط، أن يحفظ حالته أو يضغط السياق. ويبقى صامتًا فيما عدا ذلك. |
+| `SessionStart` | تفاصيل الجلسة، وفهرس المهارات، وملخّصات الذاكرة والخطط |
+| `PostToolUse` | بعد أي أداة، تذكير بحفظ حالة العمل أو ضغط السياق، حين تكبر الجلسة. مرات لا تزيد على `context.advisory_limit` (الافتراضي 2) لكل ضغط سياق |
 
-كلاهما يضيف سياقًا للنموذج. ولا يحجب أيٌّ منهما استدعاء أداة أو جلسة.
+- **توضع الخطّافات في الملف المحلي عن قصد.** فهي
+  [تعمل على هذا الجهاز وحده](/docs/harnesses#hooks-in-a-project)، ويُبقي <bdi>Devin</bdi> تهيئته
+  المحلية خارج git عبر `.git/info/exclude`. تأكّد من أن git يتجاهل
+  `.apothem/support/`.
+- **يُرفَض الملف الذي ليس JSON صِرفًا.** مع تعليقات أو صيغة JSON5 أخرى في
+  `config.local.json`، يتوقف التثبيت، ويترك الملف كما هو، ويسحب ما
+  كان قد بدأ كتابته في المشروع.
+- **لتعرف هل حُمّلت،** افتح لسان <bdi>Hooks</bdi> في <bdi>Customizations</bdi> الخاصة بأداة <bdi>Devin Local</bdi>، أو شغِّل
+  `/hooks` في <bdi>Devin CLI</bdi>. يعرض كلاهما ملف المصدر لكل خطّاف.
+- **لا حرّاس على الكتابة ولا التعديل ولا الصدفة.** يوثّق <bdi>Devin</bdi> سياقًا إضافيًا في الأحداث
+  `UserPromptSubmit` و`SessionStart` و`PostToolUse`، لا في `PreToolUse`، فقد لا يقول
+  حارس هناك شيئًا.
+- **على Windows** لا يسمّي <bdi>Devin</bdi> صدفة لأوامر الخطّافات. تستعمل أوامر Apothem طريقة التنصيص في `sh`، التي
+  لا يشغّلها <bdi>PowerShell</bdi> كما هي. إذا لم تُحمَّل هناك، فافتح بلاغًا من فضلك.
 
-لا يسجّل <bdi>Apothem</bdi> أي حارس <bdi>`PreToolUse`</bdi> على <bdi>Devin</bdi>. إذ تسرد وثائق
-<bdi>Devin</bdi> الحقل <bdi>`additionalContext`</bdi> (الحقل الذي تتحدّث عبره حُرّاس <bdi>Apothem</bdi>)
-للأحداث <bdi>`UserPromptSubmit`</bdi> و<bdi>`SessionStart`</bdi> و<bdi>`PostToolUse`</bdi>، ولا تسرد
-للحدث <bdi>`PreToolUse`</bdi> إلا قرارًا وإعادة كتابة للمُدخَل. والحارس المسجَّل هناك
-سيكلّف بدء عملية في كل استدعاء أداة وقد لا يوصل شيئًا، لذا تبقى حُرّاس الكتابة
-والتعديل والصدفة، وفحص <bdi>`AskUserQuestion`</bdi>، وبروتوكول نهاية الجلسة، على الأدوات
-التي توصلها. وسيسجّل <bdi>Apothem</bdi> حارسًا على حدث في <bdi>Devin</bdi> حالما تُظهر
-الوثائق، أو اختبار استقصائي، أنه يصل إلى النموذج.
-
-هذه خطّافات <bdi>Devin Local</bdi>. أما الوضع الأقدم <bdi>Cascade</bdi> فيقرأ صيغة خطّافات
-مختلفة (<bdi>`.devin/hooks.json`</bdi>)، لا يكتبها التثبيت.
-
-**أين تذهب الملفات**
-
-| الملف | ما يحويه |
-| --- | --- |
-| <bdi>`<project>/.devin/config.local.json`</bdi> | تسجيلا الخطّافين، مدمجَين في المفتاح <bdi>`hooks`</bdi> في الملف. يوثّق <bdi>Devin</bdi> هذا الملف بوصفه التجاوز المحلّي ومُستبعَدًا عبر <bdi>gitignore</bdi>، ويستبعد ملفات الإعداد المحلّية من <bdi>git</bdi> بنفسه عبر <bdi>`.git/info/exclude`</bdi>. |
-| <bdi>`<project>/.apothem/support/windsurf/hooks/`</bdi> | سكربت المُوزِّع، ووحداته المساعدة، وملفات رسائله. |
-
-يسمّي كل أمر مسجَّل المُفسِّر الذي عثر عليه <bdi>Apothem</bdi> حين عمل، والمسار المطلق
-للمشروع، لذا فهو خاص بالجهاز. ولهذا يكتب التثبيت الملف المحلّي ولا يكتب أبدًا الملف
-المشترك <bdi>`<project>/.devin/config.json`</bdi>، ولا الملف المستقل
-<bdi>`.devin/hooks.v1.json`</bdi>، ولا إعدادات <bdi>`.claude/`</bdi>. ولا يعدّل التثبيت
-<bdi>`.gitignore`</bdi>. إذ يستبعد <bdi>Devin</bdi> ملفات إعداده المحلّية من <bdi>git</bdi> بنفسه (عبر
-<bdi>`.git/info/exclude`</bdi>)، لذا لا تتلقّى النسخة المسحوبة لدى زميلك أوامر تشير إلى
-جهازك؛ وتأكّد من أن <bdi>`.gitignore`</bdi> لديك يسرد <bdi>`.apothem/`</bdi>.
-
-**مسارات قد تسيء الصدفة قراءتها.** يُرفَض مسار المشروع أو المُفسِّر الذي يحوي
-<bdi>`$`</bdi>، أو علامة اقتباس مائلة (<bdi>backtick</bdi>)، أو علامة اقتباس مزدوجة، أو شرطة
-مائلة عكسية، قبل كتابة أي شيء: فداخل الأمر المقتبس سيُشغِّل ملفًا مختلفًا، أو يكسر
-<bdi>JSON</bdi> الذي يُكتَب فيه الأمر. ويسمّي الخطأ المسار؛ انقل المشروع أو أعد تسميته
-ثم شغّل التثبيت مجدّدًا. والمسافة أو الفاصلة العليا في المسار لا تضرّ.
-
-يبدو الأمر هكذا، مع المُفسِّر ومسار المشروع لديك في موضع
-المسارين:
-
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/windsurf/hooks/dispatch.py" --contract devin SessionStart
-```
-
-يجعل <bdi>`-E -s`</bdi> <bdi>Python</bdi> تتجاهل <bdi>`PYTHONPATH`</bdi> ومتغيّرات <bdi>`PYTHON*`</bdi> الأخرى
-وتتخطّى حزم <bdi>site-packages</bdi> الخاصة بمستخدمك، فلا يمكن لأي ملف في المشروع أن يُحمَّل
-داخل الخطّاف.
-
-يربط <bdi>`--contract devin`</bdi> أسماء أدوات <bdi>Devin</bdi> المكتوبة بأحرف صغيرة (<bdi>`exec`</bdi>،
-و<bdi>`write`</bdi>، و<bdi>`edit`</bdi>، و<bdi>`read`</bdi>، و<bdi>`grep`</bdi>، و<bdi>`glob`</bdi>) بالأسماء التي
-تختبرها معالِجات <bdi>Apothem</bdi>، ويُبقي المُخرَج بالمغلّف نفسه الذي يقرؤه
-<bdi>Claude Code</bdi>. ولا يُكتَب أي مُطابِق: فمُطابِق <bdi>Devin</bdi> تعبير نمطي، والمُطابِق
-المحذوف يطابق كل أداة، و<bdi>`SessionStart`</bdi> ليس فيه أداة تُطابَق.
-
-**أمور ينبغي فحصها بعد التثبيت**
-
-- لا يُشغِّل <bdi>Devin</bdi> أي خطّاف ما دامت مساحة العمل في <bdi>Restricted Mode</bdi>. امنح
-  مساحة العمل الثقة أولًا.
-- لمعرفة ما إذا كانت الخطّافات قد حُمِّلت، افتح علامة التبويب <bdi>Hooks</bdi> في
-  <bdi>Customizations</bdi> الخاصة بـ <bdi>Devin Local</bdi>، أو شغّل <bdi>`/hooks`</bdi> في
-  <bdi>Devin CLI</bdi>. وكلاهما يسرد كل خطّاف مع ملفه المصدر.
-- لا تسمّي وثائق <bdi>Devin</bdi> أي صدفة لأوامر الخطّافات على <bdi>Windows</bdi>. وتستخدم
-  الأوامر اقتباس <bdi>`sh`</bdi>، الذي لن تحلّله <bdi>PowerShell</bdi> دون مُعامِل استدعاء.
-  ولم يتحقّق <bdi>Apothem</bdi> مما يُشغِّله <bdi>Devin Local</bdi> على <bdi>Windows</bdi>؛ فإن لم
-  تُحمَّل الخطّافات هناك، فأبلِغ عن ذلك في تذكرة (<bdi>issue</bdi>).
-
-**يُشغِّل <bdi>Devin</bdi> أيضًا الخطّافات التي كتبها <bdi>Claude Code</bdi>.** يُحمِّل
-<bdi>Devin</bdi> الخطّافات في <bdi>`~/.claude/settings.json`</bdi> و<bdi>`.claude/settings.json`</bdi>
-و<bdi>`.claude/settings.local.json`</bdi> ما دام <bdi>`read_config_from.claude`</bdi> مفعّلًا، وهو
-مفعّل افتراضيًا، إذ يعثر <bdi>Devin Local</bdi> على ملفاته بالطريقة نفسها التي تتبعها
-<bdi>Devin CLI</bdi>. وإن كنت قد ثبّتّ <bdi>Apothem</bdi> لـ <bdi>Claude Code</bdi> أيضًا،
-فقد تعمل مجموعتا الخطّافات كلتاهما. ويتشارك أمر <bdi>`SessionStart`</bdi> هنا ونسخته في
-<bdi>Claude Code</bdi> علامةً واحدة لكل جلسة في مجلّد حالة الخطّافات الخاص بـ
-<bdi>Apothem</bdi>، لذا يصمت أيّهما يعمل ثانيًا ويصل التمهيد إلى النموذج مرة واحدة؛
-ويتعرّف <bdi>Apothem</bdi> على <bdi>Devin</bdi> من المتغيّر <bdi>`DEVIN_PROJECT_DIR`</bdi> الذي يضبطه
-<bdi>Devin</bdi> لخطّافاته. وتغطّي العلامة عشر ثوانٍ، لذا فإن بدءًا لاحقًا للجلسة نفسها
-يظل يوصل التمهيد. ويعمل عدّاد حجم السياق في كلا الموضعين، فتُبلَغ عتباته مبكرًا، ولا
-يُزيل <bdi>Apothem</bdi> تكرار العدّادات. ولتحميل هذه الخطّافات وحدها، اضبط
-<bdi>`"claude": false`</bdi> تحت <bdi>`"read_config_from"`</bdi> في إعداد المستخدم لديك
-(<bdi>`~/.config/devin/config.json`</bdi>، أو <bdi>`%APPDATA%\devin\config.json`</bdi> على <bdi>Windows</bdi>) أو في
-ملف <bdi>`.devin/config.json`</bdi> الخاص بالمشروع؛ وهذا يوقف أيضًا استيراد <bdi>Devin</bdi>
-لقواعد <bdi>Claude Code</bdi> ومهاراته وأوامره وخوادم <bdi>MCP</bdi> الخاصة به. ويطبع التثبيت
-هذا بوصفه ملاحظة.
-
-**خطّافاتك الخاصة.** يُدمَج التسجيل في ملفك حسب المفتاح. وتبقى الخطّافات والمفاتيح
-الأخرى التي كتبتها كما كانت، ويبقى معالِج خاص بك تحت الحدث نفسه بجوار معالِج
-<bdi>Apothem</bdi>، ولا يستبدل التحديث إلا المعالِجات التي يُشغِّل أمرها مُوزِّع
-<bdi>Apothem</bdi> (<bdi>`.apothem/support/windsurf/hooks/dispatch.py`</bdi> مع
-<bdi>`--contract devin`</bdi>، أيًّا كان مسار المشروع الذي كُتِب تحته). والخطّاف الخاص بك
-الذي يشاركه الاسم فقط، أو الذي يُشغِّل <bdi>`python -m apothem.conformity.gate`</bdi>، لا
-يُعَدّ أبدًا خطّافًا لـ <bdi>Apothem</bdi>. والملف الذي يحوي تعليقات أو صياغة <bdi>JSON5</bdi>
-أخرى لا يمكن إعادة كتابته دون فقدانها، لذا يُبلِغ التثبيت عن خطأ
-<bdi>`config.unparseable`</bdi> لذلك الملف، ويتركه دون مساس ويتوقّف، مع إزالة الملفات
-الأخرى التي كان قد بدأ كتابتها مجدّدًا: أزِل التعليقات، أو أضِف المُدخلتين
-بنفسك.
-
-**إيقاف الخطّافات.** اضبط <bdi>`APOTHEM_HOOKS_DISABLE=1`</bdi> في بيئة <bdi>Devin</bdi>
-لإسكات خطّافات <bdi>Apothem</bdi>.
-
-{/* TODO(clarify): the shell Devin Local runs hook commands in on Windows, and
-where fail_closed sits in the schema; see the Hooks
-section of src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md. */}
-
-## تعيين الملف التعريفي إلى الإعداد الأصلي
-
-يقرأ المحوّل الملف التعريفي المشترك لـ <bdi>Apothem</bdi> ويُجسِّد ملف قواعد المشروع
-في كل تشغيل لـ <bdi>`apothem install`</bdi> أو <bdi>`apothem update`</bdi>. الملف
-التعريفي المشترك هو مصدر الحقيقة؛ وتُنسَخ التعديلات المحلّية للمشروع على الملف
-المُولَّد احتياطيًا قبل أن تستبدل المزامنة التالية المحتوى الذي يديره
-<bdi>Apothem</bdi>.
-
-يبدأ الملف ببياناته الأمامية <bdi>`trigger: always_on`</bdi>، التي تضبط وضع تفعيل
-القاعدة. وتليها الكتلة التي يديرها <bdi>Apothem</bdi>؛ ويُحتفَظ بالنص الذي تضيفه بعد
-الكتلة في كل مزامنة.
-
-## ملاحظات التوافق
-
-سطح القواعد الحالي في <bdi>Windsurf</bdi> على نطاق المشروع تحت
-<bdi>`.devin/rules/`</bdi> (الموقع المُفضَّل، الذي تكون له الأسبقية على الموقع
-الاحتياطي <bdi>`.windsurf/rules/`</bdi> المُبقى للتوافق مع الإصدارات السابقة). سير
-العمل والذكريات المحلّية للجهاز يملكها المُشغِّل؛ ولا يكتبها <bdi>Apothem</bdi>، ولا يكتب
-ملف خطّافات <bdi>Cascade</bdi> ولا إعداد <bdi>Devin</bdi> المشترك. ولا
-تُكتَب صيغة الملف الواحد <bdi>`.windsurfrules`</bdi> عن قصد.
-
-يكتشف <bdi>Devin Desktop</bdi> (<bdi>Windsurf</bdi>) المجلّد <bdi>`~/.agents/skills/`</bdi>، لذا تظهر
-المهارات التي يكتبها التثبيت دون إعداد إضافي. أما استيراده من <bdi>Claude Code</bdi>، المفعّل
-افتراضيًا، فيقرأ المهارات من مجلّد <bdi>`.claude/skills/`</bdi> في المشروع فقط، لذا ليس
-موثّقًا أن المهارات التي يكتبها تثبيت <bdi>Apothem</bdi> لـ <bdi>Claude Code</bdi> في
-<bdi>`~/.claude/skills/`</bdi> تظهر هناك أيضًا.
-
-يقرأ <bdi>Devin</bdi> قائمة <bdi>`allowed-tools`</bdi> في المهارة كما يقرؤها <bdi>Claude Code</bdi>: ما دامت المهارة تعمل، تعمل الأدوات التي تسردها دون طلب إذن، أما الأداة التي لا تسردها فتطلب الإذن كالمعتاد. ولا تُقيِّد القائمة الأدوات التي تستطيع المهارة استخدامها. وتسرد مهارات <bdi>Apothem</bdi> أدوات للقراءة والبحث والتخطيط، بأسماء الأدوات في <bdi>Claude Code</bdi> على سطر واحد مفصول بفواصل. وتعرض وثائق <bdi>Devin</bdi> أسماء بأحرف صغيرة في قائمة <bdi>YAML</bdi>، لذا لم يتحقّق <bdi>Apothem</bdi> من أن <bdi>Devin</bdi> يطابقها؛ والأداة التي لا يطابقها تبقى تطلب الإذن كالمعتاد. ويعرض <bdi>Devin</bdi> أيضًا <bdi>`argument-hint`</bdi> الخاص بالمهارة بعد اسم أمرها. ولم يتحقّق <bdi>Apothem</bdi> من كيفية تعامل <bdi>Windsurf</bdi> مع مفتاح ترويسة في <bdi>`SKILL.md`</bdi> لا يسرده؛ وتحمل المهارات أيضًا <bdi>`user-invocable`</bdi>، و<bdi>`disable-model-invocation`</bdi>، وخريطة <bdi>`metadata`</bdi>.
-
-ويستورد <bdi>Devin</bdi> أيضًا مجلّد مهارات <bdi>Kiro</bdi> <bdi>`~/.kiro/skills/`</bdi> افتراضيًا. وعلى جهاز فيه تثبيت <bdi>Kiro</bdi> وتثبيت <bdi>Windsurf</bdi> معًا، يسرد <bdi>Devin</bdi> كل مهارة من مهارات <bdi>Apothem</bdi> مرتين، باسم <bdi>`/agents:<name>`</bdi> وباسم <bdi>`/kiro:<name>`</bdi>، بالنص نفسه. ولكي تُسرَد كل مهارة مرة واحدة، اضبط <bdi>`"read_config_from": {"kiro": false}`</bdi> في <bdi>`~/.config/devin/config.json`</bdi> (<bdi>`%APPDATA%\devin\config.json`</bdi> على <bdi>Windows</bdi>)، فيتوقّف <bdi>Devin</bdi> عن استيراد مهارات <bdi>Kiro</bdi>.
-
-يستورد <bdi>Devin Local</bdi> أيضًا ملفات قواعد تستخدمها أدوات أخرى، وهذه الاستيرادات
-مفعّلة افتراضيًا. ويمكن أن يحمل ثلاثة من تلك الملفات كتلة <bdi>Apothem</bdi>: ملف قواعد
-المشروع الذي يكتبه تثبيت <bdi>Apothem</bdi> لمحرّر آخر، وملف <bdi>`~/.claude/CLAUDE.md`</bdi> الذي
-يكتبه تثبيت <bdi>Apothem</bdi> لـ <bdi>Claude Code</bdi>، وملف تعليمات المشروع الذي يكتبه تثبيت
-<bdi>Apothem</bdi> لـ <bdi>Kimi Code</bdi>:
-
-```text
-<project>/.cursor/rules/apothem-rules.mdc
-~/.claude/CLAUDE.md
-<project>/AGENTS.md
-```
-
-وحين يحمل أحد هذه الملفات كتلة <bdi>Apothem</bdi>، يُحمِّله <bdi>Devin Local</bdi> إضافةً إلى ملف
-القواعد في <bdi>`.devin/rules/`</bdi>، ويطبع تثبيت <bdi>`windsurf`</bdi> ملاحظة تسمّي الملف والتثبيت
-الذي كتبه. وكتلة <bdi>Apothem</bdi> في الملف الأول لا تُسمّي أداة واحدة بعينها قارئًا لها،
-لكن أسطرها عن مجلّد العوامل الفرعية وملف الخطّافات لدى ذلك المحرّر تصف ذلك
-التثبيت ولا تنطبق على <bdi>Devin</bdi>؛ أمّا مجلّد المهارات و<bdi>`~/.config/apothem/`</bdi> اللذان
-تسمّيهما فهما ممّا يكتبه هذا التثبيت أيضًا. ولإبقاء
-الملفين الأولين خارج <bdi>Devin Local</bdi>، أوقف استيرادهما في
-<bdi>`~/.config/devin/config.json`</bdi> (<bdi>`%APPDATA%\devin\config.json`</bdi> على
-<bdi>Windows</bdi>) أو في ملف <bdi>`.devin/config.json`</bdi> الخاص بالمشروع:
+لإبقاء التعليقات في الملف، أضف هذه المُدخَلات بنفسك، بمساريك أنت، وشغِّل
+التثبيت من جديد. استعمل الشرطة المائلة الأمامية، على Windows أيضًا:
 
 ```json
 {
-  "read_config_from": {
-    "cursor": false,
-    "claude": false
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "timeout": 30, "command": "\"/path/to/python\" -E -s \"/path/to/project/.apothem/support/windsurf/hooks/dispatch.py\" --contract devin SessionStart" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "timeout": 30, "command": "\"/path/to/python\" -E -s \"/path/to/project/.apothem/support/windsurf/hooks/dispatch.py\" --contract devin PostToolUse posttooluse-proactive-compaction" }] }
+    ]
   }
 }
 ```
 
-وإيقاف أي مفتاح يوقف كذلك بقية استيراد تلك الأداة: فالمفتاح الأول يوقف استيراد
-خوادم <bdi>MCP</bdi> الخاصة بذلك المحرّر أيضًا، ويوقف <bdi>`claude`</bdi> استيراد مهارات <bdi>Claude Code</bdi>
-وأوامره وخطّافاته وخوادم <bdi>MCP</bdi> الخاصة به. ويأتي الملف الثالث عبر استيراد
-<bdi>`agents_standard`</bdi>، الذي يقرأ أيضًا ملفات القواعد القياسية الأخرى وتعليمات مشروعك
-الخاصة، لذا لا تضبط <bdi>`"agents_standard": false`</bdi> إلا إذا كان ينبغي ألا يقرأ <bdi>Devin</bdi>
-أيًّا منها.
+## ما يستورده <bdi>Devin</bdi> من أدوات أخرى
 
-## التحقّق
+يحمّل <bdi>Devin</bdi> أيضًا ملفات تستعملها أدوات أخرى، وهذه الاستيرادات مفعَّلة افتراضيًا. لذلك
+قد تصل إليه تثبيتات Apothem الأخرى كذلك. يطبع التثبيت ملاحظة لكل منها يجده.
 
-```bash
-apothem verify --harness windsurf --project /path/to/project
+| ما يُحمَّل أيضًا | المفتاح |
+| --- | --- |
+| الكتلة في `~/.claude/CLAUDE.md`، والخطّافات في ملفات إعدادات <bdi>Claude Code</bdi> | `claude` |
+| الكتلة في `<project>/.cursor/rules/apothem-rules.mdc`. أسطرها عن الوكلاء الفرعيين والخطّافات في ذلك المحرّر لا تنطبق على <bdi>Devin</bdi> | `cursor` |
+| المهارات في `~/.kiro/skills/`. تُعرَض كل منها عندها مرتين، باسم `/agents:<name>` وباسم `/kiro:<name>`، بالنص نفسه | `kiro` |
+| الكتلة في `<project>/AGENTS.md`، التي يكتبها تثبيت [<bdi>Kimi Code</bdi>](/docs/harnesses/kimi-code) | `agents_standard` |
+
+لإيقاف استيراد، اضبط مفتاحه على `false` في تهيئة المستخدم لديك أو في ملف
+`.devin/config.json` الخاص بالمشروع:
+
+```json
+{
+  "read_config_from": {
+    "claude": false,
+    "cursor": false,
+    "kiro": false
+  }
+}
 ```
 
-يؤكّد أمر التحقّق ما يلي:
+- **المفتاح يوقف الاستيراد كله** من تلك الأداة، لا حصة Apothem وحدها: قواعدها
+  ومهاراتها وخوادم MCP، وفي `claude` خطّافاتها أيضًا.
+- **`agents_standard` يشمل تعليمات مشروعك أنت أيضًا.** أوقفه فقط إذا كان
+  ينبغي ألا يقرأ <bdi>Devin</bdi> شيئًا منها.
+- **مع تشغيل خطّافات <bdi>Claude Code</bdi> أيضًا،** يصل النص عند بدء الجلسة مرة واحدة مع ذلك.
+  تشترك نسختا Apothem في علامة لمدة عشر ثوانٍ. ويُحتسَب التذكير في كلتيهما، فيأتي
+  مبكرًا.
 
-1. الإعداد الأصلي موجود في المسار المتوقَّع.
-2. كل هدف مُدار موجود، بما في ذلك المجلّد <bdi>`.devin/agents/`</bdi> وتسجيل الخطّافات
-   <bdi>`.devin/config.local.json`</bdi>؛ والملفات المُدارة غير فارغة، وتُحلَّل إعدادات
-   <bdi>JSON</bdi> أو <bdi>YAML</bdi>. ويجب أن يحوي ملف الخطّافات معالِجًا يُشغِّل مُوزِّع
-   <bdi>Apothem</bdi> (لا يُشغِّله الفحص)، لذا فإن الملف الذي أُعيد إلى حالته السابقة أو
-   أُفرِغ لم يعد يجتاز التحقّق. أضِف <bdi>`--profile PATH`</bdi> لتتحقّق كذلك من أن
-   الملفات المثبّتة تطابق ذلك الملف التعريفي. وبالنسبة إلى <bdi>`.devin/agents/`</bdi>
-   يتحقّق الفحص من وجود المجلّد، لا من وجود كل ملف مساعِد فيه؛ ويسرد
-   <bdi>`apothem diff --harness windsurf --project /path/to/project`</bdi> ملفات المساعِدات
-   المفقودة أو القديمة.
-3. كل مجلّد مهارة من <bdi>Apothem</bdi> في مكانه ومعه <bdi>`SKILL.md`</bdi>، أيًّا كان
-   التثبيت الذي كتبه، ولا يوجد مجلّد مهارة يحمل اسمًا من <bdi>Apothem</bdi> ويعود إلى
-   شيء لم يكتبه <bdi>Apothem</bdi>. ويسمّي الفحص الفاشل المجلّدات المفقودة أو
-   الدخيلة.
-4. روتين التحقّق الخاص بالمحوّل يُبلِغ عن النجاح.
+## المهارات في <bdi>Devin</bdi>
 
-## التحديث
+- **`allowed-tools` لا يقيّد شيئًا.** الأدوات التي تذكرها المهارة تعمل دون طلب إذن
+  أثناء عملها، وأي أداة أخرى تسأل كالمعتاد. تذكر مهارات Apothem أدوات
+  للقراءة والبحث والتخطيط، بأسماء <bdi>Claude Code</bdi>. لم يتأكّد Apothem من أن <bdi>Devin</bdi>
+  يطابق تلك الأسماء. والأداة التي لا يطابقها يبقى طلب الإذن فيها.
+- **الأسماء.** لدى <bdi>Windsurf</bdi> أمره `/plan`. لا يُثبِّت التثبيت `goal` ولا `plan` ولا
+  `research`، لأن أدوات تشترك في هذا المجلد تستعملها
+  ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **لم يتأكّد:** كيف يعامل <bdi>Devin</bdi> مفتاحًا في ترويسة `SKILL.md` لا يذكره، مثل
+  `user-invocable` أو `disable-model-invocation` أو `metadata`.
 
-```bash
-apothem update --harness windsurf --project /path/to/project
-```
+## المشكلات وحلولها
 
-يُعيد اشتقاق ملف قواعد المشروع من الحالة الراهنة للملف التعريفي المشترك.
+| ما تراه | ما تفعله |
+| --- | --- |
+| لا يعرض <bdi>Devin Local</bdi> أيًّا من مساعِدي Apothem المفوَّضين | شغِّل `apothem diff --harness windsurf --project /path/to/project`. إذا ذكر `.devin/agents`، فشغِّل `apothem update` بالخيارات نفسها. وإلا فتأكّد من مفتاح **Subagents (Preview)** ومن أن المشروع مفتوح في وضع <bdi>Local</bdi>، ثم افتح لسانًا جديدًا |
+| لا تعمل خطّافات Apothem | امنح مساحة العمل ثقتك، ثم انظر في لسان <bdi>Hooks</bdi> أو `/hooks` |
+| يقول التثبيت إن `config.local.json` فيه تعليقات أو فواصل زائدة أو صيغة JSON5 (`config.unparseable` مع `--json`) | أزِلها وثبِّت من جديد، أو [أضف الخطّافين بنفسك](#الخطّافات) أولًا |
+| يأتي تذكير حجم السياق مبكرًا | خطّافات <bdi>Claude Code</bdi> تعمل أيضًا. اضبط `"claude": false` تحت `read_config_from` |
 
-ويُعيد التحديث أيضًا كتابة أي مجلّد مهارة تختلف ملفاته عن الملفات الحالية.
-وإن كنت قد ثبّتّ بإصدار سابق لم يكتب أي مهارات، فإن التحديث يضيفها.
-ويُعيد كتابة ملفات العوامل الفرعية التي تختلف عن الحالية، ويضيف أي ملفات مفقودة منها.
-ويُحدِّث كذلك سكربتات الخطّافات ومعالِجات <bdi>Apothem</bdi> في
-<bdi>`.devin/config.local.json`</bdi>، تاركًا مُدخلاتك الخاصة دون مساس.
-
-## إلغاء التثبيت
-
-```bash
-apothem uninstall --harness windsurf --project /path/to/project
-```
-
-يُزيل كتلة <bdi>Apothem</bdi>، والبيانات الأمامية التي كتبها <bdi>Apothem</bdi> فوقها،
-من <bdi>`<project>/.devin/rules/apothem-rules.md`</bdi> ويُبقي أي نص آخر فيه. ولا
-يُحذَف الملف إلا حين لا يتبقى فيه شيء آخر. قبل التغيير تُحفَظ نسخة مختومة بالوقت من
-الملف تحت <bdi>`~/.apothem/backups/`</bdi>؛ ولا يُترَك أي ملف نسخة احتياطية في
-المشروع. لا يتأثّر ملف <bdi>YAML</bdi> الخاص بالملف التعريفي المشترك ولا محرّك
-<bdi>Apothem</bdi>.
-
-ويُزيل إلغاء التثبيت أيضًا ملفات العوامل الفرعية التي كتبها في <bdi>`<project>/.devin/agents/`</bdi>
-ويُبقي أي ملف آخر هناك؛ ويُزال المجلّد حين يبقى فارغًا.
-ويُزيل معالِجات خطّافات <bdi>Apothem</bdi> من <bdi>`<project>/.devin/config.local.json`</bdi>،
-متعرّفًا عليها من مسار المُوزِّع في أمرها، ويُبقي خطّافاتك ومفاتيحك الخاصة. ولا يُحذَف
-الملف إلا حين يكون <bdi>Apothem</bdi> قد أنشأه ولا يتبقى فيه شيء آخر. وتُزال كذلك سكربتات
-الخطّافات في <bdi>`<project>/.apothem/support/windsurf/hooks/`</bdi>.
-ويُزيل مجلّدات المهارات التي كتبها في <bdi>`~/.agents/skills/`</bdi>
-والقواعد والقوالب في <bdi>`~/.config/apothem/`</bdi>، ولكن فقط حين لا يعود أي تثبيت آخر لـ <bdi>Apothem</bdi>
-يستخدمها. فقد يستخدمها مشروع آخر، أو أداة أخرى تشارك
-المجلّد. وفي تلك الحالة يُبقي إلغاء التثبيت المجلّدات، ويطبع التثبيت
-الذي يستخدمها، ويُزيلها آخر إلغاء تثبيت. وتبقى الملفات التي أضفتها إلى تلك
-المجلّدات، ويُزال المجلّد الذي يبقى فارغًا. ويُنسَخ كل
-مجلّد احتياطيًا تحت <bdi>`~/.apothem/backups/`</bdi> قبل إزالته.
-
-## بوابة المطابقة
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-شغّله من مجلّد مشروعك. وعلى <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi> والمسار الكامل، لأن <bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان
-<bdi>`~`</bdi>:
-<bdi>`$HOME\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>PowerShell</bdi>، أو
-<bdi>`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`</bdi> في <bdi>cmd</bdi>. هذا المسار هو
-الموضع الذي يضع فيه المُثبِّت المحرّك، ويُبقي <bdi>`-E -s`</bdi> متغيّر <bdi>`PYTHONPATH`</bdi> لديك وحِزَم
-<bdi>site-packages</bdi> الخاصّة بالمستخدم خارج البوابة؛ وتشرح صفحة [بوابة المطابقة](/docs/conformity-gate)
-كليهما وطرق التثبيت الأخرى.
-
-## استكشاف الأخطاء وإصلاحها
-
-| العَرَض | الإصلاح |
-|---------|-----|
-| ملف الإعداد غير موجود | أعد تشغيل <bdi>`apothem install --harness windsurf --project /path/to/project`</bdi> |
-| فشل التحقّق | شغّل <bdi>`apothem update --harness windsurf --project /path/to/project`</bdi>، ثم تحقّق مجدّدًا |
-| لا يسرد <bdi>Devin Local</bdi> أيًّا من مساعِدات <bdi>Apothem</bdi> | شغّل <bdi>`apothem diff --harness windsurf --project /path/to/project`</bdi>. يعني سطر مُعلَّق للمجلّد <bdi>`.devin/agents`</bdi> أن ملفات المساعِدات مفقودة أو قديمة، فشغّل <bdi>`apothem update --harness windsurf --project /path/to/project`</bdi>. ولا يُعَدّ <bdi>`apothem verify`</bdi> اختبارًا لهذا: فهو ينجح حين يوجد <bdi>`.devin/agents/`</bdi>، حتى لو لم يكن فيه أي ملف مساعِد. وإن لم يُبلِغ <bdi>`diff`</bdi> عن أي تغييرات مُعلَّقة، فتأكّد من أن الإعداد <bdi>Subagents (Preview)</bdi> مفعّل وأن المشروع مفتوح في الوضع <bdi>Local</bdi> في <bdi>Devin Desktop</bdi>، ثم ابدأ علامة تبويب جديدة |
-| لا تعمل خطّافات <bdi>Apothem</bdi> | لا يُشغِّل <bdi>Devin</bdi> أي خطّاف في مساحة عمل في <bdi>Restricted Mode</bdi>: امنح مساحة العمل الثقة. افتح علامة التبويب <bdi>Hooks</bdi> في <bdi>Customizations</bdi> الخاصة بـ <bdi>Devin Local</bdi>، أو شغّل <bdi>`/hooks`</bdi> في <bdi>Devin CLI</bdi>، لمعرفة ما إذا كانت مُدخلات <bdi>Apothem</bdi> قد حُمِّلت. وعلى <bdi>Windows</bdi> لم يتحقّق <bdi>Apothem</bdi> من الصدفة التي يُشغِّل فيها <bdi>Devin</bdi> أوامر الخطّافات |
-| يُبلِغ التثبيت عن <bdi>`config.unparseable`</bdi> للملف <bdi>`config.local.json`</bdi> | يحوي الملف تعليقات أو صياغة أخرى ستفقدها إعادة الكتابة. أزِل التعليقات وثبّت مجدّدًا، أو أضِف مُدخلتَي خطّافات <bdi>Apothem</bdi> بنفسك |
-| يظهر سياق <bdi>Apothem</bdi> مرتين، أو يأتي تذكير حجم السياق مبكرًا | يُشغِّل <bdi>Devin</bdi> أيضًا الخطّافات التي كتبها تثبيت <bdi>Claude Code</bdi>. اضبط <bdi>`"claude": false`</bdi> تحت <bdi>`"read_config_from"`</bdi> في إعداد <bdi>Devin</bdi> لديك لتحميل الخطّافات في <bdi>`.devin/config.local.json`</bdi> وحدها |
-| يسمّي <bdi>`apothem verify`</bdi> مجلّد مهارة مفقودًا | شغّل <bdi>`apothem install --harness windsurf --project /path/to/project`</bdi>؛ فهو يستعيد المجلّد |
-| يحذّر تثبيت أو تحديث من أنه تخطّى مجلّد مهارة | يوجد بالفعل في مجلّد المهارات مجلّد يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi>. أعد تسميته أو انقله، ثم شغّل <bdi>`apothem update`</bdi> |
-| يتوقّف التثبيت قبل أن يغيّر المشروع | فشلت عملية كتابة في دليلك المنزلي. اقرأ الخطأ، وأصلح المجلّد الذي يسمّيه (رابط يخرج من دليلك المنزلي، أو ملف في موضع مجلّد، أو مجلّد للقراءة فقط)، ثم ثبّت مجدّدًا |
-| محتوى إعداد غير متوقَّع | افحص <bdi>`~/.config/apothem/profile.yaml`</bdi> أو <bdi>`--profile PATH`</bdi>، ثم أعد تشغيل <bdi>`apothem update --harness windsurf --project /path/to/project`</bdi> |
-
-## مفاتيح الضبط
-
-| الراية | القيمة الافتراضية | الوصف |
-|------|---------|-------------|
-| <bdi>`--dry-run`</bdi> | <bdi>`false`</bdi> | معاينة التثبيت دون كتابة ملفات. |
-
-## انظر أيضًا
-
-- [كل أُطُر العمل](/docs/harnesses) — الفهرس الكامل للأدوات المدعومة
-- [دليل التثبيت](/docs/install) — ثبّت <bdi>Apothem</bdi> في إطار العمل هذا
-- [مرجع <bdi>`apothem harnesses`</bdi>](/docs/cli-reference/harnesses) — اسرد المحوّلات وافحصها من واجهة سطر الأوامر
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

@@ -1,123 +1,65 @@
 ---
-title: "Kontrak pemaketan kohor"
-description: "Kontrak yang stabil dan dapat dikonsumsi hilir untuk pemaketan kohor dan manifest plugin — mengenumerasi kohor dan me-resolve target native per-harness-nya tanpa menurunkan ulang pemetaannya."
+title: "Kontrak pengemasan kohor"
+description: "Cara membaca manifes kohor Apothem: kelompok bernama berisi skill, agen, perintah, aturan, dan hook, serta tempat setiap harness menyimpannya."
 machineTranslated: true
-sourceHash: "1a0de3a00364ce95"
+sourceHash: "0c4573ddb37e5d71"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dokumen ini menetapkan kontrak yang stabil dan dapat dikonsumsi hilir untuk
-pemaketan kohor dan manifest plugin. Konsumen membaca kontrak ini untuk
-mengenumerasi kohor dan me-resolve target native per-harness-nya **tanpa
-menurunkan ulang pemetaannya**.
+Kohor adalah kelompok bernama berisi skill, agen, perintah, aturan, dan hook Apothem. Manifes
+kohor ditujukan untuk alat yang ingin memilih suatu kelompok dan menempatkannya. `apothem install`
+tidak membacanya: perintah itu selalu memasang semuanya, dalam satu bundel.
 
-## Artefak
+| Berkas | Isi |
+| --- | --- |
+| `src/apothem/schemas/cohort-manifest.yaml` | Kohor dan anggotanya |
+| `src/apothem/schemas/cohort.schema.json` | JSON Schema berkas tersebut |
+| `src/apothem/lib/propagation-manifest.yaml` | Tempat setiap harness menyimpan setiap jenis berkas |
+| `src/apothem/schemas/plugin.schema.json` | JSON Schema manifes plugin Claude Code, `plugin.json` |
 
-| Artefak | Peran |
-| -------- | ---- |
-| `src/apothem/schemas/cohort.schema.json` | JSON Schema untuk dokumen manifest kohor. |
-| `src/apothem/schemas/cohort-manifest.yaml` | Instans manifest kohor — keenam kohor (`core`, `developer`, `security`, `research`, `ai-engineering`, `full`) terisi dengan himpunan anggotanya; `full` adalah gabungan dari kelima kohor lainnya. |
-| `src/apothem/schemas/plugin.schema.json` | JSON Schema untuk manifest plugin per-bundel (`plugin.json`). |
-| `src/apothem/lib/propagation-manifest.yaml` | **Sumber kebenaran** untuk target native per-harness. |
+## Manifes
 
-## Bentuk manifest kohor
+- `version`: versi SemVer manifes.
+- `cohorts[]`: masing-masing memiliki `id`, `name`, `description`, dan `members`. Id-nya adalah `core`,
+  `developer`, `security`, `research`, `ai-engineering`, dan `full`. `full` menggabungkan lima
+  lainnya; kohor ini tidak memuat semua yang dikirimkan Apothem.
+- `per_harness_targets`: tempat mencari folder sebuah harness.
 
-Manifest kohor adalah objek tingkat atas dengan tiga kunci:
+`members` mencantumkan nama di bawah `skills`, `agents`, `commands`, `rules`, dan `hooks`. Setiap nama
+adalah berkas di bawah `src/apothem/`: `skills/<name>/`, `agents/<name>.md`, `commands/<name>.md`,
+`rules/<name>.md`, dan untuk hook `hooks/<name>.py` atau `hooks/messages/<name>.md`.
 
-- `version` — string SemVer dari manifest.
-- `cohorts[]` — satu entri per kohor. Setiap entri memiliki `id` (dari himpunan
-  tertutup `core | developer | security | research | ai-engineering | full`),
-  `name`, `description`, dan `members` (objek yang mengelompokkan pengenal
-  anggota menurut tipe katalog: `skills` / `agents` / `commands` / `rules` /
-  `hooks`).
-- `per_harness_targets` — kontrak resolusi (di bawah).
+## Menemukan tujuan sebuah anggota
 
-Setiap pengenal anggota adalah nama kebab-case yang stabil yang berpadanan
-dengan artefak nyata di bawah `src/apothem/` (`skills/<name>/`,
-`agents/<name>.md`, `commands/<name>.md`, `rules/<name>.md`, atau entri hooks —
-baik `hooks/<name>.py` yang dapat dieksekusi maupun konteks pesan anjuran di
-`hooks/messages/<name>.md` yang dikirimkan melalui dispatcher).
+1. Muat `cohort-manifest.yaml` dan validasi terhadap `cohort.schema.json`.
+2. Baca nama di bawah `members.<type>` pada kohor yang Anda inginkan.
+3. Di `lib/propagation-manifest.yaml`, ambil entri di bawah `harnesses.<harness>.install`
+   yang `source`-nya adalah `<type>/`. `target`-nya adalah foldernya. Pakai setiap kecocokan: `grok_build` memiliki
+   dua untuk agen. Harness tersebut harus termasuk yang dicantumkan `per_harness_targets.harnesses`.
 
-## Mengenumerasi kohor
+Untuk skill, `opencode` memberikan `${HARNESS_ROOT}/skills/` dan `gemini_cli` memberikan
+`${PROJECT_ROOT}/.gemini/skills/`. Adapter mengisi `${HARNESS_ROOT}` dan
+`${PROJECT_ROOT}` saat instalasi.
 
-Konsumen memuat `cohort-manifest.yaml`, memvalidasinya terhadap
-`cohort.schema.json`, lalu mengiterasi `cohorts[]`. Untuk setiap kohor, konsumen
-membaca `members.<type>` untuk memperoleh pengenal anggota dari setiap tipe
-katalog.
+Tidak ada entri berarti Apothem tidak menyalin folder semacam itu ke harness tersebut; jangan menebaknya. `claude_code`
+tidak memiliki entri untuk skill, agen, dan perintah, yang datang bersama plugin Claude Code, dan `glm`
+tidak memiliki entri sama sekali.
 
-## Me-resolve target native per-harness (tanpa penurunan ulang)
+## Manifes plugin
 
-Manifest kohor **tidak** menyatakan ulang pemetaan harness. Sebagai gantinya,
-`per_harness_targets.source` menunjuk ke `lib/propagation-manifest.yaml`,
-satu-satunya sumber kebenaran. Aturan resolusinya:
+`plugin.schema.json` mewajibkan `name`, `version`, dan `description`. `commands` dan `agents`
+mencantumkan berkas, `skills` mencantumkan folder, dan `hooks` menyebut satu `hooks.json`.
 
-> Untuk anggota kohor bertipe katalog `T` (salah satu dari `skills`, `agents`,
-> `commands`, `rules`, `hooks`) dan harness target `H` (salah satu yang
-> tercantum dalam `per_harness_targets.harnesses`), target plugin native adalah
-> bidang `target` dari entri di `lib/propagation-manifest.yaml` di bawah
-> `harnesses.H.install` yang `source`-nya cocok dengan `T/`.
+`displayName` yang opsional ditampilkan menggantikan `name`; plugin Apothem mengaturnya.
 
-Sebagai contoh, skill kohor `core` yang dipasang untuk `claude_code` di-resolve
-melalui entri `harnesses.claude_code.install` dengan `source: "skills/"` menjadi
-`target: "${HARNESS_ROOT}/skills/"`. Skill yang sama untuk `opencode` di-resolve
-menjadi `${HARNESS_ROOT}/skills/`; untuk `gemini_cli` menjadi
-`${PROJECT_ROOT}/.gemini/skills/`. Konsumen tidak pernah mengarang target
-harness — mereka mencarinya.
+`icon` yang opsional (path di dalam plugin) serta tautan `https://` `documentationUrl`,
+`supportUrl`, `privacyPolicyUrl`, dan `termsOfServiceUrl` ditujukan untuk direktori plugin; Claude
+Code mengabaikannya saat memuat plugin. Plugin Apothem mengatur `icon`, `documentationUrl`,
+dan `supportUrl`. Marketplace claude.ai tidak mengenal kedua tautan tersebut, membuangnya, dan menampilkan
+"1 with warnings". Itu memang diharapkan, dan plugin dimuat tanpa perubahan.
 
-Placeholder `${HARNESS_ROOT}` / `${PROJECT_ROOT}` di-resolve saat pemasangan oleh
-setiap adapter harness; konsumen kohor memperlakukan `target` yang telah
-di-resolve apa adanya.
+## Mengapa satu bundel
 
-## Peran manifest plugin
-
-`plugin.schema.json` mendeskripsikan sebuah `plugin.json` — bundel anggota
-katalog yang mendeskripsikan dirinya sendiri (`skills` / `commands` / `agents` /
-`hooks` / `rules`) dengan bidang wajib `name`, `version` SemVer, dan
-`description`. Metadata opsional mencakup `displayName` (nama yang ditampilkan
-sebagai pengganti `name`) dan bidang daftar direktori plugin:
-`documentationUrl`, `supportUrl`, `privacyPolicyUrl`, dan `termsOfServiceUrl`,
-masing-masing berupa URL `https://`, ditambah jalur `icon` di dalam plugin.
-Paket Claude Code yang dihasilkan menetapkan `displayName`, `documentationUrl`,
-dan `supportUrl`. Direktori Anthropic membaca bidang daftar tersebut dan Claude
-Code mengabaikannya saat memuat. Sinkronisasi marketplace claude.ai melaporkan
-kedua tautan itu sebagai kunci yang tidak dikenali dan menghapusnya, sehingga
-marketplace di sana menampilkan "1 with warnings". Peringatan itu memang
-diharapkan, dan plugin dimuat tanpa perubahan. Manifest plugin adalah unit yang dimaterialisasikan adapter
-harness ke permukaan plugin native-nya; kohor memilih anggota mana yang dibawa
-sebuah plugin, dan manifest propagasi me-resolve tempat anggota-anggota itu
-mendarat per harness.
-
-## Keputusan pemaketan — satu bundel payung, kohor logis
-
-Kohor adalah **lapisan seleksi logis** (manifest ini), bukan sekumpulan bundel
-terpisah yang dapat dipasang secara independen. Apothem mengirimkan **satu
-bundel payung** yang membawa katalog lengkap; manifest kohor memungkinkan
-konsumen memilih subhimpunan yang koheren, dan manifest propagasi me-resolve
-tempat setiap anggota terpilih mendarat per harness.
-
-Memecah katalog menjadi bundel per-kohor yang terpisah (mis. satu bundel per
-keluarga `developer` / `security` / `research`) **dapat dicapai tanpa duplikasi
-di tingkat repositori** melalui **pola symlink meta-plugin** yang
-didokumentasikan oleh permukaan distribusi utama: satu katalog marketplace
-mencantumkan beberapa plugin kohor, dan setiap direktori plugin kohor menyimpan
-**symlink** ke katalog bersama bersumber-tunggal alih-alih salinan. Ketika
-sebuah kohor dipasang, harness mendereferensi setiap symlink di dalam
-marketplace — menyalin isi target ke *cache* kohor tersebut — sehingga kohor
-yang terpasang bersifat mandiri, sementara **repositori mempertahankan satu
-sumber kebenaran yang dirangkai oleh symlink** (perangkaian alih-alih
-redundansi, persis seperti yang diutamakan disiplin deduplikasi). Pembacaan
-sebelumnya bahwa bundel kohor "menduplikasi secara mekanis" katalog
-mencampuradukkan duplikasi *cache saat pemasangan* (salinan per-plugin normal
-milik harness) dengan duplikasi *repositori*; pola symlink menghindari yang
-terakhir.
-
-Apothem saat ini mengirimkan **satu bundel payung** karena itulah permukaan
-distribusi paling sederhana, bukan karena kohor mustahil secara mekanis.
-Mengadopsi bentuk per-kohor adalah **pertukaran UX dan pemeliharaan** yang
-sesungguhnya, bukan pelanggaran deduplikasi: keuntungannya adalah pengalaman
-"pasang hanya keluarga ini" yang lebih halus; biayanya adalah memelihara N
-direktori symlink kohor beserta entri marketplace-nya, permukaan konformitas /
-pengujian / golden yang lebih besar, dan salinan cache saat pemasangan per
-kohor. Lapisan kohor logis di atas sudah memberikan hasil *seleksi* "pasang
-hanya yang Anda butuhkan" dari bundel tunggal; *pemaketan* per-kohor adalah
-langkah berikutnya kapan pun pengalaman pemasangan yang lebih halus diinginkan.
+Satu bundel paling sederhana untuk dipasang dan dirawat. Satu plugin per kohor dimungkinkan
+tanpa menyalin berkas di repositori: setiap folder plugin akan berisi tautan simbolis ke
+berkas bersama, dan Claude Code menyalin apa yang ditunjuknya saat instalasi. Biayanya adalah serangkaian
+tautan, entri marketplace, dan pengujian untuk setiap kohor.

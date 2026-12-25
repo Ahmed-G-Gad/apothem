@@ -1,15 +1,12 @@
 ---
 title: "GitHub Copilot"
-description: "Adapter harness Apothem untuk GitHub Copilot (GA)."
+description: "Yang disiapkan Apothem untuk GitHub Copilot di sebuah repositori: instruksi, profil agen pembantu, tiga hook, dan skill bersama, apa yang dilihat layanan cloud, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "8fba01343f05daa8"
+sourceHash: "e1420be7456b9e95"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** GitHub / Microsoft
-- **Nama instalasi:** `github-copilot`
-- **Status:** GA
-- **Konfigurasi native:** `<project>/.github/copilot-instructions.md`
+GitHub Copilot mendapat berkas instruksi, profil agen pembantu, dan tiga hook di
+repositori Anda, ditambah skill Apothem di home Anda. Adapter-nya sudah tersedia umum (GA).
 
 ## Instalasi
 
@@ -17,385 +14,136 @@ sourceHash: "8fba01343f05daa8"
 apothem install --harness github-copilot --project /path/to/project
 ```
 
-Adapter menurunkan berkas instruksi proyek dari profil bersama Anda dan dari
-permukaan aturan dan tata kelola Apothem bersama, menulis helper Apothem sebagai
-profil helper Copilot di dalam proyek (lihat [Profil helper](#profil-helper)),
-dan mendaftarkan dua hook (lihat [Hook](#hook)).
+## Yang ditulis
 
-Adapter juga menulis skill Apothem, beserta aturan dan templat yang dikutipnya,
-ke direktori home pengguna Anda, sebelum menyentuh proyek (lihat
-[Berkas di luar proyek](#berkas-di-luar-proyek)).
-
-**Berkas yang ditulis:**
-
-- `<project>/.github/copilot-instructions.md`, berkas instruksi.
-- `<project>/.github/agents/<name>.agent.md` untuk setiap helper Apothem, di dalam proyek.
-- `<project>/.github/hooks/apothem.json`, berkas hook, di dalam proyek. Berkas hook milik Anda di folder itu tidak disentuh.
-- `<project>/.apothem/support/github-copilot/hooks/`, skrip hook, di dalam proyek.
-- `~/.agents/skills/<name>/SKILL.md` untuk setiap skill dan command Apothem, di direktori home pengguna Anda.
-- `~/.config/apothem/rules/` dan `~/.config/apothem/templates/`, di direktori home pengguna Anda.
-
-## Berkas di luar proyek
-
-Instalasi juga menulis skill Apothem ke direktori home pengguna Anda, sebelum
-mengubah apa pun di dalam proyek:
-
-| Folder | Apa yang ditulis Apothem di sana |
+| Path | Apa isinya |
 | --- | --- |
-| `~/.agents/skills/` | Satu folder berisi `SKILL.md` untuk setiap skill Apothem, dan satu untuk setiap command Apothem (sebuah command menjadi skill dengan nama yang sama). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Aturan dan templat yang dirujuk oleh skill dan berkas instruksi. |
+| `<project>/.github/copilot-instructions.md` | Satu blok Apothem: profil Anda lebih dulu, lalu aturan secara ringkas. Teks Anda di sekitarnya tetap |
+| `<project>/.github/agents/<name>.agent.md` | [Profil agen pembantu](#profil-agen-pembantu), satu per agen pembantu |
+| `<project>/.github/hooks/apothem.json` | Tiga [hook](#hook) |
+| `<project>/.apothem/` | Skrip hook, di `support/github-copilot/hooks/`, dan data proyek |
+| `~/.agents/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap yang dikutip skill |
 
-Folder-folder ini dipakai bersama. Folder ini tidak privat bagi proyek:
+- **Di GitHub, hanya repositori yang dihitung.** Layanan pengodean cloud dan tinjauan kode tidak
+  melihat folder home Anda, jadi keduanya tidak mendapat skill. Itu sebabnya berkas instruksi memuat
+  aturannya sendiri.
+- **Profil Anda ditaruh pertama di blok** karena GitHub menyatakan bahwa tinjauan kode lebih mungkin
+  memproses berkas pendek secara penuh
+  ([menyesuaikan tinjauan kode](https://docs.github.com/en/copilot/tutorials/customize-code-review)).
+- **Pengaturan Copilot di IDE Anda tetap milik Anda.**
+- **Copilot memuat dua berkas proyek lagi** tempat instalasi lain menulis blok Apothem:
+  `AGENTS.md` dari [Kimi Code](/docs/harnesses/kimi-code), dan berkas konteks dari
+  [alat baris perintah lain](/docs/harnesses/gemini-cli). Jika salah satunya ada, instalasi menyebut
+  namanya. [Registri](/docs/reference/harness-registry#shared-roots) mencantumkan siapa membaca masing-masing.
 
-- Setiap proyek tempat Anda memasang `github-copilot`, dan setiap instalasi Apothem lain yang menyebut folder tersebut, memakai salinan yang sama dan menulis berkas yang sama, sehingga urutan pemasangan Anda tidak berpengaruh. Beberapa alat lain juga membaca `~/.agents/skills/`; [registri harness](/docs/reference/harness-registry#shared-roots) mencantumkannya.
-- `--project` memilih berkas instruksi yang ditulis dan proyek tempat instalasi
-  itu berada. Opsi ini tidak mengubah ke mana skill ditulis.
-- Instalasi tidak menambahkan berkas skill atau aturan ke repositori Anda.
-  Proyek mendapatkan berkas instruksi, berkas profil helper di `.github/agents/`,
-  berkas hook `.github/hooks/apothem.json`, ditambah folder `.apothem/` yang
-  dibuat oleh setiap instalasi proyek, yang juga menampung skrip hook.
-- Folder home ditulis lebih dulu. Jika itu gagal, misalnya karena sebuah
-  folder di jalur tersebut adalah tautan yang keluar dari direktori home Anda
-  (tautan yang tetap berada di dalamnya diikuti) atau tidak dapat ditulisi,
-  instalasi berhenti dengan galat sebelum apa pun di dalam proyek berubah.
-- Folder skill dengan nama skill Apothem yang tidak ditulis oleh Apothem
-  dibiarkan, dan instalasi mencetak peringatan yang menyebutkan namanya. Ganti
-  nama atau pindahkan folder itu, lalu jalankan `apothem update`. `apothem verify` gagal selama nama itu masih terpakai.
-- Total ukuran berkas-berkas tersebut beberapa megabita.
+**Browser dan desktop:** kontrol browser sudah bawaan di Copilot pada VS Code, untuk halaman yang Anda bagikan kepadanya; Copilot CLI tidak punya. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
 
-Instalasi mencetak catatan yang menyebutkan folder yang ditulisnya di luar `--project`,
-dan `--dry-run` mencantumkannya.
+### Skill
 
-## Profil helper
+- **Alat yang tercantum berjalan tanpa bertanya.** Saat sebuah skill berjalan, Copilot boleh memakai alat di
+  `allowed-tools`-nya tanpa prompt. Daftar Apothem berisi alat yang membaca, mencari, dan merencanakan, dan
+  pada satu skill beberapa perintah `git` hanya-baca. Daftar itu memakai nama alat Claude Code, dan dokumentasi
+  Copilot tidak menyatakan cara ia mencocokkannya. Alat yang tidak dicocokkan akan bertanya seperti biasa.
+- **Kunci lain.** Copilot CLI juga membaca `user-invocable`, `disable-model-invocation`, dan
+  `argument-hint`
+  ([referensi perintah CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
+  Apothem belum memastikan apa yang dilakukan Copilot terhadap kunci `metadata`.
+- **Terlalu banyak skill untuk CLI?** Rilis mulai 8 Desember 2026 memperingatkan saat informasi skill
+  dipendekkan atau tidak disertakan. Atur `SKILL_CHAR_BUDGET` untuk mengubah batasnya
+  ([catatan perubahan](https://github.com/github/copilot-cli/blob/main/changelog.md)).
+- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Copilot memakai `/plan` di chat VS Code, dan
+  ketiganya di Copilot CLI.
 
-Copilot membaca profil helper dari `<project>/.github/agents/<name>.agent.md`, menurut
-[referensi GitHub untuk profil-profil ini](https://docs.github.com/en/copilot/reference/custom-agents-configuration).
-Instalasi menulis satu berkas per helper Apothem ke folder tersebut. Instalasi
-ini hanya untuk proyek dan tidak menulis folder `~/.copilot/agents/`.
+## Profil agen pembantu
 
-Setiap berkas mempertahankan instruksi helper tanpa perubahan dan membawa kunci
-frontmatter berikut:
+[Berkas agen pembantu di proyek](/docs/harnesses#helper-files-in-a-project) mencakup git dan berkas
+dengan nama yang sama. Instalasi tidak menulis apa pun ke `~/.copilot/agents/`. Sebuah profil punya `name`,
+`description`, dan daftar `tools`
+([referensi](https://docs.github.com/en/copilot/reference/custom-agents-configuration)).
 
-| Kunci | Apa yang ditulis Apothem |
-| --- | --- |
-| `name`, `description` | Nama dan deskripsi helper. Copilot mewajibkan deskripsi. |
-| `tools` | Alat yang boleh dipakai helper, sebagai daftar alias alat Copilot, misalnya `["read", "search", "execute"]`. |
+Copilot hanya bisa mengizinkan kelompok alat, tidak bisa menolak satu alat. Jadi sebuah kelompok ditulis saat agen pembantu
+diizinkan memakai salah satu alatnya dan tidak ditolak satu pun:
 
-Kunci `tools` Copilot adalah daftar izin berisi alias, dan Copilot tidak memiliki
-kunci yang menolak alat. Jadi alat yang diizinkan dan alat yang ditolak bagi
-helper digabungkan ke dalam satu daftar itu:
-
-| Alias Copilot | Mencakup | Ditulis untuk helper yang diizinkan memakai |
+| Kelompok Copilot | Ditulis saat agen pembantu boleh memakai | Juga mencakup |
 | --- | --- | --- |
-| `read` | Read, NotebookRead | `Read` |
-| `search` | Grep, Glob | `Grep` atau `Glob` |
-| `edit` | Edit, MultiEdit, Write, NotebookEdit | `Write`, `Edit` atau `MultiEdit` |
-| `execute` | Bash, PowerShell | `Bash` atau `PowerShell` |
-| `web` | WebSearch, WebFetch | `WebSearch` atau `WebFetch` |
-| `todo` | TodoWrite | `TodoWrite` |
+| `read` | `Read` | NotebookRead |
+| `search` | `Grep` atau `Glob` | |
+| `edit` | `Write`, `Edit`, atau `MultiEdit` | NotebookEdit |
+| `execute` | `Bash` atau `PowerShell` | |
+| `web` | `WebSearch` atau `WebFetch` | |
+| `todo` | `TodoWrite` | |
 
-Copilot memiliki satu alias lagi, yaitu alias yang memungkinkan helper memulai
-helper lain; tidak ada helper Apothem yang diizinkan melakukan itu, sehingga
-alias itu tidak pernah ditulis. Sebuah alias tidak dicantumkan ketika helper
-menolak alat apa pun yang dicakupnya, karena alias itu akan membiarkan helper
-memakai alat tersebut. Alat tanpa alias (misalnya `Monitor`) tidak dicantumkan.
-Alat dengan pola, seperti `Bash(git status)`, tidak memiliki bentuk alias:
-sebagai alat yang diizinkan, alat itu tidak dicantumkan, dan sebagai alat yang
-ditolak, alat itu menolak seluruh alat. Helper yang tidak dapat menyunting
-berkas mempertahankan batas itu: helper itu tidak pernah mendapatkan `edit`.
-Jika setiap alat dalam daftar sebuah helper tidak dicantumkan, berkas itu
-menyatakan `tools: []`, yang tidak memberi helper alat apa pun, alih-alih
-menghilangkan kunci itu, yang akan memberinya setiap alat.
+- **Agen pembantu yang tidak bisa menyunting berkas tidak pernah mendapat `edit`.**
+- **Yang tidak punya kelompok tidak disertakan:** alat seperti `Monitor`, dan pola seperti
+  `Bash(git status)`. Pola yang ditolak menolak seluruh alat.
+- **Jika tidak ada yang tersisa,** berkasnya berisi `tools: []`, artinya tanpa alat. Menghilangkan kunci itu
+  akan mengizinkan semua alat.
+- **Tidak ada model atau batas giliran yang ditulis,** jadi agen pembantu memakai model bawaan.
+- **Tidak ada agen pembantu yang boleh memulai agen pembantu lain.**
 
-Instalasi tidak menulis kunci `model`, sehingga helper memakai model default,
-dan tidak menulis kunci lain yang didokumentasikan Copilot (`target`,
-`disable-model-invocation`, `user-invocable`, `mcp-servers`, `metadata`), batas
-giliran, maupun kunci `version`, `updated` dan `portability` milik Apothem.
+**Di layanan pengodean cloud** Copilot membaca profil dari repositori, jadi commit
+`.github/agents/` agar bisa dipakai di sana. `web` dan `todo` tidak berefek di sana. Jadi `citation-auditor`,
+`fact-checker`, dan `research-scout` bisa membaca dan mencari berkas di sana tetapi tidak bisa memakai web.
 
-Hal yang perlu diketahui:
-
-- `.github/agents/` adalah bagian dari repositori Anda. Rekan tim dan layanan
-  pengodean cloud Copilot membaca berkas yang sama, jadi commit berkas itu
-  bersama proyek atau cantumkan `.github/agents/` di `.gitignore`; Apothem tidak
-  memilihkannya untuk Anda.
-- Layanan pengodean cloud tidak menghormati alias `web` dan `todo`. Alias `web`
-  mencakup pencarian web sekaligus pengambilan halaman, sehingga
-  `citation-auditor`, `fact-checker` dan `research-scout` dapat membaca dan
-  mencari berkas di sana tetapi tidak dapat mencari di web maupun mengambil
-  halaman.
-- Copilot CLI juga membaca `.claude/agents/` milik repositori, tetapi tidak
-  `~/.claude/agents/`, sehingga instalasi Claude Code tidak menjangkau Copilot.
-- Berkas milik Anda yang dinamai seperti helper Apothem (`<name>.agent.md`)
-  disimpan di bawah `~/.apothem/backups/` lalu diganti. Pencopotan tidak
-  mengembalikannya. Berkas dengan nama lain tidak pernah disentuh. Dokumentasi
-  Copilot tidak menyebutkan apa yang terjadi ketika folder memuat `<name>.md`
-  sekaligus `<name>.agent.md`.
-- Apothem belum memastikan apakah Copilot mengutamakan `.github/agents/` atau
-  `.claude/agents/` untuk satu nama, atau bagaimana layanan pengodean cloud dan
-  VS Code memperlakukan kunci frontmatter yang tidak dicantumkannya.
+**Saat dua profil punya nama yang sama,** Copilot CLI memakai `~/.copilot/agents/` lebih dulu, lalu
+`.github/agents/`, lalu `.claude/agents/` (referensi CLI yang sama). Apothem belum memastikan
+urutannya di layanan cloud dan VS Code, atau bagaimana keduanya memperlakukan kunci yang tidak mereka daftar. Dokumentasi Copilot
+tidak menyatakan apa yang terjadi saat sebuah folder punya `<name>.md` sekaligus `<name>.agent.md`.
 
 ## Hook
 
-Copilot menjalankan hook dari berkas JSON di `<project>/.github/hooks/`, menurut
-[referensi hook Copilot](https://docs.github.com/en/copilot/reference/hooks-reference).
-Instalasi menulis satu berkas di sana, `apothem.json` (versi 1), dengan dua hook:
+[Hook di proyek](/docs/harnesses#hooks-in-a-project) mencakup path mesin, path yang ditolak, dan
+hook milik Anda sendiri. Format Copilot ada di
+[referensi hook](https://docs.github.com/en/copilot/reference/hooks-reference)-nya.
 
-| Peristiwa | Apa yang dijalankan |
+| Peristiwa | Yang dijalankan |
 | --- | --- |
-| `sessionStart` | Bootstrap sesi: metadata sesi, indeks skill, ringkasan memori dan plan, serta postur tetap, ditambahkan ke konteks model. |
-| `postToolUse` (setiap alat) | Pelacak pemadatan proaktif. Pelacak ini menghitung aktivitas dan, paling banyak dua kali per siklus pemadatan, memberi tahu model untuk menyimpan keadaannya atau memadatkan. Selain itu, pelacak ini diam. |
+| `sessionStart` | Memberi model detail sesi, indeks skill, ringkasan memori dan rencana, serta aturan tetap |
+| `postToolUse`, setiap alat | Menghitung aktivitas dan menyuruh model menyimpan keadaannya atau memadatkan, paling banyak `context.advisory_limit` kali (bawaan 2) per siklus pemadatan |
+| `postToolUseFailure`, setiap alat | [Mencatat kegagalan](/docs/reference/hooks#execution-signals), dan memberi satu baris saran saat sebuah alat [terus gagal](/docs/reference/hooks#repeated-failures) |
 
-Keduanya menambahkan konteks bagi model. Tidak satu pun memblokir pemanggilan
-alat atau sesi.
+- **Tidak satu pun memblokir apa pun.** Jika hook gagal, Copilot mencatatnya dan lanjut.
+- **Tidak ada penjaga yang berjalan sebelum alat.** Untuk `preToolUse` Copilot hanya membaca izin dan masukan yang diubah,
+  bukan teks untuk model, padahal begitulah cara kerja penjaga Apothem. Pemeriksaan pada penulisan, suntingan,
+  perintah shell, dan pertanyaan, serta protokol akhir sesi, tidak berjalan di sini.
+- **Berkas hook ada di folder yang di-commit oleh tim.** Tambahkan `.github/hooks/apothem.json` ke
+  `.gitignore` kecuali tim Anda memakai path yang sama. Di layanan cloud, yang hanya menjalankan
+  perintah `bash`, ia tidak menemukan apa pun untuk dijalankan.
+- **Di Windows** Copilot menjalankan perintah `powershell` di berkas itu, di tempat lain perintah `bash`. Keduanya memulai
+  skrip yang sama.
+- **Berkas hook lain di `.github/hooks/` tidak pernah dibaca atau diubah,** dan hook yang Anda tambahkan ke
+  `apothem.json` tetap. Tetapi jika `apothem.json` bukan JSON yang valid (satu komentar sudah cukup), instalasi
+  mencadangkannya lalu menggantinya.
+- **Untuk melewati satu berkas ini,** atur `"disableAllHooks": true` di dalamnya.
+- **Hook Local lama di VS Code** memakai format lain. Berkas ini tidak berfungsi di sana.
 
-Apothem tidak mendaftarkan penjaga `preToolUse` di Copilot. Untuk `preToolUse`
-Copilot hanya membaca bidang izin dan input alat yang ditulis ulang, tidak
-pernah `additionalContext` (bidang yang dipakai penjaga Apothem untuk
-berbicara). Penjaga yang didaftarkan di sana akan memakan satu permulaan proses
-pada setiap pemanggilan alat tanpa menyampaikan apa pun, sehingga penjaga tulis,
-sunting dan shell, pemeriksaan `AskUserQuestion` dan protokol akhir sesi tetap
-berada di alat yang menyampaikannya. Hook memakai nama peristiwa camelCase
-Copilot, karena referensi mencantumkan bidang keluaran untuk nama-nama itu;
-apakah Copilot membaca `additionalContext` dari peristiwa PascalCase tidak
-didokumentasikan.
+## Periksa, perbarui, dan copot
 
-**Ke mana berkas ditulis**
+[Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya. Untuk Copilot,
+pencopotan menghapus `apothem.json` bila isinya hanya hook Apothem, dan berfungsi tanpa
+catatan instalasi.
 
-| Berkas | Isinya |
+## Masalah dan perbaikan
+
+| Yang Anda lihat | Yang harus dilakukan |
 | --- | --- |
-| `<project>/.github/hooks/apothem.json` | Kedua pendaftaran hook. Apothem memiliki satu berkas ini. |
-| `<project>/.apothem/support/github-copilot/hooks/` | Skrip dispatcher, helper-nya, dan berkas pesannya. |
+| Copilot tidak mencantumkan agen pembantu Apothem | Periksa bahwa `.github/agents/` memuat berkas `.agent.md` pada branch yang Anda pakai. `verify` tetap lulus meski berkas itu tidak ada, jadi jalankan `apothem diff --harness github-copilot --project /path/to/project`. Jika `.github/agents` tercantum, jalankan `apothem update` dengan opsi yang sama |
+| Hook tidak berjalan | Periksa bahwa `.github/hooks/apothem.json` ada di branch Anda dan `.apothem/support/github-copilot/hooks/` ada di mesin ini. Berkas itu hanya berfungsi di mesin yang menjalankan instalasi, jadi pasang di masing-masing |
 
-Setiap hook memiliki perintah `bash` dan perintah `powershell`. Keduanya
-menjalankan dispatcher yang sama; perintah `powershell` memiliki operator
-panggilan (`&`) di depannya, yang diperlukan PowerShell sebelum jalur program
-yang dikutip. Perintah `bash` terlihat seperti ini, dengan interpreter dan jalur
-proyek Anda menggantikan kedua jalur tersebut:
+## Di checkout Apothem
 
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/github-copilot/hooks/dispatch.py" --contract copilot sessionStart
-```
-
-`-E -s` membuat Python mengabaikan `PYTHONPATH` dan variabel `PYTHON*` lainnya
-serta melewati site-packages pengguna Anda, sehingga tidak ada berkas di proyek
-yang dapat dimuat ke dalam hook.
-
-`--contract copilot` membuat dispatcher membaca input camelCase Copilot dan
-mencetak `{"additionalContext": ...}`, yang merupakan apa yang dibaca Copilot
-untuk kedua peristiwa ini.
-
-**Commit dengan hati-hati, dan agen cloud.** `.github/hooks/` adalah bagian dari
-repositori Anda, dan layanan pengodean cloud Copilot membacanya. Perintah-perintah
-itu memuat interpreter yang ditemukan Apothem saat dijalankan dan jalur absolut
-proyek, dan skripnya berada di `.apothem/`, yang diabaikan oleh cuplikan
-`.gitignore` proyek. Di mesin lain mana pun, dan di layanan cloud (yang hanya
-menjalankan perintah `bash`), perintah itu tidak menemukan apa pun untuk
-dijalankan. Copilot mencatat kegagalan itu dan eksekusi tetap berjalan, karena
-hook `sessionStart` atau `postToolUse` yang gagal tidak memblokir. Tambahkan
-`.github/hooks/apothem.json` ke `.gitignore`, atau commit berkas itu hanya untuk
-tim yang memakai tata letak yang sama. Instalasi tidak menyunting `.gitignore`
-dan mencetak hal ini sebagai catatan.
-
-**Hook milik Anda.** Berkas hook milik Anda di `.github/hooks/` tidak pernah
-dibaca atau diubah. Hook yang Anda tambahkan ke `apothem.json` itu sendiri tetap
-ada: pembaruan dan pencopotan hanya mengganti atau menghapus entri yang
-perintahnya menjalankan dispatcher Apothem
-(`.apothem/support/github-copilot/hooks/dispatch.py` dengan `--contract copilot`,
-di jalur proyek mana pun perintah itu ditulis). Hook milik Anda yang hanya
-berbagi nama, atau yang menjalankan `python -m apothem.conformity.gate`, tidak
-pernah dianggap milik Apothem. Berkas yang bukan JSON valid disimpan di bawah
-`~/.apothem/backups/` dan diganti.
-
-**Jalur yang akan salah dibaca shell.** Jalur proyek atau interpreter yang
-mengandung `$`, backtick, tanda kutip ganda, atau backslash ditolak sebelum apa
-pun ditulis: di dalam perintah yang dikutip, jalur itu akan menjalankan berkas
-lain, atau merusak JSON tempat perintah itu ditulis. Galat menyebutkan jalur
-tersebut; pindahkan atau ganti nama proyek dan jalankan instalasi lagi. Spasi
-atau apostrof dalam jalur tidak masalah.
-
-**Mematikan hook.** Tetapkan `APOTHEM_HOOKS_DISABLE=1` di lingkungan tempat
-Copilot berjalan untuk membungkam hook Apothem, atau tetapkan
-`"disableAllHooks": true` di `apothem.json`, yang melewati satu berkas itu.
-
-Kontrak hook Local VS Code yang lebih lama (peristiwa dengan bidang `command`,
-`windows`, `linux` dan `osx`) adalah format berbeda yang tidak ditargetkan oleh
-berkas versi 1.
-
-## Pemetaan profil ke konfigurasi native
-
-Adapter membaca profil bersama Apothem dan merender berkas instruksi Copilot
-yang berlaku untuk seluruh repositori pada setiap eksekusi `apothem install`
-atau `apothem update`. Profil bersama adalah sumber kebenaran; suntingan
-lokal-proyek pada berkas yang dihasilkan dicadangkan sebelum sinkronisasi
-berikutnya mengganti konten yang dikelola Apothem.
-
-Di dalam blok Apothem, bagian yang dirender dari profil Anda (operator,
-preferensi, aturan kustom, perilaku yang dipilih untuk diaktifkan, nama server
-MCP) muncul lebih dulu, mendahului teks tata kelola bersama. GitHub mencatat
-bahwa berkas instruksi yang lebih pendek lebih mungkin diproses secara utuh
-oleh tinjauan kode
-([Menyesuaikan tinjauan kode](https://docs.github.com/en/copilot/tutorials/customize-code-review)),
-sehingga bagian yang khusus untuk Anda berada di awal berkas.
-
-## Catatan kompatibilitas
-
-GitHub Copilot tidak mengekspos jalur instruksi global-pengguna berbasis berkas
-untuk dikelola oleh adapter ini. Apothem menargetkan berkas instruksi
-berlingkup proyek yang terdokumentasi dan membiarkan pengaturan pengguna
-tingkat IDE tetap menjadi milik operator. Adapter menulis satu berkas hook,
-`.github/hooks/apothem.json`, dan tidak ada berkas lain di `.github/hooks/`.
-
-Copilot juga memuat dua berkas proyek yang menjadi tempat instalasi Apothem lain
-menulis blok: berkas `AGENTS.md` yang ditulis instalasi
-[Kimi Code](/docs/harnesses/kimi-code), dan berkas konteks yang ditulis
-[instalasi untuk alat baris perintah lain](/docs/harnesses/gemini-cli):
-
-```text
-<project>/AGENTS.md
-<project>/GEMINI.md
-```
-
-Jadi, di proyek yang memiliki instalasi tersebut, blok Apothem miliknya juga
-menjangkau Copilot. Ketika salah satu berkas itu sudah memuat blok Apothem,
-pemasangan `github-copilot` mencetak catatan yang menyebutkan berkas itu dan
-instalasi yang menulisnya.
-[Registri harness](/docs/reference/harness-registry#shared-roots) mencantumkan
-alat lain yang memuat setiap berkas.
-
-Di dalam repositori Apothem, `.github/copilot-instructions.md` adalah satu suara
-di antara permukaan instruksi asisten milik repositori tersebut. Dalam checkout
-repositori tersebut, pemeriksaan koherensi multi-permukaan pada gerbang
-konformitas membandingkan klaim bersama dalam `AGENTS.md`, `CLAUDE.md`, dan
-`.github/copilot-instructions.md`. Pemeriksaan ini melaporkan klaim bersama yang
-tidak disebutkan oleh salah satu dari ketiga berkas itu, dan berkas yang
-bertentangan dengan klaim yang dibuat `AGENTS.md`. Pemeriksaan ini tidak membaca
-berkas instruksi yang ditulis Apothem ke dalam proyek Anda. Gerbang ini bersifat
-advisori secara default: gerbang melaporkan temuan dan keluar dengan kode `0`.
-
-GitHub Copilot mencantumkan `~/.agents/skills/` di antara lokasi skill
-pribadinya, sehingga skill yang ditulis instalasi ada di mesin Anda untuk dimuat
-Copilot. Permukaan yang berjalan di GitHub, yaitu layanan pengodean cloud dan
-tinjauan kode, berjalan di tempat lain dan tidak melihat folder home Anda,
-itulah sebabnya berkas instruksi membawa disiplin-disiplin itu sendiri.
-
-Copilot membaca daftar `allowed-tools` sebuah skill dengan cara yang sama seperti Claude Code: selama skill berjalan, Copilot dapat memakai tool yang dicantumkannya tanpa bertanya kepada Anda lebih dulu, dan tool yang tidak dicantumkan meminta izin seperti biasa. Skill Apothem mencantumkan tool untuk membaca, mencari, dan merencanakan (membaca dan mencari berkas, pencarian web, daftar tugas, menyerahkan pekerjaan kepada helper, dan di satu skill beberapa perintah `git` yang hanya membaca), dengan nama tool Claude Code. Dokumentasi Copilot tidak menyebutkan bagaimana ia mencocokkan nama-nama itu; tool yang tidak dicocokkannya tetap meminta izin seperti biasa. Apothem belum memastikan bagaimana Copilot memperlakukan kunci header `SKILL.md` yang tidak dicantumkannya; skill juga membawa `user-invocable`, `disable-model-invocation`, `argument-hint`, dan sebuah peta `metadata`.
-
-## Verifikasi
-
-```bash
-apothem verify --harness github-copilot --project /path/to/project
-```
-
-Perintah verify memastikan bahwa:
-
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada, termasuk folder `.github/agents/`; berkas
-   terkelola tidak kosong, dan konfigurasi JSON atau YAML dapat diurai.
-   Tambahkan `--profile PATH` untuk juga memastikan bahwa berkas yang terpasang
-   cocok dengan profil tersebut. Untuk `.github/agents/`, yang diperiksa adalah
-   keberadaan folder tersebut, bukan keberadaan setiap berkas helper di
-   dalamnya; perintah
-   `apothem diff --harness github-copilot --project /path/to/project`
-   mencantumkan berkas helper yang hilang atau usang.
-   Berkas hook `.github/hooks/apothem.json` harus ada, tidak kosong, dapat
-   diurai sebagai JSON, dan memuat entri yang menjalankan dispatcher Apothem,
-   dan skrip hook harus berada di `.apothem/support/github-copilot/hooks/`.
-   Pemeriksaan tidak menjalankan hook.
-3. Setiap folder skill Apothem ada di tempatnya dengan sebuah `SKILL.md`,
-   instalasi mana pun yang menulisnya, dan tidak ada folder skill dengan nama
-   Apothem yang milik sesuatu yang tidak ditulis Apothem. Pemeriksaan yang gagal
-   menyebutkan folder yang hilang atau asing.
-4. Rutin verifikasi khusus adapter melaporkan keberhasilan.
-
-## Pembaruan
-
-```bash
-apothem update --harness github-copilot --project /path/to/project
-```
-
-Menurunkan ulang berkas instruksi proyek dari status profil bersama saat ini.
-
-Pembaruan juga menulis ulang setiap folder skill yang berkasnya berbeda dari berkas saat ini.
-Jika Anda memasang dengan rilis sebelumnya yang tidak menulis skill, pembaruan menambahkannya.
-Pembaruan menulis ulang berkas profil helper yang berbeda dari berkas saat ini, dan menambahkan yang hilang.
-Pembaruan juga menyegarkan skrip hook dan hook Apothem di `.github/hooks/apothem.json`,
-dengan mempertahankan hook milik Anda di berkas itu.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness github-copilot --project /path/to/project
-```
-
-Menghapus blok Apothem dari `<project>/.github/copilot-instructions.md` dan
-mempertahankan teks apa pun di luarnya. Berkas dihapus hanya ketika tidak ada
-lagi yang tersisa di dalamnya. Sebelum perubahan, salinan bertanda waktu dari
-berkas disimpan di bawah `~/.apothem/backups/`. YAML profil bersama dan mesin
-Apothem tidak terpengaruh.
-
-Pencopotan juga menghapus berkas profil helper yang ditulisnya di `<project>/.github/agents/`
-dan mempertahankan berkas lain di sana; folder itu dihapus ketika menjadi kosong.
-Pencopotan menghapus hook Apothem dari `<project>/.github/hooks/apothem.json`, mengenalinya
-dari jalur dispatcher dalam perintahnya, sehingga berfungsi tanpa catatan instalasi,
-dan mempertahankan hook milik Anda di berkas itu. Berkas itu dihapus ketika tidak ada lagi isi lain di
-dalamnya, dan berkas hook Anda yang lain tidak disentuh. Jika berkas itu memiliki komentar yang
-tidak dapat dibaca pencopotan, pencopotan membiarkan berkas itu apa adanya dan melaporkan hook
-sebagai dilewati, beserta alasannya; hapus entri Apothem secara manual. Skrip hook di
-`<project>/.apothem/support/github-copilot/hooks/` juga dihapus.
-Pencopotan menghapus folder skill yang ditulisnya di `~/.agents/skills/` serta
-aturan dan templat di `~/.config/apothem/`, tetapi hanya ketika tidak ada lagi
-instalasi Apothem lain yang memakainya. Proyek lain, atau alat lain yang berbagi
-folder itu, mungkin masih memakainya. Dalam kasus itu pencopotan mempertahankan
-folder tersebut, mencetak instalasi mana yang memakainya, dan pencopotan terakhir
-menghapusnya. Berkas yang Anda tambahkan ke folder tersebut tetap ada, dan folder
-yang menjadi kosong dihapus. Setiap folder dicadangkan di bawah
-`~/.apothem/backups/` sebelum dihapus.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-Eksekusi `--all` mencakup validator mandiri. Eksekusi tersebut tidak menjalankan pemeriksaan koherensi multi-permukaan yang dijelaskan di bawah Catatan kompatibilitas. Untuk menjalankan pemeriksaan itu dengan nama, jalankan gerbang milik checkout itu sendiri dari akar checkout repositori Apothem:
+Gerbang konformitas punya satu pemeriksaan tambahan di sana. Pemeriksaan itu membandingkan apa yang dinyatakan `AGENTS.md`, `CLAUDE.md`, dan
+`.github/copilot-instructions.md`, serta melaporkan klaim bersama yang tidak disertakan atau
+dibantah salah satunya. `--all` tidak mencakupnya. Jalankan dari akar checkout:
 
 ```bash
 python3 -E -s src/apothem/conformity/gate.py --check multi-surface-coherence-grep AGENTS.md
 ```
 
-Salinan terpasang di bawah `~/.apothem` menemukan berkas yang dibandingkannya di
-sampingnya sendiri, sehingga bila dijalankan terhadap checkout, salinan itu
-melewati pemeriksaan tersebut dan melaporkan lulus.
+Pakai salinan milik checkout, seperti di sini. Salinan di bawah `~/.apothem` melewati pemeriksaan itu dan melaporkan
+lulus. Sifatnya saran dan keluar dengan `0`. Pemeriksaan itu tidak membaca berkas yang ditulis Apothem di proyek Anda.
 
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness github-copilot --project /path/to/project` |
-| Verifikasi gagal | Jalankan `apothem update --harness github-copilot --project /path/to/project`, lalu verifikasi lagi |
-| Copilot tidak mencantumkan satu pun helper Apothem | Periksa bahwa `.github/agents/` memuat berkas `.agent.md` dan bahwa berkas itu ada di branch yang Anda pakai. Jalankan `apothem diff --harness github-copilot --project /path/to/project`: baris tertunda untuk folder `.github/agents` berarti berkas helper hilang atau usang, jadi jalankan `apothem update --harness github-copilot --project /path/to/project`. `apothem verify` bukan pengujian untuk hal ini: perintah itu lolos ketika `.github/agents/` ada, bahkan tanpa berkas helper di dalamnya |
-| Hook Apothem tidak berjalan | Periksa bahwa `.github/hooks/apothem.json` ada di branch yang Anda pakai dan bahwa `.apothem/support/github-copilot/hooks/` ada di mesin ini; perintah-perintah itu memuat interpreter dan jalur proyek dari mesin yang menjalankan instalasi, jadi jalankan `apothem install --harness github-copilot --project /path/to/project` di setiap mesin. Layanan pengodean cloud Copilot hanya menjalankan perintah `bash`, tanpa interpreter di jalur itu |
-| `apothem verify` menyebutkan folder skill yang hilang | Jalankan `apothem install --harness github-copilot --project /path/to/project`; perintah itu memulihkan folder tersebut |
-| Instalasi atau pembaruan memperingatkan bahwa ia melewati sebuah folder skill | Folder dengan nama skill Apothem sudah ada di folder skill dan tidak ditulis oleh Apothem. Ganti nama atau pindahkan folder itu, lalu jalankan `apothem update` |
-| Instalasi berhenti sebelum mengubah proyek | Penulisan di direktori home Anda gagal. Baca galatnya, perbaiki folder yang disebutkannya (tautan yang keluar dari direktori home Anda, berkas di tempat yang seharusnya folder, atau folder hanya-baca), lalu pasang lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness github-copilot --project /path/to/project` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

@@ -1,64 +1,35 @@
 ---
 title: "Einstellungen"
-description: "Konfiguration des Claude Code-Harness in settings.json mit Tool-Berechtigungen und Hook-Verdrahtung."
+description: "Was apothem install in die settings.json von Claude Code einfügt, wie es mit Ihren eigenen Einträgen zusammengeführt wird und was die Deinstallation entfernt."
 machineTranslated: true
-sourceHash: "5e0246ae26324b2a"
+sourceHash: "abe6cf50a05da8a8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`settings.json` enthält die Konfiguration des Claude Code-Harness, die Apothem
-in Ihre Datei zusammenführt: Tool-Berechtigungen und Hook-Verdrahtung.
+`apothem install --harness claude-code` fügt Folgendes in
+`~/.claude/settings.json` ein: `permissions` (erlaubte und verweigerte Werkzeuge), `hooks`,
+`attribution` (Claude Code fügt Commits und Pull Requests keine Zeile über sich selbst hinzu),
+die Einträge `extraKnownMarketplaces` und `enabledPlugins` des Apothem-Plugins und
+den Editor-Hinweis `$schema`. Andere Schlüssel setzt es nicht, sodass Schlüssel wie `env` Ihnen
+bleiben. Die Statuszeile [schalten Sie selbst ein](/docs/harnesses/claude-code).
+[Einstellungsreferenz](/docs/reference/settings-reference) führt jeden Eintrag auf.
 
-Die vollständige kanonische Referenz liegt unter
-[settings-reference.md](/docs/reference/settings-reference). Diese Seite fasst den Vertrag
-zusammen und verweist auf die ausführlichere Referenz.
+## Zusammenführen mit Ihrer eigenen Einstellungsdatei
 
-## Abschnitte
+Die Installation führt ihre Einträge mit Ihrer Datei zusammen, statt sie zu ersetzen, und zeichnet in
+`~/.apothem/state/<harness>/ledger.jsonl` auf, was sie hinzugefügt hat.
 
-| Abschnitt | Zweck |
-|---------|---------|
-| `$schema` | Schema-URL, mit der Editoren die Datei prüfen |
-| `permissions` | Tool-Whitelists und -Blacklists pro Matcher |
-| `hooks` | Nach Ereignis geschlüsselte Tabelle der Hook-Befehle (die kanonische Verdrahtung) |
+- **Berechtigungen:** `allow` und `deny` werden zur Vereinigung, Ihre Regeln zuerst. Eine von Ihnen
+  geschriebene Sperrregel bleibt immer erhalten, und Claude Code wendet Sperren vor Erlaubnissen an.
+- **Hooks:** Ihre Handler bleiben. Ein Handler zählt nur dann als Apothems, wenn er ein Skript
+  ausführt, das Apothem unter dem Stammverzeichnis des Harness installiert hat. Einer, der eine andere
+  `hooks/dispatch.py` aufruft, gehört Ihnen.
+- **Neuinstallation oder Aktualisierung:** ersetzt nur, was Apothem beim letzten Mal hinzugefügt hat.
+  Ein Eintrag, den Apothem nicht mehr ausliefert, verschwindet; ein Eintrag, den Sie hinzugefügt haben,
+  bleibt.
+- **Deinstallation:** entfernt nur die aufgezeichneten Einträge. Eine Regel von Ihnen, die einer von
+  Apothems gleicht, etwa `Bash(sudo:*)` in `deny` schon vor der ersten Installation, bleibt. Die Datei wird nur
+  gelöscht, wenn Apothem sie angelegt hat und nichts von Ihnen übrig ist.
 
-Die Vorlage von Apothem setzt keinen anderen Schlüssel, daher bleiben Schlüssel
-wie `env` und `statusLine` Ihre. Der Statuszeilen-Renderer wird nach
-`~/.claude/.apothem/support/statuslines/` kopiert, aber nicht verdrahtet; die
-[Seite zu Claude Code](/docs/harnesses/claude-code) zeigt den
-`statusLine`-Eintrag, den Sie selbst hinzufügen.
-
-## Invariante der einzelnen Vorlage
-
-Der Claude Code-Adapter liefert eine einzige `settings.json`-Vorlage aus.
-Hook-Befehle verwenden die Exec-Form (`command` plus `args`) statt
-shell-spezifischer Befehlszeichenketten, sodass das betriebssystemübergreifende
-Verhalten in einer einzigen Datei geprüft wird. Neue Berechtigungseinträge und
-Hook-Ereignisse landen atomar in dieser Datei.
-
-## Zusammenführen mit Ihrer eigenen Settings-Datei
-
-`settings.json` ist auch Ihre Datei. Die Installation führt die Vorlage in sie
-zusammen, statt sie zu ersetzen, und hält im Installations-Ledger
-(`~/.apothem/state/<harness>/ledger.jsonl`) genau fest, welche Schlüssel und
-Listeneinträge sie hinzugefügt hat:
-
-- `permissions.allow` und `permissions.deny` werden als Vereinigungsmenge
-  zusammengeführt: Ihre Regeln bleiben vorn, und die von Apothem werden
-  angehängt. Eine Deny-Regel, die Sie geschrieben haben, bleibt immer erhalten,
-  und Claude Code wendet Deny-Regeln vor Allow-Regeln an.
-- Ihre eigenen Hook-Handler bleiben an Ort und Stelle. Ein Handler gilt nur
-  dann als Apothems, wenn er ein Skript ausführt, das Apothem unter der
-  Harness-Wurzel installiert hat; ein Handler, der irgendein anderes
-  `hooks/dispatch.py` aufruft, gehört also Ihnen.
-- Eine erneute Installation ersetzt nur, was Apothem beim letzten Mal
-  hinzugefügt hat; ein Eintrag, den die Vorlage nicht mehr enthält, wird also
-  entfernt, und ein Eintrag, den Sie hinzugefügt haben, bleibt erhalten.
-- Die Deinstallation entfernt nur die Einträge, die das Ledger als Apothems
-  verzeichnet. Eine Regel, die zufällig einer von Apothems Regeln gleicht (zum
-  Beispiel `Read` in Ihrer eigenen `allow`-Liste vor der ersten Installation),
-  bleibt erhalten. Die Datei wird nur gelöscht, wenn Apothem sie erstellt hat
-  und nichts von Ihnen übrig ist.
-
-Dieselben Regeln gelten für die anderen Settings-Dateien, in die Apothem
-zusammenführt, etwa die MCP-Server-Maps in der `settings.json` von Qwen Code
-und in der `opencode.json` von OpenCode.
+Dieselben Regeln gelten für die anderen Einstellungsdateien, in die Apothem seine Einträge einfügt,
+etwa die MCP-Server-Zuordnungen in der `settings.json` von Qwen Code und in der `opencode.json` von
+OpenCode.

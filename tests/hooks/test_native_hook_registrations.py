@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The hook files Kiro and Copilot install agree with their vendor contracts.
 
 A registration is only as good as the contract row its command names. These tests
@@ -13,6 +11,7 @@ output would cost a process start per tool call and deliver nothing.
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -57,7 +56,11 @@ def _calls(template: Path) -> list[tuple[str, str, list[str], str]]:
     ("template", "contract_id", "events"),
     [
         (_KIRO, "kiro", ["SessionStart", "PostCompact"]),
-        (_COPILOT, "copilot", ["sessionStart", "postToolUse"]),
+        (
+            _COPILOT,
+            "copilot",
+            ["sessionStart", "postToolUse", "postToolUseFailure"],
+        ),
     ],
     ids=["kiro", "copilot"],
 )
@@ -100,9 +103,14 @@ def test_copilot_registers_the_camel_case_events_whose_output_is_documented() ->
     assert doc["version"] == 1
     # camelCase names carry the documented additionalContext output fields; the
     # PascalCase spelling's output handling is an open question (TODO(clarify)).
-    assert sorted(doc["hooks"]) == ["postToolUse", "sessionStart"]
+    assert sorted(doc["hooks"]) == [
+        "postToolUse",
+        "postToolUseFailure",
+        "sessionStart",
+    ]
     assert contract.canonical_event("sessionStart") == "SessionStart"
     assert contract.canonical_event("postToolUse") == "PostToolUse"
+    assert contract.canonical_event("postToolUseFailure") == "PostToolUseFailure"
     assert "preToolUse" not in doc["hooks"]
 
 
@@ -128,9 +136,9 @@ def test_the_dispatcher_stays_advisory_for_both_vendors() -> None:
         assert contract.output in {vc.PLAIN, vc.FLAT}
 
 
-# --- Cursor (a flat map) and Devin Local (Claude-shaped), the other two vendors ----
+# --- Grok Build (a flat map) and Devin Local (Claude-shaped), the other two vendors ----
 
-_CURSOR = _SRC / "harnesses" / "cursor" / "templates" / "apothem-hooks.json"
+_GROK_BUILD = _SRC / "harnesses" / "grok_build" / "templates" / "apothem-hooks.json"
 _DEVIN = _SRC / "harnesses" / "windsurf" / "templates" / "config-local.json"
 
 
@@ -155,17 +163,17 @@ def _devin_calls() -> list[tuple[str, str, list[str], dict[str, object]]]:
     return out
 
 
-def test_cursor_registers_session_start_with_the_snake_case_output() -> None:
-    doc = json.loads(_CURSOR.read_text(encoding="utf-8"))
+def test_grok_build_registers_session_start_with_the_snake_case_output() -> None:
+    doc = json.loads(_GROK_BUILD.read_text(encoding="utf-8"))
     assert doc["version"] == 1
     assert list(doc["hooks"]) == ["sessionStart"]
     [hook] = doc["hooks"]["sessionStart"]
-    # The call operator is a token: "& " on a Windows host, where Cursor runs the
+    # The call operator is a token: "& " on a Windows host, where Grok Build runs the
     # command through PowerShell, and empty elsewhere.
     assert hook["command"].startswith('${CALL_OP}"${PYTHON_BIN}" ')
     args = _dispatch_args(hook["command"])
-    assert args == ["--contract", "cursor", "sessionStart"]
-    contract = vc.get_contract("cursor")
+    assert args == ["--contract", "grok-build", "sessionStart"]
+    contract = vc.get_contract("grok-build")
     assert contract.canonical_event("sessionStart") == "SessionStart"
     assert contract.delivers == {"SessionStart"}
     assert contract.output == vc.SNAKE
@@ -188,20 +196,38 @@ def test_devin_registers_the_events_whose_context_reaches_the_model() -> None:
 
 
 def test_session_start_is_idempotent_per_session_on_both_import_vendors() -> None:
-    # Cursor and Devin Local also load Claude Code's settings file, so a
+    # Grok Build and Devin Local also load Claude Code's settings file, so a
     # SessionStart command can fire twice for one session.
-    for contract_id in ("cursor", "devin"):
+    for contract_id in ("grok-build", "devin"):
         assert vc.get_contract(contract_id).dedupe_session_start is True
 
 
-def test_the_cursor_and_devin_messages_exist_in_the_hooks_tree() -> None:
+def test_the_grok_build_and_devin_messages_exist_in_the_hooks_tree() -> None:
     messages = [name for _e, _c, names, _g in _devin_calls() for name in names]
     assert messages == ["posttooluse-proactive-compaction"]
     for name in messages:
         assert (_MESSAGES / f"{name}.md").is_file(), name
 
 
-def test_the_dispatcher_stays_advisory_for_cursor_and_devin() -> None:
-    for contract_id in ("cursor", "devin"):
+def test_the_dispatcher_stays_advisory_for_grok_build_and_devin() -> None:
+    for contract_id in ("grok-build", "devin"):
         contract = vc.get_contract(contract_id)
         assert contract.output in {vc.SNAKE, vc.ENVELOPE}
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "codebuddy/templates/settings-local.json",
+        "windsurf/templates/config-local.json",
+        "github_copilot/templates/apothem-hooks.json",
+        "grok_build/templates/apothem-hooks.json",
+        "kiro/templates/apothem-hooks.json",
+    ],
+)
+def test_every_foreground_hook_gets_thirty_seconds(relative: str) -> None:
+    """The handler's own 10-second target fits inside it with a cold start."""
+    text = (_SRC / "harnesses" / relative).read_text(encoding="utf-8")
+    limits = re.findall(r'"timeout(?:Sec)?": (\d+)', text)
+    assert limits
+    assert set(limits) == {"30"}

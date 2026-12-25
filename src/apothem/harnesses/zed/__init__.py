@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for zed — project-scope install.
 
-Materializes the apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the operator-supplied
 project root at ``<project>/.rules`` — the canonical Zed project
 agent-instruction file per https://zed.dev/docs/ai/instructions. Zed diverges
 from the cohort's rules-directory shape: it reads the first match in a
@@ -11,7 +9,7 @@ project instruction-file list that starts with the flat ``.rules`` file
 per-tool rules subdirectory. The adapter therefore writes a flat ``.rules`` file rather
 than a dedicated ``apothem-rules.md`` inside a rules directory. The
 global ``~/.config/zed/AGENTS.md`` surface and Zed's MCP context-server
-block (``.zed/settings.json`` ``context_servers``) are out of apothem's
+block (``.zed/settings.json`` ``context_servers``) are out of Apothem's
 adapter scope.
 
 The shared install driver backs up any pre-existing ``.rules`` file

@@ -1,20 +1,14 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+These sections apply to every run.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's stated mission (producing the security-audit findings artifact for a host repository). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel. REFUSE audit execution against a repository whose ownership / scope / authorized-tester boundary is unclear — security audits against unauthorised systems are out-of-mission. REFUSE to publish findings whose disclosure timing exceeds the coordinated-disclosure window the operator has ratified — surface the disclosure-timing question as an inquiry.
+REFUSE any task whose scope exceeds this command's stated mission (producing the security-audit findings artifact for a host repository). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel. REFUSE audit execution against a repository whose ownership / scope / authorized-tester boundary is unclear — security audits against unauthorised systems are out-of-mission. REFUSE to publish findings whose disclosure timing exceeds the coordinated-disclosure window the user has adopted — surface the disclosure-timing question as an inquiry.
 
 ### Output Surface
 
-The findings artifact lands at the consuming suite's `_inputs/security-audit-findings.md` per the suite-locality invariant at `rules/context-management.md` §2.6.1, or at the operator-named path when invoked outside a plan-suite context. Plan-internal files are header-exempt per the `.apothem/**` exception class enumerated at `src/apothem/schemas/header-exceptions.txt`; the injector at `scripts/inject-header.{sh,py}` is therefore NOT invoked on emission. NEVER write the findings artifact outside the operator-ratified output surface; NEVER commit secret-bearing evidence (raw token values, private-key bodies) into the artifact — redact per `rules/code-craft-python.md` §4.1 secret-hygiene discipline.
-
-### File-Authoring Contract
-
-The findings artifact is header-exempt per the `.apothem/**` exception class. The command never invokes the authorship-header injector on its own emissions. When the command incidentally references a host codebase artifact path (a vulnerable `src/<package>/<module>.py` the audit cites), that reference is documentary; remediation patches are authored later by the operator and route through the injector then per the host's discovered authorship-header policy at `rules/host-discovery.md`.
+The findings artifact lands at the consuming suite's `_inputs/security-audit-findings.md` per the suite-locality invariant at `rules/context-management-scratch.md` §2, or at a path the user names. With no suite (none named, and none this session is working in), the review folder `<project-root>/.apothem/plans/<YYYY-MM-DD>-review-<slug>/` stands for the suite: create it with `_inputs/` and `_outputs/`, or reuse the one this review already has. In a git project, before the first write, run `git check-ignore -q .apothem/private` at the project root; when it fails, add the `.gitignore` block of `rules/canonical-layout.md` §8, which a read-only command may do too, and tell the user. NEVER write the findings artifact outside the suite folder or the path the user named; NEVER commit secret-bearing evidence (raw token values, private-key bodies) into the artifact — redact per the secret-hygiene discipline of `rules/code-craft-conventions.md` §5 (the language binding, such as `rules/code-craft-python.md` §4.1, adds detail).
 
 ### Structured Inquiry on Ambiguity
 

@@ -2,13 +2,13 @@
 title: "diff"
 description: "Referensi CLI untuk perintah apothem diff."
 machineTranslated: true
-sourceHash: "c04c91f0e63a082f"
+sourceHash: "4ab9d72cd05f8cae"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Pratinjau perubahan konfigurasi yang tertunda untuk satu harness.
+Menampilkan apa yang akan diubah `apothem install` untuk satu harness saat ini. Perintah ini
+tidak menulis apa pun.
 
-## Ringkasan
+## Sinopsis
 
 ```
 apothem diff --harness NAME [--profile PATH] [--project PATH]
@@ -16,65 +16,40 @@ apothem diff --harness NAME [--profile PATH] [--project PATH]
              [--format plain|json] [--json] [--no-color]
 ```
 
-`diff` adalah perintah inspeksi hanya-baca. Perintah ini menjalankan materialisasi
-yang sama dengan yang akan dijalankan perintah `install`, tetapi dalam mode
-dry-run — tidak ada yang ditulis ke disk. Untuk setiap target yang tertunda,
-perintah ini merender sebuah aksi dalam bahasa sederhana (misalnya `Write file`,
-`Merge directory`, `Install skills`, atau `Prune stale files`), jalur target,
-status pratinjau (`would create`, `would update`, `would remove`, atau
-`no change`), dan — untuk jangkar milik operator yang akan digabungkan — diff
-terpadu dari perubahan tersebut. Status dihitung dengan membandingkan sumber
-dengan target yang saat ini ada di disk, sehingga target yang sudah cocok
-terbaca `no change` dan disembunyikan dari tampilan default. Perintah ini
-menjawab pertanyaan "apa yang akan dilakukan `apothem install` terhadap harness
-ini sekarang?" tanpa membuat perubahan tersebut.
+Setiap baris memberikan sebuah aksi (misalnya `Write file`, `Merge directory`, `Install
+skills`, atau `Prune stale files`), path, dan status: `would create`, `would
+update`, atau `would remove`. Untuk berkas yang memuat teks Anda di samping blok
+Apothem, `diff` juga mencetak baris yang akan berubah. Path yang sudah cocok
+bertuliskan `no change` dan hanya ditampilkan dengan `--verbose`.
 
-Rencana ini mencakup setiap jalur yang ditulis oleh pemasangan: entri manifest,
-berkas konfigurasi milik harness itu sendiri (misalnya `opencode.json` atau
-`config.yaml`), jangkar instruksi atau dokumen profil tempat profil bersama
-diproyeksikan (seperti `CLAUDE.md`), dan penyimpanan data bersama di bawah
-`.apothem/`. Tepat setelah pemasangan, `diff` tidak melaporkan perubahan
-tertunda apa pun; pemasangan ulang setelah itu tidak menulis apa pun dan tidak
-membuat cadangan baru. `install --dry-run` menampilkan rencana yang sama.
-
-Untuk adapter yang menulis skill ke direktori home Anda, rencana mencantumkan
-folder tersebut beserta jalur home-nya, sebelum berkas proyek, dan folder skill
-yang tidak ditulis oleh Apothem muncul sebagai peringatan `skill_conflict`.
-
-Untuk target milik operator — berkas yang membawa konten Anda sendiri sekaligus
-blok yang dikelola Apothem — diff menampilkan baris persis yang akan berubah.
-Untuk target lainnya, aksi yang direncanakan dan status pratinjaunya diringkas.
-
-Tampilan default hanya mencantumkan perubahan yang tertunda. Berikan `--verbose`
-untuk melihat rencana lengkap, termasuk target yang tidak berubah, yang
-dianotasi dengan jenis dan hasil operasi internal mentah. Amplop `--json` tidak
-terpengaruh oleh lapisan tampilan: amplop ini selalu membawa bidang `operation`
-dan `outcome` mentah untuk konsumen mesin.
-
-`diff` beroperasi pada satu harness. Tidak seperti `install` atau `verify`,
-perintah ini tidak menerima `all`; berikan satu nama harness.
+- Rencana mencakup setiap path yang ditulis instalasi, termasuk folder skill di direktori
+  home Anda dan folder data di bawah `.apothem/`. Ini adalah rencana yang ditampilkan
+  `apothem install --dry-run`.
+- Tepat setelah instalasi, `diff` tidak melaporkan apa pun. Memasang lagi kemudian
+  tidak menulis apa pun dan tidak mengambil cadangan.
+- Folder skill yang tidak ditulis Apothem muncul sebagai peringatan `skill_conflict`.
+- Perintah ini tidak mencantumkan berkas dari rilis sebelumnya yang dibuang
+  [`update`](/docs/cli-reference/update#what-an-update-changes).
 
 ## Opsi
 
 | Opsi | Deskripsi |
 |---|---|
-| `--harness NAME` | Adapter harness yang akan dipratinjau (wajib; satu harness, bukan `all`). |
-| `--profile PATH` | Jalur ke YAML profil bersama. Default-nya `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Root proyek untuk harness berlingkup-proyek. Wajib ketika harness yang dipilih berlingkup-proyek. |
-| `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Menampilkan rencana lengkap, termasuk target yang tidak berubah, yang dianotasi dengan jenis dan hasil operasi mentah. |
-| `--format plain\|json` | Format keluaran (default: `plain`). |
+| `--harness NAME` | Harness yang dipratinjau (wajib). Satu harness; `all` tidak diterima. |
+| `--profile PATH` | Profil yang digunakan (bawaan: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Folder proyek. Wajib untuk harness proyek. |
+| `--quiet`, `-q` | Cetak hanya kesalahan. |
+| `--verbose`, `-v` | Tampilkan juga path yang tidak berubah, serta operasi internal dan hasil masing-masing. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
-| `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |
-| `-h`, `--help` | Menampilkan bantuan dan keluar. |
+| `--no-color` | Nonaktifkan kode warna ANSI dalam keluaran. |
+| `-h`, `--help` | Tampilkan bantuan lalu keluar. |
 
 ## Keluaran JSON
 
-Amplop `--json` mencerminkan amplop pemasangan dry-run. `status` bernilai
-`dry_run`, `files_written` selalu kosong, dan blok `materialization` beserta
-daftar `results` membawa detail lengkap target yang direncanakan. Bidang
-`detail.diff` pada setiap baris hasil milik operator membawa string diff
-terpadu.
+Dokumennya berbentuk sama dengan keluaran `install --dry-run`. `files_written` selalu
+kosong, `results` mencantumkan setiap path dalam rencana, dan `detail.diff` memuat
+diff berkas yang Anda bagi dengan Apothem.
 
 ```json
 {
@@ -107,20 +82,18 @@ terpadu.
 
 ```bash
 apothem diff --harness claude-code
-apothem diff --harness cursor --project .
-apothem diff --harness claude-code --json
+apothem diff --harness grok-build --project . --json
 ```
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Diff dilaporkan (perubahan tertunda dilaporkan, bukan galat) |
-| 1 | Galat validasi, profil, harness, atau proyek yang diharapkan |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, atau nilai opsi yang hilang atau tidak valid. Di bawah `--json`, galat berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Rencana ditampilkan, dengan atau tanpa perubahan. |
+| 1 | Kesalahan yang dapat diperkirakan pada profil, harness, atau proyek. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 
-- [apothem status](/docs/cli-reference/status) — melaporkan status pemasangan/verifikasi/penyimpangan di setiap harness
-- [apothem verify](/docs/cli-reference/verify) — memverifikasi pemasangan adapter harness
-- [apothem install](/docs/cli-reference/install) — menerapkan perubahan yang dipratinjau
+- [apothem status](/docs/cli-reference/status): penyimpangan untuk setiap harness
+- [apothem install](/docs/cli-reference/install): menerapkan perubahan

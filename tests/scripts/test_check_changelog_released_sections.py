@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for scripts/dev/check_changelog_released_sections.py."""
 
 from __future__ import annotations

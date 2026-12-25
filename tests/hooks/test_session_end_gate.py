@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for `hooks.session_end_gate`.
 
 Covers the per-session Stop gate: silence below the firing floor, exactly one
@@ -318,3 +316,17 @@ class TestDispatchRouting:
         assert dispatch._is_session_end_route("/x/y/stop.md") is True
         assert dispatch._is_session_end_route("stop") is True
         assert dispatch._is_session_end_route("/x/y/precompact.md") is False
+
+
+def test_the_profile_sets_the_stop_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import orchestration_settings as orch
+
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("context:\n  session_end_min_stops: 6\n", encoding="utf-8")
+    monkeypatch.setattr(orch, "profile_path", lambda: profile)
+    monkeypatch.delenv(seg.MIN_STOPS_ENV, raising=False)
+    assert seg.resolve_min_stops() == 6
+    monkeypatch.setenv(seg.MIN_STOPS_ENV, "2")
+    assert seg.resolve_min_stops() == 2

@@ -1,11 +1,10 @@
-# SPDX-License-Identifier: MIT
+"""Project root resolution for the Apothem ecosystem.
 
-"""Project root resolution for the apothem ecosystem.
-
-Resolves the absolute path of the apothem project root using a
+Resolves the absolute path of the Apothem project root using a
 four-strategy cascade: explicit environment variable, script-relative
-ascent, current-working-directory walk, and a `$HOME/.claude` fallback
-(the Claude Code harness's config root — one of the supported harnesses).
+ascent, current-working-directory walk, and a fallback to the Claude Code
+harness's config root (`$CLAUDE_CONFIG_DIR`, else `$HOME/.claude`), one of
+the supported harnesses.
 The environment-variable strategy consults two names in order
 (``CLAUDE_PROJECT_DIR`` then ``LLM_PROJECT_DIR``), which is why
 :func:`resolve_project_root` enumerates five numbered steps below.
@@ -79,13 +78,22 @@ class ResolutionStrategy:
 
     @classmethod
     def for_mode(cls, mode: Mode) -> ResolutionStrategy:
-        """Return the strategy corresponding to `mode`."""
+        """Return the strategy corresponding to `mode`.
+
+        Returns:
+            The folders to look for in the hooks mode, or the files to look for in any
+            other.
+        """
         if mode is Mode.HOOKS:
             return cls(directory_markers=_HOOKS_MARKERS, file_markers=())
         return cls(directory_markers=(), file_markers=_FILE_MARKERS)
 
     def matches(self, candidate: Path) -> bool:
-        """Return True when `candidate` contains all required markers."""
+        """Return True when `candidate` contains all required markers.
+
+        Returns:
+            False also when *candidate* is not a folder.
+        """
         if not candidate.is_dir():
             return False
         if not all((candidate / name).is_dir() for name in self.directory_markers):
@@ -140,10 +148,22 @@ def _from_walk(strategy: ResolutionStrategy, cwd: Path | str | None) -> Path | N
     return None
 
 
-def _from_home(strategy: ResolutionStrategy, home: Path | str | None) -> Path | None:
-    """Resolve via ``$HOME/.claude``."""
+def _from_home(
+    strategy: ResolutionStrategy, home: Path | str | None, environ: Mapping[str, str]
+) -> Path | None:
+    """Resolve via ``$CLAUDE_CONFIG_DIR``, or ``$HOME/.claude`` when it is unset.
+
+    The same lookup as ``apothem.lib.claude_config_dir``, which this module
+    cannot import from an installed support folder.
+    """
     home_dir = Path(home) if home is not None else Path.home()
-    fallback = home_dir / ".claude"
+    configured = environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    if configured == "~":
+        fallback = home_dir
+    elif configured.startswith(("~/", "~\\")):
+        fallback = home_dir / configured[2:]
+    else:
+        fallback = Path(configured) if configured else home_dir / ".claude"
     return fallback.resolve() if strategy.matches(fallback) else None
 
 
@@ -155,7 +175,7 @@ def resolve_project_root(
     environ: Mapping[str, str] | None = None,
     home: Path | str | None = None,
 ) -> Path | None:
-    """Locate the apothem project root.
+    """Locate the Apothem project root.
 
     The resolution order is:
 
@@ -166,7 +186,8 @@ def resolve_project_root(
        parent is named ``hooks``.
     4. Walk from `cwd` upward; return the first ancestor that
        satisfies the strategy.
-    5. ``$HOME/.claude`` if it satisfies the strategy.
+    5. ``$CLAUDE_CONFIG_DIR``, or ``$HOME/.claude`` when it is unset, if it
+       satisfies the strategy.
 
     Returns ``None`` when no candidate satisfies the chosen strategy.
 
@@ -188,7 +209,7 @@ def resolve_project_root(
         lambda: _from_env(strategy, env),
         lambda: _from_script(strategy, script_path),
         lambda: _from_walk(strategy, cwd),
-        lambda: _from_home(strategy, home),
+        lambda: _from_home(strategy, home, env),
     )
     for resolver in resolvers:
         result = resolver()
@@ -198,9 +219,9 @@ def resolve_project_root(
 
 
 def default_content_root(root: Path) -> Path:
-    """Resolve the harness content root for an apothem project root.
+    """Resolve the harness content root for an Apothem project root.
 
-    In the apothem *source* repository the harness convention surface
+    In the Apothem *source* repository the harness convention surface
     (``hooks/``, ``rules/``, ``commands/``, ...) lives under the
     ``src/apothem/`` package directory; in an installed harness (for
     example ``~/.claude/``) it sits flat at the project root. This
@@ -210,7 +231,7 @@ def default_content_root(root: Path) -> Path:
     explicit ``--content-root`` flag.
 
     Args:
-        root: The resolved apothem project root.
+        root: The resolved Apothem project root.
 
     Returns:
         The directory under which the harness convention surface lives.

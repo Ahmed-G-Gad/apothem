@@ -1,112 +1,59 @@
 ---
 title: "/plan-design"
-description: "/plan-design——生成全面的架构设计制品，并保存为 _inputs/design.md 文件。"
+description: "为任何领域中评审过的计划编写设计，或根据笔记起草设计。"
 machineTranslated: true
-sourceHash: "0f12613f655d5717"
+sourceHash: "81de82e1bf6adda7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 架构师
-- **流水线位置：** 条件性的审查后、执行前
+在动手构建之前，描述计划将构建的各个部分、它们如何连接，以及原因。当工作含有必须相互配合的部分时使用：
 
-当计划套件包含承载架构的工作时，在 `_inputs/design.md` 处生成架构设计制品。
-它特意是条件性的：散文、文档、元数据或狭窄夹具类套件会从 `/plan-review`
-直接进入 `/plan-execute`；而变更组件、界面、模式、数据流、适配器、发布拓扑、
-安全边界或运行时行为的套件，则先经过 `/plan-design`。
+- **软件**：组件、公共接口、模式（schema）、配置、数据流、安全边界、性能、并发、日志和指标，或发布版本。
+- **书稿或论文**：各章节的衔接，以及它们共用的论点、图表和结果。
+- **研究**：分组、测量指标、测量工具，以及使用它们的分析。
+- **课程或活动**：各场次、每一场依赖什么、人员、场地和时间安排。
+- **视觉或产品设计**：界面、状态、组件和流程。
 
-## 规范调用
+对于其他计划，它停止并说明不适用；直接进行 [`/plan-verify`](/docs/pipeline/plan-verify) 的就绪检查。
 
-```bash
-/plan-design path/to/plan-suite/
+## 用法
+
+```text
+/plan-design [path/to/plan-suite/ | brief or notes file] [--artifacts propose|none|LIST]
+             [--refine-existing] [--dry-run] [--override]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/plan-suite/` | 套件。默认：[最近的那个](/docs/pipeline#rules-the-plan-commands-share)。 |
+| `brief or notes file` | 在任何规格说明存在之前起草设计。 |
+| `--artifacts` | 除文字外还要制作什么：`propose`（默认）、`none`，或你自己的列表，例如 `"floor plan, evacuation simulation"`。见下文。 |
+| `--refine-existing` | 从套件当前的设计开始。 |
+| `--dry-run` | 报告将涵盖的部分、图和未决问题，不写入任何内容。 |
+| `--override` | 即使缺少前一环节也运行，并记录在 `PLAN-NOTES.md` 中。 |
 
-```bash
-/plan-design [path/to/plan-suite/] [--refine-existing] [--dry-run]
-```
+## 原型、图纸、模拟和视频
 
-## 输入
+有些问题只有亲眼看到或亲手试过才能定下来。对每个这样的问题，该命令会提议制作一样东西：平面图、可点击的界面样稿、用模拟数据跑一遍的研究分析、一堂示范课、分镜脚本或一段短动画。你会先看到清单，已知时还附上工具、时间和费用；它只制作你同意的内容。
 
-已审查的计划套件 + `_spec/spec.md` + `_inputs/handoff-manifest.yml` + 来自
-`/plan-review` 的 PASS 审查记分卡。
+- **它使用你已有的东西：** 项目的工具、你的编码工具自身能制作的内容，以及已安装的技能。在安装、付费或向外发送任何内容之前，它会先询问。
+- **缺少工具时，** 它会制作更简单的版本（SVG、网页、静态画面，或可供他人据此工作的书面说明），并告诉你该版本无法呈现什么。
+- **前一项是后一项的基础。** 场景用于制作分镜脚本，分镜脚本再用于制作动画。其中一项改变时，由它制作的内容会标记为过期。
+- **它会说明哪些只是概念。** 凡是关系到安全的内容，在有资质的人员签字之前，都标记为“不得用于施工或使用”。
 
-## 输出
+## 从笔记起草
 
-`_inputs/design.md`，外加一份增强的 `_inputs/handoff-manifest.yml`，其中携带
-设计制品路径、设计门结果、七轴覆盖结果以及双向绑定矩阵摘要。
+给一个文件而不是套件，会得到标记为 `status: draft` 的设计。当该文件不属于任何套件时，会新建一个套件并把文件复制进去。接下来运行 [`/plan-spec`](/docs/pipeline/plan-spec)，它会读取草稿；评审后再次运行 `/plan-design`。
 
-## 适用性门
+## 可能出现的问题
 
-当至少有一个下游阶段声明或暗示以下情形时，运行 `/plan-design`：
+- **`Blocked: run /plan-review first`**。套件没有评审评分。
+- **某项评审评分为 FAIL**。在 `SHARED` 及以上级别，它询问如何继续。在 `PUBLIC_LAUNCH` 级别，你必须修复计划。
+- **设计需要规格说明未涵盖的内容**。回到 `/plan-spec`；如果只需改动阶段，再次运行 [`/plan-generate`](/docs/pipeline/plan-generate)。
 
-- 源布局、包边界、适配器边界或模块边界的变更。
-- 公共界面、协议、模式、配置契约或 CLI 行为。
-- 跨组件数据流、生命周期排序、状态转换或依赖边。
-- 安全、性能、并发、可观测性、部署、发布或供应链架构。
-- 后续的 `/architecture-review` 必须将实现追溯回某个设计制品。
+## 写入的内容
 
-当套件仅限于文案编辑、生成的清单刷新、狭窄夹具更新、一次性文档修复，或其他
-无需架构追溯面即可验证实现的工作时，跳过 `/plan-design`。跳过路径是显式的：
-`/plan-review` 记录该非架构分类，然后 `/plan-execute` 从已审查的计划套件继续。
+`_inputs/design.md`：各部分及其接口、图，以及每项决策及其备选方案和取舍。旁边可能有两个工作文件：`design-input-inventory.md` 和 `design-decomposition.md`。`/plan-execute` 和 [`/architecture-review`](/docs/pipeline/architecture-review) 会读取该设计。
 
-## 下游
+`_outputs/design/`：你同意制作的产物、它们的可编辑源文件，以及 `index.md`，其中写明每个产物回答什么问题、呈现出什么结果。
 
-`/plan-execute` 在承载架构的阶段消费该设计制品。`/architecture-review`
-在审计审查序列期间消费同一制品。若承载架构的工作缺失 `_inputs/design.md`，
-架构审查会停止并将套件重新路由回 `/plan-design`。
-
-## 工作流阶段
-
-该命令遵循六个架构专属的转换阶段：
-
-1. **输入摄取** — 读取已审查的套件、记分卡、阶段输出与交接清单；在 SHARED+
-   级别上遇到缺失或失败的审查证据时阻断。
-2. **架构分解** — 走查架构、并发、性能、安全、测试、工具链与可观测性；识别
-   组件、边以及悬而未决的架构问题。
-3. **组件界面设计** — 定义公共界面、协议契约、模式、不变式、失败模式与
-   依赖反转边界。
-4. **跨组件绑定批准** — 闭合每条上游、下游、同级、准则与锚定边；当组件图
-   越过矩阵阈值时，发出一份双向绑定矩阵。
-5. **设计制品发出** — 编写 `_inputs/design.md`，包含组件章节、图表、决策记录、
-   验证结果与绑定。
-6. **设计验证门** — 运行十五栏预发出门；仅在设计通过后才更新
-   `_inputs/handoff-manifest.yml`。
-
-## 设计制品形态
-
-所发出的 `_inputs/design.md` 包含：
-
-- 含组件计数与七轴覆盖的执行摘要。
-- 每个主要组件一节，从内层领域面到外层适配器与操作者面依次排列。
-- 在结构本来会含糊不清之处提供 Mermaid 架构、序列、状态或依赖图。
-- 含备选方案、权衡与可逆性说明的已定架构决策记录。
-- 适用时的验证门结果与双向绑定矩阵。
-- 该制品自身指向上游与下游规划面的五向绑定。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 前置条件未完成 | 所依赖的阶段尚未完成 | 先完成上游阶段 |
-| 质量门 FAIL | 输出不达标 | 修复输出并重新运行 |
-| 缺失已审查套件 | 计划套件或审查记分卡缺失 | 运行 `/plan-generate`，再运行 `/plan-review` |
-| 非架构套件 | 没有阶段需要架构追溯面 | 记录跳过并继续到 `/plan-execute` |
-| 架构审查阻断 | 承载架构的实现缺失 `_inputs/design.md` | 运行 `/plan-design`，再重新运行 `/architecture-review` |
-
-## 示例
-
-```bash
-# 干运行，预览适用性、组件计数与悬而未决的问题
-/plan-design --dry-run
-
-# 为某个命名的承载架构套件发出设计
-/plan-design path/to/plan-suite/
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [/architecture-review](/docs/pipeline/architecture-review)
-- [主计划套件模板](/docs/reference/commands)
+下一步：[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify)。

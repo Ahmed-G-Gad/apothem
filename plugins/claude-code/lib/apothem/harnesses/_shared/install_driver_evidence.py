@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """What on disk and in the ledger shows that Apothem installed at a root.
 
-:func:`install_driver_lifecycle.detect_install` asks two questions here: does
+:func:`install_driver_verify.detect_install` asks two questions here: does
 a manifest entry's target hold something only Apothem produces
 (:func:`_entry_proves_install`), and did an uninstall stop with Apothem's
 files still in place (:func:`_unfinished_here`)? An install or update asks a
@@ -75,6 +73,9 @@ def listed_in_record(harness_name: str, root: Path, target: Path) -> bool:
     open: nothing then shows that the install is gone, so the file's marker
     pair keeps counting, and the uninstall reaches the ledger and reports it
     instead of finding nothing installed.
+
+    Returns:
+        Whether the record lists it; ``True`` also when the ledger cannot be read.
     """
     try:
         active = one_install(harness_name, root)[0]
@@ -106,7 +107,11 @@ def entry_prior(
     """Return what Apothem owned in *target*, which an entry of *mode* writes.
 
     A managed-block file (``sentinel_merge``) reads :func:`block_prior`, any
-    other file :func:`install_driver_ownership.prior_ownership`.
+    other file :func:`install_driver_prior.prior_ownership`.
+
+    Returns:
+        The entries Apothem owned there, or the value that marks a record from before
+        entries were recorded.
     """
     if mode == "sentinel_merge":
         return block_prior(harness_name, root, target)

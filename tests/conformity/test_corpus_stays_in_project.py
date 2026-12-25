@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The ``--all-perwrite`` corpus reads only regular files inside the project.
 
 Why these tests exist. A project can arrive with its ``.git`` folder from
@@ -56,17 +54,15 @@ _T = TypeVar("_T")
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Split so the license scanner does not read the fixture text as this file's
-# own license tag.
-_SPDX_HASH = "# SPDX-License-" + "Identifier: MIT"
+_FIXTURE_COMMENT = "# fixture"
 
 # The one file inside each project; it raises no blocking finding.
-_CLEAN_PY = f"{_SPDX_HASH}\n\ndef h(x: int) -> int:\n    return x\n"
+_CLEAN_PY = f"{_FIXTURE_COMMENT}\n\ndef h(x: int) -> int:\n    return x\n"
 
 # A workflow with an unpinned ``uses:`` ref, a blocking finding. Every file
 # outside a project holds it, so a read of one shows as a blocking result.
 _UNPINNED_WORKFLOW = (
-    f"{_SPDX_HASH}\n\n"
+    f"{_FIXTURE_COMMENT}\n\n"
     "name: ci\non: [push]\n"
     "jobs:\n  build:\n    runs-on: ubuntu-latest\n"
     "    steps:\n      - uses: actions/checkout@v4\n"

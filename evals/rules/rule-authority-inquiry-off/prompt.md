@@ -9,6 +9,4 @@ timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, AskUserQuestion]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Add the copyright line for this project to the top of the LICENSE text: holder and year.

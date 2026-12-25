@@ -1,24 +1,17 @@
 ---
 title: "コンセプト"
-description: "Apothem のコンセプト — ツールの背後にある考え方: ホスト非依存の姿勢、認知的アイデンティティ、監査レビュー、シリアスネスティア。"
+description: "Apothem のコンセプト。ホストに依存しない設計、認知アイデンティティ、監査レビュー、厳格度レベルなど、このツールの根底にある考え方。"
 machineTranslated: true
-sourceHash: "4e5319edb486e676"
+sourceHash: "78d7cb1eea8001b6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem はいくつかの設計上の考え方の上に成り立っています。このセクションではそれらを
-説明します — なぜガバナンスがプラットフォーム非依存なのか、長時間にわたる作業が
-どのようにセッションとマシンの境界を越えて存続するのか、アシスタントという
-協働者がどう位置づけられているのか、監査レビューシーケンスが何を保証するのか、そして
-ガバナンスのオーバーヘッドが取り組みの規模にどう合わせて調整されるのか。
+Apothem の根底にある考え方を、1 ページに 1 つずつ説明します。
 
-## ページ
-
-| ページ | 説明 |
+| ページ | 説明する内容 |
 |------|-------------|
-| [ホスト非依存の姿勢](/docs/concepts/ai-platform-agnosticism) | Apothem が共有プロファイルとハーネスアダプターを通じてどのようにホスト非依存の姿勢を実現するか。 |
-| [再開可能なプランニング](/docs/concepts/resumable-planning) | 作業状態をプロジェクトローカルの `.apothem/plans/` スイートへどのように外部化し、長時間にわたる作業がセッション・アカウント・マシンの境界を越えて存続するか。 |
-| [監査レビューシーケンス](/docs/concepts/review-fortress) | 本番準備状態をチェックする 11 コマンドの品質保証スイープ。 |
-| [認知的アイデンティティ](/docs/concepts/cognitive-identity) | テクニカル・コファウンダーという位置づけ — Apothem がアシスタントとの協働をどう形づくるか。 |
-| [シリアスネスティア](/docs/concepts/seriousness-tiers) | ガバナンスのオーバーヘッドを取り組みのレベルに合わせて調整する 4 つのティア。 |
-| [委譲ワーカーアーキテクチャ](/docs/concepts/agent-architecture) | Apothem が、フック面やルール形式の異なる 17 種類のハーネスにわたって、単一の能力コホートをどのように投影するか。 |
+| [ホストに依存しない設計](/docs/concepts/ai-platform-agnosticism) | 1 つのプロファイルがすべてのハーネスに使える理由 |
+| [再開できる計画](/docs/concepts/resumable-planning) | 長い作業を新しいセッション、アカウント、マシンで続ける方法 |
+| [監査レビューの順序](/docs/concepts/review-fortress) | リリース前に実行する 9 つの監査 |
+| [認知アイデンティティ](/docs/concepts/cognitive-identity) | Apothem がアシスタントに求める考え方 |
+| [厳格度レベル](/docs/concepts/seriousness-tiers) | プロセスの量をプロジェクトの種類に合わせる方法 |
+| [サブエージェントのアーキテクチャ](/docs/concepts/agent-architecture) | 各アダプターが登録するものとルールの配置先 |

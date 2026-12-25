@@ -1,42 +1,29 @@
 ---
 title: "रिलीज़-रिकवरी रनबुक"
-description: "योगात्मक रिलीज़ मॉडल के अंतर्गत बीच में विफल होने वाली रिलीज़ के लिए चरण-दर-चरण रिकवरी प्रक्रियाएँ, प्रकाशित इतिहास को दोबारा लिखे बिना।"
+description: "सिर्फ़ जोड़ने वाले रिलीज़ मॉडल में बीच में विफल हुई रिलीज़ के लिए, प्रकाशित इतिहास को दोबारा लिखे बिना, चरण-दर-चरण रिकवरी प्रक्रियाएँ।"
 machineTranslated: true
-sourceHash: "d3bcc2874d9e87b5"
+sourceHash: "a5acfb69d0d84771"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-जब `ahmed-g-gad/apothem` की कोई `vX.Y.Z` रिलीज़ बीच में विफल हो जाती है, तब यह
-रनबुक एक कार्यशील स्थिति बहाल करता है। यह वही रिलीज़ मॉडल अपनाता है जो
-[रिलीज़-चक्र रनबुक](/docs/runbooks/release-cycle) अपनाता है: एक **योगात्मक**
-मॉडल। प्रत्येक रिलीज़ `main` पर एक कमिट और एक हस्ताक्षरित, एनोटेटेड टैग जोड़ती
-है; टैग पुश रिलीज़ और npm वर्कफ़्लो चलाता है। कुछ भी फ़ोर्स-पुश नहीं किया जाता,
-और `main` का इतिहास कभी दोबारा नहीं लिखा जाता।
+जब `vX.Y.Z` रिलीज़ बीच में विफल हो जाए, या खराब निकले, तब क्या करें।
 
-प्रकाशित इतिहास स्थायी है। परियोजना द्वारा प्रकाशित हर रिलीज़ टैग, GitHub Release
-और npm संस्करण प्रकाशित ही रहता है। npm संस्करण
-अपरिवर्तनीय हैं: किसी प्रकाशित `name@version` को कभी बदला नहीं जा सकता, और जिस
-संस्करण संख्या का प्रकाशन वापस लिया गया हो, उसका फिर कभी उपयोग नहीं किया जा
-सकता। इसलिए रिकवरी एक नई पैच रिलीज़ के साथ आगे बढ़ती है; वह ऐसी किसी भी चीज़ को
-न तो हटाती है और न ही किसी दूसरी ओर पुनः-इंगित करती है जिसे कोई उपयोगकर्ता
-पहले ही इंस्टॉल कर चुका हो सकता है।
+**आगे बढ़कर सुधारें।** रिलीज़ सिर्फ़ जोड़ने वाली हैं: हर प्रकाशित टैग, GitHub Release और npm संस्करण बना रहता है, और `main` का इतिहास कभी दोबारा नहीं लिखा जाता। npm संस्करण अपरिवर्तनीय हैं: प्रकाशित संस्करण कभी बदला नहीं जा सकता, और unpublish किया गया नंबर कभी दोबारा इस्तेमाल नहीं हो सकता। इसलिए जब यह संभव हो कि किसी ने वह संस्करण इंस्टॉल कर लिया हो, तो सुधार एक नई patch रिलीज़ ही है।
 
-## 1. चरण वर्गीकरण
+## 1. वह चरण खोजें जो विफल हुआ
 
-| चरण | क्रिया | विफलता मोड | रिकवरी पथ |
-|---|---|---|---|
-| 1 | `main` पर रिलीज़ कमिट उतारें (रिलीज़-चक्र रनबुक का §2.1) | रिलीज़ कमिट पर CI विफल होता है | `main` पर एक और कमिट के साथ आगे बढ़कर ठीक करें; CI हरा होने तक टैग न करें |
-| 2 | हस्ताक्षरित, एनोटेटेड टैग पुश करें | पुश अस्वीकृत होता है, या टैग अहस्ताक्षरित है या गलत कमिट पर है | नीचे §2 |
-| 3 | `release.yml` GitHub Release को बिल्ड, हस्ताक्षरित और प्रकाशित करता है | कोई जॉब विफल होता है, या असेट गायब हैं | नीचे §3 |
-| 4 | `publish-npm.yml` `@ahmed-g-gad/apothem` को प्रकाशित करता है (उसी टैग पुश पर चलता है) | प्रकाशन विफल होता है | नीचे §3 |
-| 5 | Pages और रिपॉज़िटरी मेटाडेटा | साइट या मेटाडेटा पुराना है | नीचे §3 |
+| चरण | विफलता | कहाँ जाएँ |
+|---|---|---|
+| `main` पर रिलीज़ कमिट | CI विफल होता है | एक और कमिट से ठीक करें। CI हरा होने तक टैग न करें। |
+| टैग push | अस्वीकृत, बिना हस्ताक्षर, या गलत कमिट पर | [खंड 2](#2-टैग-ठीक-करें) |
+| `release.yml` | कोई job विफल, या assets गायब | [खंड 3](#3-पब्लिशर-को-दोबारा-आज़माएँ) |
+| `publish-npm.yml` या `publish-vscode.yml` | प्रकाशन विफल | [खंड 3](#3-पब्लिशर-को-दोबारा-आज़माएँ) |
+| साइट या रिपॉज़िटरी का विवरण | पुराना पड़ा हुआ | [खंड 3](#3-पब्लिशर-को-दोबारा-आज़माएँ) |
 
-प्रत्येक रिकवरी क्रिया idempotent है। इसे एक स्वच्छ स्थिति पर चलाना एक no-op
-है; इसे एक आंशिक स्थिति पर चलाने से अपेक्षित चरण-पश्चात स्थिति बहाल होती है।
+नीचे का हर कदम दो बार चलाना सुरक्षित है।
 
-## 2. टैग रिकवरी
+## 2. टैग ठीक करें
 
-टैग का निदान करें:
+टैग देखें:
 
 ```bash
 git fetch origin --tags
@@ -45,72 +32,43 @@ git cat-file -t vX.Y.Z      # "tag" for an annotated tag
 git tag -v vX.Y.Z           # signature check
 ```
 
-क्या करना है, यह इस पर निर्भर करता है कि टैग से कुछ प्रकाशित हुआ या नहीं:
+फिर जाँचें कि उससे कुछ प्रकाशित हुआ या नहीं: assets वाली GitHub Release, npm संस्करण, या Marketplace संस्करण।
 
-- **अभी तक कुछ भी प्रकाशित नहीं हुआ** (रिलीज़ वर्कफ़्लो अपने publish जॉब से
-  पहले विफल हुआ, `publish-npm.yml` ने प्रकाशित नहीं किया, और `publish-vscode.yml` ने
-  Visual Studio Marketplace पर प्रकाशित नहीं किया): टैग हटाएँ और उसी
-  कमिट को `-a -s` के साथ फिर से टैग करें। जब विफलता को पहले `main` पर सुधार की
-  आवश्यकता हो, जैसे कोई छूटा हुआ प्लगइन संस्करण बंप, तो इसके बजाय नए रिलीज़ कमिट को
-  टैग करें (release-cycle रनबुक की विफलता तालिका देखें)।
+**अगर कुछ भी प्रकाशित हुआ है,** तो टैग को कभी न खिसकाएँ, न हटाएँ, न दोबारा इस्तेमाल करें। सुधार `vX.Y.(Z+1)` के रूप में रिलीज़ करें।
 
-  ```bash
-  git push --delete origin vX.Y.Z
-  git tag -d vX.Y.Z
-  git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
-  git push origin vX.Y.Z
-  ```
+**अगर तीनों में से किसी भी वर्कफ़्लो से कुछ प्रकाशित नहीं हुआ,** तो टैग हटाएँ और उस पर दोबारा हस्ताक्षर करें। वही कमिट इस्तेमाल करें, या अगर विफलता के लिए पहले `main` पर सुधार चाहिए था तो नया रिलीज़ कमिट:
 
-- **कुछ भी प्रकाशित हुआ** (असेट वाली कोई GitHub Release, npm संस्करण, या Marketplace संस्करण): टैग
-  को कभी न खिसकाएँ, न हटाएँ, न ही उसका पुनः उपयोग करें। `vX.Y.(Z+1)` के साथ आगे
-  बढ़कर ठीक करें।
+```bash
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
+git push origin vX.Y.Z
+```
 
-किसी टैग से कुछ भी प्रकाशित हो जाने के बाद, उसके नाम का किसी भिन्न कमिट के लिए
-कभी पुनः उपयोग नहीं किया जाता।
+## 3. पब्लिशर को दोबारा आज़माएँ
 
-## 3. प्रकाशक रिकवरी
-
-प्रत्येक प्रकाशक को अलग से फिर से प्रयास किया जाता है:
-
-| सतह | निदान | रिकवरी |
+| सतह | देखें | ठीक करें |
 |---|---|---|
-| रिलीज़ वर्कफ़्लो | `gh run view <run-id> --log` विफल जॉब का नाम बताता है | `gh run rerun <run-id> --failed`। `Check the plugin version changed with the plugin` पर विफलता का अर्थ है कि संस्करण बढ़ाया नहीं गया था: रिलीज़-चक्र रनबुक की विफलता तालिका देखें |
-| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | `publish GitHub Release` जॉब फिर से चलाएँ; यह मौजूदा रिलीज़ को संपादित करता है और `--clobber` के साथ असेट फिर से अपलोड करता है |
-| npm | `npm view @ahmed-g-gad/apothem version` और `npx @ahmed-g-gad/apothem@X.Y.Z --version` | पैकेज के लिए npm Trusted Publishing की पुष्टि करने के बाद `vX.Y.Z` के लिए `publish-npm.yml` फिर से चलाएँ (`gh workflow run publish-npm.yml --field tag=vX.Y.Z`)। यदि संस्करण पहले से रजिस्ट्री पर है तो वर्कफ़्लो प्रकाशन छोड़ देता है, क्योंकि npm संस्करण अपरिवर्तनीय हैं |
-| Pages | `gh run list --workflow=publish-static-site.yml --limit=1` और `curl -sSI https://apothem.ahmedgad.com/` | `publish-static-site.yml` फिर से चलाएँ; सत्यापित करें कि CNAME अब भी `ahmed-g-gad.github.io` पर हल होता है |
-| रिपॉज़िटरी मेटाडेटा | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | विवरण, होमपेज और विषयों को यथास्थान पैच करें; रिपॉज़िटरी को कभी फिर से न बनाएँ |
+| रिलीज़ वर्कफ़्लो | `gh run view <run-id> --log` विफल job बताता है | `gh run rerun <run-id> --failed`। दोबारा विफल हो, तो फिर से टैग करने से पहले कारण ठीक करें। `Check the plugin version changed with the plugin` के लिए [रिलीज़ चक्र](/docs/runbooks/release-cycle#the-plugin-version-did-not-change) देखें। |
+| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | `publish GitHub Release` job दोबारा चलाएँ। वह रिलीज़ संपादित करता है और उसके assets बदल देता है। |
+| npm | `npm view @ahmed-g-gad/apothem version` और `npx @ahmed-g-gad/apothem@X.Y.Z --version` | [trusted publisher](/docs/runbooks/publisher-account-setup) जाँचें, फिर `gh workflow run publish-npm.yml --field tag=vX.Y.Z`। पहले से प्रकाशित संस्करण को यह छोड़ देता है। |
+| VS Code Marketplace | एक्सटेंशन का Marketplace पेज, और रन के annotations | `gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z`, सिर्फ़ तब जब पेज पर वह संस्करण न दिखे |
+| साइट | `gh run list --workflow=publish-static-site.yml --limit=1` और `curl -sSI https://apothem.ahmedgad.com/` | `gh workflow run publish-static-site.yml`। समस्या डोमेन की हो, तो [Pages चालू करना](/docs/runbooks/pages-enablement#4-when-it-fails) देखें। |
+| रिपॉज़िटरी का विवरण | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | उन्हें वहीं संपादित करें। रिपॉज़िटरी को कभी दोबारा न बनाएँ। |
 
-## 4. रोलबैक
+## 4. खराब रिलीज़ बदलें
 
-किसी खराब रिलीज़ का रोलबैक उसका सुधार रिलीज़ करके किया जाता है, उसे हटाकर नहीं:
+1. `main` पर खराब कमिट को साधारण revert कमिट से पलटें।
+2. [रिलीज़ चक्र](/docs/runbooks/release-cycle) से `vX.Y.(Z+1)` निकालें।
+3. खराब संस्करण पर निशान लगाएँ, ताकि कोई उसे गलती से न चुने:
+   - उसके `CHANGELOG.md` खंड में `### Yanked` टिप्पणी जोड़ें। इससे रिलीज़ हो चुके notes बदलते हैं, इसलिए कमिट को [`Changelog-Released-Edit` trailer](/docs/runbooks/release-cycle#4-changelog-discipline) चाहिए।
+   - उसके GitHub Release notes में सुधार की ओर इशारा करें।
+   - npm पर उसे अप्रचलित घोषित करें:
 
-1. `main` पर दोषपूर्ण कमिट रिवर्ट करें (एक सामान्य रिवर्ट कमिट)।
-2. रिलीज़-चक्र रनबुक के अनुसार `vX.Y.(Z+1)` जारी करें।
-3. खराब संस्करण को चिह्नित करें: उसके `CHANGELOG.md` अनुभाग में एक `### Yanked`
-   नोट जोड़ें, उसके GitHub Release नोट्स को सुधार की ओर इंगित करने के लिए
-   संपादित करें, और npm पर उसे डेप्रिकेट करें:
+     ```bash
+     npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
+     ```
 
-   ```bash
-   npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
-   ```
+4. इसे रिलीज़ घटना के रूप में दर्ज करें।
 
-खराब टैग, GitHub Release और npm संस्करण प्रकाशित रहते हैं, ताकि पिन किए गए
-इंस्टॉल और पुनरुत्पादनीय बिल्ड हल होते रहें। रोलबैक को एक रिलीज़ घटना के रूप में
-दर्ज करें।
-
-## 5. रिलीज़-मुखौटा नियम
-
-रिपॉज़िटरी का रिलीज़-मुखौटा नियम (योगदानकर्ता निर्देशों का Release Facade
-अनुभाग) ऊपर वर्णित योगात्मक मॉडल को व्यक्त करता है: प्रकाशित हर टैग, GitHub
-Release और npm संस्करण बना रहता है। उसकी केवल-वर्तमान-संस्करण वाली आवश्यकता इस
-बात पर लागू होती है कि सार्वजनिक सतहें क्या कहती हैं। यह रनबुक किसी प्रकाशित टैग,
-GitHub Release या npm संस्करण को कभी नहीं हटाता और न ही उसे दोबारा लिखता है।
-
-## 6. क्रॉस-संदर्भ
-
-- रिलीज़ प्रक्रिया: [रिलीज़-चक्र रनबुक](/docs/runbooks/release-cycle)।
-- रिलीज़ नीति: [रिलीज़-इंजीनियरिंग नीति](/docs/governance/release-engineering-policy)।
-- टैग ऑब्जेक्ट और प्रत्येक को सत्यापित करने का तरीका:
-  [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) का
-  रिलीज़-हस्ताक्षर अनुभाग।
-- Pages कॉन्फ़िगरेशन: `site/content/docs/runbooks/pages-enablement.mdx`।
+खराब टैग, GitHub Release और npm संस्करण प्रकाशित रहते हैं, इसलिए संस्करण पिन किए हुए इंस्टॉल काम करते रहते हैं। [रिलीज़-इंजीनियरिंग नीति](/docs/governance/release-engineering-policy) बताती है कि ऐसा क्यों है, और [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) बताती है कि हर टैग कैसे सत्यापित करें।

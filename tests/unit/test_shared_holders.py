@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Holders of a user-level folder, read from the install ledger.
 
 A ``(harness, root)`` pair holds a user-level path while its current install
@@ -71,36 +69,38 @@ def skill() -> Path:
 def test_a_pair_holds_what_its_current_record_lists(
     tmp_path: Path, skill: Path
 ) -> None:
-    _install("cursor", tmp_path / "a", skill)
+    _install("grok_build", tmp_path / "a", skill)
     holders = holder_index().holders_of(skill)
-    assert [(h.harness, h.root) for h in holders] == [("cursor", str(tmp_path / "a"))]
+    assert [(h.harness, h.root) for h in holders] == [
+        ("grok_build", str(tmp_path / "a"))
+    ]
 
 
 def test_nobody_holds_an_unlisted_path(tmp_path: Path, skill: Path) -> None:
-    _install("cursor", tmp_path / "a", user_home() / "other")
+    _install("grok_build", tmp_path / "a", user_home() / "other")
     assert holder_index().holders_of(skill) == ()
     assert not holder_index().lists(skill)
 
 
 def test_two_roots_of_one_harness_are_two_holders(tmp_path: Path, skill: Path) -> None:
-    _install("cursor", tmp_path / "a", skill)
-    _install("cursor", tmp_path / "b", skill)
+    _install("grok_build", tmp_path / "a", skill)
+    _install("grok_build", tmp_path / "b", skill)
     assert len(holder_index().holders_of(skill)) == 2
 
 
 def test_exclude_leaves_out_only_the_asking_pair(tmp_path: Path, skill: Path) -> None:
-    _install("cursor", tmp_path / "a", skill)
-    _install("cursor", tmp_path / "b", skill)
+    _install("grok_build", tmp_path / "a", skill)
+    _install("grok_build", tmp_path / "b", skill)
     _install("zed", tmp_path / "a", skill)
-    held = holder_index(exclude=("cursor", tmp_path / "a")).holders_of(skill)
+    held = holder_index(exclude=("grok_build", tmp_path / "a")).holders_of(skill)
     assert sorted((h.harness, h.root) for h in held) == [
-        ("cursor", str(tmp_path / "b")),
+        ("grok_build", str(tmp_path / "b")),
         ("zed", str(tmp_path / "a")),
     ]
 
 
 def test_an_uninstall_ends_the_claim(tmp_path: Path, skill: Path) -> None:
-    record = _install("cursor", tmp_path / "a", skill)
+    record = _install("grok_build", tmp_path / "a", skill)
     _end("uninstall", record)
     assert holder_index().holders_of(skill) == ()
 
@@ -109,8 +109,8 @@ def test_a_rollback_drops_the_install_and_the_ones_after_it(
     tmp_path: Path, skill: Path
 ) -> None:
     other = user_home() / ".agents" / "skills" / "beta"
-    first = _install("cursor", tmp_path / "a", skill)
-    second = _install("cursor", tmp_path / "a", skill, other)
+    first = _install("grok_build", tmp_path / "a", skill)
+    second = _install("grok_build", tmp_path / "a", skill, other)
     assert holder_index().holders_of(other)
     _end("rollback", second)
     assert holder_index().holders_of(other) == ()
@@ -121,12 +121,12 @@ def test_a_rollback_drops_the_install_and_the_ones_after_it(
 
 def test_a_root_that_no_longer_exists_is_stale(tmp_path: Path, skill: Path) -> None:
     gone = tmp_path / "gone"
-    _install("cursor", gone, skill)
+    _install("grok_build", gone, skill)
     gone.rmdir()
     index = holder_index()
     assert index.holders_of(skill) == ()
     assert index.lists(skill)  # still evidence that Apothem wrote it
-    assert [(h.harness, h.root) for h in index.stale] == [("cursor", str(gone))]
+    assert [(h.harness, h.root) for h in index.stale] == [("grok_build", str(gone))]
 
 
 def test_dotdot_spellings_share_a_key(tmp_path: Path, skill: Path) -> None:
@@ -140,24 +140,24 @@ def test_dotdot_spellings_share_a_key(tmp_path: Path, skill: Path) -> None:
 
 @pytest.mark.skipif(os.name != "nt", reason="path case folds only on Windows")
 def test_case_variants_share_a_key_on_windows(tmp_path: Path, skill: Path) -> None:
-    _install("cursor", tmp_path / "a", str(skill).upper())
+    _install("grok_build", tmp_path / "a", str(skill).upper())
     assert holder_index().holders_of(skill)
 
 
 def test_holder_labels_name_the_harness_and_root(tmp_path: Path, skill: Path) -> None:
-    _install("cursor", tmp_path / "a", skill)
+    _install("grok_build", tmp_path / "a", skill)
     _install("github_copilot", tmp_path / "b", skill)
     result = retained_result(skill, holder_index().holders_of(skill))
     assert result.outcome == "unchanged"
     assert result.operation == "shared_retained"
-    assert f"cursor ({tmp_path / 'a'})" in result.message
+    assert f"grok-build ({tmp_path / 'a'})" in result.message
     assert f"github-copilot ({tmp_path / 'b'})" in result.message
 
 
 def _gate(root: Path) -> UserLevelGate:
     return UserLevelGate.build(
         HarnessRules(install=[_SKILLS], exclude=[], stale_sweep=[]),
-        harness_name="cursor",
+        harness_name="grok_build",
         root=root,
         harness_root=None,
         project_root=root,
@@ -167,7 +167,7 @@ def _gate(root: Path) -> UserLevelGate:
 def test_the_gate_keeps_a_target_another_install_holds(
     tmp_path: Path, skill: Path
 ) -> None:
-    mine = _install("cursor", tmp_path / "a", skill)
+    mine = _install("grok_build", tmp_path / "a", skill)
     _install("zed", tmp_path / "b", skill)
     removed: list[Path] = []
     results = _gate(tmp_path / "a").release(
@@ -180,7 +180,7 @@ def test_the_gate_keeps_a_target_another_install_holds(
 def test_the_gate_removes_the_target_of_the_last_holder(
     tmp_path: Path, skill: Path
 ) -> None:
-    mine = _install("cursor", tmp_path / "a", skill)
+    mine = _install("grok_build", tmp_path / "a", skill)
     removed: list[Path] = []
     _gate(tmp_path / "a").release(
         _SKILLS, mine, lambda target, allowed_root: removed.append(target)
@@ -193,7 +193,7 @@ def test_a_record_that_lacks_the_path_removes_nothing(
 ) -> None:
     # A record from before the folder was managed, or none at all, must never
     # let an uninstall delete an operator's same-named folder.
-    rules_only = _install("cursor", tmp_path / "a", tmp_path / "a" / ".cursor")
+    rules_only = _install("grok_build", tmp_path / "a", tmp_path / "a" / ".cursor")
     removed: list[Path] = []
     gate = _gate(tmp_path / "a")
     assert (
@@ -205,7 +205,7 @@ def test_a_record_that_lacks_the_path_removes_nothing(
 
 
 def test_an_unreadable_ledger_keeps_the_folder(tmp_path: Path, skill: Path) -> None:
-    mine = _install("cursor", tmp_path / "a", skill)
+    mine = _install("grok_build", tmp_path / "a", skill)
     path = install_ledger.ledger_path("zed")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("not json\n{}\n", encoding="utf-8")

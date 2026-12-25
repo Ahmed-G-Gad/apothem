@@ -1,12 +1,10 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Foundational Stanzas
 
 The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror, spelled out inline so this command honors them without relying on cross-reference alone. This command is read-only by mission; the stanzas adapt accordingly.
 
 ### Refusal & Escalation
 
-REFUSE any task whose scope exceeds this command's stated mission (a read-only health-check of an existing plan suite). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (canonical channel; three-segment option annotation; never free-form prose as primary input). REFUSE any request that would require a write — reach for `/plan-execute` or `/plan-review` instead. When a tracking file is malformed or missing required sections, surface the gap as a finding within the prose output rather than synthesizing or repairing it — repair belongs to the writeful commands.
+REFUSE any task whose scope exceeds this command's stated mission (a read-only health-check of an existing plan suite). Refusal is explicit: name what was refused, name the mission boundary the request crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (standard channel; three-segment option annotation; never free-form prose as primary input). REFUSE any request that would require a write — reach for `/plan-execute` or `/plan-review` instead. When a tracking file is malformed or missing required sections, surface the gap as a finding within the prose output rather than synthesizing or repairing it — repair belongs to the writeful commands.
 
 ### Output Surface
 
@@ -14,7 +12,7 @@ This command emits NO files — its output is prose written to the operator's te
 
 ### File-Authoring Contract
 
-Writes nothing. The injector at `scripts/inject-header.{sh,py}` is never invoked from this command's surface. The contract applies to any orchestrator that materializes this command's findings into files — that orchestrator gives the new file (audit report, dashboard markdown, status.json) the project's own header convention per `rules/host-discovery.md` and lands it at a non-plan-internal path under the host's documentation tree.
+Writes nothing. An orchestrator that materializes this command's findings into files gives the new file (audit report, dashboard markdown, status.json) the project's own license convention per `rules/host-discovery.md` and lands it at a non-plan-internal path under the host's documentation tree.
 
 ### Structured Inquiry on Ambiguity
 

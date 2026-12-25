@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Integration tests for shared data-surface materialization + cross-harness sharing.
 
 Memory, contexts, and learning materialize into ONE shared data home beneath the

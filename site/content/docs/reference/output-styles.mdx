@@ -1,32 +1,31 @@
 ---
 title: "Output styles"
-description: "Operator-tone profiles (Senior Architect, Concise Engineer, Forensic Auditor) activated per-session via /output-style command."
+description: "The five output styles Apothem ships for Claude Code, how to switch to one, and how to write your own."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Output-style profiles live under `src/apothem/output-styles/` and carry per-
-style operator-tone guidance. The host harness activates a
-style on a per-session basis via `/output-style <name>`.
+An output style sets how Claude Code presents its answers for a whole session.
+Switch with `/output-style <name>`; `/output-style` alone lists the names.
 
-## Canonical profiles
+| Style | Use it for | Source, under `src/apothem/output-styles/` |
+|---|---|---|
+| Baseline | The conventions the others build on | `baseline.md` |
+| Default Architect | Architecture work: analytical, with evidence for each claim | `default-architect.md` |
+| Code First | Engineering answers that lead with the code | `code-first.md` |
+| Direct Specialist | Peer-level prose, the direct answer first, punctuation that follows the venue | `direct-specialist.md` |
+| Forensic Auditor | Reviews and audits, finding by finding | `forensic-auditor.md` |
 
-| Profile | File | Tone |
-|---------|------|------|
-| Default | `src/apothem/output-styles/default.md` | Baseline tone every other style supplements |
-| Default architect | `src/apothem/output-styles/default-architect.md` | Senior Software Architect tone |
-| Concise engineer | `src/apothem/output-styles/concise-engineer.md` | Short-form engineering tone |
-| Forensic auditor | `src/apothem/output-styles/forensic-auditor.md` | Finding-by-finding audit tone |
+Only Claude Code gets these styles. Both the plugin manager install and
+`apothem install --harness claude-code` deliver them inside the Apothem plugin.
+None shares a name with a style Claude Code ships itself: for its own defaults or
+its short answers, pick its built-in Default or Concise.
+`apothem install` writes nothing to `~/.claude/output-styles/`; it removes the
+style files there that its install record shows Apothem wrote, and keeps any you
+changed.
 
-## Where the styles are installed
+## Write a style
 
-`apothem install --harness claude-code` copies the styles to
-`~/.claude/output-styles/`. The Claude Code plugin ships the same files in its
-`output-styles/` folder, which Claude Code scans for plugin output styles
-([plugins reference](https://code.claude.com/docs/en/plugins-reference)), so
-the styles are selectable with the plugin installed alone. No other harness
-has an output-style surface, so no other install ships them.
-
-## Frontmatter contract
+Save `<name>.md` in `~/.claude/output-styles/` for yourself, or in
+`src/apothem/output-styles/` to add one to Apothem:
 
 ```yaml
 ---
@@ -36,17 +35,9 @@ keep-coding-instructions: true
 ---
 ```
 
-`name` and `description` are required. Every shipped style also sets
-`keep-coding-instructions: true`. Claude Code leaves its built-in software
-engineering instructions (how to scope changes, write comments, and verify
-work) out of any custom output style unless this key is `true`; its default is
-`false`. The Apothem styles change how work is presented, not how it is done,
-so they keep those instructions. See the
-[Claude Code output styles reference](https://code.claude.com/docs/en/output-styles).
-
-## Authoring a new profile
-
-Create a new `<name>.md` file under `src/apothem/output-styles/` with the
-canonical frontmatter, including `keep-coding-instructions: true` unless the
-style is not meant for engineering work, declare the tone in the body, and
-ratify by invoking `/output-style <name>` at the start of your next session.
+Apothem requires `name` and `description`. `keep-coding-instructions` defaults to
+`false`, and Claude Code then drops its built-in software engineering
+instructions: how to scope changes, write comments and verify work. Every shipped
+style sets it to `true`; leave it out only for a style that is not for
+engineering. Restart Claude Code after you add or edit a style file. See the
+[Claude Code output styles page](https://code.claude.com/docs/en/output-styles).

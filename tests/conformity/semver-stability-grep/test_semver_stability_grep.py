@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral pass+fail coverage for the semver-stability matcher.
 
 The matcher's public-surface comparison (``compare_surfaces`` over the

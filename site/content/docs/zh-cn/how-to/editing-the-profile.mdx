@@ -1,102 +1,55 @@
 ---
-title: "编辑配置文件"
-description: "更改共享配置档案并为每个已安装的工具重新物化。"
+title: "编辑配置档案"
+description: "修改共享配置档案，并重新物化每个已安装的工具。"
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-目标：更改共享配置档案中的某个值，并将其推送到你已安装的每个工具。
+修改共享配置档案 `~/.config/apothem/profile.yaml`，然后把它应用到你已安装的工具。如果你还没有该文件，`apothem profile init` 会创建它。如果 `apothem` 不在你的 `PATH` 上，使用
+`~/.local/bin/apothem` 或 `npx @ahmed-g-gad/apothem`。
 
-## 前置条件
+## 修改一个值
 
-- `apothem` CLI 在你的 `PATH` 上（或 shim 的完整路径，默认为
-  `~/.local/bin/apothem`，或安装器打印出的命令，或使用
-  `npx @ahmed-g-gad/apothem`）。
-- 位于 `~/.config/apothem/profile.yaml` 的配置文件。若缺失，可用
-  `apothem profile init` 创建一份。
+在编辑器中打开文件，或设置单个键：
 
-## 配置文件结构
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-配置文件是单个 YAML 文档。其顶层键为：
+`profile set` 把值存为文本，以下情况除外：`true` 和 `false`；写成 `[..]` 和 `{..}` 的列表和映射；以及在该键接受时的数字和 `null`。它先校验结果，修改无效时不改动文件。
 
-- `identity`（必填）—— `name`，加上可选的 `role`、`email`、`website`、
-  `github`。
-- `preferences` —— `language`、`style`（`concise` / `verbose` / `balanced`）、
-  `formatter`、`test_framework`。
-- `rules` —— 与有能力的工具共享的额外规则字符串列表。
-- `seriousness` —— `EXPLORING`、`PERSONAL_USE`、`SHARED`、
-  `PUBLIC_LAUNCH` 之一。
-- `enforcement` —— 选择性启用的开关（`sprints`、`agent_teams`、`multitasking`、
-  `continuous_execution`、`learning_loop`），每个标志默认关闭。
-- `harnesses` —— 以工具 id 为键的各工具覆盖项。
-- `exclude_harnesses` —— 被批量命令（`--harness all`）跳过的工具 id。
-- `mcp_servers` —— 以服务器名称为键的 MCP 服务器定义。
-- `agent_mcp_servers` —— 按辅助器名称列出该辅助器可以调用的 MCP 服务器
-  （参见[让辅助器访问 MCP 服务器](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)）。
-  默认为空，因此没有任何辅助器能触及 MCP 工具。
-- `workspace` —— Apothem 存放其共享工作目录的位置
-  （`directory_name`、`scope`）。
-- `schema_version` —— 可选的配置档案 schema 版本；不含该字段的配置档案按
-  版本 1 读取。
-
-每个字段都列在[配置档案字段](/docs/reference/profile-fields)中。
-
-## 步骤
-
-1. 检查当前配置文件：
-
-   ```bash
-   apothem profile show
-   ```
-
-2. 编辑它。在系统编辑器中打开：
-
-   ```bash
-   apothem profile edit
-   ```
-
-   或从命令行设置单个点分键。该值按字面存储（`true`/`false` 以及显式的
-   `[..]`/`{..}` 输入除外，这些会被解析），并在写入前根据模式进行验证 —— 无效的设置会被
-   拒绝，磁盘上的配置文件保持不变：
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. 重新物化各工具，使更改到达它们的原生配置。对于用户作用域的工具：
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   对于项目作用域的工具，传入项目根目录；用 `all` 刷新每个已安装的工具：
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## 验证
+## 应用修改
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` 会反映你的编辑。
+`profile show` 打印包含你修改的配置档案，或其中的错误。用 `apothem verify --harness <name>`
+检查单个工具，或用 `apothem doctor` 检查你安装的全部工具（添加 `--project PATH` 可包含项目级工具）。`apothem verify --harness all` 对每个未安装且未列入 `exclude_harnesses` 的工具报告失败，并且需要 `--project`。
 
-`apothem verify --harness all` 会检查每个已注册的工具，但不包括共享配置档案中 `exclude_harnesses` 列出的工具，因此除非其余工具全部已安装，否则它会以非零状态退出。项目作用域的工具还需要 `--project PATH`；若未提供，批量检查会以 `project.required` 错误停止。若只检查你更新过的工具，请使用同一命令并指定该工具的名称：
+## 可以设置什么
 
-```bash
-apothem verify --harness <name>
-```
+只有 `identity` 是必填的。
 
-若要获得容忍未安装工具的整机视图，请运行 `apothem doctor`。
+| 键 | 内容 |
+| --- | --- |
+| `identity` | `name`，以及可选的 `role`、`email`、`website` 和 `github`；你省略的内容不会写入 |
+| `preferences` | `language`（不设置就没有）、`style`（`concise`、`verbose` 或 `balanced`）、`formatter`、`test_framework` |
+| `rules` | 你自己的规则，每条一个字符串，应用到每个能接收规则的工具 |
+| `seriousness` | `EXPLORING`、`PERSONAL_USE`（默认）、`SHARED` 或 `PUBLIC_LAUNCH`（见[严格级别](/docs/concepts/seriousness-tiers)） |
+| `enforcement` | 默认关闭、需要你开启的行为：`sprints`、`agent_teams`、`multitasking`、`continuous_execution`、`learning_loop` |
+| `orchestration` | 工作如何交给子代理、由哪个模型运行，以及上下文和用量限制。`orchestrator` 和 `blender` 默认开启。 |
+| `mcp_servers` | MCP 服务器，按名称 |
+| `agent_mcp_servers` | 每个子代理可以调用哪些 MCP 服务器；默认一个都没有（见[授予子代理访问权限](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)） |
+| `harnesses` | 针对单个工具的覆盖设置，按工具名称 |
+| `exclude_harnesses` | `--harness all` 跳过的工具 |
+| `install` | 找不到工具时怎么做：`include_absent: true` 仍然安装，`assume_present` 列出要视为已找到的工具（见[工具检测](/docs/cli-reference/install#tool-detection)） |
+| `workspace` | 记忆、上下文和经验记录文件夹放在哪里：`directory_name`、`scope` |
+| `schema_version` | 配置档案格式版本；不写时为 `1` |
 
-## 相关
-
-- [添加工具](/docs/how-to/adding-a-harness)，以在重新物化之前将一个新工具
-  纳入配置文件的管理。
-- [更新](/docs/install/updating) 涵盖在重新物化步骤的同时升级引擎。
+单项任务的限制和数量有各自的区块，例如 `review`、`eval` 和 `research`。[配置档案字段](/docs/reference/profile-fields)列出每个键及其取值和默认值。

@@ -1,71 +1,41 @@
 ---
-title: "Receita de reconstrução de recursos"
-description: "Regenere todos os recursos de marca em formato raster a partir das fontes SVG mestras com resvg e Pillow."
+title: "Receita de recriação dos assets"
+description: "Recrie todos os logotipos, ícones, favicons e imagens para redes sociais a partir dos arquivos SVG, com um único script."
 machineTranslated: true
-sourceHash: "5fbb8f47ac02d1c1"
+sourceHash: "a8618d710af1c1ff"
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-A receita de reconstrução de recursos regenera cada recurso raster a partir dos
-SVGs mestres. Ela é o caminho de atualização autoritativo para as iterações de
-marca.
-
-## Quando executar
-
-Execute a receita de reconstrução quando:
-
-- Um SVG mestre (`assets/src/logo.svg`, `assets/src/logo-dark.svg`, `assets/src/logo-animated.svg` ou `assets/src/logo-animated-light.svg`) mudar.
-- O mestre do favicon compacto (`assets/favicon.svg`) mudar.
-- Um mestre de cartão social (`assets/src/og-banner.svg` ou `assets/src/twitter-card.svg`) mudar.
-- Um novo tamanho raster for necessário.
-- Você quiser verificar se os recursos confirmados ainda correspondem à fonte SVG.
-
-## Script
-
-| Script | Plataforma | Caminho |
-| --- | --- | --- |
-| `rebuild-assets-resvg.py` | Qualquer host com Python + resvg | `scripts/dev/rebuild-assets-resvg.py` |
-
-## Requisitos
-
-O gerador rasteriza cada SVG com [resvg](https://github.com/linebender/resvg)
-e compõe os conjuntos raster com [Pillow](https://python-pillow.org/):
-
-- **Pillow:** `pip install pillow`.
-- **resvg:** baixe o binário de release para a sua plataforma nas
-  [releases do resvg](https://github.com/linebender/resvg/releases) —
-  `resvg-win64.zip` no Windows, `resvg-linux-x86_64.tar.gz` no Linux ou
-  `resvg-macos.zip` no macOS — extraia-o para o seu `PATH` ou aponte o script
-  para ele com `--resvg <path>`.
-
-## Uso
-
-Regenere cada recurso raster:
 
 ```bash
 python scripts/dev/rebuild-assets-resvg.py
 ```
 
-Passe `--check-only` para verificar se a cadeia de ferramentas está disponível
-sem regenerar nenhum recurso:
+Execute-o a partir da raiz do repositório depois de mudar um SVG em `assets/src/` ou em
+`assets/favicon.svg`. Para conferir se as imagens no repositório ainda correspondem aos SVGs, execute-o e
+observe o `git status`.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --check-only
-```
+## O que você precisa
 
-Se o resvg não estiver no seu `PATH`, aponte o script para o binário:
+- [Pillow](https://python-pillow.org/): `pip install pillow`.
+- [resvg](https://github.com/linebender/resvg/releases): baixe
+  `resvg-win64.zip` (Windows), `resvg-linux-x86_64.tar.gz` (Linux) ou
+  `resvg-macos.zip` (macOS) e extraia em uma pasta que esteja no seu `PATH`.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --resvg /path/to/resvg
-```
+| Opção | Efeito |
+| --- | --- |
+| `--check-only` | Confere se as ferramentas estão disponíveis e não grava nada |
+| `--resvg <path>` | Usa este resvg, quando ele não está no seu `PATH` |
 
-## Verificação
+## O que ele grava
 
-Uma execução bem-sucedida regenera os rasters da marca nas versões clara e escura,
-o conjunto de favicon PNG/ICO (o ICO incorpora camadas de 16, 32 e 48 px), os
-ícones Apple touch, o ícone da extensão do VS Code
-(`vscode-extension/icon.png`), as imagens OG/Twitter, e
-espelha o subconjunto servido na web —incluindo as fontes do logo principal que o
-site referencia— em `site/public/`. Após a geração, execute a compilação do site e
-inspecione a página inicial, o favicon da aba do navegador e os PNGs dos cartões
-sociais antes de publicar.
+- Os PNGs do logotipo nas versões clara e escura e cópias dos SVGs do logotipo.
+- Os PNGs do favicon e `favicon.ico` com versões de 16, 32 e 48 px.
+- Os ícones Apple touch, de aplicativo web, da extensão de editor e do plugin.
+- Os cartões Open Graph e do Twitter. Cada PNG registra o hash do SVG a partir do qual foi
+  gerado, e um teste falha quando os dois deixam de corresponder ou quando o número de ferramentas no cartão está errado.
+- Cópias dos arquivos que o site serve, em `site/public/`.
+
+Para um novo tamanho, primeiro adicione-o ao script. Antes de publicar, gere o site e confira
+a página inicial, o favicon em uma aba do navegador e os cartões para redes sociais.
+
+As marcas com nome, `github-avatar.svg` e `social-preview.svg` não têm fonte em
+`assets/src/`: edite-os em `assets/` e depois execute o script para que o site receba as cópias.

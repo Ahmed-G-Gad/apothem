@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * The staleness marker on a translated docs page whose English source changed
  * after the translation was made (see `lib/translation-status.ts`). It is a

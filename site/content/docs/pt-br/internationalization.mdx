@@ -1,186 +1,110 @@
 ---
 title: "Internacionalização (i18n)"
-description: "Como o site de documentação do Apothem declara sua coorte de localidades, emite links de idioma alternativo hreflang e renderiza da direita para a esquerda em doze idiomas."
+description: "Os doze idiomas deste site, como adicionar ou renovar uma página traduzida e como os links funcionam nele."
 machineTranslated: true
-sourceHash: "eb1fc830d88563ac"
+sourceHash: "cac0d63c79c2ddab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Esta página documenta como o site de documentação do Apothem lida com vários
-idiomas: a coorte de localidades que ele declara, o mecanismo `hreflang` que ele
-emite, sua renderização da direita para a esquerda e como as páginas de cada
-idioma são conectadas ao roteamento.
+Este site está em doze idiomas. O inglês é a fonte e é servido sem prefixo;
+cada um dos outros idiomas tem o seu. Uma página que um idioma não tem é exibida
+em inglês. Se você quiser traduzir, comece por
+[`TRANSLATING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/TRANSLATING.md).
 
-## Resumo das decisões
+| Idioma | Caminho | Código `hreflang` |
+| --- | --- | --- |
+| Inglês | `/` | `en` |
+| Árabe (da direita para a esquerda) | `/ar/` | `ar` |
+| Chinês simplificado | `/zh-cn/` | `zh-CN` |
+| Francês | `/fr/` | `fr` |
+| Alemão | `/de/` | `de` |
+| Híndi | `/hi/` | `hi` |
+| Indonésio | `/id/` | `id` |
+| Japonês | `/ja/` | `ja` |
+| Coreano | `/ko/` | `ko` |
+| Português do Brasil | `/pt-br/` | `pt-BR` |
+| Russo | `/ru/` | `ru` |
+| Espanhol | `/es/` | `es` |
 
-- **Plataforma: Next.js App Router + Fumadocs.** O site é compilado a partir de
-  `site/`. A coorte de localidades é declarada em `site/lib/i18n.ts`, e o
-  mecanismo de links de idioma alternativo fica em `site/lib/hreflang.ts`.
-- **Coorte de localidades: doze idiomas.** A coorte Modern Dev de doze
-  localidades é a fonte da verdade canônica, com o inglês como localidade de
-  origem e cada um dos onze alvos semeado por máquina a partir do conjunto de
-  páginas em inglês; a revisão humana por localidade está em andamento, e
-  `fallbackLanguage: 'en'` cobre qualquer página que uma localidade ainda não
-  tenha redigido.
-- **Roteamento por localidade: habilitado em toda a coorte.** Cada localidade
-  está conectada ao roteamento e acessível em seu próprio prefixo de URL
-  (`/es/`, `/zh-cn/`, …); o inglês é servido na raiz do site.
-- **Mecanismo `hreflang`: ativo.** Cada página emite um conjunto de
-  `<link rel="alternate">` que cobre cada localidade mais um fallback
-  `x-default`, de modo que os mecanismos de busca vejam o cluster completo de
-  idiomas alternativos. Os links são resolvidos arquivo a arquivo a partir do
-  sistema de arquivos, então uma página é anunciada em uma localidade somente
-  quando essa localidade a tem.
-- **Renderização da direita para a esquerda: ativa.** As folhas de estilo
-  compartilhadas usam propriedades CSS lógicas em todo lugar, então as páginas
-  em árabe são renderizadas corretamente sob `dir="rtl"`.
-- **Revisão da tradução: rastreada por página.** As páginas de localidade
-  semeadas por máquina são servidas e carregam `machineTranslated: true` em seu
-  frontmatter até que uma pessoa as revise; a marcação é um metadado de
-  acompanhamento da revisão e a página não a exibe. O inglês é o fallback para
-  qualquer página que falte a uma localidade. Ter 80% das páginas de uma
-  localidade revisadas é uma meta de revisão, não um bloqueio à publicação.
-- **Atualidade da tradução: rastreada por página.** Cada página de localidade
-  registra o texto em inglês a partir do qual foi traduzida. Quando a página em
-  inglês muda depois, a página traduzida mostra uma nota de uma linha com um
-  link para a página em inglês, que permanece autoritativa.
+## Adicione ou renove uma página traduzida
 
-## A coorte de localidades
+1. Grave-a em `site/content/docs/<language>/<path>.mdx`, em que `<language>` é a pasta
+   da coluna Caminho e `<path>` é o mesmo da página em inglês. Mantenha os mesmos
+   títulos, links e código.
+2. A partir de `site/`, registre o texto em inglês que você traduziu. Isso grava
+   `sourceHash` no cabeçalho da página:
 
-A coorte Modern Dev declara doze localidades. O inglês é servido na raiz do
-site; cada um dos onze alvos é semeado por máquina a partir do conjunto de
-páginas em inglês, em seu próprio prefixo de URL, com `fallbackLanguage: 'en'`
-cobrindo qualquer página ainda não redigida.
+   ```bash
+   node scripts/translation-sources.mjs --stamp <language>/<path>.mdx
+   ```
 
-| Código | Caminho | Idioma | Direção |
-|------|------|----------|-----------|
-| `en` | `/` | Inglês | LTR |
-| `zh-CN` | `/zh-cn/` | Chinês simplificado | LTR |
-| `es` | `/es/` | Espanhol | LTR |
-| `pt-BR` | `/pt-br/` | Português brasileiro | LTR |
-| `fr` | `/fr/` | Francês | LTR |
-| `de` | `/de/` | Alemão | LTR |
-| `ja` | `/ja/` | Japonês | LTR |
-| `ko` | `/ko/` | Coreano | LTR |
-| `ru` | `/ru/` | Russo | LTR |
-| `id` | `/id/` | Indonésio | LTR |
-| `ar` | `/ar/` | Árabe | RTL |
-| `hi` | `/hi/` | Híndi | LTR |
+3. A partir da raiz do repositório, execute `python scripts/dev/check_site_anchor_links.py`.
 
-A coorte é a única fonte da verdade; alterações nela passam por uma decisão
-deliberada, nunca por uma edição silenciosa.
+A próxima compilação adiciona a página e o link `hreflang` dela. Uma página que
+ninguém revisou tem `machineTranslated: true` no cabeçalho, o que o site não exibe.
 
-## Como o `hreflang` funciona
-
-`site/lib/hreflang.ts` constrói o mapa `alternates.languages` que o Next.js
-renderiza no `<head>` de cada página. Sua construção respeita uma regra: o link
-de idioma alternativo de uma localidade é emitido **somente** quando essa
-localidade redigiu essa página, o que é resolvido arquivo a arquivo a partir do
-sistema de arquivos (`site/lib/translated-pages.ts`). Uma página totalmente
-traduzida, portanto, emite o cluster completo:
-
-```html
-<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/..." />
-<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/..." />
-<link rel="alternate" hreflang="ar" href="https://apothem.ahmedgad.com/ar/..." dir="rtl" />
-<!-- … one per cohort locale … -->
-<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/..." />
-```
-
-O link `canonical` da página é sempre sua própria URL — ele nunca aponta para
-outra localidade.
-
-## Renderização da direita para a esquerda
-
-O árabe é a localidade da direita para a esquerda da coorte, e o site o
-renderiza corretamente:
-
-- **Somente propriedades CSS lógicas.** As folhas de estilo e os componentes
-  compartilhados usam propriedades lógicas (`margin-inline-start`,
-  `padding-inline-end`, `text-align: start`, `inset-inline-start`) em vez de
-  físicas (`margin-left`, `text-align: left`). As propriedades lógicas se
-  invertem automaticamente sob `dir="rtl"`, então a mesma folha de estilo
-  atende corretamente às duas direções.
-- **Atributo de direção.** As páginas em árabe definem `dir="rtl"` no elemento
-  `<html>` junto com `lang="ar"`.
-- **Conteúdo bidirecional.** Strings de direção mista — por exemplo, um comando
-  em inglês dentro de um parágrafo em árabe — são envolvidas em `<bdi>` para que
-  o trecho incorporado da esquerda para a direita seja renderizado corretamente
-  dentro do fluxo da direita para a esquerda.
-
-## Adicionar ou atualizar uma localidade
-
-A coorte e o roteamento são conduzidos por `site/lib/i18n.ts`:
-
-1. Redija a página em `content/docs/<locale>/` espelhando a fonte em inglês.
-2. Registre o texto em inglês que ela traduz: a partir de `site/`, execute
-   `node scripts/translation-sources.mjs --stamp <locale>/<path>.mdx`, que grava
-   o hash da página em inglês no frontmatter `sourceHash` da página da
-   localidade.
-3. Confirme que a localidade está listada em `ROUTED_LOCALES` (todas as doze
-   localidades da coorte são roteadas hoje).
-4. Seu link `hreflang` e suas rotas são resolvidos automaticamente a partir do
-   sistema de arquivos.
+Um idioma novo também precisa de uma entrada em `COHORT_LOCALES`, `ROUTED_LOCALES` e
+`SIDEBAR_TOGGLE_HINT`, todos em `site/lib/i18n.ts`.
 
 ## Traduções desatualizadas
 
-O `sourceHash` de uma página de localidade é o hash da página em inglês a partir
-da qual ela foi traduzida, cobrindo o frontmatter e a prosa em inglês, mas não
-as tabelas geradas que o gerador de referência reescreve em todos os idiomas de
-uma vez. No momento do build, o site calcula o hash da página em inglês atual;
-quando os dois diferem, a página traduzida mostra uma nota de que a página em
-inglês mudou desde que a tradução foi feita, com um link para ela. Execute
-`node scripts/translation-sources.mjs` a partir de `site/` para listar as
-páginas desatualizadas por localidade e, em seguida, atualize cada tradução e
-aplique o carimbo como no passo 2 acima. Uma página que uma localidade não
-traduziu de forma alguma é servida a partir da fonte em inglês, marcada como
-texto em inglês.
+Quando a página em inglês muda depois que você a registra, a página traduzida exibe
+uma nota de uma linha com um link para a página em inglês, que é a correta. Tabelas
+gravadas por um script não contam como mudança. Para listar as páginas desatualizadas
+de cada idioma, execute `node scripts/translation-sources.mjs` a partir de `site/`,
+depois atualize cada página e repita o passo 2. Uma página desatualizada nunca faz a
+compilação falhar.
 
-O inglês continua sendo a fonte da verdade; cada página de localidade espelha
-literalmente a estrutura, os links e os exemplos de código de sua contraparte em
-inglês. A única exceção é um link para uma seção da mesma página; veja
-[Links em páginas traduzidas](#links-em-páginas-traduzidas).
+## Links nas páginas traduzidas
 
-## Links em páginas traduzidas
+Escreva o link para outra página da documentação do mesmo modo em todos os idiomas:
+`/docs/<page>` ou `/docs/<page>#<section-id>`. Em uma página traduzida, o site o
+aponta para a cópia daquele idioma, ou para a página em inglês quando não há cópia.
 
-Um link para outra página da documentação é escrito uma vez e é o mesmo em todos os
-idiomas: `/docs/<page>` ou `/docs/<page>#<section-id>`. Em uma página traduzida, o site
-o transforma em um link para a cópia traduzida dessa página quando o idioma tem uma,
-de modo que o leitor que o segue permanece no seu idioma. Um link para uma página que o
-idioma não traduziu abre a página em inglês.
+O id de uma seção vem do texto do título da própria página, então uma página
+traduzida tem ids traduzidos:
 
-O id de uma seção é gerado a partir do texto do título da sua própria página, então uma
-página traduzida tem ids traduzidos. Daí decorrem duas regras:
+- Para uma seção de **outra** página, use o id **em inglês**. O site encontra o título
+  traduzido na mesma posição, então as duas páginas precisam dos mesmos títulos nos
+  mesmos níveis. Caso contrário, o link abre a página em inglês naquela seção.
+- Para uma seção da **mesma** página, use o id do título traduzido.
 
-- Um link para uma seção de **outra** página leva o id em **inglês**, copiado da
-  página em inglês. O site o associa ao título traduzido na mesma posição, então as
-  duas páginas precisam dos mesmos títulos nos mesmos níveis. Quando não têm, o link
-  abre a página em inglês nessa seção.
-- Um link para uma seção da **mesma** página leva o id que o título traduzido tem
-  nessa página, porque o site não o altera.
+`check_site_anchor_links.py` lê os fontes das páginas, e a suíte de testes também o
+executa. Ele falha quando:
 
-`python scripts/dev/check_site_anchor_links.py` verifica as duas regras em todas as
-páginas sem gerar o build do site, e a suíte de testes o executa a cada alteração no
-site. Ele falha quando:
+- um link indica uma seção que a página aberta por ele não tem;
+- uma tradução que está em dia tem títulos diferentes dos da página em inglês;
+- um elemento como `<a href="/docs/…">` ou `<Card href="/docs/…">` contém um link da
+  documentação; só os links Markdown são apontados para a página traduzida;
+- um link está escrito como `/<language>/docs/<page>` e esse idioma não tem essa
+  página;
+- um título está vazio, ou é sublinhado com `===` ou `---` em vez de começar com `#`.
 
-- um link com uma `#section` nomeia um título que a página que ele abre não tem;
-- uma tradução que registra o texto atual em inglês tem títulos diferentes dos da
-  página em inglês, o que quebraria a associação;
-- um elemento explícito como `<a href="/docs/…">` ou `<Card href="/docs/…">`
-  carrega um link da documentação, porque apenas os links Markdown são apontados para a
-  página traduzida;
-- um link é escrito à mão como `/<language>/docs/<page>` para uma página que esse idioma
-  não traduziu, o que é uma duplicata em inglês;
-- um título é um título setext (sublinhado com `===` ou `---`) ou está vazio,
-  porque a verificação não consegue situá-lo entre os títulos da página.
+Renomear um título muda o id dele e quebra os links para ele em todos os idiomas.
+Atualize-os ou mantenha o id antigo: `## New heading [#old-id]`. Use a mesma forma
+quando a verificação não conseguir determinar o id de um título.
 
-Um título cujo texto a verificação não consegue transformar exatamente em um id recebe um
-id explícito: `## Heading [#custom-id]`. Renomear um título altera o seu id, então um
-link para ele em qualquer página, incluindo as traduções, passa a falhar na verificação:
-atualize os links ou mantenha o id antigo no título renomeado com `[#old-id]`.
+O job `docs-build` também executa `python scripts/dev/check_built_docs_links.py site/dist`
+no site pronto. Ele falha quando um link abre a página em inglês embora o idioma tenha
+uma cópia que o site poderia ter usado, ou indica uma seção que a página compilada não
+tem.
 
-O site escolhe a página de destino de um link durante o build, então o job `docs-build`
-também executa `python scripts/dev/check_built_docs_links.py site/dist` no site
-finalizado. Ele falha quando um link em uma página traduzida ainda abre a página em
-inglês, embora o seu idioma tenha uma cópia que o site poderia ter usado, e quando um
-link de seção nomeia um id que a página gerada que ele abre não tem.
+## Mecanismos de busca
+
+Cada página lista as próprias traduções, somente as que existem, mais um link
+`x-default` para a página em inglês:
+
+```html
+<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/docs/..." />
+<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/docs/..." />
+<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/docs/..." />
+```
+
+O link `canonical` de uma página é sempre o endereço dela mesma, nunca o de outro
+idioma. Os dois vêm de `site/lib/hreflang.ts`.
+
+## Páginas da direita para a esquerda
+
+As páginas em árabe têm `<html lang="ar" dir="rtl">`. Para o layout funcionar nas duas
+direções, estilize com propriedades lógicas (`margin-inline-start`, `padding-inline-end`,
+`inset-inline-start`, `text-align: start`), não com esquerda e direita. Dentro de texto
+em árabe, envolva um nome ou comando em inglês em `<bdi>`.

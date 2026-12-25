@@ -1,68 +1,34 @@
 ---
-title: "アセット再構築レシピ"
-description: "resvg と Pillow を使い、マスター SVG ソースからすべてのラスター・ブランドアセットを再生成します。"
+title: "アセットの再生成手順"
+description: "1 つのスクリプトで、SVG ファイルからすべてのロゴ、アイコン、ファビコン、ソーシャル画像を再生成します。"
 machineTranslated: true
-sourceHash: "5fbb8f47ac02d1c1"
+sourceHash: "a8618d710af1c1ff"
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-アセット再構築レシピは、マスター SVG からすべてのラスターアセットを再生成します。
-これはブランド反復における権威ある更新パスです。
-
-## 実行するタイミング
-
-次のときに再構築レシピを実行します：
-
-- マスター SVG（`assets/src/logo.svg`、`assets/src/logo-dark.svg`、`assets/src/logo-animated.svg` または `assets/src/logo-animated-light.svg`）のいずれかが変更されたとき。
-- コンパクトな favicon マスター（`assets/favicon.svg`）が変更されたとき。
-- ソーシャルカードのマスター（`assets/src/og-banner.svg` または `assets/src/twitter-card.svg`）が変更されたとき。
-- 新しいラスターサイズが必要なとき。
-- コミット済みのアセットが SVG ソースと一致しているか検証したいとき。
-
-## スクリプト
-
-| スクリプト | プラットフォーム | パス |
-| --- | --- | --- |
-| `rebuild-assets-resvg.py` | Python + resvg を備えた任意のホスト | `scripts/dev/rebuild-assets-resvg.py` |
-
-## 要件
-
-ジェネレーターは各 SVG を [resvg](https://github.com/linebender/resvg)
-でラスタライズし、ラスターセットを [Pillow](https://python-pillow.org/) で構成します：
-
-- **Pillow：** `pip install pillow`。
-- **resvg：** お使いのプラットフォーム向けのリリースバイナリを
-  [resvg releases](https://github.com/linebender/resvg/releases) からダウンロードします——
-  Windows では `resvg-win64.zip`、Linux では `resvg-linux-x86_64.tar.gz`、macOS では
-  `resvg-macos.zip`——これを `PATH` に展開するか、`--resvg <path>` でスクリプトに
-  その場所を指定します。
-
-## 使い方
-
-すべてのラスターアセットを再生成します：
 
 ```bash
 python scripts/dev/rebuild-assets-resvg.py
 ```
 
-アセットを再生成せずにツールチェーンが利用可能かどうかを検証するには、
-`--check-only` を渡します：
+`assets/src/` 内の SVG か `assets/favicon.svg` を変更したら、リポジトリのルートから実行してください。コミット済みの画像が SVG と一致しているかを確認するには、スクリプトを実行して `git status` を見ます。
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --check-only
-```
+## 必要なもの
 
-resvg が `PATH` にない場合は、スクリプトにバイナリの場所を指定します：
+- [Pillow](https://python-pillow.org/): `pip install pillow`。
+- [resvg](https://github.com/linebender/resvg/releases): `resvg-win64.zip`（Windows）、`resvg-linux-x86_64.tar.gz`（Linux）、`resvg-macos.zip`（macOS）のいずれかをダウンロードし、`PATH` にあるフォルダーに展開します。
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --resvg /path/to/resvg
-```
+| オプション | 効果 |
+| --- | --- |
+| `--check-only` | ツールがそろっているかを確認し、何も書き込みません |
+| `--resvg <path>` | resvg が `PATH` にない場合に、指定した resvg を使います |
 
-## 検証
+## 書き込まれるもの
 
-成功した実行は、ライトとダークのマークラスター、favicon PNG/ICO
-セット（ICO は 16、32、48 px のレイヤーを埋め込みます）、Apple touch アイコン、VS Code
-拡張機能のアイコン（`vscode-extension/icon.png`）、OG/Twitter 画像を再生成し、ウェブで配信される
-サブセット——サイトが参照するヒーローロゴのソースを含む——を `site/public/`
-にミラーリングします。生成後はサイトビルドを実行し、公開前にホームページ、
-ブラウザタブの favicon、ソーシャルカードの PNG を確認してください。
+- ライトとダークのロゴ PNG と、ロゴ SVG のコピー。
+- ファビコンの PNG と、16、32、48 px の各版を含む `favicon.ico`。
+- Apple タッチ、Web アプリ、エディター拡張機能、プラグインの各アイコン。
+- Open Graph と Twitter のカード。各 PNG には、レンダリング元の SVG のハッシュを記録します。両者が一致しなくなった場合や、カードに書かれたツールの数が誤っている場合は、テストが失敗します。
+- サイトが配信するファイルのコピー（`site/public/`）。
+
+新しいサイズを追加する場合は、先にスクリプトに追加してください。公開する前にサイトをビルドし、ホームページ、ブラウザーのタブのファビコン、ソーシャルカードを確認してください。
+
+ワードマーク、`github-avatar.svg`、`social-preview.svg` は `assets/src/` に元ファイルがありません。`assets/` で直接編集してから、サイトにコピーが反映されるようにスクリプトを実行してください。

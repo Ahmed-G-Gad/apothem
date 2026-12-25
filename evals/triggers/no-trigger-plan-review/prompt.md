@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Review this Python function for bugs: def avg(xs): return sum(xs) / len(xs)

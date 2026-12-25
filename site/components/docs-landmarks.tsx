@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// The Fumadocs docs layout and page, with the landmarks a screen reader needs.
 
 import type { ComponentProps } from 'react';
 import { DocsLayout, type DocsLayoutProps } from 'fumadocs-ui/layouts/docs';
@@ -35,6 +35,7 @@ import { DisclosureFolder } from '@/components/sidebar-folder';
  * shells pass only serializable props.
  */
 
+/** The page body as the `<main>` landmark the skip link jumps to. */
 function MainContainer({ className, ...props }: ComponentProps<'article'>) {
   const { full } = useDocsPage();
   return (

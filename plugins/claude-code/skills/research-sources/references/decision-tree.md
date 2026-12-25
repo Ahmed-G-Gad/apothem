@@ -1,14 +1,11 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-10-26 %%
-%% provenance: src/apothem/commands/research-sources.md §Workflow — Five Phases %%
-%% cross-reference: skills/research-suite/SKILL.md §Thirteen-Stage Research Lifecycle %%
+%% cross-reference: skills/research-suite/references/lifecycle.md %%
 flowchart TD
-    Start[/research-sources invoked] --> Gate{/research-theory grounding + ratified spec present?}
+    Start[/research-sources invoked] --> Gate{/research-theory grounding + approved spec present?}
     Gate -->|no AND no --override| Blocked[Emit 'Blocked: run /research-theory first.' · halt]
     Gate -->|no AND --override| Audit[Write Gate-Override audit row · proceed un-spec-screened]
     Gate -->|yes| P1[Phase 1 · ingest spec · decompose into orthogonal sub-queries]
@@ -27,8 +24,8 @@ flowchart TD
     Phantom -->|no| P5
     Drop --> P5[Phase 5 · compose source-ledger.md · run fifteen-bar pre-emission gate]
     P5 --> GatePass{Gate passes · R4 citation-integrity hard bar?}
-    GatePass -->|no| Fix[Revise per failing bar · re-run gate]
+    GatePass -->|no| Fix[Revise the failing bar · recheck it and any bar touched]
     GatePass -->|yes| Emit[Amend Handoff Manifest · downstream /research-synthesis]
-    Fix --> P5
+    Fix --> GatePass
     Emit --> Done[Evidence base ready for synthesis]
 ```

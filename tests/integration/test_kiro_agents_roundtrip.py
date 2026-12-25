@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Kiro installs, verifies, updates and uninstalls its native custom agents.
 
 Kiro (IDE 1.0 and CLI V3) reads Markdown agents from ``<project>/.kiro/agents/``;
-the install writes one ``<name>.md`` per Apothem agent there, all fourteen, and no
+the install writes one ``<name>.md`` per Apothem agent there, all twelve, and no
 JSON profile. It writes no user-level agents folder (``~/.kiro/agents/``), no copy in
 the Claude Code folder and no shared ``.agents/agents`` root. These tests drive the
 real manifest over the real agents corpus with the user home isolated per test
@@ -53,7 +51,7 @@ def test_install_writes_one_markdown_file_per_agent_into_the_project(
     _adapter().install({}, project=project)
 
     agents = _agents(project)
-    assert len(_NAMES) == 14
+    assert len(_NAMES) == 12
     assert sorted(p.name for p in agents.iterdir()) == _NAMES
     for source in _SOURCES:
         data = (agents / source.name).read_bytes()
@@ -167,7 +165,7 @@ def test_install_update_verify_and_uninstall_round_trip(tmp_path: Path) -> None:
     # Files the operator already keeps there: one an Apothem agent will replace,
     # one it never touches, and a Kiro JSON profile it never touches either.
     agents.mkdir(parents=True)
-    (agents / "test-runner.md").write_text("operator test-runner\n", encoding="utf-8")
+    (agents / "quality-gate.md").write_text("operator quality-gate\n", encoding="utf-8")
     (agents / "my-agent.md").write_text("operator my-agent\n", encoding="utf-8")
     (agents / "legacy.json").write_text('{"name": "legacy"}\n', encoding="utf-8")
 
@@ -178,14 +176,14 @@ def test_install_update_verify_and_uninstall_round_trip(tmp_path: Path) -> None:
         Path(r.path).name: r.outcome for r in first.results if r.operation == _MODE
     }
     assert len(outcomes) == len(_NAMES)
-    assert outcomes["test-runner.md"] == "updated"  # the operator's, backed up
+    assert outcomes["quality-gate.md"] == "updated"  # the operator's, backed up
     assert (agents / "my-agent.md").read_text(encoding="utf-8") == (
         "operator my-agent\n"
     )
     assert (agents / "legacy.json").read_text(encoding="utf-8") == (
         '{"name": "legacy"}\n'
     )
-    assert "operator" not in (agents / "test-runner.md").read_text(encoding="utf-8")
+    assert "operator" not in (agents / "quality-gate.md").read_text(encoding="utf-8")
 
     # An update over an unchanged install rewrites nothing.
     update = adapter.update({}, project=project)
@@ -222,7 +220,7 @@ def test_uninstall_leaves_no_agents_folder_when_the_operator_kept_nothing(
 
 @pytest.mark.parametrize("stem", ["research-scout", "fact-checker", "citation-auditor"])
 def test_the_web_agents_install_with_the_web_tag(stem: str, tmp_path: Path) -> None:
-    """Unlike Devin Local, Kiro names a web tag, so none of the fourteen is held back."""
+    """Unlike Devin Local, Kiro names a web tag, so none of the twelve is held back."""
     project = _project(tmp_path)
     _adapter().install({}, project=project)
     text = (_agents(project) / f"{stem}.md").read_text(encoding="utf-8")

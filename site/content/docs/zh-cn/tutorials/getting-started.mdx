@@ -1,170 +1,86 @@
 ---
-title: "入门：从零到一个可用的工具"
-description: "从一台空白机器到一份已物化、已验证的工具配置的端到端演练。"
+title: "入门：从零到可用的工具"
+description: "一份完整的实操指引：从一台什么都没装的机器，到一套已物化并通过验证的工具配置。"
 machineTranslated: true
-sourceHash: "47bada9b8a6906cd"
+sourceHash: "a7a1c870428f6f89"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本教程带你完整走完第一次 Apothem 设置。你从未安装任何东西开始，最终得到一份真实的工具配置——由你自己编写的配置档案生成、经过验证，并已确认可用。预计用时约十五分钟。下面的每条命令都是真实的，可以复制粘贴运行。
+开始时什么都没安装；结束时，你写的一条规则会改变编程助手的回答方式。整个过程大约十五分钟。
 
-<Callout title="已经设置好了？">
-  如果你只想要一份关于四个核心命令的简洁参考，请参阅[核心工作流](/docs/usage/getting-started)。本页是带引导的、从零到首次运行的导览。
+示例工具是 **Claude Code**。如果用别的工具，把 `--harness` 后面的名称换成[工具列表](/docs/harnesses)中的某一个。按项目配置的工具还需要在每条命令上加 `--project PATH`。
+
+<Callout title="赶时间？">
+  [快速开始](/docs/install/quickstart)有同样的命令，解释更少。
 </Callout>
 
-完成本教程后，你将已经：
+## 1. 安装 Apothem
 
-1. 通过脚本安装器安装了 Apothem。
-2. 编辑了驱动每个工具的共享配置档案。
-3. 物化了一个工具的原生配置。
-4. 验证了该配置，并确认了一次可用的首次运行。
+完成[快速开始的第 1 步](/docs/install/quickstart#1-install-apothem)，看到 `Installation complete.` 后回到这里。这一步做了以下事情：
 
-我们将全程使用 **Claude Code** 作为示例工具，因为它是安装器的默认值。同样的步骤适用于任何受支持的工具——当你看到[工具列表](/docs/harnesses)时替换名称即可。
+- **检查你的机器**。它查找 Python 3.10 或更高版本，以及 `click` 和 `rich` 两个软件包。如果缺少某个，它会询问是否安装，或者停下来并打印用于安装的命令。如果它停下了，先运行那条命令，再重新运行安装脚本。
+- **核对发布版本，然后放到 `~/.apothem`**。你导入的签名密钥就是核对发布版本的依据。核对失败时不会改动任何东西。
+- **写入一份示例配置档案**到 `~/.config/apothem/profile.yaml`。
+- **用这份示例配置 Claude Code** 并检查结果，前提是你的机器上有 Claude Code。如果没有，安装脚本会说明并跳过这一步。安装 Claude Code 后，第 3 步中写 `apothem update` 的地方改用 `apothem install`。
+- **添加 `apothem` 命令**到 `~/.local/bin`，在 Windows 上则放到 `%LOCALAPPDATA%\Microsoft\WindowsApps`。如果终端找不到它，使用结束消息打印的完整路径。
 
-## 你首先需要准备什么
+要更改文件夹、工具或发布版本，见[安装脚本的环境变量](/docs/how-to/installer-environment-variables)。
 
-- 类 Unix 的 shell（macOS、Linux 或 WSL）。PowerShell 安装程序覆盖 Windows；本教程展示 `bash` 路径。
-- `PATH` 上的 Python 3.10 或更高版本。使用 `python3 --version` 检查。
-- 引擎从你的解释器中导入的两个运行时库：`click` 和 `rich`。技术栈的其余部分（`pyyaml`、`jsonschema`）已内置（vendored）到源码树中，因此只需要这两个库可以被导入。如果缺少 `click` 或 `rich`，安装程序会停止并打印安装命令。单行命令会把脚本通过管道交给 bash，因此无法提示；请设置 `APOTHEM_AUTO_INSTALL_DEPS=1`（例如 `curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_AUTO_INSTALL_DEPS=1 bash`），或者先安装这两个包。
+## 2. 编写你的配置档案
 
-Apothem 以捆绑的源码树形式发布，而不是以已发布的软件包形式发布——没有 `pip install` 步骤。安装器会从经过验证的发布归档或 git 克隆放置该源码树，并直接从中运行引擎。
-
-## 第 1 步——安装 Apothem
-
-运行网络安装器：
-
-```bash
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
-```
-
-安装器执行以下步骤：
-
-1. **前置条件检查。** 安装程序会找到真正的 Python 3.10+ 解释器，并确认两个运行时库（`click` 和 `rich`）可以被导入。如果缺少其中之一，它会指出缺失的库并停止，同时打印安装命令；设置 `APOTHEM_AUTO_INSTALL_DEPS=1` 可以不经提示直接安装，因为通过管道运行时无法提示。
-2. **源码放置。** 随附的源码树会被放置到 `~/.apothem`（可通过 `APOTHEM_HOME` 环境变量覆盖）：安装了 cosign 时为经过验证的发布归档，否则为 git 克隆。新的源码在替换任何内容之前会先经过检查，检查失败时你现有的安装保持原样。重新运行时会更新已有的源码树而不是重复复制，并保留引擎存放在那里的数据，例如其备份。对已跟踪文件有更改的 git 克隆会使更新停止，直到你提交或贮藏（stash）这些更改。位于 `~/.apothem` 的符号链接会被拒绝，除非它通向一个已有的克隆；存放着 Apothem 安装之外内容的文件夹会保持不动，除非你传入 `--yes`。
-3. **配置档案引导。** 如果你还没有配置档案，安装程序会将示例配置档案复制到 `~/.config/apothem/profile.yaml`，并在同一次运行中据此安装并验证 Claude Code，同时警告身份字段是占位内容。该示例还包含示例规则、两个示例 MCP 服务器以及按工具的覆盖项；在第 2 步中，你会移除不需要的内容。
-
-你可以通过环境变量来引导安装。你最可能用到的几个：
-
-```bash
-# Install a different user-scope harness and name the profile path explicitly.
-# Put the variables on the `bash` side of the pipe: a variable placed before
-# `curl` reaches only curl, not the installer.
-curl -fsSL https://apothem.ahmedgad.com/install.sh | \
-  APOTHEM_HARNESS=codex \
-  APOTHEM_PROFILE="$HOME/.config/apothem/profile.yaml" \
-  bash
-```
-
-安装器只安装用户作用域的工具。之后再安装项目作用域的工具，并指明项目：
-
-```bash
-apothem install --harness cursor --project /path/to/project
-```
-
-其他可识别的变量包括 `APOTHEM_REPO` 和 `APOTHEM_REF`（克隆哪个远程仓库，以及检出哪个 git ref：未设置时会解析并验证最新的发布；设置为某个标签可将其固定，设置为 `main` 则跟随会持续变动的分支（分支不是已签名的标签，因此还需要 `APOTHEM_ALLOW_UNVERIFIED=1`））、`APOTHEM_ALLOW_UNVERIFIED=1`（将标签签名验证失败降级为警告，允许 `main` 这类非标签 ref，并允许不验证发布的 `APOTHEM_VERIFY=checksum`）、`APOTHEM_SOURCE`（使用现有的本地检出，而不是克隆），以及 `APOTHEM_SKIP_VERIFY=1`（跳过安装后的验证；我们希望运行该验证，因此请保持它未设置）。
-
-当安装器完成一次完整运行时，它会打印一个横幅，展示如何调用引擎。它会在你的 `PATH` 上放置一个 `apothem` 垫片（POSIX：`$HOME/.local/bin`；Windows：`%LOCALAPPDATA%\Microsoft\WindowsApps`），因此一旦该目录加入 `PATH`，你就可以直接运行引擎：
-
-```bash
-apothem <command>
-```
-
-如果其所在目录尚未加入 `PATH`，横幅会打印垫片的完整路径（默认为 `~/.local/bin/apothem`，或位于 `APOTHEM_BIN_DIR` 所指定的文件夹中）：
-
-```bash
-~/.local/bin/apothem <command>
-```
-
-如果垫片无法放置，横幅会打印一条启动引擎的命令，该命令会将当前文件夹排除在 `sys.path` 之外。本教程的其余部分都写作 `apothem <command>`；如果你使用的是其中一种形式，请改用你的安装器横幅所打印的内容。
-
-## 第 2 步——将配置档案改成你自己的
-
-位于 `~/.config/apothem/profile.yaml` 的共享配置档案是唯一的事实来源。每个工具适配器都会读取它，并从中派生该工具的原生配置。编辑一次，你安装的每个工具就会保持一致。
-
-在引擎的编辑器中打开它，或者在任意文本编辑器中打开：
+每个工具都从这一个文件读取设置。打开它：
 
 ```bash
 apothem profile edit
 ```
 
-一份最小的有效配置档案如下所示：
+示例里有虚构的身份信息、规则、服务器和针对单个工具的设置项。把这些全部换成下面的内容，并填上你自己的名字：
 
 ```yaml
 identity:
-  name: "Example User"
+  name: "Your Name"
 preferences:
   style: "concise"
 rules:
   - "Validate external input before writing files."
+  - "Begin the first reply of every session with the word Ready."
 ```
 
-将占位的 `name` 替换为你自己的名字，并添加任何你希望每个工具都强制执行的规则。示例值请保持为虚构值——配置档案的设计初衷就是可以安全地共享。
-
-确认引擎能够干净地读回你的编辑：
+第二条规则只是为了让你看到它确实起作用。检查 Apothem 能否读取该文件：
 
 ```bash
 apothem profile show --json
 ```
 
-如果 YAML 格式错误，你会在这里看到——修复后重新运行，再继续下一步。
+它会打印配置档案，或者指出错误在哪里，方便你修正。不要在配置档案里放密码或密钥：Apothem 会把其中的内容复制到各工具的文件里。
 
-## 第 3 步——物化一份工具配置
+## 3. 应用配置
 
-如果第 1 步的运行创建了配置档案，它已经根据占位身份安装了 Claude Code。请在第 2 步中编辑配置档案，然后运行以下命令应用你的身份：
+先查看会改动什么，再执行改动：
 
 ```bash
+apothem diff --harness claude-code
 apothem update --harness claude-code
 ```
 
-如果安装器没有安装 Claude Code（例如，你将 `APOTHEM_HARNESS` 设置为了另一个工具），现在安装它：
+`diff` 列出文件，不写入任何内容。`update` 把你的名字、偏好和规则写进 `~/.claude/CLAUDE.md` 中一个带标记的区块，区块之外你自己的文字保持原样。它会把改动的每个文件另存一份到 `~/.apothem/backups/`，[`apothem rollback`](/docs/cli-reference/rollback) 可以把它们放回。
 
-```bash
-apothem install --harness claude-code
-```
-
-这会读取你的配置档案，并写入 Claude Code 的原生配置。要查看你可以指向的每个工具：
-
-```bash
-apothem harnesses list
-```
-
-有些工具是项目作用域的，而不是用户作用域的，这些工具需要一个 `--project` 路径，以便适配器知道应写入何处：
-
-```bash
-apothem install --harness cursor --project .
-```
-
-## 第 4 步——验证并确认首次运行
-
-物化只完成了一半。现在确认配置已正确落地：
+## 4. 检查结果
 
 ```bash
 apothem verify --harness claude-code
-```
-
-`verify` 会检查该工具受管理的配置文件是否存在并且可以解析。加上 `--profile PATH` 后，当某个已安装的文件偏离了该配置档案本应生成的内容时，它也会失败。一次干净的运行意味着物化成功。
-
-要对每个已注册的适配器进行一次全机健康检查，运行：
-
-```bash
 apothem doctor
 ```
 
-`doctor` 会检查每个已安装的工具（它必须通过验证，并且其注册的钩子命令必须能够启动），并在任何检查失败时以非零状态退出。你尚未安装的工具会被列出，但不会导致它失败，因此它在配置脚本中是一个有用的闸门。
+`verify` 检查文件是否存在且有效。`doctor` 检查你的配置档案和已安装的每个工具，并把每个钩子启动一次。未安装的工具会列出来，但不算失败。出现问题时，两条命令都以非零退出码结束，因此可以在脚本中使用。
 
-**你的第一次运行。** 打开你刚配置好的工具——在我们的示例中是 Claude Code——并在任意项目中启动一个会话。你写入配置档案的规则和偏好，现在已成为该工具行为的一部分。这就是一次可用的首次运行：你在第 2 步中编辑的配置档案正在塑造一次真实的会话。
+## 5. 看看效果
 
-## 你构建了什么
+在任意项目中打开 Claude Code，开启一个新会话，问它点什么。回复应当以“Ready”开头。现在，你的配置档案正在影响真实的会话。
 
-从一台空白机器开始，你安装了 Apothem，编写了一份共享配置档案，从中物化了一个工具的原生配置，验证了结果，并确认了它可用。配置档案是持久的产物——修改它一次，然后重新运行 `apothem update --harness <name>`，即可将变更推送到任意工具。
+用 `apothem profile edit` 删掉测试规则，然后再运行一次第 3 步的更新。以后的每次改动都这样做：编辑配置档案，然后更新。
 
-## 接下来去哪里
+## 下一步
 
-- **添加另一个工具。** [工具列表](/docs/harnesses)涵盖每个受支持的平台及其适配器名称。使用一个新的 `--harness` 重复第 3 步。
-- **深入某一项任务。** [操作方案](/docs/how-to)涵盖添加工具、编辑配置档案以及驱动安装器。[使用指南](/docs/usage)涵盖编写规则、编写计划以及运行合规闸门。
-- **查阅具体细节。** [参考](/docs/reference)记录每个产物类别以及配置档案 schema，[CLI 参考](/docs/cli-reference)涵盖每条命令。每个适配器在[工具](/docs/harnesses)下都有自己的页面。
-- **规划比单个会话更长久的工作。** [可恢复的规划](/docs/concepts/resumable-planning)解释 Apothem 如何将长时间运行的工作外置到项目本地的 `.apothem/plans/` 套件中，使任何机器上的新会话都能就地恢复它。
-
-## 推荐的下一步
-
-**运行 `apothem doctor`** 来检查你的设置——它会报告每个已注册适配器的状态，因此你刚安装的工具会显示为健康，其余的则显示为尚未安装——然后再着手添加更多工具。
+- [再添加一个工具](/docs/how-to/adding-a-harness)。
+- [编写规则](/docs/usage/writing-rules)，让它只对特定文件加载。
+- [规划一个较大的任务](/docs/usage/authoring-plans)，之后的会话可以接着做。

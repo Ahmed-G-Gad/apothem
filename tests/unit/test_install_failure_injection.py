@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Failure-injection tests for `install_driver.run_install`.
 
 These are deterministic unit tests (not property-based). They exercise the
@@ -53,7 +51,7 @@ def test_mid_install_write_failure_rolls_back_and_surfaces_error(
     multi-entry manifest. `write_bytes_safely` catches it -> `error` result ->
     `run_install` raises `MaterializationError`. `_compensating_rollback`
     restores the pre-seeded operator settings.json from its backup, and no
-    half-installed apothem tree residue remains.
+    half-installed Apothem tree residue remains.
     """
     harness_root = tmp_path / ".claude"
     harness_root.mkdir()
@@ -67,7 +65,7 @@ def test_mid_install_write_failure_rolls_back_and_surfaces_error(
         state["calls"] += 1
         # Call 1 is settings.json (the first install entry). Every later write
         # (the tree-merge files) fails, so the failure is partway through the
-        # pass and no apothem tree file is ever written.
+        # pass and no Apothem tree file is ever written.
         if state["calls"] == 1:
             real_write(target, data)
             return
@@ -80,7 +78,7 @@ def test_mid_install_write_failure_rolls_back_and_surfaces_error(
 
     # The surfaced failure is the documented MaterializationError, not a bare
     # OSError traceback escaping run_install.
-    assert "write failed" in str(exc_info.value)
+    assert "install stopped" in str(exc_info.value)
     assert state["calls"] >= 2, "the failure must fire after the first write"
 
     # The pre-seeded operator file is restored to its original bytes by rollback.
@@ -88,7 +86,7 @@ def test_mid_install_write_failure_rolls_back_and_surfaces_error(
     restored = json.loads(settings.read_text(encoding="utf-8"))
     assert restored.get("operatorKey") == "operator-value"
 
-    # No half-installed apothem tree residue: the agents/ tree (the second
+    # No half-installed Apothem tree residue: the agents/ tree (the second
     # install entry) has no files written by the failed pass.
     agents_dir = harness_root / "agents"
     if agents_dir.exists():
@@ -116,7 +114,7 @@ def test_unwritable_target_yields_clean_error_not_traceback(
     with pytest.raises(MaterializationError) as exc_info:
         install_driver.run_install("claude_code", harness_root=harness_root)
 
-    assert "write failed" in str(exc_info.value)
+    assert "install stopped" in str(exc_info.value)
     # The run carried on the error has at least one error-outcome result.
     assert exc_info.value.run.errors, "the failed run should carry an error result"
 

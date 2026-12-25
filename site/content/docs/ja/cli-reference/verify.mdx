@@ -2,13 +2,12 @@
 title: "verify"
 description: "apothem verify コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "59061a40efe2af6f"
+sourceHash: "c34e2dd71b18f9c8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-ハーネスアダプターのインストールを検証します。
+ハーネス向けに Apothem がインストールしたものが存在し、有効であることを確認します。選択したすべてのハーネスが合格した場合にのみ、終了コード 0 で終了します。
 
-## 構文
+## 書式
 
 ```
 apothem verify --harness NAME|all [--profile PATH] [--project PATH]
@@ -16,62 +15,55 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
                 [--format plain|json] [--json] [--no-color]
 ```
 
-選択された各アダプターの `verify()` 実装を呼び出します。
-選択されたすべてのアダプターが、管理対象ターゲットが存在し有効であると報告した場合にのみ、0 で終了します。
-`--profile` がない場合、チェックは<strong>構造的</strong>です —— すべての管理対象ターゲットが存在し、有効でなければなりません。
-`--profile` がある場合、チェックはさらに<strong>プロファイルへの忠実性</strong>を要求するため、存在してはいるもののドリフトしたインストールは verify に失敗します。これにより、単に「存在するか？」ではなく、「まさにこのプロファイルが忠実にインストールされているか？」に答えます。
-改行コードは考慮されないため、CRLF または CR の改行コードで保存されたファイルも合格します。
-いずれの場合も、Apothem が管理ブロックを保持するファイルは、完全なブロックを開始しない BEGIN マーカー（たとえば END マーカーが失われたもの。[トラブルシューティング](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)を参照）、
-Apothem のマーカーの間にある 2 つ以上の完全なブロック（[ファイルが Apothem のマーカーの間に 2 つのブロックを持つ](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)を参照）、
-または完全なブロックがなく、Apothem があなたのテキストと区別できないマーカーのペア（たとえば、そのブロックがあなたのコードブロックの中にある場合。[Apothem が自身のブロックをあなたのテキストと区別できない](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)を参照）を保持している間、verify に失敗します。
-更新はそのようなマーカーを保持するか、そのようなファイルをそのまま残すため、`apothem update` を実行しても失敗は解消されません。
-チェックされるファイルは、ハーネスのインストールがブロックを書き込むファイルと、最後に完了したアンインストール以降のインストールレコードが列挙するファイルです。インストールがもう使用していない OpenClaw ワークスペースのルールファイルも含まれます。
-プロジェクトのメモファイルのような、あなた自身のファイル内のマーカーでは失敗しません。
-インストールレコードがない場合、`CLAUDE.md` とプロファイルドキュメントはチェックされません。インストールがそれらを書き込んだことを示すのはレコードだけだからです。
-OpenClaw の verify は、見つけたワークスペースのルールファイルが完全なブロックを保持していないか、ブロックを開始しない BEGIN マーカーを保持している場合、ファイル名を示さずに引き続き失敗します。
-失敗した行はそのような各ファイルを示し、修正すべき内容を示します。
-迷い込んだマーカーの行については、その行と、Apothem のブロックを開始する行を除くほかのすべての BEGIN マーカー行（コード内で引用している BEGIN マーカーも含む）を変更する番号付きの手順をファイルごとに示します（注記は、代わりに END マーカーを戻さないようにも案内します。インストールまたは更新が Apothem のブロックをそれとは別に書き込んだ時点で、Apothem のブロックが 2 つ残ってしまうためです）。完全なブロックについては、各ブロックをその行で示します。
-Apothem があなたのテキストと区別できないマーカーのペアについては、各ペアの行、その内容と修正方法を示し、あわせてマーカーのペアを開始しない各 BEGIN マーカーも示します。
-OpenClaw のルールファイルは、OpenClaw のファイルごとの上限に収まる間だけ更新が書き込むため、注記は、ファイルがその時点で上限に収まれば次回の更新が Apothem のブロックを書き込むこと、そしてあなたが残している古い Apothem のテキストもその上限に数えられることを示します
-（[Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)を参照）。
-plain モードでは行の後に `Note:` 行が続き、その行からは期待されるパスが省かれます。JSON の行には `files` と `message` を持つ `stray_begin` オブジェクトが加わります。
+## 確認する内容
 
-スキルをホームディレクトリに書き込むアダプターについては、verify は、期待されるすべてのスキルフォルダーが `SKILL.md` とともに存在することも、どのインストールがそれを書き込んだかにかかわらずチェックします。そのため、フォルダーを共有するツールのうち 1 つだけがインストールされているマシンでも検証に合格します。
-フォルダーが欠落している場合、および Apothem のスキルの名前を持つフォルダーが Apothem が書き込んだものではない何かに属している場合に失敗します。
-失敗した行はそのどちらであるかを示します。plain モードではその後に `Note:` 行が続き、JSON の行では `user_level` オブジェクトが `missing`、`unlisted`、`unproven` のパス、および `message` を列挙します。
-欠落したフォルダーを復元するには [`install`](/docs/cli-reference/install) を実行してください。外部のフォルダーはリネームまたは移動してから、[`update`](/docs/cli-reference/update) を実行してください。
-`unproven` のフォルダーとは、Apothem が書き込んだことを証明できないフォルダーです。
-それを列挙したインストールが、消えたフォルダー、Apothem のファイルを保持していないフォルダー、または読み取れないフォルダーにあるか、もうそれを列挙していません。
-そして、それらが記録したファイルをそのとおりに保持していません（[`install`](/docs/cli-reference/install) を参照）。
-あなたがそれを作成または編集したか、以前のリリースがそのファイルを記録せずに書き込んだものです。
-注記はそれぞれを示し、インストールの警告にある 2 つの進め方を示します。
-保持するには、そのままにしておいてください。
-Apothem のバージョンを使うには、それをスキルフォルダーの外へ移動してから、そのハーネスに対して `update` を実行してください。プロジェクトスコープのハーネスの場合、注記は `--project` を、doctor と同じようにシェル向けに引用して、または言葉で示します。
-このリリースが書き込む内容をすでに保持しているフォルダーは、インストールがそれを保持するため、示されることはありません。
-verify は、インストールされているハーネスについてのみ unproven および unlisted のフォルダーを探すため、`verify --harness all` はインストールされているハーネスの下でのみそれらを示します。
+- **ファイル。** Apothem がそのハーネス向けに管理するすべてのファイルが存在し、有効であること。`--profile` を指定しない場合、確認はこれだけです。
+- **プロファイル。** `--profile` を指定すると、インストールされた内容がそのプロファイルとも一致する必要があります。そのため、インストールはあるが古い場合は失敗します。改行コードの違いは無視します。
+- **Apothem ブロック。** `AGENTS.md` や `CLAUDE.md` など、あなたと Apothem が共有するファイルには、Apothem のマーカーで挟まれたブロックが必要です。ブロックがなければ確認は失敗し、`Note:` に、ファイル名と、ブロックを書き戻してあなた自身の文章を残す `apothem update` コマンドが示されます。ファイルがリンクであるか UTF-8 テキストでないために、その更新が[ファイルを拒否する](/docs/cli-reference/install#a-file-apothem-may-not-write)場合は、その注記が、先に何を変えるべきかを示します。`CLAUDE.md` とプロファイル文書（`apothem/rules/00-apothem-profile.md`）は、Apothem にインストールの記録がある間だけ対象になります。OpenClaw のワークスペースのルールファイルは、その記録に載っている間だけ対象になります。
+- **マーカー行。** Apothem がブロックを保持するファイルは、次のいずれかがある間は失敗します。[END マーカーのない BEGIN マーカー](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)、[Apothem のマーカーで挟まれた 2 つのブロック](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)、[Apothem があなたの文章と区別できないマーカー](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)。`Note:` にファイル名、行、番号付きの修正手順が示されます。`apothem update` ではこの状態は解消されません。以前のインストール記録にしか載っていないファイルも対象になりますが、あなた自身のファイルは対象外です。インストール記録がない場合、`CLAUDE.md` とプロファイル文書は確認されません。また、OpenClaw のワークスペースのルールファイルは、ファイル名が示されないまま失敗します（[Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)を参照）。
+- **ホームフォルダー内のスキル。** スキルをそこに書き込むハーネスでは、期待されるすべてのスキルフォルダーに `SKILL.md` があること。どのインストールが書き込んだかは問いません。
 
-検証されたかどうかにかかわらず、行の後に注記が続くことがあります。
-Apothem が書き込んだ内容は配置されているものの、あなたのファイルがツールにそれを読み込ませない場合、`Note:` 行がそのファイルを示し、JSON エンベロープの `warnings` に `"operation": "instruction_override"` を持つエントリーが加わります（[`install`](/docs/cli-reference/install) で説明しています）。
-そのようなファイルの 1 つは、[サポートされているあるツール](/docs/harnesses/codex#compatibility-notes)がホームフォルダーから読み込む `AGENTS.md` の横にある、テキストを持つ `AGENTS.override.md` です。
-ほかには、[OpenCode 1](/docs/harnesses/opencode#compatibility-notes) が設定フォルダーから読み込むファイルがあります。独自の `instructions` リストを持つ `opencode.jsonc`、および OpenCode 1 がまったく読み込めない `config.json`、`opencode.json`、`opencode.jsonc` です。
-この注記はチェックを失敗させません。
-Apothem のブロックがその `AGENTS.md` にない場合、または `opencode.json` がインストールの書き込んだエントリーを列挙していない場合、注記はありません。OpenCode 1 が読み込めない `opencode.json` に対する注記は、インストールが書き込むプロファイルドキュメントが Apothem のブロックを保持していることだけを必要とします。
+スキルフォルダーが失敗した場合、`Note:` にどのケースかが示されます。
 
-`--harness all` のスイープは、プロファイルの `exclude_harnesses` —— `install`/`update` のバッチが適用したのと同じ除外 —— に従うため、verify が意図的に除外されたハーネスを欠落として報告することは決してありません。
-除外は、`--profile` が指定されている場合はそこから、そうでない場合はデフォルトのプロファイルから取得されます。デフォルトが読み取れないか存在しない場合は、レジストリ全体にフォールバックします。
+| ケース | 対処法 |
+| --- | --- |
+| 存在しない | [`install`](/docs/cli-reference/install) を実行します。 |
+| Apothem のスキル名だが、Apothem が書き込んだものではない | 自分のフォルダーの名前を変えるか移動してから、[`update`](/docs/cli-reference/update) を実行します。 |
+| Apothem が書き込んだことを証明できない: 自分で作成または編集した、あるいは以前のリリースがファイルを記録しなかった | 残したい場合は、そのままにします。確認は失敗し続けます。Apothem の版を使う場合は、スキルフォルダーの外へ移動してから、そのハーネスに `update` を実行します。プロジェクト単位のハーネスでは `--project` を付けます。 |
+
+`--harness all` は `install` と同じように、プロファイルの `exclude_harnesses` をスキップします。この値は `--profile` から、指定がなければ既定のプロファイルから読み込みます。既定のプロファイルがないか読めない場合は、警告を出してすべてのハーネスを確認します。
+
+## 出力される内容
+
+ハーネスごとに 1 行を出力します。ハーネスが失敗した場合、その行は修復する `apothem update` コマンドで終わるか、インストールされていないことを示すか、手順を示す注記が後に続きます。
+
+```text
+✓ codex is verified at /home/you/.codex/AGENTS.md
+✗ qwen-code is NOT verified (expected path: /home/you/.qwen/settings.json); to repair it, run: apothem update --harness qwen-code
+✗ opencode is NOT verified (expected path: /home/you/.config/opencode/opencode.json); it is not installed
+✗ gemini-cli is NOT verified
+  Note: /home/you/app/GEMINI.md holds no Apothem block; to write the block back and keep your own text, run: apothem update --harness gemini-cli --project "/home/you/app"
+```
+
+## 確認を失敗させない注記
+
+`Note:`（JSON では `"operation": "instruction_override"` を持つ `warnings` エントリー）は、Apothem が書き込んだ内容をツールが読み込むのを妨げる、あなたのファイルを示します。
+
+- [サポート対象のツールの 1 つ](/docs/harnesses/codex#compatibility-notes)がホームフォルダーから読み込む `AGENTS.md` の隣にある、本文を持つ `AGENTS.override.md`。
+- 独自の `instructions` リストを持つ `opencode.jsonc`、または [OpenCode 1](/docs/harnesses/opencode#compatibility-notes) が読み込めない設定ファイル。
 
 ## オプション
 
 | オプション | 説明 |
 |---|---|
-| `--harness NAME` | 検証するハーネスアダプター、またはレジストリ全体のセットを表す `all`（必須）。 |
-| `--profile PATH` | 忠実性をチェックする基準となる共有プロファイル YAML。これがない場合、チェックは純粋に構造的なものになります。 |
-| `--project PATH` | プロジェクトスコープのハーネス向けのプロジェクトルート。 |
-| `--quiet`, `-q` | 情報出力を抑制します。エラーのみが出力されます。 |
-| `--verbose`, `-v` | 他のコマンドとの一貫性のために受け付けますが、このコマンドでは追加の出力はありません。 |
-| `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
-| `--json` | `--format json` の短縮形。 |
-| `--no-color` | 出力中の ANSI カラーコードを無効にします。 |
+| `--harness NAME` | 検証するハーネス、または `all`（必須）。 |
+| `--profile PATH` | インストールされた内容と比較するプロファイル。 |
+| `--project PATH` | プロジェクトフォルダー。プロジェクト単位のハーネスを選んだ場合は必須です。`all` でも、プロファイルがすべて除外していない限り必要です。 |
+| `--quiet`, `-q` | エラーだけを表示します。 |
+| `--verbose`, `-v` | 一貫性のために受け付けます。追加の出力はありません。 |
+| `--format plain\|json` | 出力形式（既定: `plain`）。 |
+| `--json` | `--format json` の省略形です。 |
+| `--no-color` | 出力の ANSI カラーコードを無効にします。 |
 | `-h`, `--help` | ヘルプを表示して終了します。 |
 
 ## JSON 出力
@@ -103,26 +95,30 @@ Apothem のブロックがその `AGENTS.md` にない場合、または `openco
 }
 ```
 
-選択されたハーネスのいずれかが欠落しているか無効な場合、`status` は `error` になり、失敗した結果の行は `verified: false` を持ち、プロセスはコード 1 で終了します。
+ハーネスが失敗すると、`status` は `"error"` になり、そのハーネスの行には `"verified": false` が含まれます。行には次の項目が含まれることもあります。
+
+- `drift`: `--profile` を指定した場合（[`status`](/docs/cli-reference/status) を参照）。
+- `missing_block`: Apothem ブロックが必要なのに含まれていない `files` と `message`。
+- `stray_begin`: マーカー行の修正が必要な `files` と `message`。
+- `user_level`: `missing`、`unlisted`（Apothem が書き込んでいない）、`unproven` のスキルフォルダーと `message`。
 
 ## 例
 
 ```bash
 apothem verify --harness claude-code
-apothem verify --harness claude-code --json
-apothem verify --harness all --project .
+apothem verify --harness claude-code --profile ~/.config/apothem/profile.yaml
+apothem verify --harness all --project . --json
 ```
 
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | ハーネスが検証された — すべての管理対象ターゲットが存在し、有効である |
-| 1 | ハーネスが検証されなかった — 管理対象ターゲットが欠落しているか無効である |
-| 64 | 使用法エラー: 不明なオプションまたはコマンド、あるいは欠落した、または無効なオプション値。`--json` のもとでは、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
+| 0 | 選択したすべてのハーネスが合格した。 |
+| 1 | ハーネスが失敗した、または想定内のエラーで確認が停止した。 |
+| 64 | 使用法エラー: 不明なオプションやコマンド、またはオプションの値の欠落や不正。`--json` を指定した場合、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
 
 ## 関連項目
 
-- [apothem install](/docs/cli-reference/install) — ハーネスの設定をインストールする
-- [apothem update](/docs/cli-reference/update) — 現在のプロファイルをハーネスに再適用する
-- [apothem doctor](/docs/cli-reference/doctor) — システム全体のインストール診断
+- [apothem status](/docs/cli-reference/status): すべてのハーネスのインストール状態とドリフト（内容のずれ）
+- [apothem doctor](/docs/cli-reference/doctor): セットアップ全体の確認

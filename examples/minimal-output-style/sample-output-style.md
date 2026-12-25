@@ -3,15 +3,13 @@ name: Minimal Style
 description: Minimal output-style demonstration — supplements the baseline with a one-line register note and shows the canonical output-style frontmatter shape.
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Minimal Output Style
 
 > The smallest viable output style. Use it as a template when authoring a new style file.
 
 ## Posture
 
-Supplement, not replacement. This style layers a single presentation note onto the `default.md` baseline; it weakens no behavioral mandate and sets no harness, model, or effort preference.
+Supplement, not replacement. This style layers a single presentation note onto the `baseline.md` style; it weakens no behavioral mandate and sets no harness, model, or effort preference.
 
 ## Format
 

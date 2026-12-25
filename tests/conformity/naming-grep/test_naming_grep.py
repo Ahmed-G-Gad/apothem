@@ -1,11 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the naming-grep validator.
 
-Each test exercises one branch of the canonical naming convention
-declared in spec section 4.1. The fixtures are paths, not filesystem
-artifacts; the validator operates on path strings so the tests do not
-need a tmp_path scaffold."""
+Each test exercises one branch of the canonical naming convention.
+The fixtures are paths, not files on disk: the validator reads path
+strings, so the tests need no tmp_path scaffold."""
 
 from __future__ import annotations
 
@@ -121,7 +118,7 @@ def test_makefile_canonical_passes() -> None:
 
 def test_standard_convention_pin_singleton_passes() -> None:
     # The SHOUTING-KEBAB adapter-package pin singleton is a canonical name.
-    result = _MOD.check("src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md")
+    result = _MOD.check("src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md")
     assert result.passed, result.findings
 
 
@@ -162,7 +159,7 @@ def test_corpus_mode_accepts_python_and_kebab_families(tmp_path: Path) -> None:
         [
             "src/apothem/harnesses/github_copilot/__init__.py",
             "src/apothem/harnesses/github_copilot/install.py",
-            "src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md",
+            "src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md",
             "src/apothem/rules/host-discovery.md",
         ],
     )

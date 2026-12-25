@@ -2,67 +2,61 @@
 title: "quickstart"
 description: "CLI reference for the apothem quickstart guided first-run command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Guided first run: ensure a profile exists, preview the writes, then install.
+Guided first run: create a profile if you have none, preview what will be
+written, install, and print what to run next.
 
 ## Synopsis
 
 ```
 apothem quickstart [--harness NAME|all] [--project PATH] [--profile PATH]
-                   [--yes] [--quiet|-q] [--verbose|-v]
+                   [--yes] [--include-absent] [--quiet|-q] [--verbose|-v]
                    [--format plain|json] [--json] [--no-color]
 ```
 
-`quickstart` is the single guided entry point for a new operator. In one linear
-flow it: (1) ensures a shared profile exists — creating a starter profile with a
-personalize nudge if none is found; (2) previews the concrete files the selected
-harnesses will write, grouped by project root versus your home directory;
-(3) asks for confirmation; (4) installs with the grouped, de-noised
-capability-note output; and (5) prints the recommended next commands.
+It can ask you questions only at a terminal, without `--yes` and without JSON
+output.
 
-It composes the same building blocks the `install` command uses — it does not
-reimplement them. `--project` defaults to the current directory. `--harness` has
-no default: when it is omitted, `quickstart` asks which harness to install, so a
-first run writes one harness's configuration. `--harness all` installs every
-supported harness and is always an explicit choice.
+1. **Harness.** Without `--harness`, it lists the tools it found
+   (`Found on this machine: …`) and asks which harness to install. When it cannot
+   ask, it stops with a usage error and writes nothing.
+2. **Profile.** If the profile file does not exist, it offers to create a starter
+   one, or creates it when it cannot ask. It then names the identity fields for
+   you to fill in.
+3. **Tool check.** It looks for the tool as
+   [`install`](/docs/cli-reference/install#tool-detection) does. A harness you
+   named whose tool is not found stops the run with `harness.tool_absent` (exit
+   code `1`). A starter profile created in step 2 stays. `--harness all` skips
+   and lists harnesses whose tool is not found, and GLM, which has no tool to
+   detect: `--harness glm` installs it. `--include-absent`,
+   `APOTHEM_INCLUDE_ABSENT=1` or `install.include_absent` in the profile turns
+   the check off.
+4. **Preview.** With `--harness all`, it lists the files it will write in the
+   project and in your home directory, and asks before it writes outside the
+   project. With `--yes`, JSON output or no terminal, it writes there without
+   asking. A single harness installs without a preview or a question. If you
+   decline, nothing is installed and a new starter profile stays.
+5. **Install.** One note per harness names what that harness does not support.
+   `--verbose` explains each.
+6. **Next steps.** It prints the `apothem verify` command to run, then
+   `apothem doctor`.
 
-## Behavior
-
-- **Harness** — without `--harness`, an interactive run lists the supported
-  names (plus `all`) and asks for one before anything is written. A run that
-  cannot ask — `--yes`, `--format json`, or no terminal — stops with a usage
-  error that names the `--harness` option, and writes nothing.
-- **Profile** — if the resolved profile path has no file, `quickstart` offers to
-  create a starter profile (auto-creates under `--yes`, a non-interactive shell,
-  or `--format json`) and names the placeholder identity fields to personalize.
-- **Preview + confirm** — for `--harness all`, the targets are listed under two
-  headings (project root vs your home directory), and an interactive run confirms
-  before writing outside the project. A single named harness is installed without
-  a preview or prompt. `--yes`, a non-interactive shell, and `--format json`
-  proceed without prompting. Declining the `--harness all` preview aborts before
-  the install writes; a starter profile created in step 1 is kept.
-- **Install** — capabilities a harness does not support natively are summarized
-  as one grouped note per harness (pass `--verbose` for the per-capability
-  detail); the full set is always in the `--format json` warnings array.
-- **Next step** — the terminal output names the follow-on commands (`apothem
-  verify …`, `apothem doctor`). A `--project` folder is quoted for the shell,
-  as [`doctor`](/docs/cli-reference/doctor) quotes it. When the quotes cannot
-  carry it, the output prints the command up to `--project` and names the
-  folder in words after it, and the `recommended_next` entry in JSON reads
-  `Run apothem verify --harness … with --project set to <folder>`, which is
-  not a command to run as it is.
+If the install leaves a file as it is because of its Apothem marker lines, the
+run ends as partial (exit code `2`). The first next step is then to fix that file
+as its warning says and run `apothem update --harness NAME` (see
+[Troubleshooting](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)).
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Harness adapter to install, or `all` for the registry-wide set. No default: an interactive run asks; a non-interactive run must pass it. |
-| `--profile PATH` | Path to shared profile YAML. Defaults to `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Project root for project-scope harnesses. Defaults to the current directory. |
-| `--yes` | Run the full guided sequence non-interactively (skip every prompt). |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Print each non-projected capability's rationale instead of the grouped note. |
+| `--harness NAME` | Harness to install, or `all`. Required when quickstart cannot ask. |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Project folder for project harnesses (default: the current folder). |
+| `--yes` | Answer yes to every question. |
+| `--include-absent` | Install a harness even when its tool is not found on this machine. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Explain each feature a harness does not support, instead of one note per harness. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
@@ -70,7 +64,7 @@ supported harness and is always an explicit choice.
 
 ## JSON output
 
-`--format json` emits a single document summarizing each guided step:
+One document covers every step:
 
 ```json
 {
@@ -87,38 +81,29 @@ supported harness and is always an explicit choice.
 }
 ```
 
-When the install step leaves a file as it is because of its Apothem marker
-lines (see [`install`](/docs/cli-reference/install#capability-notes)), both
-`status` values are `"partial"` and the exit code is `2`. In plain mode the
-run prints the install's `✗` line, then the recommended next steps. Since
-`apothem verify` fails for that file until you fix it, the first step is then
-to fix each file the install left as it is, as its warning says, and run
-`apothem update` for the same tools (`Fix the files it left:` in plain mode,
-and the first `recommended_next` entry in JSON, `Fix each file the install
-left as it is, as its warning says, then run apothem update --harness …`), in
-place of `apothem verify`.
+An entry of `recommended_next` can be a sentence instead of a command: after a
+partial install, or when the project folder's name cannot be quoted safely for a
+shell (`Run apothem verify --harness … with --project set to <folder>`).
 
 ## Examples
 
 ```bash
 apothem quickstart                                  # asks which harness
 apothem quickstart --harness claude-code --yes
-apothem quickstart --harness all --project . --yes  # every harness, explicitly
-apothem quickstart --harness claude-code --json
+apothem quickstart --harness all --project . --yes  # every harness whose tool is found
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Guided run completed |
-| 1 | Expected validation, profile, harness, project, or adapter error |
-| 2 | Partial: a batch stopped after at least one write, or the install left a file Apothem keeps its block in as it is because of its Apothem marker lines |
+| 0 | Finished. |
+| 1 | An expected error in the profile, harness, project or adapter, or a write that failed and was undone. `harness.tool_absent` and `harness.none_present` mean the tool was not found; `profile.required` means you declined the starter profile. |
+| 2 | Partial: the run [stopped and something it wrote is still there](/docs/cli-reference/install#an-install-that-fails-partway), or the install left a file as it is because of its Apothem marker lines. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- [apothem install](/docs/cli-reference/install) — materialize a harness from the shared profile
-- [apothem verify](/docs/cli-reference/verify) — confirm an installation is live
-- [apothem doctor](/docs/cli-reference/doctor) — environment and installation health
-- [Getting Started](/docs/install) — full installation guide
+- [Installation guide](/docs/install): get the `apothem` command
+- [apothem install](/docs/cli-reference/install): install without the guide
+- [apothem verify](/docs/cli-reference/verify): check an install

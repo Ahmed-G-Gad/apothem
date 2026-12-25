@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Acceptance matrix for the install ledger at the adapter boundary.
 
 ``install_driver.finalize_install`` is wired into every adapter's
@@ -17,7 +15,7 @@ end:
   strands nor over-removes: a target added to the manifest after install but
   never recorded is left untouched, while a recorded target dropped from the
   manifest is still cleaned.
-- **no-residue** — every one of the 17 adapters installs, then uninstalls,
+- **no-residue** — every one of the 20 adapters installs, then uninstalls,
   leaving no apothem-owned managed output and — as the last harness at its
   root — no shared data stores (memory / contexts / learning) behind.
 
@@ -238,7 +236,7 @@ def test_uninstall_under_manifest_drift_neither_strands_nor_over_removes(
     assert "keep operator prose" in remaining
 
 
-# --- 20.4 no-residue across all 17 adapters ----------------------------------
+# --- 20.4 no-residue across all 20 adapters ----------------------------------
 
 
 def _is_project_scope(entry: HarnessRegistryEntry) -> bool:
@@ -255,7 +253,8 @@ def _install_adapter(
 
     Project-scope adapters thread ``project=``; user-scope adapters derive their
     harness root from a monkeypatched ``output_path.parent`` whose basename
-    matches the real config name so the manifest target coincides with it. The
+    matches the real config name so the manifest target coincides with it (the
+    Cline file sits one folder deeper, in ``rules/``). The
     returned root is the directory ``finalize_install`` keyed the ledger record
     to and the data home is anchored under.
     """
@@ -264,10 +263,12 @@ def _install_adapter(
         project.mkdir()
         adapter.install({}, project=project)
         return {"project": project}, project
-    target = tmp_path / "root" / adapter.output_path.name
+    root = tmp_path / "root"
+    folder = root / "rules" if entry.package_key == "cline" else root
+    target = folder / adapter.output_path.name
     monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
     adapter.install({})
-    return {}, target.parent
+    return {}, root
 
 
 @pytest.mark.parametrize("entry", HARNESS_REGISTRY, ids=lambda e: e.public_id)

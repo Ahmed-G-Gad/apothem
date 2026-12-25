@@ -1,10 +1,8 @@
-# SPDX-License-Identifier: MIT
-
-# CODEOWNERS — review-ownership partition for apothem.
+# CODEOWNERS — review-ownership partition for Apothem.
 # See https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 #
 # Every pull request that touches a matched path automatically requests
-# review from the listed owner. apothem is currently a single-maintainer
+# review from the listed owner. Apothem is currently a single-maintainer
 # project; @ahmed-g-gad owns every path. As co-maintainers are added (see
 # MAINTAINERS.md + GOVERNANCE.md Maintainer Lifecycle), per-subtree
 # ownership rows below the global rule narrow the partition.

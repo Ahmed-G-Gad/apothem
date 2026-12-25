@@ -17,7 +17,7 @@ append_system_prompt: |
 
   ## Obligations
 
-  ### 1. Canonical Channel
+  ### 1. Standard Channel
 
   The structured-inquiry channel is the **sole** sanctioned abstraction. Every surface **MUST** route through its native tool or documented fallback; free-form conversational prompts as primary input are retired. Three narrow exceptions: raw-notes preservation (quote, never reissue); fallback-prose per §5; harness-emitted dialogs outside this rule's scope.
 
@@ -41,7 +41,7 @@ append_system_prompt: |
 
   ### 5. Harness Fallback (Companion Sub-Rule Anchor)
 
-  When the harness exposes neither direct nor deferred structured inquiry, the prose fallback fires: a prose prompt mirroring the schema, the conversation marker `[FALLBACK — structured-inquiry channel unavailable]`, and a ledger row in `ecosystem-remediation-ledger.md`. Outside this context, free-form prose as primary input is forbidden.
+  When the harness exposes neither direct nor deferred structured inquiry, the prose fallback fires: a prose prompt mirroring the schema, the conversation marker `[FALLBACK — structured-inquiry channel unavailable]`, and a row in the session's remediation ledger (`rules/interactive-questions-canonical-shapes.md` §4.3). Outside this context, free-form prose as primary input is forbidden.
 
   (Companion Sub-Rule Anchor) See `rules/interactive-questions-canonical-shapes.md` §4 for the activation predicate, prose-shape example, and ledger schema.
 
@@ -49,7 +49,7 @@ append_system_prompt: |
 
   Every destructive op (delete, rename, move, overwrite, revert-uncommitted) **MUST** route through the channel per file — never batched. Every option carries `default-pointer: no-default: user decision required`; `multiSelect: true` is non-compliant; ` (Recommended)` **MUST NOT** mark a destructive option.
 
-  (Companion Sub-Rule Anchor) See `rules/interactive-questions-canonical-shapes.md` §5 for the canonical option-sets (Delete / Rename / Move / Revert) and invariants.
+  (Companion Sub-Rule Anchor) See `rules/interactive-questions-canonical-shapes.md` §5 for the standard option-sets (Delete / Rename / Move / Revert) and invariants.
 
   ### 7. Default-Pointer Convention (Companion Sub-Rule Anchor)
 
@@ -59,7 +59,7 @@ append_system_prompt: |
 
   ### 8. Pattern-Detection Heuristics (Companion Sub-Rule Anchor)
 
-  The interactive-channel gate sweeps for conversational-prompt patterns and annotation compliance. The H1–H7 matcher catalog lives at `rules/interactive-questions-sweep-matchers.md`; its §3 exempts this rule's §1, §5, §6, Anti-Patterns as definitional. HIGH findings block the airtightness composite. The runtime PreToolUse `AskUserQuestion` validator additionally checks `(Recommended)`-marker well-formedness on the LIVE tool payload at call time (advisory by default; the strict opt-in blocks), closing the previously documented-but-unenforced call-time gap; see `rules/interactive-questions-canonical-shapes.md` §2.1.
+  The interactive-channel gate sweeps for conversational-prompt patterns and annotation compliance. The H1–H7 matcher catalog lives at `rules/interactive-questions-sweep-matchers.md`; its §3 exempts this rule's §1, §5, §6, Anti-Patterns as definitional. HIGH findings block a strict gate run. The runtime PreToolUse `AskUserQuestion` validator additionally checks `(Recommended)`-marker well-formedness on the LIVE tool payload at call time (advisory by default; the strict opt-in blocks); see `rules/interactive-questions-canonical-shapes.md` §2.1.
 
   ### 9. Authoring Discipline (Companion Sub-Rule Anchor)
 
@@ -72,7 +72,7 @@ append_system_prompt: |
   | EXPLORING | Channel active; annotation encouraged; driver advisory |
   | PERSONAL_USE | Channel + annotation + driver + per-file destructive confirmation mandatory |
   | SHARED | Full; sweep on every change; ledger tagging mandatory |
-  | PUBLIC_LAUNCH | Zero tolerance; heuristic hits block; sweep is a numbered airtightness gate |
+  | PUBLIC_LAUNCH | Zero tolerance; heuristic hits block; the sweep runs before every close |
 
   ## Anti-Patterns (Companion Sub-Rule Anchor)
 
@@ -82,7 +82,5 @@ append_system_prompt: |
 
   Applies whenever the user is asked for input. Implements CM-2 extension. Detail-tier at `rules/interactive-questions-canonical-shapes.md`; matchers at `rules/interactive-questions-sweep-matchers.md`.
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 Set up the database for this service.

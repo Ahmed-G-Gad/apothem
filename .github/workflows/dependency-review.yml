@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Dependency Review — blocks pull requests that introduce dependencies with
 # known vulnerabilities or disallowed licenses, evaluated against the diff of
 # the manifest/lockfiles. Complements the weekly pip-audit and Trivy scans with
@@ -42,7 +40,7 @@ jobs:
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           # Block egress: this job checks out the repo and calls the GitHub
           # dependency-graph API through dependency-review-action. Endpoints
@@ -131,6 +129,12 @@ jobs:
           # wcwidth, which prettytable brings into the pip-licenses lock,
           # declares MIT, but GitHub's licence detection reports
           # `HPND-Markus-Kuhn AND MIT` for it.
+          #
+          # Fourth named exception: docutils, which twine brings into the
+          # release build lock (scripts/release/requirements-build-linux.txt)
+          # through readme-renderer. It is mostly public domain and BSD, with
+          # one GPL file, so its detected licences include the GPL. The
+          # release job runs it to check the readme, and no package ships it.
           allow-dependencies-licenses: >-
             pkg:npm/%40img/sharp-libvips-darwin-arm64,
             pkg:npm/%40img/sharp-libvips-darwin-x64,
@@ -180,6 +184,7 @@ jobs:
             pkg:npm/typed-rest-client,
             pkg:npm/version-range,
             pkg:npm/xmlbuilder,
+            pkg:pypi/docutils,
             pkg:pypi/wcwidth
           comment-summary-in-pr: never
 
@@ -192,7 +197,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: No-op

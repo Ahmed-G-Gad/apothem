@@ -1,62 +1,30 @@
 ---
 title: "/docs-review"
-description: "/docs-review — 산문 규약과 10차원 품질 표준에 대한 문서 검토 패스."
+description: "문서 페이지의 명확성, 링크, 적용 범위, 코드와 어긋나는 사실을 검토합니다."
 machineTranslated: true
-sourceHash: "4688ca106e57863b"
+sourceHash: "b9ca35ca368e70c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 문서 검토자
-- **파이프라인 위치:** 포트리스
+프로젝트의 Markdown 페이지, 루트 파일(`README`, `CONTRIBUTING`, `CHANGELOG`, `SECURITY`,
+`SUPPORT`), 결정 기록을 검토합니다. 불분명한 글, 깨진 링크, 문서화되지 않은 API, 코드와
+어긋나는 사실, 실제로 동작하지 않는 단계, 잘못된 프런트매터를 찾습니다. 프로젝트에
+스타일 가이드가 있으면 문체와 제목의 대소문자는 그 가이드를 따릅니다. 페이지를 다시
+쓰지는 않습니다. 문서를 코드에 맞추려면 [`/plan-doc`](/docs/pipeline/plan-doc)를
+사용하세요.
 
-산문 규약과 10차원 품질 표준에 대한 문서 검토 패스.
+## 사용법
 
-## 표준 호출
-
-```bash
-/docs-review
+```text
+/docs-review path/to/repo/ or path/to/docs-source/ [--focus FILE_OR_DIR] [--dry-run]
 ```
 
-인수와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path` | 필수. 저장소 또는 그 문서 폴더. 문서 파일이 없으면 거부합니다. |
+| `--focus FILE_OR_DIR` | 이 파일이나 폴더만 검토합니다. |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/docs-review [path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]
-```
+## 작성하는 파일
 
-## 입력
-
-호스트 리포지토리의 문서 표면
-
-## 출력
-
-문서 발견 사항: `_inputs/docs-review-findings.md`
-
-## 하류
-
-감사 검토 시퀀스의 문서 검토 단계
-
-## 워크플로 페이즈
-
-이 명령은 다섯 단계를 실행합니다. 입력 수집, 페이지별 순회, 발견 사항별 분류, 발견 사항 출력, 그리고 검증 게이트입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 입력 파일 누락 | 경로에서 문서 파일에 접근할 수 없음 | Markdown 페이지를 포함한 저장소 루트 또는 문서 소스 디렉터리를 전달한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/docs-review --dry-run
-
-# Execute against a repository root
-/docs-review path/to/repo/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/docs-review-findings.md`.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

@@ -1,87 +1,91 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Contributing to Apothem
 
-Welcome, and thank you for considering a contribution to **Apothem** — a host-agnostic AI-harness configuration manager that materializes one shared profile into each supported AI tool's native configuration directory via per-harness adapters under `src/apothem/harnesses/<harness>/` (for example, the Claude Code adapter materializes into `~/.claude/`). The project ships rules, skills, commands, hooks, and tooling that shape how every supported AI tool operates across every host that adopts the configuration. Every well-scoped contribution — a sharper rule, a tighter hook, a clearer doc, a regression-catching test — compounds across every session that loads this configuration. Contributions of all sizes are welcome.
+Contributions of every size are welcome: a rule, a hook, a harness adapter, a clearer page, a
+test. Before a larger change, open an issue or a
+[discussion](https://github.com/ahmed-g-gad/apothem/discussions).
 
-## Code of Conduct
+Everyone who takes part follows the [Code of Conduct](./CODE_OF_CONDUCT.md). Report a conduct
+concern, or a vulnerability, in private through the channel in [`SECURITY.md`](./SECURITY.md),
+never in a public issue.
 
-This project commits to inclusive, respectful participation. All contributors, maintainers, and reviewers are expected to follow the [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) at the repository root. Conduct concerns are reported to the security contact named in [`SECURITY.md`](./SECURITY.md), which provides a private channel separate from the public issue tracker.
+## Development environment setup
 
-## Development Environment Setup
-
-The project targets **Python 3.10 or newer**. Dependencies and tooling are declared in `pyproject.toml`.
-
-### One-time setup
+You need **Python 3.10 or newer**.
 
 ```bash
-# Clone your fork
-git clone https://github.com/<your-username>/apothem.git
+git clone https://github.com/<your-username>/apothem.git    # your fork
 cd apothem
+git remote add upstream https://github.com/ahmed-g-gad/apothem.git
 
-# Create and activate a virtual environment (recommended)
 python -m venv .venv
-source .venv/bin/activate          # POSIX
+source .venv/bin/activate          # Linux, macOS
 # .venv\Scripts\Activate.ps1       # Windows PowerShell
 
-# Install the package with dev dependencies (ruff + mypy + pytest + pytest-cov + pytest-xdist)
-pip install -e ".[dev]"
-# or, with uv (faster):
-uv pip install -e ".[dev]"
+pip install -e ".[dev]" pre-commit    # or: uv pip install -e ".[dev]" pre-commit
 
-
-# Enable the ratified pre-commit hooks
-pre-commit install
+pre-commit install --hook-type pre-commit --hook-type commit-msg
 ```
 
-After install, verify the toolchain resolves:
+The second hook type checks your commit messages; a plain `pre-commit install` leaves it out.
+
+Check that the tools work:
 
 ```bash
-python -c "import xdist"                       # parallel pytest plugin available
-pytest -n auto --collect-only -q | tail -1     # the full pytest suite collects cleanly (no '-n auto' parse error)
-pre-commit run markdownlint --all-files                         # markdownlint-cli runs via pre-commit, not the pip dev extra
-python -m apothem.conformity.gate --all .    # exits 0 across the ecosystem
+python -m pytest --collect-only -q | tail -1
+python -m apothem.conformity.gate --all .
+pre-commit run markdownlint --all-files
 ```
 
 ### Routine verification
 
-Run these locally before opening a pull request:
+Run these before you open a pull request:
 
-```bash
-# Lint + format + type-check (Ruff + mypy)
-make lint
+| Command | Without `make` | Checks |
+| ------- | -------------- | ------ |
+| `make lint` | `python -m ruff check .`<br>`python -m ruff format --check .`<br>`python -m mypy` | Lint, format and types |
+| `make validate` | `python -m apothem.conformity.gate --all --strict` | Every standalone conformity check |
+| `make validate-ecosystem` | `python scripts/dev/validate_ecosystem.py` | Frontmatter, registries and cross-references |
+| `make test` | `python -m pytest` | The full test suite |
 
-# Conformity validators (every standalone validator via the orchestrator)
-make validate
-
-# Structural ecosystem sweep (frontmatter / registry / coherence checks)
-make validate-ecosystem
-
-# Full test suite
-make test
-```
-
-CI runs the equivalent commands directly (Ruff, mypy, pytest, the ecosystem sweep, and the conformity gate) rather than through `make`; running the targets locally catches the common failures before a reviewer is involved. The orchestrator at `src/apothem/conformity/gate.py` is the canonical entry point for both `make validate` and the local pre-commit hooks below — list the registered validators with `python -m apothem.conformity.gate --list` or invoke a single one with `python -m apothem.conformity.gate --check <name>`.
+CI runs the same checks. For one conformity check, use
+`python -m apothem.conformity.gate --check <name>`; `--list` prints the names.
 
 ### Tests and the real home
 
-An agent or a probe must never run Apothem's installers or adapters against the real home. Run behaviour inside a pytest test under [`tests/`](./tests/), where `tests/conftest.py` points the home, the install ledger and the backup root at temporary folders, or in a script that points `HOME`, `USERPROFILE` and every Apothem root at a new temporary folder before it imports Apothem.
+Never run Apothem's installers or adapters against your real home folder from a test, a script
+or an assistant. Do one of these instead:
 
-Apothem backs this up for pytest runs: while `PYTEST_CURRENT_TEST` is set and not empty, or `PYTEST_VERSION` holds the running pytest's version (pytest sets it, to its own version, for the whole session, collection included; in a process that has not imported pytest the installed pytest's version counts, so a pin that a shell or a CI job exports and that differs from it, such as `9.1` for `9.1.0`, does not count, and one equal to it does), `apothem.lib.home_write_guard` refuses a write, removal or lock file in the account's real `.apothem`, `.config/apothem` and the tool folders the harness registry names there (`.claude`, `.codex`, `.agents` and the rest), and the files outside them the propagation manifest changes (`.antigravity/profile.yaml`), and raises `RealHomeWriteError`. The account home comes from the operating system, not from `HOME`. Dry runs, previews and reads still work; the one status check that records a finished uninstall in the ledger is a write, so it is refused quietly and reported. It does not cover folders moved by `CODEX_HOME`, `CLAUDE_CONFIG_DIR` or `XDG_CONFIG_HOME`, the hook state folder, programs that are not Python (the shell installers, `pwsh`, `git`), or anything run outside pytest, which is why the rule above still applies. New code that changes files in those folders outside `atomic_io` and the install driver's target check MUST call `refuse_real_home_write` first. [`tests/README.md`](./tests/README.md) has the details.
+- Put the code in a pytest test under [`tests/`](./tests/). `tests/conftest.py` points the
+  home, the install ledger and the backup folder at temporary folders.
+- In a script, point `HOME`, `USERPROFILE` and every Apothem folder at a new temporary folder
+  **before** you import Apothem.
+
+While pytest runs, Apothem also refuses to write to its own folders and the harness folders in
+the account's real home, and raises `RealHomeWriteError`. That does not cover folders moved by
+`CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME`, `LOCALAPPDATA` or `XDG_CONFIG_HOME`, the hook
+state folder, programs that are not Python (the shell installers, `pwsh`, `git`), or anything outside pytest.
+
+New code that changes files in those folders outside `atomic_io` and the install driver's
+target check MUST call `refuse_real_home_write` first. [`tests/README.md`](./tests/README.md)
+has the details.
 
 ### Pre-commit hooks
 
-Pre-commit installation is part of the **One-time setup** above (the `pre-commit install` line). With the hooks installed, every `git commit` runs the ratified hook set from `.pre-commit-config.yaml`:
+Every `git commit` runs the hooks in `.pre-commit-config.yaml`:
 
-- **Generic hygiene** — `trailing-whitespace`, `end-of-file-fixer`, `check-yaml`, `check-json`, `check-toml`, `check-added-large-files`, `check-merge-conflict`, `mixed-line-ending` (normalizes to LF, except the CRLF files listed under [Line endings](#line-endings)).
-- **Python** — `ruff` (lint, `--fix`) and `ruff-format`, then `mypy`. The hooks run the same ruff and mypy versions as `pip install -e ".[dev]"` and CI, and the mypy hook pins the dev lock's versions of the libraries it lists: the exact pins in `pyproject.toml`, the hook revs and the CI locks move together (see [Bumping ruff](scripts/ci/README.md#bumping-ruff) and [Bumping mypy](scripts/ci/README.md#bumping-mypy)).
-- **Markdown / YAML** — `markdownlint` and `yamllint`.
-- **Secrets** — `gitleaks`.
-- **Commit message** — `conventional-pre-commit` (commit-msg stage, enforcing Conventional Commits).
-- **Conformity corpus** — `conformity-corpus-perwrite`, the single per-Write matcher-corpus runner that fires the mechanical conformity bars over the git-tracked tree under `--strict` (a blocking finding fails the commit; advisory matchers report but do not gate).
-- **GitHub Actions** — `actionlint`.
+- **File hygiene**: whitespace, final newline, line endings, YAML, JSON and TOML syntax, merge
+  markers, and files over 500 KB.
+- **Python**: `ruff` (with `--fix`), `ruff-format` and `mypy`, at the versions `pyproject.toml`
+  pins. The pins, the hook versions and the CI locks move together; see
+  [Bumping ruff](scripts/ci/README.md#bumping-ruff) and
+  [Bumping mypy](scripts/ci/README.md#bumping-mypy).
+- **Other files**: `markdownlint`, `yamllint` and `actionlint`.
+- **Secrets**: `gitleaks`.
+- **Conformity**: `conformity-corpus-perwrite` runs the per-write checks over the tracked files.
+  A blocking finding stops the commit; an advisory one is only shown.
+- **Commit message**: `conventional-pre-commit`.
 
-To run every hook against the entire working tree on demand (useful before opening a pull request, or after pulling new hooks via `pre-commit autoupdate`):
+To run them all by hand, for example after `pre-commit autoupdate`:
 
 ```bash
 pre-commit run --all-files
@@ -89,201 +93,159 @@ pre-commit run --all-files
 
 ### Line endings
 
-The repository normalizes line endings to **LF** in the index for every text file via `.gitattributes` (`* text=auto eol=lf` plus per-extension reinforcement on shell scripts, Python, Markdown, YAML, and so on). `shellcheck` reads the working-tree bytes directly and surfaces SC1017 literal-CR errors when those bytes are CRLF; consequently the working tree must also be LF for the gate at `src/apothem/rules/code-craft-shell.md` M13.7 to pass clean.
+`.gitattributes` checks out every text file with LF, except `*.ps1`, `*.bat` and `*.cmd`, which
+get CRLF. `*.psd1` and `*.psm1` stay LF. This holds on Windows whatever `core.autocrlf` says, so
+there is nothing to set.
 
-Windows batch and PowerShell script files are the one working-tree exception. `.gitattributes` checks out `*.ps1`, `*.bat`, and `*.cmd` with CRLF (`text eol=crlf`), whatever `core.autocrlf` is set to; their index copies stay LF. PowerShell data and module files (`*.psd1`, `*.psm1`) are not in this set and stay LF. Three files name this CRLF set, and a change to it must update all three together (`tests/unit/test_crlf_set_sync.py` fails when they disagree):
+Three files name the CRLF set. Change them together, or `tests/unit/test_crlf_set_sync.py`
+fails:
 
 - `.gitattributes`: the `text eol=crlf` lines.
-- `.editorconfig`: the `[*.{ps1,bat,cmd}]` section with `end_of_line = crlf`.
-- `.pre-commit-config.yaml`: the `mixed-line-ending` hook's `exclude: '\.(bat|cmd|ps1)$'`, so the hook does not rewrite those files to LF.
+- `.editorconfig`: the `[*.{ps1,bat,cmd}]` section.
+- `.pre-commit-config.yaml`: the `exclude` of the `mixed-line-ending` hook.
 
-**Windows contributors:** before cloning, set the local Git config so the working tree honors the LF index without per-checkout CRLF conversion:
+## Where things live
 
-```bash
-git config --global core.autocrlf input
-# Then clone normally.
-```
-
-If you cloned with `core.autocrlf=true` already in effect (the Git-for-Windows default), flush the working tree to LF after toggling the config:
-
-```bash
-git config core.autocrlf input
-git rm --cached -r .
-git reset --hard
-```
-
-The `core.autocrlf=input` setting keeps committed files LF-only while leaving locally-edited files untouched on commit, which is the contract the rest of the toolchain expects.
-
-## Repository Layout — Where Things Live
-
-The most common onboarding trap: several **root-level** directories look like
-the authoritative source cohorts, but they are thin **distribution wrappers**
-generated or maintained for each tool's native plugin/extension format. The
-single source of truth a contributor edits lives under `src/apothem/`.
-
-### Authoritative cohorts — edit these
-
-Everything Apothem ships is authored once under `src/apothem/` and converted to
-each tool's native surface at install/materialize time:
+**Edit `src/apothem/`.** Everything Apothem ships is written there once and converted for each
+tool at install time. Several folders at the repository root look like sources but are packaging.
 
 | Path | Holds |
 | ---- | ----- |
-| `src/apothem/commands/` | Slash-command definitions (`.md`) |
-| `src/apothem/agents/` | Sub-agent definitions (`.md`) |
-| `src/apothem/skills/` | Skills, one folder per skill with a `SKILL.md` entry point |
-| `src/apothem/rules/` | Behavioral instruction files (`.md`) |
-| `src/apothem/hooks/` | Shared hook scripts and message contexts |
-| `src/apothem/output-styles/` | Output-style definitions |
-| `src/apothem/statuslines/` | Statusline definitions |
-| `src/apothem/templates/` | Plan-suite and ledger templates |
-| `src/apothem/harnesses/<name>/templates/` | Per-harness output templates |
-| `src/apothem/cli/` | Click CLI (`install`, `uninstall`, `update`, `verify`, …) |
-| `src/apothem/harnesses/` | One sub-package per harness adapter |
-| `src/apothem/conformity/` | Pre-emission conformity validators |
-| `src/apothem/schemas/` | Schemas and fixture files |
+| `src/apothem/commands/`, `agents/`, `rules/`, `output-styles/` | One Markdown file per command, helper, rule or output style |
+| `src/apothem/skills/` | One folder per skill, with a `SKILL.md` |
+| `src/apothem/hooks/`, `statuslines/` | Hook scripts and their messages; the statusline |
+| `src/apothem/templates/` | Plan and ledger templates |
+| `src/apothem/schemas/` | Schemas and their data files |
+| `src/apothem/harnesses/` | One package per harness adapter, with its output templates in `<name>/templates/` |
+| `src/apothem/cli/`, `conformity/`, `lib/` | The command line, the conformity gate and the shared code |
 
-If you are changing what a command, agent, skill, rule, or hook *does*, the file
-you edit is under `src/apothem/` — never under a root-level wrapper.
+The [developer guide](https://apothem.ahmedgad.com/docs/developer-guide/) has the steps for each
+kind of change, and each folder's `README.md` says how to work in it.
 
-### AI-instruction surfaces — keep the three in lockstep
+### Three instruction files that say the same
 
-Three root-level files carry the repo-internal agent-instruction canon and must
-stay semantically equivalent: [`AGENTS.md`](AGENTS.md) is the canonical voice,
-and [`CLAUDE.md`](CLAUDE.md) (Claude Code) and
-[`.github/copilot-instructions.md`](.github/copilot-instructions.md) (GitHub
-Copilot) mirror it. When you change a shared discipline — plans locality,
-authorship headers, naming, session closure, the operating loop, the synthesis
-posture — update all three in the same change-set. Editing one and leaving the
-others stale reintroduces the fix-in-one-place-missed-in-many drift Apothem
-exists to eliminate.
+[`AGENTS.md`](AGENTS.md) holds the instructions for coding assistants that work on this
+repository. [`CLAUDE.md`](CLAUDE.md) and
+[`.github/copilot-instructions.md`](.github/copilot-instructions.md) mirror it. `CLAUDE.md` loads
+`AGENTS.md` and repeats only the shared claims, in short. When you change a
+shared discipline, such as plans locality, licensing, naming or session closure, update all three
+in the same change.
 
-### Distribution surfaces — generated/wrapper, do not edit logic here
-
-The following root-level surfaces exist so each tool can discover and install
-Apothem through its own native plugin/extension mechanism. They package or point
-at the authoritative cohorts; they do not contain the logic you edit:
+### Packaging: do not change behavior here
 
 | Surface | Role |
 | ------- | ---- |
-| `.claude-plugin/marketplace.json` | Claude Code plugin-marketplace entry; its plugin `source` is `plugins/claude-code/`. The repository root is not a plugin and carries no `plugin.json`. |
-| `plugins/claude-code/` | The Claude Code plugin package, manifest included — generated from the source cohorts (see the regeneration checklist below) |
-| `commands/apothem.toml` | A single passthrough slash-command that shells out to the engine, for the tool whose native commands are TOML files |
-| `plugins/apothem/` | The bundled plugin tree for the tool that consumes a local plugin source (carries the root `plugin.json`, a `.codex-plugin/plugin.json` compatibility fallback, and one hand-authored entry skill under `skills/apothem/`) |
-| `.agents/plugins/marketplace.json` | The plugin-marketplace entry that points at `plugins/apothem/` |
-| `gemini-extension.json` | Gemini CLI extension manifest |
-| `qwen-extension.json` | Qwen Code extension manifest |
-| `qwen-commands/` | A single passthrough slash-command (`apothem.md`) that shells out to the engine, loaded by `qwen-extension.json` |
-| `vscode-extension/` | VS Code-family extension package (`package.json`, `extension.js`, icon) |
-| `bin/apothem.mjs` | The npm shim — a Node launcher that locates Python and runs `python -m apothem` (see `bin/README.md`) |
+| `.claude-plugin/marketplace.json` | Claude Code marketplace entry. Its `source` is `plugins/claude-code/`; the repository root is not a plugin. |
+| `plugins/claude-code/` | The Claude Code plugin, manifest included. Generated; see below. |
+| `plugins/apothem/` | The plugin for Codex and Grok Build: `plugin.json`, a `.codex-plugin/plugin.json` fallback, Grok Build's `.cursor-plugin/plugin.json`, and one hand-written skill in `skills/apothem/` |
+| `.agents/plugins/marketplace.json` | The marketplace entry for `plugins/apothem/` |
+| `gemini-extension.json`, `commands/apothem.toml` | Gemini CLI extension manifest, and its one command, which runs `apothem` |
+| `qwen-extension.json`, `qwen-commands/` | Qwen Code extension manifest, and its one command, which runs `apothem` |
+| `vscode-extension/` | VS Code-family extension |
+| `bin/apothem.mjs` | The npm launcher. It finds Python and runs `python -m apothem`; see `bin/README.md`. |
 
-Treat these as packaging. A change to behavior belongs in `src/apothem/`; the
-distribution surfaces are then refreshed per the checklist below.
+### Root items we keep
 
-## Editing a Cohort → Regenerate Manifests
+Keep each of these where it is, for the reason given.
 
-When you **add, rename, or remove** a command, agent, or skill under
-`src/apothem/`, the generated distribution surfaces must be regenerated **in the
-same change-set**, then the gates must pass. Run these from the repository root:
+| Item | Why it stays |
+| ---- | ------------ |
+| `gemini-extension.json`, `commands/` | Gemini CLI installs the repository as the extension and reads both from its root. |
+| `qwen-extension.json`, `qwen-commands/` | Qwen Code does the same. Its manifest names `qwen-commands/`, because `commands/` holds the Gemini TOML form. |
+| `.claude-plugin/`, `.agents/`, `.cursor-plugin/`, `plugins/` | The marketplace files point at `plugins/` by a path from the root. |
+| `vscode-extension/` | It is published on its own, with its own manifest, readme and license. The release and publish workflows name this path. |
+| `tools/` | Lockfiles for the npm tools CI installs. Dependabot cannot update them under `.github/`; the workflows and `dependabot.yml` name this path. See `tools/README.md`. |
+| `.clusterfuzzlite/` | ClusterFuzzLite looks for its build files in this folder. |
+| `PSScriptAnalyzerSettings.psd1` | The PowerShell lint settings, shared by CI and editors. |
+
+`dist/` is not in the repository: a local package build makes it, git ignores it, and you can
+delete it. `tests/unit/test_repo_root_entries.py` lists every item allowed at the root.
+
+## Regenerate after you change `src/apothem/`
+
+Some committed files are made from `src/apothem/`, and CI fails when one is out of date.
+Regenerate them in the same pull request, from the repository root. Step 1 follows any change
+there, because the plugin carries a copy of the package. Add steps 2 and 3 when you add, rename
+or remove a command, helper or skill, or change what the command line or an install prints or
+writes.
 
 ```bash
-# 1. Regenerate the Claude Code plugin package (plugins/claude-code/,
-#    manifest included) from apothem.lib.plugin_tree.
+# 1. The Claude Code plugin
 python scripts/dev/assemble_plugin_tree.py
 
-# 2. Regenerate the docs reference inventory (source-generated reference pages).
-#    The generator imports Markdown packages from site/node_modules, so install
-#    them once first; without them it stops and names this command.
+# 2. The generated reference pages (npm ci is needed once)
 npm ci --prefix site
 node site/scripts/update-reference-inventory.mjs
 
-# 3. Regenerate the behavior-diff golden corpus.
+# 3. The expected output that the behavior tests compare with
 python scripts/dev/regen-behavior-goldens.py
 
-# 4. Run the conformity gate and the test suite.
+# 4. Check
 python -m apothem.conformity.gate --all .
 make test
 ```
 
-In step 1, `apothem.lib.plugin_tree` is the canonical generator, and
-`python scripts/dev/assemble_plugin_tree.py --check` (run in CI) fails if the
-committed `plugins/claude-code/` tree, its `.claude-plugin/plugin.json`
-included, drifts from its output. Steps 2 and 3 are run by `node` and the dev script
-respectively. The behavior-diff and docs-drift gates run in CI and will block a
-PR whose generated surfaces drifted from the source cohorts.
+`python scripts/dev/assemble_plugin_tree.py --check` tests step 1 without writing.
 
-Step 3 writes the same bytes on Windows and Linux, so a regeneration
-changes only the goldens your edit affects. It stops without writing anything
-when the capture would depend on your machine: an interpreter started with
-`-OO` or `-v` (or `PYTHONOPTIMIZE=2` / `PYTHONVERBOSE`), a Click or Rich version
-outside the `pyproject.toml` requirement, or entries git ignores in the
-`src/apothem/` directories the installer copies (a `.DS_Store`, an editor
-backup, a directory left holding only `__pycache__` after a branch switch). It
-names each problem; fix it and run the step again. When git is not on `PATH`,
-or the tree has no `.git`, it skips the ignored-entry check with a warning.
+Step 3 writes the same bytes on every system. It stops without writing, and names the problem,
+when the result would depend on your machine:
 
-## Issue Filing
+- Python was started with `-OO` or `-v`, or with `PYTHONOPTIMIZE=2` or `PYTHONVERBOSE`.
+- Your Click or Rich version is outside what `pyproject.toml` allows.
+- A folder that the installer copies holds files git ignores, such as a `.DS_Store`, an editor
+  backup, or a folder left with only `__pycache__` after a branch switch. Without git or a
+  `.git` folder this check is skipped with a warning.
 
-Before opening a new issue, search the existing issues — including closed ones — to confirm the topic is not already tracked. Templates live under [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/) and cover four classes:
+## Issue filing
 
-- **Bug report** — unexpected behavior, regression, or incorrect output.
-- **Feature request** — new capability, rule, skill, command, or hook.
-- **Documentation** — gaps, errors, or improvements in the docs.
-- **Question** — usage, configuration, or support questions.
+Search the existing issues first, closed ones too. Then pick a
+[template](./.github/ISSUE_TEMPLATE/) (bug report, feature request, documentation or question)
+and fill in every field.
 
-Pick the closest template and fill every prompted field; the template structure is what reviewers rely on to triage quickly.
-
-**Security issues do not belong in the public issue tracker.** Report vulnerabilities through the private channel documented in [`SECURITY.md`](./SECURITY.md).
-
-## Pull Request Submission
-
-The project uses a **fork-and-PR** workflow against the `main` branch.
+## Pull request submission
 
 1. Fork the repository on GitHub.
-2. Create a feature branch on your fork (see *Branching strategy* below).
-3. Make your changes; commit with sign-off (see *Sign-off / DCO* below).
-4. Push the branch to your fork and open a pull request against `main`.
+2. Create a branch from the latest `main`. Name it `type/short-description`, with a
+   [commit type](#commit-messages) and a kebab-case description, such as
+   `fix/hook-timeout-windows`.
+3. Make your change, with its tests. Keep to **one logical change per pull request**.
+4. Commit with [sign-off](#sign-off-dco).
+5. Rebase on the current `main`, push to your fork, and open a pull request against `main`:
 
-**One logical change per PR.** A PR that bundles a refactor, a feature, and a doc update is harder to review and harder to revert. Split unrelated work into separate PRs.
+   ```bash
+   git fetch upstream
+   git rebase upstream/main
+   ```
 
-The PR description must include:
+GitHub fills in the [template](./.github/PULL_REQUEST_TEMPLATE.md). The description must say:
 
 - **What** the change does, in one or two sentences.
-- **Why** the change is being made — link the originating issue (`Fixes #123`, `Closes #456`).
-- **Verification** — exactly which commands you ran locally and what their outcomes were.
-
-The canonical PR shape is captured in [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md); GitHub will populate it automatically when you open the PR.
+- **Why**, with a link to the issue (`Fixes #123`).
+- **Verification**: the commands you ran and how each came out.
 
 ### Tests for new functionality
 
-A pull request that adds functionality MUST add tests for it in the same pull request, and a bug fix MUST add a regression test that fails without the fix. Put the tests under [`tests/`](./tests/) beside the existing tests for the same area, and describe the cases they cover under **Test plan** in the pull request description. A change that cannot be tested automatically says so in the Test plan and lists the manual steps used instead. The coverage floors in `pyproject.toml` are never lowered to make a change pass.
+A pull request that adds functionality MUST add tests for it in the same pull request, and a bug
+fix MUST add a regression test that fails without the fix. Put them under [`tests/`](./tests/)
+beside the tests for the same area, and list the cases under **Test plan** in the description. If
+a change cannot be tested automatically, say so there and list the manual steps you used. Never
+lower the coverage floors in `pyproject.toml` to make a change pass.
 
-## Branching Strategy
+## Commit messages
 
-- Branch off the latest `main`.
-- Name branches `type/short-description`, where `type` is a Conventional Commits type and the description is kebab-case: `fix/hook-timeout-windows`, `feat/add-ratify-skill`, `docs/contributing-guide`.
-- Before opening the PR, rebase on top of the current `main` so your history is linear and conflicts are resolved on your branch rather than during merge.
-
-```bash
-git fetch origin
-git rebase origin/main
-```
-
-Avoid long-lived branches — short feedback cycles produce better reviews.
-
-## Commit Message Convention
-
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```text
 type(scope): subject
 
-Optional body explaining the why behind the change.
-Wrap the body at ~72 characters per line.
+Why the change is needed. Wrap at about 72 characters.
 
 Signed-off-by: Your Name <you@example.com>
 ```
 
-Recognized types:
+Write the subject in the imperative (`add hook timeout guard`, not `added`) and keep it within 72
+characters. Use the body for the reason; the diff shows the change. The commit-message hook
+rejects any type not listed here:
 
 | Type       | Use for                                                      |
 | ---------- | ------------------------------------------------------------ |
@@ -300,51 +262,46 @@ Recognized types:
 | `revert`   | Reverting a previous commit                                  |
 | `release`  | Release mechanics (version bump, changelog roll)             |
 
-This set matches the `conventional-pre-commit` commit-msg hook in
-`.pre-commit-config.yaml`, which rejects any commit message whose type is not
-listed above.
+## Code review
 
-Keep the **subject line under 72 characters**, in the imperative mood (`add hook timeout guard`, not `added` or `adds`). Use the body to explain the *why* — the *what* should already be visible in the diff.
+- **Checks**: every CI check must pass.
+- **Review**: a maintainer from [`.github/CODEOWNERS`](./.github/CODEOWNERS) reviews every pull
+  request. GitHub itself requires 0 approvals while the project has one maintainer, because
+  authors cannot approve their own pull request.
+  [Branch protection](https://apothem.ahmedgad.com/docs/security/branch-protection-ruleset/)
+  lists the live settings.
+- **Merge**: pull requests are squashed, and the title becomes the commit subject. The title plus
+  ` (#<number>)` must fit in 72 characters, which the PR Title check enforces. Shorten a
+  Dependabot title that is too long before you merge.
 
-## Code-Review Expectations
+Reviewers aim to answer within **5 business days**. After that, feel free to ping the pull
+request.
 
-Every PR requires:
+## Sign-off (DCO)
 
-- **Review by a maintainer** listed in [`.github/CODEOWNERS`](./.github/CODEOWNERS). Branch protection on `main` requires 0 approving reviews while the project has one maintainer, because GitHub does not let a pull request author approve their own pull request. The [Branch protection](https://apothem.ahmedgad.com/docs/security/branch-protection-ruleset/) page records the live settings.
-- **All CI checks passing** — the ecosystem-validation sweep, the test suite, and any pre-commit hooks wired into CI.
-- **Squash-merge** is the default strategy; the squashed commit message is derived from the PR title and description, so make those publish-quality. The repository's squash default takes the PR title, and the PR Title check requires the title plus ` (#<number>)` to fit 72 characters; retitle a Dependabot pull request whose title is longer before merging it.
-
-Reviewers aim to respond within **5 business days**. If a PR is blocked on a review longer than that, a polite ping on the PR is welcome.
-
-## Sign-off / DCO
-
-Every commit must carry a `Signed-off-by` trailer per the [Developer Certificate of Origin](https://developercertificate.org/):
-
-```text
-Signed-off-by: Your Name <you@example.com>
-```
-
-Use the `-s` flag to add the trailer automatically:
+Every commit needs a `Signed-off-by` line, which states that you agree to the
+[Developer Certificate of Origin](https://developercertificate.org/). `-s` adds it:
 
 ```bash
 git commit -s -m "feat(rules): add performance budget for hooks"
 ```
 
-Enforcement happens at pull-request time: the `DCO` workflow ([`.github/workflows/dco.yml`](./.github/workflows/dco.yml)) runs on every PR targeting `main` and fails when any commit in the PR range lacks a `Signed-off-by: Name <email>` trailer. No local pre-commit hook checks the trailer, so add it yourself at commit time with `-s`. If the workflow flags a missing trailer, repair the branch with:
+No local hook checks it. The [`DCO` workflow](./.github/workflows/dco.yml) fails a pull request
+to `main` with a commit that lacks it. To add it later:
 
 ```bash
-git commit --amend --signoff     # last commit only
+git commit --amend --signoff     # the last commit
 git rebase --signoff HEAD~N      # the last N commits
 ```
 
-## License Acknowledgement
+## License
 
-This project is released under the [MIT License](./LICENSE) with copyright held by Ahmed G. Gad. By submitting a contribution, you agree that your work is licensed under the same MIT terms and that you have the right to make that grant — which is precisely what the DCO sign-off attests.
+Apothem is released under the [MIT License](./LICENSE), copyright Ahmed G. Gad. By contributing,
+you agree that your work is licensed under the same terms and that you have the right to grant
+that.
 
-## Getting Help
+## Getting help
 
-- **Discussion and questions** — open a thread under [GitHub Discussions](https://github.com/ahmed-g-gad/apothem/discussions).
-- **Bug reports and feature requests** — file an issue using the templates in [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/).
-- **Security disclosures** — follow the private reporting process in [`SECURITY.md`](./SECURITY.md).
-
-Welcome aboard.
+- Questions: [GitHub Discussions](https://github.com/ahmed-g-gad/apothem/discussions)
+- Bugs and feature requests: [issues](https://github.com/ahmed-g-gad/apothem/issues)
+- Vulnerabilities: [`SECURITY.md`](./SECURITY.md)

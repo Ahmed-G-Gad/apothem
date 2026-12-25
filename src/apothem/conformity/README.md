@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # conformity
 
 > **Role.** Pre-emission conformity validators. `gate.py` orchestrates a fleet of mechanical `*_grep` matchers (plus the link checker) against a Write/Edit input, returning a pass/fail verdict before the artifact is emitted.
@@ -23,13 +21,13 @@
 
 | File | Checks |
 |------|--------|
-| `file_header_grep.py` | Canonical authorship-header presence and form. |
-| `frontmatter_grep.py` | Required frontmatter fields on artifact classes that carry them. |
+| `frontmatter_grep.py` | Required frontmatter fields, present and not empty, on artifact classes that carry them. |
 | `frontmatter_value_grep.py` | Frontmatter `enum`/`pattern` values against the per-class JSON Schema (agents, commands, skills) — the value-level counterpart to `frontmatter_grep`'s key check. |
 | `naming_grep.py` | Naming-convention conformance. |
 | `binding_reciprocity_grep.py` | Reciprocal five-direction bindings — half-edge detection. |
 | `binding_reciprocity_corpus_grep.py` | The same reciprocity check run across the whole artifact corpus rather than a single Write/Edit input. |
 | `binding_five_direction_grep.py` | Every rule, command, agent, and skill closes with a five-direction `## Bindings` section (hook messages: the three-direction subset). In an installed tree (a flat root holding `.apothem/support`), a rule or skill copy with no section is the shipped form and passes; a section that is present must be complete. |
+| `cited_path_grep.py` | Every `rules/<x>.md`, `commands/<x>.md`, `agents/<x>.md` or `skills/<x>/` path cited in the corpus prose, the root agent files or the English docs names a file that exists, and a section number after a Markdown path (`rules/<x>.md` §3) names a section that file has; Python files are checked for the section only. Blocking. |
 | `always_on_budget_grep.py` | Always-on rule body token budget (the 500-token ceiling). Pointed at a rules directory, it also holds the loaded always-on set to `MAX_ALWAYS_ON_LOADED_BYTES` and the rule index to `MAX_INDEX_LOADED_BYTES`; the per-write check sees one file and enforces the body budget only. |
 | `agent_capability_grep.py` | Every harness declares its agentic-capability matrix. |
 | `agents_md_coverage_grep.py` | Stale agent-companion files under the root-only AGENTS.md convention. |
@@ -48,18 +46,21 @@
 | `diagram_staleness_grep.py` | Diagram verification dates against the structure they abstract. |
 | `multi_surface_coherence_grep.py` | Coherence across paired/multi-surface artifacts. |
 | `plain_language_grep.py` | Mechanistic / harness-internal vocabulary in user-facing prose. |
+| `docstring_sections_grep.py` | Public Python functions and classes whose docstring lacks the sections their signature calls for: `Args:`, `Returns:`, `Raises:` (advisory). |
 | `token_efficiency_grep.py` | Filler phrases, throat-clearing openers, content-free qualifiers. |
 | `redundancy_grep.py` | Substantively-duplicated paragraphs across the governed corpus. |
 | `agnosticism_grep.py` | Harness bias and re-introduced enforcement presets in shipped surfaces. |
+| `field_convention_grep.py` | Bans on a writing, naming or format style ("no em dashes", "always use APA style") in rules, commands, skills and output styles that state no default and no reason (advisory). |
 
 ### Plans discipline
 
 | File | Checks |
 |------|--------|
-| `no_global_plans_grep.py` | Writes to a global plans directory. |
+| `no_global_plans_grep.py` | Plans outside the root's `.apothem/plans/`, and tracked `.apothem/` files that the canonical `.gitignore` block keeps out or that hold a credential, read from the content git holds. |
 | `plans_discipline_language_grep.py` | Plans-discipline language violations. |
 | `orphan_output_grep.py` | Orphan outputs — no consumer / no index entry / no producer attribution. |
 | `user_confirm_grep.py` | Unfilled `<USER-CONFIRM:…>` placeholders. |
+| `workspace_tree_grep.py` | Entries under a project's `.apothem/` workspace that the layout does not name (advisory). |
 | `plan_suite_structure_grep.py` | Plan-suite structure — suite-locality, closed vocabulary, numeric-prefix discipline. |
 | `plan_next_step_consistency_grep.py` | Plan-suite infra files' Recommended-Next-Step footer consistency (advisory). |
 | `gate_evidence_grep.py` | Plan-suite gate claims that lack the command, the exit status or output, and the HEAD SHA the plan-execute gate-evidence contract requires, and fifteen-bar attestation blocks that omit a field of the rule's schema or give an `n/a` without a reason (advisory; `--strict` exits non-zero). |
@@ -76,7 +77,7 @@
 
 | File | Checks |
 |------|--------|
-| `secret_leak_grep.py` | Secret literals committed to source — vendor-prefixed credential patterns plus a high-entropy heuristic, with a canonical-banner allow-list. |
+| `secret_leak_grep.py` | Secret literals committed to source — vendor-prefixed credential patterns plus a high-entropy heuristic. The canonical-banner allow-list exempts a line from the heuristic only. |
 | `unpinned_action_grep.py` | Unpinned GitHub Actions `uses:` references. |
 | `permissions_minimum_scope_grep.py` | Every workflow declares a minimum-scope `permissions:` block. |
 | `harden_runner_grep.py` | Every workflow job opens with a conformant harden-runner step. |
@@ -84,7 +85,7 @@
 | `cross_platform_matrix_grep.py` | CI declares a cross-platform OS × Python matrix. |
 | `oidc_trusted_publishing_grep.py` | Release workflows publish with OIDC-signed build provenance; PyPI stays keyless (no `PYPI_API_TOKEN`). |
 | `editorconfig_presence_grep.py` | Canonical `.editorconfig` present at the project root. |
-| `gitattributes_presence_grep.py` | Repo-root `.gitattributes` carries the canonical contract. |
+| `gitattributes_presence_grep.py` | Repo-root `.gitattributes` carries the canonical contract and sets no attribute Claude's plugin directory refuses. |
 
 ### Release & branding
 
@@ -92,7 +93,7 @@
 |------|--------|
 | `production_ready_pr_grep.py` | Same-change-set production-readiness discipline. |
 | `license_author_consistency_grep.py` | Verifies the root LICENSE carries an author line. |
-| `brand_mark_grep.py` | Brand-mark usage. |
+| `brand_mark_grep.py` | The product name is `Apothem` in prose, titles and messages, and `apothem` in commands, paths and package names. |
 | `smoke_install_grep.py` | Install-script smoke-check markers. |
 | `copilot_instructions_presence_grep.py` | `copilot-instructions.md` presence. |
 | `dynamism_grep.py` | Static-string version embeds in dynamism-required surfaces. |
@@ -116,6 +117,15 @@ root directory and walk the tree, git index, or a fixed surface set) — plus th
 CLI surface (`--all`, `--check <name>`, `--list`, `--hook`, `--strict`) and the
 scope/short-circuit logic. The invariants a matcher must hold to:
 
+- **Another project keeps its own choices.** In `--all`, the validators in
+  `_REPOSITORY_VALIDATORS` (Apothem's documentation folder, commit grammar,
+  editor file, test matrix and the like) decide the verdict only for Apothem's
+  own repository, and those in `_ARTIFACT_VALIDATORS` also where Apothem is
+  installed. Elsewhere they run, report with `applies: false`, and fail the run
+  only when they could not finish. The supply-chain security validators count
+  for every project and never join either set. Put a new validator in
+  `_REPOSITORY_VALIDATORS` when it checks a choice another project makes for
+  itself.
 - **Advisory by default.** The gate reports findings and exits zero so the write
   proceeds; strict blocking is opt-in via `--strict` or a truthy
   `APOTHEM_CONFORMITY_STRICT`. A matcher's standalone `to_json()` carries
@@ -194,7 +204,7 @@ scope/short-circuit logic. The invariants a matcher must hold to:
 - **No vacuous pass.** A corpus walker's report carries `inspected` (how many
   targets it examined), stamped by `finish_root_report`. A run that inspected
   nothing fails unless the walker declares `empty_scope_expected` (a plan-suite
-  walker on a checkout without the gitignored plans tree, a workflow walker
+  walker on a checkout without a plans tree, a workflow walker
   where no workflow directory exists yet).
 - **Project files only, never through a link.** The project being checked can
   come with files someone else made, so a validator opens and lists only
@@ -278,7 +288,7 @@ scope/short-circuit logic. The invariants a matcher must hold to:
   check and `--all-perwrite` fail with a `check_error` that says the entry
   could not be looked at, and `no-global-plans-grep` reports it as a finding.
   The callers today are `_corpus.tracked_entries`,
-  `no_global_plans_grep._git_ls_files` and `no_global_plans_grep.check`,
+  `no_global_plans_grep._list_index` and `no_global_plans_grep.check`,
   `agents_md_coverage_grep._read_history`, and
   `conventional_commit_grep._read_head_subject`; `conventional-commit-grep`
   asks git itself (`rev-parse --show-prefix`) whether the work tree's top is

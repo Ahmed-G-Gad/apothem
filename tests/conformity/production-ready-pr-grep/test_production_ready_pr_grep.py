@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral pass+fail coverage for the production-ready-pr matcher.
 
 The matcher's per-file ``check`` is a soft pass by design; the substantive
@@ -93,7 +91,7 @@ def test_site_content_docs_is_docs_class() -> None:
     assert "docs" in _MOD._classify("site/content/docs/reference/cli.mdx")
     # Harness product templates count as documentation surfaces too.
     assert "docs" in _MOD._classify(
-        "src/apothem/harnesses/cursor/templates/apothem-rules.mdc"
+        "src/apothem/harnesses/grok_build/templates/apothem-rules.mdc"
     )
     # A nested README/CONTRIBUTING is a docs surface at any depth.
     assert "docs" in _MOD._classify("src/apothem/lib/README.md")

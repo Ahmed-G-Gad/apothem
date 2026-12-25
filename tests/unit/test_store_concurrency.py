@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Concurrency + failure-injection tests for the durable stores.
 
 Each store's read-modify-write window is advisory-lock-guarded and writes

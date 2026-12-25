@@ -1,195 +1,117 @@
 ---
 title: "Internationalisierung (i18n)"
-description: "Wie die Apothem-Dokumentationsseite ihre Sprachkohorte deklariert, hreflang-Links für alternative Sprachen ausgibt und in zwölf Sprachen von rechts nach links rendert."
+description: "Die zwölf Sprachen dieser Website, wie Sie eine übersetzte Seite hinzufügen oder erneuern und wie Links darauf funktionieren."
 machineTranslated: true
-sourceHash: "eb1fc830d88563ac"
+sourceHash: "cac0d63c79c2ddab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Diese Seite dokumentiert, wie die Apothem-Dokumentationsseite mehrere Sprachen
-handhabt: die Sprachkohorte, die sie deklariert, den `hreflang`-Mechanismus, den
-sie ausgibt, ihre Rechts-nach-links-Darstellung und wie die Seiten jeder
-Sprache in das Routing eingebunden sind.
+Diese Website gibt es in zwölf Sprachen. Englisch ist die Quelle und wird ohne Präfix
+ausgeliefert; jede andere Sprache hat ein eigenes. Eine Seite, die es in einer Sprache
+nicht gibt, wird auf Englisch angezeigt. Wenn Sie übersetzen möchten, beginnen Sie mit
+[`TRANSLATING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/TRANSLATING.md).
 
-## Zusammenfassung der Entscheidungen
+| Sprache | Pfad | `hreflang`-Code |
+| --- | --- | --- |
+| Englisch | `/` | `en` |
+| Arabisch (von rechts nach links) | `/ar/` | `ar` |
+| Chinesisch, vereinfacht | `/zh-cn/` | `zh-CN` |
+| Französisch | `/fr/` | `fr` |
+| Deutsch | `/de/` | `de` |
+| Hindi | `/hi/` | `hi` |
+| Indonesisch | `/id/` | `id` |
+| Japanisch | `/ja/` | `ja` |
+| Koreanisch | `/ko/` | `ko` |
+| Portugiesisch, Brasilien | `/pt-br/` | `pt-BR` |
+| Russisch | `/ru/` | `ru` |
+| Spanisch | `/es/` | `es` |
 
-- **Plattform: Next.js App Router + Fumadocs.** Die Website wird aus `site/`
-  gebaut. Die Sprachkohorte ist in `site/lib/i18n.ts` deklariert, und der
-  Mechanismus für Links auf alternative Sprachen liegt in `site/lib/hreflang.ts`.
-- **Sprachkohorte: zwölf Sprachen.** Die Modern Dev Cohort aus zwölf Sprachen
-  ist die kanonische Quelle der Wahrheit, mit Englisch als Quellsprache; jede
-  der elf Zielsprachen ist maschinell aus dem englischen Seitenbestand
-  vorbefüllt. Die menschliche Prüfung je Sprache ist im Gange, und
-  `fallbackLanguage: 'en'` deckt jede Seite ab, die eine Sprache noch nicht
-  verfasst hat.
-- **Routing je Sprache: in der gesamten Kohorte aktiviert.** Jede Sprache ist in
-  das Routing eingebunden und unter ihrem eigenen URL-Präfix erreichbar
-  (`/es/`, `/zh-cn/`, …); Englisch wird im Stamm der Website ausgeliefert.
-- **`hreflang`-Mechanismus: aktiv.** Jede Seite gibt einen Satz
-  `<link rel="alternate">` aus, der jede Sprache plus einen `x-default`-Fallback
-  abdeckt, sodass Suchmaschinen den vollständigen Verbund alternativer Sprachen
-  sehen. Die Links werden je Datei aus dem Dateisystem aufgelöst, sodass eine
-  Seite in einer Sprache nur dann angekündigt wird, wenn diese Sprache sie hat.
-- **Rechts-nach-links-Darstellung: aktiv.** Die gemeinsamen Stylesheets
-  verwenden durchgängig logische CSS-Eigenschaften, sodass arabische Seiten unter
-  `dir="rtl"` korrekt gerendert werden.
-- **Prüfung der Übersetzung: je Seite verfolgt.** Maschinell vorbefüllte
-  Sprachseiten werden ausgeliefert und tragen `machineTranslated: true` in ihrem
-  Frontmatter, bis ein Mensch sie prüft; das Flag ist Metadatum zur Verfolgung
-  der Prüfung, und die Seite zeigt es nicht an. Englisch ist der Fallback für
-  jede Seite, die einer Sprache fehlt. Dass 80 % der Seiten einer Sprache
-  geprüft sind, ist ein Prüfziel, keine Voraussetzung für die Veröffentlichung.
-- **Aktualität der Übersetzung: je Seite verfolgt.** Jede übersetzte Seite
-  erfasst den englischen Text, aus dem sie übersetzt wurde. Wenn sich die
-  englische Seite später ändert, zeigt die übersetzte Seite einen einzeiligen
-  Hinweis mit einem Link auf die englische Seite, die maßgeblich bleibt.
+## Eine übersetzte Seite hinzufügen oder erneuern
 
-## Die Sprachkohorte
+1. Schreiben Sie sie unter `site/content/docs/<language>/<path>.mdx`, wobei `<language>`
+   der Ordner aus der Spalte Pfad ist und `<path>` derselbe wie bei der englischen Seite.
+   Behalten Sie dieselben Überschriften, Links und Codeblöcke.
+2. Halten Sie von `site/` aus den englischen Text fest, den Sie übersetzt haben. Das
+   schreibt `sourceHash` in den Kopf der Seite:
 
-Die Modern Dev Cohort deklariert zwölf Sprachen. Englisch wird im Stamm der
-Website ausgeliefert; die elf Zielsprachen sind jeweils maschinell aus dem
-englischen Seitenbestand vorbefüllt und liegen unter ihrem eigenen URL-Präfix,
-wobei `fallbackLanguage: 'en'` jede noch nicht verfasste Seite abdeckt.
+   ```bash
+   node scripts/translation-sources.mjs --stamp <language>/<path>.mdx
+   ```
 
-| Code | Pfad | Sprache | Richtung |
-|------|------|----------|-----------|
-| `en` | `/` | Englisch | LTR |
-| `zh-CN` | `/zh-cn/` | Chinesisch (vereinfacht) | LTR |
-| `es` | `/es/` | Spanisch | LTR |
-| `pt-BR` | `/pt-br/` | Brasilianisches Portugiesisch | LTR |
-| `fr` | `/fr/` | Französisch | LTR |
-| `de` | `/de/` | Deutsch | LTR |
-| `ja` | `/ja/` | Japanisch | LTR |
-| `ko` | `/ko/` | Koreanisch | LTR |
-| `ru` | `/ru/` | Russisch | LTR |
-| `id` | `/id/` | Indonesisch | LTR |
-| `ar` | `/ar/` | Arabisch | RTL |
-| `hi` | `/hi/` | Hindi | LTR |
+3. Führen Sie im Wurzelverzeichnis des Repositorys
+   `python scripts/dev/check_site_anchor_links.py` aus.
 
-Die Kohorte ist die einzige Quelle der Wahrheit; Änderungen an ihr laufen über
-eine bewusste Entscheidung, niemals über eine stille Bearbeitung.
+Der nächste Build fügt die Seite und ihren `hreflang`-Link hinzu. Eine Seite, die niemand
+geprüft hat, trägt `machineTranslated: true` in ihrem Kopf, was die Website nicht anzeigt.
 
-## Wie `hreflang` funktioniert
-
-`site/lib/hreflang.ts` baut die Zuordnung `alternates.languages`, die Next.js in
-den `<head>` jeder Seite rendert. Ihre Konstruktion befolgt eine Regel: Der Link
-einer Sprache auf die alternative Sprachversion wird **nur** dann ausgegeben,
-wenn diese Sprache die betreffende Seite verfasst hat, aufgelöst je Datei aus
-dem Dateisystem (`site/lib/translated-pages.ts`). Eine vollständig übersetzte
-Seite gibt daher den kompletten Verbund aus:
-
-```html
-<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/..." />
-<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/..." />
-<link rel="alternate" hreflang="ar" href="https://apothem.ahmedgad.com/ar/..." dir="rtl" />
-<!-- … one per cohort locale … -->
-<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/..." />
-```
-
-Der `canonical`-Link der Seite ist stets ihre eigene URL — er verweist niemals
-über Sprachen hinweg.
-
-## Rechts-nach-links-Darstellung
-
-Arabisch ist die Rechts-nach-links-Sprache der Kohorte, und die Website rendert
-sie korrekt:
-
-- **Nur logische CSS-Eigenschaften.** Die gemeinsamen Stylesheets und
-  Komponenten verwenden logische Eigenschaften (`margin-inline-start`,
-  `padding-inline-end`, `text-align: start`, `inset-inline-start`) statt
-  physischer (`margin-left`, `text-align: left`). Logische Eigenschaften kehren
-  sich unter `dir="rtl"` automatisch um, sodass dasselbe Stylesheet beide
-  Richtungen korrekt bedient.
-- **Richtungsattribut.** Arabische Seiten setzen `dir="rtl"` auf dem
-  `<html>`-Element neben `lang="ar"`.
-- **Bidirektionaler Inhalt.** Zeichenketten mit gemischter Richtung — zum
-  Beispiel ein englischer Befehl innerhalb eines arabischen Absatzes — werden in
-  `<bdi>` eingeschlossen, sodass der eingebettete Links-nach-rechts-Abschnitt
-  innerhalb des Rechts-nach-links-Flusses korrekt gerendert wird.
-
-## Eine Sprache hinzufügen oder aktualisieren
-
-Die Kohorte und das Routing werden von `site/lib/i18n.ts` gesteuert:
-
-1. Verfassen Sie die Seite unter `content/docs/<locale>/` als Spiegel der
-   englischen Quelle.
-2. Erfassen Sie den englischen Text, den sie übersetzt: Führen Sie aus `site/`
-   heraus `node scripts/translation-sources.mjs --stamp <locale>/<path>.mdx`
-   aus; das schreibt den Hash der englischen Seite in das Frontmatter-Feld
-   `sourceHash` der übersetzten Seite.
-3. Bestätigen Sie, dass die Sprache in `ROUTED_LOCALES` aufgeführt ist (alle
-   zwölf Sprachen der Kohorte werden heute geroutet).
-4. Ihr `hreflang`-Link und ihre Routen werden automatisch aus dem Dateisystem
-   aufgelöst.
+Eine neue Sprache braucht außerdem einen Eintrag in `COHORT_LOCALES`, `ROUTED_LOCALES` und
+`SIDEBAR_TOGGLE_HINT`, alle in `site/lib/i18n.ts`.
 
 ## Veraltete Übersetzungen
 
-Der `sourceHash` einer übersetzten Seite ist der Hash der englischen Seite, aus
-der sie übersetzt wurde; er umfasst das englische Frontmatter und die Prosa,
-nicht aber die generierten Tabellen, die der Referenzgenerator in allen Sprachen
-gleichzeitig neu schreibt. Zur Build-Zeit hasht die Website die aktuelle
-englische Seite; wenn sich die beiden unterscheiden, zeigt die übersetzte Seite
-einen Hinweis, dass sich die englische Seite seit der Übersetzung geändert hat,
-mit einem Link darauf. Führen Sie `node scripts/translation-sources.mjs` aus
-`site/` heraus aus, um die veralteten Seiten je Sprache aufzulisten, und
-aktualisieren Sie dann jede Übersetzung und stempeln Sie sie wie in Schritt 2
-oben. Eine Seite, die eine Sprache überhaupt nicht übersetzt hat, wird aus der
-englischen Quelle ausgeliefert und als englischer Text gekennzeichnet.
+Wenn sich die englische Seite ändert, nachdem Sie ihren Stand festgehalten haben, zeigt
+die übersetzte Seite einen einzeiligen Hinweis mit einem Link zur englischen Seite, die
+die richtige ist. Tabellen, die ein Skript schreibt, zählen nicht als Änderung. Um die
+veralteten Seiten jeder Sprache aufzulisten, führen Sie
+`node scripts/translation-sources.mjs` von `site/` aus, aktualisieren dann jede Seite und
+wiederholen Schritt 2. Eine veraltete Seite lässt den Build nie fehlschlagen.
 
-Englisch bleibt die Quelle der Wahrheit; jede übersetzte Seite spiegelt die
-Struktur, die Links und die Codebeispiele ihres englischen Gegenstücks
-wortgetreu. Die einzige Ausnahme ist ein Link auf einen Abschnitt derselben
-Seite; siehe [Links auf übersetzten Seiten](#links-on-translated-pages).
+## Links auf übersetzten Seiten
 
-## Links auf übersetzten Seiten [#links-on-translated-pages]
+Schreiben Sie einen Link auf eine andere Dokumentationsseite in jeder Sprache gleich:
+`/docs/<page>` oder `/docs/<page>#<section-id>`. Auf einer übersetzten Seite lenkt die
+Website ihn auf die Fassung dieser Sprache oder, wenn es keine gibt, auf die englische
+Seite.
 
-Ein Link auf eine andere Dokumentationsseite wird einmal geschrieben und ist in
-jeder Sprache gleich: `/docs/<page>` oder `/docs/<page>#<section-id>`. Auf einer
-übersetzten Seite macht die Website daraus einen Link auf die übersetzte Kopie
-dieser Seite, wenn die Sprache eine hat, sodass ein Leser, der ihm folgt, in
-seiner Sprache bleibt. Ein Link auf eine Seite, die die Sprache nicht übersetzt
-hat, öffnet die englische Seite.
+Eine Abschnitts-ID entsteht aus dem Überschriftentext der eigenen Seite, deshalb hat eine
+übersetzte Seite übersetzte IDs:
 
-Eine Abschnitts-ID wird aus dem Überschriftentext ihrer eigenen Seite gebildet,
-daher hat eine übersetzte Seite übersetzte IDs. Daraus folgen zwei Regeln:
+- Für einen Abschnitt einer **anderen** Seite verwenden Sie die **englische** ID. Die
+  Website findet die übersetzte Überschrift an derselben Position, deshalb brauchen beide
+  Seiten dieselben Überschriften auf denselben Ebenen. Sonst öffnet der Link die
+  englische Seite an diesem Abschnitt.
+- Für einen Abschnitt **derselben** Seite verwenden Sie die ID der übersetzten
+  Überschrift.
 
-- Ein Link auf einen Abschnitt einer **anderen** Seite trägt die **englische**
-  ID, kopiert von der englischen Seite. Die Website ordnet sie der übersetzten
-  Überschrift an derselben Position zu, daher brauchen beide Seiten dieselben
-  Überschriften auf denselben Ebenen. Ist das nicht der Fall, öffnet der Link
-  die englische Seite an diesem Abschnitt.
-- Ein Link auf einen Abschnitt **derselben** Seite trägt die ID, die die
-  übersetzte Überschrift auf dieser Seite hat, weil die Website sie nicht
-  ändert.
+`check_site_anchor_links.py` liest die Seitenquellen, und die Testsuite führt es ebenfalls
+aus. Es schlägt fehl, wenn:
 
-`python scripts/dev/check_site_anchor_links.py` prüft beide Regeln auf jeder
-Seite, ohne die Website zu bauen, und die Testsuite führt es bei jeder Änderung
-an der Website aus. Es schlägt fehl, wenn:
+- ein Link einen Abschnitt nennt, den die geöffnete Seite nicht hat;
+- eine aktuelle Übersetzung andere Überschriften hat als die englische Seite;
+- ein Element wie `<a href="/docs/…">` oder `<Card href="/docs/…">` einen
+  Dokumentationslink enthält; nur Markdown-Links werden auf die übersetzte Seite gelenkt;
+- ein Link als `/<language>/docs/<page>` geschrieben ist und diese Sprache keine solche
+  Seite hat;
+- eine Überschrift leer ist oder mit `===` oder `---` unterstrichen ist, statt mit `#` zu
+  beginnen.
 
-- ein Link mit einem `#section` eine Überschrift nennt, die die Seite, die er
-  öffnet, nicht hat;
-- eine Übersetzung, die den aktuellen englischen Text verzeichnet, andere
-  Überschriften als die englische Seite hat, was die Zuordnung brechen würde;
-- ein explizites Element wie `<a href="/docs/…">` oder `<Card href="/docs/…">`
-  einen Dokumentationslink trägt, denn nur Markdown-Links werden auf die
-  übersetzte Seite gelenkt;
-- ein Link von Hand als `/<language>/docs/<page>` geschrieben ist, für eine
-  Seite, die diese Sprache nicht übersetzt hat, was ein englisches Duplikat
-  ist;
-- eine Überschrift eine Setext-Überschrift ist (mit `===` oder `---`
-  unterstrichen) oder leer ist, weil die Prüfung sie nicht unter den
-  Überschriften der Seite einordnen kann.
+Wenn Sie eine Überschrift umbenennen, ändert sich ihre ID, und Links darauf brechen in
+jeder Sprache. Aktualisieren Sie sie, oder behalten Sie die alte ID:
+`## New heading [#old-id]`. Verwenden Sie dieselbe Form, wenn die Prüfung die ID einer
+Überschrift nicht ermitteln kann.
 
-Eine Überschrift, deren Text die Prüfung nicht exakt in eine ID umwandeln kann,
-erhält stattdessen eine explizite ID: `## Heading [#custom-id]`. Das Umbenennen
-einer Überschrift ändert ihre ID, sodass ein Link darauf auf jeder Seite,
-Übersetzungen eingeschlossen, die Prüfung dann nicht besteht: Aktualisieren Sie
-die Links, oder behalten Sie die alte ID an der umbenannten Überschrift mit
-`[#old-id]`.
+Der Job `docs-build` führt außerdem `python scripts/dev/check_built_docs_links.py site/dist`
+auf der fertigen Website aus. Er schlägt fehl, wenn ein Link die englische Seite öffnet,
+obwohl die Sprache eine Fassung hat, die die Website hätte verwenden können, oder wenn er
+einen Abschnitt nennt, den die gebaute Seite nicht hat.
 
-Die Website wählt die Zielseite eines Links beim Bauen aus, daher führt der Job
-`docs-build` auch `python scripts/dev/check_built_docs_links.py site/dist` auf
-der fertigen Website aus. Es schlägt fehl, wenn ein Link auf einer übersetzten
-Seite noch die englische Seite öffnet, obwohl seine Sprache eine Kopie hat, die
-die Website hätte verwenden können, und wenn ein Abschnittslink eine ID nennt,
-die die gebaute Seite, die er öffnet, nicht hat.
+## Suchmaschinen
+
+Jede Seite führt ihre eigenen Übersetzungen auf, und nur die vorhandenen, dazu einen
+`x-default`-Link zur englischen Seite:
+
+```html
+<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/docs/..." />
+<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/docs/..." />
+<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/docs/..." />
+```
+
+Der `canonical`-Link einer Seite ist immer ihre eigene Adresse, nie die einer anderen
+Sprache. Beides kommt aus `site/lib/hreflang.ts`.
+
+## Seiten von rechts nach links
+
+Arabische Seiten haben `<html lang="ar" dir="rtl">`. Damit das Layout in beiden
+Richtungen funktioniert, gestalten Sie mit logischen Eigenschaften
+(`margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `text-align: start`),
+nicht mit links und rechts. Setzen Sie innerhalb von arabischem Text einen englischen
+Namen oder Befehl in `<bdi>`.

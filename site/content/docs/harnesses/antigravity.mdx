@@ -1,219 +1,123 @@
 ---
 title: "Antigravity"
-description: "Apothem harness adapter for Antigravity (Preview)."
+description: "What Apothem sets up for Google Antigravity: a plugin for its CLI, App and IDE with skills, rules and helpers, where each part goes, and what an update removes."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Google
-- **Install name:** `antigravity`
-- **Status:** Preview
-- **Native config:** `~/.gemini/GEMINI.md` plus
-  `~/.gemini/config/plugins/apothem/`
+Google's Antigravity gets a block in `~/.gemini/GEMINI.md` and one plugin with
+Apothem's skills, rules and helpers. The CLI, the App and the IDE all load that
+plugin. The adapter is a preview.
 
-## Installation
+## Install
 
 ```bash
 apothem install --harness antigravity
 ```
 
-The adapter renders the shared profile to `~/.gemini/GEMINI.md` and installs
-Apothem support cohorts as an Antigravity plugin. The plugin folder is shared by
-the Antigravity CLI, App, and IDE, so all three load the plugin.
+The CLI updates itself. If you turned that off with
+`AGY_CLI_DISABLE_AUTO_UPDATE=true`, update it first: older releases do not load
+plugins from this folder.
 
-**Files written:** `~/.gemini/GEMINI.md`,
-`~/.gemini/config/plugins/apothem/plugin.json`,
-`~/.gemini/config/plugins/apothem/skills/`,
-`~/.gemini/config/plugins/apothem/rules/`,
-converted local helper definitions inside the plugin,
-`~/.gemini/config/plugins/apothem/.apothem/support/templates/`, and
-`~/.gemini/config/plugins/apothem/.apothem/support/hooks/`. The install also
-creates the Apothem data folder, `~/.gemini/.apothem/` by default, with
-`contexts/`, `learning/` and `memory/` in it.
-Plans live only in a project, under `.apothem/plans/`.
+## What it writes
 
-The Apothem block in `~/.gemini/GEMINI.md` ends with an Apothem support files
-section that names the absolute directory each repository-style citation
-resolves against: `rules/<name>.md` under the plugin's `rules/`, and
-`templates/...` and `hooks/...` under the plugin's `.apothem/support/`.
+| Under `~/.gemini/` | What it is |
+| --- | --- |
+| `GEMINI.md` | One Apothem block: your profile, and the full paths of the support files. Your text around it stays |
+| `config/plugins/apothem/plugin.json` | The plugin's name, version and listing details |
+| `config/plugins/apothem/README.md`, `assets/logo.svg` | What the plugin's page shows |
+| `config/plugins/apothem/skills/` | Skills, and commands as skills |
+| `config/plugins/apothem/rules/` | The rules |
+| `config/plugins/apothem/agents/` | The helpers |
+| `config/plugins/apothem/.apothem/support/` | Templates and hook files, for reference |
+| `.apothem/` | Your data: `contexts/`, `learning/` and `memory/`. [Plans](/docs/reference/plans-discipline) stay in each project |
 
-**Plugin folder.** Antigravity loads a plugin from
-`~/.gemini/config/plugins/<name>/` without a registration step
-([Antigravity plugins documentation](https://antigravity.google/docs/plugins)),
-and the adapter writes the Apothem plugin there. Current CLI releases load
-plugins from this folder; the CLI updates itself, so if you turned updates off
-with `AGY_CLI_DISABLE_AUTO_UPDATE=true`, update it before relying on the
-plugin. The Antigravity App and IDE load the same folder, so the Apothem
-plugin, with its always-on rules, skills, and helper definitions, applies in
-all three. Antigravity documents no per-tool switch for a plugin: `plugin.json`
-has no field that limits a plugin to one of them. An earlier Apothem release
-wrote the plugin to `~/.gemini/antigravity-cli/plugins/apothem/`, in the CLI's
-own data folder; an install or update over such an install backs that folder up
-and removes it (see [Uninstalling](#uninstalling)).
+- **No registration step.** Antigravity loads any plugin in
+  `~/.gemini/config/plugins/<name>/`
+  ([plugins](https://antigravity.google/docs/plugins)). It documents no way to limit
+  one to the CLI, the App or the IDE.
+- **Other tools read `~/.gemini/GEMINI.md` too,** so the block names no single tool
+  as its reader. The [registry](/docs/reference/harness-registry#shared-roots) lists
+  them.
+- **Hooks are not registered.** Antigravity uses its own `hooks.json` format, which
+  Apothem does not write yet.
+- **Adding keys to `plugin.json`:** `agy plugin validate` reports any key that is not
+  in the [published schema](https://antigravity.google/docs/build-plugins).
 
-**Plugin rules.** Antigravity discards any file in a plugin's `rules/`
-directory that does not open with a valid `trigger`
-([Antigravity rules documentation](https://antigravity.google/docs/rules)), so
-each Apothem rule is converted on install. A rule that always applies gets
-`trigger: always_on`; a rule scoped to paths gets `trigger: glob` with the same
-patterns in `globs`; any other rule gets `trigger: model_decision`. Every rule
-keeps its `description`, and its body without the closing `## Bindings`
-section of maintainer cross-references. Five rules always apply: `agnostic-posture`,
-`authority-inquiry`, `session-closure`, `context-management`, and the rule index
-`apothem-rule-index`, which names every other rule and when to read it. The other
-rules carry `trigger: glob`. Antigravity shares a 20,000-token budget across
-always-on rules and turns the largest into on-demand pointers past it; the five
-rules come to about 5,000 tokens, so none is turned into a pointer.
+**Browser and desktop:** browser control is built in: the Antigravity app runs a browser helper, and the CLI and IDE offer a `/browser` command that drives your local Chrome. Desktop control comes from an MCP server you add.
 
-**Plugin manifest.** `plugin.json` carries only `name` and `description`. The
-plugin schema published on Antigravity's
-[Build plugins page](https://antigravity.google/docs/build-plugins) requires
-`name`, also lists keys such as `displayName`, `version`, and `author`, and
-admits no other key, so `agy plugin validate` reports a key it does not list.
+### Rules
 
-**Plugin helpers.** Helper definitions in the plugin's `agents/` directory
-carry `name` and `description`. Antigravity's `tools` list uses its own tool
-names, and the docs warn that an unknown name can hang the subagent, so no tool
-list is emitted and helpers inherit the parent's tools. Because nothing on
-Antigravity enforces a read-only limit, those helpers' descriptions drop the
-"read-only" label.
+Antigravity ignores a plugin rule that does not open with a valid `trigger`
+([rules](https://antigravity.google/docs/rules)), so the install converts each one:
 
-**Shared user anchor.** `~/.gemini/GEMINI.md` is also the user-scope anchor for
-Gemini-family tooling. The Antigravity adapter keeps its rules, skills, helper
-definitions, templates and hook files inside the `apothem` plugin under
-`~/.gemini/config/plugins/`, so it does not claim generic Gemini CLI project
-directories. The Apothem data folder sits outside the plugin, at
-`~/.gemini/.apothem/` by default. Because more than one
-tool loads `~/.gemini/GEMINI.md`, the Apothem block there is written as global
-guidance that names no single tool as its reader.
+- **Five rules are always on:** `agnostic-posture`, `authority-inquiry`,
+  `session-closure`, `context-management`, and `apothem-rule-index`, which names every
+  other rule and when to read it.
+- **The others load by path,** with `trigger: glob` and the rule's patterns in `globs`.
+- Each keeps its `description` and its text, without the closing `## Bindings` section
+  for maintainers.
 
-## Profile-to-native-config mapping
+Always-on and global rules, yours included, share 20,000 tokens. Past that, Antigravity
+turns the largest into pointers it reads on demand. Apothem's five take about 6,000.
 
-The adapter reads Apothem's shared profile and renders the instruction anchor
-plus support cohorts on every `apothem install` or `apothem update` run.
+### Helpers
 
-## Compatibility notes
+A helper file has a `name` and a `description` but no tool list, so the helper gets the
+parent's tools. Antigravity has its own tool names, and its docs warn that an unknown
+one can hang a subagent. Nothing there enforces a read-only limit either, so the
+descriptions do not say "read-only".
 
-Preview adapter. The `GEMINI.md` anchor is active instruction content; the
-Antigravity plugin preserves converted command skills, reusable skills, local
-helper definitions, rules, templates, and hook support material in a clear
-Apothem-owned namespace.
-Hook files are not registered as active Antigravity hook events until the
-adapter owns a schema translation layer for Antigravity `hooks.json`.
+### Skill names
 
-## Verification
+Antigravity's docs give two forms for a plugin skill: `apothem:<name>` on one page, and
+`/<name>` on the plugin pages. They do not say which applies. To see yours, run `/skills`
+in the CLI, or in the App open **Settings** (bottom of the left sidebar), pick the project
+and look under **Customizations**. `agy plugin list --json` does not help: it leaves the
+prefix out.
 
-```bash
-apothem verify --harness antigravity
-```
+`/plan` and `/goal` are Antigravity's own, so the install does not write skills with
+those names.
 
-The verify command confirms that:
+A skill can be [listed twice](/docs/reference/harness-registry#skills-listed-twice)
+if you also install Apothem for a tool that uses `~/.agents/skills/`.
 
-1. The native context file, `~/.gemini/GEMINI.md`, exists and is non-empty.
-2. Each managed target in the plugin folder is in place: the plugin manifest
-   `plugin.json` exists, is non-empty, and parses as JSON, and the plugin's
-   `skills/`, `rules/`, `agents/`, `.apothem/support/templates/` and
-   `.apothem/support/hooks/` folders exist. A missing folder fails the check.
-   Verify does not check the plugin name; inspect that field yourself after
-   changing it.
+## Check, update and uninstall
 
-Add `--profile PATH` to also confirm that the installed files match that
-profile.
+[The shared section](/docs/harnesses#check-update-and-uninstall) covers all three. For
+Antigravity:
 
-## Updating
+- **Verify** does not check the plugin's name in `plugin.json`. Look at it yourself if
+  you changed it.
+- **Two old paths are removed** by every install, update and uninstall, with any files of
+  yours in them. Both are backed up first:
+  - `~/.gemini/antigravity-cli/plugins/apothem/`, where an earlier release put the plugin.
+  - `~/.antigravity/profile.yaml`. No Apothem release writes it, so move a file of your
+    own away from there first.
+- **A link stops that removal.** A symbolic link or Windows junction at the old plugin
+  path, above it or in it stays, with a warning that names it, and what it points to is
+  not touched. If it points to the current plugin, delete it yourself once nothing uses
+  the old path.
+- **An uninstall fails** if it cannot remove the old plugin folder.
 
-```bash
-apothem update --harness antigravity
-```
+### If App data went missing
 
-Re-derives the native config from the current shared profile state. Run after
-editing `~/.config/apothem/profile.yaml` or upgrading the installed Apothem
-package.
+Earlier releases removed `~/.gemini/antigravity/`, the App's own folder, on each
+install and update. It holds the sign-in tokens for MCP servers
+(`mcp_oauth_tokens.json`), session transcripts (`brain/`), older global skills
+(`skills/`) and `sidecar_data/`. This release never touches it. The folders of the CLI
+(`~/.gemini/antigravity-cli/`) and the IDE (`~/.gemini/antigravity-ide/`) kept their
+settings and history.
 
-## Uninstalling
+Each removal first saved a copy in
+`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. This release never
+deletes such a copy, but an earlier one kept only the newest 10 and may have.
 
-```bash
-apothem uninstall --harness antigravity
-```
+1. Copy `~/.apothem/backups/` somewhere else before you run Apothem again.
+2. Copy what you need from there back into `~/.gemini/antigravity/` by hand. Each
+   `<timestamp>` holds the folder as it was at that install or update.
 
-Removes the Apothem block from `~/.gemini/GEMINI.md` and keeps any other text
-in it. The file is deleted only when nothing else remains in it. Also removes
-Apothem's keys from `plugin.json` in the plugin folder
-`~/.gemini/config/plugins/apothem/` and keeps yours, and removes the Apothem
-files in that folder's `skills/`, `rules/`, `agents/`, and `.apothem/support/`
-subfolders; other files there stay. The `memory/`, `contexts/` and `learning/`
-stores in the data folder go too, unless another Apothem install still uses
-them. Each file is backed up under
-`~/.apothem/backups/` before it is changed or removed. The shared profile YAML
-and Apothem engine are unaffected.
+The [changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) names
+the releases.
 
-An install made by an earlier release holds the plugin in
-`~/.gemini/antigravity-cli/plugins/apothem/`, in the CLI's own data folder. An
-install, an update, or an uninstall over such an install backs that folder up
-under `~/.apothem/backups/` and removes it, files of yours in it included. A
-symbolic link or a Windows junction at that path, above it or inside the folder
-is left in place, with a warning that names it, and nothing it points to is changed or
-backed up. A link at that path that points to the current plugin folder is left
-in place on every run, with a warning: it stays after an uninstall, so delete
-it yourself once nothing uses the old path. An uninstall therefore removes the
-earlier folder and, from the current one, only the Apothem files described
-above. It prints each warning, and it reports a failure rather than success
-when removing the earlier folder fails.
-
-Every install, update and uninstall also backs up
-`~/.antigravity/profile.yaml` under `~/.apothem/backups/` and then removes it.
-No Apothem release writes that file, so move any file of your own there before
-you run one of these commands.
-
-Install, update and uninstall never touch `~/.gemini/antigravity/`, the data
-folder of the Antigravity App. (The CLI's is `~/.gemini/antigravity-cli/` and
-the IDE's is `~/.gemini/antigravity-ide/`.) The App's folder holds its sign-in
-tokens for MCP servers (`mcp_oauth_tokens.json`), its session transcripts
-(`brain/`), the legacy global skills folder (`skills/`), and `sidecar_data/`.
-Earlier releases treated that folder as a layout Apothem used before its first
-release: they backed it up under `~/.apothem/backups/` and removed it on every
-install and update. The CLI's own settings and session history, in
-`~/.gemini/antigravity-cli/`, were not affected.
-
-If an App sign-in, a session transcript, or a skill of yours went missing, the
-copies are in
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`: one set for
-each earlier install or update that found the folder, each holding the folder as
-it stood then. Apothem keeps only the newest 10 Antigravity backup sets, so
-copies from older installs may already be gone, and the next install, update,
-uninstall, or rollback prunes again. Copy the sets you need out of
-`~/.apothem/backups/` first.
-
-## Conformity gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Run it from your project folder. On Windows, use `python` in place of
-`python3` and the full path, since Windows PowerShell and cmd do not expand
-`~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell, or
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. The path is
-where the installer puts the engine, and `-E -s` keeps your `PYTHONPATH` and
-user site-packages out of the gate; [Conformity gate](/docs/conformity-gate)
-explains both and the other installs.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| Config file not found | Re-run `apothem install --harness antigravity` |
-| Verification failed | Run `apothem update --harness antigravity`, then verify again |
-| Unexpected config content | Check `~/.config/apothem/profile.yaml` or `--profile PATH`, then re-run `apothem update --harness antigravity` |
-
-## Configuration knobs
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Preview install without writing files. |
-
-## See also
-
-- [All harnesses](/docs/harnesses) — the full catalog of supported tools
-- [Install guide](/docs/install) — install Apothem into this harness
-- [`apothem harnesses` reference](/docs/cli-reference/harnesses) — list and inspect adapters from the CLI
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

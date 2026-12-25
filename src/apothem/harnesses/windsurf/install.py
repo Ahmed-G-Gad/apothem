@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the windsurf harness adapter.
 
-Materializes the apothem Windsurf rules surface into the operator-supplied
+Materializes the Apothem Windsurf rules surface into the operator-supplied
 project root. The windsurf harness rebranded to Devin Desktop (OTA
 2026-06-02); its preferred workspace-rules surface is now the project-scope
 multi-file format at ``<project>/.devin/rules/*.md`` (per
@@ -30,7 +28,9 @@ shared driver at ``apothem.harnesses._shared.install_driver``. The
 ``--project <path>`` value the CLI threads through; absence of
 ``--project`` is rejected upstream at ``apothem.cli._materialize`` via the
 ``requires_project`` opt-in. The ``${USER_HOME}`` placeholder is the user home, and
-the folders under it are shared with every other install that names them.
+the folders under it are shared with every other install that names them. In
+Devin's own user config the install adds one key, where it is not set (see
+:mod:`apothem.lib.user_settings`).
 
 The hook registration is the SessionStart bootstrap and the PostToolUse
 proactive-compaction tracker, the two events whose ``additionalContext`` Devin Local

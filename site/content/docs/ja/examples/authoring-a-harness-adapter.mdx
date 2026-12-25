@@ -1,39 +1,17 @@
 ---
 title: "ハーネスアダプターの作成"
-description: "新しい Apothem ハーネスアダプターをゼロから作成するためのステップバイステップガイド。"
+description: "新しい Apothem ハーネスアダプターを作成する手順ガイド。"
 machineTranslated: true
-sourceHash: "58a15cfb0b9fdb68"
+sourceHash: "f2eb4ee968d098df"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-このガイドでは、`HarnessAdapter` プロトコルを使用して、Apothem ハーネス
-アダプターをゼロから作成する手順を説明します。
+Apothem が設定できるツールをもう 1 つ増やします。アダプターは別のパッケージではなく Apothem の一部です。コマンドラインは、自身のレジストリにあるアダプターだけを読み込みます。必要なものは、Python 3.10 以降、リポジトリのチェックアウト、そのツールの設定形式のドキュメントです。
 
-## 前提条件
+## 1. アダプターを書く
 
-- Python 3.10+
-- 設定形式が分かっている、対象のハーネス
-- [ハーネスアダプター抽象化](/docs/architecture/harness-adapter-abstraction)の理解
-
-## ステップ 1：アダプターパッケージを作成する
-
-```bash
-mkdir apothem-myadapter
-cd apothem-myadapter
-```
-
-```toml
-# pyproject.toml
-[project]
-name = "apothem-myadapter"
-version = "X.Y.Z"
-requires-python = ">=3.10"
-```
-
-## ステップ 2：アダプターを実装する
+`src/apothem/harnesses/my_harness/__init__.py` を作成し、名前が `Adapter` で終わるクラスをちょうど 1 つ定義します。
 
 ```python
-# src/apothem_myadapter/adapter.py
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +19,7 @@ from apothem.harnesses import HarnessAdapter
 
 
 class MyHarnessAdapter(HarnessAdapter):
-    """Implements the HarnessAdapter protocol for "My Harness".
-
-    First-party adapters in the apothem tree usually delegate to the
-    ``make_user_scope_adapter`` / ``make_project_scope_adapter`` factories in
-    ``apothem.harnesses._shared.wrapper_factories`` and declare their install
-    rules in ``src/apothem/lib/propagation-manifest.yaml``. Implementing the
-    protocol directly, as shown here, is the clearest way to read its surface.
-    """
+    """Writes the profile's rules to My Harness's config file."""
 
     @property
     def name(self) -> str:
@@ -56,17 +27,17 @@ class MyHarnessAdapter(HarnessAdapter):
 
     @property
     def output_path(self) -> Path:
-        # The single native config file this adapter owns on disk.
+        # The one native config file this adapter owns.
         return Path.home() / ".myharness" / "config.md"
 
     def install(self, profile: dict[str, Any]) -> object:
-        # ``profile`` is the loaded shared-profile dict (rules, skills, hooks...).
+        # ``profile`` is the shared profile, already loaded and validated.
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(self._render(profile), encoding="utf-8")
         return self.output_path
 
     def update(self, profile: dict[str, Any]) -> object:
-        return self.install(profile)  # idempotent re-materialization
+        return self.install(profile)
 
     def uninstall(self) -> None:
         self.output_path.unlink(missing_ok=True)
@@ -78,28 +49,30 @@ class MyHarnessAdapter(HarnessAdapter):
         return self.output_path.is_file() and self.output_path.stat().st_size > 0
 
     def _render(self, profile: dict[str, Any]) -> str:
-        # Translate the profile into the harness's native format.
         rules = profile.get("rules", [])
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem はサードパーティ製のアダプターを検出しません。まず Apothem のチェックアウトで、`src/apothem/lib/harness_registry_data.py` の `HARNESS_REGISTRY` タプルにアダプターを追加してください。同じファイルの `SUPPORTED_HARNESS_COUNT` も 1 増やしてください。それまでは、`apothem install --harness my-harness` が ID を拒否します。
+これは[プロトコル](/docs/architecture/harness-adapter-abstraction#protocol-definition)の全体を示していますが、`config.md` をバックアップせずに上書き・削除します。提供されているアダプターはそうしません。`apothem.harnesses._shared.wrapper_factories` の `make_user_scope_adapter` か `make_project_scope_adapter` でクラスを組み立て、インストールするものを `src/apothem/lib/propagation-manifest.yaml` に列挙します。実際のアダプターを作るときは、`src/apothem/harnesses/zed/` のような小さいものをコピーしてください。
 
-## ステップ 3：インストールしてテストする
+## 2. 登録する
+
+一致させる必要があるすべてのファイルは[開発者ガイド](/docs/developer-guide#add-or-change-a-harness-adapter)に一覧があります。次の 2 つがないと、`install --harness my-harness` は動作しません。
+
+- **`src/apothem/lib/harness_registry_data.py`**: `HARNESS_REGISTRY` に行を追加し、`SUPPORTED_HARNESS_COUNT` を 1 増やします。
+- **`src/apothem/lib/harness-presence.yaml`**: `install` がマシン上でツールを見つける方法を指定します。値はアダプターの `STANDARD-CONVENTION-PIN.md` からコピーします。`executables` にはコマンド名、`config_homes` にはツール固有の設定フォルダーかファイルを指定します。ツールのコマンドが文書化されていない場合は、フォルダーを指定し、その旨を `clarify` の注記に書きます。見つける対象のツールがない場合は、`gate: not-applicable` を設定します。
+
+この 2 つのファイルが異なるハーネスを列挙している場合や、使ったコマンド、パス、変数が pin に記載されていない場合は、テストが失敗します。
+
+## 3. テストする
+
+`tests/unit/test_my_harness_adapter.py` を書いてください。pytest はホームフォルダーを一時フォルダーに移すため、マシン上のものは何も変わりません。次に、チェックアウトのルートから実際のインストールをプレビューします。
 
 ```bash
-apothem install --harness my-harness
-apothem verify --harness my-harness
+python -m pytest tests/unit/test_my_harness_adapter.py
+PYTHONPATH=src python -m apothem install --harness my-harness --dry-run --include-absent
 ```
 
-## ステップ 4：pyproject.toml ドキュメントに追加する
+## 4. 提出する
 
-[ハーネスページテンプレート](/docs/harnesses)に従って、
-`site/content/docs/harnesses/my-harness.mdx` にハーネスを記載します。
-
-## ステップ 5：取り込みのために提出する
-
-Apothem リポジトリで、次を含むプルリクエストを開きます：
-- アダプターパッケージ（またはそれへのリンク）
-- ドキュメントページ
-- `tests/packaging/test_myadapter_install.py` にある検証テスト
+ハーネスのページ `site/content/docs/harnesses/my-harness.mdx` を追加し、プルリクエストを作成してください。ページとプルリクエストに必要な内容は[アダプターのランブック](/docs/runbooks/new-harness-adapter-authoring)にあります。

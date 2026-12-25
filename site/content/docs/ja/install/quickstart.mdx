@@ -1,49 +1,38 @@
 ---
 title: "クイックスタート"
-description: "Apothem をインストールし、プロファイルを作成し、最初のハーネスをマテリアライズして検証する — 期待される出力付きの、コピー＆ペーストで進めるツアー。"
+description: "Apothem をインストールし、プロファイルを自分用にして、最初のツールに適用し、結果を確認します。コピー＆ペーストで進められ、想定される出力も示します。"
 machineTranslated: true
-sourceHash: "549fab5f56f4cf9e"
+sourceHash: "b3443fffc405529f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-これは、何もない状態から検証済みのハーネス構成に至る最短経路です。インストールし、共有プロファイルを作成し、1 つのツールのネイティブ設定をマテリアライズし、それを確認し、最初の編集を行います。
-すべてのコマンドは実在し、コピー＆ペーストでそのまま実行でき、各ステップはクリーンな実行で何が出力されるかを示します。
-インストール自体は 2 分未満で完了します。プロファイルの編集は、あなたが望むだけの時間がかかる唯一の部分です。
+5 つの手順で、何もない状態から、自分のプロファイルで 1 つのツールを設定して確認するところまで進みます。例はインストーラーの既定である **Claude Code** です。[ハーネス一覧](/docs/harnesses)の任意の名前に置き換えられます。各手順の詳しい説明が必要な場合は、代わりに[チュートリアル](/docs/tutorials/getting-started)に従ってください。
 
-終わるころには、あなたが書いたプロファイルから生成された、動作するハーネス構成が手元にあります — そして、プロファイルの変更を 1 つのツールまたはすべてのツールへ送り出し直す 1 つのコマンドも分かるようになります。
-
-<Callout title="説明付きの、ゆっくり進む版が必要ですか？">
-  [入門チュートリアル](/docs/tutorials/getting-started)は、同じ範囲を、各ステップとそれが重要な理由をより詳しく説明しながら進みます。
-  このページは、簡潔で出力を主体としたツアーです。
-</Callout>
-
-例のハーネスとして **Claude Code** を使います — これはインストーラーのデフォルトです。
-別のツールを対象にするには、どのステップでもアダプター名を差し替えてください。サポートされているすべての名前は[ハーネス一覧](/docs/harnesses)にあります。
+Python 3.10 以降、`git`、`gpg` が必要です。npx、Claude Code プラグイン、エディターの拡張機能を使いたい場合は、[インストール](/docs/install#choose-a-channel)を参照してください。
 
 ## 1. Apothem をインストールする
 
-Apothem は自己完結型ランタイムとして出荷されます——エンジンは、ベンダリングされた依存関係とともに、そのソースツリーから直接実行されます。1 つのコマンドでソースを取得し、エンジンを配置して、最初のハーネスをマテリアライズします。インストーラーは最初に署名済みリリースを検証します。署名済みのリリースタグをメンテナー鍵と照合し、[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) がインストールされている場合は署名済みのリリースアーカイブも確認します。確認に失敗すると `~/.apothem` が変更される前にインストールは停止し、そこにある git クローンで追跡対象のファイルに変更がある場合は、それらをコミットまたはスタッシュするまで更新は停止します。最初のインストールの前に一度、メンテナーの署名鍵をインポートし、フィンガープリントが `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` と表示されることを確認してください:
+メンテナーの署名鍵を一度だけ取り込んでください。インストーラーはこの鍵でリリースを確認します。
 
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-その後、インストーラーを実行します:
+フィンガープリントが `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` であることを確認してから、インストーラーを実行してください。
 
-```bash title="macOS · Linux · WSL2"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell 5.1+"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-インストーラーには、システムの Python 3.10+ が必要で、ネットワーク形式の場合はさらに `git` と `gpg`（および任意で cosign）が必要です。インストーラーは前提条件をチェックし、エンジンを `~/.apothem` 配下に配置します。`click` または `rich` が不足している場合、インストーラーは、あなたの確認を得たうえで、または `--yes`（PowerShell では `-Yes`）か `APOTHEM_AUTO_INSTALL_DEPS=1` が指定されている場合に、そのパッケージをインストールします。それ以外の場合は、実行すべき pip コマンドを示して停止します（[前提条件の一覧](/docs/install#prerequisites-at-a-glance)を参照）。完了時には次のステップのバナーを表示します。POSIX で、シムのディレクトリがすでに `PATH` 上にある場合、バナーは次のようになります:
+インストーラーは Apothem を `~/.apothem` に置き、プロファイルを作成し、Claude Code の設定をインストールして検証し、`apothem` コマンドを追加します。終了時のメッセージは次のように始まります（Windows では 1、2 語異なります）。
 
 ```text
 Installation complete.
@@ -51,149 +40,78 @@ Installation complete.
 The 'apothem' command is on your PATH.
 
 Recommended first step — the guided setup (profile -> preview -> install):
-
   apothem quickstart
 ```
 
-<Callout title="プロファイルなしでの初回実行">
-  まだプロファイルがない場合、インストーラーはサンプルプロファイル（ソースツリー内の `src/apothem/schemas/profile.example.yaml`）を `~/.config/apothem/profile.yaml` にコピーし、そのまま続行します。同じ実行の中で最初のハーネスをマテリアライズし、それを検証します。
-  このサンプルは見本であり、空のプロファイルではありません。
-  サンプルの識別情報フィールドはプレースホルダーであるため、インストールは注意書きを出力します。さらに、3 つのサンプルルール、2 つのサンプル MCP サーバー（`https://mcp.example.invalid/docs` にある `docs` と、`npx` で起動する `filesystem` サーバー）、`harnesses:` 配下のハーネスごとのオーバーライド、そして `antigravity` と `open-claw` を `--harness all` から除外するリストも含まれています。
-  OpenCode や Qwen Code のように、プロファイルから MCP サーバーを受け取るハーネスは、両方のサンプルサーバーを自身の設定に取り込みます。
-  ステップ 2 で、不要なものを削除してプロファイルを自分のものにし、ステップ 5 と同様に `apothem update --harness <name>` で適用してください。
-</Callout>
+この提案は省略できます。以下の手順で同じことを手作業で行います。代わりにフォルダーを `PATH` に追加するよう表示された場合は、追加するか、`apothem` の代わりに表示された完全なパスを使ってください。`click` や `rich` がないなどの理由でインストーラーが停止した場合は、[失敗した場合](/docs/install#if-it-fails)を参照してください。
 
-<Callout title="apothem コマンド">
-  インストーラーは `apothem` シムを `$HOME/.local/bin`（POSIX）または `%LOCALAPPDATA%\Microsoft\WindowsApps`（Windows）に書き込み、`PATH` は決して編集しません。
-  そのディレクトリが `PATH` 上にあれば、エンジンを `apothem <command>` として直接実行します。
-  まだ `PATH` 上にない場合、バナーはシムの完全なパス（既定では `~/.local/bin/apothem`）を出力します。シムが配置されなかった場合は、カレントフォルダーを `sys.path` から外した状態でエンジンを起動するコマンドを出力します。各コマンドでは、`apothem` の代わりにバナーが出力したものを使ってください。
-</Callout>
+## 2. プロファイルを自分用にする
 
-[インストールガイド](/docs/install)は、環境変数のオプションとあわせて、その他のインストール経路 — Claude Code プラグイン（`/plugin marketplace add ahmed-g-gad/apothem` の後に `/plugin install apothem@apothem`）、VS Code 系およびその他のツールネイティブな拡張機能、そしてオンデマンドの npx 形式（`npx @ahmed-g-gad/apothem <command>`） — を扱います。
-
-## 2. 共有プロファイルを作成する
-
-`apothem profile init` は、スキーマ上有効な最小のプロファイルを `~/.config/apothem/profile.yaml` に書き込みます。
-そこにすでにプロファイルがある場合（ステップ 1 でインストーラーがサンプルをコピーした場合など）、`init` はエラーで停止し、ファイルは変更しません。上書きするには `--force` を渡すか、ファイルをそのまま残して下に示すように編集してください。
-プロジェクト固有または CI 固有のプロファイルを別の場所に置いている場合は、`--profile PATH` を渡します。
+プロファイルは、すべてのツールが受け取る内容をまとめた 1 つのファイル `~/.config/apothem/profile.yaml` です。インストーラーはサンプルを用意しています。エディターで開いてください。
 
 ```bash
-apothem profile init
-apothem profile show --json
+apothem profile edit
 ```
 
-このスキャフォールドは架空のプレースホルダーの識別情報を使用しており、ハーネスの出力をインストールする前に編集しても安全です。
-`show --json` はそれを読み戻し、`schema_version` から始まる、すべてのデフォルトが埋められた検証済みのプロファイルを報告します。
-`profile init` が書き込むスキャフォールドの場合、コマンドは下のドキュメントを 1 行で出力します。ここでは展開して示します。
-ステップ 1 でインストーラーがコピーしたサンプルプロファイルをそのまま残している場合、出力にはサンプルの値が表示され、そのサンプルルール、MCP サーバー、ハーネスごとのオーバーライドも含まれます。
+`identity:` の下の仮の名前、メールアドレス、Web サイト、GitHub の名前を置き換え、不要なものは削除してください。
 
-```json
-{
-  "schema_version": 1,
-  "identity": {
-    "name": "Example User",
-    "role": "senior software engineer",
-    "email": "dev@example.invalid",
-    "github": "example-user"
-  },
-  "preferences": {
-    "language": "python",
-    "style": "concise"
-  },
-  "rules": [],
-  "seriousness": "PERSONAL_USE",
-  "enforcement": {
-    "sprints": false,
-    "agent_teams": false,
-    "multitasking": false,
-    "continuous_execution": false,
-    "learning_loop": false
-  },
-  "mcp_servers": {},
-  "agent_mcp_servers": {},
-  "harnesses": {},
-  "exclude_harnesses": [],
-  "workspace": {
-    "directory_name": ".apothem",
-    "scope": "project-local"
-  }
-}
-```
+- `rules:` の例 3 つ。
+- `mcp_servers:` の下のサーバーの例 2 つ（`filesystem` と `docs`）。OpenCode や Qwen Code のように、サーバーをプロファイルから取り込むツールに入ります。
+- `harnesses:` の下の、個別のツール向けの設定例。
+- `exclude_harnesses:` の下の `antigravity` と `open-claw`。`--harness all` はこれらを除外します。
+- `install:` の `assume_present:` の下の `zed`。Zed はマシンで見つかったものとして扱います。
 
-不正な形式の編集が表面化するのもここです — YAML が無効な場合、ハーネス設定が書き込まれる前に、`show` がここでそれを報告します。
-`apothem profile edit`（エディターでプロファイルを開きます）でプロファイルを自分のものにするか、1 つのキーをその場で設定します。
+ファイルを開かずに値を 1 つ変更するには、次のようにします。
 
 ```bash
 apothem profile set identity.name "Your Name"
 ```
 
-## 3. ハーネスアダプターをインストールする
+```text
+✓ Set identity.name = 'Your Name'
+```
 
-主に使うハーネスのアダプターをマテリアライズします。
-これはあなたのプロファイルを読み取り、そのツールのネイティブ設定を書き込みます。
+`apothem profile show --json` は、既定値を補ったすべての設定を表示するか、ファイルが無効な場合は誤りを示します。代わりに最小の有効なプロファイルから始めるには、`apothem profile init --force` を実行してください。このコマンドはファイルを上書きします。各キーは[プロファイルのフィールド](/docs/reference/profile-fields)で説明しています。
+
+## 3. 適用して確認する
 
 ```bash
-apothem install --harness claude-code
+apothem update --harness claude-code
+apothem verify --harness claude-code
 ```
 
 ```text
-✓ Installed claude-code -> /home/you/.claude/settings.json
+✓ Updated claude-code -> /home/you/.claude/settings.json
+✓ claude-code is verified at /home/you/.claude/settings.json
 ```
 
-プロジェクトスコープのアダプターはルールファイルをプロジェクトの内部に書き込むため、`--project PATH` が必要です。そのうち 7 つは、スキルと共有ルールもホームディレクトリ内のフォルダーに書き込み、`--project` はそれらの書き込み先を変えません。
-`--dry-run` を使うと、ファイルを書き込まずに任意のインストールをプレビューできます。
+これらの行の上に注記が表示されることがあります。ファイルがない、空である、無効である場合、`verify` は0 以外の終了コードを返すため、スクリプトで利用できます。インストール済みのファイルがプロファイルと一致しない場合にも失敗させるには、`--profile PATH` を追加してください。`apothem doctor` は、インストール済みのすべてのツールを、フックも含めて一度に確認します。
+
+プロファイルを変更するたびに、`apothem update` をもう一度実行してください。
+
+## 4. 別のツールを追加する
+
+一部のツールはプロジェクト単位で設定し、`--project` が必要です。どのインストールでも `--dry-run` を付けると、書き込まれる内容を確認できます。
 
 ```bash
-apothem install --harness cursor --project . --dry-run
-apothem install --harness cursor --project .
+apothem install --harness grok-build --project . --dry-run
+apothem install --harness grok-build --project .
 ```
 
-`--harness all` を使うと、レジストリに登録されたセット全体を一度にインストールできます。この選択はプロジェクトスコープとユーザースコープの両方のファイルを書き込むため、コマンドは具体的な対象を場所ごとにまとめて表示します。対話型のターミナルでは、プロジェクトルートの外に書き込む前に確認を求めます。ターミナルがない実行、`--yes` を付けた実行、`--format json` を付けた実行は、確認なしで書き込みます。`--dry-run` は何も書き込みません。セット全体は、次のコマンドで実行します。
+プロジェクト単位のツールのうち 8 つは、`--project` の指定にかかわらず、ホームフォルダー内のフォルダーにもスキルと共有ルールを書き込みます。一覧は[インストールのリファレンス](/docs/cli-reference/install#folders-in-your-home-directory)にあります。
+
+このマシンで見つかったすべての対応ツールを設定するには、次のようにします。
 
 ```bash
 apothem install --harness all --project .
 ```
 
-サポートされているすべての名前は[ハーネスの完全な一覧](/docs/harnesses)を、オプションの全体は [install リファレンス](/docs/cli-reference/install)を参照してください。
+このコマンドは、スキップするツールの名前を示し、書き込むファイルを一覧表示し、プロジェクトの外に書き込む前に確認します。`--yes` や `--format json` を指定した場合、またはターミナルがない場合は、確認せずに書き込みます。GLM には検出できるプログラムがないため、名前を指定した場合（`--harness glm`）にのみインストールします。
 
-## 4. 検証する
+## 5. 使う
 
-マテリアライズは作業の半分にすぎません。`verify` で、ハーネスに期待される設定ファイルが配置され、有効であることを確認します。
+任意のプロジェクトで Claude Code を開き、セッションを開始してください。これで、あなたのプロファイルが反映されます。
 
-```bash
-apothem verify --harness claude-code
-```
-
-```text
-✓ claude-code is verified at /home/you/.claude/settings.json
-```
-
-管理対象のターゲットが欠けている場合、管理対象のファイルが空の場合、または JSON か YAML の設定が解析できない場合、`verify` は非ゼロで終了します。`--profile PATH` を追加すると、インストールされたファイルがそのプロファイルと異なる場合にも失敗するようになり、`verify` はドリフトのチェックとして機能します。指定しない場合、古い設定でも検証に通ります。非ゼロの終了コードにより、`verify` をセットアップスクリプトのゲートとして使えます。登録済みのすべてのアダプターを対象とする、マシン全体のヘルスチェックを行うには、次を実行します。
-
-```bash
-apothem doctor
-```
-
-`doctor` はインストール済みのすべてのハーネスをチェックします。各ハーネスは検証に合格しなければならず、そのインストールが登録した各フックコマンドは起動しなければなりません。
-インストールしていないハーネスは一覧に表示されますが失敗にはならないため、失敗するチェックがなければ、インストール済みのハーネスが 1 つだけであっても `doctor` は 0 で終了します。
-
-## 5. 初回実行
-
-設定したばかりのハーネス — この例では Claude Code — を開き、任意のプロジェクトでセッションを開始します。
-ステップ 2 で設定したプロファイルは、いまやそのツールの振る舞いの一部です。
-これが動作する初回実行です。1 つのプロファイルが、実際のセッションを形作っています。
-
-後でプロファイルを変更したときは、再インストールせずに再適用します。
-
-```bash
-apothem update --harness claude-code
-```
-
-別のアダプターを指定すると、そのツールにプロファイルを再適用します（プロジェクトスコープのアダプターの場合は `--project PATH` を追加します）。サポートされているすべてのハーネスに再適用するには、`--harness all --project .` を渡します。
-
-## 次のステップ
-
-- [さらにハーネスを追加する](/docs/install/harness-setup) — ツールごとにステップ 3 を繰り返します。
-- [最初のルールを書く](/docs/usage/writing-rules) — すべてのハーネスが継承する単位です。
-- [プランを作成する](/docs/usage/authoring-plans) — ミッション全体を、決定的なプランパイプラインを通して進めます。
-- [CLI リファレンス](/docs/cli-reference) — すべてのコマンド、フラグ、終了コード。
+- [最初のルールを書く](/docs/usage/writing-rules)と、すべてのツールに反映されます。
+- 大きめの作業を、アイデアから確認済みの結果まで進めるには、[プランを作成してください](/docs/usage/authoring-plans)。
+- [CLI リファレンス](/docs/cli-reference): すべてのコマンド、オプション、終了コード。

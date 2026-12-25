@@ -1,50 +1,38 @@
 ---
-title: "सहायक"
-description: "अनुसंधान, ऑडिट, गुणवत्ता और ऑर्केस्ट्रेशन के लिए स्थायी सहायक एजेंट, फ़्रंटमैटर अनुबंधों और परिनियोजन आइसोलेशन प्रोटोकॉल के साथ।"
+title: "सबएजेंट"
+description: "Apothem के साथ आने वाले सबएजेंट, हर एक किन टूल का इस्तेमाल कर सकता है, और इंस्टॉल के समय हर हार्नेस क्या लागू करता है।"
 machineTranslated: true
-sourceHash: "1909aa56048b3cf9"
+sourceHash: "10019a8a3f800383"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-स्थायी सहायक कैनोनिकल सहायक डायरेक्टरी के अंतर्गत `<name>.md` प्रत्यय वाली सपाट
-फ़ाइलों के रूप में रहते हैं। कैनोनिकल पथ है:
+सबएजेंट (subagent) एक तरह का काम करता है, जैसे ऑडिट या refactor, अपने निर्देशों और टूल सूची के साथ। जो हार्नेस खुद सबएजेंट शुरू करते हैं, वे उसके विवरण से किसी एक को चुनते हैं; आप नाम लेकर भी माँग सकते हैं।
 
-```text
-src/apothem/agents/
-```
+## सभी सबएजेंट
 
-प्रत्येक सहायक एक केंद्रित भूमिका है, जैसे अनुसंधान, ऑडिट, गुणवत्ता, रिफ़ैक्टरिंग,
-या स्कैफ़ोल्डिंग, जिसके अपने टूल प्रतिबंध और अपना सिस्टम प्रॉम्प्ट होते हैं।
+{/* apothem:generated-reference:start */}
 
-प्रत्येक सहायक का विवरण "Use proactively for" शब्दों के बाद उन अनुरोधों का नाम
-देता है जो उसे भेजे जाने चाहिए। Claude Code उस शब्दावली को पढ़ता है और मेल खाने
-वाला अनुरोध अपने आप उस सहायक को सौंप देता है। जो कमांड या स्किल उसी दायरे को
-कवर करता है, जैसे `dependency-audit` या `security-audit`, वह काम का वह हिस्सा
-अपने डिफ़ॉल्ट चरण के रूप में सहायक को सौंपता है, छोटी रिपॉज़िटरी में भी। एक कार्य
-एक सहायक को सौंपना एजेंट टीम नहीं है: कई एजेंटों को एक टीम के रूप में चलाना तब
-तक बंद रहता है जब तक आप अपनी प्रोफ़ाइल में `enforcement.agent_teams` सेट नहीं
-करते।
+| Name | Description | Source |
+| --- | --- | --- |
+| `citation-auditor` | Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker. | [`src/apothem/agents/citation-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/citation-auditor.md) |
+| `convention-auditor` | Read-only audit of named repo files: naming, cross-refs, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit. | [`src/apothem/agents/convention-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/convention-auditor.md) |
+| `dependency-auditor` | Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for "audit our dependencies", "dependency risk before release". One CVE: vuln-triage; signing: supply-chain-audit. | [`src/apothem/agents/dependency-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/dependency-auditor.md) |
+| `design-critic` | Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review. | [`src/apothem/agents/design-critic.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/design-critic.md) |
+| `fact-checker` | Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for "fact-check this claim", "verify this stat/citation". Reports: research. | [`src/apothem/agents/fact-checker.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/fact-checker.md) |
+| `mcp-builder` | Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for &lt;API&gt;' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one. | [`src/apothem/agents/mcp-builder.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/mcp-builder.md) |
+| `memory-auditor` | Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor. | [`src/apothem/agents/memory-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/memory-auditor.md) |
+| `prompt-evaluator` | Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval. | [`src/apothem/agents/prompt-evaluator.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/prompt-evaluator.md) |
+| `quality-gate` | Read-only gate runner: runs the host's build, type-check, test, lint and security checks, or tests alone with root-cause triage; PASS/FAIL with evidence; never fixes. Use for 'run all checks', 'run the tests'. | [`src/apothem/agents/quality-gate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/quality-gate.md) |
+| `refactor-surgeon` | Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract. | [`src/apothem/agents/refactor-surgeon.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/refactor-surgeon.md) |
+| `research-scout` | Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: research; claims: fact-checker. | [`src/apothem/agents/research-scout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/research-scout.md) |
+| `security-scanner` | Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation | [`src/apothem/agents/security-scanner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/security-scanner.md) |
 
-नीचे की तालिका और पथ सूची चार सहायकों को दिखाती हैं। इस पृष्ठ के अंत में जनित
-इन्वेंट्री हर सहायक परिभाषा को सूचीबद्ध करती है।
+{/* apothem:generated-reference:end */}
 
-| सहायक | फ़ाइल | पैटर्न | मॉडल नीति |
-|-------|------|---------|--------------|
-| Codebase Explorer | नीचे मैनिफ़ेस्ट पथ देखें | अनुसंधान | होस्ट-चयनित |
-| Convention Auditor | नीचे मैनिफ़ेस्ट पथ देखें | ऑडिट | होस्ट-चयनित |
-| Quality Gate | नीचे मैनिफ़ेस्ट पथ देखें | गुणवत्ता | होस्ट-चयनित |
-| Memory Auditor | नीचे मैनिफ़ेस्ट पथ देखें | ऑडिट | होस्ट-चयनित |
+दस सबएजेंट सिर्फ़ पढ़ सकते हैं। `mcp-builder` और `refactor-surgeon` फ़ाइलें बदल सकते हैं।
 
-कैनोनिकल मैनिफ़ेस्ट पथ:
+`dependency-audit` और `security-audit` जैसे कमांड और स्किल अपने काम का कुछ हिस्सा डिफ़ॉल्ट रूप से मेल खाते सबएजेंट को देते हैं। बहुत छोटे काम के लिए, या जहाँ टूल सबएजेंट शुरू नहीं कर सकता, वे उसे खुद करते हैं और रिपोर्ट में यह बताते हैं। कई एजेंटों को टीम के रूप में चलाना अलग बात है, और वह तब तक बंद रहता है जब तक आप अपनी प्रोफ़ाइल में `enforcement.agent_teams` सेट न करें।
 
-```text
-src/apothem/agents/codebase-explorer.md
-src/apothem/agents/convention-auditor.md
-src/apothem/agents/quality-gate.md
-src/apothem/agents/memory-auditor.md
-```
-
-## फ़्रंटमैटर अनुबंध
+## Frontmatter
 
 ```yaml
 ---
@@ -58,109 +46,38 @@ maxTurns: <integer>
 ---
 ```
 
-`tools` वैकल्पिक है। जो सहायक इसे छोड़ देता है वह सत्र के पास मौजूद हर टूल,
-कनेक्टेड MCP टूल सहित, इनहेरिट करता है, और `disallowedTools` उसकी सीमा वहन करता
-है। सभी चौदह शिप किए गए सहायक `tools` सूचीबद्ध करते हैं।
+जो सबएजेंट `tools` छोड़ देता है, उसे सत्र का हर टूल मिलता है, जुड़े हुए MCP टूल भी, सिवाय उनके जिन्हें `disallowedTools` अस्वीकार करता है। साथ आने वाले सभी बारह सबएजेंट `tools` गिनाते हैं, इसलिए कोई भी MCP टूल तक नहीं पहुँचता, जब तक आप [उसे अनुमति न दें](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)। हर कुंजी [आर्टिफ़ैक्ट स्कीमा](/docs/reference/artifact-schema#helper) में है।
 
-## कनेक्टेड MCP सर्वर
+`maxTurns` सबएजेंट की अपनी टर्न सीमा है। जहाँ नीचे की तालिका टर्न की सीमा बताती है, वहाँ इसे बदलने के लिए `agents.max_turns` सेट करें और `apothem update --harness <name>` चलाएँ:
 
-जो सहायक `tools` सूचीबद्ध करता है वह केवल वही कॉल कर सकता है जो वह सूचीबद्ध
-करता है। Claude Code किसी MCP टूल को उस सूची में केवल तब स्वीकार करता है जब
-प्रविष्टि सर्वर का नाम देती है, जैसे `mcp__<server>__*`; बिना सर्वर नाम वाला `mcp__*` केवल
-`disallowedTools` प्रविष्टि के रूप में प्रलेखित है, और कहीं नहीं। सर्वर नाम उस
-व्यक्ति के होते हैं जो उन्हें कनेक्ट करता है, इसलिए कोई शिप किया गया सहायक उनका
-नाम नहीं दे सकता।
-
-`citation-auditor` और `research-scout` विद्वत्तापूर्ण स्रोत खोजते हैं। प्रत्येक
-`tools: Read, Glob, Grep, WebSearch, WebFetch` के साथ शिप होता है और उन टूलों को
-अस्वीकार करता है जो फ़ाइलें लिखते हैं, कमांड चलाते हैं, अन्य सहायक शुरू करते हैं,
-या प्रकाशित करते हैं: `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash`,
-`PowerShell`, `Monitor`, `Agent`, `Artifact`, और कार्य-सूची टूल। किसी प्रोफ़ाइल
-सेटिंग के बिना, दोनों में से कोई भी किसी MCP टूल तक नहीं पहुँचता, और दोनों वेब
-सर्च और वेब फ़ेच के माध्यम से स्रोत खोजते हैं।
-
-इनमें से किसी एक को कनेक्टेड विद्वत्तापूर्ण इंडेक्स देने के लिए, प्रोफ़ाइल की
-`agent_mcp_servers` कुंजी में सर्वर का नाम दें, जो एक एजेंट नाम को सर्वर नामों से
-मैप करती है। तब Claude Code इंजन इंस्टॉल (`apothem install`) उस एजेंट की `tools`
-पंक्ति में प्रति नामित सर्वर एक `mcp__<server>__*` प्रविष्टि जोड़ता है, और किसी
-अन्य एजेंट को नहीं बदलता। Gemini CLI इंस्टॉल अक्षरों, अंकों और `-` से बने सर्वर
-नाम के लिए, एजेंट की `tools` अनुमति-सूची में प्रति सर्वर एक `mcp_<server>_*`
-प्रविष्टि के साथ यही करता है। दोनों पर, जिस सर्वर का नाम एजेंट का अपना
-`disallowedTools` देता है वह अस्वीकृत ही रहता है। प्रविष्टि उस सर्वर के हर टूल को
-स्वीकार करती है, जिसमें लिखने वाला कोई भी टूल शामिल है, इसलिए केवल उसी सर्वर का
-नाम दें जिस पर आप खोजों के लिए भरोसा करते हैं: सहायकों के निर्देश उन्हें search,
-look-up, read, verify, और resolve कॉल तक सीमित करते हैं, लेकिन हार्नेस केवल उन्हीं
-नामों को लागू करता है जिन्हें `tools` पंक्ति सूचीबद्ध करती है। ऐसे एजेंट का नाम
-जो मौजूद नहीं है, या जिसकी कोई स्पष्ट `tools` पंक्ति नहीं है, रिपोर्ट किया जाता
-है और छोड़ दिया जाता है।
-
-Claude Code और Gemini CLI के अलावा अन्य हार्नेस इस कुंजी को अनदेखा करते हैं।
-Claude Code प्लगइन ट्री बिना प्रोफ़ाइल के जोड़ा जाता है और सादी सूची रखता है,
-इसलिए प्लगइन उपयोगकर्ता इसके बजाय `~/.claude/agents/` के अंतर्गत एक
-उपयोगकर्ता-स्तरीय एजेंट परिभाषित करता है। प्रोफ़ाइल सिंटैक्स, सर्वर-नाम नियम, और
-वह वैकल्पिक उपाय
-[किसी सहायक को MCP सर्वरों तक पहुँच दें](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)
-पर हैं।
-
-## प्रति-हार्नेस रूपांतरण
-
-जिस सहायक के `tools` अनुदान में, `disallowedTools` लागू होने के बाद, कोई फ़ाइल-संपादन
-टूल (`Write`, `Edit`, `MultiEdit`, या `NotebookEdit`) शामिल नहीं होता, वह केवल-पठन है।
-जिस सहायक का कोई `tools` अनुदान नहीं है, वह तब केवल-पठन है जब `disallowedTools`
-कम से कम `Write` और `Edit` को अस्वीकार करता है। सहायकों को रूपांतरित करने वाला
-प्रत्येक हार्नेस उस सीमा को नेटिव रूप से लागू करता है, उसे सहायक के निर्देशों में
-बताता है, या केवल-पठन लेबल हटा देता है:
-
-| हार्नेस | टूल सीमा | टर्न सीमा | मॉडल और प्रयास |
-| --- | --- | --- | --- |
-| Claude Code | `tools` / `disallowedTools` जैसा लिखा गया है, साथ ही कोई भी `mcp__<server>__*` प्रविष्टियाँ जिन्हें प्रोफ़ाइल की `agent_mcp_servers` कुंजी किसी सूचीबद्ध `tools` पंक्ति में जोड़ती है; `tools` के बिना, हर टूल इनहेरिट होता है, MCP सहित | `maxTurns` | इनहेरिट (सेट नहीं) |
-| Codex | कुछ भी उत्सर्जित नहीं होता; सहायक के निर्देश इसे बताते हैं, और पैरेंट सत्र का सैंडबॉक्स लेखन को नियंत्रित करता है | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| Gemini CLI | Gemini टूल नामों की `tools` अनुमति-सूची, साथ ही कोई भी `mcp_<server>_*` प्रविष्टियाँ जिन्हें प्रोफ़ाइल की `agent_mcp_servers` कुंजी किसी सूचीबद्ध स्पष्ट सूची में जोड़ती है; `tools` के बिना, अस्वीकृतियों से निहित अनुमति-सूची और साथ में `mcp_*` | `max_turns` | इनहेरिट (सेट नहीं) |
-| Qwen Code | Qwen टूल नामों में `tools` / `disallowedTools`; `tools` के बिना, कोई सूची उत्सर्जित नहीं होती, इसलिए MCP टूल इनहेरिट होते हैं और अस्वीकृतियाँ लागू होती हैं | मैप नहीं किया गया | `model: inherit` |
-| OpenCode | `permission`, जिसमें हर अस्वीकृत टूल के लिए एक `deny` है और कोई `allow` नहीं, इसलिए OpenCode के डिफ़ॉल्ट (जिनमें `.env` फ़ाइलें पढ़ने से पहले उसका पूछना भी शामिल है) और आपके अपने नियम लागू होते हैं; MCP टूल प्रतिबंधित नहीं हैं | मैप नहीं किया गया | इनहेरिट (सेट नहीं) |
-| Antigravity | कुछ भी उत्सर्जित नहीं होता; विवरण से "read-only" हटा दिया जाता है | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| CodeBuddy | अल्पविराम स्ट्रिंग के रूप में `tools` / `disallowedTools`, CodeBuddy द्वारा प्रलेखित टूल नामों तक सीमित; कोई MCP प्रविष्टि नहीं | `maxTurns` | इनहेरिट (सेट नहीं) |
-| Trae | अल्पविराम स्ट्रिंग के रूप में `tools` / `disallowedTools`, Trae द्वारा प्रलेखित टूल नामों तक सीमित; कोई MCP प्रविष्टि नहीं | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| GitHub Copilot | Copilot उपनामों (`read`, `search`, `edit`, `execute`, `web`, `agent`, `todo`) की `tools` अनुमति-सूची जिसमें अस्वीकृतियाँ समाहित हैं, क्योंकि Copilot में कोई deny कुंजी नहीं है; जो उपनाम किसी अस्वीकृत टूल को कवर करता है उसे छोड़ दिया जाता है; कोई MCP प्रविष्टि नहीं | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| Cursor | कोई टूल सूची नहीं (Cursor में कोई नहीं है); `Bash` के बिना पाँच केवल-पठन सहायकों के लिए `readonly: true`, और अन्य केवल-पठन सहायक "read-only" लेबल हटा देते हैं | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| Kimi Code | Kimi Code टूल नामों की सूचियों के रूप में `tools` / `disallowedTools` (`WebFetch` `FetchURL` बन जाता है, `TodoWrite` `TodoList` बन जाता है; जिन नामों के लिए Kimi Code में कोई टूल नहीं है उन्हें छोड़ दिया जाता है); कोई MCP प्रविष्टि नहीं | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| Kiro | Kiro टूल श्रेणियों (`read`, `write`, `shell`, `web`, `subagent`) की `tools` अनुमति-सूची जिसमें अस्वीकृतियाँ समाहित हैं, क्योंकि लिखा जाने वाला एकमात्र प्रतिबंध यही सूची है; जो श्रेणी किसी अस्वीकृत टूल को कवर करती है उसे छोड़ दिया जाता है; कोई MCP प्रविष्टि नहीं | उपलब्ध नहीं | इनहेरिट (सेट नहीं) |
-| Windsurf | Devin टूल नामों (`read`, `edit`, `grep`, `glob`, `exec`, `write`) की `allowed-tools` अनुमति-सूची जिसमें अस्वीकृतियाँ समाहित हैं, क्योंकि Devin में कोई deny कुंजी नहीं है; जिन तीन सहायकों को वेब टूल चाहिए वे इंस्टॉल नहीं होते; कोई MCP प्रविष्टि नहीं | उपलब्ध नहीं | Devin का डिफ़ॉल्ट सबएजेंट मॉडल (सेट नहीं) |
-
-Hermes और Open-Claw सहायक फ़ाइलों को नेटिव सहायकों के रूप में नहीं, बल्कि समर्थन
-सामग्री के रूप में प्राप्त करते हैं।
-
-## ऑर्केस्ट्रेशन
-
-सहायक परिनियोजन, समानांतर-लॉन्च प्रोटोकॉल, रिटर्न-अनुबंध प्रवर्तन, और आइसोलेशन
-अनुशासन ऑर्केस्ट्रेशन नियम में रहते हैं। प्रति-वर्कर डिस्पैच ट्री ऑर्केस्ट्रेशन
-पैटर्न नियम के §Decision Tree में रहता है। कैनोनिकल पथ:
-
-```text
-src/apothem/rules/agent-orchestration.md
-src/apothem/rules/agent-orchestration-patterns.md
+```bash
+apothem profile set agents.max_turns.quality-gate 30
 ```
 
-## जनित एजेंट इन्वेंट्री
+जिस सबएजेंट को आप नहीं गिनाते, उसकी अपनी संख्या बनी रहती है। सिर्फ़ प्लगइन वाला इंस्टॉल यह सेटिंग नहीं पढ़ता।
 
-{/* apothem:generated-reference:start */}
+## हर हार्नेस क्या लागू करता है
 
-| Name | Description | Source |
+कोई सबएजेंट सिर्फ़ पढ़ने वाला तब होता है जब `disallowedTools` के बाद फ़ाइल बदलने वाला कोई टूल (`Write`, `Edit`, `MultiEdit`, `NotebookEdit`) न बचे। `tools` सूची न हो, तो `Write` और `Edit` को अस्वीकार करना उसे सिर्फ़ पढ़ने वाला बनाता है। `Bash` वाला सिर्फ़-पढ़ने वाला सबएजेंट अब भी शेल के ज़रिए फ़ाइलें बदल सकता है; इसे सिर्फ़ उसके निर्देश मना करते हैं।
+
+| हार्नेस | टूल की सीमा | टर्न की सीमा |
 | --- | --- | --- |
-| `README` | Persistent agent definitions — the reusable sub-agent specifications the harness materializes whenever the orchestrator deploys a research, audit, or quality team. Each agent is a … | [`src/apothem/agents/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/README.md) |
-| `citation-auditor` | Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker. | [`src/apothem/agents/citation-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/citation-auditor.md) |
-| `codebase-explorer` | Read-only code search: finds every use of a pattern, traces call/import dependencies, maps conventions, cites path:line. Use proactively for 'find every caller of X', 'where is Y used', 'what depends on Z'. Verdicts: code-audit, architecture-review. | [`src/apothem/agents/codebase-explorer.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/codebase-explorer.md) |
-| `convention-auditor` | Read-only audit of named repo files: naming, cross-refs, SPDX headers, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit. | [`src/apothem/agents/convention-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/convention-auditor.md) |
-| `dependency-auditor` | Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for "audit our dependencies", "dependency risk before release". One CVE: vuln-triage; signing: supply-chain-audit. | [`src/apothem/agents/dependency-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/dependency-auditor.md) |
-| `design-critic` | Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review. | [`src/apothem/agents/design-critic.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/design-critic.md) |
-| `fact-checker` | Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for "fact-check this claim", "verify this stat/citation". Research: multi-source-research. | [`src/apothem/agents/fact-checker.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/fact-checker.md) |
-| `mcp-builder` | Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for &lt;API&gt;' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one. | [`src/apothem/agents/mcp-builder.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/mcp-builder.md) |
-| `memory-auditor` | Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor. | [`src/apothem/agents/memory-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/memory-auditor.md) |
-| `prompt-evaluator` | Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval. | [`src/apothem/agents/prompt-evaluator.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/prompt-evaluator.md) |
-| `quality-gate` | Read-only gate runner: runs the host's build, type-check, test, lint and security commands in order; PASS/FAIL per gate with evidence; never fixes. Use proactively for 'gate this branch', 'run all checks before I push'. Tests only: test-runner. | [`src/apothem/agents/quality-gate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/quality-gate.md) |
-| `refactor-surgeon` | Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract. | [`src/apothem/agents/refactor-surgeon.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/refactor-surgeon.md) |
-| `research-scout` | Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: multi-source-research; claims: fact-checker. | [`src/apothem/agents/research-scout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/research-scout.md) |
-| `security-scanner` | Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation | [`src/apothem/agents/security-scanner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/security-scanner.md) |
-| `test-runner` | Read-only test runner: finds the test command, runs it, triages failures by root cause (file:line, assertion); never fixes. Use proactively for 'run the tests', 'triage the failures'. Writing tests: test-authoring. Lint/types/security: quality-gate. | [`src/apothem/agents/test-runner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/test-runner.md) |
+| Claude Code | `tools` और `disallowedTools` जैसे लिखे हैं वैसे, साथ में वे MCP सर्वर जिन्हें आप अनुमति दें | `maxTurns` |
+| Gemini CLI | Gemini के नामों में `tools` अनुमत-सूची, साथ में वे MCP सर्वर जिन्हें आप अनुमति दें। `tools` न हो तो: अस्वीकृतियों से निकलने वाली सूची, और `mcp_*` | `max_turns` |
+| Qwen Code | Qwen के नामों में `tools` और `disallowedTools`। `tools` न हो तो कोई सूची नहीं, इसलिए MCP टूल विरासत में मिलते हैं | कोई नहीं |
+| OpenCode | हर अस्वीकृत टूल के लिए एक `deny` और कोई `allow` नहीं, इसलिए OpenCode के डिफ़ॉल्ट (जैसे `.env` फ़ाइलें पढ़ने से पहले पूछना) और आपके नियम लागू होते हैं। MCP टूल सीमित नहीं होते | कोई नहीं |
+| CodeBuddy | `tools` और `disallowedTools`, सिर्फ़ वे नाम जिन्हें CodeBuddy के दस्तावेज़ बताते हैं | `maxTurns` |
+| Trae | `tools` और `disallowedTools`, सिर्फ़ वे नाम जिन्हें Trae के दस्तावेज़ बताते हैं | कोई नहीं |
+| GitHub Copilot | Copilot के aliases (`read`, `search`, `edit`, `execute`, `web`, `agent`, `todo`) की `tools` अनुमत-सूची। अस्वीकृत टूल को शामिल करने वाला alias छोड़ दिया जाता है | कोई नहीं |
+| Kimi Code | Kimi Code के नामों में `tools` और `disallowedTools` (`WebFetch` के लिए `FetchURL`, `TodoWrite` के लिए `TodoList`)। जो टूल उसमें नहीं हैं, वे छोड़ दिए जाते हैं | कोई नहीं |
+| Kiro | Kiro की श्रेणियों (`read`, `write`, `shell`, `web`, `subagent`) की `tools` अनुमत-सूची। अस्वीकृत टूल को शामिल करने वाली श्रेणी छोड़ दी जाती है | कोई नहीं |
+| Windsurf | Devin के नामों (`read`, `edit`, `grep`, `glob`, `exec`, `write`) की `allowed-tools` अनुमत-सूची। web टूल चाहने वाले तीन सबएजेंट इंस्टॉल नहीं होते | कोई नहीं |
+| Grok Build | बिना `Bash` वाले पाँच सिर्फ़-पढ़ने वाले सबएजेंटों पर `readonly: true`। कोई टूल सूची नहीं; बाकी सिर्फ़-पढ़ने वाले सबएजेंटों से "read-only" का लेबल हट जाता है | कोई नहीं |
+| Codex | कोई नहीं। सबएजेंट के निर्देश सीमा बताते हैं, और लिखने पर मूल सत्र का sandbox नियंत्रण रखता है | कोई नहीं |
+| Antigravity | कोई नहीं। विवरण से "read-only" हट जाता है | कोई नहीं |
 
-{/* apothem:generated-reference:end */}
+जहाँ तालिका में MCP टूल का नाम नहीं है, वहाँ इंस्टॉल कोई MCP प्रविष्टि नहीं लिखता। कोई भी इंस्टॉल मॉडल या प्रयास स्तर सेट नहीं करता: Qwen Code को `model: inherit` मिलता है, Windsurf Devin का डिफ़ॉल्ट सबएजेंट मॉडल इस्तेमाल करता है, और बाकी सत्र का अनुसरण करते हैं। Hermes और Open-Claw को सबएजेंट फ़ाइलें रेफ़रेंस सामग्री के रूप में मिलती हैं, native सबएजेंट के रूप में नहीं।
+
+## सबएजेंट एक साथ चलाना
+
+[`agent-orchestration.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md) तय करता है कि सबएजेंट कब इस्तेमाल करें, हर एक क्या लौटाता है और समानांतर काम अलग कैसे रहता है। निर्णय-वृक्ष [`agent-orchestration-patterns.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration-patterns.md) में है।

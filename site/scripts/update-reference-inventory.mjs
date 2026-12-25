@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Inject generated artifact inventories into the Fumadocs docs pages.
 //
 // The script is intentionally non-destructive: page authors control all prose
@@ -102,6 +100,8 @@ const SOURCES = [
 	},
 ];
 
+// Every Markdown file under `dir` that defines an artifact; a folder's README.md
+// describes the folder, so it is left out.
 function walk(dir, recursive) {
 	const out = [];
 	if (!existsDir(dir)) return out;
@@ -109,13 +109,14 @@ function walk(dir, recursive) {
 		const full = join(dir, entry.name);
 		if (entry.isDirectory() && recursive) {
 			out.push(...walk(full, recursive));
-		} else if (entry.isFile() && entry.name.endsWith('.md')) {
+		} else if (entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md') {
 			out.push(full);
 		}
 	}
 	return out.sort();
 }
 
+// True when `path` is a folder.
 function existsDir(path) {
 	try {
 		return statSync(path).isDirectory();
@@ -124,6 +125,7 @@ function existsDir(path) {
 	}
 }
 
+// A Markdown file's one-line frontmatter fields and its body.
 function parseFrontmatter(raw) {
 	const text = raw.replace(/^\s*<!--[\s\S]*?-->\s*/, '');
 	const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -140,6 +142,7 @@ function parseFrontmatter(raw) {
 	return { frontmatter, body };
 }
 
+// The value without the quotes around it.
 function unquote(value) {
 	if (
 		(value.startsWith('"') && value.endsWith('"')) ||
@@ -150,11 +153,12 @@ function unquote(value) {
 	return value;
 }
 
-// The opening paragraph of a page body as one line, before any cut.
+// The opening paragraph of a page body as one line, before any cut. A block
+// quote loses its `>` markers, which a table cell would show as text.
 function excerptSource(body) {
 	const lines = [];
 	for (const line of body.split(/\r?\n/)) {
-		const trimmed = line.trim();
+		const trimmed = line.trim().replace(/^>\s*/, '');
 		if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('```')) {
 			if (lines.length > 0) break;
 			continue;
@@ -164,14 +168,17 @@ function excerptSource(body) {
 	return lines.join(' ');
 }
 
+// The opening paragraph, cut to fit a table cell.
 function excerpt(body) {
 	return cutAtWord(excerptSource(body), 180);
 }
 
+// The name shown for a file: its `name`, its `title`, or its file name.
 function displayName(path, frontmatter) {
 	return frontmatter.name || frontmatter.title || basename(path);
 }
 
+// The file name without `.md`.
 function basename(path) {
 	const file = path.split(/[\\/]/).pop();
 	return file.replace(/\.md$/i, '');
@@ -219,6 +226,7 @@ function escapeMdx(value) {
 	return out;
 }
 
+// The generated table of one folder's files, between its markers.
 function generateBlock(config) {
 	const files = walk(config.sourceDir, config.recursive).filter((path) =>
 		config.match ? config.match(path) : true,
@@ -243,6 +251,7 @@ function generateBlock(config) {
 	].join('\n');
 }
 
+// The value as one line that cannot end a table cell.
 function escapePipe(value) {
 	return String(value).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 }
@@ -267,11 +276,13 @@ const PROFILE_SCHEMA = join(
 
 const EMITTER_CACHE = new Map();
 
+// The Python export of `kind`, run once per process.
 function runEmitter(kind) {
 	if (!EMITTER_CACHE.has(kind)) EMITTER_CACHE.set(kind, spawnEmitter(kind));
 	return EMITTER_CACHE.get(kind);
 }
 
+// Run the Python export and parse its JSON; throw when it fails.
 function spawnEmitter(kind) {
 	const args = ['-m', 'apothem.cli.reference_export', kind];
 	const options = {
@@ -305,6 +316,7 @@ function spawnEmitter(kind) {
 	return JSON.parse(result.stdout);
 }
 
+// A heading and a table between the generated-block markers.
 function tableBlock(title, header, rows) {
 	return [
 		`## ${title}`,
@@ -320,6 +332,7 @@ function tableBlock(title, header, rows) {
 	].join('\n');
 }
 
+// The table of every command and its flags.
 function generateCliBlock() {
 	const payload = runEmitter('cli');
 	const rows = payload.commands.map((command) => {
@@ -333,6 +346,7 @@ function generateCliBlock() {
 	);
 }
 
+// The table of every harness adapter.
 function generateHarnessBlock() {
 	const payload = runEmitter('harnesses');
 	const rows = payload.harnesses.map((harness) => {
@@ -352,36 +366,79 @@ function generateHarnessBlock() {
 	);
 }
 
+// The schema itself, or the definition its `$ref` names.
+function resolveSchema(rawSchema, defs) {
+	if (!rawSchema.$ref) return rawSchema;
+	return defs[rawSchema.$ref.replace('#/$defs/', '')] || {};
+}
+
+// One row per profile field, with nested fields as `parent.child`.
 function flattenProfileFields(properties, defs, required, prefix) {
 	const fields = [];
 	for (const [name, rawSchema] of Object.entries(properties || {})) {
-		let schema = rawSchema;
-		if (schema.$ref) {
-			const refName = schema.$ref.replace('#/$defs/', '');
-			schema = defs[refName] || {};
-		}
+		const schema = resolveSchema(rawSchema, defs);
 		const path = prefix ? `${prefix}.${name}` : name;
-		const isRequired = (required || []).includes(name);
 		fields.push({
 			field: path,
-			type: schema.type || (schema.enum ? 'enum' : 'object'),
-			required: isRequired ? 'yes' : 'no',
+			type: fieldType(schema),
+			required: (required || []).includes(name),
+			// A default beside a $ref wins over the one in the definition. An object
+			// with listed keys has no default of its own: each key has one.
+			default: schema.properties ? undefined : { ...schema, ...rawSchema }.default,
 			description: schema.description || '',
 		});
-		if (schema.type === 'object' && schema.properties) {
-			fields.push(
-				...flattenProfileFields(
-					schema.properties,
-					defs,
-					schema.required,
-					path,
-				),
-			);
+		if (path === 'harnesses') {
+			fields.push(...harnessOverrideFields(schema.properties, defs));
+		} else if (schema.type === 'object' && schema.properties) {
+			fields.push(...flattenProfileFields(schema.properties, defs, schema.required, path));
 		}
 	}
 	return fields;
 }
 
+// The type cell: the allowed values of an enum, else the type and its range.
+function fieldType(schema) {
+	if (schema.enum) return schema.enum.map((value) => `\`${value}\``).join(', ');
+	const type = [schema.type || 'object'].flat().join(' or ');
+	const { minimum, maximum, exclusiveMinimum } = schema;
+	if (minimum !== undefined && maximum !== undefined) return `${type}, ${minimum} to ${maximum}`;
+	const bounds = [];
+	if (exclusiveMinimum !== undefined) bounds.push(`above ${exclusiveMinimum}`);
+	if (minimum !== undefined) bounds.push(`at least ${minimum}`);
+	if (maximum !== undefined) bounds.push(`at most ${maximum}`);
+	return [type, ...bounds].join(', ');
+}
+
+// Every harness takes the same override fields, so each one is listed once, as
+// `harnesses.<name>.<field>`. A field that is not the same for every harness is
+// listed under each harness that has it, as `harnesses.codex.<field>`.
+function harnessOverrideFields(harnesses, defs) {
+	const names = Object.keys(harnesses || {}).sort();
+	const seen = new Map();
+	for (const name of names) {
+		for (const field of flattenProfileFields({ [name]: harnesses[name] }, defs, [], '')) {
+			const rest = field.field.slice(name.length);
+			const key = JSON.stringify({ ...field, field: rest });
+			if (!seen.has(key)) seen.set(key, { field, rest, names: [] });
+			seen.get(key).names.push(name);
+		}
+	}
+	const list = names.map((name) => `\`${name}\``).join(', ');
+	return [...seen.values()].flatMap(({ field, rest, names: owners }) => {
+		const shared = owners.length === names.length;
+		return (shared ? ['<name>'] : owners).map((owner) => ({
+			...field,
+			field: `harnesses.${owner}${rest}`,
+			overrides: rest.slice(1),
+			description:
+				shared && !rest
+					? `${field.description} \`<name>\` is one of ${list}.`.trim()
+					: field.description,
+		}));
+	});
+}
+
+// The table of every profile field.
 function generateProfileBlock() {
 	const schema = JSON.parse(readFileSync(PROFILE_SCHEMA, 'utf8'));
 	const fields = flattenProfileFields(
@@ -390,14 +447,28 @@ function generateProfileBlock() {
 		schema.required,
 		'',
 	);
+	const byName = new Map(fields.map((field) => [field.field, field]));
 	fields.sort((a, b) => a.field.localeCompare(b.field));
-	const rows = fields.map(
-		(field) =>
-			`| \`${escapePipe(field.field)}\` | ${escapeMdx(escapePipe(field.type))} | ${field.required} | ${escapeMdx(escapePipe(field.description)) || '—'} |`,
-	);
+	const rows = fields.map((field) => {
+		const type = field.required ? `${field.type}, required` : field.type;
+		const cells = [`\`${escapePipe(field.field)}\``, escapeMdx(escapePipe(type))];
+		// An override adds no text of its own when the shared field says it all,
+		// and an unset one keeps the shared value, so it has no default.
+		const base = field.overrides ? byName.get(field.overrides) : undefined;
+		if (base && (!field.description || field.description === base.description)) {
+			cells.push('—', `Overrides \`${escapePipe(base.field)}\`.`);
+		} else {
+			const value = field.overrides ? undefined : field.default;
+			cells.push(
+				value === undefined ? '—' : `\`${escapePipe(typeof value === 'string' ? value : JSON.stringify(value))}\``,
+				escapeMdx(escapePipe(field.description)) || '—',
+			);
+		}
+		return `| ${cells.join(' | ')} |`;
+	});
 	return tableBlock(
 		'Generated Profile Field Reference',
-		'| Field | Type | Required | Description |',
+		'| Field | Type | Default | Description |',
 		rows,
 	);
 }
@@ -477,6 +548,7 @@ function generateMcpBlock() {
 	].join('\n');
 }
 
+// True when `path` is a file.
 function existsFile(path) {
 	try {
 		return statSync(path).isFile();
@@ -512,6 +584,7 @@ const GENERATED_SOURCES = [
 	},
 ];
 
+// Replace the generated block in one page; true when the file changed.
 function inject(target, block) {
 	const existing = readFileSync(target, 'utf8');
 	const startIndex = existing.indexOf(START);
@@ -558,6 +631,8 @@ const LOCALE_DIRS = readdirSync(DOCS_ROOT, { withFileTypes: true })
 	.map((entry) => entry.name)
 	.sort();
 
+// Replace the block in the English page and in each translation that has the
+// markers; the number of files changed.
 function injectAcrossLocales(target, block) {
 	let count = inject(target, block) ? 1 : 0;
 	const rel = relative(DOCS_ROOT, target);
@@ -588,6 +663,7 @@ function injectAcrossLocales(target, block) {
 const CHANGELOG_SOURCE = join(REPO_ROOT, 'CHANGELOG.md');
 const CHANGELOG_TARGET = join(DOCS_ROOT, 'changelog.mdx');
 
+// The changelog's text as the site shows it.
 function changelogBody() {
 	const raw = readFileSync(CHANGELOG_SOURCE, 'utf8');
 	// Drop the leading license-header comment so the page prose never carries
@@ -601,6 +677,7 @@ function changelogBody() {
 		.trim();
 }
 
+// Replace the changelog page's text; true when the file changed.
 function injectChangelog(target) {
 	const existing = readFileSync(target, 'utf8');
 	const startIndex = existing.indexOf(CHANGELOG_START);
@@ -638,6 +715,7 @@ const ROADMAP_END = '{/* apothem:roadmap:end */}';
 const ROADMAP_SOURCE = join(REPO_ROOT, 'ROADMAP.md');
 const ROADMAP_TARGET = join(DOCS_ROOT, 'community', 'roadmap.mdx');
 
+// The roadmap's text as the site shows it.
 function roadmapBody() {
 	const raw = readFileSync(ROADMAP_SOURCE, 'utf8');
 	// Drop the license-header comment (as for the changelog) and the H1: the
@@ -648,6 +726,7 @@ function roadmapBody() {
 		.trim();
 }
 
+// Replace the roadmap page's text; true when the file changed.
 function injectRoadmap(target) {
 	const existing = readFileSync(target, 'utf8');
 	const startIndex = existing.indexOf(ROADMAP_START);
@@ -676,13 +755,8 @@ function injectRoadmap(target) {
 const PROFILE_FIELDS_PAGE = [
 	'---',
 	'title: "Profile fields"',
-	'description: "Source-generated reference for every field in the Apothem shared profile schema."',
+	'description: "Every key of the shared profile, with its type, default and meaning."',
 	'---',
-	'{/* SPDX-License-Identifier: MIT */}',
-	'',
-	'Every field below is generated from the canonical profile JSON Schema at',
-	'`src/apothem/schemas/profile.schema.json`. The table is the source of truth',
-	'for what a shared profile may declare; edit the schema, then regenerate.',
 	'',
 	START,
 	'',
@@ -690,6 +764,7 @@ const PROFILE_FIELDS_PAGE = [
 	'',
 ].join('\n');
 
+// Create the profile-fields page when it is missing.
 function ensureProfileFieldsPage(target) {
 	try {
 		readFileSync(target, 'utf8');
@@ -719,13 +794,12 @@ const GENERATED_PAGE =
 	`${GENERATED_PAGE_PREFIX} — generated from src/apothem/commands; edit the ` +
 	'command definition and rerun site/scripts/update-reference-inventory.mjs */}';
 
+// Every command definition, parsed.
 function commandDefinitions() {
-	return walk(COMMANDS_DIR, false)
-		.filter((path) => basename(path) !== 'README')
-		.map((path) => {
-			const { frontmatter, body } = parseFrontmatter(readFileSync(path, 'utf8'));
-			return { name: frontmatter.name || basename(path), path, frontmatter, body };
-		});
+	return walk(COMMANDS_DIR, false).map((path) => {
+		const { frontmatter, body } = parseFrontmatter(readFileSync(path, 'utf8'));
+		return { name: frontmatter.name || basename(path), path, frontmatter, body };
+	});
 }
 
 // The paragraph that opens with a bold label, e.g. "**Pipeline position.** …".
@@ -755,6 +829,7 @@ function sectionLines(body, heading) {
 	return out;
 }
 
+// The first run of non-blank lines, joined to one line.
 function firstParagraph(lines) {
 	const out = [];
 	for (const line of lines) {
@@ -773,14 +848,17 @@ function plainLinks(text) {
 	return text.replace(/\[([^\]]+)\]\((?!https?:\/\/)[^)]*\)/g, '$1');
 }
 
+// Text from a definition, made safe for an MDX page.
 function prose(text) {
 	return escapeMdx(plainLinks(text));
 }
 
+// The value as a quoted YAML string.
 function yamlString(value) {
 	return JSON.stringify(value);
 }
 
+// The whole generated page of one command.
 function commandPage(command) {
 	const { name, frontmatter, body } = command;
 	const rel = relative(REPO_ROOT, command.path).split(sep).join('/');
@@ -798,7 +876,6 @@ function commandPage(command) {
 		`title: ${yamlString(`/${name}`)}`,
 		`description: ${yamlString(`Reference for the /${name} command: invocation, arguments, inputs and outputs.`)}`,
 		'---',
-		'{/* SPDX-License-Identifier: MIT */}',
 		'',
 		GENERATED_PAGE,
 		'',
@@ -831,25 +908,76 @@ function commandPage(command) {
 	return parts.join('\n');
 }
 
-// A skill that shares the command's name takes the name wherever an install
-// puts commands and skills in one namespace: Claude Code resolves the pair to
-// the skill, and the engine installs that turn commands into skills keep it.
+// Where a command is installed under which name. Claude Code loads every
+// command from the Apothem plugin as /apothem:<name>, on both install paths.
+// A tool that loads it from an Apothem plugin folder of its own (Antigravity)
+// documents two forms for a plugin skill, apothem:<name> and /<name>, so the
+// page names both and says where the tool lists the skills it loaded
+// (Settings, then the project, then Customizations, or /skills in the CLI).
+// An install that writes bare names leaves out a name its tool uses for its
+// own feature (the builtin-names export). A skill that shares the command's
+// name takes the name wherever an install puts commands and skills in one
+// namespace.
 function sourceNote(name, rel) {
 	const link = (path) =>
 		`[\`${path}\`](https://github.com/${GITHUB_REPOSITORY}/blob/main/${path})`;
 	const skill = join(SKILLS_DIR, name, 'SKILL.md');
+	const parts = [];
 	if (!existsFile(skill)) {
-		return `Generated from ${link(rel)}, the command definition every harness installs.`;
+		parts.push(`Generated from ${link(rel)}, the command definition.`);
+	} else {
+		const skillRel = relative(REPO_ROOT, skill).split(sep).join('/');
+		parts.push(
+			`Generated from ${link(rel)}. The skill ${link(skillRel)} has the same name. ` +
+				'Where an install puts commands and skills under one name (Claude Code, and ' +
+				'the installs that turn commands into skills), the skill runs; installs that ' +
+				'keep commands and skills apart ship both.',
+		);
 	}
-	const skillRel = relative(REPO_ROOT, skill).split(sep).join('/');
-	return (
-		`Generated from ${link(rel)}. The skill ${link(skillRel)} has the same name. ` +
-		'Where an install puts commands and skills under one name (the Claude Code ' +
-		'plugin, and the engine installs that turn commands into skills), the skill ' +
-		'runs; installs that keep commands and skills apart ship both.'
+	parts.push(
+		`Claude Code offers it as \`/apothem:${name}\` from the Apothem plugin, whether ` +
+			'you install with `apothem install` or with the plugin manager.',
 	);
+	const names = runEmitter('builtin-names');
+	const leftOut = names.left_out[name] ?? [];
+	const prefixed = (names.plugin_prefixed ?? []).filter((tool) => !leftOut.includes(tool));
+	const without = names.without_commands ?? [];
+	if (leftOut.length > 0) {
+		parts.push(
+			`The installs for ${listText(leftOut)} do not write it as \`/${name}\`, because ` +
+				(leftOut.length === 1
+					? 'that tool uses the name for a feature of its own.'
+					: 'those tools use the name for features of their own.'),
+		);
+	}
+	if (prefixed.length > 0) {
+		parts.push(
+			`The ${listText(prefixed)} ${prefixed.length === 1 ? 'install writes' : 'installs write'} ` +
+				`it into the Apothem plugin folder, where it loads as \`apothem:${name}\` or ` +
+				`\`/${name}\`, the two forms ${prefixed.length === 1 ? 'its' : 'their'} documentation ` +
+				`gives for a plugin skill. To see the name ${prefixed.length === 1 ? 'the tool shows' : 'each tool shows'}, ` +
+				'open Settings, then the project, then Customizations in the app, or run `/skills` in the CLI.',
+		);
+	}
+	const others = without.length > 0 ? 'every other install that writes commands' : 'every other install';
+	parts.push(`${others[0].toUpperCase()}${others.slice(1)} writes it as \`/${name}\`.`);
+	if (without.length > 0) {
+		parts.push(
+			`The ${listText(without)} ${without.length === 1 ? 'install writes' : 'installs write'} ` +
+				'no commands or skills.',
+		);
+	}
+	return parts.join(' ');
 }
 
+// The items as a phrase: "a, b and c".
+function listText(items) {
+	if (items.length <= 1) return items.join('');
+	return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+// Write the generated command pages and delete the ones whose command is gone;
+// the number of files changed.
 function writeCommandPages(commands) {
 	let count = 0;
 	const names = new Set(commands.map((command) => command.name));
@@ -879,8 +1007,9 @@ function writeCommandPages(commands) {
 
 // Sidebar order: each orchestrator, then its stages in the order its
 // `--from` argument declares, then that family's remaining commands; the audit
-// orchestrator and the -audit / -review dimensions; /fortress; then every
-// other command alphabetically. Every command appears exactly once.
+// orchestrator and the -audit / -review dimensions; /elevate and /release,
+// which act on what the audits find; then every other command alphabetically.
+// Every command appears exactly once.
 function pipelineNavPages(commands) {
 	const byName = new Map(commands.map((command) => [command.name, command]));
 	const sorted = [...byName.keys()].sort();
@@ -900,7 +1029,8 @@ function pipelineNavPages(commands) {
 	}
 	take('audit');
 	for (const name of sorted) if (/-(audit|review)$/.test(name)) take(name);
-	take('fortress');
+	take('elevate');
+	take('release');
 	for (const name of sorted) take(name);
 	// No `index` entry: the folder title links to the overview page, as in every
 	// other section (see author-ia.mjs), rather than repeating it as a child.
@@ -912,6 +1042,7 @@ function sentenceSource(text) {
 	return text.split(/(?<=[.!?])\s+(?=[A-Z/`])/)[0].trim();
 }
 
+// The first sentence, cut at a word when it is over `limit` characters.
 function firstSentence(text, limit = 160) {
 	return cutAtWord(sentenceSource(text), limit);
 }
@@ -929,6 +1060,8 @@ function commandIndexBlock(commands, pages) {
 	return [START, '', '| Command | Summary |', '| --- | --- |', ...rows, '', END].join('\n');
 }
 
+// Write the page order to every language's nav file; the number of files
+// changed.
 function writePipelineNav(pages) {
 	let count = 0;
 	const targets = [
@@ -971,6 +1104,7 @@ export function cutInputs() {
 	return inputs.filter((input) => input.text);
 }
 
+// Regenerate every page and nav file, and print how many changed.
 function main() {
 	let changed = 0;
 	for (const config of SOURCES) {

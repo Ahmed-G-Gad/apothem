@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Knowledge-Wiki Lint Catalog
 
 Reference for the [`knowledge-wiki`](../SKILL.md) skill, `lint` mode. Each check is a Glob or Grep procedure with a fixed pattern, so two runs over the same base give the same findings. No check edits a page. Patterns are ripgrep syntax; `<kb>` is the resolved base directory and `<pages>` means `<kb>/sources`, `<kb>/entities`, and `<kb>/syntheses`.
@@ -61,9 +59,9 @@ Blocking means the base cannot be navigated or attributed reliably until the fin
 
 ### L5. Citation keys with no bibliography entry
 
-1. Glob `**/*.bib` under the project root, skipping vendored and build directories. None found means the check is skipped, with the reason `no bibliography file`. A bibliography in another format is also skipped, with its format named.
+1. Find the project's bibliography files per `rules/host-discovery.md`: Glob, under the project root and skipping vendored and build directories, for the formats the project uses, such as `**/*.bib`, `**/*.ris`, CSL JSON or YAML files, or a bibliography named in the project's document configuration. None found means the check is skipped, with the reason `no bibliography file`. A format whose entry keys cannot be read with a pattern is skipped too, with the format named.
 2. Collect keys in use: Grep `^cite-key: "([^"]+)"` in source pages (ignore the value `none`), and Grep `\[@[^\]]+\]` with `-o` in all pages, splitting each match on `;` and stripping the leading `@`.
-3. Collect defined keys: Grep `^@[A-Za-z]+\{([^,\s]+),` with `-o` in every bibliography file.
+3. Collect defined keys with the key pattern of each format found: `^@[A-Za-z]+\{([^,\s]+),` for BibTeX and BibLaTeX, `^ID\s+-\s+(\S+)` for RIS, and the `id` field for CSL JSON or YAML. Name the pattern used per file in the report.
 4. A key in use and not defined is a finding.
 
 ### L6. Focus blocks with no valid basis

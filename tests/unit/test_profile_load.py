@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for profile-file loading error and edge paths.
 
 The model / migration / projection suites cover the happy path and schema

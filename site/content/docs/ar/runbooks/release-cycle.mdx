@@ -1,78 +1,45 @@
 ---
 title: "دليل تشغيل دورة الإصدار"
-description: "سير عمل الإصدار الكامل من البوابات المحلية مرورًا بإصدار GitHub الموقَّع وصولًا إلى نشر npm."
+description: "سير عمل الإصدار الكامل من البوابات المحلية مرورًا بإصدار GitHub Release الموقَّع حتى النشر على npm."
 machineTranslated: true
-sourceHash: "13ef74332c60b24f"
+sourceHash: "f88dd19cae911d74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقود دليل التشغيل هذا إصدار <bdi>`vX.Y.Z`</bdi> من <bdi>`apothem`</bdi> من شجرة عمل
-نظيفة إلى أسطح توزيع مُتحقَّق منها. كُتب الإجراء للمشرف الذي يستخدم <bdi>`gh`</bdi>
-و<bdi>`git`</bdi> وصدفة طبقة الإصدار؛ وينتهي بصفحة إصدار مُتحقَّق منها،
-و<bdi>CHANGELOG</bdi> مُدوَّن، واختبار دخان لمسار التثبيت يؤكّد أن كل سطح يواجه
-المستخدم يستجيب لأمر التثبيت المرجعي.
+كيف تُخرج `vX.Y.Z`، من فرع `main` أخضر إلى إصدار مفحوص. إذا فشلت خطوة، فاذهب إلى [القسم 6](#6-الاستعادة-بعد-الإخفاق).
 
-نموذج الإصدار **تراكمي**. يضيف كل إصدار كوميتًا واحدًا على <bdi>`main`</bdi> (الدمج
-المضغوط لطلب سحب الإصدار) ووسم <bdi>`vX.Y.Z`</bdi> واحدًا موقَّعًا ومُعلَّقًا؛ لا يُدفَع أي شيء بالقوة، ولا يُزال
-أي وسم سابق أو إصدار <bdi>GitHub</bdi> سابق أو نسخة <bdi>npm</bdi> سابقة. يحتفظ كل إصدار بوسمه وإصدار <bdi>GitHub</bdi> الخاص به ونسخة <bdi>npm</bdi> الخاصة به، وتبقى جميعها منشورة: نسخ <bdi>npm</bdi> غير قابلة للتغيير (لا يمكن أبدًا
-استبدال <bdi>`name@version`</bdi> منشور)، وعمليات التثبيت المقيّدة بنسخة محدّدة
-تعتمد على الوسوم.
+الإصدارات **تراكمية**: يضيف كل منها إيداعًا واحدًا إلى `main` ووسمًا موقَّعًا واحدًا. لا شيء يُدفَع قسرًا، ويبقى كل وسم منشور وكل <bdi>GitHub Release</bdi> وكل نسخة npm. نسخ npm غير قابلة للتغيير، فلا يمكن أبدًا استبدال نسخة منشورة.
 
-يبدأ دفعُ الوسم ثلاثةَ سير عمل. يبني <bdi>`.github/workflows/release.yml`</bdi> إصدار
-<bdi>GitHub</bdi> ويوقّعه ويُصدِر شهاداته وينشره مع مجموعة مُنتَجاته الكاملة:
-<bdi>sdist</bdi>، و<bdi>wheel</bdi>، و<bdi>CycloneDX SBOM</bdi>، وحِزم
-<bdi>Sigstore cosign</bdi>، والمنشأ <bdi>SLSA-3</bdi>، وأرشيفات بيئة التشغيل
-الخاصة بالمنصّات. وينشر <bdi>`publish-npm.yml`</bdi> الحزمة
-<bdi>`@ahmed-g-gad/apothem`</bdi> على <bdi>npmjs.com</bdi> عبر النشر الموثوق في
-<bdi>npm</bdi>، و<bdi>`publish-vscode.yml`</bdi> يحزّم امتداد <bdi>VS Code</bdi> وينشره على
-<bdi>Visual Studio Marketplace</bdi>. يصل قسم <bdi>CHANGELOG</bdi> المُرقَّم بالنسخة في كوميت الإصدار؛
-ويُشغِّل المُشغِّل اختبار دخان مسار التثبيت بعد انتهاء سير العمل الثلاثة كلها.
+يبدأ دفع الوسم ثلاثة سيور عمل متوازية:
 
-## 1. المتطلّبات المسبقة
+| سير العمل | ما ينشره |
+|---|---|
+| `release.yml` | <bdi>GitHub Release</bdi>: ملف sdist، وملف wheel، وSBOM، وحزمة VS Code، وأرشيفات المنصات، والتوقيعات، وإثبات مصدر SLSA من المستوى 3 |
+| `publish-npm.yml` | `@ahmed-g-gad/apothem` على npmjs.com |
+| `publish-vscode.yml` | `ahmed-g-gad.apothem-vscode` على <bdi>Visual Studio Marketplace</bdi> |
 
-يتأكّد المشرف مما يلي قبل وضع الوسم:
+يتوقّف كل منها قبل أن ينشر وينتظر موافقتك في البيئة `release`.
 
-- **شجرة العمل.** نظيفة (لا يُظهر <bdi>`git status`</bdi> شيئًا معلّقًا). كل عمل
-  الميزات الخاص بالإصدار موجود على <bdi>`main`</bdi>.
-- **<bdi>CI</bdi> أخضر.** نجح أحدث تشغيل لـ <bdi>CI</bdi> على <bdi>`main`</bdi>:
-  يُرجِع
-  <bdi>`gh run list --workflow ci.yml --branch=main --limit=1 --json conclusion --jq '.[0].conclusion'`</bdi>
-  القيمة <bdi>`success`</bdi>. ومن دون <bdi>`--workflow`</bdi>
-  يقرأ الأمر أحدث تشغيل لأي سير عمل (<bdi>Badges</bdi> مثلًا)، لا <bdi>CI</bdi>. ويفحص فحص
-  الجاهزية في القسم 2.4 لاحقًا كل سير عمل مطلوب على كوميت الإصدار؛ ويسردها
-  <bdi>`scripts/release/check-release-ready.sh`</bdi>.
-- **الأدوات.** <bdi>`gh`</bdi> (<bdi>GitHub CLI</bdi>) بالنسخة 2.40 أو أحدث،
-  مُصادَق عليه لحساب <bdi>`ahmed-g-gad`</bdi>؛ و<bdi>`git`</bdi> 2.40 أو أحدث مع
-  تحميل مفتاح توقيع <bdi>GPG</bdi> الفرعي؛ وربط الناشر الموثوق في <bdi>npm</bdi>
-  للحزمة <bdi>`@ahmed-g-gad/apothem`</bdi> فعّال (مُتحقَّق منه وفق
-  [دليل تشغيل إعداد حساب الناشر](/docs/runbooks/publisher-account-setup)).
-- **مراسي النسخة متوائمة.** سلسلة النسخة المُعلَنة في <bdi>`pyproject.toml`</bdi>
-  تطابق الوسم المُخطَّط له دون البادئة <bdi>`v`</bdi> (يضبطها القسم 2.1، مع كل
-  مرساة أخرى). تحقّق:
+## 1. المتطلبات المسبقة
+
+- [ ] **كل شيء على `main`،** و`git status` نظيف.
+- [ ] **CI أخضر.** يطبع هذا `success`. ودون `--workflow` يقرأ أحدث تشغيل لأي سير عمل، لا CI.
 
   ```bash
-  grep '^version' pyproject.toml
+  gh run list --workflow ci.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'
   ```
 
-  المخرجات المتوقّعة (لإصدار <bdi>`vX.Y.Z`</bdi>؛ العناصر النائبة تُمثّل وسم الإصدار الجاري):
+- [ ] **الأدوات جاهزة.** `gh` بنسخة 2.40 أو أحدث، مسجَّلًا الدخول باسم `ahmed-g-gad`؛ و`git` بنسخة 2.40 أو أحدث، ومفتاح توقيع GPG لديك محمَّل؛ و[الناشر الموثوق في npm](/docs/runbooks/publisher-account-setup) مُعَدّ.
+- [ ] **سجل التغييرات جاهز.** المُدخَلات تحت `## [Unreleased]`.
+- [ ] **لم يتسلّل أي ملف ثنائي.** شغِّل الأمر الوارد في [مسح الملفات الثنائية](/docs/security/binary-artifacts-sweep). لا يطبع شيئًا.
+- [ ] **صفحات الأمان صحيحة.** قارن [حماية الفرع](/docs/security/branch-protection-ruleset) و[تدقيق خطّافات الويب](/docs/security/webhooks-audit) بالإعدادات الحيّة.
 
-  ```text
-  version = "X.Y.Z"
-  ```
+## 2. ضع الوسم وأطلِق
 
-- **مدخلات <bdi>CHANGELOG</bdi> مُجهَّزة.** تقع نقاط الإصدار تحت
-  <bdi>`## [Unreleased]`</bdi> ضمن عناوين <bdi>Keep-a-Changelog</bdi>؛ ويحوّلها
-  القسم 2.1 إلى قسم النسخة المؤرَّخ في الكوميت الذي يحمل الوسم.
+### 2.1 ألِّف إيداع الإصدار
 
-## 2. الوسم والتشغيل
+يمرّ إيداع الإصدار عبر طلب سحب مثل كل تغيير آخر. يمكنك بصفتك مديرًا أن تدفع إلى `main` مباشرة؛ لا تفعل.
 
-### 2.1 تأليف كوميت الإصدار
-
-يصل كوميت الإصدار إلى <bdi>`main`</bdi> عبر طلب سحب يُدمَج دمجًا مضغوطًا
-(<bdi>squash merge</bdi>)، مثل أي تغيير آخر. لا تُلزِم حمايةُ الفرع المسؤولَ
-(<bdi>admin</bdi>)، الذي يستطيع الدفع إلى <bdi>`main`</bdi> مباشرةً؛ ولا يستخدم دليل التشغيل
-هذا ذلك التجاوز. أنشئ الكوميت على فرع <bdi>`release/vX.Y.Z`</bdi>. تعيش النسخة في أكثر
-من اثني عشر ملفًا، لذا لا تعدّلها يدويًا. أمر واحد يُحرّكها جميعًا:
+**1. انقل النسخة.** توجد في أكثر من اثني عشر ملفًا، فدع السكربت يفعل ذلك:
 
 ```bash
 git checkout main
@@ -82,73 +49,27 @@ npm ci --prefix site
 python scripts/release/bump_version.py X.Y.Z
 ```
 
-يُحدّث <bdi>`bump_version.py`</bdi> كل مراسي النسخة معًا:
+| الخيار | الأثر |
+|---|---|
+| `--dry-run` | يسرد التغييرات ولا يكتب شيئًا |
+| `--date YYYY-MM-DD` | يضبط تاريخ الإصدار. الافتراضي: اليوم بتوقيت UTC. |
+| `--no-regen` | يتخطّى إعادة بناء حزمة الإضافة وملفات الاختبار المرجعية وصفحات التوثيق |
 
-- كل بيان تحزيم، وامتداد، وإضافة، وسوق إضافات، إضافةً إلى ملف الاستشهاد (النسخة
-  وتاريخ الإصدار):
+يتوقّف السكربت قبل أن يغيّر شيئًا حين يغيب `site/node_modules`، أو تكون النسخة مشوّهة الصيغة، أو تنزل عمّا قبلها. وإعادة تشغيله بالنسخة نفسها لا تصلح إلا الملفات التي فاتت. وتسرد `JSON_ANCHORS` و`NPX_PIN_ANCHORS` في السكربت الملفات التي يغيّرها.
 
-  ```text
-  pyproject.toml
-  package.json
-  site/package.json
-  site/package-lock.json            (the project entries only)
-  vscode-extension/package.json
-  gemini-extension.json
-  qwen-extension.json
-  .claude-plugin/marketplace.json   (top level and metadata)
-  plugins/apothem/plugin.json
-  plugins/apothem/.codex-plugin/plugin.json
-  CITATION.cff
-  ```
+**2. أجرِ تعديلين يدويًا في `SECURITY.md`.** لا يضيف السكربت إلا صف `X.Y.x` مدعومًا لنسخة فرعية جديدة.
 
-- الملفات المُغلِّفة التي تُشغِّل المحرّك عبر <bdi>npx</bdi>، والتي تُثبَّت استدعاءات
-  <bdi>`npx @ahmed-g-gad/apothem@X.Y.Z`</bdi> فيها على الإصدار:
-
-  ```text
-  commands/apothem.toml
-  qwen-commands/apothem.md
-  GEMINI.md
-  QWEN.md
-  plugins/apothem/skills/apothem/SKILL.md
-  vscode-extension/extension.js
-  vscode-extension/package.json
-  vscode-extension/README.md
-  ```
-
-  القائمتان هما <bdi>`JSON_ANCHORS`</bdi> و<bdi>`NPX_PIN_ANCHORS`</bdi> في
-  <bdi>`scripts/release/bump_version.py`</bdi>؛ والسكربت، لا هذه الصفحة، هو
-  المرجع.
-
-- <bdi>`CHANGELOG.md`</bdi>: تصبح مدخلات <bdi>`[Unreleased]`</bdi> قسمًا مؤرَّخًا
-  <bdi>`## [X.Y.Z]`</bdi>، ويقارن <bdi>`[Unreleased]`</bdi> بدءًا من
-  <bdi>`vX.Y.Z`</bdi>، ويُضاف رابط <bdi>`[X.Y.Z]`</bdi>.
-- <bdi>`SECURITY.md`</bdi>: يحصل الإصدار الثانوي الجديد على صفّ مدعوم
-  <bdi>`X.Y.x`</bdi>. أمّا بقاء الإصدارات الثانوية الأقدم مُدرَجة فقرارك؛ ويطبع
-  السكربت تذكيرًا.
-
-تعديلان في <bdi>`SECURITY.md`</bdi> عليك أن تُجريهما يدويًا، في الكوميت نفسه:
-
-- أضِف الوسم الجديد في أعلى جدول الوسوم الموقَّعة تحت القسم
-  "<bdi>Release tags are not all the same kind of object</bdi>". لا يمسّ السكربت ذلك
-  الجدول. ويكون الصفّ كما يلي:
+- أضِف الوسم في أعلى الجدول تحت <bdi>"Release tags are not all the same kind of object"</bdi>:
 
   ```text
   | `vX.Y.Z` | annotated, GPG-signed | `git verify-tag vX.Y.Z` |
   ```
 
-- في الإصدار الثانوي الجديد، غيِّر صفّ الإصدار الثانوي السابق إلى الدعم الذي
-  تُبقيه له، مثل "<bdi>Critical security fixes only, until `<date>`</bdi>".
+- في نسخة فرعية جديدة، غيّر صف النسخة الفرعية السابقة إلى الدعم الذي تُبقيه لها، مثل <bdi>"Critical security fixes only, until `<date>`"</bdi>. أما إبقاء النسخ الفرعية الأقدم مسرودة فقرارك.
 
-ثم يُعيد توليد الأشجار المشتقّة: حزمة إضافة <bdi>Claude Code</bdi>، واللقطات
-الذهبية لفارق السلوك، وصفحات مرجع الوثائق وسجلّ التغييرات. مرِّر
-<bdi>`--dry-run`</bdi> لسرد التغييرات أولًا، أو <bdi>`--date YYYY-MM-DD`</bdi> لضبط
-تاريخ الإصدار (الافتراضي: تاريخ اليوم بتوقيت <bdi>UTC</bdi>)، أو
-<bdi>`--no-regen`</bdi> لتخطّي إعادة التوليد. تُبنى صفحات الوثائق بحزم <bdi>Markdown</bdi>
-من <bdi>`site/node_modules`</bdi>، لذا يتوقّف السكربت قبل أن يغيّر أي ملف حين يكون ذلك
-المجلد مفقودًا؛ ويُثبّته <bdi>`npm ci --prefix site`</bdi>. يرفض السكربت النسخة المشوّهة أو خفض
-النسخة، وإعادة تشغيله بالنسخة الحالية لا تفعل سوى إعادة مواءمة المراسي الشاردة.
+**3. افحص النتيجة.** يقول `pyproject.toml` إن `version = "X.Y.Z"`، ونص عنوان سجل التغييرات `## [X.Y.Z] - YYYY-MM-DD` ([القسم 4](#4-انضباط-changelog)). راجِع الفرق كله.
 
-راجِع الفرق، ثم أنشئ الكوميت، وادفع الفرع، وافتح طلب السحب:
+**4. افتح طلب السحب.** يضيف `-s` سطر `Signed-off-by` الذي يبحث عنه فحص مطلوب في كل إيداع. يصير العنوان مع ` (#N)` عنوانَ الإيداع ويجب ألا يتجاوز 72 حرفًا.
 
 ```bash
 git add -A
@@ -158,12 +79,7 @@ gh pr create --base main --head release/vX.Y.Z \
   --title "chore(release): cut vX.Y.Z" --body "Release vX.Y.Z."
 ```
 
-تُضيف الراية <bdi>`-s`</bdi> سطر <bdi>`Signed-off-by`</bdi> الذي يبحث عنه الفحص الإلزامي
-<bdi>`Require Signed-off-by`</bdi> في كل كوميت من كوميتات طلب السحب. وعنوان الكوميت
-المضغوط هو عنوان طلب السحب متبوعًا بـ <bdi>` (#N)`</bdi>، ويجب ألّا يتجاوز 72 حرفًا.
-
-انتظر الفحوص الإلزامية، ثم ادمج طلب السحب دمجًا مضغوطًا واجلب كوميت الدمج إلى
-نسختك المحلية:
+**5. ادمجه حين تنجح الفحوص:**
 
 ```bash
 gh pr checks release/vX.Y.Z --required --watch
@@ -173,67 +89,52 @@ git pull --ff-only origin main
 git log -1 --format='%h %s'
 ```
 
-يطبع الأمر الأخير البصمة المختصرة متبوعةً بـ
-<bdi>`chore(release): cut vX.Y.Z (#N)`</bdi>. يُنشئ <bdi>GitHub</bdi> الكوميت المضغوط
-ويوقّعه بمفتاحه الخاص، لذا لا يحمل الكوميت توقيع <bdi>GPG</bdi> الخاص بك. أما توقيعك
-على الإصدار فهو توقيع الوسم (القسم 2.2)، الذي تفحصه المُثبِّتات. يُطلِق الدمج مصفوفة
-<bdi>CI</bdi> القياسية (<bdi>lint</bdi>، <bdi>test</bdi>، <bdi>build</bdi>) على
-<bdi>`main`</bdi>؛ انتظر النتيجة الخضراء قبل وضع الوسم.
+يطبع السطر الأخير التجزئة و`chore(release): cut vX.Y.Z (#N)`. يوقّع <bdi>GitHub</bdi> ذلك الإيداع بمفتاحه. أما توقيعك فهو الذي على الوسم، وهو ما تفحصه المثبِّتات.
 
-يحتاج فحص الجاهزية في القسم 2.4 أيضًا إلى أن تكون نتيجة سيرَي عمل <bdi>CodeQL</bdi> و<bdi>Conformity</bdi> خضراء على كوميت الإصدار. يعمل كلٌّ منهما فقط عندما تتغيّر مساراته الخاصة، وعادةً لا يغيّر كوميت الإصدار أيًّا منها، لذا شغِّلهما بعد أن يصبح كوميت الإصدار رأس <bdi>`main`</bdi>، ثم تحقّق من أن كل تشغيل يُسمّي ذلك الكوميت:
+**6. اجعل كل سير عمل مطلوب أخضر على ذلك الإيداع.** يحتاج الفحص في §2.4 إلى الاثني عشر كلها المسرودة في `scripts/release/check-release-ready.sh`؛ يعمل `release.yml` من الوسم، والبقية من `main`. وبعضها لا يعمل إلا حين تتغيّر مساراته الخاصة. ولا يبدأ CodeQL وConformity في العادة على إيداع إصدار، فابدأهما:
 
 ```bash
 gh workflow run codeql.yml --ref main
 gh workflow run conformity.yml --ref main
-gh run list --workflow codeql.yml --commit "$(git rev-parse HEAD)" --limit 1
-gh run list --workflow conformity.yml --commit "$(git rev-parse HEAD)" --limit 1
+gh run list --commit "$(git rev-parse HEAD)" --limit 30
 ```
 
-انتظر حتى ينجح الاثنان قبل وضع الوسم، ولا تدمج شيئًا آخر في <bdi>`main`</bdi> حتى يُنشر الإصدار: فالدمج اللاحق يُبعد <bdi>`main`</bdi> عن كوميت الإصدار، و<bdi>CI</bdi> يُلغي أي تشغيل ما زال جاريًا على الفرع نفسه.
+ابدأ أي واحد آخر مفقود بالطريقة نفسها، وانتظرها كلها. **لا تدمج أي شيء آخر في `main` حتى يصدر الإصدار:** فالدمج ينقل `main` إلى ما بعد إيداع الإصدار، ويلغي CI تشغيلًا ما زال جاريًا على الفرع.
 
-### 2.2 توقيع الوسم ودفعه
+### 2.2 وقِّع الوسم وادفعه
 
-ضع الوسم على الكوميت المضغوط من القسم 2.1، وهو رأس <bdi>`main`</bdi> في نسختك المحلية:
+ضع الوسم على إيداع الدمج المضغوط (squash)، وهو الآن رأس `main` في نسختك المستنسَخة:
 
 ```bash
 git tag -a -s vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
-يُنتِج الجمع بين <bdi>`-a -s`</bdi> وسمًا مُعلَّقًا موقَّعًا بـ <bdi>GPG</bdi>. ومفتاح
-التوقيع المفقود أو المقفَل يجعل <bdi>`git tag`</bdi> نفسه يفشل، قبل دفع أي شيء
-(القسم 6). يُطلِق الدفع <bdi>`.github/workflows/release.yml`</bdi>، الذي يبني ويوقّع ويُصدِر
-الشهادات وينشر.
+دون مفتاح توقيع، يفشل `git tag` قبل أن يُدفَع شيء. لا تدفع إلا وسوم `vX.Y.Z`: فوسم مثل `vX.Y.Z-rc.1` يبدأ سيور العمل الثلاثة نفسها.
 
-### 2.3 تأكيد اكتمال سير عمل الإصدار
-
-```bash
-gh run watch $(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
-```
-
-يُشغِّل سير العمل البناء (<bdi>sdist + wheel</bdi>، ثم <bdi>CycloneDX SBOM</bdi>
-لتلك التوزيعات يُكتَب بجانبها)، وتوقيع <bdi>cosign</bdi> بلا مفاتيح، وتوليد المنشأ <bdi>SLSA-3</bdi> والتحقّق منه، وبناء أرشيفات المنصّات
-(<bdi>darwin / linux / windows</bdi>)، وتوقيع الأرشيفات مع بيان
-<bdi>`SHA256SUMS`</bdi> مُجمَّع، والنشر النهائي لإصدار <bdi>GitHub</bdi>. يفحص
-المشرف سجلّ مهمة <bdi>`publish GitHub Release`</bdi> بحثًا عن تأكيدات رفع الأصول.
-
-تعمل مهمة <bdi>`publish GitHub Release`</bdi> في بيئة <bdi>`release`</bdi>، وهي تتطلّب موافقة المشرف، لذا ينتظر التشغيل هناك بعد نجاح المهام السابقة. وافِق عليه من صفحة التشغيل عبر الزر **<bdi>Review deployments</bdi>** (مراجعة عمليات النشر)، أو من الصدفة:
+### 2.3 تأكّد من اكتمال سير عمل الإصدار
 
 ```bash
 run_id=$(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
+gh run watch "$run_id"
+```
+
+يبني، ويوقّع، ويُنشئ إثبات المصدر ويتحقّق منه، ويحزم أرشيفات المنصات، ثم ينتظر عند `publish GitHub Release`. وافق عليه في صفحة التشغيل (**Review deployments**) أو من الصدفة:
+
+```bash
 env_id=$(gh api repos/ahmed-g-gad/apothem/environments/release --jq .id)
 gh api -X POST "repos/ahmed-g-gad/apothem/actions/runs/${run_id}/pending_deployments" \
   -F "environment_ids[]=${env_id}" -f state=approved -f comment="vX.Y.Z"
 ```
 
-يُطلِق دفعُ الوسم أيضًا سيرَي عمل <bdi>npm</bdi> وامتداد <bdi>VS Code</bdi>. وتنتظر مهام النشر فيهما الموافقة نفسها حتى القسم 2.4.
+دع تشغيلَي npm وVS Code ينتظران حتى ينجح §2.4.
 
-### 2.4 تأكيد نشر <bdi>npm</bdi>
+### 2.4 تأكّد من النشر على npm
 
-يُشغِّل دفعُ الوسم أيضًا <bdi>`publish-npm.yml`</bdi> بجانب <bdi>`release.yml`</bdi>. ولا ينتظر سيرُ عمل <bdi>npm</bdi> سيرَ عمل الإصدار؛ فموافقة بيئة <bdi>`release`</bdi> هي البوابة. وبعد أن ينتهي سير عمل الإصدار من القسم 2.3، تأكّد من الجاهزية. ويقرأ الفحص الإصدارات، وتشغيلات سير العمل، وملف <bdi>SBOM</bdi> المنشور، لذا جهّز مُدخلَين أولًا:
+**افحص أولًا أن الإصدار جاهز.** يحتاج السكربت إلى شيئين:
 
-- **<bdi>`GH_TOKEN`</bdi>.** يرفض السكربت العمل بدونه، حتى عندما يكون <bdi>`gh`</bdi> مُسجَّل الدخول أصلًا. استخدم رمز وصول شخصيًا دقيق النطاق (<bdi>fine-grained</bdi>) مقصورًا على <bdi>`ahmed-g-gad/apothem`</bdi>، مع صلاحية <strong><bdi>Actions: Read</bdi></strong> (تشغيلات سير العمل) و<strong><bdi>Contents: Read</bdi></strong> (الإصدارات). ولا يكتب الفحص شيئًا، لذا لا تلزم صلاحية كتابة. ويحمل الرمز الصادر عن <bdi>`gh auth token`</bdi> كل نطاقات تسجيل الدخول، لذا يُفضَّل الرمز دقيق النطاق.
-- **ملف <bdi>SBOM</bdi> المنشور.** يقرأ الفحص <bdi>`dist/release-assets/sbom.cdx.json`</bdi>، وهو ملف <bdi>CycloneDX</bdi> الذي يرفقه الإصدار. نزّل النسخة التي نشرها الإصدار بدلًا من بناء محلي.
+- **`GH_TOKEN`،** حتى حين يكون `gh` مسجَّل الدخول. استعمل رمز وصول شخصيًا دقيق الصلاحيات مقصورًا على `ahmed-g-gad/apothem` مع **Actions: Read** و**Contents: Read**. لا يكتب الفحص شيئًا. وتجنّب `gh auth token`، فهو يحمل كل نطاقات تسجيل دخولك.
+- **SBOM المنشور،** لا واحدًا بنيته أنت.
 
 ```bash
 read -rs GH_TOKEN && export GH_TOKEN
@@ -243,58 +144,51 @@ gh release download vX.Y.Z --repo ahmed-g-gad/apothem \
 bash scripts/release/check-release-ready.sh vX.Y.Z
 ```
 
-يفشل الفحص عندما يكون الإصدار مسودّةً أو إصدارًا تجريبيًا (<bdi>prerelease</bdi>)، أو عندما لا يكون سير عمل مطلوب لإيداع الوسم أخضر، أو عندما يغيب ملف <bdi>SBOM</bdi>، أو عندما يصف إصدارًا آخر، أو عندما يُغفل حزمةً مُضمَّنة (<bdi>vendored</bdi>). وتُسمّي رسالة الفشل السببَ.
+يفشل، ويذكر السبب، حين يكون الإصدار مسوّدة أو إصدارًا تمهيديًا، أو حين لا يكون سير عمل مطلوب أخضر على إيداع الوسم، أو حين يغيب SBOM أو يسمّي نسخة أخرى أو يُسقط حزمة مُضمَّنة.
 
-عند نجاح الفحص، وافِق على تشغيل <bdi>`Publish npm`</bdi> المنتظر بالطريقة نفسها المذكورة في القسم 2.3 (يأتي معرّف التشغيل من <bdi>`gh run list --workflow=publish-npm.yml`</bdi>). ينشر سير العمل <bdi>`@ahmed-g-gad/apothem@X.Y.Z`</bdi> على <bdi>npmjs.com</bdi> عبر النشر الموثوق في <bdi>npm</bdi> (<bdi>OIDC</bdi>)؛ ولا يُخزَّن أي رمز مميّز للسجلّ في المستودع. ووافِق كذلك على تشغيل <bdi>`Publish VS Code Extension`</bdi> المنتظر. وهو يحزّم <bdi>`apothem.vsix`</bdi> وينشره على <bdi>Visual Studio Marketplace</bdi> بالمعرّف <bdi>`ahmed-g-gad.apothem-vscode`</bdi>. لا تعمل خطوة النشر إلا حين يساوي متغيّر المستودع <bdi>`VSCODE_MARKETPLACE_READY`</bdi> القيمة <bdi>`true`</bdi> ويكون اعتماد واحد مهيّأً: المتغيّر <bdi>`VSCE_AUTH=oidc`</bdi> (النشر الموثوق في <bdi>Marketplace</bdi>، بلا سرّ مخزَّن)، أو المتغيّرات <bdi>`VSCE_AUTH=entra`</bdi> و<bdi>`AZURE_CLIENT_ID`</bdi> و<bdi>`AZURE_TENANT_ID`</bdi> (رمز <bdi>Microsoft Entra ID</bdi> قصير العمر، بلا سرّ مخزَّن)، أو سرّ <bdi>`VSCE_PAT`</bdi>. وفي غياب أيٍّ منها يحزّم التشغيل الامتداد ويتخطّى النشر. الاعتماد مفتاح تبديل لا إعادة محاولة: فالنشر الفاشل عبر أحد المسارات لا يرتدّ إلى مسار آخر من تلقاء نفسه. إعداد كل مسار موجود في [النشر على <bdi>Marketplace</bdi> عبر <bdi>Trusted Publishing</bdi>](#النشر-على-marketplace-عبر-trusted-publishing) (المُفضَّل) و[النشر على <bdi>Marketplace</bdi> عبر <bdi>Microsoft Entra ID</bdi>](#النشر-على-marketplace-عبر-microsoft-entra-id) أدناه.
+**ثم وافق على التشغيلين الآخرين** كما في §2.3. احصل على معرّفيهما بالخيارين `--workflow=publish-npm.yml` و`--workflow=publish-vscode.yml`.
 
-لإعادة النشر بعد تشغيل فاشل، شغِّل سير العمل يدويًا للوسم نفسه
-(<bdi>`gh workflow run publish-npm.yml --field tag=vX.Y.Z`</bdi>). يتخطّى سير العمل
-النشر عندما تكون النسخة موجودة بالفعل في السجلّ، لأن نسخ <bdi>npm</bdi> غير قابلة
-للتغيير.
+- **npm** ينشر عبر النشر الموثوق في npm؛ ولا يخزّن المستودع أي رمز npm. للمحاولة من جديد، شغِّل `gh workflow run publish-npm.yml --field tag=vX.Y.Z`. يتخطّى النسخة المنشورة أصلًا.
+- **VS Code** لا ينشر إلا حين يكون متغير المستودع `VSCODE_MARKETPLACE_READY` بقيمة `true` وتكون إحدى بيانات الاعتماد أدناه مضبوطة. وإلا فإنه يحزم الامتداد، ويتخطّى النشر، و**ينتهي أخضر مع ذلك**، فاقرأ ملاحظات التشغيل (annotations).
 
-#### النشر على <bdi>Marketplace</bdi> عبر <bdi>Trusted Publishing</bdi>
+| بيانات الاعتماد | ما تضبطه | السر المخزَّن |
+|---|---|---|
+| [<bdi>Trusted Publishing</bdi>](#النشر-في-المتجر-عبر-trusted-publishing) (المفضَّل) | `VSCE_AUTH=oidc` | لا شيء |
+| [<bdi>Microsoft Entra ID</bdi>](#النشر-في-المتجر-عبر-microsoft-entra-id) | `VSCE_AUTH=entra`، `AZURE_CLIENT_ID`، `AZURE_TENANT_ID` | لا شيء |
+| رمز وصول شخصي | `VSCE_AUTH` غير مضبوط | `VSCE_PAT` |
 
-يتيح النشر الموثوق (<bdi>Trusted Publishing</bdi>) لـ <bdi>Marketplace</bdi> أن يقبل رمز <bdi>GitHub OIDC</bdi> الخاص بهذا المستودع مباشرةً: إذ يستبدل <bdi>`vsce publish --oidc`</bdi> رمزَ مهمة النشر باعتماد <bdi>Marketplace</bdi> قصير العمر. لا يوجد سرّ مخزَّن ولا مورد <bdi>Azure</bdi>، لذا فهذا هو المسار المُفضَّل. ويبقى مسار <bdi>Entra</bdi> أدناه وسرّ <bdi>`VSCE_PAT`</bdi> بديلَين يختارهما المشغِّل.
+لا يرجع سير العمل أبدًا من بيانات اعتماد إلى أخرى. النشر الفاشل لم ينشر شيئًا، فغيّر الإعداد وشغِّله من جديد للوسم نفسه. انظر صفحة المتجر أولًا، لأن النسخة التي وصلت لا يمكن نشرها مرتين.
 
-1. **استخدم إصدارًا من <bdi>vsce</bdi> يدعمه.** على هذا المسار تفحص مهمة النشر إصدار <bdi>vsce</bdi> المقفَل في <bdi>`tools/vsce`</bdi> قبل أن تنشر، وتتوقّف بخطأ يُسمّي الإصدار الأدنى حين يكون القفل أقدم منه. يقترح <bdi>Dependabot</bdi> تحديثات <bdi>vsce</bdi> لملف القفل ذاك؛ ادمج التحديث الذي يبلغ الإصدار الأدنى قبل أن تبدّل المسار.
-2. **أنشئ السياسة.** سجّل الدخول بصفتك مالكًا (<bdi>Owner</bdi>) للناشر، وافتح
-   <bdi>`https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad`</bdi>، وأضف
-   سياسة تحت **<bdi>Trusted Publishing</bdi>**:
-   - اسم السياسة: أي اسم، مثل <bdi>`apothem-release`</bdi>
-   - مالك المستودع: <bdi>`Ahmed-G-Gad`</bdi>
-   - المستودع: <bdi>`apothem`</bdi>
-   - سير العمل: <bdi>`publish-vscode.yml`</bdi>
-   - البيئة: <bdi>`release`</bdi>
+```bash
+gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
+```
 
-   أسماء الحقول هي التي يسردها دليل النشر في <bdi>VS Code</bdi>، في قسمه عن النشر باستخدام <bdi>GitHub Actions</bdi> و<bdi>Trusted Publishing</bdi>
-   (<bdi>`https://code.visualstudio.com/api/working-with-extensions/publishing-extension`</bdi>).
-   غير مؤكَّد: ما إذا كان كل ناشر يرى تبويب <bdi>Trusted Publishing</bdi> حتى الآن. إن لم يظهر لك، فاستخدم مسار <bdi>Entra</bdi>.
-3. **بدّل المسار.** أبقِ <bdi>`VSCODE_MARKETPLACE_READY`</bdi> مضبوطًا على <bdi>`true`</bdi> واضبط المُحدِّد. اضبطه حين لا يكون أي وسم في الانتظار، لأن دفع الوسم التالي ينشر عبر هذا المسار.
+لا تغيّر هذه الإعدادات إلا حين لا يكون أي وسم في الانتظار: فالنشر التالي يستعملها.
+
+#### النشر في المتجر عبر Trusted Publishing
+
+يقبل المتجر هوية <bdi>GitHub</bdi> الخاصة بسير العمل، فلا سر ولا حساب Azure. يحتاج إلى vsce بنسخة 4.1 أو أحدث في `tools/vsce`؛ وتتوقّف مهمة النشر حين تكون أقدم.
+
+1. سجِّل الدخول بصفة <bdi>Owner</bdi> للناشر، وافتح `https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad`، وأضِف سياسة تحت **Trusted Publishing**: أي اسم، ومالك المستودع `Ahmed-G-Gad`، والمستودع `apothem`، وسير العمل `publish-vscode.yml`، والبيئة `release`. ويصف [دليل النشر في <bdi>VS Code</bdi>](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) الحقول.
+2. انتقل إليه، مع إبقاء `VSCODE_MARKETPLACE_READY` بقيمة `true`:
 
    ```bash
    gh variable set VSCE_AUTH --body oidc
    ```
 
-4. **انشر.** يَنشر دفعُ الوسم التالي، أو تشغيلٌ يدوي لوسم موجود، عبر <bdi>Trusted Publishing</bdi>. لا يملك هذا المسار تشغيلًا تجريبيًا: النشر الأول هو الفحص، والتشغيل اليدوي مع <bdi>`dry_run`</bdi> لا يفعل سوى التحذير من أن شيئًا لم يُتحقَّق منه.
-5. **ارجع إلى البديل إن فشل.** احذف المُحدِّد وشغِّل سير العمل يدويًا مرّة أخرى للوسم نفسه؛ ومع ضبط سرّ <bdi>`VSCE_PAT`</bdi> ينشر مسار الرمز. النشر الفاشل لم ينشر شيئًا، لذا يمكن تشغيل الوسم نفسه يدويًا مرّة أخرى.
+3. انشر. ليس لهذا المسار تشغيل تجريبي: فمع `dry_run` لا يفعل سير العمل إلا التحذير بأنه لم يُفحَص شيء.
 
-   ```bash
-   gh variable delete VSCE_AUTH
-   ```
+لترك هذا المسار، شغِّل `gh variable delete VSCE_AUTH`. يستعمل سير العمل عندئذ `VSCE_PAT`، أو يتخطّى النشر حين لا يكون ذلك السر مضبوطًا.
 
-#### النشر على <bdi>Marketplace</bdi> عبر <bdi>Microsoft Entra ID</bdi>
+#### النشر في المتجر عبر Microsoft Entra ID
 
-يستبدل مسار <bdi>Entra</bdi> رمزَ الوصول الشخصي المخزَّن برمز قصير العمر. يطلب <bdi>`publish-vscode.yml`</bdi> من <bdi>GitHub</bdi> رمز <bdi>OIDC</bdi>، ويستبدله الإجراء <bdi>`Azure/login`</bdi> بتسجيل دخول إلى <bdi>Entra</bdi> عبر اعتماد اتحادي (<bdi>federated credential</bdi>)، وينشر <bdi>`vsce publish --azure-credential`</bdi> بالرمز الناتج. لا يوجد أي سرّ عميل (<bdi>client secret</bdi>). ويبقى سرّ <bdi>`VSCE_PAT`</bdi> بديلًا احتياطيًا يختاره المشغِّل؛ ولا ينتقل سير العمل إليه من تلقاء نفسه أبدًا.
+استعمل هذا فقط حين لا يتوفّر <bdi>Trusted Publishing</bdi>. يحتاج إلى مستأجر Entra، وتسجيل تطبيق، وعضوية ناشر. **لم يُستعمَل في أي إصدار؛** والخطوات الموسومة "غير مؤكَّد" لا مصدر يحسمها.
 
-يدعم إصدار <bdi>vsce</bdi> المثبَّت في <bdi>`tools/vsce`</bdi> هذا المسار. ويحتاج المسار إلى مستأجر (<bdi>tenant</bdi>) في <bdi>Entra</bdi>، وتسجيل تطبيق، وعضوية في الناشر، وهو ما لا يحتاجه <bdi>Trusted Publishing</bdi> أعلاه؛ استخدمه حين لا يكون <bdi>Trusted Publishing</bdi> متاحًا للناشر.
+1. **اعثر على الحسابات:** مالك الناشر (تبويب <bdi>Members</bdi> في صفحة الناشر)، ومستأجر Entra يمكنك تسجيل تطبيق فيه. غير مؤكَّد: هل يجب أن يتطابق مستأجراهما، وهل يجب ربط مؤسسة <bdi>Azure DevOps</bdi> المسمّاة `Ahmed-G-Gad` بخدمة Entra. افحص هذين أولًا إذا فشلت الخطوة 5 أو 6.
 
-1. **تحقّق من الشروط المسبقة.** اعثر على الحساب الذي يملك الناشر <bdi>`ahmed-g-gad`</bdi> (تبويب <bdi>Members</bdi> في
-   <bdi>`https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad`</bdi>) وعلى
-   مستأجر <bdi>Entra</bdi> الذي يمكنك فيه تسجيل التطبيقات. غير مؤكَّد: ما إذا كان يجب أن يطابق مستأجرُ مالك الناشر مستأجرَ التطبيق، وما إذا كان يجب ربط مؤسسة <bdi>Azure DevOps</bdi> المسمّاة <bdi>`Ahmed-G-Gad`</bdi> بـ <bdi>Entra</bdi> (<bdi>`dev.azure.com/Ahmed-G-Gad`</bdi>، <bdi>Organization settings</bdi>، <bdi>Microsoft Entra</bdi>). لا يذكر أي مصدر أيًّا من الأمرين. إن فشلت الخطوة 5 أو 6، فتحقّق من هذين أولًا.
+2. **سجِّل التطبيق** على `https://entra.microsoft.com`، <bdi>App registrations</bdi>، <bdi>New registration</bdi>: الاسم `apothem-vscode-publish`، مستأجر واحد، دون عنوان إعادة توجيه، ودون سر عميل، ودون أي إذن API. تحتاج إلى حقوق مالك التطبيق أو دور مثل <bdi>Application Administrator</bdi>. انسخ <bdi>Application (client) ID</bdi> و<bdi>Directory (tenant) ID</bdi>.
 
-2. **سجّل التطبيق.** في <bdi>`https://entra.microsoft.com`</bdi>، افتح <bdi>App registrations</bdi>، ثم <bdi>New registration</bdi>. سمِّه <bdi>`apothem-vscode-publish`</bdi>، واختر مستأجرًا واحدًا (<bdi>single tenant</bdi>)، واترك عنوان إعادة التوجيه (<bdi>redirect URI</bdi>) فارغًا. ومن <bdi>Overview</bdi>، انسخ <bdi>Application (client) ID</bdi> و<bdi>Directory (tenant) ID</bdi>. لا تُنشئ أي سرّ عميل ولا تمنح أي صلاحية <bdi>API</bdi>. تحتاج الخطوة إلى حقوق مالك التطبيق أو إلى دور في <bdi>Entra</bdi> مثل <bdi>Application Administrator</bdi>.
-
-3. **أضف الاعتماد الاتحادي.** على ذلك التطبيق، افتح <bdi>Certificates & secrets</bdi>، ثم <bdi>Federated credentials</bdi>، ثم <bdi>Add credential</bdi>، واختر السيناريو "<bdi>GitHub Actions deploying Azure resources</bdi>". أدخل المؤسسة <bdi>`Ahmed-G-Gad`</bdi>، والمستودع <bdi>`apothem`</bdi>، ونوع الكيان <bdi>`Environment`</bdi>، واسم البيئة <bdi>`release`</bdi>، واسم الاعتماد <bdi>`apothem-release`</bdi>. يجب أن تكون الحقول المولَّدة كما يلي:
+3. **أضِف بيانات الاعتماد الاتحادية** تحت <bdi>Certificates & secrets</bdi>، <bdi>Federated credentials</bdi>، بالسيناريو <bdi>"GitHub Actions deploying Azure resources"</bdi>: المؤسسة `Ahmed-G-Gad`، والمستودع `apothem`، ونوع الكيان `Environment`، والبيئة `release`، واسم بيانات الاعتماد `apothem-release`. يجب أن تكون الحقول كما يلي بالضبط، بما في ذلك حالة الأحرف:
 
    ```text
    issuer:   https://token.actions.githubusercontent.com
@@ -302,9 +196,7 @@ bash scripts/release/check-release-ready.sh vX.Y.Z
    audience: api://AzureADTokenExchange
    ```
 
-   المطابقة دقيقة وحسّاسة لحالة الأحرف. إن فشل تسجيل دخول لاحق مع <bdi>AADSTS700213</bdi> أو <bdi>AADSTS7002138</bdi>، فقارن الاعتماد بسطر <bdi>`subject claim`</bdi> الذي يكتبه <bdi>`Azure/login`</bdi> في سجلّ المهمة. ويعني <bdi>AADSTS70021</bdi> مباشرةً بعد الإنشاء أن الاعتماد لم ينتشر بعد؛ انتظر بضع دقائق وأعد المحاولة.
-
-4. **اضبط متغيّرات المستودع.** ما دام <bdi>`VSCODE_MARKETPLACE_READY`</bdi> يساوي <bdi>`true`</bdi>، يصبح مسار <bdi>Entra</bdi> فعّالًا بمجرّد ضبط المتغيّرات الثلاثة كلها، لذا اضبطها حين لا يكون أي وسم إصدار في انتظار الموافقة. ومن دون <bdi>`VSCODE_MARKETPLACE_READY=true`</bdi> لا يجري أي تسجيل دخول ويتخطّى التشغيل النشر.
+4. **اضبط المتغيرات.** حين يكون `VSCODE_MARKETPLACE_READY` بقيمة `true`، يصير المسار حيًّا متى ضُبطت الثلاثة كلها. إذا كان معرّف فارغًا، حذّر التشغيل واستعمل `VSCE_PAT`، أو لم ينشر شيئًا وانتهى أخضر مع ذلك.
 
    ```bash
    gh variable set AZURE_CLIENT_ID --body "<application-client-id>"
@@ -312,62 +204,49 @@ bash scripts/release/check-release-ready.sh vX.Y.Z
    gh variable set VSCE_AUTH --body entra
    ```
 
-   اترك <bdi>`VSCODE_MARKETPLACE_READY`</bdi> و<bdi>`VSCE_PAT`</bdi> على حالهما. حين يكون <bdi>`VSCE_AUTH`</bdi> مساويًا لـ <bdi>`entra`</bdi> لكن <bdi>`AZURE_CLIENT_ID`</bdi> أو <bdi>`AZURE_TENANT_ID`</bdi> فارغ، يسجّل سير العمل تحذيرًا، سواء أكان <bdi>`VSCE_PAT`</bdi> مضبوطًا أم لا، ولا يستخدم مسار <bdi>Entra</bdi>. ثم يستخدم سرّ <bdi>`VSCE_PAT`</bdi> إن كان مضبوطًا؛ ومن دون السرّ لا ينشر شيئًا وينتهي التشغيل مع ذلك أخضر، لذا ابحث عن التحذير.
-
-5. **شغِّل التشغيل التجريبي.** شغِّل سير العمل يدويًا لوسم إصدار موجود مع ضبط <bdi>`dry_run`</bdi>. على مسار <bdi>Entra</bdi> يسجّل الدخول، ويطبع ملف تعريف <bdi>Azure DevOps</bdi>، ويتحقّق من الوصول إلى الناشر دون نشر. لا يملك مسار الرمز تشغيلًا تجريبيًا: إن أظهر السجلّ <bdi>`Marketplace credential mode: pat`</bdi>، ينتهي التشغيل أخضر مع تحذير دون أن يتحقّق من شيء. وافِق على تشغيل بيئة <bdi>`release`</bdi> المنتظر.
+5. **أجرِ تشغيلًا تجريبيًا** على وسم موجود ووافق عليه. يسجّل الدخول ويفحص وصولك دون نشر.
 
    ```bash
    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z -f dry_run=true
    ```
 
-   المتوقّع: <bdi>`Marketplace credential mode: entra`</bdi>، وسطر <bdi>`subject claim`</bdi> مساوٍ لقيمة <bdi>subject</bdi> في الخطوة 3، والقيمتان <bdi>`id`</bdi> و<bdi>`displayName`</bdi> لملف التعريف كما تطبعهما أول خطوة من التشغيل التجريبي. يُتوقَّع أن تفشل خطوة التحقّق بالرمز 403 حتى الخطوة 6. غير مؤكَّد: أن تسجيل دخول بلا اشتراك <bdi>Azure</bdi> يُنتِج رمزًا لـ <bdi>Marketplace</bdi> عبر <bdi>Azure CLI</bdi>. وهذا التشغيل هو أول اختبار لذلك. إن فشل هنا، فسجّل بدلًا من ذلك هوية مُدارة مُعيَّنة من المستخدم (<bdi>user-assigned managed identity</bdi>) ضمن اشتراك، وهو المسار الذي توثّقه <bdi>Microsoft</bdi>.
+   توقّع `Marketplace credential mode: entra` (تعني `pat` أنه لم يُفحَص شيء)، وسطر `subject claim` مساويًا للموضوع (subject) في الخطوة 3، و`id` لملف شخصي. تفشل خطوة التحقّق بالرمز 403 حتى الخطوة 6. غير مؤكَّد: أن تسجيل دخول دون اشتراك Azure يستطيع الحصول على رمز للمتجر. إذا لم يستطع، فاستعمل هوية مُدارة يعيّنها المستخدم داخل اشتراك، وهو المسار الذي توثّقه Microsoft.
 
-6. **أضف التطبيق إلى الناشر.** في تبويب <bdi>Members</bdi> من الخطوة 1، سجّل الدخول بصفتك مالكًا للناشر وأضف عضوًا باستخدام قيمة <bdi>`id`</bdi> لملف التعريف من الخطوة 5، بالدور <bdi>Contributor</bdi>. غير مؤكَّد: تسمية الحقل في مربّع الحوار، وما إذا كان يقبل المعرّف قبل أن يصبح التطبيق عضوًا في مؤسسة <bdi>Azure DevOps</bdi>. تضيف <bdi>Azure DevOps</bdi> هويات التطبيقات لكل مؤسسة على حدة كقاعدة عامة. إن رفض مربّع الحوار المعرّف، فأضف كيان الخدمة (<bdi>service principal</bdi>) إلى المؤسسة <bdi>`Ahmed-G-Gad`</bdi> (<bdi>Organization settings</bdi>، <bdi>Users</bdi>، باستخدام <bdi>Object ID</bdi> الخاص بـ <bdi>Enterprise application</bdi>) وأعد المحاولة. وغير مؤكَّد أيضًا: ما إذا كان ملف التعريف موجودًا قبل أول استدعاء تُجريه الهوية إلى <bdi>Azure DevOps</bdi>.
+6. **أضِف التطبيق إلى الناشر.** بصفتك <bdi>Owner</bdi> للناشر، أضِف عضوًا في تبويب <bdi>Members</bdi> بالمعرّف `id` من الملف الشخصي من الخطوة 5 وبالدور <bdi>Contributor</bdi>. غير مؤكَّد: هل يقبل مربع الحوار المعرّف قبل أن ينتمي التطبيق إلى مؤسسة <bdi>Azure DevOps</bdi>. إذا لم يقبله، فأضِف كيان الخدمة (service principal) إلى `Ahmed-G-Gad` (<bdi>Organization settings</bdi>، <bdi>Users</bdi>، مع <bdi>Object ID</bdi> لتطبيق المؤسسة <bdi>Enterprise application</bdi>) وأعِد المحاولة.
 
-7. **كرّر التشغيل التجريبي.** تنجح خطوة التحقّق الآن بالرسالة "<bdi>verification succeeded for the publisher</bdi>"؛ ولا تزال رسائلها تذكر <bdi>Personal Access Token</bdi>، لأن رمز <bdi>Entra</bdi> يسلك المسار نفسه. يُثبت الفحص عضوية الناشر (<bdi>Creator</bdi> أو <bdi>Owner</bdi> أو <bdi>Contributor</bdi> أو <bdi>Reader</bdi>)، لا صلاحيات النشر. غير مؤكَّد: أن <bdi>Contributor</bdi> يكفي لنشر تحديث. يقول وصف <bdi>Microsoft</bdi> للدور إنه يكفي، ولا يُظهر أي مصدر نشرًا به، لذا فالنشر الحقيقي الأول هو البرهان.
+7. **كرِّر التشغيل التجريبي.** يقول الآن <bdi>"verification succeeded for the publisher"</bdi>، وما زال يذكر <bdi>Personal Access Token</bdi>. هذا يثبت العضوية لا حق النشر. غير مؤكَّد: أن <bdi>Contributor</bdi> يكفي، فأول نشر حقيقي هو الدليل.
 
-8. **انشر إصدارًا.** ضع الوسم كما في القسم 2.2 ووافِق على التشغيل. تعمل الخطوة <bdi>`Publish to Visual Studio Marketplace (Entra ID)`</bdi>، وتُدرِج ترويسة بيئتها <bdi>`AZURE_TENANT_ID`</bdi> وحده، وتُتخطّى خطوة الرمز الاحتياطية، ويطبع <bdi>vsce</bdi> النص <bdi>`DONE Published ahmed-g-gad.apothem-vscode`</bdi>. ويُدرِج معرض <bdi>Marketplace</bdi> النسخة الجديدة بعد نحو أربع دقائق.
+8. **انشر.** يطبع vsce العبارة `DONE Published ahmed-g-gad.apothem-vscode`. ويسرد المتجر النسخة بعد دقائق.
 
-9. **قرّر بشأن الرمز.** احتفظ بـ <bdi>`VSCE_PAT`</bdi> حتى أول نشر ناجح عبر <bdi>Entra</bdi>، ثم احذف السرّ إن لم تكن تريد بديلًا احتياطيًا. وبمجرّد حذفه، يترك متغيّرُ <bdi>Entra</bdi> المحذوف أو الفارغ التشغيلَ أخضر بلا نشر: مع تحذير حين يظل <bdi>`VSCE_AUTH`</bdi> مساويًا لـ <bdi>`entra`</bdi>، ومع إشعار التخطّي وحده حين لا يكون كذلك. اقرأ تعليقات التشغيل التوضيحية (<bdi>annotations</bdi>) بعد كل وسم. وللاحتفاظ ببديل احتياطي بعد إيقاف رموز الوصول الشخصية العامّة (<bdi>global</bdi>)، أنشئ رمزًا مقصورًا على المؤسسة <bdi>`Ahmed-G-Gad`</bdi> بالنطاق المخصّص <bdi>Marketplace Manage</bdi> وأقصر مدّة صلاحية تقبلها، وخزّنه باسم <bdi>`VSCE_PAT`</bdi>. غير مؤكَّد: تسميات البوابة في هذه الخطوة مأخوذة من الذاكرة، لا من مصدر أوّلي؛ وتصف <bdi>Microsoft</bdi> الرموز المقصورة على المؤسسة بأنها حلّ التفافي مؤقّت ويمكنها أن تتوقّف عن قبولها؛ وتتعارض صفحات <bdi>Microsoft</bdi> بشأن تاريخ إيقاف الرموز العامّة.
+9. **قرِّر بشأن `VSCE_PAT`.** احتفظ به حتى أول نشر ناجح عبر Entra، ثم احذفه ما لم ترد بديلًا احتياطيًا. توقف Microsoft تدريجيًا الرموز التي تغطي كل المؤسسات، وتسمّي الأضيق منها حلًّا مؤقتًا. اقصر الرمز الاحتياطي على المؤسسة `Ahmed-G-Gad`، بالنطاق المخصّص <bdi>Marketplace Manage</bdi> وأقصر مدة صلاحية تقبلها.
 
-10. **ارجع إلى الرمز.** احذف المُحدِّد وشغِّل سير العمل يدويًا مرّة أخرى، ثم وافِق على التشغيل. النشر الفاشل عبر <bdi>Entra</bdi> لم ينشر شيئًا، لذا يمكن تشغيل الوسم نفسه يدويًا مرّة أخرى؛ تحقّق من صفحة <bdi>Marketplace</bdi> أولًا، لأن النسخة التي وصلت لا يمكن نشرها مرّتين.
+| الخطأ | ما تفحصه |
+|---|---|
+| `AADSTS700213` أو `AADSTS7002138` | بيانات الاعتماد مقابل سطر `subject claim` الذي يسجّله `Azure/login` |
+| `AADSTS70021` بعد الإعداد مباشرة | انتظر دقائق؛ بيانات الاعتماد لم تُفعَّل بعد |
+| <bdi>"Can not acquire a Microsoft Entra ID access token"</bdi> | الخطوة `Sign in to Microsoft Entra ID` وبيانات الاعتماد الاتحادية. إذا كان تسجيل الدخول أخضر، فأزِل `AZURE_TENANT_ID` من `env` في خطوة vsce. |
+| <bdi>"InvalidAccessException"</bdi> أو <bdi>"not allowed"</bdi> | `id` الملف الشخصي مقابل تبويب <bdi>Members</bdi> |
+| 403 في خطوة التحقّق من التشغيل التجريبي | ليس للتطبيق دور بعد |
 
-    ```bash
-    gh variable delete VSCE_AUTH
-    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
-    ```
+اعرف الحدود قبل أن تختاره:
 
-حين يفشل النشر عبر <bdi>Entra</bdi>، اقرأ سجلّ الخطوة:
+- تستطيع كل خطوة في مهمة النشر أن تطلب رمز هوية، أيًّا كان المسار الذي تستعمله. والرمز مربوط بالبيئة `release`، التي تحتاج إلى موافقتك.
+- ليس لتلك البيئة سياسة فروع أو وسوم، فأي مرجع توافق عليه يستطيع الحصول على مثل هذا الرمز. قبل أن تقصرها على وسوم `v*.*.*`، افحص ما يطلقه `release.yml` و`publish-npm.yml` يدويًا (dispatch).
+- إعادة تسمية المستودع أو نقله تغيّر الموضوع (subject) وتعطّل بيانات الاعتماد دون تحذير. انسخ الموضوع الجديد من سجل `Azure/login`.
 
-- الرسالة التي تبدأ بـ "<bdi>Can not acquire a Microsoft Entra ID access token</bdi>" تعني أن تسجيل الدخول أو سلسلة الاعتماد قد فشلت. تحقّق من خطوة <bdi>`Sign in to Microsoft Entra ID`</bdi> ومن الاعتماد الاتحادي أولًا. إن كان تسجيل الدخول أخضر، فأزِل <bdi>`AZURE_TENANT_ID`</bdi> من <bdi>`env`</bdi> في خطوة <bdi>vsce</bdi> ضمن سير العمل؛ فسير عمل إصدار الامتداد الذي تعتمده <bdi>GitHub</bdi> نفسها لا يُصدِّره.
-- تعني "<bdi>InvalidAccessException</bdi>" أو "<bdi>not allowed</bdi>" أن هوية الرمز ليست عضوًا في الناشر. قارن قيمة <bdi>`id`</bdi> لملف التعريف من التشغيل التجريبي بتبويب <bdi>Members</bdi>.
-- تعني الاستجابة 403 من خطوة التحقّق في التشغيل التجريبي أن التطبيق لا يملك دورًا بعد.
+### 2.5 حدِّث تثبيت مجاميع القوالب
 
-تنطبق ثلاثة قيود على هذا المسار:
+في التغيير التالي على `main`، اضبط `_LATEST_RELEASE` و`_LATEST_RELEASE_DIGESTS` في `tests/unit/test_template_digests.py` على الإصدار الجديد ومجموع كل قالب نصي عادي شحنه:
 
-- تُمنح <bdi>`id-token: write`</bdi> لمهمة النشر كلها، لذا يمكن لكل خطوة فيها أن تطلب رمز <bdi>OIDC</bdi>، في وضع الرمز أيضًا. ويرتبط <bdi>subject</bdi> الرمز ببيئة <bdi>`release`</bdi>، التي تتطلّب موافقة مُراجِع.
-- لا تملك بيئة <bdi>`release`</bdi> أي سياسة فروع أو وسوم للنشر، لذا يمكن لأي مرجع (<bdi>ref</bdi>) يوافق عليه مشرف أن يحصل على الرمز ذي <bdi>subject</bdi> البيئة. ويحتاج تقييدها بوسوم <bdi>`v*.*.*`</bdi> إلى التحقّق أولًا مما يُشغِّله <bdi>`release.yml`</bdi> و<bdi>`publish-npm.yml`</bdi>.
-- تغيير اسم المستودع أو نقله يغيّر صيغة <bdi>subject</bdi> في <bdi>OIDC</bdi> ويكسر الاعتماد الاتحادي بصمت. انسخ قيمة <bdi>subject</bdi> من سجلّ <bdi>`Azure/login`</bdi> إلى الاعتماد مرّة أخرى بعد أي تغيير للاسم.
+```bash
+git show vX.Y.Z:<template path> | sha256sum
+```
 
-### 2.5 تحديث القيم المثبَّتة لبصمات القوالب
+إذا تغيّر قالب، فأضِف أيضًا مجموعه السابق إلى `earlier_digests` في مُدخَلة البيان. تفشل مهمة CI المسمّاة `release-preflight` حتى يُنجَز هذا.
 
-بعد أن يوجد الوسم، اضبط <bdi>`_LATEST_RELEASE`</bdi> و<bdi>`_LATEST_RELEASE_DIGESTS`</bdi> في
-<bdi>`tests/unit/test_template_digests.py`</bdi> على الإصدار الجديد وعلى بصمة <bdi>SHA-256</bdi>
-لكل قالب نصي عادي كما شحنه ذلك الإصدار
-(<bdi>`git show vX.Y.Z:<template path> | sha256sum`</bdi>). افعل ذلك في التغيير التالي على
-<bdi>`main`</bdi>، وأضف البصمة السابقة إلى <bdi>`earlier_digests`</bdi> في مُدخل البيان حين
-يكون القالب قد تغيّر. تستخرج مهمة <bdi>`release-preflight`</bdi> في <bdi>CI</bdi> كل وسم،
-لذا تفشل مع ذكر أسماء الوسوم إلى أن تُحدَّث القيم المثبَّتة.
+### 2.6 حدِّث الشارات والموقع واختبار طرق التثبيت
 
-### 2.6 تحديث الشارات والموقع واختبار دخان القنوات
-
-يقرأ سير عمل الشارات أحدث وسم باستخدام <bdi>`git describe`</bdi> بعد كل تشغيل لـ
-<bdi>CI</bdi> على <bdi>`main`</bdi>. وقد انتهى <bdi>CI</bdi> على كوميت الإصدار قبل أن
-يوجد الوسم، لذا لا تزال شارة الإصدار المنشورة تُسمّي الإصدار السابق. شغِّل ثلاثة سير
-عمل يدويًا، بهذا الترتيب، بعد أن يكتمل النشر على <bdi>npm</bdi> وعلى
-<bdi>Marketplace</bdi> من القسم 2.4. ويجب أن ينجح كلٌّ منها قبل أن تبدأ التالي: فنشر
-الموقع ينسخ الشارات من أحدث تشغيل ناجح لسير عمل الشارات، واختبار دخان القنوات يُثبِّت
-من الموقع والسجلّات المنشورة.
+عمل CI على إيداع الإصدار قبل أن يوجد الوسم، فما زالت شارة الإصدار تسمّي النسخة السابقة. بعد الفراغ من npm والمتجر، شغِّل هذه بالترتيب. يجب أن ينجح كلٌّ منها قبل التالي: فالموقع ينسخ الشارات، والفحص الأولي يثبِّت من الموقع ومن السجلّات.
 
 ```bash
 gh workflow run badges.yml --ref main
@@ -379,32 +258,21 @@ gh run watch "$(gh run list --workflow channel-smoke.yml --event workflow_dispat
 curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 ```
 
-يُبقي <bdi>`--event workflow_dispatch`</bdi> تشغيلَ الشارات الذي يبدؤه <bdi>CI</bdi> على
-<bdi>`main`</bdi> من تلقاء نفسه خارج القائمة. وقد يستغرق التشغيل المُطلَق يدويًا بضع
-ثوانٍ ليظهر في <bdi>`gh run list`</bdi>، لذا تحقّق من أن التشغيل الذي يتابعه كل
-<bdi>`gh run watch`</bdi> هو الذي بدأته للتوّ وليس تشغيلًا يدويًا سابقًا. ويطبع الأمر
-الأخير <bdi>JSON</bdi> تكون قيمة <bdi>`message`</bdi> فيه <bdi>`vX.Y.Z`</bdi>.
+قد يستغرق ظهور تشغيل جديد ثواني، فتأكّد أن `gh run watch` يتابع الذي بدأته للتو. يطبع الأمر الأخير JSON قيمة `message` فيه `vX.Y.Z`.
 
-### 2.7 نشر التنبيهات الأمنية التي يُصلحها الإصدار
+### 2.7 انشر التنبيهات الأمنية التي يصلحها الإصدار
 
-يُشحَن الإصدار الذي يُصلح ثغرة مُبلَّغًا عنها والتنبيه الأمني الخاص بها في المستودع
-(<bdi>security advisory</bdi>) لا يزال مسودّة. انشر كل تنبيه فقط بعد أن تصبح النسخة
-المُصلَحة متاحة على <bdi>npm</bdi> (يطبع <bdi>`npm view @ahmed-g-gad/apothem version`</bdi>
-القيمة <bdi>`X.Y.Z`</bdi>)، وفقط بعد أن تقرأه كاملًا. اسرد المسودّات:
+لا تفعل هذا إلا بعد أن يطبع `npm view @ahmed-g-gad/apothem version` القيمة `X.Y.Z`. اسرد المسوّدات:
 
 ```bash
 gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
   --jq '.[] | [.ghsa_id, .severity, .summary] | @tsv'
 ```
 
-لكل مسودّة يُصلحها هذا الإصدار:
+في كل واحدة يصلحها هذا الإصدار:
 
-1. اقرأ وصفها. يُسمّي نص <bdi>Patches</bdi> النسخة <bdi>`X.Y.Z`</bdi> بوصفها النسخة
-   المُصلَحة ويذكر خطوة الترقية، ولا يبقى فيه أي <bdi>`TODO(clarify)`</bdi>. وإن لم يكن
-   كذلك فعدّله في صفحة التنبيه.
-2. اضبط النسخة المُصلَحة على كل حزمة متأثّرة. تستبدل الواجهة البرمجية (<bdi>API</bdi>)
-   قائمة <bdi>`vulnerabilities`</bdi> كلها، لذا أعِد إرسال كل مُدخَل مع ضبط
-   <bdi>`patched_versions`</bdi>:
+1. **اقرأها كاملة.** يسمّي نص Patches النسخة `X.Y.Z` وخطوة الترقية، ولا يبقى أي `TODO(clarify)`. وإلا فأصلِحها في صفحة التنبيه.
+2. **اضبط النسخة المصلَحة على كل حزمة.** تستبدل الواجهة البرمجية القائمة كلها، فأعِد إرسال كل مُدخَلة:
 
    ```bash
    ghsa=GHSA-xxxx-xxxx-xxxx
@@ -414,109 +282,76 @@ gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
          --input - --jq '.vulnerabilities'
    ```
 
-   تذهب مخرجات الاستدعاء الأول مباشرةً إلى الثاني عبر أنبوب، لذا لا يبقى أي ملف في
-   نسختك المحلية. وتسرد المخرجات كل حزمة مع <bdi>`patched_versions`</bdi> مساويةً
-   لـ <bdi>`X.Y.Z`</bdi>.
-3. انشره:
+   يُظهر الخرج `patched_versions` بقيمة `X.Y.Z` لكل حزمة.
+3. **انشرها.** يطبع الأمر `published`:
 
    ```bash
    gh api -X PATCH "repos/Ahmed-G-Gad/apothem/security-advisories/${ghsa}" \
      -f state=published --jq '.state'
    ```
 
-   يطبع الأمر <bdi>`published`</bdi>.
+ثم افحص هل تغيّر جواب في [<bdi>OpenSSF Best Practices</bdi>](/docs/security/openssf-best-practices).
 
 ## 3. أسطح التوزيع
 
-لكل سطح أمر تحقّق يجيب عن السؤال «هل وصل الإصدار إلى هنا؟»:
+هل وصل الإصدار إلى كل مكان؟
 
-| # | السطح | المُنتَج | التحقّق |
-|---|---|---|---|
-| 1 | إصدار <bdi>GitHub</bdi> (توزيعات <bdi>Python</bdi>) | <bdi>`apothem-X.Y.Z.tar.gz`</bdi> (<bdi>sdist</bdi>) + <bdi>`apothem-X.Y.Z-py3-none-any.whl`</bdi> | يتضمّن خرج <bdi>`gh release view vX.Y.Z --json assets --jq '.assets[].name'`</bdi> اسمَي الملفّين كليهما |
-| 2 | إصدار <bdi>GitHub</bdi> (<bdi>SBOM</bdi>) | <bdi>`sbom.cdx.json`</bdi> + <bdi>`sbom.cdx.json.cosign.bundle`</bdi> | تتضمّن قائمة الأصول كليهما؛ وقيمة <bdi>`metadata.component.purl`</bdi> في الـ <bdi>SBOM</bdi> هي <bdi>`pkg:pypi/apothem@X.Y.Z`</bdi>، وتتضمّن مكوّناته كل حزمة في <bdi>`src/apothem/_vendor/vendor.txt`</bdi> |
-| 3 | إصدار <bdi>GitHub</bdi> (التوقيعات) | ملف <bdi>`<asset>.cosign.bundle`</bdi> واحد لكلٍّ من الـ <bdi>sdist</bdi> والـ <bdi>wheel</bdi> والـ <bdi>SBOM</bdi> وامتداد <bdi>VS Code</bdi> وكل أرشيف منصّة و<bdi>`SHA256SUMS`</bdi> (تُسمّي الإصدارات السابقة حِزم الأرشيفات و<bdi>`SHA256SUMS`</bdi> بالاسم <bdi>`<asset>.sig`</bdi>) | يخرج <bdi>`cosign verify-blob`</bdi> بالقيمة 0 مع الهوية الدقيقة الواردة في القسم 5.5 |
-| 4 | إصدار <bdi>GitHub</bdi> (المنشأ) | <bdi>`provenance.intoto.jsonl`</bdi> | يخرج <bdi>`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`</bdi> بالقيمة 0 ويطبع <bdi>`chain OK (4 of 4 layers verified: ...)`</bdi> (القسم 5.5) |
-| 5 | إصدار <bdi>GitHub</bdi> (أرشيفات المنصّات) | <bdi>`apothem-vX.Y.Z-darwin.tar.gz`</bdi>، <bdi>`apothem-vX.Y.Z-linux.tar.gz`</bdi>، <bdi>`apothem-vX.Y.Z-windows.zip`</bdi> | تتضمّن قائمة الأصول كل أرشيف إضافةً إلى <bdi>`SHA256SUMS`</bdi>. أرشيفا <bdi>darwin</bdi> و<bdi>linux</bdi> هما البايتات نفسها تحت اسمين (بيئة التشغيل محايدة تجاه المنصّة؛ ولا يختار <bdi>`--platform`</bdi> إلا بين <bdi>tar.gz</bdi> و<bdi>zip</bdi>)، لذا تُظهر سطورهما في <bdi>`SHA256SUMS`</bdi> بصمةً واحدة مرّتين |
-| 6 | إصدار <bdi>GitHub</bdi> (امتداد <bdi>VS Code</bdi>) | <bdi>`apothem.vsix`</bdi> + <bdi>`apothem.vsix.cosign.bundle`</bdi> | تتضمّن قائمة الأصول كليهما؛ ويُثبّته <bdi>`code --install-extension apothem.vsix`</bdi>. الإصدارات التي سبقت تحزيم سير عمل الإصدار للامتداد لا تحمل أيًّا منهما |
-| 7 | <bdi>npmjs.com</bdi> | <bdi>`@ahmed-g-gad/apothem@X.Y.Z`</bdi> | يُرجِع <bdi>`npm view @ahmed-g-gad/apothem version`</bdi> القيمة <bdi>`X.Y.Z`</bdi>؛ ويطبع <bdi>`npx @ahmed-g-gad/apothem@X.Y.Z --version`</bdi> النص <bdi>`Apothem, version X.Y.Z`</bdi> |
-| 8 | <bdi>Pages</bdi> (مُثبِّتات السكربت) | <bdi>`install.sh`</bdi> / <bdi>`install.ps1`</bdi> على موقع الوثائق | يُرجِع <bdi>`curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1`</bdi> ترويسة السكربت |
-| 9 | <bdi>Visual Studio Marketplace</bdi> | <bdi>`ahmed-g-gad.apothem-vscode`</bdi> النسخة <bdi>`X.Y.Z`</bdi> | تُدرِج صفحة الامتداد في <bdi>Marketplace</bdi> النسخة <bdi>`X.Y.Z`</bdi>؛ ويُثبّته <bdi>`code --install-extension ahmed-g-gad.apothem-vscode`</bdi> |
+| # | السطح | الفحص |
+|---|---|---|
+| 1 | <bdi>GitHub Release</bdi>: `apothem-X.Y.Z.tar.gz`، `apothem-X.Y.Z-py3-none-any.whl` | يسرد `gh release view vX.Y.Z --json assets --jq '.assets[].name'` كليهما، وكل ما في الصفوف من 2 إلى 6 |
+| 2 | SBOM: `sbom.cdx.json` | قيمة `metadata.component.purl` هي `pkg:pypi/apothem@X.Y.Z`، وتشمل المكوّنات كل حزمة في `src/apothem/_vendor/vendor.txt` |
+| 3 | التوقيعات: `<asset>.cosign.bundle` لملف sdist وملف wheel وSBOM وحزمة VS Code وكل أرشيف و`SHA256SUMS` | الأمر في §5.5 |
+| 4 | إثبات المصدر: `provenance.intoto.jsonl` | الأمر في §5.5 |
+| 5 | الأرشيفات: `apothem-vX.Y.Z-darwin.tar.gz`، `apothem-vX.Y.Z-linux.tar.gz`، `apothem-vX.Y.Z-windows.zip`، و`SHA256SUMS` | كلها مسرودة. أرشيفا darwin وlinux هما البايتات نفسها، فيظهر مجموع واحد مرتين. |
+| 6 | حزمة VS Code: `apothem.vsix` | يثبِّتها `code --install-extension apothem.vsix` |
+| 7 | npm: `@ahmed-g-gad/apothem@X.Y.Z` | يطبع `npm view @ahmed-g-gad/apothem version` القيمة `X.Y.Z` |
+| 8 | سكربتات التثبيت على الموقع | يطبع `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` أول سطر من السكربت |
+| 9 | <bdi>Visual Studio Marketplace</bdi> | تسرد صفحة الامتداد `X.Y.Z`؛ ويثبِّتها `code --install-extension ahmed-g-gad.apothem-vscode` |
 
-إصدار <bdi>GitHub</bdi> هو سطح المُنتَجات المرجعي؛ وحزمة <bdi>npm</bdi> ومُثبِّتات
-السكربت هي مسارات التثبيت المبنيّة فوقه. ويعمل نشر <bdi>npm</bdi> بجانب سير عمل
-الإصدار على دفع الوسم نفسه.
+## 4. انضباط CHANGELOG
 
-## 4. انضباط <bdi>CHANGELOG</bdi>
+قسم واحد لكل إصدار، بصيغة <bdi>Keep a Changelog</bdi>:
 
-يحمل <bdi>`CHANGELOG.md`</bdi> قسمًا واحدًا لكل إصدار وفق اصطلاح
-<bdi>Keep-a-Changelog</bdi>. تعديل <bdi>CHANGELOG</bdi> في كوميت الإصدار:
+- **العنوان:** `## [X.Y.Z] - YYYY-MM-DD`، بواصلة. يكتبه `bump_version.py`.
+- **المجموعات:** Added وChanged وDeprecated وRemoved وFixed وSecurity. احذف الفارغة منها.
+- **المُدخَلات:** ما تغيّر على المستخدم، بكلمات واضحة. لا تجزئات إيداع ولا أسماء تخطيط داخلية.
+- **الشكل:** عناوين `###` ومُدخَلات `- ` تبدأ أسطرها الأخرى بمسافتين، ولا شيء غير ذلك.
 
-- يتأكّد من أن قسم النسخة يستخدم العنوان <bdi>`## [X.Y.Z] - YYYY-MM-DD`</bdi>
-  (بشَرطة قصيرة؛ يكتبه <bdi>`bump_version.py`</bdi>، ويطابق
-  <bdi>`extract_release_notes.py`</bdi> البادئة <bdi>`## [X.Y.Z]`</bdi>).
-- لا يحتاج إلى أي اختصار من أجل صفحة إصدار <bdi>GitHub</bdi>. يرفض <bdi>GitHub</bdi> نصّ
-  إصدار يتجاوز 125,000 حرف، لذا يختصر <bdi>`extract_release_notes.py`</bdi> في مهمة
-  الإصدار القسمَ الأطول إلى 120,000: يُبقي عناوين <bdi>`###`</bdi>، ويقصّ المُدخَلات إلى
-  عناوينها العريضة (<bdi>Security</bdi> وقسم فقدان البيانات أخيرًا)، ولا يُسقط مُدخَلات
-  إلا حين لا تكفي العناوين، ويذكر عدد ما تركه، ويربط بالملاحظات الكاملة في
-  <bdi>`CHANGELOG.md`</bdi> الموسوم. ولا يختصر إلا ملاحظات مؤلَّفة من أقسام
-  <bdi>`###`</bdi> تضمّ مُدخَلات <bdi>`- `</bdi> تبدأ أسطرها الأخرى بمسافتين. وحين تحوي
-  ملاحظاتٌ تحتاج إلى الاختصار أي سطر آخر (نصًّا قبل العنوان الأول، أو عنوان
-  <bdi>`####`</bdi>، أو فقرة، أو علامة قائمة أخرى، أو حرف جدولة، أو خطًّا فاصلًا أو
-  تسطيرًا لعنوان، أو سياج شيفرة، أو كتلة <bdi>HTML</bdi>، أو تعريف رابط)، يتوقّف مع خطأ
-  يُسمّي السطر. ويمرّر اختبار في <bdi>CI</bdi> كل إصدار في <bdi>`CHANGELOG.md`</bdi>
-  عبره، لذا يفشل مثل هذا السطر قبل الوسم.
-- يتأكّد من استخدام العناوين القياسية — <bdi>Added</bdi>، <bdi>Changed</bdi>،
-  <bdi>Deprecated</bdi>، <bdi>Removed</bdi>، <bdi>Fixed</bdi>، <bdi>Security</bdi> —
-  حيثما ينطبق. تُسقَط العناوين الفارغة من الملف المعروض.
-- يلتقط **القدرات**، لا التنفيذ. لغة المجال فقط؛ بلا مراجع داخلية للخطط؛ بلا
-  بصمات كوميتات؛ بلا مُعرِّفات خطط أو مراحل.
+يرفض <bdi>GitHub</bdi> ملاحظات إصدار تتجاوز 125,000 حرف. تقصّر مهمة الإصدار القسم الأطول إلى 120,000: تقتطع المُدخَلات إلى عناوينها بالخط العريض، وSecurity آخرًا، وتربط بالنص الكامل. وتتوقّف بخطأ عند أي سطر خارج الشكل أعلاه. ويمرّر اختبار في CI ملاحظات كل إصدار عبرها، فتعرف قبل الوسم.
 
-قسم <bdi>CHANGELOG</bdi> الذي اجتاز مراجعة المشرف يُقرأ بوصفه مرساة ملاحظات
-الإصدار لسرد الإعلان.
+**القسم الصادر مغلق.** قد يندمج فرع أُنشئ قبل الإصدار بلا تعارض ومع ذلك يترك مُدخَلته داخل القسم الصادر. بعد كل إصدار:
 
-بعد أن يُدمَج الإصدار، يُغلَق قسم النسخة. فالفرع الذي تفرّع قبل الإصدار قد يدمج
-الإصدار فيه دون تعارض ويترك مُدخَله داخل القسم المُصدَر، لذا انقل كل مُدخَل من هذا
-النوع يدويًا إلى <bdi>`[Unreleased]`</bdi> بعد الدمج. ويُشغِّل الفحص
-<bdi>`quality / ubuntu-latest / py3.12`</bdi> السكربت
-<bdi>`check_changelog_released_sections.py`</bdi>، الذي يُفشِل طلب السحب الذي يغيّر
-قسمًا مُصدَرًا ويُسمّيه. ولا يعمل <bdi>CI</bdi> مجددًا على طلب سحب حين يتحرّك
-<bdi>main</bdi>، وإعادة تشغيل فحوصه تختبر الدمج القديم نفسه، لذا بعد الإصدار ادمج
-<bdi>main</bdi> في كل طلب سحب مفتوح (أو أغلقه وأعد فتحه) قبل أن يُدمَج. ويعمل الفحص
-نفسه على كل دفع إلى <bdi>main</bdi>، مقابل الرأس قبل الدفع، ويُبلِغ عن القسم الذي تغيّر
-هناك؛ أما تشغيل الدفع الذي يُلغيه دفع أحدث فلا يفحص شيئًا. ويجتاز التصحيح المقصود
-لملاحظات مُصدَرة حين يحمل كوميتٌ الذيلَ (<bdi>trailer</bdi>)
-<bdi>`Changelog-Released-Edit: <version> <reason>`</bdi>، الذي يسمح بقسم تلك النسخة
-وحده. ويقرأ <bdi>Git</bdi> الذيول من الفقرة الأخيرة في الرسالة، لذا حين يُدمَج طلب
-السحب ذاك دمجًا مضغوطًا، اختم رسالة الدمج المضغوط بالذيل، بجانب
-<bdi>`Signed-off-by`</bdi>.
+1. ادمج `main` في كل طلب سحب مفتوح، أو أغلِقه وأعِد فتحه. لا يعمل CI من جديد من تلقائه حين يتحرّك `main`، وإعادة تشغيل الفحوص القديمة تختبر الدمج القديم.
+2. أعِد كل مُدخَلة وقعت في القسم الصادر إلى تحت `[Unreleased]`.
 
-## 5. اختبار دخان مسار التثبيت
+يُفشل `check_changelog_released_sections.py` طلب السحب الذي يغيّر قسمًا صادرًا. لتصحيح ملاحظات صادرة عن قصد، اختم رسالة الإيداع، ورسالة الدمج المضغوط، بهذا السطر الختامي إلى جانب `Signed-off-by`:
 
-بعد اكتمال المرحلتين كلتيهما، يُشغِّل المشرف اختبار الدخان. اختبار الدخان هو
-التحقّق المرجعي من أن أوامر التثبيت التي تواجه المستخدم تستجيب.
+```text
+Changelog-Released-Edit: <version> <reason>
+```
 
-### 5.1 إضافة <bdi>Claude Code</bdi>
+## 5. فحص أولي لمسارات التثبيت
+
+حين تنتهي سيور العمل الثلاثة، شغِّل كل أمر تثبيت للمستخدم. دوِّن PASS أو FAIL لكلٍّ منها في سجل إصدارك.
+
+### 5.1 إضافة Claude Code
 
 ```text
 /plugin marketplace add ahmed-g-gad/apothem
 /plugin install apothem@apothem
 ```
 
-المتوقّع: تُثبَّت الإضافة وتصبح أوامر <bdi>`apothem`</bdi> متاحة داخل
-<bdi>Claude Code</bdi>.
+تثبَّت الإضافة وتظهر أوامرها.
 
-### 5.2 <bdi>Node.js</bdi> (<bdi>npx</bdi>)
+### 5.2 Node.js (npx)
 
 ```bash
 npx @ahmed-g-gad/apothem@X.Y.Z --version
 ```
 
-المخرجات المتوقّعة: <bdi>`Apothem, version X.Y.Z`</bdi>.
+يطبع هذا والتاليان `Apothem, version X.Y.Z`.
 
-### 5.3 مُثبِّت السكربت بخطوة واحدة (<bdi>POSIX</bdi>)
-
-يكتب المُثبِّت المُشغِّل <bdi>`apothem`</bdi> في <bdi>`~/.local/bin`</bdi>، أو في الدليل المسمّى في <bdi>`APOTHEM_BIN_DIR`</bdi> حين يكون هذا المتغيّر مضبوطًا. ويحتاج الفحص أدناه إلى أن يكون ذلك الدليل على <bdi>`PATH`</bdi>. وحين لا يكون كذلك، يطبع المُثبِّت سطر <bdi>`export PATH`</bdi> الذي يجب إضافته. وما لم يكن ذلك الدليل على <bdi>`PATH`</bdi>، فلن تجد الصدفة <bdi>`apothem`</bdi>، ويفشل الفحص. وإذا تعذّر على المُثبِّت وضع المُشغِّل، طبع تحذيرًا دون سطر <bdi>`export PATH`</bdi>. وفي مضيف لا يحمل مفتاح توقيع المشرف بعد، يستورده السطر الأول، ويتوقّف المُثبِّت من دونه.
+### 5.3 سكربت التثبيت بخطوة واحدة (POSIX)
 
 ```bash
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
@@ -524,11 +359,11 @@ curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 apothem --version
 ```
 
-المخرجات المتوقّعة: <bdi>`Apothem, version X.Y.Z`</bdi>.
+يستورد السطر الأول مفتاح المشرف على المشروع، الذي يحتاج إليه المثبِّت. يذهب الأمر `apothem` إلى `~/.local/bin`، أو إلى `APOTHEM_BIN_DIR`. إذا لم تجده الصدفة، فأضِف سطر `export PATH` الذي طبعه المثبِّت.
 
-### 5.4 مُثبِّت السكربت بخطوة واحدة (<bdi>Windows</bdi>)
+### 5.4 سكربت التثبيت بخطوة واحدة (Windows)
 
-يستورد السطر الأول مفتاح توقيع المشرف عبر <bdi>`bash`</bdi> الخاص بـ<bdi>Git</bdi> نفسه، إذ إن حلقة مفاتيح <bdi>`gpg`</bdi> التابعة له هي التي يقرأها <bdi>`git verify-tag`</bdi>.
+يستورد السطر الأول المفتاح عبر `bash` الخاص بأداة Git، لأن تلك هي حلقة المفاتيح التي يقرؤها `git verify-tag`.
 
 ```powershell
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import'
@@ -536,78 +371,40 @@ irm https://apothem.ahmedgad.com/install.ps1 | iex
 apothem --version
 ```
 
-المخرجات المتوقّعة: <bdi>`Apothem, version X.Y.Z`</bdi>.
-
-### 5.5 التحقّق من المُنتَجات (أدلّة سلسلة التوريد)
-
-نزِّل كل الأصول إلى دليل فارغ، ثم تحقّق. هوية الشهادة هي سير عمل الإصدار عند هذا
-الوسم بالضبط. فحوص الهوية حسّاسة لحالة الأحرف، وتحمل الشهادات اسم المالك كما
-يُبلغ عنه <bdi>GitHub</bdi>، أي <bdi>`Ahmed-G-Gad`</bdi>، لذا يفشل اسم المالك
-المكتوب بأحرف صغيرة.
+### 5.5 التحقّق من المكوّنات المنشورة (أدلة سلسلة التوريد)
 
 ```bash
 mkdir release-vX.Y.Z && cd release-vX.Y.Z
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
-cosign verify-blob \
-  --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
-  --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  apothem-X.Y.Z-py3-none-any.whl
-slsa-verifier verify-artifact \
-  --provenance-path provenance.intoto.jsonl \
-  --source-uri github.com/Ahmed-G-Gad/apothem \
-  --source-tag vX.Y.Z \
-  apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-المتوقَّع: <bdi>`Verified OK`</bdi>، و<bdi>`PASSED: SLSA verification passed`</bdi>، و
-<bdi>`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`</bdi>.
-يفحص السكربت في تشغيل واحد توقيع وسم الإصدار بمفتاح المشرف، وكل حزمة توقيع مقابل
-الإيداع الذي يُسمّيه ذلك الوسم الموقَّع، و<bdi>`SHA256SUMS`</bdi>، والمنشأ. فحوص cosign وSLSA
-وحدها لا تُثبت أنك أنت من أصدر الملفات: فمسار عمل الإصدار يوقّع ملفات أي وسم
-مدفوع. ومع <bdi>`--require-all`</bdi> يحتاج التشغيل إلى <bdi>`--tag vX.Y.Z`</bdi> (<bdi>`-Tag`</bdi> لـ
-<bdi>`verify-provenance.ps1`</bdi>)، أي الإصدار الذي أردت فحصه؛ ومن دونه يقرأ السكربت الوسم
-من اسم الـ wheel. ويتخطّى الفحص الذي تغيب أداته أو ملفه، ثم يطبع <bdi>`partial check`</bdi>
-مع الفحوص المتخطّاة بدلًا من <bdi>`chain OK`</bdi>. ويُستثنى فحص الوسم متى كان <bdi>`git`</bdi> على <bdi>`PATH`</bdi>: فهو يفشل ولا يُتخطّى حين يغيب <bdi>`gpg`</bdi> أو يتعذّر الوصول إلى المستودع البعيد، لذا مرّر إلى <bdi>`--git-repo`</bdi> في الفحص دون اتصال نسخةً محلية تحوي الوسم. ومن دون <bdi>`--require-all`</bdi> يخرج الفحص
-الجزئي بالرمز 0 مع ذلك؛ ومعه (<bdi>`-RequireAll`</bdi> لـ <bdi>`verify-provenance.ps1`</bdi>) يخرج أي
-فحص متخطّى بالرمز 1، فتكفي حالة الخروج وحدها للتمييز بين الفحص الكامل والجزئي.
+يجب أن يطبع `chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`. يشرح [التحقّق من إصدار](/docs/security#verify-a-release) النتيجة الجزئية، وسكربت <bdi>Windows</bdi>، والفحص دون اتصال، والخطوات نفسها يدويًا.
 
-يُنتِج اختبار الدخان صفًّا من سطر واحد <bdi>PASS / FAIL</bdi> لكل سطح؛ سجِّل الصفوف
-في سجلّ إصدار المشرف.
+## 6. الاستعادة بعد الإخفاق
 
-## 6. الاسترداد من الفشل
+تذكر [استعادة الإصدار](/docs/runbooks/release-recovery) كيف تعيد محاولة كل ناشر، ومتى يجوز حذف وسم، وكيف تستبدل إصدارًا سيئًا. أما هذه الإخفاقات فخاصة بخطوة واحدة:
 
-لسير عمل الإصدار أنماط فشل موثّقة لمحرّك الإصدار ولناشر <bdi>npm</bdi>:
+| الإخفاق | ما تفعله |
+|---|---|
+| يتوقّف `git tag -a -s` بخطأ gpg، مثل `gpg failed to sign the data` | لم يُنشأ أي وسم ولم يُدفَع شيء. افحص المفتاح بالأمر `gpg --list-secret-keys --keyid-format=long`، ثم ضع الوسم من جديد (§2.2). |
+| يتوقّف البناء عند `Check the plugin version changed with the plugin` | تغيّرت الإضافة ولم تتغيّر نسختها. انظر [الخطوات أدناه](#لم-تتغيّر-نسخة-الإضافة). |
+| يفشل `verify SLSA provenance artifact` | ابحث في إثبات المصدر عن مجموع لا يطابق ملفه. إثبات المصدر مربوط بالبايتات نفسها بالضبط، فشغِّل سير العمل كله من جديد، لا مهمة واحدة. |
+| يرفض npm النشر، وكثيرًا بالرمز `404` على `PUT` | [الناشر الموثوق](/docs/runbooks/publisher-account-setup) على npmjs.com لا يتطابق. |
 
-| الفشل | التشخيص | الاسترداد |
-|---|---|---|
-| يفشل توقيع الوسم | يتوقّف <bdi>`git tag -a -s vX.Y.Z`</bdi> بخطأ من <bdi>gpg</bdi> (مثل <bdi>`gpg failed to sign the data`</bdi>) ولا يُنشئ أي وسم، لذا لا يُدفَع شيء | تحقّق من أن مفتاح <bdi>GPG</bdi> الفرعي مُحمَّل (<bdi>`gpg --list-secret-keys --keyid-format=long`</bdi>)؛ وبعد إصلاح حلقة المفاتيح، شغِّل الأمر <bdi>`git tag -a -s`</bdi> مجددًا، ثم ادفع الوسم (القسم 2.2) |
-| يتوقّف بناء الإصدار عند <bdi>`Check the plugin version changed with the plugin`</bdi> | يُسمّي سجلّ مهمة البناء الإضافةَ والوسمَ السابق؛ لم يُبنَ أي أصل ولم يُنشَر | تغيّرت حزمة الإضافة منذ الإصدار السابق لكن نسختها لم تتغيّر. يعمل <bdi>`publish-npm.yml`</bdi> و<bdi>`publish-vscode.yml`</bdi> بجانب سير عمل الإصدار، لذا تحقّق أولًا من أن أيًّا منهما لم ينشر (لا يطبع <bdi>`npm view @ahmed-g-gad/apothem version`</bdi> القيمة <bdi>`X.Y.Z`</bdi>، ولا يُدرِجها <bdi>Marketplace</bdi>). فإن نشر أيٌّ منهما، فاترك الوسم وأصدِر الإصدار التصحيحي التالي. وإلا فاحذف الوسم (<bdi>`git push --delete origin vX.Y.Z`</bdi>، <bdi>`git tag -d vX.Y.Z`</bdi>)، وشغِّل <bdi>`python scripts/release/bump_version.py X.Y.Z`</bdi>، وأوصِل التغيير عبر طلب سحب كما في القسم 2.1، ثم وقِّع الوسم وادفعه مجددًا (القسم 2.2). عندئذٍ يُسمّي الوسم كوميت الإصدار الجديد، وهو ما لا يسمح به القسم 2 من [دليل تشغيل استرداد الإصدار](/docs/runbooks/release-recovery) إلا لأن شيئًا لم يُنشَر من الكوميت الأول. يعمل الفحص نفسه على كل طلب سحب بوصفه تعليقًا تحذيريًا، لذا يظهر هذا عادةً قبل وضع الوسم |
-| تفشل مهمة في <bdi>`release.yml`</bdi> في مرحلة واحدة | يُسمّي <bdi>`gh run view <run-id> --log`</bdi> المهمة الفاشلة (<bdi>build</bdi>، التي تكتب الـ <bdi>SBOM</bdi> أيضًا / <bdi>sign</bdi> / <bdi>provenance</bdi> / <bdi>archive</bdi> / <bdi>publish</bdi>) | أعِد تشغيل المهمة الفاشلة وحدها عبر <bdi>`gh run rerun <run-id> --failed`</bdi>؛ وإذا تكرّر الفشل، أصلِح مُدخَل المهمة عند مصدره قبل إعادة وضع الوسم |
-| يفشل التحقّق من المنشأ <bdi>SLSA</bdi> | تخرج مهمة <bdi>`verify SLSA provenance artifact`</bdi> بقيمة غير صفرية | افحص مُنتَج المنشأ بحثًا عن عدم تطابق بصمة الموضوع؛ أعِد البناء من الوسم نفسه — يرتبط المنشأ ببصمات المُنتَجات الدقيقة، لذا تتطلّب أي إعادة توليد لمُنتَج إعادة تشغيل كاملة لسير العمل |
-| رُفِض النشر على <bdi>npmjs.com</bdi> | تخرج مهمة <bdi>npm</bdi> بقيمة غير صفرية أثناء <bdi>`npm publish`</bdi>؛ والخطأ <bdi>`404`</bdi> من السجلّ أثناء <bdi>`PUT`</bdi> هو عدم تطابق في التفويض / الناشر الموثوق، لا دليل على أن شيفرة الحزمة مفقودة | تحقّق من أن <bdi>npm Trusted Publishing</bdi> للحزمة <bdi>`@ahmed-g-gad/apothem`</bdi> يُسمّي المالك <bdi>`ahmed-g-gad`</bdi>، والمستودع <bdi>`apothem`</bdi>، وسير العمل <bdi>`publish-npm.yml`</bdi>، والإجراء المسموح به <bdi>`npm publish`</bdi>؛ وتأكّد من أن المهمة تعمل بنسخة <bdi>Node</bdi> وبالحدّ الأدنى لدعم <bdi>OIDC</bdi> في <bdi>npm CLI</bdi>، المُثبَّتين في سير العمل |
-| الوسم ظاهر لكن الأصول مفقودة | يُرجِع <bdi>`gh release view vX.Y.Z`</bdi> إصدارًا هيكليًا فارغًا | أعِد تشغيل مهمة النشر في سير عمل الإصدار؛ فهي تُعدِّل الإصدار الموجود وتُعيد رفع كل الأصول. لا تحذف الوسم وتُعِد وضعه إلا عندما لا يكون أي شيء من الوسم قد وصل إلى المستخدمين (لا أصول، ولا نسخة <bdi>npm</bdi>)؛ وإلا فأصلِح إلى الأمام بالإصدار التصحيحي التالي ([دليل تشغيل استرداد الإصدار](/docs/runbooks/release-recovery)، القسم 2) |
+إذا ظلّ سطح يفشل بعد محاولة واحدة، فاذكر ذلك في ملاحظات الإصدار مع رابط إلى بلاغ (issue) مفتوح، ووجِّه المستخدمين إلى الأسطح التي تعمل، وأصلِحه في إصدار تصحيحي.
 
-إذا أخفقت دورة استرداد في إيصال سطحٍ ما خلال تمريرة تشخيص واحدة، يُسجَّل السطح
-بوصفه فشلًا معروفًا في ملاحظات الإصدار مع رابط إلى المسألة المفتوحة؛ ويُوجَّه
-المستخدمون اللاحقون إلى الأسطح العاملة بينما يُصلَح السطح المعطوب في إصدار
-تصحيحي.
+### لم تتغيّر نسخة الإضافة
 
-## 7. الإحالات المرجعية
+عمل سيرا العمل الآخران بجانب هذا، فافحص هل نُشر شيء: هل يطبع `npm view @ahmed-g-gad/apothem version` القيمة `X.Y.Z`، أو هل يسردها المتجر؟
 
-- **إعداد الناشر.** يُؤسِّس
-  [دليل تشغيل إعداد حساب الناشر](/docs/runbooks/publisher-account-setup)
-  ربط الناشر الموثوق في <bdi>npm</bdi> والمتطلّبات المسبقة على جانب
-  <bdi>GitHub</bdi> التي يفترضها دليل التشغيل هذا.
-- **مسار الاسترداد.** يتبع [دليل تشغيل استرداد الإصدار](/docs/runbooks/release-recovery)
-  النموذج التراكمي نفسه: فهو يستردّ وسمًا أو مرحلة ناشر فاشلة مرحلةً بمرحلة، ويتراجع
-  بإصدار الإصلاح بوصفه نسخة تصحيحية جديدة، لا بحذف وسم أو إصدار أو نسخة
-  <bdi>npm</bdi> منشورة أو إعادة توجيهها أبدًا.
-- **تفعيل <bdi>Pages</bdi>.** يتحقّق سير العمل <bdi>`publish-static-site.yml`</bdi>
-  من موقع المشروع وينشره على النطاق المخصّص؛ ودليل تشغيل تفعيل <bdi>Pages</bdi>
-  (<bdi>`site/content/docs/runbooks/pages-enablement.mdx`</bdi>) هو الإجراء السابق
-  الذي أسّس النطاق المخصّص في المقام الأول.
-- **سياسة ترقيم النسخ.**
-  <bdi>`site/content/docs/governance/release-engineering-policy.mdx`</bdi> يحمل
-  سياسة <bdi>SemVer</bdi> + التوقيع + الإهمال التي يلتزم بها دليل التشغيل هذا.
+- **نُشر شيء:** اترك الوسم وأخرِج الإصدار التصحيحي التالي.
+- **لم يُنشَر شيء:** احذف الوسم، وشغِّل سكربت النسخة من جديد، وأدخِل التغيير عبر طلب سحب (§2.1)، ثم وقِّع الوسم وادفعه على الإيداع الجديد (§2.2).
+
+  ```bash
+  git push --delete origin vX.Y.Z
+  git tag -d vX.Y.Z
+  python scripts/release/bump_version.py X.Y.Z
+  ```
+
+يعرض كل طلب سحب الفحص نفسه تحذيرًا، فتراه في العادة قبل أن تضع الوسم.

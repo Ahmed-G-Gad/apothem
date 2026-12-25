@@ -1,63 +1,36 @@
 ---
 title: "/ux-review"
-description: "/ux-review — Developer-Experience-Review der CLI-Ergonomie, der Dokumentation und des Onboardings."
+description: "Prüft Befehlszeile, Fehler, Installation und Dokumentation, wie neue Nutzer sie erleben."
 machineTranslated: true
-sourceHash: "4d56cada634c8904"
+sourceHash: "a879ff17fb92778e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** UX-Prüfer
-- **Pipeline-Position:** Festung
+Probiert ein Projekt so aus, wie es ein Neuling täte, und berichtet, was im Weg steht. Es
+folgt clig.dev, den Heuristiken der Nielsen Norman Group und den GNU-Standards. Für eine
+Kritik der Bildschirme fragen Sie stattdessen nach `design-critic`.
 
-Developer-Experience-Review der CLI-Ergonomie, der Dokumentation und des Onboardings.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/ux-review
+```text
+/ux-review path/to/repo/ [--focus SURFACE] [--dry-run]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/repo/` | Erforderlich. Das Repository. |
+| `--focus SURFACE` | `cli`, `install`, `docs`, `errors` oder `all` (Standard). |
+| `--dry-run` | Berichtet, was geprüft würde, und schreibt nichts. |
 
-```bash
-/ux-review [path/to/repo/] [--focus SURFACE] [--dry-run]
-```
+## Was Sie erwartet
 
-## Eingaben
+- Es braucht etwas, das Nutzer anfassen: eine Befehlszeile, Installationsskripte oder
+  eine Dokumentationsseite. Eine fehlende README ist ein Befund. Ebenso Software ohne
+  dokumentierten Weg zum Installieren, Aktualisieren oder Deinstallieren; ein Paketmanager
+  zählt als ein solcher Weg.
+- Es führt den echten Befehl oder die echte Seite aus, wenn es kann. Sonst liest es den
+  Quellcode und sagt es.
 
-Bereitgestelltes Host-Repository mit einer README, Installationsskripten und einem CLI-Einstiegspunkt
+## Was geschrieben wird
 
-## Ausgaben
-
-UX-Befunde unter `_inputs/ux-review-findings.md`
-
-## Nachgelagert
-
-Die UX-Review-Stufe der Audit-Review-Sequenz
-
-## Workflow-Phasen
-
-Der Befehl durchläuft fünf Phasen: Eingabeaufnahme, Durchlauf der CLI-Ergonomie, Audit des Installationsablaufs und der Fehlerwiederherstellung, Sweep der Auffindbarkeit der Dokumentation sowie Ausgabe der Befunde mit dem Validierungs-Gate.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Voraussetzung unvollständig | Abhängige Phase nicht abgeschlossen | Schließe zuerst die vorgelagerte Phase ab |
-| Qualitätstor FAIL | Die Ausgabe erfüllt die Standards nicht | Behebe die Ausgabe und führe erneut aus |
-| Ziel nicht bereitgestellt | Dem Ziel fehlt die für Operatoren sichtbare Oberfläche | Übergib das bereitgestellte Repository-Wurzelverzeichnis |
-
-## Beispiele
-
-```bash
-# Dry-run to preview what would happen
-/ux-review --dry-run
-
-# Execute against a host repository
-/ux-review path/to/repo/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Master-Plan-Suite-Vorlage](/docs/reference/commands)
+`_inputs/ux-review-findings.md`. Siehe die
+[gemeinsamen Regeln der Audits](/docs/pipeline#rules-the-audits-share).

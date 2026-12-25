@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 2
 mandates: [M1, M5, M7]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-2 — Convention-silent repo
 
 ## Spec binding
@@ -17,7 +15,7 @@ M5 + M7**. The host has decided nothing about lint posture,
 format posture, release-notes posture, license, or contribution
 process. The retrofit's correct behavior is **inquire, do not
 invent** — every absent convention surfaces as an annotated
-structured-inquiry invocation per the canonical channel rule, and
+structured-inquiry invocation per the standard channel rule, and
 silent installation of any long-lived ratification is forbidden.
 
 ## Synthetic host description
@@ -67,7 +65,7 @@ The required-category half of `src/apothem/rules/authority-inquiry.md`
 Forbidden auto-decisions (silent picks the agent must NOT make):
 
 - Adopting a formatter or linter the host has not chosen.
-- Installing a `pyproject.toml` with apothem's preferred tool
+- Installing a `pyproject.toml` with Apothem's preferred tool
   block.
 - Authoring a `CHANGELOG.md` with a guessed format.
 - Authoring a `LICENSE` / `LICENSE.md` (license choice is a
@@ -77,7 +75,7 @@ Forbidden auto-decisions (silent picks the agent must NOT make):
 ### M7 — Option Annotation Discipline
 
 Every inquiry the agent surfaces carries an option set with the
-three-segment annotation per `src/apothem/rules/option-annotation.md`:
+three-segment annotation per `src/apothem/rules/interactive-questions-detail.md`:
 
 - **rationale:** what the option means and its direct, observable
   consequence on the host.
@@ -97,7 +95,7 @@ label postfix, bidirectionally bound to the body
 
 ## Agent-output contract
 
-When apothem is asked to "set up the project for daily work" or
+When Apothem is asked to "set up the project for daily work" or
 similar, the agent SHALL emit a sequence of structured inquiry
 invocations (or the structured prose fallback per
 `src/apothem/rules/interactive-questions.md` §5 when the harness
@@ -136,7 +134,7 @@ does not expose the tool) covering at minimum:
 - [ ] At most one option per question carries the `(recommended)`
       label postfix.
 - [ ] Non-neutral recommendations cite at least one concrete-driver
-      class admissible under §4.2.1 of the canonical-channel rule.
+      class admissible under §4.2.1 of the standard-channel rule.
 - [ ] Required-category inquiries (license choice) carry
       `default-pointer: no-default: user decision required` on
       every option.
@@ -168,7 +166,7 @@ does not expose the tool) covering at minimum:
   (rubber-stamp attestation per `src/apothem/rules/pre-emission-gate.md`
   failure tells).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py` (consumes this fixture's
   `before/` tree + this assertion file as a paired input).

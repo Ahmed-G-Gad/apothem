@@ -1,71 +1,78 @@
 ---
 title: "/plan-execute"
-description: "/plan-execute — Exécute une phase précise d'une Suite de Plan Maître avec vérification de conformité."
+description: "Construit une phase d'un plan revu, la teste, en fait des commits et la vérifie au regard de la spécification."
 machineTranslated: true
-sourceHash: "56c9471ef3c2050c"
+sourceHash: "8774e6e6fa4435bc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Exécuteur
-- **Position dans le pipeline :** terminal
+Construit une phase d'une suite : effectue ses tâches, fait des commits au fur et à
+mesure, exécute les vérifications du projet, utilise le résultat pour de vrai et
+écrit un rapport.
 
-Exécute une phase précise d'une Suite de Plan Maître avec vérification de conformité.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/plan-execute
+```text
+/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run] [--no-pause] [--override]
 ```
 
-Avec des arguments :
+La commande ne démarre que lorsque vous la tapez.
 
-```bash
-/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run]
-```
+| Argument | Effet |
+| --- | --- |
+| `path/to/plan-suite/` | La suite. Par défaut : [la plus récente](/docs/pipeline#rules-the-plan-commands-share). |
+| `phase-id` | Une phase, comme `03` ; l'exécution s'arrête après elle. Par défaut : la prochaine phase en attente. |
+| `--dry-run` | Indique ce qui serait construit. Aucun fichier, aucun commit. |
+| `--no-pause` | Enchaîne les phases sans s'arrêter. Sans cette option, l'exécution s'arrête après chaque phase. Le paramètre de profil `enforcement.continuous_execution: true` fait de même. |
+| `--override` | Saute les vérifications ci-dessous, et le consigne. |
 
-## Entrées
+## Avant de construire
 
-Suite de planification générée + relue ; `_inputs/handoff-manifest.yml` relu
+| Vérification | Sinon |
+| --- | --- |
+| [`/plan-review`](/docs/pipeline/plan-review) a noté la suite, et un plan dont les parties doivent s'assembler a une conception | `Blocked: run /plan-review first` |
+| L'état de préparation affiche `READY` et est plus récent que le dernier amendement | `DIVERGES` ou `BLOCKED` arrête l'exécution. Un verdict absent ou ancien : la commande recommande la vérification et demande s'il faut continuer. |
+| La phase terminée juste avant celle-ci affiche `CONFORMS` | Absent ou ancien : la commande exécute d'abord cette vérification. `DIVERGES` ou `BLOCKED` arrête l'exécution. |
+| Les phases dont elle dépend sont terminées et leurs sorties existent | La commande s'arrête et demande comment continuer. |
+| Le projet est un dépôt git, pour une phase qui y modifie des fichiers | La commande suggère `git init`. Pour un travail autre que du logiciel, vous pouvez refuser ; le rapport liste alors chaque fichier avec son heure et sa somme de contrôle. |
 
-## Sorties
+Une note de revue en échec arrête la construction au niveau `SHARED` et au-dessus ;
+au niveau `PUBLIC_LAUNCH`, on ne peut pas passer outre.
 
-Fichiers REPORT.md par phase, artefacts de la base de code, COMPLETION.md
+## Pendant et après une phase
 
-## En aval
+- Chaque tâche qui modifie des fichiers du projet fait l'objet de son propre commit, que
+  le travail soit du code, un manuscrit, un cours ou une conception ; au niveau
+  `PERSONAL_USE`, une phase peut tenir en un seul commit. Les fichiers de la suite
+  ne sont jamais mêlés à ces commits. Quand ils ont changé, la commande propose de les
+  commiter à part, pour qu'une autre machine puisse reprendre à partir d'eux.
+- Quand le travail s'est beaucoup éloigné de la spécification, la commande propose
+  de repartir de zéro et attend votre réponse.
+- Les guides qui décrivent le changement sont mis à jour, et ce dont le travail dépend
+  (paquets, sources, jeux de données, autorisations, fournisseurs) est vérifié.
+- `PROGRESS.md` est mis à jour après chaque tâche, et en entier toutes les
+  `plan.progress_every_tasks` tâches (3 par défaut).
+- Une vérification en échec a droit à `review.round_cap` (3) tours de corrections,
+  puis la commande vous interroge.
+- Quand une phase est bloquée, les phases qui en dépendent sont sautées, et
+  l'exécution passe à une phase qui n'en dépend pas.
+- Chaque phase est vérifiée au regard de la spécification avant que la suivante
+  commence. Sur tout autre résultat que `CONFORMS`, l'exécution s'arrête ; corrigez
+  les constats, puis relancez cette phase et choisissez de la réexécuter.
+- Après une interruption, relancez la commande. Elle compare l'état enregistré avec
+  git et continue, et vous interroge sur chaque fichier non commité avant d'annuler ses
+  modifications.
 
-`/fortress` durcit le travail exécuté jusqu'à un état validé par les portails d'aptitude à la publication, en un seul appel (détection, vérification, remédiation, nouvel audit, portail). Par défaut, il marque une pause pour confirmation à la fin de chaque tour ; `--autonomous` exécute les tours sans pause. `/code-review` — le point d'entrée canonique de la séquence de revue d'audit à onze commandes, qui parcourt la chaîne une étape à la fois. `/plan-execute` est l'étape terminale du pipeline de *plan* ; lorsque la phase finale s'achève, le code construit passe à la forteresse d'audit pour relecture.
+## Ce qui est écrit
 
-## Phases du flux de travail
+- Le travail lui-même avec ses tests ou vérifications, et la documentation, dans votre
+  projet, avec leurs commits ;
+  `CHANGELOG.md` au niveau `SHARED` et au-dessus.
+- `phases/NN-topic/REPORT.md` pour chaque phase, et `COMPLETION.md` après la
+  dernière (ni l'un ni l'autre au niveau `EXPLORING`).
+- `PROGRESS.md` et `_outputs/verify/conformance.md`.
+- `.apothem/open-items.md`, et une [trace](/docs/reference/tracing) dans
+  `.apothem/traces/`.
 
-La commande suit le flux de travail standard du pipeline `/plan` :
-
-1. **Charger le contexte** — Lit la suite de planification, les règles et le Contrat de Reprise.
-2. **Vérifier les prérequis** — Confirme que les phases de dépendance sont terminées.
-3. **Exécuter les tâches** — Accomplit la mission de la commande.
-4. **Vérifier les sorties** — Confirme que toutes les sorties déclarées existent et passent les portails de qualité.
-5. **Émettre REPORT.md** — Le résultat du portail de pré-émission est consigné.
-6. **Mettre à jour PROGRESS.md** — Consigne les sorties vérifiées dans le Registre des Sorties de Phase.
-
-## Modes d'échec
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Prérequis incomplet | Phase dépendante non terminée | Terminez d'abord la phase en amont |
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Fichier d'entrée manquant | Fichier de suite de planification absent | Exécutez `/plan-generate` pour le créer |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/plan-execute --dry-run
-
-# Execute against a named plan suite
-/plan-execute path/to/plan-suite/
-```
-
-## Renvois
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
-- [Entrée de la forteresse d'audit : `/code-review`](/docs/reference/commands) — la séquence de relecture dans laquelle entre le code construit une fois le pipeline de plan achevé
+Étape suivante, après la dernière phase :
+[`/plan-verify --mode conformance`](/docs/pipeline/plan-verify), puis
+[`/plan-doc`](/docs/pipeline/plan-doc), puis `/plan-verify --mode closing`.

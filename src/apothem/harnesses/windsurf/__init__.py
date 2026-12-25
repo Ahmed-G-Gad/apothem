@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for windsurf — project-scope install.
 
-Materializes the apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the operator-supplied
 project root at ``<project>/.devin/rules/apothem-rules.md`` — the
 preferred workspace-rules surface per the vendor's current docs
 (https://docs.devin.ai/desktop/devin-local/customizations#rule-files). The windsurf
@@ -11,10 +9,10 @@ now TAKES PRECEDENCE over the retained backward-compat fallback at
 ``.windsurf/rules/``, so Apothem writes the canonical target into
 ``.devin/rules/`` to avoid being silently shadowed. The harness slug stays
 ``windsurf``. The legacy single-file ``.windsurfrules`` user-scope target is
-excluded; Windsurf / Devin workflows and memories are out of apothem's adapter
+excluded; Windsurf / Devin workflows and memories are out of Apothem's adapter
 scope.
 
-The install also writes eleven of Apothem's agents into the project as Devin Local
+The install also writes nine of Apothem's agents into the project as Devin Local
 subagents, one Markdown file each in ``<project>/.devin/agents/`` (the
 ``devin_agents`` mode), per https://docs.devin.ai/cli/subagents.md. The three
 agents that need web tools are held back, because Devin documents no

@@ -1,107 +1,81 @@
 ---
 title: "Perbandingan"
-description: "Cara mengevaluasi Apothem dibandingkan konfigurasi harness yang dipelihara secara manual dan pendekatan konfigurasi lainnya, dengan matriks fitur dan halaman per harness."
+description: "Kapan memakai Apothem, kapan alat sinkronisasi, pengelola dotfile, atau penyuntingan manual menjadi pilihan yang lebih baik, dan apa yang dicakup masing-masing."
 machineTranslated: true
-sourceHash: "e3a64866567c64ec"
+sourceHash: "e3463a425ad97dac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem adalah pengelola konfigurasi AI-harness yang tidak bergantung pada
-host. Satu profil bersama di `~/.config/apothem/profile.yaml`
-dimaterialisasikan menjadi tujuh belas permukaan konfigurasi native-harness.
-Bagian ini membingkai cara mengevaluasi Apothem dibandingkan alternatif yang
-sudah Anda gunakan.
+| Situasi Anda | Pakai |
+| --- | --- |
+| Satu alat, dan berkasnya jarang berubah | Sunting berkas secara manual |
+| Berkas yang sama di beberapa mesin, tanpa penerjemahan | Pengelola berkas seperti chezmoi atau GNU Stow |
+| Alat terbanyak, atau menyinkronkan berkas abaikan (ignore), izin, dan pemeriksaan tinjauan | rulesync |
+| Satu folder aturan yang dikirim ke banyak alat | ruler |
+| Aturan, skill, dan agen pembantu yang sama di beberapa dari [dua puluh alat](/docs/harnesses), dengan pemeriksaan, pembatalan, serta perintah perencanaan, riset, dan audit | Apothem |
 
-## Bagaimana Apothem dibandingkan
+## Apothem dan alat lain
 
-Fakta tentang alat sejawat di halaman ini berlaku per **2026-10-02**, dibaca
-dari README atau dokumentasi milik masing-masing proyek (lihat
-[Sumber](#sumber)); periksa ulang fakta tersebut pada setiap rilis minor.
+Fakta tentang proyek lain berasal dari README atau dokumentasi mereka sendiri, dibaca pada
+2026-10-02 ([sumber](#sumber)).
 
-Alat lain menyelesaikan irisan-irisan yang berdekatan dari masalah ini. Pengelola konfigurasi berbasis berkas seperti **chezmoi** dan **GNU Stow** menempatkan, menautkan, atau membuat templat berkas, tetapi tidak pernah menerjemahkan satu sumber ke dalam skema konfigurasi *native* setiap harness. CLI sinkronisasi lintas-alat menghasilkan berkas per alat dari satu sumber: **rulesync** menghasilkan konfigurasi native untuk 60 alat pengodean dan dua standar terbuka, di seluruh unit tersinkron yang menambahkan MCP, berkas ignore, izin, dan pemeriksaan tinjauan, yang tidak satu pun disinkronkan oleh manifest Apothem; Apothem merender server MCP-nya dari profil melalui materializer adapter yang menulisnya. **ruler** mendistribusikan satu direktori `.ruler/` ke 33 target, menggabungkan aturan ke dalam berkas instruksi setiap alat dan menerjemahkan server MCP, skill, dan subagen ke dalam konfigurasi native. Pembeda Apothem adalah **disiplin tata kelola dan siklus hidup yang disertakan di sekitar sinkronisasi**: gerbang konformitas yang dimekanisasi, pipeline deterministik, benteng audit, dan siklus hidup terverifikasi yang dapat dibalik.
-
-| Kemampuan | Apothem | Pengelola konfigurasi berkas (chezmoi, Stow) | rulesync | ruler |
-| ---------- | :-----: | :----------------------------------: | :------: | :---: |
-| Satu sumber ke skema native banyak alat | Ya — tujuh belas adapter harness | Tidak — salin, symlink, atau templat, tanpa terjemahan | Ya — 60 alat ditambah standar AGENTS.md dan Agent Skills | Sebagian — aturan digabungkan ke dalam berkas instruksi setiap alat; MCP, skill, dan subagen ditulis dalam bentuk native |
-| Unit tersinkron | aturan, skill, subagen, slash-command, hook, output-style, statusline, templat, validator konformitas, skema, templat instruksi per-harness, dan templat pengaturan Claude Code | berkas sembarang | aturan, ignore, MCP, command, subagen, skill, hook, izin, checks (instruksi pemeriksaan tinjauan kode) | aturan, MCP, skill, subagen |
-| Korpus tata kelola (aturan perilaku ditambah gerbang konformitas mekanis) | Ya — skrip `conformity/gate.py` | Tidak | Tidak — fitur `checks`-nya menyinkronkan pemeriksaan tinjauan kode ke alat; tidak ada gerbang konformitas atas aturan | Tidak |
-| Pipeline rencana dan riset yang deterministik | Ya — `/plan-spec` hingga `/plan-execute`, `/research` tiga belas tahap | Tidak | Tidak | Tidak |
-| Benteng audit yang mendeteksi dan memperbaiki | Ya — sapuan sebelas perintah, loop audit ulang `/fortress` | Tidak | Tidak | Tidak |
-| Memori tahan lama lintas sesi | Ya — penyimpanan `memory/records.json` di bawah home data Apothem, dibuat saat pemasangan | Tidak dibandingkan | Tidak dinyatakan dalam README-nya | Tidak dinyatakan dalam README-nya |
-| Rilis yang diperkeras rantai pasoknya | Ya — SBOM, Sigstore, SLSA, target Scorecard | Tidak dibandingkan | Tidak dinyatakan dalam README-nya | Tidak dinyatakan dalam README-nya |
-| Siklus hidup terverifikasi yang dapat dibalik | Ya — cadangan, `apothem verify --json`, pencopotan yang hanya menghapus berkas milik Apothem dan melaporkan apa yang harus ditinggalkannya | chezmoi: `chezmoi verify` memeriksa setiap target; Stow: hanya symlink | Tidak dinyatakan dalam README-nya | Cadangan `.bak` dan `ruler revert`; tidak ada perintah verify dalam README-nya |
-
-Ketika sebuah alat sejawat lebih kuat, alat itu disebutkan namanya: **rulesync** menjangkau lebih dari tiga kali lipat jumlah alat dan menyinkronkan MCP, berkas ignore, izin, dan pemeriksaan tinjauan, yang tidak dilakukan manifest Apothem; **ruler** menjangkau hampir dua kali lipat jumlah alat dengan perintah revert miliknya sendiri. Apothem menukar jumlah alat mentah dengan disiplin tata kelola, audit, dan siklus hidup yang disertakan di sekitar sinkronisasi — gerbang konformitas, pipeline rencana dan riset yang deterministik, benteng audit sebelas perintah, memori tahan lama, dan siklus hidup terverifikasi yang dapat dibalik — yang tidak dibawa oleh salah satu alat sinkronisasi tersebut.
+| | Apothem | chezmoi, GNU Stow | rulesync | ruler |
+| --- | --- | --- | --- | --- |
+| Menulis format tiap alat | Ya, 20 alat | Tidak: menyalin, menautkan, atau mengisi templat | Ya, 60 alat ditambah standar AGENTS.md dan Agent Skills | Sebagian, 33 alat: menggabungkan aturan ke berkas instruksi tiap alat, dan mengonversi server MCP, skill, dan subagen |
+| Yang disinkronkan | Aturan, skill, agen pembantu, perintah, hook, gaya keluaran, baris status, dan templat. Server MCP di [tiga alat](/docs/reference/mcp) | Berkas apa pun | Aturan, berkas abaikan, server MCP, perintah, subagen, skill, hook, izin, dan pemeriksaan tinjauan kode | Aturan, server MCP, skill, dan subagen |
+| Dilengkapi aturan sendiri, dan [pemeriksaan](/docs/usage/conformity-gate) atas berkas | Ya | Tidak | Tidak. Fitur `checks`-nya mengirim pemeriksaan tinjauan kode ke alat | Tidak |
+| Perintah perencanaan dan riset | Ya, `/plan` dan `/research` | Tidak | Tidak | Tidak |
+| Perintah audit | Ya: `/audit` menjalankan sembilan audit, dan `/elevate --scope security` memperbaiki lalu memeriksa ulang | Tidak | Tidak | Tidak |
+| Memori antarsesi | Ya, dalam berkas di bawah folder data Apothem | Tidak dibandingkan | Tidak disebutkan di README-nya | Tidak disebutkan di README-nya |
+| Rilis bertanda tangan | Ya: SBOM, tanda tangan Sigstore, dan SLSA provenance | Tidak dibandingkan | Tidak disebutkan di README-nya | Tidak disebutkan di README-nya |
+| Memeriksa dan membatalkan instalasi | `apothem verify`, `rollback`, dan `uninstall`, dengan cadangan | chezmoi: `chezmoi verify`. Stow: hanya tautan | Tidak disebutkan di README-nya | Cadangan `.bak` dan `ruler revert`. Tidak ada perintah pemeriksaan di README-nya |
 
 ### Sumber
 
-Semuanya diambil pada 2026-10-02, terhadap rilis terbaru setiap proyek pada tanggal tersebut. README rulesync dan ruler dibaca ulang pada 2026-10-15 untuk baris memori tahan lama; keduanya tidak menyebutkan fitur memori.
+README rulesync dan ruler dibaca lagi pada 2026-10-15 untuk baris memori.
 
-- rulesync (npm `rulesync`): [README](https://github.com/dyoshikawa/rulesync#readme)
-  (tabel alat yang didukung: 60 alat pengodean dan dua standar terbuka) dan
-  [referensi format berkas](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)
-  (fitur `checks`).
-- ruler (npm `@intellectronica/ruler`): [README](https://github.com/intellectronica/ruler#readme)
-  (tabel agen yang didukung, `--backup`, `revert`).
-- chezmoi: [halaman beranda](https://www.chezmoi.io/) dan
+- rulesync (npm `rulesync`): [README](https://github.com/dyoshikawa/rulesync#readme),
+  untuk tabel alat yang didukung, dan
+  [format berkas](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md),
+  untuk `checks`.
+- ruler (npm `@intellectronica/ruler`):
+  [README](https://github.com/intellectronica/ruler#readme), untuk alat yang didukung,
+  `--backup`, dan `revert`.
+- chezmoi: [halaman utama](https://www.chezmoi.io/) dan
   [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/).
-- GNU Stow: [halaman proyek](https://www.gnu.org/software/stow/)
-  ("sebuah pengelola kumpulan symlink").
+- GNU Stow: [halaman proyek](https://www.gnu.org/software/stow/).
 
-## Cara membandingkan
+## Manual atau dengan Apothem
 
-Bandingkan di sepanjang tiga sumbu:
+Menyunting secara manual tidak makan biaya apa pun untuk satu alat yang jarang berubah. Pekerjaannya bertambah dengan
+tiap alat, dan tiap aturan yang harus berbunyi sama di mana-mana.
 
-1. **Sumber kebenaran.** Di mana aturan, agen, command, dan pengaturan Anda
-   berada? Apothem menyimpan satu korpus bersama dan merender format native
-   setiap harness darinya. Konfigurasi yang dipelihara manual menyimpan satu
-   salinan per alat.
-2. **Biaya penyimpangan.** Apa yang terjadi ketika Anda mengubah sebuah
-   aturan? Apothem menyebarkan perubahan itu ke setiap harness yang terpasang
-   saat `apothem update`. Konfigurasi yang dipelihara manual mengharuskan Anda
-   menyunting berkas native setiap alat secara terpisah dan menjaganya tetap
-   selaras berdasarkan ingatan.
-3. **Verifikasi.** Bagaimana Anda tahu bahwa setiap harness dikonfigurasi
-   dengan benar? Apothem menyertakan `apothem verify --harness <name>` dan
-   `apothem doctor`. Konfigurasi yang dipelihara manual tidak memiliki
-   verifikasi bawaan.
+| Tugas | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Mengubah aturan di mana-mana | Sunting berkas tiap alat, di tiap proyek | Sunting profil, lalu `apothem update --harness all --project <path>` |
+| Memeriksa berkas | Buka dan baca berkasnya | `apothem verify --harness <name>`, atau `apothem doctor` untuk semua instalasi tingkat pengguna |
+| Membatalkan perubahan | Dari salinan Anda sendiri | `apothem rollback --harness <name>` |
+| Membuangnya | Cari dan hapus tiap berkas | `apothem uninstall --harness <name>`: membuang yang ditulis Apothem dan mencantumkan yang harus ditinggalkannya |
 
-## Matriks fitur
+Untuk alat di kolom proyek di bawah, tambahkan `--project <path>` ke setiap perintah,
+termasuk `doctor`.
 
-Matriks ini mempertentangkan Apothem dengan dua alternatif yang paling dulu
-dipilih operator: memelihara konfigurasi native setiap harness secara manual,
-dan mengelola berkas-berkas itu melalui pengelola dotfile serbaguna.
+Skill, perintah, dan agen pembantu milik Anda tetap di tempat Anda menyimpannya: Apothem memasang
+miliknya sendiri, dan hanya membawa apa yang ada di profil Anda, seperti aturan Anda dan, di tiga
+alat, server MCP Anda. Di berkas instruksi yang juga Anda tulis, Apothem menyimpan satu
+blok bertanda dan membiarkan teks Anda.
 
-| Kemampuan | Konfigurasi yang dipelihara manual | Pengelola dotfile | Apothem |
-| ---------- | ---------------------- | --------------- | ------- |
-| Satu sumber kebenaran bersama | Tidak (satu salinan per alat) | Tidak (melacak berkas, bukan profil) | Ya (satu profil) |
-| Merender format native-harness | Manual | Tidak | Ya (materializer per adapter) |
-| Pencegahan penyimpangan lintas-harness | Penyelarasan manual | Hanya sinkronisasi berkas | Ya (`apothem update`) |
-| Pemasangan/pencopotan per harness | Manual | Sebagian (symlink/salin) | Ya (`install` / `uninstall`) |
-| Verifikasi bawaan | Tidak ada | Tidak ada | Ya (`verify` / `doctor`) |
-| Terjemahan format per alat | Tidak ada | Tidak ada | Ya (`.mdc`, `.toml`, `.md` tersemat) |
-| Tujuh belas harness dari satu masukan | Tidak | Tidak | Ya |
+Yang akan Anda tulis secara manual, dan yang ditulis Apothem, untuk tiap alat:
 
-## Halaman perbandingan
-
-- [Apothem vs framework harness lainnya](/docs/comparison/vs-other-harness-frameworks)
-- [vs antigravity mentah](/docs/comparison/vs-raw-antigravity)
-- [vs claude-code mentah](/docs/comparison/vs-raw-claude-code)
-- [vs codebuddy mentah](/docs/comparison/vs-raw-codebuddy)
-- [vs codex mentah](/docs/comparison/vs-raw-codex)
-- [vs cursor mentah](/docs/comparison/vs-raw-cursor)
-- [vs gemini-cli mentah](/docs/comparison/vs-raw-gemini-cli)
-- [vs github-copilot mentah](/docs/comparison/vs-raw-github-copilot)
-- [vs glm mentah](/docs/comparison/vs-raw-glm)
-- [vs hermes mentah](/docs/comparison/vs-raw-hermes)
-- [vs kimi-code mentah](/docs/comparison/vs-raw-kimi-code)
-- [vs kiro mentah](/docs/comparison/vs-raw-kiro)
-- [vs open-claw mentah](/docs/comparison/vs-raw-open-claw)
-- [vs opencode mentah](/docs/comparison/vs-raw-opencode)
-- [vs qwen-code mentah](/docs/comparison/vs-raw-qwen-code)
-- [vs trae mentah](/docs/comparison/vs-raw-trae)
-- [vs windsurf mentah](/docs/comparison/vs-raw-windsurf)
-- [vs zed mentah](/docs/comparison/vs-raw-zed)
-
-Untuk detail adapter per harness, lihat bagian
-[adapter harness](/docs/harnesses).
+| Instalasi tingkat pengguna | Instalasi proyek |
+| --- | --- |
+| [Antigravity](/docs/comparison/vs-raw-antigravity) | [CodeBuddy](/docs/comparison/vs-raw-codebuddy) |
+| [Claude Code](/docs/comparison/vs-raw-claude-code) | [Gemini CLI](/docs/comparison/vs-raw-gemini-cli) |
+| [Cline](/docs/comparison/vs-raw-cline) | [GitHub Copilot](/docs/comparison/vs-raw-github-copilot) |
+| [Codex](/docs/comparison/vs-raw-codex) | [GLM (Z.ai)](/docs/comparison/vs-raw-glm) |
+| [DeepSeek Harness](/docs/comparison/vs-raw-deepseek-harness) | [Grok Build](/docs/comparison/vs-raw-grok-build) |
+| [Hermes](/docs/comparison/vs-raw-hermes) | [Kimi Code](/docs/comparison/vs-raw-kimi-code) |
+| [Open-Claw](/docs/comparison/vs-raw-open-claw) | [Kiro](/docs/comparison/vs-raw-kiro) |
+| [OpenCode](/docs/comparison/vs-raw-opencode) | [Muse Code](/docs/comparison/vs-raw-muse-code) |
+| [Qwen Code](/docs/comparison/vs-raw-qwen-code) | [Trae](/docs/comparison/vs-raw-trae) |
+| | [Windsurf](/docs/comparison/vs-raw-windsurf) |
+| | [Zed](/docs/comparison/vs-raw-zed) |

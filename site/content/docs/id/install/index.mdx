@@ -1,752 +1,370 @@
 ---
 title: "Instalasi"
-description: "Ikhtisar instalasi Apothem — delapan kanal instalasi, masing-masing dengan prasyaratnya, satu perintah siap-salin, dan langkah verifikasi: plugin Claude Code, shim npm, pemasang satu langkah, ekstensi keluarga VS Code, tiga ekstensi bootstrap baris perintah, dan mesin langsung."
+description: "Pilih metode instalasi, jalankan perintahnya, dan periksa hasilnya: plugin Claude Code, npx, skrip pemasang, ekstensi VS Code, ekstensi untuk tiga alat, atau checkout."
 machineTranslated: true
-sourceHash: "a8ec36ecf71fdf64"
+sourceHash: "9c99febe326011dd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem terpasang dalam waktu kurang dari dua menit dan bekerja berdampingan
-dengan konfigurasi harness Anda yang sudah ada. Setiap jalur menjalankan mesin
-mandiri yang sama — pohon sumber membawa dependensinya yang di-vendor dan
-berjalan dari checkout pada Python sistem 3.10 atau yang lebih baru (lihat
-[runtime mandiri](/docs/architecture/self-contained-runtime)).
+Setiap metode memerlukan **Python 3.10 atau yang lebih baru** di `PATH` Anda; sebagian juga memerlukan
+Node.js atau git (lihat [Prasyarat](#prasyarat-sekilas)). Pengaturan Anda yang sudah ada
+tetap: Apothem menggabungkan ke berkas yang dibaginya dengan Anda, dan mencadangkan
+berkas sebelum menggantinya. Anda bisa menjalankan metode mana pun lagi dengan aman.
 
-**Dua prasyarat berlaku untuk setiap jalur:** **Python 3.10 atau lebih baru**
-milik sistem pada `PATH`, dengan paket `click` dan `rich` yang dapat diimpor di
-bawahnya. Shim npm (kanal 2), ekstensi keluarga VS Code (kanal 4), dan bootstrap
-baris perintah (kanal 5–7) juga membutuhkan **Node.js 18 atau lebih baru** untuk
-menjalankan `npx`. Python 3.10 serta Node.js 18 dan 20 telah melewati akhir masa
-pakai (end of life) di upstream; ketiganya tetap didukung dan diuji, tetapi
-versi yang lebih baru lebih disarankan (lihat
-[Prasyarat sekilas](#prasyarat-sekilas)). Bagian masing-masing kanal di bawah
-ini mengulang prasyarat persisnya, satu perintah siap-salin, dan langkah
-verifikasi.
+## Pilih metode [#choose-a-channel]
 
-## Pilih kanal
+| # | Metode | Pilih bila | Juga memerlukan |
+|---|--------|----------------|------------|
+| 1 | [Plugin Claude Code](#1-plugin-claude-code) | Anda hanya memakai Claude Code dan ingin pengelola pluginnya yang memasang | Claude Code |
+| 2 | [npx](#2-npx) | Anda ingin harness apa pun, tanpa ada yang perlu dijaga tetap mutakhir | Node.js 18+ |
+| 3 | [Pemasang satu langkah](#3-pemasang-satu-langkah) | Anda ingin perintah `apothem`, dari rilis yang tanda tangannya diperiksa | `git` dan `gpg` |
+| 4 | [Ekstensi VS Code](#4-ekstensi-vs-code) | Anda ingin menjalankan Apothem dari editor | VS Code, Node.js 18+ |
+| 5–7 | [Ekstensi untuk alat lain](#tool-extensions) | Anda ingin Apothem tercantum di pengelola ekstensi atau plugin milik alat Anda | Alatnya, Node.js 18+ |
+| 8 | [Dari checkout](#8-dari-checkout) | Anda ingin membaca atau mengubah kode sumber, atau tidak punya Node.js | `git` |
 
-Delapan kanal instalasi tersedia. Pilih berdasarkan cara Anda sudah bekerja.
+*Harness* adalah alat yang Anda konfigurasi, seperti Claude Code. Metode 1 adalah instalasi lewat
+pengelola plugin; yang lain menjalankan `apothem install`, yang menulis konfigurasi
+lengkap [harness yang didukung](/docs/harnesses) mana pun. Perintah di bawah memakai
+satu harness sebagai contoh. Ganti dengan nama instalasi alat Anda, dan tambahkan
+`--project .` untuk alat yang dikonfigurasi Apothem per proyek.
 
-| # | Kanal | Menghadirkan | Prasyarat |
-|---|---------|----------|---------------|
-| 1 | [Plugin Claude Code](#1-plugin-claude-code) | Harness lengkap di Claude Code | Claude Code · Python 3.10+ |
-| 2 | [Shim npm (`npx`)](#2-shim-npm-npx) | Harness lengkap, alat apa pun | Node 18+ · Python 3.10+ |
-| 3 | [Pemasang satu langkah](#3-pemasang-satu-langkah) | Harness lengkap + perintah `apothem` | Python 3.10+ (`git` dan `gpg` untuk instalasi jaringan) |
-| 4 | [Ekstensi keluarga VS Code](#4-ekstensi-keluarga-vs-code) | Harness lengkap dari editor | VS Code · Node 18+ · Python 3.10+ |
-| 5 | [Bootstrap baris perintah (host ekstensi)](#5-bootstrap-baris-perintah-host-ekstensi) | Bootstrap yang menjalankan mesin | Alat host-nya · Node 18+ · Python 3.10+ |
-| 6 | [Bootstrap baris perintah (host `qwen-code`)](#6-bootstrap-baris-perintah-host-qwen-code) | Bootstrap yang menjalankan mesin | Alat host-nya · Node 18+ · Python 3.10+ |
-| 7 | [Bootstrap baris perintah (host plugin)](#7-bootstrap-baris-perintah-host-plugin) | Bootstrap yang menjalankan mesin | Alat host-nya · Node 18+ · Python 3.10+ |
-| 8 | [Mesin langsung (`python -m apothem`)](#8-mesin-langsung-python--m-apothem) | Harness lengkap dari checkout | Python 3.10+ (`click`, `rich`) |
-
-<Callout title="Kanal mana yang menghadirkan harness lengkap">
-  Shim npm (2), pemasang satu langkah (3), dan mesin langsung (8)
-  mematerialisasikan seluruh unit tersinkron untuk harness apa pun dengan
-  sendirinya. Tiga ekstensi baris perintah (5–7) memasang **bootstrap** kecil
-  yang memanggil mesin melalui shell (`npx @ahmed-g-gad/apothem install`) untuk
-  mematerialisasikan harness lengkap — ketiganya adalah titik masuk, bukan
-  penghantaran penuh dengan sendirinya. Plugin Claude Code (1) membawa mesin dan
-  menjalankannya secara langsung. Ekstensi keluarga VS Code (4) tidak membawa
-  mesin sendiri: perintahnya menjalankan mesin melalui shim npm secara default.
-</Callout>
-
-Setiap jalur bersifat idempoten: menjalankan ulang aman dan konvergen ke
-keadaan yang sama.
+`apothem install` menulis sebuah harness hanya bila menemukan alatnya di mesin Anda;
+lihat [Deteksi alat](/docs/cli-reference/install#tool-detection). Nama perintah dan
+skill sama pada setiap metode, tetapi perintah Apothem tidak pernah mengambil
+nama perintah milik sebuah alat;
+[registri harness](/docs/reference/harness-registry#command-names-on-each-install-path)
+mencantumkan apa yang tidak disertakan.
 
 ## 1. Plugin Claude Code
-
-**Prasyarat:** Claude Code, dan Python sistem 3.10+ pada `PATH`.
-
-Jalur plugin berjalan sepenuhnya di dalam Claude Code. Jalur ini membundel
-mesin Apothem bersama perintah slash, pekerja terdelegasi, skill, aturan, dan
-hook-nya, yang semuanya dapat dijalankan dari pohon plugin mandiri:
 
 ```text title="Inside Claude Code"
 /plugin marketplace add ahmed-g-gad/apothem
 /plugin install apothem@apothem
 ```
 
-Setelah instalasi, set perintah Apothem, pekerja terdelegasi yang disertakan,
-skill, dan empat [output-style](/docs/reference/output-styles) (pilih salah
-satu dengan `/output-style` atau dari `/config`) tersedia di setiap sesi Claude
-Code. Plugin mengirim setiap perintah sebagai skill, yaitu sebuah `SKILL.md`
-dengan detail yang dimuatnya sesuai kebutuhan di folder `references/` di
-sebelahnya, sehingga Claude Code memanggilnya dengan awalan plugin:
-`/apothem:plan-spec`, `/apothem:security-audit`, dan seterusnya. Dua nama sudah
-dipakai oleh Claude Code sendiri: `/plan` masuk ke mode rencana dan
-`/code-review` menjalankan tinjauan bawaan, jadi ketik `/apothem:plan` dan
-`/apothem:code-review` untuk perintah Apothem. Ketika mesin Apothem dipasang ke
-Claude Code alih-alih plugin, skill yang sama ditulis ke `~/.claude/skills/`
-tanpa awalan, dan skill pribadi `code-review` menggantikan `/code-review`
-bawaan (aliasnya, `/review`, tetap menjalankan yang bawaan). Dua nama,
-`projectify` dan `workflow`, juga merupakan skill native; skill native itulah
-yang dikirim oleh plugin dan instalasi mesin, bukan skill yang diturunkan dari
-perintah. Lihat
-[Claude Code](/docs/harnesses/claude-code#command-skills-and-reference-files)
-untuk cara perintah dipecah, dan [Perintah slash](/docs/reference/commands)
-untuk katalog perintah lengkap.
+Anda mendapat perintah, skill, agen pembantu, hook, dan
+[gaya keluaran](/docs/reference/output-styles) (pilih satu dengan `/output-style` atau
+dari `/config`). Tiap perintah membawa nama plugin, seperti
+`/apothem:plan-spec`. Claude Code punya `/plan` dan `/goal` sendiri, jadi ketik
+`/apothem:plan` dan `/apothem:goal` untuk milik Apothem.
 
-**Verifikasi:** jalankan `/plugin` di dalam Claude Code dan konfirmasikan bahwa
-**apothem** tercantum sebagai terpasang. Perintah `verify`
-milik mesin itu sendiri hanya memeriksa file yang ditulis oleh
-instalasi mesin di bawah `~/.claude/`, sehingga perintah itu melaporkan kegagalan
-bila Anda hanya memasang plugin.
+Claude Code tidak memuat aturan Apothem saat peluncuran dengan plugin, dan plugin tidak
+menulis izin atau blok `CLAUDE.md`; `apothem install` melakukan keduanya. Lihat
+[apa yang ditulis tiap jalur instalasi](/docs/harnesses/claude-code#what-each-install-path-writes).
+Pakai salah satu saja: bila keduanya aktif, sebuah hook bisa berjalan dua kali.
 
-## 2. Shim npm (`npx`)
+**Periksa:** jalankan `/plugin` dan pastikan **apothem** tercantum sebagai terpasang.
+`apothem verify` hanya memeriksa yang ditulis `apothem install`, sehingga ia gagal bila Anda
+hanya punya plugin.
 
-**Prasyarat:** Node.js 18+ (untuk `npx`) dan Python sistem 3.10+ pada `PATH`.
-Shim menemukan interpreter dan meneruskan setiap perintah CLI ke mesin yang
-disertakan — tidak ada yang ditempatkan secara permanen di sistem Anda. Shim
-mencoba `python3`, `python`, lalu `py -3` dalam urutan itu; setel
-**`APOTHEM_PYTHON`** ke jalur interpreter agar interpreter itu dicoba lebih
-dahulu, yang Anda perlukan ketika Python terpasang tetapi tidak ada di `PATH`,
-atau ketika beberapa versi terpasang dan Anda menginginkan versi tertentu.
-Interpreter yang Anda sebutkan tetap harus lolos pemeriksaan Python 3.10+;
-jika tidak lolos, shim kembali ke `python3`, `python`, lalu `py -3`.
+## 2. npx
 
-Shim mencari `python3`, `python`, dan `py` hanya di entri `PATH` yang berupa
-jalur lengkap, tidak pernah di folder saat ini, dan menjalankan yang ditemukan
-melalui jalur lengkapnya, sehingga program bernama sama di proyek tempat Anda
-menjalankannya tidak pernah berjalan. `APOTHEM_PYTHON` harus berupa jalur
-lengkap, atau nama yang ditemukan dengan cara yang sama.
-
-```bash title="npx"
+```bash title="Install, then check"
 npx @ahmed-g-gad/apothem install --harness claude-code
-```
-
-Pada komputer tanpa profil, `install` pertama ini membuat profil awal di
-`~/.config/apothem/profile.yaml` dan memberitahukannya. Bidang identitasnya
-berupa placeholder: personalisasikan bidang tersebut
-(`npx @ahmed-g-gad/apothem profile edit`), lalu jalankan ulang perintah dengan
-`update` sebagai pengganti `install` untuk menerapkannya.
-
-Shim ini juga berjalan langsung dari repositori:
-
-```bash title="npx from the repository"
-npx github:ahmed-g-gad/apothem install --harness claude-code
-```
-
-Setiap perintah dalam [referensi CLI](/docs/cli-reference) berfungsi dalam
-bentuk ini; gunakan `npx @ahmed-g-gad/apothem` sebagai pengganti `apothem`. Ini
-juga jalur instalasi untuk OpenCode dan setiap alat lain yang tidak mengekspos
-registri plugin atau ekstensi terpisah — Apothem menyinkronkan alat-alat
-tersebut langsung ke direktori konfigurasi native-nya
-(`npx @ahmed-g-gad/apothem install --harness opencode`).
-
-**Verifikasi:**
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem --version
 npx @ahmed-g-gad/apothem verify --harness claude-code
 ```
 
+Jika Anda belum punya profil, instalasi pertama membuatnya di
+`~/.config/apothem/profile.yaml` dengan nama dan email placeholder. Isi keduanya
+dengan `npx @ahmed-g-gad/apothem profile edit`, lalu jalankan lagi perintah instalasi
+dengan `update` menggantikan `install`.
+
+Setiap perintah di [referensi CLI](/docs/cli-reference) bekerja seperti ini: ketik
+`npx @ahmed-g-gad/apothem` menggantikan `apothem`. Tambahkan `--version` untuk melihat rilis
+yang sedang Anda jalankan. Untuk menjalankan kode repositori saat ini alih-alih rilis yang
+diterbitkan:
+
+```bash title="From the repository"
+npx github:ahmed-g-gad/apothem install --harness claude-code
+```
+
+**Python mana yang dipakai.** Ia mencoba `python3`, `python`, dan `py -3`, dalam urutan
+itu, dan mengambil yang pertama berversi 3.10 atau lebih baru. Atur `APOTHEM_PYTHON` ke path
+lengkap, atau ke nama di `PATH` Anda, agar yang itu dicoba lebih dulu. Ia hanya mencari di
+entri `PATH` berupa path lengkap, tidak pernah di folder saat ini.
+
 ## 3. Pemasang satu langkah
 
-**Prasyarat:** Python sistem 3.10+ pada `PATH` (pemasang menawarkan untuk
-menambahkan prasyarat `click` / `rich` untuk Anda). Untuk instalasi jaringan:
-`git`, untuk menemukan rilis terbaru, dan `gpg`, untuk memeriksa tag rilis yang
-ditandatangani (Git for Windows menyertakan keduanya).
-[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) bersifat
-opsional: dengan cosign, pemasang juga memeriksa arsip rilis yang ditandatangani.
+**Impor kunci penandatanganan pemelihara, satu kali.** Pemasang memeriksa rilis
+terhadap kunci itu dan berhenti bila kuncinya tidak ada di keyring Anda. Di Windows, git membaca
+keyring milik `gpg` yang disertakan dengan Git for Windows, sehingga impor dijalankan
+lewat `bash` milik Git.
 
-Skrip pemasang me-resolve rilis terbaru, memeriksanya (lihat
-[Model kepercayaan](#model-kepercayaan)), menempatkan pohon sumber Apothem di
-`~/.apothem`, membuat profil awal bila belum ada, mematerialisasikan harness
-pertama Anda, dan memverifikasi hasilnya, semuanya dalam satu kali jalan.
-Profil awal membawa bidang identitas placeholder: sunting profil itu, lalu
-jalankan `apothem update --harness <name>` untuk menerapkan nilai milik Anda.
-Menjalankan ulang bersifat idempoten: klon git di-fetch, tag barunya diperiksa,
-dan baru setelah itu klon di-checkout ke tag yang di-resolve; instalasi dari
-arsip rilis diperbarui di tempat; dan harness dimaterialisasikan ulang. Bila
-mesin berakhir sebagai parsial (kode keluar `2`), pemasang mencetak baris
-peringatan, tetap memverifikasi, menempatkan perintah `apothem` dan mencetak
-banner-nya, lalu berakhir dengan kode keluar `2`. Mesin berakhir sebagai
-parsial bila ia membiarkan sebuah file apa adanya karena baris penanda
-Apothem-nya, atau bila ia berhenti setelah menulis sesuatu (lihat
-[Saat mesin membiarkan file apa adanya](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is)).
-Instalasi terverifikasi adalah jalur default dan yang direkomendasikan.
-
-Impor kunci penandatanganan pemelihara sekali terlebih dahulu. Setiap instalasi
-jaringan memeriksa tag rilis terhadap kunci itu, dengan atau tanpa cosign, dan
-berhenti ketika kunci itu tidak ada di keyring Anda. Periksa bahwa sidik jari menunjukkan
-`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`, nilai yang dipublikasikan di [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key). Di Windows, `git verify-tag` membaca keyring dari `gpg` yang
-disertakan dengan Git for Windows, sehingga impor dijalankan melalui `bash` milik Git:
-
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-```bash title="macOS · Linux · WSL2 · BSD — latest signed tag, verified"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+Sidik jarinya harus berbunyi `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`,
+nilai yang diterbitkan
+[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key).
+
+**Jalankan pemasang.**
+
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell — latest signed tag, verified"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-Skrip yang sama disertakan dalam checkout di bawah `scripts/installer/` —
-`install`, `uninstall`, dan `update` dalam bentuk `.sh`, `.ps1`, dan `.bat` —
-sehingga Anda dapat menjalankannya langsung setelah mengkloning:
+Ia mencari rilis terbaru dan memeriksanya, menaruh Apothem di `~/.apothem`,
+memasang dan memverifikasi satu harness, dan menambahkan perintah `apothem`.
 
-```bash title="From a checkout"
-APOTHEM_HARNESS=claude-code sh scripts/installer/install.sh                                 # POSIX
-$env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/install.ps1   # Windows
+- **Harness.** Bawaannya Claude Code. Atur `APOTHEM_HARNESS` untuk alat lain
+  yang dikonfigurasi di folder home Anda; untuk yang dikonfigurasi per proyek,
+  jalankan `apothem install --harness NAME --project PATH` sesudahnya. Bila alatnya
+  tidak ada di mesin Anda, pemasang melewatinya dengan peringatan dan tetap menambahkan
+  perintah `apothem`: pasang alatnya, lalu jalankan `apothem quickstart`.
+- **Profil.** Tanpa profil, ia menyalin contoh ke
+  `~/.config/apothem/profile.yaml`. Contoh itu berisi nama placeholder, aturan
+  contoh, dan server MCP contoh, jadi
+  [jadikan milik Anda](/docs/install/quickstart#2-make-the-profile-yours).
+- **Perintah `apothem`** masuk ke `~/.local/bin`, atau
+  `%LOCALAPPDATA%\Microsoft\WindowsApps` di Windows. Pemasang tidak pernah menyunting
+  `PATH` Anda: bila folder itu tidak ada di dalamnya, pesan penutup mencetak baris
+  untuk menambahkannya, dan path lengkap yang dipakai sementara itu. Berkas `apothem`
+  di sana yang tidak ditulis Apothem [dibiarkan apa adanya](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer).
+- **Kode keluar `2`** berarti ia selesai tetapi
+  [membiarkan sebuah berkas apa adanya](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is),
+  atau berhenti dan sebagian berkas yang ditulisnya masih ada.
+
+**Periksa:**
+
+```bash
+apothem verify --harness claude-code
 ```
 
-One-liner yang disalurkan lewat pipa tidak pernah memakai pohon lokal:
-`curl ... | sh` dan `irm ... | iex` mengabaikan folder tempat Anda
-menjalankannya beserta folder induknya, lalu mengambil dan memverifikasi rilis.
-Pemasang memakai pohon lokal hanya bila Anda menjalankan
-`scripts/installer/install.sh` (atau `install.ps1`) milik checkout itu sendiri
-melalui path-nya, dari folder mana pun (misalnya
-`sh ~/src/apothem/scripts/installer/install.sh`), atau bila `APOTHEM_SOURCE`
-menunjuk pohon tersebut. Pemasang, pembaru, dan penghapus instalasi, shim
-`apothem`, peluncur npm, hook, serta proses validator gerbang konformitas
-menjauhkan folder saat ini dari jalur pencarian modul Python. Perintah
-`python -m apothem` yang Anda ketik sendiri tidak melakukannya: `-m` membaca
-modul dari folder saat ini terlebih dahulu.
+Untuk memilih harness atau rilis, atur sebuah variabel. Ambil tag dari
+[halaman rilis](https://github.com/ahmed-g-gad/apothem/releases).
 
-Entri kosong dan relatif dalam `PYTHONPATH` milik Anda tidak diteruskan ke
-mesin oleh peluncur mana pun (pemasang, pembaru, penghapus instalasi, shim
-`apothem` POSIX dan Windows, serta peluncur npm). Entri yang dipertahankan harus
-berupa path lengkap: di Windows, path drive seperti `C:\lib` atau path jaringan;
-di tempat lain, path yang diawali `/`. `\lib` yang berakar atau `C:lib` yang
-relatif terhadap drive dibuang. Skrip sh menanyakan kepada Python yang
-dijalankannya bentuk mana yang dibacanya, dan shim `apothem` yang ditulisnya
-mempertahankan bentuk itu. Python Windows (yang biasa dipakai di Git Bash)
-menerima path mesin dalam bentuk Windows, digabung dengan `;`, dan hanya
-mempertahankan path drive dan path jaringan dari `PYTHONPATH` Anda. Python
-POSIX, termasuk `python3` milik Cygwin dan MSYS2 sendiri, menerima path POSIX
-yang digabung dengan `:` dan hanya mempertahankan entri yang diawali `/`.
-Perintah `git` pemasang yang tidak bekerja pada sebuah klon tidak membaca
-repositori di folder saat ini.
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=opencode sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_REF=vMAJOR.MINOR.PATCH sh
+```
+
+```powershell title="Windows · PowerShell"
+$env:APOTHEM_HARNESS = 'opencode'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+```
+
+[Variabel lingkungan pemasang](/docs/how-to/installer-environment-variables)
+mencantumkan sisanya.
 
 ### Flag pemasang
 
-`install.sh` menerima flag di bawah, dan `install.ps1` menerima sakelar yang
-sama sebagai parameter PowerShell. `install.bat` menerima ejaan `install.sh`
-untuk empat baris pertama dan meneruskan masing-masing ke `install.ps1` di
-sebelahnya; berkas ini untuk checkout atau arsip rilis yang sudah diekstrak,
-jadi berhenti bila tidak ada `install.ps1` di sana, dan menjalankan PowerShell
-melalui jalur lengkapnya. Perintah satu baris yang di-pipe tidak dapat
-meneruskan parameter PowerShell, jadi unduh `install.ps1` terlebih dahulu untuk
-menggunakannya:
+Gunakan bentuk berikut untuk meneruskan flag, atau untuk membaca skrip sebelum menjalankannya:
 
-```bash title="Pass a flag (POSIX)"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
+
+curl -fsSL -o install.sh https://apothem.ahmedgad.com/install.sh    # download and read it, then:
+sh install.sh
 ```
 
-```powershell title="Pass a flag (Windows PowerShell 5.1 or later)"
-irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1
+```powershell title="Windows · PowerShell 5.1 or later"
+irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1   # download and read it, then:
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 ```
 
 | `install.sh` | `install.ps1` | Efek |
 |---|---|---|
-| `--clean`, `--fresh` | `-Clean`, `-Fresh` | Sebelum pemasangan, mencadangkan dan menghapus empat folder di direktori home Anda yang dicantumkan [`apothem install`](/docs/cli-reference/install#blast-radius-preview), termasuk `~/.claude` dan `~/.agents`, apa pun harness yang Anda pasang, lalu memasang dari awal. Pemasang meneruskannya ke mesin sebagai `apothem install --clean`, yang bertanya sebelum setiap penghapusan, menyimpan cadangan di bawah `~/.apothem/backups`, dan menulis kembali profil Anda. |
-| `--dry-run` | `-DryRun` | Mengambil dan memeriksa rilis di folder sementara dan menunjukkan apa yang akan diubah pemasangan, tanpa mengubah apa pun (lihat [Model kepercayaan](#model-kepercayaan)). |
-| `--yes` | `-Yes` | Tidak bertanya sebelum setiap penghapusan oleh `--clean`. Juga mengizinkan penggantian isi `APOTHEM_HOME` yang menurut [Model kepercayaan](#model-kepercayaan) memerlukan `--yes`. Juga memasang prasyarat Python yang belum ada (`click`, `rich`) dengan pip tanpa bertanya, seperti yang dilakukan `APOTHEM_AUTO_INSTALL_DEPS=1`. |
-| `--allow-downgrade` | `-AllowDowngrade` | Memasang rilis yang lebih lama daripada yang ada di `APOTHEM_HOME`, yang bila tidak akan ditolak; `APOTHEM_ALLOW_DOWNGRADE=1` berlaku sama. Lihat [Pindah ke rilis yang lebih lama](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
-| `-h`, `--help` | tidak ada | Mencetak flag dan model kepercayaan, lalu keluar. |
+| `--dry-run` | `-DryRun` | Mengambil dan memeriksa rilis di folder sementara dan menampilkan apa yang akan berubah. Tidak mengubah apa pun. |
+| `--yes` | `-Yes` | Tidak bertanya apa pun: memasang `click` dan `rich` yang belum ada dengan pip, melewati pertanyaan `--clean`, dan mengizinkan pemasang [mengganti atau memindahkan ke samping](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home) apa yang ditemukannya di `~/.apothem`. |
+| `--clean`, `--fresh` | `-Clean`, `-Fresh` | Mencadangkan ke `~/.apothem/backups`, lalu **membuang empat folder di bawah**, [harness mana pun yang Anda pasang](/docs/cli-reference/install#blast-radius-preview); lalu memasang dari nol. Bertanya sebelum tiap pembuangan, dan mengembalikan profil Anda. |
+| `--allow-downgrade` | `-AllowDowngrade` | Memasang rilis yang [lebih lama daripada yang Anda punya](/docs/how-to/installer-environment-variables#moving-to-an-older-release), yang jika tidak akan ditolak. |
+| `-h`, `--help` | tidak ada | Mencetak flag dan model kepercayaan. |
+
+```text title="Folders that --clean removes"
+~/.claude
+~/.codex
+~/.agents
+~/.config/apothem
+```
+
+Sebuah checkout memuat skrip yang sama di `scripts/installer/`: `install`, `update`,
+dan `uninstall`, masing-masing sebagai `.sh`, `.ps1`, dan `.bat` (yang menerima ejaan flag
+versi `.sh`, dan hanya bekerja di samping `.ps1`-nya). Bila dijalankan lewat path-nya, skrip
+milik checkout memasang dari checkout itu, tanpa unduhan atau pemeriksaan
+rilis; begitu juga `APOTHEM_SOURCE=<folder>`. Perintah satu baris yang disalurkan lewat pipa tidak pernah memakai
+checkout, bahkan yang ada di folder saat ini.
+
+```bash title="From a checkout"
+sh scripts/installer/install.sh                          # POSIX
+pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
+```
 
 ### Model kepercayaan
 
-Bila `APOTHEM_REF` tidak disetel, pemasang me-resolve rilis
-`vMAJOR.MINOR.PATCH` tertinggi dan memasang *rilis itu* — tidak pernah branch
-`main` yang terus bergerak. Pemasang memeriksa rilis sebelum konfigurasi apa pun
-dimaterialisasikan, dan pemeriksaannya bergantung pada apakah `cosign` ada di
-`PATH` Anda:
+Pemasang memilih rilis `vMAJOR.MINOR.PATCH` tertinggi, tidak pernah branch `main` yang
+terus bergerak. Ia memeriksa rilis sebelum menulis konfigurasi apa pun atau
+mengubah `~/.apothem`, dan memasang commit persis yang diperiksanya. `APOTHEM_VERIFY`
+memilih pemeriksaannya:
 
-- **Dengan cosign**, dua pemeriksaan harus sama-sama lolos. Pertama, tag rilis
-  harus membawa tanda tangan yang sah dari kunci pemelihara, diperiksa seperti
-  pada butir berikutnya, dan tag bertanda tangan itu harus tag yang dinamai
-  untuk rilis tersebut: tag bertanda tangan untuk rilis lain yang diarahkan
-  ulang ke nama ini ditolak. Lalu pemasang mengunduh arsip platform rilis,
-  file `SHA256SUMS`-nya, dan `SHA256SUMS.cosign.bundle`. cosign harus
-  memastikan bahwa workflow rilis Apothem menandatangani `SHA256SUMS` untuk tag
-  persis itu dan, melalui pemeriksaan `--certificate-github-workflow-sha`-nya,
-  bahwa sertifikat yang diverifikasinya diterbitkan untuk sebuah run pada
-  commit yang ditunjuk tag bertanda tangan itu. Pemasang tidak membaca
-  sertifikat itu sendiri. SHA-256 arsip kemudian harus cocok dengan digest
-  yang tercantum. Workflow itu berjalan untuk tag apa pun yang di-push,
-  sehingga tanda tangannya saja tidak cukup; tanda tangan tag menunjukkan bahwa
-  pemelihara merilis commit tersebut.
-- **Tanpa cosign**, atau bila `APOTHEM_HOME` sudah berisi klon git, pemasang
-  mengkloning atau memperbarui repositori dan memeriksa tag saja dengan
-  `git verify-tag`. Tanda tangan harus sah *dan* dibuat oleh kunci pemelihara
-  yang dipublikasikan di [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md), dan tag bertanda tangan itu harus tag yang dinamai untuk
-  rilis tersebut. Tag yang ditandatangani kunci lain mana pun ditolak,
-  bahkan bila keyring Anda memercayai kunci itu. Tag git bertanda tangan
-  menyebut commit-nya dengan ID SHA-1; dengan cosign, pemasang juga memeriksa
-  SHA-256 arsip. Klon yang sudah ada di-fetch dan tag barunya diperiksa
-  *sebelum* klon itu di-checkout. Pemeriksaan yang gagal membiarkan klon
-  seperti semula, dan klon dengan perubahan pada file yang dilacak
-  menghentikan pembaruan dengan pesan untuk meng-commit atau men-stash
-  perubahan itu, alih-alih menghilangkannya. Dengan ref non-rilis seperti
-  `main`, klon yang sudah ada mengikuti salinan branch itu milik origin.
-
-Pemasang mengabaikan variabel lingkungan git yang mengalihkan git
-(`GIT_DIR`, `GIT_WORK_TREE` dan sejenisnya) serta yang mengarahkan git ke file
-konfigurasi lain (`GIT_CONFIG`, `GIT_CONFIG_GLOBAL` dan `GIT_CONFIG_SYSTEM`) atau
-membuatnya membaca atribut dari pohon lain (`GIT_ATTR_SOURCE`; `attr.tree` di
-konfigurasi Anda sendiri dikosongkan pada setiap perintah git yang dijalankan
-pada klon), dan berhenti bila `APOTHEM_REPO` diawali `-`. `GIT_CONFIG_NOSYSTEM`
-tetap seperti yang Anda setel; variabel itu hanya menghentikan git membaca
-konfigurasi sistem. git tetap membaca konfigurasi global Anda sendiri dan,
-kecuali Anda menyetel `GIT_CONFIG_NOSYSTEM`, konfigurasi sistem dari tempat yang
-selalu dicarinya, dan `git`, `gpg` serta `cosign` adalah program yang ditemukan
-`PATH` Anda: pemasang memercayainya sebagaimana ditemukan. Selama seluruh
-jalannya, pemasang menyetel `GIT_NO_REPLACE_OBJECTS=1`, sehingga git tidak
-pernah menukar objek melalui replace ref, `GIT_NO_LAZY_FETCH=1`, sehingga git
-tidak pernah mengambil sendiri objek yang hilang dari remote,
-`GIT_ALLOW_PROTOCOL` ke transport file, git, http, https dan ssh, sehingga nilai
-di lingkungan Anda tidak dapat memperluas daftar itu, dan `GIT_ATTR_NOSYSTEM=1`;
-dengan `core.attributesFile` dikosongkan pada setiap perintah git yang
-dijalankan pada klon, git lalu tidak membaca file atribut apa pun di luar klon,
-sehingga makro yang didefinisikan di file Anda tidak dapat menyebut filter di
-sana. Skrip PowerShell mengembalikan keempatnya saat jalannya berakhir. Pemasang
-membaca tag rilis satu kali, mencatat commit yang disebutnya, memverifikasi tag,
-melakukan checkout commit itu berdasarkan ID, dan mewajibkan `HEAD` adalah
-commit itu, sehingga tag yang dipindahkan setelah pemeriksaan tidak mengubah
-apa pun. Di Windows PowerShell 5.1 dan 7, unduhan yang dialihkan ke alamat yang
-bukan https ditolak, seperti yang dilakukan `curl` pada pemasang POSIX.
-
-`APOTHEM_HOME` harus berupa folder yang hanya dapat ditulis oleh Anda, karena
-siapa pun yang dapat menulis ke folder itu dapat mengubah kode yang dijalankan
-perintah `apothem`. Di Windows, folder yang dibuat di akar sebuah drive, seperti
-`C:\apothem`, dapat diubah oleh setiap pengguna yang masuk ke komputer itu, di
-bawah izin default Windows. Default-nya, `~/.apothem`, berada di folder
-pengguna Anda sendiri. Setiap instalasi, pembaruan, dan dry run yang mengambil
-dari jaringan memperingatkan, tanpa berhenti, bila hal itu tidak terpenuhi,
-atau bila folder itu atau folder yang menampungnya dimiliki orang lain, dengan
-menyebut folder itu, siapa yang dapat menulis ke atau memilikinya, dan
-perbaikannya; instalasi dari checkout lokal, dan pembaruan dengan
-`APOTHEM_SOURCE` disetel, melewati pemeriksaan itu. Di Windows
-peringatan itu berasal dari
-`install.ps1` dan `update.ps1`: `install.sh` dan `update.sh` tidak memeriksa
-di bawah Git Bash, MSYS2, atau Cygwin (lihat
-[Pemecahan masalah](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)).
-
-Pemeriksaan yang gagal membatalkan instalasi sebelum konfigurasi apa pun ditulis
-dan sebelum pemasang mengganti `APOTHEM_HOME`. Tag
-bertanda tangan yang kunci publik pemeliharanya belum ada di keyring lokal
-justru membatalkan instalasi dengan panduan impor kunci: impor kunci seperti
-yang ditunjukkan di atas, periksa sidik jarinya terhadap nilai yang
-dipublikasikan di [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md), lalu jalankan ulang.
-
-Menjalankan ulang dengan cosign memperbarui instalasi arsip rilis sebelumnya.
-Sumber baru diperiksa dan dibongkar terlebih dahulu di folder di samping
-`~/.apothem`, lalu ditukar masuk. Semua yang ada di `~/.apothem` yang bukan
-bagian dari pohon sumber terbawa ke instalasi baru: backup rollback mesin
-(`backups/`), ledger instalasi (`state/`), rencana, memori, dan data lainnya.
-Bila sebuah langkah gagal atau Anda menghentikan jalannya dengan Ctrl+C atau
-sinyal terminasi, instalasi sebelumnya dikembalikan tanpa perubahan; bila itu
-pun gagal, pesannya menyebut di mana file sebelumnya berada. Kill paksa atau
-listrik padam selama penukaran tidak dapat ditangkap: hal itu dapat
-meninggalkan folder di samping `~/.apothem`, dan instalasi berikutnya yang
-mengambil dari jaringan melaporkannya (lihat di bawah). Aturan berikut berlaku
-saat pemasang mengganti `~/.apothem`:
-
-- Klon git tidak diganti oleh arsip rilis tanpa `--yes`. File yang tidak
-  dilacak klon pindah ke instalasi baru, dan pohon klon itu sendiri (riwayat
-  dan sumbernya) pindah ke folder baru,
-  `~/.apothem.before-apothem-<time>`, dengan namanya sendiri (`.apothem`);
-  pemasang menyebutkan lokasinya, dan Anda menghapusnya setelah tidak lagi
-  membutuhkannya. Bahkan dengan `--yes`, pemasang menolak selama klon itu
-  menyimpan pekerjaan lokal yang akan hilang: perubahan, stash, commit yang
-  belum di-push, atau file yang tidak dilacak di pohon sumbernya. Commit dan
-  push pekerjaan itu, atau pindahkan ke tempat lain, lalu jalankan ulang.
-  Pemeriksaan ini juga berjalan dengan `--dry-run`. File `.git` (worktree
-  tertaut) dihitung sebagai klon, begitu juga folder `.git`.
-- Klon git dari apa pun selain Apothem diperlakukan seperti folder apa pun yang
-  tidak berisi instalasi Apothem (lihat di bawah), tidak pernah diperbarui atau
-  diganti sebagai klon.
-- Klon yang sudah ada diperbarui di tempat hanya bila git dapat melihat setiap
-  perubahan di dalamnya dan tidak ada apa pun dalam penyiapannya sendiri yang
-  menjalankan kode selama pembaruan. Sebelum fetch, pemasang berhenti bila ada
-  file yang ditandai assume-unchanged atau skip-worktree, bila git tidak
-  menemukan work tree di `APOTHEM_HOME` (seperti bila konfigurasi klon
-  menyetel `core.bare` ke `true`), bila klon berisi submodule (tercatat di
-  index-nya, atau disimpan di `.git/modules`), bila `.git/info/attributes`
-  menyebut filter atau diff driver (`filter=` atau `diff=`), bila file itu atau
-  sebuah file konfigurasi bukan file biasa, atau bila klon meminjam objek dari
-  repositori lain (`objects/info/alternates`). Pemasang juga berhenti pada
-  setelan apa pun di `.git/config` atau `.git/config.worktree` milik klon itu
-  sendiri selain yang ditulis `git clone` dan `git init` di sana untuk klon
-  penuh, setelan branch (`remote` dan `pushremote` sebuah branch harus
-  `origin`), `user.name`, `user.email`, `maintenance.auto`,
-  `maintenance.strategy`, `pull.rebase` dan `pull.ff`, sehingga klon parsial
-  yang dibuat dengan `--filter` juga berhenti;
-  [Pemecahan masalah](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)
-  mencantumkannya. Pesannya menyebut setelan itu dan file tempatnya berada.
-  Pemeriksaan setelan, atribut, dan objek berjalan sebelum perintah git apa pun
-  yang membaca index atau objek klon, dan juga, bersama pemeriksaan submodule,
-  saat `--yes` akan mengganti klon.
-  Sebelum perintah git apa pun yang menerapkan file `.gitattributes` milik work
-  tree, pemasang berhenti pada file yang tidak dilacak git, yang berbeda dari
-  salinan yang di-commit, atau yang salinan ter-commit-nya tidak dapat dibaca
-  git atau menyebut filter atau diff driver (salinan di work tree juga dibaca),
-  dan pada repositori git di dalam klon yang tidak dilacak git, yang file
-  `.gitattributes`-nya juga akan dibaca git. Folder data milik mesin sendiri,
-  seperti `backups`, tempat tidak ada rilis yang menulis, tidak dibaca untuk
-  hal-hal ini. Sebelum fetch, pemasang berhenti
-  pada file di bawah `src` (dieja dengan huruf besar atau kecil apa pun) yang
-  tidak dilacak git, karena mesin dapat memuatnya. Setelah checkout, pemasang
-  menghapus folder cache Python (`__pycache__`) di bawah `src` sebelum mesin
-  berjalan dari klon. Hook git milik klon
-  tidak pernah berjalan selama pembaruan, dan setiap perintah git pada klon
-  berjalan tanpa pager, tanpa pemeliharaan otomatis, dengan monitor sistem
-  file dimatikan, hanya transport file, git, http, https dan ssh yang
-  diizinkan (sehingga alamat di konfigurasi klon tidak dapat membuat git
-  menjalankan program pembantu seperti `ext::`) dan tanpa rekursi submodule;
-  `git diff` dan `git status` melewati submodule. Klon yang dimiliki pengguna
-  lain menghentikan jalannya dengan penjelasan (lihat
-  Pemecahan masalah).
-- Folder yang hanya berisi data milik mesin sendiri (`backups`, `state`, `plans`,
-  `memory`, `contexts`, `learning`, `providers`) diperbarui tanpa `--yes`,
-  dan data itu dipertahankan.
-- Folder yang tidak berisi instalasi Apothem tidak disentuh tanpa `--yes`.
-  Dengan `--yes`, pemasang memindahkan seluruh folder, tanpa perubahan, ke
-  folder baru, `~/.apothem.before-apothem-<time>` (namanya sendiri tetap
-  dipertahankan di dalamnya), menyebutkan lokasinya, lalu memasang dari awal.
-- Tautan simbolik di `APOTHEM_HOME` (di Windows, tautan simbolik atau
-  junction) ditolak, karena menggantinya akan mengganti tautan itu, bukan
-  folder yang ditujunya. Arahkan `APOTHEM_HOME` ke folder itu lalu jalankan
-  ulang. Pengecualiannya adalah klon git yang sudah ada, yang diperbarui di
-  tempat.
-- Di Linux dan macOS, file atau folder yang akan dibawa yang namanya memuat
-  spasi atau karakter khusus lain menghentikan instalasi. Pindahkan dulu keluar
-  dari `APOTHEM_HOME`.
-
-**Satu jalan pada satu waktu, dan jalan yang dihentikan.** Setiap jalannya
-skrip instalasi, pembaruan, dan penghapusan instalasi mengambil kunci di
-samping `APOTHEM_HOME`, `~/.apothem.lock` secara default, selama seluruh
-jalannya, dan melepaskannya saat jalannya berakhir karena berhasil, gagal,
-Ctrl+C, atau sinyal terminasi. Perintah `apothem` sendiri tidak mengambilnya.
-Jalan kedua berhenti dengan "Another Apothem install, update or uninstall is
-running". Di POSIX, kunci itu berupa folder yang menyimpan ID proses jalannya.
-Kunci yang ditinggalkan jalan yang di-kill dilaporkan beserta cara
-menghapusnya dan tidak pernah diambil alih, dan kunci yang dibuat di lingkungan
-lain (misalnya WSL dan Git Bash di satu komputer) dilaporkan sebagai kunci yang
-prosesnya tidak dapat diperiksa dari sana. Di Windows PowerShell, kunci itu
-berupa file yang ditutup dan dihapus Windows saat prosesnya berakhir. Bila
-`APOTHEM_HOME` berupa tautan, setiap skrip mengambil kunci di samping folder
-yang ditujunya. Dry run juga mengambil kunci, kecuali folder yang menampung
-`APOTHEM_HOME` belum ada. Jadi setiap jalan, termasuk pembaruan di tempat,
-penghapusan instalasi, dan dry run, membutuhkan akses tulis ke folder yang
-menampung `APOTHEM_HOME`; tanpanya, jalannya berhenti sebelum mengubah apa pun.
-
-Kill paksa atau listrik padam selama penukaran dapat meninggalkan instalasi
-sebelumnya atau entri lain dari `APOTHEM_HOME` di `.apothem-old.<name>.*`,
-`.apothem-extract.<name>.*` atau `.apothem-clone.<name>.*` di sampingnya, dengan
-`<name>` adalah bagian terakhir dari `APOTHEM_HOME`, atau di folder
-`APOTHEM_HOME.before-apothem-<time>`. Instalasi berikutnya yang mengambil dari
-jaringan untuk `APOTHEM_HOME` itu, termasuk dry run, berhenti sebelum mengubah
-apa pun, menyebut setiap folder dan entri yang dipindahkan ke dalamnya, dan
-menjelaskan cara memindahkannya kembali. Untuk folder yang dibuat pemasang
-versi sebelumnya, yang tidak menyebut home mana pemiliknya, barisnya mungkin
-hanya menyebut data mesin: periksa isinya. Pemasang tidak menghapus apa pun.
-Lihat
-[Pemecahan masalah](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home).
-
-`--dry-run` (`-DryRun` di Windows) mengambil dan memeriksa rilis di folder
-sementara dan membiarkan `~/.apothem` tidak berubah. Opsi ini melakukan
-pemeriksaan yang sama seperti jalan sungguhan, dengan satu pengecualian untuk
-klon yang sudah ada: opsi ini memeriksa penyiapan klon itu sendiri, seperti
-tercantum di atas, tetapi tidak melakukan fetch ke dalam klon, sehingga tidak
-memeriksanya untuk perubahan pada file yang dilacak, yang dilakukan pembaruan
-sungguhan setelah fetch-nya. Patok rilis tertentu dengan `APOTHEM_REF`:
-
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/install.sh)"
-```
-
-Ganti `vMAJOR.MINOR.PATCH` dengan tag dari
-[halaman rilis](https://github.com/ahmed-g-gad/apothem/releases). Tag rilis
-tertua adalah tag ringan (lightweight) tanpa tanda tangannya sendiri, sehingga
-pemeriksaan tag membatalkan instalasi pada tag itu meskipun commit-nya
-bertanda tangan; setiap tag rilis setelahnya beranotasi dan bertanda tangan.
-Bagian penandatanganan rilis di
-[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-mencantumkan setiap tag dan cara memverifikasinya.
-
-Penggantian eksplisit melonggarkan perilaku default. `APOTHEM_ALLOW_UNVERIFIED=1` menurunkan pemeriksaan tag yang gagal pada jalur klon menjadi peringatan lalu melanjutkan proses, untuk penggunaan air-gapped atau lokal, atau untuk memasang rilis yang terbit sebelum penandatanganan tag diterapkan. Variabel ini tidak pernah melonggarkan jalur cosign, jadi setel `APOTHEM_VERIFY=signature` bersamanya pada host yang memiliki cosign. Variabel ini juga tidak pernah melonggarkan pemeriksaan bahwa tag bertanda tangan adalah tag yang dinamai untuk rilis itu. Karena penggantian ini meloloskan tag yang tidak bertanda tangan, atau yang ditandatangani kunci lain, pemeriksaan itu hanya melindungi tag yang membawa tanda tangan kunci pemelihara. `APOTHEM_REF=main` melakukan checkout branch yang bergerak tanpa verifikasi hanya bersama `APOTHEM_ALLOW_UNVERIFIED=1`. Dengan `APOTHEM_REF=main` saja, pemasang mengambil `main` ke dalam folder staging (ke dalam klon yang sudah ada, bila `APOTHEM_HOME` adalah klon), lalu membatalkan proses sebelum melakukan checkout apa pun, mengganti `APOTHEM_HOME`, atau mematerialisasikan konfigurasi apa pun, karena branch bukan tag rilis yang bertanda tangan. Checkout lokal melalui `APOTHEM_SOURCE` tidak mengambil apa pun dan melewati verifikasi.
-
-Setel `APOTHEM_VERIFY` untuk memilih pemeriksaannya sendiri. Default-nya adalah `auto`:
-
-| Nilai | Apa yang diperiksa pemasang |
+| Nilai | Yang harus lulus |
 | --- | --- |
-| `auto` (default) | `release` bila `cosign` ada di `PATH` dan `APOTHEM_HOME` bukan klon git, selain itu `signature` |
-| `release` | Tanda tangan tag rilis dari kunci pemelihara dan bahwa tag bertanda tangan adalah tag yang dinamai untuk rilis itu, lalu pemeriksaan cosign bahwa workflow rilis menandatangani `SHA256SUMS` dalam sebuah run pada commit tag tersebut, lalu SHA-256 arsip. Berhenti bila cosign atau `gpg` tidak ada |
-| `signature` | Tanda tangan GPG tag rilis, yang harus berasal dari kunci pemelihara, dan bahwa tag bertanda tangan adalah tag yang dinamai untuk rilis itu |
-| `checksum` | SHA-256 arsip terhadap `SHA256SUMS` saja. Membutuhkan `APOTHEM_ALLOW_UNVERIFIED=1`, dan memperingatkan sebelum mengunduh. Mode checksum tidak memverifikasi rilis. SHA256SUMS berasal dari rilis yang sama dengan arsipnya, sehingga kecocokan hanya menunjukkan bahwa unduhan tidak rusak; siapa pun yang dapat mengubah file rilis dapat mengubah keduanya. Gunakan hanya pada host yang tidak memiliki cosign maupun `gpg`, dan hanya bila Anda menerima hal itu |
+| `signature` | Tag rilis ditandatangani kunci pemelihara di [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md), dan merupakan tag yang ditandatangani untuk rilis itu. Tag yang ditandatangani kunci lain ditolak, bahkan yang dipercayai keyring Anda. |
+| `release` | Pemeriksaan `signature`; lalu [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) memastikan bahwa workflow rilis Apothem menandatangani `SHA256SUMS` dalam eksekusi pada commit yang diberi tag; lalu SHA-256 arsip cocok. Memerlukan `gpg` dan `cosign`. |
+| `auto` (bawaan) | `release` bila `cosign` ada di `PATH` Anda dan `~/.apothem` bukan klon git, selain itu `signature`. |
+| `checksum` | Hanya bahwa arsip cocok dengan `SHA256SUMS` yang diterbitkan di sampingnya. **Ini tidak memverifikasi rilis**: siapa pun yang bisa mengubah berkas rilis bisa mengubah keduanya. Untuk mesin tanpa `gpg` maupun `cosign`, dan memerlukan `APOTHEM_ALLOW_UNVERIFIED=1`. |
 
-Installer dan skrip pembaruan tidak pernah memindahkan `APOTHEM_HOME` ke rilis
-yang lebih lama daripada yang dimuatnya, kecuali Anda memintanya; lihat [Pindah
-ke rilis yang lebih
-lama](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+`APOTHEM_ALLOW_UNVERIFIED=1` mengubah tanda tangan tag yang gagal menjadi peringatan. Anda
+memerlukannya untuk `APOTHEM_REF=main`, dan untuk tag rilis paling lama, yang tidak punya
+tanda tangan sendiri. Ia tidak pernah melonggarkan mode `release`, jadi tambahkan
+`APOTHEM_VERIFY=signature` jika Anda punya cosign, dan ia tidak pernah menerima tag yang
+ditandatangani pemelihara untuk rilis lain.
 
-Setiap mode arsip membatalkan instalasi bila digest tidak cocok sebelum
-mengekstrak apa pun. Rilis awal menamai bundle-nya `SHA256SUMS.sig`, dan
-pemasang membaca nama itu bila `SHA256SUMS.cosign.bundle` tidak ada.
+Pemasang memercayai `git`, `gpg`, dan `cosign` di `PATH` Anda serta konfigurasi
+git Anda sendiri. Ia mengabaikan variabel lingkungan yang mengalihkan git atau mengarahkannya ke
+berkas konfigurasi lain (`GIT_CONFIG`, `GIT_CONFIG_GLOBAL`, dan `GIT_CONFIG_SYSTEM`),
+dan menolak unduhan yang dialihkan keluar dari https.
 
-Mesin kemudian berjalan langsung dari pohon yang ditempatkan. Setiap
-dependensi pihak ketiga kecuali `click` dan `rich` di-vendor di dalam pohon
-sumber, dan entry point sendiri yang menaruh direktori vendor tersebut di
-`sys.path`. Pemasang mencetak path lengkap shim `apothem` yang ditulisnya. Bila
-tidak menulis shim, pemasang mencetak perintah yang menjalankan mesin dengan
-folder saat ini dijauhkan dari `sys.path`; salin perintah itu dari banner.
+**Berkas Anda di `~/.apothem`.** Rilis baru menggantikan yang lama di sana dan mempertahankan
+cadangan, catatan instalasi, rencana, dan memori Anda; jika sebuah langkah gagal, rilis lama
+dikembalikan. Pemasang berhenti, tanpa mengubah apa pun, bila folder berisi
+sesuatu yang tidak seharusnya diganti, seperti klon dengan perubahan Anda sendiri.
+[Apa yang terjadi pada folder](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home)
+mencantumkan tiap kasus dan kapan `--yes` diperlukan.
 
-Kedua skrip membaca variabel lingkungan konfigurasi yang sama
-(`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
-`APOTHEM_ALLOW_DOWNGRADE`,
-`APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
-`APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); lihat
-[Variabel lingkungan pemasang](/docs/how-to/installer-environment-variables)
-untuk tabel lengkapnya dan
-[Runtime mandiri](/docs/architecture/self-contained-runtime) untuk cara kerja
-model pemanggilan `python -m`.
+Simpan folder itu di tempat yang hanya bisa Anda tulisi, karena siapa pun yang bisa menulis di sana dapat
+mengubah kode yang dijalankan `apothem`
+([alasannya, dan cara memperbaiki peringatan](/docs/how-to/installer-environment-variables#keep-apothem_home-private)).
+Hanya satu skrip instalasi, pembaruan, atau pencopotan yang berjalan pada satu waktu; lihat
+[kunci (lock)](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock).
 
-**Perintah `apothem`.** Setelah instalasi berhasil, pemasang menulis shim
-`apothem` yang meneruskan ke mesin yang disertakan — di POSIX ke dalam
-`$HOME/.local/bin`, di Windows ke dalam `%LOCALAPPDATA%\Microsoft\WindowsApps`
-(direktori pengguna yang sudah ada pada `PATH` default Windows). Pemasang tidak
-pernah menyunting `PATH` Anda. Setelah direktori tersebut ada di `PATH`, Anda
-menjalankan `apothem <command>` secara langsung, tanpa `PYTHONPATH` manual.
+## 4. Ekstensi VS Code
 
-**Verifikasi:**
+Satu ekstensi mencakup editor keluarga VS Code. Pasang **Apothem for VS
+Code** dari tampilan Extensions atau
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode),
+atau jalankan:
 
-```bash title="Verify"
-apothem verify --harness claude-code
-
-# or, before the shim is on PATH, by the shim's full path:
-~/.local/bin/apothem verify --harness claude-code
+```bash
+code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-## 4. Ekstensi keluarga VS Code
+Untuk memasang dari berkas, unduh `apothem.vsix` bertanda tangan dari
+[GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) terbaru dan jalankan
+`code --install-extension apothem.vsix`, atau pakai perintah *Install from
+VSIX…* di editor. Jika Anda punya ekstensi lama `ahmed-g-gad.apothem`, copot,
+agar keduanya tidak mendaftarkan perintah yang sama.
 
-**Prasyarat:** VS Code, Node.js 18+, dan Python sistem 3.10+ pada `PATH`.
+Lalu buka command palette dan jalankan **Apothem: Install in this workspace**.
+**Verify**, **Update**, **Uninstall**, dan **Doctor** juga ada di sana. Semua kecuali
+Doctor menanyakan harness mana yang akan ditindak, milik editor Anda sendiri lebih dulu. Ekstensi berjalan
+hanya di ruang kerja yang Anda percayai, dan memanggil rilis Apothem yang disertakan bersamanya
+melalui npx. Pengaturan pengguna `apothem.runner` mengubah perintah itu, misalnya
+untuk menjalankan checkout; ruang kerja tidak bisa mengubahnya.
 
-Ekstensi **Apothem for VS Code** tersedia di
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)
-sebagai `ahmed-g-gad.apothem-vscode`: pasang dari tampilan Extensions atau dengan
-`code --install-extension ahmed-g-gad.apothem-vscode`. Ekstensi ini juga dapat dipasang dari paket
-`apothem.vsix`: `code --install-extension apothem.vsix`, atau perintah *Install from VSIX…*
-milik editor. Alur kerja rilis menandatangani paket tersebut dan
-melampirkannya ke setiap GitHub Release. Rilis yang dipublikasikan sebelum alur
-kerja mengemas ekstensi tidak menyertakan `.vsix`; jika rilis terbaru tidak
-memilikinya, bangun paket dari checkout dengan rilis vsce yang dikunci di
-`tools/vsce/` (rilis vsce itu memerlukan Node.js 22 atau lebih baru):
-jalankan `npm ci --prefix tools/vsce --ignore-scripts`, lalu
-`cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix`.
-Salinan yang dipasang dari `apothem.vsix` versi sebelumnya membawa pengenal
-`ahmed-g-gad.apothem`; hapus salinan tersebut (`code --uninstall-extension ahmed-g-gad.apothem`)
-agar kedua salinan tidak sama-sama mendaftarkan perintah yang sama. Satu ekstensi
-mencakup editor-editor dalam keluarga VS Code. Perintah paletnya (`Apothem: Install in this workspace`, `Verify`,
-`Update`, `Uninstall`, `Doctor`) menjalankan mesin yang sama melalui runner
-yang dikonfigurasi (`npx @ahmed-g-gad/apothem@<extension version>` secara
-default, sehingga ekstensi menjalankan versi mesin yang dikirim bersamanya;
-arahkan pengaturan pengguna `apothem.runner` ke checkout lokal untuk
-menjalankan dari sumber). Install, Verify, Update, dan Uninstall menanyakan
-harness mana yang akan ditangani, dengan menawarkan harness milik editor itu
-sendiri terlebih dahulu; `all` adalah salah satu pilihan, tidak pernah menjadi
-default. Pengaturan `apothem.runner` berlingkup komputer (machine-scoped),
-sehingga workspace tidak dapat mengubahnya, dan ekstensi hanya berjalan di
-workspace tepercaya.
+**Periksa:** jalankan **Apothem: Verify**, atau baris untuk editor Anda di terminal
+dalam folder ruang kerja:
 
-**Verifikasi:** jalankan perintah **Apothem: Verify** dari palet perintah
-editor, atau dari terminal di folder workspace. Di editor lain, tulis
-nama harness editor itu, yang tercantum di halaman adapternya, setelah `--harness`:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
+```bash
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .  # VS Code
+npx @ahmed-g-gad/apothem verify --harness grok-build --project .      # Grok Build
+npx @ahmed-g-gad/apothem verify --harness windsurf --project .        # Windsurf
 ```
 
-## 5. Bootstrap baris perintah (host ekstensi)
+## 5–7. Ekstensi untuk alat lain [#tool-extensions]
 
-**Prasyarat:** alat baris perintah host-nya, Node.js 18+, dan Python sistem
-3.10+ pada `PATH`.
+Ini menambahkan titik masuk kecil ke alat Anda: berkas konteks, perintah, atau
+skill yang memanggil Apothem. Baris `apothem install` menulis konfigurasi
+lengkap, jadi jalankan keduanya.
 
-> **Lawas:** alat host ini menerima perbaikan dari Apothem, bukan fitur baru. Vendornya memindahkan akun gratis dan langganan perorangan ke alat penerus pada 2026-06-18. Jika Anda baru mengenal Apothem, pasang [adapter Antigravity](/docs/harnesses/antigravity) sebagai gantinya; [halaman adapter ini](/docs/harnesses/gemini-cli) mencantumkan akun yang tetap memakai alat lama.
-
-Pasang Apothem sebagai ekstensi langsung dari repositori — perintahnya memuat
-slug host dan harness yang persis:
-
-```bash title="Install the extension"
+```bash title="5. Gemini CLI"
 gemini extensions install https://github.com/ahmed-g-gad/apothem
-```
-
-Ekstensi ini adalah **bootstrap**, bukan instalasi penuh dengan sendirinya:
-ekstensi ini memuat berkas konteks Apothem dan menambahkan perintah `/apothem`
-yang memanggil mesin melalui shell (`npx @ahmed-g-gad/apothem`).
-Materialisasikan harness lengkap dengan menjalankan instalasi melaluinya:
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness gemini-cli --project .
-```
-
-**Verifikasi:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness gemini-cli --project .
 ```
 
-## 6. Bootstrap baris perintah (host `qwen-code`)
+Metode 5 bersifat **legasi**: adapternya mendapat perbaikan, bukan fitur baru, karena
+vendor alat itu memindahkan akun gratis dan langganan individu ke penerusnya pada
+2026-06-18. Jika Anda baru, pasang [Antigravity](/docs/harnesses/antigravity)
+sebagai gantinya; [halaman adapternya](/docs/harnesses/gemini-cli) mencantumkan akun yang
+tetap memakai alat lama.
 
-**Prasyarat:** alat baris perintah host-nya, Node.js 18+, dan Python sistem
-3.10+ pada `PATH`.
-
-Pasang Apothem sebagai ekstensi `--harness qwen-code` langsung dari
-repositori:
-
-```bash title="Install the extension"
+```bash title="6. Qwen Code"
 qwen extensions install ahmed-g-gad/apothem
-```
-
-Seperti ekstensi kanal 5, ini adalah **bootstrap**: ekstensi ini memuat berkas
-konteks Apothem dan memanggil mesin melalui shell. Materialisasikan harness
-lengkap dengan menjalankan instalasi melaluinya:
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness qwen-code
-```
-
-**Verifikasi:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness qwen-code
 ```
 
-## 7. Bootstrap baris perintah (host plugin)
+Saat Qwen Code bertanya plugin mana yang akan dipasang, pilih `apothem`. Dalam skrip, pakai
+`qwen extensions install ahmed-g-gad/apothem:apothem --consent`, yang tidak bertanya
+apa pun.
 
-**Prasyarat:** alat baris perintah host-nya, Node.js 18+, dan Python sistem
-3.10+ pada `PATH`.
-
-Tambahkan repositori sebagai marketplace plugin, lalu pasang plugin-nya —
-perintahnya memuat slug host dan harness yang persis:
-
-```bash title="Install the plugin"
+```bash title="7. Codex"
 codex plugin marketplace add ahmed-g-gad/apothem --sparse .agents/plugins --sparse plugins/apothem
 codex plugin add apothem@apothem
-```
-
-Kedua path `--sparse` hanya mengambil daftar marketplace dan plugin, bukan
-seluruh repositori; clone penuh dapat melampaui batas clone 30 detik milik host
-pada disk yang lambat, seperti drive Windows di bawah WSL.
-
-Seperti ekstensi kanal 5 dan kanal 6, ini adalah **bootstrap** yang memanggil
-mesin melalui shell. Plugin ini membundel satu skill entri; manifesnya adalah
-`plugin.json` di root, dan
-[halaman harness host plugin](/docs/harnesses/codex#codex-plugin) menjelaskan
-tata letaknya serta apa yang diserahkan plugin kepada mesin. Materialisasikan
-harness lengkap dengan menjalankan instalasi melaluinya:
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness codex
-```
-
-**Verifikasi:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness codex
 ```
 
-## 8. Mesin langsung (`python -m apothem`)
+Path `--sparse` hanya mengambil plugin: klon penuh bisa melewati batas
+30 detik milik alat di disk lambat, seperti drive Windows di bawah WSL. Lihat
+[tata letak plugin](/docs/harnesses/codex#codex-plugin).
 
-**Prasyarat:** Python sistem 3.10+ dengan paket `click` dan `rich` yang dapat
-diimpor, ditambah checkout repositori. Node.js tidak diperlukan.
+## 8. Dari checkout
 
-Jalankan mesin langsung dari klon. Entry point menaruh dependensi yang
-di-vendor (`src/apothem/_vendor`) di `sys.path`, sehingga dengan `click` dan
-`rich` yang dapat diimpor, `PYTHONPATH=src` adalah seluruh penyiapannya:
-
-```bash title="Direct engine"
+```bash
 git clone https://github.com/ahmed-g-gad/apothem
 cd apothem
 PYTHONPATH=src python -m apothem install --harness claude-code
-```
-
-`python -m` menaruh folder saat ini di urutan pertama jalur pencarian modul
-Python, sehingga file di sana seperti `click.py`, atau folder bernama `apothem`,
-akan berjalan menggantikan modul yang sebenarnya. Jalankan perintah ini dari
-akar checkout, atau dari folder lain yang Anda percayai. Perintah `apothem` yang
-terpasang tidak membaca folder saat ini.
-
-Seperti pada shim npm, `install` pertama pada komputer tanpa profil membuat
-profil awal di `~/.config/apothem/profile.yaml` lalu melanjutkan.
-
-**Verifikasi:**
-
-```bash title="Verify"
 PYTHONPATH=src python -m apothem verify --harness claude-code
 ```
 
-## Verifikasi instalasi apa pun
+Di PowerShell, jalankan `$env:PYTHONPATH = 'src'` lebih dulu dan hilangkan awalannya. Jalankan
+perintah ini dari checkout, atau dari folder lain yang Anda percayai: `python -m` memuat
+modul dari folder saat ini lebih dulu, sehingga `click.py` di sana akan berjalan menggantikan
+yang asli. Perintah `apothem` yang terpasang tidak begitu. Seperti pada npx, instalasi
+pertama membuat profil bila Anda belum punya.
 
-Setiap kanal di atas menyebutkan perintah verifikasinya sendiri. Dua bentuk
-umumnya adalah:
+## Periksa instalasi apa pun
 
-```bash title="Installer path"
-apothem verify --harness claude-code
-```
+| Untuk memeriksa | Jalankan |
+|---|---|
+| Satu harness | `apothem verify --harness NAME`, dengan `--project PATH` untuk alat yang dikonfigurasi per proyek |
+| Setiap harness terpasang, dan bahwa hook-nya bisa dimulai | `apothem doctor` |
+| Plugin Claude Code | `/plugin` di dalam Claude Code |
 
-```bash title="npx path"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+`verify` dan `doctor` keluar dengan `0` bila semuanya baik. Taruh `npx @ahmed-g-gad/apothem`
+menggantikan `apothem` jika Anda tidak punya perintah `apothem`, atau
+`PYTHONPATH=src python -m apothem` di checkout.
 
-Ganti nama harness dengan adapter mana pun yang Anda pasang; lihat
-[daftar harness](/docs/harnesses) untuk semua nama yang didukung. Untuk
-memeriksa setiap adapter yang terpasang sekaligus (verifikasinya dan perintah
-hook-nya), jalankan `doctor` sebagai pengganti `verify --harness NAME`, dalam
-bentuk mana pun yang Anda gunakan di atas: `apothem doctor` (atau path lengkap
-shim, atau perintah yang dicetak pemasang, bila foldernya tidak ada di `PATH`), atau
-`npx @ahmed-g-gad/apothem doctor`. Untuk jalur plugin, jalankan
-`/plugin` di dalam Claude Code dan konfirmasikan bahwa **apothem** tercantum
-sebagai terpasang.
+## Jika gagal
+
+Cari kata-kata dari pesannya di [Pemecahan masalah](/docs/install/troubleshooting).
+Penyebab yang biasa:
+
+| Pesan atau gejala | Perbaikan |
+|---|---|
+| Tidak ditemukan Python 3.10 atau yang lebih baru | [Pasang Python](/docs/install/troubleshooting#no-python-310-found) |
+| `click` atau `rich` belum ada | [Pasang keduanya](/docs/install/troubleshooting#missing-runtime-dependencies-click-rich) |
+| Kunci pemelihara tidak ada di keyring | [Impor kuncinya](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring) |
+| Shell tidak menemukan `apothem` | [Tambahkan foldernya ke `PATH`](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer) |
+| `harness.tool_absent` | Pasang alatnya, atau tambahkan [`--include-absent`](/docs/cli-reference/install#tool-detection) |
 
 ## Prasyarat sekilas
 
-- **Python 3.10 atau lebih baru** — jalur yang menemukannya melakukannya
-  berdasarkan nama, dan namanya berbeda per jalur. Shim npm mencoba `python3`,
-  `python`, lalu `py -3`. Pemasang mencoba `python3`, `python`, dan nama
-  berversi `python3.14` turun hingga `python3.10`.
-- **`click` dan `rich` dapat diimpor** di bawah interpreter itu — dua
-  dependensi yang berhadapan dengan terminal yang tidak di-vendor oleh mesin.
-  Pemasang memeriksa keduanya, menyebutkan apa pun yang hilang, dan menawarkan
-  untuk memasangnya untuk Anda — dengan konfirmasi Anda, atau secara otomatis
-  dengan `--yes` (`-Yes` di PowerShell) atau `APOTHEM_AUTO_INSTALL_DEPS=1`. Di
-  setiap kanal lainnya, paket yang hilang menghentikan mesin dengan galat
-  (kode keluar 1) yang menyebutkan perintah persis untuk interpreter yang
-  ditemukannya, dengan batasan versi yang diuji oleh Apothem
-  (`<interpreter> -m pip install "click==…" "rich>=…"`); dengan `--json`, galat
-  yang sama tiba sebagai amplop JSON dengan kode `runtime.dependency_missing`.
-- **Node.js 18 atau lebih baru** — hanya jalur yang menjalankan `npx`: shim npm
-  (2), ekstensi keluarga VS Code (4), dan bootstrap baris perintah (5–7).
-- **Runtime yang telah mencapai akhir masa pakai.** Python 3.10 mencapai akhir
-  masa pakai di upstream pada 2026-10-01, dan Node.js 18 dan 20 pada 2025-04-30
-  dan 2026-04-30. Apothem masih mendukung ketiganya sebagai batas bawah yang
-  dideklarasikannya dan menguji masing-masing di CI, tetapi ketiganya tidak
-  lagi menerima perbaikan keamanan dari upstream, jadi utamakan Python 3.11
-  atau lebih baru dan Node.js 22 atau lebih baru.
-  [Kebijakan batas bawah runtime](/docs/governance/release-engineering-policy#runtime-floors)
-  menjelaskan cara batas bawah dinaikkan.
-- **Git dan GnuPG** — hanya jalur pemasang, dan hanya untuk bentuk jaringan
-  (skrip memakai keduanya untuk menemukan rilis terbaru dan memeriksa tag
-  bertanda tangannya, dan, tanpa cosign, mengkloning sumber; checkout lokal
-  tidak memerlukan keduanya).
-- **Claude Code** — hanya jalur plugin. **VS Code** dan alat host milik setiap
-  bootstrap baris perintah hanya dibutuhkan untuk kanalnya masing-masing (4–7).
+| Anda memerlukan | Untuk | Catatan |
+|---|---|---|
+| Python 3.10+ | Setiap metode | 3.11 atau yang lebih baru lebih disarankan |
+| Paket `click` dan `rich`, di Python itu | Metode 2–8 | Pemasang menawarkan untuk menambahkannya. Metode lain berhenti dengan kode keluar `1` dan perintah `pip` yang persis (`runtime.dependency_missing` dengan `--json`). Apothem membawa paket lainnya. |
+| Node.js 18+ | Metode 2 dan 4–7 | 22 atau yang lebih baru lebih disarankan |
+| `git` dan `gpg` | Metode 3 | Git for Windows punya keduanya. Pemasang yang dijalankan dari checkout tidak memerlukan keduanya; metode 8 memerlukan `git` untuk mengklon. |
+| `cosign` | Metode 3, opsional | Menambahkan pemeriksaan arsip rilis. Pakai [versi minimum](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version) atau yang lebih baru: versi lebih lama bisa menerima bundel tanda tangan palsu, dan pemasang tidak memeriksa versinya. |
 
-## Panduan berikutnya
+Python 3.10 serta Node.js 18 dan 20 diuji dan didukung, tetapi tidak lagi mendapat
+perbaikan keamanan dari pembuatnya; lihat
+[kebijakan batas minimum runtime](/docs/governance/release-engineering-policy#runtime-floors).
 
-| Tujuan | Panduan |
-|------|-------|
-| Penyiapan tersingkat | [Mulai cepat](/docs/install/quickstart) |
-| Menambahkan harness | [Penyiapan harness](/docs/install/harness-setup) |
-| Memperbarui | [Pemutakhiran](/docs/install/updating) |
-| Mencopot | [Pencopotan](/docs/install/uninstalling) |
-| Ada yang gagal | [Pemecahan masalah](/docs/install/troubleshooting) |
+## Selanjutnya
+
+- [Mulai cepat](/docs/install/quickstart): dari nol sampai penyiapan yang sudah diperiksa.
+- [Penyiapan harness](/docs/install/harness-setup): menambahkan alat lain.
+- [Memperbarui](/docs/install/updating) dan
+  [mencopot](/docs/install/uninstalling).

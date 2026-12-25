@@ -1,14 +1,14 @@
 ---
 title: "verify"
-description: "مرجع واجهة سطر الأوامر لأمر apothem verify."
+description: "مرجع سطر الأوامر للأمر apothem verify."
 machineTranslated: true
-sourceHash: "59061a40efe2af6f"
+sourceHash: "c34e2dd71b18f9c8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يتحقّق من تثبيت محوّل إطار عمل.
+يتحقّق من أن ما ثبّته Apothem لمساعد برمجي موجود وصالح. يخرج بالرمز 0
+فقط حين ينجح كل مساعد برمجي مختار.
 
-## الموجز
+## صيغة الأمر
 
 ```
 apothem verify --harness NAME|all [--profile PATH] [--project PATH]
@@ -16,114 +16,87 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
                 [--format plain|json] [--json] [--no-color]
 ```
 
-يستدعي تنفيذ <bdi>`verify()`</bdi> لكل محوّل مختار. ولا يخرج بالرمز 0 إلا عندما تُبلغ
-كل المحوّلات المختارة أن أهدافها المُدارة موجودة وصالحة. دون <bdi>`--profile`</bdi>
-يكون الفحص **بنيويًا** — يجب أن يكون كل هدف مُدار موجودًا وصالحًا. ومع
-<bdi>`--profile`</bdi> يشترط الفحص إضافةً إلى ذلك **الأمانة للملف التعريفي**، فيُخفق
-التحقّق من تثبيتٍ موجود لكنه منحرف، مجيبًا عن السؤال «هل هذا الملف التعريفي بعينه
-مثبّت بأمانة؟» لا عن مجرّد «هل هو موجود؟». ولا تُحتسَب نهايات
-الأسطر، فالملف المحفوظ بنهايات <bdi>CRLF</bdi> أو <bdi>CR</bdi> يجتاز أيضًا.
-وفي الحالتين، يُخفق التحقّق من ملف يحتفظ فيه <bdi>Apothem</bdi> بكتلة مُدارة ما دام
-يحمل علامة <bdi>BEGIN</bdi> لا تبدأ أي كتلة كاملة، مثل علامة فُقدت علامة <bdi>END</bdi>
-الخاصة بها (انظر
-[استكشاف الأخطاء وإصلاحها](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker))،
-أو كتلتين كاملتين أو أكثر بين علامات <bdi>Apothem</bdi> (انظر
-[ملف يحمل كتلتين بين علامات <bdi>Apothem</bdi>](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers))،
-أو لا كتلة كاملة بل أزواج علامات لا يستطيع <bdi>Apothem</bdi> تمييزها من نصّك، مثل
-وجود كتلته داخل كتلة شيفرة من كتلك (انظر
-[يتعذّر على <bdi>Apothem</bdi> تمييز كتلته من نصّك](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-ويُبقي التحديث مثل هذه العلامة، أو يترك مثل هذا الملف كما هو، ولذا فإن تشغيل
-<bdi>`apothem update`</bdi> لا يُزيل الإخفاق.
-والملفات المفحوصة هي تلك التي يكتب تثبيت إطار العمل كتلةً فيها،
-وتلك التي تسردها سجلّات تثبيته منذ آخر إلغاء تثبيت اكتمل، ومنها
-ملف القواعد في مساحة عمل <bdi>OpenClaw</bdi> لم يعد التثبيت يستخدمها. أما
-العلامة في ملف خاص بك، مثل ملف ملاحظات مشروع، فلا تُخفِق
-التحقّق. ومن دون سجلّ تثبيت، لا يُفحَص <bdi>`CLAUDE.md`</bdi> ولا مستند الملف التعريفي:
-إذ لا يُظهر أن التثبيت كتبهما إلا السجلّ. ويظلّ تحقّق <bdi>OpenClaw</bdi>
-يُخفق، دون تسمية الملف، حين يحمل ملف القواعد في مساحة عمل يجدها
-لا كتلة كاملة أو علامة <bdi>BEGIN</bdi> لا تبدأ أيًّا منها.
-ويسمّي الصف الفاشل كل ملف كهذا
-ويذكر ما يجب إصلاحه: سطر العلامة الشاردة، مع خطوات مرقّمة تغيّر
-ذلك السطر وكل سطر علامة <bdi>BEGIN</bdi> آخر عدا الذي يفتح كتلة <bdi>Apothem</bdi>،
-ومنها علامة <bdi>BEGIN</bdi> تقتبسها في الشيفرة، لكل ملف على حدة (وتقول الملاحظة أيضًا ألّا تعيد إضافة علامة
-<bdi>END</bdi> بدلًا من ذلك، لأن ذلك سيترك كتلتين لـ<bdi>Apothem</bdi> بعد أن يكون تثبيت أو
-تحديث قد كتب كتلة <bdi>Apothem</bdi> منفصلةً عنها)؛ أو كل كتلة كاملة، بأسطرها؛
-أو،
-لأزواج العلامات التي
-لا يستطيع <bdi>Apothem</bdi> تمييزها من نصّك، أسطر كل زوج، وكيف تُقرأ
-وكيف تُصلَح، مع كل علامة <bdi>BEGIN</bdi> لا تبدأ أي زوج علامات.
-وبالنسبة إلى ملف قواعد <bdi>OpenClaw</bdi>، الذي لا يكتب فيه التحديث إلا ما دام ضمن
-حدّ <bdi>OpenClaw</bdi> لكل ملف، تقول الملاحظة إن التحديث التالي يكتب كتلة
-<bdi>Apothem</bdi> إذا صار الملف حينها ضمن ذلك الحدّ، ويُحتسَب ضمنه نصّ
-<bdi>Apothem</bdi> القديم الذي تُبقيه (انظر
-[<bdi>Open-Claw</bdi>](/docs/harnesses/open-claw#rules-in-each-workspace)).
-وفي الوضع العادي يلي الصفَّ سطرُ <bdi>`Note:`</bdi>،
-ويُسقِط الصف حينها المسار المتوقّع، ويكتسب صف <bdi>JSON</bdi> كائن <bdi>`stray_begin`</bdi>
-يحمل <bdi>`files`</bdi> و<bdi>`message`</bdi>.
+## ما يفحصه
 
-بالنسبة إلى المحوّل الذي يكتب المهارات إلى دليلك المنزلي، يتحقّق <bdi>verify</bdi>
-أيضًا من أن كل مجلّد مهارة يتوقّعه موجود ومعه <bdi>`SKILL.md`</bdi>، أيًّا كان التثبيت
-الذي كتبه، لذا يجتاز التحقّق جهازٌ لم تُثبَّت عليه إلا أداة واحدة من الأدوات التي
-تتشارك مجلّدًا. ويُخفق حين يكون مجلّد مفقودًا، وحين يعود مجلّد يحمل اسم مهارة من
-<bdi>Apothem</bdi> إلى شيء لم يكتبه <bdi>Apothem</bdi>. ويذكر الصف الفاشل أيّهما:
-في الوضع العادي يليه سطر <bdi>`Note:`</bdi>، وفي صف <bdi>JSON</bdi> يسرد كائن
-<bdi>`user_level`</bdi> المسارات <bdi>`missing`</bdi> و<bdi>`unlisted`</bdi> و<bdi>`unproven`</bdi>
-ورسالة <bdi>`message`</bdi>. شغّل [<bdi>`install`</bdi>](/docs/cli-reference/install)
-لاستعادة مجلّد مفقود؛ وأعد تسمية المجلّد الغريب أو انقله، ثم شغّل
-[<bdi>`update`</bdi>](/docs/cli-reference/update). والمجلّد
-<bdi>`unproven`</bdi> هو مجلّد لا يستطيع <bdi>Apothem</bdi> إثبات أنه كتبه. فالتثبيتات التي
-سردته موجودة في مجلّدات زالت، أو لا تحمل ملفات <bdi>Apothem</bdi>، أو تتعذّر
-قراءتها، أو أنها لم تعد تسرده. وهو لا يحمل بالضبط الملفات التي
-سجّلتها (انظر [<bdi>`install`</bdi>](/docs/cli-reference/install)). فإمّا أنك أنشأته أو عدّلته،
-أو أن إصدارًا سابقًا كتبه دون تسجيل ملفاته. وتسمّي الملاحظة
-كلًّا منها وتعطي الطريقين اللذين يعرضهما تحذير التثبيت. للإبقاء عليه، اتركه
-في مكانه. ولاستخدام نسخة <bdi>Apothem</bdi>، انقله خارج مجلّد المهارات، ثم
-شغّل <bdi>`update`</bdi> لإطار العمل ذاك؛ وبالنسبة إلى إطار عمل ذي نطاق المشروع تذكر الملاحظة
-<bdi>`--project`</bdi>، مقتبسًا للصدفة كما يقتبسه <bdi>doctor</bdi>، أو بالكلمات. والمجلّد
-الذي يحمل أصلًا ما يكتبه هذا الإصدار لا يُسمّى أبدًا، لأن
-التثبيت يُبقيه. ولا يبحث <bdi>verify</bdi> عن المجلّدات غير المُثبَتة وغير المسرودة إلا لإطار
-عمل مُثبَّت، ولذا لا يسمّيها <bdi>`verify --harness all`</bdi> إلا تحت
-أُطُر العمل المُثبَّتة.
+- **الملفات.** كل ملف يديره Apothem للمساعد البرمجي موجود وصالح. وهذا
+  هو الفحص كله دون `--profile`.
+- **ملفك التعريفي.** مع `--profile`، يجب أيضًا أن يطابق المحتوى المثبَّت ذلك
+  الملف التعريفي، فيفشل التثبيت الموجود لكنه قديم. ولا تُحتسَب
+  نهايات الأسطر.
+- **كتلة Apothem.** الملف الذي تتشاركه مع Apothem، مثل `AGENTS.md` أو
+  `CLAUDE.md`، يجب أن يحوي الكتلة التي بين علامات Apothem. ومن دونها يفشل
+  الفحص، وتسمّي ملاحظة `Note:` الملف وأمر `apothem update` الذي يعيد كتابة
+  الكتلة ويُبقي نصّك. وإذا كان ذلك التحديث
+  [سيرفض الملف](/docs/cli-reference/install#a-file-apothem-may-not-write)، لأنه رابط
+  أو ليس نصًا بترميز UTF-8، تذكر الملاحظة أولًا ما يجب تغييره. ويُحتسَب `CLAUDE.md`
+  ومستند الملف التعريفي (`apothem/rules/00-apothem-profile.md`) ما دام لدى Apothem سجل
+  للتثبيت، ويُحتسَب ملف قواعد مساحة عمل <bdi>OpenClaw</bdi> ما دام ذلك السجل يذكره.
+- **سطور العلامات.** الملف الذي يحتفظ Apothem بكتلة فيه يفشل ما دام يحوي
+  [علامة BEGIN بلا علامة END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)،
+  أو [كتلتين بين علامات Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)،
+  أو
+  [علامات لا يستطيع Apothem تمييزها من نصك](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text).
+  وتذكر ملاحظة `Note:` الملف والأسطر وخطوات إصلاح مرقّمة. ولا يحلّ `apothem update`
+  هذه المشكلة. وتُحتسَب أيضًا الملفات التي لا يذكرها إلا سجل تثبيت سابق، لكن
+  لا يُحتسَب ملف خاص بك. ودون سجل تثبيت، لا يُفحَص `CLAUDE.md` ولا مستند الملف
+  التعريفي، ويفشل ملف قواعد مساحة عمل <bdi>OpenClaw</bdi> دون
+  أن يُسمّى (انظر
+  [Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)).
+- **المهارات في مجلدك الرئيسي.** للمساعد البرمجي الذي يكتبها هناك، يجب أن يحوي كل
+  مجلد مهارة يتوقّعه ملف `SKILL.md`، أيًّا كان التثبيت الذي كتبه.
 
-يمكن أن تلي الصفَّ، سواء تُحقِّق منه أم لا، ملاحظةٌ. فعندما يكون ما كتبه <bdi>Apothem</bdi>
-في مكانه لكن ملفًا من ملفاتك يمنع الأداة من تحميله، يسمّي سطر <bdi>`Note:`</bdi>
-ذلك الملف ويكتسب <bdi>`warnings`</bdi> في غلاف <bdi>JSON</bdi> مُدخلًا يحمل
-<bdi>`"operation": "instruction_override"`</bdi> (موصوفًا تحت
-[<bdi>`install`</bdi>](/docs/cli-reference/install)). ومن هذه الملفات
-<bdi>`AGENTS.override.md`</bdi> يحمل نصًّا إلى جانب <bdi>`AGENTS.md`</bdi> الذي
-[تحمّله أداة مدعومة](/docs/harnesses/codex#compatibility-notes) من مجلّدها
-المنزلي. ومنها أيضًا ملفات
-[تحمّلها <bdi>OpenCode 1</bdi>](/docs/harnesses/opencode#compatibility-notes) من مجلّد
-إعداداتها: ملف <bdi>`opencode.jsonc`</bdi> بقائمة <bdi>`instructions`</bdi> خاصة به، و
-ملف <bdi>`config.json`</bdi> أو <bdi>`opencode.json`</bdi> أو <bdi>`opencode.jsonc`</bdi> لا تستطيع <bdi>OpenCode 1</bdi>
-تحميله أصلًا. ولا تُخفِق الملاحظة الفحص. ولا تظهر ملاحظة حين لا تكون
-كتلة <bdi>Apothem</bdi> في ملف <bdi>`AGENTS.md`</bdi> ذاك، أو حين لا يسرد <bdi>`opencode.json`</bdi>
-أي مُدخل كتبه التثبيت؛ أما ملاحظة ملف <bdi>`opencode.json`</bdi> الذي لا تستطيع <bdi>OpenCode 1</bdi>
-تحميله فلا تحتاج إلا إلى أن يحمل مستند الملف التعريفي الذي يكتبه التثبيت
-كتلة <bdi>Apothem</bdi>.
+حين يفشل مجلد مهارة، تذكر ملاحظة `Note:` أي حالة هي:
 
-يحترم المسح بـ <bdi>`--harness all`</bdi> قائمة <bdi>`exclude_harnesses`</bdi> في
-الملف التعريفي — وهي الاستثناءات نفسها التي طبّقتها دفعة
-<bdi>`install`/`update`</bdi> — لذا لا يُبلغ التحقّق أبدًا عن إطار عمل مُستثنى عمدًا
-بوصفه مفقودًا. تأتي الاستثناءات من <bdi>`--profile`</bdi> عند تمريره، وإلا فمن الملف
-التعريفي الافتراضي؛ وإذا كان الملف الافتراضي غير قابل للقراءة أو غائبًا، يتراجع
-السلوك إلى السجلّ الكامل.
+| الحالة | ما تفعله |
+| --- | --- |
+| مفقود | شغِّل [`install`](/docs/cli-reference/install). |
+| لم يكتبه Apothem، ويحمل اسم مهارة من Apothem | أعد تسمية مجلدك أو انقله، ثم شغِّل [`update`](/docs/cli-reference/update). |
+| لا يستطيع Apothem إثبات أنه كتبه: أنشأتَه أو عدّلتَه، أو لم يسجّل إصدار سابق ملفاته | لتحتفظ به، اتركه مكانه؛ ويظل الفحص يفشل. ولاستعمال نسخة Apothem، انقله خارج مجلد المهارات، ثم شغِّل `update` لذلك المساعد البرمجي، مع `--project` للمساعد على مستوى المشروع. |
+
+`--harness all` يتخطّى `exclude_harnesses` في الملف التعريفي، كما يفعل `install`. وتأتي
+من `--profile`، وإلا فمن الملف التعريفي الافتراضي. وإذا كان هذا مفقودًا
+أو تعذّرت قراءته، يقول تحذير ذلك ويُفحَص كل مساعد برمجي.
+
+## ما يطبعه
+
+سطر واحد لكل مساعد برمجي. وحين يفشل مساعد برمجي، ينتهي السطر بأمر `apothem update`
+الذي يصلحه، أو يقول إنه غير مثبَّت، أو تليه ملاحظات بالخطوات:
+
+```text
+✓ codex is verified at /home/you/.codex/AGENTS.md
+✗ qwen-code is NOT verified (expected path: /home/you/.qwen/settings.json); to repair it, run: apothem update --harness qwen-code
+✗ opencode is NOT verified (expected path: /home/you/.config/opencode/opencode.json); it is not installed
+✗ gemini-cli is NOT verified
+  Note: /home/you/app/GEMINI.md holds no Apothem block; to write the block back and keep your own text, run: apothem update --harness gemini-cli --project "/home/you/app"
+```
+
+## ملاحظات لا تُفشل الفحص
+
+تذكر ملاحظة `Note:` (في JSON، مُدخَلة `warnings` فيها
+`"operation": "instruction_override"`) ملفًا لك يمنع الأداة
+من تحميل ما كتبه Apothem:
+
+- ملف `AGENTS.override.md` فيه نص بجانب `AGENTS.md` الذي
+  تحمّله [إحدى الأدوات المدعومة](/docs/harnesses/codex#compatibility-notes) من
+  مجلدها الرئيسي؛
+- ملف `opencode.jsonc` له قائمة `instructions` خاصة به، أو ملف تهيئة
+  لا يستطيع [OpenCode 1](/docs/harnesses/opencode#compatibility-notes) تحميله.
 
 ## الخيارات
 
 | الخيار | الوصف |
 |---|---|
-| <bdi>`--harness NAME`</bdi> | محوّل إطار العمل المراد التحقّق منه، أو <bdi>`all`</bdi> للمجموعة الشاملة للسجلّ كله (مطلوب). |
-| <bdi>`--profile PATH`</bdi> | ملف <bdi>YAML</bdi> للملف التعريفي المشترك الذي تُفحَص الأمانة له. ودونه يكون الفحص بنيويًا بحتًا. |
-| <bdi>`--project PATH`</bdi> | جذر المشروع لأُطُر العمل ذات نطاق المشروع. |
-| <bdi>`--quiet`</bdi>، <bdi>`-q`</bdi> | يُخمِد المخرجات المعلوماتية؛ لا تُصدَر إلا الأخطاء. |
-| <bdi>`--verbose`</bdi>، <bdi>`-v`</bdi> | مقبول للاتساق مع الأوامر الأخرى؛ لا يطبع هذا الأمر أي مخرجات إضافية. |
-| <bdi>`--format plain\|json`</bdi> | صيغة المخرجات (الافتراضي: <bdi>`plain`</bdi>). |
-| <bdi>`--json`</bdi> | اختصار لـ <bdi>`--format json`</bdi>. |
-| <bdi>`--no-color`</bdi> | يعطّل رموز ألوان <bdi>ANSI</bdi> في المخرجات. |
-| <bdi>`-h`</bdi>، <bdi>`--help`</bdi> | يعرض المساعدة ويخرج. |
+| `--harness NAME` | المساعد البرمجي المطلوب التحقّق منه، أو `all` (إلزامي). |
+| `--profile PATH` | الملف التعريفي الذي يُقارَن به المحتوى المثبَّت. |
+| `--project PATH` | مجلد المشروع. إلزامي حين تختار مساعدًا برمجيًا على مستوى المشروع، ومع `all` أيضًا، إلا إذا استثنى الملف التعريفي كلّ مساعد من هذا النوع. |
+| `--quiet`, `-q` | يطبع الأخطاء فقط. |
+| `--verbose`, `-v` | مقبول للاتساق؛ لا يطبع شيئًا إضافيًا. |
+| `--format plain\|json` | صيغة المخرجات (الافتراضي: `plain`). |
+| `--json` | اختصار الخيار `--format json`. |
+| `--no-color` | يعطّل رموز ألوان ANSI في المخرجات. |
+| `-h`, `--help` | يعرض المساعدة ويخرج. |
 
-## مخرجات <bdi>JSON</bdi>
+## مخرجات JSON
 
 ```json
 {
@@ -152,30 +125,34 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
 }
 ```
 
-عندما يكون أي إطار عمل مختار مفقودًا أو غير صالح، تكون قيمة <bdi>`status`</bdi> هي
-<bdi>`error`</bdi>، ويحمل صفّ النتيجة المُخفِق <bdi>`verified: false`</bdi>، وتخرج
-العملية بالرمز 1.
+حين يفشل مساعد برمجي، تكون `status` هي `"error"` وفي صفّه `"verified": false`.
+ويمكن أن يحمل الصف أيضًا:
+
+- `drift`، حين تمرّر `--profile` (انظر
+  [`status`](/docs/cli-reference/status))؛
+- `missing_block`، مع `files` التي يجب أن تحوي كتلة Apothem ولا تحويها،
+  و`message`؛
+- `stray_begin`، مع `files` التي تحتاج سطور علاماتها إلى إصلاح و`message`؛
+- `user_level`، مع مجلدات المهارات `missing` و`unlisted` (لم يكتبها Apothem)
+  و`unproven` و`message`.
 
 ## أمثلة
 
 ```bash
 apothem verify --harness claude-code
-apothem verify --harness claude-code --json
-apothem verify --harness all --project .
+apothem verify --harness claude-code --profile ~/.config/apothem/profile.yaml
+apothem verify --harness all --project . --json
 ```
 
 ## رموز الخروج
 
 | الرمز | المعنى |
 |---|---|
-| 0 | تُحقِّق من إطار العمل — كل الأهداف المُدارة موجودة وصالحة |
-| 1 | لم يُتحقَّق من إطار العمل — أهداف مُدارة مفقودة أو غير صالحة |
-| 64 | خطأ استخدام: خيار أو أمر غير معروف، أو قيمة خيار مفقودة أو غير صالحة. ومع <bdi>`--json`</bdi> يكون الخطأ غلاف <bdi>JSON</bdi> يحمل الرمز <bdi>`cli.usage`</bdi>. |
+| 0 | نجح كل مساعد برمجي مختار. |
+| 1 | فشل مساعد برمجي، أو أوقف خطأ متوقَّع الفحص. |
+| 64 | خطأ في استعمال الأمر: خيار أو أمر غير معروف، أو قيمة خيار مفقودة أو غير صالحة. ومع `--json` يكون الخطأ مغلّف JSON برمز `cli.usage`. |
 
 ## انظر أيضًا
 
-- [<bdi>apothem install</bdi>](/docs/cli-reference/install) — تثبيت إعداد إطار عمل
-- [<bdi>apothem update</bdi>](/docs/cli-reference/update) — إعادة تطبيق الملف
-  التعريفي الحالي على إطار عمل
-- [<bdi>apothem doctor</bdi>](/docs/cli-reference/doctor) — تشخيصات التثبيت على
-  مستوى النظام كله
+- [apothem status](/docs/cli-reference/status): حالة التثبيت والانحراف لكل مساعد برمجي
+- [apothem doctor](/docs/cli-reference/doctor): فحوص الإعداد كله

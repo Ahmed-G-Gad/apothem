@@ -1,39 +1,48 @@
 ---
 title: "Markdown Conventions"
-description: "Standardize Markdown flavor, heading structure, code fence declarations, internal link formats, authorship headers, and validator enforcement."
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Canonical reference for Markdown shape and formatting across every authored `.md` and `.mdx` artifact.** This page is the standalone reference downstream contributors cite.
-
+description: "Headings, code fences and links for the Markdown and MDX files in the Apothem repository, and what the lint and link checks cover."
 ---
 
-## 1. Flavor
+Write GitHub-Flavored Markdown that renders on GitHub and on this site.
 
-GitHub-Flavored Markdown (GFM) is the host flavor. Every artifact renders correctly on GitHub's web UI, in the Fumadocs documentation site, and in standard Markdown-aware editors.
+| Element | Rule |
+|---|---|
+| H1 | One per file. On a site page the frontmatter `title` is the H1, so the body starts at H2. |
+| Other headings | Sentence case, no skipped levels |
+| Code fence | Always name the language, such as `bash`, `yaml`, `json` or `text` |
+| Link to a site page | Site-root path without extension: `[Licensing](/docs/reference/licensing)`. Not a repository path, and not a full GitHub URL to a page. |
+| Link to a page in one language | `/<locale>/docs/...` |
+| Outside link to a branch or `latest` | Pin it to a commit or release tag when the content must not change. Otherwise put `{/* volatile */}` next to it. |
 
-## 2. Heading hierarchy
+## What markdownlint checks
 
-One H1 per file. Subsequent headings descend monotonically (H2 → H3 → H4) without skipping levels. Sentence-case headings; no ALL-CAPS, no Title Case Across Every Word. The H1 carries the document's primary title. On a docs-site page the frontmatter `title` renders as the H1 and is the page's anchor in the docs-site nav, so the page body starts at H2.
+The `markdownlint` hook in
+[`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml)
+reads its rules from
+[`.markdownlint.json`](https://github.com/ahmed-g-gad/apothem/blob/main/.markdownlint.json).
+The [Markdown Lint workflow](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/markdown-lint.yml)
+runs the same hook on pushes to `main` and pull requests that touch a `.md` file.
 
-## 3. Code blocks
+| Rule | Setting |
+|---|---|
+| MD013 line length, MD033 inline HTML, MD041 first-line heading | Off |
+| MD038 spaces in code spans | Off: the option label ` (Recommended)` keeps its leading space |
+| MD060 table column style | Off: no style accepts the compact tables used here |
+| MD024 duplicate headings | Siblings only, so each release in `CHANGELOG.md` can repeat Added, Changed and Fixed |
 
-Fenced code blocks declare their language (` ```python `, ` ```bash `, ` ```yaml `, ` ```json `, ` ```mermaid `). Untagged blocks suppress syntax highlighting and signal authoring drift; the markdownlint MD040 rule, configured in [`.markdownlint.json`](https://github.com/ahmed-g-gad/apothem/blob/main/.markdownlint.json), enforces the language tag.
+It skips the test fixtures (`tests/fixtures/`, `tests/conformity/`,
+`tests/conformity-scenarios/fixtures/`) and `plugins/claude-code/`, which
+`python scripts/dev/assemble_plugin_tree.py` generates. Fix a finding in plugin
+text under `src/apothem/`, then run that script.
 
-## 4. Internal links
+## What the link check covers
 
-Internal cross-references use **site-root paths** (e.g., `[Authorship header](/docs/reference/authorship-header)`). Bare repository-relative paths with a `.md`/`.mdx` extension (`/docs/foo.md`) and full URLs to the same repo (`https://github.com/ahmed-g-gad/apothem/blob/main/...`) are avoided for in-site links because they resist page renames and section reorganizations.
+`link-check` resolves relative links from the file's own folder, and
+`/docs/a/b` to `site/content/docs/a/b.mdx` or `site/content/docs/a/b/index.mdx`
+(a locale route, under that locale's folder). It reports a link that matches no
+page and fails nothing, in the pre-commit `conformity-corpus-perwrite` hook and
+in the [Conformity workflow](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/conformity.yml).
+`python -m apothem.conformity.gate --all .` does not run it.
 
-These `/docs/...` site-root paths — and the `/<locale>/docs/...` form for the non-default cohort locales — are resolved against the on-disk page set under `site/content/docs/` by the `link-check` validator: `/docs/a/b` maps to `site/content/docs/a/b.mdx` or the folder index `site/content/docs/a/b/index.mdx`, and the locale form maps under the `site/content/docs/<locale>/` subtree. A link to a removed or renamed route resolves to neither file and is reported as a dead route (a user-facing 404) by `link-check`, an advisory matcher that does not fail the run (see §6).
-
-External links to mutable refs (`main`, `master`, `latest`, `HEAD`) are pinned to commit SHAs or release tags whenever the linked content's stability matters; volatile references are documented as such with a `{/* volatile */}` adjacent comment.
-
-## 5. Authorship header
-
-Every Markdown artifact (with the exceptions enumerated at [`src/apothem/schemas/header-exceptions.txt`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/header-exceptions.txt)) carries the canonical authorship header, the single `SPDX-License-Identifier: MIT` line, in the comment variant of its filetype per [Authorship header](/docs/reference/authorship-header): an HTML comment on `.md` files and a `{/* ... */}` comment on `.mdx` files. Without frontmatter, the header line is line 1. With YAML frontmatter, the frontmatter stays at byte 0 and the header line follows the closing `---`.
-
-## 6. Validators
-
-The pre-commit `markdownlint` hook in [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) runs `markdownlint-cli` with the rule policy in [`.markdownlint.json`](https://github.com/ahmed-g-gad/apothem/blob/main/.markdownlint.json) and enforces the bulk of the rules in §§1–4. The [Markdown Lint workflow](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/markdown-lint.yml) runs the same hook in CI on every push to `main` and every pull request that touches Markdown, so CI lints with the version the hook pins. The policy turns off MD013 (line length), MD033 (inline HTML), and MD041 (first-line heading). It also turns off MD038, because the canonical option-label postfix ` (Recommended)` keeps its leading space inside a code span, and MD060, because no table-column style accepts the compact-cell tables with a tight `|---|` delimiter row that the corpus uses. MD024 checks sibling headings only, so the Added, Changed, Fixed, and Security headings each release repeats in `CHANGELOG.md` pass. The reasons for each choice sit beside the hook. The hook skips the test-fixture trees `tests/fixtures/`, `tests/conformity/`, `tests/conformity-scenarios/fixtures/`, and `tests/scripts/inject-header/fixtures/`, whose bytes the tests set. It also skips `plugins/claude-code/`, which `python scripts/dev/assemble_plugin_tree.py` generates from `src/apothem/`: a command's numbered steps become one file each, so a step file's list starts at its step number. The `src/apothem/` sources are linted, so a finding in plugin content is fixed there and the plugin tree regenerated.
-
-The `file-header-grep` at `src/apothem/conformity/file_header_grep.py` checks §5. The `link-check` validator at `src/apothem/conformity/link_check.py` checks the §4 link-resolution discipline — it resolves relative links against the source file's directory and `/docs/...` (and `/<locale>/docs/...`) site routes against the `site/content/docs/` page set, flagging any that resolve to no page on disk. Both are advisory per-Write matchers. They run in the pre-commit `conformity-corpus-perwrite` hook and in the Conformity workflow's `corpus-perwrite-gate` job at [`.github/workflows/conformity.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/conformity.yml), and in both places they report findings without failing the run. The CI quality job's `python -m apothem.conformity.gate --all . --strict` at [`.github/workflows/ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) covers the standalone validators only, so it runs neither of them.
+`python scripts/dev/check_site_anchor_links.py` checks links to a section of a
+page.

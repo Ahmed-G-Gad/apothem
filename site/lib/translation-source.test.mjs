@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for the translation source hash that drives the staleness marker
 // on locale pages. Run:
 //

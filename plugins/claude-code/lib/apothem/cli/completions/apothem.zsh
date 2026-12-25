@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 #compdef apothem
 
 _apothem_completion() {

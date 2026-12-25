@@ -1,143 +1,96 @@
 ---
 title: "Release-engineering policy"
-description: "Five canonical policies for versioning, release tagging, deprecation cycles, breaking changes, and rollback procedures."
+description: "How Apothem versions and tags releases, deprecates and removes features, lands breaking changes, and rolls back a bad release."
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-Five policies govern how `apothem` releases.
 
 ## 1. Semantic versioning
 
-The project ships under [Semantic Versioning 2.0](https://semver.org/).
-Version numbers take the form `MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`.
+Versions follow [Semantic Versioning 2.0](https://semver.org/):
+`MAJOR.MINOR.PATCH`.
 
 | Bump | Triggers |
 |------|----------|
 | **MAJOR** | Breaking changes to artifact schemas, mandate identifiers (CM-N / TM-N / CP-N), or hook contracts |
 | **MINOR** | New rules, delegated workers, commands, skills, hook events, or non-breaking schema extensions |
-| **PATCH** | Clarifications, anti-pattern additions, doc fixes, edits that do not change behavior |
-
-Candidate tags use the format `vX.Y.Z-rc.N` (release candidate)
-or `vX.Y.Z-alpha.N` / `vX.Y.Z-beta.N` (early-access).
+| **PATCH** | Clarifications, doc fixes, and edits that do not change behavior |
 
 ## 2. Release tags
 
-Every release lands a signed git tag of the form `vMAJOR.MINOR.PATCH`
-on `main`. The tag triggers `.github/workflows/release.yml` which
-builds, signs, generates SBOM and SLSA-3 provenance, and
-publishes the GitHub Release page.
-
-Tag conventions:
-
-- **Format** — `vMAJOR.MINOR.PATCH` exactly. No `release-` prefix,
-  no `-final` suffix.
-- **Annotation** — every tag is an annotated tag (`git tag -a -s`)
-  carrying the release-notes summary in the tag message.
-- **Signature** — every tag is GPG-signed. The release workflow
-  additionally produces a Sigstore keyless cosign signature on
-  each artifact and a SLSA-3 provenance record, both
-  attached to the GitHub Release page.
+- **Format:** `vMAJOR.MINOR.PATCH` exactly, on `main`. Do not push a candidate
+  tag such as `vX.Y.Z-rc.1`: it matches the `v*.*.*` trigger of the release, npm
+  and VS Code workflows, and `release.yml` marks every release it publishes as
+  final.
+- **Annotated and GPG-signed:** `git tag -a -s`, with the release summary in the
+  message.
+- **What it starts:** `.github/workflows/release.yml` builds the artifacts,
+  signs each one with a Sigstore keyless cosign signature, generates the SBOM and
+  the SLSA level 3 provenance record, and publishes the GitHub Release.
 
 ### Release model: additive
 
-Releases are additive. Each release adds one commit on `main` and one tag;
-`main` is never force-pushed, and no published tag, GitHub Release or npm
-version is deleted, moved or reused. Every release keeps its tag, its GitHub
-Release and its npm version, and all of them stay published. npm versions are
-immutable: a published `name@version` can never be replaced, and an
-unpublished number can never be used again. Pinned installs and reproducible
-builds depend on every published tag. The
-[release-cycle](/docs/runbooks/release-cycle) and
-[release-recovery](/docs/runbooks/release-recovery) runbooks both follow this
-model.
+Each release adds one commit on `main` and one tag. `main` is never
+force-pushed. No published tag, GitHub Release or npm version is deleted, moved
+or reused; all of them stay published. npm versions are immutable: a published
+`name@version` can never be replaced, and an unpublished number can never be used
+again. Pinned installs and reproducible builds depend on every published tag.
 
-The repository's release-facade rule (the Release Facade section of the
-contributor instructions) states this model. Its current-version-only
-requirement, mirrored in the freshness-facade rule, covers what public
-surfaces say. It does not limit which releases stay published.
+The release-facade rule in the contributor instructions states the same model. Its
+current-version-only requirement covers what public pages say, not which releases
+stay published.
 
 ## 3. Deprecation policy
 
-The current public support line is the latest released minor. When the
-project has multiple public minors, the [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-supported-versions matrix is the source of truth for any additional
-critical-fix-only support windows.
+The supported line is the latest released minor. The
+[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+table is the source of truth for any other supported minor.
 
-Deprecation cadence:
-
-- **Announcement** — a deprecated symbol or behavior is
-  announced in the `CHANGELOG.md` `### Deprecated` section of
-  the release in which the deprecation lands. The release notes
-  mirror the deprecation announcement.
-- **Grace window** — deprecated symbols stay available for a
-  minimum of one full minor cycle before removal.
-- **Removal** — removal lands in a `MAJOR` bump. Each removed
-  symbol carries a `CHANGELOG.md` `### Removed` line and a
-  migration guide entry under
-  [How-to-guides](/docs/how-to-guides).
+1. **Announce** the deprecation under `### Deprecated` in `CHANGELOG.md`, in the
+   release that makes it. The release notes repeat it.
+2. **Keep** the deprecated feature for at least one full minor cycle.
+3. **Remove** it in a `MAJOR` release, with a `### Removed` line in
+   `CHANGELOG.md` and a migration entry in the
+   [how-to guides](/docs/how-to-guides).
 
 ### Runtime floors
 
-Apothem declares two runtime floors: `requires-python = ">=3.10"` in
-`pyproject.toml` and `"engines": {"node": ">=18"}` in `package.json`.
+Apothem declares two: `requires-python = ">=3.10"` in `pyproject.toml` and
+`"engines": {"node": ">=18"}` in `package.json`.
 
-- **Every declared floor is tested.** The Python floor runs in the CI
-  `quality` matrix and the `CI Matrix` workflow. The `npm Shim` workflow
-  runs the npm shim on the Node floor and on every later LTS major: it
-  checks the missing-prerequisite error, `node bin/apothem.mjs --version`,
-  a dry-run install in an isolated home directory, and the packed tarball
-  through `npx`. A runtime that is not tested is not declared.
-- **End of life is disclosed.** When a runtime that is still a declared
-  floor reaches upstream end of life, the
-  [installation guide](/docs/install#prerequisites-at-a-glance) says so and
-  names the versions to prefer. Python 3.10 reached end of life on
-  2026-10-01; Node.js 18 and 20 on 2025-04-30 and 2026-04-30. All three
-  remain supported floors.
-- **Raising a floor is a deprecation.** It follows the cadence above: an
-  announcement under `### Deprecated`, at least one full minor cycle in
-  which the old floor stays tested, then the release that raises it
-  records the change. `requires-python`, `engines.node`, the installers'
-  version probes, and the CI matrices change together in that release.
+- **Every declared floor is tested.** The Python floor runs in the CI `quality`
+  matrix and the `CI Matrix` workflow. The `npm Shim` workflow runs the npm shim
+  on the Node floor and every later LTS major: the missing-prerequisite error,
+  `node bin/apothem.mjs --version`, a dry-run install in an isolated home
+  directory, and the packed tarball through `npx`. A runtime that is not tested
+  is not declared.
+- **End of life is disclosed.** When a declared floor reaches upstream end of
+  life, the [installation guide](/docs/install#prerequisites-at-a-glance) says so
+  and names the versions to prefer. Python 3.10 (2026-10-01), Node.js 18
+  (2025-04-30) and Node.js 20 (2026-04-30) have reached it and remain supported.
+- **Raising a floor is a deprecation.** It follows the three steps above, and the
+  old floor stays tested until the release that raises it. That release changes
+  `requires-python`, `engines.node`, the installers' version probes and the CI
+  matrices together.
 
 ## 4. Breaking-change policy
 
-Breaking changes require:
+A breaking change needs all four:
 
-1. **An RFC issue** — opened against the `rfcs` issue label
-   describing the breaking change, the migration path, and the
+1. **An RFC issue** that describes the change, the migration path and the
    rollback strategy.
-2. **A 30-day comment window** — the RFC stays open for at least
-   30 days before merge. Maintainers may extend the window when
-   feedback warrants.
-3. **A MAJOR bump** — the release that lands the breaking
-   change bumps the MAJOR component.
-4. **A migration guide** — the change ships with a
-   [How-to-guides](/docs/how-to-guides) entry walking the
-   operator through the migration.
+2. **At least 30 days of comments** before merge. Maintainers may extend this.
+3. **A MAJOR bump** in the release that lands it.
+4. **A migration guide** in the [how-to guides](/docs/how-to-guides).
 
 ## 5. Rollback policy
 
-If a release exhibits a regression that blocks adoption:
+When a release has a regression that blocks adoption:
 
-1. **Revert** — the offending commit(s) are reverted on `main`.
-2. **Fix-forward release** — a follow-up release lands as
-   `vMAJOR.MINOR.PATCH+1` carrying the revert plus any
-   incremental fixes. The previous bad release is **not**
-   deleted from GitHub Releases, and its npm version stays
-   published (npm versions are immutable) and is marked with
-   `npm deprecate`. A `### Yanked` annotation in `CHANGELOG.md`
-   documents the situation so reproducible builds remain anchored.
-3. **Communication** — a security-advisories notice (when
-   security-relevant) or a GitHub issue pinned for the incident
-   (when reliability-relevant) accompanies the rollback.
+1. **Revert** the offending commits on `main`.
+2. **Release the next patch** with the revert and any fixes. The bad release
+   stays on GitHub and npm; mark its npm version with `npm deprecate` and add a
+   `### Yanked` note to `CHANGELOG.md`.
+3. **Tell users:** a security advisory when security is affected, otherwise a
+   pinned GitHub issue.
 
-## See also
-
-- [CHANGELOG.md](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md)
-  — the canonical release ledger.
-- [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-  — supported-versions matrix and reporting channels.
-- [cicd-pipeline.md](/docs/architecture/cicd-pipeline) — the CI check
-  classes that gate every release.
-- [deployment-checklist.md](/docs/runbooks/deployment-checklist) — the
-  per-release production-readiness sweep.
+[Release recovery](/docs/runbooks/release-recovery) has the steps and
+[Release cycle](/docs/runbooks/release-cycle) the normal procedure.

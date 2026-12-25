@@ -1,55 +1,52 @@
 ---
 title: "Commandes"
-description: "Définitions de commandes slash mettant en œuvre le pipeline de suite de planification, ainsi que des audits pour la revue du code, de l'architecture, de la sécurité, des dépendances et de la documentation."
+description: "Les commandes slash qu'Apothem installe : le pipeline de planification, les commandes à l'échelle du projet, celles que vous seul pouvez lancer et le frontmatter d'un fichier de commande."
 machineTranslated: true
-sourceHash: "049cab1b893e2b7b"
+sourceHash: "0e25350128cb139a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Les définitions de commandes slash vivent sous forme de fichiers `.md` plats sous
-`src/apothem/commands/`. L'ensemble canonique est mené par le pipeline de suite de planification sensible à l'architecture, livré sous forme de huit commandes d'étape de premier
-rang, chacune invocable directement en tant que `/plan-<stage>`, ainsi que
-`/plan`, l'orchestrateur qui pilote la chaîne d'étapes de bout en bout. Chaque
-étape est son propre fichier de commande enregistré à
-`src/apothem/commands/plan-<stage>.md`, et `/plan` n'en réimplémente aucune.
+Une commande est une tâche que vous lancez volontairement en tapant `/<name>`. Chacune tient
+dans un fichier, `src/apothem/commands/<name>.md`. L'[inventaire](#inventaire-généré-des-commandes)
+ci-dessous les liste toutes.
 
-| Invocation | Fichier de commande | Description |
-|------------|--------------|-------------|
-| `/plan` | `src/apothem/commands/plan.md` | Exécute les étapes spec, generate, review et design comme un seul flux de travail vérifié, en confirmant à chaque transition ; execute reste une étape manuelle |
-| `/plan-spec` | `src/apothem/commands/plan-spec.md` | Affine un contenu non structuré en prose de qualité spécification |
-| `/plan-generate` | `src/apothem/commands/plan-generate.md` | Matérialise une suite de planification à partir de prose / d'exigences |
-| `/plan-review` | `src/apothem/commands/plan-review.md` | Audit forensique avec tableaux de score |
-| `/plan-design` | `src/apothem/commands/plan-design.md` | Émet `_inputs/design.md` pour les suites porteuses d'architecture |
-| `/plan-execute` | `src/apothem/commands/plan-execute.md` | Exécute une phase avec des portails de qualité |
-| `/plan-status` | `src/apothem/commands/plan-status.md` | Rapport de progression en lecture seule |
-| `/plan-amend` | `src/apothem/commands/plan-amend.md` | Amende, étend, affine ou annule une suite existante sans perdre les décisions résolues |
-| `/plan-audit` | `src/apothem/commands/plan-audit.md` | Enveloppe en boucle fermée de spec → generate → review avec remédiation active (orthogonale, avant execute) |
+**Planification.** `/plan` exécute dans l'ordre les étapes de spécification, de génération, de
+revue, de conception, de vérification et de documentation, et vous demande confirmation à
+chaque passage. La construction reste une étape manuelle. Chaque étape est aussi une commande
+à part entière :
 
-Au-delà du pipeline de plan, des commandes d'environnement à l'échelle du projet
-sont livrées à ses côtés — `/freshify`, `/github-deploy-fresh`,
-`/github-deploy-next` et `/elevate` pour le rafraîchissement et la publication ;
-`/audit`, `/fortress` et `/workflow` pour la revue et l'orchestration
-multi-agents ; `/projectify` pour l'élévation en Project d'application de
-discussion —, ainsi que les onze passes d'audit/revue (code-review, code-audit,
-architecture-review, docs-review, security-audit, dependency-audit,
-supply-chain-audit, threat-model-audit, perf-audit, a11y-audit, ux-review) et le
-pipeline `/research` :
+| Commande | Ce qu'elle fait |
+|------------|-------------|
+| `/plan-spec` | Transforme des notes brutes en spécification |
+| `/plan-generate` | Transforme une spécification ou des exigences en un plan en phases |
+| `/plan-review` | Revoit le plan et le note |
+| `/plan-design` | Écrit l'architecture, `_inputs/design.md`, quand le travail en a besoin |
+| `/plan-verify` | Vérifie que le plan est prêt à être construit, ou que le travail réalisé correspond à la spécification |
+| `/plan-execute` | Construit une phase, avec des vérifications |
+| `/plan-doc` | Écrit ou met à jour la documentation du projet à partir de son code et de ses plans |
+| `/plan-status` | Rend compte de l'avancement ; ne change rien |
+| `/plan-amend` | Modifie, étend ou annule un plan sans perdre les décisions arrêtées |
+| `/plan-audit` | Exécute toute étape manquante de spécification, de génération ou de revue, puis corrige en boucle ce qu'elle trouve, sans demander pour chaque correction |
 
-| Invocation | Fichier de commande | Description |
-|------------|--------------|-------------|
-| `/freshify` | `src/apothem/commands/freshify.md` | Rend un projet frais, sans trace et prêt pour la production ; chaque étape destructrice est soumise à confirmation |
-| `/github-deploy-fresh` | `src/apothem/commands/github-deploy-fresh.md` | Spécialisation GitHub de `/freshify` produisant une unique publication fraîche de première version |
-| `/github-deploy-next` | `src/apothem/commands/github-deploy-next.md` | Exécute un cycle complet de publication suivante sur la surface de publication GitHub |
-| `/elevate` | `src/apothem/commands/elevate.md` | Hisse chaque surface du projet à l'état de l'art actuel via des agents de critique indépendants, puis passe la main à `/freshify` |
+**Autres commandes à l'échelle du projet.**
 
-L'ensemble complet des commandes, qui fait foi — y compris chaque passe d'audit
-et de revue —, est l'inventaire généré au pied de cette page.
+| Commande | Ce qu'elle fait |
+|------------|-------------|
+| `/goal` | Mène une longue tâche jusqu'à une fin vérifiée |
+| `/research` | Exécute le pipeline de recherche |
+| `/audit` | Examine le projet entier ; chaque domaine a aussi sa propre commande, comme `/security-audit` |
+| `/elevate` | Audite et améliore un dépôt entier, puis passe la main à `/freshify` ; `--scope security` le durcit en vue d'une publication |
+| `/freshify` | Nettoie un projet en vue d'une publication ; demande avant chaque étape destructive |
+| `/release` | Vérifie, prépare et publie une version : `check`, `first` ou `next` |
+| `/projectify` | Déplace des connaissances entre un projet (Project) d'une application de chat et vos outils, dans les deux sens |
 
-## Contrat de frontmatter
+**Vous seul pouvez lancer celles-ci :** `/elevate`, `/freshify`, `/goal`, `/plan-execute`,
+`/release`, `/research-experiment` et `/research-publish`, parce que leurs effets sont
+difficiles à annuler ou que leur moment est à votre choix. L'assistant peut lancer toute autre
+commande quand votre demande correspond à sa description.
 
-Chaque fichier de commande porte le frontmatter canonique à huit clés. Le
-contrat lisible par machine est [`command.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/command.schema.json)
-(`additionalProperties: false`) ; ce bloc le reflète :
+## Contrat du frontmatter
+
+Chaque fichier de commande porte ces clés et aucune autre :
 
 ```yaml
 ---
@@ -64,30 +61,22 @@ allowed-tools: <comma-separated read-only tools and scoped rules, e.g. "Read, Gl
 ---
 ```
 
-Le portail de conformité vérifie le contrat sur chaque fichier de commande.
-`frontmatter-grep` vérifie que `name` et `description` sont présents, et
-`frontmatter-value-grep` vérifie chaque valeur par rapport à `command.schema.json`. `allowed-tools` liste les outils qu'un
-environnement peut exécuter sans demander tant que la commande est active ; ce
-champ reste donc en lecture seule par défaut : un outil à effets de bord (Bash,
-PowerShell, Write, Edit, NotebookEdit, WebFetch) n'y apparaît que sous forme de
-règle délimitée telle que `Bash(git log *)`, et le joker nu `"*"` est rejeté par
-le schéma. Les commandes aux effets de bord irréversibles ou dont le
-moment est choisi par l'opérateur définissent `disable-model-invocation: true`,
-de sorte que seul l'opérateur les lance : `freshify`, `github-deploy-fresh`,
-`github-deploy-next`, `release-readiness`, `elevate`, `fortress`, `workflow`,
-`plan-execute`, `research-experiment` et `research-publish`. Les 35 autres
-commandes définissent `false` et sont associées à une demande par leur
-description.
+- [`command.schema.json`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas/command.schema.json)
+  les définit. `frontmatter-grep` vérifie que `name` et `description` sont présents, et
+  `frontmatter-value-grep` vérifie chaque valeur.
+- `disable-model-invocation: true` signifie que seul l'utilisateur peut lancer la commande.
+- `allowed-tools` liste ce qu'un harnais peut exécuter sans demander tant que la commande est
+  active. La liste reste en lecture seule : un outil avec des effets de bord (Bash, PowerShell,
+  Write, Edit, NotebookEdit, WebFetch) n'apparaît que sous forme de règle restreinte comme
+  `Bash(git log *)`, et le schéma rejette un `"*"` seul.
 
 ## Discipline de rédaction
 
-- **Flux de travail autonome.** Le corps de chaque commande liste le flux de
-  travail sous forme d'étapes numérotées afin que l'assistant puisse l'exécuter
-  à partir d'un démarrage à froid.
-- **Bloc Bindings.** Chaque commande se termine par le bloc Bindings canonique à
-  cinq directions.
-- **Langage de domaine uniquement.** Aucune référence interne au plan dans les
-  corps.
+- **Étapes numérotées.** Le corps liste le travail de façon qu'un assistant puisse le suivre en
+  partant de zéro.
+- **Bindings.** Le fichier se termine par une section Bindings, les liens vers les fichiers
+  liés.
+- **Aucune référence à un plan** dans le corps.
 
 ## Inventaire généré des commandes
 
@@ -95,51 +84,47 @@ description.
 
 | Name | Description | Source |
 | --- | --- | --- |
-| `README` | Slash-command definitions — flat `.md` files, each defining one `/command-name` invocable. A command file's YAML frontmatter declares the command's identity and argument surface; its … | [`src/apothem/commands/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/README.md) |
 | `a11y-audit` | Audits rendered web pages against WCAG 2.2 AA, ranked per page. Use for 'audit accessibility' or 'check WCAG compliance'. | [`src/apothem/commands/a11y-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/a11y-audit.md) |
 | `architecture-review` | Reviews a repo against its design doc and layer rules. Use for 'review the architecture' or 'check layer boundaries'. | [`src/apothem/commands/architecture-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/architecture-review.md) |
 | `audit` | Sweeps a whole repo across every review dimension in one multi-agent run. Use for 'audit the whole repo' or 'full audit'. | [`src/apothem/commands/audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/audit.md) |
-| `code-audit` | Cross-file forensic audit: hidden coupling, dead or duplicate code, type-hint and coverage gaps. Use for 'find dead code'. | [`src/apothem/commands/code-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/code-audit.md) |
-| `code-review` | Reviews source files one by one for readability, naming, idioms; not a diff or pull request. Use for 'review the code'. | [`src/apothem/commands/code-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/code-review.md) |
+| `code-audit` | Whole-codebase audit: cross-file coupling, dead or duplicate code, type and coverage gaps; --lens craft reviews files one by one. Not a diff or pull request review. | [`src/apothem/commands/code-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/code-audit.md) |
 | `dependency-audit` | Audits dependencies for known vulnerabilities, license conflicts and loose pins. Use for 'audit dependencies'. | [`src/apothem/commands/dependency-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/dependency-audit.md) |
 | `docs-review` | Reviews doc pages for clarity, broken links and API coverage. Use for 'review the docs'. Rewrites: document-authoring. | [`src/apothem/commands/docs-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/docs-review.md) |
-| `elevate` | Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and hands off to freshify. Edits files, so manual only; bound with --dimensions or --max-passes. | [`src/apothem/commands/elevate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/elevate.md) |
+| `elevate` | Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and hands off to freshify; --scope security hardens to a release gate. Manual only. | [`src/apothem/commands/elevate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/elevate.md) |
 | `eval` | Runs an eval campaign over a dataset and flags regressions against a baseline. Use for 'run an eval campaign' or 'evaluate this prompt'. | [`src/apothem/commands/eval.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/eval.md) |
-| `fortress` | Hardens a repository end to end: audit sweep, finding checks, fixes through surgical-guard, secret-rotation and vuln-triage, re-audit within --max-rounds, then the release-readiness gate. Manual only; every irreversible step is confirmed. | [`src/apothem/commands/fortress.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/fortress.md) |
 | `freshify` | Makes a repository fresh and release-clean: purges caches and stale artifacts, removes legacy narrative, normalizes names, keeps a current-version-only changelog, drives gates green. Manual only; every destructive step is confirmed. | [`src/apothem/commands/freshify.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/freshify.md) |
-| `github-deploy-fresh` | Gives a GitHub repository one clean first release on origin/main: a single v0.1.0 commit, green workflows, a first-version changelog, no leftover runs, branches, tags or history. Builds on freshify. Manual only; destructive steps confirmed. | [`src/apothem/commands/github-deploy-fresh.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/github-deploy-fresh.md) |
-| `github-deploy-next` | Runs the next release cycle on GitHub: merges ready pull requests, closes addressed issues, derives the SemVer bump, rolls the changelog, publishes a signed tag with notes. First release: github-deploy-fresh. Manual only; merge and publish confirmed. | [`src/apothem/commands/github-deploy-next.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/github-deploy-next.md) |
-| `perf-audit` | Audits an Apothem checkout's performance budgets with its benchmarks. Use for 'audit Apothem performance budgets'. Not for profiling an application's own code. | [`src/apothem/commands/perf-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/perf-audit.md) |
-| `plan-amend` | Changes an existing plan suite, keeping resolved decisions. Use for 'amend the plan' or 'add a phase'. | [`src/apothem/commands/plan-amend.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-amend.md) |
+| `goal` | Runs a long task to a verified finish from a spec file: primes the transcript, arms the harness's goal loop with a short contract, and loops until every item has evidence. Use for 'keep going until this spec is done'. | [`src/apothem/commands/goal.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/goal.md) |
+| `plan-amend` | Changes an existing plan suite, or sorts feedback on it at any stage, keeping resolved decisions. Use for 'amend the plan', 'add a phase' or 'here is my feedback'. | [`src/apothem/commands/plan-amend.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-amend.md) |
 | `plan-audit` | Audits a plan suite and fixes findings in a loop without asking per fix. Use for 'audit and fix the plan'. | [`src/apothem/commands/plan-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-audit.md) |
-| `plan-design` | Writes the architecture design (components, interfaces, diagrams) for a reviewed plan. Use for 'design the architecture'. | [`src/apothem/commands/plan-design.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-design.md) |
-| `plan-execute` | Implements one phase of a reviewed plan suite: checks prerequisites and review scorecards, commits per task, runs quality gates and writes the phase report. Runs only when the user invokes it, because it changes code and commits. | [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md) |
+| `plan-design` | Writes the design for a reviewed plan in any field: its parts, what each promises the others, diagrams, and any prototypes, drawings or simulations. Use for 'design the architecture'. | [`src/apothem/commands/plan-design.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-design.md) |
+| `plan-doc` | Writes or syncs a project's docs from its code and plans. Use for 'document this codebase', 'the docs are stale'. | [`src/apothem/commands/plan-doc.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-doc.md) |
+| `plan-execute` | Implements one phase of a reviewed plan suite: checks prerequisites and review scorecards, commits per task, runs quality gates and writes the phase report. Runs only when the user invokes it, because it changes project files and commits. | [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md) |
 | `plan-generate` | Generates a phased plan suite from a spec or requirements. Use for 'generate the plan' or 'break this into phases'. | [`src/apothem/commands/plan-generate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-generate.md) |
 | `plan-review` | Reviews a plan suite line by line, applying only approved fixes. Use for 'review the plan' or 'is the plan ready'. | [`src/apothem/commands/plan-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-review.md) |
 | `plan-spec` | Turns notes or rough requirements into a spec that keeps the author's wording. Use for 'turn these notes into a spec'. | [`src/apothem/commands/plan-spec.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-spec.md) |
 | `plan-status` | Reports plan-suite progress across tasks and phases; read-only. Use for 'where are we on the plan' or 'what is left'. | [`src/apothem/commands/plan-status.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-status.md) |
-| `plan` | Runs the whole planning pipeline (spec, generate, review, design) with checks. Use for 'plan this end to end'. | [`src/apothem/commands/plan.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan.md) |
-| `projectify` | Writes instructions and knowledge files for a chat-app Project or custom assistant. Use for 'projectify this'. | [`src/apothem/commands/projectify.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/projectify.md) |
-| `release-readiness` | Pre-release gate: checks lint, format, types, tests, dependency and supply-chain risk, public surfaces, changelog and version-to-tag match, then writes a READY or BLOCKED verdict with a blocking list. Use before shipping. Manual only. | [`src/apothem/commands/release-readiness.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/release-readiness.md) |
+| `plan-verify` | Checks a plan suite is ready to build, that built work matches its spec, and closes the pipeline. Use for 'is the plan ready', 'does the code match the spec'. | [`src/apothem/commands/plan-verify.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-verify.md) |
+| `plan` | Runs the whole planning pipeline (spec, generate, review, design, verify, docs) with checks. Use for 'plan this end to end'. | [`src/apothem/commands/plan.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan.md) |
+| `projectify` | Moves knowledge between a chat-app Project and your tools: imports a Project's instructions and files as skills, agents or prompts, or exports a repo's knowledge as a Project. Use for 'projectify this'. | [`src/apothem/commands/projectify.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/projectify.md) |
+| `release` | Release on any forge: check writes a READY or BLOCKED verdict; first cuts a clean first release; next merges ready work, bumps SemVer and publishes. Manual only. | [`src/apothem/commands/release.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/release.md) |
 | `research-analysis` | Runs the preregistered statistical analysis with effect sizes. Use for 'run the analysis'. Planning: research-design. | [`src/apothem/commands/research-analysis.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-analysis.md) |
 | `research-design` | Turns a research gap into testable predictions, a study design and a preregistration. Use for 'design the experiment'. | [`src/apothem/commands/research-design.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-design.md) |
-| `research-disseminate` | Plans post-acceptance dissemination and rebuttals. Use for 'answer the journal reviewers'. Grants: research-proposal. | [`src/apothem/commands/research-disseminate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-disseminate.md) |
+| `research-disseminate` | Plans post-acceptance dissemination: preprint, archive, talks, impact. Use for 'plan the dissemination'. | [`src/apothem/commands/research-disseminate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-disseminate.md) |
 | `research-experiment` | Runs the preregistered study protocol and records raw data with provenance: experiment log, data and a reproducibility manifest. Manual only, because it runs the protocol and writes data. Deviations and null results are recorded faithfully. | [`src/apothem/commands/research-experiment.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-experiment.md) |
 | `research-ideate` | Finds and ranks candidate research questions from gaps. Use for 'help me find a research question'. | [`src/apothem/commands/research-ideate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-ideate.md) |
 | `research-paper` | Assembles a paper draft from a research suite, with checked citations. Use for 'write up the results as a paper'. | [`src/apothem/commands/research-paper.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-paper.md) |
-| `research-proposal` | Writes a fundable research proposal. Use for 'write the proposal' or 'answer the grant reviewers'. Journals: research-disseminate. | [`src/apothem/commands/research-proposal.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-proposal.md) |
+| `research-proposal` | Writes a fundable research proposal. Use for 'write the proposal' or 'answer the grant reviewers'. Journals: research-review. | [`src/apothem/commands/research-proposal.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-proposal.md) |
 | `research-publish` | Builds the venue submission package for a reviewed paper: formatting, cover letter, availability and ethics statements, tool-use statement, license, archive plan, checklist. Manual only; stops at a ready package and the user submits. | [`src/apothem/commands/research-publish.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-publish.md) |
-| `research-review` | Hostile peer review of a paper or PDF, scoring novelty and rigor. Use for 'referee this PDF'. Notes: paper-toolkit. | [`src/apothem/commands/research-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-review.md) |
-| `research-sources` | Collects and screens literature for a ratified research spec into a source ledger. Use for 'collect the sources'. | [`src/apothem/commands/research-sources.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-sources.md) |
+| `research-review` | Hostile peer review of a paper or PDF; answers journal reviewers. Grants: research-proposal. Notes: paper-toolkit. | [`src/apothem/commands/research-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-review.md) |
+| `research-sources` | Collects and screens literature for an approved research spec into a source ledger. Use for 'collect the sources'. | [`src/apothem/commands/research-sources.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-sources.md) |
 | `research-spec` | Frames a research question as a testable spec with falsifiable hypotheses. Use for 'frame this research question'. | [`src/apothem/commands/research-spec.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-spec.md) |
 | `research-synthesis` | Turns a research-sources ledger into a state-of-the-art map and gap statement. Use for 'state the research gap'. | [`src/apothem/commands/research-synthesis.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-synthesis.md) |
-| `research-theory` | Builds the conceptual framework for a research question. Use for 'build the theoretical framework'. Diagrams: diagram-authoring. | [`src/apothem/commands/research-theory.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-theory.md) |
-| `research` | Runs the research pipeline from question to peer-reviewed paper. Use for 'take this question all the way to a paper'. Reports: multi-source-research. | [`src/apothem/commands/research.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research.md) |
+| `research-theory` | Builds the conceptual or formal framework for a research question. Use for 'build the theoretical framework'. Diagrams: diagram-authoring. | [`src/apothem/commands/research-theory.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research-theory.md) |
+| `research` | Runs the research pipeline from question to benchmarked, reviewed result. Use for 'take this question all the way to a paper'. | [`src/apothem/commands/research.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research.md) |
 | `security-audit` | Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. Use for 'run a security audit' or 'check for vulnerabilities'. Threat models: threat-model-audit. | [`src/apothem/commands/security-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/security-audit.md) |
 | `supply-chain-audit` | Audits a release pipeline: provenance, signing, SBOM, pinned actions. Use for 'audit the supply chain'. CVEs: dependency-audit. | [`src/apothem/commands/supply-chain-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/supply-chain-audit.md) |
 | `test-suite` | Builds and runs a repo's test suite, triaging failures and coverage gaps. Use for 'build a test suite' or 'find coverage gaps'. | [`src/apothem/commands/test-suite.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/test-suite.md) |
 | `threat-model-audit` | Threat-models a repo with STRIDE and trust boundaries. Use for 'map the attack surface'. Code scans: security-audit. | [`src/apothem/commands/threat-model-audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/threat-model-audit.md) |
 | `ux-review` | Reviews a repo's developer experience as a first-time user: CLI, errors, install, docs. Use for 'review the CLI UX'. | [`src/apothem/commands/ux-review.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/ux-review.md) |
-| `workflow` | Runs a non-trivial mission as independent parallel subagents under named return contracts, critiques every finding refute-by-default, and discloses any beyond-mission fixes. Manual only, as in 'fan out and verify'. | [`src/apothem/commands/workflow.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/workflow.md) |
 
 {/* apothem:generated-reference:end */}

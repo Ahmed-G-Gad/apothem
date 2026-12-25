@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Profile validation reports every error, and labels the echoed value plainly.
 
 ``validate_profile`` collected every schema error but raised on the

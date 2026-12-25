@@ -1,79 +1,42 @@
 ---
 title: "/research-analysis"
-description: "/research-analysis — Analyzes the raw data per the preregistered plan: planned tests, effect sizes with confidence intervals, robustness checks, and disclosed deviations."
+description: "Runs the planned analysis and reports effect sizes, intervals and deviations."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (analysis)
-- **Pipeline position:** mid-chain
+Stage 9. Runs the tests the frozen plan names and says how sure each result is.
 
-Analyzes the raw data per the preregistered plan — runs the planned statistical tests on the independent unit of analysis, reports effect sizes with confidence intervals (credible intervals under a Bayesian plan; not p-values alone), applies multiple-comparison correction where applicable, states how missing data was handled, runs robustness / sensitivity checks, and discloses every deviation from preregistration.
+## Usage
 
-## Canonical invocation
-
-```bash
-/research-analysis
-```
-
-With arguments:
-
-```bash
+```text
 /research-analysis [--suite-name NAME] [--override] [--correction METHOD] [--alpha LEVEL]
 ```
 
-## Inputs
+| Argument | What it does |
+| --- | --- |
+| `--correction METHOD` | The correction for several tests, such as `bonferroni`, `holm` or `benjamini-hochberg`. Default: the one in the plan. |
+| `--alpha LEVEL` | A significance threshold. One that differs from the plan is logged as a deviation. |
 
-The raw data at the host-natural location the experiment stage recorded, plus `_inputs/preregistration.md` (the frozen analysis plan).
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
+It needs the raw data, the frozen plan and a complete experiment record.
 
-## Outputs
+## What to expect
 
-`_outputs/analysis.md` (the preregistered tests with effect sizes, CIs, unit of analysis, and a per-domain bias judgment for each main result; the multiple-comparison correction; the missing-data handling; the robustness checks; and disclosed deviations) + figures / tables at a host-natural location.
+- Tests outside the plan are labelled exploratory.
+- Every result has an effect size with an interval, never a p-value alone, in the form
+  your field's reporting guideline or venue asks for, and a rating for each kind of
+  bias: low, some concerns or high.
+- A Bayesian plan is reported with credible intervals and its own checks.
+- Results that show no effect are reported too, with the smallest effect the study could
+  have found.
+- Repeated measures of one unit count once.
+- Each result is run again and marked confirmed, fragile or unverified. Only confirmed
+  results may support a claim in the paper.
 
-## Downstream
+## What it writes
 
-/research-paper (downstream consumer)
+- `_outputs/analysis.md`: results, handling of missing data, checks and deviations.
+- `analysis/figures/` and `analysis/tables/` in your project.
+- For a long analysis: `_inputs/analysis-plan.md`.
 
-## Workflow phases
-
-The command follows the standard `/research` pipeline workflow:
-
-1. **Load context** — Read the raw data and the preregistration.
-2. **Verify the Sequence Gate** — Confirm the experiment outputs exist; otherwise halt with `Blocked: run /research-experiment first`.
-3. **Analyze** — Run the preregistered tests on the independent unit of analysis; diagnose assumptions without letting the diagnostics choose the test; report effect sizes + CIs; correct for multiple comparisons; state the missing-data handling; run robustness / sensitivity checks.
-4. **Disclose deviations** — Record every departure from the preregistered plan. A move to a fallback the preregistration names is logged as a planned adaptation; any other substitution is a deviation.
-5. **Update the handoff manifest** — Record the analysis path and the figures / tables.
-6. **Emit the analysis** — `_outputs/analysis.md` + figures / tables.
-
-## Statistical discipline
-
-- **The test follows the design.** The preregistered primary test stands unless the preregistration's own fallback trigger fires; a screening test that fails to reject does not show an assumption holds.
-- **n counts independent units.** Repeated measures, sub-samples, clusters, and seeds are aggregated to the unit or modeled as dependence, never counted as independent replicates.
-- **A null is read three ways.** The effect-size interval, the equivalence result against the smallest effect of interest, and a sensitivity statement (the smallest effect detectable at the achieved analyzed n) are reported together. Power computed from the observed effect is never reported.
-- **Bayesian plans on their own terms.** A preregistered Bayesian plan reports the posterior summary with its credible interval, runs prior-sensitivity, computation-diagnostic, and posterior-predictive checks before any posterior is reported, and uses a pre-fixed practical-equivalence region for nulls.
-- **Result-level bias and figures.** Each main result carries a low / some-concerns / high judgment per domain, seeded from the design's threats-to-validity ledger and never summed into one score, and every figure meets the encoding, uncertainty-disclosure, and accessibility floor.
-
-## Rigor floor
-
-A stochastic method is run for at least thirty independent repetitions per instance or condition, more when the spread across repetitions is wide relative to the differences under test, until the summary statistics are stable. Its results are reported as best, mean, median, standard deviation, and worst across repetitions, with convergence curves and distribution plots. Comparisons use nonparametric tests — a paired signed-rank test pairwise, an omnibus rank test with post-hoc correction across methods — reported with a stochastic-superiority effect size and a critical-difference diagram. A result advances to the paper only when it clears the advancement gate: it beats its comparators convincingly and significantly, and the clearance is logged in an auditable runbook.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /research-experiment first | No raw data | Run `/research-experiment` to produce the data + log |
-| p-value reported without effect size | Incomplete statistical reporting | Report effect sizes + confidence intervals |
-| Dependent observations counted as replicates | Repeated measures, sub-samples, clusters, or seeds treated as independent | Aggregate to the independent unit or model the dependence; n counts units |
-| Observed power reported for a null | Power computed from the observed effect | Drop it; report the interval, the equivalence result, and the sensitivity statement |
-| Undisclosed analysis deviation | Plan departed silently | Disclose the deviation against the preregistration |
-
-## Examples
-
-```bash
-# Analyze the raw data per the preregistered plan
-/research-analysis --suite-name my-study
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: [`/research-paper`](/docs/pipeline/research-paper). A result that misses the
+criteria goes back to the design or the experiment.

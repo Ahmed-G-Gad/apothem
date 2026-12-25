@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Project a pass's results to ledger targets, with each written file's digest.
 
 An install record lists every file the pass wrote. Each target that is a file
@@ -30,7 +28,11 @@ _EDITED_MODES: frozenset[str] = frozenset({"sweep_stale"})
 
 
 def file_digest(path: Path) -> str | None:
-    """Return the SHA-256 of *path*'s bytes, or ``None`` when it cannot be read."""
+    """Return the SHA-256 of *path*'s bytes, or ``None`` when it cannot be read.
+
+    Returns:
+        The digest in lowercase hexadecimal, or ``None``.
+    """
     digest = hashlib.sha256()
     try:
         with path.open("rb") as handle:
@@ -49,6 +51,9 @@ def folder_digests(folder: Path, ignore: IgnoreFn | None = None) -> dict[str, st
     *ignore* (the install's own copy filter) leaves out at any level: the
     install neither copies nor compares such a name (``README.md``,
     ``__pycache__``), so a file of that name is never one it wrote.
+
+    Returns:
+        Path to digest; empty when *folder* holds no readable file.
     """
     digests: dict[str, str] = {}
     for path in _walk_without_links(folder).files:
@@ -112,10 +117,30 @@ _LEDGER_OUTCOMES: frozenset[str] = frozenset({"created", "updated", "unchanged"}
 # ``unchanged`` result every absent legacy path emits is not a target. A
 # ``retire_anchor`` result reports a managed block an update took out of a file
 # an earlier install wrote (see ``strip_managed_anchor``): that file is no
-# longer installed, so the new record must not list it.
+# longer installed, so the new record must not list it. A
+# ``retire_builtin_name`` result reports a command or skill an earlier install
+# wrote under a name the harness uses for its own feature, a ``retire_entry``
+# result a copy a manifest ``retired`` entry names, and a
+# ``retire_unshipped_name`` result one an earlier install wrote for a member
+# this release no longer ships, each removed or kept by the install (see
+# ``install_driver_retire``): none of them is installed either.
 _NON_LEDGER_OPERATIONS: frozenset[str] = frozenset(
-    {"data_surface", "capability_projection", "retire_anchor"}
+    {
+        "data_surface",
+        "capability_projection",
+        "retire_anchor",
+        "retire_builtin_name",
+        "retire_entry",
+        "retire_unshipped_name",
+    }
 )
+
+# A ``claude_plugin`` result names either the plugin folder the Claude Code
+# install writes (see ``harnesses/claude_code/plugin``) or ``settings.json``,
+# where it turned the plugin on. The folder is a target, so rollback removes or
+# restores it; ``settings.json`` is recorded once, by its own install entry,
+# whose backup holds the file as it was before the whole pass.
+_FOLDER_ONLY_OPERATIONS: frozenset[str] = frozenset({"claude_plugin"})
 
 
 def _ledger_targets(
@@ -142,6 +167,11 @@ def _ledger_targets(
         if result.operation in _NON_LEDGER_OPERATIONS:
             continue
         if result.operation == "sweep_stale" and result.outcome != "updated":
+            continue
+        if (
+            result.operation in _FOLDER_ONLY_OPERATIONS
+            and not Path(result.path).is_dir()
+        ):
             continue
         if result.path in seen:
             continue
@@ -182,6 +212,12 @@ def backup_ledger_targets(
     keeps those backup sets referenced, so retention never deletes them while
     the record itself is kept. Duplicate paths keep the first backup, the
     state before the operation.
+
+    Args:
+        results: The results of the uninstall or rollback.
+
+    Returns:
+        The targets, in the order their results came.
     """
     targets: list[LedgerTarget] = []
     seen: set[str] = set()

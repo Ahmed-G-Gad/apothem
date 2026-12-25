@@ -1,79 +1,49 @@
 ---
-title: "नया टूल अडैप्टर लिखना"
-description: "नया Apothem टूल अडैप्टर लिखने और प्रकाशित करने के लिए रनबुक।"
+title: "नया हार्नेस अडैप्टर लिखना"
+description: "नया Apothem हार्नेस अडैप्टर लिखने और प्रकाशित करने की रनबुक।"
 machineTranslated: true
-sourceHash: "052a507105e6d031"
+sourceHash: "8aa64885beabf8fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-जब आप Apothem में फ़र्स्ट-पार्टी समावेश के लिए या किसी थर्ड-पार्टी पैकेज के रूप में
-नया टूल अडैप्टर लिख रहे हों, तब इस रनबुक का उपयोग करें।
+अडैप्टर काम करने लगे, तब नए हार्नेस के पुल रिक्वेस्ट में क्या होना चाहिए। पहले [हार्नेस अडैप्टर लिखना](/docs/examples/authoring-a-harness-adapter) के अनुसार अडैप्टर लिखें।
 
-## पूर्वापेक्षाएँ
+## 1. पहले वाले टेम्पलेट का टेक्स्ट दर्ज करें
 
-- [HarnessAdapter प्रोटोकॉल](/docs/architecture/harness-adapter-abstraction) से परिचय
-- लक्ष्य टूल के कॉन्फ़िगरेशन प्रारूप की समझ
-- Python 3.10+
+यह सिर्फ़ तब लागू है जब अडैप्टर `mode: write_text` और `ownership_class: operator-owned` के साथ सादे टेक्स्ट का टेम्पलेट (JSON या YAML नहीं) इंस्टॉल करता है। `uninstall` ऐसी फ़ाइल सिर्फ़ तब हटाता है जब वह Apothem के भेजे किसी टेम्पलेट की बिना संपादन वाली प्रति हो।
 
-## चरण
-
-### 1. अडैप्टर लागू करें
-
-लक्ष्य टूल के लिए `HarnessAdapter` लागू करने हेतु
-[टूल अडैप्टर लिखना](/docs/examples/authoring-a-harness-adapter) उदाहरण का अनुसरण करें।
-
-यदि अडैप्टर `mode: write_text` और `ownership_class: operator-owned` के साथ कोई
-सादा-पाठ टेम्पलेट (ऐसी फ़ाइल जो JSON या YAML नहीं है) लिखता है, तो `uninstall`
-फ़ाइल को केवल तभी हटाता है जब वह Apothem द्वारा शिप किए गए किसी टेम्पलेट की
-असंपादित प्रति हो। जब कोई बाद की रिलीज़ टेम्पलेट बदलती है, तो उसी बदलाव में पिछले
-पाठ का SHA-256 डाइजेस्ट उस मैनिफ़ेस्ट प्रविष्टि की `earlier_digests` सूची में जोड़ें,
-अन्यथा `uninstall` पिछली रिलीज़ द्वारा लिखी गई हर असंपादित प्रति को यथास्थान छोड़
-देता है। नवीनतम रिलीज़ टैग पर पाठ का डाइजेस्ट
-`git show <tag>:<template path> | sha256sum` से लें; टेम्पलेट में कोई
-`${...}` पथ टोकन नहीं होना चाहिए। जब कोई शिप किया गया टेम्पलेट हिसाब में नहीं
-होता, तो `tests/unit/test_template_digests.py` विफल हो जाता है।
-
-### 2. दस्तावेज़ पृष्ठ लिखें
-
-`site/content/docs/harnesses/<slug>.mdx` बनाएँ, जो निम्न को कवर करता हो:
-
-- इंस्टॉलेशन प्रवाह
-- प्रोफ़ाइल-से-नेटिव-कॉन्फ़िग मैपिंग
-- संगतता संबंधी सावधानियाँ
-- सत्यापन विधियाँ
-- अपडेट और अनइंस्टॉल विधियाँ
-- अनुरूपता गेट सतह
-- समस्या-निवारण तालिका
-- कॉन्फ़िगरेशन नॉब तालिका
-
-### 3. परीक्षण लिखें
+रिलीज़ के बाद टेम्पलेट बदलें, तो उसी बदलाव में पिछले टेक्स्ट का SHA-256 digest मैनिफ़ेस्ट प्रविष्टि की `earlier_digests` सूची में जोड़ें। वरना `uninstall` पिछली रिलीज़ की लिखी हर बिना संपादन वाली प्रति को छोड़ देता है।
 
 ```bash
-tests/packaging/test_<slug>_adapter.py
-tests/unit/test_<slug>_adapter.py
+git show <latest release tag>:<template path> | sha256sum
 ```
 
-न्यूनतम परीक्षण कवरेज:
-- `test_install_creates_expected_files`
-- `test_verify_passes_after_install`
-- `test_uninstall_removes_files`
+टेम्पलेट में कोई `${...}` पाथ टोकन नहीं होना चाहिए। जब साथ आने वाले किसी टेम्पलेट का हिसाब न हो, तो `tests/unit/test_template_digests.py` विफल होता है।
 
-### 4. स्थानीय रूप से सत्यापित करें
+## 2. हार्नेस पेज लिखें
 
-अपने Apothem चेकआउट के रूट से:
+`site/content/docs/harnesses/<slug>.mdx` बनाएँ। किसी मौजूदा पेज को नमूना मानें और ये बातें बताएँ:
+
+- इसे इंस्टॉल, जाँच, अपडेट और अनइंस्टॉल कैसे करें
+- प्रोफ़ाइल का हर हिस्सा कहाँ पहुँचता है, और हर सेटिंग जिसे आप बदल सकते हैं
+- टूल इसके साथ क्या नहीं कर सकता
+- अनुरूपता गेट क्या जाँचता है
+- समस्या निवारण की एक तालिका
+
+## 3. इसे परखें
+
+`tests/unit/test_<slug>_adapter.py` में कम से कम यह जाँचें कि इंस्टॉल अपेक्षित फ़ाइलें बनाता है, उसके बाद `verify` पास होता है, और अनइंस्टॉल उन्हें हटाता है और उपयोगकर्ता का अपना टेक्स्ट रखता है। `tests/integration/` के जीवन-चक्र टेस्ट अडैप्टर को रजिस्ट्री से खुद उठा लेते हैं।
+
+फिर इसे अपने चेकआउट के रूट से आज़माएँ। प्रोजेक्ट-स्तर पर कॉन्फ़िगर होने वाले टूल के लिए `--project <folder>` जोड़ें, और टूल आपके पास न हो तो `install` में `--include-absent` जोड़ें।
 
 ```bash
-apothem install --harness <slug>
-apothem verify --harness <slug>
+PYTHONPATH=src python -m apothem install --harness <slug>
+PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-### 5. पुल रिक्वेस्ट सबमिट करें
+## 4. Pull request खोलें
 
-निम्न के साथ एक PR खोलें:
-
-- अडैप्टर कार्यान्वयन
-- `site/content/docs/harnesses/<slug>.mdx` पर दस्तावेज़ पृष्ठ
-- टेस्ट
-- `pyproject.toml` में एंट्री-पॉइंट पंजीकरण, `src/apothem/lib/harness_registry_data.py` में एक `HARNESS_REGISTRY` प्रविष्टि (वहाँ `SUPPORTED_HARNESS_COUNT` बढ़ाएँ), और `src/apothem/schemas/profile.schema.json` के `harnessId` enum में ID
-- चेंजलॉग प्रविष्टि
+- [ ] [डेवलपर गाइड की तालिका](/docs/developer-guide#add-or-change-a-harness-adapter) की हर फ़ाइल, जिनमें `HARNESS_REGISTRY` की पंक्ति, एक से बढ़ाया गया `SUPPORTED_HARNESS_COUNT`, presence प्रविष्टि और `harnessId` मान शामिल हैं
+- [ ] `pyproject.toml` में एंट्री पॉइंट
+- [ ] हार्नेस पेज और टेस्ट
+- [ ] चेंजलॉग की एक प्रविष्टि

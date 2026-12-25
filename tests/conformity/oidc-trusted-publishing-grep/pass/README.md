@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
   Conformant release-workflow fixtures for `oidc-trusted-publishing-grep`.
 

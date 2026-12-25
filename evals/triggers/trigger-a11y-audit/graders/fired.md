@@ -3,5 +3,3 @@ type: tool_used
 tool: Skill
 input_match: '"skill"\s*:\s*"(?:[\w-]+:)?a11y-audit"'
 ---
-
-<!-- SPDX-License-Identifier: MIT -->

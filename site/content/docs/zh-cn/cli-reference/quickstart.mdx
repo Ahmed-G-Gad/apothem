@@ -1,51 +1,56 @@
 ---
 title: "quickstart"
-description: "apothem quickstart 引导式首次运行命令的 CLI 参考。"
+description: "带引导的首次运行命令 apothem quickstart 的 CLI 参考。"
 machineTranslated: true
-sourceHash: "a461df3fe9749c28"
+sourceHash: "39e9348323db12f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-引导式首次运行：确保存在配置档案，预览写入内容，然后安装。
+带引导的首次运行：如果你还没有配置档案就创建一个，预览将写入的内容，安装，并打印接下来要运行什么。
 
-## 概要
+## 语法概要
 
 ```
 apothem quickstart [--harness NAME|all] [--project PATH] [--profile PATH]
-                   [--yes] [--quiet|-q] [--verbose|-v]
+                   [--yes] [--include-absent] [--quiet|-q] [--verbose|-v]
                    [--format plain|json] [--json] [--no-color]
 ```
 
-`quickstart` 是面向新操作者的唯一引导式入口点。它在一条线性流程中：(1) 确保存在共享配置档案——若未找到，则创建一个起始配置档案并提醒你将其个性化；(2) 预览所选工具将要写入的具体文件，按项目根目录与你的主目录分组；(3) 请求确认；(4) 以分组、去除冗余信息的能力说明输出进行安装；(5) 打印推荐的后续命令。
+它仅在终端中、未带 `--yes` 且非 JSON 输出时才能向你提问。
 
-它组合使用 `install` 命令所用的相同构件——而不重新实现它们。`--project` 默认为当前目录。`--harness` 没有默认值：省略它时，`quickstart` 会询问要安装哪个工具，因此首次运行写入的是一个工具的配置。`--harness all` 会安装每个受支持的工具，并且始终是一项显式选择。
+1. **工具。** 未带 `--harness` 时，它列出找到的工具（`Found on this machine: …`）并询问安装哪个。无法询问时，它以用法错误停止，不写入任何内容。
+2. **配置档案。** 如果配置档案文件不存在，它提议创建一个起始配置档案；无法询问时直接创建。然后它指出需要你填写的身份字段。
+3. **工具检查。** 它像
+   [`install`](/docs/cli-reference/install#tool-detection) 那样查找工具。你指名的工具找不到时，运行以
+   `harness.tool_absent` 停止（退出码 `1`）。第 2 步创建的起始配置档案保留。`--harness all`
+   会跳过并列出找不到程序的工具，以及没有程序可检测的 GLM：用 `--harness glm` 安装它。`--include-absent`、`APOTHEM_INCLUDE_ABSENT=1` 或配置档案中的 `install.include_absent`
+   会关闭该检查。
+4. **预览。** 使用 `--harness all` 时，它列出将在项目和你的用户主目录中写入的文件，并在向项目之外写入前询问。带
+   `--yes`、JSON 输出或没有终端时，它不询问直接写入。单个工具的安装没有预览也不提问。如果你拒绝，则什么都不安装，新建的起始配置档案保留。
+5. **安装。** 每个工具有一条说明指出该工具不支持什么。`--verbose` 逐一解释。
+6. **后续步骤。** 它打印要运行的 `apothem verify` 命令，然后是 `apothem doctor`。
 
-## 行为
-
-- **工具**——未提供 `--harness` 时，交互式运行会列出受支持的名称（外加 `all`），并在写入任何内容之前要求选择一个。无法询问的运行（`--yes`、`--format json` 或没有终端）会以一个指出 `--harness` 选项的用法错误停止，并且不写入任何内容。
-- **配置档案**——如果解析出的配置档案路径下没有文件，`quickstart` 会提议创建一个起始配置档案（在 `--yes`、非交互式 shell 或 `--format json` 下自动创建），并指出需要个性化的占位身份字段。
-- **预览 + 确认**——对于 `--harness all`，目标会按两个标题列出（项目根目录与你的主目录），交互式运行会在写入项目之外的内容之前进行确认。单个指定的工具会直接安装，不做预览或提示。`--yes`、非交互式 shell 和 `--format json` 会在不提示的情况下继续。拒绝 `--harness all` 的预览会在安装写入之前中止；第 1 步中创建的起始配置档案会被保留。
-- **安装**——工具原生不支持的能力会按工具汇总为一条分组说明（传入 `--verbose` 可查看逐项能力的详情）；完整列表始终位于 `--format json` 的 warnings 数组中。
-- **下一步**——终端输出会指出后续命令（`apothem verify …`、`apothem doctor`）。`--project` 文件夹会为 shell 加上引号，与 [`doctor`](/docs/cli-reference/doctor) 的做法相同。当引号无法容纳它时，输出会打印到 `--project` 为止的命令，并在其后用文字说明该文件夹；JSON 中的 `recommended_next` 条目则为 `Run apothem verify --harness … with --project set to <folder>`，它不是可以原样运行的命令。
+如果安装因某个文件的 Apothem 标记行而让它保持原样，运行以部分完成结束（退出码 `2`）。此时第一个后续步骤是按警告修复该文件，并运行
+`apothem update --harness NAME`（见[故障排查](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)）。
 
 ## 选项
 
-| 选项 | 描述 |
+| 选项 | 说明 |
 |---|---|
-| `--harness NAME` | 要安装的工具适配器，或用 `all` 表示覆盖整个注册表的集合。没有默认值：交互式运行会询问；非交互式运行必须传入它。 |
-| `--profile PATH` | 共享配置档案 YAML 的路径。默认为 `~/.config/apothem/profile.yaml`。 |
-| `--project PATH` | 项目作用域工具的项目根目录。默认为当前目录。 |
-| `--yes` | 以非交互方式运行完整的引导式序列（跳过每个提示）。 |
-| `--quiet`, `-q` | 抑制信息性输出；只输出错误。 |
-| `--verbose`, `-v` | 打印每项未投射能力的理由，而不是分组说明。 |
+| `--harness NAME` | 要安装的工具，或 `all`。quickstart 无法询问时必填。 |
+| `--profile PATH` | 使用的配置档案（默认：`~/.config/apothem/profile.yaml`）。 |
+| `--project PATH` | 项目级工具的项目文件夹（默认：当前文件夹）。 |
+| `--yes` | 所有问题都回答“是”。 |
+| `--include-absent` | 即使在本机上找不到工具也安装。 |
+| `--quiet`, `-q` | 只打印错误。 |
+| `--verbose`, `-v` | 逐一解释工具不支持的每项功能，而不是每个工具只给一条说明。 |
 | `--format plain\|json` | 输出格式（默认：`plain`）。 |
 | `--json` | `--format json` 的简写。 |
-| `--no-color` | 在输出中禁用 ANSI 颜色码。 |
+| `--no-color` | 禁用输出中的 ANSI 颜色代码。 |
 | `-h`, `--help` | 显示帮助并退出。 |
 
 ## JSON 输出
 
-`--format json` 会输出单个文档，汇总每个引导步骤：
+一个文档涵盖所有步骤：
 
 ```json
 {
@@ -62,29 +67,28 @@ apothem quickstart [--harness NAME|all] [--project PATH] [--profile PATH]
 }
 ```
 
-当安装步骤因为某个文件中的 Apothem 标记行而保持该文件原样时（参见 [`install`](/docs/cli-reference/install#capability-notes)），两个 `status` 值都是 `"partial"`，退出码为 `2`。在纯文本模式下，运行会打印安装的 `✗` 行，然后是推荐的后续步骤。由于在你修复该文件之前 `apothem verify` 对它会失败，此时第一步改为：按照警告所说修复安装保持原样的每个文件，然后对相同的工具运行 `apothem update`（纯文本模式下为 `Fix the files it left:`，JSON 中为第一个 `recommended_next` 条目 `Fix each file the install left as it is, as its warning says, then run apothem update --harness …`），以此代替 `apothem verify`。
+`recommended_next` 的条目可能是一句话而不是命令：部分完成的安装之后，或项目文件夹名称无法安全地为 shell
+加引号时（`Run apothem verify --harness … with --project set to <folder>`）。
 
 ## 示例
 
 ```bash
 apothem quickstart                                  # asks which harness
 apothem quickstart --harness claude-code --yes
-apothem quickstart --harness all --project . --yes  # every harness, explicitly
-apothem quickstart --harness claude-code --json
+apothem quickstart --harness all --project . --yes  # every harness whose tool is found
 ```
 
 ## 退出码
 
 | 代码 | 含义 |
 |---|---|
-| 0 | 引导式运行已完成 |
-| 1 | 预期内的校验、配置档案、工具、项目或适配器错误 |
-| 2 | 部分：批处理在至少一次写入之后停止，或者安装因为 Apothem 标记行而保持了一个 Apothem 在其中维护区块的文件原样 |
-| 64 | 用法错误：未知的选项或命令，或缺失或无效的选项值。在 `--json` 下，该错误是一个代码为 `cli.usage` 的 JSON 信封。 |
+| 0 | 已完成。 |
+| 1 | 配置档案、工具、项目或适配器中的预期内错误，或写入失败并已撤销。`harness.tool_absent` 和 `harness.none_present` 表示没有找到工具；`profile.required` 表示你拒绝了起始配置档案。 |
+| 2 | 部分完成：运行[停止且它写入的某些内容仍然留在那里](/docs/cli-reference/install#an-install-that-fails-partway)，或安装因某个文件的 Apothem 标记行而让它保持原样。 |
+| 64 | 用法错误：未知的选项或命令，或者选项值缺失或无效。使用 `--json` 时，错误是一个代码为 `cli.usage` 的 JSON 信封。 |
 
 ## 另请参阅
 
-- [apothem install](/docs/cli-reference/install)——从共享配置档案物化一个工具
-- [apothem verify](/docs/cli-reference/verify)——确认安装已生效
-- [apothem doctor](/docs/cli-reference/doctor)——环境与安装的健康状况
-- [入门](/docs/install)——完整安装指南
+- [安装指南](/docs/install)：获取 `apothem` 命令
+- [apothem install](/docs/cli-reference/install)：不经引导直接安装
+- [apothem verify](/docs/cli-reference/verify)：检查安装

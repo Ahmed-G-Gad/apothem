@@ -1,58 +1,47 @@
 ---
-title: "Apothem 대 원시 Open-Claw 설정"
-description: "Open-Claw 설정을 직접 유지보수하는 것 대 Apothem의 공유 프로필을 통해 관리하는 것."
+title: "Apothem과 Open-Claw 원본 구성 비교"
+description: "Open-Claw의 openclaw.json과 워크스페이스에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "a63d807f20acee09"
+sourceHash: "94c7d42fedeadfdd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Open-Claw는 `~/.openclaw/openclaw.json`을 읽습니다. Apothem은 공유 명령 코호트와
-스킬 코호트를 `~/.openclaw/.apothem/support/skills/` 아래에 설치하고,
-`~/.openclaw/openclaw.json`의 두 곳을 편집합니다. 그 디렉터리를
-`skills.load.extraDirs`에 추가해 OpenClaw가 스킬을 로드하게 합니다. 또한
-`hooks.internal.entries.bootstrap-extra-files` 훅 항목의 경로 목록에 `apothem/AGENTS.md` 경로를
-추가하고(항목이 없으면 `enabled: true`로 만듭니다), OpenClaw가 각 워크스페이스에
-작성하는 Apothem 규칙 파일을 로드하게 합니다. 그 `agents.defaults.skills`는 여러분이
-소유하는 이름 허용 목록이고 MCP는 CLI 표면이므로, Apothem은 둘 다 작성하지 않습니다.
+Open-Claw는 `~/.openclaw/openclaw.json`과 각 워크스페이스의 지침 파일을 읽습니다
+([스킬 설정](https://docs.openclaw.ai/tools/skills-config),
+[워크스페이스 파일](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)).
+Apothem의 지원은 프리뷰 단계입니다.
 
-## 상태
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | 워크스페이스의 `AGENTS.md` | 각 워크스페이스의 `apothem/AGENTS.md`. `bootstrap-extra-files` 훅이 읽어 오며, 이 훅에 대한 여러분의 항목이 없으면 설치가 훅을 켬 |
+| 스킬과 명령 | `~/.openclaw/skills/` 또는 워크스페이스의 폴더 | `~/.openclaw/.apothem/support/skills/`에 두며, 설치가 이 폴더를 `skills.load.extraDirs`에 추가 |
+| 규칙, 도우미, 훅 | Open-Claw에서 설정 | `~/.openclaw/.apothem/support/`의 참고 파일 |
 
-**프리뷰.** Open-Claw 어댑터는 현재 문서화된 설정 파일, 추가 스킬 디렉터리
-표면, 번들된 `bootstrap-extra-files` 훅을 대상으로 합니다. 규칙은 워크스페이스
-파일 `apothem/AGENTS.md`를 통해 로드되며, 템플릿·에이전트·훅 자료는 Apothem 지원
-자료로 남습니다.
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## 노력 비교
+## 그대로 유지되는 것
 
-| 작업 | 원시 수동 설정 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 재사용 가능한 스킬 작성 | 설정과 스킬 디렉터리를 직접 편집 | 공유 코퍼스에 한 번 작성 |
-| 코호트를 다른 하니스와 정렬 유지 | 도구별 수동 | `apothem update` 시 자동 |
-| 설정 설치 / 제거 | 수동 | `apothem install` / `apothem uninstall` |
-| 설정이 올바른지 검증 | 수동 검사 | `apothem verify --harness open-claw` |
+- 워크스페이스마다 있는 자체 `AGENTS.md`와 `openclaw.json`의 다른 모든 키.
+- `openclaw mcp` 명령이 관리하는 MCP 서버와 스킬 허용 목록
+  `agents.defaults.skills`.
+- Apothem 스킬과 이름이 같은 여러분의 스킬: Open-Claw는
+  `skills.load.extraDirs`를 마지막에 읽으므로 여러분의 스킬이 사용됩니다.
+- 여러분의 파일을 `~/.openclaw/apothem/rules/`에 두지 마세요. 설치와 업데이트
+  때마다 Apothem이 넣지 않은 것은 백업한 뒤 삭제합니다.
 
-## Apothem이 관리하는 것
+## 옮겨 오기
 
-Open-Claw 어댑터는 `openclaw.json`을 작성하고, Apothem의 슬래시 명령을 스킬로
-감싸며, Apothem 스킬을 참조된 지원 디렉터리로 복사하고, 규칙·템플릿·에이전트·훅
-자료를 Apothem 지원 하위 트리 아래에 보관합니다.
-또한 각 워크스페이스에 `apothem/AGENTS.md`를 작성하고 번들된
-`bootstrap-extra-files` 훅에 등록하므로, OpenClaw는 워크스페이스 자체의
-`AGENTS.md`를 바꾸지 않고 Apothem 규칙을 로드합니다.
-OpenClaw는 워크스페이스, `~/.agents/skills`, `~/.openclaw/skills` 소스 다음에
-`skills.load.extraDirs`를 읽으므로, 그중 어디에든 같은 이름의 스킬이 있으면
-Apothem 사본 대신 그것이 사용됩니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 마이그레이션 경로
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. 아직 만들지 않았다면 `apothem profile init`을 실행해 공유 프로필을
-   생성합니다.
-2. 재사용 가능한 Open-Claw 스킬이나 명령 프롬프트를 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness open-claw`를 실행해 네이티브 설정과 지원 스킬
-   디렉터리를 렌더링합니다.
-4. `apothem verify --harness open-claw`를 실행해 설정이 안착했는지 확인합니다.
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness open-claw`를 실행하세요.
 
-## 다음 읽을거리
-
-- [Open-Claw 어댑터 참조](/docs/harnesses/open-claw)
-- [비교 개요](/docs/comparison)
+모든 파일, 제한, 알려진 문제는 [Open-Claw 페이지](/docs/harnesses/open-claw)에
+있습니다.

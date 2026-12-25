@@ -1,81 +1,59 @@
 ---
 title: "/research-design"
-description: "/research-design — Mengoperasionalkan hipotesis menjadi prediksi yang dapat diuji dan merancang studi (variabel, kontrol, sampel, daya), lalu membekukan rencana analisis sebagai praregistrasi."
+description: "Merancang studi dan membekukan rencana analisisnya sebelum pengumpulan data."
 machineTranslated: true
-sourceHash: "1baac97c9c4a2037"
+sourceHash: "f828ae2c3fe36328"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Peneliti Utama (rancangan studi)
-- **Posisi pipeline:** tengah rantai
+Tahap 7. Mengubah hipotesis menjadi studi: apa yang diukur, pada siapa atau apa, berapa banyak,
+dan bagaimana hasil akan dinilai. Lalu tahap ini membekukan rencana analisis. Tahap ini tidak mengumpulkan data
+untuk hasil akhir; uji pendahuluan bersifat eksploratif.
 
-Mengoperasionalkan hipotesis menjadi prediksi yang dapat diuji dan merancang studi atau eksperimen — variabel, kondisi kontrol, unit eksperimental, alokasi dan penyamaran, sampel, instrumen, analisis daya, ancaman terhadap validitas — lalu menghasilkan praregistrasi yang membekukan rencana analisis sebelum pengumpulan data.
+## Penggunaan
 
-## Pemanggilan kanonis
-
-```bash
-/research-design
+```text
+/research-design [--suite-name NAME] [--override] [--design TYPE]
+                 [--alpha LEVEL] [--power LEVEL]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `--design TYPE` | Jenis studi, dari daftar di bawah. |
+| `--alpha LEVEL` | Ambang signifikansi. |
+| `--power LEVEL` | Kekuatan statistik yang dipakai untuk menentukan ukuran sampel. |
 
-```bash
-/research-design [--suite-name NAME]
-```
+Tahap ini menanyakan setiap nilai yang tidak Anda berikan dan tidak pernah mengasumsikan ambang.
+Lihat [aturan yang berlaku untuk semua tahap riset](/docs/pipeline#rules-the-research-stages-share) untuk `--suite-name` dan `--override`.
 
-## Masukan
+Jenis: `between-subjects`, `within-subjects`, `factorial`, `randomized-controlled`,
+`cohort`, `case-control`, `cross-sectional`, `benchmark-comparison`, `ablation-study`,
+`case-study`, `interview-study`, `ethnography`, `archival-corpus`, `textual-comparison`,
+`proof-plan`, `build-evaluate`, `systematic-review`.
 
-`_inputs/proposal.md` (rencana-acuan dari `/research-proposal`, tahap pendahulu), `_inputs/synthesis.md` (peta SOTA + pernyataan kesenjangan), dan `_spec/research-spec.md` (hipotesis).
+Tahap ini memerlukan spesifikasi, sintesis, serta proposal atau alasan tercatat untuk
+melewatinya.
 
-## Keluaran
+## Yang perlu Anda ketahui
 
-`_inputs/study-design.md` (prediksi yang dioperasionalkan, spesifikasi variabel, kondisi kontrol, unit eksperimental, rencana alokasi dan penyamaran, sampel, instrumen, analisis daya, ancaman terhadap validitas) + `_inputs/preregistration.md` (rencana analisis yang dibekukan, termasuk kondisi kontrol beserta kriteria lolosnya, rencana alokasi dan penyamaran, penanganan hasil yang hilang, dan setiap peninjauan interim).
+- Ukuran sampel ditentukan untuk efek terkecil yang penting bagi Anda, bukan untuk efek yang
+  dilaporkan studi terdahulu. Bila Anda tidak bisa mengumpulkan cukup, tahap ini menyebutkan efek mana yang bisa
+  dideteksi studi. Bidang yang menentukan ukuran studi berdasarkan presisi atau informasi memakai dasar itu sebagai gantinya.
+- Unit, cara penetapannya, siapa yang dibuat tidak mengetahui penetapan, kontrol,
+  dan urutan pelaksanaan ditetapkan di sini; tidak ada uji di kemudian hari yang bisa memperbaikinya.
+- Metode yang dibandingkan mendapat anggaran yang sama bila memakai anggaran, dan pengujian mencakup kasus tempat klaim Anda
+  seharusnya gagal.
+- Pencarian otomatis atas kandidat berjalan paling banyak `eval.discovery_budget` (5) putaran.
+  Bila Anda memilih menjalankan metode acak berulang kali, masing-masing berjalan `research.repetition_floor`
+  (30) kali.
+- Pertanyaan etika yang masih terbuka menghentikan tahap ini.
+- Bila data sudah ada, bekukan rencana sebelum Anda melihat hasilnya, dan
+  catat apa yang sudah Anda lihat.
 
-## Hilir
+## Yang ditulis
 
-/research-experiment (konsumen hilir)
+- `_inputs/study-design.md`: desainnya.
+- `_inputs/preregistration.md`: rencana yang dibekukan. Ditulis sekali, tidak pernah disunting.
+- Bila diperlukan: `_inputs/design-constructs.md`, `_outputs/model.md`, dan
+  `_outputs/discovery-record.md`.
 
-## Fase alur kerja
-
-Perintah ini mengikuti alur kerja pipeline `/research` standar:
-
-1. **Muat konteks** — Baca sintesis dan hipotesis spesifikasi.
-2. **Verifikasi Gerbang Urutan** — Konfirmasi `_inputs/proposal.md` (dan `_inputs/synthesis.md` serta `_spec/research-spec.md` di hulu) ada; jika tidak, hentikan dengan `Blocked: run /research-proposal first`.
-3. **Rancang studi** — Operasionalkan prediksi; spesifikasikan variabel, kondisi kontrol, dan instrumen; tetapkan unit eksperimental, alokasi ber-seed, rencana penyamaran, dan urutan pelaksanaan; tentukan ukuran sampel untuk analisis yang direncanakan; cantumkan ancaman terhadap validitas.
-4. **Praregistrasi** — Bekukan rencana analisis, kondisi kontrol, alokasi, dan penyamaran sebelum pengumpulan data apa pun.
-5. **Perbarui manifes serah-terima** — Catat jalur rancangan studi dan praregistrasi.
-6. **Keluarkan rancangan** — `_inputs/study-design.md` + `_inputs/preregistration.md`.
-
-## Struktur dan penentuan ukuran
-
-- **Struktur ditetapkan dalam rancangan, bukan dalam analisis.** Rancangan menyebutkan unit eksperimental dan unit analisis, prosedur alokasi beserta jadwalnya yang ber-seed dan, ketika unit terdaftar satu demi satu, penyembunyiannya, siapa yang disamarkan (atau mengapa penyamaran tidak layak dilakukan), faktor pengganggu dan bagaimana masing-masing diblok, diacak, atau dipertahankan, serta urutan pelaksanaan. Rancangan merencanakan pembanding serta kontrol positif dan negatif yang akan dijalankan eksperimen. Kontrol yang ditambahkan setelah pembekuan adalah penyimpangan yang diungkapkan.
-- **Sapuan satu faktor tidak dapat menunjukkan interaksi.** Ketika komponen atau parameter diduga berinteraksi, rancangan menambahkan tata letak gabungan atas himpunan yang diduga dan mempraregistrasikan interaksi yang diklaimnya.
-- **Efek terkecil yang diminati berasal dari spesifikasi.** Efek ini dapat ditelusuri ke metrik keberhasilan spesifikasi atau ke ambang signifikansi praktis yang dilandasi sintesis. Efek yang dilaporkan studi terdahulu membatasi rentang yang masuk akal dan tidak pernah menggantikan efek terkecil yang diminati.
-- **Tentukan ukuran untuk analisis yang akan dijalankan.** Tujuan setiap klaim primer (superioritas, non-inferioritas, atau ekuivalensi) dan arah ujinya ditetapkan dalam rancangan, dan masing-masing diberi daya pada efek terkecil yang diminatinya sendiri pada ambang per-uji yang tersisa setelah koreksi yang dinyatakan. N yang dibutuhkan dilaporkan sebagai rentang di seluruh efek yang masuk akal; ketika kelayakan membatasi N, efek terkecil yang dapat dideteksi pada N tersebut dilaporkan dan efek terkecil yang diminati dinyatakan tidak memiliki daya.
-- **Kelonggaran dan simulasi.** N menghitung unit independen dan dinaikkan untuk korelasi dalam klaster; target pengumpulan berasal dari N yang dianalisis melalui tingkat kehilangan yang dicatat. Ketika tidak ada bentuk tertutup yang cocok dengan analisis yang direncanakan, daya diestimasi melalui simulasi dengan alat, versi, seed, dan galat Monte Carlo yang dicatat, dan aturan sekuensial menetapkan jumlah peninjauan dan batasnya dalam praregistrasi.
-
-## Landasan ketelitian
-
-Untuk studi yang mengandung perbandingan, rancangan menetapkan, dan mempraregistrasikan, landasan empiris: satu anggaran terpadu di seluruh metode yang dibandingkan (waktu-dinding setara dan, bila bermakna, jumlah evaluasi setara), setidaknya tiga puluh pengulangan per instans untuk metode stokastik, faktor ablasi yang menonaktifkan satu komponen setiap kali, sapuan sensitivitas atas setiap parameter, dan konfigurasi otomatis pada pembagian pelatihan yang dievaluasi pada pembagian uji yang terpisah. Kedalaman landasan berskala sesuai ambisi tempat-terbit sasaran.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Blocked: run /research-proposal first | Tidak ada rencana-acuan | Jalankan `/research-proposal` untuk menghasilkan `_inputs/proposal.md` |
-| Rancangan kurang daya | Sampel terlalu kecil untuk efeknya | Jalankan ulang analisis daya untuk analisis yang direncanakan; ubah ukuran sampel, atau laporkan efek terkecil yang dapat dideteksi dan nyatakan bahwa efek terkecil yang diminati tidak memiliki daya |
-| Struktur diserahkan kepada analisis | Unit, alokasi, penyamaran, atau urutan pelaksanaan tidak ditetapkan dalam rancangan | Tetapkan dalam rancangan dan praregistrasi; tidak ada uji yang diterapkan setelahnya yang dapat memisahkan perancu yang dibangun oleh tata letak |
-| Estimasi terdahulu dipakai sebagai efek sasaran | Efek yang dilaporkan satu studi menggantikan efek terkecil yang diminati | Landasi sasaran pada metrik keberhasilan spesifikasi; gunakan studi terdahulu hanya untuk membatasi rentang |
-| Rencana analisis tidak dibekukan | Praregistrasi dilewati | Tulis `_inputs/preregistration.md` sebelum pengumpulan data |
-
-## Contoh
-
-```bash
-# Rancang studi dan praregistrasikan rencana analisis
-/research-design --suite-name <name>
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/research-experiment`](/docs/pipeline/research-experiment).

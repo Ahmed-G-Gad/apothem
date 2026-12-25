@@ -1,16 +1,11 @@
 ---
 title: "Antigravity"
-description: "Antigravity（プレビュー）向けの Apothem ハーネスアダプター。"
+description: "Apothem が Google Antigravity 向けに設定するもの: CLI、App、IDE 向けのスキル、ルール、サブエージェントを含むプラグイン、各部分の置き場所、更新で削除されるもの。"
 machineTranslated: true
-sourceHash: "118489f90032784e"
+sourceHash: "3fb75bedaf50414b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **ベンダー：** Google
-- **インストール名：** `antigravity`
-- **ステータス：** プレビュー
-- **ネイティブ設定：** `~/.gemini/GEMINI.md` および
-  `~/.gemini/config/plugins/apothem/`
+Google の Antigravity には、`~/.gemini/GEMINI.md` 内のブロックと、Apothem のスキル、ルール、サブエージェントを含むプラグイン 1 つが入ります。CLI、App、IDE はいずれもこのプラグインを読み込みます。このアダプターはプレビュー版です。
 
 ## インストール
 
@@ -18,149 +13,70 @@ sourceHash: "118489f90032784e"
 apothem install --harness antigravity
 ```
 
-アダプターは共有プロファイルを `~/.gemini/GEMINI.md` にレンダリングし、Apothem のサポートコホートを Antigravity プラグインとしてインストールします。プラグインフォルダーは Antigravity の CLI、App、IDE で共有されるため、3 つすべてがプラグインを読み込みます。
+CLI は自分で更新します。`AGY_CLI_DISABLE_AUTO_UPDATE=true` で自動更新を無効にしている場合は、先に CLI を更新してください。古いリリースはこのフォルダーからプラグインを読み込みません。
 
-**書き込まれるファイル：** `~/.gemini/GEMINI.md`、
-`~/.gemini/config/plugins/apothem/plugin.json`、
-`~/.gemini/config/plugins/apothem/skills/`、
-`~/.gemini/config/plugins/apothem/rules/`、
-プラグイン内の変換済みローカルヘルパー定義、
-`~/.gemini/config/plugins/apothem/.apothem/support/templates/`、および
-`~/.gemini/config/plugins/apothem/.apothem/support/hooks/`。インストールでは
-Apothem のデータフォルダー（デフォルトは `~/.gemini/.apothem/`）も作成され、
-その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
+## 書き込まれるもの
 
-`~/.gemini/GEMINI.md` 内の Apothem ブロックは、Apothem サポートファイルのセクションで終わります。
-このセクションは、リポジトリ形式の各参照が解決される先の絶対ディレクトリを示します。`rules/<name>.md` はプラグインの `rules/` 配下に、`templates/...` と `hooks/...` はプラグインの `.apothem/support/` 配下に解決されます。
+| `~/.gemini/` 配下 | 内容 |
+| --- | --- |
+| `GEMINI.md` | Apothem ブロック 1 つ: あなたのプロファイルと、サポートファイルの完全なパス。ブロックの周りのあなたの文章は残ります |
+| `config/plugins/apothem/plugin.json` | プラグインの名前、バージョン、掲載情報 |
+| `config/plugins/apothem/README.md`、`assets/logo.svg` | プラグインのページに表示される内容 |
+| `config/plugins/apothem/skills/` | スキルと、スキルとしてのコマンド |
+| `config/plugins/apothem/rules/` | ルール |
+| `config/plugins/apothem/agents/` | サブエージェント |
+| `config/plugins/apothem/.apothem/support/` | 参照用のテンプレートとフックファイル |
+| `.apothem/` | あなたのデータ: `contexts/`、`learning/`、`memory/`。[プラン](/docs/reference/plans-discipline)は各プロジェクトに残ります |
 
-**プラグインフォルダー。** Antigravity は、登録の手順なしに `~/.gemini/config/plugins/<name>/` からプラグインを読み込みます（[Antigravity のプラグインに関するドキュメント](https://antigravity.google/docs/plugins)）。アダプターは Apothem プラグインをそこに書き込みます。
-現在の CLI リリースはこのフォルダーからプラグインを読み込みます。CLI は自身を更新するため、`AGY_CLI_DISABLE_AUTO_UPDATE=true` で更新を無効にしている場合は、プラグインを当てにする前に CLI を更新してください。
-Antigravity の App と IDE も同じフォルダーを読み込むため、常時適用のルール、スキル、ヘルパー定義を含む Apothem プラグインは 3 つすべてに適用されます。
-Antigravity は、プラグインをツールごとに切り替える仕組みを文書化していません。`plugin.json` には、プラグインをそのうちの 1 つに限定するフィールドがありません。
-以前の Apothem リリースは、プラグインを CLI 自身のデータフォルダーである `~/.gemini/antigravity-cli/plugins/apothem/` に書き込んでいました。そのようなインストールに対するインストールまたは更新は、そのフォルダーをバックアップしてから削除します（[アンインストール](#アンインストール)を参照）。
+- **登録手順はありません。** Antigravity は `~/.gemini/config/plugins/<name>/` にあるプラグインをすべて読み込みます（[plugins](https://antigravity.google/docs/plugins)）。プラグインを CLI、App、IDE のいずれかに限定する方法は、ドキュメントに記載されていません。
+- **ほかのツールも `~/.gemini/GEMINI.md` を読む**ため、ブロックは特定のツールを読み手として名指ししません。該当するツールは[レジストリ](/docs/reference/harness-registry#shared-roots)に一覧があります。
+- **フックは登録されません。** Antigravity は独自の `hooks.json` 形式を使い、Apothem はまだこの形式を書き込みません。
+- **`plugin.json` にキーを追加する場合:** `agy plugin validate` は、[公開されているスキーマ](https://antigravity.google/docs/build-plugins)にないキーを報告します。
 
-**プラグインのルール。** Antigravity は、プラグインの `rules/` ディレクトリ内のファイルのうち、有効な `trigger` で始まらないものをすべて破棄します（[Antigravity のルールに関するドキュメント](https://antigravity.google/docs/rules)）。
-そのため、Apothem の各ルールはインストール時に変換されます。
-常に適用されるルールには `trigger: always_on` が、パスにスコープされたルールには同じパターンを `globs` に持つ `trigger: glob` が、それ以外のルールには `trigger: model_decision` が付与されます。
-すべてのルールは自身の `description` と、メンテナー向けの相互参照である末尾の `## Bindings` セクションを除いた本文を保持します。
-5 つのルールが常に適用されます：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`、そしてルールインデックスの `apothem-rule-index` で、インデックスは他のすべてのルールとそれをいつ読むべきかを名指しします。
-その他のルールは `trigger: glob` を持ちます。
-Antigravity は常時適用のルール全体で 20,000 トークンの予算を共有し、それを超えると、最も大きいルールをオンデマンドのポインターに変えます。5 つのルールは合計で約 5,000 トークンなので、どれもポインターには変えられません。
+**ブラウザーとデスクトップ:** ブラウザー操作は組み込みです。Antigravity アプリはブラウザー用のサブエージェントを動かし、CLI と IDE にはローカルの Chrome を操作する `/browser` コマンドがあります。デスクトップ操作は、あなたが追加する MCP サーバーで行います。
 
-**プラグインマニフェスト。** `plugin.json` は `name` と `description` のみを持ちます。
-Antigravity の [Build plugins ページ](https://antigravity.google/docs/build-plugins)で公開されているプラグインスキーマは、`name` を必須とし、`displayName`、`version`、`author` などのキーも列挙していますが、それ以外のキーは認めません。そのため、`agy plugin validate` は列挙されていないキーを報告します。
+### ルール
 
-**プラグインのヘルパー。** プラグインの `agents/` ディレクトリ内のヘルパー定義は、`name` と `description` を持ちます。
-Antigravity の `tools` リストは独自のツール名を使用し、ドキュメントは、未知の名前がサブエージェントをハングさせる可能性があると警告しています。
-そのため、ツールリストは出力されず、ヘルパーは親のツールを継承します。
-Antigravity には読み取り専用の制限を強制する仕組みが何もないため、それらのヘルパーの説明からは「読み取り専用」というラベルが外されます。
+Antigravity は、有効な `trigger` で始まらないプラグインルールを無視します（[rules](https://antigravity.google/docs/rules)）。そのため、インストールはルールを 1 つずつ変換します。
 
-**共有ユーザーアンカー。** `~/.gemini/GEMINI.md` は、Gemini ファミリーのツールにとってのユーザースコープのアンカーでもあります。
-Antigravity アダプターは、ルール、スキル、ヘルパー定義、テンプレート、フックファイルを `~/.gemini/config/plugins/` 配下の `apothem` プラグイン内に保持するため、汎用的な Gemini CLI のプロジェクトディレクトリを占有しません。
-Apothem のデータフォルダーはプラグインの外、デフォルトでは `~/.gemini/.apothem/` にあります。
-`~/.gemini/GEMINI.md` を読み込むツールは 1 つではないため、そこにある Apothem ブロックは、単一のツールを読み手として名指ししないグローバルなガイダンスとして書かれます。
+- **常に有効な 5 つのルール:** `agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`、そしてほかのすべてのルールの名前と読むタイミングを示す `apothem-rule-index`。
+- **そのほかはパスに応じて読み込まれます。** `trigger: glob` と、ルールのパターンを `globs` に指定します。
+- 各ルールは `description` と本文を保ちます。ただし、末尾のメンテナー向けの `## Bindings` 節は含みません。
 
-## プロファイルからネイティブ設定へのマッピング
+常に有効なルールとグローバルルールは、あなたのルールも含めて 20,000 トークンを分け合います。これを超えると、Antigravity は大きいものから順に、必要に応じて読む参照に置き換えます。Apothem の 5 つは約 6,000 トークンを使います。
 
-アダプターは Apothem の共有プロファイルを読み取り、`apothem install` または `apothem update` を実行するたびに、命令アンカーとサポートコホートをレンダリングします。
+### サブエージェント
 
-## 互換性に関する注意
+サブエージェントのファイルには `name` と `description` はありますが、ツール一覧がないため、サブエージェントは親のツールを引き継ぎます。Antigravity には独自のツール名があり、知らないツール名があるとサブエージェントが停止することがあると、ドキュメントは警告しています。読み取り専用の制限を強制する仕組みもないため、説明文に「read-only」とは書きません。
 
-プレビュー版のアダプターです。
-`GEMINI.md` アンカーはアクティブな命令コンテンツです。Antigravity プラグインは、変換されたコマンドスキル、再利用可能なスキル、ローカルヘルパー定義、ルール、テンプレート、フックのサポート素材を、明確な Apothem 所有の名前空間に保持します。
-フックファイルは、アダプターが Antigravity の `hooks.json` 向けのスキーマ変換レイヤーを持つまで、アクティブな Antigravity フックイベントとして登録されません。
+### スキル名
 
-## 検証
+Antigravity のドキュメントは、プラグインスキルの形式を 2 通り示しています。あるページでは `apothem:<name>`、プラグインのページでは `/<name>` です。どちらが適用されるかは書かれていません。実際の名前を確認するには、CLI では `/skills` を実行します。App では **Settings**（左サイドバーの一番下）を開き、プロジェクトを選んで **Customizations** を確認してください。`agy plugin list --json` は接頭辞を省くため、確認には使えません。
 
-```bash
-apothem verify --harness antigravity
-```
+`/plan` と `/goal` は Antigravity 独自のコマンドなので、インストールはこれらの名前のスキルを書き込みません。
 
-verify コマンドは次のことを確認します。
+`~/.agents/skills/` を使うツールにも Apothem をインストールすると、スキルが[2 回表示される](/docs/reference/harness-registry#skills-listed-twice)ことがあります。
 
-1. ネイティブのコンテキストファイル `~/.gemini/GEMINI.md` が存在し、空ではないこと。
-2. プラグインフォルダー内の各管理対象がそろっていること。プラグインのマニフェスト
-   `plugin.json` が存在し、空ではなく、JSON として解析でき、プラグインの
-   `skills/`、`rules/`、`agents/`、`.apothem/support/templates/`、
-   `.apothem/support/hooks/` の各フォルダーが存在すること。フォルダーが欠けていると確認は失敗します。
-   verify はプラグイン名を確認しません。名前を変更した後は、そのフィールドを自分で確認してください。
+## 確認・更新・アンインストール
 
-`--profile PATH` を付けると、インストールされたファイルがそのプロファイルと一致することも確認します。
+3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Antigravity の場合は次のとおりです。
 
-## 更新
+- **verify** は `plugin.json` のプラグイン名を確認しません。変更した場合は自分で確認してください。
+- **2 つの古いパスは**、インストール、更新、アンインストールのたびに、中にあるあなたのファイルも含めて**削除されます**。どちらも削除前にバックアップします。
+  - `~/.gemini/antigravity-cli/plugins/apothem/`。以前のリリースがプラグインを置いていた場所です。
+  - `~/.antigravity/profile.yaml`。このファイルを書き込む Apothem のリリースはありません。自分のファイルがある場合は、先に別の場所へ移してください。
+- **リンクがあると、その削除は止まります。** 古いプラグインのパス、その上位、または中にあるシンボリックリンクや Windows のジャンクションは残り、そのリンク名を示す警告が出ます。リンク先には触れません。現在のプラグインを指している場合は、古いパスを使うものがなくなってから、自分で削除してください。
+- 古いプラグインフォルダーを削除できない場合、**アンインストールは失敗します**。
 
-```bash
-apothem update --harness antigravity
-```
+### App のデータがなくなった場合
 
-現在の共有プロファイルの状態からネイティブ設定を再導出します。
-`~/.config/apothem/profile.yaml` を編集した後、またはインストール済みの Apothem パッケージをアップグレードした後に実行してください。
+以前のリリースは、インストールと更新のたびに App 固有のフォルダー `~/.gemini/antigravity/` を削除していました。このフォルダーには、MCP サーバーのサインイン用トークン（`mcp_oauth_tokens.json`）、セッションのトランスクリプト（`brain/`）、古いグローバルスキル（`skills/`）、`sidecar_data/` があります。このリリースはこのフォルダーに触れません。CLI のフォルダー（`~/.gemini/antigravity-cli/`）と IDE のフォルダー（`~/.gemini/antigravity-ide/`）の設定と履歴は残っています。
 
-## アンインストール
+削除のたびに、先に `~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` にコピーが保存されました。このリリースはそのコピーを削除しませんが、以前のリリースは最新の 10 件だけを残し、削除した可能性があります。
 
-```bash
-apothem uninstall --harness antigravity
-```
+1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
+2. そこから必要なものを、手作業で `~/.gemini/antigravity/` にコピーして戻してください。各 `<timestamp>` には、そのインストールまたは更新の時点のフォルダーが入っています。
 
-`~/.gemini/GEMINI.md` から Apothem ブロックを取り除き、その中にある他のテキストはそのまま残します。
-ファイルが削除されるのは、中に他に何も残っていない場合のみです。
-また、プラグインフォルダー `~/.gemini/config/plugins/apothem/` 内の `plugin.json` から Apothem のキーを取り除き、あなた自身のキーは残します。
-さらに、そのフォルダーの `skills/`、`rules/`、`agents/`、`.apothem/support/` の各サブフォルダー内にある Apothem のファイルを取り除きます。そこにある他のファイルはそのまま残ります。
-データフォルダー内の `memory/`、`contexts/`、`learning/` の各ストアも、別の Apothem インストールがまだ使っていない限り削除されます。
-各ファイルは、変更または削除される前に `~/.apothem/backups/` 配下にバックアップされます。
-共有プロファイルの YAML と Apothem エンジンには影響しません。
+該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。
 
-以前のリリースによるインストールは、プラグインを CLI 自身のデータフォルダーである `~/.gemini/antigravity-cli/plugins/apothem/` に保持しています。
-そのようなインストールに対するインストール、更新、アンインストールは、そのフォルダーを `~/.apothem/backups/` 配下にバックアップしてから削除します。その中にあるあなた自身のファイルも含まれます。
-そのパス、その上位、またはフォルダー内にあるシンボリックリンクや Windows ジャンクションはその場に残され、それを名指しする警告が出ます。リンク先のものは変更もバックアップもされません。
-そのパスにあり、現在のプラグインフォルダーを指すリンクは、毎回の実行で警告とともにその場に残されます。アンインストール後も残るため、古いパスを何も使わなくなったら自分で削除してください。
-したがって、アンインストールは以前のフォルダーを削除し、現在のフォルダーからは上で説明した Apothem のファイルだけを削除します。
-アンインストールは各警告を出力し、以前のフォルダーの削除に失敗した場合は、成功ではなく失敗を報告します。
-
-インストール、更新、アンインストールのたびに、`~/.antigravity/profile.yaml` も `~/.apothem/backups/` 配下にバックアップされてから削除されます。
-そのファイルを書き込む Apothem リリースはないため、これらのコマンドを実行する前に、そこにあるあなた自身のファイルを移動してください。
-
-インストール、更新、アンインストールは、Antigravity App のデータフォルダーである `~/.gemini/antigravity/` に一切触れません。
-（CLI のデータフォルダーは `~/.gemini/antigravity-cli/`、IDE のデータフォルダーは `~/.gemini/antigravity-ide/` です。）
-App のフォルダーには、MCP サーバー向けのサインイントークン（`mcp_oauth_tokens.json`）、セッションのトランスクリプト（`brain/`）、従来のグローバルスキルフォルダー（`skills/`）、そして `sidecar_data/` が保持されています。
-以前のリリースは、そのフォルダーを Apothem が最初のリリースより前に使っていたレイアウトとして扱い、インストールと更新のたびに `~/.apothem/backups/` 配下にバックアップしてから削除していました。
-`~/.gemini/antigravity-cli/` にある CLI 自身の設定とセッション履歴は影響を受けていません。
-
-App のサインイン、セッションのトランスクリプト、またはあなたのスキルが見当たらなくなった場合、そのコピーは
-`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/` にあります。フォルダーを見つけた以前のインストールまたは更新ごとに 1 セットずつあり、それぞれがその時点のフォルダーを保持しています。
-Apothem は Antigravity のバックアップセットを最新の 10 個しか保持しないため、古いインストールのコピーはすでに失われている可能性があります。また、次のインストール、更新、アンインストール、ロールバックで再び整理されます。
-必要なセットは、先に `~/.apothem/backups/` の外へコピーしてください。
-
-## コンフォーミティゲート
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-プロジェクトのフォルダーから実行します。Windows では、`python3` の代わりに `python` を使い、
-フルパスを指定します。Windows PowerShell と cmd は `~` を展開しないためです。
-PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、
-cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。このパスは
-インストーラーがエンジンを置く場所で、`-E -s` はあなたの `PYTHONPATH` とユーザーの
-site-packages をゲートから締め出します。両者とその他のインストールについては
-[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-## トラブルシューティング
-
-| 症状 | 対処 |
-|---------|-----|
-| 設定ファイルが見つからない | `apothem install --harness antigravity` を再実行する |
-| 検証が失敗した | `apothem update --harness antigravity` を実行してから、再度検証する |
-| 想定外の設定内容 | `~/.config/apothem/profile.yaml` または `--profile PATH` を確認してから、`apothem update --harness antigravity` を再実行する |
-
-## 設定ノブ
-
-| フラグ | デフォルト | 説明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | ファイルを書き込まずにインストールをプレビューする。 |
-
-## 関連項目
-
-- [すべてのハーネス](/docs/harnesses) — サポート対象ツールの完全なカタログ
-- [インストールガイド](/docs/install) — このハーネスに Apothem をインストールする
-- [`apothem harnesses` リファレンス](/docs/cli-reference/harnesses) — CLI からアダプターを一覧表示して調べる
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

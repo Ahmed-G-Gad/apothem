@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """No package reaches another top-level package's underscore-prefixed names.
 
 A name with a leading underscore is private to its package. When the CLI, the

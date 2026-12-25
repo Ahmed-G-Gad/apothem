@@ -10,11 +10,25 @@
           "registry": "npm",
           "name": "@anthropic-ai/claude-code",
           "tag": "latest",
-          "reviewed": "2.1.317",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "2.1.354",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
           "evidence": "the npm package `@anthropic-ai/claude-code`",
-          "note": "The setup page names this package and upgrades it through its latest tag, the default release channel. Recorded from the npm registry on 2026-11-03; the pin names no version."
+          "note": "The setup page names this package and upgrades it through its latest tag, the default release channel. The pin's 2026-12-22 snapshot note names 2.1.354 (published 2026-12-21) as that tag's version."
+        }
+      ]
+    },
+    "cline": {
+      "channels": [
+        {
+          "registry": "npm",
+          "name": "cline",
+          "tag": "latest",
+          "reviewed": "3.0.77",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
+          "evidence": "the CLI installs with `npm install -g cline`",
+          "note": "The Cline CLI. The pin names cli-v3.0.77 as current on 2026-12-16, and the npm registry still served it as latest on 2026-12-22."
         }
       ]
     },
@@ -24,11 +38,11 @@
           "registry": "npm",
           "name": "@tencent-ai/codebuddy-code",
           "tag": "latest",
-          "reviewed": "2.179.3",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "2.191.3",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
           "evidence": "the npm package `@tencent-ai/codebuddy-code`",
-          "note": "CodeBuddy Code, the CLI the pin's CLI pages describe. Recorded from the npm registry on 2026-11-03; the pin names no version. The npm registry answers GitHub's runners, which the CodeBuddy docs host does not."
+          "note": "CodeBuddy Code, the CLI the pin's CLI pages describe. The pin names 2.191.3 (2026-12-15) as current on 2026-12-22 and read the changelog by keyword. The npm registry answers GitHub's runners, which the CodeBuddy docs host does not."
         }
       ]
     },
@@ -37,27 +51,39 @@
         {
           "registry": "github",
           "name": "openai/codex",
-          "reviewed": "0.163.0",
-          "reviewed_on": "2026-10-26",
+          "reviewed": "0.179.0",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
           "evidence": "github.com/openai/codex/releases",
-          "note": "Release tags read rust-v followed by the version. The pin read codex plugin marketplace add --help from codex-cli 0.163.0 on 2026-10-26, when rust-v0.164.0 (published 2026-10-23) was already out."
+          "note": "Release tags read rust-v followed by the version. The pin's 2026-12-22 snapshot note covers the releases through rust-v0.179.0 (published 2026-12-17); its codex plugin marketplace add --help text is from codex-cli 0.163.0, read 2026-10-26."
         }
       ]
     },
-    "cursor": {
-      "not_watched": "Cursor is a desktop editor, and its CLI installs with a script from cursor.com; the pin follows the CLI changelog page, which is a web page, not a registry, and names no package or repository. TODO(clarify): whether Cursor publishes a release feed that a script can query without credentials."
+    "deepseek_harness": {
+      "channels": [
+        {
+          "registry": "npm",
+          "name": "@deepseek-ai/dsh",
+          "tag": "latest",
+          "watch": "minor",
+          "reviewed": "0.3.0",
+          "reviewed_on": "2026-12-21",
+          "reviewed_from": "registry",
+          "evidence": "the npm package `@deepseek-ai/dsh`",
+          "note": "DeepSeek Harness is a developer preview whose README promises compatibility-breaking changes, so a new minor fails the check. Its latest dist-tag named 0.3.0-rc.4 (published 2026-12-17) on 2026-12-21, the release the pin reads its docs at. The check reads only the numbers before a prerelease suffix, so a later 0.3.0 release candidate reads as the reviewed version; re-check the pin against each new tag on the GitHub releases page the pin names."
+        }
+      ]
     },
     "gemini_cli": {
       "channels": [
         {
           "registry": "github",
           "name": "google-gemini/gemini-cli",
-          "reviewed": "0.71.1",
-          "reviewed_on": "2026-11-28",
+          "reviewed": "0.74.1",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
           "evidence": "github.com/google-gemini/gemini-cli/releases",
-          "note": "The pin's Lifecycle entry names v0.71.1 (published 2026-11-24) as the latest release on 2026-11-28; the pin reads the docs at a commit."
+          "note": "The pin's Lifecycle entry names v0.74.1 (published 2026-12-17) as the latest release on 2026-12-22; the pin reads the docs at a commit."
         }
       ]
     },
@@ -66,11 +92,11 @@
         {
           "registry": "github",
           "name": "github/copilot-cli",
-          "reviewed": "1.0.105",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "1.0.129",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
           "evidence": "raw.githubusercontent.com/github/copilot-cli/main/changelog.md",
-          "note": "The Copilot CLI, whose changelog the pin read whole on 2026-10-27. Recorded from the repository's latest release (v1.0.105, published 2026-10-28) on 2026-11-03."
+          "note": "The Copilot CLI, whose changelog the pin read whole on 2026-10-27 and searched from 1.0.118 to 1.0.129 (published 2026-12-18) on 2026-12-22."
         }
       ]
     },
@@ -88,16 +114,19 @@
         }
       ]
     },
+    "grok_build": {
+      "not_watched": "Grok Build has a desktop app, offered from cursor.com/downloads, and a terminal app, grok, that installs with a script from x.ai and updates itself with grok update (docs.grok.com/build/overview, read 2026-12-21); the pin names no package, repository or registry. TODO(clarify): whether xAI publishes a release feed for either app that a script can query without credentials."
+    },
     "hermes": {
       "channels": [
         {
           "registry": "github",
           "name": "NousResearch/hermes-agent",
-          "reviewed": "0.22.6",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "1.0.8",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
           "evidence": "github.com/NousResearch/hermes-agent/releases",
-          "note": "Recorded from the repository's latest release (v0.22.6, published 2026-11-02) on 2026-11-03; the pin reads the docs at a commit and names no release."
+          "note": "The pin was re-read for v1.0.8, published 2026-12-20 UTC, against the live docs and the source at that tag."
         }
       ]
     },
@@ -107,16 +136,19 @@
           "registry": "npm",
           "name": "@moonshot-ai/kimi-code",
           "tag": "latest",
-          "reviewed": "2.8.1",
-          "reviewed_on": "2026-11-28",
+          "reviewed": "2.10.2",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
-          "evidence": "latest `@moonshot-ai/kimi-code@2.8.1`, 2026-11-26",
-          "note": "The pin read the changelog and the source through release 2.8.1 on 2026-11-28."
+          "evidence": "latest `@moonshot-ai/kimi-code@2.10.2`, 2026-12-21",
+          "note": "The pin read the changelog and the source through release 2.10.2 on 2026-12-22."
         }
       ]
     },
     "kiro": {
       "not_watched": "Kiro IDE is a desktop app, and Kiro CLI installs with a script; the pin follows CLI versions on kiro.dev/changelog, a web page, not a registry, and names no package or repository. TODO(clarify): whether Kiro publishes a release feed that a script can query without credentials."
+    },
+    "muse_code": {
+      "not_watched": "Muse Code installs with a script from dev.meta.ai, and the pin follows versions on the Muse Code changelog page, a web page, not a registry; the pin names no package or repository. TODO(clarify): whether Meta publishes a package or release feed for the muse command that a script can query without credentials."
     },
     "open_claw": {
       "channels": [
@@ -125,11 +157,11 @@
           "name": "openclaw",
           "tag": "latest",
           "versioning": "calendar",
-          "reviewed": "2026.10.10",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "2026.12.17",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
           "evidence": "the npm package `openclaw`",
-          "note": "OpenClaw numbers its releases by date (year, month, release), so the first number is a year, not a major, and every newer release is reported as information. Recorded from the npm registry on 2026-11-03; the pin names no version."
+          "note": "OpenClaw numbers its releases by date (year, month, release), so the first number is a year, not a major, and every newer release is reported as information. The pin compared the docs and the source with v2026.12.17 (released 2026-12-21) on 2026-12-22."
         }
       ]
     },
@@ -139,47 +171,47 @@
           "registry": "npm",
           "name": "opencode-ai",
           "tag": "latest",
-          "reviewed": "1.19.5",
-          "reviewed_on": "2026-11-03",
+          "reviewed": "1.19.6",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
-          "evidence": "the `opencode-ai` npm package still install OpenCode 1",
+          "evidence": "`opencode-ai` npm package still installs OpenCode 1",
           "trigger": {
             "major_above": 1,
-            "action": "Read what opencode-ai's latest tag names now: this trigger fires on a release past major 1, and when the package or that tag is gone. If it names an OpenCode 2 release, this is the second switch signal in the OpenCode decision of 2026-11-03: move the OpenCode install to version-aware output, writing OpenCode 2's own formats where OpenCode 2 runs. Remove or change this trigger once that is done; until then it fails the check every week."
+            "action": "Read what opencode-ai's latest tag names now: this trigger fires on a release past major 1, and when the package or that tag is gone. If it names an OpenCode 2 release, no default install route serves OpenCode 1 any longer: read https://opencode.ai/docs/migrate-v1/ for a removal date for the translation of the OpenCode 1 formats, and decide whether the OpenCode install keeps writing those formats for both lines or moves to version-aware output. Record the decision in the pin, then remove or change this trigger; until then it fails the check every week."
           },
-          "note": "OpenCode 1, the default line. With no version given, opencode.ai/install installs this tag's version when it is a 1.x release, else the newest v1 release on GitHub, and it refuses a requested version of 2 or later. So this tag moving to 2.x does not change what that installer installs; the opencode.ai/install channel below watches where the installer itself redirects."
+          "note": "OpenCode 1. The default installer at opencode.ai/install serves OpenCode 2, so this package's latest tag is the vendor's remaining default route to OpenCode 1."
         },
         {
           "registry": "npm",
           "name": "@opencode/cli",
           "tag": "latest",
-          "reviewed": "2.2.5",
-          "reviewed_on": "2026-11-03",
+          "reviewed": "2.6.6",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
-          "evidence": "npm `@opencode/cli` has carried 2.x since 2.0.0 on 2026-09-11",
-          "note": "OpenCode 2. The pin read the v2.2.5 source on 2026-11-03."
+          "evidence": "npm `@opencode/cli` `latest` is 2.6.6",
+          "note": "OpenCode 2, which opencode.ai/install installs. The pin compared the v2.6.6 source with v2.4.2 on 2026-12-22."
         },
         {
           "registry": "github",
           "name": "anomalyco/opencode",
           "tag_pattern": "v[0-9]+[.][0-9]+[.][0-9]+",
-          "reviewed": "2.2.5",
-          "reviewed_on": "2026-11-03",
+          "reviewed": "2.6.6",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
-          "evidence": "<https://github.com/anomalyco/opencode/tree/v2.2.5>",
-          "note": "The repository publishes the releases of both lines, so a new major line shows here whatever npm package it ships as: OpenCode 2 first appeared here as v2.2.0 on 2026-10-27, while its npm package is @opencode/cli, not opencode-ai. Only stable releases tagged v followed by the version count, which skips the repository's process-daemon and pull-request releases. The pin read the v2.2.5 source on 2026-11-03."
+          "evidence": "<https://github.com/anomalyco/opencode/tree/v2.6.6>",
+          "note": "The repository publishes the releases of both lines, so a new major line shows here whatever npm package it ships as: OpenCode 2 first appeared here as v2.2.0 on 2026-10-27, while its npm package is @opencode/cli, not opencode-ai. Only stable releases tagged v followed by the version count, which skips the repository's process-daemon and pull-request releases. The pin compared the v2.6.6 source with v2.4.2 on 2026-12-22."
         },
         {
           "registry": "redirect",
           "name": "opencode.ai/install",
-          "reviewed": "raw.githubusercontent.com/anomalyco/opencode/refs/heads/v1/install",
-          "reviewed_on": "2026-11-03",
+          "reviewed": "raw.githubusercontent.com/anomalyco/opencode/refs/heads/dev/install",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
-          "evidence": "`opencode.ai/install` redirects to `raw.githubusercontent.com/anomalyco/opencode/refs/heads/v1/install`",
+          "evidence": "`opencode.ai/install` redirects to `raw.githubusercontent.com/anomalyco/opencode/refs/heads/dev/install`",
           "trigger": {
-            "action": "opencode.ai/install no longer redirects to the OpenCode 1 installer script. Read the script it serves now. If it still installs OpenCode 1, record the new target in the pin and in this channel's reviewed field. If it installs OpenCode 2, this is the second switch signal in the OpenCode decision of 2026-11-03: move the OpenCode install to version-aware output, writing OpenCode 2's own formats where OpenCode 2 runs. Recording the new target in reviewed stops this trigger, so record it only once the switch is done, then remove or change this trigger."
+            "action": "opencode.ai/install no longer redirects to the script last reviewed. Read the script it serves now and which OpenCode line it installs. If that line still reads the OpenCode 1 formats, record the new target in the pin and in this channel's reviewed field, which stops this trigger. If it does not, move the OpenCode install to version-aware output first, writing each line's own formats where that line runs, then record the target."
           },
-          "note": "The default installer, which the OpenCode decision names as a switch signal. On 2026-11-03 it answered 307, redirecting to the install script on the v1 branch, which says it installs only OpenCode 1 and points OpenCode 2 users to opencode.ai/v2/install. A change inside the v1 script does not change the redirect, so this channel does not see it."
+          "note": "The default installer. On 2026-12-22 it answered 307, redirecting to the install script on the dev branch, which installs OpenCode 2 unless a 1.x version is requested. The OpenCode install keeps writing the OpenCode 1 formats, which both lines read; the pin records that. A change inside the script does not change the redirect, so this channel does not see it."
         }
       ]
     },
@@ -189,11 +221,11 @@
           "registry": "github",
           "name": "QwenLM/qwen-code",
           "tag_pattern": "v[0-9]+[.][0-9]+[.][0-9]+",
-          "reviewed": "0.29.0",
-          "reviewed_on": "2026-11-28",
+          "reviewed": "0.30.9",
+          "reviewed_on": "2026-12-22",
           "reviewed_from": "pin",
-          "evidence": "raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0",
-          "note": "The repository also publishes SDK, desktop and nightly releases, so only stable releases tagged v followed by the version count: on 2026-11-03 its latest release was sdk-typescript-v0.1.27 and its newest CLI release v0.26.6. The pin reads the v0.29.0 source (re-read 2026-11-28; first pinned to v0.26.0 on 2026-10-24)."
+          "evidence": "raw.githubusercontent.com/QwenLM/qwen-code/v0.30.9",
+          "note": "The repository also publishes SDK, desktop and nightly releases, so only stable releases tagged v followed by the version count: on 2026-11-03 its latest release was sdk-typescript-v0.1.27 and its newest CLI release v0.26.6. The pin reads the v0.30.9 source (read 2026-12-22; first pinned to v0.26.0 on 2026-10-24)."
         }
       ]
     },
@@ -208,11 +240,11 @@
         {
           "registry": "github",
           "name": "zed-industries/zed",
-          "reviewed": "1.26.2",
-          "reviewed_on": "2026-11-03",
-          "reviewed_from": "registry",
+          "reviewed": "1.33.0",
+          "reviewed_on": "2026-12-22",
+          "reviewed_from": "pin",
           "evidence": "github.com/zed-industries/zed/releases",
-          "note": "The repository the zed.dev home page links to. Recorded from its latest release (v1.26.2, published 2026-10-28) on 2026-11-03; the pin names no version."
+          "note": "The repository the zed.dev home page links to. The pin names v1.33.0 (published 2026-12-16) as the latest stable release on 2026-12-22."
         }
       ]
     }

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the unified conformance / security auditor.
 
 Covers the three capabilities (config scan, secret detection, conformance), the

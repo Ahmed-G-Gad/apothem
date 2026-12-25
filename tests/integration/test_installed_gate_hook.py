@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The engine-installed conformity gate hook starts in the installed layout.
 
 ``apothem install --harness claude-code`` copies the gate to
@@ -142,7 +140,7 @@ def test_registered_gate_hook_starts_and_reports(
     report = json.loads(completed.stdout)
     assert report["orchestrator"] == "conformity-gate"
     matchers = {inv["grep"] for inv in report["invocations"]}
-    assert "file_header_grep" in matchers
+    assert "hedging_grep" in matchers
     errors = {
         inv["grep"]: inv["error"] for inv in report["invocations"] if inv["error"]
     }

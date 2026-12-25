@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Native subagent renderers for Kimi Code and Devin Local (the Windsurf agent).
 
 Both vendors read a Markdown agent file with YAML frontmatter between ``---``
@@ -53,7 +51,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Final
 
-from .install_driver_agent_copilot_cursor import _head
+from .install_driver_agent_copilot_grok_build import _head
 from .install_driver_converters import (
     _agent_body,
     _agent_description,
@@ -127,6 +125,12 @@ def kimi_agent_text(source_path: Path) -> str:
     an omitted ``tools`` would allow every tool); a source without a grant leaves
     ``tools`` out, as the source does, and its denials take the place of
     ``disallowedTools``, which Kimi applies after ``tools``.
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The agent file's text: frontmatter, a blank line, then the agent's body.
     """
     frontmatter = _head(source_path, _agent_description(source_path))
     granted = _agent_tool_names(source_path, "tools", _KIMI_TOOLS)
@@ -151,6 +155,12 @@ def devin_allowed_tools(source_path: Path) -> list[str] | None:
     the source does not deny. A source with neither a grant nor a denial inherits
     as written (``None``). A source tool with no Devin name (the web tools, an
     ``mcp__`` entry) is not listed.
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The tool names to write, which may be an empty list, or ``None``.
     """
     has_grant = bool(_agent_scalar_list(source_path, "tools"))
     has_denial = bool(_agent_scalar_list(source_path, "disallowedTools"))
@@ -171,6 +181,13 @@ def devin_agent_text(source_path: Path) -> str:
     Emits ``name``, ``description`` and, unless the source restricts nothing,
     ``allowed-tools`` as a YAML list of lowercase Devin tool names (see
     :func:`devin_allowed_tools`).
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The profile's text: frontmatter, a blank line, then the agent's body. When no
+        tool is left, it says ``allowed-tools: []``.
     """
     frontmatter = _head(source_path, _agent_description(source_path))
     tools = devin_allowed_tools(source_path)

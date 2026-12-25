@@ -1,40 +1,28 @@
 ---
 title: "Brand palette"
-description: "Apothem core brand colors and the fifteen harness brand colors, which are defined on the Harness colors page. The single source of truth for the core colors is the canonical design tokens at assets/design-tokens.css; the site mirrors those values."
+description: "Apothem's text, accent and background colors in light and dark mode, the token for each, and where they are defined."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Core palette
+| Role | Token | Light mode | Dark mode |
+|---|---|---|---|
+| Headings and main text | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` |
+| Body text | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` |
+| Links and selected items | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` |
+| Icons, borders and focus rings | `--apothem-accent-graphic` | emerald-600 `#059669` | emerald-400 `#34d399` |
+| Page background | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` |
+| Header and navigation background | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` |
 
-The canonical palette — the slate neutral ramp, the emerald accent ramp, and
-the semantic hues — is owned by the design tokens at
 [`assets/design-tokens.css`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/design-tokens.css)
-(and its `assets/design-tokens.json` mirror). The site theme at
-[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css)
-restates the semantic token values as OKLCH in the CSS variables the Fumadocs theme consumes: the
-page background, text, primary, border and focus-ring variables resolve to the exact token steps (the
-`lib/theme-tokens.test.mjs` check holds the background, foreground, primary and ring variables to
-them). The `apothem-*`, `polygon-*` and `field-*` ramps declared in the same file are derived
-approximations of the token ramps, not copies, and are not part of the specification. Every value
-below is a step of the slate or emerald ramp in the design tokens; a step name such as slate-600
-refers to that ramp's value.
+defines these values, with a copy for tools in `design-tokens.json`.
+[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md)
+has every slate and emerald step, the contrast ratios, type and spacing. The colors for
+other tools are on [Harness colors](/docs/brand/harness-colors).
 
-| Role | Token (CSS) | Light mode | Dark mode | Use |
-|---|---|---|---|---|
-| Primary | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` | Headings, navigation text, primary reading surfaces. |
-| Accent | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` | Active links, focus rings, selected navigation. |
-| Body text | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` | Default prose text. |
-| Body ground | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` | Default background. |
-| Navigation ground | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` | Header and navigation bands. |
+## Changing a color
 
-## Harness palette
-
-The harness colors live at [Harness colors](/docs/brand/harness-colors). The Apothem mark carries no harness color; its hexagon, center node and terminus nodes are described in the mark section of [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md). The harness colors are defined on that page, not in the design tokens or in [`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css), which carry the core palette only.
-
-## Usage in documentation
-
-The palette is wired through the global stylesheet `site/app/global.css`, imported by the root layout. Light and dark mode variants switch with the theme's `.dark` class state.
-
-## Updates
-
-The palette updates only when a core color shifts (slate / emerald) or a harness ratifies a brand-color change upstream. Per-harness changes propagate atomically across [Harness colors](/docs/brand/harness-colors) and every affected SVG master under `assets/src/`.
+Nothing imports the tokens. The site repeats them, as OKLCH, in
+[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css),
+so change both files, this page and every SVG in `assets/src/` that uses the color.
+`site/lib/theme-tokens.test.mjs` fails when the site's background, text, primary or
+focus-ring color differs from its token. The `apothem-*`, `polygon-*` and `field-*`
+values in `global.css` are approximations, not part of this palette.

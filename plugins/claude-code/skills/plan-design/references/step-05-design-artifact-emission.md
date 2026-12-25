@@ -1,15 +1,38 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ### Phase 4 — Design-Artifact Emission
 
 Emit the suite's `_inputs/design.md` with the following canonical sections:
 
-1. **`## §1 Executive Summary`** — one paragraph stating the architectural mission + the seven-axes coverage + the component count.
-2. **`## §2 ... §N` Per-Component Sections** — one section per principal component carrying Purpose · Interface · Contracts · Bindings (§0.j five-direction). Components ordered by dependency depth (innermost domain first; outermost adapters last) per Clean Architecture layer discipline.
-3. **`## §Diagrams` Mermaid Diagrams** — every structural relationship carries its diagram per `rules/visual-leverage.md` §1 trigger catalog. Required diagram classes: architecture sketch (`graph TD` / `flowchart`); component-interaction sequence (`sequenceDiagram`); state machine (`stateDiagram-v2`) where applicable; dependency graph (`graph LR`). Every diagram carries the metadata header (`%% verified: <ISO-8601> %%` + `%% provenance: <source> %%` + `%% cross-reference: <peer> %%`) per the rule §2.
+1. **`## §1 Executive Summary`** — one paragraph stating the architectural mission + the expertise-axes coverage + the component count.
+2. **`## §2 ... §N` Per-Component Sections** — one section per principal component carrying Purpose · Interface · Contracts · Bindings. Components ordered by dependency depth (the most stable part first; in software the innermost domain first and the outermost adapters last, per Clean Architecture layer discipline).
+3. **`## §Diagrams` Diagrams** — every structural relationship carries its diagram per the `rules/visual-leverage.md` §1 trigger catalog, in the notation its §3 resolves: the project's own, else the `visuals.notation` setting, or the notation the field itself uses (a floor plan, a circuit schematic, a participant flow chart). Cover, where the design has them: the parts and how they are arranged, how they interact in order, the states something moves through, and what depends on what. Every diagram carries the three metadata fields (provenance, verified, cross-reference) per the rule §2.
 4. **`## §Decision Records`** — every ratified architectural decision recorded as `AD-<N>: <one-sentence summary>` followed by Rationale (concrete-driver classes per `rules/interactive-questions-canonical-shapes.md` §3.2.1) + Alternatives Considered + Trade-offs + Reversibility note.
-5. **`## §Validation Gate Outcome`** — the Phase 5 fifteen-bar gate attestation block per `rules/pre-emission-gate.md` §2.
+5. **`## §Validation Gate Outcome`** — the Phase 5 fifteen-bar gate attestation block per `rules/pre-emission-gate-bars.md` §2.
 6. **`## §Bidirectional Binding Matrix`** — the square matrix authored at Phase 3, when the ≥5-components-with-≥3-peers threshold triggers.
-7. **`## §Bindings (§0.j five-direction)`** — the artifact's own outward bindings to upstream and downstream surfaces.
+7. **`## §Bindings`** — the artifact's own outward bindings to upstream and downstream surfaces.
+8. **`## §Design Artifacts`** — when any were made: a link to `_outputs/design/index.md`, and for each one what it showed and what changed in the design because of it.
 
-Apply incremental generation per `rules/large-file-generation.md` when the artifact exceeds 500 lines. Plan the section structure before authoring; emit the first section via Write; append subsequent sections via Edit; verify transition coherence at every boundary.
+Apply section-by-section writing per `rules/large-files.md` §3 when the artifact reaches the large band of the `files.size_tiers` setting (default 500 lines). Plan the section structure before authoring; emit the first section via Write; append subsequent sections via Edit; verify transition coherence at every boundary.
+
+#### Design Artifacts
+
+Some design questions are settled only when someone can see, use or try the product. For those, the design also carries artifacts: prototypes, mockups, drawings, models, simulations, storyboards, animations, videos, samples, or scenarios played through. A design whose questions its text and diagrams already answer has none, and none is made as decoration.
+
+1. **Start from the question.** For each design question that is still open or costly to get wrong, write what must be decided, who judges it, and which result would change the design. Then pick the form with `rules/visual-leverage.md` §1A and the conventions of the product's own field, looked up in its current standards and recent professional work and cited (`rules/authoritative-referencing.md`). Use the roughest version that can answer the question, and refine only when it did not. Examples, never a closed list:
+
+   | The question | Forms that can answer it | For example |
+   |---|---|---|
+   | What shape and size, and does it fit? | Dimensioned drawing, 3D or cardboard model | A building's plan and section; a device's case around its parts |
+   | Can people use it? | Clickable mockup, storyboard, walk-through | The first task in an app; a visitor's way through a clinic |
+   | What happens over time, under load or across cases? | Calculation, simulation | Time to leave a building; a study's analysis run on simulated data |
+   | How does it move, or in what order? | Animation, video, timeline, run-through | A hinge closing; the first ten minutes of a lesson |
+   | Does the content work on its audience? | A finished sample tried on a reader | One lesson, one questionnaire, one page |
+   | Does the whole hold when something goes wrong? | Scenarios played against the design | A supplier fails; two sensors disagree |
+
+2. **Cover the situations.** Play the design through named scenarios: the usual case, the limits, a part failing, misuse, and people with different needs, including people with disabilities. Take them from the spec, propose missing ones, and use the same names in every artifact.
+3. **Look for the tools.** Find what this workspace can already do per `rules/host-discovery.md`: the project's own tools and files, what the harness makes natively, installed skills, connected services, programs on the machine. The harness's own feature or an installed skill that makes the form goes first; name it and use it. Interface mockups go to `skills/ui-design/SKILL.md` with `--mockup`, diagrams to `skills/diagram-authoring/SKILL.md`. Ask before installing anything, spending money, or sending project material to an outside service.
+4. **Step down openly when a tool is missing.** In order: the field's usual tool with an editable source file; a source any machine can open (SVG, one self-contained HTML file, a script, a text scene file); labelled stills or a storyboard with timings; a written specification complete enough for a person or another tool to make it. Say which step was used and what it cannot show. NEVER report an artifact as drawn, run or watched when it was not.
+5. **Agree the list, then one sample.** Show each proposed artifact with its question, form, tool, and time and cost where known, and make only what the user agrees to. With no answer, make none. For a large set, make one of each kind first and agree it, then make the rest from one shared source of names, dimensions, parameters and style, in parallel where they do not depend on each other (`rules/agent-orchestration.md`), checking every one.
+6. **Chain them.** An artifact names the files it was made from: a scenario feeds a storyboard, the storyboard its stills, the stills an animation; a layout feeds a model, the model a simulation, the simulation its plots. When one changes, everything made from it is stale until it is remade or confirmed (`rules/propagation.md`).
+7. **Check it as its audience meets it.** Open, run or watch the finished file and fix what is wrong before showing it. A simulation states its model, assumptions, inputs, tool version and random seed, and what it cannot tell; it is compared with a known case or a hand calculation, and its numbers come from the run. A video or animation follows the video guidance in `rules/visual-leverage.md` §1A. Give pictures a text alternative, give speech captions or a transcript, let the viewer stop motion, and never flash.
+8. **Say what it is.** Label a concept as one, in the file and beside it, with the `[Aspirational — …]` form of `rules/visual-leverage.md` §4. No real person's face or voice, no brand and no protected material without permission, and no invented data or quotes shown as real. A drawing, calculation or simulation that someone's safety, health or legal duty could rest on reads "not for construction or use" until a qualified person has signed it off (`rules/human-sign-off.md`).
+9. **Record it.** Each artifact and its editable source go in `{suite}/_outputs/design/`. `index.md` there has one row each: artifact, question, form, source file, made from, tool and version, scenarios, status (`draft`, `agreed`, `stale`, `set aside`), what it showed. Chosen interface mockups stay in `_spec/mockups/` and the model of the riskiest part in `_outputs/model.md`; the index links to them. An artifact is evidence, not a requirement: when an agreed one settles something the spec does not say, put it in the spec (`/plan-amend`, or `/plan-spec` in draft mode).

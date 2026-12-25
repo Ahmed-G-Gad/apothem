@@ -1,46 +1,42 @@
 ---
-title: "\u200FApothem مقابل تهيئة Qwen Code اليدوية"
-description: "صيانة إعدادات Qwen Code وأوامره ومهاراته ووكلائه الفرعيين يدويًّا، مقابل تحويلها من الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Qwen Code الخام"
+description: "ما تكتبه يدويًا في مجلد ~/.qwen الخاص بأداة Qwen Code، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "6ea6b8e59fdc012a"
+sourceHash: "b26748280e246001"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقرأ <bdi>Qwen Code</bdi> الإعدادات والخطّافات و<bdi>`QWEN.md`</bdi> وأوامر
-<bdi>Markdown</bdi> الأصلية وأدلّة <bdi>SKILL.md</bdi> والوكلاء الفرعيين بصيغة
-<bdi>Markdown</bdi>. يُحوِّل <bdi>Apothem</bdi> مفاتيح الإعدادات الموثَّقة من الملف التعريفي المشترك، ويحوّل الحزم المشتركة إلى الشكل الأصلي لنظام ملفات
-<bdi>Qwen</bdi> حيثما يدعم <bdi>Qwen Code</bdi> ذلك.
+يقرأ <bdi>Qwen Code</bdi> الملفين `~/.qwen/settings.json` و`~/.qwen/QWEN.md`، والأوامر والمهارات
+والوكلاء الفرعيين من مجلدات بجانبهما
+([الإعدادات](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)).
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | `~/.qwen/QWEN.md` | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
+| القواعد | نص في `QWEN.md` | ملفات في `~/.qwen/.apothem/support/rules/` تشير إليها الكتلة |
+| المهارات والأوامر | ملفات في `~/.qwen/skills/` و`~/.qwen/commands/` | تُكتَب في المجلدين نفسيهما |
+| المساعِدون المفوَّضون | ملفات في `~/.qwen/agents/` | اثنا عشر ملفًا في ذلك المجلد، محوَّلة |
+| الخطّافات | مُدخَلات في `settings.json` | مُدخَلات للأحداث `SessionStart` و`PreToolUse` و`Stop` في ذلك الملف |
+| خوادم MCP | `mcpServers` في `settings.json` | تُكتَب هناك من ملفك التعريفي |
 
-| المهمة | تهيئة يدوية | يديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة القواعد | صيانة <bdi>QWEN.md</bdi> وملفّاته الداعمة يدويًّا | مُحوَّلة أو مُشار إليها من الملف التعريفي المشترك |
-| تهيئة الخطّافات | تحرير مدخلات الخطّافات في <bdi>`settings.json`</bdi> يدويًّا | تُثبَّت عبر خريطة الخطّافات الأصلية لـ <bdi>Qwen Code</bdi> |
-| كتابة الأوامر والمهارات والوكلاء | صيانة كل دليل <bdi>Qwen</bdi> يدويًّا | مُحوَّلة من مجموعات <bdi>Apothem</bdi> المشتركة |
-| إبقاء الحزم متوائمة مع أُطُر العمل الأخرى | يدويًّا، لكل أداة | تلقائيًّا عند <bdi>`apothem update`</bdi> |
-| تثبيت / إزالة السطح | يدويًّا | <bdi>`apothem install`</bdi> / <bdi>`apothem uninstall`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness qwen-code`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## ما يبقى لك
 
-يكتب محوِّل <bdi>qwen-code</bdi> الملف <bdi>`settings.json`</bdi>، ويثبّت
-<bdi>`QWEN.md`</bdi>، ويحوّل أوامر الشَّرطة المائلة في <bdi>Apothem</bdi> إلى ملفات
-أوامر <bdi>Markdown</bdi> الخاصة بـ <bdi>Qwen</bdi>، وينسخ المهارات إلى سطح
-المهارات الأصلي، ويُكيّف التعريفات المساعِدة كوكلاء فرعيين لـ <bdi>Qwen</bdi>،
-ويسجّل موزّعات خطّافات <bdi>Apothem</bdi>. تبقى القواعد والقوالب والمادة المصدرية
-للخطّافات تحت الشجرة الفرعية الداعمة لـ <bdi>Apothem</bdi>، ويُشار إليها من
-السياق الأصلي.
+- مفاتيحك الخاصة وخوادم MCP والخطّافات في `settings.json`.
 
-## مسار الترحيل
+## الانتقال من إعدادك الحالي
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل قواعد <bdi>Qwen Code</bdi> وأوامره ومهاراته ووكلاءه الموجودين إلى الذخيرة المشتركة.
-3. شغّل <bdi>`apothem install --harness qwen-code`</bdi> لتحويل السطح الأصلي.
-4. شغّل <bdi>`apothem verify --harness qwen-code`</bdi> للتأكّد من نزول التهيئة.
-5. استخدم <bdi>`apothem update --harness qwen-code`</bdi> لكل تغيير لاحق.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## اقرأ تاليًا
+```bash
+apothem install --harness qwen-code
+apothem verify --harness qwen-code
+```
 
-- [مرجع محوِّل <bdi>Qwen Code</bdi>](/docs/harnesses/qwen-code)
-- [نظرة عامة على المقارنة](/docs/comparison)
+شغِّل `apothem update --harness qwen-code` بعد أن تغيّر الملف التعريفي أو تحدِّث
+Apothem.
+
+تجد في [صفحة Qwen Code](/docs/harnesses/qwen-code) كل ملف وكل قيد وكل مشكلة معروفة.

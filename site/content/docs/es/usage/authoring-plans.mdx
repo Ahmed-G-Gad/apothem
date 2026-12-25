@@ -1,44 +1,91 @@
 ---
-title: "Redactar planes"
-description: "Redacta suites de plan con la canalización /plan."
+title: "Crear planes"
+description: "Lleva una idea hasta un trabajo terminado con los comandos /plan, paso a paso."
 machineTranslated: true
-sourceHash: "b426b7f278207ec2"
+sourceHash: "b6746ad7bc9dc160"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-La canalización `/plan` transforma requisitos en prosa cruda en planes de implementación ejecutables, revisados y con puertas de calidad.
+Los comandos `/plan` convierten una idea en una especificación, un plan por fases y un trabajo
+construido que se comprueba contra la especificación. Para saber qué hace cada comando, sus
+opciones y sus archivos, consulta los [comandos del flujo](/docs/pipeline).
 
-## Las etapas centrales
+## Un plan rápido
 
-La canalización se entrega como ocho comandos `/plan-<stage>` de primera clase. El flujo cotidiano ejecuta cinco de ellos:
+Para un trabajo pequeño, escribe un plan corto:
 
-1. `/plan-spec` — Refina la prosa en un `_spec/spec.md` con calidad de especificación
-2. `/plan-generate` — Genera el esqueleto completo de la suite de plan
-3. `/plan-review` — Auditoría forense del plan generado
-4. `/plan-execute` — Ejecuta las fases una a una
-5. `/plan-status` — Inspecciona el progreso en cualquier momento
-
-Tres etapas redondean el conjunto: `/plan-design` emite un artefacto de diseño arquitectónico para suites con arquitectura, `/plan-audit` ejecuta una envoltura de remediación spec → generate → review de bucle cerrado, y `/plan-amend` revisa una suite existente sin perder las decisiones resueltas.
-
-## Plan rápido (archivo único)
-
-```bash
-# Writes <project-root>/.apothem/plans/YYYY-MM-DD--my-feature.md (gitignored)
+```text
 /plan-spec --quick my-feature
 ```
 
-## Suite de plan completa
+Escribe `.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. Si el trabajo crece, ejecuta
+`/plan-spec` sobre esa carpeta para convertirlo en un plan completo.
 
-```bash
-# Step 1 — write your requirements to prose.md, then:
-/plan-spec prose.md --suite-name my-project-plan
+## Un plan completo
+
+Empieza con lo que tengas: una frase, notas, un resumen o maquetas. Luego ejecuta:
+
+```text
+/plan-spec notes.md --suite-name my-project
 /plan-generate
 /plan-review
+/plan-verify --mode readiness
 /plan-execute
+/plan-verify --mode conformance
+/plan-doc
+/plan-verify --mode closing
 ```
 
-## Ciclo de vida del plan
+1. **Spec.** Respondes preguntas, eliges un enfoque y apruebas el borrador.
+2. **Generate** escribe las fases. Tú las apruebas.
+3. **Review** enumera problemas. Tú decides sobre cada corrección.
+4. **Readiness** debe indicar `READY` antes de construir.
+5. **Execute** construye una fase, la comprueba contra la especificación y se detiene.
+   Ejecútalo otra vez para la fase siguiente.
+6. **Conformance** abarca todas las fases construidas. Debe indicar `CONFORMS`.
+7. **Doc** actualiza la documentación del proyecto.
+8. **Closing** comprueba todo en conjunto. El plan está terminado cuando indica `CONFORMS`.
 
-Los planes transitan por: `draft` -> `in-progress` -> `converged` (promovido a ADR) o `abandoned`.
+Cuando el plan cambie la arquitectura, ejecuta
+[`/plan-design`](/docs/pipeline/plan-design) después de la revisión. También puede redactar
+un diseño a partir de notas antes de la especificación.
 
-Consulta [Disciplina de planes](/docs/reference/plans-discipline) para la especificación completa del ciclo de vida.
+Cada paso trabaja a partir de archivos, así que puedes iniciar cualquiera de ellos en una
+sesión nueva. [`/plan-status`](/docs/pipeline/plan-status) muestra dónde estás.
+
+## Dejar que un comando ejecute los pasos
+
+`/plan <mission>` ejecuta los pasos por ti y se detiene después de cada uno, hasta el punto
+en que tú ejecutas `/plan-execute`. Con `--autonomous` se detiene solo para hacer preguntas,
+para que apruebes el borrador de la especificación, ante pasos que no se pueden deshacer y
+antes de construir. Consulta [/plan](/docs/pipeline/plan) para ver sus opciones y las
+herramientas que reservan el nombre `/plan` para sí mismas.
+
+## Cuando algo cambia
+
+- **El plan debe cambiar:** ejecuta [`/plan-amend`](/docs/pipeline/plan-amend) y luego
+  `/plan-review` y la comprobación de preparación otra vez. Los veredictos anteriores ya no
+  cuentan.
+- **Tú u otras personas tienen comentarios:** ejecuta `/plan-amend feedback` con el texto o un
+  archivo, en cualquier etapa.
+- **Una comprobación encuentra problemas:** corrígelos y ejecuta la misma comprobación otra
+  vez. Antes de repetir la comprobación de cierre, ejecuta `/plan-doc` solo si la corrección
+  cambió algo que la documentación describe.
+- **La construcción se desvió mucho de la especificación:** vuelve al resumen inicial con lo
+  que aprendiste, en lugar de parchear.
+- **Quieres corregir los hallazgos sin aprobar cada uno:** usa
+  [`/plan-audit`](/docs/pipeline/plan-audit) antes de construir.
+
+## Dónde viven los planes
+
+Cada plan es una carpeta en `.apothem/plans/<YYYY-MM-DD>-<name>/` dentro de tu proyecto.
+Puedes incluirla en commits, así que guarda las notas privadas en una carpeta `private/`, que git
+ignora ([qué entra en commits](/docs/reference/plans-discipline#the-apothem-workspace)). Los planes
+siempre se quedan en el proyecto; `workspace.scope` y
+`workspace.directory_name` solo mueven los archivos compartidos de memoria, contexto y
+aprendizaje.
+
+Un plan pasa de `draft` a `in-progress`, y luego a `converged` (conserva sus decisiones como
+registro de decisión de arquitectura) o `abandoned`.
+La [disciplina de planes](/docs/reference/plans-discipline) tiene las reglas completas.
+
+Para una tarea larga sin fases, usa [`/goal`](/docs/pipeline/goal).

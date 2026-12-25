@@ -1,15 +1,16 @@
 ---
 title: "Eigene Regel"
-description: "Eine eigene, dauerhaft aktive Regel für Ihr Projekt erstellen."
+description: "Eine eigene, immer aktive Regel für Ihr Projekt erstellen."
 machineTranslated: true
-sourceHash: "b10860a1d73b6100"
+sourceHash: "d203ad296a59deab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Beispiel fügt eine projektspezifische, dauerhaft aktive Regel hinzu, die
-eine Benennungskonvention über alle Dateien hinweg durchsetzt.
+Fügen Sie eine eigene Regel hinzu, die Claude Code in jeder Sitzung lädt. Diese verlangt
+Dateinamen in kebab-case.
 
-## Regeldatei
+## Die Regel schreiben
+
+Speichern Sie Folgendes als `~/.claude/rules/kebab-filenames.md`:
 
 ```markdown
 ---
@@ -31,11 +32,10 @@ no camelCase, no PascalCase).
 When in doubt, err on the side of more hyphens.
 ```
 
-Speichern Sie dies unter `rules/kebab-filenames.md` im Installationsstamm Ihres Harness (`~/.claude/` für den Adapter für Claude Code; ersetzen Sie andernfalls den harness-nativen Pfad).
+## Prüfen
 
-## Prüfen, ob die Regel korrekt aufgebaut ist
-
-Führen Sie den Frontmatter-Validator gegen die soeben geschriebene Regeldatei aus. Verwenden Sie den ersten Befehl aus dem Stammverzeichnis eines Apothem-Checkouts, in dem `PYTHONPATH=src` das Paket importierbar macht (`python -m` liest Module zuerst aus dem aktuellen Ordner, verwenden Sie also einen Ordner, dem Sie vertrauen). Verwenden Sie den zweiten nach einer Skript-Installation, bei der der Quellcode unter `$HOME/.apothem/src` liegt und das Gate über seinen Skriptpfad mit `-E -s` läuft, sodass weder `PYTHONPATH` noch Ihre Benutzer-site-packages es erreichen:
+Verwenden Sie den ersten Befehl im Stamm eines Apothem-Checkouts oder den zweiten nach einer
+Installation per Skript:
 
 ```bash
 # From an Apothem checkout
@@ -45,21 +45,21 @@ PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep ~/.cla
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep ~/.claude/rules/kebab-filenames.md
 ```
 
-Eine korrekt aufgebaute Regel meldet einen fehlerfreien Durchlauf:
+Eine Regel mit gültigem Frontmatter gibt `"passed": true` aus. `python -m` lädt Module
+zuerst aus dem aktuellen Ordner; führen Sie den ersten Befehl deshalb nur aus einem Ordner
+aus, dem Sie vertrauen.
 
-```json
-{
-  "orchestrator": "conformity-gate",
-  "passed": true,
-  "grep_count": 1
-}
-```
+[Regeln schreiben](/docs/usage/writing-rules) zeigt, wie Sie eine Regel nur für bestimmte
+Dateien laden.
 
-## Andere Harnesses erreichen
+## Die Regel in Ihren anderen Werkzeugen verwenden
 
-Claude Code liest die Datei direkt aus `~/.claude/rules/`. `apothem update` kopiert sie nicht in andere Harnesses, weil es nur die Regeln kopiert, die mit Apothem ausgeliefert werden. Um dieselbe Regel überall anzuwenden, fügen Sie eine einzeilige Fassung davon der Liste `rules:` in `~/.config/apothem/profile.yaml` hinzu. Führen Sie dann den Update-Befehl einmal je installiertem Harness aus:
+`apothem update` kopiert nur die Regeln, die mit Apothem ausgeliefert werden; diese Datei
+bleibt also bei Claude Code. Um jedem Werkzeug die Regel zu geben, fügen Sie eine einzeilige
+Fassung zu `rules:` in `~/.config/apothem/profile.yaml` hinzu und aktualisieren Sie dann
+jeden Harness, den Sie installiert haben:
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
+apothem update --harness grok-build --project /path/to/project
 ```

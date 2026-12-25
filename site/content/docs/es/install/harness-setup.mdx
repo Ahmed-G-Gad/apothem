@@ -1,52 +1,36 @@
 ---
-title: "Configuración del entorno"
-description: "Añade y configura adaptadores de entorno para plataformas."
+title: "Configuración de harnesses"
+description: "Agrega y configura adaptadores de harness para plataformas."
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Instala un adaptador de entorno
-
-```bash
-apothem install --harness <name>
-```
-
-Consulta la [lista de entornos compatibles](/docs/harnesses) para ver los nombres disponibles.
-Los adaptadores de ámbito de proyecto requieren la ruta del proyecto:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## Instala varios entornos
-
-Usa el selector de todo el registro cuando quieras todos los adaptadores compatibles. Como
-el conjunto registrado incluye adaptadores de ámbito de proyecto, indica la raíz del proyecto.
+Instala un harness por su nombre de la [lista de harnesses](/docs/harnesses). Algunos
+harnesses se configuran por proyecto y necesitan `--project`:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Verifica la configuración del entorno
+`apothem harnesses show <name>` imprime el ámbito de un harness (usuario o proyecto), si
+está instalado y la ruta en la que escribe. La receta
+[Agregar un harness](/docs/how-to/adding-a-harness) cubre las vistas previas y las
+herramientas que no se encuentran en tu máquina.
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-Para comprobar todos los adaptadores registrados de una vez, ejecuta `apothem doctor`. Imprime una tabla de estado de instalación por entorno y termina con un código distinto de cero solo cuando falla una comprobación, por ejemplo un entorno instalado que no supera la verificación, un comando de hook que no puede arrancar o un perfil presente que no se valida. Un entorno que no está instalado aparece en la lista, pero no hace fallar `doctor`.
-
-## Consulta los entornos instalados
+## Comprueba qué está instalado
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-Usa `apothem harnesses show <name>` para obtener detalles por adaptador (nombre, estado de
-instalación y ruta de salida).
+- `harnesses list` muestra todos los harnesses y si están instalados.
+- `verify` comprueba un harness, o `all`. Con `all`, un harness que no está instalado
+  cuenta como un fallo, salvo que `exclude_harnesses` del perfil lo incluya.
+- `doctor` comprueba lo instalado: el perfil, cada harness y sus comandos de hooks. Sale
+  con un código distinto de cero solo cuando alguno de estos falla, y comprueba los
+  harnesses de ámbito de proyecto solo con `--project`.

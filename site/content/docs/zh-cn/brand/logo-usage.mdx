@@ -1,49 +1,41 @@
 ---
-title: "Logo 使用规范"
-description: "Logo 使用规则，包括变体、栅格尺寸、留白要求，以及允许与禁止的用法。"
+title: "徽标使用"
+description: "什么场合用哪个 Apothem 徽标文件、现有尺寸、留白，以及可以和不可以对徽标做什么。"
 machineTranslated: true
-sourceHash: "da2c8ea0e279c788"
+sourceHash: "3a6032f2d249a406"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## 变体
+## 文件
 
-| 变体 | 文件 | 使用场景 |
+除非路径另有说明，文件都在
+[`assets/`](https://github.com/ahmed-g-gad/apothem/tree/main/assets) 中。
+
+| 用途 | 浅色背景 | 深色背景 |
 |---|---|---|
-| 标志，浅色表面 | `assets/logo.svg` | README 页眉、站点首屏、图示、浅色背景 |
-| 标志，深色表面 | `assets/logo-dark.svg` | 站点首屏与深色背景 |
-| 动画标志，浅色表面 | `assets/logo-animated-light.svg` | 浅色主题下的站点首屏 |
-| 动画标志，深色表面 | `assets/logo-animated.svg` | 深色主题下的站点首屏 |
-| 文字标志，浅色表面 | `assets/logo-wordmark.svg` | 品牌名称需与标志一同出现的宽幅组合 |
-| 文字标志，深色表面 | `assets/logo-wordmark-dark.svg` | 深色表面上的宽幅组合 |
-| 浏览器站点图标 | `assets/favicon.svg`、`assets/favicon.ico`、`assets/favicon-16x16.png`、`assets/favicon-32x32.png` | 浏览器标签页与 ICO 回退使用方 |
-| Apple 触摸图标 | `assets/apple-touch-icon-180.png` | iOS 书签 |
-| 应用与扩展图标 | `assets/logo-tile-192.png`、`assets/logo-tile-512.png`、`vscode-extension/icon.png`、`plugins/apothem/assets/logo.png` | Web 应用安装图标、编辑器扩展列表页、插件卡片 |
-| 社交卡片 | `assets/og-banner-1200x630.png`、`assets/twitter-card.png`、`assets/social-preview.svg` | Open Graph 与 Twitter/X 分享卡片（Open Graph 卡片同时也是 GitHub 仓库的社交图片），以及 README 预览 |
+| 标志 | `logo.svg` | `logo-dark.svg` |
+| 动画标志 | `logo-animated-light.svg` | `logo-animated.svg` |
+| 带名称和标语的标志，用于宽版位 | `logo-wordmark.svg` | `logo-wordmark-dark.svg` |
+| PNG 格式的标志 | `logo-<size>.png`：16、32、64、128、192、256、512、1024 px | `logo-dark-<size>.png`：尺寸相同，但没有 192 |
 
-## 栅格尺寸
-
-预生成的标志栅格图提供 16、32、64、128、192、256、512 与 1024px 尺寸。
-浅色与深色变体均有提供，唯 192px 栅格图仅有浅色。由宿主放在其自有背景上的图标
-（Web 应用安装图标、编辑器扩展图标与插件标志）改为在不透明的深色方块上显示标志，
-以便在浅色与深色表面上都清晰可读。站点图标使用简化的字母组合标记，
-而非完整的标志，因此在浏览器标签页尺寸下仍保持清晰可辨。
+| 可用于任何背景的用途 | 文件 |
+|---|---|
+| 浏览器 favicon | `favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` |
+| iOS 书签 | `apple-touch-icon-180.png` |
+| 应用、扩展和插件图标（不透明深色底块） | `logo-tile-192.png`, `logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` |
+| 社交卡片 | `og-banner-1200x630.png`（Open Graph 以及 GitHub 仓库图片）、`twitter-card.png`、`social-preview.svg`（README） |
 
 ## 留白
 
-在所有侧边保持至少为 logo 高度 1/4 的留白。
-不要将 logo 置于会使其难以辨识的背景上。
-仅在小型方形表面使用站点图标的字母组合标记；在标志有足够空间舒展的任何地方，
-使用完整的标志或文字标志。
+徽标四周至少留出其高度四分之一的空白，并使用能保证它清晰可辨的背景。favicon
+只用于小型方形版面，其他地方一律用完整标志或字标。
 
-## 允许的用法
+## 可以做什么
 
-- 链接到 Apothem 网站或仓库
-- 关于 Apothem 的集成文档与博客文章
-- 引用 Apothem 的演示文稿
+- 链接到 Apothem 网站或仓库。
+- 在关于 Apothem 的集成文档、文章和演讲中使用徽标。
 
-## 禁止的用法
+## 不可以做什么
 
-- 修改 logo 的形状、比例、六边形与边心距几何结构，或其颜色
-- 未经许可使用 logo 来暗示官方背书
-- 以创造出新的复合标志的方式将 logo 与其他标志组合
+- 改变徽标的形状、比例或颜色。
+- 未经许可暗示 Apothem 为你背书。
+- 把徽标与其他标志组合成新标志。

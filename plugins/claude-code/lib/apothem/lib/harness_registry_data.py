@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Declarative harness-registry data table (split from harness_registry.py).
 
 This module carries ONLY the static, declarative ``HARNESS_REGISTRY`` data table
@@ -49,7 +47,7 @@ REQUIRED_CAPABILITIES: tuple[str, ...] = (
     "agent_memory",
 )
 
-SUPPORTED_HARNESS_COUNT = 17
+SUPPORTED_HARNESS_COUNT = 20
 
 
 @dataclass(frozen=True)
@@ -176,6 +174,8 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         template_sources=(
             "harnesses/antigravity/templates/GEMINI.md",
             "harnesses/antigravity/templates/plugin.json",
+            "harnesses/antigravity/templates/plugin-readme.md",
+            "harnesses/antigravity/templates/logo.svg",
         ),
         capability_status=_matrix(
             commands="converted",
@@ -206,10 +206,12 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         entry_point="apothem.harnesses.claude_code:ClaudeCodeAdapter",
         scope="user",
         output_format="json",
+        # The default folder; CLAUDE_CONFIG_DIR moves it (lib/claude_config_dir.py).
         target_paths=(
             "~/.claude/settings.json",
             "~/.claude/CLAUDE.md",
-            "~/.claude/{agents,rules,skills,output-styles}/",
+            "~/.claude/rules/",
+            "~/.claude/.apothem/plugins/claude-code/apothem/",
             "~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/",
         ),
         docs_path="site/content/docs/harnesses/claude-code.mdx",
@@ -244,6 +246,48 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
                 "sentinel-delimited Apothem block into it and keeps the prose "
                 "outside the sentinels."
             ),
+        ),
+    ),
+    HarnessRegistryEntry(
+        public_id="cline",
+        package_key="cline",
+        display_name="Cline",
+        entry_point="apothem.harnesses.cline:ClineAdapter",
+        scope="user",
+        output_format="markdown",
+        target_paths=(
+            "~/.cline/rules/apothem-rules.md",
+            "~/.agents/skills/",
+            "~/.config/apothem/{rules,templates,agents}/",
+        ),
+        docs_path="site/content/docs/harnesses/cline.mdx",
+        comparison_docs_path="site/content/docs/comparison/vs-raw-cline.mdx",
+        capabilities_path="src/apothem/harnesses/cline/capabilities.yml",
+        standard_pin_path="src/apothem/harnesses/cline/STANDARD-CONVENTION-PIN.md",
+        fixture_tests=("tests/unit/test_cline_adapter.py",),
+        package_data_key="apothem.harnesses.cline",
+        template_sources=("harnesses/cline/templates/apothem-rules.md",),
+        capability_status=_matrix(
+            commands="converted",
+            skills="native",
+            hooks="unsupported",
+            agents="support-tree",
+            rules="native",
+            templates="support-tree",
+            statuslines="unsupported",
+            output_styles="unsupported",
+            mcp_servers="discovery-pending",
+            sub_agent_dispatch="native",
+            tool_surface_restrictions="not-applicable",
+            system_prompt_templates="native",
+            agent_memory="unsupported",
+        ),
+        unsupported_rationale=_unsupported(
+            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            hooks="Cline runs hooks as JavaScript or TypeScript plugin code, and its hooks folder has no documented file format, so the Cline adapter writes no hooks.",
+            statuslines="No Cline statusline file surface is pinned.",
+            output_styles="No Cline output-style file surface is pinned.",
+            agent_memory="No Cline adapter-owned agent-memory surface is documented.",
         ),
     ),
     HarnessRegistryEntry(
@@ -293,36 +337,35 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         ),
     ),
     HarnessRegistryEntry(
-        public_id="cursor",
-        package_key="cursor",
-        display_name="Cursor",
-        entry_point="apothem.harnesses.cursor:CursorAdapter",
-        scope="project",
-        output_format="mdc",
+        public_id="deepseek-harness",
+        package_key="deepseek_harness",
+        display_name="DeepSeek Harness",
+        entry_point="apothem.harnesses.deepseek_harness:DeepSeekHarnessAdapter",
+        scope="user",
+        output_format="markdown",
         target_paths=(
-            "<project>/.cursor/rules/apothem-rules.mdc",
-            "<project>/.cursor/agents/",
-            "<project>/.cursor/hooks.json",
-            "<project>/.apothem/support/cursor/hooks/",
+            "~/.dsh/AGENTS.md",
+            "~/.dsh/.apothem/support/{agents,hooks}/",
             "~/.agents/skills/",
             "~/.config/apothem/{rules,templates}/",
         ),
-        docs_path="site/content/docs/harnesses/cursor.mdx",
-        comparison_docs_path="site/content/docs/comparison/vs-raw-cursor.mdx",
-        capabilities_path="src/apothem/harnesses/cursor/capabilities.yml",
-        standard_pin_path="src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md",
-        fixture_tests=("tests/unit/test_cursor_adapter.py",),
-        package_data_key="apothem.harnesses.cursor",
-        template_sources=(
-            "harnesses/cursor/templates/apothem-rules.mdc",
-            "harnesses/cursor/templates/apothem-hooks.json",
+        docs_path="site/content/docs/harnesses/deepseek-harness.mdx",
+        comparison_docs_path=(
+            "site/content/docs/comparison/vs-raw-deepseek-harness.mdx"
         ),
+        capabilities_path="src/apothem/harnesses/deepseek_harness/capabilities.yml",
+        standard_pin_path=(
+            "src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md"
+        ),
+        fixture_tests=("tests/unit/test_deepseek_harness_adapter.py",),
+        package_data_key="apothem.harnesses.deepseek_harness",
+        template_sources=("harnesses/deepseek_harness/templates/AGENTS.md",),
         capability_status=_matrix(
             commands="converted",
             skills="native",
-            hooks="native",
-            agents="converted",
-            rules="native",
+            hooks="support-tree",
+            agents="support-tree",
+            rules="support-tree",
             templates="support-tree",
             statuslines="unsupported",
             output_styles="unsupported",
@@ -330,13 +373,12 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             sub_agent_dispatch="native",
             tool_surface_restrictions="not-applicable",
             system_prompt_templates="native",
-            agent_memory="unsupported",
+            agent_memory="not-applicable",
         ),
         unsupported_rationale=_unsupported(
             mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
-            statuslines="No Cursor statusline file surface is pinned.",
-            output_styles="No Cursor output-style file surface is pinned.",
-            agent_memory="No Cursor durable memory file surface is adapter-owned.",
+            statuslines="No DeepSeek Harness statusline file surface is pinned.",
+            output_styles="No DeepSeek Harness output-style file surface is pinned.",
         ),
     ),
     HarnessRegistryEntry(
@@ -439,13 +481,68 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
         ),
     ),
     HarnessRegistryEntry(
+        public_id="grok-build",
+        package_key="grok_build",
+        display_name="Grok Build",
+        entry_point="apothem.harnesses.grok_build:GrokBuildAdapter",
+        scope="project",
+        output_format="mdc",
+        target_paths=(
+            "<project>/.cursor/rules/apothem-rules.mdc",
+            "<project>/.cursor/agents/",
+            "<project>/.grok/agents/",
+            "<project>/.cursor/hooks.json",
+            "<project>/.apothem/support/grok-build/hooks/",
+            "~/.agents/skills/",
+            "~/.config/apothem/{rules,templates}/",
+        ),
+        docs_path="site/content/docs/harnesses/grok-build.mdx",
+        comparison_docs_path="site/content/docs/comparison/vs-raw-grok-build.mdx",
+        capabilities_path="src/apothem/harnesses/grok_build/capabilities.yml",
+        standard_pin_path="src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md",
+        fixture_tests=("tests/unit/test_grok_build_adapter.py",),
+        package_data_key="apothem.harnesses.grok_build",
+        template_sources=(
+            "harnesses/grok_build/templates/apothem-rules.mdc",
+            "harnesses/grok_build/templates/apothem-hooks.json",
+        ),
+        capability_status=_matrix(
+            commands="converted",
+            skills="native",
+            hooks="native",
+            agents="converted",
+            rules="native",
+            templates="support-tree",
+            statuslines="unsupported",
+            output_styles="unsupported",
+            mcp_servers="discovery-pending",
+            sub_agent_dispatch="native",
+            tool_surface_restrictions="not-applicable",
+            system_prompt_templates="native",
+            agent_memory="unsupported",
+        ),
+        unsupported_rationale=_unsupported(
+            mcp_servers="MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+            statuslines="No Grok Build statusline file surface is pinned.",
+            output_styles="No Grok Build output-style file surface is pinned.",
+            agent_memory="No Grok Build durable memory file surface is adapter-owned.",
+        ),
+    ),
+    HarnessRegistryEntry(
         public_id="hermes",
         package_key="hermes",
         display_name="Hermes",
         entry_point="apothem.harnesses.hermes:HermesAdapter",
         scope="user",
         output_format="yaml",
-        target_paths=("~/.hermes/config.yaml", "~/.hermes/.apothem/support/"),
+        # The Hermes home without HERMES_HOME: ~/.hermes, and on Windows
+        # %LOCALAPPDATA%\hermes, spelled from the home (lib/hermes_home.py).
+        target_paths=(
+            "~/.hermes/config.yaml",
+            "~/.hermes/.apothem/support/",
+            "~/AppData/Local/hermes/config.yaml",
+            "~/AppData/Local/hermes/.apothem/support/",
+        ),
         docs_path="site/content/docs/harnesses/hermes.mdx",
         comparison_docs_path="site/content/docs/comparison/vs-raw-hermes.mdx",
         capabilities_path="src/apothem/harnesses/hermes/capabilities.yml",
@@ -518,6 +615,62 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
             "default_permission_mode and [[permission.rules]] in "
             "~/.kimi-code/config.toml; Apothem has not yet decided how to project "
             "the universal-deny floor into them.",
+        ),
+    ),
+    HarnessRegistryEntry(
+        public_id="muse-code",
+        package_key="muse_code",
+        display_name="Muse Code",
+        entry_point="apothem.harnesses.muse_code:MuseCodeAdapter",
+        scope="project",
+        output_format="markdown",
+        target_paths=(
+            "<project>/.agents/AGENTS.md",
+            "~/.agents/skills/",
+            "~/.config/apothem/{rules,templates}/",
+        ),
+        docs_path="site/content/docs/harnesses/muse-code.mdx",
+        comparison_docs_path="site/content/docs/comparison/vs-raw-muse-code.mdx",
+        capabilities_path="src/apothem/harnesses/muse_code/capabilities.yml",
+        standard_pin_path=(
+            "src/apothem/harnesses/muse_code/STANDARD-CONVENTION-PIN.md"
+        ),
+        fixture_tests=("tests/unit/test_muse_code_adapter.py",),
+        package_data_key="apothem.harnesses.muse_code",
+        template_sources=("harnesses/muse_code/templates/AGENTS.md",),
+        capability_status=_matrix(
+            commands="converted",
+            skills="native",
+            hooks="unsupported",
+            agents="unsupported",
+            rules="native",
+            templates="support-tree",
+            statuslines="unsupported",
+            output_styles="unsupported",
+            mcp_servers="discovery-pending",
+            sub_agent_dispatch="unsupported",
+            tool_surface_restrictions="discovery-pending",
+            system_prompt_templates="native",
+            agent_memory="unsupported",
+        ),
+        unsupported_rationale=_unsupported(
+            hooks="Muse Code documents .muse/hooks.json and a hooks settings "
+            "key but no schema for either, so the adapter writes no hooks.",
+            agents="Muse Code agent files reject unknown keys and take tool "
+            "names its docs do not list, so Apothem's agents cannot keep their "
+            "tool limits there; the adapter writes no agents.",
+            statuslines="No Muse Code statusline file surface is pinned.",
+            output_styles="No Muse Code output-style file surface is pinned.",
+            mcp_servers="`mcp_servers` in the user settings.json is the "
+            "recognized operator-owned MCP surface; Apothem names it but "
+            "defers authoring entries.",
+            sub_agent_dispatch="Apothem writes no Muse Code agents, so it "
+            "dispatches none through Muse Code.",
+            tool_surface_restrictions="Muse Code documents permission profiles "
+            "and prefix rules but no rule file Apothem could write; the "
+            "always-denied commands are not written into them yet.",
+            agent_memory="Muse Code memory files are the user's own; the "
+            "adapter writes none.",
         ),
     ),
     HarnessRegistryEntry(
@@ -927,14 +1080,27 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # is a reader. Installing a writer places Apothem content in front of every
 # reader, and removing the last install that holds the folder removes it from
 # every reader, so the install advisories name the readers. Evidence retrieved
-# 2026-10-02, except ~/.agents/skills/ and ~/.claude/agents/, which were read
+# 2026-10-02, except ~/.agents/skills/, which was read
 # on 2026-10-24 (the Antigravity reader of ~/.agents/skills/ on 2026-11-29),
-# ~/.kiro/skills/, read on 2026-11-29, and ~/.claude/CLAUDE.md, the Cursor rules file and the Devin
-# Desktop pages, read on 2026-11-02 (the two OpenCode pages for
+# ~/.kiro/skills/, read on 2026-11-29, ~/.claude/CLAUDE.md and the Devin
+# Desktop pages, read on 2026-11-02, and the Grok Build pages, read on
+# 2026-12-21 (the two OpenCode pages for
 # ~/.claude/CLAUDE.md again on 2026-11-03). The project AGENTS.md, GEMINI.md
 # and .github/copilot-instructions.md roots carry 2026-11-03, when the Zed,
 # Codex, CodeBuddy and Claude Code pages behind their reader conditions were
-# read; their other pages date from 2026-10-02.
+# read; their other pages date from 2026-10-02. The two Muse Code pages (the
+# configuration page for the project AGENTS.md, the extending page for
+# ~/.agents/skills/) were read on 2026-12-21. Muse Code reads the project
+# AGENTS.md, the first of AGENTS.md, CLAUDE.md, .agents/AGENTS.md and
+# .claude/CLAUDE.md that exists in a folder, only in a workspace the user
+# trusts; its own install writes .agents/AGENTS.md, which it reads only when
+# the folder has neither of the first two. The two Cline pages (the
+# configuration page for ~/.agents/skills/, the rules page for the project
+# AGENTS.md) were read on 2026-12-21; the rules page states no condition on the
+# AGENTS.md load.
+#
+# Qwen Code reads QWEN.md and AGENTS.md unless context.fileName replaces that
+# list (its memory page and memory-constants.ts, read on 2026-12-25).
 #
 # A reader is listed only where the vendor docs show a default load of that exact
 # path. Windsurf reads the other tools' rule files through Devin's configuration
@@ -942,14 +1108,14 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # ~/.claude/CLAUDE.md (the Devin CLI configuration import and rules pages), and
 # Devin Desktop's Local agent finds its files the way the CLI does (the Devin
 # Local Customizations page, read 2026-11-02). So Windsurf is a reader of
-# <project>/AGENTS.md, ~/.claude/CLAUDE.md and the Cursor rules file. No install
+# <project>/AGENTS.md, ~/.claude/CLAUDE.md and the Grok Build rules file. No install
 # writes a project CLAUDE.md, so that path is not a shared root. Hermes loads one
 # kind of project context per session, the first kind with a non-empty file, in
 # the order .hermes.md or HERMES.md, the AGENTS.md chain (in each folder a
-# non-empty AGENTS.override.md before AGENTS.md), CLAUDE.md, then the Cursor
-# rules (.cursorrules with every .cursor/rules/*.mdc), per its pinned
+# non-empty AGENTS.override.md before AGENTS.md), CLAUDE.md, then the
+# .cursor/rules/ files (.cursorrules with every .cursor/rules/*.mdc), per its pinned
 # context-files page (read 2026-11-02) and agent/prompt_builder.py (read
-# 2026-11-03). So it loads the Cursor rules file only when the project has no
+# 2026-11-03). So it loads the Grok Build rules file only when the project has no
 # .hermes.md, HERMES.md, AGENTS.override.md, AGENTS.md or CLAUDE.md, and
 # <project>/AGENTS.md only when the project has no .hermes.md or HERMES.md and no
 # AGENTS.override.md beside it, which replaces it. Codex also takes the first of
@@ -982,7 +1148,7 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # files in that list only when the project has none of the files ahead of it.
 # The Zed install writes <project>/.rules, the head of the list, so in a project
 # it was installed in, Zed loads none of the three. The Apothem block in the
-# Cursor rules file names no single tool as its reader, like the other shared
+# Grok Build rules file names no single tool as its reader, like the other shared
 # instruction files test_shared_roots.py checks.
 # These gaps are open, so the tools they name are not readers yet:
 # TODO(clarify): ~/.agents/skills/ - the 2026-10-24 vendor check found no default
@@ -991,26 +1157,15 @@ HARNESS_REGISTRY: tuple[HarnessRegistryEntry, ...] = (
 # and ~/.agents/skills is not documented) or Hermes (its docs name
 # ~/.agents/skills only as a skills.external_dirs example). Antigravity is a
 # reader since CLI 1.5.16 and App 2.36.0 (see the ~/.agents/skills/ entry).
-# TODO(clarify): ~/.claude/skills/ - only the VS Code docs list it for GitHub
-# Copilot, Windsurf's Claude Code config import names only the project's
-# .claude/skills/ (the Devin CLI configuration import page, read 2026-11-02),
-# Kimi Code lists it only in its older docs, and Qwen Code reads it only through
-# its skills.directories setting.
-# ~/.claude/agents/ is not an open gap: VS Code lists it for its Anthropic Claude
-# harness, not for the Local harness Copilot uses, so Copilot is not a reader. A
-# VS Code page that names it for the Local harness would add Copilot.
-# TODO(clarify): ~/.claude/agents/ for Windsurf - the Devin CLI extensibility page
-# (read 2026-10-27) says the CLI imports custom subagents from the .claude/
-# directory without naming a subpath, and the configuration import page lists no
-# agents row. Windsurf is not a reader until a probe names the path; the Devin
-# Local Customizations page (read 2026-11-02) says Devin Desktop's Local agent
-# uses the CLI's discovery, so the import applies there once the path is known.
 # The adapters that write the user-level rules and templates corpus besides Codex.
 SUPPORT_CO_INSTALLERS: tuple[str, ...] = (
+    "cline",
     "codebuddy",
-    "cursor",
+    "deepseek-harness",
     "github-copilot",
+    "grok-build",
     "kiro",
+    "muse-code",
     "trae",
     "windsurf",
     "zed",
@@ -1019,7 +1174,15 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
     SharedRoot(
         path="~/.agents/skills/",
         owner="codex",
-        co_installers=("cursor", "github-copilot", "windsurf", "zed"),
+        co_installers=(
+            "cline",
+            "deepseek-harness",
+            "github-copilot",
+            "grok-build",
+            "muse-code",
+            "windsurf",
+            "zed",
+        ),
         readers=(
             "antigravity",
             "gemini-cli",
@@ -1031,35 +1194,45 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         evidence=(
             "https://learn.chatgpt.com/docs/build-skills",
             "https://antigravity.google/docs/changelog",
-            "https://cursor.com/docs/skills",
+            "https://docs.cline.bot/getting-started/config.md",
+            "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md",
             "https://geminicli.com/docs/cli/skills/",
             "https://docs.github.com/en/copilot/concepts/customizations/agent-skills",
+            "https://docs.grok.com/build/agents-window/skills",
             "https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html",
             "https://docs.openclaw.ai/tools/skills",
             "https://opencode.ai/docs/skills/",
             "https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/",
             "https://docs.devin.ai/desktop/devin-local/customizations#skill-scopes",
             "https://zed.dev/docs/ai/skills",
+            "https://dev.meta.ai/docs/muse-code/extending",
         ),
         retrieved="2026-10-24",
+        # DeepSeek Harness reads $DSH_AGENTS_HOME/skills, which is this folder
+        # unless DSH_AGENTS_HOME names another one (its skill-filesystem package
+        # README at dsh-v0.3.0-rc.4, read 2026-12-21); its install writes the
+        # folder and warns when the variable moves the root.
         # Open-Claw indexes ~/.agents/skills only under its default state
         # directory; with OPENCLAW_STATE_DIR pointing elsewhere it skips home
         # scoped roots such as this one. Antigravity discovers the folder from
         # CLI 1.5.16 (2026-11-24) and App 2.36.0 (2026-11-27), per its changelog
         # (read 2026-11-29); its customization discovery page does not list the
         # folder yet. The Antigravity install writes its skills into its own
-        # plugin, where they are named apothem:<skill> "so they don't conflict
-        # with your other skills" (that page), so on a machine with both installs
-        # Antigravity lists each Apothem skill twice; the reader note names the
-        # install whose skills it finds here, and the harness registry page and
-        # the Antigravity pin describe the double listing.
+        # plugin, where that page names them apothem:<skill> "so they don't
+        # conflict with your other skills"; its plugins pages give the
+        # unprefixed /<skill-name> instead. Under the prefixed form, on a machine
+        # with both installs Antigravity lists each Apothem skill twice; under
+        # the unprefixed one the two copies share a name, and the vendor docs do
+        # not cover that case (their same-name ranking leaves plugins out). The
+        # reader note names the install whose skills it finds here, and the
+        # harness registry page and the Antigravity pin describe both readings.
         reader_conditions={
             "antigravity": "only in CLI 1.5.16, App 2.36.0 or later",
             "open-claw": "only under its default state directory",
         },
     ),
     # The rules and templates corpus the skills and the project anchors cite. Codex
-    # writes it, and so do the seven rules-file adapters, with the same bytes. No
+    # writes it, and so do the rules-file adapters, with the same bytes. No
     # other tool loads these folders, so there are no readers and no vendor pages.
     SharedRoot(
         path="~/.config/apothem/rules/",
@@ -1079,35 +1252,14 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         retrieved="2026-10-24",
         kind="support",
     ),
-    SharedRoot(
-        path="~/.claude/skills/",
-        owner="claude-code",
-        readers=("cursor", "opencode"),
-        evidence=(
-            "https://code.claude.com/docs/en/skills.md",
-            "https://cursor.com/docs/skills",
-            "https://opencode.ai/docs/skills/",
-        ),
-        retrieved="2026-10-02",
-    ),
-    # Cursor loads this folder, and the Cursor adapter now writes its own
-    # <project>/.cursor/agents/ with the same agent names. The vendor's precedence
-    # (project subagents beat user ones, and .cursor/ beats .claude/ on a name
-    # clash, read 2026-10-27) puts that native copy first inside an installed
-    # project, so it supersedes this import there. Cursor stays a reader here:
-    # it still loads the folder in every project without a native copy.
-    SharedRoot(
-        path="~/.claude/agents/",
-        owner="claude-code",
-        readers=("cursor",),
-        evidence=("https://cursor.com/docs/subagents",),
-        retrieved="2026-10-24",
-    ),
+    # ~/.claude/skills/ and ~/.claude/agents/ are not shared roots: Grok Build
+    # and OpenCode load them, but the Claude Code install no longer writes them.
+    # Its skills and agents load from the Apothem plugin it registers (see
+    # apothem.harnesses.claude_code.plugin), a folder no other tool reads, and
+    # it removes the copies earlier releases wrote there.
     # ~/.codex/agents/, where Codex writes its TOML agents, is not a shared root:
-    # Cursor's subagents page listed it as a Codex compatibility folder on
-    # 2026-10-24, and the 2026-11-28 and 2026-11-29 readings of that page list
-    # Grok's folders instead and no Codex folder. No other registered tool
-    # documents loading it.
+    # the Grok Build subagents page (read 2026-12-21) lists no Codex folder, and
+    # no other registered tool documents loading it.
     # Kiro writes its skills here. Devin (Windsurf) imports Kiro's skill folders
     # by default from Devin CLI v3000.13.4 (2026-11-16; read_config_from.kiro,
     # default true), read 2026-11-29 on the configuration import page and the
@@ -1136,9 +1288,10 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
     SharedRoot(
         path="~/.claude/CLAUDE.md",
         owner="claude-code",
-        readers=("opencode", "windsurf"),
+        readers=("muse-code", "opencode", "windsurf"),
         evidence=(
             "https://code.claude.com/docs/en/memory",
+            "https://dev.meta.ai/docs/muse-code/changelog",
             "https://opencode.ai/docs/instructions/",
             "https://docs.devin.ai/cli/reference/configuration/read-config-from.md#claude-code",
             "https://docs.devin.ai/cli/extensibility/rules.md#global-rules",
@@ -1155,23 +1308,39 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
         # the fallback; OpenCode 2 gained it in v2.3.1 (2026-11-18), after
         # a 2026-11-03 reading that found none (v2.4.2
         # packages/core/src/config/plugin/instruction.ts).
+        # Muse Code: the changelog for 1.4.23 (read 2026-12-21) calls its user
+        # rules file "~/.claude/CLAUDE.md or your own config-directory rules";
+        # the configuration page names no path.
+        # TODO(clarify): which file "config-directory rules" means, and whether
+        # Muse Code reads ~/.claude/CLAUDE.md when that file exists. Until a
+        # page says, the condition records the alternative.
         reader_conditions={
-            "opencode": "when its configuration folder holds no AGENTS.md"
+            "muse-code": "unless it uses rules in its own configuration folder",
+            "opencode": "when its configuration folder holds no AGENTS.md",
         },
     ),
+    # DeepSeek Harness loads every AGENTS.md and CLAUDE.md from the project root
+    # (the nearest folder holding .git) down to the working folder, and a CLAUDE.md
+    # with the same text as its AGENTS.md is shown once (its agent-instructions
+    # package README at dsh-v0.3.0-rc.4, read 2026-12-21), so it reads the file
+    # with no condition.
     SharedRoot(
         path="<project>/AGENTS.md",
         owner="kimi-code",
         readers=(
             "antigravity",
             "claude-code",
+            "cline",
             "codebuddy",
             "codex",
-            "cursor",
+            "deepseek-harness",
             "github-copilot",
+            "grok-build",
             "hermes",
             "kiro",
+            "muse-code",
             "opencode",
+            "qwen-code",
             "windsurf",
             "zed",
         ),
@@ -1179,15 +1348,19 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             "https://moonshotai.github.io/kimi-code/en/customization/agents",
             "https://antigravity.google/docs/rules",
             "https://code.claude.com/docs/en/memory#agents-md",
+            "https://docs.cline.bot/customization/cline-rules.md",
             "https://www.codebuddy.ai/docs/cli/memory",
             "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
-            "https://cursor.com/docs/rules",
+            "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md",
             "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions",
+            "https://docs.grok.com/build/agents-window/rules",
             "https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md",
             "https://kiro.dev/docs/steering/",
-            "https://opencode.ai/docs/rules/",
+            "https://opencode.ai/docs/instructions/",
+            "https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/memory.md",
             "https://docs.devin.ai/desktop/devin-local/customizations.md#agents-md",
             "https://zed.dev/docs/ai/instructions",
+            "https://dev.meta.ai/docs/muse-code/configuration",
         ),
         retrieved="2026-11-03",
         reader_conditions={
@@ -1200,6 +1373,8 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             "codex": "only when the project has no AGENTS.override.md beside it",
             "hermes": "only when the project has no .hermes.md or HERMES.md and no "
             "AGENTS.override.md beside it",
+            "muse-code": "only in a workspace the user trusts",
+            "qwen-code": "only when context.fileName is not set or names it",
             "zed": "only when the project has no .rules, .cursorrules, "
             ".windsurfrules, .clinerules, .github/copilot-instructions.md or "
             "AGENT.md",
@@ -1221,6 +1396,19 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             ".windsurfrules, .clinerules, .github/copilot-instructions.md, "
             "AGENT.md, AGENTS.md or CLAUDE.md"
         },
+    ),
+    # Muse Code reads the first of AGENTS.md, CLAUDE.md, .agents/AGENTS.md and
+    # .claude/CLAUDE.md in a folder; Antigravity loads .agents/AGENTS.md at
+    # every workspace level, beside AGENTS.md (both pages read 2026-12-21).
+    SharedRoot(
+        path="<project>/.agents/AGENTS.md",
+        owner="muse-code",
+        readers=("antigravity",),
+        evidence=(
+            "https://dev.meta.ai/docs/muse-code/configuration",
+            "https://antigravity.google/docs/rules",
+        ),
+        retrieved="2026-12-21",
     ),
     SharedRoot(
         path="~/.gemini/GEMINI.md",
@@ -1246,16 +1434,16 @@ SHARED_ROOTS: tuple[SharedRoot, ...] = (
             ".windsurfrules or .clinerules"
         },
     ),
-    # Devin's Cursor import reads .cursor/rules/*.mdc and keeps a rule with
+    # Devin's import of .cursor/rules/*.mdc keeps a rule with
     # alwaysApply: true active in every session; the file's frontmatter sets it.
     # Hermes reads .cursor/rules/*.mdc, with .cursorrules, in the working
     # directory as the last kind of project context it looks for.
     SharedRoot(
         path="<project>/.cursor/rules/apothem-rules.mdc",
-        owner="cursor",
+        owner="grok-build",
         readers=("hermes", "windsurf"),
         evidence=(
-            "https://cursor.com/docs/rules",
+            "https://docs.grok.com/build/agents-window/rules",
             "https://raw.githubusercontent.com/NousResearch/hermes-agent/1c56fed0480e67ffd56675d10862e607fb61a55b/website/docs/user-guide/features/context-files.md",
             "https://docs.devin.ai/cli/reference/configuration/read-config-from.md#cursor",
             "https://docs.devin.ai/cli/extensibility/rules.md#rules-from-other-tools",
@@ -1278,4 +1466,6 @@ CROSS_TOOL_INSTRUCTION_FILES: frozenset[str] = frozenset(
 PRIVATE_INSTRUCTION_TARGETS: Mapping[str, str] = {
     "~/.codex/AGENTS.md": "Codex reads it from CODEX_HOME; no other registered "
     "harness documents loading this path.",
+    "~/.dsh/AGENTS.md": "DeepSeek Harness reads it from DSH_HOME; no other "
+    "registered harness documents loading this path.",
 }

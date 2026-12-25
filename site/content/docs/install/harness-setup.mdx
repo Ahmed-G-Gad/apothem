@@ -2,53 +2,34 @@
 title: "Harness setup"
 description: "Add and configure harness adapters for platforms."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Install a harness adapter
-
-```bash
-apothem install --harness <name>
-```
-
-See the [supported harness list](/docs/harnesses) for available names.
-Project-scope adapters require the project path:
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## Install multiple harnesses
-
-Use the registry-wide selector when you want every supported adapter. Because
-the registered set includes project-scope adapters, pass the project root.
+Install a harness by its name from the [harness list](/docs/harnesses). Some
+harnesses are set up per project and need `--project`:
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Verify harness setup
+`apothem harnesses show <name>` prints a harness's scope (user or project),
+whether it is installed, and the path it writes. The
+[Add a harness](/docs/how-to/adding-a-harness) recipe covers previews and tools
+that are not found on your machine.
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-To check every registered adapter in one shot, run `apothem doctor`. It prints
-a per-harness install-status table and exits non-zero only when a check fails,
-such as an installed harness that does not verify, a hook command that cannot
-start, or a present profile that does not validate. A harness that is not
-installed is listed but does not fail `doctor`.
-
-## View installed harnesses
+## Check what is installed
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-Pass `apothem harnesses show <name>` for per-adapter detail (name, installed
-state, and output path).
+- `harnesses list` shows every harness and whether it is installed.
+- `verify` checks one harness, or `all`. With `all`, a harness that is not
+  installed counts as a failure, unless the profile's `exclude_harnesses` lists
+  it.
+- `doctor` checks what is installed: the profile, each harness, and its hook
+  commands. It exits non-zero only when one of these fails, and checks
+  project-scope harnesses only with `--project`.

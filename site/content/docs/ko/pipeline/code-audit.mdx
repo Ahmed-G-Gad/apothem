@@ -1,62 +1,48 @@
 ---
 title: "/code-audit"
-description: "/code-audit — 저장소 코퍼스 범위의 교차 파일 포렌식 코드 감사."
+description: "코드베이스를 파일 간 관점으로, --lens craft를 주면 파일별로 감사합니다."
 machineTranslated: true
-sourceHash: "e3eda01338fca79b"
+sourceHash: "6d17ae91013f88b9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 감사자
-- **파이프라인 위치:** 요새
+파일 하나만 봐서는 드러나지 않는 문제를 찾습니다. 강한 결합, 깨진 계층 구조, 죽었거나
+중복된 코드, 타입과 테스트의 빈틈, 모든 검사를 통과하는 논리 오류입니다. `--lens craft`를
+주면 대신 파일을 하나씩 검토하여 가독성, 이름 짓기, 오류 처리, 복잡도, 주석을 봅니다.
+아직 커밋하지 않은 변경 사항에는 사용하는 도구의 변경 검토 기능을 쓰세요.
 
-저장소 코퍼스 범위의 교차 파일 포렌식 코드 감사.
+## 사용법
 
-## 정규 호출
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-인자와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/repo/` | 필수. 저장소. |
+| `--lens` | `forensic`(기본값)은 파일 간을 살피고, `craft`는 파일별로 읽으며, `all`은 둘 다 합니다. |
+| `--focus` | `forensic`에서는 `type-hints`, `coverage`, `dead-code`, `duplicates`, `architecture`, `logic`, `all`(기본값). `craft`에서는 파일이나 폴더. |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## 필요한 것
 
-## 입력
+`forensic` 관점에는 다음이 필요합니다.
 
-승인된 소스 레이아웃, 테스트 커버리지 기준선, 그리고 (SHARED 이상에서) 통과한 CI 게이트를 갖춘 호스트 저장소
+- [심각도 등급](/docs/concepts/seriousness-tiers) `SHARED` 이상에서는 **통과하는 CI**.
+  실패한 CI를 먼저 고치세요. `PUBLIC_LAUNCH`에서는 이 조건을 건너뛸 수 없습니다.
+- **테스트 커버리지 기준선.** 없으면 어떻게 진행할지 묻습니다.
 
-## 출력
+## 설정할 수 있는 한도
 
-코퍼스 수준 발견 사항: `_inputs/code-audit-findings.md`
+| 설정 | 기본값 | 표시하는 것 |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | 모듈 사이의 긴 연결 |
+| `audit.duplicate_min_lines` | 6 | 반복되는 블록 |
+| `audit.module_max_lines` | 500 | 큰 파일 |
+| `audit.class_max_lines` | 200 | 큰 클래스 |
+| `audit.feature_envy_calls` | 3 | 자기 클래스보다 다른 클래스를 더 많이 쓰는 코드 |
 
-## 하류
+## 작성하는 파일
 
-감사 검토 시퀀스의 포렌식 코드 감사 단계
-
-## 워크플로 페이즈
-
-이 명령은 여섯 개의 포렌식 단계를 실행합니다. 입력 수집, 파일 간 의존성 순회, 타입 힌트 및 커버리지 감사, 죽은 코드와 중복 탐지, 아키텍처 무결성 감사, 그리고 검증 게이트를 거친 발견 사항 출력입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 입력 파일 누락 | SHARED 이상에서 CI 게이트 실행 기록이나 테스트 커버리지 기준선이 없음 | 호스트의 CI 파이프라인을 먼저 실행한 뒤 다시 실행한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/code-audit-findings.md`. 이전 감사가 이미 보고한 발견 사항은 표시를 해 두며,
+내보낸 코드를 죽은 코드로 판단하기 전에는 먼저 묻습니다.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

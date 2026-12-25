@@ -1,60 +1,30 @@
 ---
 title: "Brand Guidelines"
-description: "Apothem brand naming discipline, logo variants, color palette, and asset guidelines for consistent brand application."
+description: "How to write the Apothem name, the tagline, what the logo shows, and where the colors and files are."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem uses a two-form brand discipline:
+## Name
 
-| Form | Usage | Examples |
+| Form | Use it for | Example |
 |---|---|---|
-| **Apothem** | Display form -- all prose, headings, UI, documentation | Apothem vX.Y.Z, Install Apothem |
-| **apothem** | Identifier form -- CLI commands, package names, file paths | npx @ahmed-g-gad/apothem, apothem install |
+| **Apothem** | The product, in all prose and headings | Install Apothem |
+| `apothem` | The command, package, path or repository | `apothem install`, `npx @ahmed-g-gad/apothem` |
 
-Never use: ApoThem (camel case), Apo-them (hyphenated), APOTHEM (all caps), or lowercase `apothem` in prose. `Apothem` is the only display form.
+Do not write ApoThem, Apo-them, APOTHEM, or lowercase apothem in prose.
 
-## Tagline
-
-> one profile, every harness
-
-The tagline is written in lowercase, exactly as the wordmark lockups and social
-cards carry it.
+The tagline is always lowercase: **one profile, every harness**.
 
 ## Logo
 
-The Apothem mark is a regular flat-top hexagon with six apothems fanning from
-a shared center to the midpoint of every edge, an inscribed circle through those
-six midpoints, and a source node at the center. The apothem to the top edge is
-emerald and the other five are slate; the geometry is specified in
-[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md).
-Light and dark variants are available at `assets/logo.svg` and
-`assets/logo-dark.svg`. Horizontal lockups live at `assets/logo-wordmark.svg`
-and `assets/logo-wordmark-dark.svg`.
+The mark is a hexagon with six lines from its center to the middle of each side. In
+geometry, that line is called the apothem. The line to the top side is emerald; the
+other five are slate. They do not stand for a number of harnesses. The browser favicon
+is a simpler version that stays clear at 16 px.
 
-The browser favicon deliberately uses the compact `assets/favicon.svg` monogram
-instead of the full mark; at 16px the monogram is clearer in browser tabs
-and pinned surfaces.
-
-See [Logo usage](/docs/brand/logo-usage) for permitted uses and clear-space requirements.
-
-## Palette
-
-See [Palette](/docs/brand/palette) for the full color specification.
-
-## Harness colors
-
-See [Harness colors](/docs/brand/harness-colors) for the per-harness brand-color table
-used in mermaid diagrams, harness pages, and adapter-status indicators.
-
-## Asset-palette rationale
-
-The peripheral nodes on the Apothem mark are decorative geometry — they evoke
-the hub-and-spokes architecture without encoding the harness count, so the
-mark stays stable as adapters are added. Color assignments for the harness
-palette live at [Harness colors](/docs/brand/harness-colors); the accessibility
-posture and the per-surface propagation rules are documented on that page.
-
-## Asset rebuild
-
-See [Rebuild recipe](/docs/brand/rebuild-recipe) for instructions on regenerating raster assets
-from the master SVGs.
+| You need | Page |
+|---|---|
+| A logo file, and what you may do with it | [Logo usage](/docs/brand/logo-usage) |
+| The brand colors | [Palette](/docs/brand/palette) |
+| A color for each harness in a diagram | [Harness colors](/docs/brand/harness-colors) |
+| To rebuild the image files after changing an SVG | [Rebuild recipe](/docs/brand/rebuild-recipe) |
+| Geometry, tokens, type, spacing and contrast | [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) |

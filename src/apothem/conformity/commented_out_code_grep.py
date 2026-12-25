@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag substantial commented-out code blocks left in source.
 
 Why this enforcement exists. The code-craft rule M13.1 forbids commented-
@@ -195,6 +193,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Post-conditions: `result.passed` is True iff no run of
     `MIN_BLOCK_LINES` or more consecutive commented lines contains
     code-shaped tokens.
+
+    Returns:
+        The report, with one finding per run of commented-out code.
     """
     prefix = _select_prefix(path)
     findings: list[Finding] = []

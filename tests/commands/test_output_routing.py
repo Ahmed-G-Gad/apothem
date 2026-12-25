@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Assert the plan workflow routes durable outputs under suite-local _outputs/.
 
 The suite-local output convention requires writeful plan commands to place

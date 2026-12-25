@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// The search dialog, which reads the static index of the page's language.
 
 import { useDocsSearch } from 'fumadocs-core/search/client';
 import { oramaStaticClient } from 'fumadocs-core/search/client/orama-static';

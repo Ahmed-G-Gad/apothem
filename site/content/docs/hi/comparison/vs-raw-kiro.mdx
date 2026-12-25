@@ -1,48 +1,35 @@
 ---
-title: "Apothem बनाम हस्तचालित Kiro कॉन्फ़िगरेशन"
-description: ".kiro/steering/ के अंतर्गत Kiro की स्टीयरिंग फ़ाइलों को हाथ से बनाए रखना बनाम उन्हें Apothem के साझा प्रोफ़ाइल से रेंडर करना।"
+title: "Apothem बनाम हाथ से रखा गया Kiro कॉन्फ़िगरेशन"
+description: "Kiro की steering फ़ाइलों, एजेंट और हुक के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "5db0b15000bb5f73"
+sourceHash: "d7f81286a41685cb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kiro, Markdown फ़ाइलों की एक `.kiro/steering/` डायरेक्टरी से स्टीयरिंग पढ़ता है।
-Apothem का kiro अडैप्टर साझा प्रोफ़ाइल से एक समर्पित `apothem-rules.md` स्टीयरिंग
-फ़ाइल रेंडर करता है। यह पृष्ठ उस कॉन्फ़िग को हाथ से बनाए रखने की तुलना Apothem से
-प्रबंधित करने से करता है।
+Kiro steering फ़ाइलें `.kiro/steering/` से पढ़ता है ([steering](https://kiro.dev/docs/steering/))।
 
-## प्रयास तुलना
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | `.kiro/steering/` में फ़ाइलें | एक फ़ाइल, `.kiro/steering/apothem-rules.md`, `inclusion: always` के साथ |
+| स्किल और कमांड | `~/.kiro/skills/` में फ़ोल्डर | उसी फ़ोल्डर में लिखे जाते हैं, हर प्रोजेक्ट के लिए एक ही कॉपी |
+| सबएजेंट | `.kiro/agents/` में फ़ाइलें, Kiro की टूल श्रेणियों के साथ | उस फ़ोल्डर में बारह फ़ाइलें, रूपांतरित होकर, Kiro IDE 1.0 और Kiro CLI V3 के लिए |
+| हुक | `.kiro/hooks/` में JSON फ़ाइलें | `.kiro/hooks/apothem.json` में दो: `SessionStart` और `PostCompact`। टूल कॉल से पहले चलने वाला कोई गार्ड नहीं |
 
-| कार्य | हस्तचालित कॉन्फ़िग | Apothem-प्रबंधित |
-| ---- | --------------- | --------------- |
-| स्टीयरिंग नियम लिखना | `.kiro/steering/` के अंतर्गत हर फ़ाइल हाथ से लिखें | साझा कॉर्पस से रेंडर |
-| फ़ाउंडेशन फ़ाइलों को अछूता रखना | `product.md` / `tech.md` / `structure.md` को अधिलेखित न करना याद रखें | अडैप्टर केवल `apothem-rules.md` लिखता है |
-| नियमों को अन्य हार्नेसों के साथ संरेखित रखना | मैनुअल, प्रति टूल | `apothem update` पर स्वचालित |
-| पुनः उपयोग योग्य स्किल और कमांड साझा करना | हर स्किल फ़ोल्डर को हाथ से `~/.kiro/skills/` में कॉपी करें और प्रतियों को अद्यतन रखें | अडैप्टर द्वारा `~/.kiro/skills/` में लिखा जाता है, सभी प्रोजेक्ट के लिए एक ही प्रति, और `apothem update` पर रिफ़्रेश होता है |
-| पुनः उपयोग योग्य सहायकों को सिंक में रखना | `.kiro/agents/` के अंतर्गत हर कस्टम एजेंट फ़ाइल हाथ से लिखें और Kiro की टूल श्रेणियों पर नज़र रखें | चौदह सहायक उनके टूल अनूदित करके `.kiro/agents/` में लिखे जाते हैं, और `apothem update` पर रिफ़्रेश होते हैं |
-| कॉन्फ़िग सही है, यह सत्यापित करना | मैनुअल निरीक्षण | `apothem verify --harness kiro --project <path>` |
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 
-## Apothem क्या प्रबंधित करता है
+## क्या आपका ही रहता है
 
-kiro अडैप्टर साझा नियमों को `inclusion: always` फ्रंट मैटर वाली एक समर्पित
-`apothem-rules.md` स्टीयरिंग फ़ाइल में रेंडर करता है और Kiro की ऑपरेटर-रचित फ़ाउंडेशन
-फ़ाइलों को नहीं छूता। यह Apothem के चौदह सहायकों को भी Kiro IDE 1.0 और Kiro CLI V3
-के लिए Kiro कस्टम एजेंट के रूप में `<project>/.kiro/agents/` में लिखता है। यह
-`.kiro/hooks/apothem.json` भी लिखता है, जिसमें दो हुक हैं: एक सत्र शुरू होने पर चलता है,
-और दूसरा Kiro के बातचीत को संक्षिप्त करने के बाद काम की स्थिति बहाल करता है। यह टूल
-कॉल पर कोई हुक नहीं जोड़ता, इसलिए गार्डरेल का आशय किसी
-टूल-कॉल अवरोधन बिंदु के बजाय नियम के गद्य में रहता है। साझा नियमों में हर बदलाव अगले
-`apothem update` पर फ़ाइल को फिर से रेंडर करता है।
+- `product.md`, `tech.md`, `structure.md` और आपकी दूसरी steering फ़ाइलें।
+- आपके स्पेक, आपकी दूसरी हुक फ़ाइलें और आपके MCP सर्वर।
 
-## माइग्रेशन पथ
+## Apothem पर आएँ
 
-1. यदि आपने अभी तक साझा प्रोफ़ाइल नहीं बनाई है, तो `apothem profile init` चलाएँ।
-2. अपने मौजूदा `.kiro/steering/` के नियमों को साझा कॉर्पस में ले जाएँ।
-3. `apothem-rules.md` स्टीयरिंग फ़ाइल रेंडर करने के लिए `apothem install --harness kiro --project <path>` चलाएँ।
-4. कॉन्फ़िग सही जगह पहुँची है, इसकी पुष्टि के लिए `apothem verify --harness kiro --project <path>` चलाएँ।
-5. हर बाद के बदलाव के लिए `apothem update --harness kiro --project <path>` का उपयोग करें।
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
 
-## आगे पढ़ें
+```bash
+apothem install --harness kiro --project <path>
+apothem verify --harness kiro --project <path>
+```
 
-- [Kiro अडैप्टर संदर्भ](/docs/harnesses/kiro)
-- [तुलना अवलोकन](/docs/comparison)
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness kiro --project <path>` चलाएँ।
+
+[Kiro पेज](/docs/harnesses/kiro) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

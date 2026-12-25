@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Per-adapter partial-failure isolation in read/remove/inspect commands.
 
 A single adapter raising must not abort `uninstall` / `verify` / `harnesses list`

@@ -1,238 +1,114 @@
 ---
-title: "Prise en main : de zéro à un environnement fonctionnel"
-description: "Un parcours de bout en bout, d'une machine vierge jusqu'à une configuration d'environnement matérialisée et vérifiée."
+title: "Premiers pas : de zéro à un harnais qui fonctionne"
+description: "Un parcours complet, d'une machine vide à une configuration de harnais matérialisée et vérifiée."
 machineTranslated: true
-sourceHash: "47bada9b8a6906cd"
+sourceHash: "a7a1c870428f6f89"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ce tutoriel vous accompagne tout au long de votre première configuration
-d'Apothem. Vous partez d'une machine sans rien d'installé et terminez avec une
-configuration d'environnement réelle — générée à partir d'un profil que vous
-avez rédigé, vérifiée et dont le fonctionnement est confirmé. Comptez environ
-quinze minutes. Chaque commande ci-dessous est réelle et peut être
-copiée-collée telle quelle.
+Vous commencez sans rien d'installé et vous finissez avec une règle, écrite par vous, qui change la façon
+dont répond votre assistant de codage. Comptez une quinzaine de minutes.
 
-<Callout title="Déjà configuré ?">
-  Si vous voulez seulement une référence concise des quatre commandes
-  principales, consultez [Flux de travail principaux](/docs/usage/getting-started).
-  Cette page est la visite guidée, de zéro à la première exécution.
+L'outil d'exemple est **Claude Code**. Pour un autre, changez le nom qui suit
+`--harness` pour un nom de la [liste des harnais](/docs/harnesses). Un outil configuré
+par projet a aussi besoin de `--project PATH` dans chaque commande.
+
+<Callout title="Pressé ?">
+  Le [démarrage rapide](/docs/install/quickstart) contient les mêmes commandes avec moins
+  d'explications.
 </Callout>
 
-À la fin, vous aurez :
+## 1. Installer Apothem
 
-1. Installé Apothem à l'aide de l'installateur par script.
-2. Édité le profil partagé qui pilote chaque environnement.
-3. Matérialisé la configuration native d'un environnement.
-4. Vérifié cette configuration et confirmé une première exécution
-   fonctionnelle.
+Faites l'[étape 1 du démarrage rapide](/docs/install/quickstart#1-install-apothem) et
+revenez quand vous voyez `Installation complete.` Voici ce que le programme d'installation a fait :
 
-Nous utiliserons **Claude Code** comme environnement d'exemple tout au long du
-tutoriel, car c'est celui par défaut de l'installateur. Les mêmes étapes
-s'appliquent à n'importe quel environnement pris en charge : changez le nom
-lorsque vous arrivez à la [liste des environnements](/docs/harnesses).
+- **Il a vérifié votre machine.** Il a trouvé Python 3.10 ou plus récent avec deux paquets,
+  `click` et `rich`. S'il en manquait un, il a demandé à l'installer, ou s'est arrêté
+  en affichant la commande qui l'installe. S'il s'est arrêté, exécutez cette commande, puis relancez le
+  programme d'installation.
+- **Il a vérifié la version, puis l'a mise dans `~/.apothem`.** La version est vérifiée avec la clé de
+  signature que vous avez importée. Une vérification en échec ne change rien.
+- **Il a écrit un profil d'exemple** dans `~/.config/apothem/profile.yaml`.
+- **Il a configuré Claude Code** à partir de cet exemple et vérifié le résultat, si Claude Code est
+  sur votre machine. Si ce n'est pas le cas, il le dit et l'ignore. Installez Claude
+  Code, puis utilisez `apothem install` là où l'étape 3 dit `apothem update`.
+- **Il a ajouté la commande `apothem`** dans `~/.local/bin`, ou sous Windows dans
+  `%LOCALAPPDATA%\Microsoft\WindowsApps`. Si votre terminal ne la trouve pas, utilisez le
+  chemin complet qu'affiche le message de fin.
 
-## Ce qu'il vous faut d'abord
+Pour changer le dossier, l'outil ou la version, voir
+[Variables d'environnement du programme d'installation](/docs/how-to/installer-environment-variables).
 
-- Un shell de type Unix (macOS, Linux ou WSL). L'installateur PowerShell couvre Windows ; ce tutoriel suit la voie `bash`.
-- Python 3.10 ou plus récent dans votre `PATH`. Vérifiez avec `python3 --version`.
-- Les deux bibliothèques d'exécution que le moteur importe depuis votre interpréteur : `click` et `rich`. Le reste de la pile (`pyyaml`, `jsonschema`) est vendorisé dans l'arborescence ; seules ces deux-là doivent donc être importables. Si `click` ou `rich` manque, l'installateur s'arrête et affiche la commande d'installation. La commande d'une seule ligne envoie le script à bash par un tube, de sorte qu'elle ne peut pas poser de question ; définissez `APOTHEM_AUTO_INSTALL_DEPS=1` (par exemple `curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_AUTO_INSTALL_DEPS=1 bash`) ou installez d'abord les deux paquets.
+## 2. Écrire votre profil
 
-Apothem est distribué sous la forme d'une arborescence source groupée plutôt
-que d'un paquet publié : il n'y a pas d'étape `pip install`. L'installateur
-place l'arborescence, à partir d'une archive de publication vérifiée ou d'un clone git, et exécute le moteur directement depuis celle-ci.
-
-## Étape 1 — Installer Apothem
-
-Exécutez l'installateur réseau :
-
-```bash
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
-```
-
-L'installateur effectue les étapes suivantes :
-
-1. **Vérification des prérequis.** L'installateur trouve un véritable interpréteur Python 3.10+ et confirme que les deux bibliothèques d'exécution (`click` et `rich`) sont importables. S'il en manque une, il la nomme, s'arrête et affiche la commande d'installation ; définissez `APOTHEM_AUTO_INSTALL_DEPS=1` pour installer sans invite, puisqu'une exécution par tube ne peut pas poser de question.
-2. **Placement des sources.** L'arborescence fournie est placée dans `~/.apothem` (modifiable avec la variable d'environnement `APOTHEM_HOME`) : l'archive de publication vérifiée lorsque cosign est installé, sinon un clone git. La nouvelle source est vérifiée avant de remplacer quoi que ce soit, et un échec de vérification laisse votre installation existante telle qu'elle était. Une nouvelle exécution met à jour l'arborescence existante au lieu de la dupliquer, et conserve les données que le moteur y stocke, comme ses sauvegardes. Un clone git dont des fichiers suivis ont été modifiés arrête la mise à jour jusqu'à ce que vous les commitiez ou les mettiez de côté avec stash. Un lien symbolique à `~/.apothem` est refusé sauf s'il mène à un clone existant, et un dossier qui contient autre chose qu'une installation d'Apothem est laissé tel quel sauf si vous passez `--yes`.
-3. **Amorçage du profil.** Si vous n'avez pas encore de profil, l'installateur copie le profil d'exemple vers `~/.config/apothem/profile.yaml`, installe et vérifie Claude Code à partir de ce profil dans la même exécution, et avertit que les champs d'identité sont des valeurs provisoires. L'exemple contient aussi des règles d'exemple, deux serveurs MCP d'exemple et des surcharges par environnement ; à l'étape 2, vous retirez ce que vous ne voulez pas.
-
-Vous pouvez orienter l'installation avec des variables d'environnement. Celles
-que vous utiliserez le plus probablement :
-
-```bash
-# Install a different user-scope harness and name the profile path explicitly.
-# Put the variables on the `bash` side of the pipe: a variable placed before
-# `curl` reaches only curl, not the installer.
-curl -fsSL https://apothem.ahmedgad.com/install.sh | \
-  APOTHEM_HARNESS=codex \
-  APOTHEM_PROFILE="$HOME/.config/apothem/profile.yaml" \
-  bash
-```
-
-L'installateur n'installe que des environnements de portée utilisateur.
-Installez ensuite un environnement de portée projet, en nommant le projet :
-
-```bash
-apothem install --harness cursor --project /path/to/project
-```
-
-Les autres variables reconnues sont `APOTHEM_REPO` et `APOTHEM_REF` (le dépôt distant à cloner et la ref git à extraire — non définie, elle résout et vérifie la dernière publication ; définissez une étiquette pour l'épingler, ou `main` pour la branche mouvante (une branche n'est pas une étiquette signée, elle requiert donc aussi `APOTHEM_ALLOW_UNVERIFIED=1`)), `APOTHEM_ALLOW_UNVERIFIED=1` (rétrograde un échec de vérification de la signature de l'étiquette en simple avertissement, autorise une ref qui n'est pas une étiquette, comme `main`, et autorise `APOTHEM_VERIFY=checksum`, qui ne vérifie pas la publication), `APOTHEM_SOURCE` (utilise un checkout local existant au lieu de cloner) et `APOTHEM_SKIP_VERIFY=1` (ignore la vérification post-installation, que nous voulons exécuter ; laissez-la donc non définie).
-
-Lorsque l'installateur termine une exécution complète, il affiche une bannière
-indiquant comment invoquer le moteur. Il place un shim `apothem` sur votre
-`PATH` (POSIX : `$HOME/.local/bin` ; Windows :
-`%LOCALAPPDATA%\Microsoft\WindowsApps`) ; une fois ce répertoire sur `PATH`,
-vous exécutez donc le moteur directement :
-
-```bash
-apothem <command>
-```
-
-Si son répertoire n'est pas encore sur `PATH`, la bannière affiche le chemin
-complet du shim (`~/.local/bin/apothem` par défaut, ou dans le dossier que nomme
-`APOTHEM_BIN_DIR`) :
-
-```bash
-~/.local/bin/apothem <command>
-```
-
-Si le shim n'a pas pu être placé, la bannière affiche une commande qui démarre le
-moteur en tenant le dossier courant hors de `sys.path`. La suite de ce tutoriel
-écrit `apothem <command>` ; si vous utilisez l'une de ces formes, utilisez à la
-place ce que la bannière de votre installateur a affiché.
-
-## Étape 2 — Faire du profil le vôtre
-
-Le profil partagé situé à `~/.config/apothem/profile.yaml` est la source unique
-de vérité. Chaque adaptateur d'environnement le lit et en dérive la
-configuration native de son environnement. Éditez-le une fois, et chaque
-environnement que vous installez reste cohérent.
-
-Ouvrez-le dans l'éditeur du moteur, ou dans n'importe quel éditeur de texte :
+Chaque outil reçoit ses paramètres de ce seul fichier. Ouvrez-le :
 
 ```bash
 apothem profile edit
 ```
 
-Un profil minimal et valide ressemble à ceci :
+L'exemple contient une identité inventée, des règles, des serveurs et des paramètres pour des outils précis.
+Remplacez tout par ceci, avec votre propre nom :
 
 ```yaml
 identity:
-  name: "Example User"
+  name: "Your Name"
 preferences:
   style: "concise"
 rules:
   - "Validate external input before writing files."
+  - "Begin the first reply of every session with the word Ready."
 ```
 
-Remplacez le `name` servant d'espace réservé par le vôtre, et ajoutez toutes les
-règles que vous voulez voir appliquées par chaque environnement. Gardez des
-valeurs d'exemple fictives : le profil est conçu pour pouvoir être partagé sans
-risque.
-
-Confirmez que le moteur relit vos modifications sans erreur :
+La seconde règle n'est là que pour vous permettre de voir l'effet. Vérifiez qu'Apothem peut
+lire le fichier :
 
 ```bash
 apothem profile show --json
 ```
 
-Si le YAML est malformé, c'est ici que vous le verrez — corrigez-le et relancez
-la commande avant de poursuivre.
+La commande affiche le profil, ou nomme l'erreur pour que vous puissiez la corriger. Ne mettez ni
+mots de passe ni clés dans le profil : Apothem copie ce qu'il contient dans les fichiers de
+vos outils.
 
-## Étape 3 — Matérialiser une configuration d'environnement
+## 3. L'appliquer
 
-Si votre exécution de l'Étape 1 a créé le profil, elle a déjà installé Claude Code à partir de l'identité provisoire. Modifiez le profil à l'Étape 2, puis appliquez votre identité avec :
+Voyez ce qui changerait, puis faites le changement :
 
 ```bash
+apothem diff --harness claude-code
 apothem update --harness claude-code
 ```
 
-Si l'installateur n'a pas installé Claude Code (par exemple, vous avez défini
-`APOTHEM_HARNESS` sur un autre environnement), installez-le maintenant :
+`diff` liste les fichiers et n'écrit rien. `update` écrit votre nom, vos préférences
+et vos règles dans un bloc délimité de `~/.claude/CLAUDE.md`, et ne touche pas à votre propre texte
+hors de ce bloc. La commande enregistre une copie de chaque fichier qu'elle change dans
+`~/.apothem/backups/`, et [`apothem rollback`](/docs/cli-reference/rollback) les
+remet en place.
 
-```bash
-apothem install --harness claude-code
-```
-
-Cette commande lit votre profil et écrit la configuration native de Claude
-Code. Pour voir tous les environnements que vous pouvez cibler :
-
-```bash
-apothem harnesses list
-```
-
-Certains environnements sont à portée projet plutôt qu'à portée utilisateur, et
-ceux-là ont besoin d'un chemin `--project` pour que l'adaptateur sache où
-écrire :
-
-```bash
-apothem install --harness cursor --project .
-```
-
-## Étape 4 — Vérifier et confirmer une première exécution
-
-Matérialiser n'est que la moitié de l'histoire. Confirmez maintenant que la
-configuration est bien en place :
+## 4. Le vérifier
 
 ```bash
 apothem verify --harness claude-code
-```
-
-`verify` contrôle que les fichiers de configuration gérés de l'environnement
-existent et s'analysent correctement. Ajoutez `--profile PATH` et il échoue
-aussi lorsqu'un fichier installé a dérivé de ce que ce profil produirait. Une
-exécution propre signifie que la matérialisation a réussi.
-
-Pour un contrôle de santé de toute la machine sur chaque adaptateur enregistré,
-exécutez :
-
-```bash
 apothem doctor
 ```
 
-`doctor` vérifie chaque environnement installé (celui-ci doit passer la
-vérification, et ses commandes de hook enregistrées doivent démarrer) et se
-termine avec un code non nul si un contrôle échoue. Les environnements que vous
-n'avez pas installés sont listés mais ne le font pas échouer ; c'est donc un
-portail utile dans un script de configuration.
+`verify` vérifie que les fichiers sont là et valides. `doctor` vérifie votre profil
+et chaque outil que vous avez installé, et démarre chaque hook une fois. Les outils que vous n'avez pas
+installés sont listés et ne comptent pas comme des échecs. Les deux commandes se terminent avec un
+code non nul quand quelque chose ne va pas : vous pouvez donc les utiliser dans un script.
 
-**Votre première exécution.** Ouvrez l'environnement que vous venez de
-configurer — Claude Code, dans notre exemple — et démarrez une session dans
-n'importe quel projet. Les règles et préférences que vous avez écrites dans le
-profil font désormais partie du comportement de cet outil. C'est la première
-exécution fonctionnelle : le profil que vous avez édité à l'Étape 2 façonne une
-session réelle.
+## 5. Voir l'effet
 
-## Ce que vous avez construit
+Ouvrez Claude Code dans n'importe quel projet, démarrez une nouvelle session et posez une question. La
+réponse devrait commencer par « Ready ». Une vraie session suit maintenant votre profil.
 
-En partant d'une machine vierge, vous avez installé Apothem, rédigé un profil
-partagé, matérialisé à partir de celui-ci la configuration native d'un
-environnement, vérifié le résultat et confirmé son fonctionnement. Le profil est
-l'artefact durable : modifiez-le une fois et relancez
-`apothem update --harness <name>` pour propager la modification à n'importe
-quel environnement.
+Retirez la règle de test avec `apothem profile edit`, puis relancez la mise à jour de l'étape 3.
+C'est ainsi que vous faites tous les changements suivants : modifiez le profil, puis mettez à jour.
 
-## Où aller ensuite
+## Étape suivante
 
-- **Ajoutez un autre outil.** La [liste des environnements](/docs/harnesses)
-  couvre chaque plateforme prise en charge et son nom d'adaptateur. Répétez
-  l'Étape 3 avec un nouveau `--harness`.
-- **Approfondissez une tâche précise.** Les [recettes pratiques](/docs/how-to)
-  couvrent l'ajout d'un environnement, l'édition du profil et le pilotage de
-  l'installateur. Les [guides d'utilisation](/docs/usage) couvrent l'écriture
-  de règles, la rédaction de plans et l'exécution du portail de conformité.
-- **Consultez les détails.** La [référence](/docs/reference) documente chaque
-  classe d'artefacts et le schéma du profil, et la
-  [référence de la CLI](/docs/cli-reference) couvre chaque commande. Chaque
-  adaptateur a sa propre page sous [environnements](/docs/harnesses).
-- **Planifiez un travail qui survit à une session.** [La planification reprenable](/docs/concepts/resumable-planning)
-  explique comment Apothem externalise le travail de longue durée dans une
-  suite `.apothem/plans/` locale au projet, de sorte qu'une nouvelle session sur
-  n'importe quelle machine le reprenne là où il en était.
-
-## Prochaine étape recommandée
-
-**Exécutez `apothem doctor`** pour contrôler votre configuration — il signale
-l'état de chaque adaptateur enregistré, de sorte que l'environnement que vous
-venez d'installer apparaît comme sain tandis que les autres apparaissent comme
-pas encore installés — avant de passer à l'ajout d'autres environnements.
+- [Ajoutez un autre outil](/docs/how-to/adding-a-harness).
+- [Écrivez des règles](/docs/usage/writing-rules) qui ne se chargent que pour certains fichiers.
+- [Planifiez une tâche plus grande](/docs/usage/authoring-plans) que vous pourrez poursuivre dans une
+  session ultérieure.

@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Write up our results as a paper draft: abstract, introduction, related work, method, results, discussion, and references that all resolve.

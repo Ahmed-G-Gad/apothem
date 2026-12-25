@@ -1,56 +1,61 @@
 ---
 title: "Pengembangan hook"
-description: "Tulis dan daftarkan hook di pipeline hook Apothem."
+description: "Tambahkan hook ke Apothem itu sendiri: cara hook berjalan, peristiwa, berkas pesan, serta cara mendaftarkan dan memeriksanya."
 machineTranslated: true
-sourceHash: "3f0b73e4a7f319cb"
+sourceHash: "f3fa0647b620027c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hook adalah perintah shell yang terpicu pada peristiwa harness. Hook menegakkan
-kesesuaian, menyuntikkan konteks, dan menjalankan gerbang kualitas tanpa campur
-tangan operator.
+Hook adalah perintah yang dijalankan harness pada suatu peristiwa, misalnya sebelum
+pemanggilan alat. Hook Apothem memberi asisten konteks dan peringatan; kecuali untuk beberapa
+[jawaban yang menghentikan pemanggilan alat](/docs/reference/hooks#hook-limits-by-harness),
+hook tidak pernah memblokir.
 
-## Peristiwa hook
+Halaman ini membahas penambahan hook ke Apothem. Untuk hook milik Anda sendiri, ikuti
+[Hook minimal](/docs/examples/minimal-hook).
 
-| Peristiwa | Kapan terpicu |
+## Peristiwa
+
+| Peristiwa | Kapan terpicu di Claude Code |
 |-------|--------------|
-| `PreToolUse` | Sebelum setiap panggilan alat |
-| `PostToolUse` | Setelah setiap panggilan alat |
-| `SessionStart` | Saat bootstrap sesi |
-| `PreCompact` | Sebelum pemadatan konteks |
-| `PostCompact` | Setelah pemadatan konteks |
-| `Stop` | Pada akhir sesi |
+| `SessionStart` | Saat sesi dimulai, dilanjutkan, atau dibersihkan, dan setelah pemadatan (compaction) |
+| `PreToolUse` | Sebelum pemanggilan alat |
+| `PostToolUse` | Setelah pemanggilan alat yang berhasil |
+| `PostToolUseFailure` | Setelah pemanggilan alat yang gagal |
+| `Stop` | Setiap kali asisten menyelesaikan satu giliran |
 
-## Berkas pesan hook
+Beberapa harness juga punya `PreCompact` dan `PostCompact`, sebelum dan sesudah pemadatan. Apothem
+hanya mendaftarkan `PostCompact`, dan hanya di Kiro, yang meneruskan teksnya ke asisten.
+[Hook](/docs/reference/hooks) mencantumkan apa yang didaftarkan Apothem untuk tiap
+harness, beserta batas waktunya.
 
-Setiap hook memiliki berkas pesan terkait di
-`src/apothem/hooks/messages/<event>-<name>.md` yang menyediakan konteks ke
-asisten pada saat hook terpicu.
+## Tambahkan satu
 
-## Mendaftarkan hook
+1. **Tulis teks atau handler-nya.** Sebagian besar hook hanya mengirim teks: berkas pesan di
+   `src/apothem/hooks/messages/`, dinamai `<event>-<name>.md` dalam huruf kecil. Hook yang harus
+   memutuskan sesuatu juga memerlukan handler Python di `src/apothem/hooks/`, yang hanya memakai
+   pustaka standar, dan rute ke sana di `dispatch.py`.
+2. **Daftarkan untuk Claude Code.** Kedua jalur instalasi membaca berkas yang berbeda, dan hook
+   hanya berjalan di tempat ia didaftarkan. Tiru bentuk entri yang sudah ada di sana.
+   [Panduan pengembang](/docs/developer-guide#add-or-change-a-hook) menjelaskan keduanya, dan
+   mengapa `-E -s` harus tetap ada.
 
-Tambahkan perintah hook ke `settings.json`:
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **Bangun ulang plugin dan periksa.** Plugin menyertakan salinan `src/apothem/`, dan CI gagal
+   bila salinan itu usang:
 
-## Pengirim hook
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-Semua hook dirutekan melalui `src/apothem/hooks/dispatch.py`, yang mengubah
-setiap kesalahan hook menjadi amplop fail-open sehingga hook tidak pernah
-memblokir harness.
+`src/apothem/hooks/dispatch.py` menjalankan setiap hook kecuali milik gerbang konformitas. Ia
+selalu keluar dengan 0 dan mengubah kesalahan menjadi pesan, sehingga handler yang rusak tidak
+pernah memblokir harness. `APOTHEM_HOOKS_DISABLE=1` membungkam semuanya, termasuk milik gerbang.
+
+[README hook](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)
+memuat kontrak untuk tiap harness dan langkah-langkah untuk peristiwa baru.

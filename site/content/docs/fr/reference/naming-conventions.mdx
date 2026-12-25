@@ -1,33 +1,57 @@
 ---
 title: "Conventions de nommage"
-description: "Prescrit les noms de fichiers en kebab-case, le format des clés de frontmatter, le nommage des branches avec préfixes de type et la sémantique des préfixes numériques pour les séquences d'artefacts ordonnées."
+description: "Règles de nommage des fichiers, des clés de frontmatter, des branches et des préfixes numériques dans le dépôt Apothem, avec les exceptions et la vérification qui les applique."
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Référence canonique pour la forme des noms de fichiers, des identifiants et des noms de branches dans tout l'écosystème.** Le résumé dans [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions est la déclaration en ligne ; cette page est la référence autonome que les contributeurs en aval citent.
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. Noms du système de fichiers
+## Fichiers et dossiers
 
-Les fichiers et dossiers utilisent **kebab-case** par défaut. Les identifiants ne comportent ni espaces, ni traits de soulignement, ni camel-case.
+| Quoi | Forme | Exemple |
+|---|---|---|
+| Fichiers et dossiers | kebab-case : lettres minuscules, chiffres, traits d'union | `plan-execute.md` |
+| Modules et dossiers de paquets Python | snake_case ; les formes `_private` et `__init__` sont permises | `naming_grep.py` |
+| Comptes rendus de décision | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| Dossiers de phase et de sous-phase | `NN-topic`, `NNL-topic` | `03-tests`, `03A-tests` |
+| Scripts de migration | `NNNN_name` | `0002_add_users` |
 
-Les exceptions canoniques en majuscules sont réservées aux fichiers singletons de la surface de publication que chaque contributeur reconnaît dès la première rencontre : `CLAUDE.md`, `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, et les singletons de la suite de planification (`MASTER-PLAN.md`, `PROGRESS.md`, `PHASE.md`, `SKILL.md`, `VERSION`). Tous les autres fichiers utilisent kebab-case.
+Seuls ces noms gardent des majuscules :
 
-## 2. Clés de frontmatter
+- **Dépôt :** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`,
+  `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `MEMORY.md`, `SKILL.md`,
+  `STANDARD-CONVENTION-PIN.md`, `VERSION`, `Makefile`.
+- **Suites de planification :** `MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PHASE.md`,
+  `REPORT.md`, `PLAN-NOTES.md`, `COMPLETION.md`.
 
-Les clés du frontmatter des commandes utilisent `kebab-case` (par exemple, `argument-hint`, `disable-model-invocation`, `allowed-tools`). Les clés des skills utilisent `kebab-case`, à l'exception de `userInvocable`, orthographe camelCase employée par le corpus source ; l'installation Claude Code la renomme en `user-invocable`. Les clés des règles et des travailleurs délégués sont en camelCase (par exemple, `pathFilter`, `alwaysApply`, `maxTurns`, `disallowedTools`). Le tableau des clés obligatoires du [schéma du frontmatter](/docs/reference/frontmatter-schema) indique les clés de chaque classe.
+## Préfixes numériques
 
-## 3. Noms de branches
+N'utilisez un préfixe numérique que là où l'ordre fait partie du sens, comme dans les trois
+dernières lignes du tableau. Un fichier isolé à une racine n'en prend pas, parce que le
+numéro suggérerait une séquence qui n'existe pas. Voir
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
 
-Les branches suivent `<type>/<short-description>` avec le type tiré de l'ensemble fermé `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. La description est en kebab-case et fait moins de cinquante caractères.
+## Clés de frontmatter
 
-## 4. Préfixes numériques
+| Classe | Casse | Exemple |
+|---|---|---|
+| Commandes | kebab-case | `argument-hint`, `allowed-tools` |
+| Skills | kebab-case, sauf `userInvocable` | `disable-model-invocation` |
+| Règles, sous-agents | camelCase | `pathFilter`, `maxTurns` |
 
-Les préfixes numériques (`NN-`) sur les chemins du système de fichiers transmettent l'ordre et ne s'appliquent que là où l'ordre est intrinsèque — dossiers de phase, dossiers de sous-phase, scripts de migration, et toute autre classe d'artefact dont la séquence fait partie du contrat. Les singletons au niveau racine qui n'ont pas de séquence de pairs ne portent pas de préfixe numérique ; en ajouter un signale à tort une relation d'ordre qui n'existe pas. La discipline complète réside dans [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
+[Schéma du frontmatter](/docs/reference/frontmatter-schema) énumère toutes les clés.
 
-## 5. Validateurs
+## Branches
 
-Le naming-grep dans `src/apothem/conformity/naming_grep.py` est la surface d'application mécanique. La CI l'exécute avec les autres validateurs via `python -m apothem.conformity.gate --all . --strict`. En local, `make validate` exécute la même vérification.
+Nommez une branche `<type>/<short-description>` : un
+[type de commit](/docs/reference/commit-conventions), puis une description en kebab-case
+de moins de cinquante caractères.
+
+## Vérifier vos noms
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+La vérification lit `src/apothem/` et ignore `_vendor/`. `make validate` et la CI l'exécutent
+avec les autres vérifications.

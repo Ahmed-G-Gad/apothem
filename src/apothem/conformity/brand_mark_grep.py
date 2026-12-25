@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag brand-mark display/identifier form drift on brand-touched surfaces.
 
 Why this enforcement exists. The brand-mark convention sub-mandate (the
@@ -21,13 +19,21 @@ Python imports, suite folder, repo path) and a display-context set
 alt-text, OG/Twitter meta-title, SVG title/desc). Drift findings emit
 only when the classification is high-confidence: PascalCase form on an
 identifier-context line, or lowercase form on a display-context line.
-Unclassified occurrences pass; the unclassified occurrences are cataloged in the operator's normalization review pass.
+An occurrence that fits neither set passes this scan.
 
-Path filter. The matcher early-exits on out-of-scope paths so tooling,
-tests, rules, hooks, plan-suite scratch, and the ecosystem's own
-internal Markdown corpus are not inspected. In-scope paths are the
-brand-touched globs enumerated at ``IN_SCOPE_PREFIXES`` and
-``IN_SCOPE_FILENAMES``.
+Prose. A sentence names the product ``Apothem``, in documentation, comments,
+docstrings and messages alike. The prose scan flags the lowercase word where
+only a sentence can put it: after a word such as *the*, *an*, *when* or
+*that*, in the possessive, or before a verb (*is*, *writes*). It skips what is
+spelled lowercase by design: inline code, paths, URLs, the command and its
+subcommands (*the apothem command*, *run apothem verify*), the package, and
+the geometry term, recognised by the words around it (*hexagon*, *polygon*).
+
+Path filter. The matcher early-exits on out-of-scope paths, so tests and
+plan-suite scratch are not inspected. The brand-touched globs at
+``IN_SCOPE_PREFIXES`` and ``IN_SCOPE_FILENAMES`` get both scans. The paths at
+``PROSE_SCOPE_PREFIXES`` get the prose scan only: they are mostly code, where
+the display patterns would misread a field name.
 """
 
 from __future__ import annotations
@@ -38,7 +44,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from apothem.conformity._grep_base import GrepResult, run_grep
+from apothem.conformity._grep_base import GrepResult, is_third_party_vendored, run_grep
 
 # Brand-mark occurrence regex. Word-boundary anchors prevent partial
 # matches inside identifiers like ``ahmed-g-gad/apothem-internals`` (which
@@ -66,7 +72,7 @@ IDENTIFIER_CONTEXT_PATTERNS: Final[tuple[re.Pattern[str], ...]] = tuple(
         r"\bapothem\s+--",
         # Python module references
         r"\bimport\s+apothem\b",
-        r"\bfrom\s+apothem\b",
+        r"\bfrom\s+apothem[\w.]*\s+import\b",
         # Versioned/typed file basenames
         r"\bapothem-v?\d",
         r"\bapothem[_.]\d",
@@ -139,6 +145,61 @@ IN_SCOPE_PREFIXES: Final[tuple[str, ...]] = (
     "bin/",
 )
 
+# Paths that get the prose scan only.
+PROSE_SCOPE_PREFIXES: Final[tuple[str, ...]] = (
+    "src/apothem/",
+    "scripts/",
+    "examples/",
+    "evals/",
+)
+
+# The command's subcommands and the nouns that name the command or the package:
+# before one of these the lowercase form is an identifier.
+_IDENTIFIER_NEXT: Final[str] = (
+    r"(?:quickstart|install|update|uninstall|verify|status|diff|rollback|backups"
+    r"|migrate-workspace|harnesses|profile|doctor|completion|learning|routing"
+    r"|commands?|shims?|launchers?|executables?|scripts?|packages?|modules?"
+    r"|distributions?|wheels?|namespace|manifest)\b"
+)
+# Words that stand before a name in a sentence and never before one in code or
+# in a command line.
+_PROSE_LEAD: Final[str] = (
+    r"(?:the|an?|this|that|each|every|any|when|whenever|if|because|since|which"
+    r"|where|while|whether|how|what|until|unless|as|of|in|on|by|into|to|than"
+    r"|newer|older|inside|outside|against)"
+)
+# Verbs that make the name a subject. A subcommand that ends in "s" is excluded
+# by ``_IDENTIFIER_NEXT``.
+_PROSE_VERB: Final[str] = (
+    r"(?:is|was|has|had|does|did|can|cannot|could|may|must|will|would|should"
+    r"|itself|never|also|[a-z]{3,}s)\b"
+)
+# A bare lowercase mark: not part of a path, a dotted name, a longer identifier
+# or a quoted string.
+_BARE_MARK: Final[str] = r"(?<![\w./\\@:$%{<\[\"'=*-])apothem(?![\w/\\:@=\"*-]|\.\w)"
+# The name joined to a participle, as in "written by Apothem".
+_BARE_COMPOUND: Final[str] = (
+    r"(?<![\w./\\@:$%{<\[\"'=*-])apothem(?=-(?:authored|maintained|written)\b)"
+)
+PROSE_RE: Final[re.Pattern[str]] = re.compile(
+    rf"{_BARE_MARK}'s\b"
+    rf"|{_BARE_COMPOUND}"
+    rf"|\b(?i:{_PROSE_LEAD})\s+{_BARE_MARK}(?!'|\s+{_IDENTIFIER_NEXT})"
+    rf"|{_BARE_MARK}(?=\s+(?!{_IDENTIFIER_NEXT}){_PROSE_VERB})"
+)
+# The line is about the geometry term, or about the logo that draws it.
+GEOMETRY_RE: Final[re.Pattern[str]] = re.compile(
+    r"polygon|hexagon|geometr|emerald|Why \"apothem\"|apothem (?:mark|line|accent|distance)",
+    re.IGNORECASE,
+)
+# The lowercase mark as a word of its own in a title or an attribute.
+_DISPLAY_WORD_RE: Final[re.Pattern[str]] = re.compile(
+    rf"(?<![\w./\\@:$%{{-])apothem(?![\w/\\:@-]|\.\w|\s+{_IDENTIFIER_NEXT})"
+)
+# Indentation and comment markers that open a line of wrapped prose.
+_LINE_LEAD: Final[str] = " \t#/*>-"
+_CODE_SPAN_RE: Final[re.Pattern[str]] = re.compile(r"``[^`]*``|`[^`]*`")
+
 # In-scope bare filenames (root-level singletons).
 IN_SCOPE_FILENAMES: Final[frozenset[str]] = frozenset(
     {
@@ -171,7 +232,9 @@ class Finding:
 
     line: int
     match: str
-    drift: str  # "display-form-on-identifier-surface" | "identifier-form-on-display-surface"
+    # "display-form-on-identifier-surface", "identifier-form-on-display-surface"
+    # or "identifier-form-in-prose".
+    drift: str
     context: str
     rule: str = RULE_ANCHOR
 
@@ -196,38 +259,90 @@ def _in_scope(path: Path | None) -> bool:
     return False
 
 
-def _classify(line: str, match_text: str) -> str | None:
-    """Return a drift label when the occurrence is high-confidence drift.
+def _in_prose_scope(path: Path | None) -> bool:
+    """Return True when *path* gets the prose scan."""
+    if path is None or _in_scope(path):
+        return True
+    rel = path.as_posix()
+    if is_third_party_vendored(path):
+        return False
+    return any(
+        rel.startswith(prefix) or f"/{prefix}" in rel for prefix in PROSE_SCOPE_PREFIXES
+    )
 
-    Returns None when the occurrence is acceptable or unclassifiable.
+
+def _prose_drift(line: str, next_line: str) -> list[str]:
+    """Return each lowercase mark that *line* uses as the product's name.
+
+    The first word of *next_line* decides a mark that ends the line: the text
+    may go on with *command* or another word that keeps it an identifier.
     """
-    is_identifier_context = any(p.search(line) for p in IDENTIFIER_CONTEXT_PATTERNS)
-    is_display_context = any(p.search(line) for p in DISPLAY_CONTEXT_PATTERNS)
+    if GEOMETRY_RE.search(line):
+        return []
+    text = _CODE_SPAN_RE.sub("``", line).rstrip()
+    joined = f"{text} {next_line.lstrip(_LINE_LEAD).partition(' ')[0]}"
+    return [
+        IDENTIFIER_FORM
+        for match in PROSE_RE.finditer(joined)
+        if match.start() < len(text)
+    ]
 
-    if is_identifier_context and not is_display_context:
-        # Lowercase form is canonical; PascalCase is drift.
-        if match_text == DISPLAY_FORM:
+
+def _classify(line: str, occurrence: re.Match[str], *, markdown: bool) -> str | None:
+    """Return the drift label of one occurrence, or None when its form fits.
+
+    The capitalized form drifts only where the occurrence itself is part of an
+    identifier, and the lowercase form only where it stands as a bare word on a
+    display line, so a line that holds a URL beside a sentence passes. A line
+    that starts with ``#`` is a heading only in Markdown.
+    """
+    if occurrence.group() == DISPLAY_FORM:
+        in_identifier = any(
+            found.start() <= occurrence.start() and occurrence.end() <= found.end()
+            for pattern in IDENTIFIER_CONTEXT_PATTERNS
+            for found in pattern.finditer(line)
+        )
+        is_display = any(p.search(line) for p in DISPLAY_CONTEXT_PATTERNS)
+        if in_identifier and not is_display:
             return "display-form-on-identifier-surface"
         return None
-    if is_display_context and not is_identifier_context:
-        # PascalCase form is canonical; lowercase is drift.
-        if match_text == IDENTIFIER_FORM:
-            return "identifier-form-on-display-surface"
+    if not markdown and line.lstrip().startswith("#"):
         return None
-    # Mixed or unclassified: do not flag (catalog in normalization walk).
-    return None
+    if GEOMETRY_RE.search(line) or not any(
+        p.search(line) for p in DISPLAY_CONTEXT_PATTERNS
+    ):
+        return None
+    spans = [m.span() for m in _CODE_SPAN_RE.finditer(line)]
+    in_code = any(start <= occurrence.start() < end for start, end in spans)
+    if in_code or not _DISPLAY_WORD_RE.match(line, occurrence.start()):
+        return None
+    return "identifier-form-on-display-surface"
 
 
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Scan content for per-surface brand-mark form drift.
+    """Scan content for the wrong form of the product's name.
 
-    Pre-conditions: `content` is the artifact body about to be emitted;
-    `path` is its destination relative to the project root (or None for
-    stdin without a target).
-    Post-conditions: `result.passed` is True iff zero high-confidence
-    drift occurrences are found on in-scope paths.
+    Args:
+        content: The artifact body.
+        path: Its path relative to the project root, which decides the scans
+            it gets; None (stdin with no target) gets both.
+
+    Returns:
+        One finding per drifted occurrence; ``passed`` is True when there is
+        none or the path is out of scope. Lines inside a fenced code block are
+        not scanned.
+
+    Example:
+        >>> lowercase = "Apothem".lower()
+        >>> comment = f"# When {lowercase} runs"
+        >>> check(comment, Path("scripts/x.py")).findings[0].drift
+        'identifier-form-in-prose'
+        >>> check("Run the apothem command.", Path("scripts/x.py")).passed
+        True
     """
-    if not _in_scope(path):
+    full_scan = _in_scope(path)
+    markdown = path is None or path.suffix in {".md", ".mdx"}
+    if not full_scan and not _in_prose_scope(path):
         return GrepResult(
             grep=GREP_NAME,
             path=str(path) if path is not None else None,
@@ -237,24 +352,34 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
     findings: list[Finding] = []
     inside_fence = False
-    for line_index, line in enumerate(content.splitlines(), start=1):
+    lines = content.splitlines()
+    for line_index, line in enumerate(lines, start=1):
         if line.startswith("```"):
             inside_fence = not inside_fence
             continue
         if inside_fence:
             continue
-        for occurrence in BRAND_RE.finditer(line):
-            drift = _classify(line, occurrence.group())
-            if drift is None:
-                continue
-            findings.append(
-                Finding(
-                    line=line_index,
-                    match=occurrence.group(),
-                    drift=drift,
-                    context=line.strip()[:200],
+        drifted = [
+            (occurrence.group(), drift)
+            for occurrence in (BRAND_RE.finditer(line) if full_scan else ())
+            if (drift := _classify(line, occurrence, markdown=markdown)) is not None
+        ]
+        if not drifted:
+            drifted = [
+                (match, "identifier-form-in-prose")
+                for match in _prose_drift(
+                    line, lines[line_index] if line_index < len(lines) else ""
                 )
+            ]
+        findings.extend(
+            Finding(
+                line=line_index,
+                match=match,
+                drift=drift,
+                context=line.strip()[:200],
             )
+            for match, drift in drifted
+        )
     return GrepResult(
         grep=GREP_NAME,
         path=str(path) if path is not None else None,

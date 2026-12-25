@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Definitive Prose
 
 This fixture is the PASS case for `hedging-grep`. Every prescription is

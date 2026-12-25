@@ -1,47 +1,42 @@
 ---
-title: "\u200FApothem مقابل تهيئة Codex اليدوية"
-description: "صيانة AGENTS.md وخطّافات Codex ومهاراته ووكلائه يدويًّا، مقابل تثبيتها من الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Codex الخام"
+description: "ما تكتبه يدويًا في مجلد ~/.codex الخاص بأداة Codex، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "43f2a072e1737f93"
+sourceHash: "262f6170b4183b1a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقرأ <bdi>Codex</bdi> تعليمات المستخدم من <bdi>`AGENTS.md`</bdi>، ويحمّل الخطّافات من
-<bdi>`hooks.json`</bdi> أو <bdi>`config.toml`</bdi>، ويكتشف الوكلاء المخصّصين تحت
-<bdi>`agents/`</bdi>، ويكتشف المهارات من جذر مهارات <bdi>Codex</bdi> المشترك. ويثبّت
-محوِّل <bdi>codex</bdi> في <bdi>Apothem</bdi> تلك الأسطح من الملف التعريفي المشترك مع ترك
-إعدادات <bdi>`config.toml`</bdi> المملوكة للمشغّل دون مساس.
+يقرأ <bdi>Codex</bdi> التعليمات من `~/.codex/AGENTS.md`، والوكلاء من `~/.codex/agents/`،
+والمهارات من `~/.agents/skills/`
+([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)،
+[الوكلاء الفرعيون](https://learn.chatgpt.com/docs/agent-configuration/subagents)،
+[المهارات](https://learn.chatgpt.com/docs/build-skills)).
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | `~/.codex/AGENTS.md` | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
+| المهارات والأوامر | مجلد لكل منها في `~/.agents/skills/` | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها |
+| المساعِدون المفوَّضون | ملفات TOML في `~/.codex/agents/` | اثنا عشر ملف TOML في ذلك المجلد |
+| الخطّافات | `hooks.json`، أو جداول في `config.toml` | مُدخَلات للأحداث `SessionStart` و`PreToolUse` و`Stop` في `~/.codex/hooks.json` |
 
-| المهمة | تهيئة يدوية | يديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة <bdi>`AGENTS.md`</bdi> | تحرير تعليمات المستخدم يدويًّا | مثبَّت من قالب إقلاع <bdi>Codex</bdi> |
-| كتابة الخطّافات | كتابة <bdi>`hooks.json`</bdi> أو جداول خطّافات <bdi>TOML</bdi> يدويًّا | مثبَّت في <bdi>`~/.codex/hooks.json`</bdi> مع مساعِدات خطّافات <bdi>Apothem</bdi> تحت <bdi>`~/.codex/hooks/`</bdi> |
-| كتابة الوكلاء المخصّصين | كتابة ملفات <bdi>TOML</bdi> تحت <bdi>`~/.codex/agents/`</bdi> يدويًّا | محوَّلة من وكلاء <bdi>Markdown</bdi> في <bdi>Apothem</bdi> |
-| كتابة أوامر قابلة لإعادة الاستخدام | بناء المهارات يدويًّا، دليلًا تلو الآخر | مغلّفة بصيغة <bdi>`~/.agents/skills/*/SKILL.md`</bdi> |
-| إبقاء القواعد متوائمة مع أُطُر العمل الأخرى | يدويًّا، لكل أداة | تلقائيًّا عند <bdi>`apothem update`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness codex`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## ما يبقى لك
 
-يثبّت محوِّل <bdi>codex</bdi> الملفّ <bdi>`AGENTS.md`</bdi> و<bdi>`hooks.json`</bdi> وملفات
-مساعِدات الخطّافات والوكلاء المخصّصين المحوَّلين والمهارات المولَّدة. ولا يكتب فوق
-<bdi>`~/.codex/config.toml`</bdi>؛ إذ يبقى النموذج وصندوق الحماية والموافقة و<bdi>MCP</bdi>
-وسائر تفضيلات وقت التشغيل مملوكةً للمشغّل.
+- `~/.codex/config.toml`: النموذج والبيئة المعزولة والموافقات وخوادم MCP.
+- مُدخَلاتك الخاصة في `hooks.json`.
 
-## مسار الترحيل
+## الانتقال من إعدادك الحالي
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت
-   بعد.
-2. انقل القواعد من <bdi>`AGENTS.md`</bdi> القائم لديك إلى المتن المشترك.
-3. أبقِ إعدادات وقت التشغيل القائمة في <bdi>`config.toml`</bdi> ضمن <bdi>Codex</bdi> ما لم
-   تختر إدارتها يدويًّا في مكان آخر.
-4. شغّل <bdi>`apothem install --harness codex`</bdi> لتثبيت أسطح <bdi>Codex</bdi> الأصلية.
-5. شغّل <bdi>`apothem verify --harness codex`</bdi> للتأكّد من وصول الملفات.
-6. استخدم <bdi>`apothem update --harness codex`</bdi> مع كل تغيير لاحق.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## اقرأ تاليًا
+```bash
+apothem install --harness codex
+apothem verify --harness codex
+```
 
-- [مرجع محوِّل <bdi>Codex</bdi>](/docs/harnesses/codex)
-- [نظرة عامة على المقارنة](/docs/comparison)
+شغِّل `apothem update --harness codex` بعد أن تغيّر الملف التعريفي أو تحدِّث Apothem.
+
+تجد في [صفحة Codex](/docs/harnesses/codex) كل ملف وكل قيد وكل مشكلة معروفة.

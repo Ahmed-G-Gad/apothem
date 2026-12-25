@@ -1,10 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """Property tests for `install_driver_pathsafety` write-target validation.
 
 Path-escape validation is the install driver's security primitive: every
 resolved write target is run through `_validate_target_path` before any byte is
-written, and a target that escapes the allowed materialization root — or crosses
+written, and a target that escapes the folders Apothem may write to — or crosses
 a symlink — must be rejected. A single false-safe verdict would let a crafted
 profile (or a `..`-laden cohort path) write outside the harness's own tree.
 

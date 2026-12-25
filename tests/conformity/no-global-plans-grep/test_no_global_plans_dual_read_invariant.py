@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """HARD INVARIANT: ``.apothem/plans`` is the SOLE canonical project-local tree.
 
 The F3 cutover makes ``<project-root>/.apothem/plans`` the SOLE canonical

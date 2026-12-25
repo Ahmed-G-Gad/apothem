@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify the three console entry points are reachable via ``python -m``.
 
 These tests exercise the registry-free invocation path: each entry point
@@ -83,7 +81,7 @@ def test_conformity_gate_module_runs_non_crashing() -> None:
     """
     result = subprocess.run(
         [sys.executable, "-m", "apothem.conformity.gate", "--stdin"],
-        input="# SPDX-License-Identifier: MIT\n\nx = 1\n",
+        input="x = 1\n",
         capture_output=True,
         text=True,
         env=_env(),
@@ -219,3 +217,17 @@ def test_pythonpath_src_resolves_the_vendored_dependencies(tmp_path: Path) -> No
     )
     assert result.returncode == 0, result.stderr
     assert "Apothem, version" in result.stdout
+
+
+def test_an_unexpected_error_exits_70_with_its_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Not 1, which ``harnesses detect`` gives for a tool that is not found."""
+    from apothem import __main__ as entry
+
+    def crash() -> int:
+        raise RuntimeError("broken engine")
+
+    monkeypatch.setattr(entry, "run", crash)
+    assert entry.run_or_crash() == 70
+    assert "RuntimeError: broken engine" in capsys.readouterr().err

@@ -1,0 +1,121 @@
+---
+title: "routing"
+description: "CLI reference for the apothem routing command group."
+---
+
+See whether your [model-routing](/docs/reference/model-routing) settings pay off: how many tokens each
+tier used in real sessions, what they cost next to running everything on one tier, and how often each
+tier's steps succeeded.
+
+## Synopsis
+
+```
+apothem routing evaluate TRANSCRIPTS...
+                         [--baseline fast|balanced|deep]
+                         [--tier TIER=MODEL ...] [--signals PATH ...]
+                         [--baseline-run PATH ...] [--profile PATH]
+                         [--quiet|-q] [--verbose|-v]
+                         [--format plain|json] [--json] [--no-color]
+```
+
+`TRANSCRIPTS` are Claude Code session files, or folders to search for `*.jsonl`. Claude Code keeps them
+under `~/.claude/projects/<project>/`. Other harnesses' session files are not read; their outcomes still
+count through [execution signals](#execution-signals).
+
+## Options
+
+| Argument or option | Description |
+|---|---|
+| `TRANSCRIPTS...` | One or more transcript files or folders (required). |
+| `--baseline fast\|balanced\|deep` | The single tier to compare with (default: `deep`). |
+| `--tier TIER=MODEL` | Map a tier to a model id for this run, in place of the profile's entry; repeatable. |
+| `--signals PATH` | An execution-signal file or folder; repeatable. Read only while `orchestration.blender` is on. |
+| `--baseline-run PATH` | A transcript file or folder of a run made on one model, to compare its cost and success rate; repeatable. |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). With no profile there, no tier names a model, so pass `--tier`. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
+| `--format plain\|json` | Output format (default: `plain`). |
+| `--json` | Shorthand for `--format json`. |
+| `--no-color` | Disable ANSI color codes in output. |
+| `-h`, `--help` | Show help and exit. |
+
+## How it counts
+
+- **Messages.** Each counts once, even when a resumed or forked session copied it. Messages Claude Code
+  makes locally (their model id starts with `<`) are left out. Lines that are not JSON are skipped and
+  counted.
+- **Tiers.** A model belongs to a tier when its id equals the id named in `orchestration.routing.tiers` or
+  `--tier`, starts with it, or contains it as whole hyphen-separated parts, so `small` matches
+  `vendor-small-5`. The longest match wins.
+- **Cost.** Each token costs its tier's `orchestration.routing.relative_cost` (fast 1, balanced 5, deep 25
+  by default). Input, output and cache tokens count the same, so the result compares tier mixes, not bills.
+  A model no tier names is listed and priced at the baseline tier, so it does not change the saving.
+- **Success.** Each tool call with a result is one step; a result marked as an error is a failure. A call
+  that succeeds can still be the wrong step, so read the rate next to the work's own checks.
+
+## Execution signals
+
+While `orchestration.blender` is on, Apothem's [hook](/docs/reference/hooks#execution-signals) records each
+tool call in `<workspace>/routing/signals.jsonl` (`.apothem` in the current folder by default). `evaluate`
+reads that file and the older `signals.jsonl.1`, or the files `--signals` names. With the blender off, it
+reads none and says so.
+
+```json
+{"ts": "2026-12-21T10:00:00Z", "session": "<session id>", "tool": "Bash", "duration_ms": 1520, "outcome": "error", "model": "<model id>"}
+```
+
+| Key | Value |
+|---|---|
+| `outcome` | `ok`, `error`, or `interrupted` (not counted). |
+| `session` | The session id, or null. |
+| `model` | The model id, or null. With no model, the signal counts under `unmapped`. |
+| `tool`, `duration_ms`, `ts` | The tool name, how long the call took, and when it ended. Not used for the count. |
+| `tier`, `id` | Only in files you write yourself: the tier (`fast`, `balanced` or `deep`), and an id that makes a signal found in two files count once. |
+
+A line with no known `outcome` is skipped and counted. To count nothing twice, a signal is left out when:
+
+- the transcripts already hold the results of its session, or it has no `session` and the transcripts gave
+  any result;
+- its session is in the `--baseline-run` transcripts;
+- it comes from the default file and its session is not in the given transcripts. To count other sessions,
+  pass their file with `--signals`.
+
+## Examples
+
+```bash
+apothem routing evaluate ~/.claude/projects/my-project
+apothem routing evaluate session.jsonl --tier fast=<model id> --tier deep=<model id>
+apothem routing evaluate routed/ --baseline-run single-model/ --signals signals.jsonl
+```
+
+## Output
+
+The plain output has one row per tier, then the routed cost, the baseline cost,
+the share saved and the success rate, with the baseline run's own when you gave
+one.
+
+The JSON document has:
+
+| Key | Value |
+|---|---|
+| `status`, `command` | The result, and `routing evaluate`. |
+| `tier_map`, `relative_cost`, `baseline_tier`, `files` | What the run used. |
+| `tiers` | For each tier, and for `unmapped`: `messages`, `tokens`, `total_tokens`, `models`, `succeeded`, `failed` and `success_rate`. |
+| `routed_cost`, `baseline_cost`, `saving_percent` | The costs. `saving_percent` is null when the baseline cost is zero. |
+| `succeeded`, `failed`, `success_rate` | For the whole run. A rate is null when no step was counted. |
+| `skipped_lines`, `repeated_messages`, `overlapping_signals`, `other_session_signals` | What was left out: unreadable lines, copies of a message, signals the transcripts already covered, and signals of other runs. |
+| `signal_files`, `signals_ignored` | The signal files read, and whether `--signals` was ignored because the blender is off. |
+| `baseline_run` | Null, or its `files`, `total_tokens`, `cost`, `succeeded`, `failed` and `success_rate`. |
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Report written. |
+| 1 | No transcript found (`routing.no_transcripts`), an invalid `--tier` (`routing.tier_invalid`), or an invalid profile. |
+| 64 | Usage error: an unknown option or command, or a missing or invalid value. |
+
+## See also
+
+- [Model routing](/docs/reference/model-routing): what the tiers are for
+- [Profile fields](/docs/reference/profile-fields): the `orchestration.routing` keys

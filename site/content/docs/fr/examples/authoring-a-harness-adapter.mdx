@@ -1,39 +1,21 @@
 ---
-title: "Créer un adaptateur d'environnement"
-description: "Guide pas à pas pour créer un nouvel adaptateur d'environnement Apothem."
+title: "Créer un adaptateur de harnais"
+description: "Guide pas à pas pour créer un nouvel adaptateur de harnais Apothem."
 machineTranslated: true
-sourceHash: "58a15cfb0b9fdb68"
+sourceHash: "f2eb4ee968d098df"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ce guide détaille la création d'un adaptateur d'environnement Apothem à partir de
-zéro, en utilisant le protocole `HarnessAdapter`.
+Apprenez à Apothem à configurer un outil de plus. Un adaptateur fait partie
+d'Apothem, ce n'est pas un paquet séparé : la ligne de commande ne charge que les
+adaptateurs de son propre registre. Il vous faut Python 3.10 ou plus récent, une
+copie du dépôt et la documentation de l'outil sur son format de configuration.
 
-## Prérequis
+## 1. Écrire l'adaptateur
 
-- Python 3.10+
-- Un environnement d'assistant cible avec un format de configuration connu
-- Compréhension de l'[abstraction d'adaptateur d'environnement](/docs/architecture/harness-adapter-abstraction)
-
-## Étape 1 : Créer le paquet de l'adaptateur
-
-```bash
-mkdir apothem-myadapter
-cd apothem-myadapter
-```
-
-```toml
-# pyproject.toml
-[project]
-name = "apothem-myadapter"
-version = "X.Y.Z"
-requires-python = ">=3.10"
-```
-
-## Étape 2 : Implémenter l'adaptateur
+Créez `src/apothem/harnesses/my_harness/__init__.py` avec exactement une classe dont
+le nom se termine par `Adapter` :
 
 ```python
-# src/apothem_myadapter/adapter.py
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +23,7 @@ from apothem.harnesses import HarnessAdapter
 
 
 class MyHarnessAdapter(HarnessAdapter):
-    """Implements the HarnessAdapter protocol for "My Harness".
-
-    First-party adapters in the apothem tree usually delegate to the
-    ``make_user_scope_adapter`` / ``make_project_scope_adapter`` factories in
-    ``apothem.harnesses._shared.wrapper_factories`` and declare their install
-    rules in ``src/apothem/lib/propagation-manifest.yaml``. Implementing the
-    protocol directly, as shown here, is the clearest way to read its surface.
-    """
+    """Writes the profile's rules to My Harness's config file."""
 
     @property
     def name(self) -> str:
@@ -56,17 +31,17 @@ class MyHarnessAdapter(HarnessAdapter):
 
     @property
     def output_path(self) -> Path:
-        # The single native config file this adapter owns on disk.
+        # The one native config file this adapter owns.
         return Path.home() / ".myharness" / "config.md"
 
     def install(self, profile: dict[str, Any]) -> object:
-        # ``profile`` is the loaded shared-profile dict (rules, skills, hooks...).
+        # ``profile`` is the shared profile, already loaded and validated.
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(self._render(profile), encoding="utf-8")
         return self.output_path
 
     def update(self, profile: dict[str, Any]) -> object:
-        return self.install(profile)  # idempotent re-materialization
+        return self.install(profile)
 
     def uninstall(self) -> None:
         self.output_path.unlink(missing_ok=True)
@@ -78,28 +53,52 @@ class MyHarnessAdapter(HarnessAdapter):
         return self.output_path.is_file() and self.output_path.stat().st_size > 0
 
     def _render(self, profile: dict[str, Any]) -> str:
-        # Translate the profile into the harness's native format.
         rules = profile.get("rules", [])
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem ne découvre pas les adaptateurs tiers. Ajoutez d'abord l'adaptateur au tuple `HARNESS_REGISTRY` de `src/apothem/lib/harness_registry_data.py`, dans un checkout d'Apothem. Augmentez de un `SUPPORTED_HARNESS_COUNT` dans le même fichier. Tant que ce n'est pas fait, `apothem install --harness my-harness` rejette l'identifiant.
+Ceci montre le
+[protocole](/docs/architecture/harness-adapter-abstraction#protocol-definition)
+complet, mais il écrase et supprime `config.md` sans sauvegarde. Les adaptateurs
+livrés ne le font pas : ils construisent la classe avec `make_user_scope_adapter` ou
+`make_project_scope_adapter` depuis `apothem.harnesses._shared.wrapper_factories`,
+et listent ce qu'il faut installer dans `src/apothem/lib/propagation-manifest.yaml`.
+Pour un vrai adaptateur, copiez-en un petit, tel que `src/apothem/harnesses/zed/`.
 
-## Étape 3 : Installer et tester
+## 2. L'enregistrer
+
+Le
+[guide du développeur](/docs/developer-guide#add-or-change-a-harness-adapter) liste
+tous les fichiers qui doivent concorder. Sans les deux suivants,
+`install --harness my-harness` ne fonctionne pas :
+
+- **`src/apothem/lib/harness_registry_data.py`** : ajoutez une ligne à
+  `HARNESS_REGISTRY` et augmentez `SUPPORTED_HARNESS_COUNT` de un.
+- **`src/apothem/lib/harness-presence.yaml`** : indiquez comment `install` trouve
+  l'outil sur une machine, avec des valeurs copiées depuis le fichier
+  `STANDARD-CONVENTION-PIN.md` de l'adaptateur. `executables` contient les noms de
+  ses commandes et `config_homes` son dossier ou fichier de configuration propre. Si
+  l'outil ne documente aucune commande, donnez le dossier et une note `clarify` qui
+  le dit. S'il n'y a aucun outil à trouver, définissez `gate: not-applicable`.
+
+Les tests échouent quand ces deux fichiers listent des harnais différents, ou quand
+le fichier de référence ne nomme pas une commande, un chemin ou une variable que vous
+avez utilisés.
+
+## 3. Le tester
+
+Écrivez `tests/unit/test_my_harness_adapter.py` : pytest déplace votre dossier
+personnel vers un dossier temporaire, donc rien ne change sur votre machine.
+Prévisualisez ensuite une vraie installation depuis la racine de la copie du dépôt :
 
 ```bash
-apothem install --harness my-harness
-apothem verify --harness my-harness
+python -m pytest tests/unit/test_my_harness_adapter.py
+PYTHONPATH=src python -m apothem install --harness my-harness --dry-run --include-absent
 ```
 
-## Étape 4 : Ajouter à la documentation de pyproject.toml
+## 4. Le soumettre
 
-Documentez l'environnement dans `site/content/docs/harnesses/my-harness.mdx` en
-suivant le [modèle de page d'environnement](/docs/harnesses).
-
-## Étape 5 : Soumettre pour inclusion
-
-Ouvrez une pull request sur le dépôt Apothem avec :
-- Le paquet de l'adaptateur (ou un lien vers celui-ci)
-- La page de documentation
-- Un test de vérification dans `tests/packaging/test_myadapter_install.py`
+Ajoutez la page du harnais, `site/content/docs/harnesses/my-harness.mdx`, et ouvrez
+une pull request. La
+[procédure pour les adaptateurs](/docs/runbooks/new-harness-adapter-authoring) liste
+ce que la page et la pull request doivent contenir.

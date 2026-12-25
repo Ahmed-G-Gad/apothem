@@ -1,10 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Gemini CLI Standard Convention Pin
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
+- Snapshot date: 2026-12-22
+- Snapshot note (2026-12-22): the releases from v0.72.0 to v0.74.1 (published 2026-12-17) were searched by keyword, and the pinned docs files were compared between `main` commit `60f8082b14ffa7f10b608270232f3f57b5abbec8` and the `v0.74.1` tag: only `docs/tools/mcp-server.md` changed, by a note on `npx`. The sandbox and extension reference pages were read at the `v0.74.1` tag. Changes found: the default container sandbox image has no `npx`, and an extension update asks for consent again when its content changes (see Plugin-alone Persistence below). The live pages keep their 2026-11-28 reading.
 - Snapshot note (2026-11-28): every cited page re-read. The pinned docs files are byte-identical at commit `fb972b2f87fe7d5b06d37eac711490162d98de2c` and at the current `main` commit `60f8082b14ffa7f10b608270232f3f57b5abbec8`, except `docs/tools/mcp-server.md`, whose only change is OAuth issuer (`iss`) validation text and two new `oauth` keys (`authorizationResponseIssParameterSupported`, `allowPrivateNetwork`) that touch no claim here. The live pages for subagents and MCP, the tools reference, the releases page and the transition post were re-read the same day. Every claim below still holds; additions recorded: subagents also load from user-level `~/.gemini/agents/*.md` and accept an optional per-agent `mcpServers` frontmatter object; hooks also load from a system `/etc/gemini-cli/settings.json` and from extensions; the context file name is configurable through `context.fileName`; `grep_search` keeps the legacy alias `search_file_content`.
 - Previous snapshot note (2026-10-25): refreshed against the Gemini CLI docs at commit `fb972b2f87fe7d5b06d37eac711490162d98de2c` of `github.com/google-gemini/gemini-cli` (GEMINI.md context, custom commands, skills, hooks, MCP, memory files). Correction: Gemini CLI stores durable memories by editing Markdown memory files (project `GEMINI.md`, a private per-project memory folder, and `~/.gemini/GEMINI.md`), so the registry memory cell is `native` through the `GEMINI.md` anchor; the earlier "Auto Memory inbox" reading is not in these docs. Subagent MCP wildcard (`tools: mcp_<server>_*`) and the MCP server-naming rule re-read on 2026-10-25 from the live docs pages listed under Vendor Sources. Previous 2026-10-03, 2026-06-25.
 - Adapter source: `src/apothem/harnesses/gemini_cli/`.
@@ -28,8 +27,8 @@
   CLI for unpaid-tier and Google One users on June 18th, 2026, and a notice
   that it has not been optimized for the newest Gemini model, pointing to
   Antigravity for it. The project still ships: the releases page
-  (<https://github.com/google-gemini/gemini-cli/releases>, read 2026-11-28)
-  lists v0.71.1 (2026-11-24) as the latest release, with nightly and preview
+  (<https://github.com/google-gemini/gemini-cli/releases>, read 2026-12-22)
+  lists v0.74.1 (2026-12-17) as the latest release, with nightly and preview
   builds after it, and the repository is not archived. So this adapter stays
   valid for those paid and enterprise accounts.
 
@@ -68,7 +67,7 @@
   the source frontmatter and license comment stripped. Every other source key
   is dropped (see `conversion_losses` in `capabilities.yml`).
 - Subagents (re-checked 2026-11-28 against
-  <https://geminicli.com/docs/core/subagents>): Markdown files with YAML
+  <https://geminicli.com/docs/core/subagents/>): Markdown files with YAML
   frontmatter under `.gemini/agents/` (project) or `~/.gemini/agents/` (user);
   `name` and `description` are required, and `kind` (`local` default or
   `remote`), `tools` (an allowlist of Gemini tool names; omitted means every
@@ -81,7 +80,7 @@
   `list_directory`, `Glob` to `glob`, `Grep` to `grep_search`, `Bash` to
   `run_shell_command`, `Write` to `write_file`, `Edit` to `replace`,
   `WebSearch` to `google_web_search`, `WebFetch` to `web_fetch`, `TodoWrite`
-  to `write_todos`, per <https://geminicli.com/docs/reference/tools>, re-read
+  to `write_todos`, per <https://geminicli.com/docs/reference/tools/>, re-read
   2026-11-28; `grep_search` lists `search_file_content` as a legacy alias), and
   `max_turns` from `maxTurns`. No model is set, so it inherits. The `tools`
   field accepts wildcards: `*` (every tool), `mcp_*` (every tool of every
@@ -104,9 +103,19 @@
 - Web fetch (`web_fetch` = **yes**): built-in `web_fetch` and
   `google_web_search` tools, documented at `docs/tools/web-fetch.md` and
   `docs/tools/web-search.md` in the same repository (re-read 2026-11-28 at
-  the pinned commit `fb972b2f87fe7d5b06d37eac711490162d98de2c`, at the
-  `v0.71.1` tag and at `main` commit `60f8082b14ffa7f10b608270232f3f57b5abbec8`; the June 2026 reading was at commit
+  the pinned commit `fb972b2f87fe7d5b06d37eac711490162d98de2c` and at `main`
+  commit `60f8082b14ffa7f10b608270232f3f57b5abbec8`, and unchanged at the
+  `v0.74.1` tag, compared 2026-12-22; the June 2026 reading was at commit
   `013914071c5412188661014f2670ce3818cb98c3`).
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser, built-in: the browser agent is a subagent backed by a bundled `chrome-devtools-mcp` server that Gemini CLI starts itself; it needs Chrome 144 or later and asks for consent on first use.
+- Desktop, via MCP: no built-in desktop-control tool is documented; an MCP server in `settings.json` `mcpServers` can add one.
+- Evidence: <https://geminicli.com/docs/core/subagents/> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
 
@@ -120,31 +129,36 @@ First retrieved 2026-10-03 unless marked, at commit `fb972b2f87fe7d5b06d37eac711
 - <https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/hooks/index.md> (hook events; retrieved 2026-10-02, re-read 2026-11-28)
 - <https://geminicli.com/docs/core/subagents/> (subagent paths, frontmatter fields, `tools` wildcards `*`, `mcp_*`, `mcp_<server>_*`; live page, not commit-pinned; retrieved 2026-10-25, re-read 2026-11-28)
 - <https://geminicli.com/docs/tools/mcp-server/> (`mcp_{serverName}_{toolName}` names, no underscores in server names; live page, not commit-pinned; retrieved 2026-10-25, re-read 2026-11-28)
-- <https://geminicli.com/docs/reference/tools> (built-in tool names; live page, not commit-pinned; re-read 2026-11-28)
+- <https://geminicli.com/docs/reference/tools/> (built-in tool names; live page, not commit-pinned; re-read 2026-11-28)
 - <https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/> (lifecycle; re-read 2026-11-28)
-- <https://github.com/google-gemini/gemini-cli/releases> (Gemini CLI releases, tagged `v` and the version, with nightly and preview builds marked as prereleases; live page, not commit-pinned; retrieved 2026-11-03, re-read 2026-11-28)
+- <https://github.com/google-gemini/gemini-cli/releases> (Gemini CLI releases, tagged `v` and the version, with nightly and preview builds marked as prereleases; live page, not commit-pinned; retrieved 2026-11-03, re-read 2026-12-22)
+- <https://github.com/google-gemini/gemini-cli/blob/v0.74.1/docs/cli/sandbox.md> (what the default container sandbox image holds; read 2026-12-22)
+- <https://github.com/google-gemini/gemini-cli/blob/v0.74.1/docs/extensions/reference.md> (when an extension update asks for consent again; read 2026-12-22)
+
+## Usage Signals
+
+- Usage signal: **none usable**, so Apothem registers no [usage pause](https://apothem.ahmedgad.com/docs/reference/hooks/#usage-pause) here; the save-state guidance in `rules/context-management.md` is the fallback.
+- What exists: the hook base fields are `session_id`, `transcript_path`, `cwd`, `hook_event_name` and `timestamp`; the model response adds `usageMetadata.totalTokenCount`. No field has a quota or a limit.
+- Evidence: <https://geminicli.com/docs/hooks/reference/>, read 2026-12-23.
 
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-07-15 — re-review whether Apothem should render the profile's MCP inventory into `.gemini/settings.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. Gemini CLI-facing templates preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
 - Status: profile-managed.
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Vendor compaction: at a share of the context window, `model.compressionThreshold` (default 0.5).
+- Memory: `GEMINI.md` files, with `/memory show` and `/memory reload`. `experimental.autoMemory` is off by default; its proposals wait for approval.
+- Effort: a thinking budget or level in a model's `thinkingConfig`, set through `modelConfigs`. Plan Mode is on by default (`general.plan.enabled`).
+- Parallel work: a subagent cannot call another; its `model` defaults to `inherit`. The page gives no limit on how many run at once.
+- Evidence: <https://geminicli.com/docs/reference/configuration/> (its first 100,000 characters), <https://geminicli.com/docs/cli/gemini-md/> and <https://geminicli.com/docs/core/subagents/>, read 2026-12-23.
+- Adapter boundary: the install sets none of these keys; `rules/context-management.md` has the state handoff.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 
@@ -156,12 +170,21 @@ the harness auto-discovers. Installing the extension *alone* — without running
 full per-project cohort still requires the engine, which converts each Apothem
 artifact to its Gemini-native shape.
 
+Updates (read 2026-12-22 at `v0.74.1`,
+<https://github.com/google-gemini/gemini-cli/blob/v0.74.1/docs/extensions/reference.md>):
+from v0.73.0 `gemini extensions update` asks for consent again when hooks,
+context files, skills, sub-agents, commands, policy files, MCP server entries,
+settings or any other file of the extension changed; a change to the manifest's
+`version` alone does not ask, and declining keeps the installed version.
+`commands/apothem.toml` names the npm package version, so every Apothem release
+changes a command and asks.
+
 | Artifact class | Persists extension-alone? | Mechanism / limit |
 |---|---|---|
 | Context anchor (rules-as-text) | Yes | `GEMINI.md` is loaded as session context by `contextFileName`; it now embeds the core engineering disciplines (Plans-Locality, Authority hygiene, Definitiveness, Production-ready, Plain-language) so those directives persist as context text. |
-| Commands | Bootstrap only | The bundled `/apothem` command (`commands/apothem.toml`) auto-discovers and persists; it shells `npx @ahmed-g-gad/apothem`. The full converted command cohort (`.gemini/commands/*.toml`) requires `apothem install`. |
+| Commands | Bootstrap only | The bundled `/apothem` command (`commands/apothem.toml`) auto-discovers and persists; it shells `npx @ahmed-g-gad/apothem`. From v0.74.0 the default container sandbox image has no `npm` or `npx` (<https://github.com/google-gemini/gemini-cli/blob/v0.74.1/docs/cli/sandbox.md>, read 2026-12-22), so the command needs a session outside that sandbox or a sandbox image with `npx` (inferred from the page, not run). The full converted command cohort (`.gemini/commands/*.toml`) requires `apothem install`. |
 | Skills | No — requires `apothem install` | The extension manifest bundles no skills; `.gemini/skills/*/SKILL.md` lands only via the engine. |
-| Rules (as native primitive) | No — platform limit | Gemini CLI has no native rules-directory primitive; Apothem rules persist as the `GEMINI.md` context text above, or as the engine-installed `.gemini/.apothem/support/rules/` reference tree. |
+| Rules (as native primitive) | No — platform limit | Gemini CLI has no native rules-directory primitive; Apothem rules persist as the `GEMINI.md` context text above, or as the CLI-installed `.gemini/.apothem/support/rules/` reference tree. |
 | Hooks | No — platform limit | Native `settings.json` hooks are operator-owned; Apothem does not register them. Hook support material lands only via `apothem install` under `.gemini/.apothem/support/hooks/`. |
 | MCP servers | No — operator-owned | `mcpServers` lives in operator-owned `settings.json`; neither the extension manifest nor the engine authors MCP entries. |
 | Tools / settings | No — operator-owned | `settings.json` is operator-owned and never written by the adapter or the extension. |

@@ -1,126 +1,207 @@
 ---
 title: "Harness adapters"
-description: "Apothem harness adapters — one shared profile, seventeen supported targets."
+description: "The twenty tools Apothem sets up, how to install one, and what works the same for all of them: checks, updates, uninstalls, shared skills, hooks and common problems."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem ships seventeen built-in harness adapters. Each adapter translates the
-same shared cohorts into platform-native files where the platform supports
-them and Apothem-owned support trees where it does not.
+Apothem sets up twenty tools from one profile. Each has an adapter that writes
+the files the tool reads, and a page here that says what those files are. This
+page holds what is the same for all of them.
 
 ## Supported harnesses
 
-The supported registry contains exactly seventeen adapters. Use these exact
-install names with `--harness`, or use `all` for the deterministic registry
-set:
+Use these names with `--harness`:
 
 ```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
+Set up once, in your home directory
+  antigravity  claude-code  cline  codex  deepseek-harness
+  hermes  open-claw  opencode  qwen-code
+
+Set up in each project, with --project PATH
+  codebuddy  gemini-cli  github-copilot  glm  grok-build  kimi-code
+  kiro  muse-code  trae  windsurf  zed
 ```
 
-One adapter in this list is legacy and gets fixes, not new features:
+One of them is legacy and gets fixes, not new features:
 [its page](/docs/harnesses/gemini-cli) lists the accounts that still use that
-tool, and new users pick the [Antigravity adapter](/docs/harnesses/antigravity)
-instead.
+tool. New users pick [Antigravity](/docs/harnesses/antigravity) instead.
 
-The detailed registry matrix, target paths, capability states, MCP support,
-and convention-pin evidence live in the [technical registry reference](/docs/reference/harness-registry).
+The [harness registry](/docs/reference/harness-registry) compares them: the files
+each one writes, what each supports, and which tools read another's files. To see
+how an adapter is built, read
+[Harness adapter abstraction](/docs/architecture/harness-adapter-abstraction).
 
-## Install multiple harnesses
-
-Install one harness, or use `all` to select the registry in deterministic
-order. Project-scope harnesses require `--project PATH`; that includes `all`
-because the registry includes both user-scope and project-scope targets.
+## Install
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
 apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Verify your installs
+- **The tool must be on your machine.** Naming one that is not found stops with
+  an error, and `all` skips it. `--include-absent` installs anyway
+  ([how a tool is found](/docs/cli-reference/install#tool-detection)).
+- **`all` also skips** the tools in the profile's `exclude_harnesses`, and the
+  [model provider](/docs/harnesses/glm), which you install by name. It needs
+  `--project` only when one of the tools it sets up is a project one.
+- `--dry-run` shows what would be written and writes nothing.
+- `--profile PATH` uses another profile than `~/.config/apothem/profile.yaml`.
 
-Verify each harness adapter individually, or call `apothem doctor` for a
-per-adapter install-status summary across every registered adapter:
+[`apothem install`](/docs/cli-reference/install) lists every option.
+
+## Check, update and uninstall [#check-update-and-uninstall]
+
+Add `--project /path/to/project` for a project tool.
 
 ```bash
-apothem verify --harness claude-code
-apothem verify --harness all --project /path/to/project
-apothem doctor
+apothem verify --harness <name>
+apothem update --harness <name>
+apothem uninstall --harness <name>
 ```
 
-## How adapters work
+`--harness all` works with each, and then needs `--project` if a project tool is among
+them. [`apothem doctor`](/docs/cli-reference/doctor) checks every home install at once,
+and one project's with `--project`, and tests that the hooks start.
 
-Each adapter implements the `HarnessAdapter` protocol and is listed in the
-static harness registry (`src/apothem/lib/harness_registry.py`), which the CLI
-resolves adapters from. The `apothem.harnesses` entry points in
-`pyproject.toml` list the same adapters, and a test keeps the two lists equal,
-but the CLI does not read entry points, so another package cannot add an
-adapter by declaring one. On install, the CLI loads and validates the shared
-YAML profile, resolves the adapter through the registry, validates the
-materialization plan, and writes the platform-native config to the harness's
-native user or project location. On update, it re-derives from the current
-profile state.
+**[Verify](/docs/cli-reference/verify)** checks that every file Apothem manages is
+there, is not empty, and parses if it is JSON or YAML. With `--profile PATH` it
+also checks that the content matches that profile. It does not notice an edit inside
+Apothem's block: [`apothem diff --harness <name>`](/docs/cli-reference/diff) shows that.
+In addition:
 
-```
-profile.yaml + packaged cohorts
-    identity / preferences / rules
-    commands / skills / delegated definitions / hooks / templates
-         |
-         +-- antigravity    --> ~/.gemini/GEMINI.md + ~/.gemini/config/plugins/apothem/
-         +-- claude-code    --> ~/.claude/ native folders + ~/.claude/.apothem/support/
-         +-- codex          --> ~/.codex/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- cursor         --> <project>/.cursor/rules/*.mdc + <project>/.cursor/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- gemini-cli     --> <project>/GEMINI.md + <project>/.gemini/
-         +-- github-copilot --> <project>/.github/copilot-instructions.md + <project>/.github/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- windsurf       --> <project>/.devin/rules/ + <project>/.devin/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- ...
-```
+- Where the install writes [skills to your home](#skills-in-your-user-home), every
+  skill folder must have its `SKILL.md`, and none may belong to something else. A
+  failure names the folders.
+- Of the [helper files](#helper-files-in-a-project), only the folder is checked.
+  `apothem diff --harness <name>` lists missing or outdated ones.
+- A [project hook file](#hooks-in-a-project) must hold an entry that starts
+  Apothem's script. The check does not run it.
+
+**[Update](/docs/cli-reference/update)** writes the files again from your profile.
+Run it after you edit the profile or upgrade Apothem. It adds what is missing,
+replaces what Apothem wrote, and keeps your text outside Apothem's block and your
+own entries. Running it twice changes nothing more.
+
+**Do not keep files inside a folder Apothem copies,** such as one of its skill folders
+or `hooks/lib/` in the support files. When anything in such a folder differs, the update
+replaces it whole, and your file is then only in the backup.
+
+**[Uninstall](/docs/cli-reference/uninstall)** takes out what Apothem wrote:
+
+- In a file you share with Apothem, only its block or entries go. The file is
+  deleted when nothing else is in it. A settings file is deleted only when Apothem
+  also created it. A tool's page says when its hook file differs.
+- Your other files stay, and so does an Apothem file you edited, with a warning. A
+  folder left empty is removed.
+- A home folder that several installs share goes with the last one that uses it.
+  Until then the uninstall keeps it and says who uses it.
+- Your data in `memory/`, `contexts/` and `learning/` under `.apothem/` goes with
+  the last install that uses it ([data folders](/docs/cli-reference/uninstall#data-folders)).
+- Your plans, your profile and Apothem itself stay.
+
+Every install, update and uninstall first saves what it changes or removes under
+`~/.apothem/backups/`, never in the project. Apothem keeps the newest
+[10 backup sets per tool](/docs/cli-reference/backups), so copy out what you want
+to keep.
 
 ## Skills in your user home
 
-Seven project-scope adapters write one rules file into your project (six of
-them also write Apothem's helpers there as subagent files; each harness page names
-the folder), and they also write Apothem's skills, and the rules and templates the
-skills cite, to folders in your user home:
+These installs write one folder with a `SKILL.md` for each Apothem skill and
+each command (a command becomes a skill of the same name), and the rules and
+templates the skills cite:
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+~/.agents/skills/     cline, codex, deepseek-harness, github-copilot,
+                      grok-build, muse-code, windsurf, zed
+~/.codebuddy/skills/  codebuddy
+~/.kiro/skills/       kiro
+~/.trae/skills/       trae
+
+~/.config/apothem/rules/ and ~/.config/apothem/templates/   all of the above
+~/.config/apothem/agents/                                   cline
 ```
 
-- Every install that names a folder writes the same files, so the order you
-  install in does not matter, and one copy serves every project.
-- An install writes the home folders first. If that fails, it stops before it
-  changes the project, and it adds no skill or rule file to your repository.
-- An uninstall removes a shared folder only when no other Apothem install still
-  uses it, and says which install keeps it.
-- A skill folder with an Apothem skill's name that Apothem did not write is left
-  alone, with a warning.
+- **One copy serves every project.** `--project` does not change where the skills
+  go. Every install writes the same files, so the order does not matter.
+- **Other tools read these folders too.** The
+  [registry](/docs/reference/harness-registry#shared-roots) lists them.
+- **Your repository gets no skill or rule files** beyond those the tool's page
+  lists, and the `.apothem/` data folder.
+- **The home folders are written first.** If that fails, the project is not
+  touched. A link that stays inside your home directory is followed. One that
+  leaves it stops the install.
+- **A folder of yours with an Apothem skill's name is left alone,** with a warning.
+  `verify` fails until you rename or move it and run `apothem update --harness <name>`.
 
-Each harness page lists its folders. The
-[harness registry](/docs/reference/harness-registry#shared-roots) shows which
-tools share which folder.
+The files take a few megabytes. The install names the folders in a note, and
+`--dry-run` lists them. An install from a release that wrote no skills gets them
+with the next update. More cases:
+[Folders in your home directory](/docs/cli-reference/install#folders-in-your-home-directory).
 
-See [Harness adapter abstraction](/docs/architecture/harness-adapter-abstraction)
-for the protocol specification.
+## Helper files in a project
+
+Some project tools also get Apothem's helpers as subagent files, one per helper,
+in a folder the tool's page names. The helper's instructions are unchanged.
+
+- They are ordinary project files. Commit them, or list the folder in
+  `.gitignore`. Apothem does not choose for you.
+- A file of yours with an Apothem helper's name is saved under
+  `~/.apothem/backups/` and then replaced. The uninstall does not put it back.
+  Files with other names are never touched.
+
+## Hooks in a project
+
+Some project tools also get [Apothem's hooks](/docs/reference/hooks). The hook file
+starts a script in the project's `.apothem/support/` folder with the Python the
+install found.
+
+- **It works on this machine only.** The command holds the full path of that Python
+  and of the project, and `.apothem/support/` is normally ignored by git. In a teammate's
+  checkout or a cloud session it finds nothing to run. Keep the hook file out of
+  git unless your team shares the same paths. The install does not edit
+  `.gitignore`.
+- **Your own hooks stay.** An update or uninstall touches only the entries that
+  start Apothem's script. If comments in the file keep the uninstall from reading
+  it, the file stays and is reported as skipped. Take Apothem's entries out by
+  hand.
+- **Some paths are refused.** If the project's or Python's path has a `$`, a
+  backtick, a double quote or a backslash in a folder name, the install stops before
+  it writes anything, because a shell would misread it. Move or rename the folder. A
+  space, an apostrophe or the `\` between Windows folders is fine.
+- **No project file can load into a hook.** Python starts with `-E -s`, which
+  ignores `PYTHONPATH`, the other `PYTHON*` variables and your user site-packages.
+- **To turn them off,** set `APOTHEM_HOOKS_DISABLE=1` in the environment the tool
+  runs in.
+
+## Conformity gate
+
+The [conformity gate](/docs/conformity-gate) checks a project against Apothem's
+quality bars. It is the same for every tool. Run it from the project folder:
+
+```bash
+python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
+```
+
+On Windows, use `python` in place of `python3` and the full path:
+`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell, or
+`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. If you did not use
+the script installer, the file is
+[somewhere else](/docs/conformity-gate#why-the-script-path-and-its-flags).
+[Running the conformity gate](/docs/usage/conformity-gate) explains the report.
+
+## Common problems
+
+Use the tool's name for `<name>`, and add `--project` for a project tool.
+
+| What you see | What to do |
+| --- | --- |
+| A config file is missing | Run `apothem install --harness <name>` |
+| `verify` fails | Run `apothem update --harness <name>`, then verify again. If the message names marker lines, [fix those first](/docs/install/troubleshooting#apothem-verify-reports-a-failing-adapter) |
+| `verify` names a missing skill folder | Run `apothem install --harness <name>` |
+| A warning says a skill folder was skipped | You have a folder with that skill's name. Rename or move it, then run `apothem update --harness <name>` |
+| The content is not what you expect | Check `~/.config/apothem/profile.yaml`, or the file you pass with `--profile`, then run `apothem update --harness <name>`. The next update replaces edits inside Apothem's block |
+| The install stops before it changes the project | It could not write in your home. Fix the folder the error names: a link that leaves your home directory, a file where a folder belongs, or a read-only folder |
+| The settings file "carries comments, trailing commas or JSON5 syntax" (`config.unparseable` with `--json`) | The tool's settings file is not plain JSON or YAML. Apothem leaves it alone. Remove them and install again, or add the entries yourself |
+| A name such as `/plan` runs the tool's own command | The tool already uses that name. Use the stages, such as `/plan-spec` ([names on each install](/docs/reference/harness-registry#command-names-on-each-install-path)) |
+
+[Troubleshooting](/docs/install/troubleshooting) covers the installer and the rest.

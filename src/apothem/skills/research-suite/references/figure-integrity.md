@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Figure Integrity
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, read by
@@ -12,20 +10,38 @@ router's entry-point stays tight.
 
 ## Contents
 
+- [Choosing the Chart](#choosing-the-chart)
 - [Encoding Honesty](#encoding-honesty)
 - [Uncertainty and Raw Data](#uncertainty-and-raw-data)
 - [Binning, Smoothing and Normalization](#binning-smoothing-and-normalization)
 - [Colour and Accessibility](#colour-and-accessibility)
 - [Provenance and Final-Size Inspection](#provenance-and-final-size-inspection)
+- [Production and Defect Check](#production-and-defect-check)
 - [Experimental Images](#experimental-images)
-- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+- [Bindings](#bindings)
 
 This surface adds operational detail to an existing rigor mandate: it
-operationalizes **R7 — Statistical rigor** (a figure carries the interval and the
+operationalizes **R7 — Evidence strength** (a figure carries the interval and the
 replication unit its claim rests on), with the provenance rule and the
 experimental-image rules serving **R2 — Reproducibility**. It introduces no new R-mandate; R1–R10 is a closed set of ten.
 It states properties a figure has and fixes no palette, library or numeric
 threshold; the host's chart tooling and the venue's requirements supply those.
+
+## Choosing the Chart
+
+Pick the chart from the question the figure answers, not from habit; the
+drawing itself is done through the `diagram-authoring` skill.
+
+| The figure shows | Use | Avoid |
+| ---------------- | --- | ----- |
+| A comparison of a few values with uncertainty | Point-and-interval or dot plot | Bars with no interval |
+| A distribution, or repeated runs per condition | Box, violin, or strip plot with the points | A mean alone |
+| Change over time or budget | Line chart with an uncertainty band | Unordered bars |
+| Many methods ranked across many cases | Rank or critical-difference diagram | A wide table alone |
+| A relation between two measures | Scatter plot, with a fit and its band where claimed | A fit with no points |
+| A composition | Stacked bar or a table | A pie with many slices |
+| A process, structure or proof outline | Diagram | Prose alone |
+| Exact values the reader will look up | Table | A chart |
 
 ## Encoding Honesty
 
@@ -86,17 +102,17 @@ threshold; the host's chart tooling and the venue's requirements supply those.
   limits.
 - **Colour is never the only cue.** A reader who cannot tell the hues apart MUST
   still be able to tell the series apart, so each series carries a second cue, such
-  as a marker shape, a line style or a direct label (WCAG 2.1 success criterion
+  as a marker shape, a line style or a direct label (WCAG 2.2 success criterion
   1.4.1, Use of Color).
-- **Marks keep contrast against their background** (WCAG 2.1 success criterion
+- **Marks keep contrast against their background** (WCAG 2.2 success criterion
   1.4.11, Non-text Contrast). The figure SHOULD stay distinguishable when
   reproduced in grayscale, which the second cue on each series already supports.
 - **A complex figure SHOULD carry a text description or a data table** that gives
-  the finding and the numbers it rests on (WCAG 2.1 success criterion 1.1.1,
+  the finding and the numbers it rests on (WCAG 2.2 success criterion 1.1.1,
   Non-text Content).
 
 The success criteria are those of the W3C's Web Content Accessibility Guidelines
-2.1 (<https://www.w3.org/TR/WCAG21/>). The guidelines address web content; this
+2.2 (<https://www.w3.org/TR/WCAG22/>). The guidelines address web content; this
 surface applies the criteria by analogy to a figure in a paper, and a venue rule
 that is stricter governs.
 
@@ -110,6 +126,23 @@ that is stricter governs.
   legible, line weights stay visible, fonts are embedded, and no raster has been
   enlarged past its captured resolution. The venue's requirements for size and
   format govern (`/research-publish` Phase 2).
+
+## Production and Defect Check
+
+- **One shared style helper.** Every figure in a paper is made by scripts that
+  share one style file or function (fonts, sizes, line weights, the palette),
+  so panels match and a change is made once.
+- **Export in the right format.** Line art, charts and diagrams are exported as
+  vector files (PDF, SVG or EPS as the venue takes); photographs and dense
+  images as raster at the venue's stated resolution. The export command is
+  recorded beside the figure.
+- **Check for defects before embedding.** Open each exported file and check:
+  no clipped labels or legends, no overlapping text, no empty or missing
+  panels, axis labels and units present, the legend matches the series, the
+  numbers in the figure match the table or text they illustrate.
+- **Alt text and caption.** Each figure carries a caption that states the
+  finding and the replication unit, and alt text (or the venue's equivalent)
+  that a reader who cannot see it can use.
 
 ## Experimental Images
 
@@ -130,9 +163,9 @@ presented as an observation.
   bar or a stated magnification, and enlargement past the captured resolution is not
   presented as added detail.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● The figure and table decisions in `/research-analysis` (Phase 5, M9). ● The Clarity and statistical-review axes of `/research-review`. ● The figure-format line of the `/research-publish` submission checklist. ● The experimental-image checks of the `/research-review` consistency audit. ● The data-driven chart step of the `diagram-authoring` skill.
+- **Drives →** ● The figure and table decisions in `/research-analysis` (Phase 5, visual leverage). ● The Clarity and statistical-review axes of `/research-review`. ● The figure-format line of the `/research-publish` submission checklist. ● The experimental-image checks of the `/research-review` consistency audit. ● The data-driven chart step of the `diagram-authoring` skill.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the figure-integrity floor loads selectively, beside the router).
 - **Established by ↑** ● [`research-suite/SKILL.md`](../SKILL.md) (the knowledge surface this reference extends). ● [`references/rigor-mandates.md`](rigor-mandates.md) (the R7 mandate this surface operationalizes, with its R2 provenance aspect).
-- **Cross-bound with ↔** ↔ [`references/analysis-discipline.md`](analysis-discipline.md) (the unit of replication, the interval type and the missing-data handling a figure reports). ↔ [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md) (the plot types a head-to-head comparison shows; this surface governs how they are drawn). ↔ [`references/experiment-program-scaffold.md`](experiment-program-scaffold.md) (a figure is a view of the records, never an independent source of a number). ↔ `rules/visual-leverage.md` (the M9 metadata header).
+- **Cross-bound with ↔** ↔ [`references/analysis-discipline.md`](analysis-discipline.md) (the unit of replication, the interval type and the missing-data handling a figure reports). ↔ [`references/empirical-comparison-rigor.md`](empirical-comparison-rigor.md) (the plot types a head-to-head comparison shows; this surface governs how they are drawn). ↔ [`references/experiment-program-scaffold.md`](experiment-program-scaffold.md) (a figure is a view of the records, never an independent source of a number). ↔ `rules/visual-leverage.md` (the visual leverage metadata header).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Call-time validator for the ``AskUserQuestion`` tool's option payload.
 
 Why this validator exists. The option-annotation matchers
@@ -18,6 +16,10 @@ What it CAN guarantee. Well-formedness: a marker present on a label is in the
 canonical form (capital ``(Recommended)``, exact end-of-label placement, one
 leading space, not on a destructive option, at most one per single-select
 question). These are objectively decidable from the payload alone.
+
+What it advises. A ``(Recommended)`` option whose description is empty or
+names only a hollow reason (:data:`HOLLOW_REASONS`, such as "safest" or "most
+common") gets a NUDGE asking for the concrete driver. A nudge never blocks.
 
 What it CANNOT guarantee. The native ``AskUserQuestion`` payload carries no
 separate "recommended" field — the marker IS the only signal of which option is
@@ -86,6 +88,54 @@ _DESTRUCTIVE_LABEL_RE: Final[re.Pattern[str]] = re.compile(
     re.IGNORECASE,
 )
 
+# Reasons that name no driver. ``rules/interactive-questions-detail.md`` §6
+# lists them as failure tells: a recommendation whose only reason is "safest" or
+# "most common" (or a bare synonym) tells the operator nothing about why. A
+# description made of these words alone, with filler stripped, is hollow.
+HOLLOW_REASONS: Final[frozenset[str]] = frozenset(
+    {
+        "safest",
+        "safe",
+        "most common",
+        "common",
+        "recommended",
+        "best",
+        "best practice",
+        "the best",
+        "standard",
+        "default",
+        "simplest",
+        "easiest",
+        "usual",
+        "preferred",
+        "typical",
+    }
+)
+_REASON_FILLER_RE: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:this|it|is|the|a|an|option|choice|approach|one|way|and|most|"
+    r"generally|usually|probably|just|simply)\b",
+    re.IGNORECASE,
+)
+
+
+def hollow_reason(description: str) -> bool:
+    """True when *description* is empty or names only a hollow reason.
+
+    Punctuation and filler words are dropped first, so "The safest option."
+    and "Most common approach" read as the bare "safest" and "common".
+
+    Returns:
+        False when a word is left that says something about the option.
+    """
+    text = re.sub(r"[^\w\s-]", " ", description).casefold()
+    if not text.strip():
+        return True
+    if " ".join(text.split()) in HOLLOW_REASONS:
+        return True
+    remainder = " ".join(_REASON_FILLER_RE.sub(" ", text).split())
+    return not remainder or remainder in HOLLOW_REASONS
+
+
 # A "substantive" option for the NUDGE heuristic: anything that is not the
 # harness-implicit free-text escape hatch (the ``Other`` option the tool adds).
 _IMPLICIT_OTHER_RE: Final[re.Pattern[str]] = re.compile(r"^\s*other\s*$", re.IGNORECASE)
@@ -131,6 +181,12 @@ def strict_enabled(argv: list[str] | None = None) -> bool:
 
     Mirrors ``conformity/gate.py``: the ``--strict`` flag or a truthy
     ``APOTHEM_CONFORMITY_STRICT`` environment variable enables blocking.
+
+    Args:
+        argv: The hook's arguments; None reads the command line.
+
+    Returns:
+        True when a well-formedness finding is to deny the question.
     """
     args = argv if argv is not None else sys.argv[1:]
     if "--strict" in args:
@@ -187,6 +243,45 @@ def _option_labels(question: dict[str, object]) -> list[str]:
             if isinstance(label, str):
                 labels.append(label)
     return labels
+
+
+def _recommended_descriptions(question: dict[str, object]) -> list[tuple[str, str]]:
+    """Return ``(label, description)`` for each object option marked (Recommended).
+
+    A bare-string option has no description field to check, so it is skipped.
+    """
+    raw_options = question.get("options")
+    if not isinstance(raw_options, list):
+        return []
+    marked: list[tuple[str, str]] = []
+    for option in raw_options:
+        if not isinstance(option, dict):
+            continue
+        label = option.get("label")
+        if isinstance(label, str) and _label_is_canonical_marked(label):
+            description = option.get("description")
+            marked.append((label, description if isinstance(description, str) else ""))
+    return marked
+
+
+def _reason_nudges(index: int, question: dict[str, object]) -> list[Finding]:
+    """Advise when a (Recommended) option's description gives no reason."""
+    return [
+        Finding(
+            severity="nudge",
+            kind="recommended-without-reason",
+            question_index=index,
+            label=label,
+            detail=(
+                "the (Recommended) option's description gives no concrete "
+                "reason; say what makes it the better choice here (the driver, "
+                "the trade-off it wins), not only that it is safest or most "
+                "common"
+            ),
+        )
+        for label, description in _recommended_descriptions(question)
+        if hollow_reason(description)
+    ]
 
 
 def _validate_question(index: int, question: dict[str, object]) -> list[Finding]:
@@ -279,6 +374,7 @@ def _validate_question(index: int, question: dict[str, object]) -> list[Finding]
                 ),
             )
         )
+    findings.extend(_reason_nudges(index, question))
     return findings
 
 
@@ -290,6 +386,9 @@ def validate_payload(payload: dict[str, object] | None) -> ValidationResult:
     well-formedness violation and missing-marker nudge across every question is
     enumerated; an unparseable or shapeless payload yields an empty result
     (fail-open — nothing to validate).
+
+    Returns:
+        The findings in question order; empty for a sound or unreadable payload.
     """
     if not payload:
         return ValidationResult()
@@ -348,6 +447,9 @@ def build_envelope(result: ValidationResult, *, strict: bool) -> dict[str, objec
     the top-level ``decision`` field is deprecated for PreToolUse and a
     ``systemMessage`` reaches only the operator. A clean result yields an empty
     envelope (the question proceeds silently).
+
+    Returns:
+        The JSON object to print; empty when there is nothing to report.
     """
     wellformedness = result.wellformedness_findings
     nudges = result.nudges
@@ -391,6 +493,10 @@ def main(argv: list[str] | None = None) -> None:
     FAIL-OPEN: any unexpected exception is swallowed and an empty (allow)
     envelope is written, so a validator bug never crashes the operator's
     question.
+
+    Args:
+        argv: The hook's arguments; None reads the command line. Only ``--strict`` is
+            looked for.
     """
     try:
         strict = strict_enabled(argv)

@@ -1,16 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 """Propagation-plan construction, validation, dry-run classification, profile projection."""
 
 from __future__ import annotations
 
-import contextlib
 import fnmatch
-import json
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Final
 
+from apothem.lib.harness_builtin_names import reserved_names
 from apothem.lib.propagation import (
     HarnessRules,
     InstallEntry,
@@ -18,13 +14,8 @@ from apothem.lib.propagation import (
     resolve_target,
 )
 
-from .install_driver_agent_emitters import AGENT_EMITTERS, AgentEmitter
+from .install_driver_agent_emitters import AGENT_EMITTERS
 from .install_driver_apply import RULE_RENDERERS, _cohort_members
-from .install_driver_converters import (
-    _command_skill_files,
-    _gemini_command_text,
-    _native_markdown_command_text,
-)
 from .install_driver_hookfile import (
     HOOK_FILE_MODE,
     preview_native_hooks,
@@ -33,9 +24,7 @@ from .install_driver_hookfile import (
 from .install_driver_jsonmerge import CONFIG_UNPARSEABLE_CODE
 from .install_driver_merge import (
     PROFILE_DOCUMENT_RELATIVE,
-    _merged_json_text,
     _operator_owned_preview,
-    render_content_tokens,
 )
 from .install_driver_pathsafety import (
     _allowed_write_root,
@@ -46,25 +35,18 @@ from .install_driver_preview import (
     DRY_RUN_MESSAGE,
     preview_data_surfaces,
 )
-from .install_driver_preview import aggregate_dir_outcome as _aggregate_dir_outcome
-from .install_driver_preview import (
-    prospective_file_outcome as _prospective_file_outcome,
+from .install_driver_prospects import (
+    _prospective_child_outcomes,
+    _prospective_entry_outcome,
 )
 from .install_driver_shared import (
     SKILL_MODES,
     _protected_targets,
     check_resolved_target,
-    emission_name,
     entry_write_root,
 )
 from .install_driver_skillguard import SkillGuard, user_level_folders_ok
 from .install_driver_sweep import preview_stale_sweep, stale_blocker
-from .install_driver_treeops import (
-    SkillFolderGuard,
-    _directory_contents_equal,
-    _generated_directory_matches,
-    preview_native_skills,
-)
 from .install_driver_types import (
     _INSTALL_ENTRY_MODES,
     _REFUSED_OWNERSHIP_CLASSES,
@@ -74,13 +56,17 @@ from .install_driver_types import (
     _is_excluded_path,
     _result,
     _with_detail,
+    entry_exclude,
+    names_left_out,
     resolve_source,
-    skills_sharing_command_target,
 )
 
 
 def load_rules(harness_name: str) -> HarnessRules:
     """Load *harness_name*'s propagation rules from the canonical manifest.
+
+    Returns:
+        The harness's rules, as the driver applies them.
 
     Raises:
         RuntimeError: When the manifest has no entry for *harness_name*.
@@ -101,6 +87,9 @@ def make_ignore(exclude: list[str], per_dir_filters: dict[str, list[str]]) -> Ig
     ``per_dir_filters[<basename>]`` filenames from a directory whose basename
     matches a key in ``per_dir_filters``. Manifest-driven; no hardcoded
     patterns.
+
+    Returns:
+        A function of a folder and its names that gives the names to leave out.
     """
 
     def _ignore(directory: str, contents: list[str]) -> list[str]:
@@ -173,8 +162,8 @@ def _validate_ownership_class(
 
     A manifest entry whose ``ownership_class`` is ``vendor-reserved`` (a
     vendor-managed path) or ``immutable`` (an append-only record) is a defect:
-    the propagation driver must never write such a path (model §5.F hard
-    refusal). The guard fires before the first write.
+    the propagation driver must never write such a path.
+    The guard fires before the first write.
     """
     if entry.ownership_class in _REFUSED_OWNERSHIP_CLASSES:
         return _result(
@@ -297,233 +286,6 @@ def _projected_profile_body(
 
 _DRY_RUN_MESSAGE: Final[str] = DRY_RUN_MESSAGE
 
-#: Per-file directory modes whose native target keeps the source basename and
-#: whose body is a pure (source_path -> text) conversion. ``gemini_commands``
-#: is excluded — it renames to a ``.toml`` target and is handled inline — and
-#: so is every agent mode, which :data:`AGENT_EMITTERS` describes.
-_NATIVE_FILE_CONVERTERS: Final[dict[str, Callable[[Path], str]]] = {
-    "markdown_commands": _native_markdown_command_text,
-    **RULE_RENDERERS,
-}
-
-
-def _prospective_merge_tree_outcomes(
-    *,
-    src: Path,
-    dst: Path,
-    ignore: IgnoreFn,
-    exclude: list[str],
-    harness_root: Path | None,
-    project_root: Path | None,
-    render_tokens: bool = True,
-) -> list[MaterializationOutcome]:
-    """Classify each child of a ``merge_tree_entries`` entry without writing.
-
-    Mirrors the merge-tree apply: excluded and ignored children are skipped, a
-    child directory compares by contents, and a child file compares by its
-    token-rendered bytes (its own bytes, for a user-level target).
-    """
-    outcomes: list[MaterializationOutcome] = []
-    for source_path in sorted(src.iterdir()):
-        if _is_excluded_path(source_path, exclude):
-            continue
-        if source_path.name in ignore(str(src), [source_path.name]):
-            continue
-        target = dst / source_path.name
-        if source_path.is_dir():
-            if _directory_contents_equal(source_path, target, ignore):
-                outcomes.append("unchanged")
-            else:
-                outcomes.append("updated" if target.exists() else "created")
-        elif source_path.is_file():
-            data = source_path.read_bytes()
-            if render_tokens and b"${" in data:
-                with contextlib.suppress(UnicodeDecodeError):
-                    data = render_content_tokens(
-                        data.decode("utf-8"),
-                        harness_root=harness_root,
-                        project_root=project_root,
-                    ).encode("utf-8")
-            outcomes.append(_prospective_file_outcome(target, data))
-    return outcomes
-
-
-def _prospective_agent_outcome(
-    emitter: AgentEmitter, source_path: Path, *, dst: Path
-) -> MaterializationOutcome:
-    """Classify one agent source against the file its emission would write."""
-    outcome = _prospective_file_outcome(
-        dst / emitter.target_name(source_path),
-        emitter.renderer(source_path).encode("utf-8"),
-    )
-    # A stale ``.md`` from a prior layout is removed before the renamed target
-    # is written, so its presence makes the child a change even when the
-    # rendered target already matches.
-    if (
-        outcome == "unchanged"
-        and emitter.remove_stale_markdown
-        and (dst / source_path.name).exists()
-    ):
-        outcome = "updated"
-    return outcome
-
-
-def _prospective_markdown_child_outcome(
-    mode: str,
-    source_path: Path,
-    *,
-    dst: Path,
-    root: Path,
-    harness_name: str,
-    guard: SkillFolderGuard | None = None,
-) -> MaterializationOutcome | None:
-    """Classify one markdown source child of a per-file directory mode.
-
-    Returns ``None`` for a mode with no per-file conversion, which contributes
-    no child outcome. A *guard* that objects to a command-skill folder keeps it
-    out of the changes: the install would leave that folder alone.
-    """
-    if mode == "command_skills":
-        skill_dir = dst / source_path.stem
-        files = _command_skill_files(
-            source_path, harness_name=harness_name, install_root=root
-        )
-        matches = _generated_directory_matches(skill_dir, files)
-        if matches or (guard is not None and guard(skill_dir, matches) is not None):
-            return "unchanged"
-        return "updated" if skill_dir.exists() else "created"
-    emitter = AGENT_EMITTERS.get(mode)
-    if emitter is not None:
-        return _prospective_agent_outcome(emitter, source_path, dst=dst)
-    if mode == "gemini_commands":
-        return _prospective_file_outcome(
-            dst / f"{source_path.stem}.toml",
-            _gemini_command_text(source_path).encode("utf-8"),
-        )
-    converter = _NATIVE_FILE_CONVERTERS.get(mode)
-    if converter is None:
-        return None
-    return _prospective_file_outcome(
-        dst / source_path.name, converter(source_path).encode("utf-8")
-    )
-
-
-def _prospective_child_outcomes(
-    entry: InstallEntry,
-    *,
-    src: Path,
-    dst: Path,
-    ignore: IgnoreFn,
-    exclude: list[str],
-    root: Path,
-    harness_root: Path | None,
-    project_root: Path | None,
-    harness_name: str,
-    skip: frozenset[str] = frozenset(),
-    guard: SkillFolderGuard | None = None,
-) -> list[MaterializationOutcome]:
-    """Classify each child of a per-file directory mode without writing.
-
-    Each branch mirrors the matching ``apply_*`` function in
-    :mod:`install_driver_apply` — the same source enumeration, the same
-    cohort-doc exclusion, the same native-text conversion — so the no-write
-    classification tracks what the real install would decide. *skip* names
-    the commands a same-named skill shadows (``command_skills`` only), and
-    *guard* the user-level skill folders the install would leave alone.
-    """
-    emission = emission_name(entry, harness_name)
-    if entry.mode == "native_skills":
-        return preview_native_skills(
-            src=src,
-            dst=dst,
-            ignore=ignore,
-            exclude=exclude,
-            harness_name=emission,
-            guard=guard,
-        )
-    if entry.mode == "merge_tree_entries":
-        return _prospective_merge_tree_outcomes(
-            src=src,
-            dst=dst,
-            ignore=ignore,
-            exclude=exclude,
-            harness_root=harness_root,
-            project_root=project_root,
-            render_tokens=not entry.user_level,
-        )
-    outcomes: list[MaterializationOutcome] = []
-    emitter = AGENT_EMITTERS.get(entry.mode)
-    members = _cohort_members(
-        src, emitter.exclude if emitter is not None else frozenset()
-    )
-    for source_path in members:
-        if entry.mode == "command_skills" and source_path.stem in skip:
-            continue
-        outcome = _prospective_markdown_child_outcome(
-            entry.mode,
-            source_path,
-            dst=dst,
-            root=root,
-            harness_name=emission,
-            guard=guard,
-        )
-        if outcome is not None:
-            outcomes.append(outcome)
-    return outcomes
-
-
-def _prospective_entry_outcome(
-    entry: InstallEntry,
-    *,
-    target: Path,
-    src: Path,
-    ignore: IgnoreFn,
-    exclude: list[str],
-    root: Path,
-    harness_root: Path | None,
-    project_root: Path | None,
-    harness_name: str,
-    skip: frozenset[str] = frozenset(),
-    guard: SkillFolderGuard | None = None,
-) -> MaterializationOutcome:
-    """Classify an Apothem-owned ``write_text`` or any tree entry, no writes.
-
-    Operator-owned ``write_text`` / ``sentinel_merge`` entries route through
-    :func:`_operator_owned_preview` instead (it also yields the unified diff);
-    this covers the Apothem-owned ``write_text`` direct copy and every directory
-    mode. The plan validator guarantees each source exists.
-    """
-    if entry.mode == "write_text":
-        content = render_content_tokens(
-            src.read_text(encoding="utf-8"),
-            harness_root=harness_root,
-            project_root=project_root,
-        )
-        if target.suffix.lower() == ".json" and target.exists():
-            with contextlib.suppress(json.JSONDecodeError, OSError):
-                content = _merged_json_text(target, content, prefer_existing=True)
-        return _prospective_file_outcome(target, content.encode("utf-8"))
-    if entry.mode == "replace_tree":
-        if target.exists() and _directory_contents_equal(src, target, ignore):
-            return "unchanged"
-        return "updated" if target.exists() else "created"
-    return _aggregate_dir_outcome(
-        _prospective_child_outcomes(
-            entry,
-            src=src,
-            dst=target,
-            ignore=ignore,
-            exclude=exclude,
-            root=root,
-            harness_root=harness_root,
-            project_root=project_root,
-            harness_name=harness_name,
-            skip=skip,
-            guard=guard,
-        ),
-        target_dir=target,
-    )
-
 
 def user_level_entry_ok(
     entry: InstallEntry,
@@ -541,13 +303,18 @@ def user_level_entry_ok(
     harness wrote it. A skill folder that differs from what would be written and
     that :class:`SkillGuard` does not accept fails: the name is held. An
     unreadable ledger skips that test. A *guard* passed in keeps its conflicts.
+
+    Returns:
+        ``False`` when a folder is missing, incomplete or held by someone else.
     """
     folders = _generated_targets_for_entry(
         entry,
         harness_root=harness_root,
         project_root=project_root,
-        exclude=rules.exclude,
+        exclude=entry_exclude(entry, rules, harness_name),
     )
+    reserved = reserved_names(harness_name, entry)
+    folders = [folder for folder in folders if folder.name not in reserved]
     if not user_level_folders_ok(entry, folders):
         return False
     if entry.mode not in SKILL_MODES:
@@ -560,12 +327,12 @@ def user_level_entry_ok(
             entry.target, harness_root=harness_root, project_root=project_root
         ),
         ignore=make_ignore(rules.exclude, rules.per_directory_filters),
-        exclude=rules.exclude,
+        exclude=entry_exclude(entry, rules, harness_name),
         root=root,
         harness_root=harness_root,
         project_root=project_root,
         harness_name=harness_name,
-        skip=skills_sharing_command_target(entry, rules),
+        skip=names_left_out(entry, rules, harness_name),
         guard=guard.check,
     )
     return not guard.readable or not guard.conflicts
@@ -659,18 +426,18 @@ def _dry_run_results(
                     if preview.gate_required:
                         detail["destructive_gate"] = "required"
         else:
-            skill_guard = SkillGuard.for_entry(entry, harness_name, project_root)
+            skill_guard = SkillGuard.for_entry(entry)
             outcome = _prospective_entry_outcome(
                 entry,
                 target=target,
                 src=src,
                 ignore=ignore,
-                exclude=rules.exclude,
+                exclude=entry_exclude(entry, rules, harness_name),
                 root=root,
                 harness_root=harness_root,
                 project_root=project_root,
                 harness_name=harness_name,
-                skip=skills_sharing_command_target(entry, rules),
+                skip=names_left_out(entry, rules, harness_name),
                 guard=skill_guard.check if skill_guard is not None else None,
             )
             if skill_guard is not None:

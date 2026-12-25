@@ -2,16 +2,12 @@
 title: "profile"
 description: "apothem profile コマンドグループの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "57e5bde3dbc80dd2"
+sourceHash: "2a4b86c969f6585f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-共有の Apothem プロファイルを管理します。
+プロファイルの作成、表示、変更、編集を行います。プロファイルは、すべてのハーネス設定の元になる 1 つの YAML ファイルです。変更した後は、[`apothem update`](/docs/cli-reference/update) を実行して反映してください。
 
-`profile` は、`init`、`show`、`set`、`edit` の 4 つのサブコマンドを持つコマンドグループです。
-共有プロファイルは単一の信頼できる情報源であり、各ハーネスアダプターはこれをそれぞれのネイティブ設定へマテリアライズします。
-
-## 構文
+## 書式
 
 ```
 apothem profile init [--profile PATH] [--force]
@@ -26,113 +22,80 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
 
-## 共通オプション
-
-すべてのサブコマンドは、以下の共通オプションを受け付けます。
+## オプション
 
 | オプション | 説明 |
 |---|---|
-| `--profile PATH` | 共有プロファイル YAML へのパス（デフォルトは標準のプロファイルの場所）。 |
-| `--quiet`, `-q` | 情報出力を抑制し、エラーのみを出力します。 |
-| `--verbose`, `-v` | 他のコマンドとの一貫性のために受け付けますが、追加の出力は表示しません。 |
-| `--format plain\|json` | 出力形式（デフォルト: `plain`）。 |
-| `--json` | `--format json` の短縮形です。 |
-| `--no-color` | 出力中の ANSI カラーコードを無効にします。 |
+| `--profile PATH` | 使うプロファイル（既定値: `~/.config/apothem/profile.yaml`）。 |
+| `--force` | 既存のプロファイルを上書きします（`init` のみ）。 |
+| `--quiet`, `-q` | エラーだけを出力します。 |
+| `--verbose`, `-v` | 一貫性のために受け付けます。追加の出力はありません。 |
+| `--format plain\|json` | 出力形式（既定値: `plain`）。 |
+| `--json` | `--format json` の短縮形。 |
+| `--no-color` | 出力の ANSI カラーコードを無効にします。 |
 | `-h`, `--help` | ヘルプを表示して終了します。 |
 
 ## サブコマンド
 
 ### `profile init`
 
-`~/.config/apothem/profile.yaml` または `--profile PATH` に、スキーマに準拠した最小限のプロファイルの足場を作成します。
-`--force` を指定しない限り、既存のファイルは保持されます。
-
-足場の 1 行目は、プロファイルスキーマの `$id` である `https://apothem.ahmedgad.com/schemas/profile.schema.json` を指定する `yaml-language-server` モードラインです。
-サイトはそのアドレスで同梱のスキーマを配信しているため、YAML の言語サポートを備えたエディターは、編集中にプロファイルを検証します。
-`src/apothem/schemas/` 配下の同梱スキーマはすべて、同じように `https://apothem.ahmedgad.com/schemas/<file>` で配信されます。
-
-| オプション | 説明 |
-|---|---|
-| `--force` | 既存のプロファイルの足場を上書きします。 |
+最小限の有効なプロファイルを書き込みます。既存のファイルは、`--force` を指定しない限り残します。`init` は `profile file already exists` で停止します。ファイルの 1 行目は、YAML に対応したエディターに[プロファイルのスキーマ](https://apothem.ahmedgad.com/schemas/profile.schema.json)の場所を伝えるので、入力中にプロファイルが検査されます。パッケージ内の他の `*.schema.json` ファイルもすべて、同じように `https://apothem.ahmedgad.com/schemas/<file>` で配信しています。
 
 ### `profile show`
 
-検証済みで、デフォルト値が展開された共有プロファイルを表示します。
-`--json` を指定すると、ドキュメントはプロファイルそのものになり、その先頭には `schema_version` が置かれます。これは、エンジンがプロファイルを読み取る際に用いたプロファイルスキーマのバージョンです（[JSON 出力の契約](/docs/cli-reference#json-output-contract)を参照）。
+検査済みのプロファイルを、すべての既定値を埋めた JSON で出力します。`--json` を付けると、ドキュメントは `schema_version` から始まります（[JSON 出力の契約](/docs/cli-reference#json-output-contract)を参照してください）。
 
 ### `profile set KEY VALUE`
 
-共有プロファイル内のキーを設定します。
-`KEY` は、ネストされたプロファイルの中へ下っていくドット区切りのパスです（`identity.name`、`preferences.style`、`enforcement.sprints`、`harnesses.<harness>.preferences.style`）。ドットを含まない単一のキーは、トップレベルのノードを設定します。
-`VALUE` はリテラル文字列として保存され、裸の語は型変換されません（`no` は `"no"` のまま、`2024-01-01` と `1.0` は文字列のまま）。ただし、`true`/`false`（ブール値の強制フラグ）と、明示的な `[...]`/`{...}` のリスト/マップ入力は例外です。
-完全に組み立てられたプロファイルは、書き込みの前にスキーマに照らして検証されます。無効な set は拒否され、ディスク上のプロファイルは変更されません。
+キーを 1 つ設定します。`KEY` は `identity.name` や `harnesses.<harness>.preferences.style` のようなドット区切りのパスです。ドットがない場合はトップレベルのキーです。書き込む前にプロファイル全体を検査するため、不正な値では何も変わりません。
 
-| 引数 | 説明 |
+| `VALUE` | 保存される形 |
 |---|---|
-| `KEY` | 設定する、プロファイル内のドット区切りのパス（必須）。 |
-| `VALUE` | 割り当てるリテラル値。書き込みの前に検証されます（必須）。 |
+| ふつうの単語、`no`、`2024-01-01`、`1.0`、またはティアのモデル ID のようにスキーマがテキストを求める箇所の数値 | テキスト。 |
+| `true`, `false` | 真偽値。`orchestration.limits.pause_at_spend_percent` などの利用枠の設定では、`false` はその利用枠について確認しないことを意味します。 |
+| `[...]`, `{...}` | リストまたはマップ。 |
+| スキーマが数値を求める箇所の数値（`orchestration.*` の上限、`review.round_cap`） | 数値。 |
+| スキーマが許す箇所の `null` または `~` | null。上限をオフにするか、上限値、ティアのモデル、`document.default_format` をクリアします。 |
+
+```bash
+apothem profile set orchestration.blender false
+apothem profile set orchestration.max_parallel_agents 3
+apothem profile set orchestration.limits.pause_at_usage_percent null
+apothem profile set orchestration.routing.tiers.fast <model-id>
+apothem profile set agents.return_contract_tokens.quality-gate 400
+apothem profile set agents.max_turns.quality-gate 30
+apothem profile set rules '["Use fake placeholders in examples."]'
+```
 
 ### `profile edit`
 
-システムのエディターで共有プロファイルを開きます。そのパスにまだプロファイルがない場合、
-`edit` はまずそこに `profile init` が書き込むのと同じスタータープロファイルを書き込み、
-それから開きます。
+`VISUAL` または `EDITOR` が指定するエディター、指定がなければシステムの既定のエディターでプロファイルを開きます。プロファイルがまだない場合、`edit` は `init` と同じように先に作成します。
 
 ### リンクの先にあるプロファイル
 
-デフォルトの `~/.config/apothem/profile.yaml` のように、ホームディレクトリ内で指定された
-プロファイルパスは、ホームディレクトリの外へ出るリンクを通して書き込まれることはありません。
-そのリンクは、`~/.config` のようなプロファイルより上のフォルダー（Windows ではジャンクションも
-リンクとみなされます）の場合も、別のドライブにある dotfiles のファイルのようなプロファイル
-ファイル自体の場合もあります。そのとき、`profile init`、`profile set`、`profile edit` は、
-何かを書き込んだり開いたりする前に停止します。プロファイルがまだない場合のメッセージは
-`Apothem could not create the starter profile` です。既存のプロファイルに対しては、
-`profile set`、`profile edit`、`profile init --force` が
-`Apothem could not write the profile` で停止します。`--force` なしの `profile init` は、
-どこでもそうであるように、先に `profile file already exists` で停止します。`profile show`
-とプロファイルを読むだけのコマンドは、引き続きそれを読み取ります。dotfile マネージャーが
-作るような、ホームディレクトリ内にとどまるリンクはたどられます。プロファイルをホーム
-ディレクトリの外に置くには、そこにあるプロファイル自身のパス（プロファイルファイルのリンクが
-指す先のパスを含む）を `--profile PATH` で渡します。ホームディレクトリの外で指定したパスは、
-そのリンクが指す先に書き込まれます。そこにまだプロファイルがない場合は、先に
-`apothem profile init --profile PATH` で作成してください。
+`init`、`set`、`edit` は、ホームフォルダーの外を指すリンクを通してプロファイルを書き込むことはありません。リンクが `~/.config` のような上位のフォルダーでも、プロファイルファイル自体でも同じです。Windows ではジャンクションもリンクとして扱います。この場合は `Apothem could not create the starter profile` で停止し、既存のプロファイルがある場合は `Apothem could not write the profile` で停止します。`show` と、プロファイルを読むだけのコマンドは引き続き動作します。ホームフォルダー内にとどまるリンクはたどります。
+
+プロファイルをホームフォルダーの外に置くには、毎回 `--profile PATH` でその実際のパスを指定してください。作成するには `apothem profile init --profile PATH` を使います。
 
 ## 検証エラー
 
-プロファイルを読み取るすべてのコマンドは、同梱のスキーマに照らしてプロファイルを検証し、見つかった**すべての**問題を 1 回で報告するため、1 回の編集ですべてを修正できます。
+プロファイルを読むコマンドはすべて、プロファイルを検査し、すべての問題をまとめて報告します。
 
-- **プレーン出力**は、最初の問題を完全に示し（`Field`、`Reason`、`Fix`、そして `Offending value (redacted)`。最後のものは失敗した入力であり、シークレットらしき値は `<redacted>` に置き換えられます。これが置き換え値の提案であることは決してありません）、続いて `Other problems` の下に最大 10 件の問題を追加で一覧表示します。
-- **JSON 出力**は、最初の問題を `error` オブジェクトのトップレベルのフィールドに保持し、すべての問題を含む `errors` 配列（`code`、`field`、`reason`、`fix`、`safe_value`）を追加します。
-- **不明なキー**については、プロファイル全体ではなく、予期しないキーとその伏せ字にされた値のみがエコーされます。
-- **管理ブロックのマーカー。** どのキーやテキスト値にも、`<!-- BEGIN APOTHEM MANAGED BLOCK -->` または `<!-- END APOTHEM MANAGED BLOCK -->` を含めることはできません。
-  Apothem は命令ファイル内で自身が管理するブロックの前後にこれらのマーカーを書き込み、プロファイルのテキストはそのブロックの内側に配置されるため、テキスト中のマーカーはブロックを分断してしまいます。
-  そのようなフィールドはそれぞれ `profile.managed_block_marker` で失敗します。`field` はそのドット区切りのパス（たとえば `rules.2` や `mcp_servers.search.env.SEARCH_MODE`）で、`reason` はマーカーを示します。
-  値自体は認証情報である可能性があるため、決してエコーされません（`safe_value` は `null`）。
+- **プレーン出力**は、最初の問題を詳しく示し、続いて `Other problems` の下にほかの問題を最大 10 件示します。`Offending value (redacted)` は失敗した入力で、シークレットらしい部分は `<redacted>` に置き換えています。これは推奨する値ではありません。
+- **JSON 出力**は、最初の問題を `error` に、すべての問題を `errors` 配列（`code`、`field`、`reason`、`fix`、`safe_value`）に入れます。
+- **`profile.managed_block_marker`** は、キーまたは値に `<!-- BEGIN APOTHEM MANAGED BLOCK -->` か `<!-- END APOTHEM MANAGED BLOCK -->` が含まれることを意味します。Apothem は指示ファイル内の自分の文章をこの 2 行で囲むため、プロファイルから削除してください。`field` は場所を示します（例: `rules.2`）。値は認証情報の可能性があるため、表示しません。
 
-`profile init`（およびプロファイルの足場を作成する他のすべてのコマンド）は、`schema_version: 1` を書き込みます。
-`schema_version` のないプロファイルは、バージョン 1 として読み取られます。
-
-## 例
-
-```bash
-apothem profile init
-apothem profile init --profile ./profile.yaml --force --json
-apothem profile show
-apothem profile show --json
-apothem profile set seriousness SHARED
-apothem profile set rules '["Use fake placeholders in examples."]'
-apothem profile edit
-```
+`schema_version` のないプロファイルは、バージョン `1` として読みます。
 
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | 成功（または、`edit` の場合はエディターが正常に終了した） |
-| 1 | プロファイルが見つからない、無効である、`--force` なしですでに存在する、または書き込めない |
-| 64 | 使用法エラー: 不明なオプションまたはコマンド、あるいは欠落した、または無効なオプション値。`--json` の下では、エラーはコード `cli.usage` を持つ JSON エンベロープになります。 |
+| 0 | 成功。`edit` の場合は、エディターが正常に終了しました。 |
+| 1 | プロファイルがない、または不正、すでに存在する（`--force` なしの `init`）、あるいは書き込めません。 |
+| 64 | 使用法エラー: 不明なオプションやコマンド、またはオプション値の欠落や不正。`--json` では、エラーはコード `cli.usage` の JSON エンベロープになります。 |
 
 ## 関連項目
 
-- [apothem install](/docs/cli-reference/install) — プロファイルをハーネスへマテリアライズする
-- [apothem doctor](/docs/cli-reference/doctor) — システム全体のインストール診断を実行する
+- [プロファイルのフィールド](/docs/reference/profile-fields): すべてのキーとその値
+- [apothem doctor](/docs/cli-reference/doctor): セットアップ全体のチェック

@@ -1,53 +1,42 @@
 ---
 title: "Utilisation du logo"
-description: "Règles d'utilisation du logo, incluant les variantes, les tailles raster, les exigences d'espace de protection et les applications autorisées face aux interdites."
+description: "Quel fichier du logo d'Apothem utiliser et où, les tailles disponibles, l'espace de protection, et ce que vous pouvez faire ou non avec le logo."
 machineTranslated: true
-sourceHash: "da2c8ea0e279c788"
+sourceHash: "3a6032f2d249a406"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Variantes
+## Fichiers
 
-| Variante | Fichier | Cas d'usage |
+Tous sont dans [`assets/`](https://github.com/ahmed-g-gad/apothem/tree/main/assets), sauf si le
+chemin indique autre chose.
+
+| Usage | Sur fond clair | Sur fond sombre |
 |---|---|---|
-| Marque, surface claire | `assets/logo.svg` | En-tête du README, hero du site, diagrammes, fonds clairs |
-| Marque, surface sombre | `assets/logo-dark.svg` | Hero du site et fonds sombres |
-| Marque animée, surface claire | `assets/logo-animated-light.svg` | Hero du site avec le thème clair |
-| Marque animée, surface sombre | `assets/logo-animated.svg` | Hero du site avec le thème sombre |
-| Logotype, surface claire | `assets/logo-wordmark.svg` | Compositions larges où le nom de la marque doit accompagner la marque |
-| Logotype, surface sombre | `assets/logo-wordmark-dark.svg` | Compositions larges sur surfaces sombres |
-| Favicon du navigateur | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Onglets du navigateur et consommateurs de repli ICO |
-| Icône tactile Apple | `assets/apple-touch-icon-180.png` | Signet iOS |
-| Icônes d'application et d'extension | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Icône d'installation de l'application web, fiche de l'extension de l'éditeur, carte du plugin |
-| Cartes sociales | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Cartes de partage Open Graph et Twitter/X (la carte Open Graph est aussi l'image sociale du dépôt GitHub), aperçu du README |
+| Logo | `logo.svg` | `logo-dark.svg` |
+| Logo animé | `logo-animated-light.svg` | `logo-animated.svg` |
+| Logo avec le nom et le slogan, pour les espaces larges | `logo-wordmark.svg` | `logo-wordmark-dark.svg` |
+| Logo en PNG | `logo-<size>.png` : 16, 32, 64, 128, 192, 256, 512, 1024 px | `logo-dark-<size>.png` : les mêmes tailles, sauf 192 |
 
-## Tailles raster
-
-Des rasters de marque prégénérés sont disponibles en 16, 32, 64, 128, 192, 256, 512 et 1024px.
-Les variantes claire et sombre sont toutes deux fournies, sauf le raster 192px, qui
-est en mode clair uniquement. Les icônes qu'un hôte place sur un fond de son choix
-(l'icône d'installation de l'application web, l'icône de l'extension de l'éditeur et le
-logo du plugin) montrent plutôt la marque sur une tuile sombre opaque, afin de rester
-lisibles sur les surfaces claires comme sombres. Le favicon
-utilise un monogramme simplifié, et non la marque complète, afin de rester
-lisible aux tailles d'onglet de navigateur.
+| Usage sur n'importe quel fond | Fichier |
+|---|---|
+| Favicon du navigateur | `favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` |
+| Signet iOS | `apple-touch-icon-180.png` |
+| Icônes d'application, d'extension et de plugin, sur un carré sombre opaque | `logo-tile-192.png`, `logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` |
+| Images pour les réseaux sociaux | `og-banner-1200x630.png` (Open Graph, et l'image du dépôt GitHub), `twitter-card.png`, `social-preview.svg` (README) |
 
 ## Espace de protection
 
-Maintenez un espace de protection minimal de 1/4 de la hauteur du logo sur tous les côtés.
-Ne placez pas le logo sur des fonds qui le rendent illisible.
-N'utilisez le monogramme du favicon que pour les petites surfaces carrées ; utilisez la
-marque complète ou le logotype partout où la marque dispose de suffisamment d'espace
-pour respirer.
+Laissez libre au moins un quart de la hauteur du logo de chaque côté, et utilisez un fond sur lequel
+il reste lisible. N'utilisez le favicon que sur de petites surfaces carrées, et le logo complet ou la
+version avec le nom partout ailleurs.
 
-## Usages autorisés
+## Ce que vous pouvez faire
 
-- Établir un lien vers le site web ou le dépôt d'Apothem
-- Documentation d'intégration et articles de blog au sujet d'Apothem
-- Présentations qui font référence à Apothem
+- Mettre un lien vers le site web ou le dépôt d'Apothem.
+- Utiliser le logo dans une documentation d'intégration, des articles et des présentations sur Apothem.
 
-## Usages interdits
+## Ce que vous ne pouvez pas faire
 
-- Modifier la forme, les proportions, la géométrie hexagone-et-apothèmes ou les couleurs du logo
-- Utiliser le logo pour suggérer une approbation officielle sans autorisation
-- Combiner le logo avec d'autres marques d'une manière qui crée une nouvelle marque composite
+- Changer la forme, les proportions ou les couleurs du logo.
+- Laisser entendre qu'Apothem vous soutient, sans autorisation.
+- Combiner le logo avec une autre marque pour en créer une nouvelle.

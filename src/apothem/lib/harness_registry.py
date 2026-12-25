@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Central registry for supported Apothem harness adapters.
 
 The declarative ``HARNESS_REGISTRY`` data table lives in the sibling
@@ -12,12 +10,13 @@ This module is authoritative at runtime.
 
 from __future__ import annotations
 
+import functools
 import importlib
 import importlib.util
 import sys
 from collections.abc import Mapping
 from pathlib import Path
-from types import ModuleType
+from types import MappingProxyType, ModuleType
 
 from apothem.lib.harness_protocol import HarnessAdapter
 from apothem.lib.harness_registry_data import (
@@ -84,6 +83,12 @@ def lifecycle_errors(entries: tuple[HarnessRegistryEntry, ...]) -> list[str]:
 
     A legacy entry needs a note and a successor that is another registered,
     active adapter; an active entry carries neither.
+
+    Args:
+        entries: The registry to check; a successor must be one of these entries.
+
+    Returns:
+        The messages in registry order; empty when every entry agrees.
     """
     by_id = {entry.public_id: entry for entry in entries}
     errors: list[str] = []
@@ -116,13 +121,75 @@ def iter_harness_entries() -> tuple[HarnessRegistryEntry, ...]:
     return HARNESS_REGISTRY
 
 
+@functools.cache
+def earlier_harness_ids() -> Mapping[str, str]:
+    """Return each name an earlier release used for a harness -> its public id.
+
+    Built from the ``harnesses`` table of ``lib/retired-names.yaml`` (see
+    :func:`apothem.lib.install_ledger.earlier_names`). Each earlier name maps
+    in its package-key spelling and its public-id spelling, so a profile or a
+    ``--harness`` value written for an earlier release keeps addressing the
+    same harness. A name that is itself a registered harness is left out.
+
+    Returns:
+        A read-only mapping from each normalized earlier name to a public id.
+
+    Raises:
+        FileNotFoundError: When the data file is missing from the package.
+        ValueError: When the data file is malformed.
+    """
+    # Imported here: the ledger module is heavier than this registry, and only
+    # a lookup of a name the registry does not hold needs it.
+    from apothem.lib import install_ledger
+
+    mapping: dict[str, str] = {}
+    for entry in HARNESS_REGISTRY:
+        names = (
+            *install_ledger.earlier_names(entry.package_key),
+            *install_ledger.earlier_names(entry.public_id),
+        )
+        for name in names:
+            for spelling in (name, name.replace("_", "-"), name.replace("-", "_")):
+                key = normalize_harness_reference(spelling)
+                if key not in _BY_PUBLIC_ID and key not in _BY_PACKAGE_KEY:
+                    mapping.setdefault(key, entry.public_id)
+    return MappingProxyType(mapping)
+
+
+def current_harness_id(value: object) -> str | None:
+    """Return the public id an earlier harness name now addresses, else None."""
+    return earlier_harness_ids().get(normalize_harness_reference(value))
+
+
 def get_harness_entry(value: object) -> HarnessRegistryEntry:
-    """Return the registry entry addressed by public id or package key."""
+    """Return the registry entry addressed by public id or package key.
+
+    A name an earlier release used for a harness addresses that harness too
+    (see :func:`earlier_harness_ids`).
+
+    Args:
+        value: A public id, a package key or an earlier name, in any case and with ``-``
+            or ``_``.
+
+    Returns:
+        The registered entry.
+
+    Raises:
+        KeyError: No registered harness answers to *value*; the key is its normalized
+            form.
+
+    Example:
+        >>> get_harness_entry("Claude_Code").public_id
+        'claude-code'
+    """
     key = normalize_harness_reference(value)
     if key in _BY_PUBLIC_ID:
         return _BY_PUBLIC_ID[key]
     if key in _BY_PACKAGE_KEY:
         return _BY_PACKAGE_KEY[key]
+    current = current_harness_id(key)
+    if current is not None:
+        return _BY_PUBLIC_ID[current]
     raise KeyError(key)
 
 
@@ -137,7 +204,16 @@ def package_key_for_public_id(public_id: object) -> str:
 
 
 def load_adapter_class(entry: HarnessRegistryEntry) -> type[object]:
-    """Import and return the adapter class declared by a registry entry."""
+    """Import and return the adapter class declared by a registry entry.
+
+    Returns:
+        The class itself, not an instance.
+
+    Raises:
+        ImportError: The adapter's module cannot be imported.
+        AttributeError: The module has no attribute of the declared name.
+        TypeError: The declared name is not a class.
+    """
     module = importlib.import_module(entry.adapter_module)
     adapter_class = getattr(module, entry.adapter_class_name)
     if not isinstance(adapter_class, type):
@@ -318,8 +394,10 @@ __all__ = [
     "HarnessRegistryEntry",
     "HarnessScope",
     "SharedRoot",
+    "current_harness_id",
     "discover_adapters",
     "discovered_adapter_map",
+    "earlier_harness_ids",
     "get_harness_entry",
     "iter_harness_entries",
     "lifecycle_errors",

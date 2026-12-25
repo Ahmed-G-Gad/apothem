@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Release-tag verification abort branches (clone path).
 
 Exercises the fail-closed signature gate in ``scripts/installer/install.sh``,
@@ -267,9 +265,7 @@ def _make_fixture_repo(root: Path) -> Path:
     """
     fixture = root / "fixture-repo"
     (fixture / "src" / "apothem").mkdir(parents=True)
-    (fixture / "src" / "apothem" / "__init__.py").write_text(
-        "# SPDX-License-Identifier: MIT\n", encoding="utf-8"
-    )
+    (fixture / "src" / "apothem" / "__init__.py").write_text("", encoding="utf-8")
     (fixture / "pyproject.toml").write_text(
         '[project]\nname = "fixture"\nversion = "0.0.0"\n', encoding="utf-8"
     )
@@ -1369,7 +1365,7 @@ def test_a_checkout_that_does_not_land_on_the_ref_aborts(
         action = f"printf 'planted\\n' >> {shlex.quote(str(home / 'pyproject.toml'))}"
         marker = (
             f"The checkout in {home} does not match v9.9.9 after the update. "
-            "Aborting before re-materialization."
+            "Aborting before anything is installed."
         )
     _wrap_git(env, action)
 
@@ -1990,7 +1986,7 @@ def test_the_settings_a_clone_may_hold_do_not_stop_the_update(
     ("script", "next_step"),
     [
         pytest.param(INSTALLER, "Profile setup", id="install.sh", marks=requires_bash),
-        pytest.param(UPDATER_SH, "Re-materializing harness", id="update.sh"),
+        pytest.param(UPDATER_SH, "Updating harness", id="update.sh"),
     ],
 )
 def test_an_update_of_a_clone_every_user_can_write_warns_once_and_goes_on(

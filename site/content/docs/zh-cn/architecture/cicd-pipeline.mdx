@@ -1,87 +1,55 @@
 ---
 title: "CI/CD 流水线图"
-description: "门控每次代码变更与发布的构建、测试、lint、安全与发布工作流阶段的可视化映射与阶段分解。"
+description: "构建、测试、代码检查、安全和发布这些工作流环节的可视化图示与逐环节说明，每次代码变更和发布版本都须经过它们。"
 machineTranslated: true
-sourceHash: "1ef9396ab8be8f83"
+sourceHash: "c28aba59c4967ab4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**门控 Apothem 生态系统每次变更的构建 · 校验 · 发布工作流的结构性映射。**
-本文档安装可视化表面。文中所述的 GitHub Actions 工作流文件位于 `.github/workflows/` 下（例如 `ci.yml` 与 `release.yml`），发布工具位于 `scripts/release/` 中。
-
-## 流水线形态
+拉取请求和推送到 `main` 会运行检查。`vX.Y.Z` 标签会执行发布。[工作流索引](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md)列出了所有工作流及其触发条件。
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: pyproject.toml + scripts/dev/validate_ecosystem.py + scripts/dev/validate_hooks.py %%
-%% cross-reference: site/content/docs/developer-guide.mdx (contributor workflow) %%
+%% verified: 2026-12-22 %%
+%% provenance: .github/workflows/ (ci.yml, license-audit.yml, reuse.yml, release.yml, publish-npm.yml, publish-vscode.yml, publish-static-site.yml) %%
+%% cross-reference: .github/workflows/README.md (workflow index) %%
 flowchart LR
     accTitle: CI/CD pipeline shape
-    accDescr: Left-to-right flowchart of the apothem CI CD pipeline showing build, test, lint, type-check, security scan, docs build, package, sign, and publish stages with branch protection gates between them.
-    subgraph Trigger["Trigger surface"]
-        PR["Pull request opened or updated"]
-        PUSH["Push to main"]
-        TAG["Tag release vX.Y.Z"]
+    accDescr: Left-to-right flowchart. A pull request or a push to main runs the code checks, the tests and the security checks. When the required checks pass, the pull request can merge. A push to main that touches the site also publishes the website. A version tag builds and signs the release, then publishes the GitHub Release, the npm package and the VS Code extension.
+    PR["Pull request to main"]
+    PUSH["Push to main"]
+    TAG["Tag vX.Y.Z"]
+    subgraph Checks["Checks"]
+        LINT["Code checks<br/>Ruff · mypy"]
+        TEST["Tests<br/>pytest · coverage floors · ecosystem validator<br/>conformity gate · chaos sweep"]
+        SEC["Security<br/>secrets · code · dependencies · licenses"]
     end
-    subgraph Static["Static analysis stage"]
-        LINT["Ruff lint + format check"]
-        TYPE["Mypy strict"]
-        FRONT["Frontmatter validator"]
+    subgraph Release["Release"]
+        BUILD["Build<br/>sdist · wheel · VS Code extension · SBOM<br/>platform archives"]
+        SIGN["cosign signatures<br/>SLSA provenance"]
+        GH["GitHub Release"]
     end
-    subgraph Test["Test stage"]
-        PYTEST["pytest tests/hooks"]
-        ECO["validate_ecosystem.py"]
-        CHAOS["chaos_pass.py (CI quality job)"]
-        BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
-    end
-    subgraph Security["Security stage"]
-        SECRETS["Secret scan"]
-        SBOM["SBOM generation (tags only)"]
-        LICENSE["License audit"]
-    end
-    subgraph Publish["Publish stage (tags only)"]
-        SIGN["Signed-tag verification"]
-        ATTEST["Provenance attestation"]
-        RELEASE["Release notes from CHANGELOG.md"]
-    end
-    DOCS["Project website publish"]
-    PR --> Static
-    PR --> Test
-    PR --> Security
-    PUSH --> Static
-    PUSH --> Test
-    PUSH --> Security
-    PUSH --> DOCS
-    TAG --> Static
-    TAG --> Test
-    TAG --> Security
-    TAG --> Publish
-    Static --> GATE{All stages green?}
-    Test --> GATE
-    Security --> GATE
-    GATE -->|yes| MERGE[Merge / publish]
-    GATE -->|no| BLOCK[Block · surface failures · request fix]
-    Publish --> MERGE
+    PR --> Checks
+    PUSH --> Checks
+    Checks --> GATE{"Required checks pass?"}
+    GATE -->|yes| MERGE["Ready to merge"]
+    GATE -->|no| BLOCK["Merge blocked"]
+    PUSH --> SITE["Website publish"]
+    TAG --> BUILD --> SIGN --> GH
+    TAG --> NPM["npm package"]
+    TAG --> VSC["VS Code Marketplace"]
 ```
 
-## 阶段职责
+## 各环节检查什么
 
-- **静态分析阶段**——快速反馈。Ruff 覆盖 Python 风格与一套精选规则集；mypy 以 strict 强制类型纪律；frontmatter 校验器为规则、技能、委派工作者与命令的工件模式合规性设置闸门。markdownlint 不在这个阶段中：Markdown 文件变化时，Markdown Lint 工作流会在 CI 中运行它的 pre-commit 钩子（参见 [Markdown 约定](/docs/reference/markdown-conventions)）。
-- **测试阶段**——`pytest tests/hooks` 针对完整事件矩阵演练钩子运行时；`validate_ecosystem.py` 是跨工件一致性的主要结构闸门；`chaos_pass.py` 在 CI 质量作业中运行，针对推送到 `main` 的推送与拉取请求（按路径过滤），以便在输入降级时捕捉退化。`src/apothem/benchmarks/` 下的按类基准驱动程序在 CI 中通过 pytest 套件以及 `metrics` 作业运行。CI 中每次完整的 pytest 运行都会收集 `tests/unit/test_benchmarks.py`，它会调用除 `bench_install.py` 之外的每个驱动程序。`metrics` 作业运行 `scripts/dev/collect_metrics.py`，该脚本运行 `bench_hooks.py --json`，并将结果记录为 `hook_e2e_ms`。`bench_tests.py` 与 `bench_install.py` 仅在 `make benchmarks` 下计时真实运行。没有任何工作流运行 `make benchmarks`。
-- **安全阶段**——`ci.yml` 中的 gitleaks 会捕获意外提交的凭据。许可证审计（`license-audit.yml`）在依赖的许可证不在其允许列表中时失败。它每周运行一次，并且在依赖或许可证文件变化时也会运行。REUSE 门禁（`reuse.yml`）在每次变更时运行，当某个文件没有许可证行或某个 SPDX 表达式无法解析时失败。`release.yml` 为每个打标签的发布生成 SBOM。
-- **发布阶段**——发布工作流由标签推送触发；npm 与 VS Code 发布器也可以通过手动派发，针对已存在的标签重新运行。签名标签验证确认发布分支的来源；发布说明派生自 `CHANGELOG.md` 的 Keep-A-Changelog 格式。项目网站在推送到 `main` 且触及其构建输入的提交时，或经手动派发时，从 `site/dist/` 发布到 GitHub Pages 目标。
+- **代码检查与测试**在 `ci.yml` 中运行，覆盖 Linux 和 Windows 上每个受支持的 Python 版本；`ci-matrix.yml` 另加 macOS。`quality` 作业运行 Ruff、mypy、完整的 pytest 测试套件、`scripts/dev/validate_ecosystem.py`（其中包含 frontmatter 模式校验）、合规闸门，以及
+  `scripts/dev/chaos_pass.py`（它向每个钩子输入错误数据）。其他作业检查覆盖率下限、构建文档并试跑示例。`ci.yml` 仅在代码、测试、站点、脚本或工作流路径有变动时运行；Markdown 由
+  `markdown-lint.yml` 负责。
+- **安全**。`ci.yml` 扫描误提交的密钥（gitleaks）、不安全代码（Bandit）和有漏洞的依赖（Trivy、pip-audit）。`license-audit.yml` 在依赖许可证不在其允许列表内时报错；它每周运行一次，依赖文件或许可证文件变动时也运行。`reuse.yml` 在每次变更时运行，只要有文件未被 `REUSE.toml` 覆盖就报错。
+- **发布**。标签会运行 `release.yml`、`publish-npm.yml` 和 `publish-vscode.yml`。它们不会重复上述检查，因此仅在该提交的检查全部通过时才推送标签。发布说明取自 `CHANGELOG.md`
+  中对应的章节。对已有标签，你可以手动重新启动 npm 和 VS Code 工作流。
+- **网站**。`publish-static-site.yml` 在推送到 `main` 且改动了 `site/`、安装脚本或模式时运行，也可由你手动启动。
 
-## 具体配置
+[分支保护](/docs/security/branch-protection-ruleset)列出了拉取请求合并前必须通过的检查。
 
-实际的工作流文件（`.github/workflows/ci.yml`、`.github/workflows/release.yml` 等）位于仓库中。本图定义了今后每个配置所对齐的规范形态。
-
-## 权威交叉引用
-
-- `pyproject.toml` —— Ruff / mypy / pytest 配置的真相来源。
-- `scripts/dev/validate_ecosystem.py` —— 主要的跨工件门控。
-- `scripts/dev/validate_hooks.py` —— 钩子专属的结构校验。
-- `scripts/dev/chaos_pass.py` —— 对每个已配置钩子的对抗性扫描。
-- `src/apothem/benchmarks/` —— 按类的运行时预算校验器。
-- `site/content/docs/developer-guide.mdx` —— 面向操作者的贡献者工作流。
-- `CHANGELOG.md` —— 发布说明来源。
+没有任何工作流运行 `make benchmarks`；要检查全部时间预算，得自己运行。CI 只在
+`metrics.json` 中记录钩子耗时。

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Knowledge-Wiki Drift and Hub Procedures
 
 Reference for the [`knowledge-wiki`](../SKILL.md) skill, `drift` and `hubs` modes. Both are computed from the files with Glob, Grep, and Read; neither depends on a script. Page shapes and log syntax are in [`page-templates.md`](page-templates.md).
@@ -75,12 +73,14 @@ Hub analysis shows what the base hinges on: the pages many others lean on, and t
 
 ### Procedure
 
+The report's sizes are the entries of the `memory.hub_report` setting: `top` (default 10), `large_base_pages` (default 150), `large_base_top` (default 20) and `samples` (default 3).
+
 1. **Extract links.** Grep `\[\[([a-z0-9]+(-[a-z0-9]+)*)(#F[0-9]+)?\]\]` with `-o -n` over the three page directories. Leave out `index.md` and `log.md`: the index links to everything and would flatten the ranking.
 2. **Normalise.** Drop the `#F<n>` anchors. Replace each redirect ID with its target. Drop self-links. Keep one edge per ordered pair of pages, however many times the link appears.
-3. **Count inbound.** For each page, the number of distinct pages linking to it. Rank descending; ties break by ID. Report the top 10, or all pages when the base has fewer. Show each page's kind, inbound count, and outbound count.
+3. **Count inbound.** For each page, the number of distinct pages linking to it. Rank descending; ties break by ID. Report the first `top` pages, or all pages when the base has fewer. Show each page's kind, inbound count, and outbound count.
 4. **Find components.** Treat every edge as undirected and flood-fill. Report the number of components and list every page with no edges, since an isolated page is reachable only through the index.
-5. **Test bridges.** A candidate is a page with at least two distinct neighbours. For each candidate, remove it and flood-fill the rest of its component. If the component splits into more than one piece, the page is a bridge. Record the piece sizes and up to three sample IDs from each piece.
-6. **Limit the work on large bases.** Above 150 pages, test only the candidates with at least three neighbours plus the top 20 by inbound count, and say so in the report.
+5. **Test bridges.** A candidate is a page with at least two distinct neighbours. For each candidate, remove it and flood-fill the rest of its component. If the component splits into more than one piece, the page is a bridge. Record the piece sizes and up to `samples` sample IDs from each piece.
+6. **Limit the work on large bases.** Above `large_base_pages` pages, test only the candidates with at least three neighbours plus the first `large_base_top` by inbound count, and say so in the report.
 7. **Flag unopened hubs.** A hub or bridge whose page has `status: "unread"` is a part of the base that rests on nothing anyone has read. List these first.
 
 ### Hub report

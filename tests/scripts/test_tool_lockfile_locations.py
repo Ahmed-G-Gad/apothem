@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The CI tool lockfiles live where Dependabot can update them, and stay wired.
 
 The vsce packager and the channel-smoke harness CLIs are npm lockfiles under
@@ -9,8 +7,8 @@ keeps the consumers of the directory list in step: ``.github/dependabot.yml``,
 the ``npm-audit.yml`` matrix, its ``paths:`` filters, and the ``npm ci --prefix``
 installs in the workflows.
 
-A pull request that changes only ``tools/`` runs no ``ci.yml`` job, so the
-checks that make such a pull request test itself are pinned here too:
+A pull request that changes only ``tools/vsce`` runs no ``ci.yml`` job, so the
+checks that make a tool lockfile pull request test itself are pinned here too:
 ``npm-audit.yml`` runs the vsce release tests and this module, and packages the
 extension for ``tools/vsce``; ``channel-smoke.yml`` runs on a pull request that
 changes ``tools/channel-smoke``.
@@ -348,6 +346,17 @@ def test_every_workflow_npm_ci_prefix_names_a_tracked_lockfile() -> None:
         f"package-lock.json: {broken}. Point `--prefix` at the directory that "
         "holds the lockfile (tools/vsce or tools/channel-smoke)."
     )
+
+
+def test_ci_validates_the_plugin_and_the_marketplace_with_the_pinned_cli() -> None:
+    lines = [line.strip() for line in _run_lines(_WORKFLOWS / "ci.yml")]
+    install = lines.index("npm ci --prefix tools/channel-smoke --no-audit --no-fund")
+    checks = [line for line in lines[install:] if " plugin validate " in line]
+    assert [line.split(" plugin validate ")[1] for line in checks] == [
+        "--profile directory --strict plugins/claude-code",
+        "--strict .",
+    ]
+    assert "claude=tools/channel-smoke/node_modules/.bin/claude" in lines
 
 
 def _jobs(workflow: Path) -> dict[str, dict[str, Any]]:

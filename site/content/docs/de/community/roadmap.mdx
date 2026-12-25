@@ -1,86 +1,84 @@
 ---
 title: "Roadmap"
-description: "Öffentliche Apothem-Roadmap — kommende Funktionen und geplante Verbesserungen."
+description: "Öffentliche Roadmap von Apothem – kommende Funktionen und geplante Verbesserungen."
 machineTranslated: true
-sourceHash: "33c9705aa2328d03"
+sourceHash: "01c4efb1b9fca5b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
 {/* apothem:roadmap:start */}
 
 Diese Roadmap beschreibt, wohin sich Apothem entwickelt. Sie ist eine
-Absichtserklärung, keine Zusage; Prioritäten verschieben sich, während sich das
-Projekt und seine Nutzer weiterentwickeln. Was bereits ausgeliefert wurde,
-finden Sie im
-[Changelog](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md).
-Die Datei
-[ROADMAP.md](https://github.com/ahmed-g-gad/apothem/blob/main/ROADMAP.md) des
-Repositorys ist die einzige Roadmap; die
+Absichtserklärung, keine Zusage; die Prioritäten verschieben sich, wenn sich das
+Projekt und seine Nutzerschaft weiterentwickeln. Was bereits ausgeliefert ist, steht
+im [Changelog](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md).
+Die
+[ROADMAP.md](https://github.com/ahmed-g-gad/apothem/blob/main/ROADMAP.md) im
+Repository ist die einzige Roadmap; die
 [Roadmap-Seite](https://apothem.ahmedgad.com/docs/community/roadmap) auf der
 Projektwebsite wird daraus erzeugt.
 
-Statuslegende: **geplant** · **in Arbeit** · **ausgeliefert**.
+Statuslegende: **planned** · **in-progress** · **shipped**.
 
 ## Aktuelles Release
 
-Die aktuelle Linie liefert den host-agnostischen
-Harness-Konfigurationsmanager aus: ein gemeinsames Profil
-(`~/.config/apothem/profile.yaml`), das in harness-native Konfiguration für die
-registrierten Adapter materialisiert wird, gesteuert über die
-`apothem`-Kommandozeile (`quickstart` · `install` · `update` · `uninstall` ·
-`rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
-`profile` · `doctor` · `migrate-workspace` · `completion`).
+Die aktuelle Linie liefert den host-agnostischen Manager für Harness-Konfigurationen:
+ein gemeinsames Profil (`~/.config/apothem/profile.yaml`), das für die registrierten
+Adapter in Konfiguration im nativen Format des jeweiligen Harness materialisiert wird,
+gesteuert über die `apothem`-Befehlszeile (`quickstart` · `install` · `update` ·
+`uninstall` · `rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
+`profile` · `doctor` · `migrate-workspace` · `routing` · `learning` ·
+`completion`).
 
 | Punkt | Status | Anmerkungen |
 | ---- | ------ | ----- |
-| Siebzehn Harness-Adapter | ausgeliefert | Jeder mit Installation, Deinstallation, Aktualisierung und Verifizierung; die Seiten zu den [unterstützten Harnesses](https://apothem.ahmedgad.com/docs/harnesses) listen sie auf |
-| Manifestgesteuerte Template-Propagation | ausgeliefert | Eine einzige Quelle der Wahrheit für die Propagation unter `src/apothem/lib/propagation-manifest.yaml` |
-| Dokumentationsseite | ausgeliefert | Öffentliche Website mit generierten Referenzindizes, Marken-Assets, einem maschinenlesbaren Website-Index und Release-Runbooks |
-| Signierte Releases | ausgeliefert | Jedes GitHub Release trägt signierte Artefakte, ein SBOM und Build-Provenienz |
-| `/plan`- und `/research`-Pipelines | ausgeliefert | Die gestufte Planungs-Pipeline aus Spezifikation, Generierung, Review und Ausführung sowie die dreizehnstufige Recherche-Pipeline |
-| Audit-Befehle und die `/fortress`-Schleife | ausgeliefert | Bedarfsgesteuerte Audits zu Sicherheit, Code, Barrierefreiheit, Performance, Abhängigkeiten, Lieferkette, Bedrohungsmodell, Architektur, Code-Review, Dokumentations-Review und UX, umschlossen von der `/fortress`-Härtungsschleife |
-| Infrastruktur für Audit und Drift-Review | ausgeliefert | Inventar- und Drift-Scanner hinter den Audit-Befehlen |
-| Konformitäts-Gate | ausgeliefert | Validatoren für Urheberschafts-Header, Benennung, Code-Handwerk, Hedging und Bindungsreziprozität über jede materialisierte Oberfläche, mit Behavior-Diff-Goldens, die die Ausgabe jedes Adapters festschreiben |
-| Dauerhaftes Gedächtnis und optionales kontinuierliches Lernen | ausgeliefert | Eine persistente Gedächtnisebene und eine optionale Lernschleife, die bestätigte Konventionen über Sitzungen hinweg weitertragen |
-| npm-/npx-Distribution | ausgeliefert | Das Paket `@ahmed-g-gad/apothem` führt die Engine über `npx @ahmed-g-gad/apothem` aus |
-| Eintrag des Claude Code-Plugins | ausgeliefert | Installiert mit `/plugin marketplace add ahmed-g-gad/apothem` |
-| CI/CD-Pipeline und Lieferkette für signierte Releases | ausgeliefert | Jede Änderung muss vor dem Release Lint, Tests, Typprüfungen, einen Dokumentations-Build und Lieferkettenprüfungen bestehen |
+| Zwanzig Harness-Adapter | shipped | Jeder mit Installation, Deinstallation, Aktualisierung und Verifizierung; die Seiten zu den [unterstützten Harnesses](https://apothem.ahmedgad.com/docs/harnesses) führen sie auf |
+| Manifestgesteuerte Verteilung von Vorlagen | shipped | Eine einzige Quelle für die Verteilung in `src/apothem/lib/propagation-manifest.yaml` |
+| Dokumentationswebsite | shipped | Öffentliche Website mit erzeugten Referenzindizes, Markenmaterial, einem maschinenlesbaren Seitenindex und Release-Runbooks |
+| Signierte Releases | shipped | Jedes GitHub Release enthält signierte Artefakte, eine SBOM und einen Herkunftsnachweis des Builds |
+| Pipelines `/plan` und `/research` | shipped | Die gestufte Planungspipeline aus Spezifikation, Generierung, Review und Ausführung sowie die dreizehnstufige Forschungspipeline |
+| Audit-Befehle und die Härtungsschleife | shipped | Audits auf Abruf für Code, Sicherheit, Architektur, UX, Barrierefreiheit, Dokumentation, Abhängigkeiten, Lieferkette und Bedrohungsmodell, gebündelt in der Härtungsschleife `/elevate --scope security` |
+| Infrastruktur für Audit und Abweichungsprüfung | shipped | Inventar- und Abweichungsscanner hinter den Audit-Befehlen |
+| Konformitäts-Gate | shipped | Validatoren für Benennung, Codequalität, abschwächende Formulierungen und wechselseitige Bindungen über jede materialisierte Oberfläche, mit Verhaltensdiff-Goldens, die die Ausgabe jedes Adapters festschreiben |
+| Dauerhafter Speicher und optionales kontinuierliches Lernen | shipped | Eine persistente Speicherebene und eine Lernschleife, die Sie selbst einschalten; sie tragen bestätigte Konventionen über Sitzungen hinweg |
+| Verteilung über npm / npx | shipped | `npx @ahmed-g-gad/apothem` führt jeden `apothem`-Befehl aus dem veröffentlichten Paket aus |
+| Eintrag als Claude-Code-Plugin | shipped | Installation mit `/plugin marketplace add ahmed-g-gad/apothem` |
+| CI/CD-Pipeline und Lieferkette für signierte Releases | shipped | Jede Änderung muss vor dem Release Lint, Tests, Typprüfungen, einen Dokumentations-Build und Lieferkettenprüfungen bestehen |
 
 ## Kurzfristig
 
 | Punkt | Status | Anmerkungen |
 | ---- | ------ | ----- |
-| Dokumentationsleitfäden | in Arbeit | Weitere aufgabenorientierte Leitfäden, Diagramme und Beispiele für reale Harness-Setups |
-| npx-Plattformabdeckung | geplant | Den npx-Einstiegspunkt `@ahmed-g-gad/apothem` mit jedem Release abgestimmt halten und seine Plattformabdeckung erweitern |
-| Ausbau des Plugin-Eintrags | geplant | Den Plugin-Eintrag ausbauen, während sich die Marketplace-Oberfläche stabilisiert |
-| Weitere Harness-Adapter | geplant | Zusätzliche Harnesses, sobald sich ihre Konfigurationskonventionen stabilisieren und Nutzer sie anfragen |
-| Erweiterungen des Profilschemas | geplant | Reichhaltigere Override-Oberflächen je Harness und strengere Validierungsdiagnosen |
-| Profilvalidierung im Konformitäts-Gate | geplant | Das gemeinsame Profil als Gate-Prüfung gegen sein Schema validieren |
-| Profilversionierung und -migration | in Arbeit | Das Profil hat ein Feld `schema_version`, und Apothem lehnt ein Profil ab, das neuer ist als Apothem selbst. Die Migration älterer Profile auf den aktuellen Stand kommt mit der nächsten Schemaversion |
-| `apothem update --watch` | geplant | Die Harness-Konfiguration neu materialisieren, wenn sich das Profil ändert |
+| Anleitungen in der Dokumentation | in-progress | Mehr aufgabenorientierte Anleitungen, Diagramme und Beispiele für echte Harness-Setups |
+| Plattformabdeckung für npx | planned | Den npx-Einstiegspunkt `@ahmed-g-gad/apothem` mit jedem Release im Gleichschritt halten und seine Plattformabdeckung erweitern |
+| Ausbau des Plugin-Eintrags | planned | Den Plugin-Eintrag ausbauen, sobald sich die Oberfläche des Marketplace stabilisiert |
+| Weitere Harness-Adapter | planned | Zusätzliche Harnesses, sobald sich ihre Konfigurationskonventionen stabilisieren und Nutzer danach fragen |
+| Erweiterungen des Profilschemas | planned | Mehr Möglichkeiten zum Überschreiben je Harness und strengere Diagnosen bei der Validierung |
+| Profilvalidierung im Konformitäts-Gate | planned | Das gemeinsame Profil als Gate-Prüfung gegen sein Schema validieren |
+| Versionierung und Migration des Profils | in-progress | Das Profil hat ein Feld `schema_version`, und Apothem lehnt ein Profil ab, das neuer ist als es selbst. Die Überführung älterer Profile kommt mit der nächsten Schemaversion |
+| `apothem update --watch` | planned | Die Harness-Konfiguration neu materialisieren, wenn sich das Profil ändert |
 
-## Längerfristig
+## Langfristig
 
 | Punkt | Status | Anmerkungen |
 | ---- | ------ | ----- |
-| Cloud-gehostete Profilsynchronisierung | geplant | Optional und vom Operator gesteuert |
-| Teamweit gemeinsame Profilverwaltung | geplant | Ein Profil, das in einem Team geteilt wird |
-| Editor-Erweiterung mit Live-Konformitäts-Feedback | geplant | Konformitätsbefunde während der Bearbeitung, in Editoren der VS Code-Familie |
+| Profilsynchronisierung über die Cloud | planned | Optional und vom Anwender gesteuert |
+| Verwaltung von Profilen für Teams | planned | Ein Profil, das ein Team gemeinsam nutzt |
+| Editor-Erweiterung mit Konformitätsrückmeldung in Echtzeit | planned | Konformitätsbefunde beim Bearbeiten, in Editoren der VS-Code-Familie |
 
 ## Langfristige Vision
 
-Apothem soll der Standardweg werden, auf dem jeder die Harness-Konfiguration
-über alle verwendeten Werkzeuge hinweg verwaltet: Konventionen einmal
-schreiben, sie überall materialisieren und sie synchron halten, während sich
-sowohl Vorlieben als auch Harnesses weiterentwickeln.
+Apothem will der Standardweg werden, auf dem man die Harness-Konfiguration über alle
+genutzten Werkzeuge hinweg verwaltet: Konventionen einmal schreiben, überall
+materialisieren und synchron halten, während sich Vorlieben und Harnesses
+weiterentwickeln.
 
-## Wie Sie die Roadmap beeinflussen
+## So nehmen Sie Einfluss auf die Roadmap
 
 - Eröffnen Sie ein Issue im
-  [Issue-Tracker](https://github.com/ahmed-g-gad/apothem/issues) oder stimmen
-  Sie für eines ab; ein Feature-Wunsch dort ist der Weg, einen Roadmap-Punkt
-  vorzuschlagen. Beliebte Wünsche kommen schneller voran.
+  [Issue-Tracker](https://github.com/ahmed-g-gad/apothem/issues) oder stimmen Sie für
+  eines ab; ein Funktionswunsch dort ist der Weg, einen Roadmap-Punkt vorzuschlagen.
+  Beliebte Wünsche kommen schneller voran.
 - In [CONTRIBUTING.md](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
-  erfahren Sie, wie Sie Änderungen vorschlagen und einbringen.
+  steht, wie Sie Änderungen vorschlagen und einbringen.
 
 {/* apothem:roadmap:end */}

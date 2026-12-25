@@ -1,43 +1,42 @@
 ---
-title: "Apothem 대 수동 Zed 구성"
-description: "Zed의 평면 .rules 지시 파일을 손으로 유지하는 것과 Apothem의 공유 프로필에서 렌더링하는 것의 비교."
+title: "Apothem과 Zed 원본 구성 비교"
+description: "Zed의 프로젝트 지침과 스킬에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "693a56d0ed665ef9"
+sourceHash: "92d94b0e66c79dbe"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Zed는 프로젝트 루트에 있는 단일 평면 `.rules` 파일에서 에이전트 지시를
-읽습니다(`AGENTS.md` / `CLAUDE.md` 계열 옆에). Apothem의 zed 어댑터는 그 파일을
-공유 프로필에서 렌더링합니다. 이 페이지는 그 구성을 손으로 유지하는 것과
-Apothem으로 관리하는 것을 대비합니다.
+Zed는 프로젝트 지침 파일 하나를 읽으며, 그 목록의 첫 번째가 `.rules`입니다
+([지침](https://zed.dev/docs/ai/instructions)).
 
-## 노력 비교
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | `.rules` 또는 목록의 다른 파일 | `.rules`에 마커로 표시한 블록 하나. 블록 밖의 텍스트는 그대로 남음 |
+| 스킬과 명령 | `~/.agents/skills/`에 각각 폴더 하나 | `~/.agents/skills/`에 작성. 모든 프로젝트와 이 폴더를 읽는 모든 도구가 사본 하나를 함께 사용 |
+| 도우미와 훅 | Zed에서 설정 | 설치하지 않음 |
 
-| 작업 | 수동 구성 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 지침 작성 | `.rules` 파일을 직접 작성 | 공유 코퍼스에서 렌더링 |
-| 기존 `.rules` 보존 | 직접 따로 복사해 두어야 함을 기억해 둠 | 어댑터가 교체 전에 기존 파일을 백업 |
-| 다른 하니스와 규칙을 일치 상태로 유지 | 수동, 도구별 | `apothem update` 시 자동 |
-| 재사용 가능한 스킬과 커맨드 공유 | 각 스킬 폴더를 `~/.agents/skills/`에 직접 복사하고 사본을 최신 상태로 유지 | 어댑터가 `~/.agents/skills/`에 모든 프로젝트용 사본 하나로 작성하고, `apothem update` 시 갱신 |
-| 구성이 올바른지 검증 | 수동 검사 | `apothem verify --harness zed --project <path>` |
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## Apothem이 관리하는 것
+## 그대로 유지되는 것
 
-zed 어댑터는 공유 규칙을 프로젝트 루트의 평면 `.rules` 파일로 렌더링합니다. Zed에는
-PreToolUse 훅이 없으므로 가드레일 의도는 도구 호출 가로채기 지점이 아니라 규칙 본문
-안에 존재합니다. 전역 `~/.config/zed/AGENTS.md` 지시 파일과 `.zed/settings.json`의
-MCP 컨텍스트 서버 블록은 운영자 소유이며 손대지 않습니다. 공유 규칙에 대한 모든
-변경은 다음 `apothem update` 시 파일을 다시 렌더링합니다.
+- `~/.config/zed/AGENTS.md`, 그리고 MCP 서버가 담긴 `.zed/settings.json`.
 
-## 마이그레이션 경로
+## 옮겨 오기
 
-1. 아직 공유 프로필을 만들지 않았다면 `apothem profile init`을 실행합니다.
-2. 기존 `.rules`의 지침(그리고 공유하려는 프로젝트별 `AGENTS.md` 내용이 있다면)을 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness zed --project <path>`를 실행해 `.rules` 파일을 렌더링합니다. 기존 `.rules`는 먼저 백업됩니다.
-4. `apothem verify --harness zed --project <path>`를 실행해 구성이 반영되었는지 확인합니다.
-5. 이후의 모든 변경에는 `apothem update --harness zed --project <path>`를 사용합니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 다음으로 읽기
+```bash
+apothem install --harness zed --project <path>
+apothem verify --harness zed --project <path>
+```
 
-- [Zed 어댑터 레퍼런스](/docs/harnesses/zed)
-- [비교 개요](/docs/comparison)
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness zed --project <path>`를 실행하세요.
+
+새 `.rules`는 Zed가 이전에 읽던 `AGENTS.md`, `CLAUDE.md` 또는 다른 파일을
+가립니다. 설치는 그런 파일을 바꾸지 않으며, 파일을 가리게 되면 경고합니다.
+필요한 텍스트는 `.rules`의 블록 밖에 복사하세요.
+
+모든 파일, 제한, 알려진 문제는 [Zed 페이지](/docs/harnesses/zed)에 있습니다.

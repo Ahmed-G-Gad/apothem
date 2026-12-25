@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Each numbered fix a warning prints, followed literally, through the real CLI.
 
 For Codex and Claude Code, on a clean HOME: install, then reshape the file

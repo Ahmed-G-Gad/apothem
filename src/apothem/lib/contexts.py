@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Agnostic contexts surface — injectable, enable/disable-able prompt fragments.
 
 A *context fragment* is dynamic injectable text the operator can toggle on or

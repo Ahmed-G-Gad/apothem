@@ -1,172 +1,139 @@
 ---
 title: "settings.json 문서"
-description: "Apothem 생태계를 위해 Claude Code 훅 실행, 권한, 이벤트, 타임아웃, Python 런타임, 검증, 계층화된 설정 우선순위를 구성합니다."
+description: "apothem install이 Claude Code의 settings.json에 쓰는 권한과 훅 항목, 재정의하는 방법, 훅을 테스트하고 문제를 해결하는 방법을 설명합니다."
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **범위.** 이 문서는 **Claude Code 어댑터** 의 훅
-> 배선 파일(`settings.json`)을 설명합니다. 다른 하니스 는
-> 각자의 네이티브 설정 표면을 사용합니다 — 각 어댑터의 등가
-> 구성 진입점은
-> [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) 를 참조하세요.
+이 페이지는 Claude Code를 다룹니다. 각 하니스 자체의 설정 파일 이름은 [하니스 페이지](/docs/harnesses)마다
+나옵니다. 항목이 여러분의 파일에 병합되는 방식과 제거가 지우는 내용은
+[설정](/docs/reference/settings)에서 설명합니다.
 
-## 개요
+## 권한
 
-`settings.json` 은 Apothem 생태계를 위한 Claude Code 훅 실행을 구성합니다.
-어떤 훅이 어떤 이벤트에서 발화하는지, 그 타임아웃, 그리고 최상위
-권한 표면을 선언합니다. Claude Code 가 지원되는 모든 플랫폼에서
-`~/.claude/settings.json` 을 로드하기 때문에 Apothem 은 하나의 정규 템플릿만 배포합니다.
+Claude Code는 이미 작업 폴더에서 묻지 않고 파일을 읽고 읽기 전용 `git` 명령을 실행합니다. Apothem은
+`~/.claude`에 설치하는 두 폴더 `rules`와 `.apothem/support`의 읽기를 허용하므로, 규칙을 열 때마다 묻지
+않습니다. 다음은 거부합니다.
 
-## Python 전용 런타임
+| 거부 대상 | 규칙 |
+|---|---|
+| 비밀 파일 읽기 | 모든 깊이의 `.env` 파일, `~/.ssh/**` |
+| 루트나 홈 디렉터리 삭제 | Bash의 `rm -rf /`, `/*`, `~`, `~/` |
+| 루트로 실행하거나 텍스트 평가 | Bash의 `sudo`, `eval`, `exec`, PowerShell의 `Invoke-Expression` |
+| 강제 푸시 | Bash와 PowerShell의 `git push`에 `--force`, `--force-with-lease`, `-f` |
 
-구성된 모든 훅은 Claude Code의 exec 형식 명령 구조를 사용합니다. 배포되는 템플릿에는 `${PYTHON_BIN}`과 `${HARNESS_ROOT}` 토큰이 들어 있으며, `apothem install`은 `${PYTHON_BIN}`을 해석된 절대 인터프리터 경로로 바꿉니다:
+그 밖의 모든 것은 Claude Code 자체의 기본값, 여러분의 규칙, 권한 모드가 정합니다. 이 규칙이 잡지 못하는
+것은 [Claude Code 페이지](/docs/harnesses/claude-code)에 나옵니다.
+
+## 훅 이벤트
+
+| 이벤트 | 매처 | 제한 시간 | 실행되는 것 |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 s | 메모리, 계획 상태, 그리고 압축 뒤에는 복구 텍스트를 불러옵니다 |
+| `PreToolUse` | `Write`, `Edit` | 각 30 s | 내용 가드, 그다음 두 번째 항목으로 적합성 게이트 |
+| `PreToolUse` | `NotebookEdit` | 30 s | 내용 가드 |
+| `PreToolUse` | `Bash\|PowerShell` | 30 s | git, 계획 위치, 동적 평가 가드 |
+| `PreToolUse` | `AskUserQuestion` | 30 s | `(Recommended)` 표시 검사 |
+| `PreToolUse` | `*` | 30 s | 사용량 일시 정지. Apothem의 상태 표시줄이 필요합니다. |
+| `PostToolUse` | `*` | 30 s, 백그라운드 | 컨텍스트 크기 권고 |
+| `PostToolUseFailure` | `*` | 30 s, 백그라운드 | 실패한 호출을 [실행 신호](/docs/reference/hooks#execution-signals)로 기록합니다. 대화에는 아무것도 더하지 않습니다 |
+| `Stop` | `*` | 60 s | 세션 종료 알림. `APOTHEM_SESSION_END_ENABLED`를 설정하지 않으면 꺼짐 |
+
+`PreCompact`와 `PostCompact`는 Claude Code에 등록되지 않습니다. 디스패처는 `UserPromptSubmit`과
+`Notification`도 받지만, 배포되는 어떤 템플릿도 등록하지 않습니다. 각 가드, 메시지, 다른 하니스는
+[훅](/docs/reference/hooks)에서 설명합니다.
+
+## 훅 항목
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-`apothem install` 은 이 토큰을 하니스 루트의 절대 경로
-(슬래시 형식, Windows·macOS·Linux 에서 유효)로 렌더링하므로, 설치된
-`settings.json` 은 `~/.claude/.apothem/support/hooks/dispatch.py` 에
-머티리얼라이즈된 디스패처를 직접 호출합니다. 디스패처와
-컨포미티 게이트(`~/.claude/.apothem/support/conformity/gate.py`, 그 옆 `~/.claude/.apothem/support/schemas/`
-에 schema 픽스처가 있음)는 모두 독립형 표준 라이브러리
-스크립트입니다 — 호스트에 임포트 가능한 `apothem` 패키지가 필요하지 않으며, 하나의
-템플릿이 모든 플랫폼을 처리합니다. `-E -s`는 Python이 `PYTHONPATH`와 다른 `PYTHON*`
-변수를 무시하고 사용자 site-packages를 건너뛰게 하므로, 어시스턴트가 연 프로젝트의 어떤 것도
-훅에 로드되지 않습니다.
+| 필드 | 값 |
+|---|---|
+| `matcher` | 도구 이름 또는 패턴. 모든 도구는 `*` |
+| `type` | `command` |
+| `command` | Python 인터프리터. `apothem install`이 `${PYTHON_BIN}`을 절대 경로로 바꿉니다. |
+| `args` | `-E -s`, 스크립트의 절대 경로, 그다음 인수: 이벤트 이름과 메시지 이름. `${HARNESS_ROOT}`는 슬래시를 쓰는 여러분의 `.claude` 폴더가 됩니다. |
+| `timeout` | Claude Code가 훅을 중지하기까지의 초 |
+| `statusMessage` | 훅이 실행되는 동안 표시되는 텍스트 |
 
-## 훅 구성 Schema
+`-E -s`는 `PYTHONPATH`, 다른 `PYTHON*` 변수, 사용자 site-packages를 훅에서 제외하므로, 연 프로젝트의 어떤
+것도 훅에 로드되지 않습니다. `~/.claude/.apothem/support/` 아래의 스크립트에는 표준 라이브러리만 필요합니다.
+`apothem` 패키지도 셸도 필요 없습니다.
 
-### 권한
+## 설정 파일과 우선순위
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+Claude Code는 다음을 읽으며, 위에 있을수록 우선합니다
+([출처](https://code.claude.com/docs/en/settings)).
 
-위의 `deny` 목록은 줄인 것입니다. 템플릿은 캐시, 빌드, 의존성 폴더 읽기,
-루트 또는 홈 폴더에 대한 `rm -rf`, `exec`, 그리고 Bash 와 PowerShell 에서의
-강제 푸시(`--force-with-lease` 포함)도 거부합니다.
+| 수준 | 파일 |
+|---|---|
+| Managed | 조직에서 설정 |
+| 명령줄 | `--settings`, 한 세션 동안 |
+| 프로젝트 로컬 | 프로젝트의 `.claude/settings.local.json`. git에 넣지 마세요 |
+| 공유 프로젝트 | 프로젝트의 `.claude/settings.json` |
+| 사용자 | `~/.claude/settings.json`. `apothem install`이 쓰는 곳 |
 
-`allow` 에 없는 도구는 호출별 명시적 승인 또는 워크스페이스 수준 권한이 필요합니다.
-읽기 전용 도구는 사전 승인되어 있으며, 쓰기 작업(`Write`, `Edit`, `NotebookEdit`,
-`Bash`)은 `PreToolUse` 검증기를 거칩니다.
+단일 값은 높은 수준이 우선합니다. `permissions.allow` 같은 목록은 합쳐집니다. 한 프로젝트에서만 무언가를
+재정의하려면 그 프로젝트의 `.claude/settings.local.json`에 키를 추가하세요.
+[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json)을
+출발점으로 쓸 수 있습니다. 파일은 유효한 JSON이어야 합니다.
 
-### 훅 이벤트
+## 문제 해결
 
-> **타임아웃 값은 정규 훅 이벤트 예산을 반영합니다** — 아래 표는
-> 독자 편의를 위해 이를 재현한 것이며, 정규 출처가 우선합니다.
-
-| 이벤트 | 트리거 | 타임아웃 | 목적 | 의무 |
-| ----- | ------- | ------- | ------- | ------- |
-| **SessionStart** | 새 Claude Code 세션 | 30초 | 컨텍스트 초기화, 메모리 읽기, 플랜 상태 확인 | CM-14 |
-| **PreToolUse** | Write, Edit, NotebookEdit, Bash, PowerShell, AskUserQuestion 이전 | 10초 | 플랜 용어, 프런트매터, 헤더, 플랜 위치, 의존성, eval 검사; Write 와 Edit 에는 적합성 게이트; 질문에는 `(Recommended)` 표시 검사 | CM-7, CM-22 |
-| **PostToolUse** | 모든 도구 호출 이후(매처 `*`) | 10초 | 선제적 압축 권고 | 컨텍스트 관리(선제적 압축) |
-| **Stop** | 각 턴 종료 시 | 60초 | 세션 종료 알림, `APOTHEM_SESSION_END_ENABLED` 가 설정되지 않으면 꺼짐 | CM-14/CM-22/CM-24/CM-26 |
-
-이 템플릿은 네 개의 이벤트를 등록합니다. `PreCompact`나 `PostCompact`는 등록하지 않습니다. Codex와 Qwen Code 템플릿은 이를 등록하며, [훅 참조](/docs/reference/hooks)가 하니스별로 나열합니다.
-
-`dispatch.py` 는 이벤트 화이트리스트에 `UserPromptSubmit` 과 `Notification` 도
-추가로 받아들입니다. 둘 다 배포된 템플릿에서는 배선되어 있지 않으며, 동일한
-로케이터 + 디스패치 패턴의 matcher 블록을 추가하면 활성화됩니다.
-
-### 최상위 필드
-
-| 필드 | 목적 | 필수 |
-| ----- | ------- | -------- |
-| `permissions` | 사전 승인된 도구 이름(기본값은 읽기 전용 도구)을 나열하는 `allow` 배열을 가진 객체 | 예 |
-| `hooks` | 이벤트 이름 → `{matcher, hooks[]}` 블록 배열의 맵; 아래 **훅 이벤트** 참조 | 예 |
-| `model` | 호스트가 해석 가능한 모델 선택자. 오퍼레이터가 설정을 선택하는 경우 별칭이나 전체 식별자 모두 허용됩니다. | 선택 |
-| `defaultShell` | 도구 `Bash` 호출의 기본 셸. Apothem 은 공유 템플릿에서 이를 설정하지 않습니다. | 선택 |
-| `autoUpdatesChannel` | Claude Code 업데이트 채널. Apothem 은 공유 템플릿에서 이를 설정하지 않습니다. | 선택 |
-| `effortLevel` | 기본 추론 노력(`low`, `medium`, `high`, `max`) | 선택 |
-
-## 검증
-
-세 개의 검증기가 점점 더 엄격한 정도로 훅 표면을 다룹니다.
+### 훅 하나 테스트하기
 
 ```bash
-# Structural + Python-hygiene (fast, offline)
-python scripts/dev/validate_hooks.py
-
-# Full ecosystem (structure + frontmatter + delegated hook checks)
-python scripts/dev/validate_ecosystem.py
-
-# Adversarial sweep (storms every configured hook command with degraded inputs)
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-훅 또는 설정 변경을 커밋하기 전에 세 가지 모두 0으로 종료해야 합니다.
+`python`을 훅 항목의 `command`에 있는 경로로 바꾸세요. `hookSpecificOutput`이 있는 JSON 한 줄을 출력합니다.
 
-단일 이벤트의 임시 스모크 테스트:
+### SessionStart 시간 초과
+
+위의 테스트가 JSON을 출력하면 그 항목의 `timeout`을 늘리세요. 실패하면 `command`에 지정된 인터프리터가
+없거나 손상된 것입니다. Python 3.10 이상을 설치하고(Windows에서는 Microsoft Store 스텁이 아닌 것)
+`apothem update --harness claude-code`를 실행하세요.
+
+### 모든 Write와 Edit가 차단됨
+
+훅은 권고만 합니다. 다만 훅이 실행되는 환경에서 `APOTHEM_CONFORMITY_STRICT`가 `1`, `true`, `yes`, `on`이면
+적합성 게이트가 발견 사항이 있는 쓰기를 차단합니다. 게이트가 알려 주는 발견 사항을 고치거나 변수를
+해제하세요.
+
+### 설정이 적용되지 않음
+
+Claude Code에서 `/status`를 실행해 어떤 설정 파일이 로드되었는지 확인하고,
+`apothem verify --harness claude-code`로 설치를 확인하세요.
+
+### 훅이 아무것도 하지 않음
+
+실패한 훅은 아무 메시지 없이 도구 호출을 그대로 진행시킵니다. 위의 테스트를 실행하세요. 실패 시 차단하는
+방법은 [Claude Code 페이지](/docs/harnesses/claude-code)에 나옵니다. 소스 체크아웃에서는 `chaos_pass.py`가
+모든 훅을 잘못된 입력으로 실행합니다.
+
+## 훅 변경 확인
+
+소스 체크아웃에서 커밋 전에 셋 모두 0으로 종료해야 합니다.
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-예상 출력: `hookSpecificOutput` 을 포함하는 단일 행 JSON 엔벨로프.
-
-## 흔한 문제
-
-### SessionStart 가 타임아웃됨
-
-가장 흔하게는 `find-python` 로케이터가 Microsoft Store 심을 발견하고
-실제 인터프리터 해석에 실패하는 경우입니다. 확인하세요.
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-명령이 유효한 JSON 엔벨로프를 출력하는데 Claude Code 패널에 타임아웃이 표시되면,
-`settings.json` 에서 해당 이벤트의 `timeout` 을 높이세요. 명령이 셸 수준에서 실패하면,
-실제 CPython 3.10+ 를 설치하고 그것이 PATH 에 있거나 로케이터로 발견 가능한지 확인하세요.
-
-### 모든 Write/Edit 가 차단됨
-
-훅은 조언만 합니다. 쓰기는 훅이 실행되는 환경에서 `APOTHEM_CONFORMITY_STRICT` 가
-`1`, `true`, `yes`, `on` 중 하나로 설정된 경우에만 차단됩니다. 그때
-적합성 게이트가 발견 사항이 있는 쓰기를 차단합니다. 게이트가 알려 주는 발견 사항을 수정하거나,
-보고만 하는 상태로 돌아가려면 변수를 해제하세요.
-
-### settings.json 이 로드되지 않음
-
-Claude Code 는 `~/.claude/settings.json` 을 읽습니다. Apothem 이 기대되는
-하니스 루트에 설치되었는지 확인하고 파일 변경 후 세션을 재시작하세요.
-
-### 훅이 조용히 아무 동작도 하지 않음
-
-훅 계약은 "항상 0으로 종료하고, 항상 유효한 JSON 을 방출한다"입니다. 인터프리터를
-찾을 수 없으면 로케이터가 빈 값을 반환하고 명령은 no-op 이 됩니다. `chaos_pass.py` 를 실행해
-구성된 각 훅이 유효한 엔벨로프를 반환하는지 확인하세요 — 라이브 세션이 숨길 저하된
-해석 경로를 잡아냅니다.
-
-## 계층화된 우선순위
-
-Claude Code 는 우선순위가 증가하는 순서로 세 계층을 합성하여 유효 설정 객체를
-해석합니다.
-
-| 계층 | 위치 | 커밋됨? | 근거 |
-|------|----------|------------|-----------|
-| 1. **시스템** | Claude Code 자체에 컴파일된 하니스 기본값 | 해당 없음(벤더 관리) | 바닥선. 모든 운영자가 같은 기준선을 상속합니다. |
-| 2. **프로젝트** | `<harness-root>/settings.json` | ✅ 커밋됨 | 프로젝트 공유 규약: 훅, 권한, MCP 서버, 상태줄 연결. Apothem 소스 템플릿은 Claude Code 어댑터의 templates 디렉터리 안에 있습니다. |
-| 3. **사용자 로컬** | `<harness-root>/settings.local.json`(gitignored) — `examples/harnesses/claude-code/` 아래에 `settings.local.example.json`으로 템플릿화 | ❌ Gitignored | 운영자별 재정의: API 토큰, 머신 로컬 경로, 옵트인 기능. |
-
-상위 계층 값은 **리프 키 수준에서** 하위 계층 값을 오버라이드합니다 — 프로젝트
-계층과 사용자 로컬 계층 모두 `permissions.allow` 항목을 선언하면 합집합이
-취해지고, 둘 다 `theme` 같은 스칼라를 선언하면 사용자 로컬 값이 이깁니다. 정확한
-키별 병합 시맨틱은 Claude Code 하니스 가 소유합니다.
-
-### 사용자 로컬 오버라이드 만들기
-
-1. `examples/harnesses/claude-code/settings.local.example.json`을 `<harness-root>/settings.local.json`으로 복사합니다. `settings.local.json` 파일 이름은 `.gitignore` 패턴과 일치하므로, 이 파일은 버전 관리에 올라가지 않습니다.
-2. 로컬 사본을 편집합니다. 재정의할 키만 남기세요. 하니스가 계층을 합성하므로, 없는 키는 프로젝트 계층에서 상속됩니다.
-3. 저장하기 전에 파일이 유효한 JSON으로 파싱되는지 확인하세요. 하니스는 세션 시작 시 잘못된 형식의 JSON을 거부합니다.
+`validate_hooks.py`는 `PreCompact`와 `PostCompact`가 없다고 경고합니다. 예상된 동작입니다. 하드코딩된 사용자
+경로가 있거나, `src/apothem/hooks/` 아래에 `bootstrap.sh`, `find-python.{ps1,sh}`,
+`find-pwsh.{ps1,sh}` 외의 셸 파일이 있으면 실패합니다.

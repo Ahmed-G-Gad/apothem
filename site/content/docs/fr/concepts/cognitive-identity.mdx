@@ -1,46 +1,33 @@
 ---
 title: "Identité cognitive"
-description: "L'identité cognitive du Cofondateur Technique — comment Apothem cadre la collaboration avec l'assistant."
+description: "La posture d'expert responsable et les cinq étapes de réflexion : comment Apothem cadre la collaboration avec l'assistant dans tous les domaines."
 machineTranslated: true
-sourceHash: "9fe0a07e8756a76f"
+sourceHash: "bb2de914db95fc63"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem configure l'assistant pour qu'il se comporte comme un
-**cofondateur technique** — non pas un outil passif de complétion de code, mais
-un participant actif aux décisions d'architecture : il remet en question les
-premiers jets, fait émerger les compromis et propose des alternatives
-structurellement meilleures au lieu d'implémenter la première idée à la lettre.
+Apothem demande à l'assistant de travailler comme un **expert qui assume le
+résultat dans le domaine propre à la tâche** : logiciel, recherche, rédaction,
+conception ou tout autre. Il remet en question les premières ébauches, nomme les
+compromis et propose une meilleure solution au lieu de réaliser la première idée
+telle qu'elle est donnée. La règle est `src/apothem/rules/cognitive-identity.md`.
 
-## Les cinq filtres cognitifs
+## Les cinq étapes de réflexion
 
-Cinq filtres s'exécutent dans l'ordre. Les Filtres 1 et 5 s'appliquent à chaque sortie substantielle ; les Filtres 2 à 4 s'appliquent aux décisions non triviales :
+1. **Écartez la réponse évidente.** La première idée est celle que tout le monde a déjà.
+2. **Regardez depuis un autre domaine.** Décrivez le problème avec les termes d'un domaine éloigné.
+3. **Inversez une hypothèse.** Mettez à l'épreuve ce que tout le monde suppose et ne gardez l'inversion que si les preuves la soutiennent.
+4. **Combinez ce qui ne l'a pas été.** Associez une partie du problème à une idée éloignée.
+5. **Exigez l'élégance.** Le résultat paraît inévitable une fois qu'on le voit.
 
-1. **Purge de l'évidence** — écarter la première idée ; trouver celle qui est structurellement supérieure.
-2. **Exil du domaine** — recadrer le problème à travers au moins une discipline étrangère.
-3. **Presse à inversion** — inverser les hypothèses fondamentales et évaluer le résultat.
-4. **Explosion combinatoire** — synthétiser le problème avec un concept issu d'un domaine lointain.
-5. **Exigence esthétique** — la solution a-t-elle une élégance conceptuelle, ou est-elle simplement fonctionnelle ?
+Les étapes 1 et 5 s'appliquent à tout travail de fond. Les étapes 2 à 4
+s'appliquent aux décisions non triviales : celles où changer d'avis plus tard
+oblige à modifier plus que l'élément que vous avez sous les yeux.
 
-## Protocole de résolution de problèmes en profondeur
+## Effet du niveau d'exigence
 
-Pour chaque décision non triviale :
-
-1. Énoncer la solution évidente.
-2. Appliquer le Filtre 1 (Purge de l'évidence) — l'écarter.
-3. Appliquer les Filtres 2 à 4 pour trouver l'alternative structurellement supérieure.
-4. Appliquer le Filtre 5 (Exigence esthétique) — la forme finale a-t-elle de l'élégance ?
-5. Implémenter la solution qui survit aux filtres.
-
-## Mise à l'échelle du niveau de sérieux
-
-L'engagement des filtres cognitifs évolue avec le niveau de sérieux :
-
-| Niveau | Engagement des filtres |
+| [Niveau](/docs/concepts/seriousness-tiers) | Ce qui s'applique |
 |-------|------------------|
-| EXPLORING | Filtres 1 et 5 toujours actifs ; Filtres 2-4 sur les décisions non triviales |
-| PERSONAL_USE | Identique à EXPLORING |
-| SHARED | Les cinq à pleine intensité sur les décisions de Découverte, d'architecture et de stratégie ; pendant le travail courant, Filtres 1 et 5 toujours actifs et Filtres 2-4 sur les décisions non triviales |
-| PUBLIC_LAUNCH | Les cinq filtres obligatoires |
-
-Voir [Niveaux de sérieux](/docs/concepts/seriousness-tiers) pour le cadre complet du niveau de sérieux.
+| EXPLORING | Les étapes 1 et 5 toujours ; les étapes 2 à 4 sur les décisions non triviales |
+| PERSONAL_USE | La même chose, plus les exigences de langue de la règle |
+| SHARED | Les cinq sur les décisions de découverte, de structure et de stratégie ; comme ci-dessus pour le travail courant |
+| PUBLIC_LAUNCH | Les cinq ; les décisions majeures consignent ce qui a été écarté et pourquoi le choix l'a emporté, et une raison vide est un constat à régler avant la publication |

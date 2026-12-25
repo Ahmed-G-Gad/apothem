@@ -1,80 +1,64 @@
 ---
-title: "Couleurs de marque des environnements"
-description: "Palette de couleurs par environnement utilisée sur tout le site web du projet Apothem et dans chaque diagramme d'architecture. Une source de vérité unique : une couleur par environnement, un concentrateur apothem."
+title: "Couleurs de marque des harnais"
+description: "La couleur de chaque harnais dans les schémas d'Apothem, la couleur de texte qui y reste lisible, et un exemple Mermaid à copier."
 machineTranslated: true
-sourceHash: "1bade22f201192d7"
+sourceHash: "3d12a88568d9681c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Les énumérations canoniques nom de marque × code couleur ci-dessous sont placées dans un bloc délimité `text` afin de préserver à l'identique les identifiants par environnement qu'exige la fonction de catalogue de la palette.
+Utilisez ces couleurs pour distinguer les harnais dans un schéma. Le logo d'Apothem lui-même
+n'utilise que les couleurs de la page [palette](/docs/brand/palette).
 
-## Cœur d'Apothem
+## Apothem
 
-| Jeton | Clair | Sombre | Usage |
-|---|---|---|---|
-| `apothem-hub` | `#0F172A` | `#F1F5F9` | Le nœud de distribution central (« apothem ») dans chaque diagramme d'architecture. |
-| `shared-profile` | `#10B981` | `#34D399` | Le profil source de vérité qui alimente le cœur d'apothem. |
+| Token | Clair | Sombre | Texte sur la couleur claire | Usage |
+|---|---|---|---|---|
+| `apothem-hub` | `#0F172A` | `#F1F5F9` | Blanc | Le nœud Apothem |
+| `shared-profile` | `#10B981` | `#34D399` | Foncé | Le profil qui l'alimente |
 
-## Palette des environnements
+## Harnais
 
-Quinze des dix-sept environnements sont colorés selon leur identité de marque
-principale, afin qu'un lecteur puisse distinguer les outils dans un diagramme.
-La marque Apothem elle-même n'utilise que les couleurs ardoise et émeraude de la
-page [palette](/docs/brand/palette) ; elle ne porte aucune couleur
-d'environnement. Les deux restants — `glm` et `kimi-code` — n'ont pas encore de
-couleur de marque définie ; leurs lignes sont ajoutées une fois la couleur de
-marque amont fixée, selon l'étape de propagation décrite sous
-[Mises à jour](#mises-à-jour).
+Chaque token est le nom que vous passez à `--harness`. « White text » est le contraste du texte
+blanc sur la couleur claire ; le niveau AA de WCAG 2.2 demande 4,5 : 1. « Label » est la couleur de
+texte à utiliser : blanc, ou foncé (`#0F172A`), dont le contraste mesuré est d'au moins 4,63 : 1
+partout où il est indiqué.
 
 ```text
-| Token             | Light     | Dark      | Source                                                                                                                                              |
-|-------------------|-----------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `antigravity`     | `#7C3AED` | `#9F67FF` | Google Antigravity deep-purple.                                                                                                                     |
-| `claude-code`     | `#CC785C` | `#E89378` | Anthropic terracotta-orange.                                                                                                                        |
-| `codebuddy`       | `#0052D9` | `#5E8EF7` | Tencent CodeBuddy blue.                                                                                                                             |
-| `codex`           | `#10A37F` | `#19C796` | OpenAI signature teal.                                                                                                                              |
-| `cursor`          | `#6E56CF` | `#9B85E3` | Cursor brand purple.                                                                                                                                |
-| `gemini-cli`      | `#4285F4` | `#6BA4F7` | Google blue.                                                                                                                                        |
-| `github-copilot`  | `#0A3069` | `#5B8FE3` | GitHub Mona deep-blue.                                                                                                                              |
-| `hermes`          | `#71717A` | `#A1A1AA` | Community silver-grey.                                                                                                                              |
-| `kiro`            | `#790ECB` | `#A862DD` | Kiro violet.                                                                                                                                        |
-| `open-claw`       | `#DC2626` | `#F87171` | Community red-orange.                                                                                                                               |
-| `opencode`        | `#F59E0B` | `#FBBF24` | Community amber.                                                                                                                                    |
-| `qwen-code`       | `#FF6A00` | `#FF8C40` | Alibaba Qwen orange.                                                                                                                                |
-| `trae`            | `#FF0066` | `#FF599C` | ByteDance Trae magenta.                                                                                                                             |
-| `windsurf`        | `#0EA5E9` | `#38BDF8` | Windsurf sky-blue.                                                                                                                                  |
-| `zed`             | `#084CCF` | `#5E8BE0` | Zed Industries blue.                                                                                                                                |
+Token           Light    Dark     White text  Label  Source
+--------------  -------  -------  ----------  -----  ------
+antigravity     #7C3AED  #9F67FF  5.70 : 1    white  Google Antigravity deep-purple.
+claude-code     #CC785C  #E89378  3.28 : 1    dark   Anthropic terracotta-orange.
+codebuddy       #0052D9  #5E8EF7  6.54 : 1    white  Tencent CodeBuddy blue.
+codex           #10A37F  #19C796  3.20 : 1    dark   OpenAI signature teal.
+gemini-cli      #4285F4  #6BA4F7  3.56 : 1    dark   Google blue.
+github-copilot  #0A3069  #5B8FE3  12.81 : 1   white  GitHub Mona deep-blue.
+grok-build      #6E56CF  #9B85E3  5.39 : 1    white  Apothem palette purple. TODO(clarify): Apothem has not confirmed a published Grok Build brand color.
+hermes          #71717A  #A1A1AA  4.83 : 1    white  Community silver-grey.
+kiro            #790ECB  #A862DD  7.67 : 1    white  Kiro violet.
+open-claw       #DC2626  #F87171  4.83 : 1    white  Community red-orange.
+opencode        #F59E0B  #FBBF24  2.15 : 1    dark   Community amber.
+qwen-code       #FF6A00  #FF8C40  2.87 : 1    dark   Alibaba Qwen orange.
+trae            #FF0066  #FF599C  3.86 : 1    dark   ByteDance Trae magenta.
+windsurf        #0EA5E9  #38BDF8  2.77 : 1    dark   Windsurf sky-blue.
+zed             #084CCF  #5E8BE0  7.13 : 1    white  Zed Industries blue.
 ```
 
-## Marques commerciales
+La colonne sombre sert aux fonds sombres ; le texte blanc n'y atteint 4,5 : 1 nulle part.
 
-Les noms d'environnements, les noms de produits et les couleurs de marque
-figurant sur cette page et sur l'ensemble du site appartiennent à leurs
-propriétaires et sont des marques de leurs propriétaires respectifs. Apothem ne
-nomme un outil que pour indiquer lequel il configure, et n'utilise la couleur
-d'un outil que pour le distinguer dans un diagramme. Apothem est un projet
-indépendant ; il n'est affilié à aucune de ces entreprises ni à aucun de ces
-projets, n'est ni parrainé ni approuvé par eux, et ne distribue aucun de leurs
-logos.
+Cinq harnais n'ont pas encore de couleur : Cline, DeepSeek Harness, GLM, Kimi Code et
+Muse Code.
 
-## Justification des noms
-
-- **`apothem-hub`** — le centre géométrique qu'évoque le nom (l'apothème d'un polygone régulier pointe vers l'intérieur, vers son centre).
-- **`shared-profile`** — la source amont, distincte de la couleur de tout environnement particulier afin qu'elle se lise comme la flèche d'« entrée » dans chaque diagramme.
-- **Les jetons par environnement** reprennent le slug d'environnement utilisé dans toute la base de code (`harnesses/<slug>/`, la clé du point d'entrée, l'argument `--harness <slug>` de la CLI). Un mot par concept ; la même chaîne partout.
-
-## Utilisation dans Mermaid
+## Exemple Mermaid
 
 ```mermaid
 graph LR
-    P["shared profile"]:::shared-profile --> A["apothem"]:::apothem-hub
+    P["shared profile"]:::shared-profile --> A["Apothem"]:::apothem-hub
     A --> AG["Antigravity"]:::antigravity
     A --> CC["Claude Code"]:::claude-code
     A --> CB["CodeBuddy"]:::codebuddy
     A --> CO["Codex"]:::codex
-    A --> CU["Cursor"]:::cursor
     A --> GE["Gemini CLI"]:::gemini-cli
     A --> GC["GitHub Copilot"]:::github-copilot
+    A --> GB["Grok Build"]:::grok-build
     A --> HE["Hermes"]:::hermes
     A --> KI["Kiro"]:::kiro
     A --> OW["Open-Claw"]:::open-claw
@@ -85,41 +69,35 @@ graph LR
     A --> ZE["Zed"]:::zed
 
     classDef apothem-hub fill:#0F172A,stroke:#0F172A,color:#FFFFFF
-    classDef shared-profile fill:#10B981,stroke:#10B981,color:#FFFFFF
+    classDef shared-profile fill:#10B981,stroke:#10B981,color:#0F172A
     classDef antigravity fill:#7C3AED,stroke:#7C3AED,color:#FFFFFF
-    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#FFFFFF
+    classDef claude-code fill:#CC785C,stroke:#CC785C,color:#0F172A
     classDef codebuddy fill:#0052D9,stroke:#0052D9,color:#FFFFFF
-    classDef codex fill:#10A37F,stroke:#10A37F,color:#FFFFFF
-    classDef cursor fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
-    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#FFFFFF
+    classDef codex fill:#10A37F,stroke:#10A37F,color:#0F172A
+    classDef gemini-cli fill:#4285F4,stroke:#4285F4,color:#0F172A
     classDef github-copilot fill:#0A3069,stroke:#0A3069,color:#FFFFFF
+    classDef grok-build fill:#6E56CF,stroke:#6E56CF,color:#FFFFFF
     classDef hermes fill:#71717A,stroke:#71717A,color:#FFFFFF
     classDef kiro fill:#790ECB,stroke:#790ECB,color:#FFFFFF
     classDef open-claw fill:#DC2626,stroke:#DC2626,color:#FFFFFF
-    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#FFFFFF
-    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#FFFFFF
-    classDef trae fill:#FF0066,stroke:#FF0066,color:#FFFFFF
-    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#FFFFFF
+    classDef opencode fill:#F59E0B,stroke:#F59E0B,color:#0F172A
+    classDef qwen-code fill:#FF6A00,stroke:#FF6A00,color:#0F172A
+    classDef trae fill:#FF0066,stroke:#FF0066,color:#0F172A
+    classDef windsurf fill:#0EA5E9,stroke:#0EA5E9,color:#0F172A
     classDef zed fill:#084CCF,stroke:#084CCF,color:#FFFFFF
 ```
 
-## Accessibilité
+## Marques déposées
 
-Chaque jeton du mode clair de cette page, qu'il appartienne au cœur ou aux environnements, conserve sa couleur de marque sans la déformer ; huit d'entre eux se situent donc sous le contraste WCAG 2.2 AA face à un texte blanc (≥4.5 : 1). Les autres jetons du mode clair l'atteignent. Les huit, avec leur contraste face au blanc :
-
-```text
-shared-profile   2.54 : 1
-claude-code      3.28 : 1
-codex            3.20 : 1
-gemini-cli       3.56 : 1
-opencode         2.15 : 1
-qwen-code        2.87 : 1
-trae             3.86 : 1
-windsurf         2.77 : 1
-```
-
-La colonne du mode sombre est destinée à être utilisée sur des fonds sombres, et aucun de ses jetons n'atteint 4.5 : 1 face à un texte blanc. L'exemple Mermaid ci-dessus définit un texte blanc sur chaque remplissage ; ses libellés sur ces huit remplissages n'atteignent donc pas 4.5 : 1. Un diagramme qui exige un contraste WCAG AA du texte sur la couleur pour l'un de ces huit remplissages DOIT utiliser un texte sombre (`#0F172A`, qui mesure de 4.63 : 1 à 8.31 : 1 sur ceux-ci) au lieu du blanc.
+Les noms de harnais, les noms de produits et les couleurs de marque de cette page et de tout le
+site appartiennent à leurs propriétaires et sont des marques de leurs propriétaires respectifs.
+Apothem ne nomme un outil que pour dire lequel il configure, et n'utilise sa couleur que pour le
+distinguer dans un schéma. Apothem est un projet indépendant ; il n'est affilié à aucune de ces
+entreprises ni à aucun de ces projets, n'est ni parrainé ni approuvé par eux, et ne distribue aucun
+de leurs logos.
 
 ## Mises à jour
 
-La palette n'est mise à jour que lorsqu'un environnement ratifie un changement de marque en amont. Les couleurs des environnements sont définies sur cette page, et non dans `assets/design-tokens.css` ni dans `site/app/global.css`. Les changements de marque d'un environnement se propagent de manière atomique dans cette page et dans chaque master SVG concerné sous `assets/src/`.
+Cette page est le seul endroit où sont définies les couleurs des harnais ; elles ne figurent ni dans
+`assets/design-tokens.css` ni dans `site/app/global.css`. Changez-en une quand le harnais change de
+marque, et mettez à jour dans le même changement les schémas qui l'utilisent.

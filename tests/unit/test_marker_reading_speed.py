@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A command reads a 1 MB managed-block file for its markers in well under a second.
 
 Each install, update, verify, doctor and uninstall reads the file it writes

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Module entry point: ``python -m apothem``.
 
-``python -m apothem`` is the canonical invocation surface — apothem ships
+``python -m apothem`` is the canonical invocation surface — Apothem ships
 no ``[project.scripts]`` console-script shim. The npm shim
 (``npx @ahmed-g-gad/apothem``), the Claude Code plugin, and the one-shot
 installers all run this same module surface; the installers additionally
@@ -28,6 +26,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import traceback
 from pathlib import Path
 
 #: Packages the engine imports from the host interpreter, paired with the pip
@@ -44,6 +43,10 @@ DEPENDENCY_MISSING_CODE = "runtime.dependency_missing"
 _VENDOR_DIR = Path(__file__).resolve().parent / "_vendor"
 
 _EXIT_EXPECTED = 1
+
+#: An error the CLI did not expect. Python would exit 1, which ``harnesses
+#: detect`` uses for a tool that is not found, so the installers could not tell.
+_EXIT_CRASH = 70
 
 #: The CLI JSON contract version (``apothem.cli._json_formatter``), repeated
 #: here because this module must not import the CLI package; a test keeps the
@@ -87,7 +90,11 @@ def _quoted(path: str) -> str:
 
 
 def dependency_error(missing: list[tuple[str, str]]) -> dict[str, object]:
-    """Build the structured error object for missing host prerequisites."""
+    """Build the structured error object for missing host prerequisites.
+
+    Returns:
+        The error object that JSON output carries under ``error``.
+    """
     names = " and ".join(module for module, _ in missing)
     specs = " ".join(f'"{spec}"' for _, spec in missing)
     interpreter = sys.executable or "python3"
@@ -114,7 +121,11 @@ def dependency_error(missing: list[tuple[str, str]]) -> dict[str, object]:
 def report_missing_prerequisites(
     missing: list[tuple[str, str]], argv: list[str]
 ) -> int:
-    """Print the missing-prerequisite error in the requested format; return the exit code."""
+    """Print the missing-prerequisite error in the requested format; return the exit code.
+
+    Returns:
+        The exit code for an expected error.
+    """
     error = dependency_error(missing)
     if _json_requested(argv):
         envelope = {
@@ -142,7 +153,12 @@ def report_missing_prerequisites(
 
 
 def run() -> int:
-    """Run the CLI after the stdlib-only start-up checks; return the exit code."""
+    """Run the CLI after the stdlib-only start-up checks.
+
+    Returns:
+        The missing-prerequisite exit code when a package the CLI needs is absent,
+        otherwise the CLI's own.
+    """
     prepend_vendor_dir()
     missing = missing_prerequisites()
     if missing:
@@ -170,5 +186,18 @@ def run() -> int:
     return int(result) if isinstance(result, int) else 0
 
 
+def run_or_crash() -> int:
+    """Run :func:`run`; print an unexpected error's traceback and return its code.
+
+    Returns:
+        The exit code of :func:`run`, or 70 for an error it did not handle.
+    """
+    try:
+        return run()
+    except Exception:
+        traceback.print_exc()
+        return _EXIT_CRASH
+
+
 if __name__ == "__main__":
-    raise SystemExit(run())
+    raise SystemExit(run_or_crash())

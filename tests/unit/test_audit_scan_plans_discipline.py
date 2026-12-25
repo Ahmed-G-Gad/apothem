@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the plans-discipline scanner.
 
 ``apothem.audit.scan_plans_discipline`` walks narrative artifacts for
@@ -104,6 +102,7 @@ class TestIsDisciplineDoc:
 
     def test_plans_suite_paths_are_exempt(self) -> None:
         assert spd._is_discipline_doc(".plans/suite/spec.md")
+        assert spd._is_discipline_doc(".apothem/plans/suite/spec.md")
 
     def test_ordinary_file_is_not_a_discipline_doc(self) -> None:
         assert spd._is_discipline_doc("commands/plan.md") is False

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # zizmor configuration. zizmor discovers this file at .github/zizmor.yml when
 # the zizmor.yml workflow audits the repository.
 #

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 # license-audit — scans for copyleft or otherwise incompatible dependency
 # licenses (e.g., GPL, AGPL, CDDL) in the resolved dependency tree that would
-# conflict with apothem's MIT distribution. Complements pip-audit (CVE scan)
+# conflict with Apothem's MIT distribution. Complements pip-audit (CVE scan)
 # and the release.yml SBOM by adding a license-posture gate to the supply-chain
 # producer pipeline.
 #
@@ -55,10 +53,10 @@ jobs:
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           # Audit egress: this job checks out the repo, sets up Python, and pip-
-          # installs pip-licenses and the hash-locked apothem runtime closure.
+          # installs pip-licenses and the hash-locked Apothem runtime closure.
           # Audit mode records every egress destination without an allowlist,
           # so the installs resolve without a maintained endpoint list while the
           # run's network activity stays observable.
@@ -78,21 +76,21 @@ jobs:
             scripts/ci/requirements-ci-runtime.txt
             scripts/ci/requirements-ci-pip-licenses.txt
 
-      - name: Install pip-licenses + the locked apothem runtime deps
+      - name: Install pip-licenses + the locked Apothem runtime deps
         run: |
           # Hash-locked pip; see scripts/ci/requirements-ci-pip.txt.
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip.txt
           # pip-licenses and its dependencies, hash-locked in
           # scripts/ci/requirements-ci-pip-licenses.txt.
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip-licenses.txt
-          # Runtime deps only — the license gate covers what apothem ships,
+          # Runtime deps only — the license gate covers what Apothem ships,
           # not dev/docs/test tooling (which is not distributed in the wheel).
-          # The hash-locked closure of [project.dependencies]; the apothem
+          # The hash-locked closure of [project.dependencies]; the Apothem
           # package itself is left out of both pip-licenses runs below.
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-runtime.txt
 
       - name: Emit license inventory (table)
-        # The gate covers apothem's dependencies. apothem's own declared
+        # The gate covers Apothem's dependencies. Apothem's own declared
         # expression (MIT AND PSF-2.0, for the vendored typing_extensions) is
         # checked against REUSE.toml by tests/unit/test_distribution_license_metadata.py,
         # so the package itself is left out of both pip-licenses runs.

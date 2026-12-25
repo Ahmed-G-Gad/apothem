@@ -1,480 +1,262 @@
 ---
 title: "インストール"
-description: "Apothem のインストール概要 —— 8 つのインストールチャネル。それぞれに前提条件、コピーしてすぐ使える 1 つのコマンド、検証ステップがあります: Claude Code プラグイン、npm シム、ワンショットインストーラー、VS Code 系拡張機能、3 つのコマンドラインブートストラップ拡張機能、そして直接エンジン。"
+description: "インストール方法を選び、そのコマンドを実行して結果を確認します: Claude Code プラグイン、npx、インストーラースクリプト、VS Code 拡張機能、3 つのツール拡張機能、またはチェックアウト。"
 machineTranslated: true
-sourceHash: "a8ec36ecf71fdf64"
+sourceHash: "9c99febe326011dd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は 2 分未満でインストールでき、既存のハーネス構成と並行して動作します。
-どの経路も同じ自己完結型エンジンを実行します——ソースツリーはベンダリングした依存関係を同梱しており、システムの Python 3.10 以降でチェックアウトから実行されます（[自己完結型ランタイム](/docs/architecture/self-contained-runtime)を参照）。
+どの方法でも、`PATH` 上に **Python 3.10 以降** が必要です。一部の方法では Node.js や git も必要です（[前提条件](#前提条件の一覧)を参照）。既存の設定は残ります。Apothem は、あなたと共有するファイルにはマージし、ファイルを置き換える前にはバックアップします。どの方法も、安全に繰り返し実行できます。
 
-**すべての経路に共通する 2 つの前提条件:** `PATH` 上のシステム **Python 3.10 以降**と、そのもとでインポート可能な `click` および `rich` パッケージです。
-npm シム（チャネル 2）、VS Code 系拡張機能（チャネル 4）、コマンドラインブートストラップ（チャネル 5–7）は、`npx` を実行するために、さらに **Node.js 18 以降**を必要とします。
-Python 3.10 と Node.js 18 および 20 は上流のサポート終了を過ぎています。引き続きサポートされテストされていますが、より新しいバージョンが推奨されます（[前提条件の一覧](#前提条件の一覧)を参照）。
-以下の各チャネル固有の節では、その正確な前提条件、コピーしてすぐ使える 1 つのコマンド、検証ステップを改めて示します。
+## 方法を選ぶ [#choose-a-channel]
 
-## チャネルを選ぶ
+| # | 方法 | 選ぶ場面 | ほかに必要なもの |
+|---|--------|----------------|------------|
+| 1 | [Claude Code プラグイン](#1-claude-code-プラグイン) | Claude Code だけを使い、そのプラグインマネージャーでインストールしたい | Claude Code |
+| 2 | [npx](#2-npx) | 任意のハーネスを使いたい。更新し続ける必要のあるものは残したくない | Node.js 18 以降 |
+| 3 | [ワンショットインストーラー](#3-ワンショットインストーラー) | 署名を確認したリリースから、`apothem` コマンドを使いたい | `git` と `gpg` |
+| 4 | [VS Code 拡張機能](#4-vs-code-拡張機能) | エディターから Apothem を実行したい | VS Code、Node.js 18 以降 |
+| 5–7 | [他のツール向けの拡張機能](#tool-extensions) | ツール自体の拡張機能やプラグインのマネージャーに Apothem を表示したい | そのツール、Node.js 18 以降 |
+| 8 | [チェックアウトから](#8-チェックアウトから) | ソースを読んだり変更したりしたい、または Node.js がない | `git` |
 
-8 つのインストールチャネルが利用できます。すでに使っている作業方法に合わせて選んでください。
+*ハーネス* とは、Claude Code のような、設定対象のツールです。方法 1 はプラグインマネージャーによるインストールです。その他の方法は `apothem install` を実行し、[対応するハーネス](/docs/harnesses)の完全な設定を書き込みます。以下のコマンドは、1 つのハーネスを例にしています。自分のツールのインストール名に置き換えてください。Apothem がプロジェクト単位で設定するツールには `--project .` を追加します。
 
-| # | チャネル | 提供内容 | 前提条件 |
-|---|---------|----------|---------------|
-| 1 | [Claude Code プラグイン](#1-claude-code-プラグイン) | Claude Code での完全なハーネス | Claude Code · Python 3.10+ |
-| 2 | [npm シム（`npx`）](#2-npm-シムnpx) | 完全なハーネス、任意のツール | Node 18+ · Python 3.10+ |
-| 3 | [ワンショットインストーラー](#3-ワンショットインストーラー) | 完全なハーネス + `apothem` コマンド | Python 3.10+（ネットワークインストールには `git` と `gpg`） |
-| 4 | [VS Code 系拡張機能](#4-vs-code-系拡張機能) | エディターからの完全なハーネス | VS Code · Node 18+ · Python 3.10+ |
-| 5 | [コマンドラインブートストラップ（拡張機能ホスト）](#5-コマンドラインブートストラップ拡張機能ホスト) | エンジンを実行するブートストラップ | そのホストツール · Node 18+ · Python 3.10+ |
-| 6 | [コマンドラインブートストラップ（`qwen-code` ホスト）](#6-コマンドラインブートストラップqwen-code-ホスト) | エンジンを実行するブートストラップ | そのホストツール · Node 18+ · Python 3.10+ |
-| 7 | [コマンドラインブートストラップ（プラグインホスト）](#7-コマンドラインブートストラッププラグインホスト) | エンジンを実行するブートストラップ | そのホストツール · Node 18+ · Python 3.10+ |
-| 8 | [直接エンジン（`python -m apothem`）](#8-直接エンジンpython--m-apothem) | チェックアウトからの完全なハーネス | Python 3.10+（`click`、`rich`） |
-
-<Callout title="完全なハーネスを提供するチャネル">
-  npm シム（2）、ワンショットインストーラー（3）、直接エンジン（8）は、単独で任意のハーネス向けに同期ユニット全体をマテリアライズします。
-  3 つのコマンドライン拡張機能（5–7）は、エンジン（`npx @ahmed-g-gad/apothem install`）へシェルアウトして完全なハーネスをマテリアライズする小さな**ブートストラップ**をインストールします——これらはエントリーポイントであり、それ自体で完全な提供物ではありません。
-  Claude Code プラグイン（1）はエンジンを同梱し、それを直接実行します。
-  VS Code 系拡張機能（4）は独自のエンジンを同梱しません。そのコマンドは、デフォルトでは npm シムを通してエンジンを実行します。
-</Callout>
-
-どの経路も冪等です。再実行は安全で、同じ状態に収束します。
+`apothem install` は、マシンでツールが見つかった場合にのみハーネスを書き込みます。[ツールの検出](/docs/cli-reference/install#tool-detection)を参照してください。コマンド名とスキル名はどの方法でも同じですが、Apothem のコマンドがツール自体のコマンドの名前を使うことはありません。除外されるものは[ハーネスレジストリ](/docs/reference/harness-registry#command-names-on-each-install-path)にまとめています。
 
 ## 1. Claude Code プラグイン
-
-**前提条件:** Claude Code、および `PATH` 上のシステム Python 3.10+。
-
-プラグイン経路は完全に Claude Code の内部で動作します。
-Apothem エンジンを、そのスラッシュコマンド、委任ワーカー、スキル、ルール、フックとともに同梱しており、すべて自己完結型のプラグインツリーから実行できます。
 
 ```text title="Inside Claude Code"
 /plugin marketplace add ahmed-g-gad/apothem
 /plugin install apothem@apothem
 ```
 
-インストール後、Apothem のコマンド一式、同梱の委任ワーカー、スキル、そして 4 つの[出力スタイル](/docs/reference/output-styles)（`/output-style` で、または `/config` から 1 つを選びます）が、すべての Claude Code セッションで利用可能になります。
-プラグインは各コマンドをスキルとして出荷します。これは `SKILL.md` と、それが必要に応じて読み込む詳細を収めた、その隣の `references/` フォルダーからなるため、Claude Code はプラグインの接頭辞を付けてそれを呼び出します: `/apothem:plan-spec`、`/apothem:security-audit` などです。
-2 つの名前は Claude Code 自身が使用しています。`/plan` はプランモードに入り、`/code-review` は同梱のレビューを実行するため、Apothem のコマンドには `/apothem:plan` と `/apothem:code-review` を入力してください。
-プラグインではなく Apothem エンジンが Claude Code へのインストールを行う場合、同じスキルが接頭辞なしで `~/.claude/skills/` に書き込まれ、個人用の `code-review` スキルが同梱の `/code-review` を置き換えます（その `/review` エイリアスは引き続き同梱のものを実行します）。
-`projectify` と `workflow` の 2 つの名前はネイティブスキルでもあります。プラグインとエンジンのインストールが出荷するのはネイティブスキルであり、コマンドから派生させたスキルではありません。
-コマンドがどのように分割されるかは [Claude Code](/docs/harnesses/claude-code#command-skills-and-reference-files) を、コマンドの完全なカタログは[スラッシュコマンド](/docs/reference/commands)を参照してください。
+コマンド、スキル、サブエージェント、フック、[出力スタイル](/docs/reference/output-styles)（`/output-style` か `/config` で選択）が使えるようになります。各コマンドには `/apothem:plan-spec` のようにプラグイン名が付きます。Claude Code には独自の `/plan` と `/goal` があるため、Apothem のものは `/apothem:plan` と `/apothem:goal` と入力してください。
 
-**検証:** Claude Code 内で `/plugin` を実行し、**apothem** がインストール済みとして一覧に表示されることを確認します。エンジン自体の `verify` コマンドは、エンジンのインストールが `~/.claude/` の下に書き込むファイルだけを確認するため、プラグインだけをインストールした場合は失敗を報告します。
+プラグインでは、Claude Code は起動時に Apothem のルールを読み込まず、プラグインは権限も `CLAUDE.md` ブロックも書き込みません。`apothem install` はその両方を書き込みます。[インストール方法ごとに書き込まれるもの](/docs/harnesses/claude-code#what-each-install-path-writes)を参照してください。どちらか一方を使ってください。両方を有効にすると、フックが 2 回実行されることがあります。
 
-## 2. npm シム（`npx`）
+**確認:** `/plugin` を実行し、**apothem** がインストール済みとして表示されることを確認してください。`apothem verify` は `apothem install` が書き込むものだけを確認するため、プラグインだけの場合は失敗します。
 
-**前提条件:** Node.js 18+（`npx` 用）と、`PATH` 上のシステム Python 3.10+。
-シムはインタープリターを見つけ、すべての CLI コマンドを同梱のエンジンへ転送します——システムには何も恒久的に配置されません。
-`python3`、`python`、`py -3` の順に試します。**`APOTHEM_PYTHON`** にインタープリターのパスを設定すると、そのインタープリターが最初に試されます。これは、Python がインストールされているが `PATH` 上にない場合や、複数のバージョンがあり特定のものを使いたい場合に必要な設定です。
-指定したインタープリターも、Python 3.10+ のチェックに合格する必要があります。合格しない場合、シムは `python3`、`python`、`py -3` の順にフォールバックします。
+## 2. npx
 
-シムは `python3`、`python`、`py` を `PATH` のうち完全なパスのエントリー
-だけで探し、現在のフォルダーでは決して探さず、見つけたものを完全なパスで起動
-します。そのため、シムを実行するプロジェクトに同じ名前のプログラムがあっても
-起動されません。`APOTHEM_PYTHON` は完全なパスか、同じ方法で見つかる名前で
-なければなりません。
-
-```bash title="npx"
+```bash title="Install, then check"
 npx @ahmed-g-gad/apothem install --harness claude-code
-```
-
-プロファイルのないマシンでは、この最初の `install` が `~/.config/apothem/profile.yaml` にスタータープロファイルを作成し、その旨を表示します。
-そのアイデンティティフィールドはプレースホルダーです。それらを個人設定し（`npx @ahmed-g-gad/apothem profile edit`）、`install` の代わりに `update` を指定してコマンドを再実行し、適用してください。
-
-リポジトリから直接実行することもできます。
-
-```bash title="npx from the repository"
-npx github:ahmed-g-gad/apothem install --harness claude-code
-```
-
-[CLI リファレンス](/docs/cli-reference)のすべてのコマンドがこの形式で動作します。`apothem` を `npx @ahmed-g-gad/apothem` に置き換えてください。
-これは、OpenCode をはじめ、独立したプラグインや拡張機能のレジストリを公開しない他のすべてのツールのインストール経路でもあります——Apothem はそれらをネイティブな設定ディレクトリへ直接同期します（`npx @ahmed-g-gad/apothem install --harness opencode`）。
-
-**検証:**
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem --version
 npx @ahmed-g-gad/apothem verify --harness claude-code
 ```
 
+プロファイルがない場合、初回のインストールで、仮の名前とメールアドレスを入れたプロファイルが `~/.config/apothem/profile.yaml` に作成されます。`npx @ahmed-g-gad/apothem profile edit` で入力してから、インストールコマンドの `install` を `update` に置き換えてもう一度実行してください。
+
+[CLI リファレンス](/docs/cli-reference)のすべてのコマンドは同じ方法で使えます。`apothem` の代わりに `npx @ahmed-g-gad/apothem` と入力してください。`--version` を付けると、実行中のリリースを確認できます。公開済みのリリースではなく、リポジトリの現在のコードを実行するには、次のようにします。
+
+```bash title="From the repository"
+npx github:ahmed-g-gad/apothem install --harness claude-code
+```
+
+**使う Python。** `python3`、`python`、`py -3` の順に試し、3.10 以降の最初のものを使います。`APOTHEM_PYTHON` に完全なパスか `PATH` 上の名前を設定すると、それを最初に試します。調べるのは `PATH` の完全なパスのエントリーだけで、現在のフォルダーは調べません。
+
 ## 3. ワンショットインストーラー
 
-**前提条件:** `PATH` 上のシステム Python 3.10+（インストーラーは `click` / `rich` の前提条件を追加することを提案します）。ネットワークインストールの場合は、最新リリースを見つけるための `git` と、署名済みのリリースタグを確認するための `gpg` が必要です（Git for Windows には両方が含まれています）。[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) は任意です。cosign があると、インストーラーは署名済みのリリースアーカイブも確認します。
+**メンテナーの署名鍵を一度だけ取り込んでください。** インストーラーはこの鍵でリリースを確認し、キーリングに鍵がない場合は停止します。Windows では、git は Git for Windows に付属する `gpg` のキーリングを読むため、取り込みは Git 付属の `bash` で実行します。
 
-インストーラースクリプトは、最新リリースを解決して確認し（[信頼モデル](#信頼モデル)を参照）、Apothem ソースツリーを `~/.apothem` に配置し、プロファイルが存在しない場合はスタータープロファイルを作成し、最初のハーネスをマテリアライズし、結果を検証します。これらすべてを 1 回の実行で行います。
-スタータープロファイルにはプレースホルダーのアイデンティティフィールドが含まれています。それを編集してから `apothem update --harness <name>` を実行し、あなたの値を適用してください。
-再実行は冪等です。git クローンはフェッチされ、その新しいタグが確認され、そのあとで初めてクローンが解決されたタグへチェックアウトされます。リリースアーカイブによるインストールはその場で更新されます。そしてハーネスは再マテリアライズされます。
-エンジンが部分的な完了（終了コード `2`）で終わった場合、インストーラーは警告行を表示し、それでも検証を行い、`apothem` コマンドを配置してそのバナーを表示したうえで、終了コード `2` で終了します。
-エンジンが部分的な完了で終わるのは、Apothem のマーカー行のためにファイルをそのまま残した場合、または何かを書き込んだあとで停止した場合です（[エンジンがファイルをそのまま残す場合](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is)を参照）。
-検証済みインストールが、デフォルトかつ推奨の経路です。
-
-まず一度、メンテナーの署名鍵をインポートしてください。すべてのネットワークインストールは、cosign の有無にかかわらずリリースタグをこの鍵と照合し、お使いのキーリングに鍵がない場合は停止します。フィンガープリントが `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` と表示されることを確認してください。この値は [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) で公開されています。Windows では、`git verify-tag` は Git for Windows に同梱されている `gpg` のキーリングを読み取るため、インポートは Git 自身の `bash` を通して実行します:
-
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-```bash title="macOS · Linux · WSL2 · BSD — latest signed tag, verified"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+フィンガープリントは `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` でなければなりません。これは [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) が公開している値です。
+
+**インストーラーを実行してください。**
+
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell — latest signed tag, verified"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-同じスクリプトはチェックアウト内の `scripts/installer/` 配下にも同梱されています——`.sh`、`.ps1`、`.bat` 形式の `install`、`uninstall`、`update` です——そのため、クローン後に直接実行できます。
+インストーラーは最新のリリースを探して確認し、Apothem を `~/.apothem` に置き、1 つのハーネスをインストールして検証し、`apothem` コマンドを追加します。
 
-```bash title="From a checkout"
-APOTHEM_HARNESS=claude-code sh scripts/installer/install.sh                                 # POSIX
-$env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/install.ps1   # Windows
+- **ハーネス。** 既定は Claude Code です。ホームフォルダーで設定する別のツールには `APOTHEM_HARNESS` を設定してください。プロジェクト単位で設定するツールは、後で `apothem install --harness NAME --project PATH` を実行してください。ツールがマシンにない場合、インストーラーは警告を出してそのツールをスキップしますが、`apothem` コマンドは追加します。ツールをインストールしてから、`apothem quickstart` を実行してください。
+- **プロファイル。** プロファイルがない場合は、サンプルを `~/.config/apothem/profile.yaml` にコピーします。サンプルには仮の名前、ルールの例、MCP サーバーの例が含まれるため、[自分のものに書き換えてください](/docs/install/quickstart#2-make-the-profile-yours)。
+- **`apothem` コマンド** は `~/.local/bin` に置きます。Windows では `%LOCALAPPDATA%\Microsoft\WindowsApps` です。インストーラーは `PATH` を編集しません。そのフォルダーがそこに含まれていない場合は、終了時のメッセージに、追加するための行と、それまで使う完全なパスを表示します。Apothem が書き込んだものではない `apothem` ファイルがそこにある場合は、[変更せずに残します](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer)。
+- **終了コード `2`** は、完了したが[ファイルを変更せずに残した](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is)か、書き込んだファイルの一部がまだ残った状態で停止したことを示します。
+
+**確認:**
+
+```bash
+apothem verify --harness claude-code
 ```
 
-パイプで渡すワンライナーは、ローカルツリーを決して使いません。`curl ... | sh` と `irm ... | iex` は、実行したフォルダーとその親フォルダーを無視し、リリースを取得して検証します。
-インストーラーがローカルツリーを使うのは、チェックアウト自身の `scripts/installer/install.sh`（または `install.ps1`）をそのパスで任意のフォルダーから実行した場合（たとえば `sh ~/src/apothem/scripts/installer/install.sh`）、または `APOTHEM_SOURCE` がそのツリーを指定している場合だけです。
-インストーラー、アップデーター、アンインストーラー、`apothem` シム、npm ランチャー、フック、コンフォーミティゲートのバリデータープロセスは、カレントフォルダーを Python のモジュール検索パスに含めません。
-自分で入力した `python -m apothem` コマンドはそうではありません。`-m` はカレントフォルダーから先にモジュールを読み込みます。
+ハーネスやリリースを選ぶには、変数を設定します。タグは[リリースページ](https://github.com/ahmed-g-gad/apothem/releases)のものを使ってください。
 
-あなた自身の `PYTHONPATH` にある空のエントリーと相対エントリーは、どのランチャー（インストーラー、アップデーター、アンインストーラー、POSIX と Windows の `apothem` シム、npm ランチャー）からもエンジンへ渡されません。
-残すエントリーは完全なパスでなければなりません。Windows では `C:\lib` のようなドライブパスかネットワークパス、それ以外では `/` で始まるパスです。
-ルート相対の `\lib` やドライブ相対の `C:lib` は除外されます。
-sh スクリプトは、実行する Python にどの形式を読むかを問い合わせ、スクリプトが書き込む `apothem` シムはその形式を保ちます。
-Windows の Python（Git Bash で通常使われるもの）は、エンジンのパスを `;` で連結した Windows 形式で受け取り、あなたの `PYTHONPATH` のうちドライブパスとネットワークパスだけを残します。
-POSIX の Python（Cygwin や MSYS2 自身の `python3` を含む）は、`:` で連結した POSIX パスを受け取り、`/` で始まるエントリーだけを残します。
-インストーラーの `git` コマンドのうちクローンを操作しないものは、カレントフォルダーのリポジトリを読みません。
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=opencode sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_REF=vMAJOR.MINOR.PATCH sh
+```
+
+```powershell title="Windows · PowerShell"
+$env:APOTHEM_HARNESS = 'opencode'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+```
+
+その他の変数は[インストーラーの環境変数](/docs/how-to/installer-environment-variables)にまとめています。
 
 ### インストーラーのフラグ
 
-`install.sh` は以下のフラグを受け付け、`install.ps1` は同じスイッチを
-PowerShell パラメーターとして受け付けます。`install.bat` は最初の四行の
-`install.sh` 形式の書き方を受け付け、それぞれを隣にある `install.ps1` に渡し
-ます。これはチェックアウトか展開済みのリリースアーカイブ用なので、そこに
-`install.ps1` がなければ停止し、PowerShell を完全なパスで起動します。パイプで
-実行するワンライナーでは PowerShell パラメーターを渡せないため、使うには先に
-`install.ps1` をダウンロードします。
+フラグを渡す場合や、実行前にスクリプトを読みたい場合は、次の形式を使います。
 
-```bash title="Pass a flag (POSIX)"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
+
+curl -fsSL -o install.sh https://apothem.ahmedgad.com/install.sh    # download and read it, then:
+sh install.sh
 ```
 
-```powershell title="Pass a flag (Windows PowerShell 5.1 or later)"
-irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1
+```powershell title="Windows · PowerShell 5.1 or later"
+irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1   # download and read it, then:
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 ```
 
 | `install.sh` | `install.ps1` | 効果 |
 |---|---|---|
-| `--clean`, `--fresh` | `-Clean`, `-Fresh` | インストールの前に、どのハーネスをインストールする場合でも、[`apothem install`](/docs/cli-reference/install#blast-radius-preview) が挙げるホームディレクトリ内の 4 つのフォルダー（`~/.claude` と `~/.agents` を含む）をバックアップして削除し、その後新しくインストールします。インストーラーはこれを `apothem install --clean` としてエンジンに渡します。エンジンは削除のたびに確認し、バックアップを `~/.apothem/backups` に残し、プロファイルを書き戻します。 |
-| `--dry-run` | `-DryRun` | 一時フォルダーでリリースを取得して確認し、インストールで何が変わるかを、何も変えずに表示します（[信頼モデル](#信頼モデル)を参照）。 |
-| `--yes` | `-Yes` | `--clean` による各削除の前に確認しません。また、[信頼モデル](#信頼モデル)が `--yes` を必要とするとしている、`APOTHEM_HOME` にあるものの置き換えも許可します。また、`APOTHEM_AUTO_INSTALL_DEPS=1` と同じく、不足している Python の前提パッケージ（`click`、`rich`）を確認せずに pip でインストールします。 |
-| `--allow-downgrade` | `-AllowDowngrade` | `APOTHEM_HOME` にあるものより古いリリースをインストールします（指定しない場合は拒否されます）。`APOTHEM_ALLOW_DOWNGRADE=1` も同じ効果です。[古いリリースへの移行](/docs/how-to/installer-environment-variables#moving-to-an-older-release) を参照。 |
-| `-h`, `--help` | なし | フラグと信頼モデルを表示して終了します。 |
+| `--dry-run` | `-DryRun` | 一時フォルダーにリリースを取得して確認し、何が変わるかを表示します。何も変更しません。 |
+| `--yes` | `-Yes` | 何も尋ねません。足りない `click` と `rich` を pip でインストールし、`--clean` の確認を省き、インストーラーが `~/.apothem` で見つけたものを[置き換えるか退避させる](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home)ことを許可します。 |
+| `--clean`, `--fresh` | `-Clean`, `-Fresh` | `~/.apothem/backups` にバックアップしてから、[どのハーネスをインストールする場合でも](/docs/cli-reference/install#blast-radius-preview)、**下記の 4 つのフォルダーを削除し**、改めてインストールします。削除の前に毎回確認し、プロファイルは元に戻します。 |
+| `--allow-downgrade` | `-AllowDowngrade` | [現在より古いリリース](/docs/how-to/installer-environment-variables#moving-to-an-older-release)をインストールします。指定しないと拒否します。 |
+| `-h`, `--help` | なし | フラグと信頼モデルを表示します。 |
+
+```text title="Folders that --clean removes"
+~/.claude
+~/.codex
+~/.agents
+~/.config/apothem
+```
+
+チェックアウトの `scripts/installer/` には同じスクリプトがあります。`install`、`update`、`uninstall` がそれぞれ `.sh`、`.ps1`、`.bat` で用意されています（3 つ目の形式はフラグの `.sh` 表記を受け付け、隣に対応する `.ps1` がある場合にのみ動作します）。チェックアウトのスクリプトをパスで実行すると、ダウンロードやリリースの確認なしに、そのチェックアウトからインストールします。`APOTHEM_SOURCE=<folder>` も同じです。パイプで実行するワンライナーは、現在のフォルダー内であっても、チェックアウトを使うことはありません。
+
+```bash title="From a checkout"
+sh scripts/installer/install.sh                          # POSIX
+pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
+```
 
 ### 信頼モデル
 
-`APOTHEM_REF` が設定されていない場合、インストーラーは最も高い `vMAJOR.MINOR.PATCH` リリースを解決し、<em>そのリリース</em>をインストールします——動き続ける `main` ブランチを決してインストールしません。
-いずれかの設定がマテリアライズされる前にリリースを確認し、その確認の内容は `cosign` が `PATH` 上にあるかどうかで変わります:
+インストーラーは、`vMAJOR.MINOR.PATCH` の最も新しいリリースを選び、内容が変わり続ける `main` ブランチは決して選びません。設定を書き込んだり `~/.apothem` を変更したりする前にリリースを確認し、確認したコミットそのものをインストールします。確認方法は `APOTHEM_VERIFY` で選びます。
 
-- <strong>cosign がある場合</strong>、2 つの確認の両方に合格する必要があります。
-  まず、リリースタグが、次の項目と同じ方法で確認されるメンテナー鍵による有効な署名を持ち、その署名済みタグがそのリリースの名前を持つタグでなければなりません。別のリリース用の署名済みタグをこの名前に付け替えたものは拒否されます。
-  次に、インストーラーはリリースのプラットフォームアーカイブ、その `SHA256SUMS` ファイル、`SHA256SUMS.cosign.bundle` をダウンロードします。
-  cosign は、Apothem のリリースワークフローがまさにそのタグについて `SHA256SUMS` に署名したこと、そして `--certificate-github-workflow-sha` チェックによって、検証した証明書が署名済みタグの指すコミット上の実行に発行されたものであることを確認しなければなりません。
-  インストーラー自身は証明書を読みません。
-  そのうえで、アーカイブの SHA-256 が記載されたダイジェストと一致しなければなりません。
-  ワークフローはプッシュされたあらゆるタグに対して実行されるため、その署名だけでは不十分です。タグの署名が、メンテナーがそのコミットをリリースしたことを示します。
-- <strong>cosign がない場合</strong>、または `APOTHEM_HOME` にすでに git クローンがある場合、インストーラーはリポジトリをクローンまたは更新し、`git verify-tag` でタグだけを確認します。
-  署名は有効で、<em>かつ</em> [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) で公開されているメンテナー鍵によるものでなければならず、署名済みタグはそのリリースの名前を持つタグでなければなりません。
-  ほかの鍵で署名されたタグは、お使いのキーリングがその鍵を信頼していても拒否されます。
-  署名済みの git タグはコミットを SHA-1 ID で指定します。cosign がある場合、インストーラーはアーカイブの SHA-256 も確認します。
-  既存のクローンはフェッチされ、その新しいタグはクローンがチェックアウトされる<em>前に</em>確認されます。
-  確認に失敗するとクローンは元のまま残り、追跡対象のファイルに変更があるクローンでは、変更を失う代わりに、それらをコミットまたはスタッシュするよう求めるメッセージとともに更新が停止します。
-  `main` のようなリリース以外の ref では、既存のクローンは origin にあるそのブランチのコピーに追従します。
-
-インストーラーは、git をリダイレクトする git の環境変数（`GIT_DIR`、`GIT_WORK_TREE` など）、git に別の設定ファイルを指し示す環境変数（`GIT_CONFIG`、`GIT_CONFIG_GLOBAL`、`GIT_CONFIG_SYSTEM`）、または別のツリーから属性を読ませる環境変数（`GIT_ATTR_SOURCE`。あなた自身の設定にある `attr.tree` は、クローン上で実行されるすべての git コマンドで空にされます）を無視し、`APOTHEM_REPO` が `-` で始まる場合は停止します。
-`GIT_CONFIG_NOSYSTEM` はあなたが設定したとおりに残ります。これは git にシステム設定を読ませないようにするだけです。
-git は引き続き、あなた自身のグローバル設定と、`GIT_CONFIG_NOSYSTEM` を設定していなければシステム設定を、いつもの場所から読みます。また、`git`、`gpg`、`cosign` はあなたの `PATH` で見つかるプログラムであり、インストーラーは見つかったとおりにそれらを信頼します。
-実行全体を通して、インストーラーは `GIT_NO_REPLACE_OBJECTS=1`（git が replace ref を通じてオブジェクトを差し替えないようにする）、`GIT_NO_LAZY_FETCH=1`（git が欠けているオブジェクトを自らリモートから取得しないようにする）、`GIT_ALLOW_PROTOCOL`（file、git、http、https、ssh のトランスポートに設定し、環境内の値でこの一覧を広げられないようにする）、`GIT_ATTR_NOSYSTEM=1` を設定します。クローン上で実行されるすべての git コマンドで `core.attributesFile` が空にされるため、git はクローン外の属性ファイルを一切読まず、あなたの属性ファイルで定義されたマクロがそこでフィルターを指定することはできません。
-PowerShell スクリプトは、実行の終了時に 4 つすべてを元に戻します。
-インストーラーはリリースタグを一度だけ読み、それが指すコミットを記録し、タグを検証し、そのコミットを ID でチェックアウトし、`HEAD` がそのコミットであることを要求します。そのため、確認後にタグが動かされても何も変わりません。
-Windows PowerShell 5.1 と 7 では、https ではないアドレスへリダイレクトするダウンロードは、POSIX インストーラーの `curl` と同様に拒否されます。
-
-`APOTHEM_HOME` は、あなただけが書き込めるフォルダーでなければなりません。そこに書き込める人は誰でも、`apothem` コマンドが実行するコードを変更できるためです。
-Windows では、`C:\apothem` のようにドライブのルートに作成したフォルダーは、Windows の既定のアクセス許可のもとで、そのコンピューターにサインインするすべてのユーザーが変更できます。
-既定の `~/.apothem` は、あなた自身のユーザーフォルダー内にあります。
-取得を伴うインストール、更新、ドライランは、そうでない場合、またはそのフォルダーかそれを含むフォルダーが他人の所有である場合に、停止せずに警告し、そのフォルダー、書き込みできる人または所有者、そして修正方法を示します。ローカルチェックアウトからのインストールと、`APOTHEM_SOURCE` を設定した更新では、この確認は省略されます。
-Windows では警告は `install.ps1` と `update.ps1` から出ます。`install.sh` と `update.sh` は Git Bash、MSYS2、Cygwin のもとでは確認を行いません（[トラブルシューティング](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)を参照）。
-
-確認に失敗すると、いずれかの設定が書き込まれる前、かつインストーラーが `APOTHEM_HOME` を置き換える前にインストールは中止されます。
-メンテナーの公開鍵がまだローカルのキーリングにない署名済みタグの場合は、代わりに鍵のインポートの案内を表示して中止します。上に示したとおりに鍵をインポートし、そのフィンガープリントを [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) に公開されている値と照合してから、再実行してください。
-
-cosign がある状態での再実行は、以前のリリースアーカイブによるインストールを更新します。
-新しいソースはまず `~/.apothem` の隣のフォルダーで確認されて展開され、そのあとで入れ替えられます。
-`~/.apothem` 内にあってソースツリーの一部ではないものはすべて、新しいインストールへ引き継がれます。エンジンのロールバック用バックアップ（`backups/`）、インストール台帳（`state/`）、プラン、メモリ、その他のデータです。
-いずれかのステップが失敗した場合、または Ctrl+C や終了シグナルで実行を止めた場合、以前のインストールは変更されずに元に戻されます。それさえ失敗した場合は、メッセージが以前のファイルの場所を示します。
-入れ替え中の強制終了や電源断は捕捉できません。それによって `~/.apothem` の隣にフォルダーが残ることがあり、次回の取得を伴うインストールがそれらを報告します（下記を参照）。
-インストーラーが `~/.apothem` を置き換えるときには、次の規則が適用されます:
-
-- git クローンは、`--yes` なしではリリースアーカイブに置き換えられません。
-  クローンが追跡していないファイルは新しいインストールへ移動し、クローン自体のツリー（その履歴とソース）は新しいフォルダー `~/.apothem.before-apothem-<time>` に、元の名前（`.apothem`）のまま移動します。インストーラーはその場所を示すので、不要になったら削除してください。
-  `--yes` を指定しても、失われることになるローカルの作業をクローンが保持している間は、インストーラーは拒否します。変更、スタッシュ、未プッシュのコミット、またはソースツリー内の追跡されていないファイルです。
-  その作業をコミットしてプッシュするか、別の場所へ移動してから、再実行してください。
-  この確認は `--dry-run` でも実行されます。
-  `.git` ファイル（リンクされたワークツリー）はクローンとみなされ、`.git` フォルダーも同様です。
-- Apothem 以外のものの git クローンは、Apothem のインストールを含まない任意のフォルダーと同様に扱われ（下記を参照）、クローンとして更新されたり置き換えられたりすることはありません。
-- 既存のクローンがその場で更新されるのは、git がその中のすべての変更を把握でき、かつクローン自身の設定の中に更新中にコードを実行するものが何もない場合だけです。
-  フェッチの前に、インストーラーは次の場合に停止します。ファイルに assume-unchanged または skip-worktree の印が付いている場合、git が `APOTHEM_HOME` にワークツリーを見つけられない場合（クローンの設定で `core.bare` が `true` になっている場合など）、クローンがサブモジュールを保持している場合（インデックスに記録されているか、`.git/modules` に保持されている）、`.git/info/attributes` がフィルターまたは diff ドライバー（`filter=` または `diff=`）を指定している場合、それまたは設定ファイルが通常のファイルではない場合、クローンが別のリポジトリからオブジェクトを借用している場合（`objects/info/alternates`）です。
-  また、クローン自身の `.git/config` または `.git/config.worktree` にある設定のうち、`git clone` と `git init` が完全なクローンのためにそこへ書き込むもの、ブランチの設定（ブランチの `remote` と `pushremote` は `origin` でなければなりません）、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase`、`pull.ff` 以外のものがあれば停止します。そのため、`--filter` で作成した部分クローンも停止します。それらは[トラブルシューティング](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)に一覧があります。
-  メッセージは、その設定と、それが含まれるファイルを示します。
-  設定、属性、オブジェクトの確認は、クローンのインデックスやオブジェクトを読むいずれかの git コマンドの前に実行され、さらにサブモジュールの確認とともに、`--yes` がクローンを置き換えようとするときにも実行されます。
-  ワークツリーの `.gitattributes` ファイルを適用する git コマンドの前に、インストーラーは次のものがあれば停止します。git が追跡していないもの、コミット済みのコピーと異なるもの、コミット済みのコピーを git が読めないかそれがフィルターまたは diff ドライバーを指定しているもの（ワークツリー内のコピーも読まれます）、そして git が追跡していないクローン内の git リポジトリです。後者の `.gitattributes` ファイルも git は読むためです。
-  リリースが一切書き込まない `backups` などのエンジン自身のデータフォルダーは、これらの確認では読まれません。
-  フェッチの前に、`src` 配下（大文字・小文字の表記を問わない）にある git が追跡していないファイルでも停止します。エンジンがそれらを読み込む可能性があるためです。
-  チェックアウトの後、エンジンがクローンから実行される前に、`src` 配下の Python キャッシュフォルダー（`__pycache__`）を削除します。
-  クローンの git フックは更新中に決して実行されず、クローン上のすべての git コマンドは、ページャーなし、自動メンテナンスなし、ファイルシステムモニターをオフにし、file、git、http、https、ssh のトランスポートのみを許可し（そのため、クローンの設定にあるアドレスによって git に `ext::` のようなヘルパープログラムを実行させることはできません）、サブモジュールの再帰なしで実行されます。`git diff` と `git status` はサブモジュールを省略します。
-  別のユーザーが所有するクローンは、説明とともに実行を停止させます（トラブルシューティングを参照）。
-- エンジン自身のデータ（`backups`、`state`、`plans`、`memory`、`contexts`、`learning`、`providers`）だけを含むフォルダーは `--yes` なしで更新され、そのデータは保持されます。
-- Apothem のインストールを含まないフォルダーは、`--yes` なしでは変更されません。
-  `--yes` を指定すると、インストーラーはフォルダー全体をそのまま新しいフォルダー `~/.apothem.before-apothem-<time>` に移動し（内部では元の名前を保ちます）、その場所を示してから、新規にインストールします。
-- `APOTHEM_HOME` にあるシンボリックリンク（Windows ではシンボリックリンクまたはジャンクション）は拒否されます。それを置き換えると、リンク先のフォルダーではなくリンクそのものが置き換えられるためです。
-  `APOTHEM_HOME` をそのフォルダーに向けてから再実行してください。
-  例外は既存の git クローンで、これはその場で更新されます。
-- Linux と macOS では、引き継ぐファイルやフォルダーの名前にスペースやその他の特殊文字が含まれていると、インストールが停止します。
-  先にそれを `APOTHEM_HOME` の外へ移動してください。
-
-<strong>一度に 1 つの実行、そして停止された実行。</strong>
-インストール、更新、アンインストールの各スクリプトは、実行ごとに `APOTHEM_HOME` の隣（既定では `~/.apothem.lock`）にロックを実行全体にわたって取得し、実行が成功、失敗、Ctrl+C、または終了シグナルで終わるとそれを解放します。
-`apothem` コマンド自体はロックを取得しません。
-2 つ目の実行は "Another Apothem install, update or uninstall is running" と表示して停止します。
-POSIX では、ロックは実行のプロセス ID を保持するフォルダーです。
-強制終了された実行が残したロックは、削除方法とともに報告され、決して引き継がれません。また、別の環境（たとえば同じマシン上の WSL と Git Bash）で作成されたロックは、そのプロセスをそこから確認できないロックとして報告されます。
-Windows PowerShell では、ロックはプロセスの終了時に Windows が閉じて削除するファイルです。
-`APOTHEM_HOME` がリンクの場合、すべてのスクリプトはリンク先のフォルダーの隣でロックを取得します。
-ドライランもロックを取得します。ただし、`APOTHEM_HOME` を含むフォルダーがまだ存在しない場合は除きます。
-そのため、その場での更新、アンインストール、ドライランを含むすべての実行には、`APOTHEM_HOME` を含むフォルダーへの書き込みアクセスが必要です。それがない場合、実行は何かを変更する前に停止します。
-
-入れ替え中の強制終了や電源断によって、以前のインストールや `APOTHEM_HOME` のその他のエントリーが、その隣の `.apothem-old.<name>.*`、`.apothem-extract.<name>.*`、`.apothem-clone.<name>.*`（`<name>` は `APOTHEM_HOME` の最後の部分）、または `APOTHEM_HOME.before-apothem-<time>` フォルダーに残ることがあります。
-その `APOTHEM_HOME` に対する次回の取得を伴うインストールは、ドライランも含めて、何かを変更する前に停止し、各フォルダーとそこへ移動されたエントリーを示し、それらを元に戻す方法を案内します。
-以前のインストーラーが作成したフォルダーは、どのホームに属するかを示さないため、その行はエンジンのデータしか示さないことがあります。中を確認してください。
-インストーラーは何も削除しません。
-[トラブルシューティング](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home)を参照してください。
-
-`--dry-run`（Windows では `-DryRun`）は、一時フォルダーでリリースを取得して確認し、`~/.apothem` を変更せずに残します。
-実際の実行と同じ確認を行いますが、既存のクローンについては 1 つ例外があります。クローン自身の設定は上記のとおり確認しますが、クローンへのフェッチは行わないため、追跡対象のファイルへの変更は確認しません。実際の更新はフェッチの後にそれを確認します。
-特定のリリースに固定するには、`APOTHEM_REF` を使います:
-
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/install.sh)"
-```
-
-`vMAJOR.MINOR.PATCH` を[リリースページ](https://github.com/ahmed-g-gad/apothem/releases)のタグに置き換えてください。
-最も古いリリースタグは、それ自体の署名を持たない軽量タグであるため、そのコミットが署名されていても、タグのチェックはそのタグで中止します。それ以降のすべてのリリースタグは注釈付きで署名されています。
-[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) のリリース署名のセクションに、各タグとその検証方法が記載されています。
-
-明示的なオーバーライドは、既定の動作を緩めます。`APOTHEM_ALLOW_UNVERIFIED=1` は、クローン経路でのタグ確認の失敗を警告に格下げして続行します。エアギャップ環境またはローカル環境での利用、あるいはタグ署名より前のリリースをインストールする場合を想定しています。
-これは cosign 経路を決して緩めないため、cosign があるホストではこれと一緒に `APOTHEM_VERIFY=signature` を設定してください。
-また、署名済みタグがそのリリースの名前を持つタグであるという確認も決して緩めません。このオーバーライドは署名のないタグや別の鍵で署名されたタグを通してしまうため、この確認が保護するのはメンテナー鍵の署名を持つタグだけです。
-`APOTHEM_REF=main` は、`APOTHEM_ALLOW_UNVERIFIED=1` と組み合わせた場合にのみ、検証なしで移動するブランチをチェックアウトします。
-`APOTHEM_REF=main` だけを指定すると、インストーラーは `main` をステージングフォルダーに（`APOTHEM_HOME` が既存のクローンである場合はそのクローンに）取得したうえで、ブランチは署名付きリリースタグではないため、何かをチェックアウトしたり、`APOTHEM_HOME` を置き換えたり、いずれかの設定をマテリアライズしたりする前に中止します。
-`APOTHEM_SOURCE` によるローカルチェックアウトは何も取得せず、検証もスキップします。
-
-確認方法を自分で選ぶには `APOTHEM_VERIFY` を設定します。既定値は `auto` です:
-
-| 値 | インストーラーが確認する内容 |
+| 値 | 成功が必要な確認 |
 | --- | --- |
-| `auto`（既定） | `cosign` が `PATH` 上にあり、`APOTHEM_HOME` が git クローンでない場合は `release`、それ以外の場合は `signature` |
-| `release` | メンテナー鍵によるリリースタグの署名と、署名済みタグがそのリリースの名前を持つタグであること、次にリリースワークフローがタグのコミット上の実行で `SHA256SUMS` に署名したことの cosign による確認、最後にアーカイブの SHA-256。cosign または `gpg` がない場合は停止します |
-| `signature` | リリースタグの GPG 署名（メンテナー鍵によるものでなければなりません）と、署名済みタグがそのリリースの名前を持つタグであること |
-| `checksum` | `SHA256SUMS` に対するアーカイブの SHA-256 のみ。`APOTHEM_ALLOW_UNVERIFIED=1` が必要で、ダウンロードの前に警告します。チェックサムモードはリリースを検証しません。SHA256SUMS はアーカイブと同じリリースから取得されるため、一致してもダウンロードが破損していないことを示すだけです。リリースのファイルを変更できる人は、両方を変更できます。cosign も `gpg` もないホストで、それを受け入れる場合にのみ使用してください |
+| `signature` | リリースタグが [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) のメンテナー鍵で署名され、そのリリース用に署名されたタグであること。別の鍵で署名されたタグは、キーリングが信頼している鍵でも拒否します。 |
+| `release` | `signature` の確認に加えて、[cosign](https://docs.sigstore.dev/cosign/system_config/installation/) が、Apothem のリリースワークフローがタグの付いたコミットでの実行で `SHA256SUMS` に署名したことを確認し、アーカイブの SHA-256 が一致すること。`gpg` と `cosign` が必要です。 |
+| `auto`（既定） | `cosign` が `PATH` にあり、`~/.apothem` が git クローンでない場合は `release`、それ以外は `signature`。 |
+| `checksum` | アーカイブが、隣に公開された `SHA256SUMS` と一致することだけ。**これはリリースを検証しません。** リリースのファイルを変更できる人は、両方を変更できます。`gpg` も `cosign` もないマシン向けで、`APOTHEM_ALLOW_UNVERIFIED=1` が必要です。 |
 
-インストーラーと更新スクリプトは、指定しない限り、`APOTHEM_HOME` を、そこにあるものより古いリリースに移しません。[古いリリースへの移行](/docs/how-to/installer-environment-variables#moving-to-an-older-release) を参照してください。
+`APOTHEM_ALLOW_UNVERIFIED=1` は、タグ署名の失敗を警告にします。`APOTHEM_REF=main` と、独自の署名がない最も古いリリースタグには、この設定が必要です。`release` モードは決して緩めないため、cosign がある場合は `APOTHEM_VERIFY=signature` も追加してください。また、メンテナーが別のリリース用に署名したタグは、決して受け付けません。
 
-すべてのアーカイブモードは、ダイジェストの不一致があれば何かを展開する前に中止します。
-初期のリリースではバンドルの名前が `SHA256SUMS.sig` であり、`SHA256SUMS.cosign.bundle` がない場合、インストーラーはその名前を読みます。
+インストーラーは、`PATH` 上の `git`、`gpg`、`cosign` と、あなたの git 設定を信頼します。git の向き先を変える環境変数や、別の設定ファイルを指す環境変数（`GIT_CONFIG`、`GIT_CONFIG_GLOBAL`、`GIT_CONFIG_SYSTEM`）は無視し、https 以外へリダイレクトするダウンロードは拒否します。
 
-その後、エンジンは配置されたツリーから直接実行されます。
-`click` と `rich` を除くすべてのサードパーティ依存関係はソースツリー内にベンダリングされており、エントリーポイントがそのベンダーディレクトリを自ら `sys.path` に追加します。
-インストーラーは、書き込んだ `apothem` シムの完全なパスを表示します。
-シムを書き込まなかった場合は、カレントフォルダーを `sys.path` から外した状態でエンジンを起動するコマンドを表示します。そのコマンドをバナーからコピーしてください。
+**`~/.apothem` 内のあなたのファイル。** 新しいリリースはそこにある古いリリースを置き換え、バックアップ、インストール記録、プラン、メモリーは残します。手順が失敗すると、古いリリースを元に戻します。あなた自身の変更があるクローンのように、置き換えてはならないものがフォルダーにある場合、インストーラーは何も変更せずに停止します。各ケースと `--yes` が必要な場合は、[フォルダーがどうなるか](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home)にまとめています。
 
-両方のスクリプトは同じ設定用環境変数（`APOTHEM_HOME`、`APOTHEM_REPO`、`APOTHEM_REF`、`APOTHEM_ALLOW_UNVERIFIED`、`APOTHEM_ALLOW_DOWNGRADE`、`APOTHEM_VERIFY`、`APOTHEM_RELEASE_BASE`、`APOTHEM_SOURCE`、`APOTHEM_HARNESS`、`APOTHEM_PROFILE`、`APOTHEM_SKIP_VERIFY`、`APOTHEM_AUTO_INSTALL_DEPS`、`APOTHEM_BIN_DIR`）を読み取ります。
-完全な表は[インストーラーの環境変数](/docs/how-to/installer-environment-variables)を、`python -m` の呼び出しモデルの仕組みは[自己完結型ランタイム](/docs/architecture/self-contained-runtime)を参照してください。
+このフォルダーは、あなただけが書き込める状態にしてください。そこに書き込める人は、`apothem` が実行するコードを変更できます（[理由と、警告の直し方](/docs/how-to/installer-environment-variables#keep-apothem_home-private)）。インストール、更新、アンインストールのスクリプトは、一度に 1 つしか実行できません。[ロック](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock)を参照してください。
 
-**`apothem` コマンド。** インストールが成功すると、インストーラーは同梱のエンジンへ転送する `apothem` シムを書き込みます——POSIX では `$HOME/.local/bin` に、Windows では `%LOCALAPPDATA%\Microsoft\WindowsApps`（デフォルトの Windows `PATH` にすでに含まれているユーザーディレクトリ）に書き込みます。
-インストーラーがあなたの `PATH` を編集することは決してありません。
-そのディレクトリが `PATH` 上に入れば、手動の `PYTHONPATH` なしで `apothem <command>` を直接実行できます。
+## 4. VS Code 拡張機能
 
-**検証:**
+1 つの拡張機能で、VS Code 系のエディターに対応します。Extensions ビューか [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode) から **Apothem for VS Code** をインストールするか、次を実行してください。
 
-```bash title="Verify"
-apothem verify --harness claude-code
-
-# or, before the shim is on PATH, by the shim's full path:
-~/.local/bin/apothem verify --harness claude-code
+```bash
+code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-## 4. VS Code 系拡張機能
+ファイルからインストールする場合は、最新の [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) から署名済みの `apothem.vsix` をダウンロードして `code --install-extension apothem.vsix` を実行するか、エディターの *Install from VSIX…* コマンドを使います。古い拡張機能 `ahmed-g-gad.apothem` がある場合は、2 つが同じコマンドを登録しないようにアンインストールしてください。
 
-**前提条件:** VS Code、Node.js 18+、および `PATH` 上のシステム Python 3.10+。
+次に、コマンドパレットを開いて **Apothem: Install in this workspace** を実行します。**Verify**、**Update**、**Uninstall**、**Doctor** もあります。Doctor 以外は、対象のハーネスを尋ねます。最初の候補は使っているエディター自体のハーネスです。拡張機能は、信頼したワークスペースでのみ動作し、同梱されたときの Apothem リリースを npx 経由で呼び出します。`apothem.runner` ユーザー設定でこのコマンドを変更できます（たとえば、チェックアウトを実行する場合）。ワークスペース側からは変更できません。
 
-**Apothem for VS Code** 拡張機能は [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode) に `ahmed-g-gad.apothem-vscode` として公開されています。拡張機能ビューから、または `code --install-extension ahmed-g-gad.apothem-vscode` でインストールできます。
-`apothem.vsix` パッケージからもインストールできます: `code --install-extension apothem.vsix`、またはエディターの *Install from VSIX…* コマンドを使います。
-リリースワークフローがパッケージに署名し、各 GitHub Release に添付します。
-ワークフローが拡張機能をパッケージ化するようになる前に公開されたリリースには、`.vsix` は含まれていません。最新のリリースにそれがない場合は、`tools/vsce/` にロックされた vsce リリース（その vsce リリースには Node.js 22 以降が必要です）を使って、チェックアウトからパッケージをビルドしてください。
-`npm ci --prefix tools/vsce --ignore-scripts` を実行し、続いて
-`cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix` を実行します。
-以前の `apothem.vsix` からインストールしたコピーは、識別子 `ahmed-g-gad.apothem` を持ちます。両方のコピーが同じコマンドを登録しないように、`code --uninstall-extension ahmed-g-gad.apothem` で削除してください。
-1 つの拡張機能で、VS Code 系のエディターをカバーします。
-そのパレットコマンド（`Apothem: Install in this workspace`、`Verify`、`Update`、`Uninstall`、`Doctor`）は、設定されたランナーを通して同じエンジンを実行します（デフォルトは `npx @ahmed-g-gad/apothem@<extension version>` で、拡張機能は自身とともに出荷されたバージョンのエンジンを実行します。ソースから実行するには、ユーザー設定 `apothem.runner` をローカルチェックアウトに向けます）。
-Install、Verify、Update、Uninstall はどのハーネスを対象にするかを尋ね、エディター自身のハーネスを最初に提示します。`all` は選択肢の 1 つであり、決してデフォルトにはなりません。
-`apothem.runner` 設定はマシンスコープであるため、ワークスペースから変更することはできません。また、拡張機能は信頼されたワークスペースでのみ動作します。
+**確認:** **Apothem: Verify** を実行するか、ワークスペースフォルダーのターミナルで、使っているエディターの行を実行してください。
 
-**検証:** エディターのコマンドパレットから **Apothem: Verify** コマンドを実行するか、ワークスペースフォルダーのターミナルから次を実行します。ほかのエディターでは、`--harness` の後ろにそのエディターのハーネス名（そのアダプターのページに記載）を指定します。
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
+```bash
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .  # VS Code
+npx @ahmed-g-gad/apothem verify --harness grok-build --project .      # Grok Build
+npx @ahmed-g-gad/apothem verify --harness windsurf --project .        # Windsurf
 ```
 
-## 5. コマンドラインブートストラップ（拡張機能ホスト）
+## 5–7. 他のツール向けの拡張機能 [#tool-extensions]
 
-**前提条件:** そのホストのコマンドラインツール、Node.js 18+、および `PATH` 上のシステム Python 3.10+。
+これらは、Apothem を呼び出す小さな入口（コンテキストファイル、コマンド、スキル）をツールに追加します。完全な設定は `apothem install` の行が書き込むため、両方を実行してください。
 
-> **レガシー:** このホストツールは Apothem から修正を受け取りますが、新機能は追加されません。ベンダーは 2026-06-18 に無料アカウントと個人向けサブスクリプションを後継ツールへ移行しました。Apothem を初めて使う場合は、代わりに [Antigravity アダプター](/docs/harnesses/antigravity) をインストールしてください。旧ツールを引き続き使えるアカウントは [このアダプターのページ](/docs/harnesses/gemini-cli) に記載されています。
-
-Apothem をリポジトリから直接、拡張機能としてインストールします——コマンドには正確なホストとハーネスのスラッグが含まれています。
-
-```bash title="Install the extension"
+```bash title="5. Gemini CLI"
 gemini extensions install https://github.com/ahmed-g-gad/apothem
-```
-
-この拡張機能は**ブートストラップ**であり、それ単独では完全なインストールではありません。Apothem のコンテキストファイルを読み込み、エンジン（`npx @ahmed-g-gad/apothem`）へシェルアウトする `/apothem` コマンドを追加します。
-それを通してインストールを実行し、完全なハーネスをマテリアライズしてください。
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness gemini-cli --project .
-```
-
-**検証:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness gemini-cli --project .
 ```
 
-## 6. コマンドラインブートストラップ（`qwen-code` ホスト）
+方法 5 は **レガシー** です。ツールのベンダーが 2026-06-18 に無料アカウントと個人サブスクリプションを後継に移したため、このアダプターには修正のみを行い、新機能は追加しません。新しく使う場合は、代わりに [Antigravity](/docs/harnesses/antigravity) をインストールしてください。古いツールを引き続き使えるアカウントは、[アダプターのページ](/docs/harnesses/gemini-cli)にまとめています。
 
-**前提条件:** そのホストのコマンドラインツール、Node.js 18+、および `PATH` 上のシステム Python 3.10+。
-
-Apothem をリポジトリから直接、`--harness qwen-code` 拡張機能としてインストールします。
-
-```bash title="Install the extension"
+```bash title="6. Qwen Code"
 qwen extensions install ahmed-g-gad/apothem
-```
-
-チャネル 5 の拡張機能と同様に、これは**ブートストラップ**です。Apothem のコンテキストファイルを読み込み、エンジンへシェルアウトします。
-それを通してインストールを実行し、完全なハーネスをマテリアライズしてください。
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness qwen-code
-```
-
-**検証:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness qwen-code
 ```
 
-## 7. コマンドラインブートストラップ（プラグインホスト）
+Qwen Code がインストールするプラグインを尋ねたら、`apothem` を選んでください。スクリプトでは `qwen extensions install ahmed-g-gad/apothem:apothem --consent` を使うと、何も尋ねられません。
 
-**前提条件:** そのホストのコマンドラインツール、Node.js 18+、および `PATH` 上のシステム Python 3.10+。
-
-リポジトリをプラグインマーケットプレイスとして追加してから、プラグインをインストールします——コマンドには正確なホストとハーネスのスラッグが含まれています。
-
-```bash title="Install the plugin"
+```bash title="7. Codex"
 codex plugin marketplace add ahmed-g-gad/apothem --sparse .agents/plugins --sparse plugins/apothem
 codex plugin add apothem@apothem
-```
-
-2 つの `--sparse` パスは、リポジトリ全体ではなく、マーケットプレイスの一覧とプラグインだけを取得します。完全なクローンは、WSL 配下の Windows ドライブのような低速なディスクでは、ホストの 30 秒のクローン制限を超えることがあります。
-
-チャネル 5 とチャネル 6 の拡張機能と同様に、これはエンジンへシェルアウトする**ブートストラップ**です。
-プラグインは 1 つのエントリースキルを同梱します。そのマニフェストはルートの `plugin.json` であり、[プラグインホストのハーネスページ](/docs/harnesses/codex#codex-plugin)では、そのレイアウトと、プラグインがエンジンに任せる部分を説明しています。
-それを通してインストールを実行し、完全なハーネスをマテリアライズしてください。
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness codex
-```
-
-**検証:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness codex
 ```
 
-## 8. 直接エンジン（`python -m apothem`）
+`--sparse` のパスは、プラグインだけを取得します。完全なクローンは、WSL 上の Windows ドライブのような遅いディスクでは、ツールの 30 秒の制限を超えることがあります。[プラグインの構成](/docs/harnesses/codex#codex-plugin)を参照してください。
 
-**前提条件:** `click` と `rich` パッケージがインポート可能なシステム Python 3.10+、加えてリポジトリのチェックアウト。Node.js は不要です。
+## 8. チェックアウトから
 
-クローンからエンジンを直接実行します。
-エントリーポイントがベンダリングされた依存関係（`src/apothem/_vendor`）を `sys.path` に追加するため、`click` と `rich` がインポート可能であれば、セットアップは `PYTHONPATH=src` だけで完了します。
-
-```bash title="Direct engine"
+```bash
 git clone https://github.com/ahmed-g-gad/apothem
 cd apothem
 PYTHONPATH=src python -m apothem install --harness claude-code
-```
-
-`python -m` はカレントフォルダーを Python のモジュール検索パスの先頭に置くため、そこにある `click.py` のようなファイルや `apothem` という名前のフォルダーが、本物のモジュールの代わりに実行されてしまいます。
-これらのコマンドは、チェックアウトのルート、または信頼できる別のフォルダーから実行してください。
-インストール済みの `apothem` コマンドはカレントフォルダーを読みません。
-
-npm シムと同様に、プロファイルのないマシンでの最初の `install` は `~/.config/apothem/profile.yaml` にスタータープロファイルを作成し、処理を続行します。
-
-**検証:**
-
-```bash title="Verify"
 PYTHONPATH=src python -m apothem verify --harness claude-code
 ```
 
-## 任意のインストールを検証する
+PowerShell では、先に `$env:PYTHONPATH = 'src'` を実行し、コマンド先頭の変数指定は省いてください。これらはチェックアウトか、信頼できる別のフォルダーから実行してください。`python -m` は現在のフォルダーのモジュールを最初に読み込むため、そこに `click.py` があると本物の代わりに実行されます。インストール済みの `apothem` コマンドは、そうしません。npx と同じく、プロファイルがない場合は初回のインストールで作成します。
 
-上記の各チャネルには、それぞれ独自の検証コマンドが示されています。2 つの汎用形式は次のとおりです。
+## インストールを確認する
 
-```bash title="Installer path"
-apothem verify --harness claude-code
-```
+| 確認対象 | 実行するもの |
+|---|---|
+| 1 つのハーネス | `apothem verify --harness NAME`。プロジェクト単位で設定するツールには `--project PATH` を付けます |
+| インストール済みのすべてのハーネスと、そのフックが起動すること | `apothem doctor` |
+| Claude Code プラグイン | Claude Code 内で `/plugin` |
 
-```bash title="npx path"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+問題がなければ、`verify` と `doctor` は終了コード `0` を返します。`apothem` コマンドがない場合は、`apothem` の代わりに `npx @ahmed-g-gad/apothem` を、チェックアウトでは `PYTHONPATH=src python -m apothem` を使ってください。
 
-ハーネス名は、インストールしたアダプターに置き換えてください。サポートされているすべての名前は[ハーネス一覧](/docs/harnesses)を参照してください。
-インストール済みのすべてのアダプター（その検証とフックコマンド）を一度にチェックするには、`verify --harness NAME` の代わりに `doctor` を、上で使用した形式のまま実行します。
-形式は `apothem doctor`（またはシムの完全なパス、あるいはそのフォルダーが `PATH` 上にない場合はインストーラーが表示したコマンド）、`npx @ahmed-g-gad/apothem doctor` のいずれかです。
-プラグイン経路の場合は、Claude Code 内で `/plugin` を実行し、**apothem** がインストール済みとして一覧に表示されることを確認してください。
+## 失敗した場合
+
+メッセージの語句を[トラブルシューティング](/docs/install/troubleshooting)で検索してください。よくある原因は次のとおりです。
+
+| メッセージや症状 | 対処 |
+|---|---|
+| Python 3.10 以降が見つからない | [Python をインストールする](/docs/install/troubleshooting#no-python-310-found) |
+| `click` か `rich` がない | [インストールする](/docs/install/troubleshooting#missing-runtime-dependencies-click-rich) |
+| メンテナー鍵がキーリングにない | [鍵を取り込む](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring) |
+| シェルが `apothem` を見つけられない | [そのフォルダーを `PATH` に追加する](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer) |
+| `harness.tool_absent` | ツールをインストールするか、[`--include-absent`](/docs/cli-reference/install#tool-detection) を追加する |
 
 ## 前提条件の一覧
 
-- **Python 3.10 以降** —— Python を見つける経路は名前で見つけます。その名前は経路によって異なります。
-  npm シムは `python3`、`python`、`py -3` の順に試します。
-  インストーラーは `python3`、`python`、およびバージョン付きの名前 `python3.14` から `python3.10` まで順に試します。
-- そのインタープリターで **`click` と `rich` がインポート可能であること** —— エンジンがベンダリングしない、ターミナル向けの 2 つの依存関係です。
-  インストーラーは両方をチェックし、欠けているものを示し、あなたの代わりにインストールすることを提案します——あなたの確認を得て、または `--yes`（PowerShell では `-Yes`）か `APOTHEM_AUTO_INSTALL_DEPS=1` によって自動的に。
-  その他のすべてのチャネルでは、パッケージが欠けているとエンジンはエラー（終了コード 1）で停止します。このエラーは、見つかったインタープリター用の正確なコマンドを、Apothem がテストされているバージョン制約とともに示します（`<interpreter> -m pip install "click==…" "rich>=…"`）。
-  `--json` を指定すると、同じエラーがコード `runtime.dependency_missing` を持つ JSON エンベロープとして届きます。
-- **Node.js 18 以降** —— `npx` を実行する経路のみ: npm シム（2）、VS Code 系拡張機能（4）、コマンドラインブートストラップ（5–7）。
-- **サポート終了したランタイム。** Python 3.10 は 2026-10-01 に、Node.js 18 と 20 はそれぞれ 2025-04-30 と 2026-04-30 に、上流のサポート終了を迎えました。
-  Apothem は宣言された下限としてこれらを引き続きサポートし、CI でそれぞれをテストしていますが、これらはもう上流のセキュリティ修正を受け取らないため、Python 3.11 以降と Node.js 22 以降を優先して使用してください。
-  下限の引き上げ方は[ランタイム下限ポリシー](/docs/governance/release-engineering-policy#runtime-floors)で説明しています。
-- **Git と GnuPG** —— インストーラー経路のみ、それもネットワーク形式の場合のみです（スクリプトはこれらを使って最新リリースを見つけてその署名済みタグを確認し、cosign がない場合はソースをクローンします。ローカルチェックアウトにはどちらも不要です）。
-- **Claude Code** —— プラグイン経路のみ。**VS Code** と、各コマンドラインブートストラップ自身のホストツールは、それぞれのチャネル（4–7）でのみ必要です。
+| 必要なもの | 使う方法 | 備考 |
+|---|---|---|
+| Python 3.10 以降 | すべての方法 | 3.11 以降を推奨 |
+| その Python の `click` と `rich` パッケージ | 方法 2–8 | インストーラーは追加を提案します。その他の方法は、終了コード `1` と正確な `pip` コマンドを表示して停止します（`--json` では `runtime.dependency_missing`）。Apothem の他のパッケージは同梱しています。 |
+| Node.js 18 以降 | 方法 2 と 4–7 | 22 以降を推奨 |
+| `git` と `gpg` | 方法 3 | Git for Windows には両方あります。チェックアウトから実行するインストーラーはどちらも不要です。方法 8 はクローンに `git` が必要です。 |
+| `cosign` | 方法 3（任意） | リリースアーカイブの確認が追加されます。[最低バージョン](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version)以降を使ってください。古いバージョンは偽造された署名バンドルを受け付けることがあり、インストーラーはバージョンを確認しません。 |
 
-## 次のガイド
+Python 3.10 と Node.js 18、20 はテスト済みでサポートしていますが、開発元はすでにセキュリティ修正を提供していません。[ランタイムの下限ポリシー](/docs/governance/release-engineering-policy#runtime-floors)を参照してください。
 
-| 目標 | ガイド |
-|------|-------|
-| 最短のセットアップ | [クイックスタート](/docs/install/quickstart) |
-| ハーネスを追加する | [ハーネスのセットアップ](/docs/install/harness-setup) |
-| 更新 | [更新](/docs/install/updating) |
-| アンインストール | [アンインストール](/docs/install/uninstalling) |
-| 何かが失敗した | [トラブルシューティング](/docs/install/troubleshooting) |
+## 次のステップ
+
+- [クイックスタート](/docs/install/quickstart): 何もない状態から、確認済みのセットアップまで。
+- [ハーネスのセットアップ](/docs/install/harness-setup): ツールをもう 1 つ追加します。
+- [更新](/docs/install/updating)と[アンインストール](/docs/install/uninstalling)。

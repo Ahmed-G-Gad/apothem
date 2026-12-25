@@ -1,7 +1,6 @@
-# SPDX-License-Identifier: MIT
 """Vendored pure-Python third-party dependencies for the self-contained runtime.
 
-This package holds source copies of apothem's third-party runtime dependencies
+This package holds source copies of Apothem's third-party runtime dependencies
 so the engine runs registry-free, directly from a checkout or from the bundled
 plugin tree. The plugin bootstrap prepends this directory to ``sys.path`` ahead
 of site-packages, so a vendored copy here takes precedence over any

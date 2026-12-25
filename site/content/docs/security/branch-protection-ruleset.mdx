@@ -1,39 +1,43 @@
 ---
 title: "Branch protection"
-description: "Apothem branch protection on main: the live protection rule, its required status checks, and the checks pending addition."
+description: "Apothem branch protection on main: the live settings, the required status checks, and the checks still to be added."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem's `main` branch is protected by a classic GitHub branch protection rule. The repository has no rulesets. The protection enforces the change-set discipline declared at `rules/production-ready-prs.md` and feeds the OpenSSF Scorecard **Branch-Protection** and **Code-Review** checks.
+`main` is protected by a classic GitHub branch protection rule; the repository has no rulesets. The settings below are the live ones, read from the GitHub API on 2026-12-22. A setting that is planned but not applied appears only under [Pending maintainer changes](#pending-maintainer-changes).
 
-This page records the live settings exactly, as last read from the GitHub API on 2026-10-07. A setting the maintainer intends but has not applied yet appears only under [Pending maintainer changes](#pending-maintainer-changes).
+Read them yourself with:
+
+```bash
+gh api repos/ahmed-g-gad/apothem/branches/main/protection
+gh api repos/ahmed-g-gad/apothem/rulesets
+```
 
 ## Protection settings
+
+GitHub explains each setting in [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
 | Setting | API field | Live value | Effect |
 |---|---|---|---|
 | **Require a pull request before merging** | `required_pull_request_reviews` (present) | ✅ | Changes reach `main` through a pull request. |
-| **Required approving reviews** | `required_approving_review_count` | **0** | A pull request merges without an approving review. See [Solo-maintainer model](#solo-maintainer-model). |
+| **Required approving reviews** | `required_approving_review_count` | **0** | A pull request merges without an approval. See [Solo-maintainer model](#solo-maintainer-model). |
 | **Dismiss stale approvals on new commits** | `dismiss_stale_reviews` | ✅ | An approval given before a new push no longer counts. |
-| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | Enabling this before a second maintainer joins deadlocks solo-maintainer pull requests. |
-| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | GitHub requires that approval to come from someone other than the pusher, which a solo maintainer cannot supply. |
-| **Require status checks to pass** | `required_status_checks` | ✅ | The 12 contexts listed under [Required status checks](#required-status-checks) must pass. |
-| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | A pull request can merge when its required checks passed against an older `main`. The workflows that run on a push to `main` then test the merged result. |
-| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | Open review threads block merge. |
-| **Require signed commits** | `required_signatures` | ❌ | Release commits reach `main` as squash merges that GitHub signs with its own key; the maintainer's signature is on the release tag. Enforcement waits until contributor onboarding documents SSH or GPG signing setup. |
-| **Require linear history** | `required_linear_history` | ✅ | Keeps the public history of `main` a single line. |
+| **Require review from Code Owners** | `require_code_owner_reviews` | ❌ | With one maintainer, this would block every maintainer pull request. |
+| **Require approval of the most recent reviewable push** | `require_last_push_approval` | ❌ | The approval must come from someone other than the pusher. |
+| **Require status checks to pass** | `required_status_checks` | ✅ | The 12 [required status checks](#required-status-checks) must pass. |
+| **Require branches to be up to date before merging** | `required_status_checks.strict` | ❌ | Checks may have passed against an older `main`. The workflows that run on a push to `main` test the merged result. |
+| **Require conversation resolution before merging** | `required_conversation_resolution` | ✅ | Open review threads block the merge. |
+| **Require signed commits** | `required_signatures` | ❌ | Squash merges are signed by GitHub; the maintainer's signature is on the release tag. Enforcement waits until the contributor guide covers SSH or GPG signing. |
+| **Require linear history** | `required_linear_history` | ✅ | `main` stays a single line. |
 | **Lock branch** | `lock_branch` | ❌ | `main` accepts merges. |
-| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | The settings above do not bind a repository admin. An admin can merge without the required checks or push to `main` directly. |
-| **Allow force pushes** | `allow_force_pushes` | ❌ | Force pushes to `main` are blocked for everyone, admins included. |
-| **Allow deletions** | `allow_deletions` | ❌ | No one can delete `main`, admins included. |
+| **Do not allow bypassing the above settings** | `enforce_admins` | ❌ | A repository admin can merge without the required checks or push to `main` directly. |
+| **Allow force pushes** | `allow_force_pushes` | ❌ | Blocked for everyone, admins included. |
+| **Allow deletions** | `allow_deletions` | ❌ | Blocked for everyone, admins included. |
 
 ## Solo-maintainer model
 
-The repository has one maintainer. GitHub states: "Pull request authors cannot approve their own pull requests." A required approval count above 0 would therefore block every maintainer pull request. The live rule requires a pull request with 0 approvals and leaves `enforce_admins` off.
+The repository has one maintainer, and GitHub does not let authors [approve their own pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews). Any required approval would block every maintainer pull request, so the rule asks for 0 and leaves `enforce_admins` off.
 
-For anyone without admin permission, a merge still needs the required status checks green, review conversations resolved, and a linear history. Force pushes and deletion of `main` stay blocked for every account.
-
-When a second maintainer joins, the stronger settings are at least one required approval, latest-push approval, CODEOWNERS review, and `enforce_admins` on. The [solo-maintainer merge ceremony](/docs/runbooks/solo-maintainer-merge) applies only to a protection that requires an approval and enforces it for admins.
+When a second maintainer joins, the settings become at least one approval, latest-push approval, CODEOWNERS review, and `enforce_admins` on. The [solo-maintainer merge ceremony](/docs/runbooks/solo-maintainer-merge) is only for a rule that requires an approval and enforces it for admins.
 
 ## Required status checks
 
@@ -54,77 +58,29 @@ coverage
 Require Signed-off-by
 ```
 
-| Context | Workflow and job | How it reports on every pull request |
+| Context | Workflow and job | Why every pull request reports it |
 |---|---|---|
-| `quality / <os> / py<ver>` (10) | `ci.yml`, job `quality` for `ubuntu-latest`; job `quality-windows` for `windows-latest` | `ci.yml` runs when a pull request touches a code or config path. `ci-docs-stub.yml` reports the same contexts on a documentation-only pull request. |
+| `quality / <os> / py<ver>` (10) | `ci.yml`, job `quality` for `ubuntu-latest` and job `quality-windows` for `windows-latest` | `ci.yml` runs when a code or config path changes. `ci-docs-stub.yml` reports the same contexts on a documentation-only pull request. |
 | `coverage` | `ci.yml`, job `coverage` | Same as `quality`. |
-| `Require Signed-off-by` | `dco.yml`, job `dco` | Its pull-request trigger has no `paths` filter, so it runs on every pull request to `main`. |
+| `Require Signed-off-by` | `dco.yml`, job `dco` | No `paths` filter. |
 
-On Windows, the `quality` job runs the tests for each Python version in two halves, as the cells `quality / windows-latest / py<ver> / shard 1 of 2` and `shard 2 of 2`. Those cells are not required. The `quality-windows` job reports the required `quality / windows-latest / py<ver>` contexts, and each passes only when every `quality` cell passed, so a failure in any cell turns all five Windows contexts red.
+On Windows, `quality` runs each Python version's tests in two halves, `quality / windows-latest / py<ver> / shard 1 of 2` and `shard 2 of 2`. The halves are not required themselves: `quality-windows` reports the required contexts and passes only when every `quality` cell passed, so one failed cell turns all six Windows contexts red.
 
-The `quality / ubuntu-latest / py3.15` prerelease cell runs in `ci.yml` with `continue-on-error` and is not required. Any other workflow, including CodeQL, Scorecard, and pip-audit, may report status, but its outcome does not gate merge unless its context is added to this list.
+Nothing else gates a merge. That includes CodeQL, Scorecard and pip-audit.
 
 ## Pending maintainer changes
 
-The maintainer intends to add these 25 contexts to the required list. Each workflow's header declares the job a required check, and its pull-request trigger has no `paths` filter, so it runs on every pull request to `main`. Until a context is added, a failure in it does not block merge.
+The maintainer intends to require 30 more contexts. They already report on every pull request to `main`: those of `ci.yml` the way its required contexts do, and the others because their workflows have no `paths` filter. Until a context is added, its failure does not block a merge by itself. A failed Python 3.15 cell already does, because it turns the required Windows contexts red.
 
-`clean-install-gate.yml`, 7 contexts:
+| Workflow | Contexts |
+|---|---|
+| `ci.yml` (2) | `quality / ubuntu-latest / py3.15` and `quality / windows-latest / py3.15` |
+| `clean-install-gate.yml` (7) | `installer-shell-compat / <os>` for `ubuntu-latest`, `macos-latest`, `windows-latest`; `clean-install-gate / <os>` and `wheel-smoke / <os>` for `ubuntu-latest`, `windows-latest` |
+| `harness-matrix.yml` (20) | `matrix (<adapter>)`, one for each adapter in the job's matrix |
+| `installer-lint.yml` (1) | `installer-lint` |
 
-```text
-installer-shell-compat / ubuntu-latest
-installer-shell-compat / macos-latest
-installer-shell-compat / windows-latest
-clean-install-gate / ubuntu-latest
-clean-install-gate / windows-latest
-wheel-smoke / ubuntu-latest
-wheel-smoke / windows-latest
-```
-
-`harness-matrix.yml`, 17 contexts, one `matrix (<adapter>)` per adapter in the job's matrix:
-
-```text
-matrix (antigravity)
-matrix (claude-code)
-matrix (codebuddy)
-matrix (codex)
-matrix (cursor)
-matrix (gemini-cli)
-matrix (github-copilot)
-matrix (glm)
-matrix (hermes)
-matrix (kimi-code)
-matrix (kiro)
-matrix (open-claw)
-matrix (opencode)
-matrix (qwen-code)
-matrix (trae)
-matrix (windsurf)
-matrix (zed)
-```
-
-`installer-lint.yml`, 1 context:
-
-```text
-installer-lint
-```
-
-Once the `harness-matrix.yml` contexts are required, registering a new adapter adds a `matrix (<adapter>)` context, and the required list gains it in the same change. "Require branches to be up to date before merging" stays off. When a pending change is applied, move it into the live sections above in the same change.
+Once the `harness-matrix.yml` contexts are required, a change that registers an adapter also adds its context to the required list. "Require branches to be up to date before merging" stays off. When a pending change is applied, move it into the live sections above in the same change.
 
 ## Audit cadence
 
-This file is reviewed on every security audit and at every release-engineering checkpoint. Drift between this file and the actual branch protection configuration is a high-severity finding. Read the live configuration with:
-
-```bash
-gh api repos/ahmed-g-gad/apothem/branches/main/protection
-gh api repos/ahmed-g-gad/apothem/rulesets
-```
-
-## References
-
-- [OpenSSF Scorecard — Branch-Protection check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection)
-- [GitHub — About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-- [GitHub — Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
-- [GitHub — Approving a pull request with required reviews](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews)
-- [Apothem CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) — path-scoped review ownership
-- [Apothem CI workflows](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md) — the workflows each required context comes from
-- `rules/production-ready-prs.md` §1 — same-change-set discipline this protection enforces
+Compare this page with the live rule in every security audit and before every release. A difference is a high-severity finding.

@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 # Weekly npm dependency audit for the documentation site and the two tool
 # lockfiles: the vsce packager (tools/vsce) and the harness CLIs the channel
 # smoke installs (tools/channel-smoke). A pull request that changes a tool
-# lockfile, such as a Dependabot update, is also checked here, because a
-# lockfile-only pull request runs no ci.yml job: tools/ is outside ci.yml's
-# gated paths. For each tool lockfile the workflow audits it and installs it
+# lockfile, such as a Dependabot update, is also checked here. A pull
+# request that changes only tools/vsce runs no ci.yml job, because that folder
+# is outside ci.yml's gated paths. For each tool lockfile the workflow audits it and installs it
 # from the lockfile. For tools/vsce it also packages the VS Code extension the
 # way release.yml does. The tool-lockfile-tests job runs the vsce release tests
 # (tests/scripts/test_release_vsix.py) and the lockfile-location test
@@ -64,7 +62,7 @@ jobs:
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -73,7 +71,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version-file: site/.nvmrc
           cache: npm
@@ -100,7 +98,7 @@ jobs:
         dir: [tools/vsce, tools/channel-smoke]
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -108,7 +106,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
           # No dependency cache: these lockfiles feed publishing and smoke
@@ -138,7 +136,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -152,7 +150,7 @@ jobs:
       - name: Set up Node
         # An explicit Node, so the Trusted Publishing guard test runs on the
         # Node the vsce jobs use, not the runner's preinstalled one.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
           package-manager-cache: false
@@ -167,5 +165,5 @@ jobs:
         # The vsce release tests (hash pins, engines against the Node the vsce
         # jobs set up, the Trusted Publishing guard) and the lockfile-location
         # test: ci.yml does not run them for a pull request that changes only
-        # tools/.
+        # tools/vsce.
         run: python -m pytest -q -p no:cacheprovider tests/scripts/test_tool_lockfile_locations.py tests/scripts/test_release_vsix.py

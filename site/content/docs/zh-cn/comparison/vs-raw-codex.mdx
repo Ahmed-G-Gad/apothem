@@ -1,43 +1,36 @@
 ---
-title: "Apothem 对比手工 Codex 配置"
-description: "手工维护 Codex 的 AGENTS.md、钩子、技能和代理，对比从 Apothem 的共享配置档案安装它们。"
+title: "Apothem 与手工配置 Codex 的对比"
+description: "在 Codex 的 ~/.codex 文件夹中手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "43f2a072e1737f93"
+sourceHash: "262f6170b4183b1a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Codex 从 `AGENTS.md` 读取用户指令，从 `hooks.json` 或 `config.toml` 加载钩子，
-在 `agents/` 下发现自定义代理，并从共享的 Codex 技能根目录发现技能。Apothem 的
-codex 适配器会从共享配置档案安装这些表面，同时不动运维者自有的 `config.toml`
-设置。
+Codex 从 `~/.codex/AGENTS.md` 读取指令，从 `~/.codex/agents/` 读取代理，从
+`~/.agents/skills/` 读取技能（[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[子代理](https://learn.chatgpt.com/docs/agent-configuration/subagents)、[技能](https://learn.chatgpt.com/docs/build-skills)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `~/.codex/AGENTS.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
+| 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理 | `~/.codex/agents/` 中的 TOML 文件 | 该文件夹中的十二个 TOML 文件 |
+| 钩子 | `hooks.json`，或 `config.toml` 中的表 | `~/.codex/hooks.json` 中的 `SessionStart`、`PreToolUse` 和 `Stop` 条目 |
 
-| 任务 | 手工配置 | Apothem 托管 |
-| ---- | --------------- | --------------- |
-| 编写 `AGENTS.md` | 手工编辑用户指令 | 从 Codex 引导模板安装 |
-| 编写钩子 | 手写 `hooks.json` 或 TOML 钩子表 | 安装到 `~/.codex/hooks.json`，并在 `~/.codex/hooks/` 下放置 Apothem 钩子辅助文件 |
-| 编写自定义代理 | 在 `~/.codex/agents/` 下手写 TOML 文件 | 从 Apothem 的 Markdown 代理转换而来 |
-| 编写可复用命令 | 一次一个目录地手工构建技能 | 包装为 `~/.agents/skills/*/SKILL.md` |
-| 让规则与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness codex` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-codex 适配器会安装 `AGENTS.md`、`hooks.json`、钩子辅助文件、转换后的自定义代理
-以及生成的技能。它不会覆盖 `~/.codex/config.toml`；模型、沙箱、审批、MCP 以及其他
-运行时偏好仍归运维者所有。
+- `~/.codex/config.toml`：模型、沙箱、审批和 MCP 服务器。
+- 你自己在 `hooks.json` 中的条目。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init`。
-2. 把你现有 `AGENTS.md` 中的规则迁入共享语料库。
-3. 在 Codex 中保留现有的 `config.toml` 运行时设置，除非你选择在别处手工管理它们。
-4. 运行 `apothem install --harness codex` 来安装 Codex 原生表面。
-5. 运行 `apothem verify --harness codex` 来确认文件已落地。
-6. 之后的每次更改都使用 `apothem update --harness codex`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness codex
+apothem verify --harness codex
+```
 
-- [Codex 适配器参考](/docs/harnesses/codex)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness codex`。
+
+[Codex 页面](/docs/harnesses/codex)列出了所有文件、限制和已知问题。

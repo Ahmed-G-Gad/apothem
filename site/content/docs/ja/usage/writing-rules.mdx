@@ -1,14 +1,15 @@
 ---
-title: "ルールの記述"
-description: "Apothem の振る舞いのルールを作成し、スコープを定め、保守します。"
+title: "ルールの書き方"
+description: "Apothem の行動ルールを作成し、適用範囲を決め、保守します。"
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-ルールは、`src/apothem/rules/` に置かれる、拡張子 `.md` の Markdown ファイルです。
+ルールは、`src/apothem/rules/` にある 1 つの Markdown ファイルです。自分用の短いルールなら、[プロファイル](/docs/how-to/editing-the-profile)の `rules` リストを使う方が簡単です。
 
-## ルールのフロントマター
+## フロントマター
+
+次の 4 つのフィールドはすべて必須です。
 
 ```yaml
 ---
@@ -21,16 +22,25 @@ alwaysApply: true         # true for always-on; false for path-filtered
 
 ## ルールのスコープ
 
-ルールのスコープは、二つのフロントマターフィールド `alwaysApply` と `pathFilter` によって設定されます:
-
-| `alwaysApply` | `pathFilter` | 適用されるタイミング |
+| `alwaysApply` | `pathFilter` | 読み込まれる条件 |
 |---------------|--------------|--------------|
-| `true` | `""`（空） | 常時適用: すべてのセッション、すべてのファイル |
-| `false` | `"**/*.py"` のような glob | パスによる絞り込み: アクティブなファイルが glob に一致する場合のみ |
+| `true` | `""` | すべてのセッション |
+| `false` | `"**/*.py"` のような glob | ハーネスが一致するファイルを扱うとき |
 
-同梱のルールのうち 5 つが常時適用です: `agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`、そしてルールインデックス。常時適用のルールはすべてのセッションでコンテキストを消費するため、新しいルールは、それが管理するファイルを指定する glob でパスによる絞り込みを行うべきです（SHOULD）。`**` だけのフィルターは何もスコープせず、Claude Code はそのルールを常時適用のルールと同様に起動時に読み込みます。同梱のコーパスは、常時適用の集合をこの一覧とバイト上限に収めています。常時適用に昇格させるルールは、同じ変更の中でその両方を変更します。追加する各ルールの名前はルールインデックス（`apothem-rule-index`）に記載してください。そうすれば、パスでルールをスコープしないハーネス上のセッションでもそのルールを見つけられます。コンパニオンルール（`<parent>-<aspect>`）は、親の `pathFilter` かそれより狭いものを使うため、親なしで読み込まれることはありません。自作のルールに `apothem-rule-index` という名前を付けないでください: インストールは、その名前のルールファイルをバックアップしてから上書きします。
+- 常時有効なルールは、すべてのセッションでコンテキストを消費します。新しいルールはパスで絞り込んでください。対象となるファイルを指定してください。Claude Code は、`**` だけの指定を常時有効として扱います。
+- 追加した各ルールは、ルール索引の `apothem-rule-index` に記載してください。パスによるルールの絞り込みに対応しないハーネスは、この索引からルールを見つけます。
+- 補助ルール `<parent>-<aspect>` は、親の `pathFilter` か、それより狭いものを使います。
+- 自分のルールに `apothem-rule-index` という名前を付けないでください。インストール時に、その名前のルールファイルはバックアップされて上書きされます。
 
-## ルールの例
+提供されるルールのうち、次の 5 つは常時有効です。`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`、ルール索引です。Apothem 本体にルールを追加する場合に、ほかに何を変える必要があるかは、[開発者ガイド](/docs/developer-guide#add-a-rule)にあります。
+
+## ルールを追加する前に
+
+- ルールに書かれていない場合も読み手が判断できるように、いつ適用するのか、なぜ必要なのかをルールに書きます。
+- 手順の順序を固定するのは、ある手順が別の手順を必要とする場合か、飛ばしても気づかれない場合だけにします。
+- 失敗の後にルールを作るときは、すでにうまくいっていた事例でも試します。そのどれかを損なうなら、ルールの範囲を狭めるか、取りやめます。
+
+## 例
 
 ```markdown
 ---
@@ -47,29 +57,27 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## ルールをハーネスに適用する
+## 確認する
 
-ルールを書いた後は、インストール済みの各ハーネスアダプターを更新します。`apothem harnesses list` を実行して、インストール済みの一覧を確認し、ハーネスごとに一度ずつ update を呼び出してください:
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-2 行目のように、プロジェクトスコープのハーネスは update に `--project` が必要です。ユーザースコープのハーネスには不要です。
-
-## ルールの検証
-
-書いたルールファイルに対して frontmatter バリデーターを実行します。Apothem のチェックアウトのルートからは、`PYTHONPATH=src` でパッケージをインポート可能にします（`python -m` は現在のフォルダーのモジュールを先に読み込むため、信頼できるフォルダーを使ってください）。
+信頼できる Apothem のチェックアウトのルートから実行してください。`python -m` は現在のフォルダーのコードを実行するためです。
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-スクリプトでインストールした後は、ゲートをスクリプトパスから `-E -s` 付きで実行します（理由は[コンフォーミティゲート](/docs/conformity-gate)で説明しています）。
+スクリプトでインストールした後は、次のとおりです。
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-`frontmatter-grep` のような書き込みごとのチェックは、チェック対象のファイルを受け取るか、`--stdin` で標準入力から内容を読み取ります。どちらも指定しない場合は標準入力からの入力を待ちます。スタンドアロンのチェックは、代わりにルートディレクトリを受け取ります（`--check naming-grep .` のように）。
+ファイル名を指定するか、`--stdin` を渡してください。どちらもないと、チェックは入力を待ちます。Windows での書き方とフラグの説明は、[コンフォーミティゲートの実行](/docs/usage/conformity-gate)にあります。
+
+## 適用する
+
+インストールしたハーネスをそれぞれ更新してください。どれがインストール済みかは `apothem harnesses list` で確認できます。プロジェクトスコープのハーネスには `--project` が必要です。
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Retention: bound the install ledger and the backup sets it references.
 
 Every install, uninstall and rollback appends a ledger record and may write a
@@ -23,7 +21,9 @@ from typing import Final
 from apothem.lib import home_write_guard, install_ledger
 from apothem.lib.harness_materializer import extract_managed_block, whole_blocks
 from apothem.lib.install_ledger import LedgerRecord
+from apothem.lib.next_command import ANY_UNINSTALL, ANY_UPDATE
 
+from .install_driver_blockfiles import BOLT_ON_ANCHORS as BOLT_ON_ANCHORS
 from .install_driver_blocks import (
     another_block_at,
     another_block_report,
@@ -175,6 +175,9 @@ def list_backup_timestamps(harness_name: str | None = None) -> list[str]:
     before a mutating install pass. When *harness_name* is given, only
     timestamps carrying a backup set for that harness are returned. Results are
     sorted oldest-to-newest (the timestamp slug sorts lexically by time).
+
+    Returns:
+        The timestamps; empty when there is no backup.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -215,6 +218,9 @@ def unrecorded_warning(
 
     It names the ledger and the backup sets *record* references: with no kept
     record that references them, retention may delete them.
+
+    Returns:
+        The warning, whose path is the ledger file.
     """
     from apothem.harnesses._shared import install_driver
 
@@ -237,16 +243,6 @@ def unrecorded_warning(
     return _result("warning", "record_uninstall", ledger, message)
 
 
-#: The instruction files an install folds its managed block into outside its
-#: manifest, relative to the install root: claude-code's ``CLAUDE.md`` and the
-#: single-file-config adapters' profile document (``PROFILE_DOCUMENT_RELATIVE``;
-#: importing it from :mod:`install_driver_merge` would close an import cycle).
-BOLT_ON_ANCHORS: Final[tuple[str, ...]] = (
-    "CLAUDE.md",
-    "apothem/rules/00-apothem-profile.md",
-)
-
-
 #: What follows the fix in the warning for a bolt-on anchor no install record
 #: lists whose second block shows only once Apothem's is out (see
 #: :func:`unlisted_block_warnings`). Once the marker lines it names are fixed,
@@ -263,7 +259,7 @@ _UNLISTED_THEN = (
 #: and the next update would replace the lines between them. Once the update
 #: has recorded the file, the uninstall run again names them first (see
 #: :func:`install_driver_blocks.another_block_report`).
-_UNLISTED_AGAIN = "then run apothem update, then apothem uninstall again"
+_UNLISTED_AGAIN = f"then run {ANY_UPDATE}, then {ANY_UNINSTALL} again"
 
 
 def unlisted_block_warnings(
@@ -294,6 +290,9 @@ def unlisted_block_warnings(
     Like that text, the two-block text carries no ``detail``, so it changes
     nothing else the uninstall does. A path in *skip* (one the uninstall handled
     already) and a file that cannot be read are passed over.
+
+    Returns:
+        The warnings; empty when no anchor holds a block.
     """
     warnings: list[MaterializationResult] = []
     for relative in BOLT_ON_ANCHORS:
@@ -346,6 +345,9 @@ def prune_history(
     kept install, and the latest one in particular, can still be rolled back.
     A timestamp directory left empty is removed too. With *dry_run* nothing
     is changed and the report says what a real pass would do.
+
+    Returns:
+        What was kept and what was removed, or would be.
 
     Raises:
         install_ledger.LedgerError: When the ledger is corrupted; nothing is

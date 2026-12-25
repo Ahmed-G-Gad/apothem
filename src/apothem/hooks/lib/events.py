@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Single source of truth for the supported hook-event vocabulary.
 
 Both ``hooks/dispatch.py`` and ``hooks/emit_hook_context.py`` import
@@ -49,6 +47,7 @@ SUPPORTED_EVENTS: Final[frozenset[str]] = frozenset(
         "Stop",
         "PreToolUse",
         "PostToolUse",
+        "PostToolUseFailure",
         "UserPromptSubmit",
         "Notification",
     }
@@ -60,6 +59,7 @@ HOOK_SPECIFIC_OUTPUT_EVENTS: Final[frozenset[str]] = frozenset(
         "Stop",
         "PreToolUse",
         "PostToolUse",
+        "PostToolUseFailure",
         "UserPromptSubmit",
     }
 )
@@ -74,6 +74,9 @@ def failure_envelope(event_name: str, text: str) -> dict[str, object]:
     that accepts that shape, except a :data:`CONTINUING_CONTEXT_EVENTS`
     event, where it would continue the conversation; there, and on every
     other event, it goes in the top-level ``systemMessage``.
+
+    Returns:
+        The JSON object to print.
     """
     if (
         event_name in HOOK_SPECIFIC_OUTPUT_EVENTS

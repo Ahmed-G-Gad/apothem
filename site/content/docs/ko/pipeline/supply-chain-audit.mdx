@@ -1,63 +1,35 @@
 ---
 title: "/supply-chain-audit"
-description: "/supply-chain-audit — SLSA + Sigstore + SBOM 표준에 대한 공급망 감사."
+description: "릴리스 파이프라인을 감사합니다: 출처 증명, 서명, SBOM, 고정한 action, 권한."
 machineTranslated: true
-sourceHash: "ead7430551f8a6af"
+sourceHash: "38cdaf3009ea45a5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** 공급망 감사자
-- **파이프라인 위치:** 포트리스
+프로젝트가 빌드하고 게시하는 방식을 SLSA Build 트랙, Sigstore, OpenSSF Scorecard에 비추어
+검사합니다. 프로젝트가 사용하는 패키지는
+[`/dependency-audit`](/docs/pipeline/dependency-audit)를 실행하세요. 이 감사는 그 발견 사항이
+있으면 읽습니다.
 
-SLSA + Sigstore + SBOM 표준에 대한 공급망 감사.
+## 사용법
 
-## 표준 호출
-
-```bash
-/supply-chain-audit
+```text
+/supply-chain-audit path/to/repo/ [--focus AXIS] [--dry-run]
 ```
 
-인수와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/repo/` | 필수. 저장소. |
+| `--focus AXIS` | 영역 하나를 검사합니다: `slsa`, `sigstore`, `sbom`, `scorecard`, `reuse`, `action-pinning`, `permissions`. |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/supply-chain-audit [path/to/repo/] [--focus AXIS] [--dry-run]
-```
+## 필요한 것
 
-## 입력
+CI 구성, 릴리스 스크립트, 빌드 매니페스트 중 하나 이상이 필요하며, 하나도 없으면
+거부합니다. CI가 없으면 진행하기 전에 묻습니다.
 
-호스트 리포지토리의 릴리스 파이프라인
+Sigstore가 아닌 다른 체계로 서명하는 프로젝트는 그 체계를 기준으로 판단합니다.
 
-## 출력
+## 작성하는 파일
 
-공급망 발견 사항: `_inputs/supply-chain-audit-findings.md`
-
-## 하류
-
-감사 검토 시퀀스의 supply-chain-audit 단계
-
-## 워크플로 페이즈
-
-이 명령은 다섯 단계를 실행합니다. 입력 수집, 축별 순회, 발견 사항별 분류, 발견 사항 출력, 그리고 검증 게이트입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 전제 조건 미완료 | 의존 페이즈가 끝나지 않음 | 먼저 상류 페이즈를 완료한다 |
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 대상 거부 | 대상에 릴리스 표면이 없음 | .github/workflows/, 릴리스 스크립트 또는 빌드 매니페스트가 있는 저장소 루트를 전달한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/supply-chain-audit --dry-run
-
-# Execute against a host repository
-/supply-chain-audit path/to/repo/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/supply-chain-audit-findings.md`.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

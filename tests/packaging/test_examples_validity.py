@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Gate every artifact under ``examples/`` for parse / render / syntax validity.
 
 The ``examples/`` tree ships copy-ready demonstration artifacts (harness config

@@ -1,8 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Typography
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file sets the type system: the number of faces, how to choose and source them, the scale, the setting of headings, body text, and labels, and font loading. App screens use the fixed app steps of the [template](design-md-template.md), as [surface classes](surface-classes.md) says. Rule ids come from the [rule catalog](rule-catalog.md). The chosen faces go in the `faces:` field of the [build record](build-record.md) and the log entry, and the reasons for them go on the log entry's `why:` line. A project that keeps a locked `DESIGN.md` ([template](design-md-template.md)) holds its faces there too.
+
+The numbers for line length, leading, tracking, headline length, and text size are defaults for text in the Latin script. For another script, look up that script's published layout requirements, such as the W3C language enablement index and the documents it links, and take from them the line length, line spacing, justification, letter spacing, and form of emphasis. Many scripts have no capitals or no italic. Cite the page and the date read in the closing report, and grade `typ-00.8` and `pol-02` against those values. The accessibility rows of the [rule catalog](rule-catalog.md) hold for every script.
 
 ## Contents
 
@@ -157,7 +157,7 @@ Count the characters of the rendered `h1`, then set it by the band it falls in.
 | 56 to 90 characters | `text-display-sm`, with any manual break at a natural pause. |
 | More than 90 characters | None: rewrite the headline ([copy and honesty](copy-and-honesty.md)). |
 
-`cpy-05`'s headline budget ([copy and honesty](copy-and-honesty.md), section 2) binds every page `h1`. The 56 to 90 character bands serve a headline that keeps that budget with long words, or any headline under `copy: verbatim`.
+`cpy-05`'s headline budget ([copy and honesty](copy-and-honesty.md), section 2) binds every page `h1`. The 56 to 90 character band serves a headline that keeps that budget with long words, or any headline under `copy: verbatim`.
 
 Put manual line breaks only between phrases. Check them at 375px.
 

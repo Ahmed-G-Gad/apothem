@@ -1,71 +1,72 @@
 ---
 title: "/plan-execute"
-description: "/plan-execute — Mengeksekusi fase tertentu dari Master Plan Suite dengan pemeriksaan konformitas."
+description: "Membangun satu fase dari rencana yang sudah ditinjau, mengujinya, meng-commit-nya, dan memeriksanya terhadap spesifikasi."
 machineTranslated: true
-sourceHash: "56c9471ef3c2050c"
+sourceHash: "8774e6e6fa4435bc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Eksekutor
-- **Posisi pipeline:** terminal
+Membangun sebuah fase dari suite: mengerjakan tugasnya, commit selagi berjalan, menjalankan
+pemeriksaan proyek, memakai hasilnya secara nyata, dan menulis laporan.
 
-Mengeksekusi fase tertentu dari Master Plan Suite dengan pemeriksaan konformitas.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/plan-execute
+```text
+/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run] [--no-pause] [--override]
 ```
 
-Dengan argumen:
+Perintah ini hanya dimulai saat Anda mengetiknya.
 
-```bash
-/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run]
-```
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/plan-suite/` | Suite-nya. Bawaan: [yang paling baru](/docs/pipeline#rules-the-plan-commands-share). |
+| `phase-id` | Satu fase, seperti `03`; proses berhenti setelahnya. Bawaan: fase tertunda berikutnya. |
+| `--dry-run` | Melaporkan apa yang akan dibangun. Tanpa berkas, tanpa commit. |
+| `--no-pause` | Berpindah dari fase ke fase tanpa berhenti. Tanpa opsi ini, proses berhenti setelah setiap fase. Pengaturan profil `enforcement.continuous_execution: true` melakukan hal yang sama. |
+| `--override` | Melewati pemeriksaan di bawah, dan mencatatnya. |
 
-## Masukan
+## Sebelum membangun
 
-Suite rencana yang dihasilkan + ditinjau; `_inputs/handoff-manifest.yml` yang ditinjau
+| Yang diperiksa | Jika tidak |
+| --- | --- |
+| [`/plan-review`](/docs/pipeline/plan-review) sudah memberi skor suite, dan rencana yang bagian-bagiannya harus menyatu punya desain | `Blocked: run /plan-review first` |
+| Kesiapan berbunyi `READY` dan lebih baru dari amendemen terakhir | `DIVERGES` atau `BLOCKED` menghentikan proses. Putusan tidak ada atau usang: perintah menyarankan pemeriksaan itu dan menanyakan apakah akan lanjut. |
+| Fase selesai tepat sebelum fase ini berbunyi `CONFORMS` | Tidak ada atau usang: perintah menjalankan pemeriksaan itu dulu. `DIVERGES` atau `BLOCKED` menghentikan proses. |
+| Fase yang menjadi dependensinya sudah selesai, dan keluarannya ada | Perintah berhenti dan menanyakan cara melanjutkan. |
+| Proyek adalah repositori git, untuk fase yang mengubah berkas di dalamnya | Perintah menyarankan `git init`. Untuk pekerjaan selain perangkat lunak Anda boleh menolak; laporan lalu mencantumkan setiap berkas beserta waktu dan checksum-nya. |
 
-## Keluaran
+Skor tinjauan yang gagal menghentikan pembangunan pada `SHARED` ke atas; pada `PUBLIC_LAUNCH` hal ini
+tidak bisa diabaikan.
 
-File REPORT.md per fase, artefak basis kode, COMPLETION.md
+## Selama dan setelah sebuah fase
 
-## Hilir
+- Setiap tugas yang mengubah berkas di proyek menjadi commit tersendiri, baik pekerjaannya berupa kode,
+  naskah, kursus, maupun desain; pada `PERSONAL_USE`, satu fase boleh menjadi satu
+  commit. Berkas suite tidak pernah dicampur ke dalam commit ini. Bila berkas itu berubah, perintah
+  menawarkan untuk meng-commit-nya secara terpisah, agar mesin lain bisa melanjutkan dari sana.
+- Bila pekerjaan sudah menyimpang jauh dari spesifikasi, perintah menawarkan memulai ulang dari bersih dan menunggu
+  jawaban Anda.
+- Panduan yang menjelaskan perubahan itu diperbarui, dan hal yang diandalkan pekerjaan (paket,
+  sumber, dataset, izin, pemasok) diperiksa.
+- `PROGRESS.md` dimutakhirkan setelah setiap tugas, dan secara lengkap setiap
+  `plan.progress_every_tasks` tugas (bawaan 3).
+- Pemeriksaan yang gagal mendapat `review.round_cap` (3) putaran perbaikan, lalu perintah bertanya kepada Anda.
+- Bila sebuah fase terblokir, fase yang bergantung padanya dilewati, dan proses beralih
+  ke fase yang tidak bergantung.
+- Setiap fase diperiksa terhadap spesifikasi sebelum fase berikutnya dimulai. Pada hasil apa pun selain
+  `CONFORMS` proses berhenti; perbaiki temuannya, lalu jalankan lagi fase itu dan pilih untuk
+  mengeksekusinya ulang.
+- Setelah terputus, jalankan lagi. Perintah membandingkan keadaan tersimpan dengan git dan
+  melanjutkan, serta menanyakan setiap berkas yang belum di-commit sebelum mengembalikannya.
 
-`/fortress` mengeraskan pekerjaan yang sudah dieksekusi hingga berada dalam keadaan yang digerbang-rilis dalam satu panggilan (deteksi, verifikasi, remediasi, audit ulang, gerbang). Secara bawaan ia berhenti untuk konfirmasi di setiap batas ronde; `--autonomous` menjalankan ronde tanpa berhenti. `/code-review` — titik masuk kanonik dari urutan tinjauan audit sebelas perintah, yang menelusuri rantai itu satu tahap demi satu tahap. `/plan-execute` adalah tahap terminal dari pipeline *plan*; ketika fase akhir selesai, kode yang dibangun diserahkan ke urutan tinjauan audit untuk ditinjau.
+## Yang ditulis
 
-## Fase alur kerja
+- Hasil pekerjaan itu sendiri beserta pengujian atau pemeriksaannya, dan dokumentasi, di proyek Anda, sudah di-commit; `CHANGELOG.md` pada `SHARED` ke atas.
+- `phases/NN-topic/REPORT.md` untuk setiap fase, dan `COMPLETION.md` setelah fase terakhir
+  (keduanya tidak ditulis pada `EXPLORING`).
+- `PROGRESS.md` dan `_outputs/verify/conformance.md`.
+- `.apothem/open-items.md`, dan [jejak (trace)](/docs/reference/tracing) di
+  `.apothem/traces/`.
 
-Perintah ini mengikuti alur kerja pipeline `/plan` standar:
-
-1. **Memuat konteks** — Membaca suite rencana, aturan, dan Kontrak Pelanjutan.
-2. **Memverifikasi prasyarat** — Memastikan fase dependensi telah selesai.
-3. **Menjalankan tugas** — Menjalankan misi perintah.
-4. **Memverifikasi keluaran** — Memastikan semua keluaran yang dideklarasikan ada dan lulus gerbang kualitas.
-5. **Memancarkan REPORT.md** — Hasil gerbang pra-emisi tercatat.
-6. **Memperbarui PROGRESS.md** — Mencatat keluaran terverifikasi dalam Registri Keluaran Fase.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Prasyarat tidak lengkap | Fase dependen belum selesai | Selesaikan dulu fase hulu |
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| File masukan hilang | File suite rencana tidak ada | Jalankan `/plan-generate` untuk membuatnya |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/plan-execute --dry-run
-
-# Execute against a named plan suite
-/plan-execute path/to/plan-suite/
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
-- [Masuk ke benteng audit: `/code-review`](/docs/reference/commands) — urutan tinjauan yang dimasuki kode yang dibangun setelah pipeline plan selesai
+Selanjutnya, setelah fase terakhir:
+[`/plan-verify --mode conformance`](/docs/pipeline/plan-verify), lalu
+[`/plan-doc`](/docs/pipeline/plan-doc), lalu `/plan-verify --mode closing`.

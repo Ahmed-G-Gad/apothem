@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior tests for the wrapper-factory uninstall shims.
 
 Covers the H2 project-scope uninstall factory: the direct-module-call fallback
@@ -128,7 +126,9 @@ def test_explicit_project_takes_precedence_over_derivation(
     """
     seen = _record_project_root(monkeypatch)
     relative_target = Path(".cursor") / "rules" / "apothem-rules.mdc"
-    uninstall = make_project_scope_uninstall("cursor", relative_target=relative_target)
+    uninstall = make_project_scope_uninstall(
+        "grok-build", relative_target=relative_target
+    )
 
     explicit = tmp_path / "explicit-project"
     # An output_path that would derive a *different* root if the fallback fired.
@@ -174,7 +174,7 @@ def test_every_uninstall_shim_returns_its_error_result(
     shims = [
         lambda: make_uninstall("codex")(tmp_path / ".codex" / "AGENTS.md"),
         lambda: make_project_scope_uninstall(
-            "cursor", relative_target=Path(".cursor") / "rules" / "a.mdc"
+            "grok-build", relative_target=Path(".cursor") / "rules" / "a.mdc"
         )(tmp_path / ".cursor" / "rules" / "a.mdc"),
         lambda: make_native_config_uninstall("opencode", lambda profile: "{}")(
             tmp_path / "opencode" / "opencode.json"

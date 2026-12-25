@@ -1,78 +1,80 @@
 ---
 title: "常见问题"
-description: "关于 Apothem 的用途、受支持的工具、计划套件的可选性、规则定制、制品类型以及生态系统状态位置的常见问题。"
+description: "关于 Apothem 的用途、受支持的工具、计划套件是否可选、规则定制、产物类型和生态系统状态存放位置的常见问题。"
 machineTranslated: true
-sourceHash: "bc73f569d994fb5b"
+sourceHash: "6773f103baa0ef65"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-常见问题，按频率排序。
+## Apothem 是什么？
 
-## `apothem` 是什么？
+面向编程助手的配置管理器。你编写一份配置档案，Apothem
+把它以及随附的规则、命令、技能和钩子转换成每个工具自己的文件。[概念](/docs/install/concepts)解释这些术语。
 
-Apothem 是一个面向编码助手工具、与宿主无关的配置管理器。你编写一份共享配置档案，Apothem 会将其物化为每个工具的原生配置面——将行为规则、创意标准、斜杠命令、持久的委派工作者、钩子和技能整合为一套在所有工具中保持一致的受治理语料。
+## 它支持哪些工具？
 
-## 它能与哪些助手工具配合使用？
+二十个。参见[工具](/docs/harnesses)。
 
-Apothem 与工具无关。`src/apothem/harnesses/<harness>/` 下按工具划分的适配器将共享配置档案投射到每个工具的原生配置目录。运行时工具注册表是受支持工具集合的权威来源；[工具页面](/docs/harnesses)分别记录了每个工具。该注册表目前涵盖以下受支持的工具：
+## 必须使用计划命令吗？
 
-```text
-Claude Code, GitHub Copilot, Cursor, Gemini CLI, Codex, Windsurf, OpenCode,
-Antigravity, Open-Claw, Hermes, Qwen Code, CodeBuddy, Kiro, Trae, Zed,
-GLM (Z.ai), and Kimi Code
-```
+不必。规则、钩子、技能和[合规闸门](/docs/usage/conformity-gate)不用它们也能工作。
 
-Claude Code 适配器物化到 `~/.claude/`；其钩子分派器与宿主无关——它首先从 `$CLAUDE_PROJECT_DIR` 解析生态系统根目录，然后是 `$LLM_PROJECT_DIR`，接着尝试相对于脚本与工作目录的查找，最后回退到 `$HOME/.claude`。
+## 不 fork 仓库，怎样添加自己的规则？
 
-## 我必须使用计划套件流水线吗？
+把它们添加到 `~/.config/apothem/profile.yaml` 的 `rules:` 列表，然后运行
+`apothem update --harness <name>`。如果只想在 Claude Code 中用较长的规则，参见[自定义规则](/docs/examples/custom-rule)。
 
-不必。计划套件流水线只是生态系统的一个组成部分。行为规则、创意标准、钩子和校验器工具链都是各自独立可用的。
+不要编辑已安装副本中 `src/apothem/rules/` 下的文件。更新 git clone 时会停下来，直到你提交或储藏该编辑，然后检出发布版本的内容。更新发布归档安装会替换该文件。
 
-## 如何在不分叉仓库的情况下定制规则？
+## 怎样关闭某一条规则？
 
-在 `~/.config/apothem/profile.yaml` 的 `rules:` 列表中添加一个字符串，然后重新运行安装或更新。`src/apothem/rules/` 下的规则文件属于已安装的源码树，因此在那里的编辑在更新 Apothem 本身后不会保留。安装发布归档的安装器重新运行（安装了 cosign 时就是这样）会替换发布归档安装的源文件，包括其中的编辑。走 git 克隆路径的重新运行（未安装 cosign 时就是这样）只有在使用 `--yes`（PowerShell 中为 `-Yes`）时才会替换它们，这会把安装切换为克隆。更新 git 克隆时，遇到已编辑的受跟踪文件会停止，直到你提交（commit）或贮藏（stash）该更改，然后检出该文件在发布版本中的副本。
+配置档案中没有对应的设置项，重命名或删除它的文件也属于无法持久保留的编辑。改为添加一条说明你想要什么的自定义规则。
 
-## 如何临时禁用某条规则？
+## 规则、技能和子代理有什么区别？
 
-Apothem 没有可以关闭某一条打包规则的配置档案键。重命名或移动 `src/apothem/rules/` 下的文件会改变已安装的源码树，因此与编辑一样（见上一个回答），在更新 Apothem 本身后不会保留。若要在不改动源码树的情况下调整行为，请把你自己的规则添加到配置档案的 `rules:` 列表中，然后运行 `apothem update`。
+规则说明应如何行事，在每个会话或针对某些文件加载。技能是针对某一类任务的指令，在该任务出现时加载。子代理是一个单独的代理，有自己的指令和工具限制。
 
-## 规则、技能和委派工作者有什么区别？
+## 我的计划和记忆保存在哪里？
 
-- **规则**治理行为——助手所遵循的始终启用或路径过滤的义务。
-- **技能**是可复用的可检测技术——一个检测信号、一套流程，以及一个强制执行钩子。
-- **委派工作者**是持久的角色，拥有各自的工具限制和系统提示，通过工作者编排协议进行调度。
+| 内容 | 位置 |
+| --- | --- |
+| 计划及其备注 | `<project>/.apothem/plans/<plan folder>/` |
+| Apothem 的记忆（工具设置在你的主目录中） | 工具文件夹中的 `.apothem/memory/`，例如 `~/.claude/.apothem/memory/` |
+| Apothem 的记忆（工具设置在项目中） | `<project>/.apothem/memory/` |
+| 配置档案设置 `workspace.scope: user-home` 时 Apothem 的记忆 | `~/.apothem/memory/`。对 Claude Code 以及页面中有此说明的少数工具，该设置对记忆无效 |
+| Claude Code 自己的记忆 | `~/.claude/projects/<project>/memory/` |
 
-## 如何报告安全问题？
+`workspace.directory_name` 改变记忆所用的文件夹名 `.apothem`，不改变计划所用的。参见[计划规范](/docs/reference/plans-discipline)。
 
-参见 `SECURITY.md`。受支持的渠道是 GitHub Security Advisories 和 `me@ahmedgad.com`。
+## 能在新会话或另一台机器上继续计划吗？
 
-## 如何参与贡献？
-
-参见[参与贡献](/docs/developer-guide)。简而言之：阅读 `CONTRIBUTING.md`，分叉仓库，使用填好的规范 PR 模板开启一个 PR，并确保 CI 检查全部通过——[开发者指南](/docs/developer-guide)列出了 PR 必须通过的各道闸门。
-
-## 生态系统状态保存在哪里？
-
-- **每个套件的计划状态**位于 `<project>/.apothem/plans/{suite}/` 下。
-- **Apothem 记忆**位于安装根目录之下的 `.apothem/memory/` 中（对 Claude Code 为 `~/.claude/.apothem/memory/`；当 `workspace.scope` 为 `user-home` 时为 `~/.apothem/memory/`；对项目范围的安装为 `<project>/.apothem/memory/`）。Claude Code 自身的自动记忆位于工具配置根目录下的 `projects/{hash}/memory/`（对 Claude Code 为 `~/.claude/projects/{hash}/memory/`）。
-- **跨项目记忆**位于同一工具配置根目录下的 `.apothem/memory/`（对 Claude Code 为 `~/.claude/.apothem/memory/`）。
-- **每个会话的临时草稿**位于 `<project>/.apothem/plans/{suite}/_inputs/` 下。
-
-## 我能在新会话或另一台机器上接续长时间运行的工作吗？
-
-可以。长时间运行的工作会把它的完整状态外置到一个项目本地的 `.apothem/plans/` 套件中——一份续作契约外加一套冷启动协议——因此该工作并不存在于某一段聊天历史里。由于状态就在你项目的文件中，任何账户或机器上指向同一项目的全新会话都能就地接续该工作。Apothem 本身不会在账户之间推送这些文件；它们以你项目文件本就采用的方式流转（版本控制、共享检出、同步目录）。参见[可续作规划](/docs/concepts/resumable-planning)。
+能。计划的状态在它的文件夹里，因此任何账户上的新会话都能从这些文件继续。要换机器，提交并推送计划文件夹，或直接复制它。私密笔记会留在原处，因为 git 会忽略它们。参见[可续接的计划](/docs/concepts/resumable-planning)。
 
 ## Apothem 需要 pip 吗？
 
-不需要——引擎本身不需要。引擎是一个自包含的源代码树，内含随附的依赖——它可以从任何检出目录、npx 缓存或插件树，在系统 Python 3.10+ 上运行，并且不会把自己的任何代码安装到 `site-packages` 中（`click` 和 `rich` 是仅有的解释器先决条件）。唯一的可选例外是：如果缺少 `click` 或 `rich`，安装器会主动提出仅为这两者运行 `pip install`——需经你确认，或通过 `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1` 自动进行。Apothem 自己的软件包永远不会被安装到 `site-packages` 中。
+只有当你的 Python 缺少 `click` 或 `rich` 时才需要：安装脚本可以为你添加这两个包。Apothem
+从自己的文件夹运行，从不作为 Python 包安装。
 
-## 钩子如何在没有已安装软件包的情况下运行？
+## 钩子需要安装什么吗？
 
-`apothem install` 会在工具根目录下具现化钩子调度器和合规闸门（对于 Claude Code 为：`~/.claude/.apothem/support/hooks/` 和 `~/.claude/.apothem/support/conformity/`），而渲染出的钩子条目通过绝对路径调用这些脚本。两者都是独立的标准库脚本，因此即便在一台从未执行过 `pip install` 的机器上，这些钩子也能工作。
+只需要 Python。`apothem install` 把钩子脚本复制到工具的文件夹中（对
+Claude Code 是 `~/.claude/.apothem/support/`），它们只使用 Python 标准库。
 
-## 如何彻底卸载？
+## 怎样卸载所有内容？
 
-对每个已安装的工具运行 `apothem uninstall --harness <name>`，按你的安装渠道移除引擎，如果你想做到零残留，再删除 `~/.apothem/`（备份）以及 `~/.config/apothem/`（你的配置档案）。[卸载指南](/docs/install/uninstalling)对每个渠道都有详细说明。
+先对每个工具运行 `apothem uninstall --harness <name>`，然后移除 Apothem
+本身、它的备份和你的配置档案。[卸载](/docs/install/uninstalling)给出命令。
 
-## 生态系统采用什么许可证？
+## 怎样报告安全问题？
 
-MIT——参见 `LICENSE`。
+打开 GitHub 上仓库的 **Security** 标签页，选择 **Report a
+vulnerability**。如果做不到，发邮件到 `me@ahmedgad.com`。[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+说明之后会发生什么。
+
+## 怎样贡献？
+
+阅读 [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+和[开发者指南](/docs/developer-guide)，然后按模板填写后发起拉取请求。
+
+## 许可证是什么？
+
+MIT。

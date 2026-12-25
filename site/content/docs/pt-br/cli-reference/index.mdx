@@ -1,86 +1,71 @@
 ---
 title: "Referência da CLI"
-description: "Referência da CLI do Apothem — sinopse, opções e códigos de saída de cada comando da interface de linha de comando apothem."
+description: "Referência da CLI do Apothem: sintaxe, opções e códigos de saída de cada comando da interface de linha de comando apothem."
 machineTranslated: true
-sourceHash: "aa091d12392e27c9"
+sourceHash: "157cca013b0bc3e5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-A interface de linha de comando `apothem` gerencia as configurações de
-adaptadores de harness a partir do perfil compartilhado. Cada página abaixo
-documenta um subcomando: sua sinopse, suas opções, seu comportamento e seus
-códigos de saída.
-
-Cada um dos comandos `install`, `update` e `uninstall` também aceita um alias na
-forma contínua (`installing`, `updating`, `uninstalling`) idêntico ao comando
-base em sinalizadores e comportamento. A atualização e a desinstalação pelos
-canais de instalação — o plugin do Claude Code, `npx` e os scripts instaladores
-de uma única etapa — são documentadas nos guias de instalação
-[Atualização](/docs/install/updating) e [Desinstalação](/docs/install/uninstalling),
-e não pelos próprios aliases.
+O comando `apothem` instala, atualiza, verifica e remove configurações de harness
+feitas a partir do seu perfil. Comece por
+[quickstart](/docs/cli-reference/quickstart). Para atualizar ou remover o próprio Apothem,
+veja [Atualização](/docs/install/updating) e
+[Desinstalação](/docs/install/uninstalling).
 
 ## Comandos
 
 | Comando | Descrição |
 |---------|-------------|
-| [quickstart](/docs/cli-reference/quickstart) | Primeira execução guiada: garante um perfil, mostra uma prévia das gravações e depois instala. |
-| [install](/docs/cli-reference/install) | Instala a configuração de um adaptador de harness a partir do perfil compartilhado (alias: `installing`). |
-| [update](/docs/cli-reference/update) | Reinstala a configuração de um adaptador de harness a partir do perfil compartilhado atual (alias: `updating`). |
-| [uninstall](/docs/cli-reference/uninstall) | Remove a configuração de um adaptador de harness (alias: `uninstalling`). |
-| [rollback](/docs/cli-reference/rollback) | Restaura um harness ao estado anterior à sua instalação registrada. |
-| [backups](/docs/cli-reference/backups) | Poda os backups de instalação e o histórico do ledger que o Apothem mantém (`backups prune`). |
-| [verify](/docs/cli-reference/verify) | Verifica a instalação de um adaptador de harness. |
-| [status](/docs/cli-reference/status) | Relata o estado de instalação, de verificação e de desvio de cada harness registrado. |
-| [diff](/docs/cli-reference/diff) | Mostra uma prévia das alterações de configuração pendentes de um único harness. |
-| [harnesses](/docs/cli-reference/harnesses) | Lista e inspeciona os adaptadores de harness registrados. |
-| [profile](/docs/cli-reference/profile) | Gerencia o perfil compartilhado do Apothem. |
-| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Migra um espaço de trabalho legado por harness para o layout compartilhado `.apothem`. |
-| [doctor](/docs/cli-reference/doctor) | Executa diagnósticos do sistema para a instalação do Apothem. |
-| [completion](/docs/cli-reference/completion) | Emite um script de autocompletar de shell que pode ser carregado com source (bash, zsh, fish, powershell). |
+| [quickstart](/docs/cli-reference/quickstart) | Primeira execução guiada: cria um perfil, mostra a prévia, instala. |
+| [install](/docs/cli-reference/install) | Instala a configuração de um harness (apelido: `installing`). |
+| [update](/docs/cli-reference/update) | Grava-a de novo a partir do seu perfil atual (apelido: `updating`). |
+| [uninstall](/docs/cli-reference/uninstall) | Remove-a (apelido: `uninstalling`). |
+| [rollback](/docs/cli-reference/rollback) | Volta um harness ao estado anterior a uma instalação. |
+| [backups](/docs/cli-reference/backups) | Apaga backups e registros de instalação antigos (`backups prune`). |
+| [verify](/docs/cli-reference/verify) | Verifica se uma instalação está presente e válida. |
+| [status](/docs/cli-reference/status) | Mostra o estado de instalação, verificação e divergência de todos os harnesses. |
+| [diff](/docs/cli-reference/diff) | Mostra a prévia do que uma instalação mudaria em um harness. |
+| [harnesses](/docs/cli-reference/harnesses) | Lista os harnesses compatíveis e encontra as ferramentas deles. |
+| [profile](/docs/cli-reference/profile) | Cria, mostra e altera o seu perfil. |
+| [routing](/docs/cli-reference/routing) | Confere as configurações de roteamento de modelos com sessões reais (`routing evaluate`). |
+| [learning](/docs/cli-reference/learning) | Revisa o que o ciclo de aprendizado opcional capturou (`learning review`). |
+| [migrate-workspace](/docs/cli-reference/migrate-workspace) | Move um workspace antigo, separado por harness, para a pasta compartilhada `.apothem`. |
+| [doctor](/docs/cli-reference/doctor) | Verifica a configuração inteira. |
+| [completion](/docs/cli-reference/completion) | Imprime um script de preenchimento automático do shell (bash, zsh, fish, PowerShell). |
 
 ## Contrato da saída JSON
 
-Todo comando, exceto `completion` (que emite um script de shell), aceita
-`--json` (abreviação de `--format json`) e, nesse caso, grava exatamente um
-documento JSON em stdout. Cada documento começa com uma
-chave `schema_version` de nível superior, um inteiro que hoje vale `1`:
+Todos os comandos, exceto `completion`, aceitam `--json` (forma curta de `--format json`)
+e então gravam exatamente um documento JSON na saída padrão:
 
 ```json
 {"schema_version": 1, "status": "success", "command": "verify", "...": "..."}
 ```
 
-- **Estabilidade.** Dentro de uma mesma `schema_version`, as mudanças são
-  aditivas: uma nova chave pode aparecer, mas nenhuma chave é renomeada ou
-  removida e nenhum valor muda de tipo. Qualquer outra mudança incrementa
-  `schema_version`.
-- **Artefatos versionados.** `profile show --json` emite o próprio perfil, então
-  sua `schema_version` é a versão do schema do perfil (também `1` hoje).
-- **Uma exceção.** `harnesses list --json` emite um array JSON (um objeto por
-  harness), como sempre fez, então não tem uma chave de nível superior para
-  carregar a versão. Envolvê-lo em um objeto quebraria os parsers existentes;
-  até que um incremento de versão faça isso, trate seu formato como
-  `schema_version` `1`.
-- **Erros.** As falhas esperadas usam o mesmo formato de documento com
-  `"status": "error"` e um objeto `error` que carrega `code`, `field`,
-  `reason` e `fix`.
+- **`schema_version`** é `1` hoje. Enquanto continuar igual, chaves podem ser adicionadas,
+  mas nenhuma é renomeada ou removida e nenhum valor muda de tipo.
+- **`profile show --json`** imprime o próprio perfil, portanto o `schema_version` é
+  o do perfil (também `1` hoje).
+- **`harnesses list --json` e `harnesses detect --json`** imprimem um array com
+  um objeto por harness, portanto não têm a chave `schema_version`. Considere o formato deles
+  como versão `1`.
+- **Erros esperados** têm `"status": "error"` e um objeto `error` com `code`,
+  `field`, `reason` e `fix`.
 
 ## Códigos de saída
 
-Todos os comandos usam o mesmo pequeno conjunto de códigos de saída; cada página
-lista os que o comando pode retornar.
+Cada página lista os códigos que o comando dela pode retornar.
 
 | Código | Significado |
 |---|---|
 | 0 | Sucesso |
-| 1 | Falha esperada: um erro de validação, de perfil, de harness, de projeto ou de adaptador |
-| 2 | Resultado parcial: o comando fez apenas parte do seu trabalho, como uma execução que gravou, removeu ou restaurou arquivos antes de uma falha, uma execução de `status` ou `harnesses list` em que um adaptador não conseguiu relatar, ou uma desinstalação que deixou alguns dos arquivos do Apothem no lugar (somente os comandos cuja página o lista) |
-| 64 | Erro de uso: uma opção ou um comando desconhecido, uma opção obrigatória ausente ou um valor de opção inválido |
+| 1 | Falha esperada: um erro de validação, perfil, harness, projeto ou adaptador |
+| 2 | Resultado parcial: o comando fez apenas parte do trabalho |
+| 64 | Erro de uso: opção ou comando desconhecido, opção obrigatória ausente ou valor de opção inválido |
+| 70 | Um erro que o Apothem não esperava: ele imprime um traceback do Python |
 
-Um erro de uso nunca toca o sistema de arquivos. Com `--json` (ou
-`--format json`), ele imprime um documento de erro com `"code": "cli.usage"`
-em vez do texto de uso simples, para que a automação consiga distinguir um
-sinalizador digitado errado de uma gravação parcial.
+Um erro de uso nunca altera um arquivo. Com `--json`, ele imprime um documento de erro
+com o código `cli.usage`, para que um script possa distinguir uma opção digitada errado de uma
+gravação parcial.
 
-Para os comandos slash e a visão geral da CLI de nível mais alto, consulte as
-páginas de referência [Visão geral da CLI](/docs/reference/cli) e
-[Comandos slash](/docs/reference/commands).
+Para uma única tabela com todas as opções, veja a [visão geral da CLI](/docs/reference/cli). Para
+comandos de barra, veja [Comandos de barra](/docs/reference/commands).

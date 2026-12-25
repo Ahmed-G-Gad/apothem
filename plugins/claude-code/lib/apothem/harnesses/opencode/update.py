@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Update logic for the opencode harness adapter."""
 
 from __future__ import annotations

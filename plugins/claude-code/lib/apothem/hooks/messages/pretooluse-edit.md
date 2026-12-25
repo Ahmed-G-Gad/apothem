@@ -1,8 +1,6 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Codebase isolation (Edit scope).
 
-Scope. Triggered on every Edit. Covers the project's own files only: a target outside the project root (the active harness's config root such as `~/.claude/`, its memory, the session scratchpad) or inside the project's gitignored Apothem working tree (`.apothem/`) is skipped. Public identifiers that share the id shape (`UTF-8`, `SHA-256`, `CVE-...`) are not plan terms.
+Scope. Triggered on every Edit. Covers the project's own files only: a target outside the project root (the active harness's config root such as `~/.claude/`, its memory, the session scratchpad) or inside the project's Apothem working tree (`.apothem/`) is skipped. Public identifiers that share the id shape (`UTF-8`, `SHA-256`, `CVE-...`) are not plan terms.
 
 Action. Scan ONLY the `new_string` (Edit is partial; pre-existing violations elsewhere in the file are out of scope unless this Edit touches them) for plan-internal terminology leaking into a product artifact: bracketed task/mandate identifiers of the shape `<1-3 uppercase letters>-<number>`, phase-campaign names (`Phase-B`, `AD-1`), plan-suite folder names, and internal launch/cleanup narrative.
 
@@ -26,7 +24,7 @@ Non-matching paths: no action. The scratch-convention check is scoped to the `_i
 
 Plan-internal identifier(s) {terms} in the new text for {path}. Product files must not carry plan, task or phase ids: rewrite the passage in plain domain language (do not just delete the id) and re-issue the edit.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The codebase-isolation scan of each Edit's `new_string`, the post-Edit always-on budget check, and the scratch path check. `conformity/always_on_budget_grep.py` (the budget measurement it relies on).
 - **Established by ↑** The PreToolUse Edit registration in `hooks/hooks.json` and the harness settings templates. `rules/operational-mandates.md` (plan-internal isolation). `rules/token-budget-discipline.md` (the always-on budget).

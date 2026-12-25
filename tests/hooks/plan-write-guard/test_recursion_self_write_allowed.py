@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A write to the Apothem source repo's own ``.apothem/plans/`` tree from
 the Apothem source repo working tree itself is allowed (recursion-self case).
 

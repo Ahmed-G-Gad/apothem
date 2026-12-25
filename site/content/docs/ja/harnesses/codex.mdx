@@ -1,16 +1,11 @@
 ---
 title: "Codex"
-description: "Codex（ベータ）向けの Apothem ハーネスアダプター。"
+description: "Apothem が OpenAI Codex 向けに設定するもの: 指示、フック、エージェント、共有スキル、それぞれの置き場所、スキル一覧の拡張方法、ファイルが読み込まれない原因。"
 machineTranslated: true
-sourceHash: "ec5b5414654bd737"
+sourceHash: "9aee8116afee3a39"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **ベンダー：** OpenAI
-- **インストール名：** `codex`
-- **ステータス：** ベータ
-- **ネイティブ設定：** `~/.codex/AGENTS.md`、`~/.codex/hooks.json`、
-  `~/.codex/hooks/`、`~/.codex/agents/*.toml`、および `~/.agents/skills/`
+OpenAI の Codex には、指示ブロック、フック、Codex 独自の TOML 形式のエージェント、Apothem のスキルが入ります。このアダプターはベータ版です。
 
 ## インストール
 
@@ -18,193 +13,111 @@ sourceHash: "ec5b5414654bd737"
 apothem install --harness codex
 ```
 
-アダプターは Codex ネイティブの命令とフックをインストールし、Apothem のエージェントを Codex の TOML エージェントに変換し、再利用可能なコマンドプロンプトを Codex のスキルとしてラップします。
+インストールには CPython 3.10 以降が必要で、見つからない場合は何も書き込まずに停止します。フックはその Python を完全なパスで実行します。Python を移動または削除した場合は、`apothem update --harness codex` を実行してください。
 
-**書き込まれるファイル：** `~/.codex/AGENTS.md`、`~/.codex/hooks.json`、
-`~/.codex/hooks/`、`~/.codex/agents/*.toml`、
-`~/.agents/skills/*/SKILL.md`、ユーザー起動スキル向けの `~/.agents/skills/*/agents/openai.yaml`、
-および `~/.config/apothem/{rules,templates}/` 配下のサポートファイル。インストールでは Apothem の
-データフォルダー（デフォルトは `~/.codex/.apothem/`）も作成され、その中に `contexts/`、`learning/`、`memory/` が置かれます。計画はプロジェクト内の `.apothem/plans/` にのみ置かれます。
+## 書き込まれるもの
 
-**フックインタープリター。** 何かを書き込む前に、インストールは CPython 3.10+ の
-インタープリターを解決します。`hooks.json` のすべてのフックは、そのインタープリターを絶対パスで実行します。macOS と Linux の `command` エントリーは Codex の実行時の PATH で最初に見つかる `python3` の代わりに、Windows の `commandWindows` エントリーは `py -3` ランチャーの代わりに、そのインタープリターを使います。
-インタープリターが移動または削除された後は、`apothem update --harness codex` を
-再実行してください。CPython 3.10+ が見つからない場合、インストールは
-ファイルを 1 つも書き込む前に停止します。
+[フォルダーを移した](#別の-codex-フォルダー)場合、`~/.codex/` は使用中のフォルダーを指します。
 
-`AGENTS.md` 内の Apothem ブロックは、Apothem サポートファイルのセクションで終わります。
-このセクションは、インストールされたスキルとルール内にあるリポジトリ形式の各参照が解決される先の絶対ディレクトリを示します。`rules/<name>.md` と `templates/...` は `~/.config/apothem/` 配下に、`hooks/...` は `~/.codex/hooks/` 配下に解決されます。
-Codex のインストールは `schemas/` ツリーも `conformity/` ツリーも同梱しないため、このセクションはどちらも列挙しません。
+| パス | 内容 |
+| --- | --- |
+| `~/.codex/AGENTS.md` | Apothem ブロック 1 つ: ルールの要約、あなたのプロファイル、サポートファイルの完全なパス。ブロックの周りのあなたの文章は残ります |
+| `~/.codex/hooks.json` | [フック](#フック)。あなたのフックに追加します |
+| `~/.codex/hooks/` | フックが実行するスクリプト |
+| `~/.codex/agents/*.toml` | Codex エージェントとしての[サブエージェント](#サブエージェント)。ほかのツールは読みません |
+| `~/.codex/.apothem/` | あなたのデータ: `contexts/`、`learning/`、`memory/`。[プラン](/docs/reference/plans-discipline)は各プロジェクトに残ります |
+| `~/.agents/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home)。[ほかのツールも読み込み](/docs/reference/harness-registry#shared-roots)、インストールはそのツール名を表示します |
+| `~/.config/apothem/rules/`、`templates/` | ルールとテンプレートの全文 |
 
-**ユーザー起動スキル。** Codex は `disable-model-invocation` キーを無視します。
-ソースで `disable-model-invocation: true` が設定されているすべてのスキルまたはコマンドについて、アダプターは `SKILL.md` の隣に `policy.allow_implicit_invocation: false` を指定した `agents/openai.yaml` を書き込みます。
-これにより、Codex がそのスキルを自ら選ぶことはありません。`$skill-name` を使えば、引き続き明示的に実行できます。
-[Codex のスキルに関するドキュメント](https://developers.openai.com/codex/skills)を参照してください。
+- **ルールは `~/.codex/rules/` に置きません。** Codex はそのフォルダーを `.rules` の実行ポリシー用に使います。
+- **含めない名前:** `goal`、`plan`、`research`。Codex には独自の `/plan` と `/goal` があり、このフォルダーを読む別のツールには `/research` があります。
 
-**スキル一覧のサイズ。** セッションの開始時、Codex はインストール済みの各スキルを
-説明付きで一覧にします。その上限はモデルのコンテキストウィンドウの 2%、
-ウィンドウサイズが不明な場合は 8,000 文字です。一覧がこれより長いと、まず説明が
-短縮され、スキルが多い場合は一部が一覧から外れることがあります
-（[build skills](https://learn.chatgpt.com/docs/build-skills)）。Codex 向けの
-インストールは Apothem のすべてのスキルとコマンドを書き込み、その説明は合計
-10,000 文字を超えるため、既定の上限では短縮されることがあります。説明を省略させないには、`~/.codex/config.toml` で上限を
-引き上げます。
+**ブラウザーとデスクトップ:** どちらも ChatGPT デスクトップアプリに組み込まれていて、Codex から使えます。組み込みブラウザーと、対応地域の macOS と Windows でほかのアプリを操作する Computer Use です。Codex CLI と IDE 拡張機能にはブラウザーがなく、OpenAI の Computer Use のページもこれらに触れていません。
+
+## スキル
+
+2026 年 12 月 10 日以降の Codex CLI リリースは、セッションの開始時に、インストール済みの各スキルを名前と場所だけで一覧にします（[build skills](https://learn.chatgpt.com/docs/build-skills)）。その後、Codex はあなたのタスクをスキル名と照合します。名前だけでは内容が足りない場合は、`$skill-name` で自分でスキルを呼び出してください。
+
+**自分だけが開始できるスキル。** Codex は `disable-model-invocation` を無視します。そのため、これらのスキルには、インストールが `policy.allow_implicit_invocation: false` を指定した `agents/openai.yaml` ファイルを追加し、Codex が自分で選ばないようにします。`$skill-name` は引き続き使えます。
+
+**説明文を元に戻すには**、次の内容を `~/.codex/config.toml` に追加して Codex を再起動してください。
 
 ```toml
+[features]
+omit_skill_descriptions = false
+
 [skills]
 max_context_tokens = 8000
 ```
 
-Codex が受け付ける上限は 10,000 トークンです。この上限は最初の一覧にだけ
-適用され、スキルの完全な指示は Codex がそのスキルを実行するときに読み込みます。
+2 つ目の設定は、一覧の予算を最大 10,000 トークンまで引き上げます。既定はモデルのコンテキストウィンドウの 2%、ウィンドウサイズが不明な場合は 8,000 文字です。このインストールが書き込むスキルの説明文は、合計で 8,000 文字を超えます。一覧が収まらない場合、Codex はまず説明文を短くし、次にスキルを省いて警告を表示します。予算が対象とするのはこの一覧だけです。Codex はスキルを実行するときには全文を読みます。
 
-## プロファイルからネイティブ設定へのマッピング
+## フック
 
-アダプターは Apothem の共有コホートを読み取り、それぞれを正しい Codex の面にインストールします。
-命令は `AGENTS.md` へ、フックは `hooks.json` と `hooks/` へ、エージェントは TOML へ、スキルは `~/.agents/skills/` へ、ネイティブでない Markdown のルール/テンプレートはサポート素材として `~/.config/apothem/` へインストールされます。
+| イベント | 実行される内容 |
+| --- | --- |
+| `SessionStart` | モデルにセッションの詳細と常設ルールを渡します。コンパクション（会話の圧縮）の後は、作業状態を復元する手順も渡します。フォークしたセッションでは実行しません。すでに持っているためです |
+| `PreToolUse`（シェルコマンドとファイル編集） | モデルに助言する[ガード](/docs/reference/hooks) |
+| `Stop` | 有効にした場合の、セッション終了の手順 |
 
-変換された各ヘルパーは `name`、`description`、`developer_instructions` を設定し、後者はヘルパーの本文を保持します。
-モデルも推論エフォートも設定されないため、各ヘルパーはセッションの選択を継承します。
-Codex にはヘルパーごとのツールリストもターン数の上限もないため、ヘルパーの `tools` と `maxTurns` は引き継がれません。
+ガードが失敗するか時間切れになった場合、操作はそのまま実行されます。
 
-読み取り専用のヘルパー（[エージェントのリファレンス](/docs/reference/agents)を参照）は、自身の指示の中で何も編集しないと述べています。
-読み取り専用は、ヘルパーの TOML ファイルではなく、親セッションのサンドボックスによって強制されます。すべてのヘルパーは、それを開始したセッションのサンドボックスと承認の設定の下で実行されます。
-ヘルパーファイルはセッションのサンドボックスモード、承認ポリシー、モデルプロバイダー、MCP サーバーを上書きできないため、アダプターはそれらを 1 つも書き込みません。また、ヘルパーの指示は編集を避けるよう求めることはできても、別個の読み取り専用サンドボックスを作り出すことはできません。
-読み取り専用の制限を拘束力のあるものにするには、Codex のセッション自体でサンドボックスと承認の制御を設定してください。
-この制限を追加したリリースより古い `Codex` のビルドは、ヘルパーファイル内の `sandbox_mode` をまだ尊重する可能性があります。それがどのリリースかを Apothem は確定しておらず、いずれにせよ `sandbox_mode` は書き込みません。
+## サブエージェント
+
+各サブエージェントファイルは `name`、`description`、`developer_instructions` を設定します。モデルや推論の強度は設定しないため、サブエージェントはセッションの設定を使います。Codex にはサブエージェントごとのツール一覧やターン数の上限がないため、これらは失われます。
+
+**読み取り専用のサブエージェントは固定されません。** 指示には何も編集しないよう書かれていますが、すべてのサブエージェントは、起動したセッションのサンドボックス設定と承認設定のもとで動きます。読み取り専用を強制するには、セッションにその設定をしてください。サブエージェントファイルは、これらの設定も、モデルプロバイダーや MCP サーバーも上書きできません。古い Codex はサブエージェントファイルの `sandbox_mode` にまだ従う可能性があります。どのリリースで従わなくなったかを Apothem は把握しておらず、この指定は書き込みません。
 
 ## 互換性に関する注意
 
-`~/.agents/skills/` は Codex が所有する共有ルートです。サポート対象の他の 10 のツールもこれを読み込むため（[ハーネスレジストリ](/docs/reference/harness-registry)に列挙されています）、Codex のインストールがそこに書き込む Apothem のスキルはそれらのツールにも表示されます。
-それらのツールのうち 4 つは、インストールしたときに自らもこのフォルダーに書き込み（レジストリでは共同インストーラーとして列挙されています）、Codex のインストールが書き込むのと同じファイルを書き込むため、Codex のインストールがないマシンにもスキルが存在します。
-`~/.config/apothem/` 内のルールとテンプレートについても同様で、7 つのプロジェクトスコープのアダプターもこれらを書き込みます。
-このフォルダーは、`CODEX_HOME` が何であっても常にあなたのユーザーホームにあります。Codex は `$HOME/.agents/skills` を読むため、`~/.codex` 以外の `CODEX_HOME` は Codex のファイルを移動させますが、スキルは移動させません。
-このフォルダーを使うすべての Apothem のインストールはそこに同じファイルを書き込み、インストールはどのインストールがそれを使っているかを記録するため、インストールする順序は関係ありません。
-Codex のアンインストールは、スキルをまだ使っている他の Apothem のインストールがない場合にのみそれらを取り除きます。そうでなければスキルを残し、どのインストールが使っているかを示します（[アンインストール](#アンインストール)を参照）。
-登録された所有者は、ベンダーがそのパスを文書化しているツールです。
-ファイルを配置したインストールは、まだそれらを使っているインストールのいずれかであり、インストールの注記がそれを名指しします。
-Apothem が書き込んだのではなく、Apothem のスキルと同じ名前を持つスキルフォルダーはそのまま残され、その名前を挙げる警告が出ます。
-インストール時には、それらのツールを名指しする注記が出力されます。
-インストールがエージェントを書き込む `~/.codex/agents/` は共有ルートではありません。サポート対象の他のツールで、それを読み込むと文書化しているものはないため、インストールの注記はこのフォルダーを挙げません。
+Codex は自身のホームフォルダーから指示ファイルを 1 つだけ読み込みます。`AGENTS.override.md` にテキストがあればそれを、なければ `AGENTS.md` を読みます。そのため、**テキストのある `AGENTS.override.md` は Apothem ブロックを隠します。** インストール、更新、verify は、そのファイル名を示す注記を表示します。verify は合格します。
 
-Apothem は `CODEX_HOME` を Codex と同じように読みます。値は書かれたとおりに使われます。先頭の `~` は展開されず、相対的な値は、コマンドを実行するフォルダー配下のフォルダーを指します。
-空の `CODEX_HOME` は未設定として扱われます。
-Codex は、`CODEX_HOME` が存在しないフォルダーを指していると、エラーで停止します。インストールがそのフォルダーを作成するため、インストールの実行後は Codex が起動します。
+- ブロックを読み込むには、override ファイルを空にするか削除するか、そのテキストを `AGENTS.md` のブロックの外に移してください。
+- 空の override ファイルや、`AGENTS.md` へのシンボリックリンクは問題ありません。ハードリンクやコピーは使えません。インストールが `AGENTS.md` を書き直すと、別のファイルになります。
 
-`~/.config` 配下の `CODEX_HOME` は、ドットファイル管理ツールが作るように `~/.config` がホームディレクトリ内へのリンクである場合に機能します。Windows ではジャンクションもリンクとして扱われます。
-ホームディレクトリの外へ向かう `~/.config` のリンクは、`CODEX_HOME` がどこにあっても、すべての Codex のインストールを、ファイルを 1 つも書き込む前に停止させます。インストールは `~/.config/apothem/` 内の共有ルールとテンプレートも書き込むためです。
-`CODEX_HOME` をリンクの行き先のフォルダーに設定しても解決しません。代わりに、リンクがホームディレクトリ内のフォルダーを指すようにしてください。
-ホームディレクトリ内のパスとして書かれていても、リンクによってその外へ出る `CODEX_HOME`（たとえば、`~/work` が別のドライブにリンクされている `~/work/codex`）は、リンクが `CODEX_HOME` より上のどこにあっても、インストール、アンインストール、`apothem rollback` を停止させます。
-ホームディレクトリの外のパスとして書かれた `CODEX_HOME` はそのまま使われます。
-インストールが `CODEX_HOME` 内に書き込むパス上のリンクもインストールを停止させます。その際のメッセージは `target path crosses a link` で、そのリンクが `CODEX_HOME` を含むフォルダーの外へ向かう場合は `target escapes the allowed materialization root` です。
+## 別の Codex フォルダー
 
-`CODEX_HOME` はシェルのプロファイルから来るとは限りません。
-プロジェクトの `.envrc` や、source するスクリプトも設定できます。
-それがホームディレクトリの外のフォルダーを指している場合、インストール、更新、アンインストール、`apothem rollback` はそのフォルダー内のファイルを変更します。それが指定されたフォルダーだからです。
-ホームディレクトリの外へ向かう `~/.config` のリンクは、その場合でもインストールを停止させます。
-それを設定するプロジェクトのフォルダーで Apothem を実行する前に、`CODEX_HOME` を確認してください。
+`CODEX_HOME` を設定すると、Codex とインストールの両方が `~/.codex/` の代わりにそのフォルダーを使います。スキルは `~/.agents/skills/` に、ルールは `~/.config/apothem/` に残ります。
 
-Codex は `~/.codex/rules/` を `.rules` 実行ポリシー用に予約しています。
-Apothem は Markdown の振る舞いルールをそこに配置しません。それらを `~/.config/apothem/` に保持し、`AGENTS.md` とインストールされたスキルから参照します。
-以前のリリース（[変更履歴](/docs/changelog)に記載）は、インストールと更新のたびに、`~/.codex/rules/` を `~/.apothem/backups/<timestamp>/codex/.codex/rules/` にコピーしたうえで、あなたの `.rules` ファイルごとフォルダー全体を削除していました。
-現在のリリースはそのコピーを保持するバックアップセットを削除することはありませんが、以前のリリースの保持ポリシーによって、古いセットがすでに削除されている可能性があります。
-Apothem を再度実行する前に `~/.apothem/backups/` を別の場所にコピーし、`.rules` ファイルを手で `~/.codex/rules/` に戻してから、`apothem update` を実行してください。
-`apothem rollback --install-id` は以前のインストール全体を取り消すため、これらのファイルを復旧する方法ではありません。
+- **完全なパスを使ってください。** Codex と同じく、先頭の `~` は展開されず、相対パスは現在いるフォルダーによって変わります。空の値は未設定とみなします。
+- **フォルダーは存在しなくてもかまいません。** Codex はフォルダーがないと停止しますが、インストールは作成します。
+- **プロジェクトが設定する場合があります。** `.envrc` や、あなたが読み込むスクリプトなどです。その場合、インストール、更新、アンインストール、`apothem rollback` は、ホームフォルダーの外であっても、そのフォルダー内のファイルを変更します。そのようなプロジェクトで Apothem を実行する前に、この変数を確認してください。
 
-Codex は、そのホームフォルダー（`~/.codex`、または `CODEX_HOME` が指すフォルダー）から命令ファイルを 1 つ読み込みます。そのファイルにテキストがあれば `AGENTS.override.md` を、そうでない場合に限り `AGENTS.md` を読み込みます。
-Apothem ブロックは `AGENTS.md` に入るため、そのフォルダーにテキストのある `AGENTS.override.md` があると、Codex はブロックを読み込みません。ただし、オーバーライドが `AGENTS.md` へのシンボリックリンクである場合は除きます。
-ハードリンクやコピーは、インストールが `AGENTS.md` を書き直した時点で別のファイルになるため、注記の対象になります。
-そうなった場合、`apothem install`、`apothem update`、`apothem verify` はそのファイルを名指しする注記を出力します。
-空の `AGENTS.override.md` は読み飛ばされるため、注記は出ません。
-ブロックを読み込ませるには、オーバーライドを空にするか削除するか、そのテキストを `AGENTS.md` の Apothem ブロックの外に移してください。
+### リンク
+
+Windows のジャンクションもリンクとみなします。
+
+| リンク | 結果 |
+| --- | --- |
+| `~/.config` がホームフォルダー内のフォルダーを指す | リンクをたどります |
+| `~/.config` がホームフォルダーの外を指す | `CODEX_HOME` が何であっても、すべての Codex インストールは書き込む前に停止します。リンク先をホームフォルダー内にしてください |
+| `CODEX_HOME` がホームフォルダー内のパスで、リンクによって外に出る | インストール、アンインストール、ロールバックが停止します。代わりに外のパス自体を指定してください |
+| `CODEX_HOME` 内でインストールが書き込むパス上にリンクがある | インストールは `target path crosses a link` で停止します。`CODEX_HOME` を含むフォルダーの外に出る場合は `target escapes the folders Apothem may write to` で停止します |
 
 ## Codex プラグイン
 
-Apothem は、リポジトリのプラグインマーケットプレイスから追加する Codex プラグインも提供しています（[インストールガイド](/docs/install)のチャネル 7 にコマンドが列挙されています）。
-このプラグインはブートストラップです。エンジンを実行するエントリースキルを 1 つ同梱し、上に列挙したすべてのものは `apothem install --harness codex` が書き込みます。
+リポジトリのマーケットプレイスから Codex プラグインを追加することもできます（[コマンド](/docs/install)のチャネル 7）。このプラグインは、Apothem を実行するスキル `apothem` を 1 つ含みます。このページに書かれているすべての内容は、引き続き `apothem install --harness codex` が書き込みます。
 
-プラグインは `plugins/apothem/` にあります。
-そのマニフェストはルートの `plugin.json` で、Codex が新しいパッケージ向けに文書化している場所です。
-Codex はプラグインのルートからプラグインの `skills/` ディレクトリを検出するため、マニフェストはスキルのパスを指定しません。
-その隣には、古い場所しか読まない Codex のビルド向けの互換性のためのフォールバックとして `.codex-plugin/plugin.json` ファイルが残されています。Codex は引き続きこれをサポートし、プラグインの識別情報についてはルートのマニフェストを正規のものとして扱います。
-どちらのファイルもリリースのバージョンを持ち、テストがそれらをエンジンのバージョンに一致させます。
+- **配置。** プラグインは `plugins/apothem/` にあります。マニフェストはルートの `plugin.json` です。`.codex-plugin/plugin.json` は、その場所だけを読む古い Codex ビルド向けのコピーです。Codex は `skills/` を自分で見つけます。
+- **エージェント、フック、MCP サーバーはありません。** Codex は、プラグイン内のエージェントを文書化していません。プラグインのフックは Codex デスクトップで手動インストールしたプラグインに限られ、自動では信頼されません。
+- **マーケットプレイスのポリシー。** `policy.installation` は `AVAILABLE`、`policy.authentication` は `ON_INSTALL` で、Codex が文書化している既定値です。
 
-プラグインはエージェント、フック、MCP サーバーを同梱しません。
-Codex はプラグイン向けのカスタムエージェントのコンポーネントを文書化していないため、エンジンは引き続きエージェントを `~/.codex/agents/*.toml` に書き込みます。
-プラグインに同梱されたフックは、Codex デスクトップに手動でインストールされたプラグインに限られ、自動的には信頼されないため、エンジンは引き続きフックを `~/.codex/hooks.json` に書き込みます。
+## 確認・更新・アンインストール
 
-マーケットプレイスのエントリーは、Codex が作成者に常に含めるよう求めている `policy` ブロックを設定します。`policy.installation` は `AVAILABLE`、`policy.authentication` は `ON_INSTALL` で、Codex が新しいエントリー向けに文書化しているデフォルトです。
+3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Codex の場合は次のとおりです。
 
-## 検証
+- **古いリリースからの最初の更新**は、スキルフォルダーをすべてのインストールに共通の形式に書き直すことがあります。先にバックアップし、`apothem rollback --harness codex` で元に戻せます。
+- **アンインストールは、ほかのツールのスキルも削除します。** ただし、別の Apothem インストールが使っている場合は残します。
+- **独自の `CODEX_HOME` を使っている場合**、以前のリリースはそのフォルダーの隣の `.agents/skills/` と `.config/apothem/` にコピーを書き込みました。どのアンインストールもこれらを削除しません。手作業で削除してください。
 
-```bash
-apothem verify --harness codex
-```
+### `.rules` ファイルの復旧
 
-verify コマンドは次のことを確認します。
+以前のリリースは、インストールと更新のたびに、あなたの `.rules` ファイルを含む `~/.codex/rules/` 全体を削除していました。該当するリリースは[変更履歴](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)に記載しています。各リリースは先にフォルダーを `~/.apothem/backups/<timestamp>/codex/.codex/rules/` にコピーしました。このリリースはそのコピーを削除しませんが、以前のリリースは削除した可能性があります。
 
-1. ネイティブ設定が想定されたパスに存在すること。
-2. 管理対象の各ターゲットが存在すること。管理対象のファイルは空ではなく、JSON または YAML の設定は解析できること。`--profile PATH` を追加すると、インストールされたファイルがそのプロファイルと一致することも確認します。
-3. アダプター固有の検証ルーチンが成功を報告すること。
+1. Apothem を再び実行する前に、`~/.apothem/backups/` を別の場所にコピーしてください。
+2. そこから `.rules` ファイルを、手作業で `~/.codex/rules/` にコピーして戻してください。
+3. `apothem update --harness codex` を実行してください。
 
-Apothem ブロックが `AGENTS.md` にあり、テキストのある `AGENTS.override.md` が Codex のホームでその隣にある場合、Codex はブロックの代わりにそのファイルを読み込むため、verify はそのオーバーライドを名指しする注記も出力します。
-この注記によって確認が失敗することはなく、ブロックがインストールされていない場合、verify は注記を出しません。
+この目的に `apothem rollback --install-id` を使わないでください。このコマンドは以前のインストール全体を元に戻します。
 
-## 更新
-
-```bash
-apothem update --harness codex
-```
-
-Codex のブートストラップ、変換されたエージェント、スキル、サポートコホートを更新します。
-
-`~/.agents/skills/` 内のスキルフォルダーは、そのフォルダーへのすべての Apothem のインストールが共有する 1 つの形式で書き込まれます。`SKILL.md` のヘッダーキー `version`、`updated`、`archetype`、`portability` は `metadata` マップの下に置かれ、`userInvocable` は `user-invocable` と書かれます。
-アップグレード後の最初の更新は、Codex のインストールが以前に書き込んだフォルダーをその形式に書き直し、変更する各フォルダーをバックアップします。
-`apothem rollback --harness codex` でそれらを復元できます。
-
-## アンインストール
-
-```bash
-apothem uninstall --harness codex
-```
-
-`~/.codex/AGENTS.md` から Apothem ブロックを取り除き、その外側にあるテキストはそのまま残します。また、`~/.codex/hooks.json` から Apothem のエントリを取り除き、あなた自身のエントリは残します。
-さらに、`~/.codex/hooks/`、`~/.codex/agents/`、`~/.agents/skills/`、`~/.config/apothem/{rules,templates}/` 内にある Apothem のファイルを取り除きます。ただし、他の Apothem のインストールがまだそれらを使っている場合は除きます（アンインストールはそれらを残し、一覧表示します）。これらのフォルダー内の他のファイルはそのまま残ります。
-`~/.agents/skills/` から取り除かれたスキルは、これを読み込む他のツールからも消えます（[互換性に関する注意](#互換性に関する注意)を参照）。
-`CODEX_HOME` を `~/.codex` 以外のフォルダーに設定し、以前のリリースでインストールした場合、そのリリースがそのフォルダーの隣に書き込んだコピー（`<CODEX_HOME>/../.agents/skills/` と `<CODEX_HOME>/../.config/apothem/`）は取り除かれません。手動で削除してください。
-各ファイルは、変更または削除される前に `~/.apothem/backups/` 配下にバックアップされます。
-共有プロファイルの YAML と Apothem エンジンには影響しません。
-
-## コンフォーミティゲート
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-プロジェクトのフォルダーから実行します。Windows では、`python3` の代わりに `python` を使い、
-フルパスを指定します。Windows PowerShell と cmd は `~` を展開しないためです。
-PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、
-cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。このパスは
-インストーラーがエンジンを置く場所で、`-E -s` はあなたの `PYTHONPATH` とユーザーの
-site-packages をゲートから締め出します。両者とその他のインストールについては
-[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-## トラブルシューティング
-
-| 症状 | 対処 |
-|---------|-----|
-| 設定ファイルが見つからない | `apothem install --harness codex` を再実行する |
-| 検証が失敗した | `apothem update --harness codex` を実行してから、再度検証する |
-| 想定外の設定内容 | `~/.config/apothem/profile.yaml` または `--profile PATH` を確認してから、`apothem update --harness codex` を再実行する |
-
-## 設定ノブ
-
-| フラグ | デフォルト | 説明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | ファイルを書き込まずにインストールをプレビューする。 |
-
-## 関連項目
-
-- [すべてのハーネス](/docs/harnesses) — サポート対象ツールの完全なカタログ
-- [インストールガイド](/docs/install) — このハーネスに Apothem をインストールする
-- [`apothem harnesses` リファレンス](/docs/cli-reference/harnesses) — CLI からアダプターを一覧表示して調べる
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

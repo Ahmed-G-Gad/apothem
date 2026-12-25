@@ -1,15 +1,13 @@
 ---
 title: "Claude Code"
-description: "Adapter harness Apothem untuk Claude Code (GA)."
+description: "Yang disiapkan Apothem untuk Claude Code: plugin dengan skill dan agen pembantunya, aturan, hook, izin, dan baris status, tempat masing-masing, serta apa yang bisa salah."
 machineTranslated: true
-sourceHash: "7a39f5ce6112be72"
+sourceHash: "97d5dd95e0a2934c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Anthropic
-- **Nama instalasi:** `claude-code`
-- **Status:** GA
-- **Konfigurasi native:** `~/.claude/`
+Claude Code milik Anthropic mendapat set lengkap Apothem: skill, agen pembantu, dan gaya
+keluaran sebagai plugin, ditambah aturan, hook, izin, dan satu blok di
+`CLAUDE.md` Anda. Adapter-nya sudah tersedia umum (GA).
 
 ## Instalasi
 
@@ -17,7 +15,92 @@ sourceHash: "7a39f5ce6112be72"
 apothem install --harness claude-code
 ```
 
-Adapter `claude-code` memasang korpus Apothem bersama ke dalam pohon penemuan native Claude Code. Agen Markdown, aturan, skill, output-style, dan pengaturan dipasang di lokasi native-nya; prompt command dikonversi menjadi skill sehingga alur kerja yang dapat digunakan ulang tetap terlihat melalui permukaan skill Claude Code saat ini. Perender statusline disalin ke `~/.claude/.apothem/support/statuslines/` tetapi tidak dirangkai: Claude Code membaca baris statusnya hanya dari pengaturan `statusLine`, yang tidak pernah ditulis adapter. Untuk menyalakannya, salin nilai `statusLine` dari `~/.claude/.apothem/support/statuslines/conformity.json` ke `settings.json`:
+Lalu mulai ulang Claude Code. Claude Code mengambil plugin saat dimulai.
+
+### Yang ditulis tiap jalur instalasi
+
+Anda juga bisa memasang plugin yang diterbitkan dari dalam Claude Code
+([instalasi plugin](/docs/install#1-claude-code-plugin)). Hasilnya lebih sedikit:
+
+| Bagian | Instalasi lewat pengelola plugin | `apothem install` |
+|------|------------------------|-------------------|
+| Skill dan perintah | `/apothem:<name>` | Sama |
+| Agen pembantu dan gaya keluaran | `apothem:<name>` | Sama |
+| Hook | Milik plugin sendiri, dijalankan oleh salinan Apothem yang dibundelnya | Di `settings.json`, dijalankan oleh Python yang ditemukan instalasi |
+| Aturan | Di dalam plugin, dibaca saat diminta; tidak ada yang dimuat saat peluncuran | Di `~/.claude/rules/`, tempat Claude Code memuatnya |
+| Blok `CLAUDE.md`, izin, berkas pendukung | Tidak ditulis | Ditulis |
+
+**Pakai salah satu saja.** Jika keduanya aktif, instalasi mencetak peringatan, kedua salinan
+plugin dimuat, dan sebuah hook Apothem bisa berjalan dua kali. Untuk mematikan yang diterbitkan, jalankan
+`claude plugin disable apothem@apothem` atau pakai `/plugin`.
+
+## Yang ditulis
+
+| Di bawah `~/.claude/` | Apa isinya |
+| --- | --- |
+| `settings.json` | Izin, hook, dan entri plugin, [digabungkan ke milik Anda](/docs/reference/settings) |
+| `CLAUDE.md` | Satu blok Apothem: profil Anda, dan tempat berkas pendukung. Teks Anda di sekitarnya tetap |
+| `rules/` | Aturan |
+| `.apothem/support/` | Skrip dan berkas yang dipakai hook, aturan, dan skill |
+| `.apothem/plugins/claude-code/apothem/` | Plugin. Marketplace lokalnya bernama `apothem-local` |
+| `.apothem/contexts/`, `learning/`, `memory/` | Data Anda. [Rencana](/docs/reference/plans-discipline) tetap di setiap proyek, di bawah `.apothem/plans/` |
+
+- **Baris rekan penulis dimatikan.** Instalasi mengatur `attribution` agar Claude
+  Code tidak menambahkan baris tentang dirinya pada commit dan pull request. Nilai yang Anda atur
+  di sana, atau di `includeCoAuthoredBy` yang lebih lama, tetap. Plugin yang dipublikasikan saja tidak bisa
+  mengaturnya; untuk hasil yang sama, tulis
+  `"attribution": {"commit": "", "pr": "", "sessionUrl": false}` di `settings.json` Anda sendiri.
+- **Hook memulai Python dengan `-E -s`,** sehingga `PYTHONPATH`, variabel `PYTHON*` lainnya,
+  dan site-packages pengguna Anda tidak pernah dimuat ke dalamnya.
+- **Berkas milik Anda tetap,** termasuk `commands/` dan `hooks/`. Skill, agen pembantu, dan
+  gaya keluaran yang disalin rilis sebelumnya ke `~/.claude/skills/`, `agents/`, dan
+  `output-styles/` dicadangkan lalu dibuang bila catatan instalasi menunjukkan Apothem
+  yang menulisnya. Yang sudah Anda ubah tetap, dengan peringatan.
+- **Alat lain membaca `CLAUDE.md` ini,** jadi mereka juga melihat blok itu. Instalasi
+  menyebut nama mereka, dan
+  [registri](/docs/reference/harness-registry#shared-roots) menyatakan kapan masing-masing membacanya.
+- **Pengaturan `workspace` pada profil hanya memindahkan folder plugin,** bukan ketiga
+  folder data. Dengan `workspace.scope: user-home` dan `CLAUDE_CONFIG_DIR` selain
+  `~/.claude`, foldernya `plugins/claude-code-<id>/apothem/`, sehingga setiap
+  instalasi menyimpan salinannya sendiri.
+
+### Cara plugin diaktifkan
+
+Jika perintah `claude` ada di `PATH` Anda, instalasi menjalankan
+`claude plugin marketplace add` dan `claude plugin install apothem@apothem-local`
+pada cakupan pengguna ([perintah plugin](https://code.claude.com/docs/en/plugins/cli-reference)).
+Tanpa perintah itu, atau jika salah satunya gagal, instalasi menulis entri `extraKnownMarketplaces` dan
+`enabledPlugins` ke `settings.json`, dan Claude Code mengaktifkan plugin saat
+dimulai berikutnya.
+
+### Folder konfigurasi lain
+
+Atur `CLAUDE_CONFIG_DIR` dan Apothem memasang di sana, bukan di `~/.claude/`, seperti yang
+dilakukan Claude Code. Setiap instalasi dan pembaruan mencetak folder yang dipakainya. Di halaman ini
+`~/.claude/` berarti folder yang sedang dipakai.
+
+- **Atur di kedua tempat:** tempat Anda menjalankan Claude Code dan tempat Anda menjalankan Apothem.
+  Apothem tidak membacanya dari blok `env` di pengaturan Anda.
+- **Pakai path lengkap.** `~` di awal berfungsi. Path relatif bergantung pada folder
+  tempat Anda berada, jadi diberi peringatan. Instalasi atau pembaruan berhenti jika path itu adalah
+  direktori home Anda, folder di atasnya, atau satu drive penuh; `verify` dan `uninstall` tetap bekerja
+  di sana. Path di dalam direktori home Anda yang diarahkan oleh tautan ke luar menghentikan instalasi,
+  pencopotan, dan rollback. Untuk memakai folder di luar home Anda, berikan path folder itu sendiri.
+- **Instalasi di folder lama tetap ada,** dan sebuah catatan menyebutnya. Untuk memperbarui atau membuangnya,
+  jalankan perintah dengan variabel itu tidak diatur atau diatur ke folder tersebut.
+- **Teks Anda di `~/.claude/` bisa berhenti dimuat**
+  ([memori](https://code.claude.com/docs/en/memory)). Untuk mempertahankan `CLAUDE.md` Anda, tambahkan
+  baris `@~/.claude/CLAUDE.md` ke yang baru, di luar blok Apothem. Jika
+  `~/.claude/` juga punya instalasi Apothem, copot dulu instalasi itu, atau kedua blok
+  akan dimuat. Salin aturan Anda sendiri ke `rules/` yang baru. Jangan jadikan folder itu tautan:
+  instalasi berhenti pada tautan di path yang ditulisnya.
+
+## Aktifkan baris status
+
+Claude Code mengambil baris statusnya hanya dari pengaturan `statusLine`, yang tidak pernah
+ditulis Apothem. Salin nilainya dari
+`~/.claude/.apothem/support/statuslines/conformity.json` ke `settings.json`. Path
+Anda sudah terisi:
 
 ```json
 "statusLine": {
@@ -26,182 +109,81 @@ Adapter `claude-code` memasang korpus Apothem bersama ke dalam pohon penemuan na
 }
 ```
 
-Berkas yang disalin sudah menyebut interpreter dan folder home Anda. Perintahnya memulai Python dengan `-E -s`, seperti hook, dan menyebut interpreter tanpa tanda kutip; bila path interpreter berisi spasi, pemasangan menulis bentuk pendek Windows 8.3-nya di sana jika volume memilikinya. Entri hook di `settings.json` tetap memakai path lengkap. Tidak ada pemasangan atau pembaruan yang mengubah `statusLine`, jadi jika Anda menyalin perintah dari cuplikan sebelumnya, yang tidak memiliki `-E -s`, tambahkan sendiri `-E -s` setelah interpreter. Rilis sebelumnya menyalin perender ke `~/.claude/statuslines/`: pembaruan menghapus salinan tersebut bila tidak berubah dan `statusLine` Anda tidak lagi menjalankannya, dan jika tidak, menyebut setiap salinan yang dipertahankannya; jadi arahkan `statusLine` Anda ke path baru. Untuk ini pembaruan hanya membaca `~/.claude/settings.json`: jika berkas pengaturan proyek, lokal, atau terkelola menjalankan perender lama, arahkan juga perintah itu ke path baru. Pembaruan menyebutkannya saat menghapus perender.
+- [Jeda pemakaian](/docs/reference/hooks#usage-pause) membutuhkan baris status ini.
+- Path Python tidak diberi tanda kutip. Jika path Anda mengandung spasi, instalasi menulis
+  bentuk pendek Windows-nya bila drive tersebut punya.
+- Jika Anda menyalin perintah dari rilis sebelumnya, tambahkan sendiri `-E -s` setelah
+  interpreter. Tidak ada pembaruan yang mengubah `statusLine`.
+- Rilis sebelumnya menyimpan skrip di `~/.claude/statuslines/`. Pembaruan membuang
+  salinan yang tidak diubah setelah `statusLine` Anda tidak lagi memakainya, dan menyebut setiap salinan yang
+  dipertahankan. Pembaruan hanya memeriksa `~/.claude/settings.json`: ubah sendiri path di
+  berkas pengaturan proyek, lokal, atau terkelola mana pun.
 
-**Berkas yang ditulis:** `settings.json`, blok Apothem di `CLAUDE.md`, `agents/`, `rules/`, `skills/`,
-`.apothem/support/statuslines/`, `output-styles/`, dan pohon pendukung `.apothem/support/`
-(`.apothem/support/hooks/`, `.apothem/support/conformity/`,
-`.apothem/support/schemas/`, `.apothem/support/templates/`) di bawah `~/.claude/`.
-Instalasi juga membuat folder data Apothem, secara default `~/.claude/.apothem/`,
-berisi `contexts/`, `learning/`, dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
-Berkas command dikonversi menjadi
-direktori skill anak. Dispatcher hook dan gerbang konformitas berjalan dari
-salinan termaterialisasinya — entri hook di `settings.json` memanggil
-`~/.claude/.apothem/support/hooks/dispatch.py` dan
-`~/.claude/.apothem/support/conformity/gate.py` melalui jalur absolut, sehingga
-tidak diperlukan paket `apothem` yang dapat diimpor di host. Setiap entri
-menjalankan Python dengan `-E -s`, sehingga `PYTHONPATH`, variabel `PYTHON*`
-lainnya, dan site-packages pengguna Anda tidak pernah mencapai hook.
+## Aturan
 
-`~/.claude/CLAUDE.md` tetap milik operator. Adapter menulis satu blok Apothem
-yang dibatasi sentinel ke dalamnya, yang memuat proyeksi profil (identitas,
-preferensi, aturan, tingkat keseriusan, dan perilaku yang dipilih untuk
-diaktifkan) serta bagian berkas pendukung Apothem, dan mempertahankan setiap
-baris di luar sentinel apa adanya. Bagian berkas pendukung menyebutkan
-direktori absolut tempat setiap kutipan bergaya repositori dalam aturan, skill,
-dan agen yang terpasang di-resolve: `rules/<name>.md` di bawah
-`~/.claude/rules/`, serta `templates/...`, `schemas/...`, `hooks/...`, dan
-`conformity/...` di bawah `~/.claude/.apothem/support/`. Bagian itu juga
-menunjuk ke indeks aturan, `~/.claude/rules/apothem-rule-index.md`. Bagian lain
-dari permukaan tata kelola Apothem menjangkau Claude Code melalui pohon `rules/`
-yang dipropagasikan dan hook SessionStart. OpenCode 1, dan OpenCode 2 sejak
-pertengahan November 2026, juga memuat `~/.claude/CLAUDE.md` ketika folder konfigurasinya
-(secara default `~/.config/opencode/`) tidak berisi `AGENTS.md`, dan Devin
-Desktop
-mengimpornya secara default, sehingga blok tersebut tidak menyebut satu alat
-pun sebagai pembacanya.
+Lima aturan dimuat di setiap sesi: `agnostic-posture`, `authority-inquiry`,
+`session-closure`, `context-management`, dan `apothem-rule-index`. Setiap aturan lain
+punya daftar `paths:`, dan Claude Code memuatnya saat membaca atau menyunting berkas yang
+cocok.
 
-## Pemetaan profil ke konfigurasi native
+Beberapa aturan jarang atau tidak pernah cocok dengan path mana pun. Aturan itu sampai ke sesi lewat indeks, yang menyebut
+setiap aturan dan kapan membacanya:
 
-Pada setiap `apothem install` atau `apothem update`, adapter mempropagasikan
-korpus `apothem` bersama ke `~/.claude/` sesuai manifest propagasi. Adapter
-menggunakan direktori native secara langsung bila memungkinkan dan mengonversi
-prompt command menjadi folder skill. Anak terkelola-Apothem yang sudah ada dan
-cocok dicadangkan sebelum penggantian; entri tak terkait yang ditulis operator
-dipertahankan. `settings.json` digabungkan sehingga kunci yang ditulis operator
-tetap dapat dipulihkan.
+- Claude Code hanya mencocokkan path di dalam folder kerja. Jadi `auto-memory` tidak pernah
+  dimuat berdasarkan path, dan menyunting berkas di `~/.claude/` dari proyek lain tidak
+  memuat aturan untuknya.
+- Aturan tentang berkas milik Apothem sendiri cocok dengan folder seperti `skills/` dan `commands/`,
+  yang tidak dimiliki sebagian besar proyek.
+- Setelah pemadatan, sebuah aturan baru kembali saat berkas yang cocok disentuh lagi,
+  jadi minta aturan itu dibaca lagi jika Anda mengandalkannya.
 
-Pemasangan dan pembaruan tidak menyentuh berkas milik Anda sendiri di bawah
-`~/.claude/`, termasuk perintah slash di `commands/` dan skrip hook di
-`hooks/`. Rilis sebelumnya justru menghapus seluruh folder di sana pada setiap
-pemasangan dan pembaruan (`commands/`, `hooks/`, `scripts/`, `templates/`, dan
-lainnya), beserta berkas yang Anda taruh di dalamnya;
-[changelog](/docs/changelog) menyebutkan rilis-rilis tersebut. Lihat
-[Memulihkan berkas yang dihapus rilis
-sebelumnya](#memulihkan-berkas-yang-dihapus-rilis-sebelumnya).
+**Jangan menamai aturan milik Anda `apothem-rule-index.md`.** Instalasi mencadangkannya lalu
+menimpanya.
 
-### Memulihkan berkas yang dihapus rilis sebelumnya
+**Agar sebuah aturan tetap aktif di setiap sesi,** coba impor di `CLAUDE.md`, di luar
+blok Apothem, misalnya `@rules/definitiveness.md`. Claude Code mendokumentasikan
+impor itu tetapi tidak menjelaskan apa yang terjadi pada daftar `paths:` aturan, dan Apothem belum
+mengujinya. Periksa dengan hook `InstructionsLoaded` bahwa aturan dimuat saat peluncuran, dan hanya
+sekali.
 
-Setiap folder yang dihapus terlebih dahulu disalin ke
-`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. Rilis saat ini
-tidak pernah menghapus set cadangan yang menyimpan folder seperti itu, tetapi
-retensi rilis sebelumnya mungkin sudah menghapus set yang lebih lama. Untuk
-memulihkan:
+Aturan dan skill perintah yang terpasang tidak menyertakan bagian penutup `## Bindings`,
+yang ditujukan untuk pemelihara. [Gerbang konformitas](/docs/harnesses#conformity-gate)
+mewajibkannya di repositori dan menerima salinan terpasang tanpa bagian itu.
 
-1. Salin `~/.apothem/backups/` ke tempat lain sebelum Anda menjalankan Apothem
-   lagi.
-2. Salin berkas yang Anda perlukan dari salinan itu kembali ke `~/.claude/`
-   secara manual.
-3. Jalankan `apothem update` setelahnya.
+## Skill dan perintah
 
-`apothem rollback --install-id` membalikkan seluruh pemasangan sebelumnya,
-termasuk `settings.json` dan `CLAUDE.md`, sehingga itu bukan cara untuk
-memulihkan berkas-berkas ini.
+Setiap skill dan perintah adalah `/apothem:<name>`. Dua wadah templat,
+`plan-suite` dan `research-suite`, tidak ada di menu `/`.
+[Frontmatter](/docs/reference/frontmatter-schema#what-an-install-renames) mencantumkan
+kunci yang namanya diubah oleh instalasi.
 
-Skill yang terpasang, dan skill yang dibundel dalam plugin Claude Code, membawa
-`user-invocable` alih-alih `userInvocable` milik korpus sumber, karena Claude
-Code hanya membaca kunci yang memakai tanda hubung. Dua kontainer templat
-(`plan-suite`, `research-suite`) menyetelnya ke `false`, sehingga keduanya
-tidak muncul di menu `/`. Setiap output style menyetel
-`keep-coding-instructions: true`, sehingga memilih salah satunya tetap
-mempertahankan instruksi rekayasa perangkat lunak bawaan Claude Code.
+### Nama yang sudah dipakai Claude Code
 
-Keduanya juga membawa kunci frontmatter khusus Apothem (`version`, `updated`,
-`archetype`, `portability`) di bawah map `metadata:` penutup berisi string
-berkutip, dalam urutan tetap tersebut. Claude Code mengabaikan kunci tingkat
-atas yang tidak dikenal, dan format skill terbuka menyimpan tambahan khusus
-klien di `metadata`. Berkas sumber tidak berubah. Folder skill tingkat pengguna
-(`~/.agents/skills/`, `~/.codebuddy/skills/`, `~/.kiro/skills/`, dan
-`~/.trae/skills/`) memakai bentuk `metadata` yang sama, sehingga instalasi yang
-berbagi folder tidak pernah saling menulis ulang berkas satu sama lain. Setiap
-harness lain menerima kunci-kunci itu di tingkat atas seperti sebelumnya.
+Claude Code punya `/plan` (mode rencana) dan `/goal` sendiri. Milik Apothem adalah
+`/apothem:plan` dan `/apothem:goal`, sehingga keduanya berfungsi dan tidak saling menggantikan.
+Tahap perencanaan juga memakai awalan itu: `/apothem:plan-spec`, bukan `/plan-spec` seperti
+pada rilis sebelumnya.
 
-### Aturan dan apa yang dimuat saat peluncuran
+Skill di `~/.claude/skills/` memang
+[mengganti skill bawaan yang namanya sama](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name).
+Apothem tidak menulis apa pun di sana, dan pembaruan membuang `plan`, `goal`, dan
+`code-review` yang ditaruh rilis sebelumnya di sana, selama tidak diubah.
 
-Claude Code memuat berkas aturan saat peluncuran kecuali frontmatter-nya
-membawa daftar `paths:` yang membatasi lingkupnya. Dengan `paths:`, Claude Code
-memuat aturan itu ketika membaca atau menyunting berkas yang cocok. Daftar yang
-hanya berisi `**` tidak membatasi apa pun, sehingga aturan itu juga dimuat saat
-peluncuran; tidak ada aturan Apothem yang memakainya. Instalasi mengubah
-`pathFilter` setiap aturan menjadi daftar tersebut. Lima aturan tidak membawanya dan dimuat di setiap sesi: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management`, dan indeks aturan,
-`apothem-rule-index`. Setiap aturan lain dipasang di bawah `~/.claude/rules/`
-dengan `paths:` dan dimuat ketika berkas yang cocok disentuh.
+### Skill perintah dan berkas referensi
 
-Claude Code mencocokkan glob tersebut, dengan semantik `.gitignore`, terhadap
-path berkas relatif terhadap direktori kerja, dan tidak pernah terhadap berkas
-di luarnya. Direktori memori otomatis berada di bawah `~/.claude/projects/`,
-sehingga `auto-memory` dan `auto-memory-topic-files` tidak pernah dimuat lewat
-kecocokan path. Menyunting `~/.claude/CLAUDE.md` atau berkas di bawah
-`~/.claude/rules/` dari proyek lain juga tidak memuat aturan yang lingkupnya
-dibatasi pada berkas-berkas itu. Aturan-aturan ini menjangkau sesi melalui
-indeks.
+Setelah pemadatan, Claude Code hanya mengembalikan 5.000 token pertama sebuah skill
+([skill](https://code.claude.com/docs/en/skills)). Perintah terpanjang Apothem sekitar
+70 KB, jadi masing-masing dipecah:
 
-Indeks menyebutkan setiap aturan dan situasi yang memerlukannya. Langkah yang
-mengutip `rules/<name>.md` sebagai prosedurnya membaca berkas itu terlebih
-dahulu. Setelah pemadatan konteks, baca lagi setiap aturan yang sedang Anda
-terapkan: Claude Code tidak menyuntikkan ulang aturan berlingkup path sampai
-berkas yang cocok disentuh lagi. Nama `apothem-rule-index.md` direservasi,
-karena instalasi mencadangkan dan menimpa berkas aturan dengan nama itu.
+- `SKILL.md` memuat langkah utama, paling banyak 17.000 byte (untuk path instalasi hingga
+  140 karakter).
+- Berkas di bawah `references/` memuat sisanya: kontrak, contoh, mode, dan
+  langkah terbesar dari perintah yang panjang. Satu baris di bawah setiap judul menyatakan berkas mana yang dibaca
+  dan kapan, dan sebuah catatan menyuruh asisten membacanya lagi setelah pemadatan.
 
-Aturan yang mengatur permukaan Apothem sendiri dibatasi lingkupnya pada
-Markdown di bawah `rules/`, `commands/`, `skills/`,
-`agents/`, `hooks/`, dan `output-styles/`. Repositori aplikasi jarang memuat
-berkas-berkas itu, sehingga di repositori semacam itu aturan-aturan ini
-menjangkau sesi melalui indeks, melalui skill, command, atau helper yang
-mengutipnya, dan melalui hook, bukan melalui kecocokan path.
-
-Salinan aturan ditulis tanpa bagian penutup `## Bindings`, sama seperti skill
-command. Bagian itu memuat rujukan timbal balik untuk pemelihara dan gerbang
-konformitas. Berkas sumber mempertahankannya; salinan untuk OpenCode dan
-Antigravity juga tidak memuatnya.
-
-Agar aturan berlingkup tetap aktif di setiap sesi, Anda dapat mencoba
-mengimpornya dari teks di luar blok Apothem di `~/.claude/CLAUDE.md`, misalnya
-`@rules/definitiveness.md`. Halaman memori Claude Code mendokumentasikan impor
-tersebut dan menyatakan bahwa path yang diimpor di-resolve relatif terhadap
-berkas yang mengimpornya. Halaman itu tidak menyatakan bagaimana daftar `paths`
-milik aturan yang diimpor diperlakukan, dan Apothem belum memverifikasi hal
-ini. Periksa dengan hook `InstructionsLoaded` bahwa aturan itu dimuat saat
-peluncuran dan tidak dimuat untuk kedua kalinya lewat kecocokan path.
-
-### Skill command dan berkas referensi
-
-Setelah pemadatan konteks, Claude Code hanya melampirkan ulang 5.000 token
-pertama dari setiap skill yang dipanggil, dan merekomendasikan `SKILL.md`
-sekitar 500 baris atau kurang dengan detail di berkas-berkas saudara. Prompt
-command mencapai 67 KB, sehingga emisi Claude Code memecah masing-masing
-menjadi `SKILL.md` yang ramping ditambah berkas di bawah `references/`:
-
-- Bagian `## Bindings` dibuang. Bagian itu adalah teks pemelihara untuk
-  gerbang konformitas dan model tidak pernah membutuhkannya.
-- Pipeline Contract, Foundational Stanzas, Decision Tree, contoh, bagian mode,
-  dan beberapa inventaris yang dikutip dipindahkan ke berkas referensi.
-  Judulnya tetap, dan penunjuk satu baris di bawahnya menyebutkan berkas itu
-  dan kapan harus membacanya. Penunjuk untuk Pipeline Contract dan Foundational
-  Stanzas juga mencantumkan apa yang dicakup berkas tersebut.
-- Ketika `SKILL.md` masih melebihi 15.800 bita, langkah Workflow terbesar
-  dipindahkan ke `references/step-NN-<slug>.md`, dimulai dari yang terbesar,
-  sampai muat. Slug adalah judul langkah tanpa awalan `Step N:` dan tanpa id
-  mandat atau disiplin dalam kurung di akhir. Langkah di bawah 600 bita tetap
-  inline. Jika itu belum cukup, bagian Output, Mandates, Critical Rules, dan
-  Instructions dipindahkan dalam urutan itu.
-- Catatan singkat setelah pembuka memberi tahu model di mana berkas-berkas itu
-  berada (`${CLAUDE_SKILL_DIR}/references/`) dan bahwa model MUST membaca ulang
-  berkas yang mengatur langkahnya saat ini setelah pemadatan.
-
-Setiap `SKILL.md` yang diemisikan, termasuk catatan `## Installed Reference Paths`
-yang ditambahkan instalasi, tetap berukuran paling banyak 17.000 bita untuk
-akar instalasi hingga 140 karakter. Plugin mengirimkan berkas yang sama tanpa
-catatan itu, dan command-nya adalah skill di bawah `skills/`, sehingga plugin
-tidak memiliki folder `commands/`; pemanggilan `/apothem:<name>` tidak berubah.
-Pemecahan ini deterministik dan dapat dibalik: teks `SKILL.md` dan berkas
-referensinya membangun kembali command sumber tanpa Bindings. Berkas sumber,
-dan keluaran untuk setiap harness lain, tidak berubah. Alat lain juga membaca
-skill dari `~/.claude/skills/`, sehingga alat-alat itu melihat berkas yang
-sama; `apothem install` menyebutkan nama alat-alat tersebut.
-
-Untuk melihat angka bagi setiap command, jalankan skrip pengukuran dari sebuah
+Tidak ada yang hilang kecuali bagian `## Bindings`. Pada skill yang dibuat dari perintah,
+`apothem install` juga menambahkan catatan berisi path aturan dan berkas pendukung.
+`research-suite` adalah satu-satunya skill di atas batas itu. Untuk melihat semua ukuran, jalankan ini di sebuah
 checkout:
 
 ```bash
@@ -209,185 +191,90 @@ python scripts/dev/measure_claude_skills.py          # per-command table
 python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ```
 
-Skrip ini melaporkan ukuran sumber, `SKILL.md`, dan referensi, ruang sisa
-terhadap anggaran, serta perkiraan jumlah token, dan mencantumkan skill native
-sebagai pembanding. `research-suite`, skill native yang sumbernya tidak
-dipecah, adalah satu-satunya skill yang melebihi batas.
+## Batasan
 
-### Nama yang sudah dipakai Claude Code [#names-claude-code-already-uses]
+### Saat penjaga tidak bisa berjalan
 
-Dua perintah Apothem memakai nama perintah Claude Code: `/plan`, yang di
-Claude Code masuk ke mode rencana, dan `/code-review`, skill bawaan Claude Code
-yang meninjau diff saat ini atau sebuah pull request. Skill di
-`~/.claude/skills/` berjalan menggantikan skill bawaan dengan nama yang sama,
-dan, dalam sesi terminal lokal, menggantikan perintah bawaan dengan nama yang
-sama ([halaman skill](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)). Jadi setelah `apothem install`, `/plan`
-menjalankan perintah perencanaan Apothem dari spesifikasi sampai desain, dan
-`/code-review` menjalankan tinjauan Apothem satu berkas demi satu berkas.
-Apothem sengaja mempertahankan kedua nama itu: instalasi untuk setiap alat
-lain memakainya, dan panduan serta perintah lain merujuk ke sana.
-
-Versi milik Claude Code sendiri tetap bisa dijangkau:
-
-- Mode rencana: tekan Shift+Tab sampai mode menunjukkan plan, atau mulai
-  Claude Code dengan `claude --permission-mode plan`
-  ([mode izin](https://code.claude.com/docs/en/permission-modes)).
-- Tinjauan diff atau pull request: ketik `/review`. Itu alias dari skill
-  bawaan, dan alias tetap menjalankan skill bawaan.
-
-Plugin tidak terpengaruh. Skill-nya memakai nama plugin (`/apothem:plan`,
-`/apothem:code-review`), sehingga kedua versi dimuat berdampingan.
-
-## Catatan kompatibilitas
-
-Prompt command dikonversi menjadi direktori skill dan aturan dirender seperti
-dijelaskan di atas; skill dan output style disalin apa adanya, dan agen disalin
-sebagaimana ditulis kecuali bahwa helper yang dicantumkan oleh kunci
-`agent_mcp_servers` milik profil mendapat entri `mcp__<server>__*` per server
-yang disebutkan di baris `tools`-nya (lihat
-[Server MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-Instalasi memvalidasi bahwa profil terbentuk
-dengan baik dan semua ikatan hook di settings.json dapat di-resolve. Adapter
-tidak menulis entri server MCP apa pun: daftarkan server dengan
-`claude mcp add` (lihat [Server MCP](/docs/reference/mcp)).
-
-Claude Code juga membaca `AGENTS.md` milik proyek, mulai dari rilis yang
-disebutkan di [halaman memorinya](https://code.claude.com/docs/en/memory#agents-md).
-Dengan pengaturan default **Project instructions**, Claude Code melakukannya
-hanya ketika tidak ada `CLAUDE.md`, `.claude/CLAUDE.md`, atau `CLAUDE.local.md`
-di folder kerja atau folder di atasnya. Claude Code membaca berkas `AGENTS.md`
-di sana saat sesi dimulai, dan `AGENTS.md` milik folder di bawah folder kerja
-ketika alat Read-nya membuka berkas di folder itu dan folder itu tidak memiliki
-satu pun dari ketiga berkas tersebut. `~/.claude/CLAUDE.md` tidak dihitung,
-sehingga blok Apothem di sana tetap dimuat bersama `AGENTS.md` proyek.
-Instalasi Kimi Code menulis blok Apothem ke `AGENTS.md` proyek, sehingga di
-proyek seperti itu Claude Code memuat kedua blok;
-[registri harness](/docs/reference/harness-registry#shared-roots) mencantumkan
-pembaca berkas itu beserta kondisinya.
-
-**Project instructions** adalah pengaturan untuk seluruh pengguna, bukan per
-proyek: menyetelnya ke `claude-md` di `/config` membuat Claude Code hanya
-memakai berkas `CLAUDE.md`-nya di setiap proyek, dan `claude-md-and-agents-md`
-memuat kedua jenis berkas di mana pun berkas itu berada. Beberapa sesi tidak
-membaca `AGENTS.md` apa pun pengaturannya: sesi dengan plugin bawaan yang
-membacanya dimatikan, beberapa sesi pertama setelah peningkatan dari rilis yang
-belum dapat membacanya, dan, pada rilis awal, beberapa sesi di Amazon Bedrock
-atau dengan telemetri dimatikan. Halaman memori mencantumkannya dan menyebutkan
-rilis-rilisnya.
-
-`~/.claude/agents/` adalah direktori akar bersama yang dimiliki `Claude Code`,
-demikian pula `~/.claude/skills/` dan `~/.claude/CLAUDE.md`: alat lain yang
-didukung memuat jalur-jalur itu, sehingga agen, skill, dan blok Apothem yang ditulis
-instalasi `Claude Code` di sana juga muncul di alat-alat tersebut, dan
-instalasi mencetak catatan yang menyebutkan alat-alat itu.
-[Registri harness](/docs/reference/harness-registry) mencantumkan pembaca
-setiap direktori akar.
-
-Claude Code menerapkan semua ikatan hook di settings.json pada setiap awal sesi. Setiap adapter diverifikasi terhadap harness native-nya sendiri — tidak ada harness "referensi" yang diistimewakan.
-
-### Saat penjaga tidak dapat berjalan
-
-Entri hook Apothem membiarkan kolom `onFailure` milik Claude Code tidak diatur, sehingga penjaga gagal secara terbuka: saat hook tidak dapat dimulai, keluar dengan kode yang tidak terduga, atau melewati batas waktunya, penulisan, penyuntingan, atau perintah shell tetap berjalan tanpa pesan penjaga. Penjaga yang memblokir saat dirinya sendiri gagal akan menghentikan setiap penulisan, penyuntingan, dan perintah shell di setiap sesi setelah Python dipindahkan, instalasi rusak, atau pemeriksaan melewati batas waktu di mesin yang lambat, sampai instalasi diperbaiki. Sebagian besar penjaga menjawab melalui dispatcher yang mengembalikan putusan bahkan saat pemeriksaan gagal, sehingga penjaga hanya memblokir karena keputusan yang dicapainya. Di Windows tanpa Git Bash, Claude Code dapat memblokir hook perintah `PreToolUse` yang gagal meskipun kolomnya tidak diatur ([referensi hook](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). Untuk memblokir saat gagal, tambahkan `"onFailure": "block"` ke entri hook `PreToolUse` di `settings.json` (referensi hook menyebutkan rilis Claude Code pertama yang membacanya), dan periksa setelah setiap pembaruan bahwa kolom itu masih ada.
+Jika hook tidak bisa dimulai, crash, atau kehabisan waktu, penulisan, suntingan, atau perintah shell tetap
+berlanjut tanpa pesan. Jika tidak begitu, satu path Python yang rusak akan menghentikan semua pekerjaan Anda. Agar
+memblokir, tambahkan `"onFailure": "block"` pada entri `PreToolUse` di
+`settings.json`, dan periksa setelah setiap pembaruan bahwa baris itu masih ada.
+[Referensi hook](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)
+menyebut rilis Claude Code pertama yang membacanya.
 
 ### Batas aturan izin
 
-Templat pengaturan menolak `Read(...)` pada jalur rahasia dan cache seperti
-`.env*` dan `~/.ssh/**`. Claude Code menerapkan penolakan `Read` pada alat
-berkasnya, pada perintah berkas yang dikenalinya di Bash (`cat`, `head`,
-`tail`, `sed`, `tee`), dan pada target pengalihan. Claude Code tidak menerapkan
-penolakan itu pada pencarian yang membaca berkas tanpa menyebut namanya,
-seperti `grep -r pattern .`, atau pada skrip yang membuka berkas sendiri
-([referensi izin](https://code.claude.com/docs/en/permissions)). Di macOS,
-Linux, dan WSL, Claude Code tidak menyertakan alat `Glob` dan `Grep` dalam
-kumpulan alat default dan melakukan pencarian melalui Bash sebagai gantinya,
-sehingga entri allow `Glob` dan `Grep` milik templat hanya berlaku di tempat
-alat-alat tersebut tersedia. Untuk memblokir setiap proses agar tidak membaca
-suatu jalur, aktifkan sandbox Claude Code.
+Instalasi menolak `Read` pada path rahasia, yaitu `.env*` dan
+`~/.ssh/**`. Claude Code
+[menerapkannya](https://code.claude.com/docs/en/permissions) pada alat berkasnya, pada
+`cat`, `head`, `tail`, `sed`, dan `tee` di Bash, serta pada pengalihan (redirection). Ini tidak menghentikan
+`grep -r pattern .` atau skrip yang membuka berkas sendiri. Untuk memblokir setiap proses,
+aktifkan sandbox Claude Code.
 
-Skill dan definisi helper yang menyebut `TodoWrite` juga menyebut `TaskCreate`,
-`TaskGet`, `TaskList`, dan `TaskUpdate`, karena Claude Code menonaktifkan
-`TodoWrite` secara default dan mengutamakan alat-alat tersebut.
+### `AGENTS.md` milik proyek
 
-## Verifikasi
+Rilis Claude Code yang lebih baru
+[membaca `AGENTS.md` milik proyek](https://code.claude.com/docs/en/memory#agents-md).
+Secara bawaan itu hanya terjadi bila folder kerja dan folder di atasnya tidak punya
+`CLAUDE.md`, `.claude/CLAUDE.md`, atau `CLAUDE.local.md`. `AGENTS.md` dari folder
+di bawahnya dimuat saat Claude Code membaca berkas di dalamnya dan folder itu tidak punya ketiganya.
+`~/.claude/CLAUDE.md` tidak dihitung.
 
-```bash
-apothem verify --harness claude-code
-```
+- **Dua blok Apothem bisa dimuat:** yang ada di `~/.claude/CLAUDE.md`, dan yang ditulis instalasi
+  [Kimi Code](/docs/harnesses/kimi-code) ke `AGENTS.md` proyek.
+- **Untuk mengubahnya,** atur **Project instructions** di `/config`. Pengaturan ini berlaku untuk semua
+  proyek Anda: `claude-md` hanya membaca berkas `CLAUDE.md`, `claude-md-and-agents-md` membaca
+  kedua jenis di mana saja.
+- **Beberapa sesi tidak pernah membacanya:** saat plugin bawaan yang membacanya nonaktif, pada
+  sebagian sesi pertama setelah peningkatan versi, dan, pada rilis awal, pada sebagian sesi di
+  Amazon Bedrock atau dengan telemetri nonaktif. Halaman memori memuat daftarnya.
 
-Perintah verify memastikan bahwa:
+### MCP, browser, dan desktop
 
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi
-   JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga
-   memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. Rutin verifikasi khusus adapter melaporkan keberhasilan.
+- **Server MCP:** Apothem tidak menambahkannya di sini. Pakai `claude mcp add`. `agent_mcp_servers` pada profil
+  [memberi agen pembantu akses](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)
+  ke server yang Anda tambahkan.
 
-## Pembaruan
+**Browser dan desktop:** keduanya sudah bawaan. Untuk browser, mulai dengan `claude --chrome` atau aktifkan di `/chrome`. Untuk desktop, aktifkan server `computer-use` di `/mcp` (macOS di terminal; macOS dan Windows di aplikasi desktop).
 
-```bash
-apothem update --harness claude-code
-```
+## Periksa, perbarui, dan copot
 
-Menurunkan ulang konfigurasi native dari profil bersama saat ini. Jalankan
-setelah paket `apothem` yang terpasang diperbarui, sehingga permukaan konvensi
-yang dipropagasikan (agen, aturan, skill, statusline, output-style)
-mencerminkan versi baru. Di `CLAUDE.md`, perintah update hanya menulis ulang
-blok Apothem di antara sentinelnya.
+[Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya.
+Untuk Claude Code:
 
-## Pencopotan
+- **Verify** juga memeriksa bahwa folder plugin ada dan bahwa
+  `~/.claude/settings.json` mengaktifkannya.
+- **Update** tidak memerlukan langkah plugin. Claude Code memuat berkas baru saat dimulai berikutnya.
+- **Uninstall** juga mematikan plugin, menghapus foldernya beserta apa pun yang Anda tambahkan
+  atau ubah di dalamnya, dan membuang `apothem-local`. Jika Claude Code masih mencantumkannya dan
+  tidak ada perintah `claude` untuk dijalankan, sebuah peringatan memberikan perintahnya.
+  `apothem rollback` melakukan hal yang sama bila tidak menyisakan plugin Apothem yang aktif.
 
-```bash
-apothem uninstall --harness claude-code
-```
+### Memulihkan berkas yang dibuang rilis sebelumnya
 
-Menghapus blok Apothem dari `~/.claude/CLAUDE.md` dan mempertahankan teks lain
-di dalamnya. Berkas itu dihapus hanya jika tidak ada lagi isi lain di dalamnya.
-Menghapus entri yang ditambahkan adapter ke `~/.claude/settings.json` (aturan
-izin, kunci, dan handler hook milik Anda tetap ada, dan berkas itu dihapus
-hanya jika Apothem yang membuatnya dan tidak ada lagi milik Anda yang
-tersisa). Juga menghapus berkas Apothem di `~/.claude/agents/`,
-`~/.claude/rules/`, `~/.claude/skills/`, `~/.claude/.apothem/support/statuslines/`,
-`~/.claude/output-styles/`, dan `~/.claude/.apothem/support/`; berkas lain di
-folder-folder tersebut tetap ada. Setiap berkas dicadangkan di bawah
-`~/.apothem/backups/` sebelum diubah atau dihapus.
-Paket `apothem` yang terpasang dan repositori sumber tidak terpengaruh.
+Beberapa rilis sebelumnya membuang seluruh folder dari `~/.claude/` pada setiap instalasi dan
+pembaruan, seperti `commands/`, `hooks/`, `scripts/`, dan `templates/`, beserta berkas Anda
+di dalamnya.
+[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
+rilis-rilis itu. Setiap folder lebih dulu disalin ke
+`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`. Rilis ini tidak pernah
+menghapus salinan seperti itu, tetapi rilis lama mungkin sudah menghapusnya.
 
-## Gerbang konformitas
+1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
+2. Salin berkas yang Anda perlukan dari sana ke `~/.claude/` secara manual.
+3. Jalankan `apothem update --harness claude-code`.
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+Jangan pakai `apothem rollback --install-id` untuk ini. Perintah itu membatalkan seluruh instalasi
+terdahulu, termasuk `settings.json` dan `CLAUDE.md`.
 
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
+## Pengaturan
 
-Saat dijalankan terhadap repositori, gerbang mewajibkan bagian `## Bindings`
-pada setiap aturan, command, helper, dan skill. Saat dijalankan terhadap pohon
-`~/.claude/` yang terpasang, gerbang menerima salinan aturan atau skill yang
-tidak memiliki bagian tersebut, karena instalasi menghilangkannya, dan tetap
-memeriksa bagian yang ada.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness claude-code` |
-| Verifikasi gagal | Jalankan `apothem update --harness claude-code`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Jalankan ulang `apothem update`; profil `apothem` bersama adalah sumber kebenaran, bukan `~/.claude/` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
+| Variabel | Bawaan | Fungsinya |
 |------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
+| `CLAUDE_CONFIG_DIR` | `~/.claude` | Folder tujuan instalasi |
+| `APOTHEM_CLAUDE_CLI` | `claude` di `PATH` | Perintah `claude` yang mendaftarkan plugin. `none`, atau nilai kosong, menulis entri pengaturan sebagai gantinya |
+| `APOTHEM_CLAUDE_CLI_TIMEOUT` | `120` | Detik yang boleh dipakai setiap perintah `claude plugin`. Apa pun selain bilangan bulat di atas 0 berarti nilai bawaan |
 
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

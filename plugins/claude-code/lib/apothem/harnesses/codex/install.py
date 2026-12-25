@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the codex harness adapter.
 
 Installs the Apothem convention surface into the OpenAI Codex CLI
@@ -68,6 +66,9 @@ def install(
     ``CODEX_HOME`` spelled inside the home that a link leads out of it is
     refused first, wherever above it the link sits (see
     :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Returns:
+        The run of the shared install.
     """
     install_driver_homelink.refuse_link_leaving_home(
         _HARNESS_NAME, output_path.parent, operation="codex_home", dry_run=dry_run

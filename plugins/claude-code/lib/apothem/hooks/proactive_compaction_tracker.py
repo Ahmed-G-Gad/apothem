@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """PostToolUse handler that mechanically operationalizes the CM-19 proactive-
 compaction triggers.
 
@@ -31,21 +29,40 @@ What it guarantees.
 
 Signal. The primary signal is the measured context size: the newest assistant
 ``usage`` record in the transcript tail (input + cache-read + cache-creation
-tokens). With ``APOTHEM_CONTEXT_WINDOW_TOKENS`` (or Claude Code's
-``CLAUDE_CODE_AUTO_COMPACT_WINDOW``) set, the tracker asks the agent to save
-state at 50% of the window and to compact at 75%; without a known window it uses
-120K and 250K tokens. A sharp drop in the measured size marks a compaction and
-restarts the two-advisory budget. Claude Code runs this hook in the background
+tokens). With a known context-window size the tracker asks the agent to save
+state at ``orchestration.limits.save_state_at_percent`` of the window (default
+50) and to compact at ``orchestration.limits.compact_at_percent`` (default 75),
+read from the shared profile; a null value turns that advisory off. The size
+comes from ``APOTHEM_CONTEXT_WINDOW_TOKENS``, else Claude Code's
+``CLAUDE_CODE_AUTO_COMPACT_WINDOW``, else the size Apothem's status line
+recorded for this session: the window Claude Code measures its own
+``context_window.used_percentage`` against (its auto-compact window, which on
+a 1M-token model is far below ``context_window_size``), worked out by
+:func:`measured_window` and saved by :func:`record_context_window` in the
+shared per-user state directory. Only with no size from any of the three (no
+variable, no status-line record yet, or no usable session id) does the
+tracker fall back to fixed marks: 120K and 250K tokens. A sharp
+drop in the measured size marks a compaction and restarts the advisory
+budget. Claude Code runs this hook in the background
 (``async``), so it never delays a tool result.
+
+Cache timing. Past the save-state point, when the prompt cache has expired
+(the time since the model's last answer, which asked for this tool, is at
+least the cache lifetime from :func:`prompt_cache_ttl`), the next request
+re-reads the whole context at full price, and so does a compaction, so the
+advisory goes straight to its second level and says why: a fresh session that
+starts from the saved state costs less than either.
 
 Fallback. When no context size is measurable (a harness without a transcript,
 or no usage record yet) the tracker counts activity instead, with two
-thresholds, each overridable by an environment variable (falling back to a
-default grounded in the §2 catalog):
+thresholds. Each comes from its environment variable, then from the profile's
+``context`` block, then from a default grounded in the §2 catalog:
 
-* ``APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD`` (default ``18``) — tool calls
+* ``APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD``, else
+  ``context.advisory_tool_calls`` (default ``18``) — tool calls
   since the last advisory; mirrors the §2 "~18 tool calls" trigger.
-* ``APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD`` (default ``20000``) —
+* ``APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD``, else
+  ``context.advisory_output_bytes`` (default ``20000``) —
   cumulative tool-output bytes since the last advisory; a mechanical proxy for
   the §2 "large cumulative emission" / heavy-read triggers (~20 KB ≈ the
   500-line emission band the catalog names).
@@ -63,14 +80,27 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Final
 
-_LIB_DIR: Final[Path] = Path(__file__).resolve().parent / "lib"
-if str(_LIB_DIR) not in sys.path:
-    sys.path.insert(0, str(_LIB_DIR))
+_HOOKS_DIR: Final[Path] = Path(__file__).resolve().parent
+_LIB_DIR: Final[Path] = _HOOKS_DIR / "lib"
+for _path in (_HOOKS_DIR, _LIB_DIR):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
-from state_dir import hook_state_dir, session_key  # noqa: E402
+from orchestration_settings import (  # noqa: E402
+    BLOCK_DEFAULTS,
+    block_settings,
+    load_settings,
+)
+from state_dir import (  # noqa: E402
+    SHARED_RECORD_TTL_SECONDS,
+    hook_state_dir,
+    session_key,
+    shared_usage_file_text,
+)
 
 #: Environment overrides for the two thresholds. Each falls back to its default
 #: when unset, non-numeric, or non-positive.
@@ -83,15 +113,20 @@ _DISABLED_VALUES: Final[frozenset[str]] = frozenset({"0", "false", "no", "off"})
 #: not measurable). Without a cap the tracker re-fires for the life of the
 #: session and has no fixed point: complying (writing PROGRESS.md) does not
 #: change what it asserts next time. Two advisories ("save state", then "compact
-#: now") bound the cost; a measured compaction restarts the budget.
-MAX_ADVISORIES_PER_SESSION: Final[int] = 2
+#: now") bound the cost; a measured compaction restarts the budget. The
+#: profile's ``context.advisory_limit`` changes it.
+MAX_ADVISORIES_PER_SESSION: Final[int] = BLOCK_DEFAULTS["context"]["advisory_limit"]
 OUTPUT_THRESHOLD_ENV: Final[str] = "APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD"
 
 #: Default thresholds, grounded in the §2 compaction-trigger catalog.
 #: ``18`` mirrors the "~18 tool calls" trigger; ``20000`` bytes is a mechanical
-#: proxy for the "500-line emission" / heavy-read band (~20 KB).
-DEFAULT_TOOL_THRESHOLD: Final[int] = 18
-DEFAULT_OUTPUT_THRESHOLD: Final[int] = 20_000
+#: proxy for the "500-line emission" / heavy-read band (~20 KB). The profile's
+#: ``context.advisory_tool_calls`` and ``context.advisory_output_bytes`` change
+#: them; the environment variables win over the profile.
+DEFAULT_TOOL_THRESHOLD: Final[int] = BLOCK_DEFAULTS["context"]["advisory_tool_calls"]
+DEFAULT_OUTPUT_THRESHOLD: Final[int] = BLOCK_DEFAULTS["context"][
+    "advisory_output_bytes"
+]
 
 #: Minimum number of tool calls that must accumulate before the cumulative-output
 #: threshold may fire. Without this floor a single tool output at or above the
@@ -155,6 +190,12 @@ class SessionState:
 
         A garbage or partial object yields zeroed counters (fail-open): a
         corrupt state file degrades to "start counting again", never a crash.
+
+        Args:
+            obj: What the state file parsed to.
+
+        Returns:
+            The counters; a field that is not a whole number of 0 or more reads as 0.
         """
         if not isinstance(obj, dict):
             return cls()
@@ -197,15 +238,28 @@ def _positive_int_env(name: str, default: int) -> int:
 
 
 def resolve_thresholds() -> Thresholds:
-    """Resolve both thresholds from the environment with grounded defaults."""
+    """Resolve both thresholds: environment, then profile, then the defaults.
+
+    Returns:
+        Both thresholds, each at least 1.
+    """
+    context = block_settings("context")
     return Thresholds(
-        tool_calls=_positive_int_env(TOOL_THRESHOLD_ENV, DEFAULT_TOOL_THRESHOLD),
-        output_bytes=_positive_int_env(OUTPUT_THRESHOLD_ENV, DEFAULT_OUTPUT_THRESHOLD),
+        tool_calls=_positive_int_env(
+            TOOL_THRESHOLD_ENV, context["advisory_tool_calls"]
+        ),
+        output_bytes=_positive_int_env(
+            OUTPUT_THRESHOLD_ENV, context["advisory_output_bytes"]
+        ),
     )
 
 
 def is_enabled() -> bool:
-    """Return False when :data:`ENABLED_ENV` reads as an explicit "off" value."""
+    """Return False when :data:`ENABLED_ENV` reads as an explicit "off" value.
+
+    Returns:
+        True when the variable is unset or holds any other value.
+    """
     raw = os.environ.get(ENABLED_ENV, "").strip().casefold()
     return raw not in _DISABLED_VALUES if raw else True
 
@@ -256,6 +310,33 @@ def _write_state(path: Path, state: SessionState) -> None:
             tmp_path.unlink()
 
 
+def _write_json(path: Path, payload: object) -> None:
+    """Write *payload* to *path* atomically (temp file, then rename)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = (json.dumps(payload, separators=(",", ":")) + "\n").encode("utf-8")
+    handle, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(handle, "wb") as tmp_file:
+            tmp_file.write(data)
+        os.replace(tmp_path, path)  # noqa: PTH105 - same-filesystem atomic rename
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            tmp_path.unlink()
+
+
+def _purge_old(directory: Path, ttl_seconds: float) -> None:
+    """Remove ``*.json`` files in *directory* untouched for *ttl_seconds*."""
+    cutoff = time.time() - ttl_seconds
+    with contextlib.suppress(OSError):
+        for entry in directory.glob("*.json"):
+            with contextlib.suppress(OSError):
+                if entry.stat().st_mtime < cutoff:
+                    entry.unlink()
+
+
 def _purge_stale_state(state_dir: Path, *, now: float | None = None) -> None:
     """Remove counter files untouched for longer than ``_STATE_TTL_SECONDS``.
 
@@ -282,6 +363,9 @@ def estimate_output_bytes(payload: dict[str, object] | None) -> int:
     a JSON string and measures its UTF-8 length — a stable, tool-agnostic proxy
     for "how much did this tool emit". An absent or unserializable response
     contributes zero (fail-open).
+
+    Returns:
+        The size in bytes; 0 when there is nothing to measure.
     """
     if not payload:
         return 0
@@ -309,22 +393,33 @@ _CONTEXT_USAGE_FIELDS: Final[tuple[str, ...]] = (
     "cache_creation_input_tokens",
 )
 #: Context-window size override, in tokens. Falls back to Claude Code's own
-#: auto-compact window variable when that is set; otherwise the window is unknown
-#: and the policy decides on absolute size alone.
+#: auto-compact window variable when that is set, then to the window the status
+#: line recorded for the session; otherwise the window is unknown and the policy
+#: decides on absolute size alone.
 CONTEXT_WINDOW_ENV: Final[str] = "APOTHEM_CONTEXT_WINDOW_TOKENS"
 _HARNESS_WINDOW_ENV: Final[str] = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
+#: Shared state folder for the per-session window size the status line records.
+#: Shared (no ``CLAUDE_PLUGIN_DATA``) because the status line runs without that
+#: variable and the plugin hook runs with it.
+_WINDOW_DIRNAME: Final[str] = "context-window"
+#: How far a status-line ``used_percentage`` may be from the exact share:
+#: Claude Code may round it to a whole percent. Within this margin of the
+#: model's full window the percentage is read as a share of that window.
+_PERCENT_ROUNDING: Final[float] = 0.5
 #: A measured context below this share of the last one means the conversation
 #: was compacted (or cleared): the advisory budget starts over.
 _COMPACTION_DROP_RATIO: Final[float] = 0.5
-#: Context-fill policy (the maintainer's choice). With a known window: save state
-#: at half full, compact at three quarters. Without one, absolute sizes: quality
-#: degrades with prompt length whatever the window, and 120K / 250K tokens sit
-#: below the auto-compaction point of the common 200K window and well inside a
-#: 1M one.
+#: Context-fill policy. With a known window the two points are shares of it,
+#: set by the profile's ``orchestration.limits`` (these fractions are the
+#: schema defaults, used when no profile is found). Without a window, absolute
+#: sizes: quality degrades with prompt length whatever the window, and 120K /
+#: 250K tokens sit below the auto-compaction point of the common 200K window
+#: and well inside a 1M one. ``context.unknown_window_tokens`` changes the sizes.
 _SAVE_STATE_FRACTION: Final[float] = 0.50
 _COMPACT_NOW_FRACTION: Final[float] = 0.75
-_SAVE_STATE_TOKENS: Final[int] = 120_000
-_COMPACT_NOW_TOKENS: Final[int] = 250_000
+_UNKNOWN_WINDOW: Final[dict[str, int]] = BLOCK_DEFAULTS["context"][
+    "unknown_window_tokens"
+]
 
 
 def context_tokens(payload: dict[str, object] | None) -> int | None:
@@ -336,9 +431,41 @@ def context_tokens(payload: dict[str, object] | None) -> int | None:
     transcript, a transcript with no usage yet, or any read error yields
     ``None`` and the caller falls back to activity counting.
     """
+    return latest_usage(payload)[0]
+
+
+def _timestamp(value: object) -> float | None:
+    """Return the Unix time of an ISO 8601 transcript timestamp, or ``None``."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith(("Z", "z")):
+        text = text[:-1] + "+00:00"
+    try:
+        stamp = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    return stamp.timestamp()
+
+
+def latest_usage(payload: dict[str, object] | None) -> tuple[int | None, float | None]:
+    """Return the newest context size and that record's time, each or ``None``.
+
+    The record is the one :func:`context_tokens` reads; its ``timestamp`` is
+    when the model last answered, which :func:`idle_seconds` measures from.
+
+    Args:
+        payload: The hook's stdin object, or None.
+
+    Returns:
+        ``(tokens, time)``, the time in seconds since the epoch. Both are None when the
+        transcript is missing or holds no usage record.
+    """
     path = payload.get("transcript_path") if payload else None
     if not isinstance(path, str) or not path:
-        return None
+        return None, None
     try:
         with open(path, "rb") as handle:  # noqa: PTH123 - binary tail read
             handle.seek(0, os.SEEK_END)
@@ -346,7 +473,7 @@ def context_tokens(payload: dict[str, object] | None) -> int | None:
             handle.seek(max(0, size - _TRANSCRIPT_TAIL_BYTES))
             tail = handle.read()
     except OSError:
-        return None
+        return None, None
     for line in reversed(tail.splitlines()):
         if b'"usage"' not in line or b'"isSidechain":true' in line:
             continue
@@ -364,51 +491,300 @@ def context_tokens(payload: dict[str, object] | None) -> int | None:
             if isinstance(value := usage.get(field), int)
         )
         if total > 0:
-            return total
+            return total, _timestamp(record.get("timestamp"))
+    return None, None
+
+
+#: Claude Code's prompt-cache lifetimes. The main conversation is cached for
+#: five minutes, or for one hour on a subscription within its included usage,
+#: with ``ENABLE_PROMPT_CACHING_1H``, or with ``CLAUDE_CODE_PROMPT_CACHE_TTL``
+#: (``5m`` or ``1h``), which wins over the others.
+_CACHE_TTL_SHORT: Final[float] = 5 * 60
+_CACHE_TTL_LONG: Final[float] = 60 * 60
+_CACHE_TTL_ENV: Final[str] = "CLAUDE_CODE_PROMPT_CACHE_TTL"
+_CACHE_1H_ENV: Final[str] = "ENABLE_PROMPT_CACHING_1H"
+
+
+def prompt_cache_ttl() -> float:
+    """Return the main conversation's prompt-cache lifetime in seconds.
+
+    ``CLAUDE_CODE_PROMPT_CACHE_TTL`` first, then ``ENABLE_PROMPT_CACHING_1H``.
+    Without either, a usage record from Apothem's status line shows a
+    subscription, which gets the hour; otherwise five minutes, the shorter
+    lifetime, so an expiry is never assumed later than it happens.
+
+    Returns:
+        3600 or 300 seconds.
+    """
+    chosen = os.environ.get(_CACHE_TTL_ENV, "").strip().casefold()
+    if chosen == "1h":
+        return _CACHE_TTL_LONG
+    if chosen == "5m":
+        return _CACHE_TTL_SHORT
+    if os.environ.get(_CACHE_1H_ENV, "").strip().casefold() not in (
+        "",
+        *_DISABLED_VALUES,
+    ):
+        return _CACHE_TTL_LONG
+    with contextlib.suppress(OSError):
+        if Path(shared_usage_file_text()).is_file():
+            return _CACHE_TTL_LONG
+    return _CACHE_TTL_SHORT
+
+
+def idle_seconds(
+    payload: dict[str, object] | None,
+    answered_at: float | None,
+    *,
+    now: float | None = None,
+) -> float | None:
+    """Return how long the cache has gone unused before this tool result, or ``None``.
+
+    Measured from *answered_at*, the time of the model's last answer (the one
+    that asked for this tool): the tool's run and any permission prompt both
+    count. Without that time, the payload's ``duration_ms`` (the tool's run
+    alone) is used.
+
+    Returns:
+        Seconds of 0 or more, or ``None`` when neither time is known.
+    """
+    current = time.time() if now is None else now
+    if answered_at is not None and answered_at <= current:
+        return current - answered_at
+    duration = payload.get("duration_ms") if isinstance(payload, dict) else None
+    if (
+        isinstance(duration, int | float)
+        and not isinstance(duration, bool)
+        and duration >= 0
+    ):
+        return float(duration) / 1000
     return None
 
 
-def context_window() -> int | None:
-    """Return the context-window size from the environment, or ``None``."""
+def _window_path(session_id: str) -> Path:
+    directory = hook_state_dir(_WINDOW_DIRNAME, shared=True)
+    return directory / f"{session_key(session_id)}.json"
+
+
+def _session_text(session_id: object) -> str | None:
+    """Return *session_id* when it names a session, else ``None``.
+
+    The window size is recorded per session; without a real id the
+    parent-process fallback of :func:`session_key` could differ between the
+    status line and the hook, so nothing is recorded or read.
+    """
+    if not isinstance(session_id, str) or not session_id.strip():
+        return None
+    # session_key falls back to the parent process id only for an unusable id.
+    return None if session_key(session_id) == session_key(None) else session_id
+
+
+def _positive_number(value: object) -> float | None:
+    if isinstance(value, int | float) and not isinstance(value, bool) and value > 0:
+        return float(value)
+    return None
+
+
+def measured_window(context: object) -> int | None:
+    """Return the window Claude Code measures the context against, or ``None``.
+
+    *context* is the status line's ``context_window`` object. Claude Code
+    gives ``used_percentage`` as ``total_input_tokens`` over its auto-compact
+    window (over ``context_window_size``, the model's full window, when
+    auto-compact is off or before v2.1.336). On a model with a 1,000,000-token
+    window the auto-compact window is far smaller by default, so the full size
+    would put the save-state and compact points past the point where the
+    session compacts. The window is therefore ``total_input_tokens * 100 /
+    used_percentage``. A percentage within rounding of the full size's share
+    gives the full size; the result never exceeds the full size. With no
+    usable percentage (missing, null early in a session, or zero) the full
+    size is used.
+
+    Returns:
+        The window in tokens, or ``None``.
+
+    Example:
+        >>> measured_window({"total_input_tokens": 50_000, "used_percentage": 25})
+        200000
+    """
+    if not isinstance(context, dict):
+        return None
+    full = _positive_number(context.get("context_window_size"))
+    tokens = _positive_number(context.get("total_input_tokens"))
+    used = _positive_number(context.get("used_percentage"))
+    if tokens is None or used is None:
+        return int(full) if full is not None else None
+    if full is not None:
+        lowest = tokens * 100 / (used + _PERCENT_ROUNDING)
+        highest = (
+            tokens * 100 / (used - _PERCENT_ROUNDING)
+            if used > _PERCENT_ROUNDING
+            else float("inf")
+        )
+        if lowest <= full <= highest:
+            return int(full)
+    window = round(tokens * 100 / used)
+    if full is not None:
+        window = min(window, int(full))
+    return window if window > 0 else None
+
+
+def record_context_window(payload: object) -> bool:
+    """Save the window the status line's ``context_window`` is measured against.
+
+    Called by Apothem's status line with its input JSON; never raises. The
+    size comes from :func:`measured_window`. Returns True when a size was
+    written. A payload without a usable size or a session id writes nothing;
+    an unchanged size is not written again.
+
+    Returns:
+        False when nothing was written, whatever the reason.
+    """
+    try:
+        if not isinstance(payload, dict):
+            return False
+        size = measured_window(payload.get("context_window"))
+        session = _session_text(payload.get("session_id"))
+        if size is None or session is None:
+            return False
+        path = _window_path(session)
+        if recorded_context_window(session) == size:
+            return False
+        _purge_old(path.parent, SHARED_RECORD_TTL_SECONDS)
+        _write_json(path, {"window_tokens": size, "written_at": time.time()})
+        return True
+    except Exception:  # noqa: BLE001, RUF100 - the status line must never break
+        return False
+
+
+def recorded_context_window(session_id: object) -> int | None:
+    """Return the window size the status line recorded for *session_id*, or None.
+
+    Returns:
+        The size in tokens, or None.
+    """
+    session = _session_text(session_id)
+    if session is None:
+        return None
+    try:
+        data = json.loads(_window_path(session).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    size = data.get("window_tokens") if isinstance(data, dict) else None
+    if isinstance(size, int) and not isinstance(size, bool) and size > 0:
+        return size
+    return None
+
+
+def context_window(session_id: object = None) -> int | None:
+    """Return the context-window size in tokens, or ``None`` when unknown.
+
+    The environment wins (``APOTHEM_CONTEXT_WINDOW_TOKENS``, then
+    ``CLAUDE_CODE_AUTO_COMPACT_WINDOW``); then the size the status line
+    recorded for *session_id*.
+
+    Returns:
+        A positive token count, or ``None``.
+    """
     for name in (CONTEXT_WINDOW_ENV, _HARNESS_WINDOW_ENV):
         value = _positive_int_env(name, 0)
         if value > 0:
             return value
-    return None
+    return recorded_context_window(session_id)
 
 
-def advisory_level(tokens: int, window: int | None, advisories_sent: int) -> int | None:
+@dataclass(frozen=True)
+class ContextPoints:
+    """The two context-fill points as fractions of the window; ``None`` is off."""
+
+    save_state: float | None = _SAVE_STATE_FRACTION
+    compact_now: float | None = _COMPACT_NOW_FRACTION
+
+
+def resolve_context_points() -> ContextPoints:
+    """Read the two points from the profile's ``orchestration.limits``.
+
+    No profile, or a profile without the block, gives the schema defaults.
+
+    Returns:
+        Each point as a share of the window (0 to 1), or None where it is turned off.
+    """
+    settings = load_settings()
+    save = settings.limit("save_state_at_percent")
+    compact = settings.limit("compact_at_percent")
+    return ContextPoints(
+        save_state=None if save is None else save / 100,
+        compact_now=None if compact is None else compact / 100,
+    )
+
+
+def advisory_level(
+    tokens: int,
+    window: int | None,
+    advisories_sent: int,
+    points: ContextPoints | None = None,
+    *,
+    cache_cold: bool = False,
+    unknown_window: dict[str, int] | None = None,
+) -> int | None:
     """Decide whether this tool call should raise a context advisory.
 
     Args:
         tokens: The measured context size in tokens (always > 0 here).
         window: The context-window size in tokens, or ``None`` when unknown.
-        advisories_sent: Advisories already raised since the last compaction
-            (0 or 1; the caller stops calling after
-            ``MAX_ADVISORIES_PER_SESSION``).
+        advisories_sent: Advisories already raised since the last compaction.
+            The caller stops calling once they reach
+            ``context.advisory_limit``, which "compact now" always does.
+        points: The save-state and compact points as window fractions
+            (default: the schema defaults). A point set to ``None`` never
+            fires, with or without a known window.
+        cache_cold: The prompt cache has expired. The next request then
+            re-reads the whole context at full price whatever happens, so past
+            the save-state point the advisory goes straight to its second
+            level, which points to a fresh session.
+        unknown_window: The ``save_state`` and ``compact`` token sizes used
+            when *window* is unknown (default: the schema defaults).
 
     Returns:
         The 1-based advisory to raise now (1 = "externalize state",
         2 = "compact now"), or ``None`` to stay silent.
     """
+    points = points if points is not None else ContextPoints()
     if window:
-        compact_now = tokens >= window * _COMPACT_NOW_FRACTION
-        save_state = tokens >= window * _SAVE_STATE_FRACTION
+        compact_now = (
+            points.compact_now is not None and tokens >= window * points.compact_now
+        )
+        save_state = (
+            points.save_state is not None and tokens >= window * points.save_state
+        )
     else:
-        compact_now = tokens >= _COMPACT_NOW_TOKENS
-        save_state = tokens >= _SAVE_STATE_TOKENS
-    # A session resumed already large may skip straight to level 2.
-    if compact_now:
+        sizes = unknown_window if unknown_window is not None else _UNKNOWN_WINDOW
+        compact_now = points.compact_now is not None and tokens >= sizes["compact"]
+        save_state = points.save_state is not None and tokens >= sizes["save_state"]
+    # A session resumed already large may skip straight to level 2, and so
+    # does one past the save-state point whose cache has gone cold.
+    if compact_now or (save_state and cache_cold):
         return 2
     if save_state and advisories_sent == 0:
         return 1
     return None
 
 
+def _cold_minutes(idle: float | None) -> int:
+    return max(1, int((idle or 0) // 60))
+
+
 def _advisory_text(
-    level: int = 1, tokens: int | None = None, window: int | None = None
+    level: int = 1,
+    tokens: int | None = None,
+    window: int | None = None,
+    idle: float | None = None,
 ) -> str:
-    """Return the model-facing advisory: the step the model can take itself."""
+    """Return the model-facing advisory: the step the model can take itself.
+
+    *idle* is set when the prompt cache has expired (the seconds since the
+    model last answered); the text then says why a fresh session costs less.
+    """
     if tokens is None:
         measured = "Activity since the last checkpoint is high"
     elif window:
@@ -422,6 +798,13 @@ def _advisory_text(
         if level >= 2
         else ""
     )
+    if idle is not None:
+        urgency += (
+            f" The prompt cache has expired after {_cold_minutes(idle)} idle "
+            "minutes, so the next request re-reads the whole context at full "
+            "price whatever happens; with state saved, the operator can go on in "
+            "a fresh session instead."
+        )
     return (
         f"Apothem proactive-compaction advisory: {measured}. Externalize "
         "in-conversation state to durable files now: update the active plan's "
@@ -431,13 +814,23 @@ def _advisory_text(
     )
 
 
-def _operator_text(level: int = 1, tokens: int | None = None) -> str:
+def _operator_text(
+    level: int = 1, tokens: int | None = None, idle: float | None = None
+) -> str:
     """Return the operator-facing note: compaction is the operator's action."""
     size = f" (about {tokens:,} tokens of context)" if tokens else ""
+    if idle is not None:
+        return (
+            f"Apothem: the prompt cache expired after {_cold_minutes(idle)} idle "
+            f"minutes{size}, so the next message re-reads all of it, and so would "
+            "compacting. Once the current step is saved, a fresh session that "
+            "starts from the saved state costs less."
+        )
     if level >= 2:
         return (
-            f"Apothem: this session is long{size}. Compact or start a fresh session "
-            "once the current step is saved."
+            f"Apothem: this session is long{size}. Once the current step is saved, "
+            "compact at the next break between tasks, or start a fresh session for "
+            "new work. Automatic compaction, where the tool has it, stays as set."
         )
     return (
         f"Apothem: this session is growing{size}; the agent is saving state to files."
@@ -456,6 +849,9 @@ def build_envelope(state: SessionState, thresholds: Thresholds) -> dict[str, obj
     cross on its own next call, so N consecutive large outputs raise at most one
     advisory per window rather than one per output. The tool-call threshold is
     unaffected — it already implies a multi-call window.
+
+    Returns:
+        The JSON object to print; empty below the thresholds.
     """
     output_crossed = (
         state.output_bytes >= thresholds.output_bytes
@@ -501,19 +897,28 @@ def evaluate(payload: dict[str, object] | None) -> dict[str, object]:
     call; when a threshold crosses, the counters are reset to zero and the
     advisory envelope is returned; otherwise an empty envelope is returned and
     the counters carry forward.
+
+    Returns:
+        The JSON object to print; empty when there is no advice to give.
     """
     if not is_enabled():
+        return {}
+    points = resolve_context_points()
+    if points.save_state is None and points.compact_now is None:
+        # Both context points are turned off in the profile: no advice at all.
         return {}
     session_id = payload.get("session_id") if isinstance(payload, dict) else None
     path = state_path_for(session_id)
     thresholds = resolve_thresholds()
+    context = block_settings("context")
+    limit = context["advisory_limit"]
 
     # Bound the state directory's growth: sweep counter files from ended sessions before writing
     # this session's. Best-effort — a purge failure never disturbs the advisory.
     _purge_stale_state(path.parent)
 
     state = _read_state(path)
-    tokens = context_tokens(payload)
+    tokens, answered_at = latest_usage(payload)
     if tokens is not None:
         if (
             state.context_tokens
@@ -522,28 +927,38 @@ def evaluate(payload: dict[str, object] | None) -> dict[str, object]:
             # The context shrank sharply: compacted or cleared. Start over.
             state = SessionState()
         state.context_tokens = tokens
-        if state.advisories >= MAX_ADVISORIES_PER_SESSION:
+        if state.advisories >= limit:
             _write_state(path, state)
             return {}
-        window = context_window()
-        level = advisory_level(tokens, window, state.advisories)
+        window = context_window(session_id)
+        idle = idle_seconds(payload, answered_at)
+        cold = idle is not None and idle >= prompt_cache_ttl()
+        level = advisory_level(
+            tokens,
+            window,
+            state.advisories,
+            points,
+            cache_cold=cold,
+            unknown_window=context["unknown_window_tokens"],
+        )
         if level is not None:
             # "Compact now" ends the cycle's budget, so it is never repeated.
-            state.advisories = max(state.advisories + 1, level)
+            state.advisories = limit if level == 2 else state.advisories + 1
         _write_state(path, state)
         if level is None:
             return {}
+        cold_idle = idle if cold else None
         return {
-            "systemMessage": _operator_text(level, tokens),
+            "systemMessage": _operator_text(level, tokens, cold_idle),
             "hookSpecificOutput": {
                 "hookEventName": "PostToolUse",
-                "additionalContext": _advisory_text(level, tokens, window),
+                "additionalContext": _advisory_text(level, tokens, window, cold_idle),
             },
         }
 
     # No measurable context (no transcript, or no usage record yet): fall back
     # to counting activity since the last advisory.
-    if state.advisories >= MAX_ADVISORIES_PER_SESSION:
+    if state.advisories >= limit:
         return {}
     state.tool_calls += 1
     state.output_bytes += estimate_output_bytes(payload)
@@ -559,6 +974,50 @@ def evaluate(payload: dict[str, object] | None) -> dict[str, object]:
     return envelope
 
 
+def _with_failure_advice(
+    envelope: dict[str, object], payload: dict[str, object] | None
+) -> dict[str, object]:
+    """Return *envelope* with the repeated-failure line added when one is due.
+
+    Harnesses that send a failed call to PostToolUse get the line here; Claude
+    Code sends it to PostToolUseFailure. Successful calls end a streak here on
+    every harness. Any failure leaves *envelope* as it was.
+    """
+    try:
+        import execution_signals
+
+        advice = execution_signals.failure_advice(payload)
+    except Exception:  # noqa: BLE001, RUF100 - advice never breaks the tracker
+        return envelope
+    if not advice:
+        return envelope
+    output = envelope.get("hookSpecificOutput")
+    earlier = output.get("additionalContext") if isinstance(output, dict) else None
+    text = f"{earlier}\n\n{advice}" if isinstance(earlier, str) else advice
+    return {
+        **envelope,
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": text,
+        },
+    }
+
+
+def _observe_execution(payload: dict[str, object] | None) -> None:
+    """Hand the payload to the execution-signal recorder; never raises.
+
+    The recorder (``hooks/execution_signals.py``) writes the routing signal and
+    the opt-in learning capture. It is imported here, after the payload is
+    read, and any failure is ignored: it never changes this hook's answer.
+    """
+    try:
+        import execution_signals
+
+        execution_signals.observe(payload)
+    except Exception:  # noqa: BLE001, RUF100 - best effort: signals never break the tracker
+        return
+
+
 def main(argv: list[str] | None = None) -> None:
     """Entry point. Tracks activity and emits one envelope; never raises.
 
@@ -571,8 +1030,15 @@ def main(argv: list[str] | None = None) -> None:
     """
     try:
         payload = _read_payload()
-        envelope = evaluate(payload)
+        envelope = _with_failure_advice(evaluate(payload), payload)
+        # The answer goes out before the signal is recorded, and the slow part,
+        # the learning capture, runs in a separate background process, so
+        # recording does not use up the time limit of a harness that runs this
+        # hook in the foreground. Under ``--contract`` the dispatcher holds the
+        # answer until this function returns, after one small file append.
         sys.stdout.write(json.dumps(envelope, separators=(",", ":")) + "\n")
+        sys.stdout.flush()
+        _observe_execution(payload)
     except Exception:  # noqa: BLE001, RUF100 - fail-open boundary: a tracker error must never disrupt the session; emit an empty envelope and proceed (BLE001 is the intent marker; RUF100 self-suppresses because ruff's BLE family is not active)
         sys.stdout.write("{}\n")
 

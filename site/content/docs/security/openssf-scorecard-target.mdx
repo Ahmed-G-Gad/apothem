@@ -1,53 +1,48 @@
 ---
 title: "OpenSSF Scorecard posture"
-description: "Apothem's OpenSSF Scorecard target and the evidence surfaces used to keep the score improving."
+description: "What backs each OpenSSF Scorecard check for Apothem, which checks stay below 10 by design, and when the score is refreshed."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem targets the maximum OpenSSF Scorecard score while keeping the public facade honest about what Scorecard can and cannot infer from a new single-maintainer repository. This document enumerates each check, the evidence surface that backs it, and the control that keeps the posture current.
+Apothem aims for the highest OpenSSF Scorecard score that its evidence supports. See the live score in the [Scorecard viewer](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem). This page lists what backs each check; Scorecard's own list says [what each one measures](https://github.com/ossf/scorecard/blob/main/docs/checks.md).
 
-The live score is at the [Scorecard viewer](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem); the badge is in the [README header](https://github.com/ahmed-g-gad/apothem/blob/main/README.md).
+## What backs each check
 
-## Per-check evidence matrix
-
-| Check | Evidence surface | Notes |
+| Check | Evidence | Notes |
 |---|---|---|
-| **Binary-Artifacts** | [binary-artifacts-sweep.md](/docs/security/binary-artifacts-sweep) | Zero executable binaries tracked in source; generated distribution archives stay in `dist/`. |
-| **Branch-Protection** | [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset) | `main` is protected before public release promotion; force-pushes and deletions are blocked after the fresh release commit lands. |
-| **CI-Tests** | [`.github/workflows/ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Pytest matrix, ruff, mypy, Trivy, docs build, and packaging smoke checks. |
-| **CII-Best-Practices** | [OpenSSF Best Practices badge](/docs/security/openssf-best-practices) | The OpenSSF Best Practices page answers all 67 passing criteria, with evidence for each. The project is registered on bestpractices.dev as [project 16427](https://www.bestpractices.dev/en/projects/16427) and has held the passing badge since 2026-11-08, which this check credits. |
-| **Code-Review** | Branch protection + CODEOWNERS | Pull requests are required for `main` for everyone except repository admins, and branch protection requires 0 approving reviews while the project has one maintainer (see [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset)); Scorecard history remains limited until reviewed PRs exist. |
-| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | A new solo-maintainer project cannot manufacture multi-organization contribution history; this improves naturally as contributors join. |
-| **Dangerous-Workflow** | Workflow audit | No `pull_request_target`; Actions are SHA-pinned and scoped with explicit permissions. |
-| **Dependency-Update-Tool** | [`.github/dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Dependabot proposes grouped weekly updates for the GitHub Actions pins, the website, the vsce packager lockfile, the hash-locked CI pip, the pre-commit hooks and the digest of the fuzzing build image, and monthly updates for the channel-smoke lockfile; Dependabot security updates cover every detected manifest except the CI dependency and tool closures in `scripts/ci/`, which `scripts/dev/refresh_ci_locks.py` regenerates when an alert names a locked package. `.gitattributes` keeps this one file in GitHub source archives, which a scan in the action's default archive mode reads; the Scorecard workflow runs in git mode and reads it from the clone. |
-| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz) + [`.github/workflows/fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Five Atheris fuzz targets cover the parsers that read files an operator writes or a crash can damage: the JSONC / JSON5 config reader (checked against `json.loads` on every input both accept), the merge and removal of hook entries in a hook file the operator may also edit, the shared-profile loader, the install ledger and the frontmatter probe. ClusterFuzzLite builds them from [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) in the OSS-Fuzz Python image, pinned by digest. It fuzzes each pull request that touches `src/apothem/` for five minutes and fails it on any crash it finds, and fuzzes for fifteen minutes every day to grow the saved corpus. Scorecard credits the `import atheris` targets and the ClusterFuzzLite setup. Every CI test run also replays each target's seed inputs, so a fixed crash stays fixed on every operating system. The Hypothesis property tests in [`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property) stay alongside; Scorecard does not count them. |
-| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | MIT license at repository root. |
-| **Maintained** | Git history | Current release commit and active workflow cadence demonstrate maintenance; very new repositories may receive an age warning. |
-| **Packaging** | [`.github/workflows/`](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | Release, Pages, and npmjs.com workflows producing the sdist, wheel, SBOM, SLSA provenance, and Sigstore signatures. |
-| **Pinned-Dependencies** | Workflow audit + hash-locked requirements | Actions are SHA-pinned, and the fuzzing build image's base is pinned by digest; release tooling, the CI pip upgrade, the CI project and test dependencies and the CI tools (`ruff`, `bandit`, `pip-audit`, `pip-licenses`, `pre-commit`) install with `--require-hashes`. The project, test and tool installs read the nine locks in `scripts/ci/`; the pip upgrade and the release tooling each read a lock of their own, and the package itself is installed by `--no-deps -e .`. |
-| **SAST** | [`.github/workflows/codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | CodeQL `security-extended` queries across Python and Actions. |
-| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Coordinated-disclosure policy, supported-version matrix, and response timeline. |
-| **Signed-Releases** | [`.github/workflows/release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Sigstore keyless signatures, SLSA provenance, SBOM, checksums, and release artifacts. |
-| **Token-Permissions** | Workflow audit | Workflows default to read-only permissions; write scopes are job-local and tied to deployment/package operations. |
-| **Vulnerabilities** | [`.github/workflows/pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) + [`.github/workflows/dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | Weekly vulnerability scan and CI scan with SARIF upload; the dependency-review gate blocks pull requests that introduce vulnerable or disallowed-license dependencies. The check itself looks up the dependencies it finds in the repository's manifests in OSV, so `pip-audit.yml` asks OSV too (`pip-audit -s osv`) and a finding there matches a finding in the check. |
+| **Binary-Artifacts** | [Binary artifacts sweep](/docs/security/binary-artifacts-sweep) | No compiled or packaged binaries in source. |
+| **Branch-Protection** | [Branch protection](/docs/security/branch-protection-ruleset) | `main` takes changes through pull requests with 12 required checks. Force pushes and deletions are blocked for everyone; admins can bypass the rest. |
+| **CI-Tests** | [`ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Pytest matrix, ruff, mypy, Trivy, docs build and packaging smoke checks. |
+| **CII-Best-Practices** | [OpenSSF Best Practices](/docs/security/openssf-best-practices) | [Project 16427](https://www.bestpractices.dev/en/projects/16427) has held the passing badge since 2026-11-08. |
+| **Code-Review** | [Branch protection](/docs/security/branch-protection-ruleset) and [CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) | 0 approvals are required while the project has one maintainer, so the score stays low until reviewed pull requests exist. |
+| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | One maintainer; the score can rise only as contributors from other organizations join. |
+| **Dangerous-Workflow** | Workflow files | No `pull_request_target`. Actions are pinned by commit SHA and run with explicit permissions. |
+| **Dependency-Update-Tool** | [`dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Weekly grouped updates for the workflow actions, the website, vsce, the CI pip, the pre-commit hooks and the fuzzing image; monthly for the install smoke test. Security updates also cover the other manifests, except the lock files in `scripts/ci/`: when an alert names a package there, run `scripts/dev/refresh_ci_locks.py`. |
+| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz), [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) and [`fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Five Atheris targets cover the JSONC / JSON5 config reader, the merge and removal of hook entries, the shared-profile loader, the install ledger and the frontmatter probe. ClusterFuzzLite fuzzes each pull request that touches `src/apothem/` for five minutes and fails it on a crash, and fuzzes for fifteen minutes every day. Every CI test run replays the seed inputs. Scorecard does not count the Hypothesis tests in [`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property). |
+| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | MIT, at the repository root. |
+| **Maintained** | Git history | Recent commits and issue activity. |
+| **Packaging** | [Workflows](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | The release, npm and Pages workflows publish the packages. |
+| **Pinned-Dependencies** | Workflow files and hash-locked requirements | Below 10 by design; see [Score interpretation](#score-interpretation). |
+| **SAST** | [`codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | CodeQL `security-extended` queries for Python and Actions. |
+| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Private reporting, supported versions and response times. |
+| **Signed-Releases** | [`release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Sigstore keyless signatures, SLSA level 3 provenance, SBOM and checksums. |
+| **Token-Permissions** | Workflow files | Read-only by default; write scopes are set on the one job that needs them. |
+| **Vulnerabilities** | [`pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) and [`dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | A weekly scan, plus a gate that blocks pull requests adding a vulnerable dependency or a disallowed license. Scorecard looks dependencies up in OSV, so `pip-audit.yml` does too (`pip-audit -s osv`). |
 
 ## Score interpretation
 
-Scorecard scores each check on a 0-10 scale and the overall score is a weighted mean. Controls that depend on repository history, third-party registration, or contributor diversity are tracked explicitly instead of overclaimed. Drift on any file-controlled check triggers immediate remediation.
+Each check scores 0 to 10, and the overall score is a weighted mean. Code-Review and Contributors depend on people and history, not on a file in the repository. A drop in any check that a file controls is fixed at once.
 
-The Scorecard workflow runs the action with `file_mode: git`, so Scorecard reads a clone of the repository. Source archives leave out `.github/` (`export-ignore` in `.gitattributes`), so the action's default archive mode would hide the workflows from Dangerous-Workflow, Token-Permissions, Pinned-Dependencies, and Packaging.
+**The workflow scans a clone.** It runs the action with `file_mode: git`, so Dangerous-Workflow, Token-Permissions, Pinned-Dependencies and Packaging read the workflows from the repository itself, whatever a GitHub source archive holds.
 
-Pinned-Dependencies stays below 10 by design, for two reasons. The SLSA generator is referenced by its release tag, the sole exception to SHA pinning, because its provenance is anchored on that tag. The evals workflow installs the Claude Code CLI with `npm install --global` at a version chosen per run. The Python installs Scorecard scans in workflows are hash-locked, local installs of the package itself or wheels built in the same run. One pin sits outside what Scorecard reads: the ClusterFuzzLite actions are pinned by commit, but their `action.yml` runs the ClusterFuzzLite build and run images by the tag `v1`, which a workflow cannot override.
+**Pinned-Dependencies stays below 10** for two reasons:
 
-## Refresh cadence
+- The SLSA generator is referenced by its release tag, the one exception to SHA pinning, because its provenance is anchored on that tag.
+- The evals workflow installs the Claude Code CLI with `npm install --global`, at a version chosen for each run.
 
-- **Per-push:** Scorecard workflow re-runs on every push to `main`.
-- **Weekly:** Mondays 02:30 UTC — catches changes in upstream-scoring methodology + new vulnerabilities disclosed against existing pinned deps.
-- **Per-release:** Before public promotion, the maintainer verifies the live Scorecard viewer surface and records any platform-state limits.
+Everything else Scorecard reads is pinned. Python installs in workflows use `--require-hashes` (nine locks in `scripts/ci/`, one for the pip upgrade and one for the release tooling), or are local installs of the package itself or of wheels built in the same run. The fuzzing image's base is pinned by digest. One pin sits outside what Scorecard reads: the ClusterFuzzLite actions are pinned by commit, but run their build and run images by the tag `v1`, which a workflow cannot override.
 
-## References
+## When the score is refreshed
 
-- [OpenSSF Scorecard](https://github.com/ossf/scorecard) — upstream project
-- [Scorecard checks reference](https://github.com/ossf/scorecard/blob/main/docs/checks.md) — per-check semantics
-- [`ossf/scorecard-action`](https://github.com/ossf/scorecard-action) — GitHub Actions wrapper
-- [SLSA framework](https://slsa.dev/) — supply-chain levels (apothem ships at SLSA-3)
+- On every push to `main`.
+- Every Monday at 02:30 UTC, which catches scoring changes and newly disclosed vulnerabilities.
+- Before each release, the maintainer checks the viewer and records any limit the platform sets.

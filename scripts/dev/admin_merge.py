@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Solo-maintainer self-merge ceremony for PRs.
 
 Why this exists. When the main-branch protection requires PR review
@@ -167,7 +165,14 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns 0 on success, 1 on ceremony failure."""
+    """CLI entry point. Returns 0 on success, 1 on ceremony failure.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the pull request was merged, 1 when a step of the merge failed.
+    """
     args = _parse_args(argv)
     try:
         admin_merge(args.pr_number, args.repo)

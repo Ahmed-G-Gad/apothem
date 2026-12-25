@@ -1,27 +1,20 @@
 ---
 title: "Ejemplos"
-description: "Ejemplos de Apothem — recorridos completos, de principio a fin, para crear adaptadores, reglas, hooks y suites de plan."
+description: "Ejemplos de Apothem: recorridos completos y resueltos para escribir adaptadores, reglas, hooks y suites de planificación."
 machineTranslated: true
-sourceHash: "33df5faa4dfca038"
+sourceHash: "28f64fcfb60714c0"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Recorridos completos, de principio a fin. Cada recorrido lleva una sola tarea
-desde un punto de partida en blanco hasta un artefacto terminado, y muestra los
-comandos, los archivos y el razonamiento de cada paso.
+Cada página lleva una tarea desde un archivo vacío hasta un resultado terminado.
 
-Los proyectos de ejemplo ejecutables que se incluyen con el repositorio residen
-en el directorio
-[`examples/`](https://github.com/ahmed-g-gad/apothem/tree/main/examples) de la
-raíz del repositorio. Cada proyecto es autónomo y tiene su propio README. Las
-páginas siguientes son recorridos escritos por separado de esos proyectos; no
-los narran.
-
-## Páginas
-
-| Página | Descripción |
+| Ejemplo | Al final tienes |
 |------|-------------|
-| [Crear un adaptador de entorno](/docs/examples/authoring-a-harness-adapter) | Guía paso a paso para construir un nuevo adaptador de entorno desde cero. |
-| [Hook mínimo](/docs/examples/minimal-hook) | El hook de Apothem más pequeño posible — una comprobación PreToolUse que se dispara en cada escritura de archivo. |
-| [Regla personalizada](/docs/examples/custom-rule) | Crear una regla permanente específica del proyecto que aplica una convención de nomenclatura. |
-| [Recorrido de un plan](/docs/examples/plan-walkthrough) | Un recorrido de principio a fin de la canalización `/plan` para una tarea real. |
+| [Regla personalizada](/docs/examples/custom-rule) | Una regla propia que Claude Code carga en cada sesión |
+| [Hook mínimo](/docs/examples/minimal-hook) | Un script que se ejecuta antes de cada escritura de archivo |
+| [Recorrido de un plan](/docs/examples/plan-walkthrough) | Una tarea pequeña planificada, construida y comprobada con los comandos `/plan` |
+| [Escribir un adaptador de harness](/docs/examples/authoring-a-harness-adapter) | Compatibilidad de Apothem con una herramienta más |
+
+La carpeta
+[`examples/`](https://github.com/ahmed-g-gad/apothem/tree/main/examples) del
+repositorio tiene archivos pequeños para copiar, un conjunto por tipo: una skill, un
+comando, un hook, un estilo de salida, un servidor MCP y más.

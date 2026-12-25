@@ -1,36 +1,19 @@
 ---
 title: "设置"
-description: "settings.json 中的 Claude Code 工具配置，涵盖工具权限和钩子接线。"
+description: "apothem install 向 Claude Code 的 settings.json 添加什么、如何与你自己的条目合并，以及卸载时移除什么。"
 machineTranslated: true
-sourceHash: "5e0246ae26324b2a"
+sourceHash: "abe6cf50a05da8a8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`settings.json` 承载 Apothem 合并到你的文件中的 Claude Code 工具配置：工具权限和钩子接线。
-
-完整的规范参考位于 [settings-reference.md](/docs/reference/settings-reference)。本页概述该契约，并指向更深入的参考。
-
-## 各节
-
-| 节 | 用途 |
-|---------|---------|
-| `$schema` | 编辑器用来检查该文件的模式 URL |
-| `permissions` | 按匹配器划分的工具白名单与黑名单 |
-| `hooks` | 以事件为键的钩子命令表（规范接线） |
-
-Apothem 的模板不设置其他任何键，因此 `env` 和 `statusLine` 等键仍归你所有。状态行渲染器会被复制到 `~/.claude/.apothem/support/statuslines/`，但不会接线；[Claude Code 页面](/docs/harnesses/claude-code)给出了需要你自行添加的 `statusLine` 条目。
-
-## 单模板不变式
-
-Claude Code 适配器随附一个 `settings.json` 模板。钩子命令使用 exec 形式（`command` 加 `args`），而不是特定于 shell 的命令字符串，因此跨操作系统的行为在同一个文件内评审。新的权限条目和钩子事件以原子方式落入该文件。
+`apothem install --harness claude-code` 向 `~/.claude/settings.json` 添加以下内容：`permissions`（允许和拒绝的工具）、`hooks`、`attribution`（Claude Code 不在提交和拉取请求中添加任何关于自身的行）、Apothem 插件的 `extraKnownMarketplaces` 和 `enabledPlugins` 条目，以及编辑器提示 `$schema`。它不设置其他键，因此 `env` 之类的键仍归你管理。状态栏[由你自行开启](/docs/harnesses/claude-code)。[设置参考](/docs/reference/settings-reference)列出了每个条目。
 
 ## 合并到你自己的设置文件
 
-`settings.json` 也是你的文件。安装会将模板合并到其中，而不是替换它，并在安装台账（`~/.apothem/state/<harness>/ledger.jsonl`）中准确记录它添加了哪些键和列表条目：
+安装过程把自己的条目合并进你的文件，而不是替换它，并在 `~/.apothem/state/<harness>/ledger.jsonl` 中记录添加了什么。
 
-- `permissions.allow` 和 `permissions.deny` 以并集方式合并：你的规则保持在前，Apothem 的规则追加在后。你编写的拒绝规则始终保留，并且 Claude Code 会先应用拒绝规则，再应用允许规则。
-- 你自己的钩子处理器保持原位。只有当一个处理器运行的是 Apothem 安装在工具根目录下的脚本时，它才算作 Apothem 的处理器，因此调用其他某个 `hooks/dispatch.py` 的处理器属于你。
-- 重新安装只替换 Apothem 上一次添加的内容，因此模板删去的条目会被移除，而你添加的条目会被保留。
-- 卸载只移除台账记录为 Apothem 所有的条目。恰好与 Apothem 的某条规则相同的规则（例如在首次安装之前就已位于你自己的 `allow` 列表中的 `Read`）会保留。只有当该文件由 Apothem 创建、且其中已不剩任何属于你的内容时，才会删除该文件。
+- **权限**：`allow` 和 `deny` 取并集，你的规则排在前面。你写的拒绝规则总是保留，且 Claude Code 先应用拒绝、后应用允许。
+- **钩子**：你的处理器保留。只有运行 Apothem 安装在工具根目录下脚本的处理器才算 Apothem 的，因此调用别处某个 `hooks/dispatch.py` 的处理器是你的。
+- **重新安装或更新**：只替换 Apothem 上次添加的内容。Apothem 不再随附的条目会消失；你添加的条目保留。
+- **卸载**：只移除有记录的条目。你的某条规则与 Apothem 的某条相同（例如首次安装前就在 `deny` 中的 `Bash(sudo:*)`）时会保留。只有当该文件由 Apothem 创建且其中没有任何属于你的内容时，才会删除该文件。
 
 同样的规则也适用于 Apothem 合并写入的其他设置文件，例如 Qwen Code 的 `settings.json` 和 OpenCode 的 `opencode.json` 中的 MCP 服务器映射。

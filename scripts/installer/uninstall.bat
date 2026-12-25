@@ -1,5 +1,4 @@
 @echo off
-rem SPDX-License-Identifier: MIT
 rem POSIX->PowerShell flag translation: the documented POSIX uninstall flags
 rem (--yes / -y, --harness NAME, --remove-source) are mapped to uninstall.ps1's
 rem PowerShell parameters so a CMD user gets the same flag UX as the .sh / .ps1

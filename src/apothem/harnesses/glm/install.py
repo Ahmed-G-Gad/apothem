@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the glm harness adapter.
 
 Materializes the GLM backend-provider configuration into the operator-supplied

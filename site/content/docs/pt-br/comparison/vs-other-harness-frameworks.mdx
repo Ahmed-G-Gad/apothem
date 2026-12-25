@@ -1,68 +1,20 @@
 ---
-title: "Apothem versus outros frameworks de harness"
-description: "Como o Apothem se compara a ferramentas de configuração de um único harness, gerenciadores de dotfiles e configuração manual por ferramenta como abordagens para gerenciar configurações de assistentes com IA."
+title: "Apothem comparado a outros frameworks de harness"
+description: "Os quatro tipos de abordagem para gerenciar a configuração de ferramentas de programação, o que cada um faz e onde o Apothem se encaixa."
 machineTranslated: true
-sourceHash: "aee8710e1299c57e"
+sourceHash: "a2e0746bd90a85eb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Esta página posiciona o Apothem diante das categorias de ferramentas que os
-operadores já usam para gerenciar a configuração de assistentes
-com IA. Ela nomeia categorias de capacidade, não produtos específicos — a
-comparação é estrutural e se aplica independentemente da ferramenta de cada
-categoria à qual você recorra.
+Há quatro formas de gerenciar a configuração das suas ferramentas de programação.
+Esta página compara os tipos; a página de [comparação](/docs/comparison) compara o
+Apothem com projetos específicos.
 
-## As categorias
-
-Os operadores que gerenciam a configuração de assistentes com IA em várias
-ferramentas caem em uma de quatro abordagens:
-
-1. **Configuração manual por ferramenta.** Você edita à mão o arquivo de
-   configuração nativo de cada harness — um arquivo por ferramenta, sem fonte
-   compartilhada.
-2. **Ferramentas de configuração de um único harness.** Uma ferramenta
-   dedicada a uma plataforma de assistente que gerencia bem a configuração
-   daquela plataforma, mas não alcança as outras ferramentas que você usa.
-3. **Gerenciadores de dotfiles de propósito geral.** Uma ferramenta que faz
-   controle de versão e sincroniza arquivos de configuração entre máquinas, mas
-   trata cada arquivo como texto opaco.
-4. **Gerenciadores de configuração multi-harness.** Uma ferramenta que mantém um
-   único perfil compartilhado e renderiza a partir dele o formato nativo de cada
-   harness. O Apothem está nesta categoria.
-
-## Comparação de capacidades
-
-| Capacidade | Manual por ferramenta | Ferramenta de um harness | Gerenciador de dotfiles | Apothem |
-| ---------- | --------------- | ------------------- | --------------- | ------- |
-| Cobre muitos harnesses | Sim (com esforço) | Não (um harness) | Sim (no nível de arquivo) | Sim (dezessete adaptadores) |
-| Fonte de verdade única e compartilhada | Não | Não | Não | Sim |
-| Renderiza formatos nativos por harness | Manual | Sim (um harness) | Não | Sim |
-| Prevenção de desvio entre harnesses | Manual | N/D | Apenas sincronização de arquivos | Sim |
-| Tradução de formato (`.mdc`, `.toml`, `.md` embutido) | Manual | Para o seu harness | Não | Sim |
-| Comando de verificação | Nenhum | Varia | Nenhum | Sim |
-| Adicionar um harness novo | Mais trabalho manual | Não é possível | Rastrear mais arquivos | Instalar um adaptador |
-
-## Onde cada abordagem se encaixa
-
-**A configuração manual por ferramenta** se encaixa em uma única ferramenta com
-configuração que você raramente muda. O custo cresce a cada ferramenta que você
-adiciona e a cada regra que mantém alinhada entre elas.
-
-**As ferramentas de um único harness** se encaixam em operadores comprometidos
-com uma plataforma. Elas não resolvem o problema multiferramenta — no momento em
-que você adiciona um segundo assistente, está de volta a manter duas
-configurações alinhadas.
-
-**Os gerenciadores de dotfiles** se encaixam na sincronização entre máquinas de
-arquivos arbitrários. Eles movem bytes entre máquinas, mas não entendem os
-formatos de harness, então não conseguem renderizar um perfil em dezessete formas
-nativas nem verificar nenhuma delas.
-
-**O Apothem** se encaixa em operadores que rodam vários assistentes com IA e
-querem uma única fonte de verdade. Você escreve o perfil uma vez; o Apothem
-renderiza, instala, atualiza e verifica a configuração nativa de cada harness.
-
-## Leia a seguir
-
-- [Visão geral da comparação e matriz de recursos](/docs/comparison)
-- [Adaptadores de harness](/docs/harnesses)
+| | À mão | Uma ferramenta para um harness | Um gerenciador de dotfiles | Apothem: um perfil para muitos harnesses |
+| --- | --- | --- | --- | --- |
+| Indicado quando | Você usa uma ferramenta e raramente a muda | Você vai ficar com uma só ferramenta | Você move arquivos entre máquinas | Você usa várias ferramentas e quer que elas concordem |
+| Harnesses cobertos | Qualquer um, um arquivo por vez | Um | Qualquer um, como arquivos simples | Vinte |
+| Uma fonte para todos os harnesses | Não | Não | Não | Sim |
+| Grava o formato próprio de cada harness | Você faz isso | Para o harness dele | Não | Sim |
+| Mantém os harnesses sincronizados | Você faz isso | Não | Copia arquivos, não traduz | `apothem update` |
+| Verifica o resultado | Você faz isso | Depende da ferramenta | Só os arquivos, não os formatos de harness | `apothem verify`, `apothem doctor` |
+| Adicionar um harness | Escrever os arquivos dele | Não é possível | Rastrear os arquivos dele | `apothem install --harness <name>` |

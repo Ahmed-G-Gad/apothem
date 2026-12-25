@@ -1,67 +1,56 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate — Generates a complete Master Plan Suite from the written specification file, _spec/spec.md."
+description: "Turns a spec into a suite of phases, each with tasks and checks."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Generator
-- **Pipeline position:** mid
+Reads the suite's `_spec/spec.md`, asks only about open points that would change
+the plan, and writes a plan in phases. It decides the rest and records why. It stops for
+your approval and builds nothing.
 
-Generates a complete Master Plan Suite from the authored `_spec/spec.md`.
+## Usage
 
-## Canonical invocation
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/prose.md` | Read only together with `--override`. Otherwise give notes to `/plan-spec`. |
+| `--mode` | `NEW` for new work, `OVERHAUL` to rework an existing project. |
+| `--seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED` or `PUBLIC_LAUNCH`. See [seriousness levels](/docs/concepts/seriousness-tiers). |
+| `--context`, `--mission`, `--domain` | State these up front instead of being asked. |
+| `--dry-run` | Shows the folder, phases, dependencies and top risks, and writes nothing. |
+| `--override` | Runs even when the earlier stage is missing, and records that in `PLAN-NOTES.md`. |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## What can go wrong
 
-## Inputs
+- **`Blocked: run /plan-spec first`.** The suite has no approved spec, or its record is
+  incomplete. A draft in `_inputs/` does not count.
+- **The suite already exists.** It asks whether to resume, add a suffix, stop or
+  overwrite. Overwriting removes the old phases and reports.
+- **A check keeps failing.** After `review.round_cap` rounds (3), it shows you the
+  findings.
 
-The authored `_spec/spec.md` + `_inputs/handoff-manifest.yml` from `/plan-spec` (prose alone is refused: run `/plan-spec` to author `_spec/spec.md`; `--override` bypasses the gate and records a PLAN-NOTES.md finding).
+## What it writes
 
-## Outputs
+| File | Holds |
+| --- | --- |
+| `PREAMBLE.md` | Context, standards and conventions |
+| `MASTER-PLAN.md` | Decisions, phases, their order and the risks |
+| `PROGRESS.md` | Status, and where to resume |
+| `PLAN-NOTES.md` | Decisions, answers and check results |
+| `phases/NN-topic/PHASE.md` | One phase: scope, tasks, inputs, outputs and checks |
 
-`PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, and per-phase `phases/**/PHASE.md` files, plus the augmented `_inputs/handoff-manifest.yml`.
+A phase is split when it passes `plan.phase_max_tasks` (10), `plan.phase_max_files` (5
+unrelated files) or `plan.phase_max_tokens` (2000). The last phase tests the whole
+result. Work left out of scope goes to a separate `<suite>-maintenance` suite.
 
-## Downstream
+A suite counts as medium from `plan.phase_tiers.medium` (50 phases) or
+`plan.spec_tiers.medium` (100 spec sections), and as large from
+`plan.phase_tiers.large` (500) or `plan.spec_tiers.large` (1000). A medium suite adds
+an index and a trace table and sorts its phases into groups of `plan.group_phases.min`
+to `plan.group_phases.max` (5 to 20). A large one splits into several linked suites.
 
-/plan-review (downstream); `/plan-execute` only after review scorecards exist (or with `--override`)
-
-## Workflow phases
-
-The command generates a complete Master Plan Suite from the authored spec:
-
-1. **Ingest requirements** — Read `_spec/spec.md` and the upstream Handoff Manifest; refuse with `Blocked: run /plan-spec first` when the spec is absent.
-2. **Discover** — Run seriousness-scaled discovery with the Five Cognitive Filters; resolve every authoritative-data gap through the structured-inquiry channel.
-3. **Decompose** — Break the work into an acyclic phase graph with an explicit dependency order.
-4. **Emit the suite** — Author `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md`, and every `phases/NN-topic/PHASE.md`.
-5. **Run the pre-emission gate** — Run the fifteen-bar sweep against every emitted artifact; failure blocks user-approval until resolved.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | No authored `_spec/spec.md` | Run `/plan-spec` to author the spec and emit the Manifest |
-| Generation against an `_inputs/` file | Spec still mid-elicitation | Promote `_inputs/forge.md` to `_spec/spec.md` via `/plan-spec` first |
-| Pre-emission bar fails | An emitted artifact fails the gate | Fix the failing bar before user-approval |
-
-## Examples
-
-```bash
-# Dry-run to preview the generated phase graph
-/plan-generate --dry-run
-
-# Generate a suite from authored prose
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Command reference](/docs/reference/commands)
+Next: [`/plan-review`](/docs/pipeline/plan-review).

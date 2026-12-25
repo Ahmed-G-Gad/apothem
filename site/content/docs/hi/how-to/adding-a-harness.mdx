@@ -1,79 +1,56 @@
 ---
-title: "एक टूल जोड़ें"
-description: "किसी टूल अडैप्टर को सक्षम करें ताकि उसकी नेटिव कॉन्फ़िगरेशन साझा प्रोफ़ाइल से मटेरियलाइज़ हो।"
+title: "हार्नेस जोड़ें"
+description: "हार्नेस अडैप्टर चालू करें ताकि उसका अपना कॉन्फ़िगरेशन साझा प्रोफ़ाइल से तैयार हो।"
 machineTranslated: true
-sourceHash: "d42e0475934c3217"
+sourceHash: "b4ad5f859d89f61c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-लक्ष्य: एक और टूल को सक्षम करें ताकि Apothem उस टूल की नेटिव
-कॉन्फ़िगरेशन को आपकी साझा प्रोफ़ाइल से मटेरियलाइज़ करे।
+अपनी साझा प्रोफ़ाइल से एक और टूल सेट अप करें। आपको एक प्रोफ़ाइल चाहिए
+(`apothem profile init` उसे बनाता है) और `apothem` कमांड: अगर वह आपके
+`PATH` में नहीं है, तो `~/.local/bin/apothem` या `npx @ahmed-g-gad/apothem` इस्तेमाल करें।
 
-## पूर्वापेक्षाएँ
+## इसे इंस्टॉल करें
 
-- `~/.config/apothem/profile.yaml` पर एक साझा प्रोफ़ाइल (यदि अभी मौजूद नहीं है तो
-  `apothem profile init` से एक बनाएँ)।
-- आपके `PATH` पर `apothem` CLI। यदि आपने स्व-निहित
-  स्रोत वृक्ष इंस्टॉल किया है और उसका फ़ोल्डर अभी `PATH` पर नहीं है, तो शिम को उसके पूरे
-  पथ (डिफ़ॉल्ट रूप से `~/.local/bin/apothem`) से चलाएँ या इंस्टॉलर द्वारा प्रिंट किया गया
-  कमांड कॉपी करें — या `npx @ahmed-g-gad/apothem` का उपयोग करें।
-
-## चरण
-
-1. पंजीकृत टूल सूचीबद्ध करें और देखें कि कौन-से पहले से इंस्टॉल हैं:
+1. हार्नेस का नाम पता करें, और देखें कि क्या पहले से इंस्टॉल है:
 
    ```bash
    apothem harnesses list
    ```
 
-   `apothem harnesses list` हर समर्थित id प्रिंट करता है; वही समुच्चय
-   [टूल सूची](/docs/harnesses) और स्रोत-जनित
-   [टूल रजिस्ट्री](/docs/reference/harness-registry) में है। यहाँ सूची हार्डकोड करने के बजाय
-   अपने उपकरण के लिए id चुनें — यह जैसे-जैसे अडैप्टर जुड़ते हैं, बढ़ती है।
-
-2. लक्ष्य टूल का निरीक्षण करें ताकि उसका दायरा और आउटपुट पथ पुष्ट हो:
+2. उसका scope जाँचें। `Scope: project` का मतलब है कि नीचे के हर कमांड को
+   `--project PATH` चाहिए; `Scope: user` का मतलब है कि वह आपके होम फ़ोल्डर में लिखता है:
 
    ```bash
-   apothem harnesses show cursor
+   apothem harnesses show grok-build
    ```
 
-   एक `Scope: project` पंक्ति का अर्थ है कि अडैप्टर एक प्रोजेक्ट वृक्ष में मटेरियलाइज़ करता है
-   और `--project PATH` की आवश्यकता रखता है; `Scope: user` एक उपयोगकर्ता-दायरे की
-   कॉन्फ़िगरेशन निर्देशिका में मटेरियलाइज़ करता है और किसी प्रोजेक्ट फ़्लैग की आवश्यकता नहीं रखता।
-
-3. फ़ाइलें लिखे बिना इंस्टॉल का पूर्वावलोकन करें:
+3. इंस्टॉल का पूर्वावलोकन देखें। यह कुछ नहीं लिखता:
 
    ```bash
-   apothem install --harness cursor --project /path/to/project --dry-run
+   apothem install --harness grok-build --project /path/to/project --dry-run
    ```
 
-4. टूल इंस्टॉल करें। एक उपयोगकर्ता-दायरे के टूल के लिए:
+4. इंस्टॉल करें, फिर जाँचें कि उसकी फ़ाइलें मौजूद हैं और parse होती हैं:
 
    ```bash
-   apothem install --harness claude-code
+   apothem install --harness grok-build --project /path/to/project
+   apothem verify --harness grok-build --project /path/to/project
    ```
 
-   एक प्रोजेक्ट-दायरे के टूल के लिए, प्रोजेक्ट रूट पास करें:
+   ऐसी पंक्ति जिसमें आख़िर में `is verified` और एक पाथ हो, बताती है कि काम हो गया।
 
-   ```bash
-   apothem install --harness cursor --project /path/to/project
-   ```
+`--harness all` हर वह हार्नेस इंस्टॉल करता है जिसका टूल आपकी मशीन पर है, सिवाय
+उनके जो प्रोफ़ाइल के `exclude_harnesses` में हैं। इसे भी `--project` चाहिए।
 
-   `--harness all` के साथ एक साथ हर समर्थित टूल इंस्टॉल करें (प्रोजेक्ट-दायरे के
-   टूल को अभी भी `--project` की आवश्यकता होती है; प्रोफ़ाइल में `exclude_harnesses`
-   में सूचीबद्ध id छोड़ दिए जाते हैं)।
+## अगर टूल न मिले
 
-## सत्यापन
+Apothem किसी हार्नेस को तभी सेट अप करता है जब उसका टूल इस मशीन पर हो। नहीं तो, नाम लेकर
+बताया गया हार्नेस `harness.tool_absent` के साथ रुक जाता है, और `--harness all` उसे छोड़ देता है।
+`apothem harnesses detect` से देखें कि क्या मिला है, या फिर भी इंस्टॉल करने के लिए
+`--include-absent` जोड़ें (देखें
+[टूल की पहचान](/docs/cli-reference/install#tool-detection))।
 
-```bash
-apothem verify --harness cursor --project /path/to/project
-```
+## आगे
 
-एक `✓ <harness-id> is verified` पंक्ति पुष्टि करती है कि प्रबंधित लक्ष्य मौजूद हैं और पार्स होते हैं।
-`apothem doctor` हर टूल के आर-पार संपूर्ण-तंत्र का दृश्य देता है।
-
-## संबंधित
-
-- अडैप्टर क्या मटेरियलाइज़ करता है उसे बदलने के लिए [प्रोफ़ाइल संपादित करें](/docs/how-to/editing-the-profile),
-  फिर `apothem update` पुनः चलाएँ।
-- [इंस्टॉल करना](/docs/install) पहले-रन इंस्टॉल को कवर करता है।
+[प्रोफ़ाइल बदलें](/docs/how-to/editing-the-profile), फिर बदलाव लागू करने के लिए
+`apothem update --harness <name>` चलाएँ।

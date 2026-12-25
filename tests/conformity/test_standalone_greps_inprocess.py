@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """In-process conformance tests for the standalone corpus-level greps.
 
 The standalone validators in ``apothem.conformity`` walk a root directory
@@ -70,6 +68,13 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 #       * ``plan_next_step_consistency_grep``— plan-suite infra footers (advisory)
 #       * ``gate_evidence_grep``            — plan-suite gate claims (advisory)
 #       * ``binding_reciprocity_corpus_grep``— the cross-file ↔-reciprocity walk
+#       * ``workspace_tree_grep``           — the optional ``.apothem/`` working
+#         state, absent from a clean checkout and local to each machine
+#       * ``docstring_sections_grep``       — an advisory backlog report over
+#         every public Python unit; its findings are expected until the
+#         backlog is worked off
+#       * ``field_convention_grep``         — an advisory list of style bans for
+#         a reviewer; a finding is a prompt to reword, not a failure
 _ROOT_SWEEP_EXCLUDED_MODULES: frozenset[str] = frozenset(
     {
         "naming_grep",
@@ -82,6 +87,9 @@ _ROOT_SWEEP_EXCLUDED_MODULES: frozenset[str] = frozenset(
         "plan_next_step_consistency_grep",
         "gate_evidence_grep",
         "binding_reciprocity_corpus_grep",
+        "workspace_tree_grep",
+        "docstring_sections_grep",
+        "field_convention_grep",
     }
 )
 
@@ -98,10 +106,8 @@ _CHECK_ROOT_GREPS: tuple[str, ...] = tuple(
 
 # Greps whose legitimate state against the *committed* repository is a
 # zero-inspection pass. ``plan_suite_structure_grep`` walks the canonical
-# ``<root>/.apothem/plans/`` tree, but plan suites are gitignored working state
-# (``.gitignore`` names ``.apothem/plans/`` and directs operators to
-# ``apothem migrate-workspace`` for any legacy tree), so a clean checkout
-# carries no suite to inspect: its ``suite_count`` is 0 by design, and the
+# ``<root>/.apothem/plans/`` tree, but plan suites are optional working state,
+# so a checkout may carry no suite to inspect: its ``suite_count`` is 0 by design, and the
 # grep's own docstring documents the vacuous pass on an absent or empty plans
 # tree. Such greps still assert shape + verdict below, but are exempt from the
 # non-vacuous-count guard, which would otherwise mistake a correct empty scan

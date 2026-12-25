@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Audit our dependencies for supply-chain risk before the release: unpinned, stale, duplicate and known-vulnerable packages.

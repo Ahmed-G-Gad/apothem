@@ -1,37 +1,42 @@
 ---
-title: "Apothem vs. rohe CodeBuddy-Regeln"
-description: "Warum man die Projektregeln von CodeBuddy über Apothem führt, statt pro Projekt .codebuddy/rules-Dateien von Hand zu verfassen."
+title: "Apothem und reine CodeBuddy-Konfiguration"
+description: "Was Sie von Hand in den Ordner .codebuddy eines Projekts schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
 machineTranslated: true
-sourceHash: "ff668016a13b79ab"
+sourceHash: "fe8aa2966975d868"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-CodeBuddy Code liest Projektregeln aus `.codebuddy/rules/*.md`. Du kannst diese Dateien von Hand verfassen, pro Projekt, für immer. Der codebuddy-Adapter von Apothem rendert eine davon aus dem gemeinsamen Profil und hält sie über jedes Harness und jedes Projekt hinweg konsistent. Diese Seite stellt das Pflegen dieser Konfiguration von Hand der Verwaltung mit Apothem gegenüber.
+CodeBuddy Code liest Projektregeln aus `.codebuddy/rules/`
+([memory and rules](https://www.codebuddy.ai/docs/cli/memory)).
 
-## Aufwandsvergleich
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anweisungen | Dateien in `.codebuddy/rules/`, in jedem Projekt | Eine Datei, `.codebuddy/rules/apothem-rules.md`, neben Ihren |
+| Skills und Befehle | Ordner in `~/.codebuddy/skills/` | In diesen Ordner geschrieben, eine Kopie für jedes Projekt |
+| Helfer | Dateien in `.codebuddy/agents/` | Zwölf Dateien in diesem Ordner, konvertiert |
+| Hooks | Der Schlüssel `hooks` in einer Einstellungsdatei | Zwei in `.codebuddy/settings.local.json`: `SessionStart` und `PostToolUse`. Keine Schutzprüfung vor einem Werkzeugaufruf |
 
-| Aufgabe | Manuelle Konfiguration | Von Apothem verwaltet |
-| ---- | --------------- | --------------- |
-| Regeln schreiben | Dieselben Disziplinen pro Projekt in `.codebuddy/rules/` kopieren und einfügen | Aus einem gemeinsamen Korpus gerendert |
-| Quelle der Wahrheit | Die eigenen Dateien jedes Projekts | Eine kanonische Kohorte |
-| Regeln über Harnesses hinweg abgestimmt halten | Pro Werkzeug neu ableiten | Automatisch projiziert |
-| Regeln aktualisieren | Jedes Projekt von Hand bearbeiten | `apothem update --harness codebuddy --project <path>` |
-| Konfiguration entfernen | Manuell löschen | `apothem uninstall` mit zeitgestempeltem Backup |
-| Wiederverwendbare Skills und Befehle teilen | Jeden Skill-Ordner von Hand nach `~/.codebuddy/skills/` kopieren und die Kopien aktuell halten | Vom Adapter nach `~/.codebuddy/skills/` geschrieben, eine gemeinsame Kopie für alle Projekte, und bei `apothem update` aufgefrischt |
+Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
+[Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,
+wann es genügt, die Dateien selbst zu schreiben.
 
-## Was Apothem verwaltet
+## Was Ihnen bleibt
 
-Der codebuddy-Adapter rendert die gemeinsamen Regeln in eine dedizierte Datei `<project>/.codebuddy/rules/apothem-rules.md`. Außerdem schreibt er zwei Ordner in deinem Home-Verzeichnis, die alle Projekte teilen: Die Skills und die als Skills verpackten Befehle kommen nach `~/.codebuddy/skills/`, und die Regeln und Templates, die diese Skills zitieren, kommen nach `~/.config/apothem/rules/` und `~/.config/apothem/templates/`. Deine Memory-Datei `CODEBUDDY.md`, deine Berechtigungen und MCP-Server in `.codebuddy/settings.json` sowie alle anderen von dir verfassten Regeldateien bleiben vollständig im Besitz des Operators; der Adapter erkennt diese Oberflächen, bearbeitet sie aber nie. Jede Änderung an den gemeinsamen Regeln rendert die Regeldatei beim nächsten `apothem update` neu.
+- `CODEBUDDY.md`, `.codebuddy/settings.json` mit Ihren Berechtigungen, Ihre MCP-Server
+  und Ihre übrigen Regeldateien.
+- Ihre eigenen Einträge in `.codebuddy/settings.local.json`.
 
-## Migrationspfad
+## Umziehen
 
-1. Führe `apothem profile init` aus, um das gemeinsame Profil zu erstellen, falls noch nicht geschehen.
-2. Verschiebe die Disziplinen aus deinen bestehenden Dateien in `.codebuddy/rules/` in den gemeinsamen Korpus.
-3. Führe `apothem install --harness codebuddy --project <path>` aus, um die Datei `apothem-rules.md` neben deinen eigenen, unveränderten Regeln zu rendern.
-4. Führe `apothem verify --harness codebuddy --project <path>` aus, um zu bestätigen, dass die Konfiguration angekommen ist.
-5. Verwende `apothem update --harness codebuddy --project <path>` für jede spätere Änderung.
+Tragen Sie jede Regel, der jedes Werkzeug folgen soll, unter `rules:` in
+[Ihrem Profil](/docs/how-to/editing-the-profile) ein und lassen Sie den Rest, wo er
+ist. Dann:
 
-## Als Nächstes lesen
+```bash
+apothem install --harness codebuddy --project <path>
+apothem verify --harness codebuddy --project <path>
+```
 
-- [CodeBuddy-Adapter-Referenz](/docs/harnesses/codebuddy)
-- [Vergleichsübersicht](/docs/comparison)
+Führen Sie `apothem update --harness codebuddy --project <path>` aus, nachdem Sie das
+Profil geändert oder Apothem aktualisiert haben.
+
+Auf der [CodeBuddy-Seite](/docs/harnesses/codebuddy) stehen alle Dateien, Grenzen und bekannten Probleme.

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Fresh Diagram
 
 This fixture is the PASS case for `diagram-staleness-grep`. The

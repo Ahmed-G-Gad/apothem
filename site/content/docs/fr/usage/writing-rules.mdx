@@ -1,14 +1,16 @@
 ---
-title: "Écrire des règles"
-description: "Rédigez, délimitez la portée et maintenez les règles de comportement d'Apothem."
+title: "Rédiger des règles"
+description: "Écrivez, délimitez et entretenez les règles de comportement d'Apothem."
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Les règles sont des fichiers Markdown situés dans `src/apothem/rules/`, avec l'extension `.md`.
+Une règle est un fichier Markdown dans `src/apothem/rules/`. Pour une courte règle à vous, la liste
+`rules` de [votre profil](/docs/how-to/editing-the-profile) est plus simple.
 
-## Frontmatter de règle
+## Frontmatter
+
+Les quatre champs sont obligatoires :
 
 ```yaml
 ---
@@ -19,32 +21,36 @@ alwaysApply: true         # true for always-on; false for path-filtered
 ---
 ```
 
-## Portées des règles
+## Portée d'une règle
 
-La portée d'une règle est définie par deux champs du frontmatter, `alwaysApply` et `pathFilter` :
-
-| `alwaysApply` | `pathFilter` | Quand elle s'applique |
+| `alwaysApply` | `pathFilter` | Quand elle se charge |
 |---------------|--------------|--------------|
-| `true` | `""` (vide) | Toujours active : chaque session, chaque fichier |
-| `false` | un glob, par exemple `"**/*.py"` | Filtrée par chemin : uniquement lorsque le fichier actif correspond au glob |
+| `true` | `""` | À chaque session |
+| `false` | un glob comme `"**/*.py"` | Quand le harnais travaille sur un fichier correspondant |
 
-Cinq règles livrées sont toujours actives : `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management` et l'index des règles. Une règle toujours
-active consomme du contexte dans chaque session ; une nouvelle règle DEVRAIT donc
-être filtrée par chemin, avec des globs qui nomment les fichiers qu'elle régit ;
-un filtre réduit à `**` ne délimite rien, et Claude Code charge cette règle au
-lancement comme une règle toujours active. Le corpus livré limite l'ensemble
-toujours actif à cette liste et à un plafond en octets ; une règle promue au
-rang de règle toujours active modifie les deux dans le même changement. Nommez
-chaque règle que vous ajoutez dans l'index des règles (`apothem-rule-index`),
-afin qu'une session sur un environnement qui ne délimite pas les règles par
-chemin la trouve quand même. Une règle compagnon (`<parent>-<aspect>`) reprend
-le `pathFilter` de sa règle parente, ou un filtre plus étroit, de sorte qu'elle
-ne se charge jamais sans sa parente. Ne donnez pas le nom `apothem-rule-index`
-à une règle qui vous appartient : une installation sauvegarde puis écrase un
-fichier de règle portant ce nom.
+- Une règle toujours active coûte du contexte à chaque session : filtrez donc une nouvelle règle par chemin.
+  Nommez les fichiers qu'elle concerne : Claude Code traite `**` seul comme toujours actif.
+- Nommez chaque règle que vous ajoutez dans l'index des règles, `apothem-rule-index`. Un harnais qui ne
+  filtre pas les règles par chemin les y trouve.
+- Une règle complémentaire, `<parent>-<aspect>`, prend le `pathFilter` de sa règle parente ou un filtre plus étroit.
+- Ne nommez pas une règle à vous `apothem-rule-index`. Une installation sauvegarde puis écrase un
+  fichier de règle qui porte ce nom.
 
-## Exemple de règle
+Cinq règles fournies sont toujours actives : `agnostic-posture`, `authority-inquiry`,
+`session-closure`, `context-management` et l'index des règles. Le
+[guide du développeur](/docs/developer-guide#add-a-rule) dit ce qu'il faut changer d'autre quand vous ajoutez une
+règle à Apothem lui-même.
+
+## Avant d'en ajouter une
+
+- Dites dans la règle quand elle s'applique et pourquoi, pour qu'un lecteur puisse juger un cas qu'elle ne
+  nomme pas.
+- Ne fixez un ordre d'étapes que là où une étape a besoin d'une autre, ou là où une étape sautée passerait
+  inaperçue.
+- Après une erreur, essayez aussi la nouvelle règle sur des cas qui se passaient déjà bien. Restreignez-la ou
+  abandonnez-la si elle devait en gâcher un.
+
+## Exemple
 
 ```markdown
 ---
@@ -61,39 +67,31 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## Appliquer les règles aux environnements
+## La vérifier
 
-Après avoir rédigé une règle, mettez à jour chaque adaptateur d'environnement installé. Exécutez `apothem harnesses list` pour voir l'ensemble installé, puis appelez update une fois par environnement :
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-Un environnement de portée projet nécessite `--project` lors de la mise à jour,
-comme dans la deuxième ligne ; un environnement de portée utilisateur n'en a
-pas besoin.
-
-## Validation des règles
-
-Exécutez le validateur de frontmatter sur le fichier de règle que vous avez
-écrit. Depuis la racine d'un checkout d'Apothem, `PYTHONPATH=src` rend le
-paquet importable (`python -m` lit d'abord les modules du dossier courant ;
-utilisez donc un dossier de confiance) :
+Depuis la racine d'une copie du dépôt Apothem à laquelle vous faites confiance, parce que `python -m` exécute du
+code du dossier courant :
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-Après une installation par script, exécutez le portail par le chemin de son
-script avec `-E -s` ([Portail de conformité](/docs/conformity-gate) explique
-pourquoi) :
+Après une installation par script :
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-Une vérification par écriture telle que `frontmatter-grep` prend le fichier à
-vérifier, ou `--stdin` pour lire le contenu depuis l'entrée standard ; sans l'un
-ni l'autre, elle attend une entrée sur l'entrée standard. Une vérification
-autonome prend plutôt un répertoire racine, comme dans `--check naming-grep .`.
+Nommez le fichier, ou passez `--stdin` ; sans l'un ni l'autre, la vérification attend une entrée.
+[Exécuter le contrôle de conformité](/docs/usage/conformity-gate) donne les formes pour Windows et explique
+les options.
+
+## L'appliquer
+
+Mettez à jour chaque harnais que vous avez installé ; `apothem harnesses list` montre lesquels. Un harnais de
+portée projet a besoin de `--project` :
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Fuzz target: the frontmatter probe, :mod:`apothem.lib.frontmatter`.
 
-The conformity validators and the rule emitters for Kiro and Cursor read every
+The conformity validators and the rule emitters for Kiro and Grok Build read every
 Markdown file's frontmatter through this module, including files an operator or
 a contributor wrote. The input bytes are the file. Invariants:
 

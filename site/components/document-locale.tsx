@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// Sets the document's language from the address.
 
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect } from 'react';

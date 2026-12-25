@@ -1,22 +1,27 @@
 ---
 title: "MCP सर्वर"
-description: "Model Context Protocol सर्वर कॉन्फ़िगरेशन — ऑपरेटर-स्वामित्व वाला और प्रत्येक टूल के नेटिव MCP तंत्र के माध्यम से पंजीकृत; कुछ अडैप्टर साझा प्रोफ़ाइल की MCP इन्वेंट्री को प्रक्षेपित करते हैं, बाकी कोई सर्वर प्रविष्टि नहीं लिखते।"
+description: "कौन-से इंस्टॉल आपकी प्रोफ़ाइल से MCP सर्वर लिखते हैं, बाकी टूलों के लिए सर्वर खुद कहाँ जोड़ें, और किसी सबएजेंट को सर्वर इस्तेमाल करने कैसे दें।"
 machineTranslated: true
-sourceHash: "0fdad1bd642d3d81"
+sourceHash: "16fc537771c57528"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Model Context Protocol (MCP) सर्वर **ऑपरेटर-स्वामित्व वाले** हैं। Apothem MCP
-इन्वेंट्री को साझा प्रोफ़ाइल (`mcp_servers`) में वहन करता है। जिस अडैप्टर का टूल
-अपने MCP सर्वर किसी ऐसी कॉन्फ़िग फ़ाइल में रखता है जिसे Apothem पहले से लिखता है,
-वह अडैप्टर उस इन्वेंट्री को उस फ़ाइल में प्रक्षेपित करता है; हर अन्य अडैप्टर कोई
-सर्वर प्रविष्टि नहीं लिखता, और सर्वरों को टूल के माध्यम से पंजीकृत करना आपके ही
-ज़िम्मे रहता है।
+अपने Model Context Protocol (MCP) सर्वर प्रोफ़ाइल में `mcp_servers` के नीचे लिखें।
+Hermes, OpenCode और Qwen Code के लिए इंस्टॉल और अपडेट के समय वे उनके अपने कॉन्फ़िग
+में लिखे जाते हैं। बाकी हर टूल के लिए सर्वर उसी टूल के ज़रिए जोड़ें।
 
-## कौन-से अडैप्टर इन्वेंट्री प्रक्षेपित करते हैं
+```yaml
+mcp_servers:
+  filesystem:
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/some/path"]
+```
 
-नीचे की तालिका प्रत्येक अडैप्टर के लिए हार्नेस रजिस्ट्री के `mcp_servers` क्षमता
-सेल से जनित होती है।
+`transport` का मान `stdio` होता है (`command`, `args`, `env` के साथ), या `streamable-http`,
+`http` या `sse` (`url`, `headers` के साथ)। सीक्रेट को `${GITHUB_TOKEN}` जैसे संदर्भ के रूप में
+लिखें, उसका मान कभी नहीं।
+
+## कौन-से इंस्टॉल आपके सर्वर लिखते हैं
 
 {/* apothem:generated-reference:start */}
 
@@ -24,15 +29,18 @@ Model Context Protocol (MCP) सर्वर **ऑपरेटर-स्वा�
 | --- | --- | --- |
 | Antigravity (`antigravity`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Claude Code (`claude-code`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Cline (`cline`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | CodeBuddy (`codebuddy`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Codex (`codex`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
-| Cursor (`cursor`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| DeepSeek Harness (`deepseek-harness`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Gemini CLI (`gemini-cli`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | GitHub Copilot (`github-copilot`) | Not projected (unsupported) | Copilot MCP is configured in repository settings, the IDE, the Copilot CLI, or a custom agent profile; the adapter authors none of them. |
 | GLM (Z.ai) (`glm`) | Not projected (unsupported) | GLM is a model backend configured via Anthropic/OpenAI-compatible env; it exposes no native MCP-server surface. |
+| Grok Build (`grok-build`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Hermes (`hermes`) | Projected: written into the tool's MCP config | — |
 | Kimi Code (`kimi-code`) | Not projected (discovery-pending) | `.kimi-code/mcp.json` is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Kiro (`kiro`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcp_servers` in the user settings.json is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Open-Claw (`open-claw`) | Not projected (unsupported) | Open-Claw MCP lives in the mcp.servers config block managed via the openclaw mcp CLI; the adapter authors no entries. |
 | OpenCode (`opencode`) | Projected: written into the tool's MCP config | — |
 | Qwen Code (`qwen-code`) | Projected: written into the tool's MCP config | — |
@@ -42,101 +50,16 @@ Model Context Protocol (MCP) सर्वर **ऑपरेटर-स्वा�
 
 {/* apothem:generated-reference:end */}
 
-## MCP सर्वर कहाँ पंजीकृत होते हैं
+OpenCode `${NAME}` नहीं, `{env:NAME}` पढ़ता है, इसलिए इंस्टॉल एनवायरनमेंट, headers और URL
+में संदर्भ दोबारा लिखता है, और जिसे वह नहीं लिख सकता उसके बारे में चेतावनी देता है।
+[OpenCode पेज](/docs/harnesses/opencode) उन मामलों को और उन मानों को गिनाता है जो
+OpenCode 1 को अपना कॉन्फ़िग पढ़ने से रोक सकते हैं।
 
-प्रत्येक टूल अपने नेटिव तंत्र के माध्यम से MCP सर्वर पंजीकृत करता है, और Apothem
-उस सतह को अधिलेखित करने के बजाय उसका सम्मान करता है। Claude Code पर, सर्वर
-`claude mcp add` के साथ `~/.claude.json` (उपयोगकर्ता या लोकल दायरा) और एक
-प्रोजेक्ट-स्तरीय `.mcp.json` में पंजीकृत होते हैं; Claude Code अडैप्टर इनमें से
-कोई भी फ़ाइल नहीं लिखता, और Apothem की प्रबंधित Claude Code सेटिंग्स कभी कोई
-`mcpServers` ब्लॉक नहीं रखतीं।
+## सर्वर खुद जोड़ें
 
-`OpenCode` अडैप्टर इन्वेंट्री को `opencode.json` के `mcp` ब्लॉक में लिखता है।
-`OpenCode` अपने कॉन्फ़िग में `{env:NAME}` को प्रतिस्थापित करता है, `${NAME}` को नहीं,
-इसलिए अडैप्टर सर्वर के पर्यावरण, हेडर या URL में हर `${NAME}` संदर्भ को
-`{env:NAME}` के रूप में लिखता है; सेट न किया गया चर खाली स्ट्रिंग बन जाता है। जो
-पर्यावरण प्रविष्टि किसी चर को केवल उसी नाम से आगे बढ़ाती है, जैसे
-`GITHUB_TOKEN: ${GITHUB_TOKEN}`, उसे छोड़ दिया जाता है, क्योंकि `OpenCode` सर्वर को अपने
-पर्यावरण के साथ शुरू करता है, इसलिए सेट न किया गया चर सेट न किया हुआ ही रहता है;
-[OpenCode पृष्ठ](/docs/harnesses/opencode) उन स्थितियों को सूचीबद्ध करता है जहाँ यह अलग होता है।
-कमांड आर्ग्युमेंट जैसे लिखे हैं वैसे ही कॉपी किए जाते हैं। पर्यावरण या हेडर मान में `$NAME`,
-या कोई भी अन्य `${...}` रूप, जैसे `${NAME:-default}` या कमांड आर्ग्युमेंट में
-सादा `${NAME}`, जैसा लिखा है वैसा ही कॉपी किया जाता है, और `apothem install`
-चेतावनी देता है कि `OpenCode` उसे विस्तारित नहीं करता, मान के बजाय यह बताते हुए कि
-संदर्भ कहाँ है। `OpenCode` `{env:NAME}` का मान, उसे एस्केप
-किए बिना, उस कॉन्फ़िग पाठ में डालता है जिसे वह पढ़ता है (`OpenCode` 2 उसे केवल तब
-एस्केप करता है जब वह पाठ अन्यथा पार्स न हो), इसलिए बैकस्लैश, दोहरा उद्धरण चिह्न या
-नियंत्रण वर्ण वाला मान `OpenCode` 1 को फ़ाइल पढ़ने से रोक सकता है, और दोनों संस्करणों में
-उसमें मौजूद `\t` या `\n` सर्वर तक नियंत्रण वर्ण के रूप में पहुँचता है। `apothem install`
-ऐसे मान के बारे में चेतावनी देता है; उस पूरे सर्वर को
-`harnesses.opencode.mcp_servers.<name>` के अंतर्गत फिर से लिखें, क्योंकि ओवरराइड पूरे
-सर्वर को बदल देता है, और वहाँ मान को `{file:path}` के रूप में लिखें; अन्य टूल
-`${NAME}` संदर्भ रखते हैं।
-
-## किसी सहायक को MCP सर्वरों तक पहुँच दें
-
-केवल-पठन अनुसंधान एजेंट (`research-scout`, `citation-auditor`)
-`Read, Glob, Grep, WebSearch, WebFetch` की स्पष्ट `tools` सूची के साथ शिप होते
-हैं। Claude Code किसी MCP टूल को किसी सबएजेंट की स्पष्ट सूची में केवल तब स्वीकार
-करता है जब कोई प्रविष्टि सर्वर का नाम `mcp__<server>__*` के रूप में देती है।
-प्रोफ़ाइल की `agent_mcp_servers` कुंजी प्रति एजेंट उन सर्वरों के नाम देती है:
-
-```yaml
-agent_mcp_servers:
-  research-scout:
-    - "your-scholarly-server"
-  citation-auditor:
-    - "your-scholarly-server"
-```
-
-Claude Code इंस्टॉल हर सूचीबद्ध एजेंट की `tools` पंक्ति में प्रति नामित सर्वर एक
-`mcp__<server>__*` प्रविष्टि जोड़ता है, और किसी अन्य एजेंट या पंक्ति को नहीं
-बदलता। कुंजी के बिना हर एजेंट सादी सूची रखता है, इसलिए कोई एजेंट किसी MCP टूल तक
-नहीं पहुँचता। हर सर्वर नाम वैसे ही लिखें जैसे `/mcp` उसे दिखाता है। Claude Code
-टूल नामों में `:` और `.` को `_` के रूप में लिखता है, इसलिए इंस्टॉल सर्वर
-`plugin:bio-research:biorxiv` को `mcp__plugin_bio-research_biorxiv__*` के रूप में
-रेंडर करता है। किसी नाम में अक्षर, अंक, `-`, `_`, `:` और `.` होते हैं, वह किसी
-अक्षर या अंक से शुरू और समाप्त होता है, और उसमें `_`, `:` और `.` में से कोई दो
-कभी लगातार नहीं आते (रेंडर की गई प्रविष्टि में `__` आ जाएगा); `*`, व्हाइटस्पेस और
-हर अन्य वर्ण अस्वीकार किए जाते हैं।
-कोई अनुदान उस सर्वर के हर टूल का नाम देता है, जिसमें लिखने वाला कोई भी टूल शामिल
-है, इसलिए केवल उसी सर्वर का अनुदान दें जिस पर आप खोजों के लिए भरोसा करते हैं;
-एजेंटों के निर्देश उन्हें खोजों तक सीमित करते हैं, लेकिन हार्नेस केवल उन्हीं नामों
-को लागू करता है जिन्हें आप सूचीबद्ध करते हैं। ऐसे एजेंट के लिए अनुदान जो मौजूद
-नहीं है, या जिसकी कोई स्पष्ट `tools` सूची नहीं है, रिपोर्ट किया जाता है और छोड़
-दिया जाता है। `harnesses.claude-code` के अंतर्गत एक प्रति-हार्नेस ओवरराइड साझा
-सूचियों में जुड़ जाता है।
-
-अनुदान `Claude Code` और `Gemini CLI` पर इंजन इंस्टॉल (`apothem install`) पर लागू
-होता है। `Gemini CLI` पर इंस्टॉल सूचीबद्ध एजेंट की `tools` अनुमति-सूची में प्रति
-नामित सर्वर एक `mcp_<server>_*` प्रविष्टि जोड़ता है, उदाहरण के लिए
-`mcp_your-scholarly-server_*`, और किसी अन्य एजेंट या पंक्ति को नहीं बदलता।
-`Gemini CLI` हर MCP टूल को `mcp_{serverName}_{toolName}` नाम देता है और सर्वर को
-`mcp_` के बाद पहले अंडरस्कोर तक के पाठ से पढ़ता है, इसलिए अंडरस्कोर वाले सर्वर
-नाम को वहाँ संबोधित नहीं किया जा सकता। Apothem `Gemini CLI` अनुदान केवल अक्षरों,
-अंकों और `-` से बने नाम के लिए लिखता है: अंडरस्कोर, कोलन या पीरियड वाला नाम
-`Claude Code` के लिए मान्य है लेकिन `Gemini CLI` के लिए छोड़ दिया जाता है और
-रिपोर्ट किया जाता है, कभी किसी अन्य नाम में फिर से नहीं लिखा जाता। जो एजेंट पहले
-से हर MCP सर्वर तक पहुँचता है (कोई `tools` सूची नहीं, या ऐसी सूची जिसमें `mcp_*`
-है) उसे अपरिवर्तित छोड़ दिया जाता है और रिपोर्ट किया जाता है। `Gemini CLI` में कोई
-deny सूची नहीं है, इसलिए जिस सर्वर का नाम एजेंट का अपना `disallowedTools` देता है
-उसे कोई प्रविष्टि नहीं मिलती और उसे रिपोर्ट किया जाता है: अस्वीकृति जीतती है, जैसे
-`Claude Code` पर। Gemini अनुदान साझा `agent_mcp_servers` सूचियाँ और
-`harnesses.gemini-cli` ओवरराइड पढ़ता है, `harnesses.claude-code` वाला नहीं। अन्य
-हार्नेस कुंजी को अनदेखा करते हैं: `Qwen Code` `tools` के लिए कोई प्रति-सर्वर
-प्रविष्टि प्रलेखित नहीं करता; `OpenCode` अनुमतियों के माध्यम से टूल नियंत्रित करता
-है; `Codex` और `Antigravity` कोई टूल सूची उत्सर्जित नहीं करते।
-
-Claude Code प्लगइन बिना प्रोफ़ाइल के जोड़ा जाता है, इसलिए उसके दो एजेंट सादी सूची
-रखते हैं। प्लगइन फ़ाइलें संपादित किए बिना उन्हें कनेक्टर पहुँच देने के लिए,
-`~/.claude/agents/` में अपनी पसंद के नाम के अंतर्गत अपना स्वयं का एक
-उपयोगकर्ता-स्तरीय एजेंट परिभाषित करें, जो वही केवल-पठन `tools` सूची और साथ में
-आपकी इच्छित `mcp__<server>__*` प्रविष्टियाँ रखता हो।
-
-## सर्वर जोड़ना
-
-अपने टूल के नेटिव तंत्र के माध्यम से सर्वर पंजीकृत करें; विहित प्रविष्टि आकार
-`mcpServers` के अंतर्गत एक कुंजी है:
+टूल का अपना कमांड या कॉन्फ़िग फ़ाइल इस्तेमाल करें, फिर टूल दोबारा शुरू करें। Claude Code में
+`claude mcp add` `~/.claude.json` में लिखता है, और प्रोजेक्ट में `.mcp.json` हो सकती है।
+Apothem इनमें से कोई नहीं लिखता। फ़ाइल का आम आकार यह है:
 
 ```json
 {
@@ -149,10 +72,40 @@ Claude Code प्लगइन बिना प्रोफ़ाइल के �
 }
 ```
 
-टूल का रनटाइम सत्र आरंभ पर पंजीकृत सर्वर लोड करता है; नए सर्वर ग्रहण करने के लिए
-टूल को पुनः आरंभ करें।
+Claude Code किसी सर्वर के टूलों को `mcp__<server>__<tool>` नाम देता है।
 
-## नामकरण परिपाटी
+## सबएजेंट को MCP सर्वर की पहुँच दें
 
-MCP टूल, टूल की मानक MCP-टूल नामकरण परिपाटी के अनुसार, सहायक के सामने
-`mcp__<server>__<tool>` के रूप में आते हैं।
+साथ आने वाला सबएजेंट सिर्फ़ वही टूल इस्तेमाल कर सकता है जो वह सूचीबद्ध करता है, और कोई भी MCP सर्वर सूचीबद्ध नहीं करता।
+जिन सर्वरों को सबएजेंट इस्तेमाल कर सके, उनके नाम `agent_mcp_servers` के नीचे लिखें:
+
+```yaml
+agent_mcp_servers:
+  research-scout:
+    - "your-scholarly-server"
+  citation-auditor:
+    - "your-scholarly-server"
+```
+
+`research-scout` और `citation-auditor` अकादमिक स्रोत खोजते हैं; अनुमति न मिले तो
+वे वेब सर्च और वेब फ़ेच इस्तेमाल करते हैं।
+
+**अनुमति उस सर्वर के हर टूल पर लागू होती है, लिखने वाले टूलों पर भी।** सिर्फ़ उसी सर्वर को अनुमति दें
+जिस पर आप खोज के लिए भरोसा करते हैं: सबएजेंट के निर्देश उसे खोज तक सीमित रखते हैं,
+पर हार्नेस सिर्फ़ सूचीबद्ध नाम लागू करता है।
+
+| | Claude Code | Gemini CLI |
+|---|---|---|
+| सबएजेंट के `tools` में जोड़ी गई प्रविष्टि | `mcp__<server>__*` | `mcp_<server>_*` |
+| सर्वर का नाम | जैसा `/mcp` दिखाता है: अधिकतम 64 अक्षर, अंक, `-`, `_`, `:` और `.`; अक्षर या अंक से शुरू और ख़त्म हो; `_`, `:`, `.` में से कोई दो लगातार न हों | सिर्फ़ अक्षर, अंक और `-`। दूसरा कोई नाम छोड़ा जाता है और बताया जाता है। |
+| उदाहरण | `plugin:bio-research:biorxiv` बदलकर `mcp__plugin_bio-research_biorxiv__*` हो जाता है | `mcp_your-scholarly-server_*` |
+| एक हार्नेस के लिए ओवरराइड, साझा सूचियों में जोड़ा जाता है | `harnesses.claude-code` | `harnesses.gemini-cli` |
+
+- इन दो हार्नेस पर सिर्फ़ `apothem install` और `apothem update` यह कुंजी लागू करते हैं;
+  बाकी इसे अनदेखा करते हैं। कोई दूसरा सबएजेंट नहीं बदलता।
+- सबएजेंट के अपने `disallowedTools` में नामित सर्वर अस्वीकृत ही रहता है।
+- जो सबएजेंट मौजूद नहीं है, या जिसकी कोई `tools` सूची नहीं है, उसके लिए दी गई अनुमति बताई जाती है
+  और छोड़ दी जाती है।
+- प्लगइन मैनेजर से लिए Claude Code प्लगइन की कोई प्रोफ़ाइल नहीं होती, इसलिए वह कोई अनुमति लागू
+  नहीं करता। सिर्फ़ वह प्लगइन हो, तो `~/.claude/agents/` में नए नाम से अपना सबएजेंट लिखें,
+  उसी `tools` सूची के साथ और `mcp__<server>__*` प्रविष्टियाँ जोड़कर।

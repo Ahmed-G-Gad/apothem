@@ -1,6 +1,7 @@
-# SPDX-License-Identifier: MIT
+"""Apothem's extra skill keys: folded under ``metadata``, or left out.
 
-"""The Claude Code emission folds Apothem's extra keys under ``metadata``."""
+The shared skill folders get the fold; the Claude Code plugin leaves the keys out.
+"""
 
 from __future__ import annotations
 
@@ -15,9 +16,11 @@ from apothem.harnesses._shared.install_driver_converters import (
 )
 from apothem.lib.claude_skill_frontmatter import (
     METADATA_KEYS,
+    drop_apothem_keys,
     fold_apothem_metadata,
 )
 from apothem.lib.frontmatter import split_frontmatter
+from apothem.lib.propagation import SHARED_EMISSION
 
 _PKG = Path(__file__).resolve().parents[2] / "src" / "apothem"
 _COMMANDS = sorted(p for p in (_PKG / "commands").glob("*.md") if p.name != "README.md")
@@ -104,9 +107,43 @@ def test_existing_metadata_without_fold_keys_is_not_an_error() -> None:
     assert fold_apothem_metadata(text) == text
 
 
+def test_drop_removes_apothem_keys_and_comments_only() -> None:
+    body = "\n# Title\n\nversion: kept\n# kept\n"
+    text = _doc(
+        'name: "x"\nversion: "1"\n# why\nmaxTurns: 15\nnotes: |\n  # kept\n'
+        "  version: kept\n",
+        body,
+    )
+    once = drop_apothem_keys(text)
+    assert once == _doc(
+        'name: "x"\nmaxTurns: 15\nnotes: |\n  # kept\n  version: kept\n', body
+    )
+    assert drop_apothem_keys(once) == once
+    assert drop_apothem_keys("# Just a body\n") == "# Just a body\n"
+
+
+@pytest.mark.parametrize(
+    "path", [*_COMMANDS, *_SKILLS], ids=lambda p: p.parent.name + "/" + p.name
+)
+def test_the_plugin_form_drops_only_the_apothem_keys(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    emitted = claude_code_skill_text(source)
+    expected = _load(source)
+    for key in METADATA_KEYS:
+        expected.pop(key, None)
+    if "userInvocable" in expected:
+        expected["user-invocable"] = expected.pop("userInvocable")
+    assert _load(emitted) == expected
+    assert emitted.endswith(split_frontmatter(source)[1])  # type: ignore[index]
+
+
+def _shared_text(text: str) -> str:
+    return _native_skill_emission(SHARED_EMISSION, text)[0]
+
+
 def test_user_invocable_rename_composes_with_the_fold() -> None:
     text = _doc('name: "x"\nversion: "1"\nuserInvocable: false\n')
-    emitted = claude_code_skill_text(text)
+    emitted = _shared_text(text)
     fields = _load(emitted)
     assert fields["user-invocable"] is False
     assert "userInvocable" not in fields
@@ -115,7 +152,7 @@ def test_user_invocable_rename_composes_with_the_fold() -> None:
 
 def test_other_harnesses_keep_the_source_keys() -> None:
     text = _doc('name: "x"\nversion: "1"\nuserInvocable: false\n')
-    for harness in ("opencode", "codex", "cursor"):
+    for harness in ("opencode", "codex", "grok-build"):
         assert _native_skill_emission(harness, text)[0] == text
 
 
@@ -134,7 +171,7 @@ def _unfold(emitted: str) -> dict[str, object]:
 )
 def test_corpus_fold_keeps_every_key_and_value(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
-    emitted = claude_code_skill_text(source)
+    emitted = _shared_text(source)
     fields = _load(emitted)
     for key in METADATA_KEYS:
         assert key not in fields

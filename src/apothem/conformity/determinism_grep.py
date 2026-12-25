@@ -1,20 +1,18 @@
-# SPDX-License-Identifier: MIT
-
 """Prove every command and skill surface has a deterministic output shape.
 
-Why this enforcement exists. apothem renders option sets and terminal
+Why this enforcement exists. Apothem renders option sets and terminal
 next-step blocks with a strictly expected output structure: identical
 inputs produce identically-shaped output, the recommended marker sits in
 a fixed position, and every terminal surface closes with a named next
 step. This harness is the executable proof of that determinism contract
-(`rules/determinism.md`): it reduces each surface to a canonical
+(`rules/dynamism.md` §4): it reduces each surface to a canonical
 structural signature, recomputes the signature across repeated reads, and
 asserts the signature is byte-stable. A surface whose signature drifts
 between runs carries undeclared non-determinism; a surface that fails the
 minimal output-shape floor is structurally incomplete. Both are findings.
 
 The signature is the deterministic structural fingerprint of a surface —
-its SPDX-header presence, frontmatter key set, ordered H2 heading
+its frontmatter key set, ordered H2 heading
 sequence, recommended-marker count, fenced-code language multiset,
 bindings-section presence, and terminal next-step form. The fingerprint
 is sensitive to any shape change but immune to cosmetic prose edits, so
@@ -31,7 +29,7 @@ Detection strategy. The validator walks `src/apothem/commands/*.md`
 (excluding `README.md` and `AGENTS.md`) and `src/apothem/skills/*/SKILL.md`. For each
 surface it computes the structural signature three times from fresh reads
 and compares; inequality is a non-determinism finding. It then checks the
-output-shape floor: an SPDX header, at least one H2 heading, and a
+output-shape floor: at least one H2 heading, and a
 terminal next-step heading (`## Recommended Next Step` or `## Next
 Steps`). A missing element is an incomplete-shape finding.
 
@@ -60,7 +58,7 @@ from apothem.conformity._grep_base import (
 from apothem.conformity._safe_open import read_project_text
 
 GREP_NAME: Final[str] = "determinism-grep"
-RULE_ANCHOR: Final[str] = "rules/determinism.md"
+RULE_ANCHOR: Final[str] = "rules/dynamism.md §4"
 
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
@@ -77,7 +75,6 @@ EXCLUDED_FILES: Final[frozenset[str]] = frozenset({"README.md", "AGENTS.md"})
 # inputs must yield identical signatures across every recomputation.
 RECOMPUTE_RUNS: Final[int] = 3
 
-_SPDX_RE: Final[re.Pattern[str]] = re.compile(r"SPDX-License-Identifier:\s*MIT")
 _H2_RE: Final[re.Pattern[str]] = re.compile(r"^##\s+(?P<text>\S.*?)\s*$")
 _FRONTMATTER_KEY_RE: Final[re.Pattern[str]] = re.compile(r"^(?P<key>[A-Za-z0-9_-]+):")
 _FENCE_RE: Final[re.Pattern[str]] = re.compile(r"^```(?P<lang>[A-Za-z0-9_+-]*)")
@@ -114,9 +111,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, files_inspected,
-        passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, files_inspected, passed,
+            findings}``; each finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -180,7 +177,6 @@ def _structural_shape(body: str) -> dict[str, object]:
     lines = body.splitlines()
     h2_sequence = [m.group("text") for ln in lines if (m := _H2_RE.match(ln))]
     return {
-        "spdx": bool(_SPDX_RE.search(body)),
         "frontmatter_keys": _frontmatter_keys(lines),
         "h2_sequence": h2_sequence,
         "recommended_marker_count": len(_RECOMMENDED_MARKER_RE.findall(body)),
@@ -232,14 +228,6 @@ def _classify_surface(path: Path, *, root: Path) -> list[Finding]:
         )
 
     shape = _structural_shape(bodies[0])
-    if not shape["spdx"]:
-        findings.append(
-            Finding(
-                surface=surface,
-                kind="incomplete-shape",
-                detail="no SPDX-License-Identifier header found",
-            )
-        )
     if not shape["h2_sequence"]:
         findings.append(
             Finding(
@@ -278,7 +266,14 @@ def _iter_surfaces(root: Path) -> list[Path]:
 
 
 def check(root: Path) -> GrepResult:
-    """Sweep every command and skill surface for a deterministic shape."""
+    """Sweep every command and skill surface for a deterministic shape.
+
+    Args:
+        root: The repository root that holds the commands and skills folders.
+
+    Returns:
+        The report, with one finding per missing folder and per shape a surface lacks.
+    """
     findings: list[Finding] = []
     surfaces = _iter_surfaces(root)
     missing: list[str] = []

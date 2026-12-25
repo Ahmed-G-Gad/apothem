@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag binding declarations using non-canonical arrow notation.
 
 Why this enforcement exists. The bidirectional-binding rule M10 declares
@@ -33,13 +31,10 @@ from typing import Final
 
 from apothem.conformity._grep_base import GrepResult, iter_prose_lines, run_grep
 
-# The canonical Bindings section heading per the §0.j five-direction notation.
-# Rule files use `## Bindings (§0.j five-direction)`; some siblings drop the
-# parenthetical. Both are accepted as valid section markers; the grep starts
-# scanning at the first match and stops at the next H1/H2 heading.
-BINDINGS_HEADING_RE: Final[re.Pattern[str]] = re.compile(
-    r"^##\s+Bindings(?:\s+\(§0\.j\s+five-direction\))?\s*$"
-)
+# The Bindings section heading. Text after the word (a note in parentheses, say)
+# is accepted; the grep starts scanning at the first match and stops at the
+# next H1/H2 heading.
+BINDINGS_HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^##\s+Bindings\b")
 NEXT_HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^##?\s+\S")
 
 # ASCII substitute arrows that are notation drift. The rule's spec lists
@@ -107,6 +102,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Post-conditions: `result.passed` is True when either the Bindings
     section is absent (not every artifact has one) or the section uses
     only canonical arrow notation.
+
+    Returns:
+        The report, with one finding per ASCII arrow in the section.
     """
     lines = content.splitlines()
     region = _bindings_region(lines)

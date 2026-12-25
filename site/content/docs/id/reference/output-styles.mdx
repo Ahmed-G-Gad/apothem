@@ -1,35 +1,33 @@
 ---
-title: "Output-style"
-description: "Profil nada operator (Senior Architect, Concise Engineer, Forensic Auditor) yang diaktifkan per sesi melalui perintah /output-style."
+title: "Gaya keluaran"
+description: "Lima gaya keluaran yang disertakan Apothem untuk Claude Code, cara beralih ke salah satunya, dan cara menulis gaya Anda sendiri."
 machineTranslated: true
-sourceHash: "10398ef985dd81e8"
+sourceHash: "1ac6304ef42dd84c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Profil output-style berada di bawah `src/apothem/output-styles/` dan membawa
-panduan nada operator per gaya. Harness host mengaktifkan sebuah gaya per sesi
-melalui `/output-style <name>`.
+Gaya keluaran menentukan cara Claude Code menyajikan jawabannya selama satu sesi penuh.
+Beralih dengan `/output-style <name>`; `/output-style` saja mencantumkan nama-namanya.
 
-## Profil kanonik
+| Gaya | Gunakan untuk | Sumber, di bawah `src/apothem/output-styles/` |
+|---|---|---|
+| Baseline | Konvensi yang menjadi dasar gaya lain | `baseline.md` |
+| Default Architect | Pekerjaan arsitektur: analitis, dengan bukti untuk setiap klaim | `default-architect.md` |
+| Code First | Jawaban rekayasa yang diawali kode | `code-first.md` |
+| Direct Specialist | Prosa setingkat rekan sejawat, jawaban langsung lebih dulu, tanda baca mengikuti panduan media tujuan | `direct-specialist.md` |
+| Forensic Auditor | Tinjauan dan audit, temuan demi temuan | `forensic-auditor.md` |
 
-| Profil | Berkas | Nada |
-|---------|------|------|
-| Default | `src/apothem/output-styles/default.md` | Nada dasar yang dilengkapi oleh setiap gaya lainnya |
-| Arsitek default | `src/apothem/output-styles/default-architect.md` | Nada Senior Software Architect |
-| Insinyur ringkas | `src/apothem/output-styles/concise-engineer.md` | Nada rekayasa berformat singkat |
-| Auditor forensik | `src/apothem/output-styles/forensic-auditor.md` | Nada audit temuan demi temuan |
+Hanya Claude Code yang mendapat gaya ini. Instalasi lewat pengelola plugin maupun
+`apothem install --harness claude-code` sama-sama mengirimkannya di dalam plugin Apothem.
+Tidak ada yang namanya sama dengan gaya bawaan Claude Code: untuk nilai bawaan atau jawaban
+singkatnya, pilih Default atau Concise yang tersedia di dalamnya.
+`apothem install` tidak menulis apa pun ke `~/.claude/output-styles/`; perintah itu
+membuang berkas gaya di sana yang menurut catatan instalasinya ditulis Apothem, dan
+mempertahankan yang sudah Anda ubah.
 
-## Tempat gaya dipasang
+## Menulis gaya
 
-`apothem install --harness claude-code` menyalin gaya-gaya tersebut ke
-`~/.claude/output-styles/`. Plugin Claude Code mengirimkan berkas yang sama di
-folder `output-styles/`-nya, yang dipindai Claude Code untuk mencari gaya
-keluaran plugin ([referensi plugin](https://code.claude.com/docs/en/plugins-reference)),
-sehingga gaya-gaya tersebut dapat dipilih meskipun hanya plugin yang terpasang.
-Tidak ada harness lain yang memiliki permukaan output-style, sehingga tidak ada
-pemasangan lain yang mengirimkannya.
-
-## Kontrak frontmatter
+Simpan `<name>.md` di `~/.claude/output-styles/` untuk Anda sendiri, atau di
+`src/apothem/output-styles/` untuk menambahkannya ke Apothem:
 
 ```yaml
 ---
@@ -39,19 +37,9 @@ keep-coding-instructions: true
 ---
 ```
 
-`name` dan `description` wajib ada. Setiap gaya yang dikirimkan juga menetapkan
-`keep-coding-instructions: true`. Claude Code tidak menyertakan instruksi
-rekayasa perangkat lunak bawaannya (cara membatasi cakupan perubahan, menulis
-komentar, dan memverifikasi pekerjaan) dalam output-style kustom apa pun
-kecuali kunci ini bernilai `true`; nilai default-nya adalah `false`. Gaya
-Apothem mengubah cara pekerjaan disajikan, bukan cara pekerjaan dilakukan,
-sehingga gaya-gaya tersebut mempertahankan instruksi itu. Lihat
-[referensi output-style Claude Code](https://code.claude.com/docs/en/output-styles).
-
-## Menulis profil baru
-
-Buat berkas `<name>.md` baru di bawah `src/apothem/output-styles/` dengan
-frontmatter kanonik, termasuk `keep-coding-instructions: true` kecuali gaya
-tersebut tidak dimaksudkan untuk pekerjaan rekayasa, deklarasikan nadanya di
-bagian isi, dan ratifikasi dengan memanggil `/output-style <name>` di awal sesi
-Anda berikutnya.
+Apothem mewajibkan `name` dan `description`. `keep-coding-instructions` bernilai bawaan
+`false`, dan Claude Code kemudian membuang instruksi rekayasa perangkat lunak bawaannya:
+cara membatasi cakupan perubahan, menulis komentar, dan memverifikasi pekerjaan. Setiap
+gaya yang disertakan mengaturnya ke `true`; hilangkan hanya untuk gaya yang bukan untuk
+rekayasa. Mulai ulang Claude Code setelah Anda menambah atau menyunting berkas gaya. Lihat
+[halaman gaya keluaran Claude Code](https://code.claude.com/docs/en/output-styles).

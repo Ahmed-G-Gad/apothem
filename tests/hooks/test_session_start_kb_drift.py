@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Knowledge-base drift line in the SessionStart bootstrap.
 
@@ -272,9 +270,7 @@ class TestChangedKnowledgeBase:
         installed = tmp_path / "installed"
         messages = installed / "hooks" / "messages"
         messages.mkdir(parents=True)
-        (messages / "sessionstart.md").write_text(
-            "<!-- SPDX-License-Identifier: MIT -->\n\nPosture text.\n", encoding="utf-8"
-        )
+        (messages / "sessionstart.md").write_text("Posture text.\n", encoding="utf-8")
 
         context = ssb.build_context(installed, {"source": "startup"}, project)
 

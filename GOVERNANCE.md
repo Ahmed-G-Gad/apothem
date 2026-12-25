@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Governance
 
 This document describes how decisions are made in Apothem, how the

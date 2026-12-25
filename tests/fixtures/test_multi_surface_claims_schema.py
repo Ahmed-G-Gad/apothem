@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Schema-level smoke tests for the multi-surface claim list.
 
 Verifies the byte-exact fixture at ``tests/fixtures/multi-surface-claims.yaml``

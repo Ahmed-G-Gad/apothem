@@ -2,24 +2,29 @@
 title: "Minimal hook"
 description: "Minimal Apothem hook example — fire a check on every file write."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This example shows the smallest possible Apothem hook: a PreToolUse hook
-that fires before every `Write` tool call and logs the target path.
+A hook of your own for Claude Code: it runs before every `Write` tool call and
+shows you the file's path.
 
-## Hook script
+## Write the script
+
+Save this in your project as `.claude/hooks/log_writes.py`:
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## Registration in settings.json
+Claude Code shows `systemMessage` to you. It does not show what a hook that
+succeeds writes to stderr.
+
+## Register it
+
+Add this to the project's `.claude/settings.json`. On Windows, use `python` in
+place of `python3`:
 
 ```json
 {
@@ -30,7 +35,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -39,17 +45,23 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## Testing the hook
+`Write|Edit` as the matcher also covers edits. `/hooks` in Claude Code lists the
+hooks it loaded. Ask it to create a file, and the message appears. If Python
+cannot find the script it exits 2, which blocks every write: check the path.
 
-Make any file write in Claude Code and observe the stderr output in the
-hook trace panel.
+## Block a write
 
-## Blocking writes
-
-To block a write, print the deny envelope to stdout and still exit 0, as
-Apothem's own hooks do:
+Print this instead, and still exit 0. Claude Code stops the write and gives the
+model the reason:
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+Exit code 2 also blocks, with stderr as the reason. After any other error the
+write goes ahead. The
+[Claude Code hooks reference](https://code.claude.com/docs/en/hooks) lists every
+event and field.
+
+To add a hook to Apothem itself, see
+[Hook development](/docs/usage/hook-development).

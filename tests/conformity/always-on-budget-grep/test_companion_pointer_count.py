@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """A companion-pointer marker cannot hide directive text from the word budget.
 

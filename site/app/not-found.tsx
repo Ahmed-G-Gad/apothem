@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The 404 page.
 
 import Link from 'next/link';
 import { ArrowLeft, BookOpen } from 'lucide-react';
@@ -41,11 +41,11 @@ export default function NotFound() {
               404
             </p>
             <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-              This page is off the lattice
+              Page not found
             </h1>
             <p className="max-w-md text-pretty text-[var(--muted-foreground)]">
-              The page you asked for is not here. Head back to the start or
-              browse the documentation to find your way.
+              This page does not exist or has moved. Go back to the start, or
+              look for it in the documentation.
             </p>
           </div>
 

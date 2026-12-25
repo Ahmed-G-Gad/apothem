@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the determinism-grep output-shape harness.
 
 These tests exercise the harness against committed fixtures: a
@@ -45,7 +43,6 @@ def test_fail_fixture_missing_next_step_is_flagged() -> None:
 def test_pass_fixture_shape_dimensions() -> None:
     """The structural shape captures the expected output-shape dimensions."""
     shape = dg._structural_shape(_PASS.read_text(encoding="utf-8"))
-    assert shape["spdx"] is True
     assert shape["nextstep_form"] == "singular"
     assert shape["recommended_postfix_count"] >= 1
     assert "Recommended Next Step" in shape["h2_sequence"]

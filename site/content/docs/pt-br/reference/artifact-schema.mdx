@@ -1,424 +1,139 @@
 ---
-title: "Especificação do schema de artefatos"
-description: "Schema canônico de frontmatter YAML e campos obrigatórios para todos os tipos de artefato na árvore de código-fonte do Apothem, com templates por classe e regras de validação."
+title: "Especificação de schema de artefatos"
+description: "Um modelo de frontmatter para cada classe de arquivo que o Apothem distribui, o que cada chave significa e qual parte da versão incrementar."
 machineTranslated: true
-sourceHash: "344ef7a692b3f6db"
----
-{/* SPDX-License-Identifier: MIT */}
-
-**Templates de frontmatter YAML por classe e campos obrigatórios para todos os artefatos do ecossistema Apothem.**
-
-> **Fonte da verdade.** O contrato legível por máquina, imposto pelo conformity gate, são os JSON Schemas
-> por classe em [`src/apothem/schemas/`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas)
-> (`agent.schema.json`, `command.schema.json`, `skill.schema.json`, …). Os schemas de skill e de
-> comando declaram `additionalProperties: false`, de modo que rejeitam chaves desconhecidas; os
-> schemas de agente, de output-style e de plano declaram `additionalProperties: true`.
-> Esta página e [`frontmatter-schema.mdx`](/docs/reference/frontmatter-schema)
-> são as duas projeções legíveis por humanos desses schemas — esta página traz os
-> **templates e exemplos práticos** por classe, e frontmatter-schema, o **índice conciso de
-> chaves obrigatórias**. Quando uma página divergir dos JSON Schemas, os schemas prevalecem.
-
-## Visão geral
-
-Todos os artefatos na árvore de código-fonte do Apothem (sob `src/apothem/` e na
-superfície de configuração raiz) devem incluir um bloco de frontmatter YAML
-(entre delimitadores `---`) com campos obrigatórios e opcionais específicos
-do seu tipo de artefato. Este documento define o schema canônico de
-cada tipo.
-
-**Regras universais:**
-
-- O frontmatter está em conformidade com YAML 1.2
-- Todos os valores de string usam aspas duplas, e uma string vazia é escrita como `""`
-- Ordem dos campos: campos obrigatórios primeiro, campos opcionais agrupados por relevância
-- Comentários no frontmatter usam `#` seguido de espaço: `# comment`
-- Valores de caminho devem ser relativos (sem `/` inicial) e usar barras normais (`/`) para compatibilidade entre plataformas
-
-**Convenção de versionamento (classes de artefato versionadas — comandos, auxiliares, skills, CLAUDE.md):**
-
-- `version` é **semântica** (`MAJOR.MINOR.PATCH`). Incremente MAJOR para mudanças incompatíveis de schema ou de contrato; MINOR para mudanças aditivas compatíveis (novos campos opcionais, seções adicionais, antipadrões adicionais); PATCH para uma mudança de comportamento que corrige uma diretiva existente sem quebrar o contrato.
-- Correções de erro de digitação, correções de link, formatação e edições somente de comentário ou somente de documentação deixam `version` inalterada. Somente uma mudança de comportamento a incrementa.
-- `updated` é a **data ISO 8601** (`YYYY-MM-DD`) da edição mais recente. Ela deve mudar a cada incremento de `version`, e também muda em uma correção de digitação ou de link que não incrementa a versão.
-- Artefatos novos começam em `v0.Y.Z`. A promoção para `vX.Y.Z` indica que o contrato do artefato é estável o bastante para ser um compromisso público.
-- As suítes de planejamento estão fora desta convenção. Uma correção de digitação em uma suíte de planejamento incrementa o número PATCH da versão da suíte (`vX.Y.Z` para `vX.Y.(Z+1)`) e acrescenta uma linha no Histórico de revisões. O [guia do desenvolvedor](/docs/developer-guide) descreve a regra das suítes de planejamento na sua seção de revisões da suíte de planejamento.
-
+sourceHash: "e4beec0ebbf51d1f"
 ---
 
-## Schema: regras
+Copie o modelo da sua classe. [Schema de frontmatter](/docs/reference/frontmatter-schema)
+lista as chaves obrigatórias, os limites e as verificações, e o
+[guia do desenvolvedor](/docs/developer-guide) aborda o corpo, as linhas de índice e
+os testes.
 
-**Padrão de caminho:** `src/apothem/rules/*.md`
+## Chaves comuns
 
-**Propósito:** Mandatos comportamentais e diretivas operacionais.
+| Chave | Valor |
+|---|---|
+| `name` | kebab-case. O de um comando não tem `/` no início; o de uma skill coincide com a pasta dela. |
+| `description` | Uma linha dizendo o que faz e quando usar. O harness escolhe uma skill, um comando ou um auxiliar por esse texto. |
+| `version` | Veja [Versões](#versões) |
+| `updated` | Data da última edição, `YYYY-MM-DD` |
+| `portability` | `universal`, ou a restrição, como `claude-code-only` |
+| `allowed-tools` | Ferramentas que rodam sem perguntar enquanto a skill ou o comando está ativo |
+| `disable-model-invocation` | `true`: só você pode iniciar. `false`: o modelo pode iniciar quando um pedido corresponde à descrição. |
 
-### Campos obrigatórios
+Coloque strings entre aspas duplas e escreva uma vazia como `""`. Os caminhos são
+relativos, com barras normais.
 
-```yaml
----
-name: "kebab-case-identifier"
-description: "One-line description"
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: true | false
----
-```
-
-| Campo | Tipo | Propósito | Exemplo |
-| ----- | ---- | ------- | ------- |
-| `name` | string | Identificador legível por máquina | `"operational-mandates"` |
-| `description` | string | Descrição de uma linha para os registros | `"Operational mandates CM-1–10"` |
-| `pathFilter` | string | Lista de globs separados por vírgula que delimita o escopo de uma regra filtrada por caminho; a string vazia (`""`) nas regras sempre ativas | `"**/*.py, **/*.toml"` |
-| `alwaysApply` | boolean | `true` para regras sempre ativas (carregadas em todo lugar); `false` para regras filtradas por caminho (carregadas quando `pathFilter` corresponde) | `true` |
-
-### Campos opcionais
-
-As regras não têm campos opcionais de frontmatter e — ao contrário das outras classes de artefato — também não têm os campos `version` / `updated` / `scope` / `portability`. Os quatro campos obrigatórios acima são o contrato completo de frontmatter de regras. `frontmatter_grep` verifica se `name`, `description` e `alwaysApply` estão presentes.
-
-### Exemplo
+## Regra
 
 ```yaml
 ---
 name: "operational-mandates"
-description: "Behavioral definitions for CM-1 through CM-10: violation indicators and recovery actions"
+description: "Operational mandates CM-1 to CM-10"
 pathFilter: ""
 alwaysApply: true
 ---
-
-# Rule: Operational Mandates
-...
 ```
 
----
+`alwaysApply: true` carrega a regra em toda sessão. Para uma regra que só carrega
+com arquivos correspondentes, defina `false` e liste em `pathFilter` globs separados
+por vírgulas, como `"**/*.py, **/*.toml"`. Regras não aceitam outra chave, nem
+`version`.
 
-## Schema: comandos
-
-**Padrão de caminho:** `src/apothem/commands/*.md`
-
-**Propósito:** Definições de comandos de barra (`/plan-execute`, `/freshify` etc.).
-
-### Campos obrigatórios
+## Comando
 
 ```yaml
 ---
 name: "command-name"
-version: "MAJOR.MINOR.PATCH"
+version: "X.Y.Z"
 updated: "YYYY-MM-DD"
 description: "What this command does"
-argument-hint: "[argument-pattern]"
-disable-model-invocation: true | false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-| Campo | Tipo | Propósito | Exemplo |
-| ----- | ---- | ------- | ------- |
-| `name` | string | Nome do comando (sem `/` inicial) | `"plan-execute"` |
-| `version` | string | Versão semântica | `"X.Y.Z"` |
-| `updated` | string (ISO 8601) | Data da última atualização | `"2026-04-20"` |
-| `description` | string | Descrição curta | `"Executes a phase with quality gates"` |
-| `argument-hint` | string | Padrão de uso, ou `"[args...]"` se não houver nenhum | `"[path/to/plan] [phase-id]"` |
-| `disable-model-invocation` | boolean | Se true, somente o operador inicia o comando; o modelo nunca o invoca por conta própria | `true` |
-| `portability` | string | Classificação de portabilidade entre adaptadores de harness | `"universal"` |
-| `allowed-tools` | string | Ferramentas pré-aprovadas enquanto o comando é executado: ferramentas somente leitura, mais ferramentas com efeitos colaterais apenas como regras com escopo, como `Bash(git log *)`. O curinga `"*"` isolado é rejeitado | `"Read, Glob, Grep"` |
-
-### Campos opcionais
-
-Os comandos não têm campos opcionais de frontmatter — os oito campos obrigatórios acima são o contrato completo de frontmatter de comandos imposto por `command.schema.json` (`additionalProperties: false`).
-
-### Exemplo
-
-```yaml
----
-name: "plan-execute"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Executes a specific phase from a Master Plan Suite with conformity checking and quality gates"
-argument-hint: "[path/to/plan-suite/] [phase-id] [--dry-run]"
+argument-hint: "[path/to/plan] [phase-id] [--dry-run]"
 disable-model-invocation: true
 portability: "universal"
 allowed-tools: "Read, Glob, Grep"
 ---
-
-# /plan-execute — Execute a Specific Phase
-...
 ```
 
----
+`argument-hint` é o texto de uso mostrado ao usuário.
 
-## Schema: auxiliares
-
-**Padrão de caminho:**
-
-```text
-src/apothem/agents/*.md
-```
-
-**Propósito:** Definições persistentes de auxiliares (também chamados de
-trabalhadores delegados) para exploração paralela, auditoria e portões de
-qualidade.
-
-### Campos obrigatórios
-
-```yaml
----
-name: "agent-name"
-version: "MAJOR.MINOR.PATCH"
-updated: "YYYY-MM-DD"
-description: "What this agent specializes in"
-tools: "Tool1, Tool2, Tool3"
-disallowedTools: "Write, Edit"
-maxTurns: 20
----
-```
-
-| Campo | Tipo | Propósito | Exemplo |
-| ----- | ---- | ------- | ------- |
-| `name` | string | Identificador do auxiliar | `"codebase-explorer"` |
-| `version` | string | Versão semântica | `"X.Y.Z"` |
-| `updated` | string (ISO 8601) | Data da última atualização | `"2026-04-20"` |
-| `description` | string | Descrição da especialização | `"Deep codebase exploration"` |
-| `tools` | string (separada por vírgulas) | Ferramentas permitidas | `"Read, Glob, Grep, Bash"` |
-| `disallowedTools` | string (separada por vírgulas) | Ferramentas proibidas | `"Write, Edit, TodoWrite"` |
-| `maxTurns` | integer | Número máximo de turnos de conversa (tipicamente 5–20; valores acima de 20 exigem um comentário de justificativa em linha) | `20` |
-
-### Campos opcionais
-
-```yaml
-permissionMode: "default"       # Permission handling
-effort: "high"                  # Overrides the session effort level; no shipped helper sets it
-memory: user | project | local  # Persistent-memory scope; omit for none
-pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
-portability: "universal"
-```
-
-### Exemplo
-
-```yaml
----
-name: "codebase-explorer"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Deep codebase exploration — find patterns, trace dependencies, discover conventions, map architecture"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit, TodoWrite"
-maxTurns: 20
-effort: "high"
-permissionMode: "default"
-portability: "universal"
----
-
-You are a codebase exploration specialist...
-```
-
----
-
-## Schema: skills
-
-**Padrão de caminho:** `src/apothem/skills/*/SKILL.md`
-
-**Propósito:** Definições de técnicas reutilizáveis com sinais de detecção e
-procedimentos de execução.
-
-### Campos obrigatórios
+## Skill
 
 ```yaml
 ---
 name: "skill-name"
-version: "MAJOR.MINOR.PATCH"
-updated: "YYYY-MM-DD"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-| Campo | Tipo | Propósito | Exemplo |
-| ----- | ---- | ------- | ------- |
-| `name` | string | Identificador da skill | `"plan-suite"` |
-| `version` | string | Versão semântica | `"X.Y.Z"` |
-| `updated` | string (ISO 8601) | Data da última atualização | `"2026-04-20"` |
-| `description` | string | O que a skill fornece | `"Master Plan Suite template"` |
-| `archetype` | string | Classe de forma, um identificador `<class>-template` em kebab-case | `"workflow-template"` |
-| `userInvocable` | boolean | Se true, o usuário pode solicitar explicitamente esta skill | `false` |
-| `disable-model-invocation` | boolean | Se true, a skill só é acionada por invocação explícita | `true` |
-| `allowed-tools` | string | Ferramentas pré-aprovadas enquanto a skill é executada: ferramentas somente leitura, mais ferramentas com efeitos colaterais apenas como regras com escopo, como `Bash(git log *)`. O curinga `"*"` isolado é rejeitado | `"Read, Glob, Grep"` |
-
-### Campos opcionais
-
-```yaml
-argument-hint: "[args...]"                           # Usage pattern if userInvocable
-```
-
-### Exemplo
-
-```yaml
----
-name: "ecosystem-audit"
 version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Comprehensive blind audit of the apothem ecosystem"
+updated: "YYYY-MM-DD"
+description: "What this skill does"
 archetype: "audit-template"
 userInvocable: true
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep, Agent, TodoWrite"
+allowed-tools: "Read, Glob, Grep"
 argument-hint: "[--focus area] [--fix]"
 ---
-
-## Purpose
-...
 ```
 
----
+| Chave | Valor |
+|---|---|
+| `archetype` | O tipo de skill, como `audit-template`, `authoring-template`, `research-template` ou `workflow-template` |
+| `userInvocable` | `false` oculta a skill do seu menu, onde o harness oferece isso |
 
-## Schema: hooks
-
-**Padrão de caminho:** o bloco `hooks` do `settings.json` mais as implementações
-em Python sob `src/apothem/hooks/`.
-
-**Propósito:** Declarar validadores acionados por eventos e manipuladores de
-gerenciamento de estado que o host invoca em pontos bem definidos do ciclo de vida.
-
-### Schema do arquivo de configurações
-
-A chave de nível superior `hooks` mapeia nomes de eventos para arrays de blocos de matcher:
-
-```json
-"hooks": {
-  "<EventName>": [
-    {
-      "matcher": "<pattern>",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "${PYTHON_BIN}",
-          "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "<EventName>", "<message-name>"],
-          "timeout": <seconds>,
-          "statusMessage": "<short human-readable label>"
-        }
-      ]
-    }
-  ]
-}
-```
-
-A forma `-m apothem.hooks.dispatch` serve ao desenvolvimento a partir de um checkout do código-fonte com `PYTHONPATH=src`.
-
-| Campo | Tipo | Propósito | Exemplo |
-| ----- | ---- | ------- | ------- |
-| `matcher` | string | Padrão de nome de ferramenta (ou `"*"` para eventos independentes de ferramenta) | `"Write"` |
-| `hooks[].type` | literal `"command"` | O único tipo de manipulador de hook suportado atualmente | `"command"` |
-| `hooks[].command` | string | Comando executável; o Apothem usa o marcador de posição `${PYTHON_BIN}`, resolvido na instalação | `"${PYTHON_BIN}"` |
-| `hooks[].args` | array de strings | Argumentos em forma exec: `-E` e `-s` (o Python não lê nenhuma variável `PYTHON*` nem os site-packages do usuário), um caminho de script em `${HARNESS_ROOT}/.apothem/support/`, seguido dos seus argumentos | `["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "SessionStart"]` |
-| `hooks[].timeout` | inteiro em segundos | Tempo máximo de execução antes de o host encerrar o hook | `30` |
-| `hooks[].statusMessage` | string | Rótulo curto exibido na interface do host | `"Session start"` |
-
-### Eventos obrigatórios
-
-O template do Claude Code registra quatro eventos: SessionStart, PreToolUse, PostToolUse e Stop. `scripts/dev/validate_hooks.py` verifica em `settings.json` os cinco eventos da tabela abaixo, um conjunto diferente, e relata cada um que não encontra como aviso, e não como falha. PostToolUse está registrado, mas não é um dos cinco. PreCompact e PostCompact estão entre os cinco, mas não são registrados no Claude Code ([referência de hooks](/docs/reference/hooks)), de modo que, no Claude Code, o verificador emite um aviso sobre ambos.
-
-> **Os valores de timeout espelham os orçamentos canônicos dos eventos de hook** — a
-> tabela abaixo os reproduz para conveniência do leitor; a fonte canônica prevalece.
-
-| Evento | Timeout típico | Propósito |
-| ----- | --------------- | ------- |
-| `SessionStart` | 30 segundos | Ler a memória, verificar o estado do plano, reportar a prontidão |
-| `PreToolUse` | 10 segundos | Validar gravações quanto às políticas de isolamento de conteúdo + frontmatter |
-| `PreCompact` | 30 segundos | Verificar se o estado foi externalizado antes da compactação de contexto |
-| `PostCompact` | 30 segundos | Restaurar o estado de trabalho após a compactação de contexto |
-| `Stop` | 60 segundos | Externalização ao fim da sessão — estado de retomada, saídas, decisões |
-
-`dispatch.py` também aceita `UserPromptSubmit` e `Notification` na sua lista de
-permissões de eventos, para compatibilidade futura; nenhum dos dois está
-conectado nos templates distribuídos. Adicione um bloco de matcher com o mesmo
-padrão em forma exec para habilitá-los.
-
-### Camada Python
-
-Todo comando de hook passa pelo mesmo despachante Python:
-
-| Arquivo | Papel |
-| ---- | ---- |
-| `src/apothem/hooks/dispatch.py` | Encaminha `SessionStart` para `session_start_bootstrap.main()`. Encaminha a mensagem do AskUserQuestion (`PreToolUse`) para `askuserquestion_validator.main()`, a mensagem de compactação (`PostToolUse`) para `proactive_compaction_tracker.main()` e a mensagem de fim de sessão (`Stop`) para `session_end_gate.main()`. Envia qualquer outra mensagem para `emit_hook_context.run_hook_entry()`. Sempre sai com 0. |
-| `src/apothem/hooks/session_start_bootstrap.py` | Script de hook de início de sessão — emite o contexto de resumo da memória e da suíte de planejamento. |
-| `src/apothem/hooks/emit_hook_context.py` | Emissor de hook padrão — grava um envelope válido que carrega a carga registrada de `--context-file`. |
-| `src/apothem/hooks/messages/*.md` | Carga de contexto estática referenciada por `--context-file`. |
-
-### Validação
-
-`scripts/dev/validate_hooks.py` impõe o contrato de hooks:
-
-- `settings.json` é analisado como JSON e declara cada um dos cinco eventos da tabela; um evento ausente é um aviso, não uma falha.
-- Os três scripts Python existem e são analisados como Python válido.
-- Sete arquivos de mensagem principais existem em `src/apothem/hooks/messages/`: `pretooluse-write.md`, `pretooluse-edit.md`, `pretooluse-notebookedit.md`, `pretooluse-bash.md`, `precompact.md`, `postcompact.md` e `stop.md`. Um arquivo ausente é um aviso, não uma falha.
-- Nenhum caminho absoluto de usuário fixo no código (`C:\Users\...` etc.) aparece em `src/apothem/hooks/**.py`.
-- Os arquivos de shell sob `src/apothem/hooks/` limitam-se aos stubs aprovados: `bootstrap.sh`, `find-python.{ps1,sh}` e `find-pwsh.{ps1,sh}`.
-
----
-
-## Schema: CLAUDE.md
-
-**Caminho:** `CLAUDE.md` (raiz)
-
-**Propósito:** Instruções do Claude Code com escopo de projeto.
-
-### Frontmatter YAML obrigatório
+## Auxiliar
 
 ```yaml
 ---
-name: "CLAUDE"
-version: "MAJOR.MINOR.PATCH"
+name: "helper-name"
+version: "X.Y.Z"
 updated: "YYYY-MM-DD"
-description: "Project-scoped Claude Code instructions for the Apothem source repository"
-scope: "project"
-portability: "project-local"
+description: "What this helper specializes in"
+tools: "Bash, Read, Glob, Grep"
+disallowedTools: "Write, Edit"
+maxTurns: 10
+portability: "universal"
 ---
 ```
 
-### Seções
+| Chave | Valor |
+|---|---|
+| `tools`, `disallowedTools` | Nomes de ferramentas a permitir e negar, separados por vírgulas |
+| `maxTurns` | Máximo de turnos antes de o auxiliar parar. Explique um valor acima de 10 em um comentário ao lado. |
+| `memory` | `user`, `project` ou `local`. Omita para não ter memória persistente. |
+| `effort`, `permissionMode`, `model` | Omita, para que o auxiliar siga a sessão. Os auxiliares distribuídos não definem nenhuma delas. |
 
-O `CLAUDE.md` é redigido em seções de prosa, descritas em [`CLAUDE.md`](/docs/reference/claude-md). Nenhum validador exige uma lista fixa de seções: `scripts/dev/validate_ecosystem.py` verifica as chaves de frontmatter acima.
+## Estilo de saída
 
+Veja [Escreva um estilo](/docs/reference/output-styles#write-a-style).
+
+## Hook
+
+Um hook é uma entrada em um arquivo de configurações, não um arquivo Markdown. Veja
+[Entradas de hook](/docs/reference/settings-reference#hook-entries).
+
+## CLAUDE.md
+
+```yaml
 ---
-
-## Lista de verificação de validação
-
-Todo artefato deve satisfazer estas verificações:
-
-### Validação do frontmatter
-
-- [ ] O YAML é sintaticamente válido (sem erros de análise)
-- [ ] Todos os campos obrigatórios do tipo de artefato estão presentes
-- [ ] `name` segue a convenção kebab-case
-- [ ] `version` é semântica (`MAJOR.MINOR.PATCH`)
-- [ ] `updated` está no formato de data ISO 8601 (`YYYY-MM-DD`)
-- [ ] `description` é uma string não vazia, de uma única linha
-- [ ] Os campos opcionais correspondem aos valores de enum esperados (se aplicável)
-- [ ] Nenhum erro de digitação nos nomes dos campos (use os nomes canônicos do schema)
-- [ ] Nenhum espaço em branco extra nem problema de formatação
-
-### Validação do conteúdo
-
-- [ ] O conteúdo começa em uma nova linha após o `---` de fechamento; nos arquivos da família Markdown, a linha SPDX canônica do cabeçalho é o primeiro conteúdo depois dele
-- [ ] Nenhuma referência interna de planos (conformidade com CM-7)
-- [ ] As referências cruzadas se resolvem (se listarem outros artefatos)
-- [ ] Os links usam caminhos relativos com barras normais
-
-### Validação de portabilidade
-
-- [ ] Nenhum caminho absoluto fixo no código (use relativos)
-- [ ] Nenhuma sintaxe específica do Windows em artefatos de escopo universal
-- [ ] Os separadores de caminho usam barras normais
-- [ ] As variáveis de ambiente usam um formato independente de plataforma (`${VAR}` ou nativo da ferramenta)
-
+name: CLAUDE
+version: X.Y.Z
+updated: YYYY-MM-DD
+description: Project-scoped Claude Code instructions for the Apothem source repository.
+scope: project
+portability: project-local
 ---
+```
 
-## Notas
+## Versões
 
-- **Consistência como segurança:** O frontmatter canônico viabiliza validação automatizada,
-  ferramentas e verificação entre artefatos. Os desvios se acumulam rapidamente.
-- **Declaração de portabilidade:** Nem todos os artefatos podem ser universais. Declare as
-  restrições explicitamente — é melhor documentar uma ressalva do que distribuir um bug silencioso.
-- **Kebab-case para nomes:** Fácil de usar em URLs, scripts e contextos de linha de comando.
-  Evite espaços, sublinhados e camelCase em nomes.
-- **Higiene do incremento de versão:** Toda edição que altera o comportamento deve incrementar `version` e `updated` juntos. Correções de erro de digitação, correções de link e mudanças de formatação deixam a versão inalterada; novas seções opcionais ou antipadrões incrementam MINOR; reorganização estrutural ou mudanças de contrato incrementam MAJOR.
+Comandos, auxiliares, skills e `CLAUDE.md` têm uma `version`.
+
+| Mudança | Incremente |
+|---|---|
+| Remove ou altera algo de que quem chama depende | MAJOR |
+| Adiciona uma chave opcional, uma seção ou um antipadrão | MINOR |
+| Corrige como uma diretiva existente se comporta | PATCH |
+| Erro de digitação, link, formato ou comentário | Nada; altere apenas `updated` |
+
+Altere `updated` a cada edição. Comece um arquivo novo em `0.y.z`; MAJOR 1 promete
+um contrato estável. Suítes de planejamento seguem a própria regra: a correção de um
+erro de digitação incrementa PATCH e adiciona uma linha em Revision History.

@@ -1,16 +1,13 @@
 ---
 title: "profile"
-description: "Référence de la CLI pour le groupe de commandes apothem profile."
+description: "Référence CLI du groupe de commandes apothem profile."
 machineTranslated: true
-sourceHash: "57e5bde3dbc80dd2"
+sourceHash: "2a4b86c969f6585f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gère le profil partagé d'Apothem.
-
-`profile` est un groupe de commandes doté de quatre sous-commandes : `init`,
-`show`, `set` et `edit`. Le profil partagé est l'unique source de vérité que
-chaque adaptateur d'environnement matérialise dans sa configuration native.
+Créez, affichez, changez ou ouvrez votre profil : l'unique fichier YAML à partir duquel est faite
+la configuration de chaque harnais. Après un changement, exécutez
+[`apothem update`](/docs/cli-reference/update) pour l'appliquer.
 
 ## Synopsis
 
@@ -27,17 +24,16 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
 
-## Options communes
-
-Chaque sous-commande accepte les options partagées ci-dessous.
+## Options
 
 | Option | Description |
 |---|---|
-| `--profile PATH` | Chemin vers le YAML du profil partagé (par défaut, l'emplacement standard du profil). |
-| `--quiet`, `-q` | Supprime la sortie informative ; seules les erreurs sont émises. |
-| `--verbose`, `-v` | Accepté par cohérence avec les autres commandes ; n'affiche aucune sortie supplémentaire. |
+| `--profile PATH` | Profil à utiliser (par défaut : `~/.config/apothem/profile.yaml`). |
+| `--force` | Écrase un profil existant (`init` seulement). |
+| `--quiet`, `-q` | N'affiche que les erreurs. |
+| `--verbose`, `-v` | Acceptée par cohérence ; n'affiche rien de plus. |
 | `--format plain\|json` | Format de sortie (par défaut : `plain`). |
-| `--json` | Raccourci de `--format json`. |
+| `--json` | Raccourci pour `--format json`. |
 | `--no-color` | Désactive les codes de couleur ANSI dans la sortie. |
 | `-h`, `--help` | Affiche l'aide et quitte. |
 
@@ -45,128 +41,90 @@ Chaque sous-commande accepte les options partagées ci-dessous.
 
 ### `profile init`
 
-Crée un échafaudage de profil minimal, valide selon le schéma, à
-`~/.config/apothem/profile.yaml` ou à `--profile PATH`. Les fichiers existants
-sont conservés, sauf si `--force` est fourni.
-
-La première ligne de l'échafaudage est une modeline `yaml-language-server` qui
-nomme le `$id` du schéma de profil,
-`https://apothem.ahmedgad.com/schemas/profile.schema.json`. Le site sert le
-schéma fourni avec le paquet à cette adresse ; un éditeur doté de la prise en
-charge du langage YAML valide donc le profil pendant que vous le modifiez.
-Chaque schéma fourni avec le paquet sous `src/apothem/schemas/` est servi de la
-même manière à `https://apothem.ahmedgad.com/schemas/<file>`.
-
-| Option | Description |
-|---|---|
-| `--force` | Écrase un échafaudage de profil existant. |
+Écrit un profil minimal valide. Un fichier existant est gardé, sauf si vous passez
+`--force` : `init` s'arrête avec `profile file already exists`. La première ligne du
+fichier indique aux éditeurs qui prennent en charge le YAML le
+[schéma du profil](https://apothem.ahmedgad.com/schemas/profile.schema.json) : ils
+vérifient donc le profil pendant que vous tapez. Tous les autres fichiers `*.schema.json` du
+paquet sont servis de la même façon, à l'adresse `https://apothem.ahmedgad.com/schemas/<file>`.
 
 ### `profile show`
 
-Affiche le profil partagé validé, avec ses valeurs par défaut développées. Avec
-`--json`, le document est le profil lui-même, précédé de `schema_version` : la
-version du schéma de profil selon laquelle le moteur l'a lu (voir le
-[contrat de sortie JSON](/docs/cli-reference#json-output-contract)).
+Affiche le profil vérifié en JSON, avec toutes les valeurs par défaut renseignées. Avec `--json`,
+le document commence par `schema_version` (voir le
+[contrat de la sortie JSON](/docs/cli-reference#json-output-contract)).
 
 ### `profile set KEY VALUE`
 
-Définit une clé dans le profil partagé. `KEY` est un chemin pointé qui descend
-dans le profil imbriqué (`identity.name`, `preferences.style`,
-`enforcement.sprints`, `harnesses.<harness>.preferences.style`) ; une clé
-unique sans point définit un nœud de niveau supérieur. `VALUE` est stockée sous
-forme de chaîne littérale — les mots nus ne sont pas convertis (`no` reste
-`"no"`, `2024-01-01` et `1.0` restent des chaînes) — sauf `true`/`false` (les
-drapeaux booléens d'application) et une entrée explicite de liste ou de
-dictionnaire `[...]`/`{...}`. Le profil entièrement assemblé est validé par
-rapport au schéma avant l'écriture ; une affectation invalide est refusée et le
-profil sur le disque reste inchangé.
+Définit une clé. `KEY` est un chemin pointé, comme `identity.name` ou
+`harnesses.<harness>.preferences.style` ; sans point, c'est une clé de premier niveau. Tout le
+profil est vérifié avant d'être écrit : une valeur invalide ne change donc
+rien.
 
-| Argument | Description |
+| `VALUE` | Enregistrée comme |
 |---|---|
-| `KEY` | Chemin pointé dans le profil, à définir (obligatoire). |
-| `VALUE` | Valeur littérale à affecter ; validée avant l'écriture (obligatoire). |
+| Des mots simples, `no`, `2024-01-01`, `1.0`, ou un nombre là où le schéma attend du texte, comme l'identifiant du modèle d'un palier | Du texte. |
+| `true`, `false` | Un booléen. `false` sur une fenêtre d'utilisation, comme `orchestration.limits.pause_at_spend_percent`, signifie qu'Apothem ne demande jamais rien pour cette fenêtre. |
+| `[...]`, `{...}` | Une liste ou une table de correspondance. |
+| Un nombre, là où le schéma en attend un (limites `orchestration.*`, `review.round_cap`) | Un nombre. |
+| `null` ou `~`, là où le schéma l'accepte | Null, qui désactive une limite ou efface un plafond, le modèle d'un palier ou `document.default_format`. |
+
+```bash
+apothem profile set orchestration.blender false
+apothem profile set orchestration.max_parallel_agents 3
+apothem profile set orchestration.limits.pause_at_usage_percent null
+apothem profile set orchestration.routing.tiers.fast <model-id>
+apothem profile set agents.return_contract_tokens.quality-gate 400
+apothem profile set agents.max_turns.quality-gate 30
+apothem profile set rules '["Use fake placeholders in examples."]'
+```
 
 ### `profile edit`
 
-Ouvre le profil partagé dans l'éditeur du système. Lorsqu'aucun profil n'existe
-encore à ce chemin, `edit` écrit d'abord le profil de départ à cet endroit, le
-même échafaudage que celui qu'écrit `profile init`, puis l'ouvre.
+Ouvre le profil dans l'éditeur que nomme `VISUAL` ou `EDITOR`, ou sinon dans celui par défaut de
+votre système. S'il n'y a pas encore de profil, `edit` en crée d'abord un, comme le fait
+`init`.
 
 ### Profils derrière un lien
 
-Un chemin de profil écrit à l'intérieur de votre répertoire personnel, comme le
-chemin par défaut `~/.config/apothem/profile.yaml`, n'est pas écrit à travers un
-lien qui mène hors de votre répertoire personnel. Ce lien peut être un dossier
-situé au-dessus du profil, comme `~/.config` (sous Windows, une jonction compte
-comme un lien), ou le fichier de profil lui-même, comme un fichier de dotfiles
-sur un autre lecteur. `profile init`, `profile set` et `profile edit` s'arrêtent
-alors avant d'écrire ou d'ouvrir quoi que ce soit. Sans profil existant, le
-message est `Apothem could not create the starter profile`. Sur un profil
-existant, `profile set`, `profile edit` et `profile init
---force` s'arrêtent avec `Apothem could not write the profile` ; `profile init`
-sans `--force` s'arrête d'abord avec `profile file already exists`, comme
-partout ailleurs. `profile show` et les commandes qui ne font que lire le profil
-le lisent toujours. Un lien qui reste à l'intérieur de votre répertoire
-personnel, tel que le créent les gestionnaires de dotfiles, est suivi. Pour
-conserver le profil hors de votre répertoire personnel, passez
-`--profile PATH` avec le chemin propre du profil à cet endroit, y compris le
-chemin vers lequel mène un lien de fichier de profil : un chemin que vous écrivez
-hors de votre répertoire personnel est écrit là où ses liens mènent. Sans profil
-encore présent à cet endroit, créez-le d'abord avec
-`apothem profile init --profile PATH`.
+`init`, `set` et `edit` n'écrivent pas un profil à travers un lien qui sort de votre dossier
+personnel, que le lien soit un dossier au-dessus, comme `~/.config`, ou le fichier de profil
+lui-même. Sous Windows, une jonction compte comme un lien. Ils s'arrêtent avec
+`Apothem could not create the starter profile` ou, sur un profil existant,
+`Apothem could not write the profile`. `show`, et les commandes qui ne font que lire le
+profil, fonctionnent toujours, et un lien qui reste à l'intérieur de votre dossier personnel est
+suivi.
+
+Pour garder le profil hors de votre dossier personnel, passez chaque fois son chemin réel avec
+`--profile PATH`. Créez-le avec `apothem profile init --profile PATH`.
 
 ## Erreurs de validation
 
-Chaque commande qui lit le profil le valide par rapport au schéma fourni avec
-le paquet et signale **tous** les problèmes qu'elle trouve en une seule passe ;
-une seule modification peut donc tous les corriger :
+Chaque commande qui lit le profil le vérifie et signale tous les problèmes en une fois.
 
-- **La sortie plain** nomme intégralement le premier problème (`Field`,
-  `Reason`, `Fix` et `Offending value (redacted)` : l'entrée en échec, dont les
-  valeurs ayant la forme d'un secret sont remplacées par `<redacted>` ; il ne
-  s'agit jamais d'une valeur de remplacement suggérée), puis liste jusqu'à dix
-  autres problèmes sous `Other problems`.
-- **La sortie JSON** conserve le premier problème dans les champs de premier
-  niveau de l'objet `error` et ajoute un tableau `errors` contenant chaque
-  problème (`code`, `field`, `reason`, `fix`, `safe_value`).
-- **Les clés inconnues** ne renvoient que la clé inattendue et sa valeur
-  masquée, et non le profil entier.
-- **Marqueurs de bloc géré.** Aucune clé ni aucune valeur textuelle ne peut
-  contenir `<!-- BEGIN APOTHEM MANAGED BLOCK -->` ou
-  `<!-- END APOTHEM MANAGED BLOCK -->`. Apothem écrit ces marqueurs autour du
-  bloc qu'il gère dans les fichiers d'instructions, et le texte du profil
-  atterrit à l'intérieur de ce bloc ; un marqueur dans ce texte scinderait donc
-  le bloc. Chacun de ces champs échoue avec `profile.managed_block_marker` :
-  `field` est son chemin pointé (par exemple `rules.2` ou
-  `mcp_servers.search.env.SEARCH_MODE`) et `reason` nomme le marqueur. La
-  valeur elle-même n'est jamais renvoyée (`safe_value` vaut `null`), car il
-  peut s'agir d'un identifiant.
+- **La sortie simple** donne le premier problème en entier, puis jusqu'à dix autres sous
+  `Other problems`. `Offending value (redacted)` est la valeur saisie qui a échoué, où tout ce
+  qui ressemble à un secret est remplacé par `<redacted>`. Ce n'est pas une valeur
+  suggérée.
+- **La sortie JSON** donne le premier problème dans `error`, et tous les problèmes dans son
+  tableau `errors` (`code`, `field`, `reason`, `fix`, `safe_value`).
+- **`profile.managed_block_marker`** signifie qu'une clé ou une valeur contient
+  `<!-- BEGIN APOTHEM MANAGED BLOCK -->` ou `<!-- END APOTHEM MANAGED BLOCK -->`.
+  Apothem place ces lignes autour de son texte dans les fichiers d'instructions : retirez-les donc
+  du profil. `field` dit où, par exemple `rules.2`. La valeur n'est pas
+  affichée, parce qu'elle peut être une donnée d'authentification.
 
-`profile init` (et toute autre commande qui crée un échafaudage de profil)
-écrit `schema_version: 1`. Un profil sans `schema_version` est lu comme la
-version 1.
-
-## Exemples
-
-```bash
-apothem profile init
-apothem profile init --profile ./profile.yaml --force --json
-apothem profile show
-apothem profile show --json
-apothem profile set seriousness SHARED
-apothem profile set rules '["Use fake placeholders in examples."]'
-apothem profile edit
-```
+Un profil sans `schema_version` est lu comme la version `1`.
 
 ## Codes de sortie
 
 | Code | Signification |
 |---|---|
-| 0 | Succès (ou, pour `edit`, l'éditeur s'est fermé normalement) |
-| 1 | Profil manquant, invalide, déjà existant sans `--force`, ou impossible à écrire |
-| 64 | Erreur d'utilisation : une option ou une commande inconnue, ou une valeur d'option manquante ou invalide. Sous `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
+| 0 | Succès. Pour `edit`, l'éditeur s'est fermé normalement. |
+| 1 | Le profil est absent ou invalide, existe déjà (`init` sans `--force`), ou ne peut pas être écrit. |
+| 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi
 
-- [apothem install](/docs/cli-reference/install) — matérialise le profil dans un environnement
-- [apothem doctor](/docs/cli-reference/doctor) — exécute les diagnostics d'installation à l'échelle du système
+- [Champs du profil](/docs/reference/profile-fields) : chaque clé et ses valeurs
+- [apothem doctor](/docs/cli-reference/doctor) : vérifications de l'ensemble de la configuration

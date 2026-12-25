@@ -1,71 +1,56 @@
 ---
 title: "/plan-execute"
-description: "/plan-execute——在符合性检查下，从主计划套件中执行某一具体阶段。"
+description: "构建评审过的计划中的一个阶段，测试、提交并按规格说明检查。"
 machineTranslated: true
-sourceHash: "56c9471ef3c2050c"
+sourceHash: "8774e6e6fa4435bc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 执行者
-- **流水线位置：** 终端
+构建套件中的一个阶段：完成其任务，边做边提交，运行项目的检查，实际使用成果，并写出报告。
 
-在符合性检查下，从主计划套件中执行某一具体阶段。
+## 用法
 
-## 规范调用
-
-```bash
-/plan-execute
+```text
+/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run] [--no-pause] [--override]
 ```
 
-带参数：
+只有你亲自输入时它才启动。
 
-```bash
-/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run]
-```
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/plan-suite/` | 套件。默认：[最近的那个](/docs/pipeline#rules-the-plan-commands-share)。 |
+| `phase-id` | 一个阶段，例如 `03`；运行在它之后停止。默认：下一个待处理阶段。 |
+| `--dry-run` | 报告将构建什么。不写文件，不提交。 |
+| `--no-pause` | 逐阶段连续进行而不停顿。不加该选项时，运行在每个阶段后停止。配置档案设置项 `enforcement.continuous_execution: true` 效果相同。 |
+| `--override` | 跳过下面的检查，并记录在案。 |
 
-## 输入
+## 构建之前
 
-已生成 + 已审查的计划套件；已审查的 `_inputs/handoff-manifest.yml`
+| 检查内容 | 不满足时 |
+| --- | --- |
+| [`/plan-review`](/docs/pipeline/plan-review) 已为套件评分，且各部分必须相互配合的计划已有设计 | `Blocked: run /plan-review first` |
+| 就绪检查结果为 `READY`，且晚于最后一次修订 | `DIVERGES` 或 `BLOCKED` 会停止运行。结论缺失或过旧时：它建议运行该检查，并询问是否继续。 |
+| 紧邻此阶段之前的已完成阶段结果为 `CONFORMS` | 缺失或过旧：先运行该检查。`DIVERGES` 或 `BLOCKED` 会停止运行。 |
+| 它依赖的阶段已完成，且产出存在 | 停止并询问如何继续。 |
+| 对于改动项目中文件的阶段，项目是 git 仓库 | 建议运行 `git init`。对于软件以外的工作，你可以拒绝；此时报告会列出每个文件及其时间和校验和。 |
 
-## 输出
+在 `SHARED` 及以上级别，评审评分不合格会停止构建；在 `PUBLIC_LAUNCH` 级别不可覆盖。
 
-各阶段的 REPORT.md 文件、代码库制品、COMPLETION.md
+## 阶段进行中和完成后
 
-## 下游
+- 每个改动项目中文件的任务单独提交，无论工作是代码、书稿、课程还是设计；在 `PERSONAL_USE` 级别，一个阶段可以只有一个提交。套件的文件绝不混入这些提交。这些文件有改动时，它会提议单独提交，以便在另一台机器上接着做。
+- 当工作已远远偏离规格说明时，它提出重新干净地开始，并等你答复。
+- 描述该变更的指南会得到更新，工作所依赖的内容（软件包、资料来源、数据集、许可、供应商）会得到检查。
+- `PROGRESS.md` 在每个任务之后更新，并且每隔 `plan.progress_every_tasks` 个任务（默认 3）完整更新一次。
+- 失败的检查有 `review.round_cap`（3）轮修复机会，之后它询问你。
+- 当某个阶段被阻塞时，依赖它的阶段会被跳过，运行转到不依赖它的阶段。
+- 每个阶段在下一个开始前按规格说明检查。结果不是 `CONFORMS` 时运行停止；修复发现项，然后再次运行该阶段，并选择重新执行。
+- 中断后，再次运行即可。它把保存的状态与 git 比较后继续，并在还原每个未提交文件之前先询问。
 
-`/fortress` 在一次调用中将已执行的工作加固到发布闸门状态（检测、验证、修复、重新审计、闸门）。默认情况下，它会在每个轮次边界暂停以请求确认；`--autonomous` 则不暂停地运行各轮次。`/code-review`——十一条命令的审计评审序列的规范入口点，它逐阶段地走完整个序列。`/plan-execute` 是*计划*流水线的终端阶段；当最终阶段完成时，构建好的代码交接给审计评审序列进行审查。
+## 写入的内容
 
-## 工作流阶段
+- 项目中的工作成果本身及其测试或检查，以及文档（已提交）；在 `SHARED` 及以上级别还有 `CHANGELOG.md`。
+- 每个阶段的 `phases/NN-topic/REPORT.md`，以及最后一个阶段之后的 `COMPLETION.md`（在 `EXPLORING` 级别两者都不写）。
+- `PROGRESS.md` 和 `_outputs/verify/conformance.md`。
+- `.apothem/open-items.md`，以及 `.apothem/traces/` 中的[追踪记录](/docs/reference/tracing)。
 
-该命令遵循标准的 `/plan` 流水线工作流：
-
-1. **加载上下文** — 读取计划套件、规则与续行契约。
-2. **验证前置条件** — 确认依赖阶段已完成。
-3. **执行任务** — 履行命令使命。
-4. **验证输出** — 确认所有声明的输出均存在并通过质量门。
-5. **发出 REPORT.md** — 记录预发布闸门结果。
-6. **更新 PROGRESS.md** — 在阶段输出登记表中记录已验证的输出。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 前置条件未完成 | 依赖阶段尚未结束 | 先完成上游阶段 |
-| 质量门 FAIL | 输出不达标 | 修复输出并重新运行 |
-| 缺失输入文件 | 计划套件文件缺失 | 运行 `/plan-generate` 以创建它 |
-
-## 示例
-
-```bash
-# Dry-run to preview what would happen
-/plan-execute --dry-run
-
-# Execute against a named plan suite
-/plan-execute path/to/plan-suite/
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [命令参考](/docs/reference/commands)
-- [堡垒审计入口：`/code-review`](/docs/reference/commands) — 计划流水线完成后构建好的代码进入的审查序列
+最后一个阶段之后的下一步：[`/plan-verify --mode conformance`](/docs/pipeline/plan-verify)，然后 [`/plan-doc`](/docs/pipeline/plan-doc)，再运行 `/plan-verify --mode closing`。

@@ -1,0 +1,43 @@
+---
+title: "Apothem или настройка Cline вручную"
+description: "Что вы пишете вручную для глобальных правил и навыков Cline, что записывает Apothem и как перейти на него."
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline читает глобальные правила из `~/.cline/rules/`, а навыки из
+`~/.cline/skills/` и `~/.agents/skills/`
+([конфигурация](https://docs.cline.bot/getting-started/config.md)). Если задана
+`CLINE_DIR`, Cline использует эту папку вместо `~/.cline/`, и Apothem тоже.
+
+| Что | Вручную | С Apothem |
+| --- | --- | --- |
+| Инструкции | Markdown-файлы в `~/.cline/rules/` | Один файл, `~/.cline/rules/apothem-rules.md`, рядом с вашими |
+| Навыки и команды | По папке на каждый, `name` совпадает с именем папки | Записываются в `~/.agents/skills/`, одна копия на все проекты и все инструменты, которые читают эту папку |
+| Помощники | Настраиваются в Cline | Справочные файлы в `~/.config/apothem/agents/`, на которые указывает файл правил |
+| Хуки | Код плагина на JavaScript или TypeScript | Не устанавливаются |
+
+Обновление, проверка и удаление для всех инструментов устроены одинаково: см.
+[Вручную или с Apothem](/docs/comparison#by-hand-or-with-apothem), где также
+сказано, когда достаточно писать файлы самостоятельно.
+
+## Что остаётся вашим
+
+- `cline_mcp_settings.json`, `global-settings.json` и ваши собственные файлы правил.
+
+## Переход
+
+Перенесите каждое правило, которому должны следовать все инструменты, под `rules:`
+в [вашем профиле](/docs/how-to/editing-the-profile), а остальное оставьте на
+месте. Затем:
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+Запускайте `apothem update --harness cline` после изменения профиля или
+обновления Apothem.
+
+Все файлы, ограничения и известные проблемы — на странице
+[Cline](/docs/harnesses/cline).

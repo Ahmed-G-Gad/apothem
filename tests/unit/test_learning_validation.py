@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for learning validation + signal-store edge branches.
 
 The main learning suite exercises capture -> extract -> promote end to end;

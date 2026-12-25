@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for EN-4 prose reconciliation and bootstrap-stub hardening.
 
 Two concerns:

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Link-check fixture — live `/docs` site routes
 
 These root-absolute links resolve to real pages under `site/content/docs/`,

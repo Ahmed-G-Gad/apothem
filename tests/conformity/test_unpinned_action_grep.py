@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior contract for `src/apothem/conformity/unpinned-action-grep.py`.
 
 Tests cover six contracts: (a) a SHA-pinned action passes; (b) a

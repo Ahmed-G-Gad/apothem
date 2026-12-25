@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the trae harness adapter."""
 
 from __future__ import annotations

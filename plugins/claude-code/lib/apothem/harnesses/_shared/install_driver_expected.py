@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """What this release writes at a target, for an install recorded without digests.
 
 An install record written before file digests existed (``LedgerTarget.digest``
@@ -303,6 +301,9 @@ def expected_digests(
     Keyed like a recorded ``files`` map (``""`` for a file target). ``None``
     when *target* is not one *entry* writes, or its source cannot be read.
     With *strict*, no install-time token is filled (see :func:`_digests`).
+
+    Returns:
+        Path to digest, or ``None``.
     """
     try:
         files = _expected_bytes(
@@ -330,10 +331,16 @@ def expected_lookup(
 
     The target belongs to the last entry that writes it (the one whose content
     the install left); a command that shares its name with a skill is left
-    out, as the install leaves it out. The map is built on the first call.
+    out, as the install leaves it out. A name the harness uses for its own
+    feature is kept: the install no longer writes it, but an earlier release
+    did, and an uninstall compares that copy with this release's. The map is built on the first call.
     *strict* fills no install-time token, for a root with no install record
     after a finished uninstall: nothing there shows which interpreter an
     install wrote, so a file that holds one is never taken for Apothem's.
+
+    Returns:
+        A function of the target's path that returns its digests, or ``None`` when no
+        entry writes that path.
     """
     ignore = make_ignore(
         list(rules.exclude), dict(getattr(rules, "per_directory_filters", {}))

@@ -1,56 +1,61 @@
 ---
 title: "Desarrollo de hooks"
-description: "Crea y registra hooks en la canalización de hooks de Apothem."
+description: "Agrega un hook a Apothem mismo: cómo se ejecuta un hook, los eventos, los archivos de mensajes y cómo registrarlo y comprobarlo."
 machineTranslated: true
-sourceHash: "3f0b73e4a7f319cb"
+sourceHash: "f3fa0647b620027c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Los hooks son comandos de shell que se disparan en eventos del entorno. Ejecutan
-comprobaciones de conformidad, inyectan contexto y corren puertas de calidad sin
-intervención del operador.
+Un hook es un comando que el harness ejecuta ante un evento, por ejemplo antes de una llamada
+a una herramienta. Los hooks de Apothem le dan contexto y advertencias al asistente; salvo
+las pocas
+[respuestas que detienen una llamada a una herramienta](/docs/reference/hooks#hook-limits-by-harness),
+nunca bloquean.
 
-## Eventos de hook
+Esta página trata sobre agregar un hook a Apothem. Para un hook propio, sigue
+[Hook mínimo](/docs/examples/minimal-hook).
 
-| Evento | Cuándo se dispara |
+## Eventos
+
+| Evento | Cuándo se dispara en Claude Code |
 |-------|--------------|
-| `PreToolUse` | Antes de cada llamada de herramienta |
-| `PostToolUse` | Después de cada llamada de herramienta |
-| `SessionStart` | En el arranque de la sesión |
-| `PreCompact` | Antes de la compactación del contexto |
-| `PostCompact` | Después de la compactación del contexto |
-| `Stop` | Al final de la sesión |
+| `SessionStart` | Cuando una sesión empieza, se reanuda o se limpia, y después de la compactación |
+| `PreToolUse` | Antes de una llamada a una herramienta |
+| `PostToolUse` | Después de una llamada a una herramienta que tuvo éxito |
+| `PostToolUseFailure` | Después de una llamada a una herramienta que falló |
+| `Stop` | Cada vez que el asistente termina un turno |
 
-## Archivos de mensaje de hook
+Algunos harnesses también tienen `PreCompact` y `PostCompact`, antes y después de la compactación.
+Apothem registra solo `PostCompact`, y solo en Kiro, que pasa su texto al asistente. [Hooks](/docs/reference/hooks) enumera lo que Apothem registra para cada harness,
+con los límites de tiempo.
 
-Cada hook tiene un archivo de mensaje correspondiente en
-`src/apothem/hooks/messages/<event>-<name>.md` que proporciona contexto al
-asistente en el momento en que el hook se dispara.
+## Agrega uno
 
-## Registrar un hook
+1. **Escribe el texto o el manejador.** La mayoría de los hooks solo envían texto: un archivo de
+   mensaje en `src/apothem/hooks/messages/`, llamado `<event>-<name>.md` en minúsculas. Un hook
+   que tenga que decidir algo también necesita un manejador en Python en `src/apothem/hooks/`,
+   que use solo la biblioteca estándar, y una ruta hacia él en `dispatch.py`.
+2. **Regístralo para Claude Code.** Las dos vías de instalación leen archivos distintos, y un
+   hook se ejecuta solo donde está registrado. Copia la forma de las entradas que ya están ahí.
+   La [guía para desarrolladores](/docs/developer-guide#add-or-change-a-hook) explica ambas, y
+   por qué `-E -s` debe quedarse.
 
-Agrega el comando del hook a `settings.json`:
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **Reconstruye el plugin y compruébalo.** El plugin distribuye una copia de `src/apothem/`, y
+   la CI falla cuando esa copia está desactualizada:
 
-## El despachador de hooks
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-Todos los hooks se enrutan a través de `src/apothem/hooks/dispatch.py`, que
-convierte cualquier error de hook en un sobre fail-open para que los hooks nunca
-bloqueen el entorno.
+`src/apothem/hooks/dispatch.py` ejecuta todos los hooks menos el del control de conformidad.
+Siempre termina con 0 y convierte un error en un mensaje, así que un manejador roto nunca
+bloquea al harness. `APOTHEM_HOOKS_DISABLE=1` los silencia a todos, incluido el del control.
+
+El [README de hooks](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)
+tiene el contrato de cada harness y los pasos para un evento nuevo.

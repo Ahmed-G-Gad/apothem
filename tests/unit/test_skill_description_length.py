@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Skill and command descriptions fit the Agent Skills limit.
 
 The Agent Skills specification caps ``description`` at 1024 characters

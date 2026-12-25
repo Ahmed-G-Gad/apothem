@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/release/normalize_sdist.py and the build-backend pin.
 
 The wheel already rebuilt bit-for-bit, but two sdist builds of the same commit

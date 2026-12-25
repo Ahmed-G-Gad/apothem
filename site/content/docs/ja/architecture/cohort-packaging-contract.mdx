@@ -1,98 +1,45 @@
 ---
-title: "コホートパッケージング契約"
-description: "コホートのパッケージングとプラグインマニフェストに関する、下流で利用できる安定した契約 — マッピングを再導出せずに、コホートを列挙し、ハーネスごとのネイティブターゲットを解決します。"
+title: "コホートのパッケージング契約"
+description: "Apothem のコホートマニフェストの読み方: 名前付きのスキル、エージェント、コマンド、ルール、フックのグループと、各ハーネスがそれらを置く場所。"
 machineTranslated: true
-sourceHash: "1a0de3a00364ce95"
+sourceHash: "0c4573ddb37e5d71"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-このドキュメントは、コホートのパッケージングとプラグインマニフェストに関する、下流で利用できる安定した契約を規定します。
-コンシューマーはこの契約を読んで、コホートを列挙し、ハーネスごとのネイティブターゲットを**マッピングを再導出せずに**解決します。
+コホートは、Apothem のスキル、エージェント、コマンド、ルール、フックをまとめた名前付きのグループです。コホートマニフェストは、グループを選んで配置したいツール向けのものです。`apothem install` はこのマニフェストを読みません。常にすべてを 1 つのバンドルとしてインストールします。
 
-## アーティファクト
+| ファイル | 内容 |
+| --- | --- |
+| `src/apothem/schemas/cohort-manifest.yaml` | コホートとそのメンバー |
+| `src/apothem/schemas/cohort.schema.json` | そのファイルの JSON Schema |
+| `src/apothem/lib/propagation-manifest.yaml` | 各ハーネスが種類ごとのファイルを置く場所 |
+| `src/apothem/schemas/plugin.schema.json` | Claude Code プラグインのマニフェスト `plugin.json` の JSON Schema |
 
-| アーティファクト | 役割 |
-| -------- | ---- |
-| `src/apothem/schemas/cohort.schema.json` | コホートマニフェストドキュメントの JSON Schema。 |
-| `src/apothem/schemas/cohort-manifest.yaml` | コホートマニフェストのインスタンス — 6 つすべてのコホート（`core`、`developer`、`security`、`research`、`ai-engineering`、`full`）に、それぞれのメンバーセットが設定されています。`full` は他の 5 つの和集合です。 |
-| `src/apothem/schemas/plugin.schema.json` | バンドルごとのプラグインマニフェスト（`plugin.json`）の JSON Schema。 |
-| `src/apothem/lib/propagation-manifest.yaml` | ハーネスごとのネイティブターゲットの**信頼できる情報源**。 |
+## マニフェスト
 
-## コホートマニフェストの形状
+- `version`: マニフェストの SemVer バージョン。
+- `cohorts[]`: 各要素は `id`、`name`、`description`、`members` を持ちます。ID は `core`、`developer`、`security`、`research`、`ai-engineering`、`full` です。`full` は他の 5 つを合わせたもので、Apothem が提供するすべてを含むわけではありません。
+- `per_harness_targets`: ハーネスのフォルダーを調べる場所。
 
-コホートマニフェストは、3 つのキーを持つトップレベルのオブジェクトです。
+`members` は `skills`、`agents`、`commands`、`rules`、`hooks` の下に名前を列挙します。各名前は `src/apothem/` 配下のファイルです。`skills/<name>/`、`agents/<name>.md`、`commands/<name>.md`、`rules/<name>.md`、フックの場合は `hooks/<name>.py` または `hooks/messages/<name>.md` です。
 
-- `version` — マニフェストの SemVer 文字列。
-- `cohorts[]` — コホートごとに 1 つのエントリ。各エントリは `id`（閉じた集合
-  `core | developer | security | research | ai-engineering | full` のいずれか）、`name`、
-  `description`、`members`（メンバー識別子をカタログタイプ別にまとめたオブジェクト:
-  `skills` / `agents` / `commands` / `rules` / `hooks`）を持ちます。
-- `per_harness_targets` — 解決の契約（後述）。
+## メンバーの配置先を調べる
 
-各メンバー識別子は安定したケバブケースの名前で、`src/apothem/` 配下の実在するアーティファクトに対応します
-（`skills/<name>/`、`agents/<name>.md`、`commands/<name>.md`、`rules/<name>.md`、またはフックのエントリ —
-実行可能な `hooks/<name>.py` か、ディスパッチャーを通じて配信される
-`hooks/messages/<name>.md` のアドバイザリーメッセージコンテキストのいずれか）。
+1. `cohort-manifest.yaml` を読み込み、`cohort.schema.json` で検証します。
+2. 目的のコホートの `members.<type>` にある名前を読みます。
+3. `lib/propagation-manifest.yaml` の `harnesses.<harness>.install` から、`source` が `<type>/` のエントリーを取ります。その `target` がフォルダーです。一致するものはすべて使ってください。`grok_build` にはエージェント用が 2 つあります。対象のハーネスは、`per_harness_targets.harnesses` に載っているものに限ります。
 
-## コホートの列挙
+スキルの場合、`opencode` では `${HARNESS_ROOT}/skills/`、`gemini_cli` では `${PROJECT_ROOT}/.gemini/skills/` になります。`${HARNESS_ROOT}` と `${PROJECT_ROOT}` は、インストール時にアダプターが埋めます。
 
-コンシューマーは `cohort-manifest.yaml` を読み込み、`cohort.schema.json` に対して検証してから、`cohorts[]` を反復処理します。
-各コホートについて `members.<type>` を読み取り、各カタログタイプのメンバー識別子を取得します。
+エントリーがない場合、Apothem はそのハーネスにそのフォルダーをコピーしません。推測しないでください。`claude_code` にはスキル、エージェント、コマンドのエントリーがありません。これらは Claude Code プラグインで届きます。`glm` にはエントリーが 1 つもありません。
 
-## ハーネスごとのネイティブターゲットの解決（再導出なし）
+## プラグインマニフェスト
 
-コホートマニフェストは、ハーネスのマッピングを再記述**しません**。
-代わりに、`per_harness_targets.source` が、唯一の信頼できる情報源である `lib/propagation-manifest.yaml` を指します。
-解決ルールは次のとおりです。
+`plugin.schema.json` は `name`、`version`、`description` を必須とします。`commands` と `agents` はファイルを、`skills` はフォルダーを列挙し、`hooks` は 1 つの `hooks.json` を指定します。
 
-> カタログタイプ `T`（`skills`、`agents`、`commands`、`rules`、`hooks` のいずれか）の
-> コホートメンバーと、ターゲットハーネス `H`（`per_harness_targets.harnesses` に列挙されたもののいずれか）について、
-> ネイティブプラグインターゲットは、`lib/propagation-manifest.yaml` の
-> `harnesses.H.install` 配下にあり、`source` が `T/` に一致するエントリの `target` フィールドです。
+任意の `displayName` は、`name` の代わりに表示されます。Apothem のプラグインはこれを設定しています。
 
-たとえば、`claude_code` 向けにインストールされる `core` コホートのスキルは、
-`source: "skills/"` を持つ `harnesses.claude_code.install` エントリを通じて
-`target: "${HARNESS_ROOT}/skills/"` に解決されます。
-同じスキルは、`opencode` では `${HARNESS_ROOT}/skills/` に、`gemini_cli` では `${PROJECT_ROOT}/.gemini/skills/` に解決されます。
-コンシューマーがハーネスターゲットを独自に作り出すことは決してありません — 参照して調べます。
+任意の `icon`（プラグイン内のパス）と、`https://` のリンクである `documentationUrl`、`supportUrl`、`privacyPolicyUrl`、`termsOfServiceUrl` は、プラグインディレクトリ向けのものです。Claude Code はプラグインの読み込み時にこれらを無視します。Apothem のプラグインは `icon`、`documentationUrl`、`supportUrl` を設定しています。claude.ai のマーケットプレイスはこの 2 つのリンクを認識せず、取り除いたうえで "1 with warnings" と表示します。これは想定どおりの動作で、プラグインは変更なしで読み込まれます。
 
-`${HARNESS_ROOT}` / `${PROJECT_ROOT}` プレースホルダーは、インストール時に各ハーネスアダプターによって解決されます。
-コホートのコンシューマーは、解決済みの `target` をそのまま扱います。
+## バンドルを 1 つにする理由
 
-## プラグインマニフェストの役割
-
-`plugin.schema.json` は `plugin.json` を記述します。これは、必須の `name`、SemVer の `version`、`description` を持つ、
-カタログメンバー（`skills` / `commands` / `agents` / `hooks` / `rules`）の自己記述的なバンドルです。
-任意のメタデータは、`displayName`（`name` の代わりに表示される名前）と、プラグインディレクトリへの掲載用フィールドである
-`documentationUrl`、`supportUrl`、`privacyPolicyUrl`、`termsOfServiceUrl`（それぞれ `https://` の URL）、
-さらにプラグイン内の `icon` パスを扱います。
-生成される Claude Code パッケージは、`displayName`、`documentationUrl`、`supportUrl` を設定します。
-Anthropic のディレクトリは掲載用フィールドを読み取り、Claude Code は読み込み時にそれらを無視します。
-claude.ai のマーケットプレイス同期は、この 2 つのリンクを認識されないキーとして報告して取り除くため、そこでのマーケットプレイスには「1 with warnings」と表示されます。
-この警告は想定どおりであり、プラグインは変わらずに読み込まれます。
-プラグインマニフェストは、ハーネスアダプターがそのネイティブプラグイン面にマテリアライズする単位です。
-コホートはプラグインがどのメンバーを携えるかを選択し、伝播マニフェストはそれらのメンバーがハーネスごとにどこへ配置されるかを解決します。
-
-## パッケージングの決定 — 1 つの包括バンドル、論理的なコホート
-
-コホートは**論理的な選択レイヤー**（このマニフェスト）であり、それぞれ独立してインストールできる別々のバンドルの集合ではありません。
-Apothem は完全なカタログを携える **1 つの包括バンドル**を出荷します。
-コホートマニフェストはコンシューマーが一貫したサブセットを選べるようにし、伝播マニフェストは選択された各メンバーがハーネスごとにどこへ配置されるかを解決します。
-
-カタログをコホートごとの別々のバンドルに分割すること（たとえば `developer` / `security` / `research` のファミリーごとに 1 つのバンドル）は、
-主要な配布面が文書化している**メタプラグインのシンボリックリンクパターン**を使えば、**リポジトリレベルの重複なしに実現可能**です。
-1 つのマーケットプレイスカタログが複数のコホートプラグインを列挙し、各コホートプラグインのディレクトリは、
-コピーではなく、単一ソースの共有カタログを指す**シンボリックリンク**を保持します。
-コホートがインストールされると、ハーネスはマーケットプレイス内の各シンボリックリンクを逆参照し — ターゲットの内容をそのコホートの*キャッシュ*へコピーし —
-その結果、インストールされたコホートは自己完結する一方で、**リポジトリはシンボリックリンクで配線された 1 つの信頼できる情報源を保持します**
-（重複排除の規律が好むとおり、冗長性ではなく配線です）。
-コホートバンドルがカタログを「機械的に重複させる」という以前の解釈は、*インストール時のキャッシュ*の重複
-（ハーネスの通常のプラグインごとのコピー）と*リポジトリ*の重複を混同していました。シンボリックリンクパターンは後者を回避します。
-
-Apothem が現在 **1 つの包括バンドル**を出荷しているのは、それが最も単純な配布面だからであり、コホートが機械的に不可能だからではありません。
-コホートごとの形式を採用することは、重複排除の違反ではなく、本当の意味での **UX と保守のトレードオフ**です。
-利点は「このファミリーだけをインストールする」という、よりきめ細かい体験です。
-コストは、N 個のコホートシンボリックリンクディレクトリとそのマーケットプレイスエントリの保守、より大きなコンフォーミティ / テスト / ゴールデンの面、
-そしてコホートごとのインストール時のキャッシュコピーです。
-上記の論理的なコホートレイヤーは、単一のバンドルから「必要なものだけをインストールする」という*選択*の成果をすでに提供しています。
-コホートごとの*パッケージング*は、よりきめ細かいインストール UX が求められるときにはいつでも次のステップになります。
+バンドルが 1 つであれば、インストールも保守も最も簡単です。リポジトリ内でファイルをコピーせずに、コホートごとのプラグインを作ることもできます。各プラグインのフォルダーに共有ファイルへのシンボリックリンクを置けば、Claude Code がインストール時にリンク先をコピーします。その代わり、コホートごとにリンク一式、マーケットプレイスのエントリー、テストが必要になります。

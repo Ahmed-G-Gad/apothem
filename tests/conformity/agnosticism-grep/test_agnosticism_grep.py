@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the agnosticism-grep validator.
 
 The validator walks the four shipped-surface directories under a root and

@@ -1,70 +1,70 @@
 ---
 title: "/plan-spec"
-description: "/plan-spec — Refina prosa livre ou notas brutas em uma especificação de grau spec, salva como _spec/spec.md e pronta para o comando /plan-generate."
+description: "Transforma notas ou requisitos preliminares em uma especificação que mantém suas palavras."
 machineTranslated: true
-sourceHash: "c6bb0de7af947e80"
+sourceHash: "690fd823708ed239"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Forja
-- **Posição no pipeline:** cabeça
+Entrevista você, compara duas ou três abordagens, testa a que você escolher e
+escreve uma especificação com suas próprias palavras. Para formular uma pergunta de
+pesquisa, use [`/research-spec`](/docs/pipeline/research-spec).
 
-Refina prosa livre ou notas brutas em uma especificação `_spec/spec.md` de grau spec pronta para `/plan-generate`.
+## Uso
 
-## Invocação canônica
-
-```bash
-/plan-spec
+```text
+/plan-spec path/to/notes [--suite-name NAME] [--refine-existing] [--standalone]
+           [--no-brief] [--no-draft-review] [--quick SLUG [--tag TAG]]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/notes` | Obrigatório, exceto com `--quick`. Um arquivo, uma pasta ou texto colado. Você também pode colocar arquivos de qualquer tipo em `_inputs/` da suíte. |
+| `--suite-name NAME` | O nome da suíte, em palavras minúsculas unidas por hífens. É perguntado quando falta. |
+| `--refine-existing` | Melhora a especificação existente da suíte. Também pula o resumo inicial. |
+| `--no-brief` | Pula a entrevista e a comparação de abordagens, quando a abordagem já está decidida. |
+| `--no-draft-review` | Aceita o rascunho sem esperar sua aprovação. |
+| `--standalone` | Registra que nenhum plano virá em seguida. |
+| `--quick SLUG` | Escreve um [plano rápido](#plano-rápido) em vez disso. Não pode ser usado com `--refine-existing`. |
+| `--tag TAG` | Marca um plano rápido com uma etiqueta. Repita para mais etiquetas. |
 
-```bash
-/plan-spec [path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]
-```
+## O que esperar
 
-## Entradas
+1. **Resumo inicial.** Você responde a algumas perguntas e escolhe uma abordagem; o
+   teste mais barato capaz de mostrar que ela está errada roda primeiro. Para
+   trabalho com interface, você escolhe entre mockups (`ui.mockup_variants` define
+   quantos). Com `orchestration.interactive_planning` desativado, não há perguntas:
+   o resumo vem das suas notas, com cada suposição marcada. Um `concept-brief.md`
+   que você já tenha colocado em `_inputs/` é usado como está.
+2. **Especificação.** Ela mantém suas expressões e transforma cada requisito em algo
+   que pode ser verificado. Ele pergunta sobre contradições em vez de escolher, e
+   sobre um requisito que não esteja claro, seja impossível dentro dos seus limites
+   ou não seja necessário. O que as suas notas ou o seu projeto já resolvem, ele
+   decide, e lista cada escolha com o motivo. Só há uma pergunta final quando algo
+   ainda está em aberto.
+3. **Revisão do rascunho.** Você lê o rascunho e o aprova ou lista mudanças. Nada
+   vira a especificação antes da sua aprovação.
 
-Prosa livre, notas brutas ou requisitos ad-hoc (fornecidos pelo operador em linha ou como um caminho).
+## Plano rápido
 
-## Saídas
+`/plan-spec --quick my-feature` pula tudo isso e escreve um único arquivo curto,
+`.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. Ele adiciona as
+[linhas do `.gitignore`](/docs/reference/plans-discipline) quando faltam.
 
-`_spec/spec.md` (a especificação promovida) + `_inputs/handoff-manifest.yml`. `--quick` grava, em vez disso, um único arquivo de plano leve e local do projeto em `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`.
+- Fora de um repositório git, ele pergunta qual pasta usar.
+- Ele recusa a pasta de configuração de uma ferramenta ou outro local global.
+- Ele nunca sobrescreve: quando a pasta existe, pede outro nome.
+- Para expandir um plano rápido em uma suíte completa, execute `/plan-spec` na pasta
+  dele.
 
-## Downstream
+## O que ele grava
 
-/plan-generate (consumidor a jusante)
+| Arquivo | Contém |
+| --- | --- |
+| `_spec/spec.md` | A especificação e uma lista dos outros arquivos |
+| `_spec/mission.md` | Seu pedido, palavra por palavra |
+| Cinco logs em `_spec/` | Como suas palavras foram mantidas e cada pergunta feita a você ou decidida em seu lugar |
+| `_spec/mockups/` | Os mockups que você escolheu, se houver |
+| `_inputs/concept-brief.md` | As abordagens e sua escolha |
+| `_inputs/discipline-profile.md` | A área, as ferramentas, as verificações e o revisor que as etapas seguintes usam |
 
-## Fases do fluxo de trabalho
-
-A Forja executa seis fases de transformação (a especificação é promovida de `_inputs/forge.md` para `_spec/spec.md` em G4):
-
-1. **Descoberta e Extração** — Lê a prosa / notas e extrai cada requisito, decisão e restrição.
-2. **Consideração Meticulosa** — Raciocina sobre cada superfície; traz à tona cada contradição pelo canal de consulta estruturada.
-3. **Mapeamento de Potência** — Mapeia cada requisito à sua alavancagem a jusante.
-4. **Verificação de Preservação** — Executa o portão de pré-emissão de quinze barras (G4) contra a especificação candidata antes da promoção.
-5. **Aplicação de Expertise** — Aplica a expertise de domínio; registra achados de lacuna de expertise.
-6. **Varredura de Resolução de Perguntas** — Resolve cada consulta em aberto nos portões G0–G5, depois emite `_spec/spec.md` mais o Manifesto de Transferência.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Entrada de prosa ausente | Nenhuma prosa / notas fornecida | Forneça a prosa livre em linha ou como um caminho |
-| Contradição não resolvida | A prosa carrega requisitos conflitantes | Pare em G3 (Pré-emenda); resolva por consulta estruturada, nunca silenciosamente |
-| A especificação falha no portão | Uma barra de pré-emissão falha em G4 | Corrija a barra em falha antes da promoção a partir de `_inputs/forge.md` |
-
-## Exemplos
-
-```bash
-# Forjar notas brutas em uma especificação de grau spec
-/plan-spec ~/notes/feature.md --suite-name my-feature
-
-# Arquivo de plano leve e local do projeto (ignora a elicitação da Forja)
-/plan-spec --quick my-feature
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Referência de comandos](/docs/reference/commands)
+Próximos passos: [`/plan-generate`](/docs/pipeline/plan-generate).

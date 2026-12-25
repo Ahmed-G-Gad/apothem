@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The npm shim runs in CI on every Node major in the declared range.
 
 These assertions read the in-tree workflow, not live GitHub. The shim
@@ -41,7 +39,7 @@ def test_matrix_covers_the_declared_node_floor_and_later_lts_majors() -> None:
     engines = json.loads((_REPO_ROOT / "package.json").read_text(encoding="utf-8"))
     floor = int(re.sub(r"[^0-9]", "", engines["engines"]["node"]))
     nodes = {str(v) for v in _job()["strategy"]["matrix"]["node"]}
-    assert {str(floor), "20", "22", "24"} <= nodes
+    assert {str(floor), "20", "22", "24", "26"} <= nodes
 
 
 def test_shim_job_runs_on_the_python_floor() -> None:

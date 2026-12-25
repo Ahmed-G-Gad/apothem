@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when a top-level ``docs/`` directory exists at the repository root.
 
 Why this validator exists. The documentation source of truth is the
@@ -72,6 +70,9 @@ def check(root: Path) -> RootGrepResult:
     The report carries the canonical ``{grep, root, passed, advisory,
     findings}`` payload with ``advisory=False`` — this is a hard structural
     invariant, not an advisory sweep.
+
+    Returns:
+        The report; ``inspected`` is always 1, the one location looked at.
     """
     candidate = root / _FORBIDDEN_DIR
     findings: list[Finding] = []

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator emits COPILOT_SECTION_ABSENT when a canonical section is missing."""
 
 from __future__ import annotations
@@ -19,7 +17,7 @@ def test_missing_section_fails(
     sections = (
         "Project Context",
         "Coding Conventions",
-        "File Headers",
+        "Licensing",
         # "Plans Discipline" intentionally omitted.
         "Structured Inquiry Behavior",
         "Forbidden Patterns",

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Auto-detect text files and normalize line endings to LF on commit.
 # Keep eol=lf covering every .gitattributes file: the installers compare
 # them byte for byte with git's copy, and a CRLF checkout (core.autocrlf)
@@ -44,29 +42,11 @@
 *.gz    binary
 *.whl   binary
 
-# Export-ignore — developer-only / ephemeral trees omitted from source archives.
-# scripts/build_release_tarball.py honors these lines too, so the signed
-# release archives leave the same paths out. A leading "/" ties a line to the
-# top of the repository; without it, a folder of that name at any depth (a
-# skill's own tests/, say) would be left out as well. A line ending in "/"
-# drops the whole folder, and no later line can keep a file inside it;
-# ".github/**" drops the files one by one, so the line below can keep one.
-/.plans/   export-ignore
-/.apothem/ export-ignore
-/tests/    export-ignore
-.github/** export-ignore
-# gitattributes_presence_grep looks for lines that start with ".plans" and
-# "tests", without a leading "/". These two match only the same top-level
-# folders, since a "/" inside a pattern ties it to the top of the repository.
-.plans/** export-ignore
-tests/**  export-ignore
-# The CI tool lockfiles stay out of source archives, as they did under .github/.
-/tools/ export-ignore
-# Scorecard runs in git mode (.github/workflows/scorecard.yml) and reads
-# .github/ from a clone. A scan in the action's default archive mode reads a
-# GitHub archive of the default branch and finds the dependency-update tool by
-# its config file, so this one file stays in source archives.
-.github/dependabot.yml -export-ignore
+# Claude's plugin directory cannot validate a repository whose .gitattributes
+# sets one of the attributes listed in REFUSED_ATTRIBUTES, in
+# src/apothem/conformity/gitattributes_presence_grep.py. The CRLF lines above
+# are not on that list. They stay on purpose: Windows runs these scripts. What
+# the release archives leave out is set in scripts/build_release_tarball.py.
 
 # The v1.5.0 release files are signed: keep them byte for byte.
 tests/fixtures/release-v1.5.0/** -text

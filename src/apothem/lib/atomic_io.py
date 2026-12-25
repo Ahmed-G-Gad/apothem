@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared atomic-write, durable-append, and advisory-lock filesystem utilities.
 
 One implementation of each file-mutation primitive every state store and the
@@ -138,6 +136,15 @@ def append_line_durably(path: Path, line: str) -> None:
     the bytes written are the record's own and the count is exact. While a
     pytest test runs, a *path* in a protected folder of the account's real home
     is refused first (see :mod:`apothem.lib.home_write_guard`).
+
+    Args:
+        path: The file to append to. It and its folder are created when missing, the
+            file readable by its owner only.
+        line: The record's text; a missing final newline is added.
+
+    Raises:
+        OSError: The write or the fsync failed, or a torn tail could not be settled. The
+            file then ends where it did before the call.
     """
     home_write_guard.refuse_real_home_write(path, operation="append to")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -289,6 +296,17 @@ def advisory_lock(
     writers. While a pytest test runs, a lock file in a protected folder of the
     account's real home is refused before it is created (see
     :mod:`apothem.lib.home_write_guard`).
+
+    Args:
+        path: The lock file, created when missing. It stays on disk after release.
+        timeout: Seconds to keep trying before giving up; at 0 the lock is tried once.
+        poll_interval: Seconds to wait between tries.
+
+    Yields:
+        Nothing; the lock is held while the block runs.
+
+    Raises:
+        TimeoutError: Another holder kept the lock for all of *timeout*.
     """
     home_write_guard.refuse_real_home_write(path, operation="create the lock file")
     path.parent.mkdir(parents=True, exist_ok=True)

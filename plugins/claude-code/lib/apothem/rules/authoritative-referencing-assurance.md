@@ -1,17 +1,15 @@
 ---
 name: "authoritative-referencing-assurance"
-description: "Assurance companion to authoritative-referencing for research claims that need more than a source — a proof lists its assumptions and names its weakest step, a reported number is bound to the run that made it, a novelty claim names its closest prior work, tool and model use is stated, and a pass/fail gate is fixed before results are seen. Path-filtered to research artifacts."
+description: "Assurance companion to authoritative-referencing for research claims that need more than a source — a proof lists its assumptions and names its weakest step, a reported number is bound to the run that made it, a novelty claim names its closest prior work, tool and model use is stated, the venue is checked for fit, and a pass/fail gate is fixed before results are seen. Path-filtered to research artifacts."
 pathFilter: "**/research/**, **/manuscript/**, **/paper/**, **/*.bib, **/*.tex, **/literature/**"
 alwaysApply: false
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Rule: Authoritative Referencing — Assurance Beyond Sourcing (Companion Sub-Rule)
 
 ## Purpose
 
-A citation shows where a claim came from. It does not show that a proof holds, that a number can be rebuilt, that a result is new, which tools wrote the text, or that a pass/fail test was set before the results were known. The parent rule `rules/authoritative-referencing.md` binds the source; the sibling `rules/authoritative-referencing-provenance.md` binds how far the source was examined and the labels a claim carries. This companion binds six further checks a research claim passes before it is stated as settled. Path-filtered: it loads when a research artifact is edited.
+A citation shows where a claim came from. It does not show that a proof holds, that a number can be rebuilt, that a result is new, which tools wrote the text, whether the venue fits, or that a pass/fail test was set before the results were known. The parent rule `rules/authoritative-referencing.md` binds the source; the sibling `rules/authoritative-referencing-provenance.md` binds how far the source was examined and the labels a claim carries. This companion binds six further checks a research claim passes before it is stated as settled. Path-filtered: it loads when a research artifact is edited.
 
 ## Obligations
 
@@ -38,20 +36,22 @@ Provenance §1 lists the status labels; this section fixes what each requires.
 - When code, data, seed, or settings change, the number is stale until the run is repeated, and the new value replaces the old one everywhere it appears.
 - For a stochastic result, report the number of repeats and the spread. A best single run is labelled as best and is not the main result.
 - Repeat the run once from a clean state before reporting. Report the number only if the repeat agrees within a stated tolerance; otherwise give both values and mark the result `not reproduced`. Copying text from output is covered in provenance §5.
+- For a statistical result, follow the reporting guideline for the study type and the venue's own statistics instructions, looked up live and cited with the date read. Where neither exists, report the estimate with its uncertainty interval, the sample size and unit of analysis, the test or model with the assumptions checked, exact p values where p values are used, how multiple comparisons and missing data were handled, and which analyses were planned. A p value alone is not a result.
 
 ### 4. A novelty claim names its closest neighbour
 
-- Before "first", "novel", "new", "no prior work" or "to our knowledge" is written, the search record of provenance §2 exists and the wording follows provenance §3. The sentence also names the one to three closest prior works found and says in one line what differs: the assumption, method, scope, or result. A search that surfaced nothing adjacent is a search to widen, not a claim to make.
+- Before "first", "novel", "new", "no prior work" or "to our knowledge" is written, the search record of provenance §2 exists and the wording follows provenance §3. The sentence also names the closest prior works found and says for each, in one line, what differs: the assumption, method, scope, or result. A search that surfaced nothing adjacent is a search to widen, not a claim to make.
 - List each distinct contribution once. Two statements that follow from one argument or one experiment are a single contribution unless each is stated and checked on its own.
 - Do not name a result, method or constant of your own after a person, the author included; use a descriptive name. Names the literature already uses for others' work stay as the source uses them.
 - When a priority claim is withdrawn or a prior work turns up, remove or rewrite the claim on every surface that carries it: abstract, introduction, contribution list, conclusion, cover letter, slides, release text. Search the artifact for its key words to find survivors, and note the removal in the change record.
 
-### 5. Tool and model use is stated
+### 5. Tool and model use is stated, and the venue fits
 
-- A research output that leaves the operator (manuscript, report, dataset description, poster, release note) carries a statement of the automated tools and models used: name and version or date, the task each did (searching, summarising, drafting, code, analysis, proof checking, editing), the parts of the output it touched, and what a person checked afterwards.
+- Before a venue (journal, conference, publisher, funder, repository) is recommended or drafted for, read its current scope, accepted types, length and format rules, data, code, ethics and tool-use policies, fees and review model on its official pages; cite each page with the date read; and compare the work with recent items the venue published. Give the user the match and the mismatches; the user chooses the venue. A venue whose publisher, editors, fees or review process cannot be verified is reported as unverified, not recommended.
+- A research output that leaves the user (manuscript, report, dataset description, poster, release note) carries a statement of the automated tools and models used: name and version or date, the task each did (searching, summarising, drafting, code, analysis, proof checking, editing), the parts of the output it touched, and what a person checked afterwards.
 - Draft it from the session record and project files, not memory. A use that happened is stated, and "none were used" is written only when true.
-- Place it where the venue asks. When the venue's policy is unknown, record the open question in the working notes and ask the operator rather than guess a form.
-- Where a funder's or venue's policy restricts automated-tool use rather than only requiring disclosure, the restriction governs before any text is drafted: stop and return the decision to the operator.
+- Place it where the venue asks. When the venue's policy is unknown, record the open question in the working notes and ask the user rather than guess a form.
+- Where a funder's or venue's policy restricts automated-tool use rather than only requiring disclosure, the restriction governs before any text is drafted: stop and return the decision to the user.
 - A tool or model is not listed as an author, co-author or reviewer; responsibility for the content stays with the named people.
 - A claim's status does not exceed what a person or checker verified. A proof step or computation a model suggested stays `conjectured` until obligations 1 to 3 are met for it.
 
@@ -71,7 +71,7 @@ Path-filtered: the globs in this rule's `pathFilter` field load it when a resear
 
 A proof with no stated assumptions, or a sketch called a proof. A theorem resting on a floating-point run. A formal file that admits a step, labelled `computer-checked`. A figure with no unit, or with more digits than the repeats support. A number whose code or data changed after it was recorded. The best seed shown as the result. "First" with no closest prior work named. One result listed as three contributions. A withdrawn priority claim still in the abstract or cover letter. A model-assisted output that says nothing about it. Text drafted by a tool under a policy that restricts the use. A threshold chosen after the results were opened and presented as planned.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Every proof, reported number, novelty sentence, tool-and-model use statement, and gate outcome emitted on a research artifact under the path-filter; the assumption list, run binding, closest-neighbour sentence, use statement (or the stop that a restricting policy requires), and frozen gate each carries before it is stated as settled.
 - **Satisfies →** `rules/authoritative-referencing.md` — the assurance half of the referencing discipline: the parent binds which source supports a claim and the provenance companion binds how far it was examined, while this companion binds whether the claim itself was checked, reproduced, placed against prior work, disclosed, and tested against a gate set in advance.

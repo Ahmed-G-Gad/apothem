@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Read hook files and spell paths for ``doctor``'s hook probe.
 
 The helpers here look at text and parsed JSON only, apart from :func:`walk`
@@ -445,7 +443,7 @@ def project_handlers(document: object) -> Iterator[dict[str, object]]:
     """Yield the hook handlers of a project hook file, where the tools read them.
 
     An event map, ``hooks.<event>[]``, holds handlers directly (GitHub Copilot,
-    Cursor) or in matcher groups, ``hooks.<event>[].hooks[]`` (CodeBuddy and the
+    Grok Build) or in matcher groups, ``hooks.<event>[].hooks[]`` (CodeBuddy and the
     Devin Local config). A list, ``hooks[]`` (Kiro), holds each command under the
     hook's ``action``. Nothing nested anywhere else is read, so a value an
     operator or a tool keeps beside a handler never counts as one.

@@ -1,0 +1,181 @@
+---
+title: "Directory readiness"
+description: "What each plugin directory or extension gallery needs before Apothem can be listed there, what is ready now, and what still waits on a decision."
+---
+
+You do not need any directory to install Apothem; [Installation](/docs/install)
+has the commands that work today. Being listed in a tool's public directory is a
+separate step, with its own checks, and some need details only the publisher can
+supply.
+
+The requirements below were read on the linked pages between 2026-12-19 and
+2026-12-25. Every listing shows the version in `pyproject.toml`, and a test keeps
+each manifest in step with it.
+
+## Anthropic's plugin directory
+
+Claude Code, Claude app and Cowork users find plugins here
+([publish a plugin](https://code.claude.com/docs/en/plugins/publish)).
+
+| Needs | State |
+|---|---|
+| A plugin folder that passes `claude plugin validate --profile directory --strict` | Ready. Every pull request that changes the plugin runs this check. |
+| The hosts the plugin reaches, under `network.hosts` in `plugin.json` (optional) | Not declared. The plugin's hooks reach no host, and its skills have no fixed list: they read the pages and sources a task needs. The field is for information and blocks nothing. |
+| An icon inside the plugin, named by `icon` in `plugin.json` | Ready. The plugin ships `icon.png`, the 1024 px Apothem logo. |
+| `displayName`, `version`, `description`, `author`, `homepage`, `repository` | Ready. Claude Code shows the plugin as "Apothem" with the release version. |
+| `documentationUrl` and `supportUrl` | Ready. They point at this site and the issue tracker. An older Claude Code notes that it ignores them; the plugin still loads. |
+| `privacyPolicyUrl` and `termsOfServiceUrl` | Waiting. Both need published pages, and only the publisher can write them. |
+| The name shown as the publisher | Ready. The listing shows `author.name`, which is Ahmed G. Gad in every manifest. |
+| A repository with fewer than 10,000 files and folders, under 50 MiB as an archive and 256 MiB unpacked ([checklist](https://claude.com/docs/plugins/pre-submission-checklist)) | Ready. A test measures all three. It fails at 9,500 files and folders, so there is room left to act. |
+| No `export-ignore` or `export-subst` in any `.gitattributes` file, and no `filter` or other attribute that rewrites file contents at the root, above the plugin folder or inside it | Partly ready. The named attributes, `ident` and `working-tree-encoding` are absent, and a test checks that. Open: the root file gives Windows scripts CRLF line endings (`eol=crlf`), and the checklist does not say whether that counts. The **Validate** button in the developer portal will show it. |
+| A public GitHub repository holding the plugin, and a paid Claude plan to submit from | Ready to submit once the privacy and terms pages exist. |
+
+{/* TODO(clarify): the URLs of the privacy policy and terms of service pages. They are the maintainer's decision; nothing here may invent them. */}
+
+The two repository rows stop validation before it reports anything else: the form
+shows one error and no findings. `scripts/build_release_tarball.py` decides what the
+release archives leave out, so no `.gitattributes` line has to. GitHub's own "Source
+code" archives hold every tracked file.
+
+### Why the plugin ships its source
+
+Claude Code installs a plugin as plain files, and the directory's review reads
+them, so a listed plugin's files are always visible. The plugin carries Apothem's
+own code in `lib/apothem/` because its hooks run it. Without that code it would
+still have the commands, skills, helpers and output styles, but no hooks. That
+smaller copy already exists: `apothem install` for Claude Code registers it, and
+sets up the hooks itself. Which of the two to submit is the publisher's choice.
+
+{/* TODO(clarify): submit the full plugin (hooks included, engine shipped) or the catalog-only copy (no hooks, no engine). */}
+
+## OpenAI's plugin directory
+
+The plugin in `plugins/apothem/` is a skill and its logo
+([submit plugins](https://developers.openai.com/codex/submit-plugins)).
+
+| Needs | State |
+|---|---|
+| A plugin `.zip` uploaded through the submission portal, five positive and three negative test cases, and release notes | Waiting on the publisher, who submits. |
+| Logo and display name | Ready. The plugin card shows "Apothem" with the 512 px logo and the release version. |
+| Website, support, privacy and terms URLs | Optional for a skills-only plugin. The website URL is set; the others wait on the same pages as above. |
+| No lifecycle hooks in the plugin | Ready. The plugin carries none; hooks reach the tool through `apothem install`. |
+
+## Google's extension gallery
+
+The gallery at [geminicli.com/extensions](https://geminicli.com/extensions/)
+lists public repositories with an extension manifest at the root, found by a
+daily crawl ([release extensions](https://geminicli.com/docs/extensions/releasing/)).
+
+| Needs | State |
+|---|---|
+| The extension manifest at the repository root, with `name`, `version` and `description` | Ready. The description is the text the gallery shows. |
+| The repository tagged with the gallery's topic in its About section | Waiting on the publisher, who sets repository topics. |
+| An icon | Not offered. The manifest has no icon field. |
+
+## Qwen Code extensions
+
+Qwen Code installs an extension from a repository or a folder. Its extension pages
+describe no public gallery to submit to.
+
+| Needs | State |
+|---|---|
+| `qwen-extension.json` with `name`, `version`, the context file and the commands folder | Ready. |
+| An icon | Not offered. The manifest has no icon field. |
+
+## Antigravity Marketplace
+
+Listing goes through an intake form for partners
+([build plugins](https://antigravity.google/docs/build-plugins)). The plugin is the
+folder `apothem install --harness antigravity` writes.
+
+| Needs | State |
+|---|---|
+| `name`, `displayName`, `description`, `author` in `plugin.json` | Ready. |
+| `homepage`, `license`, `keywords` (recommended) | Ready. |
+| `version` | Ready. |
+| `suggestedPrompts`, up to three starter prompts (recommended; the publishing steps also ask for it) | Ready: one each for planning, review and research. |
+| A square `logo` inside the plugin and a `README.md` | Ready. The logo is an SVG with a 10% clear margin. |
+| `agy plugin validate` with no errors | Not run on this manifest. With the Antigravity CLI installed, install Apothem, then run `agy plugin validate --strict` on the plugin folder that the [Antigravity](/docs/harnesses/antigravity) page names. |
+| The intake form | Waiting on the publisher, who submits. |
+
+## Kiro registry
+
+The [registry](https://kiro.dev/registry/submit/) takes a power or an MCP server from a
+public GitHub repository.
+
+| Needs | State |
+|---|---|
+| A power with its `plugin.json` | Not offered. Apothem ships no power; its Kiro files come from `apothem install`. |
+| A form with a name, an email and the publisher terms | The publisher's to fill in, once there is a power. |
+
+## Hermes plugin catalog
+
+A plugin is listed by a pull request with one catalog file
+([submission rules](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission)).
+
+| Needs | State |
+|---|---|
+| A `plugin.yaml` and an entry point at a pinned commit, passing `hermes plugins validate` | Not offered. Apothem ships no Hermes plugin; its skills and files come from `apothem install`. |
+
+## ClawHub
+
+OpenClaw's registry takes skills, and plugins in several formats
+([publishing](https://docs.openclaw.ai/clawhub/publishing)).
+
+| Needs | State |
+|---|---|
+| A supported manifest: `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.claude-plugin/plugin.json`, or a root `plugin.json` with one of the `$schema` addresses that page lists | Ready. The skill bundle in `plugins/apothem/` has `.codex-plugin/plugin.json`. |
+| `clawhub package validate` and a `--dry-run` publish | Not run. Neither uploads anything. From the repository root, with the [ClawHub CLI](https://docs.openclaw.ai/clawhub/cli) installed: `clawhub package validate plugins/apothem`, then `clawhub package publish plugins/apothem --family bundle-plugin --dry-run`. |
+| An account signed in with `clawhub login` | Waiting on the publisher, who submits. |
+
+## Grok Build Marketplace
+
+A plugin is submitted as a public repository and reviewed by hand
+([plugins reference](https://docs.grok.com/build/agents-window/reference/plugins)).
+
+| Needs | State |
+|---|---|
+| A root `plugin.json`, or `.cursor-plugin/plugin.json`; for a repository with several plugins, `.cursor-plugin/marketplace.json` | Ready. The marketplace file at the root points at `plugins/apothem/`, which has its own `.cursor-plugin/plugin.json`. |
+| A unique name, a description and a `README.md` | Ready. |
+| A logo inside the plugin, by relative path | Ready. |
+| Tested in Grok Build itself | Not run. |
+| The repository's address, sent on the publish page | Waiting on the publisher, who submits. |
+
+## GitHub Copilot's awesome-copilot marketplace
+
+This marketplace is built in to Copilot CLI. An outside plugin is proposed with an issue form
+([contributing](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md)).
+
+| Needs | State |
+|---|---|
+| A `plugin.json` at the plugin's root, in a public repository; a path inside it is allowed | Ready. `plugins/apothem/` has one. |
+| A release tag with its full commit id, a version, a license and keywords | Ready from a published release. |
+| Installs through Copilot CLI with at least one component | The plugin has one skill, at the path the check reads. The install itself was not run. To try it, set `COPILOT_HOME` to an empty folder, then run `copilot plugin install ./plugins/apothem` and `copilot plugin list` ([plugin commands](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)). |
+| The issue form | Waiting on the publisher, who submits. |
+
+## Directories with no public way in
+
+- **CodeBuddy, Devin and Trae** have a marketplace, and the pages read name no way to submit
+  a plugin to it. On CodeBuddy and Devin a team can add its own marketplace.
+- **Kimi Code** takes plugin applications from inside the Kimi Work desktop app
+  ([publishing](https://www.kimi.com/en/help/plugins-and-skills/publish)). Apothem ships no Kimi plugin.
+- **Cline** documents submission for MCP servers only, and Apothem is not one.
+- **OpenCode** lists community projects on its
+  [ecosystem page](https://opencode.ai/docs/ecosystem/) by pull request. That waits on the publisher.
+- **Zed** has a registry for [extensions](https://zed.dev/docs/extensions/developing-extensions):
+  languages, debuggers, themes, snippets and MCP servers. Apothem is none of these.
+- **DeepSeek Harness and Muse Code**: Apothem ships no plugin for them, and the pages read
+  describe no public directory.
+
+## Visual Studio Marketplace
+
+The VS Code extension is published as `ahmed-g-gad.apothem-vscode`.
+
+| Needs | State |
+|---|---|
+| `publisher`, `displayName`, `version`, `icon`, `license`, `repository` in `package.json` | Ready. The listing shows "Apothem for VS Code" with its icon and the release version. |
+| The publisher name shown on the listing | Set to the publisher account `ahmed-g-gad`. Changing it means a new publisher account. |
+
+## npm
+
+`@ahmed-g-gad/apothem` is published. npm shows no icon.

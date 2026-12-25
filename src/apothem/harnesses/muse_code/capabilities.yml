@@ -1,0 +1,69 @@
+# Per rules/agent-capability-discipline.md §1 / §3 / §7. Muse Code (Meta,
+# executable `muse`) reads, in each folder from the workspace root up to the
+# nearest .git folder, the first file that exists of AGENTS.md, CLAUDE.md,
+# .agents/AGENTS.md and .claude/CLAUDE.md. Apothem writes its managed block into
+# <project>/.agents/AGENTS.md (the project AGENTS.md carries the Kimi Code
+# install's block) and warns when a project AGENTS.md or CLAUDE.md hides it.
+# Skills and command skills install at the shared user-level ~/.agents/skills/
+# and the rules and templates corpus at ~/.config/apothem/. MCP is the
+# operator-owned `mcp_servers` block of the user settings.json; Apothem names it
+# and authors no entries. No agents (unknown keys are documented as invalid
+# for JSON definitions and undocumented for Markdown files, and no tool names
+# are documented) and no hooks (no documented hook file schema). The vendor docs are pinned in STANDARD-CONVENTION-PIN.md
+# (snapshot-date 2026-12-21); the model is the user's choice, never
+# adapter-authored.
+
+mcp_servers:
+  - user-scope-~/.config/muse/settings.json#mcp_servers-operator-owned
+# Operator-owned MCP surface: the adapter recognizes it but authors no entries.
+mcp_servers_authored: false
+sub_agent_dispatch: false
+custom_command_support: "skills"
+recommended_postfix_rendering: "plain-text"
+long_context_compaction: "profile-managed"
+context_ignore_surface: "not-documented-in-current-pin"
+layered_context_surface: "<project>/.agents/AGENTS.md (read when the project folder has no AGENTS.md or CLAUDE.md) plus ~/.agents/skills (skills and command skills) and ~/.config/apothem/{rules,templates}"
+lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
+hook_learning_capture: "artifact-evolution-cycle"
+standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
+# web-fetch / browser-retrieval surface — the backing capability dimension for
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed: Muse Code ships a web fetch tool, on by
+# default (`tools.web_fetch.enabled`), and a web search tool whose
+# `tools.web_search.mode` is `client`, `hosted` or `off`. Evidence: vendor-doc-url
+# https://dev.meta.ai/docs/muse-code/configuration; snapshot-id living docs;
+# snapshot-date 2026-12-21 (canonical home: STANDARD-CONVENTION-PIN.md).
+web_fetch: "yes"
+tool_surface_restrictions:
+  - secrets-paths
+  - destructive-shell-ops
+  - network-write-unsigned
+system_prompt_template_path: "templates/AGENTS.md"
+agent_memory_surface: "<repo>/.agents/memory/ and two user-level scopes (MEMORY.md index, vendor-managed)"
+
+# Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so
+# the bytes are the same whichever adapter writes the folder: version, updated
+# and portability fold under the standard `metadata` map, and the other source
+# keys stay top-level. Muse Code's docs name a skill by its folder
+# (`<skill-id>/SKILL.md`) and name no SKILL.md frontmatter key. Reading
+# `description` is inferred from the skill list Muse Code matches tasks against;
+# how it treats every key is the open question recorded in
+# STANDARD-CONVENTION-PIN.md.
+conversion_losses:
+  commands:
+    name: "filename"
+    description: "native:description"
+    argument-hint: "ignored"
+    disable-model-invocation: "ignored"
+    allowed-tools: "ignored"
+    version: "native:metadata.version"
+    updated: "native:metadata.updated"
+    portability: "native:metadata.portability"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "via-mcp"
+  desktop: "via-mcp"

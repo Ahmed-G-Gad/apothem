@@ -1,14 +1,15 @@
 ---
 title: "自定义规则"
-description: "为你的项目编写一条自定义常驻规则。"
+description: "为你的项目编写一条始终生效的自定义规则。"
 machineTranslated: true
-sourceHash: "b10860a1d73b6100"
+sourceHash: "d203ad296a59deab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本示例添加一条项目特定的常驻规则，在所有文件中强制执行某一命名约定。
+添加一条你自己的规则，让 Claude Code 在每个会话中加载。这条规则要求使用 kebab-case 文件名。
 
-## 规则文件
+## 编写规则
+
+保存为 `~/.claude/rules/kebab-filenames.md`：
 
 ```markdown
 ---
@@ -30,11 +31,9 @@ no camelCase, no PascalCase).
 When in doubt, err on the side of more hyphens.
 ```
 
-将此文件保存到工具安装根目录内的 `rules/kebab-filenames.md`（Claude Code 适配器使用 `~/.claude/`；其他情况下请替换为该工具的原生路径）。
+## 检查结果
 
-## 验证规则格式正确
-
-针对刚写入的规则文件运行 frontmatter 校验器。在 Apothem 检出目录的根目录中使用第一条命令，其中 `PYTHONPATH=src` 使该包可被导入（`python -m` 会先从当前文件夹读取模块，因此请使用你信任的文件夹）。脚本安装之后请使用第二条命令：此时源码位于 `$HOME/.apothem/src` 之下，闸门以 `-E -s` 按其脚本路径运行，因此 `PYTHONPATH` 和你的用户 site-packages 都不会影响它：
+在 Apothem 检出目录的根目录使用第一条命令，或在脚本安装后使用第二条：
 
 ```bash
 # From an Apothem checkout
@@ -44,21 +43,18 @@ PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep ~/.cla
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep ~/.claude/rules/kebab-filenames.md
 ```
 
-格式正确的规则会报告干净的通过结果：
+frontmatter 有效的规则会打印 `"passed": true`。`python -m`
+优先从当前文件夹加载模块，因此只在你信任的文件夹中运行第一条命令。
 
-```json
-{
-  "orchestrator": "conformity-gate",
-  "passed": true,
-  "grep_count": 1
-}
-```
+[编写规则](/docs/usage/writing-rules)说明如何只针对某些文件加载规则。
 
-## 应用到其他工具
+## 在你的其他工具中使用
 
-Claude Code 直接从 `~/.claude/rules/` 读取该文件。`apothem update` 只复制 Apothem 自带的规则，因此不会把它复制到其他工具。要在所有工具中应用同一条规则，请把它的单行版本添加到 `~/.config/apothem/profile.yaml` 的 `rules:` 列表中。然后为每个已安装的工具各运行一次更新命令：
+`apothem update` 只复制随 Apothem 发布的规则，因此这个文件只对 Claude Code
+生效。要让每个工具都有这条规则，在 `~/.config/apothem/profile.yaml` 的 `rules:`
+中添加一行版本，然后更新你安装过的每个工具：
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
+apothem update --harness grok-build --project /path/to/project
 ```

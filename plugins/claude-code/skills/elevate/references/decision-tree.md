@@ -1,12 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-07-02 %%
-%% provenance: commands/elevate.md §Workflow %%
-%% cross-reference: commands/audit.md (detect front) + rules/agent-orchestration.md (orchestration) + rules/sota-elevation.md (elevation target) + commands/freshify.md (culmination) %%
+%% verified: 2026-12-23 %%
 flowchart TD
     Start[Target repository ingested] --> Base[Capture regression baseline · emit Derived Project Context + Constraints blocks]
     Base --> Enum[Enumerate every nuance into the prioritized stop inventory]
@@ -22,10 +18,10 @@ flowchart TD
     Fix --> More{More nuances this pass?}
     Conf --> More
     More -->|yes| Stop
-    More -->|no| Opp[Surface elevation opportunities · disclose · route for operator decision]
-    Opp --> Q3{Cross-coherent at SOTA · zero open critiques · within max-passes?}
-    Q3 -->|residual findings| Detect
-    Q3 -->|converged| Prop[Propagate every change across the reference graph · highlight emerging merits]
-    Prop --> Gate[Run fifteen-bar gate · verify cohorts via /test-suite · /eval · /release-readiness · emit elevation report]
+    More -->|no| Opp[Surface elevation opportunities · disclose · route for user decision]
+    Opp --> Q3{Converged, no new finding, or pass cap reached?}
+    Q3 -->|no| Detect
+    Q3 -->|yes · report any residual| Prop[Propagate every change across the reference graph · highlight emerging merits]
+    Prop --> Gate[Run fifteen-bar gate · verify cohorts via /test-suite · /eval · /release check · emit elevation report]
     Gate --> Hand[Hand off elevated tree to /freshify for trace-free culmination · close session formally]
 ```

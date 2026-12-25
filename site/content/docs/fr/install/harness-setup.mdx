@@ -1,52 +1,37 @@
 ---
-title: "Configuration de l'environnement"
-description: "Ajouter et configurer des adaptateurs d'environnement pour les plateformes."
+title: "Configurer un harnais"
+description: "Ajoutez et configurez des adaptateurs de harnais pour vos plateformes."
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Installer un adaptateur d'environnement
-
-```bash
-apothem install --harness <name>
-```
-
-Consultez la [liste des environnements pris en charge](/docs/harnesses) pour connaître les noms disponibles.
-Les adaptateurs à portée de projet nécessitent le chemin du projet :
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## Installer plusieurs environnements
-
-Utilisez le sélecteur couvrant tout le registre lorsque vous voulez chaque adaptateur pris en charge. Comme
-l'ensemble enregistré inclut des adaptateurs à portée de projet, indiquez la racine du projet.
+Installez un harnais par son nom, pris dans la [liste des harnais](/docs/harnesses). Certains
+harnais se configurent par projet et ont besoin de `--project` :
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Vérifier la configuration de l'environnement
+`apothem harnesses show <name>` affiche la portée d'un harnais (utilisateur ou projet),
+s'il est installé et le chemin qu'il écrit. Le guide
+[Ajouter un harnais](/docs/how-to/adding-a-harness) couvre les aperçus et les outils
+introuvables sur votre machine.
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-Pour vérifier d'un seul coup chaque adaptateur enregistré, exécutez `apothem doctor`. La commande affiche un tableau de l'état d'installation par environnement et ne se termine avec un code non nul que si un contrôle échoue, par exemple un environnement installé qui ne passe pas la vérification, une commande de hook qui ne peut pas démarrer, ou un profil présent qui ne passe pas la validation. Un environnement non installé est listé mais ne fait pas échouer `doctor`.
-
-## Afficher les environnements installés
+## Vérifier ce qui est installé
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-Passez `apothem harnesses show <name>` pour obtenir le détail par adaptateur (nom, état
-d'installation et chemin de sortie).
+- `harnesses list` montre chaque harnais et s'il est installé.
+- `verify` vérifie un harnais, ou `all`. Avec `all`, un harnais qui n'est pas
+  installé compte comme un échec, sauf si les `exclude_harnesses` du profil le
+  listent.
+- `doctor` vérifie ce qui est installé : le profil, chaque harnais et ses commandes de
+  hook. La commande ne se termine avec un code non nul que si l'un d'eux échoue, et ne vérifie
+  les harnais de portée projet qu'avec `--project`.

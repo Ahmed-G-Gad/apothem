@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Tests for the reference-token leak matcher.
 
@@ -61,7 +59,7 @@ def synthetic_denylist(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Point the matcher at a scratch denylist built from the invented tokens."""
     path = tmp_path / "_denylist" / "reference-token-denylist.txt"
     entries = "\n".join(rtg.digest_entry(token) for token in _TOKENS)
-    _write(path, f"# SPDX-License-Identifier: MIT\n{entries}\n")
+    _write(path, f"{entries}\n")
     monkeypatch.setattr(rtg, "_DENYLIST_PATH", path)
     return path
 

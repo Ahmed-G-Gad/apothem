@@ -1,12 +1,10 @@
-# SPDX-License-Identifier: MIT
-
 """Clean-machine install gate.
 
 Provisions an isolated, hermetic environment, runs the self-contained
 one-shot installer (``scripts/installer/install.sh``) against the local
 worktree as the explicit source (no clone, no network), and asserts a
-working apothem: the claude-code harness config materializes under an
-isolated ``HOME`` and adapter discovery resolves the full 17-harness cohort.
+working Apothem: the claude-code harness config materializes under an
+isolated ``HOME`` and adapter discovery resolves the full 20-harness cohort.
 
 The test is hermetic: it never writes outside ``tmp_path`` and never touches
 the operator's real ``~/.claude``. It is skipped gracefully when ``bash`` is
@@ -115,6 +113,9 @@ def _isolated_env(
     env["APOTHEM_HOME"] = str(apothem_home)
     env["APOTHEM_HARNESS"] = "claude-code"
     env["APOTHEM_PROFILE"] = str(profile)
+    # The test machine need not have Claude Code: install its configuration
+    # whatever the tool-presence probe finds, set here rather than inherited.
+    env["APOTHEM_INCLUDE_ABSENT"] = "1"
     # Let verify run as part of the gate (do not set APOTHEM_SKIP_VERIFY).
     return env
 
@@ -126,7 +127,7 @@ def test_clean_machine_install_materializes_and_discovers(tmp_path: Path) -> Non
     Arrange an isolated HOME + minimal profile, act by running the installer
     against the local worktree source, and assert: exit zero, the harness
     config exists under the isolated HOME, and adapter discovery against the
-    same source tree resolves the full 17-harness cohort.
+    same source tree resolves the full 20-harness cohort.
     """
     # Arrange.
     assert INSTALLER.is_file(), f"installer missing: {INSTALLER}"

@@ -1,0 +1,73 @@
+---
+title: "Muse Code"
+description: "Apothem 为 Muse Code 配置的内容：项目指令文件和共享技能，你的哪些文件会遮盖它，以及可能出现的问题。"
+machineTranslated: true
+sourceHash: "c82bfd6514823ca3"
+---
+
+Meta 的 Muse Code（`muse` 命令）会得到一个项目指令文件和 Apothem 的技能。它的适配器已正式可用（GA）。
+
+## 安装
+
+```bash
+apothem install --harness muse-code --project /path/to/project
+```
+
+然后在 Muse Code 中信任工作区。它只在受信任的工作区中加载项目指令。
+
+## 写入的内容
+
+| 路径 | 说明 |
+| --- | --- |
+| `<project>/.agents/AGENTS.md` | 一个 Apothem 区块。区块前后你自己的文字保持不变 |
+| `~/.agents/skills/` | Apothem 的技能和命令，[位于用户主目录](/docs/harnesses#skills-in-your-user-home)，附带它们引用的规则和模板。Muse Code 在每个项目中都加载它们 |
+
+以下内容保持原样：
+
+- **项目的 `AGENTS.md` 和 `CLAUDE.md`。** 其他工具共用它们，[Kimi Code](/docs/harnesses/kimi-code) 安装也会把自己的区块写入 `AGENTS.md`。
+- **你的 `settings.json`，** 包括其中的 MCP 服务器。
+- **子代理**（`.agents/agents/`、`~/.config/muse/agents/`）。Muse Code 的文档没有列出子代理
+  `tools` 列表可用的工具名，因此 Apothem 的子代理无法保留它们的工具限制。
+- **钩子**（`.muse/hooks.json`，或设置中的 `hooks`）。Muse Code 记载了钩子放在哪里，但没有记载其格式。
+
+**浏览器与桌面：** Muse Code 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
+
+## Muse Code 读取哪个指令文件
+
+Muse Code 从你的工作区开始向上逐级查找每个文件夹，直到最近的 `.git` 文件夹。在每个文件夹中，它只读取下列文件中第一个存在的，即使该文件为空（[Muse Code 配置](https://dev.meta.ai/docs/muse-code/configuration)）：
+
+```text
+AGENTS.md
+CLAUDE.md
+.agents/AGENTS.md
+.claude/CLAUDE.md
+```
+
+在以下每种情况下，安装和更新都会打印警告：
+
+- **项目中有 `AGENTS.md` 或 `CLAUDE.md`**（`muse init` 会创建 `AGENTS.md`）。Muse Code
+  读取该文件，而不是 Apothem 区块。要改变这一点，把它的文字移到 `.agents/AGENTS.md` 中区块之外的位置，然后删除该文件。其他读取该文件的工具将读不到这些文字。
+- **该 `AGENTS.md` 中有 Kimi Code 安装写入的区块。** Muse Code 改为读取那个区块。规则相同。它指向的是 Kimi Code 的技能文件夹，但 Muse Code 仍能在 `~/.agents/skills/` 中找到技能。
+- **项目中只有带你自己文字的 `.claude/CLAUDE.md`。** 新的 `.agents/AGENTS.md` 会遮盖它。把需要的内容复制到新文件中区块之外的位置。
+
+还有两点需要知道：
+
+- **Antigravity 也读取 `.agents/AGENTS.md`，** 因此它在此项目中也会得到该区块。安装时会告知这一点。
+- **为 Claude Code 做的 Apothem 安装也会影响 Muse Code。** Muse Code 从
+  `~/.claude/CLAUDE.md` 读取用户规则；如果你把规则放在它自身的配置文件夹中，则从那里读取。因此它同样会加载该文件中的区块（[哪些工具读取它](/docs/reference/harness-registry#shared-roots)）。
+
+## Muse Code 已占用的名称
+
+Muse Code 自带 `/plan` 技能和 `/goal` 命令。安装时省略 `goal`、`plan` 和 `research`，因为共用技能文件夹的工具在使用这些名称（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
+
+Muse Code 的文档按文件夹命名技能，没有列出任何 `SKILL.md` 头部键。Apothem 尚未确认它如何处理
+Apothem 技能携带的键。
+
+## 问题与解决办法
+
+| 现象 | 处理办法 |
+| --- | --- |
+| Muse Code 不遵循 Apothem 规则 | 查看项目中是否有 `AGENTS.md` 或 `CLAUDE.md`。[Muse Code 会优先读取它](#muse-code-读取哪个指令文件) |
+| Muse Code 不读取任何项目指令 | 在 Muse Code 中信任工作区 |
+
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

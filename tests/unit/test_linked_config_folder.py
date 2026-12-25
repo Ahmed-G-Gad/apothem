@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A ``~/.config`` that is a link, as dotfile managers make it.
 
 The write guard follows a link at ``~/.config`` for an install root below it,

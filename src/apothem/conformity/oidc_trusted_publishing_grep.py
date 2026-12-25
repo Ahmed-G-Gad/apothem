@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify release workflows use OIDC trusted publishing.
 
 Why this validator exists. The release-engineering contract binds every
@@ -135,9 +133,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root,
-        workflows-inspected, not-yet-materialised, passed, findings}``; each
-        finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, workflows-inspected,
+            not-yet-materialised, passed, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -261,7 +260,12 @@ def _unreadable(workflow: Path, exc: OSError) -> Finding:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk release workflows under root; aggregate trusted-publishing drift."""
+    """Walk release workflows under root; aggregate trusted-publishing drift.
+
+    Returns:
+        The report. With no PyPI or npm publishing workflow it passes with
+        ``not_yet_materialised`` set.
+    """
     workflows_dir = root / ".github" / "workflows"
     findings: list[Finding] = []
     inspected: list[str] = []

@@ -1,15 +1,12 @@
 ---
 title: "Kiro"
-description: "Adapter harness Apothem untuk Kiro (GA)."
+description: "Yang disiapkan Apothem untuk Kiro: berkas steering, berkas agen kustom, dua hook dan skill, mengapa Kiro memerlukan ruang kerja tepercaya, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "65a8b9fe5ef932ea"
+sourceHash: "c7ba603aca942ceb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** AWS
-- **Nama instalasi:** `kiro`
-- **Status:** GA
-- **Konfigurasi native:** `<project>/.kiro/steering/apothem-rules.md`
+Kiro dari AWS mendapat satu berkas steering, agen pembantu Apothem sebagai berkas agen kustom, dua hook, dan
+skill Apothem. Adapternya tersedia umum (GA).
 
 ## Instalasi
 
@@ -17,78 +14,48 @@ sourceHash: "65a8b9fe5ef932ea"
 apothem install --harness kiro --project /path/to/project
 ```
 
-Adapter menulis satu berkas steering Kiro berlingkup proyek dari permukaan
-aturan dan tata kelola Apothem bersama, helper Apothem sebagai berkas agen
-kustom Kiro di dalam proyek (lihat [Berkas agen kustom](#berkas-agen-kustom)),
-dan dua hook (lihat [Hook](#hook)).
+**Lalu percayai ruang kerjanya.** Sebelum Anda melakukannya, Kiro tidak memuat berkas steering,
+berkas agen kustom, atau hook milik proyek. Kiro CLI 2.33 dan yang lebih baru bertanya "Trust this workspace?"
+saat pertama kali Anda memulai sesi V3 interaktif di sebuah folder. V3 adalah bawaan sejak
+Kiro CLI 3.0. Pada versi yang lebih lama, mulai dengan `kiro-cli --v3`.
 
-Adapter juga menulis skill Apothem, beserta aturan dan templat yang dikutipnya,
-ke direktori home pengguna Anda, sebelum menyentuh proyek (lihat
-[Berkas di luar proyek](#berkas-di-luar-proyek)).
+## Yang ditulis
 
-**Berkas yang ditulis:**
-
-- `<project>/.kiro/steering/apothem-rules.md`, berkas steering.
-- `<project>/.kiro/agents/<name>.md` untuk setiap helper Apothem, di dalam proyek.
-- `<project>/.kiro/hooks/apothem.json`, berkas hook, di dalam proyek. Berkas hook milik Anda di folder itu tidak disentuh.
-- `<project>/.apothem/support/kiro/hooks/`, skrip hook, di dalam proyek.
-- `~/.kiro/skills/<name>/SKILL.md` untuk setiap skill dan command Apothem, di direktori home pengguna Anda.
-- `~/.config/apothem/rules/` dan `~/.config/apothem/templates/`, di direktori home pengguna Anda.
-
-## Berkas di luar proyek
-
-Instalasi juga menulis skill Apothem ke direktori home pengguna Anda, sebelum
-mengubah apa pun di dalam proyek:
-
-| Folder | Apa yang ditulis Apothem di sana |
+| Path | Isinya |
 | --- | --- |
-| `~/.kiro/skills/` | Satu folder berisi `SKILL.md` untuk setiap skill Apothem, dan satu untuk setiap command Apothem (sebuah command menjadi skill dengan nama yang sama). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Aturan dan templat yang dirujuk oleh skill dan berkas steering. |
+| `<project>/.kiro/steering/apothem-rules.md` | Aturan, selalu aktif (`inclusion: always`). Teks yang Anda tambahkan di bawah blok Apothem tetap ada |
+| `<project>/.kiro/agents/<name>.md` | Satu [berkas agen kustom](#berkas-agen-kustom) untuk tiap agen pembantu Apothem |
+| `<project>/.kiro/hooks/apothem.json` | [Dua hook](#hook) |
+| `<project>/.apothem/support/kiro/hooks/` | Skrip yang dijalankan hook |
+| `~/.kiro/skills/` | Skill dan perintah Apothem, [di direktori home Anda](/docs/harnesses#skills-in-your-user-home), beserta aturan dan templat yang dirujuknya |
 
-Folder-folder ini dipakai bersama. Folder ini tidak privat bagi proyek:
+- **Sisa `.kiro/` adalah milik Anda:** `product.md`, `tech.md`, dan `structure.md` di
+  `steering/`, spesifikasi di `specs/`, dan berkas hook lainnya. Apothem tidak pernah menulisnya, begitu pula
+  folder pengguna `~/.kiro/agents/` dan `~/.kiro/hooks/`.
+- **Kiro juga membaca `AGENTS.md` milik proyek.** Jika instalasi
+  [Kimi Code](/docs/harnesses/kimi-code) menulis blok di sana, Kiro memuatnya
+  juga, dan instalasi memberi tahu hal itu
+  ([siapa yang membacanya](/docs/reference/harness-registry#shared-roots)).
 
-- Setiap proyek tempat Anda memasang `kiro` memakai salinan `~/.kiro/skills/` yang sama, dan instalasi menulis berkas yang sama ke dalamnya setiap kali. Kiro membaca folder itu. Satu editor lain juga membacanya selama pengaturan `read_config_from.kiro`-nya aktif, yang merupakan default. Aturan dan templat di bawah `~/.config/apothem/` juga ditulis oleh instalasi alat-alat lain, dengan berkas yang sama.
-- `--project` memilih berkas steering yang ditulis dan proyek tempat instalasi
-  itu berada. Opsi ini tidak mengubah ke mana skill ditulis.
-- Instalasi tidak menambahkan berkas skill atau aturan ke repositori Anda.
-  Proyek mendapatkan berkas steering, berkas agen kustom di `.kiro/agents/`,
-  berkas hook `.kiro/hooks/apothem.json`, ditambah folder `.apothem/` yang
-  dibuat oleh setiap instalasi proyek, yang juga menampung skrip hook.
-- Folder home ditulis lebih dulu. Jika itu gagal, misalnya karena sebuah
-  folder di jalur tersebut adalah tautan yang keluar dari direktori home Anda
-  (tautan yang tetap berada di dalamnya diikuti) atau tidak dapat ditulisi,
-  instalasi berhenti dengan galat sebelum apa pun di dalam proyek berubah.
-- Folder skill dengan nama skill Apothem yang tidak ditulis oleh Apothem
-  dibiarkan, dan instalasi mencetak peringatan yang menyebutkan namanya. Ganti
-  nama atau pindahkan folder itu, lalu jalankan `apothem update`. `apothem verify` gagal selama nama itu masih terpakai.
-- Total ukuran berkas-berkas tersebut beberapa megabita.
-
-Instalasi mencetak catatan yang menyebutkan folder yang ditulisnya di luar `--project`,
-dan `--dry-run` mencantumkannya.
+**Browser dan desktop:** Kiro tidak punya alat browser atau desktop sendiri di IDE maupun CLI; keduanya berasal dari server MCP yang Anda tambahkan.
 
 ## Berkas agen kustom
 
-Kiro membaca agen kustom dari berkas Markdown di `<project>/.kiro/agents/`,
-menurut [dokumentasi agen kustom Kiro](https://kiro.dev/docs/custom-agents/).
-Instalasi menulis satu berkas per helper Apothem ke folder tersebut, keempat
-belasnya. Instalasi ini menargetkan Kiro IDE 1.0 dan Kiro CLI V3
-(`kiro-cli --v3`), versi yang membaca format Markdown. Instalasi tidak menulis
-profil JSON maupun kunci CLI 2.x yang lebih lama, karena V3 melewati profil JSON
-yang memiliki `allowedTools` tanpa blok `permissions`. Instalasi ini hanya untuk proyek: folder pengguna `~/.kiro/agents/` tidak ditulis.
+Kiro membaca satu berkas Markdown per agen kustom
+([halaman agen kustom Kiro](https://kiro.dev/docs/custom-agents/)). Format ini memerlukan
+Kiro IDE 1.0 atau Kiro CLI V3. Apothem belum memastikan bahwa CLI 2.x memuatnya. Berkas-berkas ini
+adalah berkas proyek biasa
+([commit atau abaikan](/docs/harnesses#helper-files-in-a-project)). Profil JSON Anda
+tidak pernah disentuh.
 
-Setiap berkas mempertahankan instruksi helper tanpa perubahan dan membawa kunci
-frontmatter berikut:
-
-| Kunci | Apa yang ditulis Apothem |
+| Kunci | Yang ditulis Apothem |
 | --- | --- |
-| `name`, `description` | Nama dan deskripsi helper. Agen utama Kiro memilih helper berdasarkan deskripsinya. |
-| `tools` | Alat yang boleh dipakai helper, sebagai daftar kategori alat Kiro: `["read", "shell"]`. Dihilangkan ketika helper tidak membatasi apa pun. |
+| `name`, `description` | Milik agen pembantu itu sendiri. Kiro memilih agen pembantu berdasarkan deskripsinya |
+| `tools` | Kategori alat yang boleh dipakai agen pembantu, seperti `["read", "shell"]`. Tidak disertakan bila agen pembantu tidak punya batasan |
 
-Kiro memiliki satu daftar untuk alat, sehingga alat yang diizinkan dan ditolak
-bagi helper menjadi daftar itu. Kategorinya adalah `read`, `write`, `shell`,
-`web` dan `subagent`:
+Kiro punya satu daftar alat, sehingga alat yang diizinkan dan ditolak menjadi kategori:
 
-| Alat helper | Kategori Kiro |
+| Alat agen pembantu | Kategori Kiro |
 | --- | --- |
 | `Read`, `Glob`, `Grep` | `read` |
 | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | `write` |
@@ -96,279 +63,79 @@ bagi helper menjadi daftar itu. Kategorinya adalah `read`, `write`, `shell`,
 | `WebSearch`, `WebFetch` | `web` |
 | `Agent`, `Task` | `subagent` |
 
-Alat tanpa kategori (`TodoWrite`, `Monitor`, `Artifact`, `TaskCreate`,
-`TaskUpdate`, sebuah entri MCP) tidak dicantumkan. Sebuah kategori tidak
-dicantumkan ketika helper ditolak menggunakan alat apa pun di dalamnya, sehingga
-helper tidak pernah memperoleh alat yang ditolak baginya: helper yang tidak
-dapat menyunting berkas tidak mendapatkan kategori `write`. Helper yang semua
-alat izinnya tersisihkan ditulis dengan `tools: []`, sehingga helper itu tidak
-diberi setiap alat. Dua helper (`mcp-builder` dan `refactor-surgeon`) membawa
-`write`, sembilan membawa `shell`, dan tiga membawa `web`. Instalasi tidak
-menulis kunci `model`, sehingga helper berjalan dengan model yang dipilih Kiro,
-dan tidak menulis `permissions`, `excludedTools`, `resources`, `mcpServers`
-maupun `hooks`.
-
-Hal yang perlu diketahui:
-
-- Kiro tidak memuat berkas agen kustom sebuah workspace sampai Anda memercayai
-  workspace itu. Kiro CLI 2.33 dan yang lebih baru menanyakan "Trust this
-  workspace?" saat pertama kali Anda memulai sesi V3 interaktif di sebuah folder.
-  Jika Kiro tidak mencantumkan satu pun helper, percayai folder itu dan mulai
-  sesi baru.
-- Apothem belum memastikan apakah Kiro CLI 2.x memuat agen Markdown V3. Gunakan
-  IDE, atau jalankan `kiro-cli --v3`.
-- Berkas agen adalah berkas proyek biasa. Commit berkas itu bersama proyek atau
-  cantumkan `.kiro/agents/` di `.gitignore`; Apothem tidak memilihkannya untuk Anda.
-- Berkas milik Anda dengan nama helper Apothem disimpan di bawah
-  `~/.apothem/backups/` lalu diganti. Pencopotan tidak mengembalikannya.
-  Berkas dengan nama lain, termasuk profil JSON, tidak pernah disentuh.
-- Halaman-halaman Kiro tidak sepakat apakah agen kustom melihat skill di
-  `~/.kiro/skills/` secara default: halaman skill menyebutkan bahwa agen
-  membutuhkan resource `skill://`, sedangkan referensi konfigurasi menyebutkan
-  bahwa agen mewarisi skill default. Instalasi tidak menambahkan kunci
-  `resources`, sehingga helper melihat skill hanya jika pembacaan kedua yang
-  berlaku.
-- [Halaman alat bawaan](https://kiro.dev/docs/tools/) Kiro mencantumkan alat
-  yang umumnya disertakan setiap kategori. Kategori `read` mencakup alat
-  pencarian berkas dan pencarian teks (`glob` dan `grep` CLI 2.x), itulah
-  sebabnya `Glob` dan `Grep` dipetakan ke sana. Kategori itu juga mencakup
-  `code` (analisis kode dengan pohon sintaks) dan `introspect` (menjawab
-  pertanyaan tentang Kiro sendiri), sehingga helper dengan `read` dapat memakai
-  keduanya. Halaman itu juga mencantumkan `code` di bawah `write`, dan tidak
-  menyebutkan apakah alat itu menyunting berkas.
-- Apothem belum memastikan apa yang dilakukan Kiro dengan kunci `tools` yang
-  dihilangkan, atau kunci frontmatter mana yang diwajibkan Kiro selain `name`.
+- **Agen pembantu tidak mendapat kategori yang memuat alat yang ditolak baginya.** Hanya `mcp-builder` dan
+  `refactor-surgeon` yang mendapat `write`. Alat tanpa kategori, seperti `TodoWrite`, `Monitor`,
+  atau entri MCP, tidak disertakan. Agen pembantu yang tidak menyisakan apa pun mendapat `tools: []`, bukan semua
+  alat.
+- **`read` masih bisa mengubah berkas di CLI.**
+  [Kategori](https://kiro.dev/docs/tools/) itu mencakup alat `code`, yang di CLI dapat
+  menulis ulang kode berdasarkan pola. Ia meminta konfirmasi sebelum mengganti nama atau memformat berkas
+  ([code intelligence](https://kiro.dev/docs/tools/code-intelligence/), dibaca 2026-11-28).
+  `read` juga mencakup `introspect`, yang menjawab pertanyaan tentang Kiro.
+- **Model.** Tidak ada kunci `model` yang ditulis, sehingga agen pembantu berjalan dengan model yang dipilih Kiro. Tidak ada
+  `permissions`, `excludedTools`, `resources`, `mcpServers`, atau `hooks` yang ditulis juga.
+- **Skill dan steering dalam agen pembantu.** Halaman-halaman Kiro tidak sepakat. Halaman skill menyatakan agen
+  kustom memerlukan sumber daya `skill://`, dan halaman steering menyatakan agen itu tidak memuat berkas
+  steering dengan sendirinya. Referensi konfigurasi menyatakan agen itu mewarisi keduanya. Apothem
+  tidak menambahkan `resources`, sehingga agen pembantu melihatnya hanya jika referensi itu benar.
+- **Belum dipastikan:** apa yang dilakukan Kiro bila `tools` tidak ada, dan kunci apa saja yang wajib
+  selain `name`.
 
 ## Hook
 
-Kiro menjalankan hook dari berkas JSON di `<project>/.kiro/hooks/`, menurut
-[dokumentasi hook Kiro](https://kiro.dev/docs/hooks/). Instalasi menulis satu
-berkas di sana, `apothem.json` (versi berkas hook `v1`), dengan dua hook:
+Kiro menjalankan hook di `.kiro/hooks/` ([hook Kiro](https://kiro.dev/docs/hooks/)).
+Dua hook Apothem menambahkan [konteks untuk model](/docs/reference/hooks). Keduanya tidak memblokir pemanggilan
+alat, pemadatan (compaction), atau sesi.
 
-| Pemicu | Apa yang dijalankan |
+| Pemicu | Yang ditambahkan |
 | --- | --- |
-| `SessionStart` | Bootstrap sesi: metadata sesi, indeks skill, ringkasan memori dan plan, serta postur tetap, ditambahkan ke konteks model. |
-| `PostCompact` | Setelah Kiro memadatkan percakapan, langkah-langkah yang memulihkan keadaan kerja dari berkas (berkas memori, berkas kemajuan plan, dan berkas yang dicantumkannya) ditambahkan ke percakapan. |
+| `SessionStart` | Rincian sesi, indeks skill, serta ringkasan memori dan rencana |
+| `PostCompact` | Langkah-langkah untuk memulihkan keadaan kerja dari berkas. Memerlukan IDE, atau Kiro CLI 3.1 atau yang lebih baru |
 
-Hook ini menambahkan konteks bagi model. Hook ini tidak memblokir pemanggilan alat, pemadatan, maupun sesi. Kiro mendokumentasikan hook `PostCompact` untuk IDE serta Kiro CLI 3.1 dan yang lebih baru, dan Kiro Web tidak menjalankannya. Apothem belum memastikan bahwa IDE menjalankannya dari file hook (editor hook-nya menyebut pemicu itu "Post Compaction"), atau bahwa rilis Kiro yang lebih lama hanya melewati entri itu dan tetap menjalankan `SessionStart`.
+- **Berkas ini bisa di-commit, tetapi lakukan dengan hati-hati.** Ia
+  [hanya berfungsi di mesin ini](/docs/harnesses#hooks-in-a-project). Di
+  checkout rekan tim, Kiro menampilkan peringatan untuk perintah yang gagal, dan sesi berlanjut. Kiro Web
+  menjalankan `SessionStart` dari berkas yang di-commit, dan di sana ia gagal. Kiro Web tidak menjalankan
+  `PostCompact`.
+- **Untuk mematikan salah satunya,** atur `"enabled": false` padanya. Pembaruan mempertahankan itu dan mengganti
+  semua suntingan lain pada hook Apothem.
+- **Berkas hook yang bukan JSON biasa akan diganti,** setelah salinannya masuk ke
+  `~/.apothem/backups/`. Hook yang Anda tambahkan ke `apothem.json` tetap ada selama berkasnya JSON yang valid.
+- **Tanpa penjaga tulis, sunting, atau shell.** Kiro memberikan keluaran hook kepada model hanya untuk
+  `SessionStart`, `UserPromptSubmit`, dan `PostCompact`, sehingga penjaga pada pemanggilan alat
+  tidak akan menyampaikan apa pun. Keluaran `PreCompact` datang ketika model sudah tidak bisa menindaklanjutinya.
+- **Di Windows** Kiro tidak mendokumentasikan shell untuk perintah hook. Perintah Apothem ditulis untuk
+  `sh` dan `cmd.exe`. Jika milik Anda menjalankannya di PowerShell, taruh `&` di depan setiap perintah,
+  dan lakukan lagi setelah setiap pembaruan, yang menulis ulang perintahnya.
+- **Belum dipastikan:** bahwa IDE menjalankan `PostCompact` dari berkas ini, dan bahwa Kiro
+  yang lebih lama melewati entri itu dan tetap menjalankan `SessionStart`.
 
-Apothem tidak mendaftarkan hook `PreToolUse` atau `PostToolUse` di Kiro. Kiro
-menambahkan keluaran perintah ke konteks model hanya untuk `SessionStart`, `UserPromptSubmit`, dan `PostCompact`, dan mengabaikannya untuk peristiwa alat. Penjaga yang
-didaftarkan pada peristiwa alat akan memakan satu permulaan proses pada setiap
-pemanggilan alat tanpa menyampaikan apa pun, sehingga penjaga tulis, sunting
-dan shell, peringatan ukuran konteks dan protokol akhir sesi tetap berada di
-alat yang menyampaikannya. Instalasi tidak menulis hook untuk
-`UserPromptSubmit`, dan tidak menulis hook ke folder pengguna `~/.kiro/hooks/`. Instalasi juga tidak menulis hook untuk `PreCompact`: Kiro memberikan keluaran hook itu kepada peringkas, atau menambahkannya tepat sebelum pemadatan, saat model tidak mendapat giliran untuk menindaklanjutinya.
-
-**Ke mana berkas ditulis**
-
-| Berkas | Isinya |
-| --- | --- |
-| `<project>/.kiro/hooks/apothem.json` | Pendaftaran hook. Apothem memiliki satu berkas ini. |
-| `<project>/.apothem/support/kiro/hooks/` | Skrip dispatcher, helper-nya, dan berkas pesannya. |
-
-Perintah di berkas hook terlihat seperti ini, dengan interpreter dan jalur
-proyek Anda menggantikan kedua jalur tersebut:
+Perintahnya, dengan dua path Anda sendiri:
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
-`-E -s` membuat Python mengabaikan `PYTHONPATH` dan variabel `PYTHON*` lainnya
-serta melewati site-packages pengguna Anda, sehingga tidak ada berkas di proyek yang
-dapat dimuat ke dalam hook.
+## Skill di Kiro
 
-`--contract kiro` membuat dispatcher mencetak konteks sebagai teks biasa, yang
-merupakan apa yang ditambahkan Kiro ke konteks untuk kedua pemicu. Kiro tidak
-mendokumentasikan shell untuk tindakan perintah di Windows. Perintah ditulis
-untuk sh dan cmd.exe, dengan jalur interpreter bergaris miring maju dalam tanda
-kutip; jika Kiro menjalankannya di bawah PowerShell di mesin Anda, jalur yang
-dikutip memerlukan operator panggilan (`&`) di depannya, dan Anda dapat
-menambahkannya secara manual.
+- **Folder.** Kiro mendokumentasikan `~/.kiro/skills/`, bukan folder bersama `~/.agents/skills/`. Skill
+  ruang kerja dengan nama yang sama mengalahkan yang ada di direktori home Anda.
+- **Satu editor lain juga membaca folder ini,** selama pengaturan `read_config_from.kiro` miliknya
+  aktif, yang merupakan bawaan
+  ([registri](/docs/reference/harness-registry#skills-listed-twice)).
+- **Nama.** Kiro CLI punya `/plan`, `/goal`, dan `/workflow` sendiri, dan Kiro tidak menyebutkan
+  mana yang berjalan bila sebuah skill bernama sama. Instalasi tidak menyertakan `plan` dan `goal`
+  ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Belum dipastikan:** bagaimana Kiro memperlakukan kunci header `SKILL.md` yang tidak ia cantumkan.
 
-**Percayai workspace.** Kiro CLI 2.33 dan yang lebih baru memuat hook sebuah
-workspace hanya setelah Anda memercayai workspace itu: Kiro menanyakan "Trust
-this workspace?" saat pertama kali Anda memulai sesi interaktif di sebuah folder
-(V3, bawaan sejak Kiro CLI 3.0). Instalasi mencetak hal ini sebagai catatan.
-Kiro Web menjalankan hook `SessionStart` dari file hook yang di-commit, di
-workspace cloud yang tidak memiliki interpreter mesin ini maupun folder
-`.apothem/`, sehingga perintah itu gagal di sana.
+## Masalah dan perbaikan
 
-**Commit dengan hati-hati.** Perintah itu memuat interpreter yang ditemukan
-Apothem saat dijalankan dan jalur absolut proyek, sehingga berkas itu khusus
-untuk mesin Anda, dan skrip yang dijalankannya berada di `.apothem/`, yang
-diabaikan oleh cuplikan `.gitignore` proyek. Jika Anda meng-commit
-`.kiro/hooks/apothem.json`, checkout rekan tim mendapatkan hook yang tidak
-menunjuk ke apa pun: Kiro menampilkan peringatan untuk perintah yang gagal dan
-sesi tetap berjalan. Tambahkan `.kiro/hooks/apothem.json` ke `.gitignore`, atau
-commit berkas itu hanya untuk tim yang memakai tata letak yang sama. Instalasi
-tidak menyunting `.gitignore`.
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Kiro tidak mengikuti aturan, tidak mencantumkan satu pun agen pembantu Apothem, atau tidak menjalankan hook | Percayai ruang kerja, mulai sesi baru, dan pakai IDE atau `kiro-cli --v3` |
+| Peringatan tentang perintah hook saat sesi dimulai | Python atau folder `.apothem/support/kiro/hooks/` tidak ada di mesin ini. Jalankan instalasi di sini. Di Kiro Web ini selalu gagal |
 
-**Hook milik Anda.** Berkas hook milik Anda di `.kiro/hooks/` tidak pernah
-dibaca atau diubah. Hook yang Anda tambahkan ke `apothem.json` itu sendiri tetap
-ada: pembaruan dan pencopotan hanya mengganti atau menghapus hook yang
-perintahnya menjalankan dispatcher Apothem
-(`.apothem/support/kiro/hooks/dispatch.py` dengan `--contract kiro`, di jalur
-proyek mana pun perintah itu ditulis). Hook milik Anda yang hanya berbagi nama,
-atau yang menjalankan `python -m apothem.conformity.gate`, tidak pernah dianggap
-milik Apothem. Berkas yang bukan JSON valid disimpan di bawah
-`~/.apothem/backups/` dan diganti.
-
-**Jalur yang akan salah dibaca shell.** Jalur proyek atau interpreter yang
-mengandung `$`, backtick, tanda kutip ganda, atau backslash ditolak sebelum apa
-pun ditulis: di dalam perintah yang dikutip, jalur itu akan menjalankan berkas
-lain, atau merusak JSON tempat perintah itu ditulis. Galat menyebutkan jalur
-tersebut; pindahkan atau ganti nama proyek dan jalankan instalasi lagi. Spasi
-atau apostrof dalam jalur tidak masalah.
-
-**Mematikan hook.** Tetapkan `APOTHEM_HOOKS_DISABLE=1` di lingkungan Kiro untuk
-membungkam hook-hook Apothem. Pembaruan menulis ulang entri Apothem, sehingga
-suntingan padanya tidak bertahan, dengan satu pengecualian: tetapkan
-`"enabled": false` padanya, yang didokumentasikan Kiro sebagai melewati hook
-tanpa menghapusnya, dan pembaruan mempertahankan itu.
-
-## Pemetaan profil ke konfigurasi native
-
-Adapter membaca profil bersama Apothem dan merender berkas steering proyek pada
-setiap kali `apothem install` atau `apothem update` dijalankan. Profil bersama
-adalah sumber kebenaran; suntingan lokal-proyek pada berkas yang dihasilkan
-dicadangkan sebelum sinkronisasi berikutnya mengganti konten yang dikelola
-Apothem.
-
-Berkas dibuka dengan front matter `inclusion: always`, karena Kiro mewajibkan
-konfigurasi inclusion menjadi konten pertama dalam berkas. Blok yang dikelola
-Apothem mengikutinya; teks yang Anda tambahkan setelah blok tersebut
-dipertahankan pada setiap sinkronisasi.
-
-## Catatan kompatibilitas
-
-Permukaan steering Kiro berlingkup proyek di bawah `.kiro/steering/`. Adapter
-menulis berkas steering khusus `apothem-rules.md` dengan front matter
-`inclusion: always` dan tidak pernah menimpa berkas fondasi Kiro yang ditulis
-operator (`product.md`, `tech.md`, `structure.md`). Spec Kiro (`.kiro/specs/`)
-dimiliki operator; Apothem tidak menulisnya. Adapter menulis satu berkas hook,
-`.kiro/hooks/apothem.json`, dan tidak ada berkas lain di `.kiro/hooks/`.
-
-Kiro juga membaca berkas `AGENTS.md` di root workspace, dan instalasi
-[Kimi Code](/docs/harnesses/kimi-code) menulis blok Apothem ke dalam `AGENTS.md` proyek,
-sehingga di proyek yang memiliki kedua instalasi, blok itu juga sampai ke Kiro. Bila
-berkas sudah memuat blok tersebut, memasang `kiro` mencetak catatan yang menyebut
-berkas itu dan instalasi yang menulisnya. [Registri harness](/docs/reference/harness-registry#shared-roots)
-mencantumkan alat lain yang memuat berkas tersebut.
-
-Kiro mendokumentasikan `~/.kiro/skills/` untuk skill global dan tidak menyebut
-`~/.agents/skills/`, sehingga instalasi menulis folder Kiro dan bukan folder
-lintas alat. Skill workspace dengan nama yang sama mengalahkan skill global.
-Apothem belum memastikan bagaimana Kiro memperlakukan kunci header `SKILL.md`
-yang tidak dicantumkannya.
-
-## Verifikasi
-
-```bash
-apothem verify --harness kiro --project /path/to/project
-```
-
-Perintah verify memastikan bahwa:
-
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada, termasuk folder `.kiro/agents/`; berkas
-   terkelola tidak kosong, dan konfigurasi JSON atau YAML dapat diurai.
-   Tambahkan `--profile PATH` untuk juga memastikan bahwa berkas yang terpasang
-   cocok dengan profil tersebut. Untuk `.kiro/agents/`, yang diperiksa adalah
-   keberadaan folder tersebut, bukan keberadaan setiap berkas helper di
-   dalamnya; perintah `apothem diff --harness kiro --project /path/to/project`
-   mencantumkan berkas helper yang hilang atau usang.
-   Berkas hook `.kiro/hooks/apothem.json` harus ada, tidak kosong, dapat diurai
-   sebagai JSON, dan memuat hook yang menjalankan dispatcher Apothem, dan skrip
-   hook harus berada di `.apothem/support/kiro/hooks/`. Pemeriksaan tidak
-   menjalankan hook.
-3. Setiap folder skill Apothem ada di tempatnya dengan sebuah `SKILL.md`,
-   instalasi mana pun yang menulisnya, dan tidak ada folder skill dengan nama
-   Apothem yang milik sesuatu yang tidak ditulis Apothem. Pemeriksaan yang gagal
-   menyebutkan folder yang hilang atau asing.
-4. Rutin verifikasi khusus adapter melaporkan keberhasilan.
-
-## Pembaruan
-
-```bash
-apothem update --harness kiro --project /path/to/project
-```
-
-Menurunkan ulang berkas steering proyek dari status profil bersama saat ini.
-
-Pembaruan juga menulis ulang setiap folder skill yang berkasnya berbeda dari berkas saat ini.
-Jika Anda memasang dengan rilis sebelumnya yang tidak menulis skill, pembaruan menambahkannya.
-Pembaruan menulis ulang berkas agen kustom yang berbeda dari berkas saat ini, dan menambahkan yang hilang.
-Pembaruan juga menyegarkan skrip hook dan hook Apothem di `.kiro/hooks/apothem.json`,
-dengan mempertahankan hook milik Anda di berkas itu.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness kiro --project /path/to/project
-```
-
-Menghapus blok Apothem, beserta front matter yang ditulis Apothem di atasnya,
-dari `<project>/.kiro/steering/apothem-rules.md` dan mempertahankan teks lain di
-dalamnya. Berkas dihapus hanya ketika tidak ada lagi yang tersisa di dalamnya.
-Sebelum perubahan, salinan bertanda waktu dari berkas disimpan di bawah
-`~/.apothem/backups/`; tidak ada berkas cadangan yang tertinggal di proyek. YAML
-profil bersama dan mesin Apothem tidak terpengaruh.
-
-Pencopotan juga menghapus berkas agen kustom yang ditulisnya di `<project>/.kiro/agents/`
-dan mempertahankan berkas lain di sana; folder itu dihapus ketika menjadi kosong.
-Pencopotan menghapus hook Apothem dari `<project>/.kiro/hooks/apothem.json`, mengenalinya
-dari jalur dispatcher dalam perintahnya, sehingga berfungsi tanpa catatan instalasi, dan
-mempertahankan hook milik Anda di berkas itu. Berkas itu dihapus ketika tidak ada lagi isi lain di dalamnya,
-dan berkas hook Anda yang lain tidak disentuh. Jika berkas itu memiliki komentar yang
-tidak dapat dibaca pencopotan, pencopotan membiarkan berkas itu apa adanya dan melaporkan hook
-sebagai dilewati, beserta alasannya; hapus hook Apothem secara manual. Skrip hook di
-`<project>/.apothem/support/kiro/hooks/` juga dihapus.
-Pencopotan menghapus folder skill yang ditulisnya di `~/.kiro/skills/` serta
-aturan dan templat di `~/.config/apothem/`, tetapi hanya ketika tidak ada lagi
-instalasi Apothem lain yang memakainya. Proyek lain, atau alat lain yang berbagi
-folder itu, mungkin masih memakainya. Dalam kasus itu pencopotan mempertahankan
-folder tersebut, mencetak instalasi mana yang memakainya, dan pencopotan terakhir
-menghapusnya. Berkas yang Anda tambahkan ke folder tersebut tetap ada, dan folder
-yang menjadi kosong dihapus. Setiap folder dicadangkan di bawah
-`~/.apothem/backups/` sebelum dihapus.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness kiro --project /path/to/project` |
-| Verifikasi gagal | Jalankan `apothem update --harness kiro --project /path/to/project`, lalu verifikasi lagi |
-| Kiro tidak mencantumkan satu pun helper Apothem | Percayai workspace (CLI menanyakan "Trust this workspace?" pada sesi V3 interaktif pertama di sebuah folder), dan gunakan IDE atau `kiro-cli --v3` |
-| Hook Apothem tidak berjalan | Percayai workspace (CLI menanyakan "Trust this workspace?" pada sesi V3 interaktif pertama di sebuah folder), dan gunakan IDE atau `kiro-cli --v3` (V3 menjadi bawaan sejak Kiro CLI 3.0). Di Kiro Web perintah itu gagal, karena workspace cloud tidak memiliki interpreter mesin ini maupun folder `.apothem/`. Peringatan tentang perintah di awal sesi berarti interpreter atau folder `.apothem/support/kiro/hooks/` tidak ada di mesin ini: jalankan `apothem install --harness kiro --project /path/to/project` di sana |
-| `apothem verify` menyebutkan folder skill yang hilang | Jalankan `apothem install --harness kiro --project /path/to/project`; perintah itu memulihkan folder tersebut |
-| Instalasi atau pembaruan memperingatkan bahwa ia melewati sebuah folder skill | Folder dengan nama skill Apothem sudah ada di folder skill dan tidak ditulis oleh Apothem. Ganti nama atau pindahkan folder itu, lalu jalankan `apothem update` |
-| Instalasi berhenti sebelum mengubah proyek | Penulisan di direktori home Anda gagal. Baca galatnya, perbaiki folder yang disebutkannya (tautan yang keluar dari direktori home Anda, berkas di tempat yang seharusnya folder, atau folder hanya-baca), lalu pasang lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness kiro --project /path/to/project` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

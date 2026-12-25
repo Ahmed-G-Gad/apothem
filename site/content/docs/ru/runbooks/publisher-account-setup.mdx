@@ -1,131 +1,64 @@
 ---
 title: "Настройка учётной записи издателя"
-description: "Настройка доверенного издателя npmjs.com для @ahmed-g-gad/apothem и предварительных требований к релизу на стороне GitHub."
+description: "Настройка доверенного издателя npmjs.com для @ahmed-g-gad/apothem и всего, что нужно релизу на стороне GitHub."
 machineTranslated: true
-sourceHash: "54728c41fc2238ad"
+sourceHash: "434a1b6101e8f4c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Это руководство настраивает сторону издателя для поверхности релиза. В схеме
-распространения есть один реестр: npm-пакет с областью видимости
-`@ahmed-g-gad/apothem` на npmjs.com, публикуемый рабочим процессом
-`publish-npm.yml`. Рабочий процесс запускается при push тега `v*.*.*` наряду с
-`release.yml` и не ждёт его (запасной вариант — ручной запуск со входным
-параметром `tag`). Шлюзом служит одобрение среды `release`: оператор одобряет
-его после того, как рабочие процессы GitHub Release, Pages, CI, соответствия и
-окружений станут зелёными. Все остальные артефакты поставляются на самой
-странице GitHub Release и не требуют внешней учётной записи издателя.
+Что нужно настроить один раз, чтобы релиз мог публиковаться. Для npm нужны учётная запись и доверенный издатель. У VS Code Marketplace [своя настройка](/docs/runbooks/release-cycle#marketplace-publishing-with-trusted-publishing). Всё остальное выполняется на GitHub с собственным токеном workflow.
 
-## Карта идентичности
-
-| Поверхность | Учётная запись | Идентичность пакета |
+| Площадка | Учётная запись | Имя |
 |---|---|---|
 | GitHub | `ahmed-g-gad` | `ahmed-g-gad/apothem` |
 | npm (npmjs.com) | `ahmed-g-gad` | `@ahmed-g-gad/apothem` |
 
-Владельцу GitHub разрешено меняться в будущем. Логика рабочих процессов и установщиков читает `github.repository`, `github.repository_owner` или `APOTHEM_GITHUB_REPO` там, где платформа допускает динамическое разрешение. Идентификатор пакета в реестре остаётся стабильным, поскольку пользователи устанавливают имя пакета, а не имя учётной записи сопровождающего.
+Если владелец на GitHub когда-нибудь сменится, имя в npm останется, потому что по нему устанавливают. Workflow и установщики читают владельца из `github.repository`, `github.repository_owner` или `APOTHEM_GITHUB_REPO` там, где это позволяет платформа.
 
 ## npm (npmjs.com)
 
-1. Войдите на `https://www.npmjs.com/` как `ahmed-g-gad`.
-2. Включите двухфакторную аутентификацию для учётной записи.
-3. Подтвердите имя пакета с областью видимости:
+### Разовая настройка
+
+1. Войдите на `https://www.npmjs.com/` под `ahmed-g-gad` и включите двухфакторную аутентификацию.
+2. Проверьте имя. `404` означает, что пакет с ним никогда не публиковался. Любой другой ответ должен соответствовать этому репозиторию и учётной записи, прежде чем вы будете публиковать.
 
    ```bash
    npm view @ahmed-g-gad/apothem name
    ```
 
-   `404` означает, что пакет с областью видимости ещё не опубликован. Любой
-   другой ответ о пакете должен соответствовать этому репозиторию и учётной
-   записи до публикации.
-4. Создайте пакет в npm, если интерфейс требует первой записи пакета. Сохраняйте
-   имя с областью видимости: `@ahmed-g-gad/apothem`.
-5. Настройте доверенную публикацию для `@ahmed-g-gad/apothem` из GitHub Actions:
-   - Владелец GitHub: `ahmed-g-gad`
-   - Репозиторий: `apothem`
-   - Имя файла рабочего процесса: `publish-npm.yml`
-   - Среда: `release` (`environment:` задания публикации в
-     `publish-npm.yml`; они должны совпадать)
-   - Разрешённое действие: `npm publish`.
-6. В GitHub убедитесь, что среда `release` существует в `ahmed-g-gad/apothem`
-   и требует ручного одобрения для развёртывания.
-7. Ограничьте поверхность npm одним публичным пакетом в реестре:
-   `@ahmed-g-gad/apothem` на npmjs.com.
-8. Одобрите задание `publish GitHub Release` запуска `release.yml`, который
-   запускается при push тега. Оно ждёт одобрения среды `release`, а для
-   проверки ниже этот запуск должен быть зелёным;
-   [руководство по циклу релиза](/docs/runbooks/release-cycle), §2.3, показывает,
-   как это сделать. Затем подтвердите готовность к релизу:
+3. Создайте пакет, если npm требует первую запись. Держите один публичный пакет, `@ahmed-g-gad/apothem`.
+4. Добавьте в настройках пакета доверенного издателя для GitHub Actions:
 
-   ```bash title="Release readiness"
-   bash scripts/release/check-release-ready.sh <release-tag>
+   | Поле | Значение |
+   |---|---|
+   | GitHub owner | `ahmed-g-gad` |
+   | Repository | `apothem` |
+   | Workflow filename | `publish-npm.yml` |
+   | Environment | `release`, как в workflow |
+   | Allowed action | `npm publish` |
+
+5. Проверьте на GitHub, что окружение `release` существует и требует вашего одобрения:
+
+   ```bash
+   gh api repos/ahmed-g-gad/apothem/environments/release --jq '.protection_rules[].type'
    ```
 
-   Для проверки нужен заданный `GH_TOKEN` и опубликованный файл `sbom.cdx.json` в `dist/release-assets/`. В [руководстве по циклу релиза](/docs/runbooks/release-cycle), §2.4, указаны область действия токена и команда загрузки.
+   Команда выводит `required_reviewers`.
+6. Когда первая доверенная публикация пройдёт, закройте путь через токены: в **Settings**, **Publishing access** на npmjs.com выберите **Require two-factor authentication and disallow tokens** и удалите из репозитория все секреты с токеном npm.
 
-9. Одобрите развёртывание в среде `release` для запуска `Publish npm`
-   (`publish-npm.yml`), который запускает push тега. Если этот запуск не
-   стартовал, запустите рабочий процесс вручную на вкладке GitHub Actions с
-   `tag=<release-tag>`.
-10. Проверьте опубликованный пакет:
+Workflow не нужны ни `NPM_TOKEN`, ни имя пользователя, ни пароль. Он проверяет, что версия npm CLI достаточно новая для доверенной публикации, затем выполняет `npm publish --provenance --access public`.
 
-    ```bash title="npm verification"
-    npm view @ahmed-g-gad/apothem version
-    npx @ahmed-g-gad/apothem@<version> --version
-    ```
+### Для каждого релиза
 
-Секрет `NPM_TOKEN`, имя пользователя или пароль не требуются. Рабочий процесс
-публикует через npm Trusted Publishing (OIDC) с версией Node и минимальной
-версией npm CLI для OIDC, закреплёнными внутри
-`.github/workflows/publish-npm.yml`. Он выполняет
-`npm publish --provenance --access public` в npmjs.com, поэтому заявление о
-происхождении Sigstore задано явно; npm также по умолчанию выдаёт происхождение
-для публичных пакетов, опубликованных из публичного рабочего процесса GitHub
-Actions. Ошибка реестра `404` во время `PUT` означает, что доверенный издатель на
-стороне npm, область видимости пакета или авторизация учётной записи ещё не
-согласованы; исправьте настройки пакета npm перед повторным запуском рабочего
-процесса.
+Push тега запускает `publish-npm.yml` рядом с `release.yml`, и тот его не ждёт. Проверкой служит ваше одобрение: одобряйте `Publish npm` только после того, как вышел GitHub Release и прошла проверка готовности ([цикл релиза, §2.3 и §2.4](/docs/runbooks/release-cycle#23-confirm-the-release-workflow-completed)). Если запуск не начался, выполните `gh workflow run publish-npm.yml --field tag=<release-tag>`.
 
-Как только доверенная публикация прошла успешно, навсегда закройте путь через
-токены: в разделе пакета **Settings → Publishing access** на npmjs.com выберите
-**Require two-factor authentication and disallow tokens** и удалите любой
-оставшийся в репозитории секрет с токеном npm. Рабочий процесс больше его не
-читает.
+`404` во время `PUT` означает, что не совпадает доверенный издатель, scope пакета или учётная запись. Исправьте настройки npm, прежде чем запускать workflow снова.
 
-Ссылки: [доверенные издатели npm](https://docs.npmjs.com/trusted-publishers/), [происхождение npm](https://docs.npmjs.com/generating-provenance-statements/) и [области видимости npm](https://docs.npmjs.com/about-scopes/).
+Страницы самого npm: [доверенные издатели](https://docs.npmjs.com/trusted-publishers/), [provenance](https://docs.npmjs.com/generating-provenance-statements/), [scope](https://docs.npmjs.com/about-scopes/).
 
-## Предварительные требования к релизу на стороне GitHub
+## Что нужно релизу на стороне GitHub
 
-Остальные поверхности релиза являются нативными для GitHub и аутентифицируются
-с помощью `GITHUB_TOKEN` с областью действия репозитория; внешняя учётная
-запись не задействована.
-
-1. **GitHub Release.** `.github/workflows/release.yml` выполняется на теге
-   версии и нуждается только в своём локальном для задания разрешении
-   `contents: write`. Перед тегированием убедитесь, что файл рабочего процесса
-   присутствует в `main`.
-2. **Пользовательский домен Pages.** Сайт документации развёртывается через
-   `publish-static-site.yml` на пользовательский домен `apothem.ahmedgad.com`.
-   Домен, DNS и принудительный HTTPS устанавливаются
-   [руководством по включению Pages](/docs/runbooks/pages-enablement); проверьте:
-
-   ```bash title="Pages verification"
-   gh api repos/ahmed-g-gad/apothem/pages --jq '.cname, .https_enforced'
-   curl -sSI https://apothem.ahmedgad.com/ | head -n 1
-   ```
-
-3. **Скриптовые установщики.** `install.sh` и `install.ps1` обслуживаются с
-   сайта Pages (`https://apothem.ahmedgad.com/install.sh` и
-   `https://apothem.ahmedgad.com/install.ps1`). Они публикуются тем же
-   развёртыванием Pages; отдельная учётная запись или токен не требуются.
-
-## Матрица проверки
-
-После настройки каждая поверхность публикации отвечает на свою каноническую
-проверку:
-
-| Поверхность | Проверка |
-|---|---|
-| npmjs.com | `npm view @ahmed-g-gad/apothem version` возвращает выпущенную версию |
-| GitHub Release | `gh release view <release-tag> --json assets --jq '.assets[].name'` перечисляет sdist, wheel, SBOM, бандлы cosign, происхождение и платформенные архивы |
-| Pages | `curl -sSI https://apothem.ahmedgad.com/` возвращает `200` на пользовательском домене |
+| Площадка | Что ей нужно | Проверка |
+|---|---|---|
+| GitHub Release | `.github/workflows/release.yml` в `main` до создания тега. У его задания публикации есть `contents: write`. | `gh release view <release-tag> --json assets --jq '.assets[].name'` перечисляет sdist, wheel, SBOM, подписи, provenance и архивы |
+| Сайт | [Собственный домен](/docs/runbooks/pages-enablement), развёртывание через `publish-static-site.yml` | `curl -sSI https://apothem.ahmedgad.com/ \| head -n 1` выводит `200` |
+| `install.sh` и `install.ps1` | Больше ничего: их отдаёт сайт | `curl -fsSI https://apothem.ahmedgad.com/install.sh` завершается успешно |

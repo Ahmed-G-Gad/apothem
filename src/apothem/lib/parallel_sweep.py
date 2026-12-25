@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Parallel file-sweep utilities backed by ProcessPoolExecutor.
 
 Why this module exists. Many ecosystem tools sweep across hundreds of

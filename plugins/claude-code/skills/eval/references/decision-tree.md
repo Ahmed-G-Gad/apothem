@@ -1,14 +1,10 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-16 %%
-%% provenance: commands/eval.md §Workflow %%
-%% cross-reference: skills/eval-harness/SKILL.md + agents/prompt-evaluator.md %%
+%% verified: 2026-12-23 %%
 flowchart TD
-    Start[/eval invoked] --> Q0{Dataset + scorer + candidate ratified?}
+    Start[/eval invoked] --> Q0{Dataset + scorer + candidate adopted?}
     Q0 -->|no| Inquiry[Surface structured inquiry · rules/authority-inquiry.md]
     Inquiry --> Q0
     Q0 -->|yes| Define[Phase 1 · define dataset + scorer via eval-harness skill]
@@ -17,6 +13,8 @@ flowchart TD
     Score --> Agg[Phase 4 · aggregate metrics + per-category breakdown]
     Agg --> Q4{Per-category regression vs baseline?}
     Q4 -->|yes| Ledger[Record regression in EVAL-N ledger]
+    Q4 -->|within noise| Unclear[Record as inconclusive]
+    Unclear --> Gate
     Q4 -->|no| Clean[Record baseline-clean attestation]
     Ledger --> Gate[Phase 5 · fifteen-bar pre-emission gate]
     Clean --> Gate

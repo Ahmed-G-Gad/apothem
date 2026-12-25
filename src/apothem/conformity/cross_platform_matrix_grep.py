@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify CI declares a cross-platform OS x Python matrix.
 
 Why this enforcement exists. The cross-platform discipline ratified at
@@ -9,7 +7,7 @@ spanning three operating systems (``ubuntu-latest``, ``macos-latest``,
 ``windows-latest``) and the Python versions the project supports. The
 required Python set is derived from the ``Programming Language :: Python ::
 X.Y`` classifiers in ``pyproject.toml`` so a newly-supported interpreter
-(3.14, and any future 3.15) is seen the moment the classifier lands — the
+(3.15, and any later release) is seen the moment the classifier lands — the
 validator never lags the project's own declared support matrix behind a
 hardcoded list. The validator parses the workflow YAML, walks every job's
 ``strategy.matrix`` block, and reports drift on five named classes:
@@ -27,7 +25,9 @@ is absent), enumerates every job's ``strategy.matrix``, and verifies
 the required OS and Python axes plus the expected cell product. OS-axis
 matching accepts both the ``-latest`` alias and versioned runner labels
 (``ubuntu-24.04``, ``macos-15``, ``windows-2025``), so a pinned-image
-matrix is recognised as covering its OS family.
+matrix is recognised as covering its OS family. ``exclude`` is not read: a
+cell the matrix excludes must run in ``ci.yml``, which
+``tests/scripts/test_ci_matrix_split.py`` checks.
 """
 
 from __future__ import annotations
@@ -69,7 +69,14 @@ _OS_FAMILY_STEMS: Final[dict[str, str]] = {
 
 # Fallback Python set used only when the pyproject classifiers cannot be read
 # (missing file, no classifiers). Mirrors the current support floor.
-_FALLBACK_PYTHON: Final[tuple[str, ...]] = ("3.10", "3.11", "3.12", "3.13", "3.14")
+_FALLBACK_PYTHON: Final[tuple[str, ...]] = (
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15",
+)
 
 # ``Programming Language :: Python :: X.Y`` classifier extractor. Only the
 # minor-versioned entries are consumed; the bare ``:: 3`` line is ignored.
@@ -117,8 +124,8 @@ class Finding:
     """One cross-platform matrix drift in the inspected workflow.
 
     Pre-conditions: ``drift_class`` names the drift category (a missing
-    operating-system job, an unbalanced interpreter axis, or an excluded
-    combination that removes declared coverage); ``detail`` states the observed
+    operating-system or interpreter entry, or a cell count that does not
+    match); ``detail`` states the observed
     versus expected matrix in operator-facing prose. Post-conditions: ``rule``
     defaults to :data:`RULE_ANCHOR` so every finding cites its authority.
     """
@@ -150,9 +157,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, passed,
-        workflow_path, not-yet-materialised, findings}``; each finding is
-        flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, passed, workflow_path,
+            not-yet-materialised, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload: dict[str, Any] = {
             "grep": self.grep,
@@ -373,7 +381,15 @@ def _check_string_fallback(
 
 
 def check(root: Path) -> GrepResult:
-    """Verify the CI-matrix workflow declares the canonical 3x4 matrix."""
+    """Verify the CI-matrix workflow declares the canonical 3x4 matrix.
+
+    Args:
+        root: The repository root whose workflow folder is searched.
+
+    Returns:
+        The report. A missing workflow passes with ``not_yet_materialised`` set; one
+        that cannot be read fails.
+    """
     workflow = _find_workflow(root)
     content: str | None = None
     if workflow is not None:

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Production-ready-pr grep — FAIL fixture (deferred)
 
 Per-file mode for production-ready-pr-grep is a no-op pass; the

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/check_site_anchor_links.py.
 
 The checker reads docs page sources and decides, for every link that carries a

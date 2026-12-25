@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Materializer for the open-claw harness — renders JSON config.
 
 OpenClaw's user-global config file (``~/.openclaw/openclaw.json``) is JSON with
@@ -111,6 +109,10 @@ def plan_registration(
     names the path is rendered exactly as the file holds it, whatever else
     applies, and any change the rules call for is left to the operator in the
     warning; a missing entry is not added and the warning says what to add.
+
+    Returns:
+        The entry to render, or ``None`` for none, with the warning's text when there is
+        one.
     """
     planned = _plan_editable(existing, apothem_entry=apothem_entry, fits=fits)
     if editable:
@@ -284,8 +286,10 @@ def materialize_native_config(
     that is :data:`FRESH_REGISTRATION`. The ``agents.defaults.skills``
     allowlist, the ``agents.entries.<id>.skills`` lists, the ``mcp.servers``
     block and ``hooks.internal.enabled`` are the operator's, so Apothem authors
-    none of them. Returns a JSON string ready to be written to
-    ``~/.openclaw/openclaw.json``.
+    none of them.
+
+    Returns:
+        The JSON text for ``~/.openclaw/openclaw.json``, ending with a newline.
     """
     _ = profile
     config: dict[str, Any] = {"skills": {"load": {"extraDirs": [SKILLS_DIRECTORY]}}}

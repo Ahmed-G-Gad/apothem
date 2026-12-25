@@ -1,15 +1,11 @@
 ---
 title: "GitHub Copilot"
-description: "GitHub Copilot（GA）向けの Apothem ハーネスアダプター。"
+description: "Apothem がリポジトリの GitHub Copilot 向けに設定するもの: 指示、サブエージェントプロファイル、3 つのフック、共有スキル、クラウドサービスに見えるもの、起こりうる問題。"
 machineTranslated: true
-sourceHash: "8fba01343f05daa8"
+sourceHash: "e1420be7456b9e95"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **ベンダー：** GitHub / Microsoft
-- **インストール名：** `github-copilot`
-- **ステータス：** GA
-- **ネイティブ設定：** `<project>/.github/copilot-instructions.md`
+GitHub Copilot には、リポジトリに指示ファイル、サブエージェントプロファイル、3 つのフックが入り、ホームフォルダーに Apothem のスキルが入ります。このアダプターは一般提供（GA）です。
 
 ## インストール
 
@@ -17,264 +13,93 @@ sourceHash: "8fba01343f05daa8"
 apothem install --harness github-copilot --project /path/to/project
 ```
 
-アダプターは、あなたの共有プロファイルと、共有の Apothem ルールおよびガバナンス面から、プロジェクトの命令ファイルを導出し、Apothem のヘルパーを Copilot のヘルパープロファイルとしてプロジェクト内に書き込み（[ヘルパープロファイル](#ヘルパープロファイル)を参照）、さらにフックを 2 つ登録します（[フック](#フック)を参照）。
+## 書き込まれるもの
 
-また、プロジェクトに触れる前に、Apothem のスキルと、それらが引用するルールとテンプレートを、あなたのユーザーホームに書き込みます（[プロジェクト外のファイル](#プロジェクト外のファイル)を参照）。
-
-**書き込まれるファイル：**
-
-- `<project>/.github/copilot-instructions.md`：命令ファイル。
-- `<project>/.github/agents/<name>.agent.md`：Apothem の各ヘルパーにつき 1 つ、プロジェクト内に。
-- `<project>/.github/hooks/apothem.json`：フックファイル、プロジェクト内に。そのフォルダー内にあるあなた自身のフックファイルには触れません。
-- `<project>/.apothem/support/github-copilot/hooks/`：フックスクリプト、プロジェクト内に。
-- `~/.agents/skills/<name>/SKILL.md`：Apothem の各スキルと各コマンドにつき 1 つ、あなたのユーザーホームに。
-- `~/.config/apothem/rules/` と `~/.config/apothem/templates/`：あなたのユーザーホームに。
-
-## プロジェクト外のファイル
-
-インストールは、プロジェクト内の何かを変更する前に、Apothem のスキルをあなたのユーザーホームにも書き込みます。
-
-| フォルダー | Apothem がそこに書き込むもの |
+| パス | 内容 |
 | --- | --- |
-| `~/.agents/skills/` | Apothem の各スキルにつき `SKILL.md` を含むフォルダーを 1 つ、そして Apothem の各コマンドにつき 1 つ（コマンドは同じ名前のスキルになります）。 |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | スキルと命令ファイルが参照するルールとテンプレート。 |
+| `<project>/.github/copilot-instructions.md` | Apothem ブロック 1 つ: まずあなたのプロファイル、次にルールの要約。ブロックの周りのあなたの文章は残ります |
+| `<project>/.github/agents/<name>.agent.md` | [サブエージェントプロファイル](#サブエージェントプロファイル)。サブエージェントごとに 1 つ |
+| `<project>/.github/hooks/apothem.json` | 3 つの[フック](#フック) |
+| `<project>/.apothem/` | `support/github-copilot/hooks/` のフックスクリプトと、プロジェクトのデータ |
+| `~/.agents/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`、`templates/` | スキルが引用するルールとテンプレートの全文 |
 
-これらのフォルダーは共有されます。プロジェクト専用ではありません。
+- **GitHub 上では、リポジトリの内容だけが使われます。** クラウドのコーディングサービスとコードレビューはホームフォルダーを参照できないため、スキルは使えません。そのため、指示ファイル自体にルールを載せています。
+- **ブロックの先頭にあなたのプロファイルがある**のは、GitHub によると、コードレビューは短いファイルほど全体を処理しやすいためです（[customizing code review](https://docs.github.com/en/copilot/tutorials/customize-code-review)）。
+- **IDE の Copilot 設定は変更されません。**
+- **Copilot は、ほかのインストールが Apothem ブロックを書き込むプロジェクトファイルをさらに 2 つ読み込みます。** [Kimi Code](/docs/harnesses/kimi-code) の `AGENTS.md` と、[別のコマンドラインツール](/docs/harnesses/gemini-cli)のコンテキストファイルです。どちらかがある場合、インストールはそのファイル名を表示します。どのツールがどれを読むかは[レジストリ](/docs/reference/harness-registry#shared-roots)に一覧があります。
 
-- `github-copilot` をインストールするすべてのプロジェクト、そしてそのフォルダーを指定する他のすべての Apothem のインストールが、同じコピーを使い同じファイルを書き込むため、インストールの順序は関係ありません。`~/.agents/skills/` は他のいくつかのツールも読みます。[ハーネスレジストリ](/docs/reference/harness-registry#shared-roots)にそれらが一覧されています。
-- `--project` は、書き込む命令ファイルと、インストールがどのプロジェクトに属するかを選びます。スキルの書き込み先は変わりません。
-- インストールは、あなたのリポジトリにスキルファイルもルールファイルも追加しません。プロジェクトが受け取るのは、命令ファイル、`.github/agents/` 内のヘルパープロファイルファイル、フックファイル `.github/hooks/apothem.json`、そしてプロジェクトへのインストールが毎回作成する `.apothem/` フォルダーで、このフォルダーにはフックスクリプトも入ります。
-- ホームのフォルダーが最初に書き込まれます。それが失敗した場合、たとえばパス内のフォルダーがホームディレクトリの外へ出るリンクである場合（内側にとどまるリンクはたどられます）や書き込めない場合、インストールはプロジェクト内の何かが変わる前にエラーで停止します。
-- Apothem のスキルの名前を持ち、Apothem が書き込んだのではないスキルフォルダーはそのまま残され、インストールはその名前を挙げる警告を表示します。名前を変えるか移動してから、`apothem update` を実行してください。その名前が占有されている間、`apothem verify` は失敗します。
-- ファイルの合計は数メガバイトになります。
+**ブラウザーとデスクトップ:** VS Code の Copilot には、あなたが共有したページを対象とするブラウザー操作が組み込まれています。Copilot CLI にはありません。デスクトップ操作は、あなたが追加する MCP サーバーで行います。
 
-インストールは、`--project` の外に書き込むフォルダーを挙げるメモを表示し、`--dry-run` はそれらを一覧表示します。
+### スキル
 
-## ヘルパープロファイル
+- **一覧のツールは確認なしで実行されます。** スキルの実行中、Copilot は `allowed-tools` のツールをプロンプトなしで使うことがあります。Apothem の一覧にあるのは読み取り、検索、計画を行うツールで、1 つのスキルには読み取り専用の `git` コマンドがいくつか含まれます。一覧には Claude Code のツール名を使っていますが、Copilot がこれらをどう照合するかは、ドキュメントに書かれていません。一致しないツールは、通常どおり確認を求めます。
+- **その他のキー。** Copilot CLI は `user-invocable`、`disable-model-invocation`、`argument-hint` も読みます（[CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)）。Copilot が `metadata` キーをどう扱うかを、Apothem は確認していません。
+- **CLI でスキルが多すぎる場合。** 2026 年 12 月 8 日以降のリリースは、スキル情報が短縮または省略されると警告します。上限を変えるには `SKILL_CHAR_BUDGET` を設定してください（[changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)）。
+- **含めない名前:** `goal`、`plan`、`research`。Copilot は VS Code のチャットで `/plan` を、Copilot CLI で 3 つすべてを使います。
 
-[これらのプロファイルに関する GitHub のリファレンス](https://docs.github.com/en/copilot/reference/custom-agents-configuration)によれば、Copilot はヘルパープロファイルを `<project>/.github/agents/<name>.agent.md` から読み取ります。
-インストールは、Apothem のヘルパーごとに 1 つのファイルをそのフォルダーに書き込みます。
-インストールはプロジェクト向けのみで、`~/.copilot/agents/` フォルダーは書き込みません。
+## サブエージェントプロファイル
 
-各ファイルはヘルパーの指示を変更せずに保持し、次のフロントマターキーを持ちます。
+git での扱いと、同じ名前のファイルがある場合については、[プロジェクト内のサブエージェントファイル](/docs/harnesses#helper-files-in-a-project)で説明しています。インストールは `~/.copilot/agents/` に何も書き込みません。プロファイルには `name`、`description`、`tools` の一覧があります（[reference](https://docs.github.com/en/copilot/reference/custom-agents-configuration)）。
 
-| キー | Apothem が書き込むもの |
-| --- | --- |
-| `name`, `description` | ヘルパーの名前と説明。Copilot は説明を必須としています。 |
-| `tools` | ヘルパーが使えるツール。Copilot のツールエイリアスの一覧として。たとえば `["read", "search", "execute"]`。 |
+Copilot はツールをグループ単位で許可することしかできず、個々のツールを拒否することはできません。そのため、サブエージェントがグループのツールのいずれかを許可され、どれも拒否されていない場合に、そのグループを書き込みます。
 
-Copilot の `tools` キーはエイリアスの許可リストであり、ツールを拒否するキーはありません。
-そのため、ヘルパーの許可ツールと拒否ツールが 1 つの一覧にまとめられます。
-
-| Copilot のエイリアス | 対象 | 書き込まれる条件（ヘルパーに許可されているツール） |
+| Copilot のグループ | サブエージェントが次を使える場合に書き込む | 対象に含まれるもの |
 | --- | --- | --- |
-| `read` | Read, NotebookRead | `Read` |
-| `search` | Grep, Glob | `Grep` または `Glob` |
-| `edit` | Edit, MultiEdit, Write, NotebookEdit | `Write`、`Edit` または `MultiEdit` |
-| `execute` | Bash, PowerShell | `Bash` または `PowerShell` |
-| `web` | WebSearch, WebFetch | `WebSearch` または `WebFetch` |
-| `todo` | TodoWrite | `TodoWrite` |
+| `read` | `Read` | NotebookRead |
+| `search` | `Grep` または `Glob` | |
+| `edit` | `Write`、`Edit` または `MultiEdit` | NotebookEdit |
+| `execute` | `Bash` または `PowerShell` | |
+| `web` | `WebSearch` または `WebFetch` | |
+| `todo` | `TodoWrite` | |
 
-Copilot にはもう 1 つ、ヘルパーが他のヘルパーを起動できるようにするエイリアスがあります。それを許可されている Apothem のヘルパーはないため、このエイリアスは決して書き込まれません。
-ヘルパーがあるエイリアスの対象となるツールのいずれかを拒否している場合、そのエイリアスは除外されます。エイリアスがあると、ヘルパーがそのツールを使えてしまうためです。
-エイリアスのないツール（たとえば `Monitor`）は除外されます。
-`Bash(git status)` のようなパターン付きのツールにはエイリアスの形がありません。許可ツールとしては除外され、拒否ツールとしてはそのツール全体を拒否します。
-ファイルを編集できないヘルパーはその制限を保ちます。`edit` が付くことは決してありません。
-ヘルパーの一覧のツールがすべて除外された場合、ファイルには `tools: []` と書かれ、ヘルパーにはツールが与えられません。キーを省略すると、すべてのツールが与えられてしまいます。
+- **ファイルを編集できないサブエージェントに `edit` が付くことはありません。**
+- **対応するグループがないものは省きます。** `Monitor` のようなツールや、`Bash(git status)` のようなパターンです。拒否されたパターンは、ツール全体を拒否します。
+- **何も残らない場合**、ファイルには `tools: []`（ツールなし）と書きます。キーを省くと、すべてのツールが許可されます。
+- **モデルとターン数の上限は書き込まない**ため、サブエージェントは既定のモデルを使います。
+- **どのサブエージェントも、ほかのサブエージェントを起動できません。**
 
-インストールは `model` キーを書き込まないため、ヘルパーはデフォルトのモデルを使います。また、Copilot が文書化している他のキー（`target`、`disable-model-invocation`、`user-invocable`、`mcp-servers`、`metadata`）、ターン数の上限、Apothem の `version`、`updated`、`portability` キーのいずれも書き込みません。
+**クラウドのコーディングサービスでは**、Copilot はリポジトリからプロファイルを読むため、そこで使うには `.github/agents/` をコミットしてください。このサービスでは `web` と `todo` は何もしません。そのため `citation-auditor`、`fact-checker`、`research-scout` は、そこではファイルの読み取りと検索はできますが、Web は使えません。
 
-知っておくべきこと：
-
-- `.github/agents/` はあなたのリポジトリの一部です。チームメイトと Copilot のクラウドコーディングサービスが同じファイルを読むため、プロジェクトと一緒にコミットするか、`.github/agents/` を `.gitignore` に記載してください。Apothem はあなたの代わりに選びません。
-- クラウドコーディングサービスは `web` と `todo` のエイリアスに従いません。`web` エイリアスはウェブ検索とページ取得の両方を対象とするため、`citation-auditor`、`fact-checker`、`research-scout` はそこでファイルの読み取りと検索はできますが、ウェブ検索もページ取得もできません。
-- Copilot CLI はリポジトリの `.claude/agents/` も読みますが、`~/.claude/agents/` は読まないため、Claude Code のインストールは Copilot には届きません。
-- Apothem のヘルパーのような名前（`<name>.agent.md`）を持つあなたのファイルは、`~/.apothem/backups/` 配下に保存されてから置き換えられます。アンインストールはそれを元に戻しません。他の名前のファイルには決して触れません。フォルダーに `<name>.md` と `<name>.agent.md` の両方がある場合に何が起こるかを、Copilot のドキュメントは述べていません。
-- 1 つの名前について Copilot が `.github/agents/` と `.claude/agents/` のどちらを優先するか、またクラウドコーディングサービスと VS Code が記載のないフロントマターキーをどう扱うかを、Apothem は確認していません。
+**2 つのプロファイルが同じ名前の場合**、Copilot CLI は `~/.copilot/agents/`、`.github/agents/`、`.claude/agents/` の順に優先します（同じ CLI リファレンス）。クラウドサービスと VS Code での順序や、一覧にないキーの扱いを、Apothem は確認していません。フォルダーに `<name>.md` と `<name>.agent.md` の両方がある場合にどうなるかは、Copilot のドキュメントに書かれていません。
 
 ## フック
 
-[Copilot のフックのリファレンス](https://docs.github.com/en/copilot/reference/hooks-reference)によれば、Copilot は `<project>/.github/hooks/` 内の JSON ファイルからフックを実行します。
-インストールはそこに `apothem.json`（バージョン 1）というファイルを 1 つ書き込み、その中にフックを 2 つ置きます。
+マシン固有のパス、拒否されるパス、あなた自身のフックについては、[プロジェクト内のフック](/docs/harnesses#hooks-in-a-project)で説明しています。Copilot の形式は [hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference) にあります。
 
-| イベント | 実行されるもの |
+| イベント | 実行される内容 |
 | --- | --- |
-| `sessionStart` | セッションのブートストラップ：セッションのメタデータ、スキルのインデックス、メモリーとプランの要約、そして常設の姿勢を、モデルのコンテキストに追加します。 |
-| `postToolUse`（すべてのツール） | プロアクティブなコンパクションのトラッカー。アクティビティを数え、コンパクションのサイクルごとに最大 2 回、状態を保存するかコンパクションするようモデルに伝えます。それ以外のときは何も出力しません。 |
+| `sessionStart` | モデルに、セッションの詳細、スキル索引、メモリーとプランの要約、常設ルールを渡します |
+| `postToolUse`（すべてのツール） | 活動量を数え、状態の保存またはコンパクションをモデルに指示します。コンパクションのサイクルごとに最大 `context.advisory_limit` 回（既定は 2）です |
+| `postToolUseFailure`（すべてのツール） | [失敗を記録し](/docs/reference/hooks#execution-signals)、ツールが[失敗し続ける](/docs/reference/hooks#repeated-failures)と 1 行の助言を出します |
 
-どちらもモデルにコンテキストを追加します。どちらもツール呼び出しやセッションをブロックしません。
+- **どれも何もブロックしません。** フックが失敗した場合、Copilot は記録して処理を続けます。
+- **ツールの実行前に動くガードはありません。** `preToolUse` について Copilot が読むのは、権限と変更された入力だけで、モデル向けのテキストは読みません。Apothem のガードはモデルにテキストを渡すことで動作します。書き込み、編集、シェルコマンド、質問のチェックと、セッション終了の手順は、ここでは実行されません。
+- **フックファイルは、チームがコミットするフォルダーにあります。** チームで同じパスを使っている場合を除き、`.github/hooks/apothem.json` を `.gitignore` に追加してください。`bash` コマンドだけを実行するクラウドサービスでは、実行するものが見つかりません。
+- **Windows では** Copilot はファイルの `powershell` コマンドを、それ以外では `bash` コマンドを実行します。どちらも同じスクリプトを起動します。
+- **`.github/hooks/` のほかのフックファイルは読み書きせず、** `apothem.json` に追加したフックは残ります。ただし、`apothem.json` が有効な JSON でない場合（コメントが 1 つあるだけでも）、インストールはバックアップして置き換えます。
+- **このファイルだけを無効にするには**、ファイル内で `"disableAllHooks": true` を設定してください。
+- **VS Code の古い Local フック**は別の形式を使います。このファイルはそこでは動作しません。
 
-Apothem は Copilot に `preToolUse` のガードを登録しません。
-`preToolUse` について Copilot が読み取るのは権限フィールドと書き換えられたツール入力だけで、`additionalContext`（Apothem のガードが伝達に使うフィールド）は決して読み取りません。
-そこに登録したガードは、ツール呼び出しのたびにプロセスの起動コストがかかるうえ何も届けないため、書き込み・編集・シェルのガード、`AskUserQuestion` のチェック、セッション終了プロトコルは、それらを届けられるツールにとどまります。
-リファレンスが出力フィールドを挙げているのは Copilot の camelCase のイベント名についてであるため、フックはそれらのイベント名を使います。PascalCase のイベントから Copilot が `additionalContext` を読み取るかどうかは文書化されていません。
+## 確認・更新・アンインストール
 
-**ファイルの書き込み先**
+3 つとも[共通の節](/docs/harnesses#check-update-and-uninstall)で説明しています。Copilot の場合、アンインストールは `apothem.json` に Apothem のフックしかなければファイルを削除し、インストール記録がなくても動作します。
 
-| ファイル | 内容 |
+## 問題と対処法
+
+| 症状 | 対処 |
 | --- | --- |
-| `<project>/.github/hooks/apothem.json` | 2 つのフックの登録。Apothem が所有するのはこの 1 ファイルです。 |
-| `<project>/.apothem/support/github-copilot/hooks/` | ディスパッチャースクリプト、そのヘルパー、そのメッセージファイル。 |
+| Copilot が Apothem のサブエージェントを一覧に表示しない | 使っているブランチの `.github/agents/` に `.agent.md` ファイルがあることを確認してください。`verify` はファイルがなくても合格するため、`apothem diff --harness github-copilot --project /path/to/project` を実行します。`.github/agents` が表示されたら、同じオプションで `apothem update` を実行してください |
+| フックが実行されない | `.github/hooks/apothem.json` がブランチにあり、`.apothem/support/github-copilot/hooks/` がこのマシンにあることを確認してください。このファイルは、インストールを実行したマシンでのみ動作するため、各マシンでインストールしてください |
 
-各フックには `bash` コマンドと `powershell` コマンドがあります。
-どちらも同じディスパッチャーを実行します。`powershell` の方には前に呼び出し演算子（`&`）が付いており、PowerShell では引用符で囲んだプログラムパスの前にこれが必要です。
-`bash` コマンドは次のようになり、2 つのパスの代わりにあなたのインタープリターとプロジェクトのパスが入ります。
+## Apothem のチェックアウトでの場合
 
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/github-copilot/hooks/dispatch.py" --contract copilot sessionStart
-```
-
-`-E -s` によって、Python は `PYTHONPATH` とその他の `PYTHON*` 変数を無視し、あなたのユーザー site-packages を読み飛ばすため、プロジェクト内のどのファイルもフックに読み込まれることはありません。
-
-`--contract copilot` は、ディスパッチャーに Copilot の camelCase の入力を読み取らせ、`{"additionalContext": ...}` を出力させます。これは Copilot がこの 2 つのイベントで読み取る形式です。
-
-**コミットには注意してください。クラウドエージェントについても。** `.github/hooks/` はあなたのリポジトリの一部であり、Copilot のクラウドコーディングサービスがそれを読みます。
-コマンドには、実行時に Apothem が見つけたインタープリターとプロジェクトの絶対パスが記され、スクリプトは `.apothem/` にあり、プロジェクトの `.gitignore` スニペットはこれを無視します。
-他のどのマシンでも、またクラウドサービス（`bash` コマンドしか実行しません）でも、コマンドは実行するものを見つけられません。
-失敗した `sessionStart` フックや `postToolUse` フックはブロックしないため、Copilot は失敗をログに記録し、実行は続行します。
-`.github/hooks/apothem.json` を `.gitignore` に追加するか、同じレイアウトを共有するチームの場合にのみコミットしてください。
-インストールは `.gitignore` を編集せず、これをメモとして表示します。
-
-**あなた自身のフック。** `.github/hooks/` 内のあなたのフックファイルは、決して読み取られることも変更されることもありません。
-`apothem.json` 自体にあなたが追加したフックは残ります。更新とアンインストールが置き換えまたは削除するのは、コマンドが Apothem のディスパッチャー（`--contract copilot` 付きの `.apothem/support/github-copilot/hooks/dispatch.py`。どのプロジェクトパスの下で書き込まれたかは問いません）を実行するエントリーだけです。
-名前が同じだけのあなたのフックや、`python -m apothem.conformity.gate` を実行するフックが、Apothem のものとみなされることはありません。
-有効な JSON でないファイルは、`~/.apothem/backups/` 配下に保存されてから置き換えられます。
-
-**シェルが誤読するパス。** `$`、バッククォート、ダブルクォート、バックスラッシュを含むプロジェクトパスやインタープリターパスは、何かが書き込まれる前に拒否されます。引用符で囲んだコマンドの中では、別のファイルを実行したり、コマンドが書き込まれる JSON を壊したりするためです。
-エラーはそのパスを挙げます。プロジェクトを移動するか名前を変えてから、再度インストールしてください。
-パス内のスペースやアポストロフィは問題ありません。
-
-**フックをオフにする。** Copilot が実行される環境で `APOTHEM_HOOKS_DISABLE=1` を設定すると Apothem のフックが無効になります。または `apothem.json` に `"disableAllHooks": true` を設定すると、その 1 ファイルがスキップされます。
-
-VS Code の旧来のローカルフックの規約（`command`、`windows`、`linux`、`osx` フィールドを持つイベント）は別の形式であり、バージョン 1 のファイルはそれを対象としていません。
-
-## プロファイルからネイティブ設定へのマッピング
-
-アダプターは Apothem の共有プロファイルを読み取り、`apothem install` または `apothem update` を実行するたびに、リポジトリ全体に適用される Copilot の命令ファイルをレンダリングします。
-信頼できる情報源は共有プロファイルです。生成されたファイルへのプロジェクトローカルな編集は、次回の同期が Apothem の管理するコンテンツを置き換える前にバックアップされます。
-
-Apothem ブロック内では、あなたのプロファイルからレンダリングされるセクション（オペレーター、プリファレンス、カスタムルール、オプトインした振る舞い、MCP サーバー名）が最初に置かれ、共有のガバナンステキストがその後に続きます。
-GitHub は、短い命令ファイルほどコードレビューで全体が処理される可能性が高いと述べているため（[コードレビューのカスタマイズ](https://docs.github.com/en/copilot/tutorials/customize-code-review)）、あなたに固有の部分がファイルの先頭に置かれます。
-
-## 互換性に関する注意
-
-GitHub Copilot は、このアダプターが管理できる、ファイルベースのユーザーグローバルな命令パスを公開していません。
-Apothem は文書化されたプロジェクトスコープの命令ファイルを対象とし、IDE レベルのユーザー設定はオペレーターの所有のままにします。
-フックファイルは `.github/hooks/apothem.json` を 1 つだけ書き込み、`.github/hooks/` 内の他のファイルは書き込みません。
-
-Copilot は、他の Apothem のインストールがブロックを書き込むプロジェクトファイルも 2 つ読み込みます。[Kimi Code](/docs/harnesses/kimi-code) のインストールが書き込む `AGENTS.md` ファイルと、[別のコマンドラインツール向けのインストール](/docs/harnesses/gemini-cli)が書き込むコンテキストファイルです。
-
-```text
-<project>/AGENTS.md
-<project>/GEMINI.md
-```
-
-そのため、これらのインストールがあるプロジェクトでは、それらの Apothem ブロックも Copilot に届きます。
-どちらかのファイルにすでに Apothem ブロックがある場合、`github-copilot` をインストールすると、そのファイルとそれを書き込んだインストールを名指しする注記が出力されます。
-[ハーネスレジストリ](/docs/reference/harness-registry#shared-roots)は、各ファイルを読み込む他のツールを一覧表示します。
-
-Apothem リポジトリ内では、`.github/copilot-instructions.md` は、そのリポジトリのアシスタント命令面の中の 1 つの声です。
-そのリポジトリのチェックアウトでは、コンフォーミティゲートの複数面整合性チェックが、`AGENTS.md`、`CLAUDE.md`、`.github/copilot-instructions.md` に共通する主張を比較します。
-報告されるのは、3 つのファイルのうち 1 つが欠いている共通の主張と、`AGENTS.md` が述べる主張に矛盾しているファイルです。
-このチェックは、Apothem があなたのプロジェクトに書き込む命令ファイルを読み取りません。
-ゲートはデフォルトでは助言的です。所見を報告し、`0` で終了します。
-
-GitHub Copilot は個人用スキルの場所の 1 つとして `~/.agents/skills/` を挙げているため、インストールが書き込むスキルは、Copilot が読み込めるようにあなたのマシン上にあります。
-GitHub 上で動作する面であるクラウドコーディングサービスとコードレビューは別の場所で実行され、あなたのホームフォルダーを参照できません。そのため、命令ファイル自体がディシプリンを含んでいます。
-
-Copilot は、スキルの `allowed-tools` リストを Claude Code と同じように読みます。スキルの実行中、Copilot はリストにあるツールを事前に確認せずに使え、リストにないツールは通常どおり許可を求めます。Apothem のスキルは、読み取り、検索、計画のためのツール（ファイルの読み取りと検索、Web 検索、タスクリスト、ヘルパーへの作業の引き渡し、1 つのスキルでは読み取り専用の `git` コマンドをいくつか）を Claude Code のツール名で挙げています。Copilot のドキュメントは、これらの名前をどう照合するかを述べていません。照合されないツールは、通常どおり許可を求めます。記載のない `SKILL.md` のヘッダーキーを Copilot がどう扱うかを、Apothem は確認していません。スキルには `user-invocable`、`disable-model-invocation`、`argument-hint`、そして `metadata` マップも含まれます。
-
-## 検証
-
-```bash
-apothem verify --harness github-copilot --project /path/to/project
-```
-
-verify コマンドは次のことを確認します。
-
-1. ネイティブ設定が想定されたパスに存在すること。
-2. `.github/agents/` フォルダーを含め、管理対象の各ターゲットが存在すること。管理対象のファイルは空ではなく、JSON または YAML の設定は解析できること。`--profile PATH` を追加すると、インストールされたファイルがそのプロファイルと一致することも確認します。`.github/agents/` については、フォルダーが存在することを確認し、各ヘルパーファイルがその中にあることは確認しません。コマンド `apothem diff --harness github-copilot --project /path/to/project` は、欠けているヘルパーファイルや古くなったヘルパーファイルを一覧表示します。フックファイル `.github/hooks/apothem.json` は、存在し、空ではなく、JSON として解析でき、Apothem のディスパッチャーを実行するエントリーを含んでいる必要があり、フックスクリプトは `.apothem/support/github-copilot/hooks/` にある必要があります。このチェックはフックを実行しません。
-3. どのインストールが書き込んだかにかかわらず、Apothem の各スキルフォルダーが `SKILL.md` とともに所定の場所にあり、Apothem の名前を持つスキルフォルダーがどれも、Apothem が書き込んだのではないものに属していないこと。チェックが失敗すると、欠けているフォルダーや外部のフォルダーの名前が挙げられます。
-4. アダプター固有の検証ルーチンが成功を報告すること。
-
-## 更新
-
-```bash
-apothem update --harness github-copilot --project /path/to/project
-```
-
-現在の共有プロファイルの状態からプロジェクトの命令ファイルを再導出します。
-
-更新は、ファイルが現在のものと異なるスキルフォルダーも書き直します。
-スキルを書き込まなかった以前のリリースでインストールした場合、更新はスキルを追加します。
-現在のものと異なるヘルパープロファイルファイルを書き直し、欠けているものを追加します。
-また、フックスクリプトと `.github/hooks/apothem.json` 内の Apothem のフックも更新し、そのファイル内のあなたのフックは保持します。
-
-## アンインストール
-
-```bash
-apothem uninstall --harness github-copilot --project /path/to/project
-```
-
-`<project>/.github/copilot-instructions.md` から Apothem ブロックを削除し、その外側にあるテキストは保持します。
-ファイルが削除されるのは、その中に他に何も残っていない場合のみです。
-変更の前に、ファイルのタイムスタンプ付きコピーが `~/.apothem/backups/` 配下に保存されます。
-共有プロファイルの YAML と Apothem エンジンには影響しません。
-
-アンインストールは、`<project>/.github/agents/` に書き込んだヘルパープロファイルファイルも削除し、そこにある他のファイルは残します。フォルダーは空になった場合に削除されます。
-`<project>/.github/hooks/apothem.json` から Apothem のフックを、そのコマンド内のディスパッチャーのパスによって識別して削除するため、インストール記録がなくても機能します。そのファイル内のあなたのフックは保持します。
-ファイルは、その中に他に何もない場合に削除され、あなたの他のフックファイルには触れません。
-ファイルにアンインストールが読み取れないコメントがある場合は、ファイルをそのまま残し、フックをスキップしたことを理由とともに報告します。Apothem のエントリーは手で削除してください。
-`<project>/.apothem/support/github-copilot/hooks/` 内のフックスクリプトも削除されます。
-`~/.agents/skills/` に書き込んだスキルフォルダーと `~/.config/apothem/` 内のルールとテンプレートも削除しますが、それはそれらをまだ使っている他の Apothem のインストールがない場合に限ります。
-別のプロジェクトや、そのフォルダーを共有する別のツールが使っている可能性があります。
-その場合、アンインストールはフォルダーを残し、どのインストールがそれらを使っているかを表示し、最後のアンインストールがそれらを削除します。
-あなたがそれらのフォルダーに追加したファイルは残り、空になったフォルダーは削除されます。
-各フォルダーは、削除される前に `~/.apothem/backups/` 配下にバックアップされます。
-
-## コンフォーミティゲート
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-プロジェクトのフォルダーから実行します。Windows では、`python3` の代わりに `python` を使い、
-フルパスを指定します。Windows PowerShell と cmd は `~` を展開しないためです。
-PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、
-cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。このパスは
-インストーラーがエンジンを置く場所で、`-E -s` はあなたの `PYTHONPATH` とユーザーの
-site-packages をゲートから締め出します。両者とその他のインストールについては
-[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-`--all` の実行は、単独のバリデーターを対象とします。互換性に関する注意で説明しているマルチサーフェスの整合性チェックは実行されません。そのチェックを名前で実行するには、Apothem リポジトリのチェックアウトのルートから、そのチェックアウト自身のゲートを実行します。
+そこでは、コンフォーミティゲートにチェックが 1 つ追加されます。`AGENTS.md`、`CLAUDE.md`、`.github/copilot-instructions.md` の記述を比較し、共通の主張が欠けているか矛盾しているファイルを報告します。`--all` には含まれません。チェックアウトのルートで実行してください。
 
 ```bash
 python3 -E -s src/apothem/conformity/gate.py --check multi-surface-coherence-grep AGENTS.md
 ```
 
-`~/.apothem` 配下にインストールされたコピーは、比較するファイルを自身の隣で探すため、チェックアウトに対して実行するとこのチェックを飛ばし、合格と報告します。
+ここに示すように、チェックアウト自体のコピーを使ってください。`~/.apothem` 配下のコピーはこのチェックを省略し、合格と報告します。このチェックは助言のみで、終了コードは `0` です。Apothem があなたのプロジェクトに書き込むファイルは読みません。
 
-## トラブルシューティング
-
-| 症状 | 対処 |
-|---------|-----|
-| 設定ファイルが見つからない | `apothem install --harness github-copilot --project /path/to/project` を再実行する |
-| 検証が失敗した | `apothem update --harness github-copilot --project /path/to/project` を実行してから、再度検証する |
-| Copilot が Apothem のヘルパーを 1 つも一覧表示しない | `.github/agents/` に `.agent.md` ファイルがあり、それらが使用中のブランチ上にあることを確認する。`apothem diff --harness github-copilot --project /path/to/project` を実行する。`.github/agents` フォルダーについて保留中の行がある場合は、ヘルパーファイルが欠けているか古くなっているので、`apothem update --harness github-copilot --project /path/to/project` を実行する。`apothem verify` はこの確認にはならない。`.github/agents/` が存在すれば、その中にヘルパーファイルが 1 つもなくても成功する |
-| Apothem のフックが実行されない | `.github/hooks/apothem.json` が使用中のブランチ上にあり、このマシンに `.apothem/support/github-copilot/hooks/` が存在することを確認する。コマンドにはインストールを実行したマシンのインタープリターとプロジェクトのパスが記されるため、各マシンで `apothem install --harness github-copilot --project /path/to/project` を実行する。Copilot のクラウドコーディングサービスは `bash` コマンドしか実行せず、そのパスにインタープリターはない |
-| `apothem verify` が欠けているスキルフォルダーの名前を挙げる | `apothem install --harness github-copilot --project /path/to/project` を実行する。これでフォルダーが復元される |
-| インストールまたは更新が、スキルフォルダーをスキップしたと警告する | Apothem のスキルの名前を持つフォルダーがスキルフォルダー内にすでに存在し、Apothem が書き込んだものではない。名前を変えるか移動してから、`apothem update` を実行する |
-| インストールがプロジェクトを変更する前に停止する | ホーム内への書き込みが失敗した。エラーを読み、それが挙げるフォルダー（ホームディレクトリの外へ出るリンク、フォルダーがあるべき場所にあるファイル、または読み取り専用のフォルダー）を修正してから、再度インストールする |
-| 想定外の設定内容 | `~/.config/apothem/profile.yaml` または `--profile PATH` を確認してから、`apothem update --harness github-copilot --project /path/to/project` を再実行する |
-
-## 設定ノブ
-
-| フラグ | デフォルト | 説明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | ファイルを書き込まずにインストールをプレビューする。 |
-
-## 関連項目
-
-- [すべてのハーネス](/docs/harnesses) — サポート対象ツールの完全なカタログ
-- [インストールガイド](/docs/install) — このハーネスに Apothem をインストールする
-- [`apothem harnesses` リファレンス](/docs/cli-reference/harnesses) — CLI からアダプターを一覧表示して調べる
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

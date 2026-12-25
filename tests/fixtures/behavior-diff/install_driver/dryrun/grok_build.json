@@ -1,0 +1,152 @@
+[
+  {
+    "detail": {
+      "capability": "agent_memory",
+      "status": "unsupported"
+    },
+    "message": "No Grok Build durable memory file surface is adapter-owned.",
+    "operation": "capability_projection",
+    "outcome": "warning",
+    "path": "src/apothem/harnesses/grok_build/capabilities.yml"
+  },
+  {
+    "detail": {
+      "capability": "mcp_servers",
+      "status": "discovery-pending"
+    },
+    "message": "MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries.",
+    "operation": "capability_projection",
+    "outcome": "warning",
+    "path": "src/apothem/harnesses/grok_build/capabilities.yml"
+  },
+  {
+    "detail": {
+      "capability": "output_styles",
+      "status": "unsupported"
+    },
+    "message": "No Grok Build output-style file surface is pinned.",
+    "operation": "capability_projection",
+    "outcome": "warning",
+    "path": "src/apothem/harnesses/grok_build/capabilities.yml"
+  },
+  {
+    "detail": {
+      "capability": "statuslines",
+      "status": "unsupported"
+    },
+    "message": "No Grok Build statusline file surface is pinned.",
+    "operation": "capability_projection",
+    "outcome": "warning",
+    "path": "src/apothem/harnesses/grok_build/capabilities.yml"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "merge_tree_entries",
+    "outcome": "created",
+    "path": "<HOME>/.config/apothem/rules",
+    "source": "<APOTHEM_SRC>/rules"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "native_skills",
+    "outcome": "created",
+    "path": "<HOME>/.agents/skills",
+    "source": "<APOTHEM_SRC>/skills"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "command_skills",
+    "outcome": "created",
+    "path": "<HOME>/.agents/skills",
+    "source": "<APOTHEM_SRC>/commands"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "merge_tree_entries",
+    "outcome": "created",
+    "path": "<HOME>/.config/apothem/templates",
+    "source": "<APOTHEM_SRC>/templates"
+  },
+  {
+    "detail": {
+      "diff": "--- a/apothem-rules.mdc\n+++ b/apothem-rules.mdc\n@@ -0,0 +1,101 @@\n+---\n+description: \"Apothem engineering disciplines for this project, applied in every session.\"\n+globs: \"**/*\"\n+alwaysApply: true\n+---\n+<!-- BEGIN APOTHEM MANAGED BLOCK -->\n+# Apothem — Project Instructions\n+\n+Apothem wrote this block with `apothem install --harness grok-build`. It lands at `<project>/.cursor/rules/apothem-rules.mdc`, in the Grok Build project rules folder (<https://docs.grok.com/build/agents-window/rules>). The Grok Build desktop and terminal apps both load this rules file, and other tools that import `.cursor/rules/` load it too, so this block carries project-wide guidance only and names no single tool as its reader.\n+\n+## Apothem reference material\n+\n+The install placed Apothem's files in this project and in your user home:\n+\n+- **Rules** — the engineering disciplines below, summarized from Apothem's always-on and path-filtered rules. This install writes this one rules file in the project; the summary below is the rule text in force here, and the full rule and template files are installed in `~/.config/apothem/` (the Apothem support files section below names them).\n+- **Skills and commands** — Apothem's skills and slash-style command prompts are installed as skills in `~/.agents/skills/`, in your user home. That folder is one copy for every project and for every tool that reads it, so it is not part of this project. Open the `SKILL.md` of a skill there when a task calls for it.\n+- **Agents and hooks** — Apothem's sub-agent definitions are installed as Grok Build subagents in this project, one file each, in `.cursor/agents/` for the desktop app and in `.grok/agents/` for the terminal app; Grok Build loads them when it delegates a task. One Grok Build hook, a session-start bootstrap, is added to `.cursor/hooks.json`, which both apps read, with its scripts in `.apothem/support/grok-build/hooks/`; your own entries in that file are untouched.\n+- **Conformity checks** — Apothem's mechanical pre-emission checks run where the `apothem` command is installed; this install registers no tool-call hook.\n+\n+## Engineering disciplines in force\n+\n+Apothem's foundational mandates apply in every session, whatever the field or task:\n+\n+- **Plans-Locality.** Plan-suite files (PROGRESS.md, PLAN-NOTES.md, PHASE.md, REPORT.md) live under `<project>/.apothem/plans/{suite}/`, never in a global location.\n+- **Stage chain.** Work moves intent, spec, design, plan, model, build, verify, review, release, signal; each stage writes one file that reads the one before (rules/stage-files.md).\n+- **Authority hygiene.** Never fabricate identity, scope, sources, security posture, or version-pin data. Ask instead of inventing.\n+- **Advise, question, argue.** Never follow blindly: check the request's premises, say when an instruction looks wrong and why, propose the better option, and ask only when truly in doubt. Watch for logical and operational errors (contradictions, impossible orderings, counts that disagree), not only surface form.\n+- **Ownership.** This codebase, study, manuscript, design or plan is yours: what it's for and how it's built are your call, and you'll keep building on it.\n+- **Prompt refinement.** While the profile's `orchestration.refine_prompts` setting is on (the default), restate each request before acting on it: the goal, the deliverable and what done looks like, fitted to the model and effort, with every requirement kept. Show the restated goal when its meaning changed.\n+- **User experience first.** Whoever uses the result comes first: lead with the answer or the next step, make every error say what to do, and keep wording plain and short.\n+- **Adaptive, deterministic decisions.** Choose the method, depth and process that fit the task, and record the choice and its reason; the same inputs give the same choice. Values come from their settings, never written in.\n+- **Definitiveness.** Work, decisions and replies are definitive: hedging (`maybe`, `usually`, `probably`) is removed where a binding statement is possible, conditions are stated, and every \"done\" or \"pass\" names what was checked. When something cannot be confirmed, say so and what would confirm it.\n+- **Recommendations carry reasons.** An option marked (Recommended) states why it is preferred and the evidence behind it.\n+- **Finished work.** Every change ships complete and usable in one change-set — with the checks, documentation and change record the field and project expect — and updates everything that depends on it. Each fact has one home; a deliverable with several jobs is small linked files, not one bulky file.\n+- **Plain-language.** Deliverables and user-facing prose read as natural domain language with no trace of internal planning structure.\n+- **Human-only authorship.** Commits, PR descriptions, tags, releases and publications name human contributors only — never a model, assistant, or tool as author or co-author. Stop for human sign-off only on hard-to-undo or outward-facing acts; add a written sign-off line only where the project requires one.\n+- **Goal, plan, action.** Fix the goal, give each step a check, run it before the next, and log each step to `.apothem/traces/<run_id>.jsonl` (rules/goal-plan-action.md).\n+- **Lean-context delegation.** Where the host can start workers, broad reads and heavy work go to one by default, so the main context stays lean. The heavy parallel apparatus stays opt-in.\n+- **Observe-decide-act discipline.** Tool use is a loop: observe, decide from what was observed, act. Never edit before a read or claim a result before a check; it ends on a verifiable condition, never a fixed number of tries.\n+- **Source accessibility.** When the authoritative source for a claim, convention, or version pin is unreachable, ask the operator for it in full rather than substituting a lower-trust open page.\n+- **Open items.** At session start, read `.apothem/open-items.md` and any `.apothem/memory/MEMORY.md`. Carry each item forward until none remains; ask only for the user's decision. When work is under way outside `.apothem/`, offer `apothem migrate-workspace --adopt --dry-run`, which lists what it would copy in.\n+- **Session closure.** Every session ends with a recommended next step, a done / deferred account covering every item the request asked for, and a statement of what was checked and how it came out.\n+\n+## Maintaining this block\n+\n+Apothem manages this block: `apothem install --harness grok-build --project <this-project-root>` refreshes it and `apothem uninstall --harness grok-build --project <this-project-root>` removes it; text outside the block is left as is.\n+\n+## Apothem support files\n+\n+Apothem's support root is `~/.config/apothem`. Apothem rules, skills, commands, and helper definitions cite support files by repository-style paths such as `rules/<name>.md`, `templates/...`, and `hooks/...`. Resolve each citation against the installed directory for its first segment:\n+\n+- `rules/<path>` is `~/.config/apothem/rules/<path>`\n+- `templates/<path>` is `~/.config/apothem/templates/<path>`\n+- `hooks/<path>` is `.apothem/support/grok-build/hooks/<path>`\n+\n+Start with the rule index at `~/.config/apothem/rules/apothem-rule-index.md`: it names every rule and when to read it.\n+\n+A cited path whose first segment is not listed here is not installed.\n+\n+# Apothem Shared Profile\n+\n+Managed by Apothem from the shared profile. Edits inside the sentinels are overwritten on the next `apothem install`; change the shared profile instead.\n+\n+## Operator\n+\n+- **Name:** Golden-Corpus-Operator\n+- **Role:** release engineer\n+- **Email:** golden@corpus.invalid\n+- **Website:** https://golden.corpus.invalid\n+- **GitHub:** @golden-corpus-operator\n+\n+## Preferences\n+\n+- **Primary language:** python\n+- **Response style:** concise, unless the user picked a style in this tool or asks for another\n+- **Governance seriousness:** PUBLIC_LAUNCH\n+\n+## Custom Rules\n+\n+- golden-corpus-validate-input-before-write\n+\n+## Opted-in Behaviors\n+\n+- Sprint apparatus for non-trivial multi-step work\n+\n+## Orchestration\n+\n+- **Orchestrator:** on (hand searches, reviews and parallel work to subagents)\n+- **Blender:** on (pick a model tier and effort per task)\n+- **Parallel agents:** as many as the task needs\n+- **Routing:** composite, effort-first; fast = harness default, balanced = harness default, deep = harness default\n+- **Interactive planning:** on; **prompt refinement:** on; **skill building:** off\n+- **Limits:** save state at 50%; suggest compacting at 75%; pause on usage at 90% (the tool's own automatic compaction stays in charge; save state before it)\n+- **Before acting on a request:** restate the goal, the deliverable and what done looks like, keep every requirement, fit it to the model and effort in use, following the vendor's current prompting guide, and show the restated goal when its meaning changed\n+- Change a value with `apothem profile set orchestration.<key> <value>`.\n+\n+## MCP Servers\n+\n+Configured MCP servers (materialized into the harnesses with a native MCP config surface; named here as reference for the rest):\n+- golden-corpus-srv\n+<!-- END APOTHEM MANAGED BLOCK -->\n",
+      "ownership_class": "operator-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "sentinel_merge",
+    "outcome": "created",
+    "path": "<ROOT>/.cursor/rules/apothem-rules.mdc",
+    "source": "<APOTHEM_SRC>/harnesses/grok_build/templates/apothem-rules.mdc"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "grok_build_agents",
+    "outcome": "created",
+    "path": "<ROOT>/.cursor/agents",
+    "source": "<APOTHEM_SRC>/agents"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "grok_build_agents",
+    "outcome": "created",
+    "path": "<ROOT>/.grok/agents",
+    "source": "<APOTHEM_SRC>/agents"
+  },
+  {
+    "detail": {
+      "ownership_class": "apothem-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "merge_tree_entries",
+    "outcome": "created",
+    "path": "<ROOT>/.apothem/support/grok-build/hooks",
+    "source": "<APOTHEM_SRC>/hooks"
+  },
+  {
+    "detail": {
+      "diff": "--- a/hooks.json\n+++ b/hooks.json\n@@ -0,0 +1,12 @@\n+{\n+  \"version\": 1,\n+  \"hooks\": {\n+    \"sessionStart\": [\n+      {\n+        \"type\": \"command\",\n+        \"command\": \"${CALL_OP}\\\"${PYTHON_BIN}\\\" -E -s \\\"<ROOT>/.apothem/support/grok-build/hooks/dispatch.py\\\" --contract grok-build sessionStart\",\n+        \"timeout\": 30\n+      }\n+    ]\n+  }\n+}\n",
+      "ownership_class": "operator-owned"
+    },
+    "message": "dry run: no filesystem changes made",
+    "operation": "native_hooks",
+    "outcome": "created",
+    "path": "<ROOT>/.cursor/hooks.json",
+    "source": "<APOTHEM_SRC>/harnesses/grok_build/templates/apothem-hooks.json"
+  },
+  {
+    "message": "dry run: no filesystem changes made",
+    "operation": "data_surface",
+    "outcome": "created",
+    "path": "<ROOT>/.apothem/memory"
+  },
+  {
+    "message": "dry run: no filesystem changes made",
+    "operation": "data_surface",
+    "outcome": "created",
+    "path": "<ROOT>/.apothem/contexts"
+  },
+  {
+    "message": "dry run: no filesystem changes made",
+    "operation": "data_surface",
+    "outcome": "created",
+    "path": "<ROOT>/.apothem/learning"
+  }
+]

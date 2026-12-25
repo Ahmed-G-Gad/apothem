@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A folder that tells ``Proj`` from ``proj``, for tests of case handling.
 
 On Windows :func:`case_sensitive_folder` turns on per-folder case

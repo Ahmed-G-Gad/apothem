@@ -1,48 +1,87 @@
 ---
 title: "Authoring plans"
-description: "Author plan suites with the /plan pipeline."
+description: "Take an idea to finished work with the /plan commands, step by step."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-The `/plan` pipeline transforms raw prose requirements into executable,
-reviewed, quality-gated implementation plans.
+The `/plan` commands turn an idea into a spec, a plan in phases, and built work that is
+checked against the spec. For what each command does, its options and its files, see
+[Pipeline commands](/docs/pipeline).
 
-## The core stages
+## A quick plan
 
-The pipeline ships as eight first-class `/plan-<stage>` commands. The
-everyday flow runs five of them:
+For a small job, write one short plan:
 
-1. `/plan-spec` — Refine prose into a spec-grade `_spec/spec.md`
-2. `/plan-generate` — Generate the full plan suite skeleton
-3. `/plan-review` — Forensic audit of the generated plan
-4. `/plan-execute` — Execute phases one at a time
-5. `/plan-status` — Inspect progress at any time
-
-Three stages round out the set: `/plan-design` emits an architectural-design
-artifact for architecture-bearing suites, `/plan-audit` runs a closed-loop
-spec → generate → review remediation wrap, and `/plan-amend` revises an
-existing suite without losing resolved decisions.
-
-## Quick plan (single file)
-
-```bash
-# Writes <project-root>/.apothem/plans/YYYY-MM-DD--my-feature.md (gitignored)
+```text
 /plan-spec --quick my-feature
 ```
 
-## Full plan suite
+It writes `.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. If the job grows, run
+`/plan-spec` on that folder to turn it into a full plan.
 
-```bash
-# Step 1 — write your requirements to prose.md, then:
-/plan-spec prose.md --suite-name my-project-plan
+## A full plan
+
+Start from what you have: a sentence, notes, a brief or mockups. Then run:
+
+```text
+/plan-spec notes.md --suite-name my-project
 /plan-generate
 /plan-review
+/plan-verify --mode readiness
 /plan-execute
+/plan-verify --mode conformance
+/plan-doc
+/plan-verify --mode closing
 ```
 
-## Plan lifecycle
+1. **Spec.** You answer questions, choose an approach and approve the draft.
+2. **Generate** writes the phases. You approve them.
+3. **Review** lists problems. You decide on each fix.
+4. **Readiness** must read `READY` before you build.
+5. **Execute** builds one phase, checks it against the spec, and stops. Run it again for
+   the next phase.
+6. **Conformance** covers every built phase. It must read `CONFORMS`.
+7. **Doc** updates the project's documentation.
+8. **Closing** checks it all together. The plan is done when it reads `CONFORMS`.
 
-Plans transition through: `draft` -> `in-progress` -> `converged` (promote to ADR)
-or `abandoned`.
+When the plan changes the architecture, run
+[`/plan-design`](/docs/pipeline/plan-design) after the review. It can also draft a design
+from notes before the spec.
 
-See [Plans discipline](/docs/reference/plans-discipline) for the full lifecycle spec.
+Each step works from files, so you can start any of them in a fresh session.
+[`/plan-status`](/docs/pipeline/plan-status) shows where you are.
+
+## Let one command run the steps
+
+`/plan <mission>` runs the steps for you and stops after each one, up to the point where
+you run `/plan-execute` yourself. With `--autonomous` it stops only for questions, for
+your approval of the spec draft, for steps that cannot be undone, and before building. See
+[/plan](/docs/pipeline/plan) for its options, and for the tools that keep the name `/plan`
+for themselves.
+
+## When something changes
+
+- **The plan must change:** run [`/plan-amend`](/docs/pipeline/plan-amend), then
+  `/plan-review` and the readiness check again. Earlier verdicts no longer count.
+- **You or others have comments:** run `/plan-amend feedback` with the text or a file, at any
+  stage.
+- **A check finds problems:** fix them and run the same check again. Before you repeat the
+  closing check, run `/plan-doc` only when the fix changed something the documentation
+  describes.
+- **The build has drifted far from the spec:** go back to the brief with what you learned,
+  rather than patching.
+- **You want the findings fixed without approving each one:** use
+  [`/plan-audit`](/docs/pipeline/plan-audit) before you build.
+
+## Where plans live
+
+Each plan is a folder at `.apothem/plans/<YYYY-MM-DD>-<name>/` in your project. You can
+commit it, so keep private notes in a `private/` folder, which git ignores
+([what is committed](/docs/reference/plans-discipline#the-apothem-workspace)). Plans always
+stay in the project; `workspace.scope` and
+`workspace.directory_name` move only the shared memory, context and learning files.
+
+A plan goes from `draft` to `in-progress`, then to `converged` (keep its decisions as an
+architecture decision record) or `abandoned`.
+[Plans discipline](/docs/reference/plans-discipline) has the full rules.
+
+For one long task without phases, use [`/goal`](/docs/pipeline/goal).

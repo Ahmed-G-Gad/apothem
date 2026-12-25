@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Multi-harness parity integration test.
 
 Verifies cross-adapter protocol conformance and structural consistency:
-every registered apothem harness adapter exposes the same interface,
+every registered Apothem harness adapter exposes the same interface,
 returns type-correct values, and has a unique name.
 
 Install-smoke coverage confirms every adapter accepts an empty profile.
@@ -98,10 +96,10 @@ def test_all_adapter_names_are_unique() -> None:
 def test_adapter_count() -> None:
     # The roster is registry-derived, so its size is asserted against the
     # registry's own count constant rather than a hand-copied literal: adding an
-    # adapter to the registry lifts both sides together (the whole cohort — 17
+    # adapter to the registry lifts both sides together (the whole cohort — 20
     # adapters today — stays covered without editing this test).
     assert len(ALL_ADAPTERS) == SUPPORTED_HARNESS_COUNT
-    assert SUPPORTED_HARNESS_COUNT == 17
+    assert SUPPORTED_HARNESS_COUNT == 20
 
 
 def test_all_output_paths_are_distinct() -> None:
@@ -271,10 +269,10 @@ def test_uninstall_leaves_no_apothem_file_residue(
     child-by-child rather than pruning the now-empty operator-shaped container
     directories (``.cursor/rules/``, ``apothem/hooks/``, the bare ``.apothem``
     parent left after the data stores are removed, etc.). Those empty skeletons
-    carry no apothem content, so the meaningful no-residue invariant is at the
+    carry no Apothem content, so the meaningful no-residue invariant is at the
     FILE level: the post-uninstall file set under the root equals the pre-install
     file set, and the shared data stores are gone. A regression that stranded a
-    stale apothem file or left the data-home records behind would fail this
+    stale Apothem file or left the data-home records behind would fail this
     assertion.
     """
     from apothem.lib import install_ledger
@@ -300,8 +298,14 @@ def test_uninstall_leaves_no_apothem_file_residue(
     else:
         root = tmp_path / "root"
         root.mkdir()
-        target = root / adapter.output_path.name
+        # The adapter maps its anchor to the harness root its data folder sits
+        # under (Cline's anchor is two levels below it), so the anchor keeps its
+        # place under the root and the data home is the one the adapter reports.
+        root_for = getattr(adapter, "harness_root_for", lambda path: path.parent)
+        real = adapter.output_path
+        target = root / real.relative_to(root_for(real))
         monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
+        assert root_for(target) == root, f"{adapter.name}: anchor outside the root"
         pre_files = _file_set(root)
         adapter.install(populated_profile)
         kwargs = {}
@@ -318,7 +322,7 @@ def test_uninstall_leaves_no_apothem_file_residue(
     post_files = _file_set(root)
     residue = sorted(post_files - pre_files)
     assert residue == [], (
-        f"{adapter.name}: apothem file residue after uninstall: {residue}"
+        f"{adapter.name}: Apothem file residue after uninstall: {residue}"
     )
     assert not home.memory.exists(), (
         f"{adapter.name}: shared memory store survived uninstall: {home.memory}"
@@ -404,7 +408,7 @@ def test_capabilities_yml_agrees_with_registry_matrix(
 
     # Cross-check 2 — MCP servers (surface existence). The capabilities list
     # names the harness's native MCP *surface* (where MCP lives), so it is
-    # non-empty whenever a file MCP surface exists — whether apothem authors it
+    # non-empty whenever a file MCP surface exists — whether Apothem authors it
     # ('native') or only names the operator-owned surface ('discovery-pending').
     # It is empty only when there is no file MCP surface (service/CLI →
     # unsupported / not-applicable).
@@ -417,7 +421,7 @@ def test_capabilities_yml_agrees_with_registry_matrix(
     )
 
     # Cross-check 3 — MCP authorship (authored vs operator-owned-recognized).
-    # A registry 'native' mcp cell means apothem's materializer AUTHORS the
+    # A registry 'native' mcp cell means Apothem's materializer AUTHORS the
     # native MCP block; a mere recognized operator-owned surface
     # ('discovery-pending') does NOT satisfy 'native'. The capabilities dossier
     # distinguishes the two with the explicit ``mcp_servers_authored`` flag, so

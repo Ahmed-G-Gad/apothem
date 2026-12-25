@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Lifecycle acceptance matrix over every registered adapter, driven by the CLI.
 
 For each of the registered harnesses, on a clean HOME (and a clean project
@@ -72,6 +70,7 @@ class _Sandbox:
         mp.setenv("HOME", str(self.home))
         mp.setenv("USERPROFILE", str(self.home))
         mp.delenv("CODEX_HOME", raising=False)
+        mp.setenv("HERMES_HOME", str(self.home / ".hermes"))
         mp.delenv("XDG_CONFIG_HOME", raising=False)
 
     def scope(self) -> list[str]:

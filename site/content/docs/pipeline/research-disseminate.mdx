@@ -1,76 +1,44 @@
 ---
 title: "/research-disseminate"
-description: "/research-disseminate — Drives post-acceptance dissemination and impact: preprint announcement, public artifacts, FAIR archival deposit, altmetrics tracking, the reviewer rebuttal / revision loop, and the registered-report stage-2 path — the terminal stage of the /research pipeline, after /research-publish."
+description: "Plans how to share an accepted paper: preprint, archive, talks and impact. You post."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (dissemination & impact)
-- **Pipeline position:** terminal
+Stage 13, the last. Plans the preprint announcement, the data and code archive, talks,
+posters and posts, and how to follow the paper's reach. It posts nothing itself. An
+internal report may skip it, with a reason.
 
-Drives post-acceptance dissemination and impact. The operator performs the public actions; the stage stops at a ready dissemination plan and never auto-publishes.
+## Usage
 
-## Canonical invocation
-
-```bash
-/research-disseminate
-```
-
-With arguments:
-
-```bash
+```text
 /research-disseminate [--suite-name NAME] [--override] [--archive REPO] [--preprint SERVER]
 ```
 
-## Inputs
+| Argument | What it does |
+| --- | --- |
+| `--archive REPO` | Where the data and code go. Asked when missing. |
+| `--preprint SERVER` | Where the preprint goes. Default: the one in the publication record. |
 
-The suite's `_outputs/publication-record.md` (the venue package + submission record produced by `/research-publish`).
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
+It needs `_outputs/publication-record.md` with a `ready` verdict, or your acceptance of what
+is open. `--override` does not skip this.
 
-## Outputs
+## What to expect
 
-`_outputs/dissemination-plan.md` (the preprint announcement, the public-artifact plan with each talk's intake, time budget, and question and backup list, each poster's section map, a figure-provenance table, and the compiled-artifact outcome, the FAIR archival deposit record, the altmetrics and impact-tracking plan, the rebuttal / revision loop, and the registered-report stage-2 path).
+- It checks the publisher's rules on sharing, any embargo, and whether names may be shown
+  yet.
+- You confirm the title, authors and abstract before they go into a talk, poster or post.
+- Every public claim must be one the paper makes. DOIs and figures on reach are never made
+  up.
+- Figures are the paper's own or made again from the recorded data, never redrawn.
+- For a talk, it asks for the slot length, audience and time for questions.
+- When the design was a registered report, it plans the second-stage submission.
+- Later signs that need new work, such as a failed replication, go to
+  `.apothem/signals.md`, which `/plan` and `/goal` offer.
 
-## Downstream
+## What it writes
 
-Terminal — the dissemination plan is the pipeline's final artifact. The reviewer rebuttal / revision loop routes the revised paper back through `/research-review` to re-verify rigor, then re-invokes `/research-publish` to rebuild the package.
+- `_outputs/dissemination-plan.md`: the plan and its checklist.
+- Drafts of a talk, poster or post, where your project keeps documents.
+- Optional: `_inputs/dissemination-requirements.md`.
 
-## Workflow phases
-
-The command follows the standard `/research` pipeline workflow:
-
-1. **Load context** — Read `_outputs/publication-record.md`, the rules, and any existing suite state.
-2. **Plan the preprint and public artifacts** — Draft the preprint announcement and plan each talk and poster by intake, time budget, question and backup list, and figure provenance, with a compiled-PDF check on anything built.
-3. **Record the FAIR archival deposit** — Plan the data + code deposit to a FAIR repository with persistent identifiers.
-4. **Set up impact tracking** — Plan altmetrics and impact tracking against the proposal's impact pathway.
-5. **Prepare the rebuttal loop** — Read the venue's response-stage constraints from the publication record's venue-rule register before drafting, then draft the reviewer rebuttal and the registered-report stage-2 path where applicable.
-6. **Verify and emit** — Confirm the plan is actionable; emit `_outputs/dissemination-plan.md` plus the handoff manifest. The operator performs the public actions.
-
-## Rigor floor
-
-Public artifacts carry natural domain language; where dissemination precedes de-anonymization, author, institution, and system identity are held for the designated stage. The FAIR deposit is the durable, citable reproducibility-evidence package, scaled to the venue ambition, that lets an independent party reproduce the study.
-
-Talks and posters are planned from their intake: slot length, talk kind, audience, and whether questions share the slot are asked, never assumed. The sections sum to the speaking time, and the speaking time plus in-slot questions, transitions, and reserve sum to the slot. A data figure is the paper's own file or a regeneration from the recorded data, never redrawn by hand or by a generative tool. A response that breaks a stated venue constraint (length cap, anonymity of response files, link policy, admission of new results) is not called ready.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| No FAIR deposit record | Archival step skipped | Select a FAIR repository (`--archive`) and record the deposit plan with persistent identifiers |
-| Plan attempts to auto-publish | Stage boundary overstepped | Stop at the ready plan; the operator performs every public action |
-| Missing publication record | `/research-publish` not yet run | Run `/research-publish` first to produce the venue package |
-| Redrawn data figure on a talk or poster | The figure was drawn again instead of reused | Use the paper's file, or regenerate it from the recorded data |
-| Talk time budget does not sum | Slot, speaking time, questions, or reserve left unplanned | Ask for the intake, then size the sections so the budget adds up to the slot |
-
-## Examples
-
-```bash
-# Plan dissemination after acceptance
-/research-disseminate --suite-name retrieval-latency
-
-# Pin the preprint server and FAIR archive
-/research-disseminate --preprint arXiv --archive Zenodo
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: carry out the plan yourself.

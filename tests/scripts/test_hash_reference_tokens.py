@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/hash_reference_tokens.py.
 
 The script turns tokens into reference-token denylist entries without the

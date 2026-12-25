@@ -1,53 +1,45 @@
 ---
 title: "Arquitetura"
-description: "Visão geral da arquitetura do Apothem — o perfil compartilhado, a abstração do adaptador de harness e como a árvore de fontes é organizada."
+description: "Visão geral da arquitetura do Apothem: o perfil compartilhado, a abstração do adaptador de harness e a organização da árvore de código."
 machineTranslated: true
-sourceHash: "66ba79aa992abb62"
+sourceHash: "589799f373a13899"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Apothem é construído em torno de uma única ideia: um perfil de governança
-compartilhado, materializado no formato de configuração nativo de cada harness
-de execução de assistente por um adaptador por harness. Esta
-seção explica as peças estruturais — o protocolo do adaptador, o esquema do
-perfil, a disposição da árvore de fontes e o fluxo de instalação que os conecta.
-
-## Visão geral do sistema
-
-Em um relance, o Apothem é um único pipeline: um único perfil compartilhado
-alimenta o registro de harnesses, que resolve cada adaptador por harness; cada
-adaptador materializa a superfície de configuração nativa do seu harness, e uma
-verificação de conformidade permanente confere cada superfície materializada.
+Você mantém um único perfil compartilhado. Para cada harness, um adaptador
+transforma esse perfil e o conteúdo que o Apothem distribui nos arquivos que o
+harness lê. O portão de conformidade verifica esse conteúdo.
 
 ```mermaid
 %% provenance: hand-authored %%
-%% verified: 2026-06-23 %%
+%% verified: 2026-12-22 %%
 %% cross-reference: src/apothem/lib/harness_registry.py (runtime registry) + src/apothem/harnesses/ (adapter sub-packages) + src/apothem/conformity/ (conformity gate) %%
 flowchart TD
     accTitle: Apothem end-to-end materialization flow
-    accDescr: One shared profile feeds the harness registry, which resolves seventeen per-harness adapters; each adapter runs its install, uninstall, update, and verify lifecycle, with four single-file-config adapters also rendering a native config file through a materializer, and writes the harness's own native configuration surface. A standing conformity gate checks every materialized surface.
-    P["Shared profile<br/>~/.config/apothem/profile.yaml<br/>synced unit: rules, skills, subagents, slash-commands, hooks, output-styles, statuslines, templates, conformity validators, schemas, per-harness instruction templates, settings template<br/>MCP servers"]
-    R["Harness registry<br/>authoritative at runtime<br/>(resolves every adapter)"]
-    A["17 per-harness adapters<br/>each: install / uninstall / update / verify<br/>+ materializer on 4 single-file-config adapters"]
-    N["Each harness's native config surface<br/>Claude Code settings.json, Cursor .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
-    G["Conformity gate<br/>pre-emission validators"]
+    accDescr: The shared profile and the content Apothem ships feed the harness registry, which resolves twenty adapters. Each adapter can install, update, uninstall and verify, and writes the harness's own configuration files. The conformity gate checks the shipped content.
+    P["Shared profile<br/>~/.config/apothem/profile.yaml"]
+    C["Shipped content<br/>rules, skills, helpers, slash-commands, hooks,<br/>output styles, statuslines, templates"]
+    R["Harness registry"]
+    A["20 adapters<br/>install / update / uninstall / verify<br/>(4 also render a config file)"]
+    N["Each harness's own files<br/>Claude Code settings.json, Grok Build .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
+    G["Conformity gate"]
 
     P --> R
+    C --> R
     R --> A
     A --> N
-    G -.->|standing check over every materialized surface| N
+    G -.->|checks| C
 ```
 
 ## Páginas
 
-| Página | Descrição |
+| Página | O que aborda |
 |------|-------------|
-| [Abstração do adaptador de harness](/docs/architecture/harness-adapter-abstraction) | O protocolo `HarnessAdapter` — como os adaptadores traduzem o perfil compartilhado para a configuração nativa da plataforma. |
-| [Esquema do perfil compartilhado](/docs/architecture/shared-profile-schema) | O perfil YAML respaldado por esquema em `~/.config/apothem/profile.yaml` ou `--profile PATH`. |
-| [Disposição das fontes](/docs/architecture/source-layout) | Por que o Apothem usa uma disposição `src/` e como a árvore é organizada. |
-| [Fluxo de instalação](/docs/architecture/installation-workflow) | Como `apothem install`, `update` e `uninstall` funcionam de ponta a ponta. |
-| [Trabalhadores delegados](/docs/architecture/agents) | Instruções com escopo de repositório para ambientes de execução multi-trabalhador que operam neste repositório. |
-| [Runtime autocontido](/docs/architecture/self-contained-runtime) | Como o motor do Apothem roda a partir de qualquer checkout — dependências internalizadas, o modelo de invocação `PYTHONPATH=src` e o bootstrap da árvore do plugin. |
-| [Estratégia de internalização de dependências](/docs/architecture/vendoring-strategy) | Quais pacotes de terceiros o Apothem internaliza sob `src/apothem/_vendor/`, quais permanecem como pré-requisitos do sistema e como as cópias internalizadas são atualizadas. |
-| [Contrato de empacotamento de cohort](/docs/architecture/cohort-packaging-contract) | O contrato estável e consumível a jusante para empacotamento de cohort e manifestos de plugin — enumere as cohorts e resolva seus alvos nativos por harness sem rederivar o mapeamento. |
-| [Diagrama do pipeline de CI/CD](/docs/architecture/cicd-pipeline) | Mapa visual dos estágios do fluxo de trabalho de build, teste, lint, segurança e publicação que controlam cada alteração de código e cada release. |
+| [Abstração do adaptador de harness](/docs/architecture/harness-adapter-abstraction) | O protocolo de adaptador e os tipos de adaptador |
+| [Schema do perfil compartilhado](/docs/architecture/shared-profile-schema) | O padrão de cada chave do perfil e como o perfil vira arquivos nativos |
+| [Organização do código-fonte](/docs/architecture/source-layout) | O que cada pasta em `src/apothem/` contém |
+| [Fluxo de instalação](/docs/architecture/installation-workflow) | O que `install`, `update`, `uninstall` e `rollback` fazem, em ordem |
+| [Auxiliares delegados](/docs/architecture/agents) | Instruções para ferramentas com vários auxiliares que trabalham neste repositório |
+| [Runtime autocontido](/docs/architecture/self-contained-runtime) | Como o Apothem roda a partir da árvore de código e como encontra o Python |
+| [Estratégia de incorporação de dependências](/docs/architecture/vendoring-strategy) | Pacotes incluídos, os dois que você precisa ter e como atualizar uma cópia incluída |
+| [Contrato de empacotamento de cohorts](/docs/architecture/cohort-packaging-contract) | Como outra ferramenta pode ler o que vai para onde em cada harness |
+| [Diagrama do pipeline de CI/CD](/docs/architecture/cicd-pipeline) | As verificações de cada mudança e os passos de publicação |

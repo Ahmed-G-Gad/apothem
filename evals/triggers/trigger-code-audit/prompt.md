@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Audit this codebase as a whole for cross-file problems: hidden coupling between modules, dead code, duplicated logic and missing type hints. Report only, no edits.

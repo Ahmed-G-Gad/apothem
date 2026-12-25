@@ -1,58 +1,63 @@
 ---
 title: "CLI 参考"
-description: "Apothem CLI 参考——apothem 命令行界面中每个命令的概要、选项和退出码。"
+description: "Apothem CLI 参考：apothem 命令行界面各命令的语法概要、选项和退出码。"
 machineTranslated: true
-sourceHash: "aa091d12392e27c9"
+sourceHash: "157cca013b0bc3e5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`apothem` 命令行界面根据共享配置档案管理工具适配器配置。下面的每个页面记录一个子命令：它的概要、选项、行为和退出码。
-
-`install`、`update` 和 `uninstall` 各自还接受一个连续式别名（`installing`、`updating`、`uninstalling`），它在标志和行为上与基础命令完全相同。通过各安装渠道——Claude Code 插件、`npx` 以及一键安装脚本——进行更新和卸载，记录在[更新](/docs/install/updating)和[卸载](/docs/install/uninstalling)这两份安装指南中，而不是由这些别名本身记录。
+`apothem` 命令用于安装、更新、检查和移除根据你的配置档案生成的工具配置。从
+[quickstart](/docs/cli-reference/quickstart) 开始。要升级或移除 Apothem 本身，见[更新](/docs/install/updating)和[卸载](/docs/install/uninstalling)。
 
 ## 命令
 
-| 命令 | 描述 |
+| 命令 | 说明 |
 |---------|-------------|
-| [quickstart](/docs/cli-reference/quickstart) | 引导式首次运行：确保存在配置档案，预览写入内容，然后安装。 |
-| [install](/docs/cli-reference/install) | 从共享配置档案安装一个工具适配器配置（别名：`installing`）。 |
-| [update](/docs/cli-reference/update) | 从当前的共享配置档案重新安装一个工具适配器配置（别名：`updating`）。 |
-| [uninstall](/docs/cli-reference/uninstall) | 移除一个工具适配器配置（别名：`uninstalling`）。 |
-| [rollback](/docs/cli-reference/rollback) | 将一个工具恢复到其已记录的安装之前的状态。 |
-| [backups](/docs/cli-reference/backups) | 清理 Apothem 保留的安装备份和台账历史（`backups prune`）。 |
-| [verify](/docs/cli-reference/verify) | 验证一个工具适配器的安装。 |
-| [status](/docs/cli-reference/status) | 报告每个已注册工具的安装、验证和漂移状态。 |
-| [diff](/docs/cli-reference/diff) | 预览单个工具待应用的配置更改。 |
-| [harnesses](/docs/cli-reference/harnesses) | 列出并检查已注册的工具适配器。 |
-| [profile](/docs/cli-reference/profile) | 管理共享的 Apothem 配置档案。 |
-| [migrate-workspace](/docs/cli-reference/migrate-workspace) | 将旧有的按工具划分的工作区迁移到共享的 `.apothem` 布局中。 |
-| [doctor](/docs/cli-reference/doctor) | 为 Apothem 安装运行系统诊断。 |
-| [completion](/docs/cli-reference/completion) | 输出一个可被 source 的 shell 补全脚本（bash、zsh、fish、powershell）。 |
+| [quickstart](/docs/cli-reference/quickstart) | 带引导的首次运行：建立配置档案、预览、安装。 |
+| [install](/docs/cli-reference/install) | 安装某个工具的配置（别名：`installing`）。 |
+| [update](/docs/cli-reference/update) | 根据当前配置档案重新写入（别名：`updating`）。 |
+| [uninstall](/docs/cli-reference/uninstall) | 移除它（别名：`uninstalling`）。 |
+| [rollback](/docs/cli-reference/rollback) | 把某个工具恢复到某次安装之前的状态。 |
+| [backups](/docs/cli-reference/backups) | 删除旧的备份和安装记录（`backups prune`）。 |
+| [verify](/docs/cli-reference/verify) | 检查安装是否存在且有效。 |
+| [status](/docs/cli-reference/status) | 显示每个工具的安装、验证和漂移状态。 |
+| [diff](/docs/cli-reference/diff) | 预览一次安装会对某个工具做什么改动。 |
+| [harnesses](/docs/cli-reference/harnesses) | 列出支持的工具并查找它们的程序。 |
+| [profile](/docs/cli-reference/profile) | 创建、显示和修改你的配置档案。 |
+| [routing](/docs/cli-reference/routing) | 对照真实会话检查模型路由设置（`routing evaluate`）。 |
+| [learning](/docs/cli-reference/learning) | 查看需主动启用的学习循环捕获了什么（`learning review`）。 |
+| [migrate-workspace](/docs/cli-reference/migrate-workspace) | 把旧的按工具划分的工作区移到共享的 `.apothem` 文件夹中。 |
+| [doctor](/docs/cli-reference/doctor) | 检查整套设置。 |
+| [completion](/docs/cli-reference/completion) | 打印 shell 补全脚本（bash、zsh、fish、PowerShell）。 |
 
-## JSON 输出契约
+## JSON 输出约定
 
-除 `completion`（它输出一个 shell 脚本）之外，每个命令都接受 `--json`（`--format json` 的简写），随后向 stdout 写入恰好一个 JSON 文档。每个文档都以一个顶层 `schema_version` 键开头，它是一个整数，目前为 `1`：
+除 `completion` 外，所有命令都接受 `--json`（`--format json` 的简写），此时向 stdout
+写出且仅写出一个 JSON 文档：
 
 ```json
 {"schema_version": 1, "status": "success", "command": "verify", "...": "..."}
 ```
 
-- **稳定性。** 在同一个 `schema_version` 内，变更是追加式的：可以出现新键，但不会有任何键被重命名或移除，也不会有任何值改变类型。任何其他变更都会提升 `schema_version`。
-- **带版本的工件。** `profile show --json` 输出的是配置档案本身，因此它的 `schema_version` 是配置档案的模式版本（目前同样为 `1`）。
-- **一个例外。** `harnesses list --json` 一如既往地输出一个 JSON 数组（每个工具一个对象），因此它没有可承载版本的顶层键。将它包装在一个对象中会破坏现有的解析器；在某次版本提升做出这一改变之前，将它的形状视为 `schema_version` `1`。
-- **错误。** 预期内的失败使用相同的文档形状，带有 `"status": "error"` 以及一个携带 `code`、`field`、`reason` 和 `fix` 的 `error` 对象。
+- **`schema_version`** 目前为 `1`。在它保持不变期间，可能新增键，但不会重命名或删除任何键，值的类型也不会改变。
+- **`profile show --json`** 打印配置档案本身，因此其中的 `schema_version` 是配置档案的版本（目前同样为 `1`）。
+- **`harnesses list --json` 和 `harnesses detect --json`** 打印一个数组，每个工具一个对象，所以没有
+  `schema_version` 键。把它们的结构视为版本 `1`。
+- **预期内错误**带有 `"status": "error"` 以及含 `code`、`field`、`reason` 和 `fix` 的
+  `error` 对象。
 
 ## 退出码
 
-每个命令都使用同一小组退出码；每个页面列出该命令可能返回的退出码。
+各页面列出其命令可能返回的代码。
 
 | 代码 | 含义 |
 |---|---|
 | 0 | 成功 |
 | 1 | 预期内的失败：校验、配置档案、工具、项目或适配器错误 |
-| 2 | 部分结果：命令只完成了部分工作，例如某次运行在失败前写入、移除或恢复了文件，某次 `status` 或 `harnesses list` 运行中有适配器未能报告，或某次卸载留下了 Apothem 的部分文件（仅限页面中列出此代码的命令） |
-| 64 | 用法错误：未知的选项或命令、缺失的必需选项，或无效的选项值 |
+| 2 | 部分结果：命令只完成了一部分工作 |
+| 64 | 用法错误：未知的选项或命令、缺少必填选项，或选项值无效 |
+| 70 | Apothem 未预料到的错误：它会打印一段 Python traceback |
 
-用法错误绝不会触及文件系统。在 `--json`（或 `--format json`）下，它会打印一个带有 `"code": "cli.usage"` 的错误文档，而不是纯文本的用法说明，因此自动化流程可以将输错的标志与部分写入区分开来。
+用法错误绝不改动任何文件。使用 `--json` 时，它打印一个代码为 `cli.usage`
+的错误文档，因此脚本能把敲错的选项和部分写入区分开。
 
-有关斜杠命令和更高层级的 CLI 概览，请参阅 [CLI 概览](/docs/reference/cli)和[斜杠命令](/docs/reference/commands)参考页面。
+所有选项的汇总表见 [CLI 概览](/docs/reference/cli)。斜杠命令见[斜杠命令](/docs/reference/commands)。

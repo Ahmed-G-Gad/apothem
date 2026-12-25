@@ -1,0 +1,103 @@
+# Per rules/agent-capability-discipline.md §1 / §3 / §7 and the matrix
+# companion §3. Grok Build has two apps that read one project: the desktop app
+# (the Agents Window) and the terminal app (`grok`). Both read MCP servers from
+# .cursor/mcp.json, the desktop app also from ~/.cursor/mcp.json, and the
+# terminal app also from the [mcp_servers] table in ~/.grok/config.toml. Rules
+# surface as MDC files under .cursor/rules/, which both apps read. The adapter
+# delivers that project rules file, installs skills and command skills at the
+# shared user-level ~/.agents/skills/ (the one skills folder both apps read) and
+# the rules and templates corpus at ~/.config/apothem/, and writes Apothem's
+# agents as subagents in .cursor/agents/ for the desktop app and .grok/agents/
+# for the terminal app (project scope only). Grok Build delegates to subagents
+# natively (docs.grok.com/build/agents-window/subagents). It registers one hook,
+# sessionStart (the session bootstrap, whose additional_context the desktop app
+# adds to the conversation), in the operator's project hook file
+# .cursor/hooks.json, which both apps read, merged by command text, with the
+# scripts under .apothem/support/grok-build/hooks/; no tool-event hook is
+# registered in this version. The Grok Build plugin mechanism is
+# operator-driven.
+
+mcp_servers:
+  - user-scope-~/.cursor/mcp.json
+  - project-scope-.cursor/mcp.json
+  - user-scope-~/.grok/config.toml
+# Operator-owned MCP surface: the adapter recognizes it but authors no entries.
+mcp_servers_authored: false
+sub_agent_dispatch: true
+custom_command_support: "skills"
+recommended_postfix_rendering: "plain-text"
+long_context_compaction: "profile-managed"
+context_ignore_surface: "not-documented-in-current-pin"
+layered_context_surface: ".cursor/rules MDC files plus .cursor/agents/*.md and .grok/agents/*.md subagents, .cursor/hooks.json hooks with scripts in .apothem/support/grok-build/hooks/, ~/.agents/skills (skills and command skills) and ~/.config/apothem/{rules,templates}"
+lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
+hook_learning_capture: "hooks.json-hooks"
+standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
+# web-fetch / browser-retrieval surface — the backing capability dimension for
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed: the desktop app's agent has a Browser tool
+# that visits URLs (docs.grok.com/build/agents-window/agent/tools/browser,
+# retrieved 2026-12-21). The evidence triple (vendor-doc-url, snapshot-id,
+# snapshot-date) lives at its canonical home, STANDARD-CONVENTION-PIN.md
+# "Web-Fetch / Browser-Retrieval Surface", per
+# rules/agent-capability-discipline-matrix.md §1A.
+web_fetch: "yes"
+tool_surface_restrictions:
+  - secrets-paths
+  - destructive-shell-ops
+  - network-write-unsigned
+system_prompt_template_path: "templates/apothem-rules.mdc"
+agent_memory_surface: "n/a"
+
+# Commands ship as skills in ~/.agents/skills/ with the shared skill emission, so the
+# bytes are the same whichever adapter writes the folder: version, updated and
+# portability fold under the standard `metadata` map, and the other source keys
+# stay top-level. The Grok Build skills page (read 2026-12-21,
+# https://docs.grok.com/build/agents-window/skills) lists name, description,
+# paths, disable-model-invocation, icon, color and metadata. With
+# disable-model-invocation true "the agent won't apply the skill automatically",
+# and you invoke it with /skill-name, which is Claude Code's meaning, so
+# disable-model-invocation maps natively. Grok Build documents no allowed-tools;
+# how it treats the keys it does not list is the open question recorded in
+# STANDARD-CONVENTION-PIN.md.
+conversion_losses:
+  commands:
+    name: "native:name"
+    description: "native:description"
+    argument-hint: "ignored"
+    disable-model-invocation: "native:disable-model-invocation"
+    allowed-tools: "ignored"
+    version: "native:metadata.version"
+    updated: "native:metadata.updated"
+    portability: "native:metadata.portability"
+
+# Agents ship as Grok Build subagents in <project>/.cursor/agents/<name>.md and
+# <project>/.grok/agents/<name>.md (see
+# harnesses/_shared/install_driver_agent_copilot_grok_build.py). Grok Build
+# documents name, description, model, readonly and is_background, and no tools
+# key: a subagent inherits every tool of the parent. The one restriction Grok
+# Build can enforce is readonly: true (no file edits, no state-changing shell
+# commands), so the source tools and disallowedTools reduce to that flag,
+# written only for the agents that are read-only and hold no Bash (the others
+# inherit every Grok Build tool). The read-only agents that keep Bash get no
+# flag, since readonly would bar their test and lint runs, and their
+# descriptions drop the read-only label that Grok Build would not enforce (the
+# body is copied unchanged, so it still says read-only). maxTurns has no Grok
+# Build key, no model is written, and version, updated and portability are
+# Apothem metadata Grok Build does not list.
+  agents:
+    name: "native:name"
+    description: "native:description"
+    tools: "native:readonly"
+    disallowedTools: "native:readonly"
+    maxTurns: "dropped"
+    version: "dropped"
+    updated: "dropped"
+    portability: "dropped"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "built-in"
+  desktop: "via-mcp"

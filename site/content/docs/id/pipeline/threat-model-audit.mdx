@@ -1,68 +1,36 @@
 ---
 title: "/threat-model-audit"
-description: "/threat-model-audit — Pass audit pemodelan ancaman terhadap metodologi STRIDE + PASTA."
+description: "Memodelkan ancaman pada repositori dengan STRIDE, PASTA, dan peta batas kepercayaannya."
 machineTranslated: true
-sourceHash: "b37737d629f69239"
+sourceHash: "dcb05ce3e2833e82"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Pemodel ancaman
-- **Posisi pipeline:** benteng
+Memetakan tempat kepercayaan berubah dalam sebuah sistem dan mencantumkan bagaimana setiap bagian bisa diserang. Perintah ini
+memakai STRIDE dan PASTA dengan OWASP Threat Modeling dan MITRE ATT&CK, dan untuk sistem
+yang dibangun di atas model bahasa juga MITRE ATLAS dan prompt injection. Penyerang dikelompokkan menurut
+daftar jenis penyerang milik proyek Anda, atau menurut daftar bawaan bila proyek tidak memilikinya.
 
-Pass audit pemodelan ancaman terhadap metodologi STRIDE + PASTA.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/threat-model-audit
+```text
+/threat-model-audit path/to/repo/ [--focus BOUNDARY_OR_ACTOR] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/repo/` | Wajib. Repositorinya. |
+| `--focus` | Mencakup satu batas kepercayaan atau satu jenis penyerang. |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/threat-model-audit [path/to/target/] [--dry-run]
-```
+## Yang perlu Anda ketahui
 
-## Masukan
+- Perintah membaca temuan keamanan, dependensi, dan rantai pasok bila ada, jadi jalankan
+  audit-audit tersebut lebih dulu.
+- Perintah menolak bila tidak bisa menentukan letak batas kepercayaannya.
 
-Arsitektur dan aliran data repositori host.
+## Yang ditulis
 
-## Keluaran
-
-Laporan temuan model-ancaman yang dideduplikasi dan dipilah berdasarkan keparahan (hanya-laporan; remediasi dirutekan ke `/fortress` / `/elevate`).
-
-## Hilir
-
-Dimensi model-ancaman dari urutan tinjauan audit — disapu secara paralel oleh `/audit` dan diremediasi oleh `/fortress`.
-
-## Fase alur kerja
-
-Perintah ini menjalankan pass audit pemodelan-ancaman atas repositori host:
-
-1. **Memetakan permukaan** — Mencantumkan arsitektur, titik masuk, batas kepercayaan, dan aliran data.
-2. **Memodelkan ancaman** — Menerapkan metodologi STRIDE + PASTA pada setiap batas dan aset.
-3. **Memilah temuan** — Memeringkat setiap ancaman berdasarkan keparahan dengan alasan pendorong konkret.
-4. **Memancarkan laporan** — Menyintesis temuan yang dideduplikasi dan dipilah berdasarkan keparahan (hanya-laporan).
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Tidak ada permukaan arsitektur | Target tidak punya batas aliran-data yang dapat ditemukan | Arahkan audit ke repositori dengan titik masuk dan batas kepercayaan yang dapat dipetakan |
-| Temuan tanpa lingkup | Ancaman diklaim tanpa lokus | Lampirkan aset / batas terdampak dan sel metodologi yang gagal |
-| Remediasi diharapkan | Audit hanya-laporan | Rutekan temuan ke `/fortress` (remediasi) atau `/elevate` |
-
-## Contoh
-
-```bash
-# Dry-run untuk mempratinjau cakupan audit
-/threat-model-audit --dry-run
-
-# Audit sebuah repositori target
-/threat-model-audit path/to/target/
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+`_inputs/threat-model-audit-findings.md`, dengan diagram batas kepercayaan. Ini adalah
+audit terakhir dalam urutan; berikutnya
+[`/release check`](/docs/pipeline/release). Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

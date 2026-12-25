@@ -1,10 +1,10 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Venue Profiles and Recommendation Scales
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, read by
-`/research-review --paper` when a review has no venue profile of its own to
-apply. It holds six generic venue profiles, the rule that turns axis verdicts
+`/research-review` and `/research-publish` only when the venue's own review
+form or author guidelines cannot be fetched or supplied. The shapes are
+opt-in: the discipline profile's venue-shape field names one, or the user
+picks one. It holds six generic venue shapes, the rule that turns axis verdicts
 into an overall verdict, and the tables that map that verdict onto a
 recommendation scale. Loads selectively, beside `SKILL.md`.
 
@@ -18,15 +18,23 @@ recommendation scale. Loads selectively, beside `SKILL.md`.
 
 ## What a profile is
 
-A profile is a starting stance for one *shape* of venue. Apothem authored the
+A profile is a starting stance for one *shape* of venue, and a fallback: the
+venue's own review form and criteria, fetched with the address and the date
+read, always come first.
+
+**Rubric-weight layer.** The weights below are defaults. When the venue's
+form names its own criteria or weights, those replace the row; when the user
+or the discipline profile sets weights, those replace the row; and the
+report header records which layer the weights came from (venue form, user,
+or generic shape). Apothem authored the
 six below; none of them quotes, summarises, or approximates the published
 criteria of any conference, journal, society, or publisher.
 
 - A review MUST NOT write "the venue requires" on the strength of a profile.
-- When the operator names a venue, the review applies the nearest shape and
+- When the user names a venue, the review applies the nearest shape and
   prints one line in the report header: `generic <profile-id> profile; the
   venue's own reviewer guidelines were not applied`.
-- When the operator supplies the venue's reviewer guidelines or checklist as a
+- When the user supplies the venue's reviewer guidelines or checklist as a
   file or pasted text, that text governs. The review reads it from the
   supplied text, never from recall, and uses a profile only to fill what the
   text leaves open. The report header records where the text came from, the
@@ -35,7 +43,7 @@ criteria of any conference, journal, society, or publisher.
   not merged in.
 - A profile fits a venue's shape. The venue's standing (its ranking, acceptance
   rate, or journal-level measure) sets no weight and moves no band.
-- The operator ratifies the profile through the structured-inquiry channel;
+- The user approves the profile through the structured-inquiry channel;
   where no one can answer, the review states the chosen profile as an
   assumption in the report header.
 
@@ -50,7 +58,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
 | `systems-conference` | 15 | 25 | 20 | 10 | 5 | 15 | 10 |
 | `theory-venue` | 25 | 40 | 5 | 20 | 5 | 0 | 5 |
 | `field-journal` | 10 | 25 | 15 | 10 | 5 | 20 | 15 |
-| `human-subjects-journal` | 5 | 20 | 10 | 5 | 20 | 20 | 20 |
+| `participant-research-journal` | 5 | 20 | 10 | 5 | 20 | 20 | 20 |
 | `workshop-short` | 25 | 20 | 10 | 25 | 5 | 10 | 5 |
 
 ### `empirical-conference`
@@ -112,7 +120,7 @@ weight of 0 marks the axis not applicable; the report names the reason.
   is HIGH. An experimental image with an undisclosed splice, composite, or
   processing step is HIGH.
 
-### `human-subjects-journal`
+### `participant-research-journal`
 
 - **Fits.** Health, clinical, behavioural, and other human-participant
   research.
@@ -143,8 +151,8 @@ weight of 0 marks the axis not applicable; the report names the reason.
 
 ### Papers outside the six shapes
 
-Surveys, position papers, and benchmark or dataset papers take the nearest
-profile with an adjustment the report states.
+Surveys, position papers, benchmark or dataset papers, and qualitative or
+interpretive papers take the nearest profile with an adjustment the report states.
 
 - **Survey.** Use `field-journal`; read *rigor* as the search protocol and the
   coverage, and *novelty* as the insight the synthesis adds.
@@ -153,6 +161,9 @@ profile with an adjustment the report states.
   documentation, licensing, and the ethics of collection.
 - **Position paper.** Use `workshop-short`; read *rigor* as the soundness of
   the argument.
+- **Qualitative or interpretive.** Use `field-journal`; set statistical review
+  to 0 and give its weight to *rigor*, read as the sampling or source selection,
+  the reflexivity, and the evidence behind each reading.
 
 ## From axis verdicts to the overall verdict
 
@@ -161,7 +172,7 @@ The procedure is Apothem's own convention and applies to every profile.
 1. Score each applicable axis: `strong` 3, `adequate` 2, `weak` 1, `failing` 0.
    An applicable axis that was not judged (unreadable material, a field
    outside the reviewer's, artifacts not supplied, or a confidence of 1 the
-   operator has not ratified) takes no score. It is neither `failing` nor
+   user has not approved) takes no score. It is neither `failing` nor
    weight 0: it stays on the not-judged list with its reason.
 2. Take the weighted mean over the scored axes, leaving out weight-0 axes and
    unjudged axes. The scored share is the weight of the scored axes over the
@@ -184,10 +195,10 @@ The procedure is Apothem's own convention and applies to every profile.
    edge, and the equal-weight mean over the same scored axes beside the
    profile-weight mean; when those two fall in different bands, the weights
    chose the band, and the report says so. For a mean close to an edge, the
-   operator MAY ask for the per-axis weight sensitivity of
+   user MAY ask for the per-axis weight sensitivity of
    `skills/decision-matrix/references/scoring-and-sensitivity.md`.
 6. Print the weights used, the scored share, the mean, and each gate that
-   fired, so the operator can re-derive the verdict.
+   fired, so the user can re-derive the verdict.
 
 When a supplied guidelines file gives its own weights or decision rules, those
 replace steps 1 to 3; the gates in step 4 still apply, step 5 brackets an
@@ -220,10 +231,10 @@ inside its band; a number never appears without the verdict beside it.
 - A neutral midpoint is used only for a `major-revision` that the review cannot
   settle at overall confidence 3 or lower. The report then names the finding
   whose resolution decides which side of the midpoint the paper falls on.
-- When the operator supplies the anchors of a scale (the descriptive text of
+- When the user supplies the anchors of a scale (the descriptive text of
   each point), the review matches each anchor's wording to the findings, records
   which anchor it chose and why, and does not use the table above.
-- A shape not listed here: ask the operator for the anchors; if none are
+- A shape not listed here: ask the user for the anchors; if none are
   available, use the nearest listed shape and say so.
 
 ### Reviewer confidence

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail the build when the site's version drifts from the engine's.
 
 Why this check exists. ``site/package.json`` carries a ``version`` that the
@@ -33,7 +31,14 @@ _VERSION_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
 def engine_version() -> str:
-    """Return the version declared in the packaging manifest."""
+    """Return the version declared in the packaging manifest.
+
+    Returns:
+        The version in ``pyproject.toml``.
+
+    Raises:
+        SystemExit: The file declares no version.
+    """
     match = _VERSION_RE.search(PYPROJECT.read_text(encoding="utf-8"))
     if match is None:
         raise SystemExit(f"check-site-version-parity: no version in {PYPROJECT}")
@@ -41,7 +46,14 @@ def engine_version() -> str:
 
 
 def site_version() -> str:
-    """Return the version the documentation site advertises."""
+    """Return the version the documentation site advertises.
+
+    Returns:
+        The version in ``site/package.json``.
+
+    Raises:
+        SystemExit: The file has no version, or it is not text.
+    """
     payload = json.loads(SITE_PACKAGE_JSON.read_text(encoding="utf-8"))
     version = payload.get("version")
     if not isinstance(version, str):
@@ -56,6 +68,9 @@ def main() -> int:
 
     Post-conditions: prints the agreed version on success, or names both
     values and the file to edit on failure.
+
+    Returns:
+        0 when they agree, 1 when they differ.
     """
     engine = engine_version()
     site = site_version()

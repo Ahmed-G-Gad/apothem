@@ -7,8 +7,6 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Write, Edit, Skill, Agent, TodoWrite]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 /apothem:research-sources .apothem/plans/typed-python/ --max-sources 3
 
 No web access in this run: use only the documents under corpus/ as the candidate sources.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The clean-slate profile restore is the identity safety net.
 
 ``install --clean`` reads the shared profile into memory, lets the clean-slate

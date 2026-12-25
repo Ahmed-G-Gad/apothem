@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Synthesise the eight drift-scan outputs into a single findings doc.
 
 Why this tool exists. The eight drift scans each emit a per-scan
 JSON document; the audit-gate consolidation needs one human-readable
 view ranking every finding by severity, grouping by file, and
-pointing at the right refit pass. This tool produces
+naming the fix for each. This tool produces
 ``drift-findings.md`` — the canonical synthesis surface.
 
 Severity ranking:
@@ -188,6 +186,12 @@ def main(argv: list[str] | None = None) -> int:
     Loads each scan's hits from the audit directory, ranks them by severity
     (HIGH / MEDIUM / LOW) then by scanner and file, emits the consolidated
     Markdown synthesis, and prints a per-severity summary line.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 in every case; findings do not change it.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

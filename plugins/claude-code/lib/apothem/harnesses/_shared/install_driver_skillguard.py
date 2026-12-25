@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Guards for the skill folders in a user-level folder.
 
 A user-level skills folder is read by many tools, so a folder this driver is
@@ -17,10 +15,8 @@ from pathlib import Path
 
 from apothem.lib import install_ledger
 from apothem.lib.harness_materializer import extract_managed_block
-from apothem.lib.harness_registry import (
-    SUPPORTED_PACKAGE_KEYS,
-    public_id_for_package_key,
-)
+from apothem.lib.harness_registry import SUPPORTED_PACKAGE_KEYS
+from apothem.lib.next_command import ANY_UPDATE
 from apothem.lib.propagation import InstallEntry, resolve_target, user_home
 
 from .install_driver_digests import file_digest
@@ -43,7 +39,6 @@ UNPROVEN = "unproven"
 _PRESENT, _GONE, _UNKNOWN = "present", "gone", "unknown"
 
 _UNLISTED_REASON = "a skill folder with this name is not one Apothem wrote"
-_ANY_UPDATE = "apothem update for this harness"
 
 
 def unproven_advice(where: str, command: str) -> str:
@@ -64,32 +59,14 @@ def unproven_advice(where: str, command: str) -> str:
     )
 
 
-def update_command(harness: str, project: str | None) -> str:
-    """Return ``apothem update --harness <harness>``, with ``--project <project>``."""
-    scope = "" if project is None else f" --project {project}"
-    return f"apothem update --harness {harness}{scope}"
-
-
-def _install_command(harness_name: str | None, project_root: Path | None) -> str:
-    """Return the update an install or update warning names for *harness_name*.
-
-    The project is named in words: the operator gave it to this run, and only
-    the CLI quotes a path for a shell.
-    """
-    try:
-        command = update_command(public_id_for_package_key(harness_name or ""), None)
-    except KeyError:
-        return _ANY_UPDATE
-    if project_root is None:
-        return command
-    return f"{command} with the same --project as this run"
-
-
 def home_text(folder: Path) -> str:
     """Return *folder* as ``~/.../`` when it is under the home, else as written.
 
     ``verify`` names a user-home folder the same way, and a copied message
     then holds no username.
+
+    Returns:
+        The text; a folder under the home ends with a slash.
     """
     try:
         relative = folder.relative_to(user_home())
@@ -111,6 +88,9 @@ def root_state(root: Path) -> str:
     proof. An unknown one says nothing about whether the operator replaced a
     shared folder since, so its record must prove the folder, as a gone one's
     must.
+
+    Returns:
+        One of the three words.
     """
     try:
         Path(root.anchor or ".").stat()
@@ -142,6 +122,9 @@ def holds_apothem_files(
     root-local target leaves only the folder to go by, so it counts as holding
     them. A file that cannot be read shows nothing, and the next target is
     read. *memo* is the caller's (see :func:`path_key`).
+
+    Returns:
+        ``True`` also when the record lists no file under *root*.
     """
     memo = {} if memo is None else memo  # one pass: each folder resolved once
     base = Path(os.path.normpath(root))
@@ -252,13 +235,9 @@ class SkillGuard:
     it holds exactly what one of those earlier records lists.
     """
 
-    def __init__(self, evidence: HolderIndex | None, command: str = "") -> None:
-        """Bind the ledger *evidence*; ``None`` means it could not be read.
-
-        *command* is the update an unproven folder's warning names.
-        """
+    def __init__(self, evidence: HolderIndex | None) -> None:
+        """Bind the ledger *evidence*; ``None`` means it could not be read."""
         self._evidence = evidence
-        self._command = command or _ANY_UPDATE
         self.conflicts: list[MaterializationResult] = []
         self._records: dict[Holder, install_ledger.LedgerRecord | None] = {}
         self._lives: dict[Holder, bool] = {}
@@ -272,31 +251,29 @@ class SkillGuard:
         return self._evidence is not None
 
     @classmethod
-    def for_entry(
-        cls, entry: InstallEntry, harness_name: str, project_root: Path | None
-    ) -> SkillGuard | None:
+    def for_entry(cls, entry: InstallEntry) -> SkillGuard | None:
         """Return :meth:`load` for a user-level *entry*, ``None`` for any other."""
-        return cls.load(harness_name, project_root) if entry.user_level else None
+        return cls.load() if entry.user_level else None
 
     @classmethod
-    def load(
-        cls, harness_name: str | None = None, project_root: Path | None = None
-    ) -> SkillGuard:
+    def load(cls) -> SkillGuard:
         """Read the ledger evidence; an unreadable ledger proves nothing.
 
-        *harness_name* (a package key) and *project_root* name the install
-        whose warnings this guard writes, for the update they name.
+        Returns:
+            A guard; without readable evidence it can prove no folder Apothem's.
         """
-        command = _install_command(harness_name, project_root)
         try:
-            return cls(holder_index(), command)
+            return cls(holder_index())
         except (install_ledger.LedgerError, OSError, ValueError):
-            return cls(None, command)
+            return cls(None)
 
     def check(self, directory: Path, matches: bool) -> MaterializationResult | None:
         """Return a ``warning`` result when *directory* must be left alone, else ``None``.
 
         *matches* says the folder already holds exactly what would be written.
+
+        Returns:
+            The warning, which the guard also keeps in ``conflicts``, or ``None``.
         """
         if matches or not (directory.exists() or directory.is_symlink()):
             return None
@@ -305,10 +282,10 @@ class SkillGuard:
             return None
         if verdict == UNPROVEN:
             message = f"skipped {directory}, which Apothem cannot prove it wrote: "
-            message += unproven_advice(home_text(directory.parent), self._command)
+            message += unproven_advice(home_text(directory.parent), ANY_UPDATE)
         else:
             message = f"skipped {directory}: {_UNLISTED_REASON}; rename or move "
-            message += "it, then run apothem update"
+            message += f"it, then run {ANY_UPDATE}"
         conflict = _result(
             "warning",
             "skill_conflict",
@@ -328,6 +305,9 @@ class SkillGuard:
         or when only earlier install records listed it and none of them shows
         it as written. Whether the folder already matches the emission is the
         caller's test.
+
+        Returns:
+            The reason, or ``None``.
         """
         holders = self._holders(directory)
         if not holders:
@@ -448,6 +428,9 @@ def user_level_folders_ok(entry: InstallEntry, folders: Iterable[Path]) -> bool:
     exist. That passes when a different adapter wrote the folder and fails after
     a partial write or a manual deletion. (Whether the folder is Apothem's is a
     separate test, :class:`SkillGuard`.)
+
+    Returns:
+        ``True`` also when there is no folder to check.
     """
     if entry.mode in SKILL_MODES:
         return all((folder / "SKILL.md").is_file() for folder in folders)
@@ -462,6 +445,5 @@ __all__ = [
     "home_text",
     "root_state",
     "unproven_advice",
-    "update_command",
     "user_level_folders_ok",
 ]

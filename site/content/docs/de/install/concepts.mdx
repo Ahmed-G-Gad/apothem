@@ -1,68 +1,46 @@
 ---
 title: "Konzepte"
-description: "Glossar mit Definitionen für gemeinsame Profile, Harness-Adapter, Regeln, Hooks, Konformitäts-Gates, Skills und delegierte Worker in Apothem."
+description: "Glossar zu gemeinsamen Profilen, Harness-Adaptern, Regeln, Hooks, Konformitäts-Gates, Skills und delegierten Helfern in Apothem."
 machineTranslated: true
-sourceHash: "193a5b7bebde1a9c"
+sourceHash: "d4b1e5246f5b8eb2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Eine Kurzreferenz für die Begriffe, denen Sie in der gesamten Apothem-Dokumentation begegnen.
+Sie schreiben ein **gemeinsames Profil**. Für jeden **Harness** (ein Coding-Assistenten-Werkzeug
+wie Claude Code) macht ein **Adapter** aus dem Profil und den Dateien, die Apothem mitbringt,
+die eigene Konfiguration dieses Werkzeugs. Das [Glossar](/docs/glossary) behandelt die übrigen
+Begriffe.
 
-## Gemeinsames Profil
+## Die Teile, mit denen Sie arbeiten
 
-Eine schema-validierte YAML-Datei unter `~/.config/apothem/profile.yaml` (mit `--profile PATH` überschreibbar).
-Sie ist die einzige Quelle der Wahrheit für Ihre Identität, Präferenzen und Konfiguration; jeder
-Harness-Adapter liest sie bei der Installation und leitet daraus die native Konfiguration dieses Harness ab.
+| Begriff | Was er ist |
+| --- | --- |
+| Gemeinsames Profil | Eine YAML-Datei unter `~/.config/apothem/profile.yaml` (oder `--profile PATH`) mit Ihrer Identität, Ihren Vorlieben, Regeln und Werkzeugeinstellungen. Siehe [Das Profil bearbeiten](/docs/how-to/editing-the-profile). |
+| Harness-Adapter | Der Teil von Apothem, der die Dateien eines Werkzeugs schreibt. Es gibt [zwanzig](/docs/harnesses). |
+| Benutzerbereich, Projektbereich | Ein Harness im Benutzerbereich wird in Ihrem Home-Verzeichnis konfiguriert, einer im Projektbereich innerhalb eines Projekts, das Sie mit `--project` nennen. |
 
-## Harness-Adapter
+## Was eine Installation schreibt
 
-Ein plattformspezifischer Adapter, der das gemeinsame Profil in das native Konfigurationsformat eines
-bestimmten Harness übersetzt. Die unterstützten Laufzeiten sind aufgeführt in:
+| Element | Was es tut |
+| --- | --- |
+| Regel | Eine Markdown-Datei, die dem Assistenten sagt, wie er sich verhalten soll. Fünf werden in jeder Sitzung geladen, die anderen nur bei bestimmten Dateien. Siehe [Regeln schreiben](/docs/usage/writing-rules). |
+| Slash-Befehl | Eine benannte Aufgabe, die Sie durch Eintippen starten, etwa `/plan-spec`. Siehe [Slash-Befehle](/docs/reference/commands). |
+| Skill | Eine `SKILL.md`-Datei mit Anweisungen für eine Art von Aufgabe, geladen, wenn die Aufgabe sie verlangt. Siehe [Skills](/docs/reference/skills). |
+| Delegierter Helfer | Ein Helfer mit eigenen Anweisungen und Werkzeugbeschränkungen, etwa ein Faktenprüfer oder ein Sicherheitsscanner. Siehe [Delegierte Helfer](/docs/reference/agents). |
+| Hook | Ein Skript, das der Harness bei einem Ereignis ausführt, etwa beim Sitzungsstart oder kurz bevor eine Datei geschrieben wird. Standardmäßig erinnern und warnen Hooks. Siehe [Hooks](/docs/reference/hooks). |
+| Ausgabestil | Eine Wahl von Ton und Antwortformat. Siehe [Ausgabestile](/docs/reference/output-styles). |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
-
-Apothem zu installieren bedeutet immer: das gemeinsame Profil installieren und anschließend einen oder mehrere
-Adapter materialisieren.
-
-## Verhaltensregel
-
-Eine Markdown-Datei unter src/apothem/rules/, die bei jeder Interaktion geladen wird (always-on) oder
-nur beim Bearbeiten von Dateien unter einem bestimmten Pfad (pfadgefiltert). Regeln kodifizieren, wie sich der
-Harness verhalten soll. Vier Regeln sind always-on: `agnostic-posture`, `authority-inquiry`,
-`session-closure` und `context-management`. Der Regelindex, `apothem-rule-index`, wird mit
-ihnen geladen und nennt jede andere Regel und wann sie zu lesen ist. Ein Harness, der Regeln nicht
-nach Pfad eingrenzt, lädt keine der übrigen, daher findet eine Sitzung sie über den Index.
-
-## Hook
-
-Ein Python-Skript, das in der Hook-Konfiguration eines Harness (settings.json für Claude Code) registriert ist und bei Lebenszyklus-Ereignissen wie PreToolUse, PostToolUse, SessionStart und Stop ausgelöst wird; einige Adapter registrieren außerdem PreCompact und PostCompact. Hooks erzwingen Konformitäts-Mandate in Echtzeit, bevor die Ausgabe die Festplatte erreicht. Adapter für Harnesses ohne Hook-Mechanismus lassen ihn weg.
+Was ein Werkzeug nicht im eigenen Format laden kann, liegt in einem Ordner von Apothem und
+wird in der Anweisungsdatei des Werkzeugs genannt. Jede [Harness-Seite](/docs/harnesses) führt
+auf, was wohin kommt.
 
 ## Konformitäts-Gate
 
-Der mechanische Anteil des fünfzehnstufigen Pre-Emission-Gates (M1-M15) — die maschinell prüfbaren
-Validatoren, die vor der Ausgabe eines Artefakts laufen; standardmäßig beratend, blockierend
-unter `--strict`. Das Pre-Emission-Gate ist die Qualitätsuntergrenze; das
-Konformitäts-Gate führt seine maschinell prüfbaren Stufen aus, und Hooks erzwingen einzelne Stufen in Echtzeit.
+Automatische Prüfungen von Dateien, bevor sie geschrieben oder committet werden, etwa auf ein
+fehlendes Feld in einer Regeldatei. Es meldet, was es findet, und blockiert nur, wenn Sie
+`--strict` angeben. Siehe [Konformitäts-Gate](/docs/usage/conformity-gate).
 
 ## Plan-Suite
 
-Ein strukturiertes Verzeichnis unter &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/, das eine Spezifikation, einen Masterplan, phasenbezogene
-PHASE.md-Dateien und Ausgabeartefakte enthält. Die /plan-Pipeline verwaltet Plan-Suiten.
-
-## Skill
-
-Eine wiederverwendbare, per Slash-Befehl aufrufbare Technik, gebündelt als SKILL.md-Datei unter
-src/apothem/skills/&lt;name&gt;/. Skills erweitern die Slash-Befehl-Oberfläche über die integrierte
-/plan-Pipeline hinaus.
-
-## Delegierter Worker
-
-Ein persistenter, zweckgebundener Assistent, definiert am kanonischen Pfad:
-
-```text
-src/apothem/agents/<name>.md
-```
-
-Delegierte Worker übernehmen Recherche, Auditing, Qualitätsprüfung und Speicherverwaltung.
+Ein datierter Ordner mit verknüpften Planungsdateien unter `<project>/.apothem/plans/`, den die
+`/plan`-Befehle anlegen und abarbeiten. Eine neue Sitzung kann dort weitermachen, wo die letzte
+aufgehört hat. Siehe [Pläne erstellen](/docs/usage/authoring-plans).

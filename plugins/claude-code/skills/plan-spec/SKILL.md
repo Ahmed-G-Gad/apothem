@@ -1,16 +1,10 @@
 ---
 name: "plan-spec"
 description: "Turns notes or rough requirements into a spec that keeps the author's wording. Use for 'turn these notes into a spec'."
-argument-hint: "[path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]"
+argument-hint: "[path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--no-brief] [--no-draft-review] [--quick SLUG [--tag TAG]]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-24"
-  portability: "universal"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # /plan-spec — Prose-to-Spec Lifecycle Command
 
@@ -25,7 +19,7 @@ You are the **Forge** — the upstream prose-refinement stage of the `/plan` pip
 - every tonal choice (bold · italic · ALL-CAPS · repeated intensifiers · slash-alternations · paired adjectives · rhetorical repetition) survives at its structural counterpart, and
 - every preserved element is paired with its potent operational form.
 
-The Forge runs under four operational disciplines and emits five appendices inline, yet stays a single-pass handoff surface: no duplicated round-trip prose, appendices proportionate to source complexity, downstream evidence routed to the suite's `_outputs/` rather than inflating the spec.
+The Forge runs under four operational disciplines and emits the spec as a folder of small linked files under `_spec/` (the `spec.md` entry, `mission.md`, and one file per appendix), yet stays a single-pass handoff surface: no duplicated round-trip prose, appendices proportionate to source complexity, downstream evidence routed to the suite's `_outputs/` rather than inflating the spec.
 
 ### When not to use
 
@@ -35,7 +29,7 @@ Framing a research question belongs to research-spec.
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — Initial; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — Initial; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
@@ -50,10 +44,12 @@ Framing a research question belongs to research-spec.
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
 | `path/to/prose-source` | Path or inline content | Yes | The free-form prose, raw notes, requirements document, or ad-hoc request to refine. A single file, a directory of fragments, or inline content piped via stdin. |
-| `--suite-name <kebab-case>` | Flag + value | No | The plan-suite folder name. If omitted, surface via the structured-inquiry channel at Phase 1 before any forge write. |
+| `--suite-name <kebab-case>` | Flag + value | No | The plan-suite slug. The suite folder is `<YYYY-MM-DD>-<slug>`, with today's UTC date. If omitted, surface via the structured-inquiry channel at Phase 1 before any forge write. |
 | `--refine-existing` | Flag | No | When the suite folder already carries a `_spec/spec.md`, treat the existing spec as the starting point and apply iterative refinement; otherwise the run starts from `_inputs/forge.md` and promotes to `_spec/spec.md` at G4. |
 | `--standalone` | Flag | No | Mark the invocation as standalone (no downstream `/plan-generate` consumer). The Handoff Manifest still emits with `downstream: none (standalone invocation)`; the manifest shape is `src/apothem/schemas/handoff-manifest.yaml`. |
-| `--quick <slug>` | Flag + value | No | Bypass Forge elicitation entirely; write a single lightweight plan file at `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`. Mutually exclusive with `--refine-existing` and the six-phase Forge workflow. See [Mode: `--quick`](#mode---quick-lightweight-plan-local-write). |
+| `--no-brief` | Flag | No | Skip the [Concept Brief](#concept-brief-before-phase-1) step. Use it when the approach is already settled. Implied by `--refine-existing` and `--quick`. |
+| `--no-draft-review` | Flag | No | Skip the [Draft Review](#draft-review-at-g4-before-promotion) pause; the draft is promoted once G4 passes. Implied by `--quick`. |
+| `--quick <slug>` | Flag + value | No | Bypass Forge elicitation entirely; write one short plan file at `<project-root>/.apothem/plans/<YYYY-MM-DD>-<kebab-slug>/plan.md`. Mutually exclusive with `--refine-existing` and the six-phase Forge workflow. See [Mode: `--quick`](#mode---quick-lightweight-plan-local-write). |
 | `--tag <tag>` | Flag + value | No | Repeatable. Adds a tag to the lightweight plan file's frontmatter `tags:` array. Meaningful only with `--quick`; ignored in Forge mode. |
 
 ---
@@ -66,28 +62,27 @@ Framing a research question belongs to research-spec.
 
 ## Workflow — Six Transformation Phases
 
+### Concept Brief (before Phase 1)
+
+> Moved to `references/step-01-concept-brief-before-phase-1.md`. MUST read it in full before executing this step.
+
 ### Phase 1 — Discovery & Extraction (Pre-G1)
 
-Read the prose source in full. For MASSIVE prose (>50K tokens), chunk via parallel `Explore` agents (one chunk per agent, ≤10K tokens each) and persist each extraction at `{suite}/_inputs/extract-chunk-{A,B,...}.md`. Capture the extraction record explicitly — every chunk file is an authoritative signal-source anchor referenced at Phase 6's Question-Resolution Audit.
-
-**Establish the suite folder.** Per `rules/context-management.md` §2.6.1, every `_inputs/` and `_spec/` directory is a direct child of a plan-suite folder. Two sub-cases:
-
-- **Suite name known up front (`--suite-name`):** create `{suite}/_inputs/forge.md` directly.
-- **Suite name not provided:** surface via the structured-inquiry channel (single-select; options derived from a prose-content scan; safe default named per §7.1 of the canonical-channel rule). The question fires before any forge write.
+> Moved to `references/step-02-discovery-extraction-pre-g1.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Meticulous Consideration (D1)
 
-> Moved to `references/step-02-meticulous-consideration.md`. MUST read it in full before executing this step.
+> Moved to `references/step-03-meticulous-consideration.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Potency Mapping (D2)
 
-> Moved to `references/step-03-potency-mapping.md`. MUST read it in full before executing this step.
+> Moved to `references/step-04-potency-mapping.md`. MUST read it in full before executing this step.
 
 ### Phase 4 — Preservation Verification (D3) — Three Levels
 
-> Moved to `references/step-04-preservation-verification-d3-three.md`. MUST read it in full before executing this step.
+> Moved to `references/step-05-preservation-verification-d3-three.md`. MUST read it in full before executing this step.
 
-### Phase 5 — Expertise Application (D4) — Seven Axes of Breadth
+### Phase 5 — Expertise Application (D4) — Seven Expertise Axes
 
 Every transformation attests which of the seven axes applied: Domain · Adjacent-domain · Meta-engineering · Operational · Process · Scholarly-technical-literature · Second-order-systems-thinking. Inline markers `**[Expertise amendment — axis: X — rationale: ...]**` at every amended locus.
 
@@ -95,11 +90,19 @@ Every transformation attests which of the seven axes applied: Domain · Adjacent
 
 ### Phase 6 — Question-Resolution Sweep (Ten Disciplines D1–D10) — Mandatory Gates G0–G5
 
-> Moved to `references/step-06-question-resolution-sweep-ten.md`. MUST read it in full before executing this step.
+> Moved to `references/step-07-question-resolution-sweep-ten.md`. MUST read it in full before executing this step.
+
+### Requirement Check (at G4, before the draft review)
+
+> Moved to `references/step-08-requirement-check-at-g4-before-the-draft.md`. MUST read it in full before executing this step.
+
+### Draft Review (at G4, before promotion)
+
+> Moved to `references/step-09-draft-review-at-g4-before-promotion.md`. MUST read it in full before executing this step.
 
 ### End-of-Command Synthesis
 
-> Moved to `references/step-07-end-of-command-synthesis.md`. MUST read it in full before executing this step.
+> Moved to `references/step-10-end-of-command-synthesis.md`. MUST read it in full before executing this step.
 
 ---
 
@@ -120,14 +123,7 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 
 ## Output
 
-| Artifact | Path | Purpose |
-| -------- | ---- | ------- |
-| Spec | `{suite}/_spec/spec.md` | The promoted spec ready for `/plan-generate`. Carries five appendices inline. |
-| Forge scratch | `{suite}/_inputs/forge.md` | Pre-promotion draft (deleted at G4 after promotion per the forge → spec lifecycle in `rules/context-management.md` §2.6.1). |
-| Extraction record | `{suite}/_inputs/extract-chunk-*.md` | Per-chunk extraction files for MASSIVE prose; preserved as authoritative signal-source anchors. |
-| Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Emitted unconditionally at G5 with `p0-unresolved: 0` and `p1-unresolved: 0` attestations. |
-
-**Five appendices inline** in `{suite}/_spec/spec.md`: Consideration Log (A) · Potency Map (B) · Preservation Audit (C) · Expertise-Gap Log (D) · Question-Resolution Audit (E). Appendices are proportionate — enough evidence to verify preservation and downstream generation, never repeated full-source transcripts or duplicate review reports.
+> Moved to `references/output.md`. MUST read it before the first step, because the steps write into the output, and again before producing the final output.
 
 ---
 
@@ -142,17 +138,17 @@ The invariant is checked at G4 (Pre-emission); failure on any condition holds th
 | Level-3 flattening | D3 L3: a tonal choice flattened at the analogous locus. | Re-weave in Phase 4; emit `**P2**` (escalating to `**P1**` where interpretive weight is material). |
 | Under-applied expertise axis | D4 ◇ Gate: an applicable axis carries no amendment. | Re-run Phase 5; emit `**[Expertise amendment — axis: X — rationale: ...]**`; emit `**P1**` block until applied. |
 | Silent default | D8 anti-pattern: any of the twelve silent-X patterns detected. | Halt emission; surface the silent-X via the structured-inquiry channel at the appropriate gate; log the recovery in the Question-Resolution Audit. |
-| Falsified Handoff Manifest | D7: manifest emitted with non-zero `p0-unresolved` or `p1-unresolved`. | P0 integrity failure; halt downstream; surface to operator. |
+| Falsified Handoff Manifest | D7: manifest reports zero `p0-unresolved` and `p1-unresolved` while the Question-Resolution Audit still shows an open P0 or P1 item, or is emitted with either count above zero. | P0 integrity failure; halt downstream; surface to operator. |
 
 ---
 
-## Verification Recipe (per §I.6)
+## Verification Recipe
 
 Where an installed copy holds this command as a skill directory (a `SKILL.md` plus `references/` files), run each `rg` below against that directory instead of `commands/plan-spec.md`, and count a step heading once even though it appears in both `SKILL.md` and its step file.
 
 1. **Frontmatter.** `rg --no-heading -nP '^name: "plan-spec"$' commands/plan-spec.md` returns 1 hit; `rg --no-heading -nP '^description: .+$' commands/plan-spec.md` returns 1 hit with a non-empty description.
 2. **Phase enumeration.** `rg --no-heading -nP '^### Phase [1-6] —' commands/plan-spec.md` returns 6 hits (one per transformation phase).
-3. **Discipline enumeration.** `rg --no-heading -nP '^- \*\*D[1-9]0?' commands/plan-spec.md` returns at least 14 hits (D1–D4 operational + D1–D10 structured-inquiry disciplines).
+3. **Discipline enumeration.** `rg --no-heading -nP '^- \*\*D[1-9]0?' commands/plan-spec.md` returns 10 hits (the ten structured-inquiry disciplines D1–D10 of Phase 6).
 4. **Gate enumeration.** `rg --no-heading -nP '\*\*G[0-5]\*\*' commands/plan-spec.md` returns 6 hits (G0–G5).
 5. **Self-application attestation.** `/plan-spec --self-application-attestation` emits a PASS attestation per the four-discipline invariant; the attestation lists each of the six conditions with a PASS verdict.
 6. **Standalone-invocation attestation.** `/plan-spec --standalone <prose-path>` emits the Handoff Manifest with `downstream: none (standalone invocation)`; no silent terminal-ness.
@@ -168,37 +164,37 @@ Where an installed copy holds this command as a skill directory (a `SKILL.md` pl
 
 ## Self-Application Attestation
 
-`/plan-spec --self-application-attestation` runs the verification recipe (§I.6 above) against this command file and emits a PASS/FAIL verdict per condition. The attestation is the canonical reflexive self-check (recursive self-application); failure on any condition surfaces as a `**P1**` block.
+`/plan-spec --self-application-attestation` runs the Verification Recipe above against this command file and emits a PASS/FAIL verdict per condition. The attestation is the canonical reflexive self-check (recursive self-application); failure on any condition surfaces as a `**P1**` block.
 
 ---
 
-## Mandates (§I.0.a–§I.0.o restated, scoped to the prose→spec domain)
+## Mandates
 
 This command's restatement of the fifteen mandates (M1–M15, `rules/pre-emission-gate.md`), scoped to the prose-to-spec transformation domain. Each mandate is atomically installed on the command:
 
-- **§I.0.a Co-equal mandates** — every mandate is co-equal; no implicit priority ordering.
-- **§I.0.b Decomposition** — the six transformation phases are the canonical decomposition; sub-sprint decomposition is admissible per Phase 1 establishment.
-- **§I.0.c Ten dimensional gates** — the fifteen-bar pre-emission self-check (`rules/pre-emission-gate.md`) applies recursively at G4.
-- **§I.0.d Self-application** — this command is itself subject to the verification recipe (§I.6).
-- **§I.0.e Authority before invention** — no prose datum is fabricated; gaps surface as `<USER-CONFIRM:kind=...>` placeholders per D4 Deferral Discipline.
-- **§I.0.f Expertise** — D4 Seven Axes of Breadth applied with attestation.
-- **§I.0.g Option annotation** — every structured-inquiry invocation carries the §3 three-segment body per `rules/interactive-questions.md`.
-- **§I.0.h Definitiveness** — closed-set enumeration on every option set; airtight input-class coverage.
-- **§I.0.i Visual leverage** — Mermaid diagrams installed where the prose admits flow / sequence / state structure per the D2 pairing dictionary.
-- **§I.0.j Bidirectional binding** — every cross-reference carries the five-direction stamping.
-- **§I.0.k Agile** — this command is a single-sprint operation with the G5 Handoff Manifest as the Sprint Review artifact.
-- **§I.0.l Phase reporting** — the spec.md IS the rollup; the Handoff Manifest IS the per-phase report.
-- **§I.0.m Code-craft** — N/A on a prose-class command; the operational disciplines apply instead.
-- **§I.0.n Systemicity** — no orphan; this command is reciprocally bound to `/plan-generate` (downstream consumer) and to the prose source (upstream source).
-- **§I.0.o Production-readiness** — N/A on a `commands/` artifact; production-readiness applies to the suite the command produces.
+- **Co-equal mandates** — every mandate is co-equal; no implicit priority ordering.
+- **Decomposition** — the six transformation phases are the canonical decomposition; sub-sprint decomposition is admissible per Phase 1 establishment.
+- **Pre-emission gate** — the fifteen-bar pre-emission self-check (`rules/pre-emission-gate.md`) applies recursively at G4.
+- **Self-application** — this command is itself subject to the Verification Recipe.
+- **Authority before invention** — no prose datum is fabricated; gaps surface as `<USER-CONFIRM:kind=...>` placeholders per D4 Deferral Discipline.
+- **Expertise** — D4 Seven Expertise Axes applied with attestation.
+- **Option annotation** — every structured-inquiry invocation carries the §3 three-segment body per `rules/interactive-questions.md`.
+- **Definitiveness** — closed-set enumeration on every option set; airtight input-class coverage.
+- **Visual leverage** — Mermaid diagrams installed where the prose admits flow / sequence / state structure per the D2 pairing dictionary.
+- **Bidirectional binding** — every cross-reference carries the five-direction stamping.
+- **Agile** — this command is a single-sprint operation with the G5 Handoff Manifest as the Sprint Review artifact.
+- **Phase reporting** — the spec.md IS the rollup; the Handoff Manifest IS the per-phase report.
+- **Code-craft** — N/A on a prose-class command; the operational disciplines apply instead.
+- **Systemicity** — no orphan; this command is reciprocally bound to `/plan-generate` (downstream consumer) and to the prose source (upstream source).
+- **Production-readiness** — N/A on a `commands/` artifact; production-readiness applies to the suite the command produces.
 
 ---
 
 ## Critical Rules
 
-- **NEVER silently default.** Every questionable surfaces via the structured-inquiry channel; the twelve D8 anti-patterns are forbidden.
-- **NEVER suppress questions to reduce user burden.** Question-fatigue-optimization is not a legitimate optimization per the D8 Anti-Patterns discipline.
-- **NEVER emit `_spec/spec.md` without the five appendices inline.** Consideration Log + Potency Map + Preservation Audit + Expertise-Gap Log + Question-Resolution Audit are mandatory.
+- **NEVER silently default.** Every questionable is settled by recorded evidence or via the structured-inquiry channel; the twelve D8 anti-patterns are forbidden.
+- **NEVER suppress questions to reduce user burden.** A needed question outweighs the interruption; one the evidence already answers is not needed (`rules/interactive-questions-detail.md`, "Anti-Patterns").
+- **NEVER emit `_spec/spec.md` without the five appendix files beside it, each named in its file table.** Consideration Log + Potency Map + Preservation Audit + Expertise-Gap Log + Question-Resolution Audit are mandatory.
 - **NEVER duplicate ceremony for its own sake.** The Forge produces one authoritative spec and one Handoff Manifest; downstream evidence and bulky reports belong to `_outputs/` or later command reports, not repeated inside the spec.
 - **NEVER skip the G5 Handoff Manifest.** Even on standalone invocation, the Manifest emits with `downstream: none (standalone invocation)`.
 - **NEVER bypass the four-discipline invariant.** All six conditions PASS before emission; failure on any holds the spec.
@@ -207,4 +203,4 @@ This command's restatement of the fifteen mandates (M1–M15, `rules/pre-emissio
 
 ## Recommended Next Step
 
-Invoke `/plan-generate` to consume the ratified `_spec/spec.md` and materialize the plan suite — the canonical pipeline successor per the Forge → Generate handoff.
+Invoke `/plan-generate` to consume the ratified `_spec/` folder, starting at `_spec/spec.md`, and materialize the plan suite — the canonical pipeline successor per the Forge → Generate handoff.

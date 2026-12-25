@@ -14,7 +14,15 @@
         "type": "command",
         "bash": "\"${PYTHON_BIN}\" -E -s \"${PROJECT_ROOT}/.apothem/support/github-copilot/hooks/dispatch.py\" --contract copilot postToolUse posttooluse-proactive-compaction",
         "powershell": "& \"${PYTHON_BIN}\" -E -s \"${PROJECT_ROOT}/.apothem/support/github-copilot/hooks/dispatch.py\" --contract copilot postToolUse posttooluse-proactive-compaction",
-        "timeoutSec": 10
+        "timeoutSec": 30
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "type": "command",
+        "bash": "\"${PYTHON_BIN}\" -E -s \"${PROJECT_ROOT}/.apothem/support/github-copilot/hooks/dispatch.py\" --contract copilot postToolUseFailure posttoolusefailure-execution-signals",
+        "powershell": "& \"${PYTHON_BIN}\" -E -s \"${PROJECT_ROOT}/.apothem/support/github-copilot/hooks/dispatch.py\" --contract copilot postToolUseFailure posttoolusefailure-execution-signals",
+        "timeoutSec": 30
       }
     ]
   }

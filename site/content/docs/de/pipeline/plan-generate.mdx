@@ -1,69 +1,60 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate — Generiert eine vollständige Master-Plan-Suite aus der verfassten Spezifikationsdatei _spec/spec.md."
+description: "Macht aus einer Spezifikation eine Suite von Phasen, jede mit Aufgaben und Prüfungen."
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Generator
-- **Pipeline-Position:** mittig
+Liest `_spec/spec.md` der Suite, fragt nur nach offenen Punkten, die den Plan ändern
+würden, und schreibt einen Plan in Phasen. Den Rest entscheidet er und hält den Grund
+fest. Er hält an, damit Sie genehmigen, und baut nichts.
 
-Generiert eine vollständige Master-Plan-Suite aus der verfassten `_spec/spec.md`.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/prose.md` | Wird nur zusammen mit `--override` gelesen. Sonst geben Sie Notizen an `/plan-spec`. |
+| `--mode` | `NEW` für neue Arbeit, `OVERHAUL`, um ein bestehendes Projekt umzubauen. |
+| `--seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED` oder `PUBLIC_LAUNCH`. Siehe [Ernsthaftigkeitsstufen](/docs/concepts/seriousness-tiers). |
+| `--context`, `--mission`, `--domain` | Geben Sie diese vorab an, statt danach gefragt zu werden. |
+| `--dry-run` | Zeigt Ordner, Phasen, Abhängigkeiten und größte Risiken und schreibt nichts. |
+| `--override` | Läuft auch, wenn die frühere Stufe fehlt, und vermerkt das in `PLAN-NOTES.md`. |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## Was schiefgehen kann
 
-## Eingaben
+- **`Blocked: run /plan-spec first`.** Die Suite hat keine genehmigte Spezifikation, oder
+  ihr Eintrag ist unvollständig. Ein Entwurf in `_inputs/` zählt nicht.
+- **Die Suite gibt es schon.** Er fragt, ob er fortsetzen, ein Suffix anhängen, abbrechen
+  oder überschreiben soll. Überschreiben entfernt die alten Phasen und Berichte.
+- **Eine Prüfung schlägt immer wieder fehl.** Nach `review.round_cap` Runden (3) zeigt er
+  Ihnen die Befunde.
 
-Das verfasste `_spec/spec.md` + `_inputs/handoff-manifest.yml` aus `/plan-spec` (reine Prosa wird abgewiesen: führe `/plan-spec` aus, um `_spec/spec.md` zu verfassen; `--override` umgeht das Gate und hält einen Befund in PLAN-NOTES.md fest).
+## Was geschrieben wird
 
-## Ausgaben
+| Datei | Enthält |
+| --- | --- |
+| `PREAMBLE.md` | Kontext, Standards und Konventionen |
+| `MASTER-PLAN.md` | Entscheidungen, Phasen, ihre Reihenfolge und die Risiken |
+| `PROGRESS.md` | Stand und wo es weitergeht |
+| `PLAN-NOTES.md` | Entscheidungen, Antworten und Prüfergebnisse |
+| `phases/NN-topic/PHASE.md` | Eine Phase: Umfang, Aufgaben, Eingaben, Ausgaben und Prüfungen |
 
-`PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md` und die phasenweisen `phases/**/PHASE.md`-Dateien plus das erweiterte `_inputs/handoff-manifest.yml`.
+Eine Phase wird geteilt, wenn sie `plan.phase_max_tasks` (10), `plan.phase_max_files` (5
+unzusammenhängende Dateien) oder `plan.phase_max_tokens` (2000) überschreitet. Die letzte
+Phase testet das Gesamtergebnis. Arbeit außerhalb des Umfangs kommt in eine getrennte
+Suite `<suite>-maintenance`.
 
-## Nachgelagert
+Eine Suite gilt ab `plan.phase_tiers.medium` (50 Phasen) oder `plan.spec_tiers.medium`
+(100 Abschnitte der Spezifikation) als mittelgroß und ab `plan.phase_tiers.large` (500)
+oder `plan.spec_tiers.large` (1000) als groß. Eine mittelgroße Suite erhält zusätzlich
+einen Index und eine Rückverfolgungstabelle und ordnet ihre Phasen in Gruppen von
+`plan.group_phases.min` bis `plan.group_phases.max` (5 bis 20). Eine große wird in mehrere
+verknüpfte Suiten aufgeteilt.
 
-/plan-review (nachgelagert); `/plan-execute` erst, nachdem Review-Scorecards vorliegen (oder mit `--override`)
-
-## Workflow-Phasen
-
-Der Befehl generiert eine vollständige Master-Plan-Suite aus der verfassten Spezifikation:
-
-1. **Anforderungen aufnehmen** — `_spec/spec.md` und das vorgelagerte Übergabe-Manifest lesen; mit `Blocked: run /plan-spec first` verweigern, wenn die Spezifikation fehlt.
-2. **Entdecken** — Schweregrad-skalierte Entdeckung mit den Fünf Kognitiven Filtern ausführen; jede Lücke an autoritativen Daten über den strukturierten Rückfrage-Kanal auflösen.
-3. **Zerlegen** — Die Arbeit in einen azyklischen Phasengraphen mit expliziter Abhängigkeitsreihenfolge aufbrechen.
-4. **Die Suite ausgeben** — `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md` und jede `phases/NN-topic/PHASE.md` verfassen.
-5. **Das Pre-Emission-Gate ausführen** — Den fünfzehnstufigen Durchlauf gegen jedes ausgegebene Artefakt ausführen; ein Fehlschlag blockiert die Operator-Freigabe, bis er behoben ist.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | Keine verfasste `_spec/spec.md` | Führe `/plan-spec` aus, um die Spezifikation zu verfassen und das Manifest auszugeben |
-| Generierung gegen eine `_inputs/`-Datei | Spezifikation noch mitten in der Elicitation | Zuerst `_inputs/forge.md` über `/plan-spec` zu `_spec/spec.md` befördern |
-| Pre-Emission-Balken schlägt fehl | Ein ausgegebenes Artefakt besteht das Gate nicht | Den fehlerhaften Balken vor der Operator-Freigabe beheben |
-
-## Beispiele
-
-```bash
-# Dry-run zur Vorschau des generierten Phasengraphen
-/plan-generate --dry-run
-
-# Eine Suite aus verfasster Prosa generieren
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: [`/plan-review`](/docs/pipeline/plan-review).

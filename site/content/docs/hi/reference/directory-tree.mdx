@@ -1,65 +1,78 @@
 ---
-title: "डायरेक्टरी पदानुक्रम वृक्ष"
-description: "Apothem स्रोत वृक्ष संरचना का दृश्य मानचित्र जो एकोसिस्टम-कॉन्फ़िग आर्टिफ़ैक्ट, रनटाइम स्तर, और नियमों, कमांड, स्किल, प्रत्यायोजित वर्कर, हुक तथा सहायक फ़ाइलों की स्थिति दिखाता है।"
+title: "डायरेक्टरी संरचना का वृक्ष"
+description: "Apothem रिपॉज़िटरी का हर फ़ोल्डर क्या रखता है, और प्रोजेक्ट के .apothem/ फ़ोल्डर में क्या कहाँ जाता है।"
 machineTranslated: true
-sourceHash: "845fc88a31063c08"
+sourceHash: "db6611a05e1dfa67"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Mermaid ग्राफ़ के रूप में रेंडर किया गया Apothem स्रोत वृक्ष का प्रामाणिक संरचनात्मक
-मानचित्र।** `src/apothem/harnesses/<harness>/` के अंतर्गत प्रत्येक per-harness अडैप्टर इस
-वृक्ष को उस harness की नेटिव कॉन्फ़िगरेशन डायरेक्टरी में प्रक्षेपित करता है (उदाहरण के लिए
-Claude Code के लिए `~/.claude/`)। Apothem द्वारा भेजे जाने वाले मुख्य आर्टिफ़ैक्ट वर्गों
-(नियम, कमांड, स्किल, प्रत्यायोजित वर्कर, हुक और सहायक फ़ाइलें) का घर यहीं है।
-रनटाइम-स्थिति डायरेक्टरियाँ (मशीन-लोकल, gitignore की गई) दिशा-निर्धारण के लिए शामिल हैं
-परंतु इनमें एकोसिस्टम-कॉन्फ़िग आर्टिफ़ैक्ट कभी नहीं होते।
+## रिपॉज़िटरी
 
-## लेआउट
+ज़्यादातर फ़ोल्डरों में एक `README.md` होती है जो बताती है कि उनमें काम कैसे करें।
 
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-22 %%
-%% provenance: README.md (Quick Start · Location) %%
-%% cross-reference: site/content/docs/architecture/source-layout.mdx (Directory Layout summary) %%
-graph TD
-    accTitle: Apothem repository layout tree
-    accDescr: Top-down tree showing every top-level directory of the apothem repository with its purpose and key contents as a comprehensive navigation reference for contributors.
-    ROOT["apothem source tree<br/>(materializes into the harness config<br/>directory — e.g. ~/.claude/ for Claude Code)"]
-    ROOT --> CONFIG_FILES["Config files<br/>CLAUDE.md · README.md · CHANGELOG.md<br/>settings.json<br/>pyproject.toml · .gitignore · .markdownlint.json"]
-    ROOT --> RULES["src/apothem/rules/<br/>(.md files)"]
-    ROOT --> COMMANDS["commands/<br/>(slash-command bodies)"]
-    ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
-    ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
-    ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
-    HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
-    HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
-    ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]
-    ROOT --> TESTS["tests/<br/>unit/ · integration/ · conformity/<br/>commands/ · packaging/ · property/ · hooks/"]
-    ROOT --> DOCS["site/content/docs/<br/>reference/ · architecture/<br/>governance/ · harnesses/<br/>runbooks/ · developer-guide.mdx"]
-    ROOT --> MEMORY["memory/<br/>MEMORY.md (index)<br/>promotion-ledger.md<br/>expertise-gap-log.md<br/>{topic}.md files"]
-    ROOT --> PLANS["plans/<br/>(per-suite folders<br/>PREAMBLE · MASTER-PLAN<br/>per-phase directories<br/>_spec/ · _inputs/ scratch tiers)"]
-    ROOT --> PROJECTS["projects/<br/>{hash}/<br/>memory/ · sessions/<br/>(per-project runtime state)"]
-    ROOT --> RUNTIME["runtime-data/<br/>history.jsonl · backups/<br/>(machine-local · gitignored)"]
-    classDef cfg fill:#fff5d6,stroke:#aa8800
-    classDef runtime fill:#e8f0ff,stroke:#3366aa,stroke-dasharray: 4 2
-    class CONFIG_FILES,RULES,COMMANDS,SKILLS,AGENTS,HOOKS,HOOKS_LIB,HOOKS_MSGS,HOOKS_PY,TOOLS,TESTS,DOCS,MEMORY cfg
-    class PLANS,PROJECTS,RUNTIME runtime
+| फ़ोल्डर | क्या रखता है |
+| --- | --- |
+| `src/apothem/` | Apothem के साथ आने वाली हर चीज़: नियम, कमांड, स्किल, सबएजेंट, हुक, हार्नेस अडैप्टर और engine ([सोर्स लेआउट](/docs/architecture/source-layout)) |
+| `plugins/`, `commands/`, `qwen-commands/`, `vscode-extension/` | हर टूल के प्लगइन या एक्सटेंशन सिस्टम के पैकेज, `src/apothem/` के इर्द-गिर्द बने; `plugins/claude-code/` को नहीं, स्रोत को बदलें |
+| `bin/` | npm launcher |
+| `scripts/` | इंस्टॉल, रिलीज़, CI और विकास की स्क्रिप्ट |
+| `tools/` | pin किए हुए npm टूल जिन्हें CI इंस्टॉल करता है |
+| `tests/`, `evals/` | टेस्ट सूट, और इस बात की जाँचें कि सामग्री सहायक में कैसा व्यवहार करती है |
+| `examples/` | हर तरह की फ़ाइल का एक छोटा उदाहरण |
+| `site/` | यह वेबसाइट; पेज `site/content/docs/` के अंदर हैं |
+| `assets/` | Logos, icons और design tokens |
+
+## प्रोजेक्ट वर्कस्पेस
+
+Apothem इस्तेमाल करने वाले प्रोजेक्ट में `<project-root>/.apothem/` Apothem की काम की फ़ाइलों का इकलौता फ़ोल्डर है। हर तरह की फ़ाइल की एक जगह है, और इन फ़ोल्डरों के बगल में कुछ भी बिखरा नहीं रहता; [अनुरूपता गेट](/docs/conformity-gate) का `workspace-tree-grep` जो कुछ और पाता है उसे रिपोर्ट करता है।
+
+```text
+<project-root>/.apothem/
+  plans/<YYYY-MM-DD>-<slug>/   one plan
+  plans/<YYYY-MM-DD>-review-<slug>/
+                               one review or audit run with no plan
+  goals/<slug>/                one /goal run: spec.md and state.md
+  docs/                        documentation coverage notes
+  open-items.md                open items carried from session to session
+  signals.md                   dated signals that may start new work
+  traces/<run_id>.jsonl        one trace record per step of a run
+  handoffs/<slug>.md           one handoff note per child session
+  routing/signals.jsonl        one execution signal per tool call
+  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  memory/ contexts/ learning/  shared data stores
+  support/ providers/ backups/ ui-design/
+                               installed support files, provider configs,
+                               migration backups, design records
+  private/                     your notes that must never be committed
 ```
 
-## आरेख पढ़ना
+प्लान, goals, handoffs, दस्तावेज़ कवरेज के नोट्स, खुले काम, signals और `memory/` की Markdown फ़ाइलें कमिट की जा सकती हैं; [`.gitignore` की पंक्तियाँ](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste) मौजूद हों, तो git बाकी को अनदेखा करता है।
 
-- **ठोस पीले नोड** एकोसिस्टम-कॉन्फ़िग हैं — संस्करण-नियंत्रित, सत्यापित, सोच-समझकर
-  लिखे गए।
-- **धराशायी नीले नोड** रनटाइम स्तर हैं — मशीन-लोकल स्थिति और per-suite / per-project
-  आर्टिफ़ैक्ट जो संरचनात्मक परिपाटियों का पालन करते हैं परंतु शिप की गई कॉन्फ़िगरेशन
-  का भाग नहीं हैं।
-- तीर की दिशा अंतर्वेशन दर्शाती है, डेटा-प्रवाह नहीं। प्रत्येक संतान अपने जनक की प्रत्यक्ष
-  उपडायरेक्टरी है।
+[प्लान अनुशासन](/docs/reference/plans-discipline#the-apothem-workspace) बताता है कि कौन-सा कमांड कौन-सी फ़ाइल लिखता है और प्लान फ़ोल्डर में क्या होता है।
 
-## प्रामाणिक पारस्परिक संदर्भ
+`open-items.md` एक Markdown सूची है, हर पंक्ति में एक चीज़, साथ में उसका मालिक कौन है और कब से:
 
-- `CLAUDE.md` Source Layout — पूर्ण स्रोत-डायरेक्टरी सूची।
-- `src/apothem/` के अंतर्गत प्रत्येक शीर्ष-स्तरीय फ़ोल्डर (`_vendor/` को छोड़कर) में `README.md` — वह फ़ोल्डर क्या रखता है और, भेजे जाने वाले सामग्री फ़ोल्डरों के लिए, उसकी फ़ाइलें कैसे पंजीकृत होती हैं।
-- `site/content/docs/architecture/source-layout.mdx` — वर्णनात्मक डायरेक्टरी सारांश।
-- `README.md` Quick Start — ऑपरेटर-उन्मुख अवलोकन।
+```markdown
+- [ ] Confirm the release date with the docs team — owner: user — since: 2026-12-22
+- [ ] Add the retry test for the upload client — owner: agent — since: 2026-12-20
+```
+
+कोई चीज़ पूरी होने तक रहती है; फिर उसका box चिह्नित होता है या पंक्ति हटा दी जाती है। सत्र शुरू होने पर और संदर्भ (context) के कम्पैक्शन (संदर्भ को छोटा करना) के बाद यह फ़ाइल पढ़ता है, और ख़त्म होते समय जो खुला छोड़ता है उसे जोड़ता है।
+
+### साझा प्रोजेक्ट मेमोरी
+
+`memory/MEMORY.md` में प्रोजेक्ट के वे तथ्य रहते हैं जिन्हें रिपॉज़िटरी के साथ जाना चाहिए। बाकी आपके टूल की अपनी प्रोजेक्ट मेमोरी रखती है। जहाँ Apothem का [सत्र-शुरुआत हुक](/docs/reference/hooks) चलता है, वहाँ हर नए सत्र को इस फ़ाइल का सारांश मिलता है, तब भी जब टूल अपनी मेमोरी रखता हो। सारांश में `## Project Overview` के नीचे का पहला पैराग्राफ़, `**Latest:**` पंक्ति, और `## Topic Files` और `## Key Conventions` के नीचे की पहली मदें होती हैं, हर एक 400 वर्णों पर काटी हुई; बाकी के लिए वह फ़ाइल का नाम बताता है। बिना हुक वाला टूल सत्र की शुरुआत में फ़ाइल तब पढ़ता है जब Apothem की इंस्टॉल की हुई निर्देश फ़ाइल ऐसा कहे, जैसे Cline, Hermes, Kimi Code, Open-Claw, Trae और Zed पर। Antigravity और OpenCode पर सहायक से उसे पढ़ने को कहें।
+
+### मेमोरी फ़ोल्डर
+
+[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) वे मेमोरी कॉपी करता है जो हार्नेस प्रोजेक्ट के लिए रखता है:
+
+| हार्नेस | पढ़ा जाने वाला फ़ोल्डर | किससे खिसकता है |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects/<project-path>/memory/` | `CLAUDE_CONFIG_DIR` |
+| Gemini CLI | `~/.gemini/tmp/<project>/memory/`, नाम `~/.gemini/projects.json` से लिया जाता है | `GEMINI_CLI_HOME` |
+| Qwen Code | `~/.qwen/projects/<project>/memory/` | `QWEN_HOME`, `QWEN_RUNTIME_DIR`, `QWEN_CODE_MEMORY_BASE_DIR` |
+
+- **Claude Code:** git रिपॉज़िटरी के subfolders और worktrees मुख्य चेकआउट का फ़ोल्डर इस्तेमाल करते हैं। `autoMemoryDirectory` या `CLAUDE_CODE_PROJECT_DIR_NAME` से तय किया गया फ़ोल्डर नहीं पढ़ा जाता।
+- **Qwen Code:** `runtimeOutputDir` से तय किया गया फ़ोल्डर नहीं पढ़ा जाता, और `<project>/.qwen/memory/` भी नहीं, जिसे `QWEN_CODE_MEMORY_LOCAL=1` चुनता है।
+
+CodeBuddy, Codex, Kimi Code और DeepSeek Harness प्रोजेक्ट मेमोरी प्रोजेक्ट की अपनी निर्देश फ़ाइल में रखते हैं, और Kiro अपनी steering फ़ाइलों में; वे जहाँ हैं वहीं रहती हैं। Hermes सभी प्रोजेक्टों के लिए एक मेमोरी रखता है और OpenClaw हर agent वर्कस्पेस के लिए एक, इसलिए दोनों में से कोई कॉपी नहीं होती। बाकी के लिए प्रोजेक्ट-वार कोई मेमोरी फ़ोल्डर दस्तावेज़ों में नहीं बताया गया है।

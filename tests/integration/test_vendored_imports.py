@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Proof that the vendored ``yaml`` + ``jsonschema`` stack runs zero-deps.
 
-The self-contained plugin runtime requires apothem's third-party runtime
+The self-contained plugin runtime requires Apothem's third-party runtime
 dependencies to be importable WITHOUT a package-installation step. The
 runtime vendors the pure-Python ``yaml`` package and the ``jsonschema`` core
 chain (``jsonschema`` + ``attrs`` + ``referencing`` +

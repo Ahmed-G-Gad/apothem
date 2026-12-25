@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared data-home resolution for the memory, contexts, learning, and plans surfaces.
 
 Every base directory receives ONE Apothem-owned working directory shared across
@@ -82,14 +80,19 @@ class DataHome:
         Creating an existing tree is a no-op, so the call is idempotent and
         never disturbs records already written under any of the surfaces. The
         ``plans`` child is included so the shared working directory carries its
-        plan-suite home alongside the data stores.
+        plan-suite home alongside the data stores, but only when the home is
+        the canonical ``.apothem`` folder: the commands, hooks and validators
+        read plans from ``<project-root>/.apothem/plans/`` alone, so a
+        ``plans`` child under a custom ``workspace.directory_name`` would be an
+        empty folder nothing uses.
 
         Args:
-            plans: Create the ``plans`` child too. Pass ``False`` for a data
-                home that is not in a project (under a harness configuration
-                folder or the user home): plans live only in a project, so a
-                plans folder there is the global location the plans
-                discipline forbids.
+            plans: Create the ``plans`` child too (default ``True``). Pass
+                ``False`` for a data home that is not in a project (under a
+                harness configuration folder or the user home): plans live
+                only in a project, so a plans folder there is the global
+                location the plans discipline forbids. Ignored when the home
+                is not named ``.apothem``.
 
         Returns:
             This :class:`DataHome`, for call chaining.
@@ -106,9 +109,10 @@ class DataHome:
         home_write_guard.refuse_data_home_in_home(
             self.root, operation="create the data home"
         )
+        with_plans = plans and self.root.name == _APOTHEM_SUBTREE
         for directory in (
             self.root,
-            *((self.plans,) if plans else ()),
+            *((self.plans,) if with_plans else ()),
             self.memory,
             self.contexts,
             self.learning,
@@ -186,9 +190,8 @@ def resolve_workspace_base(
     ``"user-home"`` roots it at *home*. The mapping is pure and deterministic;
     no filesystem access occurs.
 
-    The default scope reproduces today's behavior (base equals the project
-    root), so a profile that omits ``workspace`` resolves the shared home under
-    the install root exactly as the pre-relocation layout did.
+    A profile that omits ``workspace`` gets the project-local scope, so its
+    shared home sits under the install root.
 
     Args:
         workspace: The profile's workspace configuration carrying ``scope``.
@@ -223,8 +226,7 @@ def resolve_install_data_home(
     scope roots it at the user home. The directory name (default ``.apothem``)
     is the working-directory name. When *profile* is ``None`` (the
     non-interactive path) or omits ``workspace``, the base is *root* and the name
-    is ``.apothem`` — behavior-preserving for the base while the harness segment
-    is collapsed.
+    is ``.apothem``.
 
     Args:
         root: The install root (harness root or project root) the shared working

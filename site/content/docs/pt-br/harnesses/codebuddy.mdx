@@ -1,15 +1,14 @@
 ---
 title: "CodeBuddy"
-description: "Adaptador de harness do Apothem para o Tencent CodeBuddy (GA)."
+description: "O que o Apothem configura no CodeBuddy, da Tencent, em um projeto: um arquivo de regras, subagentes, dois hooks para revisar e skills compartilhadas, onde vai cada um e o que pode dar errado."
 machineTranslated: true
-sourceHash: "325f29aff29de35e"
+sourceHash: "1766c354fdbe0285"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Fornecedor:** Tencent
-- **Nome de instalação:** `codebuddy`
-- **Status:** GA
-- **Configuração nativa:** `<project>/.codebuddy/rules/apothem-rules.md`
+O CodeBuddy, da Tencent, recebe um arquivo de regras, subagentes e dois hooks no seu projeto,
+além das skills do Apothem na sua pasta do usuário. O CodeBuddy Code (a ferramenta de linha de
+comando) e a IDE CodeBuddy leem as mesmas pastas de regras e de subagentes. O adaptador está em
+disponibilidade geral (GA).
 
 ## Instalação
 
@@ -17,339 +16,99 @@ sourceHash: "325f29aff29de35e"
 apothem install --harness codebuddy --project /path/to/project
 ```
 
-O adaptador grava um único arquivo de regras com escopo de projeto a partir das
-regras compartilhadas do Apothem e da superfície de governança, os auxiliares do
-Apothem como subagentes do CodeBuddy no projeto (consulte
-[Subagentes](#subagentes)) e dois hooks (consulte [Hooks](#hooks)).
+Depois, reinicie o CodeBuddy, abra `/hooks` e confirme as duas entradas do Apothem. O
+CodeBuddy lê as configurações ao iniciar e só executa hooks adicionados por outro programa
+depois que você os revisa ali.
 
-Ele também grava as skills do Apothem, e as regras e templates que elas citam, no
-seu diretório pessoal, antes de tocar no projeto (consulte
-[Arquivos fora do projeto](#arquivos-fora-do-projeto)).
+## O que ele grava
 
-**Arquivos gravados:**
-
-- `<project>/.codebuddy/rules/apothem-rules.md`, o arquivo de regras.
-- `<project>/.codebuddy/agents/<name>.md` para cada auxiliar do Apothem, no projeto.
-- `<project>/.codebuddy/settings.local.json`, o registro dos hooks, no projeto. Suas próprias entradas nele permanecem.
-- `<project>/.apothem/support/hooks/`, os scripts de hook, no projeto.
-- `~/.codebuddy/skills/<name>/SKILL.md` para cada skill e comando do Apothem, no seu diretório pessoal.
-- `~/.config/apothem/rules/` e `~/.config/apothem/templates/`, no seu diretório pessoal.
-
-## Arquivos fora do projeto
-
-A instalação também grava as skills do Apothem no seu diretório pessoal, antes de
-alterar qualquer coisa no projeto:
-
-| Pasta | O que o Apothem grava ali |
+| Caminho | O que é |
 | --- | --- |
-| `~/.codebuddy/skills/` | Uma pasta com um `SKILL.md` para cada skill do Apothem, e uma para cada comando do Apothem (um comando se torna uma skill de mesmo nome). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | As regras e os templates aos quais as skills e o arquivo de regras se referem. |
+| `<project>/.codebuddy/rules/apothem-rules.md` | Um bloco do Apothem com o seu perfil e as regras resumidas. O seu texto depois dele permanece |
+| `<project>/.codebuddy/agents/` | [Subagentes](#subagentes), um arquivo por auxiliar |
+| `<project>/.codebuddy/settings.local.json` | Dois [hooks](#hooks), adicionados aos seus |
+| `<project>/.apothem/` | Os scripts de hook, em `support/hooks/`, e os dados do projeto |
+| `~/.codebuddy/skills/` | [Skills e comandos como skills](/docs/harnesses#skills-in-your-user-home). Só o CodeBuddy lê esta pasta |
+| `~/.config/apothem/rules/`, `templates/` | As regras completas e os modelos que as skills citam |
 
-Essas pastas são compartilhadas. Elas não são privadas do projeto:
+- **O arquivo de regras é carregado em toda sessão** (`alwaysApply: true`). O CodeBuddy Code
+  só lê as regras de projeto da pasta em que é iniciado, portanto inicie-o na raiz do projeto
+  e reinicie-o depois de uma instalação ou atualização
+  ([memória](https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules)).
+  A IDE carrega o arquivo em toda conversa
+  ([regras](https://www.codebuddy.ai/docs/ide/User-guide/Rules#rule-file-format)).
+- **Estes continuam sendo seus:** `CODEBUDDY.md`, `.codebuddy/settings.json`, o `.mcp.json`
+  do projeto e os seus outros arquivos de regras.
+- **O `AGENTS.md` também pode ser carregado.** O CodeBuddy Code o lê quando o projeto não tem
+  `CODEBUDDY.md`, com qualquer bloco do Apothem que outra instalação tenha gravado nele.
+- **Nomes deixados de fora:** `plan` e `goal`, que são comandos do próprio CodeBuddy.
+- **Chaves de skill.** O CodeBuddy lista `disable-model-invocation`, `user-invocable` e
+  `allowed-tools`. Ele não lista `metadata` nem `argument-hint`, e o Apothem não confirmou que
+  ele as aceita.
+- **As linhas de coautor ficam desligadas.** Por padrão, o CodeBuddy acrescenta uma linha
+  `co-authored-by CodeBuddy` a commits e pull requests. A instalação acrescenta
+  `"includeCoAuthoredBy": false` ao seu próprio `~/.codebuddy/settings.json`
+  ([configurações](https://www.codebuddy.ai/docs/cli/settings), lida em 2026-12-22). Um valor definido por você permanece, e a última
+  desinstalação remove o do Apothem. Se o arquivo tiver comentários, a instalação o deixa como está e
+  mostra a linha a acrescentar.
 
-- Todo projeto em que você instala `codebuddy` usa a mesma cópia de `~/.codebuddy/skills/`, e a instalação grava os mesmos arquivos nela a cada vez. O CodeBuddy é a única ferramenta que lê essa pasta. As regras e os templates em `~/.config/apothem/` também são gravados pelas instalações das outras ferramentas, com os mesmos arquivos.
-- `--project` escolhe o arquivo de regras a gravar e a qual projeto a
-  instalação pertence. Ele não muda para onde vão as skills.
-- A instalação não adiciona nenhum arquivo de skill ou de regra ao seu repositório. O projeto
-  recebe o arquivo de regras, os arquivos de subagente em `.codebuddy/agents/`, o registro
-  dos hooks em `.codebuddy/settings.local.json`, além da pasta `.apothem/` que toda instalação
-  de projeto cria, que também guarda os scripts de hook.
-- As pastas do diretório pessoal são gravadas primeiro. Se isso falhar, por exemplo porque uma
-  pasta no caminho é um link que sai do seu diretório pessoal (um link que
-  permanece dentro dele é seguido) ou não pode ser gravada, a instalação para
-  com o erro antes que qualquer coisa no projeto mude.
-- Uma pasta de skill com o nome de uma skill do Apothem que o Apothem não gravou é
-  deixada intacta, e a instalação exibe um aviso que a nomeia. Renomeie-a ou mova-a
-  e depois execute `apothem update`. `apothem verify` falha enquanto esse nome estiver ocupado.
-- Os arquivos somam alguns megabytes.
-
-A instalação exibe uma nota que nomeia as pastas que ela grava fora de `--project`,
-e `--dry-run` as lista.
+**Navegador e área de trabalho:** o CodeBuddy não tem ferramenta própria de navegador nem de área de trabalho; as duas vêm de um servidor MCP que você adiciona.
 
 ## Subagentes
 
-O CodeBuddy lê um subagente de um arquivo Markdown em `<project>/.codebuddy/agents/`
-(agentes de projeto) ou `~/.codebuddy/agents/` (agentes de usuário), conforme a
-[documentação de subagentes do CodeBuddy](https://www.codebuddy.ai/docs/cli/sub-agents).
-A instalação grava um arquivo por auxiliar do Apothem apenas na pasta do projeto, e
-não grava nada em `~/.codebuddy/agents/`.
-
-Cada arquivo mantém as instruções do auxiliar inalteradas e traz estas chaves de
-frontmatter:
+[Arquivos de auxiliar em um projeto](/docs/harnesses#helper-files-in-a-project) trata do git e
+de arquivos com o mesmo nome. A instalação não grava nada em `~/.codebuddy/agents/`. Inicie
+uma sessão nova para carregar os arquivos ([CodeBuddy Code](https://www.codebuddy.ai/docs/cli/sub-agents),
+[a IDE](https://www.codebuddy.ai/docs/ide/Features/Subagents)).
 
 | Chave | O que o Apothem grava |
 | --- | --- |
-| `name`, `description` | O nome e a descrição do auxiliar. |
-| `tools` | As ferramentas permitidas ao auxiliar, como uma única string separada por vírgulas. |
-| `disallowedTools` | As ferramentas negadas ao auxiliar, como uma única string separada por vírgulas. Omitida quando o auxiliar não tem nenhuma. |
-| `maxTurns` | O limite de turnos do auxiliar. |
+| `name`, `description` | O nome e a descrição do auxiliar |
+| `tools` | As ferramentas que ele pode usar, em uma única string separada por vírgulas |
+| `disallowedTools` | As ferramentas que ele não pode usar, escritas da mesma forma. Omitida quando não há nenhuma |
+| `maxTurns` | O limite de turnos dele; `agents.max_turns` no perfil o altera |
 
-Apenas os nomes de ferramentas que a documentação do CodeBuddy mostra são gravados. Sua
-[página de Settings](https://www.codebuddy.ai/docs/cli/settings) lista as ferramentas, e
-sua página de subagentes nomeia mais uma ferramenta, que a lista abaixo inclui:
-
-```text
-Read, Grep, Glob, Bash, Edit, Write, MultiEdit, NotebookEdit, WebFetch, WebSearch,
-Agent, Task, TaskCreate, TaskGet, TaskList, TaskOutput, TaskStop, TaskUpdate,
-AskUserQuestion, ExitPlanMode, LSP, Skill, SlashCommand
-```
-
-Uma ferramenta que a fonte nomeia e que não está nessa lista (por exemplo `PowerShell` ou
-`TodoWrite`) fica de fora de ambos os campos. Uma ferramenta com padrão, como
-`Bash(rm *)`, não tem forma em uma lista separada por vírgulas: como ferramenta permitida ela fica de fora, e
-como ferramenta negada ela nega a ferramenta inteira. Um auxiliar que não pode editar arquivos mantém
-esse limite: ele não lista `Write` nem `Edit` entre suas ferramentas e nega ambas. A
-instalação não grava nenhuma chave `model`, então um auxiliar usa o modelo que o CodeBuddy
-seleciona, nem nenhuma chave `permissionMode` ou `hooks`.
-
-Pontos a saber:
-
-- Os arquivos de subagente são arquivos comuns do projeto. Faça commit deles com o projeto ou
-  liste `.codebuddy/agents/` no `.gitignore`; o Apothem não escolhe por você.
-- O CodeBuddy carrega arquivos de subagente adicionados manualmente no início da próxima sessão, então
-  inicie uma nova sessão após a instalação.
-- Um arquivo seu com o nome de um auxiliar do Apothem é salvo em
-  `~/.apothem/backups/` e depois substituído. A desinstalação não o restaura.
-  Arquivos com outros nomes nunca são tocados.
-- A página de Subagents do IDE do CodeBuddy mostra chaves que a página da CLI não lista, e
-  o Apothem não confirmou se o IDE aceita `disallowedTools` ou
-  `maxTurns`.
+- **Um auxiliar que não pode editar arquivos continua assim:** `Write` e `Edit` não aparecem
+  em `tools` e são listadas em `disallowedTools`.
+- **Só são gravados nomes de ferramentas que o CodeBuddy documenta.** Outros, como
+  `PowerShell` e `TodoWrite`, ficam fora das duas listas.
+- **Padrões não cabem na lista.** Um `Bash(git status)` permitido fica de fora. Um
+  `Bash(rm *)` negado nega o `Bash` inteiro.
+- **Nenhuma chave `model`, `permissionMode` ou `hooks`** é gravada, portanto o CodeBuddy
+  escolhe o modelo.
 
 ## Hooks
 
-O CodeBuddy executa hooks a partir da chave `hooks` dos seus arquivos de configuração, conforme a
-[documentação de hooks do CodeBuddy](https://www.codebuddy.ai/docs/cli/hooks), que
-marca os hooks como Beta. A instalação registra dois:
+[Hooks em um projeto](/docs/harnesses#hooks-in-a-project) trata de caminhos da máquina, dos
+seus próprios hooks e de como desativar os do Apothem. O CodeBuddy marca os hooks como Beta
+([hooks](https://www.codebuddy.ai/docs/cli/hooks)).
 
 | Evento | O que é executado |
 | --- | --- |
-| `SessionStart` | O bootstrap da sessão: metadados da sessão, o índice de skills, os resumos de memória e de plano e a postura permanente, adicionados ao contexto do modelo. |
-| `PostToolUse` (todas as ferramentas) | O rastreador de compactação proativa. Ele conta a atividade e, no máximo duas vezes por ciclo de compactação, diz ao modelo para salvar seu estado ou compactar. Caso contrário, fica em silêncio. |
+| `SessionStart` | Entrega ao modelo os detalhes da sessão, o índice de skills, um resumo da memória e dos planos e as regras permanentes |
+| `PostToolUse`, em toda ferramenta | Conta a atividade e diz ao modelo que salve o estado ou compacte, no máximo `context.advisory_limit` vezes (padrão 2) por ciclo de compactação |
 
-Ambos adicionam contexto para o modelo. Nenhum deles bloqueia uma chamada de ferramenta ou uma sessão.
+- **Nenhum dos dois bloqueia nada.**
+- **Nenhuma guarda é executada antes de uma ferramenta.** O CodeBuddy não documenta que um
+  hook `PreToolUse` possa passar texto ao modelo, que é como as guardas do Apothem funcionam.
+  As verificações de gravações, edições, comandos de shell e perguntas, e o protocolo de fim
+  de sessão, não são executados aqui.
+- **Os hooks vão para o arquivo de configurações local** porque citam caminhos da sua máquina.
+  A documentação do CodeBuddy diz que ele mesmo adiciona `.codebuddy/settings.local.json` ao
+  `.gitignore`. Confira isso e confira se `.apothem/` está listado.
+- **No Windows, o CodeBuddy executa os hooks pelo Git Bash,** não pelo cmd nem pelo
+  PowerShell. Instale o Git for Windows se ele pedir.
+- **Depois de uma atualização, confira `/hooks` de novo.** A documentação não diz se um hook
+  alterado precisa de uma nova revisão.
+- **A configuração `disableAllHooks` do CodeBuddy** desativa todos os hooks, inclusive os
+  seus.
 
-O Apothem não registra nenhuma proteção `PreToolUse` no CodeBuddy. A documentação do CodeBuddy
-lista `additionalContext` (o campo pelo qual as proteções do Apothem se comunicam) para
-`SessionStart`, `UserPromptSubmit` e `PostToolUse`, e lista apenas campos de permissão
-e de entrada para `PreToolUse`. Uma proteção registrada ali custaria o início de um processo
-a cada chamada de ferramenta e talvez não entregasse nada, então as proteções de gravação, edição e shell,
-a verificação de `AskUserQuestion` e o protocolo de fim de sessão permanecem nas
-ferramentas que os entregam. O Apothem registrará uma proteção em um evento do CodeBuddy assim que
-a documentação, ou uma sondagem, mostrar que ela chega ao modelo.
+## Problemas e soluções
 
-**Para onde vão os arquivos**
-
-| Arquivo | O que ele contém |
+| O que você vê | O que fazer |
 | --- | --- |
-| `<project>/.codebuddy/settings.local.json` | Os dois registros de hook, mesclados na chave `hooks` do arquivo. O CodeBuddy documenta este arquivo como local para você e não incluído no commit. |
-| `<project>/.apothem/support/hooks/` | O script despachante, seus auxiliares e seus arquivos de mensagem. |
+| O CodeBuddy não lista um auxiliar do Apothem | Inicie uma sessão nova |
+| Os hooks não são executados | Reinicie o CodeBuddy, abra `/hooks` e confirme as entradas do Apothem. No Windows, confira se o Git Bash está instalado |
+| `config.unparseable` para `settings.local.json` | O arquivo tem comentários ou outra sintaxe que uma regravação perderia, por isso não foi tocado. Remova-os e instale de novo, ou adicione você mesmo as duas entradas |
 
-Cada comando registrado nomeia o interpretador que o Apothem encontrou quando foi executado e o
-caminho absoluto do projeto, então ele é específico da máquina. É por isso que a instalação
-grava o arquivo local e nunca o `<project>/.codebuddy/settings.json` incluído no commit.
-A instalação não edita o `.gitignore`: verifique se o seu lista
-`.codebuddy/settings.local.json` e `.apothem/`, para que o checkout de um colega de equipe não
-receba comandos que apontam para a sua máquina.
-
-**Caminhos que o shell leria errado.** Um caminho de projeto ou de interpretador que contém
-`$`, um acento grave, aspas duplas ou uma barra invertida é recusado antes que qualquer coisa seja
-gravada: dentro do comando entre aspas ele executaria um arquivo diferente, ou quebraria o
-JSON no qual o comando é gravado. O erro nomeia o caminho; mova ou renomeie o
-projeto e execute a instalação novamente. Um espaço ou um apóstrofo em um caminho não causa problema.
-
-Um comando tem esta aparência, com o seu interpretador e o caminho do seu projeto no lugar dos
-dois caminhos:
-
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/hooks/dispatch.py" --contract codebuddy SessionStart
-```
-
-`-E -s` faz o Python ignorar o `PYTHONPATH` e as outras variáveis `PYTHON*`
-e pular os site-packages do usuário, de modo que nenhum arquivo do projeto pode
-ser carregado no hook.
-
-`--contract codebuddy` não altera a saída: o CodeBuddy lê o mesmo
-envelope que o Claude Code lê. O CodeBuddy executa os comandos de hook pelo seu shell, e
-pelo Git Bash no Windows (ele não suporta nem o cmd.exe nem o PowerShell), então os
-comandos usam a citação do bash e um caminho de interpretador com barras normais. Instale o Git for
-Windows se o CodeBuddy pedir.
-
-**Revise os hooks depois que a instalação for executada.** O CodeBuddy tira um snapshot das suas
-configurações na inicialização, não recarrega em tempo real um arquivo de configuração que outra
-ferramenta gravou e aplica hooks adicionados externamente somente depois que você os revisa no seu
-painel `/hooks`. Depois de `apothem install` (e depois de uma atualização que altere os hooks),
-reinicie o CodeBuddy e confirme as entradas do Apothem em `/hooks`. A instalação
-exibe isso como uma nota. A documentação não diz se a revisão se repete
-após cada alteração, então abra `/hooks` novamente após uma atualização.
-
-**Seus próprios hooks.** O registro é mesclado no seu arquivo por chave. Os hooks e as
-outras chaves que você gravou permanecem como estavam, um manipulador seu sob o mesmo evento
-e matcher permanece ao lado do do Apothem, e uma atualização substitui apenas os manipuladores
-cujo comando executa o despachante do Apothem (`.apothem/support/hooks/dispatch.py`
-com `--contract codebuddy`, seja qual for o caminho de projeto sob o qual foi gravado). Um
-hook seu que apenas compartilha o nome, como `tools/hooks/dispatch.py` no
-seu projeto, ou que executa `python -m apothem.conformity.gate`, nunca é tomado
-pelo do Apothem. Um arquivo com
-comentários ou outra sintaxe JSON5 não pode ser regravado sem perdê-los, então a
-instalação informa um erro `config.unparseable` para esse arquivo e o deixa
-intacto: remova os comentários ou adicione você mesmo as duas entradas.
-
-**Desativando os hooks.** Defina `APOTHEM_HOOKS_DISABLE=1` no ambiente do
-CodeBuddy para silenciar os hooks do Apothem, ou defina a configuração
-`disableAllHooks` do próprio CodeBuddy para desativar todos os hooks.
-
-## Mapeamento do perfil para a configuração nativa
-
-O adaptador lê o perfil compartilhado do Apothem e renderiza o arquivo de regras
-do projeto a cada execução de `apothem install` ou `apothem update`. O CodeBuddy Code
-lê cada arquivo `*.md` sob `.codebuddy/rules/`, subpastas incluídas, como
-Markdown com frontmatter YAML opcional (`alwaysApply`, `paths`, `enabled`),
-conforme a
-[documentação de memória do CodeBuddy](https://www.codebuddy.ai/docs/cli/memory#modular-rules-with-codebuddy-rules);
-o arquivo do Apothem carrega `alwaysApply: true`, então o CodeBuddy Code o carrega
-em cada sessão que inicia na pasta raiz do projeto. Ele lê as regras do projeto
-apenas da pasta em que inicia, e só lê um arquivo de regras que uma instalação
-adiciona ou altera depois de reiniciar. O frontmatter é o primeiro conteúdo do
-arquivo e o bloco gerenciado pelo Apothem vem depois dele; o texto que você
-adiciona após o bloco é mantido a cada sincronização. O perfil compartilhado é a
-fonte da verdade; as edições locais do projeto no arquivo gerado recebem backup
-antes que a próxima sincronização substitua o conteúdo gerenciado pelo Apothem.
-
-## Notas de compatibilidade
-
-A superfície de regras do CodeBuddy tem escopo de projeto sob
-`.codebuddy/rules/`. O adaptador grava um arquivo dedicado `apothem-rules.md`
-que coexiste com quaisquer arquivos de regras que o operador crie no mesmo
-diretório. A [página de Rules](https://www.codebuddy.ai/docs/ide/User-guide/Rules#project-rules)
-da IDE do CodeBuddy descreve uma pasta por regra, cada uma com um arquivo
-`RULE.mdc`, em vez de um arquivo `.md` simples como o do Apothem. A página não
-diz se a IDE também carrega um arquivo `.md` simples, e o Apothem não confirmou
-que carrega. O arquivo de memória de projeto `CODEBUDDY.md`, o
-`.codebuddy/settings.json` incluído no commit e o `.mcp.json` do projeto (servidores MCP) são de
-propriedade do operador; o Apothem não os grava. O CodeBuddy também documenta
-comandos slash; o adaptador não grava nenhum e, em vez disso, referencia as
-disciplinas dentro do arquivo de regras. Ele grava, sim, subagentes e dois
-hooks no projeto (consulte [Subagentes](#subagentes) e [Hooks](#hooks)), e
-skills, e os comandos do Apothem como
-skills, na sua pasta de usuário (consulte
-[Arquivos fora do projeto](#arquivos-fora-do-projeto)). Quando um
-projeto não tem `CODEBUDDY.md`, o CodeBuddy Code lê `AGENTS.md` como memória de
-projeto, de modo que um `AGENTS.md` gravado por outro adaptador também chega ao
-CodeBuddy, e a nota de instalação desse adaptador nomeia o CodeBuddy com esta
-condição. As convenções da superfície do fornecedor das quais o
-adaptador depende estão fixadas em
-`src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md`, com snapshot feito
-contra a documentação ao vivo do CodeBuddy.
-
-O CodeBuddy documenta `~/.codebuddy/skills/` para skills de usuário e não menciona
-`~/.agents/skills/`, então a instalação grava a pasta do CodeBuddy e não a
-pasta compartilhada entre ferramentas. Essa pasta é lida apenas pelo CodeBuddy. Sua página de skills lista
-`disable-model-invocation`, `user-invocable` e `allowed-tools`, e não lista nenhuma
-chave `metadata` ou `argument-hint`; o Apothem não confirmou se o CodeBuddy
-as aceita.
-
-## Verificação
-
-```bash
-apothem verify --harness codebuddy --project /path/to/project
-```
-
-O comando verify confirma que:
-
-1. A configuração nativa existe no caminho esperado.
-2. O arquivo de regras gerenciado está presente e não está vazio.
-3. O registro dos hooks `.codebuddy/settings.local.json` existe, não está vazio
-   e é analisado como JSON, e os scripts de hook estão em
-   `.apothem/support/hooks/`. O arquivo deve conter um manipulador que executa o
-   despachante do Apothem (a verificação não o executa), então um arquivo que foi revertido ou
-   esvaziado deixa de ser verificado.
-4. A pasta `.codebuddy/agents/` existe. A verificação é sobre a pasta, não sobre
-   cada arquivo de auxiliar nela; o comando
-   `apothem diff --harness codebuddy --project /path/to/project` lista os
-   arquivos de auxiliar que estão ausentes ou desatualizados.
-5. Toda pasta de skill do Apothem está no lugar com um `SKILL.md`, seja qual for a
-   instalação que a gravou, e nenhuma pasta de skill com um nome do Apothem pertence a
-   algo que o Apothem não gravou. Uma verificação com falha nomeia as pastas ausentes ou
-   alheias.
-6. A rotina de verificação específica do adaptador relata sucesso.
-
-## Atualização
-
-```bash
-apothem update --harness codebuddy --project /path/to/project
-```
-
-Deriva novamente o arquivo de regras do projeto a partir do estado atual do
-perfil compartilhado. `install` e `update` são idempotentes — executá-los
-novamente sobrescreve o arquivo gerenciado com o conteúdo renderizado mais
-recente.
-
-A atualização também regrava qualquer pasta de skill cujos arquivos difiram dos atuais.
-Se você instalou com uma versão anterior que não gravava skills, a atualização as adiciona.
-Ela regrava os arquivos de subagente que diferem dos atuais e adiciona os que estiverem ausentes.
-Ela também atualiza os scripts de hook e os manipuladores do Apothem em
-`.codebuddy/settings.local.json`, deixando suas próprias entradas intactas; reinicie
-o CodeBuddy e verifique `/hooks` novamente depois.
-
-## Desinstalação
-
-```bash
-apothem uninstall --harness codebuddy --project /path/to/project
-```
-
-Remove o bloco do Apothem de `apothem-rules.md` e mantém qualquer outro texto que haja nele. O arquivo só é excluído quando nada mais permanece nele. Antes da mudança, uma cópia com carimbo de data e hora do arquivo é salva em `~/.apothem/backups/`; nenhum arquivo de backup fica no projeto. O YAML do perfil compartilhado e o motor do Apothem não são afetados.
-
-A desinstalação também remove os arquivos de subagente que gravou em `<project>/.codebuddy/agents/`
-e mantém qualquer outro arquivo ali; a pasta é removida quando fica vazia.
-Ela remove os manipuladores de hook do Apothem de `<project>/.codebuddy/settings.local.json`,
-reconhecendo-os pelo caminho do despachante no seu comando, e mantém seus próprios hooks
-e chaves. O arquivo é excluído somente quando o Apothem o criou e nada mais resta
-nele. Os scripts de hook em `<project>/.apothem/support/hooks/` também são removidos.
-Ela remove as pastas de skill que gravou em `~/.codebuddy/skills/` e as
-regras e templates em `~/.config/apothem/`, mas somente quando nenhuma outra instalação do
-Apothem ainda as usa. Outro projeto, ou outra ferramenta que compartilha a
-pasta, pode usá-las. Nesse caso a desinstalação mantém as pastas, exibe qual instalação
-as usa, e a última desinstalação as remove. Os arquivos que você adicionou a essas
-pastas permanecem, e uma pasta que fica vazia é removida. Cada
-pasta recebe backup em `~/.apothem/backups/` antes de ser removida.
-
-## Conformity gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Execute-o na pasta do seu projeto. No Windows, use `python` no lugar de
-`python3` e o caminho completo, pois o Windows PowerShell e o cmd não expandem
-`~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` no PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` no cmd. O caminho é
-onde o instalador coloca o engine, e `-E -s` mantém seu `PYTHONPATH` e os
-site-packages do usuário fora do gate; [Conformity gate](/docs/conformity-gate)
-explica os dois e as outras instalações.
-
-## Solução de problemas
-
-| Sintoma | Correção |
-|---------|-----|
-| Arquivo de configuração não encontrado | Execute novamente `apothem install --harness codebuddy --project /path/to/project` |
-| Falha na verificação | Execute `apothem update --harness codebuddy --project /path/to/project` e depois verifique novamente |
-| O CodeBuddy não lista um auxiliar do Apothem | O CodeBuddy carrega os arquivos de subagente no início de uma sessão. Inicie uma nova sessão |
-| Os hooks do Apothem não são executados | O CodeBuddy aplica hooks que outra ferramenta gravou somente após uma reinicialização e uma revisão no seu painel `/hooks`. Reinicie o CodeBuddy, abra `/hooks` e confirme as entradas do Apothem. No Windows, o CodeBuddy precisa do Git Bash |
-| Uma instalação informa `config.unparseable` para `settings.local.json` | O arquivo tem comentários ou outra sintaxe que uma regravação perderia. Remova os comentários e instale novamente, ou adicione você mesmo as duas entradas de hook do Apothem |
-| `apothem verify` nomeia uma pasta de skill ausente | Execute `apothem install --harness codebuddy --project /path/to/project`; ele restaura a pasta |
-| Uma instalação ou atualização avisa que ignorou uma pasta de skill | Uma pasta com o nome de uma skill do Apothem já existe na pasta de skills e o Apothem não a gravou. Renomeie-a ou mova-a e depois execute `apothem update` |
-| Uma instalação para antes de alterar o projeto | Uma gravação no seu diretório pessoal falhou. Leia o erro, corrija a pasta que ele nomeia (um link que sai do seu diretório pessoal, um arquivo onde deveria haver uma pasta ou uma pasta somente leitura) e instale novamente |
-| Conteúdo de configuração inesperado | Verifique `~/.config/apothem/profile.yaml` ou `--profile PATH` e depois execute novamente `apothem update --harness codebuddy --project /path/to/project` |
-
-## Ajustes de configuração
-
-| Sinalizador | Padrão | Descrição |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pré-visualiza a instalação sem gravar arquivos. |
-
-## Veja também
-
-- [Todos os harnesses](/docs/harnesses) — o catálogo completo de ferramentas suportadas
-- [Guia de instalação](/docs/install) — instale o Apothem neste harness
-- [Referência de `apothem harnesses`](/docs/cli-reference/harnesses) — liste e inspecione adaptadores pela CLI
+Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

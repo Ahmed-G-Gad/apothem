@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem profile`` group — show / init / set / edit the shared profile."""
 
 from __future__ import annotations
@@ -71,7 +69,7 @@ def profile_show(
     if not profile_path.exists():
         error = _CliUserError(
             code="profile.not_found",
-            message="Apothem validation failed.",
+            message="No profile was found.",
             field="profile",
             reason="profile file does not exist",
             fix=PROFILE_NOT_FOUND_FIX,
@@ -107,7 +105,7 @@ def profile_show(
 @click.option(
     "--force",
     is_flag=True,
-    help="Overwrite an existing profile scaffold.",
+    help="Overwrite an existing profile.",
 )
 @common_options
 def profile_init(
@@ -119,7 +117,7 @@ def profile_init(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Create a schema-valid shared profile scaffold."""
+    """Create a starter shared profile."""
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
     profile_path = _resolve_profile_path(profile)
@@ -131,7 +129,7 @@ def profile_init(
             profile_path=profile_path,
             error=_CliUserError(
                 code="profile.exists",
-                message="Apothem validation failed.",
+                message="The profile already exists.",
                 field="profile",
                 reason="profile file already exists",
                 fix="Pass --force to overwrite it or choose another --profile PATH.",
@@ -163,10 +161,11 @@ def profile_init(
             profile_path=profile_path,
             error=_CliUserError(
                 code="profile.write_failed",
-                message="Apothem profile initialization failed.",
+                message="Apothem could not create the profile.",
                 field="profile",
                 reason=str(exc),
-                fix="Check the profile path and directory permissions.",
+                fix="Check that you can write to the profile's folder, or pass "
+                "--profile PATH.",
             ).to_dict(),
         )
         return
@@ -197,7 +196,7 @@ def profile_init(
         results=[
             {
                 **result.to_dict(),
-                "message": "schema-valid profile scaffold written",
+                "message": "starter profile written",
             }
         ],
         warnings=init_warnings,
@@ -213,8 +212,8 @@ def profile_init(
             named = ", ".join(placeholder_fields)
             con.print(
                 f"[yellow]Personalize your profile[/] before installing: the "
-                f"identity fields ({escape(named)}) still hold scaffold "
-                f"placeholders. Edit [cyan]{escape(str(profile_path))}[/] or run "
+                f"identity fields ({escape(named)}) still hold starter "
+                f"values. Edit [cyan]{escape(str(profile_path))}[/] or run "
                 f"'apothem profile set identity.name \"Your Name\"'."
             )
 
@@ -236,15 +235,17 @@ def profile_set(
 ) -> None:
     """Set a key in the shared profile.
 
-    KEY is a dotted path that descends into the nested profile structure
-    (``identity.name``, ``preferences.style``, ``enforcement.sprints``,
-    ``harnesses.<harness>.preferences.style``); a single key with no dot
-    sets a top-level node. VALUE is stored as a literal string — bare words
-    are not coerced (``no`` stays ``"no"``, ``2024-01-01`` and ``1.0`` stay
-    strings) — except ``true``/``false`` (the boolean enforcement flags) and
-    explicit ``[...]``/``{...}`` list/map input. The fully-assembled profile
-    is validated against the packaged schema BEFORE writing; an invalid set is
-    refused with the standard diagnostic and the profile on disk is unchanged.
+    KEY is a dotted path into the profile, such as identity.name,
+    preferences.style, enforcement.sprints or
+    harnesses.<harness>.preferences.style; a KEY with no dot is a top-level
+    field.
+
+    VALUE is stored as text, so no, 2024-01-01 and 1.0 stay text. true and false
+    are read as switches, [...] and {...} as a list and a map, and a plain number
+    as a number where the field takes one.
+
+    The result is checked before it is written; an invalid value is refused and
+    the profile stays unchanged.
     """
     import yaml
 
@@ -272,12 +273,12 @@ def profile_set(
                 profile_path=profile_path,
                 error=_CliUserError(
                     code="profile.unreadable",
-                    message="Apothem validation failed.",
+                    message="The profile cannot be read.",
                     field="profile",
                     reason=load_error,
                     fix=(
-                        "Fix the file at the path above, or re-scaffold it "
-                        "with 'apothem profile init --force'."
+                        "Fix the file at the path above, or replace it "
+                        "with a starter profile using 'apothem profile init --force'."
                     ),
                 ).to_dict(),
             )
@@ -285,7 +286,7 @@ def profile_set(
     else:
         data = {}
 
-    parsed = _parse_set_value(value)
+    parsed = _parse_set_value(value, key)
     data = _set_nested(data, key, parsed)
 
     try:

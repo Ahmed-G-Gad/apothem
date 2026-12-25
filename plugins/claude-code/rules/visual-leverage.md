@@ -1,17 +1,8 @@
----
-name: "visual-leverage"
-description: "Structural subject matter — architecture, control flow, data flow, dependency graph, state machine, sequence, decision tree, hierarchy, precedence stack, lifecycle, permission matrix — carries a current-reality diagram alongside its prose, with provenance and a verification date. Mermaid is the recommended default for Markdown-centric ecosystems; the host's existing notation is honored per M1 host-discovery."
-pathFilter: "**/docs/**, **/rules/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/commands/**/*.md, **/adr/**, **/rfcs/**, **/architecture*, **/design*"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Visual Leverage — Diagrams Where Structure Is the Subject
 
 ## What this rule enforces
 
-This rule binds **M9 — Visual Leverage**. Where the host-project artifact's subject matter is **structural** — architecture, control flow, data flow, dependency graph, state machine, sequence, decision tree, hierarchy, precedence stack, lifecycle, permission matrix — the agent MUST produce a **diagram** alongside the prose: never a substitute (the prose carries semantics the diagram cannot) but a **co-equal first-class artifact**. Prose-only structural documentation is systematic under-utilization of the medium and a structural failure, not a style choice. Every diagram MUST carry provenance (hand-authored / generated / extracted), a **verification date**, and a back-binding to the artifact it abstracts. Diagrams reflect **current reality** — never historical or aspirational state — and a patch that changes a structure updates its diagram in the same change.
+This rule binds **M9 — Visual Leverage**. Where the host-project artifact's subject matter is **structural** — architecture, control flow, data flow, dependency graph, state machine, sequence, decision tree, hierarchy, precedence stack, lifecycle, permission matrix — the agent MUST produce a **diagram** alongside the prose: never a substitute (the prose carries semantics the diagram cannot) but a **co-equal first-class artifact**. A diagram earns its place: it is added only where it shows a relationship the prose cannot carry as clearly, and a diagram that repeats a list or a sentence is removed. Prose-only documentation of a genuinely structural subject is a defect, not a style choice. Every diagram MUST carry provenance (hand-authored / generated / extracted), a **verification date**, and a back-binding to the artifact it abstracts. Diagrams reflect **current reality** — never historical or aspirational state — and a patch that changes a structure updates its diagram in the same change.
 
 ## Pre-conditions
 
@@ -35,6 +26,36 @@ Applies whenever a host-project artifact's subject matter is structural in any s
 
 Subject matter fitting one row MUST emit the corresponding diagram class (or its host-discovered equivalent per §3). Subject matter fitting two or more rows emits one diagram per row — a state machine that ALSO carries a permission matrix emits both.
 
+### 1A. Choose the Form — Every Form, Only Where It Earns Its Place
+
+Diagrams are one form among many. For any deliverable — code docs, a report, a plan, a study, a lesson, a design — pick each form below **only when its condition holds**; a form added without its condition is clutter and is removed. Mathematical forms follow `rules/visual-leverage-math.md`.
+
+| Form | Use it when | Not when |
+|---|---|---|
+| Formal and informal problem definition | The problem is non-trivial or will be solved, compared or reviewed | The task is a routine change with an agreed goal |
+| Mathematics, equations, symbols | A relation, objective or bound is exact and prose would blur it | Words state it exactly |
+| Pseudocode | An algorithm is reviewed or reimplemented apart from its code | The real code is short and is the reference |
+| Worked or numerical example | A reader must apply a method, formula or rule, or magnitudes decide the outcome | The step is obvious from its statement |
+| Reference scenario or simulation | Behavior over time, under load or across cases is the point | A single static case shows it |
+| Short visual or interactive explanation | A result is hard to explain in words, or the reader must try values to see it; offer it, and build it on a yes | A paragraph or a still figure says it |
+| Table | Readers compare exact values or attributes across items | There are fewer than three items or one attribute |
+| Plot, curve, trace, composite figure | A trend, distribution, comparison or trade-off across many values matters | Two or three numbers say it |
+| Diagram, chart, graph, map (§1) | Relationships, flow, structure or place are the subject | The content is a plain sequence |
+| Sketch or mock-up | A layout or interaction is being decided before it is built | The built thing can be shown instead |
+| Technical drawing | Exact shape, size, position or tolerance must be read off and agreed | Relationships matter and dimensions do not |
+| Prototype or physical model | People must use, handle or stand in it to judge it | A sketch or drawing settles the question |
+| Storyboard or scenario | A series of moments, or a person's way through them, is being decided | There is one moment |
+| Animation | Change over time or a sequence of states is the point and a still loses it | A labelled sequence of stills shows it |
+| Video | People will watch rather than read: a demonstration, an introduction, a short lesson | The audience must search, copy or compare; give them the page |
+| Illustration or infographic | A concept needs an intuitive picture for a broad audience | The audience works from the exact form |
+| Glossary, terms, notation table | A document uses many symbols, acronyms or field terms | A handful, each defined at first use |
+| Bibliography | Any claim rests on prior work (`rules/authoritative-referencing.md`) | — (cite whenever a source is used) |
+| Appendix or supplement | Detail supports the main line but would interrupt it | The detail is the main line |
+
+**Notation, terms and acronyms stay consistent.** Each symbol, term and acronym has one meaning across the deliverable and its parts: an acronym is spelled out at first use in each standalone part, one spelling and capitalization is kept, and a symbol is never reused for a second quantity. A deliverable with many of them carries one glossary or notation table that every part cites rather than redefines. Plain-language English usage follows `rules/plain-language.md`.
+
+**A video is watched once.** Assume a viewer who knows nothing about the subject, watches quickly and will not go back. Unless the brief or the field sets another form (a full lecture, a recorded procedure), choose two or three ideas and drop the rest, or link to it in writing. Say them as you would to a friend across a table, in everyday words of the viewer's language, one idea per scene. Keep the striking lines for the few moments that matter most; when every line is striking, none is. The first seconds say what this is and why it is worth watching. The meaning survives with the sound off and with the picture unseen, through captions and a transcript or description. Before finishing, watch it once at full speed and write down what a newcomer would remember; when that is not the chosen ideas, cut again.
+
 ### 2. Diagram Provenance — Required Metadata
 
 Every diagram MUST carry a metadata header (Mermaid `%%` comments, or the host's diagram-notation comment syntax) with all three fields:
@@ -47,12 +68,9 @@ A diagram missing any field is non-conformant. A diagram whose `verified` date p
 
 ### 3. Notation Discipline — Mermaid Default, Host Override
 
-**Mermaid is the recommended default** for Markdown-centric ecosystems (concrete drivers per `rules/interactive-questions-canonical-shapes.md` §3.2.1):
+**The default notation is the `visuals.notation` setting (default `mermaid`)**, because Mermaid renders inline in GitHub, GitLab and Obsidian, in VS Code's Markdown preview (an extension on older versions), and in the common doc generators (Fumadocs, Docusaurus, Sphinx through `sphinxcontrib-mermaid`), diffs cleanly in version control, and covers the §1 diagram family.
 
-- **Class 5 rule citation** — the hooks pipeline uses Mermaid decision-tree diagrams; sibling `rules/` use Mermaid for decision-trees and sequence diagrams.
-- **Class 6 observed-state** — Mermaid renders inline in GitHub, GitLab, Bitbucket, Markdown editors (VS Code, Obsidian), and most doc generators (Fumadocs, Docusaurus, Sphinx via `myst-parser`); it diffs cleanly in version control and covers the full §1 diagram family.
-
-**Host override (M1 discipline).** Where the host has ratified a different notation — PlantUML, draw.io, Graphviz dot, ASCII-art, mermaid-py, or vendor-specific (Lucidchart, Miro, Excalidraw) — honor it per `rules/host-discovery.md`: walk the host's structural-artifact corpus (`docs/`, `architecture/`, `adr/`, `rfcs/`), count notation occurrences, adopt the dominant one. Where the host is silent, surface the choice as an inquiry per `rules/authority-inquiry.md` with Mermaid as the **Recommended** option per `rules/option-annotation.md`.
+**Host override (M1 discipline).** Where the host has adopted a different notation — PlantUML, draw.io, Graphviz dot, ASCII-art, mermaid-py, or vendor-specific (Lucidchart, Miro, Excalidraw) — honor it per `rules/host-discovery.md`: walk the host's structural-artifact corpus (`docs/`, `architecture/`, `adr/`, `rfcs/`), count notation occurrences, adopt the dominant one. Where the host is silent, surface the choice as an inquiry per `rules/authority-inquiry.md` with Mermaid as the **Recommended** option per `rules/interactive-questions-detail.md`.
 
 ### 4. Fidelity & Staleness — Current Reality Only
 
@@ -66,7 +84,7 @@ Every diagram reflects **current reality**, never historical or aspirational sta
 
 | Surface | Diagram obligation |
 |---|---|
-| `CLAUDE.md` | Carries the standing directive that structural subject matter draws (M9 row in §8 fifteen-mandate registry). |
+| `CLAUDE.md` | Carries the standing directive that structural subject matter draws (the M9 row of the fifteen-mandate registry). |
 | `rules/*.md` | Decision-tree-bearing rules emit Mermaid `flowchart TD` per §1 row "Control flow". Architectural-discipline rules emit Mermaid `graph TD` per §1 row "Architecture". |
 | `skills/*/SKILL.md` | Multi-step procedures whose subject matter is structural emit a sequence diagram or flowchart in the procedure body. |
 | `agents/*.md` | Architectural-remit agents emit diagrams in their return format per `rules/canonical-layout.md`. |
@@ -75,11 +93,15 @@ Every diagram reflects **current reality**, never historical or aspirational sta
 | `hooks/messages/*.md` | Carry diagrams when the hook's subject matter is structural (the dispatcher's flow, the precedence stack of overlapping matchers). |
 | `conformity/*_grep.py` headers | Carry no diagrams (single-purpose scripts; structural surface is the dispatch tree at `conformity/gate.py`). |
 
-### 6. Failure Recovery — When a Diagram Is Missing or Stale
+### 6. Mathematics, Examples and Figures — Companion Rule
+
+(Companion Sub-Rule Anchor) See `rules/visual-leverage-math.md` §1–§5 for formal and informal problem definitions, notation and formulas, derivations and pseudocode, worked and numerical examples, and data-generated figures. It loads on typeset sources, manuscripts and figure folders.
+
+### 7. Failure Recovery — When a Diagram Is Missing or Stale
 
 - **Missing diagram on structural subject matter.** Author the diagram in the same change as the prose; never emit the prose-only artifact and defer the diagram — it is non-conformant at emission. Where the diagram needs data the agent lacks (e.g., a permission matrix depending on host-discovered scope), surface the gap as an inquiry per `rules/authority-inquiry.md` and mark the missing diagram a `<USER-CONFIRM:diagram-needs-data>` placeholder — which blocks emission per the pre-emission gate.
 - **Stale diagram detected.** Update the diagram and its `verified:` date in the same change that touched the structure. On a substantial rewrite, update `provenance:` to reflect it (`generated-from <source>` → `hand-authored` for a manual rewrite).
-- **Notation drift.** Convert a diagram in a non-ratified notation (e.g., Mermaid in a PlantUML-host project) at next touch. Mixed-notation corpora are a finding per M14 systemic participation.
+- **Notation drift.** Convert a diagram in a notation the host does not use (e.g., Mermaid in a PlantUML-host project) at next touch. Mixed-notation corpora are a finding per M14 systemic participation.
 
 ## Disclosure surface
 
@@ -91,12 +113,12 @@ Every diagram emission, update, or staleness recovery is recorded in the disclos
 
 ## Failure tells
 
-A 2,000-word architectural description with no diagram. An ADR that says "the new flow is …" in prose for ten paragraphs without an accompanying state diagram. A permission rule documented as a bulleted list of `(tool, scope, verdict)` triples instead of a matrix. A migration guide that lists steps in prose but draws no state machine of the migration's lifecycle. A diagram with no `verified:` date. A diagram whose `verified:` date precedes the latest modification of the structure it abstracts. A diagram in PlantUML in a host project where every other diagram is Mermaid (notation drift). An aspirational diagram presented as current reality without the `[Aspirational — …]` label. A "before / after" architecture comparison where only the "before" sketch is current and the "after" is undated. Multiple diagrams of the same subject matter scattered across the artifact corpus with conflicting depictions (no single source of truth).
+A 2,000-word architectural description with no diagram. An ADR that says "the new flow is …" in prose for ten paragraphs without an accompanying state diagram. A permission rule documented as a bulleted list of `(tool, scope, verdict)` triples instead of a matrix. A migration guide that lists steps in prose but draws no state machine of the migration's lifecycle. A diagram with no `verified:` date. A diagram whose `verified:` date precedes the latest modification of the structure it abstracts. A diagram in PlantUML in a host project where every other diagram is Mermaid (notation drift). A method no reader can apply for want of a worked example; an acronym defined differently in two parts of one deliverable; a chart decorating two numbers. An aspirational diagram presented as current reality without the `[Aspirational — …]` label. A "before / after" architecture comparison where only the "before" sketch is current and the "after" is undated. Multiple diagrams of the same subject matter scattered across the artifact corpus with conflicting depictions (no single source of truth).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● Every structural-artifact emission across the ecosystem (every rule decision-tree, every command flowchart, every skill sequence diagram). ● The `diagram-staleness-grep` mechanical matcher at `conformity/diagram_staleness_grep.py` — operationalizes the §4 staleness check. ● Every Mermaid `%%` comment header carrying `provenance: …` + `verified: …` + `cross-reference: …`. ● The `verified:` date discipline at every `rules/*.md` Mermaid block. ◐ The aspirational-state declaration at every target-architecture diagram.
 - **Satisfies →** ● the fifteen-mandate registry row **M9 — Visual Leverage**. ● the Pre-Emission Gate row 9 (M9 visual leverage check).
-- **Established by ↑** ● the fifteen-mandate registry (ratifies M9). ● the Pre-Emission Gate row 9.
-- **Gated by ←** ● The trivial-vs-non-trivial threshold (trivial structural surfaces with unambiguous prose are exempt). ● `CLAUDE.md` always-loaded preamble. ● The path-filter declared in this rule's frontmatter (docs, ADR / RFC / architecture / design artifacts, and the rule / command / skill / agent corpus).
-- **Cross-bound with ↔** ↔ `rules/host-discovery.md` (M1 — host's existing notation overrides Mermaid default). ↔ `rules/authority-inquiry.md` (M5 — silent host on notation routes through inquiry surface). ↔ `rules/option-annotation.md` (M7 — every notation choice carries the Recommended marker plus concrete-driver rationale). ↔ `rules/bidirectional-binding.md` (M10 — diagram `cross-reference:` metadata is the M10 reciprocal-binding surface). ↔ `rules/pre-emission-gate.md` (M4 — bar 9 of the gate enforces this rule's diagram-presence check on structural subject matter). ↔ `rules/disclosure-ledger.md` (M2 — diagram emissions / refreshes / deferrals are recorded in the ledger). ↔ `rules/canonical-layout.md` (M9 — diagrams of phase / sub-phase structure live at the canonical layout per §2). ↔ `rules/code-craft-markdown.md` (M9 — diagram + prose pairing inside Markdown structural artifacts). ↔ `rules/pre-emission-gate-bars.md` (this rule is among the M-rules named in the gate's "Failure → action" column; the bar-level catalog cross-binds each).
+- **Established by ↑** ● the fifteen-mandate registry (establishes M9). ● the Pre-Emission Gate row 9.
+- **Gated by ←** ● The trivial-vs-non-trivial threshold (trivial structural surfaces with unambiguous prose are exempt). ● The path-filter declared in this rule's frontmatter (docs, ADR / RFC / architecture / design artifacts, and the rule / command / skill / agent corpus).
+- **Cross-bound with ↔** ↔ `rules/host-discovery.md` (M1 — host's existing notation overrides Mermaid default). ↔ `rules/authority-inquiry.md` (M5 — silent host on notation routes through inquiry surface). ↔ `rules/interactive-questions-detail.md` (M7 — every notation choice carries the Recommended marker plus concrete-driver rationale). ↔ `rules/bidirectional-binding.md` (M10 — diagram `cross-reference:` metadata is the M10 reciprocal-binding surface). ↔ `rules/pre-emission-gate.md` (M4 — bar 9 of the gate enforces this rule's diagram-presence check on structural subject matter). ↔ `rules/disclosure-ledger.md` (M2 — diagram emissions / refreshes / deferrals are recorded in the ledger). ↔ `rules/canonical-layout.md` (M9 — diagrams of phase / sub-phase structure live at the canonical layout per §2). ↔ `rules/code-craft-markdown.md` (M9 — diagram + prose pairing inside Markdown structural artifacts). ↔ `rules/pre-emission-gate-bars.md` (this rule is among the M-rules named in the gate's "Failure → action" column; the bar-level catalog cross-binds each). ↔ `rules/visual-leverage-math.md` (companion for mathematics, examples and figures).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for ``tools.lib.reporter.Reporter``."""
 
 from __future__ import annotations

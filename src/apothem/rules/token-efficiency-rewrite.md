@@ -5,13 +5,11 @@ pathFilter: "**/rules/**, **/commands/**, **/skills/**, **/agents/**, **/docs/**
 alwaysApply: false
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Token-Efficiency Rewrite Protocol
 
 ## Purpose
 
-Token-efficiency is a rewrite discipline, not a one-shot compression. Where prose carries surplus tokens — filler, restatement, throat-clearing, paraphrase of the literal — the rewrite re-derives it to a minimal surface that preserves what matters and discards what does not. Operationalises the operator-ratified token-efficiency mandate alongside `rules/token-budget-discipline.md` (sizes the always-on tier) and `rules/clean-room-generation.md` §3 (the canonical re-writing protocol).
+Token-efficiency is a rewrite discipline, not a one-shot compression. Where prose carries surplus tokens — filler, restatement, throat-clearing, paraphrase of the literal — the rewrite re-derives it to a minimal surface that preserves what matters and discards what does not. Operationalises the user-approved token-efficiency mandate alongside `rules/token-budget-discipline.md` (sizes the always-on tier) and `rules/clean-room-generation.md` §3 (the standard re-writing protocol).
 
 ## Obligations
 
@@ -26,7 +24,7 @@ L2 + L3 are the invariant surface. Anything outside them is **L1 prose scaffoldi
 
 ### 2. The Rewrite Discipline (Companion Sub-Rule Anchor)
 
-The rewrite proceeds: extract L2 + L3 → discard L1 → re-derive minimal prose carrying L2 verbatim and L3 byte-identical → verify regression. Full protocol with worked examples, L1 elimination classes, and per-class compression heuristics lives at the path-filtered companion. (Companion Sub-Rule Anchor) See `rules/token-efficiency-rewrite-protocol.md`.
+The rewrite proceeds: extract L2 + L3 → discard L1 → re-derive minimal prose carrying L2 unchanged in meaning and L3 byte-identical → verify regression. Full protocol with worked examples, L1 elimination classes, and per-class compression heuristics lives at the path-filtered companion. (Companion Sub-Rule Anchor) See `rules/token-efficiency-rewrite-protocol.md`.
 
 ### 3. Anchor-Preservation Invariant
 
@@ -34,7 +32,7 @@ Every L3 anchor in the pre-rewrite artifact MUST appear byte-identical in the po
 
 ### 4. Semantic-Regression Gate
 
-Every directive, contract, condition, and threshold from the pre-rewrite artifact MUST survive into the post-rewrite artifact. The rewrite MUST NOT soften a directive (`must` → `should`), remove a condition, drop a threshold, or elide a citation. The regression gate at `rules/clean-room-generation.md` §3.5 applies in full; this rule extends it to the token-efficiency class with explicit L2 enumeration.
+Every directive, contract, condition, and threshold from the pre-rewrite artifact MUST survive into the post-rewrite artifact. The rewrite MUST NOT soften a directive (`must` → `should`), remove a condition, drop a threshold, or elide a citation. The regression gate at `rules/clean-room-generation-protocols.md` §3.5 applies in full; this rule extends it to the token-efficiency class with explicit L2 enumeration.
 
 ### 5. Same-Change Discipline
 
@@ -52,7 +50,7 @@ The rewrite is **inapplicable** (a no-op; the artifact passes the gate as-is) to
 
 | Level | Enforcement |
 |-------|-------------|
-| EXPLORING | Advisory; rewrites authored on explicit operator request |
+| EXPLORING | Advisory; rewrites authored on explicit user request |
 | PERSONAL_USE | Rewrite mandatory on over-budget always-on rules; L3 anchor-diff zero-drift verified |
 | SHARED | Full discipline; semantic-regression gate runs on every rewrite |
 | PUBLIC_LAUNCH | Full enforcement; matcher exit-non-zero blocks emission |
@@ -61,17 +59,17 @@ The rewrite is **inapplicable** (a no-op; the artifact passes the gate as-is) to
 
 - **DON'T** drop a section heading the ecosystem cites — **BECAUSE** L3 anchors are reciprocal-binding surfaces; their loss orphans every back-pointer.
 - **DON'T** soften a `must` to a `should` to save a token — **BECAUSE** L2 directive strength is invariant under rewrite.
-- **DON'T** collapse a closed enumeration to "etc." — **BECAUSE** exhaustiveness is L2 per `rules/definitiveness.md` §2; the closure is the contract.
+- **DON'T** collapse a closed enumeration to "etc." — **BECAUSE** exhaustiveness is L2 per `rules/definitiveness-virtues.md` §2; the closure is the contract.
 - **DON'T** rewrite a tutorial's worked example to its bullet-form summary — **BECAUSE** the scaffold is the teaching surface, not L1 noise.
 
 ## Enforcement
 
-Always-on at every seriousness level, scaling per the table above. Canonical specification for the token-efficiency rewrite protocol; pairs with `rules/token-budget-discipline.md` (sizing) and `rules/clean-room-generation.md` §3 (re-writing).
+Applies at every seriousness level, scaling per the table above. The specification for the token-efficiency rewrite protocol; pairs with `rules/token-budget-discipline.md` (sizing) and `rules/clean-room-generation.md` §3 (re-writing).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Every token-efficiency rewrite across `rules/`, `commands/`, `skills/`, `agents/`, `docs/`; the mechanical matcher at `conformity/token_efficiency_grep.py`; the L3 anchor-diff zero-drift verification at every rewrite emission; the L2-preservation attestation at every rewrite's gate row.
-- **Satisfies →** The token-efficiency rewrite directive; its row in the `rules/README.md` family tables; the ecosystem's standing token-efficiency posture.
-- **Established by ↑** The operator-ratified token-efficiency mandate and the precedent re-writing protocol at `rules/clean-room-generation.md` §3.
+- **Satisfies →** The token-efficiency rewrite directive; the ecosystem's standing token-efficiency posture.
+- **Established by ↑** The user-approved token-efficiency mandate and the precedent re-writing protocol at `rules/clean-room-generation.md` §3.
 - **Gated by ←** The `pathFilter` authored-content globs (demand-loaded on rules / commands / skills / agents / docs edits); the PreToolUse Write/Edit hook entries that wire `conformity/token_efficiency_grep.py`.
-- **Cross-bound with ↔** `rules/clean-room-generation.md` §3 (re-writing protocol; this rule is the token-efficiency specialisation of §3 with L2 / L3 tiers made explicit); `rules/token-budget-discipline.md` (sizing pair — that rule caps; this rule rewrites to fit the cap); `rules/large-file-generation.md` (CM-23 write-side incremental-append budget protocol; this rule complements at the read-side rewrite tier); `rules/pre-emission-gate.md` (bar inspection of L3 anchor-diff zero-drift and L2-preservation attestation); `rules/bidirectional-binding.md` §2 (L3 anchor loss is a half-edge failure on the same axis); `rules/definitiveness.md` (M8 — closed-enumeration exhaustiveness is L2 invariant); `rules/token-efficiency-rewrite-protocol.md` (path-filtered companion carrying the full protocol, L1 elimination classes, worked examples); `conformity/token_efficiency_grep.py` (the mechanical matcher).
+- **Cross-bound with ↔** `rules/clean-room-generation.md` §3 (re-writing protocol; this rule is the token-efficiency specialisation of §3 with L2 / L3 tiers made explicit); `rules/token-budget-discipline.md` (sizing pair — that rule caps; this rule rewrites to fit the cap); `rules/large-files.md` (CM-23 write-side incremental-append budget protocol; this rule complements at the read-side rewrite tier); `rules/pre-emission-gate.md` (bar inspection of L3 anchor-diff zero-drift and L2-preservation attestation); `rules/bidirectional-binding.md` §2 (L3 anchor loss is a half-edge failure on the same axis); `rules/definitiveness.md` (M8 — closed-enumeration exhaustiveness is L2 invariant); `rules/token-efficiency-rewrite-protocol.md` (path-filtered companion carrying the full protocol, L1 elimination classes, worked examples); `conformity/token_efficiency_grep.py` (the mechanical matcher).

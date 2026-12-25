@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for qwen-code.
 
 Materializes ``~/.qwen/settings.json`` from the shared profile per the

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Open a project file one level at a time, never through a link.
 
 Why this module exists. A validator looks at a path with ``os.lstat`` or a

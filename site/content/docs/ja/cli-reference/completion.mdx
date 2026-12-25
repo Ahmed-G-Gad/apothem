@@ -2,81 +2,54 @@
 title: "completion"
 description: "apothem completion コマンドの CLI リファレンス。"
 machineTranslated: true
-sourceHash: "9ab2c1cd3f4b9f04"
+sourceHash: "12f4e7a4a3da0f74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-要求されたシェル向けのシェル補完スクリプトを stdout に出力します。
-補完の有効化は**オプトイン**です。このコマンドはスクリプトを出力するだけで —— シェルの起動ファイルを編集することは決してありません。
-出力をシェルの補完ファイルに追加するのは、あなた自身です。
+シェルで `<TAB>` を押すと `apothem` のコマンド、フラグ、`--harness` の名前を補完できるようにするスクリプトを出力します。このコマンドは出力するだけです。シェルの起動ファイルは編集しないので、出力は自分で追加してください。
 
-## 構文
+## 書式
 
 ```
 apothem completion bash|zsh|fish|powershell
 ```
 
-出力されるスクリプトは、`apothem` のサブコマンド、フラグ、そして —— `--harness` オプションについては —— 登録されているハーネス ID と `all` の `<TAB>` 補完を有効にします。
-
-## サポートされているシェル
-
-| シェル | スクリプトの生成方法 |
-|---|---|
-| `bash` | Click のネイティブな bash 補完スクリプト。 |
-| `zsh` | Click のネイティブな zsh 補完スクリプト。 |
-| `fish` | Click のネイティブな fish 補完スクリプト。 |
-| `powershell` | Apothem が Click に登録する PowerShell 補完クラス（Click はネイティブには何も同梱していません）によって生成される `Register-ArgumentCompleter` スクリプトで、他のシェルと同じ補完プロトコルを駆動します。 |
-
-その他のシェルを要求すると、サポートされているシェルの一覧とともに `64` で終了します。
-
 ## シェルごとの補完の有効化
 
-まず、`apothem` コマンドが `PATH` 上になければなりません。
-ワンショットインストーラーは `apothem` シムを `$HOME/.local/bin`（POSIX）または
-`%LOCALAPPDATA%\Microsoft\WindowsApps`（Windows）に書き込み、`PATH` を編集することは決してないため、
-そのディレクトリがまだ含まれていない場合は追加してください。
-次に、スクリプトをシェルの補完ファイルに追加してシェルを再起動し、補完を有効にします。
+先に `apothem` が [`PATH` にある](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer)必要があります。スクリプトをシェルのファイルに追加してから、シェルを再起動してください。
 
 ```bash
-# bash — append to your bashrc
+# bash
 apothem completion bash >> ~/.bashrc
 
-# zsh — append to your zshrc
+# zsh
 apothem completion zsh >> ~/.zshrc
 
-# fish — write to the fish completions directory
+# fish
 apothem completion fish > ~/.config/fish/completions/apothem.fish
 ```
 
 ```powershell
-# PowerShell — append the completer registration to your profile
+# PowerShell
 apothem completion powershell >> $PROFILE
 ```
 
-ファイルを一切編集せずに現在のセッションだけで補完を試すには、スクリプトを直接 source します（bash/zsh）: `source <(apothem completion bash)`。
-
-## オプトインである理由
-
-Apothem が、オペレーターのシェル起動ファイルを黙って編集することは決してありません。
-インストーラーは、このコマンドを指し示す 1 行のヒントを出力します。補完を有効にするかどうか、どのファイルに追加するかは、オペレーターが決めます。
-これにより、インストールのフットプリントは予測可能で元に戻せるものに保たれます —— 追加したブロックを削除すれば、補完は無効になります。
+現在の bash または zsh のセッションだけで試すには、`source <(apothem completion bash)` または `source <(apothem completion zsh)` を実行します。補完を無効にするには、追加した行を削除します。fish の場合は `~/.config/fish/completions/apothem.fish` を削除します。
 
 ## オプション
 
 | オプション | 説明 |
 |---|---|
-| `SHELL` | `bash`、`zsh`、`fish`、`powershell` のいずれか（必須の位置引数）。 |
+| `SHELL` | `bash`、`zsh`、`fish`、`powershell` のいずれか（必須）。 |
 | `-h`, `--help` | ヘルプを表示して終了します。 |
 
 ## 終了コード
 
 | コード | 意味 |
 |---|---|
-| 0 | 補完スクリプトが出力された |
-| 64 | サポートされていないシェルが要求された、または不明なオプションなどのその他の使用法エラー。`completion` には `--json` モードがありません。スクリプトを出力するため、`--json` を渡すこと自体が使用法エラーになります。 |
+| 0 | スクリプトを出力しました。 |
+| 64 | 対応していないシェル、または別の使用法エラー。`--json` もその 1 つです。このコマンドには JSON 出力がありません。 |
 
 ## 関連項目
 
-- [apothem install](/docs/cli-reference/install) — ハーネスの設定をインストールする
-- [apothem harnesses](/docs/cli-reference/harnesses) — `--harness` の補完が提示するハーネス ID
-- [CLI リファレンス](/docs/cli-reference) — すべてのサブコマンド
+- [apothem harnesses](/docs/cli-reference/harnesses): `--harness` が受け付ける名前
+- [CLI リファレンス](/docs/cli-reference): すべてのコマンド

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the advisory-mode auditor findings schema contract."""
 
 from __future__ import annotations

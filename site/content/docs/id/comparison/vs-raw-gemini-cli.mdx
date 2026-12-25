@@ -1,39 +1,47 @@
 ---
-title: "Apothem dibandingkan konfigurasi Gemini CLI manual"
-description: "Memelihara secara manual berkas aturan GEMINI.md milik Gemini CLI dibandingkan merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Gemini CLI"
+description: "Yang Anda tulis manual untuk GEMINI.md dan folder .gemini milik Gemini CLI, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "a2487246549d660a"
+sourceHash: "b08351b3a7d0b737"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gemini CLI membaca satu berkas aturan `GEMINI.md`. Adaptor gemini-cli milik
-Apothem merendernya dari profil bersama. Halaman ini mengontraskan pemeliharaan
-konfigurasi itu secara manual dengan mengelolanya menggunakan Apothem.
+Gemini CLI membaca instruksi proyek dari `GEMINI.md`
+([GEMINI.md](https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/cli/gemini-md.md)).
 
-> **Lawas:** Gemini CLI menerima perbaikan dari Apothem, bukan fitur baru. Google memindahkan akun gratis serta langganan perorangan Pro dan Ultra ke Antigravity CLI pada 2026-06-18; akun Gemini Code Assist Standard atau Enterprise dan kunci Gemini API berbayar tetap memakai Gemini CLI. Pengguna baru memilih [adapter Antigravity](/docs/harnesses/antigravity) sebagai gantinya.
+> **Legasi:** Apothem memperbaiki dukungan Gemini CLI dan tidak menambahkan hal baru. Google
+> memindahkan akun gratis serta langganan individu Pro dan Ultra ke Antigravity
+> CLI pada 2026-06-18
+> ([pengumuman](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+> Akun Gemini Code Assist Standard atau Enterprise dan kunci API Gemini berbayar tetap
+> bisa memakai Gemini CLI. Jika Anda pengguna baru, pakai [Antigravity](/docs/harnesses/antigravity).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `GEMINI.md` di setiap proyek | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Aturan | Teks di `GEMINI.md` | Berkas di `.gemini/.apothem/support/rules/` yang dirujuk blok itu |
+| Skill dan perintah | Berkas di `.gemini/skills/` dan `.gemini/commands/` | Ditulis ke folder yang sama |
+| Agen pembantu | Berkas di `.gemini/agents/` | Dua belas berkas di folder itu, sudah dikonversi |
+| Hook | Objek `hooks` di `settings.json` | Tidak didaftarkan. Skripnya disimpan sebagai berkas referensi |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan | Menyunting satu `GEMINI.md` dengan tangan | Dirender: panduan untuk seluruh proyek di `GEMINI.md`; aturan di `.gemini/.apothem/support/` |
-| Menjaga aturan selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Memasang / menghapus konfigurasi | Menulis dan menghapus `GEMINI.md` dengan tangan | `apothem install` / `apothem uninstall` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness gemini-cli --project <path>` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter gemini-cli menulis blok Apothem yang dibatasi sentinel ke dalam `<project>/GEMINI.md` yang memuat panduan untuk seluruh proyek dan menunjuk ke materi Apothem. Aturan, templat, dan hook mendarat sebagai berkas pendukung di bawah `<project>/.gemini/.apothem/support/`, sedangkan command, skill, dan agen mendarat di bawah `<project>/.gemini/`. Gemini CLI mendokumentasikan objek `hooks` di `settings.json`, yang tetap dimiliki operator, sehingga adapter tidak mendaftarkan hook dan maksud pagar pengaman diekspresikan dalam prosa aturan, bukan sebagai titik intersepsi pemanggilan alat. Setiap perubahan pada aturan bersama merender ulang `GEMINI.md` pada `apothem update` berikutnya.
+- `settings.json`, berisi hook dan server MCP Anda.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan aturan dari `GEMINI.md` yang sudah ada ke korpus bersama.
-3. Jalankan `apothem install --harness gemini-cli --project <path>` untuk merender dan menulis `GEMINI.md`.
-4. Jalankan `apothem verify --harness gemini-cli --project <path>` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness gemini-cli --project <path>` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness gemini-cli --project <path>
+apothem verify --harness gemini-cli --project <path>
+```
 
-- [Referensi adaptor Gemini CLI](/docs/harnesses/gemini-cli)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness gemini-cli --project <path>` setelah Anda mengubah
+profil atau memperbarui Apothem.
+
+[Halaman Gemini CLI](/docs/harnesses/gemini-cli) memuat setiap berkas, batas, dan masalah yang diketahui.

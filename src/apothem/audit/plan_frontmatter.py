@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 r"""Why this module exists — reading what a plan file says about itself.
 
 A plan file may open with a YAML-ish frontmatter block declaring its project,
@@ -51,6 +49,16 @@ def parse_frontmatter(content: str) -> dict[str, str]:
     Content with no frontmatter yields an empty mapping, as does a block
     carrying none of the three; the caller cannot distinguish those cases
     and does not need to.
+
+    Args:
+        content: The plan file's text.
+
+    Returns:
+        Field name -> value, for the fields that are present.
+
+    Example:
+        >>> parse_frontmatter("---\\ntitle: Ship it\\nowner: Ada\\n---\\n")
+        {'title': 'Ship it'}
     """
     match = _FRONTMATTER_RE.match(content)
     if not match:
@@ -76,6 +84,9 @@ def strip_frontmatter(content: str) -> str:
     ``title:`` field would read as a heading candidate and the closing
     ``---`` fence as a horizontal rule. Content with no frontmatter comes
     back unchanged rather than trimmed.
+
+    Returns:
+        The text after the block, or *content* itself.
     """
     match = _FRONTMATTER_RE.match(content)
     if not match:

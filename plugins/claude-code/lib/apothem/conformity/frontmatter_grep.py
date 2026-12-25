@@ -1,26 +1,21 @@
-# SPDX-License-Identifier: MIT
-
 """Validate per-artifact-class YAML frontmatter against required-key sets.
 
-Why this enforcement exists. Spec section 4.2 ratifies that every
-artifact carries YAML frontmatter delimited by ``---`` lines, with
-required-key sets that vary per artifact class (rules, agents, skills,
-commands, output styles each carry their own minimum schema). This
-validator extends the grep family with frontmatter checks; per-class
-JSON Schemas feed this validator's strict-mode.
+Why this enforcement exists. Every artifact carries YAML frontmatter
+delimited by ``---`` lines, with a required-key set that varies per
+artifact class (rules, agents, skills, commands and output styles each
+have their own minimum). A harness lists an artifact by its description
+and routes to it by its name, so a field that is present but empty is as
+bad as a missing one.
 
 Detection strategy. The validator reads a file, locates the leading
 ``---``-delimited frontmatter block, parses the YAML, and checks the
 required-key set for the inferred artifact class (inferred by the
 file's path under rules/, agents/, skills/, commands/, output-styles/).
-A missing required key, an unparseable YAML block, or an absent
-frontmatter block on a class that requires one is a finding. Frontmatter
-keys must use kebab-case per spec section 4.1; non-kebab-case keys are
-flagged. Schema-presence-driven strict-mode activates when per-class
-JSON Schemas exist at ``frontmatter/<class>.json`` inside the
-``schemas/`` directory shipped beside this package (one parent hop above
-this module in both the repo-checkout and installed layouts); until then
-the validator runs the baseline required-key check.
+A missing or empty required key, or an absent frontmatter block on a
+class that requires one, is a finding. A value is empty when nothing
+follows the key, on its line or indented below it, or when it is an empty
+quoted string, ``null``, ``~``, ``[]`` or ``{}``. Frontmatter keys must
+use kebab-case, apart from the names in ``KEY_ALLOW_LIST``.
 """
 
 from __future__ import annotations
@@ -45,7 +40,7 @@ REQUIRED_KEYS: Final[dict[str, frozenset[str]]] = {
     "hooks-messages": frozenset({"description"}),
 }
 
-# Kebab-case key shape per spec section 4.1. Frontmatter keys are
+# Kebab-case key shape. Frontmatter keys are
 # matched against this regex; uppercase / underscore / camelCase keys
 # are findings. The harness honors an explicit allow-list for keys
 # that originated in pre-ratification artifacts and are preserved by
@@ -72,6 +67,14 @@ KEY_ALLOW_LIST: Final[frozenset[str]] = frozenset(
     }
 )
 
+# Spellings of an empty value, and the header of a block scalar (``|``, ``>-``),
+# whose text is on the lines below.
+_EMPTY_VALUES: Final[frozenset[str]] = frozenset(
+    {"", '""', "''", "null", "~", "[]", "{}"}
+)
+_BLOCK_SCALAR_RE: Final[re.Pattern[str]] = re.compile(r"^[|>][+-]?\d?[+-]?$")
+_TRAILING_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"(?:^|\s)#.*$")
+
 FRONTMATTER_DELIMITER: Final[str] = "---"
 GREP_NAME: Final[str] = "frontmatter-grep"
 RULE_ANCHOR: Final[str] = (
@@ -87,7 +90,7 @@ class Finding:
     """One frontmatter violation on the inspected artifact.
 
     Pre-conditions: ``detail`` names the violated expectation in
-    operator-facing prose (a missing required key, an unparseable YAML block,
+    operator-facing prose (a missing or empty required key, an absent block,
     or a non-kebab-case key). Post-conditions: ``rule`` defaults to
     :data:`RULE_ANCHOR` so every finding cites the per-class frontmatter
     schemas as its authority.
@@ -124,6 +127,9 @@ class GrepResult:
         Post-conditions: the ``artifact_class`` field is emitted under the
         kebab-case ``artifact-class`` key per the report-shape convention; each
         finding is flattened through ``dataclasses.asdict``.
+
+        Returns:
+            The JSON text.
         """
         payload = {
             "grep": self.grep,
@@ -157,8 +163,8 @@ def _extract_frontmatter(content: str) -> tuple[str | None, int]:
     """Return (frontmatter-yaml, body-start-line) or (None, 0).
 
     The established sibling-convention across commands/, agents/, skills/,
-    rules/, and output-styles/ places the canonical authorship-header
-    banner (an HTML comment block opened with ``<!--`` and closed with
+    rules/, and output-styles/ may place an HTML comment block
+    (opened with ``<!--`` and closed with
     ``-->``) before the YAML frontmatter, separated by a blank line. The
     extractor therefore tolerates a leading region of blank lines plus
     one optional HTML-comment block before locating the opening ``---``
@@ -223,8 +229,58 @@ def _parse_keys(yaml_block: str) -> list[str]:
     return keys
 
 
+def _empty_keys(yaml_block: str) -> set[str]:
+    """Return the top-level keys of *yaml_block* that carry no value.
+
+    Read line by line, like :func:`_parse_keys`: a key's value is the rest of
+    its line without a trailing comment, or, when that is blank or only a block
+    scalar marker, the indented or list lines below it. A line there that starts
+    with ``#`` is a comment, except in a block scalar, where it is text.
+    """
+    empty: set[str] = set()
+    pending: str | None = None
+    in_block_scalar = False
+    for raw in yaml_block.splitlines():
+        text = raw.strip()
+        if not text:
+            continue
+        if raw[0].isspace() or raw.startswith("-"):
+            if text.startswith("#") and not in_block_scalar:
+                continue
+            if pending is not None and text not in _EMPTY_VALUES:
+                empty.discard(pending)
+            continue
+        if text.startswith("#") or ":" not in raw:
+            continue
+        key, value = raw.split(":", 1)
+        value = _TRAILING_COMMENT_RE.sub("", value).strip()
+        pending = None
+        in_block_scalar = _BLOCK_SCALAR_RE.match(value) is not None
+        if value in _EMPTY_VALUES or in_block_scalar:
+            empty.add(key.strip())
+            if not value or value not in _EMPTY_VALUES:
+                pending = key.strip()
+    return empty
+
+
 def check(content: str, path: Path | None = None) -> GrepResult:
-    """Validate frontmatter for the inferred artifact class."""
+    """Validate frontmatter for the inferred artifact class.
+
+    Args:
+        content: The artifact's whole text.
+        path: Its path, which gives the artifact class; without one, only the
+            key shape is checked.
+
+    Returns:
+        The report: one finding per required key that is missing or empty and
+        per key that is not kebab-case, or one finding when a class that needs
+        frontmatter has none.
+
+    Example:
+        >>> text = "---\\nname: x\\ndescription:\\n---\\n"
+        >>> [f.detail for f in check(text, Path("agents/x.md")).findings]
+        ["required key 'description' is empty in 'agents' frontmatter"]
+    """
     findings: list[Finding] = []
     artifact_class = _infer_class(path) if path is not None else None
     yaml_block, _ = _extract_frontmatter(content)
@@ -235,7 +291,7 @@ def check(content: str, path: Path | None = None) -> GrepResult:
                 Finding(
                     detail=(
                         f"frontmatter block absent on artifact-class "
-                        f"{artifact_class!r}; required by spec section 4.2"
+                        f"{artifact_class!r}, which requires one"
                     )
                 )
             )
@@ -252,6 +308,16 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
     if artifact_class is not None:
         required = REQUIRED_KEYS.get(artifact_class, frozenset())
+        empty = _empty_keys(yaml_block)
+        for key in sorted(required & empty):
+            findings.append(
+                Finding(
+                    detail=(
+                        f"required key {key!r} is empty in "
+                        f"{artifact_class!r} frontmatter"
+                    )
+                )
+            )
         missing = required - keyset
         for key in sorted(missing):
             findings.append(
@@ -268,11 +334,7 @@ def check(content: str, path: Path | None = None) -> GrepResult:
             continue
         if not KEBAB_KEY_RE.match(key):
             findings.append(
-                Finding(
-                    detail=(
-                        f"frontmatter key {key!r} is not kebab-case (spec section 4.1)"
-                    )
-                )
+                Finding(detail=f"frontmatter key {key!r} is not kebab-case")
             )
 
     return GrepResult(

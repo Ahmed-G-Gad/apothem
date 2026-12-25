@@ -1,26 +1,42 @@
 ---
 title: "المرجع"
-description: "سِجلٌّ قابلٌ للتصفُّح لأصناف الأثَر مع المسارات والتخطيطات على القُرص للقواعد والأوامر والمهارات والعُمّال المُفوَّضين والخطّافات وخوادم MCP والإعدادات وأنماط الإخراج."
+description: "ابحث عن الأوامر والخيارات ومفاتيح الملف التعريفي والمكوّنات المشحونة وصيغ الملفات والأعراف التي يتبعها المساهمون."
 machineTranslated: true
-sourceHash: "93f0ade262ddea71"
+sourceHash: "418bcb9400114dd5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-مرجعٌ لكلّ صنف من أصناف الأثَر. يصف كلّ صفحة غرض الصنف، وتخطيطه على القُرص، وعقد <bdi>frontmatter</bdi>، والسِّجلّ الذي يُعدِّد كلّ مثيل.
+## استعمال Apothem
 
-تظهر أدناه مساراتٌ نسبيةٌ إلى المستودع؛ ويُمَوضِع كلّ مُحوِّل هذه المسارات في دليل تهيئته الأصلي (مثلًا <bdi>`~/.claude/`</bdi> لمُحوِّل <bdi>Claude Code</bdi> — راجِع [<bdi>`site/content/docs/harnesses/<harness>.mdx`</bdi>](/docs/harnesses) للوجهات الخاصّة بكلّ إطار عمل).
+| لتبحث عن | الصفحة |
+|---|---|
+| كل أمر وخيار ورمز خروج | [سطر الأوامر](/docs/reference/cli) |
+| كل مفتاح في الملف التعريفي وقيمه والقيمة الافتراضية | [حقول الملف التعريفي](/docs/reference/profile-fields) |
+| أين يحصل كل مساعد برمجي على ملفاته | [سجلّ المساعدات البرمجية](/docs/reference/harness-registry) |
+| على أي نموذج تعمل المهمة | [توجيه النماذج](/docs/reference/model-routing) |
+| الأذونات والخطّافات في ملف `settings.json` الخاص بأداة <bdi>Claude Code</bdi> | [الإعدادات](/docs/reference/settings)، [مرجع الإعدادات](/docs/reference/settings-reference) |
 
-| الصنف | الصفحة | مسار المصدر النسبي إلى المستودع |
-|-------|------|--------------|
-| <bdi>`CLAUDE.md`</bdi> | [<bdi>CLAUDE.md</bdi>](/docs/reference/claude-md) | <bdi>`CLAUDE.md`</bdi> |
-| القواعد | [القواعد](/docs/reference/rules) | <bdi>`src/apothem/rules/`</bdi> |
-| الأوامر | [الأوامر](/docs/reference/commands) | <bdi>`src/apothem/commands/`</bdi> |
-| المهارات | [المهارات](/docs/reference/skills) | <bdi>`src/apothem/skills/`</bdi> |
-| العُمّال المُفوَّضون | [صفحة المرجع](/docs/reference/agents) | راجِع كتلة <bdi>canonical-paths</bdi> |
-| الخطّافات | [الخطّافات](/docs/reference/hooks) | <bdi>`src/apothem/hooks/`</bdi> |
-| خوادم <bdi>MCP</bdi> | [خوادم <bdi>MCP</bdi>](/docs/reference/mcp) | الملف التعريفي المشترك — <bdi>`mcp_servers`</bdi> |
-| الإعدادات | [الإعدادات](/docs/reference/settings) | <bdi>`src/apothem/harnesses/claude_code/templates/settings.json`</bdi> |
-| أنماط الإخراج | [أنماط الإخراج](/docs/reference/output-styles) | <bdi>`src/apothem/output-styles/`</bdi> |
-| سِجلّ أُطُر العمل | [سِجلّ أُطُر العمل](/docs/reference/harness-registry) | <bdi>`src/apothem/lib/harness_registry.py`</bdi> |
+## ما يُشحَن، حسب الصنف
 
-يعيش السِّجلّ القانوني الكامل عبر حِزَم الأثَر (<bdi>`rules/`</bdi>، و<bdi>`commands/`</bdi>، و<bdi>`skills/`</bdi>، و<bdi>`agents/`</bdi>، و<bdi>`hooks/`</bdi>). تَعكِس هذه الصفحة ذلك السِّجلّ في صورةٍ قابلةٍ للتصفُّح.
+المسارات نسبية إلى المستودع. وكل تثبيت يحوّل الملفات إلى صيغة المساعد البرمجي ومجلده.
+
+| الصنف | الصفحة | المصدر |
+|---|---|---|
+| القواعد | [القواعد](/docs/reference/rules) | `src/apothem/rules/` |
+| الأوامر | [الأوامر](/docs/reference/commands) | `src/apothem/commands/` |
+| المهارات | [المهارات](/docs/reference/skills) | `src/apothem/skills/` |
+| المساعِدون المفوَّضون (الوكلاء الفرعيون) | [المساعِدون المفوَّضون](/docs/reference/agents) | `src/apothem/agents/` |
+| الخطّافات | [الخطّافات](/docs/reference/hooks) | `src/apothem/hooks/` |
+| أنماط الإخراج | [أنماط الإخراج](/docs/reference/output-styles) | `src/apothem/output-styles/` |
+| خوادم MCP | [خوادم MCP](/docs/reference/mcp) | `mcp_servers` في ملفك التعريفي |
+
+تعدّ [سجلّات المكوّنات](/docs/reference/artifact-registries) كل صنف وتذكر المُدخَلات التي لا
+يبدؤها غيرك.
+
+## المساهمة
+
+| الموضوع | الصفحة |
+|---|---|
+| الترويسة | [المفاتيح المطلوبة](/docs/reference/frontmatter-schema)، [القوالب والنسخ](/docs/reference/artifact-schema) |
+| الأسلوب | [الأسماء](/docs/reference/naming-conventions)، [Markdown](/docs/reference/markdown-conventions)، [النثر](/docs/reference/prose-conventions)، [رسائل الإيداع](/docs/reference/commit-conventions) |
+| المستودع | [شجرة المجلدات](/docs/reference/directory-tree)، [`CLAUDE.md`](/docs/reference/claude-md)، [ملفات التعليمات](/docs/reference/ai-conventions)، [الترخيص](/docs/reference/licensing)، [تثبيت نسخ الاعتماديات](/docs/reference/dependency-pinning-manifest) |
+| الخطط | [انضباط الخطط](/docs/reference/plans-discipline) |

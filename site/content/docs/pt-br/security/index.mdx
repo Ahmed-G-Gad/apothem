@@ -1,133 +1,66 @@
 ---
 title: "Segurança"
-description: "Postura de segurança do Apothem — meta no OpenSSF Scorecard, reporte de vulnerabilidades, superfícies de endurecimento."
+description: "Como relatar uma vulnerabilidade, verificar uma versão do Apothem e o que o Apothem grava e não grava na sua máquina."
 machineTranslated: true
-sourceHash: "2f2dd415ec82a4f5"
+sourceHash: "32904c21434d3521"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-A postura de segurança do Apothem se apoia em cinco pilares: endurecimento da cadeia de suprimentos, resposta a vulnerabilidades, proteção de branch, assinatura de lançamentos e análise de segurança contínua. Esta seção documenta cada superfície.
+**Relate uma vulnerabilidade** pelo [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security) na aba Security do repositório, nunca em uma issue pública. O [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) traz o endereço de e-mail, os prazos de resposta, as versões com suporte e a chave de assinatura do mantenedor.
+
+| Página | O que abrange |
+|---|---|
+| [Proteção de branch](/docs/security/branch-protection-ruleset) | A regra em vigor em `main` e as verificações obrigatórias dela |
+| [Postura no OpenSSF Scorecard](/docs/security/openssf-scorecard-target) | O que sustenta cada verificação; [pontuação atual](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) |
+| [Selo OpenSSF Best Practices](/docs/security/openssf-best-practices) | A resposta e a evidência de cada critério do nível passing |
+| [Varredura de artefatos binários](/docs/security/binary-artifacts-sweep) | Como conferir que o código-fonte não contém binários |
+| [Auditoria de webhooks](/docs/security/webhooks-audit) | O Apothem não tem webhooks; regras para adicionar um |
 
 ## Modelo de ameaças
 
-O Apothem é um materializador de configuração. Ele lê um perfil compartilhado e
-grava arquivos de configuração nativos de cada harness nos diretórios que cada
-harness lê. Essa função única delimita aquilo em que ele confia e aquilo em que
-não confia.
+O Apothem lê um perfil compartilhado e grava arquivos de configuração onde cada ferramenta os procura.
 
-- **Em que o Apothem confia.** O perfil compartilhado que você redige e a árvore de código-fonte empacotada posta pelo instalador. O perfil é a sua intenção declarada; o motor o trata como entrada autoritativa após a validação de schema.
-- **Em que o Apothem não confia.** O conteúdo do perfil chega ao sistema de arquivos somente após a validação: falhas de schema, IDs de harness desconhecidos, caminhos de projeto inseguros, fontes de manifesto ausentes, travessia de alvo e cruzamentos de links simbólicos param todos antes de qualquer gravação e retornam diagnósticos estruturados com `files_written: []`.
-  As exceções são os links que os gerenciadores de dotfiles criam em `~/.config`, ou em uma
-  pasta compartilhada de skills, regras ou templates ou acima dela, que são seguidos enquanto
-  levam a algum lugar dentro do seu diretório pessoal. No Windows, uma junção conta como
-  link.
-- **O que a saída materializada nunca carrega.** Nenhum segredo. Os diagnósticos do perfil ocultam chaves com aparência de segredo e valores com formato de token antes que cheguem à saída em texto simples, ao JSON, aos logs, aos trechos de documentação ou aos testes, e os exemplos públicos usam identidades e domínios fictícios. A configuração materializada deve ser incluída em commits e compartilhada; ela não carrega credenciais.
-- **O piso de negação universal.** O `settings.json` do Claude Code que o Apothem materializa carrega um piso de negação inegociável, independentemente de qualquer lista de permissões por harness; nos demais harnesses, o mesmo piso é texto de política nas regras materializadas, e não uma lista de negação no nível de configurações — caminhos de segredos (`.env*`, `~/.ssh/**`, armazenamentos de credenciais), operações de shell destrutivas (`rm -rf`, `sudo`, force-pushes para branches protegidas) e execução de entrada não confiável. Nenhuma lista de permissões amplia silenciosamente esse piso.
-- **Raio de impacto.** As gravações ficam limitadas aos diretórios dos harnesses e às subárvores de suporte de propriedade do Apothem. Os alvos gerenciados existentes recebem backup antes da substituição, e os diretórios de descoberta compartilhados são mesclados filho a filho, de modo que arquivos não relacionados criados pelo operador permanecem no lugar.
+- **Ele confia** no perfil que você escreve e na árvore de código-fonte que o instalador colocou.
+- **Ele valida antes de gravar.** Um erro de schema, um harness desconhecido, um caminho de projeto inseguro, um arquivo de origem ausente, um caminho que escapa da pasta de destino ou um [link que ele não segue](#quais-links-o-apothem-segue) interrompe o comando antes de qualquer gravação. `--dry-run` faz as mesmas verificações e não grava nada.
+- **Ele não adiciona segredos próprios.** Um token que você põe em `env` ou `headers` de um servidor MCP é copiado para a configuração da ferramenta como foi escrito, com [uma nota](/docs/cli-reference/install#other-notes). Escreva, em vez disso, uma referência como `${GITHUB_TOKEN}`. Erros de perfil ocultam chaves com cara de segredo e valores em formato de token na saída simples, no JSON e nos logs.
+- **Ele preserva seus arquivos.** As gravações ficam nas pastas das ferramentas e nas pastas de suporte do próprio Apothem. Um arquivo gerenciado pelo Apothem recebe backup antes de ser substituído, e pastas compartilhadas são mescladas item por item.
+- **Por padrão, ele nega o pior no Claude Code.** O `settings.json` que o Apothem grava nega ler arquivos `.env` e `~/.ssh/`, `rm -rf` em `/` ou na sua pasta do usuário, `sudo`, pushes forçados, `eval`, `exec` e o `Invoke-Expression` do PowerShell, diga o que disser a lista de itens permitidos. Uma regra deny [não pega tudo](/docs/harnesses/claude-code#permission-rule-limits). Em outras ferramentas, o mesmo piso é texto nas regras, não uma configuração que bloqueia.
 
-## Postura de segurança em tempo de execução
+### Quais links o Apothem segue
 
-Os comandos de ciclo de vida de harness e de gravação de perfil validam antes de
-gravar. Falhas de schema do perfil, IDs de harness desconhecidos, caminhos de
-projeto inseguros, fontes de manifesto ausentes, travessia de alvo e cruzamentos
-de links simbólicos param antes das gravações no sistema de arquivos e retornam
-diagnósticos estruturados com `files_written: []`. Uma junção do Windows conta
-como link simbólico. As exceções são um link em `~/.config`, ou em uma pasta
-compartilhada de skills, regras ou templates ou acima dela, que permanece dentro do seu
-diretório pessoal, e uma pasta pessoal que seja ela mesma um link. Um link nunca leva uma
-gravação na pasta de uma ferramenta no seu diretório pessoal, ou no perfil, para fora do
-seu diretório pessoal, a menos que você mesmo nomeie a pasta fora dele, por meio de
-`XDG_CONFIG_HOME` ou `CODEX_HOME` escritos como um caminho fora do seu diretório pessoal,
-ou por meio de `--profile PATH` escrito da mesma forma, no caso do perfil. Um caminho
-escrito assim é seguido aonde quer que os seus links levem. Uma pasta de projeto segue a
-sua própria regra, abaixo. A regra dos links vale para install, update, uninstall,
-`apothem rollback` e os comandos `apothem profile`, incluindo `profile set` e
-`profile init --force` sobre um perfil existente, e para o perfil que `install --clean`
-grava de volta. `install --clean` para antes de fazer backup ou remover qualquer coisa
-quando `~/.config` é um link que leva para fora do seu diretório pessoal, e remove um
-alvo que seja ele mesmo um link como link, sem entrar nele. No Windows, uma junção na
-pasta de uma ferramenta ou dentro dela, portanto, interrompe a instalação, também quando
-leva a algum lugar dentro do seu diretório pessoal; substitua-a pela própria pasta.
+Uma junção do Windows conta como link. Estas regras valem para instalação, atualização, desinstalação, `apothem rollback` e toda gravação no perfil.
 
-A pasta que você nomeia com `--project` é seguida aonde quer que leve, assim como
-os links acima dela. Isso vale quando a pasta é ela mesma um link,
-`~/.config` entre elas, e quando o link leva para fora do seu diretório pessoal,
-porque você nomeou essa pasta. Um link dentro da pasta do projeto, em um caminho que a
-instalação grava ali, interrompe a instalação. Isso vale também quando o link leva
-de volta para a pasta do projeto, e quando `--project` nomeia o seu diretório pessoal.
-Uma ferramenta que também grava no seu diretório pessoal, como em `~/.config/apothem`,
-verifica esses caminhos pelas regras do diretório pessoal acima. Assim, um link
-`~/.config` que leva para fora do seu diretório pessoal interrompe a instalação dessa
-ferramenta mesmo quando `--project` nomeia `~/.config`.
+- **Em `~/.config`, e em uma pasta compartilhada de skills, regras ou modelos ou acima dela,** um link é seguido enquanto leva a algum lugar dentro da sua pasta do usuário. Um que leva para fora interrompe o comando. Não há problema se a própria pasta do usuário for um link.
+- **Qualquer outro link na pasta de uma ferramenta, ou dentro dela,** como `~/.claude`, interrompe uma instalação ou atualização que grave através dele, mesmo quando leva para dentro da sua pasta do usuário. Substitua-o por uma pasta ou um arquivo real.
+- **Uma pasta que você indica fora da sua pasta do usuário é seguida para onde quer que leve:** `XDG_CONFIG_HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME` ou `--profile PATH`, escrita como um caminho fora dela. No Windows, com `HERMES_HOME` não definida, `LOCALAPPDATA` faz o mesmo, porque a pasta padrão dessa ferramenta fica dentro da que ela indica. O `.envrc` de um projeto ou um script que você carrega com source pode definir essas variáveis, então confira-as antes de executar o Apothem em um projeto que você não escreveu.
+- **Com `--project`,** a pasta que você indica e os links acima dela são seguidos para onde quer que levem. Um link dentro do projeto, em um caminho que a instalação grava, a interrompe, mesmo quando leva de volta ao projeto ou quando `--project` indica a sua pasta do usuário. Os arquivos que a mesma ferramenta mantém na sua pasta do usuário seguem as regras da pasta do usuário.
+- **`install --clean`** para antes de fazer backup ou remover qualquer coisa quando `~/.config` leva para fora da sua pasta do usuário. Um destino que é ele mesmo um link é removido como link, sem entrar nele.
+- **`~/.apothem` não é conferida.** Ela contém os backups e os registros de instalação. Se você a transformar em um link, o Apothem grava para onde quer que ele leve, e `apothem backups prune` e a limpeza automática apagam backups antigos lá.
 
-`XDG_CONFIG_HOME` e `CODEX_HOME` podem vir do `.envrc` de um projeto ou de um
-script que você carrega com source, não apenas do perfil do seu shell. Quando qualquer um
-deles nomeia uma pasta fora do seu diretório pessoal, o Apothem altera arquivos ali,
-porque essa é a pasta que ele nomeia.
+## Verificar uma versão
 
-A pasta própria do Apothem, `~/.apothem`, não é verificada dessa forma. Ela contém os
-backups, o ledger de instalação e os arquivos de lock deles; quando ela é um link, todo
-comando que grava ali o segue aonde quer que leve, e `apothem backups
-prune` e a retenção automática de backups apagam conjuntos de backup antigos na outra
-ponta desse link.
+Todo GitHub Release traz [assinaturas cosign e proveniência de build SLSA nível 3](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) e um SBOM CycloneDX (`sbom.cdx.json`: o pacote, cada pacote incorporado com a licença dele, os requisitos de runtime e o SHA-256 de cada distribuição). O pacote do npm tem a própria declaração de proveniência.
 
-As operações de instalação e atualização preservam os alvos gerenciados
-existentes fazendo backup deles antes da substituição. Os diretórios de
-descoberta compartilhados são mesclados filho por filho, de modo que arquivos
-não relacionados criados pelo operador permanecem no lugar. `--dry-run` executa
-a mesma validação e relata os resultados planejados sem criar diretórios ou
-arquivos.
+Primeiro [importe a chave do mantenedor](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) e confira que a impressão digital dela é `5C8998F9F241720445D3F28B70396FED9C634163`.
 
-Os diagnósticos do perfil ocultam chaves com aparência de segredo e valores com
-formato de token antes que cheguem à saída em texto simples, à saída JSON, aos
-logs, aos trechos de documentação ou aos testes. Os exemplos públicos usam
-identidades e domínios fictícios de exemplo.
+### Em um comando
 
-## Links rápidos
+A partir de um clone, com a versão baixada em uma pasta vazia:
 
-- [**Postura do OpenSSF Scorecard**](/docs/security/openssf-scorecard-target) — evidência por verificação e limites conhecidos da plataforma
-- [**Selo OpenSSF Best Practices**](/docs/security/openssf-best-practices) — respostas aos critérios do nível passing, com evidências e lacunas restantes
-- [**Auditoria de webhooks**](/docs/security/webhooks-audit) — evidência de higiene de segredos de webhook
-- [**Proteção de branch**](/docs/security/branch-protection-ruleset) — exigência de pull request, verificações de status obrigatórias e bloqueios de force-push e de exclusão
-- [**Varredura de artefatos binários**](/docs/security/binary-artifacts-sweep) — evidência de que a árvore de código-fonte não contém arquivos binários
-- [Política de segurança](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) — reporte de vulnerabilidades e versões suportadas
-- [Selo do OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) — pontuação ao vivo
+```bash
+gh release download vX.Y.Z --repo ahmed-g-gad/apothem --dir <download-dir>
+bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>
+```
 
-## Reportar uma vulnerabilidade
+Ele confere a assinatura da tag, cada bundle do cosign em relação ao commit da tag assinada, o `SHA256SUMS` e a proveniência SLSA do wheel, do sdist, do `apothem.vsix` e do SBOM. Confira antes a sua [versão do cosign](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version): uma antiga pode aceitar um bundle forjado. No Windows, use `verify-provenance.ps1` com `-Tag` e `-RequireAll`.
 
-Use o [Reporte Privado de Vulnerabilidades](https://github.com/ahmed-g-gad/apothem/security) na aba Security do repositório. A política completa, a matriz de versões suportadas e os prazos de resposta estão em [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
+**Só `chain OK (4 of 4 layers verified: ...)` significa que a versão foi verificada.** Uma linha que começa com `partial check` significa que faltava uma ferramenta (`git`, `cosign`, `slsa-verifier`) ou o `SHA256SUMS`, e diz o que foi pulado. Com `--require-all`, uma verificação parcial sai com 1; sem ele, sai com 0.
 
-## Evidências de lançamento da cadeia de suprimentos
+- Sempre passe `--tag`. Sem ele, o script lê a tag do nome do arquivo wheel, o que só diz qual versão os arquivos afirmam ser.
+- A verificação da tag precisa do `gpg` e da rede. Com o `git` instalado, ela falha quando um dos dois está ausente. Offline, passe a `--git-repo` um clone local que contenha a tag.
 
-Cada GitHub Release traz estas evidências. Os arquivos que cada item cobre
-variam:
+### À mão
 
-- **Assinaturas do Sigstore** via [`sigstore/cosign-installer`](https://github.com/sigstore/cosign-installer)
-  para cada arquivo distribuído: o sdist, o wheel, o pacote do VS Code
-  `apothem.vsix`, o SBOM `sbom.cdx.json`, os três arquivos de plataforma e
-  `SHA256SUMS`. Cada um tem o seu próprio `<file>.cosign.bundle`. O arquivo de procedência
-  `provenance.intoto.jsonl` não tem bundle do cosign; o gerador SLSA o assina
-  dentro do seu próprio envelope DSSE.
-- **Procedência de build SLSA-3** via [`slsa-framework/slsa-github-generator`](https://github.com/slsa-framework/slsa-github-generator)
-  em `provenance.intoto.jsonl` para quatro arquivos: o sdist, o wheel,
-  `apothem.vsix` e `sbom.cdx.json`. O fluxo de trabalho de lançamento também pede ao GitHub
-  que mantenha o seu próprio registro de procedência de build dos mesmos arquivos, um
-  registro separado deste arquivo; essa etapa não bloqueia o lançamento, então um lançamento
-  pode não tê-lo. Os
-  arquivos de plataforma e `SHA256SUMS` não têm procedência SLSA; as suas assinaturas do
-  cosign e a tag de lançamento assinada os cobrem.
-- **SBOM CycloneDX** do wheel e do sdist distribuídos, gerado por `scripts/release/generate_sbom.py`: o pacote apothem, cada pacote incorporado em `apothem/_vendor` com sua licença, os requisitos de runtime declarados e o SHA-256 de cada distribuição. O SBOM é assinado e coberto pela procedência de build, assim como as distribuições
-- **Declarações de procedência do npm** via OIDC do Trusted Publishing em `@ahmed-g-gad/apothem`
-- **Tags git assinadas com GPG** (chave EDDSA `70396FED9C634163`)
-
-## Verificar um lançamento
-
-Baixe todos os arquivos de uma versão em um diretório vazio e depois
-verifique a tag da versão, as assinaturas e a procedência da compilação.
-Substitua `vX.Y.Z` e `X.Y.Z` pela versão que você queria baixar. Importe
-primeiro a chave de assinatura do mantenedor, como mostra `SECURITY.md`, e
-confira se a impressão digital dela é
-`5C8998F9F241720445D3F28B70396FED9C634163`.
+Execute isto em uma pasta vazia. Troque `vX.Y.Z` e `X.Y.Z` pela versão que você pretendia baixar, e `<commit>` pelo commit que `git rev-parse` imprime.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
@@ -148,68 +81,28 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`git verify-tag --raw` imprime uma linha `VALIDSIG` cujo último campo é a
-impressão digital da chave do mantenedor; uma assinatura de qualquer outra
-chave não conta, mesmo de uma em que seu chaveiro confia. `git cat-file tag` imprime o cabeçalho do objeto de tag assinado: ele deve mostrar `type commit` e `tag vX.Y.Z`. Qualquer outro nome de tag significa que alguém apontou `vX.Y.Z` para um objeto de tag assinado mais antigo, então pare aí. Coloque o commit que
-`git rev-parse` imprime no lugar de `<commit>`. O `cosign` imprime
-`Verified OK` e o `slsa-verifier` imprime `PASSED: SLSA verification passed`.
-Repita o comando `cosign` para qualquer outro arquivo com o
-`<asset>.cosign.bundle` dele (versões anteriores nomeiam os pacotes dos
-arquivos de plataforma e do `SHA256SUMS` como `<asset>.sig`). Os arquivos
-darwin e linux são os mesmos bytes com dois nomes, então o `SHA256SUMS` lista
-um mesmo resumo duas vezes.
+| Comando | O que você precisa ver |
+|---|---|
+| `git verify-tag --raw` | Uma linha `VALIDSIG` cujo último campo é a impressão digital acima. Uma assinatura de outra chave não conta, mesmo que seu chaveiro confie nela. |
+| `git cat-file tag` | `type commit` e `tag vX.Y.Z`. Qualquer outro nome de tag significa que `vX.Y.Z` foi apontada para uma tag assinada mais antiga: pare. |
+| `cosign verify-blob` | `Verified OK`. Repita para cada arquivo com o `<asset>.cosign.bundle` dele (`<asset>.sig` para os arquivos compactados e `SHA256SUMS` em versões até 1.1). |
+| `slsa-verifier` | `PASSED: SLSA verification passed` |
 
-As verificações do cosign e do SLSA sozinhas não mostram que o mantenedor
-publicou esses arquivos. O fluxo de publicação assina os arquivos de qualquer
-tag enviada ao repositório, então uma tag que o mantenedor nunca assinou também
-recebe pacotes do cosign e procedência SLSA válidos. A assinatura do mantenedor
-na tag e o `--certificate-github-workflow-sha`, que liga cada pacote ao commit
-que essa tag assinada nomeia, fecham essa lacuna.
+**Confira a tag, não só o cosign e o SLSA.** O workflow de publicação assina os arquivos de qualquer tag que receba push, então uma tag que o mantenedor nunca assinou ainda obtém bundles e proveniência válidos. A assinatura do mantenedor na tag e `--certificate-github-workflow-sha` fecham essa lacuna.
 
-A partir de um clone,
-`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
-executa as quatro verificações de uma vez: a assinatura do mantenedor na tag
-(ele busca só a tag; `--git-repo` o aponta para um clone local em vez disso),
-cada pacote do cosign ligado ao commit da tag assinada, o manifesto
-`SHA256SUMS` e a procedência SLSA do wheel, do sdist, do `apothem.vsix` e do
-SBOM assinado. Ele verifica o manifesto só depois que o cosign verificou a
-assinatura dele, e abre só os nomes de arquivo próprios da versão, nunca um
-caminho que o manifesto nomeie. Ele pula uma verificação cuja ferramenta
-(`git`, `cosign`, `slsa-verifier`) ou arquivo (`SHA256SUMS`) esteja faltando,
-e a última linha dele nomeia as verificações que rodaram e as que ele pulou.
-A verificação da tag é a exceção quando o `git` está no `PATH`: ela falha, em vez de ser pulada, quando falta o `gpg` ou o remoto não pode ser alcançado, então para uma verificação offline passe a `--git-repo` um clone local que tenha a tag. Só `chain OK (4 of 4 layers verified: ...)` significa que a versão foi
-verificada; uma linha que começa com `partial check` não significa isso. Com
-`--require-all` (`-RequireAll` para `verify-provenance.ps1`), uma verificação
-parcial sai com 1, e a execução precisa de `--tag` (`-Tag`): sem ele, o script
-lê a tag do nome do arquivo wheel, que só diz qual versão os arquivos afirmam
-ser. Sem `--require-all`, uma verificação parcial sai com 0.
+**Escreva o dono como `Ahmed-G-Gad`.** As verificações de identidade diferenciam maiúsculas de minúsculas, e um dono em minúsculas faz as duas ferramentas falharem.
 
-Dois detalhes decidem se a verificação tem algum valor:
+**Use a identidade exata.** Para aceitar qualquer tag de versão, ancore o padrão nas duas pontas. Sem as âncoras, ele também corresponde a um subject forjado que apenas contém esse texto, como um workflow em outro repositório:
 
-- **Maiúsculas e minúsculas no proprietário.** As verificações de identidade
-  diferenciam maiúsculas de minúsculas, e os certificados trazem o proprietário
-  como o GitHub o informa: `Ahmed-G-Gad`. Um proprietário em minúsculas faz as
-  duas ferramentas falharem.
-- **Identidade exata.** Prefira `--certificate-identity` com o assunto completo
-  acima. Para aceitar qualquer tag de lançamento, ancore o padrão nas duas
-  extremidades:
+```bash
+--certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+```
 
-  ```bash
-  --certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
-  ```
+Os arquivos darwin e linux têm os mesmos bytes sob dois nomes, então `SHA256SUMS` lista um resumo duas vezes.
 
-  Um padrão não ancorado, como `github.com/Ahmed-G-Gad/apothem`, também
-  corresponde a um assunto forjado que apenas contenha esse texto, por exemplo um
-  fluxo de trabalho em outro repositório, em uma branch com o nome deste.
+### Recompile uma versão e compare
 
-O [runbook do ciclo de lançamento](/docs/runbooks/release-cycle) registra os
-mesmos comandos como a verificação pós-lançamento do mantenedor.
-
-### Recompilar um lançamento e comparar
-
-O wheel e o sdist são reproduzíveis: recompilar a tag com a cadeia de
-ferramentas de lançamento produz os digests SHA-256 publicados. Use Python 3.12
-no Linux, como o lançamento faz:
+O wheel e o sdist são reproduzíveis. Recompile a tag com o Python 3.12 no Linux, como a publicação faz, e compare os resumos com os arquivos publicados:
 
 ```bash
 git clone https://github.com/ahmed-g-gad/apothem && cd apothem
@@ -222,7 +115,4 @@ python scripts/release/normalize_sdist.py dist/*.tar.gz
 sha256sum dist/*
 ```
 
-Compare os digests com o wheel e o sdist publicados. O build usa o setuptools
-travado por hash que o `pyproject.toml` fixa, e `normalize_sdist.py` remove do
-sdist o horário do build, os proprietários dos arquivos e os carimbos de data e
-hora do checkout.
+`normalize_sdist.py` remove do sdist o horário da compilação, os donos dos arquivos e os carimbos de data do checkout.

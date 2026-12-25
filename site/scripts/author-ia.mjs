@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Author the Fumadocs information-architecture meta.json files for the
 // ported docs tree. One meta.json per section + the docs-root meta.json.
 //
@@ -40,6 +38,7 @@ function meta(title, pages) {
   );
 }
 
+// Write one file below the docs root.
 function write(rel, content) {
   writeFileSync(join(DST_ROOT, rel), content, 'utf8');
 }
@@ -93,7 +92,7 @@ const rootMeta =
 const sections = {
   install: ['Install', [
     'index', 'quickstart', 'concepts', 'harness-setup', 'updating',
-    'uninstalling', 'troubleshooting',
+    'uninstalling', 'troubleshooting', 'directory-readiness',
   ]],
   usage: ['Usage', [
     'index', 'getting-started', 'authoring-plans', 'writing-rules',
@@ -103,12 +102,13 @@ const sections = {
   tutorials: ['Tutorials', ['index', 'getting-started']],
   'how-to': ['How-to guides', [
     'index', 'editing-the-profile', 'adding-a-harness',
-    'installer-environment-variables', 'evals',
+    'installer-environment-variables', 'evals', 'cloud-copy',
   ]],
   harnesses: ['Harnesses', [
-    'index', 'claude-code', 'cursor', 'gemini-cli', 'github-copilot', 'codex',
+    'index', 'claude-code', 'grok-build', 'gemini-cli', 'github-copilot', 'codex',
     'windsurf', 'zed', 'opencode', 'qwen-code', 'kiro', 'trae', 'codebuddy',
-    'antigravity', 'hermes', 'open-claw', 'kimi-code', 'glm',
+    'antigravity', 'hermes', 'open-claw', 'kimi-code', 'muse-code', 'cline',
+    'deepseek-harness', 'glm',
   ]],
   // `pipeline` is not authored here: update-reference-inventory.mjs generates
   // pipeline/meta.json (English and every locale) from the shipped command
@@ -130,21 +130,22 @@ const sections = {
     'settings-reference', 'naming-conventions', 'frontmatter-schema',
     'markdown-conventions', 'prose-conventions', 'commit-conventions',
     'artifact-schema', 'artifact-registries', 'directory-tree', 'claude-md',
-    'ai-conventions', 'authorship-header', 'dependency-pinning-manifest',
-    'plans-discipline',
+    'ai-conventions', 'licensing', 'dependency-pinning-manifest',
+    'plans-discipline', 'model-routing', 'tracing',
   ]],
   'cli-reference': ['CLI reference', [
     'index', 'quickstart', 'install', 'uninstall', 'update', 'rollback',
     'backups', 'verify', 'status', 'diff', 'doctor', 'harnesses', 'profile',
-    'migrate-workspace', 'completion',
+    'routing', 'learning', 'migrate-workspace', 'completion',
   ]],
   comparison: ['Comparison', [
     'index', 'vs-other-harness-frameworks', 'vs-raw-claude-code',
-    'vs-raw-cursor', 'vs-raw-gemini-cli', 'vs-raw-github-copilot',
+    'vs-raw-grok-build', 'vs-raw-gemini-cli', 'vs-raw-github-copilot',
     'vs-raw-codex', 'vs-raw-windsurf', 'vs-raw-zed', 'vs-raw-opencode',
     'vs-raw-qwen-code', 'vs-raw-kiro', 'vs-raw-trae', 'vs-raw-codebuddy',
     'vs-raw-antigravity', 'vs-raw-hermes', 'vs-raw-open-claw',
-    'vs-raw-kimi-code', 'vs-raw-glm',
+    'vs-raw-kimi-code', 'vs-raw-muse-code', 'vs-raw-cline',
+    'vs-raw-deepseek-harness', 'vs-raw-glm',
   ]],
   governance: ['Governance', [
     'index', 'positioning', 'cross-cutting-mandates', 'pre-emission-gate-registry',
@@ -180,9 +181,11 @@ const sections = {
   ]],
   'conformity-gate': ['Conformity gate', ['index']],
   adr: ['Decision records', [
-    'index', '0001-project-local-plans', '0002-one-line-spdx-header',
+    'index', '0001-project-local-plans', '0002-licensing-declared-once',
     '0003-agents-md-canonical-surface', '0004-static-harness-registry',
     '0005-apothem-owned-support-subtree', '0006-additive-releases',
+    '0007-skill-command-pillars',
+    '0008-committable-workspace-state',
   ]],
 };
 
@@ -231,6 +234,7 @@ function livePageKeys(dir) {
 // an English section with a two-letter name is never mistaken for a locale.
 const LOCALE_DIRS = ROUTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
+// The names of the English pages and sections at the docs root.
 function liveRootKeys() {
   const keys = [];
   for (const entry of readdirSync(DST_ROOT, { withFileTypes: true })) {
@@ -243,6 +247,7 @@ function liveRootKeys() {
   return keys;
 }
 
+// Stop with an error when a page on disk is missing from the lists above.
 function assertNoDrift(sectionMap, rootKeyList) {
   const drift = [];
   // Root level: every root singleton + non-locale section directory MUST be
@@ -302,6 +307,7 @@ function readJson(rel) {
   }
 }
 
+// The path with `/` separators.
 function posix(rel) {
   return rel.split(sep).join('/');
 }

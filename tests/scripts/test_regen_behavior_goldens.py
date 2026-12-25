@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The golden regeneration script refuses machine-dependent runs and keeps the corpus.
 
 ``scripts/dev/regen-behavior-goldens.py`` checks the interpreter, the rendering

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Append-only per-install state ledger — the source of truth for uninstall.
 
 Every install pass appends one self-contained JSON record to
@@ -25,22 +23,35 @@ Durability model (mirrors :mod:`apothem.lib.atomic_io`):
   uninstall source of truth is corrupted and raises :class:`LedgerError` rather
   than being silently skipped.
 
-This module depends only on :mod:`apothem.lib.atomic_io`; the projection from a
-materialization pass to :class:`LedgerRecord` lives in the install driver to keep
-the ledger free of an import cycle.
+Earlier names. An earlier release may have recorded a harness's installs under
+another name. The ``harnesses`` table of ``retired-names.yaml`` lists those
+names per harness (see :func:`earlier_names`). :func:`read_records` reads the
+ledgers kept under them first, as the oldest records of the harness, so an
+update, uninstall, rollback or status check finds such an install, and
+:func:`compact_records` folds them into the harness's own ledger and removes
+them.
+
+This module depends only on :mod:`apothem.lib.atomic_io` and that data file;
+the projection from a materialization pass to :class:`LedgerRecord` lives in the
+install driver to keep the ledger free of an import cycle.
 """
 
 from __future__ import annotations
 
 import ctypes
+import functools
 import json
 import os
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
+from importlib.resources import as_file, files
 from pathlib import Path
+from types import MappingProxyType
 from typing import Literal, cast
+
+import yaml
 
 from apothem.lib import atomic_io
 
@@ -52,6 +63,10 @@ LEDGER_FILENAME = "ledger.jsonl"
 
 #: Suffix for the sibling advisory-lock file serializing concurrent appends.
 _LOCK_SUFFIX = ".lock"
+
+#: The data file, in ``apothem.lib``, whose ``harnesses`` table lists the names
+#: an earlier release recorded each harness's installs under.
+EARLIER_NAMES_FILENAME = "retired-names.yaml"
 
 #: Crockford base32 alphabet (excludes ``I``, ``L``, ``O``, ``U``). Its symbols
 #: are in ascending ASCII order, so a ULID's lexical string order matches its
@@ -93,6 +108,13 @@ def generate_ulid() -> str:
     in time order; within a single millisecond order is undefined (the random
     suffix is unordered). The ledger establishes recency by append position, not
     by sorting install-ids, so within-millisecond monotonicity is not required.
+
+    Returns:
+        26 characters from ``0-9`` and ``A-Z`` without ``I``, ``L``, ``O`` and ``U``.
+
+    Example:
+        >>> len(generate_ulid())
+        26
     """
     timestamp_ms = time.time_ns() // 1_000_000
     randomness = int.from_bytes(os.urandom(10), "big")
@@ -141,7 +163,11 @@ class OwnedEntry:
     value: object = None
 
     def to_dict(self) -> dict[str, object]:
-        """Return a JSON-serializable representation."""
+        """Return a JSON-serializable representation.
+
+        Returns:
+            ``path`` and ``kind``, plus ``value`` for every kind but ``container``.
+        """
         payload: dict[str, object] = {"path": list(self.path), "kind": self.kind}
         if self.kind != "container":
             payload["value"] = self.value
@@ -150,6 +176,12 @@ class OwnedEntry:
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> OwnedEntry:
         """Reconstruct an entry from its serialized form.
+
+        Args:
+            data: A mapping :meth:`to_dict` wrote.
+
+        Returns:
+            The entry; a ``path`` that is not a list reads as an empty path.
 
         Raises:
             KeyError: When a required field is missing.
@@ -226,7 +258,11 @@ class LedgerTarget:
     files: dict[str, str] | None = field(default=None, hash=False)
 
     def to_dict(self) -> dict[str, object]:
-        """Return a JSON-serializable representation, omitting absent fields."""
+        """Return a JSON-serializable representation, omitting absent fields.
+
+        Returns:
+            The three required fields, plus each optional one that is set.
+        """
         payload: dict[str, object] = {
             "path": self.path,
             "mode": self.mode,
@@ -249,6 +285,13 @@ class LedgerTarget:
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> LedgerTarget:
         """Reconstruct a target from its serialized form.
+
+        Args:
+            data: A mapping :meth:`to_dict` wrote; extra keys are ignored.
+
+        Returns:
+            The target, with None for each optional field that is absent or of the wrong
+            type.
 
         Raises:
             KeyError: When a required field is missing.
@@ -350,6 +393,19 @@ class LedgerRecord:
         Pass *install_id* to bind an uninstall/rollback record to the install
         pass it reverses; omit it on an install record to mint a new ULID.
 
+        Args:
+            harness: The harness name the ledger is kept under.
+            root: The install root, recorded as text exactly as given.
+            kind: What the pass did, one of :data:`RECORD_KINDS`.
+            targets: The files and entries the pass wrote.
+            install_id: The install pass this record belongs to; None mints a new id.
+            created_dirs: The folders the pass created.
+            data_home: The data folder the install used; None or empty records none.
+            python_bin: The Python the installed hooks run; None or empty records none.
+
+        Returns:
+            The record, not yet written; :func:`append_record` writes it.
+
         Raises:
             ValueError: When *kind* is not a recognized record kind.
         """
@@ -372,6 +428,9 @@ class LedgerRecord:
 
         Keys are sorted and separators compact so the line is deterministic and
         free of embedded newlines (the append primitive adds the terminator).
+
+        Returns:
+            One line of JSON without a final newline.
         """
         payload = {
             "install_id": self.install_id,
@@ -392,6 +451,13 @@ class LedgerRecord:
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> LedgerRecord:
         """Reconstruct a record from its parsed JSON form.
+
+        Args:
+            data: One parsed ledger line; extra keys are ignored.
+
+        Returns:
+            The record. An optional field that is absent or of the wrong type takes its
+            empty value.
 
         Raises:
             KeyError: When a required field is missing.
@@ -426,6 +492,79 @@ class LedgerRecord:
         )
 
 
+def _is_plain_name(value: object) -> bool:
+    """Return True when *value* is a name that can be a ledger folder."""
+    return (
+        isinstance(value, str)
+        and value not in {"", ".", ".."}
+        and "/" not in value
+        and "\\" not in value
+    )
+
+
+def parse_earlier_names(text: str) -> Mapping[str, tuple[str, ...]]:
+    """Parse the ``harnesses`` table of ``retired-names.yaml``.
+
+    Returns harness name -> the names an earlier release recorded its installs
+    under, oldest first; an absent table is empty.
+
+    Args:
+        text: The YAML text of the file.
+
+    Returns:
+        A read-only mapping, empty when the text has no ``harnesses`` table.
+
+    Raises:
+        ValueError: When the table does not have the documented shape: a name
+            that is not a plain folder name, a name listed twice, or an earlier
+            name that is also a harness of the table.
+
+    Example:
+        >>> dict(parse_earlier_names("harnesses:\\n  new-tool: [old-tool]\\n"))
+        {'new-tool': ('old-tool',)}
+    """
+    raw = yaml.safe_load(text)
+    table = raw.get("harnesses") if isinstance(raw, dict) else None
+    if table is None:
+        return MappingProxyType({})
+    if not isinstance(table, dict):
+        raise ValueError(f"{EARLIER_NAMES_FILENAME}: 'harnesses' must be a mapping")
+    parsed: dict[str, tuple[str, ...]] = {}
+    seen: set[str] = set()
+    for harness, names in table.items():
+        if not _is_plain_name(harness):
+            raise ValueError(f"{EARLIER_NAMES_FILENAME}: bad harness {harness!r}")
+        if not isinstance(names, list) or not all(map(_is_plain_name, names)):
+            raise ValueError(
+                f"{EARLIER_NAMES_FILENAME}: '{harness}' must list plain names"
+            )
+        for name in names:
+            if name in seen or name in table:
+                raise ValueError(f"{EARLIER_NAMES_FILENAME}: '{name}' is listed twice")
+            seen.add(name)
+        parsed[harness] = tuple(names)
+    return MappingProxyType(parsed)
+
+
+@functools.cache
+def _earlier_names_table() -> Mapping[str, tuple[str, ...]]:
+    """Return the parsed ``harnesses`` table of the packaged data file."""
+    traversable = files("apothem.lib") / EARLIER_NAMES_FILENAME
+    with as_file(traversable) as concrete:
+        text = Path(concrete).read_text(encoding="utf-8")
+    return parse_earlier_names(text)
+
+
+def earlier_names(harness: str) -> tuple[str, ...]:
+    """Return the names an earlier release recorded *harness*'s installs under.
+
+    Raises:
+        FileNotFoundError: When the data file is missing from the package.
+        ValueError: When the data file is malformed.
+    """
+    return _earlier_names_table().get(harness, ())
+
+
 def ledger_path(harness: str, *, state_root: Path | None = None) -> Path:
     """Return the ledger path for *harness* under *state_root*.
 
@@ -433,6 +572,9 @@ def ledger_path(harness: str, *, state_root: Path | None = None) -> Path:
     call time (not bound once at import), so a test or the install driver can
     redirect every ledger write by monkeypatching ``install_ledger.STATE_ROOT``
     — the same isolation pattern the install driver's ``BACKUP_ROOT`` uses.
+
+    Returns:
+        The file's path, whether or not the file exists.
     """
     root = STATE_ROOT if state_root is None else state_root
     return root / harness / LEDGER_FILENAME
@@ -445,6 +587,13 @@ def append_record(record: LedgerRecord, *, state_root: Path | None = None) -> Pa
     concurrent install passes into the same harness serialize their writes, and
     through :func:`apothem.lib.atomic_io.append_line_durably` so the record is
     fsynced without rewriting prior records.
+
+    Returns:
+        The path of the ledger written to.
+
+    Raises:
+        TimeoutError: Another process kept the ledger locked.
+        OSError: The record could not be written; the ledger is as it was.
     """
     path = ledger_path(record.harness, state_root=state_root)
     lock = path.with_name(path.name + _LOCK_SUFFIX)
@@ -456,6 +605,10 @@ def append_record(record: LedgerRecord, *, state_root: Path | None = None) -> Pa
 def read_records(harness: str, *, state_root: Path | None = None) -> list[LedgerRecord]:
     """Return every complete record for *harness*, oldest first.
 
+    The records of the ledgers kept under the names an earlier release used for
+    *harness* (see :func:`earlier_names`) come first, each read as a record of
+    *harness*.
+
     Torn-line policy: under the ``O_APPEND`` + ``fsync`` durability model a
     crash mid-append can tear at most the FINAL line, so an unparseable final
     line is tolerated and dropped — every prior complete record is still
@@ -466,13 +619,30 @@ def read_records(harness: str, *, state_root: Path | None = None) -> list[Ledger
     uninstall source of truth is corrupted and raises instead of being
     silently skipped. An absent ledger yields an empty list.
 
+    Returns:
+        The records, oldest first.
+
     Raises:
         LedgerError: When the file is not UTF-8 text, when a non-final line is
             not valid JSON (nesting too deep to parse counts as invalid), or
             when any line parses to a non-object or to an object missing a
             required record field.
     """
-    path = ledger_path(harness, state_root=state_root)
+    records: list[LedgerRecord] = []
+    for name in earlier_names(harness):
+        records.extend(
+            replace(record, harness=harness)
+            for record in _read_ledger(ledger_path(name, state_root=state_root))
+        )
+    records.extend(_read_ledger(ledger_path(harness, state_root=state_root)))
+    return records
+
+
+def _read_ledger(path: Path) -> list[LedgerRecord]:
+    """Return every complete record of the ledger file at *path*, oldest first.
+
+    See :func:`read_records` for the torn-line policy and the errors raised.
+    """
     if not path.is_file():
         return []
     records: list[LedgerRecord] = []
@@ -522,6 +692,9 @@ def latest_record(
     ``None`` to match any kind). The last matching record in append order is the
     most recent.
 
+    Returns:
+        The newest record that passes both filters, or ``None``.
+
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
     """
@@ -549,6 +722,9 @@ def active_install_records(
     drops *X* and every later install (their changes were undone). A
     ``rollback`` with no install-id (a failed install that undid itself)
     changes nothing. Oldest first; empty when nothing is installed at *root*.
+
+    Returns:
+        The active records, oldest first.
 
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
@@ -580,6 +756,9 @@ def current_install_record(
 
     The newest of :func:`active_install_records`; ``None`` when nothing is
     installed at *root*.
+
+    Returns:
+        The newest active record, or ``None``.
 
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
@@ -661,6 +840,9 @@ def last_uninstall_finished(
     finish) are passed over, and so is the rollback a failed install appends
     to undo itself, as :func:`unfinished_uninstall` passes it over.
 
+    Returns:
+        False also when *root* has no record.
+
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
     """
@@ -711,6 +893,9 @@ def recorded_root(harness: str, root: Path, *, state_root: Path | None = None) -
     A ledger that cannot be read gives *root* resolved, without raising: the
     caller that reads the ledger next reports the error itself. A *root* that
     cannot be resolved (a link loop) is returned as given.
+
+    Returns:
+        One spelling of the folder; it need not exist.
     """
     try:
         resolved = root.expanduser().resolve(strict=False)
@@ -770,6 +955,9 @@ def install_spelling(
     Python call from some folder) is kept as given, as are a *root* that
     cannot be resolved and a ledger that cannot be read: the install then
     writes under the spelling its record has, as it did before.
+
+    Returns:
+        The spelling to write under, and the spelling to move from or ``None``.
     """
     _recorded, spelling, moving = _spellings(harness, root, state_root)
     return spelling, moving
@@ -787,6 +975,9 @@ def uninstall_spelling(
     there, so its own record, an unfinished one included, is still found
     after the link is removed. With nothing to move, *spelling* is the one
     :func:`recorded_root` gives. Reads only; nothing is written.
+
+    Returns:
+        The spelling to run under, and the spelling to move from or ``None``.
     """
     recorded, spelling, moving = _spellings(harness, root, state_root)
     if moving is None:
@@ -1106,6 +1297,9 @@ def active_install_ids(records: list[LedgerRecord]) -> set[str]:
 
     *records* are one harness+root's records in ledger order, as
     :func:`read_records` returns them grouped by ``root``.
+
+    Returns:
+        The active ids; empty when nothing is installed.
     """
     installs: list[str] = []
     for record in records:
@@ -1289,8 +1483,18 @@ def compact_records(
     are still in place and every record after the oldest of them (see
     :func:`_retained`). Older installs can no longer be rolled back by id. The
     ledger is rewritten atomically under its lock, and only when something is
-    dropped. With *dry_run* the ledger is left untouched and the records a
+    dropped or a ledger is kept under an earlier name of *harness*, which the
+    rewrite takes in and then removes. With *dry_run* the ledger is left untouched and the records a
     real compaction would keep are returned.
+
+    Args:
+        harness: The harness whose ledger to compact.
+        keep_installs: Active installs to keep per root; a value under 1 counts as 1.
+        state_root: The folder that holds the ledgers; None means :data:`STATE_ROOT`.
+        dry_run: True to work out the result and write nothing.
+
+    Returns:
+        The records kept, in ledger order.
 
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
@@ -1304,9 +1508,18 @@ def compact_records(
     with atomic_io.advisory_lock(lock):
         records = read_records(harness, state_root=state_root)
         kept = _retained(records, max(1, keep_installs))
-        if kept != records:
+        earlier = [
+            old
+            for name in earlier_names(harness)
+            if (old := ledger_path(name, state_root=state_root)).is_file()
+        ]
+        if kept != records or earlier:
             text = "".join(record.to_json_line() + "\n" for record in kept)
             atomic_io.write_bytes_atomically(path, text.encode("utf-8"))
+        # The kept records are in this harness's own ledger now, so the ledgers
+        # kept under its earlier names go; read again, they would repeat them.
+        for old in earlier:
+            old.unlink(missing_ok=True)
     return kept
 
 
@@ -1326,6 +1539,9 @@ def find_record(
     bind the lookup to one install root (an install-id is unique per pass, but
     the *root* guard rejects a record from a different root outright).
 
+    Returns:
+        The first record that matches, or ``None``.
+
     Raises:
         LedgerError: Propagated from :func:`read_records` on a corrupted ledger.
     """
@@ -1342,6 +1558,7 @@ def find_record(
 
 
 __all__ = [
+    "EARLIER_NAMES_FILENAME",
     "LEDGER_FILENAME",
     "OWNED_KINDS",
     "RECORD_KINDS",
@@ -1358,6 +1575,7 @@ __all__ = [
     "compact_records",
     "created_here",
     "current_install_record",
+    "earlier_names",
     "find_record",
     "generate_ulid",
     "install_spelling",
@@ -1365,6 +1583,7 @@ __all__ = [
     "latest_record",
     "ledger_path",
     "move_install",
+    "parse_earlier_names",
     "read_records",
     "recorded_root",
     "unfinished_uninstall",

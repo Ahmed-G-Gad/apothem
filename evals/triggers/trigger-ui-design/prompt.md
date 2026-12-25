@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Our internal billing dashboard looks cramped and the table is hard to scan. Redesign the layout and the visual hierarchy so finance staff can work through it quickly with a keyboard.

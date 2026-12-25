@@ -1,71 +1,44 @@
 ---
-title: "Rezept zum Neuaufbau der Assets"
-description: "Alle Raster-Markenassets aus den Master-SVG-Quellen mit resvg und Pillow neu generieren."
+title: "Anleitung zum Neuerzeugen der Assets"
+description: "Jedes Logo, Icon, Favicon und Social-Bild mit einem Skript aus den SVG-Dateien neu erzeugen."
 machineTranslated: true
-sourceHash: "5fbb8f47ac02d1c1"
+sourceHash: "a8618d710af1c1ff"
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-Das Rezept zum Neuaufbau der Assets generiert jedes Raster-Asset aus den
-Master-SVGs neu. Es ist der maßgebliche Aktualisierungspfad für
-Marken-Iterationen.
-
-## Wann ausführen
-
-Führe das Rezept zum Neuaufbau aus, wenn:
-
-- Ein Master-SVG (`assets/src/logo.svg`, `assets/src/logo-dark.svg`, `assets/src/logo-animated.svg` oder `assets/src/logo-animated-light.svg`) sich ändert.
-- Der kompakte Favicon-Master (`assets/favicon.svg`) sich ändert.
-- Ein Social-Card-Master (`assets/src/og-banner.svg` oder `assets/src/twitter-card.svg`) sich ändert.
-- Eine neue Rastergröße benötigt wird.
-- Du überprüfen willst, dass die committeten Assets noch zur SVG-Quelle passen.
-
-## Skript
-
-| Skript | Plattform | Pfad |
-| --- | --- | --- |
-| `rebuild-assets-resvg.py` | Jeder Host mit Python + resvg | `scripts/dev/rebuild-assets-resvg.py` |
-
-## Voraussetzungen
-
-Der Generator rastert jedes SVG mit [resvg](https://github.com/linebender/resvg)
-und setzt die Raster-Sätze mit [Pillow](https://python-pillow.org/) zusammen:
-
-- **Pillow:** `pip install pillow`.
-- **resvg:** Lade die Release-Binärdatei für deine Plattform von den
-  [resvg-Releases](https://github.com/linebender/resvg/releases) herunter —
-  `resvg-win64.zip` unter Windows, `resvg-linux-x86_64.tar.gz` unter Linux oder
-  `resvg-macos.zip` unter macOS — entpacke sie in deinen `PATH` oder verweise
-  das Skript mit `--resvg <path>` darauf.
-
-## Verwendung
-
-Generiere jedes Raster-Asset neu:
 
 ```bash
 python scripts/dev/rebuild-assets-resvg.py
 ```
 
-Übergib `--check-only`, um zu überprüfen, ob die Toolchain verfügbar ist, ohne
-Assets neu zu generieren:
+Führen Sie es vom Stammverzeichnis des Repositorys aus, nachdem Sie eine SVG in
+`assets/src/` oder `assets/favicon.svg` geändert haben. Um zu prüfen, ob die eingecheckten
+Bilder noch zu den SVGs passen, führen Sie es aus und sehen sich `git status` an.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --check-only
-```
+## Voraussetzungen
 
-Wenn resvg nicht in deinem `PATH` liegt, verweise das Skript auf die Binärdatei:
+- [Pillow](https://python-pillow.org/): `pip install pillow`.
+- [resvg](https://github.com/linebender/resvg/releases): Laden Sie
+  `resvg-win64.zip` (Windows), `resvg-linux-x86_64.tar.gz` (Linux) oder
+  `resvg-macos.zip` (macOS) herunter und entpacken Sie es in einen Ordner in Ihrem `PATH`.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --resvg /path/to/resvg
-```
+| Option | Wirkung |
+| --- | --- |
+| `--check-only` | Prüft, ob die Werkzeuge da sind, und schreibt nichts |
+| `--resvg <path>` | Verwendet dieses resvg, wenn es nicht in Ihrem `PATH` liegt |
 
-## Überprüfung
+## Was geschrieben wird
 
-Ein erfolgreicher Lauf generiert die hellen und dunklen Marken-Raster, das
-Favicon-PNG/ICO-Set (das ICO bettet Ebenen mit 16, 32 und 48 px ein), die
-Apple-Touch-Icons, das Icon der VS-Code-Erweiterung (`vscode-extension/icon.png`)
-und die OG-/Twitter-Bilder neu und
-spiegelt die im Web ausgelieferte Teilmenge — einschließlich der Hero-Logo-Quellen,
-auf die die Website verweist — nach `site/public/`. Führe nach der Generierung den
-Website-Build aus und prüfe vor dem Veröffentlichen die Startseite, das
-Browser-Tab-Favicon und die Social-Card-PNGs.
+- Die hellen und dunklen Logo-PNGs sowie Kopien der Logo-SVGs.
+- Die Favicon-PNGs und `favicon.ico` mit Versionen in 16, 32 und 48 px.
+- Die Icons für Apple Touch, Web-App, Editor-Erweiterung und Plugin.
+- Die Open-Graph- und Twitter-Cards. Jedes PNG hält den Hash des SVG fest, aus dem es
+  gerendert wurde, und ein Test schlägt fehl, wenn beide nicht mehr zusammenpassen oder die
+  Anzahl der Werkzeuge auf der Card falsch ist.
+- Kopien der Dateien, die die Website ausliefert, in `site/public/`.
+
+Für eine neue Größe ergänzen Sie diese zuerst im Skript. Bevor Sie veröffentlichen, bauen
+Sie die Website und sehen sich die Startseite, das Favicon in einem Browser-Tab und die
+Social Cards an.
+
+Die Wortmarken, `github-avatar.svg` und `social-preview.svg` haben keine Quelle in
+`assets/src/`: Bearbeiten Sie sie in `assets/` und führen Sie dann das Skript aus, damit
+die Website ihre Kopien bekommt.

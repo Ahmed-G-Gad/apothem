@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Out-of-root backup keying + restore round-trip.
 
 A user-scope harness whose targets reach outside its own root (codex writes

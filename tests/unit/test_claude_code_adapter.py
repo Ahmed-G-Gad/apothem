@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the claude-code harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.
@@ -81,9 +79,8 @@ def test_install_renders_hook_paths_and_propagates_support_trees(
     """A full install writes settings.json with rendered absolute hook paths.
 
     The template's ``${HARNESS_ROOT}`` tokens resolve to the forward-slash
-    absolute harness root, the deny list scopes the site exclusion to the
-    generated build output, and the conformity gate plus schema fixtures
-    land under the Apothem support subtree the hook entries point at.
+    absolute harness root, the permissions deny secret files and allow
+    reads of the installed rule and support folders only, and the conformity gate plus schema fixtures land under the Apothem support subtree the hook entries point at.
     """
     target = tmp_path / "CLAUDE.md"
     monkeypatch.setattr(type(adapter), "output_path", property(lambda self: target))
@@ -102,8 +99,8 @@ def test_install_renders_hook_paths_and_propagates_support_trees(
         "SessionStart",
     ]
     deny = set(settings["permissions"]["deny"])
-    assert "Read(**/site/dist/**)" in deny
-    assert "Read(**/site/**)" not in deny
+    assert "Read(~/.ssh/**)" in deny
+    assert "Read" not in settings["permissions"]["allow"]
     # The rendered hook paths resolve to on-disk scripts of the same install.
     assert (tmp_path / ".apothem" / "support" / "hooks" / "dispatch.py").is_file()
     assert (tmp_path / ".apothem" / "support" / "conformity" / "gate.py").is_file()

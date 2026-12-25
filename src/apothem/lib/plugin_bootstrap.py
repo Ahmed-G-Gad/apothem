@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Self-contained engine-import bootstrap for the bundled plugin tree.
 
-Why this module exists. The plugin-first distribution ships the apothem
+Why this module exists. The plugin-first distribution ships the Apothem
 engine as a bundled copy under ``<plugin_root>/lib/apothem``: the bundled
 plugin tree imports the engine and its vendored dependencies directly
 from the tree, and no package installation occurs at any point. A harness

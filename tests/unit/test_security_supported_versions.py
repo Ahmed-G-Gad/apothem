@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """SECURITY.md must list the current release line as supported.
 
 The policy says the latest minor always receives security fixes and that an

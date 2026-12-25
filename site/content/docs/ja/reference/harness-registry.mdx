@@ -1,235 +1,34 @@
 ---
 title: "ハーネスレジストリ"
-description: "組み込みの Apothem ハーネスアダプターに関する技術的なレジストリリファレンス。"
+description: "組み込みの Apothem ハーネスアダプターの技術リファレンス。"
 machineTranslated: true
-sourceHash: "ffc4cc189577325d"
+sourceHash: "dad991f106e4c181"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-ハーネスレジストリは、CLI、ドキュメント、フィクスチャテスト、規約ピンの検証が使用する、
-信頼できる情報源としてのアダプターインベントリです。ランタイムのソースは
-`src/apothem/lib/harness_registry.py` であり、以下のすべての行は、そのレジストリ、
-アダプターごとの `capabilities.yml`、そして各アダプターの
-`STANDARD-CONVENTION-PIN.md` まで追跡できます。
+Apothem がインストール先とする 20 のハーネスについて、各ハーネスのファイルの置き場所、内容の種類ごとの扱い、複数のツールが読み取るフォルダー、コマンド名の違いを説明します。各ハーネスには[専用のページ](/docs/harnesses)もあります。
 
-## レジストリマトリクス
+## 各ハーネスのファイルの置き場所
 
-| ハーネス | インストール名 | スコープ | フォーマット | ターゲット | MCP | 規約ピン |
-| --- | --- | --- | --- | --- | --- | --- |
-| Antigravity | `antigravity` | user | markdown | `~/.gemini/GEMINI.md`; `~/.gemini/config/plugins/apothem/` | discovery-pending | `src/apothem/harnesses/antigravity/STANDARD-CONVENTION-PIN.md` |
-| Claude Code | `claude-code` | user | json | `~/.claude/settings.json`; `~/.claude/CLAUDE.md`; ネイティブの `agents`、`rules`、`skills`、`statuslines`、`output-styles`; `~/.claude/.apothem/support/` | discovery-pending | `src/apothem/harnesses/claude_code/STANDARD-CONVENTION-PIN.md` |
-| CodeBuddy | `codebuddy` | project | markdown | `<project>/.codebuddy/rules/apothem-rules.md`; `<project>/.codebuddy/agents/`; `<project>/.codebuddy/settings.local.json`; `<project>/.apothem/support/hooks/`; `~/.codebuddy/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md` |
-| Codex | `codex` | user | markdown | `~/.codex/AGENTS.md`; `hooks.json`; `hooks/`; `agents/*.toml`; `~/.agents/skills/`; `~/.config/apothem/` | discovery-pending | `src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md` |
-| Cursor | `cursor` | project | mdc | `<project>/.cursor/rules/apothem-rules.mdc`; `<project>/.cursor/agents/`; `<project>/.cursor/hooks.json`; `<project>/.apothem/support/cursor/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md` |
-| Gemini CLI（レガシー。新規ユーザーは Antigravity を選択） | `gemini-cli` | project | markdown | `<project>/GEMINI.md`; `<project>/.gemini/{commands,skills,agents}/`; `<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
-| GitHub Copilot | `github-copilot` | project | markdown | `<project>/.github/copilot-instructions.md`; `<project>/.github/agents/`; `<project>/.github/hooks/apothem.json`; `<project>/.apothem/support/github-copilot/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | unsupported | `src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md` |
-| GLM (Z.ai) | `glm` | project | toml | `<project>/.apothem/providers/glm.toml` | unsupported | `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` |
-| Hermes | `hermes` | user | yaml | `~/.hermes/config.yaml`; `~/.hermes/.apothem/support/` | native | `src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md` |
-| Kimi Code | `kimi-code` | project | markdown | `<project>/AGENTS.md`; `<project>/.kimi-code/skills/`; `<project>/.kimi-code/agents/`; `<project>/.kimi-code/.apothem/support/` | discovery-pending | `src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md` |
-| Kiro | `kiro` | project | markdown | `<project>/.kiro/steering/apothem-rules.md`; `<project>/.kiro/agents/`; `<project>/.kiro/hooks/apothem.json`; `<project>/.apothem/support/kiro/hooks/`; `~/.kiro/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/kiro/STANDARD-CONVENTION-PIN.md` |
-| Open-Claw | `open-claw` | user | json | `~/.openclaw/openclaw.json`; `~/.openclaw/.apothem/support/`; `<workspace>/apothem/AGENTS.md`（`bootstrap-extra-files` フックによって読み込まれます。レジストリのターゲット一覧にはないため、下の生成された表には含まれません） | unsupported | `src/apothem/harnesses/open_claw/STANDARD-CONVENTION-PIN.md` |
-| OpenCode | `opencode` | user | json | `~/.config/opencode/opencode.json`; ネイティブの `commands`、`skills`、`agents`; `~/.config/opencode/.apothem/support/` | native | `src/apothem/harnesses/opencode/STANDARD-CONVENTION-PIN.md` |
-| Qwen Code | `qwen-code` | user | json | `~/.qwen/settings.json`; `~/.qwen/QWEN.md`; ネイティブの `commands`、`skills`、`agents`; `~/.qwen/.apothem/support/` | native | `src/apothem/harnesses/qwen_code/STANDARD-CONVENTION-PIN.md` |
-| Trae | `trae` | project | markdown | `<project>/.trae/rules/apothem-rules.md`; `<project>/.trae/agents/`; `~/.trae/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/trae/STANDARD-CONVENTION-PIN.md` |
-| Windsurf | `windsurf` | project | markdown | `<project>/.devin/rules/apothem-rules.md`; `<project>/.devin/agents/`; `<project>/.devin/config.local.json`; `<project>/.apothem/support/windsurf/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md` |
-| Zed | `zed` | project | markdown | `<project>/.rules`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/zed/STANDARD-CONVENTION-PIN.md` |
-
-## ペイロードコホートのサポート
-
-ステータス値は `native`、`converted`、`support-tree`、
-`profile-projected`、`unsupported`、`not-applicable`、
-`discovery-pending` です。
-
-`converted` のコホートはハーネス独自のフォーマットに書き換えられ、ソースのフィールドの一部は
-そこに収まる場所がありません。変換されるコマンド、エージェント、ルールの各コホートについて、
-アダプターの `capabilities.yml` は、ソースの各 frontmatter フィールドがどうなるかを示す
-`conversion_losses` マップを持ちます。
-
-| 値 | 意味 |
-| --- | --- |
-| `native:<field>` | ハーネスはそのフィールドの下でそれを読み取ります。 |
-| `sidecar:<path>` | 変換後のファイルの隣にある別のファイルに書き込まれます。たとえば Codex の `agents/openai.yaml` です。 |
-| `filename` | ファイル名またはフォルダー名がそれを担います。 |
-| `inlined` | プロンプトまたは本文のテキストに移されます。 |
-| `ignored` | ファイルには残りますが、ハーネスはそれを読み取りません。 |
-| `dropped` | 除外されます。 |
-
-テストが変換後のすべてのファイルをレンダリングし、マップを出力と照合します。
-
-| ハーネス | ネイティブまたは変換済みのペイロード | サポートツリーのペイロード | 未サポートまたは保留中の警告 |
-| --- | --- | --- | --- |
-| Antigravity | 変換済みのコマンド、エージェント、ルール；ネイティブのスキル、サブエージェントのディスパッチ、システムプロンプトテンプレート | フック、テンプレート | ステータスライン、出力スタイル；MCP とメモリのディスカバリーは保留中 |
-| Claude Code | 変換済みのコマンド；ネイティブのスキル、フック、エージェント、ルール、ステータスライン、出力スタイル、サブエージェントのディスパッチ | テンプレート | `CLAUDE.md` は 1 つの Apothem ブロックを除いて引き続きオペレーターの所有；アダプターが書き込むシステムプロンプトテンプレートはなし；MCP のディスカバリーは保留中 |
-| CodeBuddy | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、ルール、サブエージェントのディスパッチ、システムプロンプトテンプレート | テンプレート | ステータスライン、出力スタイル；MCP のディスカバリーは保留中 |
-| Codex | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、サブエージェントのディスパッチ、システムプロンプトテンプレート | ルール、テンプレート | ステータスライン、出力スタイル；Apothem は `config.toml` を上書きしないため、MCP のディスカバリーは保留中 |
-| Cursor | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、ルール、サブエージェントのディスパッチ、システムプロンプトテンプレート | テンプレート | ステータスライン、出力スタイル、メモリ；MCP のディスカバリーは保留中 |
-| Gemini CLI | 変換済みのコマンドとエージェント；ネイティブのスキル、サブエージェントのディスパッチ、システムプロンプトテンプレート、メモリ | フック、ルール、テンプレート | ステータスライン、出力スタイル；MCP のディスカバリーは保留中 |
-| GitHub Copilot | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、ルール、サブエージェントのディスパッチ、システムプロンプトテンプレート | テンプレート | ステータスライン、出力スタイル、MCP、メモリ |
-| GLM (Z.ai) | なし | なし | コマンド、スキル、フック、エージェント、ルール、テンプレート、ステータスライン、出力スタイル、MCP、サブエージェントのディスパッチ、ツール制限、システムプロンプトテンプレート、メモリ — GLM はネイティブな設定面を持たないモデルバックエンドです |
-| Hermes | 変換済みのコマンド；ネイティブのシステムプロンプトテンプレート、MCP、サブエージェントのディスパッチ | スキル、フック、エージェント、ルール、テンプレート | ステータスライン、出力スタイル |
-| Kimi Code | 変換済みのコマンドとエージェント；ネイティブのスキル、サブエージェントのディスパッチ、システムプロンプトテンプレート、メモリ | フック、ルール、テンプレート | ステータスライン、出力スタイル；MCP とツール制限のディスカバリーは保留中 |
-| Kiro | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、ルール、サブエージェントのディスパッチ、システムプロンプトテンプレート | テンプレート | ステータスライン、出力スタイル；MCP のディスカバリーは保留中 |
-| Open-Claw | 変換済みのコマンド；ネイティブのシステムプロンプトテンプレート、サブエージェントのディスパッチ | スキル、フック、エージェント、ルール、テンプレート | ステータスライン、出力スタイル、MCP |
-| OpenCode | 変換済みのコマンドとエージェント；ネイティブのスキル、MCP、サブエージェントのディスパッチ、システムプロンプトテンプレート | フック、ルール、テンプレート | ステータスライン、出力スタイル |
-| Qwen Code | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、MCP、サブエージェントのディスパッチ、システムプロンプトテンプレート | ルール、テンプレート | ステータスライン、出力スタイル |
-| Trae | 変換済みのコマンドとエージェント；ネイティブのスキル、ルール、サブエージェントのディスパッチ、システムプロンプトテンプレート | テンプレート | フック、ステータスライン、出力スタイル、メモリ；MCP のディスカバリーは保留中 |
-| Windsurf | 変換済みのコマンドとエージェント；ネイティブのスキル、フック、ルール、サブエージェントのディスパッチ、システムプロンプトテンプレート | テンプレート | ステータスライン、出力スタイル、メモリ；MCP のディスカバリーは保留中 |
-| Zed | 変換済みのコマンド；ネイティブのスキル、ルール、システムプロンプトテンプレート | テンプレート | フック、エージェント、ステータスライン、出力スタイル、サブエージェントのディスパッチ、メモリ；MCP のディスカバリーは保留中 |
-
-この表は、レジストリが `not-applicable` とするセルを省いています。それは、`Kimi Code`
-（`discovery-pending`）と `GLM (Z.ai)`（`unsupported`）を除くすべてのハーネスのツール制限と、
-`Claude Code`、`CodeBuddy`、`Codex`、`Hermes`、`Kiro`、`Open-Claw`、`OpenCode`、`Qwen Code` の
-メモリです。
-
-## 共有ルート
-
-一部のインストールターゲットは、それを書き込むハーネス以外のハーネスによって読み込まれます。
-レジストリは、そのような各パスを `SHARED_ROOTS` に記録します。記録には、1 つの登録済みオーナー
-（ベンダーがそのパスを文書化している対象のアダプター）、同じファイルをそこに書き込む共同インストーラー、
-ベンダーのドキュメントがデフォルトでそれを読み込むとしているリーダー、さらにそれを示すベンダーの
-ページと、それらを取得した日付が含まれます。
-
-共同インストーラーを持つパスは、複数のインストールが同じバイト列で書き込む、ホームディレクトリ内の
-ユーザーレベルのフォルダーです。`Cursor` だけがインストールされたマシンには `~/.agents/skills/` を
-書き込む `Codex` がないため、そのフォルダーを挙げる各インストールがそれを書き込み、インストール台帳が
-そのフォルダーを使うインストールの数を数えます。記録上のオーナーは、登録済みオーナーがそのフォルダーを
-使っている間はそのオーナーであり、そうでなければフォルダーを使うインストールのうち最も古いものです。
-登録済みオーナーがアンインストールされても、何も移動しません。アンインストールがフォルダーを削除するのは、
-それをまだ使っている他のインストールがない場合だけです（[`uninstall`](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory) を参照）。
-リーダーをインストールしてもフォルダーにファイルは置かれません。オーナーまたは共同インストーラーを
-インストールすると、Apothem のコンテンツがすべてのリーダーの前に置かれます。
-
-| パス | オーナー | 共同インストーラー | リーダー |
-| --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor、GitHub Copilot、Windsurf、Zed | Antigravity、Gemini CLI、Kimi Code、Open-Claw、OpenCode、Qwen Code |
-| `~/.config/apothem/rules/` | Codex | CodeBuddy、Cursor、GitHub Copilot、Kiro、Trae、Windsurf、Zed | なし |
-| `~/.config/apothem/templates/` | Codex | CodeBuddy、Cursor、GitHub Copilot、Kiro、Trae、Windsurf、Zed | なし |
-| `~/.claude/skills/` | Claude Code | なし | Cursor、OpenCode |
-| `~/.claude/agents/` | Claude Code | なし | Cursor |
-| `~/.kiro/skills/` | Kiro | なし | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | なし | OpenCode、Windsurf |
-| `<project>/AGENTS.md` | Kimi Code | なし | Antigravity、Claude Code、CodeBuddy、Codex、Cursor、GitHub Copilot、Hermes、Kiro、OpenCode、Windsurf、Zed |
-| `<project>/GEMINI.md` | Gemini CLI | なし | Antigravity、GitHub Copilot、Zed |
-| `~/.gemini/GEMINI.md` | Antigravity | なし | Gemini CLI |
-| `<project>/.github/copilot-instructions.md` | GitHub Copilot | なし | Zed |
-| `<project>/.cursor/rules/apothem-rules.mdc` | Cursor | なし | Hermes、Windsurf |
-
-`~/.config/apothem/rules/` と `~/.config/apothem/templates/` は、Apothem 自身のスキルと命令ファイルが
-引用するファイルを保持します。他のツールはこれらを読み込まないため、リーダーもベンダーのページも
-ありません。`CodeBuddy` と `Trae` は、それぞれ独自のスキルフォルダー（`~/.codebuddy/skills/`、`~/.trae/skills/`）も書き込みます。それを読み込むのはそのツールだけなので、共有ルートではありません。`Kiro` も独自のフォルダー `~/.kiro/skills/` を書き込みますが、`Windsurf` がそれをインポートするため、このフォルダーは共有ルートです。`Codex` のインストールがヘルパーを書き込む `~/.codex/agents/` は共有ルートではありません。サポート対象の他のツールで、それを読み込むと文書化しているものはありません。
-
-リーダーが列挙されるのは、そのベンダーのドキュメントがまさにそのパスのデフォルトでの読み込みを
-示している場合だけです。リーダーがあるパスを一部の場合にだけ読み込むときは、レジストリがその条件を
-記録し、インストールの注記がそれを繰り返します。
-`Open-Claw` は、デフォルトの状態ディレクトリのもとでのみ `~/.agents/skills/` を
-インデックスします（`OPENCLAW_STATE_DIR` が別の場所を指している場合はそのフォルダーを
-スキップします）。`Antigravity` は、2026 年 11 月下旬以降のコマンドラインツールとデスクトップアプリのリリースで `~/.agents/skills/` を読み込みます。それより前のリリースは読み込みません。`Windsurf` は、Devin の `read_config_from.kiro` 設定がオンの間（デフォルトはオン）、`~/.kiro/skills/` を読み込みます。`OpenCode` は、その設定フォルダー（デフォルトでは `~/.config/opencode/`）に
-`AGENTS.md` が存在しない場合にのみ
-`~/.claude/CLAUDE.md` を読み込み、`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` または
-`OPENCODE_DISABLE_CLAUDE_CODE=1` が設定されている場合は読み込みません。`OpenCode` 1 はこのように
-動作し、同じ `~/.config/opencode/` 設定を読み取る 2026 年 11 月中旬以降の `OpenCode` 2 も同様です。
-それより前の `OpenCode` 2 は `~/.claude/CLAUDE.md` を読み込みません。`Codex` は各フォルダーで `AGENTS.override.md` と
-`AGENTS.md` のうち最初のものを採用するため、`<project>/AGENTS.md` を読み込むのは、
-その隣に `AGENTS.override.md` がない場合だけです。`CodeBuddy` は、プロジェクトに `CODEBUDDY.md`
-がない場合にのみ、`<project>/AGENTS.md` をプロジェクトメモリとして使います。`Claude Code` は、その[メモリのページ](https://code.claude.com/docs/en/memory#agents-md)が挙げるリリースで `AGENTS.md` を読み取り、インストールの注記がその最初のリリースを示します。既定の **Project
-instructions** 設定のもとでは、セッションの開始時に、作業フォルダーとその上位のフォルダーにあるすべての `AGENTS.md` と `.claude/AGENTS.md` を読み込みますが、それはそれらのフォルダーのいずれにも `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` がない場合に限られます。親フォルダーから開いたプロジェクトのように、作業フォルダーより下位にあるフォルダーの `AGENTS.md` は、その Read ツールがそこにあるファイルを開き、かつそのフォルダーにもその 3 つのファイルがいずれもない場合に読み込みます。
-`~/.claude/CLAUDE.md` は数に入らないため、そこにある Apothem のブロックは `<project>/AGENTS.md` とともに読み込まれ続けます。`claude-md-and-agents-md` 設定は両方の種類のファイルを読み込み、`claude-md` と `managed-only` は `AGENTS.md` を読み込みません。
-どの設定でも `AGENTS.md` を読み取らないセッションもあり、メモリのページがそれらを挙げています。`Zed` は、リストにある
-プロジェクト命令ファイルのうち最初の 1 つだけを読み込みます。そのリストは、`.rules`、
-`.cursorrules`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`AGENT.md`、
-`AGENTS.md`、`CLAUDE.md`、その後に `GEMINI.md` です。そのため、
-`<project>/.github/copilot-instructions.md`、`<project>/AGENTS.md`、`<project>/GEMINI.md` は、
-プロジェクトにリストでそのファイルより前のファイルが 1 つもない場合にのみ読み込まれます。`Zed` の
-インストールは、リストの最初のファイルである `<project>/.rules` を書き込むため、`Zed` は、
-インストール先のプロジェクトでは、この 3 つのいずれも読み込みません。
-
-`Hermes` は、1 セッションにつきプロジェクトコンテキストを 1 種類しか読み込みません。読み込まれるのは、
-空でないファイルがある最初の種類で、その順序は、`.hermes.md` または `HERMES.md`、`AGENTS.md`
-チェーン（各フォルダーでは、空でない `AGENTS.override.md` が、その隣の `AGENTS.md` の代わりに
-読み込まれます）、`CLAUDE.md`、その後に `Cursor` のルールです。そのため、`<project>/AGENTS.md` は、
-プロジェクトに `.hermes.md` も `HERMES.md` もなく、その隣に `AGENTS.override.md` もない場合にのみ
-読み込まれ、`<project>/.cursor/rules/apothem-rules.mdc` は、プロジェクトに `.hermes.md`、
-`HERMES.md`、`AGENTS.override.md`、`AGENTS.md`、`CLAUDE.md` のいずれもない場合にのみ読み込まれます。
-`Hermes` は、`.hermes.md` と `HERMES.md` を、開始したフォルダーから git ルートまで上方向に探し、
-`AGENTS.md` チェーンを git ルートから下方向に読み取るため、プロジェクトより上位のフォルダーに
-あるそのようなファイルも対象に含まれます。空のファイルは対象になりません。空の `.hermes.md` は、
-その隣の `HERMES.md` も隠すため、その `HERMES.md` にテキストがあっても、`Hermes` は `AGENTS.md`
-チェーンに進みます。これらの条件は、プロジェクト内で開始したセッションに適用されます。
-プロジェクトより上位のフォルダーで開始したセッションでも、プロジェクトにどのような `.hermes.md` や
-`HERMES.md` があっても、そのセッションがプロジェクト内のファイルを初めて操作するときに、
-`<project>/AGENTS.md`、またはその隣にある空でない `AGENTS.override.md` を読み込むことがあります。
-`Hermes` は、ホームフォルダーと一部のコンテナーフォルダーでは、これをスキップします。
-
-`Cursor` のインストールは、ヘルパーの
-独自のコピーを `<project>/.cursor/agents/` にも書き込み、ベンダーの優先順位ではそれがインポートする
-フォルダーより上位に置かれるため、インストール済みのプロジェクトでは、ネイティブのコピーが
-`~/.claude/agents/` からのコピーに優先します。
-
-`Windsurf` は、Devin の設定インポートを通じて他のツールのルールファイルを読み込みます。
-この設定インポートはデフォルトでオンであり、Devin Desktop の Local エージェントは
-Devin CLI と同じ方法でファイルを見つけます。そのため、`~/.claude/CLAUDE.md` に `Claude Code` の
-インストールが書き込むブロックと、`Cursor` のインストールが書き込む
-`<project>/.cursor/rules/apothem-rules.mdc` を読み込みます。このファイルは、フロントマターの
-`alwaysApply: true` によってすべてのセッションで有効のままになります。このインポートは
-プロジェクトの `CLAUDE.md` も読み込みますが、どの Apothem インストールもこれを書き込みません。Devin は同じ方法で `Kiro` のスキルフォルダーもインポートするため、`Kiro` のインストールが `~/.kiro/skills/` に書き込むスキルを、`~/.agents/skills/` のコピーと並べて読み込みます。Devin は、異なるフォルダーにある同じ名前の 2 つのスキルを 1 つにまとめません。フォルダーを接頭辞として付けて両方を一覧表示します（`/agents:<name>` と `/kiro:<name>`）。Devin の設定で `read_config_from.kiro` を `false` にすると、このインポートは止まります（[Windsurf のページ](/docs/harnesses/windsurf)を参照）。
-
-`Antigravity` は自身のプラグインのスキルを `<plugin>:<skill>` と名付けるため、他のスキルと名前が衝突することはありません。そのため、`Antigravity` のインストールと `~/.agents/skills/` に書き込むインストールの両方があるマシンでは、`Antigravity` は Apothem の各スキルを 2 回一覧表示します。1 回はプラグインの `apothem:<skill>` として、もう 1 回は共有フォルダーの `<skill>` として表示され、内容は同じです。Apothem は両方のコピーを残します。それより前の `Antigravity` のリリースは共有フォルダーを読まず、そのフォルダーは他のインストールのものだからです。
-
-一部のツールは、意図的に `~/.agents/skills/` のリーダーになっていません。`CodeBuddy`、
-`Kiro`、`Trae` のドキュメントは、それをデフォルトで読み込むとは述べていません（`Trae` は、設定を
-有効にした後でのみプロジェクトの `.agents/skills/` フォルダーを読み込みます）。これが、`CodeBuddy`、
-`Kiro`、`Trae` が独自のスキルフォルダーを持つ理由です。`Hermes` のドキュメントは、それを
-`skills.external_dirs` の値の例としてのみ挙げています。`GitHub Copilot` は `~/.claude/agents/` の
-リーダーではありません。VS Code のドキュメントはそのフォルダーを Anthropic の Claude エージェント向けに
-挙げており、`GitHub Copilot` が実行するエージェント向けではありません。
-
-オーナーが共有の命令ファイルに書き込む Apothem ブロックは、特定の 1 つのツールをリーダーとして
-名指ししません。
-`tests/unit/test_shared_roots.py` は、レジストリターゲットを書き込むアダプターが
-そのオーナーと共同インストーラーにちょうど一致しない場合、およびツール横断の命令ファイル（`AGENTS.md`、`CLAUDE.md`、
-`GEMINI.md`、`copilot-instructions.md`）のような名前を持つレジストリターゲットに宣言された
-オーナーがない場合に失敗します。ただし `~/.codex/AGENTS.md` は対象外で、これを読み込むと
-文書化している登録済みのハーネスは他にありません。
-
-## 検証フック
-
-レジストリは、次のチェックによって同期が保たれます。
-
-| チェック | 目的 |
-| --- | --- |
-| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | 各アダプターが、経過日数が 90 日以内の規約ピンを持ち、そのピンが少なくとも 1 つのベンダー URL を引用し、期限切れのディスカバリーターゲットを持たないことを確認します。ピンが読んだ日付を記す主張（例: `retrieved 2026-10-03`）は、ピンのスナップショット日付より最大 90 日まで古くてかまいません。CI は、すべてのプルリクエストで、毎週、そしてリリースの前にこれを実行します。 この上限はチェックを実行した日ではなくスナップショット日付から数えるため、主張はピンが失敗するまで最大 180 日古くなりえます。スナップショット日付を進めるときは、古い主張も読み直してください。 |
-| `python scripts/dev/check_vendor_urls.py` | ピンとハーネステンプレートが引用するすべてのベンダー URL を取得し、移動したページやリンク切れのページがあれば失敗します。これには、もはや名前解決できないホスト名や、検証に失敗する証明書も含まれます。タイムアウト、拒否またはリセットされた接続、5xx サーバーエラーは到達不能として報告され、失敗にはなりません。どのサーバーも保持できないプレースホルダーアドレスにのみ名前解決されるホスト名には、リクエストは送信されません。ベンダーのネームサーバーは、チェックの実行元の地域に対してこのようなアドレスを返すことがあります。そのホスト名はルーティング不能として報告され、チェックを失敗させず、そのページは手作業での確認が必要です。週次の規約モニターがこれを実行し、実行のたびに、そのようなホストごとに警告を出し、作成する issue にそのページを一覧表示します。 |
-| `python scripts/dev/check_vendor_releases.py` | `scripts/dev/vendor-release-channels.json` にある各リリースチャネルに現在のバージョンを問い合わせます。対象は、npm パッケージの dist-tag、GitHub リポジトリの最新リリース（タグパターンを持つチャネルでは、最新 100 件のうちタグが一致する最新の安定版リリース）、または PyPI プロジェクトです。インストーラーのアドレスについては、そのアドレスのリダイレクト先を問い合わせます。答えを最後にレビューされた内容と比較します。新しいメジャーバージョン、ファイルが挙げるトリガーを超えたリリース、別の場所へリダイレクトするインストーラーのアドレス、またはもはや存在しないパッケージ、dist-tag、リリース、アドレスがあると失敗し、最新 100 件のどの安定版リリースにも一致しないタグパターンでも失敗します。より新しいマイナーまたはパッチバージョンは報告されますが、チャネルの `watch` レベルがそのレベルを挙げていない限り失敗にはなりません。応答しないレジストリや、応答が途中で途切れるレジストリも到達不能として報告され、失敗にはなりません。リクエストの各試行には合計 30 秒があり、20 分経過するとチェックはそれ以上チャネルに問い合わせないため、常にレポートを書き出します。リクエストの前に、すべてのハーネスフォルダーにエントリーがあること、および各チャネルの根拠となるフレーズがそのピンにあることを確認し、そうでないものがあれば 1 で終了します。その場合、レポートと issue が何が問題かを示します。週次の規約モニターが読み取り専用のトークンでこれを実行し、実行のサマリーにすべてのチャネルを一覧表示し、失敗した場合は issue を作成します。`--list` は、どのレジストリにも問い合わせずにチャネルを表示します。 |
-| `python3 -E -s src/apothem/conformity/gate.py --all .` | ドキュメントと実装のコンフォーミティチェックを実行します。 |
-| `python -m pytest` | レジストリのフィクスチャテストとアダプターの契約テストを実行します。 |
-
-## リリースチャネル
-
-`scripts/dev/vendor-release-channels.json` には、ハーネスフォルダーごとに 1 つのエントリーがあります。監視対象のハーネスは、そのリリースチャネルを一覧にします。各チャネルは、最後にレビューされたバージョンを日付とともに記録します。それはそのピンが挙げるバージョン、またはピンがバージョンを挙げていない場合は、チャネルが記録された時点でレジストリが提供していたバージョンです。記録はメジャーバージョンだけを保持することもできます。各チャネルは、それを挙げるピンのフレーズを引用します。バージョンの最初の数字がそのメジャーバージョンであり、0 も含まれます。そのため、0.26 から 0.27 に移る 0.x 系列は、より新しいマイナーバージョンとして報告され、失敗にはなりません。OpenClaw の年.月.リリース番号のようなカレンダーバージョンを持つチャネルは、より新しいリリースをすべて失敗にせずに報告し、`watch` レベルを取りません。Codex、Gemini CLI、Hermes、Qwen Code、GLM は 0.x 系列にあるため、それらのいずれかの新しいバージョンは、そのチャネルが `watch` レベルを設定していない限り、1.0 に達するまでは実行のサマリーに一覧表示されるだけで issue は作成されません。
-
-OpenCode には 4 つのチャネルがあります。`opencode-ai` は OpenCode 1 を、`@opencode/cli` は OpenCode 2 を提供します。`anomalyco/opencode` の GitHub リリースは、どの npm パッケージとして提供されるかに関係なく、新しいメジャー系列を示します。4 つ目のチャネルは、`opencode.ai/install` のリダイレクト先を問い合わせます。2026-11-03 には、OpenCode 1 のインストーラースクリプトにリダイレクトしていました。そのスクリプトは、`opencode-ai` の `latest` dist-tag が OpenCode 1 のバージョンを挙げている場合にそのバージョンをインストールし、OpenCode 2 をインストールすることは決してありません。2026-11-03 の OpenCode の決定では、2 つのシグナルのいずれかが現れたときに、OpenCode 2 が動作する場所で OpenCode 2 独自の形式を書き込むことに移行します。そのシグナルとは、OpenCode 2 が OpenCode 1 の形式の変換を削除する日付を告知すること、または `opencode.ai/install` か `opencode-ai` が OpenCode 2 に移ることです。チェックは 2 つ目のシグナルを監視します。`opencode-ai` チャネルとインストーラーチャネルはそれぞれトリガーを持ちます。`opencode-ai` の `latest` バージョンがメジャーバージョン 1 を超えたとき、または `opencode.ai/install` が OpenCode 1 のスクリプトへのリダイレクトをやめたときに、チェックは失敗します。そのスクリプト内部の変更はリダイレクトを変えないため、チェックはそれを認識しません。1 つ目のシグナルに答えるレジストリはないため、それは手作業での確認のままであり、OpenCode のピンの次回のレビューとともに 2027-02-01 までが期限です。
-
-Antigravity、Cursor、Kiro、Trae、Windsurf は監視対象ではありません。それぞれがデスクトップアプリ、またはスクリプトでインストールするコマンドラインツールであり、そのピンは、スクリプトが認証情報なしで問い合わせられるリリースチャネルを挙げていません。ファイルにはそれぞれの理由が記載されています。
-
-新しいリリースまたはリダイレクト先に対してピンを再確認した後は、そのチャネルの `reviewed`、`reviewed_on`、`reviewed_from` フィールドを更新してください。バージョンチャネルのトリガーは、それを削除または変更するまで毎週チェックを失敗させます。インストーラーのアドレスのトリガーは、`reviewed` が新しいリダイレクト先を記録すると止まるため、その先を記録するのはトリガーのアクションが完了した後にしてください。
-
-## 生成されたハーネスアダプターリファレンス
+括弧内の名前は、`--harness` に渡す名前です。
 
 {/* apothem:generated-reference:start */}
 
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/plugins/claude-code/apothem/`<br />`~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/rules/`<br />`~/.claude/settings.json` |
+| Cline (`cline`) | user | markdown | `~/.agents/skills/`<br />`~/.cline/rules/apothem-rules.md`<br />`~/.config/apothem/{rules,templates,agents}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
-| Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| DeepSeek Harness (`deepseek-harness`) | user | markdown | `~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.dsh/.apothem/support/{agents,hooks}/`<br />`~/.dsh/AGENTS.md` |
 | Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
-| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |
+| Grok Build (`grok-build`) | project | mdc | `<project>/.apothem/support/grok-build/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`<project>/.grok/agents/`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml`<br />`~/AppData/Local/hermes/.apothem/support/`<br />`~/AppData/Local/hermes/config.yaml` |
 | Kimi Code (`kimi-code`) | project | markdown | `<project>/.kimi-code/.apothem/support/`<br />`<project>/.kimi-code/agents/`<br />`<project>/.kimi-code/skills/`<br />`<project>/AGENTS.md` |
 | Kiro (`kiro`) | project | markdown | `<project>/.apothem/support/kiro/hooks/`<br />`<project>/.kiro/agents/`<br />`<project>/.kiro/hooks/apothem.json`<br />`<project>/.kiro/steering/apothem-rules.md`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.kiro/skills/` |
+| Muse Code (`muse-code`) | project | markdown | `<project>/.agents/AGENTS.md`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Open-Claw (`open-claw`) | user | json | `~/.openclaw/.apothem/support/`<br />`~/.openclaw/openclaw.json` |
 | OpenCode (`opencode`) | user | json | `~/.config/opencode/.apothem/support/`<br />`~/.config/opencode/opencode.json`<br />`~/.config/opencode/{commands,skills,agents}/` |
 | Qwen Code (`qwen-code`) | user | json | `~/.qwen/.apothem/support/`<br />`~/.qwen/QWEN.md`<br />`~/.qwen/settings.json`<br />`~/.qwen/{commands,skills,agents}/` |
@@ -238,3 +37,172 @@ Antigravity、Cursor、Kiro、Trae、Windsurf は監視対象ではありませ�
 | Zed (`zed`) | project | markdown | `<project>/.rules`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 
 {/* apothem:generated-reference:end */}
+
+この一覧にはありませんが、Open-Claw の `<workspace>/apothem/AGENTS.md` も書き込みます。これは `bootstrap-extra-files` フックが読み込みます。`CLINE_DIR` は Cline のフォルダーを、`DSH_HOME` は DeepSeek Harness のフォルダーを移動します。DeepSeek Harness は開発者向けプレビューです。
+
+## 内容の種類ごとの扱い
+
+| 値 | 意味 |
+| --- | --- |
+| `native` | ハーネスは、Apothem が書き込んだ形式のまま読みます |
+| `converted` | ハーネス独自の形式に書き換えます |
+| `support` | 指示ファイルが名前を挙げる参考ファイルとしてインストールします |
+| `no` | インストールしません |
+| `pending` | インストールでは書き込みません。ハーネスに独自の置き場所があるか、Apothem が対応方法を決めていません |
+| `n/a` | 該当しません |
+
+| ハーネス | スキル | フック | サブエージェント | ルール | MCP サーバー | memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| Antigravity | native | support | converted | converted | pending | pending |
+| Claude Code | native | native | native | native | pending | n/a |
+| Cline | native | no | support | native | pending | no |
+| CodeBuddy | native | native | converted | native | pending | n/a |
+| Codex | native | native | converted | support | pending | n/a |
+| DeepSeek Harness | native | support | support | support | pending | n/a |
+| Gemini CLI | native | support | converted | support | pending | native |
+| GitHub Copilot | native | native | converted | native | no | no |
+| GLM (Z.ai) | no | no | no | no | no | no |
+| Grok Build | native | native | converted | native | pending | no |
+| Hermes | support | support | support | support | native | n/a |
+| Kimi Code | native | support | converted | support | pending | native |
+| Kiro | native | native | converted | native | pending | n/a |
+| Muse Code | native | no | no | native | pending | no |
+| Open-Claw | support | support | support | support | no | n/a |
+| OpenCode | native | support | converted | support | native | n/a |
+| Qwen Code | native | native | converted | support | native | n/a |
+| Trae | native | no | converted | native | pending | no |
+| Windsurf | native | native | converted | native | pending | no |
+| Zed | native | no | no | native | pending | no |
+
+- **コマンド**はすべてのハーネスで変換し、**テンプレート**はサポートファイルになります。ただし GLM はモデルのバックエンドで、この種類の内容を受け付けません。
+- **ステータスラインと出力スタイル**は Claude Code にのみ入ります。
+- **サブエージェントの起動**は、Muse Code、Zed、GLM を除き、ハーネス独自の方法で動きます。
+- **指示**は GLM を除くすべてのハーネスに書き込みます。Claude Code では `CLAUDE.md` はあなたのもので、Apothem はその中の 1 つのブロックを管理します。
+- **ツールの制限**（シークレットのファイル、破壊的なコマンド、ネットワークへの書き込みに対する Apothem 独自の制限）は、Kimi Code と Muse Code の権限設定にはまだ書き込みません。
+
+値は [`harness_registry_data.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/harness_registry_data.py) から取っています。そこでは `native`、`converted`、`support-tree`、`unsupported`、`discovery-pending`、`not-applicable` と綴ります。7 つ目の `profile-projected` は使っていません。
+
+### 変換で失われるもの
+
+変換されるコマンド、サブエージェント、ルールの一式には、アダプターの `capabilities.yml` に `conversion_losses` のマップがあり、元のフロントマターのフィールドごとに 1 つのエントリーがあります。テストは変換後の各ファイルを生成し、マップと比較します。
+
+| 値 | フィールドの扱い |
+| --- | --- |
+| `native:<field>` | ハーネスがその名前で読みます |
+| `sidecar:<path>` | 変換後のファイルの横のファイル（Codex の `agents/openai.yaml` など）に書き込みます |
+| `filename` | ファイル名かフォルダー名で伝えます |
+| `inlined` | 本文に移します |
+| `ignored` | ファイルに残りますが、ハーネスは読みません |
+| `dropped` | 除きます |
+
+## 共有ルート
+
+一部のツールは、Apothem が別のツール向けにインストールしたファイルを読み込みます。所有者か共同インストーラーをインストールすると、すべての読み取り側に Apothem の内容が見えます。読み取り側をインストールしても、そのフォルダーには何も追加されません。
+
+| パス | 所有者 | 共同インストーラー | 読み取り側 |
+| --- | --- | --- | --- |
+| `~/.agents/skills/` | Codex | Cline、DeepSeek Harness、GitHub Copilot、Grok Build、Muse Code、Windsurf、Zed | Antigravity、Gemini CLI、Kimi Code、Open-Claw、OpenCode、Qwen Code |
+| `~/.config/apothem/rules/`、`~/.config/apothem/templates/` | Codex | Cline、CodeBuddy、DeepSeek Harness、GitHub Copilot、Grok Build、Kiro、Muse Code、Trae、Windsurf、Zed | なし: インストールされたスキルと指示ファイルがこれらのファイルを参照します |
+| `~/.kiro/skills/` | Kiro | なし | Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | なし | Muse Code、OpenCode、Windsurf |
+| `~/.gemini/GEMINI.md` | Antigravity | なし | Gemini CLI |
+| `<project>/AGENTS.md` | Kimi Code | なし | Antigravity、Claude Code、Cline、CodeBuddy、Codex、DeepSeek Harness、GitHub Copilot、Grok Build、Hermes、Kiro、Muse Code、OpenCode、Qwen Code、Windsurf、Zed |
+| `<project>/.agents/AGENTS.md` | Muse Code | なし | Antigravity |
+| `<project>/GEMINI.md` | Gemini CLI | なし | Antigravity、GitHub Copilot、Zed |
+| `<project>/.github/copilot-instructions.md` | GitHub Copilot | なし | Zed |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Grok Build | なし | Hermes、Windsurf |
+
+共同インストーラーは所有者と同じファイルを書き込むため、どれをインストールしてもフォルダーは作られます。アンインストールは、ほかのインストールが使っていない場合にのみ、フォルダーを削除します（[共有フォルダー](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)）。
+
+読み取り側は、ベンダーのドキュメントが、そのパスを既定で読み込むと示している場合に一覧に載ります。参照したページと確認日は、`harness_registry_data.py` の `SHARED_ROOTS` にあります。
+
+### 読み取り側がパスを読み込む条件
+
+ここにない読み取り側は、常にそのパスを読み込みます。
+
+| パス | 読み取り側 | 条件 |
+| --- | --- | --- |
+| `~/.agents/skills/` | Antigravity | 2026 年 11 月下旬以降の CLI と App のリリース |
+| | Open-Claw | `OPENCLAW_STATE_DIR` が別の状態ディレクトリを指定している場合は読み込みません |
+| | DeepSeek Harness | `DSH_AGENTS_HOME` が別のフォルダーを指定している場合は読み込みません |
+| `~/.kiro/skills/` | Windsurf | `read_config_from.kiro` が有効な間（既定） |
+| `~/.claude/CLAUDE.md` | OpenCode | 設定フォルダー（既定は `~/.config/opencode/`）に `AGENTS.md` がなく、`OPENCODE_DISABLE_CLAUDE_CODE` も `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` も `1` でない場合のみ。OpenCode 2 では、2026 年 11 月中旬以降のリリース |
+| | Muse Code | ユーザールールが Muse Code の設定フォルダーにある場合を除きます |
+| | Windsurf | `read_config_from.claude` が有効な間（既定） |
+| `<project>/AGENTS.md` | Claude Code | [memory のページ](https://code.claude.com/docs/en/memory#agents-md)に記載されたリリースで読み込みます。最初のリリースはインストールの注記にあります。**Project instructions** の設定で決まります。既定では、プロジェクト、作業フォルダー、またはその上のフォルダーに `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` がない場合のみです（`~/.claude/CLAUDE.md` は数えません）。`claude-md-and-agents-md`: 常に読み込みます。`claude-md`、`managed-only`: 読み込みません。[その他の場合](/docs/harnesses/claude-code) |
+| | CodeBuddy | プロジェクトに `CODEBUDDY.md` がない場合のみ |
+| | Codex | 横に `AGENTS.override.md` がない場合のみ |
+| | Hermes | プロジェクトに `.hermes.md` も `HERMES.md` もなく、横に `AGENTS.override.md` がない場合のみ。[その他の場合](/docs/harnesses/hermes) |
+| | Muse Code | 信頼したワークスペースでのみ。その場合、自分のインストールが書き込む `.agents/AGENTS.md` は読み飛ばします |
+| | Qwen Code | `context.fileName` が未設定か、このファイルを指定している場合のみ |
+| | Zed | Zed の一覧でこれより前にあるファイルが、どれも存在しない場合のみ |
+| `<project>/GEMINI.md`、`<project>/.github/copilot-instructions.md` | Zed | 同じ規則 |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Hermes | プロジェクトに `.hermes.md`、`HERMES.md`、`AGENTS.override.md`、`AGENTS.md`、`CLAUDE.md` がない場合のみ |
+| | Windsurf | そのフォルダーの Devin による取り込みが有効な間（既定） |
+
+Zed は、`.rules`、`.cursorrules`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`AGENT.md`、`AGENTS.md`、`CLAUDE.md`、`GEMINI.md` のうち、最初に見つかったものを読み込みます。Zed へのインストールは `.rules` を書き込むため、そのプロジェクトではほかのファイルは読み込まれません。
+
+### 2 回表示されるスキル
+
+- **Kiro と併用する Windsurf:** Devin は各スキルを `/agents:<name>` と `/kiro:<name>` として表示します。Kiro の取り込みを無効にする方法は、[Windsurf のページ](/docs/harnesses/windsurf)にあります。
+- **`~/.agents/skills/` に書き込むインストールがある Antigravity:** Antigravity 自身のコピーはそのプラグイン内にあります。そのドキュメントには、プラグインのスキル名の形式が 2 つ示されています。`apothem:<skill>` では各スキルが 2 回表示され、`/<skill>` では両方のコピーが同じ名前になり、どちらが実行されるかは示されません。どちらも本文は同じです。
+
+### 共有されないフォルダー
+
+- `~/.codebuddy/skills/`、`~/.trae/skills/`、`~/.codex/agents/`: 所有するツールだけが読み込みます。CodeBuddy、Kiro、Trae は、ドキュメントに `~/.agents/skills/` を既定で読み込むとは書かれていないため、独自のスキルフォルダーを使います。Trae がプロジェクトの `.agents/skills/` を読み込むのは、設定を有効にした後だけです。
+- `~/.config/apothem/agents/`: Cline のインストールだけが書き込む参考ファイル。
+- `~/.claude/skills/` と `~/.claude/agents/`: OpenCode は前者を、Grok Build は両方を読みますが、Claude Code のインストールはどちらも書き込みません。
+
+## インストール方法ごとのコマンド名
+
+プラグインや拡張機能と `apothem install` は、ツールに同じコマンド名とスキル名を与えます。名前に接頭辞がない場合、ツールのドキュメントに記載された、ツール自身が使う名前は、どのインストールも書き込みません。`~/.agents/skills/` を読むツールは、互いの名前も除きます。Antigravity のドキュメントはどちらが優先するかを示していないため、そのインストールもこうした名前を除きます。
+
+| ツール | プラグインや拡張機能でのインストール | `apothem install` | 名前 | 除くもの |
+|------|-----------------------------|-------------------|-------|----------|
+| Antigravity | なし | 書き込む Apothem プラグインフォルダー内のスキル | `apothem:<name>` または `/<name>` | `goal`, `plan` |
+| Claude Code | プラグイン | 同じプラグインを書き込んで登録 | `/apothem:<name>` | なし |
+| Cline | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| CodeBuddy | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan` |
+| Codex | `apothem` スキル 1 つのプラグイン | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| DeepSeek Harness | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| Gemini CLI | `/apothem` コマンド 1 つの拡張機能 | コマンドとスキル | `/<name>` | `plan` |
+| GitHub Copilot | `apothem install` を実行する VS Code 拡張機能 | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| GLM (Z.ai) | なし | コマンドもスキルもなし | なし | なし |
+| Grok Build | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| Hermes | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan` |
+| Kimi Code | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan` |
+| Kiro | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan` |
+| Muse Code | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| Open-Claw | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal` |
+| OpenCode | なし | コマンドとスキル | `/<name>` | なし |
+| Qwen Code | `/apothem` コマンド 1 つの拡張機能 | コマンドとスキル | `/<name>` | `goal`, `plan` |
+| Trae | なし | コマンド（スキルとして）とスキル | `/<name>` | `plan` |
+| Windsurf | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+| Zed | なし | コマンド（スキルとして）とスキル | `/<name>` | `goal`, `plan`, `research` |
+
+- **Codex、Gemini CLI、Qwen Code:** プラグインや拡張機能は、この 1 つの項目だけを持ちます。この項目は、インストールしたリリースの `apothem install` を `npx` 経由で実行します。`apothem install` 自体はこの項目を書き込みません。プラグインがない場合は、ターミナルで `apothem` を実行してください。
+- **Gemini CLI と Qwen Code:** 自分の `apothem` という名前のコマンドが優先され、拡張機能のコマンドは `/apothem.apothem` になります。
+- **Antigravity:** 自分の環境でどの名前が表示されるかは、**Settings** を開き、プロジェクト、**Customizations** の順に進むか、CLI で `/skills` を実行すると分かります。
+
+## 最新の状態を保つためのチェック
+
+コントリビューター向けです。各アダプターのフォルダー `src/apothem/harnesses/<name>/` には、従うベンダーのページと確認日を記録した `STANDARD-CONVENTION-PIN.md` があります。毎週の規約モニターは 3 つのチェックをすべて実行し、どれかが失敗すると issue を作成します。
+
+| チェック | 失敗になる条件 | 失敗にせず報告するもの |
+| --- | --- | --- |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | 90 日より古いピン、ベンダーの URL がないピン、期限を過ぎた調査対象があるピン、ピンより 90 日を超えて古い日付の主張があるピン。すべてのプルリクエストとリリース前にも実行します | |
+| `python scripts/dev/check_vendor_urls.py` | 引用したページが移動または消えた、ホストが解決できない、証明書が不正 | タイムアウト、接続拒否、サーバーエラー、プレースホルダーのアドレスにしか解決しないホスト（そのページは手作業で確認が必要） |
+| `python scripts/dev/check_vendor_releases.py`（`--list` でチャネルを表示） | 終了コード 2: 新しいメジャー版、トリガーを超えたリリース、インストーラーのリダイレクト先の変更、パッケージ、タグ、リリースの欠落。終了コード 1: 記録の誤り | チャネルの `watch` レベルが指定しないかぎり、新しいマイナー版やパッチ版。応答しないレジストリ |
+
+ピンの日付を進めるときは、古い主張も読み直してください。主張は、180 日まで古くなると、ピンが失敗します。
+
+### リリースチャネル
+
+`scripts/dev/vendor-release-channels.json` は、各ハーネスで最後に確認したバージョンか、スクリプトで問い合わせられるチャネルがない理由を記録します。チャネルがないのは、Antigravity、Grok Build、Kiro、Muse Code、Trae、Windsurf です。
+
+- 最初の数字がメジャー版で、0 も含みます。そのため 0.26 から 0.27 はマイナーの変更です。これは Codex、Gemini CLI、GLM、Hermes、Qwen Code に当てはまります。DeepSeek Harness は `watch: minor` を設定しているため、この場合は失敗になります。
+- Open-Claw はカレンダーバージョニングを使うため、すべてのリリースを報告し、失敗にはしません。
+- ピンを再確認した後は、`reviewed`、`reviewed_on`、`reviewed_from` を更新してください。
+- バージョンのトリガーは、削除するか変更するまで毎週失敗します。インストーラーのアドレスのトリガーは、`reviewed` が新しい宛先を持つと止まります。そのため、対応した後にだけ記録してください。
+
+OpenCode には 4 つのチャネルがあります。2 つのメジャー版が並行して提供されているためです。`opencode.ai/install` は、1.x を指定しないかぎり OpenCode 2 をインストールし、`opencode-ai` パッケージは今も OpenCode 1 をインストールします（どちらも 2026-12-22 に確認）。Apothem は両方に OpenCode 1 の形式で書き込みます。OpenCode 1 はそのまま読み、OpenCode 2 は変換して読みます。変化は 2 つのトリガーで監視します。`opencode-ai` がメジャー版 1 を超えることと、`opencode.ai/install` が別のスクリプトにリダイレクトすることです。そのスクリプト内部の変更は検出しません。OpenCode 2 のドキュメントは変換の終了日を示していないため、手作業で確認する必要があります。期限は 2027-03-22 です。

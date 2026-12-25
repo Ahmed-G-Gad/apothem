@@ -2,17 +2,14 @@
 title: "profile"
 description: "Referensi CLI untuk grup perintah apothem profile."
 machineTranslated: true
-sourceHash: "57e5bde3dbc80dd2"
+sourceHash: "2a4b86c969f6585f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Mengelola profil Apothem bersama.
+Membuat, menampilkan, mengubah, atau membuka profil Anda: satu berkas YAML yang menjadi asal
+setiap konfigurasi harness. Setelah ada perubahan, jalankan
+[`apothem update`](/docs/cli-reference/update) untuk menerapkannya.
 
-`profile` adalah grup perintah dengan empat subperintah: `init`, `show`, `set`, dan `edit`.
-Profil bersama adalah satu-satunya sumber kebenaran yang dimaterialisasikan oleh
-setiap adapter harness ke dalam konfigurasi native-nya.
-
-## Ringkasan
+## Sinopsis
 
 ```
 apothem profile init [--profile PATH] [--force]
@@ -27,139 +24,106 @@ apothem profile edit [--profile PATH] [--quiet|-q] [--verbose|-v]
                      [--format plain|json] [--json] [--no-color]
 ```
 
-## Opsi umum
-
-Setiap subperintah menerima opsi bersama di bawah ini.
+## Opsi
 
 | Opsi | Deskripsi |
 |---|---|
-| `--profile PATH` | Jalur ke YAML profil bersama (default-nya lokasi profil standar). |
-| `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Diterima agar konsisten dengan perintah lain; tidak mencetak keluaran tambahan apa pun. |
-| `--format plain\|json` | Format keluaran (default: `plain`). |
+| `--profile PATH` | Profil yang digunakan (bawaan: `~/.config/apothem/profile.yaml`). |
+| `--force` | Timpa profil yang sudah ada (hanya `init`). |
+| `--quiet`, `-q` | Cetak hanya kesalahan. |
+| `--verbose`, `-v` | Diterima demi konsistensi; tidak mencetak tambahan apa pun. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
-| `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |
-| `-h`, `--help` | Menampilkan bantuan dan keluar. |
+| `--no-color` | Nonaktifkan kode warna ANSI dalam keluaran. |
+| `-h`, `--help` | Tampilkan bantuan lalu keluar. |
 
 ## Subperintah
 
 ### `profile init`
 
-Membuat kerangka profil minimal yang valid menurut skema di
-`~/.config/apothem/profile.yaml` atau `--profile PATH`. Berkas yang sudah ada
-dipertahankan kecuali `--force` diberikan.
-
-Baris pertama kerangka tersebut adalah modeline `yaml-language-server` yang
-menyebutkan `$id` skema profil,
-`https://apothem.ahmedgad.com/schemas/profile.schema.json`. Situs ini menyajikan
-skema yang dipaket di alamat tersebut, sehingga editor dengan dukungan bahasa
-YAML memvalidasi profil saat Anda menyuntingnya. Setiap skema yang dipaket di
-bawah `src/apothem/schemas/` disajikan dengan cara yang sama di
-`https://apothem.ahmedgad.com/schemas/<file>`.
-
-| Opsi | Deskripsi |
-|---|---|
-| `--force` | Menimpa kerangka profil yang sudah ada. |
+Menulis profil valid minimal. Berkas yang sudah ada dipertahankan kecuali Anda memberikan
+`--force`: `init` berhenti dengan `profile file already exists`. Baris pertama
+berkas mengarahkan editor dengan dukungan YAML ke
+[skema profil](https://apothem.ahmedgad.com/schemas/profile.schema.json), sehingga
+editor memeriksa profil selagi Anda mengetik. Setiap berkas `*.schema.json` lain dalam
+paket disajikan dengan cara yang sama, di `https://apothem.ahmedgad.com/schemas/<file>`.
 
 ### `profile show`
 
-Menampilkan profil bersama yang telah divalidasi dan diperluas dengan nilai
-default. Dengan `--json`, dokumennya adalah profil itu sendiri, diawali oleh
-`schema_version`: versi skema profil yang digunakan mesin saat membacanya (lihat
+Mencetak profil yang sudah diperiksa sebagai JSON, dengan setiap nilai bawaan terisi. Dengan `--json`,
+dokumen diawali `schema_version` (lihat
 [kontrak keluaran JSON](/docs/cli-reference#json-output-contract)).
 
 ### `profile set KEY VALUE`
 
-Menetapkan sebuah kunci di profil bersama. `KEY` adalah jalur bertitik yang
-menurun ke dalam profil bersarang (`identity.name`, `preferences.style`,
-`enforcement.sprints`, `harnesses.<harness>.preferences.style`); satu kunci
-tanpa titik menetapkan node tingkat-atas. `VALUE` disimpan sebagai string
-literal — kata polos tidak dikoersi (`no` tetap `"no"`, `2024-01-01` dan `1.0`
-tetap string) — kecuali `true`/`false` (flag penegakan boolean) dan masukan
-list/map eksplisit `[...]`/`{...}`. Profil yang telah dirakit sepenuhnya
-divalidasi terhadap skema sebelum penulisan; penetapan yang tidak valid ditolak
-dan profil di disk tidak berubah.
+Mengatur satu kunci. `KEY` adalah path bertitik, seperti `identity.name` atau
+`harnesses.<harness>.preferences.style`; tanpa titik, ia adalah kunci tingkat atas. Seluruh
+profil diperiksa sebelum ditulis, sehingga nilai yang tidak valid tidak mengubah
+apa pun.
 
-| Argumen | Deskripsi |
+| `VALUE` | Disimpan sebagai |
 |---|---|
-| `KEY` | Jalur bertitik ke dalam profil yang akan ditetapkan (wajib). |
-| `VALUE` | Nilai literal yang akan ditetapkan; divalidasi sebelum penulisan (wajib). |
+| Kata biasa, `no`, `2024-01-01`, `1.0`, atau angka di tempat skema menginginkan teks, seperti id model tingkatan | Teks. |
+| `true`, `false` | Boolean. `false` pada sebuah jendela pemakaian, seperti `orchestration.limits.pause_at_spend_percent`, berarti tidak pernah bertanya untuk jendela itu. |
+| `[...]`, `{...}` | Daftar atau pemetaan. |
+| Angka, di tempat skema menginginkannya (batas `orchestration.*`, `review.round_cap`) | Angka. |
+| `null` atau `~`, di tempat skema mengizinkannya | Null, yang mematikan suatu batas atau mengosongkan batas maksimum, model tingkatan, atau `document.default_format`. |
+
+```bash
+apothem profile set orchestration.blender false
+apothem profile set orchestration.max_parallel_agents 3
+apothem profile set orchestration.limits.pause_at_usage_percent null
+apothem profile set orchestration.routing.tiers.fast <model-id>
+apothem profile set agents.return_contract_tokens.quality-gate 400
+apothem profile set agents.max_turns.quality-gate 30
+apothem profile set rules '["Use fake placeholders in examples."]'
+```
 
 ### `profile edit`
 
-Membuka profil bersama di editor sistem. Bila belum ada profil di jalur itu,
-`edit` terlebih dahulu menulis profil awal di sana, kerangka yang sama dengan yang
-ditulis `profile init`, lalu membukanya.
+Membuka profil di editor yang disebut `VISUAL` atau `EDITOR`, atau jika tidak ada, di bawaan
+sistem Anda. Jika profil belum ada, `edit` membuatnya lebih dulu, seperti yang dilakukan `init`.
 
 ### Profil di balik tautan
 
-Jalur profil yang ditulis di dalam direktori home Anda, seperti default
-`~/.config/apothem/profile.yaml`, tidak ditulis melalui tautan yang mengarah ke luar
-direktori home Anda. Tautan itu bisa berupa folder di atas profil, seperti
-`~/.config` (di Windows, junction dihitung sebagai tautan), atau berkas profil itu
-sendiri, seperti berkas dotfiles di drive lain. `profile init`, `profile set`,
-dan `profile edit` lalu berhenti sebelum menulis atau membuka apa pun. Bila belum ada
-profil, pesannya adalah `Apothem could not create the starter profile`. Di atas profil
-yang sudah ada, `profile set`, `profile edit`, dan `profile init --force` berhenti
-dengan `Apothem could not write the profile`; `profile init` tanpa `--force` berhenti
-lebih dulu dengan `profile file already exists`, seperti di tempat mana pun. `profile show`
-dan perintah yang hanya membaca profil tetap membacanya. Tautan yang tetap berada di
-dalam direktori home Anda, seperti yang dibuat pengelola dotfile, diikuti. Untuk
-menyimpan profil di luar direktori home Anda, berikan `--profile PATH` dengan jalur
-profil itu sendiri di sana, termasuk jalur yang dituju tautan berkas profil: jalur yang
-Anda tulis di luar direktori home Anda ditulis ke mana pun tautannya mengarah. Bila
-belum ada profil di sana, buat dulu dengan `apothem profile init --profile PATH`.
+`init`, `set`, dan `edit` tidak menulis profil melalui tautan yang mengarah ke luar
+direktori home Anda, baik tautannya berupa folder di atasnya, seperti `~/.config`,
+maupun berkas profil itu sendiri. Di Windows, junction dihitung sebagai tautan. Ketiganya berhenti
+dengan `Apothem could not create the starter profile`, atau, jika menimpa profil yang sudah ada,
+`Apothem could not write the profile`. `show`, dan perintah yang hanya membaca
+profil, tetap bekerja, dan tautan yang tetap berada di dalam direktori home Anda
+diikuti.
 
-## Galat validasi
+Untuk menyimpan profil di luar direktori home Anda, berikan path sebenarnya di sana dengan
+`--profile PATH` setiap kali. Buat dengan `apothem profile init --profile PATH`.
 
-Setiap perintah yang membaca profil memvalidasinya terhadap skema yang dipaket
-dan melaporkan **setiap** masalah yang ditemukannya dalam satu kali jalan,
-sehingga satu kali penyuntingan dapat memperbaiki semuanya:
+## Kesalahan validasi
 
-- **Keluaran polos** menyebutkan masalah pertama secara lengkap (`Field`,
-  `Reason`, `Fix`, dan `Offending value (redacted)`: masukan yang gagal, dengan
-  nilai berbentuk rahasia diganti oleh `<redacted>`; nilai ini tidak pernah
-  berupa saran pengganti), lalu mencantumkan hingga sepuluh masalah lainnya di
-  bawah `Other problems`.
-- **Keluaran JSON** mempertahankan masalah pertama di bidang tingkat-atas objek
-  `error` dan menambahkan larik `errors` yang berisi setiap masalah (`code`,
-  `field`, `reason`, `fix`, `safe_value`).
-- **Kunci yang tidak dikenal** hanya menggemakan kunci yang tidak terduga itu
-  dan nilainya yang telah diredaksi, bukan seluruh profil.
-- **Penanda blok terkelola.** Tidak ada kunci atau nilai teks yang boleh berisi
+Setiap perintah yang membaca profil memeriksanya dan melaporkan semua masalah sekaligus.
+
+- **Keluaran biasa** memberikan masalah pertama secara lengkap, lalu hingga sepuluh lagi di bawah
+  `Other problems`. `Offending value (redacted)` adalah masukan yang gagal, dengan
+  apa pun yang tampak rahasia diganti `<redacted>`. Itu bukan nilai
+  yang disarankan.
+- **Keluaran JSON** memberikan masalah pertama di `error`, dan semuanya di array
+  `errors`-nya (`code`, `field`, `reason`, `fix`, `safe_value`).
+- **`profile.managed_block_marker`** berarti sebuah kunci atau nilai memuat
   `<!-- BEGIN APOTHEM MANAGED BLOCK -->` atau `<!-- END APOTHEM MANAGED BLOCK -->`.
-  Apothem menulis penanda-penanda tersebut di sekitar blok yang dikelolanya
-  dalam berkas instruksi, dan teks profil mendarat di dalam blok itu, sehingga
-  penanda di dalamnya akan memecah blok tersebut. Setiap bidang semacam itu
-  gagal dengan `profile.managed_block_marker`: `field` adalah jalur bertitiknya
-  (misalnya `rules.2` atau `mcp_servers.search.env.SEARCH_MODE`) dan `reason`
-  menyebutkan penandanya. Nilainya sendiri tidak pernah digemakan (`safe_value`
-  bernilai `null`), karena nilai tersebut mungkin berupa kredensial.
+  Apothem menaruh baris itu di sekeliling teksnya di berkas instruksi, jadi buang baris tersebut
+  dari profil. `field` menyebutkan tempatnya, misalnya `rules.2`. Nilainya tidak
+  ditampilkan, karena bisa jadi merupakan kredensial.
 
-`profile init` (dan setiap perintah lain yang membuat kerangka profil) menulis
-`schema_version: 1`. Profil tanpa `schema_version` dibaca sebagai versi 1.
-
-## Contoh
-
-```bash
-apothem profile init
-apothem profile init --profile ./profile.yaml --force --json
-apothem profile show
-apothem profile show --json
-apothem profile set seriousness SHARED
-apothem profile set rules '["Use fake placeholders in examples."]'
-apothem profile edit
-```
+Profil tanpa `schema_version` dibaca sebagai versi `1`.
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Berhasil (atau, untuk `edit`, editor keluar secara normal) |
-| 1 | Profil hilang, tidak valid, sudah ada tanpa `--force`, atau tidak dapat ditulis |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, atau nilai opsi yang hilang atau tidak valid. Di bawah `--json`, galat berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Berhasil. Untuk `edit`, editor ditutup secara normal. |
+| 1 | Profil tidak ada atau tidak valid, sudah ada (`init` tanpa `--force`), atau tidak bisa ditulis. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 
-- [apothem install](/docs/cli-reference/install) — mematerialisasikan profil ke dalam sebuah harness
-- [apothem doctor](/docs/cli-reference/doctor) — menjalankan diagnostik pemasangan di seluruh sistem
+- [Bidang profil](/docs/reference/profile-fields): setiap kunci dan nilainya
+- [apothem doctor](/docs/cli-reference/doctor): pemeriksaan seluruh penyiapan

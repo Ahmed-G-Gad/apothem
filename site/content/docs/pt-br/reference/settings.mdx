@@ -1,62 +1,33 @@
 ---
 title: "Configurações"
-description: "Configuração do harness Claude Code em settings.json, cobrindo permissões de ferramentas e conexão de hooks."
+description: "O que apothem install adiciona ao settings.json do Claude Code, como mescla com as suas entradas e o que a desinstalação remove."
 machineTranslated: true
-sourceHash: "5e0246ae26324b2a"
+sourceHash: "abe6cf50a05da8a8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O `settings.json` carrega a configuração do harness Claude Code que o Apothem
-mescla no seu arquivo: permissões de ferramentas e conexão de hooks.
+`apothem install --harness claude-code` adiciona o seguinte a
+`~/.claude/settings.json`: `permissions` (ferramentas a permitir e negar), `hooks`,
+`attribution` (o Claude Code não acrescenta nenhuma linha sobre si mesmo a commits e pull requests),
+as entradas `extraKnownMarketplaces` e `enabledPlugins` do plugin do Apothem, e
+a dica para editores `$schema`. Não define nenhuma outra chave, então chaves como `env` continuam suas. A linha de status
+[você é quem ativa](/docs/harnesses/claude-code).
+A [referência das configurações](/docs/reference/settings-reference) lista todas as entradas.
 
-A referência canônica completa fica em
-[settings-reference.md](/docs/reference/settings-reference). Esta página resume o
-contrato e aponta para a referência mais detalhada.
+## Mesclagem no seu arquivo de configurações
 
-## Seções
+A instalação mescla as entradas dela no seu arquivo em vez de substituí-lo e registra
+o que adicionou em `~/.apothem/state/<harness>/ledger.jsonl`.
 
-| Seção | Propósito |
-|---------|---------|
-| `$schema` | URL do schema que os editores usam para verificar o arquivo |
-| `permissions` | Listas de permissão e de bloqueio de ferramentas por matcher |
-| `hooks` | Tabela de comandos de hook indexada por evento (a conexão canônica) |
+- **Permissões:** `allow` e `deny` viram uma união, com as suas regras primeiro. Uma regra
+  deny que você escreveu sempre sobrevive, e o Claude Code aplica deny antes de allow.
+- **Hooks:** seus handlers ficam. Um handler só conta como do Apothem quando executa
+  um script que o Apothem instalou na raiz do harness, então um que chame algum outro
+  `hooks/dispatch.py` é seu.
+- **Reinstalação ou atualização:** substitui só o que o Apothem adicionou da última vez. Uma entrada
+  que o Apothem não distribui mais sai; uma entrada que você adicionou fica.
+- **Desinstalação:** remove só as entradas registradas. Uma regra sua igual a
+  uma do Apothem, como `Bash(sudo:*)` em `deny` antes da primeira instalação, fica.
+  O arquivo só é apagado quando o Apothem o criou e não sobrou nada seu.
 
-O template do Apothem não define nenhuma outra chave, então chaves como `env` e
-`statusLine` continuam sendo suas. O renderizador da linha de status é copiado
-para `~/.claude/.apothem/support/statuslines/`, mas não é conectado; a
-[página do Claude Code](/docs/harnesses/claude-code) mostra a entrada
-`statusLine` para você adicionar.
-
-## Invariante de template único
-
-O adaptador do Claude Code distribui um único template de `settings.json`. Os
-comandos de hook usam a forma exec (`command` mais `args`) em vez de strings de
-comando específicas de um shell, de modo que o comportamento entre sistemas
-operacionais é revisado dentro de um único arquivo. Novas entradas de permissão
-e novos eventos de hook entram nesse arquivo de forma atômica.
-
-## Mesclagem no seu próprio arquivo de configurações
-
-O `settings.json` também é o seu arquivo. A instalação mescla o template nele em
-vez de substituí-lo e registra no livro-razão de instalação
-(`~/.apothem/state/<harness>/ledger.jsonl`) exatamente quais chaves e entradas de
-lista ela adicionou:
-
-- `permissions.allow` e `permissions.deny` são mesclados como uma união: as suas
-  regras ficam primeiro e as do Apothem são acrescentadas depois. Uma regra de
-  negação que você escreveu sempre permanece, e o Claude Code aplica as regras
-  de negação antes das regras de permissão.
-- Os seus próprios handlers de hook permanecem no lugar. Um handler só conta
-  como do Apothem quando executa um script que o Apothem instalou sob a raiz do
-  harness; assim, um handler que chama algum outro `hooks/dispatch.py` é seu.
-- Reinstalar substitui somente o que o Apothem adicionou da última vez; assim,
-  uma entrada que o template deixa de incluir é removida, e uma entrada que você
-  adicionou é mantida.
-- A desinstalação remove somente as entradas que o livro-razão registra como do
-  Apothem. Uma regra que por acaso seja igual a uma das do Apothem (por exemplo,
-  `Read` na sua própria lista `allow` antes da primeira instalação) permanece. O
-  arquivo só é excluído quando o Apothem o criou e nada seu resta nele.
-
-As mesmas regras se aplicam aos outros arquivos de configurações nos quais o
-Apothem faz mesclagem, como os mapas de servidores MCP no `settings.json` do
-Qwen Code e no `opencode.json` do OpenCode.
+As mesmas regras valem para os outros arquivos de configurações em que o Apothem faz mesclagem, como os
+mapas de servidores MCP no `settings.json` do Qwen Code e no `opencode.json` do OpenCode.

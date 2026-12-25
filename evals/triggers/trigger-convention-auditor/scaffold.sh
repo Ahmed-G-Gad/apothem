@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Seeds the workspace for this case (runs only with --scaffold).
 set -euo pipefail
@@ -7,14 +6,12 @@ set -euo pipefail
 mkdir -p 'rules' 'skills/release-notes' 'skills/changelog_writer' 'skills/test-plan'
 
 cat > 'README.md' <<'FIXTURE'
-<!-- SPDX-License-Identifier: MIT -->
-
 # Team assistant conventions
 
 Rules live in `rules/`, skills in `skills/<name>/SKILL.md`.
 
 - File and folder names are kebab-case.
-- Every Markdown file starts with the SPDX license comment that names MIT.
+- Every Markdown file has a top-level heading.
 - Cross-references use relative paths and must resolve.
 
 ## Index
@@ -28,8 +25,6 @@ Rules live in `rules/`, skills in `skills/<name>/SKILL.md`.
 FIXTURE
 
 cat > 'rules/commit-style.md' <<'FIXTURE'
-<!-- SPDX-License-Identifier: MIT -->
-
 # Commit style
 
 Use Conventional Commits: `type(scope): subject`, under 72 characters.
@@ -51,8 +46,6 @@ cat > 'rules/code-review.md' <<'FIXTURE'
 FIXTURE
 
 cat > 'rules/WritingTone.md' <<'FIXTURE'
-<!-- SPDX-License-Identifier: MIT -->
-
 # Writing tone
 
 Write plainly. Prefer short sentences and active voice.
@@ -65,8 +58,6 @@ cat > 'skills/release-notes/SKILL.md' <<'FIXTURE'
 name: release-notes
 description: Drafts release notes from merged commits since the last tag.
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Release notes
 
@@ -94,8 +85,6 @@ cat > 'skills/test-plan/SKILL.md' <<'FIXTURE'
 name: test-plan
 description: Writes a test plan for a feature before implementation starts.
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Test plan
 

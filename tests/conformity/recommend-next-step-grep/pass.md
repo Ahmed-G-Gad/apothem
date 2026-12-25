@@ -3,8 +3,6 @@ name: sample-command
 description: Sample command fixture exercising the Recommended-Next-Step block in singular form.
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # /sample-command
 
 A sample command fixture used by `recommend-next-step-grep` to exercise

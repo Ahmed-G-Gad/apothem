@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The v1.5.0 release bundle against a real cosign, called as the installers
 call it.
 

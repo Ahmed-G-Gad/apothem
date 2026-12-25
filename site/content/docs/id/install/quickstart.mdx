@@ -1,75 +1,47 @@
 ---
 title: "Mulai cepat"
-description: "Pasang Apothem, tulis profil, materialisasikan harness pertama Anda, dan verifikasi — tur salin-tempel dengan keluaran yang diharapkan."
+description: "Pasang Apothem, jadikan profil milik Anda, terapkan ke alat pertama, dan periksa hasilnya: tur salin-tempel dengan keluaran yang diharapkan."
 machineTranslated: true
-sourceHash: "549fab5f56f4cf9e"
+sourceHash: "b3443fffc405529f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ini adalah jalur cepat dari nol ke konfigurasi harness yang terverifikasi: pasang,
-tulis profil bersama, materialisasikan konfigurasi native satu alat, konfirmasikan,
-dan lakukan suntingan pertama Anda. Setiap perintah nyata dan dapat dijalankan
-dengan salin-tempel, dan setiap langkah menampilkan apa yang dicetak oleh eksekusi
-yang bersih. Instalasinya sendiri selesai dalam waktu kurang dari dua menit;
-menyunting profil adalah satu-satunya bagian yang memakan waktu selama yang Anda
-inginkan.
+Lima langkah membawa Anda dari nol ke satu alat yang disiapkan dari profil Anda sendiri dan
+sudah diperiksa. Contohnya **Claude Code**, bawaan pemasang; ganti dengan nama apa pun
+dari [daftar harness](/docs/harnesses). Untuk penjelasan lebih banyak tentang
+tiap langkah, ikuti [tutorial](/docs/tutorials/getting-started) sebagai gantinya.
 
-Pada akhirnya Anda akan memiliki konfigurasi harness yang berfungsi, yang
-dihasilkan dari profil yang Anda tulis — dan Anda akan mengetahui satu perintah
-yang mendorong perubahan profil kembali ke satu alat atau ke semuanya.
-
-<Callout title="Ingin versi yang lambat dan bernarasi?">
-  [Tutorial memulai](/docs/tutorials/getting-started) menempuh jalur yang sama
-  dengan lebih banyak penjelasan tentang setiap langkah dan alasan langkah itu
-  penting. Halaman ini adalah tur ringkas yang mendahulukan keluaran.
-</Callout>
-
-Anda akan menggunakan **Claude Code** sebagai contoh harness — ini adalah default
-pemasang. Ganti nama adapter di langkah mana pun untuk menargetkan alat lain;
-[daftar harness](/docs/harnesses) memuat setiap nama yang didukung.
+Anda memerlukan Python 3.10 atau yang lebih baru, `git`, dan `gpg`. Jika Anda lebih suka memakai npx,
+plugin Claude Code, atau ekstensi editor, lihat
+[Instalasi](/docs/install#choose-a-channel).
 
 ## 1. Pasang Apothem
 
-Apothem dikirim sebagai runtime mandiri — mesin berjalan langsung dari pohon
-sumbernya dengan dependensi yang di-vendor. Satu perintah mengambil sumber,
-menempatkan mesin, dan mematerialisasikan harness pertama Anda. Pemasang
-memverifikasi rilis yang ditandatangani lebih dulu: pemasang memeriksa tag rilis
-bertanda tangan terhadap kunci pemelihara, dan bila
-[cosign](https://docs.sigstore.dev/cosign/system_config/installation/)
-terpasang, pemasang juga memeriksa arsip rilis yang ditandatangani. Pemeriksaan
-yang gagal menghentikan instalasi sebelum `~/.apothem` berubah, dan klon git di
-sana yang memiliki perubahan pada file yang dilacak menghentikan pembaruan
-sampai Anda meng-commit atau men-stash perubahan itu. Impor kunci penandatanganan
-pemelihara sekali sebelum instalasi pertama dan periksa bahwa sidik jari menunjukkan
-`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`:
+Impor kunci penandatanganan pemelihara satu kali. Pemasang memeriksa rilis
+terhadap kunci itu.
 
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-Lalu jalankan pemasang:
+Periksa bahwa sidik jarinya berbunyi
+`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`, lalu jalankan pemasang:
 
-```bash title="macOS · Linux · WSL2"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell 5.1+"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-Pemasang memerlukan Python 3.10+ sistem, ditambah `git` dan `gpg` (serta cosign secara opsional) untuk bentuk jaringan.
-Pemasang memeriksa prasyarat dan menempatkan mesin di bawah `~/.apothem`. Ketika
-`click` atau `rich` tidak ada, pemasang memasang paketnya dengan konfirmasi Anda, atau saat
-`--yes` (`-Yes` pada PowerShell) atau `APOTHEM_AUTO_INSTALL_DEPS=1` diberikan, dan jika
-tidak, berhenti dengan perintah pip yang harus dijalankan (lihat
-[Prasyarat sekilas](/docs/install#prerequisites-at-a-glance)). Setelah selesai,
-pemasang mencetak banner langkah berikutnya; pada POSIX, ketika direktori shim
-sudah ada di `PATH`, banner tampak seperti ini:
+Ia menaruh Apothem di `~/.apothem`, membuat profil, memasang dan memverifikasi
+konfigurasi Claude Code, dan menambahkan perintah `apothem`. Pesan penutupnya
+dimulai seperti ini (versi Windows berbeda satu atau dua kata):
 
 ```text
 Installation complete.
@@ -77,205 +49,101 @@ Installation complete.
 The 'apothem' command is on your PATH.
 
 Recommended first step — the guided setup (profile -> preview -> install):
-
   apothem quickstart
 ```
 
-<Callout title="Eksekusi pertama tanpa profil">
-  Jika Anda belum memiliki profil, pemasang menyalin profil contoh
-  (`src/apothem/schemas/profile.example.yaml` di pohon sumber) ke
-  `~/.config/apothem/profile.yaml` dan terus berjalan: pemasang
-  mematerialisasikan harness pertama Anda dan memverifikasinya dalam eksekusi
-  yang sama. Contoh itu adalah sampel, bukan profil kosong. Kolom identitasnya
-  adalah placeholder, sehingga instalasi mencetak sebuah catatan, dan contoh itu
-  juga memuat tiga aturan sampel, dua server MCP sampel (`docs` di
-  `https://mcp.example.invalid/docs`, dan server `filesystem` yang dijalankan
-  dengan `npx`), penggantian per-harness di bawah `harnesses:`, serta daftar
-  yang mengecualikan `antigravity` dan `open-claw` dari `--harness all`.
-  Harness yang mengambil server MCP dari profil, seperti OpenCode atau Qwen
-  Code, mendapatkan kedua server sampel itu di konfigurasinya sendiri. Jadikan
-  profil itu milik Anda di Langkah 2, dengan menghapus apa yang tidak Anda
-  inginkan, lalu terapkan dengan `apothem update --harness <name>` seperti di
-  Langkah 5.
-</Callout>
+Anda boleh melewati saran itu: langkah-langkah di bawah melakukan hal yang sama secara manual. Jika pesannya
+malah menyuruh menambahkan folder ke `PATH` Anda, lakukan itu, atau pakai path lengkap yang
+dicetaknya sebagai ganti `apothem`. Jika pemasang berhenti, misalnya karena
+`click` atau `rich` belum ada, lihat
+[Jika gagal](/docs/install#if-it-fails).
 
-<Callout title="Perintah apothem">
-  Pemasang menulis shim `apothem` ke dalam `$HOME/.local/bin` (POSIX) atau
-  `%LOCALAPPDATA%\Microsoft\WindowsApps` (Windows) dan tidak pernah menyunting
-  `PATH` Anda. Setelah direktori itu ada di `PATH`, Anda menjalankan mesin secara
-  langsung sebagai `apothem <command>`. Jika direktori itu belum ada di `PATH`,
-  banner mencetak path lengkap shim (`~/.local/bin/apothem` secara default),
-  atau, bila tidak ada shim yang ditempatkan, perintah yang menjalankan mesin
-  dengan folder saat ini dijauhkan dari `sys.path`; gunakan apa yang dicetak
-  banner sebagai pengganti `apothem` di setiap perintah.
-</Callout>
+## 2. Jadikan profil milik Anda
 
-[Panduan instalasi](/docs/install) mencakup jalur instalasi lainnya — plugin
-Claude Code (`/plugin marketplace add ahmed-g-gad/apothem` lalu
-`/plugin install apothem@apothem`); ekstensi keluarga VS Code dan ekstensi
-native-alat lainnya; serta bentuk npx sesuai permintaan
-(`npx @ahmed-g-gad/apothem <command>`) — bersama opsi variabel lingkungan.
-
-## 2. Buat profil bersama
-
-`apothem profile init` menulis profil valid-skema terkecil ke
-`~/.config/apothem/profile.yaml`. Jika sebuah profil sudah ada di sana, seperti
-ketika pemasang pada Langkah 1 menyalin contoh, `init` berhenti dengan galat dan
-membiarkan berkas tidak berubah; berikan `--force` untuk menimpanya, atau
-pertahankan berkas itu dan sunting seperti ditunjukkan di bawah. Berikan
-`--profile PATH` saat Anda menyimpan profil khusus proyek atau khusus CI di
-tempat lain.
+Profil adalah satu berkas, `~/.config/apothem/profile.yaml`, yang memuat apa yang didapat
+setiap alat. Pemasang memberi Anda contoh sebagai awal. Buka di editor Anda:
 
 ```bash
-apothem profile init
-apothem profile show --json
+apothem profile edit
 ```
 
-Kerangka ini menggunakan data identitas placeholder palsu dan aman untuk disunting
-sebelum Anda memasang keluaran harness apa pun. `show --json` membacanya kembali
-dan melaporkan profil yang tervalidasi dengan setiap nilai default terisi, diawali
-dengan `schema_version`. Untuk kerangka yang ditulis `profile init`, perintah ini
-mencetak dokumen di bawah dalam satu baris; di sini ditampilkan secara
-diperluas. Jika Anda mempertahankan profil contoh yang disalin pemasang pada
-Langkah 1, keluarannya menampilkan nilai-nilai contoh itu, termasuk aturan
-sampel, server MCP, dan penggantian per-harness-nya.
+Ganti nama, email, situs web, dan nama GitHub placeholder di bawah `identity:`,
+dan buang yang tidak Anda inginkan:
 
-```json
-{
-  "schema_version": 1,
-  "identity": {
-    "name": "Example User",
-    "role": "senior software engineer",
-    "email": "dev@example.invalid",
-    "github": "example-user"
-  },
-  "preferences": {
-    "language": "python",
-    "style": "concise"
-  },
-  "rules": [],
-  "seriousness": "PERSONAL_USE",
-  "enforcement": {
-    "sprints": false,
-    "agent_teams": false,
-    "multitasking": false,
-    "continuous_execution": false,
-    "learning_loop": false
-  },
-  "mcp_servers": {},
-  "agent_mcp_servers": {},
-  "harnesses": {},
-  "exclude_harnesses": [],
-  "workspace": {
-    "directory_name": ".apothem",
-    "scope": "project-local"
-  }
-}
-```
+- tiga contoh `rules:`;
+- dua contoh server di bawah `mcp_servers:`, `filesystem` dan `docs`, yang akan didapat
+  alat yang mengambil servernya dari profil, seperti OpenCode atau Qwen Code;
+- contoh pengaturan untuk alat tertentu di bawah `harnesses:`;
+- `antigravity` dan `open-claw` di bawah `exclude_harnesses:`, yang
+  tidak disertakan `--harness all`;
+- `zed` di bawah `install:`, `assume_present:`, yang menganggap Zed ditemukan di
+  mesin Anda.
 
-Di sini pula suntingan yang cacat muncul — jika YAML tidak valid, `show`
-melaporkannya di sini, sebelum konfigurasi harness apa pun ditulis. Jadikan profil
-milik Anda dengan `apothem profile edit` (membukanya di editor Anda) atau setel
-satu kunci di tempat:
+Untuk mengubah satu nilai tanpa membuka berkasnya:
 
 ```bash
 apothem profile set identity.name "Your Name"
 ```
 
-## 3. Pasang adapter harness
+```text
+✓ Set identity.name = 'Your Name'
+```
 
-Materialisasikan adapter untuk harness utama Anda. Ini membaca profil Anda dan
-menulis konfigurasi native alat tersebut:
+`apothem profile show --json` mencetak setiap pengaturan dengan bawaannya terisi, atau
+menyebutkan kesalahannya bila berkas tidak valid. Untuk memulai dari profil valid
+terkecil, jalankan `apothem profile init --force`, yang menimpa berkasnya.
+[Bidang profil](/docs/reference/profile-fields) menjelaskan tiap kunci.
+
+## 3. Terapkan dan periksa
 
 ```bash
-apothem install --harness claude-code
+apothem update --harness claude-code
+apothem verify --harness claude-code
 ```
 
 ```text
-✓ Installed claude-code -> /home/you/.claude/settings.json
+✓ Updated claude-code -> /home/you/.claude/settings.json
+✓ claude-code is verified at /home/you/.claude/settings.json
 ```
 
-Adapter bercakupan proyek menulis berkas aturannya di dalam sebuah proyek,
-sehingga memerlukan `--project PATH`; tujuh di antaranya juga menulis skill dan
-aturan bersama ke folder di direktori home Anda, dan `--project` tidak mengubah
-lokasi tujuan berkas-berkas itu. Pratinjau instalasi apa pun tanpa menulis
-berkas dengan `--dry-run`:
+Catatan bisa muncul di atas baris-baris ini. `verify` keluar dengan kode bukan nol bila
+sebuah berkas hilang, kosong, atau tidak valid, sehingga skrip bisa mengandalkannya. Tambahkan
+`--profile PATH` agar juga gagal bila berkas yang terpasang tidak lagi cocok dengan
+profil itu. `apothem doctor` memeriksa setiap alat terpasang sekaligus, termasuk hook.
+
+Jalankan `apothem update` lagi setiap kali Anda mengubah profil.
+
+## 4. Tambahkan alat lain
+
+Sebagian alat dikonfigurasi per proyek dan memerlukan `--project`. Tambahkan `--dry-run` ke
+instalasi mana pun untuk melihat apa yang akan ditulisnya:
 
 ```bash
-apothem install --harness cursor --project . --dry-run
-apothem install --harness cursor --project .
+apothem install --harness grok-build --project . --dry-run
+apothem install --harness grok-build --project .
 ```
 
-Pasang seluruh set yang didukung registri sekaligus dengan `--harness all`.
-Karena pilihan itu menulis berkas bercakupan proyek maupun berkas bercakupan
-pengguna, perintah mencetak target konkret yang dikelompokkan menurut lokasi. Di
-terminal interaktif, perintah meminta konfirmasi sebelum menulis di luar root
-proyek. Eksekusi tanpa terminal, eksekusi yang diberi `--yes`, atau eksekusi
-dengan `--format json` menulis tanpa bertanya; `--dry-run` tidak menulis apa
-pun. Jalankan seluruh set dengan:
+Delapan alat per proyek juga menulis skill dan aturan bersama ke folder di
+direktori home Anda, apa pun isi `--project`;
+[referensi install](/docs/cli-reference/install#folders-in-your-home-directory)
+mencantumkannya.
+
+Untuk menyiapkan setiap alat yang didukung dan ditemukan di mesin ini:
 
 ```bash
 apothem install --harness all --project .
 ```
 
-Lihat [daftar harness lengkap](/docs/harnesses) untuk setiap nama yang didukung,
-dan [referensi install](/docs/cli-reference/install) untuk set opsi lengkap.
+Ia menyebut setiap alat yang dilewati, mencantumkan berkas yang akan ditulis, dan meminta konfirmasi sebelum
+menulis di luar proyek. Dengan `--yes` atau `--format json`, atau tanpa terminal,
+ia menulis tanpa bertanya. GLM tidak punya program yang bisa ditemukan, sehingga hanya dipasang dengan
+menyebut namanya (`--harness glm`).
 
-## 4. Verifikasi
+## 5. Pakai
 
-Materialisasi hanyalah separuh pekerjaan — `verify` memastikan berkas konfigurasi
-yang diharapkan harness sudah terpasang dan valid:
+Buka Claude Code di proyek mana pun dan mulai sesi: profil Anda kini membentuknya.
 
-```bash
-apothem verify --harness claude-code
-```
-
-```text
-✓ claude-code is verified at /home/you/.claude/settings.json
-```
-
-`verify` keluar dengan kode bukan-nol jika target terkelola hilang, berkas
-terkelola kosong, atau konfigurasi JSON atau YAML tidak dapat diurai. Tambahkan
-`--profile PATH` untuk juga gagal ketika berkas yang terpasang berbeda dari
-profil tersebut, sehingga `verify` berfungsi sebagai pemeriksaan penyimpangan;
-tanpanya, konfigurasi yang usang tetap lolos verifikasi. Kode keluar bukan-nol
-memungkinkan `verify` berfungsi sebagai gerbang dalam skrip penyiapan. Untuk
-pemeriksaan kesehatan seluruh mesin di setiap adapter terdaftar, jalankan:
-
-```bash
-apothem doctor
-```
-
-`doctor` memeriksa setiap harness yang terpasang: harness itu harus lolos
-verifikasi, dan setiap perintah hook yang didaftarkan oleh instalasinya harus
-dapat dimulai. Harness yang belum Anda pasang tercantum tetapi tidak dihitung
-sebagai kegagalan, sehingga `doctor` keluar dengan kode 0 ketika tidak ada
-pemeriksaan yang gagal, bahkan jika hanya satu harness yang terpasang.
-
-## 5. Eksekusi pertama Anda
-
-Buka harness yang baru saja Anda konfigurasikan — Claude Code, dalam contoh ini —
-dan mulai sesi di proyek mana pun. Profil yang Anda siapkan di Langkah 2 kini
-menjadi bagian dari perilaku alat itu. Itulah eksekusi pertama yang berfungsi:
-satu profil, membentuk sesi nyata.
-
-Saat Anda mengubah profil nanti, terapkan ulang tanpa memasang ulang:
-
-```bash
-apothem update --harness claude-code
-```
-
-Sebutkan adapter lain untuk menerapkan ulang profil ke alat itu (tambahkan
-`--project PATH` untuk adapter bercakupan proyek), atau berikan
-`--harness all --project .` untuk menerapkannya ulang ke setiap harness yang
-didukung.
-
-## Langkah berikutnya
-
-- [Tambahkan lebih banyak harness](/docs/install/harness-setup) — ulangi Langkah 3
-  untuk setiap alat.
-- [Tulis aturan pertama Anda](/docs/usage/writing-rules) — unit yang diwarisi
-  setiap harness.
-- [Tulis sebuah rencana](/docs/usage/authoring-plans) — arahkan seluruh misi
-  melalui pipeline rencana yang deterministik.
-- [Referensi CLI](/docs/cli-reference) — setiap perintah, flag, dan kode keluar.
+- [Tulis aturan pertama Anda](/docs/usage/writing-rules), dan setiap alat mendapatkannya.
+- [Susun sebuah rencana](/docs/usage/authoring-plans) untuk membawa tugas yang lebih besar dari ide ke
+  hasil yang sudah diperiksa.
+- [Referensi CLI](/docs/cli-reference): setiap perintah, opsi, dan kode keluar.

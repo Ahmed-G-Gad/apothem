@@ -1,0 +1,43 @@
+---
+title: "Apothem und reine Grok-Build-Konfiguration"
+description: "Was Sie für Grok Builds Regeln, Subagenten und Hooks von Hand schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
+machineTranslated: true
+sourceHash: "a98b0eb84474296c"
+---
+
+Grok Build hat eine Desktop-App und eine Terminal-App, `grok`. Beide lesen Projektregeln
+im MDC-Format (Markdown mit einem kurzen Kopfbereich) aus `.cursor/rules/`
+([desktop rules](https://docs.grok.com/build/agents-window/rules),
+[terminal rules](https://docs.grok.com/build/features/project-rules)).
+
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anweisungen | `.mdc`-Dateien, jede mit `description`, `globs` und `alwaysApply` | Eine Datei für beide Apps, `.cursor/rules/apothem-rules.mdc`, mit `alwaysApply: true`, damit die Terminal-App sie vollständig lädt |
+| Skills und Befehle | Je ein Ordner in `~/.agents/skills/` | In `~/.agents/skills/` geschrieben, eine Kopie für jedes Projekt und jedes Werkzeug, das dort liest |
+| Helfer | Dateien in `.cursor/agents/` (Desktop) und `.grok/agents/` (Terminal) | Zwölf Dateien in jedem Ordner, konvertiert |
+| Hooks | `.cursor/hooks.json`, die beide Apps lesen | Ein `sessionStart`-Eintrag in dieser Datei. Keine Schutzprüfung vor einem Werkzeugaufruf |
+
+Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
+[Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,
+wann es genügt, die Dateien selbst zu schreiben.
+
+## Was Ihnen bleibt
+
+- Ihre übrigen Regeldateien in `.cursor/rules/` und `.grok/rules/`.
+- Ihre eigenen Einträge in `.cursor/hooks.json` und Ihre MCP-Server.
+
+## Umziehen
+
+Tragen Sie jede Regel, der jedes Werkzeug folgen soll, unter `rules:` in
+[Ihrem Profil](/docs/how-to/editing-the-profile) ein und lassen Sie den Rest, wo er
+ist. Dann:
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+Führen Sie `apothem update --harness grok-build --project <path>` aus, nachdem Sie das
+Profil geändert oder Apothem aktualisiert haben.
+
+Auf der [Grok-Build-Seite](/docs/harnesses/grok-build) stehen alle Dateien, Grenzen und bekannten Probleme.

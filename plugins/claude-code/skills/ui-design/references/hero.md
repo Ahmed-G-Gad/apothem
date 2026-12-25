@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Hero
 
 Reference for the [`ui-design`](../SKILL.md) skill. Page scope only (see [surface classes](surface-classes.md)); [SKILL.md](../SKILL.md), "Reference loading", says when it loads. It covers the opening screen: its posture, its fit to the fold, its visual, its words, and its entrance. What the hero shows comes from the visitor's job in [page anatomy](page-anatomy.md); the theme decorates it ([direction and themes](direction-and-themes.md)). Rule ids and grades live in the [rule catalog](rule-catalog.md). A flag in this file that cites no id grades under the catch-all `hro-00.<section>`.
@@ -76,7 +74,7 @@ Spare height goes to a larger visual or larger type. It MUST NOT be filled with 
 
 These are flags under `hro-00.5`:
 
-- A hero sized in plain `vh`. Size it in `dvh` or `svh`; plain `vh` makes mobile layouts jump as the browser bar moves.
+- A hero sized in plain `vh`. Size it in `dvh` or `svh`; on a phone plain `vh` measures the screen with the browser bar hidden, so the bottom of the hero sits under the bar while it shows.
 - A hero whose declared `height` or `min-height` exceeds `100dvh` minus the height of a nav in the page flow (`var(--nav-height)`, or zero when the nav overlays the hero). The `full-bleed-image`, `bottom-anchored`, and `custom` postures are exempt.
 - A hero whose title, intro, action, and image are stacked on one center line. That four-item centered stack is the stock hero.
 

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Keep the docs' security and Windows claims in line with what the code does.
 
 Each check takes the text of a page, so a page that drifts back to an old
@@ -114,7 +112,13 @@ def test_updating_page_describes_the_allow_list_and_lock() -> None:
 
 
 def test_gate_by_path_pages_found() -> None:
-    assert len(_gate_by_path_pages()) >= 19
+    # The harness index holds the command once for every tool page.
+    assert set(_gate_by_path_pages()) >= {
+        "site/content/docs/conformity-gate/index.mdx",
+        "site/content/docs/harnesses/index.mdx",
+        "site/content/docs/usage/conformity-gate.mdx",
+        "site/content/docs/usage/getting-started.mdx",
+    }
 
 
 @pytest.mark.parametrize("rel", _gate_by_path_pages())

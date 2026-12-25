@@ -1,0 +1,185 @@
+# How `apothem install` tells whether each harness's tool is on this machine.
+#
+# One entry per registered harness id (lib/tool_presence.py refuses the file
+# unless the keys equal the registry's). The probe tries, in order, and stops at
+# the first hit:
+#
+#   1. gate: not-applicable -> no tool to detect: installed when named with
+#                              --harness or with the override on, skipped by
+#                              --harness all;
+#   2. executables          -> each name looked up on PATH;
+#   3. app_paths[platform]  -> an application folder that exists;
+#   4. config_homes         -> the tool's own config folder or file. When `env`
+#                              is set and not blank, its value replaces
+#                              `default`. `kind: dir` needs a folder, `kind:
+#                              file` a file. `platforms` limits an entry to
+#                              darwin, linux or win32. `tilde: literal` keeps a
+#                              leading `~` in the env value as written (Codex
+#                              reads CODEX_HOME that way). `expand_vars: true`
+#                              drops surrounding blanks and expands variable
+#                              references in the env value (Hermes reads
+#                              HERMES_HOME that way).
+#
+# Every path here comes from the harness's STANDARD-CONVENTION-PIN.md, and a
+# test holds each one to its pin. Path tokens are limited to `~`, `%APPDATA%`,
+# `%LOCALAPPDATA%` and `$XDG_CONFIG_HOME`. A folder several tools share
+# (`~/.gemini` itself, `~/.agents`) or one Apothem writes (`~/.config/apothem`)
+# is never a signal.
+#
+# `clarify` states a limit of the probe, as "Limit: ...": an install of the tool
+# that the first two signals miss on some platform, so that a hit on the config
+# folder is reported as a fallback. The pin's Tool Presence Signals section has
+# the page and date behind it. Empty it once a vendor page names the missing
+# signal and the entry uses it. A `gate: not-applicable` entry leaves it empty:
+# rule 1 above settles that case.
+#
+# `evidence` names what the pin establishes; it is not read by the probe.
+schema_version: 1
+harnesses:
+  claude-code:
+    executables: [claude]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: CLAUDE_CONFIG_DIR, default: "~/.claude", kind: dir}
+    evidence: "pin: `claude plugin` commands; $CLAUDE_CONFIG_DIR, default ~/.claude"
+    clarify: ""
+  codex:
+    executables: [codex]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: CODEX_HOME, default: "~/.codex", kind: dir, tilde: literal}
+    evidence: "pin: `codex plugin marketplace add`; $CODEX_HOME, default ~/.codex"
+    clarify: ""
+  cline:
+    executables: [cline]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: CLINE_DIR, default: "~/.cline", kind: dir}
+    evidence: "pin: `cline` CLI; ~/.cline shared by the IDE extension, CLI and SDK; CLINE_DIR replaces it"
+    clarify: ""
+  deepseek-harness:
+    executables: [dsh]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: DSH_HOME, default: "~/.dsh", kind: dir}
+    evidence: "pin: executable `dsh` (README runs it through npx, so it may not be on PATH); $DSH_HOME, default ~/.dsh"
+    clarify: ""
+  antigravity:
+    executables: [agy, antigravity-app]
+    app_paths: {darwin: [], linux: [], win32: ["%LOCALAPPDATA%\\agy\\bin"]}
+    config_homes:
+      - {default: "~/.gemini/antigravity-cli", kind: dir}
+      - {default: "~/.gemini/antigravity", kind: dir}
+    evidence: "pin: `agy` CLI, `antigravity-app` desktop command on Linux; ~/.gemini/antigravity-cli/ and ~/.gemini/antigravity/"
+    clarify: "Limit: the vendor names no install folder for the desktop app on Windows or macOS, nor for the IDE; there a desktop-only install that has never run is not detected."
+  gemini-cli:
+    executables: [gemini]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {default: "~/.gemini/settings.json", kind: file}
+    evidence: "pin: `gemini` CLI; user settings file ~/.gemini/settings.json"
+    clarify: ""
+  qwen-code:
+    executables: [qwen]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {default: "~/.qwen", kind: dir}
+    evidence: "pin: `qwen` CLI; user folder ~/.qwen"
+    clarify: ""
+  hermes:
+    executables: [hermes]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: HERMES_HOME, default: "~/.hermes", kind: dir, platforms: [darwin, linux], expand_vars: true}
+      - {env: HERMES_HOME, default: "%LOCALAPPDATA%/hermes", kind: dir, platforms: [win32], expand_vars: true}
+    evidence: "pin: `hermes` CLI; $HERMES_HOME, default ~/.hermes, on Windows %LOCALAPPDATA%\\hermes"
+    clarify: ""
+  open-claw:
+    executables: [openclaw]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: OPENCLAW_STATE_DIR, default: "~/.openclaw", kind: dir}
+    evidence: "pin: `openclaw` CLI; $OPENCLAW_STATE_DIR, default ~/.openclaw"
+    clarify: ""
+  opencode:
+    executables: [opencode]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: OPENCODE_CONFIG_DIR, default: "$XDG_CONFIG_HOME/opencode", kind: dir}
+    evidence: "pin: `opencode` CLI; OPENCODE_CONFIG_DIR, else $XDG_CONFIG_HOME/opencode, default ~/.config/opencode"
+    clarify: ""
+  muse-code:
+    executables: [muse]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {default: "$XDG_CONFIG_HOME/muse", kind: dir}
+    evidence: "pin: `muse` CLI; $XDG_CONFIG_HOME/muse, default ~/.config/muse"
+    clarify: "Limit: the vendor names no separate Windows config folder; the probe uses ~/.config/muse on every platform."
+  grok-build:
+    executables: [grok]
+    app_paths: {darwin: [], linux: [], win32: ["%LOCALAPPDATA%\\Programs\\cursor"]}
+    config_homes:
+      - {default: "~/.grok", kind: dir}
+      - {default: "~/.cursor", kind: dir}
+    evidence: "pin: `grok` CLI; ~/.grok; ~/.cursor holds the desktop app's global files"
+    clarify: "Limit: only the per-user Windows folder of the desktop app is checked; elsewhere a desktop-only install that has never run is not detected."
+  kiro:
+    executables: [kiro-cli]
+    app_paths: {darwin: [], linux: [], win32: ["%LOCALAPPDATA%\\Programs\\Kiro"]}
+    config_homes:
+      - {default: "~/.kiro", kind: dir}
+    evidence: "pin: `kiro-cli`; user folder ~/.kiro"
+    clarify: "Limit: only the per-user Windows folder of the IDE is checked; elsewhere an IDE-only install that has never run is not detected."
+  windsurf:
+    executables: [devin]
+    app_paths: {darwin: [], linux: [], win32: ["%LOCALAPPDATA%\\Programs\\Devin", "%LOCALAPPDATA%\\Programs\\Windsurf"]}
+    config_homes:
+      - {default: "~/.config/devin", kind: dir, platforms: [darwin, linux]}
+      - {default: "%APPDATA%\\devin", kind: dir, platforms: [win32]}
+      - {default: "~/.codeium/windsurf", kind: dir}
+    evidence: "pin: `devin` CLI; ~/.config/devin (%APPDATA%\\devin on Windows); ~/.codeium/windsurf"
+    clarify: "Limit: only the per-user Windows folders of Devin Desktop are checked; elsewhere a desktop-only install that has never run is not detected."
+  kimi-code:
+    executables: [kimi]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: KIMI_CODE_HOME, default: "~/.kimi-code", kind: dir}
+    evidence: "pin: npm @moonshot-ai/kimi-code installs `kimi`; $KIMI_CODE_HOME, default ~/.kimi-code"
+    clarify: ""
+  codebuddy:
+    executables: [codebuddy, cbc]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {default: "~/.codebuddy", kind: dir}
+    evidence: "pin: npm @tencent-ai/codebuddy-code installs `codebuddy` and `cbc`; user folder ~/.codebuddy"
+    clarify: ""
+  github-copilot:
+    executables: [copilot]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {env: COPILOT_HOME, default: "~/.copilot", kind: dir}
+    evidence: "pin: npm @github/copilot installs `copilot`; $COPILOT_HOME, default ~/.copilot"
+    clarify: "Limit: no vendor page names the VS Code extension folder; a Copilot install inside VS Code only, with no `copilot` CLI and no ~/.copilot, is not detected."
+  trae:
+    executables: []
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {default: "~/.trae", kind: dir}
+      - {default: "~/.trae-cn", kind: dir}
+    evidence: "pin: user folders ~/.trae and ~/.trae-cn"
+    clarify: "Limit: the vendor names no executable or application folder; detection rests on the config folders."
+  zed:
+    executables: [zed, zeditor]
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes:
+      - {default: "~/.config/zed", kind: dir, platforms: [darwin, linux]}
+      - {default: "%APPDATA%\\Zed", kind: dir, platforms: [win32]}
+    evidence: "pin: CLI `zed` (`zeditor` on some Linux packages); ~/.config/zed (%APPDATA%\\Zed on Windows)"
+    clarify: ""
+  glm:
+    gate: not-applicable
+    executables: []
+    app_paths: {darwin: [], linux: [], win32: []}
+    config_homes: []
+    evidence: "pin: the adapter writes <project>/.apothem/providers/glm.toml as a model-backend projection; ZCode is not an adapter target"
+    clarify: ""

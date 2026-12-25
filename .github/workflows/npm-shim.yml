@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 # npm shim runtime-floor gate.
 #
 # Runs the npm shim (bin/apothem.mjs), the entry point every npx, VS Code,
 # Gemini CLI, Qwen Code and Codex user goes through, on each Node major in the
 # declared range: the `engines.node` floor in package.json (18) and every later
-# LTS major (20, 22, 24). Every cell uses the `requires-python` floor in
+# LTS major (20, 22, 24, 26). Every cell uses the `requires-python` floor in
 # pyproject.toml (3.10) and checks, in order:
 #   1. a bare interpreter (no click or rich) gets the engine's structured
 #      prerequisite error naming the pip command, not a traceback;
@@ -61,10 +59,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ["18", "20", "22", "24"]
+        node: ["18", "20", "22", "24", "26"]
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
 
@@ -74,7 +72,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node ${{ matrix.node }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: ${{ matrix.node }}
 
@@ -122,6 +120,9 @@ jobs:
       - name: Dry-run install in an isolated HOME writes nothing
         env:
           APOTHEM_PYTHON: ${{ steps.python.outputs.python-path }}
+          # The runner has no Claude Code; preview its install whatever the
+          # tool-presence check finds.
+          APOTHEM_INCLUDE_ABSENT: "1"
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/shim-home"

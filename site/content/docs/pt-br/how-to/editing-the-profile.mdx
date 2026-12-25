@@ -1,112 +1,64 @@
 ---
 title: "Editar o perfil"
-description: "Altere o perfil compartilhado e rematerialize todos os harnesses instalados."
+description: "Altere o perfil compartilhado e materialize de novo todos os harnesses instalados."
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Objetivo: alterar um valor no perfil compartilhado e propagá-lo para todos os harnesses que você
-tem instalados.
+Altere o perfil compartilhado, `~/.config/apothem/profile.yaml`, e depois aplique-o aos
+harnesses que você instalou. `apothem profile init` cria o arquivo se você não tiver um.
+Se `apothem` não estiver no seu `PATH`, use `~/.local/bin/apothem` ou
+`npx @ahmed-g-gad/apothem`.
 
-## Pré-requisitos
+## Altere um valor
 
-- A CLI `apothem` no seu `PATH` (ou o caminho completo do shim,
-  `~/.local/bin/apothem` por padrão, ou o comando que o instalador imprimiu, ou
-  `npx @ahmed-g-gad/apothem`).
-- Um perfil em `~/.config/apothem/profile.yaml`. Crie um com
-  `apothem profile init` se ele estiver ausente.
+Abra o arquivo no seu editor ou defina uma chave:
 
-## A forma do perfil
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-O perfil é um único documento YAML. Suas chaves de nível superior:
+`profile set` armazena o valor como texto, exceto `true` e `false`, listas e mapas
+escritos como `[..]` e `{..}`, e números e `null` onde a chave os aceita. Ele confere o
+resultado antes e não altera o arquivo quando a mudança é inválida.
 
-- `identity` (obrigatório) — `name`, mais os opcionais `role`, `email`, `website`,
-  `github`.
-- `preferences` — `language`, `style` (`concise` / `verbose` / `balanced`),
-  `formatter`, `test_framework`.
-- `rules` — uma lista de strings de regras adicionais compartilhadas com harnesses capazes.
-- `seriousness` — um de `EXPLORING`, `PERSONAL_USE`, `SHARED`,
-  `PUBLIC_LAUNCH`.
-- `enforcement` — alternadores opcionais (`sprints`, `agent_teams`, `multitasking`,
-  `continuous_execution`, `learning_loop`), cada flag desligada por padrão.
-- `harnesses` — sobrescritas por harness indexadas pelo id do harness.
-- `exclude_harnesses` — ids de harnesses ignorados por comandos em lote (`--harness all`).
-- `mcp_servers` — definições de servidores MCP indexadas pelo nome do servidor.
-- `agent_mcp_servers` — por nome de auxiliar, os servidores MCP que esse auxiliar pode chamar
-  (veja [Dar a um auxiliar acesso a servidores MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-  Vazio por padrão, então nenhum auxiliar alcança uma ferramenta MCP.
-- `workspace` — onde o Apothem mantém seu diretório de trabalho compartilhado
-  (`directory_name`, `scope`).
-- `schema_version` — versão opcional do esquema do perfil; um perfil sem ela é
-  lido como versão 1.
-
-Todos os campos estão listados em [Campos do perfil](/docs/reference/profile-fields).
-
-## Passos
-
-1. Inspecione o perfil atual:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. Edite-o. Abra-o no editor do seu sistema:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   Ou defina uma única chave pontilhada a partir da linha de comando. O valor é armazenado
-   literalmente (com exceção de `true`/`false` e entradas explícitas `[..]`/`{..}`, que são interpretadas) e o
-   perfil é validado contra o esquema antes da gravação — uma definição inválida é
-   recusada e o perfil em disco permanece inalterado:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. Rematerialize os harness para que a alteração chegue à configuração nativa deles.
-   Para um harness de escopo de usuário:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   Para um harness de escopo de projeto, informe a raiz do projeto; use `all` para atualizar
-   todos os harness instalados:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## Verificar
+## Aplique
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` reflete a sua edição.
+`profile show` imprime o perfil com a sua alteração, ou o erro que houver nele. Verifique
+um harness com `apothem verify --harness <name>`, ou todos os que você instalou com
+`apothem doctor` (adicione `--project PATH` para incluir os harnesses de projeto).
+`apothem verify --harness all` falha para cada harness que não está instalado, a menos que
+`exclude_harnesses` o liste, e precisa de `--project`.
 
-`apothem verify --harness all` verifica todos os harnesses registrados, exceto
-os listados em `exclude_harnesses` do perfil; por isso ele sai com código
-diferente de zero, a menos que todos os demais estejam instalados. Harnesses de
-escopo de projeto também exigem `--project PATH`; sem ele, o lote para com um
-erro `project.required`. Para verificar apenas o harness que você atualizou,
-execute o mesmo comando com o nome desse harness:
+## O que você pode definir
 
-```bash
-apothem verify --harness <name>
-```
+Só `identity` é obrigatória.
 
-Para uma visão do sistema inteiro que tolera harnesses que você não instalou, execute `apothem doctor`.
+| Chave | O que contém |
+| --- | --- |
+| `identity` | `name` e, opcionalmente, `role`, `email`, `website` e `github`; o que você omite não é gravado |
+| `preferences` | `language` (nenhum, a menos que você defina um), `style` (`concise`, `verbose` ou `balanced`), `formatter`, `test_framework` |
+| `rules` | Suas próprias regras, uma string cada, para todo harness que possa recebê-las |
+| `seriousness` | `EXPLORING`, `PERSONAL_USE` (padrão), `SHARED` ou `PUBLIC_LAUNCH` (veja [Níveis de rigor](/docs/concepts/seriousness-tiers)) |
+| `enforcement` | Comportamentos desativados até você ativá-los: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
+| `orchestration` | Como o trabalho é delegado e qual modelo o executa, com limites de contexto e de uso. `orchestrator` e `blender` vêm ativados por padrão. |
+| `mcp_servers` | Servidores MCP, por nome |
+| `agent_mcp_servers` | Quais servidores MCP cada auxiliar pode chamar; nenhum por padrão (veja [Dê acesso a um auxiliar](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)) |
+| `harnesses` | Substituições para um harness, pelo nome do harness |
+| `exclude_harnesses` | Harnesses que `--harness all` ignora |
+| `install` | O que fazer quando uma ferramenta não é encontrada: `include_absent: true` instala mesmo assim, e `assume_present` lista harnesses a tratar como encontrados (veja [Detecção de ferramentas](/docs/cli-reference/install#tool-detection)) |
+| `workspace` | Para onde vão as pastas de memória, contexto e aprendizado: `directory_name`, `scope` |
+| `schema_version` | Versão do formato do perfil; sem ela, `1` |
 
-## Relacionado
-
-- [Adicionar um harness](/docs/how-to/adding-a-harness) para colocar um novo harness sob
-  o controle do perfil antes de rematerializar.
-- [Atualização](/docs/install/updating) cobre a atualização do mecanismo junto com a
-  etapa de rematerialização.
+Limites e contagens de tarefas específicas têm blocos próprios, como `review`, `eval` e
+`research`. [Campos do perfil](/docs/reference/profile-fields) lista cada chave com os
+valores e o padrão dela.

@@ -1,0 +1,47 @@
+---
+title: "ADR 0002: Licensing is declared once"
+description: "The license and copyright are declared once, in the root LICENSE, LICENSES/ and REUSE.toml; no file carries its own license line."
+---
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+
+## Context
+
+License scanners (`reuse lint`, scancode-toolkit, SBOM tools) need to know the
+license and copyright of every file. A marker inside each file has to be added
+to every new file, kept in the right place for each file type, and checked by
+more tooling than the license itself needs. The REUSE specification lets a
+single `REUSE.toml` file declare the same facts for the whole tree.
+
+## Decision
+
+The license is declared once, in three places:
+
+- the root [`LICENSE`](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE),
+  which holds the full MIT text and the copyright statement;
+- [`LICENSES/`](https://github.com/ahmed-g-gad/apothem/tree/main/LICENSES), which
+  holds the license texts the REUSE specification expects;
+- [`REUSE.toml`](https://github.com/ahmed-g-gad/apothem/blob/main/REUSE.toml),
+  whose first annotation applies the copyright and the MIT license to every file.
+
+Files carry no license line of their own. Vendored third-party code keeps its
+upstream license and copyright, declared by its own annotations in `REUSE.toml`.
+
+## Consequences
+
+- A new file needs no license text, and no tool has to add or check one.
+- Copyright and license details change in one place.
+- Every file is covered by the catch-all annotation, so a file added anywhere in
+  the tree is licensed without further steps.
+- A file with a different origin needs an annotation in `REUSE.toml` that names
+  its license.
+
+## Where it is checked
+
+- The REUSE workflow runs `reuse lint` on every pull request and push to main.
+- The licensing claim in `AGENTS.md`, `CLAUDE.md` and
+  `.github/copilot-instructions.md` is checked for agreement across the three
+  files.
+- The [licensing](/docs/reference/licensing) page describes the three places and
+  how to check coverage.

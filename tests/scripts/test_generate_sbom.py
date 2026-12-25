@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the generate-sbom.{sh,ps1} release wrappers.
 
 Both wrappers delegate to scripts/release/generate_sbom.py, the generator the

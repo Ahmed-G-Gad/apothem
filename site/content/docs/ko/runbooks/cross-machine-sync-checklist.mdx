@@ -1,182 +1,144 @@
 ---
-title: "머신 간 동기화 검증 체크리스트"
-description: "Claude Code 어댑터가 완전한 이식성 검사와 함께 새 호스트에서 올바르게 설치, 검증, 제거되는지 확인하는 검증 절차입니다."
+title: "컴퓨터 간 동기화 검증 체크리스트"
+description: "Claude Code 어댑터가 새 호스트에서 올바르게 설치되고, 검증되고, 제거되는지 이식성 검사까지 포함해 확인하는 검증 절차입니다."
 machineTranslated: true
-sourceHash: "b241d44d7e0005f9"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **범위.** 이 체크리스트는 새 두 번째 호스트에서 **Claude Code 어댑터**의 설치 / 제거 이식성 레이어를 검증합니다. 다른 하니스는 [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) 아래에 문서화된 자체 호스트별 검증 레시피를 가집니다.
-
-> **두 경로, 두 역할.** 이 체크리스트를 읽는 동안 둘을 구분해 두십시오. `$HOME/.apothem`은 **엔진 홈**입니다. 소스 트리를 클론하고 설치 프로그램이 읽어 들이는 위치이며, `APOTHEM_HOME`으로 재정의할 수 있습니다. `~/.claude/`는 **Claude Code 구성 루트**입니다. 어댑터의 출력 표면이며, 머티리얼라이즈된 `settings.json`과 지원 하위 트리가 놓이는 곳입니다. 엔진은 결코 `~/.claude/`에 설치되지 않습니다. 다른 하니스를 검증할 때는 어댑터 고유의 출력 경로로 대체하십시오.
-
-> **새 두 번째 호스트에서 설치 / 제거 이식성 레이어에 대한 운영자 주도 검증.** 게시 계층(`vX.Y.Z`)은 단일 Windows 호스트에서 작성되었습니다. 이식성 주장(`CLAUDE.md` `portability: universal`)은 다중 호스트 불변식이 의미를 갖기 전에 두 번째 호스트에서 엔드 투 엔드로 실행되어야 합니다. 이 체크리스트가 표준 두 번째 호스트 검증 레시피(Claude Code 어댑터)입니다.
-
+sourceHash: "785544f6b6b279c8"
 ---
 
-## 1. 두 번째 호스트의 사전 조건
+두 번째 새 컴퓨터에서 실행해, 그곳에서 Apothem이 설치되고 검사를 통과하고 제거되는지 확인하세요. Claude Code 어댑터를 다룹니다. 다른 도구에서 확인할 내용은 [하니스 페이지](/docs/harnesses)에 나옵니다.
 
-검증을 시작하기 전에 두 번째 호스트에서 다음을 실행하십시오:
+두 폴더는 헷갈리기 쉽습니다.
 
-| 항목 | 명령 | 예상 |
-|------|---------|----------|
-| Git 설치됨 | `git --version` | Git 2.40+ |
-| Python 3.10+ 사용 가능 | `python3 --version`(POSIX) 또는 `py -3 --version`(Windows) | 3.10 / 3.11 / 3.12 / 3.13 |
-| GitHub 인증(선택, 인증된 클론 / API 검사용) | `gh auth status` | 인증된 워크플로를 사용할 때 리포지토리의 승인된 계정으로 로그인됨 |
-| 셸 사용 가능 | `bash --version`(POSIX) 또는 `pwsh --version`(Windows) | Bash 4+ 또는 PowerShell 7+ |
-| 기존 엔진 홈 없음 | `ls "$HOME/.apothem" 2>&1` | "No such file or directory" — 존재하면 진행 전에 백업 |
+- `$HOME/.apothem`은 소스 트리를 담는 Apothem 설치 폴더입니다. `APOTHEM_HOME`으로 옮길 수 있습니다.
+- `~/.claude/`는 Claude Code가 구성을 읽고 어댑터가 쓰는 곳입니다. 여기에 클론해서는 안 됩니다.
 
-## 2. 클론 및 설치 검증
+## 1. 시작하기 전에
 
-두 번째 호스트에서 다음을 실행하십시오:
+| 필요한 것 | 확인 | 예상 결과 |
+|---|---|---|
+| Git | `git --version` | 버전을 출력합니다 |
+| Python | `python3 --version`, Windows에서는 `py -3 --version` | 3.10~3.15 |
+| 셸 | `bash --version` 또는 `$PSVersionTable.PSVersion` | 아무 `sh`, PowerShell 5.1 이상 |
+| Claude Code | `claude --version` | 설치됨. 도구 검사를 건너뛰려면 `APOTHEM_INCLUDE_ABSENT=1` 설정 |
+| `gpg`와 [메인테이너의 키](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | 3절에만 필요 |
+| 이전 설치 없음 | `ls "$HOME/.apothem"` | "No such file or directory". 있다면 먼저 백업하세요. |
+
+## 2. 클론에서 설치
+
+클론 안의 설치 프로그램을 경로로 실행하면 그 클론을 설치합니다. 릴리스를 찾거나 서명을 확인하지 않습니다.
 
 ```bash
-# Clone the published repo to the engine home. This is NOT ~/.claude — that
-# is the Claude Code configuration root the adapter writes into, and cloning
-# a source tree on top of it would bury the harness's own config.
 git clone https://github.com/ahmed-g-gad/apothem.git "$HOME/.apothem"
 cd "$HOME/.apothem"
 
-# (POSIX path) Run scripts/installer/install.sh dry-run first
-bash scripts/installer/install.sh --dry-run                                    # exit 0; prints Dry-run complete — no changes were made.
+# Linux and macOS
+bash scripts/installer/install.sh --dry-run     # exit 0, ends with: Dry-run complete — no changes were made.
+bash scripts/installer/install.sh               # exit 0
 
-# (POSIX path) Run scripts/installer/install.sh for real
-bash scripts/installer/install.sh                                               # exit 0; idempotent
-
-# (Windows path) PowerShell parallel
-pwsh -File scripts/installer/install.ps1 -DryRun                                # exit 0; prints Dry-run complete - no changes were made.
-pwsh -File scripts/installer/install.ps1                                        # exit 0
+# Windows
+pwsh -File scripts/installer/install.ps1 -DryRun
+pwsh -File scripts/installer/install.ps1
 ```
 
-각 명령의 종료 코드와 stdout 배너를 캡처하십시오. `<second-host>/.audit/cross-machine-clone-install.md`에 기록하십시오.
-
-## 3. 4요소 규율 (`src/apothem/rules/production-ready-prs.md` 기준)
-
-두 번째 호스트에서 네 가지 불변식을 각각 검증하십시오:
-
-### 3.1 기존 대상 안전성
+**연속으로 다섯 번 다시 실행하세요.**
 
 ```bash
-# Re-run installer at the same destination.
-bash scripts/installer/install.sh                                               # POSIX
-pwsh -File scripts/installer/install.ps1                                        # Windows
+for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done        # Linux and macOS
+1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }    # Windows
 ```
 
-**예상:** 설치 프로그램이 기존 엔진 홈을 감지하고, 다시 설치하거나 중복하는 대신 그 안에서 릴리스 태그를 체크아웃합니다. 종료 코드 0.
+모든 실행이 0으로 종료하고, 첫 번째 이후에는 아무것도 바꾸지 않으며, 중복 파일을 남기지 않습니다. 설치 프로그램은 셸 프로필을 수정하지 않습니다.
 
-### 3.2 사전 조건 검사됨
+## 3. 릴리스 설치
+
+클론 밖에 있는 설치 프로그램 사본은 최신 릴리스를 가져와 서명을 확인합니다. 이것으로 `~/.apothem`의 소스 트리를 건드리지 않고 릴리스 경로를 테스트하세요.
 
 ```bash
-# Run from a copy outside any checkout, with git not on PATH.
-d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/" && PATH=<directory holding python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"                            # POSIX (no git)
+d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/"
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the source tree is in $d/apothem
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the same folder, updated in place
 ```
 
-**예상:** 설치 프로그램이 실행을 거부하고 명시적인 "git not found" 진단을 출력합니다. 종료 코드는 0이 아닙니다.
+```powershell
+$d = Join-Path $env:TEMP "apothem-check"; New-Item -ItemType Directory $d
+Copy-Item scripts/installer/install.ps1 $d
+$env:APOTHEM_HOME = "$d\apothem"; pwsh -File "$d\install.ps1"
+Remove-Item Env:APOTHEM_HOME
+```
 
-### 3.3 멱등한 재실행
+이제 `apothem` 명령은 이 사본을 실행합니다. 클론을 다시 가리키게 하려면 2절의 설치 프로그램을 한 번 더 실행하세요. 백업과 설치 기록은 `APOTHEM_HOME`이 무엇이든 `~/.apothem`에 저장됩니다. 나머지는 [설치 프로그램 환경 변수](/docs/how-to/installer-environment-variables)에 나옵니다.
+
+**git이 없으면 설치 프로그램은 거부해야 합니다.**
 
 ```bash
-# Run installer N times back-to-back.
-for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done                  # POSIX
-1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }              # Windows
+PATH=<folder with python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"
 ```
 
-**예상:** 모든 호출이 종료 코드 0으로 끝납니다. 첫 번째 호출 이후 부작용이 없고, 중복 파일이 없으며, 셸 프로필 RC 중복도 없습니다.
+예상 결과: `git not found in PATH`와 0이 아닌 종료 코드.
 
-### 3.4 환경 변수로 구성 가능
+## 4. 검사 실행
 
-```bash
-# Install to a non-default engine home. APOTHEM_HOME is the destination
-# override the installers actually read; see the installer-environment-variables
-# reference for the full set.
-APOTHEM_HOME=/tmp/alt-apothem bash scripts/installer/install.sh                 # POSIX
-$env:APOTHEM_HOME='C:\tmp\alt-apothem'; pwsh -File scripts/installer/install.ps1   # Windows
-```
-
-**예상:** 설치 프로그램이 환경 변수를 존중합니다. 기본 `$HOME/.apothem`은 생성되지 않으며, 대체 대상에는 예상 레이아웃이 들어 있습니다.
-
-## 4. 검증기 스위트 검증 (설치 후)
+개발 도구가 필요합니다. 가상 환경에서 `pip install -e ".[dev]"`를 실행하세요.
 
 ```bash
 cd "$HOME/.apothem"
-make validate                                                 # conformity gate --all --strict; exit 0
-make headers-doctor                                           # file-header-grep → passed:true
-make ai-surfaces-doctor                                       # multi-surface-coherence → passed:true
-make plans-doctor                                             # no-global-plans + plans-discipline-language
-make lint                                                     # ruff check + ruff format --check + mypy
-make test                                                     # exit 0, no failures
+make validate               # the conformity gate, strict
+make ai-surfaces-doctor     # instruction files agree with each other
+make plans-doctor           # plans location and wording
+make lint                   # ruff check, ruff format --check, mypy
+make test                   # the whole test suite
 ```
 
-**예상:** 모든 게이트가 녹색이어야 합니다. 종료 코드와 요약 줄을 캡처하십시오.
+모든 명령이 0으로 종료합니다.
 
-## 5. 제거 검증
+## 5. 제거
 
-이 명령들은 섹션 4에서 이동한 폴더인 `$HOME/.apothem`에서 실행하세요. 제거는
-`apothem` shim을 삭제하므로, `verify` 줄은 남겨 둔 소스에서 `python3 -m`으로 엔진을
-시작합니다. 이 방식은 현재 폴더의 모듈을 먼저 읽으므로, 그 폴더나 신뢰하는 다른
-폴더에서만 실행하세요.
+`$HOME/.apothem`에서 다음을 실행하세요. 제거하면 `apothem` 명령이 사라지므로, `verify`는 남아 있는 소스에서 `python3 -m`으로 시작합니다. 이 방식은 현재 폴더의 모듈을 먼저 읽으므로, 이 폴더나 신뢰하는 다른 폴더에서만 실행하세요.
 
 ```bash
-# POSIX path — interactive uninstall
-bash scripts/installer/uninstall.sh                           # answers: "y" to confirm
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/uninstall.sh             # answer y
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 
-# Re-install from the kept checkout, then uninstall non-interactively
-bash scripts/installer/install.sh
-bash scripts/installer/uninstall.sh --yes
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/install.sh               # install again from the kept clone
+bash scripts/installer/uninstall.sh --yes       # no question this time
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 ```
 
-**예상:** 대화형 흐름은 프롬프트를 표시합니다. `--yes`는 일괄 실행에서 프롬프트를 건너뜁니다. 두 흐름 모두 실행 후 Claude Code 구성 루트에 Apothem이 머티리얼라이즈한 파일이 남지 않으며, `apothem` 심(shim)이 제거됩니다(`~/.local/bin/apothem`; `%LOCALAPPDATA%\Microsoft\WindowsApps`의 `apothem.cmd` 심은 `uninstall.ps1`로만 제거됩니다).
+각 제거 후:
 
-## 6. 안전 가드 검증
+- `verify`가 1로 종료하고 하니스가 `NOT verified`라고 알립니다.
+- `~/.claude/`에 Apothem이 쓴 파일이 하나도 없습니다.
+- 명령이 사라집니다. `~/.local/bin/apothem`, Windows에서는 `%LOCALAPPDATA%\Microsoft\WindowsApps`의 `apothem.cmd`이며, 이 파일은 `uninstall.ps1`만 제거합니다.
 
-제거 프로그램의 가드는 센티널 파일 검사가 아니라 소스 트리 형태 검사입니다. 대상에 `src/apothem/`이 있고 `pyproject.toml` 또는 `.claude-plugin/` 중 하나가 함께 있을 때만 진행합니다. 이 점검들은 스크립트가 읽는 변수인 `APOTHEM_HOME`으로 실행하십시오. 스크립트가 무시하는 변수로 작성한 점검은 가드를 검증하지 못하며, 실제 설치에 대해 제거 프로그램을 실행하게 됩니다.
+## 6. 제거 프로그램이 잘못된 폴더를 거부하는지 확인
+
+제거 프로그램은 `src/apothem/`과, `pyproject.toml` 또는 `.claude-plugin/`이 있는 폴더에서만 실행됩니다.
+
+**변수는 아래 그대로 설정하세요.** `APOTHEM_HOME`이 비어 있거나 철자가 틀리면, 스크립트는 `~/.apothem`을 사용해 실제 설치를 제거합니다.
 
 ```bash
-# Run uninstall against a directory that is not an apothem source tree.
-mkdir -p /tmp/not-an-apothem-install
-APOTHEM_HOME=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
+e="$(mktemp -d)"
+APOTHEM_HOME="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_SOURCE="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME="$HOME" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes
 ```
 
-**예상:** 제거 프로그램이 거부하고 `No apothem source found at /tmp/not-an-apothem-install — nothing to uninstall` 메시지를 출력합니다. 종료 코드는 0이 아닙니다. 해당 경로는 건드려지지 않았습니다.
+각각 1로 종료하고 아무것도 제거하지 않습니다.
 
-```bash
-# Run uninstall against $HOME and /.
-APOTHEM_HOME=$HOME bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-```
+| 시험 | 메시지 |
+|---|---|
+| `APOTHEM_HOME`이 빈 폴더를 가리킴 | `No Apothem source found at <folder> — nothing to uninstall` |
+| `APOTHEM_SOURCE`가 빈 폴더를 가리킴 | `APOTHEM_SOURCE is not an Apothem source tree: <folder>` |
+| `APOTHEM_HOME`이 여러분의 홈 디렉터리나 `/`를 가리킴 | 첫 번째 메시지, 또는 그 폴더 옆에 쓸 수 없으면 `Could not create the lock` |
 
-**예상:** `APOTHEM_HOME=$HOME`과 `APOTHEM_HOME=/`는 각각 `No apothem source found at …` 진단으로 거부되며, 어느 쪽도 파일 시스템을 건드리지 않습니다. 빈 `APOTHEM_HOME`은 의도적으로 제외합니다. 그 경우 `~/.apothem`으로 대체되는데, 그곳에 실제 설치가 있을 수 있기 때문입니다.
+## 7. 결과 기록
 
-```bash
-# An explicit APOTHEM_SOURCE that is not a source tree is rejected separately.
-APOTHEM_SOURCE=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
-```
+- [ ] 1절: 모두 준비됨
+- [ ] 2절: 클론이 설치되고, 다시 실행해도 아무것도 바뀌지 않음
+- [ ] 3절: 릴리스가 `APOTHEM_HOME`에 설치되고, git이 없는 컴퓨터에서는 거부됨
+- [ ] 4절: 모든 검사가 0으로 종료
+- [ ] 5절: 두 가지 제거 모두 아무것도 남기지 않음
+- [ ] 6절: 잘못된 폴더가 모두 거부됨
 
-**예상:** `APOTHEM_SOURCE is not an apothem source tree: /tmp/not-an-apothem-install` 메시지로 거부되며, 종료 코드는 0이 아닙니다.
-
-## 7. 보고
-
-두 번째 호스트 실행 후 결과를 다음 위치에 캡처하십시오:
-
-- `<second-host>/.audit/cross-machine-clone-install.md`(클론 + 설치 명령 결과)
-- `<second-host>/.audit/cross-machine-validators.md`(4절 검증기 결과)
-- `<second-host>/.audit/cross-machine-uninstall.md`(5~6절 제거 및 안전 결과)
-
-발견 사항을 유지 관리자에게 전달하십시오:
-
-- ✅ 4요소 규율 불변식이 모두 성립하고, 모든 검증기 게이트가 녹색이며, 모든 제거 안전 가드가 안전하지 않은 대상을 거부 → 게시 계층의 `portability: universal` 주장이 엔드 투 엔드로 검증됨
-- ❌ 실패가 있으면 → 실패한 절과 캡처된 출력을 담아 `https://github.com/ahmed-g-gad/apothem/issues/new`에 이슈를 등록하십시오. 유지 관리자가 분류합니다
-
-## 8. 수용 기준
-
-- [ ] §1 사전 조건 충족
-- [ ] §2 POSIX 및 Windows 셸 모두에서 클론 및 설치 성공
-- [ ] §3 4요소 규율 성립(기존 대상 안전성; 사전 조건 검사됨; 멱등; 환경 변수로 구성 가능)
-- [ ] §4 모든 검증기 게이트 녹색
-- [ ] §5 대화형 제거 성공; `--yes`가 프롬프트 없이 성공
-- [ ] §6 모든 안전 가드 거부 발동
-- [ ] §7 결과가 문서화된 감사 경로에 캡처됨
-
-새 두 번째 호스트에서 위의 모든 체크박스가 체크되면, 머신 간 동기화 검증이 완료되고 `portability: universal` 주장이 엔드 투 엔드로 검증된 것입니다.
+Windows에서 한 번, Linux나 macOS에서 한 번 하세요. 각 명령의 종료 코드와 마지막 줄을 보관하세요. 클론의 `.audit/` 폴더는 git이 무시합니다. 단계가 실패하면 해당 절과 출력을 담아 [이슈를 여세요](https://github.com/ahmed-g-gad/apothem/issues/new).

@@ -1,27 +1,17 @@
 ---
-title: "Flux de travail principaux"
-description: "Les quatre flux de travail principaux d'Apothem — profil, règles, plans et portail de conformité."
+title: "Flux de travail essentiels"
+description: "Les quatre flux de travail essentiels d'Apothem : le profil, les règles, les plans et le contrôle de conformité."
 machineTranslated: true
-sourceHash: "2c2b69afe24907e5"
+sourceHash: "4ecc3d79e2b32fd3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem fournit quatre capacités principales : un profil de gouvernance partagé,
-un corpus de règles, un pipeline de planification structuré et un portail de
-conformité en temps réel.
-
-<Callout title="Nouveau ici ?">
-  Pour une visite guidée de zéro à la première exécution, commencez par le
-  [tutoriel de prise en main](/docs/tutorials/getting-started). Cette page est
-  une référence rapide aux quatre flux de travail principaux une fois votre
-  installation terminée.
-</Callout>
+Les quatre choses que vous faites avec Apothem une fois qu'il est configuré. Si vous débutez, commencez par le
+[tutoriel des premiers pas](/docs/tutorials/getting-started).
 
 ## Le profil partagé
 
-Votre profil Apothem se trouve dans `~/.config/apothem/profile.yaml`, sauf si
-vous passez `--profile PATH`. C'est l'unique source de vérité dont chaque
-adaptateur d'environnement dérive sa configuration native :
+Votre profil est `~/.config/apothem/profile.yaml`, sauf si vous passez `--profile PATH`. Chaque
+configuration de harnais est faite à partir de lui.
 
 ```yaml
 identity:
@@ -32,10 +22,9 @@ rules:
   - "Validate external input before writing files."
 ```
 
-Créez le profil s'il n'existe pas encore, puis inspectez-le. Les installateurs en
-une seule étape et `apothem install` écrivent déjà un profil de départ à la
-première exécution, et `profile init` s'arrête avec une erreur et laisse un
-fichier existant inchangé, sauf si vous passez `--force`.
+Le programme d'installation et `apothem install` écrivent un profil de départ à la première exécution. Sinon,
+créez-le. `profile init` garde un fichier déjà présent et s'arrête avec une erreur, sauf si
+vous passez `--force`.
 
 ```bash
 apothem profile init
@@ -44,10 +33,7 @@ apothem profile show --json
 
 ## Première règle
 
-Ajoutez des règles partagées au YAML du profil, puis re-matérialisez
-l'environnement sélectionné. Lorsque ces règles incluent des données d'exemple,
-utilisez des valeurs fictives afin qu'aucune identité ni aucun identifiant réel
-ne se retrouve dans un profil partagé ou une exécution de CI.
+Ajoutez une règle, puis réécrivez les fichiers du harnais :
 
 ```bash
 apothem profile set rules '["Always include a brief summary at the end of every response."]'
@@ -55,41 +41,34 @@ apothem update --harness claude-code
 apothem verify --harness claude-code
 ```
 
+Cela remplace toute la liste ; pour y ajouter un élément, utilisez `apothem profile edit`. Utilisez des
+données inventées dans les exemples, pour qu'aucun vrai nom ni mot de passe ne finisse dans les fichiers d'un outil.
+
 ## Premier plan
 
-Le pipeline `/plan` s'exécute à l'intérieur de votre environnement sous forme de
-commandes slash, et non via le binaire `apothem`. Une fois un environnement
-installé, lancez un plan depuis le chat de l'outil :
+Les commandes `/plan` s'exécutent dans la conversation de votre harnais, pas dans le terminal :
 
 ```text
 /plan-spec
 ```
 
-`/plan-spec` affine votre prose en une spécification, et `/plan-generate`
-matérialise une suite de planification sous
-`<project-root>/.apothem/plans/{suite}/`. Consultez la
-[référence des commandes du pipeline](/docs/pipeline) pour le flux complet.
+La commande transforme vos notes en spécification. `/plan-generate` écrit ensuite un plan sous
+`<project-root>/.apothem/plans/{suite}/`. La
+[référence du pipeline](/docs/pipeline) contient toutes les étapes.
 
-## Portail de conformité
+## Contrôle de conformité
 
-Depuis un checkout d'Apothem, exécutez-le depuis la racine du checkout
-(`python -m` lit d'abord les modules du dossier courant ; utilisez donc un
-dossier de confiance) :
+Le contrôle vérifie un projet par rapport aux conventions d'Apothem. Après une installation par script,
+exécutez-le depuis le projet que vous voulez vérifier :
 
-```bash
-PYTHONPATH=src python -m apothem.conformity.gate --all .
-```
-
-Après une installation par script, exécutez le portail par le chemin de son
-script avec `-E -s`, depuis le projet que vous voulez vérifier. Sous Windows,
-utilisez `python` à la place de `python3`, et `$HOME\.apothem\...` dans
-PowerShell ou `%USERPROFILE%\.apothem\...` dans cmd à la place de
-`~/.apothem/...`, car Windows PowerShell et cmd ne développent pas `~` ;
-[Portail de conformité](/docs/conformity-gate) explique les options :
-
-```bash
+```bash title="macOS, Linux"
 python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 ```
 
-Exécute toutes les vérifications mécaniques de conformité et rapporte
-réussite/échec par barre.
+```powershell title="Windows PowerShell"
+python -E -s "$HOME\.apothem\src\apothem\conformity\gate.py" --all .
+```
+
+Dans `cmd`, le chemin commence par `%USERPROFILE%\.apothem\`. Le contrôle affiche ce qu'a trouvé chaque
+vérification. [Exécuter le contrôle de conformité](/docs/usage/conformity-gate) couvre une copie du dépôt, les
+vérifications isolées et les codes de sortie.

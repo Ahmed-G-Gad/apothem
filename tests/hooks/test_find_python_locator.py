@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the find-python POSIX locator's empty-PATH-segment hardening.
 
 ``src/apothem/hooks/lib/find-python.sh`` lists every executable matching a

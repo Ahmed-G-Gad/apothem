@@ -1,36 +1,39 @@
 ---
 title: "Tingkat keseriusan"
-description: "Empat tingkat keseriusan — cara Apothem menskalakan tata kelola sesuai tingkat keterlibatan."
+description: "Empat tingkat keseriusan — cara Apothem menyesuaikan tata kelola dengan tingkat keterlibatan."
 machineTranslated: true
-sourceHash: "0389cd4831c89c08"
+sourceHash: "b917528b5d7d70b5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem menskalakan beban tata kelola sesuai tingkat keterlibatan. Eksplorasi cepat
-tidak memerlukan commit bertanda tangan; peluncuran produksi memerlukannya.
+Eksperimen sekali pakai memerlukan proses yang lebih sedikit daripada rilis publik. Tingkat yang Anda pilih memberi tahu
+aturan dan perintah Apothem seberapa banyak yang diterapkan. Bawaannya `PERSONAL_USE`.
+
+```bash
+apothem profile set seriousness SHARED
+apothem update --harness <name>
+```
+
+Untuk memilih tingkat bagi satu rencana saja, pakai `/plan-generate --seriousness SHARED`.
 
 ## Empat tingkat
 
-| Tingkat | Kapan dipakai | Batas bawah tata kelola |
-|------|-------------|-----------------|
-| **EXPLORING** | Prototipe, eksperimen sekali-pakai | Lint + tes + mandat inti (evaluasi kritis, penalaran solusi-terbaik, kejujuran langsung) |
-| **PERSONAL_USE** | Alat pribadi, skrip lokal | + Pemeriksaan tipe + commit per-fase + PROGRESS.md |
-| **SHARED** | Proyek tim, sumber-terbuka | + pemeriksaan yang gagal memblokir eksekusi + commit per-tugas + dokumentasi penuh + peninjauan paralel |
-| **PUBLIC_LAUNCH** | Layanan produksi, paket yang dipublikasikan | + Pemindaian keamanan + commit bertanda tangan + semver + peninjauan-ulang wajib |
+| Tingkat | Dipakai untuk | Commit | Laporan tiap fase | Tinjauan rencana |
+|------|-------------|---------|------|------|
+| `EXPLORING` | Prototipe, eksperimen | Opsional | Satu baris | Tidak diperiksa |
+| `PERSONAL_USE` | Alat dan skrip Anda sendiri | Setelah tiap fase | Singkat | Opsional |
+| `SHARED` | Proyek tim dan open source | Setelah tiap tugas | Standar | Bertanya kepada Anda sebelum membangun rencana yang belum ditinjau siapa pun; tinjauan yang gagal menghentikan pembangunan kecuali Anda mengesampingkannya dengan alasan |
+| `PUBLIC_LAUNCH` | Layanan produksi, paket yang diterbitkan | Setelah tiap tugas, ditandatangani GPG (`git commit -S`) | Standar, dengan pelajaran yang dipetik | Berhenti sampai rencana mendapat tinjauan penuh; tinjauan yang gagal tidak bisa dikesampingkan |
 
-## Default ad-hoc
+Pemeriksaan milik proyek berjalan di setiap tingkat; seberapa banyak yang dicakup bertambah seiring tingkatnya. Sepuluh
+ketentuan wajib kerja juga berlaku di setiap tingkat, seperti bertanya jika sesuatu tidak jelas, mencari
+solusi terbaik, dan jujur soal masalah; tingkat yang lebih tinggi menegakkannya lebih
+ketat.
 
-Ketika tidak ada tingkat keseriusan yang ditentukan, Apothem default ke **PERSONAL_USE**.
+Banyak aturan memiliki tabel "Seriousness Scaling" berisi tuntutannya di tiap tingkat. Misalnya,
+aturan Python meminta petunjuk tipe pada `EXPLORING`, audit keamanan pada `SHARED`, serta
+`mypy --strict` dan audit dependensi pada `PUBLIC_LAUNCH`.
 
-## Tata kelola layak minimum
+## Naik tingkat
 
-Pada EXPLORING, tiga mandat lintas-bidang selalu berlaku terlepas dari tingkat:
-- CM-1 (Evaluasi Kritis)
-- CM-5 (Solusi Terbaik)
-- CM-10 (Kejujuran Brutal)
-
-## Eskalasi tingkat
-
-Tingkat keseriusan dapat dieskalasi di tengah proyek. Ketika proyek PERSONAL_USE
-naik ke SHARED, jalankan sapuan kesiapan-rilis lokal penuh untuk menangkap
-kesenjangan tata kelola apa pun yang menumpuk pada tingkat yang lebih rendah.
+Anda bisa menaikkan tingkat kapan saja. Jika sebuah proyek beralih dari `PERSONAL_USE` ke `SHARED`, jalankan
+`/release check` untuk menemukan hal yang diloloskan tingkat yang lebih rendah.

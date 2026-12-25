@@ -1,62 +1,37 @@
 ---
-title: "\u2066/architecture-review\u2069"
-description: "\u200F\u2066/architecture-review\u2069 — مراجعة سلامة المعمارية مقابل مُنتَج التصميم في الملف \u2066_inputs/design.md\u2069."
+title: "/architecture-review"
+description: "يراجع المستودع مقارنةً بوثيقة تصميمه وقواعد طبقاته."
 machineTranslated: true
-sourceHash: "40a1eef33983c17c"
+sourceHash: "de6f6639f86ffc9b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **الدور:** مراجِع المعمارية
-- **موضع خط الأنابيب:** القلعة
+يقارن الشيفرة بالتصميم في `_inputs/design.md` ويسرد مواضع
+الاختلاف في الاتجاهين، ويذكر أي الجانبين ينبغي أن يتغيّر. ويفحص أيضًا حدود
+الطبقات والاقتران ودورات الاعتماديات، وفق البنية التي يعلنها التصميم. وإذا لم يعلن
+التصميم بنية، استعمل أربع طبقات افتراضية: النطاق والتطبيق والبنية التحتية والعرض.
 
-مراجعة سلامة المعمارية مقابل مُنتَج التصميم في <bdi>`_inputs/design.md`</bdi>.
+## الاستخدام
 
-## الاستدعاء المعياري
-
-```bash
-/architecture-review
+```text
+/architecture-review path/to/repo/ [--focus LAYER] [--dry-run]
 ```
 
-مع وسائط:
+| الوسيطة | ما تفعله |
+| --- | --- |
+| `path/to/repo/` | مطلوبة. المستودع. |
+| `--focus LAYER` | يراجع طبقة أو شريحة أو مرحلة واحدة يعلنها التصميم، أو إحدى الطبقات الافتراضية الأربع. |
+| `--dry-run` | يذكر ما كان سيفحصه، ولا يكتب شيئًا. |
 
-```bash
-/architecture-review [path/to/repo/] [--focus LAYER] [--dry-run]
-```
+## دون وثيقة تصميم
 
-## المدخلات
+يتوقّف ويعرض ثلاث طرق للمواصلة:
 
-مستودع المُضيف + <bdi>`_inputs/design.md`</bdi>
+- شغِّل [`/plan-design`](/docs/pipeline/plan-design) أولًا (موصى به)؛
+- واصِل دون وثيقة: لا تُفحَص إلا قواعد الطبقات، وغياب التصميم
+  نفسه ملاحظة تدقيق بدرجة HIGH؛
+- توقّف.
 
-## المخرجات
+## ما يكتبه
 
-نتائج المعمارية في <bdi>`_inputs/architecture-review-findings.md`</bdi>
-
-## في اتجاه المصبّ
-
-مرحلة مراجعة المعمارية من تسلسل مراجعة التدقيق
-
-## مراحل سير العمل
-
-يُنفِّذ الأمر خمس مراحل للتدقيق: استيعاب المدخلات، وجولة التتبّع من التصميم إلى الشيفرة، وتدقيق سلامة حدود الطبقات، ومسح الاقتران بين الحزم، وإصدار النتائج مع بوابة التحقّق.
-
-## أنماط الفشل
-
-| العَرَض | السبب | الاستعادة |
-|---------|-------|----------|
-| بوابة الجودة <bdi>FAIL</bdi> | المُخرَج لا يفي بالمعايير | أصلِح المُخرَج وأعِد التشغيل |
-| ملف إدخال مفقود | قِطعة التصميم <bdi>`_inputs/design.md`</bdi> غائبة | شغِّل <bdi>`/plan-design`</bdi> لإنشائها |
-
-## أمثلة
-
-```bash
-# Dry-run to preview what would happen
-/architecture-review --dry-run
-
-# Execute against a repository root
-/architecture-review path/to/repo/
-```
-
-## إحالات مرجعية
-
-- [نظرة عامة على خط الأنابيب](/docs/pipeline)
-- [قالب حزمة الخطة الرئيسية](/docs/reference/commands)
+`_inputs/architecture-review-findings.md`. انظر
+[القواعد المشتركة بين عمليات التدقيق](/docs/pipeline#rules-the-audits-share).

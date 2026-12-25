@@ -2,13 +2,13 @@
 title: "status"
 description: "Referensi CLI untuk perintah apothem status."
 machineTranslated: true
-sourceHash: "89da63b01cee914c"
+sourceHash: "1e17fefdc5971c3e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Melaporkan status pemasangan, verifikasi, dan penyimpangan untuk setiap harness yang terdaftar.
+Menampilkan, untuk setiap harness terdaftar, apakah ia terpasang, apakah berkasnya
+valid, dan apakah berkas itu masih cocok dengan profil Anda. Perintah ini tidak menulis apa pun.
 
-## Ringkasan
+## Sinopsis
 
 ```
 apothem status [--profile PATH] [--project PATH]
@@ -16,68 +16,55 @@ apothem status [--profile PATH] [--project PATH]
                [--format plain|json] [--json] [--no-color]
 ```
 
-`status` adalah perintah inspeksi hanya-baca. Perintah ini menelusuri setiap
-adapter harness yang terdaftar dan melaporkan tiga fakta per harness: apakah
-harness tersebut terpasang, apakah target yang dikelolanya lolos verifikasi,
-dan apakah konfigurasi yang terpasang telah menyimpang dari profil bersama.
-Perintah ini tidak menulis apa pun ke disk.
+Ia mencetak satu baris per harness: `✓` ketika berkasnya valid, `✗` ketika tidak, `-` ketika
+tidak ada yang terpasang atau harness memerlukan `--project`. Ketika sebuah instalasi memerlukan tindakan, barisnya
+diakhiri dengan perintah yang harus dijalankan:
 
-Untuk setiap harness, `status` melaporkan:
+```text
+✓ claude-code  installed, verified, matches the profile
+✓ codex  installed, verified, drifted from the profile; to apply the profile, run: apothem update --harness codex
+✗ qwen-code  installed, not verified, matches the profile; for the cause, run: apothem verify --harness qwen-code
+- kiro needs --project (project-scope harness)
+- opencode  not installed
+```
 
-| Kolom | Arti |
+Dengan `--json`, setiap harness memiliki bidang berikut:
+
+| Bidang | Arti |
 |---|---|
-| `installed` | Konfigurasi terkelola milik adapter ada di jalur targetnya. |
-| `verified` | Target terkelola milik adapter ada dan valid. |
-| `drift` | Putusan kesetiaan profil (lihat di bawah). |
+| `installed` | Sebuah berkas instruksi memuat blok Apothem, atau folder tempat Apothem memasang di bawah `.apothem/` memuat berkas apa pun, bahkan yang Anda tambahkan. Berkas yang dibuat vendor alat tidak dihitung. Setelah [pencopotan yang tidak selesai](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish), lebih banyak berkas yang dihitung. |
+| `verified` | Berkas yang dikelola Apothem ada dan valid. |
+| `drift` | Perbandingan instalasi dengan profil Anda, apa pun yang dikatakan `verified`. |
 
-Nilai `drift` adalah salah satu dari:
+| `drift` | Baris biasa | Arti |
+|---|---|---|
+| `in-sync` | `matches the profile` | Teks profil di dalam berkas terpasang cocok dengan profil Anda saat ini. Suntingan di tempat lain dalam berkas Apothem tidak dihitung: [`apothem diff`](/docs/cli-reference/diff) menampilkannya. |
+| `drift` | `drifted from the profile` | Sudah tidak cocok: jalankan `apothem update --harness <name>`. Atau berkas yang ditulis instalasi saat ini memiliki baris penanda yang harus diperbaiki secara manual: [penanda BEGIN tanpa penanda END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker), [dua blok](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers), atau [penanda yang tidak dapat dibedakan Apothem dari teks Anda](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text). [`verify`](/docs/cli-reference/verify) menyebut berkasnya. |
+| `absent` | `not installed` | Tidak terpasang. |
+| `needs-project` | `needs --project` | Harness proyek, dan Anda tidak memberikan `--project PATH`. |
+| `unknown` | `drift unknown` | Terpasang, tetapi profil bawaan tidak dapat dimuat. Perbaiki profilnya. |
+| `error` | Kesalahannya, dan `for the fix, run: apothem doctor` | Pemeriksaan harness gagal. |
 
-| Nilai | Arti |
-|---|---|
-| `in-sync` | Konfigurasi yang terpasang membawa profil bersama yang baru diproyeksikan secara harfiah. |
-| `drift` | Harness terpasang, tetapi konten profil yang diproyeksikannya tidak lagi cocok dengan profil bersama saat ini, atau berkas tempat instalasi saat ini menyimpan blok terkelola memuat penanda BEGIN yang tidak memulai blok utuh, dua blok utuh atau lebih di antara penanda Apothem, atau pasangan penanda yang tidak dapat dibedakan Apothem dari teks Anda. Berkas yang hanya tercantum dalam catatan instalasi sebelumnya, seperti berkas aturan di workspace OpenClaw yang tidak lagi dipakai instalasi, tidak dihitung di sini; `apothem verify` dan `apothem doctor` menyebutkannya. Jalankan `apothem update` untuk menerapkan profil saat ini; perbaiki penanda seperti itu secara manual (lihat [Pemecahan masalah](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker), [Sebuah berkas memuat dua blok di antara penanda Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers), dan [Apothem tidak dapat membedakan bloknya dari teks Anda](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)). |
-| `absent` | Harness tidak terpasang, sehingga tidak ada yang dibandingkan. |
-| `needs-project` | Harness berlingkup-proyek dilaporkan tanpa `--project`, sehingga targetnya tidak dapat di-resolve. Berikan `--project PATH` untuk memeriksanya. |
-| `unknown` | Profil default tidak dapat dimuat, sehingga harness yang terpasang tidak memiliki acuan dasar untuk dibandingkan. Perbaiki profil untuk memulihkan putusan penyimpangan. |
-| `error` | Adapter gagal saat melaporkan statusnya. Baris tersebut juga membawa `outcome: "error"` dan sebuah `message`, dan perintah keluar dengan kode 2. |
-
-Penyimpangan dilaporkan, tidak pernah diperlakukan sebagai galat: `status`
-keluar dengan 0 bahkan ketika satu atau lebih harness melaporkan `drift`.
-Penyimpangan adalah fakta tentang penyiapan Anda, bukan kegagalan perintah.
-
-Jika profil bersama default tidak dapat dimuat, penyimpangan diturunkan menjadi
-`unknown` untuk harness yang terpasang (fakta installed/verified tetap
-dilaporkan) alih-alih membatalkan penyapuan. `--profile` eksplisit yang tidak
-dapat dimuat merupakan galat pengguna dan sebagai gantinya membatalkan proses
-dengan galat terstruktur.
-
-Penurunan ini selalu dilaporkan: `status` mencetak sebuah peringatan yang
-menyebutkan profil dan perbaikannya, dan amplop `--json` membawa entri
-`drift_baseline_unavailable` yang sesuai di `warnings`. Hal ini paling penting
-ketika tidak ada harness yang terpasang — setiap baris kemudian terbaca `absent`
-dan tidak ada sel `unknown`, sehingga peringatan tersebut adalah satu-satunya
-sinyal bahwa acuan dasar tidak pernah dimuat.
+Penyimpangan tidak mengubah kode keluar. Ketika profil bawaan tidak dapat dimuat,
+`status` tetap melaporkan sisanya dan mencetak peringatan yang menyebut profil dan
+perbaikannya. `--profile` yang Anda berikan tetapi tidak dapat dimuat adalah kesalahan.
 
 ## Opsi
 
 | Opsi | Deskripsi |
 |---|---|
-| `--profile PATH` | YAML profil bersama yang memilih acuan dasar penyimpangan. Tanpa opsi ini, profil default (`~/.config/apothem/profile.yaml`) digunakan. |
-| `--project PATH` | Root proyek untuk harness berlingkup-proyek. Tanpa opsi ini, harness berlingkup-proyek melaporkan `needs-project`. |
-| `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Diterima agar konsisten dengan perintah lain; perintah ini tidak mencetak keluaran tambahan. |
-| `--format plain\|json` | Format keluaran (default: `plain`). |
+| `--profile PATH` | Profil pembanding (bawaan: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Folder proyek, untuk harness proyek. |
+| `--quiet`, `-q` | Cetak hanya kesalahan. |
+| `--verbose`, `-v` | Diterima demi konsistensi; tidak mencetak tambahan apa pun. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
-| `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |
-| `-h`, `--help` | Menampilkan bantuan dan keluar. |
+| `--no-color` | Nonaktifkan kode warna ANSI dalam keluaran. |
+| `-h`, `--help` | Tampilkan bantuan lalu keluar. |
 
 ## Keluaran JSON
 
-Amplop `--json` membawa satu baris hasil per harness yang terdaftar. Setiap
-baris membawa kunci terdokumentasi `harness`, `installed`, `verified`, dan
-`drift`. `warnings` kosong pada penyapuan yang bersih; ketika profil default
-tidak dapat dimuat, bidang itu membawa satu entri `drift_baseline_unavailable`
-dengan `path`, `code`, `reason`, dan `fix`.
+Satu baris `results` per harness terdaftar:
 
 ```json
 {
@@ -95,7 +82,7 @@ dengan `path`, `code`, `reason`, dan `fix`.
       "drift": "in-sync"
     },
     {
-      "harness": "cursor",
+      "harness": "grok-build",
       "installed": false,
       "verified": false,
       "drift": "needs-project"
@@ -106,30 +93,28 @@ dengan `path`, `code`, `reason`, dan `fix`.
 }
 ```
 
-Isolasi kegagalan per-adapter: jika satu adapter melempar pengecualian saat
-melaporkan statusnya, baris harness tersebut membawa `outcome: "error"` dan
-sebuah `message`, harness lainnya tetap melapor secara normal, dan proses
-keluar dengan kode 2.
+- Ketika pemeriksaan satu harness gagal, barisnya memiliki `"outcome": "error"` dan sebuah
+  `message`, dan harness lain tetap melapor.
+- Ketika profil bawaan tidak dapat dimuat, `warnings` memiliki entri
+  `drift_baseline_unavailable` dengan `path`, `code`, `reason`, dan `fix`.
 
 ## Contoh
 
 ```bash
 apothem status
-apothem status --project .
-apothem status --json
+apothem status --project . --json
 ```
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Status dilaporkan (penyimpangan dilaporkan, bukan galat) |
-| 1 | Galat validasi yang diharapkan (`--profile` tidak valid, atau jalur `--project` yang tidak ada) |
-| 2 | Setidaknya satu adapter gagal melaporkan statusnya |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, atau nilai opsi yang hilang atau tidak valid. Di bawah `--json`, galat berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Status dilaporkan, dengan atau tanpa penyimpangan. |
+| 1 | `--profile` tidak valid, atau folder `--project` tidak ada. |
+| 2 | Pemeriksaan setidaknya satu harness gagal. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 
-- [apothem verify](/docs/cli-reference/verify) — memverifikasi pemasangan adapter harness
-- [apothem diff](/docs/cli-reference/diff) — mempratinjau perubahan tertunda untuk sebuah harness
-- [apothem harnesses](/docs/cli-reference/harnesses) — mencantumkan dan memeriksa harness yang terdaftar
+- [apothem verify](/docs/cli-reference/verify): memeriksa satu harness, dengan alasan setiap kegagalan
+- [apothem diff](/docs/cli-reference/diff): mempratinjau apa yang akan diubah instalasi

@@ -1,42 +1,29 @@
 ---
 title: "Runbook pemulihan rilis"
-description: "Prosedur pemulihan untuk rilis yang gagal di tengah jalan di bawah model rilis aditif, tahap demi tahap, tanpa menulis ulang riwayat yang telah dipublikasikan."
+description: "Prosedur pemulihan untuk rilis yang gagal di tengah jalan dalam model rilis aditif, tahap demi tahap, tanpa menulis ulang riwayat yang sudah terbit."
 machineTranslated: true
-sourceHash: "d3bcc2874d9e87b5"
+sourceHash: "a5acfb69d0d84771"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Runbook ini memulihkan keadaan yang berfungsi ketika rilis `vX.Y.Z` dari
-`ahmed-g-gad/apothem` gagal di tengah jalan. Runbook ini mengikuti model rilis
-yang sama dengan [runbook siklus rilis](/docs/runbooks/release-cycle): model
-**aditif**. Setiap rilis menambahkan satu commit di `main` dan satu tag
-beranotasi yang ditandatangani; push tag menjalankan alur kerja rilis dan npm.
-Tidak ada yang di-force-push, dan riwayat di `main` tidak pernah ditulis ulang.
+Yang harus dilakukan saat rilis `vX.Y.Z` gagal di tengah jalan, atau ternyata buruk.
 
-Riwayat yang telah dipublikasikan bersifat permanen. Setiap tag rilis, GitHub
-Release, dan versi npm yang telah dipublikasikan proyek tetap terpublikasi. Versi npm tidak dapat diubah: `name@version` yang telah
-dipublikasikan tidak pernah dapat diganti, dan nomor versi yang pernah
-di-unpublish tidak pernah dapat digunakan lagi. Karena itu, pemulihan bergerak
-maju dengan rilis patch baru; pemulihan tidak menghapus atau mengarahkan ulang
-apa pun yang mungkin sudah dipasang pengguna.
+**Pulihkan ke depan.** Rilis bersifat aditif: setiap tag, GitHub Release, dan versi npm yang sudah terbit tetap ada, dan riwayat di `main` tidak pernah ditulis ulang. Versi npm tidak bisa diubah: versi yang sudah terbit tidak pernah bisa diganti, dan nomor yang dibatalkan penerbitannya tidak pernah bisa dipakai lagi. Jadi begitu ada kemungkinan seseorang sudah memasang sebuah versi, perbaikannya adalah rilis patch baru.
 
-## 1. Taksonomi tahap
+## 1. Temukan tahap yang gagal
 
-| Tahap | Tindakan | Mode kegagalan | Jalur pemulihan |
-|---|---|---|---|
-| 1 | Daratkan commit rilis di `main` (§2.1 dari runbook siklus rilis) | CI gagal pada commit rilis | Perbaiki maju dengan commit lain di `main`; jangan membuat tag sampai CI hijau |
-| 2 | Push tag beranotasi yang ditandatangani | Push ditolak, atau tag tidak ditandatangani atau berada pada commit yang salah | §2 di bawah |
-| 3 | `release.yml` membangun, menandatangani, dan memublikasikan GitHub Release | Sebuah job gagal, atau aset hilang | §3 di bawah |
-| 4 | `publish-npm.yml` memublikasikan `@ahmed-g-gad/apothem` (berjalan pada push tag yang sama) | Publikasi gagal | §3 di bawah |
-| 5 | Pages dan metadata repositori | Situs atau metadata usang | §3 di bawah |
+| Tahap | Kegagalan | Buka |
+|---|---|---|
+| Commit rilis di `main` | CI gagal | Perbaiki dengan commit lain. Jangan membuat tag sebelum CI hijau. |
+| Push tag | Ditolak, tidak bertanda tangan, atau pada commit yang salah | [Bagian 2](#2-perbaiki-tag) |
+| `release.yml` | Sebuah job gagal, atau aset tidak lengkap | [Bagian 3](#3-coba-lagi-sebuah-penerbit) |
+| `publish-npm.yml` atau `publish-vscode.yml` | Penerbitan gagal | [Bagian 3](#3-coba-lagi-sebuah-penerbit) |
+| Situs atau detail repositori | Usang | [Bagian 3](#3-coba-lagi-sebuah-penerbit) |
 
-Setiap tindakan pemulihan bersifat idempoten. Menjalankannya pada keadaan bersih
-adalah no-op; menjalankannya pada keadaan parsial memulihkan kondisi pasca-tahap
-yang diharapkan.
+Setiap langkah di bawah aman dijalankan dua kali.
 
-## 2. Pemulihan tag
+## 2. Perbaiki tag
 
-Diagnosis tag:
+Lihat tag-nya:
 
 ```bash
 git fetch origin --tags
@@ -45,74 +32,43 @@ git cat-file -t vX.Y.Z      # "tag" for an annotated tag
 git tag -v vX.Y.Z           # signature check
 ```
 
-Apa yang harus dilakukan bergantung pada apakah ada sesuatu yang telah
-dipublikasikan dari tag tersebut:
+Lalu periksa apakah ada yang sudah diterbitkan darinya: GitHub Release beserta aset, versi npm, atau versi Marketplace.
 
-- **Belum ada yang dipublikasikan** (alur kerja rilis gagal sebelum job
-  publikasinya, `publish-npm.yml` tidak memublikasikan, dan `publish-vscode.yml`
-  tidak memublikasikan ke Visual Studio Marketplace): hapus tag dan buat
-  ulang tag pada commit yang sama dengan `-a -s`. Jika kegagalan perlu diperbaiki
-  di `main` terlebih dahulu, misalnya kenaikan versi plugin yang terlewat, beri tag
-  pada commit rilis yang baru (lihat tabel kegagalan di runbook release-cycle).
+**Jika ada yang sudah diterbitkan,** jangan pernah memindahkan, menghapus, atau memakai ulang tag itu. Rilis perbaikannya sebagai `vX.Y.(Z+1)`.
 
-  ```bash
-  git push --delete origin vX.Y.Z
-  git tag -d vX.Y.Z
-  git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
-  git push origin vX.Y.Z
-  ```
+**Jika tidak ada yang diterbitkan dari ketiga workflow,** hapus tag itu lalu tandatangani lagi. Gunakan commit yang sama, atau commit rilis baru jika kegagalannya memerlukan perbaikan di `main` lebih dulu:
 
-- **Ada yang telah dipublikasikan** (GitHub Release dengan aset, versi
-  npm, atau versi Marketplace): jangan pernah memindahkan, menghapus, atau menggunakan ulang tag.
-  Perbaiki maju dengan `vX.Y.(Z+1)`.
+```bash
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
+git push origin vX.Y.Z
+```
 
-Begitu ada sesuatu yang dipublikasikan dari sebuah tag, namanya tidak pernah
-digunakan ulang untuk commit yang berbeda.
+## 3. Coba lagi sebuah penerbit
 
-## 3. Pemulihan penerbit
-
-Setiap penerbit dicoba ulang secara tersendiri:
-
-| Permukaan | Diagnostik | Pemulihan |
+| Permukaan | Lihat | Pulihkan |
 |---|---|---|
-| Alur kerja rilis | `gh run view <run-id> --log` menyebutkan job yang gagal | `gh run rerun <run-id> --failed`. Kegagalan pada `Check the plugin version changed with the plugin` berarti versi belum dinaikkan: lihat tabel kegagalan di runbook siklus rilis |
-| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | Jalankan ulang job `publish GitHub Release`; job ini menyunting rilis yang sudah ada dan mengunggah ulang aset dengan `--clobber` |
-| npm | `npm view @ahmed-g-gad/apothem version` dan `npx @ahmed-g-gad/apothem@X.Y.Z --version` | Jalankan ulang `publish-npm.yml` untuk `vX.Y.Z` (`gh workflow run publish-npm.yml --field tag=vX.Y.Z`) setelah mengonfirmasi npm trusted publishing untuk paket tersebut. Jika versi sudah ada di registri, alur kerja melewati publikasi, karena versi npm tidak dapat diubah |
-| Pages | `gh run list --workflow=publish-static-site.yml --limit=1` dan `curl -sSI https://apothem.ahmedgad.com/` | Jalankan ulang `publish-static-site.yml`; verifikasi bahwa CNAME masih ter-resolve ke `ahmed-g-gad.github.io` |
-| Metadata repositori | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | Tambal deskripsi, beranda, dan topik di tempat; jangan pernah membuat ulang repositori |
+| Workflow rilis | `gh run view <run-id> --log` menyebut job yang gagal | `gh run rerun <run-id> --failed`. Jika gagal lagi, perbaiki penyebabnya sebelum Anda membuat tag lagi. Untuk `Check the plugin version changed with the plugin`, lihat [siklus rilis](/docs/runbooks/release-cycle#the-plugin-version-did-not-change). |
+| GitHub Release | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | Jalankan lagi job `publish GitHub Release`. Job itu menyunting rilis dan mengganti asetnya. |
+| npm | `npm view @ahmed-g-gad/apothem version` dan `npx @ahmed-g-gad/apothem@X.Y.Z --version` | Periksa [trusted publisher](/docs/runbooks/publisher-account-setup), lalu `gh workflow run publish-npm.yml --field tag=vX.Y.Z`. Workflow itu melewati versi yang sudah terbit. |
+| VS Code Marketplace | Halaman Marketplace ekstensi, dan anotasi eksekusi | `gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z`, hanya jika halaman itu tidak mencantumkan versinya |
+| Situs | `gh run list --workflow=publish-static-site.yml --limit=1` dan `curl -sSI https://apothem.ahmedgad.com/` | `gh workflow run publish-static-site.yml`. Jika masalahnya ada pada domain, lihat [Pengaktifan Pages](/docs/runbooks/pages-enablement#4-when-it-fails). |
+| Detail repositori | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | Sunting di tempat. Jangan pernah membuat ulang repositori. |
 
-## 4. Rollback
+## 4. Ganti rilis yang buruk
 
-Rilis yang buruk di-rollback dengan merilis perbaikannya, bukan dengan
-menghapusnya:
+1. Batalkan commit yang buruk di `main` dengan commit revert biasa.
+2. Potong `vX.Y.(Z+1)` dengan [siklus rilis](/docs/runbooks/release-cycle).
+3. Tandai versi yang buruk, agar tidak ada yang memilihnya karena keliru:
+   - Tambahkan catatan `### Yanked` ke bagiannya di `CHANGELOG.md`. Ini menyunting catatan yang sudah dirilis, sehingga commit-nya memerlukan [trailer `Changelog-Released-Edit`](/docs/runbooks/release-cycle#4-changelog-discipline).
+   - Arahkan catatan GitHub Release-nya ke perbaikannya.
+   - Tandai versi itu usang (deprecate) di npm:
 
-1. Revert commit yang bermasalah di `main` (commit revert biasa).
-2. Buat `vX.Y.(Z+1)` dengan runbook siklus rilis.
-3. Tandai versi yang buruk: tambahkan catatan `### Yanked` ke bagian
-   `CHANGELOG.md`-nya, sunting catatan GitHub Release-nya agar menunjuk ke
-   perbaikan, dan tandai versi itu usang (deprecate) di npm:
+     ```bash
+     npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
+     ```
 
-   ```bash
-   npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
-   ```
+4. Catat sebagai insiden rilis.
 
-Tag, GitHub Release, dan versi npm yang buruk tetap terpublikasi, sehingga
-pemasangan yang dipatok dan build yang dapat direproduksi tetap ter-resolve.
-Catat rollback sebagai insiden rilis.
-
-## 5. Aturan fasad rilis
-
-Aturan fasad rilis repositori (bagian Release Facade dari instruksi
-kontributor) menyatakan model aditif di atas: setiap tag, GitHub Release, dan
-versi npm yang telah dipublikasikan tetap terpublikasi. Persyaratan untuk hanya
-menampilkan versi saat ini berlaku untuk apa yang dinyatakan permukaan publik.
-Runbook ini tidak pernah menghapus atau menulis ulang tag, GitHub Release, atau
-versi npm yang telah dipublikasikan.
-
-## 6. Referensi silang
-
-- Prosedur rilis: [runbook siklus rilis](/docs/runbooks/release-cycle).
-- Kebijakan rilis: [kebijakan rekayasa rilis](/docs/governance/release-engineering-policy).
-- Objek tag dan cara memverifikasi masing-masing: bagian penandatanganan rilis
-  di [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-- Konfigurasi Pages: `site/content/docs/runbooks/pages-enablement.mdx`.
+Tag, GitHub Release, dan versi npm yang buruk tetap terbit, sehingga instalasi yang dipin versinya tetap berfungsi. [Kebijakan rekayasa rilis](/docs/governance/release-engineering-policy) menjelaskan alasannya, dan [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) menjelaskan cara memverifikasi tiap tag.

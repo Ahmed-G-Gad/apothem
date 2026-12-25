@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the kiro harness adapter.
 
-Materializes the apothem Kiro steering surface into the operator-supplied
+Materializes the Apothem Kiro steering surface into the operator-supplied
 project root. Kiro's canonical steering surface is the project-scope
 Markdown format at ``<project>/.kiro/steering/*.md`` (per
 https://kiro.dev/docs/steering/). The adapter writes a dedicated

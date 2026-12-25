@@ -1,14 +1,12 @@
-# SPDX-License-Identifier: MIT
-
 """Verify the canonical Plans Discipline language reaches every required surface.
 
-Why this validator exists. Spec section 3 declares Plans Discipline as
-multi-surface enforcement (defense-in-depth). Four surfaces MUST carry
-the directive:
+Why this validator exists. An agent may read only one of the project's
+instruction files, so each of these four MUST carry the Plans Discipline
+directive:
 
 * ``AGENTS.md`` — the canonical project instruction surface.
 * ``CLAUDE.md`` — the Claude Code mirror.
-* ``src/apothem/output-styles/default.md`` — the ecosystem-default tonal floor.
+* ``src/apothem/output-styles/baseline.md`` — the tone the other styles build on.
 * ``.github/copilot-instructions.md`` — the Copilot-side mirror.
 
 Each surface MUST contain either (a) the byte-exact fixture sentence
@@ -58,7 +56,7 @@ EXIT_FAIL: Final[int] = 2
 REQUIRED_SURFACES: Final[tuple[str, ...]] = (
     "AGENTS.md",
     "CLAUDE.md",
-    "src/apothem/output-styles/default.md",
+    "src/apothem/output-styles/baseline.md",
     ".github/copilot-instructions.md",
 )
 
@@ -119,9 +117,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, fixture_present,
-        surfaces, passed, findings}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, fixture_present, surfaces,
+            passed, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -210,7 +209,11 @@ def _verdict_for_surface(
 
 
 def check(root: Path) -> GrepResult:
-    """Sweep the four required surfaces under root for the directive."""
+    """Sweep the four required surfaces under root for the directive.
+
+    Returns:
+        The report, with one verdict per surface.
+    """
     fixture_error: OSError | None = None
     try:
         fixture_text = _read_fixture(root)

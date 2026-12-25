@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the antigravity harness adapter."""
 
 from __future__ import annotations
@@ -39,6 +37,12 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
     link between the two folders, a junction on Windows) is the live folder
     under another name, so the sweep leaves it in place. Any other link at or
     below a stale path is left in place too, with a warning.
+
+    Args:
+        output_path: The ``GEMINI.md`` anchor; its folder is the harness root.
+
+    Returns:
+        The run: what the sweep did, then what the shared uninstall did.
     """
     harness_root = output_path.parent
     # Before the sweep: a refusal at the record would leave it unrecorded.

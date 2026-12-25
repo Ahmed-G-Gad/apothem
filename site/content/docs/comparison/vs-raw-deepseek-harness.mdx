@@ -1,0 +1,40 @@
+---
+title: "Apothem vs raw DeepSeek Harness config"
+description: "What you write by hand for DeepSeek Harness's AGENTS.md and skills, what Apothem writes for you, and how to move over."
+---
+
+DeepSeek Harness reads instructions from `$DSH_HOME/AGENTS.md`, by default
+`~/.dsh/AGENTS.md`, and skills from `~/.agents/skills/`
+([instructions](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md),
+[skills](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)).
+It is a developer preview.
+
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | `$DSH_HOME/AGENTS.md` | One marked block in that file. Your text outside the block stays |
+| Skills and commands | A folder each in `~/.agents/skills/` | Written to `~/.agents/skills/`, one copy for every project and every tool that reads it. The install warns when `DSH_AGENTS_HOME` names another folder |
+| Helpers | Plugin code | Reference files in `$DSH_HOME/.apothem/support/` |
+| Hooks | Plugin code | Reference files in the same folder; none is registered |
+
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
+
+## What stays yours
+
+- The `cordis.patch.yml` files, with your MCP servers and plugin settings.
+
+## Move over
+
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
+
+```bash
+apothem install --harness deepseek-harness
+apothem verify --harness deepseek-harness
+```
+
+Run `apothem update --harness deepseek-harness` after you change the profile or
+update Apothem.
+
+The [DeepSeek Harness page](/docs/harnesses/deepseek-harness) has every file, limit and known problem.

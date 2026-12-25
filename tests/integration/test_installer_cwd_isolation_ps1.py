@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The PowerShell installer and updater never take code from the current folder.
 
@@ -261,13 +259,16 @@ def _squashed(text: str) -> str:
 
 
 def _engine_runs(env: dict[str, str]) -> list[tuple[list[str], str]]:
-    """Each engine run as (sys.argv, working directory)."""
+    """Each engine run as (sys.argv, working directory), without the
+    ``harnesses detect`` tool check the installer makes before an install."""
     record = Path(env["APOTHEM_TEST_RECORD"])
     if not record.is_file():
         return []
     runs = []
     for line in record.read_text(encoding="utf-8").splitlines():
         run = json.loads(line)
+        if run["argv"][1:3] == ["harnesses", "detect"]:
+            continue
         runs.append(([str(arg) for arg in run["argv"]], str(run["cwd"])))
     return runs
 
@@ -611,7 +612,8 @@ def test_a_relative_apothem_home_gives_the_shim_full_engine_paths(
     assert _ran(marks) == []
     engine_paths = [str(home / "src" / "apothem" / "_vendor"), str(home / "src")]
     runs = _engine_paths(env)
-    assert len(runs) == 4, runs
+    # The tool check, install, verify, doctor and uninstall.
+    assert len(runs) == 5, runs
     assert all(path[:2] == engine_paths for path in runs), runs
 
 
@@ -1028,7 +1030,7 @@ def test_a_relative_apothem_home_is_read_against_the_file_system_folder(
     )
 
     out = _plain(result)
-    assert _squashed(f"No apothem source found at {tmp_path / 'rel-home'}") in (
+    assert _squashed(f"No Apothem source found at {tmp_path / 'rel-home'}") in (
         _squashed(out)
     ), out
     assert "HKEY_CURRENT_USER" not in out, out

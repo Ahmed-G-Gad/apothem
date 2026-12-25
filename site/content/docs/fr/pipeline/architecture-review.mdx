@@ -1,62 +1,38 @@
 ---
 title: "/architecture-review"
-description: "/architecture-review — Revue d'intégrité architecturale par rapport à l'artefact de conception du fichier _inputs/design.md."
+description: "Examine un dépôt au regard de son document de conception et de ses règles de couches."
 machineTranslated: true
-sourceHash: "40a1eef33983c17c"
+sourceHash: "de6f6639f86ffc9b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Relecteur d'architecture
-- **Position dans le pipeline :** forteresse
+Compare le code avec la conception de `_inputs/design.md` et liste leurs écarts,
+dans les deux sens, en disant quel côté devrait changer. Vérifie aussi les frontières
+entre couches, le couplage et les cycles de dépendances, par rapport à l'architecture
+que déclare la conception. Quand la conception n'en déclare aucune, la commande utilise
+quatre couches par défaut : domaine, application, infrastructure et présentation.
 
-Revue d'intégrité architecturale par rapport à l'artefact de conception dans `_inputs/design.md`.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/architecture-review
+```text
+/architecture-review path/to/repo/ [--focus LAYER] [--dry-run]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/repo/` | Obligatoire. Le dépôt. |
+| `--focus LAYER` | Examine une seule couche, tranche ou étape déclarée par la conception, ou l'une des quatre couches par défaut. |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/architecture-review [path/to/repo/] [--focus LAYER] [--dry-run]
-```
+## Sans document de conception
 
-## Entrées
+La commande s'arrête et propose trois façons de continuer :
 
-Dépôt hôte + `_inputs/design.md`
+- exécuter d'abord [`/plan-design`](/docs/pipeline/plan-design) (recommandé) ;
+- continuer sans : seules les règles de couches sont vérifiées, et l'absence de
+  conception est elle-même un constat HIGH ;
+- arrêter.
 
-## Sorties
+## Ce qui est écrit
 
-Constats d'architecture dans `_inputs/architecture-review-findings.md`
-
-## En aval
-
-L'étape de revue d'architecture de la Séquence de Revue d'Audit
-
-## Phases du flux de travail
-
-La commande exécute cinq phases d'audit : ingestion des entrées, parcours de traçabilité de la conception au code, audit de l'intégrité des frontières de couches, balayage du couplage inter-paquets, et émission des constats avec le portail de validation.
-
-## Modes d'échec
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Fichier d'entrée manquant | L'artefact de conception `_inputs/design.md` est absent | Exécutez `/plan-design` pour le créer |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/architecture-review --dry-run
-
-# Execute against a repository root
-/architecture-review path/to/repo/
-```
-
-## Renvois
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+`_inputs/architecture-review-findings.md`. Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

@@ -1,139 +1,48 @@
 ---
 title: "سياسة الشارات"
-description: "تحديد مصادر الشارات الديناميكية والثابتة لملف README، بما يشمل حالة سير العمل الأصلية في GitHub، وملفات JSON لنقاط نهاية shields.io، وأشكال الشارات الثابتة."
+description: "أي صيغة شارة تُستعمل في README، ومن أين تأخذ كل شارة قيمتها، وكيف تُضاف شارة أو تُسحب."
 machineTranslated: true
-sourceHash: "f29b1ee5b0648b5b"
+sourceHash: "6dc3376b5095c71b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-هذه الوثيقة هي المرجع المعتمد لشريط الشارات في <bdi>README</bdi> وللبنية التحتية التي
-تنشر مصادر بياناته الديناميكية. كل شارة في <bdi>README</bdi> المشروع تُحَلّ عبر أحد
-الأشكال الأربعة المحدّدة هنا؛ والشارات الجديدة التي تُضاف مستقبلًا تتبع الأشكال نفسها
-وإلا رُفِضت في المراجعة.
+الشارة الثابتة `https://img.shields.io/badge/X-Y-Z` لا تتغيّر أبدًا من تلقاء نفسها، فتتقادم. لذا تحتاج القيمة المتحرّكة إلى شارة ديناميكية. والشارات الثابتة للقيم التي نادرًا ما تتغيّر فقط. وكل شارة في README تستعمل إحدى الصيغ الأربع أدناه؛ وتُرفَض في المراجعة الشارة بأي صيغة أخرى.
 
-## 1. الخلفية
+## اختر صيغة
 
-عناوين <bdi>`https://img.shields.io/badge/X-Y-Z`</bdi> الثابتة لا تتغيّر من تلقاء
-نفسها أبدًا، فتبتعد عن الحالة الحقيقية للمشروع — إذ تظلّ شارة
-<bdi>`release-vN-blue`</bdi> تعرض <bdi>`vN`</bdi> لوقت طويل بعد شحن <bdi>`vN+1`</bdi>.
-لذلك تشترط السياسة أشكالًا ديناميكية لكل قيمة متغيّرة، وتقصر الشارات الثابتة على
-المجموعة الصغيرة من القيم (الرخصة، ونسخة <bdi>Python</bdi> المستهدفة) التي نادرًا ما
-تتغيّر، حيث يكون الشكل الثابت صادقًا.
+| الصيغة | فيمَ تستعملها | عنوان URL | من أين تأتي القيمة |
+|---|---|---|---|
+| أصلية في <bdi>GitHub</bdi> | حالة تشغيل سير عمل | `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg` | آخر تشغيل على الفرع الافتراضي |
+| نقطة نهاية <bdi>shields.io</bdi> | رقم أو نسخة أو درجة تتغيّر | `https://img.shields.io/endpoint?url=<published-json>` | JSON وفق [مخطط نقطة نهاية shields.io](https://shields.io/badges/endpoint-badge)، منشور في `apothem.ahmedgad.com/badges/*.json` |
+| <bdi>shields.io</bdi> ثابتة | قيمة نادرًا ما تتغيّر، مثل الترخيص | `https://img.shields.io/badge/<label>-<message>-<color>` | عنوان URL نفسه |
+| سجلّ أو بطاقة تقييم | قيمة يحسبها طرف ثالث من بيانات علنية | يحدّده الطرف الثالث | سجلّ npm أو واجهة <bdi>OpenSSF Scorecard API</bdi> أو <bdi>bestpractices.dev</bdi> |
 
-## 2. المعمارية
+لا تنشر مقاييس المشروع عبر <bdi>Gist</bdi> علني؛ استعمل شارة نقطة نهاية.
 
-أربعة أشكال تغطّي كل شارة في المشروع:
+## شارات README، بالترتيب
 
-1. **شارات حالة سير العمل الأصلية في <bdi>GitHub</bdi>.** يأخذ عنوان شارة سير العمل
-   الشكل <bdi>`https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg`</bdi>
-   ويعكس آخر تشغيل على الفرع الافتراضي. ويقدّم <bdi>GitHub</bdi> الشارة من البيانات
-   الوصفية العامة للمستودع.
-2. **شارات نقاط نهاية <bdi>shields.io</bdi>.** تَحُلّ شارة نقطة نهاية
-   <bdi>shields.io</bdi> عنوانًا من الشكل
-   <bdi>`https://img.shields.io/endpoint?url=<published-json>`</bdi> حيث يتوافق ملف
-   <bdi>JSON</bdi> مع مخطط نقطة نهاية <bdi>shields.io</bdi> (<bdi>`schemaVersion`</bdi>،
-   و<bdi>`label`</bdi>، و<bdi>`message`</bdi>، و<bdi>`color`</bdi>). ويقع ملف
-   <bdi>JSON</bdi> المنشور في <bdi>`apothem.ahmedgad.com/badges/*.json`</bdi>؛ ويُولِّد
-   محتواه سيرُ عمل <bdi>CI</bdi> في كل تشغيل <bdi>CI</bdi> ناجح. وتُبقي شارات نقاط
-   النهاية المقاييسَ تحت نشر يتحكّم فيه المشروع بدلًا من مخزن قابل للتعديل لدى طرف ثالث.
-3. **الشارات الثابتة من <bdi>shields.io</bdi>.** تأخذ الشارة الثابتة الشكل
-   <bdi>`https://img.shields.io/badge/<label>-<message>-<color>`</bdi> دون مصدر بيانات
-   تفاعلي. وهي مقصورة على القيم التي نادرًا ما تتغيّر فعلًا (مُعرِّف الرخصة، ونسخة
-   <bdi>Python</bdi> المستهدفة).
-4. **شارات السجلّ وبطاقة التقييم.** شارة يحسب قيمتها طرف ثالث من بيانات عامة يملكها
-   أصلًا: سجلّ <bdi>npm</bdi> (النسخة والتنزيلات، ويعرضها <bdi>shields.io</bdi>) وواجهة
-   برمجة <bdi>OpenSSF Scorecard</bdi>، وموقع <bdi>bestpractices.dev</bdi> الذي يقدّم شارة
-   <bdi>OpenSSF Best Practices</bdi> من مُدخَل المشروع فيه. لا ينشر المشروع أي شيء لهذه
-   الشارات؛ فالطرف الثالث هو المصدر.
-
-نشر مقاييس المشروع عبر <bdi>Gist</bdi> عامة مُستبعَد بحكم التصميم. ونقاط نهاية
-<bdi>shields.io</bdi> على النطاق الذي يتحكّم فيه المشروع هي البديل المعتمد.
-
-## 3. المواصفات لكل شارة
-
-يسرد الجدول شريط الشارات في <bdi>README</bdi> بالترتيب. ويُعلِّم العمود الأخير الشارات
-التي لا تظهر صورتها إلا ما دام المستودع عامًا: فـ <bdi>GitHub</bdi> لا يقدّم شارة سير
-العمل لمستودع خاص إلا للأعضاء الذين سجّلوا الدخول، و<bdi>Scorecard</bdi> لا يفحص إلا
-المستودعات العامة.
-
-| الشارة | الشكل | المصدر | شكل العنوان | تتطلّب مستودعًا عامًا |
+| الشارة | الصيغة | المصدر | عنوان URL | تحتاج إلى مستودع علني |
 |---|---|---|---|---|
-| أحدث إصدار | نقطة نهاية <bdi>shields.io</bdi> | <bdi>`badges/release.json`</bdi> | <bdi>`https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json`</bdi> | لا |
-| حالة <bdi>CI</bdi> | أصلي في <bdi>GitHub</bdi> | <bdi>`.github/workflows/ci.yml`</bdi> | <bdi>`https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main`</bdi> | نعم |
-| الرخصة | ثابت من <bdi>shields.io</bdi> | <bdi>`LICENSE`</bdi> (<bdi>MIT</bdi>) | <bdi>`https://img.shields.io/badge/license-MIT-0F172A`</bdi> | لا |
-| نسخة <bdi>npm</bdi> | سجلّ | سجلّ <bdi>npm</bdi> | <bdi>`https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm`</bdi> | لا |
-| بوابة التغطية | ثابت من <bdi>shields.io</bdi> | <bdi>`pyproject.toml`</bdi> <bdi>`fail_under = 80`</bdi> | <bdi>`https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB`</bdi> | لا |
-| <bdi>OpenSSF Scorecard</bdi> | بطاقة تقييم | نتائج <bdi>`.github/workflows/scorecard.yml`</bdi> | <bdi>`https://api.securityscorecards.dev/projects/github.com/Ahmed-G-Gad/apothem/badge`</bdi> | نعم |
-| <bdi>OpenSSF Best Practices</bdi> | سجلّ | مُدخَل المشروع على <bdi>bestpractices.dev</bdi> | <bdi>`https://www.bestpractices.dev/projects/16427/badge`</bdi> | لا |
-| الملاحظات | ثابت من <bdi>shields.io</bdi> | <bdi>GitHub Issues</bdi> | <bdi>`https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED`</bdi> | لا |
-| الوثائق | ثابت من <bdi>shields.io</bdi> | موقع الوثائق | <bdi>`https://img.shields.io/badge/docs-Fumadocs-0F172A`</bdi> | لا |
-| تنزيلات <bdi>npm</bdi> | سجلّ | سجلّ <bdi>npm</bdi> | <bdi>`https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads`</bdi> | لا |
+| أحدث إصدار | نقطة نهاية | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | لا |
+| حالة CI | أصلية في <bdi>GitHub</bdi> | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | نعم |
+| الترخيص | ثابتة | `LICENSE` (MIT) | `https://img.shields.io/badge/license-MIT-0F172A` | لا |
+| نسخة npm | سجلّ | سجلّ npm | `https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm` | لا |
+| بوابة التغطية | ثابتة | `pyproject.toml` `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | لا |
+| <bdi>OpenSSF Scorecard</bdi> | بطاقة تقييم | نتائج `.github/workflows/scorecard.yml` | `https://api.securityscorecards.dev/projects/github.com/Ahmed-G-Gad/apothem/badge` | نعم |
+| <bdi>OpenSSF Best Practices</bdi> | سجلّ | مُدخَلة المشروع في <bdi>bestpractices.dev</bdi> | `https://www.bestpractices.dev/projects/16427/badge` | لا |
+| الملاحظات | ثابتة | <bdi>GitHub Issues</bdi> | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | لا |
+| التوثيق | ثابتة | موقع التوثيق | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | لا |
+| تنزيلات npm | سجلّ | سجلّ npm | `https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads` | لا |
 
-لا يُفتَح هدف الرابط لأي شارة على <bdi>`github.com`</bdi> (الإصدارات، وسير العمل، وملف
-الرخصة، والمسائل) إلا ما دام المستودع عامًا.
+يخصّ العمود الأخير الصورة. أما الروابط إلى صفحات `github.com` فلا تفتح إلا ما دام المستودع علنيًا.
 
-ينشر سير عمل الشارات أيضًا ملفات نقاط النهاية <bdi>`coverage.json`</bdi>
-و<bdi>`security.json`</bdi> و<bdi>`supply-chain.json`</bdi> و<bdi>`docs.json`</bdi>
-لشارات مستقبلية؛ ولا يعرضها <bdi>README</bdi> اليوم.
+## كيف يُنشَر JSON نقطة النهاية
 
-يعمل <bdi>CodeQL</bdi> بوصفه سير عمل مخصّصًا هو <bdi>`.github/workflows/codeql.yml`</bdi>
-يحلّل سطحَي <bdi>Python</bdi> و<bdi>Actions</bdi>؛ أمّا مهمة <bdi>`security-scan`</bdi> في
-<bdi>`ci.yml`</bdi> فلا تُشغِّل إلا <bdi>bandit</bdi>، تاركةً نشر <bdi>CodeQL SARIF</bdi>
-لـ <bdi>`codeql.yml`</bdi>. وتستهلك شارة الأمان ملف <bdi>JSON</bdi> لنقطة النهاية الذي
-ينشره سير عمل الشارات بدلًا من شارة سير عمل أصلية في <bdi>GitHub</bdi>، فتبقى الشارة
-مستقرّة مهما تغيّرت بنية الماسحات الكامنة.
+1. يعمل `.github/workflows/badges.yml` بعد تشغيل `ci` ناجح عند دفع إلى هذا المستودع، أو حين تطلقه يدويًا.
+2. يقرأ وسم أحدث إصدار بالأمر `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'`. ويحتاج السحب إلى التاريخ الكامل (`fetch-depth: 0`)؛ ودونه تقرأ الشارة `unreleased`.
+3. يكتب `release.json` و`coverage.json` و`security.json` و`supply-chain.json` و`docs.json` بواسطة `jq -n` (`schemaVersion: 1`، و`label`، و`message`، و`color`)، ويفحص كلًا منها بالأمر `jq -e`، ويرفعها بوصفها الملف الناتج `badges`. ولا يستعمل README اليوم إلا `release.json`.
+4. ينزّل `.github/workflows/publish-static-site.yml` أحدث ملف `badges` ناتج ناجح إلى `site/dist/badges/` حين يبني الموقع. وإذا كان الملف الناتج مفقودًا أو منتهي الصلاحية، يُنشَر الموقع مع ذلك ويذكر السجل ذلك.
 
-## 4. آلية نشر <bdi>JSON</bdi>
+## أضِف شارة أو اسحبها
 
-يُنتِج <bdi>`.github/workflows/badges.yml`</bdi> ملفات <bdi>JSON</bdi> لنقاط النهاية.
-وسير العمل هذا:
-
-- يُطلَق عند <bdi>`workflow_run`</bdi> بعد اكتمال سير العمل <bdi>`ci`</bdi> (وعند
-  <bdi>`workflow_dispatch`</bdi> اليدوي لإعادة النشر دون تشغيل <bdi>CI</bdi>).
-- يحدّد أحدث وسم إصدار عبر
-  <bdi>`git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'`</bdi> على نسخة
-  مسحوبة بالسجلّ الكامل (<bdi>`fetch-depth: 0`</bdi>؛ ففي نسخة مسحوبة بعمق 1 لا يمكن
-  الوصول إلى أي كوميت موسوم وتعرض الشارة <bdi>`unreleased`</bdi>)، ونتيجة <bdi>CI</bdi>
-  الأب من حدث <bdi>`workflow_run`</bdi>.
-- يُولِّد كل ملف <bdi>JSON</bdi> عبر <bdi>`jq -n`</bdi> بحيث يطابق الخرج بصرامة مخطط
-  نقطة نهاية <bdi>shields.io</bdi> (<bdi>`schemaVersion: 1`</bdi>، إضافةً إلى
-  <bdi>`label`</bdi> و<bdi>`message`</bdi> و<bdi>`color`</bdi>).
-- يتحقّق من كل ملف <bdi>JSON</bdi> مُصدَر بـ <bdi>`jq -e`</bdi> قبل الرفع.
-- يرفع الدليل بوصفه مُنتَج سير عمل باسم <bdi>`badges`</bdi>.
-
-يتولّى <bdi>`.github/workflows/publish-static-site.yml`</bdi> نشر المُنتَجات إلى
-<bdi>`apothem.ahmedgad.com/badges/`</bdi>. فأثناء بناء الموقع، يُنزِّل سير العمل ذاك
-أحدث مُنتَج <bdi>`badges`</bdi> ناجح ويُجهِّزه تحت <bdi>`site/dist/badges/`</bdi>. وإذا
-كان المُنتَج غائبًا أو منتهي الصلاحية، يُنشَر الموقع رغم ذلك ويُسجِّل غياب مُنتَج الشارات
-في سجلات سير العمل بدلًا من نشر <bdi>JSON</bdi> معطوب.
-
-## 5. بروتوكول الصيانة
-
-أضِف شارة جديدة بتحديد شكلها أولًا:
-
-- إذا كانت الشارة تعكس حالة تشغيل سير عمل <bdi>CI</bdi>، ففضِّل الشكل الأصلي في
-  <bdi>GitHub</bdi>. فعنوان الشارة يحدّده ملف سير العمل؛ ولا تلزم أي بنية تحتية للنشر.
-- إذا كانت الشارة تعكس مقياسًا (عددًا، أو نسبة مئوية، أو سلسلة نسخة، أو تسمية متدرّجة)
-  يتحدّث مع الوقت، فاستخدم شكل نقطة نهاية <bdi>shields.io</bdi>. أضِف خطوة توليد
-  <bdi>JSON</bdi> إلى <bdi>`.github/workflows/badges.yml`</bdi> إلى جانب الخطوات الخمس
-  الموجودة، وأضِف عنوان المستهلِك <bdi>`apothem.ahmedgad.com/badges/<name>.json`</bdi>
-  إلى شريط الشارات في <bdi>README</bdi>.
-- إذا كانت الشارة تعكس قيمة نادرًا ما تتغيّر فعلًا (الرخصة، أو اللغة المستهدفة، أو وضع
-  الحوكمة)، فاستخدم الشكل الثابت من <bdi>shields.io</bdi>. ووثِّق وتيرة التغيير في جدول
-  المواصفات لكل شارة في هذا الملف عند إضافة الشارة.
-
-أوقِف شارة بإزالتها من <bdi>README</bdi> أولًا، ثم إزالة خطوة توليد <bdi>JSON</bdi>
-الخاصة بها من سير عمل الشارات، ثم إزالة صفّها من جدول المواصفات لكل شارة أعلاه. واجعل
-الحذف ذرّيًا كي لا يشير <bdi>README</bdi> أبدًا إلى مُنتَج <bdi>JSON</bdi> لا يُنتِجه
-سير العمل.
-
-## 6. المراجع المتقاطعة
-
-- سير عمل <bdi>CI</bdi> الذي تعكس شارة <bdi>CI</bdi> الأصلية في <bdi>GitHub</bdi> حالة
-  تشغيله: <bdi>`.github/workflows/ci.yml`</bdi>.
-- سير عمل الشارات الذي ينشر ملفات <bdi>JSON</bdi> لنقاط النهاية:
-  <bdi>`.github/workflows/badges.yml`</bdi>.
-- نطاق الموقع الثابت الذي يقدّم ملفات <bdi>JSON</bdi>:
-  <bdi>`apothem.ahmedgad.com`</bdi>.
-- مرجع مخطط نقطة نهاية <bdi>shields.io</bdi>:
-  [<bdi>https://shields.io/badges/endpoint-badge</bdi>](https://shields.io/badges/endpoint-badge).
+- **الإضافة:** اختر الصيغة أعلاه وأضِف صفًا إلى جدول README هنا. ولشارة نقطة النهاية، أضِف أيضًا خطوة تكتب JSON الخاص بها إلى `badges.yml`، واستعمل `apothem.ahmedgad.com/badges/<name>.json` في README. وللشارة الثابتة، اذكر في الصف كم مرة تتغيّر القيمة.
+- **السحب:** في تغيير واحد، أزِل الشارة من README، وخطوتها من `badges.yml`، وصفها من هنا. يجب ألا يشير README أبدًا إلى JSON لا يكتبه سير العمل.

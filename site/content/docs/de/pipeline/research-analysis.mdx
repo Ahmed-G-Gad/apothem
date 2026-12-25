@@ -1,81 +1,46 @@
 ---
 title: "/research-analysis"
-description: "/research-analysis — Analysiert die Rohdaten gemäß dem präregistrierten Plan: geplante Tests, Effektstärken mit Konfidenzintervallen, Robustheitsprüfungen und offengelegte Abweichungen."
+description: "Führt die geplante Analyse aus und berichtet Effektstärken, Intervalle und Abweichungen."
 machineTranslated: true
-sourceHash: "894ffd5e4e444bc1"
+sourceHash: "15693a1af49dca07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Leitender Forscher (Analyse)
-- **Pipeline-Position:** Kettenmitte
+Stufe 9. Führt die Tests aus, die der eingefrorene Plan nennt, und sagt, wie sicher jedes
+Ergebnis ist.
 
-Analysiert die Rohdaten gemäß dem präregistrierten Plan — führt die geplanten statistischen Tests auf der unabhängigen Analyseeinheit aus, berichtet Effektstärken mit Konfidenzintervallen (Glaubwürdigkeitsintervallen bei einem bayesianischen Plan; nicht nur p-Werte), wendet die Korrektur für multiple Vergleiche an, wo zutreffend, gibt an, wie mit fehlenden Daten umgegangen wurde, führt Robustheits- / Sensitivitätsprüfungen durch und legt jede Abweichung von der Präregistrierung offen.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/research-analysis
-```
-
-Mit Argumenten:
-
-```bash
+```text
 /research-analysis [--suite-name NAME] [--override] [--correction METHOD] [--alpha LEVEL]
 ```
 
-## Eingaben
+| Argument | Was es tut |
+| --- | --- |
+| `--correction METHOD` | Die Korrektur für mehrere Tests, etwa `bonferroni`, `holm` oder `benjamini-hochberg`. Standard: die aus dem Plan. |
+| `--alpha LEVEL` | Eine Signifikanzschwelle. Weicht sie vom Plan ab, wird das als Abweichung protokolliert. |
 
-Die Rohdaten am host-natürlichen Ort, den die Experiment-Stufe aufgezeichnet hat, plus `_inputs/preregistration.md` (der eingefrorene Analyseplan).
+Zu `--suite-name` und `--override` siehe die [gemeinsamen Regeln der Forschungsstufen](/docs/pipeline#rules-the-research-stages-share).
+Er braucht die Rohdaten, den eingefrorenen Plan und eine vollständige Aufzeichnung des Experiments.
 
-## Ausgaben
+## Was Sie erwartet
 
-`_outputs/analysis.md` (die präregistrierten Tests mit Effektstärken, KIs, Analyseeinheit und einem Verzerrungsurteil pro Domäne für jedes Hauptergebnis; die Korrektur für multiple Vergleiche; der Umgang mit fehlenden Daten; die Robustheitsprüfungen; und die offengelegten Abweichungen) + Abbildungen / Tabellen an einem host-natürlichen Ort.
+- Tests außerhalb des Plans werden als explorativ gekennzeichnet.
+- Jedes Ergebnis hat eine Effektstärke mit Intervall, nie nur einen p-Wert, in der
+  Form, die die Berichtsleitlinie Ihres Fachs oder der Publikationsort verlangt, und eine
+  Einstufung für jede Art von Verzerrung: niedrig, einige Bedenken oder hoch.
+- Ein bayesscher Plan wird mit Kredibilitätsintervallen und eigenen Prüfungen berichtet.
+- Auch Ergebnisse ohne Effekt werden berichtet, mit dem kleinsten Effekt, den die Studie
+  hätte finden können.
+- Wiederholte Messungen einer Einheit zählen einmal.
+- Jedes Ergebnis wird erneut ausgeführt und als bestätigt, fragil oder nicht verifiziert
+  markiert. Nur bestätigte Ergebnisse dürfen eine Aussage im Paper stützen.
 
-## Nachgelagert
+## Was geschrieben wird
 
-/research-paper (nachgelagerter Konsument)
+- `_outputs/analysis.md`: Ergebnisse, Umgang mit fehlenden Daten, Prüfungen und
+  Abweichungen.
+- `analysis/figures/` und `analysis/tables/` in Ihrem Projekt.
+- Bei einer langen Analyse: `_inputs/analysis-plan.md`.
 
-## Workflow-Phasen
-
-Der Befehl folgt dem standardmäßigen `/research`-Pipeline-Workflow:
-
-1. **Kontext laden** — Die Rohdaten und die Präregistrierung lesen.
-2. **Das Sequenz-Gate prüfen** — Bestätigen, dass die Experiment-Ausgaben vorhanden sind; andernfalls mit `Blocked: run /research-experiment first` anhalten.
-3. **Analysieren** — Die präregistrierten Tests auf der unabhängigen Analyseeinheit ausführen; Annahmen diagnostizieren, ohne die Diagnostik den Test wählen zu lassen; Effektstärken + KIs berichten; für multiple Vergleiche korrigieren; den Umgang mit fehlenden Daten angeben; Robustheits- / Sensitivitätsprüfungen durchführen.
-4. **Abweichungen offenlegen** — Jede Abweichung vom präregistrierten Plan festhalten. Ein Wechsel zu einer Ausweichlösung, die die Präregistrierung benennt, wird als geplante Anpassung protokolliert; jede andere Ersetzung ist eine Abweichung.
-5. **Das Übergabe-Manifest aktualisieren** — Den Analysepfad und die Abbildungen / Tabellen festhalten.
-6. **Die Analyse ausgeben** — `_outputs/analysis.md` + Abbildungen / Tabellen.
-
-## Statistische Disziplin
-
-- **Der Test folgt dem Design.** Der präregistrierte primäre Test bleibt bestehen, sofern nicht der eigene Ausweich-Auslöser der Präregistrierung greift; ein Screening-Test, der nicht verwirft, zeigt nicht, dass eine Annahme zutrifft.
-- **n zählt unabhängige Einheiten.** Wiederholte Messungen, Teilstichproben, Cluster und Seeds werden auf die Einheit aggregiert oder als Abhängigkeit modelliert, nie als unabhängige Replikate gezählt.
-- **Ein Nullergebnis wird auf drei Arten gelesen.** Das Effektstärkeintervall, das Äquivalenzergebnis gegenüber dem kleinsten interessierenden Effekt und eine Sensitivitätsaussage (der kleinste Effekt, der beim erreichten analysierten n nachweisbar ist) werden gemeinsam berichtet. Eine aus dem beobachteten Effekt berechnete Teststärke wird nie berichtet.
-- **Bayesianische Pläne nach ihren eigenen Maßstäben.** Ein präregistrierter bayesianischer Plan berichtet die Posterior-Zusammenfassung mit ihrem Glaubwürdigkeitsintervall, führt Prior-Sensitivitäts-, Berechnungsdiagnose- und Posterior-Predictive-Prüfungen durch, bevor irgendein Posterior berichtet wird, und verwendet für Nullergebnisse eine vorab festgelegte Region praktischer Äquivalenz.
-- **Verzerrung auf Ergebnisebene und Abbildungen.** Jedes Hauptergebnis trägt ein Urteil niedrig / einige Bedenken / hoch pro Domäne, ausgehend vom Register der Validitätsbedrohungen des Designs und nie zu einer einzigen Punktzahl summiert, und jede Abbildung erfüllt die Untergrenze für Codierung, Offenlegung der Unsicherheit und Barrierefreiheit.
-
-## Rigorositätsuntergrenze
-
-Ein stochastisches Verfahren wird für mindestens dreißig unabhängige Wiederholungen pro Instanz oder Bedingung ausgeführt, bei großer Streuung über die Wiederholungen im Verhältnis zu den geprüften Unterschieden auch häufiger, bis die zusammenfassenden Statistiken stabil sind. Seine Ergebnisse werden als bestes, mittleres, medianes, Standardabweichungs- und schlechtestes Ergebnis über die Wiederholungen hinweg berichtet, mit Konvergenzkurven und Verteilungsdiagrammen. Vergleiche verwenden nichtparametrische Tests — einen gepaarten Vorzeichen-Rang-Test paarweise, einen Omnibus-Rangtest mit Post-hoc-Korrektur über Methoden hinweg — berichtet mit einer Effektstärke der stochastischen Überlegenheit und einem Diagramm der kritischen Differenz. Ein Ergebnis rückt nur dann ins Paper vor, wenn es das Vorrückungs-Gate durchläuft: Es schlägt seine Vergleichsverfahren überzeugend und signifikant, und die Freigabe wird in einem auditierbaren Runbook protokolliert.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Blocked: run /research-experiment first | Keine Rohdaten | `/research-experiment` ausführen, um die Daten + das Protokoll zu erzeugen |
-| p-Wert ohne Effektstärke berichtet | Unvollständige statistische Berichterstattung | Effektstärken + Konfidenzintervalle berichten |
-| Abhängige Beobachtungen als Replikate gezählt | Wiederholte Messungen, Teilstichproben, Cluster oder Seeds als unabhängig behandelt | Auf die unabhängige Einheit aggregieren oder die Abhängigkeit modellieren; n zählt Einheiten |
-| Beobachtete Teststärke für ein Nullergebnis berichtet | Teststärke aus dem beobachteten Effekt berechnet | Sie streichen; das Intervall, das Äquivalenzergebnis und die Sensitivitätsaussage berichten |
-| Nicht offengelegte Analyseabweichung | Der Plan wich stillschweigend ab | Die Abweichung von der Präregistrierung offenlegen |
-
-## Beispiele
-
-```bash
-# Die Rohdaten gemäß dem präregistrierten Plan analysieren
-/research-analysis --suite-name my-study
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: [`/research-paper`](/docs/pipeline/research-paper). Ein Ergebnis, das
+die Kriterien verfehlt, geht zurück zum Design oder zum Experiment.

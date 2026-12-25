@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CodeBuddy and Trae subagent renderers write the frontmatter the vendors read.
 
 Both vendors take a Markdown agent file whose ``tools`` and ``disallowedTools``
@@ -53,13 +51,6 @@ _EXPECTED: dict[str, tuple[str, str | None, str, str | None, int]] = {
         _CB_DENY_WEB_ONLY,
         _TOOLS_SEARCH,
         "Write, Edit, Bash, TodoWrite",
-        20,
-    ),
-    "codebase-explorer": (
-        _TOOLS_SHELL,
-        _CB_DENY_READ_ONLY,
-        _TOOLS_SHELL,
-        "Write, Edit, TodoWrite",
         20,
     ),
     "convention-auditor": (
@@ -127,13 +118,6 @@ _EXPECTED: dict[str, tuple[str, str | None, str, str | None, int]] = {
         "Write, Edit, TodoWrite",
         20,
     ),
-    "test-runner": (
-        _TOOLS_SHELL,
-        _CB_DENY_READ_ONLY,
-        _TOOLS_SHELL,
-        "Write, Edit, TodoWrite",
-        15,
-    ),
 }
 
 
@@ -176,7 +160,7 @@ def _expected_frontmatter(
 
 def test_the_table_covers_exactly_the_agent_corpus() -> None:
     assert {p.stem for p in _SOURCES} == set(_EXPECTED)
-    assert len(_SOURCES) == 14
+    assert len(_SOURCES) == 12
 
 
 @pytest.mark.parametrize("source", _SOURCES, ids=lambda p: p.stem)
@@ -404,7 +388,7 @@ def test_a_grant_of_only_a_patterned_tool_is_an_empty_string(tmp_path: Path) -> 
 def test_codebuddy_carries_the_denials_its_settings_page_names(
     tmp_path: Path, tool: str
 ) -> None:
-    """Each is in CodeBuddy's "Tools Available to CodeBuddy" table: it stays denied."""
+    """Each is in CodeBuddy's "Tools Available to CodeBuddy Code" table: it stays denied."""
     source = _agent(
         tmp_path,
         f'name: "probe-agent"\ndescription: "d"\ndisallowedTools: "{tool}"\n',

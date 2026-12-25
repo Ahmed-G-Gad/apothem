@@ -1,12 +1,12 @@
-// SPDX-License-Identifier: MIT
+// The comparison table of the landing page.
 
 import { Check, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
  * Differentiation matrix rendered on the landing page. The rows and the
- * honest concessions are sourced from the repository's "How apothem compares"
- * section and the peer-differentiation source of truth — apothem trades raw
+ * honest concessions are sourced from the repository's "How Apothem compares"
+ * section and the peer-differentiation source of truth — Apothem trades raw
  * tool count for the governance and lifecycle discipline shipped around the
  * sync, and where a peer is stronger it is named.
  */
@@ -24,49 +24,50 @@ const columns = ['Apothem', 'File config managers', 'Cross-tool rule sync'] as c
 
 const rows: Row[] = [
   {
-    capability: "One source to many tools' native schemas",
-    apothem: { kind: 'yes', note: 'seventeen harness adapters' },
+    capability: "One source for many tools' own formats",
+    apothem: { kind: 'yes', note: 'twenty harness adapters' },
     fileManagers: { kind: 'no', note: 'copy or symlink, no translation' },
     ruleSync: { kind: 'yes', note: 'reaches more tools' },
   },
   {
-    capability: 'Synced unit',
-    apothem: { kind: 'yes', note: 'rules, skills, hooks, commands, MCP' },
+    capability: 'What it carries',
+    apothem: { kind: 'yes', note: 'rules, skills, subagents, commands, hooks, styles; MCP servers for three tools' },
     fileManagers: { kind: 'na' },
     ruleSync: { kind: 'yes', note: 'rules, MCP, commands, skills, hooks' },
   },
   {
-    capability: 'Governance corpus with a mechanical conformity gate',
+    capability: 'Checks for your rules and docs',
     apothem: { kind: 'yes', note: 'python -m apothem.conformity.gate' },
     fileManagers: { kind: 'no', note: 'config only' },
     ruleSync: { kind: 'no', note: 'config only' },
   },
   {
-    capability: 'Deterministic plan and research pipelines',
-    apothem: { kind: 'yes', note: '/plan-spec to /plan-execute, thirteen-stage /research' },
+    capability: 'Planning and research commands',
+    apothem: { kind: 'yes', note: '/plan and /research' },
     fileManagers: { kind: 'no', note: 'none' },
     ruleSync: { kind: 'no', note: 'none' },
   },
   {
-    capability: 'Audit fortress that detects and remediates',
-    apothem: { kind: 'yes', note: 'eleven-command sweep, /fortress re-audit loop' },
+    capability: 'Repository reviews that can fix what they find',
+    apothem: { kind: 'yes', note: 'nine reviews in /audit, fixes in /elevate' },
     fileManagers: { kind: 'no', note: 'none' },
     ruleSync: { kind: 'no', note: 'none' },
   },
   {
-    capability: 'Supply-chain hardened releases',
-    apothem: { kind: 'yes', note: 'SBOM, Sigstore, SLSA, npm provenance, Scorecard target' },
+    capability: 'Signed releases',
+    apothem: { kind: 'yes', note: 'signature, SBOM, SLSA and npm provenance' },
     fileManagers: { kind: 'no', note: 'none' },
     ruleSync: { kind: 'no', note: 'varies' },
   },
   {
-    capability: 'Reversible, verified lifecycle',
-    apothem: { kind: 'yes', note: 'backup, verify --json drift, uninstall of only Apothem files' },
+    capability: 'Check and undo an install',
+    apothem: { kind: 'yes', note: 'backup, verify, rollback, uninstall' },
     fileManagers: { kind: 'no', note: 'varies' },
     ruleSync: { kind: 'no', note: 'varies' },
   },
 ];
 
+/** One cell: a check or a dash with its note, or a lone dash for "not applicable". */
 function CellMark({ cell, accent }: { cell: Cell; accent?: boolean }) {
   if (cell.kind === 'na') {
     return (
@@ -99,6 +100,7 @@ function CellMark({ cell, accent }: { cell: Cell; accent?: boolean }) {
   );
 }
 
+/** The landing page's comparison table; it scrolls sideways on a narrow screen. */
 export function FeatureMatrix() {
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">

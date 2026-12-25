@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when the Claude Code plugin changed since the last release tag but its
 manifest version did not.
 
@@ -81,7 +79,14 @@ def _normalize(source: str) -> str:
 
 
 def base_tag(root: Path) -> str | None:
-    """Return the newest release tag reachable from HEAD, excluding HEAD's own."""
+    """Return the newest release tag reachable from HEAD, excluding HEAD's own.
+
+    Args:
+        root: The repository root.
+
+    Returns:
+        The tag, or None when no other release tag is reachable.
+    """
     head = _git(root, "rev-parse", "HEAD").stdout.strip()
     tags = _git(root, "tag", "--merged", "HEAD", "--list", "v*").stdout.split()
     best: tuple[tuple[int, int, int], str] | None = None
@@ -108,7 +113,15 @@ def _read(root: Path, ref: str | None, rel: str) -> str | None:
 
 
 def plugins_at(root: Path, ref: str | None) -> dict[str, Plugin]:
-    """Resolve every marketplace plugin at *ref* (``None`` = working tree)."""
+    """Resolve every marketplace plugin at *ref* (``None`` = working tree).
+
+    Returns:
+        Plugin name -> its source folder and version. Empty when there is no marketplace
+        file; a plugin with a remote source is left out.
+
+    Raises:
+        CheckError: The marketplace file is not valid JSON.
+    """
     raw = _read(root, ref, MARKETPLACE)
     if raw is None:
         return {}
@@ -145,7 +158,15 @@ def _content_differs(root: Path, base: str, path: str) -> bool:
 
 
 def find_problems(root: Path, base: str) -> list[str]:
-    """Return one message per plugin that changed without a version change."""
+    """Return one message per plugin that changed without a version change.
+
+    Args:
+        root: The repository root.
+        base: The tag or commit to compare with.
+
+    Returns:
+        The messages; empty when every changed plugin has a new version.
+    """
     before = plugins_at(root, base)
     problems: list[str] = []
     for name, now in plugins_at(root, None).items():
@@ -177,7 +198,15 @@ def find_problems(root: Path, base: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when nothing was found, no tag is reachable or ``--advisory`` is given; 1 when
+        a plugin needs a new version; 2 when the check could not run.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--base-ref",

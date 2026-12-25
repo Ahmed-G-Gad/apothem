@@ -1,18 +1,15 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-06-16 %%
-%% provenance: commands/research-theory.md §Workflow %%
-%% cross-reference: commands/research-spec.md (predecessor), commands/research-sources.md (successor), skills/research-suite/SKILL.md §Thirteen-Stage Research Lifecycle, rules/visual-leverage.md %%
+%% cross-reference: commands/research-spec.md (predecessor), commands/research-sources.md (successor), skills/research-suite/references/lifecycle.md, rules/visual-leverage.md %%
 flowchart TD
     Start[/research-theory invoked] --> Gate0{Sequence Gate: research-spec.md present?}
     Gate0 -->|no| Blocked[Halt: 'Blocked: run /research-spec first']
     Gate0 -->|yes| P1[Phase 1 ingest spec · select framework]
-    P1 --> Frame{Framework supplied or ratified?}
-    Frame -->|no| AskFrame[structured inquiry: ratify the theoretical framework]
+    P1 --> Frame{Framework supplied or approved?}
+    Frame -->|no| AskFrame[structured inquiry: approve the theoretical framework]
     AskFrame --> P1
     Frame -->|yes| P2[Phase 2 build theory of change · logic model]
     P2 --> Refute{Every theorized relation refutable?}

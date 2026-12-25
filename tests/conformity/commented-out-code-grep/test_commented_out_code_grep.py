@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the commented-out-code-grep validator.
 
 Covers the fixture pair plus the C5 precision fix: a prose comment run that

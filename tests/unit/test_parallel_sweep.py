@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for src/apothem/lib/parallel_sweep.
 
 The module backs the multi-file conformity-sweep that runs as a PreToolUse

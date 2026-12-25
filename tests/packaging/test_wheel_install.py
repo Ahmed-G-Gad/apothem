@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Clean-env built-wheel install + profile-validation smoke test (C5 / PK-4).
 
 Builds the wheel, installs it into an isolated fresh venv with NO source tree on

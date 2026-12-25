@@ -1,15 +1,11 @@
 ---
 title: "Kimi Code"
-description: "适用于 Kimi Code（GA）的 Apothem 工具适配器。"
+description: "Apothem 为 Kimi Code 配置的内容：项目 AGENTS.md 中的一个区块、.kimi-code 中的技能和子代理、如何让子代理被实际使用，以及更新会清除什么。"
 machineTranslated: true
-sourceHash: "0ae31afd4f1fbbbd"
+sourceHash: "6dc4061ee4048f33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **厂商：** Moonshot
-- **安装名称：** `kimi-code`
-- **状态：** GA
-- **原生配置：** `<project>/AGENTS.md`、`<project>/.kimi-code/skills/`、`<project>/.kimi-code/agents/` 以及 `<project>/.kimi-code/.apothem/support/`
+Moonshot 的 Kimi Code 会在项目的 `AGENTS.md` 中得到一个区块，外加 Apothem 的技能、命令和子代理，全部位于项目内。它的适配器已正式可用（GA）。
 
 ## 安装
 
@@ -17,117 +13,71 @@ sourceHash: "0ae31afd4f1fbbbd"
 apothem install --harness kimi-code --project /path/to/project
 ```
 
-适配器将共享的 Apothem 治理表面以一个由哨兵标记分隔的受管块写入项目根目录的 `AGENTS.md`（哨兵标记之外由操作者编写的文字会被保留）。它将技能以及包装为技能的命令安装到 Kimi Code 的原生项目技能目录 `<project>/.kimi-code/skills/` 中，并将 Apothem 的辅助器作为 Kimi Code 子代理安装到 `<project>/.kimi-code/agents/` 中（参见[子代理](#子代理)）。其他集合保存在位于 `<project>/.kimi-code/.apothem/support/` 的 Apothem 自有支持树下。除 Kimi Code 之外，还有许多编码工具会读取项目的 `AGENTS.md`，因此该块被写成面向整个项目的指导，不把任何单一工具指定为其读取者。其中一些工具只在部分项目、版本或设置下加载它，例如只在项目没有它们自己的指令文件时加载，安装说明会指出每个这样的工具并附上其条件（[工具注册表](/docs/reference/harness-registry#shared-roots)列出了它们）。
+把仓库根目录作为 `--project` 传入。Kimi Code 把最近的带 `.git` 的文件夹当作项目，并在那里查找
+`.kimi-code/`。
 
-Kimi Code 遵循通用的 AGENTS.md 约定读取项目根目录的 `AGENTS.md` 指令文件，项目配置位于 `<project>/.kimi-code/` 下。Kimi Code 从工作目录向上搜索，将最近的包含 `.git` 的目录视为项目根目录，因此请将仓库根目录作为 `--project` 传入。`<project>/.kimi-code/mcp.json` 表面归操作者所有；Apothem 会指明它，但不编写任何条目。
+## 写入的内容
 
-**写入的文件：** `<project>/AGENTS.md`（受管块），`<project>/.kimi-code/skills/` 下的技能和命令（作为技能），每个 Apothem 辅助器对应一个 `<project>/.kimi-code/agents/<name>.md`，`<project>/.kimi-code/.apothem/support/` 下的钩子、规则和模板集合，以及每次项目安装都会创建的数据文件夹，默认为 `<project>/.apothem/`（`contexts/`、`learning/`、`memory/`、`plans/`）。
+| 项目下的路径 | 说明 |
+| --- | --- |
+| `AGENTS.md` | 一个 Apothem 区块，其中的路径相对于项目。区块前后你自己的文字保持不变 |
+| `.kimi-code/skills/` | Apothem 的技能，以及以技能形式提供的命令 |
+| `.kimi-code/agents/<name>.md` | 每个 Apothem 子代理对应一个[子代理文件](#子代理) |
+| `.kimi-code/.apothem/support/` | 规则、模板和钩子脚本。Kimi Code 不加载它们，由 `AGENTS.md` 区块指向它们 |
+| `.apothem/` | 你的数据和计划 |
+
+- **其他工具也读取 `AGENTS.md`，** 所以区块中不指名任何单一工具。安装时会列出读取它的每个工具，以及在什么情况下读取（[工具注册表](/docs/reference/harness-registry#shared-roots)）。
+- **`.kimi-code/AGENTS.md`** 不会写入。文档没有说明它与项目的 `AGENTS.md` 哪个优先。从源码看，Kimi Code 两个都读，先读 `.kimi-code/AGENTS.md`。
+- **`.kimi-code/mcp.json` 中的 MCP 服务器**归你管理。Apothem 不添加任何服务器。
+- **模型和设置：** 见 Kimi Code 的[配置文件文档](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)。
+
+**浏览器与桌面：** Kimi Code 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
 
 ## 子代理
 
-根据 [Kimi Code 关于自定义子代理的文档](https://moonshotai.github.io/kimi-code/en/customization/agents.md)，Kimi Code 从 `.kimi-code/agents/`（或 `.agents/agents/`）中的 Markdown 文件读取子代理。安装会为全部十四个辅助器，每个在 `<project>/.kimi-code/agents/` 中写入一个文件。它只为项目安装，不写入 `~/.kimi-code/agents/` 文件夹。
+Kimi Code 从 `.kimi-code/agents/` 读取子代理，每个子代理一个 Markdown 文件（[自定义子代理](https://moonshotai.github.io/kimi-code/en/customization/agents.md)，读取于 2026-10-27）。Apothem 的子代理文件是普通的项目文件（[提交还是忽略它们](/docs/harnesses#helper-files-in-a-project)）。没有任何文件写入
+`~/.kimi-code/agents/`。
 
-每个文件保留辅助器的指令不变，并带有以下前置元数据键：
+**在消息或 `AGENTS.md` 中指名要求使用某个子代理。** 自 2026-10-25 的版本起，除非你要求交给子代理，否则 Kimi Code 自己完成工作。上述页面仍描述自动交给子代理的做法，因此这一行为可能会变。
 
-| 键 | Apothem 写入的内容 |
+| 键 | Apothem 写入的值 |
 | --- | --- |
-| `name`, `description` | 辅助器的名称和描述。 |
-| `tools` | 辅助器允许使用的工具，写成一个 Kimi Code 工具名称列表。 |
-| `disallowedTools` | 辅助器被拒绝使用的工具，写成一个 Kimi Code 工具名称列表。Kimi Code 在 `tools` 之后应用它。 |
+| `name`, `description` | 子代理自身的值 |
+| `tools` | 允许使用的工具，以 Kimi Code 工具名列表表示 |
+| `disallowedTools` | 禁止使用的工具，格式相同。Kimi Code 在应用 `tools` 之后应用它 |
 
-Kimi Code 精确匹配工具名称（区分大小写），并会对它没有对应工具的名称发出警告。因此安装会重命名 Kimi Code 拼写不同的两个工具，将 `WebFetch` 改为 `FetchURL`，将 `TodoWrite` 改为 `TodoList`，并省略 Kimi Code 没有对应工具的名称：`MultiEdit`、`NotebookEdit`、`PowerShell`、`Monitor`、`Artifact`、`TaskCreate` 和 `TaskUpdate`。被拒绝的工具仍保持被拒绝。如果某个辅助器允许的工具以这种方式全部消失，该文件会带有 `tools: []`，它不允许任何工具；省略 `tools` 则会允许所有工具。
+- **工具名必须完全一致。** 安装时把 `WebFetch` 写作 `FetchURL`，把 `TodoWrite` 写作
+  `TodoList`。它会省略 Kimi Code 没有的 `MultiEdit`、`NotebookEdit`、`PowerShell`、`Monitor`、`Artifact`、`TaskCreate` 和 `TaskUpdate`。如果子代理没有剩下任何允许的工具，会得到 `tools: []`，即不允许任何工具。如果不写这个键，它会得到所有工具。
+- **模型。** Kimi Code 没有为子代理指定模型的键。子代理使用主会话的模型，或 `config.toml`
+  中的 `[secondary_model]`。
+- **内置子代理保持不变。** `override` 能让项目文件替换内置子代理，Apothem 从不写入它。也不写入 `subagents`、`whenToUse` 或子代理的轮次上限。
+- **两处同名。** 项目文件优先于 extra、用户和插件层级。你在命令行上传入的子代理文件，以及你所在组织通过受管插件下发的子代理文件，优先于项目文件。从源码看，Kimi Code 还让 `.kimi-code/agents/`
+  优先于 `.agents/agents/`。Apothem 从不写入后者。
 
-安装从不写入 `model`（Kimi Code 没有用于子代理的模型键，子代理使用主会话的模型或 `config.toml` 中的 `[secondary_model]`）、`override`（它会让项目文件取代内置子代理）、`subagents`、`whenToUse`，也不写入 Apothem 的 `maxTurns`、`version`、`updated` 和 `portability` 键。
+## 技能
 
-需要了解的事项：
+- **不要在 `.kimi-code/skills/` 中沿用 Apothem 技能的名称。** 在这里，与之同名的你自己的技能不会被放过：安装和更新会替换它，卸载会移除它，`~/.apothem/backups/` 下会留一份副本，但没有任何提示消息。其他名称的技能保持不变。
+- **两个文件夹中同名。** 项目技能优先于用户主目录中的技能，例如另一个 Apothem 安装放到
+  `~/.agents/skills/` 中的技能。文档没有说明 `.kimi-code/skills/` 与项目的 `.agents/skills/`
+  哪个优先。从源码看，前者胜出。
+- **工具限制不生效。** Kimi Code 的[文档](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)列出了六个 `SKILL.md` 键（读取于 2026-10-24）：`name`、`description`、`type`、`whenToUse`、`disableModelInvocation`（或 `disable-model-invocation`）和 `arguments`。对其他键只字未提。从源码看，其他键会保留但不使用，因此技能的 `allowed-tools` 不限制任何东西。
+- **名称。** Kimi Code 自带 `/plan` 和 `/goal`，因此不安装 Apothem 的同名命令（[各安装方式下的名称](/docs/reference/harness-registry#command-names-on-each-install-path)）。
 
-- 子代理文件是普通的项目文件。将它们随项目一起提交，或者在 `.gitignore` 中列出 `.kimi-code/agents/`；Apothem 不替你做选择。
-- Kimi Code 在请求委派时才会使用辅助器。自其 2026-10-25 的版本起，它默认自己处理任务，而不会自行启动子代理，因此请在消息中或在 `AGENTS.md` 中按名称请求某个辅助器。厂商关于自定义子代理的页面仍然描述自动调度，因此这一点可能会改变。
-- `.kimi-code/agents/` 中的项目级文件优先于 extra、用户和插件级别上同名的定义。请为你自己的辅助器取与 Apothem 不同的名称。Kimi Code 的代码还会在共享的 `.agents/agents/` 文件夹（Apothem 从不写入它）之前读取 `.kimi-code/agents/`，并在两个同名文件中保留第一个；文档没有说明这一点。
-- 你自己的、与某个 Apothem 辅助器同名的文件会先保存到 `~/.apothem/backups/` 下，然后被替换。卸载不会将其放回。其他名称的文件绝不会被触碰。
-- 早期版本将辅助器文件保存在支持树中的 `.kimi-code/.apothem/support/agents/`，Kimi Code 不会从那里加载它们。`apothem update` 或 `apothem uninstall` 会先将该副本保存到 `~/.apothem/backups/` 下，然后将其移除。
+## 没有钩子
 
-## 配置档案到原生配置的映射
+Kimi Code 只从 `~/.kimi-code/config.toml` 或 `$KIMI_CODE_HOME/config.toml` 读取钩子（[hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)，读取于
+2026-10-24）。Apothem 一个钩子也不写：该文件在项目之外；条目中只要出现 `event`、`command`、`matcher` 和 `timeout` 以外的字段，整个文件就无法加载；而且 Apothem 以后无法只移除自己的条目。
 
-适配器读取 Apothem 的共享配置档案，并在每次 `apothem install` 或 `apothem update` 运行时渲染项目根目录的 `AGENTS.md` 指令表面。行为规则和治理语料落在 `AGENTS.md` 的受管块中。每个技能，以及每个包装为技能的命令，都落在 `.kimi-code/skills/<name>/SKILL.md`，这是 Kimi Code 会加载的项目技能目录。适配器只写入这个 Kimi 专属的文件夹，从不写入其他工具也会读取的 `.agents/skills/`。你自己以其他名称添加到 `.kimi-code/skills/` 中的技能会在安装、更新和卸载时保留。那里与某个 Apothem 技能同名的技能会被替换：安装和更新会覆盖它，卸载会移除它，每次都会先在 `~/.apothem/backups/` 下保存一份带时间戳的副本，并且安装不会打印关于该冲突的任何提示。请为你自己的技能取与 Apothem 不同的名称。
+## 检查、更新与卸载
 
-钩子、规则和模板集合被放置在 `.kimi-code/.apothem/support/` 下，并从指令表面引用。Kimi Code 不会从支持树加载它们，因此 Apothem 放在那里的副本是 `AGENTS.md` 块所指向的参考材料。该块以一个 Apothem 支持文件小节结尾，该小节以相对于项目根目录的形式，指明每种仓库风格的引用（`rules/<name>.md`、`templates/...`、`hooks/...`）所解析到的 `.kimi-code/.apothem/support/` 下的目录，因此已提交的 `AGENTS.md` 不携带任何特定于机器的路径。（Kimi Code 的行为依据其关于[技能](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)、[辅助器定义](https://moonshotai.github.io/kimi-code/en/customization/agents.md)和[钩子](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html)的自定义页面，技能和钩子于 2026-10-24 查阅，辅助器定义于 2026-10-27 查阅。）
+[通用章节](/docs/harnesses#check-update-and-uninstall)涵盖这三项。对于 Kimi Code，**更新和卸载会删除早期版本使用过的两个文件夹**
+`.kimi-code/.apothem/support/skills/` 和 `.kimi-code/.apothem/support/agents/`，连同其中你的任何文件。删除前会先复制一份到 `~/.apothem/backups/`，但一旦出现 10 个更新的备份集，这份副本就会被删除，所以把你的文件放在别处。
 
-## 未原生安装的内容
+## 问题与解决办法
 
-Kimi Code 为钩子记载了一个原生位置。适配器目前尚未写入该位置，原因如下。
+| 现象 | 处理办法 |
+| --- | --- |
+| Kimi Code 中缺少技能或子代理 | 确认 `--project` 是带 `.git` 的文件夹，然后重新安装 |
+| Kimi Code 从不使用子代理 | 指名要求使用它 |
 
-- **钩子。** Kimi Code 从 `~/.kimi-code/config.toml`（设置了该变量时为 `$KIMI_CODE_HOME/config.toml`）中的 `[[hooks]]` 数组读取钩子。Apothem 不写入任何钩子。该文件属于用户范围，而此适配器写入项目根目录之下；一个条目只允许四个字段（`event` 和 `command` 为必填，`matcher` 和 `timeout` 为可选），多出一个字段就会导致配置无法加载；并且 Apothem 没有可在日后只移除其自身条目的 TOML 合并机制。钩子辅助脚本保留在支持树中。
-- **技能前置元数据。** 厂商页面记载的 `SKILL.md` 键有 `name` 和 `description`（均为必填）、`type`、`whenToUse`、`disableModelInvocation`（也接受写作 `disable-model-invocation`）以及 `arguments`。它没有说明其他键的规则。技能按照它们在 Apothem 源中的前置元数据安装，因此 `version`、`updated`、`archetype`、`userInvocable`、`argument-hint`、`portability` 和 `allowed-tools` 等键会到达 Kimi Code，而 Kimi Code 可能会忽略或拒绝它们。
-- **同名技能。** Kimi Code 让项目级别优先于用户级别，因此 `<project>/.kimi-code/skills/` 中的技能优先于 `~/.agents/skills/` 中的同名技能，后者由另一个 Apothem 适配器写入。厂商页面没有说明在项目级别内部 `.kimi-code/skills/` 和 `.agents/skills/` 之间如何排序。
-
-{/* TODO(clarify): the hook install decision (user-scope TOML merge with
-surgical uninstall), whether the main session delegates to the helpers on its own
-(the vendor's page on custom subagents and its changelog of 2026-10-25 disagree), how Kimi Code treats a SKILL.md
-key outside the documented list, and how .kimi-code/skills/ ranks against
-.agents/skills/ inside the project level are open; see Open Questions in
-src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md. */}
-
-## 兼容性说明
-
-Kimi Code 从 `AGENTS.md` 或 `.kimi-code/AGENTS.md` 读取项目指令，并将 `.kimi-code/mcp.json` 识别为归操作者所有的 MCP 表面；Apothem 会指明该表面，但不向其中编写任何条目。在这两个指令文件中，适配器只写入项目根目录的 `AGENTS.md`，Kimi Code 将其作为项目指令读取；Kimi Code 文档没有说明当两个文件同时存在时以哪一个为准。Kimi Code 不暴露状态栏或输出样式文件表面，因此这些集合不会被物化。
-
-Kimi Code 运行在 Moonshot 的 Kimi 模型系列上；当前的模型和配置表面参见[厂商配置参考](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)。
-
-## 验证
-
-```bash
-apothem verify --harness kimi-code --project /path/to/project
-```
-
-verify 命令确认：
-
-1. 原生配置存在于预期路径。
-2. 每个受管目标都存在，包括技能目录和子代理目录；受管文件非空，并且 JSON 或 YAML 配置可以解析。添加 `--profile PATH` 还可以确认已安装的文件与该配置档案相符。对于 `.kimi-code/agents/`，检查的是该文件夹存在，而不是每个辅助器文件都在其中；命令 `apothem diff --harness kimi-code --project /path/to/project` 会列出缺失或过期的辅助器文件。
-3. 适配器专属的验证例程报告成功。
-
-## 更新
-
-```bash
-apothem update --harness kimi-code --project /path/to/project
-```
-
-根据当前的共享配置档案状态，重新派生项目根目录 `AGENTS.md` 的受管块、技能、子代理文件和支持集合。在技能迁移到 `.kimi-code/skills/` 之前进行的安装上运行更新，会移除旧的 `<project>/.kimi-code/.apothem/support/skills/` 目录，从而使每个技能只存在一份。在辅助器迁移到 `.kimi-code/agents/` 之前进行的安装上运行更新，会以同样的方式移除旧的 `<project>/.kimi-code/.apothem/support/agents/` 目录。每个被移除的目录都会先在 `~/.apothem/backups/` 下保存一份带时间戳的副本。你自己放在这两个旧目录中的任何文件都会随之被移除；一旦该工具存在 10 个更新的备份集，它的备份就会被删除，因此请把你的文件放在别处。
-
-## 卸载
-
-```bash
-apothem uninstall --harness kimi-code --project /path/to/project
-```
-
-移除项目根目录 `AGENTS.md` 中的 Apothem 块，并保留哨兵标记之外的所有文本。只有当文件中已无其他内容时才会删除该文件。同时移除 Apothem 放置在 `<project>/.kimi-code/skills/` 下的技能（你以其他名称添加到那里的技能会保留）、`<project>/.kimi-code/agents/` 下的子代理文件（你以其他名称添加到那里的文件会保留，该文件夹变空时会被移除），以及 `<project>/.kimi-code/.apothem/support/` 下的支持文件，包括从未更新过的安装中旧的支持树 `skills/` 和 `agents/` 目录。在变更之前，会在 `~/.apothem/backups/` 下保存每个文件的一份带时间戳的副本；项目中不会留下备份文件。共享配置档案 YAML 与 Apothem 引擎不受影响。
-
-## 合规闸门
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-请在你的项目文件夹中运行它。在 Windows 上，请用 `python` 代替 `python3`，并使用完整路径，因为 Windows PowerShell 和 cmd 不会展开 `~`：PowerShell 中为 `$HOME\.apothem\src\apothem\conformity\gate.py`，cmd 中为 `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`。该路径是安装程序放置引擎的位置，`-E -s` 让你的 `PYTHONPATH` 和用户 site-packages 不会进入闸门；[合规闸门](/docs/conformity-gate)解释了这两点以及其他安装方式。
-
-## 故障排查
-
-| 症状 | 修复方法 |
-|---------|-----|
-| 找不到配置文件 | 重新运行 `apothem install --harness kimi-code --project /path/to/project` |
-| 验证失败 | 运行 `apothem update --harness kimi-code --project /path/to/project`，然后再次验证 |
-| Kimi Code 中缺少技能或辅助器 | 检查 `--project` 是否指向仓库根目录（包含 `.git` 的目录），然后重新运行安装 |
-| Kimi Code 从不使用某个辅助器 | 按名称请求它。除非请求委派，否则 Kimi Code 会自己处理任务 |
-| 意外的配置内容 | 检查 `~/.config/apothem/profile.yaml` 或 `--profile PATH`，然后重新运行 `apothem update --harness kimi-code --project /path/to/project` |
-
-## 配置开关
-
-| 标志 | 默认值 | 说明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 预览安装而不写入文件。 |
-
-## 另请参阅
-
-- [所有工具](/docs/harnesses)——受支持工具的完整目录
-- [安装指南](/docs/install)——将 Apothem 安装到此工具中
-- [`apothem harnesses` 参考](/docs/cli-reference/harnesses)——从 CLI 列出并检查适配器
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

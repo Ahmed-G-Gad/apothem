@@ -1,0 +1,71 @@
+---
+title: "Cline"
+description: "Yang disiapkan Apothem untuk Cline: satu berkas aturan global dan skill bersama untuk CLI, ekstensi IDE, dan SDK, tempat masing-masing, serta apa yang tetap milik Anda."
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+Cline, asisten sumber terbuka dari Cline Bot, mendapat satu berkas aturan yang berlaku di
+setiap ruang kerja, ditambah skill Apothem. CLI, ekstensi IDE, dan SDK memakainya
+bersama. Adapter-nya sudah tersedia umum (GA).
+
+## Instalasi
+
+Pasang Cline CLI lebih dulu: `npm install -g cline`, dengan Node.js 20 atau lebih baru
+([memasang Cline](https://docs.cline.bot/getting-started/installing-cline.md)). Lalu:
+
+```bash
+apothem install --harness cline
+```
+
+## Yang ditulis
+
+| Path | Apa isinya |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | Satu blok Apothem berisi profil Anda dan aturan secara ringkas. Teks Anda di sekitarnya tetap |
+| `~/.cline/.apothem/` | Data Anda: `contexts/`, `learning/`, dan `memory/` |
+| `~/.agents/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap yang dikutip skill |
+| `~/.config/apothem/agents/` | Agen pembantu Apothem, untuk rujukan |
+
+- **Aturan.** Berkas ini tidak punya header, jadi Cline menerapkannya di mana saja
+  ([aturan](https://docs.cline.bot/customization/cline-rules.md)). Berkas lain di
+  folder itu dibiarkan apa adanya. Cline juga membaca `.clinerules/`, `.cline/rules/`, dan `AGENTS.md`
+  di sebuah ruang kerja, dan aturan ruang kerja mengalahkan aturan global.
+- **Berkas mana yang dibaca Cline di sana.** Dokumentasinya tidak menyebutkan. Sumber CLI, dibaca pada
+  2026-12-21, membaca berkas `.md`, `.markdown`, dan `.txt` di tingkat teratas folder.
+- **Skill.** Cline memulai sebuah skill saat permintaan Anda cocok dengan deskripsinya, atau saat Anda mengetik
+  `/` dan memilihnya ([skill](https://docs.cline.bot/customization/skills.md)). Apothem belum
+  memastikan apa yang dilakukan Cline terhadap kunci header `SKILL.md` yang tidak dicantumkannya.
+- **Agen pembantu.** Cline tidak mendokumentasikan format berkas untuk folder `agents/`-nya. Berkas aturan
+  menyuruhnya membaca berkas agen pembantu dan memberikan teksnya ke subagen.
+- **Hook tidak dipasang.** Cline menjalankannya sebagai kode dalam plugin JavaScript atau
+  TypeScript.
+- **MCP dan pengaturan tetap milik Anda.** Apothem tidak menulis `cline_mcp_settings.json` atau
+  `global-settings.json` di `~/.cline/data/settings/`.
+- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Cline tidak memakai satu pun, tetapi alat
+  lain yang membaca `~/.agents/skills/` memakainya.
+
+**Browser dan desktop:** Cline tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+
+## Folder Cline lain
+
+Atur `CLINE_DIR` dan baik Cline maupun instalasi memakai folder itu, bukan `~/.cline/`
+([konfigurasi](https://docs.cline.bot/getting-started/config.md)). Skill dan
+berkas di `~/.config/apothem/` tidak berpindah.
+
+- Atur dengan cara yang sama di tempat Anda menjalankan Cline dan di tempat Anda menjalankan Apothem.
+- Pakai path lengkap. Apothem tidak mengekspansi `~` di awal, dan path relatif bergantung pada
+  folder tempat Anda berada.
+- Path di dalam direktori home Anda yang diarahkan oleh tautan ke luar menghentikan instalasi dan
+  pencopotan sebelum keduanya mengubah apa pun.
+
+## Masalah dan perbaikan
+
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Berkas aturan ada di folder yang salah | Periksa `CLINE_DIR`. Atur seperti yang dilihat Cline, lalu pasang lagi |
+
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

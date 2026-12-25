@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The POSIX installer's cosign release mode (``APOTHEM_VERIFY=release``/``auto``).
 
@@ -102,7 +100,7 @@ requires_no_host_cosign = pytest.mark.skipif(
 
 # What every fixture archive ships, under ARCHIVE_ROOT.
 BASE_MEMBERS: dict[str, bytes] = {
-    "src/apothem/__init__.py": b"# SPDX-License-Identifier: MIT\n",
+    "src/apothem/__init__.py": b"",
     "pyproject.toml": b'[project]\nname = "fixture"\nversion = "9.9.9"\n',
 }
 

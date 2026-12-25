@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Packaged JSON schemas are served at their ``$id`` URLs.
 
 Each ``src/apothem/schemas/*.schema.json`` declares

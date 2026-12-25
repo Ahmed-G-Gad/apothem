@@ -1,49 +1,38 @@
 ---
 title: "Apothem vs raw Kiro config"
-description: "Hand-maintaining Kiro's steering files under .kiro/steering/ versus rendering them from Apothem's shared profile."
+description: "What you write by hand for Kiro's steering files, agents and hooks, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kiro reads steering from a `.kiro/steering/` directory of Markdown files.
-Apothem's kiro adapter renders a dedicated `apothem-rules.md` steering file
-from the shared profile. This page contrasts hand-maintaining that config
-against managing it with Apothem.
+Kiro reads steering files from `.kiro/steering/`
+([steering](https://kiro.dev/docs/steering/)).
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | Files in `.kiro/steering/` | One file, `.kiro/steering/apothem-rules.md`, with `inclusion: always` |
+| Skills and commands | Folders in `~/.kiro/skills/` | Written to that folder, one copy for every project |
+| Helpers | Files in `.kiro/agents/`, with Kiro's tool categories | Twelve files in that folder, converted, for Kiro IDE 1.0 and Kiro CLI V3 |
+| Hooks | JSON files in `.kiro/hooks/` | Two in `.kiro/hooks/apothem.json`: `SessionStart` and `PostCompact`. No guard before a tool call |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author steering rules | Hand-write each file under `.kiro/steering/` | Rendered from the shared corpus |
-| Keep foundation files untouched | Remember not to overwrite `product.md` / `tech.md` / `structure.md` | The adapter writes only `apothem-rules.md` |
-| Keep rules aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Share reusable skills and commands | Hand-copy each skill folder into `~/.kiro/skills/` and keep the copies current | Written to `~/.kiro/skills/` by the adapter, one copy for every project, and refreshed on `apothem update` |
-| Keep reusable helpers in sync | Hand-write each custom agent file under `.kiro/agents/` and track Kiro's tool categories | Fourteen helpers written to `.kiro/agents/` with their tools translated, and refreshed on `apothem update` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness kiro --project <path>` |
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## What Apothem manages
+## What stays yours
 
-The kiro adapter renders the shared rules into a dedicated `apothem-rules.md`
-steering file with `inclusion: always` front matter and does not touch Kiro's
-operator-authored foundation files. It also writes Apothem's fourteen helpers
-as Kiro custom agents in `<project>/.kiro/agents/`, for Kiro IDE 1.0 and Kiro CLI
-V3. It also writes `.kiro/hooks/apothem.json` with two hooks: one runs when a
-session starts, and one restores the working state after Kiro compacts the
-conversation. It adds no hook on tool calls, so guardrail intent lives in the
-rule prose rather than a tool-call interception point.
-Every change to the shared rules re-renders the file on the next
-`apothem update`.
+- `product.md`, `tech.md`, `structure.md` and your other steering files.
+- Your specs, your other hook files and your MCP servers.
 
-## Migration path
+## Move over
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move the rules from your existing `.kiro/steering/` into the shared corpus.
-3. Run `apothem install --harness kiro --project <path>` to render the
-   `apothem-rules.md` steering file.
-4. Run `apothem verify --harness kiro --project <path>` to confirm the config
-   landed.
-5. Use `apothem update --harness kiro --project <path>` for every later change.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Read next
+```bash
+apothem install --harness kiro --project <path>
+apothem verify --harness kiro --project <path>
+```
 
-- [Kiro adapter reference](/docs/harnesses/kiro)
-- [Comparison overview](/docs/comparison)
+Run `apothem update --harness kiro --project <path>` after you change the profile or
+update Apothem.
+
+The [Kiro page](/docs/harnesses/kiro) has every file, limit and known problem.

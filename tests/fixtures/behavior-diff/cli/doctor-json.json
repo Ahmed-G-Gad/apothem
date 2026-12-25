@@ -30,14 +30,20 @@
       },
       {
         "installed": false,
+        "name": "cline",
+        "status": "not_installed",
+        "verified": null
+      },
+      {
+        "installed": false,
         "name": "codex",
         "status": "not_installed",
         "verified": null
       },
       {
         "installed": false,
-        "name": "cursor",
-        "status": "needs_project",
+        "name": "deepseek-harness",
+        "status": "not_installed",
         "verified": null
       },
       {
@@ -54,6 +60,12 @@
       },
       {
         "installed": false,
+        "name": "grok-build",
+        "status": "needs_project",
+        "verified": null
+      },
+      {
+        "installed": false,
         "name": "hermes",
         "status": "not_installed",
         "verified": null
@@ -61,6 +73,12 @@
       {
         "installed": false,
         "name": "kimi-code",
+        "status": "needs_project",
+        "verified": null
+      },
+      {
+        "installed": false,
+        "name": "muse-code",
         "status": "needs_project",
         "verified": null
       },
@@ -128,5 +146,5 @@
     "schema_version": 1,
     "version": "<VERSION>"
   },
-  "stdout": "{\"schema_version\": 1, \"version\": \"<VERSION>\", \"python\": \"<PYVER>\", \"platform\": \"<PLATFORM>\", \"profile_path\": \"<HOME>/.config/apothem/profile.yaml\", \"profile_exists\": false, \"profile_valid\": null, \"project\": null, \"harnesses\": [{\"name\": \"antigravity\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"claude-code\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"codex\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"cursor\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"gemini-cli\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"github-copilot\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"hermes\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"kimi-code\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"open-claw\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"opencode\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"qwen-code\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"windsurf\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"codebuddy\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"kiro\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"trae\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"zed\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"glm\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}], \"checks\": [{\"code\": \"profile.missing\", \"status\": \"info\", \"harness\": null, \"message\": \"No shared profile at <HOME>/.config/apothem/profile.yaml; install creates one.\", \"fix\": null}], \"all_ok\": true}\n"
+  "stdout": "{\"schema_version\": 1, \"version\": \"<VERSION>\", \"python\": \"<PYVER>\", \"platform\": \"<PLATFORM>\", \"profile_path\": \"<HOME>/.config/apothem/profile.yaml\", \"profile_exists\": false, \"profile_valid\": null, \"project\": null, \"harnesses\": [{\"name\": \"antigravity\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"claude-code\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"cline\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"codex\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"deepseek-harness\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"gemini-cli\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"github-copilot\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"grok-build\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"hermes\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"kimi-code\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"muse-code\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"open-claw\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"opencode\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"qwen-code\", \"installed\": false, \"verified\": null, \"status\": \"not_installed\"}, {\"name\": \"windsurf\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"codebuddy\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"kiro\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"trae\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"zed\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}, {\"name\": \"glm\", \"installed\": false, \"verified\": null, \"status\": \"needs_project\"}], \"checks\": [{\"code\": \"profile.missing\", \"status\": \"info\", \"harness\": null, \"message\": \"No shared profile at <HOME>/.config/apothem/profile.yaml; install creates one.\", \"fix\": null}], \"all_ok\": true}\n"
 }

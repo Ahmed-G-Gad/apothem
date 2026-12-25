@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The ``install --clean`` phase: clean-slate removal, then the profile restore.
 
 ``_clean_slate_phase`` runs the bounded clean-slate removal before a fresh

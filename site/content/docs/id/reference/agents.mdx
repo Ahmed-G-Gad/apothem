@@ -1,52 +1,44 @@
 ---
-title: "Helper"
-description: "Agen helper persisten untuk riset, audit, kualitas, dan orkestrasi dengan kontrak frontmatter dan protokol isolasi penyebaran."
+title: "Agen pembantu"
+description: "Agen pembantu yang disertakan Apothem, alat yang boleh dipakai masing-masing, dan apa yang diberlakukan setiap harness saat memasangnya."
 machineTranslated: true
-sourceHash: "1909aa56048b3cf9"
+sourceHash: "10019a8a3f800383"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Helper persisten berada sebagai berkas datar di bawah direktori helper
-kanonik dengan akhiran `<name>.md`. Jalur kanoniknya adalah:
+Agen pembantu (subagen) mengerjakan satu jenis tugas, seperti audit atau refaktor,
+dengan instruksi dan daftar alatnya sendiri. Harness yang memulai agen pembantu dengan
+sendirinya memilih salah satu berdasarkan deskripsinya; Anda juga bisa memintanya dengan menyebut nama.
 
-```text
-src/apothem/agents/
-```
+## Semua agen pembantu
 
-Setiap helper adalah peran yang terfokus, seperti riset, audit, kualitas,
-refactoring, atau scaffolding, dengan pembatasan tool dan system prompt-nya
-sendiri.
+{/* apothem:generated-reference:start */}
 
-Deskripsi setiap helper menyebutkan permintaan yang perlu dikirim kepadanya,
-setelah kata-kata "Use proactively for". Claude Code membaca kata-kata itu dan
-menyerahkan permintaan yang cocok kepada helper dengan sendirinya. Perintah atau
-skill yang mencakup cakupan yang sama, seperti `dependency-audit` atau
-`security-audit`, menyerahkan bagian pekerjaan itu kepada helper sebagai langkah
-bawaannya, bahkan di repositori kecil. Menyerahkan satu tugas kepada satu helper
-bukanlah tim agen: menjalankan beberapa agen sebagai satu tim tetap nonaktif
-sampai Anda mengatur `enforcement.agent_teams` di profil Anda.
+| Name | Description | Source |
+| --- | --- | --- |
+| `citation-auditor` | Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker. | [`src/apothem/agents/citation-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/citation-auditor.md) |
+| `convention-auditor` | Read-only audit of named repo files: naming, cross-refs, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit. | [`src/apothem/agents/convention-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/convention-auditor.md) |
+| `dependency-auditor` | Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for "audit our dependencies", "dependency risk before release". One CVE: vuln-triage; signing: supply-chain-audit. | [`src/apothem/agents/dependency-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/dependency-auditor.md) |
+| `design-critic` | Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review. | [`src/apothem/agents/design-critic.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/design-critic.md) |
+| `fact-checker` | Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for "fact-check this claim", "verify this stat/citation". Reports: research. | [`src/apothem/agents/fact-checker.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/fact-checker.md) |
+| `mcp-builder` | Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for &lt;API&gt;' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one. | [`src/apothem/agents/mcp-builder.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/mcp-builder.md) |
+| `memory-auditor` | Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor. | [`src/apothem/agents/memory-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/memory-auditor.md) |
+| `prompt-evaluator` | Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval. | [`src/apothem/agents/prompt-evaluator.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/prompt-evaluator.md) |
+| `quality-gate` | Read-only gate runner: runs the host's build, type-check, test, lint and security checks, or tests alone with root-cause triage; PASS/FAIL with evidence; never fixes. Use for 'run all checks', 'run the tests'. | [`src/apothem/agents/quality-gate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/quality-gate.md) |
+| `refactor-surgeon` | Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract. | [`src/apothem/agents/refactor-surgeon.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/refactor-surgeon.md) |
+| `research-scout` | Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: research; claims: fact-checker. | [`src/apothem/agents/research-scout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/research-scout.md) |
+| `security-scanner` | Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation | [`src/apothem/agents/security-scanner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/security-scanner.md) |
 
-Tabel dan daftar jalur di bawah menampilkan empat dari helper tersebut.
-Inventaris yang dihasilkan di akhir halaman ini mencantumkan setiap definisi
-helper.
+{/* apothem:generated-reference:end */}
 
-| Helper | Berkas | Pola | Kebijakan Model |
-|-------|------|---------|--------------|
-| Codebase Explorer | lihat jalur manifes di bawah | Riset | dipilih host |
-| Convention Auditor | lihat jalur manifes di bawah | Audit | dipilih host |
-| Quality Gate | lihat jalur manifes di bawah | Kualitas | dipilih host |
-| Memory Auditor | lihat jalur manifes di bawah | Audit | dipilih host |
+Sepuluh agen pembantu hanya bisa membaca. `mcp-builder` dan `refactor-surgeon` bisa mengubah berkas.
 
-Jalur manifes kanonik:
+Secara bawaan, perintah dan skill seperti `dependency-audit` dan `security-audit` menyerahkan sebagian
+pekerjaannya ke agen pembantu yang sesuai. Untuk pekerjaan yang sangat kecil, atau bila alatnya
+tidak bisa memulai agen pembantu, perintah dan skill itu mengerjakannya sendiri dan menyebutkannya di laporan.
+Menjalankan beberapa agen sebagai tim adalah hal terpisah, dan nonaktif sampai Anda mengatur `enforcement.agent_teams` di
+profil Anda.
 
-```text
-src/apothem/agents/codebase-explorer.md
-src/apothem/agents/convention-auditor.md
-src/apothem/agents/quality-gate.md
-src/apothem/agents/memory-auditor.md
-```
-
-## Kontrak frontmatter
+## Frontmatter
 
 ```yaml
 ---
@@ -60,106 +52,52 @@ maxTurns: <integer>
 ---
 ```
 
-`tools` bersifat opsional. Helper yang menghilangkannya mewarisi setiap tool
-yang dimiliki sesi, termasuk tool MCP yang terhubung, dan `disallowedTools`
-membawa batasnya. Keempat belas helper yang dikirimkan mencantumkan `tools`.
+Agen pembantu yang tidak mencantumkan `tools` mewarisi setiap alat yang dimiliki sesi, termasuk alat MCP
+yang tersambung, dikurangi yang ditolak `disallowedTools`. Kedua belas agen pembantu yang disertakan
+mencantumkan `tools`, sehingga tidak satu pun bisa menjangkau alat MCP sampai Anda
+[memberikannya](/docs/reference/mcp#give-a-helper-access-to-mcp-servers).
+[Skema artefak](/docs/reference/artifact-schema#helper) membahas setiap kunci.
 
-## Server MCP yang terhubung
+`maxTurns` adalah batas giliran milik agen pembantu itu sendiri. Untuk mengubahnya di harness yang batas gilirannya disebut
+tabel di bawah, atur `agents.max_turns` dan jalankan `apothem update --harness <name>`:
 
-Helper yang mencantumkan `tools` hanya dapat memanggil apa yang
-dicantumkannya. Claude Code menerima tool MCP ke dalam daftar itu hanya ketika
-entrinya menyebut servernya, seperti `mcp__<server>__*`; `mcp__*` polos
-didokumentasikan sebagai entri `disallowedTools` dan tidak di tempat lain. Nama
-server adalah milik orang yang menghubungkannya, sehingga helper yang
-dikirimkan tidak dapat menyebutnya.
-
-`citation-auditor` dan `research-scout` mencari sumber ilmiah. Masing-masing
-dikirimkan dengan `tools: Read, Glob, Grep, WebSearch, WebFetch` dan menolak tool
-yang menulis berkas, menjalankan perintah, memulai helper lain, atau
-menerbitkan: `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Bash`, `PowerShell`,
-`Monitor`, `Agent`, `Artifact`, dan tool daftar tugas. Tanpa pengaturan profil,
-keduanya tidak menjangkau tool MCP, dan keduanya mencari sumber melalui
-pencarian web dan pengambilan web.
-
-Untuk memberi salah satunya indeks ilmiah yang terhubung, sebut servernya di
-kunci `agent_mcp_servers` profil, yang memetakan nama agen ke nama server.
-Pemasangan mesin Claude Code (`apothem install`) kemudian menambahkan satu entri
-`mcp__<server>__*` per server yang disebut ke baris `tools` agen tersebut, dan
-tidak mengubah agen lain. Pemasangan Gemini CLI melakukan hal yang sama dengan
-satu entri `mcp_<server>_*` per server di daftar-izin `tools` agen, untuk nama
-server yang terdiri dari huruf, angka, dan `-`. Di keduanya, server yang disebut
-oleh `disallowedTools` milik agen itu sendiri tetap ditolak. Entri tersebut
-mengizinkan setiap tool dari server itu, termasuk tool yang menulis, jadi sebut
-hanya server yang Anda percayai untuk pencarian: instruksi helper membatasinya
-pada panggilan search, look-up, read, verify, dan resolve, tetapi harness hanya
-menegakkan nama-nama yang dicantumkan baris `tools`. Nama untuk agen yang tidak
-ada, atau yang tidak memiliki baris `tools` eksplisit, dilaporkan dan dilewati.
-
-Harness selain Claude Code dan Gemini CLI mengabaikan kunci ini. Pohon plugin
-Claude Code dirakit tanpa profil dan mempertahankan daftar polos, sehingga
-pengguna plugin mendefinisikan agen tingkat pengguna di bawah `~/.claude/agents/`
-sebagai gantinya. Sintaks profil, aturan nama server, dan solusi tersebut ada di
-[Memberi helper akses ke server MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers).
-
-## Konversi per harness
-
-Helper yang pemberian `tools`-nya, setelah `disallowedTools` diterapkan, tidak
-menyertakan satu pun tool penyunting berkas (`Write`, `Edit`, `MultiEdit`, atau
-`NotebookEdit`) bersifat hanya-baca. Helper tanpa pemberian `tools` bersifat
-hanya-baca ketika `disallowedTools` menolak setidaknya `Write` dan `Edit`.
-Setiap harness yang mengonversi helper menegakkan batas itu secara native,
-menyatakannya di instruksi helper, atau menghapus label hanya-baca:
-
-| Harness | Batas tool | Batas giliran | Model dan tingkat upaya |
-| --- | --- | --- | --- |
-| Claude Code | `tools` / `disallowedTools` sebagaimana ditulis, ditambah entri `mcp__<server>__*` apa pun yang ditambahkan kunci `agent_mcp_servers` profil ke baris `tools` yang dicantumkan; tanpa `tools`, setiap tool diwarisi, termasuk MCP | `maxTurns` | diwarisi (tidak diatur) |
-| Codex | tidak ada yang dipancarkan; instruksi helper menyatakannya, dan sandbox sesi induk mengatur penulisan | tidak tersedia | diwarisi (tidak diatur) |
-| Gemini CLI | daftar-izin `tools` berisi nama tool Gemini, ditambah entri `mcp_<server>_*` apa pun yang ditambahkan kunci `agent_mcp_servers` profil ke daftar eksplisit yang dicantumkan; tanpa `tools`, daftar-izin yang tersirat dari penolakan ditambah `mcp_*` | `max_turns` | diwarisi (tidak diatur) |
-| Qwen Code | `tools` / `disallowedTools` dalam nama tool Qwen; tanpa `tools`, tidak ada daftar yang dipancarkan, sehingga tool MCP diwarisi dan penolakan berlaku | tidak dipetakan | `model: inherit` |
-| OpenCode | `permission` dengan satu `deny` per tool yang ditolak dan tanpa `allow`, sehingga default OpenCode (termasuk permintaan konfirmasi sebelum membaca berkas `.env`) dan aturan Anda sendiri berlaku; tool MCP tidak dibatasi | tidak dipetakan | diwarisi (tidak diatur) |
-| Antigravity | tidak ada yang dipancarkan; deskripsi menghilangkan kata "read-only" | tidak tersedia | diwarisi (tidak diatur) |
-| CodeBuddy | `tools` / `disallowedTools` sebagai string berkoma, terbatas pada nama tool yang didokumentasikan CodeBuddy; tanpa entri MCP | `maxTurns` | diwarisi (tidak diatur) |
-| Trae | `tools` / `disallowedTools` sebagai string berkoma, terbatas pada nama tool yang didokumentasikan Trae; tanpa entri MCP | tidak tersedia | diwarisi (tidak diatur) |
-| GitHub Copilot | daftar-izin `tools` berisi alias Copilot (`read`, `search`, `edit`, `execute`, `web`, `agent`, `todo`) dengan penolakan dilipat ke dalamnya, karena Copilot tidak memiliki kunci penolakan; alias yang mencakup tool yang ditolak dihilangkan; tanpa entri MCP | tidak tersedia | diwarisi (tidak diatur) |
-| Cursor | tanpa daftar tool (Cursor tidak memilikinya); `readonly: true` untuk kelima helper hanya-baca tanpa `Bash`, dan helper hanya-baca lainnya menghilangkan label "read-only" | tidak tersedia | diwarisi (tidak diatur) |
-| Kimi Code | `tools` / `disallowedTools` sebagai daftar nama tool Kimi Code (`WebFetch` menjadi `FetchURL`, `TodoWrite` menjadi `TodoList`; nama yang tidak memiliki tool di Kimi Code dihilangkan); tanpa entri MCP | tidak tersedia | diwarisi (tidak diatur) |
-| Kiro | daftar-izin `tools` berisi kategori tool Kiro (`read`, `write`, `shell`, `web`, `subagent`) dengan penolakan dilipat ke dalamnya, karena daftar itu satu-satunya pembatasan yang ditulis; kategori yang mencakup tool yang ditolak dihilangkan; tanpa entri MCP | tidak tersedia | diwarisi (tidak diatur) |
-| Windsurf | daftar-izin `allowed-tools` berisi nama tool Devin (`read`, `edit`, `grep`, `glob`, `exec`, `write`) dengan penolakan dilipat ke dalamnya, karena Devin tidak memiliki kunci penolakan; tiga helper yang memerlukan tool web tidak dipasang; tanpa entri MCP | tidak tersedia | model subagen bawaan Devin (tidak diatur) |
-
-Hermes dan Open-Claw menerima berkas helper sebagai materi pendukung, bukan
-sebagai helper native.
-
-## Orkestrasi
-
-Penyebaran helper, protokol peluncuran paralel, penegakan kontrak
-pengembalian, dan disiplin isolasi berada di aturan orkestrasi. Pohon dispatch
-per pekerja berada di aturan pola orkestrasi, §Decision Tree. Jalur kanonik:
-
-```text
-src/apothem/rules/agent-orchestration.md
-src/apothem/rules/agent-orchestration-patterns.md
+```bash
+apothem profile set agents.max_turns.quality-gate 30
 ```
 
-## Inventaris Agen yang Dihasilkan
+Agen pembantu yang tidak Anda cantumkan mempertahankan angkanya sendiri. Instalasi yang hanya plugin tidak membaca pengaturan ini.
 
-{/* apothem:generated-reference:start */}
+## Apa yang diberlakukan setiap harness
 
-| Name | Description | Source |
+Sebuah agen pembantu hanya bisa membaca bila tidak ada alat penyunting berkas (`Write`, `Edit`, `MultiEdit`,
+`NotebookEdit`) yang tersisa setelah `disallowedTools`. Tanpa daftar `tools`, menolak
+`Write` dan `Edit` membuatnya hanya bisa membaca. Agen pembantu baca-saja yang memiliki `Bash`
+masih bisa mengubah berkas lewat shell; hanya instruksinya yang melarang hal itu.
+
+| Harness | Batas alat | Batas giliran |
 | --- | --- | --- |
-| `README` | Persistent agent definitions — the reusable sub-agent specifications the harness materializes whenever the orchestrator deploys a research, audit, or quality team. Each agent is a … | [`src/apothem/agents/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/README.md) |
-| `citation-auditor` | Read-only citation audit: checks each reference exists, matches its record, and says what the text cites it for. Use proactively for 'check my references', 'are these DOIs real', 'verify my .bib'. New sources: research-scout; one claim: fact-checker. | [`src/apothem/agents/citation-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/citation-auditor.md) |
-| `codebase-explorer` | Read-only code search: finds every use of a pattern, traces call/import dependencies, maps conventions, cites path:line. Use proactively for 'find every caller of X', 'where is Y used', 'what depends on Z'. Verdicts: code-audit, architecture-review. | [`src/apothem/agents/codebase-explorer.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/codebase-explorer.md) |
-| `convention-auditor` | Read-only audit of named repo files: naming, cross-refs, SPDX headers, frontmatter, orphans, registry gaps; PASS/FINDING per item. Use proactively for 'audit naming', 'check cross-references', 'find dead links'. Whole tree or fixes: ecosystem-audit. | [`src/apothem/agents/convention-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/convention-auditor.md) |
-| `dependency-auditor` | Read-only dependency risk audit: flags vulnerable, unpinned, duplicate and stale packages with lockfile evidence. Use proactively for "audit our dependencies", "dependency risk before release". One CVE: vuln-triage; signing: supply-chain-audit. | [`src/apothem/agents/dependency-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/dependency-auditor.md) |
-| `design-critic` | Read-only UI critique of code, screenshots or a page; ranks fixes by user impact. Use proactively for 'review this screen before we ship', 'what is wrong with this UI'. Not for writing UI. Floor audit: ui-design; WCAG: a11y-audit; CLI: ux-review. | [`src/apothem/agents/design-critic.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/design-critic.md) |
-| `fact-checker` | Read-only adversarial claim check: splits text into atomic claims, seeks 2+ independent sources, tries to refute each, gives cited verdicts. Use proactively for "fact-check this claim", "verify this stat/citation". Research: multi-source-research. | [`src/apothem/agents/fact-checker.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/fact-checker.md) |
-| `mcp-builder` | Scaffolds an MCP server from a tool/resource contract: typed tools, minimal surface, list-tools smoke test, SDK by stack. Use proactively for 'build an MCP server for &lt;API&gt;' or 'wrap these tools in MCP'. Not for explaining MCP or tuning/securing one. | [`src/apothem/agents/mcp-builder.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/mcp-builder.md) |
-| `memory-auditor` | Read-only audit of MEMORY.md and its topic files: checks each claim (counts, paths, scopes, dates) against disk, PASS/FAIL with evidence. Use proactively for 'audit MEMORY.md', 'is my memory file stale'. Artifact correctness: convention-auditor. | [`src/apothem/agents/memory-auditor.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/memory-auditor.md) |
-| `prompt-evaluator` | Read-only scoring of existing model outputs against an explicit rubric: PASS/FAIL per criterion with evidence, pass rates, regressions. Use proactively for 'score these outputs against my rubric'. Building an eval: eval-harness; campaign: eval. | [`src/apothem/agents/prompt-evaluator.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/prompt-evaluator.md) |
-| `quality-gate` | Read-only gate runner: runs the host's build, type-check, test, lint and security commands in order; PASS/FAIL per gate with evidence; never fixes. Use proactively for 'gate this branch', 'run all checks before I push'. Tests only: test-runner. | [`src/apothem/agents/quality-gate.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/quality-gate.md) |
-| `refactor-surgeon` | Behavior-preserving refactor of one named target: extracts its contract, re-derives clean-room, runs existing tests. Use proactively for 'refactor X without changing behavior', 'extract duplicated code into a helper'. Interactive: refactor-extract. | [`src/apothem/agents/refactor-surgeon.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/refactor-surgeon.md) |
-| `research-scout` | Read-only source discovery: facets a question, searches in parallel, ranks by authority, recency; finds DOIs, libraries. Use proactively for 'find the authoritative sources on X', 'find the RFC'. Report: multi-source-research; claims: fact-checker. | [`src/apothem/agents/research-scout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/research-scout.md) |
-| `security-scanner` | Read-only sweep for committed secrets, injection, unsafe eval/deserialization, CI config risk. Use proactively for "scan for secrets" or "check for injection". Audit: security-audit; deps: dependency-auditor; CVEs: vuln-triage; leaks: secret-rotation | [`src/apothem/agents/security-scanner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/security-scanner.md) |
-| `test-runner` | Read-only test runner: finds the test command, runs it, triages failures by root cause (file:line, assertion); never fixes. Use proactively for 'run the tests', 'triage the failures'. Writing tests: test-authoring. Lint/types/security: quality-gate. | [`src/apothem/agents/test-runner.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/agents/test-runner.md) |
+| Claude Code | `tools` dan `disallowedTools` seperti tertulis, ditambah server MCP yang Anda berikan | `maxTurns` |
+| Gemini CLI | Daftar yang diizinkan `tools` dengan nama Gemini, ditambah server MCP yang Anda berikan. Tanpa `tools`: daftar yang tersirat dari penolakan, ditambah `mcp_*` | `max_turns` |
+| Qwen Code | `tools` dan `disallowedTools` dengan nama Qwen. Tanpa `tools`, tidak ada daftar, sehingga alat MCP diwarisi | Tidak ada |
+| OpenCode | Satu `deny` per alat yang ditolak dan tanpa `allow`, sehingga bawaan OpenCode (seperti meminta konfirmasi sebelum membaca berkas `.env`) dan aturan Anda berlaku. Alat MCP tidak dibatasi | Tidak ada |
+| CodeBuddy | `tools` dan `disallowedTools`, hanya nama yang didokumentasikan CodeBuddy | `maxTurns` |
+| Trae | `tools` dan `disallowedTools`, hanya nama yang didokumentasikan Trae | Tidak ada |
+| GitHub Copilot | Daftar yang diizinkan `tools` berisi alias Copilot (`read`, `search`, `edit`, `execute`, `web`, `agent`, `todo`). Alias yang mencakup alat yang ditolak tidak disertakan | Tidak ada |
+| Kimi Code | `tools` dan `disallowedTools` dengan nama Kimi Code (`FetchURL` untuk `WebFetch`, `TodoList` untuk `TodoWrite`). Alat yang tidak dimilikinya tidak disertakan | Tidak ada |
+| Kiro | Daftar yang diizinkan `tools` berisi kategori Kiro (`read`, `write`, `shell`, `web`, `subagent`). Kategori yang mencakup alat yang ditolak tidak disertakan | Tidak ada |
+| Windsurf | Daftar yang diizinkan `allowed-tools` dengan nama Devin (`read`, `edit`, `grep`, `glob`, `exec`, `write`). Tiga agen pembantu yang memerlukan alat web tidak dipasang | Tidak ada |
+| Grok Build | `readonly: true` pada lima agen pembantu baca-saja tanpa `Bash`. Tanpa daftar alat; agen pembantu baca-saja lainnya kehilangan label "read-only" | Tidak ada |
+| Codex | Tidak ada. Instruksi agen pembantu menyatakan batasnya, dan sandbox sesi induk mengatur penulisan | Tidak ada |
+| Antigravity | Tidak ada. Deskripsinya membuang "read-only" | Tidak ada |
 
-{/* apothem:generated-reference:end */}
+Bila tabel tidak menyebut alat MCP, instalasi tidak menulis entri MCP. Tidak ada instalasi
+yang mengatur model atau effort: Qwen Code mendapat `model: inherit`, Windsurf memakai model subagen
+bawaan Devin, dan yang lain mengikuti sesi. Hermes dan Open-Claw
+menerima berkas agen pembantu sebagai bahan referensi, bukan sebagai agen pembantu native.
+
+## Menjalankan agen pembantu secara paralel
+
+[`agent-orchestration.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md)
+menetapkan kapan memakai agen pembantu, apa yang dikembalikan masing-masing, dan cara pekerjaan paralel tetap terpisah.
+[`agent-orchestration-patterns.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration-patterns.md)
+memuat pohon keputusannya.

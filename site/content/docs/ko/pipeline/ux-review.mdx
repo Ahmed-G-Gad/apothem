@@ -1,63 +1,35 @@
 ---
 title: "/ux-review"
-description: "/ux-review — CLI 인체공학, 문서, 온보딩에 대한 개발자 경험 검토."
+description: "명령줄, 오류, 설치, 문서를 처음 사용하는 사람의 눈으로 검토합니다."
 machineTranslated: true
-sourceHash: "4d56cada634c8904"
+sourceHash: "a879ff17fb92778e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **역할:** UX 검토자
-- **파이프라인 위치:** 요새
+처음 온 사람이 하듯이 프로젝트를 써 보고 걸림돌이 되는 것을 보고합니다. clig.dev, Nielsen
+Norman Group 휴리스틱, GNU 표준을 따릅니다. 화면에 대한 비평이 필요하면 대신
+`design-critic`을 요청하세요.
 
-CLI 인체공학, 문서, 온보딩에 대한 개발자 경험 검토.
+## 사용법
 
-## 정규 호출
-
-```bash
-/ux-review
+```text
+/ux-review path/to/repo/ [--focus SURFACE] [--dry-run]
 ```
 
-인자와 함께:
+| 인수 | 하는 일 |
+| --- | --- |
+| `path/to/repo/` | 필수. 저장소. |
+| `--focus SURFACE` | `cli`, `install`, `docs`, `errors`, `all`(기본값). |
+| `--dry-run` | 검사할 대상을 보고하고 아무것도 쓰지 않습니다. |
 
-```bash
-/ux-review [path/to/repo/] [--focus SURFACE] [--dry-run]
-```
+## 예상되는 동작
 
-## 입력
+- 사용자가 직접 다루는 것이 하나는 있어야 합니다: 명령줄, 설치 스크립트, 문서 사이트.
+  README가 없으면 발견 사항입니다. 소프트웨어를 설치, 업데이트, 제거하는 방법이 문서화되어
+  있지 않은 경우도 마찬가지이며, 패키지 관리자도 그런 방법으로 인정합니다.
+- 가능하면 실제 명령이나 페이지를 실행합니다. 그렇지 않으면 원본을 읽고 그렇다고
+  알립니다.
 
-README, 설치 스크립트, CLI 진입점을 갖춘 배포된 호스트 저장소
+## 작성하는 파일
 
-## 출력
-
-UX 발견 사항: `_inputs/ux-review-findings.md`
-
-## 하류
-
-감사 검토 시퀀스의 UX 검토 단계
-
-## 워크플로 페이즈
-
-이 명령은 다섯 단계를 실행합니다. 입력 수집, CLI 사용성 순회, 설치 흐름 및 오류 복구 감사, 문서 발견 가능성 점검, 그리고 검증 게이트를 거친 발견 사항 출력입니다.
-
-## 실패 모드
-
-| 증상 | 원인 | 복구 |
-|---------|-------|----------|
-| 전제 조건 미완료 | 의존 페이즈가 끝나지 않음 | 먼저 상류 페이즈를 완료한다 |
-| 품질 게이트 FAIL | 출력이 기준을 충족하지 않음 | 출력을 수정하고 다시 실행한다 |
-| 대상 미배포 | 대상에 운영자 대면 표면이 없음 | 배포된 저장소 루트를 전달한다 |
-
-## 예시
-
-```bash
-# Dry-run to preview what would happen
-/ux-review --dry-run
-
-# Execute against a host repository
-/ux-review path/to/repo/
-```
-
-## 상호 참조
-
-- [파이프라인 개요](/docs/pipeline)
-- [마스터 플랜 스위트 템플릿](/docs/reference/commands)
+`_inputs/ux-review-findings.md`.
+[감사 공통 규칙](/docs/pipeline#rules-the-audits-share)을 참고하세요.

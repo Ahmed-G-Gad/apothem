@@ -1,68 +1,41 @@
 ---
-title: "Resep pembangunan ulang aset"
-description: "Regenerasi semua aset merek raster dari sumber SVG master dengan resvg dan Pillow."
+title: "Resep membangun ulang aset"
+description: "Bangun ulang setiap logo, ikon, favicon, dan gambar sosial dari berkas SVG, dengan satu skrip."
 machineTranslated: true
-sourceHash: "5fbb8f47ac02d1c1"
+sourceHash: "a8618d710af1c1ff"
 ---
-{/* SPDX-License-Identifier: MIT */}
-
-Resep pembangunan ulang aset meregenerasi setiap aset raster dari SVG master.
-Ini adalah jalur pembaruan otoritatif untuk iterasi merek.
-
-## Kapan menjalankannya
-
-Jalankan resep pembangunan ulang ketika:
-
-- Sebuah SVG master (`assets/src/logo.svg`, `assets/src/logo-dark.svg`, `assets/src/logo-animated.svg` atau `assets/src/logo-animated-light.svg`) berubah.
-- Master favicon ringkas (`assets/favicon.svg`) berubah.
-- Master kartu sosial (`assets/src/og-banner.svg` atau `assets/src/twitter-card.svg`) berubah.
-- Ukuran raster baru dibutuhkan.
-- Anda ingin memverifikasi bahwa aset yang sudah di-commit masih cocok dengan sumber SVG.
-
-## Skrip
-
-| Skrip | Platform | Path |
-| --- | --- | --- |
-| `rebuild-assets-resvg.py` | Host mana pun dengan Python + resvg | `scripts/dev/rebuild-assets-resvg.py` |
-
-## Persyaratan
-
-Generator meraster setiap SVG dengan [resvg](https://github.com/linebender/resvg)
-dan menyusun set raster dengan [Pillow](https://python-pillow.org/):
-
-- **Pillow:** `pip install pillow`.
-- **resvg:** unduh binari rilis untuk platform Anda dari
-  [rilis resvg](https://github.com/linebender/resvg/releases) —
-  `resvg-win64.zip` di Windows, `resvg-linux-x86_64.tar.gz` di Linux, atau
-  `resvg-macos.zip` di macOS — ekstrak ke `PATH` Anda, atau arahkan skrip
-  ke binari tersebut dengan `--resvg <path>`.
-
-## Penggunaan
-
-Regenerasi setiap aset raster:
 
 ```bash
 python scripts/dev/rebuild-assets-resvg.py
 ```
 
-Berikan `--check-only` untuk memverifikasi bahwa toolchain tersedia tanpa
-meregenerasi aset apa pun:
+Jalankan dari akar repositori setelah Anda mengubah SVG di `assets/src/` atau
+`assets/favicon.svg`. Untuk memeriksa apakah gambar yang di-commit masih cocok dengan SVG, jalankan skrip lalu
+lihat `git status`.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --check-only
-```
+## Yang Anda perlukan
 
-Jika resvg tidak ada di `PATH` Anda, arahkan skrip ke binari tersebut:
+- [Pillow](https://python-pillow.org/): `pip install pillow`.
+- [resvg](https://github.com/linebender/resvg/releases): unduh
+  `resvg-win64.zip` (Windows), `resvg-linux-x86_64.tar.gz` (Linux), atau
+  `resvg-macos.zip` (macOS), lalu ekstrak ke folder di `PATH` Anda.
 
-```bash
-python scripts/dev/rebuild-assets-resvg.py --resvg /path/to/resvg
-```
+| Opsi | Efek |
+| --- | --- |
+| `--check-only` | Memeriksa bahwa alatnya ada, dan tidak menulis apa pun |
+| `--resvg <path>` | Menggunakan resvg ini, ketika tidak ada di `PATH` Anda |
 
-## Verifikasi
+## Yang ditulis
 
-Eksekusi yang berhasil meregenerasi raster mark terang dan gelap, set favicon
-PNG/ICO (ICO menyematkan lapisan 16, 32, dan 48 px), ikon Apple touch, ikon ekstensi
-VS Code (`vscode-extension/icon.png`), gambar OG/Twitter, dan mencerminkan subset yang
-disajikan di web —termasuk sumber logo hero yang dirujuk situs— ke `site/public/`.
-Setelah generasi, jalankan build situs dan periksa halaman Beranda, favicon tab
-peramban, dan PNG kartu sosial sebelum memublikasikan.
+- PNG logo terang dan gelap, serta salinan SVG logo.
+- PNG favicon, dan `favicon.ico` dengan versi 16, 32, dan 48 px.
+- Ikon Apple touch, aplikasi web, ekstensi editor, dan plugin.
+- Kartu Open Graph dan Twitter. Setiap PNG mencatat hash SVG yang menjadi sumber render-nya,
+  dan sebuah pengujian gagal bila keduanya tidak lagi cocok atau jumlah alat pada kartu salah.
+- Salinan berkas yang disajikan situs, di `site/public/`.
+
+Untuk ukuran baru, tambahkan dulu ke skrip. Sebelum memublikasikan, bangun situs dan lihat
+halaman beranda, favicon di tab browser, dan kartu sosial.
+
+Wordmark, `github-avatar.svg`, dan `social-preview.svg` tidak memiliki sumber di
+`assets/src/`: sunting di `assets/`, lalu jalankan skrip agar situs mendapat salinannya.

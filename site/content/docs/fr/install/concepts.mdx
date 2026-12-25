@@ -1,69 +1,46 @@
 ---
 title: "Concepts"
-description: "Glossaire définissant les profils partagés, les adaptateurs d'environnement, les règles, les hooks, les portails de conformité, les skills et les travailleurs délégués dans Apothem."
+description: "Glossaire des profils partagés, adaptateurs de harnais, règles, hooks, contrôles de conformité, skills et sous-agents dans Apothem."
 machineTranslated: true
-sourceHash: "193a5b7bebde1a9c"
+sourceHash: "d4b1e5246f5b8eb2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Une référence rapide des termes que vous rencontrerez tout au long de la documentation d'Apothem.
+Vous écrivez un seul **profil partagé**. Pour chaque **harnais** (un outil d'assistance au codage,
+comme Claude Code), un **adaptateur** transforme le profil et les fichiers que fournit Apothem
+en configuration propre à cet outil. Le [glossaire](/docs/glossary) couvre
+les autres termes.
 
-## Profil partagé
+## Les éléments avec lesquels vous travaillez
 
-Un fichier YAML validé par schéma à `~/.config/apothem/profile.yaml` (remplacé
-par `--profile PATH`). C'est la source de vérité unique de votre identité, de vos
-préférences et de votre configuration ; chaque adaptateur d'environnement le lit
-à l'installation et en dérive la configuration native de cet environnement.
+| Terme | Ce que c'est |
+| --- | --- |
+| Profil partagé | Un fichier YAML, `~/.config/apothem/profile.yaml` (ou `--profile PATH`), avec votre identité, vos préférences, vos règles et les paramètres des outils. Voir [Modifier le profil](/docs/how-to/editing-the-profile). |
+| Adaptateur de harnais | La partie d'Apothem qui écrit les fichiers d'un outil. Il y en a [vingt](/docs/harnesses). |
+| Portée utilisateur, portée projet | Un harnais de portée utilisateur se configure dans votre dossier personnel, un harnais de portée projet dans un projet que vous nommez avec `--project`. |
 
-## Adaptateur d'environnement
+## Ce qu'écrit une installation
 
-Un adaptateur propre à chaque plateforme qui traduit le profil partagé vers le format de configuration natif d'un
-environnement spécifique. Les runtimes pris en charge sont listés dans :
+| Élément | Ce qu'il fait |
+| --- | --- |
+| Règle | Un fichier Markdown qui dit à l'assistant comment se comporter. Cinq se chargent à chaque session, les autres seulement pour certains fichiers. Voir [Rédiger des règles](/docs/usage/writing-rules). |
+| Commande slash | Une tâche nommée que vous lancez en la tapant, comme `/plan-spec`. Voir [Commandes slash](/docs/reference/commands). |
+| Skill | Un fichier `SKILL.md` avec des instructions pour un type de tâche, chargé quand la tâche le demande. Voir [Skills](/docs/reference/skills). |
+| Sous-agent | Un assistant avec ses propres instructions et limites d'outils, comme un vérificateur de faits ou un analyseur de sécurité. Voir [Sous-agents](/docs/reference/agents). |
+| Hook | Un script que le harnais exécute lors d'un événement, comme le début d'une session ou juste avant l'écriture d'un fichier. Par défaut, les hooks donnent des rappels et des avertissements. Voir [Hooks](/docs/reference/hooks). |
+| Style de sortie | Un choix de ton et de format de réponse. Voir [Styles de sortie](/docs/reference/output-styles). |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
+Ce qu'un outil ne peut pas charger dans son propre format est gardé dans un dossier d'Apothem et
+nommé dans le fichier d'instructions de l'outil. Chaque [page de harnais](/docs/harnesses) énumère
+ce qui va où.
 
-Installer Apothem signifie toujours : installer le profil partagé, puis matérialiser un ou plusieurs
-adaptateurs.
+## Contrôle de conformité
 
-## Règle comportementale
-
-Un fichier Markdown sous src/apothem/rules/ qui est chargé à chaque interaction (toujours actif) ou
-seulement lors de l'édition de fichiers sous un chemin spécifique (filtré par chemin). Les règles codifient la manière dont
-l'environnement doit se comporter. Quatre règles sont toujours actives : `agnostic-posture`, `authority-inquiry`,
-`session-closure` et `context-management`. L'index des règles, `apothem-rule-index`, se charge avec
-elles et nomme chaque autre règle ainsi que le moment où la lire. Un environnement qui ne filtre pas les règles par
-chemin ne charge aucune des autres ; l'index est donc le moyen par lequel une session les trouve.
-
-## Hook
-
-Un script Python enregistré dans la configuration de hooks d'un environnement (settings.json pour Claude Code), qui se déclenche sur des événements du cycle de vie tels que PreToolUse, PostToolUse, SessionStart et Stop ; certains adaptateurs enregistrent aussi PreCompact et PostCompact. Les hooks appliquent les mandats de conformité en temps réel, avant que la sortie n'atteigne le disque. Les adaptateurs pour les environnements dépourvus de mécanisme de hook l'omettent.
-
-## Portail de conformité
-
-La fraction mécanique du portail de pré-émission à quinze barres (M1-M15) — les validateurs vérifiables par machine
-qui s'exécutent avant l'émission d'un artefact ; consultatifs par défaut, bloquants
-avec `--strict`. Le portail de pré-émission est le seuil de qualité ;
-le portail de conformité exécute ses barres vérifiables par machine, et les hooks appliquent les barres individuelles en temps réel.
+Des vérifications automatiques faites sur les fichiers avant qu'ils ne soient écrits ou commités, par
+exemple un champ manquant dans un fichier de règle. Le contrôle signale ce qu'il trouve et ne bloque que
+si vous ajoutez `--strict`. Voir [Contrôle de conformité](/docs/usage/conformity-gate).
 
 ## Suite de planification
 
-Un répertoire structuré à &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/ contenant une spécification, un plan maître, des fichiers
-PHASE.md par phase, et des artefacts de sortie. Le pipeline /plan gère les suites de planification.
-
-## Skill
-
-Une technique réutilisable, invocable par commande slash, regroupée dans un fichier SKILL.md sous
-src/apothem/skills/&lt;name&gt;/. Les skills étendent la surface des commandes slash au-delà du pipeline
-/plan intégré.
-
-## Travailleur délégué
-
-Un assistant persistant, au périmètre dédié, défini au chemin canonique :
-
-```text
-src/apothem/agents/<name>.md
-```
-
-Les travailleurs délégués prennent en charge la recherche, l'audit, le contrôle qualité et la gestion de la mémoire.
+Un dossier daté de fichiers de planification liés entre eux, sous `<project>/.apothem/plans/`, que
+les commandes `/plan` créent et suivent. Une nouvelle session peut le reprendre là où
+la précédente s'est arrêtée. Voir [Rédiger des plans](/docs/usage/authoring-plans).

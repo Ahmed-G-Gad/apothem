@@ -1,0 +1,75 @@
+---
+title: "learning"
+description: "CLI reference for the apothem learning command group."
+---
+
+Review what the opt-in learning loop captured.
+
+`learning` is a command group with one subcommand: `review`.
+
+## Synopsis
+
+```
+apothem learning review [--project PATH] [--profile PATH]
+                        [--quiet|-q] [--verbose|-v]
+                        [--format plain|json] [--json] [--no-color]
+```
+
+## Subcommands
+
+### `learning review`
+
+While `enforcement.learning_loop` is on (it is off by default), hooks and
+subagents save short signals, such as a failed tool call or a correction you made,
+in the workspace's `learning/signals.jsonl`. This command turns them into
+lessons:
+
+1. It groups the signals per subagent and rewrites one lessons file for each,
+   `learning/lessons/<name>.md` (`main.md` for the main conversation). While the
+   loop is on, a session start with hooks names `main.md` for the assistant to read.
+2. It writes a draft skill under `learning/skills/` for each lesson whose
+   confidence reaches `memory.lesson_promote_confidence`. A draft does nothing
+   until you move it into your tool's skills folder.
+
+The workspace is the folder the profile's `workspace` block names, `.apothem`
+in the project by default. With the learning loop off, or with no profile, the
+command reads and writes nothing and exits 0. It runs only when you or the
+assistant start it; on harnesses with session-start hooks, one line, at
+most once every `memory.review_notice_days` days (default 7), names the command
+while signals wait.
+
+| Option | Description |
+|---|---|
+| `--project PATH` | The project folder whose signals to review (default: the current folder). |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
+| `--format plain\|json` | Output format (default: `plain`). |
+| `--json` | Shorthand for `--format json`. |
+| `--no-color` | Disable ANSI color codes in output. |
+| `-h`, `--help` | Show help and exit. |
+
+## Examples
+
+```bash
+apothem learning review
+apothem learning review --project path/to/project --json
+```
+
+With `--json`, the document carries `status`, `command` (`learning review`),
+`learning_loop` (whether it is on), `signals` (how many were read),
+`lessons_files` (subagent name to file) and `promoted` (the draft skills written).
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Review finished, or the learning loop is off |
+| 1 | Invalid profile, missing project, or a signal store that cannot be read |
+| 64 | Usage error: an unknown option or command, or a missing or invalid value |
+
+## Related
+
+- [Hooks](/docs/reference/hooks#execution-signals): what the hooks record.
+- [Profile fields](/docs/reference/profile-fields): `enforcement.learning_loop`
+  and the `memory` settings.

@@ -1,8 +1,8 @@
 {
-  "title": "하니스 어댑터",
+  "title": "하니스",
   "pages": [
     "claude-code",
-    "cursor",
+    "grok-build",
     "gemini-cli",
     "github-copilot",
     "codex",
@@ -17,6 +17,9 @@
     "hermes",
     "open-claw",
     "kimi-code",
+    "muse-code",
+    "cline",
+    "deepseek-harness",
     "glm",
     "..."
   ]

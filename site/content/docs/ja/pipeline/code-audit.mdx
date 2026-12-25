@@ -1,62 +1,42 @@
 ---
 title: "/code-audit"
-description: "/code-audit — リポジトリコーパス規模のクロスファイル・フォレンジックコード監査。"
+description: "コードベースをファイル横断で監査します。--lens craft ではファイルごとに監査します。"
 machineTranslated: true
-sourceHash: "e3eda01338fca79b"
+sourceHash: "6d17ae91013f88b9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **役割：** 監査者
-- **パイプライン位置：** 要塞
+1 つのファイルだけでは分からない問題を見つけます。密結合、崩れたレイヤー構成、使われていないコードや重複コード、型やテストの不足、すべてのチェックを通過する論理エラーです。`--lens craft` を指定すると、代わりにファイルを 1 つずつレビューし、可読性、命名、エラー処理、複雑さ、コメントを確認します。コミットしていない変更には、使っているツール自体の変更レビューを使ってください。
 
-リポジトリコーパス規模のクロスファイル・フォレンジックコード監査。
+## 使い方
 
-## 正規の呼び出し
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-引数付き：
+| 引数 | 動作 |
+| --- | --- |
+| `path/to/repo/` | 必須。対象のリポジトリ。 |
+| `--lens` | `forensic`（既定）はファイル横断、`craft` はファイルごと、`all` は両方です。 |
+| `--focus` | `forensic` の場合: `type-hints`、`coverage`、`dead-code`、`duplicates`、`architecture`、`logic`、`all`（既定）。`craft` の場合: ファイルまたはフォルダー。 |
+| `--dry-run` | 確認する内容を報告し、何も書き込みません。 |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## 必要なもの
 
-## 入力
+`forensic` 観点には次が必要です。
 
-承認済みのソースレイアウト、テストカバレッジのベースライン、そして（SHARED+ では）合格した CI ゲートを備えたホストリポジトリ
+- **成功している CI**（[厳格度レベル](/docs/concepts/seriousness-tiers) `SHARED` 以上の場合）。先に失敗している CI を直してください。`PUBLIC_LAUNCH` では、この条件を上書きできません。
+- **テストカバレッジの基準値。** ない場合は、進め方を尋ねます。
 
-## 出力
+## 設定できる上限
 
-コーパスレベルの所見（`_inputs/code-audit-findings.md`）
+| 設定 | 既定値 | 指摘の対象 |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | モジュール間の長い連鎖 |
+| `audit.duplicate_min_lines` | 6 | 繰り返されるブロック |
+| `audit.module_max_lines` | 500 | 大きなファイル |
+| `audit.class_max_lines` | 200 | 大きなクラス |
+| `audit.feature_envy_calls` | 3 | 自身のクラスより別のクラスを多く使うコード |
 
-## 下流
+## 書き込まれるもの
 
-監査レビューシーケンスのフォレンジックコード監査ステージ
-
-## ワークフローのフェーズ
-
-このコマンドは 6 つのフォレンジックフェーズを実行します。入力の取り込み、ファイル横断の依存関係の走査、型ヒントとカバレッジの監査、デッドコードと重複の検出、アーキテクチャの整合性の監査、そして検証ゲートを伴う所見の出力です。
-
-## 失敗モード
-
-| 症状 | 原因 | 復旧 |
-|---------|-------|----------|
-| 品質ゲート FAIL | 出力が基準を満たさない | 出力を修正して再実行する |
-| 入力ファイルが欠落 | SHARED+ で CI ゲートの実行またはテストカバレッジのベースラインがない | ホストの CI パイプラインを先に実行してから、再実行する |
-
-## 例
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## 相互参照
-
-- [パイプライン概要](/docs/pipeline)
-- [マスタープランスイートテンプレート](/docs/reference/commands)
+`_inputs/code-audit-findings.md`。以前の監査ですでに報告した指摘事項には印を付けます。エクスポートされたコードを未使用と判断する前には確認を求めます。[各監査に共通するルール](/docs/pipeline#rules-the-audits-share)を参照してください。

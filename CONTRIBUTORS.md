@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Contributors
 
 **Purpose:** the roster of *everyone* who has contributed to Apothem, derived

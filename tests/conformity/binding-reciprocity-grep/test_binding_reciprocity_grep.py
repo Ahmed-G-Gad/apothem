@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral pass+fail coverage for the binding-reciprocity matcher.
 
 The per-file matcher enforces the in-file notation discipline of the
@@ -45,7 +43,7 @@ _CANONICAL_BINDINGS: Final[str] = "\n".join(
         "",
         "Body prose here.",
         "",
-        "## Bindings (§0.j five-direction)",
+        "## Bindings",
         "",
         "- **Drives →** the downstream consumer",
         "- **Driven by ←** the upstream gate",
@@ -72,7 +70,7 @@ def test_inline_code_arrow_in_bindings_is_not_flagged() -> None:
     # Bindings notation, so it must not be flagged.
     body = "\n".join(
         [
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Drives →** the consumer with signature `materialize(p) -> str`",
             "- **Driven by ←** the upstream gate",
@@ -85,7 +83,7 @@ def test_inline_code_arrow_in_bindings_is_not_flagged() -> None:
 def test_fenced_code_arrow_in_bindings_is_not_flagged() -> None:
     body = "\n".join(
         [
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Drives →** the consumer",
             "",
@@ -103,7 +101,7 @@ def test_prose_arrow_still_flagged_when_inline_code_present() -> None:
     # same line is still flagged.
     body = "\n".join(
         [
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Drives** -> target while `f() -> str` stays code",
         ]
@@ -127,7 +125,7 @@ def test_ascii_arrow_in_bindings_fails() -> None:
 def test_multiple_ascii_arrows_all_flagged() -> None:
     body = "\n".join(
         [
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Drives ->** target",
             "- **Driven by <-** source",
@@ -149,7 +147,7 @@ def test_ascii_arrow_outside_bindings_region_passes() -> None:
             "",
             "A -> B is a flow described in prose.",
             "",
-            "## Bindings (§0.j five-direction)",
+            "## Bindings",
             "",
             "- **Drives →** the downstream consumer",
         ]

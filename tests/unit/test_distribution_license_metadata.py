@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The distribution's license metadata covers every license it ships.
 
 PEP 639's ``License-Expression`` describes the whole distribution. The wheel
@@ -113,3 +111,25 @@ def test_npm_package_ships_every_declared_license_text() -> None:
     assert "src/apothem/" in files
     assert "LICENSE" in files
     assert "LICENSES/" in files
+
+
+# The Codex plugin bundle (a skill and its logo) and the VS Code extension
+# (``extension.js`` and its icon) ship no engine and no vendored file, so their
+# manifests declare MIT alone: adding PSF-2.0 there would claim a license for
+# code they do not carry.
+@pytest.mark.parametrize(
+    ("surface", "root"),
+    [
+        ("plugins/apothem/plugin.json", "plugins/apothem"),
+        ("plugins/apothem/.codex-plugin/plugin.json", "plugins/apothem"),
+        ("vscode-extension/package.json", "vscode-extension"),
+    ],
+    ids=["codex-plugin", "codex-plugin-fallback", "vscode-extension"],
+)
+def test_engine_free_bundles_declare_mit_alone(surface: str, root: str) -> None:
+    assert _json(surface)["license"] == "MIT", surface
+    shipped = [p for p in (_REPO_ROOT / root).rglob("*") if p.is_file()]
+    assert not [p for p in shipped if p.suffix == ".py"], f"{root} ships Python"
+    assert not [p for p in shipped if "_vendor" in p.parts], (
+        f"{root} ships vendored code"
+    )

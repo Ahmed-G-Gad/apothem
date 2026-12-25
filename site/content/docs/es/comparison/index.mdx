@@ -1,107 +1,82 @@
 ---
 title: "Comparación"
-description: "Cómo evaluar Apothem frente a la configuración de entornos mantenida a mano y otros enfoques de configuración, con una matriz de funciones y páginas por entorno."
+description: "Cuándo usar Apothem, cuándo conviene más una herramienta de sincronización, un administrador de dotfiles o editar a mano, y qué cubre cada uno."
 machineTranslated: true
-sourceHash: "e3a64866567c64ec"
+sourceHash: "e3463a425ad97dac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem es un gestor de configuración de entornos de IA agnóstico al host. Un
-único perfil compartido en `~/.config/apothem/profile.yaml` se materializa en
-diecisiete superficies de configuración nativas de entorno. Esta sección
-plantea cómo evaluar Apothem frente a las alternativas que ya usas.
+| Tu situación | Usa |
+| --- | --- |
+| Una sola herramienta, y sus archivos casi nunca cambian | Edita los archivos a mano |
+| Los mismos archivos en varias computadoras, sin traducción | Un administrador de archivos como chezmoi o GNU Stow |
+| El mayor número de herramientas, o sincronizar archivos ignore, permisos y comprobaciones de revisión | rulesync |
+| Una carpeta de reglas enviada a muchas herramientas | ruler |
+| Las mismas reglas, skills y ayudantes en varias de [veinte herramientas](/docs/harnesses), con comprobaciones, forma de deshacer y comandos de planificación, investigación y auditoría | Apothem |
 
-## Cómo se compara Apothem
+## Apothem y otras herramientas
 
-Los datos sobre otras herramientas de esta página corresponden al
-**2026-10-02** y se tomaron del README o de la documentación propios de cada
-proyecto (consulta [Fuentes](#fuentes)); vuelve a comprobarlos en cada versión
-menor.
+Los datos sobre los otros proyectos provienen de su propio README o documentación,
+leídos el 2026-10-02 ([fuentes](#fuentes)).
 
-Otras herramientas resuelven porciones adyacentes de este problema. Los gestores de archivos de configuración, como **chezmoi** y **GNU Stow**, colocan, enlazan o generan plantillas de archivos, pero nunca traducen una única fuente al esquema de configuración *nativo* de cada entorno. Las CLI de sincronización entre herramientas generan archivos por herramienta a partir de una sola fuente: **rulesync** genera configuración nativa para 60 herramientas de programación y dos estándares abiertos, a través de una unidad sincronizada que añade MCP, archivos ignore, permisos y comprobaciones de revisión, ninguno de los cuales sincroniza el manifiesto de Apothem; Apothem renderiza sus servidores MCP a partir del perfil mediante los materializadores de los adaptadores que los definen. **ruler** distribuye un único directorio `.ruler/` a 33 destinos, concatena las reglas en el archivo de instrucciones de cada herramienta y traduce los servidores MCP, las skills y los subagentes a configuración nativa. La diferencia de Apothem está en la **disciplina de gobernanza y de ciclo de vida que se distribuye junto con la sincronización**: una puerta de conformidad mecanizada, canalizaciones deterministas, una secuencia de revisión de auditoría y un ciclo de vida verificado y reversible.
-
-| Capacidad | Apothem | Gestores de configuración basados en archivos (chezmoi, Stow) | rulesync | ruler |
-| ---------- | :-----: | :----------------------------------: | :------: | :---: |
-| Una fuente hacia los esquemas nativos de muchas herramientas | Sí — diecisiete adaptadores de entorno | No — copia, enlace simbólico o plantilla, sin traducción | Sí — 60 herramientas más los estándares AGENTS.md y Agent Skills | En parte — reglas concatenadas en el archivo de instrucciones de cada herramienta; MCP, skills y subagentes escritos en forma nativa |
-| Unidad sincronizada | reglas, skills, subagentes, hooks, comandos de barra, output-styles, líneas de estado, plantillas, validadores de conformidad, esquemas, plantillas de instrucciones por entorno y la plantilla de ajustes de Claude Code | archivos arbitrarios | reglas, ignore, MCP, comandos, subagentes, skills, hooks, permisos, checks (instrucciones de comprobación para la revisión de código) | reglas, MCP, skills, subagentes |
-| Corpus de gobernanza (reglas de comportamiento más una puerta de conformidad mecánica) | Sí — el script `conformity/gate.py` | No | No — su función `checks` sincroniza comprobaciones de revisión de código con las herramientas; no hay puerta de conformidad sobre las reglas | No |
-| Canalizaciones deterministas de planificación e investigación | Sí — de `/plan-spec` a `/plan-execute`, `/research` de trece etapas | No | No | No |
-| Secuencia de revisión de auditoría que detecta y corrige | Sí — barrido de once comandos, bucle de reauditoría `/fortress` | No | No | No |
-| Memoria duradera entre sesiones | Sí — almacén `memory/records.json` bajo el directorio de datos de Apothem, creado en la instalación | No comparado | No indicado en su README | No indicado en su README |
-| Lanzamientos con la cadena de suministro endurecida | Sí — SBOM, Sigstore, SLSA, objetivo de Scorecard | No comparado | No indicado en su README | No indicado en su README |
-| Ciclo de vida reversible y verificado | Sí — copia de seguridad, `apothem verify --json`, una desinstalación que elimina solo los archivos de Apothem e informa de lo que tuvo que dejar | chezmoi: `chezmoi verify` comprueba cada destino; Stow: solo enlaces simbólicos | No indicado en su README | Copias de seguridad `.bak` y `ruler revert`; ningún comando de verificación en su README |
-
-Donde otra herramienta es más fuerte, se la nombra: **rulesync** llega a más del triple de herramientas y sincroniza MCP, archivos ignore, permisos y comprobaciones de revisión, algo que el manifiesto de Apothem no sincroniza; **ruler** llega a casi el doble de herramientas y tiene un comando de reversión propio. Apothem cambia el número bruto de herramientas por la disciplina de gobernanza, auditoría y ciclo de vida que se distribuye en torno a la sincronización (una puerta de conformidad, canalizaciones deterministas de planificación e investigación, una secuencia de revisión de auditoría de once comandos, memoria duradera y un ciclo de vida reversible y verificado), que ninguna de las dos herramientas de sincronización lleva.
+| | Apothem | chezmoi, GNU Stow | rulesync | ruler |
+| --- | --- | --- | --- | --- |
+| Escribe el formato propio de cada herramienta | Sí, 20 herramientas | No: copia, enlaza o rellena plantillas | Sí, 60 herramientas más los estándares AGENTS.md y Agent Skills | En parte, 33 herramientas: une las reglas en el archivo de instrucciones de cada herramienta y convierte servidores MCP, skills y subagentes |
+| Qué sincroniza | Reglas, skills, ayudantes, comandos, hooks, estilos de salida, líneas de estado y plantillas. Servidores MCP en [tres herramientas](/docs/reference/mcp) | Cualquier archivo | Reglas, archivos ignore, servidores MCP, comandos, subagentes, skills, hooks, permisos y comprobaciones de revisión de código | Reglas, servidores MCP, skills y subagentes |
+| Trae sus propias reglas y una [comprobación](/docs/usage/conformity-gate) de los archivos | Sí | No | No. Su función `checks` envía comprobaciones de revisión de código a las herramientas | No |
+| Comandos de planificación e investigación | Sí, `/plan` y `/research` | No | No | No |
+| Comandos de auditoría | Sí: `/audit` ejecuta nueve, y `/elevate --scope security` corrige y vuelve a comprobar | No | No | No |
+| Memoria entre sesiones | Sí, en archivos bajo la carpeta de datos de Apothem | No comparado | No se indica en su README | No se indica en su README |
+| Versiones publicadas firmadas | Sí: SBOM, firmas de Sigstore y procedencia SLSA | No comparado | No se indica en su README | No se indica en su README |
+| Comprobar y deshacer una instalación | `apothem verify`, `rollback` y `uninstall`, con copias de seguridad | chezmoi: `chezmoi verify`. Stow: solo enlaces | No se indica en su README | Copias de seguridad `.bak` y `ruler revert`. Ningún comando de comprobación en su README |
 
 ### Fuentes
 
-Todas consultadas el 2026-10-02, sobre la última versión de cada proyecto en esa fecha. Los README de rulesync y ruler se volvieron a leer el 2026-10-15 para la fila de memoria duradera; ninguno menciona una función de memoria.
+Los README de rulesync y ruler se volvieron a leer el 2026-10-15 para la fila de la memoria.
 
-- rulesync (npm `rulesync`): [README](https://github.com/dyoshikawa/rulesync#readme)
-  (tabla de herramientas admitidas: 60 herramientas de programación y dos
-  estándares abiertos) y
-  [referencia de formatos de archivo](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)
-  (la función `checks`).
-- ruler (npm `@intellectronica/ruler`): [README](https://github.com/intellectronica/ruler#readme)
-  (tabla de agentes admitidos, `--backup`, `revert`).
-- chezmoi: [página de inicio](https://www.chezmoi.io/) y
+- rulesync (npm `rulesync`): [README](https://github.com/dyoshikawa/rulesync#readme),
+  para la tabla de herramientas compatibles, y
+  [formatos de archivo](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md),
+  para `checks`.
+- ruler (npm `@intellectronica/ruler`):
+  [README](https://github.com/intellectronica/ruler#readme), para las herramientas
+  compatibles, `--backup` y `revert`.
+- chezmoi: [página principal](https://www.chezmoi.io/) y
   [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/).
-- GNU Stow: [página del proyecto](https://www.gnu.org/software/stow/)
-  («un gestor de granjas de enlaces simbólicos»).
+- GNU Stow: [página del proyecto](https://www.gnu.org/software/stow/).
 
-## Cómo comparar
+## A mano o con Apothem
 
-Compara según tres ejes:
+Editar a mano no cuesta nada con una sola herramienta que casi nunca cambia. El
+trabajo crece con cada herramienta y con cada regla que tiene que decir lo mismo
+en todas partes.
 
-1. **Fuente de verdad.** ¿Dónde residen tus reglas, agentes, comandos y
-   ajustes? Apothem mantiene un único corpus compartido y renderiza a partir de
-   él el formato nativo de cada entorno. La configuración mantenida a mano
-   guarda una copia por herramienta.
-2. **Coste de la deriva.** ¿Qué ocurre cuando cambias una regla? Apothem
-   propaga el cambio a cada entorno instalado con `apothem update`. La
-   configuración mantenida a mano te exige editar el archivo nativo de cada
-   herramienta por separado y mantenerlos alineados de memoria.
-3. **Verificación.** ¿Cómo sabes que cada entorno está configurado
-   correctamente? Apothem incluye `apothem verify --harness <name>` y
-   `apothem doctor`. La configuración mantenida a mano no tiene verificación
-   incorporada.
+| Tarea | A mano | Con Apothem |
+| --- | --- | --- |
+| Cambiar una regla en todas partes | Edita el archivo de cada herramienta, en cada proyecto | Edita el perfil y luego `apothem update --harness all --project <path>` |
+| Comprobar los archivos | Ábrelos y léelos | `apothem verify --harness <name>`, o `apothem doctor` para todas las instalaciones de usuario |
+| Deshacer un cambio | A partir de tus propias copias | `apothem rollback --harness <name>` |
+| Quitarlo | Busca y elimina cada archivo | `apothem uninstall --harness <name>`: elimina lo que Apothem escribió y lista lo que tuvo que dejar |
 
-## Matriz de funciones
+Para una herramienta de la columna por proyecto de abajo, agrega `--project <path>`
+a cada comando, `doctor` incluido.
 
-La matriz contrasta Apothem con las dos alternativas a las que los operadores
-recurren primero: mantener a mano la configuración nativa de cada entorno y
-gestionar esos archivos mediante un gestor de dotfiles de propósito general.
+Tus propias skills, comandos y ayudantes se quedan donde los guardas: Apothem
+instala los suyos y solo lleva lo que contiene tu perfil, como tus reglas y, en
+tres herramientas, tus servidores MCP. En un archivo de instrucciones en el que tú
+también escribes, mantiene un bloque marcado y no toca tu texto.
 
-| Capacidad | Configuración mantenida a mano | Gestor de dotfiles | Apothem |
-| ---------- | ---------------------- | --------------- | ------- |
-| Una única fuente de verdad compartida | No (una copia por herramienta) | No (rastrea archivos, no un perfil) | Sí (un perfil) |
-| Renderiza formatos nativos del entorno | Manual | No | Sí (materializador por adaptador) |
-| Prevención de la deriva entre entornos | Alineación manual | Solo sincronización de archivos | Sí (`apothem update`) |
-| Instalación/desinstalación por entorno | Manual | Parcial (enlace simbólico/copia) | Sí (`install` / `uninstall`) |
-| Verificación incorporada | Ninguna | Ninguna | Sí (`verify` / `doctor`) |
-| Traducción de formato por herramienta | Ninguna | Ninguna | Sí (`.mdc`, `.toml`, `.md` incrustado) |
-| Diecisiete entornos desde una sola entrada | No | No | Sí |
+Lo que escribirías a mano, y lo que escribe Apothem, para cada herramienta:
 
-## Páginas de comparación
-
-- [Apothem frente a otros frameworks de entornos](/docs/comparison/vs-other-harness-frameworks)
-- [vs antigravity puro](/docs/comparison/vs-raw-antigravity)
-- [vs claude-code puro](/docs/comparison/vs-raw-claude-code)
-- [vs codebuddy puro](/docs/comparison/vs-raw-codebuddy)
-- [vs codex puro](/docs/comparison/vs-raw-codex)
-- [vs cursor puro](/docs/comparison/vs-raw-cursor)
-- [vs gemini-cli puro](/docs/comparison/vs-raw-gemini-cli)
-- [vs github-copilot puro](/docs/comparison/vs-raw-github-copilot)
-- [vs glm puro](/docs/comparison/vs-raw-glm)
-- [vs hermes puro](/docs/comparison/vs-raw-hermes)
-- [vs kimi-code puro](/docs/comparison/vs-raw-kimi-code)
-- [vs kiro puro](/docs/comparison/vs-raw-kiro)
-- [vs open-claw puro](/docs/comparison/vs-raw-open-claw)
-- [vs opencode puro](/docs/comparison/vs-raw-opencode)
-- [vs qwen-code puro](/docs/comparison/vs-raw-qwen-code)
-- [vs trae puro](/docs/comparison/vs-raw-trae)
-- [vs windsurf puro](/docs/comparison/vs-raw-windsurf)
-- [vs zed puro](/docs/comparison/vs-raw-zed)
-
-Para el detalle de los adaptadores por entorno, consulta la sección de
-[adaptadores de entorno](/docs/harnesses).
+| Instalación de usuario | Instalación por proyecto |
+| --- | --- |
+| [Antigravity](/docs/comparison/vs-raw-antigravity) | [CodeBuddy](/docs/comparison/vs-raw-codebuddy) |
+| [Claude Code](/docs/comparison/vs-raw-claude-code) | [Gemini CLI](/docs/comparison/vs-raw-gemini-cli) |
+| [Cline](/docs/comparison/vs-raw-cline) | [GitHub Copilot](/docs/comparison/vs-raw-github-copilot) |
+| [Codex](/docs/comparison/vs-raw-codex) | [GLM (Z.ai)](/docs/comparison/vs-raw-glm) |
+| [DeepSeek Harness](/docs/comparison/vs-raw-deepseek-harness) | [Grok Build](/docs/comparison/vs-raw-grok-build) |
+| [Hermes](/docs/comparison/vs-raw-hermes) | [Kimi Code](/docs/comparison/vs-raw-kimi-code) |
+| [Open-Claw](/docs/comparison/vs-raw-open-claw) | [Kiro](/docs/comparison/vs-raw-kiro) |
+| [OpenCode](/docs/comparison/vs-raw-opencode) | [Muse Code](/docs/comparison/vs-raw-muse-code) |
+| [Qwen Code](/docs/comparison/vs-raw-qwen-code) | [Trae](/docs/comparison/vs-raw-trae) |
+| | [Windsurf](/docs/comparison/vs-raw-windsurf) |
+| | [Zed](/docs/comparison/vs-raw-zed) |

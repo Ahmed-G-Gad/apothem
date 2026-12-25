@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Statusline — Working Definition
 
 > **Role.** The single conformity operating-posture statusline, emitted at the top of every harness session. Minimal, glanceable, cross-platform; surfaces the active plan suite's operating posture and documents the input it consumes and its degradation modes.
@@ -8,11 +6,13 @@ The renderer is [`render.py`](./render.py). The install copies it, with the [`co
 
 ## Input Contract — JSON on stdin
 
-The harness pipes a JSON object the renderer reads from stdin. The renderer consumes **one** field; every other field the harness reports (model, cost, duration, version) is ignored, because those session-context values are the harness's own native statusline territory.
+The harness pipes a JSON object the renderer reads from stdin. One field shapes the line. Two more, when present, are saved for Apothem's hooks and never shown. Every other field the harness reports (model, cost, duration, version) is ignored, because the harness shows those itself.
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `workspace.project_dir` | string | Absolute path to the project root. Joined with `.apothem/plans/` to locate the project-local plans tree. |
+| `rate_limits` | object | The five-hour and weekly usage windows, saved for the usage-pause hook. |
+| `context_window` | object | The size of the context window, saved for the compaction advice. |
 
 The plans root resolves in this order:
 
@@ -26,7 +26,7 @@ No harness configuration path is ever hardcoded; the renderer privileges no one 
 
 ## Output Contract — One Line on stdout
 
-The renderer emits exactly one line to stdout, composed from the most-recently-touched plan suite under the resolved plans root:
+The renderer emits exactly one line to stdout, composed from the most-recently-touched plan suite under the resolved plans root (a folder that holds `PROGRESS.md`, `MASTER-PLAN.md` or `_spec/spec.md`; a review folder is not one):
 
 ```text
 [<phase-pointer> | <sprint-goal> | <N> inquir(y|ies)]
@@ -36,7 +36,7 @@ The renderer emits exactly one line to stdout, composed from the most-recently-t
 2. The active phase's Sprint Goal sentence, read from its `PHASE.md` (truncated to a bounded width).
 3. The count of unresolved `<USER-CONFIRM:…>` placeholders across the suite (`inquiry` / `inquiries` pluralized).
 
-Segments that are absent are omitted; the inquiry count is always present. The rendering is plain text — no ANSI color codes, no decorative ASCII, no emojis — and is normalized to 7-bit ASCII so it renders identically across PowerShell, bash, and IDE harness terminals regardless of code-page. Glanceable, cross-platform, screen-reader-friendly.
+Segments that are absent are omitted; the inquiry count is always present. The rendering is plain text — no ANSI color codes, no decorative ASCII, no emojis of its own. A phase or goal written in any language shows as written when the output is UTF-8. On any other code page the line falls back to 7-bit ASCII and drops the other letters, so it never shows broken characters. Dashes, curly quotes and ellipses are always written as their ASCII forms.
 
 ### Example Render
 

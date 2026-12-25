@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator returns passed=True on a well-formed Copilot surface."""
 
 from __future__ import annotations
@@ -14,7 +12,7 @@ def test_canonical_body_passes(
     canonical_body: str,
     write_target: Callable[[str], Path],
 ) -> None:
-    """A surface with the canonical banner and all nine sections in order
+    """A surface with all nine sections in order
     passes the validator with zero findings."""
     fixture = write_target(canonical_body)
 

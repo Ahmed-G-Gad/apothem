@@ -1,0 +1,57 @@
+---
+title: "Cline"
+description: "Apothem 为 Cline 设置什么：供 CLI、IDE 扩展和 SDK 使用的一个全局规则文件和共享技能，各自放在哪里，以及哪些仍归你管理。"
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+Cline 是 Cline Bot 出品的开源助手，它会得到一个在每个工作区都生效的规则文件，以及 Apothem 的技能。CLI、IDE 扩展和 SDK 共用它们。此适配器已正式可用（GA）。
+
+## 安装
+
+先安装 Cline CLI：`npm install -g cline`，需要 Node.js 20 或更高版本（[安装 Cline](https://docs.cline.bot/getting-started/installing-cline.md)）。然后：
+
+```bash
+apothem install --harness cline
+```
+
+## 写入的内容
+
+| 路径 | 是什么 |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | 一个 Apothem 区块，含你的配置档案和规则摘要。它周围你的文字保持不变 |
+| `~/.cline/.apothem/` | 你的数据：`contexts/`、`learning/` 和 `memory/` |
+| `~/.agents/skills/` | [技能，以及作为技能的命令](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`、`templates/` | 技能引用的完整规则和模板 |
+| `~/.config/apothem/agents/` | Apothem 的子代理，供参考 |
+
+- **规则。** 该文件没有文件头，因此 Cline 在所有地方应用它（[rules](https://docs.cline.bot/customization/cline-rules.md)）。该文件夹中的其他文件不受影响。Cline 还读取工作区中的 `.clinerules/`、`.cline/rules/` 和 `AGENTS.md`，工作区规则优先于全局规则。
+- **Cline 读取那里的哪些文件。** 其文档没有说明。2026-12-21 查阅的 CLI 源码读取该文件夹顶层的 `.md`、`.markdown` 和 `.txt` 文件。
+- **技能。** 当你的请求与某个技能的描述匹配，或你输入
+  `/` 并选中它时，Cline 启动该技能（[skills](https://docs.cline.bot/customization/skills.md)）。对于
+  Cline 未列出的 `SKILL.md` 文件头键，Apothem
+  尚未确认 Cline 如何处理。
+- **子代理。** Cline 没有为其 `agents/` 文件夹记载任何文件格式。规则文件让它读取子代理文件，并把文本交给一个子代理。
+- **钩子未安装。** Cline 以 JavaScript 或 TypeScript 插件中的代码形式运行钩子。
+- **MCP 和设置仍归你管理。** Apothem 不写入 `~/.cline/data/settings/` 中的
+  `cline_mcp_settings.json` 或 `global-settings.json`。
+- **省略的名称：** `goal`、`plan` 和 `research`。Cline 并不使用它们，但其他读取 `~/.agents/skills/` 的工具使用。
+
+**浏览器与桌面：** Cline 没有自带的浏览器或桌面工具；两者都来自你添加的 MCP 服务器。
+
+## 其他 Cline 文件夹
+
+设置 `CLINE_DIR` 后，Cline 和安装都使用该文件夹，而不是 `~/.cline/`（[configuration](https://docs.cline.bot/getting-started/config.md)）。技能和
+`~/.config/apothem/` 中的文件不会移动。
+
+- 在运行 Cline 的地方和运行 Apothem 的地方以相同方式设置它。
+- 使用完整路径。Apothem 不展开开头的 `~`，相对路径取决于你所在的文件夹。
+- 如果路径在用户主目录内，却经由链接指向主目录之外，安装和卸载会在改动任何内容之前停止。
+
+## 问题与解决办法
+
+| 现象 | 处理办法 |
+| --- | --- |
+| 规则文件在错误的文件夹中 | 检查 `CLINE_DIR`。按 Cline 看到的方式设置它，然后重新安装 |
+
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

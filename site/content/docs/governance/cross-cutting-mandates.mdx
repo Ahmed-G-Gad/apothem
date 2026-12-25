@@ -1,112 +1,106 @@
 ---
-title: "Cross-Cutting Mandates Registry (CM-1–CM-28)"
-description: "Complete registry and definitions of ecosystem-internal cross-cutting mandates (CM-1–CM-28) governing all interactions and pipeline operations."
+title: "Cross-cutting mandates registry (CM-1–CM-28)"
+description: "What each cross-cutting mandate (CM-1–CM-28) requires, when it applies, and which rule file holds it in full."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Canonical registry of the cross-cutting mandates.** This document carries the full body of the CM-N registry; the substantive enumerations live here, operationalized by the rule files under `src/apothem/rules/`. Every session that needs the detailed CM-N body loads this document on demand.
+The cross-cutting mandates govern how Apothem's own commands, skills and rules work. For files written in your project, see the [outward conformity registry](/docs/governance/outward-conformity-registry). Rule files are under `src/apothem/rules/`.
 
-## Registry self-reference exemption
+## Where the ids come from and where they may appear
 
-This document IS the canonical CM-N registry — it is the source where `CM-1` through `CM-28` tokens are *defined*. Restating these tokens *inside the registry's own body* is canonical, not a leak of plan-internal terminology. The codebase-isolation invariant continues to apply with full force to every *other* artifact that is not published documentation (rules, helpers, commands, hooks, schemas, scripts, tools, tests, README, CONTRIBUTING, changelogs, commit subjects/bodies, branch names, PR titles/descriptions): no `CM-N` / `TM-N` / `CP-N` tokens, natural domain language only.
+| Id | Meaning | Defined in |
+|---|---|---|
+| `CM-N` | Config mandate | This page or the rule file it names |
+| `TM-N` (1–28) | Template mandate | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` (1–27) | Core principle | The same file, §6 |
 
-Published documentation pages under `site/content/docs/` may cite a mandate by its `CM-N` id, because this registry and the rules reference page define those ids for readers. A page that cites an id SHOULD name the mandate in plain words beside it, and MUST NOT cite plan-internal section numbers of a mandate. `TM-N` and `CP-N` tokens stay out of published documentation, and so do the other forbidden terms in the CM-7 block below.
+Pages under `site/content/docs/` may cite a `CM-N` id. They SHOULD name the mandate in plain words beside it, and MUST NOT cite plan-internal section numbers of a mandate. No other published artifact may use these ids, and `TM-N` and `CP-N` stay out of published pages too (see [CM-7](#cm-7-plan-internal-isolation)).
 
-## Namespaces
+## When each mandate applies
 
-`CM-N` = config mandate (defined here, or in `src/apothem/rules/*.md` per the rules table in `site/content/docs/reference/rules.mdx`); `TM-N` = template mandate (defined in `src/apothem/skills/plan-suite/master-template.md` §4 "General Mandates", TM-1–28); `CP-N` = core principle (defined in the same template §6 "Core Principles", CP-1–27). The plan-suite template is the canonical TM/CP registry — `/plan` commands resolve cross-references through that file. Helper artifacts (rules, helpers, commands, hooks) cite this registry by reference.
+- **Every interaction:** CM-1–10 and the [cognitive identity](/docs/concepts/cognitive-identity) rule.
+- **Everywhere:** CM-12, CM-14, CM-17–19, CM-21, CM-22, CM-24–26.
+- **Everywhere, on the file paths the rule names:** CM-23, CM-27, CM-28.
+- **Only within the `/plan` commands:** CM-11, CM-13 A to C, CM-15, CM-16, CM-20.
+- **Every git write:** CM-13 D. **Every `git mv` or `git rm` target and commit-body path:** CM-13 E.
 
-## Activation
+Outside a plan, the default [seriousness tier](/docs/concepts/seriousness-tiers) is PERSONAL_USE.
 
-CM-1–10 + cognitive identity govern all interactions. CM-11, CM-13 (sub-rules A to C), CM-15, CM-16, CM-20 apply within the `/plan` pipeline only. CM-13 sub-rule D applies to every git write, and sub-rule E to `git mv` / `git rm` targets and commit-body paths, inside or outside that pipeline. CM-12, CM-14, CM-17–19, CM-21–22, CM-24–26 apply universally. CM-23, CM-27, CM-28 apply universally within their declared path-filter scope. Ad-hoc default seriousness: PERSONAL_USE. A mandate governs whether or not its rule loads at launch: four rules load in every session (`agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management`), and the others load on a matching path, through the rule index, or through a rule, skill, or command that cites them.
+A mandate applies whether or not its rule file is loaded. Four rules and the rule index load in every session (`agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management`, `apothem-rule-index`). The others load on a matching path, through the index, or when a rule, skill or command cites them.
 
-## CM-1–10 (Operational)
+## CM-1–10 (operational)
 
-(1) Critical Evaluation (→TM-10), (2) Zero Assumptions (→TM-1), (3) Configuration-Driven (→TM-2), (4) Search Before Implement (→TM-4), (5) Best Solution (→TM-7), (6) Self-Improvement (→CP-20), (7) Coherent Product (→TM-11), (8) Bottleneck-First Focus, (9) Decision Velocity, (10) Brutal Honesty. Full definitions with violation indicators: `src/apothem/rules/operational-mandates.md`.
+(1) Critical Evaluation, (2) Zero Assumptions, (3) Configuration-Driven, (4) Search Before Implement, (5) Best Solution, (6) Self-Improvement, (7) Coherent Product, (8) Bottleneck-First Focus, (9) Decision Velocity, (10) Brutal Honesty. Definitions and signs of a violation: `operational-mandates.md`.
 
-## CM-7 (Plan-Internal Isolation)
+## CM-7 (plan-internal isolation)
 
-> This is the codebase-facing facet of CM-7; the product-completeness facet is documented as **Coherent Product (→TM-11)** in `src/apothem/rules/operational-mandates.md §CM-7`. Both labels refer to the same mandate.
+CM-7 has two sides: a coherent product (`operational-mandates.md` §CM-7) and this one. Nothing visible outside the Apothem source tree may contain plan-internal terms.
 
-Codebase artifacts must NEVER contain plan-internal references. **Forbidden terms (canonical block — sibling consumers cross-reference this enumeration):** TM-N, CM-N, CP-N, "Resumption Contract", "Phase Output Registry", "convention anchors", phase folder names, plan-suite file names (PROGRESS.md, PLAN-NOTES.md, PREAMBLE, MASTER-PLAN), seriousness level names (EXPLORING, PERSONAL_USE, SHARED, PUBLIC_LAUNCH). **Protected artifacts:** source code, tests, configs, schemas, build scripts, data, assets, commit messages, branch names, PR titles/descriptions, README, CONTRIBUTING, API docs, changelogs — any artifact visible outside the Apothem source tree (the per-harness install destinations such as `~/.claude/` for Claude Code). Natural domain language only. The one exception is published documentation under `site/content/docs/`, which may cite `CM-N` ids as described in the registry self-reference exemption above. **Sibling consumers** (each cites this block by reference rather than re-enumerating): `src/apothem/hooks/messages/pretooluse-bash.md`, `src/apothem/hooks/messages/pretooluse-write.md`, `src/apothem/hooks/messages/pretooluse-edit.md`, `src/apothem/hooks/messages/pretooluse-notebookedit.md`, `src/apothem/rules/operational-mandates.md` §CM-7 violation indicators.
+- **Forbidden:** TM-N, CM-N, CP-N, "Resumption Contract", "Phase Output Registry", "convention anchors", phase folder names, plan-suite file names (PROGRESS.md, PLAN-NOTES.md, PREAMBLE, MASTER-PLAN), and seriousness level names (EXPLORING, PERSONAL_USE, SHARED, PUBLIC_LAUNCH).
+- **Protected:** source code, tests, configs, schemas, build scripts, data, assets, commit messages, branch names, pull request titles and descriptions, README, CONTRIBUTING, API docs, changelogs.
+- **Exceptions:** pages under `site/content/docs/`, as described above, and the working files under `.apothem/`, which are the plan itself.
 
-## CM-11 (Plan Integrity)
+The hook messages `src/apothem/hooks/messages/pretooluse-{bash,write,edit,notebookedit}.md` and `operational-mandates.md` §CM-7 cite this list.
 
-- **A — Prose Fidelity:** Every requirement traceable prose↔plan. Scorecard: PASS ≥90% STRONG/0 ABSENT.
-- **B — Internal Consistency:** Cross-document coherence within the plan suite. Scorecard: PASS 100%.
-- **C — Gates:** FAIL blocks execution at SHARED+ (Product Owner override permitted at SHARED with logged rationale; hard block at PUBLIC_LAUNCH). Advisory at PERSONAL_USE.
+## CM-11 (plan integrity)
 
-## CM-12 (Context Stewardship)
+- **A — Prose Fidelity:** every requirement traces from the prose to the plan and back. Passes at 90% or more STRONG with 0 ABSENT.
+- **B — Internal Consistency:** the plan suite's documents agree with each other. Passes at 100%.
+- **C — Gates:** a failure blocks execution at SHARED (the product owner may override, with a logged reason) and at PUBLIC_LAUNCH (no override). It is advisory at PERSONAL_USE.
 
-Lean context management at all times — see CM-24 rule. Four sub-tiers are enumerated in the Sub-Reference Convention section below. Compaction discipline (CM-19) governs the act of compacting; CM-12 governs the steady-state discipline.
+## CM-12 (context stewardship)
 
-## CM-13 (Commits)
+Keep the context lean at all times. CM-24 holds the rule; CM-19 covers the act of compacting.
 
-- **A — Per-task cadence:** Per-task at SHARED+. Per-phase at PERSONAL_USE. Optional at EXPLORING.
-- **B — Quality/remediation commits:** Quality gate fixes and remediation changes committed immediately, separate from feature work.
-- **C — End-of-phase gate:** No uncommitted changes cross phase boundaries. CM-7 isolation applies to all git artifacts. At PUBLIC_LAUNCH: GPG-signed commits (`git commit -S`) required.
-- **D — Human-only authorship:** Every authorship surface in every git artifact (commit subject, commit body, `Author:`, `Co-Authored-By:` trailer, `Signed-off-by:` trailer, branch name, tag name, tag annotation, stash name, git-notes body, PR title, PR description) names **human contributors only**. The assistant never attributes itself, the underlying language model, the runtime / harness / IDE / extension / vendor, or any other automated tool to any of those surfaces. Forbidden patterns are enumerated and mechanically enforced at `src/apothem/rules/production-ready-prs.md` §6 (Commit-Message Discipline → Human-only authorship), with the matcher at `src/apothem/hooks/messages/pretooluse-bash.md` Scan 3 firing on every git-write Bash invocation.
-- **E — Numeric-prefix discipline on git-mv / git-rm targets:** Numeric prefixes (`NN-`) on filesystem paths convey ordering and apply only where ordering is intrinsic — phase-folder sequences, sub-phase sequences, host-discovered ordinal-naming schemes. Root-level singletons that have no sibling sequence carry no numeric prefix; adding one is meaningless decoration that mis-signals an ordering relationship that does not exist. Full specification at `src/apothem/rules/canonical-layout.md` §2.1. Mechanically enforced at `src/apothem/hooks/messages/pretooluse-bash.md` Scan 2 on `git mv` / `git rm` and on commit-body path references.
+## CM-13 (commits)
 
-## CM-14 (Session Protocols)
+- **A — Per-task cadence:** commit per task at SHARED and above, per phase at PERSONAL_USE; optional at EXPLORING.
+- **B — Quality and remediation commits:** commit fixes at once, separate from feature work.
+- **C — End-of-phase gate:** no uncommitted change crosses a phase boundary. PUBLIC_LAUNCH requires GPG-signed commits (`git commit -S`).
+- **D — Human-only authorship:** every authorship surface names **human contributors only**: commit subject and body, `Author:`, `Co-Authored-By:`, `Signed-off-by:`, branch and tag names, tag annotations, stash names, git notes, and pull request titles and descriptions. The assistant never credits itself, a model, a tool or a vendor. Patterns: `production-ready-prs.md` §6; checked by `pretooluse-bash.md` Scan 3 on every git write.
+- **E — Numeric prefixes on `git mv` / `git rm` targets:** use `NN-` only where the order means something, such as phase folders or a numbering scheme the project already has. A root-level file with no sibling sequence gets no number. Specification: `canonical-layout.md` §2.1; checked by `pretooluse-bash.md` Scan 2.
 
-**Start:** Execute Blind Bootstrap (CM-24 §6). **End:** Execute Phase Exit (CM-24 §2.5) + memory evaluation (CM-26) + artifact evolution (CM-22 §2+§4).
+## CM-14 (session protocols)
 
-## CM-15–21 (Pipeline)
+**Start:** restore state (CM-24 §6). **End:** save state (`context-management-protocol.md` §1.5), evaluate memory (CM-26), and update artifacts that need it (CM-22 §2 and §4).
 
-CM-15 and CM-16 are inline-defined here (no separate rule); CM-17–21 delegate to rules per the rules table in `site/content/docs/reference/rules.mdx`. The heading groups these mandates by topic; their scope follows the Activation paragraph: CM-15, CM-16 and CM-20 apply within the `/plan` pipeline only, and CM-17–19 and CM-21 apply universally.
+## CM-15–21 (pipeline)
 
-- **CM-15 Collective Coherence:** Verify plan artifacts remain coherent after modification.
-- **CM-16 Autonomous Execution:** At SHARED+, never stop between phases. Compaction mandatory at phase transitions (PERSONAL_USE+).
-- **CM-17 Worker Teams:** Deploy delegated-worker teams for parallelizable work — see CM-25 rule.
-- **CM-18 Error Recovery:** Six general classes (CM-24 §8); plan-execution classes in TM-18. Escalate after 3 failures.
-- **CM-19 Compaction Discipline:** Proactive compaction triggers — see CM-24 §3.
-- **CM-20 Pipeline Orchestration:** prose→[approval]→generate→[approval]→review→[approval]→execute(01→NN). Review techniques: `src/apothem/rules/planning-techniques.md`.
-- **CM-21 Creative Quality:** Cognitive filters are quality gates, not decoration. Scaling per cognitive identity rule, §2.
+- **CM-15 Collective Coherence:** check that plan artifacts still agree after a change.
+- **CM-16 Autonomous Execution:** running a full plan pauses at each phase boundary by default. Running on without a pause is opt-in (`context-management-protocol.md` §3.6).
+- **CM-17 Worker Teams:** use delegated-worker teams for work that can run in parallel; see CM-25.
+- **CM-18 Error Recovery:** six error classes (CM-24 §8); plan-execution classes are in TM-18. Escalate after `orchestration.failure_escalation` failures (default 3).
+- **CM-19 Compaction Discipline:** compact early; triggers in CM-24 §3.
+- **CM-20 Pipeline Orchestration:** prose → [approval] → generate → [approval] → review → [approval] → execute (01→NN). Review techniques: `planning-techniques.md`.
+- **CM-21 Creative Quality:** the [cognitive-identity](/docs/concepts/cognitive-identity) thinking steps are quality gates.
 
-## CM-22–28 (Rule-Delegated)
+## CM-22–28 (defined in rule files)
 
-One-line anchors for the rule-delegated mandates (full specifications live in the cited files):
+- **CM-22 Conventions Vigilance** — follow the tool's conventions and keep artifacts current. `persistent-conventions-vigilance.md`
+- **CM-23 Large Files** — read by size, write large files section by section. `large-files.md`
+- **CM-24 Context Stewardship Protocol** — save state outside the conversation, compact, restore, stay within budget. `context-management.md`
+- **CM-25 Worker Orchestration** — when to delegate, what a worker returns, how scopes stay apart. Full specification in the [worker-orchestration rule](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md).
+- **CM-26 Auto Memory Lifecycle** — what to remember, how it is filed, when it is reviewed. `auto-memory.md`
+- **CM-27 Clean Architecture Layers** — Domain, Application, Infrastructure and Presentation stay separate. `clean-architecture-layers.md`
+- **CM-28 Python Code Craft** — SOLID, style, testing and security for Python. `code-craft-python.md`
 
-- **CM-22 Conventions Vigilance** — ecosystem conventions and proactive artifact evolution. See `src/apothem/rules/persistent-conventions-vigilance.md`.
-- **CM-23 Large File Generation** — incremental-append protocol for files above the single-write threshold. See `src/apothem/rules/large-file-generation.md`.
-- **CM-24 Context Stewardship Protocol** — externalization, compaction, blind bootstrap, and budget discipline. See `src/apothem/rules/context-management.md`.
-- **CM-25 Worker Orchestration** — deployment patterns, return contracts, context isolation. Full specification in the [worker-orchestration rule](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md).
-- **CM-26 Auto Memory Lifecycle** — memory discipline, topic-file organization, session-end evaluation. See `src/apothem/rules/auto-memory.md`.
-- **CM-27 Clean Architecture Layers** — Domain / Application / Infrastructure / Presentation separation. See `src/apothem/rules/clean-architecture-layers.md`.
-- **CM-28 Python Senior Architect** — SOLID, style, testing, and security guardrails for Python artifacts. See `src/apothem/rules/code-craft-python.md`.
+CM-11, CM-13, CM-15 and CM-16 have no rule of their own; this page defines them.
 
-## Rule-Delegated vs. Inline-Defined Mandates
+## Sub-reference keys
 
-- **Rule-delegated** (full specification in `src/apothem/rules/`): see the "Implements" column of the rules table in `site/content/docs/reference/rules.mdx`. Covers CM-1–10, CM-12, CM-14, CM-17–28.
-- **Inline-defined** (full specification here, no separate rule): CM-11 (Plan Integrity), CM-13 (Commits; sub-rules D and E cite rule files for their detailed specification), CM-15 (Collective Coherence), CM-16 (Autonomous Execution).
-
-## Sub-Reference Convention
-
-Commands use lettered suffixes to reference specific subsections within mandates. Pattern: `CM-N` + suffix letter = rule section. **Casing convention:** Uppercase suffixes denote structural subsections within a mandate; lowercase suffixes denote finer-grained directives within a Stewardship tier. The canonical sub-reference key-mapping table (registry-internal definitions) is in the fenced block below:
+Commands cite a part of a mandate with a letter: uppercase for a section, lowercase for a finer directive of CM-12. The letters of CM-11 and CM-13 are the bullets above. The others are:
 
 ```text
-CM-11A = Prose Fidelity
-CM-11B = Internal Consistency
-CM-11C = Gates
+CM-12a = demand loading                (context-management-protocol.md §8.2)
+CM-12b = budget awareness              (§8.1)
+CM-12c = pressure signals              (§8.3)
+CM-12d = per-task effort calibration   (§8.4)
 
-CM-12a = lean ingestion / demand loading (context-management §7.2)
-CM-12b = budget awareness (§7.1)
-CM-12c = budget pressure response (§7.3)
-CM-12d = per-task effort calibration (context-management §7.4 — D3 stratified taxonomy; PHASE.md frontmatter is the per-phase override surface)
+CM-23A = size assessment before writing  (large-files.md §1)
+CM-23B = section-by-section writing      (large-files.md §3)
 
-CM-13A = per-task commits
-CM-13B = quality / remediation commits
-CM-13C = end-of-phase commit gate
-CM-13D = human-only authorship
-CM-13E = numeric-prefix discipline on git mv / git rm targets
+CM-24B = externalize state early         (context-management.md §2)
 
-CM-23A = pre-generation size assessment (§1)
-CM-23B = incremental generation protocol (§2)
-
-CM-24B = proactive externalization (§2)
-
-CM-25A = worker-team patterns (§1)
-CM-25C = return-contract enforcement (§4)
-CM-25E = isolation / non-duplication (§5)
+CM-25A = worker-team patterns            (agent-orchestration-patterns.md §1)
+CM-25C = return-contract enforcement     (agent-orchestration-patterns.md §4)
+CM-25E = isolation / non-duplication     (agent-orchestration-patterns.md §5)
 ```

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall must not delete an operator's comment-only YAML config.
 
 Regression guard for ``_strip_apothem_yaml``: ``yaml.safe_load`` maps both an

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression tests for surgical, operator-safe uninstall.
 
 The uninstall path used to rename an operator-owned target to a timestamped
@@ -276,9 +274,12 @@ def test_surgical_uninstall_backs_target_up_under_backup_root(
 
     # The pre-mutation file is recoverable from the Apothem backup root, not a
     # sibling rename next to the operator's file.
-    backups = list(install_driver.BACKUP_ROOT.rglob("settings.json"))
+    # The uninstall changes the file twice (the plugin entries, then the
+    # Apothem keys), backing it up before each change. A backup taken in the same
+    # second as an earlier one is named settings.json.1, settings.json.2 and so on.
+    backups = list(install_driver.BACKUP_ROOT.rglob("settings.json*"))
     assert backups, "expected a backup under the Apothem backup root"
-    assert backups[0].read_text(encoding="utf-8") == pre_uninstall
+    assert any(b.read_text(encoding="utf-8") == pre_uninstall for b in backups)
     assert _no_sibling_bak(claude_root)
 
 

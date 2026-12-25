@@ -2,116 +2,69 @@
 title: "CI/CD Pipeline Diagram"
 description: "Visual map and stage breakdown of the build, test, lint, security, and publish workflow stages that gate every code change and release."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**The structural map of the build · validate · publish workflow that gates
-every change to the Apothem ecosystem.** This document installs the
-visualization surface. The GitHub Actions workflow files it describes live in
-`.github/workflows/` (for example `ci.yml` and `release.yml`), and the release
-tooling lives in `scripts/release/`.
-
-## Pipeline shape
+A pull request and a push to `main` run the checks. A `vX.Y.Z` tag runs the
+release. The
+[workflow index](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/README.md)
+lists every workflow with its triggers.
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: pyproject.toml + scripts/dev/validate_ecosystem.py + scripts/dev/validate_hooks.py %%
-%% cross-reference: site/content/docs/developer-guide.mdx (contributor workflow) %%
+%% verified: 2026-12-22 %%
+%% provenance: .github/workflows/ (ci.yml, license-audit.yml, reuse.yml, release.yml, publish-npm.yml, publish-vscode.yml, publish-static-site.yml) %%
+%% cross-reference: .github/workflows/README.md (workflow index) %%
 flowchart LR
     accTitle: CI/CD pipeline shape
-    accDescr: Left-to-right flowchart of the apothem CI CD pipeline showing build, test, lint, type-check, security scan, docs build, package, sign, and publish stages with branch protection gates between them.
-    subgraph Trigger["Trigger surface"]
-        PR["Pull request opened or updated"]
-        PUSH["Push to main"]
-        TAG["Tag release vX.Y.Z"]
+    accDescr: Left-to-right flowchart. A pull request or a push to main runs the code checks, the tests and the security checks. When the required checks pass, the pull request can merge. A push to main that touches the site also publishes the website. A version tag builds and signs the release, then publishes the GitHub Release, the npm package and the VS Code extension.
+    PR["Pull request to main"]
+    PUSH["Push to main"]
+    TAG["Tag vX.Y.Z"]
+    subgraph Checks["Checks"]
+        LINT["Code checks<br/>Ruff · mypy"]
+        TEST["Tests<br/>pytest · coverage floors · ecosystem validator<br/>conformity gate · chaos sweep"]
+        SEC["Security<br/>secrets · code · dependencies · licenses"]
     end
-    subgraph Static["Static analysis stage"]
-        LINT["Ruff lint + format check"]
-        TYPE["Mypy strict"]
-        FRONT["Frontmatter validator"]
+    subgraph Release["Release"]
+        BUILD["Build<br/>sdist · wheel · VS Code extension · SBOM<br/>platform archives"]
+        SIGN["cosign signatures<br/>SLSA provenance"]
+        GH["GitHub Release"]
     end
-    subgraph Test["Test stage"]
-        PYTEST["pytest tests/hooks"]
-        ECO["validate_ecosystem.py"]
-        CHAOS["chaos_pass.py (CI quality job)"]
-        BENCH["src/apothem/benchmarks/ (unit tests in CI, bench_hooks in metrics job)"]
-    end
-    subgraph Security["Security stage"]
-        SECRETS["Secret scan"]
-        SBOM["SBOM generation (tags only)"]
-        LICENSE["License audit"]
-    end
-    subgraph Publish["Publish stage (tags only)"]
-        SIGN["Signed-tag verification"]
-        ATTEST["Provenance attestation"]
-        RELEASE["Release notes from CHANGELOG.md"]
-    end
-    DOCS["Project website publish"]
-    PR --> Static
-    PR --> Test
-    PR --> Security
-    PUSH --> Static
-    PUSH --> Test
-    PUSH --> Security
-    PUSH --> DOCS
-    TAG --> Static
-    TAG --> Test
-    TAG --> Security
-    TAG --> Publish
-    Static --> GATE{All stages green?}
-    Test --> GATE
-    Security --> GATE
-    GATE -->|yes| MERGE[Merge / publish]
-    GATE -->|no| BLOCK[Block · surface failures · request fix]
-    Publish --> MERGE
+    PR --> Checks
+    PUSH --> Checks
+    Checks --> GATE{"Required checks pass?"}
+    GATE -->|yes| MERGE["Ready to merge"]
+    GATE -->|no| BLOCK["Merge blocked"]
+    PUSH --> SITE["Website publish"]
+    TAG --> BUILD --> SIGN --> GH
+    TAG --> NPM["npm package"]
+    TAG --> VSC["VS Code Marketplace"]
 ```
 
-## Stage roles
+## What each stage checks
 
-- **Static analysis stage** — fast feedback. Ruff covers Python style and a
-  curated rule set; mypy enforces type discipline at strict; the frontmatter
-  validator gates artifact-schema compliance for rules, skills, delegated
-  workers, and commands. markdownlint is not in this stage: the Markdown Lint
-  workflow runs its pre-commit hook in CI on changed Markdown (see
-  [Markdown conventions](/docs/reference/markdown-conventions)).
-- **Test stage** — `pytest tests/hooks` exercises the hook runtime against the
-  full event matrix; `validate_ecosystem.py` is the primary structural gate
-  for cross-artifact consistency; `chaos_pass.py` runs in the CI quality job on
-  pushes and pull requests to `main` (path-filtered) to catch degradation under
-  degraded inputs. The per-class benchmark drivers under
-  `src/apothem/benchmarks/` run in CI through the pytest suite and through
-  the `metrics` job. Each full pytest run in CI collects
-  `tests/unit/test_benchmarks.py`, which calls every driver except
-  `bench_install.py`. The `metrics` job runs
-  `scripts/dev/collect_metrics.py`, which runs `bench_hooks.py --json` and
-  records the result as `hook_e2e_ms`. `bench_tests.py` and `bench_install.py`
-  time real runs only under `make benchmarks`. No workflow runs
-  `make benchmarks`.
-- **Security stage** — gitleaks in `ci.yml` catches accidental committed
-  credentials. The license audit (`license-audit.yml`) fails on a dependency
-  license outside its allowlist. It runs weekly and when dependency or license
-  files change. The REUSE gate (`reuse.yml`) runs on every change and fails
-  when a file has no license line or an SPDX expression does not parse.
-  `release.yml` generates the SBOM for each tagged release.
-- **Publish stage** — the release workflows are triggered by tag pushes; the npm
-  and VS Code publishers can also be re-run by manual dispatch for an existing
-  tag. Signed-tag verification confirms release-branch provenance; release notes
-  derive from `CHANGELOG.md` Keep-A-Changelog format. The project website
-  publishes from `site/dist/` to the GitHub Pages target on pushes to `main` that
-  touch its build inputs, or on manual dispatch.
+- **Code checks and tests** run in `ci.yml` on Linux and Windows, for each
+  supported Python version; `ci-matrix.yml` adds macOS. The `quality` job runs
+  Ruff, mypy, the whole pytest suite, `scripts/dev/validate_ecosystem.py` (which
+  includes the frontmatter schemas), the conformity gate and
+  `scripts/dev/chaos_pass.py`, which feeds every hook bad input. Other jobs check
+  the coverage floors, build the docs and try the examples. `ci.yml` runs only
+  when a code, test, site, script or workflow path changes; `markdown-lint.yml`
+  covers Markdown.
+- **Security.** `ci.yml` scans for committed secrets (gitleaks), unsafe code
+  (Bandit) and vulnerable dependencies (Trivy, pip-audit). `license-audit.yml`
+  fails on a dependency license outside its allowlist; it runs weekly and when a
+  dependency or license file changes. `reuse.yml` runs on every change and fails
+  when `REUSE.toml` does not cover a file.
+- **Release.** A tag runs `release.yml`, `publish-npm.yml` and
+  `publish-vscode.yml`. They do not repeat the checks above, so push a tag only
+  when the checks on its commit are green. The release notes come from the
+  matching `CHANGELOG.md` section. You can start the npm and VS Code workflows
+  again by hand for an existing tag.
+- **Website.** `publish-static-site.yml` runs when a push to `main` changes
+  `site/`, the installers or the schemas, or when you start it by hand.
 
-## Concrete configuration
+[Branch protection](/docs/security/branch-protection-ruleset) lists the checks a
+pull request must pass to merge.
 
-The actual workflow files (`.github/workflows/ci.yml`,
-`.github/workflows/release.yml`, etc.) are in the repository. This diagram
-defines the canonical shape every future configuration mirrors.
-
-## Authoritative cross-references
-
-- `pyproject.toml` — Ruff / mypy / pytest configuration source of truth.
-- `scripts/dev/validate_ecosystem.py` — the primary cross-artifact gate.
-- `scripts/dev/validate_hooks.py` — hook-specific structural validation.
-- `scripts/dev/chaos_pass.py` — adversarial sweep of every configured hook.
-- `src/apothem/benchmarks/` — per-class runtime budget verifiers.
-- `site/content/docs/developer-guide.mdx` — the operator-facing contributor workflow.
-- `CHANGELOG.md` — release-note source.
+No workflow runs `make benchmarks`; run it yourself to check every time budget. CI only
+records the hook timings, in `metrics.json`.

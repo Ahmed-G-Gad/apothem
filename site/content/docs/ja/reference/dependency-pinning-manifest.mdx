@@ -1,131 +1,60 @@
 ---
-title: "依存関係ピン留めマニフェスト"
-description: "Python ランタイムの範囲、開発ツール、リリースツールのロックファイル、各ビルド面に対する承認済みのバージョン下限を網羅する依存関係宣言ポリシー。"
+title: "依存関係のバージョン固定マニフェスト"
+description: "Apothem の各依存関係の宣言と固定の方法、固定を更新する担当、ロックの更新と Dependabot のプルリクエストのマージ方法。"
 machineTranslated: true
-sourceHash: "e0f45350884dbc03"
+sourceHash: "3b20153f26f79a4f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> Apothem が依存関係をどのように宣言・ピン留め・ロックするかについての承認済みの姿勢。
-> 対象読者：再現性モデルを理解する必要があるコントリビューターおよび下流の利用者。
+## 固定する対象と更新の担当
 
-## 姿勢
+| 依存関係 | 宣言場所 | 固定方法 | 更新の担当 |
+|---|---|---|---|
+| ランタイムの Python | `pyproject.toml` の `[project.dependencies]` | 下限指定。`click` だけは正確なバージョンに固定 | 手作業 |
+| 同梱した Python | `src/apothem/_vendor/vendor.txt` | 正確なバージョン。コードはリポジトリ内 | 手作業 |
+| `dev` と `security` の extras | `pyproject.toml` | 下限指定。`ruff` と `mypy` だけは正確なバージョンに固定 | 手作業 |
+| CI がインストールする Python | `scripts/dev/ci_lock_table.py` | ハッシュで固定した 9 個のファイル `scripts/ci/requirements-ci-*.txt` | `refresh_ci_locks.py` |
+| CI がアップグレードする pip | `scripts/ci/requirements-ci-pip.txt` | ハッシュ。以前のバージョンには CVE-2026-13346 があるため、pip 26.2 以降 | Dependabot |
+| リリース用ツール | `scripts/release/requirements-build-linux.txt` | ハッシュ。ローカルビルド用の `release` extra は下限指定 | 手作業 |
+| Web サイト | `site/package.json` | `site/package-lock.json`（`npm ci` でインストール） | Dependabot。`@types/node` のメジャー版は、Node の下限と合わせて手作業 |
+| VS Code のパッケージツール | `tools/vsce/package.json` | その `package-lock.json`（`npm ci --ignore-scripts` でインストール） | Dependabot |
+| チャネルのスモークテスト用のハーネス CLI | `tools/channel-smoke/package.json` | その `package-lock.json`（`npm ci` でインストール） | Dependabot（月次） |
+| GitHub Actions | `uses:` の行 | バージョンのコメントを付けたコミット SHA。SLSA ジェネレーターはタグで固定し、`action-pinning-exempt:` と記します | Dependabot。SLSA ジェネレーターは手作業 |
+| Pre-commit フック | `.pre-commit-config.yaml` | リリースタグ | Dependabot。ruff、mypy とそのライブラリ、gitleaks は手作業 |
+| ファジングのベースイメージ | `.clusterfuzzlite/Dockerfile` | ダイジェスト | Dependabot |
 
-Apothem は、小さなランタイム依存関係のセットに加えて、より大規模な開発・監査・
-リリース・ドキュメントのツールチェーンを備えた Python CLI です。ランタイム依存関係は
-`pyproject.toml` で保守的な下限を使用します。ウェブサイトは
-`site/package-lock.json` をコミットします。GitHub Actions はバージョンコメント付きで
-不変の SHA によってピン留めされ、Dependabot によって更新されます。
+Dependabot はリリースから 7 日経つまで待ち、npm の `overrides` は変更しません。セキュリティ更新はこの 2 つの制限を無視するため、「手作業」の固定を更新する提案が来ることがあります。そのプルリクエストは調整するか、閉じてください。
 
-| クラス | 宣言 | ロックポリシー |
-|---|---|---|
-| ランタイム Python 依存関係 | `pyproject.toml` 内の `[project.dependencies]` | ユーザー向けには下限の範囲。パッケージに Python ランタイムロックは同梱しない。CI はこれらの依存関係をハッシュロックしたクロージャをインストールする（CI の依存関係ロックを参照） |
-| 開発 / セキュリティツール | `[project.optional-dependencies]` の extras | 下限の範囲。ただし `ruff` と `mypy` は例外で、`dev` extra が CI の実行するバージョンに厳密にピン留めする（ruff については CI のツールロックを参照）。CI は dev extra をハッシュロックされたクロージャからインストールする（CI の依存関係ロックを参照） |
-| リリースツール | リリースワークフロー向けは `scripts/release/requirements-build-linux.txt`。ローカルビルド向けは `[project.optional-dependencies]` の `release` extra | リリースワークフロー向けにハッシュロック。リリースツールのクロージャから生成。`release` extra は下限の範囲 |
-| CI の pip | `scripts/ci/requirements-ci-pip.txt` | ハッシュロック。`pip==X.Y.Z` のピン 1 つに wheel と sdist のハッシュを付けたもので、pip をアップグレードするすべてのワークフローが `--require-hashes -r` でインストールする。Dependabot がアップグレードを提案してハッシュを書き換え、`scripts/dev/check_pip_pin_drift.py` がピンを pip 26.2 以降に保つ |
-| CI の依存関係ロック | `scripts/ci/requirements-ci-dev.txt`、`-runtime.txt`、`-test.txt`、`-prereqs.txt` | ハッシュロックされたユニバーサルなクロージャ。`uv pip compile` で `pyproject.toml` から（`-prereqs.txt` はエンジンのホスト前提条件から）コンパイルする。基準はロック日から 7 日間のクールダウンを差し引いた時点で、どちらも各ファイルに記録される。インストールは `--require-hashes -r` で行う（パッケージ自体は `--no-deps -e .`）。CI は `scripts/dev/refresh_ci_locks.py` が再生成するまでロックされたバージョンをテストし、`pip-audit.yml` は許容される最新バージョンとロックを毎週監査する。ロックが入力を満たさなくなると `tests/scripts/test_ci_locks_fresh.py` が失敗する |
-| CI のツールロック | `scripts/ci/requirements-ci-ruff.txt`、`-bandit.txt`、`-pip-audit.txt`、`-pip-licenses.txt`、`-pre-commit.txt` | ワークフローが実行するツールごとに 1 つのハッシュロックされたクロージャ。同じスクリプトが `scripts/dev/ci_lock_table.py` の厳密な指定からコンパイルし、ロック日とクールダウンは依存関係ロックと共通で、`--require-hashes -r` でインストールする。ツールのバージョンを書くワークフローはない。`pre-commit` は Python 3.11 以降を必要とするため、そのロックも同様である。`pip-audit` のロックも 3.11 向けにコンパイルする。3.10 をサポートする最新の `filelock` に未修正のアドバイザリがあるためである。pip をピン留めするのは CI の pip のロックだけである |
-| ドキュメントサイト | `site/package.json` | `site/package-lock.json` をコミットし、`npm ci` が消費 |
-| VS Code パッケージャー | `tools/vsce/package.json` | `tools/vsce/package-lock.json` をコミット。リリースおよび公開ジョブは `npm ci --ignore-scripts` を実行 |
-| channel-smoke のハーネス CLI | `tools/channel-smoke/package.json` | `tools/channel-smoke/package-lock.json` をコミットし、`npm ci` が消費 |
-| GitHub Actions | バージョンコメント付きの SHA ピン `uses:` 参照 | Dependabot が毎週更新を提案。例外には `action-pinning-exempt:` マーカーが付く |
+ユーザーは範囲指定でインストールし、CI はロックされたバージョンをインストールします。そのため、CI の合格はロックを対象にした結果です。毎週の `pip-audit.yml` の実行は、範囲が許す最新バージョンとロックを監査します。
 
-## リリース承認
+## 開発用にインストールする
 
-| 面 | 承認済みの状態 | 根拠 |
-|---|---|---|
-| ランタイム依存関係 | 現在の下限は `pyproject.toml` の `[project.dependencies]` にある | リリース前に承認された現在の安定下限。既知のランタイム CVE による阻害要因はなし |
-| 開発ツール | 現在の下限は `pyproject.toml` の `dev` extra にある。`ruff` と `mypy` はそこで厳密にピン留めされている | リリース前に承認された最新の安定下限。ruff と mypy はフック、CI、コントリビューター向けにそれぞれ 1 つのバージョンにピン留めされ、mypy フックは列挙するライブラリを dev ロックのバージョンにピン留めする。これらのバージョンが食い違うと `tests/scripts/test_ci_tool_locks.py` が失敗する |
-| セキュリティツール | 現在の下限は `pyproject.toml` の `security` extra にある | リリース前に承認された現在のスキャナー下限 |
-| リリースツール | ハッシュロックされたクロージャは `scripts/release/requirements-build-linux.txt` にある | リリースワークフローは `--require-hashes` を付けてインストールする。ローカルのスクリプトは、変動する依存関係を黙ってインストールする代わりに、`build` がすでに存在することを要求する |
-| CI の pip | ハッシュロックされたピンは `scripts/ci/requirements-ci-pip.txt` にある | pip 26.2 以降で CVE-2026-13346 が修正される。ワークフローは `--require-hashes` を付けてインストールするため、ダウンロードは公開されたハッシュと照合される |
-| CI の依存関係ロック | ハッシュロックされたクロージャは `scripts/ci/requirements-ci-{dev,runtime,test,prereqs}.txt` にある | ワークフローは `--require-hashes` を付けてインストールする。各ファイルはロック日、クールダウン、カットオフを記録し、鮮度テストが `pyproject.toml` との整合を保つ |
-| CI のツールロック | ハッシュロックされたクロージャは `scripts/ci/requirements-ci-{ruff,bandit,pip-audit,pip-licenses,pre-commit}.txt` にある | ワークフローは `--require-hashes` を付けてインストールし、ツールのバージョンを記載しない。指定は `scripts/dev/ci_lock_table.py` にあり、ロック日、クールダウン、カットオフは依存関係ロックと同じ |
-| ドキュメントツール | 現在の範囲は `site/package.json` にあり、厳密な解決は `site/package-lock.json` にある | ロックファイルの更新後、`npm outdated` は古くなったドキュメント依存関係を返さない |
-| GitHub Actions | 現在のリリースでは既存の SHA ピンを保持する。SLSA の再利用可能ワークフローは、文書化されたタグピンの例外のままであり、`release.yml` 内で `action-pinning-exempt:` コメントによって示される | 公開 CI の再実行はグリーンである。リリース面の変動を避けるため、アクションのメジャーバージョンの広範なアップグレードは、意図的に依存関係自動化の PR に委ねられている |
-| npm パッケージング | `publish-npm.yml` ワークフローは `v*.*.*` のタグのプッシュで実行され、`workflow_dispatch` がフォールバックとなる | 唯一の公開 npm パッケージは `@ahmed-g-gad/apothem`。公開は、`scripts/release/check-release-ready.sh` が通過した後に与えられる、オペレーターによる `release` 環境の承認を待つ |
+```bash
+pip install -e ".[dev]"
+```
 
-## ロック
+自分用の Python のロックファイルはコミットしません。作成するには、次のようにします。
 
-コントリビューター自身の Python ロックファイルはオンデマンドで生成し、コミットしません。
-Apothem のランタイムクロージャは小さく、CLI は複数の Python マイナーバージョンを
-サポートしているためです。CI は例外で、`scripts/ci/` 内のハッシュロックされたファイルを
-インストールします。依存関係ロック 4 つ（`requirements-ci-dev.txt`、`-runtime.txt`、
-`-test.txt`、`-prereqs.txt`）と、ワークフローが実行するツールごとのロック 1 つずつ
-（`-ruff.txt`、`-bandit.txt`、`-pip-audit.txt`、`-pip-licenses.txt`、`-pre-commit.txt`）
-です。`python scripts/dev/refresh_ci_locks.py` は 9 つすべてを、ロック日から
-Dependabot と同じ 7 日間のクールダウンを差し引いた時点でコンパイルします。そのため CI は、
-ロック日の時点で公開から 1 週間以上たったリリースをテストし、ファイルを更新すると
-テスト対象のリリースも新しくなります。各ファイルはロック日、クールダウン、その結果の
-カットオフを記録し、`--check` はそのカットオフを再現します。クールダウンより新しい
-緊急のセキュリティ修正には、`--cooldown-days 0` を付けた更新の実行か、
-`scripts/dev/ci_lock_table.py` でのそのパッケージ向けのクールダウン例外が必要です。
-この例外は、そのパッケージだけクールダウンを解除します。毎週の `pip-audit.yml` の実行は、
-`pyproject.toml` が許容する最新バージョンと 9 つのロックを監査し、OSV サービスに
-アドバイザリを問い合わせます。コントリビューターは引き続き `pip install -e ".[dev]"`
-でインストールします。
-
-```sh
-# Astral uv:
-uv pip install -e ".[dev,security,release]"
-uv pip freeze > requirements.dev.lock
-
-# pip-tools:
-pip-compile --extra=dev --extra=security --extra=release -o requirements.dev.lock pyproject.toml
-
-# Plain pip:
+```bash
 pip install -e ".[dev,security,release]"
 pip freeze > requirements.dev.lock
 ```
 
-ウェブサイトは異なります。`site/package-lock.json` がコミットされ、CI は `npm ci`
-を使用するため、レンダリングされるドキュメントサイトには再現可能な Node
-クロージャがあります。
+`uv` を使う場合は、各コマンドの前に `uv` を付けてください。pip-tools では `pip-compile --extra=dev --extra=security --extra=release -o requirements.dev.lock pyproject.toml` を実行します。
 
-## 根拠
+## CI のロックを更新する
 
-- **なぜ Python に範囲ピンか？** CLI は幅広い Python マトリクスをサポートしているため、
-  `pyproject.toml` は保守的な下限を保ちます。CI はそれらの範囲をハッシュロックした
-  クロージャをインストールし、メンテナーがそれを `scripts/dev/refresh_ci_locks.py` で
-  更新します（毎週を想定しています）。さらに毎週の `pip-audit.yml` の実行が許容される
-  最新バージョンを解決し、現在のツールとの問題を明らかにします。
-- **なぜコミットされる Node ロックか？** ウェブサイトはデプロイされる静的成果物です。
-  ロックファイルは、その公開面に対して決定的な `npm ci` ビルドをもたらします。
-- **なぜ SHA ピンの Actions か？** タグは可変ですが、SHA は不変です。Dependabot は
-  SHA の更新を提案して各バージョンコメントを書き換え、リリースゲートは意図的な保留を
-  すべて記録します。
-- **更新ボットが触れないもの。** Dependabot のバージョン更新
-  （`.github/dependabot.yml`）は、GitHub Actions のピン、ウェブサイトの
-  ロックファイル、vsce パッケージャーのロックファイル（`tools/vsce`）、channel smoke が
-  インストールするハーネス CLI のロックファイル（`tools/channel-smoke`）、CI が
-  インストールするハッシュロックされた pip（`scripts/ci/requirements-ci-pip.txt`）、
-  および pre-commit フックを対象とします。`scripts/ci` 内のほかの 9 つのファイルは
-  `scripts/dev/refresh_ci_locks.py` で丸ごと再生成するクロージャで、どれも pip を
-  ピン留めしません。このフォルダーに対する Dependabot のバージョン更新は pip に限られます。
-  `pyproject.toml` のランタイム下限、ハッシュロックされた
-  リリース要件、`src/apothem/_vendor/vendor.txt` のベンダリングされたクロージャ、
-  そして `pyproject.toml` と歩調を合わせてピン留めされた pre-commit フックは手作業で
-  更新します。単一のピンだけを上げると、それらが整合しているファイルが壊れるためです。
-  ruff と mypy のフックはそのうちの 2 つです。`tests/scripts/test_ci_tool_locks.py` は、
-  `pyproject.toml` の ruff の厳密なピン、フックの rev、ruff ロック、dev ロックが
-  同じバージョンになるまで、また mypy の厳密なピン、mypy フックの rev、そのフックが
-  列挙するライブラリが dev ロックと一致するまで失敗します。そのため、どちらかの
-  ツールに対する Dependabot のセキュリティプルリクエストは手作業で調整します。
-  ウェブサイトの `@types/node` のメジャーバージョンは Node の下限（`engines` と
-  `.nvmrc`、Node 22）に従うため、Dependabot はそのマイナーおよびパッチ更新のみを
-  提案します。そのメジャーバージョンは下限と一緒に引き上げてください。
-  バージョン更新は npm の `overrides` ブロックには手を付けません。Dependabot の
-  セキュリティ更新は引き続きすべてのマニフェストを対象とするため、セキュリティの
-  プルリクエストがこれらのピンのいずれかを提案したり、override を動かしたりすることが
-  あります。その場合は手作業で調整するか、クローズしてください。
-- **Dependabot のプルリクエストのマージ。** リポジトリのスカッシュの既定では PR の
-  タイトルが使われます。Dependabot のタイトルの一部、主にディレクトリ名を含む
-  グループ化されたものは、72 文字のスカッシュ件名を超えます。PR Title チェックが
-  それらを指摘し、タイトルの変更で修正できます。ツールのロックファイルを変更する
-  プルリクエストでは `ci.yml` のジョブが一切実行されないため、npm audit ワークフローが
-  それを監査してインストールし、vsce のロックファイルについては VS Code 拡張機能を
-  パッケージ化して vsce のリリーステストを実行し、channel-smoke のロックファイルに
-  ついては channel smoke ワークフローが実行されます。Markdown Lint ワークフローは、
-  pre-commit フックのプルリクエストに対して markdownlint フックを実行します。
-  その他のフックは CI で実行されないため、マージする前にそのブランチで
-  `pre-commit run --all-files` を実行してください。
+`uv` とネットワーク接続が必要です。毎週、および `pyproject.toml` の依存関係が変わるたびに実行してください。
+
+```bash
+python scripts/dev/refresh_ci_locks.py                     # all nine
+python scripts/dev/refresh_ci_locks.py --check             # reproduce the committed files
+python scripts/dev/refresh_ci_locks.py --cooldown-days 0   # urgent fix, newest of everything
+```
+
+ロックは、ロックの日付の時点で 7 日経過したリリースだけを取り込みます。新しめのセキュリティ修正を 1 つだけ取り込むには、`scripts/dev/ci_lock_table.py` でそのパッケージのクールダウン例外を追加します。ロックを手で編集しないでください。各ファイルの用途と、複数のファイルで固定が一致している必要がある ruff や mypy の更新方法は、[`scripts/ci/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/ci/README.md) にあります。
+
+## Dependabot のプルリクエストをマージする
+
+- **タイトル:** マージの subject はタイトルにプルリクエスト番号を加えたもので、72 文字以内です。PR Title チェックが失敗する場合は、タイトルを変えてください。
+- **`tools/vsce` または `tools/channel-smoke`:** npm audit ワークフローがロックファイルを監査してインストールし、`tools/vsce` では VS Code 拡張機能をパッケージ化します。こちらでは `ci.yml` は実行されません。`tools/channel-smoke` では、`ci.yml` とチャネルのスモークワークフローの両方が実行されます。
+- **Pre-commit フック:** CI は markdownlint フックしか実行しないため、先にブランチで `pre-commit run --all-files` を実行してください。

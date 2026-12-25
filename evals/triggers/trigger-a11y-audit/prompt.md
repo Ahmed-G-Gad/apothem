@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Check the pages of our staging site for WCAG 2.2 AA problems: keyboard traps, missing form labels and low contrast. Rank what you find per page, and do not fix anything.

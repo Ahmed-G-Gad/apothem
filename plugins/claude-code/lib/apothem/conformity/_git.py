@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Run git in a project the conformity gate checks, with that project's
 program-running git settings turned off.
 

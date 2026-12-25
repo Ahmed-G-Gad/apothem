@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem — host-agnostic AI harness configuration manager."""
 
 from __future__ import annotations
@@ -24,7 +22,7 @@ def _version_from_source_tree() -> str | None:
     foreign ``pyproject.toml`` higher up the filesystem is never captured.
 
     Returns:
-        The declared version, or ``None`` when no apothem manifest is found
+        The declared version, or ``None`` when no Apothem manifest is found
         within the bounded ancestor walk.
     """
     for parent in Path(__file__).resolve().parents[:_MANIFEST_SEARCH_DEPTH]:

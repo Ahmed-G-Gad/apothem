@@ -1,49 +1,30 @@
 ---
-title: "工具设置"
-description: "为平台添加和配置工具适配器。"
+title: "工具配置"
+description: "为各平台添加和配置工具适配器。"
 machineTranslated: true
-sourceHash: "1f7d9a2a473395a7"
+sourceHash: "2252831bb46f97d3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## 安装工具适配器
-
-```bash
-apothem install --harness <name>
-```
-
-可用名称参见[受支持的工具列表](/docs/harnesses)。项目作用域的适配器需要提供项目路径：
-
-```bash
-apothem install --harness cursor --project /path/to/project
-apothem install --harness gemini-cli --project /path/to/project
-apothem install --harness github-copilot --project /path/to/project
-apothem install --harness windsurf --project /path/to/project
-```
-
-## 安装多个工具
-
-当你希望安装每一个受支持的适配器时，使用覆盖整个注册表的选择器。由于注册集中包含项目作用域的适配器，需要传入项目根目录。
+按名称从[工具列表](/docs/harnesses)安装工具。部分工具按项目配置，需要 `--project`：
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## 验证工具设置
+`apothem harnesses show <name>` 打印某个工具的作用域（用户或项目）、是否已安装以及它写入的路径。[添加工具](/docs/how-to/adding-a-harness)这篇指南涵盖预览，以及本机上找不到工具时的处理。
 
-```bash
-apothem verify --harness <name>
-apothem verify --harness all --project /path/to/project
-```
-
-要一次性检查每个已注册的适配器，请运行 `apothem doctor`。它会打印一张按工具划分的安装状态表，并且只有在某项检查失败时才以非零状态退出，例如已安装的工具无法通过验证、钩子命令无法启动，或已存在的配置档案无法通过校验。未安装的工具会被列出，但不会导致 `doctor` 失败。
-
-## 查看已安装的工具
+## 查看已安装的内容
 
 ```bash
 apothem harnesses list
+apothem verify --harness claude-code
+apothem verify --harness all --project /path/to/project
+apothem doctor
 ```
 
-传入 `apothem harnesses show <name>` 可查看每个适配器的详情（名称、安装状态和输出路径）。
+- `harnesses list` 显示每个工具以及是否已安装。
+- `verify` 检查单个工具，或 `all`。使用 `all` 时，未安装的工具算作失败，除非配置档案的
+  `exclude_harnesses` 列出了它。
+- `doctor` 检查已安装的内容：配置档案、每个工具及其钩子命令。只有其中某项失败时它才以非零码退出，并且只有带 `--project` 时才检查项目作用域的工具。

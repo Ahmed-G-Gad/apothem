@@ -1,0 +1,41 @@
+---
+title: "Apothem vs konfigurasi mentah Cline"
+description: "Yang Anda tulis manual untuk aturan global dan skill Cline, yang ditulis Apothem untuk Anda, dan cara beralih."
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline membaca aturan global dari `~/.cline/rules/`, dan skill dari `~/.cline/skills/`
+serta `~/.agents/skills/`
+([konfigurasi](https://docs.cline.bot/getting-started/config.md)). Jika
+`CLINE_DIR` ditetapkan, Cline memakai folder itu, bukan `~/.cline/`, dan Apothem
+juga demikian.
+
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Berkas Markdown di `~/.cline/rules/` | Satu berkas, `~/.cline/rules/apothem-rules.md`, di samping milik Anda |
+| Skill dan perintah | Masing-masing satu folder, dengan `name` sama dengan nama folder | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya |
+| Agen pembantu | Disiapkan di Cline | Berkas referensi di `~/.config/apothem/agents/` yang dirujuk berkas aturan |
+| Hook | Kode plugin JavaScript atau TypeScript | Tidak dipasang |
+
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
+
+## Yang tetap milik Anda
+
+- `cline_mcp_settings.json`, `global-settings.json`, dan berkas aturan Anda sendiri.
+
+## Beralih ke Apothem
+
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+Jalankan `apothem update --harness cline` setelah Anda mengubah profil atau memperbarui Apothem.
+
+[Halaman Cline](/docs/harnesses/cline) memuat setiap berkas, batas, dan masalah yang diketahui.

@@ -2,820 +2,327 @@
 title: "Contributing to Apothem — Developer Guide"
 description: "Maintain and extend the Apothem ecosystem by authoring rules, commands, helpers, skills, and hooks with canonical schemas, frontmatter requirements, and validation procedures."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This guide helps developers maintain and extend the Apothem ecosystem with
-SOTA quality standards.
+How to add or change a rule, command, helper, skill, hook or harness adapter,
+and how to test it.
+[`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+covers the setup, the commit and pull request rules, and the files to regenerate
+after an edit.
 
-## Quick Reference: Artifact Types
+## Pick the artifact
 
-This guide covers five artifact types, each with a specific purpose. Rules,
-commands, helpers, and skills carry YAML frontmatter; hooks are registered in
-`hooks.json` and `settings.json` and carry none. Output styles are a further
-artifact class with two required frontmatter keys, `name` and `description`;
-see the [Frontmatter Schema](/docs/reference/frontmatter-schema).
+| Artifact | Path | Add one when |
+| -------- | ---- | ------------ |
+| **Rule** | `src/apothem/rules/*.md` | A behavior must hold across tasks |
+| **Command** | `src/apothem/commands/*.md` | A user starts a multi-step workflow on purpose, as `/command-name` |
+| **Helper** | `src/apothem/agents/*.md` | The same delegated task keeps coming back (audit, explore, check) |
+| **Skill** | `src/apothem/skills/{name}/SKILL.md` | A reusable technique should load when a request matches it |
+| **Hook** | `src/apothem/hooks/`, `hooks.json` and `settings.json` | Something must run on a lifecycle event |
 
-| Artifact | Path | Purpose | When to Create |
-| -------- | ---- | ------- | -------------- |
-| **Rule** | `src/apothem/rules/*.md` | Behavioral mandate or operational directive | New principle, policy, or governance mandate established |
-| **Command** | `src/apothem/commands/*.md` | Slash command (`/command-name`) for complex workflows | New multi-step user workflow |
-| **Helper** | `src/apothem/agents/*.md` | Persistent delegated-worker definition for parallel tasks | New recurring specialized task (audit, explore, quality-check) |
-| **Skill** | `src/apothem/skills/{name}/SKILL.md` | Reusable technique with detection signal | New detectable, reusable technique pattern |
-| **Hook** | `src/apothem/hooks/` + `hooks.json` + `settings.json` | Event-triggered validation or state management | New lifecycle event or validation need |
+Output styles are a further kind; see the
+[Frontmatter schema](/docs/reference/frontmatter-schema). One name is a command
+or a skill, never both; [ADR 0007](/docs/adr/0007-skill-command-pillars) has the
+test for choosing.
 
-## Harness Adapter Contract
+## Rules for every artifact
 
-Harness identity and capability facts live in
-`src/apothem/lib/harness_registry.py`. A harness change is complete only when
-these surfaces agree:
+The JSON Schemas in `src/apothem/schemas/*.schema.json` are the contract. They
+win where a page disagrees with them, and the command and skill schemas reject
+unknown keys. Start from the template and example for your type in
+[Artifact schema](/docs/reference/artifact-schema). Hooks carry no frontmatter.
 
-| Surface | Required update |
-| --- | --- |
-| Registry row | Public ID, package key, entry point, scope, output format, target paths, docs paths, capability file, standard pin, fixture tests, package-data key, template sources, and capability statuses. |
-| Adapter package | `__init__.py`, `install.py`, `update.py`, `uninstall.py`, `verify.py`; add `materializer.py` only when the harness renders a native config file. |
-| Propagation manifest | Template and cohort paths for manifest-backed adapters. |
-| Capabilities | `src/apothem/harnesses/<package>/capabilities.yml` with every required capability and rationale for unsupported or discovery-pending states, plus a `conversion_losses` map for each converted commands, agents, or rules cohort (see the [harness registry](/docs/reference/harness-registry)). |
-| Convention pin | `STANDARD-CONVENTION-PIN.md` with vendor URL, snapshot date, canonical filename/schema, evidence reference, and unsupported capability rationale. |
-| Tests | Registry parity, adapter fixture test, golden install-plan row, dry-run/no-write behavior, idempotence, and package-data coverage. |
-| Docs | Harness reference page, comparison page, capability/MCP notes, and examples that use fake placeholders. |
-
-Project-scope adapters must set `requires_project = True`, accept
-`project: Path | None` on lifecycle methods, and reject missing or unsafe
-project roots before writes. User-scope adapters must keep paths under the
-harness's documented user configuration root.
-
-## Golden Fixture Policy
-
-`tests/fixtures/harness-golden-plans.json` records the public install-plan shape
-for all seventeen registry harnesses: public ID, materialization mode, source
-cohort/template path, and normalized target path under `<ROOT>`. When registry,
-manifest, or template target behavior changes intentionally, update the golden
-fixture in the same commit as the source change so the diff shows the behavior
-delta.
-
-## Validation Before Write
-
-The shared install driver validates every source and target before the first
-write. It rejects missing manifest sources, target traversal, target paths
-outside the selected root, and symlink crossings; a Windows junction is
-checked as a symlink. The exceptions are the links dotfile managers make at
-`~/.config`, or at or above a shared skill, rule or template folder, which are
-followed while they stay inside the home. Dry-runs execute the same validation
-and return structured `skipped` or `unchanged` results without creating files.
-
-## Redaction and Example Data
-
-Profile diagnostics redact token, secret, password, credential, API key,
-private key, authorization, auth, and header-shaped fields. Documentation,
-fixtures, examples, and JSON snippets use `example.invalid`, `Example User`,
-`example-user`, and obvious placeholders instead of real-looking secrets or
-personal accounts.
-
-## Before You Write: The Canonical Schema
-
-**The machine-readable, gate-enforced contract is the per-class JSON Schemas
-under `src/apothem/schemas/*.schema.json` — `additionalProperties` rejects
-unknown keys, so the conformity gate is the final word.** Two human-readable
-projections track them: `site/content/docs/reference/frontmatter-schema.mdx`
-(the required-key index) and `site/content/docs/reference/artifact-schema.mdx`
-(per-class templates and worked examples). Where a page disagrees with the JSON
-Schemas, the schemas win.
-
-- Read the JSON Schema for your artifact type under `src/apothem/schemas/`
-- Read `site/content/docs/reference/artifact-schema.mdx` § "Schema" for the
-  template and a worked example
-- Copy the required fields, fill in mandatory values, add optional fields as needed
-
-## Frontmatter Quick-Check
-
-Every artifact frontmatter must pass these checks. Apply the `version`,
-`updated`, and `portability` checks only to a class that carries the key: rules
-carry none of them, and skills carry no `portability`.
-
-```yaml
-✓ Valid YAML syntax (use tools: `yamllint` or PowerShell `ConvertFrom-Yaml` where available)
-✓ All mandatory fields present (per schema for artifact type)
-✓ name: uses kebab-case
-✓ version: semantic MAJOR.MINOR.PATCH
-✓ updated: ISO 8601 date (YYYY-MM-DD)
-✓ description: single-line, non-empty
-✓ scope fields valid per artifact type (rules: pathFilter + alwaysApply; CLAUDE.md root: scope)
-✓ portability: string, for example `universal` (the schemas do not enumerate its values)
-✓ No typos in field names — must match canonical schema exactly
-✓ Optional fields use correct enum values
-```
-
-## Naming Conventions
-
-### Artifact Names (kebab-case)
-
-- **Rules:** `operational-mandates`, `clean-room-generation`, `context-management`
-- **Commands:** `plan-execute`, `plan-spec`, `plan-generate`
-- **Helpers:** `codebase-explorer`, `convention-auditor`, `quality-gate`
-- **Skills:** `plan-suite`, `ecosystem-audit`
-
-Pattern: lowercase, hyphens between words, no spaces or underscores.
-
-### File Naming
-
-- **Rules:** `{name}.md`
-- **Commands:** `{name}.md`
-- **Helpers:** `{name}.md`
-- **Skills:** Inside folder `src/apothem/skills/{name}/SKILL.md` (exact case: `SKILL.md`)
-- **Hooks:** Inside folder `src/apothem/hooks/`. All event handlers are Python. Every
-  hook command in the Claude Code `settings.json` template uses exec form: `command`
-  is the interpreter placeholder `${PYTHON_BIN}`, resolved at install time, and
-  `args` holds `-E`, `-s`, the script path and its arguments. The two flags keep
-  `PYTHONPATH`, the other `PYTHON*` variables and the user's site-packages out
-  of every hook; keep them on any hook you add. That template runs
-  `${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` and
-  `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook` by absolute path, so
-  the installed copy needs no importable `apothem` package. The Claude Code plugin
-  registers hooks in `src/apothem/hooks/hooks.json` instead, as shell commands that
-  run `hooks/lib/bootstrap.sh` through `bash`; that stub locates Python and runs
-  `dispatch.py`, so the handlers stay Python. Register a new hook in `hooks.json`
-  and in the Claude Code `settings.json` template. `dispatch.py` routes
-  `SessionStart` to `session_start_bootstrap.main()`, the AskUserQuestion,
-  compaction and session-end messages to their own guards, and every other
-  message to `emit_hook_context.run_hook_entry()`. The only shell stubs
-  permitted under `src/apothem/hooks/` are the five locator and bootstrap files
-  (`find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}`, `bootstrap.sh`); any other
-  `.ps1` or `.sh` file there fails the `scripts/dev/validate_hooks.py` hygiene
-  check.
-
-### Cross-References
-
-When referencing other artifacts, use exact names:
-
-- Rules: `"operational-mandates"` (name field value)
-- Commands: `/plan-execute` (with slash for human docs; without in code)
-- Helpers: `codebase-explorer` (name field value)
-- Skills: `plan-suite` (name field value)
-
-Never use file paths or truncated names in prose.
-
-## Portability: Windows vs. Unix
-
-Every command MUST explicitly declare its portability status in the
-`portability` field. A helper MAY declare it. Skills, rules, and output styles
-carry no `portability` field.
-
-### Universal
-
-- Works identically on Windows, macOS, and Linux
-- No shell assumptions
-- Paths use forward slashes (`/`)
-- No hardcoded absolute paths
-- No Windows-specific PowerShell syntax
-
-```yaml
-portability: "universal"
-```
-
-### Universal with Windows Caveats
-
-- Universal across POSIX hosts; the named caveat applies on the Windows platform variant declared in the content
-- Document the caveat explicitly in content
-- Example: "Symlinks not supported on Windows before Win 10"
-
-```yaml
-portability: "universal-with-windows-caveats"
-```
-
-Document the caveat in a note immediately after the title.
-
-### Unix-Only / Windows-Only
-
-- Explicitly restricted to one platform
-- Rare in Apothem — most should be universal
-- Use only if platform-specific features are essential
-
-```yaml
-portability: "unix-only"
-```
-
-Document the reason in the artifact's first section.
-
-## Scope: Always-On vs. Path-Filtered
-
-### Always-On
-
-Rule applies everywhere. Five rules are always-on: `agnostic-posture`,
-`authority-inquiry`, `session-closure`, `context-management`, and the rule
-index (`apothem-rule-index`). The set is small because every always-on rule
-costs context in every session.
-
-```yaml
-pathFilter: ""
-alwaysApply: true
-```
-
-### Path-Filtered
-
-Rule applies conditionally based on file path.
-
-```yaml
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: false
-```
-
-The `pathFilter` uses glob patterns (same format as `.gitignore`). When a file
-matches the filter, the rule activates.
-
-## Version Semantics
-
-Each versioned artifact carries its own semantic version (`MAJOR.MINOR.PATCH`).
-Commands and skills require it, helpers and output styles MAY carry it, and
-rules carry none:
-
-- **PATCH** — a behavioral change that corrects an existing directive without breaking the contract.
-- **MINOR** — additive non-breaking changes: new optional sections, new optional frontmatter fields, new examples. Existing consumers continue to work without change.
-- **MAJOR** — breaking schema or contract changes: removed sections, renamed fields, altered behavior of an existing directive, changes that require downstream artifacts to adapt.
-
-Typo fixes, link fixes, formatting, and comment-only or documentation-only edits leave the version unchanged. Only a behavioral change bumps it. Such an edit still updates the artifact's `updated` date.
-
-Examples:
-
-- `vX.Y.Z` → `vX.Y.(Z+1)` (PATCH: a corrected directive that changes behavior)
-- `vX.Y.Z` → `vX.Y.Z` (no bump: typo or link fix; `updated` changes)
-- `vX.Y.Z` → `vX.(Y+1).0` (MINOR: added a new optional section)
-- `v0.Y.Z` → `v(0+1).0.0` (MAJOR: declared contract stable; new artifacts seed at `v0.Y.Z`)
-- `vX.Y.Z` → `v(X+1).0.0` (MAJOR: removed mandatory frontmatter field)
-
-Bump `version` and `updated` together on every behavior-changing edit to an
-artifact that carries them. Append a
-matching row to the ecosystem-level `CHANGELOG.md` for releases that bundle
-artifact changes.
+- **Names** are kebab-case. A file is `{name}.md`; a skill is the folder `{name}/`
+  with a file named exactly `SKILL.md`.
+- **Descriptions** are one line. For a command, helper or skill, 250 characters
+  at most.
+- **`version` and `updated`** are required on commands and skills and optional on
+  helpers. Rules have neither. Change `updated` on every edit. Bump `version`
+  only when behavior changes; [Artifact schema](/docs/reference/artifact-schema)
+  says which part to bump.
+- **`portability`** is required on commands, optional on helpers, and not allowed
+  elsewhere. Use `universal`, `universal-with-windows-caveats` or `unix-only`; the
+  schema accepts any text. State a caveat right after the title.
+- **Bindings.** Every rule, command, helper and skill ends with a `## Bindings`
+  section that names what it drives, satisfies, is established by, is gated by and
+  is cross-bound with. The other end cites it back.
+- **References in prose** use the exact name: the `operational-mandates` rule,
+  `/plan-execute`, the `quality-gate` helper, the `plan-suite` skill.
+- **Examples** use `example.invalid`, `Example User`, `example-user` and obvious
+  placeholders, never a real-looking secret or account.
+- **Format** is GitHub Flavored Markdown and YAML 1.2, in UTF-8. The pre-commit
+  hooks run Ruff, mypy, markdownlint and yamllint.
+- **Registration.** Add the artifact to its folder's `README.md` and the change to
+  `CHANGELOG.md`.
 
 ### Plan-suite revisions
 
-The artifact rule above does not apply to plan suites. A plan suite's version is the `vX.Y.Z` value recorded in its `MASTER-PLAN.md` header and Revision History table. A typo fix to a plan suite is a revision that bumps the PATCH number. Step 10.2 of `/plan-review` sets the classification and appends the Revision History row.
+A plan suite follows its own version rule. The version is the `vX.Y.Z` in its
+`MASTER-PLAN.md` header and Revision History table, and even a typo fix bumps the
+PATCH number. Step 10.2 of `/plan-review` picks the bump and adds the Revision
+History row.
 
-- `vX.Y.Z` → `vX.Y.(Z+1)` (plan suite, typo fix: PATCH)
-- `vX.Y.Z` → `vX.Y.Z` (artifact, typo fix: no bump; the artifact rule above)
+## Add a rule
 
-## When to Edit an Artifact
+1. Search `src/apothem/rules/` first. If more than half of the new rule overlaps
+   an existing one, extend that one.
+2. Write the file: a `# Rule: {Title}` heading, the purpose, numbered
+   obligations, how it is enforced, and the `## Bindings` section. The four
+   frontmatter fields are all required, and no others are allowed:
 
-### Rules
+   ```yaml
+   ---
+   name: "my-new-rule"
+   description: "Brief one-liner"
+   pathFilter: "**/*.py"
+   alwaysApply: false
+   ---
+   ```
 
-- Treat the Mandatory/Optional structure as load-bearing — restructuring it
-  ripples through every dependent artifact.
-- Refine Anti-Patterns, Seriousness Scaling examples, and citations as
-  understanding deepens.
-- Capture the rationale for any structural change in the relevant memory
-  topic file.
+3. Add its row to the matching family table in `src/apothem/rules/README.md`, and
+   name it in `src/apothem/rules/apothem-rule-index.md` under the situation that
+   calls for it. `tests/unit/test_always_on_core.py` fails when a parent rule is
+   missing from the index.
 
-### Commands
+[Writing rules](/docs/usage/writing-rules) explains the two scopes. A new rule is
+path-filtered. Making one always-on also means raising the core list in
+`tests/unit/test_always_on_core.py` and the byte ceilings in
+`src/apothem/conformity/always_on_budget_grep.py` in the same change. A companion
+rule (`<parent>-<aspect>`) takes its parent's `pathFilter` or a narrower one.
 
-- Argument shape is part of the public contract — break it only with explicit
-  intent and propagate the change to every caller (MAJOR bump).
-- Keep workflow steps and return contracts tight and current.
-- Document non-obvious step sequencing inline.
+## Add a command
 
-### Helpers
+1. Create `src/apothem/commands/{name}.md`, not in a subfolder:
 
-- Keep `disallowedTools` minimal-but-adequate; document the rationale when it
-  changes.
-- Refine Operating Principles and Return Contracts as the helper's role
-  matures (MINOR bump).
-- Track capability shifts inline so callers can recalibrate expectations.
+   ```yaml
+   ---
+   name: "my-command"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this command does"
+   argument-hint: "[path/to/input] [--flag VALUE]"
+   disable-model-invocation: false
+   portability: "universal"
+   allowed-tools: "Read, Glob, Grep"
+   ---
+   ```
 
-### Skills
+2. Choose who can start it. With `disable-model-invocation: false`, the default
+   for read-only and advisory commands, the model may run it when a request
+   matches the description, so lead the description with the use case. Set `true`
+   when the command changes state outside the working tree or the user must pick
+   the moment.
+3. Keep `allowed-tools` read-only: a harness that honors it runs those tools
+   without asking. Grant anything else as a scoped rule, such as
+   `Bash(git log *)`. The schema rejects `"*"`, and `Bash`, `PowerShell`, `Write`,
+   `Edit`, `NotebookEdit` or `WebFetch` without a scope.
+4. Write the body: a `# /{name} — Title` heading, the role, one `## Workflow`
+   section, the output format, `## Recommended Next Step` and `## Bindings`. Close
+   every code fence. Classify a new kind of H2 in
+   `src/apothem/lib/claude_skill_split.py`, or
+   `tests/unit/test_claude_skill_split.py` fails.
+5. Add its row to the section table and to the invocation table in
+   `src/apothem/commands/README.md`, which also has the full splitting rules.
 
-- Keep Procedure steps and Examples synchronized with reality.
-- Detection signals must reflect actual user phrasing in current usage.
-- Split a skill once it crosses ~150 lines (see
-  `auto-memory-topic-files.md` § Topic File Management).
+A command's arguments are a public contract. Removing or renaming one is a MAJOR
+change, and every caller changes with it.
 
-## Step-by-Step: Adding a New Rule
+## Add a helper
 
-### 1. Assess Orthogonality
+1. Create the file:
 
-Does this rule overlap with existing rules? Search `src/apothem/rules/` for related content.
+   ```text
+   src/apothem/agents/{name}.md
+   ```
 
-If overlap >50%, consider extending an existing rule instead. See
-`persistent-conventions-vigilance.md` § Proactive Evolution.
+   ```yaml
+   ---
+   name: "my-helper"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this helper specializes in"
+   tools: "Read, Glob, Grep, Bash"
+   disallowedTools: "Write, Edit"
+   maxTurns: 15
+   portability: "universal"
+   ---
+   ```
 
-### 2. Write Content
+2. Leave out `model`, `effort` and `permissionMode`, so the helper uses the
+   session's choices. Leave out `memory` unless it needs a persistent scope
+   (`user`, `project` or `local`).
+3. Keep the tool list as small as the task allows. A helper with `Bash` can still
+   change files, so its body must forbid that when it is meant to be read-only.
+   Give the reason for a `maxTurns` above 10 under Turn limits in the folder's
+   `README.md`, not in the header.
+4. Write the body: operating principles, numbered workflow, return contract (size,
+   structure, required fields), and `## Bindings`.
+5. Add its row to the Index table in the folder's `README.md`, then run it on a real task.
 
-Follow the structure:
+## Add a skill
 
-- Title: `# Rule: {Title}`
-- Purpose section
-- Obligations / Core directives (numbered, linked)
-- Seriousness Scaling table (always required)
-- Anti-Patterns section
-- Enforcement section
+Write a skill when a technique has come up three or more times, a request pattern
+signals it, and the steps are repeatable.
 
-### 3. Create Frontmatter
+1. Create the folder. `examples/` and `templates/` are optional; keep reference
+   files beside `SKILL.md` so they load only when needed.
 
-Use the schema from `site/content/docs/reference/artifact-schema.mdx` § Schema: Rules. Set:
+   ```text
+   src/apothem/skills/{name}/
+     SKILL.md
+     examples/
+     templates/
+   ```
 
-- `name:` kebab-case identifier
-- `description:` one-line summary for registries
-- `pathFilter:` glob list for path-filtered rules; the empty string (`""`) for always-on rules
-- `alwaysApply:` `true` for always-on rules, `false` for path-filtered rules
+2. Write the frontmatter. `archetype` ends in `-template`. `argument-hint` is
+   optional.
 
-Rules carry only these four fields — no `version` / `updated` / `scope` / `portability` / `implements`.
+   ```yaml
+   ---
+   name: "skill-name"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this skill does, in the words a user would type"
+   archetype: "workflow-template"
+   userInvocable: true
+   disable-model-invocation: false
+   allowed-tools: "Read, Glob, Grep"
+   argument-hint: "[args]"
+   ---
+   ```
 
-A new rule is path-filtered. A new always-on rule needs the core list and the
-byte ceilings raised in the same change: the list in
-`tests/unit/test_always_on_core.py` and the ceilings in
-`conformity/always_on_budget_grep.py`. A companion rule
-(`<parent>-<aspect>`) takes its parent's `pathFilter`, or a narrower one.
+3. Write the body: purpose, when to use it, prerequisites, steps, common mistakes,
+   examples, and `## Bindings`.
+4. Add its row to the Index table and one row per file to the Folder contents table
+   in `src/apothem/skills/README.md`.
 
-Example:
+## Add or change a hook
 
-```yaml
----
-name: "my-new-rule"
-description: "Brief one-liner"
-pathFilter: "**/*.py"
-alwaysApply: false
----
-```
-
-### 4. Update the Rules README
-
-Add a row to the table for the rule's family in the Rule families section of
-`src/apothem/rules/README.md`:
-
-```markdown
-| `my-new-rule.md` | One-line concern of the new rule. |
-```
-
-Pick the family table whose concern matches the rule. Also name the rule in
-the line of `src/apothem/rules/apothem-rule-index.md` for the situation that
-calls for it; `tests/unit/test_always_on_core.py` fails when a rule is missing
-from the index.
-
-### 5. Append to CHANGELOG.md
-
-Add a row under the next release's `### Added` section describing the new rule.
-
-### 6. Run Validation
-
-Invoke the `ecosystem-audit` skill to verify the new rule, focusing on the rules area:
-
-```text
-Invoke the ecosystem-audit skill with --focus rules --fix
-```
-
-Verify no errors reported for your new rule.
-
-## Step-by-Step: Adding a New Command
-
-Commands are slash commands like `/plan-spec`, `/plan-execute`, `/security-audit`, etc.
-
-### 1. Determine Role
-
-Commands are user-triggered workflows. The model runs one on its own only when
-its `disable-model-invocation` setting is `false` (step 2). Ask:
-
-- Is this a workflow the user types `/command-name`?
-- Does it orchestrate multiple steps?
-- Could it timeout or require user input mid-execution?
-
-If "no" to any of these, it's probably a skill, not a command.
-
-### 2. Create File
-
-Path: `src/apothem/commands/{name}.md`
-
-Frontmatter (from `site/content/docs/reference/artifact-schema.mdx` § Schema: Commands):
-
-```yaml
----
-name: "my-command"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this command does"
-argument-hint: "[path/to/input] [--flag VALUE]"
-disable-model-invocation: false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-`disable-model-invocation: true` makes a command operator-invoked only; with
-`false`, the model may run it when a request matches its description. The
-default is `false` for read-only and advisory commands, with a description that
-leads with the use case; 35 of the 45 commands use it. A command stays `true`
-when it changes state outside the working tree or depends on the operator
-choosing the moment (10 commands). The invocation table in `src/apothem/commands/README.md` lists every
-command's setting; add a row for a new command. Keep
-`allowed-tools` read-only: a harness that honors it runs those tools without
-asking. Grant a side-effecting tool only as a scoped rule, such as
-`Bash(git log *)`; the schema rejects `"*"` and any of `Bash`, `PowerShell`,
-`Write`, `Edit`, `NotebookEdit`, or `WebFetch` written without a scope.
-
-### 3. Write Content
-
-Structure:
-
-- Title: `# /{name} — Human-Readable Title`
-- Role section (who executes this)
-- High-level instructions
-- Workflow section with steps
-- Return contract / output format
-
-One harness's skill emission splits each command into a slim `SKILL.md` plus
-`references/` files by H2 section. Give a command one `## Workflow` section,
-close every code fence, and classify any new H2 kind in
-`src/apothem/lib/claude_skill_split.py`; `tests/unit/test_claude_skill_split.py`
-fails on an unclassified kind. The rules are in the Skill-emission split
-contract of `src/apothem/commands/README.md`.
-
-### 4. Update the README and CHANGELOG.md
-
-Add a row to the table for the command's section in `src/apothem/commands/README.md`, in addition to the invocation-table row from step 2; add a CHANGELOG row under the next release's `### Added` section.
-
-### 5. Validate
-
-Invoke the `ecosystem-audit` skill, focusing on commands:
+Handlers are Python, in `src/apothem/hooks/`. Register a hook in both files:
 
 ```text
-Invoke the ecosystem-audit skill with --focus commands --fix
+src/apothem/harnesses/claude_code/templates/settings.json
+src/apothem/hooks/hooks.json
 ```
 
-## Step-by-Step: Adding a New Helper
+- `apothem install` for Claude Code uses the first. `command` is `${PYTHON_BIN}`,
+  and `args` holds `-E`, `-s`, the script's absolute path and its arguments.
+- The Claude Code plugin uses the second. Each hook is a shell command that runs
+  `hooks/lib/bootstrap.sh`, which finds Python and runs `dispatch.py`.
 
-Helpers are persistent delegated-worker definitions for parallel work.
+Keep `-E -s` on any hook you add: they keep `PYTHONPATH`, the other `PYTHON*`
+variables and the user's site-packages out of it. The only shell files allowed
+under `src/apothem/hooks/` are `find-python.{ps1,sh}`, `find-pwsh.{ps1,sh}` and
+`bootstrap.sh`; `scripts/dev/validate_hooks.py` fails on any other.
+[Hook development](/docs/usage/hook-development) lists the events.
 
-### 1. Identify Pattern
+When a hook starts to read, write or send something new, say so in
+`_PLUGIN_README` in `src/apothem/lib/plugin_tree.py`. The assembler writes that
+text to the plugin's `README.md`, which the plugin directory shows on the listing.
 
-Does this helper fit one of the team patterns listed below?
+## Add or change a harness adapter
 
-- Research Team: read-only, information gathering
-- Audit Team: verification, consistency checks
-- Implementation Team: parallel code changes
-- Quality Team: lint, test, type-check, security
-- Documentation Team: doc updates
-- Other: specialized task
+Follow [Authoring a harness adapter](/docs/examples/authoring-a-harness-adapter)
+and the [adapter runbook](/docs/runbooks/new-harness-adapter-authoring). A change
+is complete only when these agree:
 
-### 2. Create File
+| Surface | What it holds |
+| --- | --- |
+| `src/apothem/lib/harness_registry_data.py` | The registry row and `SUPPORTED_HARNESS_COUNT` |
+| `pyproject.toml` | The `apothem.harnesses` entry point and the adapter's package-data line |
+| `src/apothem/schemas/profile.schema.json` | The ID, in the `harnessId` enum |
+| `src/apothem/lib/harness-presence.yaml` | How `install` finds the tool: its command, then its configuration folder |
+| `src/apothem/lib/propagation-manifest.yaml` | What is copied or converted, and to where |
+| `src/apothem/harnesses/<package>/` | `__init__.py`, `install.py`, `update.py`, `uninstall.py` and `verify.py`; `materializer.py` only when the adapter renders a config file |
+| `capabilities.yml` in that folder | Every capability, a reason for each unsupported or pending one, and `conversion_losses` for each converted commands, helpers or rules set ([harness registry](/docs/reference/harness-registry)) |
+| `STANDARD-CONVENTION-PIN.md` in that folder | Vendor URL, snapshot date, file name or schema, evidence, and reasons for unsupported capabilities |
+| Tests | Registry parity, the adapter's fixture test, its golden install plan, dry run, repeat install and package data |
+| Docs | The harness page, the comparison page, and capability and MCP notes |
 
-Path:
+- A project-scope adapter sets `requires_project = True`, takes
+  `project: Path | None` on its lifecycle methods, and rejects a missing or unsafe
+  project folder before it writes. A user-scope adapter stays under the harness's
+  documented user folder.
+- The shared install driver checks every source and target before the first write.
+  It rejects a missing source, a target outside the chosen root, and a symbolic
+  link or Windows junction on the way. It follows only the links dotfile managers
+  make, at `~/.config` or at or above a shared skill, rule or template folder, and
+  only inside the home. A dry run makes the same checks and creates nothing.
+- `tests/fixtures/harness-golden-plans.json` records, for each harness, the mode,
+  source and `<ROOT>`-relative target of every install step. When you change one on
+  purpose, run `python scripts/dev/regen-golden-plans.py` and commit the file with it.
+- Profile diagnostics redact any field whose name contains `token`, `secret`,
+  `password`, `credential`, `api_key`, `private_key`, `auth` or `header`.
 
-```text
-src/apothem/agents/{name}.md
-```
+## Check your work
 
-Frontmatter:
-
-```yaml
----
-name: "my-helper"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this helper specializes in"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit"
-maxTurns: 15
-portability: "universal"
----
-```
-
-Leave out `model`, `effort`, and `permissionMode` so the helper inherits the
-session's choices (the agnostic posture), and leave out `memory` unless the
-helper needs a persistent-memory scope (`user`, `project`, or `local`).
-
-### 3. Write Content
-
-Sections:
-
-- Operating Principles (read-only, evidence-based, binary verdicts, exhaustive)
-- Workflow (numbered steps)
-- Return Contract (max tokens, structure, required fields)
-
-### 4. Update the README and CHANGELOG.md
-
-Add a row to the Index table in `src/apothem/agents/README.md`; add a CHANGELOG row under the next release's `### Added` section.
-
-### 5. Test
-
-Deploy the helper in a real scenario and verify it works as documented.
-
-## Step-by-Step: Adding a New Skill
-
-Skills are reusable, detectable techniques.
-
-### 1. Identify Reusability
-
-Before writing a skill:
-
-- Have you seen this problem/technique 3+ times?
-- Is it detectable? (Does a user request pattern signal it?)
-- Can you codify it reproducibly?
-
-If all three are yes, write a skill.
-
-### 2. Create Structure
-
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: site/content/docs/reference/artifact-schema.mdx (skill artifact schema) %%
-%% cross-reference: src/apothem/skills/plan-suite/SKILL.md (canonical example) %%
-flowchart TD
-    accTitle: New skill directory structure
-    accDescr: Top-down flowchart of the directory structure for a new skill under src/apothem/skills: a {skill-name} folder holding the required SKILL.md plus optional examples and templates subfolders.
-    SKILLS["src/apothem/skills/"]
-    SKILLS --> NAME["{skill-name}/"]
-    NAME --> SKILLMD["SKILL.md<br/>(main definition · required)"]
-    NAME --> EX["examples/<br/>(optional · example workflows)"]
-    NAME --> TPL["templates/<br/>(optional · reusable templates)"]
-```
-
-### 3. Write SKILL.md
-
-Frontmatter:
-
-```yaml
----
-name: "skill-name"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
-argument-hint: "[args]"               # optional; if userInvocable
----
-```
-
-Content structure:
-
-- Purpose
-- When to Use This Skill
-- Prerequisites
-- Step-by-Step Procedure
-- Common Mistakes
-- Examples
-
-### 4. Update the README and CHANGELOG.md
-
-Add a row to the Index table and a row for each of the skill's files to the Folder contents table in `src/apothem/skills/README.md`; add a CHANGELOG row under the next release's `### Added` section.
-
-### 5. Validate
-
-Invoke the `ecosystem-audit` skill, focusing on skills:
-
-```text
-Invoke the ecosystem-audit skill with --focus skills --fix
-```
-
-## Validation Checklist Before Committing
-
-- [ ] Frontmatter passes YAML syntax check
-- [ ] All mandatory fields present per schema
-- [ ] `name` field uses kebab-case
-- [ ] `version` (versioned classes only; rules carry none) is semantic (`MAJOR.MINOR.PATCH`) and was bumped if behavior changed
-- [ ] `updated` matches today's date for any artifact you touched that carries the field
-- [ ] `portability` field set and valid (required on commands, optional on helpers)
-- [ ] CHANGELOG.md carries the change in the appropriate category under the next release's section
-- [ ] No plan-internal references (CM-7 compliance)
-- [ ] Cross-references are consistent with other artifacts
-- [ ] New artifact registered in its folder README index
-- [ ] Artifact tested (if applicable)
-- [ ] `ecosystem-audit` skill runs with no errors
-- [ ] Content follows structural conventions (title format, sections, etc.)
-
-## Referencing Other Artifacts
-
-Use these exact conventions:
-
-### Reference a Rule
-
-```markdown
-See `src/apothem/rules/operational-mandates.md` or shorthand: the Operational Mandates rule.
-In prose: ... per CM-1–10 (Operational Mandates rule) ...
-```
-
-### Reference a Command
-
-```markdown
-See `/plan-execute` command. Or: Run `/plan-execute`.
-In prose: The `/plan-execute` command handles phase execution.
-```
-
-### Reference a Helper
-
-```markdown
-Deploy the `codebase-explorer` delegated worker.
-In prose: The codebase-explorer worker finds patterns.
-```
-
-### Reference a Skill
-
-```markdown
-Use the `plan-suite` skill.
-In prose: The plan-suite skill provides the Master Plan Suite template.
-```
-
-### Reference CLAUDE.md Sections
-
-```markdown
-See CLAUDE.md § Harness Adapter Pattern.
-Or: § Plans Discipline.
-```
-
-## Linting and Format
-
-All artifacts use:
-
-- **Markdown:** GFM (GitHub Flavored Markdown)
-- **YAML:** YAML 1.2 compliant
-- **Line endings:** LF (Unix-style)
-- **Encoding:** UTF-8
-- **Line width:** Soft wrap at 100 characters for content (no hard breaks)
-
-Use the `Ruff` formatter / linter for Python files. For Markdown, use
-`prettier` or equivalent.
-
-## Testing and Measurement
-
-### Run the suite
+Run these before every commit:
 
 ```bash
-python -m pytest                      # unit, integration, property, conformity, scripts
-python -m pytest tests/property       # Hypothesis properties (profile loader, frontmatter, merge)
-python -m pytest tests/fuzz           # replay each fuzz target's seed inputs (no Atheris needed)
+python scripts/dev/validate_hooks.py        # hook structure, Python-only handlers
+python scripts/dev/validate_ecosystem.py    # tree, frontmatter and hook checks
+python scripts/dev/chaos_pass.py            # every hook, with bad input
+python -m apothem.conformity.gate --all --strict .
+python -m pytest
 ```
 
-The fuzz targets in `tests/fuzz/` run under Atheris in CI. To fuzz one on your
-own machine (Linux or macOS, Python 3.11 or later), install Atheris, put the
-checkout on the path, and point the target at a copy of its seeds:
-
-```bash
-python -m pip install atheris
-export PYTHONPATH="$PWD/src:$PWD/src/apothem/_vendor"
-mkdir -p /tmp/corpus && cp tests/fuzz/seeds/lenient-json/*.txt /tmp/corpus/
-python tests/fuzz/fuzz_lenient_json.py -max_total_time=60 /tmp/corpus
-```
-
-`tests/fuzz/README.md` lists the targets and what to do when one finds a crash.
-
-The suite is hermetic: it passes with the checkout under `$TMPDIR` and with a
-`python` on `PATH` that lacks the CLI prerequisites, because the integration
-tests run the interpreter that runs pytest and tokenize nested temp and source
-paths longest-first.
-
-### Tests never write your real home
-
-A probe script or an automated assistant must never run Apothem's installers
-or adapters against your real home. Run behaviour inside a test under
-`tests/`, where `tests/conftest.py` points the home, the install ledger and
-the backup root at temporary folders.
-
-Apothem also refuses these writes itself while pytest runs, so a test file
-copied out of `tests/` and run without `tests/conftest.py` cannot reach the
-real home through Apothem. While `PYTEST_CURRENT_TEST` is set and not empty
-(a test), or `PYTEST_VERSION` holds the version of the running pytest (the
-whole session, collection and session hooks included), a write, removal, copy,
-rename or lock file in the account's `~/.apothem`, `~/.config/apothem`, a
-tool folder the harness registry names in the home (`~/.claude`, `~/.qwen`,
-`~/.config/opencode` and the rest) or a file outside those folders that the
-propagation manifest changes (the `~/.antigravity/profile.yaml` an earlier
-release wrote) stops before anything changes, with an error like this:
+For cross-references, stale claims and conventions, run the audit skill in your
+harness. `--fix` applies only the fixes a program can check. `--focus` takes
+`instructions`, `rules`, `skills`, `commands`, `agents`, `hooks`, `tools` or
+`memory`:
 
 ```text
-RealHomeWriteError: Apothem refused to create the lock file
-C:\Users\you\.apothem\state\codex\<id>.install.lock: it is inside or holds
-C:\Users\you\.apothem, a protected path in this account's real home, while a
-pytest test is running (PYTEST_CURRENT_TEST is set:
-test_probe.py::test_install (call)). Nothing in C:\Users\you\.apothem was
-changed. ...
+/ecosystem-audit --mode apothem --focus rules --fix
 ```
 
-A `PYTEST_VERSION` with any other value, such as a pin like `8.2` that
-a shell or a CI job exports, does not count, and neither does an empty
-`PYTEST_CURRENT_TEST`. Outside any test the error says `PYTEST_VERSION holds
-the version of the pytest imported in this process, <version>, outside any
-test` in place of the test; it does not claim that a pytest session runs,
-since a process can import pytest without running one. A `PYTEST_VERSION` that
-a shell or a CI job exports with the installed pytest's exact version counts
-all the same, outside pytest too, and in a process that has not imported
-pytest the error then says `PYTEST_VERSION holds the installed pytest's
-version, <version>, though no pytest runs in this process`.
+## Run the tests
 
-A project-scope install, update, uninstall or rollback whose project root is
-the account home itself is refused the same way, before it writes anything:
-its project files would otherwise land straight in the home. A project folder
-inside the home stays allowed. A data home right in the home is refused too,
-whatever name the profile gives it (`workspace.scope: user-home` with a
-`directory_name` of its own), before it is created and before its stores are
-removed. A data home that is a link (a junction on Windows) to a folder right
-in the home is refused the same way, and so is one that leads to the home
-itself, directly or through a chain of links, whose stores would land right
-in the home.
+```bash
+python -m pytest                      # everything, in parallel
+python -m pytest tests/property       # Hypothesis properties
+python -m pytest tests/fuzz           # each fuzz target's saved inputs
+```
 
-These spellings of a protected folder count: a link or junction into it, and
-a folder swapped for a link during the test. On Windows letter case, short
-(8.3) names, the `\\?\`, `\\.\` and `\??\` prefixes, a loopback admin share
-such as `\\localhost\C$` or `\\--1.ipv6-literal.net\C$`, a share reached by
-one of the machine's own addresses or through a mapped drive, and an alternate
-data stream (`.apothem:name`) count too, and so does a device path behind one
-of those prefixes (`GLOBALROOT\Device\HarddiskVolume2` or `Volume{GUID}`).
-On macOS letter case and Unicode normalization are ignored as well, and
-`/System/Volumes/Data/<path>` reads as `/<path>`. Only these string rules make
-no network contact: a share path, or a path on a mapped drive, is checked by
-asking the share's host. `tests/README.md` lists the spellings the check does
-not see, such as a hard link to a file in a protected folder, a bind mount of
-the home and a case-insensitive Linux mount.
+The integration tests use the interpreter that runs pytest, so the `python` on
+your `PATH` does not matter. To fuzz a target yourself you need Linux or macOS and
+Python 3.11 or later;
+[`tests/fuzz/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/fuzz/README.md)
+has the commands and what to do about a crash.
 
-The CLI raises the error as it is, for an uninstall too. Some passes check
-their paths before the first change, so a refusal there leaves everything
-as it was. A stale sweep checks every stale path. A rollback checks every
-path its install record names (even one it would leave in place), the data
-stores it would remove and the user-level folders in the home it would tidy
-last. A rollback and an uninstall check the backup root and the ledger, and
-an OpenClaw uninstall also checks `openclaw.json` and every workspace rules
-file. A refused uninstall records an unfinished uninstall in the ledger only
-when it had already changed files outside the protected folders, in a step
-before the shared removal too (the first step of a native-config uninstall,
-say), so the backups of those files stay referenced. A few internal callers
-absorb the error on purpose (a best-effort ledger line, for one), so every
-refusal is also logged, and `tests/conftest.py` fails the test after which
-one was logged, even when the test is marked `xfail`. One logged outside any
-test while pytest collects a node fails that node's collection. Any other one
-logged outside any test, at the session start, between two collect reports,
-after collection, between two tests, after the last test, in the summary or in
-`pytest_unconfigure`, is reported when the session finishes, named for where
-it happened, and fails the run, also when a hook then ends the run with
-`pytest.exit(returncode=0)` or `sys.exit(0)` (or, on any system, a code a
-POSIX system cuts to 0 or 5, such as 256), also after another hook ended the
-session finish with `sys.exit` or an exception, and also when a parallel
-worker (`-n`) logs it, before or after it handed its refusals to the main
-process. A worker writes each refusal, as soon as it holds it, to a file the
-main process reads, so one it held before it crashed or was stopped short of
-that hand-off, or before a session-finish hook stopped it there, still fails
-the run. Three cases still show only on `stderr` and leave the exit code as it
-is: one logged after the `yield` of a `tryfirst` `pytest_unconfigure` wrapper
-that pytest registered after the guard, one logged in a cleanup registered with
-`config.add_cleanup` (each unless a passing `sys.exit` then ends the run, or
-one ended the session finish before it), and one a worker logs but neither
-hands over nor writes to that file, because the worker ended or was stopped
-first (a session-finish hook logged it and then crashed the worker, say) or
-because that file could not be made or written (when the worker's last write to
-it fails part way, the part that reached the file stays, and the main process
-fails the run on it, as it does when that write left the file empty, unless
-the copy written beside the hand-off had left it empty already and the main
-process took the worker's output). In that last case the output holds only the
-refusals the worker handed over: one it finds after the hand-off, whose write
-leaves the file empty again, shows only on the worker's `stderr`, and nowhere
-when the worker crashes during that write; the run still fails on the refusals
-it handed over. At the end of the run the main process tells
-each worker to exit; a worker still running Python code 5 seconds later is
-interrupted (on Windows, not one blocked in a sleep or another call), and any
-worker still running after 10 seconds is stopped. The guard cannot change the
-exit code of a run that ends through `os._exit` in the main process (in a hook,
-a cleanup or an `atexit` handler), through a `tryfirst` `pytest_cmdline_main`
-wrapper that pytest registered after the guard, or through a
-`pytest_cmdline_main` hook that returns before any session runs; with `os._exit`
-the guard's terminal report can be lost too, and in the first and the last case
-a refusal the guard has not reported yet shows only as its `stderr` line. The
-log is kept per process: a refusal that a child Apothem process absorbs shows
-only as a line on the child's `stderr`, and the test is not failed for it.
+### Never write to your real home
 
-The home is the one the operating system records for the account, not `HOME`
-or `USERPROFILE`. Reads, dry runs and previews still work; the one status
-check that records a finished uninstall in the ledger is a write, so it is
-refused quietly and reported. A test that must run a real install on purpose
-starts Apothem without `PYTEST_CURRENT_TEST` and `PYTEST_VERSION` in the
-child's environment.
+Do not run Apothem's installers or adapters against your real home from a probe
+script. Put the check in a test under `tests/`, where `tests/conftest.py` moves the
+home, the install ledger and the backup folder to temporary folders.
 
-The refusal does not cover folders that `CODEX_HOME`, `CLAUDE_CONFIG_DIR`
-or `XDG_CONFIG_HOME` move away from their default names, outside the
-home or inside it (`XDG_CONFIG_HOME=~/xdg` puts OpenCode's folder at
-`~/xdg/opencode`), the hook state folder, or programs that are not Python,
-such as the shell installers. The check runs before the write, by path, so a
-folder swapped for a link between the two is not seen. When the system has no
-record of the account's home (a container user with no `passwd` entry), the
-account home is not protected at all. A checkout that sits inside a protected
-folder (under `~/.claude`, say) has its Apothem writes refused during tests.
-The refusal does nothing outside pytest, that is when the environment holds
-neither a `PYTEST_CURRENT_TEST` that is not empty nor the installed pytest's
-version in `PYTEST_VERSION`, which is why the rule above still applies.
-`tests/README.md` lists every gap.
+While pytest runs, Apothem also refuses to change its own folders and the tool
+folders in the home your operating system records for the account, whatever `HOME`
+says. The write stops before anything changes, with `RealHomeWriteError`, and the
+run fails. Reads and dry runs still work. The refusal does not cover:
 
-### Coverage per package
+- anything run outside pytest;
+- programs that are not Python, such as the shell installers;
+- folders moved by `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME`,
+  `LOCALAPPDATA` or `XDG_CONFIG_HOME`;
+- an account with no home on record, such as some container users.
 
-CI measures three packages and holds each to its own floor. None of them is
-folded into another.
+An Apothem checkout inside a protected folder, such as `~/.claude`, has its writes
+refused during tests. A test that must run a real install starts Apothem without
+`PYTEST_CURRENT_TEST` and `PYTEST_VERSION` in its environment.
+[`tests/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/README.md)
+has the full rules and every gap.
 
-| Package | Paths | Floor | Where the floor lives |
+### Coverage floors
+
+CI measures line plus branch coverage and fails below each floor:
+
+| Package | Paths under `src/apothem/` | Floor | Set in `pyproject.toml` |
 | --- | --- | --- | --- |
 | engine | `cli`, `harnesses`, `lib`, `hooks`, `statuslines` | 80 | `[tool.coverage.report] fail_under` |
-| conformity | `src/apothem/conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `src/apothem/audit` | 70 | `[tool.coverage.package-floors]` |
+| conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
+| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
-The figure is line plus branch coverage, the same percentage coverage.py
-reports with `branch = true`; the metrics artifact also records the
-statement-only figure under `coverage_lines`. Each package floor is the
-measured line plus branch value rounded down. Raise a floor when coverage
-rises; never lower one to make a change pass. To check locally:
+Raise a floor when coverage rises. Never lower one to make a change pass. To check
+locally:
 
 ```bash
 python -m pytest --cov=src/apothem --cov-fail-under=0 --cov-report=json:coverage.json
@@ -823,175 +330,42 @@ python scripts/dev/collect_metrics.py --coverage-json coverage.json --check-floo
   --skip-hooks --skip-coldstart --harness zed
 ```
 
-### The metrics artifact
+### CI metrics
 
-The CI `metrics` job runs `scripts/dev/collect_metrics.py` on every push and
-pull request once both coverage shards pass, using the coverage data they
-measured, and uploads `metrics.json` (`schema_version: 1`). Every value
-that is `null` carries its reason under `nulls`.
+Once both coverage shards pass, the CI `metrics` job uploads `metrics.json`. A
+`null` value has its reason under `nulls`.
 
 | Key | What it measures |
 | --- | --- |
-| `coverage.engine`, `coverage.conformity`, `coverage.audit` | Line plus branch percent per package, with `coverage_floors`. |
-| `always_on_bytes[harness]`, `always_on_files[harness]` | For each of the 17 harnesses, after `profile init` and `install --harness <id>` into a scratch `HOME` and project: bytes on disk of the instruction files that harness loads in full at launch. |
-| `cli_coldstart_ms` | Median of `python -m apothem --version` (with `--help` under `cli_coldstart_detail_ms`). |
-| `hook_e2e_ms[event]`, `hook_injected_chars[event]` | Per registered event and matcher (`PreToolUse:Write`, `Stop`, …): the median total time of the hook chain on a real payload, and the context characters it injects. |
+| `coverage.<package>` | Line plus branch percent, with `coverage_floors`; `coverage_lines` has the lines-only figure |
+| `always_on_bytes[harness]`, `always_on_files[harness]` | The instruction files each harness loads in full at launch, after a fresh install |
+| `cli_coldstart_ms` | Median time of `python -m apothem --version`; `--help` is under `cli_coldstart_detail_ms` |
+| `hook_e2e_ms[event]`, `hook_injected_chars[event]` | Median time of the hook chain on a real payload, and the characters it adds to the context |
 
-Which files count as loaded at launch is a per-harness rule taken from each
-vendor's documented instruction surfaces. Listings that carry only a
-description (skills, commands, subagents) are not counted. The rule text is
-also written into the artifact under `rules.always_on_bytes`:
+Which files count as loaded at launch is recorded per harness in the artifact, under
+`rules.always_on_bytes`, and in
+[`collect_metrics.py`](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/dev/collect_metrics.py).
 
-```text
-antigravity     ~/.gemini/{GEMINI,AGENTS}.md, ~/.gemini/config/{GEMINI,AGENTS}.md,
-                ~/.gemini/config/rules/*.md with trigger: always_on, and in the
-                project GEMINI.md, AGENTS.md, .agents/{GEMINI,AGENTS}.md and
-                .agents/rules/*.md with trigger: always_on, plus, for each
-                plugin in ~/.gemini/config/plugins/ with a plugin.json not
-                marked disabled: true, its rules/AGENTS.md (else
-                rules/GEMINI.md) and its rules/*.md with trigger: always_on.
-                A rule file counts only when its first line opens the
-                frontmatter. Each file counted up to 24,000 bytes. @ includes
-                are not expanded, the user's own plugin on/off choice is not
-                read, and the 20,000-token budget across always-on rules is
-                not modeled.
-claude-code     ~/.claude/CLAUDE.md and ~/.claude/rules/**/*.md without paths:
-                frontmatter, plus the project equivalents and CLAUDE.local.md;
-                the project AGENTS.md and .claude/AGENTS.md only when the
-                project has no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md.
-codebuddy       .codebuddy/rules/**/*.md (project and home) unless enabled:
-                false or alwaysApply: false, ~/.codebuddy/CODEBUDDY.md, the
-                project CODEBUDDY.local.md, and the first of CODEBUDDY.md and
-                .codebuddy/CODEBUDDY.md, else AGENTS.md.
-codex           The first non-empty of ~/.codex/AGENTS.override.md and
-                ~/.codex/AGENTS.md, plus the first of AGENTS.override.md,
-                AGENTS.md and the project_doc_fallback_filenames names that
-                exists in the project (an empty one loads nothing), counted up
-                to project_doc_max_bytes (32 KiB by default).
-cursor          .cursor/rules/**/*.mdc with alwaysApply: true, and AGENTS.md.
-gemini-cli      ~/.gemini/GEMINI.md and the project GEMINI.md.
-github-copilot  .github/copilot-instructions.md and the project AGENTS.md.
-hermes          ~/.hermes/SOUL.md when it holds text, plus the first of these
-                kinds in the project with a non-empty file (Hermes loads one):
-                .hermes.md or HERMES.md (the first of the two that exists is
-                the only candidate), AGENTS.override.md or AGENTS.md,
-                CLAUDE.md, then .cursorrules with .cursor/rules/*.mdc. The
-                support tree and apothem/rules/ are not launch surfaces.
-kimi-code       ~/.kimi-code/AGENTS.md, the first non-empty of
-                ~/.agents/AGENTS.md and ~/.agents/agents.md, and the project
-                .kimi-code/AGENTS.md and AGENTS.md; blank files load nothing.
-                Kimi also reads AGENTS.md in each folder from the git root
-                down; the scratch project has no .git, so only its root is
-                read.
-kiro            .kiro/steering/**/*.md with inclusion: always or no inclusion
-                key, and the project AGENTS.md.
-open-claw       The non-blank bootstrap files in ~/.openclaw/workspace/, in
-                order: AGENTS.md, SOUL.md, IDENTITY.md, USER.md, BOOTSTRAP.md,
-                MEMORY.md; each up to 20,000 characters (USER.md 4,000),
-                60,000 in all. Approximate: OpenClaw's own trimming,
-                head-and-tail truncation, missing-file markers and per-session
-                filtering are not modeled.
-opencode        ~/.config/opencode/AGENTS.md, the project AGENTS.md, and every
-                file the instructions globs in opencode.json match.
-qwen-code       The context files named by context.fileName in
-                ~/.qwen/settings.json (default QWEN.md), in ~/.qwen/ and the project.
-trae            .trae/rules/**/*.md with alwaysApply: true, and
-                ~/.trae/user_rules/*.md.
-windsurf        .devin/rules/**/*.md and .windsurf/rules/**/*.md with
-                trigger: always_on, the global global_rules.md, and AGENTS.md.
-zed             The first of .rules, .cursorrules, .windsurfrules, .clinerules,
-                .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md,
-                GEMINI.md in the project, plus ~/.config/zed/AGENTS.md.
-glm             Nothing: GLM is a model backend and loads no instruction files.
-```
+### Behavioral evals
 
-### Behavioural evals
+The cases under `evals/` test whether commands, skills and helpers start on the
+right requests and do the job. `python -m pytest tests/unit/test_eval_suite.py`
+checks the case files for free. Running them is billed and manual; see
+[Run the behavioural evals](/docs/how-to/evals). After editing a rule that has an
+eval pair, or an output style, run `python scripts/dev/sync_eval_rule_cases.py`.
 
-The suite under `evals/` measures behaviour rather than form: 148 trigger cases
-(each model-invocable command, skill and subagent fires on a request in its domain
-and stays quiet on a near miss, and six user-invoked-only commands do not start on their own), 32 outcome cases (one per plan stage,
-research stage and audit dimension) and 6 rule-effect pairs (a sampled
-rule's text on and off). The cases are plain data validated for free by
-`python -m pytest tests/unit/test_eval_suite.py`; running them is billed and
-manual. See [Run the behavioural evals](/docs/how-to/evals) for the `Evals`
-workflow, a local run and how to add a case. After editing a rule that has a
-pair, run `python scripts/dev/sync_eval_rule_cases.py`.
+### Benchmarks and size limits
 
-### Benchmarks
+`make benchmarks` times the ecosystem validator, the hooks, the tests and a dry-run
+install against their budgets. Each driver exits `0` for a pass, `1` over budget,
+`2` when the measured run failed, or `3` when nothing was measured.
+[The benchmarks README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/benchmarks/README.md)
+lists each driver and its budget.
 
-`make benchmarks` runs the per-class drivers under `src/apothem/benchmarks/`,
-except `bench_agents.py`. Each driver exits `0` pass, `1` over budget, `2` error
-(the measured run did not execute), or `3` not measured.
-
-- `bench_hooks.py` runs every `shell: bash` command that `hooks/hooks.json`
-  registers, as written, on a real payload per event and matcher, and reports
-  the median total time, the slowest command (checked against the event's
-  budget) and the characters injected. A command that cannot run as registered
-  (exit 126 when a script lacks its executable bit) is an error, not a pass.
-- `bench_agents.py` reports `NOT MEASURED` (exit 3): a subagent spawn needs a
-  host harness and a model call. `make benchmarks` does not run it.
-
-The always-on budget check (`always-on-budget-grep`) counts whitespace-separated
-words with the Bindings section and each companion pointer (the marker and its
-`See` reference, not the rest of the line) excluded. Its JSON
-report also carries `always-on-loaded`: the bytes, characters and words of the
-frontmatter-stripped bodies a harness loads, summed over the always-on rules.
-Pointed at the shipped rules directory, the check also fails when that sum
-exceeds a byte ceiling (reported as `always-on-ceiling-bytes`) or the rule index
-exceeds its own. Claude Code, OpenCode and Antigravity load their rule copies
-without the Bindings section, so they load less than the figure this check
-reports. The report also carries `path-loaded`: for fourteen routine reads,
-such as `README.md`, a Python file, `CLAUDE.md` and a documentation page, the
-bytes of the path-filtered rules each read loads and the ceiling that read is
-held to. Pointed at the shipped rules directory, the check fails when any read
-loads more than its ceiling. Ordinary files share one ceiling
-(`path-loaded-ceiling-bytes`). Reads of `CLAUDE.md`, `AGENTS.md` and the instruction file under `.github/`
-have a lower ceiling, since only the rules for instruction files load on them, and
-documentation pages a higher one. Each ceiling sits about 5% above what that
-kind of read loads today.
-
-## Ecosystem Audit: Running Validation
-
-Two complementary validation surfaces cover the ecosystem:
-
-**Machine-checkable (Python validators)** — run before every commit:
+Rule text has limits too: 500 words for an always-on rule, and byte ceilings for
+the always-on set, the rule index, and the rules a routine file read loads. This
+checks them all:
 
 ```bash
-python scripts/dev/validate_hooks.py       # Hook structure + Python-only hygiene
-python scripts/dev/validate_ecosystem.py   # Full tree + frontmatter + delegated hook checks
-python scripts/dev/chaos_pass.py           # Adversarial sweep across configured hooks
-pytest tests                                    # Unit tests for the hook runtime
+python -m apothem.conformity.always_on_budget_grep src/apothem/rules
 ```
-
-**Assistant-driven** — for cross-reference, narrative, and convention audits:
-
-```bash
-/ecosystem-audit --focus all --fix
-```
-
-This runs in parallel:
-
-- **Structure audit:** Registry accuracy, file existence, frontmatter validity
-- **Artifact audit:** Cross-references, mandate coverage, pipeline ordering
-- **Memory audit:** Memory file claims vs. filesystem state
-
-Expected output: `PASS` with zero findings from both surfaces.
-
-If `FINDINGS` reported:
-
-- Review each finding's severity (Critical / Important / Advisory)
-- Address Critical items immediately
-- Plan Important items for next cycle
-- Consider Advisory items for next iteration
-
----
-
-## Questions?
-
-Refer to:
-
-- Frontmatter schema: `site/content/docs/reference/artifact-schema.mdx`
-- Artifact lifecycle: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
-- Operational mandates: `src/apothem/rules/operational-mandates.md` CM-1–10
-- Plan suite reference: `src/apothem/skills/plan-suite/master-template.md`
-- Release notes: `CHANGELOG.md`

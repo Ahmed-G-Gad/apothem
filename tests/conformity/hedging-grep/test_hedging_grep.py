@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the hedging-grep validator (inline-code citation carve-out).
 
 Regression focus: a hedge word quoted inside a single-backtick inline-code

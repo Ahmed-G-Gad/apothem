@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """No-write previews for the writes an install makes outside the manifest list.
 
 ``run_install(dry_run=True)`` classifies every manifest entry. An install also
@@ -42,6 +40,9 @@ def prospective_result(
     """Return the dry-run result of writing *after* over *before* at *target*.
 
     *before* is the current text (``None`` when the file does not exist).
+
+    Returns:
+        ``created``, ``updated`` or ``unchanged``, with *detail* attached.
     """
     outcome: MaterializationOutcome
     if before is None:
@@ -62,6 +63,9 @@ def prospective_file_outcome(target: Path, content: bytes) -> MaterializationOut
     :func:`install_driver_backup.write_bytes_safely` makes at write time —
     absent target → ``created``; on-disk bytes equal → ``unchanged``; on-disk
     bytes differ → ``updated`` — without touching the filesystem.
+
+    Returns:
+        ``updated`` also when the file is there but cannot be read.
     """
     if not target.exists():
         return "created"
@@ -81,6 +85,13 @@ def aggregate_dir_outcome(
     ``unchanged``. Otherwise the entry reports ``created`` when its target
     directory does not yet exist (a fresh install) and ``updated`` when it
     exists but its contents would change.
+
+    Args:
+        child_outcomes: The outcome of each child the entry writes.
+        target_dir: The folder the entry writes into.
+
+    Returns:
+        ``unchanged``, ``created`` or ``updated``.
     """
     if not child_outcomes or all(outcome == "unchanged" for outcome in child_outcomes):
         return "unchanged"
@@ -96,6 +107,13 @@ def preview_data_surfaces(
     the shared home does not exist yet and ``unchanged`` when it does (seeding
     never overwrites a store). The store directories stand for the files the
     install writes inside them.
+
+    Args:
+        root: The install root the data home is worked out from.
+        profile: The shared profile, which may place the data home.
+
+    Returns:
+        One result each for the memory, contexts and learning stores.
     """
     home = resolve_install_data_home(root, profile=profile)
     outcome: MaterializationOutcome = "unchanged" if home.root.exists() else "created"

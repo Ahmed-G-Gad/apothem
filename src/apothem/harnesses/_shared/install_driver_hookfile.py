@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Own-file native hook registrations: the ``native_hooks`` install mode.
 
 Some harnesses read hooks from a directory of small JSON files, one per
@@ -44,7 +42,7 @@ a file it cannot read exactly as it is.
 The ownership class of the manifest entry sets how a file Apothem cannot merge
 into is treated. An ``apothem-owned`` entry (Kiro's and Copilot's ``apothem.json``)
 is a file only Apothem writes, so a file that is not a hook registration is
-replaced, after the backup. An ``operator-owned`` entry (Cursor's
+replaced, after the backup. An ``operator-owned`` entry (Grok Build's
 ``.cursor/hooks.json``, the one project hook file, which a team edits and commits)
 is the operator's file: a registration with no ``hooks`` key gets one, and a file
 Apothem would have to damage to merge into (one that does not parse, such as JSON
@@ -254,6 +252,9 @@ def merge_registration(
     ahead of Apothem's. With *operator_owned*, a file that cannot be merged into
     without damage is refused instead of replaced (see the module docstring).
 
+    Returns:
+        The rendered template, or that template merged with the operator's hooks.
+
     Raises:
         _UnmergeableError: Only with *operator_owned*, as described above.
     """
@@ -288,6 +289,9 @@ def strip_registration(existing: str) -> str | None:
     Text that is not a readable hook registration comes back unchanged, so an
     uninstall never destroys what it cannot reason about. A file keeps its other
     top-level keys; it is deleted only when it held nothing but Apothem's hooks.
+
+    Returns:
+        The text to write back, or ``None``.
     """
     try:
         before = json.loads(existing)
@@ -373,7 +377,12 @@ def apply_native_hooks(
     project_root: Path | None = None,
     harness_name: str = "manual",
 ) -> list[MaterializationResult]:
-    """Apply a ``native_hooks`` entry: write the rendered registration file."""
+    """Apply a ``native_hooks`` entry: write the rendered registration file.
+
+    Returns:
+        One result; ``skipped`` when there is no template to render, an error when the
+        file cannot be merged into safely.
+    """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
     )
@@ -424,7 +433,17 @@ def preview_native_hooks(
     harness_root: Path | None,
     project_root: Path | None,
 ) -> HookPreview:
-    """Return the outcome and unified diff :func:`apply_native_hooks` would produce."""
+    """Return the outcome and unified diff :func:`apply_native_hooks` would produce.
+
+    Args:
+        entry: The ``native_hooks`` manifest entry.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+
+    Returns:
+        The outcome and the diff, which is empty when nothing would change; with the
+        refusal when the file cannot be merged into safely.
+    """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
     )
@@ -453,6 +472,10 @@ def release_native_hooks(
 
     The file is backed up under the Apothem backup root first. ``None`` when the
     file does not exist.
+
+    Returns:
+        What was done to the file: ``unchanged`` when it holds no Apothem hook,
+        ``skipped`` when it cannot be read as one.
     """
     target = resolve_target(
         entry.target, harness_root=harness_root, project_root=project_root
@@ -539,6 +562,9 @@ def registration_present(
     hand or lost in a fresh clone of an operator-owned file no longer reads as
     installed. An entry that registers no hooks, or a file that does not parse
     (reported on its own), passes.
+
+    Returns:
+        ``True`` when a hook of Apothem's is there, or when there is nothing to check.
     """
     if not _registers_hooks(entry, project_scope=project_scope):
         return True
@@ -581,6 +607,14 @@ def unsafe_command_path(
     double quote, a backslash or a control character is refused before anything
     is written, naming the path, instead of registering a command that runs the
     wrong file and exits 2. A space or an apostrophe is fine inside the quotes.
+
+    Args:
+        entry: The manifest entry whose template is rendered.
+        harness_root: The harness folder, for a user-scope install.
+        project_root: The project folder, for a project-scope install.
+
+    Returns:
+        The error, or ``None`` when every rendered path is safe.
     """
     if not _registers_hooks(entry, project_scope=harness_root is None):
         return None

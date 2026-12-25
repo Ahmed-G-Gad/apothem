@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Apothem — Global Instructions
 
 Apothem wrote this block with `apothem install --harness antigravity`.
@@ -33,7 +31,7 @@ harness adapter separately.
 ## Operator Surface
 
 Operators may extend this file with project-specific instructions outside the
-Apothem managed block. The apothem install folds its content into a
+Apothem managed block. The Apothem install folds its content into a
 sentinel-delimited managed block on every `apothem install --harness
 antigravity` invocation and preserves any operator prose outside the sentinels
 verbatim; `apothem uninstall --harness antigravity` strips that block, backing

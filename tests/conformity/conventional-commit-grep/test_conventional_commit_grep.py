@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral pass+fail coverage for the conventional-commit matcher.
 
 The matcher inspects the HEAD commit subject via ``check_repo(root)``.

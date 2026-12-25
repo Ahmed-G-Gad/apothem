@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # OpenSSF Scorecard maintainer annotations. Scorecard reads this file and
 # leaves an annotated check out of its SARIF results, so the check raises no
 # code scanning alert:
@@ -8,9 +6,7 @@
 # It lives at the repository root, where Scorecard finds it in either file
 # mode. .github/workflows/scorecard.yml runs the action in git mode, which
 # reads a clone. The action's default archive mode reads a GitHub archive of
-# the default branch, and .gitattributes marks .github/ export-ignore, which
-# leaves that folder out of every archive except .github/dependabot.yml, so
-# that mode would miss a .github/scorecard.yml.
+# the default branch.
 #
 # fuzzing: the Hypothesis property tests under tests/property/ generate inputs
 # across the search space for the frontmatter parser, the materialize round

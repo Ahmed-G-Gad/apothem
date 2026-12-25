@@ -1,60 +1,62 @@
 ---
-title: "جولةٌ إرشادية في الخطّة"
-description: "جولةٌ إرشادية طرفًا-إلى-طرف في خط أنابيب \u2066/plan\u2069 لمهمّةٍ حقيقية."
+title: "جولة في خطة"
+description: "جولة من البداية إلى النهاية في خط معالجة /plan على مهمة حقيقية."
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يَعبُر هذا المثال خط أنابيب <bdi>`/plan`</bdi> الكامل لمهمّةٍ بسيطة: إضافة أمرٍ فرعي جديد لواجهة سطر الأوامر إلى <bdi>Apothem</bdi>.
+مرِّر مهمة صغيرة واحدة، أمر تصدير جديدًا لأداتك الخاصة، عبر أوامر `/plan`.
+اكتب كل أمر في مساعدك البرمجي، داخل مجلد المشروع. ولمعرفة ما تفعله كل
+مرحلة وخياراتها، انظر [كتابة الخطط](/docs/usage/authoring-plans).
 
-## الخطوة 1: اكتب متطلّبات النثر
+## 1. اكتب ما تريده
 
-أنشِئ <bdi>`prose.md`</bdi>:
+احفظ هذا باسم `notes.md`:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## الخطوة 2: نقِّح إلى مواصفة
+## 2. حوِّله إلى مواصفة
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-يُشغِّل هذا <bdi>Forge</bdi> ذا المراحل الست، فيطرح أسئلة استيضاح، ويُنتِج <bdi>`.apothem/plans/apothem-status-command/_spec/spec.md`</bdi>.
+يطرح عليك أسئلة، ويقارن نهجين أو ثلاثة، ويعرض عليك مسوّدة.
+ومتى قبلتَها، صارت المواصفة في
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md`، بتاريخ اليوم بتوقيت UTC.
 
-## الخطوة 3: ولِّد الخطّة
+## 3. ولِّد الخطة وراجعها
 
-```bash
+```text
 /plan-generate
-```
-
-يُنتِج <bdi>PREAMBLE.md</bdi> و<bdi>MASTER-PLAN.md</bdi> و<bdi>PROGRESS.md</bdi> و<bdi>PLAN-NOTES.md</bdi>، وملفات <bdi>PHASE.md</bdi> لكلّ مرحلة، تحت <bdi>`.apothem/plans/apothem-status-command/phases/`</bdi>.
-
-## الخطوة 4: راجِع الخطّة
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-تدقيقٌ جنائي بدرجات الوفاء للنثر والاتّساق والجودة. أصلِح أيّ نتيجة <bdi>FAIL</bdi> قبل المتابعة.
+يكتب `/plan-generate` الملفات `MASTER-PLAN.md` و`PROGRESS.md` ومجلد مهام
+لكل طور في مجلد الخطة نفسه. أصلِح كل FAIL تبلّغ به المراجعة.
+ينبغي أن يجيب `/plan-verify` بالكلمة `READY`: يرفض `/plan-execute` البناء على
+`DIVERGES` أو `BLOCKED`، ويسأل أولًا حين لا يوجد جواب حالي. وإذا كانت
+المهمة تغيّر البنية، فشغِّل `/plan-design` قبل `/plan-verify`.
 
-## الخطوة 5: نفِّذ المراحل
+## 4. ابنِه
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## الخطوة 6: تحقّق من التقدُّم
+يبني طورًا واحدًا، ويفحصه قياسًا على المواصفة، ثم يتوقّف. شغِّله مرة أخرى
+للطور التالي. ويُظهر `/plan-status` موضعك وما يأتي بعده.
 
-```bash
-/plan-status
+## 5. أنهِ العمل
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-يُبلِّغ عن المرحلة الحالية، والمُخرَجات المُتحقَّق منها، والإجراء التالي.
+يفحص الأول أن كل ما بُني يطابق المواصفة ويجيب `CONFORMS`
+حين يطابقها. ويحدّث الثاني توثيق المشروع.

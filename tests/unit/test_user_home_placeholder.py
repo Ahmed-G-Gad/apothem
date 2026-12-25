@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The ``${USER_HOME}`` manifest placeholder and the rules that bound it.
 
 A ``${USER_HOME}`` target is a folder in the user home that several installs
@@ -278,8 +276,8 @@ def test_entry_write_root_is_the_home_for_user_level_entries(tmp_path: Path) -> 
     anchor = InstallEntry("a.md", "${PROJECT_ROOT}/a.md", "sentinel_merge")
     assert entry_write_root(skills, None, tmp_path) == user_home().resolve()
     assert entry_write_root(anchor, None, tmp_path) == tmp_path.resolve()
-    assert emission_name(skills, "cursor") == "shared_skills"
-    assert emission_name(anchor, "cursor") == "cursor"
+    assert emission_name(skills, "grok-build") == "shared_skills"
+    assert emission_name(anchor, "grok-build") == "grok-build"
 
 
 def test_build_plan_names_the_home_for_codex(tmp_path: Path) -> None:

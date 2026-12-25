@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unified Python entrypoint for supported harness hook events.
 
 Routes `SessionStart` to `session_start_bootstrap.main()` and all other
@@ -13,7 +11,8 @@ failure envelope on stdout so the hook runtime never sees a raw traceback.
 envelope is reshaped out, and the command stays advisory.
 
 The default command line (no ``--contract``) is what Claude Code, Codex and Qwen
-Code run, and what Cursor and Devin Local import from ``~/.claude/settings.json``.
+Code run, and what Grok Build and Devin Local import from
+``~/.claude/settings.json``.
 Under those two hosts a SessionStart would reach the model twice, so there (and
 only there, judged from the vendor's own environment variables) the default
 SessionStart shares the vendor registration's per-session marker.
@@ -21,9 +20,59 @@ SessionStart shares the vendor registration's per-session marker.
 
 from __future__ import annotations
 
-import contextlib
 import os
 import sys
+
+#: The command line the CLI install's settings file gives the usage pause.
+_USAGE_PAUSE_ARGV = ["PreToolUse", "pretooluse-usage-pause"]
+
+
+def _answer_idle_usage_pause() -> bool:
+    """Answer the usage pause before any other import when it has nothing to do.
+
+    The usage pause runs before every tool call, and it can act only on the
+    usage file the status line writes. With no such file (or with the kill
+    switch on) the answer is known from one existence check, so this prints it
+    and returns True; the caller then exits without loading the dispatcher or
+    the handler. The plugin's bash bootstrap makes the same check before Python
+    starts. Any error returns False and the normal path decides.
+    """
+    try:
+        sys.dont_write_bytecode = True
+        here = os.path.dirname(os.path.abspath(__file__))  # noqa: PTH100, PTH120
+        lib = os.path.join(here, "lib")  # noqa: PTH118
+        if lib not in sys.path:
+            sys.path.insert(0, lib)
+        from state_dir import shared_usage_file_text
+
+        disabled = os.environ.get("APOTHEM_HOOKS_DISABLE", "").strip().casefold() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+        if not disabled and os.path.exists(shared_usage_file_text()):  # noqa: PTH110
+            return False
+        try:
+            if not sys.stdin.isatty():
+                sys.stdin.read()
+        except (OSError, ValueError):
+            pass
+        if not disabled:
+            sys.stdout.write("{}\n")
+        return True
+    except Exception:  # noqa: BLE001, RUF100 - fall through to the full dispatcher
+        return False
+
+
+if (
+    __name__ == "__main__"
+    and sys.argv[1:] == _USAGE_PAUSE_ARGV
+    and _answer_idle_usage_pause()
+):
+    sys.exit(0)
+
+import contextlib
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Final
@@ -63,7 +112,7 @@ DISABLE_ENV: Final[str] = "APOTHEM_HOOKS_DISABLE"
 _TRUTHY: Final[frozenset[str]] = frozenset({"1", "true", "yes", "on"})
 
 #: Environment variables that mark a host that runs the Claude Code settings file's
-#: hooks next to its own (Cursor, Devin Local). Kept equal to the keys of
+#: hooks next to its own (Grok Build, Devin Local). Kept equal to the keys of
 #: ``vendor_contract.HOST_CONTRACT_BY_ENV`` (a test pins that), so the default
 #: command line can tell it needs the shim without importing it.
 _IMPORTING_HOST_ENV: Final[tuple[str, ...]] = (
@@ -121,6 +170,18 @@ _ASKUSERQUESTION_MESSAGE_BASENAME: Final[str] = "pretooluse-askuserquestion-reco
 # message file lives on disk.
 _PROACTIVE_COMPACTION_MESSAGE_BASENAME: Final[str] = "posttooluse-proactive-compaction"
 
+# The execution-signal recorder is the dispatch-routed ``PostToolUseFailure``
+# handler: Claude Code reports a failed tool call on that event, not on
+# ``PostToolUse``, so the recorder the compaction tracker feeds on success also
+# needs this route to see failures. Selected by message basename, like the
+# routes above.
+_EXECUTION_SIGNALS_MESSAGE_BASENAME: Final[str] = "posttoolusefailure-execution-signals"
+
+# The usage pause is a dispatch-routed ``PreToolUse`` handler that asks the
+# user before the next tool call once the five-hour or weekly usage passes the
+# profile's pause point. Selected by message basename, like the routes above.
+_USAGE_PAUSE_MESSAGE_BASENAME: Final[str] = "pretooluse-usage-pause"
+
 # The session-end gate is a dispatch-routed ``Stop`` handler that decides
 # *whether* this firing emits the session-end protocol. ``Stop`` fires at every
 # turn end, so emitting ``stop.md`` verbatim each time re-asserted the whole
@@ -156,6 +217,13 @@ def fast_parse(argv: list[str]) -> SimpleNamespace | None:
     else (``--help``, ``--flag=value``, an unknown option, a missing value or
     event) returns ``None`` and the caller falls back to :func:`parse_args`,
     which keeps argparse's errors and exit codes for malformed input.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        The fields :func:`parse_args` gives (``event_name``, ``context_file``,
+        ``context_files``, ``quiet``, ``contract``), or None.
     """
     event: str | None = None
     files: list[str] = []
@@ -232,6 +300,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     located regardless of where the dispatcher lives on disk (a source
     checkout or a materialized ``apothem/hooks/`` tree under a harness
     root).
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The parsed arguments; ``context_files`` holds every message path and
+        ``context_file`` the first one, or ``""``.
+
+    Raises:
+        SystemExit: The arguments are malformed or name no event, or ``--help`` was
+            asked for.
     """
     import argparse
 
@@ -332,6 +411,44 @@ def _run_proactive_compaction_tracker(quiet: bool) -> None:
     pct.main([])
 
 
+def _is_execution_signals_route(context_file: str) -> bool:
+    """Return True when the message basename selects the signal recorder."""
+    return _route_matches(context_file, _EXECUTION_SIGNALS_MESSAGE_BASENAME)
+
+
+def _run_execution_signals(quiet: bool) -> None:
+    """Record a failed tool call's execution signal and learning capture.
+
+    Fail-disposition: fail-open. The recorder writes the routing signal (when
+    ``orchestration.blender`` is on) and the learning capture (when
+    ``enforcement.learning_loop`` is on). It answers ``{}``, or one line of
+    advice when a tool has failed ``orchestration.routing.failure_streak``
+    times in a row; it never blocks. Its own ``main`` swallows every exception.
+    ``quiet`` is unused: the advice must always reach the harness.
+    """
+    import execution_signals
+
+    execution_signals.main([])
+
+
+def _is_usage_pause_route(context_file: str) -> bool:
+    """Return True when the message basename selects the usage pause."""
+    return _route_matches(context_file, _USAGE_PAUSE_MESSAGE_BASENAME)
+
+
+def _run_usage_pause(quiet: bool) -> None:
+    """Invoke the usage pause.
+
+    Fail-disposition: fail-open. The handler answers ``permissionDecision:
+    "ask"`` once usage passes the pause point and ``{}`` otherwise; its own
+    ``main`` swallows every exception and answers ``{}``. ``quiet`` is unused:
+    a question for the user must always reach the harness.
+    """
+    import usage_pause
+
+    usage_pause.main([])
+
+
 def _is_session_end_route(context_file: str) -> bool:
     """Return True when the message basename selects the session-end gate."""
     return _route_matches(context_file, _SESSION_END_MESSAGE_BASENAME)
@@ -388,6 +505,14 @@ def dispatch(
     *context_file* alone is used. The dedicated handlers (session start, the
     AskUserQuestion validator, the compaction tracker, the session-end gate) are
     selected by the first message and take exactly one.
+
+    Args:
+        event_name: The hook event in Claude Code's spelling.
+        context_file: The message file's path, or ``""``.
+        quiet: True to print nothing.
+
+    Raises:
+        ValueError: *event_name* is not an event this dispatcher handles.
     """
     files = [c for c in (context_files or [context_file]) if c]
     context_file = files[0] if files else ""
@@ -404,11 +529,22 @@ def dispatch(
         _run_askuserquestion_guard(quiet)
         return
 
+    # PreToolUse with the usage-pause basename asks the user once usage is high.
+    if event_name == "PreToolUse" and _is_usage_pause_route(context_file):
+        _run_usage_pause(quiet)
+        return
+
     # PostToolUse with the proactive-compaction message basename routes to the
     # per-session activity tracker rather than emitting a static Markdown
     # context.
     if event_name == "PostToolUse" and _is_proactive_compaction_route(context_file):
         _run_proactive_compaction_tracker(quiet)
+        return
+
+    # PostToolUseFailure with the execution-signals basename records the failed
+    # call for routing and the opt-in learning capture.
+    if event_name == "PostToolUseFailure" and _is_execution_signals_route(context_file):
+        _run_execution_signals(quiet)
         return
 
     # Stop with the session-end message basename routes to the per-session gate,
@@ -435,7 +571,7 @@ def run(
 
     Without a contract this is :func:`dispatch` and nothing else runs: the
     contract module is not even imported, so the default command line pays no
-    cost for the shim. The one exception is a SessionStart under Cursor or Devin
+    cost for the shim. The one exception is a SessionStart under Grok Build or Devin
     Local (named by their environment variables), which shares the vendor
     registration's per-session marker so the session start is delivered once.
     """
@@ -525,6 +661,13 @@ def main(argv: list[str] | None = None) -> None:
     The event name is recovered best-effort before the strict parse so a parse
     *error* still names the event in the failure envelope rather than
     ``UnknownEvent``.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Raises:
+        SystemExit: ``--help`` was asked for. Every other exit becomes a failure
+            envelope.
     """
     if hooks_disabled():
         return

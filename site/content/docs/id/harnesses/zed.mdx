@@ -1,15 +1,12 @@
 ---
 title: "Zed"
-description: "Adaptor harness Apothem untuk Zed (GA)."
+description: "Yang disiapkan Apothem untuk Zed: berkas .rules proyek dan skill bersama, mengapa .rules bisa menutupi berkas instruksi lain, proyek jarak jauh, dan apa yang bisa salah."
 machineTranslated: true
-sourceHash: "d521bf95df3d1574"
+sourceHash: "5f257a423860a5f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Zed Industries
-- **Nama instalasi:** `zed`
-- **Status:** GA
-- **Konfigurasi native:** `<project>/.rules`
+Zed, dari Zed Industries, mendapat satu berkas instruksi proyek dan skill Apothem. Adapternya
+tersedia umum (GA).
 
 ## Instalasi
 
@@ -17,9 +14,24 @@ sourceHash: "d521bf95df3d1574"
 apothem install --harness zed --project /path/to/project
 ```
 
-Adaptor menulis satu berkas instruksi Zed berlingkup proyek dari aturan dan
-permukaan tata kelola Apothem bersama. Zed membaca satu berkas instruksi
-proyek, yaitu kecocokan pertama dalam daftar ini:
+## Yang ditulis
+
+| Path | Isinya |
+| --- | --- |
+| `<project>/.rules` | Satu blok Apothem. Teks Anda di sekitarnya tetap ada |
+| `~/.agents/skills/` | Skill dan perintah Apothem, [di direktori home Anda](/docs/harnesses#skills-in-your-user-home), beserta aturan dan templat yang dirujuknya |
+
+Zed tidak punya folder untuk berkas aturan terpisah, sehingga seluruh kumpulan aturan ada di `.rules`.
+Instruksi global Anda (`~/.config/zed/AGENTS.md`, atau `%APPDATA%\Zed\AGENTS.md` di
+Windows) dan server MCP dalam pengaturan Anda (`context_servers`) adalah milik Anda. Apothem
+tidak menulis keduanya.
+
+**Browser dan desktop:** Zed Agent tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+
+## `.rules` menutupi berkas instruksi Anda yang lain
+
+Zed membaca satu berkas instruksi dalam sebuah proyek, yaitu yang pertama ditemukannya dalam daftar ini
+([instruksi Zed](https://zed.dev/docs/ai/instructions)):
 
 ```text
 .rules
@@ -33,172 +45,41 @@ CLAUDE.md
 GEMINI.md
 ```
 
-Tidak ada direktori aturan per-alat, sehingga seluruh permukaan Apothem
-mendarat di berkas `.rules` datar di urutan teratas daftar tersebut.
+Zed menyebut `AGENTS.md` sebagai berkas instruksi utamanya dan mempertahankan `.rules` demi kompatibilitas.
+Jadi `.rules` yang baru menutupi `AGENTS.md` atau `CLAUDE.md` yang sudah dipakai proyek Anda.
+Instalasi tidak mengubah berkas-berkas itu. Bila `.rules` hanya memuat blok Apothem dan
+sebuah berkas di bawahnya memuat teks Anda, instalasi dan pembaruan mencetak peringatan yang menyebut berkas
+itu. Salin yang Anda perlukan ke `.rules`, di luar blok Apothem.
 
-Adaptor juga menulis skill Apothem, beserta aturan dan templat yang dikutipnya,
-ke direktori home pengguna Anda, sebelum menyentuh proyek (lihat
-[Berkas di luar proyek](#berkas-di-luar-proyek)).
+Catatan dari instalasi Apothem mungkin menyebut bahwa Zed juga memuat berkas lain, seperti
+`AGENTS.md`, bila tidak ada berkas di atasnya dalam daftar. Selama `.rules` ada, Zed
+tidak memuatnya.
 
-**Berkas yang ditulis:**
+## Skill di Zed
 
-- `<project>/.rules`, berkas instruksi.
-- `~/.agents/skills/<name>/SKILL.md` untuk setiap skill dan command Apothem, di direktori home pengguna Anda.
-- `~/.config/apothem/rules/` dan `~/.config/apothem/templates/`, di direktori home pengguna Anda.
+- **Batas ukuran.** Zed membatasi nama dan deskripsi semua skill Anda hingga 50 KB
+  secara total. Ia tidak menyertakan yang tidak muat, dengan peringatan
+  ([skill Zed](https://zed.dev/docs/ai/skills)). Milik Apothem memakan sekitar 17 KB.
+- **Skill yang hanya bisa Anda mulai sendiri.** Skill dengan `disable-model-invocation: true` tidak
+  ditawarkan kepada agen. Jalankan sebagai perintah slash atau sebut dengan @-mention.
+- **Kepercayaan.** Zed memuat skill milik proyek hanya di worktree tepercaya.
+  Dokumentasinya tidak menetapkan syarat semacam itu untuk folder home yang dipakai Apothem.
+- **Proyek jarak jauh.** Lewat SSH, di WSL, atau di dev container, rilis Zed terbaru membaca
+  skill dari direktori home mesin jarak jauh
+  ([proyek jarak jauh](https://zed.dev/docs/ai/skills#remote-projects)). Jalankan instalasi
+  di sana juga.
+- **Nama.** Zed tidak memakai satu pun nama Apothem, tetapi alat lain yang membaca folder ini
+  memakainya, sehingga `goal`, `plan`, dan `research` tidak disertakan
+  ([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Belum dipastikan:** bagaimana Zed memperlakukan kunci header `SKILL.md` yang tidak ia cantumkan.
 
-## Berkas di luar proyek
+## Masalah dan perbaikan
 
-Instalasi juga menulis skill Apothem ke direktori home pengguna Anda, sebelum
-mengubah apa pun di dalam proyek:
-
-| Folder | Apa yang ditulis Apothem di sana |
+| Yang Anda lihat | Yang harus dilakukan |
 | --- | --- |
-| `~/.agents/skills/` | Satu folder berisi `SKILL.md` untuk setiap skill Apothem, dan satu untuk setiap command Apothem (sebuah command menjadi skill dengan nama yang sama). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Aturan dan templat yang dirujuk oleh skill dan berkas instruksi. |
+| Zed tidak lagi mengikuti `AGENTS.md` atau `CLAUDE.md` Anda | `.rules` menutupinya. Salin teksnya ke `.rules`, di luar blok Apothem |
+| Skill Apothem tidak ada di proyek jarak jauh | Jalankan instalasi di mesin jarak jauh |
 
-Folder-folder ini dipakai bersama. Folder ini tidak privat bagi proyek:
-
-- Setiap proyek tempat Anda memasang `zed`, dan setiap instalasi Apothem lain yang menyebut folder tersebut, memakai salinan yang sama dan menulis berkas yang sama, sehingga urutan pemasangan Anda tidak berpengaruh. Beberapa alat lain juga membaca `~/.agents/skills/`; [registri harness](/docs/reference/harness-registry#shared-roots) mencantumkannya.
-- `--project` memilih berkas instruksi yang ditulis dan proyek tempat instalasi
-  itu berada. Opsi ini tidak mengubah ke mana skill ditulis.
-- Instalasi tidak menambahkan berkas skill atau aturan ke repositori Anda.
-  Proyek mendapatkan berkas instruksi, ditambah folder data yang
-  dibuat oleh setiap instalasi proyek, `.apothem/` secara default.
-- Folder home ditulis lebih dulu. Jika itu gagal, misalnya karena sebuah
-  folder di jalur tersebut adalah tautan yang keluar dari direktori home Anda
-  (tautan yang tetap berada di dalamnya diikuti) atau tidak dapat ditulisi,
-  instalasi berhenti dengan galat sebelum apa pun di dalam proyek berubah.
-- Folder skill dengan nama skill Apothem yang tidak ditulis oleh Apothem
-  dibiarkan, dan instalasi mencetak peringatan yang menyebutkan namanya. Ganti
-  nama atau pindahkan folder itu, lalu jalankan `apothem update`. `apothem verify` gagal selama nama itu masih terpakai.
-- Total ukuran berkas-berkas tersebut beberapa megabita.
-
-Instalasi mencetak catatan yang menyebutkan folder yang ditulisnya di luar `--project`,
-dan `--dry-run` mencantumkannya.
-
-## Pemetaan profil ke konfigurasi native
-
-Adaptor membaca profil bersama Apothem dan merender berkas `.rules` proyek pada
-setiap kali `apothem install` atau `apothem update` dijalankan. Profil bersama
-adalah sumber kebenaran; setiap `.rules` yang sudah ada sebelumnya (atau
-suntingan lokal-proyek pada berkas yang dihasilkan) dicadangkan sebelum
-sinkronisasi berikutnya mengganti konten yang dikelola Apothem.
-
-## Catatan kompatibilitas
-
-Zed menetapkan `AGENTS.md` sebagai berkas instruksi utamanya dan mempertahankan
-`.rules` proyek sebagai berkas kompatibilitas yang didukung
-([instruksi Zed](https://zed.dev/docs/ai/instructions)). Karena Zed hanya
-membaca kecocokan pertama, `.rules` yang baru menyembunyikan `AGENTS.md`,
-`CLAUDE.md`, atau berkas lain yang lebih rendah dalam daftar yang sudah
-diandalkan proyek. Instalasi tidak pernah menyunting berkas-berkas tersebut.
-Ketika `.rules` hanya berisi blok Apothem dan sebuah berkas berprioritas lebih
-rendah berisi teks Anda, install dan update mencetak peringatan yang menyebutkan
-berkas yang tersembunyi; salin instruksi yang Anda perlukan ke dalam `.rules` di
-luar blok Apothem agar instruksi tersebut tetap terbaca di Zed.
-
-Catatan yang dicetak instalasi Apothem lain ketika menulis `AGENTS.md` atau
-berkas lain yang lebih rendah dalam daftar menyebut Zed sebagai pembaca hanya
-dengan satu syarat: Zed memuat berkas itu hanya ketika proyek tidak memiliki
-satu pun berkas di atasnya dalam daftar. Instalasi ini menulis `.rules`, sehingga
-di proyek tempat instalasi ini dijalankan, catatan tersebut berlaku bagi Zed
-hanya setelah `.rules` dihapus. Hal yang sama berlaku untuk catatan yang dicetak
-instalasi ini sendiri: ketika `AGENTS.md` atau berkas bersama lain yang lebih
-rendah dalam daftar berisi blok Apothem milik instalasi lain, catatan bahwa Zed
-juga memuat berkas itu membawa syarat yang, karena `.rules` yang baru, tidak
-terpenuhi sampai `.rules` dihapus.
-
-Berkas instruksi global `~/.config/zed/AGENTS.md` dan blok server konteks MCP
-(`.zed/settings.json` `context_servers`) dimiliki operator; Apothem tidak
-menulisnya.
-
-Zed memuat skill global hanya dari `~/.agents/skills/`, dalam tata letak datar
-dengan satu folder per skill, yaitu tata letak yang ditulis instalasi. Zed
-mensyaratkan worktree tepercaya untuk skill lokal-proyek, dan dokumentasinya
-tidak mengaitkan syarat semacam itu dengan folder global. Satu laporan menyebut
-adanya batas ukuran pada katalog skill yang dikirim Zed ke model; Apothem belum
-memastikannya, ataupun apakah skill yang menonaktifkan pemanggilan oleh model
-ikut terhitung di dalamnya. Nama dan deskripsi skill Apothem berjumlah sekitar
-17 KB. Apothem juga belum memastikan bagaimana Zed memperlakukan kunci header
-`SKILL.md` yang tidak dicantumkannya.
-
-## Verifikasi
-
-```bash
-apothem verify --harness zed --project /path/to/project
-```
-
-Perintah verify mengonfirmasi bahwa:
-
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. Setiap folder skill Apothem ada di tempatnya dengan sebuah `SKILL.md`,
-   instalasi mana pun yang menulisnya, dan tidak ada folder skill dengan nama
-   Apothem yang milik sesuatu yang tidak ditulis Apothem. Pemeriksaan yang gagal
-   menyebutkan folder yang hilang atau asing.
-4. Rutin verifikasi khusus adapter melaporkan keberhasilan.
-
-## Pembaruan
-
-```bash
-apothem update --harness zed --project /path/to/project
-```
-
-Menurunkan ulang berkas `.rules` proyek dari keadaan profil bersama saat ini.
-
-Pembaruan juga menulis ulang setiap folder skill yang berkasnya berbeda dari berkas saat ini.
-Jika Anda memasang dengan rilis sebelumnya yang tidak menulis skill, pembaruan menambahkannya.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness zed --project /path/to/project
-```
-
-Menghapus blok terkelola Apothem dari berkas konfigurasi native `.rules` dan mempertahankan teks Anda sendiri. Berkas dihapus hanya ketika tidak ada yang tersisa di dalamnya. Sebelum perubahan, salinan berkas yang diberi cap waktu disimpan di bawah `~/.apothem/backups/`; tidak ada berkas cadangan yang tertinggal di proyek. YAML profil bersama dan mesin Apothem tidak terpengaruh.
-
-Pencopotan juga menghapus folder skill yang ditulisnya di `~/.agents/skills/` serta
-aturan dan templat di `~/.config/apothem/`, tetapi hanya ketika tidak ada lagi
-instalasi Apothem lain yang memakainya. Proyek lain, atau alat lain yang berbagi
-folder itu, mungkin masih memakainya. Dalam kasus itu pencopotan mempertahankan
-folder tersebut, mencetak instalasi mana yang memakainya, dan pencopotan terakhir
-menghapusnya. Berkas yang Anda tambahkan ke folder tersebut tetap ada, dan folder
-yang menjadi kosong dihapus. Setiap folder dicadangkan di bawah
-`~/.apothem/backups/` sebelum dihapus.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness zed --project /path/to/project` |
-| Verifikasi gagal | Jalankan `apothem update --harness zed --project /path/to/project`, lalu verifikasi lagi |
-| `apothem verify` menyebutkan folder skill yang hilang | Jalankan `apothem install --harness zed --project /path/to/project`; perintah itu memulihkan folder tersebut |
-| Instalasi atau pembaruan memperingatkan bahwa ia melewati sebuah folder skill | Folder dengan nama skill Apothem sudah ada di folder skill dan tidak ditulis oleh Apothem. Ganti nama atau pindahkan folder itu, lalu jalankan `apothem update` |
-| Instalasi berhenti sebelum mengubah proyek | Penulisan di direktori home Anda gagal. Baca galatnya, perbaiki folder yang disebutkannya (tautan yang keluar dari direktori home Anda, berkas di tempat yang seharusnya folder, atau folder hanya-baca), lalu pasang lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness zed --project /path/to/project` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — mencantumkan dan memeriksa adaptor dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

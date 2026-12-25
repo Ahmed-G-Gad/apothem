@@ -1,0 +1,166 @@
+---
+title: "Grok Build"
+description: "O que o Apothem configura nos apps de desktop e de terminal do Grok Build em um projeto, qual app lê cada arquivo, como confiar no hook e quais outras ferramentas carregam as regras."
+machineTranslated: true
+sourceHash: "55760db2d9c4b0a7"
+---
+
+O Grok Build, da SpaceX Super Intelligence LLC, tem um app de desktop e um app de terminal,
+`grok`, que trabalham no mesmo projeto. Uma única instalação configura os dois: um arquivo de
+regras, subagentes e um hook no projeto, além das skills do Apothem na sua pasta do usuário. O
+adaptador está em disponibilidade geral (GA).
+
+## Instalação
+
+```bash
+apothem install --harness grok-build --project /path/to/project
+```
+
+**No app de terminal, confie em seguida no projeto:** digite `/hooks-trust` ou inicie-o com
+`grok --trust`. Antes disso, ele não executa nenhum hook de projeto. Ele salva a sua resposta em
+`~/.grok/trusted_folders.toml`. O app de desktop não precisa de nenhum passo nem de
+reinicialização.
+
+## O que ele grava
+
+| Caminho | O que é | App de desktop | App de terminal |
+| --- | --- | --- | --- |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Um bloco do Apothem com o seu perfil e as regras resumidas. O seu texto depois dele permanece | Sim | Sim |
+| `<project>/.cursor/agents/` | [Subagentes](#subagentes), um arquivo por auxiliar | Sim | Não |
+| `<project>/.grok/agents/` | Os mesmos subagentes | Somente com as importações de terceiros ativadas | Sim |
+| `<project>/.cursor/hooks.json` | Um [hook](#hooks), adicionado aos seus | Sim | Depois de confiar |
+| `<project>/.apothem/` | Os scripts de hook, em `support/grok-build/hooks/`, e os dados do projeto | Por meio do hook | Por meio do hook |
+| `~/.agents/skills/` | [Skills e comandos como skills](/docs/harnesses#skills-in-your-user-home) | Sim | Sim |
+| `~/.config/apothem/rules/`, `templates/` | As regras completas e os modelos | Por meio do arquivo de regras | Por meio do arquivo de regras |
+
+**Importações de terceiros** é a configuração do app de desktop "Include Third-Party Plugins,
+Skills, and Other Configs", em Settings, na seção Third-Party Imports. Ela vem ativada por
+padrão.
+
+- **O arquivo de regras é carregado em toda sessão** (`alwaysApply: true`), nos dois apps
+  ([regras no desktop](https://docs.grok.com/build/agents-window/rules),
+  [regras no terminal](https://docs.grok.com/build/features/project-rules)). Mantenha o
+  cabeçalho dele no topo: o Grok Build lê nele o tipo da regra.
+- **As skills ficam nesta máquina.** O Grok Build não copia `~/.agents/skills/` para sessões na
+  nuvem nem para sessões SSH remotas ([skills](https://docs.grok.com/build/agents-window/skills)).
+- **Chaves de skill.** Uma skill com `disable-model-invocation: true` só é executada quando você
+  digita o nome dela. O Grok Build não documenta `allowed-tools`, portanto a lista de
+  ferramentas de uma skill não libera nada sem perguntar. O Apothem não confirmou como ele trata
+  `user-invocable`, `allowed-tools` e `argument-hint`, que ele não lista.
+- **Nomes deixados de fora:** `goal`, `plan` e `research`. O app de terminal tem os próprios
+  `/plan` e `/goal` ([comandos](https://docs.grok.com/build/modes-and-commands)), e outra
+  ferramenta que lê a pasta tem `/research`.
+- **Os servidores MCP continuam sendo seus:** `.cursor/mcp.json` para os dois apps,
+  `~/.cursor/mcp.json` para o app de desktop e `[mcp_servers]` no `config.toml` do app de
+  terminal.
+- **As suas regras de usuário continuam sendo suas,** na página Customize do app de desktop.
+
+**Navegador e área de trabalho:** o controle do navegador é nativo no app de desktop (a ferramenta Browser dele); o app de terminal não tem nenhum. O controle da área de trabalho vem de um servidor MCP que você adiciona.
+
+### Outras duas ferramentas carregam o arquivo de regras
+
+A instalação exibe uma nota que indica as duas. O que o bloco diz sobre subagentes e sobre o
+hook não se aplica a elas.
+
+- **O [Devin Desktop](/docs/harnesses/windsurf)** importa `.cursor/rules/*.mdc` por padrão e
+  mantém este arquivo ativo em toda sessão. Para impedir isso, defina `"cursor": false` em
+  `"read_config_from"` no `.devin/config.json` do projeto ou em `~/.config/devin/config.json`
+  (`%APPDATA%\devin\config.json` no Windows). Isso também impede que ele importe os servidores
+  MCP de `.cursor/mcp.json`.
+- **[Mais uma ferramenta](/docs/harnesses/hermes)** o carrega somente quando o projeto não tem
+  um arquivo de instruções próprio dessa ferramenta nem `AGENTS.override.md`, `AGENTS.md` ou
+  `CLAUDE.md`.
+
+## Subagentes
+
+[Arquivos de auxiliar em um projeto](/docs/harnesses#helper-files-in-a-project) trata do git e
+de arquivos com o mesmo nome. A instalação não grava nada em `~/.cursor/agents/` nem em
+`~/.grok/agents/`.
+
+**O Grok Build não consegue limitar as ferramentas de um subagente.** Cada um recebe todas as
+ferramentas que o agente pai tem. O único limite é `readonly: true`: nenhuma edição de arquivo e
+nenhum comando de shell que altere alguma coisa
+([subagentes](https://docs.grok.com/build/agents-window/subagents)).
+
+| Auxiliares | O que acontece |
+| --- | --- |
+| `citation-auditor`, `convention-auditor`, `fact-checker`, `memory-auditor`, `research-scout` | Somente leitura, e o Grok Build impõe isso |
+| `dependency-auditor`, `design-critic`, `prompt-evaluator`, `quality-gate`, `security-scanner` | **Somente leitura apenas por instrução.** `readonly` também impediria os testes e linters deles, por isso não é definido. A descrição não diz mais somente leitura, mas as instruções ainda dizem e mencionam um limite de ferramentas que este arquivo não tem |
+| `mcp-builder`, `refactor-surgeon` | Eles gravam arquivos, como pretendido |
+
+- **Nenhum modelo nem limite de turnos é gravado,** portanto um auxiliar usa o modelo do agente
+  pai.
+- **Se as duas pastas tiverem o mesmo nome,** o app de desktop usa a cópia de
+  `.cursor/agents/`. A documentação dele não diz se ele também carrega a outra.
+- **O app de desktop também carrega `.claude/agents/` e `~/.claude/agents/`.** A instalação do
+  Apothem para o Claude Code não grava em nenhuma delas, portanto só os seus próprios arquivos
+  vêm de lá.
+- **A documentação do app de terminal não informa um formato de arquivo.** O Apothem usa o que a
+  documentação do desktop descreve.
+
+## Hooks
+
+[Hooks em um projeto](/docs/harnesses#hooks-in-a-project) trata de caminhos da máquina,
+caminhos recusados e dos seus próprios hooks. Os dois apps leem `.cursor/hooks.json`
+([desktop](https://docs.grok.com/build/agents-window/hooks),
+[terminal](https://docs.grok.com/build/features/hooks)).
+
+Há um único hook, `sessionStart`. Ele entrega ao modelo os detalhes da sessão, o índice de
+skills, um resumo da memória e dos planos e as regras permanentes. Ele não bloqueia nada, e o
+app de desktop não espera por ele.
+
+- **No app de terminal, ele pode não ter efeito.** A documentação não diz se a saída do hook
+  chega ao modelo ali.
+- **Em sessões na nuvem, ele não é executado** no início da sessão.
+- **Nada mais é registrado.** O contador de tamanho do contexto aguarda até que um teste mostre
+  que o texto dele chega ao modelo. As verificações de gravações, edições, comandos de shell e
+  perguntas, e o protocolo de fim de sessão, não são executados aqui.
+- **As equipes fazem commit do `hooks.json`,** e a entrada do Apothem cita caminhos da sua
+  máquina. Faça commit dele somente se a sua equipe os compartilhar. Em outros lugares, o hook
+  falha e a sessão prossegue.
+- **No Windows, o comando começa com `& `,** porque o app de desktop usa o PowerShell. A
+  documentação do app de terminal não indica o shell dele.
+- **O arquivo precisa ser um JSON puro.** Com comentários, uma vírgula sobrando no final ou um
+  valor errado em `hooks`, a instalação para com `config.unparseable`, não toca no arquivo e
+  remove os arquivos do projeto que tinha começado a gravar.
+
+### Junto com o Claude Code
+
+Enquanto as importações de terceiros estão ativadas, o app de desktop também executa os hooks
+de `~/.claude/settings.json` e de `.claude/settings.json` e `.claude/settings.local.json` do
+projeto. Se você também instalou o Apothem para o Claude Code, os dois conjuntos são executados.
+O texto de sessão ainda chega uma única vez: as duas cópias verificam a presença uma da outra
+dentro de dez segundos, e um início posterior, como depois de uma compactação, o entrega de
+novo. O contador de tamanho do contexto do Claude Code também é executado.
+
+Para executar apenas o hook daqui, desative as importações de terceiros. Isso também interrompe
+a importação de outros plugins, skills e configurações.
+
+{/* TODO(clarify): o tempo limite padrão dos hooks no app de desktop (a entrada
+define 30 segundos), o shell em que o app de terminal executa os comandos de hook
+e se a saída de um hook de início de sessão chega ao modelo no app de terminal;
+veja a seção Hooks de
+src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
+
+## Verificar, atualizar e desinstalar
+
+[A seção comum](/docs/harnesses#check-update-and-uninstall) cobre as três operações. No Grok
+Build:
+
+- **A atualização** também remove scripts de hook que uma versão anterior mantinha em outra
+  pasta dentro de `.apothem/support/`.
+- **A desinstalação** também remove o cabeçalho que o Apothem gravou no arquivo de regras. Ela
+  exclui `hooks.json` quando não há mais nada nele, mesmo que você tenha criado o arquivo. Antes,
+  é salvo um backup.
+
+## Problemas e soluções
+
+| O que você vê | O que fazer |
+| --- | --- |
+| O Grok Build não lista nenhum auxiliar do Apothem | `verify` passa mesmo quando os arquivos faltam, portanto execute `apothem diff --harness grok-build --project /path/to/project`. Se ele listar uma pasta de subagentes, execute `apothem update` com as mesmas opções. Se não, confira se o projeto está aberto no app e inicie uma conversa nova |
+| O hook não é executado no app de terminal | Confie no projeto: `/hooks-trust` ou `grok --trust` |
+| O hook não é executado no app de desktop | Veja a aba Hooks em Customize ou o canal de saída Hooks. Um arquivo vindo de outra máquina cita o Python daquela máquina: execute aqui `apothem update --harness grok-build --project /path/to/project` |
+| `config.unparseable` para `hooks.json` | Corrija os comentários, a vírgula sobrando no final ou o valor de `hooks` e instale de novo, ou adicione você mesmo a entrada `sessionStart` |
+| O texto do Apothem aparece duas vezes no app de desktop | Ele também executa os hooks do Claude Code. [Desative as importações de terceiros](#junto-com-o-claude-code) |
+
+Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

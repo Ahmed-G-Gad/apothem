@@ -1,44 +1,44 @@
 ---
 title: "Apothem frente a la configuración manual de Claude Code"
-description: "Mantener a mano todo el árbol de configuración nativa de Claude Code frente a gestionarlo a través del perfil compartido de Apothem."
+description: "Lo que escribes a mano en la carpeta ~/.claude de Claude Code, lo que Apothem escribe por ti y cómo migrar."
 machineTranslated: true
-sourceHash: "71c12697cb396172"
+sourceHash: "6d962b37a20002d2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Claude Code (del fabricante Anthropic) mantiene su configuración nativa bajo
-`~/.claude/`. El adaptador claude-code de Apothem es el adaptador de superficie
-completa: propaga el corpus compartido directamente a ese árbol. Esta página
-contrasta mantener la configuración a mano frente a gestionarla con Apothem.
+Claude Code lee sus ajustes, reglas, skills, agentes y estilos de salida de
+`~/.claude/`, o de la carpeta que indique `CLAUDE_CONFIG_DIR`, y de los plugins
+([ajustes](https://code.claude.com/docs/en/settings)). Es la única herramienta que
+recibe los estilos de salida y la línea de estado de Apothem.
 
-## Comparación de esfuerzo
+| Qué | A mano | Con Apothem |
+| --- | --- | --- |
+| Instrucciones | `~/.claude/CLAUDE.md` | Un bloque marcado en ese archivo. Tu texto fuera del bloque se queda |
+| Reglas | Archivos en `~/.claude/rules/` | Se escriben en la misma carpeta |
+| Skills y comandos | Archivos en `~/.claude/skills/` y `~/.claude/commands/` | En el plugin de Apothem, como `/apothem:<name>` |
+| Ayudantes y estilos de salida | Archivos en `~/.claude/agents/` y `~/.claude/output-styles/` | En el plugin de Apothem |
+| Hooks | Entradas en `~/.claude/settings.json` | Entradas para `SessionStart`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure` y `Stop` en ese archivo |
+| Línea de estado | `statusLine` en `settings.json` | El script se instala; tú la activas |
 
-| Tarea | Configuración manual | Gestionada por Apothem |
-| ---- | --------------- | --------------- |
-| Escribir reglas, agentes, comandos, skills | Editar cada superficie en `~/.claude/` a mano | Escribir una vez en el corpus compartido |
-| Mantener output-styles y líneas de estado | Editar a mano por superficie | Propagados desde el corpus compartido |
-| Configurar hooks | Editar a mano las entradas de hook de `settings.json` | Propagados (PreToolUse/PostToolUse/Stop/SessionStart) |
-| Mantener la configuración alineada con otros entornos | Manual, por herramienta | Automático en `apothem update` |
-| Verificar que la configuración es correcta | Inspección manual | `apothem verify --harness claude-code` |
+Actualizar, comprobar y quitar funciona igual en todas las herramientas: consulta
+[A mano o con Apothem](/docs/comparison#by-hand-or-with-apothem), que además dice
+cuándo basta con escribir los archivos tú mismo.
 
-## Qué gestiona Apothem
+## Lo que sigue siendo tuyo
 
-El adaptador propaga reglas, agentes, comandos, skills, output-styles,
-líneas de estado y `settings.json` a `~/.claude/`. Los hooks nativos PreToolUse,
-PostToolUse, Stop y SessionStart se configuran desde el corpus compartido.
+- Cada `CLAUDE.md` de proyecto y tus propios archivos en las carpetas de arriba.
+- Tus servidores MCP, así como el modelo y los demás ajustes que Apothem no define.
 
-Apothem escribe un único bloque gestionado delimitado por centinelas en tu `~/.claude/CLAUDE.md` de ámbito de usuario. `apothem update` reescribe solo ese bloque y conserva tu texto fuera de él. Los `CLAUDE.md` de proyecto no se tocan. Apothem gobierna las superficies propagadas que lo rodean.
+## Cómo migrar
 
-## Ruta de migración
+Pon cada regla que todas las herramientas deban seguir bajo `rules:` en
+[tu perfil](/docs/how-to/editing-the-profile) y deja el resto donde está. Luego:
 
-1. Ejecuta `apothem profile init` para crear el perfil compartido si aún no lo tienes.
-2. Mueve tus reglas, agentes, comandos y skills existentes de `~/.claude/` al corpus compartido.
-3. Deja `CLAUDE.md` en su sitio. Apothem conserva tu texto fuera de su bloque gestionado y solo reescribe ese bloque.
-4. Ejecuta `apothem install --harness claude-code` para propagar el corpus.
-5. Ejecuta `apothem verify --harness claude-code` para confirmar que la configuración quedó instalada.
-6. Usa `apothem update --harness claude-code` para cada cambio posterior.
+```bash
+apothem install --harness claude-code
+apothem verify --harness claude-code
+```
 
-## Lee a continuación
+Ejecuta `apothem update --harness claude-code` después de cambiar el perfil o de
+actualizar Apothem.
 
-- [Referencia del adaptador Claude Code](/docs/harnesses/claude-code)
-- [Resumen de comparación](/docs/comparison)
+La [página de Claude Code](/docs/harnesses/claude-code) tiene todos los archivos, límites y problemas conocidos.

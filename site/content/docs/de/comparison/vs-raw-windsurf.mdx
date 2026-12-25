@@ -1,55 +1,45 @@
 ---
-title: "Apothem vs. rohe Windsurf-Konfiguration"
-description: "Windsurfs Regeln unter .devin/rules/ von Hand pflegen versus sie aus Apothems gemeinsamem Profil rendern."
+title: "Apothem und reine Windsurf-Konfiguration"
+description: "Was Sie für die Regeln, Subagenten und Hooks von Windsurf (Devin Desktop) von Hand schreiben, was Apothem für Sie schreibt und wie Sie umziehen."
 machineTranslated: true
-sourceHash: "8449f086072b1afe"
+sourceHash: "45b6dd46f8fea57c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Windsurf ist jetzt Devin Desktop und liest Regeln aus einem Verzeichnis
-`.devin/rules/` (dem bevorzugten Ort, der Vorrang vor dem Ausweichort
-`.windsurf/rules/` hat). Apothems
-windsurf-Adapter rendert die verzeichnisbasierten Regeln aus dem gemeinsamen
-Profil. Diese Seite stellt die manuelle Pflege dieser Konfiguration der
-Verwaltung mit apothem gegenüber.
+Windsurf heißt jetzt Devin Desktop. Es liest Regeln aus `.devin/rules/` und lädt
+weiterhin die älteren `.windsurf/rules/` und `.windsurfrules`
+([rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
-## Aufwandsvergleich
+| Was | Von Hand | Mit Apothem |
+| --- | --- | --- |
+| Anweisungen | Dateien in `.devin/rules/` | Eine Datei, `.devin/rules/apothem-rules.md`, neben Ihren |
+| Skills und Befehle | Je ein Ordner in `~/.agents/skills/` | In `~/.agents/skills/` geschrieben, eine Kopie für jedes Projekt und jedes Werkzeug, das dort liest |
+| Helfer | Dateien in `.devin/agents/`, mit Devins Werkzeugnamen | Neun Dateien in diesem Ordner, konvertiert. Die drei, die Web-Werkzeuge brauchen, fehlen, bis Devin diese Werkzeugnamen dokumentiert |
+| Hooks | Der Schlüssel `hooks` in einer Devin-Konfigurationsdatei | Zwei in `.devin/config.local.json`: `SessionStart` und `PostToolUse`. Keine Schutzprüfung vor einem Werkzeugaufruf und nichts für den älteren Cascade-Modus, der `hooks.json` liest |
 
-| Aufgabe | Rohe Handkonfiguration | Von Apothem verwaltet |
-| ---- | --------------- | --------------- |
-| Regeln verfassen | Jede Datei unter `.windsurf/rules/` von Hand schreiben | Aus dem gemeinsamen Korpus gerendert |
-| Ein einziges Regelformat beibehalten | Von Hand zwischen `.windsurf/rules/` und einer einzelnen `.windsurfrules`-Datei wählen | Der Adapter schreibt nur `.devin/rules/` |
-| Regeln mit anderen Harnesses abgestimmt halten | Manuell, pro Werkzeug | Automatisch bei `apothem update` |
-| Wiederverwendbare Skills und Befehle teilen | Jeden Skill-Ordner von Hand nach `~/.agents/skills/` kopieren und die Kopien aktuell halten | Vom Adapter nach `~/.agents/skills/` geschrieben, eine gemeinsame Kopie für alle Projekte, und bei `apothem update` aufgefrischt |
-| Wiederverwendbare Helfer synchron halten | Jede Devin-Local-Subagenten-Datei unter `.devin/agents/` von Hand schreiben und Devins Werkzeugnamen nachverfolgen | Elf Helfer mit übersetzten Werkzeugen nach `.devin/agents/` geschrieben und bei `apothem update` aufgefrischt |
-| Prüfen, ob die Konfiguration korrekt ist | Manuelle Inspektion | `apothem verify --harness windsurf --project <path>` |
+Aktualisieren, Prüfen und Entfernen funktionieren für jedes Werkzeug gleich: Siehe
+[Von Hand oder mit Apothem](/docs/comparison#by-hand-or-with-apothem); dort steht auch,
+wann es genügt, die Dateien selbst zu schreiben.
 
-## Was apothem verwaltet
+## Was Ihnen bleibt
 
-Der windsurf-Adapter rendert die gemeinsamen Regeln in eine Datei,
-`<project>/.devin/rules/apothem-rules.md`; er schreibt keine einzelne
-`.windsurfrules`-Datei. Außerdem schreibt er elf der Helfer von Apothem als
-Devin-Local-Subagenten in `<project>/.devin/agents/`; die drei, die Web-Werkzeuge
-benötigen, warten, bis Devin deren Werkzeugnamen dokumentiert. Er registriert
-zwei Devin-Local-Hooks, einen Sitzungs-Bootstrap und einen Hinweis zur
-Kontextgröße, in `<project>/.devin/config.local.json`; der ältere Cascade-Modus
-liest ein anderes Hook-Format (`hooks.json`), das der Adapter nicht schreibt. Er
-registriert keinen Wächter für Werkzeugaufrufe, daher liegt die Schutzabsicht im
-Regeltext und nicht an einem Abfangpunkt für Werkzeugaufrufe. Jede Änderung an
-den gemeinsamen Regeln rendert die Datei beim nächsten `apothem update` neu.
+- Ihre übrigen Regeldateien, Ihre MCP-Server und die gemeinsam genutzte Devin-Konfiguration.
+- Ihre eigenen Einträge in `.devin/config.local.json`.
 
-## Migrationspfad
+## Umziehen
 
-1. Führe `apothem profile init` aus, um das gemeinsame Profil zu erstellen, falls noch nicht geschehen.
-2. Verschiebe die Regeln aus deinem bestehenden `.windsurf/rules/` (und jeder einzelnen
-   `.windsurfrules`-Datei) in den gemeinsamen Korpus.
-3. Führe `apothem install --harness windsurf --project <path>` aus, um das Verzeichnis
-   `.devin/rules/` zu rendern.
-4. Führe `apothem verify --harness windsurf --project <path>` aus, um zu bestätigen, dass die
-   Konfiguration angekommen ist.
-5. Verwende `apothem update --harness windsurf --project <path>` für jede spätere Änderung.
+Tragen Sie jede Regel, der jedes Werkzeug folgen soll, unter `rules:` in
+[Ihrem Profil](/docs/how-to/editing-the-profile) ein und lassen Sie den Rest, wo er
+ist. Dann:
 
-## Weiterlesen
+```bash
+apothem install --harness windsurf --project <path>
+apothem verify --harness windsurf --project <path>
+```
 
-- [Windsurf-Adapter-Referenz](/docs/harnesses/windsurf)
-- [Vergleichsübersicht](/docs/comparison)
+Führen Sie `apothem update --harness windsurf --project <path>` aus, nachdem Sie das
+Profil geändert oder Apothem aktualisiert haben.
+
+Regeln, die in `.windsurf/rules/` oder `.windsurfrules` bleiben, werden neben der
+Apothem-Datei weiterhin geladen. Entfernen Sie deshalb alle, die dasselbe sagen.
+
+Auf der [Windsurf-Seite](/docs/harnesses/windsurf) stehen alle Dateien, Grenzen und bekannten Probleme.

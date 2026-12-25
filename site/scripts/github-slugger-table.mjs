@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Writes `scripts/dev/github-slugger-removed.txt`, the set of code points that
 // github-slugger drops from a heading before it joins the words with "-".
 //
@@ -21,6 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+/** The table this script writes. */
 export const TABLE_PATH = join(SCRIPT_DIR, '..', '..', 'scripts', 'dev', 'github-slugger-removed.txt');
 
 const LAST_CODE_POINT = 0x10ffff;
@@ -56,6 +55,7 @@ export function removedRanges(regex) {
   return ranges;
 }
 
+// A code point as at least four hexadecimal digits.
 const hex = (codePoint) => codePoint.toString(16).padStart(4, '0');
 
 /** One `first-last` line per range (a single code point is written alone). */
@@ -63,14 +63,9 @@ export function formatRanges(ranges) {
   return ranges.map(([first, last]) => (first === last ? hex(first) : `${hex(first)}-${hex(last)}`));
 }
 
-// Built in two pieces so the REUSE parser does not read this literal as a licence tag.
-export const SPDX_LINE = '# SPDX-License-' + 'Identifier: MIT';
-
 /** The commented lines the table starts with; `version` is the package's own. */
 export function header(version) {
   return [
-    SPDX_LINE,
-    '#',
     `# Code points github-slugger ${version} removes from a heading (after lower-casing)`,
     '# before it turns each space into "-": one inclusive hex range per line. Space',
     '# (0020) and hyphen (002d) are not listed, so they survive. Read by',
@@ -80,6 +75,7 @@ export function header(version) {
   ];
 }
 
+/** The whole file: the comment lines, then the ranges. */
 export function renderTable(regex, version) {
   return `${[...header(version), ...formatRanges(removedRanges(regex))].join('\n')}\n`;
 }
@@ -92,6 +88,7 @@ export async function installedSlugger() {
   return { regex, version };
 }
 
+// Write the table, or with `--check` exit 1 when it is out of date.
 async function main() {
   const { regex, version } = await installedSlugger();
   const table = renderTable(regex, version);

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Resolve a real CPython interpreter for install-time hook-command wiring.
 
 The Claude Code ``settings.json`` hook entries must invoke a concrete
@@ -11,9 +9,9 @@ interpreter path that the adapter substitutes for the template's
 
 Resolution order:
 
-1. ``sys.executable`` — the interpreter running the install. apothem declares
+1. ``sys.executable`` — the interpreter running the install. Apothem declares
    ``requires-python = ">=3.10"``, so a WindowsApps stub (which cannot import or
-   run apothem at all) can never be the running interpreter; ``sys.executable``
+   run Apothem at all) can never be the running interpreter; ``sys.executable``
    is therefore guaranteed a real CPython that satisfies the floor whenever it
    is populated and points at a real file. One ``WindowsApps`` path is exactly
    that real interpreter: the Microsoft Store build of CPython reports
@@ -56,6 +54,7 @@ MIN_MINOR: Final[int] = 10
 _CANDIDATE_NAMES: Final[tuple[str, ...]] = (
     "python",
     "python3",
+    "python3.15",
     "python3.14",
     "python3.13",
     "python3.12",
@@ -143,7 +142,8 @@ def _probe_version(executable: Path) -> tuple[int, int] | None:
         completed = subprocess.run(  # noqa: S603 — literal argv, trusted probe program, no shell
             [str(executable), "-c", _VERSION_PROBE],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=10,
             check=False,
         )
@@ -221,13 +221,19 @@ def resolve_python_bin() -> Path:
     """Return the absolute path to a real CPython >= 3.10 for hook wiring.
 
     Prefers ``sys.executable`` (guaranteed a real, floor-satisfying interpreter
-    whenever it is populated and points at a real file, because apothem cannot
+    whenever it is populated and points at a real file, because Apothem cannot
     run under a WindowsApps stub). The Microsoft Store build of CPython reports
     its own ``WindowsApps`` alias there, which is returned as reported; any
     other ``WindowsApps`` path is skipped. Falls back to a ``PATH`` walk that
     rejects Store shims. Raises :class:`RuntimeError` when no real interpreter
     can be found — the adapter surfaces that as an install-time failure rather
     than wiring a bare ``python`` that could resolve to a stub at hook-run time.
+
+    Returns:
+        The interpreter's absolute path.
+
+    Raises:
+        RuntimeError: Neither the running interpreter nor one on ``PATH`` qualifies.
     """
     running = sys.executable
     if running:
@@ -279,6 +285,9 @@ def windows_short_path(path: Path) -> Path:
     API returns *path* itself when short-name generation is disabled on the
     volume, and returns 0 on failure; both leave *path* as given. Off Windows,
     and when the API cannot be reached, *path* is returned unchanged.
+
+    Returns:
+        A path to the same file or folder.
     """
     if not _is_windows():
         return path

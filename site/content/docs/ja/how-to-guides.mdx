@@ -1,96 +1,51 @@
 ---
-title: "作成 & パイプラインのハウツー"
-description: "コンテンツを仕様へ磨き上げ、プランスイートを生成し、プランをレビューし、フェーズを実行し、アーティファクトを追加し、品質ゲートを実行するための、タスク指向のウォークスルー。"
+title: "作成とパイプラインの手順ガイド"
+description: "内容を仕様書にまとめる、プランスイートを生成する、プランをレビューする、フェーズを実行する、成果物を追加する、品質ゲートを実行するための、作業別の手順。"
 machineTranslated: true
-sourceHash: "51dd595a3c38f228"
+sourceHash: "20e1140cf44795b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Apothem のアーティファクトを作成し、プランパイプラインを駆動する**ためのタスク指向のウォークスルーです。各ガイドは、一つの具体的な問いに答えます。
+それぞれの目的に使うコマンドやページを示します。セットアップの作業は[手順ガイド](/docs/how-to)を参照してください。
 
-初回セットアップのレシピ（ハーネスの追加、プロファイルの編集、インストーラーの操作）については、代わりに [ハウツーレシピ](/docs/how-to) セクションを参照してください。
+## 作業を計画する
 
-## プランスイートのパイプライン
+次のコマンドはハーネスで入力します。`/plan-review`、`/plan-verify`、`/plan-execute`、`/plan-status` にはプランのフォルダーを指定します。指定しない場合は、最後に変更したプランを使います。
 
-### 生のコンテンツを仕様へ洗練するには?
+| 目的 | 実行するもの |
+| --- | --- |
+| メモを仕様書にする | `/plan-spec notes.md --suite-name my-feature` |
+| 仕様書をプランにする | `/plan-generate <plan folder>/_spec/spec.md` |
+| プランをレビューする | `/plan-review` |
+| 構築を始められるか確認する | `/plan-verify --mode readiness` |
+| 次のフェーズ、または指定したフェーズを構築する | `/plan-execute`、`/plan-execute <plan folder> <phase-id>` |
+| 構築したものを仕様書と照合する | `/plan-verify --mode conformance` |
+| プロジェクトのドキュメントを更新する | `/plan-doc` |
+| プランの状況を確認する | `/plan-status --verbose` |
 
-生のコンテンツを入力として `/plan-spec` を起動します。Forge の役割が 6 つの変換フェーズ（Discovery、Meticulous Consideration、Potency Mapping、Preservation Verification、Expertise Application、Question-Resolution Sweep）を実行し、統合された仕様を `.apothem/plans/{suite}/_spec/spec.md` に出力します。完全なプロトコルについては `src/apothem/commands/plan-spec.md` を参照してください。
+厳格度レベルが `SHARED` または `PUBLIC_LAUNCH` の場合、レビューに失敗すると、修正するまで構築は止まります。順序は[プランの作成](/docs/usage/authoring-plans)で説明しています。[プランのウォークスルー](/docs/examples/plan-walkthrough)では例を 1 つ実行します。
 
-### 仕様からプランスイートを生成するには?
+## Apothem に追加する
 
-`/plan-spec` が仕様を書き出したら、`/plan-generate .apothem/plans/{suite}/_spec/spec.md` を起動します。ジェネレーターは、正規のインフラファイルと、フェーズごとの `phases/NN-kebab-topic/PHASE.md` ファイルを出力します。`src/apothem/commands/plan-generate.md` を参照してください。
+次の手順は Apothem 自体のソースを変更するため、チェックアウトで作業してください。自分用にだけルールを追加する場合は、[カスタムルール](/docs/examples/custom-rule)を参照してください。
 
-### 生成されたプランをレビューするには?
+| 追加するもの | 置き場所 | 手順 |
+| --- | --- | --- |
+| ルール | `src/apothem/rules/<name>.md` | [ルールを追加する](/docs/developer-guide#add-a-rule) |
+| スラッシュコマンド | `src/apothem/commands/<name>.md` | [コマンドを追加する](/docs/developer-guide#add-a-command) |
+| サブエージェント | `src/apothem/agents/<name>.md` | [サブエージェントを追加する](/docs/developer-guide#add-a-helper) |
+| スキル | `src/apothem/skills/<name>/SKILL.md` | [スキルを追加する](/docs/developer-guide#add-a-skill) |
+| フック | `src/apothem/hooks/`（そこの `hooks.json` に登録） | [フックを追加または変更する](/docs/developer-guide#add-or-change-a-hook) |
+| ハーネスアダプター | `src/apothem/harnesses/<name>/` | [ハーネスアダプターの作成](/docs/examples/authoring-a-harness-adapter) |
 
-`/plan-review path/to/plan-suite/` を起動します。レビュアーは 9 つのプランニング手法を適用し、スコアカードを出力します。失敗したスコアカードは、解決されるまで SHARED+ での実行をブロックします。`src/apothem/commands/plan-review.md` を参照してください。
+名前は kebab-case です。ただしアダプターのフォルダーはアンダースコアを使います。手順には、新しいファイルごとに行が必要な `README.md` の表と、すべてのルールを列挙する索引が含まれます。
 
-### プランを実行するには?
-
-`/plan-execute path/to/plan-suite/ [phase-id]` を起動します。`phase-id` を指定しない場合は、次の保留中フェーズが実行されます。特定の id を指定すると、そのフェーズのみが実行されます。`src/apothem/commands/plan-execute.md` を参照してください。
-
-### プランの状況を確認するには?
-
-`/plan-status path/to/plan-suite/ [--verbose]` を起動します。読み取り専用のレポートです。`src/apothem/commands/plan-status.md` を参照してください。
-
-## アーティファクトの作成
-
-### 新しいルールを追加するには?
-
-1. `src/apothem/rules/` 配下に kebab-case のファイル名を選びます。例:
-   `src/apothem/rules/my-new-rule.md`。
-2. フロントマター（`name`、`description`、`pathFilter`、
-   `alwaysApply`）を作成します。
-3. 正規のセクション（Purpose、Obligations、Seriousness Scaling、
-   Anti-Patterns、Enforcement、Bindings）で本文を書きます。
-4. `python scripts/dev/validate_ecosystem.py --check
-   frontmatter-cohort` を実行して検証します。
-
-ルールローダーは glob ベースで、`src/apothem/rules/*.md` に一致するすべてのファイルを読み込みます。そのため、レジストリへの登録は不要です。正規の名前のファイルをディレクトリに置くことが、登録のすべてです。
-
-### 新しい委任ワーカーを追加するには?
-
-下記のディレクトリ配下に、`my-worker.md` の形式で kebab-case のファイル名を選びます:
-
-```text
-src/apothem/agents/
-src/apothem/agents/my-worker.md
-```
-
-次に:
-
-1. フロントマターを作成します。`name`、`version`、`updated`、
-   `description`、`tools`、`disallowedTools`、`maxTurns`、および
-   `effort` を含めます。
-
-2. システムプロンプトを本文として書きます。
-
-委任ワーカーコホートは `src/apothem/agents/*.md` から glob で読み込まれるため、正規の名前のファイルは配置するだけで取り込まれます。編集すべきレジストリの表はありません。
-
-### 新しいフックを追加するには?
-
-1. `src/apothem/hooks/messages/<event>-<scope>.md` 配下に
-   コンテキストメッセージを作成します。
-2. `settings.json` でフックを接続します。
-3. フックパイプラインを更新します。
-4. `python scripts/dev/validate_ecosystem.py` を実行します。
-
-## 品質ゲート
-
-### ローカルの品質ゲートを実行するには?
+## 変更を確認する
 
 ```bash
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
-python -m pytest -q
-python scripts/dev/validate_ecosystem.py
-python scripts/dev/chaos_pass.py
-```
-
-CI パイプラインは同じセットを並行して実行します。
-
-### 単一のアーティファクトクラスのフロントマターを確認するには?
-
-```bash
 python scripts/dev/validate_ecosystem.py --check frontmatter-cohort
 ```
+
+最後のコマンドはフロントマターだけを確認します。`--check` を付けない場合は、すべてを確認します。その他は[作業内容の確認](/docs/developer-guide#check-your-work)にまとめています。

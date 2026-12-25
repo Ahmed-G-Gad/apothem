@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when the hash-locked CI pip, or a workflow's pip install, drifts.
 
 CI upgrades the runner's pip from one file, ``scripts/ci/requirements-ci-pip.txt``,
@@ -393,6 +391,9 @@ def check(repo_root: Path) -> Report:
     and every other command-position ``pip install`` is Scorecard-pinned or
     the exempt engine-prerequisite install. Each problem names the file and the
     change that fixes it.
+
+    Returns:
+        The report, with the counts :func:`main` prints.
     """
     report = Report()
     _check_lock(repo_root / LOCK_RELPATH, report)
@@ -403,8 +404,10 @@ def check(repo_root: Path) -> Report:
 def main() -> int:
     """Report pip lock drift for this checkout; return the process exit code.
 
-    Returns ``0`` when the lock file and every workflow agree and ``1`` when
-    any problem is found. Diagnostics go to stderr, the success line to stdout.
+    Diagnostics go to stderr, the success line to stdout.
+
+    Returns:
+        0 when the lock file and every workflow agree, 1 when any problem is found.
     """
     report = check(_REPO_ROOT)
 

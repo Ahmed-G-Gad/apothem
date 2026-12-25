@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Only the known top-level entries are tracked at the repository root.
 
 A scratch folder a test or a probe makes in the working directory (a
@@ -23,6 +21,7 @@ EXPECTED = frozenset(
         ".agents",
         ".claude-plugin",
         ".clusterfuzzlite",
+        ".cursor-plugin",
         ".editorconfig",
         ".gitattributes",
         ".github",

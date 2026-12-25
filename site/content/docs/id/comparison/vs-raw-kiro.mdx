@@ -1,48 +1,40 @@
 ---
-title: "Apothem versus konfigurasi Kiro manual"
-description: "Memelihara file pengarah Kiro di bawah .kiro/steering/ dengan tangan versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Kiro"
+description: "Yang Anda tulis manual untuk berkas steering, agen, dan hook Kiro, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "5db0b15000bb5f73"
+sourceHash: "d7f81286a41685cb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kiro membaca pengarah dari direktori `.kiro/steering/` berisi file Markdown. Adapter
-kiro milik Apothem merender file pengarah `apothem-rules.md` khusus dari profil
-bersama. Halaman ini mempertentangkan pemeliharaan konfigurasi itu dengan tangan
-terhadap pengelolaannya dengan Apothem.
+Kiro membaca berkas steering dari `.kiro/steering/`
+([steering](https://kiro.dev/docs/steering/)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Berkas di `.kiro/steering/` | Satu berkas, `.kiro/steering/apothem-rules.md`, dengan `inclusion: always` |
+| Skill dan perintah | Folder di `~/.kiro/skills/` | Ditulis ke folder itu, satu salinan untuk setiap proyek |
+| Agen pembantu | Berkas di `.kiro/agents/`, dengan kategori alat Kiro | Dua belas berkas di folder itu, sudah dikonversi, untuk Kiro IDE 1.0 dan Kiro CLI V3 |
+| Hook | Berkas JSON di `.kiro/hooks/` | Dua di `.kiro/hooks/apothem.json`: `SessionStart` dan `PostCompact`. Tidak ada penjaga sebelum pemanggilan alat |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan pengarah | Menulis tiap file di bawah `.kiro/steering/` dengan tangan | Dirender dari korpus bersama |
-| Menjaga file fondasi tetap utuh | Ingat untuk tidak menimpa `product.md` / `tech.md` / `structure.md` | Adapter hanya menulis `apothem-rules.md` |
-| Menjaga aturan selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Berbagi skill dan command yang dapat digunakan ulang | Menyalin tiap folder skill ke `~/.kiro/skills/` dengan tangan dan menjaga salinannya tetap mutakhir | Ditulis ke `~/.kiro/skills/` oleh adapter, satu salinan untuk semua proyek, dan disegarkan pada `apothem update` |
-| Menjaga helper yang dapat digunakan ulang tetap tersinkron | Menulis tiap file agen kustom di bawah `.kiro/agents/` dengan tangan dan melacak kategori alat Kiro | Empat belas helper ditulis ke `.kiro/agents/` dengan alatnya diterjemahkan, dan disegarkan pada `apothem update` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness kiro --project <path>` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter kiro merender aturan bersama menjadi file pengarah `apothem-rules.md` khusus
-dengan front matter `inclusion: always` dan tidak menyentuh file fondasi yang ditulis
-operator milik Kiro. Adapter juga menulis empat belas helper Apothem sebagai agen kustom
-Kiro di `<project>/.kiro/agents/`, untuk Kiro IDE 1.0 dan Kiro CLI V3. Adapter juga
-menulis `.kiro/hooks/apothem.json` dengan dua hook: satu berjalan saat sesi dimulai, dan
-satu lagi memulihkan keadaan kerja setelah Kiro memadatkan percakapan. Adapter tidak
-menambahkan hook pada panggilan alat, sehingga niat pagar pengaman
-berdiam di dalam prosa aturan alih-alih di titik penyadapan panggilan alat. Setiap
-perubahan pada aturan bersama merender ulang file pada `apothem update` berikutnya.
+- `product.md`, `tech.md`, `structure.md`, dan berkas steering Anda yang lain.
+- Spesifikasi Anda, berkas hook Anda yang lain, dan server MCP Anda.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan aturan dari `.kiro/steering/` yang sudah ada ke korpus bersama.
-3. Jalankan `apothem install --harness kiro --project <path>` untuk merender berkas pengarah `apothem-rules.md`.
-4. Jalankan `apothem verify --harness kiro --project <path>` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness kiro --project <path>` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness kiro --project <path>
+apothem verify --harness kiro --project <path>
+```
 
-- [Referensi adapter Kiro](/docs/harnesses/kiro)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness kiro --project <path>` setelah Anda mengubah profil atau
+memperbarui Apothem.
+
+[Halaman Kiro](/docs/harnesses/kiro) memuat setiap berkas, batas, dan masalah yang diketahui.

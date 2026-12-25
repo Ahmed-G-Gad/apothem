@@ -1,0 +1,32 @@
+"""Uninstall logic for the DeepSeek Harness adapter."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from apothem.harnesses._shared import install_driver, install_driver_homelink
+from apothem.harnesses._shared.wrapper_factories import make_uninstall
+
+# AGENTS.md is a ``sentinel_merge`` anchor, so the shared driver strips only
+# Apothem's managed block (operator prose survives) and backs the file up under
+# the Apothem backup root. The support subtree and the shared user-level folders
+# lose only the files the install record shows Apothem wrote.
+_HARNESS_NAME: str = "deepseek_harness"
+
+_uninstall = make_uninstall(_HARNESS_NAME)
+
+
+def uninstall(output_path: Path) -> install_driver.MaterializationRun:
+    """Remove the DeepSeek Harness install at *output_path*'s folder.
+
+    Refused, before anything is removed, when ``DSH_HOME`` is spelled inside
+    the home and a link leads it out (see
+    :func:`~apothem.harnesses._shared.install_driver_homelink.refuse_link_leaving_home`).
+
+    Returns:
+        The run of the shared uninstall.
+    """
+    install_driver_homelink.refuse_link_leaving_home(
+        _HARNESS_NAME, output_path.parent, operation="dsh_home", uninstall=True
+    )
+    return _uninstall(output_path)

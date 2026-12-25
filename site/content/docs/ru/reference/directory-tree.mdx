@@ -1,67 +1,105 @@
 ---
-title: "Дерево иерархии каталогов"
-description: "Визуальная карта структуры дерева исходного кода Apothem, показывающая артефакты конфигурации экосистемы, уровни времени выполнения и расположение правил, команд, навыков, делегированных работников, хуков и вспомогательных файлов."
+title: "Дерево каталогов"
+description: "Что содержит каждая папка репозитория Apothem и что куда кладётся в папке .apothem/ проекта."
 machineTranslated: true
-sourceHash: "845fc88a31063c08"
+sourceHash: "db6611a05e1dfa67"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**Каноническая структурная карта дерева исходного кода Apothem, отрисованная в
-виде графа Mermaid.** Каждый адаптер для каждого окружения в
-`src/apothem/harnesses/<harness>/` проецирует это дерево в нативный каталог
-конфигурации окружения (например, `~/.claude/` для Claude Code). Основные
-классы артефактов, которые поставляет Apothem (правила, команды, навыки,
-делегированные работники, хуки и вспомогательные файлы), находят здесь своё
-место. Каталоги состояния времени выполнения (локальные для машины, в
-gitignore) включены для ориентации, но никогда не содержат артефактов
-конфигурации экосистемы.
+## Репозиторий
 
-## Компоновка
+В большинстве папок есть `README.md` с объяснением, как в них работать.
 
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-22 %%
-%% provenance: README.md (Quick Start · Location) %%
-%% cross-reference: site/content/docs/architecture/source-layout.mdx (Directory Layout summary) %%
-graph TD
-    accTitle: Apothem repository layout tree
-    accDescr: Top-down tree showing every top-level directory of the apothem repository with its purpose and key contents as a comprehensive navigation reference for contributors.
-    ROOT["apothem source tree<br/>(materializes into the harness config<br/>directory — e.g. ~/.claude/ for Claude Code)"]
-    ROOT --> CONFIG_FILES["Config files<br/>CLAUDE.md · README.md · CHANGELOG.md<br/>settings.json<br/>pyproject.toml · .gitignore · .markdownlint.json"]
-    ROOT --> RULES["src/apothem/rules/<br/>(.md files)"]
-    ROOT --> COMMANDS["commands/<br/>(slash-command bodies)"]
-    ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
-    ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
-    ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
-    HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
-    HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
-    ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]
-    ROOT --> TESTS["tests/<br/>unit/ · integration/ · conformity/<br/>commands/ · packaging/ · property/ · hooks/"]
-    ROOT --> DOCS["site/content/docs/<br/>reference/ · architecture/<br/>governance/ · harnesses/<br/>runbooks/ · developer-guide.mdx"]
-    ROOT --> MEMORY["memory/<br/>MEMORY.md (index)<br/>promotion-ledger.md<br/>expertise-gap-log.md<br/>{topic}.md files"]
-    ROOT --> PLANS["plans/<br/>(per-suite folders<br/>PREAMBLE · MASTER-PLAN<br/>per-phase directories<br/>_spec/ · _inputs/ scratch tiers)"]
-    ROOT --> PROJECTS["projects/<br/>{hash}/<br/>memory/ · sessions/<br/>(per-project runtime state)"]
-    ROOT --> RUNTIME["runtime-data/<br/>history.jsonl · backups/<br/>(machine-local · gitignored)"]
-    classDef cfg fill:#fff5d6,stroke:#aa8800
-    classDef runtime fill:#e8f0ff,stroke:#3366aa,stroke-dasharray: 4 2
-    class CONFIG_FILES,RULES,COMMANDS,SKILLS,AGENTS,HOOKS,HOOKS_LIB,HOOKS_MSGS,HOOKS_PY,TOOLS,TESTS,DOCS,MEMORY cfg
-    class PLANS,PROJECTS,RUNTIME runtime
+| Папка | Что содержит |
+| --- | --- |
+| `src/apothem/` | Всё, что поставляет Apothem: правила, команды, навыки, помощников, хуки, адаптеры харнессов и движок ([структура исходников](/docs/architecture/source-layout)) |
+| `plugins/`, `commands/`, `qwen-commands/`, `vscode-extension/` | Пакеты для системы плагинов или расширений каждого инструмента, построенные вокруг `src/apothem/`; редактируйте исходники, а не `plugins/claude-code/` |
+| `bin/` | Запускающий скрипт npm |
+| `scripts/` | Скрипты установки, релиза, CI и разработки |
+| `tools/` | Закреплённые npm-инструменты, которые устанавливает CI |
+| `tests/`, `evals/` | Набор тестов и проверки того, как содержимое ведёт себя в ассистенте |
+| `examples/` | Минимальный пример каждого вида файлов |
+| `site/` | Этот сайт; страницы лежат в `site/content/docs/` |
+| `assets/` | Логотипы, значки и дизайн-токены |
+
+## Рабочая область проекта
+
+В проекте, использующем Apothem, `<project-root>/.apothem/` — единственная папка для
+рабочих файлов Apothem. У каждого вида файлов своё место, и рядом с этими папками
+ничего не лежит россыпью; `workspace-tree-grep` в
+[шлюзе соответствия](/docs/conformity-gate) сообщает обо всём остальном, что
+находит.
+
+```text
+<project-root>/.apothem/
+  plans/<YYYY-MM-DD>-<slug>/   one plan
+  plans/<YYYY-MM-DD>-review-<slug>/
+                               one review or audit run with no plan
+  goals/<slug>/                one /goal run: spec.md and state.md
+  docs/                        documentation coverage notes
+  open-items.md                open items carried from session to session
+  signals.md                   dated signals that may start new work
+  traces/<run_id>.jsonl        one trace record per step of a run
+  handoffs/<slug>.md           one handoff note per child session
+  routing/signals.jsonl        one execution signal per tool call
+  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  memory/ contexts/ learning/  shared data stores
+  support/ providers/ backups/ ui-design/
+                               installed support files, provider configs,
+                               migration backups, design records
+  private/                     your notes that must never be committed
 ```
 
-## Чтение диаграммы
+Планы, цели, записки о передаче, заметки о покрытии, открытые пункты, сигналы и
+Markdown-файлы в `memory/` можно коммитить; остальное git игнорирует, когда добавлены
+[строки для `.gitignore`](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste).
 
-- **Сплошные жёлтые узлы** — это конфигурация экосистемы: под контролем версий,
-  проверенная, написанная намеренно.
-- **Пунктирные синие узлы** — это уровни времени выполнения: локальное для машины
-  состояние и артефакты per-suite / per-project, которые следуют структурным
-  соглашениям, но не входят в поставляемую конфигурацию.
-- Направление стрелки показывает вложенность, а не поток данных. Каждый потомок —
-  это прямой подкаталог своего родителя.
+В разделе
+[Порядок работы с планами](/docs/reference/plans-discipline#the-apothem-workspace)
+сказано, какая команда записывает каждый из этих файлов и что содержит папка плана.
 
-## Авторитетные перекрёстные ссылки
+`open-items.md` — это Markdown-список, по одному пункту в строке, с указанием, чей
+он и с какого времени:
 
-- `CLAUDE.md` Source Layout — полный перечень каталогов исходного кода.
-- `README.md` в каждой папке верхнего уровня внутри `src/apothem/` (кроме `_vendor/`) — что содержит эта папка и, для папок с поставляемым содержимым, как регистрируются её файлы.
-- `site/content/docs/architecture/source-layout.mdx` — повествовательное резюме каталогов.
-- `README.md` Quick Start — обзор для оператора.
+```markdown
+- [ ] Confirm the release date with the docs team — owner: user — since: 2026-12-22
+- [ ] Add the retry test for the upload client — owner: agent — since: 2026-12-20
+```
+
+Пункт остаётся, пока не выполнен; после этого его отмечают галочкой или убирают
+строку. Сессия читает этот файл в начале и после сжатия контекста, а при
+завершении добавляет то, что оставляет открытым.
+
+### Общая память проекта
+
+`memory/MEMORY.md` хранит факты о проекте, которые должны передаваться вместе с репозиторием.
+Остальное хранит собственная память проекта в вашем инструменте. Там, где работает
+[хук начала сессии](/docs/reference/hooks) Apothem, каждая новая сессия получает краткое
+содержание этого файла, даже если инструмент ведёт собственную память. В нём показаны первый
+абзац раздела `## Project Overview`, строка `**Latest:**` и первые пункты разделов
+`## Topic Files` и `## Key Conventions`, каждый не длиннее 400 символов, а за остальным оно
+отсылает к файлу. Инструмент без хука читает файл в начале сессии, когда об этом говорит файл
+инструкций, установленный Apothem, как в Cline, Hermes, Kimi Code, Open-Claw, Trae и Zed.
+В Antigravity и OpenCode попросите ассистента прочитать его.
+
+### Папки памяти
+
+[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)
+копирует воспоминания, которые харнесс хранит для проекта:
+
+| Харнесс | Какая папка читается | Что её переносит |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects/<project-path>/memory/` | `CLAUDE_CONFIG_DIR` |
+| Gemini CLI | `~/.gemini/tmp/<project>/memory/`, имя берётся из `~/.gemini/projects.json` | `GEMINI_CLI_HOME` |
+| Qwen Code | `~/.qwen/projects/<project>/memory/` | `QWEN_HOME`, `QWEN_RUNTIME_DIR`, `QWEN_CODE_MEMORY_BASE_DIR` |
+
+- **Claude Code:** подпапки и worktree git-репозитория используют папку основной
+  локальной копии. Папка, заданная через `autoMemoryDirectory` или
+  `CLAUDE_CODE_PROJECT_DIR_NAME`, не читается.
+- **Qwen Code:** папка, заданная через `runtimeOutputDir`, не читается, как и
+  `<project>/.qwen/memory/`, которую выбирает `QWEN_CODE_MEMORY_LOCAL=1`.
+
+CodeBuddy, Codex, Kimi Code и DeepSeek Harness хранят память проекта в его
+собственном файле инструкций, а Kiro — в файлах steering; они остаются на месте.
+Hermes держит одну память на все проекты, а OpenClaw — по одной на рабочую область
+агента, поэтому ни та, ни другая не копируется. Для остальных папка памяти по
+проектам не описана в документации.

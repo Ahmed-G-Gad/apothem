@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Flag HEAD commit messages that drift from the Conventional-Commits grammar.
 
-Why this enforcement exists. The apothem source repo
+Why this enforcement exists. The Apothem source repo
 ratifies enterprise-grade Conventional-Commits discipline at the
 project ``CLAUDE.md`` Coding Conventions block: every commit subject
 follows ``<type>(<scope>): <subject>`` where type is drawn from the
@@ -212,9 +210,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, passed, status, subject,
-        drifts}``, plus ``check_error`` when it is set; each finding is
-        flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, passed, status, subject,
+            drifts}``, plus ``check_error`` when it is set; each finding is flattened
+            through ``dataclasses.asdict``.
         """
         payload: dict[str, object] = {
             "grep": self.grep,
@@ -517,6 +516,10 @@ def check_repo(root: Path) -> GrepResult:
     past ``GIT_TIMEOUT_SECONDS`` gives status ``git-timeout``, and a git that
     refused the repository gives ``git-failed``: both have ``passed`` False
     and a ``check_error`` that names the command.
+
+    Returns:
+        The report; ``status`` is ``ok`` when a subject was read, and names the reason
+        when none was.
     """
     subject, status, check_error = _read_head_subject(root)
     if check_error is not None:

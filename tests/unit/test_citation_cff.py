@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validate the repo-root ``CITATION.cff`` against the CFF 1.2.0 contract.
 
 Why this test exists. ``CITATION.cff`` is the machine-readable citation

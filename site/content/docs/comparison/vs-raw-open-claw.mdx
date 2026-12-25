@@ -1,56 +1,44 @@
 ---
 title: "Apothem vs raw Open-Claw config"
-description: "Hand-maintaining Open-Claw config versus managing it through Apothem's shared profile."
+description: "What you write by hand in Open-Claw's openclaw.json and workspaces, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Open-Claw reads `~/.openclaw/openclaw.json`. Apothem installs shared command and
-skill cohorts under `~/.openclaw/.apothem/support/skills/` and edits two
-places in `~/.openclaw/openclaw.json`. It adds that directory to `skills.load.extraDirs`, so OpenClaw
-loads the skills. It adds the path `apothem/AGENTS.md` to the path list of the
-`hooks.internal.entries.bootstrap-extra-files` hook entry, creating the entry
-with `enabled: true` when there is none, so OpenClaw loads the Apothem rules
-file it writes into each workspace. Its
-`agents.defaults.skills` is a name allowlist you own and MCP is a CLI surface,
-so Apothem authors neither.
+Open-Claw reads `~/.openclaw/openclaw.json`, and instruction files from each
+workspace ([skills settings](https://docs.openclaw.ai/tools/skills-config),
+[workspace files](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)).
+Apothem's support is in preview.
 
-## Status
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | The workspace's `AGENTS.md` | `apothem/AGENTS.md` in each workspace, loaded by the `bootstrap-extra-files` hook, which the install turns on when you have no entry for it |
+| Skills and commands | Folders in `~/.openclaw/skills/` or a workspace | In `~/.openclaw/.apothem/support/skills/`, which the install adds to `skills.load.extraDirs` |
+| Rules, helpers and hooks | Set up in Open-Claw | Reference files in `~/.openclaw/.apothem/support/` |
 
-**Preview.** The Open-Claw adapter targets the current documented config file,
-the extra skill-directory surface and the bundled `bootstrap-extra-files` hook.
-The rules load through the workspace file `apothem/AGENTS.md`; templates,
-agents and hook material remain Apothem support material.
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## Effort comparison
+## What stays yours
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author reusable skills | Hand-edit config and skill directories | Write once in the shared corpus |
-| Keep cohorts aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Install / remove the config | Manual | `apothem install` / `apothem uninstall` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness open-claw` |
+- Each workspace's own `AGENTS.md`, and every other key in `openclaw.json`.
+- MCP servers, which the `openclaw mcp` command manages, and the skill allowlist
+  `agents.defaults.skills`.
+- A skill of yours with the same name as an Apothem skill: Open-Claw reads
+  `skills.load.extraDirs` last, so yours is used.
+- Keep your own files out of `~/.openclaw/apothem/rules/`: each install and update
+  backs up and then deletes what Apothem did not put there.
 
-## What Apothem manages
+## Move over
 
-The Open-Claw adapter writes `openclaw.json`, wraps Apothem slash commands as
-skills, copies Apothem skills into the referenced support directory, and keeps
-rules, templates, agents, and hook material under the Apothem support subtree.
-It also writes `apothem/AGENTS.md` into each workspace and registers it with the
-bundled `bootstrap-extra-files` hook, so OpenClaw loads the Apothem rules without
-any change to the workspace's own `AGENTS.md`.
-OpenClaw reads `skills.load.extraDirs` after its workspace, `~/.agents/skills`,
-and `~/.openclaw/skills` sources, so a skill of the same name in any of them is
-used instead of the Apothem copy.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Migration path
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move reusable Open-Claw skills or command prompts into the shared corpus.
-3. Run `apothem install --harness open-claw` to render the native config and
-   support skill directory.
-4. Run `apothem verify --harness open-claw` to confirm the config landed.
+Run `apothem update --harness open-claw` after you change the profile or update
+Apothem.
 
-## Read next
-
-- [Open-Claw adapter reference](/docs/harnesses/open-claw)
-- [Comparison overview](/docs/comparison)
+The [Open-Claw page](/docs/harnesses/open-claw) has every file, limit and known problem.

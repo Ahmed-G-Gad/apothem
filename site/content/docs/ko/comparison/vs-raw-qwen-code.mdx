@@ -1,44 +1,43 @@
 ---
-title: "Apothem 대 수동 Qwen Code 구성"
-description: "Qwen Code의 설정·명령·스킬·서브에이전트를 손으로 유지하는 것 대 Apothem의 공유 프로필에서 렌더링하는 것."
+title: "Apothem과 Qwen Code 원본 구성 비교"
+description: "Qwen Code의 ~/.qwen 폴더에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "6ea6b8e59fdc012a"
+sourceHash: "b26748280e246001"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Qwen Code는 설정, 훅, `QWEN.md`, 네이티브 Markdown 명령, SKILL.md 디렉터리,
-Markdown 서브에이전트를 읽습니다. Apothem은 공유 프로필에서 문서화된 설정
-키를 렌더링하고, Qwen Code가 지원하는 경우 공유 코호트를 Qwen 네이티브
-파일시스템 형태로 변환합니다.
+Qwen Code는 `~/.qwen/settings.json`과 `~/.qwen/QWEN.md`를 읽고, 그 옆의 폴더에서
+명령, 스킬, 서브에이전트를 읽습니다
+([설정](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)).
 
-## 수고 비교
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | `~/.qwen/QWEN.md` | 그 파일에 마커로 표시한 블록 하나. 블록 밖의 텍스트는 그대로 남음 |
+| 규칙 | `QWEN.md` 안의 텍스트 | `~/.qwen/.apothem/support/rules/`의 파일. 블록이 이 파일을 가리킴 |
+| 스킬과 명령 | `~/.qwen/skills/`와 `~/.qwen/commands/`의 파일 | 같은 폴더에 작성 |
+| 도우미 | `~/.qwen/agents/`의 파일 | 그 폴더에 변환한 파일 12개 |
+| 훅 | `settings.json`의 항목 | 그 파일에 `SessionStart`, `PreToolUse`, `Stop` 항목 추가 |
+| MCP 서버 | `settings.json`의 `mcpServers` | 프로필을 바탕으로 그곳에 작성 |
 
-| 작업 | 수동 구성 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 규칙 작성 | QWEN.md와 보조 파일을 손으로 유지 | 공유 프로필에서 렌더링 또는 참조 |
-| 훅 구성 | `settings.json` 훅 항목을 손으로 편집 | Qwen Code의 네이티브 훅 맵을 통해 설치 |
-| 명령·스킬·에이전트 작성 | 각 Qwen 디렉터리를 손으로 유지 | 공유 Apothem 코호트에서 변환 |
-| 코호트를 다른 하니스와 맞춰 유지 | 수동, 도구별 | `apothem update` 시 자동 |
-| 표면 설치 / 제거 | 수동 | `apothem install` / `apothem uninstall` |
-| 구성이 올바른지 검증 | 수동 점검 | `apothem verify --harness qwen-code` |
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## Apothem이 관리하는 것
+## 그대로 유지되는 것
 
-qwen-code 어댑터는 `settings.json`을 쓰고, `QWEN.md`를 설치하며, Apothem의
-슬래시 명령을 Qwen Markdown 명령 파일로 변환하고, 스킬을 네이티브 스킬
-표면으로 복사하며, 보조 정의를 Qwen 서브에이전트로 적응시키고, Apothem 훅
-디스패처를 등록합니다. 규칙, 템플릿, 훅 소스 자료는 Apothem의 보조 서브트리
-아래에 남아 네이티브 컨텍스트에서 참조됩니다.
+- `settings.json`에 있는 여러분의 키, MCP 서버, 훅.
 
-## 마이그레이션 경로
+## 옮겨 오기
 
-1. 아직 없다면 `apothem profile init`을 실행해 공유 프로필을 만듭니다.
-2. 기존 Qwen Code 규칙·명령·스킬·에이전트를 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness qwen-code`를 실행해 네이티브 표면을 렌더링합니다.
-4. `apothem verify --harness qwen-code`를 실행해 구성이 반영되었는지 확인합니다.
-5. 이후 모든 변경에는 `apothem update --harness qwen-code`를 사용합니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 다음으로 읽기
+```bash
+apothem install --harness qwen-code
+apothem verify --harness qwen-code
+```
 
-- [Qwen Code 어댑터 참조](/docs/harnesses/qwen-code)
-- [비교 개요](/docs/comparison)
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness qwen-code`를 실행하세요.
+
+모든 파일, 제한, 알려진 문제는 [Qwen Code 페이지](/docs/harnesses/qwen-code)에
+있습니다.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The text of the warnings for Apothem marker lines Apothem cannot place.
 
 Three kinds of file get such a warning, from install, update, verify, doctor
@@ -287,6 +285,9 @@ def unclear_block_report(
     file back: while *held*, or for the pair rule 3 fired on (see
     :func:`_held_until`); with *wrote* (the run wrote its block), from the
     next run on.
+
+    Returns:
+        The warning's text, sentences joined by single spaces.
     """
     head = (
         f"{path}: Apothem cannot tell whether the marker lines in this file mark "
@@ -349,6 +350,9 @@ def two_blocks_report(
     that shows a second whole block only once that one is out (a BEGIN
     marker above Apothem's block and an END marker below it): *revealed* is
     that block, and the one fix changes its BEGIN marker line.
+
+    Returns:
+        The warning's text, sentences joined by single spaces.
     """
     if len(blocks) > 1:
         spans = [f"lines {begin} to {end}" for begin, end in blocks]
@@ -399,6 +403,9 @@ def unlisted_block_report(path: str | Path, text: str, block: tuple[int, int]) -
     the block's included (see :func:`install_driver_steps.unlisted_fixes`): a
     deleted marker line can change how the lines around it read, a changed
     one cannot. The old text below it is the operator's to delete.
+
+    Returns:
+        The warning's text, with the numbered fixes.
     """
     fixes = unlisted_fixes(text)
     return (
@@ -430,6 +437,9 @@ def stray_subject(
     lines, when the caller has them (see
     :func:`apothem.lib.harness_materializer.stray_begins`). Without the line
     when the text holds no such marker (a file that cannot be read).
+
+    Returns:
+        The phrase, for use inside a sentence.
     """
     lines = stray_begins(text) if strays is None else strays
     if len(lines) > 1:
@@ -453,6 +463,9 @@ def stray_fix_text(
     a marker then is: the operator's to delete, so no step names it.
     *strays* and *blocks* are those markers' lines and the whole blocks of
     *text*, when the caller has them. Empty when *text* holds no such marker.
+
+    Returns:
+        The numbered steps as one text, or ``""``.
     """
     found = stray_begins(text) if strays is None else strays
     whole = whole_blocks(text) if blocks is None else blocks
@@ -472,6 +485,9 @@ def not_back_text(text: str, *, blocks: Sequence[tuple[int, int]] | None = None)
     END marker below it pairs with nothing, so this holds only for the END
     marker added back in place of the fix. *blocks* are the whole blocks of
     *text*, when the caller has them.
+
+    Returns:
+        One or two sentences to put after the fix.
     """
     if whole_blocks(text) if blocks is None else blocks:
         return (
@@ -494,6 +510,9 @@ def endless_block_report(path: str | Path, text: str, *, left: str) -> str:
 
     The marker is named by its line, and the fix changes it (see
     :func:`stray_fix_text`); *left* is ``left`` or ``would leave``.
+
+    Returns:
+        The warning's text, with the numbered fix.
     """
     strays = stray_begins(text)
     fix = stray_fix_text(text, TAKES_OUT, strays=strays)
@@ -510,6 +529,9 @@ def begin_left_report(path: str | Path, text: str, *, why: str) -> str:
     For a file an uninstall (or an update that retires it) took Apothem's
     block out of: the marker is named by its line, *why* says why it matters,
     and the fix changes it (see :func:`stray_fix_text`).
+
+    Returns:
+        The warning's text, with the numbered fix.
     """
     lines = stray_begins(text)
     which = "lines that read" if len(lines) > 1 else "a line that reads"
@@ -530,6 +552,9 @@ def stray_install_report(path: str | Path, text: str) -> str:
     text says not to add the END marker back instead (see
     :func:`not_back_text`). With no whole block yet (a preview reads the
     file before the write), the text says a block, not a whole block.
+
+    Returns:
+        The warning's text, with the numbered fix.
     """
     strays, blocks = stray_begins(text), whole_blocks(text)
     one = len(strays) < 2

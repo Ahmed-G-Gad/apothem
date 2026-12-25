@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Propagation-manifest loader for harness adapters.
 
 The manifest at ``src/apothem/lib/propagation-manifest.yaml`` declares
@@ -67,12 +65,14 @@ def user_home() -> Path:
 #: The only folders a ``${USER_HOME}`` target may name, as home-relative POSIX
 #: paths, closed by design: a typo then fails when the manifest loads and never
 #: reaches ``~/.ssh``. Skill folders carry the skills cohort; support folders
-#: carry the rules and templates corpus that skills cite.
+#: carry the rules and templates corpus that skills cite, and the agent
+#: definitions an instruction file points at for a harness with no documented
+#: agent file format.
 USER_LEVEL_SKILL_PREFIXES: Final[frozenset[str]] = frozenset(
     {".agents/skills", ".codebuddy/skills", ".kiro/skills", ".trae/skills"}
 )
 USER_LEVEL_SUPPORT_PREFIXES: Final[frozenset[str]] = frozenset(
-    {".config/apothem/rules", ".config/apothem/templates"}
+    {".config/apothem/rules", ".config/apothem/templates", ".config/apothem/agents"}
 )
 USER_LEVEL_PREFIXES: Final[frozenset[str]] = (
     USER_LEVEL_SKILL_PREFIXES | USER_LEVEL_SUPPORT_PREFIXES
@@ -101,6 +101,9 @@ def user_level_prefix(template: str) -> str | None:
 
     Only the exact shape ``${USER_HOME}/<folder>[/]`` with a *folder* from
     :data:`USER_LEVEL_PREFIXES` qualifies.
+
+    Returns:
+        The folder name without slashes, or ``None``.
     """
     match = _USER_LEVEL_TARGET.fullmatch(template)
     if match is None or match.group("prefix") not in USER_LEVEL_PREFIXES:
@@ -150,6 +153,15 @@ class HarnessRules:
     exclude: list[str]
     stale_sweep: list[str]
     per_directory_filters: dict[str, list[str]] = field(default_factory=dict)
+    #: Install entries earlier releases applied and this one no longer does.
+    #: An install removes what such an entry wrote, member by member, only as
+    #: far as the install record shows Apothem wrote it, and an uninstall walks
+    #: them as it walks :attr:`install`.
+    retired: list[InstallEntry] = field(default_factory=list)
+    #: Source folders delivered through a plugin the install writes and
+    #: registers rather than through an install entry (the manifest ``plugin``
+    #: key).
+    plugin: list[str] = field(default_factory=list)
 
 
 _MANIFEST_FILENAME: Final[str] = "propagation-manifest.yaml"
@@ -163,6 +175,9 @@ def text_digest(text: str) -> str:
     The digest covers the UTF-8 bytes of the text with every line ending
     folded to LF, so a copy a checkout or an editor re-wrapped to CRLF hashes
     the same as the template that was shipped.
+
+    Returns:
+        64 lowercase hexadecimal digits.
     """
     folded = text.replace("\r\n", "\n").replace("\r", "\n")
     return hashlib.sha256(folded.encode("utf-8")).hexdigest()
@@ -259,50 +274,11 @@ def _parse_manifest_text(text: str) -> dict[str, HarnessRules]:
             continue
         if not isinstance(body, dict):
             raise ValueError(f"harness '{name}' entry must be a mapping")
-        install_raw = body.get("install") or []
-        install: list[InstallEntry] = []
-        for entry in install_raw:
-            if not isinstance(entry, dict):
-                raise ValueError(f"harness '{name}' install entry must be a mapping")
-            # Surface a missing required key as the documented ValueError with
-            # the harness name attached, not a bare KeyError.
-            missing = [key for key in ("source", "target") if key not in entry]
-            if missing:
-                raise ValueError(
-                    f"harness '{name}' install entry is missing required "
-                    f"key(s): {', '.join(missing)}"
-                )
-            ownership_class = str(
-                entry.get("ownership_class", _DEFAULT_OWNERSHIP_CLASS)
-            )
-            if ownership_class not in OWNERSHIP_CLASSES:
-                raise ValueError(
-                    f"harness '{name}' install entry declares unknown "
-                    f"ownership_class '{ownership_class}'"
-                )
-            profile_position = str(
-                entry.get("profile_position", _DEFAULT_PROFILE_POSITION)
-            )
-            if profile_position not in PROFILE_POSITIONS:
-                raise ValueError(
-                    f"harness '{name}' install entry declares unknown "
-                    f"profile_position '{profile_position}' (expected "
-                    "'first' or 'last')"
-                )
-            mode = str(entry.get("mode", "replace_tree"))
-            parsed = InstallEntry(
-                source=str(entry["source"]),
-                target=str(entry["target"]),
-                mode=mode,
-                ownership_class=ownership_class,
-                profile_position=profile_position,
-                earlier_digests=_parse_earlier_digests(
-                    name, entry, mode=mode, ownership_class=ownership_class
-                ),
-            )
-            _validate_user_level_entry(name, parsed)
-            install.append(parsed)
+        install = [_parse_entry(name, entry) for entry in body.get("install") or []]
         _validate_user_level_block(name, install)
+        retired = [_parse_entry(name, entry) for entry in body.get("retired") or []]
+        for entry in retired:
+            _validate_retired_entry(name, entry)
         rules[name] = HarnessRules(
             install=install,
             exclude=list(body.get("exclude") or []),
@@ -311,8 +287,81 @@ def _parse_manifest_text(text: str) -> dict[str, HarnessRules]:
                 k: list(v or [])
                 for k, v in (body.get("per-directory-filters") or {}).items()
             },
+            retired=retired,
+            plugin=[str(source) for source in body.get("plugin") or []],
         )
     return rules
+
+
+#: The modes a ``retired`` entry may name: each writes one file or folder per
+#: source member, so what it wrote can be found again member by member.
+RETIRABLE_MODES: Final[frozenset[str]] = frozenset(
+    {
+        "native_skills",
+        "command_skills",
+        "merge_tree_entries",
+        "claude_agents",
+        "markdown_commands",
+        "gemini_commands",
+    }
+)
+
+
+def _validate_retired_entry(name: str, entry: InstallEntry) -> None:
+    """Reject a ``retired`` entry that cannot be walked member by member."""
+    where = f"harness '{name}' retired entry '{entry.target}'"
+    if entry.user_level:
+        raise ValueError(
+            f"{where} names a user-level folder; other installs share it, so "
+            "it cannot be retired for one harness"
+        )
+    if entry.mode not in RETIRABLE_MODES:
+        raise ValueError(
+            f"{where} uses mode '{entry.mode}'; a retired entry must use one of "
+            f"{', '.join(sorted(RETIRABLE_MODES))}"
+        )
+    if entry.ownership_class != "apothem-owned":
+        raise ValueError(f"{where} must be apothem-owned")
+
+
+def _parse_entry(name: str, entry: object) -> InstallEntry:
+    """Parse and validate one ``install`` or ``retired`` entry of *name*."""
+    if not isinstance(entry, dict):
+        raise ValueError(f"harness '{name}' install entry must be a mapping")
+    # Surface a missing required key as the documented ValueError with
+    # the harness name attached, not a bare KeyError.
+    missing = [key for key in ("source", "target") if key not in entry]
+    if missing:
+        raise ValueError(
+            f"harness '{name}' install entry is missing required "
+            f"key(s): {', '.join(missing)}"
+        )
+    ownership_class = str(entry.get("ownership_class", _DEFAULT_OWNERSHIP_CLASS))
+    if ownership_class not in OWNERSHIP_CLASSES:
+        raise ValueError(
+            f"harness '{name}' install entry declares unknown "
+            f"ownership_class '{ownership_class}'"
+        )
+    profile_position = str(entry.get("profile_position", _DEFAULT_PROFILE_POSITION))
+    if profile_position not in PROFILE_POSITIONS:
+        raise ValueError(
+            f"harness '{name}' install entry declares unknown "
+            f"profile_position '{profile_position}' (expected "
+            "'first' or 'last')"
+        )
+    mode = str(entry.get("mode", "replace_tree"))
+    parsed = InstallEntry(
+        source=str(entry["source"]),
+        target=str(entry["target"]),
+        mode=mode,
+        ownership_class=ownership_class,
+        profile_position=profile_position,
+        earlier_digests=_parse_earlier_digests(
+            name, entry, mode=mode, ownership_class=ownership_class
+        ),
+    )
+    _validate_user_level_entry(name, parsed)
+    return parsed
 
 
 def _validate_user_level_entry(name: str, entry: InstallEntry) -> None:
@@ -397,7 +446,7 @@ def resolve_target(
       antigravity / gemini_cli).
     - ``${PROJECT_ROOT}`` — the operator-supplied project root, required
       by project-scope harnesses (e.g., ``<project>/.cursor/rules/`` for
-      the cursor harness; analogous targets for github_copilot and
+      the grok_build harness; analogous targets for github_copilot and
       gemini_cli project-scope entries).
     - ``${USER_HOME}`` — the user home (:func:`user_home`). It always resolves,
       so it never survives as a literal: a target that names it depends on
@@ -409,6 +458,17 @@ def resolve_target(
     substitution leaves the literal placeholder in place; the caller is
     responsible for surfacing the missing-root condition as an operator
     inquiry before the resulting path is written to.
+
+    Args:
+        template: The target path from the propagation manifest.
+        harness_root: The value of ``${HARNESS_ROOT}``, or None when unknown.
+        project_root: The value of ``${PROJECT_ROOT}``, or None when unknown.
+
+    Returns:
+        The path; it may still hold the placeholder of a root that is None.
+
+    Raises:
+        ValueError: The template names a placeholder other than the three above.
     """
     mapping: dict[str, str] = {"USER_HOME": str(user_home())}
     if harness_root is not None:

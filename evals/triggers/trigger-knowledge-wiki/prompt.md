@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Our team keeps a Markdown wiki under docs/kb with an index page and a change log. Add the paper at docs/papers/retrieval-small-models.pdf to it for the question 'does retrieval help small code models', and record which claims were actually read.

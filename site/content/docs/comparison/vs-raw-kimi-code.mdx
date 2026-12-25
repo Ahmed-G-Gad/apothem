@@ -1,57 +1,40 @@
 ---
 title: "Apothem vs raw Kimi Code config"
-description: "Hand-maintaining Kimi Code's project-root AGENTS.md and .kimi-code/ support files versus rendering them from Apothem's shared profile."
+description: "What you write by hand for Kimi Code's AGENTS.md and .kimi-code folder, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Kimi Code reads project-root `AGENTS.md` as its instruction file and keeps
-project configuration under `<project>/.kimi-code/`, including the
-operator-owned `.kimi-code/mcp.json` MCP surface. You can author that
-instruction file and its supporting cohorts by hand, per project, forever.
-Apothem's kimi-code adapter renders the governance surface into `AGENTS.md` as a
-managed block from the shared profile and keeps it consistent across every
-harness and every project. This page contrasts hand-maintaining that config
-against managing it with Apothem.
+Kimi Code reads project instructions from `AGENTS.md` or `.kimi-code/AGENTS.md`
+([instructions](https://moonshotai.github.io/kimi-code/en/customization/agents)).
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | `AGENTS.md` in every project | One marked block in that file. Your text outside the block stays |
+| Rules | Text in `AGENTS.md` | Files in `.kimi-code/.apothem/support/rules/` that the block points to |
+| Skills and commands | Folders in `.kimi-code/skills/` | Written to that folder; commands become skills |
+| Helpers | Files in `.kimi-code/agents/` | Twelve files in that folder, with the tool names Kimi Code uses |
+| Hooks | `[[hooks]]` in `~/.kimi-code/config.toml` | Not registered. The scripts are kept as reference files |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author the `AGENTS.md` instruction surface | Hand-write and re-sync per project | One managed block rendered from the shared profile |
-| Keep rules, commands, skills, agents in sync | Manual copy per project | Skills and commands (as skills) under `<project>/.kimi-code/skills/`; helpers as sub-agents under `<project>/.kimi-code/agents/`; rules, hooks, and templates under `<project>/.kimi-code/.apothem/support/`, on every install |
-| Preserve operator prose on refresh | Manual merge | Sentinel-delimited block; operator prose outside it is preserved |
-| Keep rules aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness kimi-code --project <path>` |
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## What Apothem manages
+## What stays yours
 
-The kimi-code adapter renders the shared rules and governance surface into the
-project-root `AGENTS.md` managed block and installs the skills, and the commands
-wrapped as skills, in `.kimi-code/skills/`, the project skills directory Kimi Code
-loads. The helpers become Kimi Code sub-agents in `.kimi-code/agents/`, with
-their tool names translated to the ones Kimi Code matches. The hooks, rules, and
-templates cohorts go under `.kimi-code/.apothem/support/`: Kimi Code reads hooks
-from the user-scope `~/.kimi-code/config.toml`, which the adapter does not write.
-The adapter does not author `.kimi-code/mcp.json`; the MCP surface
-stays operator-owned. Kimi Code reads project instructions from `AGENTS.md` or `.kimi-code/AGENTS.md`; the
-adapter writes only the project-root `AGENTS.md`, and the Kimi Code
-documentation does not say which of the two files wins when both exist. Every
-change to the shared rules re-renders the files on the next `apothem update`.
+- `.kimi-code/mcp.json` and `~/.kimi-code/config.toml`.
+- `.kimi-code/AGENTS.md`, which Apothem never writes. The Kimi Code documentation
+  does not say which file wins when a project has both.
 
-## Migration path
+## Move over
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move the rules from your existing `AGENTS.md` into the shared corpus.
-3. Run `apothem install --harness kimi-code --project <path>` to render the
-   `AGENTS.md` instruction surface, the `.kimi-code/skills/` skills, the
-   `.kimi-code/agents/` sub-agents, and the `.kimi-code/.apothem/support/`
-   support tree.
-4. Run `apothem verify --harness kimi-code --project <path>` to confirm the config
-   landed.
-5. Use `apothem update --harness kimi-code --project <path>` for every later
-   change.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Read next
+```bash
+apothem install --harness kimi-code --project <path>
+apothem verify --harness kimi-code --project <path>
+```
 
-- [Kimi Code adapter reference](/docs/harnesses/kimi-code)
-- [Comparison overview](/docs/comparison)
+Run `apothem update --harness kimi-code --project <path>` after you change the
+profile or update Apothem.
+
+The [Kimi Code page](/docs/harnesses/kimi-code) has every file, limit and known problem.

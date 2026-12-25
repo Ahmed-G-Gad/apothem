@@ -1,33 +1,56 @@
 ---
-title: "Соглашения об именовании"
-description: "Предписывает имена файлов в kebab-case, формат ключей frontmatter, именование веток с префиксами типа и семантику числовых префиксов для упорядоченных последовательностей артефактов."
+title: "Соглашения об именах"
+description: "Правила именования файлов, ключей frontmatter, веток и числовых префиксов в репозитории Apothem, исключения и проверка, которая следит за их соблюдением."
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Каноничный справочник по форме имён файлов, идентификаторов и имён веток во всей экосистеме.** Сводка в [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions — это встроенное объявление; эта страница — самостоятельный справочник, на который ссылаются нижестоящие участники.
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. Имена в файловой системе
+## Файлы и папки
 
-Файлы и папки по умолчанию используют **kebab-case**. Идентификаторы не содержат пробелов, подчёркиваний и camel-case.
+| Что | Форма | Пример |
+|---|---|---|
+| Файлы и папки | kebab-case: строчные буквы, цифры, дефисы | `plan-execute.md` |
+| Модули Python и папки пакетов | snake_case; разрешены формы `_private` и `__init__` | `naming_grep.py` |
+| Записи о решениях | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| Папки фаз и подфаз | `NN-topic`, `NNL-topic` | `03-tests`, `03A-tests` |
+| Скрипты миграции | `NNNN_name` | `0002_add_users` |
 
-Каноничные исключения в верхнем регистре зарезервированы для синглтонов поверхности публикации, которые каждый участник распознаёт при первом знакомстве: `CLAUDE.md`, `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, а также синглтоны набора планов (`MASTER-PLAN.md`, `PROGRESS.md`, `PHASE.md`, `SKILL.md`, `VERSION`). Все остальные файлы используют kebab-case.
+Заглавные буквы сохраняются только в этих именах:
 
-## 2. Ключи frontmatter
+- **Репозиторий:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`,
+  `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `MEMORY.md`, `SKILL.md`,
+  `STANDARD-CONVENTION-PIN.md`, `VERSION`, `Makefile`.
+- **Наборы планов:** `MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PHASE.md`,
+  `REPORT.md`, `PLAN-NOTES.md`, `COMPLETION.md`.
 
-Ключи frontmatter команд записываются в `kebab-case` (например, `argument-hint`, `disable-model-invocation`, `allowed-tools`). Ключи навыков записываются в `kebab-case`, за исключением `userInvocable` — написания в camelCase, которое использует исходный корпус; установка Claude Code переименовывает его в `user-invocable`. Ключи правил и делегированных исполнителей записываются в camelCase (например, `pathFilter`, `alwaysApply`, `maxTurns`, `disallowedTools`). В таблице обязательных ключей на [странице схемы frontmatter](/docs/reference/frontmatter-schema) перечислены ключи для каждого класса.
+## Числовые префиксы
 
-## 3. Имена веток
+Используйте числовой префикс только там, где порядок несёт смысл, как в трёх
+последних строках таблицы. Файл, который стоит в корне один, префикса не получает,
+потому что число подразумевало бы несуществующую последовательность. См.
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
 
-Ветки следуют шаблону `<type>/<short-description>`, где тип берётся из закрытого набора `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. Описание — в kebab-case и короче пятидесяти символов.
+## Ключи frontmatter
 
-## 4. Числовые префиксы
+| Вид | Регистр | Пример |
+|---|---|---|
+| Команды | kebab-case | `argument-hint`, `allowed-tools` |
+| Навыки | kebab-case, кроме `userInvocable` | `disable-model-invocation` |
+| Правила, помощники | camelCase | `pathFilter`, `maxTurns` |
 
-Числовые префиксы (`NN-`) в путях файловой системы передают порядок и применяются только там, где порядок является неотъемлемым — папки фаз, папки подфаз, скрипты миграции и любой другой класс артефактов, чья последовательность является частью контракта. Синглтоны корневого уровня, не имеющие последовательности соседей, не несут числового префикса; добавление его ошибочно сигнализирует о порядковой связи, которой не существует. Полная дисциплина изложена в [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
+Все ключи перечислены на странице [схемы frontmatter](/docs/reference/frontmatter-schema).
 
-## 5. Валидаторы
+## Ветки
 
-naming-grep в `src/apothem/conformity/naming_grep.py` — это поверхность механического принуждения. CI запускает его вместе с остальными валидаторами через `python -m apothem.conformity.gate --all . --strict`. Локально ту же проверку выполняет `make validate`.
+Называйте ветку `<type>/<short-description>`: [тип коммита](/docs/reference/commit-conventions),
+затем описание в kebab-case короче пятидесяти символов.
+
+## Проверка имён
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+Проверка читает `src/apothem/` и пропускает `_vendor/`. `make validate` и CI
+запускают её вместе с остальными валидаторами.

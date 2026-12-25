@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Converted agents keep their tool and turn limits, or drop the claim.
 
 A source agent whose tool grant excludes Write and Edit is described as

@@ -1,33 +1,47 @@
 ---
 title: "命名约定"
-description: "规定 kebab-case 文件名、frontmatter 键格式、带类型前缀的分支命名，以及有序工件序列的数字前缀语义。"
+description: "Apothem 仓库中文件、frontmatter 键、分支和数字前缀的命名规则，以及例外情况和执行这些规则的检查。"
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **整个生态系统中文件名、标识符和分支名形态的规范参考。** [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions 中的摘要是内联声明；本页是下游贡献者引用的独立参考。
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. 文件系统名称
+## 文件和文件夹
 
-文件和文件夹默认使用 **kebab-case**。标识符不含空格、不含下划线，也不使用驼峰命名。
+| 对象 | 形式 | 示例 |
+|---|---|---|
+| 文件和文件夹 | kebab-case：小写字母、数字、连字符 | `plan-execute.md` |
+| Python 模块和包文件夹 | snake_case；允许 `_private` 和 `__init__` 形式 | `naming_grep.py` |
+| 决策记录 | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| 阶段和子阶段文件夹 | `NN-topic`、`NNL-topic` | `03-tests`、`03A-tests` |
+| 迁移脚本 | `NNNN_name` | `0002_add_users` |
 
-规范的大写例外保留给每位贡献者初次接触即能识别的发布表面单例文件：`CLAUDE.md`、`README.md`、`LICENSE`、`CHANGELOG.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md`，以及计划套件单例文件（`MASTER-PLAN.md`、`PROGRESS.md`、`PHASE.md`、`SKILL.md`、`VERSION`）。其他所有文件都使用 kebab-case。
+只有以下名称保留大写：
 
-## 2. Frontmatter 键
+- **仓库**：`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`QWEN.md`、`README.md`、`LICENSE`、`NOTICE`、`CHANGELOG.md`、`SECURITY.md`、`SUPPORT.md`、`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md`、`MEMORY.md`、`SKILL.md`、`STANDARD-CONVENTION-PIN.md`、`VERSION`、`Makefile`。
+- **计划套件**：`MASTER-PLAN.md`、`PREAMBLE.md`、`PROGRESS.md`、`PHASE.md`、`REPORT.md`、`PLAN-NOTES.md`、`COMPLETION.md`。
 
-命令的 frontmatter 键使用 `kebab-case`（例如 `argument-hint`、`disable-model-invocation`、`allowed-tools`）。技能键使用 `kebab-case`，但 `userInvocable` 除外；它是源语料库所用的 camelCase 拼写，Claude Code 安装时会将其重命名为 `user-invocable`。规则与委派工作者的键使用 camelCase（例如 `pathFilter`、`alwaysApply`、`maxTurns`、`disallowedTools`）。[frontmatter 模式](/docs/reference/frontmatter-schema)的必填键表列出了每一类的键。
+## 数字前缀
 
-## 3. 分支名称
+只有当顺序本身有含义时才使用数字前缀，如表中最后三行。单独位于根目录的文件不加前缀，因为数字会暗示一个并不存在的序列。见 [`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1。
 
-分支遵循 `<type>/<short-description>`，其中类型取自封闭集合 `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`。描述为 kebab-case，且少于五十个字符。
+## Frontmatter 键
 
-## 4. 数字前缀
+| 类别 | 大小写形式 | 示例 |
+|---|---|---|
+| 命令 | kebab-case | `argument-hint`、`allowed-tools` |
+| 技能 | kebab-case，`userInvocable` 除外 | `disable-model-invocation` |
+| 规则、子代理 | camelCase | `pathFilter`、`maxTurns` |
 
-文件系统路径上的数字前缀（`NN-`）表示排序，仅在排序是固有属性的地方适用——阶段文件夹、子阶段文件夹、迁移脚本，以及任何其他序列属于契约一部分的工件类。没有兄弟序列的根级单例文件不带数字前缀；添加前缀会错误地暗示一种并不存在的排序关系。完整的规范见 [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1。
+[Frontmatter 模式（schema）](/docs/reference/frontmatter-schema)列出了所有键。
 
-## 5. 校验器
+## 分支
 
-位于 `src/apothem/conformity/naming_grep.py` 的 naming-grep 是机械化的强制执行表面。CI 通过 `python -m apothem.conformity.gate --all . --strict` 将它与其他校验器一起运行。在本地，`make validate` 运行相同的检查。
+分支命名为 `<type>/<short-description>`：先是[提交类型](/docs/reference/commit-conventions)，然后是少于五十个字符的 kebab-case 描述。
+
+## 检查你的命名
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+该检查读取 `src/apothem/`，跳过 `_vendor/`。`make validate` 和 CI 会将它与其他校验器一起运行。

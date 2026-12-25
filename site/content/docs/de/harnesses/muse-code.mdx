@@ -1,0 +1,97 @@
+---
+title: "Muse Code"
+description: "Was Apothem für Muse Code einrichtet: eine Anweisungsdatei für das Projekt und gemeinsame Skills, welche Ihrer Dateien sie verdeckt und was schiefgehen kann."
+machineTranslated: true
+sourceHash: "c82bfd6514823ca3"
+---
+
+Metas Muse Code (der Befehl `muse`) erhält eine Anweisungsdatei für das Projekt und Apothems
+Skills. Der Adapter ist allgemein verfügbar (GA).
+
+## Installation
+
+```bash
+apothem install --harness muse-code --project /path/to/project
+```
+
+Vertrauen Sie dann dem Workspace in Muse Code. Muse Code lädt Projektanweisungen nur in einem
+vertrauenswürdigen Workspace.
+
+## Was geschrieben wird
+
+| Pfad | Was es ist |
+| --- | --- |
+| `<project>/.agents/AGENTS.md` | Ein Apothem-Block. Ihr Text darum herum bleibt |
+| `~/.agents/skills/` | Apothems Skills und Befehle, [in Ihrem Home-Verzeichnis](/docs/harnesses#skills-in-your-user-home), mit den Regeln und Vorlagen, auf die sie verweisen. Muse Code lädt sie in jedem Projekt |
+
+Folgendes bleibt unangetastet:
+
+- **Die `AGENTS.md` und `CLAUDE.md` des Projekts.** Andere Werkzeuge nutzen sie mit, und die
+  [Kimi-Code](/docs/harnesses/kimi-code)-Installation schreibt ihren eigenen Block in
+  `AGENTS.md`.
+- **Ihre `settings.json`,** MCP-Server eingeschlossen.
+- **Helfer** (`.agents/agents/`, `~/.config/muse/agents/`). Die Dokumentation von Muse Code
+  nennt keine Werkzeugnamen für die `tools`-Liste eines Helfers, Apothems Helfer könnten ihre
+  Werkzeugbeschränkungen also nicht behalten.
+- **Hooks** (`.muse/hooks.json` oder `hooks` in den Einstellungen). Muse Code dokumentiert,
+  wohin sie gehören, aber nicht ihr Format.
+
+**Browser und Desktop:** Muse Code hat kein eigenes Browser- oder Desktop-Werkzeug; beides stammt aus einem MCP-Server, den Sie hinzufügen.
+
+## Welche Anweisungsdatei Muse Code liest
+
+Muse Code sucht in jedem Ordner von Ihrem Workspace aufwärts bis zum nächsten `.git`-Ordner.
+In jedem liest es nur die erste dieser Dateien, die existiert, auch wenn sie leer ist
+([Muse-Code-Konfiguration](https://dev.meta.ai/docs/muse-code/configuration)):
+
+```text
+AGENTS.md
+CLAUDE.md
+.agents/AGENTS.md
+.claude/CLAUDE.md
+```
+
+Installation und Aktualisierung geben in jedem dieser Fälle eine Warnung aus:
+
+- **Das Projekt hat eine `AGENTS.md` oder `CLAUDE.md`** (`muse init` erzeugt `AGENTS.md`).
+  Muse Code liest diese Datei und nicht den Apothem-Block. Um das zu ändern, verschieben Sie
+  ihren Text nach `.agents/AGENTS.md`, außerhalb des Blocks, und löschen Sie die Datei. Andere
+  Werkzeuge, die sie lesen, sehen den Text dann nicht mehr.
+- **Diese `AGENTS.md` enthält den Block, den die Kimi-Code-Installation geschrieben hat.**
+  Muse Code liest dann stattdessen diesen Block. Die Regeln sind dieselben. Er nennt den
+  Skill-Ordner von Kimi Code, Muse Code findet die Skills aber trotzdem in
+  `~/.agents/skills/`.
+- **Das Projekt hat nur eine `.claude/CLAUDE.md` mit Ihrem Text.** Die neue
+  `.agents/AGENTS.md` verdeckt sie. Kopieren Sie, was Sie brauchen, dorthin, außerhalb des
+  Blocks.
+
+Zwei weitere Punkte:
+
+- **Antigravity liest `.agents/AGENTS.md` ebenfalls,** bekommt also in diesem Projekt den
+  Block mit. Die Installation sagt das.
+- **Eine Apothem-Installation für Claude Code erreicht Muse Code.** Muse Code liest
+  Benutzerregeln aus `~/.claude/CLAUDE.md` oder, falls Sie sie dort ablegen, aus seinem
+  eigenen Konfigurationsordner. Deshalb lädt es auch den Block in dieser Datei
+  ([wer die Datei liest](/docs/reference/harness-registry#shared-roots)).
+
+## Namen, die Muse Code bereits verwendet
+
+Muse Code hat einen eigenen Skill `/plan` und einen Befehl `/goal`. Die Installation lässt
+`goal`, `plan` und `research` weg, weil Werkzeuge, die den Skill-Ordner mitnutzen, sie
+verwenden
+([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
+
+Die Dokumentation von Muse Code benennt einen Skill nach seinem Ordner und führt keine
+Header-Schlüssel für `SKILL.md` auf. Apothem hat nicht bestätigt, wie Muse Code die Schlüssel
+behandelt, die seine Skills mitbringen.
+
+## Probleme und Lösungen
+
+| Was Sie sehen | Was zu tun ist |
+| --- | --- |
+| Muse Code folgt den Apothem-Regeln nicht | Suchen Sie im Projekt nach einer `AGENTS.md` oder `CLAUDE.md`. [Muse Code liest diese zuerst](#welche-anweisungsdatei-muse-code-liest) |
+| Muse Code liest keine Projektanweisungen | Vertrauen Sie dem Workspace in Muse Code |
+
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

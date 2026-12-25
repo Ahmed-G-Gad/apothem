@@ -1,91 +1,102 @@
 ---
 title: "/research-review"
-description: "/research-review — Crítica adversarial de nivel de revisión por pares del artículo: una tarjeta de puntuación del revisor de siete ejes (novedad, rigor, reproducibilidad, claridad, ética, revisión estadística, conformidad con las directrices de presentación de informes) más una lista de revisiones obligatorias clasificada por gravedad."
+description: "Revisa un artículo como un árbitro estricto, responde a revisores o planifica el siguiente paso tras un rechazo."
 machineTranslated: true
-sourceHash: "5a63627fdcc95252"
+sourceHash: "1266dfa1c7388d0e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Investigador principal (revisión por pares)
-- **Posición en la canalización:** mitad de la cadena
+Etapa 11. Intenta refutar tu artículo antes de que lo haga un árbitro real. También revisa un artículo
+de fuera de una suite, responde a los revisores de una revista y ayuda después de un rechazo. Nunca
+edita el artículo. Para responder a un financiador, usa
+[`/research-proposal --resubmission`](/docs/pipeline/research-proposal#resubmit).
 
-Somete el artículo a una crítica adversarial de nivel de revisión por pares frente a los estándares del lugar de publicación: novedad, rigor, reproducibilidad, claridad, ética, revisión estadística y conformidad con las directrices de presentación de informes. Emite una tarjeta de puntuación del revisor de **siete ejes** más una lista de revisiones obligatorias clasificada por gravedad, con una justificación de motor concreto por hallazgo. Refutación por defecto, y cada punto se apoya en las propias palabras y la evidencia del borrador, nunca en el prestigio del lugar de publicación, la institución o los autores.
+## Uso
 
-## Invocación canónica
-
-```bash
-/research-review
+```text
+/research-review [--suite-name NAME] [--override] [--venue STANDARD] [--blind]
+                 [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]
+                 [--rebuttal COMMENTS] [--recover DECISION]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `--venue STANDARD` | El lugar de publicación según el cual juzgar: un nombre, un archivo con sus pautas o un perfil genérico como `empirical-conference` o `field-journal`. Predeterminado: el destino del propio artículo, o pregunta. |
+| `--blind` | Revisa sin leer antes las revisiones anteriores y después compara. |
+| `--paper PATH` | [Revisa cualquier artículo](#revisa-un-artículo-de-fuera-de-una-suite). No con `--suite-name` ni `--override`. |
+| `--rebuttal COMMENTS` | [Responde a los revisores](#responde-a-los-revisores). |
+| `--recover DECISION` | [Planifica tras un rechazo](#después-de-un-rechazo). |
 
-```bash
-/research-review [--suite-name NAME] [--venue STANDARD] [--paper PATH [--scale SPEC] [--roles LIST] [--out PATH]]
-```
+Consulta las [reglas que comparten las etapas de investigación](/docs/pipeline#rules-the-research-stages-share) para `--suite-name` y `--override`.
+La revisión de una suite necesita el artículo, el análisis y la síntesis.
 
-## Entradas
+## Qué esperar
 
-El entregable del artículo en la ubicación natural del host que registró la etapa del artículo. Con `--paper`, el artículo es un archivo PDF o de texto que tú suministras (o texto pegado), no un entregable de una suite de investigación, y no se necesita ninguna suite.
+- Obtiene el formulario de revisión actual del lugar de publicación. Cuando no puede, usa el perfil genérico
+  más cercano y lo dice.
+- Puntúa siete áreas: novedad, rigor, reproducibilidad, claridad, ética, estadística y
+  el estándar de presentación de informes. Un área que no puede juzgar no recibe puntuación y se enumera.
+- Comprueba las cifras del artículo contra el análisis y busca cada cita.
+- Cada hallazgo es HIGH, MEDIUM o LOW, cita un lugar del artículo y se comprueba una segunda
+  vez.
+- El veredicto es `accept`, `minor-revision`, `major-revision` o `reject`. Un hallazgo HIGH
+  abierto descarta `accept`. Para tu propio trabajo agrega: enviar ahora, revisar primero o
+  elegir otro lugar.
+- Una imagen experimental con una edición no declarada, o un resultado que difiere del
+  registrado sin un motivo, es un hallazgo HIGH.
+- Para tu propio artículo en un lugar doble ciego, también busca nombres en las propiedades
+  de los archivos, los archivos enlazados, el historial del repositorio y las figuras.
+- La reputación del lugar de publicación, la institución o los autores nunca cuenta.
+- El informe es un borrador. Tú eres el revisor que firma.
 
-## Salidas
+## Revisa un artículo de fuera de una suite
 
-`_outputs/review-report.md` — la tarjeta de puntuación del revisor de **siete ejes** (novedad · rigor · reproducibilidad · claridad · ética · revisión estadística · conformidad con las directrices de presentación de informes), la lista de revisiones obligatorias clasificada por gravedad (HIGH / MEDIUM / LOW) con una justificación de motor concreto por hallazgo, el paquete de reproducibilidad y el veredicto de reejecución, la auditoría de integridad de citas, y el veredicto general `accept · minor-revision · major-revision · reject`.
+`--paper` acepta un PDF, un archivo de texto o `-` para texto pegado.
 
-Con `--paper`, el informe se escribe en `.apothem/plans/<date>--review-<slug>.md` en la raíz del proyecto (o en la ruta de `--out`): una tarjeta de puntuación de siete ejes con una línea por rol de revisor, filas de comprobación de ecuaciones, ablaciones y líneas base, revisiones obligatorias ordenadas por gravedad, hasta cinco preguntas para los autores y una decisión trasladada a la escala de recomendación que indiques. Se etiqueta como una lectura asistida por modelo, no como revisión por pares.
+| Argumento | Qué hace |
+| --- | --- |
+| `--scale SPEC` | La escala de la recomendación: un rango (`1-10`), una lista de etiquetas o un archivo. Se pregunta si falta. |
+| `--roles LIST` | Funciones de los revisores. Predeterminado: `methods,domain,skeptical`. También `ethics-and-reporting`, `statistics`, `reader`, `baseline-scout` y `novelty`. |
+| `--out PATH` | Dónde escribir el informe. |
 
-## Aguas abajo
+- **Pregunta si el artículo es confidencial.** Si lo es, confirmas que el lugar de publicación permite
+  la lectura asistida por modelos; cuando el lugar lo prohíbe, la revisión se detiene. Las
+  frases y resultados propios del artículo nunca entran en una búsqueda, en ningún caso.
+- **La novedad se juzga con menos seguridad** que en una suite, a partir de tres rondas registradas de
+  búsquedas. No encontrar nada no prueba la novedad.
+- **Nada se vuelve a ejecutar.** Comprueba que el artículo sea coherente consigo mismo.
+- **Nunca intenta averiguar quién escribió** un envío confidencial. Si se topa con
+  un nombre, te lo dice y no lo puntúa.
+- **El informe** dice qué versión del artículo leyó y se etiqueta como lectura asistida por
+  modelos, no como revisión por pares.
+- `Blocked: no paper supplied` significa que el archivo falta o no se puede leer.
 
-/research-publish (consumidor aguas abajo). Un veredicto `major-revision` o `reject` significa que las revisiones obligatorias deben atenderse antes de que se ejecute `/research-publish`.
+El resumen tiene como máximo `research.review_summary_words` (150) palabras, con como máximo
+`research.author_question_cap` (5) preguntas para los autores.
 
-## Fases del flujo de trabajo
+## Responde a los revisores
 
-El comando sigue el flujo de trabajo estándar de la canalización `/research`:
+`--rebuttal` recibe la carta de decisión y los comentarios, como archivo o texto pegado. Lee las
+reglas de respuesta del lugar de publicación y después cita cada comentario con lo que hiciste (cambiado,
+aclarado o rechazado) y dónde. Comprueba el artículo revisado contra la carta y marca
+cada comentario como `answered`, `partly-answered` o `not-answered`. Una petición de nueva evidencia
+vuelve al diseño o al experimento; nunca afirma un cambio que no hiciste.
 
-1. **Cargar el contexto** — Leer el entregable del artículo.
-2. **Verificar la puerta de secuencia** — Confirmar que el artículo, `_outputs/analysis.md` y `_inputs/synthesis.md` existen y no están vacíos; en caso contrario, detenerse con `Blocked: run /research-paper first`.
-3. **Revisar de forma adversarial** — Puntuar los siete ejes (novedad · rigor · reproducibilidad · claridad · ética · revisión estadística · conformidad con las directrices de informe); tipificar cada afirmación como descriptiva, asociativa o causal y comprobar los errores de valoración recurrentes; comprobar que las figuras codifican con honestidad y se leen sin color; ejecutar la reejecución de reproducibilidad y la auditoría de integridad de citas; refutación por defecto; localizar defectos concretos con evidencia.
-4. **Clasificar las revisiones** — Ordenar las revisiones obligatorias HIGH / MEDIUM / LOW con una justificación de impulsor concreto. Un eje que la revisión no puede juzgar no recibe veredicto; permanece en la lista de no juzgados con su motivo, y el veredicto general lo deja entre paréntesis.
-5. **Actualizar el manifiesto de traspaso** — Registrar el informe de revisión y el veredicto de la tarjeta de puntuación.
-6. **Emitir la revisión** — `_outputs/review-report.md`.
+## Después de un rechazo
 
-## Revisar el artículo de otra persona
+`--recover` recibe la decisión. Determina si el motivo fue editorial, el paquete
+o la ciencia, y recomienda una vía: revisar para el mismo lugar, ir a otro, hacer primero más
+trabajo o apelar. Una apelación es solo para un error de hecho en la decisión. Cuando los
+revisores del siguiente lugar plantearían la misma objeción, aconseja corregir eso primero. También
+valora cualquier oferta de transferir el artículo y redacta una nota para tus coautores.
 
-`--paper` revisa un manuscrito que no forma parte de una suite de investigación, por ejemplo un envío que te pidieron arbitrar o un borrador de un colega.
+## Qué escribe
 
-- **Perfil del lugar de publicación.** `--venue` toma el id de un perfil genérico (por ejemplo `empirical-conference` o `field-journal`). Un lugar de publicación con nombre usa el perfil genérico más cercano y el informe lo indica. Apothem solo incluye perfiles genéricos y nunca afirma los criterios propios de ningún lugar de publicación; las directrices que suministras rigen cuando las pegas, y la cabecera del informe registra su fuente, su fecha y el año o ciclo y la sección que cubren.
-- **Versión del manuscrito.** El informe registra qué versión se leyó (preprint, manuscrito aceptado, versión de registro o desconocida), cualquier marcador de versión que lleve el archivo, de dónde procede y la fecha en que se leyó, de modo que la revisión queda fijada a una revisión concreta.
-- **Roles de revisor.** Los roles predeterminados son métodos, dominio y escéptico. `--roles` cambia la lista. Cuando los roles discrepan, el informe muestra la discrepancia en lugar de promediarla.
-- **Confidencialidad.** Se te pregunta una vez si el artículo es un envío confidencial, un artículo publicado o tu propio borrador. Cuando la respuesta se desconoce, se aplica el tratamiento más estricto: las búsquedas usan títulos, identificadores o términos temáticos genéricos y nunca frases del manuscrito.
-- **Novedad.** Sin una suite no hay mapa del trabajo previo, por lo que la revisión usa los trabajos vecinos que nombra el artículo más un registro de búsqueda acotado. Una búsqueda vacía nunca se toma como evidencia de novedad, y la confianza en la novedad sigue siendo baja salvo que el registro cubra un índice académico.
-- **Anonimato.** Para tu propia comprobación de preparación en un lugar de publicación de doble ciego, la revisión inspecciona las superficies más allá de la prosa (propiedades del documento, archivos incluidos y enlazados, historial del repositorio, archivos suplementarios, figuras renderizadas); una que no puede abrir va a la lista de no juzgados, nunca a la lista limpia. Para un envío confidencial que se te asigna, la revisión no busca la identidad en esas superficies: una identidad encontrada sin buscarla se te notifica como fuga y no entra en ninguna puntuación.
+| Modo | Archivo |
+| --- | --- |
+| Suite | `_outputs/review-report.md`, y `_inputs/review-claims.md` para un artículo largo |
+| `--paper` | `.apothem/plans/<YYYY-MM-DD>-review-<slug>/review.md`, o `--out` |
+| `--rebuttal` | `_outputs/rebuttal-<round>.md` |
+| `--recover` | `_outputs/recovery-memo.md` |
 
-## Umbral de rigor
-
-Ningún veredicto de eje, hallazgo ni confianza se apoya en una métrica a nivel de revista, un recuento de citas, un índice a nivel de autor ni la reputación del lugar de publicación, la institución o los autores; una revisión que cita una cifra de ese tipo la cita de forma descriptiva, con lo que mide, su fuente y la fecha. Los hallazgos de gravedad HIGH incluyen una imagen experimental con un empalme, una composición o un paso de procesamiento no declarados, y un resultado registrado que difiere del informado sin motivo declarado. La revisión estadística comprueba que n cuenta la unidad independiente y no medidas repetidas, particiones o semillas de una misma unidad.
-
-La revisión puntúa las afirmaciones empíricas frente al listón de la puerta de avance —replicación adecuada, significancia no paramétrica con un tamaño del efecto y rangos de diferencia crítica, y paridad de presupuesto entre los métodos comparados— y trata el veredicto como una puerta de avance explícita: un artículo avanza solo cuando supera el listón del lugar de publicación de forma convincente y significativa, con la superación registrada. Bajo un lugar de publicación de doble ciego, el revisor también señala cualquier fuga de identidad como un defecto de anonimización.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Blocked: run /research-paper first | No hay artículo | Ejecuta `/research-paper` para producir el manuscrito |
-| Blocked: no paper supplied | Falta el archivo de `--paper` o es ilegible | Pasa un archivo PDF o de texto legible, o pega el texto |
-| Puntuación caritativa | El revisor asumió el mejor caso | Refutación por defecto; puntúa según la evidencia presente |
-| Punto apoyado en el prestigio | Se usó como evidencia un lugar de publicación, una institución, un autor, una métrica a nivel de revista o un recuento de citas | Elimínalo; reformula el punto a partir de las propias palabras y la evidencia del borrador |
-| Hallazgo sin justificación | Revisión afirmada, no justificada | Adjunta una justificación de motor concreto a cada hallazgo |
-
-## Ejemplos
-
-```bash
-# Revisa el artículo por pares y emite una tarjeta de puntuación del revisor
-/research-review --suite-name <name>
-
-# Revisa un PDF suministrado frente a un perfil genérico de lugar de publicación en una escala de 1 a 10
-/research-review --paper ./submission.pdf --venue empirical-conference --scale 1-10
-```
-
-## Referencias cruzadas
-
-- [Resumen de la canalización](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+Siguiente: [`/research-publish`](/docs/pipeline/research-publish), una vez resueltos los
+hallazgos HIGH.

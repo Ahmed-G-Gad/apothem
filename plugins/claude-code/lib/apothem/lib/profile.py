@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Canonical shared-profile model, normalization, and diagnostics.
 
 This module is the one place a raw profile mapping becomes the normalized
@@ -20,25 +18,30 @@ stabilized mappings — so ``to_dict()`` round-trips byte-stably.
 
 from __future__ import annotations
 
+import copy
 import dataclasses
+import functools
+import itertools
+import json
 import os
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, cast
 
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import ValidationError
 
 from apothem.lib.claude_agent_mcp import normalize_grants
-from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS
+from apothem.lib.harness_registry import SUPPORTED_HARNESS_IDS, current_harness_id
 from apothem.schemas import profile_schema_path
 
 DEFAULT_PROFILE_PATH = Path("~/.config/apothem/profile.yaml")
-DEFAULT_ROLE = "senior software engineer"
-DEFAULT_LANGUAGE = "python"
+#: Neither a role nor a language is assumed: unset, no surface names one.
+DEFAULT_ROLE: Final[str | None] = None
+DEFAULT_LANGUAGE: Final[str | None] = None
 DEFAULT_STYLE = "concise"
 DEFAULT_SERIOUSNESS = "PERSONAL_USE"
 DEFAULT_WORKSPACE_DIRECTORY_NAME = ".apothem"
@@ -114,15 +117,21 @@ class IdentityProfile:
     """Operator identity fields carried by the shared profile."""
 
     name: str
-    role: str = DEFAULT_ROLE
+    role: str | None = DEFAULT_ROLE
     email: str | None = None
     website: str | None = None
     github: str | None = None
 
     def to_dict(self) -> dict[str, str]:
         """Serialize to a dict, omitting any unset optional field
-        (``email`` / ``website`` / ``github``)."""
-        payload = {"name": self.name, "role": self.role}
+        (``role`` / ``email`` / ``website`` / ``github``).
+
+        Returns:
+            ``name``, plus each optional field that is set.
+        """
+        payload = {"name": self.name}
+        if self.role:
+            payload["role"] = self.role
         if self.email:
             payload["email"] = self.email
         if self.website:
@@ -136,15 +145,20 @@ class IdentityProfile:
 class PreferenceProfile:
     """Workflow and interaction defaults shared across harnesses."""
 
-    language: str = DEFAULT_LANGUAGE
+    language: str | None = DEFAULT_LANGUAGE
     style: str = DEFAULT_STYLE
     formatter: str | None = None
     test_framework: str | None = None
 
     def to_dict(self) -> dict[str, str]:
         """Serialize to a dict, omitting any unset optional field
-        (``formatter`` / ``test_framework``)."""
-        payload = {"language": self.language, "style": self.style}
+        (``language`` / ``formatter`` / ``test_framework``).
+
+        Returns:
+            ``style``, plus each optional field that is set.
+        """
+        payload = {"language": self.language} if self.language else {}
+        payload["style"] = self.style
         if self.formatter:
             payload["formatter"] = self.formatter
         if self.test_framework:
@@ -183,13 +197,214 @@ class EnforcementFlags:
 
 
 @dataclass(frozen=True)
+class InstallPolicy:
+    """How ``apothem install`` treats a harness whose tool was not found.
+
+    ``include_absent`` installs every selected harness whether or not its tool
+    was found; ``assume_present`` lists harness ids counted as found in every
+    case (a tool installed where the probes do not look). Both are lifecycle
+    selectors like ``exclude_harnesses``, never projected into a harness.
+    """
+
+    include_absent: bool = False
+    assume_present: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize both keys, ``assume_present`` as a list."""
+        return {
+            "include_absent": self.include_absent,
+            "assume_present": list(self.assume_present),
+        }
+
+
+#: Routing strategies: classify the task, read the execution signal, or both.
+ROUTING_STRATEGIES: Final[tuple[str, ...]] = ("task-class", "execution", "composite")
+#: Escalation orders: raise effort before a tier, or a tier before effort.
+ROUTING_ESCALATIONS: Final[tuple[str, ...]] = ("effort-first", "tier-first")
+#: The generic model tiers, cheapest first. No vendor model name lives here.
+ROUTING_TIERS: Final[tuple[str, ...]] = ("fast", "balanced", "deep")
+#: Default relative cost per tier, used only to compare a run against a
+#: single-tier baseline (``apothem routing evaluate``).
+DEFAULT_RELATIVE_COST: Final[Mapping[str, float]] = {
+    "fast": 1,
+    "balanced": 5,
+    "deep": 25,
+}
+DEFAULT_ROUTING_STRATEGY: Final[str] = "composite"
+DEFAULT_ROUTING_ESCALATION: Final[str] = "effort-first"
+DEFAULT_SAVE_STATE_AT_PERCENT: Final[int] = 50
+DEFAULT_COMPACT_AT_PERCENT: Final[int] = 75
+DEFAULT_PAUSE_AT_USAGE_PERCENT: Final[int] = 90
+#: Where run traces go: ``none`` keeps them in local JSON Lines only; ``otlp``
+#: also exports them over OpenTelemetry.
+TRACE_EXPORTERS: Final[tuple[str, ...]] = ("none", "otlp")
+DEFAULT_TRACE_EXPORTER: Final[str] = "none"
+#: Default and floor of each whole-number orchestration limit the rules cite by
+#: name (``orchestration.retry_cap``); the schema states the same pairs.
+ORCHESTRATION_COUNTS: Final[Mapping[str, tuple[int, int]]] = {
+    "parallel_threshold": (3, 2),
+    "retry_cap": (1, 0),
+    "team_failure_threshold": (2, 1),
+    "failure_escalation": (3, 1),
+    "fix_attempts": (2, 1),
+}
+#: Failures of one tool in a row that bring up the escalation advice.
+DEFAULT_FAILURE_STREAK: Final[int] = 3
+
+#: Top-level profile blocks of work settings: the limits and counts that
+#: rules, commands, skills and agents cite by name, such as
+#: ``review.round_cap``. Their keys, defaults and checks live in the schema
+#: only; :func:`setting_defaults` reads them from there.
+SETTING_BLOCKS: Final[tuple[str, ...]] = (
+    "agents",
+    "audit",
+    "context",
+    "decision",
+    "diagram",
+    "document",
+    "eval",
+    "files",
+    "i18n",
+    "issue",
+    "memory",
+    "optimize",
+    "plan",
+    "release",
+    "research",
+    "review",
+    "ui",
+    "visuals",
+)
+
+
+@dataclass(frozen=True)
+class RoutingConfig:
+    """How work is matched to a model tier and an effort level.
+
+    ``tiers`` maps each generic tier to the harness's own model id, or ``None``
+    to leave the harness's choice alone. ``relative_cost`` is the cost of one
+    token on each tier relative to the others; it is read only when a run is
+    compared against a single-tier baseline. ``failure_streak`` is how many
+    failures of one tool in a row bring up the escalation advice; ``None``
+    turns the advice off.
+    """
+
+    strategy: str = DEFAULT_ROUTING_STRATEGY
+    escalation: str = DEFAULT_ROUTING_ESCALATION
+    tiers: Mapping[str, str | None] = dataclasses.field(
+        default_factory=lambda: dict.fromkeys(ROUTING_TIERS)
+    )
+    relative_cost: Mapping[str, float] = dataclasses.field(
+        default_factory=lambda: dict(DEFAULT_RELATIVE_COST)
+    )
+    failure_streak: int | None = DEFAULT_FAILURE_STREAK
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize with every tier present, in cheapest-first order."""
+        return {
+            "strategy": self.strategy,
+            "escalation": self.escalation,
+            "tiers": {tier: self.tiers.get(tier) for tier in ROUTING_TIERS},
+            "relative_cost": {
+                tier: self.relative_cost.get(tier, DEFAULT_RELATIVE_COST[tier])
+                for tier in ROUTING_TIERS
+            },
+            "failure_streak": self.failure_streak,
+        }
+
+
+@dataclass(frozen=True)
+class LimitsConfig:
+    """Context and usage points, in percent; ``None`` turns that point off.
+
+    ``save_state_at_percent`` and ``compact_at_percent`` are shares of the
+    context window. ``pause_at_usage_percent`` is a share of the harness's
+    usage allowance (the five-hour, weekly and spend windows where the harness
+    reports them). The three window points after it take a percent of their
+    own, ``None`` for ``pause_at_usage_percent``, or ``False`` never to pause on
+    that window.
+    """
+
+    save_state_at_percent: int | None = DEFAULT_SAVE_STATE_AT_PERCENT
+    compact_at_percent: int | None = DEFAULT_COMPACT_AT_PERCENT
+    pause_at_usage_percent: int | None = DEFAULT_PAUSE_AT_USAGE_PERCENT
+    pause_at_five_hour_percent: int | None = None
+    pause_at_seven_day_percent: int | None = None
+    pause_at_spend_percent: int | None = None
+
+    def to_dict(self) -> dict[str, int | None]:
+        """Serialize every point (``None`` kept, never omitted)."""
+        return {
+            "save_state_at_percent": self.save_state_at_percent,
+            "compact_at_percent": self.compact_at_percent,
+            "pause_at_usage_percent": self.pause_at_usage_percent,
+            "pause_at_five_hour_percent": self.pause_at_five_hour_percent,
+            "pause_at_seven_day_percent": self.pause_at_seven_day_percent,
+            "pause_at_spend_percent": self.pause_at_spend_percent,
+        }
+
+
+@dataclass(frozen=True)
+class OrchestrationConfig:
+    """How the agent runs work: delegation, model routing and limits.
+
+    Unlike :class:`EnforcementFlags`, two behaviors here are on by default:
+    ``orchestrator`` (keep the main thread lean by handing searches, reviews
+    and parallel work to subagents) and ``blender`` (pick a model tier and
+    effort per task). Every value is a profile setting the operator can change
+    with ``apothem profile set orchestration.<key> <value>``.
+    """
+
+    orchestrator: bool = True
+    blender: bool = True
+    max_parallel_agents: int | None = None
+    max_agent_depth: int | None = None
+    interactive_planning: bool = True
+    auto_skill_building: bool = False
+    refine_prompts: bool = True
+    routing: RoutingConfig = dataclasses.field(default_factory=RoutingConfig)
+    limits: LimitsConfig = dataclasses.field(default_factory=LimitsConfig)
+    notify_setup: bool = True
+    parallel_threshold: int = ORCHESTRATION_COUNTS["parallel_threshold"][0]
+    retry_cap: int = ORCHESTRATION_COUNTS["retry_cap"][0]
+    team_failure_threshold: int = ORCHESTRATION_COUNTS["team_failure_threshold"][0]
+    failure_escalation: int = ORCHESTRATION_COUNTS["failure_escalation"][0]
+    fix_attempts: int = ORCHESTRATION_COUNTS["fix_attempts"][0]
+    trace_exporter: str = DEFAULT_TRACE_EXPORTER
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize every key, with ``None`` values kept."""
+        return {
+            "orchestrator": self.orchestrator,
+            "blender": self.blender,
+            "max_parallel_agents": self.max_parallel_agents,
+            "max_agent_depth": self.max_agent_depth,
+            "interactive_planning": self.interactive_planning,
+            "auto_skill_building": self.auto_skill_building,
+            "refine_prompts": self.refine_prompts,
+            "routing": self.routing.to_dict(),
+            "limits": self.limits.to_dict(),
+            "notify_setup": self.notify_setup,
+            "parallel_threshold": self.parallel_threshold,
+            "retry_cap": self.retry_cap,
+            "team_failure_threshold": self.team_failure_threshold,
+            "failure_escalation": self.failure_escalation,
+            "fix_attempts": self.fix_attempts,
+            "trace_exporter": self.trace_exporter,
+        }
+
+
+@dataclass(frozen=True)
 class WorkspaceConfig:
-    """Where Apothem keeps its shared, gitignored working directory.
+    """Where an install keeps its shared data stores.
 
     ``directory_name`` names the single working directory (default
-    ``.apothem``); ``scope`` roots it project-local (``<project-root>/…``,
-    the default) or in the user home (``~/…``). A profile that omits
-    ``workspace`` resolves to a project-local ``.apothem``. ``data_home.py``
+    ``.apothem``); ``scope`` roots it project-local (under the install root:
+    the project root for a project install, the harness configuration folder
+    for a user-scope install; the default) or in the user home (``~/…``).
+    Plans stay in ``<project-root>/.apothem/`` whatever these say. A
+    profile that omits ``workspace`` resolves to a project-local
+    ``.apothem``. ``data_home.py``
     consumes these fields to resolve the shared data home; they define the
     layout contract for callers that relocate the working directory.
     """
@@ -200,6 +415,119 @@ class WorkspaceConfig:
     def to_dict(self) -> dict[str, str]:
         """Serialize the workspace config to a string dict (none omitted)."""
         return {"directory_name": self.directory_name, "scope": self.scope}
+
+
+@functools.cache
+def _schema_defs() -> Mapping[str, Any]:
+    """Return the profile schema's ``$defs``, read once per process."""
+    schema = json.loads(profile_schema_path().read_text(encoding="utf-8"))
+    defs: Mapping[str, Any] = schema["$defs"]
+    return defs
+
+
+def _schema_default(node: Mapping[str, Any]) -> object:
+    """Return the value a schema node defaults to.
+
+    An object with listed properties defaults to each property's own default
+    (its ``default: {}`` stands for "every key at its default"); any other
+    node defaults to its ``default``.
+    """
+    properties = node.get("properties")
+    if node.get("type") == "object" and isinstance(properties, Mapping):
+        return {key: _schema_default(child) for key, child in properties.items()}
+    return copy.deepcopy(node.get("default"))
+
+
+def setting_defaults() -> dict[str, dict[str, Any]]:
+    """Return every work-setting block with each key at its schema default.
+
+    Returns:
+        A new nested dict on each call, block name -> key -> default.
+
+    Example:
+        >>> setting_defaults()["review"]["round_cap"]
+        3
+    """
+    defs = _schema_defs()
+    return {
+        block: cast("dict[str, Any]", _schema_default(defs[block]))
+        for block in SETTING_BLOCKS
+    }
+
+
+@functools.cache
+def _setting_validator(block: str, key: str) -> Draft202012Validator:
+    """Return a validator for one work setting's value, built once."""
+    return Draft202012Validator(_schema_defs()[block]["properties"][key])
+
+
+def coerce_settings(profile: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """Normalize the work-setting blocks of *profile* onto their defaults.
+
+    A value is kept when it passes its schema entry; a mapping value is first
+    laid over its default, so a profile that sets one entry keeps the others.
+    A value that fails, which only an unvalidated profile can hold, falls back
+    to its default.
+
+    Returns:
+        Every block of :data:`SETTING_BLOCKS` with every key present.
+    """
+    settings = setting_defaults()
+    for block, values in settings.items():
+        raw = _mapping(profile.get(block))
+        for key, default in values.items():
+            if key not in raw:
+                continue
+            candidate = raw[key]
+            if isinstance(default, dict) and isinstance(candidate, Mapping):
+                candidate = {**default, **candidate}
+            if _setting_validator(block, key).is_valid(candidate):
+                values[key] = copy.deepcopy(candidate)
+    return settings
+
+
+def setting_changes(
+    settings: Mapping[str, Mapping[str, Any]],
+    orchestration: Mapping[str, Any] | None = None,
+) -> list[tuple[str, Any]]:
+    """Return ``(dotted key, value)`` for each work setting off its default.
+
+    A mapping setting is compared entry by entry, so one changed entry shows as
+    ``agents.return_contract_tokens.audit`` rather than the whole map. With
+    *orchestration* (``OrchestrationConfig.to_dict()``), the whole-number
+    orchestration limits in :data:`ORCHESTRATION_COUNTS` are compared too; the
+    rest of that block has its own lines in the managed block.
+
+    Args:
+        settings: The blocks to compare; an absent block or key counts as its default.
+        orchestration: The orchestration block, or None to leave it out.
+
+    Returns:
+        The changes, orchestration first and then block by block; empty when all are at
+        their defaults.
+
+    Example:
+        >>> setting_changes({"review": {"round_cap": 5}})
+        [('review.round_cap', 5)]
+    """
+    changes: list[tuple[str, Any]] = []
+    if orchestration is not None:
+        for key, (default, _floor) in ORCHESTRATION_COUNTS.items():
+            value = orchestration.get(key, default)
+            if value != default:
+                changes.append((f"orchestration.{key}", value))
+    defaults = setting_defaults()
+    for block in SETTING_BLOCKS:
+        values = settings.get(block) or {}
+        for key, default in defaults[block].items():
+            value = values.get(key, default)
+            if isinstance(default, dict) and isinstance(value, Mapping):
+                for entry in sorted(set(default) | set(value)):
+                    if value.get(entry) != default.get(entry):
+                        changes.append((f"{block}.{key}.{entry}", value.get(entry)))
+            elif value != default:
+                changes.append((f"{block}.{key}", value))
+    return changes
 
 
 @dataclass(frozen=True)
@@ -234,7 +562,11 @@ class McpServer:
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a dict, omitting unset optional fields and emitting
-        ``env`` / ``headers`` with their keys sorted for deterministic output."""
+        ``env`` / ``headers`` with their keys sorted for deterministic output.
+
+        Returns:
+            ``transport``, plus each field that is set.
+        """
         payload: dict[str, Any] = {"transport": self.transport}
         if self.command:
             payload["command"] = self.command
@@ -270,13 +602,17 @@ class CanonicalProfile:
         enforcement: Per-discipline enforcement flags.
         mcp_servers: MCP-server inventory keyed by name, or ``None``.
         agent_mcp_servers: Per agent name, the MCP servers that agent may call
-            (the Claude Code engine install renders each as ``mcp__<server>__*``
+            (the Claude Code CLI install renders each as ``mcp__<server>__*``
             in the agent's ``tools`` list, and the Gemini CLI install as
             ``mcp_<server>_*``); empty by default, so no agent is granted an
             MCP tool.
         harnesses: Per-harness override mappings, or ``None``.
         exclude_harnesses: Harness ids to skip when installing all.
+        install: Whether install writes a harness whose tool was not found.
         workspace: Workspace and plans configuration.
+        orchestration: Delegation, model routing and limit settings.
+        settings: The work-setting blocks (:data:`SETTING_BLOCKS`), each key
+            at its value or schema default; serialized as top-level keys.
     """
 
     identity: IdentityProfile
@@ -284,22 +620,32 @@ class CanonicalProfile:
     rules: tuple[str, ...] = ()
     seriousness: str = DEFAULT_SERIOUSNESS
     enforcement: EnforcementFlags = EnforcementFlags()
+    orchestration: OrchestrationConfig = OrchestrationConfig()
     mcp_servers: Mapping[str, McpServer] | None = None
     agent_mcp_servers: Mapping[str, tuple[str, ...]] | None = None
     harnesses: Mapping[str, Mapping[str, Any]] | None = None
     exclude_harnesses: tuple[str, ...] = ()
+    install: InstallPolicy = InstallPolicy()
     workspace: WorkspaceConfig = WorkspaceConfig()
+    settings: Mapping[str, Mapping[str, Any]] = dataclasses.field(
+        default_factory=setting_defaults
+    )
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the full profile to a nested dict, sorting MCP server
         keys and stabilizing harness-override mappings for deterministic
-        output."""
+        output.
+
+        Returns:
+            A new dict that shares no mutable value with the profile's settings.
+        """
         payload: dict[str, Any] = {
             "identity": self.identity.to_dict(),
             "preferences": self.preferences.to_dict(),
             "rules": list(self.rules),
             "seriousness": self.seriousness,
             "enforcement": self.enforcement.to_dict(),
+            "orchestration": self.orchestration.to_dict(),
             "mcp_servers": {
                 name: (self.mcp_servers or {})[name].to_dict()
                 for name in sorted(self.mcp_servers or {})
@@ -313,12 +659,27 @@ class CanonicalProfile:
                 for harness, override in (self.harnesses or {}).items()
             },
             "exclude_harnesses": list(self.exclude_harnesses),
+            "install": self.install.to_dict(),
             "workspace": self.workspace.to_dict(),
         }
+        for block in SETTING_BLOCKS:
+            payload[block] = copy.deepcopy(dict(self.settings.get(block) or {}))
         return payload
 
     def for_harness(self, harness_id: str) -> dict[str, Any]:
-        """Return this profile with the named harness override applied."""
+        """Return this profile with the named harness override applied.
+
+        Args:
+            harness_id: A supported harness id, in any spelling
+                :func:`normalize_harness_id` accepts.
+
+        Returns:
+            The profile as a dict, without the ``harnesses``, ``exclude_harnesses``,
+            ``install`` and ``workspace`` blocks.
+
+        Raises:
+            ValueError: *harness_id* is not a supported harness.
+        """
         canonical_id = normalize_harness_id(harness_id)
         if canonical_id not in SUPPORTED_HARNESS_IDS:
             raise ValueError(f"Unsupported harness id: {harness_id}")
@@ -327,6 +688,8 @@ class CanonicalProfile:
         merged = _deep_merge(base, overrides)
         merged.pop("harnesses", None)
         merged.pop("exclude_harnesses", None)
+        # install selects which harnesses a run writes; it is not projected.
+        merged.pop("install", None)
         # workspace is project-global filesystem layout, not a per-harness
         # surface — strip it from the per-harness projection.
         merged.pop("workspace", None)
@@ -365,7 +728,11 @@ class ProfileDiagnostic:
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a dict, appending an empty ``files_written`` list so
         the payload matches the CLI lifecycle-envelope shape. A schema failure
-        also carries ``errors``: every problem found, the first one included."""
+        also carries ``errors``: every problem found, the first one included.
+
+        Returns:
+            The JSON payload of the failure.
+        """
         payload: dict[str, Any] = {
             "code": self.code,
             "message": self.message,
@@ -381,7 +748,12 @@ class ProfileDiagnostic:
         return payload
 
     def format_plain(self) -> str:
-        """Render the diagnostic as a human-readable plain-text block."""
+        """Render the diagnostic as a human-readable plain-text block.
+
+        Returns:
+            Several lines without a final newline; the last says that no file was
+            written.
+        """
         lines = [
             self.message,
             f"Profile: {self.profile_path}",
@@ -405,6 +777,13 @@ def other_problem_lines(others: list[dict[str, Any]]) -> list[str]:
 
     Lists up to :data:`PLAIN_PROBLEM_LIMIT` of them; the JSON ``errors`` array
     always carries the full set.
+
+    Args:
+        others: The problems after the first, as :meth:`ProfileDiagnostic.problem_dict`
+            returns them.
+
+    Returns:
+        A heading and one line per problem; empty when there are none.
     """
     if not others:
         return []
@@ -436,7 +815,15 @@ class ProfileValidationError(ValueError):
 
 
 def resolve_profile_path(profile: str | Path | None) -> Path:
-    """Return an absolute shared-profile path without dereferencing symlinks."""
+    """Return an absolute shared-profile path without dereferencing symlinks.
+
+    Args:
+        profile: The path the user gave, with ``~`` allowed, or None for
+            :data:`DEFAULT_PROFILE_PATH`.
+
+    Returns:
+        The absolute path; the file need not exist.
+    """
     selected = Path(profile) if profile is not None else DEFAULT_PROFILE_PATH
     # os.path.abspath normalizes to an absolute path WITHOUT resolving symlinks;
     # Path.resolve would dereference them and break the no-symlink contract above.
@@ -444,13 +831,25 @@ def resolve_profile_path(profile: str | Path | None) -> Path:
 
 
 def load_profile_file(profile_path: Path) -> CanonicalProfile:
-    """Read, validate, and normalize a profile YAML file."""
+    """Read, validate, and normalize a profile YAML file.
+
+    Args:
+        profile_path: The YAML file to read; ``~`` is expanded.
+
+    Returns:
+        The validated profile with every default filled in.
+
+    Raises:
+        ProfileValidationError: The file is missing, unreadable or not UTF-8, is not
+            valid YAML, or fails validation. The error's diagnostic names the field and
+            the fix.
+    """
     resolved = resolve_profile_path(profile_path)
     if not resolved.exists():
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.not_found",
-                message="Apothem validation failed.",
+                message="No profile was found.",
                 profile_path=str(resolved),
                 field="profile",
                 reason="profile file does not exist",
@@ -464,7 +863,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.read_failed",
-                message="Apothem validation failed.",
+                message="The profile cannot be read.",
                 profile_path=str(resolved),
                 field="profile",
                 reason=f"profile is not valid UTF-8 ({exc.reason} at byte {exc.start})",
@@ -475,7 +874,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.read_failed",
-                message="Apothem validation failed.",
+                message="The profile cannot be read.",
                 profile_path=str(resolved),
                 field="profile",
                 reason=str(exc),
@@ -489,7 +888,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.yaml_invalid",
-                message="Apothem validation failed.",
+                message="The profile is not valid.",
                 profile_path=str(resolved),
                 field="profile",
                 reason=_one_line(str(exc)),
@@ -502,7 +901,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.yaml_invalid",
-                message="Apothem validation failed.",
+                message="The profile is not valid.",
                 profile_path=str(resolved),
                 field="profile",
                 reason="YAML nesting is too deep to parse",
@@ -515,7 +914,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.yaml_invalid",
-                message="Apothem validation failed.",
+                message="The profile is not valid.",
                 profile_path=str(resolved),
                 field="profile",
                 reason=shape_problem,
@@ -532,7 +931,7 @@ def load_profile_file(profile_path: Path) -> CanonicalProfile:
         raise ProfileValidationError(
             ProfileDiagnostic(
                 code="profile.type_invalid",
-                message="Apothem validation failed.",
+                message="The profile is not valid.",
                 profile_path=str(resolved),
                 field="profile",
                 reason="profile document must be a mapping",
@@ -572,6 +971,17 @@ def migrate_profile(
     ``additionalProperties`` error. A non-integer or otherwise malformed
     ``schema_version`` is left for the jsonschema validator to reject. The v1
     migration chain is a no-op: the mapping is returned unchanged.
+
+    Args:
+        profile: The raw profile.
+        profile_path: The file named in the diagnostic.
+
+    Returns:
+        The profile in the current schema version.
+
+    Raises:
+        ProfileValidationError: The profile declares a newer version than this engine
+            supports.
     """
     declared = profile.get("schema_version", _UNVERSIONED_PROFILE_VERSION)
     # bool is an int subclass; treat a non-int (including bool) version as
@@ -581,16 +991,16 @@ def migrate_profile(
             raise ProfileValidationError(
                 ProfileDiagnostic(
                     code="profile.version_unsupported",
-                    message="Apothem validation failed.",
+                    message="The profile is not valid.",
                     profile_path=str(profile_path),
                     field="schema_version",
                     reason=(
                         f"profile declares schema_version {declared} but this "
-                        f"apothem supports up to {_CURRENT_SCHEMA_VERSION}"
+                        f"Apothem supports up to {_CURRENT_SCHEMA_VERSION}"
                     ),
                     fix=(
-                        "Upgrade apothem to a version that supports this "
-                        "profile (the profile was written by a newer apothem)."
+                        "Upgrade Apothem to a version that supports this "
+                        "profile (the profile was written by a newer Apothem)."
                     ),
                 )
             )
@@ -648,6 +1058,82 @@ def _document_shape_problem(document: object) -> str | None:
     return None
 
 
+def _current_harness_names(profile: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return *profile* with each earlier harness name read as its current id.
+
+    A ``harnesses`` key or an ``exclude_harnesses`` item that names a harness
+    by a name an earlier release used (see
+    :func:`apothem.lib.harness_registry.earlier_harness_ids`) is read as that
+    harness's public id. When the profile also holds the current id, its value
+    is kept and the earlier key's value is dropped; an excluded harness listed
+    under both names is listed once. Anything else, including a value of the
+    wrong type, is left for the schema to judge.
+    """
+    harnesses = profile.get("harnesses")
+    excluded = profile.get("exclude_harnesses")
+    renamed_harnesses = isinstance(harnesses, Mapping) and any(
+        isinstance(key, str) and current_harness_id(key) for key in harnesses
+    )
+    renamed_excluded = isinstance(excluded, list) and any(
+        isinstance(item, str) and current_harness_id(item) for item in excluded
+    )
+    if not renamed_harnesses and not renamed_excluded:
+        return profile
+    result = dict(profile)
+    if renamed_harnesses and isinstance(harnesses, Mapping):
+        current: dict[Any, Any] = {}
+        earlier: dict[str, Any] = {}
+        for key, value in harnesses.items():
+            target = current_harness_id(key) if isinstance(key, str) else None
+            if target is None:
+                current[key] = value
+            else:
+                earlier.setdefault(target, value)
+        for target, value in earlier.items():
+            current.setdefault(target, value)
+        result["harnesses"] = current
+    if renamed_excluded and isinstance(excluded, list):
+        items: list[object] = []
+        mapped: set[str] = set()
+        for item in excluded:
+            target = current_harness_id(item) if isinstance(item, str) else None
+            if target is None:
+                # The same id as an earlier name already gave: listed once.
+                if item not in mapped:
+                    items.append(item)
+            elif target not in items:
+                items.append(target)
+                mapped.add(target)
+        result["exclude_harnesses"] = items
+    return result
+
+
+def _current_assume_present(profile: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return *profile* with ``install.assume_present`` read by current ids.
+
+    An item naming a harness by an earlier release's name is read as that
+    harness's public id, listed once; anything else is left for the schema.
+    """
+    install = profile.get("install")
+    items = install.get("assume_present") if isinstance(install, Mapping) else None
+    if not isinstance(items, list) or not any(
+        isinstance(item, str) and current_harness_id(item) for item in items
+    ):
+        return profile
+    renamed: list[object] = []
+    for item in items:
+        target = current_harness_id(item) if isinstance(item, str) else None
+        value = target if target is not None else item
+        if value not in renamed:
+            renamed.append(value)
+    result = dict(profile)
+    result["install"] = {
+        **cast("Mapping[str, Any]", install),
+        "assume_present": renamed,
+    }
+    return result
+
+
 def validate_profile(
     profile: Mapping[str, Any], *, profile_path: str | Path = "<memory>"
 ) -> CanonicalProfile:
@@ -656,8 +1142,26 @@ def validate_profile(
     Beyond the schema, no key or string value may carry a managed-block
     marker (see :func:`_managed_block_marker_problems`). Every problem from
     both checks is reported in one pass.
+
+    Args:
+        profile: The raw profile, of any supported schema version.
+        profile_path: The file named in the diagnostics.
+
+    Returns:
+        The normalized profile with every default filled in.
+
+    Raises:
+        ProfileValidationError: The profile has at least one problem. The error's
+            diagnostic is the first one and carries them all.
+
+    Example:
+        >>> raw = {"schema_version": 1, "identity": {"name": "Ada"}}
+        >>> validate_profile(raw).identity.name
+        'Ada'
     """
     profile = migrate_profile(profile, profile_path=profile_path)
+    profile = _current_harness_names(profile)
+    profile = _current_assume_present(profile)
     schema = yaml.safe_load(profile_schema_path().read_text(encoding="utf-8"))
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     # Type-stable sort key: an error path mixes str mapping keys with int
@@ -669,6 +1173,8 @@ def validate_profile(
     problems = (
         *(_diagnostic_from_validation_error(error, profile_path) for error in errors),
         *_managed_block_marker_problems(profile, profile_path),
+        *([] if errors else _orchestration_limit_problems(profile, profile_path)),
+        *([] if errors else _setting_order_problems(profile, profile_path)),
     )
     if problems:
         raise ProfileValidationError(
@@ -738,7 +1244,7 @@ def _managed_block_marker_problems(
     return [
         ProfileDiagnostic(
             code=_MANAGED_BLOCK_MARKER_CODE,
-            message="Apothem validation failed.",
+            message="The profile is not valid.",
             profile_path=str(profile_path),
             field=_format_field_path(path),
             reason=(
@@ -751,13 +1257,304 @@ def _managed_block_marker_problems(
     ]
 
 
+def _orchestration_limit_problems(
+    profile: Mapping[str, Any], profile_path: str | Path
+) -> list[ProfileDiagnostic]:
+    """Return a diagnostic when the save-state point is not below the compact point.
+
+    The schema checks each limit on its own; the order between the two context
+    points spans two fields, so it is checked here, for the shared block and
+    for each harness override as it applies on top of the shared block.
+    """
+    base = _mapping(_mapping(profile.get("orchestration")).get("limits"))
+    scopes: list[tuple[str, Mapping[str, Any]]] = [("orchestration.limits", base)]
+    for harness_id, override in _mapping(profile.get("harnesses")).items():
+        limits = _mapping(
+            _mapping(_mapping(override).get("orchestration")).get("limits")
+        )
+        if limits:
+            scopes.append(
+                (
+                    f"harnesses.{harness_id}.orchestration.limits",
+                    {**base, **limits},
+                )
+            )
+    problems: list[ProfileDiagnostic] = []
+    for field_path, limits in scopes:
+        save = limits.get("save_state_at_percent", DEFAULT_SAVE_STATE_AT_PERCENT)
+        compact = limits.get("compact_at_percent", DEFAULT_COMPACT_AT_PERCENT)
+        if isinstance(save, int) and isinstance(compact, int) and save >= compact:
+            problems.append(
+                ProfileDiagnostic(
+                    code="profile.limits_order",
+                    message="The profile is not valid.",
+                    profile_path=str(profile_path),
+                    field=field_path,
+                    reason=(
+                        f"save_state_at_percent ({save}) must be below "
+                        f"compact_at_percent ({compact})"
+                    ),
+                    fix=(
+                        "Lower save_state_at_percent or raise compact_at_percent, "
+                        "or set one of them to null to turn it off."
+                    ),
+                )
+            )
+    return problems
+
+
+#: How each part of an ordered work setting must relate to the next part.
+_ORDER_CHECKS: Final[Mapping[str, Callable[[int, int], bool]]] = {
+    "below": lambda first, second: first < second,
+    "at or below": lambda first, second: first <= second,
+    "above": lambda first, second: first > second,
+}
+
+#: Work settings whose parts must keep an order, as (block, key, parts in
+#: order, relation of each part to the next, error code, fix).
+_ORDERED_SETTINGS: Final[
+    tuple[tuple[str, str, tuple[str, ...], str, str, str], ...]
+] = (
+    (
+        "files",
+        "size_tiers",
+        ("small", "medium", "large"),
+        "below",
+        "profile.size_tiers_order",
+        "Give each band a higher line count than the band before it.",
+    ),
+    (
+        "files",
+        "prose_tokens",
+        ("chunk", "split"),
+        "at or below",
+        "profile.prose_tokens_order",
+        "Set chunk at or below split.",
+    ),
+    (
+        "context",
+        "unknown_window_tokens",
+        ("save_state", "compact"),
+        "below",
+        "profile.unknown_window_tokens_order",
+        "Set save_state below compact.",
+    ),
+    (
+        "memory",
+        "topic_file_lines",
+        ("min", "max"),
+        "at or below",
+        "profile.topic_file_lines_order",
+        "Set min at or below max.",
+    ),
+    (
+        "research",
+        "readiness_bands",
+        ("ready", "fix_top_risks", "revise"),
+        "above",
+        "profile.readiness_bands_order",
+        "Give each band a lower score than the band before it.",
+    ),
+    (
+        "research",
+        "source_tiers",
+        ("medium", "large"),
+        "below",
+        "profile.source_tiers_order",
+        "Set medium below large.",
+    ),
+    (
+        "plan",
+        "phase_tiers",
+        ("medium", "large"),
+        "below",
+        "profile.phase_tiers_order",
+        "Set medium below large.",
+    ),
+    (
+        "plan",
+        "spec_tiers",
+        ("medium", "large"),
+        "below",
+        "profile.spec_tiers_order",
+        "Set medium below large.",
+    ),
+    (
+        "plan",
+        "group_phases",
+        ("min", "max"),
+        "at or below",
+        "profile.group_phases_order",
+        "Set min at or below max.",
+    ),
+)
+
+
+def _setting_order_problems(
+    profile: Mapping[str, Any], profile_path: str | Path
+) -> list[ProfileDiagnostic]:
+    """Return a diagnostic for each work setting whose parts are out of order.
+
+    The schema checks each number on its own; the order between the parts of
+    one setting, and the readiness weights' total of 100, span several fields,
+    so they are checked here on the value as it applies (set parts laid over
+    the defaults).
+    """
+    settings = coerce_settings(profile)
+    problems: list[ProfileDiagnostic] = []
+    for block, key, parts, relation, code, fix in _ORDERED_SETTINGS:
+        value = settings[block][key]
+        holds = _ORDER_CHECKS[relation]
+        if not all(holds(value[a], value[b]) for a, b in itertools.pairwise(parts)):
+            shown = ", ".join(f"{part} {value[part]}" for part in parts)
+            problems.append(
+                ProfileDiagnostic(
+                    code=code,
+                    message="The profile is not valid.",
+                    profile_path=str(profile_path),
+                    field=f"{block}.{key}",
+                    reason=f"each part must be {relation} the next ({shown})",
+                    fix=fix,
+                )
+            )
+    weights = settings["research"]["readiness_weights"]
+    total = sum(weights.values())
+    if total != 100:
+        problems.append(
+            ProfileDiagnostic(
+                code="profile.readiness_weights_total",
+                message="The profile is not valid.",
+                profile_path=str(profile_path),
+                field="research.readiness_weights",
+                reason=f"the weights add up to {total}, not 100",
+                fix="Change the weights so they add up to 100.",
+            )
+        )
+    return problems
+
+
+def _optional_int(value: object, default: int | None) -> int | None:
+    """Return *value* as an int, ``None`` when explicitly null, else *default*.
+
+    A key that is absent keeps *default*; a key set to null turns the setting
+    off. Booleans are not ints here.
+    """
+    if value is None:
+        return None
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    return default
+
+
+def _flag_with_default(mapping: Mapping[str, Any], key: str, default: bool) -> bool:
+    """Return the bool at *key*, or *default* when the key is absent or null."""
+    value = mapping.get(key)
+    return default if value is None else bool(value)
+
+
+def coerce_orchestration(value: object) -> OrchestrationConfig:
+    """Normalize a raw ``orchestration`` mapping onto its defaults.
+
+    Args:
+        value: The raw block; anything but a mapping counts as an empty one.
+
+    Returns:
+        The block with every key present.
+    """
+    raw = _mapping(value)
+    routing = _mapping(raw.get("routing"))
+    tiers = _mapping(routing.get("tiers"))
+    cost = _mapping(routing.get("relative_cost"))
+    limits = _mapping(raw.get("limits"))
+    defaults = LimitsConfig()
+
+    def limit(key: str, default: int | None) -> int | None:
+        return _optional_int(limits[key], default) if key in limits else default
+
+    def window_limit(key: str) -> int | None:
+        return False if limits.get(key) is False else limit(key, None)
+
+    max_agents = raw.get("max_parallel_agents")
+    return OrchestrationConfig(
+        orchestrator=_flag_with_default(raw, "orchestrator", True),
+        blender=_flag_with_default(raw, "blender", True),
+        max_parallel_agents=_optional_int(max_agents, None),
+        max_agent_depth=_optional_int(raw.get("max_agent_depth"), None),
+        interactive_planning=_flag_with_default(raw, "interactive_planning", True),
+        auto_skill_building=_flag_with_default(raw, "auto_skill_building", False),
+        refine_prompts=_flag_with_default(raw, "refine_prompts", True),
+        routing=RoutingConfig(
+            strategy=_normalize_scalar(routing.get("strategy"))
+            or DEFAULT_ROUTING_STRATEGY,
+            escalation=_normalize_scalar(routing.get("escalation"))
+            or DEFAULT_ROUTING_ESCALATION,
+            tiers={tier: _optional_scalar(tiers.get(tier)) for tier in ROUTING_TIERS},
+            relative_cost={
+                tier: _positive_number(cost.get(tier), DEFAULT_RELATIVE_COST[tier])
+                for tier in ROUTING_TIERS
+            },
+            failure_streak=(
+                _optional_int(routing["failure_streak"], DEFAULT_FAILURE_STREAK)
+                if "failure_streak" in routing
+                else DEFAULT_FAILURE_STREAK
+            ),
+        ),
+        limits=LimitsConfig(
+            save_state_at_percent=limit(
+                "save_state_at_percent", defaults.save_state_at_percent
+            ),
+            compact_at_percent=limit("compact_at_percent", defaults.compact_at_percent),
+            pause_at_usage_percent=limit(
+                "pause_at_usage_percent", defaults.pause_at_usage_percent
+            ),
+            pause_at_five_hour_percent=window_limit("pause_at_five_hour_percent"),
+            pause_at_seven_day_percent=window_limit("pause_at_seven_day_percent"),
+            pause_at_spend_percent=window_limit("pause_at_spend_percent"),
+        ),
+        notify_setup=_flag_with_default(raw, "notify_setup", True),
+        trace_exporter=(
+            exporter
+            if (exporter := _normalize_scalar(raw.get("trace_exporter")))
+            in TRACE_EXPORTERS
+            else DEFAULT_TRACE_EXPORTER
+        ),
+        **{
+            key: _int_at_least(raw.get(key), floor, default)
+            for key, (default, floor) in ORCHESTRATION_COUNTS.items()
+        },
+    )
+
+
+def _int_at_least(value: object, floor: int, default: int) -> int:
+    """Return *value* when it is an int of at least *floor*, else *default*."""
+    if isinstance(value, int) and not isinstance(value, bool) and value >= floor:
+        return value
+    return default
+
+
+def _positive_number(value: object, default: float) -> float:
+    """Return *value* when it is a positive int or float, else *default*."""
+    if isinstance(value, int | float) and not isinstance(value, bool) and value > 0:
+        return value
+    return default
+
+
 def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
-    """Apply profile defaults and deterministic normalization."""
+    """Apply profile defaults and deterministic normalization.
+
+    Args:
+        profile: A validated profile, or a raw one: a value of the wrong type falls back
+            to its default and nothing is reported.
+
+    Returns:
+        The normalized profile.
+    """
     identity = _mapping(profile.get("identity"))
     preferences = _mapping(profile.get("preferences"))
     enforcement = _mapping(profile.get("enforcement"))
     workspace = _mapping(profile.get("workspace"))
     harnesses = _mapping(profile.get("harnesses"))
+    install = _mapping(profile.get("install"))
 
     normalized_harnesses: dict[str, Mapping[str, Any]] = {}
     for harness_id in sorted(harnesses, key=_harness_sort_key):
@@ -770,13 +1567,13 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
     return CanonicalProfile(
         identity=IdentityProfile(
             name=_normalize_scalar(identity.get("name", "")),
-            role=_normalize_scalar(identity.get("role", DEFAULT_ROLE)) or DEFAULT_ROLE,
+            role=_optional_scalar(identity.get("role")),
             email=_optional_scalar(identity.get("email")),
             website=_optional_scalar(identity.get("website")),
             github=_optional_scalar(identity.get("github")),
         ),
         preferences=PreferenceProfile(
-            language=normalize_language(preferences.get("language", DEFAULT_LANGUAGE)),
+            language=normalize_language(preferences.get("language")),
             style=_normalize_scalar(preferences.get("style", DEFAULT_STYLE))
             or DEFAULT_STYLE,
             formatter=_optional_scalar(preferences.get("formatter")),
@@ -794,6 +1591,7 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
             ),
             learning_loop=_normalize_flag(enforcement.get("learning_loop")),
         ),
+        orchestration=coerce_orchestration(profile.get("orchestration")),
         mcp_servers=_normalize_mcp_servers(profile.get("mcp_servers")),
         agent_mcp_servers=_normalize_agent_mcp_servers(
             profile.get("agent_mcp_servers")
@@ -808,11 +1606,24 @@ def coerce_profile(profile: Mapping[str, Any]) -> CanonicalProfile:
                 key=_harness_sort_key,
             )
         ),
+        install=InstallPolicy(
+            include_absent=_normalize_flag(install.get("include_absent")),
+            assume_present=tuple(
+                sorted(
+                    {
+                        normalize_harness_id(item)
+                        for item in _sequence(install.get("assume_present"))
+                    },
+                    key=_harness_sort_key,
+                )
+            ),
+        ),
         workspace=WorkspaceConfig(
             directory_name=_normalize_scalar(workspace.get("directory_name"))
             or DEFAULT_WORKSPACE_DIRECTORY_NAME,
             scope=_normalize_scalar(workspace.get("scope")) or DEFAULT_WORKSPACE_SCOPE,
         ),
+        settings=coerce_settings(profile),
     )
 
 
@@ -821,8 +1632,8 @@ def normalize_harness_id(value: object) -> str:
     return _normalize_scalar(value).lower()
 
 
-def normalize_language(value: object) -> str:
-    """Normalize the profile language preference to its semantic form."""
+def normalize_language(value: object) -> str | None:
+    """Return the language preference in lower case, or None when it is empty."""
     return _normalize_scalar(value).lower() or DEFAULT_LANGUAGE
 
 
@@ -837,6 +1648,14 @@ def redact_value(value: object, *, field_path: tuple[object, ...] = ()) -> objec
     secret is caught by its path even when the value itself is not token-shaped.
     This is a defense boundary, not a formatting nicety: it gates every value a
     ``ProfileDiagnostic`` echoes, so no raw secret reaches plain or JSON output.
+
+    Returns:
+        A redacted copy of a mapping or list; any other value as it is or
+        ``"<redacted>"``.
+
+    Example:
+        >>> redact_value({"api_token": "abc", "port": 80})
+        {'api_token': '<redacted>', 'port': 80}
     """
     if _path_is_sensitive(field_path):
         return "<redacted>"
@@ -863,7 +1682,7 @@ def _diagnostic_from_validation_error(
     field = _format_field_path(error.absolute_path)
     return ProfileDiagnostic(
         code=_error_code(error.validator),
-        message="Apothem validation failed.",
+        message="The profile is not valid.",
         profile_path=str(profile_path),
         field=field,
         reason=error.message,
@@ -1112,22 +1931,35 @@ __all__ = [
     "DEFAULT_WORKSPACE_SCOPE",
     "MCP_REQUIRED_FIELD_BY_TRANSPORT",
     "MCP_TRANSPORTS",
+    "ORCHESTRATION_COUNTS",
+    "ROUTING_ESCALATIONS",
+    "ROUTING_STRATEGIES",
+    "ROUTING_TIERS",
     "SERIOUSNESS_LEVELS",
+    "SETTING_BLOCKS",
     "SUPPORTED_HARNESS_IDS",
+    "TRACE_EXPORTERS",
     "CanonicalProfile",
     "EnforcementFlags",
     "IdentityProfile",
+    "LimitsConfig",
     "McpServer",
+    "OrchestrationConfig",
     "PreferenceProfile",
     "ProfileDiagnostic",
     "ProfileValidationError",
+    "RoutingConfig",
     "WorkspaceConfig",
+    "coerce_orchestration",
     "coerce_profile",
+    "coerce_settings",
     "load_profile_file",
     "migrate_profile",
     "normalize_harness_id",
     "normalize_language",
     "redact_value",
     "resolve_profile_path",
+    "setting_changes",
+    "setting_defaults",
     "validate_profile",
 ]

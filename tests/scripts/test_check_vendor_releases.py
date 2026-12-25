@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the vendor release-channel checker. No test touches the network."""
 
 from __future__ import annotations
@@ -554,7 +552,7 @@ def test_the_opencode_trigger_stays_quiet_on_the_opencode_1_line(
 def test_the_opencode_trigger_fires_when_the_installer_redirects_elsewhere(
     tmp_path: Path,
 ) -> None:
-    target = "raw.githubusercontent.com/anomalyco/opencode/refs/heads/dev/install"
+    target = "raw.githubusercontent.com/anomalyco/opencode/refs/heads/v3/install"
     rc, reports = _run_repository(tmp_path, {"opencode.ai/install": target})
 
     installer = reports["opencode redirect opencode.ai/install"]
@@ -579,7 +577,7 @@ def test_a_new_opencode_major_line_shows_in_its_github_releases(
     releases = reports["opencode github anomalyco/opencode releases"]
     assert rc == 2
     assert releases["outcome"] == "drift"
-    assert releases["detail"] == "serves v3.0.0, a new major after the reviewed 2.2.5"
+    assert releases["detail"] == "serves v3.0.0, a new major after the reviewed 2.6.6"
 
 
 def test_every_recorded_channel_cites_evidence_present_in_its_pin() -> None:
@@ -601,7 +599,7 @@ def test_every_recorded_channel_cites_evidence_present_in_its_pin() -> None:
     assert all(item.reason.strip() for item in unwatched)
 
 
-def test_the_opencode_record_watches_both_lines_and_both_switch_signals() -> None:
+def test_the_opencode_record_watches_both_lines_and_the_installer() -> None:
     channels, _unwatched = cvr.load_channels(cvr.CHANNELS_FILE)
     opencode = {c.name: c for c in channels if c.harness == "opencode"}
 
@@ -622,7 +620,7 @@ def test_the_opencode_record_watches_both_lines_and_both_switch_signals() -> Non
     assert releases.tag_pattern is not None
     installer = opencode["opencode.ai/install"]
     assert installer.registry == "redirect"
-    assert installer.reviewed.endswith("/refs/heads/v1/install")
+    assert installer.reviewed.endswith("/refs/heads/dev/install")
     assert installer.trigger is not None
     assert installer.trigger.major_above is None
 

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Foundational Stanzas
 
 The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — honored inline here, not by cross-reference alone. Both Forge mode and `--quick` mode are bound by these stanzas.
@@ -10,11 +8,11 @@ REFUSE any task whose scope exceeds this command's mission — Forge mode produc
 
 ### Output Surface
 
-Forge mode emits to `{suite}/_spec/spec.md` (the promoted spec), `{suite}/_inputs/forge.md` (pre-promotion draft, deleted at G4), `{suite}/_inputs/extract-chunk-*.md` (extraction record), and `{suite}/_inputs/handoff-manifest.yml` (the G5 Manifest) per the suite-locality invariant at `rules/context-management.md` §2.6.1. `--quick` mode emits to `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`. NEVER write to a global plans directory under any harness config root (e.g., `~/.claude/.plans/` on the claude_code harness) from a downstream-project context, and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees). `--quick` refuses any path resolving under a harness config root or sibling global location; refusal is explicit per §Mode `--quick` Behavior step 2.
+Forge mode emits to `{suite}/_spec/` (the promoted spec: `spec.md` as entry, `mission.md`, the five appendix files, any topic files, and `mockups/` when mockups were chosen), `{suite}/_inputs/concept-brief.md` (the optional concept brief), `{suite}/_inputs/forge.md` (pre-promotion draft, deleted at G4), `{suite}/_inputs/extract-chunk-*.md` (extraction record), and `{suite}/_inputs/handoff-manifest.yml` (the G5 Manifest) per the suite-locality invariant at `rules/context-management-scratch.md` §2. `--quick` mode emits to `<project-root>/.apothem/plans/<YYYY-MM-DD>-<kebab-slug>/plan.md`. NEVER write to a global plans directory under any harness config root (e.g., `~/.claude/.plans/` on the claude_code harness), and NEVER write to any other global-ecosystem location (`~/.config/`, `/etc/`, vendored language-runtime trees). `--quick` refuses any path resolving under a harness config root or sibling global location; refusal is explicit per §Mode `--quick` Behavior step 2.
 
 ### File-Authoring Contract
 
-Plan files — Forge mode's `{suite}/_spec/spec.md` and `--quick` mode's `<project-root>/.apothem/plans/<filename>.md` — are header-exempt per the `.apothem/**` exception class at `src/apothem/schemas/header-exceptions.txt`; the injector at `scripts/inject-header.{sh,py}` is therefore NOT invoked on plan-file emissions. When this command incidentally authors a non-plan file (a fresh or updated `.gitignore` snippet, for example), the file is exempt as a configuration artifact under the same exception list. The contract is explicit: this command never injects banners; all banner-applicable files are out of its emission surface.
+Plan files (Forge mode's `{suite}/_spec/spec.md` and `--quick` mode's `<project-root>/.apothem/plans/<YYYY-MM-DD>-<kebab-slug>/plan.md`) are plan-internal artifacts under `.apothem/**`. When this command incidentally authors a non-plan file (a fresh or updated `.gitignore` snippet, for example), the file follows the host's existing convention.
 
 ### Structured Inquiry on Ambiguity
 

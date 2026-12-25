@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Hook-chain end-to-end latency benchmark per the per-event budgets in
 `src/apothem/rules/performance-discipline.md` §1.
 
@@ -59,6 +57,7 @@ from typing import Final
 _BUDGETS: Final[dict[str, float]] = {
     "PreToolUse": 10.0,
     "PostToolUse": 10.0,
+    "PostToolUseFailure": 10.0,
     "UserPromptSubmit": 10.0,
     "Notification": 10.0,
     "SessionStart": 30.0,
@@ -107,7 +106,14 @@ class ChainResult:
 
 
 def registered_chains(manifest: Path) -> dict[str, list[tuple[str, list[str]]]]:
-    """Return ``{event: [(matcher, [bash commands]), ...]}`` from a hooks.json."""
+    """Return ``{event: [(matcher, [bash commands]), ...]}`` from a hooks.json.
+
+    Args:
+        manifest: The ``hooks.json`` file to read.
+
+    Returns:
+        Event name -> its chains. Hooks that are not bash commands are left out.
+    """
     document = json.loads(manifest.read_text(encoding="utf-8"))
     chains: dict[str, list[tuple[str, list[str]]]] = {}
     for event, groups in document.get("hooks", {}).items():
@@ -171,7 +177,11 @@ def _tool_call(matcher: str, project: Path) -> tuple[str, dict[str, object]]:
 def build_payload(
     event: str, matcher: str, project: Path, transcript: Path, session_id: str
 ) -> dict[str, object]:
-    """Return the stdin payload a harness sends for ``event`` / ``matcher``."""
+    """Return the stdin payload a harness sends for ``event`` / ``matcher``.
+
+    Returns:
+        The payload, ready to be written as JSON.
+    """
     payload: dict[str, object] = {
         "session_id": session_id,
         "transcript_path": str(transcript),
@@ -238,7 +248,8 @@ def _run_command(
             [bash, "-c", command],
             input=stdin,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             env=env,
             cwd=cwd,
             timeout=timeout,
@@ -268,7 +279,11 @@ def _run_command(
 def measure_chain(
     event: str, matcher: str, commands: list[str], runs: int
 ) -> ChainResult:
-    """Run one chain ``runs`` times on a fresh scratch world; return its result."""
+    """Run one chain ``runs`` times on a fresh scratch world; return its result.
+
+    Returns:
+        The chain's timings, and its error when a run failed.
+    """
     budget = _BUDGETS.get(event, 10.0)
     sums: list[float] = []
     maxima: list[float] = []
@@ -347,14 +362,17 @@ def _label(result: ChainResult) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the hook-chain benchmark; return the exit code (see module docstring).
+    """Run the hook-chain benchmark (see the module docstring).
 
     Pre-conditions: ``argv`` is the argument vector without the program name
     (``None`` reads ``sys.argv``). ``--event`` selects one event from the
     budget table; without it every registered event is measured.
 
     Post-conditions: prints one line per chain (or a JSON report with
-    ``--json``) and returns 0 pass, 1 over budget, 2 error, 3 not measured.
+    ``--json``).
+
+    Returns:
+        0 pass, 1 over budget, 2 error, 3 not measured.
     """
     parser = argparse.ArgumentParser(prog="bench_hooks")
     parser.add_argument(

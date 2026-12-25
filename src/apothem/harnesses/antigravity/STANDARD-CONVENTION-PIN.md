@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Antigravity Standard Convention Pin
 
 ## Snapshot
@@ -109,12 +107,10 @@
   20,000-token budget; past it Antigravity demotes the largest rule files to
   `- <path>: <description>` pointers the agent reads on demand. The adapter
   emits five `always_on` rules (the four core rules and the rule index), about
-  38,000 bytes or 11,000 tokens at 3.5 bytes per token, so none is demoted;
+  21,000 bytes or 6,000 tokens at 3.5 bytes per token, so none is demoted;
   every other rule is `glob`. Single rule files are truncated past 24,000
-  bytes. Two path-scoped companions exceed that
-  (`interactive-questions-canonical-shapes` and
-  `canonical-layout-reporting-tiers`, measured 2026-10-24), so only their start
-  loads on a match.
+  bytes. No installed rule file exceeds that; the largest,
+  `context-management-protocol`, is 23,097 bytes (measured 2026-12-24).
 - Manifest: `plugin.json` at the plugin root (or `.antigravity-plugin/plugin.json`,
   which takes precedence) is checked by `agy plugin validate` against the
   published schema, which sets `additionalProperties: false`. `name` is the only
@@ -122,8 +118,10 @@
   `displayName`, `description`, `version`, `disabled`, `logo`,
   `suggestedPrompts`, `skills`, `author`, `homepage`, `repository`, `license`,
   `keywords`, and `extensions`; `displayName`, `description`, `version`, `logo`,
-  and `author` are required only for a Marketplace submission. The template
-  carries `name` and `description` only. The customization discovery page also
+  and `author` are required only for a Marketplace submission (read 2026-12-23,
+  <https://antigravity.google/docs/build-plugins.md>). The template carries all
+  of these, and up to three `suggestedPrompts`; `logo` names a square SVG that the
+  install writes beside a `README.md`. The customization discovery page also
   accepts the manifest in a `.gemini-plugin/` subfolder.
 - Agents: plugin agents live in `agents/<name>.md` (or
   `agents/<name>/agent.md`) with required `name` and `description`; the
@@ -132,8 +130,25 @@
   picked as the session's main agent. `tools` is an allowlist defaulting to all
   tools; the adapter leaves it out (see `conversion_losses` in
   `capabilities.yml`).
-- Skill names: skills from a plugin are named `<plugin>:<skill>`, so the
-  Apothem plugin's skills do not collide with same-name skills elsewhere.
+- Skill names: the vendor pages disagree (re-read 2026-12-20). The
+  customization discovery page
+  (<https://antigravity.google/docs/customization-discovery.md>) says skills
+  from a plugin are named `<plugin>:<skill>`. The plugins pages
+  (<https://antigravity.google/docs/plugins.md>,
+  <https://antigravity.google/docs/plugins/?tab=cli>) and the build-plugins page
+  (<https://antigravity.google/docs/build-plugins.md>) say a plugin skill is
+  run as `/<skill-name>` (for example `/hello`) and name only MCP servers with
+  a plugin prefix (`<plugin-name>_<server-key>`). `agy` does not run in the
+  repository's checks, so neither form is observed. `agy plugin list --json`
+  does not settle it: the CLI plugins page calls its output "full component
+  names", yet its example lists each skill bare under its plugin (for example
+  `firebase-ai-logic`), so it reads as the bare name under both forms. The docs
+  name both forms and point users at the places Antigravity lists the skills it
+  loaded: in the app, Settings (bottom of the left sidebar), then the project,
+  then the Customizations section; in the CLI, `/skills`, which groups skills by
+  source (customization discovery page, re-read 2026-12-20). Under either form
+  the install leaves out `plan` and `goal`, because no page says which runs
+  when a plugin skill shares a name with a built-in command.
 
 ## Antigravity CLI Surface Projection
 
@@ -203,9 +218,15 @@
   `~/.gemini` winning a name collision; the skills and customization discovery
   pages re-read 2026-11-28 do not list that folder yet. Apothem installs its
   skills into its own plugin's `skills/` directory, a documented location, so
-  the registry skills cell is `native`. Plugin skills are named
-  `apothem:<skill>`, so a same-name skill that another Apothem adapter (Codex,
-  Cursor, GitHub Copilot, Windsurf, Zed) writes into `~/.agents/skills/` does
+  the registry skills cell is `native`. Read as the customization discovery
+  page puts it (the plugins pages give the unprefixed `/<skill-name>` instead;
+  see Skill names above; under that reading a plugin skill and a
+  `~/.agents/skills/` skill share a name, and the vendor docs do not cover that
+  case, because the same-name ranking on the customization discovery page lists
+  the repository, workspace, `~/.gemini/config/`, `~/.agents/skills/` and
+  built-in sources and leaves plugins out), plugin skills are named
+  `apothem:<skill>`, so a same-name skill that another Apothem adapter (Cline, Codex,
+  DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed) writes into `~/.agents/skills/` does
   not collide by name: on a machine with both installs, CLI 1.5.16 and App
   2.36.0 list each Apothem skill twice, once from the plugin and once from
   `~/.agents/skills/`. Confirmed from the docs on 2026-11-29: the customization
@@ -261,6 +282,21 @@
   `capabilities.yml` `web_fetch` cell is therefore `yes`; it was
   `discovery-pending` before this reading.
 
+## Tool Presence Signals
+
+- Executables: `agy`, the CLI, and `antigravity-app`, the desktop app's command on Linux. `apothem install` looks for them on PATH, then for the CLI's Windows folder `%LOCALAPPDATA%\agy\bin`, then for `~/.gemini/antigravity-cli` and `~/.gemini/antigravity`.
+- Limit: for the desktop app the page says "Applications" on macOS and names no folder on Windows, and it names none for the IDE. A desktop-only install there that has never run is not detected.
+- Evidence: <https://antigravity.google/docs/getting-started.md>, read 2026-12-23.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser, built-in: the Antigravity App runs a `browser` subagent in its own context with no separate install; business and enterprise accounts, the CLI and the IDE use a `/browser` command that drives a local Chrome instead.
+- Desktop, via MCP: no desktop-control tool is documented; an MCP server in `mcp_config.json` can add one.
+- Evidence: <https://antigravity.google/docs/browser> (living docs, no-immutable-source exception), read 2026-12-22.
+
 ## Vendor Sources
 
 Retrieved 2026-11-28 unless marked.
@@ -308,23 +344,14 @@ Retrieved 2026-11-28 unless marked.
 - Discovery target: agent_memory by 2027-03-31 — decide the `agent_memory`
   cell from the `/learn` reading above.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. The adapter forwards instruction text without transforming that suffix.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic as a conversation nears the model's context limit, and on request with `/compact`. Evidence: <https://antigravity.google/docs/commands/compact>, read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 
@@ -347,5 +374,5 @@ Platform note: a plugin directory exists, but as an engine-write target, not a
 distributable plugin-alone bundle. Antigravity documents installable plugins and
 manual placement in `~/.gemini/config/plugins/<name>/`
 (`antigravity.google/docs/plugins`); building a standalone Apothem plugin
-package is a separate packaging decision. The engine install is the sole
+package is a separate packaging decision. The CLI install is the sole
 persistence path today.

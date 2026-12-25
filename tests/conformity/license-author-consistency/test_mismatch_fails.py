@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator emits LICENSE_AUTHOR_ABSENT when a present, non-pending
 LICENSE carries no parseable copyright author line.
 

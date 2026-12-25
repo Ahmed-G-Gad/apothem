@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Installs and updates of a release whose paths pass Windows' 260-character limit.
 
 The installers check a release out in a staging folder: beside APOTHEM_HOME
@@ -69,7 +67,7 @@ TAG_OK_MARKER = "carries a valid signature from the maintainer key"
 READY_MARKER = "Source ready at"
 UPDATED_MARKER = "Source updated at"
 DRY_RUN_MARKER = "dry run, so"
-NOT_SOURCE_MARKER = "Fetched tree is not an apothem source"
+NOT_SOURCE_MARKER = "Fetched tree is not an Apothem source"
 SWITCH_MARKER = "Switching the release-archive install at"
 NOT_REMOVED_MARKER = "Could not remove the earlier source at"
 TOO_LONG_MARKER = "Filename too long"

@@ -1,69 +1,46 @@
 ---
 title: "Konsep"
-description: "Glosarium yang mendefinisikan profil bersama, adapter harness, aturan, hook, gerbang konformitas, skill, dan pekerja terdelegasi di Apothem."
+description: "Glosarium yang mendefinisikan profil bersama, adapter harness, aturan, hook, gerbang konformitas, skill, dan agen pembantu di Apothem."
 machineTranslated: true
-sourceHash: "193a5b7bebde1a9c"
+sourceHash: "d4b1e5246f5b8eb2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Referensi singkat untuk istilah-istilah yang akan Anda temui di seluruh dokumentasi Apothem.
+Anda menulis satu **profil bersama**. Untuk tiap **harness** (alat asisten pengodean,
+seperti Claude Code), sebuah **adapter** mengubah profil dan berkas yang disertakan
+Apothem menjadi konfigurasi milik alat itu. [Glosarium](/docs/glossary) membahas
+istilah lainnya.
 
-## Profil bersama
+## Bagian-bagian yang Anda pakai
 
-Berkas YAML tervalidasi-skema di `~/.config/apothem/profile.yaml` (timpa dengan `--profile PATH`).
-Ia adalah satu-satunya sumber kebenaran untuk identitas, preferensi, dan konfigurasi Anda; setiap
-adapter harness membacanya saat instalasi dan menurunkan konfigurasi native harness itu darinya.
+| Istilah | Artinya |
+| --- | --- |
+| Profil bersama | Berkas YAML di `~/.config/apothem/profile.yaml` (atau `--profile PATH`) berisi identitas, preferensi, aturan, dan pengaturan alat Anda. Lihat [Sunting profil](/docs/how-to/editing-the-profile). |
+| Adapter harness | Bagian Apothem yang menulis berkas milik satu alat. Jumlahnya [dua puluh](/docs/harnesses). |
+| Cakupan pengguna, cakupan proyek | Harness cakupan pengguna dikonfigurasi di folder home Anda, harness cakupan proyek di dalam proyek yang Anda sebut dengan `--project`. |
 
-## Adapter harness
+## Apa yang ditulis instalasi
 
-Adapter per-platform yang menerjemahkan profil bersama menjadi format konfigurasi native untuk
-harness tertentu. Runtime yang didukung tercantum di:
+| Item | Fungsinya |
+| --- | --- |
+| Aturan | Berkas Markdown yang memberi tahu asisten cara berperilaku. Lima dimuat di setiap sesi, yang lain hanya untuk berkas tertentu. Lihat [Menulis aturan](/docs/usage/writing-rules). |
+| Perintah slash | Tugas bernama yang Anda mulai dengan mengetiknya, seperti `/plan-spec`. Lihat [Perintah slash](/docs/reference/commands). |
+| Skill | Berkas `SKILL.md` berisi instruksi untuk satu jenis tugas, dimuat saat tugas itu memerlukannya. Lihat [Skill](/docs/reference/skills). |
+| Agen pembantu | Pembantu dengan instruksi dan batasan alat sendiri, seperti pemeriksa fakta atau pemindai keamanan. Lihat [Agen pembantu](/docs/reference/agents). |
+| Hook | Skrip yang dijalankan harness pada sebuah peristiwa, seperti awal sesi atau tepat sebelum berkas ditulis. Secara bawaan, hook mengingatkan dan memperingatkan. Lihat [Hook](/docs/reference/hooks). |
+| Gaya keluaran | Pilihan gaya bahasa dan format jawaban. Lihat [Gaya keluaran](/docs/reference/output-styles). |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
-
-Menginstal Apothem selalu berarti: instal profil bersama, lalu materialkan satu atau lebih
-adapter.
-
-## Aturan perilaku
-
-Berkas Markdown di bawah src/apothem/rules/ yang dimuat pada setiap interaksi (selalu aktif) atau
-hanya saat mengedit berkas di bawah jalur tertentu (terfilter-jalur). Aturan mengkodifikasi bagaimana
-harness harus berperilaku. Empat aturan selalu aktif: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, dan `context-management`. Indeks aturan, `apothem-rule-index`, dimuat bersama
-keempatnya dan menyebutkan setiap aturan lain beserta kapan aturan itu perlu dibaca. Harness yang tidak
-membatasi aturan berdasarkan jalur tidak memuat aturan lainnya sama sekali, sehingga indeks inilah cara
-sebuah sesi menemukannya.
-
-## Hook
-
-Skrip Python yang didaftarkan dalam konfigurasi hook sebuah harness (settings.json untuk Claude Code) dan dipicu pada peristiwa siklus-hidup seperti PreToolUse, PostToolUse, SessionStart, dan Stop; sebagian adapter juga mendaftarkan PreCompact dan PostCompact. Hook menegakkan mandat konformitas secara real-time sebelum keluaran mencapai disk. Adapter untuk harness yang tidak memiliki mekanisme hook tidak menyertakannya.
+Yang tidak bisa dimuat sebuah alat dalam formatnya sendiri disimpan di folder milik Apothem dan
+disebut dalam berkas instruksi alat itu. Tiap [halaman harness](/docs/harnesses) mencantumkan
+apa yang masuk ke mana.
 
 ## Gerbang konformitas
 
-Bagian mekanis dari gerbang pra-emisi lima-belas-bar (M1-M15) — validator yang dapat dicek
-mesin yang dijalankan sebelum sebuah artefak dipancarkan; bersifat advisori secara default,
-memblokir dengan `--strict`. Gerbang pra-emisi adalah lantai kualitas; gerbang konformitas
-menjalankan bar-bar yang dapat dicek mesin, dan hook menegakkan masing-masing bar secara real-time.
+Pemeriksaan otomatis atas berkas sebelum ditulis atau di-commit, seperti
+bidang yang hilang di berkas aturan. Ia melaporkan temuannya dan memblokir hanya bila Anda
+menambahkan `--strict`. Lihat [Gerbang konformitas](/docs/usage/conformity-gate).
 
 ## Suite rencana
 
-Direktori terstruktur di &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/ yang berisi spec, master plan, berkas
-PHASE.md per-fase, dan artefak keluaran. Pipeline /plan mengelola suite rencana.
-
-## Skill
-
-Teknik yang dapat digunakan kembali, dapat dipanggil melalui perintah slash, yang dipaket sebagai berkas SKILL.md di bawah
-src/apothem/skills/&lt;name&gt;/. Skill memperluas permukaan perintah slash melampaui pipeline /plan
-bawaan.
-
-## Pekerja terdelegasi
-
-Asisten yang persisten dan tercakup tujuan yang didefinisikan pada jalur kanonis:
-
-```text
-src/apothem/agents/<name>.md
-```
-
-Pekerja terdelegasi menangani riset, audit, pemeriksaan kualitas, dan manajemen memori.
+Folder bertanggal berisi berkas perencanaan yang saling tertaut di bawah `<project>/.apothem/plans/`, yang
+dibuat dan dikerjakan oleh perintah `/plan`. Sesi baru dapat melanjutkannya dari titik
+sesi terakhir berhenti. Lihat [Menulis rencana](/docs/usage/authoring-plans).

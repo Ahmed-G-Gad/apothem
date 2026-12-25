@@ -1,0 +1,74 @@
+---
+title: "Cline"
+description: "Apothem이 Cline에 설정하는 것: CLI, IDE 확장, SDK용 전역 규칙 파일 하나와 공유 스킬, 각각이 놓이는 곳, 그대로 유지되는 것."
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+Cline Bot의 오픈 소스 어시스턴트인 Cline에는 모든 워크스페이스에 적용되는 규칙
+파일 하나와 Apothem의 스킬이 설치됩니다. CLI, IDE 확장, SDK가 이를 함께
+사용합니다. 어댑터는 정식 출시(GA) 상태입니다.
+
+## 설치
+
+먼저 Node.js 20 이상에서 `npm install -g cline`으로 Cline CLI를 설치하세요
+([installing Cline](https://docs.cline.bot/getting-started/installing-cline.md)).
+그런 다음:
+
+```bash
+apothem install --harness cline
+```
+
+## 작성하는 파일
+
+| 경로 | 내용 |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | 프로필과 규칙 요약을 담은 Apothem 블록 하나. 블록 주변의 여러분의 텍스트는 그대로 남습니다 |
+| `~/.cline/.apothem/` | 여러분의 데이터: `contexts/`, `learning/`, `memory/` |
+| `~/.agents/skills/` | [스킬, 그리고 스킬이 된 명령](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | 스킬이 인용하는 전체 규칙과 템플릿 |
+| `~/.config/apothem/agents/` | 참고용 Apothem 도우미 |
+
+- **규칙.** 파일에 헤더가 없으므로 Cline은 어디서나 적용합니다
+  ([rules](https://docs.cline.bot/customization/cline-rules.md)). 그 폴더의 다른
+  파일은 그대로 둡니다. Cline은 워크스페이스의 `.clinerules/`, `.cline/rules/`,
+  `AGENTS.md`도 읽으며, 워크스페이스 규칙이 전역 규칙보다 우선합니다.
+- **Cline이 그곳에서 읽는 파일.** 문서에는 나와 있지 않습니다. 2026-12-21에 읽은
+  CLI 소스는 폴더 최상위의 `.md`, `.markdown`, `.txt` 파일을 읽습니다.
+- **스킬.** Cline은 요청이 스킬의 설명과 일치하거나, `/`를 입력해 스킬을 고르면
+  시작합니다([skills](https://docs.cline.bot/customization/skills.md)). Cline이
+  목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지 Apothem은 확인하지
+  않았습니다.
+- **도우미.** Cline은 `agents/` 폴더의 파일 형식을 문서화하지 않습니다. 규칙
+  파일은 도우미 파일을 읽고 그 텍스트를 서브에이전트에게 주라고 지시합니다.
+- **훅은 설치하지 않습니다.** Cline은 훅을 JavaScript 또는 TypeScript 플러그인의
+  코드로 실행합니다.
+- **MCP와 설정은 여러분의 것으로 남습니다.** Apothem은
+  `~/.cline/data/settings/`의 `cline_mcp_settings.json`이나
+  `global-settings.json`을 작성하지 않습니다.
+- **제외하는 이름:** `goal`, `plan`, `research`. Cline은 어느 것도 쓰지 않지만,
+  `~/.agents/skills/`를 읽는 다른 도구는 사용합니다.
+
+**브라우저와 데스크톱:** Cline에는 자체 브라우저나 데스크톱 도구가 없습니다. 둘 다 여러분이 추가하는 MCP 서버에서 옵니다.
+
+## 다른 Cline 폴더
+
+`CLINE_DIR`를 설정하면 Cline과 설치가 모두 `~/.cline/` 대신 그 폴더를
+사용합니다([configuration](https://docs.cline.bot/getting-started/config.md)).
+스킬과 `~/.config/apothem/`의 파일은 옮겨지지 않습니다.
+
+- Cline을 실행하는 곳과 Apothem을 실행하는 곳에서 똑같이 설정하세요.
+- 전체 경로를 사용하세요. Apothem은 맨 앞의 `~`를 확장하지 않으며, 상대 경로는
+  현재 폴더에 따라 달라집니다.
+- 홈 디렉터리 안의 경로인데 링크를 따라가면 홈 디렉터리 밖으로 나가는 경우,
+  설치와 제거는 아무것도 바꾸기 전에 중단됩니다.
+
+## 문제와 해결 방법
+
+| 보이는 현상 | 할 일 |
+| --- | --- |
+| 규칙 파일이 잘못된 폴더에 있습니다 | `CLINE_DIR`를 확인하세요. Cline이 보는 값과 같게 설정한 다음 다시 설치하세요 |
+
+모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
+[적합성 게이트](/docs/harnesses#conformity-gate),
+[자주 발생하는 문제](/docs/harnesses#common-problems).

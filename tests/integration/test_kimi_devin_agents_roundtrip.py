@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Kimi Code and Windsurf install, verify, update and uninstall their native subagents.
 
 Kimi Code writes one ``<name>.md`` sub-agent per Apothem agent into
-``<project>/.kimi-code/agents/``; Windsurf (Devin Local) writes eleven of them into
+``<project>/.kimi-code/agents/``; Windsurf (Devin Local) writes nine of them into
 ``<project>/.devin/agents/`` and holds back the three that need web tools. Neither
 writes a user-level agents folder, the shared ``.agents/agents`` root or a copy in
 the Claude Code folder. The Kimi tests also cover the move from the layout earlier
@@ -85,10 +83,10 @@ def test_install_writes_one_native_file_per_agent_into_the_project(
         assert b"\r" not in data, "LF only"
 
 
-def test_kimi_installs_all_fourteen_and_windsurf_eleven() -> None:
-    assert len(_SOURCES) == 14
-    assert len(_names("kimi-code")) == 14
-    assert len(_names("windsurf")) == 11
+def test_kimi_installs_all_twelve_and_windsurf_nine() -> None:
+    assert len(_SOURCES) == 12
+    assert len(_names("kimi-code")) == 12
+    assert len(_names("windsurf")) == 9
 
 
 def test_windsurf_holds_back_exactly_the_three_web_agents(tmp_path: Path) -> None:
@@ -188,7 +186,7 @@ def test_install_update_verify_and_uninstall_round_trip(
     # Files the operator already keeps there: one an Apothem agent will replace,
     # one it never touches.
     agents.mkdir(parents=True)
-    (agents / "test-runner.md").write_text("operator test-runner\n", encoding="utf-8")
+    (agents / "quality-gate.md").write_text("operator quality-gate\n", encoding="utf-8")
     (agents / "my-agent.md").write_text("operator my-agent\n", encoding="utf-8")
 
     first = adapter.install({}, project=project)
@@ -198,11 +196,11 @@ def test_install_update_verify_and_uninstall_round_trip(
         Path(r.path).name: r.outcome for r in first.results if r.operation == mode
     }
     assert len(outcomes) == len(_names(public_id))
-    assert outcomes["test-runner.md"] == "updated"  # the operator's, backed up
+    assert outcomes["quality-gate.md"] == "updated"  # the operator's, backed up
     assert (agents / "my-agent.md").read_text(encoding="utf-8") == (
         "operator my-agent\n"
     )
-    assert "operator" not in (agents / "test-runner.md").read_text(encoding="utf-8")
+    assert "operator" not in (agents / "quality-gate.md").read_text(encoding="utf-8")
 
     # An update over an unchanged install rewrites nothing.
     update = adapter.update({}, project=project)

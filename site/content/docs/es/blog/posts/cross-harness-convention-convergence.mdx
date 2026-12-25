@@ -1,95 +1,86 @@
 ---
-title: "Convergencia de convenciones entre entornos"
-description: "Cómo Apothem mantiene coherente un único flujo de trabajo del operador en diecisiete entornos, pese a los formatos de configuración y las superficies de enforcement divergentes de cada proveedor."
+title: "Convergencia de convenciones entre harnesses"
+description: "Cómo Apothem mantiene un mismo flujo de trabajo del operador en veinte harnesses pese a las diferencias entre los formatos de configuración y los mecanismos de cumplimiento de cada proveedor."
 machineTranslated: true
-sourceHash: "af168c881e9225e3"
+sourceHash: "26f1312c53a768ba"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Diecisiete entornos, diecisiete opiniones sobre dónde vive la configuración y qué forma
-adopta. El trabajo de Apothem es lograr que el flujo de trabajo del operador se
-sienta idéntico en todos ellos: defines las convenciones una sola vez y se
-comportan igual, tanto si recurres a Claude Code como a Cursor o a Gemini CLI.
-Esta publicación cubre las dos divergencias que Apothem reconcilia: el formato
-de configuración y la superficie de enforcement.
+Veinte harnesses, veinte opiniones sobre dónde vive la configuración y qué
+forma tiene. La tarea de Apothem es que el flujo de trabajo del operador se sienta idéntico
+en todos: escribes las convenciones una vez y se comportan igual,
+ya sea que uses Claude Code, Grok Build o Gemini CLI. Esta entrada cubre las
+dos divergencias que Apothem concilia: el formato de configuración y el mecanismo de cumplimiento.
 
 ## La divergencia de formato
 
-Cada entorno lee sus reglas desde una forma de archivo diferente. El perfil de
-Apothem guarda la intención del operador en una única forma neutral; cada
-adaptador renderiza esa intención en la forma que su entorno espera.
+Cada harness lee sus reglas desde una forma de archivo distinta. El perfil de Apothem
+guarda la intención del operador en una sola forma neutral; cada adaptador convierte esa
+intención en la forma que espera su harness.
 
-| Forma | Entornos (ejemplos) | Lo que emite Apothem |
+| Forma | Harnesses (ejemplos) | Qué genera Apothem |
 | --- | --- | --- |
-| Archivos de reglas `.md` planos en un directorio | claude-code | Archivos de reglas en bruto copiados en el árbol de reglas del entorno |
-| Un archivo de reglas fusionado en un directorio de reglas | windsurf, trae | Un único archivo `apothem-rules.md` con el frontmatter de activación que lee el entorno |
-| Reglas `.mdc` de Cursor | cursor | Un único archivo de reglas `.mdc` que lleva la cabecera de metadatos que Cursor espera |
-| Documento de instrucciones de archivo único | codex, gemini-cli, github-copilot, zed | Un documento concatenado —`AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, `.rules`— ensamblado a partir del conjunto de reglas del perfil |
+| Archivos de reglas `.md` sueltos en un directorio | claude-code | Archivos de reglas copiados tal cual en el árbol de reglas del harness |
+| Un solo archivo de reglas combinado en un directorio de reglas | windsurf, trae | Un archivo `apothem-rules.md` con el frontmatter de activación que lee el harness |
+| Reglas `.mdc` de Grok Build | grok-build | Un archivo de reglas `.mdc` con el encabezado de metadatos que espera Grok Build |
+| Documento de instrucciones de un solo archivo | codex, gemini-cli, github-copilot, zed | Un documento concatenado (`AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, `.rules`) armado a partir del conjunto de reglas del perfil |
 
-Un entorno de `.md` plano toma las reglas tal cual. Un entorno de archivo
-fusionado toma un único archivo de reglas cuyo frontmatter establece cuándo se
-aplican las reglas. Un entorno `.mdc` necesita la cabecera de metadatos de
-Cursor al principio de su archivo de reglas. Un entorno
-de archivo único necesita todo el conjunto de reglas aplanado en un solo
-documento con un orden de secciones estable, para que el operador lea las mismas
-convenciones en la misma secuencia sin importar el destino. El perfil neutral es
-la única fuente de verdad; la divergencia vive por completo en el paso de
-renderizado de cada adaptador.
+Un harness de archivos `.md` sueltos toma las reglas al pie de la letra. Un harness de archivo combinado toma un
+solo archivo de reglas cuyo frontmatter define cuándo se aplican. Un harness `.mdc` necesita
+el encabezado de metadatos de Grok Build al principio de su archivo de reglas. Un harness de un solo archivo necesita
+todo el conjunto de reglas aplanado en un documento con un orden de secciones estable, para que
+el operador lea las mismas convenciones en la misma secuencia sin importar el
+destino. El perfil neutral es la única fuente de verdad; la divergencia vive
+por completo en el paso de generación de cada adaptador.
 
 ## El orden de las secciones es el ancla de la convergencia
 
-Aplanar muchas reglas en un solo documento corre el riesgo de barajarlas entre
-entornos, de modo que las mismas convenciones aterrizan en un orden distinto en
-`AGENTS.md` que en `GEMINI.md`. Apothem fija el orden en el nivel del perfil: el
-conjunto de reglas tiene una secuencia declarada, y cada adaptador de archivo
-único la recorre en ese orden. El operador que memoriza «las convenciones de
-nomenclatura van antes que las de commit» en un entorno encuentra la misma
-secuencia en todos los demás. La convergencia no es un accidente del
-renderizado: es una propiedad que el perfil fija.
+Aplanar muchas reglas en un documento conlleva el riesgo de que se reordenen entre harnesses,
+de modo que las mismas convenciones queden en `AGENTS.md` en un orden distinto que en
+`GEMINI.md`. Apothem fija el orden en el nivel del perfil: el conjunto de reglas tiene una
+secuencia declarada, y cada adaptador de un solo archivo la recorre en ese orden. El
+operador que memoriza que "las convenciones de nombres van antes que las de commits" en
+un harness encuentra la misma secuencia en todos los demás. La convergencia no es un
+accidente de la generación: es una propiedad que el perfil fija.
 
-## La divergencia de enforcement
+## La divergencia de cumplimiento
 
-El formato de configuración es la mitad visible. La mitad más difícil es el
-enforcement: cómo se exige el cumplimiento de una convención en el momento en
-que el operador (o el agente) actúa.
+El formato de configuración es la mitad visible. La mitad más difícil es el cumplimiento: cómo se
+exige una convención en el momento en que el operador (o el agente) actúa.
 
-### Hooks nativos PreToolUse
+### Hooks PreToolUse nativos
 
-claude-code, codex y qwen-code exponen superficies de hooks nativas. Un hook
-PreToolUse se dispara antes de que una llamada a herramienta se ejecute, la
-inspecciona y la bloquea o la reescribe. Esto es enforcement en tiempo real: una
-regla contra escribir artefactos de planificación en una ubicación global se
-convierte en un hook que rechaza la escritura antes de que toque el disco.
-Apothem materializa estos hooks directamente en la configuración de hooks del
-entorno, de modo que la convención la hace cumplir el runtime del entorno.
+claude-code, codex y qwen-code ofrecen mecanismos de hooks nativos. Un hook PreToolUse
+se dispara antes de que se ejecute una llamada a una herramienta, la inspecciona y la bloquea o la reescribe. Esto
+es cumplimiento en tiempo real: una regla contra escribir artefactos de planificación en una ubicación
+global se convierte en un hook que rechaza la escritura antes de que toque el disco. Apothem
+materializa estos hooks directamente en la configuración de hooks del harness, así que el
+entorno de ejecución del harness hace cumplir la convención.
 
-### Disciplina basada en envoltura en el resto
+### Disciplina basada en instrucciones en los demás
 
-Los entornos restantes no exponen una superficie de hooks previa a la ejecución
-equivalente que Apothem controle. Apothem no puede instalar una puerta en tiempo
-de ejecución donde el entorno no ofrece ningún punto de conexión para ello. En
-su lugar, la convención se transporta como texto de instrucciones en la
-configuración materializada: el agente lee la regla y queda obligado por ella,
-pero ningún mecanismo en tiempo de ejecución intercepta una acción que la
-infringe. Apothem hace explícita la diferencia en lugar de fingir que existe
-paridad: una convención respaldada por un hook y una convención respaldada por
-instrucciones no son la misma garantía, y el operador ve qué entornos aplican el
-enforcement en tiempo de ejecución y cuáles dependen de la disciplina por
-instrucciones.
+Los demás harnesses no ofrecen un mecanismo de hooks previo a la ejecución equivalente que
+Apothem controle. Apothem
+no puede instalar un control que actúe durante la ejecución donde el harness no ofrece dónde conectarlo.
+En su lugar, la convención se transmite como texto de instrucciones en la configuración
+materializada: el agente lee la regla y queda obligado por ella, pero ningún mecanismo activo durante la ejecución
+intercepta una acción que la incumpla. Apothem hace explícita la diferencia en lugar
+de fingir que hay paridad: una convención respaldada por un hook y una
+convención respaldada por instrucciones no dan la misma garantía, y el operador
+ve qué harnesses la hacen cumplir durante la ejecución y cuáles dependen de la disciplina de
+las instrucciones.
 
 ## Qué significa la convergencia en la práctica
 
-El operador escribe una sola convención. Apothem la renderiza en diecisiete formatos
-y le adjunta el enforcement más fuerte que cada entorno admite: un hook nativo
-donde existe la superficie, texto de instrucciones donde no existe. El flujo de
-trabajo converge; las garantías se enuncian con honestidad por entorno.
+El operador escribe una convención. Apothem la convierte en veinte formatos y
+le agrega el mecanismo de cumplimiento más fuerte que admite cada harness: un hook nativo donde
+existe el mecanismo y texto de instrucciones donde no. El flujo de trabajo converge;
+las garantías se declaran con honestidad para cada harness.
 
-Por eso `apothem verify` importa en todos los frentes: donde ningún hook en
-tiempo de ejecución puede atrapar la deriva, el operador ejecuta `verify` para
-detectar una configuración de entorno que se ha desviado del perfil. El comando
-verify es el respaldo de convergencia para cada entorno que carece de
-enforcement nativo.
+Por eso `apothem verify` importa en todos los casos: donde ningún hook activo durante la ejecución
+puede detectar una desviación, el operador ejecuta `verify` para detectar una configuración de harness que se
+ha apartado del perfil. El comando verify es la red de respaldo de la convergencia para
+todo harness que carece de cumplimiento nativo.
 
-Lee la superficie de enforcement por entorno en [Entornos](/docs/harnesses) y la
-mecánica de los adaptadores en
-[el análisis profundo del diseño de adaptadores](/docs/blog/posts/multi-harness-adapter-design).
+Consulta el mecanismo de cumplimiento de cada harness en [Harnesses](/docs/harnesses) y el
+funcionamiento de los adaptadores en
+[el análisis a fondo del diseño de adaptadores](/docs/blog/posts/multi-harness-adapter-design).

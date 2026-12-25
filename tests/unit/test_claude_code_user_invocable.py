@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Claude Code receives the skill user-invocability key it reads.
 
 Claude Code reads ``user-invocable`` (``false`` hides a skill from the ``/``
@@ -50,21 +48,31 @@ def _assert_translated(skills_dir: Path) -> None:
             assert fields["user-invocable"] is _fm(source)["userInvocable"], skill
 
 
+def _claude_plugin_skills(tmp_path: Path) -> Path:
+    """Write the plugin `apothem install` gives Claude Code; return its skills."""
+    from apothem.harnesses.claude_code import plugin as claude_plugin
+
+    marketplace = tmp_path / "marketplace"
+    claude_plugin.stage(marketplace, grants=None, harness_root=tmp_path / ".claude")
+    return marketplace / "apothem" / "skills"
+
+
 def test_claude_code_install_translates_user_invocable(tmp_path: Path) -> None:
-    install_driver.run_install("claude_code", harness_root=tmp_path)
-    _assert_translated(tmp_path / "skills")
+    skills = _claude_plugin_skills(tmp_path)
+    _assert_translated(skills)
     for name in _NOT_USER_INVOCABLE:
-        text = (tmp_path / "skills" / name / "SKILL.md").read_text("utf-8")
+        text = (skills / name / "SKILL.md").read_text("utf-8")
         assert re.search(r"^user-invocable: false$", text, re.MULTILINE)
 
 
 def test_claude_code_reinstall_is_unchanged(tmp_path: Path) -> None:
-    install_driver.run_install("claude_code", harness_root=tmp_path)
-    run = install_driver.run_install("claude_code", harness_root=tmp_path)
-    for operation in ("native_skills", "command_skills"):
-        skill_results = [r for r in run.results if r.operation == operation]
-        assert skill_results, operation
-        assert {r.outcome for r in skill_results} == {"unchanged"}, operation
+    from apothem.harnesses.claude_code import plugin as claude_plugin
+
+    marketplace = tmp_path / "marketplace"
+    root = tmp_path / ".claude"
+    claude_plugin.stage(marketplace, grants=None, harness_root=root)
+    again = claude_plugin.stage(marketplace, grants=None, harness_root=root)
+    assert again == ("unchanged", None)
 
 
 def test_plugin_tree_translates_user_invocable(tmp_path: Path) -> None:

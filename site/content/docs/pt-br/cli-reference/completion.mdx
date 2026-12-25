@@ -2,89 +2,61 @@
 title: "completion"
 description: "Referência da CLI para o comando apothem completion."
 machineTranslated: true
-sourceHash: "9ab2c1cd3f4b9f04"
+sourceHash: "12f4e7a4a3da0f74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Imprime em stdout um script de autocompletar de shell para o shell solicitado.
-Habilitar o autocompletar é **opcional**: este comando apenas imprime o script —
-ele nunca edita os arquivos de inicialização do seu shell. Você mesmo anexa a
-saída ao arquivo de autocompletar do shell.
+Imprime um script que faz o `<TAB>` completar os comandos, as opções e os nomes de
+`--harness` do `apothem` no seu shell. O comando apenas imprime: ele nunca edita os
+arquivos de inicialização do shell, por isso é você quem adiciona a saída.
 
-## Sinopse
+## Sintaxe
 
 ```
 apothem completion bash|zsh|fish|powershell
 ```
 
-O script emitido habilita o autocompletar com `<TAB>` dos subcomandos e
-sinalizadores do `apothem` e — para a opção `--harness` — dos ids de harness
-registrados mais `all`.
+## Como ativar o preenchimento em cada shell
 
-## Shells suportados
-
-| Shell | Como o script é produzido |
-|---|---|
-| `bash` | O script nativo de autocompletar bash do Click. |
-| `zsh` | O script nativo de autocompletar zsh do Click. |
-| `fish` | O script nativo de autocompletar fish do Click. |
-| `powershell` | Um script `Register-ArgumentCompleter` gerado pela classe de autocompletar do PowerShell que o Apothem registra no Click (o Click não traz nenhuma nativamente), acionando o mesmo protocolo de autocompletar que os outros shells. |
-
-Solicitar qualquer outro shell sai com `64` e a lista de shells suportados.
-
-## Habilitar o autocompletar por shell
-
-O comando `apothem` precisa estar no seu `PATH` primeiro. Os instaladores de uma
-única etapa gravam um shim `apothem` em `$HOME/.local/bin` (POSIX) ou
-`%LOCALAPPDATA%\Microsoft\WindowsApps` (Windows) e nunca editam o seu `PATH`;
-por isso, adicione esse diretório se ele ainda não estiver listado. Em seguida,
-habilite o autocompletar anexando o script ao arquivo de autocompletar do shell
-e reiniciando o shell:
+Antes, `apothem` precisa estar
+[no seu `PATH`](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer).
+Adicione o script ao arquivo do seu shell e reinicie o shell:
 
 ```bash
-# bash — append to your bashrc
+# bash
 apothem completion bash >> ~/.bashrc
 
-# zsh — append to your zshrc
+# zsh
 apothem completion zsh >> ~/.zshrc
 
-# fish — write to the fish completions directory
+# fish
 apothem completion fish > ~/.config/fish/completions/apothem.fish
 ```
 
 ```powershell
-# PowerShell — append the completer registration to your profile
+# PowerShell
 apothem completion powershell >> $PROFILE
 ```
 
-Para experimentar o autocompletar apenas na sessão atual, sem editar nenhum
-arquivo, carregue o script diretamente com source (bash/zsh):
-`source <(apothem completion bash)`.
-
-## Por que é opcional
-
-O Apothem nunca edita silenciosamente os arquivos de inicialização do shell de
-um operador. Os instaladores imprimem uma dica de uma linha que aponta para este
-comando; o operador decide se habilita o autocompletar e a qual arquivo anexar
-o script. Isso mantém a pegada da instalação previsível e reversível — remover
-o bloco anexado desabilita o autocompletar.
+Para testar apenas na sessão atual do bash ou do zsh, execute
+`source <(apothem completion bash)` ou `source <(apothem completion zsh)`. Para
+desativar o preenchimento, remova as linhas que você adicionou; no fish, apague
+`~/.config/fish/completions/apothem.fish`.
 
 ## Opções
 
 | Opção | Descrição |
 |---|---|
-| `SHELL` | Um de `bash`, `zsh`, `fish`, `powershell` (argumento posicional obrigatório). |
+| `SHELL` | `bash`, `zsh`, `fish` ou `powershell` (obrigatório). |
 | `-h`, `--help` | Mostra a ajuda e sai. |
 
 ## Códigos de saída
 
 | Código | Significado |
 |---|---|
-| 0 | Script de autocompletar emitido |
-| 64 | Shell não suportado solicitado, ou outro erro de uso, como uma opção desconhecida. `completion` não tem modo `--json`: ele imprime um script, e passar `--json` é por si só um erro de uso. |
+| 0 | Script impresso. |
+| 64 | Shell não compatível ou outro erro de uso. `--json` é um deles: este comando não tem saída JSON. |
 
 ## Veja também
 
-- [apothem install](/docs/cli-reference/install) — instala uma configuração de harness
-- [apothem harnesses](/docs/cli-reference/harnesses) — os ids de harness que o autocompletar de `--harness` oferece
-- [Referência da CLI](/docs/cli-reference) — todos os subcomandos
+- [apothem harnesses](/docs/cli-reference/harnesses): os nomes que `--harness` aceita
+- [Referência da CLI](/docs/cli-reference): todos os comandos

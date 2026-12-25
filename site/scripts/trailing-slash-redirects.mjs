@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Trailing-slash redirect stubs for the static export.
 //
 // Next's static export (without `trailingSlash`) writes `/docs/install` as

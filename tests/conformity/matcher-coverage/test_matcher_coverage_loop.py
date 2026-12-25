@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Mechanized coverage loop: every conformity matcher carries a regression fixture.
 
 Why this loop exists. The conformity matchers under

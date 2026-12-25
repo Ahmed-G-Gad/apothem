@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Translate a source skill's tool allow-list to the key Qwen Code reads.
 
 Qwen Code reads a skill's tool allow-list from the camelCase ``allowedTools``
@@ -101,6 +99,17 @@ def translate_allowed_tools(text: str) -> str:
     where it would reject a scalar ``allowedTools``. Text with no top-level
     ``allowed-tools`` key, or one that already has an ``allowedTools`` key, is
     returned unchanged, so the translation is idempotent.
+
+    Returns:
+        The rewritten text, or *text* itself when there is nothing to translate.
+
+    Example:
+        >>> print(translate_allowed_tools("---\\nallowed-tools: Read, Bash\\n---\\n"), end="")
+        ---
+        allowedTools:
+          - "Read"
+          - "Bash"
+        ---
     """
     parts = split_frontmatter(text)
     if parts is None:

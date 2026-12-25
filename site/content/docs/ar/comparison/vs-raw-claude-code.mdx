@@ -1,45 +1,44 @@
 ---
-title: "\u200FApothem مقابل تهيئة Claude Code اليدوية"
-description: "صيانة شجرة التهيئة الأصلية الكاملة لـ Claude Code يدويًّا، مقابل إدارتها عبر الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Claude Code الخام"
+description: "ما تكتبه يدويًا في مجلد ~/.claude الخاص بأداة Claude Code، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "71c12697cb396172"
+sourceHash: "6d962b37a20002d2"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يحتفظ <bdi>Claude Code</bdi> (من المُصنّع <bdi>Anthropic</bdi>) بتهيئته الأصلية تحت
-<bdi>`~/.claude/`</bdi>. ومحوِّل <bdi>claude-code</bdi> في <bdi>Apothem</bdi> هو محوِّل السطح
-الكامل: فهو ينشر المتن المشترك مباشرةً إلى تلك الشجرة. وتقابل هذه الصفحة بين صيانة
-التهيئة يدويًّا وإدارتها بـ <bdi>Apothem</bdi>.
+يقرأ <bdi>Claude Code</bdi> إعداداته وقواعده ومهاراته ووكلاءه وأنماط الإخراج من
+`~/.claude/`، أو من المجلد الذي يسمّيه `CLAUDE_CONFIG_DIR`، ومن الإضافات
+([الإعدادات](https://code.claude.com/docs/en/settings)). وهو الأداة الوحيدة التي
+تحصل على أنماط الإخراج وشريط الحالة من Apothem.
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | `~/.claude/CLAUDE.md` | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
+| القواعد | ملفات في `~/.claude/rules/` | تُكتَب في المجلد نفسه |
+| المهارات والأوامر | ملفات في `~/.claude/skills/` و`~/.claude/commands/` | في إضافة Apothem، باسم `/apothem:<name>` |
+| المساعِدون المفوَّضون وأنماط الإخراج | ملفات في `~/.claude/agents/` و`~/.claude/output-styles/` | في إضافة Apothem |
+| الخطّافات | مُدخَلات في `~/.claude/settings.json` | مُدخَلات للأحداث `SessionStart` و`PreToolUse` و`PostToolUse` و`PostToolUseFailure` و`Stop` في ذلك الملف |
+| شريط الحالة | `statusLine` في `settings.json` | يُثبَّت السكربت؛ وأنت من يشغّله |
 
-| المهمة | تهيئة يدوية | يديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة القواعد والوكلاء والأوامر والمهارات | تحرير كل سطح في <bdi>`~/.claude/`</bdi> يدويًّا | كتابتها مرّةً واحدة في المتن المشترك |
-| صيانة أنماط الإخراج وأشرطة الحالة | تحرير يدوي لكل سطح | منشورة من المتن المشترك |
-| تهيئة الخطّافات | تحرير مدخلات خطّافات <bdi>`settings.json`</bdi> يدويًّا | منشورة (<bdi>PreToolUse/PostToolUse/Stop/SessionStart</bdi>) |
-| إبقاء التهيئة متوائمة مع أُطُر العمل الأخرى | يدويًّا، لكل أداة | تلقائيًّا عند <bdi>`apothem update`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness claude-code`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## ما يبقى لك
 
-ينشر المحوِّل القواعد والوكلاء والأوامر والمهارات وأنماط الإخراج وأشرطة الحالة
-و<bdi>`settings.json`</bdi> إلى <bdi>`~/.claude/`</bdi>. وتُهيَّأ الخطّافات الأصلية
-<bdi>PreToolUse</bdi> و<bdi>PostToolUse</bdi> و<bdi>Stop</bdi> و<bdi>SessionStart</bdi> من المتن
-المشترك.
+- كل ملف `CLAUDE.md` في المشاريع، وملفاتك الخاصة في المجلدات أعلاه.
+- خوادم MCP لديك، والنموذج وسائر الإعدادات التي لا يضبطها Apothem.
 
-يكتب <bdi>Apothem</bdi> كتلة مُدارة واحدة محدَّدة بعلامات داخل <bdi>`~/.claude/CLAUDE.md`</bdi> على مستوى المستخدم. ويعيد <bdi>`apothem update`</bdi> كتابة تلك الكتلة وحدها، ويُبقي نصّك خارجها. أما ملفات <bdi>`CLAUDE.md`</bdi> الخاصّة بالمشروع فلا تُمسّ. ويحكم <bdi>Apothem</bdi> الأسطح المنشورة من حولها.
+## الانتقال من إعدادك الحالي
 
-## مسار الترحيل
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل قواعدك ووكلاءك وأوامرك ومهاراتك الموجودة في <bdi>`~/.claude/`</bdi> إلى المتن المشترك.
-3. اترك <bdi>`CLAUDE.md`</bdi> في مكانه. يُبقي <bdi>Apothem</bdi> نصّك خارج كتلته المُدارة، ولا يُعيد كتابة إلا تلك الكتلة.
-4. شغّل <bdi>`apothem install --harness claude-code`</bdi> لنشر المتن المشترك.
-5. شغّل <bdi>`apothem verify --harness claude-code`</bdi> للتأكّد من وصول التهيئة.
-6. استخدم <bdi>`apothem update --harness claude-code`</bdi> مع كل تغيير لاحق.
+```bash
+apothem install --harness claude-code
+apothem verify --harness claude-code
+```
 
-## اقرأ تاليًا
+شغِّل `apothem update --harness claude-code` بعد أن تغيّر الملف التعريفي أو تحدِّث
+Apothem.
 
-- [مرجع محوِّل <bdi>Claude Code</bdi>](/docs/harnesses/claude-code)
-- [نظرة عامة على المقارنة](/docs/comparison)
+تجد في [صفحة Claude Code](/docs/harnesses/claude-code) كل ملف وكل قيد وكل مشكلة معروفة.

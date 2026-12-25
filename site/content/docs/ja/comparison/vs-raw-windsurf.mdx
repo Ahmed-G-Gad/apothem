@@ -1,52 +1,37 @@
 ---
-title: "Apothem と素の Windsurf 構成の比較"
-description: ".devin/rules/ で Windsurf のルールを手作業で保守するのと、apothem の共有プロファイルからレンダリングするのとの比較。"
+title: "素の Windsurf 設定と Apothem の比較"
+description: "Windsurf（Devin Desktop）のルール、サブエージェント、フックのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "8449f086072b1afe"
+sourceHash: "45b6dd46f8fea57c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Windsurf は現在 Devin Desktop となっており、`.devin/rules/` ディレクトリから
-ルールを読み込みます（これが推奨される場所で、フォールバックの `.windsurf/rules/`
-より優先されます）。Apothem の
-windsurf アダプターは、ディレクトリベースのルールを共有プロファイルから
-レンダリングします。このページでは、その構成を手作業で保守する場合と apothem で
-管理する場合を対比します。
+Windsurf は現在 Devin Desktop という名前です。ルールを `.devin/rules/` から読み込み、以前の `.windsurf/rules/` と `.windsurfrules` も引き続き読み込みます（[rule files](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)）。
 
-## 手間の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `.devin/rules/` 内のファイル | あなたのファイルと並ぶ 1 つのファイル `.devin/rules/apothem-rules.md` |
+| スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
+| サブエージェント | Devin のツール名を指定した `.devin/agents/` 内のファイル | そのフォルダーに変換した 9 個のファイル。ウェブ系のツールが必要な 3 つは、Devin がそのツール名を文書化するまで除外 |
+| フック | Devin の設定ファイルの `hooks` キー | `.devin/config.local.json` に 2 つ: `SessionStart` と `PostToolUse`。ツール呼び出し前のガードはなく、`hooks.json` を読む旧 Cascade モード向けのものもありません |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| ルールを書く | `.windsurf/rules/` 配下の各ファイルを手で書く | 共有コーパスからレンダリング |
-| ルール形式を 1 つに保つ | `.windsurf/rules/` と単一ファイルの `.windsurfrules` のどちらかを手で選ぶ | アダプターが書き込むのは `.devin/rules/` のみ |
-| ルールを他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 再利用可能なスキルとコマンドを共有する | 各スキルフォルダーを `~/.agents/skills/` へ手でコピーし、コピーを最新に保つ | アダプターが `~/.agents/skills/` に書き込み、すべてのプロジェクトで 1 つのコピーを共有し、`apothem update` で更新 |
-| 再利用可能なヘルパーを同期し続ける | `.devin/agents/` 配下の各 Devin Local サブエージェントファイルを手で書き、Devin のツール名に追従する | ツールを変換した 11 個のヘルパーを `.devin/agents/` に書き込み、`apothem update` で更新 |
-| 構成が正しいか検証する | 手作業での確認 | `apothem verify --harness windsurf --project <path>` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## apothem が管理するもの
+## そのまま残るもの
 
-windsurf アダプターは共有ルールを 1 つのファイル
-`<project>/.devin/rules/apothem-rules.md` へレンダリングし、単一ファイルの
-`.windsurfrules` は書き込みません。また、Apothem のヘルパーのうち 11 個を
-Devin Local のサブエージェントとして `<project>/.devin/agents/` に書き込みます。
-Web ツールを必要とする 3 個は、Devin がそれらのツール名を文書化するまで待機します。
-セッションブートストラップとコンテキストサイズのアドバイザリーという 2 つの Devin Local
-フックを `<project>/.devin/config.local.json` に登録します。旧来の Cascade モードは
-別のフック形式（`hooks.json`）を読み込みますが、アダプターはこれを書き込みません。
-ツール呼び出しのガードは登録しないため、ガードレールの意図はツール呼び出しの傍受地点では
-なくルールの文章の中に存在します。共有ルールへの変更はすべて、次の
-`apothem update` でファイルを再レンダリングします。
+- ほかのルールファイル、MCP サーバー、共有の Devin 設定。
+- `.devin/config.local.json` 内のあなた自身のエントリー。
 
-## 移行パス
+## 乗り換え
 
-1. まだ作成していなければ、`apothem profile init` を実行して共有プロファイルを作成します。
-2. 既存の `.windsurf/rules/`（および任意の単一ファイル `.windsurfrules`）からルールを、共有コーパスへ移します。
-3. `apothem install --harness windsurf --project <path>` を実行して、`.devin/rules/` ディレクトリをレンダリングします。
-4. `apothem verify --harness windsurf --project <path>` を実行して、構成が配置されたことを確認します。
-5. 以降の変更には毎回 `apothem update --harness windsurf --project <path>` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読む
+```bash
+apothem install --harness windsurf --project <path>
+apothem verify --harness windsurf --project <path>
+```
 
-- [Windsurf アダプターリファレンス](/docs/harnesses/windsurf)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness windsurf --project <path>` を実行してください。
+
+`.windsurf/rules/` や `.windsurfrules` に残したルールは、Apothem のファイルと並んで引き続き読み込まれます。同じ内容のものは削除してください。
+
+すべてのファイル、制限、既知の問題は [Windsurf のページ](/docs/harnesses/windsurf)にあります。

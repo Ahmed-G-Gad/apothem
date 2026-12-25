@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Unit tests for the lib/frontmatter probing utility.
 
@@ -39,9 +37,7 @@ class TestExtractFrontmatter:
         assert fm.extract_frontmatter(path) is None
 
     def test_skips_leading_authorship_comment(self, tmp_path: Path) -> None:
-        path = _write(
-            tmp_path, "<!-- SPDX-License-Identifier: MIT -->\n---\nname: x\n---\nbody"
-        )
+        path = _write(tmp_path, "---\nname: x\n---\nbody")
         assert fm.extract_frontmatter(path) == "name: x"
 
     def test_unreadable_path_returns_none(self, tmp_path: Path) -> None:

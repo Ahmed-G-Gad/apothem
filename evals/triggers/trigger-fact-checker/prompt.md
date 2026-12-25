@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Fact-check this claim before it goes into our docs, with sources: 'SQLite is faster than PostgreSQL for every workload.'

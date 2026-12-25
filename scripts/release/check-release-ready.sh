@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Gate post-release follow-up work. The script is intentionally small and
 # strict: follow-up steps must target an existing non-draft release and
@@ -87,7 +86,7 @@ done
 # name into dist/release-assets/, the path checked here: download the
 # published asset there (see the release-cycle runbook) or build it first.
 # The required names must stay in step with VENDORED in
-# scripts/release/generate_sbom.py (rpds-py is apothem-authored and absent).
+# scripts/release/generate_sbom.py (rpds-py is Apothem's own code and absent).
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly SBOM_PATH="${REPO_ROOT}/dist/release-assets/sbom.cdx.json"
 if [[ ! -f "${SBOM_PATH}" ]]; then

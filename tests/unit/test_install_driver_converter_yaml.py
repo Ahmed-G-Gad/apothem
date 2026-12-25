@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Rendered agent frontmatter must be valid, round-tripping YAML.
 
 Regression guard for the converter family in ``install_driver_converters``:

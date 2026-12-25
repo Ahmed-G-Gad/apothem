@@ -1,55 +1,46 @@
 ---
 title: "البدء السريع"
-description: "ثبِّت Apothem، وألِّف ملفًا تعريفيًا، وجسِّد أول إطار عمل لك وتحقَّق منه — جولة بالنسخ واللصق مع المخرجات المتوقَّعة."
+description: "ثبِّت Apothem، واجعل الملف التعريفي ملفك، وطبِّقه على أداتك الأولى وتحقّق من النتيجة: جولة بالنسخ واللصق مع الخرج المتوقَّع."
 machineTranslated: true
-sourceHash: "549fab5f56f4cf9e"
+sourceHash: "b3443fffc405529f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-هذا هو المسار السريع من لا شيء إلى إعداد إطار عمل مُتحقَّق منه: ثبِّت، وألِّف
-الملف التعريفي المشترك، وجسِّد الإعداد الأصلي لأداة واحدة، وأكِّده، وأجرِ أول
-تعديل لك. كل أمر حقيقي وقابل للتشغيل بالنسخ واللصق، وتُظهر كل خطوة ما يطبعه
-التشغيل النظيف. يكتمل التثبيت نفسه في أقل من دقيقتين؛ وتحرير الملف التعريفي هو
-الجزء الوحيد الذي يستغرق من الوقت ما تريده.
+خمس خطوات تنقلك من لا شيء إلى أداة واحدة مُعَدّة من ملفك التعريفي ومفحوصة. المثال هو **<bdi>Claude Code</bdi>**، الافتراضي في المثبِّت؛ ضع أي اسم
+من [قائمة المساعدات البرمجية](/docs/harnesses) مكانه. ولشرح أوفى
+لكل خطوة، اتّبع [الدرس التطبيقي](/docs/tutorials/getting-started) بدلًا من ذلك.
 
-في النهاية سيكون لديك إعداد إطار عمل عامل مُولَّد من ملف تعريفي كتبته بنفسك —
-وستعرف الأمر الوحيد الذي يدفع أي تغيير في الملف التعريفي مجددًا إلى أداة واحدة
-أو إلى جميع الأدوات.
+تحتاج إلى <bdi>Python 3.10</bdi> أو أحدث، و`git` و`gpg`. وإذا كنت تفضّل npx أو
+إضافة <bdi>Claude Code</bdi> أو امتداد محرّر، فراجع
+[التثبيت](/docs/install#choose-a-channel).
 
-<Callout title="تريد النسخة المتأنّية المشروحة؟">
-  يقطع [الدرس التعليمي للبدء](/docs/tutorials/getting-started) الطريق نفسه مع
-  شرح أوفى لكل خطوة ولسبب أهميتها. أما هذه الصفحة فهي الجولة المقتضبة التي
-  تُقدِّم المخرجات أولًا.
-</Callout>
+## 1. ثبِّت Apothem
 
-ستستخدم **<bdi>Claude Code</bdi>** إطارَ عمل للمثال — فهو الإطار الافتراضي
-للمُثبِّت. بدِّل اسم المحوّل في أي خطوة لاستهداف أداة أخرى؛ تضمّ
-[قائمة أُطُر العمل](/docs/harnesses) كل اسم مدعوم.
+استورد مفتاح التوقيع الخاص بالمشرف على المشروع مرة واحدة. يفحص المثبِّت الإصدار
+مقابله.
 
-## 1. ثبِّت <bdi>Apothem</bdi>
-
-يُشحَن <bdi>Apothem</bdi> بوصفه زمن التشغيل المكتفي ذاتيًا — يعمل المحرّك مباشرةً من شجرة مصدره مع اعتماديّات مُضمَّنة. أمر واحد يجلب المصدر، ويضع المحرّك، ويُجسِّد أول إطار عمل لك. يتحقّق الأمر من الإصدار الموقَّع أولًا: يتحقّق من وسم الإصدار الموقَّع مقابل مفتاح المشرف، وإذا كانت أداة [<bdi>cosign</bdi>](https://docs.sigstore.dev/cosign/system_config/installation/) مثبّتة فإنه يتحقّق أيضًا من أرشيف الإصدار الموقَّع. ويوقف أيُّ فحص فاشل التثبيتَ قبل أن يتغيّر <bdi>`~/.apothem`</bdi>، وإذا كان هناك مستنسخ <bdi>git</bdi> فيه تغييرات على ملفات متتبَّعة فإن التحديث يتوقّف حتى تُثبِّتها بـ <bdi>commit</bdi> أو تخبّئها بـ <bdi>stash</bdi>. استورِد مفتاح توقيع المشرف مرةً واحدة قبل أول تثبيت، وتحقّق من أن البصمة هي <bdi>`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`</bdi>:
-
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-ثم شغّل المُثبِّت:
+تأكّد من أن البصمة هي
+`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`، ثم شغِّل المثبِّت:
 
-```bash title="macOS · Linux · WSL2"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell 5.1+"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-يتطلّب المُثبِّت <bdi>Python 3.10+</bdi> على مستوى النظام، إضافةً إلى <bdi>`git`</bdi> و<bdi>`gpg`</bdi> (و<bdi>cosign</bdi> اختياريًا) للصيغة الشبكية. يتحقّق من المتطلّبات المُسبقة ويضع المحرّك تحت <bdi>`~/.apothem`</bdi>. وعندما يكون <bdi>`click`</bdi> أو <bdi>`rich`</bdi> مفقودًا، يثبّت الحزمة بعد موافقتك، أو عند استخدام <bdi>`--yes`</bdi> (<bdi>`-Yes`</bdi> في <bdi>PowerShell</bdi>) أو <bdi>`APOTHEM_AUTO_INSTALL_DEPS=1`</bdi>، وإلا فيتوقّف مع أمر <bdi>pip</bdi> الذي يجب تشغيله (راجع [المتطلّبات المُسبقة بلمحة](/docs/install#prerequisites-at-a-glance)). وعند الاكتمال يطبع لافتة الخطوات التالية؛ وفي <bdi>POSIX</bdi>، عندما يكون دليل الغلاف موجودًا بالفعل على <bdi>`PATH`</bdi>، تبدو اللافتة هكذا:
+يضع Apothem في `~/.apothem`، وينشئ ملفًا تعريفيًا، ويثبِّت
+تهيئة <bdi>Claude Code</bdi> ويتحقّق منها، ويضيف الأمر `apothem`. تبدأ الرسالة
+الختامية هكذا (وتختلف على Windows بكلمة أو اثنتين):
 
 ```text
 Installation complete.
@@ -57,199 +48,100 @@ Installation complete.
 The 'apothem' command is on your PATH.
 
 Recommended first step — the guided setup (profile -> preview -> install):
-
   apothem quickstart
 ```
 
-<Callout title="التشغيل الأول دون ملف تعريفي">
-  إن لم يكن لديك ملف تعريفي بعد، ينسخ المُثبِّت الملف التعريفي المثال
-  (<bdi>`src/apothem/schemas/profile.example.yaml`</bdi> في شجرة المصدر) إلى
-  <bdi>`~/.config/apothem/profile.yaml`</bdi> ويتابع: فيُجسِّد أول إطار عمل لك
-  ويتحقّق منه في التشغيل نفسه. المثال عيّنة وليس ملفًا تعريفيًا فارغًا. حقول
-  الهوية فيه عناصر نائبة، لذا يطبع التثبيت ملاحظة، وهو يحتوي أيضًا على ثلاث قواعد
-  نموذجية، وخادمَي <bdi>MCP</bdi> نموذجيين (<bdi>`docs`</bdi> على
-  <bdi>`https://mcp.example.invalid/docs`</bdi>، وخادم <bdi>`filesystem`</bdi>
-  يُشغَّل بواسطة <bdi>`npx`</bdi>)، وتجاوزات لكل إطار عمل تحت
-  <bdi>`harnesses:`</bdi>، وقائمة تستبعد <bdi>`antigravity`</bdi>
-  و<bdi>`open-claw`</bdi> من <bdi>`--harness all`</bdi>. وأيّ إطار عمل يأخذ خوادم
-  <bdi>MCP</bdi> من الملف التعريفي، مثل <bdi>OpenCode</bdi> أو <bdi>Qwen Code</bdi>،
-  يحصل على الخادمين النموذجيين كليهما في إعداده الخاص. اجعل الملف التعريفي ملكك
-  في الخطوة 2، مع إزالة ما لا تريده، ثم طبِّقه بالأمر
-  <bdi>`apothem update --harness <name>`</bdi> كما في الخطوة 5.
-</Callout>
+يمكنك تخطّي ذلك الاقتراح: الخطوات أدناه تفعل الشيء نفسه يدويًا. وإذا قالت الرسالة
+بدلًا من ذلك أن تضيف مجلدًا إلى `PATH`، فافعل، أو استعمل المسار الكامل الذي
+تطبعه مكان `apothem`. وإذا توقف المثبِّت، مثلًا لأن
+`click` أو `rich` ناقص، فراجع
+[إذا فشل](/docs/install#if-it-fails).
 
-<Callout title={<>الأمر <bdi>apothem</bdi></>}>
-  يكتب المُثبِّت غلاف <bdi>`apothem`</bdi> في <bdi>`$HOME/.local/bin`</bdi>
-  (<bdi>POSIX</bdi>) أو في <bdi>`%LOCALAPPDATA%\Microsoft\WindowsApps`</bdi>
-  (<bdi>Windows</bdi>) ولا يعدّل <bdi>`PATH`</bdi> لديك أبدًا. وما إن يصبح ذلك
-  الدليل على <bdi>`PATH`</bdi> حتى تُشغِّل المحرّك مباشرةً بالصيغة
-  <bdi>`apothem <command>`</bdi>. وإن لم يكن على <bdi>`PATH`</bdi> بعد، تطبع
-  اللافتة المسار الكامل للغلاف (<bdi>`~/.local/bin/apothem`</bdi> افتراضيًا)، أو،
-  حين لا يُوضَع أي غلاف، أمرًا يُشغِّل المحرّك مع إبقاء المجلد الحالي خارج
-  <bdi>`sys.path`</bdi>؛ استخدم ما طبعته اللافتة بدلًا من <bdi>`apothem`</bdi> في
-  كل أمر.
-</Callout>
+## 2. اجعل الملف التعريفي ملفك
 
-يغطّي [دليل التثبيت](/docs/install) مسارات التثبيت الأخرى — إضافة
-<bdi>Claude Code</bdi> (<bdi>`/plugin marketplace add ahmed-g-gad/apothem`</bdi>
-ثم <bdi>`/plugin install apothem@apothem`</bdi>)؛ وامتدادات عائلة
-<bdi>VS Code</bdi> وغيرها من الامتدادات الأصلية للأدوات؛ وصيغة <bdi>npx</bdi> عند
-الطلب (<bdi>`npx @ahmed-g-gad/apothem <command>`</bdi>) — إلى جانب خيارات متغيّرات
-البيئة.
-
-## 2. أنشئ الملف التعريفي المشترك
-
-يكتب <bdi>`apothem profile init`</bdi> أصغر ملف تعريفي صالح وفق المخطط إلى
-<bdi>`~/.config/apothem/profile.yaml`</bdi>. وإذا كان ملف تعريفي موجودًا هناك
-بالفعل، كما حين ينسخ المُثبِّت المثال في الخطوة 1، يتوقّف <bdi>`init`</bdi> بخطأ
-ويترك الملف دون تغيير؛ مرِّر <bdi>`--force`</bdi> للكتابة فوقه، أو احتفظ بالملف
-وحرِّره كما هو موضّح أدناه. ومرِّر <bdi>`--profile PATH`</bdi> عندما تحتفظ بملف
-تعريفي خاص بمشروع أو بـ <bdi>CI</bdi> في مكان آخر.
+الملف التعريفي ملف واحد، `~/.config/apothem/profile.yaml`، يحوي ما تحصل عليه كل
+أداة. وضع لك المثبِّت نموذجًا لتبدأ منه. افتحه في محرّرك:
 
 ```bash
-apothem profile init
-apothem profile show --json
+apothem profile edit
 ```
 
-يستخدم الهيكل الأولي بيانات هوية نائبة زائفة، ومن الآمن تحريره قبل أن تُثبِّت أي
-مخرجات لإطار عمل. ويقرؤه <bdi>`show --json`</bdi> مجددًا ويُبلِغ عن الملف التعريفي
-المُتحقَّق منه مع ملء كل قيمة افتراضية، بدءًا بالحقل <bdi>`schema_version`</bdi>.
-بالنسبة إلى الهيكل الأولي الذي يكتبه <bdi>`profile init`</bdi>، يطبع الأمر المستند
-أدناه في سطر واحد؛ وهو مُوسَّع هنا. وإذا احتفظت بالملف التعريفي المثال الذي نسخه
-المُثبِّت في الخطوة 1، تُظهر المخرجات قيم المثال بدلًا من ذلك، بما فيها قواعده
-النموذجية وخوادم <bdi>MCP</bdi> والتجاوزات لكل إطار عمل.
+استبدل القيم المؤقتة للاسم والبريد الإلكتروني والموقع واسم GitHub تحت `identity:`،
+وأزِل ما لا تريده:
 
-```json
-{
-  "schema_version": 1,
-  "identity": {
-    "name": "Example User",
-    "role": "senior software engineer",
-    "email": "dev@example.invalid",
-    "github": "example-user"
-  },
-  "preferences": {
-    "language": "python",
-    "style": "concise"
-  },
-  "rules": [],
-  "seriousness": "PERSONAL_USE",
-  "enforcement": {
-    "sprints": false,
-    "agent_teams": false,
-    "multitasking": false,
-    "continuous_execution": false,
-    "learning_loop": false
-  },
-  "mcp_servers": {},
-  "agent_mcp_servers": {},
-  "harnesses": {},
-  "exclude_harnesses": [],
-  "workspace": {
-    "directory_name": ".apothem",
-    "scope": "project-local"
-  }
-}
-```
+- ثلاث `rules:` نموذجية؛
+- خادمان نموذجيان تحت `mcp_servers:`، هما `filesystem` و`docs`، تحصل عليهما أي أداة
+  تأخذ خوادمها من الملف التعريفي، مثل <bdi>OpenCode</bdi> أو <bdi>Qwen Code</bdi>؛
+- إعدادات نموذجية لأدوات مفردة تحت `harnesses:`؛
+- `antigravity` و`open-claw` تحت `exclude_harnesses:`، اللذان
+  يستبعدهما `--harness all`؛
+- `zed` تحت `install:`، `assume_present:`، الذي يعدّ <bdi>Zed</bdi> موجودًا على
+  جهازك.
 
-وهنا أيضًا يظهر التعديل المشوّه — إذا كان <bdi>YAML</bdi> غير صالح، يُبلِغ
-<bdi>`show`</bdi> عنه هنا، قبل كتابة أي إعداد لإطار عمل. اجعل الملف التعريفي ملكك
-بالأمر <bdi>`apothem profile edit`</bdi> (يفتحه في محرّرك) أو اضبط مفتاحًا واحدًا
-في مكانه:
+لتغيير قيمة واحدة دون فتح الملف:
 
 ```bash
 apothem profile set identity.name "Your Name"
 ```
 
-## 3. ثبِّت محوّلات أُطُر العمل
+```text
+✓ Set identity.name = 'Your Name'
+```
 
-جسِّد المحوّل الخاص بإطار عملك الأساسي. يقرأ هذا ملفك التعريفي ويكتب الإعداد
-الأصلي لتلك الأداة:
+يطبع `apothem profile show --json` كل إعداد مع قيمته الافتراضية مملوءة، أو
+يسمّي الخطأ حين لا يكون الملف صالحًا. وللبدء من أصغر ملف تعريفي
+صالح بدلًا من ذلك، شغِّل `apothem profile init --force`، الذي يكتب فوق الملف.
+ويشرح [حقول الملف التعريفي](/docs/reference/profile-fields) كل مفتاح.
+
+## 3. طبِّقه وافحص
 
 ```bash
-apothem install --harness claude-code
+apothem update --harness claude-code
+apothem verify --harness claude-code
 ```
 
 ```text
-✓ Installed claude-code -> /home/you/.claude/settings.json
+✓ Updated claude-code -> /home/you/.claude/settings.json
+✓ claude-code is verified at /home/you/.claude/settings.json
 ```
 
-تكتب المحوّلات ذات نطاق المشروع ملف قواعدها داخل مشروع، لذا تحتاج إلى
-<bdi>`--project PATH`</bdi>؛ ويكتب سبعة منها أيضًا مهارات وقواعد مشتركة في مجلّدات
-داخل دليلك المنزلي، ولا يغيّر <bdi>`--project`</bdi> مكان كتابتها. عايِن أي تثبيت
-دون كتابة ملفات باستخدام <bdi>`--dry-run`</bdi>:
+قد تظهر ملاحظات فوق هذه الأسطر. يخرج `verify` برمز غير الصفر حين
+يكون ملف ناقصًا أو فارغًا أو غير صالح، فيستطيع سكربت الاعتماد عليه. أضف
+`--profile PATH` ليفشل أيضًا حين لا يعود ملف مثبَّت مطابقًا لذلك
+الملف التعريفي. ويفحص `apothem doctor` كل أداة مثبَّتة دفعة واحدة، بما فيها الخطّافات.
+
+شغِّل `apothem update` مرة أخرى كلما غيّرت الملف التعريفي.
+
+## 4. أضف أداة أخرى
+
+بعض الأدوات تُهيَّأ لكل مشروع وتحتاج إلى `--project`. أضف `--dry-run` إلى
+أي تثبيت لترى ما كان سيكتبه:
 
 ```bash
-apothem install --harness cursor --project . --dry-run
-apothem install --harness cursor --project .
+apothem install --harness grok-build --project . --dry-run
+apothem install --harness grok-build --project .
 ```
 
-ثبِّت المجموعة الكاملة المستندة إلى السجلّ دفعةً واحدة بالخيار
-<bdi>`--harness all`</bdi>. ولأن هذا الاختيار يكتب ملفات بنطاق المشروع وملفات بنطاق
-المستخدم معًا، يطبع الأمر الأهداف الفعلية مُجمَّعةً حسب الموقع. وفي الطرفية
-التفاعلية يطلب التأكيد قبل الكتابة خارج جذر المشروع. ويكتب التشغيل بلا طرفية، أو
-التشغيل مع <bdi>`--yes`</bdi>، أو التشغيل مع <bdi>`--format json`</bdi> دون سؤال؛
-أما <bdi>`--dry-run`</bdi> فلا يكتب شيئًا. وشغّل المجموعة الكاملة بالأمر:
+ثماني أدوات من الأدوات الخاصة بالمشروع تكتب أيضًا المهارات والقواعد المشتركة في مجلدات
+في مجلدك الرئيسي، أيًّا كان ما يقوله `--project`؛
+ويسردها
+[مرجع التثبيت](/docs/cli-reference/install#folders-in-your-home-directory).
+
+لإعداد كل أداة مدعومة توجد على هذا الجهاز:
 
 ```bash
 apothem install --harness all --project .
 ```
 
-راجع [القائمة الكاملة لأُطُر العمل](/docs/harnesses) لكل اسم مدعوم،
-و[مرجع الأمر <bdi>install</bdi>](/docs/cli-reference/install) لمجموعة الخيارات
-الكاملة.
+يسمّي كل أداة يتخطّاها، ويسرد الملفات التي سيكتبها، ويسأل قبل أن
+يكتب خارج المشروع. ومع `--yes` أو `--format json`، أو دون طرفية،
+يكتب دون أن يسأل. ليس للأداة <bdi>GLM</bdi> برنامج يُعثَر عليه، لذلك لا تُثبَّت إلا باسمها (`--harness glm`).
 
-## 4. تحقَّق
+## 5. استعمله
 
-التجسيد نصف العمل فقط؛ إذ يؤكّد <bdi>`verify`</bdi> أن ملفات الإعداد المتوقَّعة
-لإطار العمل قد وصلت وأنها صالحة:
+افتح <bdi>Claude Code</bdi> في أي مشروع وابدأ جلسة: ملفك التعريفي يوجّهها الآن.
 
-```bash
-apothem verify --harness claude-code
-```
-
-```text
-✓ claude-code is verified at /home/you/.claude/settings.json
-```
-
-يخرج <bdi>`verify`</bdi> برمز غير صفري إذا فُقد هدف مُدار، أو كان ملف مُدار فارغًا،
-أو لم يُحلَّل إعداد <bdi>JSON</bdi> أو <bdi>YAML</bdi>. وأضِف
-<bdi>`--profile PATH`</bdi> ليفشل أيضًا عندما يختلف ملف مثبّت عن ذلك الملف
-التعريفي، فيصبح <bdi>`verify`</bdi> فحصًا للانحراف؛ ومن دونه يبقى الإعداد القديم
-ناجحًا في التحقّق. ويتيح الخروج برمز غير صفري استخدام <bdi>`verify`</bdi> بوابةً
-في سكربت إعداد. وللتحقّق من صحّة الجهاز كله عبر كل محوّل مُسجَّل، شغّل:
-
-```bash
-apothem doctor
-```
-
-يفحص <bdi>`doctor`</bdi> كل إطار عمل مُثبَّت: يجب أن يجتاز التحقّق، ويجب أن يبدأ
-كل أمر خطّاف سجّله تثبيته. أما إطار العمل الذي لم تُثبِّته فيُدرَج لكنه لا يُعدّ
-فشلًا، لذا يخرج <bdi>`doctor`</bdi> بالقيمة 0 عندما لا يفشل أي فحص، حتى لو لم
-يكن مُثبَّتًا سوى إطار عمل واحد.
-
-## 5. تشغيلك الأول
-
-افتح إطار العمل الذي أعددته للتوّ — <bdi>Claude Code</bdi> في هذا المثال — وابدأ
-جلسة في أي مشروع. الملف التعريفي الذي أعددته في الخطوة 2 صار الآن جزءًا من سلوك
-تلك الأداة. هذا هو التشغيل الأول العامل: ملف تعريفي واحد يُشكِّل جلسة حقيقية.
-
-عندما تُغيِّر الملف التعريفي لاحقًا، أعِد تطبيقه دون إعادة التثبيت:
-
-```bash
-apothem update --harness claude-code
-```
-
-سمِّ محوّلًا آخر لإعادة تطبيق الملف التعريفي على تلك الأداة (وأضِف
-<bdi>`--project PATH`</bdi> للمحوّل ذي نطاق المشروع)، أو مرِّر
-<bdi>`--harness all --project .`</bdi> لإعادة تطبيقه على كل إطار عمل مدعوم.
-
-## الخطوات التالية
-
-- [أضِف مزيدًا من أُطُر العمل](/docs/install/harness-setup) — كرِّر الخطوة 3 لكل
-  أداة.
-- [اكتب قاعدتك الأولى](/docs/usage/writing-rules) — الوحدة التي يرثها كل إطار
-  عمل.
-- [ألِّف خطة](/docs/usage/authoring-plans) — قُد مهمة كاملة عبر خط أنابيب الخطة
-  الحتمي.
-- [مرجع <bdi>CLI</bdi>](/docs/cli-reference) — كل أمر، وراية، ورمز خروج.
+- [اكتب قاعدتك الأولى](/docs/usage/writing-rules)، فتحصل عليها كل أداة.
+- [ألِّف خطة](/docs/usage/authoring-plans) لنقل مهمة أكبر من الفكرة إلى
+  نتيجة مفحوصة.
+- [مرجع CLI](/docs/cli-reference): كل أمر وخيار ورمز خروج.

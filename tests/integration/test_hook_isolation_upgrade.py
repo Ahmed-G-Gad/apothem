@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Hook entries move to the ``-E -s`` start on upgrade, and leave on uninstall.
 
 Every hook command Apothem registers starts Python with ``-E -s`` (see
@@ -16,7 +14,7 @@ project file, the ``--contract`` argument), never by the interpreter flags, so:
   that runs a ``hooks/dispatch.py`` of their own with ``-E -s``.
 
 Covered: the eight adapters that register hooks, in their three file shapes
-(Claude-style matcher groups, Cursor's and GitHub Copilot's event maps, Kiro's
+(Claude-style matcher groups, Grok Build's and GitHub Copilot's event maps, Kiro's
 hook list). The user home is isolated per test by ``tests/conftest.py``.
 """
 
@@ -42,7 +40,7 @@ class Surface:
     public_id: str
     file: str  # relative to the user home, or to the project for a project scope
     project_scope: bool
-    shape: str  # claude | cursor | copilot | kiro
+    shape: str  # claude | grok-build | copilot | kiro
 
 
 SURFACES = pytest.mark.parametrize(
@@ -53,7 +51,7 @@ SURFACES = pytest.mark.parametrize(
         Surface("qwen-code", ".qwen/settings.json", False, "claude"),
         Surface("codebuddy", ".codebuddy/settings.local.json", True, "claude"),
         Surface("windsurf", ".devin/config.local.json", True, "claude"),
-        Surface("cursor", ".cursor/hooks.json", True, "cursor"),
+        Surface("grok-build", ".cursor/hooks.json", True, "grok-build"),
         Surface("kiro", ".kiro/hooks/apothem.json", True, "kiro"),
         Surface("github-copilot", ".github/hooks/apothem.json", True, "copilot"),
     ],

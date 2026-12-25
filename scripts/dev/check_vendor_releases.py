@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
 
 """Check each harness's release channels against the version last reviewed.
 
@@ -407,7 +406,18 @@ def _channel(harness: str, index: int, entry: object) -> Channel:
 
 
 def load_channels(path: Path) -> tuple[list[Channel], list[NotWatched]]:
-    """Read the channel file; raise ChannelFileError when it breaks the format."""
+    """Read the channel file; raise ChannelFileError when it breaks the format.
+
+    Args:
+        path: The JSON file that lists each harness's release channels.
+
+    Returns:
+        The channels to check, and the harnesses that have none, each with its reason.
+
+    Raises:
+        ChannelFileError: The file cannot be read, is not JSON, or an entry lacks a
+            part.
+    """
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
@@ -477,7 +487,16 @@ def evidence_problems(
     unwatched: Iterable[NotWatched],
     harnesses_root: Path,
 ) -> list[str]:
-    """Return every way the channel file disagrees with the harness pins."""
+    """Return every way the channel file disagrees with the harness pins.
+
+    Args:
+        channels: The channels the file lists.
+        unwatched: The harnesses the file says are not watched.
+        harnesses_root: The folder that holds one folder per harness.
+
+    Returns:
+        The messages; empty when file and pins agree.
+    """
     channels = list(channels)
     pins = harness_pins(harnesses_root)
     recorded = {c.harness for c in channels} | {n.harness for n in unwatched}
@@ -512,7 +531,11 @@ def evidence_problems(
 def request_for(
     channel: Channel, token: str | None = None
 ) -> tuple[str, dict[str, str]]:
-    """Return the URL and headers that ask a registry for *channel*'s version."""
+    """Return the URL and headers that ask a registry for *channel*'s version.
+
+    Returns:
+        ``(url, headers)``. *token* is used for GitHub alone.
+    """
     if channel.registry == "redirect":
         # An installer address answers with a script, not JSON, and gets no
         # token.
@@ -671,6 +694,9 @@ def fetch(
     running then is abandoned and counts as a timeout. The retried statuses
     are 500, 502, 503 and 504. With *follow_redirects* False, a redirect comes
     back as it was answered, with its status and its Location header.
+
+    Returns:
+        The last answer, or a response whose ``error`` says why there was none.
     """
     parts = urlsplit(url)
     if parts.scheme != "https":
@@ -700,7 +726,15 @@ def fetch(
 
 
 def version_numbers(text: str) -> tuple[int, ...] | None:
-    """Return the major, minor and patch numbers of the first version in *text*."""
+    """Return the major, minor and patch numbers of the first version in *text*.
+
+    Returns:
+        As many numbers as the version has, or None when *text* holds no version.
+
+    Example:
+        >>> version_numbers("release v2.4")
+        (2, 4)
+    """
     match = _VERSION.search(text)
     if match is None:
         return None
@@ -807,7 +841,11 @@ def _nests_deeper_than(body: bytes, limit: int) -> bool:
 
 
 def read(channel: Channel, response: Response) -> Reading:
-    """Return the version a registry *response* names for *channel*."""
+    """Return the version a registry *response* names for *channel*.
+
+    Returns:
+        The version, or an outcome and a detail that say why there is none.
+    """
     if response.status in _GONE_STATUSES:
         return Reading(
             outcome="missing",
@@ -858,7 +896,11 @@ def _first_difference(
 
 
 def classify(channel: Channel, current: str) -> tuple[str, str, str | None]:
-    """Return the outcome, a one-line detail, and any trigger action for *current*."""
+    """Return the outcome, a one-line detail, and any trigger action for *current*.
+
+    Returns:
+        The three values; the action is None unless the channel's trigger fired.
+    """
     numbers = version_numbers(current)
     if numbers is None:
         return (
@@ -927,7 +969,16 @@ def _target(url: str, location: str) -> str | None:
 def classify_redirect(
     channel: Channel, url: str, response: Response
 ) -> tuple[str, str | None, str, str | None]:
-    """Return the outcome, target, detail and any trigger action of an address."""
+    """Return the outcome, target, detail and any trigger action of an address.
+
+    Args:
+        channel: The channel, whose reviewed value is a redirect target.
+        url: The address that was asked.
+        response: Its answer, with the redirect not followed.
+
+    Returns:
+        The four values; the target is None when the answer named none.
+    """
     action = channel.trigger.action if channel.trigger is not None else None
     status = response.status
     if status in _GONE_STATUSES:
@@ -1023,6 +1074,9 @@ def check(
 
     Once *budget* seconds have passed, each channel left is reported as
     unreachable without a request.
+
+    Returns:
+        One report per channel, in the order given.
     """
     started = clock()
     reports: list[ChannelReport] = []
@@ -1156,7 +1210,17 @@ def main(
     fetcher: Fetcher = fetch,
     clock: Callable[[], float] = time.monotonic,
 ) -> int:
-    """CLI entry point."""
+    """CLI entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+        fetcher: What sends the requests; a test passes its own.
+        clock: What tells the time, in seconds.
+
+    Returns:
+        0 when nothing changed, 2 when a channel needs a review, 1 when the check could
+        not run.
+    """
     args = _parse_args(argv)
     try:
         return _run(args, fetcher, clock)

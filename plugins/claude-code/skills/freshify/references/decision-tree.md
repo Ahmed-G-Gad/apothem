@@ -1,12 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-06-22 %%
-%% provenance: commands/freshify.md §Workflow %%
-%% cross-reference: rules/production-ready-prs.md §1-§4 (production-ready discipline) %%
 flowchart TD
     Start[Target repository ingested] --> Q1{Cache or stale-artifact targets found?}
     Q1 -->|yes| C1[Route per-target confirmation · default retain-and-report · purge on opt-in]

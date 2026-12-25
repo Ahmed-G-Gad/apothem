@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Output-style frontmatter keeps Claude Code's coding instructions.
 
 Claude Code drops its built-in software-engineering instructions (how to scope
@@ -24,6 +22,13 @@ _STYLES_DIR = _PKG / "output-styles"
 _SCHEMA = _PKG / "schemas" / "output-style.schema.json"
 _STYLES = sorted(p for p in _STYLES_DIR.glob("*.md") if p.name != "README.md")
 
+#: The styles Claude Code ships itself, lower-case, from the page above
+#: (retrieved 2026-12-22). Which style a shared name selects is not documented,
+#: so no Apothem style may use one.
+_BUILT_IN_STYLES = frozenset(
+    {"default", "proactive", "concise", "explanatory", "learning"}
+)
+
 
 def _frontmatter(path: Path) -> dict[str, object]:
     text = path.read_text(encoding="utf-8")
@@ -35,7 +40,7 @@ def _frontmatter(path: Path) -> dict[str, object]:
 
 
 def test_style_corpus_is_present() -> None:
-    assert len(_STYLES) == 4
+    assert len(_STYLES) == 5
 
 
 @pytest.mark.parametrize("style", _STYLES, ids=lambda p: p.stem)
@@ -47,6 +52,22 @@ def test_style_keeps_coding_instructions(style: Path) -> None:
 def test_style_frontmatter_validates_against_schema(style: Path) -> None:
     schema = json.loads(_SCHEMA.read_text(encoding="utf-8"))
     jsonschema.validate(_frontmatter(style), schema)
+
+
+@pytest.mark.parametrize("style", _STYLES, ids=lambda p: p.stem)
+def test_style_name_is_not_a_built_in(style: Path) -> None:
+    name = str(_frontmatter(style)["name"]).lower()
+    assert name not in _BUILT_IN_STYLES
+    assert style.stem not in _BUILT_IN_STYLES
+
+
+@pytest.mark.parametrize("old", ["default.md", "concise-engineer.md"])
+def test_a_renamed_style_is_cleaned_up_on_update(old: str) -> None:
+    retired = yaml.safe_load(
+        (_PKG / "lib" / "retired-names.yaml").read_text(encoding="utf-8")
+    )
+    assert old in retired["sources"]["output-styles"]
+    assert not (_STYLES_DIR / old).exists()
 
 
 def test_schema_types_keep_coding_instructions_as_boolean() -> None:

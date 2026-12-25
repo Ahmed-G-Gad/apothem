@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Proactive-compaction tracker for PostToolUse tool calls.
 
 > Advisory: this hook reports; it never blocks. A PostToolUse hook cannot block the tool call that already ran.
@@ -16,30 +14,42 @@ from the tail of the payload's `transcript_path`: input plus cache-read plus
 cache-creation tokens is the context the model last received. A sharp drop in
 that size marks a compaction and restarts the advisory budget.
 
-**Policy.** With `APOTHEM_CONTEXT_WINDOW_TOKENS` (or Claude Code's
-`CLAUDE_CODE_AUTO_COMPACT_WINDOW`) set, the first advisory fires at 50% of the
-window and the second at 75%; without a known window, at 120,000 and 250,000
-tokens. A session resumed already past the second mark gets the second advisory
+**Policy.** With a known window size (`APOTHEM_CONTEXT_WINDOW_TOKENS`, else
+Claude Code's `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, else the window Apothem's
+status line recorded for the session: `total_input_tokens * 100 /
+used_percentage` from Claude Code's `context_window`, the auto-compact window
+its percentage is measured against, capped at `context_window_size` and equal
+to it when no percentage is given yet), the first advisory fires at the
+profile's `orchestration.limits.save_state_at_percent` of the window (default
+50) and the second at `orchestration.limits.compact_at_percent` (default 75);
+without a known window (no variable, and no status-line record or no usable
+session id), at the two sizes in the `context.unknown_window_tokens` setting
+(default 120,000 and 250,000 tokens). A point set to `null`
+never fires; with both set to `null` the tracker stays silent. A session resumed already past the second mark gets the second advisory
 directly, and that one ends the cycle's budget.
 
 **Fallback.** When no context size is measurable (a harness without a
 transcript, or no usage record yet) the tracker counts activity since the last
 advisory instead:
 
-- `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` (default `18`) — tool calls
-  since the last advisory; mirrors the "~18 tool calls" trigger.
-- `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` (default `20000`) — cumulative
-  tool-output bytes since the last advisory, counted only after three calls. A
-  non-positive or unparseable override falls back to the default, so a typo can
-  never silently disable the tracker.
+- the `context.advisory_tool_calls` setting (default 18): tool calls since the
+  last advisory; `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` overrides it.
+- the `context.advisory_output_bytes` setting (default 20000): cumulative
+  tool-output bytes since the last advisory, counted only after three calls;
+  `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` overrides it. A non-positive
+  or unparseable override falls back to the setting, so a typo can never
+  silently disable the tracker.
 
 **Advisory shape.** The tracker emits a `systemMessage` for the operator (the
-session is growing; at the second mark, compact or start a fresh session) plus
+session is growing; at the second mark, compact at the next break or start a
+fresh session; with an expired prompt cache, start a fresh session) plus
 `additionalContext` asking the assistant to externalize in-conversation state
 (the active plan's PROGRESS.md Resumption Contract and PLAN-NOTES.md, or a short
 plan under `<project-root>/.apothem/plans/` when no suite is active). Compaction
 stays the operator's call, so the assistant-facing text never asks the assistant
-to compact. At most two advisories fire per compaction cycle, and
+to compact. At most the `context.advisory_limit` setting (default 2) advisories fire per
+compaction cycle: 1 keeps only the first that comes due, and with a measured
+context the second-mark advisory always ends the cycle.
 `APOTHEM_PROACTIVE_COMPACTION_ENABLED=0` silences them.
 
 **State.** Per-session counters live in the per-user hook state directory
@@ -54,7 +64,7 @@ on stdout; the tracker's own `main` swallows every exception and emits an empty
 envelope. A tracker fault therefore costs nothing — never a blocked or stalled
 tool call.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** `hooks/proactive_compaction_tracker.py` (the dispatcher routes this basename to the per-session tracker, which emits the advisory once a threshold crosses).
 - **Established by ↑** The PostToolUse registration in `hooks/hooks.json` and the harness settings templates. `rules/context-management-protocol.md` §2 (the proactive-compaction triggers the tracker measures).

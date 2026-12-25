@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Audit memory/MEMORY.md and its topic files in this project against the filesystem: check that the counts, referenced paths and dates still hold.

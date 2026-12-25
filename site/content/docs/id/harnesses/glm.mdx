@@ -1,29 +1,17 @@
 ---
 title: "GLM (Z.ai)"
-description: "Adapter harness Apothem untuk GLM (Z.ai) sebagai backend model yang dapat dikonfigurasi."
+description: "Cara mengarahkan alat pengodean yang kompatibel ke model GLM milik Z.ai dengan berkas yang ditulis Apothem: tiga endpoint-nya, variabel yang harus diatur, dan pilihan model yang diserahkan kepada Anda."
 machineTranslated: true
-sourceHash: "88951a3c879e8074"
+sourceHash: "9d4c6182cc88b67a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Z.ai
-- **Nama instalasi:** `glm`
-- **Status:** GA
-- **Konfigurasi native:** `<project>/.apothem/providers/glm.toml`
+GLM adalah keluarga model dari Z.ai, bukan alat yang ditambahi skill atau aturan oleh Apothem.
+Instalasi menulis satu berkas di proyek Anda berisi alamat dan pengaturan yang dibutuhkan alat
+pengodean yang kompatibel untuk memakai GLM. Adapter-nya sudah tersedia umum (GA).
 
-Adapter `glm` mengonfigurasi GLM (Z.ai) sebagai **backend model**. Alat yang
-menggunakan protokol yang kompatibel dengan Anthropic atau yang kompatibel
-dengan OpenAI diarahkan ke GLM dengan menyetel base URL backend dan sebuah
-kunci, dan Anda memilih adapter ini dengan `--harness glm` seperti adapter lain.
-Adapter ini menulis berkas konfigurasi penyedia yang mencatat setiap endpoint
-yang dicantumkan Z.ai sehingga alat kompatibel apa pun dapat disambungkan ke
-keluarga model GLM.
-
-Z.ai juga menyediakan alat pengodean resmi miliknya sendiri, ZCode, yang oleh
-[dokumentasi](https://docs.z.ai/devpack/tool/zcode) Z.ai disebut sebagai
-"Agentic Development Environment". Adapter ini tidak mengonfigurasi ZCode.
-Apothem belum memeriksa permukaan konfigurasi ZCode sendiri, sehingga adapter
-tidak menulis apa pun untuknya.
+Z.ai juga punya alat pengodean buatan sendiri, ZCode, yang
+[dokumentasinya](https://docs.z.ai/devpack/tool/zcode) sebut sebagai "Agentic Development
+Environment". Apothem tidak menyiapkan ZCode dan belum memeriksa berkas mana yang dibacanya.
 
 ## Instalasi
 
@@ -31,141 +19,64 @@ tidak menulis apa pun untuknya.
 apothem install --harness glm --project /path/to/project
 ```
 
-Adapter menulis satu berkas penyedia berlingkup proyek yang mencatat endpoint
-backend GLM dan placeholder yang dapat dikonfigurasi operator.
+`--harness all` melewati GLM, jadi pasang dengan menyebut namanya. Lalu buka
+`<project>/.apothem/providers/glm.toml`, ganti setiap placeholder `<...>`, dan atur
+variabel yang dicantumkannya untuk alat Anda. Apothem tidak pernah menulis kunci asli. Profil Anda tidak
+menambahkan apa pun ke berkas ini.
 
-**Berkas yang ditulis:** `<project>/.apothem/providers/glm.toml`, ditambah
-folder data yang dibuat setiap instalasi proyek, `.apothem/` secara default
-(`contexts/`, `learning/`, `memory/`, `plans/`).
+Instalasi juga membuat folder data proyek, `.apothem/`.
 
-## Pemetaan profil ke konfigurasi native
+## Endpoint
 
-Berkas penyedia mencatat tiga backend. Backend yang kompatibel dengan Anthropic
-menggunakan base URL `https://api.z.ai/api/anthropic`; alat yang menggunakan
-protokol Anthropic dirutekan ke GLM dengan menyetel `ANTHROPIC_BASE_URL`,
-`ANTHROPIC_AUTH_TOKEN`, dan secara opsional `API_TIMEOUT_MS`. Tabel
-`[backends.anthropic_compatible.env]` di dalam berkas mencantumkan variabel-variabel
-tersebut dan juga `ANTHROPIC_DEFAULT_OPUS_MODEL`,
-`ANTHROPIC_DEFAULT_SONNET_MODEL`, dan `ANTHROPIC_DEFAULT_HAIKU_MODEL`, yang
-memetakan peran opus, sonnet, dan haiku milik alat ke model GLM. Backend yang
-kompatibel dengan OpenAI, untuk alat yang memakai protokol OpenAI Chat
-Completions, menggunakan base URL `https://api.z.ai/api/coding/paas/v4`. Backend
-OpenAI Responses menggunakan `https://api.z.ai/api/v1`; panduan
-[mulai cepat](https://docs.z.ai/devpack/quick-start) Z.ai mencantumkannya untuk
-alat yang memakai protokol tersebut. Token autentikasi adalah placeholder
-yang Anda ganti dengan kunci Z.ai Anda sendiri — Apothem tidak pernah menulis
-rahasia sungguhan. ID model mudah berubah antarversi, sehingga Apothem tidak
-mematok satu pun; berkas tersebut membawa placeholder `<GLM_MODEL_ID>` yang
-Anda isi dari [dokumentasi Z.ai](https://docs.z.ai/devpack/tool/claude) yang
-terkini. Tidak ada apa pun dari profil bersama yang masuk ke berkas ini; berkas
-ini adalah templat tetap.
+| Alat Anda memakai | URL dasar | Variabel |
+| --- | --- | --- |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, dan, jika Anda mau, `API_TIMEOUT_MS`, ditambah [tiga peran model](#pilih-model) |
+| OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
+| OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
-### Pemetaan peran ke model
+Z.ai mencantumkannya di [mulai cepat](https://docs.z.ai/devpack/quick-start)-nya. Untuk alat yang
+menerima id model secara langsung, berkas itu juga punya tabel `[models]` berisi `default`, `fast`, dan
+`reasoning`.
 
-Pernyataan Z.ai sendiri tentang pemetaan peran ke model saling bertentangan,
-sehingga berkas tersebut membiarkan ketiga nilai `ANTHROPIC_DEFAULT_*_MODEL`
-sebagai placeholder dan membawa komentar `TODO(clarify)` di atasnya. Anda yang
-memutuskan pemetaan mana yang dipakai:
+**Browser dan desktop:** tidak berlaku. GLM adalah backend model, jadi alat yang memakainya yang menentukan.
 
-- Contoh `settings.json` manual dalam panduan penyiapan kompatibel-Anthropic
-  milik vendor memetakan opus dan sonnet ke `glm-5.4[1m]` dan haiku ke
-  `glm-5.3-flash[1m]`, serta menyetel `CLAUDE_CODE_AUTO_COMPACT_WINDOW` ke
-  `1000000`.
-- Pemetaan default yang dinyatakan dalam panduan yang sama mencantumkan
-  `GLM-5.3-Flash` untuk ketiga peran.
-- Alat `@z_ai/coding-helper` milik Z.ai menggunakan default `glm-5.3-flash`,
-  menambahkan `[1m]` ke ketiga peran, dan menulis jendela pemadatan `1000000`,
-  atau `512000` untuk `glm-5.4`.
+## Pilih model
 
-Apothem tidak mematok satu pun dari nilai-nilai ini dan tidak memilih di antara
-keduanya.
+`ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, dan
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` menyatakan model GLM mana yang mengisi tiap peran. Pernyataan Z.ai sendiri
+saling bertentangan (dibaca 2026-11-28), jadi Apothem tidak memilih di antaranya dan berkas itu berisi
+placeholder:
 
-## Catatan kompatibilitas
+| Sumber | Opus dan sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
+| --- | --- | --- | --- |
+| [Panduan penyiapan](https://docs.z.ai/devpack/tool/claude), contoh `settings.json` manual | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `1000000` |
+| Panduan yang sama, pemetaan bawaan | `GLM-5.3-Flash` | `GLM-5.3-Flash` | Tidak diberikan |
+| [Panduan pergantian model](https://docs.z.ai/devpack/latest-model) | `glm-5.4[1m]` | `glm-5.4[1m]` | `1000000` |
+| `@z_ai/coding-helper`, alat penyiapan milik Z.ai | `glm-5.3-flash[1m]` | `glm-5.3-flash[1m]` | `1000000`, atau `512000` untuk `glm-5.4` |
 
-Backend GLM tidak mengekspos permukaan untuk aturan, command, skill, atau hook,
-sehingga adapter menulis berkas penyedia backend dan tidak satu pun dari itu.
-Apothem belum memeriksa apakah ZCode mengekspos permukaan semacam itu. Seperti setiap
-instalasi proyek, instalasi GLM juga membuat folder data Apothem,
-`<project>/.apothem/` secara default. Kunci
-Z.ai Anda dan pilihan ID model Anda tetap menjadi milik operator. Konvensi permukaan vendor yang menjadi
-sandaran adapter dipatok di `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md`,
-yang di-snapshot terhadap dokumentasi Z.ai yang berlaku.
+Id model sering berubah. Periksa panduan penyiapan untuk id yang berlaku saat ini.
 
-GLM menjalankan keluarga model GLM dari Z.ai; lihat
-[referensi konfigurasi vendor](https://docs.z.ai/devpack/tool/claude) untuk
-permukaan konfigurasi backend, model, dan kompatibel-Anthropic yang terkini.
+## Periksa, perbarui, dan copot
 
-## Verifikasi
+Berkas ini milik Anda begitu sudah ada, jadi tidak mengikuti
+[aturan bersama](/docs/harnesses#check-update-and-uninstall):
 
-```bash
-apothem verify --harness glm --project /path/to/project
-```
+- **Verify** hanya memeriksa bahwa berkas ada dan tidak kosong.
+- **Install dan update tidak pernah menimpanya.** Keduanya hanya menulisnya bila berkas itu tidak ada. Untuk
+  templat yang lebih baru, pindahkan berkas Anda, jalankan
+  `apothem update --harness glm --project /path/to/project`, lalu salin nilai Anda ke sana.
+- **Uninstall membuangnya hanya jika Anda tidak pernah menyuntingnya** dan Apothem yang membuatnya. Cadangan
+  disimpan lebih dulu. Berkas dari rilis sebelumnya yang tidak disunting dihitung bila catatan instalasi
+  menunjukkan Apothem yang menulisnya. Tanpa catatan, hanya salinan persis dari templat saat ini
+  yang dibuang.
 
-Perintah verify memastikan bahwa:
+## Masalah dan perbaikan
 
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Berkas penyedia ada dan tidak kosong.
-3. Rutin verifikasi khusus adapter melaporkan keberhasilan.
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Berkasnya tidak ada | Jalankan `apothem update --harness glm --project /path/to/project` |
+| `verify` gagal padahal berkas ada | Berkasnya kosong. Pindahkan, jalankan pembaruan yang sama, lalu verifikasi lagi |
+| Isinya tidak seperti yang Anda harapkan | Sunting berkasnya. Apothem tidak menulisnya ulang. Untuk templat baru, pindahkan berkasnya lalu jalankan pembaruan |
 
-## Pembaruan
-
-```bash
-apothem update --harness glm --project /path/to/project
-```
-
-Berkas penyedia menjadi milik Anda begitu berkas itu ada. `install` dan `update`
-sama-sama menulis templat hanya ketika `.apothem/providers/glm.toml` tidak ada,
-dan keduanya tidak pernah menimpanya setelah itu, sehingga referensi kunci dan
-pilihan model Anda bertahan pada setiap eksekusi ulang. Untuk mengambil templat
-yang lebih baru, pindahkan berkas Anda ke tempat lain, jalankan `update`, lalu
-salin nilai-nilai Anda ke berkas yang baru.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness glm --project /path/to/project
-```
-
-Menghapus berkas penyedia hanya ketika Apothem yang membuatnya dan berkas itu
-masih berupa templat yang belum disunting, dengan terlebih dahulu
-mencadangkannya di bawah akar cadangan Apothem. Berkas yang belum disunting dan
-ditulis oleh rilis sebelumnya ikut terhitung ketika catatan instalasi Apothem
-untuk proyek tersebut menunjukkan bahwa Apothem yang menulis berkas itu:
-manifes mencatat digest setiap templat yang pernah dikirimkan ke proyek. Tanpa
-catatan instalasi, hanya salinan persis dari templat saat ini yang dihapus.
-Berkas yang Anda buat atau sunting dibiarkan di tempatnya. YAML profil bersama dan mesin Apothem tidak
-terpengaruh.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness glm --project /path/to/project` |
-| Verifikasi gagal | Berkas penyedia hilang atau kosong. Jika berkas hilang, jalankan `apothem update --harness glm --project /path/to/project`. Jika berkas kosong, pindahkan `.apothem/providers/glm.toml` ke tempat lain terlebih dahulu, lalu jalankan `update` dan verifikasi lagi |
-| Konten konfigurasi tidak terduga | Sunting `.apothem/providers/glm.toml` secara langsung; Apothem tidak pernah menulis ulang berkas yang sudah ada, dan profil bersama tidak menambahkan apa pun ke dalamnya. Untuk templat yang baru, pindahkan berkas ke tempat lain lalu jalankan `apothem update --harness glm --project /path/to/project` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

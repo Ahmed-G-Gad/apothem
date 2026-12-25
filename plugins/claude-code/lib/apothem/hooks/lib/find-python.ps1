@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Purpose: Locate a real CPython >= 3.10 on PATH for the Windows installer
 # (scripts/installer/install.ps1 dot-sources this locator from a local
 # checkout), rejecting Microsoft Store launcher shims (zero-byte stubs at
@@ -13,6 +11,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Return the path of the first CPython at or above $MinMajor.$MinMinor, or
+# $null.
 function Find-RealPython {
     [CmdletBinding()]
     [OutputType([string])]
@@ -21,7 +21,7 @@ function Find-RealPython {
         [int]$MinMinor = 10
     )
 
-    $candidates = @('python', 'python3', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')
+    $candidates = @('python', 'python3', 'python3.15', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')
     $probe = 'import sys; sys.stdout.write(str(sys.version_info.major) + chr(32) + str(sys.version_info.minor))'
 
     foreach ($name in $candidates) {

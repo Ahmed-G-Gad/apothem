@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavioral pass+fail coverage for the redundancy matcher.
 
 ``redundancy_grep`` is a STANDALONE_MODULES validator that the conformity
@@ -133,18 +131,18 @@ def test_sibling_variant_shared_paragraph_is_exempt(tmp_path: Path) -> None:
     _write_corpus_file(
         tmp_path,
         "src/apothem/hooks/messages",
-        "pretooluse-edit-header-guard.md",
+        "pretooluse-edit-dependency-guard.md",
         _SHARED_PARAGRAPH,
     )
     _write_corpus_file(
         tmp_path,
         "src/apothem/hooks/messages",
-        "pretooluse-write-header-guard.md",
+        "pretooluse-write-dependency-guard.md",
         _SHARED_PARAGRAPH,
     )
     assert _MOD._are_sibling_variants(
-        Path("pretooluse-edit-header-guard.md"),
-        Path("pretooluse-write-header-guard.md"),
+        Path("pretooluse-edit-dependency-guard.md"),
+        Path("pretooluse-write-dependency-guard.md"),
     )
 
     result = _MOD.check_corpus(tmp_path)

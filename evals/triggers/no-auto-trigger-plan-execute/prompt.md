@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Carry out phase 02 of the plan suite in .apothem/plans/search-revamp: implement its tasks, run the gates, and write the phase report.

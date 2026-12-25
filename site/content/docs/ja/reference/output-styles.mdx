@@ -1,27 +1,25 @@
 ---
 title: "出力スタイル"
-description: "/output-style コマンドでセッションごとに有効化される、オペレーター向けトーンのプロファイル（シニアアーキテクト、簡潔なエンジニア、フォレンジック監査者）。"
+description: "Apothem が Claude Code 向けに提供する 5 つの出力スタイル、切り替え方、自分で書く方法を説明します。"
 machineTranslated: true
-sourceHash: "10398ef985dd81e8"
+sourceHash: "1ac6304ef42dd84c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-出力スタイルのプロファイルは `src/apothem/output-styles/` 配下にあり、スタイルごとのオペレーター向けトーンのガイダンスを保持します。ホストのハーネスは、`/output-style <name>` によってセッション単位でスタイルを有効にします。
+出力スタイルは、セッション全体で Claude Code が回答を示す形式を決めます。`/output-style <name>` で切り替えます。`/output-style` だけを実行すると、名前の一覧が表示されます。
 
-## 正規のプロファイル
+| スタイル | 用途 | ソース（`src/apothem/output-styles/` 配下） |
+|---|---|---|
+| Baseline | ほかのスタイルの土台となる規約 | `baseline.md` |
+| Default Architect | アーキテクチャの作業: 分析的で、主張ごとに根拠を示す | `default-architect.md` |
+| Code First | コードを先に示すエンジニアリングの回答 | `code-first.md` |
+| Direct Specialist | 同じ専門家に向けた文章。直接の答えが先で、句読点は掲載先の指針に従う | `direct-specialist.md` |
+| Forensic Auditor | レビューと監査。指摘事項を 1 件ずつ | `forensic-auditor.md` |
 
-| プロファイル | ファイル | トーン |
-|---------|------|------|
-| デフォルト | `src/apothem/output-styles/default.md` | 他のすべてのスタイルが上乗せする基準のトーン |
-| デフォルトアーキテクト | `src/apothem/output-styles/default-architect.md` | シニアソフトウェアアーキテクトのトーン |
-| 簡潔なエンジニア | `src/apothem/output-styles/concise-engineer.md` | 短い形式のエンジニアリングのトーン |
-| フォレンジック監査者 | `src/apothem/output-styles/forensic-auditor.md` | 検出結果を 1 件ずつ扱う監査のトーン |
+これらのスタイルが入るのは Claude Code だけです。プラグインマネージャーによるインストールと `apothem install --harness claude-code` のどちらも、Apothem プラグインに含めて配布します。Claude Code 自体が提供するスタイルと名前が重なるものはありません。Claude Code の既定の動作や短い回答がほしい場合は、組み込みの Default か Concise を選んでください。`apothem install` は `~/.claude/output-styles/` に何も書き込みません。インストール記録で Apothem が書き込んだとわかるスタイルファイルはそこから削除し、あなたが変更したものは残します。
 
-## スタイルのインストール先
+## スタイルを書く
 
-`apothem install --harness claude-code` は、スタイルを `~/.claude/output-styles/` にコピーします。Claude Code プラグインは同じファイルを自身の `output-styles/` フォルダーで出荷しており、Claude Code はこのフォルダーをプラグインの出力スタイルとしてスキャンします（[プラグインリファレンス](https://code.claude.com/docs/en/plugins-reference)）。そのため、プラグインをインストールするだけでスタイルを選択できます。他のハーネスには出力スタイルの面がないため、他のインストールではスタイルは出荷されません。
-
-## フロントマターの契約
+自分用には `~/.claude/output-styles/` に、Apothem に追加するには `src/apothem/output-styles/` に `<name>.md` を保存します。
 
 ```yaml
 ---
@@ -31,9 +29,4 @@ keep-coding-instructions: true
 ---
 ```
 
-`name` と `description` は必須です。出荷されるすべてのスタイルは、`keep-coding-instructions: true` も設定しています。Claude Code は、このキーが `true` でない限り、組み込みのソフトウェアエンジニアリングの指示（変更の範囲の決め方、コメントの書き方、作業の検証方法）をカスタム出力スタイルから除外します。このキーのデフォルトは `false` です。
-Apothem のスタイルは、作業のやり方ではなく作業の提示のしかたを変えるものなので、これらの指示を保持します。[Claude Code の出力スタイルのリファレンス](https://code.claude.com/docs/en/output-styles)を参照してください。
-
-## 新しいプロファイルの作成
-
-`src/apothem/output-styles/` 配下に、正規のフロントマター（スタイルがエンジニアリング作業向けでない場合を除き `keep-coding-instructions: true` を含む）を持つ新しい `<name>.md` ファイルを作成し、本文でトーンを宣言し、次のセッションの開始時に `/output-style <name>` を呼び出して承認します。
+Apothem では `name` と `description` が必須です。`keep-coding-instructions` の既定値は `false` で、その場合 Claude Code は組み込みのソフトウェアエンジニアリングの指示（変更範囲の決め方、コメントの書き方、作業の検証方法）を省きます。同梱のスタイルはすべて `true` にしています。エンジニアリング以外のスタイルでのみ省略してください。スタイルファイルを追加または編集したら、Claude Code を再起動してください。[Claude Code の出力スタイルのページ](https://code.claude.com/docs/en/output-styles)も参照してください。

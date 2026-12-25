@@ -1,0 +1,12 @@
+### Phase 1 — CLI-Ergonomics Walk
+
+Run the real CLI and, for web surfaces, render the real page when a terminal, browser or desktop-control capability is available: invoke `--help`, a typo, a missing argument and a normal run, and record the actual output rather than inferring it from source. Fall back to reading the source when no such capability exists, and say so. Judge the Phase 0 CLI surface against the project's own documented CLI convention and its platform's (a PowerShell module follows PowerShell's). Where both are silent, apply clig.dev and the GNU Coding Standards:
+
+- **Argument naming.** Short flags single-character and conventional (`-h` help, `-v` verbose, `-f` force, `-o` output, `-q` quiet). Long flags kebab-case, descriptive, paired with short flags where the short flag exists. Boolean flags read as predicates (`--dry-run`, `--no-color`); valued flags carry their value separator (`--output=PATH` or `--output PATH` per the host's adopted style).
+- **Help text.** Each `--help` opens with a one-line synopsis, then a one-paragraph description, then a flag table, then an examples block, then a `See also:` list. Long help stays readable: it goes through a pager only when stdout is a terminal. `-h` is a synonym for `--help`.
+- **Error messages.** Errors land on stderr (not stdout); the exit code is non-zero and documented; the message names what failed, why, and what the user can do next (NN/g heuristic 9 — error recognition and recovery). Stack traces are suppressed unless `--verbose`/`--debug`; the user-facing form is one or two sentences with a remediation pointer.
+- **Progress indicators.** Long-running operations (install, build, network sync) emit progress to stderr at a cadence matching duration — sub-second operations emit none, multi-second emit a spinner or bar, multi-minute emit elapsed-time + ETA.
+- **Standard streams.** Result to stdout; diagnostics (errors, warnings, progress) to stderr; stdin read when designed to compose in pipelines. The exit code is the success signal (0 success; non-zero failure with the failure class encoded per the host's exit-code catalog).
+- **TTY-awareness.** Color enabled when stdout is a TTY and `NO_COLOR` is unset or empty (per `https://no-color.org/`); disabled when output is redirected. Progress indicators degrade gracefully when stderr is not a TTY.
+
+Externalize the CLI walk at `_inputs/ux-review-cli-walk.md`.

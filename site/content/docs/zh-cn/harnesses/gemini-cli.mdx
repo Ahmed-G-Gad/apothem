@@ -1,28 +1,14 @@
 ---
 title: "Gemini CLI"
-description: "适用于 Gemini CLI 的 Apothem 适配器（旧版；新用户请选择 Antigravity）。"
+description: "Apothem 在项目中为 Gemini CLI 设置什么、谁还能使用该工具、子代理的工具限制和 MCP 授权如何运作，以及扩展更新会询问什么。"
 machineTranslated: true
-sourceHash: "d7d509c46fab4a3f"
+sourceHash: "8edb04122641fb4d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **厂商：** Google
-- **安装名称：** `gemini-cli`
-- **状态：** 旧版（仅维护）
-- **原生配置：** 项目本地的 `GEMINI.md` 和 `.gemini/`
+Google 的 Gemini CLI 会在你的项目中得到一个指令区块、命令、技能和子代理。此适配器属于旧版适配器：只做修复，不加新功能。
 
-**旧版适配器。** Google 于 2026-06-18 停止向免费账号以及 Pro 和 Ultra
-个人订阅提供 Gemini CLI，并将这些用户迁移到 Antigravity CLI
-（[Google Developers Blog，2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)）。
-Gemini Code Assist Standard 或 Enterprise 账号以及付费的 Gemini API 密钥仍可
-使用 Gemini CLI，Google 也仍在发布它的新版本（[发布](https://github.com/google-gemini/gemini-cli/releases)，读取于
-2026-11-28）。Apothem 为这些账号保留此适配器的可安装性并修复其缺陷，但不再为它
-添加新功能。如果你刚开始使用 Apothem，或使用免费账号、Pro 或 Ultra 个人订阅，
-请改为安装 [Antigravity 适配器](/docs/harnesses/antigravity)：
-
-```bash
-apothem install --harness antigravity
-```
+**多数个人用户应改为安装 [Antigravity](/docs/harnesses/antigravity)**。2026-06-18，Google 停止向免费账户以及
+Pro 和 Ultra 个人订阅提供 Gemini CLI，并将这些用户迁移到 Antigravity CLI（[Google Developers Blog，2026-05-19](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)）。Gemini Code Assist Standard 和 Enterprise 账户以及付费 Gemini API 密钥仍可使用它，Google 也仍在发布[版本](https://github.com/google-gemini/gemini-cli/releases)（2026-12-22 查阅）。
 
 ## 安装
 
@@ -30,91 +16,55 @@ apothem install --harness antigravity
 apothem install --harness gemini-cli --project /path/to/project
 ```
 
-该适配器是项目级的。它安装项目的 `GEMINI.md`，将 Apothem 命令转换为 Gemini TOML 斜杠命令，规范化本地辅助程序定义，并将非原生的支持集合放置在 `.gemini/.apothem/support/` 下。其他编码工具也会读取项目的 `GEMINI.md`，因此其中的 Apothem 区块被写成项目范围的指引，不把任何单一工具指定为其读取者。
+## 写入的内容
 
-**写入的文件：**
+所有内容都写在项目中。不向 `~/.gemini/` 写入任何内容。
 
-```text
-GEMINI.md
-.gemini/commands/*.toml
-.gemini/agents/*.md
-.gemini/skills/
-.gemini/.apothem/support/
-```
+| 项目中的位置 | 是什么 |
+| --- | --- |
+| `GEMINI.md` | 一个 Apothem 区块，含你的配置档案和规则摘要。它周围你的文字保持不变 |
+| `.gemini/commands/*.toml` | 命令。Gemini CLI 只在你键入时运行它 |
+| `.gemini/skills/` | 技能 |
+| `.gemini/agents/*.md` | [子代理](#子代理) |
+| `.gemini/.apothem/support/` | 规则、模板和钩子文件，供参考 |
+| `.apothem/` | 项目的数据：`contexts/`、`learning/`、`memory/` 和 `plans/` |
 
-项目还会获得每次项目安装都会创建的数据文件夹，默认为 `.apothem/`，其中包含 `contexts/`、`learning/`、`memory/` 和 `plans/`。
+- **`GEMINI.md` 可以安全提交。** 它不含你机器上的任何路径。其他工具也读取它，因此该区块不指定某一个工具为读者。
+- **命令会丢失其文件头字段，** 例如工具列表和参数提示。只有描述和指令保留下来。
+- **钩子未注册。** 你的 `settings.json` 不会被改动。
+- **省略的名称：** `plan`。Gemini CLI 使用 `/plan`，并会重命名占用内置名称的项目命令。
 
-## 配置档案到原生配置的映射
+**浏览器与桌面：** 浏览器控制通过其浏览器子代理内置提供，需要 Chrome 144 或更高版本，首次使用时会征求你的同意。桌面控制来自你添加的 MCP 服务器。
 
-适配器读取 Apothem 的共享集合，并将每个集合经由一个与 Gemini 兼容的表面进行路由。Markdown 规则、模板和钩子材料保留在 `.gemini/.apothem/support/` 下，因为它们是支持材料，而不是 Gemini 原生的规则目录。
-`GEMINI.md` 中的 Apothem 区块以一个 Apothem 支持文件小节结尾，该小节以相对于项目根目录的形式，写明每种仓库风格的引用（`rules/<name>.md`、`templates/...`、`hooks/...`）所解析到的 `.gemini/.apothem/support/` 下的目录。这些路径是相对路径，因此已提交的 `GEMINI.md` 不携带任何特定于机器的路径。
+### 它还读取用户主目录中的两个位置 [#it-also-reads-two-folders-in-your-home]
 
-`.gemini/commands/` 中每个转换后的命令都包含一个 `description` 和一个 `prompt`。提示词只包含该命令的指令；源文件顶部的 Apothem 元数据（版本、工具列表及类似字段）被省略，因此模型绝不会将其当作指令读取。Gemini 只有在你输入自定义命令时才会运行它。
+Gemini CLI 加载 `~/.agents/skills/` 和 `~/.gemini/GEMINI.md`，[其他 Apothem 安装会写入](/docs/reference/harness-registry#shared-roots)这两处。如果其中某处已有 Apothem 内容，安装会打印一条说明，指出该位置和写入它的安装。
 
-`.gemini/agents/` 中的辅助程序定义保留其工具限制和轮次限制：源文件中的 `tools` 授权减去 `disallowedTools` 后，成为一个由 Gemini 工具名称组成的 Gemini `tools` 允许列表，`maxTurns` 则变为 `max_turns`。因此，只读的辅助程序不会获得 `write_file` 或 `replace` 工具。不设置任何模型，因此每个辅助程序都继承会话模型。
+### 子代理
 
-配置档案的 `agent_mcp_servers` 键所列出的辅助程序还会在其 `tools` 允许列表中为每个指定的服务器获得一个 `mcp_<server>_*` 条目，因此它可以调用该服务器的工具，而不能调用其他任何服务器的工具；没有该键时，每个辅助程序都保留普通的允许列表（参见 [MCP 服务器](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)）。Apothem 只为由字母、数字和 `-` 组成的服务器名称在此写入授权，因为 `Gemini CLI` 无法寻址带有下划线的名称；任何其他名称都会被跳过并报告，为已经能够访问每个 MCP 服务器的辅助程序所做的授权也是如此。
+子代理会保留其限制。其允许的工具减去拒绝的工具，转换为一份 Gemini
+工具名称列表，因此只读子代理没有 `write_file` 或 `replace`。其轮次上限变为 `max_turns`，配置档案中的 `agents.max_turns` 可以修改它。不设置模型，因此使用会话的模型。
 
-## 兼容性说明
+要让子代理使用某个 MCP 服务器，在配置档案的
+[`agent_mcp_servers`](/docs/reference/mcp#give-a-helper-access-to-mcp-servers) 中写明两者。它随后只获得该服务器的工具，不含其他服务器的。服务器名称只能含字母、数字和
+`-`，因为 Gemini CLI 无法引用带下划线的名称。安装会跳过并报告任何其他名称，以及对已能访问所有服务器的子代理的授权。
 
-对于使用全局 Gemini 配置档案的工具，`~/.gemini/` 仍属于用户级范围。Gemini CLI 适配器只写入通过 `--project` 传入的项目。
+## 扩展
 
-Gemini CLI 还会加载你主目录中其他 Apothem 安装会写入的两个位置：`~/.agents/skills/`（其用户技能层级的一部分，多个安装会在此写入 Apothem 的技能；[工具注册表](/docs/reference/harness-registry#shared-roots)列出了它们），以及 `~/.gemini/GEMINI.md`（[Antigravity](/docs/harnesses/antigravity) 安装会在此写入一个 Apothem 区块）。当其中任一位置已包含 Apothem 内容时，安装 `gemini-cli` 会打印一条说明，指出该位置以及写入它的安装。
+[Gemini CLI 扩展](/docs/install)添加一个命令 `/apothem`，用于运行本安装。
 
-## 验证
+- **在容器沙箱中 `/apothem` 可能失败。** 它需要 `npx`，而自 2026 年 12 月 15 日起的版本中，默认沙箱镜像不含它。在沙箱外运行，或使用带 `npx` 的镜像（[sandboxing](https://geminicli.com/docs/cli/sandbox/)）。
+- **每次更新都会征求你的同意。** 2026 年 12 月 8 日起的版本在扩展内容变化时会再次询问，而每个 Apothem 版本都会改动 `/apothem`。如果你拒绝，就保留现有版本（[extension reference](https://geminicli.com/docs/extensions/reference/)）。
 
-```bash
-apothem verify --harness gemini-cli --project /path/to/project
-```
+## 如果你的 `skills/AGENTS.md` 不见了
 
-verify 命令确认：
+早期版本在每次安装和更新时移除了项目自己的 `skills/AGENTS.md`（位于项目根目录，不在
+`.gemini/` 下）。当前版本不再改动它。移除前已在
+`~/.apothem/backups/<timestamp>/gemini_cli/` 下保存了一份副本。
 
-1. 原生配置存在于预期路径。
-2. 每个受管目标都存在；受管文件非空，并且 JSON 或 YAML 配置可以解析。添加 `--profile PATH` 还可以确认已安装的文件与该配置档案相符。
-3. 适配器专属的验证例程报告成功。
+1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
+2. 从中手动把该文件复制回项目。
 
-## 更新
+[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。
 
-```bash
-apothem update --harness gemini-cli --project /path/to/project
-```
-
-刷新 `GEMINI.md`、已转换的命令、本地辅助程序定义、已安装的技能，以及 `.gemini/.apothem/support/` 支持树。
-
-## 卸载
-
-```bash
-apothem uninstall --harness gemini-cli --project /path/to/project
-```
-
-从 `<project>/GEMINI.md` 中移除 Apothem 区块，并保留其中的其他任何文本。仅当其中不再剩有任何其他内容时，才会删除该文件。同时移除 `<project>/.gemini/commands/`、`<project>/.gemini/skills/`、`<project>/.gemini/agents/` 和 `<project>/.gemini/.apothem/support/` 中的 Apothem 文件；这些文件夹中的其他文件保持不变。在更改之前，会将每个文件带时间戳的副本保存到 `~/.apothem/backups/` 下；项目中不会留下备份文件。共享配置档案 YAML 和 Apothem 引擎不受影响。
-
-早期版本（[更新日志](/docs/changelog)列出了它们）还会在每次安装和更新时，先把项目自己的 `skills/AGENTS.md`（位于项目根目录，而不是 `.gemini/` 下）复制到 `~/.apothem/backups/<timestamp>/gemini_cli/` 下的备份集中，然后将其删除。当前版本不会动这个文件。要找回它，请在再次运行 Apothem 之前把 `~/.apothem/backups/` 复制到别处，然后手动从该副本中把文件复制回项目。[更新日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)给出了完整的恢复步骤。
-
-## 合规闸门
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-请在你的项目文件夹中运行它。在 Windows 上，请用 `python` 代替 `python3`，并使用完整路径，因为 Windows PowerShell 和 cmd 不会展开 `~`：PowerShell 中为 `$HOME\.apothem\src\apothem\conformity\gate.py`，cmd 中为 `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`。该路径是安装程序放置引擎的位置，`-E -s` 让你的 `PYTHONPATH` 和用户 site-packages 不会进入闸门；[合规闸门](/docs/conformity-gate)解释了这两点以及其他安装方式。
-
-## 故障排查
-
-| 症状 | 修复方法 |
-|---------|-----|
-| 找不到配置文件 | 重新运行 `apothem install --harness gemini-cli --project /path/to/project` |
-| 验证失败 | 运行 `apothem update --harness gemini-cli --project /path/to/project`，然后再次验证 |
-| 意外的配置内容 | 检查 `~/.config/apothem/profile.yaml` 或 `--profile PATH`，然后重新运行 `apothem update --harness gemini-cli --project /path/to/project` |
-
-## 配置开关
-
-| 标志 | 默认值 | 说明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 预览安装而不写入文件。 |
-
-## 另请参阅
-
-- [所有工具](/docs/harnesses)——受支持工具的完整目录
-- [安装指南](/docs/install)——将 Apothem 安装到此工具中
-- [`apothem harnesses` 参考](/docs/cli-reference/harnesses)——从 CLI 列出并检查适配器
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

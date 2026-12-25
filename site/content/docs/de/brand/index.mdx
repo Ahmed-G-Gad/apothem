@@ -1,66 +1,33 @@
 ---
 title: "Markenrichtlinien"
-description: "Apothem-Markennamensdisziplin, Logo-Varianten, Farbpalette und Asset-Richtlinien für eine konsistente Markenanwendung."
+description: "Wie man den Namen Apothem und den Slogan schreibt, was das Logo zeigt und wo die Farben und Dateien liegen."
 machineTranslated: true
-sourceHash: "76ec7b92acca34f4"
+sourceHash: "dfd5cde32ae642ef"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem verwendet eine zweiteilige Markendisziplin:
+## Name
 
-| Form | Verwendung | Beispiele |
+| Form | Wofür | Beispiel |
 |---|---|---|
-| **Apothem** | Anzeigeform -- aller Fließtext, Überschriften, UI, Dokumentation | Apothem vX.Y.Z, Install Apothem |
-| **apothem** | Bezeichnerform -- CLI-Befehle, Paketnamen, Dateipfade | npx @ahmed-g-gad/apothem, apothem install |
+| **Apothem** | Das Produkt, in jedem Fließtext und in Überschriften | Apothem installieren |
+| `apothem` | Befehl, Paket, Pfad oder Repository | `apothem install`, `npx @ahmed-g-gad/apothem` |
 
-Niemals verwenden: ApoThem (Binnenmajuskel), Apo-them (mit Bindestrich), APOTHEM (komplett groß) oder kleingeschriebenes `apothem` im Fließtext. `Apothem` ist die einzige Anzeigeform.
+Schreiben Sie im Fließtext nicht ApoThem, Apo-them, APOTHEM oder kleingeschrieben
+apothem.
 
-## Slogan
-
-> one profile, every harness
-
-Der Slogan wird kleingeschrieben, genau so, wie die Wortmarken-Lockups und Social
-Cards ihn tragen.
+Der Slogan ist immer kleingeschrieben: **one profile, every harness**.
 
 ## Logo
 
-Die Apothem-Marke ist ein regelmäßiges Sechseck mit flacher Oberkante, bei dem sechs
-Apotheme fächerförmig von einem gemeinsamen Mittelpunkt zur Mitte jeder Kante verlaufen,
-mit einem einbeschriebenen Kreis durch diese sechs Kantenmittelpunkte und einem
-Quellknoten im Mittelpunkt. Das Apothem zur Oberkante ist smaragdgrün (Emerald), die
-anderen fünf sind schiefergrau (Slate); die Geometrie ist in
-[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md)
-spezifiziert. Helle und dunkle Varianten sind unter `assets/logo.svg` und
-`assets/logo-dark.svg` verfügbar. Horizontale Lockups befinden sich unter
-`assets/logo-wordmark.svg` und `assets/logo-wordmark-dark.svg`.
+Das Zeichen ist ein Sechseck mit sechs Linien von seiner Mitte zur Mitte jeder Seite. In
+der Geometrie heißt eine solche Linie Apothem. Die Linie zur oberen Seite ist
+smaragdgrün; die anderen fünf sind schiefergrau. Sie stehen nicht für eine Anzahl von
+Harnesses. Das Browser-Favicon ist eine einfachere Version, die bei 16 px klar bleibt.
 
-Das Browser-Favicon verwendet bewusst das kompakte Monogramm
-`assets/favicon.svg` statt der vollständigen Marke; bei 16px ist das
-Monogramm in Browser-Tabs und angehefteten Oberflächen klarer.
-
-Siehe [Logo-Verwendung](/docs/brand/logo-usage) für erlaubte Verwendungen und
-Schutzraum-Anforderungen.
-
-## Palette
-
-Siehe [Palette](/docs/brand/palette) für die vollständige Farbspezifikation.
-
-## Umgebungsfarben
-
-Siehe [Umgebungsfarben](/docs/brand/harness-colors) für die Markenfarbtabelle pro
-Umgebung, die in Mermaid-Diagrammen, Umgebungsseiten und
-Adapter-Statusanzeigen verwendet wird.
-
-## Begründung der Asset-Palette
-
-Die peripheren Knoten der Apothem-Marke sind dekorative Geometrie — sie evozieren
-die Nabe-und-Speichen-Architektur, ohne die Anzahl der Umgebungen zu codieren,
-sodass die Marke stabil bleibt, während Adapter hinzugefügt werden. Die
-Farbzuweisungen für die Umgebungspalette befinden sich unter
-[Umgebungsfarben](/docs/brand/harness-colors); die Barrierefreiheitshaltung und die
-Verbreitungsregeln pro Oberfläche sind auf dieser Seite dokumentiert.
-
-## Asset-Neuaufbau
-
-Siehe [Neuaufbau-Rezept](/docs/brand/rebuild-recipe) für Anweisungen zur
-Neuerzeugung von Raster-Assets aus den Master-SVGs.
+| Sie brauchen | Seite |
+|---|---|
+| Eine Logodatei und was Sie damit tun dürfen | [Logo-Verwendung](/docs/brand/logo-usage) |
+| Die Markenfarben | [Farbpalette](/docs/brand/palette) |
+| Eine Farbe für jeden Harness in einem Diagramm | [Harness-Farben](/docs/brand/harness-colors) |
+| Die Bilddateien nach einer SVG-Änderung neu zu erzeugen | [Anleitung zum Neuerzeugen](/docs/brand/rebuild-recipe) |
+| Geometrie, Tokens, Schrift, Abstände und Kontrast | [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) |

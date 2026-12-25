@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the kimi_code harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.

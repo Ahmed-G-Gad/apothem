@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The POSIX installers colour only a terminal, and honour NO_COLOR.
 
 The ``bold``/``info``/``ok``/``warn``/``die`` helpers in ``install.sh``,

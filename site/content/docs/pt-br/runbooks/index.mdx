@@ -1,25 +1,19 @@
 ---
 title: "Runbooks"
-description: "Runbooks do Apothem — procedimentos operacionais passo a passo para lançamentos, configuração de publicador, habilitação do Pages, recuperação e criação de adaptadores."
+description: "Procedimentos passo a passo para os mantenedores do Apothem: publicações, configuração do publicador, o site de documentação, recuperação, mesclagem, verificações e novos adaptadores."
 machineTranslated: true
-sourceHash: "cd67c6a222612ca3"
+sourceHash: "df330b9bde590a0e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Procedimentos operacionais para mantenedores. Cada runbook é um procedimento
-sequenciado e independente de contexto: ele leva um estado inicial conhecido a
-um estado final verificado, escrito de modo que um colaborador competente possa
-segui-lo sem contexto prévio.
+Cada runbook leva você de um estado inicial conhecido a um estado final conferido.
 
-## Páginas
-
-| Página | Descrição |
+| Runbook | Use para |
 |------|-------------|
-| [Habilitação do Pages](/docs/runbooks/pages-enablement) | Leva `apothem.ahmedgad.com` de uma configuração nova do GitHub Pages até uma página inicial HTTPS com `200 OK`. |
-| [Ciclo de lançamento](/docs/runbooks/release-cycle) | Leva um lançamento `vX.Y.Z` de uma árvore de trabalho limpa até as superfícies verificadas do GitHub Release e do npm. |
-| [Configuração da conta de publicador](/docs/runbooks/publisher-account-setup) | Configura o publicador confiável do npmjs.com para `@ahmed-g-gad/apothem` e os pré-requisitos de lançamento do lado do GitHub. |
-| [Recuperação de lançamento](/docs/runbooks/release-recovery) | Restaura `ahmed-g-gad/apothem` a um estado funcional quando a sequência de transição do lançamento falha no meio do caminho. |
-| [Criação de um novo adaptador de harness](/docs/runbooks/new-harness-adapter-authoring) | Cria e publica um novo adaptador de harness para inclusão oficial no projeto. |
-| [Checklist de implantação](/docs/runbooks/deployment-checklist) | Executa o checklist de verificação prévia antes de implantar ou compartilhar o ecossistema Apothem. |
-| [Cerimônia de merge para mantenedor solo](/docs/runbooks/solo-maintainer-merge) | Quando o mantenedor pode fazer o merge do próprio pull request diretamente, e a cerimônia de auto-merge para uma proteção que exige uma aprovação e a impõe aos administradores. |
-| [Lista de verificação de sincronização entre máquinas](/docs/runbooks/cross-machine-sync-checklist) | Verifica se o adaptador do Claude Code é instalado, validado e desinstalado corretamente em um host novo, com verificações completas de portabilidade. |
+| [Ciclo de publicação](/docs/runbooks/release-cycle) | Publicar uma versão `vX.Y.Z` e conferi-la no GitHub, no npm e no VS Code Marketplace. |
+| [Recuperação de publicação](/docs/runbooks/release-recovery) | Recuperar quando uma publicação falha no meio. |
+| [Configuração da conta de publicador](/docs/runbooks/publisher-account-setup) | Configurar o publicador confiável do npm para `@ahmed-g-gad/apothem` e o que uma publicação precisa no GitHub. |
+| [Ativação do Pages](/docs/runbooks/pages-enablement) | Servir `apothem.ahmedgad.com` por HTTPS pelo GitHub Pages. |
+| [Cerimônia de merge do mantenedor solo](/docs/runbooks/solo-maintainer-merge) | Fazer merge do seu próprio pull request quando a proteção de branch exige uma aprovação e a impõe aos administradores. |
+| [Criação de um novo adaptador de harness](/docs/runbooks/new-harness-adapter-authoring) | Adicionar suporte a outra ferramenta. |
+| [Lista de verificação de implantação](/docs/runbooks/deployment-checklist) | Conferir a árvore de código-fonte antes de implantá-la ou compartilhá-la. |
+| [Lista de verificação de sincronização entre máquinas](/docs/runbooks/cross-machine-sync-checklist) | Conferir que o adaptador do Claude Code instala, valida e desinstala em uma máquina nova. |

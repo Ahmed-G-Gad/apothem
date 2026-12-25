@@ -1,87 +1,52 @@
 ---
-title: "ホスト非依存の姿勢"
-description: "Apothem が共有プロファイルとハーネスアダプターを通じて、どのようにホスト非依存の姿勢を実現するか。"
+title: "ホストに依存しない設計"
+description: "共有プロファイルとハーネスアダプターによって、Apothem がホストに依存しない設計を実現する方法。"
 machineTranslated: true
-sourceHash: "13ce18f1ac65a634"
+sourceHash: "adb62841a45cf858"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は 1 つの原則を中心に設計されています。あなたのガバナンス設定は、いかなる単一の
-ハーネスよりも長く存続すべきだということです。共有 Apothem
-プロファイルは `~/.config/apothem/profile.yaml` または `--profile PATH` にある、スキーマ検証済みの
-YAML ファイルです。パッケージ化された Apothem コホートが、コマンド、ルール、スキル、フック、
-テンプレート、ステータスライン、出力スタイル、委任定義を提供します。
-`src/apothem/harnesses/<harness>/` 配下のハーネスごとのアダプターが、それらの入力を、
-サポート対象の各ハーネスが必要とするフォーマットへ変換します。
-
-```text
-Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex, Windsurf,
-OpenCode, Antigravity, Open-Claw, Hermes, Qwen Code,
-CodeBuddy, Kiro, Trae, Zed, GLM (Z.ai), Kimi Code
-```
-
-## 中心となる考え方
-
-ホスト非依存とは、あなたの*意図* — あなたが誰であるか、アシスタントにどう振る舞ってほしいか、
-従うべきルール — が、いかなる単一のハーネスにも所有されない 1 つの場所に存在することを
-意味します。ハーネスはその意図を消費する、交換可能な存在です。新しいアシスタントが登場したら、
-設定を書き直すのではなく、アダプターを追加することで導入します。使っていたアシスタントが
-廃れたら、構築したガバナンスを失うことなくそれを切り捨てます。プロファイルが資産であり、
-ハーネスはレンダリング先です。ハーネスはコーディング、チャット、共同作業、リサーチ、ライティングに使えます — プロファイルはハーネスが何のためのものかに依存しません。
-
-これは意図的な反転です。一般的な道は各ツールを直接設定することですが、それでは投資がその
-ツールの寿命とフォーマットの人質になってしまいます。Apothem は設定をポータブルな資本として、
-ハーネスを使い捨て可能な端末として扱います。
+あなたが誰か、アシスタントにどう働いてほしいか、守るべきルールは何かは、どのツールにも属さない 1 つのファイル、つまりプロファイル `~/.config/apothem/profile.yaml` に置きます。各ハーネスは、そこから作った専用のファイルを受け取ります。設定を書き直さずに、ハーネスを追加したり外したりできます。
 
 ## 問題
 
-すべてのハーネスは独自の設定フォーマットを持っています。
+ハーネスごとに形式が異なり、別々のファイルは内容がずれていきます。
 
 ```text
 Claude Code:    CLAUDE.md + settings.json
-Cursor:         .cursor/rules/*.mdc
+Grok Build:     .cursor/rules/*.mdc
 GitHub Copilot: .github/copilot-instructions.md
 Windsurf:       .devin/rules/
 Codex:          AGENTS.md
 ```
 
-Apothem がなければ、時間とともに乖離していく N 個の別々の設定ファイルを保守することになります。
-
-## Apothem の解決策
+## Apothem がすること
 
 ```text
-One shared Apothem profile (YAML) + packaged cohorts
-    identity.name
-    preferences.style
-    rules[]
+Your profile (YAML) + the rules, commands, skills and hooks Apothem ships
          |
          v
-    Adapter layer (HarnessAdapter protocol — src/apothem/harnesses/<harness>/)
+    one adapter per harness
          |
-         +---> Claude Code adapter   -> ~/.claude/
-         +---> Cursor adapter        -> .cursor/rules/*.mdc
-         +---> Copilot adapter       -> .github/copilot-instructions.md
-         +---> Windsurf adapter      -> .devin/rules/
+         +---> Claude Code   -> ~/.claude/
+         +---> Grok Build    -> .cursor/rules/*.mdc
+         +---> Copilot       -> .github/copilot-instructions.md
+         +---> Windsurf      -> .devin/rules/
          +---> ...
 ```
 
-共有プロファイルを一度編集し、その後 `apothem update --harness <name>` または
-`apothem update --harness all --project <path>` を実行して変更を伝播します。
-`apothem harnesses list` は登録済みのセットを出力します。
+プロファイルを一度編集してから適用します。
 
-## なぜ「apothem」なのか
+```bash
+apothem update --harness <name>
+apothem update --harness all --project <path>
+```
 
-この名前はアーキテクチャを表しています。幾何学において*アポテム（apothem）*とは、正多角形の
-**中心**から**いずれかの辺の中点**へ下ろした垂線です — 中心からすべての辺への単一の距離で、
-どの方向でも同一です。これがこの設計です。中心に 1 つの共有プロファイルがあり、周縁に
-17 個の等距離のハーネスがあり、すべてのマテリアライズが信頼できる情報源から同じ長さだけ
-離れています。辺が変わっても中心は変わりません。辺は中心との単一の関係を共有します。
-すべてのハーネスが 1 つのプロファイルから導出されるため、ドリフトは検出可能であり
-（`apothem status` がそれを報告します）、修正可能です（`apothem update` がそれを再マテリアライズします）。
+`apothem status` はプロファイルと一致しなくなったハーネスを示し、`apothem update` がそれを直します。`apothem harnesses list` は 20 個の名前を出力します。プロファイルの内容は、ハーネスの用途（コーディング、チャット、研究、文章作成）に左右されません。
 
-## ポータビリティの保証
+## 「apothem」という名前の由来
 
-`portability: universal` とマークされたコマンドおよびヘルパーは、レジストリのエントリーがコマンド面
-（変換済み、またはサポートツリー）をサポートするすべてのハーネスへ変換されます。コマンド面を持たない
-ハーネスは、コマンドを一切受け取りません。エンジンはこのマーカーを評価しません。`portability: project-specific`
-とマークされたコマンドおよびヘルパーは、ファイル本体に、ハーネスごとのオーバーライドのドキュメントが必要になる場合があります。
+幾何学で *apothem*（辺心距離）とは、正多角形の中心から 1 つの辺の中点まで引いた線分です。どの辺でも長さは同じです。プロファイルが中心で、ハーネスが辺です。どのハーネスもプロファイルから直接作られ、1 つを変えてもほかは変わりません。
+
+## `portability` マークの意味
+
+Apothem が提供するすべてのコマンドとサブエージェントには `portability: universal` というマークがあります。その本文は、コマンドやサブエージェントを受け付けるハーネスなら、ハーネス固有の形式またはサポートファイルとして、どれでも使えます。このマークは読む人のためのもので、Apothem はこれに基づいて動作を変えません。コマンドの置き場所がないハーネスは、コマンドを受け取りません。

@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""JSON-output helper for the apothem CLI.
+"""JSON-output helper for the Apothem CLI.
 
 Writes a single JSON document to stdout terminated by a newline, so
 shell consumers can ``jq .`` the result directly. Every document carries a

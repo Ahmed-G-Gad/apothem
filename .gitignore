@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # =============================================================================
 # Secrets — NEVER commit
 # =============================================================================
@@ -80,7 +78,7 @@ yarn-error.log*
 # =============================================================================
 # Claude Code runtime state (machine-local, auto-managed, never portable)
 # =============================================================================
-# apothem ships a runnable Claude-Code installable example at
+# Apothem ships a runnable Claude-Code installable example at
 # `examples/harnesses/claude-code/native-install/`. Only the canonical
 # `settings.json` file is tracked at that path; the adjacent
 # agents/commands/output-styles/rules/skills/statuslines subtrees are
@@ -123,32 +121,45 @@ examples/harnesses/claude-code/native-install/statuslines/
 # Auto-memory (global tier) — user-specific persistent knowledge
 /memory/
 
-# Apothem working directory (project-local shared state: plans, memory,
-# learning, contexts, backups, state; gitignored — never committed). The
-# sole canonical plans home is `.apothem/plans/`; an operator with a legacy
-# `.plans/` tree upgrades it via `apothem migrate-workspace`. The
-# `!.apothem/.keep` negation lets a downstream project commit an empty
-# `.apothem/.keep` marker to advertise the convention without leaking any
-# actual working artifact into the published tree. The full snippet is
-# documented at `site/content/docs/reference/plans-discipline.mdx` for
-# downstream-project reuse.
-#
-# Ignore the CONTENTS of `.apothem/` (not the directory itself) so the
-# `!.apothem/.keep` negation below can take effect — a negation cannot
-# re-include a file when its parent directory is itself ignored.
-.apothem/*
-!.apothem/.keep
 .audit/
 
 # Session-local scratch notes (any location)
 *.scratch.md
 
-# Plan-internal output directories (`_outputs/`, `_inputs/`) are working
-# state of the planning pipeline — never published in the source tree.
-# Codebase artifacts carry zero plan-internal references (CM-7); a tracked
-# `_outputs/` is plan-leakage and is ignored here to prevent recurrence.
+# Plan folders (`_outputs/`, `_inputs/`) are working state of the planning
+# pipeline and belong under `.apothem/plans/` only: a stray one anywhere else in
+# the source tree is ignored here. The block below re-includes them in their
+# one home, so it must stay after these two lines.
 _outputs/
 _inputs/
+
+# Apothem workspace: the state a later session resumes from can be committed;
+# everything else stays on this machine. The last matching line decides, so
+# keep the order.
+# See: https://github.com/ahmed-g-gad/apothem/blob/main/site/content/docs/reference/plans-discipline.mdx
+.apothem/*
+!.apothem/.keep
+!.apothem/plans/
+!.apothem/goals/
+!.apothem/docs/
+!.apothem/handoffs/
+!.apothem/memory/
+!.apothem/open-items.md
+!.apothem/signals.md
+# Never committed, even inside the folders above.
+.apothem/memory/*
+!.apothem/memory/*.md
+.apothem/**/private/
+.apothem/**/*-audit-findings.md
+.apothem/**/audit-report-*.md
+.apothem/**/elevate-*.md
+.apothem/**/.env*
+.apothem/**/*.pem
+.apothem/**/*.key
+.apothem/**/*.log
+# This repository only: undo the two stray-folder lines above for plan suites.
+!.apothem/plans/**/_inputs/
+!.apothem/plans/**/_outputs/
 
 # =============================================================================
 # Site build output

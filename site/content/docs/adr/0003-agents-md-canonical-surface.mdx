@@ -2,7 +2,6 @@
 title: "ADR 0003: AGENTS.md is the canonical instruction file"
 description: "The repository's instruction files mirror one another's shared claims, AGENTS.md wins any conflict, and a validator checks that they agree."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
 - **Status:** Accepted
 - **Date:** 2026-07-07 (in force in the first release in this repository's history)
@@ -12,7 +11,7 @@ description: "The repository's instruction files mirror one another's shared cla
 Several coding tools work in this repository, and each reads its own
 instruction file: `AGENTS.md`, `CLAUDE.md` and
 `.github/copilot-instructions.md`. Rules that matter to every tool, such as
-where plans go, the file header and the commit format, must say the same thing
+where plans go, the license and the commit format, must say the same thing
 in each file. A rule edited in one file and missed in the others leaves the
 tools working to different rules, and the difference shows up only later, in
 the code they write.

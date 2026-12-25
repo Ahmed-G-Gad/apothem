@@ -4,5 +4,5 @@
     "--help"
   ],
   "exit_code": 0,
-  "stdout": "Usage: main harnesses [OPTIONS] COMMAND [ARGS]...\n\n  List and inspect registered harness adapters.\n\nOptions:\n  -h, --help  Show this message and exit.\n\nCommands:\n  list  List all registered harness adapters.\n  show  Show details for a specific harness adapter.\n"
+  "stdout": "Usage: main harnesses [OPTIONS] COMMAND [ARGS]...\n\n  List the supported harnesses and show their details.\n\nOptions:\n  -h, --help  Show this message and exit.\n\nCommands:\n  detect  Report whether each harness's tool is on this machine.\n  list    List every supported harness.\n  show    Show the details of one harness.\n"
 }

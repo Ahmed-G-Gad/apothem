@@ -2,33 +2,36 @@
 title: "Seriousness tiers"
 description: "The four seriousness tiers — how Apothem scales governance to engagement level."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem scales governance overhead to the engagement level. A quick exploration
-does not need signed commits; a production launch does.
+A throwaway experiment needs less process than a public release. The tier you pick tells
+Apothem's rules and commands how much to apply. The default is `PERSONAL_USE`.
+
+```bash
+apothem profile set seriousness SHARED
+apothem update --harness <name>
+```
+
+To pick a tier for one plan only, use `/plan-generate --seriousness SHARED`.
 
 ## The four tiers
 
-| Tier | When to use | Governance floor |
-|------|-------------|-----------------|
-| **EXPLORING** | Prototypes, throwaway experiments | Lint + tests + the core mandates (critical evaluation, best-solution reasoning, direct honesty) |
-| **PERSONAL_USE** | Personal tools, local scripts | + Type-check + per-phase commits + PROGRESS.md |
-| **SHARED** | Team projects, open-source | + failing checks block execution + per-task commits + full docs + parallel review |
-| **PUBLIC_LAUNCH** | Production services, published packages | + Security scans + signed commits + semver + mandatory re-review |
+| Tier | Use it for | Commits | Report for each phase | Plan review |
+|------|-------------|---------|------|------|
+| `EXPLORING` | Prototypes, experiments | Optional | One line | Not checked |
+| `PERSONAL_USE` | Your own tools and scripts | After each phase | Short | Optional |
+| `SHARED` | Team and open-source projects | After each task | Standard | Asks you before building a plan nobody reviewed; a failed review stops the build unless you override it with a reason |
+| `PUBLIC_LAUNCH` | Production services, published packages | After each task, GPG-signed (`git commit -S`) | Standard, with lessons learned | Stops until the plan has a full review; a failed review cannot be overridden |
 
-## Ad-hoc default
+The project's own checks run at every tier; how much they cover grows with the tier. The ten
+working mandates apply at every tier too, such as asking when something is unclear, looking
+for the best solution and being honest about problems; higher tiers enforce them more
+strictly.
 
-When no seriousness tier is specified, Apothem defaults to **PERSONAL_USE**.
+Many rules have a "Seriousness Scaling" table with what they ask at each tier. For example,
+the Python rule asks for type hints at `EXPLORING`, a security audit at `SHARED`, and
+`mypy --strict` and a dependency audit at `PUBLIC_LAUNCH`.
 
-## Minimum viable governance
+## Moving up a tier
 
-At EXPLORING, three cross-cutting mandates always apply regardless of tier:
-- CM-1 (Critical Evaluation)
-- CM-5 (Best Solution)
-- CM-10 (Brutal Honesty)
-
-## Tier escalation
-
-The seriousness tier can be escalated mid-project. When a PERSONAL_USE project
-graduates to SHARED, run the full local release-readiness sweep to catch
-any governance gaps that accumulated at the lower tier.
+You can raise the tier at any time. When a project goes from `PERSONAL_USE` to `SHARED`, run
+`/release check` to find what the lower tier let through.

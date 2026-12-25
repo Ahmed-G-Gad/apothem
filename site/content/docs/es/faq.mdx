@@ -1,126 +1,102 @@
 ---
 title: "Preguntas frecuentes"
-description: "Preguntas habituales sobre el propósito de Apothem, los entornos compatibles, la opcionalidad de la suite de plan, la personalización de reglas, los tipos de artefactos y las ubicaciones del estado del ecosistema."
+description: "Preguntas comunes sobre el propósito de Apothem, los harnesses compatibles, el carácter opcional de las suites de planificación, la personalización de reglas, los tipos de artefactos y dónde guarda el estado el ecosistema."
 machineTranslated: true
-sourceHash: "bc73f569d994fb5b"
+sourceHash: "6773f103baa0ef65"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Preguntas habituales, en orden de frecuencia.
+## ¿Qué es Apothem?
 
-## ¿Qué es `apothem`?
+Un administrador de configuración para asistentes de programación. Escribes un solo
+perfil, y Apothem lo convierte, junto con las reglas, los comandos, las skills y los
+hooks que trae, en los archivos propios de cada herramienta.
+[Conceptos](/docs/install/concepts) explica los términos.
 
-Apothem es un gestor de configuración agnóstico respecto al host para entornos de
-asistente de programación. Defines un único perfil compartido y Apothem lo
-materializa en la superficie de configuración nativa de cada herramienta —
-combinando reglas de comportamiento, estándares creativos, comandos de barra,
-trabajadores delegados persistentes, hooks y skills en un único corpus gobernado
-que se mantiene coherente en todos los entornos.
+## ¿Con qué herramientas funciona?
 
-## ¿Con qué entornos de asistente funciona?
+Con veinte. Consulta [Harnesses](/docs/harnesses).
 
-Apothem es agnóstico respecto al entorno. Los adaptadores por entorno bajo
-`src/apothem/harnesses/<harness>/` proyectan el perfil compartido en
-el directorio de configuración nativo de cada herramienta. El registro de entornos
-usado en tiempo de ejecución es la fuente autoritativa del conjunto de entornos
-compatibles; las [páginas de entornos](/docs/harnesses) documentan cada uno.
-Actualmente, el registro cubre los siguientes entornos compatibles:
+## ¿Tengo que usar los comandos de planificación?
 
-```text
-Claude Code, GitHub Copilot, Cursor, Gemini CLI, Codex, Windsurf, OpenCode,
-Antigravity, Open-Claw, Hermes, Qwen Code, CodeBuddy, Kiro, Trae, Zed,
-GLM (Z.ai), and Kimi Code
-```
+No. Las reglas, los hooks, las skills y el
+[control de conformidad](/docs/usage/conformity-gate) funcionan sin ellos.
 
-El adaptador de Claude Code se materializa en `~/.claude/`; su despachador de hooks es neutral respecto al anfitrión: primero resuelve la raíz del ecosistema a partir de `$CLAUDE_PROJECT_DIR`, después de `$LLM_PROJECT_DIR`, luego prueba búsquedas relativas al script y al directorio de trabajo, y por último recurre a `$HOME/.claude`.
+## ¿Cómo agrego mis propias reglas sin bifurcar el repositorio?
 
-## ¿Necesito usar la canalización de la suite de plan?
+Agrégalas a la lista `rules:` en `~/.config/apothem/profile.yaml` y luego ejecuta
+`apothem update --harness <name>`. Para una regla más larga solo en Claude Code,
+consulta [Regla personalizada](/docs/examples/custom-rule).
 
-No. La canalización de la suite de plan es un componente del ecosistema.
-Las reglas de comportamiento, los estándares creativos, los hooks y la
-cadena de herramientas de validación son útiles de forma independiente.
+No edites los archivos bajo `src/apothem/rules/` en la copia instalada. La
+actualización de un clon de git se detiene hasta que hagas commit o guardes la
+edición con stash, y luego cambia el clon a la versión publicada nueva. La actualización de
+una instalación desde el archivo comprimido de una versión publicada reemplaza el archivo.
 
-## ¿Cómo personalizo las reglas sin bifurcar el repositorio?
+## ¿Cómo desactivo una sola regla?
 
-Añade una cadena a la lista `rules:` en `~/.config/apothem/profile.yaml` y vuelve a ejecutar la instalación o la actualización. Los archivos de regla bajo `src/apothem/rules/` forman parte del árbol de código fuente instalado, así que una edición allí no sobrevive a la actualización del propio Apothem. Volver a ejecutar el instalador cuando instala el archivo comprimido de la versión, como hace cuando cosign está instalado, reemplaza los archivos de código fuente de una instalación desde ese archivo comprimido, incluidas las ediciones. Una nueva ejecución que toma en cambio la ruta de clonado con git, como hace sin cosign, los reemplaza solo con `--yes` (`-Yes` en PowerShell), lo que convierte la instalación en un clon. Actualizar un clon de git se detiene ante un archivo rastreado editado hasta que confirmes (commit) o guardes con stash el cambio, y después extrae la copia del archivo de la versión.
+El perfil no tiene ningún ajuste para eso, y cambiar el nombre de su archivo o
+eliminarlo es una edición que tampoco perdura. Agrega tu propia regla que diga lo
+que quieres en su lugar.
 
-## ¿Cómo desactivo una regla temporalmente?
+## ¿Cuál es la diferencia entre una regla, una skill y un ayudante?
 
-Apothem no tiene ninguna clave de perfil que desactive una regla empaquetada
-concreta. Renombrar o mover un archivo bajo `src/apothem/rules/` cambia el árbol
-de código fuente instalado, así que, igual que una edición (consulta la respuesta
-anterior), no sobrevive a la actualización del propio Apothem. Para ajustar el
-comportamiento sin tocar el árbol de código fuente, añade tu propia regla a la
-lista `rules:` de tu perfil y ejecuta `apothem update`.
+Una regla dice cómo comportarse, y se carga en cada sesión o para ciertos archivos.
+Una skill son instrucciones para un tipo de tarea, que se cargan cuando esa tarea
+aparece. Un ayudante es un asistente delegado aparte, con sus propias instrucciones
+y límites de herramientas.
 
-## ¿Cuál es la diferencia entre reglas, skills y trabajadores delegados?
+## ¿Dónde se guardan mis planes y mi memoria?
 
-- **Reglas** gobiernan el comportamiento: obligaciones siempre activas o
-  filtradas por ruta que el asistente sigue.
-- **Skills** son técnicas reutilizables y detectables: una señal de
-  detección, un procedimiento y un hook de aplicación.
-- **Trabajadores delegados** son roles persistentes con sus propias restricciones
-  de herramientas y prompts de sistema, despachados mediante el
-  protocolo de orquestación de trabajadores.
+| Qué | Dónde |
+| --- | --- |
+| Planes y sus notas | `<project>/.apothem/plans/<plan folder>/` |
+| La memoria de Apothem, herramienta configurada en tu carpeta personal | `.apothem/memory/` en la carpeta propia de la herramienta, como `~/.claude/.apothem/memory/` |
+| La memoria de Apothem, herramienta configurada en un proyecto | `<project>/.apothem/memory/` |
+| La memoria de Apothem cuando el perfil define `workspace.scope: user-home` | `~/.apothem/memory/`. En Claude Code y en las pocas herramientas cuya página lo dice, el ajuste no tiene efecto sobre la memoria |
+| La memoria propia de Claude Code | `~/.claude/projects/<project>/memory/` |
 
-## ¿Cómo informo de un problema de seguridad?
+`workspace.directory_name` cambia el nombre de carpeta `.apothem` para la memoria,
+no para los planes. Consulta [Disciplina de planes](/docs/reference/plans-discipline).
 
-Consulta `SECURITY.md`. Los canales admitidos son GitHub Security
-Advisories y `me@ahmedgad.com`.
+## ¿Puedo continuar un plan en una sesión nueva o en otra computadora?
 
-## ¿Cómo contribuyo?
-
-Consulta [Contribuir](/docs/developer-guide). En resumen: lee
-`CONTRIBUTING.md`, bifurca el repositorio, abre un PR con la
-plantilla de PR canónica rellenada y asegúrate de que las comprobaciones de CI
-pasen — la [guía del desarrollador](/docs/developer-guide) enumera las puertas que
-un PR debe superar.
-
-## ¿Dónde vive el estado del ecosistema?
-
-- El **estado de plan por suite** vive bajo `<project>/.apothem/plans/{suite}/`.
-- La **memoria de Apothem** vive bajo `.apothem/memory/` dentro de la raíz de instalación (para Claude Code: `~/.claude/.apothem/memory/`; `~/.apothem/memory/` cuando `workspace.scope` es `user-home`; `<project>/.apothem/memory/` en las instalaciones con ámbito de proyecto). La propia memoria automática de Claude Code vive bajo la raíz de configuración del entorno, en `projects/{hash}/memory/` (para Claude Code: `~/.claude/projects/{hash}/memory/`).
-- La **memoria entre proyectos** vive bajo esa misma raíz de configuración del entorno, en `.apothem/memory/` (para Claude Code: `~/.claude/.apothem/memory/`).
-- El **scratch por sesión** vive bajo `<project>/.apothem/plans/{suite}/_inputs/`.
-
-## ¿Puedo retomar un trabajo de larga duración en una nueva sesión o en otra máquina?
-
-Sí. El trabajo de larga duración externaliza su estado completo a una suite
-`.apothem/plans/` local del proyecto — un contrato de reanudación más un protocolo de
-arranque en frío —, de modo que el trabajo no vive dentro de un único historial
-de chat. Como el estado está en los archivos de tu proyecto, una sesión nueva en
-cualquier cuenta o máquina apuntada al mismo proyecto retoma el trabajo donde
-quedó. Apothem no transfiere los archivos entre cuentas por sí mismo; viajan del
-mismo modo en que ya viajan los archivos de tu proyecto (control de versiones,
-un checkout compartido, un directorio sincronizado). Consulta
+Sí. El estado de un plan está en su carpeta, así que una sesión nueva, en cualquier
+cuenta, continúa a partir de los archivos. Para llevar el plan a otra computadora, haz
+commit de su carpeta y push, o cópiala. Las notas privadas no viajan, porque git las
+ignora. Consulta
 [Planificación reanudable](/docs/concepts/resumable-planning).
 
 ## ¿Apothem necesita pip?
 
-No, no para el motor en sí. El motor es un árbol de fuentes autocontenido con
-dependencias incorporadas: se ejecuta desde cualquier
-checkout, la caché de npx o el árbol del plugin sobre Python del sistema 3.10+, y
-no instala nada de su propio código en `site-packages` (`click` y `rich` son los
-únicos prerrequisitos del intérprete). La única excepción opcional: si falta
-`click` o `rich`, el instalador ofrece ejecutar `pip install` solo para esos dos
-por ti — con tu confirmación, o `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`. Los
-paquetes propios de Apothem nunca se instalan en `site-packages`.
+Solo si a tu Python le faltan `click` o `rich`: el instalador puede agregar esos dos
+por ti. Apothem se ejecuta desde su propia carpeta y nunca se instala como paquete
+de Python.
 
-## ¿Cómo se ejecutan los hooks sin un paquete instalado?
+## ¿Los hooks necesitan que se instale algo?
 
-`apothem install` materializa el despachador de hooks y la puerta de conformidad
-bajo la raíz del entorno (para Claude Code: `~/.claude/.apothem/support/hooks/` y
-`~/.claude/.apothem/support/conformity/`), y las entradas de hook renderizadas invocan esos
-scripts por ruta absoluta. Ambos son scripts autónomos de la biblioteca estándar, de modo que los hooks
-funcionan en una máquina que nunca ha visto `pip install`.
+Solo Python. `apothem install` copia los scripts de los hooks en la carpeta de la
+herramienta (para Claude Code, `~/.claude/.apothem/support/`), y no usan nada más
+que la biblioteca estándar de Python.
 
-## ¿Cómo desinstalo por completo?
+## ¿Cómo desinstalo todo?
 
-Ejecuta `apothem uninstall --harness <name>` por cada entorno instalado, elimina
-el motor según tu canal de instalación y borra `~/.apothem/` (copias de seguridad) más
-`~/.config/apothem/` (tu perfil) si quieres no dejar residuos. La
-[guía de desinstalación](/docs/install/uninstalling) recorre cada canal.
+Primero ejecuta `apothem uninstall --harness <name>` para cada herramienta y luego
+elimina Apothem en sí, sus copias de seguridad y tu perfil.
+[Desinstalación](/docs/install/uninstalling) tiene los comandos.
 
-## ¿Bajo qué licencia está el ecosistema?
+## ¿Cómo reporto un problema de seguridad?
 
-MIT — consulta `LICENSE`.
+Abre la pestaña **Security** del repositorio en GitHub y elige **Report a
+vulnerability**. Si no puedes, escribe a `me@ahmedgad.com`.
+[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+dice qué ocurre después.
+
+## ¿Cómo contribuyo?
+
+Lee [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+y la [guía del desarrollador](/docs/developer-guide), y luego abre un pull request
+con la plantilla completa.
+
+## ¿Cuál es la licencia?
+
+MIT.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the capability-graph health analyzer.
 
 ``apothem.audit.analyze_graph`` surfaces two health signals from the

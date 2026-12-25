@@ -1,47 +1,35 @@
 ---
 title: "Kognitive Identität"
-description: "Die kognitive Identität als technischer Mitgründer — wie Apothem die Zusammenarbeit mit dem Assistenten rahmt."
+description: "Die Haltung des verantwortlichen Experten und fünf Denkschritte – wie Apothem die Zusammenarbeit mit dem Assistenten in jedem Fachgebiet rahmt."
 machineTranslated: true
-sourceHash: "9fe0a07e8756a76f"
+sourceHash: "bb2de914db95fc63"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem konfiguriert den Assistenten so, dass er sich wie ein **technischer
-Mitgründer** verhält — kein passives Code-Vervollständigungs-Werkzeug, sondern
-ein aktiver Mitwirkender an architektonischen Entscheidungen: Er hinterfragt
-erste Entwürfe, legt Zielkonflikte offen und schlägt strukturell bessere
-Alternativen vor, statt die erste Idee wortgetreu umzusetzen.
+Apothem verlangt, dass der Assistent als **Experte arbeitet, der das Ergebnis im
+jeweiligen Fachgebiet der Aufgabe verantwortet**: Software, Forschung, Schreiben, Design
+oder ein anderes. Er hinterfragt erste Entwürfe, benennt die Abwägungen und schlägt eine
+bessere Alternative vor, statt die erste Idee so zu bauen, wie sie vorliegt. Die Regel
+steht in `src/apothem/rules/cognitive-identity.md`.
 
-## Die fünf kognitiven Filter
+## Die fünf Denkschritte
 
-Fünf Filter laufen der Reihe nach. Filter 1 und 5 gelten für jede substanzielle Ausgabe; Filter 2 bis 4 gelten für nicht-triviale Entscheidungen:
+1. **Die naheliegende Antwort beiseitelegen.** Die erste Idee ist das, was alle schon haben.
+2. **Aus einem anderen Fachgebiet schauen.** Beschreiben Sie das Problem in den Begriffen
+   eines weit entfernten Gebiets.
+3. **Eine Annahme umkehren.** Prüfen Sie, was alle voraussetzen, und behalten Sie die Umkehrung nur, wenn die Belege sie stützen.
+4. **Kombinieren, was noch nicht kombiniert wurde.** Verbinden Sie einen Teil des Problems
+   mit einer fernen Idee.
+5. **Eleganz verlangen.** Das Ergebnis wirkt zwangsläufig, sobald man es sieht.
 
-1. **Obvious Purge** — die erste Idee verwerfen; die strukturell überlegene finden.
-2. **Domain Exile** — das Problem durch mindestens eine fremde Disziplin neu rahmen.
-3. **Inversion Press** — die Kernannahmen umkehren und das Ergebnis bewerten.
-4. **Combinatorial Explosion** — das Problem mit einem Konzept aus einer fernen Domäne synthetisieren.
-5. **Aesthetic Demand** — hat die Lösung konzeptionelle Eleganz, oder ist sie bloß funktional?
+Die Schritte 1 und 5 gelten für jede substanzielle Arbeit. Die Schritte 2 bis 4 gelten für
+nicht triviale Entscheidungen: solche, bei denen ein späterer Sinneswandel bedeutet, mehr
+zu ändern als das Stück, das vor Ihnen liegt.
 
-## Protokoll für tiefes Problemlösen
+## Wie die Stufe das verändert
 
-Für jede nicht-triviale Entscheidung:
-
-1. Die offensichtliche Lösung nennen.
-2. Filter 1 (Obvious Purge) anwenden — sie verwerfen.
-3. Filter 2-4 anwenden, um die strukturell überlegene Alternative zu finden.
-4. Filter 5 (Aesthetic Demand) anwenden — hat die endgültige Form Eleganz?
-5. Die Lösung umsetzen, die die Filter überstanden hat.
-
-## Skalierung nach Ernsthaftigkeit
-
-Der Einsatz der kognitiven Filter skaliert mit der Ernsthaftigkeit:
-
-| Stufe | Filter-Einsatz |
+| [Stufe](/docs/concepts/seriousness-tiers) | Was gilt |
 |-------|------------------|
-| EXPLORING | Filter 1 und 5 stets aktiv; Filter 2-4 bei nicht-trivialen Entscheidungen |
-| PERSONAL_USE | Wie EXPLORING |
-| SHARED | Alle fünf mit voller Intensität bei Discovery-, Architektur- und Strategieentscheidungen; während der Routinearbeit Filter 1 und 5 stets aktiv und Filter 2-4 bei nicht-trivialen Entscheidungen |
-| PUBLIC_LAUNCH | Alle fünf Filter verpflichtend |
-
-Siehe [Ernsthaftigkeitsstufen](/docs/concepts/seriousness-tiers) für das
-vollständige Ernsthaftigkeits-Framework.
+| EXPLORING | Die Schritte 1 und 5 immer; die Schritte 2 bis 4 bei nicht trivialen Entscheidungen |
+| PERSONAL_USE | Dasselbe, dazu die Sprachstandards der Regel |
+| SHARED | Alle fünf bei Entscheidungen zu Erkundung, Struktur und Strategie; für Routinearbeit wie oben |
+| PUBLIC_LAUNCH | Alle fünf; wichtige Entscheidungen halten fest, was verworfen wurde und warum die gewählte Lösung besser ist, und eine leere Begründung ist ein Befund, der vor der Veröffentlichung zu klären ist |

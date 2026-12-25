@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the kimi-code harness adapter."""
 
 from __future__ import annotations
@@ -48,6 +46,9 @@ def uninstall(
     The manifest's ``stale-sweep`` list names them, so they are swept first and
     their backups are passed on as ``prior_results``: the uninstall record then
     references them and retention keeps them.
+
+    Returns:
+        The run: what the sweep did, then what the shared uninstall did.
     """
     # Spelled as the install records spell it, so an install made through a
     # link, or with the folder resolved, is found either way. One recorded

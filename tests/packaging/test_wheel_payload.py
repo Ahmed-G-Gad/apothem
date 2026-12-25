@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify the PEP-517 sdist + wheel payload contract.
 
 Builds the sdist and wheel locally with ``python -m build`` and inspects
@@ -44,7 +42,6 @@ def _source_payloads() -> set[str]:
         "src/apothem/output-styles/forensic-auditor.md",
         "src/apothem/statuslines/README.md",
         "src/apothem/hooks/lib/bootstrap.sh",
-        "src/apothem/hooks/messages/pretooluse-write-header-guard.md",
         "src/apothem/lib/propagation-manifest.yaml",
         "src/apothem/schemas/profile.schema.json",
     }

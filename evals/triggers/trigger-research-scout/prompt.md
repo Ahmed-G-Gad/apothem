@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Find the authoritative sources on HTTP/3 connection migration (the RFC and the primary implementation docs), ranked by authority.

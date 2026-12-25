@@ -1,33 +1,49 @@
 ---
 title: "コミット規約"
-description: "git 制果物とバージョン管理のために、コミットメッセージの形式、リリースのタグ付け、人間のみの作者規律、そしてタスクごとのケイデンスを確立する。"
+description: "Apothem リポジトリのコミットメッセージの形式、人間のみの著者表記、リリースタグ、コミットのタイミングと、それぞれを確認するもの。"
 machineTranslated: true
-sourceHash: "133b64ee26335828"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **git のコミットメッセージ、リリースタグ、作者規律に関する規範的リファレンス。** [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions にある要約はインライン宣言です。本ページは下流のコントリビューターが参照する独立したリファレンスです。
-
+sourceHash: "6790e264d2764955"
 ---
 
-## 1. Conventional Commits
+## メッセージ
 
-コミットの件名は **Conventional Commits** の形態に従います。`<type>(<scope>): <subject>`。閉じた `<type>` 集合は `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}` です。`<scope>` はコミットが触れる面です（例：`feat(conformity)`、`docs(adr)`、`fix(ci)`）。scope は、局所化しない横断的な変更の場合にのみ省略されます。
+```text
+<type>(<scope>): <subject>
 
-件名は命令法で、type/scope のコロンの後は小文字、末尾のピリオドなし、72 文字未満です。本文 — 空行で件名から区切られる — は、diff が何を変えたかではなく、変更が**なぜ**存在するのかを説明します。何を変えたかの規範的な記録は diff 自体です。
+<why the change exists>
+```
 
-## 2. 作者規律（人間のみ）
+| 部分 | ルール |
+|---|---|
+| Type | `feat`、`fix`、`chore`、`docs`、`refactor`、`test`、`perf`、`ci`、`build`、`style`、`revert`、`release` |
+| Scope | コミットが触れる対象（`conformity` や `adr` など）。リポジトリ全体にまたがる変更の場合のみ省きます。 |
+| Subject | 命令形、コロンの後は小文字、末尾にピリオドを付けません |
+| 1 行目 | 72 文字以内。プルリクエストのタイトルには、マージ時に ` (#<number>)` が付き、これも数えます。 |
+| Body | 何をしたかではなく、なぜかを書きます。何をしたかは diff で分かります |
 
-すべての git 成果物のすべての作者面（コミット件名、コミット本文、`Author:` フィールド、`Co-Authored-By:` トレーラー、`Signed-off-by:` トレーラー、ブランチ名、タグ名、タグ注釈、stash 名、git-notes 本文、PR タイトル、PR 説明）は、**人間のコントリビューターのみ**を記載します。ハーネスは、自分自身、基盤となる言語モデル、ランタイム / ハーネス / IDE / 拡張機能 / ベンダー、あるいはその他のいかなる自動化ツールも、これらの面のいずれにも決して帰属させません。禁止されるパターンには、`Co-Authored-By: <model-name>`、`Co-Authored-By: <noreply@*-vendor.com>`、`generated with X` や `co-authored by an automated helper` のような本文の記述、そして人間でない作者を示すあらゆる件名行のマーカーが含まれます。完全な仕様は [`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6 にあります。機械的な強制は [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3 にあります。
+## 著者表記
 
-## 3. リリースタグ（セマンティックバージョニング）
+git や GitHub が著者や自由記述を記録するすべての場所で、人間のコントリビューターだけを記載します: subject、body、`Author:`、`Co-Authored-By:`、`Signed-off-by:`、ブランチ、タグとその注釈、stash 名、ノート、プルリクエストのタイトルと説明。ツール、モデル、ベンダー、bot のアドレスは書かず、「generated with X」のような行も書きません。変更の対象として製品名を挙げるのは問題ありません。完全なルールは [`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) の §6 です。
 
-リリースタグは **セマンティックバージョニング**（`vMAJOR.MINOR.PATCH`）に従います。破壊的変更は MAJOR を、後方互換性のある追加は MINOR を、バグ修正は PATCH をインクリメントします。タグは注釈付き（`git tag -a`）で、[`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy) に従って公開層で署名されます。パッケージのバージョンはソースマニフェスト（`pyproject.toml` の `version`）にあり、ランタイム / バージョンを担う面はそのパッケージメタデータから派生します。
+## リリースタグ
 
-## 4. タスクごとのケイデンス
+リリースには `vMAJOR.MINOR.PATCH` のタグを付けます。破壊的変更は MAJOR、後方互換のある追加は MINOR、修正は PATCH を上げます。タグは注釈付きで署名します。[リリースエンジニアリング方針](/docs/governance/release-engineering-policy)を参照してください。バージョンそのものは `pyproject.toml` の `version` です。
 
-コミットは SHARED+ のシリアスネスではタスクごと、PERSONAL_USE ではフェーズごとに行われ、EXPLORING では任意です。タスクのコミットは、そのタスクの検証ゲートが通過した直後に行われます。先延ばしにしたコミットはコンテキストを蓄積し、スコープを失うリスクがあります。完全な規律は [`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md)（Granular Commits、TM-14/CM-13）と [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md) のステップ 3.6 にあります。
+## プランでコミットするタイミング
 
-## 5. バリデーター
+タスクのチェックに通ったら、すぐにコミットします。[厳格度レベル](/docs/concepts/seriousness-tiers)ごとのタイミングは次のとおりです。
 
-[`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) にある pre-commit フックチェーンは、書き込みごとの品質ゲートを強制します。bash フックでの作者規律の強制（`src/apothem/hooks/messages/pretooluse-bash.md` の Scan 3）は、いかなる git 書き込み操作が行われる前に、禁止されたトレーラーと本文マーカーを捕捉します。
+| レベル | コミット |
+|---|---|
+| `EXPLORING` | 任意 |
+| `PERSONAL_USE` | フェーズごと |
+| `SHARED`, `PUBLIC_LAUNCH` | タスクごと |
+
+## チェック
+
+| チェック | 対象 |
+|---|---|
+| `conventional-pre-commit`（[`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) の `commit-msg` フック） | メッセージの形式 |
+| コンフォーミティゲートの `conventional-commit-grep` | 種類、長さ、末尾のピリオド、法（命令形かどうか） |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | マージの subject（タイトルと番号）の長さ |
+| [シェルコマンドのフック](/docs/reference/hooks) | 帰属を示すトレーラー、マーカー、bot のアドレス。コマンドの実行前に警告しますが、ブロックしません。 |

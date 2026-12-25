@@ -1,69 +1,51 @@
 ---
 title: "/plan-review"
-description: "/plan-review — Forensische Audit einer bestehenden Plan-Suite — Prosa-Treue, Konsistenz, Qualität."
+description: "Prüft eine Plan-Suite Zeile für Zeile und setzt nur die Korrekturen um, die Sie genehmigen."
 machineTranslated: true
-sourceHash: "e072f6f3237a3a1b"
+sourceHash: "2b65bd07010fbefc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Auditor
-- **Pipeline-Position:** mittig
+Prüft eine Suite, als hätte sie noch niemand gesehen: Passt sie zur Spezifikation,
+widerspricht sie sich nicht und hält sie stand? Sie entscheiden über jede Korrektur. Um
+Befunde beheben zu lassen, ohne bei jedem gefragt zu werden, verwenden Sie
+[`/plan-audit`](/docs/pipeline/plan-audit).
 
-Forensische Audit einer bestehenden Plan-Suite — Prosa-Treue, Konsistenz, Qualität.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/plan-review
+```text
+/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/plan-suite/` | Die Suite. Standard: [die neueste](/docs/pipeline#rules-the-plan-commands-share). |
+| `--focus AREA` | `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture` oder `all` (Standard). |
+| `--dry-run` | Berichtet Bewertungen und Befunde und ändert nichts am Plan. |
+| `--override` | Läuft auch, wenn die frühere Stufe fehlt, und vermerkt das in `PLAN-NOTES.md`. |
 
-```bash
-/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run]
-```
+## Was Sie erwartet
 
-## Eingaben
+- Jeder Befund nennt Datei und Abschnitt, mit einem Schweregrad und einer
+  vorgeschlagenen Korrektur.
+- Er fragt nur dann zu einem Befund nach, wenn die richtige Korrektur unklar ist. Die
+  übrigen Korrekturen werden mit ihrer Begründung aufgelistet.
+- Er hält an und wartet auf Ihre Genehmigung, bevor er überarbeitet, und prüft dann
+  erneut.
+- [`/plan-execute`](/docs/pipeline/plan-execute) braucht die Bewertungen, die hier
+  geschrieben werden. Nach einem Review mit `--focus` werden die ausgelassenen Bereiche
+  aufgelistet; bei `PUBLIC_LAUNCH` wartet das Bauen dann auf ein vollständiges Review.
+- `Blocked: run /plan-generate first` bedeutet, dass die Suite noch keine Phasen hat.
 
-Generierte Plan-Suite + `_inputs/handoff-manifest.yml` aus `/plan-generate`.
+## Was geschrieben wird
 
-## Ausgaben
+- `PLAN-NOTES.md`: die Bewertungen unter `## Review Scorecards` und was jede
+  Überarbeitung verändert hat.
+  Die Konsistenzprüfung schlägt fehl, sobald es einen Befund der Stufe Critical gibt oder
+  mehr Befunde der Stufe Important, als `review.conditional_max_important` (3) erlaubt.
+  Jeder Befund wird vor dem Bauen abgeschlossen.
+- `PROGRESS.md`: eine Zusammenfassung.
+- `_outputs/`: lange Berichte.
 
-Prüf-Scorecards in `PLAN-NOTES.md` (`## Review Scorecards`), eine Prüf-Zusammenfassung in `PROGRESS.md`, Überarbeitungs-Auswirkungskarten pro Befund in `PLAN-NOTES.md` (dauerhafte große Berichte in `_outputs/`) und das erweiterte `_inputs/handoff-manifest.yml`, das das Prüfurteil trägt.
-
-## Nachgelagert
-
-`/plan-design` (bedingt — nur für architekturtragende Suites), dann `/plan-execute`; für nicht architekturtragende Suites verbraucht `/plan-execute` die Prüf-Scorecards direkt, um die Ausführung ab SHARED+ abzuriegeln.
-
-## Workflow-Phasen
-
-Der Befehl führt eine forensische, blinde, zeilenweise Audit durch und verfeinert dann über interaktive Rückfragen:
-
-1. **Kontext laden** — Jede Plan-Suite-Datei (`phases/**/PHASE.md`, Infrastrukturdateien, Berichte) und das vorgelagerte Übergabe-Manifest lesen; mit `Blocked: run /plan-generate first` verweigern, wenn die Suite fehlt.
-2. **Auditieren** — Die Dimensionen durchgehen (Prosa-Treue, interne Konsistenz, Vollständigkeit, Qualität, Risiko, Standards, Domäne, Architektur, kreative Qualität) unter dem Blind-Review-Mandat.
-3. **Befunde triagieren** — Jeden Befund über den strukturierten Rückfrage-Kanal disponieren (annehmen · überarbeiten · ablehnen · zurückstellen), mit Schweregrad-Zählungen pro Befund.
-4. **Das Pre-Emission-Gate ausführen** — Das fünfzehnstufige Gate gegen den Prüfbericht und die aktualisierten Scorecards ausführen; ein Fehlschlag blockiert die Beförderung.
-5. **Die Prüfung ausgeben** — Die Prüf-Scorecards in `PLAN-NOTES.md`, die Prüf-Zusammenfassung in `PROGRESS.md` und das erweiterte Übergabe-Manifest schreiben.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Blocked: run /plan-generate first | Keine generierte Suite | Führe `/plan-generate` aus, um die Suite zu erzeugen, die dieser Befehl auditiert |
-| Offene Befunde verbleiben | Audit deckte ungelöste Mängel auf | Jeden Befund disponieren (annehmen · überarbeiten · ablehnen · zurückstellen) vor dem terminalen Urteil |
-| Scorecard FAIL | Eine Dimension fällt unter den CONDITIONAL-Schwellenwert | Die fehlerhafte Dimension beheben und erneut prüfen |
-
-## Beispiele
-
-```bash
-# Dry-run zur Vorschau des Audit-Umfangs
-/plan-review --dry-run
-
-# Eine benannte Plan-Suite auditieren, fokussiert auf einen Bereich
-/plan-review path/to/plan-suite/ --focus architecture
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: [`/plan-design`](/docs/pipeline/plan-design), wenn der Plan die
+Architektur ändert, sonst
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

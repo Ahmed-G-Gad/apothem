@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the bare-except-grep validator.
 
 Covers the fixture pair (`pass.py` passes, `fail.py` is flagged) plus the

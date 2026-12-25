@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// The navigation bar of the landing pages.
 
 import * as React from 'react';
 import Link from 'next/link';

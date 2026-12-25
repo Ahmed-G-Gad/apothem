@@ -1,40 +1,37 @@
-# SPDX-License-Identifier: MIT
+"""Check the git index and the disk for misplaced plans and private state.
 
-"""Walk the git index for tracked plans paths; fail when found.
+Why this validator exists. Plans live at the sole canonical
+``<project-root>/.apothem/plans/`` tree, never at a global location or in a
+second tree. That tree can be committed, so a later session on any machine can
+resume from it, while private and machine-local state beside it must not be.
+The canonical ``.gitignore`` block keeps the two apart; this check catches what
+gets past it: a missing block, ``git add --force``, a nested or legacy plans
+tree, or a credential written into a file that is committed.
 
-Why this validator exists. The Plans Discipline at spec section 3
-forbids planning artifacts at any global location and at the
-ecosystem root. Plans live at the sole canonical
-``<project-root>/.apothem/plans/`` tree and are gitignored — they
-never enter a git history. A plans path (under ``.apothem/plans/`` or
-a legacy ``.plans/``) appearing in ``git ls-files`` is direct evidence
-that the discipline has lapsed: either the gitignore is missing the
-pattern, the ``.gitignore`` has been bypassed via ``git add --force``,
-or a nested project's plans directory has been tracked by mistake.
+Git-index check. The validator runs ``git ls-files`` from the root and reports:
 
-Why git-index, not filesystem. The recursion case at spec section 3
-(the apothem source repository itself contains a plans tree while it is
-being authored — and, for the Claude Code harness specifically, that
-working tree lives under ``~/.claude/``) is resolved precisely because
-the on-disk plans tree is gitignored. Walking the filesystem would flag
-the in-flight suite as a violation; walking the git index returns clean
-by construction. The validator's surface IS the git index — the
-source-of-truth for "what ships with this repository."
+* a tracked path in a legacy ``.plans/`` tree, or in an ``.apothem/plans/`` tree
+  that is not the root's own;
+* a tracked path under the root's ``.apothem/`` that the canonical block does
+  not let back in (:data:`_COMMITTABLE_FOLDERS`, :data:`_COMMITTABLE_FILES` and
+  the Markdown files directly in ``memory/`` are let in), or that it keeps out
+  by name wherever it is: a ``private/`` folder and
+  :data:`_NEVER_COMMITTED_NAMES`. Letter case is ignored, because the common
+  Windows and macOS disks ignore it;
+* a credential of a known issuer in any other tracked file under the root's
+  ``.apothem/``, in the content git holds or, when that differs, in the file on
+  disk. The match is redacted. The entropy heuristic of ``secret-leak-grep`` is
+  left out: notes quote hashes and ids.
 
-Detection strategy. The validator runs ``git ls-files`` from the
-root, filters the output for entries under any plans directory
-(``.apothem/plans/`` or a legacy ``.plans/``, top-level or nested), and
-excludes the documented anti-pattern references inside
-``site/content/docs/reference/plans-discipline.mdx`` (the file is allow-
-listed wholesale because the validator inspects path entries, not
-file contents — and the file's path itself does not match the plans
-pattern).
+The index holds staged files too, so running the check before a commit is
+enough to stop it, also when the file on disk was cleaned or removed after it
+was staged.
 
 Filesystem stray-suite sweep (additive). The git-index check above is
 blind to a plans directory that exists on disk but is untracked — a
 stray suite materialized at a non-canonical location (a nested sub-tree,
 a sibling tree, or a legacy ``<root>/.plans`` that has not yet been
-upgraded) escapes ``git ls-files`` entirely because it is gitignored or
+upgraded) escapes ``git ls-files`` entirely because it is ignored or
 simply not yet added. The suite-locality invariant fixes exactly one
 canonical plans tree per project: ``<root>/.apothem/plans/``. Any other
 on-disk plans directory under the root — including a legacy
@@ -44,7 +41,7 @@ filesystem (skipping the vendored / generated / VCS trees that carry
 upstream conventions or machine state, and any nested git checkout) and
 flags every plans directory that is not the canonical
 ``<root>/.apothem/plans``. The two checks are complementary: the git-index
-check catches a *tracked* plans path; the filesystem sweep catches an
+check catches a *tracked* path; the filesystem sweep catches an
 *untracked stray* plans directory the index check is blind to.
 
 Exit semantics. Exits 0 when no findings; exits 2 on any finding.
@@ -54,14 +51,18 @@ EXIT_FAIL constant.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Final
 
+from apothem.conformity._bounded_run import encode_output
 from apothem.conformity._git import run_git, split_names
 from apothem.conformity._grep_base import (
     GIT_LS_FILES_TIMEOUT_SECONDS,
@@ -84,6 +85,8 @@ from apothem.conformity._project_paths import (
     path_kind,
     scan_entries,
 )
+from apothem.conformity._safe_open import read_project_bytes
+from apothem.conformity.secret_leak_grep import decode_any_text, named_credentials
 
 GREP_NAME: Final[str] = "no-global-plans-grep"
 RULE_ANCHOR: Final[str] = "CLAUDE.md Plans Discipline (no global plans)"
@@ -95,21 +98,44 @@ EXIT_FAIL: Final[int] = 2
 # canonical project-local plans location is `.apothem/plans/` (the shared
 # Apothem working directory's plans child); the legacy `.plans/` layout is no
 # longer canonical — operators upgrade an existing `.plans` tree via
-# `apothem migrate-workspace`. Both layouts are gitignored, so a tracked path
-# under EITHER is the same discipline lapse and is flagged for leak detection.
+# `apothem migrate-workspace`. A tracked path under either is flagged, except
+# under the root's own `.apothem/plans/`, which can be committed.
 #
 # Matches `.plans/foo`, `subdir/.plans/bar`, `.apothem/plans/foo`,
 # `subdir/.apothem/plans/bar`, but does NOT match `plans-discipline.md` (no
 # trailing slash), `my.plans/x.md` (no leading boundary), or a non-`plans`
 # child of `.apothem/` such as `.apothem/memory/` (operator data, not a plan).
 _PLANS_PATH_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?:^|/)(?:\.plans|\.apothem/plans)/"
+    r"(?:^|/)(?:\.plans|\.apothem/plans)/", re.IGNORECASE
 )
+
+# The root's own workspace, and what the canonical .gitignore block in
+# site/content/docs/reference/plans-discipline.mdx lets into git from it. The
+# self-tests hold these to that block. All names are in lower case.
+_WORKSPACE_PREFIX: Final[str] = ".apothem/"
+_COMMITTABLE_FOLDERS: Final[frozenset[str]] = frozenset(
+    {"plans", "goals", "docs", "handoffs"}
+)
+_COMMITTABLE_FILES: Final[frozenset[str]] = frozenset(
+    {".keep", "open-items.md", "signals.md"}
+)
+# A file or folder with one of these names is kept out at every depth.
+_NEVER_COMMITTED_NAMES: Final[tuple[str, ...]] = (
+    "*-audit-findings.md",
+    "audit-report-*.md",
+    "elevate-*.md",
+    ".env*",
+    "*.pem",
+    "*.key",
+    "*.log",
+)
+# The index mode of a submodule entry, which has no content of its own.
+_GITLINK_MODE: Final[str] = "160000"
 
 # Directory names the filesystem stray-suite sweep does NOT descend into.
 # Vendored / generated / VCS / cache trees carry upstream or machine state, not
-# apothem-authored content; a `.plans/` directory inside any of them is not a
-# stray apothem plan suite. Pruning them also keeps the walk fast.
+# Apothem's own content; a `.plans/` directory inside any of them is not a
+# stray Apothem plan suite. Pruning them also keeps the walk fast.
 _SWEEP_SKIP_DIRS: Final[frozenset[str]] = frozenset(
     {
         ".git",
@@ -130,7 +156,7 @@ _SWEEP_SKIP_DIRS: Final[frozenset[str]] = frozenset(
 
 @dataclass(frozen=True)
 class Finding:
-    """One tracked-in-git path under a .plans/ directory."""
+    """One misplaced plans path, or one workspace file git must not hold."""
 
     path: str
     detail: str
@@ -151,9 +177,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, tracked_count,
-        stray_plans_count, passed, findings}``; each finding is flattened
-        through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, tracked_count,
+            stray_plans_count, passed, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -183,12 +210,20 @@ def _git_ls_files(root: Path) -> list[str]:
     program. ``-z`` ends each name with NUL, unquoted, and the output is read
     as file names, so a name comes back with every byte it holds.
     """
+    return _list_index(root)
+
+
+def _list_index(root: Path, *options: str) -> list[str]:
+    """Return the records of ``git ls-files -z`` with *options*, run in *root*.
+
+    Raises what :func:`_git_ls_files` describes.
+    """
     linked = nearest_linked_git_entry(root)
     if linked is not None:
         raise RuntimeError(linked_git_message(root, linked))
     try:
         completed = run_git(
-            ["ls-files", "-z"],
+            ["ls-files", "-z", *options],
             cwd=root,
             check=True,
             timeout=GIT_LS_FILES_TIMEOUT_SECONDS,
@@ -260,7 +295,7 @@ def _sweep_stray_plans_dirs(
 
     The walk prunes the vendored / generated / VCS / cache trees in
     ``_SWEEP_SKIP_DIRS`` so a plans directory inside one of those (upstream or
-    machine state, never an apothem plan suite) is not flagged, and it does not
+    machine state, never an Apothem plan suite) is not flagged, and it does not
     enter a nested git checkout (a directory below the root whose ``.git``
     file or directory holds or names a repository: a worktree, a submodule, a
     nested clone), which owns its own plans tree. It descends into
@@ -403,15 +438,129 @@ def _tracked_plans_dirs(tracked: list[str]) -> frozenset[str]:
     return frozenset(dirs)
 
 
+def _stays_local(path: str) -> bool:
+    """Return True when the canonical block keeps *path*, a workspace file, out.
+
+    *path* starts with :data:`_WORKSPACE_PREFIX`, in any letter case.
+    """
+    parts = path.lower().split("/")[1:]
+    if "private" in parts[:-1] or any(
+        fnmatchcase(part, pattern)
+        for part in parts
+        for pattern in _NEVER_COMMITTED_NAMES
+    ):
+        return True
+    if len(parts) == 1:
+        return parts[0] not in _COMMITTABLE_FILES
+    if parts[0] == "memory":
+        return len(parts) != 2 or not parts[1].endswith(".md")
+    return parts[0] not in _COMMITTABLE_FOLDERS
+
+
+def _workspace_blobs(root: Path) -> dict[str, list[str]]:
+    """Return the object ids git holds for each workspace file, by path.
+
+    A path in a merge conflict has one id per side. A submodule entry has none.
+    """
+    blobs: dict[str, list[str]] = {}
+    for record in _list_index(root, "--stage"):
+        # "<mode> <object id> <stage>", a tab, and the path.
+        entry, _, path = record.partition("\t")
+        mode, object_id, _ = entry.split(" ")
+        if path.lower().startswith(_WORKSPACE_PREFIX) and mode != _GITLINK_MODE:
+            blobs.setdefault(path, []).append(object_id)
+    return blobs
+
+
+def _is_blob(data: bytes, object_id: str) -> bool:
+    """Return True when *data* is the content git stores as *object_id*."""
+    # 40 digits name a SHA-1 object, 64 a SHA-256 one.
+    digest = hashlib.new(
+        "sha1" if len(object_id) == 40 else "sha256", usedforsecurity=False
+    )
+    digest.update(b"blob %d\0" % len(data))
+    digest.update(data)
+    return digest.hexdigest() == object_id
+
+
+def _read_blob(root: Path, object_id: str) -> bytes | None:
+    """Return the content of the git object *object_id*, or None when git has none.
+
+    Raises :class:`~apothem.conformity._grep_base.GitTimeoutError` when git
+    runs past :data:`GIT_LS_FILES_TIMEOUT_SECONDS`.
+    """
+    try:
+        completed = run_git(
+            ["cat-file", "blob", object_id],
+            cwd=root,
+            timeout=GIT_LS_FILES_TIMEOUT_SECONDS,
+            discover=True,
+            file_names=True,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise GitTimeoutError("git cat-file", GIT_LS_FILES_TIMEOUT_SECONDS) from exc
+    if completed.returncode != 0:
+        return None
+    return encode_output(completed.stdout)
+
+
+def _credential_detail(data: bytes, where: str) -> str | None:
+    """Return the first credential of a known issuer in *data*, described."""
+    for finding in named_credentials(decode_any_text(data)):
+        return (
+            f"line {finding.line} holds a credential ({finding.label}, "
+            f"{finding.redacted_match}){where}; remove it, and rotate it if it was "
+            "ever pushed"
+        )
+    return None
+
+
+def _workspace_detail(root: Path, path: str, object_ids: Sequence[str]) -> str | None:
+    """Return why git must not hold *path*, a file of the root's workspace.
+
+    What git holds decides, since that is what a commit takes. git is asked for
+    it only when the file on disk is not the same. The file on disk is checked
+    too, since the next ``git add`` takes it. Returns None when nothing is
+    wrong.
+    """
+    if _stays_local(path):
+        return (
+            "private or machine-local workspace state is tracked in git; run "
+            "`git rm --cached` on it and add the canonical .gitignore block"
+        )
+    try:
+        on_disk = read_project_bytes(root, root / path)
+    except OSError:
+        on_disk = None
+    for object_id in object_ids:
+        if on_disk is not None and _is_blob(on_disk, object_id):
+            continue
+        held = _read_blob(root, object_id)
+        if held is None:
+            return (
+                "git could not give back the content it tracks here, so it was "
+                "not checked for credentials"
+            )
+        detail = _credential_detail(held, " in the version git holds")
+        if detail is not None:
+            return f"{detail}; stage the cleaned file or run `git rm --cached` on it"
+    return None if on_disk is None else _credential_detail(on_disk, "")
+
+
 def check(root: Path) -> GrepResult:
-    """Walk the git index + filesystem under root; flag stray .plans/ paths.
+    """Walk the git index + filesystem under root; flag what must not be there.
 
     Two complementary checks: (1) the git-index check flags any *tracked*
-    ``.plans/`` or ``.apothem/plans/`` path (a planning artifact that has
-    entered git history); (2) the filesystem stray-suite sweep flags any
+    plans path outside the root's own ``.apothem/plans/``, and any file under
+    the root's ``.apothem/`` that the canonical block keeps out of git or that
+    holds a credential;
+    (2) the filesystem stray-suite sweep flags any
     *untracked* on-disk plans directory that is not the sole canonical
     ``<root>/.apothem/plans`` (a stray suite the index check is blind to).
     Either check's finding fails the validator.
+
+    Returns:
+        The report, with one finding per tracked path and per stray folder.
     """
     findings: list[Finding] = []
     linked = nearest_linked_git_entry(root)
@@ -429,15 +578,23 @@ def check(root: Path) -> GrepResult:
         findings.append(Finding(path=linked_git_label(root, linked), detail=detail))
     else:
         tracked = _git_ls_files(root)
-    for path in tracked:
-        if _PLANS_PATH_RE.search(path):
+    # A path in a merge conflict is listed once per side; it is judged once.
+    names = list(dict.fromkeys(tracked))
+    in_workspace = any(name.lower().startswith(_WORKSPACE_PREFIX) for name in names)
+    blobs = _workspace_blobs(root) if in_workspace else {}
+    for path in names:
+        if path.lower().startswith(_WORKSPACE_PREFIX):
+            detail_here = _workspace_detail(root, path, blobs.get(path, ()))
+            if detail_here is not None:
+                findings.append(Finding(path=path, detail=detail_here))
+        elif _PLANS_PATH_RE.search(path):
             findings.append(
                 Finding(
                     path=path,
                     detail=(
-                        "plans path is tracked in git; planning artifacts MUST "
-                        "live in the gitignored project-local "
-                        "<project-root>/.apothem/plans/ tree per spec section 3"
+                        "plans path is tracked in git outside the one place for "
+                        "plans; planning artifacts MUST live in "
+                        "<project-root>/.apothem/plans/"
                     ),
                 )
             )

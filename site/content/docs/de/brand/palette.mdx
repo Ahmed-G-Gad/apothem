@@ -1,43 +1,31 @@
 ---
-title: "Markenpalette"
-description: "Apothem-Kernmarkenfarben und die fünfzehn Harness-Markenfarben, die auf der Seite „Harness-Farben“ definiert sind. Die einzige Quelle der Wahrheit für die Kernfarben sind die kanonischen Design-Tokens in assets/design-tokens.css; die Website spiegelt diese Werte."
+title: "Farbpalette der Marke"
+description: "Apothems Text-, Akzent- und Hintergrundfarben im hellen und dunklen Modus, das Token für jede und wo sie definiert sind."
 machineTranslated: true
-sourceHash: "3bcc75f8676fd187"
+sourceHash: "8f035a360588024f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Kernpalette
+| Rolle | Token | Heller Modus | Dunkler Modus |
+|---|---|---|---|
+| Überschriften und Haupttext | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` |
+| Fließtext | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` |
+| Links und ausgewählte Elemente | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` |
+| Icons, Rahmen und Fokusringe | `--apothem-accent-graphic` | emerald-600 `#059669` | emerald-400 `#34d399` |
+| Seitenhintergrund | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` |
+| Hintergrund von Kopfzeile und Navigation | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` |
 
-Die kanonische Palette — die neutrale Slate-Rampe, die Emerald-Akzentrampe und die
-semantischen Farbtöne — gehört zu den Design-Tokens in
 [`assets/design-tokens.css`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/design-tokens.css)
-(und ihrem Spiegel `assets/design-tokens.json`). Das Website-Theme in
-[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css)
-gibt die semantischen Token-Werte als OKLCH in den CSS-Variablen wieder, die das Fumadocs-Theme
-konsumiert: Die Variablen für Seitenhintergrund, Text, Primärfarbe, Rahmen und Fokusring lösen
-sich in die exakten Token-Schritte auf (die Prüfung `lib/theme-tokens.test.mjs` bindet die
-Variablen für Hintergrund, Vordergrund, Primärfarbe und Ring an sie). Die in derselben Datei
-deklarierten Rampen `apothem-*`, `polygon-*` und `field-*` sind abgeleitete Näherungen der
-Token-Rampen, keine Kopien, und nicht Teil der Spezifikation. Jeder Wert unten ist ein Schritt
-der Slate- oder Emerald-Rampe in den Design-Tokens; ein Schrittname wie slate-600 bezeichnet den
-Wert dieser Rampe.
+definiert diese Werte, mit einer Kopie für Werkzeuge in `design-tokens.json`.
+[`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md)
+enthält jede Slate- und Emerald-Abstufung, die Kontrastverhältnisse, Schrift und
+Abstände. Die Farben für andere Werkzeuge stehen unter
+[Harness-Farben](/docs/brand/harness-colors).
 
-| Rolle | Token (CSS) | Heller Modus | Dunkler Modus | Verwendung |
-|---|---|---|---|---|
-| Primär | `--apothem-text` | slate-900 `#0f172a` | slate-50 `#f8fafc` | Überschriften, Navigationstext, primäre Leseflächen. |
-| Akzent | `--apothem-accent-text` | emerald-700 `#047857` | emerald-400 `#34d399` | Aktive Links, Fokusringe, ausgewählte Navigation. |
-| Fließtext | `--apothem-text-muted` | slate-600 `#475066` | slate-300 `#c2ccda` | Standard-Fließtext. |
-| Textgrund | `--apothem-surface` | slate-50 `#f8fafc` | slate-900 `#0f172a` | Standardhintergrund. |
-| Navigationsgrund | `--apothem-surface-sunken` | slate-100 `#eef2f7` | slate-950 `#080c15` | Kopfzeilen- und Navigationsbänder. |
+## Eine Farbe ändern
 
-## Harness-Palette
-
-Die Harness-Farben befinden sich unter [Harness-Farben](/docs/brand/harness-colors). Die Apothem-Bildmarke trägt keine Harness-Farbe; ihr Sechseck, ihr Mittelknoten und ihre Endknoten sind im Markenabschnitt von [`assets/DESIGN-SYSTEM.md`](https://github.com/ahmed-g-gad/apothem/blob/main/assets/DESIGN-SYSTEM.md) beschrieben. Die Harness-Farben sind auf jener Seite definiert, nicht in den Design-Tokens und nicht in [`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css), die nur die Kernpalette enthalten.
-
-## Verwendung in der Dokumentation
-
-Die Palette ist über das globale Stylesheet `site/app/global.css` verdrahtet, das vom Root-Layout importiert wird. Die Varianten für hellen und dunklen Modus wechseln mit dem Zustand der `.dark`-Klasse des Themes.
-
-## Aktualisierungen
-
-Die Palette wird nur aktualisiert, wenn sich eine Kernfarbe ändert (slate / emerald) oder ein Harness vorgelagert eine Markenfarbenänderung ratifiziert. Änderungen je Harness propagieren atomar über [Harness-Farben](/docs/brand/harness-colors) und jeden betroffenen SVG-Master unter `assets/src/`.
+Nichts importiert die Tokens. Die Website wiederholt sie, als OKLCH, in
+[`site/app/global.css`](https://github.com/ahmed-g-gad/apothem/blob/main/site/app/global.css),
+ändern Sie also beide Dateien, diese Seite und jede SVG in `assets/src/`, die die Farbe
+verwendet. `site/lib/theme-tokens.test.mjs` schlägt fehl, wenn die Hintergrund-, Text-,
+Primär- oder Fokusringfarbe der Website von ihrem Token abweicht. Die Werte `apothem-*`,
+`polygon-*` und `field-*` in `global.css` sind Näherungen und nicht Teil dieser Palette.

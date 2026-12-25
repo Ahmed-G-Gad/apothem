@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Post-build guard for the per-locale static search indices.
 //
 // Search was refactored from a single combined Orama index — which grew past
@@ -127,10 +125,12 @@ function resolveBuildDir() {
   return dist;
 }
 
+// A size in MiB, to two decimals.
 function formatMiB(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MiB`;
 }
 
+// Compare every locale's index with its size limit; exit 1 on a miss.
 function main() {
   assertLocaleParity();
 

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A recorded managed block that a code block of the operator's now holds.
 
 For every adapter that writes a Markdown managed block, through the real CLI
@@ -77,6 +75,7 @@ class _Sandbox:
         mp.setenv("HOME", str(self.home))
         mp.setenv("USERPROFILE", str(self.home))
         mp.delenv("CODEX_HOME", raising=False)
+        mp.setenv("HERMES_HOME", str(self.home / ".hermes"))
         mp.delenv("XDG_CONFIG_HOME", raising=False)
         mp.delenv("OPENCLAW_WORKSPACE_DIR", raising=False)
         if entry.public_id == "open-claw":

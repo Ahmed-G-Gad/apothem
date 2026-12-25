@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the CI metrics collector, ``scripts/dev/collect_metrics.py``.
 
 The collector writes the per-commit metrics artifact: line + branch coverage per
@@ -159,14 +157,14 @@ def test_claude_code_counts_unscoped_rules_and_claude_md(tmp_path: Path) -> None
     assert size == _size("managed block\n") + _size(always)
 
 
-def test_cursor_counts_always_apply_rules_only(tmp_path: Path) -> None:
+def test_grok_build_counts_always_apply_rules_only(tmp_path: Path) -> None:
     home, project = tmp_path / "home", tmp_path / "project"
     on = "<!-- BEGIN -->\n---\nalwaysApply: true\n---\nbody\n"
     off = "---\nalwaysApply: false\nglobs: '*.py'\n---\nbody\n"
     _write(project, {".cursor/rules/on.mdc": on, ".cursor/rules/off.mdc": off})
     home.mkdir()
 
-    assert cm.measure_surfaces("cursor", home, project) == (_size(on), 1)
+    assert cm.measure_surfaces("grok-build", home, project) == (_size(on), 1)
 
 
 def test_zed_reads_only_the_first_matching_instruction_file(tmp_path: Path) -> None:
@@ -182,7 +180,7 @@ _HERMES_KINDS = {
     ".hermes.md": "h\n",
     "AGENTS.md": "agents.md\n",
     "CLAUDE.md": "claude.md file\n",
-    ".cursorrules": "cursor rules file\n",
+    ".cursorrules": "grok-build rules file\n",
 }
 
 
@@ -264,7 +262,7 @@ def test_hermes_skips_an_empty_claude_md_for_a_lowercase_claude_md(
     assert cm.measure_surfaces("hermes", home, project) == (_size("lower case\n"), 1)
 
 
-def test_hermes_reads_cursor_rules_only_at_the_top_of_their_folder(
+def test_hermes_reads_grok_build_rules_only_at_the_top_of_their_folder(
     tmp_path: Path,
 ) -> None:
     home, project = tmp_path / "home", tmp_path / "project"
@@ -274,7 +272,7 @@ def test_hermes_reads_cursor_rules_only_at_the_top_of_their_folder(
     assert cm.measure_surfaces("hermes", home, project) == (_size("aa\n"), 1)
 
 
-def test_hermes_loads_every_cursor_rules_file_together(tmp_path: Path) -> None:
+def test_hermes_loads_every_grok_build_rules_file_together(tmp_path: Path) -> None:
     home, project = tmp_path / "home", tmp_path / "project"
     home.mkdir()
     _write(
@@ -578,7 +576,7 @@ def test_antigravity_does_not_count_the_old_plugin_folder(
 _AG_PLUGINS = ".gemini/config/plugins/"
 # A license comment line, split so license scanners do not read it as the
 # header of this file.
-_AG_COMMENT = "<!-- SPDX" + "-License-Identifier: MIT -->\n"
+_AG_COMMENT = "<!-- managed block sentinel -->\n"
 _AG_ALWAYS = "---\ntrigger: always_on\n---\n" + _AG_COMMENT + "r\n"
 
 
@@ -754,7 +752,14 @@ def test_artifact_carries_every_key_with_a_value_or_a_reason(tmp_path: Path) -> 
     out = tmp_path / "metrics.json"
 
     code = cm.main(
-        ["--harness", "cursor", "--skip-hooks", "--skip-coldstart", "--out", str(out)]
+        [
+            "--harness",
+            "grok-build",
+            "--skip-hooks",
+            "--skip-coldstart",
+            "--out",
+            str(out),
+        ]
     )
 
     assert code == 0
@@ -763,8 +768,8 @@ def test_artifact_carries_every_key_with_a_value_or_a_reason(tmp_path: Path) -> 
     assert set(metrics["coverage"]) == {"engine", "conformity", "audit"}
     assert set(metrics["coverage_lines"]) == {"engine", "conformity", "audit"}
     assert set(metrics["always_on_bytes"]) == set(SUPPORTED_HARNESS_IDS)
-    assert metrics["always_on_bytes"]["cursor"] > 0
-    assert metrics["always_on_files"]["cursor"] == 1
+    assert metrics["always_on_bytes"]["grok-build"] > 0
+    assert metrics["always_on_files"]["grok-build"] == 1
     assert metrics["always_on_bytes"]["codex"] is None
     assert "always_on_bytes.codex" in metrics["nulls"]
     assert metrics["cli_coldstart_ms"] is None

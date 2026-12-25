@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Detailed AI-conventions surface presence and coherence map.
 
 Why this tool exists. The ecosystem ships its AI-assistant directive
@@ -9,16 +7,16 @@ prose across multiple surfaces — ``AGENTS.md`` (canonical project voice),
 (``site/content/docs/architecture/agents.mdx``, ``.cursorrules``,
 ``.windsurfrules``) per the operator's opt-in. Each surface MUST carry
 the same shared discipline claims (Plans Discipline, ambiguity
-resolution, authorship header, naming, anti-patterns, modal hierarchy)
+resolution, licensing, naming, anti-patterns, modal hierarchy)
 and SHOULD carry the canonical nine-section structure (Project Context,
-Coding Conventions, File Headers, Plans Discipline, structured-inquiry Equivalent Behavior, Forbidden Patterns, Output Format, Review
+Coding Conventions, Licensing, Plans Discipline, structured-inquiry Equivalent Behavior, Forbidden Patterns, Output Format, Review
 Checklist, Pointers). The coarse pre-scan at the prior audit step
 records bare presence; this deeper scan walks every present surface,
 parses level-two headings, tests for the nine canonical sections by a
 heading-and-body heuristic, computes the pairwise shared-section
 coherence map across present surfaces, and emits a per-surface
 authoring / refinement plan that the downstream Copilot-instructions
-author, optional-surface generator, and instruction-surface refit consume.
+author, optional-surface generator, and instruction-surface update consume.
 
 What the tool captures. For every candidate surface in scope:
 ``path``, ``presence`` (``present`` / ``absent`` / ``partial``),
@@ -27,7 +25,7 @@ presence map naming each canonical section's status (``present`` /
 ``absent`` / ``renamed-to:<heading-text>``). The coherence map carries
 one entry per ordered pair of present surfaces; each entry records, for
 every shared section (Plans Discipline, Structured Inquiry,
-File Headers, Forbidden Patterns, Naming, Anti-Patterns, Modal
+Licensing, Forbidden Patterns, Naming, Anti-Patterns, Modal
 Hierarchy), one of four verdicts: ``coherent``, ``contradicts``,
 ``partial``, ``n/a``. The authoring / refinement plan is an array of
 per-surface action items naming the missing-section template to
@@ -130,6 +128,13 @@ def scan_surface(descriptor: SurfaceDescriptor, root: Path) -> SurfaceScan:
     A missing file yields ``absent``; an empty file yields ``partial``; a
     present file is hashed, its headings parsed, and each canonical section's
     presence detected.
+
+    Args:
+        descriptor: The surface to look for.
+        root: The repository root its path is relative to.
+
+    Returns:
+        The record; its ``raw_content`` is empty unless the surface is present.
     """
     target = root / descriptor.path
     if not target.exists() or not target.is_file():
@@ -182,7 +187,15 @@ def scan_surface(descriptor: SurfaceDescriptor, root: Path) -> SurfaceScan:
 
 
 def section_present_in_scan(scan: SurfaceScan, slug: str) -> bool:
-    """True when the section is present (either canonical or renamed)."""
+    """True when the section is present (either canonical or renamed).
+
+    Args:
+        scan: The surface's record.
+        slug: The section's slug; an unknown one counts as absent.
+
+    Returns:
+        False only when the section is absent.
+    """
     status = scan.section_presence.get(slug, PRESENCE_ABSENT)
     return status != PRESENCE_ABSENT
 
@@ -197,6 +210,14 @@ def shared_claim_overlap(
     A shared signature appearing in both surfaces' bodies counts toward
     ``both``; a signature appearing in only one counts toward the
     asymmetric bucket. The triple drives the verdict heuristic.
+
+    Args:
+        section: The section whose signatures to look for.
+        scan_a: The first surface's record.
+        scan_b: The second surface's record.
+
+    Returns:
+        Three counts; a signature in neither body is in none of them.
     """
     both = 0
     only_a = 0
@@ -224,6 +245,9 @@ def coherence_verdict_for(
     derived from the shared / asymmetric body-signature overlap — matching
     signatures on both sides read as ``coherent``, one-sided claims as
     ``partial``, and two-sided asymmetric claims as a candidate ``contradicts``.
+
+    Returns:
+        The verdict with a one-sentence reason.
     """
     if not section_present_in_scan(scan_a, section.slug) or not section_present_in_scan(
         scan_b, section.slug
@@ -286,7 +310,14 @@ def coherence_verdict_for(
 
 
 def build_coherence_map(scans: list[SurfaceScan]) -> dict[str, list[dict[str, str]]]:
-    """Return the pairwise coherence map keyed by ``A__vs__B``."""
+    """Return the pairwise coherence map keyed by ``A__vs__B``.
+
+    Args:
+        scans: The surfaces' records; only present ones are compared.
+
+    Returns:
+        One list of verdicts per pair, in the order of *scans*.
+    """
     present_scans = [s for s in scans if s.presence == SURFACE_PRESENT]
     coherence: dict[str, list[dict[str, str]]] = {}
     for index_a, scan_a in enumerate(present_scans):
@@ -325,6 +356,9 @@ def build_authoring_plan(
     optional ones a defer-to-opt-in action; present surfaces get one action per
     missing or renamed section, and each ``contradicts`` coherence verdict adds
     a reconciliation action mirroring the canonical project voice.
+
+    Returns:
+        The actions; empty when every surface is complete and agrees.
     """
     actions: list[PlanAction] = []
     for scan in scans:
@@ -336,13 +370,13 @@ def build_authoring_plan(
                         action="author-from-template",
                         detail=(
                             "Mandatory surface absent; author the full nine-section "
-                            "structure with the canonical authorship banner header. "
+                            "structure. "
                             f"Audience: {scan.descriptor.role}."
                         ),
                         target_phase_hint=(
-                            "Copilot-instructions author pass / instruction-surface refit pass"
+                            "Copilot-instructions author pass / instruction-surface update"
                             if scan.descriptor.path == SURFACE_COPILOT
-                            else "instruction-surface refit pass"
+                            else "instruction-surface update"
                         ),
                     )
                 )
@@ -370,7 +404,7 @@ def build_authoring_plan(
                         action="install-missing-section",
                         detail=template_for_section(section),
                         target_phase_hint=(
-                            "instruction-surface refit pass"
+                            "instruction-surface update"
                             if scan.descriptor.path
                             in (
                                 SURFACE_AGENTS_ROOT,
@@ -394,7 +428,7 @@ def build_authoring_plan(
                             f"'{renamed_to}'; either rename to the canonical heading "
                             "or add the canonical heading and migrate the body."
                         ),
-                        target_phase_hint="instruction-surface refit pass",
+                        target_phase_hint="instruction-surface update",
                     )
                 )
     # Contradiction reconciliation actions per coherence map entry.
@@ -445,6 +479,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory (for its SHA-256 anchor), scans each surface,
     computes the pairwise coherence map, derives the authoring plan, writes
     ``ai-surfaces.json`` / ``ai-surfaces.md``, and prints a one-line summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -521,13 +562,6 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-# ---------------------------------------------------------------------------
-# Public surface. This module is the entry point for the header-coverage
-# pipeline; the names below are re-exported from the sibling modules that own
-# them (``header_vocabulary`` / ``header_banner`` / ``header_variants`` /
-# ``header_detect``). Declaring them here keeps the unused-import rule from
-# deleting a re-export whose importers live in other files.
-# ---------------------------------------------------------------------------
 __all__ = [
     "ALL_SECTIONS_FOR_PRESENCE",
     "COHERENCE_COHERENT",

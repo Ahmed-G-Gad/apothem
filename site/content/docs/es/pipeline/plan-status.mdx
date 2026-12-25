@@ -1,68 +1,23 @@
 ---
 title: "/plan-status"
-description: "/plan-status — Reportador de progreso de suite de plan de solo lectura — emite el estado sin modificar ningún archivo."
+description: "Informa cuánto ha avanzado una suite de planificación; no cambia nada."
 machineTranslated: true
-sourceHash: "c191da1ee48a73c3"
+sourceHash: "6166ee9aa1949976"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Reportador
-- **Posición en la canalización:** solo lectura
+Muestra las fases terminadas, en curso y bloqueadas, los últimos veredictos y qué hacer a continuación.
 
-Reportador de progreso de suite de plan de solo lectura — emite el estado sin modificar ningún archivo.
+## Uso
 
-## Invocación canónica
-
-```bash
-/plan-status
-```
-
-Con argumentos:
-
-```bash
+```text
 /plan-status [path/to/plan-suite/] [--verbose]
 ```
 
-## Entradas
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/plan-suite/` | La suite. Predeterminado: [la más reciente](/docs/pipeline#rules-the-plan-commands-share). |
+| `--verbose` | Agrega una calificación de estado, `HEALTHY`, `AT RISK` o `DEGRADED`, y comprobaciones puntuales de los archivos. |
 
-Cualquier suite de plan en cualquier estado de su ciclo de vida — lee `PROGRESS.md`, `PLAN-NOTES.md`, `MASTER-PLAN.md` y los informes de `phases/`.
-
-## Salidas
-
-Un informe de estado estratégico escrito en el flujo de salida del operador. Este comando es de solo lectura — no crea ni modifica ningún archivo.
-
-## Aguas abajo
-
-Se usa de forma autónoma para la inspección del progreso — ortogonal a la secuencia canónica, invocable de solo lectura en cualquier punto.
-
-## Fases del flujo de trabajo
-
-El comando es de solo lectura — lee los archivos de seguimiento de la suite e informa; no escribe nada:
-
-1. **Cargar contexto** — Lee `PROGRESS.md`, `PLAN-NOTES.md`, `MASTER-PLAN.md` y escanea `phases/` en busca de informes existentes.
-2. **Evaluar el estado** — Examina las dimensiones de tarea / fase / artefacto y lee el Contrato de Reanudación.
-3. **Emitir el informe de estado** — Presenta el estado de finalización, el rastreador de fases y el análisis estratégico directamente al operador.
-4. **Verificación puntual** — Con `--verbose`, califica la salud de la suite y cita evidencia de verificación puntual (enlaces markdown, rangos de líneas, SHA de commits) frente a los archivos existentes sin modificar ninguno.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Falta un archivo de seguimiento requerido | Suite de plan incompleta | Expón la brecha como un hallazgo; ejecuta `/plan-generate` para crear la suite |
-| Archivo de seguimiento malformado | Sección truncada o no analizable | Nombra la ausencia / contradicción en el informe; la reparación se enruta a los comandos con escritura |
-| Campo ausente o contradictorio entre archivos | Deriva de seguimiento | Informa la contradicción explícitamente; no sintetices el valor faltante |
-
-## Ejemplos
-
-```bash
-# Informar sobre la suite de plan más reciente
-/plan-status
-
-# Calificación de salud detallada frente a una suite de plan nombrada
-/plan-status path/to/plan-suite/ --verbose
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+Un veredicto que ha [caducado](/docs/pipeline/plan-verify#when-a-verdict-expires) se muestra
+como caducado, no como aprobado. Cuando faltan archivos de la suite, los nombra y sugiere
+[`/plan-generate`](/docs/pipeline/plan-generate).

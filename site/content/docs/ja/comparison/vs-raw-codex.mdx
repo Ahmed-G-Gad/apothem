@@ -1,47 +1,35 @@
 ---
-title: "Apothem と手作業の Codex 構成の比較"
-description: "Codex の AGENTS.md、フック、スキル、エージェントを手作業で維持するのと、Apothem の共有プロファイルからインストールするのとの比較。"
+title: "素の Codex 設定と Apothem の比較"
+description: "Codex の ~/.codex フォルダーに手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "43f2a072e1737f93"
+sourceHash: "262f6170b4183b1a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Codex はユーザー指示を `AGENTS.md` から読み取り、フックを `hooks.json` または
-`config.toml` から読み込み、カスタムエージェントを `agents/` の下で発見し、共有の
-Codex スキルルートからスキルを発見します。Apothem の codex アダプターは、運用者
-所有の `config.toml` 設定には手を触れずに、これらの表面を共有プロファイルから
-インストールします。
+Codex は、指示を `~/.codex/AGENTS.md` から、エージェントを `~/.codex/agents/` から、スキルを `~/.agents/skills/` から読み込みます（[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)、[skills](https://learn.chatgpt.com/docs/build-skills)）。
 
-## 労力の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `~/.codex/AGENTS.md` | そのファイル内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
+| サブエージェント | `~/.codex/agents/` 内の TOML ファイル | そのフォルダーに 12 個の TOML ファイル |
+| フック | `hooks.json`、または `config.toml` のテーブル | `~/.codex/hooks.json` に `SessionStart`、`PreToolUse`、`Stop` のエントリー |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| `AGENTS.md` を書く | ユーザー指示を手で編集 | Codex のブートストラップテンプレートからインストール |
-| フックを書く | `hooks.json` または TOML フックテーブルを手書き | `~/.codex/hooks.json` にインストールし、Apothem のフックヘルパーを `~/.codex/hooks/` の下に配置 |
-| カスタムエージェントを書く | `~/.codex/agents/` の下に TOML ファイルを手書き | Apothem の Markdown エージェントから変換 |
-| 再利用可能なコマンドを書く | スキルを 1 ディレクトリずつ手作業で構築 | `~/.agents/skills/*/SKILL.md` としてラップ |
-| ルールを他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 構成が正しいか検証する | 手作業の検査 | `apothem verify --harness codex` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理するもの
+## そのまま残るもの
 
-codex アダプターは `AGENTS.md`、`hooks.json`、フックヘルパーファイル、変換済みの
-カスタムエージェント、生成されたスキルをインストールします。`~/.codex/config.toml`
-は上書きしません。モデル、サンドボックス、承認、MCP、その他のランタイム設定は
-運用者所有のままです。
+- `~/.codex/config.toml`: モデル、サンドボックス、承認、MCP サーバー。
+- `hooks.json` 内のあなた自身のエントリー。
 
-## 移行手順
+## 乗り換え
 
-1. 共有プロファイルをまだ作成していなければ、`apothem profile init` を実行します。
-2. 既存の `AGENTS.md` のルールを共有コーパスへ移します。
-3. Codex の既存の `config.toml` ランタイム設定は、別の場所で手作業管理することを
-   選ばない限り、そのまま保ちます。
-4. `apothem install --harness codex` を実行して Codex ネイティブの表面を
-   インストールします。
-5. `apothem verify --harness codex` を実行してファイルが配置されたことを確認します。
-6. 以降の変更には毎回 `apothem update --harness codex` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読む
+```bash
+apothem install --harness codex
+apothem verify --harness codex
+```
 
-- [Codex アダプターのリファレンス](/docs/harnesses/codex)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness codex` を実行してください。
+
+すべてのファイル、制限、既知の問題は [Codex のページ](/docs/harnesses/codex)にあります。

@@ -1,108 +1,53 @@
 ---
 title: "プロファイルを編集する"
-description: "共有プロファイルを変更し、インストール済みの全ハーネスを再生成します。"
+description: "共有プロファイルを変更し、インストール済みのすべてのハーネスを再マテリアライズします。"
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-目標: 共有プロファイルの値を変更し、それをインストール済みの全ハーネスへ
-反映させます。
+共有プロファイル `~/.config/apothem/profile.yaml` を変更してから、インストールしたハーネスに反映します。ファイルがない場合は、`apothem profile init` で作成します。`apothem` が `PATH` にない場合は、`~/.local/bin/apothem` か `npx @ahmed-g-gad/apothem` を使ってください。
 
-## 前提条件
+## 値を変更する
 
-- `PATH` 上の `apothem` CLI(またはシムのフルパス〔デフォルトは `~/.local/bin/apothem`〕、インストーラーが出力したコマンド、または `npx @ahmed-g-gad/apothem`)。
-- `~/.config/apothem/profile.yaml` にあるプロファイル。存在しない場合は
-  `apothem profile init` で作成してください。
+エディターでファイルを開くか、キーを 1 つ設定します。
 
-## プロファイルの形
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-プロファイルは単一の YAML ドキュメントです。そのトップレベルのキーは
-次のとおりです:
+`profile set` は値を文字列として保存します。ただし、`true` と `false`、`[..]` や `{..}` で書いたリストとマップ、キーが受け付ける場合の数値と `null` は例外です。先に結果を確認し、変更が無効な場合はファイルを変更しません。
 
-- `identity`(必須)—— `name`、加えて任意の `role`、`email`、`website`、
-  `github`。
-- `preferences` —— `language`、`style`(`concise` / `verbose` / `balanced`)、
-  `formatter`、`test_framework`。
-- `rules` —— 対応するハーネスと共有される追加ルール文字列のリスト。
-- `seriousness` —— `EXPLORING`、`PERSONAL_USE`、`SHARED`、`PUBLIC_LAUNCH`
-  のいずれか。
-- `enforcement` —— オプトインのトグル(`sprints`、`agent_teams`、
-  `multitasking`、`continuous_execution`、`learning_loop`)。すべての
-  フラグはデフォルトでオフです。
-- `harnesses` —— ハーネス id をキーとするハーネスごとのオーバーライド。
-- `exclude_harnesses` —— 一括(`--harness all`)コマンドでスキップされる
-  ハーネス id。
-- `mcp_servers` —— サーバー名をキーとする MCP サーバーの定義。
-- `agent_mcp_servers` —— ヘルパー名ごとに、そのヘルパーが呼び出せる MCP
-  サーバー([ヘルパーに MCP サーバーへのアクセスを与える](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)を参照)。
-  デフォルトでは空であるため、どのヘルパーも MCP ツールに到達しません。
-- `workspace` —— Apothem が共有作業ディレクトリを置く場所
-  (`directory_name`、`scope`)。
-- `schema_version` —— 任意のプロファイルスキーマのバージョン。これを持たない
-  プロファイルはバージョン 1 として読み込まれます。
-
-すべてのフィールドは[プロファイルフィールド](/docs/reference/profile-fields)に一覧されています。
-
-## 手順
-
-1. 現在のプロファイルを調べます:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. 編集します。システムエディターで開きます:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   あるいは、コマンドラインから単一のドット区切りキーを設定します。値は
-   そのまま(リテラルに)保存され(`true`/`false` および明示的な
-   `[..]`/`{..}` 入力は例外)、書き込みの前にプロファイルがスキーマに対して
-   検証されます —— 無効な設定は拒否され、ディスク上のプロファイルは
-   変更されません:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. 変更がネイティブ構成に届くよう、ハーネスを再生成します。
-   ユーザースコープのハーネスの場合:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   プロジェクトスコープのハーネスの場合は、プロジェクトルートを渡します。
-   インストール済みの全ハーネスを更新するには `all` を使用します:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## 検証
+## 反映する
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` は編集内容を反映します。
+`profile show` は、変更を反映したプロファイル、またはその中のエラーを表示します。1 つのハーネスは `apothem verify --harness <name>` で、インストールしたすべては `apothem doctor` で確認します（プロジェクト単位のハーネスを含めるには `--project PATH` を追加します）。`apothem verify --harness all` は、インストールされていないハーネスごとに失敗します（`exclude_harnesses` にあるものを除く）。また、`--project` が必要です。
 
-`apothem verify --harness all` は、プロファイルの `exclude_harnesses` に記載されたものを除く、登録済みのすべてのハーネスを確認します。そのため、除外されていないほかのすべてのハーネスがインストールされていない限り、非ゼロ終了コードで終了します。プロジェクトスコープのハーネスには `--project PATH` も必要です。指定しない場合、バッチは `project.required` エラーで停止します。更新したハーネスだけを確認するには、そのハーネス名を指定して同じコマンドを実行してください：
+## 設定できる項目
 
-```bash
-apothem verify --harness <name>
-```
+必須なのは `identity` だけです。
 
-インストールしていないハーネスがあってもよい、システム全体の確認には、`apothem doctor` を実行します。
+| キー | 内容 |
+| --- | --- |
+| `identity` | `name`。任意で `role`、`email`、`website`、`github`。省いたものは書き込まれません |
+| `preferences` | `language`（設定しない限りなし）、`style`（`concise`、`verbose`、`balanced`）、`formatter`、`test_framework` |
+| `rules` | 自分のルール。1 項目に 1 つの文字列で、ルールを受け付けられるすべてのハーネスに適用します |
+| `seriousness` | `EXPLORING`、`PERSONAL_USE`（既定）、`SHARED`、`PUBLIC_LAUNCH`（[厳格度レベル](/docs/concepts/seriousness-tiers)を参照） |
+| `enforcement` | オンにするまで無効な動作: `sprints`、`agent_teams`、`multitasking`、`continuous_execution`、`learning_loop` |
+| `orchestration` | 作業の委任方法、実行するモデル、コンテキストと使用量の上限。`orchestrator` と `blender` は既定でオンです。 |
+| `mcp_servers` | MCP サーバー（名前ごと） |
+| `agent_mcp_servers` | 各サブエージェントが呼び出せる MCP サーバー。既定ではなし（[サブエージェントにアクセスを与える](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)を参照） |
+| `harnesses` | 1 つのハーネス向けの上書き（ハーネス名ごと） |
+| `exclude_harnesses` | `--harness all` がスキップするハーネス |
+| `install` | ツールが見つからない場合の動作: `include_absent: true` はそのままインストールします。`assume_present` は検出済みとして扱うハーネスを列挙します（[ツールの検出](/docs/cli-reference/install#tool-detection)を参照） |
+| `workspace` | メモリー、コンテキスト、学習の各フォルダーの場所: `directory_name`、`scope` |
+| `schema_version` | プロファイル形式のバージョン。指定がなければ `1` |
 
-## 関連
-
-- 再生成の前に新しいハーネスをプロファイル管理下に置くには、[ハーネスを追加する](/docs/how-to/adding-a-harness) を行います。
-- [更新](/docs/install/updating) は、再生成の手順と並行してエンジンを
-  アップグレードする方法を扱います。
+`review`、`eval`、`research` など、個々の作業の上限や回数には専用のブロックがあります。[プロファイルのフィールド](/docs/reference/profile-fields)に、すべてのキーと値、既定値をまとめています。

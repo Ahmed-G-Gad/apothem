@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Validate Markdown internal links against the on-disk reference graph.
 
-Why this enforcement exists. Spec section 2.4 ratifies that every
-emitted Markdown link is resolvable at the artifact's emission time.
+Why this enforcement exists. Every internal link in a
+Markdown file must resolve when the file is written.
 Stale internal links (pointing at moved or removed paths) are findings
 per the visual-leverage rule's section 4 staleness clause and per the
 ten-dimension check's dimension 5 (orphanism / staleness). The pre-
@@ -178,13 +176,14 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, path, passed,
-        internal_count, external_count, findings}``; each finding is flattened
-        through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, path, passed, internal_count,
+            external_count, findings}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         # snake_case payload keys, matching the dataclass attribute names and
         # the sibling matchers' convention (e.g. reference_token's
-        # ``files_inspected``); no consumer parses the prior kebab-case keys.
+        # ``files_inspected``).
         payload = {
             "grep": self.grep,
             "path": self.path,
@@ -372,6 +371,10 @@ def check(
 
     *root*, which the gate passes in a corpus run, is the project folder:
     nothing outside it is looked up (see the module docstring).
+
+    Returns:
+        The report, with one finding per dead internal link. External links are counted,
+        not opened.
     """
     findings: list[Finding] = []
     internal = 0

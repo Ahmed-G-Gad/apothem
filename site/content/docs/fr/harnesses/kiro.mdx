@@ -1,100 +1,61 @@
 ---
 title: "Kiro"
-description: "Adaptateur d'environnement Apothem pour Kiro (GA)."
+description: "Ce qu'Apothem met en place pour Kiro : un fichier de pilotage, des fichiers de sous-agents personnalisés, deux hooks et des skills, pourquoi Kiro a besoin d'un espace de travail approuvé, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "65a8b9fe5ef932ea"
+sourceHash: "c7ba603aca942ceb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** AWS
-- **Nom d'installation :** `kiro`
-- **Statut :** GA
-- **Configuration native :** `<project>/.kiro/steering/apothem-rules.md`
+Kiro d'AWS reçoit un fichier de pilotage (steering), les sous-agents d'Apothem sous forme de fichiers
+de sous-agents personnalisés, deux hooks et les skills d'Apothem. Son adaptateur est en disponibilité
+générale (GA).
 
-## Installation
+## Installer
 
 ```bash
 apothem install --harness kiro --project /path/to/project
 ```
 
-L'adaptateur écrit un fichier de pilotage (steering) Kiro de portée projet à
-partir des règles partagées d'Apothem et de la surface de gouvernance, les
-auxiliaires d'Apothem sous forme de fichiers d'agent personnalisé Kiro dans le
-projet (voir [Fichiers d'agent personnalisé](#fichiers-dagent-personnalisé)),
-et deux hooks (voir [Hooks](#hooks)).
+**Approuvez ensuite l'espace de travail.** D'ici là, Kiro ne charge ni le fichier de pilotage, ni les
+fichiers de sous-agents personnalisés, ni les hooks du projet. Kiro CLI 2.33 et les versions suivantes
+demandent « Trust this workspace? » la première fois que vous démarrez une session V3 interactive dans
+un dossier. V3 est la version par défaut à partir de Kiro CLI 3.0. Sur une version plus ancienne,
+démarrez `kiro-cli --v3`.
 
-Il écrit aussi les skills d'Apothem, ainsi que les règles et templates qu'ils
-citent, dans votre répertoire personnel, avant de toucher au projet (voir
-[Fichiers hors du projet](#fichiers-hors-du-projet)).
+## Ce qui est écrit
 
-**Fichiers écrits :**
-
-- `<project>/.kiro/steering/apothem-rules.md`, le fichier de pilotage.
-- `<project>/.kiro/agents/<name>.md` pour chaque auxiliaire Apothem, dans le projet.
-- `<project>/.kiro/hooks/apothem.json`, le fichier de hooks, dans le projet. Vos propres fichiers de hooks dans ce dossier ne sont pas touchés.
-- `<project>/.apothem/support/kiro/hooks/`, les scripts de hooks, dans le projet.
-- `~/.kiro/skills/<name>/SKILL.md` pour chaque skill et chaque commande Apothem, dans votre répertoire personnel.
-- `~/.config/apothem/rules/` et `~/.config/apothem/templates/`, dans votre répertoire personnel.
-
-## Fichiers hors du projet
-
-L'installation écrit aussi les skills d'Apothem dans votre répertoire personnel,
-avant de modifier quoi que ce soit dans le projet :
-
-| Dossier | Ce qu'Apothem y écrit |
+| Chemin | Ce que c'est |
 | --- | --- |
-| `~/.kiro/skills/` | Un dossier par skill Apothem, avec son propre `SKILL.md`, et un par commande Apothem (une commande devient un skill du même nom). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Les règles et templates auxquels renvoient les skills et le fichier de pilotage. |
+| `<project>/.kiro/steering/apothem-rules.md` | Les règles, toujours actives (`inclusion: always`). Le texte que vous ajoutez sous le bloc d'Apothem reste |
+| `<project>/.kiro/agents/<name>.md` | Un [fichier de sous-agent personnalisé](#fichiers-de-sous-agents-personnalisés) par sous-agent d'Apothem |
+| `<project>/.kiro/hooks/apothem.json` | [Deux hooks](#hooks) |
+| `<project>/.apothem/support/kiro/hooks/` | Les scripts qu'exécutent les hooks |
+| `~/.kiro/skills/` | Les skills et commandes d'Apothem, [dans votre dossier personnel](/docs/harnesses#skills-in-your-user-home), avec les règles et modèles de fichiers qu'ils citent |
 
-Ces dossiers sont partagés. Ils ne sont pas propres au projet :
+- **Le reste de `.kiro/` est à vous :** `product.md`, `tech.md` et `structure.md` dans
+  `steering/`, les spécifications dans `specs/`, et les autres fichiers de hooks. Apothem n'y écrit
+  jamais, pas plus que dans les dossiers utilisateur `~/.kiro/agents/` et `~/.kiro/hooks/`.
+- **Kiro lit aussi le `AGENTS.md` du projet.** Si l'installation de
+  [Kimi Code](/docs/harnesses/kimi-code) y a écrit un bloc, Kiro le charge aussi, et l'installation le
+  dit ([qui le lit](/docs/reference/harness-registry#shared-roots)).
 
-- Chaque projet dans lequel vous installez `kiro` utilise la même copie de `~/.kiro/skills/`, et l'installation y écrit les mêmes fichiers à chaque fois. Kiro lit ce dossier. Un autre éditeur le lit aussi tant que son réglage `read_config_from.kiro` est activé, ce qui est le cas par défaut. Les règles et templates sous `~/.config/apothem/` sont aussi écrits par les installations des autres outils, avec les mêmes fichiers.
-- `--project` choisit le fichier de pilotage à écrire et le projet auquel
-  l'installation appartient. Il ne change pas l'emplacement des skills.
-- L'installation n'ajoute aucun fichier de skill ni de règle à votre dépôt. Le
-  projet reçoit le fichier de pilotage, les fichiers d'agent personnalisé dans
-  `.kiro/agents/`, le fichier de hooks `.kiro/hooks/apothem.json`, plus le
-  dossier `.apothem/` que crée toute installation de projet, et qui contient
-  aussi les scripts de hooks.
-- Les dossiers du répertoire personnel sont écrits en premier. Si cela échoue,
-  par exemple parce qu'un dossier du chemin est un lien qui sort de votre
-  répertoire personnel (un lien qui reste à l'intérieur est suivi) ou ne peut
-  pas être écrit, l'installation s'arrête avec l'erreur avant que quoi que ce
-  soit ne change dans le projet.
-- Un dossier de skill portant le nom d'un skill Apothem qu'Apothem n'a pas
-  écrit est laissé tel quel, et l'installation affiche un avertissement qui le
-  nomme. Renommez-le ou déplacez-le, puis exécutez `apothem update`.
-  `apothem verify` échoue tant que ce nom est occupé.
-- Les fichiers totalisent quelques mégaoctets.
+**Navigateur et bureau :** Kiro n'a pas d'outil de navigateur ni de bureau intégré, ni dans l'IDE ni dans la CLI ; les deux passent par un serveur MCP que vous ajoutez.
 
-L'installation affiche une note qui nomme les dossiers qu'elle écrit hors de
-`--project`, et `--dry-run` les liste.
+## Fichiers de sous-agents personnalisés
 
-## Fichiers d'agent personnalisé
+Kiro lit un fichier Markdown par agent personnalisé
+([page de Kiro sur les sous-agents personnalisés](https://kiro.dev/docs/custom-agents/)). Ce format demande
+Kiro IDE 1.0 ou Kiro CLI V3. Apothem n'a pas confirmé que la CLI 2.x le charge. Ce sont des fichiers
+ordinaires du projet ([commitez-les ou ignorez-les](/docs/harnesses#helper-files-in-a-project)). Vos
+profils JSON ne sont jamais touchés.
 
-Kiro lit un agent personnalisé depuis un fichier Markdown dans
-`<project>/.kiro/agents/`, selon la
-[documentation de Kiro sur l'agent personnalisé](https://kiro.dev/docs/custom-agents/).
-L'installation écrit un fichier par auxiliaire Apothem dans ce dossier, les
-quatorze. Elle cible Kiro IDE 1.0 et Kiro CLI V3 (`kiro-cli --v3`), les versions
-qui lisent le format Markdown. Elle n'écrit aucun profil JSON ni aucune des
-anciennes clés de la CLI 2.x, car V3 ignore un profil JSON qui a `allowedTools`
-et aucun bloc `permissions`. Elle installe pour le projet uniquement : le dossier
-utilisateur `~/.kiro/agents/` n'est pas écrit.
-
-Chaque fichier conserve les instructions de l'auxiliaire inchangées et porte
-ces clés de frontmatter :
-
-| Clé | Ce qu'Apothem écrit |
+| Clé | Ce qu'écrit Apothem |
 | --- | --- |
-| `name`, `description` | Le nom et la description de l'auxiliaire. L'agent principal de Kiro choisit un auxiliaire d'après sa description. |
-| `tools` | Les outils que l'auxiliaire peut utiliser, sous forme d'une liste de catégories d'outils Kiro : `["read", "shell"]`. Omise lorsque l'auxiliaire ne restreint rien. |
+| `name`, `description` | Ceux du sous-agent. Kiro choisit un sous-agent d'après sa description |
+| `tools` | Les catégories d'outils que le sous-agent peut utiliser, comme `["read", "shell"]`. Omise quand le sous-agent n'a pas de limite |
 
-Kiro n'a qu'une seule liste pour les outils ; les outils autorisés et refusés de
-l'auxiliaire deviennent donc cette liste. Les catégories sont `read`, `write`,
-`shell`, `web` et `subagent` :
+Kiro n'a qu'une liste d'outils : les outils autorisés et refusés deviennent donc des catégories :
 
-| Outil de l'auxiliaire | Catégorie Kiro |
+| L'outil du sous-agent | Catégorie de Kiro |
 | --- | --- |
 | `Read`, `Glob`, `Grep` | `read` |
 | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | `write` |
@@ -102,296 +63,82 @@ l'auxiliaire deviennent donc cette liste. Les catégories sont `read`, `write`,
 | `WebSearch`, `WebFetch` | `web` |
 | `Agent`, `Task` | `subagent` |
 
-Un outil sans catégorie (`TodoWrite`, `Monitor`, `Artifact`, `TaskCreate`,
-`TaskUpdate`, une entrée MCP) est omis. Une catégorie est omise lorsque
-l'auxiliaire se voit refuser l'un de ses outils, de sorte qu'un auxiliaire
-n'obtient jamais un outil qui lui a été refusé : un auxiliaire qui ne peut pas
-modifier de fichiers ne reçoit pas la catégorie `write`. Un auxiliaire dont tous
-les outils autorisés sont omis est écrit avec `tools: []`, afin qu'il ne reçoive
-pas tous les outils. Deux auxiliaires (`mcp-builder` et `refactor-surgeon`)
-portent `write`, neuf portent `shell`, et trois portent `web`. L'installation
-n'écrit aucune clé `model`, de sorte qu'un auxiliaire s'exécute sur le modèle
-que Kiro sélectionne, ni aucune des clés `permissions`, `excludedTools`,
-`resources`, `mcpServers` ou `hooks`.
-
-À savoir :
-
-- Kiro ne charge pas les fichiers d'agent personnalisé d'un espace de travail
-  tant que vous n'accordez pas votre confiance à cet espace de travail. Kiro CLI
-  2.33 et versions ultérieures demande "Trust this workspace?" la première fois
-  que vous démarrez une session V3 interactive dans un dossier. Si Kiro ne liste
-  aucun des auxiliaires, accordez votre confiance au dossier et démarrez une
-  nouvelle session.
-- Apothem n'a pas confirmé si Kiro CLI 2.x charge un agent Markdown V3. Utilisez
-  l'IDE, ou exécutez `kiro-cli --v3`.
-- Les fichiers d'agent sont des fichiers de projet ordinaires. Commitez-les avec
-  le projet ou listez `.kiro/agents/` dans `.gitignore` ; Apothem ne choisit pas
-  à votre place.
-- Un fichier à vous portant le nom d'un auxiliaire Apothem est enregistré sous
-  `~/.apothem/backups/` puis remplacé. La désinstallation ne le remet pas en
-  place. Les fichiers portant d'autres noms, y compris les profils JSON, ne sont
-  jamais touchés.
-- Les pages de Kiro ne s'accordent pas sur la question de savoir si un agent
-  personnalisé voit par défaut les skills de `~/.kiro/skills/` : la page des
-  skills indique qu'un agent a besoin d'une ressource `skill://`, tandis que la
-  référence de configuration indique qu'un agent hérite des skills par défaut.
-  L'installation n'ajoute aucune clé `resources` ; les auxiliaires ne voient donc
-  les skills que si la seconde lecture est la bonne.
-- La [page des outils intégrés de Kiro](https://kiro.dev/docs/tools/) liste les
-  outils que chaque catégorie inclut couramment. La catégorie `read` inclut les
-  outils de recherche de fichiers et de recherche de texte (les `glob` et `grep`
-  de la CLI 2.x), c'est pourquoi `Glob` et `Grep` y correspondent. Elle inclut
-  aussi `code` (analyse de code par arbre syntaxique) et `introspect` (répond aux
-  questions sur Kiro lui-même), de sorte qu'un auxiliaire doté de `read` peut
-  utiliser les deux. La page liste aussi `code` sous `write`, et ne dit pas si
-  l'outil modifie des fichiers.
-- Apothem n'a pas confirmé ce que fait Kiro d'une clé `tools` omise, ni quelles
-  clés de frontmatter Kiro exige au-delà de `name`.
+- **Un sous-agent ne reçoit aucune catégorie qui contient un outil qui lui est refusé.** Seuls
+  `mcp-builder` et `refactor-surgeon` reçoivent `write`. Les outils sans catégorie, comme `TodoWrite`,
+  `Monitor` ou une entrée MCP, sont omis. Un sous-agent à qui il ne reste rien reçoit `tools: []`, pas
+  tous les outils.
+- **`read` peut quand même changer des fichiers dans la CLI.** Cette
+  [catégorie](https://kiro.dev/docs/tools/) comprend l'outil `code`, qui dans la CLI peut
+  réécrire du code par motif. Il demande avant de renommer ou de formater un fichier
+  ([intelligence du code](https://kiro.dev/docs/tools/code-intelligence/), page lue le 28 novembre 2026).
+  `read` comprend aussi `introspect`, qui répond à des questions sur Kiro.
+- **Modèle.** Aucune clé `model` n'est écrite : un sous-agent utilise donc le modèle que choisit Kiro.
+  `permissions`, `excludedTools`, `resources`, `mcpServers` et `hooks` ne sont pas écrits non plus.
+- **Skills et pilotage dans un sous-agent.** Les pages de Kiro se contredisent. La page sur les skills
+  dit qu'un agent personnalisé a besoin d'une ressource `skill://`, et la page sur le pilotage dit
+  qu'il ne charge pas de lui-même les fichiers de pilotage. La référence de configuration dit qu'il
+  hérite des deux. Apothem n'ajoute pas de `resources` : un sous-agent ne les voit donc que si la
+  référence a raison.
+- **Non confirmé :** ce que fait Kiro quand `tools` manque, et quelles clés il exige en plus
+  de `name`.
 
 ## Hooks
 
-Kiro exécute les hooks depuis des fichiers JSON dans `<project>/.kiro/hooks/`,
-selon la [documentation des hooks de Kiro](https://kiro.dev/docs/hooks/).
-L'installation y écrit un fichier, `apothem.json` (version de fichier de hooks
-`v1`), avec deux hooks :
+Kiro exécute les hooks de `.kiro/hooks/` ([hooks de Kiro](https://kiro.dev/docs/hooks/)).
+Les deux d'Apothem ajoutent du [contexte pour le modèle](/docs/reference/hooks). Aucun ne bloque un
+appel d'outil, une compaction ou une session.
 
-| Déclencheur | Ce qui s'exécute |
+| Déclencheur | Ce qu'il ajoute |
 | --- | --- |
-| `SessionStart` | L'amorçage de session : les métadonnées de session, l'index des skills, les résumés de mémoire et de plan et la posture permanente, ajoutés au contexte du modèle. |
-| `PostCompact` | Après que Kiro a compacté la conversation, les étapes qui restaurent l'état de travail à partir de fichiers (les fichiers de mémoire, le fichier de progression du plan et les fichiers qu'il liste) sont ajoutées à la conversation. |
+| `SessionStart` | Les informations de la session, l'index des skills, et des résumés de la mémoire et des plans |
+| `PostCompact` | Les étapes qui restaurent l'état de travail à partir de fichiers. Demande l'IDE, ou Kiro CLI 3.1 ou plus récent |
 
-Les hooks ajoutent du contexte pour le modèle. Ils ne bloquent ni un appel d'outil, ni une compaction, ni une session. Kiro documente le hook `PostCompact` pour l'IDE et pour Kiro CLI 3.1 et versions ultérieures, et Kiro Web ne l'exécute pas. Apothem n'a pas encore confirmé que l'IDE l'exécute depuis le fichier de hooks (son éditeur de hooks nomme le déclencheur "Post Compaction"), ni que les versions plus anciennes de Kiro ignorent cette seule entrée et exécutent toujours `SessionStart`.
+- **Ce fichier peut être commité, mais avec prudence.** Il
+  [ne fonctionne que sur cette machine](/docs/harnesses#hooks-in-a-project). Dans la copie d'un
+  coéquipier, Kiro affiche un avertissement pour la commande en échec, et la session continue. Kiro Web
+  exécute `SessionStart` depuis un fichier commité, et il y échoue. Kiro Web n'exécute pas
+  `PostCompact`.
+- **Pour en désactiver un,** réglez-y `"enabled": false`. Une mise à jour garde ce réglage et remplace
+  toute autre modification d'un hook d'Apothem.
+- **Un fichier de hooks qui n'est pas du JSON simple est remplacé,** après copie dans
+  `~/.apothem/backups/`. Les hooks que vous ajoutez à `apothem.json` restent tant qu'il est du JSON
+  valide.
+- **Pas de garde-fou sur l'écriture, la modification ou le shell.** Kiro ne transmet au modèle la sortie
+  d'un hook que pour `SessionStart`, `UserPromptSubmit` et `PostCompact` : un garde-fou sur un appel
+  d'outil ne dirait donc rien. La sortie de `PreCompact` arrive quand le modèle ne peut plus en tenir
+  compte.
+- **Sous Windows,** Kiro ne documente aucun shell pour les commandes de hook. Celles d'Apothem sont
+  écrites pour `sh` et `cmd.exe`. Si le vôtre les exécute dans PowerShell, mettez `&` devant chaque
+  commande, et recommencez après chaque mise à jour, qui réécrit les commandes.
+- **Non confirmé :** que l'IDE exécute `PostCompact` depuis ce fichier, et qu'un Kiro plus ancien ignore
+  cette entrée tout en exécutant `SessionStart`.
 
-Apothem n'enregistre aucun hook `PreToolUse` ni `PostToolUse` sur Kiro. Kiro
-n'ajoute la sortie d'une commande au contexte du modèle que pour `SessionStart`, `UserPromptSubmit` et `PostCompact`, et l'ignore pour les événements d'outils. Une garde
-enregistrée sur un événement d'outil coûterait un démarrage de processus à
-chaque appel d'outil et ne transmettrait rien ; les gardes d'écriture, d'édition
-et de shell, l'avertissement de taille de contexte et le protocole de fin de
-session restent donc sur les outils qui les transmettent. L'installation n'écrit
-aucun hook pour `UserPromptSubmit`, et elle n'écrit aucun hook dans le dossier
-utilisateur `~/.kiro/hooks/`. Elle n'en écrit pas non plus pour `PreCompact` : Kiro transmet la sortie de ce hook au résumeur, ou l'ajoute juste avant la compaction, quand le modèle n'a plus de tour pour agir dessus.
-
-**Où vont les fichiers**
-
-| Fichier | Ce qu'il contient |
-| --- | --- |
-| `<project>/.kiro/hooks/apothem.json` | L'enregistrement du hook. Apothem possède ce seul fichier. |
-| `<project>/.apothem/support/kiro/hooks/` | Le script répartiteur, ses auxiliaires et ses fichiers de messages. |
-
-La commande du fichier de hooks ressemble à ceci, avec votre interpréteur et le
-chemin de votre projet à la place des deux chemins :
+Les commandes, avec deux chemins à remplacer par les vôtres :
 
 ```text
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro SessionStart
 "/path/to/python" -E -s "/path/to/project/.apothem/support/kiro/hooks/dispatch.py" --contract kiro PostCompact postcompact
 ```
 
-`-E -s` fait ignorer à Python `PYTHONPATH` et les autres variables `PYTHON*`
-et lui fait sauter vos site-packages utilisateur ; aucun fichier du projet ne
-peut donc se charger dans le hook.
+## Les skills dans Kiro
 
-`--contract kiro` fait afficher au répartiteur le contexte en texte brut, ce que
-Kiro ajoute au contexte pour les deux déclencheurs. Kiro ne documente aucun shell pour
-les actions de commande sous Windows. La commande est écrite pour sh et cmd.exe,
-avec un chemin d'interpréteur entre guillemets utilisant des barres obliques ; si
-Kiro l'exécute sous PowerShell sur votre machine, le chemin entre guillemets doit
-être précédé d'un opérateur d'appel (`&`), que vous pouvez ajouter à la main.
+- **Dossier.** Kiro documente `~/.kiro/skills/` et non le dossier partagé `~/.agents/skills/`. Un
+  skill de l'espace de travail portant le même nom l'emporte sur celui de votre dossier personnel.
+- **Un autre éditeur lit aussi ce dossier,** tant que son paramètre `read_config_from.kiro` est
+  activé, ce qui est le cas par défaut
+  ([registre](/docs/reference/harness-registry#skills-listed-twice)).
+- **Noms.** Kiro CLI a ses propres `/plan`, `/goal` et `/workflow`, et Kiro ne dit pas lequel s'exécute
+  quand un skill porte le même nom. L'installation omet `plan` et `goal`
+  ([noms sur chaque installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Non confirmé :** comment Kiro traite une clé d'en-tête de `SKILL.md` qu'il ne liste pas.
 
-**Accordez votre confiance à l'espace de travail.** Kiro CLI 2.33 et versions
-ultérieures ne charge les hooks d'un espace de travail qu'après que vous lui avez
-accordé votre confiance : il demande "Trust this workspace?" la première fois que
-vous démarrez une session interactive dans un dossier (V3, le mode par défaut
-depuis Kiro CLI 3.0). L'installation l'affiche sous forme de note. Kiro Web
-exécute le hook `SessionStart` depuis un fichier de hooks versionné, dans un
-espace de travail cloud qui n'a ni l'interpréteur de cette machine ni le dossier
-`.apothem/`, si bien que la commande y échoue.
+## Problèmes et solutions
 
-**Commitez avec précaution.** La commande nomme l'interpréteur qu'Apothem a
-trouvé lors de son exécution et le chemin absolu du projet ; le fichier est donc
-propre à votre machine, et les scripts qu'il exécute se trouvent dans
-`.apothem/`, que le snippet `.gitignore` d'un projet ignore. Si vous commitez
-`.kiro/hooks/apothem.json`, le checkout d'un coéquipier reçoit un hook qui ne
-pointe vers rien : Kiro affiche un avertissement pour la commande en échec et la
-session continue. Ajoutez `.kiro/hooks/apothem.json` à `.gitignore`, ou ne le
-commitez que pour une équipe qui partage la même disposition. L'installation ne
-modifie pas `.gitignore`.
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| Kiro ne suit pas les règles, ne liste aucun des sous-agents d'Apothem ou n'exécute aucun hook | Approuvez l'espace de travail, démarrez une nouvelle session, et utilisez l'IDE ou `kiro-cli --v3` |
+| Un avertissement sur la commande de hook au début d'une session | Python ou le dossier `.apothem/support/kiro/hooks/` manque sur cette machine. Exécutez l'installation ici. Sur Kiro Web, la commande échoue toujours |
 
-**Vos propres hooks.** Vos fichiers de hooks dans `.kiro/hooks/` ne sont jamais
-lus ni modifiés. Un hook que vous ajoutez à `apothem.json` lui-même reste : une
-mise à jour et une désinstallation ne remplacent ou ne suppriment que les hooks
-dont la commande exécute le répartiteur d'Apothem
-(`.apothem/support/kiro/hooks/dispatch.py` avec `--contract kiro`, quel que soit
-le chemin de projet sous lequel il a été écrit). Un hook à vous qui ne fait que
-partager le nom, ou qui exécute `python -m apothem.conformity.gate`, n'est
-jamais pris pour celui d'Apothem. Un fichier qui n'est pas du JSON valide est
-enregistré sous `~/.apothem/backups/` et remplacé.
-
-**Chemins que le shell interpréterait mal.** Un chemin de projet ou
-d'interpréteur qui contient `$`, un accent grave, un guillemet double ou une
-barre oblique inverse est refusé avant toute écriture : à l'intérieur de la
-commande entre guillemets, il exécuterait un autre fichier, ou casserait le JSON
-dans lequel la commande est écrite. L'erreur nomme le chemin ; déplacez ou
-renommez le projet et relancez l'installation. Une espace ou une apostrophe dans
-un chemin ne pose pas de problème.
-
-**Désactiver le hook.** Définissez `APOTHEM_HOOKS_DISABLE=1` dans
-l'environnement de Kiro pour rendre les hooks Apothem silencieux. Une mise à jour
-réécrit l'entrée Apothem ; une modification de celle-ci ne dure donc pas, à une
-exception près : définissez `"enabled": false` sur elle, ce que Kiro documente
-comme le fait d'ignorer un hook sans le supprimer, et une mise à jour le
-conserve.
-
-## Correspondance entre le profil et la configuration native
-
-L'adaptateur lit le profil partagé d'Apothem et rend le fichier de pilotage du
-projet à chaque exécution de `apothem install` ou de `apothem update`. Le profil
-partagé est la source de vérité ; les modifications locales au projet apportées
-au fichier généré sont sauvegardées avant que la synchronisation suivante ne
-remplace le contenu géré par Apothem.
-
-Le fichier s'ouvre sur son front matter `inclusion: always`, car Kiro exige que
-la configuration d'inclusion soit le premier contenu du fichier. Le bloc géré
-par Apothem le suit ; le texte que vous ajoutez après le bloc est conservé à
-chaque synchronisation.
-
-## Notes de compatibilité
-
-La surface de pilotage de Kiro a une portée de projet, sous `.kiro/steering/`.
-L'adaptateur écrit un fichier de pilotage dédié, `apothem-rules.md`, avec le
-front matter `inclusion: always`, et n'écrase jamais les fichiers de fondation
-de Kiro rédigés par l'opérateur (`product.md`, `tech.md`, `structure.md`). Les
-spécifications Kiro (`.kiro/specs/`) sont détenues par l'opérateur ; Apothem ne
-les écrit pas. Il écrit un seul fichier de hooks, `.kiro/hooks/apothem.json`, et
-aucun autre fichier dans `.kiro/hooks/`.
-
-Kiro lit aussi le fichier `AGENTS.md` à la racine de l'espace de travail, et
-l'installation [Kimi Code](/docs/harnesses/kimi-code) écrit un bloc Apothem dans
-le `AGENTS.md` du projet ; dans un projet doté des deux installations, ce bloc
-atteint donc aussi Kiro. Lorsque le fichier contient déjà le bloc,
-l'installation de `kiro` affiche une note qui le nomme, ainsi que l'installation
-qui l'a écrit. Le
-[registre des environnements](/docs/reference/harness-registry#shared-roots)
-liste les autres outils qui chargent le fichier.
-
-Kiro documente `~/.kiro/skills/` pour les skills globaux et ne mentionne pas
-`~/.agents/skills/` ; l'installation écrit donc le dossier de Kiro et non le
-dossier commun à plusieurs outils. Un skill d'espace de travail portant le même
-nom l'emporte sur le skill global. Apothem n'a pas confirmé comment Kiro traite
-une clé d'en-tête de `SKILL.md` qu'il ne liste pas.
-
-## Vérification
-
-```bash
-apothem verify --harness kiro --project /path/to/project
-```
-
-La commande verify confirme que :
-
-1. La configuration native existe au chemin attendu.
-2. Chaque cible gérée existe, y compris le dossier `.kiro/agents/` ; les
-   fichiers gérés ne sont pas vides, et les configurations JSON ou YAML
-   s'analysent correctement. Ajoutez `--profile PATH` pour vérifier en plus que
-   les fichiers installés correspondent à ce profil. Pour `.kiro/agents/`, la
-   vérification porte sur l'existence du dossier, et non sur la présence de
-   chaque fichier d'auxiliaire ; la commande
-   `apothem diff --harness kiro --project /path/to/project` liste les fichiers
-   d'auxiliaires manquants ou obsolètes.
-   Le fichier de hooks `.kiro/hooks/apothem.json` doit exister, ne pas être
-   vide, s'analyser comme du JSON et contenir un hook qui exécute le répartiteur
-   d'Apothem, et les scripts de hooks doivent se trouver dans
-   `.apothem/support/kiro/hooks/`. La vérification n'exécute pas le hook.
-3. Chaque dossier de skill Apothem est en place avec un `SKILL.md`, quelle que
-   soit l'installation qui l'a écrit, et aucun dossier de skill portant un nom
-   Apothem n'appartient à quelque chose qu'Apothem n'a pas écrit. Une
-   vérification en échec nomme les dossiers manquants ou étrangers.
-4. La routine de vérification propre à l'adaptateur signale un succès.
-
-## Mise à jour
-
-```bash
-apothem update --harness kiro --project /path/to/project
-```
-
-Redérive le fichier de pilotage du projet à partir de l'état actuel du profil
-partagé.
-
-La mise à jour réécrit aussi tout dossier de skill dont les fichiers diffèrent
-des fichiers actuels. Si vous avez installé avec une version antérieure qui
-n'écrivait aucun skill, la mise à jour les ajoute. Elle réécrit les fichiers
-d'agent personnalisé qui diffèrent des fichiers actuels, et ajoute ceux qui
-manquent. Elle actualise aussi les scripts de hooks et le hook Apothem de
-`.kiro/hooks/apothem.json`, en conservant tout hook à vous dans ce fichier.
-
-## Désinstallation
-
-```bash
-apothem uninstall --harness kiro --project /path/to/project
-```
-
-Retire le bloc Apothem, ainsi que le front matter qu'Apothem a écrit au-dessus,
-de `<project>/.kiro/steering/apothem-rules.md` et conserve tout autre texte qui
-s'y trouve. Le fichier n'est supprimé que si plus rien d'autre n'y subsiste.
-Avant la modification, une copie horodatée du fichier est enregistrée sous
-`~/.apothem/backups/` ; aucun fichier de sauvegarde n'est laissé dans le projet.
-Le YAML du profil partagé et le moteur Apothem ne sont pas affectés.
-
-La désinstallation supprime aussi les fichiers d'agent personnalisé qu'elle a
-écrits dans `<project>/.kiro/agents/` et conserve tout autre fichier qui s'y
-trouve ; le dossier est supprimé lorsqu'il reste vide. Elle supprime le hook
-Apothem de `<project>/.kiro/hooks/apothem.json`, en le reconnaissant au chemin
-du répartiteur dans sa commande, de sorte qu'elle fonctionne sans
-enregistrement d'installation, et conserve tout hook à vous dans ce fichier. Le
-fichier est supprimé lorsque rien d'autre n'y subsiste, et vos autres fichiers
-de hooks ne sont pas touchés. Si le fichier contient des commentaires que la
-désinstallation ne peut pas lire, elle laisse le fichier tel quel et signale le
-hook comme ignoré, avec la raison ; supprimez le hook Apothem à la main. Les
-scripts de hooks de `<project>/.apothem/support/kiro/hooks/` sont supprimés
-aussi. Elle supprime les dossiers de skills qu'elle a écrits dans
-`~/.kiro/skills/` ainsi que les règles et templates de `~/.config/apothem/`,
-mais seulement si aucune autre installation Apothem ne les utilise encore. Un
-autre projet, ou un autre outil qui partage le dossier, peut les utiliser. Dans
-ce cas, la désinstallation conserve les dossiers, affiche quelle installation
-les utilise, et la dernière désinstallation les supprime. Les fichiers que vous
-avez ajoutés à ces dossiers restent, et un dossier laissé vide est supprimé.
-Chaque dossier est sauvegardé sous `~/.apothem/backups/` avant d'être supprimé.
-
-## Portail de conformité
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python`
-à la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-celui où le programme d'installation place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness kiro --project /path/to/project` |
-| Échec de la vérification | Exécutez `apothem update --harness kiro --project /path/to/project`, puis vérifiez à nouveau |
-| Kiro ne liste aucun des auxiliaires Apothem | Accordez votre confiance à l'espace de travail (la CLI demande "Trust this workspace?" lors de la première session V3 interactive dans un dossier), et utilisez l'IDE ou `kiro-cli --v3` |
-| Le hook Apothem ne s'exécute pas | Accordez votre confiance à l'espace de travail (la CLI demande "Trust this workspace?" lors de la première session V3 interactive dans un dossier), et utilisez l'IDE ou `kiro-cli --v3` (V3 est le mode par défaut depuis Kiro CLI 3.0). Sur Kiro Web, la commande échoue, car l'espace de travail cloud n'a ni l'interpréteur de cette machine ni le dossier `.apothem/`. Un avertissement concernant la commande au début d'une session signifie que l'interpréteur ou le dossier `.apothem/support/kiro/hooks/` est absent sur cette machine : exécutez-y `apothem install --harness kiro --project /path/to/project` |
-| `apothem verify` nomme un dossier de skill manquant | Exécutez `apothem install --harness kiro --project /path/to/project` ; il restaure le dossier |
-| Une installation ou une mise à jour avertit qu'elle a ignoré un dossier de skill | Un dossier portant le nom d'un skill Apothem existe déjà dans le dossier des skills et Apothem ne l'a pas écrit. Renommez-le ou déplacez-le, puis exécutez `apothem update` |
-| Une installation s'arrête avant de modifier le projet | Une écriture dans votre répertoire personnel a échoué. Lisez l'erreur, corrigez le dossier qu'elle nomme (un lien qui sort de votre répertoire personnel, un fichier là où un dossier est attendu, ou un dossier en lecture seule), puis relancez l'installation |
-| Contenu de configuration inattendu | Vérifiez `~/.config/apothem/profile.yaml` ou `--profile PATH`, puis relancez `apothem update --harness kiro --project /path/to/project` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
-
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

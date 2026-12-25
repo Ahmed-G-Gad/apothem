@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for ``validate_hooks.validate_python_hygiene``.
 
 Verifies the whitelist of approved shell stubs under the content root's

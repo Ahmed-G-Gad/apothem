@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for gemini-cli — project-scope install.
 
-Materializes the apothem rules + convention cohort into the operator-
+Materializes the Apothem rules + convention cohort into the operator-
 supplied project root at ``<project>/GEMINI.md`` (vendor-canonical
 project-context anchor) plus
 ``<project>/.gemini/{commands,skills,agents}/`` and

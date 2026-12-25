@@ -1,15 +1,13 @@
 ---
 title: "OpenCode"
-description: "Adapter harness Apothem untuk OpenCode (Beta)."
+description: "Yang disiapkan Apothem untuk OpenCode 1 dan 2: konfigurasi, aturan, perintah, skill, agen pembantu, dan server MCP, cara memasang lewat ~/.config yang berupa tautan, dan perbaikan untuk tiap catatan tentang berkas konfigurasi."
 machineTranslated: true
-sourceHash: "06d77588683321e6"
+sourceHash: "a1437304d47bb044"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** OpenCode
-- **Nama instalasi:** `opencode`
-- **Status:** Beta
-- **Konfigurasi native:** `~/.config/opencode/` (atau `$XDG_CONFIG_HOME/opencode/`)
+OpenCode mendapat entri konfigurasi yang memuat aturan Apothem, ditambah perintah, skill,
+dan agen pembantu Apothem serta server MCP dari profil Anda. Satu instalasi melayani OpenCode 1 dan OpenCode 2. Adapternya
+berstatus Beta.
 
 ## Instalasi
 
@@ -17,466 +15,190 @@ sourceHash: "06d77588683321e6"
 apothem install --harness opencode
 ```
 
-Adapter menulis konfigurasi JSON OpenCode, memasang skill Apothem ke permukaan
-skill OpenCode, mengonversi prompt command menjadi berkas command Markdown
-OpenCode, dan menormalkan definisi helper Apothem sebagai subhelper OpenCode.
+## Yang ditulis
 
-**Berkas yang ditulis:**
+| Di bawah `~/.config/opencode/` | Isinya |
+| --- | --- |
+| `opencode.json` | Daftar `instructions` dan [server MCP](#server-mcp) dari profil Anda, digabungkan ke milik Anda |
+| `apothem/rules/00-apothem-profile.md` | Identitas dan preferensi Anda, dengan path lengkap berkas pendukung |
+| `commands/`, `skills/`, `agents/` | Perintah, skill, dan agen pembantu Apothem. Berkas Anda dengan nama lain tetap ada |
+| `.apothem/support/` | Aturan, templat, dan teks hook |
+| `.apothem/contexts/`, `learning/`, `memory/` | Data Anda. Pengaturan `workspace` pada profil tidak memindahkannya. [Rencana](/docs/reference/plans-discipline) tetap berada di tiap proyek, di bawah `.apothem/plans/` |
 
-```text
-~/.config/opencode/opencode.json
-~/.config/opencode/apothem/rules/00-apothem-profile.md
-~/.config/opencode/commands/
-~/.config/opencode/skills/
-~/.config/opencode/agents/
-~/.config/opencode/.apothem/support/{rules,templates,hooks}/
-```
+- **Apa yang dimuat di setiap sesi.** OpenCode
+  [memuat setiap berkas dalam `instructions`](https://opencode.ai/docs/instructions/). Apothem
+  mencantumkan dokumen profil Anda, aturan `agnostic-posture`, `authority-inquiry`,
+  `context-management`, dan `session-closure`, serta `apothem-rule-index`. Indeks itu menyebutkan
+  kapan membaca tiap aturan lain, karena OpenCode tidak bisa memuat aturan lewat path. Entri Anda
+  sendiri tetap ada.
+- **Aturan di sini lebih pendek.** Bagian penutup `## Bindings` tidak disertakan, karena bagian itu
+  untuk pemelihara.
+- **Agen pembantu hanya menolak alat.** OpenCode mengizinkan setiap alat secara bawaan dan meminta konfirmasi sebelum
+  membaca berkas `.env`. Aturan `allow` dalam agen pembantu akan mematikan pertanyaan itu dan
+  menimpa aturan Anda yang lebih ketat, sehingga Apothem tidak menulis satu pun. Agen pembantu mengikuti
+  pengaturan `permission` Anda.
+- **Jangan menyimpan apa pun milik Anda di `~/.config/opencode/apothem/rules/`.** Setiap instalasi dan
+  pembaruan menghapus setiap berkas di sana yang tidak ditulis Apothem. Berkas itu lebih dulu disimpan di
+  `~/.apothem/backups/`, tetapi salinan itu hilang setelah ada 10 set cadangan yang lebih baru.
+- **Jangan memakai ulang nama Apothem** untuk perintah, skill, atau agen pembantu Anda di folder-folder ini.
+  Instalasi dan pembaruan menggantinya, dengan salinan di `~/.apothem/backups/` tetapi tanpa pesan.
 
-Instalasi juga membuat folder data Apothem,
-`~/.config/opencode/.apothem/` secara default, yang berisi `contexts/`,
-`learning/`, dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
+**Browser dan desktop:** kontrol browser sudah tersedia bawaan di aplikasi desktop OpenCode. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
 
-Ini adalah jalur default. Ketika `XDG_CONFIG_HOME` disetel ke folder absolut,
-adapter menulis ke `$XDG_CONFIG_HOME/opencode/` sebagai gantinya, folder yang
-dibaca baik oleh OpenCode 1 maupun OpenCode 2. Nilai relatif atau root sistem
-berkas tidak digunakan, dan instalasi menyatakannya. `OPENCODE_CONFIG_DIR` tidak
-diikuti: OpenCode 1 membaca folder itu serta folder default, tetapi OpenCode 2
-membacanya sebagai pengganti folder default, sehingga ketika variabel itu menunjuk
-ke folder lain, instalasi memperingatkan bahwa OpenCode 2 tidak memuat instalasi
-tersebut.
+## Folder konfigurasi lain
 
-`~/.config` yang berupa tautan ke dalam direktori home Anda, seperti yang dibuat
-pengelola dotfile, tetap diikuti. Di Windows, junction dihitung sebagai tautan.
-Ketika tautan itu mengarah ke luar direktori home Anda, instalasi berhenti dengan
-`target path crosses
-a symlink` sebelum menulis berkas apa pun. Pada eksekusi pertama, ketika belum
-ada profil, instalasi berhenti satu langkah lebih awal, sebelum profil awal
-ditulis, dengan `Apothem
-could not create the starter profile`. Untuk menyimpan profil di luar direktori
-home Anda, buat profil itu di sana dengan `apothem profile init --profile PATH`
-dan berikan `--profile PATH` yang sama ke instalasi; instalasi kemudian tetap
-memerlukan `XDG_CONFIG_HOME`, seperti dijelaskan di bawah. `XDG_CONFIG_HOME`
-yang dituliskan di dalam direktori home Anda tetapi dibawa keluar oleh sebuah
-tautan, seperti `~/xdg` yang ditautkan ke drive lain, juga menghentikan
-instalasi, pencopotan, dan `apothem rollback`. Tautan pada jalur yang ditulis
-instalasi di dalam `~/.config/opencode/` juga menghentikannya, dengan
-`target path crosses a link`, atau dengan `target escapes the
-allowed materialization root` ketika tautan itu mengarah ke luar `~/.config`.
+Atur `XDG_CONFIG_HOME` ke path lengkap, maka Apothem memasang di `$XDG_CONFIG_HOME/opencode/`,
+folder yang lalu dibaca kedua versi OpenCode. Nilai relatif atau akar sistem berkas (`/` atau
+`C:\`) tidak dipakai: Apothem memasang di `~/.config/opencode/`, dan sebuah catatan menyebutkan bahwa OpenCode
+tidak memuatnya di sana. Ejaan lain dari `~/.config` di dalam direktori home Anda membuat
+instalasi tetap di `~/.config/opencode/`.
 
-Untuk memasang melalui tautan `~/.config` yang keluar dari direktori home Anda,
-setel `XDG_CONFIG_HOME` ke folder yang dituju tautan itu, dituliskan sebagai
-jalur folder itu sendiri, di luar direktori home Anda. Hanya jalur sebagaimana
-Anda menuliskannya yang dihitung: jalur di luar direktori home Anda diikuti ke
-mana pun tautannya mengarah. Instalasi kemudian menulis ke sana, dan entri
-`instructions` yang ditulis instalasi sebelumnya di `~/.config/opencode`
-diganti, sehingga konfigurasi mencantumkan setiap berkas satu kali. Pencopotan
-dengan pengaturan yang sama juga menghapus instalasi sebelumnya itu, bahkan
-ketika belum ada yang dipasang dengan pengaturan tersebut: `opencode.json`-nya,
-jika hanya berisi entri Apothem, disalin ke root cadangan Apothem
-(`~/.apothem/backups/`) sebelum dihapus, dan folder kosong yang dibuat instalasi
-itu juga dihapus. Ketika `XDG_CONFIG_HOME` menunjuk ke `~/.config` dengan
-penulisan lain di dalam direktori home Anda (`$HOME/.config` melalui tautan,
-huruf besar-kecil yang berbeda, atau nama pendek), instalasi tetap memakai
-`~/.config/opencode`, sehingga tetap menjadi satu instalasi.
+- **Periksa variabel itu sebelum menjalankan Apothem di folder proyek yang mengaturnya,** misalnya di
+  `.envrc`. Instalasi, pembaruan, pencopotan, dan `apothem rollback` mengubah berkas di folder yang
+  disebutkannya, juga di luar direktori home Anda.
+- **`OPENCODE_CONFIG_DIR` tidak diikuti.** OpenCode 1 juga membaca folder itu, tetapi
+  OpenCode 2 membacanya sebagai pengganti. Instalasi memperingatkan bahwa OpenCode 2 tidak akan memuat Apothem.
 
-`XDG_CONFIG_HOME` tidak harus berasal dari profil shell Anda. `.envrc` sebuah
-proyek atau skrip yang Anda source juga dapat menyetelnya. Ketika variabel itu
-menunjuk ke folder di luar direktori home Anda, instalasi, pembaruan,
-pencopotan, dan `apothem rollback` mengubah berkas di folder itu, karena itulah
-folder yang ditunjuknya. Periksa `XDG_CONFIG_HOME` sebelum Anda menjalankan
-Apothem di folder proyek yang menyetelnya.
+### Ketika `~/.config` berupa tautan
 
-## Pemetaan profil ke konfigurasi native
+Tautan yang tetap berada di dalam direktori home Anda diikuti. Junction Windows dihitung sebagai
+tautan. Jika tautan mengarah ke luar, instalasi berhenti dengan `target path crosses a link`, atau, bila
+belum ada profil, `Apothem could not create the starter profile`. Untuk memasang di sana:
 
-Adapter merender `opencode.json` dengan daftar berkas `instructions` yang
-menyebut dokumen profil Anda, empat aturan inti, dan indeks aturan, lalu
-menyebarkan setiap kohor Apothem bersama ke permukaan native OpenCode atau ke support
-subtree milik Apothem. Anak yang dikelola Apothem dan cocok yang sudah ada
-dicadangkan sebelum penggantian.
+1. Atur `XDG_CONFIG_HOME` ke folder yang dituju tautan. Gunakan path folder itu sendiri,
+   di luar direktori home Anda. Path di dalam home yang dilewati tautan ke luar, seperti
+   `~/xdg`, juga menghentikan instalasi, pencopotan, dan rollback.
+2. Bila belum ada profil, jalankan `apothem profile init --profile PATH`. Tulis PATH sebagai path
+   asli juga, bukan lewat tautan. Berikan `--profile PATH` yang sama kepada instalasi.
+3. Jalankan instalasi. Biarkan variabel itu tetap diatur untuk setiap pembaruan dan pencopotan berikutnya: tanpanya
+   keduanya berhenti di tautan.
 
-## Catatan kompatibilitas
+Tautan yang lebih dalam, di dalam `~/.config/opencode/`, juga menghentikannya, dengan `target path crosses a link`
+atau `target escapes the folders Apothem may write to`. Ganti dengan folder nyata.
 
-Instalasi ini bekerja dengan OpenCode 1 dan OpenCode 2. Instalasi menulis satu
-konfigurasi, yang dibaca OpenCode 1 apa adanya dan diterjemahkan oleh OpenCode 2:
-keduanya membaca folder konfigurasi yang sama, dan OpenCode 2 mengonversi di dalam
-memori bentuk OpenCode 1 yang ditulis instalasi, tanpa menulis ulang berkas.
-Daftar `permission` helper dan entri server `mcp` dimuat di OpenCode 2 melalui
-terjemahan itu. OpenCode 1, dan OpenCode 2 sejak pertengahan November 2026, juga memuat blok yang
-ditulis instalasi Claude Code ke `~/.claude/CLAUDE.md` ketika folder
-konfigurasinya tidak berisi `AGENTS.md` dan baik `OPENCODE_DISABLE_CLAUDE_CODE`
-maupun `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` tidak disetel; rilis OpenCode 2
-sebelum pertengahan November 2026 tidak memuat berkas itu.
+### Instalasi lama di `~/.config/opencode/`
 
-Definisi helper hanya membawa aturan `deny`, untuk alat yang tidak boleh
-digunakan sebuah helper. OpenCode mengizinkan setiap alat secara default dan
-bertanya sebelum membaca berkas `.env` atau `.env.*`. Aturan `allow` di sebuah
-helper akan mematikan pertanyaan itu dan menimpa aturan yang lebih ketat di
-konfigurasi OpenCode Anda sendiri, sehingga sebuah helper mengikuti pengaturan
-`permission` Anda.
+- **Folder yang dituju tautan adalah folder yang sama.** Instalasi mengganti entri `instructions`
+  yang lama, sehingga tiap berkas tercantum sekali. Pencopotan dengan pengaturan yang sama
+  juga membuang instalasi lama.
+- **`XDG_CONFIG_HOME` sejak awal menyebut folder lain.** Rilis sebelumnya tetap menulis ke
+  `~/.config/opencode/`, yang tidak pernah dibaca OpenCode. Instalasi berikutnya memberi tahu Anda. Untuk
+  membuangnya, jalankan pencopotan dengan variabel tidak diatur. Jika itu ditolak dengan `target path crosses a link`,
+  atur variabel ke folder yang disebut catatan itu dan jalankan lagi.
 
-Ketika profil bersama mencantumkan server MCP, instalasi menulisnya ke blok `mcp`
-di `opencode.json`. OpenCode melakukan substitusi `{env:NAME}`, bukan `${NAME}`,
-sehingga setiap `${NAME}` di lingkungan, header, atau URL sebuah server ditulis
-sebagai `{env:NAME}`, kecuali entri lingkungan penerusan yang dijelaskan di
-bawah. Argumen command disalin apa adanya: referensi di sana dibiarkan agar
-diekspansi oleh server, atau shell yang dijalankannya. Instalasi memperingatkan
-tentang dua jenis referensi `$` yang tidak diekspansi OpenCode, yang kemudian
-diterima server apa adanya: `$NAME` di dalam nilai lingkungan atau header, dan
-setiap bentuk `${...}` lainnya, termasuk `${NAME}` biasa di argumen command.
-Peringatan itu menyebutkan letak referensi, seperti `environment.TOKEN`, dan
-tidak pernah mencetak nilainya.
+## OpenCode 1 dan OpenCode 2 [#compatibility-notes]
 
-Instalasi menghilangkan entri lingkungan yang hanya meneruskan sebuah variabel
-dengan namanya sendiri, seperti `GITHUB_TOKEN: ${GITHUB_TOKEN}`, dan tidak
-menulis `environment` untuk server yang tidak lagi memiliki entri. OpenCode 1 dan
-OpenCode 2 menjalankan server lokal dengan lingkungan OpenCode sendiri dan
-menambahkan `environment` server di atasnya, sehingga server tetap menerima
-`GITHUB_TOKEN` yang dipakai OpenCode saat berjalan. Menghilangkan entri itu
-berbeda dari menuliskannya sebagai `{env:GITHUB_TOKEN}` dalam hal-hal berikut:
+Keduanya membaca folder yang sama. Apothem menulis bentuk OpenCode 1, dan OpenCode 2 menerjemahkannya
+di memori, tanpa mengubah berkas. Keduanya memperlakukan masalah dalam berkas Anda secara berbeda:
 
-- Ketika variabel tidak disetel, server melihatnya tidak disetel. Jika ditulis
-  sebagai `{env:GITHUB_TOKEN}`, variabel itu akan disetel ke string kosong.
-- OpenCode 1 menyetel beberapa variabel sendiri setelah membaca konfigurasinya:
-  `AWS_BEARER_TOKEN_BEDROCK` dan `AICORE_SERVICE_KEY` dari login penyedia yang
-  disimpannya, serta `OPENCODE_CONSOLE_TOKEN`. OpenCode 2 menyetel
-  `AICORE_SERVICE_KEY` dari pengaturan `serviceKey` milik penyedia yang
-  memakainya, saat pertama kali memakai penyedia itu. Server mendapatkan nilai
-  yang dimiliki variabel semacam itu saat server dimulai; jika ditulis sebagai
-  `{env:NAME}`, variabel itu akan memegang nilai dari saat konfigurasi dibaca,
-  yang sering kali berupa string kosong.
-- OpenCode 1 juga mengisi `{env:NAME}` dari login organisasi yang dibuat dengan
-  `opencode auth login <url>`, dan membaca token login itu sebelum lingkungannya
-  sendiri, tetapi tidak memasukkan token itu ke lingkungannya. Ketika hanya login
-  yang menyetel sebuah variabel, server tidak mendapatkannya; ketika keduanya
-  menyetelnya, server mendapatkan nilai dari lingkungan. Jika ditulis sebagai
-  `{env:NAME}`, server akan mendapatkan nilai dari login dalam kedua kasus.
-- Aplikasi yang dibangun di atas SDK OpenCode dapat mendaftarkan penyedia
-  workspace yang menjalankan server di dalam sandbox; CLI `opencode` dan
-  aplikasi desktop tidak mendaftarkan satu pun. Menurut kode sumber OpenCode,
-  server semacam itu mendapatkan lingkungan sandbox, bukan lingkungan tempat
-  OpenCode berjalan, sehingga variabel yang hanya disetel di tempat OpenCode
-  berjalan tidak sampai ke server itu.
-- Di Windows, tempat nama variabel tidak membedakan huruf besar-kecil, ketika
-  lingkungan OpenCode memegang nama itu dengan huruf besar-kecil yang berbeda
-  dari kunci entri, seperti `Github_Token` untuk `GITHUB_TOKEN`, server
-  mendapatkannya dalam bentuk huruf itu; jika ditulis sebagai
-  `{env:GITHUB_TOKEN}`, entri akan meneruskannya sebagai `GITHUB_TOKEN`. Program
-  yang membaca nama dengan memperhatikan huruf besar-kecil, seperti shell Git
-  Bash atau Cygwin, mungkin kemudian tidak menemukannya.
-- Jika ditulis sebagai `{env:NAME}`, nilai yang di dalamnya memuat teks
-  `{file:path}` akan diganti dengan isi berkas tersebut, dan entri `BUN_BE_BUN`
-  pada server yang command-nya `opencode` akan menggantikan `1` yang disetel
-  OpenCode di sana. Jika dihilangkan, nilai sampai ke server apa adanya, dan
-  `1` dari OpenCode tetap ada.
+| Di folder konfigurasi Anda | OpenCode 1 | OpenCode 2 |
+| --- | --- | --- |
+| `config.json` | Membacanya lebih dulu | Tidak membacanya |
+| Daftar `instructions` di `opencode.jsonc`, bahkan yang kosong | Daftar itu menggantikan daftar di `opencode.json`, sehingga aturan Apothem tidak dimuat | Menggabungkan kedua daftar |
+| Berkas yang tidak bisa diurai, atau yang tingkat teratasnya bukan objek | Berhenti dan tidak memuat konfigurasi apa pun | Melewati berkas itu |
+| Nilai `instructions` yang bukan daftar teks | Berhenti | Mengabaikannya, atau item yang bukan teks |
+| `{file:path}` yang tidak bisa dibacanya | Berhenti | Memasukkan teks kosong |
+| Nilai `{env:NAME}` yang merusak berkas | Berhenti. Kesalahannya mencetak konfigurasi beserta nilainya, termasuk rahasia | Meng-escape nilainya |
 
-Ketika sebuah server membutuhkan apa yang diberikan entri itu, nyatakan ulang
-server tersebut di bawah `harnesses.opencode.mcp_servers.<name>` dengan nilai
-ditulis sebagai `{env:NAME}`, yang disalin instalasi apa adanya. Hal itu
-mengembalikan risiko OpenCode 1 yang dijelaskan di bawah.
+- **Berkas Claude Code.** OpenCode 1, dan OpenCode 2 sejak pertengahan November 2026, juga memuat
+  blok Apothem di `~/.claude/CLAUDE.md` bila foldernya tidak punya `AGENTS.md`. Untuk menghentikannya,
+  atur `OPENCODE_DISABLE_CLAUDE_CODE` atau `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`.
+- **Apa yang dianggap valid.** OpenCode 1 menerima JSON dengan komentar dan koma penutup, dan
+  tidak lebih: tanpa kunci tak berkutip, tanpa kutip tunggal, tanpa `NaN`, dan tanpa berkas yang hanya berisi spasi
+  atau komentar. Berkas yang kosong sama sekali tidak masalah pada rilis saat ini. `{file:path}` dihitung
+  bahkan di dalam komentar `/* */`, tetapi tidak pada baris yang diawali `//`.
 
-Entri yang mengganti nama variabel (`TOKEN: ${FS_TOKEN}`), referensi di dalam
-nilai yang lebih panjang, setiap referensi header dan URL, serta `{env:NAME}`
-yang ditulis di override tetap ditulis sebagai `{env:NAME}`, dan paragraf
-berikutnya berlaku untuk semuanya.
+### Catatan tentang berkas Anda
 
-OpenCode menyisipkan nilai `{env:NAME}` ke dalam teks konfigurasi yang dibacanya
-tanpa meng-escape-nya; OpenCode 2 meng-escape-nya hanya ketika teks itu tidak
-dapat diurai tanpa itu. Karena itu, nilai dengan backslash (seperti jalur
-Windows), tanda kutip ganda, atau karakter kontrol dapat membuat OpenCode 1 gagal
-membaca berkas, dan pesan galat OpenCode 1 kemudian mencetak teks konfigurasi
-dengan setiap nilai sudah terisi, termasuk rahasia. Di kedua versi, `\t` atau
-`\n` di dalam nilai semacam itu sampai ke server sebagai karakter kontrol.
-Instalasi memeriksa setiap variabel semacam itu saat dijalankan dan
-memperingatkan tentang variabel yang berisi karakter tersebut. Nyatakan ulang
-seluruh server itu di bawah `harnesses.opencode.mcp_servers.<name>`, karena
-override menggantikan seluruh server, dan tulis nilainya di sana sebagai
-`{file:path}`; alat lain tetap memegang referensi `${NAME}`.
+Instalasi, pembaruan, dan `verify` mencetak catatan untuk tiap berkas yang membuat OpenCode 1 tidak memuat
+aturan Apothem. Catatan tidak mengubah apa pun dan tidak menggagalkan pemeriksaan.
+[Masalah dan perbaikan](#troubleshooting) berisi perbaikan untuk masing-masing.
 
-OpenCode menggabungkan setiap berkas yang disebut daftar `instructions` ke dalam
-setiap sesi ([aturan OpenCode](https://opencode.ai/docs/rules/)). Karena itu,
-daftar tersebut menyebut dokumen profil Anda terlebih dahulu, lalu hanya aturan
-yang `alwaysApply`-nya bernilai `true`, masing-masing dengan satu jalur eksplisit,
-secara default `~/.config/opencode/.apothem/support/rules/<name>.md`. OpenCode
-mengekspansi `~/` di awal terhadap direktori home Anda; jalur itu absolut ketika
-folder konfigurasi berada di luar direktori home, dan pohon pendukung selalu
-berada di bawah folder konfigurasi. Aturan-aturan itu adalah
-`agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure`, dan indeks aturan, `apothem-rule-index`. Setiap salinan
-aturan tidak memuat bagian penutup `## Bindings` yang berisi rujukan silang
-untuk pemelihara, karena OpenCode memuat berkas-berkas ini secara utuh di
-setiap sesi. OpenCode tidak
-membatasi aturan apa pun berdasarkan jalur, sehingga setiap aturan lain dibaca
-sesuai kebutuhan. Aturan tersebut tetap terpasang sebagai materi rujukan di
-bawah `~/.config/opencode/.apothem/support/`, dan indeks menyebutkan setiap
-aturan serta situasi yang memerlukannya. Aturan, skill, atau command yang
-mengutip sebuah aturan, templat, atau prompt hook membacanya dari sana. Command,
-skill, dan definisi helper menggunakan lokasi penemuan native.
+- **`opencode.jsonc` memuat sebagian atau seluruh entri Apothem.** Catatannya menyebutkan berapa banyak.
+  OpenCode 1 memuat entri itu, tetapi tidak ada pembaruan yang menyegarkannya.
+- **Tidak ada catatan untuk daftar itu** selama `OPENCODE_CONFIG_DIR` menyebut folder ini atau
+  `OPENCODE_CONFIG` menyebut `opencode.json` ini, karena OpenCode 1 lalu membaca berkas itu lagi
+  dan menggabungkan daftarnya.
+- **`opencode.json` yang juga tidak bisa diurai Apothem** menghentikan instalasi dan pembaruan dengan
+  kesalahan yang menyebutnya (`config.unparseable` dengan `--json`).
 
-OpenCode 1 membaca `config.json`, `opencode.json`, lalu `opencode.jsonc` dari
-folder konfigurasinya, dan daftar di berkas yang dibaca belakangan menggantikan
-daftar di berkas sebelumnya. Hal ini sama di setiap rilis OpenCode 1 yang kode
-sumbernya diperiksa, dari yang pertama hingga yang terbaru. Jadi daftar
-`instructions` di `opencode.jsonc` di samping `opencode.json` yang ditulis
-Apothem, bahkan daftar kosong, membuat OpenCode 1 tidak memuat dokumen profil
-dan aturan. `apothem
-install`, `apothem update`, dan `apothem verify` mencetak catatan yang
-menyebutkan berkas itu ketika hal itu terjadi; verify mencetaknya hanya selama
-`opencode.json` mencantumkan entri yang ditulis instalasi, dan catatan itu tidak
-menggagalkan pemeriksaan. Ketika daftar di `opencode.jsonc` sudah memuat setiap
-entri yang ditulis Apothem, OpenCode 1 memuatnya, tetapi dari salinan yang tidak
-diperbarui oleh instalasi dan pembaruan, dan catatan menyatakan hal itu. Ketika
-daftar itu hanya memuat sebagian, catatan menyebutkan berapa banyak yang
-dimuatnya dan bahwa sisanya tidak sampai ke OpenCode 1. OpenCode 2 menggabungkan
-daftar `instructions` dari setiap berkas yang dibacanya, sehingga catatan itu
-hanya berlaku untuk OpenCode 1.
+Tidak adanya catatan tidak membuktikan bahwa sebuah berkas baik-baik saja. Apothem hanya memeriksa tingkat teratas, nilai
+`instructions`, dan apa yang dimasukkan `{env:NAME}` dan `{file:path}`. Ia tidak memberi catatan untuk:
 
-Selain berkas yang menghentikan OpenCode 1 seperti dijelaskan di bawah, tidak
-ada catatan untuk `opencode.jsonc` tanpa daftar `instructions`, atau untuk
-tautan simbolik ke `opencode.json`. Tidak ada catatan selama
-`OPENCODE_CONFIG_DIR` menunjuk ke folder ini, karena rilis OpenCode 1 saat ini
-kemudian membaca kedua berkas di sana untuk kedua kalinya dan menggabungkan
-daftarnya (rilis OpenCode 1 pertama tidak membacanya lagi). Tidak ada catatan
-juga selama `OPENCODE_CONFIG` menunjuk ke `opencode.json` ini, karena OpenCode 1
-kemudian membaca berkas itu lagi setelah berkas lainnya dan menggabungkan
-daftarnya. Untuk memuat daftar itu di OpenCode 1, hapus kunci `instructions` dari
-`opencode.jsonc`, atau pindahkan entrinya ke daftar di `opencode.json`, tempat
-instalasi dan pembaruan mempertahankan entri yang tidak mereka tulis.
+- pipe, perangkat, berkas yang sangat besar, atau berkas yang referensinya memasukkan lebih dari 16 MiB atau
+  menyebut lebih dari 1.000 path;
+- berkas yang tidak boleh Anda baca di Linux dan macOS, yang hanya menghentikan rilis OpenCode 1
+  sebelumnya.
 
-OpenCode 1 membaca `config.json`, `opencode.json`, dan `opencode.jsonc` sebagai
-JSONC: JSON dengan komentar dan koma di akhir, tidak lebih. Di setiap berkas,
-OpenCode 1 terlebih dahulu mengganti setiap `{env:NAME}` dengan nilai variabel
-itu dan setiap `{file:path}` dengan teks berkas itu. OpenCode 1 berhenti dengan
-galat dan tidak memuat konfigurasinya sama sekali, sehingga dokumen profil dan
-aturan juga tidak sampai kepadanya, ketika salah satu berkas itu:
+Ia memakai variabel lingkungannya sendiri, jadi jalankan di tempat OpenCode berjalan. Ia tidak bisa melihat
+nilai yang diambil OpenCode 1 dari `opencode auth`, sehingga catatan tentang nilai semacam itu bisa salah. Sebuah
+catatan tidak pernah menampilkan nilai variabel.
 
-- tidak dapat diurai setelah nilai-nilai itu dimasukkan. Sintaks JSON5 seperti
-  kunci tanpa tanda kutip atau tanda kutip tunggal, `NaN`, komentar yang tidak
-  pernah ditutup, dan berkas yang hanya berisi spasi atau hanya komentar
-  semuanya termasuk. Begitu juga berkas yang hanya berisi satu `{env:NAME}` atau
-  `{file:path}` yang tidak memasukkan apa pun. OpenCode 1 memasukkan nilai
-  `{env:NAME}` apa adanya, sehingga nilai dengan backslash, seperti jalur
-  Windows, tanda kutip ganda, atau karakter kontrol dapat merusak berkas yang
-  selain itu valid; catatan itu menyatakannya, dan juga menyatakan ketika berkas
-  memiliki tingkat teratas atau nilai `instructions` yang ditolak OpenCode 1
-  setelah nilai itu diperbaiki. Apothem sendiri menulis `{env:NAME}` ke
-  `opencode.json` untuk setiap `${NAME}` di lingkungan, header, atau URL server
-  MCP di profil Anda, dan pembaruan menuliskannya kembali ketika Anda
-  menghapusnya dari berkas, sehingga untuk referensi semacam itu catatan
-  menyebutkan server tersebut beserta perbaikannya: nyatakan ulang server itu di
-  bawah `harnesses.opencode.mcp_servers.<name>` dengan nilai disimpan di sebuah
-  berkas dan ditulis sebagai `{file:path}` yang menyebut berkas itu.
-- memiliki tingkat teratas yang bukan objek, atau nilai `instructions` yang
-  bukan daftar teks.
-- memiliki `{file:path}` yang menyebut berkas yang tidak dapat dibaca
-  OpenCode 1, bahkan di dalam komentar `/* */`. `{file:path}` pada baris yang
-  diawali `//` dibiarkan apa adanya. Socket tidak dapat dibaca. Di Linux dan
-  macOS, OpenCode 1 menggunakan jalur absolut persis seperti yang tertulis, dan
-  mempertahankan `/` di akhir pada jalur `~/`, sehingga jalur ke sebuah berkas
-  yang ditulis dengan `/` di akhir, atau dengan `/.` di akhir pada jalur
-  absolut, tidak dapat dibaca.
-- adalah folder, atau berkas yang tidak dapat dibaca OpenCode 1 karena alasan
-  selain yang dijelaskan di bawah, seperti tautan simbolik yang mengarah kembali
-  ke dirinya sendiri.
+## Server MCP
 
-`apothem install`, `apothem update`, dan `apothem verify` mencetak catatan yang
-menyebutkan setiap berkas semacam itu, dan catatan tetap ada bahkan selama
-`OPENCODE_CONFIG_DIR` atau `OPENCODE_CONFIG` disetel, karena OpenCode 1 tetap
-membaca berkas itu. Dua dari nama-nama ini yang mengarah ke satu berkas melalui
-tautan simbolik mendapat satu catatan bersama; nama dalam lingkaran tautan
-simbolik tidak mengarah ke berkas mana pun, sehingga masing-masing mendapat
-catatannya sendiri. Pemeriksaan hanya melihat tingkat teratas dan nilai
-`instructions`, bukan setiap pengaturan yang dibaca OpenCode, dan tidak membaca
-berkas yang bukan berkas biasa, seperti named pipe atau perangkat, atau berkas
-yang sangat besar. Berkas konfigurasi semacam itu tidak mendapat catatan.
-`{file:path}` yang menyebut berkas yang sangat besar, yang muncul setelah 16 MiB
-pertama yang dimasukkan oleh nilai `{env:NAME}` dan berkas `{file:path}` dalam
-berkas itu (dihitung sebagai teks yang dimasukkan, setelah di-escape, sehingga
-satu karakter kontrol dihitung sebagai enam karakter), atau yang di Windows
-dimulai dari root tanpa huruf drive (OpenCode 1 membacanya di drive folder
-tempat ia dijalankan), diperiksa sebagai teks kosong selama berada di dalam
-nilai string, tempat teksnya tidak dapat mengubah hasil, sehingga sisa berkas
-tetap diperiksa. Begitu pula, di Windows, token yang menyebut apa pun
-selain berkas atau folder, seperti perangkat `NUL`, atau jalur dengan bagian
-yang diakhiri titik atau spasi, yang biasanya dibaca Windows tanpa titik atau
-spasi itu tetapi mungkin tidak oleh OpenCode 1; catatannya menambahkan bahwa
-jika OpenCode 1 tidak dapat membaca berkas itu, OpenCode 1 berhenti pada
-referensi itu terlebih dahulu. Di dalam kunci, di luar tanda kutip, di dalam
-escape sequence seperti `\u00`, atau setelah komentar `/*` yang tidak pernah
-ditutup, teksnya menentukan hasil, dan berkas tidak mendapat catatan kecuali
-`{file:path}` lain di dalamnya menyebut berkas yang tidak dapat dibaca
-OpenCode 1. Nilai `{env:NAME}` yang memasukkan lebih dari 16 MiB juga membuat
-berkas tidak mendapat catatan, begitu pula token `{file:path}` yang menyebut
-lebih dari 1.000 jalur berbeda. `{file:path}` yang menyebut null device,
-`/dev/null`, dibaca sebagai teks kosong di mana pun letaknya, sebagaimana oleh
-OpenCode 1. Token yang menyebut named pipe atau perangkat lain di Linux
-dan macOS membuat berkas tidak mendapat catatan, karena OpenCode 1 mungkin
-menunggunya selamanya. Catatan menyebutkan referensi `{env:NAME}`, tidak pernah
-nilainya, dan menampilkan `{file:path}` dengan karakter kontrolnya di-escape dan
-dipotong menjadi 200 karakter. Verify mencetak catatan ini selama
-`opencode.json` mencantumkan entri yang ditulis instalasi; catatan untuk
-`opencode.json` itu sendiri juga dicetak selama dokumen profil memuat blok
-Apothem, karena berkas semacam itu mungkin tidak mencantumkan apa pun yang dapat
-dibaca Apothem. Ketika instalasi atau pembaruan tidak dapat mengurai
-`opencode.json` bahkan sebagai JSON5, keduanya berhenti dengan galat
-`config.unparseable` yang menyebutkan berkas itu alih-alih catatan; verify, yang
-kemudian menggagalkan pemeriksaan, mencetak catatan itu.
+Instalasi menulis server dari profil Anda ke `mcp` di `opencode.json`
+([server MCP](/docs/reference/mcp)). OpenCode membaca `{env:NAME}`, bukan `${NAME}`, sehingga setiap
+referensi dalam lingkungan, header, atau URL sebuah server ditulis ulang.
 
-OpenCode 2 tidak membaca `config.json`. OpenCode 2 melewati `opencode.json` atau
-`opencode.jsonc` yang tidak dapat diuraikannya atau yang tingkat teratasnya bukan
-objek, sehingga tetap memuat `opencode.json` ketika hanya `opencode.jsonc` yang
-rusak. OpenCode 2 meng-escape nilai `{env:NAME}` ketika sebuah berkas tidak
-dapat diurai dengan nilai itu apa adanya, memasukkan teks kosong untuk
-`{file:path}` yang tidak dapat dibacanya, mengabaikan nilai `instructions` yang
-bukan daftar, termasuk satu nilai teks tunggal, dan membuang item daftar yang
-bukan teks, sehingga tidak satu pun dari hal itu menghentikannya memuat berkas.
-Catatan menyebutkan apa yang dilakukan OpenCode 2 dengan berkasnya ketika hal
-itu diketahui.
+- **Tidak diekspansi:** `$NAME` dalam nilai lingkungan atau header, `${...}` dalam bentuk lain apa pun,
+  dan setiap referensi dalam argumen perintah. Server menerima teksnya seperti yang tertulis. Instalasi
+  memperingatkan dan menyebut tempatnya, tidak pernah nilainya.
+- **Nilai yang bisa menghentikan OpenCode 1:** nilai berisi backslash (seperti path Windows),
+  tanda kutip ganda, atau karakter kontrol. Pada kedua versi, `\t` atau `\n` dalam sebuah nilai menjadi
+  karakter kontrol. Instalasi memperingatkan tentang masing-masing. Simpan nilai itu dalam berkas dan tulis
+  seluruh server lagi, dengan `{file:path}` sebagai nilainya, di bawah
+  `harnesses.opencode.mcp_servers.<name>` di profil Anda. Alat lain tetap memakai `${NAME}`.
 
-Apothem mengganti `{env:NAME}` dengan nilai di lingkungannya sendiri, sehingga
-catatan itu benar ketika Apothem berjalan dengan variabel lingkungan yang
-dilihat OpenCode. OpenCode 1 juga mengambil nilai untuk `{env:NAME}` dari
-penyedia tempat Anda masuk dengan `opencode auth`, yang tidak dapat dilihat
-Apothem, sehingga token di luar tanda kutip yang memuat nilai semacam itu dapat
-mendapat catatan penguraian yang tidak disetujui OpenCode 1.
+### Variabel yang diteruskan dengan namanya sendiri
 
-Di rilis OpenCode 1 saat ini, berkas tanpa byte sama sekali, atau yang hanya
-berisi byte order mark, dibaca sebagai konfigurasi kosong dan tidak mendapat
-catatan. Di Linux dan macOS, rilis OpenCode 1 saat ini melewati berkas yang
-tidak boleh dibacanya (`Permission denied`), sehingga berkas itu tidak mendapat
-catatan di sana; pembacaan yang ditolak sistem dengan `Operation not permitted`
-menghentikannya, dan mendapat catatan. Di Windows, rilis itu berhenti untuk
-berkas yang tidak boleh dibacanya, sehingga berkas itu mendapat catatan. Rilis
-OpenCode 1 sebelumnya berhenti untuk berkas itu di setiap sistem, tetapi Apothem
-mencatatnya hanya di Windows.
+Entri seperti `GITHUB_TOKEN: ${GITHUB_TOKEN}` tidak disertakan, karena server lokal sudah
+mendapat lingkungan milik OpenCode sendiri. Ini berbeda dari `{env:GITHUB_TOKEN}` dalam beberapa kasus:
 
-Setiap instalasi dan pembaruan menghapus setiap berkas di
-`~/.config/opencode/apothem/rules/` yang tidak diletakkan di sana oleh Apothem,
-setelah menyimpannya dalam set cadangan di bawah `~/.apothem/backups/`. Cadangan
-itu dihapus begitu ada 10 set cadangan harness yang lebih baru, jadi simpan
-berkas Anda sendiri di tempat lain.
+- **Variabel tidak diatur:** server tidak melihat variabel apa pun, bukan variabel kosong.
+- **OpenCode mengaturnya sendiri** setelah membaca konfigurasi (`AWS_BEARER_TOKEN_BEDROCK`,
+  `AICORE_SERVICE_KEY`, `OPENCODE_CONSOLE_TOKEN`): server mendapat nilai dari saat ia
+  dimulai.
+- **Hanya login `opencode auth login <url>` yang mengaturnya:** server tidak mendapatnya. Jika
+  lingkungan juga mengaturnya, server mendapat nilai itu.
+- **Server berjalan di sandbox** yang disediakan aplikasi berbasis SDK OpenCode: ia mendapat
+  lingkungan sandbox. Perintah `opencode` dan aplikasi desktop tidak melakukan ini.
+- **Di Windows nama itu memakai huruf kapital lain,** seperti `Github_Token`: server mendapatnya
+  dalam bentuk itu, dan program yang membedakan huruf kapital, seperti Git Bash, mungkin tidak menemukannya.
+- **Nilainya memuat teks `{file:path}`, atau entrinya `BUN_BE_BUN`** untuk server yang
+  perintahnya `opencode`: nilai itu sampai tanpa diubah, dan `1` milik OpenCode sendiri tetap ada.
 
-Dokumen profil `~/.config/opencode/apothem/rules/00-apothem-profile.md`
-membawa identitas dan preferensi Anda dari profil bersama, dan diakhiri dengan
-bagian berkas pendukung Apothem yang menyebutkan direktori absolut di bawah
-`~/.config/opencode/.apothem/support/` yang menjadi acuan resolusi setiap
-sitasi bergaya repositori (`rules/<name>.md`, `templates/...`, `hooks/...`).
-Dokumen ini adalah entri `instructions` pertama, sehingga OpenCode memuatnya di
-setiap sesi.
+Jika sebuah server memerlukan entri itu, tulis seluruh server di bawah
+`harnesses.opencode.mcp_servers.<name>` dengan `{env:NAME}`. Instalasi menyalinnya apa adanya.
+Risiko di atas untuk OpenCode 1 lalu berlaku.
 
-`opencode.json` yang ditulis oleh rilis sebelumnya mencantumkan satu glob
-`~/.config/opencode/.apothem/support/rules/*.md`, yang memuat setiap aturan,
-atau jalur eksplisit untuk masing-masing dari 28 aturan yang saat itu always-on.
-`apothem
-install` dan `apothem update` mengganti kedua bentuk tersebut dengan daftar di
-atas, yang membuang 24 jalur yang tidak lagi dimuat saat peluncuran, dan
-`apothem uninstall` menghapus semuanya. Entri `instructions` milik Anda sendiri
-dipertahankan dalam setiap kasus.
+### Jika Anda memindahkan server ke `mcp.servers`
 
-## Verifikasi
+OpenCode 2 juga membaca server dari `mcp.servers`. Jika Anda memindahkan salah satu server Apothem ke sana dan
+tidak mengubah apa pun selain itu:
 
-```bash
-apothem verify --harness opencode
-```
+- **Pembaruan** menulisnya lagi di bawah `mcp`, untuk OpenCode 1. OpenCode 2 memakai milik Anda. Untuk mematikan
+  server itu di keduanya, buang dari profil.
+- **Pencopotan** juga membuang salinan Anda. Server milik Anda yang persis sama
+  tidak bisa dibedakan dan ikut dibuang, setelah dicadangkan.
 
-Perintah verify memastikan bahwa:
+Server yang Anda sunting atau nonaktifkan tetap apa adanya. Keduanya memerlukan catatan instalasi yang mencantumkan apa
+yang ditulis Apothem, yang tidak dimiliki instalasi paling lama.
 
-1. Konfigurasi native ada di jalur yang diharapkan.
-2. Setiap target terkelola ada; berkas terkelola tidak kosong, dan konfigurasi
-   JSON atau YAML dapat diurai. Tambahkan `--profile PATH` untuk juga
-   memastikan bahwa berkas yang terpasang cocok dengan profil tersebut.
-3. Rutin verifikasi khusus adapter melaporkan keberhasilan.
+## Masalah dan perbaikan [#troubleshooting]
 
-## Pembaruan
+Berkas-berkasnya ada di folder konfigurasi. Tujuh baris pertama adalah catatan tentang OpenCode 1.
 
-```bash
-apothem update --harness opencode
-```
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Ia membaca daftar `instructions` di `opencode.jsonc` | Buang kunci itu, atau pindahkan entrinya ke daftar di `opencode.json`. Pembaruan mempertahankannya di sana |
+| Ia tidak bisa mengurai sebuah berkas | Jadikan berkas itu JSON dengan hanya tambahan komentar dan koma penutup: beri kutip setiap kunci, pakai kutip ganda, tutup setiap `/*`. Atau buang berkasnya |
+| Ia tidak bisa mengurai sebuah berkas setelah memasukkan nilai `{env:NAME}` | Ubah variabelnya agar tidak berisi backslash, tanda kutip ganda, atau karakter kontrol (di Windows, pakai garis miring biasa dalam path), atau buang referensinya. Jika catatan menyebut Apothem menulisnya untuk server MCP, pembaruan akan mengembalikannya: [pakai `{file:path}` di profil Anda](#server-mcp). Jika catatan menyebut masalah kedua, perbaiki itu juga |
+| Ia memerlukan objek di tingkat teratas, atau nilai `instructions` berupa daftar teks | Jadikan berkas itu satu objek JSON dan nilainya daftar seperti `["notes.md"]`, atau buang kuncinya |
+| Ia tidak bisa membaca berkas yang disebut sebuah `{file:path}` | Buat berkasnya, perbaiki path-nya, atau buang referensinya. Di Linux dan macOS, path ke berkas tidak boleh berakhir dengan `/`. Di Windows, hindari nama perangkat dan bagian yang berakhir dengan titik atau spasi |
+| Sebuah berkas ternyata folder | Pindahkan atau ganti nama folder itu |
+| Ia tidak bisa membaca sebuah berkas | Beri akun Anda akses, ganti tautan simbolis yang mengarah kembali ke dirinya sendiri, atau buang berkasnya |
+| Instalasi berhenti di tautan | [Atur `XDG_CONFIG_HOME`](#ketika-config-berupa-tautan) |
 
-Menyegarkan `opencode.json`, command native, skill, definisi helper, dan pohon
-pendukung Apothem. Server MCP yang ditulis instalasi lalu Anda konversi ke
-bentuk `mcp.servers` OpenCode 2, tanpa mengubahnya, ditulis kembali di bawah `mcp`,
-tempat kedua versi OpenCode membacanya. Sebuah server di bawah `mcp.servers`
-dihitung sebagai konversi itu hanya ketika entri `mcp`-nya sudah tidak ada dan
-server itu cocok seluruhnya dengan yang ditulis instalasi; server Anda sendiri
-dengan nama yang sama, konversi yang Anda sunting, dan konversi yang Anda
-nonaktifkan dibiarkan apa adanya. Di samping konversi semacam itu, pembaruan
-menulis server tersebut kembali di bawah `mcp`, sehingga OpenCode 1 memakai
-salinan itu dan OpenCode 2 memakai yang dikonversi; agar server tetap nonaktif di
-kedua versi, hapus server itu dari profil. Ini memerlukan catatan instalasi yang
-mencantumkan entri yang ditulis instalasi; catatan dari sebelum Apothem menyimpan
-daftar itu tidak tercakup.
-
-## Pencopotan
-
-```bash
-apothem uninstall --harness opencode
-```
-
-Menghapus entri yang ditambahkan adapter ke `~/.config/opencode/opencode.json`
-(kunci Anda sendiri, server MCP, dan entri `instructions` tetap ada, dan berkas
-itu dihapus hanya ketika Apothem yang membuatnya dan tidak ada lagi yang
-tersisa milik Anda). Server MCP yang ditulis instalasi lalu Anda konversi ke
-bentuk `mcp.servers` OpenCode 2 tanpa mengubahnya ikut dihapus, secara utuh;
-server lain di bawah `mcp.servers` tetap ada. Server Anda sendiri di bawah
-`mcp.servers` yang cocok dengan salah satu yang ditulis instalasi, setelah Anda
-menghapus entri `mcp` milik instalasi, tidak dapat dibedakan dari salinan hasil
-konversi dan ikut dihapus bersamanya; berkas dicadangkan lebih dulu. Menghapus
-blok Apothem dari dokumen profil
-`~/.config/opencode/apothem/rules/00-apothem-profile.md` dan mempertahankan teks
-lain di dalamnya; berkas itu dihapus hanya ketika tidak ada lagi yang tersisa di
-dalamnya. Juga menghapus berkas Apothem di `~/.config/opencode/commands/`,
-`~/.config/opencode/skills/`, `~/.config/opencode/agents/`, dan
-`~/.config/opencode/.apothem/support/`; berkas lain di folder-folder tersebut
-tetap ada. Setiap berkas dicadangkan di bawah `~/.apothem/backups/` sebelum
-diubah atau dihapus. YAML profil bersama dan mesin Apothem tidak terpengaruh.
-
-Instalasi yang dibuat oleh rilis sebelumnya di `~/.config/opencode/` ketika
-`XDG_CONFIG_HOME` menunjuk ke folder lain tetap berada di sana, dan OpenCode tidak
-pernah membacanya. Instalasi berikutnya menyatakannya selama berkasnya masih
-ada; untuk menghapusnya, jalankan pencopotan dengan `XDG_CONFIG_HOME` tidak
-disetel. Ketika `~/.config` sejak itu telah menjadi tautan yang mengarah ke luar
-direktori home Anda, pencopotan itu ditolak dengan
-`target path crosses a link`, dan catatan menyebutkan folder yang dituju tautan
-itu sebagai gantinya: jalankan pencopotan dengan `XDG_CONFIG_HOME` disetel ke
-folder itu.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness opencode` |
-| Verifikasi gagal | Jalankan `apothem update --harness opencode`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness opencode` |
-| Catatan menyatakan OpenCode 1 membaca daftar `instructions` di `opencode.jsonc` | Hapus kunci `instructions` dari `opencode.jsonc` di folder konfigurasi, atau pindahkan entrinya ke daftar di `opencode.json` |
-| Catatan menyatakan OpenCode 1 tidak dapat mengurai sebuah berkas | Perbaiki berkas itu di folder konfigurasi agar menjadi JSON yang hanya ditambah komentar dan koma di akhir (beri tanda kutip pada setiap kunci, gunakan tanda kutip ganda, tutup setiap komentar `/*`), atau hapus berkas itu |
-| Catatan menyatakan OpenCode 1 tidak dapat mengurai sebuah berkas setelah memasukkan nilai `{env:NAME}`-nya | Ubah variabel itu agar nilainya tidak berisi backslash, tanda kutip ganda, atau karakter kontrol (di Windows, tulis jalur dengan garis miring biasa), atau hapus `{env:NAME}` itu. Ketika catatan menyatakan bahwa Apothem menulis referensi itu untuk server MCP di profil Anda, pembaruan menuliskannya kembali jika Anda menghapusnya, jadi ubah variabelnya atau, untuk mempertahankannya apa adanya, nyatakan ulang server itu di bawah `harnesses.opencode.mcp_servers.<name>` dengan nilai disimpan di sebuah berkas dan ditulis sebagai `{file:path}` yang menyebut berkas itu. Ketika catatan menyebutkan masalah kedua, perbaiki juga masalah itu |
-| Catatan menyatakan OpenCode 1 memerlukan objek di tingkat teratas sebuah berkas, atau nilai `instructions` yang berupa daftar teks | Jadikan berkas itu satu objek JSON, dan jadikan `instructions` daftar teks seperti `["notes.md"]`, atau hapus kunci itu |
-| Catatan menyatakan OpenCode 1 tidak dapat membaca berkas yang disebut sebuah `{file:path}` | Buat berkas itu, perbaiki jalurnya, atau hapus `{file:path}` itu |
-| Catatan menyatakan sebuah berkas adalah folder | Pindahkan atau ganti nama folder itu di folder konfigurasi |
-| Catatan menyatakan OpenCode 1 tidak dapat membaca sebuah berkas | Izinkan akun pengguna Anda membaca berkas itu, ganti tautan simbolik yang mengarah kembali ke dirinya sendiri, atau hapus berkas itu |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — mencantumkan dan memeriksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

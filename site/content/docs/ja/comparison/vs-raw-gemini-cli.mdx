@@ -1,39 +1,37 @@
 ---
-title: "Apothem 対 Gemini CLI の手動設定"
-description: "Gemini CLI の GEMINI.md ルールファイルを手作業で保守する場合と、Apothem の共有プロファイルからレンダリングする場合の比較。"
+title: "素の Gemini CLI 設定と Apothem の比較"
+description: "Gemini CLI の GEMINI.md と .gemini フォルダーのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "a2487246549d660a"
+sourceHash: "b08351b3a7d0b737"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gemini CLI は単一の `GEMINI.md` ルールファイルを読み取ります。Apothem の
-gemini-cli アダプターは、それを共有プロファイルからレンダリングします。このページ
-では、その設定を手作業で保守する場合と、Apothem で管理する場合を対比します。
+Gemini CLI は、プロジェクトの指示を `GEMINI.md` から読み込みます（[GEMINI.md](https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/cli/gemini-md.md)）。
 
-> **レガシー:** Gemini CLI は Apothem から修正を受け取りますが、新機能は追加されません。Google は 2026-06-18 に無料アカウントと Pro および Ultra の個人向けサブスクリプションを Antigravity CLI へ移行しました。Gemini Code Assist Standard または Enterprise のアカウントと有料の Gemini API キーでは Gemini CLI を引き続き使えます。新しく使い始める場合は、代わりに [Antigravity アダプター](/docs/harnesses/antigravity) を選びます。
+> **レガシー:** Apothem は Gemini CLI の対応について不具合の修正は行いますが、新機能は > 追加しません。Google は 2026-06-18 に、無料アカウントと個人向けの Pro および Ultra > サブスクリプションを Antigravity CLI に移行しました > （[announcement](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)）。> Gemini Code Assist の Standard または Enterprise アカウントと、有料の Gemini API キーでは、> 引き続き Gemini CLI を使えます。これから始める場合は > [Antigravity](/docs/harnesses/antigravity) を使ってください。
 
-## 労力の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | すべてのプロジェクトの `GEMINI.md` | そのファイル内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| ルール | `GEMINI.md` 内の文章 | ブロックが参照する `.gemini/.apothem/support/rules/` 内のファイル |
+| スキルとコマンド | `.gemini/skills/` と `.gemini/commands/` 内のファイル | 同じフォルダーに書き込みます |
+| サブエージェント | `.gemini/agents/` 内のファイル | そのフォルダーに変換した 12 個のファイル |
+| フック | `settings.json` の `hooks` オブジェクト | 登録しません。スクリプトは参照ファイルとして保持します |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| ルールを書く | 1 つの `GEMINI.md` を手で編集 | レンダリング：プロジェクト全体のガイダンスは `GEMINI.md` に、ルールは `.gemini/.apothem/support/` に配置 |
-| ルールを他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 構成をインストール・削除する | `GEMINI.md` を手で書き・削除 | `apothem install` / `apothem uninstall` |
-| 構成が正しいか検証する | 手作業での確認 | `apothem verify --harness gemini-cli --project <path>` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理するもの
+## そのまま残るもの
 
-gemini-cli アダプターは、プロジェクト全体のガイダンスを載せ、Apothem の素材を指す、センチネルで区切られた Apothem ブロックを `<project>/GEMINI.md` に書き込みます。ルール、テンプレート、フックは `<project>/.gemini/.apothem/support/` の下にサポートファイルとして配置され、コマンド、スキル、エージェントは `<project>/.gemini/` の下に配置されます。Gemini CLI は `settings.json` の `hooks` オブジェクトを文書化していますが、これはオペレーター所有のままであるため、アダプターはフックを登録せず、ガードレールの意図は、ツール呼び出しの傍受点ではなく、ルールの文章で表現されます。共有ルールへの変更はすべて、次回の `apothem update` で `GEMINI.md` を再レンダリングします。
+- フックと MCP サーバーを含む `settings.json`。
 
-## 移行パス
+## 乗り換え
 
-1. まだ共有プロファイルを作成していなければ、`apothem profile init` を実行して作成します。
-2. 既存の `GEMINI.md` のルールを、共有コーパスへ移します。
-3. `apothem install --harness gemini-cli --project <path>` を実行して、`GEMINI.md` をレンダリングし書き込みます。
-4. `apothem verify --harness gemini-cli --project <path>` を実行して、構成が配置されたことを確認します。
-5. 以降の変更には毎回 `apothem update --harness gemini-cli --project <path>` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読む
+```bash
+apothem install --harness gemini-cli --project <path>
+apothem verify --harness gemini-cli --project <path>
+```
 
-- [Gemini CLI アダプターのリファレンス](/docs/harnesses/gemini-cli)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness gemini-cli --project <path>` を実行してください。
+
+すべてのファイル、制限、既知の問題は [Gemini CLI のページ](/docs/harnesses/gemini-cli)にあります。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The CLI's report on the shared user-home folders, without an install.
 
 ``_user_level_report`` reads the install ledger and the manifest to say where an
@@ -20,7 +18,17 @@ from apothem.cli import _user_level_report as report
 from apothem.lib import install_ledger
 from apothem.lib.propagation import user_home
 
-_SEVEN = ("cursor", "github-copilot", "windsurf", "zed", "codebuddy", "kiro", "trae")
+#: The project-scope adapters whose install also writes shared user-home folders.
+_PROJECT_SCOPE_HOME_WRITERS = (
+    "grok-build",
+    "github-copilot",
+    "muse-code",
+    "windsurf",
+    "zed",
+    "codebuddy",
+    "kiro",
+    "trae",
+)
 
 
 def _tilde_paths(harness_id: str) -> list[str]:
@@ -33,8 +41,9 @@ def _tilde_paths(harness_id: str) -> list[str]:
 @pytest.mark.parametrize(
     ("harness_id", "skills"),
     [
-        ("cursor", "~/.agents/skills"),
+        ("grok-build", "~/.agents/skills"),
         ("github-copilot", "~/.agents/skills"),
+        ("muse-code", "~/.agents/skills"),
         ("windsurf", "~/.agents/skills"),
         ("zed", "~/.agents/skills"),
         ("codex", "~/.agents/skills"),
@@ -67,14 +76,18 @@ def test_only_project_scope_adapters_are_listed_as_shared_folder_writers() -> No
         output_path = Path("x")
 
     listed = report.shared_folders(
-        [("cursor", ProjectScope()), ("codex", UserScope()), ("kiro", ProjectScope())]
+        [
+            ("grok-build", ProjectScope()),
+            ("codex", UserScope()),
+            ("kiro", ProjectScope()),
+        ]
     )
-    assert [harness_id for harness_id, _ in listed] == ["cursor"] * 3 + ["kiro"] * 3
+    assert [harness_id for harness_id, _ in listed] == ["grok-build"] * 3 + ["kiro"] * 3
     assert {folder.name for _, folder in listed} == {"skills", "rules", "templates"}
     assert report.shared_folders([("codex", UserScope())]) == []
 
 
-@pytest.mark.parametrize("harness_id", _SEVEN)
+@pytest.mark.parametrize("harness_id", _PROJECT_SCOPE_HOME_WRITERS)
 def test_the_write_note_names_each_folder_without_the_home_path(
     harness_id: str,
 ) -> None:
@@ -103,14 +116,14 @@ def _use(**overrides: object) -> report.FolderUse:
 
 def _one(use: report.FolderUse, *, unreadable: bool = False) -> dict[str, object]:
     [advisory] = report.uninstall_advisories(
-        "cursor", report.UninstallPreview((use,), unreadable)
+        "grok-build", report.UninstallPreview((use,), unreadable)
     )
     return advisory
 
 
 def test_no_preview_gives_no_advisory() -> None:
-    assert report.uninstall_advisories("cursor", None) == []
-    assert report.uninstall_advisories("cursor", report.UninstallPreview(())) == []
+    assert report.uninstall_advisories("grok-build", None) == []
+    assert report.uninstall_advisories("grok-build", report.UninstallPreview(())) == []
 
 
 def test_a_folder_nothing_else_holds_is_reported_released() -> None:
@@ -121,7 +134,7 @@ def test_a_folder_nothing_else_holds_is_reported_released() -> None:
     )
     assert advisory["operation"] == "shared_root"
     assert advisory["outcome"] == "advisory"
-    assert advisory["harness"] == "cursor"
+    assert advisory["harness"] == "grok-build"
     assert advisory["path"] == str(user_home() / ".agents" / "skills")
 
 
@@ -145,17 +158,17 @@ def test_a_partly_held_folder_says_how_much_stayed() -> None:
 
 
 def test_many_holders_are_counted_not_listed() -> None:
-    holders = tuple(f"cursor (p{n})" for n in range(5))
+    holders = tuple(f"grok-build (p{n})" for n in range(5))
     message = str(_one(_use(kept=4, holders=holders))["message"])
-    assert "cursor (p0), cursor (p1), cursor (p2) and 2 more." in message
+    assert "grok-build (p0), grok-build (p1), grok-build (p2) and 2 more." in message
 
 
 def test_an_install_in_a_deleted_project_is_named_as_ignored() -> None:
-    advisory = _one(_use(stale=("cursor (gone)",)))
+    advisory = _one(_use(stale=("grok-build (gone)",)))
     assert advisory["role"] == "released"
-    assert advisory["stale"] == ["cursor (gone)"]
+    assert advisory["stale"] == ["grok-build (gone)"]
     assert str(advisory["message"]).endswith(
-        "Ignored because its project folder no longer exists: cursor (gone)."
+        "Ignored because its project folder no longer exists: grok-build (gone)."
     )
 
 
@@ -164,6 +177,7 @@ def test_an_unreadable_ledger_never_reports_a_removal() -> None:
     assert advisory["role"] == "retained"
     assert str(advisory["message"]).startswith("~/.agents/skills/ was kept: the ")
     assert "could not be read" in str(advisory["message"])
+    assert "Run apothem doctor, then remove" in str(advisory["message"])
 
 
 def test_holders_come_back_oldest_first_one_per_harness(
@@ -191,9 +205,9 @@ def test_holders_come_back_oldest_first_one_per_harness(
 
     records = {
         "zed": [install("zed", live, "2026-10-02")],
-        "cursor": [
-            install("cursor", live, "2026-10-03"),
-            install("cursor", gone, "2026-10-01"),
+        "grok_build": [
+            install("grok_build", live, "2026-10-03"),
+            install("grok_build", gone, "2026-10-01"),
         ],
         "codex": [install("codex", live, "2026-10-04")],
     }
@@ -210,8 +224,8 @@ def test_holders_come_back_oldest_first_one_per_harness(
     holders = report.ledger_holders()
     assert holders is not None
     # A project that is gone does not count; the order is by install time.
-    assert holders(skills) == ["zed", "cursor", "codex"]
-    assert holders(skills / "alpha") == ["zed", "cursor", "codex"]
+    assert holders(skills) == ["zed", "grok-build", "codex"]
+    assert holders(skills / "alpha") == ["zed", "grok-build", "codex"]
     assert holders(user_home() / ".agents" / "other") == []
 
 
@@ -223,7 +237,7 @@ def test_an_unreadable_ledger_gives_no_holders(
 
     monkeypatch.setattr(install_ledger, "read_records", broken)
     assert report.ledger_holders() is None
-    preview = report.preview_uninstall("cursor", Path("p"))
+    preview = report.preview_uninstall("grok-build", Path("p"))
     assert preview is not None
     assert preview.unreadable is True
     assert len(preview.uses) == 3

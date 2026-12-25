@@ -1,11 +1,10 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Surface Classes
 
 Reference for the [`ui-design`](../SKILL.md) skill. Every build is classified on two axes before shaping begins. **Scope** says how much is being built: a component, a page, or an app screen. **Genre** says what register a page speaks in: editorial, product-minimal, atmospheric, or playful. Scope picks the rule set. Genre picks the defaults inside it. Every build writes both into the `scope:` and `genre:` fields of its build record (see [build-record.md](build-record.md)). When a `DESIGN.md` exists, it carries them too (see [design-md-template.md](design-md-template.md)).
 
 ## Contents
 
+- [Hand over first](#hand-over-first)
 - [Reading older DESIGN.md files](#reading-older-designmd-files)
 - [Scope detection](#scope-detection)
 - [Component scope](#component-scope)
@@ -13,6 +12,10 @@ Reference for the [`ui-design`](../SKILL.md) skill. Every build is classified on
 - [Genre routing](#genre-routing)
 - [Genre registers](#genre-registers)
 - [Dials](#dials)
+
+## Hand over first
+
+When the session has an installed skill, plugin or agent made for creating new interface designs, and the project has no `DESIGN.md`, name it and offer it the new design; the user chooses. This skill keeps what such a tool does not do: the audit against the banded floor, work that follows an existing `DESIGN.md`, the mockup comparison, and the build record. With no such tool, or when the user prefers this skill, run every step here.
 
 ## Reading older DESIGN.md files
 

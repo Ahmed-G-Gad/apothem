@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * Colour replacements for the code-block syntax themes.
  *

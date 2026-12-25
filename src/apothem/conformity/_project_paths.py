@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Look at a project's files without following a link out of it.
 
 Why this module exists. A project can arrive with its files from someone else,

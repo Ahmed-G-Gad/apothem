@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Build an MCP server for our weather API with two tools, get_forecast(city) and get_alerts(region), both returning JSON.

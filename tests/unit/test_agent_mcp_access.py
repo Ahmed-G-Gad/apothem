@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Read-only agents reach an MCP server only when the profile grants it.
 
 Claude Code admits an MCP tool to a subagent's explicit ``tools`` list only when
@@ -26,7 +24,10 @@ from jsonschema import Draft202012Validator
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses._shared import install_driver_converters as conv
 from apothem.harnesses.claude_code import install as claude_install
+from apothem.harnesses.claude_code import plugin as claude_plugin
 from apothem.lib import claude_agent_mcp as mcp
+from apothem.lib.claude_skill_frontmatter import drop_apothem_keys
+from apothem.lib.data_home import resolve_install_data_home
 from apothem.lib.frontmatter import field_value
 from apothem.lib.plugin_tree import assemble_plugin_tree
 from apothem.lib.profile import ProfileValidationError, coerce_profile, validate_profile
@@ -95,6 +96,12 @@ def _root(tmp_path: Path) -> Path:
     root = tmp_path / ".claude"
     root.mkdir()
     return root
+
+
+def _agents(root: Path) -> Path:
+    """Return the agents folder of the plugin the install writes for *root*."""
+    data_home = resolve_install_data_home(root, profile=None).root
+    return claude_plugin.plugin_root(data_home) / "agents"
 
 
 # ---- source shape --------------------------------------------------------------
@@ -251,7 +258,9 @@ def test_override_unions_with_the_shared_lists() -> None:
     )
     merged = model.for_harness("claude-code")["agent_mcp_servers"]
     assert merged == {"research-scout": ["a", "b"]}
-    assert model.for_harness("cursor")["agent_mcp_servers"] == {"research-scout": ["a"]}
+    assert model.for_harness("grok-build")["agent_mcp_servers"] == {
+        "research-scout": ["a"]
+    }
 
 
 @pytest.mark.parametrize(
@@ -379,6 +388,10 @@ def test_grant_problems_report_unknown_and_untoolled_agents(tmp_path: Path) -> N
 # ---- the Claude Code engine install ------------------------------------------------
 
 
+def _plugin_form(source: Path) -> str:
+    return drop_apothem_keys(source.read_text(encoding="utf-8"))
+
+
 def test_install_with_no_setting_copies_every_agent_as_written(
     tmp_path: Path,
 ) -> None:
@@ -387,11 +400,11 @@ def test_install_with_no_setting_copies_every_agent_as_written(
     sources = sorted(p for p in _AGENTS.glob("*.md") if p.name != "README.md")
     assert sources
     for source in sources:
-        installed = root / "agents" / source.name
-        assert installed.read_bytes() == source.read_bytes(), source.name
-    assert not (root / "agents" / "README.md").exists()
+        installed = _agents(root) / source.name
+        assert installed.read_text("utf-8") == _plugin_form(source), source.name
+    assert not (_agents(root) / "README.md").exists()
     for name in _MCP_AGENTS:
-        assert _tools(root / "agents" / f"{name}.md") == _PLAIN
+        assert _tools(_agents(root) / f"{name}.md") == _PLAIN
 
 
 def test_install_with_a_setting_adds_entries_to_the_listed_agent_only(
@@ -403,16 +416,16 @@ def test_install_with_a_setting_adds_entries_to_the_listed_agent_only(
     for source in _AGENTS.glob("*.md"):
         if source.name == "README.md":
             continue
-        installed = root / "agents" / source.name
+        installed = _agents(root) / source.name
         if source.stem == "research-scout":
             assert _tools(installed) == f"{_PLAIN}, mcp__index__*, mcp__scholar__*"
             # everything but the tools line is unchanged
             assert strip.sub("", installed.read_text("utf-8")) == strip.sub(
-                "", source.read_text("utf-8")
+                "", _plugin_form(source)
             )
         else:
-            assert installed.read_bytes() == source.read_bytes(), source.name
-    assert _csv(root / "agents" / "research-scout.md", "disallowedTools") >= _MUST_DENY
+            assert installed.read_text("utf-8") == _plugin_form(source), source.name
+    assert _csv(_agents(root) / "research-scout.md", "disallowedTools") >= _MUST_DENY
 
 
 def test_a_second_install_changes_nothing_and_removing_the_setting_reverts(
@@ -421,18 +434,20 @@ def test_a_second_install_changes_nothing_and_removing_the_setting_reverts(
     root = _root(tmp_path)
     granted = _profile(agent_mcp_servers={"citation-auditor": ["scholar"]})
     _install(root, granted)
-    first = (root / "agents" / "citation-auditor.md").read_bytes()
+    first = (_agents(root) / "citation-auditor.md").read_bytes()
     assert b"mcp__scholar__*" in first
     run = claude_install.install(root / "settings.json", granted)
-    assert (root / "agents" / "citation-auditor.md").read_bytes() == first
-    assert {
+    assert (_agents(root) / "citation-auditor.md").read_bytes() == first
+    staged = [
         r.outcome
         for r in run.results
-        if r.operation == "claude_agents" and r.path.endswith(".md")
-    } == {"unchanged"}
+        if r.operation == "claude_plugin"
+        and r.message.startswith("Apothem plugin for Claude Code")
+    ]
+    assert staged == ["unchanged"]
     _install(root, _profile())
-    source = (_AGENTS / "citation-auditor.md").read_bytes()
-    assert (root / "agents" / "citation-auditor.md").read_bytes() == source
+    source = _plugin_form(_AGENTS / "citation-auditor.md")
+    assert (_agents(root) / "citation-auditor.md").read_text("utf-8") == source
 
 
 def test_the_harness_override_reaches_the_install(tmp_path: Path) -> None:
@@ -443,7 +458,7 @@ def test_the_harness_override_reaches_the_install(tmp_path: Path) -> None:
             harnesses={"claude-code": {"agent_mcp_servers": {"research-scout": ["s"]}}}
         ),
     )
-    assert "mcp__s__*" in _tools(root / "agents" / "research-scout.md")
+    assert "mcp__s__*" in _tools(_agents(root) / "research-scout.md")
 
 
 def test_install_reports_a_grant_it_cannot_apply(tmp_path: Path) -> None:
@@ -468,9 +483,10 @@ def test_dry_run_writes_nothing_and_reports_the_agents_entry(tmp_path: Path) -> 
         _profile(agent_mcp_servers={"research-scout": ["s"]}),
         dry_run=True,
     )
-    assert not (root / "agents").exists()
-    rows = [r for r in run.results if r.operation == "claude_agents"]
-    assert [r.outcome for r in rows] == ["created"]
+    assert not _agents(root).exists()
+    rows = [r for r in run.results if r.operation == "claude_plugin"]
+    assert [r.outcome for r in rows] == ["created", "created"]
+    assert rows[1].message.startswith("would turn on")
 
 
 def test_manifest_uses_the_rendering_mode_for_claude_code_agents_only() -> None:

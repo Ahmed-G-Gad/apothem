@@ -1,83 +1,41 @@
 ---
 title: "Documentação do Apothem"
-description: "Um único perfil compartilhado, materializado em dezessete harnesses. Comece por aqui: instalação, uso, cobertura de harnesses, o fluxo de comandos e a referência completa."
+description: "Um perfil compartilhado, materializado em vinte harnesses. Comece aqui: instalação, uso, cobertura de harnesses, o fluxo de comandos e a referência completa."
 machineTranslated: true
-sourceHash: "0441a6b1ecc8cd6c"
+sourceHash: "364862299876560b"
 ---
 
-{/* SPDX-License-Identifier: MIT */}
+Escreva um perfil, `~/.config/apothem/profile.yaml`, e o Apothem configura a partir dele os
+seus assistentes de programação: Claude Code, Grok Build, Gemini CLI, GitHub Copilot,
+Codex, Windsurf, Zed e treze [outros](/docs/harnesses).
 
-O Apothem é um gerenciador de configuração de harness agnóstico ao host.
-Você escreve um único perfil compartilhado em `~/.config/apothem/profile.yaml` e
-o Apothem o materializa na superfície de configuração nativa de dezessete
-harnesses: Claude Code, Cursor, Gemini CLI, GitHub Copilot,
-Codex, Windsurf, Zed e o restante do catálogo registrado.
+Cada ferramenta recebe sua identidade, suas preferências e suas regras, além do que o
+Apothem traz: regras, skills, subagentes, comandos de barra, hooks e estilos de saída. Tudo
+é gravado no formato da própria ferramenta. Aquilo para que uma ferramenta não tem
+formato vai para uma pasta do Apothem, indicada no arquivo de instruções dela. O
+perfil também pode conter seus servidores MCP.
 
-A unidade que o Apothem sincroniza é mais ampla do que apenas regras: regras, skills,
-subagentes, comandos de barra, hooks, output-styles, statuslines, templates, validadores
-de conformidade, schemas, templates de instrução por harness e o template de settings do
-Claude Code viajam juntos como um único corpus governado, materializado no formato nativo
-de cada harness ou em uma subárvore de suporte de propriedade do Apothem quando a
-ferramenta não tem uma primitiva equivalente. O perfil compartilhado também carrega as
-definições de servidores MCP.
+## Começando agora
 
-## Novo por aqui? Comece em dois passos
+1. [Escolha como instalar](/docs/install#choose-a-channel). Todas as formas exigem Python
+   3.10 ou mais novo; essa página lista o que mais cada uma exige.
+2. Siga o [início rápido](/docs/install/quickstart), ou o
+   [tutorial](/docs/tutorials/getting-started), que faz os mesmos passos com mais
+   explicação.
 
-1. **[Instalação](/docs/install/quickstart)** — escolha uma via de instalação
-   (plugins e extensões nativos das ferramentas, `npx` ou scripts de uma única
-   etapa) e execute o primeiro passo guiado. Cada via precisa do Python 3.10 ou
-   mais recente do sistema (com `click` e `rich`); os canais `npx` e de extensão
-   precisam adicionalmente do [Node.js](https://nodejs.org/) 18 ou mais recente.
-2. **[Chegue à sua primeira execução funcional](/docs/tutorials/getting-started)** —
-   escreva um perfil compartilhado, materialize a partir dele a configuração nativa
-   de um harness e verifique o resultado. Cerca de quinze minutos, de ponta a
-   ponta.
+## Encontre o que você precisa
 
-## Como o Apothem funciona
-
-- **Um perfil, muitas configurações nativas.** Você escreve a intenção uma vez; o
-  Apothem a traduz para a superfície de configuração nativa de cada ferramenta —
-  sem nivelar ao menor denominador comum. Veja
-  [a postura agnóstica ao host](/docs/concepts/ai-platform-agnosticism).
-- **O laço operacional: planejar → endurecer → entregar.** Um fluxo de
-  planejamento (`/plan`) leva uma mudança por especificação, geração, revisão e
-  execução; um fluxo de endurecimento (`/fortress`) conduz esse trabalho a um
-  estado pronto para entrega; o portão de entrega fecha o laço. Veja
-  [o fluxo de comandos](/docs/pipeline).
-- **Trabalho que sobrevive a fronteiras.** O trabalho de longa duração externaliza
-  todo o seu estado para uma suíte `.apothem/plans/` local do projeto, de modo que uma
-  nova sessão em qualquer conta ou máquina o retoma no lugar. Veja
-  [o planejamento retomável](/docs/concepts/resumable-planning).
-
-## Comece por aqui
-
-- **[Instalação](/docs/install/quickstart)** — as vias de instalação (plugins e
-  extensões nativos das ferramentas, `npx`, scripts de uma única etapa) e uma
-  primeira execução guiada.
-- **[Uso](/docs/usage/getting-started)** — escreva seu perfil, instale-o em
-  todos os harnesses, verifique-o e atualize-o.
-- **[Harnesses](/docs/harnesses)** — o catálogo de dezessete harnesses com a
-  superfície nativa de cada ferramenta e seu comportamento de conversão.
-- **[O fluxo de comandos](/docs/pipeline)** — as etapas dos fluxos `/plan` e
-  `/research` e a sequência de revisão de auditoria, com os orquestradores
-  `/audit` e `/fortress` que as envolvem.
-
-## Aprofunde-se
-
-- **[Conceitos](/docs/concepts/ai-platform-agnosticism)** — o perfil
-  compartilhado, os adaptadores de harness e o modelo de materialização.
-- **[Arquitetura](/docs/architecture)** — a estrutura do código-fonte, a
-  abstração do adaptador, o runtime autocontido e o fluxo CI/CD.
-- **[Referência](/docs/reference)** — a CLI, o esquema do perfil, as regras, as
-  habilidades, os comandos, os hooks e os catálogos de output-styles.
-- **[Como o Apothem se compara](/docs/comparison)** — uma matriz de
-  diferenciação honesta e com concorrentes nomeados.
-
-## Governança e segurança
-
-- **[Governança](/docs/governance)** — o registro de disciplinas, o conformity
-  gate e a fachada de versões.
-- **[Segurança](/docs/security)** — a postura de cadeia de suprimentos e a
-  política de segurança.
-- **[Registro de alterações](/docs/changelog)** — as notas de versão, com a
-  versão atual primeiro.
+| Você quer | Vá para |
+| --- | --- |
+| Fazer uma tarefa: adicionar uma ferramenta, mudar o perfil, atualizar, desinstalar | [Receitas práticas](/docs/how-to) |
+| Escrever regras, planos ou hooks | [Uso](/docs/usage) |
+| Ver o que o Apothem grava para a sua ferramenta | [Harnesses](/docs/harnesses) |
+| Planejar, construir e revisar trabalho com `/plan`, `/research` e `/audit` | [Fluxo de comandos](/docs/pipeline) |
+| Manter trabalhos longos entre sessões e máquinas | [Planejamento retomável](/docs/concepts/resumable-planning) |
+| Consultar um comando, uma opção ou um campo do perfil | [Referência da CLI](/docs/cli-reference), [Referência](/docs/reference) |
+| Resolver um problema | [Solução de problemas](/docs/install/troubleshooting) |
+| Entender como ele é construído | [Arquitetura](/docs/architecture) |
+| Compará-lo com outras ferramentas | [Comparação](/docs/comparison) |
+| Verificar uma versão ou relatar um problema de segurança | [Segurança](/docs/security) |
+| Ver como o projeto é conduzido | [Governança](/docs/governance) |
+| Ver o que mudou | [Registro de alterações](/docs/changelog) |

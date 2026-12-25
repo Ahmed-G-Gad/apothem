@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 """Require the five-direction Bindings section on every rule, command, agent, and skill.
 
 Why this enforcement exists. The bidirectional-binding rule (M10) closes every
-structural artifact with a ``## Bindings (§0.j five-direction)`` section that
+structural artifact with a ``## Bindings`` section that
 places it in the reference graph. The rules, commands, agents, and skills carry
 the full set — **Drives →**, **Satisfies →**, **Established by ↑**, **Gated by
 ←**, **Cross-bound with ↔** — and each hook-message context carries the subset
@@ -209,6 +207,9 @@ def check(root: Path) -> RootGrepResult:
     examined artifact carries its stratum's required directions inside a
     ``## Bindings`` section. In an installed tree a rule or skill copy with no
     section at all is the shipped form and passes (see the module docstring).
+
+    Returns:
+        The report, with one finding per file that is unreadable or lacks a direction.
     """
     content = _content_root(root)
     if content is None:
@@ -233,8 +234,7 @@ def check(root: Path) -> RootGrepResult:
                 Finding(
                     path=rel,
                     detail=(
-                        "no ## Bindings section; close the file with a "
-                        "'## Bindings (§0.j five-direction)' section carrying "
+                        "no ## Bindings section; close the file with one carrying "
                         + ", ".join(required)
                     ),
                     missing=list(required),

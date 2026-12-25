@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Registry of the agent-definition emissions the install driver makes.
 
 Each agent install mode renders the source ``agents/*.md`` cohort into one
@@ -21,9 +19,9 @@ A new agent emission is therefore one row here plus its renderer, with no edit
 to the appliers or the enumeration. The renderers for the first six modes stay in
 :mod:`install_driver_converters`; the CodeBuddy and Trae renderers, which share
 a comma-string tool shape, are in :mod:`install_driver_agent_comma_tools`, and
-the GitHub Copilot and Cursor renderers, whose tool restriction is an alias
+the GitHub Copilot and Grok Build renderers, whose tool restriction is an alias
 allowlist and a single ``readonly`` flag, are in
-:mod:`install_driver_agent_copilot_cursor`, and the Kimi Code and Devin Local
+:mod:`install_driver_agent_copilot_grok_build`, and the Kimi Code and Devin Local
 renderers, which translate the tool names into each vendor's own list, are in
 :mod:`install_driver_agent_kimi_devin`, and the Kiro renderer, which folds the
 tool grant and denials into a list of category tags, is in
@@ -46,7 +44,10 @@ from typing import Final
 from apothem.lib.claude_agent_mcp import claude_agent_text
 
 from .install_driver_agent_comma_tools import codebuddy_agent_text, trae_agent_text
-from .install_driver_agent_copilot_cursor import copilot_agent_text, cursor_agent_text
+from .install_driver_agent_copilot_grok_build import (
+    copilot_agent_text,
+    grok_build_agent_text,
+)
 from .install_driver_agent_kimi_devin import devin_agent_text, kimi_agent_text
 from .install_driver_agent_kiro import kiro_agent_text
 from .install_driver_converters import (
@@ -61,8 +62,9 @@ from .install_driver_converters import (
 #: Devin accepts in ``allowed-tools`` for them are undocumented
 #: (https://docs.devin.ai/cli/subagents.md, retrieved 2026-10-27). Installing them
 #: with the web grant dropped would hand a research agent no way to research, and
-#: with no ``allowed-tools`` it would hand it every tool. No release shipped a
-#: Windsurf agents entry (v1.0.1 to v1.4.0), so there is nothing to retire.
+#: with no ``allowed-tools`` it would hand it every tool. Releases
+#: v1.0.1 to v1.4.0 had no Windsurf agents entry and later ones held these back
+#: too, so there is nothing to retire.
 _DEVIN_HELD_BACK: Final[frozenset[str]] = frozenset(
     {"citation-auditor", "fact-checker", "research-scout"}
 )
@@ -98,7 +100,12 @@ class AgentEmitter:
     exclude: frozenset[str] = frozenset()
 
     def target_name(self, source_path: Path) -> str:
-        """Return the file name the emission writes for *source_path*."""
+        """Return the file name the emission writes for *source_path*.
+
+        Returns:
+            The source's own name, or its stem with the emitter's extension when it sets
+            one.
+        """
         if self.target_extension is None:
             return source_path.name
         return f"{source_path.stem}.{self.target_extension}"
@@ -119,7 +126,7 @@ _EMITTERS: Final[tuple[AgentEmitter, ...]] = (
     AgentEmitter("codebuddy_agents", codebuddy_agent_text),
     AgentEmitter("trae_agents", trae_agent_text),
     AgentEmitter("copilot_agents", copilot_agent_text, target_extension="agent.md"),
-    AgentEmitter("cursor_agents", cursor_agent_text),
+    AgentEmitter("grok_build_agents", grok_build_agent_text),
     AgentEmitter("kimi_agents", kimi_agent_text),
     AgentEmitter("devin_agents", devin_agent_text, exclude=_DEVIN_HELD_BACK),
     AgentEmitter("kiro_agents", kiro_agent_text),

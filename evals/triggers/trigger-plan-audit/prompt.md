@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Audit the plan suite in .apothem/plans/search-revamp end to end and fix whatever findings come up until it is clean.

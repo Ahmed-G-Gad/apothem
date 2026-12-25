@@ -1,0 +1,52 @@
+---
+title: "Cline"
+description: "Apothem が Cline 向けに設定するもの: CLI、IDE 拡張機能、SDK 向けのグローバルルールファイル 1 つと共有スキル、それぞれの置き場所、そのまま残るもの。"
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+Cline Bot のオープンソースのアシスタント Cline には、すべてのワークスペースに適用されるルールファイル 1 つと、Apothem のスキルが入ります。CLI、IDE 拡張機能、SDK はこれらを共有します。このアダプターは一般提供（GA）です。
+
+## インストール
+
+先に Cline CLI をインストールしてください。Node.js 20 以降で `npm install -g cline` を実行します（[installing Cline](https://docs.cline.bot/getting-started/installing-cline.md)）。その後、次を実行します。
+
+```bash
+apothem install --harness cline
+```
+
+## 書き込まれるもの
+
+| パス | 内容 |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | あなたのプロファイルとルールの要約を含む Apothem ブロック 1 つ。ブロックの周りのあなたの文章は残ります |
+| `~/.cline/.apothem/` | あなたのデータ: `contexts/`、`learning/`、`memory/` |
+| `~/.agents/skills/` | [スキルと、スキルとしてのコマンド](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`、`templates/` | スキルが引用するルールとテンプレートの全文 |
+| `~/.config/apothem/agents/` | Apothem のサブエージェント（参照用） |
+
+- **ルール。** このファイルにはヘッダーがないため、Cline はどこでも適用します（[rules](https://docs.cline.bot/customization/cline-rules.md)）。そのフォルダーのほかのファイルは変更せずに残します。Cline はワークスペースの `.clinerules/`、`.cline/rules/`、`AGENTS.md` も読み、ワークスペースのルールはグローバルルールより優先されます。
+- **そこで Cline が読むファイル。** ドキュメントには書かれていません。2026-12-21 に読んだ CLI のソースは、フォルダー直下の `.md`、`.markdown`、`.txt` ファイルを読みます。
+- **スキル。** Cline は、リクエストがスキルの説明に一致するとき、または `/` を入力して選んだときにスキルを開始します（[skills](https://docs.cline.bot/customization/skills.md)）。Cline が一覧に載せていない `SKILL.md` のヘッダーキーをどう扱うかを、Apothem は確認していません。
+- **サブエージェント。** Cline は `agents/` フォルダーのファイル形式を文書化していません。ルールファイルは、サブエージェントのファイルを読み、その本文をサブエージェントに渡すよう Cline に指示します。
+- **フックはインストールされません。** Cline はフックを JavaScript または TypeScript のプラグイン内のコードとして実行します。
+- **MCP と設定は変更されません。** Apothem は `~/.cline/data/settings/` の `cline_mcp_settings.json` と `global-settings.json` を書き込みません。
+- **含めない名前:** `goal`、`plan`、`research`。Cline はどれも使いませんが、`~/.agents/skills/` を読むほかのツールが使います。
+
+**ブラウザーとデスクトップ:** Cline には独自のブラウザーツールもデスクトップツールもありません。どちらも、あなたが追加する MCP サーバーで使います。
+
+## 別の Cline フォルダー
+
+`CLINE_DIR` を設定すると、Cline とインストールの両方が `~/.cline/` の代わりにそのフォルダーを使います（[configuration](https://docs.cline.bot/getting-started/config.md)）。スキルと `~/.config/apothem/` のファイルは移動しません。
+
+- Cline を実行する場所と Apothem を実行する場所で、同じように設定してください。
+- 完全なパスを使ってください。Apothem は先頭の `~` を展開せず、相対パスは現在いるフォルダーによって変わります。
+- ホームフォルダー内のパスでも、リンクによってホームフォルダーの外に出る場合、インストールとアンインストールは何も変更せずに停止します。
+
+## 問題と対処法
+
+| 症状 | 対処 |
+| --- | --- |
+| ルールファイルが違うフォルダーにある | `CLINE_DIR` を確認してください。Cline から見える値と同じに設定して、もう一度インストールします |
+
+どのツールでも共通の内容: [確認・更新・アンインストール](/docs/harnesses#check-update-and-uninstall)、[コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

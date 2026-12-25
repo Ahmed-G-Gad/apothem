@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Shared Click options + console factory for the apothem CLI.
+"""Shared Click options + console factory for the Apothem CLI.
 
 Every subcommand in :mod:`apothem.cli` decorates itself with
 :func:`common_options` to receive the standard cross-subcommand flag set:
@@ -37,7 +35,7 @@ def common_options(f: Callable[..., Any]) -> Callable[..., Any]:
         "--no-color",
         is_flag=True,
         default=False,
-        help="Disable ANSI color codes in output.",
+        help="Print without color.",
     )(f)
     f = click.option(
         "--format",
@@ -45,21 +43,21 @@ def common_options(f: Callable[..., Any]) -> Callable[..., Any]:
         type=click.Choice(["plain", "json"], case_sensitive=False),
         default="plain",
         show_default=True,
-        help="Output format.",
+        help="Output format: plain text to read, or json for scripts.",
     )(f)
     f = click.option(
         "--verbose",
         "-v",
         is_flag=True,
         default=False,
-        help="Emit additional diagnostic output.",
+        help="Show more detail.",
     )(f)
     return click.option(
         "--quiet",
         "-q",
         is_flag=True,
         default=False,
-        help="Suppress informational output; only errors are emitted.",
+        help="Print errors only.",
     )(f)
 
 

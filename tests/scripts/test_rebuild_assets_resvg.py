@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the raster-asset rebuild tool's resolution and mirror logic.
 
 ``scripts/dev/rebuild-assets-resvg.py`` regenerates the PNG/ICO asset set from

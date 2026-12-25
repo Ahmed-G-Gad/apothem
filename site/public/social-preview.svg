@@ -34,10 +34,10 @@
     <text x="498" y="214" font-size="84" font-weight="780" letter-spacing="-1.5" fill="#0f172a">Apothem</text>
     <text x="498" y="276" font-size="33" font-weight="650" fill="#333c50">one profile, every harness</text>
     <text x="498" y="336" font-size="28" font-weight="450" fill="#475066">Materialize rules, skills, commands, hooks,</text>
-    <text x="498" y="374" font-size="28" font-weight="450" fill="#475066">and agents into seventeen native tool configs.</text>
+    <text x="498" y="374" font-size="28" font-weight="450" fill="#475066">and agents into twenty native tool configs.</text>
   </g>
   <g text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="650">
-    <rect x="498" y="446" width="152" height="42" rx="8" fill="#f8fafc" stroke="#c2ccda"/><text x="574" y="474" fill="#333c50">17 harnesses</text>
+    <rect x="498" y="446" width="152" height="42" rx="8" fill="#f8fafc" stroke="#c2ccda"/><text x="574" y="474" fill="#333c50">20 harnesses</text>
     <rect x="674" y="446" width="192" height="42" rx="8" fill="#f8fafc" stroke="#c2ccda"/><text x="770" y="474" fill="#333c50">conformity gate</text>
     <rect x="890" y="446" width="188" height="42" rx="8" fill="#f8fafc" stroke="#c2ccda"/><text x="984" y="474" fill="#333c50">signed releases</text>
   </g>

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the opt-in continuous-learning loop."""
 
 from __future__ import annotations

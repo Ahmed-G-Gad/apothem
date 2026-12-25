@@ -1,40 +1,25 @@
 ---
 title: "CLAUDE.md"
-description: "La configuración de proyecto siempre cargada que da a cada interacción su contexto base: secciones en prosa sobre el canon de la superficie de IA, el bucle operativo, el propósito y las disciplinas, con los mandatos transversales operacionalizados en la cohorte de reglas."
+description: "Qué contiene el CLAUDE.md del repositorio, dónde se define cada norma obligatoria numerada y qué significan los prefijos CM, TM, CP y M."
 machineTranslated: true
-sourceHash: "46b0a717cf6b3ba5"
+sourceHash: "c83e3a170ff6f247"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`CLAUDE.md` es la configuración de proyecto que siempre está cargada. El entorno anfitrión la carga en cada interacción, por lo que su contenido es el *contexto base* que extiende todo otro artefacto. Se mantiene coherente con `AGENTS.md` (la superficie canónica de instrucciones para agentes) y con `.github/copilot-instructions.md`, que reflejan las mismas disciplinas.
+Claude Code carga el `CLAUDE.md` de la raíz en cada sesión en este repositorio. Dice
+qué es el proyecto y cómo trabajar en él. Refleja `AGENTS.md`, que
+prevalece en cualquier conflicto (consulta [Archivos de instrucciones](/docs/reference/ai-conventions)).
+No repite las normas obligatorias numeradas; las reglas y comandos de abajo las
+definen.
 
-## Qué contiene
+| Identificador | Significa | Definido en |
+|---|---|---|
+| `CM-1` a `CM-10` | Norma obligatoria de configuración | `src/apothem/rules/operational-mandates.md` |
+| `CM-11` en adelante | Norma obligatoria de configuración | La regla o el comando que la nombra, como `rules/context-management.md` para `CM-24` |
+| `M1` a `M15` | Los criterios del control previo a la entrega | `src/apothem/rules/pre-emission-gate.md` y `pre-emission-gate-bars.md` |
+| `TM-N` | Norma obligatoria de plantilla de una suite de planificación | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` | Principio central de una suite de planificación | La misma plantilla, §6 |
 
-El `CLAUDE.md` del proyecto está redactado en secciones de prosa: el canon de superficies de IA, el bucle operativo plan → endurecer → lanzar, el propósito del proyecto y su diseño de fuentes, las disciplinas de planes, de publicación y de cabeceras de archivo, el manejo de la ambigüedad, y las convenciones de código y de adaptadores de entorno. Declara *qué es el proyecto* y *cómo trabajar en él*; no repite los mandatos de gobernanza, que viven en la cohorte de reglas y llegan al tiempo de ejecución como archivos de regla.
-
-| Superficie de gobernanza | Dónde vive |
-|---|---|
-| Mandatos transversales (CM-N) | `src/apothem/rules/operational-mandates.md` y los archivos de regla por mandato |
-| Los quince mandatos de producción (M-N) | los archivos de regla por mandato (`definitiveness.md`, `pre-emission-gate.md`, `production-ready-prs.md`, …) |
-| Identidad cognitiva y postura de arquitectura | `src/apothem/rules/cognitive-identity.md` |
-| Gobernanza escalada por seriedad | la sección *Escalado por seriedad* de cada regla |
-| La canalización `/plan` | los comandos `/plan-*` y `src/apothem/skills/plan-suite/` |
-| Directorios de artefactos | el diseño de fuentes: `rules/`, `commands/`, `skills/`, `agents/`, `hooks/` |
-
-## Convenciones de identificadores de mandato
-
-Tres prefijos tienen significados distintos:
-
-- **CM-N** — mandato de configuración, definido en la cohorte de reglas
-  (`src/apothem/rules/operational-mandates.md` y los archivos de regla por mandato).
-- **TM-N** — mandato de plantilla, definido en
-  `src/apothem/skills/plan-suite/master-template.md` §4.
-- **CP-N** — principio central, definido en la misma plantilla §6.
-
-La plantilla de la suite de plan es el registro canónico de TM/CP; las etapas de la canalización `/plan` resuelven las referencias cruzadas a través de ese archivo.
-
-## Véase también
-
-- [Reglas](/docs/reference/rules) — los archivos de regla que operacionalizan los mandatos transversales.
-- [Comandos](/docs/reference/commands) — las etapas de la canalización `/plan`.
-- [Hooks](/docs/reference/hooks) — la capa de hooks que aplica los mandatos de producto coherente, de convenciones y de gestión del contexto.
+Cómo cambia una norma obligatoria con el [nivel de rigor](/docs/concepts/seriousness-tiers)
+está en la sección *Seriousness Scaling* de las reglas que la tienen. Para el
+frontmatter obligatorio del archivo, consulta
+[Esquema de artefactos](/docs/reference/artifact-schema#claudemd).

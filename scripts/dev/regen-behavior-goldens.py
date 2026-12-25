@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# SPDX-License-Identifier: MIT
 
 """Regenerate the behavior-diff golden corpus from the deterministic oracles.
 
@@ -9,7 +8,9 @@ committed golden corpus under ``tests/fixtures/behavior-diff/``. The corpus is
 produced by two deterministic, HOME-isolated oracles:
 
 - ``_install_driver_oracle.capture_full`` — plan + dry-run + real-install across
-  every adapter (self-clears + rewrites ``install_driver/``).
+  every adapter (self-clears + rewrites ``install_driver/``). The files each
+  install writes go in one text bundle per adapter,
+  ``install_driver/rendered/<adapter>.txt``, with a heading line per path.
 - ``_cli_oracle.capture`` — every CLI matrix invocation (self-clears + rewrites
   ``cli/``).
 
@@ -92,8 +93,12 @@ def _load_oracle(module_name: str) -> ModuleType:
     file-path load leaves ``__package__`` empty and the relative import raises
     ``ImportError``. Registering a synthetic package rooted at that directory and
     importing each oracle as a submodule of it reproduces the package context,
-    so ``._oracle_norm`` resolves the same way it does under pytest.
+    so ``._oracle_norm`` resolves the same way it does under pytest. The
+    repository root goes on ``sys.path`` for ``tests._shared``, as pytest's root
+    folder does.
     """
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
     package = "_behavior_diff_oracles"
     if package not in sys.modules:
         parent = ModuleType(package)
@@ -116,6 +121,13 @@ def interpreter_problems(*, optimize: int, verbose: int) -> list[str]:
     ``-OO`` (``PYTHONOPTIMIZE=2``) strips the docstrings Click builds every
     ``--help`` text from. ``-v`` (``PYTHONVERBOSE``) writes import traces, with
     memory addresses, into the captured CLI output. ``-O`` changes nothing.
+
+    Args:
+        optimize: The interpreter's optimization level.
+        verbose: Its verbosity level.
+
+    Returns:
+        The messages; empty when neither setting matters.
     """
     problems: list[str] = []
     if optimize >= 2:
@@ -146,6 +158,13 @@ def library_problems(
     ``PYTHONPATH=src`` run uses whatever the host interpreter has installed.
     The requirement is read from the ``dependencies`` strings; ``==`` must match
     exactly and ``>=`` is compared on the numeric release parts.
+
+    Args:
+        pyproject_text: The text of ``pyproject.toml``.
+        version_of: Returns the installed version of a package.
+
+    Returns:
+        The messages; empty when every version fits.
     """
     problems: list[str] = []
     for name in _RENDERING_LIBRARIES:
@@ -189,6 +208,12 @@ def installed_source_roots(repo_root: Path) -> list[PurePosixPath]:
     ``src/apothem``; the directory sources (agents, commands, hooks, rules,
     skills, templates and the like) are the trees an install walks, so an
     entry outside them cannot reach a capture.
+
+    Args:
+        repo_root: The repository root.
+
+    Returns:
+        The folders, sorted; a source that is not a folder on disk is left out.
     """
     from apothem.lib.propagation import load_manifest
 
@@ -214,6 +239,9 @@ def stray_source_paths(repo_root: Path, roots: list[PurePosixPath]) -> list[str]
     with a trailing ``/``, sorted. Returns ``None`` when git is not on PATH or
     *repo_root* has no ``.git``; raises :class:`SourceCheckError` with git's
     message when git fails on the work tree.
+
+    Returns:
+        The paths, or None when git cannot be asked.
     """
     git = shutil.which("git")
     if git is None or not (repo_root / ".git").exists():
@@ -277,6 +305,13 @@ def capture_staged(
     directory is removed afterwards, unless that rollback itself failed, in
     which case it is kept and named so nothing is lost. Returns the number of
     CLI captures.
+
+    Returns:
+        The number of CLI captures.
+
+    Raises:
+        BaseException: Whatever stopped the capture or the swap, after the old files
+            were put back.
     """
     dest.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".r", dir=dest.resolve()))
@@ -316,20 +351,23 @@ def capture_staged(
 
 
 def main() -> int:
-    """Recapture both golden corpora from the oracles; return the exit code.
+    """Recapture both golden corpora from the oracles.
 
     Pre-conditions: the ``apothem`` package must be importable — either the
     dedicated virtualenv install or a ``PYTHONPATH=src`` invocation satisfies
     this; the function inserts the checkout's ``src`` onto ``sys.path`` when it
     is absent. The interpreter, library, and source-tree checks above must
-    pass; otherwise the function names each problem and returns ``1`` without
+    pass; otherwise the function names each problem and stops without
     touching the destination.
 
     Post-conditions: both subtrees are rewritten from the current source, so
     the corpus reflects it exactly rather than accumulating stale entries; a
     failed capture or swap leaves the destination unchanged. ``--dest`` redirects the
     write to an alternate root, leaving the committed corpus untouched for a
-    diff-only comparison. Returns ``0``.
+    diff-only comparison.
+
+    Returns:
+        0 after both corpora are captured, 1 when a check failed.
     """
     parser = argparse.ArgumentParser(
         description="Regenerate the behavior-diff golden corpus (Windows-capable)."

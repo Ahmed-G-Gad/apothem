@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when the built docs site sends a reader to the wrong language or to a dead fragment.
 
 Why this check exists. ``check_site_anchor_links.py`` reads page sources, but
@@ -74,6 +72,12 @@ class Body(HTMLParser):
         self.ids: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Track the depth of ``div.prose``, and inside it record ids and link targets.
+
+        Args:
+            tag: The element's name.
+            attrs: The element's attributes.
+        """
         attributes = {name: value or "" for name, value in attrs}
         if tag == "div":
             if self.depth:
@@ -95,6 +99,11 @@ class Body(HTMLParser):
                 self.links.append(attributes["href"])
 
     def handle_endtag(self, tag: str) -> None:
+        """Leave a heading, or one level of ``div`` nesting.
+
+        Args:
+            tag: The element's name.
+        """
         if tag in _HEADINGS:
             self.in_heading = False
         if tag == "div" and self.depth:
@@ -102,7 +111,14 @@ class Body(HTMLParser):
 
 
 def read_body(path: Path) -> Body | None:
-    """Parse the body of a built page, reading no further than ``</main>``."""
+    """Parse the body of a built page, reading no further than ``</main>``.
+
+    Args:
+        path: The built HTML file.
+
+    Returns:
+        The parsed body, or None when the file or its ``<main>`` is missing.
+    """
     if not path.is_file():
         return None
     chunks: list[bytes] = []
@@ -122,7 +138,19 @@ def read_body(path: Path) -> Body | None:
 
 
 def built_path(dist: Path, key: PageKey) -> Path:
-    """Where the static export writes the page at ``(locale, slug)``."""
+    """Where the static export writes the page at ``(locale, slug)``.
+
+    Args:
+        dist: The folder the site was exported to.
+        key: The page's locale and slug.
+
+    Returns:
+        The file's path, whether or not it exists.
+
+    Example:
+        >>> built_path(Path("dist"), ("fr", ("guide",))).as_posix()
+        'dist/fr/docs/guide.html'
+    """
     locale, slug = key
     base = dist if locale == DEFAULT_LOCALE else dist / locale
     return base / ("docs.html" if not slug else "/".join(("docs", *slug)) + ".html")
@@ -243,14 +271,26 @@ class _Checker:
 def check_dist(
     dist: Path, pages: dict[PageKey, Page], locales: Sequence[str]
 ) -> tuple[list[Finding], Counter[str]]:
-    """Check the built site under *dist* against the pages it was built from."""
+    """Check the built site under *dist* against the pages it was built from.
+
+    Returns:
+        The findings, and how many pages and links of each kind were looked at.
+    """
     checker = _Checker(pages, locales, dist)
     checker.run()
     return checker.findings, checker.counts
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when every link resolves, 1 when one does not, 2 when there is no built site
+        to check.
+    """
     # A heading id can be in any script; a console that cannot print it must not crash.
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)

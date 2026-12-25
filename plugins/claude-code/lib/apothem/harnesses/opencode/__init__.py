@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for opencode.
 
 Materializes ``~/.config/opencode/opencode.json`` per the opencode vendor

@@ -1,47 +1,40 @@
 ---
-title: "\u200FApothem مقابل تهيئة Kiro اليدوية"
-description: "صيانة ملفّات توجيه Kiro ضمن \u2066.kiro/steering/\u2069 يدويًّا، مقابل تصييرها من الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Kiro الخام"
+description: "ما تكتبه يدويًا لملفات التوجيه والوكلاء والخطّافات في Kiro، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "5db0b15000bb5f73"
+sourceHash: "d7f81286a41685cb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقرأ <bdi>Kiro</bdi> التوجيه من دليل <bdi>`.kiro/steering/`</bdi> مكوَّن من ملفّات
-<bdi>Markdown</bdi>. ويصيّر محوِّل <bdi>kiro</bdi> في <bdi>Apothem</bdi> ملفّ توجيه
-<bdi>`apothem-rules.md`</bdi> مخصّصًا من الملف التعريفي المشترك. وتقابل هذه الصفحة بين صيانة
-تلك التهيئة يدويًّا وإدارتها بـ <bdi>Apothem</bdi>.
+يقرأ <bdi>Kiro</bdi> ملفات التوجيه من `.kiro/steering/`
+([التوجيه](https://kiro.dev/docs/steering/)).
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | ملفات في `.kiro/steering/` | ملف واحد، `.kiro/steering/apothem-rules.md`، مع `inclusion: always` |
+| المهارات والأوامر | مجلدات في `~/.kiro/skills/` | تُكتَب في ذلك المجلد، نسخة واحدة لكل المشاريع |
+| المساعِدون المفوَّضون | ملفات في `.kiro/agents/`، بفئات أدوات <bdi>Kiro</bdi> | اثنا عشر ملفًا في ذلك المجلد، محوَّلة، لأجل <bdi>Kiro IDE 1.0</bdi> و<bdi>Kiro CLI V3</bdi> |
+| الخطّافات | ملفات JSON في `.kiro/hooks/` | اثنان في `.kiro/hooks/apothem.json`: `SessionStart` و`PostCompact`. ولا حارس قبل استدعاء الأداة |
 
-| المهمة | تهيئة يدوية | يديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة قواعد التوجيه | كتابة كلّ ملفّ ضمن <bdi>`.kiro/steering/`</bdi> يدويًّا | مُصيَّرة من المتن المشترك |
-| إبقاء ملفّات الأساس دون مساس | تذكُّر عدم استبدال <bdi>`product.md`</bdi> / <bdi>`tech.md`</bdi> / <bdi>`structure.md`</bdi> | يكتب المحوِّل ملفّ <bdi>`apothem-rules.md`</bdi> فقط |
-| إبقاء القواعد متوائمة مع أُطُر العمل الأخرى | يدويًّا، لكل أداة | تلقائيًّا عند <bdi>`apothem update`</bdi> |
-| مشاركة المهارات والأوامر القابلة لإعادة الاستخدام | نسخ كل مجلد مهارة يدويًّا إلى <bdi>`~/.kiro/skills/`</bdi> وإبقاء النسخ محدَّثة | يكتبها المحوِّل في <bdi>`~/.kiro/skills/`</bdi>، نسخة واحدة لكل المشاريع، ويُحدِّثها عند <bdi>`apothem update`</bdi> |
-| إبقاء المساعِدات القابلة لإعادة الاستخدام متزامنة | كتابة كل ملف وكيل مخصّص يدويًّا ضمن <bdi>`.kiro/agents/`</bdi> وتتبّع فئات أدوات <bdi>Kiro</bdi> | أربعة عشر مساعِدًا تُكتب في <bdi>`.kiro/agents/`</bdi> مع ترجمة أدواتها، وتُحدَّث عند <bdi>`apothem update`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness kiro --project <path>`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## ما يبقى لك
 
-يصيّر محوِّل <bdi>kiro</bdi> القواعد المشتركة في ملفّ توجيه <bdi>`apothem-rules.md`</bdi>
-مخصّص يحمل بيانات أمامية <bdi>`inclusion: always`</bdi>، ولا يمسّ ملفّات الأساس التي
-كتبها مشغّل <bdi>Kiro</bdi>. ويكتب أيضًا مساعِدات <bdi>Apothem</bdi> الأربعة عشر بوصفها وكلاء
-مخصّصين لـ <bdi>Kiro</bdi> في <bdi>`<project>/.kiro/agents/`</bdi>، لكلٍّ من <bdi>Kiro IDE 1.0</bdi>
-و<bdi>Kiro CLI V3</bdi>. ويكتب أيضًا <bdi>`.kiro/hooks/apothem.json`</bdi> بخطّافين: أحدهما يعمل عند
-بدء الجلسة، والآخر يستعيد حالة العمل بعد أن يضغط <bdi>Kiro</bdi> المحادثة. ولا يضيف
-أيّ خطّاف على استدعاءات الأدوات، لذا يسكن مقصد المتراس في نصّ القواعد بدلًا من نقطة اعتراض لاستدعاء الأداة. وكلّ تغيير في
-القواعد المشتركة يعيد تصيير الملفّ عند <bdi>`apothem update`</bdi> التالي.
+- `product.md` و`tech.md` و`structure.md` وملفات التوجيه الأخرى لديك.
+- مواصفاتك، وملفات خطّافاتك الأخرى، وخوادم MCP لديك.
 
-## مسار الترحيل
+## الانتقال من إعدادك الحالي
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل القواعد من <bdi>`.kiro/steering/`</bdi> الموجود لديك إلى المتن المشترك.
-3. شغّل <bdi>`apothem install --harness kiro --project <path>`</bdi> لتصيير ملف التوجيه <bdi>`apothem-rules.md`</bdi>.
-4. شغّل <bdi>`apothem verify --harness kiro --project <path>`</bdi> للتأكّد من وصول التهيئة.
-5. استخدم <bdi>`apothem update --harness kiro --project <path>`</bdi> مع كل تغيير لاحق.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## اقرأ تاليًا
+```bash
+apothem install --harness kiro --project <path>
+apothem verify --harness kiro --project <path>
+```
 
-- [مرجع محوِّل <bdi>Kiro</bdi>](/docs/harnesses/kiro)
-- [نظرة عامة على المقارنة](/docs/comparison)
+شغِّل `apothem update --harness kiro --project <path>` بعد أن تغيّر الملف التعريفي أو
+تحدِّث Apothem.
+
+تجد في [صفحة Kiro](/docs/harnesses/kiro) كل ملف وكل قيد وكل مشكلة معروفة.

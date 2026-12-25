@@ -1,131 +1,82 @@
 ---
 title: "/plan-design"
-description: "/plan-design — Menghasilkan artefak desain arsitektur yang komprehensif, disimpan sebagai _inputs/design.md."
+description: "Menulis desain untuk rencana yang sudah ditinjau di bidang apa pun, atau draf desain dari catatan."
 machineTranslated: true
-sourceHash: "0f12613f655d5717"
+sourceHash: "81de82e1bf6adda7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Arsitek
-- **Posisi pipeline:** kondisional, pasca-tinjau, pra-eksekusi
+Menjelaskan bagian-bagian yang akan dibangun sebuah rencana, bagaimana mereka terhubung, dan mengapa, sebelum apa pun
+dibangun. Pakai perintah ini bila pekerjaan punya bagian yang harus menyatu:
 
-Menghasilkan artefak desain arsitektur di `_inputs/design.md` ketika suite
-rencana memiliki pekerjaan ber-arsitektur. Ini sengaja dibuat kondisional: suite
-prosa, dokumentasi, metadata, atau fixture sempit berlanjut dari `/plan-review`
-langsung ke `/plan-execute`; suite yang mengubah komponen, antarmuka, skema,
-aliran data, adapter, topologi rilis, batas keamanan, atau perilaku runtime
-melewati `/plan-design` terlebih dahulu.
+- **Perangkat lunak:** komponen, antarmuka publik, skema, konfigurasi, aliran data,
+  batas keamanan, performa, konkurensi, logging dan metrik, atau rilis.
+- **Naskah:** rangkaian bagian, serta klaim, gambar, dan hasil yang dipakai bersama.
+- **Studi:** kelompok studi, ukuran, instrumen, dan analisis yang memakainya.
+- **Kursus atau acara:** sesi, hal yang diandalkan setiap sesi, orang, ruang, dan waktu.
+- **Desain visual atau produk:** layar, keadaan, komponen, dan alur.
 
-## Pemanggilan kanonis
+Untuk rencana lain perintah berhenti dan menyatakan tidak
+berlaku; langsung lanjutkan ke pemeriksaan kesiapan
+[`/plan-verify`](/docs/pipeline/plan-verify).
 
-```bash
-/plan-design path/to/plan-suite/
+## Penggunaan
+
+```text
+/plan-design [path/to/plan-suite/ | brief or notes file] [--artifacts propose|none|LIST]
+             [--refine-existing] [--dry-run] [--override]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/plan-suite/` | Suite-nya. Bawaan: [yang paling baru](/docs/pipeline#rules-the-plan-commands-share). |
+| `brief or notes file` | Menulis draf desain sebelum spesifikasi apa pun ada. |
+| `--artifacts` | Apa yang dibuat di samping teksnya: `propose` (bawaan), `none`, atau daftar Anda sendiri, seperti `"floor plan, evacuation simulation"`. Lihat di bawah. |
+| `--refine-existing` | Berangkat dari desain suite yang sekarang. |
+| `--dry-run` | Melaporkan bagian, diagram, dan pertanyaan terbuka yang akan dicakup, dan tidak menulis apa pun. |
+| `--override` | Tetap berjalan walaupun tahap sebelumnya belum ada, dan mencatatnya di `PLAN-NOTES.md`. |
 
-```bash
-/plan-design [path/to/plan-suite/] [--refine-existing] [--dry-run]
-```
+## Prototipe, gambar, simulasi, dan video
 
-## Masukan
+Ada pertanyaan yang baru terjawab saat Anda bisa melihat atau mencoba bendanya. Untuk setiap pertanyaan
+seperti itu, perintah mengusulkan sesuatu untuk dibuat: denah lantai, mockup yang bisa diklik, analisis studi
+yang dijalankan pada data simulasi, contoh pelajaran, storyboard, animasi pendek. Anda melihat daftarnya
+lebih dulu, beserta alat, waktu, dan biayanya bila diketahui, dan perintah hanya membuat yang Anda setujui.
 
-Suite rencana yang ditinjau + `_spec/spec.md` + `_inputs/handoff-manifest.yml` +
-kartu skor tinjauan PASS dari `/plan-review`.
+- **Perintah memakai yang sudah Anda punya:** alat proyek Anda, apa yang bisa dibuat sendiri oleh alat
+  pengodean Anda, dan skill yang terpasang. Perintah bertanya sebelum memasang, membayar, atau mengirim
+  apa pun ke luar.
+- **Bila sebuah alat tidak ada,** perintah membuat versi yang lebih sederhana (SVG, halaman web, gambar diam,
+  atau uraian tertulis yang bisa dijadikan dasar kerja orang lain) dan memberi tahu Anda apa yang tidak
+  bisa ditunjukkan versi itu.
+- **Yang satu dibangun dari yang lain.** Skenario menjadi bahan storyboard, dan storyboard menjadi bahan
+  animasi. Bila salah satunya berubah, semua yang dibuat darinya ditandai usang.
+- **Perintah menyebutkan mana yang baru sebatas konsep.** Apa pun yang menyangkut keselamatan ditandai
+  "not for construction or use" (bukan untuk konstruksi atau pemakaian) sampai orang yang berkualifikasi menandatanganinya.
 
-## Keluaran
+## Dari catatan
 
-`_inputs/design.md` ditambah `_inputs/handoff-manifest.yml` yang diperkaya yang
-membawa jalur artefak desain, hasil gerbang desain, hasil cakupan tujuh sumbu,
-dan ringkasan Matriks Pengikatan Dua-Arah.
+Berikan sebuah berkas, bukan suite, untuk mendapat desain yang ditandai `status: draft`. Bila berkas
+tidak termasuk suite mana pun, suite baru dibuat dan berkas disalin ke dalamnya. Selanjutnya, jalankan
+[`/plan-spec`](/docs/pipeline/plan-spec), yang membaca draf itu; jalankan `/plan-design`
+lagi setelah tinjauan.
 
-## Gerbang penerapan
+## Yang bisa bermasalah
 
-Jalankan `/plan-design` ketika setidaknya satu fase hilir menyatakan atau
-menyiratkan:
+- **`Blocked: run /plan-review first`.** Suite belum punya skor tinjauan.
+- **Sebuah skor tinjauan FAIL.** Pada `SHARED` ke atas, perintah menanyakan cara melanjutkan. Pada
+  `PUBLIC_LAUNCH` Anda harus memperbaiki rencananya.
+- **Desain memerlukan sesuatu yang tidak dicakup spesifikasi.** Kembali ke `/plan-spec`; jika
+  hanya fasenya yang harus berubah, jalankan lagi
+  [`/plan-generate`](/docs/pipeline/plan-generate).
 
-- Perubahan tata-letak sumber, batas paket, batas adapter, atau batas modul.
-- Antarmuka publik, protokol, skema, kontrak konfigurasi, atau perilaku CLI.
-- Aliran data antar-komponen, pengurutan siklus-hidup, transisi keadaan, atau
-  tepi dependensi.
-- Arsitektur keamanan, kinerja, konkurensi, observabilitas, penyebaran, rilis,
-  atau rantai pasok.
-- Lintasan `/architecture-review` berikutnya yang harus menelusuri implementasi
-  kembali ke sebuah artefak desain.
+## Yang ditulis
 
-Lewati `/plan-design` ketika suite terbatas pada suntingan teks, penyegaran
-inventaris yang dihasilkan, pembaruan fixture sempit, perbaikan dokumentasi
-sekali pakai, atau pekerjaan lain yang implementasinya dapat diverifikasi tanpa
-permukaan jejak arsitektur. Jalur lewat bersifat eksplisit: `/plan-review`
-mencatat klasifikasi non-arsitektur, lalu `/plan-execute` melanjutkan dari suite
-rencana yang ditinjau.
+`_inputs/design.md`: bagian-bagian beserta antarmukanya, diagram, dan setiap keputusan beserta
+alternatif dan pertimbangan untung-ruginya. Dua berkas kerja mungkin ada di sebelahnya,
+`design-input-inventory.md` dan `design-decomposition.md`. `/plan-execute` dan
+[`/architecture-review`](/docs/pipeline/architecture-review) membaca desain ini.
 
-## Hilir
+`_outputs/design/`: artefak yang Anda setujui, berkas sumbernya yang bisa disunting, dan `index.md`,
+yang menyebutkan pertanyaan mana yang dijawab setiap artefak dan apa yang ditunjukkannya.
 
-`/plan-execute` mengonsumsi artefak desain untuk fase ber-arsitektur.
-`/architecture-review` mengonsumsi artefak yang sama selama Urutan Tinjauan
-Audit. Jika `_inputs/design.md` tidak ada untuk pekerjaan ber-arsitektur,
-tinjauan arsitektur berhenti dan mengarahkan-ulang suite kembali melalui
-`/plan-design`.
-
-## Fase alur kerja
-
-Perintah ini mengikuti enam fase transformasi khusus-arsitektur:
-
-1. **Penyerapan masukan** — Membaca suite yang ditinjau, kartu skor, keluaran
-   fase, dan manifes serah-terima; memblokir pada bukti tinjauan yang hilang atau
-   gagal di SHARED+.
-2. **Dekomposisi arsitektur** — Menelusuri Arsitektur, Konkurensi, Kinerja,
-   Keamanan, Pengujian, Tooling, dan Observabilitas; mengidentifikasi komponen,
-   tepi, dan pertanyaan arsitektur terbuka.
-3. **Desain antarmuka komponen** — Mendefinisikan antarmuka publik, kontrak
-   protokol, skema, invarian, mode kegagalan, dan batas inversi dependensi.
-4. **Ratifikasi pengikatan antar-komponen** — Menutup setiap tepi hulu, hilir,
-   sejajar, kriteria, dan jangkar; mengeluarkan Matriks Pengikatan Dua-Arah
-   ketika graf komponen melewati ambang matriks.
-5. **Pengeluaran artefak desain** — Menulis `_inputs/design.md` dengan bagian
-   komponen, diagram, rekaman keputusan, hasil validasi, dan pengikatan.
-6. **Gerbang validasi desain** — Menjalankan gerbang pra-pengeluaran lima-belas
-   palang; memperbarui `_inputs/handoff-manifest.yml` hanya setelah desain lolos.
-
-## Bentuk artefak desain
-
-`_inputs/design.md` yang dikeluarkan berisi:
-
-- Ringkasan eksekutif dengan hitungan komponen dan cakupan tujuh sumbu.
-- Satu bagian per komponen utama, diurutkan dari permukaan domain dalam menuju
-  adapter dan permukaan operator luar.
-- Diagram Mermaid arsitektur, urutan, keadaan, atau dependensi di tempat
-  strukturnya akan ambigu jika tidak digambarkan.
-- Rekaman keputusan arsitektur yang telah final dengan alternatif, kompromi, dan
-  catatan reversibilitas.
-- Hasil gerbang validasi dan Matriks Pengikatan Dua-Arah bila berlaku.
-- Pengikatan lima-arah artefak itu sendiri menuju permukaan perencanaan hulu dan
-  hilir.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Prasyarat tak lengkap | Fase dependen belum selesai | Selesaikan dulu fase hulu |
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| Suite yang ditinjau hilang | Suite rencana atau kartu skor tinjauan tidak ada | Jalankan `/plan-generate`, lalu `/plan-review` |
-| Suite non-arsitektur | Tidak ada fase yang membutuhkan permukaan jejak arsitektur | Catat lewat dan lanjutkan ke `/plan-execute` |
-| Tinjauan arsitektur memblokir | `_inputs/design.md` tidak ada untuk implementasi ber-arsitektur | Jalankan `/plan-design`, lalu jalankan-ulang `/architecture-review` |
-
-## Contoh
-
-```bash
-# Dry-run untuk mempratinjau penerapan, hitungan komponen, dan pertanyaan terbuka
-/plan-design --dry-run
-
-# Keluarkan desain untuk suite ber-arsitektur yang dinamai
-/plan-design path/to/plan-suite/
-```
-
-## Referensi silang
-
-- [Gambaran umum pipeline](/docs/pipeline)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [/architecture-review](/docs/pipeline/architecture-review)
-- [Templat Master Plan Suite](/docs/reference/commands)
+Selanjutnya: [`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

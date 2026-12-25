@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The installers and updaters finish a partial engine run and end with code 2.
 
 ``apothem install`` and ``apothem update`` exit with code 2 (``status``
@@ -32,6 +30,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -53,7 +52,6 @@ PARTIAL_WARNING = (
 
 #: The fake engine. ``print`` ends each record with a newline.
 STAND_IN_ENGINE = """\
-# SPDX-License-Identifier: MIT
 import json
 import os
 import sys
@@ -62,6 +60,11 @@ with open(os.environ["APOTHEM_TEST_RECORD"], "a", encoding="utf-8") as record:
     print(json.dumps(sys.argv[1:]), file=record)
 if sys.argv[1:2] in (["install"], ["update"]):
     sys.exit(int(os.environ["APOTHEM_TEST_ENGINE_EXIT"]))
+if sys.argv[1:3] == ["harnesses", "detect"]:
+    code = int(os.environ.get("APOTHEM_TEST_DETECT_EXIT", "0"))
+    if code not in (0, 1):
+        print("Error: unknown harness", file=sys.stderr)
+    sys.exit(code)
 """
 
 #: Exit codes the engine uses for a failed run: an expected error and a
@@ -126,13 +129,15 @@ def _test_env(tmp_path: Path, engine_exit: int) -> dict[str, str]:
 
 
 def _engine_runs(tmp_path: Path) -> list[list[str]]:
-    """The arguments of each engine run, in order."""
+    """The arguments of each engine run, in order, without the ``harnesses
+    detect`` tool check the installer makes before an install."""
     record = tmp_path / "engine-runs.jsonl"
     if not record.is_file():
         return []
-    return [
+    runs = [
         json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()
     ]
+    return [run for run in runs if run[:2] != ["harnesses", "detect"]]
 
 
 def _squashed(text: str) -> str:
@@ -546,7 +551,7 @@ def test_install_ps1_by_path_finishes_a_partial_install_and_exits_2(
     out = _output(result)
     assert result.returncode == 2, out
     assert _squashed(PARTIAL_WARNING) in _squashed(out), out
-    assert "materialization failed" not in out, out
+    assert "install failed" not in out, out
     assert f"Harness {HARNESS} installed" not in out, out
     assert [run[0] for run in _engine_runs(tmp_path)] == ["install", "verify"], out
     assert "verify passed" in out, out
@@ -628,7 +633,7 @@ def test_install_ps1_still_stops_on_a_failed_engine_run(
 
     out = _output(result)
     assert result.returncode == 1, out
-    assert f"Harness materialization failed for {HARNESS}" in out, out
+    assert f"Harness install failed for {HARNESS}" in out, out
     assert "exit code 2" not in out, out
     assert [run[0] for run in _engine_runs(tmp_path)] == ["install"], out
     assert not (tmp_path / "bin" / "apothem.cmd").exists(), out
@@ -644,7 +649,7 @@ def test_update_ps1_by_path_finishes_a_partial_update_and_exits_2(
     out = _output(result)
     assert result.returncode == 2, out
     assert _squashed(PARTIAL_WARNING) in _squashed(out), out
-    assert "re-materialization failed" not in out, out
+    assert "update failed" not in out, out
     assert f"Harness {HARNESS} updated" not in out, out
     assert [run[0] for run in _engine_runs(tmp_path)] == ["update"], out
     assert "Update complete." in out, out
@@ -674,6 +679,144 @@ def test_update_ps1_still_stops_on_a_failed_engine_run(
 
     out = _output(result)
     assert result.returncode == 1, out
-    assert f"Harness re-materialization failed for {HARNESS}" in out, out
+    assert f"Harness update failed for {HARNESS}" in out, out
     assert "exit code 2" not in out, out
     assert "Update complete." not in out, out
+
+
+# --- the tool check and the apothem command ---------------------------------
+
+
+def _install_script() -> object:
+    return pytest.mark.parametrize(
+        "script",
+        [
+            pytest.param("install.sh", marks=requires_sh, id="install.sh"),
+            pytest.param(
+                "install.ps1", marks=[requires_pwsh, requires_windows], id="install.ps1"
+            ),
+        ],
+    )
+
+
+def _run_install(tmp_path: Path, script: str) -> subprocess.CompletedProcess[str]:
+    if script == "install.sh":
+        return _run_sh(tmp_path, script, engine_exit=0)
+    return _run_ps1_by_path(tmp_path, script, engine_exit=0)
+
+
+def _shim(tmp_path: Path, script: str) -> Path:
+    name = "apothem" if script == "install.sh" else "apothem.cmd"
+    return tmp_path / "bin" / name
+
+
+@_install_script()
+def test_an_absent_tool_is_skipped(
+    tmp_path: Path, script: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tool check's code 1 (tool not found) skips the harness; the shim
+    and the banner still follow."""
+    monkeypatch.setattr(
+        sys.modules[__name__], "_test_env", _with_detect_exit(_test_env, 1)
+    )
+    result = _run_install(tmp_path, script)
+
+    out = _output(result)
+    assert result.returncode == 0, out
+    assert f"{HARNESS} not found; skipped" in out, out
+    assert _engine_runs(tmp_path) == [], out
+    assert _shim(tmp_path, script).is_file(), out
+
+
+@_install_script()
+def test_a_failed_tool_check_stops_the_install(
+    tmp_path: Path, script: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Any other code of the tool check (64 for an unknown harness name)
+    stops the run after the engine's own message."""
+    monkeypatch.setattr(
+        sys.modules[__name__], "_test_env", _with_detect_exit(_test_env, 64)
+    )
+    result = _run_install(tmp_path, script)
+
+    out = _output(result)
+    # install.ps1 ends every failed run with code 1; install.sh passes it on.
+    assert result.returncode == (64 if script == "install.sh" else 1), out
+    assert "Error: unknown harness" in out, out
+    assert "not found; skipped" not in out, out
+    assert "Installation complete." not in out, out
+    assert _engine_runs(tmp_path) == [], out
+    assert not _shim(tmp_path, script).exists(), out
+    _assert_lock_released(tmp_path, out)
+
+
+def _with_detect_exit(
+    env_of: Callable[[Path, int], dict[str, str]], code: int
+) -> Callable[[Path, int], dict[str, str]]:
+    def build(tmp_path: Path, engine_exit: int) -> dict[str, str]:
+        return {
+            **env_of(tmp_path, engine_exit),
+            "APOTHEM_TEST_DETECT_EXIT": str(code),
+        }
+
+    return build
+
+
+@_install_script()
+def test_an_apothem_command_of_the_users_is_left_as_it_is(
+    tmp_path: Path, script: str
+) -> None:
+    """A file at the shim's path that Apothem did not write stays, with a
+    warning, and the banner gives the self-contained form."""
+    shim = _shim(tmp_path, script)
+    mine = "#!/bin/sh\necho mine\n" if script == "install.sh" else "@echo mine\r\n"
+    shim.parent.mkdir()
+    shim.write_bytes(mine.encode("ascii"))
+    result = _run_install(tmp_path, script)
+
+    out = _output(result)
+    assert result.returncode == 0, out
+    assert shim.read_bytes() == mine.encode("ascii")
+    assert "not written by Apothem" in out, out
+    assert "Installed apothem command" not in out, out
+    assert _squashed("Run the engine from the bundled source") in _squashed(out), out
+
+
+@_install_script()
+def test_an_earlier_shim_is_replaced(tmp_path: Path, script: str) -> None:
+    """A shim an earlier release wrote is replaced: one with the marker line,
+    or, for the .cmd, one that ends in ``-m apothem %*``."""
+    shim = _shim(tmp_path, script)
+    old = (
+        "#!/bin/sh\n# Apothem entry-point shim (generated by install.sh).\nold\n"
+        if script == "install.sh"
+        else '@echo off\r\n"C:\\Python\\python.exe" -m apothem %*\r\n'
+    )
+    shim.parent.mkdir()
+    shim.write_bytes(old.encode("ascii"))
+    result = _run_install(tmp_path, script)
+
+    out = _output(result)
+    assert result.returncode == 0, out
+    assert "Installed apothem command" in out, out
+    assert shim.read_bytes() != old.encode("ascii")
+
+
+@requires_sh
+@pytest.mark.skipif(sys.platform == "win32", reason="needs symbolic links under sh")
+@pytest.mark.parametrize("dangling", [True, False])
+def test_install_sh_writes_nothing_through_a_link_at_the_shims_path(
+    tmp_path: Path, dangling: bool
+) -> None:
+    shim = _shim(tmp_path, "install.sh")
+    shim.parent.mkdir()
+    target = tmp_path / "mine"
+    if not dangling:
+        target.write_text(
+            "# Apothem entry-point shim (generated by install.sh).\n", "utf-8"
+        )
+    before = target.read_bytes() if target.exists() else None
+    shim.symlink_to(target)
+    out = _output(_run_install(tmp_path, "install.sh"))
+    assert shim.is_symlink(), out
+    assert (target.read_bytes() if target.exists() else None) == before, out

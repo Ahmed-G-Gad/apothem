@@ -1,301 +1,37 @@
 ---
-title: "Реестр окружений"
-description: "Технический справочник по реестру встроенных адаптеров окружений Apothem."
+title: "Реестр харнессов"
+description: "Технический справочник по реестру встроенных адаптеров харнессов Apothem."
 machineTranslated: true
-sourceHash: "ffc4cc189577325d"
+sourceHash: "dad991f106e4c181"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Реестр окружений — это инвентарь адаптеров, служащий источником истины, который
-используют CLI, документация, фикстурные тесты и проверка закреплений
-соглашений. Источник во время выполнения — `src/apothem/lib/harness_registry.py`;
-каждую строку ниже можно проследить до этого реестра, до файла
-`capabilities.yml` каждого адаптера и до файла `STANDARD-CONVENTION-PIN.md`
-каждого адаптера.
+Двадцать харнессов, в которые устанавливает Apothem: куда каждый получает свои
+файлы, что происходит с каждым видом содержимого, какие папки читают несколько
+инструментов и чем различаются имена команд. У каждого харнесса есть также
+[своя страница](/docs/harnesses).
 
-## Матрица реестра
+## Куда каждый харнесс получает файлы
 
-| Окружение | Имя установки | Область | Формат | Цели | MCP | Закрепление соглашения |
-| --- | --- | --- | --- | --- | --- | --- |
-| Antigravity | `antigravity` | user | markdown | `~/.gemini/GEMINI.md`; `~/.gemini/config/plugins/apothem/` | discovery-pending | `src/apothem/harnesses/antigravity/STANDARD-CONVENTION-PIN.md` |
-| Claude Code | `claude-code` | user | json | `~/.claude/settings.json`; `~/.claude/CLAUDE.md`; нативные `agents`, `rules`, `skills`, `statuslines`, `output-styles`; `~/.claude/.apothem/support/` | discovery-pending | `src/apothem/harnesses/claude_code/STANDARD-CONVENTION-PIN.md` |
-| CodeBuddy | `codebuddy` | project | markdown | `<project>/.codebuddy/rules/apothem-rules.md`; `<project>/.codebuddy/agents/`; `<project>/.codebuddy/settings.local.json`; `<project>/.apothem/support/hooks/`; `~/.codebuddy/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md` |
-| Codex | `codex` | user | markdown | `~/.codex/AGENTS.md`; `hooks.json`; `hooks/`; `agents/*.toml`; `~/.agents/skills/`; `~/.config/apothem/` | discovery-pending | `src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md` |
-| Cursor | `cursor` | project | mdc | `<project>/.cursor/rules/apothem-rules.mdc`; `<project>/.cursor/agents/`; `<project>/.cursor/hooks.json`; `<project>/.apothem/support/cursor/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md` |
-| Gemini CLI (устаревший; новые пользователи выбирают Antigravity) | `gemini-cli` | project | markdown | `<project>/GEMINI.md`; `<project>/.gemini/{commands,skills,agents}/`; `<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
-| GitHub Copilot | `github-copilot` | project | markdown | `<project>/.github/copilot-instructions.md`; `<project>/.github/agents/`; `<project>/.github/hooks/apothem.json`; `<project>/.apothem/support/github-copilot/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | unsupported | `src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md` |
-| GLM (Z.ai) | `glm` | project | toml | `<project>/.apothem/providers/glm.toml` | unsupported | `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` |
-| Hermes | `hermes` | user | yaml | `~/.hermes/config.yaml`; `~/.hermes/.apothem/support/` | native | `src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md` |
-| Kimi Code | `kimi-code` | project | markdown | `<project>/AGENTS.md`; `<project>/.kimi-code/skills/`; `<project>/.kimi-code/agents/`; `<project>/.kimi-code/.apothem/support/` | discovery-pending | `src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md` |
-| Kiro | `kiro` | project | markdown | `<project>/.kiro/steering/apothem-rules.md`; `<project>/.kiro/agents/`; `<project>/.kiro/hooks/apothem.json`; `<project>/.apothem/support/kiro/hooks/`; `~/.kiro/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/kiro/STANDARD-CONVENTION-PIN.md` |
-| Open-Claw | `open-claw` | user | json | `~/.openclaw/openclaw.json`; `~/.openclaw/.apothem/support/`; `<workspace>/apothem/AGENTS.md` (загружается хуком `bootstrap-extra-files`; его нет в списке целей реестра, поэтому сгенерированная таблица ниже его не включает) | unsupported | `src/apothem/harnesses/open_claw/STANDARD-CONVENTION-PIN.md` |
-| OpenCode | `opencode` | user | json | `~/.config/opencode/opencode.json`; нативные `commands`, `skills`, `agents`; `~/.config/opencode/.apothem/support/` | native | `src/apothem/harnesses/opencode/STANDARD-CONVENTION-PIN.md` |
-| Qwen Code | `qwen-code` | user | json | `~/.qwen/settings.json`; `~/.qwen/QWEN.md`; нативные `commands`, `skills`, `agents`; `~/.qwen/.apothem/support/` | native | `src/apothem/harnesses/qwen_code/STANDARD-CONVENTION-PIN.md` |
-| Trae | `trae` | project | markdown | `<project>/.trae/rules/apothem-rules.md`; `<project>/.trae/agents/`; `~/.trae/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/trae/STANDARD-CONVENTION-PIN.md` |
-| Windsurf | `windsurf` | project | markdown | `<project>/.devin/rules/apothem-rules.md`; `<project>/.devin/agents/`; `<project>/.devin/config.local.json`; `<project>/.apothem/support/windsurf/hooks/`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md` |
-| Zed | `zed` | project | markdown | `<project>/.rules`; `~/.agents/skills/`; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/zed/STANDARD-CONVENTION-PIN.md` |
-
-## Поддержка групп полезной нагрузки
-
-Значения статуса: `native`, `converted`, `support-tree`,
-`profile-projected`, `unsupported`, `not-applicable` и
-`discovery-pending`.
-
-Группа со статусом `converted` переписывается в собственный формат окружения, и
-для некоторых исходных полей в нём нет места. Для каждой преобразованной группы
-команд, исполнителей или правил файл `capabilities.yml` адаптера содержит
-отображение `conversion_losses`, которое указывает, что происходит с каждым
-исходным полем фронтматтера:
-
-| Значение | Смысл |
-| --- | --- |
-| `native:<field>` | Окружение читает его под этим полем. |
-| `sidecar:<path>` | Оно записывается в отдельный файл рядом с преобразованным, например в `agents/openai.yaml` у Codex. |
-| `filename` | Его несёт имя файла или папки. |
-| `inlined` | Оно переносится в текст промпта или тела. |
-| `ignored` | Оно остаётся в файле, но окружение его не читает. |
-| `dropped` | Оно отбрасывается. |
-
-Тест рендерит каждый преобразованный файл и сверяет отображения с выводом.
-
-| Окружение | Нативные или преобразованные полезные нагрузки | Полезные нагрузки в поддереве поддержки | Предупреждения о неподдерживаемом или ожидающем |
-| --- | --- | --- | --- |
-| Antigravity | преобразованные команды, исполнители и правила; нативные навыки, диспетчеризация субагентов, шаблоны системного промпта | хуки, шаблоны | строки состояния, output-стили; обнаружение MCP и памяти ожидается |
-| Claude Code | преобразованные команды; нативные навыки, хуки, исполнители, правила, строки состояния, output-стили, диспетчеризация субагентов | шаблоны | `CLAUDE.md` остаётся во владении оператора, за исключением одного блока Apothem; шаблон системного промпта, записываемый адаптером, отсутствует; обнаружение MCP ожидается |
-| CodeBuddy | преобразованные команды и исполнители; нативные навыки, хуки, правила, диспетчеризация субагентов, шаблоны системного промпта | шаблоны | строки состояния, output-стили; обнаружение MCP ожидается |
-| Codex | преобразованные команды и исполнители; нативные навыки, хуки, диспетчеризация субагентов, шаблоны системного промпта | правила, шаблоны | строки состояния, output-стили; обнаружение MCP ожидается, поскольку Apothem не перезаписывает `config.toml` |
-| Cursor | преобразованные команды и исполнители; нативные навыки, хуки, правила, диспетчеризация субагентов, шаблоны системного промпта | шаблоны | строки состояния, output-стили, память; обнаружение MCP ожидается |
-| Gemini CLI | преобразованные команды и исполнители; нативные навыки, диспетчеризация субагентов, шаблоны системного промпта, память | хуки, правила, шаблоны | строки состояния, output-стили; обнаружение MCP ожидается |
-| GitHub Copilot | преобразованные команды и исполнители; нативные навыки, хуки, правила, диспетчеризация субагентов, шаблоны системного промпта | шаблоны | строки состояния, output-стили, MCP, память |
-| GLM (Z.ai) | нет | нет | команды, навыки, хуки, исполнители, правила, шаблоны, строки состояния, output-стили, MCP, диспетчеризация субагентов, ограничения инструментов, шаблоны системного промпта, память — GLM является модельным бэкендом без нативной поверхности конфигурации |
-| Hermes | преобразованные команды; нативные шаблоны системного промпта, MCP, диспетчеризация субагентов | навыки, хуки, исполнители, правила, шаблоны | строки состояния, output-стили |
-| Kimi Code | преобразованные команды и исполнители; нативные навыки, диспетчеризация субагентов, шаблоны системного промпта, память | хуки, правила, шаблоны | строки состояния, output-стили; обнаружение MCP и ограничений инструментов ожидается |
-| Kiro | преобразованные команды и исполнители; нативные навыки, хуки, правила, диспетчеризация субагентов, шаблоны системного промпта | шаблоны | строки состояния, output-стили; обнаружение MCP ожидается |
-| Open-Claw | преобразованные команды; нативные шаблоны системного промпта, диспетчеризация субагентов | навыки, хуки, исполнители, правила, шаблоны | строки состояния, output-стили, MCP |
-| OpenCode | преобразованные команды и исполнители; нативные навыки, MCP, диспетчеризация субагентов, шаблоны системного промпта | хуки, правила, шаблоны | строки состояния, output-стили |
-| Qwen Code | преобразованные команды и исполнители; нативные навыки, хуки, MCP, диспетчеризация субагентов, шаблоны системного промпта | правила, шаблоны | строки состояния, output-стили |
-| Trae | преобразованные команды и исполнители; нативные навыки, правила, диспетчеризация субагентов, шаблоны системного промпта | шаблоны | хуки, строки состояния, output-стили, память; обнаружение MCP ожидается |
-| Windsurf | преобразованные команды и исполнители; нативные навыки, хуки, правила, диспетчеризация субагентов, шаблоны системного промпта | шаблоны | строки состояния, output-стили, память; обнаружение MCP ожидается |
-| Zed | преобразованные команды; нативные навыки, правила, шаблоны системного промпта | шаблоны | хуки, исполнители, строки состояния, output-стили, диспетчеризация субагентов, память; обнаружение MCP ожидается |
-
-В таблицу не включены ячейки, которые реестр помечает как `not-applicable`:
-ограничения инструментов во всех окружениях, кроме `Kimi Code` (`discovery-pending`) и
-`GLM (Z.ai)` (`unsupported`), и память в `Claude Code`, `CodeBuddy`, `Codex`,
-`Hermes`, `Kiro`, `Open-Claw`, `OpenCode` и `Qwen Code`.
-
-## Общие корни
-
-Некоторые цели установки загружаются другими окружениями, а не только тем,
-которое их записывает. Реестр записывает каждый такой путь в `SHARED_ROOTS` с
-одним зарегистрированным владельцем (адаптером, для которого вендор
-документирует этот путь), соустановщиками, которые записывают в него те же
-файлы, и читателями, чья документация вендора загружает его по умолчанию, а
-также страницами вендора, на которых это показано, и датой, когда эти страницы
-были получены.
-
-Путь с соустановщиками — это папка уровня пользователя в домашнем каталоге,
-которую несколько установок записывают с одинаковыми байтами. На машине, где
-установлен только `Cursor`, нет `Codex`, который записал бы `~/.agents/skills/`,
-поэтому каждая установка, называющая эту папку, записывает её, а журнал
-установок подсчитывает установки, которые её используют. Учётным владельцем
-является зарегистрированный владелец, пока он использует папку, а в противном
-случае — самая старая установка, которая её использует; при удалении
-зарегистрированного владельца ничего не перемещается. Удаление убирает папку,
-только если её больше не использует ни одна другая установка (см.
-[`uninstall`](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
-Установка читателя не кладёт в папку никаких файлов; установка владельца или
-соустановщика делает содержимое Apothem доступным каждому читателю.
-
-| Путь | Владелец | Соустановщики | Читатели |
-| --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
-| `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | нет |
-| `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | нет |
-| `~/.claude/skills/` | Claude Code | нет | Cursor, OpenCode |
-| `~/.claude/agents/` | Claude Code | нет | Cursor |
-| `~/.kiro/skills/` | Kiro | нет | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | нет | OpenCode, Windsurf |
-| `<project>/AGENTS.md` | Kimi Code | нет | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
-| `<project>/GEMINI.md` | Gemini CLI | нет | Antigravity, GitHub Copilot, Zed |
-| `~/.gemini/GEMINI.md` | Antigravity | нет | Gemini CLI |
-| `<project>/.github/copilot-instructions.md` | GitHub Copilot | нет | Zed |
-| `<project>/.cursor/rules/apothem-rules.mdc` | Cursor | нет | Hermes, Windsurf |
-
-`~/.config/apothem/rules/` и `~/.config/apothem/templates/` содержат файлы, на
-которые ссылаются собственные навыки и файлы инструкций Apothem. Ни один другой
-инструмент их не загружает, поэтому у них нет читателей и страниц вендора.
-`CodeBuddy` и `Trae` также записывают собственную папку навыков (`~/.codebuddy/skills/` и `~/.trae/skills/`); её загружает только этот инструмент, поэтому она не является общим корнем. `Kiro` тоже записывает собственную папку `~/.kiro/skills/`, но её импортирует `Windsurf`, поэтому эта папка является общим корнем. `~/.codex/agents/`, куда установка `Codex` записывает своих помощников, не является общим корнем: ни один другой поддерживаемый инструмент не документирует её загрузку.
-
-Читатель указывается только там, где документация его вендора показывает
-загрузку именно этого пути по умолчанию. Когда читатель загружает путь только в
-некоторых случаях, реестр записывает условие, а примечание установки повторяет
-его. `Open-Claw` индексирует
-`~/.agents/skills/` только в своём каталоге состояния по умолчанию (он
-пропускает папку, когда `OPENCLAW_STATE_DIR` указывает в другое место). `Antigravity` загружает `~/.agents/skills/` в выпусках своего инструмента командной строки и настольного приложения с конца ноября 2026 года; более ранние выпуски этого не делают. `Windsurf` загружает `~/.kiro/skills/`, пока включена настройка Devin `read_config_from.kiro`, а по умолчанию она включена.
-`OpenCode` загружает `~/.claude/CLAUDE.md` только тогда, когда в его папке
-конфигурации (по умолчанию `~/.config/opencode/`) нет `AGENTS.md`, и пропускает
-его, когда задано
-`OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` или `OPENCODE_DISABLE_CLAUDE_CODE=1`.
-Так поступает `OpenCode` 1, а также `OpenCode` 2 начиная с середины ноября 2026 года, который
-читает ту же конфигурацию `~/.config/opencode/`; более ранние релизы
-`OpenCode` 2 не загружают `~/.claude/CLAUDE.md`.
-`Codex` берёт первый из `AGENTS.override.md` и `AGENTS.md` в каждой папке,
-поэтому загружает `<project>/AGENTS.md` только тогда, когда рядом с этим файлом
-нет `AGENTS.override.md`. `CodeBuddy` использует `<project>/AGENTS.md` как память
-проекта только тогда, когда в проекте нет `CODEBUDDY.md`. `Claude Code` читает
-`AGENTS.md` в релизах, которые называет его
-[страница о памяти](https://code.claude.com/docs/en/memory#agents-md), а
-примечание об установке указывает первый из них. При настройке по умолчанию
-**Project instructions** он загружает каждый `AGENTS.md` и `.claude/AGENTS.md`
-в рабочей папке и в папках над ней при запуске сеанса, но только тогда, когда
-ни в одной из этих папок нет `CLAUDE.md`, `.claude/CLAUDE.md` или
-`CLAUDE.local.md`. Он загружает `AGENTS.md` папки ниже рабочей папки, например
-проекта, открытого из родительской папки, когда его инструмент Read открывает
-там файл и в этой папке тоже нет ни одного из этих трёх файлов.
-`~/.claude/CLAUDE.md` не учитывается, поэтому блок Apothem в нём продолжает
-загружаться вместе с `<project>/AGENTS.md`. Настройка `claude-md-and-agents-md`
-загружает оба вида файлов, а `claude-md` и `managed-only` не загружают
-`AGENTS.md`. Некоторые сеансы не читают `AGENTS.md` ни при какой настройке;
-страница о памяти перечисляет их. `Zed` загружает только
-первый файл инструкций проекта из своего списка: `.rules`, `.cursorrules`,
-`.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `AGENT.md`,
-`AGENTS.md`, `CLAUDE.md`, затем `GEMINI.md`. Поэтому он загружает
-`<project>/.github/copilot-instructions.md`, `<project>/AGENTS.md` и
-`<project>/GEMINI.md` только тогда, когда в проекте нет ни одного из файлов,
-стоящих в списке перед этим файлом. Установка `Zed` записывает
-`<project>/.rules`, первый файл в списке, поэтому `Zed` не загружает ни один из
-этих трёх в проекте, где он установлен.
-
-`Hermes` загружает один вид контекста проекта за сессию: первый вид с непустым
-файлом, в порядке `.hermes.md` или `HERMES.md`, цепочка `AGENTS.md` (в каждой
-папке непустой `AGENTS.override.md` заменяет `AGENTS.md` рядом с ним),
-`CLAUDE.md`, затем правила `Cursor`. Поэтому он загружает `<project>/AGENTS.md`
-только тогда, когда в проекте нет ни `.hermes.md`, ни `HERMES.md` и рядом с этим
-файлом нет `AGENTS.override.md`, а `<project>/.cursor/rules/apothem-rules.mdc` —
-только тогда, когда в проекте нет ни `.hermes.md`, ни `HERMES.md`, ни
-`AGENTS.override.md`, ни `AGENTS.md`, ни `CLAUDE.md`. `Hermes` ищет `.hermes.md`
-и `HERMES.md` от папки, в которой запускается, вверх до корня репозитория, а
-цепочку `AGENTS.md` читает от корня репозитория вниз, поэтому такой файл в папке
-выше проекта тоже учитывается. Пустой файл не учитывается. Пустой `.hermes.md`
-также скрывает `HERMES.md` рядом с ним, поэтому `Hermes` переходит к цепочке
-`AGENTS.md`, даже если в этом `HERMES.md` есть текст. Эти условия относятся к
-сессии, начатой в проекте. Сессия, начатая в папке выше проекта, всё же может
-загрузить `<project>/AGENTS.md` или непустой `AGENTS.override.md` рядом с ним,
-когда впервые работает с файлом в проекте, независимо от того, какой из файлов
-`.hermes.md` или `HERMES.md` есть в проекте. `Hermes` пропускает это в домашнем
-каталоге и в нескольких папках-контейнерах.
-
-Установка `Cursor` также
-записывает собственную копию помощников в `<project>/.cursor/agents/`, которую
-порядок приоритета вендора ставит выше импортируемых папок, поэтому в проекте с
-установкой нативная копия заменяет копию из `~/.claude/agents/`.
-
-`Windsurf` читает файлы правил других инструментов через импорт конфигурации
-Devin, который включён по умолчанию, и агент Local в Devin Desktop находит свои
-файлы так же, как Devin CLI. Поэтому он загружает блок из `~/.claude/CLAUDE.md`,
-который записывает установка `Claude Code`, и файл установки `Cursor` —
-`<project>/.cursor/rules/apothem-rules.mdc`, который благодаря фронтматтеру
-`alwaysApply: true` остаётся активным в каждой сессии. Импорт также читает
-`CLAUDE.md` проекта, который не записывает ни одна установка Apothem. Таким же образом Devin импортирует папки навыков `Kiro`, поэтому он загружает навыки, которые установка `Kiro` записывает в `~/.kiro/skills/`, рядом с копией в `~/.agents/skills/`. Devin не объединяет два одноимённых навыка из разных папок: он показывает оба, с папкой в качестве префикса (`/agents:<name>` и `/kiro:<name>`). Значение `false` для `read_config_from.kiro` в конфигурации Devin отключает этот импорт (см. [страницу Windsurf](/docs/harnesses/windsurf)).
-
-`Antigravity` называет навыки собственных плагинов `<plugin>:<skill>`, поэтому они никогда не конфликтуют с другими навыками. Поэтому на машине с установкой `Antigravity` и установкой, которая записывает `~/.agents/skills/`, `Antigravity` показывает каждый навык Apothem дважды: один раз как `apothem:<skill>` из своего плагина и один раз как `<skill>` из общей папки, с одинаковым текстом. Apothem сохраняет обе копии: более ранние выпуски `Antigravity` не читают общую папку, а сама папка принадлежит другим установкам.
-
-Некоторые инструменты намеренно не являются читателями `~/.agents/skills/`:
-документация `CodeBuddy`, `Kiro` и `Trae` не говорит, что они
-загружают её по умолчанию (`Trae` загружает проектную папку `.agents/skills/`
-только после включения настройки), поэтому `CodeBuddy`, `Kiro` и `Trae` получают
-собственную папку навыков. Документация `Hermes` называет её только как пример
-значения для `skills.external_dirs`. `GitHub Copilot` не является читателем
-`~/.claude/agents/`: документация VS Code указывает эту папку для агента
-Anthropic Claude, а не для агента, которого запускает `GitHub Copilot`.
-
-Блок Apothem, который владелец записывает в общий файл инструкций, не называет
-своим читателем ни один отдельный инструмент.
-`tests/unit/test_shared_roots.py`
-завершается неудачей, когда адаптеры, записывающие цель реестра, не совпадают в
-точности с её владельцем и её соустановщиками, и
-когда у цели реестра, названной как межинструментальный файл инструкций
-(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `copilot-instructions.md`), нет
-объявленного владельца, кроме `~/.codex/AGENTS.md`, загрузку
-которого не документирует ни одно другое зарегистрированное окружение.
-
-## Хуки валидации
-
-Реестр поддерживается в синхронизированном состоянии следующими проверками:
-
-| Проверка | Назначение |
-| --- | --- |
-| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | Подтверждает, что у каждого адаптера есть закрепление соглашения возрастом не более 90 дней, которое ссылается как минимум на один URL вендора и не имеет просроченной цели обнаружения. Утверждение, которое закрепление датирует как прочитанное, например `retrieved 2026-10-03`, может быть не более чем на 90 дней старше даты снимка закрепления. CI запускает эту проверку на каждом pull request, еженедельно и перед релизом. Проверка отсчитывает этот предел от даты снимка, а не от дня запуска, поэтому утверждению может быть до 180 дней, прежде чем его закрепление перестанет проходить; передвигая дату снимка вперёд, перечитайте и более старые утверждения. |
-| `python scripts/dev/check_vendor_urls.py` | Загружает каждый URL вендора, на который ссылаются закрепления и шаблоны окружений, и завершается неудачей на перемещённой или несуществующей странице, включая имя хоста, которое больше не разрешается, или сертификат, не прошедший проверку; тайм-аут, отклонённое или сброшенное соединение либо ошибка сервера 5xx регистрируются как недоступность и не приводят к неудаче. Имя хоста, которое разрешается только в адрес-заполнитель, которого не может быть ни у одного сервера (такой адрес могут вернуть серверы имён вендора для региона, из которого выполняется проверка), запроса не получает: оно регистрируется как немаршрутизируемое, не приводит проверку к неудаче, а его страницы нужно проверять вручную. Его запускает еженедельный монитор соглашений, который при каждом запуске выдаёт предупреждение о каждом таком хосте и перечисляет страницы таких хостов в issue, которое создаёт. |
-| `python scripts/dev/check_vendor_releases.py` | Запрашивает у каждого канала релизов в `scripts/dev/vendor-release-channels.json` его текущую версию: dist-тег пакета npm, последний релиз репозитория GitHub (или, для канала с шаблоном тега, его самый новый стабильный релиз с подходящим тегом среди 100 самых новых) или проект PyPI. Для адреса инсталлятора она запрашивает, куда перенаправляет адрес. Она сравнивает ответ с тем, что было проверено последним. Новая мажорная версия, релиз, вышедший за триггер, названный в файле, адрес инсталлятора, перенаправляющий куда-то ещё, или пакет, dist-тег, релиз или адрес, которых больше нет, приводят к её неудаче, как и шаблон тега, которому не соответствует ни один стабильный релиз среди 100 самых новых. Более новая минорная или патч-версия выводится в отчёте и не приводит к неудаче, если только уровень `watch` канала не называет этот уровень. Реестр, который не отвечает или ответ которого обрывается на полпути, выводится в отчёте как недоступный и тоже не приводит к неудаче. Каждая попытка запроса имеет в общей сложности 30 секунд, а через 20 минут проверка больше не опрашивает каналы, поэтому она всегда записывает свой отчёт. Перед любым запросом она проверяет, что у каждой папки окружения есть запись и что фраза-свидетельство каждого канала есть в его закреплении, и завершается с кодом 1, если это не так; отчёт и issue тогда говорят, что не так. Еженедельный монитор соглашений запускает её с токеном только для чтения, перечисляет каждый канал в сводке запуска и создаёт issue, когда она не проходит. `--list` выводит каналы, не обращаясь ни к одному реестру. |
-| `python3 -E -s src/apothem/conformity/gate.py --all .` | Запускает проверки соответствия документации и реализации. |
-| `python -m pytest` | Прогоняет фикстурные тесты реестра и контрактные тесты адаптеров. |
-
-## Каналы релизов
-
-`scripts/dev/vendor-release-channels.json` содержит одну запись для каждой
-папки окружения. Отслеживаемое окружение перечисляет свои каналы релизов.
-Каждый канал записывает последнюю проверенную версию с датой. Это версия,
-которую называет его закрепление, или, если закрепление не называет никакой,
-версия, которую реестр отдавал, когда канал был записан. Запись также может
-содержать только мажорную версию. Каждый канал цитирует фразу закрепления,
-которая его называет. Первое число версии — её мажорная версия, включая 0,
-поэтому линия 0.x, переходящая с 0.26 на 0.27, сообщает о более новой
-минорной версии и не приводит к неудаче. Канал с календарными версиями,
-например с номерами год.месяц.релиз у OpenClaw, сообщает о каждом более новом
-релизе без неудачи и не принимает уровень `watch`. Codex, Gemini CLI, Hermes,
-Qwen Code и GLM находятся на линиях 0.x, поэтому новая версия одного из них
-перечисляется в сводке запуска и не создаёт issue, пока не достигнет 1.0, если
-только его канал не задаёт уровень `watch`.
-
-У OpenCode четыре канала. `opencode-ai` несёт OpenCode 1, а `@opencode/cli`
-несёт OpenCode 2. Релизы GitHub для `anomalyco/opencode` показывают новую
-мажорную линию, каким бы пакетом npm она ни поставлялась. Четвёртый канал
-запрашивает, куда перенаправляет `opencode.ai/install`. 2026-11-03 он
-перенаправлял на скрипт инсталлятора OpenCode 1. Этот скрипт устанавливает
-версию, которую называет dist-тег `latest` пакета `opencode-ai`, когда это
-версия OpenCode 1, и никогда не устанавливает OpenCode 2. Решение по OpenCode
-от 2026-11-03 переходит к записи собственных форматов OpenCode 2 там, где
-работает OpenCode 2, когда появляется любой из двух сигналов: OpenCode 2
-объявляет дату удаления своего перевода форматов OpenCode 1 или
-`opencode.ai/install` либо `opencode-ai` переходит на OpenCode 2. Проверка
-следит за вторым сигналом. Канал `opencode-ai` и канал инсталлятора несут по
-триггеру: проверка не проходит, когда версия `latest` пакета `opencode-ai`
-выходит за мажорную версию 1 или когда `opencode.ai/install` перестаёт
-перенаправлять на скрипт OpenCode 1. Изменение внутри этого скрипта не меняет
-перенаправление, поэтому проверка его не видит. Ни один реестр не отвечает на
-первый сигнал, поэтому он остаётся ручной проверкой со сроком до 2027-02-01
-вместе со следующим пересмотром закрепления OpenCode.
-
-Antigravity, Cursor, Kiro, Trae и Windsurf не отслеживаются. Каждое из них —
-настольное приложение или инструмент командной строки, устанавливаемый
-скриптом, и его закрепление не называет канала релизов, который скрипт может
-запросить без учётных данных. Файл указывает причину для каждого.
-
-После того как вы перепроверите закрепление по новому релизу или новой цели
-перенаправления, обновите поля `reviewed`, `reviewed_on` и `reviewed_from`
-этого канала. Триггер на канале версий не даёт проверке пройти каждую неделю,
-пока вы не удалите или не измените его. Триггер на адресе инсталлятора
-прекращает срабатывать, как только `reviewed` записывает новую цель, поэтому
-записывайте эту цель только после того, как действие триггера выполнено.
-
-## Сгенерированный справочник адаптеров окружений
+Имя в скобках — то, что передаётся в `--harness`.
 
 {/* apothem:generated-reference:start */}
 
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/plugins/claude-code/apothem/`<br />`~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/rules/`<br />`~/.claude/settings.json` |
+| Cline (`cline`) | user | markdown | `~/.agents/skills/`<br />`~/.cline/rules/apothem-rules.md`<br />`~/.config/apothem/{rules,templates,agents}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
-| Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| DeepSeek Harness (`deepseek-harness`) | user | markdown | `~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.dsh/.apothem/support/{agents,hooks}/`<br />`~/.dsh/AGENTS.md` |
 | Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
-| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |
+| Grok Build (`grok-build`) | project | mdc | `<project>/.apothem/support/grok-build/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`<project>/.grok/agents/`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml`<br />`~/AppData/Local/hermes/.apothem/support/`<br />`~/AppData/Local/hermes/config.yaml` |
 | Kimi Code (`kimi-code`) | project | markdown | `<project>/.kimi-code/.apothem/support/`<br />`<project>/.kimi-code/agents/`<br />`<project>/.kimi-code/skills/`<br />`<project>/AGENTS.md` |
 | Kiro (`kiro`) | project | markdown | `<project>/.apothem/support/kiro/hooks/`<br />`<project>/.kiro/agents/`<br />`<project>/.kiro/hooks/apothem.json`<br />`<project>/.kiro/steering/apothem-rules.md`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.kiro/skills/` |
+| Muse Code (`muse-code`) | project | markdown | `<project>/.agents/AGENTS.md`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Open-Claw (`open-claw`) | user | json | `~/.openclaw/.apothem/support/`<br />`~/.openclaw/openclaw.json` |
 | OpenCode (`opencode`) | user | json | `~/.config/opencode/.apothem/support/`<br />`~/.config/opencode/opencode.json`<br />`~/.config/opencode/{commands,skills,agents}/` |
 | Qwen Code (`qwen-code`) | user | json | `~/.qwen/.apothem/support/`<br />`~/.qwen/QWEN.md`<br />`~/.qwen/settings.json`<br />`~/.qwen/{commands,skills,agents}/` |
@@ -304,3 +40,239 @@ Antigravity, Cursor, Kiro, Trae и Windsurf не отслеживаются. К�
 | Zed (`zed`) | project | markdown | `<project>/.rules`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 
 {/* apothem:generated-reference:end */}
+
+Кроме того, записывается, но в этот список не входит: файл Open-Claw
+`<workspace>/apothem/AGENTS.md`, который загружает его хук
+`bootstrap-extra-files`. `CLINE_DIR` переносит папку Cline, а `DSH_HOME` — папку
+DeepSeek Harness. DeepSeek Harness — это предварительная версия для разработчиков.
+
+## Что происходит с каждым видом содержимого
+
+| Значение | Что означает |
+| --- | --- |
+| `native` | Харнесс читает это в том виде, в каком записал Apothem |
+| `converted` | Переписано в собственный формат харнесса |
+| `support` | Установлено как справочные файлы, названные в файле инструкций |
+| `no` | Не устанавливается |
+| `pending` | Установка это не записывает: у харнесса для этого есть своё место, или Apothem ещё не решил, как это поддерживать |
+| `n/a` | Неприменимо |
+
+| Харнесс | Навыки | Хуки | Помощники | Правила | MCP-серверы | Память |
+| --- | --- | --- | --- | --- | --- | --- |
+| Antigravity | native | support | converted | converted | pending | pending |
+| Claude Code | native | native | native | native | pending | n/a |
+| Cline | native | no | support | native | pending | no |
+| CodeBuddy | native | native | converted | native | pending | n/a |
+| Codex | native | native | converted | support | pending | n/a |
+| DeepSeek Harness | native | support | support | support | pending | n/a |
+| Gemini CLI | native | support | converted | support | pending | native |
+| GitHub Copilot | native | native | converted | native | no | no |
+| GLM (Z.ai) | no | no | no | no | no | no |
+| Grok Build | native | native | converted | native | pending | no |
+| Hermes | support | support | support | support | native | n/a |
+| Kimi Code | native | support | converted | support | pending | native |
+| Kiro | native | native | converted | native | pending | n/a |
+| Muse Code | native | no | no | native | pending | no |
+| Open-Claw | support | support | support | support | no | n/a |
+| OpenCode | native | support | converted | support | native | n/a |
+| Qwen Code | native | native | converted | support | native | n/a |
+| Trae | native | no | converted | native | pending | no |
+| Windsurf | native | native | converted | native | pending | no |
+| Zed | native | no | no | native | pending | no |
+
+- **Команды** преобразуются для всех харнессов, а **шаблоны** — это вспомогательные
+  файлы, кроме GLM — бэкенда модели, который не принимает содержимое такого рода.
+- **Строки состояния и стили вывода** получает только Claude Code.
+- **Запуск помощников** работает средствами самого харнесса, кроме Muse Code, Zed и
+  GLM.
+- **Инструкции** записываются для всех харнессов, кроме GLM. В Claude Code файл
+  `CLAUDE.md` принадлежит вам, а Apothem держит в нём один блок.
+- **Ограничения инструментов** (собственные ограничения Apothem на файлы с
+  секретами, разрушающие команды и запись по сети) пока не записываются в настройки
+  разрешений Kimi Code и Muse Code.
+
+Значения берутся из
+[`harness_registry_data.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/harness_registry_data.py),
+где они записаны как `native`, `converted`, `support-tree`, `unsupported`,
+`discovery-pending` и `not-applicable`; седьмое, `profile-projected`, не
+используется.
+
+### Что теряется при преобразовании
+
+У преобразованного набора команд, помощников или правил есть карта
+`conversion_losses` в файле `capabilities.yml` адаптера, по одной записи на каждое
+поле frontmatter источника. Тест создаёт каждый преобразованный файл и сравнивает
+его с этой картой.
+
+| Значение | Что происходит с полем |
+| --- | --- |
+| `native:<field>` | Харнесс читает его под этим именем |
+| `sidecar:<path>` | Записывается в файл рядом с преобразованным, например `agents/openai.yaml` у Codex |
+| `filename` | Передаётся именем файла или папки |
+| `inlined` | Переносится в текст |
+| `ignored` | Остаётся в файле, но харнесс его не читает |
+| `dropped` | Не включается |
+
+## Общие корневые папки
+
+Некоторые инструменты загружают файлы, которые Apothem установил для другого
+инструмента. Установка владельца или соустановщика ставит содержимое Apothem перед
+каждым читателем; установка читателя ничего в папку не добавляет.
+
+| Путь | Владелец | Соустановщики | Читатели |
+| --- | --- | --- | --- |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Нет: на эти файлы ссылаются установленные навыки и файлы инструкций |
+| `~/.kiro/skills/` | Kiro | Нет | Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | Нет | Muse Code, OpenCode, Windsurf |
+| `~/.gemini/GEMINI.md` | Antigravity | Нет | Gemini CLI |
+| `<project>/AGENTS.md` | Kimi Code | Нет | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
+| `<project>/.agents/AGENTS.md` | Muse Code | Нет | Antigravity |
+| `<project>/GEMINI.md` | Gemini CLI | Нет | Antigravity, GitHub Copilot, Zed |
+| `<project>/.github/copilot-instructions.md` | GitHub Copilot | Нет | Zed |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Grok Build | Нет | Hermes, Windsurf |
+
+Соустановщики записывают те же файлы, что и владелец, поэтому папка появляется,
+какой бы из них вы ни установили. Удаление убирает её, только когда ею не
+пользуется никакая другая установка
+([общие папки](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
+
+Читатель указан, когда документация его поставщика показывает, что он загружает
+этот путь по умолчанию. Страницы и даты, когда они прочитаны, записаны в
+`SHARED_ROOTS` в `harness_registry_data.py`.
+
+### Когда читатель загружает путь
+
+Читатель, которого здесь нет, загружает путь всегда.
+
+| Путь | Читатель | Условие |
+| --- | --- | --- |
+| `~/.agents/skills/` | Antigravity | В релизах CLI и App с конца ноября 2026 года |
+| | Open-Claw | Не загружает, когда `OPENCLAW_STATE_DIR` называет другой каталог состояния |
+| | DeepSeek Harness | Не загружает, когда `DSH_AGENTS_HOME` называет другую папку |
+| `~/.kiro/skills/` | Windsurf | Пока включён `read_config_from.kiro` (по умолчанию) |
+| `~/.claude/CLAUDE.md` | OpenCode | Только когда в его папке конфигурации (по умолчанию `~/.config/opencode/`) нет `AGENTS.md` и ни `OPENCODE_DISABLE_CLAUDE_CODE`, ни `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` не равна `1`. OpenCode 2: в релизах с середины ноября 2026 года |
+| | Muse Code | Если только ваши пользовательские правила не лежат в его собственной папке конфигурации |
+| | Windsurf | Пока включён `read_config_from.claude` (по умолчанию) |
+| `<project>/AGENTS.md` | Claude Code | В релизах, названных на его [странице о памяти](https://code.claude.com/docs/en/memory#agents-md); в примечании об установке указан первый. Решает настройка **Project instructions**. По умолчанию: только когда в проекте, рабочей папке и папках выше нет `CLAUDE.md`, `.claude/CLAUDE.md` или `CLAUDE.local.md` (`~/.claude/CLAUDE.md` не считается). `claude-md-and-agents-md`: всегда. `claude-md`, `managed-only`: никогда. [Другие случаи](/docs/harnesses/claude-code) |
+| | CodeBuddy | Только когда в проекте нет `CODEBUDDY.md` |
+| | Codex | Только когда рядом нет `AGENTS.override.md` |
+| | Hermes | Только когда в проекте нет `.hermes.md` или `HERMES.md` и рядом нет `AGENTS.override.md`. [Другие случаи](/docs/harnesses/hermes) |
+| | Muse Code | Только в рабочей области, которой вы доверяете. Тогда он пропускает `.agents/AGENTS.md`, файл, который записывает его собственная установка |
+| | Qwen Code | Только когда `context.fileName` не задано или называет этот файл |
+| | Zed | Только когда нет ни одного из файлов, стоящих перед ним в списке Zed |
+| `<project>/GEMINI.md`, `<project>/.github/copilot-instructions.md` | Zed | То же правило |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Hermes | Только когда в проекте нет `.hermes.md`, `HERMES.md`, `AGENTS.override.md`, `AGENTS.md` или `CLAUDE.md` |
+| | Windsurf | Пока включён импорт этой папки в Devin (по умолчанию) |
+
+Zed загружает первый из файлов `.rules`, `.cursorrules`, `.windsurfrules`,
+`.clinerules`, `.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`,
+`CLAUDE.md` и `GEMINI.md`. Его установка записывает `.rules`, поэтому в таком
+проекте он не загружает никакой другой.
+
+### Навыки, показанные дважды
+
+- **Windsurf вместе с Kiro:** Devin показывает каждый навык как `/agents:<name>` и
+  `/kiro:<name>`. Как выключить импорт из Kiro, показано на
+  [странице Windsurf](/docs/harnesses/windsurf).
+- **Antigravity вместе с установкой, которая пишет в `~/.agents/skills/`:**
+  собственная копия Antigravity лежит в его плагине. Его документация даёт две формы
+  имени навыка плагина: `apothem:<skill>`, при которой каждый навык показывается
+  дважды, и `/<skill>`, при которой обе копии получают одно имя и не сказано, какая
+  запускается. Текст в обеих одинаковый.
+
+### Папки, которые не являются общими
+
+- `~/.codebuddy/skills/`, `~/.trae/skills/` и `~/.codex/agents/`: их загружает
+  только инструмент, которому они принадлежат. CodeBuddy, Kiro и Trae получают свои
+  папки навыков, потому что в их документации не сказано, что они загружают
+  `~/.agents/skills/` по умолчанию. Trae загружает `.agents/skills/` проекта только
+  после того, как вы включите настройку.
+- `~/.config/apothem/agents/`: справочные файлы, которые записывает только
+  установка Cline.
+- `~/.claude/skills/` и `~/.claude/agents/`: первую читает OpenCode, а Grok Build —
+  обе, но установка Claude Code не записывает ни в одну.
+
+## Имена команд для каждого способа установки
+
+Плагин или расширение и `apothem install` дают инструменту одни и те же имена
+команд и навыков. Где у имён нет префикса, никакая установка не записывает имя,
+которое инструмент использует сам согласно его документации. Инструменты, читающие
+`~/.agents/skills/`, исключают также имена друг друга. В документации Antigravity не
+сказано, какое имя берёт верх, поэтому и его установка исключает такие имена.
+
+| Инструмент | Установка плагина или расширения | `apothem install` | Имена | Исключены |
+|------|-----------------------------|-------------------|-------|----------|
+| Antigravity | Нет | Навыки в папке плагина Apothem, которую записывает установка | `apothem:<name>` или `/<name>` | `goal`, `plan` |
+| Claude Code | Плагин | Записывает и регистрирует тот же плагин | `/apothem:<name>` | Нет |
+| Cline | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| CodeBuddy | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
+| Codex | Плагин с одним навыком `apothem` | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| DeepSeek Harness | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| Gemini CLI | Расширение с одной командой `/apothem` | Команды и навыки | `/<name>` | `plan` |
+| GitHub Copilot | Расширение VS Code, выполняющее `apothem install` | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| GLM (Z.ai) | Нет | Ни команд, ни навыков | Нет | Нет |
+| Grok Build | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| Hermes | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
+| Kimi Code | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
+| Kiro | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan` |
+| Muse Code | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| Open-Claw | Нет | Команды в виде навыков и навыки | `/<name>` | `goal` |
+| OpenCode | Нет | Команды и навыки | `/<name>` | Нет |
+| Qwen Code | Расширение с одной командой `/apothem` | Команды и навыки | `/<name>` | `goal`, `plan` |
+| Trae | Нет | Команды в виде навыков и навыки | `/<name>` | `plan` |
+| Windsurf | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+| Zed | Нет | Команды в виде навыков и навыки | `/<name>` | `goal`, `plan`, `research` |
+
+- **Codex, Gemini CLI и Qwen Code:** плагин или расширение несёт только эту одну
+  запись, которая выполняет `apothem install` через `npx` на установленном вами
+  релизе. Сам `apothem install` эту запись не создаёт; без плагина запускайте
+  `apothem` в терминале.
+- **Gemini CLI и Qwen Code:** ваша собственная команда с именем `apothem` имеет
+  преимущество, а команда расширения становится `/apothem.apothem`.
+- **Antigravity:** чтобы увидеть, какое имя показано у вас, откройте **Settings**,
+  проект, затем **Customizations** или выполните `/skills` в CLI.
+
+## Проверки, поддерживающие актуальность
+
+Для тех, кто вносит вклад. В папке каждого адаптера, `src/apothem/harnesses/<name>/`,
+есть `STANDARD-CONVENTION-PIN.md`, где записаны страницы поставщика, которым он
+следует, и когда они прочитаны. Еженедельный монитор соглашений запускает все три
+проверки и создаёт issue, когда какая-то не проходит.
+
+| Проверка | Не проходит при | Сообщает без провала |
+| --- | --- | --- |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | Pin старше 90 дней, без URL поставщика, с просроченной целью обнаружения или с датированным утверждением старше pin более чем на 90 дней. Запускается также для каждого pull request и перед релизом | |
+| `python scripts/dev/check_vendor_urls.py` | Страница, на которую есть ссылка, переехала или исчезла, хост больше не разрешается, плохой сертификат | Тайм-ауты, отклонённые соединения, ошибки сервера и хост, который разрешается только в адрес-заглушку; его страницы нужно проверить вручную |
+| `python scripts/dev/check_vendor_releases.py` (`--list` выводит каналы) | Код выхода 2: новая мажорная версия, релиз после срабатывания триггера, изменённое перенаправление установщика, отсутствующий пакет, тег или релиз. Код выхода 1: неверная запись | Более новая минорная или патч-версия, если только уровень `watch` канала её не называет, и реестр, который не отвечает |
+
+Когда сдвигаете дату pin вперёд, перечитайте и его более старые утверждения:
+утверждению может быть до 180 дней, прежде чем его pin перестанет проходить
+проверку.
+
+### Каналы релизов
+
+В `scripts/dev/vendor-release-channels.json` записана последняя проверенная версия
+каждого харнесса или причина, по которой у него нет канала, доступного скрипту:
+Antigravity, Grok Build, Kiro, Muse Code, Trae и Windsurf.
+
+- Первое число — это мажорная версия, включая 0, поэтому переход с 0.26 на 0.27 —
+  минорное изменение. Это касается Codex, Gemini CLI, GLM, Hermes и Qwen Code.
+  DeepSeek Harness задаёт `watch: minor`, поэтому там такая проверка не проходит.
+- Open-Claw использует календарные версии, поэтому сообщается о каждом релизе и ни
+  один не приводит к провалу.
+- Перепроверив pin, обновите `reviewed`, `reviewed_on` и `reviewed_from`.
+- Триггер на версию проваливает проверку каждую неделю, пока вы не уберёте или не
+  измените его. Триггер на адрес установщика перестаёт срабатывать, когда
+  `reviewed` содержит новую цель, поэтому записывайте её только после того, как
+  приняли меры.
+
+У OpenCode четыре канала, потому что две его мажорные версии выпускаются
+параллельно. `opencode.ai/install` устанавливает OpenCode 2, если вы не просите
+версию 1.x, а пакет `opencode-ai` по-прежнему устанавливает OpenCode 1 (и то и
+другое прочитано 2026-12-22). Apothem записывает форматы OpenCode 1 для обеих:
+OpenCode 1 читает их как есть, а OpenCode 2 переводит. За изменениями следят два
+триггера: переход `opencode-ai` выше мажорной версии 1 и перенаправление
+`opencode.ai/install` на другой скрипт. Изменение внутри этого скрипта не
+замечается. Документация OpenCode 2 не называет даты окончания такого перевода,
+поэтому это нужно проверить вручную не позднее 2027-03-22.

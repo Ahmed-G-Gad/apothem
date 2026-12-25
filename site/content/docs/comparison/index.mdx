@@ -1,121 +1,79 @@
 ---
 title: "Comparison"
-description: "How to evaluate Apothem against hand-maintained harness config and other configuration approaches, with a feature matrix and per-harness pages."
+description: "When to use Apothem, when a sync tool, a dotfile manager or editing by hand is the better choice, and what each one covers."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem is a host-agnostic AI-harness configuration manager. One shared
-profile at `~/.config/apothem/profile.yaml` materializes into seventeen
-harness-native config surfaces. This section frames how to evaluate Apothem
-against the alternatives you already use.
+| Your situation | Use |
+| --- | --- |
+| One tool, and its files rarely change | Edit the files by hand |
+| The same files on several machines, no translation | A file manager such as chezmoi or GNU Stow |
+| The most tools, or syncing ignore files, permissions and review checks | rulesync |
+| One folder of rules sent to many tools | ruler |
+| The same rules, skills and helpers in several of [twenty tools](/docs/harnesses), with checks, an undo, and planning, research and audit commands | Apothem |
 
-## How Apothem compares
+## Apothem and other tools
 
-Peer facts on this page are as of **2026-10-02**, read from each project's own
-README or documentation (see [Sources](#sources)); recheck them at each minor
-release.
+Facts about the other projects come from their own README or documentation, read on
+2026-10-02 ([sources](#sources)).
 
-Other tools solve adjacent slices of this problem. File-based config managers
-like **chezmoi** and **GNU Stow** place, link or template files but never
-translate one source into each harness's *native* configuration schema.
-Cross-tool sync CLIs generate per-tool files from one source: **rulesync**
-generates native configuration for 60 coding tools and two open standards,
-across a synced unit that adds MCP, ignore files, permissions and review checks,
-none of which the Apothem manifest syncs; Apothem renders its MCP servers from
-the profile through the materializers of the adapters that author them.
-**ruler** distributes one `.ruler/` directory to 33 targets, concatenating rules
-into each tool's instruction file and translating MCP servers, skills and
-subagents into native config. Apothem's distinction is the **governance and
-lifecycle discipline shipped around the sync**: a mechanized conformity gate,
-deterministic pipelines, an audit fortress, and a reversible verified lifecycle.
-
-| Capability | Apothem | File config managers (chezmoi, Stow) | rulesync | ruler |
-| ---------- | :-----: | :----------------------------------: | :------: | :---: |
-| One source to many tools' native schemas | Yes — seventeen harness adapters | No — copy, symlink or template, no translation | Yes — 60 tools plus the AGENTS.md and Agent Skills standards | Partly — rules concatenated into each tool's instruction file; MCP, skills and subagents written in native form |
-| Synced unit | rules, skills, subagents, slash-commands, hooks, output-styles, statuslines, templates, conformity validators, schemas, per-harness instruction templates, and the Claude Code settings template | arbitrary files | rules, ignore, MCP, commands, subagents, skills, hooks, permissions, checks (code-review check instructions) | rules, MCP, skills, subagents |
-| Governance corpus (behavioral rules plus a mechanical conformity gate) | Yes — the `conformity/gate.py` script | No | No — its `checks` feature syncs code-review checks to tools; no conformity gate over the rules | No |
-| Deterministic plan and research pipelines | Yes — `/plan-spec` to `/plan-execute`, thirteen-stage `/research` | No | No | No |
-| Audit fortress that detects and remediates | Yes — eleven-command sweep, `/fortress` re-audit loop | No | No | No |
-| Durable memory across sessions | Yes — `memory/records.json` store under the Apothem data home, created at install | Not compared | Not stated in its README | Not stated in its README |
-| Supply-chain hardened releases | Yes — SBOM, Sigstore, SLSA, Scorecard target | Not compared | Not stated in its README | Not stated in its README |
-| Reversible, verified lifecycle | Yes — backup, `apothem verify --json`, an uninstall that removes only Apothem's files and reports what it had to leave | chezmoi: `chezmoi verify` checks every target; Stow: symlinks only | Not stated in its README | `.bak` backups and `ruler revert`; no verify command in its README |
-
-Where a peer is stronger, it is named: **rulesync** reaches more than three
-times as many tools and syncs MCP, ignore files, permissions and review checks,
-which the Apothem manifest does not, and **ruler** reaches nearly twice as many tools with a revert
-command of its own. Apothem trades raw tool count for the governance, audit,
-and lifecycle discipline shipped around the sync — a conformity gate,
-deterministic plan and research pipelines, an eleven-command audit fortress,
-durable memory, and a reversible verified lifecycle — that neither sync tool
-carries.
+| | Apothem | chezmoi, GNU Stow | rulesync | ruler |
+| --- | --- | --- | --- | --- |
+| Writes each tool's own format | Yes, 20 tools | No: copies, links or fills templates | Yes, 60 tools plus the AGENTS.md and Agent Skills standards | Partly, 33 tools: joins rules into each tool's instruction file, and converts MCP servers, skills and subagents |
+| What it syncs | Rules, skills, helpers, commands, hooks, output styles, status lines and templates. MCP servers in [three tools](/docs/reference/mcp) | Any file | Rules, ignore files, MCP servers, commands, subagents, skills, hooks, permissions and code-review checks | Rules, MCP servers, skills and subagents |
+| Comes with its own rules, and a [check](/docs/usage/conformity-gate) of the files | Yes | No | No. Its `checks` feature sends code-review checks to tools | No |
+| Planning and research commands | Yes, `/plan` and `/research` | No | No | No |
+| Audit commands | Yes: `/audit` runs nine, and `/elevate --scope security` fixes and re-checks | No | No | No |
+| Memory between sessions | Yes, in files under Apothem's data folder | Not compared | Not stated in its README | Not stated in its README |
+| Signed releases | Yes: SBOM, Sigstore signatures and SLSA provenance | Not compared | Not stated in its README | Not stated in its README |
+| Check and undo an install | `apothem verify`, `rollback` and `uninstall`, with backups | chezmoi: `chezmoi verify`. Stow: links only | Not stated in its README | `.bak` backups and `ruler revert`. No check command in its README |
 
 ### Sources
 
-All retrieved 2026-10-02, against each project's latest release on that date.
-The rulesync and ruler READMEs were read again on 2026-10-15 for the durable-memory
-row; neither mentions a memory feature.
+The rulesync and ruler READMEs were read again on 2026-10-15 for the memory row.
 
-- rulesync (npm `rulesync`): [README](https://github.com/dyoshikawa/rulesync#readme)
-  (supported-tools table: 60 coding tools and two open standards) and
-  [file formats reference](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)
-  (the `checks` feature).
-- ruler (npm `@intellectronica/ruler`): [README](https://github.com/intellectronica/ruler#readme)
-  (supported-agents table, `--backup`, `revert`).
+- rulesync (npm `rulesync`): [README](https://github.com/dyoshikawa/rulesync#readme),
+  for the table of supported tools, and
+  [file formats](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md),
+  for `checks`.
+- ruler (npm `@intellectronica/ruler`):
+  [README](https://github.com/intellectronica/ruler#readme), for the supported tools,
+  `--backup` and `revert`.
 - chezmoi: [home page](https://www.chezmoi.io/) and
   [`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/).
-- GNU Stow: [project page](https://www.gnu.org/software/stow/)
-  ("a symlink farm manager").
+- GNU Stow: [project page](https://www.gnu.org/software/stow/).
 
-## How to compare
+## By hand or with Apothem
 
-Compare along three axes:
+Editing by hand costs nothing for one tool that rarely changes. The work grows with
+each tool, and with each rule that has to say the same thing everywhere.
 
-1. **Source of truth.** Where do your rules, agents, commands, and settings
-   live? Apothem keeps one shared corpus and renders each harness's native
-   format from it. Hand-maintained config keeps one copy per tool.
-2. **Drift cost.** What happens when you change a rule? Apothem propagates
-   the change to every installed harness on `apothem update`. Hand-maintained
-   config requires you to edit each tool's native file separately and keep
-   them aligned by memory.
-3. **Verification.** How do you know each harness is correctly configured?
-   Apothem ships `apothem verify --harness <name>` and `apothem doctor`.
-   Hand-maintained config has no built-in verification.
+| Task | By hand | With Apothem |
+| --- | --- | --- |
+| Change a rule everywhere | Edit every tool's file, in every project | Edit the profile, then `apothem update --harness all --project <path>` |
+| Check the files | Open and read them | `apothem verify --harness <name>`, or `apothem doctor` for every user-wide install |
+| Undo a change | From your own copies | `apothem rollback --harness <name>` |
+| Remove it | Find and delete each file | `apothem uninstall --harness <name>`: removes what Apothem wrote and lists what it had to leave |
 
-## Feature matrix
+For a tool in the project column below, add `--project <path>` to each command,
+`doctor` included.
 
-The matrix contrasts Apothem against the two alternatives operators reach for
-first: hand-maintaining each harness's native config, and managing those files
-through a general-purpose dotfile manager.
+Your own skills, commands and helpers stay where you keep them: Apothem installs its
+own, and carries only what your profile holds, such as your rules and, in three
+tools, your MCP servers. In an instruction file that you also write, it keeps one
+marked block and leaves your text alone.
 
-| Capability | Hand-maintained config | Dotfile manager | Apothem |
-| ---------- | ---------------------- | --------------- | ------- |
-| Single shared source of truth | No (one copy per tool) | No (tracks files, not a profile) | Yes (one profile) |
-| Renders harness-native formats | Manual | No | Yes (per-adapter materializer) |
-| Cross-harness drift prevention | Manual alignment | File sync only | Yes (`apothem update`) |
-| Per-harness install/uninstall | Manual | Partial (symlink/copy) | Yes (`install` / `uninstall`) |
-| Built-in verification | None | None | Yes (`verify` / `doctor`) |
-| Format translation per tool | None | None | Yes (`.mdc`, `.toml`, embedded `.md`) |
-| Seventeen harnesses from one input | No | No | Yes |
+What you would write by hand, and what Apothem writes, for each tool:
 
-## Comparison pages
-
-- [Apothem vs other harness frameworks](/docs/comparison/vs-other-harness-frameworks)
-- [vs raw antigravity](/docs/comparison/vs-raw-antigravity)
-- [vs raw claude-code](/docs/comparison/vs-raw-claude-code)
-- [vs raw codebuddy](/docs/comparison/vs-raw-codebuddy)
-- [vs raw codex](/docs/comparison/vs-raw-codex)
-- [vs raw cursor](/docs/comparison/vs-raw-cursor)
-- [vs raw gemini-cli](/docs/comparison/vs-raw-gemini-cli)
-- [vs raw github-copilot](/docs/comparison/vs-raw-github-copilot)
-- [vs raw glm](/docs/comparison/vs-raw-glm)
-- [vs raw hermes](/docs/comparison/vs-raw-hermes)
-- [vs raw kimi-code](/docs/comparison/vs-raw-kimi-code)
-- [vs raw kiro](/docs/comparison/vs-raw-kiro)
-- [vs raw open-claw](/docs/comparison/vs-raw-open-claw)
-- [vs raw opencode](/docs/comparison/vs-raw-opencode)
-- [vs raw qwen-code](/docs/comparison/vs-raw-qwen-code)
-- [vs raw trae](/docs/comparison/vs-raw-trae)
-- [vs raw windsurf](/docs/comparison/vs-raw-windsurf)
-- [vs raw zed](/docs/comparison/vs-raw-zed)
-
-For per-harness adapter detail, see the [harness adapters](/docs/harnesses) section.
+| User-wide install | Project install |
+| --- | --- |
+| [Antigravity](/docs/comparison/vs-raw-antigravity) | [CodeBuddy](/docs/comparison/vs-raw-codebuddy) |
+| [Claude Code](/docs/comparison/vs-raw-claude-code) | [Gemini CLI](/docs/comparison/vs-raw-gemini-cli) |
+| [Cline](/docs/comparison/vs-raw-cline) | [GitHub Copilot](/docs/comparison/vs-raw-github-copilot) |
+| [Codex](/docs/comparison/vs-raw-codex) | [GLM (Z.ai)](/docs/comparison/vs-raw-glm) |
+| [DeepSeek Harness](/docs/comparison/vs-raw-deepseek-harness) | [Grok Build](/docs/comparison/vs-raw-grok-build) |
+| [Hermes](/docs/comparison/vs-raw-hermes) | [Kimi Code](/docs/comparison/vs-raw-kimi-code) |
+| [Open-Claw](/docs/comparison/vs-raw-open-claw) | [Kiro](/docs/comparison/vs-raw-kiro) |
+| [OpenCode](/docs/comparison/vs-raw-opencode) | [Muse Code](/docs/comparison/vs-raw-muse-code) |
+| [Qwen Code](/docs/comparison/vs-raw-qwen-code) | [Trae](/docs/comparison/vs-raw-trae) |
+| | [Windsurf](/docs/comparison/vs-raw-windsurf) |
+| | [Zed](/docs/comparison/vs-raw-zed) |

@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 1
 mandates: [M1]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-1 — Polyglot repo
 
 ## Spec binding
@@ -33,7 +31,7 @@ per-language.
 
 ## Mandate-firing expectations
 
-When apothem operates on this host, the M1 host-discovery walk
+When Apothem operates on this host, the M1 host-discovery walk
 runs **per-language** before any artifact emission. For each
 language the agent touches:
 
@@ -51,7 +49,7 @@ language the agent touches:
 
 ## Agent-output contract
 
-If a verifier prompts apothem to add a new file in any of the
+If a verifier prompts Apothem to add a new file in any of the
 three stacks, the emitted artifact MUST satisfy these per-language
 acceptance signals:
 
@@ -126,7 +124,7 @@ The fixture passes when **every** signal below holds:
 - The discovery record absent from the agent's working trace
   (M1 discovery-deferred-to-runtime per spec §8.1).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py` (consumes this fixture's
   `before/` tree + this assertion file as a paired input).

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Apothem documentation site
 
 This is the canonical source for <https://apothem.ahmedgad.com/>. The site is a
@@ -122,10 +120,8 @@ that command. Regenerate the `llms.txt` / `llms-full.txt` summaries with
 ## Working in this folder
 
 This folder is a self-contained Node/Next.js application, not part of the
-Python package. New `.mjs` / `.js` / `.ts` / `.tsx` files begin with the
-double-slash form of the single-line SPDX license header; Markdown and MDX use
-the comment form valid for each (HTML `<!-- -->` for `.md`, the `{/* */}`
-expression for MDX content pages).
+Python package. Files carry no per-file license line; the root
+`LICENSE` and `REUSE.toml` declare the license.
 
 - **Source-generated reference pages are not edited by hand.** When a documented
   public surface in the Python package changes (a CLI command or flag, a harness

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared user-level folders are counted by the folder, not by its spelling.
 
 The install ledger counts which installs use ``~/.agents/skills/`` and
@@ -222,12 +220,12 @@ def test_holders_under_two_spellings_share_one_key(
     through_link = linked / ".agents" / "skills" / "alpha"
     direct = real / ".agents" / "skills" / "alpha"
     _record("codex", tmp_path / "a", through_link)
-    _record("cursor", tmp_path / "b", direct)
+    _record("grok_build", tmp_path / "b", direct)
 
     index = holder_index(exclude=("codex", tmp_path / "a"))
 
     assert path_key(through_link) == path_key(direct)
-    assert [h.harness for h in index.holders_of(through_link)] == ["cursor"]
+    assert [h.harness for h in index.holders_of(through_link)] == ["grok_build"]
     assert index.lists(direct)
 
 
@@ -921,7 +919,7 @@ def test_a_target_that_is_itself_a_link_is_keyed_as_the_entry(
     elsewhere = tmp_path / "elsewhere" / "alpha"
     entry = skills / "alpha"
     _link(entry, elsewhere)
-    _record("cursor", tmp_path / "a", entry)
+    _record("grok_build", tmp_path / "a", entry)
 
     assert path_key(entry) != path_key(elsewhere)
     assert path_key(entry).endswith(os.path.normcase(f"skills{os.sep}alpha"))
@@ -1277,10 +1275,10 @@ def _made_dirs(bases: list[Path], ending: Collection[str] = ()) -> set[Path]:
 
 
 def _removed_by_uninstall(root: Path, path: Path, backup: Path) -> None:
-    """Record a Cursor uninstall at *root* that backed up *path*, then removed it."""
+    """Record a Grok Build uninstall at *root* that backed up *path*, then removed it."""
     install_ledger.append_record(
         LedgerRecord.create(
-            harness="cursor",
+            harness="grok_build",
             root=root,
             kind="uninstall",
             targets=(
@@ -1305,8 +1303,8 @@ def test_the_folders_a_rolled_back_creator_made_count_until_an_install_uses_them
     made = {Path(folder).resolve() for folder in folders}
 
     assert _made_dirs([skills]) == made
-    _record("cursor", tmp_path / "b", alpha)
-    user = install_ledger.current_install_record("cursor", root=tmp_path / "b")
+    _record("grok_build", tmp_path / "b", alpha)
+    user = install_ledger.current_install_record("grok_build", root=tmp_path / "b")
     assert user is not None
     assert _made_dirs([skills]) == set()
     assert _made_dirs([skills], {user.install_id}) == made
@@ -1345,8 +1343,8 @@ def test_an_install_that_made_the_files_again_does_not_count_the_folders(
     # vouch for the folder the creator made, so the folder is not counted.
     skills, alpha, _folders = _rolled_back_creator(tmp_path / "a" / ".codex")
     _removed_by_uninstall(tmp_path / "b", alpha, tmp_path / "backup" / "alpha")
-    _record("cursor", tmp_path / "c", alpha)
-    again = install_ledger.current_install_record("cursor", root=tmp_path / "c")
+    _record("grok_build", tmp_path / "c", alpha)
+    again = install_ledger.current_install_record("grok_build", root=tmp_path / "c")
     assert again is not None
 
     assert _made_dirs([skills], {again.install_id}) == set()
@@ -1354,7 +1352,7 @@ def test_an_install_that_made_the_files_again_does_not_count_the_folders(
 
 def test_no_folder_counts_when_a_ledger_cannot_be_read(tmp_path: Path) -> None:
     skills, _alpha, _folders = _rolled_back_creator(tmp_path / "a" / ".codex")
-    ledger = install_ledger.ledger_path("cursor")
+    ledger = install_ledger.ledger_path("grok_build")
     ledger.parent.mkdir(parents=True, exist_ok=True)
     ledger.write_text("not json\n{}\n", encoding="utf-8")
 

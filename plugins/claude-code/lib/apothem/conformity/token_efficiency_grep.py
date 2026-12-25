@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag filler phrases, throat-clearing openers, and content-free qualifiers.
 
 Why this enforcement exists. The clean-room generation rule §5 (Prose and
@@ -115,6 +113,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Post-conditions: `result.passed` is True iff zero filler phrases and
     zero content-free qualifiers were found outside fenced code blocks,
     inline-code spans, quoted lines, or HTML comment regions.
+
+    Returns:
+        The report, with one finding per phrase.
     """
     findings: list[Finding] = []
     inside_fence = False

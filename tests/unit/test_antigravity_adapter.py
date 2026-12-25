@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the antigravity harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter, and the move of
@@ -573,3 +571,20 @@ def test_a_link_directly_inside_the_plugin_folder_is_named_at_uninstall(
     warned = {w.path for w in run.warnings}
     assert {str(plugin / "linked"), str(plugin / "dangling")} <= warned
     assert _is_link(plugin / "linked")
+
+
+def test_the_plugin_ships_what_its_manifest_names(
+    adapter: AntigravityAdapter, gemini: Path
+) -> None:
+    """The listing fields hold, and the logo and README are in the plugin."""
+    adapter.install({})
+    plugin = gemini / _PLUGIN
+    manifest = json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))
+    assert (plugin / manifest["logo"]).read_text(encoding="utf-8").startswith("<svg")
+    prompts = manifest["suggestedPrompts"]
+    assert 1 <= len(prompts) <= 3
+    readme = (plugin / "README.md").read_text(encoding="utf-8")
+    assert all(prompt in readme for prompt in prompts)
+    adapter.uninstall()
+    assert not (plugin / manifest["logo"]).exists()
+    assert not (plugin / "README.md").exists()

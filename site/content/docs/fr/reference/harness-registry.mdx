@@ -1,314 +1,37 @@
 ---
-title: "Registre des environnements"
-description: "Référence technique du registre des adaptateurs d'environnement intégrés d'Apothem."
+title: "Registre des harnais"
+description: "Référence technique du registre des adaptateurs de harnais intégrés à Apothem."
 machineTranslated: true
-sourceHash: "ffc4cc189577325d"
+sourceHash: "dad991f106e4c181"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Le registre des environnements est l'inventaire des adaptateurs qui fait foi,
-utilisé par la CLI, la documentation, les tests de fixtures et la validation des
-épinglages de convention. La source d'exécution est
-`src/apothem/lib/harness_registry.py` ; chaque ligne ci-dessous est traçable
-jusqu'à ce registre, jusqu'au `capabilities.yml` propre à chaque adaptateur et
-jusqu'au `STANDARD-CONVENTION-PIN.md` de chaque adaptateur.
+Les vingt harnais dans lesquels Apothem installe : où chacun reçoit ses fichiers, ce
+qu'il advient de chaque type de contenu, quels dossiers plusieurs outils lisent et
+comment les noms de commandes diffèrent. Chaque harnais a aussi
+[sa propre page](/docs/harnesses).
 
-## Matrice du registre
+## Où chaque harnais reçoit ses fichiers
 
-| Environnement | Nom d'installation | Portée | Format | Cibles | MCP | Épinglage de convention |
-| --- | --- | --- | --- | --- | --- | --- |
-| Antigravity | `antigravity` | user | markdown | `~/.gemini/GEMINI.md` ; `~/.gemini/config/plugins/apothem/` | discovery-pending | `src/apothem/harnesses/antigravity/STANDARD-CONVENTION-PIN.md` |
-| Claude Code | `claude-code` | user | json | `~/.claude/settings.json` ; `~/.claude/CLAUDE.md` ; `agents`, `rules`, `skills`, `statuslines`, `output-styles` natifs ; `~/.claude/.apothem/support/` | discovery-pending | `src/apothem/harnesses/claude_code/STANDARD-CONVENTION-PIN.md` |
-| CodeBuddy | `codebuddy` | project | markdown | `<project>/.codebuddy/rules/apothem-rules.md` ; `<project>/.codebuddy/agents/` ; `<project>/.codebuddy/settings.local.json` ; `<project>/.apothem/support/hooks/` ; `~/.codebuddy/skills/` ; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/codebuddy/STANDARD-CONVENTION-PIN.md` |
-| Codex | `codex` | user | markdown | `~/.codex/AGENTS.md` ; `hooks.json` ; `hooks/` ; `agents/*.toml` ; `~/.agents/skills/` ; `~/.config/apothem/` | discovery-pending | `src/apothem/harnesses/codex/STANDARD-CONVENTION-PIN.md` |
-| Cursor | `cursor` | project | mdc | `<project>/.cursor/rules/apothem-rules.mdc` ; `<project>/.cursor/agents/` ; `<project>/.cursor/hooks.json` ; `<project>/.apothem/support/cursor/hooks/` ; `~/.agents/skills/` ; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/cursor/STANDARD-CONVENTION-PIN.md` |
-| Gemini CLI (ancien ; les nouveaux utilisateurs choisissent Antigravity) | `gemini-cli` | project | markdown | `<project>/GEMINI.md` ; `<project>/.gemini/{commands,skills,agents}/` ; `<project>/.gemini/.apothem/support/` | discovery-pending | `src/apothem/harnesses/gemini_cli/STANDARD-CONVENTION-PIN.md` |
-| GitHub Copilot | `github-copilot` | project | markdown | `<project>/.github/copilot-instructions.md` ; `<project>/.github/agents/` ; `<project>/.github/hooks/apothem.json` ; `<project>/.apothem/support/github-copilot/hooks/` ; `~/.agents/skills/` ; `~/.config/apothem/{rules,templates}/` | unsupported | `src/apothem/harnesses/github_copilot/STANDARD-CONVENTION-PIN.md` |
-| GLM (Z.ai) | `glm` | project | toml | `<project>/.apothem/providers/glm.toml` | unsupported | `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` |
-| Hermes | `hermes` | user | yaml | `~/.hermes/config.yaml` ; `~/.hermes/.apothem/support/` | native | `src/apothem/harnesses/hermes/STANDARD-CONVENTION-PIN.md` |
-| Kimi Code | `kimi-code` | project | markdown | `<project>/AGENTS.md` ; `<project>/.kimi-code/skills/` ; `<project>/.kimi-code/agents/` ; `<project>/.kimi-code/.apothem/support/` | discovery-pending | `src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md` |
-| Kiro | `kiro` | project | markdown | `<project>/.kiro/steering/apothem-rules.md` ; `<project>/.kiro/agents/` ; `<project>/.kiro/hooks/apothem.json` ; `<project>/.apothem/support/kiro/hooks/` ; `~/.kiro/skills/` ; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/kiro/STANDARD-CONVENTION-PIN.md` |
-| Open-Claw | `open-claw` | user | json | `~/.openclaw/openclaw.json` ; `~/.openclaw/.apothem/support/` ; `<workspace>/apothem/AGENTS.md` (chargé par le hook `bootstrap-extra-files` ; absent de la liste des cibles du registre, donc le tableau généré ci-dessous l'omet) | unsupported | `src/apothem/harnesses/open_claw/STANDARD-CONVENTION-PIN.md` |
-| OpenCode | `opencode` | user | json | `~/.config/opencode/opencode.json` ; `commands`, `skills`, `agents` natifs ; `~/.config/opencode/.apothem/support/` | native | `src/apothem/harnesses/opencode/STANDARD-CONVENTION-PIN.md` |
-| Qwen Code | `qwen-code` | user | json | `~/.qwen/settings.json` ; `~/.qwen/QWEN.md` ; `commands`, `skills`, `agents` natifs ; `~/.qwen/.apothem/support/` | native | `src/apothem/harnesses/qwen_code/STANDARD-CONVENTION-PIN.md` |
-| Trae | `trae` | project | markdown | `<project>/.trae/rules/apothem-rules.md` ; `<project>/.trae/agents/` ; `~/.trae/skills/` ; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/trae/STANDARD-CONVENTION-PIN.md` |
-| Windsurf | `windsurf` | project | markdown | `<project>/.devin/rules/apothem-rules.md` ; `<project>/.devin/agents/` ; `<project>/.devin/config.local.json` ; `<project>/.apothem/support/windsurf/hooks/` ; `~/.agents/skills/` ; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md` |
-| Zed | `zed` | project | markdown | `<project>/.rules` ; `~/.agents/skills/` ; `~/.config/apothem/{rules,templates}/` | discovery-pending | `src/apothem/harnesses/zed/STANDARD-CONVENTION-PIN.md` |
-
-## Prise en charge des cohortes de charge utile
-
-Les valeurs d'état sont `native`, `converted`, `support-tree`,
-`profile-projected`, `unsupported`, `not-applicable` et
-`discovery-pending`.
-
-Une cohorte `converted` est réécrite dans le format propre à l'environnement, et
-certains champs source n'y ont pas leur place. Pour chaque cohorte convertie de
-commandes, d'agents ou de règles, le `capabilities.yml` de l'adaptateur porte un
-mappage `conversion_losses` qui indique ce qu'il advient de chaque champ de
-frontmatter source :
-
-| Valeur | Signification |
-| --- | --- |
-| `native:<field>` | L'environnement le lit sous ce champ. |
-| `sidecar:<path>` | Il est écrit dans un fichier distinct, à côté du fichier converti, tel que `agents/openai.yaml` de Codex. |
-| `filename` | Le nom du fichier ou du dossier le porte. |
-| `inlined` | Il passe dans le texte du prompt ou du corps. |
-| `ignored` | Il reste dans le fichier, mais l'environnement ne le lit pas. |
-| `dropped` | Il est omis. |
-
-Un test rend chaque fichier converti et vérifie les mappages par rapport à la
-sortie.
-
-| Environnement | Charges utiles natives ou converties | Charges utiles en sous-arborescence de support | Avertissements non pris en charge ou en attente |
-| --- | --- | --- | --- |
-| Antigravity | commandes, agents et règles convertis ; skills, répartition de sous-agents et modèles de prompt système natifs | hooks, templates | barres d'état, output-styles ; découverte de MCP et de mémoire en attente |
-| Claude Code | commandes converties ; skills, hooks, agents, règles, barres d'état, output-styles et répartition de sous-agents natifs | templates | `CLAUDE.md` reste détenu par l'opérateur, à l'exception de l'unique bloc Apothem ; aucun modèle de prompt système écrit par l'adaptateur ; découverte de MCP en attente |
-| CodeBuddy | commandes et agents convertis ; skills, hooks, règles, répartition de sous-agents et modèles de prompt système natifs | templates | barres d'état, output-styles ; découverte de MCP en attente |
-| Codex | commandes et agents convertis ; skills, hooks, répartition de sous-agents et modèles de prompt système natifs | règles, templates | barres d'état, output-styles ; découverte de MCP en attente, car Apothem n'écrase pas `config.toml` |
-| Cursor | commandes et agents convertis ; skills, hooks, règles, répartition de sous-agents et modèles de prompt système natifs | templates | barres d'état, output-styles, mémoire ; découverte de MCP en attente |
-| Gemini CLI | commandes et agents convertis ; skills, répartition de sous-agents, modèles de prompt système et mémoire natifs | hooks, règles, templates | barres d'état, output-styles ; découverte de MCP en attente |
-| GitHub Copilot | commandes et agents convertis ; skills, hooks, règles, répartition de sous-agents et modèles de prompt système natifs | templates | barres d'état, output-styles, MCP, mémoire |
-| GLM (Z.ai) | aucune | aucune | commandes, skills, hooks, agents, règles, templates, barres d'état, output-styles, MCP, répartition de sous-agents, restrictions d'outils, modèles de prompt système, mémoire — GLM est un backend de modèle sans surface de configuration native |
-| Hermes | commandes converties ; modèles de prompt système, MCP et répartition de sous-agents natifs | skills, hooks, agents, règles, templates | barres d'état, output-styles |
-| Kimi Code | commandes et agents convertis ; skills, répartition de sous-agents, modèles de prompt système et mémoire natifs | hooks, règles, templates | barres d'état, output-styles ; découverte de MCP et des restrictions d'outils en attente |
-| Kiro | commandes et agents convertis ; skills, hooks, règles, répartition de sous-agents et modèles de prompt système natifs | templates | barres d'état, output-styles ; découverte de MCP en attente |
-| Open-Claw | commandes converties ; modèles de prompt système et répartition de sous-agents natifs | skills, hooks, agents, règles, templates | barres d'état, output-styles, MCP |
-| OpenCode | commandes et agents convertis ; skills, MCP, répartition de sous-agents et modèles de prompt système natifs | hooks, règles, templates | barres d'état, output-styles |
-| Qwen Code | commandes et agents convertis ; skills, hooks, MCP, répartition de sous-agents et modèles de prompt système natifs | règles, templates | barres d'état, output-styles |
-| Trae | commandes et agents convertis ; skills, règles, répartition de sous-agents et modèles de prompt système natifs | templates | hooks, barres d'état, output-styles, mémoire ; découverte de MCP en attente |
-| Windsurf | commandes et agents convertis ; skills, hooks, règles, répartition de sous-agents et modèles de prompt système natifs | templates | barres d'état, output-styles, mémoire ; découverte de MCP en attente |
-| Zed | commandes converties ; skills, règles et modèles de prompt système natifs | templates | hooks, agents, barres d'état, output-styles, répartition de sous-agents, mémoire ; découverte de MCP en attente |
-
-Le tableau omet les cellules que le registre marque `not-applicable` : les
-restrictions d'outils sur chaque environnement sauf `Kimi Code`
-(`discovery-pending`) et `GLM (Z.ai)` (`unsupported`), et la mémoire sur
-`Claude Code`, `CodeBuddy`, `Codex`, `Hermes`, `Kiro`, `Open-Claw`, `OpenCode`
-et `Qwen Code`.
-
-## Racines partagées
-
-Certaines cibles d'installation sont chargées par d'autres environnements que
-celui qui les écrit. Le registre consigne chacun de ces chemins dans
-`SHARED_ROOTS` avec un unique propriétaire enregistré (l'adaptateur pour lequel
-l'éditeur documente le chemin), les co-installateurs qui y écrivent les mêmes
-fichiers et les lecteurs dont la documentation éditeur le charge par défaut,
-ainsi que les pages de l'éditeur qui le montrent et la date à laquelle elles
-ont été récupérées.
-
-Un chemin avec des co-installateurs est un dossier de niveau utilisateur dans
-le répertoire personnel que plusieurs installations écrivent avec les mêmes
-octets. Une machine sur laquelle seul `Cursor` est installé n'a pas de `Codex`
-pour écrire `~/.agents/skills/`, de sorte que chaque installation qui nomme le
-dossier l'écrit, et le journal d'installation compte les installations qui
-l'utilisent. Le propriétaire de référence est le propriétaire enregistré tant
-qu'il utilise le dossier, et sinon la plus ancienne installation qui l'utilise ;
-rien ne bouge lorsque le propriétaire enregistré est désinstallé. Une
-désinstallation ne supprime le dossier que lorsqu'aucune autre installation ne
-l'utilise encore (voir [`uninstall`](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
-Installer un lecteur ne place aucun fichier dans le dossier ; installer le
-propriétaire ou un co-installateur place le contenu d'Apothem devant chaque
-lecteur.
-
-| Chemin | Propriétaire | Co-installateurs | Lecteurs |
-| --- | --- | --- | --- |
-| `~/.agents/skills/` | Codex | Cursor, GitHub Copilot, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
-| `~/.config/apothem/rules/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | aucun |
-| `~/.config/apothem/templates/` | Codex | CodeBuddy, Cursor, GitHub Copilot, Kiro, Trae, Windsurf, Zed | aucun |
-| `~/.claude/skills/` | Claude Code | aucun | Cursor, OpenCode |
-| `~/.claude/agents/` | Claude Code | aucun | Cursor |
-| `~/.kiro/skills/` | Kiro | aucun | Windsurf |
-| `~/.claude/CLAUDE.md` | Claude Code | aucun | OpenCode, Windsurf |
-| `<project>/AGENTS.md` | Kimi Code | aucun | Antigravity, Claude Code, CodeBuddy, Codex, Cursor, GitHub Copilot, Hermes, Kiro, OpenCode, Windsurf, Zed |
-| `<project>/GEMINI.md` | Gemini CLI | aucun | Antigravity, GitHub Copilot, Zed |
-| `~/.gemini/GEMINI.md` | Antigravity | aucun | Gemini CLI |
-| `<project>/.github/copilot-instructions.md` | GitHub Copilot | aucun | Zed |
-| `<project>/.cursor/rules/apothem-rules.mdc` | Cursor | aucun | Hermes, Windsurf |
-
-`~/.config/apothem/rules/` et `~/.config/apothem/templates/` contiennent les
-fichiers que citent les skills et les fichiers d'instructions propres à
-Apothem. Aucun autre outil ne les charge, ils n'ont donc ni lecteurs ni pages
-d'éditeur. `CodeBuddy` et `Trae` écrivent aussi un dossier de skills qui leur est propre (`~/.codebuddy/skills/` et `~/.trae/skills/`) ; seul cet outil le charge, ce n'est donc pas une racine partagée. `Kiro` écrit aussi son propre dossier, `~/.kiro/skills/`, et `Windsurf` l'importe, ce dossier est donc une racine partagée. `~/.codex/agents/`, où l'installation `Codex` écrit ses auxiliaires, n'est pas une racine partagée : aucun autre outil pris en charge ne documente son chargement.
-
-Un lecteur n'est listé que là où sa documentation éditeur montre un chargement
-par défaut de ce chemin exact. Lorsqu'un lecteur ne charge un chemin que dans
-certains cas, le registre consigne la condition, et la note d'installation la
-répète. `Open-Claw` n'indexe `~/.agents/skills/`
-que sous son répertoire d'état par défaut (il ignore le dossier lorsque
-`OPENCLAW_STATE_DIR` pointe ailleurs). `Antigravity` charge `~/.agents/skills/` dans les versions de son outil en ligne de commande et de son application de bureau publiées depuis fin novembre 2026 ; les versions antérieures ne le font pas. `Windsurf` charge `~/.kiro/skills/` tant que le réglage `read_config_from.kiro` de Devin est activé, ce qui est le cas par défaut. `OpenCode` ne charge
-`~/.claude/CLAUDE.md` que lorsque son répertoire de configuration
-(`~/.config/opencode/` par défaut) ne contient aucun `AGENTS.md`,
-et l'ignore lorsque `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` ou
-`OPENCODE_DISABLE_CLAUDE_CODE=1` est défini. `OpenCode` 1 se comporte ainsi,
-de même que `OpenCode` 2 à partir de la mi-novembre 2026, qui lit la même configuration
-`~/.config/opencode/` ; les versions antérieures d'`OpenCode` 2 ne chargent
-pas `~/.claude/CLAUDE.md`. `Codex` prend le premier de
-`AGENTS.override.md` et `AGENTS.md` dans chaque dossier ; il ne charge donc
-`<project>/AGENTS.md` que lorsqu'aucun `AGENTS.override.md` ne se trouve à côté.
-`CodeBuddy` utilise `<project>/AGENTS.md` comme mémoire de projet uniquement
-lorsque le projet n'a pas de `CODEBUDDY.md`. `Claude Code` lit `AGENTS.md`
-dans les versions que nomme sa
-[page sur la mémoire](https://code.claude.com/docs/en/memory#agents-md), et la
-note d'installation donne la première d'entre elles. Avec son paramètre par
-défaut **Project instructions**, il charge chaque `AGENTS.md` et
-`.claude/AGENTS.md` du dossier de travail et des dossiers parents au démarrage
-d'une session, mais seulement lorsqu'aucun de ces dossiers ne contient de
-`CLAUDE.md`, `.claude/CLAUDE.md` ou `CLAUDE.local.md`. Il charge le `AGENTS.md`
-d'un dossier situé sous le dossier de travail, comme un projet ouvert depuis un
-dossier parent, lorsque son outil Read ouvre un fichier dans ce dossier et que
-ce dossier ne contient pas non plus l'un de ces trois fichiers.
-`~/.claude/CLAUDE.md` ne compte pas, de sorte que le bloc Apothem qui s'y trouve
-continue d'être chargé en même temps que `<project>/AGENTS.md`. Le paramètre
-`claude-md-and-agents-md` charge les deux types de fichiers, et `claude-md` et
-`managed-only` ne chargent aucun `AGENTS.md`. Certaines sessions ne lisent aucun
-`AGENTS.md`, quel que soit le paramètre ; la page sur la mémoire les liste.
-`Zed` ne charge que le premier
-fichier d'instructions de projet de sa liste : `.rules`, `.cursorrules`,
-`.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `AGENT.md`,
-`AGENTS.md`, `CLAUDE.md`, puis `GEMINI.md`. Il ne charge donc
-`<project>/.github/copilot-instructions.md`, `<project>/AGENTS.md` et
-`<project>/GEMINI.md` que lorsque le projet n'a aucun des fichiers qui
-précèdent celui-ci dans la liste. L'installation `Zed` écrit `<project>/.rules`,
-le premier fichier de la liste, de sorte que `Zed` ne charge aucun des trois
-dans un projet où il a été installé.
-
-`Hermes` charge un seul type de contexte de projet par session : le premier type
-qui possède un fichier non vide, dans l'ordre `.hermes.md` ou `HERMES.md`, la
-chaîne des `AGENTS.md` (dans chaque dossier, un `AGENTS.override.md` non vide
-remplace le `AGENTS.md` qui se trouve à côté), `CLAUDE.md`, puis les règles de
-`Cursor`. Il ne charge donc `<project>/AGENTS.md` que lorsque le projet n'a ni
-`.hermes.md` ni `HERMES.md` et qu'aucun `AGENTS.override.md` ne se trouve à
-côté, et `<project>/.cursor/rules/apothem-rules.mdc` que lorsque le projet n'a
-ni `.hermes.md`, ni `HERMES.md`, ni `AGENTS.override.md`, ni `AGENTS.md`, ni
-`CLAUDE.md`. `Hermes` cherche `.hermes.md` et `HERMES.md` depuis le dossier où il
-démarre jusqu'à la racine du dépôt, et lit la chaîne des `AGENTS.md` depuis la
-racine du dépôt vers le bas, de sorte qu'un tel fichier situé dans un dossier
-au-dessus du projet compte aussi. Un fichier vide ne compte pas. Un `.hermes.md`
-vide masque aussi un `HERMES.md` qui se trouve à côté, si bien que `Hermes`
-passe à la chaîne des `AGENTS.md` même lorsque ce `HERMES.md` contient du texte.
-Ces conditions s'appliquent à une session démarrée dans le projet. Une session
-démarrée dans un dossier au-dessus du projet peut quand même charger
-`<project>/AGENTS.md`, ou un `AGENTS.override.md` non vide qui se trouve à
-côté, la première fois qu'elle travaille sur un fichier du projet, quel que soit
-le `.hermes.md` ou le `HERMES.md` que contient le projet. `Hermes` ignore cela
-dans un répertoire personnel et dans quelques dossiers de conteneurs.
-
-L'installation `Cursor` écrit aussi sa propre copie
-`<project>/.cursor/agents/` des auxiliaires, que l'ordre de priorité de
-l'éditeur place au-dessus des dossiers qu'il importe, de sorte que dans un
-projet installé, la copie native l'emporte sur celle issue de
-`~/.claude/agents/`.
-
-`Windsurf` lit les fichiers de règles d'autres outils via l'importation de
-configuration de Devin, activée par défaut, et l'agent Local de Devin Desktop
-trouve ses fichiers de la même façon que la CLI Devin. Il charge donc le bloc
-de `~/.claude/CLAUDE.md` qu'écrit l'installation `Claude Code`, ainsi que le
-fichier que l'installation `Cursor` écrit dans
-`<project>/.cursor/rules/apothem-rules.mdc`, dont le frontmatter
-`alwaysApply: true` le maintient actif dans chaque session. L'importation lit
-aussi un `CLAUDE.md` de projet, qu'aucune installation d'Apothem n'écrit. Devin importe de la même façon les dossiers de skills de `Kiro`, il charge donc les skills que l'installation `Kiro` écrit dans `~/.kiro/skills/` à côté de la copie de `~/.agents/skills/`. Devin ne fusionne pas deux skills du même nom issues de dossiers différents : il les liste toutes les deux, avec le dossier en préfixe (`/agents:<name>` et `/kiro:<name>`). Passer `read_config_from.kiro` à `false` dans la configuration de Devin arrête l'importation (voir la [page Windsurf](/docs/harnesses/windsurf)).
-
-`Antigravity` nomme les skills de ses propres plugins `<plugin>:<skill>`, de sorte qu'elles n'entrent jamais en conflit avec d'autres skills. Sur une machine qui a l'installation `Antigravity` et une installation qui écrit `~/.agents/skills/`, `Antigravity` liste donc chaque skill Apothem deux fois, une fois comme `apothem:<skill>` depuis son plugin et une fois comme `<skill>` depuis le dossier partagé, avec le même texte. Apothem garde les deux copies : les versions antérieures d'`Antigravity` ne lisent pas le dossier partagé, et ce dossier appartient aux autres installations.
-
-Certains outils ne sont délibérément pas lecteurs de `~/.agents/skills/` : la
-documentation de `CodeBuddy`, de `Kiro` et de `Trae` ne dit
-pas qu'ils le chargent par défaut (`Trae` ne charge le dossier
-`.agents/skills/` du projet qu'après l'activation d'un réglage), ce qui
-explique pourquoi `CodeBuddy`, `Kiro` et `Trae` reçoivent un dossier de skills
-qui leur est propre. La documentation d'`Hermes` ne le nomme que comme valeur
-d'exemple pour `skills.external_dirs`. `GitHub Copilot` n'est pas lecteur de
-`~/.claude/agents/` : la documentation de VS Code liste ce dossier pour l'agent
-Claude d'Anthropic, pas pour l'agent qu'exécute `GitHub Copilot`.
-
-Le bloc Apothem qu'un propriétaire écrit dans un fichier d'instructions partagé
-ne désigne aucun outil unique comme son lecteur.
-`tests/unit/test_shared_roots.py` échoue lorsque les adaptateurs qui écrivent
-une cible du registre ne sont pas exactement son propriétaire et ses
-co-installateurs, et lorsqu'une cible du registre nommée comme un fichier
-d'instructions inter-outils (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`,
-`copilot-instructions.md`) n'a aucun propriétaire déclaré, hormis
-`~/.codex/AGENTS.md`, dont aucun autre environnement enregistré ne documente le
-chargement.
-
-## Hooks de validation
-
-Le registre reste synchronisé grâce à ces vérifications :
-
-| Vérification | Objectif |
-| --- | --- |
-| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | Confirme que chaque adaptateur possède un épinglage de convention qui date d'au plus 90 jours, cite au moins une URL d'éditeur et n'a aucune cible de découverte en retard. Une affirmation que l'épinglage date comme lue, par exemple `retrieved 2026-10-03`, peut avoir au plus 90 jours de plus que la date d'instantané de l'épinglage. La CI l'exécute à chaque pull request, chaque semaine et avant une publication. La vérification compte cette limite à partir de la date d'instantané, et non du jour où elle s'exécute : une affirmation peut donc avoir jusqu'à 180 jours avant que son épinglage échoue. Quand vous avancez une date d'instantané, relisez aussi les affirmations plus anciennes. |
-| `python scripts/dev/check_vendor_urls.py` | Récupère chaque URL d'éditeur citée par les épinglages et les templates d'environnement, et échoue sur une page déplacée ou morte, y compris un nom d'hôte qui ne se résout plus ou un certificat dont la vérification échoue ; un dépassement de délai, une connexion refusée ou réinitialisée, ou une erreur serveur 5xx est signalé comme injoignable et ne le fait pas échouer. Un nom d'hôte qui ne se résout qu'en une adresse fictive qu'aucun serveur ne peut avoir, et que les serveurs de noms d'un éditeur peuvent renvoyer pour la région depuis laquelle la vérification s'exécute, ne reçoit aucune requête : il est signalé comme non routable, ne fait pas échouer la vérification, et ses pages sont à vérifier à la main. Le moniteur hebdomadaire des conventions l'exécute, émet un avertissement pour chaque hôte de ce type à chaque exécution et liste ses pages dans l'issue qu'il ouvre. |
-| `python scripts/dev/check_vendor_releases.py` | Demande à chaque canal de publication de `scripts/dev/vendor-release-channels.json` sa version actuelle : la dist-tag d'un paquet npm, la dernière publication d'un dépôt GitHub (ou, pour un canal doté d'un motif d'étiquette, sa publication stable la plus récente dont l'étiquette correspond parmi les 100 plus récentes), ou un projet PyPI. Pour une adresse d'installeur, il demande vers où l'adresse redirige. Il compare la réponse avec ce qui a été examiné en dernier. Une nouvelle version majeure, une publication qui dépasse un déclencheur nommé par le fichier, une adresse d'installeur qui redirige ailleurs, ou un paquet, une dist-tag, une publication ou une adresse qui n'existe plus le font échouer, de même qu'un motif d'étiquette auquel aucune publication stable parmi les 100 plus récentes ne correspond. Une version mineure ou corrective plus récente est signalée et ne le fait pas échouer, sauf si le niveau `watch` du canal nomme ce niveau. Un registre qui ne répond pas, ou dont la réponse s'interrompt en cours de route, est signalé comme injoignable et ne le fait pas échouer non plus. Chaque tentative de requête dispose de 30 secondes au total, et après 20 minutes la vérification n'interroge plus aucun canal, de sorte qu'elle écrit toujours son rapport. Avant toute requête, elle vérifie que chaque dossier d'environnement a une entrée et que la phrase de preuve de chaque canal figure dans son épinglage, et elle se termine avec 1 lorsque ce n'est pas le cas ; le rapport et l'issue indiquent alors ce qui ne va pas. Le moniteur hebdomadaire des conventions l'exécute avec un jeton en lecture seule, liste chaque canal dans le résumé de l'exécution et ouvre une issue lorsqu'elle échoue. `--list` affiche les canaux sans interroger aucun registre. |
-| `python3 -E -s src/apothem/conformity/gate.py --all .` | Exécute les vérifications de conformité de la documentation et de l'implémentation. |
-| `python -m pytest` | Exécute les tests de fixtures du registre et les tests de contrat des adaptateurs. |
-
-## Canaux de publication
-
-`scripts/dev/vendor-release-channels.json` a une entrée pour chaque dossier
-d'environnement. Un environnement surveillé liste ses canaux de publication.
-Chaque canal enregistre la dernière version examinée, avec la date. Il s'agit de
-la version que nomme son épinglage ou, lorsque l'épinglage n'en nomme aucune, de
-la version que le registre servait lorsque le canal a été enregistré. Un
-enregistrement peut aussi ne contenir qu'une version majeure. Chaque canal cite
-la phrase de l'épinglage qui le nomme. Le premier nombre d'une version est sa
-version majeure, 0 compris, de sorte qu'une ligne 0.x qui passe de 0.26 à 0.27
-signale une version mineure plus récente et n'échoue pas. Un canal à versions
-calendaires, comme les numéros année.mois.publication d'OpenClaw, signale chaque
-publication plus récente sans échouer et n'accepte aucun niveau `watch`. Codex,
-Gemini CLI, Hermes, Qwen Code et GLM sont sur des lignes 0.x, de sorte qu'une
-nouvelle version de l'un d'eux est listée dans le résumé de l'exécution et
-n'ouvre aucune issue tant qu'elle n'atteint pas 1.0, sauf si son canal définit
-un niveau `watch`.
-
-OpenCode a quatre canaux. `opencode-ai` porte OpenCode 1, et `@opencode/cli`
-porte OpenCode 2. Les publications GitHub de `anomalyco/opencode` montrent une
-nouvelle ligne majeure quel que soit le paquet npm sous lequel elle est livrée.
-Le quatrième canal demande à `opencode.ai/install` vers où il redirige. Le
-2026-11-03, il redirigeait vers le script d'installation d'OpenCode 1. Ce script
-installe la version que nomme la dist-tag `latest` de `opencode-ai` lorsqu'il
-s'agit d'une version d'OpenCode 1, et il n'installe jamais OpenCode 2. La
-décision OpenCode du 2026-11-03 passe à l'écriture des formats propres à
-OpenCode 2 là où OpenCode 2 s'exécute dès que l'un de deux signaux apparaît :
-OpenCode 2 annonce une date de retrait de sa traduction des formats d'OpenCode
-1, ou `opencode.ai/install` ou `opencode-ai` passe à OpenCode 2. La vérification
-surveille le second signal. Le canal `opencode-ai` et le canal de l'installeur
-portent chacun un déclencheur : la vérification échoue lorsque la version
-`latest` de `opencode-ai` dépasse la version majeure 1, ou lorsque
-`opencode.ai/install` cesse de rediriger vers le script d'OpenCode 1. Une
-modification à l'intérieur de ce script ne change pas la redirection, donc la
-vérification ne la voit pas. Aucun registre ne répond au premier signal, qui
-reste donc une vérification à la main, à faire d'ici le 2027-02-01 avec le
-prochain examen de l'épinglage d'OpenCode.
-
-Antigravity, Cursor, Kiro, Trae et Windsurf ne sont pas surveillés. Chacun est
-une application de bureau, ou un outil en ligne de commande qui s'installe avec
-un script, et son épinglage ne nomme aucun canal de publication qu'un script
-peut interroger sans identifiants. Le fichier donne la raison pour chacun.
-
-Après avoir revérifié un épinglage par rapport à une nouvelle publication ou à
-une nouvelle cible de redirection, mettez à jour les champs `reviewed`,
-`reviewed_on` et `reviewed_from` de ce canal. Un déclencheur sur un canal de
-version fait échouer la vérification chaque semaine jusqu'à ce que vous le
-supprimiez ou le modifiiez. Un déclencheur sur une adresse d'installeur cesse
-dès que `reviewed` enregistre la nouvelle cible, donc n'enregistrez cette cible
-qu'une fois l'action du déclencheur effectuée.
-
-## Référence générée des adaptateurs d'environnement
+Le nom entre parenthèses est celui que vous passez à `--harness`.
 
 {/* apothem:generated-reference:start */}
 
 | Harness | Scope | Format | Target paths |
 | --- | --- | --- | --- |
 | Antigravity (`antigravity`) | user | markdown | `~/.gemini/GEMINI.md`<br />`~/.gemini/config/plugins/apothem/` |
-| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/settings.json`<br />`~/.claude/{agents,rules,skills,output-styles}/` |
+| Claude Code (`claude-code`) | user | json | `~/.claude/.apothem/plugins/claude-code/apothem/`<br />`~/.claude/.apothem/support/{templates,hooks,conformity,schemas,statuslines}/`<br />`~/.claude/CLAUDE.md`<br />`~/.claude/rules/`<br />`~/.claude/settings.json` |
+| Cline (`cline`) | user | markdown | `~/.agents/skills/`<br />`~/.cline/rules/apothem-rules.md`<br />`~/.config/apothem/{rules,templates,agents}/` |
 | CodeBuddy (`codebuddy`) | project | markdown | `<project>/.apothem/support/hooks/`<br />`<project>/.codebuddy/agents/`<br />`<project>/.codebuddy/rules/apothem-rules.md`<br />`<project>/.codebuddy/settings.local.json`<br />`~/.codebuddy/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Codex (`codex`) | user | markdown | `~/.agents/skills/`<br />`~/.codex/AGENTS.md`<br />`~/.codex/agents/*.toml`<br />`~/.codex/hooks.json`<br />`~/.codex/hooks/`<br />`~/.config/apothem/{rules,templates}/` |
-| Cursor (`cursor`) | project | mdc | `<project>/.apothem/support/cursor/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| DeepSeek Harness (`deepseek-harness`) | user | markdown | `~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.dsh/.apothem/support/{agents,hooks}/`<br />`~/.dsh/AGENTS.md` |
 | Gemini CLI (`gemini-cli`)<br />Legacy: new users pick `antigravity` | project | markdown | `<project>/.gemini/.apothem/support/`<br />`<project>/.gemini/{commands,skills,agents}/`<br />`<project>/GEMINI.md` |
 | GitHub Copilot (`github-copilot`) | project | markdown | `<project>/.apothem/support/github-copilot/hooks/`<br />`<project>/.github/agents/`<br />`<project>/.github/copilot-instructions.md`<br />`<project>/.github/hooks/apothem.json`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | GLM (Z.ai) (`glm`) | project | toml | `<project>/.apothem/providers/glm.toml` |
-| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml` |
+| Grok Build (`grok-build`) | project | mdc | `<project>/.apothem/support/grok-build/hooks/`<br />`<project>/.cursor/agents/`<br />`<project>/.cursor/hooks.json`<br />`<project>/.cursor/rules/apothem-rules.mdc`<br />`<project>/.grok/agents/`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
+| Hermes (`hermes`) | user | yaml | `~/.hermes/.apothem/support/`<br />`~/.hermes/config.yaml`<br />`~/AppData/Local/hermes/.apothem/support/`<br />`~/AppData/Local/hermes/config.yaml` |
 | Kimi Code (`kimi-code`) | project | markdown | `<project>/.kimi-code/.apothem/support/`<br />`<project>/.kimi-code/agents/`<br />`<project>/.kimi-code/skills/`<br />`<project>/AGENTS.md` |
 | Kiro (`kiro`) | project | markdown | `<project>/.apothem/support/kiro/hooks/`<br />`<project>/.kiro/agents/`<br />`<project>/.kiro/hooks/apothem.json`<br />`<project>/.kiro/steering/apothem-rules.md`<br />`~/.config/apothem/{rules,templates}/`<br />`~/.kiro/skills/` |
+| Muse Code (`muse-code`) | project | markdown | `<project>/.agents/AGENTS.md`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 | Open-Claw (`open-claw`) | user | json | `~/.openclaw/.apothem/support/`<br />`~/.openclaw/openclaw.json` |
 | OpenCode (`opencode`) | user | json | `~/.config/opencode/.apothem/support/`<br />`~/.config/opencode/opencode.json`<br />`~/.config/opencode/{commands,skills,agents}/` |
 | Qwen Code (`qwen-code`) | user | json | `~/.qwen/.apothem/support/`<br />`~/.qwen/QWEN.md`<br />`~/.qwen/settings.json`<br />`~/.qwen/{commands,skills,agents}/` |
@@ -317,3 +40,237 @@ qu'une fois l'action du déclencheur effectuée.
 | Zed (`zed`) | project | markdown | `<project>/.rules`<br />`~/.agents/skills/`<br />`~/.config/apothem/{rules,templates}/` |
 
 {/* apothem:generated-reference:end */}
+
+Également écrit, mais absent de cette liste : `<workspace>/apothem/AGENTS.md` d'Open-Claw,
+que son hook `bootstrap-extra-files` charge. `CLINE_DIR` déplace le dossier de Cline, et
+`DSH_HOME` déplace celui de DeepSeek Harness. DeepSeek Harness est une version préliminaire
+pour développeurs.
+
+## Ce qu'il advient de chaque type de contenu
+
+| Valeur | Signification |
+| --- | --- |
+| `native` | Le harnais le lit sous la forme dans laquelle Apothem l'a écrit |
+| `converted` | Réécrit dans le format propre au harnais |
+| `support` | Installé sous forme de fichiers de référence que le fichier d'instructions nomme |
+| `no` | Non installé |
+| `pending` | Non écrit par l'installation : le harnais a sa propre place pour cela, ou Apothem n'a pas décidé comment le prendre en charge |
+| `n/a` | Sans objet |
+
+| Harnais | Skills | Hooks | Sous-agents | Règles | Serveurs MCP | Mémoire |
+| --- | --- | --- | --- | --- | --- | --- |
+| Antigravity | native | support | converted | converted | pending | pending |
+| Claude Code | native | native | native | native | pending | n/a |
+| Cline | native | no | support | native | pending | no |
+| CodeBuddy | native | native | converted | native | pending | n/a |
+| Codex | native | native | converted | support | pending | n/a |
+| DeepSeek Harness | native | support | support | support | pending | n/a |
+| Gemini CLI | native | support | converted | support | pending | native |
+| GitHub Copilot | native | native | converted | native | no | no |
+| GLM (Z.ai) | no | no | no | no | no | no |
+| Grok Build | native | native | converted | native | pending | no |
+| Hermes | support | support | support | support | native | n/a |
+| Kimi Code | native | support | converted | support | pending | native |
+| Kiro | native | native | converted | native | pending | n/a |
+| Muse Code | native | no | no | native | pending | no |
+| Open-Claw | support | support | support | support | no | n/a |
+| OpenCode | native | support | converted | support | native | n/a |
+| Qwen Code | native | native | converted | support | native | n/a |
+| Trae | native | no | converted | native | pending | no |
+| Windsurf | native | native | converted | native | pending | no |
+| Zed | native | no | no | native | pending | no |
+
+- **Les commandes** sont converties sur chaque harnais, et les **modèles de fichiers** sont
+  des fichiers de référence, sauf sur GLM, un backend de modèle qui ne prend aucun contenu de
+  ce genre.
+- **Les barres d'état et les styles de sortie** vont uniquement à Claude Code.
+- **Le lancement de sous-agents** fonctionne à la manière propre du harnais, sauf dans Muse
+  Code, Zed et GLM.
+- **Les instructions** sont écrites pour chaque harnais sauf GLM. Dans Claude Code, le
+  fichier `CLAUDE.md` vous appartient, et Apothem y garde un bloc.
+- **Les restrictions d'outils** (les limites d'Apothem sur les fichiers secrets, les
+  commandes destructives et les écritures réseau) ne sont pas encore écrites dans les
+  paramètres d'autorisations de Kimi Code et de Muse Code.
+
+Les valeurs viennent de
+[`harness_registry_data.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/lib/harness_registry_data.py),
+qui les écrit `native`, `converted`, `support-tree`, `unsupported`, `discovery-pending` et
+`not-applicable` ; une septième, `profile-projected`, n'est pas utilisée.
+
+### Ce que perd une conversion
+
+Un ensemble converti de commandes, de sous-agents ou de règles a une table
+`conversion_losses` dans le fichier `capabilities.yml` de l'adaptateur, avec une entrée pour
+chaque champ du frontmatter source. Un test produit chaque fichier converti et le compare à
+la table.
+
+| Valeur | Ce qu'il advient du champ |
+| --- | --- |
+| `native:<field>` | Le harnais le lit sous ce nom |
+| `sidecar:<path>` | Écrit dans un fichier à côté du fichier converti, comme `agents/openai.yaml` pour Codex |
+| `filename` | Porté par le nom du fichier ou du dossier |
+| `inlined` | Déplacé dans le texte |
+| `ignored` | Conservé dans le fichier, mais le harnais ne le lit pas |
+| `dropped` | Omis |
+
+## Racines partagées
+
+Certains outils chargent des fichiers qu'Apothem a installés pour un autre outil. Installer
+un propriétaire ou un co-installateur met le contenu d'Apothem devant chaque lecteur ;
+installer un lecteur n'ajoute rien au dossier.
+
+| Chemin | Propriétaire | Co-installateurs | Lecteurs |
+| --- | --- | --- | --- |
+| `~/.agents/skills/` | Codex | Cline, DeepSeek Harness, GitHub Copilot, Grok Build, Muse Code, Windsurf, Zed | Antigravity, Gemini CLI, Kimi Code, Open-Claw, OpenCode, Qwen Code |
+| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Codex | Cline, CodeBuddy, DeepSeek Harness, GitHub Copilot, Grok Build, Kiro, Muse Code, Trae, Windsurf, Zed | Aucun : les skills et les fichiers d'instructions installés citent ces fichiers |
+| `~/.kiro/skills/` | Kiro | Aucun | Windsurf |
+| `~/.claude/CLAUDE.md` | Claude Code | Aucun | Muse Code, OpenCode, Windsurf |
+| `~/.gemini/GEMINI.md` | Antigravity | Aucun | Gemini CLI |
+| `<project>/AGENTS.md` | Kimi Code | Aucun | Antigravity, Claude Code, Cline, CodeBuddy, Codex, DeepSeek Harness, GitHub Copilot, Grok Build, Hermes, Kiro, Muse Code, OpenCode, Qwen Code, Windsurf, Zed |
+| `<project>/.agents/AGENTS.md` | Muse Code | Aucun | Antigravity |
+| `<project>/GEMINI.md` | Gemini CLI | Aucun | Antigravity, GitHub Copilot, Zed |
+| `<project>/.github/copilot-instructions.md` | GitHub Copilot | Aucun | Zed |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Grok Build | Aucun | Hermes, Windsurf |
+
+Les co-installateurs écrivent les mêmes fichiers que le propriétaire : le dossier est donc
+là quel que soit celui d'entre eux que vous installez. Une désinstallation ne le retire que
+quand aucune autre installation ne l'utilise
+([dossiers partagés](/docs/cli-reference/uninstall#shared-folders-in-your-home-directory)).
+
+Un lecteur est listé quand la documentation de son éditeur montre qu'il charge le chemin par
+défaut. Les pages et les dates auxquelles elles ont été lues sont dans `SHARED_ROOTS`, dans
+`harness_registry_data.py`.
+
+### Quand un lecteur charge le chemin
+
+Un lecteur absent d'ici charge toujours le chemin.
+
+| Chemin | Lecteur | Condition |
+| --- | --- | --- |
+| `~/.agents/skills/` | Antigravity | Dans les versions CLI et App à partir de fin novembre 2026 |
+| | Open-Claw | Pas quand `OPENCLAW_STATE_DIR` désigne un autre dossier d'état |
+| | DeepSeek Harness | Pas quand `DSH_AGENTS_HOME` désigne un autre dossier |
+| `~/.kiro/skills/` | Windsurf | Tant que `read_config_from.kiro` est activé, ce qui est le défaut |
+| `~/.claude/CLAUDE.md` | OpenCode | Seulement quand son dossier de configuration (`~/.config/opencode/` par défaut) n'a pas de fichier `AGENTS.md`, et que ni `OPENCODE_DISABLE_CLAUDE_CODE` ni `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` ne vaut `1`. OpenCode 2 : dans les versions à partir de mi-novembre 2026 |
+| | Muse Code | Sauf si vos règles utilisateur sont dans son propre dossier de configuration |
+| | Windsurf | Tant que `read_config_from.claude` est activé, ce qui est le défaut |
+| `<project>/AGENTS.md` | Claude Code | Dans les versions que nomme sa [page sur la mémoire](https://code.claude.com/docs/en/memory#agents-md) ; la note d'installation donne la première. Son paramètre **Project instructions** décide. Par défaut : seulement quand aucun `CLAUDE.md`, `.claude/CLAUDE.md` ou `CLAUDE.local.md` ne se trouve dans le projet, le dossier de travail ou un dossier au-dessus (`~/.claude/CLAUDE.md` ne compte pas). `claude-md-and-agents-md` : toujours. `claude-md`, `managed-only` : jamais. [Autres cas](/docs/harnesses/claude-code) |
+| | CodeBuddy | Seulement quand le projet n'a pas de `CODEBUDDY.md` |
+| | Codex | Seulement quand aucun `AGENTS.override.md` n'est à côté |
+| | Hermes | Seulement quand le projet n'a ni `.hermes.md` ni `HERMES.md`, et pas de fichier `AGENTS.override.md` à côté. [Autres cas](/docs/harnesses/hermes) |
+| | Muse Code | Seulement dans un espace de travail auquel vous faites confiance. Il ignore alors `.agents/AGENTS.md`, le fichier que sa propre installation écrit |
+| | Qwen Code | Seulement quand `context.fileName` n'est pas défini, ou qu'il le nomme |
+| | Zed | Seulement quand aucun des fichiers placés avant lui dans la liste de Zed n'existe |
+| `<project>/GEMINI.md`, `<project>/.github/copilot-instructions.md` | Zed | La même règle |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Hermes | Seulement quand le projet n'a ni `.hermes.md`, ni `HERMES.md`, ni `AGENTS.override.md`, ni `AGENTS.md`, ni `CLAUDE.md` |
+| | Windsurf | Tant que l'import de ce dossier par Devin est activé, ce qui est le défaut |
+
+Zed charge le premier parmi `.rules`, `.cursorrules`, `.windsurfrules`, `.clinerules`,
+`.github/copilot-instructions.md`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md` et `GEMINI.md`. Son
+installation écrit `.rules` : dans ce projet, il n'en charge donc aucun autre.
+
+### Skills listés deux fois
+
+- **Windsurf avec Kiro :** Devin liste chaque skill comme `/agents:<name>` et
+  `/kiro:<name>`. La [page Windsurf](/docs/harnesses/windsurf) montre comment désactiver
+  l'import de Kiro.
+- **Antigravity avec une installation qui écrit `~/.agents/skills/` :** la copie propre
+  d'Antigravity est dans son plugin. Sa documentation donne deux formes pour le nom d'un skill
+  de plugin : `apothem:<skill>`, qui liste chaque skill deux fois, et `/<skill>`, qui donne
+  aux deux copies un seul nom sans dire laquelle s'exécute. Le texte est le même dans les
+  deux.
+
+### Dossiers non partagés
+
+- `~/.codebuddy/skills/`, `~/.trae/skills/` et `~/.codex/agents/` : seul l'outil qui les
+  possède les charge. CodeBuddy, Kiro et Trae ont leur propre dossier de skills parce que leur
+  documentation ne dit pas qu'ils chargent `~/.agents/skills/` par défaut. Trae ne charge le
+  dossier `.agents/skills/` d'un projet qu'après que vous avez activé un paramètre.
+- `~/.config/apothem/agents/` : des fichiers de référence que seule l'installation de Cline
+  écrit.
+- `~/.claude/skills/` et `~/.claude/agents/` : OpenCode lit le premier et Grok Build les deux,
+  mais l'installation de Claude Code n'écrit ni l'un ni l'autre.
+
+## Noms des commandes selon la voie d'installation
+
+Un plugin ou une extension et `apothem install` donnent à un outil les mêmes noms de
+commandes et de skills. Là où les noms n'ont pas de préfixe, aucune installation n'écrit un
+nom que l'outil utilise lui-même, tel que listé dans sa documentation. Les outils qui lisent
+`~/.agents/skills/` laissent aussi de côté les noms les uns des autres. La documentation
+d'Antigravity ne dit pas lequel l'emporte : son installation laisse donc aussi de côté ces
+noms.
+
+| Outil | Installation par plugin ou extension | `apothem install` | Noms | Laissés de côté |
+|------|-----------------------------|-------------------|-------|----------|
+| Antigravity | Aucune | Les skills dans le dossier du plugin Apothem qu'il écrit | `apothem:<name>` ou `/<name>` | `goal`, `plan` |
+| Claude Code | Plugin | Écrit et enregistre le même plugin | `/apothem:<name>` | Aucun |
+| Cline | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| CodeBuddy | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
+| Codex | Plugin avec un seul skill `apothem` | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| DeepSeek Harness | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| Gemini CLI | Extension avec une seule commande `/apothem` | Commandes et skills | `/<name>` | `plan` |
+| GitHub Copilot | Extension VS Code qui exécute `apothem install` | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| GLM (Z.ai) | Aucune | Ni commandes ni skills | Aucun | Aucun |
+| Grok Build | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| Hermes | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
+| Kimi Code | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
+| Kiro | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan` |
+| Muse Code | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| Open-Claw | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal` |
+| OpenCode | Aucune | Commandes et skills | `/<name>` | Aucun |
+| Qwen Code | Extension avec une seule commande `/apothem` | Commandes et skills | `/<name>` | `goal`, `plan` |
+| Trae | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `plan` |
+| Windsurf | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+| Zed | Aucune | Commandes sous forme de skills, et skills | `/<name>` | `goal`, `plan`, `research` |
+
+- **Codex, Gemini CLI et Qwen Code :** le plugin ou l'extension ne contient que cette seule
+  entrée, qui exécute `apothem install` via `npx`, à la version que vous avez installée.
+  `apothem install` n'écrit pas lui-même cette entrée ; sans le plugin, exécutez `apothem`
+  dans un terminal.
+- **Gemini CLI et Qwen Code :** votre propre commande nommée `apothem` l'emporte, et celle
+  de l'extension devient `/apothem.apothem`.
+- **Antigravity :** pour voir quel nom s'affiche chez vous, ouvrez **Settings**, le projet,
+  puis **Customizations**, ou exécutez `/skills` dans la CLI.
+
+## Les vérifications qui maintiennent cette page à jour
+
+Pour les contributeurs. Le dossier de chaque adaptateur, `src/apothem/harnesses/<name>/`, a
+un fichier `STANDARD-CONVENTION-PIN.md` qui consigne les pages d'éditeur qu'il suit et la date
+de leur lecture. La surveillance hebdomadaire des conventions exécute les trois vérifications
+et ouvre un ticket quand l'une échoue.
+
+| Vérification | Échoue sur | Signale sans échouer |
+| --- | --- | --- |
+| `python scripts/dev/validate_harness_convention_pins.py --today YYYY-MM-DD` | Un épinglage de plus de 90 jours, sans URL d'éditeur, avec une échéance de découverte dépassée, ou avec une affirmation datée plus ancienne de plus de 90 jours que l'épinglage. S'exécute aussi sur chaque pull request et avant une publication | |
+| `python scripts/dev/check_vendor_urls.py` | Une page citée qui a bougé ou disparu, un hôte qui ne se résout plus, un certificat non valide | Les dépassements de délai, les connexions refusées, les erreurs de serveur et un hôte qui ne se résout qu'en une adresse de substitution, dont les pages demandent une vérification à la main |
+| `python scripts/dev/check_vendor_releases.py` (`--list` affiche les canaux) | Code 2 : une nouvelle version majeure, une version au-delà d'un déclencheur, une redirection d'installateur modifiée, un paquet, un tag ou une version manquants. Code 1 : un enregistrement erroné | Une version mineure ou de correctif plus récente, sauf si le niveau `watch` du canal la désigne, et un registre qui ne répond pas |
+
+Quand vous avancez la date d'un épinglage, relisez aussi ses affirmations plus anciennes :
+une affirmation peut avoir jusqu'à 180 jours avant que son épinglage échoue.
+
+### Canaux de publication
+
+`scripts/dev/vendor-release-channels.json` consigne la dernière version examinée pour chaque
+harnais, ou la raison pour laquelle il n'a pas de canal qu'un script peut interroger :
+Antigravity, Grok Build, Kiro, Muse Code, Trae et Windsurf.
+
+- Le premier nombre est la version majeure, 0 compris : passer de 0.26 à 0.27 est donc un
+  changement mineur. Cela concerne Codex, Gemini CLI, GLM, Hermes et Qwen Code. DeepSeek
+  Harness définit `watch: minor` : là, la vérification échoue donc.
+- Open-Claw utilise des versions calendaires : chaque version est donc signalée et aucune ne
+  fait échouer.
+- Après avoir revérifié un épinglage, mettez à jour `reviewed`, `reviewed_on` et
+  `reviewed_from`.
+- Un déclencheur sur une version échoue chaque semaine jusqu'à ce que vous le retiriez ou le
+  changiez. Un déclencheur sur une adresse d'installateur s'arrête dès que `reviewed` contient
+  la nouvelle cible : ne la consignez donc qu'après avoir agi.
+
+OpenCode a quatre canaux, parce que ses deux versions majeures sont distribuées côte à côte.
+`opencode.ai/install` installe OpenCode 2 sauf si vous demandez une version 1.x, et le paquet
+`opencode-ai` installe toujours OpenCode 1 (les deux lus le 22 décembre 2026). Apothem écrit
+les formats d'OpenCode 1 pour les deux : OpenCode 1 les lit tels quels, et OpenCode 2 les
+traduit. Deux déclencheurs surveillent un changement : `opencode-ai` qui dépasse la version
+majeure 1, et `opencode.ai/install` qui redirige vers un autre script. Un changement à
+l'intérieur de ce script n'est pas vu. La documentation d'OpenCode 2 ne donne aucune date de
+fin pour la traduction : cela demande donc une vérification à la main, à faire avant le
+22 mars 2027.

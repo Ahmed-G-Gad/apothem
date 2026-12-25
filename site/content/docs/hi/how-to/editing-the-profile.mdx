@@ -1,108 +1,64 @@
 ---
-title: "प्रोफ़ाइल संपादित करें"
-description: "साझा प्रोफ़ाइल बदलें और प्रत्येक इंस्टॉल किए गए टूल को पुनः-मटेरियलाइज़ करें।"
+title: "प्रोफ़ाइल बदलें"
+description: "साझा प्रोफ़ाइल बदलें और हर इंस्टॉल किए हार्नेस की फ़ाइलें दोबारा तैयार करें।"
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-लक्ष्य: साझा प्रोफ़ाइल में एक मान बदलें और उसे हर उस टूल में धकेलें जो आपने
-इंस्टॉल किया है।
+साझा प्रोफ़ाइल, `~/.config/apothem/profile.yaml`, बदलें, फिर उसे उन हार्नेस पर लागू करें
+जिन्हें आपने इंस्टॉल किया है। अगर आपके पास फ़ाइल नहीं है, तो `apothem profile init` उसे
+बनाता है। अगर `apothem` आपके `PATH` में नहीं है, तो `~/.local/bin/apothem` या
+`npx @ahmed-g-gad/apothem` इस्तेमाल करें।
 
-## पूर्वापेक्षाएँ
+## कोई मान बदलें
 
-- आपके `PATH` पर `apothem` CLI (या शिम का पूरा पथ, डिफ़ॉल्ट रूप से
-  `~/.local/bin/apothem`, या इंस्टॉलर द्वारा प्रिंट किया गया कमांड, या
-  `npx @ahmed-g-gad/apothem`)।
-- `~/.config/apothem/profile.yaml` पर एक प्रोफ़ाइल। यदि यह अनुपस्थित है तो
-  `apothem profile init` से एक बनाएँ।
+फ़ाइल अपने एडिटर में खोलें, या एक की सेट करें:
 
-## प्रोफ़ाइल का आकार
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-प्रोफ़ाइल एक एकल YAML दस्तावेज़ है। इसकी शीर्ष-स्तरीय कुंजियाँ:
+`profile set` मान को टेक्स्ट के रूप में रखता है, सिवाय `true` और `false` के, `[..]` और `{..}`
+के रूप में लिखी सूचियों और maps के, और उन संख्याओं और `null` के जहाँ की उन्हें स्वीकार करती है।
+वह पहले नतीजा जाँचता है और बदलाव अमान्य हो तो फ़ाइल को नहीं छेड़ता।
 
-- `identity` (आवश्यक) — `name`, साथ ही वैकल्पिक `role`, `email`, `website`,
-  `github`।
-- `preferences` — `language`, `style` (`concise` / `verbose` / `balanced`),
-  `formatter`, `test_framework`।
-- `rules` — सक्षम टूल के साथ साझा किए गए अतिरिक्त नियम स्ट्रिंग की एक सूची।
-- `seriousness` — `EXPLORING`, `PERSONAL_USE`, `SHARED`,
-  `PUBLIC_LAUNCH` में से एक।
-- `enforcement` — ऑप्ट-इन टॉगल (`sprints`, `agent_teams`, `multitasking`,
-  `continuous_execution`, `learning_loop`), हर फ़्लैग डिफ़ॉल्ट-बंद।
-- `harnesses` — टूल id द्वारा कुंजीबद्ध प्रति-टूल ओवरराइड।
-- `exclude_harnesses` — बैच (`--harness all`) कमांड द्वारा छोड़े गए टूल
-  id।
-- `mcp_servers` — सर्वर नाम द्वारा कुंजीबद्ध MCP सर्वर परिभाषाएँ।
-- `agent_mcp_servers` — प्रति सहायक नाम, वे MCP सर्वर जिन्हें वह सहायक कॉल कर सकता है
-  ([किसी सहायक को MCP सर्वरों तक पहुँच दें](/docs/reference/mcp#give-a-helper-access-to-mcp-servers) देखें)।
-  डिफ़ॉल्ट रूप से खाली, इसलिए कोई सहायक किसी MCP टूल तक नहीं पहुँचता।
-- `workspace` — जहाँ Apothem अपनी साझा कार्य डायरेक्टरी रखता है
-  (`directory_name`, `scope`)।
-- `schema_version` — वैकल्पिक प्रोफ़ाइल-स्कीमा संस्करण; जिस प्रोफ़ाइल में यह नहीं है
-  उसे संस्करण 1 के रूप में पढ़ा जाता है।
-
-हर फ़ील्ड [प्रोफ़ाइल फ़ील्ड](/docs/reference/profile-fields) में सूचीबद्ध है।
-
-## चरण
-
-1. वर्तमान प्रोफ़ाइल का निरीक्षण करें:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. इसे संपादित करें। इसे अपने सिस्टम संपादक में खोलें:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   या कमांड लाइन से एक एकल बिंदु-वाली कुंजी सेट करें। मान
-   अक्षरशः संग्रहीत होता है (`true`/`false` और स्पष्ट `[..]`/`{..}` इनपुट को छोड़कर, जिन्हें पार्स किया जाता है) और
-   प्रोफ़ाइल लिखने से पहले स्कीमा के विरुद्ध सत्यापित होती है — एक अमान्य सेट
-   अस्वीकृत कर दिया जाता है और डिस्क पर प्रोफ़ाइल अपरिवर्तित रहती है:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. टूल को पुनः-मटेरियलाइज़ करें ताकि बदलाव उनकी नेटिव कॉन्फ़िग तक पहुँचे।
-   एक उपयोगकर्ता-दायरे के टूल के लिए:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   एक प्रोजेक्ट-दायरे के टूल के लिए, प्रोजेक्ट रूट पास करें; हर इंस्टॉल किए गए टूल को
-   ताज़ा करने के लिए `all` का उपयोग करें:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## सत्यापन
+## इसे लागू करें
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` आपके संपादन को परिलक्षित करता है।
+`profile show` आपके बदलाव के साथ प्रोफ़ाइल, या उसमें मौजूद त्रुटि, छापता है। एक
+हार्नेस को `apothem verify --harness <name>` से जाँचें, या जो कुछ आपने इंस्टॉल किया है उस सबको
+`apothem doctor` से (प्रोजेक्ट हार्नेस शामिल करने के लिए `--project PATH` जोड़ें)।
+`apothem verify --harness all` हर उस हार्नेस के लिए विफल होता है जो इंस्टॉल नहीं है,
+जब तक वह `exclude_harnesses` में न हो, और उसे `--project` चाहिए।
 
-`apothem verify --harness all` प्रोफ़ाइल के `exclude_harnesses` में सूचीबद्ध हार्नेसों को छोड़कर हर पंजीकृत हार्नेस की जाँच करता है, इसलिए जब तक बाकी सभी इंस्टॉल न हों, तब तक यह शून्येतर एग्ज़िट कोड के साथ बाहर निकलता है। प्रोजेक्ट-दायरे वाले हार्नेसों के लिए `--project PATH` भी चाहिए; उसके बिना बैच `project.required` त्रुटि के साथ रुक जाता है। केवल उस हार्नेस की जाँच के लिए, जिसे आपने अपडेट किया है, उसी कमांड को उस हार्नेस के नाम के साथ चलाएँ:
+## आप क्या सेट कर सकते हैं
 
-```bash
-apothem verify --harness <name>
-```
+सिर्फ़ `identity` ज़रूरी है।
 
-जिन हार्नेसों को आपने इंस्टॉल नहीं किया है उन्हें सहन करने वाले पूरे-सिस्टम के दृश्य के लिए `apothem doctor` चलाएँ।
+| कुंजी | इसमें क्या रहता है |
+| --- | --- |
+| `identity` | `name`, और चाहें तो `role`, `email`, `website` और `github`; जो आप छोड़ देते हैं, वह लिखा नहीं जाता |
+| `preferences` | `language` (जब तक आप सेट न करें, कोई नहीं), `style` (`concise`, `verbose` या `balanced`), `formatter`, `test_framework` |
+| `rules` | आपके अपने नियम, हर एक एक string, हर उस हार्नेस के लिए जो उन्हें ले सकता है |
+| `seriousness` | `EXPLORING`, `PERSONAL_USE` (डिफ़ॉल्ट), `SHARED` या `PUBLIC_LAUNCH` (देखें [गंभीरता स्तर](/docs/concepts/seriousness-tiers)) |
+| `enforcement` | वे व्यवहार जो तब तक बंद रहते हैं जब तक आप उन्हें चालू न करें: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
+| `orchestration` | काम कैसे सौंपा जाता है और उसे कौन-सा मॉडल चलाता है, संदर्भ (context) और उपयोग की सीमाओं के साथ। `orchestrator` और `blender` डिफ़ॉल्ट रूप से चालू हैं। |
+| `mcp_servers` | MCP सर्वर, नाम के हिसाब से |
+| `agent_mcp_servers` | हर सबएजेंट कौन-से MCP सर्वर को कॉल कर सकता है; डिफ़ॉल्ट रूप से कोई नहीं (देखें [सबएजेंट को पहुँच दें](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)) |
+| `harnesses` | किसी एक हार्नेस के लिए override, हार्नेस के नाम से |
+| `exclude_harnesses` | वे हार्नेस जिन्हें `--harness all` छोड़ देता है |
+| `install` | टूल न मिलने पर क्या करें: `include_absent: true` फिर भी इंस्टॉल करता है, और `assume_present` में वे हार्नेस हैं जिन्हें मिला हुआ माना जाए (देखें [टूल की पहचान](/docs/cli-reference/install#tool-detection)) |
+| `workspace` | memory, context और learning फ़ोल्डर कहाँ जाते हैं: `directory_name`, `scope` |
+| `schema_version` | प्रोफ़ाइल फ़ॉर्मेट का संस्करण; इसके बिना, `1` |
 
-## संबंधित
-
-- पुनः-मटेरियलाइज़ करने से पहले किसी नए टूल को प्रोफ़ाइल नियंत्रण में लाने के लिए
-  [एक टूल जोड़ें](/docs/how-to/adding-a-harness)।
-- [अपडेट करना](/docs/install/updating) पुनः-मटेरियलाइज़ चरण के साथ-साथ इंजन को
-  अपग्रेड करने को कवर करता है।
+अलग-अलग कामों की सीमाओं और गिनतियों के अपने ब्लॉक हैं, जैसे `review`,
+`eval` और `research`। [प्रोफ़ाइल फ़ील्ड](/docs/reference/profile-fields) में
+हर की, उसके मान और डिफ़ॉल्ट के साथ दी गई है।

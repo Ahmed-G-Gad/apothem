@@ -1,49 +1,40 @@
 ---
 title: "Logo Usage"
-description: "Logo usage rules including variants, raster sizes, clear space requirements, and permitted versus prohibited applications."
+description: "Which Apothem logo file to use where, the sizes that exist, clear space, and what you may and may not do with the logo."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Variants
+## Files
 
-| Variant | File | Use case |
+All are in [`assets/`](https://github.com/ahmed-g-gad/apothem/tree/main/assets) unless
+the path says otherwise.
+
+| Use | On a light background | On a dark background |
 |---|---|---|
-| Mark, light surface | `assets/logo.svg` | README header, site hero, diagrams, light backgrounds |
-| Mark, dark surface | `assets/logo-dark.svg` | Site hero and dark backgrounds |
-| Animated mark, light surface | `assets/logo-animated-light.svg` | Site hero on the light theme |
-| Animated mark, dark surface | `assets/logo-animated.svg` | Site hero on the dark theme |
-| Wordmark, light surface | `assets/logo-wordmark.svg` | Wide lockups where the brand name must travel with the mark |
-| Wordmark, dark surface | `assets/logo-wordmark-dark.svg` | Wide lockups on dark surfaces |
-| Browser favicon | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Browser tabs and ICO fallback consumers |
-| Apple touch icon | `assets/apple-touch-icon-180.png` | iOS bookmark |
-| App and extension icons | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Web-app install icon, editor extension listing, plugin card |
-| Social cards | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open Graph and Twitter/X share cards (the Open Graph card is also the GitHub repository's social image), README preview |
+| Mark | `logo.svg` | `logo-dark.svg` |
+| Animated mark | `logo-animated-light.svg` | `logo-animated.svg` |
+| Mark with name and tagline, for wide spaces | `logo-wordmark.svg` | `logo-wordmark-dark.svg` |
+| Mark as PNG | `logo-<size>.png`: 16, 32, 64, 128, 192, 256, 512, 1024 px | `logo-dark-<size>.png`: the same sizes, without 192 |
 
-## Raster sizes
-
-Pre-generated mark rasters are available at 16, 32, 64, 128, 192, 256, 512, and 1024px.
-Both light and dark variants are provided, except the 192px raster, which is
-light-only. Icons that a host places over a background of its own (the web-app
-install icon, the editor extension icon and the plugin logo) show the mark on an
-opaque dark tile instead, so they read on light and dark surfaces. The favicon
-uses a simplified monogram, not the full mark, so it remains legible at
-browser-tab sizes.
+| Use on any background | File |
+|---|---|
+| Browser favicon | `favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` |
+| iOS bookmark | `apple-touch-icon-180.png` |
+| App, extension and plugin icons, on an opaque dark tile | `logo-tile-192.png`, `logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` |
+| Social cards | `og-banner-1200x630.png` (Open Graph, and the GitHub repository image), `twitter-card.png`, `social-preview.svg` (README) |
 
 ## Clear space
 
-Maintain a minimum clear space of 1/4 logo height on all sides.
-Do not place the logo on backgrounds that make it illegible.
-Use the favicon monogram only for small square surfaces; use the full mark or
-wordmark everywhere the mark has enough room to breathe.
+Leave at least a quarter of the logo's height free on every side, and use a background
+that keeps it readable. Use the favicon only on small square surfaces, and the full mark
+or wordmark everywhere else.
 
-## Permitted uses
+## What you may do
 
-- Linking to the Apothem website or repository
-- Integration documentation and blog posts about Apothem
-- Presentations that reference Apothem
+- Link to the Apothem website or repository.
+- Use the logo in integration documentation, articles and talks about Apothem.
 
-## Prohibited uses
+## What you may not do
 
-- Modifying the logo shape, proportions, the hexagon-and-apothem geometry, or its colors
-- Using the logo to imply official endorsement without permission
-- Combining the logo with other marks in a way that creates a new composite mark
+- Change the logo's shape, proportions or colors.
+- Suggest that Apothem endorses you, without permission.
+- Combine the logo with another mark into a new one.

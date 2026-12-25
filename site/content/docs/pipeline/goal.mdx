@@ -1,0 +1,86 @@
+---
+title: "/goal"
+description: "Runs a long task to a verified finish from a spec file, on tools with or without their own goal command."
+---
+
+Works through a spec until every item has evidence or is marked blocked. Use it for one
+long task; for work in phases, use [`/plan`](/docs/pipeline/plan).
+
+## Usage
+
+```text
+/goal <spec-file | mission text> [--contract TEXT] [--max-turns N]
+```
+
+It starts only when you type it.
+
+| Argument | What it does |
+| --- | --- |
+| `<spec-file \| mission text>` | Required. A file is used where it is. Text is saved to `.apothem/goals/<slug>/spec.md` first. |
+| `--contract TEXT` | Replaces the default contract. It must name the spec file, the evidence each item needs and the closing PASS/BLOCKED table, and fit your tool's length limit for a goal. |
+| `--max-turns N` | Stops after N turns and marks open items BLOCKED, with the reason `turn cap reached`. Without it, the run goes on until every item is done or blocked. |
+
+## Write a spec it can check
+
+- List what must be true at the end and what must stay unchanged. Only you change these.
+- Keep guesses in a separate list. The run may correct them as it learns more.
+- Where the goal can be measured, give the measure, its value now, the target, and what
+  must not get worse.
+
+## How a run goes
+
+1. It prints a numbered checklist with its item count. Compare it with your spec, and
+   answer any question it asks.
+2. It prints a short **contract**. Give that to your tool's own goal or loop command;
+   Apothem never does this for you. Without such a command, `/goal` checks the contract
+   at the end of every turn.
+3. It works through the list and saves progress, so a fresh session can go on from the
+   files. It first compares the saved progress with what is on disk.
+4. It ends with a PASS/BLOCKED table that cites the evidence for each item.
+
+It also offers open notes from `.apothem/signals.md` that belong to the goal. A run you
+told to work through them unattended takes up the oldest one itself.
+
+## What it writes
+
+- `.apothem/goals/<slug>/`: `spec.md` (from text) and `state.md` (progress, evidence
+  and contract).
+- `.apothem/traces/goal-<slug>.jsonl`: the run's [trace](/docs/reference/tracing).
+- `.apothem/open-items.md`: what is left open.
+
+## On tools with their own goal or loop command
+
+Where a tool already uses the name `/goal`, the install leaves Apothem's command out.
+The workflow is still there in the `dev-toolkit` skill: run it with `--mode goal`, or
+ask in words:
+
+```text
+Prime a goal from .apothem/goals/<slug>/spec.md: echo the numbered checklist with its count, print the contract, then work until every item is done or BLOCKED.
+```
+
+Then give the printed contract to the tool's own command. Each tool sets its own length
+limit for a goal; check it before using a long contract.
+
+```text
+Tool               Its own command               Apothem's command
+Claude Code        /goal, /loop                  /apothem:goal
+Antigravity        /goal                         ask in words
+CodeBuddy          /goal                         ask in words
+Codex              /goal                         ask in words
+DeepSeek Harness   /goal                         ask in words
+GitHub Copilot     /goal, /autopilot             ask in words
+Grok Build         /goal, /loop, /autopilot      ask in words
+Hermes             /goal, /loop                  ask in words
+Kimi Code          /goal                         ask in words
+Kiro               /goal                         ask in words
+Muse Code          /goal, /loop                  ask in words
+Open-Claw          /goal, /loop                  ask in words
+Qwen Code          /goal, /loop                  ask in words
+```
+
+The installs below leave `/goal` out too, because they share a skills folder with tools
+that use the name. Ask in words there as well. GLM gets no commands or skills.
+
+```text
+Cline, Windsurf, Zed
+```

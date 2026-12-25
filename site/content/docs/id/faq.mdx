@@ -1,123 +1,96 @@
 ---
 title: "FAQ"
-description: "Pertanyaan umum tentang tujuan Apothem, harness yang didukung, opsionalitas suite rencana, kustomisasi aturan, jenis artefak, dan lokasi state ekosistem."
+description: "Pertanyaan umum tentang tujuan Apothem, harness yang didukung, sifat opsional suite rencana, penyesuaian aturan, jenis artefak, dan lokasi status ekosistem."
 machineTranslated: true
-sourceHash: "bc73f569d994fb5b"
+sourceHash: "6773f103baa0ef65"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Pertanyaan umum, dalam urutan frekuensi.
+## Apa itu Apothem?
 
-## Apa itu `apothem`?
+Pengelola konfigurasi untuk asisten pengodean. Anda menulis satu profil, dan Apothem
+mengubahnya, beserta aturan, perintah, skill, dan hook yang disertakannya, menjadi berkas
+milik tiap alat. [Konsep](/docs/install/concepts) menjelaskan istilahnya.
 
-Apothem adalah pengelola konfigurasi agnostik-host untuk harness asisten-pengkodean.
-Anda menulis satu profil bersama, dan Apothem mematerialisasikannya ke permukaan
-konfigurasi native setiap peralatan — memadukan aturan perilaku, standar kreatif,
-perintah garis-miring, pekerja terdelegasi yang persisten, hook, dan skill
-menjadi satu korpus yang diatur dan tetap konsisten di setiap harness.
+## Alat apa saja yang didukung?
 
-## Harness asisten mana saja yang didukungnya?
+Dua puluh. Lihat [Harness](/docs/harnesses).
 
-Apothem bersifat agnostik-harness. Adaptor per-harness di bawah
-`src/apothem/harnesses/<harness>/` memproyeksikan profil bersama ke dalam
-direktori konfigurasi native setiap peralatan. Registri harness yang digunakan saat runtime
-adalah sumber otoritatif untuk kumpulan yang didukung; [halaman harness](/docs/harnesses)
-mendokumentasikan setiap harness. Registri tersebut saat ini mencakup harness yang didukung berikut:
+## Apakah saya harus memakai perintah rencana?
 
-```text
-Claude Code, GitHub Copilot, Cursor, Gemini CLI, Codex, Windsurf, OpenCode,
-Antigravity, Open-Claw, Hermes, Qwen Code, CodeBuddy, Kiro, Trae, Zed,
-GLM (Z.ai), and Kimi Code
-```
+Tidak. Aturan, hook, skill, dan [gerbang konformitas](/docs/usage/conformity-gate)
+bekerja tanpanya.
 
-Adapter Claude Code mematerialisasikan ke dalam `~/.claude/`; dispatcher hook-nya bersifat netral-host — ia me-resolve akar ekosistem dari `$CLAUDE_PROJECT_DIR` terlebih dahulu, lalu `$LLM_PROJECT_DIR`, kemudian mencoba pencarian relatif-skrip dan direktori kerja, dan akhirnya kembali ke `$HOME/.claude`.
+## Bagaimana cara menambahkan aturan saya sendiri tanpa fork repositori?
 
-## Apakah saya perlu menggunakan pipeline suite rencana?
+Tambahkan ke daftar `rules:` di `~/.config/apothem/profile.yaml`, lalu jalankan
+`apothem update --harness <name>`. Untuk aturan yang lebih panjang khusus di Claude Code, lihat
+[Aturan kustom](/docs/examples/custom-rule).
 
-Tidak. Pipeline suite rencana adalah salah satu komponen ekosistem.
-Aturan perilaku, standar kreatif, hook, dan rangkaian peralatan validator
-berguna secara independen.
+Jangan menyunting berkas di bawah `src/apothem/rules/` pada salinan yang terpasang. Memperbarui
+klon git akan berhenti sampai Anda men-commit atau men-stash suntingan itu, lalu melakukan checkout
+versi rilis. Memperbarui instalasi dari arsip rilis mengganti berkas tersebut.
 
-## Bagaimana saya mengustomisasi aturan tanpa mem-fork repositori?
+## Bagaimana cara mematikan satu aturan?
 
-Tambahkan sebuah string ke daftar `rules:` di `~/.config/apothem/profile.yaml` lalu jalankan ulang pemasangan atau pembaruan. Berkas aturan di bawah `src/apothem/rules/` adalah bagian dari pohon sumber yang terpasang, sehingga suntingan di sana tidak bertahan setelah Apothem sendiri diperbarui. Menjalankan ulang pemasang yang memasang arsip rilis, seperti yang dilakukannya bila cosign terpasang, mengganti berkas sumber instalasi arsip rilis, termasuk suntingannya. Menjalankan ulang yang menempuh jalur git-clone, seperti yang dilakukannya tanpa cosign, hanya menggantinya dengan `--yes` (`-Yes` di PowerShell), yang mengalihkan instalasi menjadi klon. Memperbarui klon git berhenti pada berkas terlacak yang disunting sampai Anda melakukan commit atau stash atas perubahan itu, lalu melakukan checkout salinan berkas dari rilis.
+Profil tidak memiliki pengaturan untuk itu, dan mengganti nama atau menghapus berkasnya adalah suntingan
+yang juga tidak bertahan. Tambahkan aturan Anda sendiri yang menyatakan apa yang Anda inginkan sebagai gantinya.
 
-## Bagaimana saya menonaktifkan aturan untuk sementara?
+## Apa bedanya aturan, skill, dan agen pembantu?
 
-Apothem tidak memiliki kunci profil yang mematikan satu aturan yang dipaketkan. Mengganti nama atau memindahkan
-berkas di bawah `src/apothem/rules/` mengubah pohon sumber yang terpasang, sehingga, seperti
-suntingan (lihat jawaban di atas), perubahan itu tidak bertahan setelah Apothem sendiri diperbarui. Untuk
-menyesuaikan perilaku tanpa menyentuh pohon sumber, tambahkan aturan Anda sendiri ke daftar
-`rules:` di profil Anda dan jalankan `apothem update`.
+Aturan menyatakan cara berperilaku, dan dimuat di setiap sesi atau untuk berkas tertentu. Skill
+adalah instruksi untuk satu jenis tugas, dimuat saat tugas itu muncul. Agen
+pembantu adalah pembantu terpisah dengan instruksi dan batasan alatnya sendiri.
 
-## Apa perbedaan antara aturan, skill, dan pekerja terdelegasi?
+## Di mana rencana dan memori saya disimpan?
 
-- **Aturan** mengatur perilaku — kewajiban selalu-aktif atau terfilter-jalur
-  yang diikuti asisten.
-- **Skill** adalah teknik yang dapat dideteksi dan digunakan kembali — sebuah sinyal
-  deteksi, sebuah prosedur, dan sebuah hook penegakan.
-- **Pekerja terdelegasi** adalah peran persisten dengan pembatasan peralatan
-  dan prompt sistemnya sendiri, dikirim melalui
-  protokol orkestrasi-pekerja.
+| Apa | Di mana |
+| --- | --- |
+| Rencana dan catatannya | `<project>/.apothem/plans/<plan folder>/` |
+| Memori Apothem, alat disiapkan di folder home Anda | `.apothem/memory/` di folder milik alat, seperti `~/.claude/.apothem/memory/` |
+| Memori Apothem, alat disiapkan di sebuah proyek | `<project>/.apothem/memory/` |
+| Memori Apothem jika profil menetapkan `workspace.scope: user-home` | `~/.apothem/memory/`. Untuk Claude Code dan beberapa alat yang halamannya menyatakan demikian, pengaturan ini tidak berpengaruh pada memori |
+| Memori milik Claude Code sendiri | `~/.claude/projects/<project>/memory/` |
 
-## Bagaimana saya melaporkan masalah keamanan?
+`workspace.directory_name` mengubah nama folder `.apothem` untuk memori, bukan
+untuk rencana. Lihat [Disiplin rencana](/docs/reference/plans-discipline).
 
-Lihat `SECURITY.md`. Kanal yang didukung adalah GitHub Security
-Advisories dan `me@ahmedgad.com`.
+## Bisakah saya melanjutkan rencana di sesi baru atau di mesin lain?
 
-## Bagaimana saya berkontribusi?
-
-Lihat [Kontribusi](/docs/developer-guide). Versi singkatnya: baca
-`CONTRIBUTING.md`, fork repositori, buka PR dengan
-templat PR kanonis terisi, dan pastikan pemeriksaan CI
-lolos — [panduan pengembang](/docs/developer-guide) mencantumkan gerbang yang harus dilalui sebuah PR.
-
-## Di mana state ekosistem berada?
-
-- **State rencana per-suite** berada di bawah `<project>/.apothem/plans/{suite}/`.
-- **Memori Apothem** berada di bawah `.apothem/memory/` di dalam akar pemasangan (untuk Claude Code: `~/.claude/.apothem/memory/`; `~/.apothem/memory/` ketika `workspace.scope` bernilai `user-home`; `<project>/.apothem/memory/` untuk pemasangan berlingkup-proyek). Memori otomatis milik Claude Code sendiri berada di bawah akar konfigurasi harness, pada `projects/{hash}/memory/` (untuk Claude Code: `~/.claude/projects/{hash}/memory/`).
-- **Memori lintas-proyek** berada di bawah akar konfigurasi harness yang sama, pada `.apothem/memory/` (untuk Claude Code: `~/.claude/.apothem/memory/`).
-- **Scratch per-sesi** berada di bawah `<project>/.apothem/plans/{suite}/_inputs/`.
-
-## Bisakah saya melanjutkan pekerjaan jangka panjang di sesi baru atau di mesin lain?
-
-Bisa. Pekerjaan jangka panjang mengeksternalisasi seluruh state-nya ke sebuah
-suite `.apothem/plans/` lokal-proyek — sebuah kontrak pelanjutan plus sebuah protokol
-mulai-dingin — sehingga pekerjaan itu tidak berada di dalam satu riwayat obrolan.
-Karena state-nya ada di berkas-berkas proyek Anda, sesi baru pada akun atau
-mesin mana pun yang diarahkan ke proyek yang sama melanjutkan pekerjaan di tempat.
-Apothem tidak mendorong berkas-berkas itu antar-akun sendiri; mereka berpindah
-dengan cara berkas proyek Anda sudah berpindah (kontrol versi, sebuah checkout
-bersama, sebuah direktori tersinkronisasi). Lihat
-[Perencanaan yang dapat dilanjutkan](/docs/concepts/resumable-planning).
+Bisa. Keadaan sebuah rencana ada di foldernya, sehingga sesi baru, di akun mana pun, melanjutkan
+dari berkas tersebut. Untuk memindahkannya antarmesin, commit folder rencana lalu push, atau
+salin foldernya. Catatan pribadi tetap tertinggal, karena git mengabaikannya. Lihat
+[Perencanaan yang bisa dilanjutkan](/docs/concepts/resumable-planning).
 
 ## Apakah Apothem memerlukan pip?
 
-Tidak — tidak untuk engine itu sendiri. Engine adalah pohon sumber mandiri dengan
-dependensi yang divendor — ia berjalan dari checkout
-mana pun, cache npx, atau pohon plugin pada Python sistem 3.10+, dan tidak
-menginstal kode miliknya sendiri ke dalam `site-packages` (`click` dan `rich`
-adalah satu-satunya prasyarat interpreter). Satu-satunya pengecualian opsional:
-jika `click` atau `rich` tidak ada, installer menawarkan untuk menjalankan
-`pip install` hanya untuk keduanya bagi Anda — dengan konfirmasi Anda, atau
-`--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`. Paket milik Apothem sendiri tidak pernah
-diinstal ke dalam `site-packages`.
+Hanya jika Python Anda tidak memiliki `click` atau `rich`: pemasang bisa menambahkan keduanya untuk
+Anda. Apothem berjalan dari foldernya sendiri dan tidak pernah dipasang sebagai paket Python.
 
-## Bagaimana hook berjalan tanpa paket yang terinstal?
+## Apakah hook memerlukan sesuatu yang harus dipasang?
 
-`apothem install` memateri dispatcher hook dan gerbang konformitas
-di bawah akar harness (untuk Claude Code: `~/.claude/.apothem/support/hooks/` dan
-`~/.claude/.apothem/support/conformity/`), dan entri hook yang dirender memanggil skrip-skrip
-tersebut melalui jalur absolut. Keduanya adalah skrip stdlib mandiri, sehingga hook
-bekerja pada mesin yang belum pernah melihat `pip install`.
+Hanya Python. `apothem install` menyalin skrip hook ke folder milik alat (untuk
+Claude Code, `~/.claude/.apothem/support/`), dan skrip itu tidak memakai apa pun di luar
+pustaka standar Python.
 
-## Bagaimana saya mencopot sepenuhnya?
+## Bagaimana cara mencopot semuanya?
 
-Jalankan `apothem uninstall --harness <name>` untuk setiap harness terpasang, hapus
-engine sesuai kanal instalasi Anda, dan hapus `~/.apothem/` (cadangan) plus
-`~/.config/apothem/` (profil Anda) jika Anda ingin nol residu.
-[Panduan pencopotan](/docs/install/uninstalling) memandu setiap kanal.
+Jalankan `apothem uninstall --harness <name>` untuk tiap alat terlebih dahulu, lalu buang Apothem
+itu sendiri, cadangannya, dan profil Anda.
+[Mencopot](/docs/install/uninstalling) memuat perintahnya.
 
-## Lisensi apa yang digunakan ekosistem ini?
+## Bagaimana cara melaporkan masalah keamanan?
 
-MIT — lihat `LICENSE`.
+Buka tab **Security** repositori di GitHub dan pilih **Report a
+vulnerability**. Jika tidak bisa, kirim email ke `me@ahmedgad.com`.
+[`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+menjelaskan apa yang terjadi selanjutnya.
+
+## Bagaimana cara berkontribusi?
+
+Baca [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
+dan [panduan pengembang](/docs/developer-guide), lalu buka pull request dengan
+templat yang sudah diisi.
+
+## Apa lisensinya?
+
+MIT.

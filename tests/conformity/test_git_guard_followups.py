@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Follow-ups to the rule that a link never hides a file or a tree.
 
 Why these tests exist. The conformity validators refuse to run git through a

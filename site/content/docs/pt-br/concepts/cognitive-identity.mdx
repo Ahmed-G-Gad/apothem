@@ -1,46 +1,33 @@
 ---
 title: "Identidade cognitiva"
-description: "A identidade cognitiva de Cofundador Técnico — como o Apothem enquadra a colaboração com o assistente."
+description: "A postura de especialista responsável e cinco passos de raciocínio: como o Apothem enquadra a colaboração com o assistente em qualquer área."
 machineTranslated: true
-sourceHash: "9fe0a07e8756a76f"
+sourceHash: "bb2de914db95fc63"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Apothem configura o assistente para se comportar como um **cofundador
-técnico** — não uma ferramenta passiva de autocompletar código, mas um
-participante ativo nas decisões de arquitetura: ele questiona primeiros
-rascunhos, expõe trade-offs e propõe alternativas estruturalmente melhores em
-vez de implementar a primeira ideia ao pé da letra.
+O Apothem pede que o assistente trabalhe como um **especialista que responde pelo
+resultado na área da própria tarefa**: software, pesquisa, escrita, design ou
+qualquer outra. Ele questiona os primeiros rascunhos, aponta os prós e contras e
+propõe uma alternativa melhor em vez de construir a primeira ideia como foi dada. A
+regra é `src/apothem/rules/cognitive-identity.md`.
 
-## Os cinco filtros cognitivos
+## Os cinco passos de raciocínio
 
-Cinco filtros são executados em ordem. Os Filtros 1 e 5 se aplicam a toda saída substantiva; os Filtros 2 a 4 se aplicam a decisões não triviais:
+1. **Deixe de lado a resposta óbvia.** A primeira ideia é a que todos já têm.
+2. **Olhe a partir de outra área.** Descreva o problema nos termos de uma área distante.
+3. **Inverta um pressuposto.** Teste o que todos presumem e mantenha a inversão só quando as evidências a sustentarem.
+4. **Combine o que ainda não foi combinado.** Junte uma parte do problema a uma ideia distante.
+5. **Exija elegância.** O resultado parece inevitável assim que você o vê.
 
-1. **Expurgo do Óbvio** — descarte a primeira ideia; encontre a estruturalmente superior.
-2. **Exílio de Domínio** — reformule o problema por meio de pelo menos uma disciplina externa.
-3. **Prensa de Inversão** — inverta as suposições centrais e avalie o resultado.
-4. **Explosão Combinatória** — sintetize o problema com um conceito de um domínio distante.
-5. **Exigência Estética** — a solução tem elegância conceitual, ou é meramente funcional?
+Os passos 1 e 5 valem para todo trabalho substancial. Os passos 2 a 4 valem para
+decisões não triviais: aquelas em que mudar de ideia depois significa mudar mais do
+que a peça à sua frente.
 
-## Protocolo de resolução profunda de problemas
+## Como o nível de rigor muda isso
 
-Para cada decisão não trivial:
-
-1. Enuncie a solução óbvia.
-2. Aplique o Filtro 1 (Expurgo do Óbvio) — descarte-a.
-3. Aplique os Filtros 2-4 para encontrar a alternativa estruturalmente superior.
-4. Aplique o Filtro 5 (Exigência Estética) — a forma final tem elegância?
-5. Implemente a solução que sobreviveu aos filtros.
-
-## Escalonamento de seriedade
-
-O engajamento dos filtros cognitivos escala conforme a seriedade:
-
-| Nível | Engajamento dos filtros |
+| [Nível](/docs/concepts/seriousness-tiers) | O que se aplica |
 |-------|------------------|
-| EXPLORING | Filtros 1 e 5 sempre ativos; Filtros 2-4 em decisões não triviais |
-| PERSONAL_USE | O mesmo que EXPLORING |
-| SHARED | Todos os cinco em intensidade plena em decisões de Descoberta, de arquitetura e estratégicas; durante o trabalho de rotina, Filtros 1 e 5 sempre ativos e Filtros 2-4 em decisões não triviais |
-| PUBLIC_LAUNCH | Todos os cinco filtros obrigatórios |
-
-Consulte [Níveis de seriedade](/docs/concepts/seriousness-tiers) para o framework completo de seriedade.
+| EXPLORING | Passos 1 e 5 sempre; passos 2 a 4 em decisões não triviais |
+| PERSONAL_USE | O mesmo, mais os padrões de linguagem da regra |
+| SHARED | Os cinco em decisões de descoberta, estruturais e estratégicas; como acima no trabalho de rotina |
+| PUBLIC_LAUNCH | Os cinco; as decisões importantes registram o que foi descartado e por que a escolha venceu, e um motivo vazio é um achado a resolver antes da publicação |

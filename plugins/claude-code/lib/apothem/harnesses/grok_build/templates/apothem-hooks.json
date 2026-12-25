@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "${CALL_OP}\"${PYTHON_BIN}\" -E -s \"${PROJECT_ROOT}/.apothem/support/grok-build/hooks/dispatch.py\" --contract grok-build sessionStart",
+        "timeout": 30
+      }
+    ]
+  }
+}

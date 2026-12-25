@@ -1,97 +1,60 @@
 ---
-title: "Guías prácticas de autoría y canalización"
-description: "Recorridos orientados a tareas para refinar contenido en especificaciones, generar suites de plan, revisar planes, ejecutar fases, añadir artefactos y ejecutar puertas de calidad."
+title: "Guías prácticas de creación y flujo"
+description: "Recorridos orientados a tareas para convertir contenido en especificaciones, generar suites de planificación, revisar planes, ejecutar fases, agregar artefactos y ejecutar controles de calidad."
 machineTranslated: true
-sourceHash: "51dd595a3c38f228"
+sourceHash: "20e1140cf44795b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Recorridos orientados a tareas para **crear artefactos de Apothem y manejar la canalización de planes**. Cada guía responde a una única pregunta concreta.
+Qué comando o página responde cada pregunta. Para las tareas de configuración, consulta las
+[Recetas prácticas](/docs/how-to).
 
-Para las recetas de configuración de primera ejecución (añadir un entorno, editar el perfil, ejecutar el instalador), consulta en su lugar la sección [Recetas prácticas](/docs/how-to).
+## Planificar un trabajo
 
-## Canalización de la suite de plan
+Escribe estos en tu harness. `/plan-review`, `/plan-verify`, `/plan-execute` y
+`/plan-status` reciben la carpeta del plan, o usan el plan que cambiaste por última vez.
 
-### ¿Cómo refino contenido en bruto hasta convertirlo en una especificación?
+| Para | Ejecuta |
+| --- | --- |
+| Convertir notas en una especificación | `/plan-spec notes.md --suite-name my-feature` |
+| Convertir la especificación en un plan | `/plan-generate <plan folder>/_spec/spec.md` |
+| Revisar el plan | `/plan-review` |
+| Comprobar que está listo para construirse | `/plan-verify --mode readiness` |
+| Construir la siguiente fase, o una que nombres | `/plan-execute`, `/plan-execute <plan folder> <phase-id>` |
+| Comprobar lo construido contra la especificación | `/plan-verify --mode conformance` |
+| Actualizar la documentación del proyecto | `/plan-doc` |
+| Ver en qué punto está un plan | `/plan-status --verbose` |
 
-Invoca `/plan-spec` con el contenido en bruto como entrada. El rol Forge ejecuta seis fases de transformación (Descubrimiento, Consideración Meticulosa, Mapeo de Potencia, Verificación de Preservación, Aplicación de Pericia, Barrido de Resolución de Preguntas) y emite la especificación consolidada en `.apothem/plans/{suite}/_spec/spec.md`. Consulta `src/apothem/commands/plan-spec.md` para el protocolo completo.
+Con nivel de rigor `SHARED` o `PUBLIC_LAUNCH`, una revisión fallida detiene la construcción
+hasta que la corrijas. [Crear planes](/docs/usage/authoring-plans) explica el orden, y el
+[recorrido de un plan](/docs/examples/plan-walkthrough) ejecuta un ejemplo.
 
-### ¿Cómo genero una suite de plan a partir de una especificación?
+## Agregar a Apothem
 
-Invoca `/plan-generate .apothem/plans/{suite}/_spec/spec.md` una vez que `/plan-spec` haya escrito la especificación. El generador emite los archivos canónicos de infraestructura más los archivos `phases/NN-kebab-topic/PHASE.md` por fase. Consulta `src/apothem/commands/plan-generate.md`.
+Estos pasos cambian el código fuente del propio Apothem, así que trabaja en una copia local
+del repositorio. Para agregar una regla solo para ti, consulta
+[Regla personalizada](/docs/examples/custom-rule).
 
-### ¿Cómo reviso un plan generado?
+| Para agregar | Ponlo en | Pasos |
+| --- | --- | --- |
+| Una regla | `src/apothem/rules/<name>.md` | [Agregar una regla](/docs/developer-guide#add-a-rule) |
+| Un comando de barra | `src/apothem/commands/<name>.md` | [Agregar un comando](/docs/developer-guide#add-a-command) |
+| Un ayudante | `src/apothem/agents/<name>.md` | [Agregar un ayudante](/docs/developer-guide#add-a-helper) |
+| Una skill | `src/apothem/skills/<name>/SKILL.md` | [Agregar una skill](/docs/developer-guide#add-a-skill) |
+| Un hook | `src/apothem/hooks/`, registrado en el `hooks.json` de esa carpeta | [Agregar o cambiar un hook](/docs/developer-guide#add-or-change-a-hook) |
+| Un adaptador de harness | `src/apothem/harnesses/<name>/` | [Crear un adaptador de harness](/docs/examples/authoring-a-harness-adapter) |
 
-Invoca `/plan-review path/to/plan-suite/`. El revisor aplica las nueve técnicas de planificación y emite cuadros de mando. Los cuadros de mando con fallos bloquean la ejecución en SHARED+ hasta que se resuelvan. Consulta `src/apothem/commands/plan-review.md`.
+Los nombres van en kebab-case, excepto la carpeta de un adaptador, que usa guiones bajos.
+Los pasos incluyen la tabla de `README.md` en la que cada archivo nuevo necesita una fila, y
+el índice que nombra todas las reglas.
 
-### ¿Cómo ejecuto un plan?
-
-Invoca `/plan-execute path/to/plan-suite/ [phase-id]`. Sin un `phase-id`, se ejecuta la siguiente fase pendiente. Con un id concreto, solo se ejecuta esa fase. Consulta `src/apothem/commands/plan-execute.md`.
-
-### ¿Cómo compruebo el estado de un plan?
-
-Invoca `/plan-status path/to/plan-suite/ [--verbose]`. Informe de solo lectura. Consulta `src/apothem/commands/plan-status.md`.
-
-## Autoría de artefactos
-
-### ¿Cómo añado una nueva regla?
-
-1. Elige un nombre de archivo en kebab-case bajo `src/apothem/rules/`, por ejemplo,
-   `src/apothem/rules/my-new-rule.md`.
-2. Escribe el frontmatter (`name`, `description`, `pathFilter`,
-   `alwaysApply`).
-3. Escribe el cuerpo con las secciones canónicas: Purpose,
-   Obligations, Seriousness Scaling, Anti-Patterns, Enforcement y
-   Bindings.
-4. Ejecuta `python scripts/dev/validate_ecosystem.py --check
-   frontmatter-cohort` para verificar.
-
-El cargador de reglas se basa en globs: recoge todo archivo que coincida con `src/apothem/rules/*.md`, así que no hace falta ninguna entrada de registro; basta con colocar el archivo con el nombre canónico en el directorio para completar el registro.
-
-### ¿Cómo añado un nuevo trabajador delegado?
-
-Elige un nombre de archivo en kebab-case bajo el directorio que se muestra a continuación, con la forma `my-worker.md`:
-
-```text
-src/apothem/agents/
-src/apothem/agents/my-worker.md
-```
-
-Después:
-
-1. Escribe el frontmatter, incluyendo `name`, `version`, `updated`,
-   `description`, `tools`, `disallowedTools`, `maxTurns` y
-   `effort`.
-
-2. Escribe el prompt del sistema como cuerpo.
-
-La cohorte de trabajadores delegados se carga mediante globs desde `src/apothem/agents/*.md`, así que el archivo con el nombre canónico se recoge en cuanto se coloca; no hay ninguna tabla de registro que editar.
-
-### ¿Cómo añado un nuevo hook?
-
-1. Escribe un mensaje de contexto bajo
-   `src/apothem/hooks/messages/<event>-<scope>.md`.
-2. Conecta el hook en `settings.json`.
-3. Actualiza la canalización de hooks.
-4. Ejecuta `python scripts/dev/validate_ecosystem.py`.
-
-## Puertas de calidad
-
-### ¿Cómo ejecuto las puertas de calidad locales?
+## Comprueba tu cambio
 
 ```bash
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
-python -m pytest -q
-python scripts/dev/validate_ecosystem.py
-python scripts/dev/chaos_pass.py
-```
-
-La canalización de CI ejecuta el mismo conjunto en paralelo.
-
-### ¿Cómo compruebo el frontmatter de una sola clase de artefacto?
-
-```bash
 python scripts/dev/validate_ecosystem.py --check frontmatter-cohort
 ```
+
+El último solo comprueba el frontmatter; sin `--check` comprueba todo.
+[Comprueba tu trabajo](/docs/developer-guide#check-your-work) enumera el resto.

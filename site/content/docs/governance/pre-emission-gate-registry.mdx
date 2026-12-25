@@ -1,39 +1,38 @@
 ---
-title: "Pre-Emission Gate Registry — Mandatory Fifteen-Bar Check"
-description: "Mandatory fifteen-bar conformity check run before emission of meaningful scope, with failure-action mappings and the gate result schema."
+title: "Pre-emission gate registry"
+description: "The fifteen checks a non-trivial change passes before it is written, what to do when one fails, and the format of the recorded result."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Canonical registry of the fifteen-bar pre-emission gate.** This document carries the full fifteen-bar gate table and the gate result schema YAML block; the substantive table and schema live here, operationalized by `src/apothem/rules/pre-emission-gate.md`.
+Before writing any [non-trivial](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold) change, run these fifteen checks. **One failure blocks the change: revise until every check passes, then record the result.** After `review.round_cap` rounds (default 3), stop and report `BLOCKED` with each failing check, so the user decides. The rule is `src/apothem/rules/pre-emission-gate.md`.
 
-Before any artifact emission of meaningful scope (per the trivial-vs-non-trivial threshold at `site/content/docs/governance/outward-conformity-registry.mdx` §1), run the fifteen-bar pre-emission gate. Mechanise via PreToolUse hooks where possible (the mechanical greps at `src/apothem/conformity/*_grep.py` orchestrated by `src/apothem/conformity/gate.py`); reason through where mechanisation is impossible. **Failure of any single bar blocks emission; revise until every bar passes; emit with the gate result recorded.**
+A *mechanical* check is a program in `src/apothem/conformity/`, run by the [conformity gate](/docs/usage/conformity-gate). A *reasoned* check is judged by the assistant or the reviewer. A *mixed* check is part program, part judgment.
 
-| # | Bar | Check kind | Failure → action |
+| # | Bar | Kind | If it fails |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 host agnosticism | reasoned | revise to match host conventions |
-| 2 | M2 editorial disclosure | reasoned | add disclosure ledger |
-| 3 | M3 ten dimensions | mixed (mechanical + reasoned) | revise on failing dimension |
-| 4 | M4 Self-application | reasoned (verification block present) | record the verification block |
-| 5 | M5 authority | mechanical (`<USER-CONFIRM:…>` placeholder grep) | re-route to inquiry surface |
-| 6 | M6 expertise | reasoned (surfaced-gaps section present) | surface gaps; cite |
-| 7 | M7 option annotation | mechanical (option set carries recommended marker) | annotate |
-| 8 | M8 definitiveness | mechanical (hedging vocabulary grep) | promote hedging to conditionals |
-| 9 | M9 visual leverage | mixed (mechanical: diagram verification date; reasoned: diagram exists where structural) | author / refresh diagram |
-| 10 | M10 bidirectional binding | mechanical (binding-reciprocity grep) | close half-edges |
-| 11 | M11 agile sprints | reasoned (sprint apparatus instantiated) | restructure as sprints |
-| 12 | M12 phase reporting & layout | mechanical (orphan-output grep) + reasoned | author rollup; relocate |
-| 13 | M13 code craft | mechanical (lint / format / type-check; bare-except, magic-number, commented-out grep) | revise |
-| 14 | M14 systemicity | mixed (mechanical: producer provenance; reasoned: declares upstream / downstream / peers / enforcers) | declare; index |
-| 15 | M15 production-ready | mechanical (production-ready-pr grep) + reasoned | add tests / docs / CHANGELOG |
+| 1 | M1 host agnosticism | reasoned | match the project's conventions |
+| 2 | M2 editorial disclosure | reasoned | add a disclosure ledger |
+| 3 | M3 ten dimensions | mixed: brand marks and links are checked by program | revise the failing dimension |
+| 4 | M4 self-application | reasoned: the result block is present | record the result block |
+| 5 | M5 authority | mechanical: no `<USER-CONFIRM:…>` placeholder left | [ask the user](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 expertise | reasoned: adjacent gaps are named | name the gaps; cite sources |
+| 7 | M7 option annotation | mechanical: each option set marks a recommendation | annotate |
+| 8 | M8 definitiveness | mechanical: no hedging words | turn hedges into conditions |
+| 9 | M9 visual leverage | mixed: the diagram's verification date is checked by program | draw or refresh the diagram |
+| 10 | M10 bidirectional binding | mechanical: every binding is declared on both sides | add the missing side |
+| 11 | M11 agile sprints | reasoned | restructure as sprints |
+| 12 | M12 phase reporting and layout | mixed: misplaced outputs are found by program | write the rollup; move the file |
+| 13 | M13 code craft | mechanical: bare `except`, magic numbers, commented-out code, leaked secrets; lint, format and type checks run in pre-commit | revise |
+| 14 | M14 systemicity | mixed: a named producer is checked by program | declare and index the component |
+| 15 | M15 production-ready | mixed: pull-request form, version stability, unpinned actions and leaked secrets are checked by program | add tests, docs, CHANGELOG |
 
-## 1. Gate Result Schema
+## 1. Gate result schema
 
-Every gate run records the result in the artifact's working trace (a hidden comment, a metadata block, a separate emission-log file — whichever the host's conventions allow):
+Record the result with the work: in the commit body, the pull request description, the change ledger or a separate file.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -44,9 +43,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -56,4 +55,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-`n/a` markings are explicit and reasoned — never silent skips. The `ecosystem-version` field anchors the gate result to a reproducible state of the user-scope ecosystem (the active Apothem source-tree git commit when the gate ran — e.g. the `~/.claude/` checkout for the Claude Code adapter), so future audits can replay the gate against the same rule bodies.
+Give a reason for every `n/a`. Set `ecosystem-version` to the Apothem commit whose rules you checked against, so the check can be repeated later.

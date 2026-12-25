@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """One target check resolves each path once, and keeps nothing for the next.
 
 ``_validate_target_path`` asks about the same folders many times (the target,
@@ -130,4 +128,4 @@ def test_a_folder_swapped_for_a_link_out_between_checks_is_seen(
     # Resolved afresh, the target is outside the home: the escape refusal,
     # not the link refusal a check reusing the first answer would reach.
     assert refused is not None
-    assert refused.message == "target escapes the allowed materialization root"
+    assert refused.message == "target escapes the folders Apothem may write to"

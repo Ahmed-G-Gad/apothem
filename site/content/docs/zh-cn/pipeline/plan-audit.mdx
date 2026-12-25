@@ -1,71 +1,35 @@
 ---
 title: "/plan-audit"
-description: "/plan-audit——/plan 流水线的闭环守卫——封装 spec → generate → review，并主动修复发现，直到套件成为一个已审查、零发现的整体。"
+description: "把计划套件处理到零发现项，能修复的直接修复，不逐项询问。"
 machineTranslated: true
-sourceHash: "1f5196367610e634"
+sourceHash: "a57cebb0d089e1ae"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 守卫
-- **流水线位置：** 封装 / 正交（执行前）
+运行套件还需要的 `/plan-spec`、`/plan-generate` 和 `/plan-review` 中的环节，然后审计套件、修复发现项并再次审计。如果要亲自批准每项修复，用 [`/plan-review`](/docs/pipeline/plan-review)。
 
-`/plan` 流水线的闭环守卫。`/plan-review` 报告并精炼一个已生成的套件，而 `/plan-audit` 封装上游循环（`/plan-spec → /plan-generate → /plan-review`），并把套件驱动到一个已审查、零发现的整体——仅运行缺失的上游阶段，审计结果，就地修复机械可解的发现，通过结构化询问通道呈现判断分叉，并循环直到套件干净或触发有界退避。它从不执行阶段实现工作；它让套件准备好交给 `/plan-execute`。
+## 用法
 
-## 规范调用
-
-```bash
-/plan-audit
+```text
+/plan-audit [suite-path] [--cap N] [--dry-run] [--override]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `suite-path` | 套件。默认：[最近的那个](/docs/pipeline#rules-the-plan-commands-share)。 |
+| `--cap N` | 停止前的轮数。默认：`review.round_cap`（3）。 |
+| `--dry-run` | 报告套件所处环节和将检查什么，不写入任何内容。 |
+| `--override` | 即使缺少前一环节也运行，并记录在 `PLAN-NOTES.md` 中。 |
 
-```bash
-/plan-audit [suite-path] [--cap N] [--dry-run]
-```
+## 预期行为
 
-## 输入
+- 明显的错误（例如失效的引用或已漂移的名称）立即修复。
+- 任何需要判断的事项会以问题形式交给你。
+- 超出计划范围的工作移到 `<suite>-maintenance` 套件。
+- 只有不再剩任何发现项时才算成功。达到轮数上限时，它列出剩余项并以失败结束。
+- `Blocked: run /plan-spec first` 表示还没有规格说明和套件。
 
-目标套件的 `_spec/spec.md`、`_inputs/handoff-manifest.yml`、基础设施文件、`phases/**/PHASE.md`，以及任何已存在的阶段报告。
+## 写入的内容
 
-## 输出
+修复后的套件文件、`_outputs/audit-report-<YYYY-MM-DD>.md` 和 `PROGRESS.md`。
 
-位于 `<suite>/_outputs/audit-report-<YYYY-MM-DD>.md` 的持久、有界报告；一份更新后的交接清单，携带零发现裁定、未决发现计数、修复账本以及任何维护路由；当残留发现仍存在时返回非零终止状态。
-
-## 流水线位置
-
-`/plan-audit` 与线性流水线**正交**，而非其中的一个阶段。规范的线性序列为 `/plan-spec → /plan-generate → /plan-review → /plan-design`（条件性的，仅适用于承载架构的套件）`→ /plan-execute`。`/plan-audit` 将 `/plan-spec → /plan-generate → /plan-review` 涵盖为单个闭环封装，可在任意时点调用：它检视状态，且只运行缺失的阶段。若既没有已撰写的规范，也没有已生成的套件，它会以 `Blocked: run /plan-spec first` 拒绝运行（`--override` 会绕过该闸门，并将此次绕过记录为 PLAN-NOTES.md 中的一项发现，同时写明理由与缺失的前置条件）。它有别于审计评审序列（从 `/code-review` 进入，以 `/threat-model-audit` 终止），后者审计的是已执行的代码库，而非计划套件。
-
-## 工作流阶段
-
-1. **解析目标** — 从参数解析套件，或选择 `.apothem/plans/` 下最近修改的套件并陈述该解析。
-2. **评估阶段** — 检测哪些制品存在（spec 就绪 / 已生成 / 已审查 / 已执行），并命名到达一个已审查、可执行整体的最小缺口。
-3. **带至可审查整体** — 仅运行缺失的上游阶段，将每个缺口委派给规范命令；绝不仅为刷新散文而重新运行已满足的阶段。
-4. **取证审计** — 应用 `/plan-review` 审计维度、规划技术目录以及十五栏预发出门。
-5. **主动修复** — 就地修复机械发现；通过结构化询问通道呈现判断分叉；把确实超出范围的工作路由到同级 `*-maintenance` 套件。
-6. **带上限与退避的循环** — 重复审计-与-修复直到零未决发现，以迭代上限（默认 3）为界，并在上限耗尽时执行已定义的退避。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 上限耗尽仍有残留发现 | 发现无法在迭代上限内解决 | 审阅审计报告；把合格项路由到 `*-maintenance` 套件；仅在有理由时提高 `--cap` |
-| 判断分叉未解决 | 某发现需要策略/范围/权限决策 | 回答结构化询问提示；循环绝不静默选择 |
-| 缺失权威规范 | 没有 `_spec/spec.md` | 封装器路由到 `/plan-spec` 以编写它 |
-| 质量门 FAIL | 输出不达标 | 修复修复根因并重新审计触及的位点 |
-
-## 示例
-
-```bash
-# Dry-run: report detected suite, stage, planned audit dimensions, would-write targets
-/plan-audit --dry-run
-
-# Audit and actively remediate a named suite, capping the loop at 2 iterations
-/plan-audit path/to/plan-suite/ --cap 2
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [/plan-review](/docs/pipeline/plan-review)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [主计划套件模板](/docs/reference/commands)
+下一步：当计划改动架构且没有设计时，运行 [`/plan-design`](/docs/pipeline/plan-design)，然后运行 [`/plan-verify --mode readiness`](/docs/pipeline/plan-verify)。

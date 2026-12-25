@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem uninstall`` reports the warnings and errors an adapter returns.
 
 An adapter's uninstall returns a ``MaterializationRun``. A warning in it (a
@@ -137,7 +135,7 @@ class _RefusedAtALink(_Adapter):
             "error",
             "remove_existing",
             Path("/old/skills"),
-            "target escapes the allowed materialization root",
+            "target escapes the folders Apothem may write to",
             detail={"symlink": "/old", "leads_to": "/elsewhere"},
         )
         run = MaterializationRun(harness="alpha", dry_run=False, results=(refused,))
@@ -176,7 +174,7 @@ def test_a_failed_step_gets_its_line_with_the_link_and_the_fix(
     as_json = _run("--format", "json")
 
     stderr = " ".join(plain.stderr.split())  # type: ignore[attr-defined]
-    named = "target escapes the allowed materialization root: /old is a link to"
+    named = "target escapes the folders Apothem may write to: /old is a link to"
     assert plain.exit_code == cli._EXIT_EXPECTED  # type: ignore[attr-defined]
     assert f"✗ alpha uninstall did not finish: {named}" in stderr, stderr
     if outcome == "stopped":

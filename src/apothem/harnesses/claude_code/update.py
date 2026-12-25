@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Update logic for the claude-code harness adapter."""
 
 from __future__ import annotations

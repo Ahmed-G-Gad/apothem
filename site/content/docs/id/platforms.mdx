@@ -1,72 +1,35 @@
 ---
 title: "Platform"
-description: "Sistem operasi, shell, dan skrip pemasang yang didukung untuk Apothem, plus prasyarat Python sistem untuk runtime mandiri."
+description: "Sistem operasi, shell, dan skrip pemasang yang didukung Apothem, serta prasyarat Python sistem untuk runtime mandiri."
 machineTranslated: true
-sourceHash: "1c6e2bce2e1da696"
+sourceHash: "77753f857007dfa0"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem menyertakan dua skrip pemasang yang, di antaranya, mencakup matriks
-desktop dan server pengembang modern. Tidak ada build spesifik-platform:
-mesin adalah [runtime mandiri](/docs/architecture/self-contained-runtime)
-yang berjalan dari pohon-sumbernya dengan dependensi tervendor, jadi dukungan
-platform persis himpunan host di mana salah satu dari dua pemasang dapat
-menempatkan pohon itu dan menjalankannya. Dua jalur pemasangan lain memperluas matriks
-lebih jauh: plugin dan ekstensi native-alat berjalan di mana pun alat host-nya
-berjalan, dan bentuk npx (`npx @ahmed-g-gad/apothem`) berjalan pada OS mana pun
-dengan Node.js 18+.
+Apothem berjalan di mana pun Anda memiliki Python 3.10 atau lebih baru dengan `click` dan `rich`, ditambah
+shell yang didukung salah satu dari dua pemasangnya. Setiap platform mendapat berkas yang sama:
+tidak ada yang dikompilasi.
 
-## Matriks sistem operasi dan shell
+## Temukan pemasang Anda
 
-| Keluarga OS | Shell yang didukung | Skrip pemasang |
-| --------- | ---------------- | ---------------- |
-| macOS | POSIX `sh`, dengan `bash` juga diterima (bash sistem atau bash yang lebih baru terpasang-pengguna) | `install.sh` |
-| Linux | POSIX `sh` (`bash` juga diterima) | `install.sh` |
-| Windows Subsystem for Linux (WSL2) | POSIX `sh` (`bash` juga diterima) | `install.sh` |
-| BSD (FreeBSD, OpenBSD, NetBSD) | POSIX `sh` (`bash` juga diterima) | `install.sh` |
-| Termux (Android) | POSIX `sh` (`bash` juga diterima) | `install.sh` |
-| Kontainer Linux ChromeOS (Crostini) | POSIX `sh` (`bash` juga diterima) | `install.sh` |
-| Windows | Windows PowerShell 5.1+ | `install.ps1` |
-| Platform mana pun dengan PowerShell 7+ | PowerShell 7+ (lintas-platform) | `install.ps1` |
+| Sistem | Shell | Pemasang |
+| --- | --- | --- |
+| macOS, Linux, WSL2, BSD (FreeBSD, OpenBSD, NetBSD), Termux di Android, kontainer Linux ChromeOS | Shell POSIX apa pun: `sh`, `dash`, `ash`, atau `bash` | `install.sh` |
+| Windows | Windows PowerShell 5.1 atau lebih baru | `install.ps1` |
+| Sistem apa pun dengan PowerShell 7 atau lebih baru, termasuk macOS dan Linux | PowerShell 7 | `install.ps1` |
 
-Kedua skrip memiliki paritas fungsional satu sama lain. `install.sh` memerlukan shell POSIX (`sh`, `dash`, `ash`, atau `bash`). `install.ps1` memerlukan Windows PowerShell 5.1 atau yang lebih baru, atau PowerShell 7+ pada platform mana pun yang didukung oleh PowerShell 7 itu sendiri — termasuk macOS dan Linux, di mana ia menjadi alternatif bagi `install.sh`.
+Kedua skrip mengerjakan hal yang sama. [Pemasang satu
+langkah](/docs/install#3-one-shot-installers) memuat perintahnya. Anda juga bisa
+melewatinya: `npx @ahmed-g-gad/apothem` berjalan di sistem apa pun dengan Node.js 18 atau lebih baru
+dan Python di atas, sedangkan plugin atau ekstensi berjalan di mana pun alat induknya berjalan.
 
-## Satu prasyarat: Python sistem
+## Yang dicari pemasang
 
-Apothem tidak memasang paket Python apa pun. Impor mesin berjalan terhadap
-interpreter yang sudah Anda miliki, dengan sumber terbundel diawalkan ke
-`PYTHONPATH`. Setiap pemasang memeriksa prasyarat sebelum melakukan hal
-lainnya:
+| Yang dibutuhkan | Cara memeriksanya |
+| --- | --- |
+| Python 3.10 atau lebih baru | Mencoba `python3`, `python`, lalu `python3.15` turun sampai `python3.10`, dan mengambil yang pertama memenuhi syarat. Di Windows pemasang melewati placeholder Microsoft Store. |
+| `click` dan `rich` | Harus bisa diimpor di Python tersebut. Di terminal, pemasang menawarkan untuk memasang yang belum ada. `curl ... \| sh` tidak bisa bertanya, sehingga hanya memasang dengan `--yes` atau `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `git` dan `gpg` | Hanya diperlukan untuk mengunduh rilis dan memeriksa tag bertanda tangannya, bukan untuk memasang dari checkout lokal. |
 
-- **CPython 3.10 atau lebih baru.** Pemasang menyelidiki `python3`, `python`, dan
-  nama berversi (`python3.14` turun ke `python3.10`), menerima yang
-  pertama yang melaporkan versi ≥ 3.10. Pada Windows ia menolak shim peluncur
-  Microsoft Store dan pelokasi `find-python` terbundel menerapkan
-  batas bawah yang sama.
-- **Pustaka runtime dapat diimpor.** Mesin mengimpor `click` dan `rich` dari interpreter sistem; dependensi pihak ketiga lainnya disertakan (vendored) di dalam pohon sumber. Pemasang memverifikasi keduanya dapat diimpor, menyebut yang mana pun yang hilang, dan menawarkan untuk memasang prasyarat yang hilang untuk Anda — dengan konfirmasi Anda, atau otomatis dengan `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`.
-- **`git`** dan **`gpg`** hanya diperlukan untuk pemasangan jaringan: skrip
-  memakainya untuk menemukan rilis terbaru dan memeriksa tag bertanda tangannya,
-  dan tanpa cosign skrip mengklon pohon-sumber. Pemasangan lokal dari checkout
-  tidak memerlukan keduanya.
-
-Jika interpreter, pustaka, atau `git` tidak ada, pemasang keluar
-dengan diagnostik yang menyebut persis apa yang harus disediakan, ketimbang menebak atau
-mengubah lingkungan Anda.
-
-## Bagaimana sebuah platform didukung
-
-Sebuah platform didukung ketika keduanya terpenuhi:
-
-1. Salah satu dari dua pemasang berjalan padanya — artinya host memiliki
-   `bash` POSIX (`install.sh`) atau PowerShell yang didukung (`install.ps1`).
-2. Interpreter CPython 3.10+ dengan `click` dan `rich` dapat diimpor berjalan
-   padanya.
-
-Tidak ada komponen terkompilasi, tidak ada ekstensi native, dan tidak ada biner
-per-platform. Pohon-sumber yang sama berjalan di mana pun interpreter berjalan, jadi
-matriks di atas adalah pernyataan dukungan yang lengkap dan akurat — tidak ada lebih
-yang diklaim.
-
-## Langkah Berikutnya yang Disarankan
-
-**Jalankan pemasang untuk platform Anda** — `curl -fsSL https://apothem.ahmedgad.com/install.sh | bash` pada shell POSIX, atau `irm https://apothem.ahmedgad.com/install.ps1 | iex` pada PowerShell — setelah memastikan interpreter CPython 3.10+ ada pada PATH Anda dan mengimpor kunci penandatanganan pemelihara sekali, seperti yang ditunjukkan [panduan instalasi](/docs/install).
+Jika masih ada yang kurang, pemasang menyebutkannya dan berhenti sebelum memasang
+apa pun.
+[Pemecahan masalah](/docs/install/troubleshooting) membahas setiap pesan.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the drift synthesiser.
 
 ``apothem.audit.synthesize_drift`` aggregates the per-scanner drift JSON

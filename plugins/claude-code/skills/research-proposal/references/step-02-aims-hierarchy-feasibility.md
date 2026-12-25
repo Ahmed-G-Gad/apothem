@@ -1,0 +1,3 @@
+### Phase 2 — Aims Hierarchy & Feasibility
+
+State the aims in the form the funder's current call or the field uses, read from its official page with the date. Where neither sets one, express the objectives as a **SMART aims hierarchy**, because each part can be checked by a reviewer: each aim is **S**pecific, **M**easurable, **A**chievable, **R**elevant, and **T**ime-bound. Assess feasibility against the available resources and named constraints; an aim whose achievability the assessment cannot support is re-scoped or demoted to a stretch goal, never carried as an aim. Surface every resource gap that blocks an aim's achievability through the structured-inquiry channel.

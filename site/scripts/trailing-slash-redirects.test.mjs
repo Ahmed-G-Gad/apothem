@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for the trailing-slash redirect stubs written into the static
 // export. Runs on Node's built-in test runner, like lib/search-index-core.test.mjs:
 //

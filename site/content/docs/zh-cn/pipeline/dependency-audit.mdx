@@ -1,62 +1,30 @@
 ---
 title: "/dependency-audit"
-description: "/dependency-audit——针对许可证、CVE 和新鲜度的逐依赖审计扫查（直接 + 传递）。"
+description: "审计直接和间接依赖中的漏洞、许可证问题和宽松的版本锁定。"
 machineTranslated: true
-sourceHash: "c7c3ce46115ddc31"
+sourceHash: "f6b5b8eaac5c064a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 依赖审计者
-- **流水线位置：** 堡垒
+检查每个直接和间接依赖是否存在已知漏洞、恶意软件包、许可证冲突、已弃用或已撤回的版本，以及缺失的版本锁定。针对单个指定的 CVE，使用 `vuln-triage` 技能；签名和来源证明用 [`/supply-chain-audit`](/docs/pipeline/supply-chain-audit)。
 
-针对许可证、CVE 和新鲜度的逐依赖审计扫查（直接 + 传递）。
+## 用法
 
-## 规范调用
-
-```bash
-/dependency-audit
+```text
+/dependency-audit path/to/repo/ [--focus MANIFEST_OR_DEP] [--dry-run]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/repo/` | 必填。仓库。 |
+| `--focus` | 检查一个清单文件或一个依赖。 |
+| `--dry-run` | 报告将检查什么，不写入任何内容。 |
 
-```bash
-/dependency-audit [path/to/repo/] [--focus MANIFEST_OR_DEP] [--dry-run]
-```
+## 可能出现的问题
 
-## 输入
+- **没有最新的锁文件时，它拒绝启动**。创建或刷新锁文件，然后再次运行。Go 项目改用 `go list -m all`。
+- **项目未说明时，它会问你接受哪些许可证。**
+- **某个扫描器未安装**。该项检查记录为未运行。
 
-宿主仓库依赖清单
+## 写入的内容
 
-## 输出
-
-依赖发现项位于 `_inputs/dependency-audit-findings.md`
-
-## 下游
-
-审计审查序列的 dependency-audit 阶段
-
-## 工作流阶段
-
-该命令分为五个阶段：输入摄取、逐依赖遍历、逐项分诊、发现项输出，以及校验门。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 质量门 FAIL | 输出未达到标准 | 修复输出并重新运行 |
-| 缺失输入文件 | 仓库根目录下没有可解析的依赖清单 | 传入包含依赖清单的仓库根目录 |
-
-## 示例
-
-```bash
-# Dry-run to preview what would happen
-/dependency-audit --dry-run
-
-# Execute against a repository root
-/dependency-audit path/to/repo/
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [主计划套件模板](/docs/reference/commands)
+`_inputs/dependency-audit-findings.md`。恶意软件包、CVSS 评分 7.0 或更高，或已知正被利用的漏洞，一律为 HIGH。见[各审计通用的规则](/docs/pipeline#rules-the-audits-share)。

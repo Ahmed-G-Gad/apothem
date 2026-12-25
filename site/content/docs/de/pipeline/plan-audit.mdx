@@ -1,71 +1,43 @@
 ---
 title: "/plan-audit"
-description: "/plan-audit — Closed-Loop-Wächter der /plan-Pipeline — umhüllt spec → generate → review und behebt Befunde aktiv, bis die Suite ein geprüftes, befundfreies Ganzes ist."
+description: "Bringt eine Plan-Suite auf null Befunde und behebt, was möglich ist, ohne bei jeder Korrektur zu fragen."
 machineTranslated: true
-sourceHash: "1f5196367610e634"
+sourceHash: "a57cebb0d089e1ae"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Wächter
-- **Pipeline-Position:** umhüllend / orthogonal (vor der Ausführung)
+Führt aus, was von `/plan-spec`, `/plan-generate` und `/plan-review` der Suite noch
+fehlt, prüft sie dann, behebt die Befunde und prüft erneut. Um jede Korrektur selbst zu
+genehmigen, verwenden Sie [`/plan-review`](/docs/pipeline/plan-review).
 
-Closed-Loop-Wächter der `/plan`-Pipeline. Während `/plan-review` eine generierte Suite meldet und verfeinert, umhüllt `/plan-audit` den vorgelagerten Zyklus (`/plan-spec → /plan-generate → /plan-review`) und treibt die Suite zu einem geprüften, befundfreien Ganzen — es führt nur die fehlenden vorgelagerten Stufen aus, auditiert das Ergebnis, behebt mechanisch lösbare Befunde an Ort und Stelle, legt Ermessensgabelungen über den Kanal der strukturierten Inquiry offen und schleift, bis die Suite sauber ist oder ein begrenzter Rückzug auslöst. Es führt niemals Phasen-Implementierungsarbeit aus; es lässt die Suite bereit für `/plan-execute`.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/plan-audit
+```text
+/plan-audit [suite-path] [--cap N] [--dry-run] [--override]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `suite-path` | Die Suite. Standard: [die neueste](/docs/pipeline#rules-the-plan-commands-share). |
+| `--cap N` | Runden, bis er aufhört. Standard: `review.round_cap` (3). |
+| `--dry-run` | Berichtet die Stufe der Suite und was geprüft würde, und schreibt nichts. |
+| `--override` | Läuft auch, wenn die frühere Stufe fehlt, und vermerkt das in `PLAN-NOTES.md`. |
 
-```bash
-/plan-audit [suite-path] [--cap N] [--dry-run]
-```
+## Was Sie erwartet
 
-## Eingaben
+- Eindeutige Fehler, etwa ein toter Verweis oder ein abgewichener Name, werden sofort
+  behoben.
+- Alles, was ein Urteil verlangt, kommt als Frage zu Ihnen.
+- Arbeit außerhalb des Planumfangs wandert in eine Suite `<suite>-maintenance`.
+- Erfolgreich ist er nur, wenn keine Befunde mehr übrig sind. An der Grenze listet er
+  auf, was bleibt, und endet als fehlgeschlagen.
+- `Blocked: run /plan-spec first` bedeutet, dass es noch weder eine Spezifikation noch
+  eine Suite gibt.
 
-Das `_spec/spec.md` der Ziel-Suite, `_inputs/handoff-manifest.yml`, die Infrastrukturdateien, `phases/**/PHASE.md` und alle vorhandenen Phasenberichte.
+## Was geschrieben wird
 
-## Ausgaben
+Die korrigierten Suite-Dateien, `_outputs/audit-report-<YYYY-MM-DD>.md` und
+`PROGRESS.md`.
 
-Ein persistenter, begrenzter Bericht unter `<suite>/_outputs/audit-report-<YYYY-MM-DD>.md`; ein aktualisiertes Übergabe-Manifest, das das Befundfrei-Verdikt, die Anzahl offener Befunde, das Behebungs-Hauptbuch und etwaige Wartungs-Umleitungen trägt; und ein von null verschiedener Endstatus, wenn Restbefunde verbleiben.
-
-## Pipeline-Position
-
-`/plan-audit` ist **orthogonal** zur linearen Pipeline und keine Stufe innerhalb davon. Die kanonische lineare Sequenz lautet `/plan-spec → /plan-generate → /plan-review → /plan-design` (bedingt, nur für Plan-Suiten mit Architekturbezug) `→ /plan-execute`. `/plan-audit` umfasst `/plan-spec → /plan-generate → /plan-review` als eine einzige Closed-Loop-Umhüllung, die an jedem beliebigen Punkt aufgerufen werden kann: Sie prüft den Zustand und führt nur die fehlenden Stufen aus. Ohne verfasste Spezifikation und ohne generierte Plan-Suite verweigert sie mit `Blocked: run /plan-spec first` (`--override` umgeht das Gate und erfasst die Umgehung als Befund in PLAN-NOTES.md, wobei Begründung und fehlende Voraussetzung benannt werden). Sie unterscheidet sich von der Audit-Review-Sequenz (Eintritt bei `/code-review`, Abschluss bei `/threat-model-audit`), die eine ausgeführte Codebasis statt einer Plan-Suite auditiert.
-
-## Workflow-Phasen
-
-1. **Ziel auflösen** — Löst die Suite aus dem Argument auf oder wählt die zuletzt geänderte Suite unter `.apothem/plans/` und nennt die Auflösung.
-2. **Stufe bewerten** — Erkennt, welche Artefakte existieren (spec-bereit / generiert / geprüft / ausgeführt), und nennt die kleinste Lücke zu einem geprüften, ausführbaren Ganzen.
-3. **Zu einem prüfbaren Ganzen bringen** — Führt nur die fehlenden vorgelagerten Stufen aus und delegiert an den kanonischen Befehl jeder Lücke; führt eine erfüllte Stufe niemals nur zum Auffrischen der Prosa erneut aus.
-4. **Forensisches Audit** — Wendet die Audit-Dimensionen von `/plan-review`, den Planungstechnik-Katalog und das fünfzehnstufige Pre-Emission-Gate an.
-5. **Aktive Behebung** — Behebt mechanische Befunde an Ort und Stelle; legt Ermessensgabelungen über den Kanal der strukturierten Inquiry offen; leitet legitim außerhalb des Umfangs liegende Arbeit an eine geschwisterliche `*-maintenance`-Suite um.
-6. **Schleife mit Obergrenze und Rückzug** — Wiederholt Auditieren-und-Beheben, bis keine offenen Befunde verbleiben, begrenzt durch eine Iterationsobergrenze (Standard 3) mit einem definierten Rückzug bei Erschöpfung der Obergrenze.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Obergrenze erschöpft mit Restbefunden | Befunde innerhalb der Iterationsobergrenze nicht lösbar | Prüfe den Audit-Bericht; leite geeignete Posten an eine `*-maintenance`-Suite um; erhöhe `--cap` nur mit Begründung |
-| Ermessensgabelung ungelöst | Ein Befund erfordert eine Richtlinien-/Umfangs-/Autoritätsentscheidung | Beantworte den Prompt der strukturierten Inquiry; die Schleife wählt niemals stillschweigend |
-| Maßgebliche spec fehlt | Kein `_spec/spec.md` | Die Umhüllung leitet zu `/plan-spec` um, um es zu verfassen |
-| Qualitätstor FAIL | Ausgabe erfüllt die Standards nicht | Die Behebung korrigiert die Grundursache und auditiert die berührten Loci erneut |
-
-## Beispiele
-
-```bash
-# Dry-run: report detected suite, stage, planned audit dimensions, would-write targets
-/plan-audit --dry-run
-
-# Audit and actively remediate a named suite, capping the loop at 2 iterations
-/plan-audit path/to/plan-suite/ --cap 2
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [/plan-review](/docs/pipeline/plan-review)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [Master-Plan-Suite-Vorlage](/docs/reference/commands)
+Nächste Schritte: [`/plan-design`](/docs/pipeline/plan-design), wenn der Plan die
+Architektur ändert und kein Design hat, dann
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

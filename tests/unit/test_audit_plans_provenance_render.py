@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the provenance rendering tail.
 
 Two emitters turn the resolved records into documents: a JSON envelope that
@@ -43,7 +41,7 @@ def record(
     path: str = ".plans/s/f.md",
     suite: str = "s",
     confidence: str = CONFIDENCE_HIGH,
-    proposed: str = "2026-01-15--f.md",
+    proposed: str = "2026-01-15-f/plan.md",
 ) -> ProvenanceRecord:
     """Build a record with only the fields a rendering test varies."""
     return ProvenanceRecord(
@@ -109,7 +107,9 @@ def test_emit_json_writes_the_kebab_case_contract_keys(tmp_path: Path) -> None:
     assert payload["file-count"] == 1
     assert payload["suites"]["s"]["file-count"] == 1
     assert payload["suites"]["s"]["aggregate-repo-urls"] == []
-    assert payload["files"][0]["proposed-destination-filename"] == "2026-01-15--f.md"
+    assert (
+        payload["files"][0]["proposed-destination-filename"] == "2026-01-15-f/plan.md"
+    )
 
 
 def test_emit_json_counts_every_confidence_tier_including_the_empty_ones(
@@ -166,7 +166,7 @@ def test_record_to_dict_renames_fields_to_the_json_envelope_keys() -> None:
 
     assert payload["line-count"] == 10
     assert payload["frontmatter-project"] is None
-    assert payload["proposed-destination-filename"] == "2026-01-15--f.md"
+    assert payload["proposed-destination-filename"] == "2026-01-15-f/plan.md"
     assert payload["signals"]["eco_path_hits"] == 0
 
 
@@ -185,14 +185,14 @@ def test_emit_markdown_creates_its_own_output_directory(tmp_path: Path) -> None:
 def test_emit_markdown_escapes_pipes_in_every_table_cell(tmp_path: Path) -> None:
     """A pipe in a value must not split the markdown table row."""
     out = tmp_path / "provenance.md"
-    piped = record(path=".plans/s/a|b.md", proposed="2026-01-15--a|b.md")
+    piped = record(path=".plans/s/a|b.md", proposed="2026-01-15-a|b/plan.md")
 
     emit_markdown([piped], {"s": verdict(destination="dc|kit")}, out)
     text = out.read_text(encoding="utf-8")
 
     assert "dc\\|kit" in text
     assert "`.plans/s/a\\|b.md`" in text
-    assert "`2026-01-15--a\\|b.md`" in text
+    assert "`2026-01-15-a\\|b/plan.md`" in text
 
 
 def test_emit_markdown_does_not_escape_pipes_in_rationale_fragments(

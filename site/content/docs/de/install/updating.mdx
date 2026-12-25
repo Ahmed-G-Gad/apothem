@@ -1,186 +1,201 @@
 ---
 title: "Aktualisieren"
-description: "Apothem und Harness-Adapter aktualisieren."
+description: "Apothem und die Harness-Adapter aktualisieren."
 machineTranslated: true
-sourceHash: "f60d7d26797b0dae"
+sourceHash: "f67ac2f9ee808ea7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-<Callout title="Update von einem früheren Release? Sichern Sie zuerst Ihre Backups">
-  In früheren Releases (das Changelog nennt sie) hat jede Installation und jedes
-  Update einige Ordner entfernt, die Ihre eigenen Dateien enthalten, etwa
-  Slash-Befehle und Hook-Skripte von Claude Code, nachdem es sie nach
-  `~/.apothem/backups/` kopiert hatte. Die meisten dieser Releases behalten pro
-  Harness nur die neuesten 10 Backup-Sätze, sodass jeder weitere Lauf eines
-  davon den ältesten Satz löschen kann, der vielleicht Ihre einzige Kopie
-  enthält. Bevor Sie Apothem erneut ausführen, kopieren Sie
-  `~/.apothem/backups/` an einen anderen Ort. Das
+<Callout title="Sie aktualisieren von einem früheren Release? Sichern Sie zuerst Ihre Sicherungen">
+  Kopieren Sie `~/.apothem/backups/` an einen anderen Ort, bevor Sie Apothem erneut
+  ausführen. In einigen früheren Releases hat jede Installation und Aktualisierung
+  Ordner mit Ihren eigenen Dateien dorthin verschoben, etwa Slash-Befehle und
+  Hook-Skripte von Claude Code. Die meisten dieser Releases behalten nur die neuesten
+  10 Sicherungssätze je Harness, sodass ein weiterer Lauf Ihre einzige Kopie löschen
+  kann. Das
   [Changelog](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)
-  führt jeden betroffenen Ordner auf und beschreibt, wie Sie Ihre Dateien
-  zurückkopieren.
+  nennt die Releases und Ordner und beschreibt, wie Sie Ihre Dateien zurückkopieren.
 </Callout>
 
-## Das Claude Code-Plugin aktualisieren
+Aktualisieren Sie zuerst Apothem so, wie Sie es installiert haben. Erneuern Sie dann die
+Dateien, die es für jedes Werkzeug geschrieben hat, mit
+[`apothem update`](#die-dateien-jedes-werkzeugs-erneuern).
 
-Aktualisieren Sie den Marketplace-Eintrag und aktualisieren Sie anschließend das Plugin über das `/plugin`-
-Menü innerhalb von Claude Code:
+## Das Claude-Code-Plugin aktualisieren
+
+Erneuern Sie den Marketplace-Eintrag in Claude Code:
 
 ```text title="Inside Claude Code"
 /plugin marketplace update apothem
 ```
 
-Öffnen Sie `/plugin`, wählen Sie **apothem** aus und wählen Sie die Aktualisierungsaktion, wenn eine neuere
-Plugin-Version aufgeführt ist.
+Öffnen Sie dann `/plugin`, wählen Sie **apothem** und nehmen Sie die
+Aktualisierungsaktion, wenn eine neuere Version aufgeführt ist.
 
-## Die VS Code-Erweiterung aktualisieren
+Wenn Sie für Claude Code auch `apothem install` ausgeführt haben, behalten Sie nur eines
+von beiden: Ein Hook kann zweimal laufen, solange beides aktiv ist. `apothem install`
+bringt dieselben Skills und Helfer mit und schreibt zusätzlich die Regeln, die
+Berechtigungen und den `CLAUDE.md`-Block, also schalten Sie die Marketplace-Kopie ab:
 
-Die Erweiterung führt die Engine-Version aus, mit der sie ausgeliefert wurde.
-Ihr Standard-Runner ist `npx @ahmed-g-gad/apothem@<extension version>`, sodass
-Sie eine neue Engine nur erhalten, wenn sich die Erweiterung selbst
-aktualisiert.
+```bash
+claude plugin disable apothem@apothem
+```
 
-VS Code sucht selbstständig nach Erweiterungsupdates und installiert sie, wie
-die Dokumentation zum
-[automatischen Update von Erweiterungen](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_extension-auto-update)
-beschreibt. Standardmäßig wartet es 12 Stunden, nachdem ein Update
-veröffentlicht wurde. Um es sofort zu installieren, wählen Sie in der Ansicht
-Extensions die Schaltfläche **Update** der Erweiterung. Wenn Sie das
-automatische Update ausgeschaltet haben, führen Sie den Befehl
-**Show Extension Updates** aus und wählen **Update**, oder führen Sie
-**Update All Extensions** aus.
+Um stattdessen die Marketplace-Kopie zu behalten:
 
-VS Code schaltet das automatische Update für eine Erweiterung aus, die aus
-einer `.vsix`-Datei installiert wurde. Wenn Sie `apothem.vsix` installiert
-haben, installieren Sie die `apothem.vsix`, die dem neueren
-[GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) beiliegt,
-auf dieselbe Weise.
+```bash
+apothem uninstall --harness claude-code
+```
 
-## npx führt immer das aktuelle Release aus
+## Die VS-Code-Erweiterung aktualisieren
 
-`npx @ahmed-g-gad/apothem` löst bei jeder Ausführung das aktuell veröffentlichte Paket
-auf, sodass es nichts zu aktualisieren gibt. Wenn ein veralteter npx-Cache eine ältere
-Kopie ausliefert, fixieren Sie den dist-Tag explizit:
+Jede Version der Erweiterung führt standardmäßig das Apothem-Release mit derselben
+Nummer aus. Wenn Sie die Erweiterung aktualisieren, aktualisieren Sie also Apothem.
+VS Code
+[aktualisiert Erweiterungen selbstständig](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_extension-auto-update),
+standardmäßig 12 Stunden nach Veröffentlichung einer Aktualisierung. Um sofort oder bei
+abgeschalteter automatischer Aktualisierung zu aktualisieren, wählen Sie in der
+Erweiterungsansicht **Update** bei der Erweiterung.
+
+VS Code schaltet die automatische Aktualisierung für eine Erweiterung ab, die aus einer
+`.vsix`-Datei installiert wurde. Wenn Sie `apothem.vsix` installiert haben, installieren
+Sie auf dieselbe Weise die Datei, die am neueren
+[GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) hängt.
+
+## Eine Erweiterung für ein anderes Werkzeug aktualisieren
+
+Eine Erweiterung oder ein Plugin aus den
+[Methoden 5 bis 7](/docs/install#tool-extensions) führt das Apothem-Release aus, mit dem
+es ausgeliefert wurde. Aktualisieren Sie es daher aus seinem eigenen Werkzeug.
+
+## Eine npx-Einrichtung aktualisieren
+
+Es gibt nichts zu aktualisieren: `npx @ahmed-g-gad/apothem` führt die aktuell
+veröffentlichte Version aus. Läuft eine ältere, fordern Sie `latest` an:
 
 ```bash
 npx @ahmed-g-gad/apothem@latest --version
 ```
 
-## Eine installerbasierte Einrichtung aktualisieren
+## Eine Einrichtung mit Installationsskript aktualisieren
 
-Führen Sie den Installer erneut aus — er ist idempotent: Er führt in einem
-vorhandenen Git-Klon einen Fetch aus, prüft das neue Release-Tag und checkt den
-Klon erst danach aus, und er aktualisiert eine Installation aus einem
-Release-Archiv — oder führen Sie das dedizierte Update-Skript aus, das mit einem
-Git-Klon arbeitet:
+Führen Sie das [Installationsskript](/docs/install#3-one-shot-installers) erneut aus. Das
+funktioniert bei jeder solchen Einrichtung. Bei einem Git-Klon, dem üblichen Ergebnis
+einer Installation ohne cosign, können Sie stattdessen das Aktualisierungsskript aus dem
+Klon ausführen:
 
 ```bash title="macOS · Linux · WSL2 · BSD"
-bash scripts/installer/update.sh
+sh ~/.apothem/scripts/installer/update.sh
 ```
 
 ```powershell title="Windows · PowerShell"
-pwsh -NoProfile -File scripts/installer/update.ps1
+pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\update.ps1"
 ```
 
-Das Update-Skript und der Installer lehnen ein älteres Release als das unter
-`APOTHEM_HOME` ab, sofern Sie nicht `--allow-downgrade` (`-AllowDowngrade`
-unter Windows) übergeben oder `APOTHEM_ALLOW_DOWNGRADE=1` setzen; sie halten
-an, bevor etwas abgerufen wird (siehe
-[Wechsel zu einem älteren Release](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
-`apothem rollback` stellt frühere Harness-Dateien weiterhin wieder her,
-unabhängig vom Release.
+Das Skript bringt den Klon in `APOTHEM_HOME` (Standard `~/.apothem`) auf das neueste
+signierte Release und führt dann `apothem update` für den Harness in `APOTHEM_HARNESS`
+aus (standardmäßig Claude Code). Es braucht ein Profil und eine frühere Installation
+oder einen Quellordner in `APOTHEM_SOURCE` und bricht ab, wenn eines davon fehlt.
+[Umgebungsvariablen des Installationsskripts](/docs/how-to/installer-environment-variables)
+führt die Einstellungen auf, die beide Skripte lesen, etwa `APOTHEM_REF` zur Wahl eines
+Release.
 
-Das Update-Skript bewegt den Quellbaum unter `APOTHEM_HOME` (Standard `~/.apothem`) auf `APOTHEM_REF` — ungesetzt löst es das neueste signierte Release-Tag `vMAJOR.MINOR.PATCH` auf, ein Tag-Wert fixiert es, und `main` wählt den beweglichen Branch nur dann, wenn zusätzlich `APOTHEM_ALLOW_UNVERIFIED=1` gesetzt ist. Ohne diese Überschreibung bricht das Update ab, bevor es etwas auscheckt oder erneut materialisiert, weil ein Branch kein signiertes Release-Tag ist. Es holt die Ref zuerst per Fetch und prüft die Signatur des Tags mit `git verify-tag` vor dem Checkout, sodass eine fehlgeschlagene Prüfung den Klon auf der Version belässt, auf der er war. Die Signatur muss mit dem in SECURITY.md veröffentlichten Schlüssel des Maintainers erstellt sein, und das signierte Tag muss das für das Release benannte sein; ein unsigniertes oder manipuliertes Tag oder eines, das mit einem anderen Schlüssel signiert ist, bricht den Vorgang ab, sofern nicht `APOTHEM_ALLOW_UNVERIFIED=1` den Abbruch zu einer Warnung herabstuft (diese Variable umgeht nicht die Prüfung, dass das signierte Tag das Release-Tag ist). Weil diese Variable ein unsigniertes Tag oder eines, das mit einem anderen Schlüssel signiert ist, durchlässt, schützt die Prüfung nur Tags, die die Signatur des Maintainer-Schlüssels tragen. Mit einer Ref, die kein Release ist, etwa `main`, folgt der Klon der Kopie dieses Branches auf origin. Der Checkout verwirft nie lokale Änderungen: Ein Klon mit Änderungen an verfolgten Dateien hält das Update an, und Sie committen oder stashen sie und führen es erneut aus. Vor dem Fetch hält das Update außerdem an, wenn Dateien als assume-unchanged oder skip-worktree markiert sind (git würde ihre Änderungen nicht sehen), wenn der Arbeitsbaum des Klons nicht `APOTHEM_HOME` ist, wenn der Klon ein Submodul enthält, wenn `.git/info/attributes` einen Filter- oder Diff-Treiber nennt (`filter=` oder `diff=`), wenn sie oder eine Konfigurationsdatei keine gewöhnliche Datei ist, wenn der Klon Objekte aus einem anderen Repository entleiht (`objects/info/alternates`), oder wenn die Datei
-`.git/config` oder `.git/config.worktree` des Klons eine andere Einstellung enthält als die, die `git clone` und `git init` dort für einen vollständigen Klon schreiben, Branch-Einstellungen (`remote` und `pushremote` eines Branches müssen `origin` sein), `user.name`, `user.email`, `maintenance.auto`, `maintenance.strategy`, `pull.rebase` und `pull.ff`. Ein partieller Klon, erstellt mit `--filter`, hält dort ebenfalls an. Die Meldung nennt die Einstellung und die Datei, in der sie steht, und
+- **Zuerst kommen die Prüfungen.** Die Signatur des neuen Tags wird gegen den Schlüssel
+  des Maintainers geprüft, bevor irgendetwas ausgecheckt wird. Eine fehlgeschlagene
+  Prüfung lässt den Klon also, wie er war (siehe
+  [Vertrauensmodell](/docs/install#trust-model)).
+- **Ältere Releases werden abgelehnt**, bevor etwas abgerufen wird, außer Sie übergeben
+  `--allow-downgrade` (unter Windows `-AllowDowngrade`) oder setzen
+  `APOTHEM_ALLOW_DOWNGRADE=1` (siehe
+  [Auf ein älteres Release wechseln](/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+- **Nur ein Lauf gleichzeitig.** Jeder Lauf hält eine Sperre, `<APOTHEM_HOME>.lock`. Hat
+  ein abgebrochener Lauf sie zurückgelassen, siehe
+  [Fehlerbehebung](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock).
+
+### Was die Aktualisierung eines Klons stoppt
+
+Ihre lokalen Änderungen werden nie verworfen, und die Git-Hooks des Klons laufen nie.
+Das Installationsskript und das Aktualisierungsskript brechen ab und nennen die Ursache,
+wenn der Klon:
+
+- Änderungen an verfolgten Dateien hat (committen oder stashen Sie sie) oder Dateien,
+  die als assume-unchanged oder skip-worktree markiert sind;
+- nicht verfolgte Dateien unter `src` hat, die Apothem laden könnte;
+- in `.git/config` oder `.git/config.worktree` eine Einstellung hat, die Git bei einem
+  vollständigen Klon nicht geschrieben hat, ausgenommen Branch-Einstellungen,
+  `user.name`, `user.email`, `maintenance.auto`, `maintenance.strategy`, `pull.rebase`
+  und `pull.ff`; ein mit `--filter` erstellter Klon stoppt hier ebenfalls;
+- in `.git/info/attributes` oder einer `.gitattributes`-Datei einen Filter- oder
+  Diff-Treiber (`filter=` oder `diff=`) benennt oder eine `.gitattributes`-Datei hat,
+  die nicht verfolgt, geändert oder unlesbar ist;
+- ein Submodul oder ein anderes Git-Repository enthält, Objekte aus einem anderen
+  Repository borgt oder seinen Arbeitsbaum an einem anderen Ort hat.
+
 [Fehlerbehebung](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)
-führt die akzeptierten Einstellungen auf. Es hält außerdem vor dem Fetch an bei einer `.gitattributes`-Datei im Arbeitsbaum, die git nicht verfolgt, die sich von der committeten Kopie unterscheidet oder deren committete Kopie git nicht lesen kann oder einen Filter- oder Diff-Treiber nennt (die Kopie im Arbeitsbaum wird ebenfalls gelesen), bei einem Git-Repository im Klon, das git nicht verfolgt, außerhalb der eigenen Datenordner der Engine wie `backups` (git würde die `.gitattributes`-Dateien darin lesen), und bei Dateien unter `src` (in beliebiger Groß- und Kleinschreibung), die git nicht verfolgt, da die Engine sie laden könnte. Nach dem Checkout entfernt es die Python-Cache-Ordner (`__pycache__`) unter `src`, bevor die Engine aus dem Klon läuft. Die Git-Hooks des Klons laufen während des Updates nie, und ein Klon eines anderen Projekts als Apothem wird überhaupt nicht aktualisiert. Das Update setzt für seinen Lauf `GIT_NO_REPLACE_OBJECTS=1`, `GIT_NO_LAZY_FETCH=1`, `GIT_ALLOW_PROTOCOL` und `GIT_ATTR_NOSYSTEM=1`, und git liest keine Attributdatei außerhalb des Klons (siehe die
-[Installer-Umgebungsvariablen](/docs/how-to/installer-environment-variables#the-installer-variables)).
-Jeder Lauf hält für seine gesamte Dauer eine Sperre, `<APOTHEM_HOME>.lock`, sodass eine zweite Installation, Aktualisierung oder Deinstallation auf demselben `APOTHEM_HOME` anhält; siehe
-[Fehlerbehebung](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock),
-wenn eine Sperre zurückbleibt. Ein signiertes Tag, dessen öffentlicher Schlüssel des Maintainers im lokalen Schlüsselbund fehlt, bricht mit einer Anleitung zum Schlüsselimport ab, die auf den Fingerprint verweist, der in [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) veröffentlicht ist. Danach materialisiert es den durch `APOTHEM_HARNESS` benannten Harness neu, indem es `apothem update` aus dem aktualisierten Baum ausführt (Standardwerte für den Harness gemäß der Tabelle [Installer-Umgebungsvariablen](/docs/how-to/installer-environment-variables)). Es setzt eine vorherige Installation voraus: Existiert unter `APOTHEM_HOME` kein Baum und ist `APOTHEM_SOURCE` nicht gesetzt, beendet es sich mit einer Meldung, die Sie zunächst auf den Installer verweist.
+nennt die Lösung zu jeder Meldung. Ein Klon eines anderen Projekts als Apothem wird nie
+aktualisiert.
 
-Das Update-Skript arbeitet nur mit einem Git-Klon. Eine Installation mit cosign
-oder mit `APOTHEM_VERIFY=checksum` legt stattdessen das Release-Archiv ab,
-daher hält das Update-Skript an und fordert Sie auf, den Installer mit cosign
-und `gpg` auf dem `PATH` erneut auszuführen. Dieser erneute Lauf setzt das
-neue Release ein und behält jede Datei, die er nicht ausliefert, einschließlich
-der Backups und Installationsprotokolle der Engine. Ohne cosign führen Sie den
-Installer erneut mit `--yes` (`-Yes` unter Windows) aus: Er stellt die
-Archivinstallation auf einen Git-Klon um, der gegen den Schlüssel des
-Maintainers geprüft wird, und behält alles, was nicht zum Quellbaum gehört,
-einschließlich der Backups, Protokolle, Pläne und des Gedächtnisses.
-`APOTHEM_VERIFY=checksum` aktualisiert das Archiv ebenfalls an Ort und Stelle
-und benötigt `APOTHEM_ALLOW_UNVERIFIED=1`. Der Prüfsummenmodus verifiziert das
-Release nicht. SHA256SUMS stammt aus demselben Release wie das Archiv, daher
-zeigt eine Übereinstimmung nur, dass der Download nicht beschädigt ist; wer die
-Dateien des Release ändern kann, kann beide ändern.
+### Eine Installation aus einem Release-Archiv aktualisieren
 
-### Wenn die Engine eine Datei unverändert lässt
+Eine Installation, die mit cosign oder mit `APOTHEM_VERIFY=checksum` erfolgt ist,
+enthält das Release-Archiv, keinen Klon, deshalb bricht das Aktualisierungsskript ab.
+Führen Sie das Installationsskript erneut aus:
 
-Die Engine kann eine Datei, die Apothems Block enthält (etwa `CLAUDE.md` oder
-`AGENTS.md`), wegen ihrer Apothem-Markerzeilen unverändert lassen: zum
-Beispiel, wenn die Datei zwei ganze Blöcke zwischen Apothems Markern enthält.
-Sie schreibt dann alles andere, gibt eine Warnung aus, die die Datei nennt und
-sagt, wie sie zu beheben ist, und endet als partiell mit Exit-Code `2`. Die
-Engine endet auch als partiell, wenn sie anhält, nachdem sie etwas geschrieben
-hat: zum Beispiel, wenn ein Tool fehlschlägt, nachdem ein früheres in einem
-Lauf mit `APOTHEM_HARNESS=all` seine Dateien geschrieben hat. Ihr Fehler sagt,
-was fehlgeschlagen ist, und jedes Tool, das davor fertig wurde, hat über dem
-Fehler eine eigene Zeile. Der Installer und das Update-Skript geben dann eine
-weitere Zeile aus:
+| Sie haben | Was das Installationsskript tut |
+| --- | --- |
+| cosign und `gpg` in `PATH` | Tauscht das neue Release ein. |
+| nur `gpg` | Wechselt mit `--yes` (unter Windows `-Yes`) zu einem Git-Klon, der gegen den Schlüssel des Maintainers geprüft wird. |
+| keines von beiden | Aktualisiert mit `APOTHEM_VERIFY=checksum` und `APOTHEM_ALLOW_UNVERIFIED=1` das Archiv. Dabei wird [das Release nicht verifiziert](/docs/how-to/installer-environment-variables#pick-the-release-check). |
+
+Alle drei behalten jede Datei, die nicht zum Release gehört, etwa Ihre Sicherungen,
+Installationsprotokolle, Pläne und Ihren Speicher (Memory).
+
+## Die Dateien jedes Werkzeugs erneuern
+
+Tun Sie das, nachdem Sie Apothem aktualisiert oder `~/.config/apothem/profile.yaml`
+bearbeitet haben. Harnesses im Projektbereich brauchen `--project`:
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
+```
+
+Fügen Sie `--dry-run` für eine Vorschau hinzu, die nichts schreibt. Dieser Befehl
+aktualisiert nie Apothem selbst. [`apothem update`](/docs/cli-reference/update) führt
+jede Option auf.
+
+## Wenn Apothem eine Datei unverändert lässt [#when-the-engine-leaves-a-file-as-it-is]
+
+Ein Lauf endet in zwei Fällen als teilweise, mit Exit-Code `2`:
+
+- Er hat eine Datei, die Apothems Block enthält, etwa `CLAUDE.md` oder `AGENTS.md`,
+  wegen der Markierungszeilen darin unverändert gelassen, zum Beispiel wenn die Datei
+  zwei ganze Blöcke zwischen Apothems Markierungen enthält. Alles andere wird
+  geschrieben, und eine Warnung nennt die Datei und die Lösung.
+- Er hat abgebrochen, und etwas, das er geschrieben hat, ist noch da: Bei einem Lauf mit
+  `APOTHEM_HARNESS=all` schlug ein Werkzeug fehl, nachdem ein anderes fertig war, oder
+  eine Datei des fehlgeschlagenen Werkzeugs ließ sich nicht zurücksetzen. Die
+  Fehlermeldung sagt, was fehlschlug, und nennt eine solche Datei, unterhalb einer Zeile
+  für jedes fertige Werkzeug. Schlägt ein Werkzeug für sich allein fehl, werden seine
+  Änderungen [rückgängig gemacht](/docs/cli-reference/install#an-install-that-fails-partway),
+  und der Lauf endet mit `1`.
+
+Das Installationsskript und das Aktualisierungsskript geben dann diese Zeile aus, führen
+ihre übrigen Schritte zu Ende (das Aktualisierungsskript endet weiterhin mit
+„Update complete.“) und enden mit `2`:
 
 ```text
 ! The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness claude-code' again.
 ```
 
-Sie beenden den Lauf wie nach einem vollständigen Erfolg: Der Installer führt
-weiterhin verify aus, legt den Befehl `apothem` ab und gibt sein
-abschließendes Banner aus, und das Update-Skript gibt weiterhin
-"Update complete." als letzte Zeile aus. Jedes Skript endet dann mit Exit-Code
-`2`. Ein über eine Pipe gestarteter PowerShell-Lauf (`irm ... | iex`) setzt
-stattdessen `$LASTEXITCODE` auf `2`, sodass Ihre PowerShell-Sitzung geöffnet
-bleibt. Ein einmaliges `pwsh -Command "irm ... | iex"` (oder
-`powershell -c`) meldet einen partiellen Lauf nur über `$LASTEXITCODE`, daher
-endet der Prozess selbst mit `0`. Wenn ein CI-Job oder ein Skript den Code
-benötigt, beenden Sie den Befehl mit `; exit $LASTEXITCODE`, oder führen Sie
-das Skript über seinen Pfad mit `-File` aus. Setzen Sie diesen Befehl aus
-PowerShell, bash oder einer anderen POSIX-Shell in einfache Anführungszeichen.
-In doppelten Anführungszeichen setzt die aufrufende Shell ihr eigenes
-`$LASTEXITCODE` ein, bevor der neue Prozess startet (eine POSIX-Shell setzt
-eine leere Zeichenkette ein), sodass der Prozess nicht mit dem Code des Laufs
-endet. Aus cmd.exe sind doppelte Anführungszeichen in Ordnung. Ein Probelauf
-des Installers (`--dry-run`, oder `-DryRun` unter Windows) schreibt nichts,
-daher beendet die Engine ihn nicht als partiell. Beheben Sie, was die Meldungen
-der Engine nennen. Bei einer Datei behalten Sie Ihren eigenen Text (siehe
-[Eine Datei enthält zwei Blöcke zwischen Apothems Markern](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
-und
-[Apothem kann seinen Block nicht von Ihrem Text unterscheiden](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)),
-und führen Sie dann `apothem update --harness <name>` oder das Update-Skript
-erneut aus, für jedes Tool, das der Lauf unfertig gelassen hat. Jeder andere
-Exit-Code ungleich null der Engine hält das Skript dort an.
+Beheben Sie, was die Meldungen nennen, und führen Sie dann für jedes unfertige Werkzeug
+`apothem update --harness <name>` aus.
+[Fehlerbehebung](/docs/install/troubleshooting#the-installer-or-update-script-ends-with-exit-code-2)
+behandelt die Lösungen und wie Sie den Code aus einem per Pipe gestarteten
+PowerShell-Lauf lesen, der nicht mit ihm endet. Ein Probelauf schreibt nichts, deshalb
+endet er nie als teilweise. Jeder andere Code ungleich null stoppt das Skript sofort.
 
-## Harness-Ausgabe neu materialisieren
-
-Nach dem Aktualisieren der Engine oder dem Bearbeiten von `~/.config/apothem/profile.yaml`
-leiten Sie die installierte Harness-Konfiguration neu ab. Adapter mit Benutzerbereich benötigen kein
-`--project`; Adapter mit Projektbereich schon.
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-apothem update --harness all --project /path/to/project
-```
-
-Führen Sie denselben Befehl mit `--dry-run --json` aus, wenn Sie eine maschinenlesbare
-Vorschau ohne Dateisystem-Schreibvorgänge benötigen.
-
-## Aktuelle Befehlsgrenze
-
-`apothem update` aktualisiert nur die Harness-Ausgabe. Die CLI implementiert
-`update --self`, `update --check` oder `update --apply` nicht; aktualisieren Sie die Engine
-selbst über den Kanal, mit dem Sie sie installiert haben — den `/plugin`-Ablauf, eine frische
-`npx`-Ausführung oder die oben genannten Installer-/Update-Skripte.
-
-## Die Engine-Version prüfen
+## Ihre Version prüfen
 
 ```bash
 apothem --version

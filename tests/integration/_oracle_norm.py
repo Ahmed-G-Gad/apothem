@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared byte-identical normalization primitives for the behavior-diff oracles.
 
 Both ``_cli_oracle.py`` (DX-2) and ``_install_driver_oracle.py`` (DX-1) tokenize

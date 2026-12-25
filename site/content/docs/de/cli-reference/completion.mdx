@@ -2,91 +2,62 @@
 title: "completion"
 description: "CLI-Referenz für den Befehl apothem completion."
 machineTranslated: true
-sourceHash: "9ab2c1cd3f4b9f04"
+sourceHash: "12f4e7a4a3da0f74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gibt ein Shell-Vervollständigungsskript für die angeforderte Shell nach stdout
-aus. Das Aktivieren der Vervollständigung ist **optional**: Dieser
-Befehl gibt nur das Skript aus — er bearbeitet niemals Ihre Shell-Startdateien.
-Sie hängen die Ausgabe selbst an die Vervollständigungsdatei der Shell an.
+Gibt ein Skript aus, mit dem `<TAB>` in Ihrer Shell die Befehle, Flags und
+`--harness`-Namen von `apothem` vervollständigt. Der Befehl gibt nur aus: Er bearbeitet
+nie die Startdateien Ihrer Shell, die Ausgabe tragen Sie also selbst ein.
 
-## Übersicht
+## Syntax
 
 ```
 apothem completion bash|zsh|fish|powershell
 ```
 
-Das ausgegebene Skript aktiviert die `<TAB>`-Vervollständigung von
-`apothem`-Unterbefehlen, Flags und — für die Option `--harness` — den
-registrierten Harness-IDs sowie `all`.
-
-## Unterstützte Shells
-
-| Shell | Wie das Skript erzeugt wird |
-|---|---|
-| `bash` | Das native bash-Vervollständigungsskript von Click. |
-| `zsh` | Das native zsh-Vervollständigungsskript von Click. |
-| `fish` | Das native fish-Vervollständigungsskript von Click. |
-| `powershell` | Ein `Register-ArgumentCompleter`-Skript, das von der PowerShell-Vervollständigungsklasse erzeugt wird, die Apothem bei Click registriert (Click liefert nativ keine mit), und das dasselbe Vervollständigungsprotokoll ansteuert wie die anderen Shells. |
-
-Das Anfordern jeder anderen Shell endet mit Exit-Code `64` und der Liste der
-unterstützten Shells.
-
 ## Vervollständigung je Shell aktivieren
 
-Der Befehl `apothem` muss zuerst in Ihrem `PATH` liegen. Die Ein-Schritt-Installer
-schreiben einen `apothem`-Shim nach `$HOME/.local/bin` (POSIX) oder
-`%LOCALAPPDATA%\Microsoft\WindowsApps` (Windows) und bearbeiten Ihren `PATH`
-niemals; fügen Sie dieses Verzeichnis daher hinzu, falls es noch nicht
-aufgeführt ist. Aktivieren Sie die Vervollständigung dann, indem Sie das Skript
-an die Vervollständigungsdatei der Shell anhängen und die Shell neu starten:
+`apothem` muss zuerst
+[in Ihrem `PATH`](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer)
+liegen. Fügen Sie das Skript in die Datei Ihrer Shell ein und starten Sie die Shell dann
+neu:
 
 ```bash
-# bash — append to your bashrc
+# bash
 apothem completion bash >> ~/.bashrc
 
-# zsh — append to your zshrc
+# zsh
 apothem completion zsh >> ~/.zshrc
 
-# fish — write to the fish completions directory
+# fish
 apothem completion fish > ~/.config/fish/completions/apothem.fish
 ```
 
 ```powershell
-# PowerShell — append the completer registration to your profile
+# PowerShell
 apothem completion powershell >> $PROFILE
 ```
 
-Um die Vervollständigung nur für die aktuelle Sitzung auszuprobieren, ohne eine
-Datei zu bearbeiten, laden Sie das Skript direkt per source (bash/zsh):
-`source <(apothem completion bash)`.
-
-## Warum es optional ist
-
-Apothem bearbeitet niemals still die Shell-Startdateien eines Operators. Die
-Installer geben einen einzeiligen Hinweis aus, der auf diesen Befehl verweist;
-der Operator entscheidet, ob er die Vervollständigung aktiviert und an welche
-Datei er das Skript anhängt. Das hält den Installations-Fußabdruck vorhersehbar
-und umkehrbar — das Entfernen des angehängten Blocks deaktiviert die
-Vervollständigung.
+Um es nur in der aktuellen bash- oder zsh-Sitzung auszuprobieren, führen Sie
+`source <(apothem completion bash)` oder `source <(apothem completion zsh)` aus. Um die
+Vervollständigung abzuschalten, entfernen Sie die eingefügten Zeilen; bei fish löschen Sie
+`~/.config/fish/completions/apothem.fish`.
 
 ## Optionen
 
 | Option | Beschreibung |
 |---|---|
-| `SHELL` | Eine von `bash`, `zsh`, `fish`, `powershell` (erforderliches Positionsargument). |
-| `-h`, `--help` | Zeigt die Hilfe an und beendet den Befehl. |
+| `SHELL` | `bash`, `zsh`, `fish` oder `powershell` (erforderlich). |
+| `-h`, `--help` | Hilfe anzeigen und beenden. |
 
 ## Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
-| 0 | Vervollständigungsskript ausgegeben |
-| 64 | Nicht unterstützte Shell angefordert oder ein anderer Verwendungsfehler, etwa eine unbekannte Option. `completion` hat keinen `--json`-Modus: Der Befehl gibt ein Skript aus, und die Angabe von `--json` ist selbst ein Verwendungsfehler. |
+| 0 | Skript ausgegeben. |
+| 64 | Nicht unterstützte Shell oder ein anderer Verwendungsfehler. `--json` ist einer: Dieser Befehl hat keine JSON-Ausgabe. |
 
 ## Siehe auch
 
-- [apothem install](/docs/cli-reference/install) — installiert eine Harness-Konfiguration
-- [apothem harnesses](/docs/cli-reference/harnesses) — die Harness-IDs, die die `--harness`-Vervollständigung anbietet
-- [CLI-Referenz](/docs/cli-reference) — alle Unterbefehle
+- [apothem harnesses](/docs/cli-reference/harnesses): die Namen, die `--harness` akzeptiert
+- [CLI-Referenz](/docs/cli-reference): alle Befehle

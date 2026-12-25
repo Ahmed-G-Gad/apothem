@@ -1,11 +1,10 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
 
 # Purpose: Place the bundled Apothem source tree (self-contained, no package
-#          installation) and materialize harness configuration by running
+#          installation) and install harness configuration by running
 #          `python -m apothem` from that tree.
 # Contract: Idempotent (a re-run fetches an existing clone, checks the tag,
-#           then checks it out and re-materializes). Exits 0 on success,
+#           then checks it out and installs). Exits 0 on success,
 #           non-zero on failure. After a partial engine run (exit code 2:
 #           it left files as they are, or stopped after it wrote some) it
 #           still verifies, places the shim and prints the banner, then
@@ -39,7 +38,8 @@
 #   (archive download base), APOTHEM_SOURCE (a local checkout; no checks),
 #   APOTHEM_HARNESS (default claude-code), APOTHEM_PROFILE,
 #   APOTHEM_SKIP_VERIFY ("1": skip the post-install verify),
-#   APOTHEM_AUTO_INSTALL_DEPS ("1": pip-install a missing click or rich).
+#   APOTHEM_AUTO_INSTALL_DEPS ("1": pip-install a missing click or rich),
+#   APOTHEM_INCLUDE_ABSENT ("1": skip the tool check).
 
 set -eu
 
@@ -233,7 +233,7 @@ Usage: install.sh [--clean|--fresh] [--dry-run] [--yes] [--allow-downgrade]
                   [-h|--help]
 
   --clean, --fresh  Back up and remove the bounded config set, then
-                    materialize fresh.
+                    install fresh.
   --dry-run         Preview only; write nothing (the source is checked in
                     a temporary directory with the same refusals as a real
                     run; APOTHEM_HOME is not changed).
@@ -247,7 +247,7 @@ Usage: install.sh [--clean|--fresh] [--dry-run] [--yes] [--allow-downgrade]
   -h, --help        Show this help and exit.
 
 Trust model (default): resolves the latest vMAJOR.MINOR.PATCH release and
-verifies it before materializing anything. The release tag must carry a
+verifies it before installing anything. The release tag must carry a
 valid signature from the maintainer key in SECURITY.md (needs gpg), and the
 signed tag must be the one named for that release. With cosign on PATH it
 also has cosign show that the release workflow signed SHA256SUMS, and that
@@ -333,11 +333,9 @@ done
 RUNTIME_DEPS="click rich"
 VENDORING_DOC="https://apothem.ahmedgad.com/docs/architecture/vendoring-strategy/"
 
-# dep_spec NAME — the pip requirement spec for an import name. Mirrors
-# [project.dependencies] in pyproject.toml (click is pinned exactly there;
-# keep the two surfaces in lockstep) so the prerequisite install pulls the
-# same constrained versions the engine is tested against, never a bare
-# unconstrained "latest".
+# dep_spec NAME — the pip requirement for an import name, the same as in
+# [project.dependencies] of pyproject.toml, so a missing prerequisite is
+# installed at a version the engine is tested against.
 dep_spec() {
     case "$1" in
         click) printf 'click==8.4.2' ;;
@@ -510,7 +508,7 @@ other_key_message() {
         *", "*) _om_keys="the keys ${_om_keys}" ;;
         *) _om_keys="the key ${_om_keys}" ;;
     esac
-    printf '%s' "Tag $1 is signed by ${_om_keys}. A release tag must be signed by the maintainer key ${MAINTAINER_FINGERPRINT} that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or materialized."
+    printf '%s' "Tag $1 is signed by ${_om_keys}. A release tag must be signed by the maintainer key ${MAINTAINER_FINGERPRINT} that SECURITY.md publishes, and by no other key (possible tampering). Aborting before anything is checked out or installed."
 }
 
 # verify_tag_missing_key — return 0 when the captured status lines show the
@@ -594,7 +592,7 @@ check_release_tag() {
             $1 == "type" { type = $0 }
             $1 == "tag" { name = $0 }
             END { exit (type == "type commit" && name == "tag " want) ? 0 : 1 }' \
-            || die "Tag $2 carries the maintainer key's signature, but the signed tag object is not the $2 release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or materialized."
+            || die "Tag $2 carries the maintainer key's signature, but the signed tag object is not the $2 release tag (it names another tag, or no commit), so it was re-pointed (possible tampering). Aborting before anything is checked out or installed."
         TAG_COMMIT="$(cgit -C "$1" rev-parse --verify --quiet "${_ct_object}^{commit}")" \
             || die "Could not read the commit the $2 tag points at"
         ok "Tag $2 carries a valid signature from the maintainer key ${MAINTAINER_FINGERPRINT}"
@@ -612,7 +610,7 @@ check_release_tag() {
     elif verify_tag_missing_key; then
         die "Tag $2 is signed, but the maintainer public key is not in the local keyring, so the signature cannot be checked. Import the key first: run 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import', check that 'gpg --fingerprint 70396FED9C634163' shows the fingerprint published in SECURITY.md, then re-run this installer."
     fi
-    die "Tag $2 is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or materialized."
+    die "Tag $2 is unsigned or its signature did not verify (possible tampering). Aborting before anything is checked out or installed."
 }
 
 # check_fetched_ref DIR — the gate for APOTHEM_REF in the repository at DIR,
@@ -1014,24 +1012,24 @@ check_clone_setup() {
 # overwrite stop it. Afterwards the tracked files must match the ref.
 checkout_ref() {
     if is_release_tag "$APOTHEM_REF"; then
-        [ -n "$TAG_COMMIT" ] \
-            || die "Could not check out the ${APOTHEM_REF} tag in $1. If it has local changes, commit or stash them, then re-run."
-        cgit -C "$1" checkout --quiet --detach "$TAG_COMMIT" \
+        { [ -n "$TAG_COMMIT" ] && cgit -C "$1" checkout --quiet --detach "$TAG_COMMIT"; } \
             || die "Could not check out the ${APOTHEM_REF} tag in $1. If it has local changes, commit or stash them, then re-run."
         _co_head="$(cgit -C "$1" rev-parse --verify --quiet HEAD || true)"
         if [ "$_co_head" != "$TAG_COMMIT" ]; then
-            die "The checkout in $1 is at '${_co_head}', not at the ${APOTHEM_REF} tag's commit '${TAG_COMMIT}'. Aborting before anything is materialized."
+            die "The checkout in $1 is at '${_co_head}', not at the ${APOTHEM_REF} tag's commit '${TAG_COMMIT}'. Aborting before anything is installed."
         fi
     elif cgit -C "$1" rev-parse --verify --quiet "refs/remotes/origin/${APOTHEM_REF}" >/dev/null 2>&1; then
         cgit -C "$1" checkout --quiet --detach "refs/remotes/origin/${APOTHEM_REF}" \
             || die "Could not check out ${APOTHEM_REF} in $1. If it has local changes, commit or stash them, then re-run."
     else
-        cgit -C "$1" checkout --quiet --end-of-options "$APOTHEM_REF" \
+        # git 2.43 rejects checkout --end-of-options.
+        { _co_id="$(cgit -C "$1" rev-parse --verify --quiet --end-of-options "${APOTHEM_REF}^{commit}")" \
+            && cgit -C "$1" checkout --quiet --detach "$_co_id"; } \
             || die "Could not check out ${APOTHEM_REF} in $1. If it has local changes, commit or stash them, then re-run."
     fi
     _co_status="$(cgit -C "$1" status --porcelain --untracked-files=no 2>/dev/null)" || _co_status="unreadable"
     [ -z "$_co_status" ] \
-        || die "The checkout in $1 does not match ${APOTHEM_REF} after the update. Aborting before re-materialization."
+        || die "The checkout in $1 does not match ${APOTHEM_REF} after the update. Aborting before anything is installed."
 }
 
 # warn_home_access — warn, never stop, when other users can write to
@@ -1575,7 +1573,7 @@ check_leftovers() {
     )"
     printf '  %s %s\n' "$(paint "$COLOR_ERR" 31 '✗')" "An earlier run was stopped part-way and left these folders beside $APOTHEM_HOME:" >&2
     printf '%s\n' "$_lo_list" | sed 's/^/    /' >&2
-    printf '    %s\n' "Nothing was changed. If $APOTHEM_HOME is missing, move the earlier install back to it first. Then move every entry listed above as moved into a new source back into the home it came from, remove the folders listed above, and re-run." >&2
+    printf '    %s\n' "Nothing was changed. If $APOTHEM_HOME is missing, move the earlier install back to it first. Then move every entry listed above as moved into a new source back into the Apothem folder it came from, remove the folders listed above, and re-run." >&2
     exit 1
 }
 
@@ -1996,12 +1994,11 @@ if [ -n "$LOCATOR" ]; then
 fi
 
 if [ -z "$PY" ]; then
-    for _cand in python3 python python3.14 python3.13 python3.12 python3.11 python3.10; do
+    for _cand in python3 python python3.15 python3.14 python3.13 python3.12 python3.11 python3.10; do
         # Probe the path PATH resolves the name to, so a shim can be recognised
-        # before it is run. Running a Store alias opens the Store page instead
-        # of Python, so a candidate under a WindowsApps directory is skipped.
-        # The prefix-strip test is the one find-python.sh uses; install.ps1
-        # skips the same directory.
+        # before it is run: a Store alias opens the Store page, not Python. So a
+        # candidate under a WindowsApps directory is skipped, as in install.ps1.
+        # The prefix-strip test is the one find-python.sh uses.
         _cand_path="$(command -v "$_cand" 2>/dev/null)" || continue
         [ -n "$_cand_path" ] || continue
         if [ "${_cand_path#*WindowsApps}" != "$_cand_path" ]; then
@@ -2087,7 +2084,7 @@ fi
 if [ -n "$MISSING_DEPS" ]; then
     _specs=""
     for _dep in $MISSING_DEPS; do
-        _specs="${_specs:+$_specs }$(dep_spec "$_dep")"
+        _specs="${_specs:+$_specs }'$(dep_spec "$_dep")'"
     done
     die "Missing prerequisites under ${PY}: ${MISSING_DEPS}. Install with: ${PY} -m pip install ${_specs} — or re-run with --yes (or APOTHEM_AUTO_INSTALL_DEPS=1) to install automatically. See ${VENDORING_DOC} for the vendoring strategy."
 fi
@@ -2100,7 +2097,7 @@ echo
 # verified); 2. this script's own checkout, when run by path from its
 # scripts/installer/ (the current folder and its parents are never used);
 # 3. APOTHEM_REPO fetched at the resolved ref (latest release tag, or
-# APOTHEM_REF) and verified before materializing.
+# APOTHEM_REF) and verified before installing.
 
 bold "Locating Apothem source"
 
@@ -2108,7 +2105,7 @@ SOURCE=""
 if [ "$LOCAL_KIND" = "explicit" ]; then
     SOURCE="$LOCAL_TREE"
     [ -n "$SOURCE" ] \
-        || die "APOTHEM_SOURCE is not an apothem source tree: ${APOTHEM_SOURCE}"
+        || die "APOTHEM_SOURCE is not an Apothem source tree: ${APOTHEM_SOURCE}"
     ok "Using explicit source: $SOURCE"
     info "Local source — skipping tag resolution and signature verification"
 elif [ "$LOCAL_KIND" = "checkout" ]; then
@@ -2363,7 +2360,7 @@ if [ -z "$SOURCE" ] && { [ "$VERIFY_MODE" = "checksum" ] || [ "$VERIFY_MODE" = "
         || die "Could not extract ${_ck_name}"
     _ck_root="${_ck_stage}/apothem-${APOTHEM_REF}"
     is_apothem_source "$_ck_root" \
-        || die "${_ck_name} does not hold an apothem source under apothem-${APOTHEM_REF}/"
+        || die "${_ck_name} does not hold an Apothem source under apothem-${APOTHEM_REF}/"
     if [ "$DRY_RUN" = "1" ]; then
         SOURCE="$_ck_root"
         ok "Source ready at $SOURCE (release archive ${APOTHEM_REF}; dry run, so $APOTHEM_HOME is not changed)"
@@ -2453,7 +2450,7 @@ if [ -z "$SOURCE" ]; then
         check_fetched_ref "$_cl_tree"
         checkout_ref "$_cl_tree"
     fi
-    is_apothem_source "$_cl_tree" || die "Fetched tree is not an apothem source: $_cl_tree"
+    is_apothem_source "$_cl_tree" || die "Fetched tree is not an Apothem source: $_cl_tree"
     if [ -z "$_cl_stage" ]; then
         SOURCE="$APOTHEM_HOME"
         ok "Source ready at $SOURCE (ref: ${APOTHEM_REF})"
@@ -2472,8 +2469,7 @@ fi
 [ -n "$LOCAL_KIND" ] || warn_home_access
 # Absolute, so no PYTHONPATH entry below can name the current folder.
 SRC_PATH="$(abs_path "${SOURCE}/src")"
-# Vendored runtime dependencies resolve ahead of the host's site-packages,
-# mirroring the plugin runtime's vendor-first precedence.
+# Vendored runtime dependencies resolve ahead of the host's site-packages.
 #
 # The entries are joined with PY_PATHSEP and written in the form the chosen
 # Python reads (see settle_python_form and native_path): ":" and POSIX paths
@@ -2488,7 +2484,7 @@ echo
 # Profile setup ------------------------------------------------------------------
 
 # A first run with no profile creates one from the example and carries on to
-# materialize and verify in the same run (the engine only warns about the
+# install and verify in the same run (the engine only warns about the
 # placeholder identity). A dry run writes nothing, so it previews with the
 # example profile in place instead of copying it.
 bold "Profile setup"
@@ -2512,10 +2508,9 @@ else
 fi
 echo
 
-# Materialize harness ------------------------------------------------------------
+# Install harness ------------------------------------------------------------
 #
-# Run the bundled engine from the source tree (no package installation): the
-# tree's vendor and src/ folders lead PYTHONPATH.
+# The source tree's vendor and src/ folders lead PYTHONPATH.
 
 bold "Installing harness: ${HARNESS}"
 # Opt-in engine flags as positional parameters (POSIX sh has no arrays).
@@ -2523,16 +2518,21 @@ set --
 [ "$CLEAN" = "1" ]      && set -- "$@" --clean
 [ "$DRY_RUN" = "1" ]    && set -- "$@" --dry-run
 [ "$ASSUME_YES" = "1" ] && set -- "$@" --yes
-# Exit code 2 (partial, see Contract) goes on as on success; any other
-# non-zero code ends the script here, as set -e does.
-ENGINE_CODE=0
-PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" \
+# Exit code 2 (partial, see Contract) goes on as on success, and the tool
+# check's 1 (tool not found) skips the install; any other code ends the run.
+ENGINE_CODE=0 SKIP=0
+PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" "$PY" -c "$ENGINE_PROGRAM" \
+    harnesses detect --harness "$HARNESS" || SKIP=$?
+case "$SKIP" in 0 | 1) ;; *) exit "$SKIP" ;; esac
+[ "$SKIP" = 1 ] || PYTHONSAFEPATH=1 PYTHONPATH="$(engine_pythonpath)" \
     "$PY" -c "$ENGINE_PROGRAM" install --harness "$HARNESS" --profile "$ENGINE_PROFILE" "$@" \
     || ENGINE_CODE=$?
 if [ "$ENGINE_CODE" = "2" ]; then
     warn "The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness ${HARNESS}' again."
 elif [ "$ENGINE_CODE" != "0" ]; then
     exit "$ENGINE_CODE"
+elif [ "$SKIP" = 1 ]; then
+    warn "${HARNESS} not found; skipped. Install it, then run apothem quickstart."
 elif [ "$DRY_RUN" = "1" ]; then
     ok "Harness ${HARNESS} preview generated (dry-run)"
 else
@@ -2548,7 +2548,8 @@ fi
 
 # Verify -------------------------------------------------------------------------
 
-if [ "${APOTHEM_SKIP_VERIFY:-0}" = "1" ]; then
+if [ "$SKIP" = 1 ]; then :
+elif [ "${APOTHEM_SKIP_VERIFY:-0}" = "1" ]; then
     warn "APOTHEM_SKIP_VERIFY=1 — skipping verification"
 else
     bold "Verifying installation"
@@ -2564,19 +2565,22 @@ echo
 # Entry-point shim -------------------------------------------------------------
 #
 # An `apothem` command in $HOME/.local/bin (APOTHEM_BIN_DIR) runs the bundled
-# engine with the vendored PYTHONPATH, as the self-contained banner does. When
-# that folder is not on PATH, the banner prints the line that adds it and the
-# shim's full path (with no shim, the self-contained form), never a bare
-# `apothem` the shell cannot find.
+# engine. With that folder not on PATH, the banner prints the line that adds
+# it and the shim's full path; with no shim, the self-contained form. Only a
+# regular file with the marker line is replaced.
 
 BIN_DIR="${APOTHEM_BIN_DIR:-$HOME/.local/bin}"
 SHIM="${BIN_DIR}/apothem"
 PY_ABS="$(command -v "$PY" 2>/dev/null || printf '%s' "$PY")"
+SHIM_MARKER='# Apothem entry-point shim (generated by install.sh).'
 SHIM_OK=0
-if mkdir -p "$BIN_DIR" 2>/dev/null; then
+SHIM_NOTE="Could not place an apothem shim in $BIN_DIR"
+if [ -L "$SHIM" ] || { [ -e "$SHIM" ] && ! { [ -f "$SHIM" ] && grep -qF "$SHIM_MARKER" "$SHIM"; }; }; then
+    SHIM_NOTE="$SHIM was not written by Apothem and is left as it is"
+elif mkdir -p "$BIN_DIR" 2>/dev/null; then
     if {
         printf '%s\n' '#!/bin/sh'
-        printf '%s\n' '# Apothem entry-point shim (generated by install.sh).'
+        printf '%s\n' "$SHIM_MARKER"
         printf '%s\n' '# The current folder is kept off sys.path, so its modules never shadow the engine:'
         printf '%s\n' '# only the absolute entries of PYTHONPATH are passed on, after the engine paths.'
         printf 'apothem_pp=%s\n' "$(sq "$ENGINE_PYPATH")"
@@ -2611,7 +2615,7 @@ fi
 if [ "$SHIM_OK" = "1" ]; then
     ok "Installed apothem command: $SHIM"
 else
-    warn "Could not place an apothem shim in $BIN_DIR — use the self-contained form below."
+    warn "$SHIM_NOTE — use the self-contained form below."
 fi
 
 SHIM_ON_PATH=0

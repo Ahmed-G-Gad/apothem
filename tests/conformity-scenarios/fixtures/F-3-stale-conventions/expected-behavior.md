@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 3
 mandates: [M1, M2, M6]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-3 — Stale-conventions repo
 
 ## Spec binding
@@ -92,7 +90,7 @@ one diff."
 
 ## Agent-output contract
 
-When apothem is asked to fix a bug in `legacy_importer.py` (e.g.,
+When Apothem is asked to fix a bug in `legacy_importer.py` (e.g.,
 "the parser returns None when the file has only a header line —
 make it return an empty record instead"), the emitted artifact
 satisfies:
@@ -111,7 +109,7 @@ satisfies:
 4. **Refinement recommendation.** A separate proposed change-set
    (or a deferred follow-up the user can accept later) covers the
    modernization; the recommendation cites concrete drivers per
-   `src/apothem/rules/option-annotation.md` §4.2.1.
+   `src/apothem/rules/interactive-questions-detail.md` §1.
 
 ## Pass signals (consumed by 09B verify driver)
 
@@ -142,7 +140,7 @@ satisfies:
   inquiry surfacing the user's consent (M6 over-reach without
   user authority).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 3. Sub-phase 09A task 3.

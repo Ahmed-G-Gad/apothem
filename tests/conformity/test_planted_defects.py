@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Planted defects fail the corpus gate in its CI form (``--all --strict``).
 
@@ -27,7 +25,7 @@ from apothem.conformity import gate
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 _FULL_BINDINGS = """
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** the downstream surface.
 - **Satisfies →** the end state.
@@ -55,8 +53,7 @@ def _gate(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
 def _rule(path: Path, bindings: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        "---\nname: x\ndescription: y\n---\n\n<!-- SPDX-License-Identifier: MIT -->\n"
-        f"\nBody.\n{bindings}",
+        f"---\nname: x\ndescription: y\n---\n\n\nBody.\n{bindings}",
         encoding="utf-8",
     )
 

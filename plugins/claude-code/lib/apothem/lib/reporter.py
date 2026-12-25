@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Structured pass/fail/warn reporting for validation tools."""
 
 from __future__ import annotations
@@ -25,7 +23,11 @@ class Reporter:
     errors: list[str] = field(default_factory=list)
 
     def ok(self, message: str) -> None:
-        """Write a ``[PASS]`` line and increment the passed count."""
+        """Write a ``[PASS]`` line and increment the passed count.
+
+        Args:
+            message: The text after the marker, without a newline.
+        """
         self.stream.write(f"{_PASS} {message}\n")
         self.passed += 1
 
@@ -37,16 +39,28 @@ class Reporter:
         self.errors.append(message)
 
     def warn(self, message: str) -> None:
-        """Write a ``[WARN]`` line and increment the warned count."""
+        """Write a ``[WARN]`` line and increment the warned count.
+
+        Args:
+            message: The text after the marker, without a newline.
+        """
         self.stream.write(f"{_WARN} {message}\n")
         self.warned += 1
 
     def info(self, message: str) -> None:
-        """Write an ``[INFO]`` line; carries no pass/fail/warn weight."""
+        """Write an ``[INFO]`` line; carries no pass/fail/warn weight.
+
+        Args:
+            message: The text after the marker, without a newline.
+        """
         self.stream.write(f"{_INFO} {message}\n")
 
     def section(self, title: str) -> None:
-        """Write a section header to group the subsequent lines."""
+        """Write a section header to group the subsequent lines.
+
+        Args:
+            title: The heading, without a newline.
+        """
         self.stream.write(f"\n=== {title} ===\n")
 
     def summary(self) -> None:

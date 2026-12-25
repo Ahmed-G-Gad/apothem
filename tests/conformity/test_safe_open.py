@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The guarded open reads a project file one level at a time, never through a link.
 
 Why these tests exist. Every ``--all`` validator and the ``--all-perwrite``

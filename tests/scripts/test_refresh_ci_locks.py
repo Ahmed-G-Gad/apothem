@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/dev/refresh_ci_locks.py and scripts/dev/ci_lock_table.py.
 
 The script compiles the hash-locked CI requirement files with ``uv pip compile``.
@@ -28,8 +26,6 @@ import refresh_ci_locks  # noqa: E402
 HASH_A = "a" * 64
 HASH_B = "b" * 64
 HASH_C = "c" * 64
-# Built in two pieces so the REUSE parser does not read this literal as a licence tag.
-SPDX_LINE = "# SPDX-License-" + "Identifier: MIT"
 STAMP = "2026-10-29T00:00:00Z"
 CUTOFF = "2026-10-22T00:00:00Z"
 UV = "0.11.14"
@@ -348,9 +344,9 @@ def test_the_header_names_both_ways_to_lock_a_fix_younger_than_the_cooldown() ->
 # --- header -------------------------------------------------------------------
 
 
-def test_header_starts_with_spdx_and_round_trips_the_stamp() -> None:
+def test_header_starts_with_the_purpose_line_and_round_trips_the_stamp() -> None:
     header = refresh_ci_locks.render_header(_lock(), _stamp())
-    assert header.startswith(SPDX_LINE + "\n")
+    assert header.startswith("# Hash-locked requirements for CI")
     assert refresh_ci_locks.parse_header(header) == refresh_ci_locks.ParsedHeader(
         STAMP, 7, CUTOFF, UV
     )

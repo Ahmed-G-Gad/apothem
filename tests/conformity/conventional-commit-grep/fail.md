@@ -1,7 +1,4 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
-  SPDX-License-Identifier: MIT
   Fixture: conventional-commit-grep FAIL cases.
   Each line illustrates at least one drift class against the
   Conventional-Commits grammar. Drift class noted inline.

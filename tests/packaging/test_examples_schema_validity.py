@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validate shipped example cohort frontmatter against the canonical schemas.
 
 ``test_examples_validity.py`` checks that each example cohort file

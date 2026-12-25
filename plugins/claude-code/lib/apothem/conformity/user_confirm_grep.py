@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Block emission of artifacts containing unresolved authority placeholders.
 
 Why this enforcement exists. Required-category inquiries (identity, scope
@@ -53,6 +51,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Post-conditions: `result.passed` is True iff zero placeholders were found.
     Failure mode: malformed UTF-8 raises `UnicodeDecodeError` at the read site,
     not here — this function operates on already-decoded text.
+
+    Returns:
+        The report, with one finding per placeholder.
     """
     findings: list[Finding] = []
     for match in PLACEHOLDER_RE.finditer(content):

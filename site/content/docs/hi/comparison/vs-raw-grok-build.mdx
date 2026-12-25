@@ -1,0 +1,35 @@
+---
+title: "Apothem बनाम हाथ से रखा गया Grok Build कॉन्फ़िगरेशन"
+description: "Grok Build के नियमों, सबएजेंट और हुक के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
+machineTranslated: true
+sourceHash: "a98b0eb84474296c"
+---
+
+Grok Build का एक डेस्कटॉप ऐप और एक टर्मिनल ऐप `grok` है। दोनों प्रोजेक्ट के नियम MDC फ़ॉर्मेट (छोटे हेडर वाला Markdown) में `.cursor/rules/` से पढ़ते हैं ([desktop rules](https://docs.grok.com/build/agents-window/rules), [terminal rules](https://docs.grok.com/build/features/project-rules))।
+
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | `.mdc` फ़ाइलें, हर एक में `description`, `globs` और `alwaysApply` | दोनों ऐप के लिए एक फ़ाइल, `.cursor/rules/apothem-rules.mdc`, `alwaysApply: true` के साथ ताकि टर्मिनल ऐप इसे पूरा लोड करे |
+| स्किल और कमांड | `~/.agents/skills/` में हर एक का एक फ़ोल्डर | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी |
+| सबएजेंट | `.cursor/agents/` (डेस्कटॉप) और `.grok/agents/` (टर्मिनल) में फ़ाइलें | हर फ़ोल्डर में बारह फ़ाइलें, रूपांतरित होकर |
+| हुक | `.cursor/hooks.json`, जिसे दोनों ऐप पढ़ते हैं | उस फ़ाइल में एक `sessionStart` प्रविष्टि। टूल कॉल से पहले चलने वाला कोई गार्ड नहीं |
+
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
+
+## क्या आपका ही रहता है
+
+- `.cursor/rules/` और `.grok/rules/` में आपकी दूसरी नियम फ़ाइलें।
+- `.cursor/hooks.json` में आपकी अपनी प्रविष्टियाँ, और आपके MCP सर्वर।
+
+## Apothem पर आएँ
+
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness grok-build --project <path>` चलाएँ।
+
+[Grok Build पेज](/docs/harnesses/grok-build) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

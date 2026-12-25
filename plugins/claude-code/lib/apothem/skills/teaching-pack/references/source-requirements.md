@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # What each part needs from the source
 
 A part is written only when the source gives it what it needs. When it does not,

@@ -1,15 +1,13 @@
 ---
 title: "GitHub Copilot"
-description: "Adaptador de entorno de Apothem para GitHub Copilot (GA)."
+description: "Qué configura Apothem para GitHub Copilot en un repositorio: instrucciones, perfiles de ayudantes, tres hooks y skills compartidas, qué ve el servicio en la nube y qué puede fallar."
 machineTranslated: true
-sourceHash: "8fba01343f05daa8"
+sourceHash: "e1420be7456b9e95"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Proveedor:** GitHub / Microsoft
-- **Nombre de instalación:** `github-copilot`
-- **Estado:** GA
-- **Configuración nativa:** `<project>/.github/copilot-instructions.md`
+GitHub Copilot recibe un archivo de instrucciones, perfiles de ayudantes y tres hooks en tu
+repositorio, además de las skills de Apothem en tu carpeta personal. El adaptador tiene
+disponibilidad general (GA).
 
 ## Instalación
 
@@ -17,393 +15,144 @@ sourceHash: "8fba01343f05daa8"
 apothem install --harness github-copilot --project /path/to/project
 ```
 
-El adaptador deriva el archivo de instrucciones del proyecto a partir de tu
-perfil compartido y de la superficie compartida de reglas y gobernanza de
-Apothem, escribe los ayudantes de Apothem como perfiles de ayudante de Copilot en
-el proyecto (consulta [Perfiles de ayudante](#perfiles-de-ayudante)) y registra
-dos hooks (consulta [Hooks](#hooks)).
+## Qué escribe
 
-También escribe las skills de Apothem, y las reglas y plantillas que citan, en
-tu directorio personal, antes de tocar el proyecto (consulta
-[Archivos fuera del proyecto](#archivos-fuera-del-proyecto)).
-
-**Archivos escritos:**
-
-- `<project>/.github/copilot-instructions.md`, el archivo de instrucciones.
-- `<project>/.github/agents/<name>.agent.md` por cada ayudante de Apothem, en el proyecto.
-- `<project>/.github/hooks/apothem.json`, el archivo de hooks, en el proyecto. Tus propios archivos de hooks en esa carpeta no se tocan.
-- `<project>/.apothem/support/github-copilot/hooks/`, los scripts de hook, en el proyecto.
-- `~/.agents/skills/<name>/SKILL.md` por cada skill y comando de Apothem, en tu directorio personal.
-- `~/.config/apothem/rules/` y `~/.config/apothem/templates/`, en tu directorio personal.
-
-## Archivos fuera del proyecto
-
-La instalación también escribe las skills de Apothem en tu directorio personal,
-antes de cambiar nada en el proyecto:
-
-| Carpeta | Lo que Apothem escribe allí |
+| Ruta | Qué es |
 | --- | --- |
-| `~/.agents/skills/` | Una carpeta con un `SKILL.md` por cada skill de Apothem, y una por cada comando de Apothem (un comando se convierte en una skill del mismo nombre). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Las reglas y plantillas a las que se refieren las skills y el archivo de instrucciones. |
+| `<project>/.github/copilot-instructions.md` | Un bloque de Apothem: primero tu perfil, después las reglas resumidas. Tu texto alrededor se conserva |
+| `<project>/.github/agents/<name>.agent.md` | [Perfiles de ayudantes](#perfiles-de-ayudantes), uno por ayudante |
+| `<project>/.github/hooks/apothem.json` | Tres [hooks](#hooks) |
+| `<project>/.apothem/` | Los scripts de los hooks, en `support/github-copilot/hooks/`, y los datos del proyecto |
+| `~/.agents/skills/` | [Las skills, y los comandos como skills](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | Las reglas y plantillas completas que citan las skills |
 
-Estas carpetas son compartidas. No son privadas del proyecto:
+- **En GitHub solo cuenta el repositorio.** El servicio de programación en la nube y la revisión de
+  código no ven tu carpeta personal, así que no reciben skills. Por eso el archivo de instrucciones
+  contiene las propias reglas.
+- **Tu perfil va primero en el bloque** porque GitHub dice que es más probable que la revisión de
+  código procese completo un archivo corto
+  ([personalizar la revisión de código](https://docs.github.com/en/copilot/tutorials/customize-code-review)).
+- **Los ajustes de Copilot de tu IDE siguen siendo tuyos.**
+- **Copilot carga otros dos archivos del proyecto** donde otras instalaciones escriben un bloque de
+  Apothem: el `AGENTS.md` de [Kimi Code](/docs/harnesses/kimi-code) y el archivo de contexto de
+  [otra herramienta de línea de comandos](/docs/harnesses/gemini-cli). Si alguno está presente, la
+  instalación lo nombra. El [registro](/docs/reference/harness-registry#shared-roots) indica quién lee
+  cada uno.
 
-- Cada proyecto en el que instalas `github-copilot`, y cada otra instalación de Apothem que nombra la carpeta, usa la misma copia y escribe los mismos archivos, así que el orden en que instalas no importa. Varias otras herramientas también leen `~/.agents/skills/`; el [registro de entornos](/docs/reference/harness-registry#shared-roots) las lista.
-- `--project` elige el archivo de instrucciones que se escribe y el proyecto al que
-  pertenece la instalación. No cambia adónde van las skills.
-- La instalación no añade ningún archivo de skill ni de regla a tu repositorio. El
-  proyecto recibe el archivo de instrucciones, los archivos de perfil de ayudante
-  en `.github/agents/`, el archivo de hooks `.github/hooks/apothem.json`, además
-  de la carpeta `.apothem/` que crea toda instalación de proyecto, que también
-  contiene los scripts de hook.
-- Las carpetas del directorio personal se escriben primero. Si eso falla, por
-  ejemplo porque una carpeta de la ruta es un enlace que sale de tu directorio
-  personal (un enlace que permanece dentro de él se sigue) o no se puede
-  escribir, la instalación se detiene con el error antes de que cambie nada en
-  el proyecto.
-- Una carpeta de skill con el nombre de una skill de Apothem que Apothem no
-  escribió se deja intacta, y la instalación imprime una advertencia que la
-  nombra. Cámbiale el nombre o muévela y luego ejecuta `apothem update`.
-  `apothem verify` falla mientras ese nombre esté ocupado.
-- Los archivos suman unos pocos megabytes.
+**Navegador y escritorio:** el control del navegador viene integrado en Copilot en VS Code, para las páginas que compartes con él; Copilot CLI no lo tiene. El control del escritorio proviene de un servidor MCP que tú agregas.
 
-La instalación imprime una nota que nombra las carpetas que escribe fuera de
-`--project`, y `--dry-run` las lista.
+### Skills
 
-## Perfiles de ayudante
+- **Las herramientas de la lista se ejecutan sin preguntar.** Mientras se ejecuta una skill, Copilot
+  puede usar sin pedir confirmación las herramientas de su `allowed-tools`. Las listas de Apothem
+  contienen herramientas que leen, buscan y planifican y, en una skill, unos pocos comandos `git` de
+  solo lectura. Usan los nombres de herramientas de Claude Code, y la documentación de Copilot no dice
+  cómo los relaciona. Para una herramienta que no reconoce, pide confirmación como siempre.
+- **Otras claves.** Copilot CLI también lee `user-invocable`, `disable-model-invocation` y
+  `argument-hint`
+  ([referencia de comandos de la CLI](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
+  Apothem no ha confirmado qué hace Copilot con la clave `metadata`.
+- **¿Demasiadas skills para la CLI?** Las versiones publicadas desde el 8 de diciembre de 2026
+  muestran una advertencia cuando la información de las skills se acorta o se omite. Define
+  `SKILL_CHAR_BUDGET` para cambiar el límite
+  ([registro de cambios](https://github.com/github/copilot-cli/blob/main/changelog.md)).
+- **Nombres omitidos:** `goal`, `plan` y `research`. Copilot usa `/plan` en el chat de VS Code, y los
+  tres en Copilot CLI.
 
-Copilot lee un perfil de ayudante desde `<project>/.github/agents/<name>.agent.md`,
-según la [referencia de GitHub para estos perfiles](https://docs.github.com/en/copilot/reference/custom-agents-configuration).
-La instalación escribe un archivo por cada ayudante de Apothem en esa carpeta.
-Instala solo para el proyecto y no escribe ninguna carpeta `~/.copilot/agents/`.
+## Perfiles de ayudantes
 
-Cada archivo conserva sin cambios las instrucciones del ayudante y lleva estas
-claves de frontmatter:
+[Archivos de ayudantes en un proyecto](/docs/harnesses#helper-files-in-a-project) explica qué pasa con
+git y con los archivos del mismo nombre. La instalación no escribe nada en `~/.copilot/agents/`. Un
+perfil tiene `name`, `description` y una lista `tools`
+([referencia](https://docs.github.com/en/copilot/reference/custom-agents-configuration)).
 
-| Clave | Lo que Apothem escribe |
-| --- | --- |
-| `name`, `description` | El nombre y la descripción del ayudante. Copilot exige la descripción. |
-| `tools` | Las herramientas que el ayudante puede usar, como una lista de alias de herramientas de Copilot, por ejemplo `["read", "search", "execute"]`. |
+Copilot solo puede permitir grupos de herramientas, no denegar una. Por eso se escribe un grupo cuando
+el ayudante tiene permitida una de sus herramientas y ninguna denegada:
 
-La clave `tools` de Copilot es una lista de alias permitidos, y no tiene ninguna
-clave que deniegue una herramienta. Así que las herramientas permitidas del
-ayudante y sus herramientas denegadas se combinan en esa única lista:
-
-| Alias de Copilot | Cubre | Se escribe para un ayudante al que se le permite |
+| Grupo de Copilot | Se escribe cuando el ayudante puede usar | También incluye |
 | --- | --- | --- |
-| `read` | Read, NotebookRead | `Read` |
-| `search` | Grep, Glob | `Grep` o `Glob` |
-| `edit` | Edit, MultiEdit, Write, NotebookEdit | `Write`, `Edit` o `MultiEdit` |
-| `execute` | Bash, PowerShell | `Bash` o `PowerShell` |
-| `web` | WebSearch, WebFetch | `WebSearch` o `WebFetch` |
-| `todo` | TodoWrite | `TodoWrite` |
+| `read` | `Read` | NotebookRead |
+| `search` | `Grep` o `Glob` | |
+| `edit` | `Write`, `Edit` o `MultiEdit` | NotebookEdit |
+| `execute` | `Bash` o `PowerShell` | |
+| `web` | `WebSearch` o `WebFetch` | |
+| `todo` | `TodoWrite` | |
 
-Copilot tiene un alias más, el que permite a un ayudante iniciar otros ayudantes;
-a ningún ayudante de Apothem se le permite hacerlo, así que nunca se escribe. Un
-alias se deja fuera cuando el ayudante deniega cualquier herramienta que cubre,
-porque el alias permitiría al ayudante usar esa herramienta. Una herramienta sin
-alias (por ejemplo `Monitor`) se deja fuera. Una herramienta con un patrón, como
-`Bash(git status)`, no tiene forma de alias: como herramienta permitida se deja
-fuera, y como herramienta denegada deniega la herramienta entera. Un ayudante que
-no puede editar archivos conserva ese límite: nunca recibe `edit`.
-Si todas las herramientas de la lista de un ayudante quedan fuera, el archivo dice
-`tools: []`, que no da al ayudante ninguna herramienta, en lugar de omitir la
-clave, lo que le daría todas las herramientas.
+- **Un ayudante que no puede editar archivos nunca recibe `edit`.**
+- **Lo que no tiene grupo se omite:** una herramienta como `Monitor`, y un patrón como
+  `Bash(git status)`. Un patrón denegado deniega la herramienta entera.
+- **Si no queda nada,** el archivo dice `tools: []`, que significa ninguna herramienta. Omitir la clave
+  permitiría todas.
+- **No se escribe ningún modelo ni límite de turnos,** así que el ayudante usa el modelo
+  predeterminado.
+- **Ningún ayudante puede iniciar otros ayudantes.**
 
-La instalación no escribe ninguna clave `model`, así que un ayudante usa el modelo
-predeterminado, ni ninguna de las demás claves que Copilot documenta (`target`,
-`disable-model-invocation`, `user-invocable`, `mcp-servers`, `metadata`), un
-límite de turnos o las claves `version`, `updated` y `portability` de Apothem.
+**En el servicio de programación en la nube** Copilot lee los perfiles del repositorio, así que haz
+commit de `.github/agents/` para usarlos allí. En él, `web` y `todo` no hacen nada. Por eso
+`citation-auditor`, `fact-checker` y `research-scout` pueden leer y buscar archivos allí, pero no
+pueden usar la web.
 
-Aspectos a tener en cuenta:
-
-- `.github/agents/` forma parte de tu repositorio. Los compañeros de equipo y el
-  servicio de programación en la nube de Copilot leen los mismos archivos, así que
-  confírmalos con el proyecto o incluye `.github/agents/` en `.gitignore`; Apothem
-  no elige por ti.
-- El servicio de programación en la nube no respeta los alias `web` y `todo`. El
-  alias `web` cubre tanto la búsqueda web como la obtención de páginas, así que
-  `citation-auditor`, `fact-checker` y `research-scout` pueden leer y buscar
-  archivos allí pero no pueden ni buscar en la web ni obtener páginas.
-- La CLI de Copilot también lee el `.claude/agents/` del repositorio, pero no
-  `~/.claude/agents/`, así que la instalación de Claude Code no llega a Copilot.
-- Un archivo tuyo con el nombre de un ayudante de Apothem (`<name>.agent.md`) se
-  guarda bajo `~/.apothem/backups/` y luego se reemplaza. La desinstalación no lo
-  restaura. Los archivos con otros nombres nunca se tocan. La documentación de
-  Copilot no dice qué ocurre cuando la carpeta contiene tanto `<name>.md` como
-  `<name>.agent.md`.
-- Apothem no ha confirmado si Copilot prefiere `.github/agents/` o
-  `.claude/agents/` para un mismo nombre, ni cómo tratan el servicio de
-  programación en la nube y VS Code una clave de frontmatter que no listan.
+**Cuando dos perfiles comparten nombre,** Copilot CLI usa primero `~/.copilot/agents/`, después
+`.github/agents/` y después `.claude/agents/` (misma referencia de la CLI). Apothem no ha confirmado el
+orden en el servicio en la nube ni en VS Code, ni cómo tratan una clave que no enumeran. La
+documentación de Copilot no dice qué pasa cuando una carpeta tiene a la vez `<name>.md` y
+`<name>.agent.md`.
 
 ## Hooks
 
-Copilot ejecuta hooks desde archivos JSON en `<project>/.github/hooks/`, según la
-[referencia de hooks de Copilot](https://docs.github.com/en/copilot/reference/hooks-reference).
-La instalación escribe un archivo allí, `apothem.json` (versión 1), con dos hooks:
+[Hooks en un proyecto](/docs/harnesses#hooks-in-a-project) explica las rutas de la máquina, las rutas
+rechazadas y tus propios hooks. El formato de Copilot está en su
+[referencia de hooks](https://docs.github.com/en/copilot/reference/hooks-reference).
 
-| Evento | Lo que se ejecuta |
+| Evento | Qué se ejecuta |
 | --- | --- |
-| `sessionStart` | El arranque de la sesión: los metadatos de la sesión, el índice de skills, los resúmenes de memoria y de planes y la postura permanente, añadidos al contexto del modelo. |
-| `postToolUse` (cada herramienta) | El rastreador de compactación proactiva. Cuenta la actividad y, como máximo dos veces por ciclo de compactación, indica al modelo que guarde su estado o compacte. En otro caso no dice nada. |
+| `sessionStart` | Da al modelo los datos de la sesión, el índice de skills, un resumen de la memoria y los planes, y las reglas permanentes |
+| `postToolUse`, todas las herramientas | Cuenta la actividad y le dice al modelo que guarde su estado o que compacte, como máximo `context.advisory_limit` veces (2 de forma predeterminada) por ciclo de compactación |
+| `postToolUseFailure`, todas las herramientas | [Registra el fallo](/docs/reference/hooks#execution-signals) y da una línea de consejo cuando una herramienta [sigue fallando](/docs/reference/hooks#repeated-failures) |
 
-Ambos añaden contexto para el modelo. Ninguno bloquea una llamada a herramienta ni
-una sesión.
+- **Ninguno bloquea nada.** Si un hook falla, Copilot lo registra y continúa.
+- **No se ejecuta ninguna guarda antes de una herramienta.** En `preToolUse`, Copilot solo lee permisos
+  y la entrada modificada, no texto para el modelo, que es como funcionan las guardas de Apothem. Aquí
+  no se ejecutan las comprobaciones de escrituras, ediciones, comandos de shell y preguntas, ni el
+  protocolo de fin de sesión.
+- **El archivo de hooks está en una carpeta de la que los equipos hacen commit.** Agrega
+  `.github/hooks/apothem.json` a `.gitignore`, a menos que tu equipo comparta las mismas rutas. En el
+  servicio en la nube, que solo ejecuta el comando `bash`, no encuentra nada que ejecutar.
+- **En Windows** Copilot ejecuta el comando `powershell` del archivo; en los demás sistemas, el `bash`.
+  Ambos inician el mismo script.
+- **Los demás archivos de hooks de `.github/hooks/` nunca se leen ni se cambian,** y un hook que agregues
+  a `apothem.json` se conserva. Pero si `apothem.json` no es JSON válido (basta un comentario), una
+  instalación hace una copia de seguridad y lo reemplaza.
+- **Para omitir solo este archivo,** pon en él `"disableAllHooks": true`.
+- **Los hooks Local más antiguos de VS Code** usan otro formato. Este archivo no funciona allí.
 
-Apothem no registra ninguna guarda `preToolUse` en Copilot. Para `preToolUse`
-Copilot lee solo campos de permisos y una entrada de herramienta reescrita, nunca
-`additionalContext` (el campo a través del cual hablan las guardas de Apothem).
-Una guarda registrada allí costaría un inicio de proceso en cada llamada a
-herramienta y no entregaría nada, así que las guardas de escritura, edición y
-shell, la comprobación de `AskUserQuestion` y el protocolo de fin de sesión se
-quedan en las herramientas que los entregan. Los hooks usan los nombres de evento
-en camelCase de Copilot, porque la referencia lista los campos de salida para
-esos; no está documentado si Copilot lee `additionalContext` de un evento en
-PascalCase.
+## Comprobar, actualizar y desinstalar
 
-**Dónde van los archivos**
+[La sección compartida](/docs/harnesses#check-update-and-uninstall) cubre las tres. En Copilot, una
+desinstalación borra `apothem.json` cuando solo contenía los hooks de Apothem, y funciona sin registro
+de instalación.
 
-| Archivo | Lo que contiene |
+## Problemas y soluciones
+
+| Lo que ves | Qué hacer |
 | --- | --- |
-| `<project>/.github/hooks/apothem.json` | Los dos registros de hooks. Apothem es propietario de este único archivo. |
-| `<project>/.apothem/support/github-copilot/hooks/` | El script despachador, sus auxiliares y sus archivos de mensajes. |
+| Copilot no muestra ningún ayudante de Apothem | Comprueba que `.github/agents/` tenga los archivos `.agent.md` en la rama que usas. `verify` pasa aunque falten, así que ejecuta `apothem diff --harness github-copilot --project /path/to/project`. Si muestra `.github/agents`, ejecuta `apothem update` con las mismas opciones |
+| Los hooks no se ejecutan | Comprueba que `.github/hooks/apothem.json` esté en tu rama y que `.apothem/support/github-copilot/hooks/` esté en esta máquina. El archivo solo funciona en la máquina que ejecutó la instalación, así que instala en cada una |
 
-Cada hook tiene un comando `bash` y un comando `powershell`. Ejecutan el mismo
-despachador; el de `powershell` tiene un operador de llamada (`&`) delante, que
-PowerShell necesita antes de una ruta de programa entre comillas. Un comando
-`bash` tiene este aspecto, con tu intérprete y la ruta de tu proyecto en lugar de
-las dos rutas:
+## En una copia local del repositorio de Apothem
 
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/github-copilot/hooks/dispatch.py" --contract copilot sessionStart
-```
-
-`-E -s` hace que Python ignore `PYTHONPATH` y las demás variables `PYTHON*`
-y omita tus site-packages de usuario, de modo que ningún archivo del proyecto
-puede cargarse en el hook.
-
-`--contract copilot` hace que el despachador lea la entrada en camelCase de
-Copilot e imprima `{"additionalContext": ...}`, que es lo que Copilot lee para
-estos dos eventos.
-
-**Confirma con cuidado, y el agente en la nube.** `.github/hooks/` forma parte de
-tu repositorio, y el servicio de programación en la nube de Copilot lo lee. Los
-comandos nombran el intérprete que Apothem encontró al ejecutarse y la ruta
-absoluta del proyecto, y los scripts están en `.apothem/`, que el fragmento de
-`.gitignore` de un proyecto ignora. En cualquier otra máquina, y en el servicio en
-la nube (que ejecuta solo el comando `bash`), el comando no encuentra nada que
-ejecutar. Copilot registra el fallo y la ejecución continúa, porque un hook
-`sessionStart` o `postToolUse` fallido no bloquea. Añade
-`.github/hooks/apothem.json` a `.gitignore`, o confírmalo solo para un equipo que
-comparta la misma estructura. La instalación no edita `.gitignore` e imprime esto
-como una nota.
-
-**Tus propios hooks.** Los archivos de hooks tuyos en `.github/hooks/` nunca se
-leen ni se cambian. Un hook que añadas al propio `apothem.json` se queda: una
-actualización y una desinstalación reemplazan o eliminan solo las entradas cuyo
-comando ejecuta el despachador de Apothem
-(`.apothem/support/github-copilot/hooks/dispatch.py` con `--contract copilot`,
-sea cual sea la ruta de proyecto bajo la que se escribió). Un hook tuyo que solo
-comparte el nombre, o que ejecuta `python -m apothem.conformity.gate`, nunca se
-toma por uno de Apothem. Un archivo que no es JSON válido se guarda bajo
-`~/.apothem/backups/` y se reemplaza.
-
-**Rutas que el shell interpretaría mal.** Una ruta de proyecto o de intérprete que
-contiene `$`, una comilla invertida, una comilla doble o una barra invertida se
-rechaza antes de escribir nada: dentro del comando entre comillas ejecutaría un
-archivo diferente, o rompería el JSON en el que se escribe el comando. El error
-nombra la ruta; mueve o cambia el nombre del proyecto y ejecuta de nuevo la
-instalación. Un espacio o un apóstrofo en una ruta no es problema.
-
-**Desactivar los hooks.** Establece `APOTHEM_HOOKS_DISABLE=1` en el entorno en el
-que se ejecuta Copilot para silenciar los hooks de Apothem, o establece
-`"disableAllHooks": true` en `apothem.json`, lo que omite ese único archivo.
-
-El contrato de hooks Local anterior de VS Code (eventos con campos `command`,
-`windows`, `linux` y `osx`) es un formato diferente al que no se dirige un archivo
-de versión 1.
-
-## Asignación del perfil a la configuración nativa
-
-El adaptador lee el perfil compartido de Apothem y renderiza el archivo de
-instrucciones de Copilot para todo el repositorio en cada ejecución de
-`apothem install` o `apothem update`. El perfil compartido es la fuente de
-verdad; las ediciones locales del proyecto sobre el archivo generado se
-respaldan antes de que la siguiente sincronización reemplace el contenido
-gestionado por Apothem.
-
-Dentro del bloque de Apothem, la sección renderizada a partir de tu perfil
-(operador, preferencias, reglas personalizadas, comportamientos activados por
-elección, nombres de servidores MCP) va primero, antes del texto de gobernanza
-compartido. GitHub señala que es más probable que la revisión de código procese
-por completo los archivos de instrucciones más cortos
-([Personalizar la revisión de código](https://docs.github.com/en/copilot/tutorials/customize-code-review)),
-así que la parte específica para ti encabeza el archivo.
-
-## Notas de compatibilidad
-
-GitHub Copilot no expone ninguna ruta de instrucciones globales de usuario
-basada en archivos que este adaptador pueda gestionar. Apothem se dirige al
-archivo de instrucciones documentado con alcance de proyecto y deja los ajustes
-de usuario a nivel de IDE como propiedad del operador. Escribe un archivo de
-hooks, `.github/hooks/apothem.json`, y ningún otro archivo en `.github/hooks/`.
-
-Copilot también carga dos archivos del proyecto en los que otras instalaciones
-de Apothem escriben un bloque: el archivo `AGENTS.md` que escribe la instalación
-de [Kimi Code](/docs/harnesses/kimi-code), y el archivo de contexto que escribe
-la [instalación para otra herramienta de línea de comandos](/docs/harnesses/gemini-cli):
-
-```text
-<project>/AGENTS.md
-<project>/GEMINI.md
-```
-
-Así, en un proyecto con esas instalaciones, sus bloques de Apothem también
-llegan a Copilot. Cuando alguno de los dos archivos ya contiene un bloque de
-Apothem, instalar `github-copilot` imprime una nota que nombra el archivo y la
-instalación que lo escribió. El
-[registro de entornos](/docs/reference/harness-registry#shared-roots) lista las
-demás herramientas que cargan cada archivo.
-
-Dentro del repositorio de Apothem, `.github/copilot-instructions.md` es una voz
-más entre las superficies de instrucciones de asistente de ese repositorio. En un
-checkout de ese repositorio, la comprobación de coherencia multisuperficie de la
-puerta de conformidad compara las afirmaciones compartidas de `AGENTS.md`,
-`CLAUDE.md` y `.github/copilot-instructions.md`. Informa de una afirmación
-compartida que omite uno de los tres archivos y de un archivo que contradice una
-afirmación que hace `AGENTS.md`. La comprobación no lee el archivo de
-instrucciones que Apothem escribe en tu proyecto. La puerta es consultiva de
-forma predeterminada: informa de los hallazgos y termina con `0`.
-
-GitHub Copilot lista `~/.agents/skills/` entre sus ubicaciones de skills
-personales, así que las skills que escribe la instalación están en tu máquina
-para que Copilot las cargue. Las superficies que se ejecutan en GitHub, el
-servicio de programación en la nube y la revisión de código, se ejecutan en otro
-lugar y no ven tu directorio personal, por eso el archivo de instrucciones lleva
-las disciplinas en sí mismo.
-
-Copilot lee la lista `allowed-tools` de una skill igual que Claude Code: mientras la skill se ejecuta, Copilot puede usar las herramientas que lista sin preguntarte antes, y una herramienta que no lista pide permiso como siempre. Las skills de Apothem listan herramientas que leen, buscan y planifican (leer y buscar archivos, la búsqueda web, la lista de tareas, pasar trabajo a un ayudante y, en una skill, unos pocos comandos `git` de solo lectura), con los nombres de herramienta de Claude Code. La documentación de Copilot no dice cómo hace corresponder esos nombres; una herramienta que no reconoce sigue pidiendo permiso como siempre. Apothem no ha confirmado cómo trata Copilot una clave de cabecera de `SKILL.md` que no lista; las skills también llevan `user-invocable`, `disable-model-invocation`, `argument-hint` y un mapa `metadata`.
-
-## Verificación
-
-```bash
-apothem verify --harness github-copilot --project /path/to/project
-```
-
-El comando verify confirma que:
-
-1. La configuración nativa existe en la ruta esperada.
-2. Cada destino gestionado existe, incluida la carpeta `.github/agents/`; los
-   archivos gestionados no están vacíos y las configuraciones JSON o YAML se
-   analizan correctamente. Añade `--profile PATH` para confirmar también que los
-   archivos instalados coinciden con ese perfil. Para `.github/agents/` la
-   comprobación es que la carpeta exista, no que cada archivo de ayudante esté en
-   ella; `apothem diff --harness github-copilot --project /path/to/project` lista
-   los archivos de ayudante que faltan o están desactualizados.
-   El archivo de hooks `.github/hooks/apothem.json` debe existir, no estar vacío,
-   analizarse como JSON y contener una entrada que ejecute el despachador de
-   Apothem, y los scripts de hook deben estar en
-   `.apothem/support/github-copilot/hooks/`. La comprobación no ejecuta los
-   hooks.
-3. Cada carpeta de skill de Apothem está en su sitio con un `SKILL.md`, sea cual
-   sea la instalación que la escribió, y ninguna carpeta de skill con un nombre
-   de Apothem pertenece a algo que Apothem no escribió. Una comprobación fallida
-   nombra las carpetas que faltan o son ajenas.
-4. La rutina de verificación específica del adaptador informa de éxito.
-
-## Actualización
-
-```bash
-apothem update --harness github-copilot --project /path/to/project
-```
-
-Vuelve a derivar el archivo de instrucciones del proyecto a partir del estado
-actual del perfil compartido.
-
-La actualización también reescribe cualquier carpeta de skill cuyos archivos
-difieran de los actuales. Si instalaste con una versión anterior que no escribía
-skills, la actualización las añade. Reescribe los archivos de perfil de ayudante
-que difieren de los actuales y añade los que faltan. También actualiza los scripts
-de hook y los hooks de Apothem en `.github/hooks/apothem.json`, conservando
-cualquier hook tuyo en ese archivo.
-
-## Desinstalación
-
-```bash
-apothem uninstall --harness github-copilot --project /path/to/project
-```
-
-Elimina el bloque de Apothem de `<project>/.github/copilot-instructions.md` y
-conserva cualquier texto que esté fuera de él. El archivo se elimina solo cuando
-no queda nada más en él. Antes del cambio, se guarda una copia con marca de
-tiempo del archivo en `~/.apothem/backups/`. El YAML del perfil compartido y el
-motor de Apothem no se ven afectados.
-
-La desinstalación también elimina los archivos de perfil de ayudante que escribió
-en `<project>/.github/agents/` y conserva cualquier otro archivo allí; la carpeta
-se elimina cuando queda vacía. Elimina los hooks de Apothem de
-`<project>/.github/hooks/apothem.json`, reconociéndolos por la ruta del
-despachador en su comando, así que funciona sin un registro de instalación, y
-conserva cualquier hook tuyo en ese archivo. El archivo se elimina cuando no queda
-nada más en él, y tus otros archivos de hooks no se tocan. Si el archivo tiene
-comentarios que la desinstalación no puede leer, deja el archivo como está e
-informa de los hooks como omitidos, con el motivo; elimina las entradas de Apothem
-a mano. Los scripts de hook de `<project>/.apothem/support/github-copilot/hooks/`
-también se eliminan.
-Elimina las carpetas de skills que escribió en `~/.agents/skills/` y las reglas y
-plantillas de `~/.config/apothem/`, pero solo cuando ninguna otra instalación de
-Apothem las sigue usando. Otro proyecto, u otra herramienta que comparte la
-carpeta, puede hacerlo. En ese caso la desinstalación conserva las carpetas,
-imprime qué instalación las usa, y la última desinstalación las elimina. Los
-archivos que añadiste a esas carpetas se quedan, y una carpeta que queda vacía se
-elimina. Cada carpeta se respalda bajo `~/.apothem/backups/` antes de eliminarse.
-
-## Puerta de conformidad
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Ejecútalo desde la carpeta de tu proyecto. En Windows, usa `python` en lugar de
-`python3` y la ruta completa, ya que Windows PowerShell y cmd no expanden `~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` en PowerShell, o
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` en cmd. La ruta es
-donde el instalador coloca el motor, y `-E -s` mantiene tu `PYTHONPATH` y tus
-site-packages de usuario fuera de la puerta;
-[Puerta de conformidad](/docs/conformity-gate) explica ambas cosas y las demás
-instalaciones.
-
-La ejecución con `--all` cubre los validadores independientes. No ejecuta la comprobación de coherencia multi-superficie descrita en Notas de compatibilidad. Para ejecutar esa comprobación por su nombre, ejecuta la propia puerta del checkout desde la raíz de un checkout del repositorio de Apothem:
+Allí el control de conformidad tiene una comprobación más. Compara lo que dicen `AGENTS.md`,
+`CLAUDE.md` y `.github/copilot-instructions.md`, y señala una afirmación compartida que alguno omite o
+contradice. `--all` no la incluye. Ejecútala desde la raíz de la copia local:
 
 ```bash
 python3 -E -s src/apothem/conformity/gate.py --check multi-surface-coherence-grep AGENTS.md
 ```
 
-La copia instalada bajo `~/.apothem` busca los archivos que compara junto a sí
-misma, así que, ejecutada contra un checkout, omite la comprobación e informa de
-un resultado correcto.
+Usa la copia que está en el propio repositorio, como aquí. La que está en `~/.apothem` omite la
+comprobación e informa que pasó. Solo avisa, no bloquea, y sale con `0`. No lee el archivo que Apothem escribe en
+tu proyecto.
 
-## Solución de problemas
-
-| Síntoma | Solución |
-|---------|-----|
-| No se encuentra el archivo de configuración | Vuelve a ejecutar `apothem install --harness github-copilot --project /path/to/project` |
-| La verificación falló | Ejecuta `apothem update --harness github-copilot --project /path/to/project` y luego verifica de nuevo |
-| Copilot no lista ninguno de los ayudantes de Apothem | Comprueba que `.github/agents/` contiene los archivos `.agent.md` y que están en la rama que usas. Ejecuta `apothem diff --harness github-copilot --project /path/to/project`: una línea pendiente para la carpeta `.github/agents` significa que faltan archivos de ayudante o están desactualizados, así que ejecuta `apothem update --harness github-copilot --project /path/to/project`. `apothem verify` no comprueba esto: pasa cuando `.github/agents/` existe, aunque no haya ningún archivo de ayudante en ella |
-| Los hooks de Apothem no se ejecutan | Comprueba que `.github/hooks/apothem.json` está en la rama que usas y que `.apothem/support/github-copilot/hooks/` existe en esta máquina; los comandos nombran el intérprete y la ruta del proyecto de la máquina que ejecutó la instalación, así que ejecuta `apothem install --harness github-copilot --project /path/to/project` en cada máquina. El servicio de programación en la nube de Copilot ejecuta solo el comando `bash`, sin ningún intérprete en esa ruta |
-| `apothem verify` nombra una carpeta de skill que falta | Ejecuta `apothem install --harness github-copilot --project /path/to/project`; restaura la carpeta |
-| Una instalación o actualización advierte que omitió una carpeta de skill | Ya existe en la carpeta de skills una carpeta con el nombre de una skill de Apothem y Apothem no la escribió. Cámbiale el nombre o muévela y luego ejecuta `apothem update` |
-| Una instalación se detiene antes de cambiar el proyecto | Falló una escritura en tu directorio personal. Lee el error, corrige la carpeta que nombra (un enlace que sale de tu directorio personal, un archivo donde debería haber una carpeta o una carpeta de solo lectura) e instala de nuevo |
-| Contenido de configuración inesperado | Revisa `~/.config/apothem/profile.yaml` o `--profile PATH` y luego vuelve a ejecutar `apothem update --harness github-copilot --project /path/to/project` |
-
-## Opciones de configuración
-
-| Indicador | Predeterminado | Descripción |
-|------|---------|-------------|
-| `--dry-run` | `false` | Previsualiza la instalación sin escribir archivos. |
-
-## Véase también
-
-- [Todos los entornos](/docs/harnesses) — el catálogo completo de herramientas compatibles
-- [Guía de instalación](/docs/install) — instala Apothem en este entorno
-- [Referencia de `apothem harnesses`](/docs/cli-reference/harnesses) — lista e inspecciona adaptadores desde la CLI
+Igual en todas las herramientas: [comprobar, actualizar y desinstalar](/docs/harnesses#check-update-and-uninstall),
+[control de conformidad](/docs/harnesses#conformity-gate) y
+[problemas comunes](/docs/harnesses#common-problems).

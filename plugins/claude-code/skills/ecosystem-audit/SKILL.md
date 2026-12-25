@@ -1,120 +1,109 @@
 ---
 name: "ecosystem-audit"
-description: "Audits the Apothem configuration tree for drift, orphans and dangling references. Use for 'audit the ecosystem'."
+description: "Audits your agent setup: stale, conflicting or dangling rules, unused tools. Use for 'audit my agent config'."
 user-invocable: true
-argument-hint: "[--focus area] [--fix]"
+argument-hint: "[--mode config|apothem] [--focus area] [--fix]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent, TodoWrite, TaskCreate, TaskGet, TaskList, TaskUpdate"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-24"
-  archetype: "audit-template"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 ## Purpose
 
-Execute a blind, fresh audit of the apothem ecosystem — verifying cross-references, registry accuracy, file counts, frontmatter validity, hook alignment, and content quality — and optionally apply FIX-classified findings under `--fix`. "Blind" is the discipline: each sweep anchors to the host's actual on-disk state, never to a prior sweep's conclusions, so structural gaps a prior pass anchored past are surfaced fresh.
+Audit the user's own agent setup: the instruction files, rules, skills, commands, sub-agents, hooks, tool and server configuration, and memory files that shape how AI coding tools behave in this project and in the user's account. The audit is blind: every sweep reads the files as they are on disk now, never a previous sweep's conclusions, so gaps an earlier pass talked itself past show up fresh. Findings are classified, and only mechanical defects are applied under `--fix`.
+
+The default mode is `config`. The `apothem` mode audits an Apothem source checkout itself and is for Apothem's own maintainers.
 
 ## Detection Signal
 
-The user requests "double check", "audit", "verify ecosystem", "sweep", "validate ecosystem", or "check the apothem tree" — any phrasing requesting a comprehensive validation of the apothem configuration tree as a whole.
+The user asks to audit, clean up, or check their agent setup: "check my instruction files for conflicts", "which of my rules are stale", "audit my agent config", "why does the assistant keep ignoring this rule", "find unused tools in my setup", or names an instruction or settings file and asks whether it still holds together.
+
+**Falsifiable counter-signal.** A review of the project's source code, documentation, security, or dependencies is NOT a match; a sweep across every review area is `/audit`, and the per-area reviews are their own commands. A question about what configuration drift means is answered directly.
 
 ## Non-Goals
 
-A deliberately narrow surface — each boundary routes the out-of-scope work to its rightful owner:
+- **Not a fix tool beyond the FIX class.** Only mechanically checkable defects (a false claim, a broken reference, a missing file, invalid frontmatter) are applied under `--fix`. ENHANCE, CONSIDER, and DEFER findings are never applied automatically; each goes to the user through the structured-inquiry channel.
+- **Not a reorganizer.** Renames, moves, and restructures are reported, not done.
+- **Not a content generator.** A missing rule or skill is reported as DEFER; writing it is a separate piece of work.
+- **Not a secret scanner.** A credential found in a config file is flagged for the user and routed to `/secret-rotation`; full secret scanning is the project's own scanner's job.
+- **Not a test runner.** The audit reads files; it runs no build, test, or lint.
+- **When not to use.** Checking only a few changed files belongs to the convention-auditor agent.
 
-- **Not a fix tool beyond the FIX classification.** Only mechanically-verifiable defects (false claims, broken cross-references, missing files, invalid frontmatter) auto-apply under `--fix`. ENHANCE / CONSIDER / DEFER NEVER auto-apply — each requires operator judgment solicited via the structured-inquiry channel.
-- **Not a refactoring pipeline.** Structural reorganization (renames, moves, registry restructures, taxonomy changes) is OUT of scope. The audit reports the smell; refactoring lands as a separate, operator-driven workstream.
-- **Not a content generator.** The audit generates no new rules, skills, agents, commands, or hooks. Gap detection (a missing skill / hook / rule) is reported as DEFER; authoring is the operator's decision and lands under a separate plan-suite per `rules/persistent-conventions-vigilance.md` §4.
-- **Not a security scanner replacement.** Secret-exposure detection is a coarse banner-vs-real-secret heuristic surfaced for operator triage; full secret-scanning is `gitleaks` / `trufflehog` territory under `conformity/secret_leak_grep.py` and the host's CI.
-- **Not a build / test runner.** The audit verifies frontmatter and cross-references; it runs no `pytest`, `ruff`, or `mypy`. Quality-gate execution is `apothem.conformity.gate` and the consuming command's responsibility.
-- **When not to use.** Checking only the changed artifacts belongs to the convention-auditor agent.
+## Modes
 
-## Invoking Surfaces
+| Mode | Scope | Where it applies |
+|------|-------|------------------|
+| `config` (default) | The agent setup of this project and the user's account, for every AI tool present | Any project |
+| `apothem` | Apothem's own source tree: registries, counts, cross-references, frontmatter, hooks, and memory, per [`references/procedure.md`](references/procedure.md) | Only an Apothem source checkout; elsewhere the mode stops and says why |
 
-| Surface | Invocation point | What's run |
-|---------|------------------|------------|
-| Operator (direct) | User triggers the **ecosystem-audit** skill via a detection phrase (e.g. "verify ecosystem", "audit the apothem tree") | Full audit; `--focus` narrows; `--fix` enables FIX-class auto-apply |
-| `/plan-execute` discovery context | Discovery sub-phase of an active plan-execution engagement | The audit runs as the codebase-discovery pass; findings feed the plan's audit gate |
+## Procedure: `config` mode
 
-The skill is user-invocable per `CLAUDE.md` Source Layout; the `/plan-execute` dispatch path is documented at `rules/persistent-conventions-vigilance.md` §3.
+1. **Inventory.** Discover, per `rules/host-discovery.md`, which AI tools the project and account use and where each keeps its instruction files, rules, skills, commands, sub-agents, hooks, tool and server configuration, and memory. Record each path with the evidence that located it; assume no tool and no path.
+2. **Sweep** each finding class below. With the Agent tool available, run the structure and memory sweeps through the `convention-auditor` and `memory-auditor` sub-agents, one per sweep, and use their reports; when the Agent tool or a sub-agent is unavailable, run the sweep inline and say so in the report.
+3. **Classify** each finding as FIX, ENHANCE, CONSIDER, or DEFER (definitions in [`references/procedure.md`](references/procedure.md) "Improvement Classification").
+4. **Report**, then **apply FIX findings** under `--fix` only.
 
-## Conformity Posture
+| Finding class | What it means |
+|---------------|---------------|
+| Stale | A rule names a file, command, tool, version, or person that no longer exists or no longer holds |
+| Contradictory | Two instructions, in one file or across tools, require incompatible behaviour |
+| Duplicated | The same instruction appears in several places, or repeats a tool's own built-in behaviour |
+| Dangling | A reference to a rule, skill, agent, or path that does not resolve |
+| Unused tool | A configured tool, server, or permission that nothing in the setup or recent work uses |
+| Preference-only hook | A hook that enforces a matter of taste rather than a check that prevents a defect; it may belong in instruction text instead |
+| Repeated correction | A correction the user has had to give twice (in memory files, notes, or the request itself); propose a permanent rule so it does not need a third time |
+| Missing helper | A step done by hand again and again, or an outside system whose data is copied in by hand, that a rule, skill, hook, connector, tool or extension would cover; classify it CONSIDER and propose it on the terms of `rules/persistent-conventions-vigilance-checklist.md` §2 |
+| Bloat | An always-loaded file so long that its rules compete for attention; propose moving detail to files read on demand |
 
-- **Discover-don't-assume preamble (M1).** Before authoring any finding or applying any `--fix` change, walk the host's ratified source-of-truth files for the surface under audit per `rules/host-discovery.md`. Verdicts anchor to the host's *actual* state — the on-disk filesystem, the live per-folder `README.md` registries, the actual frontmatter fields, the actual hook configuration in `settings.json` — never to assumed conventions or training-time memory. Discovered conventions are recorded with provenance (source file path, value, discovery date) per `rules/host-discovery.md` §4.
-- **Authority-inquiry surface (M5).** Per the Structured Inquiry on Ambiguity stanza below; this anchor binds the M5 discipline to the seven-category inquiry catalog at `rules/authority-inquiry-categories.md` §1.
+## Procedure: `apothem` mode
 
-## Procedure
-
-A fixed five-phase cadence — **Inventory → Cross-Reference Audit (parallel
-three-agent team) → Synthesis → Report → Apply (under `--fix`)**, sequential at
-the phase level and parallelizable at the dimensional level when an audit team
-is deployed, closing with a Phase-6 fifteen-bar pre-emission self-check.
-Improvement findings classify **FIX / ENHANCE / CONSIDER / DEFER** (only FIX
-auto-applies under `--fix`). The full per-phase procedure, the
-improvement-classification taxonomy, the failure-recovery table, the cadence
-guidance, and the phase-thread diagram are at
-[`references/procedure.md`](references/procedure.md).
-
-**Sweep handoff.** For the Phase-2 structure sweep (Agent A) and the memory
-sweep (Agent C), the audit MUST dispatch the `convention-auditor` and
-`memory-auditor` subagents respectively through the Agent tool, one subagent
-per sweep, and use their reports as those dimensions' findings. This is the
-default step, even on a small repository; the audit MUST NOT replace it with
-an inline read because the tree looks small. The artifact sweep (Agent B) is
-unchanged. The audit MAY run a sweep inline only when the Agent tool or the
-subagent is unavailable, and the report MUST then say so and name the sweep
-that ran inline.
+The fixed five-phase procedure (Inventory, Cross-Reference Audit, Synthesis, Report, Apply under `--fix`), the failure-recovery table, the cadence guidance, and the harness-component alignment checks are in [`references/procedure.md`](references/procedure.md). The structure and memory sweeps go to the `convention-auditor` and `memory-auditor` sub-agents by default, as in `config` mode.
 
 ## Arguments
 
-- `--focus [area]` — Narrow to a specific area: `rules`, `commands`, `hooks`, `memory`, `agents`, `skills`.
-- `--fix` — Apply discovered FIX-class fixes (default: report only).
+- `--mode config|apothem` — what to audit (default `config`).
+- `--focus [area]` — narrow the sweep: `instructions`, `rules`, `skills`, `commands`, `agents`, `hooks`, `tools`, or `memory`.
+- `--fix` — apply FIX-class findings (default: report only).
 
 ## Audit-Fortress Phase Skeleton
 
-The decision-tree skeleton shared by the eleven audit-fortress commands (`/code-review`, `/code-audit`, `/security-audit`, `/perf-audit`, `/architecture-review`, `/ux-review`, `/a11y-audit`, `/docs-review`, `/dependency-audit`, `/supply-chain-audit`, `/threat-model-audit`) is the canonical flowchart plus the per-command parameter table at [`references/audit-fortress.md`](references/audit-fortress.md). Each command's `## Decision Tree` section cites that skeleton and supplies its row (`tools-probed`, `borderline-classes`, `focus-semantics`, `pipeline-tail-handoff`). The reference loads selectively beside this entry point so it consumes context only when a fortress command resolves it.
+The decision-tree skeleton shared by the review commands (`/code-audit`, `/security-audit`, `/architecture-review`, `/ux-review`, `/a11y-audit`, `/docs-review`, `/dependency-audit`, `/supply-chain-audit`, `/threat-model-audit`) is the flowchart plus per-command parameter table at [`references/audit-fortress.md`](references/audit-fortress.md). Each command's `## Decision Tree` section cites that skeleton and supplies its row (`tools-probed`, `borderline-classes`, `focus-semantics`, `pipeline-tail-handoff`). The reference loads only when a command resolves it.
 
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror — adapted to this skill's user-invocable audit role with optional `--fix`, so the operator's destructive-op floor is preserved across the audit surface.
-
 ### Refusal & Escalation
 
-REFUSE any request that asks the audit to act outside its stated mission — refactoring, content generation, taxonomy redesign, structural reorganization, full secret-scanning, build / test execution, ENHANCE / CONSIDER / DEFER auto-application. Refusal is explicit: name what was refused, name the mission boundary crossed, and surface an escalation option through the structured-inquiry channel per `rules/interactive-questions.md` (canonical channel; three-segment option annotation; never free-form prose as primary input). When `--fix` is set and the FIX-classified set is empty, REFUSE the no-op auto-apply and surface the empty-set finding instead — `--fix` against zero defects is a misuse signal worth flagging. When two parallel Step-2 agents produce contradictory findings on the same dimension, REFUSE silent reconciliation and surface BOTH findings to the operator with evidence per the Failure Recovery result-conflict clause.
+REFUSE work outside the audit: restructuring, writing new rules or skills, full secret scanning, running builds or tests, and applying ENHANCE, CONSIDER, or DEFER findings automatically. Name what was refused and the boundary crossed, then offer a way forward through the structured-inquiry channel per `rules/interactive-questions.md`. With `--fix` set and no FIX findings, report the empty set instead of a no-op. When two sweeps contradict each other on the same item, report both with their evidence; never pick one silently. REFUSE `apothem` mode outside an Apothem source checkout.
 
 ### Output Surface
 
-The primary output is the structured audit report (markdown; max 2000 tokens without `--fix`, unlimited with `--fix` per the Return Contract). The report writes to STDOUT for direct invocation; when dispatched from `/plan-execute`, it lands at the phase's working-evidence directory `.audit/AUDIT.md` per the suite-locality invariant. Under `--fix`, the audit applies FIX-class edits to live files at their canonical locations under the active harness's config root — these land at the host's ratified paths per `rules/host-discovery.md`, and per `rules/operational-mandates.md` CM-7 every edit preserves natural domain language (zero plan-internal references in protected codebase artifacts). Audit-internal working state (intermediate JSON dumps, scratch tables) lands under `.audit/` (gitignored-class per the canonical `.gitignore` snippet). NEVER write audit working state outside the harness's config root, and NEVER write to a downstream project's `.apothem/plans/` from the audit context.
+The report prints in the conversation; when `/plan-execute` dispatches the audit, it lands in the phase folder as `AUDIT.md`. Under `--fix`, edits land in the audited files in place. Working state (intermediate lists, scratch tables) stays in the `_inputs/` folder of the suite in use or, with none, of the review folder `<project-root>/.apothem/plans/<YYYY-MM-DD>-review-<slug>/`. In a git project, first run `git check-ignore -q .apothem/private` at the project root; when it fails, add the `.gitignore` block of `rules/canonical-layout.md` §8 and tell the user. Never write into another project's `.apothem/plans/`.
 
-### File-Authoring Contract
+### New Files
 
-When the audit emits a NEW file (rare; the FIX path edits existing files in place), the file follows the project's own header and license convention, found per `rules/host-discovery.md`, or carries no header when the project has none. In a user project the audit MUST NOT stamp the Apothem SPDX header or run Apothem scripts; inside the Apothem repository, a new file gets the canonical license header line (`src/apothem/schemas/authorship-header.txt`) through `scripts/inject-header.py`. Exempt classes (LICENSE, JSON configuration files, lockfiles, generated assets, vendored trees, `.audit/` ephemera, `<project-root>/.apothem/plans/` ephemera, `.keep` / `.gitkeep` markers, binary files) are enumerated at `src/apothem/schemas/header-exceptions.txt`; audit reports emitted to STDOUT or `.audit/` are header-exempt under the `.audit/**` exception class. Edits to existing files (the typical FIX path) preserve any existing header; inside the Apothem repository the advisory header-inject-guard hook at `hooks/messages/pretooluse-{write,edit}-header-guard.md` reports a missing one.
+A new file follows the project's own conventions, found per `rules/host-discovery.md`; the skill runs the project's own tools, never Apothem's.
 
 ### Structured Inquiry on Ambiguity
 
-When the audit reaches a decision in any of the seven authoritative-data categories per `rules/authority-inquiry.md` — identity, scope direction, preference (formatter / linter / test framework / CI provider), security (deny rules, secret rotation), naming of public surfaces, infrastructure endpoints, version pins — and the host is silent, route the resolution through the structured-inquiry channel with the three-segment option annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. Every ENHANCE / CONSIDER classification surfaces as a structured-inquiry invocation per the Improvement Classification section; the audit never silently applies an ENHANCE finding.
+A decision in any of the authoritative-data categories of `rules/authority-inquiry.md` (identity, scope, preference, security, public naming, infrastructure, version pins) that the files leave open goes to the structured-inquiry channel with a rationale, a recommendation, and a default pointer per `rules/interactive-questions.md` §3. Every ENHANCE or CONSIDER finding is put to the user the same way.
 
-**Per-file destructive-op floor.** Every delete / rename / move / overwrite-without-retention operation the audit performs under `--fix` against an existing file routes through the structured-inquiry channel on a per-file basis per `rules/interactive-questions.md` §6 — one invocation per file, every time, no `multiSelect` batching across files, every option's `default-pointer:` carrying the verbatim `no-default: user decision required` marker. The Delete / Rename / Move canonical option sets at `rules/interactive-questions-canonical-shapes.md` §5.4 / §5.5 / §5.6 are the floor. Confirmation fatigue is an accepted cost; silent destruction is not. In-place edits via Edit (no path change, no deletion) follow the standard FIX-class flow without per-file destructive-op invocations.
+**Per-file destructive-change floor.** Every delete, rename, move, or overwrite the audit performs under `--fix` is confirmed per file through the structured-inquiry channel per `rules/interactive-questions.md` §6: one question per file, never batched, each option's default pointer carrying `no-default: user decision required`, using the Delete, Rename, and Move option sets at `rules/interactive-questions-canonical-shapes.md` §5.4 to §5.6. In-place edits with no path change follow the normal FIX flow.
 
 ## Return Contract
 
-Structured markdown report. Maximum 2000 tokens without `--fix`; unlimited with `--fix` (includes edit confirmations).
+A markdown report within the `agents.return_contract_tokens.ecosystem-audit` setting (default 2,000 tokens) without `--fix`, unbounded with it.
 
-**Required fields.** The report carries pass / fail per check with evidence (the `## Report` step at Procedure §4), the improvement classification per finding (`## Improvement Classification`), and — under `--fix` — per-edit confirmation. A check without locatable evidence is downgraded to a watch item, never asserted.
+**Required fields.** The mode and the inventory with its evidence; pass or fail per check with evidence; each finding with its class and its FIX, ENHANCE, CONSIDER, or DEFER label; under `--fix`, a confirmation per edit. A check without locatable evidence becomes a watch item, never a claim.
 
-**Failure behavior.** When a sub-agent fails or returns partial coverage, the orchestrator records the coverage gap and never silently drops the dimension, and resolves contradictory findings per the result-conflict clause (`## Failure Recovery`) by surfacing BOTH findings to the operator with evidence — never silently picking one. A `--fix` run against a zero-defect FIX set surfaces the empty-set finding instead of a no-op auto-apply.
+**Failure behavior.** A sweep that fails or covers only part of its scope is recorded as a coverage gap; the dimension is never dropped silently.
 
 ## Recommended Next Step
 
-**Re-trigger the ecosystem-audit skill with `--fix`** to auto-apply the FIX-classified findings the report surfaced, then route each ENHANCE / CONSIDER / DEFER finding through the structured-inquiry channel per `rules/interactive-questions.md` for operator decision. The report-only pass leaves FIX defects unremediated; `--fix` closes the mechanically-verifiable set before the next sweep.
+**Re-run with `--fix`** to apply the FIX findings the report lists, then answer the ENHANCE, CONSIDER, and DEFER questions one by one.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every operator-invoked blind audit of the apothem ecosystem (the skill is user-invocable). ● Every `--fix` run that materializes FIX-class edit-confirmations into the live ecosystem. ● Every `/plan-execute` discovery context that consumes the audit as its codebase-discovery pass. ◐ The ecosystem-coherence enforcement loop alongside `rules/persistent-conventions-vigilance.md`.
-- **Satisfies →** ● `skills/README.md` registry row "ecosystem-audit". ● `rules/persistent-conventions-vigilance.md` §3 Ecosystem Coherence (the audit-template archetype materializes the coherence-verification surface).
-- **Established by ↑** ● `CLAUDE.md` Source Layout. ● `CLAUDE.md` Source Layout (skills/ class declaration with the folder-with-`SKILL.md` convention).
-- **Gated by ←** ● The harness's Skill tool surface and the operator's explicit invocation. ● The ecosystem's mandatory-file presence (rules/, commands/, skills/, agents/, hooks/, CLAUDE.md, settings*.json).
-- **Cross-bound with ↔** ↔ `skills/ecosystem-audit/references/audit-fortress.md` (the bundled reference surface housing the Audit-Fortress Phase Skeleton this skill points to). ↔ `skills/ecosystem-audit/references/procedure.md` (the bundled reference surface housing the five-phase procedure, classification, recovery, cadence, and phase-thread diagram this skill points to). ↔ `rules/persistent-conventions-vigilance.md` (the convention-coherence specification this audit consumes). ↔ `scripts/dev/validate_ecosystem.py` (the verifier suite the audit cross-references). ↔ `agents/convention-auditor.md` + `agents/memory-auditor.md` (sibling audit-class subagents this skill dispatches through the Agent tool by default for the Phase-2 structure and memory sweeps). ↔ `skills/plan-suite/SKILL.md` (sibling skill under the same registry section). ↔ `commands/code-review.md` + `commands/code-audit.md` + `commands/security-audit.md` + `commands/perf-audit.md` + `commands/architecture-review.md` + `commands/ux-review.md` + `commands/a11y-audit.md` + `commands/docs-review.md` + `commands/dependency-audit.md` + `commands/supply-chain-audit.md` + `commands/threat-model-audit.md` (the 11 audit-fortress commands whose Decision Tree sections cite the `references/audit-fortress.md` Audit-Fortress Phase Skeleton + per-command parameter-table row).
+- **Drives →** ● Every audit of a user's agent setup, and every `apothem`-mode audit of an Apothem checkout. ● Every `--fix` run's confirmed edits. ● Every `/plan-execute` discovery pass that uses the audit.
+- **Satisfies →** ● `skills/README.md` registry row "ecosystem-audit". ● `rules/persistent-conventions-vigilance.md` §3 (the coherence check across the setup).
+- **Established by ↑** ● `CLAUDE.md` Source Layout (skills/ folder-with-`SKILL.md` class). ● `rules/host-discovery.md` (the setup is discovered, not assumed).
+- **Gated by ←** ● The harness's Skill tool and the user's explicit invocation. ● Per-file confirmation for any destructive change under `--fix`.
+- **Cross-bound with ↔** ↔ `skills/ecosystem-audit/references/procedure.md` (classification, the `apothem`-mode procedure, recovery, cadence). ↔ `skills/ecosystem-audit/references/audit-fortress.md` (the review commands' shared skeleton). ↔ `rules/persistent-conventions-vigilance.md` (the coherence rule this audit checks). ↔ `scripts/dev/validate_ecosystem.py` (the checks `apothem` mode cross-references). ↔ `agents/convention-auditor.md` + `agents/memory-auditor.md` (the sub-agents for the structure and memory sweeps). ↔ `commands/audit.md` (the sweep across every review area of a project). ↔ `commands/code-audit.md` + `commands/security-audit.md` + `commands/architecture-review.md` + `commands/ux-review.md` + `commands/a11y-audit.md` + `commands/docs-review.md` + `commands/dependency-audit.md` + `commands/supply-chain-audit.md` + `commands/threat-model-audit.md` (the review commands whose Decision Tree sections cite the shared skeleton).

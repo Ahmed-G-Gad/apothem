@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The button and its variants and sizes.
 
 import * as React from 'react';
 import { Slot } from 'radix-ui';
@@ -32,6 +32,7 @@ const buttonVariants = cva(
   }
 );
 
+/** A button. `asChild` styles the child element, such as a link, instead. */
 function Button({
   className,
   variant,

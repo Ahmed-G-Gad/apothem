@@ -1,70 +1,41 @@
 ---
 title: "/research-ideate"
-description: "/research-ideate — Formule l'espace du problème à partir d'une graine de domaine : balayage des opportunités et lacunes, balayage des hypothèses antérieures invalidées et génération classée de questions de recherche candidates — l'étape initiale du pipeline /research, qui alimente /research-spec."
+description: "Trouve et classe des questions de recherche dans un domaine."
 machineTranslated: true
-sourceHash: "492e201a449bf6d9"
+sourceHash: "708fa6bec32b1bf7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Chercheur principal (formulation du problème)
-- **Position dans le pipeline :** initiale
+Étape 1. Explore un domaine à la recherche de lacunes, écarte les idées que des travaux
+antérieurs ont déjà réfutées et classe les questions qui restent. Chacune peut être
+réfutée.
 
-Formule l'espace du problème à partir de zéro — balayage des opportunités et lacunes, balayage des hypothèses antérieures invalidées et génération de questions de recherche candidates avec classement — l'étape d'entrée du pipeline `/research`. Chaque candidate est cadrée face à un ancrage théorique a priori, fondée sur les travaux antérieurs et énoncée sous une forme falsifiable, prête pour `/research-spec`.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/research-ideate
-```
-
-Avec des arguments :
-
-```bash
+```text
 /research-ideate [path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]
 ```
 
-## Entrées
+| Argument | Effet |
+| --- | --- |
+| `path/to/domain-notes` | Des notes sur le domaine, sous forme de fichier ou de texte collé. |
+| `--domain NAME` | Le domaine, quand vous n'avez pas de notes. |
 
-Une graine de domaine — des notes de domaine en format libre (fournies par l'opérateur en ligne ou sous forme de chemin), ou un simple nom `--domain` lorsqu'on part de zéro.
+L'étape a besoin de l'un des deux et demande quand les deux manquent.
+Voir les [règles communes aux étapes de recherche](/docs/pipeline#rules-the-research-stages-share) pour `--suite-name` et `--override`.
 
-## Sorties
+## À quoi s'attendre
 
-`_inputs/ideation.md` (l'espace du problème cadré, le balayage des opportunités et lacunes, le balayage des hypothèses antérieures invalidées et la liste classée de questions candidates) ainsi que le Manifeste de transfert dans le dossier de la suite de recherche.
+- Chaque question est confrontée aux travaux des `research.recency_years` (5) dernières
+  années.
+- Vous approuvez les critères de classement, comme la nouveauté, la faisabilité et
+  l'impact.
+- Une idée réfutée ne revient que si vous demandez une réplication.
 
-## En aval
+## Ce qui est écrit
 
-/research-spec (consommateur en aval — cadre la candidate choisie en une spécification falsifiable).
+- `_inputs/ideation.md` : les lacunes, les idées réfutées et les questions classées.
+- `_inputs/hypothesis-backlog.md` : les questions que vous n'avez pas choisies.
+- Les [lignes `.gitignore`](/docs/reference/plans-discipline) pour `.apothem/`, quand
+  elles manquent.
 
-## Phases du flux de travail
-
-La commande suit le flux de travail standard du pipeline `/research` :
-
-1. **Charger le contexte** — Lire le germe du domaine, les règles et l'état de toute suite existante.
-2. **Balayer l'espace des opportunités et des lacunes** — Cartographier ce qui est étudié, ce qui est contesté et ce qui n'est pas traité dans le domaine.
-3. **Balayer les a priori invalidés** — Faire remonter les hypothèses déjà réfutées par la littérature antérieure afin que la liste ne revienne pas sur un terrain déjà tranché.
-4. **Générer et classer les candidats** — Produire des questions de recherche candidates, chacune formulée de manière falsifiable, classées selon les critères approuvés par l'opérateur (nouveauté, faisabilité, impact, force de falsifiabilité).
-5. **Vérifier les sorties** — Confirmer que chaque candidat repose sur une littérature antérieure primaire et qu'il est réfutable ; résoudre chaque ambiguïté par le canal d'interrogation structurée.
-6. **Émettre la liste d'idéation** — `_inputs/ideation.md` ainsi que le manifeste de transfert.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Aucune candidate falsifiable | Graine de domaine trop large ou purement descriptive | Restreindre le domaine via une consultation structurée ; recadrer les candidates en questions réfutables |
-| La candidate reformule une hypothèse antérieure invalidée | Le balayage des travaux antérieurs a été ignoré | Exécuter le balayage des hypothèses antérieures invalidées ; abandonner ou recadrer la candidate qui se chevauche |
-| Graine de domaine manquante | Aucune note ni `--domain` fournie | Fournir des notes de domaine en ligne / sous forme de chemin, ou passer `--domain NAME` |
-
-## Exemples
-
-```bash
-# Balayer un domaine et générer des questions candidates classées
-/research-ideate ~/notes/retrieval-systems.md --suite-name retrieval-latency
-
-# Démarrer à partir d'un simple nom de domaine
-/research-ideate --domain "vector-index recall under drift"
-```
-
-## Références croisées
-
-- [Vue d'ensemble du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
+Étape suivante : [`/research-spec`](/docs/pipeline/research-spec).

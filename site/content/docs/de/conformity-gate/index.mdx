@@ -1,53 +1,80 @@
 ---
 title: "Konformitäts-Gate"
-description: "Apothems Konformitäts-Gate — der mechanische Anteil des fünfzehnstufigen Pre-Emission-Gates (M1-M15), den jedes ausgegebene Artefakt bestehen muss."
+description: "Was das Apothem-Konformitäts-Gate prüft: welche Qualitätsmaßstäbe ein Programm beurteilen kann, jeder Validator und was einen strikten Lauf scheitern lässt."
 machineTranslated: true
-sourceHash: "828b0fa782853525"
+sourceHash: "49df6b61d089c5b4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Die fünfzehn Stufen
+Das Konformitäts-Gate ist eine Menge von Validatoren: kleine Programme, die Dateien gegen
+die Teile von Apothems fünfzehn Qualitätsmaßstäben prüfen, die ein Programm beurteilen
+kann. Diese Seite sagt, was das Gate prüft und was es scheitern lässt.
+[Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate) enthält die Befehle,
+Exit-Codes, die Einrichtung der Hooks, Grenzen und die Felder des Berichts.
 
-| Stufe | ID | Mandat | Prüfklasse | Fehlschlag → Maßnahme |
-|---|---|---|---|---|
-| 1 | M1 | Host-Projekt-Agnostizismus | Abwägungsbasiert | Überarbeiten, damit sie den Host-Konventionen entspricht |
-| 2 | M2 | Redaktionelle Disziplin (Offenlegungsregister) | Abwägungsbasiert | Offenlegungsmarkierungen hinzufügen |
-| 3 | M3 | Zehn Qualitätsdimensionen | Mechanisch + abwägungsbasiert | Bei nicht bestandenen Dimensionen überarbeiten |
-| 4 | M4 | Selbstanwendung (Verifizierungsblock vorhanden) | Abwägungsbasiert | Verifizierungsblock erfassen |
-| 5 | M5 | Autoritätsprinzip (keine erfundene Identität / kein erfundener Endpunkt / kein erfundenes Geheimnis) | Mechanisch | An eine Rückfrage weiterleiten |
-| 6 | M6 | Einbindung von Expertise (offengelegte Lücken) | Abwägungsbasiert | Lücken offenlegen; Verfeinerungen zitieren |
-| 7 | M7 | Optionsannotation (Empfehlungsmarkierung + Begründung des Treibers) | Mechanisch | Optionsmengen annotieren |
-| 8 | M8 | Bestimmtheit (keine Absicherungsfloskeln in vorschreibender Prosa) | Mechanisch | Absicherungsfloskeln zu Bedingungen aufwerten |
-| 9 | M9 | Visuelle Hebelwirkung (strukturelle Themen tragen Diagramme) | Mechanisch + abwägungsbasiert | Diagramm erstellen / aktualisieren |
-| 10 | M10 | Bidirektionale Bindung (wechselseitige Rückverweise geschlossen) | Mechanisch | Halbkanten schließen |
-| 11 | M11 | Agile Sprints (Ziel / Backlog / DoR / DoD / Review / Retrospektive) | Abwägungsbasiert | Als Sprints umstrukturieren |
-| 12 | M12 | Phasenberichte & kanonisches Layout | Mechanisch + abwägungsbasiert | Zusammenfassung erstellen; ins kanonische Layout verlagern |
-| 13 | M13 | Code-Handwerk (Lint / Formatierung / Typprüfung; magische Zahl; bare-except) | Mechanisch | Sprachspezifische Code-Handwerk-Regeln anwenden |
-| 14 | M14 | Systemizität (deklariert Upstream / Downstream / Peers / Durchsetzer) | Mechanisch + abwägungsbasiert | Deklarieren; in Registries indexieren |
-| 15 | M15 | Produktionsreife (Tests + Doku + CHANGELOG + konformer Commit + grüne CI + Semver-Stabilität) | Mechanisch + abwägungsbasiert | Fehlende Oberflächen ergänzen |
+## Die fünfzehn Maßstäbe
 
-Das Gate führt nur maschinell prüfbare Validatoren aus. Die abwägende Beurteilung, die die abwägungsbasierten Stufen verlangen, und die abwägende Hälfte jeder Stufe der Klasse Mechanisch + abwägungsbasiert werden im Review bewertet.
+Das [Register der Konformität nach außen](/docs/governance/outward-conformity-registry) sagt,
+was jeder Maßstab von M1 bis M15 verlangt. Das
+[Register des Pre-Emission-Gates](/docs/governance/pre-emission-gate-registry) sagt, was zu tun ist, wenn einer
+nicht erfüllt ist, und wie das Ergebnis festgehalten wird.
 
-## Schweregradstufen
+- **Von einem Programm geprüft:** M5, M7, M8, M10 und M13.
+- **Teils von einem Programm, teils im Review:** M3, M9, M12, M14 und M15.
+- **Nur im Review beurteilt:** M1, M2, M4, M6 und M11.
 
-Das Gate kennt keine Stufen Kritisch, Wichtig oder Beratend und keinen Schwellenwert von zwei Befunden. Ohne `--strict` (oder `APOTHEM_CONFORMITY_STRICT=1`) meldet das Gate Befunde und endet mit `0`. Mit `--strict` endet eine Prüfung einer einzelnen Datei oder eines Hooks mit `2`, sobald ein Matcher fehlschlägt, und ein Korpuslauf (`--all` oder `--all-perwrite`) endet mit `2`, wenn ein blockierender Validator oder Matcher fehlschlägt; beratende Befunde werden nur gemeldet. Ein `--all-perwrite`-Lauf, der keine Datei gelesen hat, auf einen Indexeintrag gestoßen ist, der das Projekt verlässt, oder auf eine Datei, die er nicht lesen konnte, oder eine Textdatei über seiner Größengrenze, meldet `passed: false`, mit einem `check_error`, wenn die Liste der versionierten Dateien nicht gelesen werden kann (zum Beispiel in einem Ordner außerhalb eines Git-Arbeitsbaums), sodass er mit `--strict` ebenfalls mit `2` endet. Der installierte Write/Edit-Hook übergibt kein `--strict`. Er meldet daher Befunde, und der Schreibvorgang läuft weiter, sofern nicht `APOTHEM_CONFORMITY_STRICT=1` in seiner Umgebung gesetzt ist.
+## Was einen Lauf scheitern lässt
 
-In Läufen mit `--all` und `--check` besteht ein Standalone-Validator, der nicht zu Ende laufen konnte, ebenfalls nicht. Einer, der nach 10 Minuten noch läuft, wird gestoppt, und einer, dessen eigener `git`-Befehl über sein Zeitlimit hinaus läuft oder in einem gefundenen Checkout fehlschlägt, meldet dies; beide Ergebnisse tragen `passed: false` und einen `check_error`, der den Grund nennt, sodass er mit `--strict` ebenfalls mit `2` endet. [Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate) listet die Grenzen auf.
+Standardmäßig ist das Gate beratend: Es meldet Befunde und endet mit `0`. Mit `--strict`
+oder `APOTHEM_CONFORMITY_STRICT=1` in der Umgebung endet es mit `2`, wenn ein Lauf nicht
+besteht:
+
+| Lauf | Besteht nicht, wenn |
+|---|---|
+| Eine Datei oder ein Hook-Aufruf (`--hook`) | Irgendein Validator für einzelne Schreibvorgänge hat einen Befund. |
+| Ein Validator (`--check <name>`) | Dieser Validator scheitert, sofern er nicht beratend ist. |
+| `--all-perwrite` | `binding-reciprocity-grep`, `completion-claim-grep`, `option-annotation-grep` oder `unpinned-action-grep` hat einen Befund. Die übrigen Validatoren für einzelne Schreibvorgänge melden nur. |
+| `--all` | Ein eigenständiger Validator, der für das Projekt gilt, scheitert, sofern er nicht beratend ist. [Welche gelten](/docs/usage/conformity-gate#check-a-project-other-than-apothem), hängt vom Projekt ab. |
+
+Diese eigenständigen Validatoren sind beratend, ihre Befunde werden also nur gemeldet:
+
+```text
+agents-md-coverage-grep
+docstring-sections-grep
+field-convention-grep
+freshness-token-grep
+gate-evidence-grep
+plan-next-step-consistency-grep
+reference-token-grep
+workspace-tree-grep
+```
+
+Eine Prüfung, die ihre Arbeit nicht tun konnte, besteht ebenfalls nicht, ob beratend oder
+nicht: ein Validator, dem die Zeit ausging, der dort, wo er etwas erwartete, nichts zu
+prüfen fand oder das Repository nicht lesen konnte, sowie ein `--all-perwrite`-Lauf, der
+keine Datei gelesen hat oder auf eine Datei stieß, die er nicht lesen konnte. Die Ausnahme
+ist ein Validator für einzelne Schreibvorgänge, der abstürzt: Er zählt als bestanden. Der
+JSON-Bericht zu einer Datei enthält den Fehler in `error`; `--all-perwrite` und ein
+einfacher `--hook`-Aufruf zeigen ihn nicht an. Es gibt keine Schweregrade und keinen
+Schwellenwert für die Zahl der Befunde.
 
 ## Validatoren
 
-Der mechanische Anteil liegt unter [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity) und wird von [`src/apothem/conformity/gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py) orchestriert.
-Jeder Validator läuft auf eine von drei Arten:
+Der Code liegt in [`src/apothem/conformity/`](https://github.com/ahmed-g-gad/apothem/tree/main/src/apothem/conformity),
+und [`gate.py`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/conformity/gate.py)
+führt ihn aus. Jeder Validator läuft auf eine von drei Arten:
 
-- **per-write**: bei jedem anstehenden Schreibvorgang (`--hook`) oder mit `--all-perwrite` bei jeder versionierten Datei, wobei nur die regulären Dateien innerhalb des Projekts gelesen und die übersprungenen Pfade gezählt werden (Links, Named Pipes, Geräte, Einträge, die das Projekt verlassen).
-- **standalone**: mit `--all` über das gesamte Repository oder mit `--check <name>` einzeln.
-- **change-set**: gegen einen gestagten Diff, direkt aus der Wurzel des Checkouts ausgeführt als `PYTHONPATH=src python -m apothem.conformity.semver_stability_grep --staged`, nicht über das Gate.
+- **per-write**: auf einer Datei, bei jedem anstehenden Schreibvorgang (`--hook`) oder auf
+  jeder versionierten Datei (`--all-perwrite`).
+- **standalone**: auf dem ganzen Projekt (`--all`) oder einzeln (`--check <name>`).
+- **change-set**: auf einem Diff der vorgemerkten Änderungen, über
+  [seinen eigenen Befehl](/docs/usage/conformity-gate#check-a-staged-change), nicht über das
+  Gate.
 
-Die folgende Tabelle wird aus den Validator-Modulen generiert.
+Die Tabelle wird aus den Validator-Modulen erzeugt.
 
 {/* apothem:generated-reference:start */}
 
-The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 change-set. The gate registers the per-write and standalone ones.
+The conformity package ships 57 validators: 21 per-write, 35 standalone and 1 change-set. The gate registers the per-write and standalone ones.
 
 | Validator | Runs | Rule anchor | What it checks |
 | --- | --- | --- | --- |
@@ -60,16 +87,18 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `binding-reciprocity-corpus-grep` | standalone | M10 bidirectional-binding §2 (↔ self-reciprocal) | Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check. |
 | `binding-reciprocity-grep` | per-write | M10 bidirectional-binding §Notation | Flag binding declarations using non-canonical arrow notation. |
 | `brand-mark-grep` | per-write | rules/plain-language.md (brand-mark display/identifier casing) | Flag brand-mark display/identifier form drift on brand-touched surfaces. |
+| `cited-path-grep` | standalone | rules/code-craft-markdown.md §6 Link Discipline | Flag a cited rule, command, agent or skill path or section that is absent. |
 | `commented-out-code-grep` | per-write | M13.1 why-not-what comments | Flag substantial commented-out code blocks left in source. |
 | `completion-claim-grep` | per-write | rules/session-closure.md (verifiable-close output honesty) | Flag unsupported completion / guarantee claims in cohort prose. |
 | `conventional-commit-grep` | standalone | CLAUDE.md Coding Conventions — Conventional Commits | Flag HEAD commit messages that drift from the Conventional-Commits grammar. |
 | `copilot-instructions-presence-grep` | per-write | — | GitHub Copilot surface presence check. |
 | `cross-platform-matrix-grep` | standalone | cross-platform OS x Python CI matrix | Verify CI declares a cross-platform OS x Python matrix. |
-| `determinism-grep` | standalone | rules/determinism.md | Prove every command and skill surface has a deterministic output shape. |
+| `determinism-grep` | standalone | rules/dynamism.md §4 | Prove every command and skill surface has a deterministic output shape. |
 | `diagram-staleness-grep` | per-write | M9 visual-leverage §Fidelity | Flag diagrams whose verification date is missing or stale. |
+| `docstring-sections-grep` | standalone | rules/code-craft-comments.md §2 (the documentation block) | Report public Python units whose docstring lacks the required sections. |
 | `dynamism-grep` | standalone | rules/dynamism.md (static-version embeds) | Flag static-string version embeds in dynamism-required surfaces. |
 | `editorconfig-presence-grep` | standalone | supply-chain SOTA-rigor §editorconfig | Verify a canonical .editorconfig is present at the project root. |
-| `file-header-grep` | per-write | — | Authorship-header presence and canonical-form check. |
+| `field-convention-grep` | standalone | rules/host-discovery.md (the project's convention first) | Report writing, style and format bans that state no default and no reason. |
 | `freshness-token-grep` | standalone | rules/freshness-facade.md | Flag freshness-narrative phrases on shipped public surfaces. |
 | `frontmatter-grep` | per-write | the per-class frontmatter JSON Schemas (src/apothem/schemas/) | Validate per-artifact-class YAML frontmatter against required-key sets. |
 | `frontmatter-value-grep` | standalone | per-class JSON Schema enum/pattern value constraints | Validate frontmatter VALUES against the per-class JSON Schema enum/pattern constraints. |
@@ -82,10 +111,10 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `magic-number-grep` | per-write | M13.10 magic numbers | Flag magic numbers in source code. |
 | `multi-surface-coherence-grep` | per-write | — | Shared-claim coherence across AI-conventions surfaces. |
 | `naming-grep` | standalone | CLAUDE.md Coding Conventions (kebab-case naming) | Validate filesystem paths against the canonical naming convention. |
-| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Walk the git index for tracked plans paths; fail when found. |
+| `no-global-plans-grep` | standalone | CLAUDE.md Plans Discipline (no global plans) | Check the git index and the disk for misplaced plans and private state. |
 | `no-toplevel-docs-grep` | standalone | single-source-of-truth (docs live in site/, not root docs/) | Fail when a top-level ``docs/`` directory exists at the repository root. |
 | `oidc-trusted-publishing-grep` | standalone | OIDC trusted publishing | Verify release workflows use OIDC trusted publishing. |
-| `option-annotation-grep` | per-write | M7 option-annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
+| `option-annotation-grep` | per-write | rules/interactive-questions-detail.md §Option annotation (H6 per-option bind) | Enforce the per-option Recommended label-to-body bind (H6). |
 | `orphan-output-grep` | per-write | M12 canonical-layout + M14 systemicity | Flag artifacts emitted to non-canonical locations or without provenance. |
 | `permissions-minimum-scope-grep` | standalone | minimum-scope workflow permissions | Verify every GitHub Actions workflow declares a minimum-scope ``permissions:`` block. |
 | `plain-language-grep` | standalone | rules/plain-language.md — user-facing prose | Flag mechanistic / harness-internal vocabulary in user-facing prose. |
@@ -94,7 +123,7 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `plans-discipline-language-grep` | standalone | CLAUDE.md Plans Discipline (multi-surface language) | Verify the canonical Plans Discipline language reaches every required surface. |
 | `production-ready-pr-grep` | per-write | M15 production-ready §Same-change-set | Flag commits whose change-set lacks the production-ready four-class shape. |
 | `recommend-next-step-grep` | standalone | rules/recommend-next-step.md | Verify every command file carries a `## Recommended Next Step` block. |
-| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-7 coherent-product non-redundancy | Flag substantively-duplicated paragraphs across the governed corpus. |
+| `redundancy-grep` | standalone | rules/operational-mandates.md §CM-4 one copy of everything | Flag substantively-duplicated paragraphs across the governed corpus. |
 | `reference-token-grep` | standalone | rules/own-voice-reimplementation.md | Flag leaked reference-platform branding tokens on authored surfaces. |
 | `registry-capability-consistency-grep` | standalone | rules/agent-capability-discipline.md — registry capability cells backed by evidence | Flag registry capability cells not backed by install / materializer / projection evidence. |
 | `secret-leak-grep` | per-write | M13.8 security + M15 production-ready | Block emission of artifacts containing hardcoded credentials. |
@@ -105,83 +134,36 @@ The conformity package ships 54 validators: 22 per-write, 31 standalone and 1 ch
 | `unpinned-action-grep` | per-write | M15 production-ready §Supply-chain | Flag GitHub Actions workflows that pin actions to mutable refs. |
 | `user-confirm-grep` | per-write | M5 authority-inquiry §10 | Block emission of artifacts containing unresolved authority placeholders. |
 | `workflow-concurrency-grep` | standalone | workflow concurrency + per-job timeouts | Enforce concurrency + per-job timeout discipline on GitHub workflows. |
+| `workspace-tree-grep` | standalone | rules/canonical-layout.md §8 (sole structured workspace) | Check the whole ``.apothem/`` workspace tree against the canonical layout. |
 
 {/* apothem:generated-reference:end */}
 
-## Das Gate ausführen
+## Warum der Skriptpfad und seine Flags
 
-Auf einem installierten Harness läuft das Gate automatisch: Die `settings.json`
-von Claude Code bindet es als `PreToolUse`-Hook ein, der vor jedem Write/Edit die
-materialisierte Kopie unter `~/.claude/.apothem/support/conformity/gate.py`
-aufruft. Das Gate prüft dann nur Schreibvorgänge im Geltungsbereich seines Hooks,
-und ein Schreibvorgang außerhalb des Geltungsbereichs wird stillschweigend
-durchgelassen; [Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate)
-listet den Geltungsbereich auf.
-
-Führen Sie das Gate über seinen Skriptpfad mit `-E -s` aus, wie die Beispiele
-unten es tun, und nicht als `python -m apothem.conformity.gate`. Das Projekt,
-das Sie prüfen, kann eine Datei enthalten, die wie eines der Module des Gates
-heißt, und Python darf sie nicht laden. `-m` setzt den aktuellen Ordner an die
-erste Stelle des Modulsuchpfads von Python; ein Start als Skript setzt
-stattdessen den eigenen Ordner des Skripts dorthin. Das allein genügt nicht: Ein
-leerer oder relativer Eintrag in `PYTHONPATH` benennt ebenfalls den aktuellen
-Ordner. `-E` lässt Python `PYTHONPATH` und die anderen `PYTHON*`-Variablen
-ignorieren, und `-s` lässt Ihre Benutzer-site-packages weg. Das Gate braucht
-nichts aus beiden. Diese Flags halten die Dateien des Projekts nur aus dem
-eigenen Python-Code des Gates heraus; das `git`, das das Gate ausführt, wird
-unten behandelt. Nach einer Skriptinstallation ist das Skript
+Nach einer Installation per Skript liegt das Gate unter
 `~/.apothem/src/apothem/conformity/gate.py` (unter Windows
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`, ausgeführt mit
-`python` statt `python3`); in einem Checkout ist es
-`src/apothem/conformity/gate.py`. Das Gate startet jeden Standalone-Validator in
-einem eigenen Prozess, ebenfalls mit `-E -s` und mit dem aktuellen Ordner
-außerhalb des Suchpfads. Das Gate ist standardmäßig beratend: Es meldet Befunde
-und endet mit `0`. Fügen Sie `--strict` hinzu, damit es bei einem blockierenden
-Befund mit `2` endet. Ein unbekannter Validator-Name endet mit `3`.
+`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`). In einem Checkout ist es
+`src/apothem/conformity/gate.py`. Führen Sie diese Datei mit `-E -s` aus, nicht
+`python -m apothem.conformity.gate`, sobald Sie Dateien prüfen, denen Sie nicht vertrauen.
 
-`--all`, `--all-perwrite`, drei Standalone-Validatoren und die
-`--staged`-Change-Set-Prüfungen führen `git` in dem Projekt aus, das sie prüfen.
-Jeder startet git nur aus einem Eintrag Ihres `PATH` mit vollständigem Pfad,
-wobei jede Einstellung in der `.git/config` dieses Repositorys, von der bekannt
-ist, dass sie ein Programm startet, abgeschaltet und das Nachladen eines
-fehlenden Objekts blockiert ist, sodass ein Projekt, das mit seinem
-`.git`-Ordner von jemand anderem kam, sie nicht über diese Einstellungen ein
-Programm starten lassen kann.
-[Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate) listet die
-Einstellungen und die zwei verbleibenden Grenzen auf: git kann weiterhin einen
-Pfad lesen, den das Repository in einer beliebigen Einstellung oder Datei nennt
-(`include.path`, `core.worktree`, die `gitdir:`-Zeile einer `.git`-Datei und
-andere), und ein späteres git-Release kann eine neue Einstellung hinzufügen.
+Das Projekt kann eine Datei enthalten, die wie eines der Module des Gates heißt, und
+Python darf sie nicht laden:
 
-```shell
-gate=~/.apothem/src/apothem/conformity/gate.py   # or src/apothem/conformity/gate.py
+- `-m` stellt den aktuellen Ordner an den Anfang von Pythons Modulsuchpfad. Ein Start als
+  Skript stellt stattdessen den eigenen Ordner des Skripts dorthin.
+- `-E` ignoriert `PYTHONPATH`, wo ein leerer oder relativer Eintrag ebenfalls den aktuellen
+  Ordner bezeichnet, sowie die übrigen `PYTHON*`-Variablen.
+- `-s` lässt Ihre benutzerbezogenen site-packages weg.
 
-# Every standalone validator across the repository:
-python3 -E -s "$gate" --all .
+Das Gate startet jeden eigenständigen Validator auf dieselbe Weise.
 
-# The same sweep, failing on a blocking finding (the CI form):
-python3 -E -s "$gate" --all --strict .
+Die Flags schützen nur Python. Einige Prüfungen, darunter `--all-perwrite`, führen auch
+`git` im Projekt aus; das Gate schaltet die Einstellungen in der `.git/config` des Projekts
+ab, von denen bekannt ist, dass sie ein Programm starten.
+[Ein Projekt von jemand anderem prüfen](/docs/usage/conformity-gate#check-a-project-that-came-from-someone-else)
+nennt die Einzelheiten und die verbleibenden Grenzen.
 
-# Every per-write validator against every tracked file:
-python3 -E -s "$gate" --all-perwrite .
+## Verwandte Themen
 
-# One validator by name (names come from --list):
-python3 -E -s "$gate" --check naming-grep .
-
-# List every registered validator as JSON:
-python3 -E -s "$gate" --list
-
-# Single-file dispatch (mimics the PreToolUse hook; add --json for the full report):
-echo '{"tool_input": {"file_path": "path/to/file", "content": "..."}}' \
-    | python3 -E -s "$gate" --hook
-```
-
-`python3 -E -s "$gate" --help` gibt die Nutzungsübersicht aus.
-Das vollständige Verfahren finden Sie unter [Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate).
-
-## Referenz
-
-- [Registry des Pre-Emission-Gates](/docs/governance/pre-emission-gate-registry) — kanonische Definitionen der Stufen
-- [Registry der externen Konformität](/docs/governance/outward-conformity-registry) — detaillierte Semantik von M1-M15
-- [Übergreifende Mandate](/docs/governance/cross-cutting-mandates) — maßgebliche Quelle der Mandate
-- [Performance-Disziplin](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md) — Laufzeitbudgets je Klasse
+- [Übergreifende Mandate](/docs/governance/cross-cutting-mandates): die Mandate hinter den Maßstäben
+- [Performance-Disziplin](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/performance-discipline.md): Laufzeitbudgets

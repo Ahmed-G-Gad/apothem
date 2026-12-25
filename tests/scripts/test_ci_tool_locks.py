@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The CI tool locks are wired into the workflows, and ruff and mypy have one version.
 
 Five CI tools install from their own hash-locked files in ``scripts/ci/``

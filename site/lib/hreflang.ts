@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * hreflang alternate-language link construction for the documentation site.
  *

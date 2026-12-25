@@ -1,39 +1,49 @@
 ---
-title: "Apothem 대 수동 Gemini CLI 구성"
-description: "Gemini CLI의 GEMINI.md 규칙 파일을 수작업으로 유지 관리하는 것과 Apothem의 공유 프로필에서 렌더링하는 것의 비교."
+title: "Apothem과 Gemini CLI 원본 구성 비교"
+description: "Gemini CLI의 GEMINI.md와 .gemini 폴더에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "a2487246549d660a"
+sourceHash: "b08351b3a7d0b737"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gemini CLI는 단일 `GEMINI.md` 규칙 파일을 읽습니다. Apothem의 gemini-cli 어댑터는
-그것을 공유 프로필에서 렌더링합니다. 이 페이지는 그 구성을 수작업으로 유지 관리하는
-것과 Apothem으로 관리하는 것을 대비합니다.
+Gemini CLI는 `GEMINI.md`에서 프로젝트 지침을 읽습니다
+([GEMINI.md](https://raw.githubusercontent.com/google-gemini/gemini-cli/fb972b2f87fe7d5b06d37eac711490162d98de2c/docs/cli/gemini-md.md)).
 
-> **레거시:** Gemini CLI는 Apothem에서 수정은 받지만 새 기능은 받지 않습니다. Google은 2026-06-18에 무료 계정과 Pro 및 Ultra 개인 구독을 Antigravity CLI로 옮겼고, Gemini Code Assist Standard 또는 Enterprise 계정과 유료 Gemini API 키는 Gemini CLI를 계속 씁니다. 새 사용자는 대신 [Antigravity 어댑터](/docs/harnesses/antigravity)를 고릅니다.
+> **레거시:** Apothem은 Gemini CLI 지원의 오류는 고치지만 새 기능은 추가하지
+> 않습니다. Google은 2026-06-18에 무료 계정과 개인 Pro 및 Ultra 구독을
+> Antigravity CLI로 옮겼습니다
+> ([발표](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+> Gemini Code Assist Standard 또는 Enterprise 계정과 유료 Gemini API 키는 계속
+> Gemini CLI를 사용합니다. 처음이라면
+> [Antigravity](/docs/harnesses/antigravity)를 사용하세요.
 
-## 노력 비교
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | 모든 프로젝트의 `GEMINI.md` | 그 파일에 마커로 표시한 블록 하나. 블록 밖의 텍스트는 그대로 남음 |
+| 규칙 | `GEMINI.md` 안의 텍스트 | `.gemini/.apothem/support/rules/`의 파일. 블록이 이 파일을 가리킴 |
+| 스킬과 명령 | `.gemini/skills/`와 `.gemini/commands/`의 파일 | 같은 폴더에 작성 |
+| 도우미 | `.gemini/agents/`의 파일 | 그 폴더에 변환한 파일 12개 |
+| 훅 | `settings.json`의 `hooks` 객체 | 등록하지 않음. 스크립트는 참고 파일로 보관 |
 
-| 작업 | 수동 구성 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 규칙 작성 | 하나의 `GEMINI.md`를 직접 편집 | 렌더링: 프로젝트 전반 지침은 `GEMINI.md`에, 규칙은 `.gemini/.apothem/support/`에 |
-| 다른 하니스와 규칙을 일치 상태로 유지 | 수동, 도구별 | `apothem update` 시 자동 |
-| 구성 설치 / 제거 | `GEMINI.md`를 직접 작성하고 삭제 | `apothem install` / `apothem uninstall` |
-| 구성이 올바른지 검증 | 수동 검사 | `apothem verify --harness gemini-cli --project <path>` |
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## Apothem이 관리하는 것
+## 그대로 유지되는 것
 
-gemini-cli 어댑터는 `<project>/GEMINI.md`에 센티넬 마커로 구분된 Apothem 블록을 씁니다. 이 블록은 프로젝트 전반 지침을 담고 Apothem의 자료를 가리킵니다. 규칙, 템플릿, 훅은 `<project>/.gemini/.apothem/support/` 아래에 지원 파일로 배치되며, 커맨드, 스킬, 에이전트는 `<project>/.gemini/` 아래에 배치됩니다. Gemini CLI는 `settings.json`의 `hooks` 객체를 문서화하며 이는 운영자 소유로 남으므로, 어댑터는 훅을 등록하지 않고 가드레일 의도는 도구 호출 가로채기 지점이 아니라 규칙 문장으로 표현됩니다. 공유 규칙을 바꿀 때마다 다음 `apothem update`에서 `GEMINI.md`가 다시 렌더링됩니다.
+- 여러분의 훅과 MCP 서버가 담긴 `settings.json`.
 
-## 마이그레이션 경로
+## 옮겨 오기
 
-1. 아직 공유 프로필을 만들지 않았다면 `apothem profile init`을 실행해 만듭니다.
-2. 기존 `GEMINI.md`의 규칙을 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness gemini-cli --project <path>`를 실행해 `GEMINI.md`를 렌더링하고 씁니다.
-4. `apothem verify --harness gemini-cli --project <path>`를 실행해 구성이 반영되었는지 확인합니다.
-5. 이후의 모든 변경에는 `apothem update --harness gemini-cli --project <path>`를 사용합니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 다음으로 읽기
+```bash
+apothem install --harness gemini-cli --project <path>
+apothem verify --harness gemini-cli --project <path>
+```
 
-- [Gemini CLI 어댑터 참조](/docs/harnesses/gemini-cli)
-- [비교 개요](/docs/comparison)
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness gemini-cli --project <path>`를 실행하세요.
+
+모든 파일, 제한, 알려진 문제는 [Gemini CLI 페이지](/docs/harnesses/gemini-cli)에
+있습니다.

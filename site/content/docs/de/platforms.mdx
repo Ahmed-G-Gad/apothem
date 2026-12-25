@@ -1,73 +1,36 @@
 ---
 title: "Plattformen"
-description: "Unterstützte Betriebssysteme, Shells und Installer-Skripte für Apothem sowie die System-Python-Voraussetzung für die eigenständige Laufzeit."
+description: "Unterstützte Betriebssysteme, Shells und Installationsskripte für Apothem sowie die Voraussetzung eines System-Python für die eigenständige Laufzeit."
 machineTranslated: true
-sourceHash: "1c6e2bce2e1da696"
+sourceHash: "77753f857007dfa0"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem liefert zwei Installer-Skripte, die zusammen die moderne
-Entwickler-Desktop- und Server-Matrix abdecken. Es gibt keinen
-plattformspezifischen Build: Die Engine ist eine
-[eigenständige Laufzeit](/docs/architecture/self-contained-runtime), die aus
-ihrem Quellbaum mit mitgelieferten Abhängigkeiten läuft, sodass die
-Plattformunterstützung genau die Menge der Hosts ist, auf denen einer der beiden
-Installer diesen Baum ablegen und ausführen kann. Die weiteren
-Installationspfade weiten die Matrix zusätzlich: Die werkzeugeigenen Plugins und
-Erweiterungen laufen überall dort, wo ihr Host-Werkzeug läuft, und die npx-Form
-(`npx @ahmed-g-gad/apothem`) läuft auf jedem Betriebssystem mit Node.js 18+.
+Apothem läuft überall, wo Sie Python 3.10 oder neuer mit `click` und `rich` haben, dazu
+eine Shell, die eines seiner zwei Installationsskripte unterstützt. Jede Plattform
+bekommt dieselben Dateien: Nichts wird kompiliert.
 
-## Betriebssystem- und Shell-Matrix
+## Ihr Installationsskript finden
 
-| Betriebssystem-Familie | Unterstützte Shells | Installer-Skript |
-| --------- | ---------------- | ---------------- |
-| macOS | POSIX `sh`, wobei auch `bash` akzeptiert wird (das System-Bash oder ein neueres benutzerinstalliertes Bash) | `install.sh` |
-| Linux | POSIX `sh` (`bash` wird ebenfalls akzeptiert) | `install.sh` |
-| Windows-Subsystem für Linux (WSL2) | POSIX `sh` (`bash` wird ebenfalls akzeptiert) | `install.sh` |
-| BSD (FreeBSD, OpenBSD, NetBSD) | POSIX `sh` (`bash` wird ebenfalls akzeptiert) | `install.sh` |
-| Termux (Android) | POSIX `sh` (`bash` wird ebenfalls akzeptiert) | `install.sh` |
-| ChromeOS-Linux-Container (Crostini) | POSIX `sh` (`bash` wird ebenfalls akzeptiert) | `install.sh` |
-| Windows | Windows PowerShell 5.1+ | `install.ps1` |
-| Jede Plattform mit PowerShell 7+ | PowerShell 7+ (plattformübergreifend) | `install.ps1` |
+| System | Shell | Installationsskript |
+| --- | --- | --- |
+| macOS, Linux, WSL2, BSD (FreeBSD, OpenBSD, NetBSD), Termux unter Android, der Linux-Container von ChromeOS | Jede POSIX-Shell: `sh`, `dash`, `ash` oder `bash` | `install.sh` |
+| Windows | Windows PowerShell 5.1 oder neuer | `install.ps1` |
+| Jedes System mit PowerShell 7 oder neuer, einschließlich macOS und Linux | PowerShell 7 | `install.ps1` |
 
-Die beiden Skripte sind funktional gleichwertig. `install.sh` setzt eine POSIX-Shell voraus (`sh`, `dash`, `ash` oder `bash`). `install.ps1` setzt Windows PowerShell 5.1 oder neuer voraus oder PowerShell 7+ auf jeder Plattform, die PowerShell 7 selbst unterstützt — einschließlich macOS und Linux, wo es eine Alternative zu `install.sh` ist.
+Beide Skripte tun dasselbe. Die Befehle stehen unter
+[Ein-Schritt-Installationsskripte](/docs/install#3-one-shot-installers). Sie können sie
+auch überspringen: `npx @ahmed-g-gad/apothem` läuft auf jedem System mit Node.js 18 oder
+neuer und dem oben genannten Python, und ein Plugin oder eine Erweiterung läuft überall,
+wo ihr Host-Werkzeug läuft.
 
-## Die eine Voraussetzung: ein System-Python
+## Wonach das Installationsskript sucht
 
-Apothem installiert keine Python-Pakete. Die Engine-Importe laufen gegen einen
-Interpreter, den du bereits hast, wobei der mitgelieferte Quellcode dem
-`PYTHONPATH` vorangestellt wird. Jeder Installer prüft die Voraussetzung, bevor
-er irgendetwas anderes tut:
+| Es braucht | Wie es prüft |
+| --- | --- |
+| Python 3.10 oder neuer | Versucht `python3`, `python`, dann `python3.15` abwärts bis `python3.10` und nimmt das erste, das passt. Unter Windows überspringt es die Platzhalter des Microsoft Store. |
+| `click` und `rich` | Müssen sich in diesem Python importieren lassen. An einem Terminal bietet es an, ein fehlendes zu installieren. `curl ... \| sh` kann nicht fragen und installiert deshalb nur mit `--yes` oder `APOTHEM_AUTO_INSTALL_DEPS=1`. |
+| `git` und `gpg` | Nur nötig, um ein Release herunterzuladen und seinen signierten Tag zu prüfen, nicht für die Installation aus einem lokalen Checkout. |
 
-- **CPython 3.10 oder neuer.** Der Installer prüft `python3`, `python` und die
-  versionierten Namen (`python3.14` hinunter bis `python3.10`) und akzeptiert
-  den ersten, der Version ≥ 3.10 meldet. Unter Windows lehnt er die
-  Microsoft-Store-Launcher-Shims ab, und der mitgelieferte `find-python`-Locator
-  wendet dieselbe Untergrenze an.
-- **Laufzeitbibliotheken importierbar.** Die Engine importiert `click` und `rich` aus dem System-Interpreter; ihre übrigen Drittanbieter-Abhängigkeiten sind im Quellbaum eingebettet (vendored). Der Installer prüft, ob beide importierbar sind, benennt jede fehlende und bietet an, die fehlenden Voraussetzungen für dich zu installieren — mit deiner Bestätigung oder automatisch mit `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`.
-- **`git`** und **`gpg`** werden nur für die Netzwerkinstallation benötigt: Das
-  Skript ermittelt damit das neueste Release und prüft dessen signierten Tag,
-  und ohne cosign klont es den Quellbaum. Eine lokale Installation aus einem
-  Checkout benötigt keines von beiden.
-
-Wenn der Interpreter, die Bibliotheken oder `git` fehlen, beendet sich der
-Installer mit einer Diagnose, die genau benennt, was bereitzustellen ist, statt
-zu raten oder deine Umgebung zu verändern.
-
-## Wie eine Plattform unterstützt wird
-
-Eine Plattform wird unterstützt, wenn beides gilt:
-
-1. Einer der beiden Installer läuft auf ihr — das heißt, der Host hat ein
-   POSIX-`bash` (`install.sh`) oder ein unterstütztes PowerShell (`install.ps1`).
-2. Ein CPython-3.10+-Interpreter mit importierbarem `click` und `rich` läuft auf
-   ihr.
-
-Es gibt keine kompilierte Komponente, keine native Erweiterung und keine
-plattformspezifische Binärdatei. Derselbe Quellbaum läuft überall dort, wo der
-Interpreter läuft, sodass die obige Matrix die vollständige, präzise
-Unterstützungsaussage ist — mehr wird nicht behauptet.
-
-## Empfohlener nächster Schritt
-
-**Führe den Installer für deine Plattform aus** — `curl -fsSL https://apothem.ahmedgad.com/install.sh | bash` in einer POSIX-Shell oder `irm https://apothem.ahmedgad.com/install.ps1 | iex` in PowerShell — nachdem du bestätigt hast, dass ein CPython-3.10+-Interpreter in deinem PATH liegt, und den Maintainer-Signaturschlüssel einmal importiert hast, wie in der [Installationsanleitung](/docs/install) beschrieben.
+Fehlt dann noch etwas, nennt das Installationsskript es und bricht ab, bevor es etwas
+installiert.
+[Fehlerbehebung](/docs/install/troubleshooting) behandelt jede Meldung.

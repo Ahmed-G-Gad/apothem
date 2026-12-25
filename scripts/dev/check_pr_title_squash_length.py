@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Reject a PR title that the squash-merge suffix would push over the limit.
 
 GitHub's squash merge composes the merge-commit subject as
@@ -82,7 +80,14 @@ def check(title: str, number: int) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point."""
+    """Entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The exit code :func:`check` gives.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--title", required=True, help="Pull-request title")
     parser.add_argument("--number", required=True, type=int, help="PR number")

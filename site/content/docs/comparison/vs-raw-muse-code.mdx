@@ -1,0 +1,42 @@
+---
+title: "Apothem vs raw Muse Code config"
+description: "What you write by hand for Muse Code's project instructions and skills, what Apothem writes for you, and how to move over."
+---
+
+Muse Code reads one instruction file in each folder, the first that exists of
+`AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md` and `.claude/CLAUDE.md`
+([configuration](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | One of those files | One marked block in `.agents/AGENTS.md`. Your text outside the block stays |
+| Skills and commands | A folder each in `~/.agents/skills/` | Written to `~/.agents/skills/`, one copy for every project and every tool that reads it |
+| Helpers and hooks | Set up in Muse Code | Not installed |
+
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
+
+## What stays yours
+
+- `settings.json`, with your MCP servers and hooks.
+- Your own helpers, and the project's `AGENTS.md`.
+
+## Move over
+
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+Run `apothem update --harness muse-code --project <path>` after you change the
+profile or update Apothem.
+
+If the install warns that an `AGENTS.md` or `CLAUDE.md` hides the Apothem block,
+move that file's text into `.agents/AGENTS.md`, outside the block, and delete the
+file. Other tools that read the file then miss that text.
+
+The [Muse Code page](/docs/harnesses/muse-code) has every file, limit and known problem.

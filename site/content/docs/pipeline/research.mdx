@@ -1,48 +1,44 @@
 ---
 title: "/research"
-description: "Reference for the /research command: invocation, arguments, inputs and outputs."
+description: "Runs the research pipeline from a question to a reviewed paper, or to a one-shot cited report."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-{/* apothem:generated-page — generated from src/apothem/commands; edit the command definition and rerun site/scripts/update-reference-inventory.mjs */}
+Takes a question through the [thirteen research stages](/docs/pipeline#the-research-pipeline).
+Independent critics check each stage's result before the next stage uses it. To check
+one claim, ask for `fact-checker`; to combine documents you already have, use
+the `knowledge-wiki` skill.
 
-{/* apothem:generated-reference:start */}
-
-Runs the research pipeline from question to peer-reviewed paper. Use for 'take this question all the way to a paper'. Reports: multi-source-research.
-
-## Invocation
+## Usage
 
 ```text
-/research [<<question>> | suite path] [--autonomous] [--max-rounds N] [--quick] [--verify-panel N] [--from ideate|spec|theory|sources|synthesis|proposal|design|experiment|analysis|paper|review|publish|disseminate]
+/research [<<question>> | suite path] [--depth light|full|extended] [--autonomous]
+          [--max-rounds N] [--verify-panel N] [--from STAGE]
 ```
 
-## Pipeline position
+Some tools keep the name `/research` for themselves; see
+[Start a command](/docs/pipeline#start-a-command).
 
-Wrapped-workflow meta-orchestrator over the whole `/research` pipeline; the canonical single-call entry for the pipeline. It consumes a research mission (raw question or an existing suite path) and drives the stage chain to completion through the workflow harness; it emits no artifact of its own beyond the chain's outputs (the suite, its per-stage artifacts, the paper deliverable, the publication record) plus the workflow's deterministic result surface and run trace.
+| Argument | What it does |
+| --- | --- |
+| `<<question>>` or suite path | Required. A question starts a new suite. A suite path goes on from its first unfinished stage. |
+| `--depth` | `light` gives a cited report with a confidence for each claim, and runs no stages. `full` (default) runs the stages. `extended` adds a second independent pass over high-confidence claims. |
+| `--autonomous` | Goes from stage to stage without stopping. Data collection, submission and sharing still ask. |
+| `--max-rounds N` | Fix rounds per stage, and improvement rounds after the review. Default: `research.max_rounds` (3). |
+| `--verify-panel N` | Critics per stage result. Default: `research.verify_panel` (3). |
+| `--from STAGE` | Starts at this stage, named without `research-`: `ideate` to `disseminate`. |
 
-## Inputs
+## What to expect
 
-The operator's question or suite path; the `--autonomous` opt-in; the `--quick` mode; the `--verify-panel N` budget; the optional `--from <stage>` resume point. At each stage transition, the upstream stage's **Handoff Manifest** at `{suite}/_inputs/handoff-manifest.yml` (per `src/apothem/schemas/handoff-manifest.yaml`) is the named return contract the next phase consumes.
+- It stops after each stage for you to confirm.
+- Stages the work does not need are skipped, each with a reason you confirm. A proof
+  skips the experiment, for example. The review always runs.
+- When the review asks for new evidence, the run goes back to the design or the
+  experiment until the acceptance criteria hold. At the limit it stops as BLOCKED and
+  lists what is open.
+- When no separate reviewer can run, the result is labelled unreviewed.
 
-| Argument | Type | Required | Description |
-| -------- | ---- | -------- | ----------- |
-| `<<question>> \| suite path` | String | Yes | A raw research question or domain (→ chain starts at `research-ideate`) OR an existing `<project-root>/.apothem/plans/{suite}/` path (→ resume from the first incomplete stage). |
-| `--autonomous` | Flag | No | Opt into continuous chaining (no per-stage-boundary halt). Default: halt at each boundary for confirmation, per `rules/agnostic-posture.md` + `rules/context-management.md` §4A. Irreversible / outward-facing steps (data collection, publication submission, dissemination) stay per-action gated even under this flag. |
-| `--max-rounds N` | Integer | No | The per-stage remediation cap (default: 3). A hand-off still refuted after N remediation rounds halts the run as BLOCKED with the residual findings and their owning stages, per `rules/planning-techniques.md` §1. |
-| `--quick` | Flag | No | Run `research-sources` + `research-synthesis` only → a cited report with per-claim confidence bands. The single-shot research-engagement slice; bypasses the ideate → spec → theory upstream and the proposal → design → experiment → analysis → paper → review → publish → disseminate downstream stages. |
-| `--verify-panel N` | Integer | No | Refute-by-default critics per stage hand-off (default: 3). |
-| `--from ideate\|spec\|theory\|sources\|synthesis\|proposal\|design\|experiment\|analysis\|paper\|review\|publish\|disseminate` | Enum | No | Explicit resume stage (overrides the manifest-derived resume point). |
+## What it writes
 
-## Outputs
-
-The chain's own artifacts (owned by each stage command — the research spec, source ledger, synthesis, study design, experiment log, analysis, paper, review report, publication record), plus the workflow's deterministic result surface: the research outcome, the per-stage verified hand-offs with evidence, the per-deliverable advance-gate decisions with the thresholds each cleared (verified from the stage's own advancement-gate attestation, never recomputed), the disclosure ledger of any beyond-mission remediation, the fifteen-bar gate attestation, the per-run workflow trace (stages run, manifest hand-offs, verification verdicts, halt/continue decisions), and the single recommended next move.
-
-## Next step
-
-Invoke `/research <question>` for a fresh research mission (the wrapped workflow starts at `/research-ideate` and drives to a disseminated, peer-reviewed paper), `/research <question> --quick` for a one-shot cited report (runs `/research-sources` + `/research-synthesis` only), or `/research <project-root>/.apothem/plans/{suite}/` to resume an existing suite from its first incomplete stage; review each stage hand-off's refute-by-default verification, then pass `--autonomous` to chain continuously once the decomposition and return contracts read correctly. The planned (halt-at-boundary) mode is the safe default — autonomy is the explicit opt-in.
-
-## Source
-
-Generated from [`src/apothem/commands/research.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/research.md), the command definition every harness installs.
-
-{/* apothem:generated-reference:end */}
+Each stage's own files, `_outputs/loop-record.md` with one row per improvement round, a
+[trace](/docs/reference/tracing) in `.apothem/traces/`, and `.apothem/open-items.md`. The
+paper, data and figures go in your project's own folders, such as `paper/` and `data/`.

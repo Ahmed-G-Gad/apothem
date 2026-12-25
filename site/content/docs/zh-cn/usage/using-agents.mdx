@@ -1,21 +1,17 @@
 ---
-title: "使用委派工作者"
-description: "为专门化任务定义并调用持久化的委派工作者。"
+title: "使用子代理"
+description: "定义并调用持久保存的子代理来处理专门任务。"
 machineTranslated: true
-sourceHash: "37cb8e7a6535e923"
+sourceHash: "f22ed58cabe63884"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem 委派工作者是持久化、可复用的工作者定义，存放于 `src/apothem/`
-目录树下（规范目录见下方——名称为与运行时加载器兼容而保留）：
+子代理在自己独立的上下文中完成一类任务，并返回摘要。每个子代理是下面位置中的一个文件：
 
 ```text
 src/apothem/agents/
 ```
 
-每个委派工作者都编码了一个专门化角色、检测信号和一组允许使用的工具。
-
-## 委派工作者文件结构
+## 编写子代理
 
 ```markdown
 ---
@@ -36,18 +32,42 @@ Matched when: ...
 ...
 ```
 
-## 内置委派工作者示例
+`tools` 列出它可以使用的全部工具。其他字段和步骤见[开发者指南](/docs/developer-guide#add-a-helper)。
 
-下表展示了四个随附的工作者。[辅助器参考](/docs/reference/agents)列出了每一个工作者，以及其描述和源文件。
+## 派给它任务
 
-| 委派工作者 | 用途 |
-|-------|---------|
-| `codebase-explorer` | 深度代码库探索 |
-| `convention-auditor` | 命名与格式校验 |
-| `memory-auditor` | 记忆准确性校验 |
-| `quality-gate` | lint、测试、类型检查、安全扫描 |
+当你的请求与某个子代理的描述匹配时，大多数工具会自动选它。你也可以在请求中点名。Claude Code 安装把子代理命名为 `apothem:<name>`。
 
-## 调用委派工作者
+Apothem 随附一些子代理，例如 `convention-auditor`（命名与格式）、`memory-auditor`（保存的笔记是否仍然属实）和 `quality-gate`（lint、测试、类型和安全）。全部子代理见[子代理参考](/docs/reference/agents)。
 
-委派工作者由编排器通过宿主运行时所暴露的委托工具进行调度。编排器
-根据任务描述和检测信号选择匹配的工作者。
+## 给它更多轮次
+
+子代理在达到自身文件中的轮次数（15 或 20）后停止。如果某个子代理没做完就用尽了轮次，提高它的上限，然后更新你的工具：
+
+```bash
+apothem profile set agents.max_turns.quality-gate 30
+apothem update --harness claude-code
+```
+
+这适用于子代理有轮次限制的工具：[子代理](/docs/reference/agents#what-each-harness-enforces)列出了它们。
+
+## 用你的纠正来教它
+
+启用 `enforcement.learning_loop`（默认关闭）后，你做出的纠正、你确认的做法和反复出现的失败，会以简短信号的形式保存在项目的 `.apothem/learning/` 文件夹中：
+
+```bash
+apothem profile set enforcement.learning_loop true
+apothem learning review
+```
+
+复查会把这些信号整理成 `.apothem/learning/lessons/` 中的经验记录文件：`main.md` 供主对话使用，另外每个子代理一个，以该子代理命名。开启该设置项后，每个会话开始时都有一行 `Lessons`，写明已有哪些文件。主对话先读自己的文件，子代理读以自己命名的文件。支撑足够充分的经验记录会变成 `.apothem/learning/skills/` 下的技能草稿。使用草稿之前先读一遍：要保留就把它移到工具的技能文件夹，否则删除。没有任何东西会替你安装它。
+
+助手用其会话启动时 `Learning capture` 行中给出的命令保存信号，该命令与你的安装方式匹配。如果安装了 `apothem` 软件包，你也可以自己运行：
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>" --agent <helper-name>
+```
+
+如果只安装了插件，让助手替你记录。
+
+见 [`apothem learning`](/docs/cli-reference/learning)。

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared scaffolding for path-based conformity matchers.
 
 Why this module exists. The path-based conformity matchers
@@ -345,7 +343,7 @@ def finish_root_report(
     Pre-conditions: ``report_json`` is the validator's JSON object report;
     ``passed`` is its verdict; ``inspected`` is how many targets it examined;
     ``empty_scope_expected`` is True only when the validator documents that
-    an empty scope is legitimate (for example a gitignored plans tree that a
+    an empty scope is legitimate (for example a plans tree that a
     clean checkout does not carry). ``advisory`` validators report findings
     without failing. ``check_error`` is why the check could not finish (a
     git command that ran past its time limit, say), or None when it finished.
@@ -431,6 +429,24 @@ PRUNED_SEGMENTS: Final[frozenset[str]] = frozenset(
         "dist",
     }
 )
+
+
+# The entries of the vendored folder that Apothem writes itself.
+_OWN_VENDOR_ENTRIES: Final[frozenset[str]] = frozenset(
+    {"__init__.py", "rpds", "vendor.txt"}
+)
+
+
+def is_third_party_vendored(path: Path) -> bool:
+    """Return True for a path in a ``_vendor`` folder that Apothem did not write.
+
+    Args:
+        path: A path below the project root.
+    """
+    if "_vendor" not in path.parts:
+        return False
+    below = path.parts[path.parts.index("_vendor") + 1 :]
+    return not below or below[0] not in _OWN_VENDOR_ENTRIES
 
 
 def has_git_entry(directory: Path) -> bool:
@@ -1229,11 +1245,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, path, passed,
-        findings}``; each finding is flattened through ``dataclasses.asdict``.
-
-        ``note`` and ``check_error`` are emitted only when they are not
-        ``None``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, path, passed, findings}``; each
+            finding is flattened through ``dataclasses.asdict``. ``note`` and
+            ``check_error`` are emitted only when they are not ``None``.
         """
         payload: dict[str, object] = {
             "grep": self.grep,
@@ -1326,8 +1341,9 @@ class RootGrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, passed, advisory,
-        findings}``; each finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, passed, advisory,
+            findings}``; each finding is flattened through ``dataclasses.asdict``.
         """
         payload: dict[str, object] = {
             "grep": self.grep,

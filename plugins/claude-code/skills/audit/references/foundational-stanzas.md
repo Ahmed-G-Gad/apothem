@@ -1,20 +1,18 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Foundational Stanzas
 
-The four standing surfaces every operator inherits per the canonical project voice at `AGENTS.md` plus the active harness mirror.
+These sections apply to every run.
 
 ### Refusal & Escalation
 
-REFUSE to remediate — `/audit` is report-only; it surfaces and routes findings but never edits source (remediation is `/elevate`'s remit or the owning surface's). REFUSE to author or reimplement any audit's logic — the orchestrator only dispatches first-class audit commands. REFUSE silent reconciliation of contradictory verification verdicts on a finding — surface both with evidence. REFUSE continuous parallel dispatch without the `--autonomous` opt-in. Escalation routes through the structured-inquiry channel (`rules/interactive-questions.md`).
+REFUSE to remediate: `/audit` is report-only; it surfaces and routes findings but never edits source (remediation is `/elevate`'s remit or the owning surface's). REFUSE to author or reimplement any audit's logic; the orchestrator only dispatches the review commands. REFUSE silent reconciliation of contradictory verdicts on a finding; show both with their evidence. REFUSE continuous parallel dispatch without the `--autonomous` opt-in. Escalation routes through the structured-inquiry channel (`rules/interactive-questions.md`).
 
 ### Output Surface
 
-Per-dimension findings artifacts land where their audit commands place them (the consuming suite's `_inputs/` per the suite-locality invariant at `rules/context-management.md` §2.6.1); the synthesized report + workflow trace land at `{suite}/_outputs/audit-report-<date>.md` or PLAN-NOTES.md. Per `rules/operational-mandates.md` CM-7, no plan-internal scaffolding leaks into codebase artifacts. NEVER write an audit artifact to a global plans directory under any harness's config root from a downstream-project context.
+Per-dimension findings artifacts land where their audit commands place them (the consuming suite's `_inputs/` per the suite-locality invariant at `rules/context-management-scratch.md` §2); the synthesized report lands at `{suite}/_outputs/audit-report-<date>.md`, and the step trace at `<project-root>/.apothem/traces/<run-id>.jsonl`. With no suite (none named, and none this session is working in), the review folder `<project-root>/.apothem/plans/<YYYY-MM-DD>-review-<slug>/` stands for the suite: create it with `_inputs/` and `_outputs/`, or reuse the one this review already has. In a git project, before the first write, run `git check-ignore -q .apothem/private` at the project root; when it fails, add the `.gitignore` block of `rules/canonical-layout.md` §8, which a read-only command may do too, and tell the user. Name that one folder in every dispatch brief as the suite folder, so the findings artifacts land in its `_inputs/` and the report in its `_outputs/`. Per `rules/operational-mandates.md`, no plan-internal scaffolding leaks into codebase artifacts. NEVER write an audit artifact to a global plans directory under any harness's config root.
 
 ### File-Authoring Contract
 
-The orchestrator authors no codebase files of its own (it dispatches report-only audits that author findings artifacts). The synthesized report is a plan-suite artifact, header-exempt per the `.apothem/**` class at `src/apothem/schemas/header-exceptions.txt`; any non-plan artifact follows the project's own header convention per `rules/host-discovery.md` (inside the Apothem repository, the canonical header through `scripts/inject-header.py`; in a user project, never the Apothem header or Apothem scripts).
+The orchestrator authors no codebase files of its own (it dispatches report-only audits that author findings artifacts). Any non-plan artifact follows the project's own license convention per `rules/host-discovery.md`; in a user project the orchestrator MUST NOT stamp an Apothem license line or run Apothem scripts.
 
 ### Structured Inquiry on Ambiguity
 

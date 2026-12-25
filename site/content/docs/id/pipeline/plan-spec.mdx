@@ -1,70 +1,68 @@
 ---
 title: "/plan-spec"
-description: "/plan-spec — Memoles prosa bebas atau catatan mentah menjadi spesifikasi tingkat spec, disimpan sebagai _spec/spec.md dan siap untuk perintah /plan-generate."
+description: "Mengubah catatan atau kebutuhan kasar menjadi spesifikasi yang mempertahankan kata-kata Anda."
 machineTranslated: true
-sourceHash: "c6bb0de7af947e80"
+sourceHash: "690fd823708ed239"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Forge
-- **Posisi pipeline:** kepala
+Mewawancarai Anda, membandingkan dua atau tiga pendekatan, menguji yang Anda pilih, dan menulis
+spesifikasi dengan kata-kata Anda sendiri. Untuk merumuskan pertanyaan riset, pakai
+[`/research-spec`](/docs/pipeline/research-spec).
 
-Memoles prosa bebas atau catatan mentah menjadi spesifikasi `_spec/spec.md` tingkat spec yang siap untuk `/plan-generate`.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/plan-spec
+```text
+/plan-spec path/to/notes [--suite-name NAME] [--refine-existing] [--standalone]
+           [--no-brief] [--no-draft-review] [--quick SLUG [--tag TAG]]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/notes` | Wajib, kecuali dengan `--quick`. Berkas, folder, atau teks yang ditempel. Anda juga bisa menaruh berkas jenis apa pun di `_inputs/` milik suite. |
+| `--suite-name NAME` | Nama suite, dalam kata berhuruf kecil yang disambung tanda hubung. Ditanyakan bila tidak ada. |
+| `--refine-existing` | Menyempurnakan spesifikasi suite yang sudah ada. Juga melewati brief. |
+| `--no-brief` | Melewati wawancara dan perbandingan pendekatan, bila pendekatan sudah diputuskan. |
+| `--no-draft-review` | Menerima draf tanpa menunggu persetujuan Anda. |
+| `--standalone` | Mencatat bahwa tidak akan ada rencana setelahnya. |
+| `--quick SLUG` | Sebagai gantinya, menulis [rencana cepat](#rencana-cepat). Tidak bersama `--refine-existing`. |
+| `--tag TAG` | Memberi tag pada rencana cepat. Ulangi untuk tag tambahan. |
 
-```bash
-/plan-spec [path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]
-```
+## Yang perlu Anda ketahui
 
-## Masukan
+1. **Brief.** Anda menjawab beberapa pertanyaan dan memilih pendekatan; pengujian termurah yang
+   bisa membuktikannya salah dijalankan lebih dulu. Untuk pekerjaan yang punya antarmuka, Anda memilih di antara
+   beberapa mockup (`ui.mockup_variants` menentukan jumlahnya). Bila
+   `orchestration.interactive_planning` dimatikan, tidak ada pertanyaan: brief disusun dari
+   catatan Anda, dengan setiap asumsi ditandai. `concept-brief.md` yang sudah Anda taruh di
+   `_inputs/` dipakai apa adanya.
+2. **Spesifikasi.** Perintah mempertahankan frasa Anda dan mengubah setiap kebutuhan menjadi sesuatu yang bisa
+   diperiksa. Tentang kontradiksi, perintah bertanya alih-alih memilih, begitu juga tentang kebutuhan
+   yang tidak jelas, mustahil dalam batasan Anda, atau tidak diperlukan. Hal yang sudah
+   dijawab oleh catatan atau proyek Anda diputuskannya sendiri, dan setiap pilihan dicantumkan beserta
+   alasannya. Pertanyaan penutup hanya muncul bila masih ada yang terbuka.
+3. **Tinjauan draf.** Anda membaca draf lalu menyetujuinya atau mencantumkan perubahan. Tidak ada yang menjadi
+   spesifikasi sebelum Anda menyetujuinya.
 
-Prosa bentuk-bebas, catatan mentah, atau persyaratan ad-hoc (disediakan operator secara inline atau sebagai path).
+## Rencana cepat
 
-## Keluaran
+`/plan-spec --quick my-feature` melewati semua itu dan menulis satu berkas pendek,
+`.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. Perintah menambahkan
+[baris `.gitignore`](/docs/reference/plans-discipline) bila belum ada.
 
-`_spec/spec.md` (spec yang dipromosikan) + `_inputs/handoff-manifest.yml`. `--quick` justru menulis satu berkas plan ringan yang lokal-proyek di `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`.
+- Di luar repositori git, perintah menanyakan folder mana yang dipakai.
+- Perintah menolak folder konfigurasi alat atau lokasi global lainnya.
+- Perintah tidak pernah menimpa: bila folder sudah ada, perintah meminta nama lain.
+- Untuk mengembangkan rencana cepat menjadi suite penuh, jalankan `/plan-spec` pada foldernya.
 
-## Hilir
+## Yang ditulis
 
-/plan-generate (konsumen hilir)
+| Berkas | Isi |
+| --- | --- |
+| `_spec/spec.md` | Spesifikasi, dan daftar berkas lainnya |
+| `_spec/mission.md` | Permintaan Anda, kata demi kata |
+| Lima log di `_spec/` | Bagaimana kata-kata Anda dipertahankan, dan setiap pertanyaan yang diajukan atau diputuskan untuk Anda |
+| `_spec/mockups/` | Mockup yang Anda pilih, jika ada |
+| `_inputs/concept-brief.md` | Pendekatan-pendekatan dan pilihan Anda |
+| `_inputs/discipline-profile.md` | Bidang, alat, pemeriksaan, dan peninjau yang dipakai tahap berikutnya |
 
-## Fase alur kerja
-
-Forge menjalankan enam fase transformasi (spec dipromosikan dari `_inputs/forge.md` ke `_spec/spec.md` pada G4):
-
-1. **Penemuan & Ekstraksi** — Membaca prosa / catatan dan mengekstrak setiap persyaratan, keputusan, dan kendala.
-2. **Pertimbangan Cermat** — Menalar setiap permukaan; memunculkan setiap kontradiksi melalui kanal kueri terstruktur.
-3. **Pemetaan Potensi** — Memetakan setiap persyaratan ke daya ungkitnya di hilir.
-4. **Verifikasi Pelestarian** — Menjalankan gerbang pra-emisi lima belas batang (G4) terhadap spec kandidat sebelum promosi.
-5. **Penerapan Keahlian** — Menerapkan keahlian domain; mencatat temuan kesenjangan-keahlian.
-6. **Sapuan Penyelesaian-Pertanyaan** — Menyelesaikan setiap kueri terbuka di seluruh gerbang G0–G5, lalu memancarkan `_spec/spec.md` plus Manifes Serah-Terima.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Masukan prosa hilang | Tidak ada prosa / catatan yang disediakan | Sediakan prosa bentuk-bebas secara inline atau sebagai path |
-| Kontradiksi tak terselesaikan | Prosa membawa persyaratan yang berbenturan | Berhenti di G3 (Pra-amendemen); selesaikan melalui kueri terstruktur, jangan pernah diam-diam |
-| Spec gagal gerbang | Sebuah batang pra-emisi gagal di G4 | Perbaiki batang yang gagal sebelum promosi dari `_inputs/forge.md` |
-
-## Contoh
-
-```bash
-# Tempa catatan mentah menjadi spesifikasi setara-spec
-/plan-spec ~/notes/feature.md --suite-name my-feature
-
-# Berkas plan ringan yang lokal-proyek (melewati elisitasi Forge)
-/plan-spec --quick my-feature
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/plan-generate`](/docs/pipeline/plan-generate).

@@ -1,75 +1,41 @@
 ---
 title: "Dokumentasi Apothem"
-description: "Satu profil bersama, dimaterialisasikan ke dalam tujuh belas harness. Mulai di sini: instalasi, penggunaan, cakupan harness, alur perintah, dan referensi lengkap."
+description: "Satu profil bersama, dimaterialisasikan ke dua puluh harness. Mulai di sini untuk instalasi, penggunaan, cakupan harness, pipeline perintah, dan referensi lengkap."
 machineTranslated: true
-sourceHash: "0441a6b1ecc8cd6c"
+sourceHash: "364862299876560b"
 ---
 
-{/* SPDX-License-Identifier: MIT */}
+Tulis satu profil, `~/.config/apothem/profile.yaml`, dan Apothem menyiapkan
+asisten pengodean Anda darinya: Claude Code, Grok Build, Gemini CLI, GitHub Copilot,
+Codex, Windsurf, Zed, dan tiga belas [lainnya](/docs/harnesses).
 
-Apothem adalah pengelola konfigurasi harness yang tidak bergantung pada host.
-Anda menulis satu profil bersama di `~/.config/apothem/profile.yaml`, dan Apothem
-mematerialisasikannya ke permukaan konfigurasi native dari tujuh belas harness:
-Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex, Windsurf,
-Zed, dan sisa katalog yang terdaftar.
+Tiap alat mendapat identitas, preferensi, dan aturan Anda, ditambah yang disertakan Apothem:
+aturan, skill, subagen, perintah slash, hook, dan gaya keluaran. Semuanya
+ditulis dalam format milik alat itu sendiri. Yang tidak punya format di sebuah alat masuk ke folder milik
+Apothem yang ditunjuk oleh berkas instruksi alat itu. Profil juga bisa memuat
+server MCP Anda.
 
-Unit yang disinkronkan Apothem lebih luas daripada aturan saja: aturan, skill, subagen, perintah slash, hook, output-style, statusline, templat, validator konformitas, skema, templat instruksi per-harness, dan templat pengaturan Claude Code mengalir bersama sebagai satu korpus yang diatur, dimaterialisasikan ke format native setiap harness atau ke pohon pendukung milik Apothem ketika alat tidak memiliki primitif yang setara. Profil bersama juga memuat definisi server MCP.
+## Baru di sini
 
-## Baru di sini? Mulai dalam dua langkah
+1. [Pilih cara memasang](/docs/install#choose-a-channel). Setiap cara memerlukan Python
+   3.10 atau yang lebih baru; halaman itu mencantumkan kebutuhan lain tiap cara.
+2. Ikuti [mulai cepat](/docs/install/quickstart), atau
+   [tutorial](/docs/tutorials/getting-started) untuk langkah yang sama dengan
+   penjelasan lebih banyak.
 
-1. **[Instalasi](/docs/install/quickstart)** — pilih satu jalur instalasi (plugin
-   dan ekstensi native-alat, `npx`, atau skrip satu langkah) dan jalankan langkah
-   pertama yang terpandu. Setiap jalur membutuhkan Python 3.10 atau yang lebih
-   baru di sistem (dengan `click` dan `rich`); kanal `npx` dan ekstensi juga
-   membutuhkan [Node.js](https://nodejs.org/) 18 atau yang lebih baru.
-2. **[Capai eksekusi pertama yang berhasil](/docs/tutorials/getting-started)** —
-   tulis sebuah profil bersama, materialisasikan konfigurasi native sebuah
-   harness darinya, lalu verifikasi hasilnya. Sekitar lima belas menit, dari
-   awal sampai akhir.
+## Temukan yang Anda perlukan
 
-## Cara kerja Apothem
-
-- **Satu profil, banyak konfigurasi native.** Anda menulis maksud sekali; Apothem
-  menerjemahkannya ke permukaan konfigurasi native setiap alat — tanpa perataan ke
-  penyebut persekutuan terkecil. Lihat
-  [postur tidak bergantung pada host](/docs/concepts/ai-platform-agnosticism).
-- **Lingkar operasi: rencanakan → perkuat → kirim.** Alur perencanaan (`/plan`)
-  membawa sebuah perubahan melalui spesifikasi, generasi, tinjauan, dan eksekusi;
-  alur penguatan (`/fortress`) mendorong pekerjaan itu ke keadaan tergerbang-rilis;
-  gerbang rilis menutup lingkar. Lihat [alur perintah](/docs/pipeline).
-- **Pekerjaan yang bertahan melintasi batas.** Pekerjaan jangka panjang
-  mengeksternalkan seluruh keadaannya ke suite `.apothem/plans/` lokal-proyek, sehingga
-  sesi baru di akun atau mesin mana pun melanjutkannya di tempat. Lihat
-  [perencanaan yang dapat dilanjutkan](/docs/concepts/resumable-planning).
-
-## Mulai di sini
-
-- **[Instalasi](/docs/install/quickstart)** — jalur-jalur instalasi (plugin dan
-  ekstensi native-alat, `npx`, skrip satu langkah) dan eksekusi pertama yang
-  terpandu.
-- **[Penggunaan](/docs/usage/getting-started)** — tulis profil Anda, pasang ke
-  semua harness, verifikasi, dan perbarui.
-- **[Harness](/docs/harnesses)** — katalog tujuh belas harness dengan
-  permukaan native setiap alat dan perilaku konversinya.
-- **[Alur perintah](/docs/pipeline)** — tahap-tahap alur `/plan` dan `/research`
-  serta urutan tinjauan audit, dengan orkestrator `/audit` dan `/fortress` yang
-  membungkusnya.
-
-## Pelajari lebih dalam
-
-- **[Konsep](/docs/concepts/ai-platform-agnosticism)** — profil bersama, adapter
-  harness, dan model materialisasi.
-- **[Arsitektur](/docs/architecture)** — struktur kode sumber, abstraksi adapter,
-  runtime mandiri, dan alur CI/CD.
-- **[Referensi](/docs/reference)** — CLI, skema profil, aturan, skill, perintah,
-  hook, dan katalog output-style.
-- **[Bagaimana Apothem dibandingkan](/docs/comparison)** — matriks diferensiasi
-  yang jujur dengan pesaing yang disebut namanya.
-
-## Tata kelola dan keamanan
-
-- **[Tata kelola](/docs/governance)** — registri disiplin, gerbang konformitas,
-  dan fasad versi.
-- **[Keamanan](/docs/security)** — postur rantai pasok dan kebijakan keamanan.
-- **[Catatan perubahan](/docs/changelog)** — catatan rilis, versi saat ini lebih
-  dahulu.
+| Anda ingin | Buka |
+| --- | --- |
+| Mengerjakan satu tugas: menambah alat, mengubah profil, memperbarui, mencopot | [Resep cara melakukan](/docs/how-to) |
+| Menulis aturan, rencana, atau hook | [Penggunaan](/docs/usage) |
+| Melihat apa yang ditulis Apothem untuk alat Anda | [Harness](/docs/harnesses) |
+| Merencanakan, membangun, dan meninjau pekerjaan dengan `/plan`, `/research`, dan `/audit` | [Pipeline perintah](/docs/pipeline) |
+| Menjaga pekerjaan panjang tetap berjalan lintas sesi dan mesin | [Perencanaan yang bisa dilanjutkan](/docs/concepts/resumable-planning) |
+| Mencari sebuah perintah, opsi, atau bidang profil | [Referensi CLI](/docs/cli-reference), [Referensi](/docs/reference) |
+| Memperbaiki masalah | [Pemecahan masalah](/docs/install/troubleshooting) |
+| Memahami cara ia dibangun | [Arsitektur](/docs/architecture) |
+| Membandingkannya dengan alat lain | [Perbandingan](/docs/comparison) |
+| Memeriksa rilis atau melaporkan masalah keamanan | [Keamanan](/docs/security) |
+| Melihat bagaimana proyek dikelola | [Tata kelola](/docs/governance) |
+| Melihat apa yang berubah | [Catatan perubahan](/docs/changelog) |

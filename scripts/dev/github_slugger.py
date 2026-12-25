@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A Python port of github-slugger 2.0.0, the heading-id maker the docs site uses.
 
 Why this module exists. Every heading on the docs site gets its id from
@@ -48,14 +46,26 @@ def _removed_ranges() -> tuple[tuple[int, ...], tuple[int, ...]]:
 
 @cache
 def is_removed(code_point: int) -> bool:
-    """True when github-slugger deletes *code_point* from a heading."""
+    """True when github-slugger deletes *code_point* from a heading.
+
+    Returns:
+        True for a character that does not reach the id.
+    """
     firsts, lasts = _removed_ranges()
     index = bisect.bisect_right(firsts, code_point) - 1
     return index >= 0 and code_point <= lasts[index]
 
 
 def slug(value: str) -> str:
-    """Return the id github-slugger makes from *value*, ignoring repeats."""
+    """Return the id github-slugger makes from *value*, ignoring repeats.
+
+    Returns:
+        The id.
+
+    Example:
+        >>> slug("What's new?")
+        'whats-new'
+    """
     kept = "".join(char for char in value.lower() if not is_removed(ord(char)))
     return kept.replace(" ", "-")
 
@@ -67,7 +77,16 @@ class Slugger:
         self._occurrences: dict[str, int] = {}
 
     def slug(self, value: str) -> str:
-        """Return the id for the next heading whose text is *value*."""
+        """Return the id for the next heading whose text is *value*.
+
+        Returns:
+            The id, with ``-1``, ``-2`` and so on added to a repeated one.
+
+        Example:
+            >>> ids = Slugger()
+            >>> ids.slug("Setup"), ids.slug("Setup")
+            ('setup', 'setup-1')
+        """
         base = slug(value)
         result = base
         while result in self._occurrences:

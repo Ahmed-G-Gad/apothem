@@ -2,58 +2,102 @@
 title: "migrate-workspace"
 description: "CLI-Referenz für den Befehl apothem migrate-workspace."
 machineTranslated: true
-sourceHash: "5c4ab077cf1c93ba"
+sourceHash: "8eec9ce2710fba2d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Migriert einen veralteten Workspace pro Harness in das gemeinsame
-`.apothem`-Layout.
+Verschiebt ein älteres Apothem-Layout in den gemeinsamen Ordner `.apothem/` oder holt mit
+`--adopt` Arbeit herein, die Sie vor Apothem begonnen haben.
 
-## Übersicht
+## Syntax
 
 ```
 apothem migrate-workspace [--project PATH] [--dry-run]
+                          [--adopt [--move [--yes]] [--pattern GLOB]...]
                           [--quiet|-q] [--verbose|-v]
                           [--format plain|json] [--json] [--no-color]
 ```
 
-`migrate-workspace` führt ein veraltetes Datenverzeichnis pro Harness
-(`.apothem/<harness>/...`) und einen veralteten `.plans/`-Baum in dem einzigen
-gemeinsamen Arbeitsverzeichnis `.apothem/{plans,memory,learning,contexts}`
-zusammen. Die Basis ist die aufgelöste `--project`-Wurzel, sofern angegeben,
-andernfalls das aktuelle Arbeitsverzeichnis (der projektlokale Standard).
+Der Befehl arbeitet im Ordner von `--project` oder im aktuellen.
 
-Die Memory-, Kontext- und Lernspeicher pro Harness werden als Vereinigung nach
-ID in den gemeinsamen Speicher zusammengeführt; Lernsignale werden verkettet und
-dedupliziert; ein widersprüchlicher Datensatz (gleiche ID, anderer Inhalt) wird
-übersprungen, niemals überschrieben. Ein veralteter `.plans/`-Baum wird nach
-`.apothem/plans/` verschoben, wenn dieser Ordner fehlt oder leer ist. Enthält
-`.apothem/plans/` bereits Inhalte, bleibt `.plans/` an seinem Platz, und der Lauf
-fügt einen Hinweis hinzu (auch in den JSON-`notes`), der den Ordner nennt, der
-von Hand zusammengeführt werden muss. Jede übernommene Quelle wird zuerst gesichert. Die
-Migration ist idempotent — ein erneuter Lauf auf einem bereits migrierten Baum
-bewirkt nichts.
+## Was migriert wird
+
+- **Speicher je Harness**, `.apothem/<harness>/{memory,contexts,learning}`: werden in
+  `.apothem/memory/`, `contexts/` und `learning/` zusammengeführt. Ein Datensatz mit
+  derselben id und anderem Inhalt wird übersprungen, nie überschrieben. Wiederholte
+  Lernsignale werden einmal behalten.
+- **`.plans/`**: wird nach `.apothem/plans/` verschoben, wenn dieser Ordner fehlt oder leer
+  ist. Sonst bleibt es, und ein Hinweis nennt den Ordner, den Sie von Hand zusammenführen
+  müssen.
+
+Alles, was der Befehl nimmt, wird zuerst gesichert. Ein erneuter Lauf ändert nichts.
+
+## Unfertige Arbeit übernehmen
+
+`--adopt` führt die obige Migration aus, wenn es ein älteres Layout gibt, und kopiert dann:
+
+- **Lose Arbeitsdateien** direkt im Projektordner, nach Namen: `plan.md`, `plans.md`,
+  `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
+  `notes.md`, `todo.md`, `progress.md`, `handoff.md`, `open-items.md`, Namen, die auf
+  `-plan.md`, `-spec.md` oder `-notes.md` enden (oder mit `_` statt `-`), und Namen, die
+  auf `.plan.md` enden. Groß- und Kleinschreibung spielt keine Rolle. `--pattern` ersetzt
+  diese Liste. Eine Datei, die Git verfolgt, wird nie übernommen; wenn Git nicht auflisten
+  kann, was es verfolgt, wird keine Projektdatei übernommen.
+- **Die Memories, die ein Harness für dieses Projekt** in einem privaten Ordner hält.
+  [Memory-Ordner](/docs/reference/directory-tree#memory-folders) führt die Harnesses und
+  Pfade auf.
+
+Bis etwas übernommen wurde, nennt `apothem install` den Probelauf, wenn es solche Dateien
+findet. Wo Hooks laufen, nennt ihn auch der Sitzungsstart, dort auch bei Memories.
+
+Links wird nicht gefolgt, und Dateien mit den Namen `.env*`, `*.pem`, `*.key` oder `id_*`
+werden nie übernommen, gleich welches Muster. Ein Hinweis nennt jede ausgelassene Datei.
+
+**Wohin die Kopien gehen.** `.apothem/adopted/<YYYY-MM-DD>/`: Dateien unter `files/`,
+Memories unter `memories/<harness>/` und eine `REPORT.md`, die jede Quelle und ihre Kopie
+aufführt.
+
+**Ihre Originale bleiben.** Mit `--move` wird jede übernommene Projektdatei entfernt,
+sobald alle Kopien erstellt sind, der Bericht geschrieben ist und ihre Kopie denselben
+Inhalt hat. Der Befehl fragt vorher, sofern Sie nicht `--yes` hinzufügen; mit `--json`
+verweigert er ohne `--yes`. Memories werden nie entfernt, weil der Harness sie noch liest.
+
+**Git muss `.apothem/adopted/` ignorieren.** Memories sind privat, daher wird in einem
+Git-Repository nichts kopiert, bis die `.gitignore` des Projektordners diesen Ordner abdeckt. Der
+[vollständige Block](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+tut das und lässt zu, dass Pläne committet werden. Diese zwei Zeilen tun es auch und halten
+alles aus Git heraus:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+Er kopiert auch nichts, wenn `.apothem/`, `adopted/` oder der datierte Ordner ein Link ist.
+
+**Ein erneuter Lauf ist unbedenklich.** Eine bereits mit demselben Inhalt übernommene Datei
+wird übersprungen. Eine seit einem früheren Tag geänderte wird in den Ordner des neuen Tags
+kopiert; eine am selben Tag geänderte wird als Konflikt aufgeführt und unverändert
+gelassen. Eine Datei, die nicht kopiert oder entfernt werden kann, wird unter `failed`
+aufgeführt, und die übrigen werden weiter bearbeitet.
 
 ## Optionen
 
 | Option | Beschreibung |
 |---|---|
-| `--project PATH` | Ordner, dessen Legacy-Layout migriert wird. Ohne diese Option wird das aktuelle Arbeitsverzeichnis verwendet. |
-| `--dry-run` | Erkennt das veraltete Layout und meldet, was migriert würde, ohne zu schreiben. |
-| `--quiet`, `-q` | Unterdrückt informative Ausgaben; nur Fehler werden ausgegeben. |
-| `--verbose`, `-v` | Wird zur Einheitlichkeit mit anderen Befehlen akzeptiert; dieser Befehl gibt keine zusätzliche Ausgabe aus. |
+| `--project PATH` | Ordner, in dem gearbeitet wird (Standard: der aktuelle). |
+| `--dry-run` | Melden, was geschehen würde; nichts schreiben. |
+| `--adopt` | Zusätzlich unfertige Arbeit nach `.apothem/adopted/<YYYY-MM-DD>/` kopieren. |
+| `--move` | Mit `--adopt`: jede übernommene Projektdatei entfernen, nachdem ihre Kopie geprüft ist. |
+| `--yes` | Mit `--adopt --move`: ohne Nachfrage entfernen. |
+| `--pattern GLOB` | Mit `--adopt`: ein Dateinamensmuster anstelle der Standardliste; wiederholbar. |
+| `--quiet`, `-q` | Nur Fehler ausgeben. |
+| `--verbose`, `-v` | Wird der Einheitlichkeit halber akzeptiert; gibt nichts zusätzlich aus. |
 | `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
 | `--json` | Kurzform für `--format json`. |
-| `--no-color` | Deaktiviert ANSI-Farbcodes in der Ausgabe. |
-| `-h`, `--help` | Zeigt die Hilfe an und beendet den Befehl. |
+| `--no-color` | ANSI-Farbcodes in der Ausgabe abschalten. |
+| `-h`, `--help` | Hilfe anzeigen und beenden. |
 
 ## JSON-Ausgabe
-
-Der `--json`-Umschlag trägt das Migrationsergebnis. Bei einer abgeschlossenen
-Migration ist `status` gleich `success`, und die Nutzlast meldet die Anzahl der
-zusammengeführten Datensätze, ob ein `.plans/`-Baum verlagert wurde, die
-Sicherungswurzel und etwaige übersprungene Konflikte. Ein Aufruf mit
-`--dry-run` meldet stattdessen `legacy_layout_detected`.
 
 ```json
 {
@@ -72,38 +116,36 @@ Sicherungswurzel und etwaige übersprungene Konflikte. Ein Aufruf mit
 }
 ```
 
-Wenn kein veraltetes Layout vorhanden ist, ist `migrated` gleich `false`, und
-es wird nichts geschrieben. Der `--dry-run`-Umschlag lässt die Ergebniszahlen
-weg und meldet nur die Erkennung:
-
-```json
-{
-  "schema_version": 1,
-  "command": "migrate-workspace",
-  "base": "/home/example/project",
-  "dry_run": true,
-  "legacy_layout_detected": false
-}
-```
+- Ohne älteres Layout ist `migrated` `false`, und es wird nichts geschrieben.
+- `--dry-run` liefert `base`, `"dry_run": true` und `legacy_layout_detected` anstelle der
+  Zählwerte.
+- `--adopt` liefert `migration` (das Ergebnis oben oder `null`) und `adoption`: `base`, den
+  datierten `folder`, die Listen `adopted`, `skipped` und `conflicts` (jeder Eintrag hat
+  `kind`, `origin`, `source` und `target`), die `moved`-Quellen, die `failed`-Liste
+  (`path` und `reason`), die `notes` und den Pfad von `report` oder `null`, wenn keiner
+  geschrieben wurde. `status` ist `partial`, wenn eine Datei fehlgeschlagen ist.
+- `--adopt --dry-run` ergänzt `notes`, eine Liste `adoptable` mit denselben
+  Eintragsschlüsseln und, mit `--move`, die Pfade in `would_remove`.
 
 ## Beispiele
 
 ```bash
-apothem migrate-workspace
+apothem migrate-workspace --dry-run
 apothem migrate-workspace --project .
-apothem migrate-workspace --dry-run --json
+apothem migrate-workspace --adopt --dry-run
+apothem migrate-workspace --adopt --move
 ```
 
 ## Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
-| 0 | Migration abgeschlossen, oder es wurde kein veraltetes Layout gefunden (nichts zu migrieren) |
-| 1 | Erwarteter Fehler — ein Validierungs- oder Projektwurzelfehler oder ein Fehlschlag der Migration |
-| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Unter `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
+| 0 | Erledigt, oder nichts zu migrieren. |
+| 1 | Erwarteter Fehler: ein fehlerhafter Projektordner, eine fehlgeschlagene Migration oder eine verweigerte Übernahme. |
+| 2 | Mit `--adopt`: Einige Dateien konnten nicht kopiert oder entfernt werden; die übrigen wurden übernommen. |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl, ein fehlender oder ungültiger Optionswert, `--move` oder `--pattern` ohne `--adopt` oder `--yes` ohne `--move`. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 
 ## Siehe auch
 
-- [apothem install](/docs/cli-reference/install) — einen Harness aus dem gemeinsamen Profil materialisieren
-- [apothem status](/docs/cli-reference/status) — Installations-, Verifizierungs- und Drift-Zustand melden
-- [Plan-Disziplin](/docs/reference/plans-discipline) — das gemeinsame `.apothem/plans/`-Layout
+- [apothem status](/docs/cli-reference/status): Installationsstand und Abweichungen
+- [Plan-Disziplin](/docs/reference/plans-discipline): was in `.apothem/` gehört

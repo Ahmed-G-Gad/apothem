@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Kiro Standard Convention Pin
 
 ## Snapshot
@@ -130,8 +128,8 @@
   left out of a grant (a patterned denial denies the whole tool); a grant that
   loses every tag is written as `tools: []`; a source with denials and no grant
   gets every tag it does not deny; a source with neither writes no `tools` key.
-  Of the fourteen agents, two carry the `write` tag (mcp-builder and
-  refactor-surgeon), nine carry `shell` and three carry `web`.
+  Of the twelve agents, two carry the `write` tag (mcp-builder and
+  refactor-surgeon), seven carry `shell` and three carry `web`.
 - Agents, sub-agents (re-read 2026-11-28): the sub-agents page says any custom
   agent can be invoked as a sub-agent on the IDE, the CLI, Web and (changed since
   2026-10-27) Mobile, that the main agent picks
@@ -220,7 +218,7 @@ Previous reads 2026-10-28 and 2026-10-27.
   Tool Use triggers, and Web and Mobile read the project's `.kiro/hooks/`;
   Mobile does not run or manage hooks. A Web session runs in a cloud sandbox
   that has neither this machine's interpreter path nor the gitignored
-  `.apothem/` tree, so there the Apothem SessionStart command fails (Web does
+  `.apothem/support/` tree, so there the Apothem SessionStart command fails (Web does
   not run the compaction triggers). The adapter writes one file, `apothem.json`,
   and never `~/.kiro/hooks/`.
 - Schema (version `v1`): `{"version": "v1", "hooks": [{"name": ...,
@@ -313,7 +311,7 @@ Previous reads 2026-10-28 and 2026-10-27.
   not apply to the installer.
 - Files the adapter writes: the dispatcher tree at
   `<project>/.apothem/support/kiro/hooks/` (Apothem-owned; the project's
-  `.gitignore` snippet ignores `.apothem/*`) and the hook file
+  `.gitignore` snippet ignores `.apothem/support/`) and the hook file
   `<project>/.kiro/hooks/apothem.json` (the `native_hooks` mode, Apothem-owned).
   An uninstall removes only the hooks whose command runs the Apothem dispatcher (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's), with or without an install record, deletes the file when
   nothing else is in it, and leaves the operator's own hook files untouched. An
@@ -326,7 +324,7 @@ Previous reads 2026-10-28 and 2026-10-27.
 - Committed file: the command names an absolute interpreter and project path,
   which are machine-specific, in a folder a project can share through version
   control, and the dispatcher sits
-  under the gitignored `.apothem/`. On a machine without that path the hook
+  under the gitignored `.apothem/support/`. On a machine without that path the hook
   fails; Kiro shows a warning for a non-zero exit and the session goes on.
 - TODO(clarify): the shell Kiro runs a command action in on Windows is not
   documented (re-read 2026-11-28; the built-in shell tool is `execute_pwsh` on
@@ -347,6 +345,21 @@ Previous reads 2026-10-28 and 2026-10-27.
   `description`, `timeout` or `enabled`), while the IDE reference lists those as
   v1 fields; the adapter writes the keys the main hooks page lists (unchanged on
   the 2026-11-28 read).
+
+## Tool Presence Signals
+
+- Executable: `kiro-cli`. `apothem install` looks for it on PATH, then for the IDE's folder, then for `~/.kiro`.
+- IDE folder: on Windows `%LOCALAPPDATA%\Programs\Kiro` (user installer) or `C:\Program Files\Kiro` (system installer). The probe checks the user installer's folder.
+- Limit: the page says "Applications" for macOS without a bundle name and gives no path for the Linux packages, and the system installer's folder is not checked, so an IDE-only install there that has never run is not detected.
+- Evidence: <https://kiro.dev/docs/getting-started/installation/>, read 2026-12-23.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **via-mcp**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser and desktop, via MCP: the built-in tool catalog lists web search and fetch but no browser or desktop tool for the IDE or the CLI; an MCP server in `.kiro/settings/mcp.json` can add one.
+- Evidence: <https://kiro.dev/docs/tools/> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
 
@@ -377,21 +390,21 @@ page URL with `.md` appended). The date in brackets is the earlier read.
 - <https://kiro.dev/docs/permissions/> (workspace trust before agents, steering, MCP and skills load; always-ask writes to `agents` and `hooks`; earlier 2026-10-27)
 - <https://kiro.dev/changelog/> (CLI 2.33.0, 2026-10-20: workspace trust; CLI 3.0.0, 2026-11-03: V3 by default; CLI 3.4 and IDE 1.4.236: Permission Request hooks; CLI 3.6: Subagent Stop hooks; earlier 2026-10-27)
 
+## Usage Signals
+
+- Usage signal: **none usable**, so Apothem registers no [usage pause](https://apothem.ahmedgad.com/docs/reference/hooks/#usage-pause) here; the save-state guidance in `rules/context-management.md` is the fallback.
+- What exists: no hook input has a credits, quota or usage field.
+- Evidence: <https://kiro.dev/docs/hooks/types/>, read 2026-12-23.
+
 ## Discovery Targets
 
 - Discovery target: mcp_servers by 2027-09-15 — re-review whether Apothem should render the profile's MCP inventory into `.kiro/settings/mcp.json` or keep naming it as operator-owned. Decided 2026-11-28: not now. Apothem does not manage MCP servers; users keep their own MCP configuration, and the adapter authors no entries. The date is the re-review, staggered across the pins so they do not all fall due together.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. Kiro steering files preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic near the model's limit, at 80% by default in the CLI, which also has `/compact`; the IDE has no manual command. Evidence: <https://kiro.dev/docs/compaction.md>, read 2026-12-25.
+- Vendor memory: kept on the machine per user account, not per project; off by default in the IDE. Steering is a separate surface. Evidence: <https://kiro.dev/docs/memory.md>, read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 

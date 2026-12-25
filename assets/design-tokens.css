@@ -1,7 +1,5 @@
-/* SPDX-License-Identifier: MIT */
-
 /*
- * apothem design tokens — the single machine-readable source of truth.
+ * Apothem design tokens — the single machine-readable source of truth.
  *
  * Dark-mode-first: :root carries the primitive ramps plus the dark-surface
  * semantic aliases; the prefers-color-scheme: light block remaps only the

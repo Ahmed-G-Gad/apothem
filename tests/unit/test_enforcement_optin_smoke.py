@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Smoke tests: every de-enforced behavior keeps a working opt-in path.
 
 The agnostic posture ships every workflow behavior default-off and keeps

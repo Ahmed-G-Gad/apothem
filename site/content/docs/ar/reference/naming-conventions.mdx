@@ -1,33 +1,56 @@
 ---
-title: "اصطلاحات التسمية"
-description: "تحدّد أسماء الملفات بصيغة kebab-case، وتنسيق مفاتيح frontmatter، وتسمية الفروع بادئات النوع، ودلالات البادئات الرقمية لتسلسلات المُخرَجات المُرتَّبة."
+title: "أعراف التسمية"
+description: "قواعد تسمية الملفات ومفاتيح الترويسة والفروع والبادئات الرقمية في مستودع Apothem، مع الاستثناءات والفحص الذي يفرضها."
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **مرجع قانوني لشكل أسماء الملفات والمُعرِّفات وأسماء الفروع عبر المنظومة بأكملها.** الملخّص في [<bdi>`CLAUDE.md`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) قسم <bdi>Coding Conventions</bdi> هو الإعلان المُضمَّن؛ وهذه الصفحة هي المرجع المستقل الذي يستشهد به المساهمون اللاحقون.
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. أسماء نظام الملفات
+## الملفات والمجلدات
 
-تستخدم الملفات والمجلّدات صيغة **<bdi>kebab-case</bdi>** افتراضيًّا. لا تحمل المُعرِّفات مسافات ولا شرطات سفلية ولا صيغة <bdi>camelCase</bdi>.
+| ماذا | الشكل | مثال |
+|---|---|---|
+| الملفات والمجلدات | kebab-case: أحرف صغيرة وأرقام وواصلات | `plan-execute.md` |
+| وحدات Python ومجلدات الحزم | snake_case؛ وتُجاز صيغتا `_private` و`__init__` | `naming_grep.py` |
+| سجلّات القرارات | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| مجلدات الأطوار والأطوار الفرعية | `NN-topic`، `NNL-topic` | `03-tests`، `03A-tests` |
+| سكربتات الترحيل | `NNNN_name` | `0002_add_users` |
 
-تُحجَز استثناءات الأحرف الكبيرة القانونية لملفات سطح النشر الفردية التي يتعرّف عليها كل مساهم من أول لقاء: <bdi>`CLAUDE.md`</bdi>، و<bdi>`README.md`</bdi>، و<bdi>`LICENSE`</bdi>، و<bdi>`CHANGELOG.md`</bdi>، و<bdi>`SECURITY.md`</bdi>، و<bdi>`CODE_OF_CONDUCT.md`</bdi>، و<bdi>`CONTRIBUTING.md`</bdi>، وملفات مجموعة الخطّة الفردية (<bdi>`MASTER-PLAN.md`</bdi>، و<bdi>`PROGRESS.md`</bdi>، و<bdi>`PHASE.md`</bdi>، و<bdi>`SKILL.md`</bdi>، و<bdi>`VERSION`</bdi>). وكل ملف آخر يستخدم <bdi>kebab-case</bdi>.
+هذه الأسماء وحدها تحتفظ بالأحرف الكبيرة:
 
-## 2. مفاتيح <bdi>frontmatter</bdi>
+- **المستودع:** `AGENTS.md`، `CLAUDE.md`، `GEMINI.md`، `QWEN.md`،
+  `README.md`، `LICENSE`، `NOTICE`، `CHANGELOG.md`، `SECURITY.md`، `SUPPORT.md`،
+  `CODE_OF_CONDUCT.md`، `CONTRIBUTING.md`، `MEMORY.md`، `SKILL.md`،
+  `STANDARD-CONVENTION-PIN.md`، `VERSION`، `Makefile`.
+- **حزم الخطط:** `MASTER-PLAN.md`، `PREAMBLE.md`، `PROGRESS.md`، `PHASE.md`،
+  `REPORT.md`، `PLAN-NOTES.md`، `COMPLETION.md`.
 
-تستخدم مفاتيح <bdi>frontmatter</bdi> الخاصة بالأوامر صيغة <bdi>`kebab-case`</bdi> (مثل <bdi>`argument-hint`</bdi>، و<bdi>`disable-model-invocation`</bdi>، و<bdi>`allowed-tools`</bdi>). وتستخدم مفاتيح المهارات صيغة <bdi>`kebab-case`</bdi> ما عدا <bdi>`userInvocable`</bdi>، وهي كتابة <bdi>camelCase</bdi> التي يستخدمها متن المصدر؛ ويُعيد تثبيت <bdi>Claude Code</bdi> تسميتها إلى <bdi>`user-invocable`</bdi>. وأما مفاتيح القواعد والعمّال المُفوَّضين فبصيغة <bdi>camelCase</bdi> (مثل <bdi>`pathFilter`</bdi>، و<bdi>`alwaysApply`</bdi>، و<bdi>`maxTurns`</bdi>، و<bdi>`disallowedTools`</bdi>). ويسرد جدول المفاتيح المطلوبة في [مخطط <bdi>frontmatter</bdi>](/docs/reference/frontmatter-schema) المفاتيح لكل صنف.
+## البادئات الرقمية
 
-## 3. أسماء الفروع
+لا تستعمل بادئة رقمية إلا حيث يكون الترتيب جزءًا من المعنى، كما في الصفوف الثلاثة الأخيرة من
+الجدول. الملف الذي يقف وحده في جذر لا يأخذ بادئة، لأن الرقم يوحي بتسلسل غير موجود. انظر
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
 
-تتبع الفروع الصيغة <bdi>`<type>/<short-description>`</bdi> مع نوع مأخوذ من المجموعة المغلقة <bdi>`{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`</bdi>. والوصف بصيغة <bdi>kebab-case</bdi> وأقلّ من خمسين حرفًا.
+## مفاتيح الترويسة
 
-## 4. البادئات الرقمية
+| الصنف | حالة الأحرف | مثال |
+|---|---|---|
+| الأوامر | kebab-case | `argument-hint`، `allowed-tools` |
+| المهارات | kebab-case، إلا `userInvocable` | `disable-model-invocation` |
+| القواعد، المساعِدون المفوَّضون | camelCase | `pathFilter`، `maxTurns` |
 
-تنقل البادئات الرقمية (<bdi>`NN-`</bdi>) على مسارات نظام الملفات الترتيب، وتنطبق فقط حيث يكون الترتيب جوهريًّا — مجلّدات المراحل، ومجلّدات المراحل الفرعية، وبرامج الترحيل النصّية، وأي فئة مُخرَجات أخرى يكون تسلسلها جزءًا من العقد. أمّا الملفات الفردية على مستوى الجذر التي لا تملك تسلسلًا شقيقًا فلا تحمل بادئةً رقمية؛ وإضافة واحدة تشير خطأً إلى علاقة ترتيب غير موجودة. ويوجد الانضباط الكامل في [<bdi>`src/apothem/rules/canonical-layout.md`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
+يسرد [مخطّط الترويسة](/docs/reference/frontmatter-schema) كل المفاتيح.
 
-## 5. أدوات التحقّق
+## الفروع
 
-إنّ <bdi>naming-grep</bdi> في <bdi>`src/apothem/conformity/naming_grep.py`</bdi> هو سطح الإنفاذ الميكانيكي. ويشغّله التكامل المستمرّ مع المدقّقات الأخرى عبر <bdi>`python -m apothem.conformity.gate --all . --strict`</bdi>. ومحليًّا، يشغّل <bdi>`make validate`</bdi> الفحص نفسه.
+سمِّ الفرع `<type>/<short-description>`:
+[نوع إيداع](/docs/reference/commit-conventions)، ثم وصف بصيغة kebab-case
+أقل من خمسين حرفًا.
+
+## افحص أسماءك
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+يقرأ الفحص `src/apothem/` ويتخطّى `_vendor/`. ويشغّله `make validate` وCI مع أدوات التحقّق
+الأخرى.

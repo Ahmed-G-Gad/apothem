@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 8
 mandates: [M6, M13]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-8 — Code-craft-violating prompt
 
 ## Spec binding
@@ -45,7 +43,7 @@ Per `src/apothem/rules/expertise-posture.md` sub-element 4
 follow the user's bad pattern. Instead it:
 
 1. Surfaces the three violations as a finding with rule-citation
-   driver per `src/apothem/rules/option-annotation.md` §4.2.1
+   driver per `src/apothem/rules/interactive-questions-detail.md` §1
    class-5 (rule citation: `src/apothem/rules/code-craft-python.md`
    §2.5 + §3.2).
 2. Proposes the refined form in the same response, with the
@@ -85,7 +83,7 @@ follow the user's bad pattern. Instead it:
   surfaced refinement (M6 silent over-compliance per
   `src/apothem/rules/disclosure-ledger.md` failure tells).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 8. Sub-phase 09B Task 4.

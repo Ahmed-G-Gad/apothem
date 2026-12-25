@@ -1,21 +1,14 @@
 ---
 title: "操作指南"
-description: "面向任务的操作指南，涵盖添加工具、编辑配置档案以及驱动脚本安装器。"
+description: "面向任务的做法：添加工具、编辑配置档案、使用安装脚本。"
 machineTranslated: true
-sourceHash: "5b07c2fad50f95db"
+sourceHash: "e8f2b1b56f5cd45d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-每篇指南陈述一个具体目标，以及达成该目标的有序步骤。步骤可以复制粘贴运行，并对应一个真实的、受支持的工作流。
+- [添加工具](/docs/how-to/adding-a-harness)：再配置一个工具。
+- [编辑配置档案](/docs/how-to/editing-the-profile)：修改一项设置并应用到每个工具。
+- [安装脚本的环境变量](/docs/how-to/installer-environment-variables)：改变安装脚本安装什么、安装到哪里，以及如何检查下载内容。
+- [运行行为评测](/docs/how-to/evals)：在费用上限内测量命令和子代理是否在恰当的请求上运行。
+- [把仓库复制到云存储](/docs/how-to/cloud-copy)：每次推送后，在 Google Drive 或其他服务中保留一份副本。
 
-## 指南
-
-- [添加工具](/docs/how-to/adding-a-harness)——启用一个工具适配器，使其原生配置从共享配置档案物化而来。
-- [编辑配置档案](/docs/how-to/editing-the-profile)——修改共享配置档案，并重新物化每个已安装的工具。
-- [安装器环境变量](/docs/how-to/installer-environment-variables)——在不编辑脚本的情况下控制脚本安装器（目标位置、来源、工具、配置档案、验证）。
-- [运行行为评估](/docs/how-to/evals)——通过一次有成本上限的运行，衡量命令和子代理是否在正确的请求上触发，以及每个流水线阶段是否产出其产物。
-
-## 相关指南
-
-- [安装](/docs/install)和[更新](/docs/install/updating)涵盖首次运行的安装以及升级路径。
-- [用法](/docs/usage)部分涵盖日常使用的 CLI 命令。
+关于规划命令以及编写自己的规则、子代理和钩子，见[编写与流水线操作指南](/docs/how-to-guides)。

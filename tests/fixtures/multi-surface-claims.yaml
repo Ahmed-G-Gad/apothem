@@ -50,8 +50,8 @@ claims:
       - never
       - global
 
-  - id: plans.gitignored
-    claim: "The <project-root>/.apothem/plans/ directory is gitignored per the canonical .gitignore snippet."
+  - id: plans.private-state-ignored
+    claim: "The canonical .gitignore snippet ignores private and machine-local state; private state lives in .apothem/private/."
     required-in:
       - AGENTS.md
       - CLAUDE.md
@@ -61,12 +61,12 @@ claims:
       - .cursorrules
       - .windsurfrules
     semantic-equivalence-tokens:
-      - gitignored
+      - .apothem/private/
       - .gitignore
-      - canonical snippet
+      - canonical
 
-  - id: plans.never-commit
-    claim: "Plans MUST NEVER be committed to a project's git history."
+  - id: plans.resumable-state-committable
+    claim: "Plans and other resumable state are committable, and are committed only on the maintainer's word, as a commit of its own."
     required-in:
       - AGENTS.md
       - CLAUDE.md
@@ -76,9 +76,9 @@ claims:
       - .cursorrules
       - .windsurfrules
     semantic-equivalence-tokens:
-      - never commit
-      - git history
-      - plans
+      - committable
+      - maintainer's word
+      - commit of its own
 
   - id: plans.lifecycle
     claim: "Plans transition: draft -> in-progress -> converged (promote to ADR, filed under site/content/docs/adr/) or abandoned."
@@ -97,10 +97,10 @@ claims:
       - promote to ADR
       - abandoned
 
-  # --- File Headers --------------------------------------------------------
+  # --- Licensing -----------------------------------------------------------
 
-  - id: header.canonical
-    claim: "Every applicable new file begins with the canonical SPDX-License-Identifier: MIT header line, in the comment family matching the filetype."
+  - id: licensing.declared-once
+    claim: "Licensing is declared once, in the root LICENSE, LICENSES/ and REUSE.toml; files carry no per-file license line."
     required-in:
       - AGENTS.md
       - CLAUDE.md
@@ -110,57 +110,10 @@ claims:
       - .cursorrules
       - .windsurfrules
     semantic-equivalence-tokens:
-      - SPDX-License-Identifier
-      - comment family
-      - applicable
-      - new file
-
-  - id: header.byte-exact-fixture
-    claim: "The byte-exact header fixture is at src/apothem/schemas/authorship-header.txt; the bordered branded banner box is retired and the root LICENSE carries the full copyright instrument."
-    required-in:
-      - AGENTS.md
-      - CLAUDE.md
-      - .github/copilot-instructions.md
-    optional-in:
-      - site/content/docs/architecture/agents.mdx
-      - .cursorrules
-      - .windsurfrules
-    semantic-equivalence-tokens:
-      - byte-exact
-      - src/apothem/schemas/authorship-header.txt
-      - fixture
-
-  - id: header.injector
-    claim: "Use scripts/inject-header.{sh,py} to add the SPDX line to new applicable files."
-    required-in:
-      - AGENTS.md
-      - CLAUDE.md
-      - .github/copilot-instructions.md
-    optional-in:
-      - site/content/docs/architecture/agents.mdx
-      - .cursorrules
-      - .windsurfrules
-    semantic-equivalence-tokens:
-      - scripts/inject-header
-      - inject
-      - SPDX
-
-  - id: header.exempt-classes
-    claim: "The SPDX line is exempt for: LICENSE, JSON, lockfiles, generated, vendored, .audit/, .apothem/ (a legacy .plans/ tree is not exempt; apothem migrate-workspace moves it under .apothem/plans/), .keep, binaries (full list at src/apothem/schemas/header-exceptions.txt)."
-    required-in:
-      - AGENTS.md
-      - CLAUDE.md
-      - .github/copilot-instructions.md
-    optional-in:
-      - site/content/docs/architecture/agents.mdx
-      - .cursorrules
-      - .windsurfrules
-    semantic-equivalence-tokens:
-      - exempt
       - LICENSE
-      - lockfiles
-      - .apothem/
-      - src/apothem/schemas/header-exceptions.txt
+      - LICENSES/
+      - REUSE.toml
+      - no per-file license line
 
   # --- Structured Inquiry Behavior --------------------------------
 
@@ -452,7 +405,7 @@ claims:
   # --- Operating Loop & Synthesis Posture ----------------------------------
 
   - id: loop.plan-harden-ship
-    claim: "The planning pipeline (/plan) flows into the hardening pipeline (/fortress), which closes at the release gate: plan -> harden -> ship."
+    claim: "The planning pipeline (/plan) flows into the hardening pipeline (/elevate --scope security), which closes at the release gate: plan -> harden -> ship."
     required-in:
       - AGENTS.md
       - CLAUDE.md
@@ -463,12 +416,12 @@ claims:
       - .windsurfrules
     semantic-equivalence-tokens:
       - /plan
-      - /fortress
+      - /elevate --scope security
       - release gate
       - release-gated state
 
   - id: synthesis.posture
-    claim: "A non-trivial mission SHOULD use genuinely-independent critique-synthesis multi-agent work, specified at src/apothem/rules/multi-agent-workflow.md and reachable via /workflow; it is opt-in and default-off, so a clean install never auto-invokes it."
+    claim: "A non-trivial mission SHOULD use genuinely-independent critique-synthesis multi-agent work, specified at src/apothem/rules/agent-orchestration.md §5 and started on the user's explicit request; it is opt-in and default-off, so a clean install never auto-invokes it."
     required-in:
       - AGENTS.md
       - CLAUDE.md
@@ -479,7 +432,7 @@ claims:
       - .windsurfrules
     semantic-equivalence-tokens:
       - critique-synthesis
-      - src/apothem/rules/multi-agent-workflow.md
-      - /workflow
+      - src/apothem/rules/agent-orchestration.md
+      - explicit request
       - opt-in
       - default-off

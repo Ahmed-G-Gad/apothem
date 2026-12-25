@@ -1,197 +1,112 @@
 ---
-title: "Désinstallation"
-description: "Supprimer Apothem et nettoyer les configurations d'environnement."
+title: "Désinstaller"
+description: "Retirer Apothem et nettoyer les configurations des harnais."
 machineTranslated: true
-sourceHash: "87f45aca877cf406"
+sourceHash: "7cacdec9360580d8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Supprimer d'abord les configurations d'environnement
+Retirez d'abord la configuration de chaque harnais, puis Apothem lui-même.
 
-La commande `apothem` nue utilisée sur cette page est le shim que l'installateur en une étape (canal 3 du [guide d'installation](/docs/install)) écrit ; elle s'exécute dès que le répertoire de ce shim figure dans `PATH`. Sur les autres canaux d'installation, remplacez `apothem` par `npx @ahmed-g-gad/apothem`, comme le décrit le guide d'installation.
+## Retirer les fichiers des harnais
 
-Avant de désinstaller Apothem, supprimez la configuration de chaque adaptateur
-d'environnement afin de laisser vos environnements dans un état propre.
-Exécutez `apothem harnesses list` pour voir quels adaptateurs sont actuellement
-installés, puis supprimez-les un par un ou utilisez le sélecteur couvrant tout
-le registre :
+`apothem harnesses list` affiche ce qui est installé. Retirez les harnais un par
+un, ou tous à la fois :
 
 ```bash
 apothem uninstall --harness claude-code
-apothem uninstall --harness cursor --project /path/to/project
+apothem uninstall --harness grok-build --project /path/to/project
 apothem uninstall --harness all --project /path/to/project --yes
 ```
 
-Passez `--yes` pour ignorer l'invite de confirmation par environnement.
+`--yes` supprime la demande de confirmation. Sans le script d'installation, il n'y a
+pas de commande `apothem` dans votre `PATH` : utilisez `npx @ahmed-g-gad/apothem`
+à la place.
 
-## Supprimer le moteur
+## Retirer Apothem lui-même
 
-La suppression dépend du canal d'installation que vous avez utilisé. Les numéros
-de canal sont ceux du
-[tableau des canaux d'installation](/docs/install#choose-a-channel) :
+Utilisez la ligne correspondant à la
+[méthode avec laquelle vous avez installé](/docs/install#choose-a-channel) :
 
-- **Plugin Claude Code (canal 1)** — supprimez le plugin depuis Claude Code :
-  `/plugin uninstall apothem@apothem` (l'entrée de marketplace peut être
-  supprimée avec `/plugin marketplace remove apothem`).
-- **npx (canal 2)** — rien à supprimer ; `npx` s'exécute depuis son cache.
-  Videz-le avec `npm cache clean --force` si vous voulez supprimer la copie
-  en cache.
-- **Installateur en une seule étape (canal 3)** — exécutez le script de
-  désinstallation correspondant depuis le checkout :
-  `scripts/installer/uninstall.sh` (POSIX) ou
-  `scripts/installer/uninstall.ps1` (PowerShell). Chaque script supprime
-  l'environnement nommé par `--harness` (`-Harness` sous PowerShell), sinon
-  `APOTHEM_HARNESS`, sinon Claude Code. Il supprime aussi le shim de commande
-  `apothem`. La source provient de `APOTHEM_SOURCE` lorsque cette variable est
-  définie, ou de `APOTHEM_HOME` (par défaut `$HOME/.apothem`). La source reste en
-  place, sauf si vous passez `--remove-source` (`-RemoveSource` sous PowerShell).
-  Cet indicateur ne supprime que le clone géré situé dans `APOTHEM_HOME`, et
-  seulement lorsqu'il contient un répertoire `.git`. Avec l'emplacement par
-  défaut, il supprime aussi les sauvegardes d'installation et le journal situé
-  sous `~/.apothem/`. Les deux demandent confirmation avant de supprimer les
-  configurations d'environnement et la source. `--yes` (`-Yes` sous PowerShell)
-  ignore ces invites. Les deux refusent les cibles non sûres.
-- **Extension de la famille VS Code (canal 4)** — exécutez d'abord
-  **Apothem: Uninstall** depuis la palette de commandes pour supprimer les
-  configurations d'environnement, puis supprimez l'extension depuis la vue
-  Extensions ou avec `code --uninstall-extension ahmed-g-gad.apothem-vscode`
-  (une copie installée depuis un `apothem.vsix` antérieur porte l'identifiant
-  `ahmed-g-gad.apothem`). Par défaut, l'extension exécute le moteur via `npx` ;
-  l'entrée **npx** ci-dessus couvre donc le cache.
-- **Amorçages en ligne de commande (canaux 5–7)** — supprimez l'extension ou le
-  plugin avec son outil hôte une fois les configurations d'environnement
-  supprimées. Les hôtes :
+| Méthode | Comment la retirer |
+| --- | --- |
+| 1. Plugin Claude Code | `/plugin uninstall apothem@apothem` dans Claude Code, puis `/plugin marketplace remove apothem` pour supprimer l'entrée de la marketplace. |
+| 2. npx | Rien n'est installé. `npm cache clean --force` vide la copie en cache. |
+| 3. Script d'installation | Exécutez le [script de désinstallation](#le-script-de-désinstallation). |
+| 4. Extension pour la famille VS Code | Exécutez **Apothem: Uninstall** depuis la palette de commandes, puis `code --uninstall-extension ahmed-g-gad.apothem-vscode` (`ahmed-g-gad.apothem` pour une copie issue d'un ancien `apothem.vsix`), ou retirez-la dans la vue Extensions. Elle passe par npx : la ligne 2 vide donc son cache. |
+| 5–7. Extensions et plugin en ligne de commande | Utilisez l'outil hôte : les commandes ci-dessous pour 5 et 6, et le navigateur de plugins pour 7. |
+| 8. Copie du dépôt | Supprimez le clone. |
 
-  ```text
-  channel 5   Gemini CLI extension
-  channel 6   Qwen Code extension
-  channel 7   Codex plugin
-  ```
+```bash
+gemini extensions uninstall apothem   # method 5
+qwen extensions uninstall apothem     # method 6
+```
 
-  L'amorçage ajoute seulement un contexte d'assistant (un fichier de contexte,
-  une commande ou un skill) qui appelle le moteur via `npx` ; il ne reste donc
-  rien d'autre. Les hôtes d'extensions des canaux 5 et 6 acceptent une commande
-  de désinstallation ; pour l'hôte de plugins du canal 7, désinstallez `apothem`
-  dans son navigateur de plugins.
+### Le script de désinstallation
 
-  ```bash
-  gemini extensions uninstall apothem   # channel 5
-  qwen extensions uninstall apothem     # channel 6
-  ```
-- **Moteur direct (canal 8)** — rien à désinstaller ; supprimez le clone une
-  fois les configurations d'environnement supprimées.
-- **Sauvegardes et état** — les sauvegardes d'installation se trouvent sous
-  `~/.apothem/backups/` et le journal d'installation sous `~/.apothem/state/`.
-  Les deux restent bornés : après chaque installation, désinstallation et
-  retour arrière, Apothem conserve les 10 enregistrements d'installation les
-  plus récents par racine d'installation et les 10 ensembles de sauvegardes les
-  plus récents par environnement, et ne supprime jamais une sauvegarde dont un
-  enregistrement conservé a encore besoin, de sorte que les 10 dernières
-  installations peuvent toujours faire l'objet d'un retour arrière. Pour en
-  conserver moins, exécutez
-  [`apothem backups prune --keep N`](/docs/cli-reference/backups) (ajoutez
-  `--dry-run` pour voir d'abord ce que la commande supprimerait) ; elle ne supprime
-  jamais la sauvegarde à partir de laquelle le retour arrière de la dernière
-  installation d'un environnement effectue sa restauration. Une fois le moteur
-  supprimé, et lorsque vous n'avez plus besoin d'aucune partie de l'historique,
-  supprimez `~/.apothem/`.
+```bash title="macOS · Linux · WSL2 · BSD"
+sh ~/.apothem/scripts/installer/uninstall.sh --harness claude-code
+```
 
-## Ce qui n'est PAS supprimé
+```powershell title="Windows · PowerShell"
+pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\uninstall.ps1" -Harness claude-code
+```
 
-- Le fichier YAML du profil partagé à `~/.config/apothem/profile.yaml` ou
-  `--profile PATH` n'est jamais supprimé par `apothem uninstall`.
-- Les fichiers sans rapport rédigés par l'opérateur dans les répertoires
-  d'environnement sont préservés.
-- Les entrées que vous avez ajoutées à un fichier de paramètres partagé sont
-  préservées : vos propres règles de permission, serveurs MCP et gestionnaires
-  de hooks restent en place. La désinstallation ne supprime que les clés et les
-  entrées de liste que le journal d'installation consigne comme appartenant à
-  Apothem (voir
-  [Paramètres](/docs/reference/settings#merging-into-your-own-settings-file)).
-- Les magasins de données partagés sous `.apothem/` à la racine d'installation
-  (`memory/`, `contexts/`, `learning/`) restent en place tant qu'un autre
-  environnement installé à la même racine les utilise encore. La désinstallation
-  du dernier environnement à cette racine copie d'abord chaque magasin dans
-  `~/.apothem/backups/`, puis le supprime avec tout son contenu.
-- Les suites de planification sous `<project>/.apothem/plans/` (et l'ancien `<project>/.plans/`) ne sont pas affectées.
+Il retire les fichiers d'un harnais et la commande `apothem`. Sans `--harness`, il
+prend `APOTHEM_HARNESS`, sinon Claude Code. Il s'exécute depuis `APOTHEM_SOURCE`
+quand cette variable est définie, sinon depuis `APOTHEM_HOME` (par défaut
+`~/.apothem`). Il demande confirmation avant de retirer quoi que ce soit, sauf si
+vous passez `--yes` (`-Yes`), et s'arrête, en laissant la commande en place, quand
+le harnais n'a pas pu être retiré complètement.
 
-## Répertoires
+Le code source d'Apothem reste, sauf si vous ajoutez `--remove-source`
+(`-RemoveSource`). Cette option supprime le clone git dans `APOTHEM_HOME` et, avec
+le dossier par défaut, vos sauvegardes et vos relevés d'installation aussi. Elle
+ne supprime jamais une copie du dépôt désignée par `APOTHEM_SOURCE`, ni une
+installation depuis l'archive d'une version, qui n'a pas de dossier `.git` : pour
+retirer l'une ou l'autre, supprimez le dossier vous-même.
 
-La désinstallation supprime aussi les répertoires que l'installation a créés
-(par exemple un `~/.claude/` qui n'existait pas avant la première installation),
-une fois qu'ils sont vides. Un répertoire qui contient encore l'un de vos
-fichiers, ou des données qu'utilise un autre environnement installé, est
-conservé. Les répertoires qui existaient avant l'installation ne sont jamais
-supprimés.
+### Sauvegardes et relevés d'installation
 
-Pour nettoyer entièrement la racine d'un environnement, supprimez le chemin
-natif de l'environnement documenté sur les
-[pages de référence des environnements](/docs/harnesses) après avoir vérifié que
-vous avez sauvegardé toutes les règles, tous les auxiliaires ou fichiers de
-profil personnalisés que vous souhaitez conserver.
+Les sauvegardes sont dans `~/.apothem/backups/` et les relevés d'installation dans
+`~/.apothem/state/`. Apothem garde de quoi revenir en arrière sur les 10 dernières
+installations, et [`apothem backups prune --keep N`](/docs/cli-reference/backups)
+en garde moins. Une fois Apothem retiré et quand vous n'en avez plus besoin,
+supprimez `~/.apothem/`.
 
-## Si la désinstallation signale qu'elle ne s'est pas terminée
+## Ce qui reste
 
-Une désinstallation peut s'arrêter en cours de route ; elle conserve alors
-l'installation enregistrée. Le message dépend de la raison :
+- Votre profil, `~/.config/apothem/profile.yaml`. Supprimez-le à la main.
+- Les fichiers que vous avez ajoutés ou modifiés dans le dossier d'un harnais, et
+  vos propres entrées dans un fichier de paramètres partagé, comme des règles
+  d'autorisation, des serveurs MCP et des hooks.
+- Les plans sous `<project>/.apothem/plans/` (ou un ancien `<project>/.plans/`).
+- Les dossiers `memory/`, `contexts/` et `learning/`, tant qu'un autre harnais
+  installé au même endroit les utilise. Quand le dernier disparaît, ils sont copiés
+  dans `~/.apothem/backups/`, puis supprimés.
+- Les dossiers qui existaient avant l'installation, ou qui contiennent encore un
+  fichier. Les dossiers vides créés par l'installation sont supprimés.
 
-- `✗ <harness> uninstall did not finish:` nomme les fichiers Apothem laissés
-  derrière un lien (un lien symbolique ou une jonction), les fichiers qu'une
-  installation d'une version antérieure a enregistrés et qui diffèrent de ce
-  qu'écrit cette version, les fichiers d'une installation sans aucun
-  enregistrement, les fichiers qui contiennent deux blocs différents entre les
-  marqueurs d'Apothem, les fichiers dont Apothem ne peut pas distinguer les
-  lignes de marqueur de votre texte, ou les étapes de suppression qui ont
-  signalé des erreurs. Pour un lien, les fichiers d'une version antérieure, une
-  installation sans enregistrement, ou des fichiers à deux blocs ou avec de
-  telles lignes de marqueur, il indique aussi le nombre de chemins laissés.
-  Après une désinstallation qui s'est arrêtée, les lignes pour les liens, les
-  fichiers conservés et les étapes en échec suivent l'une des deux lignes
-  ci-dessous.
-- `✗ <harness> uninstall stopped after removing files:` signifie qu'une étape de
-  suppression a arrêté la désinstallation après avoir supprimé certains
-  fichiers, ou retiré les entrées ou le bloc d'Apothem d'un fichier tel que
-  `openclaw.json`.
-- `✗ <harness> uninstall failed:` signifie qu'une étape de suppression a arrêté
-  la désinstallation avant qu'elle ne modifie quoi que ce soit, ou qu'une erreur
-  inattendue (une exception, comme une sauvegarde impossible à écrire) a arrêté
-  la première étape d'une désinstallation d'Open-Claw, d'Antigravity ou de Kimi
-  Code, qui ne signale rien de ce qu'elle a fait.
+La [référence de désinstallation](/docs/cli-reference/uninstall#what-an-uninstall-removes)
+donne les règles complètes, et chaque [page de harnais](/docs/harnesses) liste les
+dossiers à vérifier à la main.
 
-Elle se termine avec le code `2` lorsqu'elle a supprimé ou modifié des
-fichiers, laissé les propres fichiers d'Apothem derrière un lien, conservé les
-fichiers d'une installation d'une version antérieure ou d'une installation sans
-enregistrement, ou laissé un fichier avec deux blocs différents entre les
-marqueurs d'Apothem ou avec des lignes de marqueur qu'Apothem ne peut pas
-distinguer de votre texte, ou lorsqu'un autre environnement a été supprimé, et
-avec `1` lorsqu'elle s'est arrêtée avant de modifier quoi que ce soit pour toute
-autre raison. Une erreur inattendue dans cette première étape se termine avec
-`1` (`2` lorsqu'un autre environnement a été supprimé), quoi que l'étape ait
-modifié. Corrigez ce que nomme le message, puis exécutez à nouveau la même
-commande `apothem uninstall` : elle supprime ce que la première exécution a
-laissé. Pour un fichier à deux blocs, ou dont Apothem ne peut pas distinguer les
-lignes de marqueur de votre texte, l'avertissement donne des correctifs
-numérotés, un pour chaque cas : choisissez celui dont le cas est vrai et suivez
-ses étapes dans l'ordre indiqué, avant de relancer la désinstallation (voir
-[Suivre une correction numérotée](/docs/install/troubleshooting#follow-a-numbered-fix)).
-Ne supprimez pas le bloc d'Apothem pour conserver une paire de marqueurs à vous,
-car la désinstallation suivante retirerait alors votre paire. Pour une
-installation d'une version antérieure ou une installation sans enregistrement,
-copiez d'abord tout fichier listé que vous avez modifié ou ajouté et corrigez
-chaque fichier qu'un avertissement signale pour un marqueur Apothem, comme le
-dit cet avertissement, puis exécutez `apothem update`, puis la désinstallation.
-Sans enregistrement, le bloc d'Apothem dans `CLAUDE.md` ou dans un document de
-profil reste en place, et son avertissement donne un correctif numéroté qui
-supprime à la main les lignes du bloc si vous ne voulez plus du bloc (ou,
-lorsqu'aucun tel correctif ne garde vos lignes lisibles comme avant, indique de
-modifier plutôt chaque ligne de marqueur Apothem du fichier). Lorsque ce fichier
-contient deux blocs entiers ou plus, l'avertissement nomme chacun d'eux et se
-termine plutôt par cette mise à jour et cette désinstallation, et la
-désinstallation nomme alors toutes vos lignes de marqueur autour du bloc
-d'Apothem avant de retirer le bloc. Une mise à jour conserve un marqueur BEGIN
-sans END ainsi que le texte qui le suit, et ne corrige pas un fichier qui
-contient deux blocs différents. La
-[référence de la désinstallation](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
-décrit chaque cas, et son tableau des
-[codes de sortie](/docs/cli-reference/uninstall#exit-codes) indique ce que
-signifient `1` et `2`.
+## Si une désinstallation ne s'est pas terminée
+
+La commande en donne la raison, se termine avec le code `2` quand elle a retiré
+quelque chose ou a dû laisser un des fichiers d'Apothem (`1` quand rien n'a
+changé), et conserve le relevé de l'installation. Corrigez ce que le message
+désigne, puis relancez la même commande.
+
+Deux cas demandent d'abord une étape :
+
+- **Un fichier contient des lignes de marqueur d'Apothem que la commande n'arrive
+  pas à démêler.** Appliquez la
+  [correction numérotée](/docs/install/troubleshooting#follow-a-numbered-fix) de
+  l'avertissement. Ne supprimez pas le bloc d'Apothem pour garder des lignes de
+  marqueur à vous : la désinstallation suivante retirerait les vôtres.
+- **L'installation n'a pas de relevé, ou a été faite par une version
+  antérieure.** Copiez tout fichier listé que vous avez modifié, exécutez
+  `apothem update --harness <name>`, puis désinstallez à nouveau.
+
+[Une désinstallation qui ne s'est pas terminée](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish)
+explique chaque message et chaque code de sortie.

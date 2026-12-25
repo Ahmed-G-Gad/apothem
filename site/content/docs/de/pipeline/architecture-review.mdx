@@ -1,64 +1,38 @@
 ---
 title: "/architecture-review"
-description: "/architecture-review — Architektur-Integritätsprüfung gegen das Design-Artefakt in der Datei _inputs/design.md."
+description: "Prüft ein Repository gegen sein Designdokument und seine Schichtenregeln."
 machineTranslated: true
-sourceHash: "40a1eef33983c17c"
+sourceHash: "de6f6639f86ffc9b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Architektur-Prüfer
-- **Pipeline-Position:** Festung
+Vergleicht den Code mit dem Design in `_inputs/design.md` und listet auf, wo sie
+voneinander abweichen, in beide Richtungen, mit der Angabe, welche Seite sich ändern
+sollte. Außerdem prüft es Schichtgrenzen, Kopplung und Abhängigkeitszyklen anhand der
+Architektur, die das Design festlegt. Legt das Design keine fest, verwendet es vier
+Standardschichten: Domäne, Anwendung, Infrastruktur und Präsentation.
 
-Architektur-Integritätsprüfung gegen das Design-Artefakt in `_inputs/design.md`.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/architecture-review
+```text
+/architecture-review path/to/repo/ [--focus LAYER] [--dry-run]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/repo/` | Erforderlich. Das Repository. |
+| `--focus LAYER` | Prüft eine Schicht, einen Slice oder eine Stufe, die das Design festlegt, oder eine der vier Standardschichten. |
+| `--dry-run` | Berichtet, was geprüft würde, und schreibt nichts. |
 
-```bash
-/architecture-review [path/to/repo/] [--focus LAYER] [--dry-run]
-```
+## Ohne Designdokument
 
-## Eingaben
+Es hält an und bietet drei Wege an:
 
-Host-Repository + `_inputs/design.md`
+- zuerst [`/plan-design`](/docs/pipeline/plan-design) ausführen (empfohlen);
+- ohne Dokument weitermachen: Geprüft werden nur die Schichtenregeln, und das fehlende
+  Design ist selbst ein Befund mit HIGH;
+- abbrechen.
 
-## Ausgaben
+## Was geschrieben wird
 
-Architektur-Befunde unter `_inputs/architecture-review-findings.md`
-
-## Nachgelagert
-
-Die Architektur-Prüfungsstufe der Audit-Review-Sequenz
-
-## Workflow-Phasen
-
-Der Befehl durchläuft fünf Audit-Phasen: Eingabeaufnahme, Rückverfolgung von Design
-zu Code, Audit der Integrität der Schichtgrenzen, Sweep der Kopplung zwischen
-Paketen sowie Ausgabe der Befunde mit dem Validierungs-Gate.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Qualitätstor FAIL | Die Ausgabe erfüllt die Standards nicht | Behebe die Ausgabe und führe erneut aus |
-| Fehlende Eingabedatei | Designartefakt `_inputs/design.md` fehlt | Führe `/plan-design` aus, um es zu erstellen |
-
-## Beispiele
-
-```bash
-# Dry-run to preview what would happen
-/architecture-review --dry-run
-
-# Execute against a repository root
-/architecture-review path/to/repo/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Master-Plan-Suite-Vorlage](/docs/reference/commands)
+`_inputs/architecture-review-findings.md`. Siehe die
+[gemeinsamen Regeln der Audits](/docs/pipeline#rules-the-audits-share).

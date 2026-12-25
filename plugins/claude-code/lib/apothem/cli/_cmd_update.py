@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem update`` + ``rollback`` + the update continuous-form aliases."""
 
 from __future__ import annotations
@@ -28,11 +26,13 @@ from apothem.cli._epilogs import (
 from apothem.cli._helpers import (
     _EXIT_EXPECTED,
     _EXIT_PARTIAL,
+    _adapter_harness_root,
     _adapter_resolve_output_path,
     _CliUserError,
     _confirmation_required_error,
     _emit_expected_error,
     _harness_option,
+    _include_absent_option,
     _lifecycle_envelope,
     _profile_option,
     _project_option,
@@ -49,6 +49,7 @@ from apothem.harnesses._shared.install_driver_homelink import (
 )
 from apothem.harnesses._shared.install_driver_reversal import LEFT_IN_PLACE
 from apothem.harnesses._shared.install_driver_written import kept_file_warnings
+from apothem.harnesses._shared.user_setting import remove_user_setting
 from apothem.lib import install_ledger
 from apothem.lib.install_ledger import LedgerRecord
 
@@ -58,19 +59,21 @@ from apothem.lib.install_ledger import LedgerRecord
 @_profile_option
 @click.option("--dry-run", is_flag=True, help="Preview update without writing files.")
 @_project_option
+@_include_absent_option
 @common_options
 def update(
     harness: str,
     profile: str | None,
     dry_run: bool,
     project: str | None,
+    include_absent: bool,
     quiet: bool,
     verbose: bool,
     output_format: str,
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Re-install a harness adapter configuration from the current profile."""
+    """Reapply the current profile to a harness."""
     _materialize(
         harness,
         profile,
@@ -82,6 +85,7 @@ def update(
         no_color=no_color,
         project=project,
         verbose=verbose,
+        include_absent=include_absent,
     )
 
 
@@ -97,19 +101,21 @@ def _make_updating_alias(name: str) -> click.Command:
         help="Preview update without writing files.",
     )
     @_project_option
+    @_include_absent_option
     @common_options
     def _alias(
         harness: str,
         profile: str | None,
         dry_run: bool,
         project: str | None,
+        include_absent: bool,
         quiet: bool,
         verbose: bool,
         output_format: str,
         no_color: bool,
         json_flag: bool,
     ) -> None:
-        """Alias for update (continuous form). Identical behavior."""
+        """Same as update."""
         _materialize(
             harness,
             profile,
@@ -121,6 +127,7 @@ def _make_updating_alias(name: str) -> click.Command:
             no_color=no_color,
             project=project,
             verbose=verbose,
+            include_absent=include_absent,
         )
 
     return _alias
@@ -315,7 +322,7 @@ def _rollback_harness(
     output_path = _adapter_resolve_output_path(adapter, run.project_root)
     tally.last_output_path = output_path
     if entry.scope == "user":
-        install_root = output_path.parent
+        install_root = _adapter_harness_root(adapter, output_path)
         root_kwargs: dict[str, Path] = {"harness_root": install_root}
     else:
         # Spelled as the install record spells it: an install made through
@@ -382,11 +389,18 @@ def _rollback_harness(
     # could not be read, or because a link leads the install root out of the
     # home, changed nothing, so the install stays recorded and the command can
     # be run again once the ledger is repaired or the link fixed.
-    if not any(
+    stopped = any(
         item.outcome == "error"
         and item.operation in {"shared_retained", "rollback_refused"}
         for item in target_results
-    ):
+    )
+    # A harness that keeps records of its own outside the install record (the
+    # Claude Code plugin records) brings them in line once the rollback ran.
+    after_rollback = getattr(adapter, "after_rollback", None)
+    after: list[MaterializationResult] = []
+    if not stopped and callable(after_rollback) and harness_root is not None:
+        after = after_rollback(record, harness_root=harness_root)
+    if not stopped:
         install_ledger.append_record(
             LedgerRecord.create(
                 harness=entry.package_key,
@@ -397,8 +411,40 @@ def _rollback_harness(
             )
         )
         install_driver.apply_retention(entry.package_key)
+        # Once no project has the harness any more, the setting goes too.
+        after = [*after, *remove_user_setting(entry.package_key)]
     _record_rollback_results(run, tally, harness_id, record, target_results)
+    _record_after_rollback(run, tally, harness_id, after)
     return True
+
+
+def _record_after_rollback(
+    run: _RollbackRun,
+    tally: _RollbackTally,
+    harness_id: str,
+    after: list[MaterializationResult],
+) -> None:
+    """Fold what an adapter's ``after_rollback`` did into *tally*, and report it.
+
+    Each result is listed; a warning (a record the rollback could not take out)
+    also joins the run's warnings and prints in plain output.
+    """
+    for result in after:
+        entry: dict[str, object] = {
+            "harness": harness_id,
+            "outcome": result.outcome,
+            "operation": "rollback",
+            "path": result.path,
+            "message": result.message,
+        }
+        tally.results.append(entry)
+        if result.outcome != "warning":
+            continue
+        tally.warnings.append(entry)
+        if run.fmt != "json":
+            run.con.print(
+                f"[yellow]Warning:[/] {harness_id} - {escape(result.message)}"
+            )
 
 
 def _refuse_reversed(harness_id: str, install_id: str) -> None:
@@ -457,11 +503,13 @@ def _rollback_record(
             message="The install ledger is corrupted.",
             field="harness",
             reason=f"{harness_id}: {exc}.",
-            fix="Inspect the harness ledger for a hand-edited or truncated "
-            "record; rollback cannot proceed against a corrupted ledger.",
+            fix="Run 'apothem doctor'; it names the ledger file and says how to "
+            "fix it.",
         )
         raise _RollbackRefusedError(
-            corrupt, f"[red]✗[/] {harness_id} rollback failed: ledger corrupt."
+            corrupt,
+            f"[red]✗[/] {harness_id} rollback failed: its install ledger "
+            "is damaged; run 'apothem doctor' for the fix.",
         ) from exc
 
     if record is None:
@@ -475,8 +523,9 @@ def _rollback_record(
             message="Nothing to roll back.",
             field="install-id" if install_id is not None else "harness",
             reason=f"{harness_id}: {reason}.",
-            fix="Run 'apothem install' first, or pass an --install-id that "
-            "appears in the harness ledger.",
+            fix="Install first with 'apothem install --harness <name>', check "
+            "--harness and --project, or pass an --install-id that "
+            "the harness's ledger under ~/.apothem/state/ lists.",
         )
         # Mirror uninstall: a batch member's failure is visible in plain
         # mode, not only as a JSON result row.
@@ -594,14 +643,14 @@ def _record_rollback_results(
     default=None,
     metavar="ULID",
     help=(
-        "Roll back the install pass with this ULID, taken from the harness "
-        "install ledger (default: the newest install still in place)."
+        "Undo the install with this id, listed in the harness's ledger under "
+        "~/.apothem/state/ (default: the newest install still in place)."
     ),
 )
 @click.option(
     "--last",
     is_flag=True,
-    help="Roll back the newest install still in place (the default; explicit form).",
+    help="Roll back the newest install still in place (the default).",
 )
 @click.option("--yes", is_flag=True, help="Skip confirmation prompt.")
 @_project_option
@@ -618,7 +667,7 @@ def rollback(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Restore a harness to the state before its recorded install."""
+    """Restore a harness to its state before an install."""
     if install_id is not None and last:
         _emit_expected_error(
             command="rollback",

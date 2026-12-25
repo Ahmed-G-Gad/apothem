@@ -1,8 +1,6 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Codebase isolation (notebook scope).
 
-Scope. Triggered on every NotebookEdit. Covers the project's own notebooks only: a target outside the project root or inside the project's gitignored Apothem working tree (`.apothem/`) is skipped.
+Scope. Triggered on every NotebookEdit. Covers the project's own notebooks only: a target outside the project root or inside the project's Apothem working tree (`.apothem/`) is skipped.
 
 Action. Apply the codebase-isolation scan to the new cell content regardless of cell type — code cells, markdown cells, and existing execution-output cells are all artifacts visible outside the Apothem meta-config locations. Reject plan-internal terminology leaking into a product artifact: bracketed task/mandate identifiers of the shape `<1-3 uppercase letters>-<number>`, phase-campaign names (`Phase-B`, `AD-1`), plan-suite folder names, and internal launch/cleanup narrative.
 
@@ -16,7 +14,7 @@ On hit: STOP. Rewrite the cell in natural domain language. Re-issue the Notebook
 
 Plan-internal identifier(s) {terms} in the new cell for {path}. Rewrite the cell in plain domain language and re-issue the edit; clear any output cells that repeat the id before commit.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The codebase-isolation scan of every notebook cell a NotebookEdit writes, output cells included.
 - **Established by ↑** The PreToolUse NotebookEdit registration in `hooks/hooks.json` and the harness settings templates. `rules/operational-mandates.md` (plan-internal isolation).

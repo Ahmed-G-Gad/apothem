@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the append-only per-install state ledger.
 
 Covers ULID ordering/uniqueness, record round-trip through the durable append,
@@ -126,10 +124,14 @@ def test_two_installs_produce_two_records(tmp_path: Path) -> None:
 
 def test_latest_record_filters_by_root_and_kind(tmp_path: Path) -> None:
     state = tmp_path / "state"
-    install_a = LedgerRecord.create(harness="cursor", root="/proj-a", kind="install")
-    install_b = LedgerRecord.create(harness="cursor", root="/proj-b", kind="install")
+    install_a = LedgerRecord.create(
+        harness="grok_build", root="/proj-a", kind="install"
+    )
+    install_b = LedgerRecord.create(
+        harness="grok_build", root="/proj-b", kind="install"
+    )
     uninstall_a = LedgerRecord.create(
-        harness="cursor",
+        harness="grok_build",
         root="/proj-a",
         kind="uninstall",
         install_id=install_a.install_id,
@@ -138,18 +140,18 @@ def test_latest_record_filters_by_root_and_kind(tmp_path: Path) -> None:
         append_record(rec, state_root=state)
 
     # Default kind=install, scoped to /proj-a, skips the later uninstall marker.
-    latest_a = latest_record("cursor", root="/proj-a", state_root=state)
+    latest_a = latest_record("grok_build", root="/proj-a", state_root=state)
     assert latest_a is not None
     assert latest_a.install_id == install_a.install_id
     assert latest_a.kind == "install"
 
     # kind=None returns the most recent record of any kind for the root.
-    any_a = latest_record("cursor", root="/proj-a", kind=None, state_root=state)
+    any_a = latest_record("grok_build", root="/proj-a", kind=None, state_root=state)
     assert any_a is not None
     assert any_a.kind == "uninstall"
 
     # A different root is unaffected.
-    latest_b = latest_record("cursor", root="/proj-b", state_root=state)
+    latest_b = latest_record("grok_build", root="/proj-b", state_root=state)
     assert latest_b is not None
     assert latest_b.install_id == install_b.install_id
 
@@ -306,15 +308,15 @@ def test_find_record_root_guard_rejects_a_different_root(tmp_path: Path) -> None
     # An install-id is unique per pass, but the root guard rejects a record
     # resolved from a different install root outright.
     state = tmp_path / "state"
-    record = LedgerRecord.create(harness="cursor", root="/proj-a", kind="install")
+    record = LedgerRecord.create(harness="grok_build", root="/proj-a", kind="install")
     append_record(record, state_root=state)
 
     assert (
-        find_record("cursor", record.install_id, root="/proj-a", state_root=state)
+        find_record("grok_build", record.install_id, root="/proj-a", state_root=state)
         == record
     )
     assert (
-        find_record("cursor", record.install_id, root="/proj-b", state_root=state)
+        find_record("grok_build", record.install_id, root="/proj-b", state_root=state)
         is None
     )
 
@@ -430,7 +432,7 @@ def test_final_line_nested_too_deep_reads_as_a_torn_append(tmp_path: Path) -> No
 
 def test_an_install_record_keeps_the_interpreter_it_wrote_into_hooks() -> None:
     record = LedgerRecord.create(
-        harness="cursor", root="/p", kind="install", python_bin="/usr/bin/python3"
+        harness="grok_build", root="/p", kind="install", python_bin="/usr/bin/python3"
     )
 
     stored = json.loads(record.to_json_line())
@@ -440,7 +442,7 @@ def test_an_install_record_keeps_the_interpreter_it_wrote_into_hooks() -> None:
 
 
 def test_a_record_without_an_interpreter_stores_no_python_bin() -> None:
-    record = LedgerRecord.create(harness="cursor", root="/p", kind="install")
+    record = LedgerRecord.create(harness="grok_build", root="/p", kind="install")
 
     stored = json.loads(record.to_json_line())
 

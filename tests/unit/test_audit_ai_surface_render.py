@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the AI-surface rendering tail.
 
 ``scan_ai_surfaces`` ends in three functions that turn scans, coherence

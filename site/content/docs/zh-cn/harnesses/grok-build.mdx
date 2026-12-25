@@ -1,0 +1,118 @@
+---
+title: "Grok Build"
+description: "Apothem 在项目中为 Grok Build 桌面应用和终端应用设置什么、每个应用读取哪个文件、如何信任钩子，以及还有哪些工具会加载这些规则。"
+machineTranslated: true
+sourceHash: "55760db2d9c4b0a7"
+---
+
+SpaceX Super Intelligence LLC 出品的 Grok Build 有桌面应用和终端应用 `grok`，两者在同一项目上工作。一次安装即可同时设置两者：项目中的一个规则文件、子代理和一个钩子，以及用户主目录中的 Apothem 技能。此适配器已正式可用（GA）。
+
+## 安装
+
+```bash
+apothem install --harness grok-build --project /path/to/project
+```
+
+**然后在终端应用中信任该项目：** 输入 `/hooks-trust`，或用
+`grok --trust` 启动它。在此之前它不运行任何项目钩子。它把你的回答保存在
+`~/.grok/trusted_folders.toml` 中。桌面应用无需任何步骤，也无需重启。
+
+## 写入的内容
+
+| 路径 | 是什么 | 桌面应用 | 终端应用 |
+| --- | --- | --- | --- |
+| `<project>/.cursor/rules/apothem-rules.mdc` | 一个 Apothem 区块，含你的配置档案和规则摘要。其后你的文字保持不变 | 是 | 是 |
+| `<project>/.cursor/agents/` | [子代理](#子代理)，每个一个文件 | 是 | 否 |
+| `<project>/.grok/agents/` | 同样的子代理 | 仅在第三方导入开启时 | 是 |
+| `<project>/.cursor/hooks.json` | 一个[钩子](#钩子)，添加到你现有的内容中 | 是 | 信任后 |
+| `<project>/.apothem/` | 钩子脚本（位于 `support/grok-build/hooks/`）和项目数据 | 经由钩子 | 经由钩子 |
+| `~/.agents/skills/` | [技能，以及作为技能的命令](/docs/harnesses#skills-in-your-user-home) | 是 | 是 |
+| `~/.config/apothem/rules/`、`templates/` | 完整的规则和模板 | 经由规则文件 | 经由规则文件 |
+
+**第三方导入**指桌面设置项“Include Third-Party Plugins, Skills, and Other
+Configs”，位于 Settings 中的 Third-Party Imports 下。它默认开启。
+
+- **规则文件在每个会话中加载**（`alwaysApply: true`），两个应用都如此（[桌面规则](https://docs.grok.com/build/agents-window/rules)、[终端规则](https://docs.grok.com/build/features/project-rules)）。让它的文件头保持在顶部：Grok Build 从中读取规则类型。
+- **技能只留在本机。** Grok Build 不把 `~/.agents/skills/` 复制到云端或远程 SSH 会话（[skills](https://docs.grok.com/build/agents-window/skills)）。
+- **技能键。** 带 `disable-model-invocation: true` 的技能只在你键入其名称时运行。Grok Build 没有记载 `allowed-tools`，因此技能的工具列表不会让任何东西免询问运行。对于它未列出的 `user-invocable`、`allowed-tools` 和
+  `argument-hint`，Apothem 尚未确认它如何处理。
+- **省略的名称：** `goal`、`plan` 和 `research`。终端应用有自己的 `/plan` 和
+  `/goal`（[命令](https://docs.grok.com/build/modes-and-commands)），另一个读取该文件夹的工具有 `/research`。
+- **MCP 服务器仍归你管理：** 两个应用共用 `.cursor/mcp.json`，桌面应用用
+  `~/.cursor/mcp.json`，终端应用用其 `config.toml` 中的 `[mcp_servers]`。
+- **你的用户规则仍归你管理，** 位于桌面应用的 Customize 页面。
+
+**浏览器与桌面：** 浏览器控制内置于桌面应用（其 Browser 工具）；终端应用没有。桌面控制来自你添加的 MCP 服务器。
+
+### 另外两个工具会加载该规则文件
+
+安装会打印一条指明两者的说明。区块中关于子代理和钩子的内容不适用于它们。
+
+- **[Devin Desktop](/docs/harnesses/windsurf)** 默认导入 `.cursor/rules/*.mdc`，并让这一个在每个会话中启用。要停止导入，在项目的 `.devin/config.json` 或
+  `~/.config/devin/config.json`（Windows 上为
+  `%APPDATA%\devin\config.json`）的 `"read_config_from"` 下设置 `"cursor": false`。这也会使它停止导入
+  `.cursor/mcp.json` 中的 MCP 服务器。
+- **[另一个工具](/docs/harnesses/hermes)** 只在项目没有该工具自己的指令文件，也没有 `AGENTS.override.md`、`AGENTS.md` 或 `CLAUDE.md` 时加载它。
+
+## 子代理
+
+[项目中的子代理文件](/docs/harnesses#helper-files-in-a-project)说明了 git 和同名文件的情况。安装不向 `~/.cursor/agents/` 或 `~/.grok/agents/` 写入任何内容。
+
+**Grok Build 无法限制子代理的工具。** 每个子代理获得其父代理的全部工具。唯一的限制是 `readonly: true`：不能编辑文件，也不能运行会改变内容的 shell 命令（[subagents](https://docs.grok.com/build/agents-window/subagents)）。
+
+| 子代理 | 会怎样 |
+| --- | --- |
+| `citation-auditor`、`convention-auditor`、`fact-checker`、`memory-auditor`、`research-scout` | 只读，且由 Grok Build 强制执行 |
+| `dependency-auditor`、`design-critic`、`prompt-evaluator`、`quality-gate`、`security-scanner` | **仅靠指令实现只读。** `readonly` 会同时阻止它们的测试和 linter，因此不设置。描述中不再写 read-only，但指令中仍然写着，并提到一个此文件并不具备的工具限制 |
+| `mcp-builder`、`refactor-surgeon` | 按设计会写文件 |
+
+- **不写入模型或轮次上限，** 因此子代理使用其父代理的模型。
+- **如果两个文件夹中有同名项，** 桌面应用使用 `.cursor/agents/` 中的那份。其文档没有说明是否也加载另一份。
+- **桌面应用还会加载 `.claude/agents/` 和 `~/.claude/agents/`。** Apothem 的 Claude Code
+  安装这两处都不写入，因此那里只有你自己的文件。
+- **终端应用的文档没有给出文件格式。** Apothem 使用桌面文档描述的格式。
+
+## 钩子
+
+[项目中的钩子](/docs/harnesses#hooks-in-a-project)说明了机器路径、被拒绝的路径和你自己的钩子。两个应用都读取 `.cursor/hooks.json`（[桌面](https://docs.grok.com/build/agents-window/hooks)、[终端](https://docs.grok.com/build/features/hooks)）。
+
+只有一个钩子 `sessionStart`。它向模型提供会话详情、技能索引、记忆和计划的摘要，以及常设规则。它不阻断任何操作，桌面应用不等待它。
+
+- **在终端应用中它可能没有效果。** 文档没有说明钩子的输出在那里是否到达模型。
+- **在云端会话中，它在会话开始时不运行。**
+- **没有注册其他任何内容。** 上下文大小计数器要等到测试表明其文字能到达模型之后才加入。对写入、编辑、shell 命令和提问的检查，以及会话结束规程，在这里都不运行。
+- **团队会提交 `hooks.json`，** 而 Apothem 的条目引用你机器上的路径。仅当团队共享这些路径时才提交它。在别处，钩子会失败，会话继续。
+- **在 Windows 上，命令以 `& ` 开头，** 因为桌面应用使用 PowerShell。终端应用的文档没有指明其 shell。
+- **该文件必须是纯 JSON。** 含注释、尾随逗号或错误的 `hooks` 值时，安装以 `config.unparseable` 停止，不改动该文件，并移除它刚开始写入的项目文件。
+
+### 与 Claude Code 同时使用
+
+第三方导入开启时，桌面应用还会运行 `~/.claude/settings.json` 以及项目的 `.claude/settings.json` 和 `.claude/settings.local.json` 中的钩子。如果你也为
+Claude Code 安装了 Apothem，两套都会运行。会话文字仍只到达一次：两份副本在十秒内互相检查，之后的启动（例如上下文压缩之后）会再次提供该文字。Claude Code 的上下文大小计数器也会运行。
+
+要在这里只运行本钩子，关闭第三方导入。这也会停止导入其他插件、技能和配置。
+
+{/* TODO(clarify): 桌面应用的默认钩子超时时间（该条目设为 30
+秒）、终端应用运行钩子命令所用的 shell，以及会话开始钩子的输出在终端应用中是否到达模型；见
+src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md 的 Hooks
+章节。 */}
+
+## 检查、更新与卸载
+
+[通用章节](/docs/harnesses#check-update-and-uninstall)涵盖这三项。针对 Grok Build：
+
+- **更新**还会移除早期版本放在 `.apothem/support/` 下另一个文件夹中的钩子脚本。
+- **卸载**还会移除 Apothem 在规则文件中写入的文件头。当 `hooks.json`
+  中没有其他内容时会删除它，即使该文件是你创建的。删除前先保存备份。
+
+## 问题与解决办法
+
+| 现象 | 处理办法 |
+| --- | --- |
+| Grok Build 没有列出任何 Apothem 子代理 | 即使文件缺失 `verify` 也会通过，因此运行 `apothem diff --harness grok-build --project /path/to/project`。如果它列出了某个子代理文件夹，用相同的选项运行 `apothem update`。否则，检查项目是否在应用中打开，并开启新聊天 |
+| 钩子在终端应用中不运行 | 信任该项目：`/hooks-trust`，或 `grok --trust` |
+| 钩子在桌面应用中不运行 | 查看 Customize 中的 Hooks 标签页，或 Hooks 输出通道。来自另一台机器的文件引用的是那台机器的 Python：在本机运行 `apothem update --harness grok-build --project /path/to/project` |
+| `hooks.json` 出现 `config.unparseable` | 修正注释、尾随逗号或 `hooks` 值后重新安装，或自行添加 `sessionStart` 条目 |
+| Apothem 文字在桌面应用中出现两次 | 它同时运行了 Claude Code 的钩子。[关闭第三方导入](#与-claude-code-同时使用) |
+
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

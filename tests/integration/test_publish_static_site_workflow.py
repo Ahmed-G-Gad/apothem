@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Only a run on main can publish the static site.
 
 These assertions read the in-tree workflow, not live GitHub. The workflow runs

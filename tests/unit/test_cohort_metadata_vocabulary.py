@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Consistency tests for the canonical cohort-metadata vocabulary.
 
 ``src/apothem/schemas/cohort-metadata-vocabulary.yaml`` is the single
@@ -65,6 +63,31 @@ def test_plan_design_applicability_matches_handoff_manifest() -> None:
         (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
     )
     actual = sorted(hm["plan_design"]["properties"]["applicability"]["enum"])
+    assert declared == actual
+
+
+def test_plan_verify_mode_matches_handoff_manifest() -> None:
+    vocab = _vocab()
+    declared = sorted(vocab["status_vocabulary"]["plan_verify_mode"]["values"])
+    hm = yaml.safe_load(
+        (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
+    )
+    modes = hm["plan_verify"]["properties"]
+    actual = sorted(key for key in modes if key != "findings_path")
+    assert declared == actual
+
+
+def test_plan_verify_verdict_matches_handoff_manifest() -> None:
+    vocab = _vocab()
+    declared = sorted(vocab["status_vocabulary"]["plan_verify_verdict"]["values"])
+    hm = yaml.safe_load(
+        (_SCHEMAS / "handoff-manifest.yaml").read_text(encoding="utf-8")
+    )
+    modes = hm["plan_verify"]["properties"]
+    actual = sorted(
+        set(modes["readiness"]["properties"]["verdict"]["enum"])
+        | set(modes["conformance"]["properties"]["verdict"]["enum"])
+    )
     assert declared == actual
 
 

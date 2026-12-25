@@ -5,17 +5,17 @@
     "email": "me@ahmedgad.com",
     "url": "https://github.com/ahmed-g-gad"
   },
-  "description": "Marketplace for the Apothem plugin: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand, bundled with the self-contained Apothem engine that materializes native configs for 17 AI harnesses.",
+  "description": "Marketplace for the Apothem plugin. Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
   "version": "1.6.0",
   "metadata": {
-    "description": "Marketplace for the Apothem plugin: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand, bundled with the self-contained Apothem engine that materializes native configs for 17 AI harnesses.",
+    "description": "Marketplace for the Apothem plugin. Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
     "version": "1.6.0"
   },
   "plugins": [
     {
       "name": "apothem",
       "source": "./plugins/claude-code",
-      "description": "Host-agnostic AI-harness configuration catalog: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand — bundled with the self-contained Apothem engine that materializes native configs for 17 harnesses behind a conformity governance gate and signed releases.",
+      "description": "Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
       "author": {
         "name": "Ahmed G. Gad",
         "email": "me@ahmedgad.com",
@@ -39,7 +39,7 @@
         "hardening",
         "release-deploy",
         "governance-gate",
-        "17-harnesses",
+        "20-harnesses",
         "signed-releases"
       ]
     }

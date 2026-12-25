@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """copilot-instructions-presence-grep: GitHub Copilot surface presence check.
 
 Why this enforcement exists. GitHub Copilot is one of the three canonical
@@ -10,8 +8,7 @@ AI-surface canon requires. This check is the presence-and-structure floor that
 keeps Copilot a faithful mirror of the shared disciplines.
 
 Asserts that ``.github/copilot-instructions.md`` exists at the GitHub-canonical
-path, begins with a canonical Markdown banner (the single-line SPDX header or
-the HTML-comment authorship block), and carries the nine canonical level-2
+path and carries the nine canonical level-2
 sections in the prescribed order with exact heading text. The check is invoked
 at orchestrator dispatch time (the orchestrator passes ``content`` and
 ``path``); when ``path`` is absent the check reads
@@ -21,10 +18,9 @@ installed conformity tree), hook-mode dispatches degrade to a pass-through —
 there is no working-tree Copilot surface to assert against.
 
 Verdict matrix:
-    pass    — file exists, banner is a canonical Markdown variant, all
-              nine canonical sections present in order with exact headings.
-    fail    — any of: file absent, banner absent or not a Markdown variant,
-              any canonical section absent, sections out of order, or a
+    pass    — file exists and all nine canonical sections are present in
+              order with exact headings.
+    fail    — any of: file absent, any canonical section absent, sections out of order, or a
               section's heading text differs from the canonical form.
 """
 
@@ -57,7 +53,7 @@ TARGET_RELATIVE: Final[Path] = Path(".github") / "copilot-instructions.md"
 CANONICAL_SECTIONS: Final[tuple[str, ...]] = (
     "Project Context",
     "Coding Conventions",
-    "File Headers",
+    "Licensing",
     "Plans Discipline",
     "Structured Inquiry Behavior",
     "Forbidden Patterns",
@@ -66,22 +62,9 @@ CANONICAL_SECTIONS: Final[tuple[str, ...]] = (
     "Pointers",
 )
 
-# The canonical Markdown banner comes in two accepted forms: the single-line
-# SPDX header (``<!-- SPDX-License-Identifier: MIT -->`` — the per-file
-# authorship form ratified at the File Headers discipline) and the
-# HTML-comment block whose body is the hash-form authorship banner (open
-# delimiter on its own line, AUTHOR_MARK between, close delimiter within the
-# scan budget).
-AUTHOR_MARK: Final[str] = "Copyright (c) Ahmed G. Gad"
-SPDX_MARK: Final[str] = "SPDX-License-Identifier:"
-HTML_OPEN: Final[str] = "<!--"
-HTML_CLOSE: Final[str] = "-->"
-BANNER_SCAN_LINE_BUDGET: Final[int] = 20
-
 H2_LINE_RE: Final[re.Pattern[str]] = re.compile(r"^##\s+(.+?)\s*$")
 
 RULE_FILE_ABSENT: Final[str] = "COPILOT_FILE_ABSENT"
-RULE_BANNER_ABSENT: Final[str] = "COPILOT_BANNER_ABSENT"
 RULE_SECTION_ABSENT: Final[str] = "COPILOT_SECTION_ABSENT"
 RULE_SECTION_OUT_OF_ORDER: Final[str] = "COPILOT_SECTION_OUT_OF_ORDER"
 
@@ -99,7 +82,7 @@ class Finding:
 def _anchor_relative(path: Path) -> Path | None:
     """Return *path* relative to the repo root or its matched hook scope, else None.
 
-    The apothem repo root is tried first; when the path is outside it, the
+    The Apothem repo root is tried first; when the path is outside it, the
     configured conformity scopes (hook-capable harness roots, via
     ``gate.scope_relative_path``) are tried. ``None`` means the path is under no
     anchor — there is no scope to resolve the Copilot surface against.
@@ -118,76 +101,11 @@ def _anchor_relative(path: Path) -> Path | None:
 def _is_target_path(path: Path) -> bool:
     """Return True when *path* is the GitHub-canonical Copilot surface.
 
-    Scope-aware: the surface is recognised whether the path is under the apothem
+    Scope-aware: the surface is recognised whether the path is under the Apothem
     repo root or under a hook scope (e.g. ``~/.claude/.github/copilot-instructions.md``).
     """
     rel = _anchor_relative(path)
     return rel is not None and rel == TARGET_RELATIVE
-
-
-def _check_banner(content_lines: list[str]) -> Finding | None:
-    """Verify the file opens with a canonical Markdown banner variant.
-
-    Two forms pass: the single-line SPDX header
-    (``<!-- SPDX-License-Identifier: MIT -->``) and the HTML-comment
-    block carrying the AUTHOR_MARK between its delimiters.
-    """
-    if not content_lines:
-        return Finding(
-            line=1,
-            match="",
-            context="file is empty; expected canonical Markdown banner at line 1",
-            rule=RULE_BANNER_ABSENT,
-        )
-    first_line = content_lines[0].strip()
-    if (
-        first_line.startswith(HTML_OPEN)
-        and first_line.endswith(HTML_CLOSE)
-        and SPDX_MARK in first_line
-    ):
-        # Single-line SPDX header form — canonical per the File Headers
-        # discipline; no block scan needed.
-        return None
-    if content_lines[0].strip() != HTML_OPEN:
-        return Finding(
-            line=1,
-            match=content_lines[0],
-            context=(
-                f"first line is not the canonical Markdown variant opener {HTML_OPEN!r}"
-            ),
-            rule=RULE_BANNER_ABSENT,
-        )
-    scan_end = min(len(content_lines), BANNER_SCAN_LINE_BUDGET)
-    saw_author_mark = False
-    saw_close = False
-    for idx in range(1, scan_end):
-        line = content_lines[idx]
-        if AUTHOR_MARK in line:
-            saw_author_mark = True
-        if line.strip() == HTML_CLOSE:
-            saw_close = True
-            break
-    if not saw_author_mark:
-        return Finding(
-            line=1,
-            match=content_lines[0],
-            context=(
-                f"banner opener present but {AUTHOR_MARK!r} not found within"
-                f" the first {BANNER_SCAN_LINE_BUDGET} lines"
-            ),
-            rule=RULE_BANNER_ABSENT,
-        )
-    if not saw_close:
-        return Finding(
-            line=1,
-            match=content_lines[0],
-            context=(
-                f"banner opener present but {HTML_CLOSE!r} not found within"
-                f" the first {BANNER_SCAN_LINE_BUDGET} lines"
-            ),
-            rule=RULE_BANNER_ABSENT,
-        )
-    return None
 
 
 def _extract_h2_sequence(content_lines: list[str]) -> list[tuple[int, str]]:
@@ -311,9 +229,6 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     content_lines = body.split("\n")
 
     findings: list[Finding] = []
-    banner_finding = _check_banner(content_lines)
-    if banner_finding is not None:
-        findings.append(banner_finding)
     findings.extend(_check_sections(content_lines))
 
     return GrepResult(

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 cff-version: 1.2.0
 message: "If you use Apothem in your research or tooling, please cite it using the metadata below."
 title: "Apothem"
@@ -8,8 +6,8 @@ abstract: >
   Apothem is a host-agnostic AI harness configuration manager. It provides
   a unified shared-profile schema and a set of harness adapters that materialize
   per-harness configuration files from a single source of truth, enabling
-  consistent AI assistant behavior across seventeen AI assistant harnesses —
-  among them Claude Code, Cursor, Gemini CLI, and GitHub Copilot.
+  consistent AI assistant behavior across twenty AI assistant harnesses —
+  among them Claude Code, Gemini CLI, GitHub Copilot, and Grok Build.
 version: "1.6.0"
 date-released: "2026-11-28"
 license: MIT
@@ -20,9 +18,9 @@ keywords:
   - llm
   - developer-tools
   - claude-code
-  - cursor
   - gemini-cli
   - github-copilot
+  - grok-build
   - harness
   - configuration-management
   - automation
@@ -56,5 +54,5 @@ preferred-citation:
     - configuration-management
   abstract: >
     Apothem is a host-agnostic AI harness configuration manager that
-    materializes one shared profile into the native configuration of seventeen
+    materializes one shared profile into the native configuration of twenty
     AI assistant harnesses.

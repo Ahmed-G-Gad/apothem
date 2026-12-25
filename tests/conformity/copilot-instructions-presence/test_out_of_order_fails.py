@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator emits COPILOT_SECTION_OUT_OF_ORDER when canonical order breaks."""
 
 from __future__ import annotations
@@ -19,7 +17,7 @@ def test_out_of_order_fails(
     swapped_sections = (
         "Coding Conventions",  # swapped with "Project Context"
         "Project Context",
-        "File Headers",
+        "Licensing",
         "Plans Discipline",
         "Structured Inquiry Behavior",
         "Forbidden Patterns",

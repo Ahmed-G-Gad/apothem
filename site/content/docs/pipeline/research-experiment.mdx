@@ -1,72 +1,44 @@
 ---
 title: "/research-experiment"
-description: "/research-experiment — Executes the designed study and captures raw data with full provenance plus a reproducibility manifest (environment, seed, protocol, version pins)."
+description: "Runs the designed study and records everything needed to repeat it."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Principal Investigator (execution)
-- **Pipeline position:** mid-chain
+Stage 8. Runs the study exactly as the frozen plan says and records every trial, failed
+ones included.
 
-Executes the designed study or experiment and captures raw data with full provenance. Guarantees reproducibility: records the environment, seed, protocol log, and version pins so an independent party can re-run.
+## Usage
 
-## Canonical invocation
-
-```bash
-/research-experiment
+```text
+/research-experiment [--suite-name NAME] [--override] [--data-dir PATH] [--seed N] [--dry-run]
 ```
 
-With arguments:
+It starts only when you type it.
 
-```bash
-/research-experiment [--suite-name NAME]
-```
+| Argument | What it does |
+| --- | --- |
+| `--data-dir PATH` | Where the raw data goes. |
+| `--seed N` | The random seed. |
+| `--dry-run` | Checks the protocol, environment and data folder, and says whether the run is ready. |
 
-## Inputs
+It asks for the folder and the seed when you leave them out.
+See the [rules the research stages share](/docs/pipeline#rules-the-research-stages-share) for `--suite-name` and `--override`.
 
-`_inputs/study-design.md` (the design) and `_inputs/preregistration.md` (the frozen analysis plan).
+It needs `_inputs/study-design.md` and `_inputs/preregistration.md`.
 
-## Outputs
+## What to expect
 
-`_outputs/experiment-log.md` (the timestamped protocol trace, plus the close-out record of an autonomous campaign), the raw data at a host-natural location, and `_outputs/reproducibility-manifest.md` (environment, seed, protocol, version pins).
+- Pilot runs only set budgets and ranges. They are never reported as results.
+- The experiment's code is tested before any data is collected.
+- A change during the run is logged as a deviation; the frozen plan stays as it is.
+- An automatic loop that tries changes and keeps the better ones is off unless you turn
+  it on. You confirm its target, metric, data sets and budget once. Its result counts as
+  exploratory unless a set of data nobody had touched confirms it at the end.
 
-## Downstream
+## What it writes
 
-/research-analysis (downstream consumer)
+- Raw data in your project, such as `data/`. It is only added to, never changed.
+- `_outputs/experiment-log.md`: every step and trial.
+- `_outputs/reproducibility-manifest.md`: environment, seeds, versions, hashes and how to
+  run it again.
 
-## Workflow phases
-
-The command follows the standard `/research` pipeline workflow:
-
-1. **Load context** — Read the study design and the preregistration.
-2. **Verify the Sequence Gate** — Confirm `_inputs/study-design.md` exists; otherwise halt with `Blocked: run /research-design first`.
-3. **Run & record** — Execute the protocol; capture raw data with provenance; log the timestamped protocol trace.
-4. **Capture reproducibility** — Record environment, seed, protocol, and version pins.
-5. **Update the handoff manifest** — Record the data location and the reproducibility manifest.
-6. **Emit the log** — `_outputs/experiment-log.md` + raw data + `_outputs/reproducibility-manifest.md`.
-
-## Rigor floor
-
-Execution runs a pilot pass to calibrate budgets and ranges, then the full comparison under a declared compute-utilization plan (core allocation, memory ceilings, safe parallelization of independent repetitions). Each stochastic method runs its preregistered repetition regime with recorded seeds and logged hardware. An opt-in, default-off autonomous experiment loop is available. Against a frozen harness it proposes a change to a single mutable target, states a falsifiable prediction before each run, and runs it at the fixed budget. The primary metric is read from the run log as two signals: a search signal that steers the loop, and an admission signal from a disjoint set, which confirms or rejects a change before it is retained: the change must clear the search stage, then beat the incumbent on admission by more than the stated noise margin (or tie it while reducing complexity). Every trial is journaled and every admission query is counted and disclosed.
-
-A final untouched set is evaluated once, at close-out. A campaign with none labels its result selection-contaminated and exploratory, and any figure the campaign reports is re-measured under the repetition regime above. The operator confirms the target, harness, metric, evaluation sets, acceptance rule, budget, and workspace once, and may fix stop criteria; at stopping, the close-out record (trial, keep, discard, crash, and admission-query counts, the gain over baseline, and the untouched-set result) goes into the experiment log so the analysis stage can classify the loop-selected result.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /research-design first | No study design | Run `/research-design` to produce `_inputs/study-design.md` |
-| Run not reproducible | Missing seed / environment record | Record the full reproducibility manifest before proceeding |
-| Protocol deviation undocumented | Mid-run change not logged | Log the deviation in the experiment log; disclose at analysis |
-| Loop result presented as confirmatory | The loop steered on its admission set, or no untouched set was read at close-out | Label the result selection-contaminated and exploratory; the search signal steers, the admission signal decides, and the untouched set is read once |
-
-## Examples
-
-```bash
-# Run the designed study and capture reproducible raw data
-/research-experiment --suite-name <name>
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Commands reference](/docs/reference/commands)
+Next: [`/research-analysis`](/docs/pipeline/research-analysis).

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Seeds the workspace for this case (runs only with --scaffold).
 set -euo pipefail

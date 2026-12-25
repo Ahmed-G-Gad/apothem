@@ -9,8 +9,6 @@ disable-model-invocation: true
 allowed-tools: ""
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Hello Skill
 
 > The smallest viable skill. Use it as a template when authoring a new skill folder.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator passes when the LICENSE carries a parseable author line."""
 
 from __future__ import annotations

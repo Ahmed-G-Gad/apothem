@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Compute-Utilization Plan
 
 Reference surface for the [`research-suite`](../SKILL.md) skill. Houses the
@@ -14,7 +12,7 @@ the router's entry-point stays tight.
 - [Automated Configuration on Disjoint Splits](#automated-configuration-on-disjoint-splits)
 - [Execution Plan](#execution-plan)
 - [Reproducibility Floor](#reproducibility-floor)
-- [Bindings (§0.j five-direction)](#bindings-0j-five-direction)
+- [Bindings](#bindings)
 
 This surface adds operational detail to an existing rigor mandate; it
 operationalizes **R2 (reproducibility)** and introduces no new R-mandate —
@@ -26,17 +24,21 @@ compared method spend the same measured budget, and it records the environment,
 seeds, and hardware so an independent party reproduces the study under an
 equivalent plan.
 
+**Scope.** This surface applies when the method family in the discipline profile ([`discipline-profile.md`](discipline-profile.md)) compares computational methods, or any methods that spend a measurable budget (time, evaluations, samples, materials). A study that compares no methods records this surface as not applicable.
+
 ## Unified Budget Parity
 
 One budget governs every method in a comparison; the budget is not a
 per-method privilege.
 
 - **One budget across all compared methods.** The comparison MUST allot each
-  method the same per-trial budget, measured as equal wall-clock time AND —
-  where an evaluation count is meaningful for the method family — equal
-  evaluation count. When both measures apply, the study MUST report BOTH so a
-  reader sees the comparison is fair on each axis; a study that reports only
-  one axis MUST state why the other does not apply.
+  method the same per-trial budget, capped on the measure the plan names:
+  wall-clock time, or an evaluation count where one is meaningful for the
+  method family. Where both measures apply, the study MUST report the
+  comparison at equal wall-clock time AND at equal evaluation count, read from
+  recorded trajectories or from separate runs, because one run cannot be equal
+  on both. A study that reports only one axis MUST state why the other does
+  not apply.
 - **The budget is fixed in advance, not an optimization target.** The
   per-trial budget MUST be set before the runs and MUST NOT itself be tuned to
   favor one method. A fixed budget is what makes trials comparable across
@@ -77,7 +79,7 @@ fair comparison and MUST be disclosed.
 - **Disclose untuned comparator use as a limitation.** Where a comparator is
   run at its untuned default configuration rather than tuned on the training
   split, that choice MUST be disclosed as a limitation — an untuned comparator
-  may understate its own contribution, and the comparison MUST not present its
+  may understate its own contribution, and the comparison MUST NOT present its
   result as the comparator's best.
 
 ## Execution Plan
@@ -98,7 +100,10 @@ spending is result-invariant.
   NOT change any repetition's result. Each repetition MUST carry its own fixed,
   recorded seed and its own fixed per-trial budget, enforced per-run and never
   shared across co-resident runs — so a repetition yields the same observation
-  whether it ran alone or beside others.
+  whether it ran alone or beside others. Under a wall-clock budget or on
+  nondeterministic hardware exact identity cannot hold; there, a few
+  repetitions are also run alone, and the difference MUST stay within the
+  run-to-run variation.
 
 ## Reproducibility Floor
 
@@ -114,7 +119,7 @@ The plan closes on a recorded floor that an independent party can stand on.
   plan and reaches the same observations. A floor that is followed but not
   recorded satisfies nothing an external reader can check.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The budget-parity, tuning-split, parallelization, and reproducibility-floor decisions in `/research-design` (Phase 4). ● The Phase 1 compute plan and the Phase 4 reproducibility manifest in `/research-experiment`.
 - **Satisfies →** ● The [`research-suite`](../SKILL.md) skill's reference-surface obligation (the compute-utilization plan loads selectively, beside the router).

@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Redirect stubs for docs pages the site no longer has.
 //
 // The site is a static export with no server-side redirects, so a removed
@@ -19,6 +17,8 @@ import { redirectStubHtml } from './trailing-slash-redirects.mjs';
 /** Old route -> route of the page that replaces it, both without the locale. */
 export const MOVED_PAGES = {
 	'docs/blog/posts/v1-0-1-release': 'docs/blog',
+	'docs/reference/authorship-header': 'docs/reference/licensing',
+	'docs/adr/0002-one-line-spdx-header': 'docs/adr/0002-licensing-declared-once',
 };
 
 /**

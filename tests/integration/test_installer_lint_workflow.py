@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every pull request runs the installer lint the Pages build runs.
 
 ``publish-static-site.yml`` lints its ``site/dist/`` copies of the installers

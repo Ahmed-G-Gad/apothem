@@ -12,8 +12,8 @@
       "code": "harness.unknown",
       "field": "harness",
       "files_written": [],
-      "fix": "Use one of: antigravity, claude-code, codex, cursor, gemini-cli, github-copilot, hermes, kimi-code, open-claw, opencode, qwen-code, windsurf, codebuddy, kiro, trae, zed, glm, or use 'all' for batch lifecycle commands.",
-      "message": "Apothem validation failed.",
+      "fix": "Use one of: antigravity, claude-code, cline, codex, deepseek-harness, gemini-cli, github-copilot, grok-build, hermes, kimi-code, muse-code, open-claw, opencode, qwen-code, windsurf, codebuddy, kiro, trae, zed, glm, or 'all' where the command accepts it.",
+      "message": "Unknown harness.",
       "reason": "'all' is not a supported harness.",
       "safe_value": null
     },
@@ -26,5 +26,5 @@
     "status": "error",
     "warnings": []
   },
-  "stdout": "{\"schema_version\": 1, \"status\": \"error\", \"command\": \"diff\", \"harness\": \"all\", \"profile_path\": \"<HOME>/.config/apothem/profile.yaml\", \"project\": null, \"files_written\": [], \"results\": [], \"warnings\": [], \"error\": {\"code\": \"harness.unknown\", \"message\": \"Apothem validation failed.\", \"field\": \"harness\", \"reason\": \"'all' is not a supported harness.\", \"fix\": \"Use one of: antigravity, claude-code, codex, cursor, gemini-cli, github-copilot, hermes, kimi-code, open-claw, opencode, qwen-code, windsurf, codebuddy, kiro, trae, zed, glm, or use 'all' for batch lifecycle commands.\", \"safe_value\": null, \"files_written\": []}}\n"
+  "stdout": "{\"schema_version\": 1, \"status\": \"error\", \"command\": \"diff\", \"harness\": \"all\", \"profile_path\": \"<HOME>/.config/apothem/profile.yaml\", \"project\": null, \"files_written\": [], \"results\": [], \"warnings\": [], \"error\": {\"code\": \"harness.unknown\", \"message\": \"Unknown harness.\", \"field\": \"harness\", \"reason\": \"'all' is not a supported harness.\", \"fix\": \"Use one of: antigravity, claude-code, cline, codex, deepseek-harness, gemini-cli, github-copilot, grok-build, hermes, kimi-code, muse-code, open-claw, opencode, qwen-code, windsurf, codebuddy, kiro, trae, zed, glm, or 'all' where the command accepts it.\", \"safe_value\": null, \"files_written\": []}}\n"
 }

@@ -1,42 +1,41 @@
 ---
-title: "Apothem versus konfigurasi OpenCode manual"
-description: "Memelihara konfigurasi, perintah, skill, dan agen OpenCode dengan tangan versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah OpenCode"
+description: "Yang Anda tulis manual untuk konfigurasi, perintah, skill, dan agen OpenCode, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "c166739452bbe88a"
+sourceHash: "a8a23afebed23b81"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-OpenCode membaca konfigurasi JSON ditambah direktori penemuan perintah, skill, dan agen
-native. Apothem merender konfigurasi JSON dengan daftar file `instructions` dan
-mengonversi korpus bersama menjadi direktori native di tempat OpenCode mendukungnya.
+OpenCode membaca `~/.config/opencode/opencode.json`, serta perintah, skill, dan agen
+dari folder di sampingnya ([konfigurasi](https://opencode.ai/v1/docs/config/),
+[instruksi](https://opencode.ai/docs/instructions/)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Berkas yang dicantumkan di bawah `instructions` di `opencode.json` | Berkas aturan, ditambahkan ke daftar itu |
+| Skill dan perintah | Berkas di `skills/` dan `commands/` | Ditulis ke folder yang sama |
+| Agen pembantu | Berkas di `agents/` | Dua belas berkas di folder itu, sudah dikonversi |
+| Server MCP | `mcp` di `opencode.json` | Ditulis di sana dari profil Anda |
+| Hook | Kode plugin | Tidak didaftarkan. Pesan hook disimpan sebagai berkas referensi |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan | Menyunting konfigurasi dan prompt pendukung dengan tangan | Dirender atau dirujuk dari profil bersama |
-| Menulis perintah, skill, agen | Memelihara tiap direktori OpenCode dengan tangan | Dikonversi dari korpus bersama Apothem |
-| Menjaga korpus selaras dengan lingkungan lain | Manual, per alat | Otomatis saat `apothem update` |
-| Memasang / menghapus permukaan | Manual | `apothem install` / `apothem uninstall` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness opencode` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter opencode menulis `opencode.json`, mengonversi perintah garis miring Apothem
-menjadi file perintah Markdown OpenCode, menyalin skill ke permukaan skill native, dan
-mengadaptasi definisi helper sebagai subagen Markdown. Aturan, templat, dan prompt
-hook tetap berada di bawah pohon pendukung Apothem; aturan dirujuk dari daftar
-`instructions` native.
+- Setiap kunci lain di `opencode.json`, dan entri `instructions` Anda sendiri.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum memilikinya.
-2. Pindahkan aturan, perintah, skill, dan agen OpenCode yang sudah ada ke korpus bersama.
-3. Jalankan `apothem install --harness opencode` untuk merender konfigurasi native dan direktori penemuan.
-4. Jalankan `apothem verify --harness opencode` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness opencode` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness opencode
+apothem verify --harness opencode
+```
 
-- [Referensi adapter OpenCode](/docs/harnesses/opencode)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness opencode` setelah Anda mengubah profil atau memperbarui
+Apothem.
+
+[Halaman OpenCode](/docs/harnesses/opencode) memuat setiap berkas, batas, dan masalah yang diketahui.

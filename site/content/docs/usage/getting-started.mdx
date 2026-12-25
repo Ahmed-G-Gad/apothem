@@ -2,22 +2,14 @@
 title: "Core workflows"
 description: "The four core Apothem workflows — profile, rules, plans, and the conformity gate."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem provides four core capabilities: a shared governance profile,
-a rules corpus, a structured planning pipeline, and a real-time conformity gate.
-
-<Callout title="New here?">
-  For a guided, zero-to-first-run walkthrough, start with the
-  [Getting started tutorial](/docs/tutorials/getting-started). This page is a
-  quick reference to the four core workflows once you are set up.
-</Callout>
+The four things you do with Apothem once it is set up. If you are new, start with the
+[Getting started tutorial](/docs/tutorials/getting-started).
 
 ## The shared profile
 
-Your Apothem profile lives at `~/.config/apothem/profile.yaml` unless you pass
-`--profile PATH`. It is the single source of truth that every harness adapter
-derives native config from:
+Your profile is `~/.config/apothem/profile.yaml`, unless you pass `--profile PATH`. Every
+harness configuration is made from it.
 
 ```yaml
 identity:
@@ -28,10 +20,9 @@ rules:
   - "Validate external input before writing files."
 ```
 
-Create the profile if it does not exist yet, then inspect it. The one-shot
-installers and `apothem install` already write a starter profile on a first run,
-and `profile init` stops with an error and leaves an existing file unchanged
-unless you pass `--force`.
+The installer and `apothem install` write a starter profile on the first run. Otherwise,
+create it. `profile init` keeps a file that is already there and stops with an error, unless
+you pass `--force`.
 
 ```bash
 apothem profile init
@@ -40,9 +31,7 @@ apothem profile show --json
 
 ## First rule
 
-Add shared rules to the profile YAML, then re-materialize the selected harness.
-When those rules include example data, use fake placeholders so no real
-identity or credential lands in a shared profile or a CI run.
+Add a rule, then write the harness's files again:
 
 ```bash
 apothem profile set rules '["Always include a brief summary at the end of every response."]'
@@ -50,38 +39,34 @@ apothem update --harness claude-code
 apothem verify --harness claude-code
 ```
 
+This replaces the whole list; to add to it, use `apothem profile edit`. Use made-up data in
+examples, so that no real name or password ends up in a tool's files.
+
 ## First plan
 
-The `/plan` pipeline runs inside your harness as slash commands, not
-through the `apothem` binary. Once a harness is installed, start a plan from the
-tool's chat:
+The `/plan` commands run in your harness's chat, not in the terminal:
 
 ```text
 /plan-spec
 ```
 
-`/plan-spec` refines your prose into a spec, and `/plan-generate` materializes a
-plan suite under `<project-root>/.apothem/plans/{suite}/`. See the
-[pipeline command reference](/docs/pipeline) for the full flow.
+It turns your notes into a spec. `/plan-generate` then writes a plan under
+`<project-root>/.apothem/plans/{suite}/`. The
+[pipeline reference](/docs/pipeline) has every stage.
 
 ## Conformity gate
 
-From an Apothem checkout, run it from the checkout root (`python -m` reads
-modules from the current folder first, so use a folder you trust):
+The gate checks a project against Apothem's conventions. After a script install, run it from
+the project you want to check:
 
-```bash
-PYTHONPATH=src python -m apothem.conformity.gate --all .
-```
-
-After a script install, run the gate by its script path with `-E -s`, from
-the project you want to check. On Windows, use `python` in place of
-`python3`, and `$HOME\.apothem\...` in PowerShell or
-`%USERPROFILE%\.apothem\...` in cmd in place of `~/.apothem/...`, since
-Windows PowerShell and cmd do not expand `~`;
-[Conformity gate](/docs/conformity-gate) explains the flags:
-
-```bash
+```bash title="macOS, Linux"
 python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 ```
 
-Runs all mechanical conformity checks and reports pass/fail per bar.
+```powershell title="Windows PowerShell"
+python -E -s "$HOME\.apothem\src\apothem\conformity\gate.py" --all .
+```
+
+In `cmd`, the path starts with `%USERPROFILE%\.apothem\`. The gate prints what each check
+found. [Running the conformity gate](/docs/usage/conformity-gate) covers a checkout, single
+checks and exit codes.

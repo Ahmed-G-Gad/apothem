@@ -1,46 +1,37 @@
----
-name: "i18n-discipline-locale-cohorts"
-description: "Path-filtered companion sub-rule to i18n-discipline.md — carries the Modern Dev Cohort selection rationale + per-locale reach data, the RTL CSS-token catalog, and the hreflang link-tag shape + canonical-URL discipline. Demand-loaded on site / docs / locale-glossary / i18n-config touches."
-pathFilter: "**/site/**, **/docs/**, **/_inputs/locale-glossary-*.md, **/next.config.*"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: i18n Discipline — Locale Cohorts (Companion Sub-Rule)
 
 ## Purpose
 
-Carry the operational depth of the i18n discipline the parent rule `rules/i18n-discipline.md` anchors. Path-filtered: loads when the assistant edits site content, documentation pages, per-locale glossary files, or the host i18n config that registers locales. The parent retains the always-on directives (cohort, framework i18n, review gate, glossary, RTL, hreflang summaries); this companion carries the cohort rationale (§1), the RTL CSS-token catalog (§2), and the hreflang link-tag shape (§3).
+Carry the operational depth of the i18n discipline the parent rule `rules/i18n-discipline.md` anchors. Path-filtered: loads when the assistant edits site content, documentation pages, per-locale glossary files, or the host i18n config that registers locales. The parent retains the standing directives (cohort, framework i18n, machine seed, glossary, RTL, hreflang summaries); this companion carries the cohort rationale (§1), the RTL CSS-token catalog (§2), the hreflang link-tag shape (§3), and the banner-free facade (§4).
 
 ## Obligations
 
 ### 1. Modern Dev Cohort — Selection Rationale and Amendment Protocol
 
-The Modern Dev Cohort is twelve locales — **EN, ZH-CN, ES, PT-BR, FR, DE, JA, KO, RU, ID, AR, HI** — each chosen against a concrete driver:
+The Modern Dev Cohort is twelve locales — **EN, ZH-CN, ES, PT-BR, FR, DE, JA, KO, RU, ID, AR, HI**. It is a starting default for a developer audience, not a measurement of any project's readers: the host's own audience data (analytics, users, contributors, market) always overrides it.
 
-| Locale | Code | Driver class (per `rules/interactive-questions-canonical-shapes.md` §3.2.1) |
+| Locale | Code | Why it is in the default |
 |---|---|---|
-| English | EN | Class 6 observed-state — source locale; ~70% of Stack Overflow questions, ~63% of npm package descriptions |
-| Mandarin (Simplified) | ZH-CN | Class 6 — largest developer population (GitHub state-of-the-octoverse); largest dev-tooling translation gap |
-| Spanish | ES | Class 6 — second-largest dev language by Stack Overflow surveys; pan-American + Iberian reach |
-| Portuguese (Brazilian) | PT-BR | Class 6 — Brazil is a top-5 developer market; PT-PT readers find PT-BR comprehensible (asymmetric reach) |
-| French | FR | Class 6 — francophone Africa + EU; high developer concentration in Paris / Montréal hubs |
-| German | DE | Class 6 — DACH developer density; strong open-source contribution per-capita |
-| Japanese | JA | Class 6 — high-context language; high localization expectation; mature dev community |
-| Korean | KO | Class 6 — Seoul tech hub; high translation-quality expectation |
-| Russian | RU | Class 6 — CIS developer reach; significant open-source contribution |
-| Indonesian | ID | Class 6 — fastest-growing dev population in Southeast Asia |
-| Arabic | AR | Class 6 — MENA reach + RTL representation; the cohort's sole RTL locale |
-| Hindi | HI | Class 6 — Indian subcontinent reach; Devanagari script representation |
+| English | EN | The source locale |
+| Mandarin (Simplified) | ZH-CN | Readers in mainland China and Singapore |
+| Spanish | ES | Readers in Spain and Latin America |
+| Portuguese (Brazilian) | PT-BR | Readers in Brazil; readable for European Portuguese readers |
+| French | FR | Readers in Europe, Canada and francophone Africa |
+| German | DE | Readers in Germany, Austria and Switzerland |
+| Japanese | JA | Readers in Japan |
+| Korean | KO | Readers in Korea |
+| Russian | RU | Readers in Russia and across Central Asia and Eastern Europe |
+| Indonesian | ID | Readers in Indonesia |
+| Arabic | AR | Readers in the Middle East and North Africa; exercises right-to-left layout |
+| Hindi | HI | Readers in India; exercises the Devanagari script |
 
-**Amendment protocol.** Adding or removing a cohort locale MUST route through the structured-inquiry channel per `rules/authority-inquiry.md`, citing a concrete driver (locale-specific reach data, host-project audience evidence, or a ratified locked decision). Silent cohort expansion is non-conformant — long-lived ratifications never auto-expand. Outcomes land in the disclosure ledger as `[I18n — cohort-amendment: …]`.
+**Amendment protocol.** Adding or removing a cohort locale MUST route through the structured-inquiry channel per `rules/authority-inquiry.md`, citing a concrete driver (locale-specific reach data, host-project audience evidence, or an agreed locked decision). Silent cohort expansion is non-conformant — long-lived approvals never auto-expand. Outcomes land in the disclosure ledger as `[I18n — cohort-amendment: …]`.
 
-**Exclusions and why.** Italian, Polish, Turkish, Vietnamese, Thai, Dutch, Swedish are common dev locales but excluded from the default against the twelve-locale ship-cost ceiling. A host with measurable audience evidence for an excluded locale adds it via the amendment protocol; the cohort never silently grows.
+**Exclusions and why.** Italian, Polish, Turkish, Vietnamese, Thai, Dutch, Swedish are left out to bound the cost of keeping every locale complete. A host with audience evidence for one adds it via the amendment protocol.
 
 ### 2. RTL CSS-Token Catalog
 
-Arabic pages render right-to-left. Shared theme CSS MUST use **logical properties** exclusively; physical properties leak when one stylesheet serves both LTR and RTL.
+Arabic pages, and those of any other RTL locale, render right-to-left. Shared theme CSS MUST use **logical properties** exclusively; physical properties leak when one stylesheet serves both LTR and RTL.
 
 | Physical (forbidden in shared stylesheets) | Logical (required) |
 |---|---|
@@ -64,7 +55,7 @@ Arabic pages render right-to-left. Shared theme CSS MUST use **logical propertie
 
 ### 3. hreflang Link-Tag Shape and Canonical-URL Discipline
 
-Every translated page emits an `hreflang` link-tag set in its `<head>` covering every cohort locale plus `x-default`. The canonical shape for a Modern-Dev-Cohort page at slug `/<slug>`:
+Every translated page emits an `hreflang` link-tag set in its `<head>` covering every cohort locale plus `x-default`. The standard shape for a Modern-Dev-Cohort page at slug `/<slug>`:
 
 ```html
 <link rel="alternate" hreflang="en" href="https://<host>/<slug>/" />
@@ -77,22 +68,22 @@ Every translated page emits an `hreflang` link-tag set in its `<head>` covering 
 <link rel="alternate" hreflang="ko" href="https://<host>/ko/<slug>/" />
 <link rel="alternate" hreflang="ru" href="https://<host>/ru/<slug>/" />
 <link rel="alternate" hreflang="id" href="https://<host>/id/<slug>/" />
-<link rel="alternate" hreflang="ar" href="https://<host>/ar/<slug>/" dir="rtl" />
+<link rel="alternate" hreflang="ar" href="https://<host>/ar/<slug>/" />
 <link rel="alternate" hreflang="hi" href="https://<host>/hi/<slug>/" />
 <link rel="alternate" hreflang="x-default" href="https://<host>/<slug>/" />
 ```
 
 **Per-page invariants.**
 
-- `<html lang="...">` matches the page's locale code (`lang="en"`, `lang="zh-CN"`, `lang="ar"`, …).
-- AR pages additionally carry `<html dir="rtl">`.
-- The `<link rel="canonical">` is the page's own absolute URL — never points across locales. An AR page canonicalizes to the AR URL, not the EN URL.
-- `x-default` points to the source-locale (EN) URL — the fallback for visitors whose `Accept-Language` matches no cohort entry.
+- `<html lang="...">` names the language of the page's content: its locale code on a translated page (`lang="en"`, `lang="zh-CN"`, `lang="ar"`, …), the source language on a fallback page.
+- Translated AR pages additionally carry `<html dir="rtl">`.
+- The `<link rel="canonical">` is the page's own absolute URL — a translated page never points across locales. An AR page's canonical is the AR URL, not the EN URL.
+- `x-default` points to the source-locale (EN) URL — the fallback for visitors whose language matches no listed version.
 - Locale codes follow BCP-47 (`zh-CN`, not `zh_cn`; `pt-BR` in the `hreflang` attribute, though the URL path uses kebab-case `/pt-br/`).
 
-**Symmetry invariant.** The hreflang set is **identical** across every locale's version of the page — the EN, ZH-CN, and AR pages each list every locale. Asymmetric hreflang (a locale omitting some peers) breaks Google's cross-locale clustering and is a finding.
+**Symmetry invariant.** The hreflang set is **identical** across every locale's version of the page, itself included: the EN, ZH-CN, and AR pages each list every locale that has the page. Google ignores a pair of tags when the two pages do not point to each other, so an asymmetric set is a finding.
 
-**Missing-translation case.** When a page is not yet translated into a cohort locale, that locale's `hreflang` tag is **omitted**, not pointed at the EN fallback. Omission communicates accurately that no translation exists; pointing the omitted locale at EN would lie to search engines and degrade cross-locale ranking.
+**Missing-translation case.** When a page is not yet translated into a cohort locale, that locale's `hreflang` tag is **omitted**, not pointed at the EN fallback. Omission communicates accurately that no translation exists; pointing the omitted locale at EN would misstate the page's language to search engines. A fallback page that serves the EN text at the locale's URL (§4) sets `lang` and `dir` to the source language's and points its canonical at the EN URL, because it duplicates that page and is not a translation.
 
 **Failure tells.** An AR page whose `<link rel="canonical">` points to the EN URL (cross-locale canonical leak). Asymmetric hreflang sets (the EN page lists twelve peers but the ZH-CN page lists six). Locale codes in `_` form rather than BCP-47 `-` form (`zh_CN`). Missing `dir="rtl"` on the AR `<html>`. Missing `x-default`.
 
@@ -109,12 +100,12 @@ The shipped translated surface is **current-version-only** per `rules/freshness-
 
 ## Enforcement
 
-Path-filtered (the four glob patterns in this rule's `pathFilter` field — `**/site/**`, `**/docs/**`, `**/_inputs/locale-glossary-*.md`, `**/next.config.*`), demand-loaded companion to `rules/i18n-discipline.md`. The parent carries the always-on directives (cohort, framework i18n, machine-seed + optional review, glossary, RTL, hreflang summaries); this companion carries the cohort-selection rationale + amendment protocol (§1), the RTL CSS-token catalog (§2), the hreflang link-tag shape + canonical-URL discipline (§3), and the banner-free facade policy (§4).
+Path-filtered (the four glob patterns in this rule's `pathFilter` field — `**/site/**`, `**/docs/**`, `**/_inputs/locale-glossary-*.md`, `**/next.config.*`), demand-loaded companion to `rules/i18n-discipline.md`. The parent carries the standing directives (cohort, framework i18n, machine-seed + optional review, glossary, RTL, hreflang summaries); this companion carries the cohort-selection rationale + amendment protocol (§1), the RTL CSS-token catalog (§2), the hreflang link-tag shape + canonical-URL discipline (§3), and the banner-free facade policy (§4).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** Every locale-cohort amendment routing through the canonical structured-inquiry channel. Every translated page's hreflang link-tag emission. Every theme CSS file's logical-property discipline on the RTL-serving rulesets. Every per-locale glossary file's path conforming to `_inputs/locale-glossary-<locale>.md`.
+- **Drives →** Every locale-cohort amendment routing through the structured-inquiry channel. Every translated page's hreflang link-tag emission. Every theme CSS file's logical-property discipline on the RTL-serving rulesets. Every per-locale glossary file's path conforming to `_inputs/locale-glossary-<locale>.md`.
 - **Satisfies →** `rules/i18n-discipline.md` §1 + §3 + §5 + §6 anchors (the parent rule's pointers to this companion's full cohort rationale, banner-free facade policy, RTL token catalog, and hreflang shape). The Modern Dev Cohort locale baseline with per-locale rationale; the current-version-only translated facade.
-- **Established by ↑** `rules/i18n-discipline.md` (parent-rule anchor). Operator-ratified locale coverage. The BCP-47 language-tag specification (the upstream standard for locale codes). The CSS Logical Properties Level 1 specification (the upstream standard for logical properties).
-- **Gated by ←** The path-filter (the four glob patterns) — this rule demand-loads only on site / docs / locale-glossary / i18n-config touches. `rules/i18n-discipline.md` always-on baseline (parent rule must be live for the anchors to surface).
-- **Cross-bound with ↔** `rules/i18n-discipline.md` (parent rule; §1 / §3 / §5 / §6 anchors bind this companion). `rules/host-discovery.md` (M1 — cohort discovery walks the host's existing translated corpus). `rules/authority-inquiry.md` (M5 — cohort amendments route through the structured-inquiry channel). `rules/option-annotation.md` (M7 — cohort options carry concrete-driver rationale per §3.2.1). `rules/disclosure-ledger.md` (M2 — cohort amendments + per-locale completion outcomes recorded). `rules/production-ready-prs.md` (M15 — full authored-page-set coverage per cohort locale gates production-ready). `rules/freshness-facade.md` (the §4 banner-free facade is current-version-only — no machine-seeded / pending / partial deferral banner).
+- **Established by ↑** `rules/i18n-discipline.md` (parent-rule anchor). User-approved locale coverage. The BCP-47 language-tag specification (the upstream standard for locale codes). The CSS Logical Properties Level 1 specification (the upstream standard for logical properties).
+- **Gated by ←** The path-filter (the four glob patterns) — this rule demand-loads only on site / docs / locale-glossary / i18n-config touches. `rules/i18n-discipline.md` (the parent whose anchors point here).
+- **Cross-bound with ↔** `rules/i18n-discipline.md` (parent rule; §1 / §3 / §5 / §6 anchors bind this companion). `rules/host-discovery.md` (M1 — cohort discovery walks the host's existing translated corpus). `rules/authority-inquiry.md` (M5 — cohort amendments route through the structured-inquiry channel). `rules/interactive-questions-detail.md` (M7 — cohort options carry a concrete-driver rationale). `rules/disclosure-ledger.md` (M2 — cohort amendments + per-locale completion outcomes recorded). `rules/production-ready-prs.md` (M15 — full authored-page-set coverage per cohort locale gates production-ready). `rules/freshness-facade.md` (the §4 banner-free facade is current-version-only — no machine-seeded / pending / partial deferral banner).

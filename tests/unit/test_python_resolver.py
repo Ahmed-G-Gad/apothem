@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the install-time CPython interpreter resolver.
 
 ``python_resolver.resolve_python_bin`` supplies the absolute interpreter path the

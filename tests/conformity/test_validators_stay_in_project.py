@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every ``--all`` validator reads and lists only real files inside the project.
 
 Why these tests exist. A project can arrive with its files from someone else,
@@ -75,16 +73,14 @@ from tests._shared.git_env import hermetic_git_env
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Split so the license scanner does not read the fixture text as this file's
-# own license tag.
-_SPDX_HASH = "# SPDX-License-" + "Identifier: MIT"
+_FIXTURE_COMMENT = "# fixture"
 
-_WORKFLOW = f"{_SPDX_HASH}\nname: ci\non: [push]\njobs: {{}}\n"
+_WORKFLOW = f"{_FIXTURE_COMMENT}\nname: ci\non: [push]\njobs: {{}}\n"
 _PAGE = "---\nname: sample\ndescription: A sample page.\n---\n\n# Sample\n\nText.\n"
 # A job that calls a reusable workflow in the same folder and passes it a
 # time limit, so ``workflow-concurrency-grep`` reads the called file too.
 _CALLER_WORKFLOW = (
-    f"{_SPDX_HASH}\nname: caller\non: [push]\njobs:\n  call:\n"
+    f"{_FIXTURE_COMMENT}\nname: caller\non: [push]\njobs:\n  call:\n"
     "    uses: ./.github/workflows/reusable.yml\n"
     "    with:\n      timeout-minutes: 30\n"
 )
@@ -138,7 +134,7 @@ def _project_files() -> dict[str, str]:
         "src/apothem/hooks/messages/sample.md": _PAGE,
         "src/apothem/lib/propagation-manifest.yaml": "harnesses: {}\n",
         f"src/apothem/harnesses/{harness}/capabilities.yaml": "mcp_servers: []\n",
-        "src/apothem/output-styles/default.md": _PAGE,
+        "src/apothem/output-styles/baseline.md": _PAGE,
         "src/apothem/rules/sample-rule.md": _PAGE,
         "src/apothem/skills/sample/SKILL.md": _PAGE,
         "tests/fixtures/plans-discipline.txt": "Plans live in the project.\n",

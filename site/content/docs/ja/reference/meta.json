@@ -23,9 +23,11 @@
     "directory-tree",
     "claude-md",
     "ai-conventions",
-    "authorship-header",
+    "licensing",
     "dependency-pinning-manifest",
     "plans-discipline",
+    "model-routing",
+    "tracing",
     "..."
   ]
 }

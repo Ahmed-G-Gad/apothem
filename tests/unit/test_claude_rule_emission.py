@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The Claude Code install writes each rule the way Claude Code reads it.
 
@@ -44,7 +42,7 @@ _FENCE = re.compile(r"^ {0,3}(```|~~~)")
 _BINDINGS = re.compile(r"^##\s+Bindings\b")
 
 _BINDINGS_SECTION = (
-    "## Bindings (§0.j five-direction)\n\n"
+    "## Bindings\n\n"
     "- **Drives →** the downstream surface.\n"
     "- **Cross-bound with ↔** `rules/other.md` (a sibling).\n"
 )
@@ -65,7 +63,7 @@ def _rule(
         'description: "A rule."\n'
         f'pathFilter: "{path_filter}"\n'
         f"alwaysApply: {'true' if always else 'false'}\n"
-        "---\n\n<!-- SPDX-License-Identifier: MIT -->\n\n" + body,
+        "---\n\n" + body,
         encoding="utf-8",
     )
     return path
@@ -222,7 +220,9 @@ def test_the_install_writes_every_rule_in_its_shipped_form(claude_root: Path) ->
 def test_the_installed_tree_passes_the_binding_validators(claude_root: Path) -> None:
     five = binding_five_direction_grep.check(claude_root)
     assert five.passed, [(f.path, f.detail) for f in five.findings]
-    assert five.inspected > len(_SHIPPED)
+    # Rules are the only corpus the install writes here; the registered plugin
+    # carries the skills, commands and agents.
+    assert five.inspected == len(_SHIPPED)
     corpus = binding_reciprocity_corpus_grep.check(claude_root)
     assert corpus.passed
     assert corpus.inspected == len(_SHIPPED)

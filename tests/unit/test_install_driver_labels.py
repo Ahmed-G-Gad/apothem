@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit pins for the preview label + status helpers (operation_label / preview_status).
 
 These guard the plain-language vocabulary the ``diff`` preview renders: every
@@ -37,7 +35,7 @@ def test_every_install_entry_mode_has_an_explicit_label() -> None:
         ("codex_agents", "Install agents"),
         ("gemini_commands", "Install commands"),
         ("sweep_stale", "Prune stale files"),
-        ("capability_projection", "Project capability"),
+        ("capability_projection", "Not supported"),
     ],
 )
 def test_operation_label_known_kinds(operation: str, expected: str) -> None:

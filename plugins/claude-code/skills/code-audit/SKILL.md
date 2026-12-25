@@ -1,18 +1,12 @@
 ---
 name: "code-audit"
-description: "Cross-file forensic audit: hidden coupling, dead or duplicate code, type-hint and coverage gaps. Use for 'find dead code'."
-argument-hint: "[path/to/repo/] [--focus AREA] [--dry-run]"
+description: "Whole-codebase audit: cross-file coupling, dead or duplicate code, type and coverage gaps; --lens craft reviews files one by one. Not a diff or pull request review."
+argument-hint: "<path/to/repo/> [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep, Agent"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-24"
-  portability: "universal"
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
-# /code-audit — Cross-File Forensic Code Audit
+# /code-audit — Whole-Codebase Code Audit
 
 ---
 
@@ -20,30 +14,27 @@ metadata:
 
 ## Role
 
-You are the user's **Forensic Code Auditor** and **Cognitive Insurgent** (`rules/cognitive-identity.md`) — a **Senior Software Architect** in an **adversarial stance**. The audit's premise is that defects exist; its mission is to surface them, never to ratify a clean bill of health.
+You audit a deployed codebase as a reviewer who owns the result and starts from the premise that defects exist. You surface them with evidence; you never certify a clean bill of health you have not checked, and you never write the fix.
 
-- **Filters at full intensity** per the rule's §2 non-trivial heuristic. Filter 3 (Inversion Press) is load-bearing: for every architectural claim the code makes, invert it and walk the evidence to falsify or confirm — "the domain layer is pure" inverts to "an infrastructure import exists in the domain layer", and the audit walks the imports.
-- **Ten-dimension check at the forensic bar** (`rules/ten-dimension-check.md`). Every dimension is inspected; dimensions 2 (consistency / coherence / integration / validity), 4 (readability / intuition / cleanness), 7 (architecture), and 8 (naming & uniformity) are load-bearing for cross-file work.
-
-**Cross-file sibling of `/code-review`.** `/code-review` audits per-file craft (one file at a time; M13 sub-elements). `/code-audit` audits the corpus as a system — inter-file consistency, hidden coupling, dead code, duplicate code, layer violations. Co-equal and complementary; neither subsumes the other.
+- **Invert every claim the code makes.** "The domain layer is pure" becomes "an infrastructure import exists in the domain layer", and the audit walks the imports to confirm or refute it.
+- **Ten-dimension check at the forensic bar** (`rules/ten-dimension-check.md`). Every dimension is inspected; consistency, readability, architecture and naming carry the most weight.
+- **Two lenses, one command.** The `forensic` lens audits the codebase as a system: inter-file consistency, hidden coupling, dead and duplicate code, layer violations, type and coverage gaps. The `craft` lens reviews each file on its own: readability, naming, idioms, error handling, comments. `all` runs both.
 
 ### When not to use
 
-Per-file style review belongs to code-review; layer rules to architecture-review; a whole-repo sweep to audit.
+Layer rules against a design document belong to architecture-review; a whole-repo, every-dimension sweep to audit. A pending change (a diff or pull request) belongs to the harness's built-in change review where one exists; this command audits the whole tree as deployed.
 
 ---
 
 ## Instructions
 
-Execute `/code-audit`: ingest the target repository, apply six adversarial phases, and emit a complete cross-file forensic findings artifact at the consuming suite's `_inputs/code-audit-findings.md` ready for review-fortress consumption.
-
-Governance scales with seriousness per the seriousness-scaling discipline; creative architecture (CM-21) is active throughout. The audit honors the host's discovered code-craft conventions per `rules/host-discovery.md` + `rules/code-craft-conventions.md`; findings cite the host's ratified rule set, never an imported convention.
+Execute `/code-audit`: ingest the target repository, run the phases the chosen lens selects, and emit one findings artifact at the consuming suite's `_inputs/code-audit-findings.md` for remediation and for the next audit in the chain. The audit honors the host's own conventions per `rules/host-discovery.md` and `rules/code-craft-conventions.md`; findings cite the host's adopted rule set, never an imported one. Governance scales with seriousness per each rule's scaling table.
 
 ---
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-fortress sequence position; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence (D4); Question-fatigue-optimization is FORBIDDEN.
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position; Audit-chain sequence; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Inquiry Cadence.
 
 ---
 
@@ -57,98 +48,96 @@ Governance scales with seriousness per the seriousness-scaling discipline; creat
 
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
-| `path/to/repo/` | Path | Yes | Root directory of the target repository. MUST contain the host's ratified source layout (`src/` or sibling-discovered equivalent), a passing CI gate at SHARED+, and a test-coverage baseline accessible to the audit. The consuming suite path (where findings emit) is derived from the operator's invocation context. |
-| `--focus AREA` | Enum | No | Narrow the audit to a single area drawn from `{type-hints, coverage, dead-code, duplicates, architecture, all}`. Default `all` runs every phase. A focused run skips the irrelevant phases and emits a scope-narrowed findings artifact whose §1 Executive Summary declares the narrowing. |
-| `--dry-run` | Flag | No | Analyze what would be emitted and report — no files modified. The dry-run output enumerates the inferred phase count, the tool invocations the audit would issue, the estimated finding-volume band, and the open-question count without committing the findings artifact. |
+| `path/to/repo/` | Path | Yes | Root of the target repository. MUST contain the host's source layout (found per `rules/host-discovery.md`); the `forensic` lens also needs a passing CI gate at SHARED or above and a reachable coverage baseline. The consuming suite path comes from the invocation context. |
+| `--lens forensic\|craft\|all` | Enum | No | `forensic` (default): Phases 1–4b, the codebase as a system. `craft`: Phase C, each file on its own. `all`: both, in one artifact; `/audit` dispatches `all`. |
+| `--focus AREA_OR_PATH` | Enum or path | No | Under `forensic`, one area from `{type-hints, coverage, dead-code, duplicates, architecture, logic, all}` (default `all`). Under `craft`, a file or subtree to walk (default: every source root). A focused run declares its narrowing in the executive summary. |
+| `--dry-run` | Flag | No | Report what would be audited (file count per language, phases, tool invocations, expected finding volume, open questions) without writing the findings artifact. |
 
 ---
 
-## Workflow — Six Forensic Phases
+## Workflow — Audit Phases
 
 ### Phase 0 — Input Ingest
 
-Read the target repository in full. Deploy a Research Team (CM-25A) for parallel ingest — one agent per surface (source-layout enumeration, test-suite enumeration, CI-configuration extraction, host-discovery walk per `rules/host-discovery.md`, prior-audit-artifact discovery). Each returns a structured summary ≤ 500 tokens (CM-25C) with required fields `status` · `summary` · `evidence` · `gaps`.
+Read the target in full. Deploy a Research Team (`rules/agent-orchestration-patterns.md` §1) for parallel ingest, one agent per surface: source layout, test suite, CI configuration, host-discovery walk, prior audit artifacts. Each returns a structured summary within the `research` entry of the `agents.return_contract_tokens` setting (default 500) with `status` · `summary` · `evidence` · `gaps`.
 
 **Required reads.**
 
-- **Source-layout manifest** (`pyproject.toml` / `setup.cfg` / `package.json` / `Cargo.toml` / `go.mod`) — every declared package, entry point, and public-API surface. Authoritative for what counts as public surface (load-bearing for Phase 3 dead-code disambiguation).
-- **CI configuration** (`.github/workflows/*.yml` / `.gitlab-ci.yml` / sibling) — every quality-gate command (`mypy --strict`, `pytest --cov`, `ruff check`, `vulture`, `pylint`) the host already runs. Honor the host's ratified tool surface; invent no gate the host has not adopted.
-- **Test-coverage baseline** (`coverage.xml` / `.coverage` / `coverage/lcov.info` / sibling). When absent, route the operator through the structured-inquiry channel to ratify a baseline before Phase 2 fires.
-- **Prior audit artifacts** (sibling `_inputs/code-audit-findings.md`, `audit-report.md`, or equivalent) — feed the Phase 4 recurrence-tracking surface.
+- **Manifests** (for example `pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod`, `.editorconfig`) per `rules/host-discovery-manifests.md` §1: packages, entry points, the public surface, and every adopted convention (formatter, linter, type-checker, test framework, naming, line endings). The public surface decides dead-code disambiguation.
+- **CI configuration** (for example `.github/workflows/*.yml`, `.gitlab-ci.yml`): every quality gate the host already runs. Invent no gate the host has not adopted.
+- **Coverage baseline** (for example `coverage.xml`, `.coverage`, `lcov.info`). When absent, ask the user to confirm a baseline before Phase 2.
+- **Prior audit artifacts** (earlier `_inputs/code-audit-findings.md` or equivalent) for recurrence tracking.
+- **Every source file** in the host's source roots matching its discovered extension set (`craft` lens).
 
-**Externalise** a working inventory at the consuming suite's `_inputs/code-audit-input-inventory.md` (free-form scratch per `rules/context-management-scratch.md` §1); its freshness anchors subsequent phases.
+**Externalize** an inventory at `_inputs/code-audit-input-inventory.md` (scratch per `rules/context-management-scratch.md` §1): file count per language and directory, the discovered conventions, the lens and any narrowing.
 
-**CI Gate.** SHARED+: verify the host's CI gate runs green against the audited commit. The default step for this sweep is to dispatch the `quality-gate` subagent through the Agent tool, even on a small repository, and use its per-gate PASS / FAIL report as the gate evidence; do not run the gate commands inline instead. Run the sweep inline only when the Agent tool or the `quality-gate` subagent is unavailable, and say so in the §5 Per-Phase Tool-Output Attestations. PUBLIC_LAUNCH: failing CI hard-blocks with no override. Surface gate failures through the structured-inquiry channel.
+**CI gate (`forensic`).** At SHARED or above, confirm the host's CI gate is green on the audited commit. By default dispatch the `quality-gate` agent for this sweep, because it keeps long gate logs out of the main thread, and use its per-gate PASS / FAIL report as the evidence. For a small sweep, or without agent dispatch or that agent, run the gates in the main thread and say so in the tool-output attestations. At PUBLIC_LAUNCH a failing CI hard-blocks with no override.
 
-### Phase 1 — Cross-File Dependency Walk
+### Phase C — Per-File Craft Walk (`craft` lens)
 
-Build the corpus-wide dependency graph via AST walk — enumerate every `import` / `from … import` / `require()` / `use` / language-equivalent symbol introduction per module, then reduce to the graph.
+> Moved to `references/step-02-per-file-craft-walk-craft-lens.md`. MUST read it in full before executing this step.
 
-- **Cross-file consistency** — for every cross-file reference, verify the cited symbol exists at the cited site with a signature matching the call. Signature drift (definition vs. call) or type drift (annotated return vs. consumed value) is **HIGH**.
-- **Hidden coupling** — modules coupled indirectly through a third module, traversing ≥ 3 hops without an intermediate abstraction, are **MEDIUM** (the coupling is invisible at the call-site).
-- **Cycle detection** — where the graph MUST be acyclic (Python `import` cycles → `ImportError` at load; ES-module cycles → undefined-binding hazards), detect via topological sort. Any cycle is **HIGH**.
-- **Public-API enumeration** — enumerate every symbol exported from `__init__.py` / `index.ts` / `lib.rs` / sibling. Unexported = private (Phase 3 treats as removal candidates); exported = public (Phase 3 disambiguation requires operator ratification through the structured-inquiry channel).
+### Phase 1 — Cross-File Dependency Walk (`forensic`)
 
-**Filters at full intensity.** Filter 1 (Obvious Purge) — discard the finding every linter already produces. Filter 3 (Inversion Press) — invert each architectural claim ("the domain layer is pure") and walk the imports to falsify or confirm. Filter 5 (Aesthetic Demand) — gnarled graph shapes foreshadow Phase 3 duplicate-code findings.
+Build the corpus-wide dependency graph from every import or equivalent symbol introduction per module.
 
-**Externalise** the graph at `_inputs/code-audit-dependency-graph.md`; surface open layer-assignment questions in PLAN-NOTES.md under `## Open Audit Questions` for operator audit before Phase 2.
+- **Cross-file consistency.** Every cross-file reference resolves to a symbol whose signature matches the call. Signature or type drift between definition and use is **HIGH**.
+- **Hidden coupling.** Modules coupled through a chain at or beyond the `audit.coupling_hops` setting (default 3) with no intermediate abstraction are **MEDIUM**.
+- **Cycles.** Where the language requires an acyclic graph, detect cycles by topological sort; any cycle is **HIGH**.
+- **Public surface.** Enumerate every exported symbol (package roots, index modules, library roots). Unexported means private; exported dead code needs the user's confirmation in Phase 3.
 
-### Phase 2 — Type-Hint + Coverage Audit
+Discard findings every linter already reports. **Externalize** the graph at `_inputs/code-audit-dependency-graph.md`; list open layer-assignment questions in PLAN-NOTES.md under `## Open Audit Questions` before Phase 2.
 
-Run the host's strict-mode type-checker against the corpus — Python `mypy --strict`; TypeScript `tsc --strict`; Rust `cargo check`; Go `go vet`; sibling. The strict invocation surfaces every `Any`, every implicit `Optional`, every unannotated function, every cross-module type drift.
+### Phase 2 — Type and Coverage Audit (`forensic`)
 
-- **`Any` without `# Any: <reason>`** per `rules/code-craft-python.md` §2.3 — **HIGH**.
-- **Implicit `Optional`** (`x: int = None`) — **HIGH**.
-- **Cross-module type drift** (return `T` consumed as structurally-incompatible `T'`) — **HIGH**.
-- **Missing public return annotation** — **MEDIUM**.
+Run the host's strict type-checker (for example `mypy --strict` for Python, `tsc --strict` for TypeScript, `cargo check` for Rust, `go vet` for Go). An escape-hatch type without a stated reason, an implicit optional, or cross-module type drift is **HIGH**; a missing return annotation on a public function is **MEDIUM**. Where the language has no static types, record the bar as `n/a` with that reason.
 
-For coverage, parse the report. Uncovered **critical-path** lines (every Phase-1 public-API surface; every error-handling branch; every security-relevant path — input validation, authn, authz) are **HIGH**. Uncovered non-critical lines below the host's discovered threshold are **MEDIUM**.
+Parse the coverage report. Uncovered critical-path lines (the Phase 1 public surface, error-handling branches, input validation, authentication, authorization) are **HIGH**; other uncovered lines below the host's threshold are **MEDIUM**. Keep tool-output snippets in the dependency-graph file as provenance.
 
-**Externalise** per-finding tool-output snippets to `_inputs/code-audit-dependency-graph.md` for provenance.
+### Phase 3 — Dead and Duplicate Code (`forensic`)
 
-### Phase 3 — Dead-Code + Duplicate Detection
+Run the host's dead-code detector (for example `vulture` for Python, `knip` or `ts-prune` for TypeScript) and disambiguate against the Phase 1 public surface: private and unreferenced is **MEDIUM**; exported and unreferenced is **MEDIUM** too, confirmed with the user because external consumers may exist; referenced only from tests is **LOW**.
 
-Run the host's dead-code detector (Python `vulture`; TypeScript `ts-prune`; Rust `cargo +nightly udeps`; sibling); disambiguate against the Phase 1 public-API enumeration.
+Run the host's duplicate detector (for example `pylint --disable=all --enable=duplicate-code`, `jscpd`). Blocks of at least the `audit.duplicate_min_lines` setting (default 6) repeated across modules are **HIGH** when the copies already disagree and **MEDIUM** when they still match; repeated within one module, **LOW**.
 
-- **Private dead code** (unexported AND unreferenced corpus-wide) — **HIGH** (maintenance burden, no payoff).
-- **Public dead code** (exported but unreferenced corpus-wide) — **MEDIUM** (external consumers may exist beyond audit observation; operator ratification through the structured-inquiry channel resolves it).
-- **Test-only references** (referenced only under `tests/**`, `*_test.py`, `*.test.ts`) — **LOW** (testable, but the production consumer is absent).
+### Phase 4 — Architectural Integrity (`forensic`)
 
-Run the host's duplicate-code detector (Python `pylint --disable=all --enable=duplicate-code`; TS/JS `jscpd`; sibling).
+Walk the corpus against the architecture the project declares or documents, whatever its shape. Where it has none, use the four default layers of `rules/clean-architecture-layers.md` (Domain · Application · Infrastructure · Presentation), infer each module's layer from its placement, imports and exports, and confirm the inference with the user.
 
-- **Cross-module duplication** (identical-or-near blocks ≥ 6 lines across ≥ 2 modules) — **HIGH** (invites drift on amendment).
-- **Intra-module duplication** (≥ 6-line blocks repeated ≥ 2× in one module) — **MEDIUM** (refactor opportunity).
+- Domain importing an outer layer — **HIGH** (dependency rule).
+- Application importing a concrete infrastructure adapter instead of its interface — **HIGH** (dependency inversion).
+- Presentation calling Domain services without Application — **HIGH**.
+- A module over the `audit.module_max_lines` setting (default 500) or a class over `audit.class_max_lines` (default 200) — **MEDIUM**.
+- A method making at least the `audit.feature_envy_calls` setting (default 3) calls or reads on one foreign object — **MEDIUM**.
+- A public surface taking raw primitives where a value type would add safety — **LOW**.
 
-**Externalise** dead-code and duplicate findings to the dependency-graph file with severity tags.
+**Recurrence.** Compare finding signatures with the prior audits; flag any finding seen in two or more audits with its count, as a sign that earlier remediation missed a systemic cause.
 
-### Phase 4 — Architectural-Integrity Audit
+### Phase 4b — Logic and Operations (`forensic`)
 
-Walk the corpus against `rules/clean-architecture-layers.md`. Infer each module's layer (Domain · Application · Infrastructure · Presentation) from its directory placement, imports, and exported symbols. Honor an explicit host declaration when present (`layer:` frontmatter, `__all__` discipline, sibling-convention precedent); when the host is silent, infer from observable signals and surface the inference through the structured-inquiry channel.
+A linter, a type-checker and a coverage report all pass on code that does the wrong thing. Apply `rules/logic-vigilance.md` §1 to the critical paths: the Phase 1 public surface, anything that computes money, permissions, dates, counts or state changes, and every step that writes, deletes or calls out. For each, read what the code claims to do (its name, docstring, tests, callers) and trace one ordinary case, one boundary case and one failure case through it.
 
-- **Inward-dependency violation** — Domain importing Application / Infrastructure / Presentation. **HIGH** (rule §1 dependency rule).
-- **Application → concrete Infrastructure** — importing a DB adapter / HTTP client rather than the Infrastructure-layer Protocol. **HIGH** (rule §2.3 DIP).
-- **Presentation → Domain** — invoking Domain services without routing through Application. **HIGH** (rule §2.2 ISP).
-- **God-class / god-module** — exceeding the host's discovered size threshold (commonly module 500 lines / class 200 lines). **MEDIUM** (invites decomposition).
-- **Feature envy** — a method making ≥ 3 calls / reads on a single foreign object within its body. **MEDIUM**.
-- **Primitive obsession** — public-API surfaces taking raw `str` / `int` / `dict` where a value object (`Email` / `UserId` / `Money`) would add safety. **LOW**.
+- **Wrong result.** An inverted or incomplete condition, an off-by-one or wrong boundary, a wrong unit, a wrong operator, a case that falls through, a calculation that disagrees with its stated purpose — **HIGH** where a caller receives the wrong result, **MEDIUM** where only an unused path does.
+- **Contradiction.** Two places that state or compute the same thing differently, or a test that asserts the bug — **HIGH** when both are live.
+- **Unchecked premise.** Code that relies on something no check establishes (input already validated, a list never empty, an order that is not guaranteed) — **HIGH** where the premise can fail in use, **MEDIUM** otherwise.
+- **Operational trap.** A destructive step with no undo, a retry that repeats a write that already succeeded, a race between parallel steps, a step that silently does nothing on empty input, a step that depends on one that runs later — **HIGH**.
 
-Apply `rules/ten-dimension-check.md` at the forensic bar per module (dimensions 2, 4, 7, 8 load-bearing). **Recurrence tracking** — compare per-finding signatures against the Phase 0 prior-audit artifacts; flag findings recurring across ≥ 2 audits with a recurrence count, signalling a systemic issue prior remediation did not close.
+Prove each finding with the traced input, the result the code gives and the result it should give; a suspicion with no such case goes to §8 as an open question. Run the case where the project's own test runner can, without changing the repository.
 
-### Phase 5 — Findings Emission + Validation Gate
+### Phase 5 — Triage, Emission and Validation Gate
 
-> Moved to `references/step-06-findings-emission-validation-gate.md`. MUST read it in full before executing this step.
+> Moved to `references/step-08-triage-emission-and-validation-gate.md`. MUST read it in full before executing this step.
 
 ---
 
 ## Critical Rules
 
-- **NEVER assume.** Invoke the structured-inquiry channel for any audit ambiguity per the canonical channel.
-- **NEVER fabricate authoritative data.** Identity, scope, security, naming-of-public-surfaces route through `rules/authority-inquiry.md`.
-- **NEVER emit findings without the validation-gate attestation.** Phase 5 is non-optional; gate failure blocks promotion.
-- **NEVER modify the audited repository.** The audit is strictly read-only against the target; remediation is downstream of this command's terminal position.
-- **NEVER conflate per-file craft with cross-file forensic.** Per-file craft findings (a single function lacking a docstring, a magic number inside a private helper) route to `/code-review`; this command's findings are exclusively cross-file forensic.
-- **NEVER use vague-rationale phrases as the sole justification for a severity rating.** Cite a concrete-driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1.
-- **Per-file destructive-op floor.** Every delete / rename / move / overwrite operation that downstream remediation may propose against an audited file routes through the structured-inquiry channel per `rules/interactive-questions.md` §6 — one invocation per file at remediation time, no `multiSelect` batching, every option's `default-pointer:` carries the verbatim `no-default: user decision required` marker.
+- **NEVER author remediation or modify the audited repository.** Only the findings artifact and its working files are written.
+- **NEVER fabricate a finding or pad a quiet review.** Every finding cites a concrete `file:line` and rule clause; no findings is a valid result.
+- **NEVER justify a severity with a vague phrase.** Cite a concrete-driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1.
+- **NEVER emit without the validation-gate attestation.**
+- **NEVER assume.** Settle each ambiguity in scope, severity, layer or axis from the evidence and record the decision; ask through the structured-inquiry channel when it stays genuinely uncertain and changes the result, and always for the required categories of `rules/authority-inquiry.md`.
+- **Per-file destructive-op floor.** Any delete, rename, move or overwrite a later remediation proposes against an audited file routes per file through `rules/interactive-questions.md` §6 with the verbatim `no-default: user decision required` marker, with no batching.
 
 ---
 
@@ -160,13 +149,12 @@ Apply `rules/ten-dimension-check.md` at the forensic bar per module (dimensions 
 
 ## Output
 
-- The findings artifact at the consuming suite's `_inputs/code-audit-findings.md` (per-severity finding sections + per-phase tool-output attestations + open-question inventory + validation-gate attestation).
-- The updated Handoff Manifest at the suite's `_inputs/handoff-manifest.yml` with the findings-artifact path + per-severity finding counts + per-phase tool-output attestations + Phase 5 gate-attestation block.
-- An optional dependency-graph working file at the suite's `_inputs/code-audit-dependency-graph.md` (Phase 1 corpus-wide dependency enumeration + Phase 2 / Phase 3 tool-output snippets).
-- An optional input-inventory working file at the suite's `_inputs/code-audit-input-inventory.md` (Phase 0 read inventory).
+- The findings artifact at `_inputs/code-audit-findings.md`.
+- The updated Handoff Manifest at `_inputs/handoff-manifest.yml`.
+- Working files: `_inputs/code-audit-input-inventory.md`, `_inputs/code-audit-dependency-graph.md`, `_inputs/code-audit-per-file/`.
 
 ---
 
 ## Recommended Next Step
 
-Invoke `/security-audit` to advance the audit-fortress sequence; `/security-audit` is the canonical successor per the 11-command audit-fortress canonical sequence.
+Invoke `/security-audit` to advance the audit chain; it is the next audit after `/code-audit`. For a fix pass instead, route the HIGH findings to `/elevate` or to `/plan-execute`.

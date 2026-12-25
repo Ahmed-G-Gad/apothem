@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Review Protocols
 
 Reference for the [`ui-design`](../SKILL.md) skill, read by the reviewer only. The [`design-critic`](../../../agents/design-critic.md) subagent loads this file in review mode for the hero review and the finish review. The building thread MUST NOT load it while it builds. When a review takes the same-thread route ([pre-delivery checklist](pre-delivery-checklist.md), section 3), the building thread loads it only at the review point, after its fix batch, and the build record says `via: same-thread` for that review. The builder's side, meaning the inputs, the verification budget, and what happens after a verdict, lives in the [pre-delivery checklist](pre-delivery-checklist.md).
@@ -18,6 +16,7 @@ This file holds procedure only, so it has no file code in the [rule catalog](rul
 - Measure targets against `tgt-01`, then against `tgt-04`, as their catalog rows state. Measure contrast against `acc-01` as its row states.
 - Treat every well-formed exception line in the record position as accepted: the check pass removed each rejected line before the review ([rule catalog](rule-catalog.md), section "Exception lines"). Two faults show on the line itself, and such a line is not accepted: a waiver that targets a baseline rule, and a waiver that names a whole rule instead of one clause. Report the finding such a line names.
 - Do not report again a finding that an accepted waiver, dismissal, confirmation, acknowledgment, or drop line after the build record already closes. Do not report a clause that `DESIGN.md` made a project default under the catalog's house-style route.
+- Read a clause that `standard:` settles against the rule and source its entry names, not against the default. An entry that names no source settles nothing: report the finding under its clause.
 - A device named in `declared:`, or in `DESIGN.md`'s `Declared` section, with no accepted waiver line is still a finding. Report it under its clause; it grades `habit-open`.
 - Report a number only when a tool produced it: the invoker's measurement, or a measuring tool the reviewer has. A size or area read by eye from a capture is not a number. Call such a property unmeasured.
 
@@ -42,7 +41,7 @@ keep | <where: selector, section, or file:line> | <what the fixes MUST NOT weake
 
 The `keep` line is optional. Only a finish review writes it, in either variant (sections 4 and 5), at most once, as the last line. It does not count toward the finding cap. These lines are the whole reply. Review mode adds no disclosure ledger, summary, or closing note, and any gate or checklist the reviewer runs for itself adds nothing. The two input errors in section 1 replace the verdict. Such a reply is the single line `error: <reason>`, with no findings.
 
-The hero review returns at most 5 findings. The finish review returns at most 8, or 5 at polish depth and for a page this skill did not build.
+The `ui.review_findings` setting caps the findings. The hero review returns at most its `hero` entry (default 5). The finish review returns at most its `finish` entry (default 8), or its `hero` entry at polish depth and for a page this skill did not build.
 
 ## 3. Hero review
 

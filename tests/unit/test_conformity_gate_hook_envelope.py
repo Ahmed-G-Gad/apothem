@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The conformity gate's ``--hook`` mode answers in the hook envelope.
 
 Claude Code reads a ``PreToolUse`` hook's stdout as a JSON envelope and drops
@@ -37,7 +35,7 @@ _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[2]
 _GATE_PATH: Final[Path] = _REPO_ROOT / "src" / "apothem" / "conformity" / "gate.py"
 _MODULE_NAME: Final[str] = "conformity_gate_hook_envelope_under_test"
 
-# Content with findings from an apothem-importing matcher (no SPDX header) and
+# Content with findings from an apothem-importing matcher and
 # a stdlib-only one (the bare ``except:``).
 _TRIPWIRE: Final[str] = "try:\n    pass\nexcept:\n    pass\n"
 
@@ -105,7 +103,6 @@ def test_advisory_findings_reach_the_model_as_additional_context(
     assert specific["hookEventName"] == "PreToolUse"
     context = specific["additionalContext"]
     assert "[bare_except_grep]" in context
-    assert "[file_header_grep]" in context
     assert "advisory" in context
     assert "conformity" in envelope["systemMessage"]
     assert "\n" not in envelope["systemMessage"]
@@ -241,4 +238,3 @@ def test_in_scope_write_still_runs_every_matcher(tmp_path: Path) -> None:
     envelope = json.loads(completed.stdout)
     context = envelope["hookSpecificOutput"]["additionalContext"]
     assert "[bare_except_grep]" in context
-    assert "[file_header_grep]" in context

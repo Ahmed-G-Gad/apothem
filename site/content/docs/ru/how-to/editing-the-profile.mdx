@@ -1,110 +1,63 @@
 ---
-title: "Редактировать профиль"
-description: "Измените общий профиль и повторно материализуйте каждое установленное окружение."
+title: "Отредактировать профиль"
+description: "Измените общий профиль и заново материализуйте все установленные харнессы."
 machineTranslated: true
-sourceHash: "f2a7736e39d66c71"
+sourceHash: "b61daecf732b5c9f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Цель: изменить значение в общем профиле и распространить его в каждое установленное
-вами окружение.
+Измените общий профиль `~/.config/apothem/profile.yaml`, затем примените его к установленным
+харнессам. Если файла нет, `apothem profile init` его создаёт. Если `apothem` нет в вашем
+`PATH`, используйте `~/.local/bin/apothem` или `npx @ahmed-g-gad/apothem`.
 
-## Предварительные требования
+## Измените значение
 
-- CLI `apothem` в вашем `PATH` (или полный путь к shim, по умолчанию
-  `~/.local/bin/apothem`, или команда, которую вывел установщик, или
-  `npx @ahmed-g-gad/apothem`).
-- Профиль по адресу `~/.config/apothem/profile.yaml`. Создайте его с помощью
-  `apothem profile init`, если он отсутствует.
+Откройте файл в редакторе или задайте один ключ:
 
-## Форма профиля
+```bash
+apothem profile edit
+apothem profile set identity.name "Ada Lovelace"
+apothem profile set seriousness SHARED
+```
 
-Профиль — это единый YAML-документ. Его ключи верхнего уровня:
+`profile set` сохраняет значение как текст, кроме `true` и `false`, списков и словарей,
+записанных как `[..]` и `{..}`, а также чисел и `null` там, где ключ их принимает. Сначала
+команда проверяет результат и, если изменение недопустимо, не трогает файл.
 
-- `identity` (обязательно) — `name`, плюс опциональные `role`, `email`, `website`,
-  `github`.
-- `preferences` — `language`, `style` (`concise` / `verbose` / `balanced`),
-  `formatter`, `test_framework`.
-- `rules` — список дополнительных строк правил, разделяемых со способными окружениями.
-- `seriousness` — один из `EXPLORING`, `PERSONAL_USE`, `SHARED`,
-  `PUBLIC_LAUNCH`.
-- `enforcement` — переключатели подключения по выбору (`sprints`, `agent_teams`,
-  `multitasking`, `continuous_execution`, `learning_loop`), каждый флаг по умолчанию
-  выключен.
-- `harnesses` — переопределения по окружениям, ключ — идентификатор окружения.
-- `exclude_harnesses` — идентификаторы окружений, пропускаемые пакетными командами
-  (`--harness all`).
-- `mcp_servers` — определения серверов MCP, ключ — имя сервера.
-- `agent_mcp_servers` — для каждого имени помощника серверы MCP, которые этот
-  помощник может вызывать
-  (см. [Предоставление помощнику доступа к серверам MCP](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)).
-  По умолчанию пусто, поэтому ни один помощник не обращается к инструментам MCP.
-- `workspace` — где Apothem хранит свой общий рабочий каталог
-  (`directory_name`, `scope`).
-- `schema_version` — необязательная версия схемы профиля; профиль без неё
-  читается как версия 1.
-
-Каждое поле перечислено в разделе [Поля профиля](/docs/reference/profile-fields).
-
-## Шаги
-
-1. Изучите текущий профиль:
-
-   ```bash
-   apothem profile show
-   ```
-
-2. Отредактируйте его. Откройте его в системном редакторе:
-
-   ```bash
-   apothem profile edit
-   ```
-
-   Или задайте один ключ через точку из командной строки. Значение сохраняется
-   буквально (за исключением `true`/`false` и явного ввода `[..]`/`{..}`, которые разбираются), и профиль
-   проверяется по схеме перед записью — недопустимое присвоение отклоняется, а
-   профиль на диске остаётся неизменным:
-
-   ```bash
-   apothem profile set seriousness SHARED
-   apothem profile set identity.name "Ada Lovelace"
-   ```
-
-3. Повторно материализуйте окружения, чтобы изменение достигло их нативной конфигурации.
-   Для окружения пользовательского уровня:
-
-   ```bash
-   apothem update --harness claude-code
-   ```
-
-   Для окружения уровня проекта передайте корень проекта; используйте `all`, чтобы
-   обновить каждое установленное окружение:
-
-   ```bash
-   apothem update --harness cursor --project /path/to/project
-   apothem update --harness all --project /path/to/project
-   ```
-
-## Проверка
+## Примените изменение
 
 ```bash
 apothem profile show
-apothem verify --harness all
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
 ```
 
-`profile show` отражает ваше изменение.
+`profile show` выводит профиль с вашим изменением или ошибку в нём. Один харнесс проверяйте
+командой `apothem verify --harness <name>`, а все установленные — `apothem doctor` (добавьте
+`--project PATH`, чтобы включить проектные харнессы). `apothem verify --harness all`
+завершается неудачей для каждого неустановленного харнесса, если он не указан в
+`exclude_harnesses`, и требует `--project`.
 
-`apothem verify --harness all` проверяет каждое зарегистрированное окружение, кроме перечисленных в `exclude_harnesses` профиля, поэтому команда завершается с ненулевым кодом, если установлены не все остальные. Окружениям с областью проекта также нужен `--project PATH`; без него пакетная проверка останавливается с ошибкой `project.required`. Чтобы проверить только окружение, которое вы обновили, выполните ту же команду с его именем:
+## Что можно задать
 
-```bash
-apothem verify --harness <name>
-```
+Обязателен только `identity`.
 
-Для общесистемного обзора, который допускает окружения, не установленные у вас, выполните `apothem doctor`.
+| Ключ | Что в нём хранится |
+| --- | --- |
+| `identity` | `name` и, по желанию, `role`, `email`, `website` и `github`; то, что вы не указали, не записывается |
+| `preferences` | `language` (не задан, пока вы его не укажете), `style` (`concise`, `verbose` или `balanced`), `formatter`, `test_framework` |
+| `rules` | Ваши собственные правила, по одной строке, для всех харнессов, которые могут их принять |
+| `seriousness` | `EXPLORING`, `PERSONAL_USE` (по умолчанию), `SHARED` или `PUBLIC_LAUNCH` (см. [Уровни строгости](/docs/concepts/seriousness-tiers)) |
+| `enforcement` | Поведение, выключенное, пока вы его не включите: `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop` |
+| `orchestration` | Как делегируется работа и какая модель её выполняет, с ограничениями на контекст и использование. `orchestrator` и `blender` включены по умолчанию. |
+| `mcp_servers` | MCP-серверы по именам |
+| `agent_mcp_servers` | Какие MCP-серверы может вызывать каждый помощник; по умолчанию никакие (см. [Дать помощнику доступ](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)) |
+| `harnesses` | Переопределения для отдельного харнесса по его имени |
+| `exclude_harnesses` | Харнессы, которые `--harness all` пропускает |
+| `install` | Что делать, когда инструмент не найден: `include_absent: true` всё равно устанавливает, а `assume_present` перечисляет харнессы, которые считать найденными (см. [Обнаружение инструмента](/docs/cli-reference/install#tool-detection)) |
+| `workspace` | Где лежат папки памяти, контекста и обучения: `directory_name`, `scope` |
+| `schema_version` | Версия формата профиля; если не задана, `1` |
 
-## Связанное
-
-- [Добавьте окружение](/docs/how-to/adding-a-harness), чтобы перевести новое окружение под
-  управление профиля перед повторной материализацией.
-- [Обновление](/docs/install/updating) охватывает обновление движка вместе с шагом
-  повторной материализации.
+У ограничений и счётчиков для отдельных задач есть свои блоки, например `review`, `eval` и
+`research`. [Поля профиля](/docs/reference/profile-fields) перечисляют все ключи с их
+значениями и значениями по умолчанию.

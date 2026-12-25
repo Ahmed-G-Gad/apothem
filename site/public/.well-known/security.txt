@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-# apothem security contact (RFC 9116).
+# Apothem security contact (RFC 9116).
 # Report vulnerabilities through the channels below. The primary channel
 # (GitHub Security Advisories) produces a private, auditable record that
 # supports coordinated disclosure end-to-end. See the Policy link for the

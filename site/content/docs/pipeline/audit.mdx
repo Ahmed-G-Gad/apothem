@@ -1,46 +1,42 @@
 ---
 title: "/audit"
-description: "Reference for the /audit command: invocation, arguments, inputs and outputs."
+description: "Runs all nine reviews of a repository in parallel and writes one ranked report."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-{/* apothem:generated-page — generated from src/apothem/commands; edit the command definition and rerun site/scripts/update-reference-inventory.mjs */}
+Reviews a whole repository from nine sides at once and writes one report with
+duplicates merged. It only reports; [`/elevate`](/docs/pipeline/elevate) fixes. For
+changes you have not committed yet, use your tool's own change review, and for a plan
+suite use [`/plan-audit`](/docs/pipeline/plan-audit).
 
-{/* apothem:generated-reference:start */}
-
-Sweeps a whole repo across every review dimension in one multi-agent run. Use for 'audit the whole repo' or 'full audit'.
-
-## Invocation
+## Usage
 
 ```text
 /audit [path/to/repo/] [--dimensions all|<list>] [--autonomous] [--verify-panel N]
 ```
 
-## Pipeline position
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | The repository. Default: the current project. |
+| `--dimensions` | `all` (default), or a comma-separated list of the reviews to run, such as `security-audit,supply-chain-audit`. |
+| `--autonomous` | Runs the reviews without showing you the plan first. Asks once to confirm this mode. |
+| `--verify-panel N` | How many independent critics check each finding. Default: `review.verify_panel` (3). |
 
-Wrapped-workflow meta-orchestrator over the whole eleven-command audit fortress; the canonical single-call entry for the sweep. It consumes an audit target (a repository path) and a dimension set, fans the dimensions out as parallel phases, and emits one synthesized findings report plus the workflow's deterministic result surface and run trace. It is distinct from `/plan-audit` (closed-loop audit + remediation of a *plan suite*), `/elevate` (aggressive whole-repo critique **and remediation** to SOTA), and `/release-readiness` (a single pass/fail release-gate verdict — distinct from the fortress and never counted among the eleven dimensions): `/audit` is the report-only, multi-dimension findings sweep.
+## What to expect
 
-## Inputs
+- It runs the [nine reviews](/docs/pipeline#audit-review-sequence), `/code-audit`
+  with both of its lenses.
+- Critics try to disprove each finding. Disproved ones leave the report and are
+  listed with the reason.
+- A review with nothing to look at, such as accessibility in a project without web
+  pages, is recorded as not applicable. One that fails is recorded as a coverage gap;
+  run that command again on its own.
 
-The operator's target path; the `--dimensions` scope; the `--autonomous` opt-in; the `--verify-panel N` budget. Each dispatched audit consumes the deployed repository surface its own contract defines.
+## What it writes
 
-| Argument | Type | Required | Description |
-| -------- | ---- | -------- | ----------- |
-| `path/to/repo/` | Path | Yes | The deployed repository to sweep (defaults to the current project root when omitted). |
-| `--dimensions all\|<list>` | Flag + value | No | Scope the sweep: `all` (the eleven dimensions, default) or a comma-separated subset (e.g. `security-audit,supply-chain-audit,threat-model-audit` for a security-focused sweep). |
-| `--autonomous` | Flag | No | Opt into continuous parallel dispatch of all scoped dimensions without per-dimension confirmation. Default: present the dimension plan and confirm, per `rules/agnostic-posture.md`. |
-| `--verify-panel N` | Integer | No | Refute-by-default critics per surviving finding (default: 3). |
+- `_outputs/audit-report-<date>.md`: the combined report.
+- `_inputs/<command>-findings.md`: each review's findings.
+- `.apothem/traces/`: the run's [trace](/docs/reference/tracing).
 
-## Outputs
-
-The per-dimension findings artifacts (owned by each audit command, at the consuming suite's `_inputs/`), plus the workflow's deterministic result surface: the synthesized severity-triaged findings report (deduplicated across dimensions), the per-dimension verified-findings sets with evidence, the fifteen-bar gate attestation, the verifier ledger (every dropped finding with its reason), the per-run workflow trace (dimensions run, verification verdicts, dedup decisions), and the single recommended next move (route HIGH findings to remediation).
-
-## Next step
-
-Invoke `/audit path/to/repo/` to sweep the full eleven-dimension fortress, or `/audit path/to/repo/ --dimensions security-audit,supply-chain-audit,threat-model-audit` for a scoped sweep; review each dimension's verified findings, then route the HIGH findings to remediation via `/elevate` (whole-repo elevation) or the owning surface — `/audit` is report-only and never edits source. Pass `--autonomous` to dispatch all scoped dimensions in parallel once the dimension plan reads correctly.
-
-## Source
-
-Generated from [`src/apothem/commands/audit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/audit.md), the command definition every harness installs.
-
-{/* apothem:generated-reference:end */}
+Outside a plan suite, it makes one folder,
+`.apothem/plans/<YYYY-MM-DD>-review-<name>/`, and puts `_inputs/` and `_outputs/`
+there. See also the [rules the audits share](/docs/pipeline#rules-the-audits-share).

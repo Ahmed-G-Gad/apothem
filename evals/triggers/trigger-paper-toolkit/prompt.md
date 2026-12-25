@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 I have three papers on retrieval for small code models in papers/ (rag-code.pdf, small-lm-retrieval.pdf, repo-context.pdf). Two of them report exact-match scores on what looks like the same benchmark, but I suspect the numbers are not measured the same way. Tell me whether the scores can be put side by side, and which paper I should cite for the claim that retrieval helps small models.

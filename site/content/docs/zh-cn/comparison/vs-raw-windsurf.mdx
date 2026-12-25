@@ -1,48 +1,39 @@
 ---
-title: "Apothem 对比原生 Windsurf 配置"
-description: "在 .devin/rules/ 下手工维护 Windsurf 的规则，与从 apothem 的共享配置档案渲染它们。"
+title: "Apothem 与手工配置 Windsurf 的对比"
+description: "为 Windsurf (Devin Desktop) 的规则、子代理和钩子手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "8449f086072b1afe"
+sourceHash: "45b6dd46f8fea57c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Windsurf 现已成为 Devin Desktop，从 `.devin/rules/` 目录读取规则（这是首选位置，
-优先于 `.windsurf/rules/` 后备位置）。Apothem 的 windsurf 适配器从共享
-配置档案渲染这些基于目录的规则。本页将手工维护该配置与用 apothem 管理它进行
-对比。
+Windsurf 现在是 Devin Desktop。它从 `.devin/rules/` 读取规则，也仍会加载旧的
+`.windsurf/rules/` 和 `.windsurfrules`（[规则文件](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `.devin/rules/` 中的文件 | 一个文件 `.devin/rules/apothem-rules.md`，与你的文件并列 |
+| 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理 | `.devin/agents/` 中的文件，使用 Devin 的工具名称 | 该文件夹中的九个文件，经过转换。需要网络工具的三个暂不包含，直到 Devin 公布这些工具的名称 |
+| 钩子 | Devin 配置文件中的 `hooks` 键 | `.devin/config.local.json` 中的两个：`SessionStart` 和 `PostToolUse`。没有工具调用前的防护检查，也没有用于读取 `hooks.json` 的旧版 Cascade 模式的任何内容 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写规则 | 在 `.windsurf/rules/` 下手写每个文件 | 从共享语料库渲染 |
-| 保持单一规则格式 | 在 `.windsurf/rules/` 与单文件 `.windsurfrules` 之间手工取舍 | 适配器只写入 `.devin/rules/` |
-| 让规则与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 共享可复用的技能和命令 | 把每个技能文件夹手工复制到 `~/.agents/skills/` 并保持这些副本最新 | 由适配器写入 `~/.agents/skills/`，所有项目共用一份副本，并在 `apothem update` 时刷新 |
-| 让可复用的辅助器保持同步 | 在 `.devin/agents/` 下手写每个 Devin Local 子代理文件，并跟踪 Devin 的工具名称 | 十一个辅助器写入 `.devin/agents/`，其工具已转换，并在 `apothem update` 时刷新 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness windsurf --project <path>` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-windsurf 适配器将共享规则渲染到一个文件
-`<project>/.devin/rules/apothem-rules.md` 中；它不写入单文件
-`.windsurfrules`。它还把 Apothem 的十一个辅助器作为 Devin Local 子代理写入
-`<project>/.devin/agents/`；需要 Web 工具的那三个要等到 Devin 记载其工具名称后
-才会写入。它在 `<project>/.devin/config.local.json` 中注册两个 Devin Local 钩子：
-一个会话引导和一个上下文大小提示；较旧的 Cascade 模式读取一种不同的钩子格式
-（`hooks.json`），适配器不写入它。它不注册工具调用守卫，因此护栏意图存在于规则散文
-之中，而非工具调用拦截点。每次对共享规则的变更都会在下一次 `apothem update`
-时重新渲染该文件。
+- 你的其他规则文件、MCP 服务器和共享的 Devin 配置。
+- 你自己在 `.devin/config.local.json` 中的条目。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init`。
-2. 把现有 `.windsurf/rules/`（以及任何单文件 `.windsurfrules`）中的规则移入共享语料库。
-3. 运行 `apothem install --harness windsurf --project <path>`，以渲染 `.devin/rules/` 目录。
-4. 运行 `apothem verify --harness windsurf --project <path>` 来确认配置已落地。
-5. 之后的每次更改都使用 `apothem update --harness windsurf --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 继续阅读
+```bash
+apothem install --harness windsurf --project <path>
+apothem verify --harness windsurf --project <path>
+```
 
-- [Windsurf 适配器参考](/docs/harnesses/windsurf)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness windsurf --project <path>`。
+
+留在 `.windsurf/rules/` 或 `.windsurfrules` 中的规则会继续与 Apothem
+文件一起加载，因此删除其中内容重复的规则。
+
+[Windsurf 页面](/docs/harnesses/windsurf)列出了所有文件、限制和已知问题。

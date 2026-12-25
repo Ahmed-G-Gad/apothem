@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Run every kind of review we have over this whole repository in one pass (code quality, security, dependencies, release pipeline, performance, accessibility, docs) and give me one verified, severity-ranked report. Do not fix anything.

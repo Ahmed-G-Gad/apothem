@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Native subagent renderer for Kiro (IDE 1.0 and CLI V3 Markdown agents).
 
 Kiro reads a custom agent from ``<project>/.kiro/agents/<name>.md``: a Markdown
@@ -52,7 +50,7 @@ import json
 from pathlib import Path
 from typing import Final
 
-from .install_driver_agent_copilot_cursor import _head
+from .install_driver_agent_copilot_grok_build import _head
 from .install_driver_converters import (
     _agent_body,
     _agent_description,
@@ -95,6 +93,12 @@ def kiro_tool_tags(source_path: Path) -> list[str] | None:
     category tag the source does not deny. A source with neither a grant nor a
     denial inherits as written (``None``). A tag is dropped when the source denies
     any tool it covers, because the tag would admit that tool.
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The tags to write, which may be an empty list, or ``None``.
     """
     has_grant = bool(_agent_scalar_list(source_path, "tools"))
     denied = _agent_scalar_list(source_path, "disallowedTools")
@@ -116,6 +120,12 @@ def kiro_agent_text(source_path: Path) -> str:
 
     Emits ``name``, ``description`` and, unless the source restricts nothing,
     ``tools`` as a flow list of Kiro category tags (see :func:`kiro_tool_tags`).
+
+    Args:
+        source_path: The agent definition under ``agents/``.
+
+    Returns:
+        The agent file's text: frontmatter, a blank line, then the agent's body.
     """
     frontmatter = _head(source_path, _agent_description(source_path))
     tags = kiro_tool_tags(source_path)

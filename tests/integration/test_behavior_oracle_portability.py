@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The behavior-diff oracles capture the same bytes on Windows and Linux.
 
 ``scripts/dev/regen-behavior-goldens.py`` rewrites the committed corpus from

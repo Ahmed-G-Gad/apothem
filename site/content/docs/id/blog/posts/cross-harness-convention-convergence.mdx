@@ -1,93 +1,86 @@
 ---
-title: "Konvergensi konvensi lintas lingkungan"
-description: "Bagaimana Apothem menjaga satu alur kerja operator tetap konsisten di tujuh belas lingkungan meskipun format konfigurasi dan permukaan enforcement dari tiap vendor berbeda-beda."
+title: "Konvergensi konvensi lintas harness"
+description: "Cara Apothem menjaga satu alur kerja operator tetap konsisten di dua puluh harness meskipun format konfigurasi vendor dan permukaan penegakannya berbeda."
 machineTranslated: true
-sourceHash: "af168c881e9225e3"
+sourceHash: "26f1312c53a768ba"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Tujuh belas lingkungan, tujuh belas pendapat tentang di mana konfigurasi tinggal
-dan bentuk apa yang diambilnya. Tugas Apothem adalah membuat alur kerja operator
-terasa identik di semuanya — Anda menulis konvensi sekali, dan konvensi itu
-berperilaku sama, baik Anda menjangkau Claude Code, Cursor, maupun Gemini CLI.
-Tulisan ini membahas dua divergensi yang direkonsiliasi Apothem: format
-konfigurasi dan permukaan enforcement.
+Dua puluh harness, dua puluh pendapat tentang di mana konfigurasi berada dan seperti apa
+bentuknya. Tugas Apothem adalah membuat alur kerja operator terasa identik
+di semuanya — Anda menulis konvensi sekali, dan perilakunya sama entah
+Anda memakai Claude Code, Grok Build, atau Gemini CLI. Tulisan ini membahas
+dua perbedaan yang didamaikan Apothem: format konfigurasi dan permukaan penegakan.
 
-## Divergensi format
+## Perbedaan format
 
-Setiap lingkungan membaca aturannya dari bentuk berkas yang berbeda. Profil
-Apothem menyimpan maksud operator dalam satu bentuk netral; setiap adaptor
-merender maksud itu ke dalam bentuk yang diharapkan lingkungannya.
+Setiap harness membaca aturannya dari bentuk berkas yang berbeda. Profil Apothem
+menyimpan maksud operator dalam satu bentuk netral; setiap adapter merender
+maksud itu ke bentuk yang diharapkan harness-nya.
 
-| Bentuk | Lingkungan (contoh) | Apa yang dikeluarkan Apothem |
+| Bentuk | Harness (contoh) | Yang dihasilkan Apothem |
 | --- | --- | --- |
-| Berkas aturan `.md` datar dalam sebuah direktori | claude-code | Berkas aturan mentah yang disalin ke dalam pohon aturan lingkungan |
-| Satu berkas aturan gabungan dalam sebuah direktori aturan | windsurf, trae | Satu berkas `apothem-rules.md` dengan frontmatter aktivasi yang dibaca lingkungan |
-| Aturan `.mdc` Cursor | cursor | Satu berkas aturan `.mdc` yang membawa header metadata yang diharapkan Cursor |
-| Dokumen instruksi berkas tunggal | codex, gemini-cli, github-copilot, zed | Satu dokumen tergabung —`AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, `.rules`— dirakit dari set aturan profil |
+| Berkas aturan `.md` datar dalam sebuah direktori | claude-code | Berkas aturan mentah yang disalin ke pohon aturan milik harness |
+| Satu berkas aturan gabungan dalam direktori aturan | windsurf, trae | Satu berkas `apothem-rules.md` dengan frontmatter aktivasi yang dibaca harness |
+| Aturan `.mdc` Grok Build | grok-build | Satu berkas aturan `.mdc` yang membawa header metadata yang diharapkan Grok Build |
+| Dokumen instruksi berkas tunggal | codex, gemini-cli, github-copilot, zed | Satu dokumen gabungan — `AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`, `.rules` — yang disusun dari kumpulan aturan profil |
 
-Lingkungan `.md` datar mengambil aturan apa adanya. Lingkungan berkas gabungan
-mengambil satu berkas aturan yang frontmatter-nya menetapkan kapan aturan berlaku.
-Lingkungan `.mdc` membutuhkan header metadata Cursor di bagian atas berkas
-aturannya.
-Lingkungan berkas tunggal membutuhkan seluruh set aturan diratakan ke dalam satu
-dokumen dengan urutan bagian yang stabil, sehingga operator membaca konvensi yang
-sama dalam urutan yang sama tanpa memandang targetnya. Profil netral adalah satu
-sumber kebenaran; divergensi sepenuhnya tinggal di langkah render setiap adaptor.
+Harness `.md` datar mengambil aturan apa adanya. Harness berkas gabungan mengambil satu
+berkas aturan yang frontmatter-nya menentukan kapan aturan berlaku. Harness `.mdc` memerlukan
+header metadata Grok Build di bagian atas berkas aturannya. Harness berkas tunggal memerlukan
+seluruh kumpulan aturan diratakan ke dalam satu dokumen dengan urutan bagian yang stabil sehingga
+operator membaca konvensi yang sama dalam urutan yang sama apa pun
+targetnya. Profil netral adalah satu-satunya sumber kebenaran; perbedaannya sepenuhnya berada
+di langkah perenderan setiap adapter.
 
 ## Urutan bagian adalah jangkar konvergensi
 
-Meratakan banyak aturan ke dalam satu dokumen berisiko mengocoknya antar
-lingkungan, sehingga konvensi yang sama mendarat dalam urutan yang berbeda di
-`AGENTS.md` dibandingkan di `GEMINI.md`. Apothem mematok urutan pada level
-profil: set aturan memiliki urutan yang dideklarasikan, dan setiap adaptor berkas
-tunggal menelusurinya dalam urutan itu. Operator yang menghafal «konvensi
-penamaan datang sebelum konvensi commit» di satu lingkungan menemukan urutan yang
-sama di setiap lingkungan lain. Konvergensi bukan kebetulan dari render —
-melainkan properti yang dipatok oleh profil.
+Meratakan banyak aturan ke dalam satu dokumen berisiko mengacak urutannya antar-harness,
+sehingga konvensi yang sama mendarat dalam urutan berbeda di `AGENTS.md` dan di
+`GEMINI.md`. Apothem menetapkan urutan di tingkat profil: kumpulan aturan memiliki
+urutan yang dideklarasikan, dan setiap adapter berkas tunggal menelusurinya dalam urutan itu.
+Operator yang menghafal "konvensi penamaan datang sebelum konvensi commit" di
+satu harness akan menemukan urutan yang sama di semua harness lainnya. Konvergensi bukan
+kebetulan dari perenderan — ia adalah sifat yang dikunci oleh profil.
 
-## Divergensi enforcement
+## Perbedaan penegakan
 
-Format konfigurasi adalah paruh yang terlihat. Paruh yang lebih sulit adalah
-enforcement: bagaimana sebuah konvensi dimintai pertanggungjawaban pada saat
-operator (atau agen) bertindak.
+Format konfigurasi adalah separuh yang terlihat. Separuh yang lebih sulit adalah penegakan: bagaimana sebuah
+konvensi dipertanggungjawabkan pada saat operator (atau agen) bertindak.
 
 ### Hook PreToolUse native
 
-claude-code, codex, dan qwen-code memaparkan permukaan hook native. Sebuah hook
-PreToolUse menyala sebelum panggilan alat dieksekusi, memeriksanya, lalu
-memblokir atau menulis ulangnya. Ini adalah enforcement waktu nyata: aturan
-terhadap penulisan artefak perencanaan ke lokasi global menjadi sebuah hook yang
-menolak penulisan sebelum menyentuh disk. Apothem mematerialisasikan hook-hook
-ini langsung ke konfigurasi hook lingkungan, sehingga konvensi ditegakkan oleh
-runtime lingkungan.
+claude-code, codex, dan qwen-code menyediakan permukaan hook native. Hook PreToolUse
+dipicu sebelum pemanggilan alat dijalankan, memeriksanya, lalu memblokir atau menulis ulangnya. Ini
+adalah penegakan waktu nyata: aturan yang melarang penulisan artefak perencanaan ke lokasi
+global menjadi hook yang menolak penulisan sebelum menyentuh disk. Apothem
+mematerialisasikan hook ini langsung ke konfigurasi hook milik harness, sehingga
+konvensi ditegakkan oleh runtime harness.
 
-### Disiplin berbasis wrapper di lingkungan lain
+### Disiplin berbasis pembungkus di tempat lain
 
-Lingkungan yang tersisa tidak memaparkan permukaan hook pra-eksekusi setara yang
-dimiliki Apothem. Apothem tidak dapat memasang gerbang waktu jalan di tempat
-lingkungan tidak menawarkan soket untuknya. Sebagai gantinya, konvensi dibawa
-sebagai teks instruksi dalam konfigurasi yang dimaterialisasikan — agen membaca
-aturan dan terikat olehnya, tetapi tidak ada mekanisme waktu jalan yang mencegat
-tindakan yang melanggar. Apothem membuat perbedaannya eksplisit alih-alih
-berpura-pura bahwa paritas itu ada: konvensi yang ditopang hook dan konvensi yang
-ditopang instruksi bukanlah jaminan yang sama, dan operator melihat lingkungan
-mana yang menegakkan pada waktu jalan dan mana yang bergantung pada disiplin
+Harness sisanya tidak menyediakan permukaan hook pra-eksekusi setara yang
+dimiliki Apothem. Apothem
+tidak dapat memasang gerbang runtime di tempat harness tidak menyediakan soket untuknya.
+Sebagai gantinya, konvensi dibawa sebagai teks instruksi di konfigurasi
+yang dimaterialisasikan — agen membaca aturan dan terikat olehnya, tetapi tidak ada mekanisme runtime
+yang mencegat tindakan yang melanggar. Apothem menyatakan perbedaan ini secara eksplisit alih-alih
+berpura-pura ada kesetaraan: konvensi yang didukung hook dan konvensi yang
+didukung instruksi bukan jaminan yang sama, dan operator
+melihat harness mana yang menegakkan saat runtime dan mana yang bergantung pada disiplin
 instruksi.
 
-## Apa arti konvergensi dalam praktik
+## Arti konvergensi dalam praktik
 
-Operator menulis satu konvensi. Apothem merendernya ke dalam tujuh belas format
-dan melekatkan enforcement terkuat yang didukung setiap lingkungan — hook native
-di tempat permukaannya ada, teks instruksi di tempat yang tidak ada. Alur kerja
-berkonvergensi; jaminannya dinyatakan secara jujur per lingkungan.
+Operator menulis satu konvensi. Apothem merendernya ke dua puluh format dan
+melekatkan penegakan terkuat yang didukung setiap harness — hook native di tempat
+permukaannya ada, teks instruksi di tempat tidak ada. Alur kerja berkonvergensi;
+jaminannya dinyatakan dengan jujur untuk setiap harness.
 
-Inilah mengapa `apothem verify` penting di seluruh lini: di tempat tidak ada hook
-waktu jalan yang dapat menangkap penyimpangan, operator menjalankan `verify`
-untuk mendeteksi konfigurasi lingkungan yang telah menyimpang dari profil.
-Perintah verify adalah jaring pengaman konvergensi bagi setiap lingkungan yang
-tidak memiliki enforcement native.
+Inilah mengapa `apothem verify` penting di semua harness: di tempat tidak ada hook runtime
+yang dapat menangkap penyimpangan (drift), operator menjalankan `verify` untuk mendeteksi konfigurasi harness yang
+telah menyimpang dari profil. Perintah verify adalah jaring pengaman konvergensi untuk
+setiap harness yang tidak memiliki penegakan native.
 
-Baca permukaan enforcement per lingkungan di [Lingkungan](/docs/harnesses) dan
-mekanika adaptor di
-[telaah mendalam desain adaptor](/docs/blog/posts/multi-harness-adapter-design).
+Baca permukaan penegakan per harness di [Harness](/docs/harnesses) dan
+mekanika adapter di
+[ulasan mendalam desain adapter](/docs/blog/posts/multi-harness-adapter-design).

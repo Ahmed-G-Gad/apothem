@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the link-check validator."""
 
 from __future__ import annotations

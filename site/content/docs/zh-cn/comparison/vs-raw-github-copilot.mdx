@@ -1,41 +1,34 @@
 ---
-title: "Apothem 对比原生 GitHub Copilot 配置"
-description: "手工维护 GitHub Copilot 的 copilot-instructions.md，与从 Apothem 的共享配置档案渲染它。"
+title: "Apothem 与手工配置 GitHub Copilot 的对比"
+description: "为 GitHub Copilot 的仓库指令、代理和钩子手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "ad741d397e5c9316"
+sourceHash: "71fb51b6e84e2ad7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GitHub Copilot 从 `.github/copilot-instructions.md` 读取其指令。Apothem 的
-github-copilot 适配器从共享配置档案渲染该文件。本页将手工维护该配置与用
-Apothem 管理它进行对比。
+GitHub Copilot 从 `.github/copilot-instructions.md` 读取仓库指令（[仓库指令](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `.github/copilot-instructions.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
+| 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理 | `.github/agents/` 中的文件 | 该文件夹中的十二个文件，经过转换 |
+| 钩子 | `.github/hooks/` 中的 JSON 文件 | `.github/hooks/apothem.json` 中的三个：`sessionStart`、`postToolUse` 和 `postToolUseFailure`。没有工具调用前的防护检查 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写指令 | 手工编辑 `.github/copilot-instructions.md` | 渲染：共享规则内嵌进该文件 |
-| 与其他工具保持指令对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 安装 / 移除配置 | 手工写入和删除该文件 | `apothem install` / `apothem uninstall` |
-| 共享可复用的技能和命令 | 把每个技能文件夹手工复制到 `~/.agents/skills/` 并保持这些副本最新 | 由适配器写入 `~/.agents/skills/`，所有项目共用一份副本，并在 `apothem update` 时刷新 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness github-copilot --project <path>` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-github-copilot 适配器将共享规则内嵌进 `.github/copilot-instructions.md`。
-它还会写入 `.github/hooks/apothem.json`。该文件添加一个在会话开始时运行的钩子，
-以及一个在每次工具调用之后运行的钩子。它不添加在工具调用之前运行的钩子，因此护栏由渲染出的
-指令承载。每次对共享规则的变更都会在下一次 `apothem update` 时重新渲染该文件。
+- 你的其他钩子文件、你的 MCP 服务器和你的 Copilot 设置。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init`。
-2. 把现有 `.github/copilot-instructions.md` 的内容移入共享语料库。
-3. 运行 `apothem install --harness github-copilot --project <path>`，以渲染指令文件。
-4. 运行 `apothem verify --harness github-copilot --project <path>` 来确认配置已落地。
-5. 之后的每次更改都使用 `apothem update --harness github-copilot --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 继续阅读
+```bash
+apothem install --harness github-copilot --project <path>
+apothem verify --harness github-copilot --project <path>
+```
 
-- [GitHub Copilot 适配器参考](/docs/harnesses/github-copilot)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness github-copilot --project <path>`。
+
+[GitHub Copilot 页面](/docs/harnesses/github-copilot)列出了所有文件、限制和已知问题。

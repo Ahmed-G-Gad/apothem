@@ -1,12 +1,14 @@
-# SPDX-License-Identifier: MIT
-
 """Copy the shared disciplines section into every single-file instruction anchor.
 
 Each anchor below loads into every session of its harness as the only Apothem
 rule text that harness reads at start, so each carries the same
 ``## Engineering disciplines in force`` section, copied byte for byte from
 ``src/apothem/harnesses/_shared/disciplines.md``. Antigravity is left out: it
-loads the always-on rules themselves.
+loads the always-on rules themselves. Hermes reads no anchor from its home, so
+its copy is a skill it loads at the start of every session. OpenClaw's rules
+file takes the text at install time (``harnesses/open_claw/rules_file.py``), so
+it is not listed. The root ``GEMINI.md`` and ``QWEN.md``,
+which the Gemini CLI and Qwen Code extensions load, carry it too.
 
 An anchor that already has the section gets it replaced in place; one without
 it gets the section inserted before the heading named for it below, or
@@ -35,28 +37,55 @@ HEADING: Final[str] = "## Engineering disciplines in force"
 #: Anchor template (relative to the harnesses folder) -> heading to insert the
 #: section before when the anchor does not carry it yet (None appends it).
 ANCHORS: Final[dict[str, str | None]] = {
+    "cline/templates/apothem-rules.md": "## Refreshing the file",
     "codebuddy/templates/apothem-rules.md": None,
     "codex/templates/AGENTS.md": "## Runtime Configuration",
-    "cursor/templates/apothem-rules.mdc": None,
+    "deepseek_harness/templates/AGENTS.md": "## Runtime Configuration",
     "gemini_cli/templates/GEMINI.md": None,
     "github_copilot/templates/copilot-instructions.md": None,
+    "grok_build/templates/apothem-rules.mdc": None,
+    "hermes/templates/skills/apothem-disciplines/SKILL.md": None,
     "kimi_code/templates/AGENTS.md": "## Maintaining this block",
     "kiro/templates/apothem-rules.md": None,
+    "muse_code/templates/AGENTS.md": "## Maintaining this block",
     "qwen_code/templates/QWEN.md": None,
     "trae/templates/apothem-rules.md": None,
     "windsurf/templates/apothem-rules.md": None,
     "zed/templates/apothem-rules.md": None,
 }
 
+#: Context files of the tool-native extensions, relative to the repository
+#: root, in the same shape as :data:`ANCHORS`.
+EXTENSION_FILES: Final[dict[str, str | None]] = {
+    "GEMINI.md": "## Beyond this extension",
+    "QWEN.md": "## Beyond this extension",
+}
+
+
+def targets() -> dict[str, tuple[Path, str | None]]:
+    """Return every synced file: its label, path and insertion heading."""
+    return {
+        **{name: (HARNESSES / name, before) for name, before in ANCHORS.items()},
+        **{name: (REPO / name, before) for name, before in EXTENSION_FILES.items()},
+    }
+
 
 def section_text() -> str:
-    """Return the shared section: the fragment from its heading on."""
+    """Return the shared section: the fragment from its heading on.
+
+    Returns:
+        The section, ending in one newline.
+    """
     text = FRAGMENT.read_bytes().decode("utf-8")
     return text[text.index(HEADING) :].rstrip("\n") + "\n"
 
 
 def synced(anchor: str, insert_before: str | None, section: str) -> str:
-    """Return *anchor* text with the shared section in place."""
+    """Return *anchor* text with the shared section in place.
+
+    Returns:
+        The whole new text; *anchor* unchanged when the section is already current.
+    """
     match = re.search(rf"^{re.escape(HEADING)}\n", anchor, re.MULTILINE)
     if match:
         rest = anchor[match.start() :]
@@ -71,13 +100,20 @@ def synced(anchor: str, insert_before: str | None, section: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Write the shared section into every anchor file, or report the ones that lack it.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        1 with ``--check`` when a file is out of step, else 0.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="report drift only")
     args = parser.parse_args(argv)
     section = section_text()
     drift = []
-    for relative, insert_before in ANCHORS.items():
-        path = HARNESSES / relative
+    for relative, (path, insert_before) in targets().items():
         current = path.read_bytes().decode("utf-8")
         wanted = synced(current, insert_before, section)
         if wanted == current:

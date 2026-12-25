@@ -1,11 +1,8 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-10-26 %%
-%% provenance: commands/research-publish.md §Workflow %%
 %% cross-reference: agents/fact-checker.md, commands/research-review.md, rules/authority-inquiry.md, rules/pre-emission-gate.md %%
 flowchart TD
     Start[/research-publish invoked] --> Gate0{Sequence Gate: paper + review-report.md present · HIGH revisions resolved?}
@@ -31,5 +28,5 @@ flowchart TD
     Ready -->|yes| GateN{Phase 5 fifteen-bar gate passes?}
     GateN -->|no| Revise[Revise per failing bar's action]
     Revise --> GateN
-    GateN -->|yes| Emit[Emit package + publication-record.md · close Handoff Manifest · hand off to operator]
+    GateN -->|yes| Emit[Emit package + publication-record.md · close Handoff Manifest · hand off to user]
 ```

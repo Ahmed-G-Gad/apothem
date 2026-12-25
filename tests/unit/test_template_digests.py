@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """An unedited copy of an earlier release's template is still Apothem's.
 
 An operator-owned ``write_text`` entry that targets a plain-text file (not

@@ -1,63 +1,36 @@
 ---
 title: "/ux-review"
-description: "/ux-review — Revue de l'expérience développeur portant sur l'ergonomie de la CLI, la documentation et la prise en main."
+description: "Examine la ligne de commande, les erreurs, l'installation et la documentation comme un nouvel utilisateur les découvre."
 machineTranslated: true
-sourceHash: "4d56cada634c8904"
+sourceHash: "a879ff17fb92778e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Réviseur UX
-- **Position dans le pipeline :** forteresse
+Essaie un projet comme le ferait un nouveau venu et signale ce qui gêne. La commande suit
+clig.dev, les heuristiques du Nielsen Norman Group et les normes GNU. Pour une critique des
+écrans, demandez plutôt `design-critic`.
 
-Revue de l'expérience développeur portant sur l'ergonomie de la CLI, la documentation et la prise en main.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/ux-review
+```text
+/ux-review path/to/repo/ [--focus SURFACE] [--dry-run]
 ```
 
-Avec arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/repo/` | Obligatoire. Le dépôt. |
+| `--focus SURFACE` | `cli`, `install`, `docs`, `errors` ou `all` (par défaut). |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/ux-review [path/to/repo/] [--focus SURFACE] [--dry-run]
-```
+## À quoi s'attendre
 
-## Entrées
+- Il faut au moins une chose que l'utilisateur touche : une ligne de commande, des scripts
+  d'installation ou un site de documentation. Un README manquant est un
+  constat. Un logiciel sans moyen documenté de l'installer, de le mettre à jour ou de le
+  désinstaller en est un aussi ; un gestionnaire de paquets compte comme un tel moyen.
+- La commande exécute la vraie commande ou ouvre la vraie page quand elle le peut. Sinon,
+  elle lit le code source et le dit.
 
-Dépôt hôte déployé avec un README, des scripts d'installation et un point d'entrée CLI
+## Ce qui est écrit
 
-## Sorties
-
-Constats UX dans `_inputs/ux-review-findings.md`
-
-## En aval
-
-L'étape de revue UX de la Séquence de revue d'audit
-
-## Phases du flux de travail
-
-La commande exécute cinq phases : ingestion des entrées, parcours de l'ergonomie CLI, audit du flux d'installation et de la récupération après erreur, balayage de la découvrabilité de la documentation, et émission des constats avec le portail de validation.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Prérequis incomplet | Phase dépendante non terminée | Achevez d'abord la phase amont |
-| Portail de qualité FAIL | La sortie ne respecte pas les normes | Corrigez la sortie et relancez |
-| Cible non déployée | La cible ne comporte pas la surface destinée à l'opérateur | Passez la racine du dépôt déployé |
-
-## Exemples
-
-```bash
-# Dry-run to preview what would happen
-/ux-review --dry-run
-
-# Execute against a host repository
-/ux-review path/to/repo/
-```
-
-## Références croisées
-
-- [Vue d'ensemble du pipeline](/docs/pipeline)
-- [Modèle de Suite de Plan Maître](/docs/reference/commands)
+`_inputs/ux-review-findings.md`. Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

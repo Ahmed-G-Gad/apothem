@@ -1,73 +1,98 @@
----
-name: "auto-memory"
-description: "Auto memory lifecycle augmenting the harness built-in — classifies memory against PROGRESS.md / PLAN-NOTES.md / skills (stable fact/convention/preference/insight → memory; plan/task-specific → PROGRESS/PLAN-NOTES; reusable technique with detection signal → skill), bans session-specific context / incomplete info / CLAUDE.md duplicates / plan-specific decisions / ephemeral facts, and anchors topic-file hygiene to the path-filtered companion."
-pathFilter: "**/memory/**, **/MEMORY.md, **/projects/**/memory/**, **/promotion-ledger.md"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Auto Memory Lifecycle
 
 ## Purpose
 
-Augment the harness's built-in auto memory with ecosystem discipline: separate memory from other state artifacts, enforce topic organization, and prevent content misplacement. Canonical specification for CM-26 (Auto Memory Lifecycle).
+Add discipline to the harness's own auto memory: keep memory apart from other state files, keep it organized as an index plus topic files, and keep in it only what is worth carrying to the next session.
 
 ## Obligations
 
-### 1. Memory vs. Other State Files
+### 1. Memory vs. other state files
 
 Memory is one of four persistent-state artifacts. Place content by destination:
 
 | Artifact | Location | Holds |
 | -------- | -------- | ------- |
-| **Memory** | The harness's project memory folder (see §1.1) | Stable patterns, conventions, preferences, architectural decisions, debugging insights |
+| **Memory** | The project memory folder (§1.1) | Stable patterns, conventions, preferences, design decisions, debugging insights, negative results |
 | **PROGRESS.md** | Plan suite directory | Current task state, phase tracker, Resumption Contract |
-| **PLAN-NOTES.md** | Plan suite directory | Decisions, Q&A audit trail, gap analysis |
+| **PLAN-NOTES.md** | Plan suite directory | Decisions, question-and-answer trail, gap analysis |
 | **Skills** | `skills/*/SKILL.md` | Reusable techniques with detection signals and procedures |
 
-**Decision rule.** Plan- or task-specific → PROGRESS.md or PLAN-NOTES.md. Reusable technique with a detection signal → skill. Stable fact, convention, preference, or insight → memory.
+**Decision rule.** Plan- or task-specific → PROGRESS.md or PLAN-NOTES.md. Reusable technique with a detection signal → skill. Stable fact, convention, preference or insight → memory.
 
-### 1.1 Which Memory Store
+**Store only what cannot be looked up again.** A fact the project's files, its history or a quick search will give back next session does not belong in memory; a decision's reason, a user preference, a pitfall found the hard way, and a **negative result** (an approach tried and why it failed) do. Recording what did not work saves the next session from repeating it.
 
-- **A harness with its own project memory** (the `claude_code` harness: `<harness-root>/projects/{hash}/memory/`, keyed by the project path): write `MEMORY.md` and its topic files there.
-- **A harness with no per-project memory folder**: write `MEMORY.md` and its topic files under the project's shared working directory, `<project-root>/.apothem/memory/`. Never invent a `projects/{hash}/memory/` path inside that harness's configuration folder; it is the vendor's folder, and nothing reads it. The session-start bootstrap looks for one index in this order, whatever harness is running: the `claude_code` harness's project index (`projects/{hash}/memory/MEMORY.md` under its configuration folder), then the same path under any other harness root it is given, then `<project-root>/.apothem/memory/MEMORY.md`. A project that also has a `claude_code` memory folder therefore loads that index in every harness, so keep the shared file for projects no `claude_code` session has written memory for.
-- **`.apothem/memory/records.json`** is the engine's structured store, not an agent notebook: schema-checked records that Apothem commands write (`apothem install` seeds it, `apothem migrate-workspace` merges legacy stores into it). Do not edit it by hand; keep agent memory in the Markdown files beside it.
+### 1.1 Which memory store
 
-### 2. What NOT to Write
+- **A harness with its own project memory that is on**: use it, through its own commands and in its own file format, and keep no second copy of an entry. Project facts that should travel with the repository go to the shared index instead (the next bullet's file), and only there: a copy in both drifts apart. Find the native store per `rules/host-discovery.md`; a harness may keep one in the user's home, in an agent workspace or in the project, and may leave it off until the user turns it on. Never turn it on or off for the user. In the `claude_code` harness it is `<harness-root>/projects/{hash}/memory/`, keyed by the project path: write `MEMORY.md` and its topic files there.
+- **The shared index**, `<project-root>/.apothem/memory/MEMORY.md` with its topic files beside it: write here on a harness with no project memory, or with it off, and on every harness for facts that travel with the repository. No harness loads this file itself. The session-start bootstrap summarizes it in every session, also when a harness keeps an index of its own for the project, and names the file for the rest. Its summary reads the first paragraph under `## Project Overview`, the `**Latest:**` line, the links under `## Topic Files` and the bullets under `## Key Conventions`, so use those headings; it cuts a value over 400 characters. On a harness without a session-start hook, read the file when a session starts. Never invent a `projects/{hash}/memory/` path inside that harness's configuration folder; it is the vendor's folder, and nothing reads it. Beside the shared index the bootstrap summarizes one harness index: the `claude_code` project index (`projects/{hash}/memory/MEMORY.md` under its configuration folder), else the same path under another harness root it is given. It leaves that one out in the `claude_code` harness, which loads its own.
+- **`.apothem/memory/records.json`** is the engine's structured store, not an agent notebook: schema-checked records that Apothem commands write (`apothem install` seeds it, `apothem migrate-workspace` merges legacy stores into it). Do not edit it by hand; keep agent memory in the Markdown files beside it. Those Markdown files can be committed with the project, so a personal preference or a private fact goes in `.apothem/private/` or the harness's own store instead (`rules/canonical-layout.md` §8).
+
+### 2. What not to write
 
 Memory MUST NOT carry any of six classes:
 
 - **Session-specific context** — current task details, in-progress work, temporary state (→ PROGRESS.md).
-- **Incomplete information** — unverified assumptions, single-file speculative conclusions.
-- **CLAUDE.md duplicates** — anything that duplicates or contradicts CLAUDE.md.
+- **Incomplete information** — unverified assumptions, conclusions drawn from reading a single file.
+- **Instruction-file duplicates** — anything that repeats or contradicts the project's instruction files (`CLAUDE.md`, `AGENTS.md` and their kin).
 - **Plan-specific decisions** (→ PLAN-NOTES.md).
 - **Reusable techniques with detection signals** (→ skills).
-- **Ephemeral facts** — values stale by next session (branch names, PR numbers).
+- **Ephemeral facts** — values stale by the next session (branch names, pull-request numbers, temporary URLs).
 
-### 3. Topic-File Hygiene & Lifecycle (Companion Sub-Rule Anchor)
+### 3. Index and topic files
 
-MEMORY.md indexing, topic-file naming / sizing / split / merge, deduplication, staleness pruning, contradiction resolution, corruption resilience, two-tier project / global layout, promotion-ledger schema, Stop-hook session-end procedure, decision tree, anti-patterns. See `rules/auto-memory-topic-files.md`.
+- **MEMORY.md is an index.** It stays short — within the `memory.index_max_lines` setting (default 200), and below any limit the harness sets on what it loads (for example, only the first 200 lines or 25 KB, whichever comes first) — and points to topic files. When it nears the limit, group related entries on one domain into a new topic file and replace the group with one pointer. Every topic file is listed; a topic file the index does not list is invisible and is indexed or deleted.
+- **Topic files.** Kebab-case names that are the topic's natural label (`debugging.md`, `api-patterns.md`); no generic names (`notes.md`, `misc.md`). Each is self-contained: prefer repeating a key fact over a chain of cross-references. Keep each within the `memory.topic_file_lines` setting (default 50–150 lines): below it, consider merging into a related topic; above it, split by subtopic. Split a file that covers several unrelated subtopics; merge two files that mostly overlap or are always read together.
+- **Hygiene.** Before writing, check whether an entry already covers the topic and update it instead. When reading memory, remove entries about outdated versions, deleted files or changed conventions. Current project state and the user's instructions win over memory; fix a contradiction at once.
+- **Corruption.** A malformed index is rebuilt from the topic files on disk; a malformed topic file from the project's own files. Log the repair and tell the user.
+
+### 4. Project and global memory
+
+Two tiers exist: project memory (§1.1, the default destination) and global memory (`<harness-root>/memory/`, on a harness that has one). At PUBLIC_LAUNCH seriousness, when a pattern is known to recur in another project, flag it as a candidate for global memory and move it only on the user's approval, removing the project copy. At lower levels, and on a harness with no global folder, moves happen only on the user's request. Global memory follows the same index discipline. Every move between tiers is recorded in `<harness-root>/memory/promotion-ledger.md` with four fields: `source` (the path moved) · `target` (its new path) · `date` (ISO 8601 `YYYY-MM-DD`) · `rationale` (one sentence with a concrete driver: recurrence count, a design anchor, or a convention that holds across projects). A move without a ledger row is a defect. The same record covers the rare move back from global to project memory.
+
+### 5. Session-end evaluation
+
+Context management (§2 of `rules/context-management.md`) and the Stop hook hand session-end memory evaluation to this rule:
+
+- **Scan** the session's decisions, corrections, confirmed patterns, preferences and dead ends; apply the §1 decision rule.
+- **Deduplicate** each candidate against existing memory: update if stale, skip if current.
+- **Write or skip** by level: at EXPLORING only when the user asked; from PERSONAL_USE, confirmed patterns, preferences and negative results; from SHARED, also design decisions and debugging insights.
+- **Prune** from SHARED up: remove entries this session's work contradicted or made stale.
+
+### 6. Consolidation pass
+
+Per-session evaluation keeps each write clean; a consolidation pass keeps the whole store clean over time. It runs when the user asks, when the index passes the `memory.index_max_lines` setting (default 200) or a topic file leaves the `memory.topic_file_lines` range, and every `memory.consolidate_after_sessions` sessions when that setting is set (default null: never on a schedule). Where the harness consolidates its own memory, leave that store to it and run this pass on it only when the user asks. `agents/memory-auditor.md` runs it read-only and returns the planned changes; the main thread applies them. One bounded pass, in this order:
+
+1. **Read** the index and every topic file once; list entries with their file and line.
+2. **Merge** entries that state the same fact, keeping the most recent wording and its date; merge topic files below the range, split files above it.
+3. **Prune** entries that the project's current files, the user's later instructions or a newer entry contradict, and entries §2 bans; a pruned entry with lasting value as a negative result is rewritten as one.
+4. **Find patterns** that recur across topic files or sessions and state each once, in the topic it belongs to, as a candidate lesson or skill per §1.
+5. **Re-index**: every topic file listed once, no listing without a file, the index within its limit.
+6. **Report** what changed (merged, pruned, split, new patterns) and ask before any deletion the user would not expect, per `rules/human-sign-off.md`.
+
+The pass repeats steps 2 to 5 until a round changes nothing, within the `review.round_cap` setting (default 3) rounds; what is still open at the cap is reported, never dropped.
 
 ## Seriousness Scaling
 
-> **Invariant.** §2 bans (no session-specific context, no incomplete information, no CLAUDE.md duplicates, no plan-specific decisions, no reusable techniques in memory, no ephemeral facts) apply at every seriousness level. The table below specifies what to ADD per level on top of those bans, not what to relax.
+> **Invariant.** The §2 bans apply at every level. The table adds behavior per level; it relaxes nothing.
 
-| Level | Memory Behavior |
+| Level | Memory behavior |
 | ----- | --------------- |
-| EXPLORING | Write only user-requested memories. If the user's request conflicts with §2 bans, explain the conflict and decline rather than silently proceed |
-| PERSONAL_USE | Write confirmed patterns and user preferences |
-| SHARED | Full lifecycle. Write architectural decisions, debugging insights. Prune stale entries on detection |
-| PUBLIC_LAUNCH | Full lifecycle. Staleness audit mandatory at session start. Cross-project extraction candidates flagged proactively. Active pruning every session |
+| EXPLORING | Write only memories the user asked for. If the request conflicts with §2, explain the conflict and decline rather than proceed silently. |
+| PERSONAL_USE | Write confirmed patterns, preferences and negative results. |
+| SHARED | Full lifecycle: also design decisions and debugging insights; prune stale entries on detection. |
+| PUBLIC_LAUNCH | Full lifecycle: staleness audit at session start, cross-project candidates flagged, active pruning every session. |
 
-## Enforcement
+## Anti-Patterns
 
-Applies at every seriousness level, scaling per the table above. Implements CM-26. Canonical specification for memory lifecycle, topic organization, and content placement.
+- **DON'T** write a conclusion drawn from one file — **BECAUSE** unverified entries pollute memory.
+- **DON'T** copy instruction-file content into memory — **BECAUSE** the two drift apart and contradict.
+- **DON'T** use memory as a task tracker — **BECAUSE** PROGRESS.md and PLAN-NOTES.md serve that purpose.
+- **DON'T** store what a search or the project history will return — **BECAUSE** memory is for what cannot be looked up again.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every memory write/update/prune cycle across every project's memory store (`<harness-root>/projects/{hash}/memory/`, or `<project-root>/.apothem/memory/` per §1.1). ● Session-end memory evaluation per the Stop hook's CM-26 dispatch. ● `MEMORY.md` index discipline (under-200-lines invariant). ◐ Cross-project pattern extraction at the highest seriousness tier (the promotion-ledger discipline at `rules/auto-memory-topic-files.md` §2 records every promotion event). ◐ The two-tier memory layout (project-specific `<harness-root>/projects/{hash}/memory/` vs. global `<harness-root>/memory/`).
-- **Satisfies →** ● CM-26 (Auto Memory Lifecycle — rule-delegated mandate). ● its row in the `rules/README.md` family tables. ● the artifact directories (project vs. global memory tier declaration).
-- **Established by ↑** ● CM-26. ● the artifact directories (memory paths declared there). ● `rules/context-management.md` §2.5 Externalize-On-Phase-Exit (memory evaluation is delegated here).
-- **Gated by ←** ● Session-end Stop hook firing (the canonical session-boundary trigger). ● PROGRESS.md / PLAN-NOTES.md / skill artifacts taking precedence per the §1 decision rule (memory is the residual destination).
-- **Cross-bound with ↔** ↔ `rules/auto-memory-topic-files.md` (path-filtered companion sub-rule carrying §1 ecosystem-specific hygiene, §2 topic-file management, §3 session-end evaluation, §4 decision tree, and §5 anti-patterns). ↔ `rules/context-management.md` (the §2.5 phase-exit protocol delegates memory evaluation here; the companion's §3 session-end evaluation pairs with that delegation). ↔ `rules/persistent-conventions-vigilance.md` (memory feeds gap-detection per §4 of the conventions rule; gap-detection writes to memory). ↔ `hooks/messages/stop.md` (the Stop hook context that operationalizes the session-end evaluation). ↔ `memory/promotion-ledger.md` (the global memory's promotion-ledger anchor declared at `rules/auto-memory-topic-files.md` §2). ↔ `rules/context-management-protocol.md` (CM-26 owns the session-end memory evaluation that §1.5 phase-exit externalization delegates). ↔ `rules/operational-mandates.md` (CM-26 memory lifecycle's full protocol lives there). ↔ `rules/persistent-conventions-vigilance-checklist.md` (memory feeds gap-detection; gap-detection writes to memory per the parent's §2 evolution cycle).
+- **Drives →** ● Every memory write, update and prune across every project's memory store (`<harness-root>/projects/{hash}/memory/`, or `<project-root>/.apothem/memory/` per §1.1). ● The session-end evaluation the Stop hook fires. ● The index discipline and topic-file shape. ◐ Every move between project and global memory and its ledger row.
+- **Satisfies →** ● The memory-lifecycle mandate in `rules/operational-mandates.md`. ● The project and global memory tiers.
+- **Established by ↑** ● `rules/context-management-protocol.md` §1.5 (phase-exit externalization hands memory evaluation here). ● The memory paths the workspace declares.
+- **Gated by ←** ● The Stop hook (the session-boundary trigger). ● The §1 decision rule (progress files, plan notes and skills take precedence; memory is the residual destination). ● The `memory.index_max_lines`, `memory.topic_file_lines` and `memory.consolidate_after_sessions` settings.
+- **Cross-bound with ↔** ↔ `rules/context-management.md` (its §2 externalization delegates memory evaluation here). ↔ `rules/context-management-protocol.md` (§1.5 phase-exit externalization delegates the session-end evaluation here). ↔ `rules/persistent-conventions-vigilance.md` (memory feeds gap detection; gap detection writes to memory). ↔ `rules/persistent-conventions-vigilance-checklist.md` (the same loop at checklist depth). ↔ `rules/operational-mandates.md` (the memory-lifecycle mandate points here). ↔ `hooks/messages/stop.md` (the Stop hook context that runs the §5 evaluation). ↔ `memory/promotion-ledger.md` (the ledger declared at §4). ↔ `rules/stage-files.md` (stage files hold the work's state; memory holds what outlives it). ↔ `agents/memory-auditor.md` (runs the §6 consolidation pass). ↔ `rules/agent-orchestration-patterns.md` (§7.7 bounded convergence, which the §6 pass follows).

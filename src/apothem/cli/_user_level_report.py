@@ -1,13 +1,11 @@
-# SPDX-License-Identifier: MIT
-
 """What the shared user-level folders mean for the CLI's output.
 
-Seven project-scope adapters (``github-copilot``, ``cursor``, ``windsurf``,
-``zed``, ``codebuddy``, ``kiro`` and ``trae``) write Apothem's skills, and the
-rules and templates they cite, to folders in the user home. ``codex`` writes
-the same folders. Several installs, in several projects, can hold one folder, so
-the install ledger is the reference counter and this module reads it to say, in
-the operator's words:
+The project-scope adapters ``github-copilot``, ``grok-build``, ``muse-code``,
+``windsurf``, ``zed``, ``codebuddy``, ``kiro`` and ``trae`` write Apothem's
+skills, and the rules and templates they cite, to folders in the user home.
+``codex`` writes the same folders. Several installs, in several projects, can
+hold one folder, so the install ledger is the reference counter and this module
+reads it to say, in the operator's words:
 
 * where an install writes outside ``--project`` (:func:`user_level_write_advisory`,
   :func:`shared_folders`);
@@ -40,17 +38,17 @@ from apothem.harnesses._shared.install_driver_skillguard import (
     UNPROVEN,
     SkillGuard,
     unproven_advice,
-    update_command,
 )
 from apothem.lib import install_ledger
+from apothem.lib.harness_builtin_names import reserved_names
 from apothem.lib.harness_registry import (
     SHARED_ROOTS,
     SUPPORTED_PACKAGE_KEYS,
     get_harness_entry,
     public_id_for_package_key,
 )
+from apothem.lib.next_command import inline_command
 from apothem.lib.propagation import resolve_target, user_home
-from apothem.lib.shell_quote import shell_quoted
 
 _SHOWN = 3  # Installs named in one message before "and N more".
 _LEDGER_ERRORS = (install_ledger.LedgerError, OSError, ValueError)
@@ -386,7 +384,7 @@ def uninstall_advisories(
             role = "retained"
             message = (
                 f"{shown} was kept: the install ledger could not be read, so "
-                "another Apothem install may still use it. Run apothem verify, "
+                "another Apothem install may still use it. Run apothem doctor, "
                 "then remove the folder by hand if nothing uses it."
             )
         elif use.kept == 0:
@@ -433,6 +431,10 @@ def verify_hint(
     harness_id: str,
     project_root: Path | None = None,
     harness_root: Path | None = None,
+    *,
+    project: Path | None = None,
+    profile: Path | None = None,
+    installed: bool = True,
 ) -> dict[str, object] | None:
     """Return why ``verify`` failed for the user-level folders of *harness_id*, or ``None``.
 
@@ -445,7 +447,11 @@ def verify_hint(
     :class:`SkillGuard`), so a folder that already holds what this release
     writes is never named; that pass needs the install root (*project_root*
     for a project-scope harness, *harness_root* for a user-scope one) and runs
-    for an entry only once none of its folders is missing. The result has
+    for an entry only once none of its folders is missing. The commands the
+    message gives name *project* (the folder of a project-scope harness) and
+    *profile* (the file ``--profile`` gave). A harness that is not *installed*
+    gets no command: running it would install a tool's files the operator did
+    not ask for. The result has
     ``missing``, ``unlisted`` and ``unproven`` path lists and a ``message``;
     ``None`` when none applies.
     """
@@ -462,9 +468,12 @@ def verify_hint(
         if not entry.user_level:
             continue
         skill = entry.mode in SKILL_MODES
+        reserved = reserved_names(package_key, entry)
         for folder in install_driver.generated_targets_for_entry(
             entry, harness_root=None, project_root=None, exclude=rules.exclude
         ):
+            if folder.name in reserved:
+                continue
             if not (folder / "SKILL.md" if skill else folder).exists():
                 missing[path_key(folder, memo)] = folder
         if root is not None and skill:
@@ -486,20 +495,29 @@ def verify_hint(
     unlisted, unproven = found[UNLISTED], found[UNPROVEN]
     if not missing and not unlisted and not unproven:
         return None
+    install, update = (
+        inline_command(action, harness=harness_id, project=project, profile=profile)
+        for action in ("install", "update")
+    )
     parts: list[str] = []
     if missing:
         parts.append(
             f"{len(missing)} expected folder(s) are missing under "
-            f"{_parents(missing.values())}; run apothem install to restore them"
+            f"{_parents(missing.values())}; "
+            + (
+                f"run {install} to restore them"
+                if installed
+                else f"{harness_id} is not installed"
+            )
         )
     if unlisted:
         parts.append(
             f"{len(unlisted)} skill folder(s) under {_parents(unlisted.values())} "
             "are not listed by any Apothem install and may belong to another "
-            "tool; rename or move them, then run apothem update"
+            f"tool; rename or move them, then run {update}"
         )
     if unproven:
-        parts.append(_unproven_message(harness_id, unproven.values(), project_root))
+        parts.append(_unproven_message(unproven.values(), update))
     return {
         "missing": [str(p) for p in missing.values()],
         "unlisted": [str(p) for p in unlisted.values()],
@@ -508,24 +526,14 @@ def verify_hint(
     }
 
 
-def _unproven_message(
-    harness_id: str, folders: Iterable[Path], project_root: Path | None
-) -> str:
+def _unproven_message(folders: Iterable[Path], command: str) -> str:
     """Return the hint for unproven skill folders, naming every one.
 
     The cause and the fix are the install warning's (:func:`unproven_advice`).
-    The update names *project_root* quoted for the shell (:func:`shell_quoted`),
-    or in words, as it is, when those quotes cannot carry it.
+    *command* is the update to run.
     """
     shown = list(folders)
     where = _parents(shown)
-    command = update_command(harness_id, None)
-    if project_root is not None:
-        quoted = shell_quoted(str(project_root))
-        if quoted is None:
-            command += f" with --project set to {project_root}"
-        else:
-            command = update_command(harness_id, quoted)
     return (
         f"Apothem cannot prove it wrote {len(shown)} skill folder(s) under {where} "
         f"({', '.join(folder.name for folder in shown)}). For each one, "

@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Detect orphan nodes and dangling references in the capability graph.
 
 Why this analysis exists. The capability-graph builder records every
 observed cross-artifact reference, but it cannot distinguish a healthy
 node-count from an unhealthy one. Two specific health signals are
-worth surfacing before the next audit phase classifies each artifact:
+worth surfacing before ``classify_artifacts`` gives each artifact a verdict:
 
 * **Orphan nodes** — addressable units with zero inbound edges. An
   orphan is a candidate for ``Refine`` or ``Remove`` at the next
@@ -49,7 +47,14 @@ EXIT_ERROR: Final[int] = 1
 
 
 def load_graph(path: Path) -> dict[str, object]:
-    """Read capability-graph.json and return its parsed payload."""
+    """Read capability-graph.json and return its parsed payload.
+
+    Args:
+        path: The file ``build_capability_graph.py`` wrote.
+
+    Returns:
+        The payload, with its ``nodes`` and ``edges`` lists.
+    """
     with path.open("r", encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -67,6 +72,12 @@ def detect_orphans(graph: dict[str, object]) -> dict[str, list[dict[str, object]
       serves, reached through an *outbound* binds-to edge rather than an
       inbound reference. A bound hook is a participant, not an orphan,
       even when nothing references it by name.
+
+    Args:
+        graph: The payload :func:`load_graph` returned.
+
+    Returns:
+        The orphans in graph order; a kind with none has no key.
     """
     inbound: defaultdict[str, int] = defaultdict(int)
     bound_hooks: set[str] = set()
@@ -88,7 +99,14 @@ def detect_orphans(graph: dict[str, object]) -> dict[str, list[dict[str, object]
 
 
 def detect_dangling(graph: dict[str, object]) -> list[dict[str, object]]:
-    """Return the list of edges whose target is not a registered node id."""
+    """Return the list of edges whose target is not a registered node id.
+
+    Args:
+        graph: The payload :func:`load_graph` returned.
+
+    Returns:
+        The edges in graph order; empty for a sound graph.
+    """
     registered = {n["id"] for n in graph["nodes"]}
     dangling: list[dict[str, object]] = []
     for edge in graph["edges"]:
@@ -101,7 +119,15 @@ def render_orphans_report(
     orphans_by_kind: dict[str, list[dict[str, object]]],
     graph: dict[str, object],
 ) -> str:
-    """Render the orphan report as Markdown grouped by node-kind."""
+    """Render the orphan report as Markdown grouped by node-kind.
+
+    Args:
+        orphans_by_kind: What :func:`detect_orphans` returned.
+        graph: The payload, for the share of orphans among all nodes.
+
+    Returns:
+        The whole document, ending in a newline.
+    """
     total_orphans = sum(len(v) for v in orphans_by_kind.values())
     total_eligible = sum(1 for n in graph["nodes"] if n["kind"] != KIND_HARNESS_EVENT)
     rate = (total_orphans / total_eligible * 100) if total_eligible else 0
@@ -117,7 +143,7 @@ def render_orphans_report(
                 "An orphan is an addressable unit (agent, command, skill, hook,",
                 "output-style, statusline, rule, MCP manifest) with zero inbound",
                 "edges in the capability graph. Orphan presence is a candidate",
-                "for the next audit phase to verdict as `Refine` (rebind to its",
+                "for the `Refine` verdict in the classification (rebind to its",
                 "intended consumer) or `Remove` (no consumer ever materializes).",
             )
         ),
@@ -148,7 +174,11 @@ def render_orphans_report(
 def render_dangling_report(
     dangling: list[dict[str, object]], graph: dict[str, object]
 ) -> str:
-    """Render the dangling-reference report as Markdown grouped by relation."""
+    """Render the dangling-reference report as Markdown grouped by relation.
+
+    Returns:
+        The whole document, ending in a newline.
+    """
     timestamp = datetime.now(tz=timezone.utc).isoformat()
     total_edges = graph["edge-count"]
     rate = (len(dangling) / total_edges * 100) if total_edges else 0
@@ -164,7 +194,7 @@ def render_dangling_report(
                 "registered as a node in the capability graph. In a well-formed",
                 "graph this is zero by construction. Non-zero counts indicate",
                 "either a graph-builder defect or an inventory / graph mismatch",
-                "that the next audit phase must reconcile.",
+                "to fix before the classification.",
             )
         ),
         "",
@@ -195,7 +225,14 @@ def render_dangling_report(
 
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
-    """CLI surface — graph input and two output paths are required."""
+    """Parse the command line; every option is required.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        The three paths as given.
+    """
     parser = argparse.ArgumentParser(
         prog="analyze_graph",
         description="Detect orphans and dangling references in the capability graph.",
@@ -222,7 +259,14 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str]) -> int:
-    """Entry point — returns the exit code."""
+    """Run the script: read the inputs, write the output, print one summary line.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        0 when both reports were written, 1 when the graph file is missing.
+    """
     args = parse_arguments(argv)
     graph_path = args.graph.resolve()
     orphans_output = args.orphans_output.resolve()

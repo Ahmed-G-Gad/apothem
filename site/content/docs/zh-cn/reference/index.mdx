@@ -1,26 +1,41 @@
 ---
 title: "参考"
-description: "可导航的制品类别登记表，含规则、命令、技能、委派工作者、钩子、MCP 服务器、设置以及输出样式的路径与磁盘布局。"
+description: "查阅命令、选项、配置档案键、随附产物、文件格式以及贡献者遵循的约定。"
 machineTranslated: true
-sourceHash: "93f0ade262ddea71"
+sourceHash: "418bcb9400114dd5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-按制品类别的参考。每个页面描述该类别的用途、磁盘布局、frontmatter 契约，以及列出每个实例的登记表。
+## 使用 Apothem
 
-下面展示的是相对于仓库的路径；每个适配器将它们物化到其原生配置目录中（例如 Claude Code 适配器的 `~/.claude/` —— 关于各工具的目的地，参见 [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses)）。
+| 要查什么 | 页面 |
+|---|---|
+| 每个命令、选项和退出码 | [命令行](/docs/reference/cli) |
+| 每个配置档案键及其取值和默认值 | [配置档案字段](/docs/reference/profile-fields) |
+| 各工具的文件放在哪里 | [工具注册表](/docs/reference/harness-registry) |
+| 任务用哪个模型运行 | [模型路由](/docs/reference/model-routing) |
+| Claude Code 的 `settings.json` 中的权限和钩子 | [设置](/docs/reference/settings)、[设置参考](/docs/reference/settings-reference) |
 
-| 类别 | 页面 | 相对仓库的源路径 |
-|-------|------|--------------|
-| `CLAUDE.md` | [CLAUDE.md](/docs/reference/claude-md) | `CLAUDE.md` |
+## 随附内容（按类别）
+
+路径相对于仓库。每次安装都会把文件转换成对应工具自己的格式，并放到它自己的文件夹中。
+
+| 类别 | 页面 | 来源 |
+|---|---|---|
 | 规则 | [规则](/docs/reference/rules) | `src/apothem/rules/` |
 | 命令 | [命令](/docs/reference/commands) | `src/apothem/commands/` |
 | 技能 | [技能](/docs/reference/skills) | `src/apothem/skills/` |
-| 委派工作者 | [参考页面](/docs/reference/agents) | 见 canonical-paths 块 |
+| 子代理 | [子代理](/docs/reference/agents) | `src/apothem/agents/` |
 | 钩子 | [钩子](/docs/reference/hooks) | `src/apothem/hooks/` |
-| MCP 服务器 | [MCP 服务器](/docs/reference/mcp) | 共享配置档案 —— `mcp_servers` |
-| 设置 | [设置](/docs/reference/settings) | `src/apothem/harnesses/claude_code/templates/settings.json` |
 | 输出样式 | [输出样式](/docs/reference/output-styles) | `src/apothem/output-styles/` |
-| 工具注册表 | [工具注册表](/docs/reference/harness-registry) | `src/apothem/lib/harness_registry.py` |
+| MCP 服务器 | [MCP 服务器](/docs/reference/mcp) | 配置档案中的 `mcp_servers` |
 
-完整的规范登记表分布于各制品集（`rules/`、`commands/`、`skills/`、`agents/`、`hooks/`）中。本页以可导航的形式镜像该登记表。
+[产物登记表](/docs/reference/artifact-registries)统计每一类的数量，并说明哪些条目只能由你启动。
+
+## 参与贡献
+
+| 主题 | 页面 |
+|---|---|
+| Frontmatter | [必需键](/docs/reference/frontmatter-schema)、[模板和版本](/docs/reference/artifact-schema) |
+| 风格 | [命名](/docs/reference/naming-conventions)、[Markdown](/docs/reference/markdown-conventions)、[行文](/docs/reference/prose-conventions)、[提交](/docs/reference/commit-conventions) |
+| 仓库 | [目录树](/docs/reference/directory-tree)、[`CLAUDE.md`](/docs/reference/claude-md)、[指令文件](/docs/reference/ai-conventions)、[许可](/docs/reference/licensing)、[依赖版本固定](/docs/reference/dependency-pinning-manifest) |
+| 计划 | [计划规范](/docs/reference/plans-discipline) |

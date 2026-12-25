@@ -1,14 +1,11 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the conformity-gate orchestrator's plan-suite exemption.
 
 The conformity-gate at ``src/apothem/conformity/gate.py``
 short-circuits on plan-suite paths so per-Write hooks do not block plan-suite
 emissions whose Markdown enumerations (dates, version identifiers, phase
 identifiers, kebab-case directory paths) trigger structural false positives on
-matchers designed for codebase content. The exemption is anchored at the
-``src/apothem/schemas/header-exceptions.txt`` ``.apothem/**`` exception class
-(the sole canonical plans tree is ``.apothem/plans/``).
+matchers designed for codebase content. The exemption covers the ``.apothem/**``
+working directory (the sole canonical plans tree is ``.apothem/plans/``).
 
 Tests assert four behaviors:
 

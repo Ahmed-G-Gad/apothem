@@ -1,0 +1,70 @@
+---
+title: "Cline"
+description: "ما يُعدّه Apothem لأداة Cline: ملف قواعد عام واحد ومهارات مشتركة لأدوات CLI وامتداد IDE وSDK، وأين يذهب كل منها، وما يبقى لك."
+machineTranslated: true
+sourceHash: "cc1c9889f1113bf1"
+---
+
+تحصل <bdi>Cline</bdi>، المساعد مفتوح المصدر من <bdi>Cline Bot</bdi>، على ملف قواعد واحد ينطبق في
+كل مساحة عمل، إضافةً إلى مهارات Apothem. وتتشاركها <bdi>CLI</bdi> وامتداد <bdi>IDE</bdi> و<bdi>SDK</bdi>.
+المحوِّل متاح للعموم (GA).
+
+## التثبيت
+
+ثبِّت <bdi>Cline CLI</bdi> أولًا: `npm install -g cline`، مع <bdi>Node.js 20</bdi> أو أحدث
+([تثبيت Cline](https://docs.cline.bot/getting-started/installing-cline.md)). ثم:
+
+```bash
+apothem install --harness cline
+```
+
+## ما يكتبه
+
+| المسار | ما هو |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | كتلة Apothem واحدة فيها ملفك التعريفي والقواعد باختصار. ويبقى نصّك حولها |
+| `~/.cline/.apothem/` | بياناتك: `contexts/` و`learning/` و`memory/` |
+| `~/.agents/skills/` | [المهارات، والأوامر على هيئة مهارات](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`، `templates/` | القواعد والقوالب الكاملة التي تستشهد بها المهارات |
+| `~/.config/apothem/agents/` | مساعِدو Apothem المفوَّضون، للرجوع إليهم |
+
+- **القواعد.** ليس للملف ترويسة، فتطبّقه <bdi>Cline</bdi> في كل مكان
+  ([القواعد](https://docs.cline.bot/customization/cline-rules.md)). وتُترَك الملفات الأخرى في ذلك
+  المجلد كما هي. وتقرأ <bdi>Cline</bdi> أيضًا `.clinerules/` و`.cline/rules/` و`AGENTS.md`
+  في مساحة العمل، وقاعدة مساحة العمل تغلب القاعدة العامة.
+- **الملفات التي تقرؤها Cline هناك.** لا يذكرها توثيقها. وشيفرة <bdi>CLI</bdi> المصدرية، المقروءة في
+  2026-12-21، تقرأ ملفات `.md` و`.markdown` و`.txt` في المستوى الأعلى من المجلد.
+- **المهارات.** تبدأ <bdi>Cline</bdi> مهارة عندما يطابق طلبك وصفها، أو عندما تكتب
+  `/` وتختارها ([المهارات](https://docs.cline.bot/customization/skills.md)). لم يتأكد Apothem
+  مما تفعله <bdi>Cline</bdi> بمفتاح في ترويسة `SKILL.md` لا تسرده.
+- **المساعِدون المفوَّضون.** لا توثّق <bdi>Cline</bdi> صيغة ملف لمجلدها `agents/`. ويطلب منها ملف القواعد
+  أن تقرأ ملف المساعِد المفوَّض وتمرّر النص إلى وكيل فرعي.
+- **لا تُثبَّت الخطّافات.** تشغّلها <bdi>Cline</bdi> على هيئة شيفرة في إضافة JavaScript أو
+  <bdi>TypeScript</bdi>.
+- **يبقى MCP والإعدادات لك.** لا يكتب Apothem الملف `cline_mcp_settings.json` ولا
+  `global-settings.json` في `~/.cline/data/settings/`.
+- **أسماء مستبعَدة:** `goal` و`plan` و`research`. لا تستعمل <bdi>Cline</bdi> أيًّا منها، لكن أدوات
+  أخرى تقرأ `~/.agents/skills/` تستعملها.
+
+**المتصفّح وسطح المكتب:** ليست في <bdi>Cline</bdi> أداة متصفّح ولا سطح مكتب خاصة بها؛ كلتاهما تأتي من خادم MCP تضيفه أنت.
+
+## مجلد Cline آخر
+
+اضبط `CLINE_DIR` فتستعمل <bdi>Cline</bdi> والتثبيت معًا ذلك المجلد بدلًا من `~/.cline/`
+([التهيئة](https://docs.cline.bot/getting-started/config.md)). ولا تنتقل المهارات ولا
+الملفات في `~/.config/apothem/`.
+
+- اضبطه بالطريقة نفسها حيث تشغّل <bdi>Cline</bdi> وحيث تشغّل Apothem.
+- استعمل مسارًا كاملًا. لا يوسّع Apothem `~` في البداية، والمسار النسبي يعتمد على
+  المجلد الذي أنت فيه.
+- المسار داخل مجلدك الرئيسي الذي يُخرجه رابط إلى خارجه يوقف التثبيت وإلغاء التثبيت قبل أن يغيّرا أي شيء.
+
+## المشكلات وحلولها
+
+| ما تراه | ما تفعله |
+| --- | --- |
+| ملف القواعد في المجلد الخطأ | تحقّق من `CLINE_DIR`. اضبطه كما تراه <bdi>Cline</bdi>، ثم ثبِّت من جديد |
+
+ينطبق على كل الأدوات: [الفحص والتحديث وإلغاء التثبيت](/docs/harnesses#check-update-and-uninstall)،
+و[بوابة المطابقة](/docs/harnesses#conformity-gate)
+و[المشكلات الشائعة](/docs/harnesses#common-problems).

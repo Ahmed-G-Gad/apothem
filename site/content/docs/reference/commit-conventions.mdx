@@ -1,31 +1,56 @@
 ---
 title: "Commit Conventions"
-description: "Establish commit message format, release tagging, human-only authorship discipline, and per-task cadence for git artifacts and version control."
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Canonical reference for git commit messages, release tags, and authorship discipline.** The summary at [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions is the inline declaration; this page is the standalone reference downstream contributors cite.
-
+description: "Commit message format, human-only authorship, release tags and commit timing for the Apothem repository, and what checks each one."
 ---
 
-## 1. Conventional Commits
+## Message
 
-Commit subjects follow the **Conventional Commits** shape: `<type>(<scope>): <subject>`. The closed `<type>` set is `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. The `<scope>` is the surface the commit touches (e.g., `feat(conformity)`, `docs(adr)`, `fix(ci)`); the scope is omitted only for cross-cutting changes that do not localize.
+```text
+<type>(<scope>): <subject>
 
-The subject is imperative-mood, lowercase after the type/scope colon, no trailing period, and under 72 characters. The body — separated from the subject by a blank line — explains **why** the change exists, not what the diff changed; the diff is itself the canonical record of what.
+<why the change exists>
+```
 
-## 2. Authorship Discipline (Human-Only)
+| Part | Rule |
+|---|---|
+| Type | `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `build`, `style`, `revert` or `release` |
+| Scope | What the commit touches, such as `conformity` or `adr`. Leave it out only for a change that crosses the whole repository. |
+| Subject | Imperative, lowercase after the colon, no final period |
+| First line | At most 72 characters. A pull request title gets ` (#<number>)` appended on merge, and that counts. |
+| Body | Why, not what: the diff shows what |
 
-Every authorship surface in every git artifact (commit subject, commit body, `Author:` field, `Co-Authored-By:` trailer, `Signed-off-by:` trailer, branch name, tag name, tag annotation, stash name, git-notes body, PR title, PR description) names **human contributors only**. The harness never attributes itself, the underlying language model, the runtime / harness / IDE / extension / vendor, or any other automated tool to any of those surfaces. Forbidden patterns include `Co-Authored-By: <model-name>`, `Co-Authored-By: <noreply@*-vendor.com>`, body narrative like `generated with X` or `co-authored by an automated helper`, and any subject-line marker that signals non-human authorship. The full specification lives at [`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6; mechanical enforcement lives at [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3.
+## Authorship
 
-## 3. Release Tags (Semantic Versioning)
+Only human contributors are named, in every place git or GitHub records an
+author or free text: subject, body, `Author:`, `Co-Authored-By:`,
+`Signed-off-by:`, branch, tag and its annotation, stash name, note, pull request
+title and description. No tool, model, vendor or bot address, and no line such as
+"generated with X". Naming a product as the subject of a change is fine. The full
+rule is [`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6.
 
-Release tags follow **Semantic Versioning** (`vMAJOR.MINOR.PATCH`). Breaking changes increment MAJOR, backward-compatible additions increment MINOR, and bug fixes increment PATCH. The tag is annotated (`git tag -a`) and signed at the publication tier per [`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy). The package version lives in the source manifest (`pyproject.toml` `version`), and runtime/version-bearing surfaces derive from that package metadata.
+## Release tags
 
-## 4. Per-Task Cadence
+Tag releases `vMAJOR.MINOR.PATCH`: a breaking change raises MAJOR, a
+backward-compatible addition MINOR, a fix PATCH. Tags are annotated and signed;
+see the [release engineering policy](/docs/governance/release-engineering-policy).
+The version itself is `version` in `pyproject.toml`.
 
-Commits land per-task at SHARED+ seriousness, per-phase at PERSONAL_USE, optional at EXPLORING. A task's commit lands immediately after the task's verification gates pass; deferred commits accumulate context and risk losing scope. The full discipline lives in [`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md) (Granular Commits, TM-14/CM-13) and step 3.6 of [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md).
+## When to commit in a plan
 
-## 5. Validators
+Commit right after a task's checks pass, by
+[seriousness tier](/docs/concepts/seriousness-tiers):
 
-The pre-commit hook chain at [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) enforces the per-write quality gates. Authorship-discipline enforcement at the bash hook (Scan 3 of `src/apothem/hooks/messages/pretooluse-bash.md`) catches forbidden trailers and body markers before any git-write operation lands.
+| Tier | Commit |
+|---|---|
+| `EXPLORING` | Optional |
+| `PERSONAL_USE` | Per phase |
+| `SHARED`, `PUBLIC_LAUNCH` | Per task |
+
+## Checks
+
+| Check | Covers |
+|---|---|
+| `conventional-pre-commit`, a `commit-msg` hook in [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) | Message format |
+| `conventional-commit-grep`, in the conformity gate | Type, length, final period, mood |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | Length of the merge subject, title plus number |
+| The [shell-command hook](/docs/reference/hooks) | Attribution trailers, markers and bot addresses. It warns before the command runs and does not block it. |

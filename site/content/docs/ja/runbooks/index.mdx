@@ -1,23 +1,19 @@
 ---
 title: "ランブック"
-description: "Apothem のランブック — リリース、パブリッシャーのセットアップ、Pages の有効化、復旧、アダプター作成のための段階的な運用手順。"
+description: "Apothem のメンテナー向けのランブックです。リリース、公開者アカウントの設定、ドキュメントサイト、復旧、マージ、チェック、新しいアダプターを扱います。"
 machineTranslated: true
-sourceHash: "cd67c6a222612ca3"
+sourceHash: "df330b9bde590a0e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-メンテナー向けの運用手順です。
-各ランブックは、順序立てられた、文脈に依存しない手順です。既知の開始状態を検証済みの終了状態へと進め、有能なコントリビューターが事前の文脈なしに従えるように書かれています。
+各ランブックは、決まった開始状態から、確認済みの完了状態まで導きます。
 
-## ページ
-
-| ページ | 説明 |
+| ランブック | 用途 |
 |------|-------------|
-| [Pages 有効化](/docs/runbooks/pages-enablement) | `apothem.ahmedgad.com` を、新規の GitHub Pages 設定から、`200 OK` を返す HTTPS のランディングページまで進めます。 |
-| [リリースサイクル](/docs/runbooks/release-cycle) | `vX.Y.Z` リリースを、クリーンな作業ツリーから、検証済みの GitHub Release と npm の面まで進めます。 |
-| [パブリッシャーアカウントのセットアップ](/docs/runbooks/publisher-account-setup) | `@ahmed-g-gad/apothem` 向けの npmjs.com 信頼済みパブリッシャーと、GitHub 側のリリース前提条件を構成します。 |
-| [リリースの復旧](/docs/runbooks/release-recovery) | リリースのカットオーバーシーケンスが途中で失敗したときに、`ahmed-g-gad/apothem` を動作する状態へ復元します。 |
-| [新しいハーネスアダプターの作成](/docs/runbooks/new-harness-adapter-authoring) | ファーストパーティへの組み込みに向けて、新しいハーネスアダプターを作成して公開します。 |
-| [デプロイチェックリスト](/docs/runbooks/deployment-checklist) | Apothem エコシステムをデプロイまたは共有する前に、事前検証チェックリストを実行します。 |
-| [単独メンテナーのマージ儀式](/docs/runbooks/solo-maintainer-merge) | メンテナーが自分のプルリクエストを直接マージできる場合と、承認を要求し管理者にもそれを強制する保護のもとでの自己マージ儀式。 |
-| [マシン間同期チェックリスト](/docs/runbooks/cross-machine-sync-checklist) | 完全な移植性チェックを行い、Claude Code アダプターが新しいホストで正しくインストール、検証、アンインストールされることを確認します。 |
+| [リリースサイクル](/docs/runbooks/release-cycle) | `vX.Y.Z` リリースを公開し、GitHub、npm、VS Code Marketplace で確認する。 |
+| [リリースの復旧](/docs/runbooks/release-recovery) | リリースが途中で失敗した場合に復旧する。 |
+| [公開者アカウントの設定](/docs/runbooks/publisher-account-setup) | `@ahmed-g-gad/apothem` の npm trusted publisher と、リリースに必要な GitHub 側の設定を行う。 |
+| [Pages の有効化](/docs/runbooks/pages-enablement) | `apothem.ahmedgad.com` を GitHub Pages から HTTPS で配信する。 |
+| [単独メンテナーのマージ手順](/docs/runbooks/solo-maintainer-merge) | ブランチ保護が承認を必須とし、管理者にも適用している状態で、自分のプルリクエストをマージする。 |
+| [新しいハーネスアダプターの作成](/docs/runbooks/new-harness-adapter-authoring) | 別のツールへの対応を追加する。 |
+| [デプロイのチェックリスト](/docs/runbooks/deployment-checklist) | デプロイや共有の前にソースツリーを確認する。 |
+| [マシン間同期のチェックリスト](/docs/runbooks/cross-machine-sync-checklist) | 新しいマシンで Claude Code アダプターがインストール、検証、アンインストールできることを確認する。 |

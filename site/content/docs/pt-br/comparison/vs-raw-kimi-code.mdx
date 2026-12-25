@@ -1,62 +1,42 @@
 ---
-title: "Apothem versus a configuração manual do Kimi Code"
-description: "Manter à mão o AGENTS.md da raiz do projeto e os arquivos de suporte .kimi-code/ do Kimi Code versus renderizá-los a partir do perfil compartilhado do Apothem."
+title: "Apothem comparado à configuração direta do Kimi Code"
+description: "O que você escreve à mão no AGENTS.md e na pasta .kimi-code do Kimi Code, o que o Apothem grava por você e como fazer a migração."
 machineTranslated: true
-sourceHash: "f5ddfe61adc7d28d"
+sourceHash: "94838ff5cfb35351"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Kimi Code lê o `AGENTS.md` da raiz do projeto como seu arquivo de instruções e
-mantém a configuração do projeto em `<project>/.kimi-code/`, incluindo a
-superfície MCP `.kimi-code/mcp.json`, que pertence ao operador. Você pode
-escrever esse arquivo de instruções e os cohorts que o acompanham à mão, projeto
-a projeto, para sempre. O adaptador kimi-code do Apothem renderiza a superfície
-de governança no `AGENTS.md` como um bloco gerenciado a partir do perfil
-compartilhado e a mantém consistente em todos os harnesses e em todos os
-projetos. Esta página contrasta a manutenção manual dessa configuração com o
-gerenciamento dela pelo Apothem.
+O Kimi Code lê instruções de projeto de `AGENTS.md` ou `.kimi-code/AGENTS.md`
+([instruções](https://moonshotai.github.io/kimi-code/en/customization/agents)).
 
-## Comparação de esforço
+| O quê | À mão | Com o Apothem |
+| --- | --- | --- |
+| Instruções | `AGENTS.md` em cada projeto | Um bloco marcado nesse arquivo. Seu texto fora do bloco permanece |
+| Regras | Texto em `AGENTS.md` | Arquivos em `.kimi-code/.apothem/support/rules/` para os quais o bloco aponta |
+| Skills e comandos | Pastas em `.kimi-code/skills/` | Gravados nessa pasta; os comandos viram skills |
+| Auxiliares | Arquivos em `.kimi-code/agents/` | Doze arquivos nessa pasta, com os nomes de ferramenta que o Kimi Code usa |
+| Hooks | `[[hooks]]` em `~/.kimi-code/config.toml` | Não são registrados. Os scripts são mantidos como arquivos de referência |
 
-| Tarefa | Configuração manual | Gerenciada pelo Apothem |
-| ---- | --------------- | --------------- |
-| Escrever a superfície de instruções `AGENTS.md` | Escrever à mão e ressincronizar em cada projeto | Um único bloco gerenciado, renderizado a partir do perfil compartilhado |
-| Manter regras, comandos, skills e agentes sincronizados | Cópia manual em cada projeto | Skills e comandos (como skills) em `<project>/.kimi-code/skills/`; auxiliares como subagentes em `<project>/.kimi-code/agents/`; regras, hooks e templates em `<project>/.kimi-code/.apothem/support/`, a cada instalação |
-| Preservar a prosa do operador ao atualizar | Mesclagem manual | Bloco delimitado por sentinelas; a prosa do operador fora dele é preservada |
-| Manter as regras alinhadas com outros harnesses | Manual, por ferramenta | Automático no `apothem update` |
-| Verificar se a configuração está correta | Inspeção manual | `apothem verify --harness kimi-code --project <path>` |
+Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
+veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também
+diz quando basta escrever os arquivos você mesmo.
 
-## O que o Apothem gerencia
+## O que continua sendo seu
 
-O adaptador kimi-code renderiza as regras compartilhadas e a superfície de
-governança no bloco gerenciado do `AGENTS.md` da raiz do projeto e instala as
-skills, e os comandos encapsulados como skills, em `.kimi-code/skills/`, o
-diretório de skills do projeto que o Kimi Code carrega. Os auxiliares se tornam
-subagentes do Kimi Code em `.kimi-code/agents/`, com os nomes de suas ferramentas
-traduzidos para os que o Kimi Code reconhece. Os cohorts de hooks, regras e
-templates vão para `.kimi-code/.apothem/support/`: o Kimi Code lê os hooks do
-`~/.kimi-code/config.toml` no escopo do usuário, que o adaptador não grava. O
-adaptador não escreve o `.kimi-code/mcp.json`; a superfície MCP continua pertencendo ao operador. O Kimi Code lê as instruções do
-projeto de `AGENTS.md` ou de `.kimi-code/AGENTS.md`; o adaptador grava apenas o
-`AGENTS.md` da raiz do projeto, e a documentação do Kimi Code não diz qual dos
-dois arquivos prevalece quando ambos existem. Toda mudança nas regras
-compartilhadas renderiza os arquivos novamente no próximo `apothem update`.
+- `.kimi-code/mcp.json` e `~/.kimi-code/config.toml`.
+- `.kimi-code/AGENTS.md`, que o Apothem nunca grava. A documentação do Kimi Code
+  não diz qual arquivo prevalece quando um projeto tem os dois.
 
-## Caminho de migração
+## Faça a migração
 
-1. Execute `apothem profile init` para criar o perfil compartilhado, caso você
-   ainda não o tenha criado.
-2. Mova as regras do seu `AGENTS.md` existente para o corpus compartilhado.
-3. Execute `apothem install --harness kimi-code --project <path>` para renderizar
-   a superfície de instruções `AGENTS.md`, as skills em `.kimi-code/skills/`, os
-   subagentes em `.kimi-code/agents/` e a subárvore de suporte
-   `.kimi-code/.apothem/support/`.
-4. Execute `apothem verify --harness kimi-code --project <path>` para confirmar
-   que a configuração foi gravada.
-5. Use `apothem update --harness kimi-code --project <path>` para cada mudança
-   posterior.
+Coloque em `rules:`, no [seu perfil](/docs/how-to/editing-the-profile), cada regra
+que todas as ferramentas devem seguir e deixe o resto onde está. Depois:
 
-## Leia a seguir
+```bash
+apothem install --harness kimi-code --project <path>
+apothem verify --harness kimi-code --project <path>
+```
 
-- [Referência do adaptador Kimi Code](/docs/harnesses/kimi-code)
-- [Visão geral da comparação](/docs/comparison)
+Execute `apothem update --harness kimi-code --project <path>` depois de mudar o
+perfil ou de atualizar o Apothem.
+
+A [página do Kimi Code](/docs/harnesses/kimi-code) traz todos os arquivos, limites e problemas conhecidos.

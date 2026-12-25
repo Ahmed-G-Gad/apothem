@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Pre-delivery checks
 
 Run every check, repair what fails, and report each as pass, fail, or not checked
@@ -69,3 +67,11 @@ with the reason. A check that was not run is never reported as passed.
 - Under `--slides`, the outline exists, its question slides carry no answers, and
   the hand-off result is recorded.
 - Without `--slides`, no outline was written.
+
+## 9. Readability
+
+- Run the language and readability rows of
+  `skills/document-authoring/references/quality-dimensions.md` on the pack: each
+  acronym defined once at first use, one term per concept across modules, quiz and
+  glossary, and plain words wherever the source's term of art is not the point being
+  taught.

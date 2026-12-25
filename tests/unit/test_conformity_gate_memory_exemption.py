@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression tests for the conformity-gate harness runtime-state exemption.
 
 Background. The conformity gate is wired into ``~/.claude/settings.json`` as a

@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Here are my rough notes for a feature. Turn them into a proper spec before we plan it: users want saved searches, an email alert when new results match, and a link to share a search.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Build a node-edge graph of cross-artifact references in the ecosystem.
 
 Why this graph exists. Agents call skills. Commands invoke agents and
@@ -69,6 +67,7 @@ HARNESS_EVENTS: Final[tuple[str, ...]] = (
     "UserPromptSubmit",
     "PreToolUse",
     "PostToolUse",
+    "PostToolUseFailure",
     "Notification",
     "Stop",
     "SubagentStop",
@@ -174,7 +173,14 @@ class Graph:
 
 
 def load_inventory(path: Path) -> dict[str, object]:
-    """Read inventory.json and return its parsed payload."""
+    """Read inventory.json and return its parsed payload.
+
+    Args:
+        path: The file ``build_inventory.py`` wrote.
+
+    Returns:
+        The payload, with its ``files`` list.
+    """
     with path.open("r", encoding="utf-8") as handle:
         payload: dict[str, object] = json.load(handle)
     return payload
@@ -191,6 +197,17 @@ def derive_node_id(file_class: str, relative_path: str) -> str | None:
     the suffix; skills derive from the parent-directory name beneath
     ``skills/``; hooks, statuslines, and MCP files use the relative path
     verbatim.
+
+    Args:
+        file_class: The class the inventory gave the file.
+        relative_path: The file's path under the content root, with ``/``.
+
+    Returns:
+        The node id, or None for a file that is no node of its own.
+
+    Example:
+        >>> derive_node_id("skill", "skills/ui-design/SKILL.md")
+        'ui-design'
     """
     if (
         file_class == KIND_AGENT
@@ -265,7 +282,14 @@ def _register_file_nodes(files: list[object], graph: Graph) -> None:
 
 
 def read_text(absolute_path: Path) -> str:
-    """Read up to SCAN_MAX_BYTES of the file as UTF-8 text."""
+    """Read up to SCAN_MAX_BYTES of the file as UTF-8 text.
+
+    Args:
+        absolute_path: The file to read.
+
+    Returns:
+        The text, with undecodable bytes replaced; ``""`` when the file cannot be read.
+    """
     try:
         with absolute_path.open("rb") as handle:
             data = handle.read(SCAN_MAX_BYTES)
@@ -288,6 +312,10 @@ def scan_text_references(graph: Graph, root: Path) -> None:
     ``hooks\\lib\\find-python.ps1``, or the counterpart ``find-pwsh.ps1`` — never
     the forward-slash node id — so script-source bodies are scanned for the
     unique basenames of script nodes as well.
+
+    Args:
+        graph: The graph to add edges to; its nodes must be registered.
+        root: The content root the nodes' paths are relative to.
     """
     text_kinds = {
         KIND_AGENT,
@@ -384,6 +412,11 @@ def scan_hook_bindings(graph: Graph, root: Path) -> None:
     harness event; every such pairing emits a ``binds-to`` edge from the hook
     node to the event node. A single command may reference several artifacts,
     so every distinct on-disk reference contributes its own edge.
+
+    Args:
+        graph: The graph to add edges to; its nodes must be registered.
+        root: The content root that holds the hook config. A missing or malformed config
+            adds nothing.
     """
     for relpath in HOOK_CONFIG_RELPATHS:
         path = root / relpath
@@ -555,7 +588,14 @@ def emit_graph(graph: Graph, output: Path) -> None:
 
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
-    """CLI surface — root, inventory, and output are required."""
+    """Parse the command line; every option is required.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        The three paths as given.
+    """
     parser = argparse.ArgumentParser(
         prog="build_capability_graph",
         description="Build a capability graph from the inventory.",
@@ -582,7 +622,14 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str]) -> int:
-    """Entry point — returns the exit code."""
+    """Run the script: read the inputs, write the output, print one summary line.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        0 when the graph was written, 1 when the inventory is missing.
+    """
     args = parse_arguments(argv)
     root = args.root.resolve()
     inventory_path = args.inventory.resolve()

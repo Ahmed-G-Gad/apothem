@@ -1,127 +1,78 @@
 ---
 title: "/plan-design"
-description: "/plan-design — Produces a comprehensive architectural-design artifact, saved as _inputs/design.md."
+description: "Writes the design for a reviewed plan in any field, or a draft design from notes."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Architect
-- **Pipeline position:** conditional post-review, pre-execute
+Describes the parts a plan will build, how they connect, and why, before anything is
+built. Use it when the work has parts that must fit together:
 
-Produces the architectural-design artifact at `_inputs/design.md` when a plan
-suite has architecture-bearing work. It is intentionally conditional: a prose,
-documentation, metadata, or narrow fixture suite proceeds from `/plan-review`
-directly to `/plan-execute`; a suite that changes components, interfaces,
-schemas, data flow, adapters, release topology, security boundaries, or runtime
-behavior passes through `/plan-design` first.
+- **Software:** components, public interfaces, schemas, configuration, data flow,
+  security boundaries, performance, concurrency, logging and metrics, or releases.
+- **A manuscript:** the chain of sections, and the claims, figures and results they share.
+- **A study:** arms, measures, instruments and the analysis that uses them.
+- **A course or an event:** sessions, what each one relies on, people, rooms and timing.
+- **A visual or product design:** screens, states, components and flows.
 
-## Canonical invocation
+For other plans it stops and says it does not apply; go straight to the readiness check
+of [`/plan-verify`](/docs/pipeline/plan-verify).
 
-```bash
-/plan-design path/to/plan-suite/
+## Usage
+
+```text
+/plan-design [path/to/plan-suite/ | brief or notes file] [--artifacts propose|none|LIST]
+             [--refine-existing] [--dry-run] [--override]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/plan-suite/` | The suite. Default: [the most recent one](/docs/pipeline#rules-the-plan-commands-share). |
+| `brief or notes file` | Writes a draft design before any spec exists. |
+| `--artifacts` | What to make beside the text: `propose` (default), `none`, or your own list, such as `"floor plan, evacuation simulation"`. See below. |
+| `--refine-existing` | Starts from the suite's current design. |
+| `--dry-run` | Reports the parts, diagrams and open questions it would cover, and writes nothing. |
+| `--override` | Runs even when the earlier stage is missing, and records that in `PLAN-NOTES.md`. |
 
-```bash
-/plan-design [path/to/plan-suite/] [--refine-existing] [--dry-run]
-```
+## Prototypes, drawings, simulations and video
 
-## Inputs
+Some questions are only settled when you can see or try the thing. For each of those,
+the command proposes something to make: a floor plan, a clickable mockup, a study's
+analysis run on simulated data, a sample lesson, a storyboard, a short animation. You see
+the list first, with the tool, time and cost where known, and it makes only what you
+agree to.
 
-Reviewed plan suite + `_spec/spec.md` + `_inputs/handoff-manifest.yml` + PASS
-review scorecards from `/plan-review`.
+- **It uses what you have:** your project's tools, what your coding tool makes itself,
+  and installed skills. It asks before installing, paying or sending anything out.
+- **When a tool is missing,** it makes a simpler version (an SVG, a web page, stills, or
+  a written brief someone can work from) and tells you what that version cannot show.
+- **One builds on another.** A scenario feeds a storyboard, which feeds an animation.
+  When one changes, those made from it are marked stale.
+- **It says what is only a concept.** Anything safety depends on is marked "not for
+  construction or use" until a qualified person signs it.
 
-## Outputs
+## From notes
 
-`_inputs/design.md` plus an augmented `_inputs/handoff-manifest.yml` carrying
-the design artifact path, design-gate result, seven-axis coverage result, and
-Bidirectional Binding Matrix summary.
+Give a file instead of a suite to get a design marked `status: draft`. When the file
+belongs to no suite, a new one is made and the file is copied into it. Next, run
+[`/plan-spec`](/docs/pipeline/plan-spec), which reads the draft; run `/plan-design`
+again after the review.
 
-## Applicability gate
+## What can go wrong
 
-Run `/plan-design` when at least one downstream phase declares or implies:
+- **`Blocked: run /plan-review first`.** The suite has no review scores.
+- **A review score is FAIL.** At `SHARED` and above, it asks how to go on. At
+  `PUBLIC_LAUNCH` you must fix the plan.
+- **The design needs something the spec does not cover.** Go back to `/plan-spec`; if
+  only the phases must change, run
+  [`/plan-generate`](/docs/pipeline/plan-generate) again.
 
-- Source-layout, package-boundary, adapter-boundary, or module-boundary changes.
-- Public interfaces, protocols, schemas, configuration contracts, or CLI
-  behavior.
-- Cross-component data flow, lifecycle ordering, state transitions, or
-  dependency edges.
-- Security, performance, concurrency, observability, deployment, release, or
-  supply-chain architecture.
-- A later `/architecture-review` pass that must trace implementation back to a
-  design artifact.
+## What it writes
 
-Skip `/plan-design` when the suite is limited to copy edits, generated
-inventory refreshes, narrow fixture updates, one-off documentation fixes, or
-other work whose implementation can be verified without an architectural trace
-surface. The skip path is explicit: `/plan-review` records the non-architecture
-classification, then `/plan-execute` continues from the reviewed plan suite.
+`_inputs/design.md`: the parts and their interfaces, diagrams, and each decision with
+the alternatives and trade-offs. Two working files may sit beside it,
+`design-input-inventory.md` and `design-decomposition.md`. `/plan-execute` and
+[`/architecture-review`](/docs/pipeline/architecture-review) read the design.
 
-## Downstream
+`_outputs/design/`: the artifacts you agreed to, their editable sources, and `index.md`,
+which says what question each one answers and what it showed.
 
-`/plan-execute` consumes the design artifact for architecture-bearing phases.
-`/architecture-review` consumes the same artifact during the Audit Review Sequence.
-If `_inputs/design.md` is absent for architecture-bearing work, the architecture
-review stops and routes the suite back through `/plan-design`.
-
-## Workflow phases
-
-The command follows six architecture-specific transformation phases:
-
-1. **Input ingest** — Read the reviewed suite, scorecards, phase outputs, and
-   handoff manifest; block on missing or failing review evidence at SHARED+.
-2. **Architectural decomposition** — Walk Architecture, Concurrency,
-   Performance, Security, Testing, Tooling, and Observability; identify
-   components, edges, and open architectural questions.
-3. **Component-interface design** — Define public interfaces, protocol
-   contracts, schemas, invariants, failure modes, and dependency-inversion
-   boundaries.
-4. **Cross-component binding ratification** — Close every upstream,
-   downstream, sibling, criterion, and anchor edge; emit a Bidirectional Binding
-   Matrix when the component graph crosses the matrix threshold.
-5. **Design artifact emission** — Write `_inputs/design.md` with component
-   sections, diagrams, decision records, validation outcome, and bindings.
-6. **Design validation gate** — Run the fifteen-bar pre-emission gate; update
-   `_inputs/handoff-manifest.yml` only after the design passes.
-
-## Design artifact shape
-
-The emitted `_inputs/design.md` contains:
-
-- Executive summary with component count and seven-axis coverage.
-- One section per principal component, ordered from inner domain surfaces to
-  outer adapters and operator surfaces.
-- Mermaid architecture, sequence, state, or dependency diagrams where structure
-  would otherwise be ambiguous.
-- Settled architectural decision records with alternatives, trade-offs, and
-  reversibility notes.
-- Validation-gate outcome and Bidirectional Binding Matrix when applicable.
-- The artifact's own five-direction bindings to upstream and downstream
-  planning surfaces.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Prerequisite incomplete | Dependent phase not finished | Complete upstream phase first |
-| Quality gate FAIL | Output does not meet standards | Fix the output and re-run |
-| Missing reviewed suite | Plan suite or review scorecards absent | Run `/plan-generate`, then `/plan-review` |
-| Non-architecture suite | No phase needs an architectural trace surface | Record the skip and continue to `/plan-execute` |
-| Architecture review blocks | `_inputs/design.md` absent for architecture-bearing implementation | Run `/plan-design`, then re-run `/architecture-review` |
-
-## Examples
-
-```bash
-# Dry-run to preview applicability, component count, and open questions
-/plan-design --dry-run
-
-# Emit design for a named architecture-bearing suite
-/plan-design path/to/plan-suite/
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [/architecture-review](/docs/pipeline/architecture-review)
-- [Master Plan Suite Template](/docs/reference/commands)
+Next: [`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

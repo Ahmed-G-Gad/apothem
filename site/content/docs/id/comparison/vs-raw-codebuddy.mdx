@@ -1,37 +1,41 @@
 ---
-title: "Apothem vs. aturan CodeBuddy mentah"
-description: "Mengapa mengalirkan aturan proyek CodeBuddy melalui Apothem alih-alih menulis berkas .codebuddy/rules secara manual untuk setiap proyek."
+title: "Apothem vs konfigurasi mentah CodeBuddy"
+description: "Yang Anda tulis manual di folder .codebuddy sebuah proyek, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "ff668016a13b79ab"
+sourceHash: "fe8aa2966975d868"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-CodeBuddy Code membaca aturan proyek dari `.codebuddy/rules/*.md`. Anda dapat menulis berkas-berkas itu dengan tangan, per proyek, selamanya. Adapter codebuddy Apothem merender salah satunya dari profil bersama dan menjaganya tetap konsisten di setiap harness dan setiap proyek. Halaman ini membandingkan pemeliharaan konfigurasi itu secara manual dengan pengelolaannya memakai Apothem.
+CodeBuddy Code membaca aturan proyek dari `.codebuddy/rules/`
+([memori dan aturan](https://www.codebuddy.ai/docs/cli/memory)).
 
-## Perbandingan upaya
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | Berkas di `.codebuddy/rules/`, di setiap proyek | Satu berkas, `.codebuddy/rules/apothem-rules.md`, di samping milik Anda |
+| Skill dan perintah | Folder di `~/.codebuddy/skills/` | Ditulis ke folder itu, satu salinan untuk setiap proyek |
+| Agen pembantu | Berkas di `.codebuddy/agents/` | Dua belas berkas di folder itu, sudah dikonversi |
+| Hook | Kunci `hooks` di berkas pengaturan | Dua di `.codebuddy/settings.local.json`: `SessionStart` dan `PostToolUse`. Tidak ada penjaga sebelum pemanggilan alat |
 
-| Tugas | Konfigurasi manual mentah | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan | Salin-tempel disiplin yang sama ke `.codebuddy/rules/` per proyek | Dirender dari satu korpus bersama |
-| Sumber kebenaran | Berkas milik setiap proyek | Satu kohor kanonis |
-| Menjaga aturan tetap selaras lintas harness | Derivasi ulang per alat | Diproyeksikan otomatis |
-| Memperbarui aturan | Sunting tangan di setiap proyek | `apothem update --harness codebuddy --project <path>` |
-| Menghapus konfigurasi | Hapus manual | `apothem uninstall` dengan cadangan berstempel waktu |
-| Berbagi skill dan command yang dapat digunakan ulang | Menyalin tiap folder skill ke `~/.codebuddy/skills/` dengan tangan dan menjaga salinannya tetap mutakhir | Ditulis ke `~/.codebuddy/skills/` oleh adapter, satu salinan untuk semua proyek, dan disegarkan pada `apothem update` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter codebuddy merender aturan bersama ke dalam berkas khusus `<project>/.codebuddy/rules/apothem-rules.md`. Adapter juga menulis dua folder di direktori home Anda yang dipakai bersama oleh setiap proyek: skill, dan command yang dibungkus sebagai skill, masuk ke `~/.codebuddy/skills/`, sedangkan aturan dan templat yang dirujuk skill tersebut masuk ke `~/.config/apothem/rules/` dan `~/.config/apothem/templates/`. Berkas memori `CODEBUDDY.md` Anda, izin dan server MCP di `.codebuddy/settings.json`, serta berkas aturan lain yang Anda tulis tetap sepenuhnya milik operator — adapter mengenali permukaan tersebut tetapi tidak pernah menyuntingnya. Setiap perubahan pada aturan bersama merender ulang berkas aturan pada `apothem update` berikutnya.
+- `CODEBUDDY.md`, `.codebuddy/settings.json` dengan izin Anda, server MCP Anda,
+  dan berkas aturan Anda yang lain.
+- Entri Anda sendiri di `.codebuddy/settings.local.json`.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum melakukannya.
-2. Pindahkan disiplin dari berkas `.codebuddy/rules/` yang sudah ada ke dalam korpus bersama.
-3. Jalankan `apothem install --harness codebuddy --project <path>` untuk merender berkas `apothem-rules.md` berdampingan dengan aturan Anda yang tidak tersentuh.
-4. Jalankan `apothem verify --harness codebuddy --project <path>` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness codebuddy --project <path>` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness codebuddy --project <path>
+apothem verify --harness codebuddy --project <path>
+```
 
-- [Referensi adapter CodeBuddy](/docs/harnesses/codebuddy)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness codebuddy --project <path>` setelah Anda mengubah
+profil atau memperbarui Apothem.
+
+[Halaman CodeBuddy](/docs/harnesses/codebuddy) memuat setiap berkas, batas, dan masalah yang diketahui.

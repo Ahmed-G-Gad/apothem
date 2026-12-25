@@ -1,10 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/release/generate_sbom.py.
 
 The release SBOM used to describe the repository checkout: npm packages of the
 docs site and the build toolchain, but none of the third-party code the wheel
-ships under ``apothem/_vendor``, and no apothem root component. The generator
+ships under ``apothem/_vendor``, and no Apothem root component. The generator
 now reads the built distributions. These tests build a small wheel and sdist
 shaped like the real ones and pin what the SBOM must say.
 """
@@ -35,8 +33,8 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 referencing==0.37.0
 typing_extensions==4.15.0
-PyYAML==6.0.3
-rpds-py==0.30.0  # upstream API anchor for the apothem-authored rpds shim
+PyYAML==6.0.5
+rpds-py==0.30.0  # upstream API anchor for Apothem's own rpds shim
 """
 VENDORED_PATHS = (
     "attr/__init__.py",
@@ -55,7 +53,7 @@ Version: {VERSION}
 License-Expression: MIT AND PSF-2.0
 Requires-Dist: click==8.4.2
 Requires-Dist: rich>=15.0.0
-Requires-Dist: pyyaml>=6.0.3
+Requires-Dist: pyyaml>=6.0.5
 Requires-Dist: jsonschema>=4.26.0
 Requires-Dist: pytest>=9; extra == "dev"
 """
@@ -101,7 +99,7 @@ def test_root_component_is_the_shipped_package(tmp_path: Path) -> None:
 def test_vendored_and_declared_packages_are_listed(tmp_path: Path) -> None:
     purls = _purls(_generate(_dist(tmp_path), tmp_path))
     for expected in (
-        "pkg:pypi/pyyaml@6.0.3",
+        "pkg:pypi/pyyaml@6.0.5",
         "pkg:pypi/jsonschema@4.26.0",
         "pkg:pypi/attrs@26.1.0",
         "pkg:pypi/referencing@0.37.0",
@@ -115,7 +113,7 @@ def test_vendored_and_declared_packages_are_listed(tmp_path: Path) -> None:
 
 def test_shim_anchor_and_extras_are_not_components(tmp_path: Path) -> None:
     purls = _purls(_generate(_dist(tmp_path), tmp_path))
-    assert not any("rpds" in p for p in purls), "the rpds shim is apothem's own code"
+    assert not any("rpds" in p for p in purls), "the rpds shim is Apothem's own code"
     assert not any("pytest" in p for p in purls), "extras are not shipped"
 
 

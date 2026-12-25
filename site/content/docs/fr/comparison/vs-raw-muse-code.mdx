@@ -1,0 +1,46 @@
+---
+title: "Apothem et la configuration brute de Muse Code"
+description: "Ce que vous écrivez à la main pour les instructions de projet et les skills de Muse Code, ce qu'Apothem écrit pour vous et comment migrer."
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code lit un seul fichier d'instructions dans chaque dossier, le premier qui
+existe parmi `AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md` et `.claude/CLAUDE.md`
+([configuration](https://dev.meta.ai/docs/muse-code/configuration)).
+
+| Élément | À la main | Avec Apothem |
+| --- | --- | --- |
+| Instructions | L'un de ces fichiers | Un bloc balisé dans `.agents/AGENTS.md`. Votre texte hors du bloc reste |
+| Skills et commandes | Un dossier chacun dans `~/.agents/skills/` | Écrits dans `~/.agents/skills/`, une copie pour tous les projets et tous les outils qui la lisent |
+| Sous-agents et hooks | Configurés dans Muse Code | Non installés |
+
+La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
+tous les outils : voir
+[À la main ou avec Apothem](/docs/comparison#by-hand-or-with-apothem), qui indique
+aussi quand il suffit d'écrire les fichiers vous-même.
+
+## Ce qui reste à vous
+
+- `settings.json`, avec vos serveurs MCP et vos hooks.
+- Vos propres sous-agents et le fichier `AGENTS.md` du projet.
+
+## Migrer
+
+Placez sous `rules:` dans [votre profil](/docs/how-to/editing-the-profile) chaque
+règle que tous les outils doivent suivre, et laissez le reste où il est. Puis :
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+Exécutez `apothem update --harness muse-code --project <path>` après avoir modifié
+le profil ou mis à jour Apothem.
+
+Si l'installation avertit qu'un fichier `AGENTS.md` ou `CLAUDE.md` masque le bloc
+d'Apothem, déplacez le texte de ce fichier dans `.agents/AGENTS.md`, hors du bloc,
+puis supprimez le fichier. Les autres outils qui lisaient ce fichier n'ont alors
+plus ce texte.
+
+La [page Muse Code](/docs/harnesses/muse-code) liste chaque fichier, limite et problème connu.

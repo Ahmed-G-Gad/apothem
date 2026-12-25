@@ -1,0 +1,41 @@
+---
+title: "Apothem과 Cline 원본 구성 비교"
+description: "Cline의 전역 규칙과 스킬에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline은 `~/.cline/rules/`에서 전역 규칙을, `~/.cline/skills/`와
+`~/.agents/skills/`에서 스킬을 읽습니다
+([구성](https://docs.cline.bot/getting-started/config.md)). `CLINE_DIR`이 설정되어
+있으면 Cline은 `~/.cline/` 대신 그 폴더를 사용하며, Apothem도 마찬가지입니다.
+
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | `~/.cline/rules/`의 Markdown 파일 | 여러분의 파일 옆에 파일 하나, `~/.cline/rules/apothem-rules.md` |
+| 스킬과 명령 | 각각 폴더 하나, `name`은 폴더 이름과 같아야 함 | `~/.agents/skills/`에 작성. 모든 프로젝트와 이 폴더를 읽는 모든 도구가 사본 하나를 함께 사용 |
+| 도우미 | Cline에서 설정 | `~/.config/apothem/agents/`의 참고 파일. 규칙 파일이 이 파일을 가리킴 |
+| 훅 | JavaScript 또는 TypeScript 플러그인 코드 | 설치하지 않음 |
+
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
+
+## 그대로 유지되는 것
+
+- `cline_mcp_settings.json`, `global-settings.json`, 여러분의 규칙 파일.
+
+## 옮겨 오기
+
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness cline`을 실행하세요.
+
+모든 파일, 제한, 알려진 문제는 [Cline 페이지](/docs/harnesses/cline)에 있습니다.

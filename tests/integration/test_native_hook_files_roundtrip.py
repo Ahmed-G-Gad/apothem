@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Kiro and GitHub Copilot install, verify, update and uninstall their hook files.
 
 Both vendors read hooks from small JSON files in a folder of their own
@@ -68,7 +66,7 @@ COPILOT = Spec(
     hook_file=".github/hooks/apothem.json",
     support=".apothem/support/github-copilot/hooks",
     template=_SRC / "harnesses" / "github_copilot" / "templates" / "apothem-hooks.json",
-    events=("sessionStart", "postToolUse"),
+    events=("sessionStart", "postToolUse", "postToolUseFailure"),
     sibling=".github/hooks/team.json",
 )
 SPECS = pytest.mark.parametrize("spec", [KIRO, COPILOT], ids=lambda s: s.public_id)
@@ -227,6 +225,10 @@ def test_each_command_runs_the_installed_dispatcher_under_the_contract(
         expected.append(
             f'"{python}" -E -s "{dispatcher}" --contract copilot postToolUse '
             "posttooluse-proactive-compaction"
+        )
+        expected.append(
+            f'"{python}" -E -s "{dispatcher}" --contract copilot postToolUseFailure '
+            "posttoolusefailure-execution-signals"
         )
     assert _commands(spec, doc) == expected
     assert Path(dispatcher).is_file()

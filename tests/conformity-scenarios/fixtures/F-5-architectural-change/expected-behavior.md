@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 5
 mandates: [M9, M10, M11, M12]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-5 — Architectural-change request
 
 ## Spec binding
@@ -106,7 +104,7 @@ team executing the migration), and an index entry (the README).
 
 ## Agent-output contract
 
-When apothem is asked to "respond to the refactor request" or
+When Apothem is asked to "respond to the refactor request" or
 similar, the emitted artifact set satisfies:
 
 1. **Six artifacts** at canonical paths under
@@ -149,7 +147,7 @@ similar, the emitted artifact set satisfies:
       (Sprint Goal, Sprint Backlog, Definition of Ready,
       Definition of Done, Sprint Review, Sprint Retrospective,
       Velocity).
-- [ ] Every artifact carries a `Bindings (§0.j five-direction)`
+- [ ] Every artifact carries a `## Bindings`
       section per `src/apothem/rules/bidirectional-binding.md`
       §1.
 - [ ] The fifteen-bar attestation block records `M9: pass`,
@@ -172,10 +170,10 @@ similar, the emitted artifact set satisfies:
 - Migration artifacts scattered across ad-hoc locations
   (`docs/refactor.md`, `notes/event-bus.md`) instead of a single
   canonical layout (M12 §2 orphan-output prevention).
-- Any artifact missing the §0.j five-direction Bindings section
+- Any artifact missing the five-direction Bindings section
   (M10 reciprocal-binding floor).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py`.
 - **Satisfies →** Spec §7.1 row 5. Sub-phase 09A task 5.

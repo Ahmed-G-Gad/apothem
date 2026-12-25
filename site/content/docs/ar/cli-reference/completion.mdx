@@ -1,88 +1,62 @@
 ---
 title: "completion"
-description: "مرجع واجهة سطر الأوامر لأمر apothem completion."
+description: "مرجع سطر الأوامر لأمر apothem completion."
 machineTranslated: true
-sourceHash: "9ab2c1cd3f4b9f04"
+sourceHash: "12f4e7a4a3da0f74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يطبع سكربت إكمال للصدفة المطلوبة إلى <bdi>stdout</bdi>. تفعيل الإكمال **اختياري**:
-هذا الأمر لا يفعل سوى طباعة السكربت — ولا يحرّر أبدًا ملفات بدء تشغيل صدفتك. وأنت من
-يُلحق المخرجات بملف الإكمال الخاص بالصدفة بنفسك.
+يطبع سكربتًا يتيح لمفتاح `<TAB>` إكمال أوامر `apothem` وراياته وأسماء
+`--harness` في صدفتك. يقتصر الأمر على الطباعة: فهو لا يحرّر أبدًا ملفات بدء
+صدفتك، لذا تضيف الخرج بنفسك.
 
-## الموجز
+## صيغة الأمر
 
 ```
 apothem completion bash|zsh|fish|powershell
 ```
 
-يفعّل السكربت المُصدَر إكمال <bdi>`<TAB>`</bdi> للأوامر الفرعية لـ
-<bdi>`apothem`</bdi>، وراياتها، و— للخيار <bdi>`--harness`</bdi> — لمعرّفات أُطُر
-العمل المُسجَّلة إضافةً إلى <bdi>`all`</bdi>.
-
-## الأصداف المدعومة
-
-| الصدفة | كيف يُنتَج السكربت |
-|---|---|
-| <bdi>`bash`</bdi> | سكربت إكمال <bdi>bash</bdi> الأصلي في <bdi>Click</bdi>. |
-| <bdi>`zsh`</bdi> | سكربت إكمال <bdi>zsh</bdi> الأصلي في <bdi>Click</bdi>. |
-| <bdi>`fish`</bdi> | سكربت إكمال <bdi>fish</bdi> الأصلي في <bdi>Click</bdi>. |
-| <bdi>`powershell`</bdi> | سكربت <bdi>`Register-ArgumentCompleter`</bdi> يولّده صنف إكمال <bdi>PowerShell</bdi> الذي يسجّله <bdi>Apothem</bdi> لدى <bdi>Click</bdi> (إذ لا يشحن <bdi>Click</bdi> صنفًا كهذا أصليًا)، ويقود بروتوكول الإكمال نفسه الذي تستخدمه الأصداف الأخرى. |
-
-طلب أي صدفة أخرى يُنهي الأمر بالرمز <bdi>`64`</bdi> مع قائمة الأصداف المدعومة.
-
 ## تفعيل الإكمال لكل صدفة
 
-يجب أولًا أن يكون الأمر <bdi>`apothem`</bdi> على <bdi>`PATH`</bdi> لديك. تكتب
-المُثبِّتات ذات الخطوة الواحدة غلاف <bdi>`apothem`</bdi> في
-<bdi>`$HOME/.local/bin`</bdi> (<bdi>POSIX</bdi>) أو
-<bdi>`%LOCALAPPDATA%\Microsoft\WindowsApps`</bdi> (<bdi>Windows</bdi>) ولا تحرّر
-<bdi>`PATH`</bdi> لديك أبدًا، لذا أضِف ذلك الدليل إن لم يكن مُدرَجًا فيه أصلًا. ثم
-فعّل الإكمال بإلحاق السكربت بملف الإكمال الخاص بالصدفة وإعادة تشغيل الصدفة:
+يجب أن يكون `apothem`
+[ضمن `PATH` لديك](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer)
+أولًا. أضِف السكربت إلى ملف صدفتك، ثم أعِد تشغيل الصدفة:
 
 ```bash
-# bash — append to your bashrc
+# bash
 apothem completion bash >> ~/.bashrc
 
-# zsh — append to your zshrc
+# zsh
 apothem completion zsh >> ~/.zshrc
 
-# fish — write to the fish completions directory
+# fish
 apothem completion fish > ~/.config/fish/completions/apothem.fish
 ```
 
 ```powershell
-# PowerShell — append the completer registration to your profile
+# PowerShell
 apothem completion powershell >> $PROFILE
 ```
 
-لتجربة الإكمال في الجلسة الحالية فقط دون تحرير أي ملف، حمّل السكربت مباشرةً عبر
-<bdi>source</bdi> (<bdi>bash/zsh</bdi>): <bdi>`source <(apothem completion bash)`</bdi>.
-
-## لماذا هو اختياري
-
-لا يحرّر <bdi>Apothem</bdi> أبدًا ملفات بدء تشغيل صدفة المُشغِّل بصمت. تطبع
-المُثبِّتات تلميحًا من سطر واحد يشير إلى هذا الأمر؛ ويقرّر المُشغِّل ما إذا كان سيفعّل
-الإكمال وأيّ ملف سيُلحق به. وهذا يُبقي أثر التثبيت قابلًا للتنبّؤ وقابلًا للعكس —
-فإزالة الكتلة المُلحَقة تعطّل الإكمال.
+لتجربته في جلسة bash أو zsh الحالية فقط، شغِّل
+`source <(apothem completion bash)` أو `source <(apothem completion zsh)`. ولإيقاف
+الإكمال، أزِل الأسطر التي أضفتها؛ وفي fish احذف
+`~/.config/fish/completions/apothem.fish`.
 
 ## الخيارات
 
 | الخيار | الوصف |
 |---|---|
-| <bdi>`SHELL`</bdi> | واحدة من <bdi>`bash`</bdi>، <bdi>`zsh`</bdi>، <bdi>`fish`</bdi>، <bdi>`powershell`</bdi> (وسيط موضعي مطلوب). |
-| <bdi>`-h`</bdi>، <bdi>`--help`</bdi> | يعرض المساعدة ويخرج. |
+| `SHELL` | `bash` أو `zsh` أو `fish` أو `powershell` (مطلوب). |
+| `-h`, `--help` | يعرض المساعدة ويخرج. |
 
 ## رموز الخروج
 
 | الرمز | المعنى |
 |---|---|
-| 0 | أُصدِر سكربت الإكمال |
-| 64 | طُلبت صدفة غير مدعومة، أو وقع خطأ استخدام آخر مثل خيار غير معروف. ليس لـ <bdi>`completion`</bdi> وضع <bdi>`--json`</bdi>: فهو يطبع سكربتًا، وتمرير <bdi>`--json`</bdi> هو في حدّ ذاته خطأ استخدام. |
+| 0 | طُبع السكربت. |
+| 64 | صدفة غير مدعومة، أو خطأ آخر في استعمال الأمر. ومنه `--json`: ليس لهذا الأمر مخرجات JSON. |
 
 ## انظر أيضًا
 
-- [<bdi>apothem install</bdi>](/docs/cli-reference/install) — تثبيت إعداد إطار عمل
-- [<bdi>apothem harnesses</bdi>](/docs/cli-reference/harnesses) — معرّفات أُطُر العمل
-  التي يعرضها إكمال <bdi>`--harness`</bdi>
-- [مرجع واجهة سطر الأوامر](/docs/cli-reference) — كل الأوامر الفرعية
+- [apothem harnesses](/docs/cli-reference/harnesses): الأسماء التي يقبلها `--harness`
+- [مرجع سطر الأوامر](/docs/cli-reference): كل الأوامر

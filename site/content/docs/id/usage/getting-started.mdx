@@ -1,26 +1,17 @@
 ---
 title: "Alur kerja inti"
-description: "Empat alur kerja inti Apothem — profil, aturan, rencana, dan gerbang konformitas."
+description: "Empat alur kerja inti Apothem: profil, aturan, rencana, dan gerbang konformitas."
 machineTranslated: true
-sourceHash: "2c2b69afe24907e5"
+sourceHash: "4ecc3d79e2b32fd3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem menyediakan empat kemampuan inti: profil tata kelola bersama, korpus
-aturan, pipeline perencanaan terstruktur, dan gerbang konformitas waktu nyata.
-
-<Callout title="Baru di sini?">
-  Untuk panduan terbimbing dari nol hingga eksekusi pertama, mulailah dengan
-  [tutorial Memulai](/docs/tutorials/getting-started). Halaman ini adalah
-  referensi cepat untuk keempat alur kerja inti setelah Anda selesai
-  menyiapkan.
-</Callout>
+Empat hal yang Anda lakukan dengan Apothem setelah disiapkan. Jika Anda baru, mulai dengan
+[tutorial Memulai](/docs/tutorials/getting-started).
 
 ## Profil bersama
 
-Profil Apothem Anda berada di `~/.config/apothem/profile.yaml` kecuali Anda
-meneruskan `--profile PATH`. Profil ini adalah satu-satunya sumber kebenaran
-tempat setiap adapter harness menurunkan konfigurasi native:
+Profil Anda adalah `~/.config/apothem/profile.yaml`, kecuali Anda memberikan `--profile PATH`.
+Setiap konfigurasi harness dibuat darinya.
 
 ```yaml
 identity:
@@ -31,10 +22,9 @@ rules:
   - "Validate external input before writing files."
 ```
 
-Buat profil jika belum ada, lalu periksa. Pemasang satu langkah dan
-`apothem install` sudah menulis profil awal pada eksekusi pertama, dan
-`profile init` berhenti dengan kesalahan serta membiarkan berkas yang sudah ada
-tidak berubah kecuali Anda meneruskan `--force`.
+Pemasang dan `apothem install` menulis profil awal saat pertama kali dijalankan. Jika tidak,
+buatlah. `profile init` membiarkan berkas yang sudah ada dan berhenti dengan kesalahan, kecuali
+Anda memberikan `--force`.
 
 ```bash
 apothem profile init
@@ -43,10 +33,7 @@ apothem profile show --json
 
 ## Aturan pertama
 
-Tambahkan aturan bersama ke YAML profil, lalu materialisasikan ulang harness
-yang dipilih. Saat aturan itu menyertakan data contoh, gunakan placeholder
-palsu agar tidak ada identitas atau kredensial nyata yang masuk ke profil
-bersama atau ke run CI.
+Tambahkan sebuah aturan, lalu tulis ulang berkas harness:
 
 ```bash
 apothem profile set rules '["Always include a brief summary at the end of every response."]'
@@ -54,38 +41,35 @@ apothem update --harness claude-code
 apothem verify --harness claude-code
 ```
 
+Perintah ini mengganti seluruh daftar; untuk menambah ke daftar, pakai `apothem profile edit`.
+Pakai data rekaan dalam contoh, agar tidak ada nama atau kata sandi asli yang masuk ke berkas
+alat.
+
 ## Rencana pertama
 
-Pipeline `/plan` berjalan di dalam harness Anda sebagai slash command, bukan
-melalui biner `apothem`. Setelah sebuah harness terpasang, mulai sebuah rencana
-dari obrolan perkakas tersebut:
+Perintah `/plan` dijalankan di obrolan harness Anda, bukan di terminal:
 
 ```text
 /plan-spec
 ```
 
-`/plan-spec` menyempurnakan prosa Anda menjadi spesifikasi, dan `/plan-generate`
-mematerialisasikan suite rencana di bawah `<project-root>/.apothem/plans/{suite}/`.
-Lihat [referensi perintah pipeline](/docs/pipeline) untuk alur lengkapnya.
+Perintah itu mengubah catatan Anda menjadi spesifikasi. `/plan-generate` lalu menulis rencana
+di bawah `<project-root>/.apothem/plans/{suite}/`.
+[Referensi pipeline](/docs/pipeline) memuat setiap tahap.
 
 ## Gerbang konformitas
 
-Dari checkout Apothem, jalankan dari root checkout (`python -m` membaca modul
-dari folder saat ini terlebih dahulu, jadi gunakan folder yang Anda percayai):
+Gerbang memeriksa proyek terhadap konvensi Apothem. Setelah instalasi lewat skrip, jalankan
+dari proyek yang ingin Anda periksa:
 
-```bash
-PYTHONPATH=src python -m apothem.conformity.gate --all .
-```
-
-Setelah pemasangan skrip, jalankan gerbang melalui jalur skripnya dengan `-E -s`,
-dari proyek yang ingin Anda periksa. Di Windows, gunakan `python` sebagai pengganti
-`python3`, dan `$HOME\.apothem\...` di PowerShell atau `%USERPROFILE%\.apothem\...` di cmd
-sebagai pengganti `~/.apothem/...`, karena Windows PowerShell dan cmd tidak
-mengekspansi `~`; [Gerbang konformitas](/docs/conformity-gate) menjelaskan flag-nya:
-
-```bash
+```bash title="macOS, Linux"
 python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 ```
 
-Menjalankan semua pemeriksaan konformitas mekanis dan melaporkan lulus/gagal per
-bar.
+```powershell title="Windows PowerShell"
+python -E -s "$HOME\.apothem\src\apothem\conformity\gate.py" --all .
+```
+
+Di `cmd`, path diawali dengan `%USERPROFILE%\.apothem\`. Gerbang mencetak apa yang ditemukan
+tiap pemeriksaan. [Menjalankan gerbang konformitas](/docs/usage/conformity-gate) membahas
+checkout, pemeriksaan tunggal, dan kode keluar.

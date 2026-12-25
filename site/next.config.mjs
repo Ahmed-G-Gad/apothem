@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The Next.js configuration.
 
 import { createMDX } from 'fumadocs-mdx/next';
 

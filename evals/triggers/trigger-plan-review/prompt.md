@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Do a forensic, line-by-line review of the plan suite at .apothem/plans/search-revamp and tell me whether it is ready to execute.

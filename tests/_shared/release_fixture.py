@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """Fixtures for the installers' release mode: a tagged repository and a stub
 gpg.
@@ -58,9 +56,7 @@ def make_tagged_repo(root: Path, tag: str) -> tuple[Path, str]:
     """
     repo = root / "fixture-repo"
     (repo / "src" / "apothem").mkdir(parents=True)
-    (repo / "src" / "apothem" / "__init__.py").write_text(
-        "# SPDX-License-Identifier: MIT\n", encoding="utf-8"
-    )
+    (repo / "src" / "apothem" / "__init__.py").write_text("", encoding="utf-8")
     (repo / "pyproject.toml").write_text(
         '[project]\nname = "fixture"\nversion = "0.0.0"\n', encoding="utf-8"
     )

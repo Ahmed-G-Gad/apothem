@@ -1,45 +1,42 @@
 ---
-title: "Apothem versus konfigurasi manual Qwen Code"
-description: "Memelihara pengaturan, perintah, keterampilan, dan subagen Qwen Code dengan tangan versus merendernya dari profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Qwen Code"
+description: "Yang Anda tulis manual di folder ~/.qwen milik Qwen Code, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "6ea6b8e59fdc012a"
+sourceHash: "b26748280e246001"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Qwen Code membaca pengaturan, hook, `QWEN.md`, perintah Markdown native,
-direktori SKILL.md, dan subagen Markdown. Apothem merender kunci pengaturan yang
-terdokumentasi dari profil bersama dan mengonversi kelompok bersama menjadi
-bentuk sistem file native Qwen di mana Qwen Code mendukungnya.
+Qwen Code membaca `~/.qwen/settings.json` dan `~/.qwen/QWEN.md`, serta perintah, skill,
+dan subagen dari folder di sampingnya
+([pengaturan](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/)).
 
-## Perbandingan usaha
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `~/.qwen/QWEN.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Aturan | Teks di `QWEN.md` | Berkas di `~/.qwen/.apothem/support/rules/` yang dirujuk blok itu |
+| Skill dan perintah | Berkas di `~/.qwen/skills/` dan `~/.qwen/commands/` | Ditulis ke folder yang sama |
+| Agen pembantu | Berkas di `~/.qwen/agents/` | Dua belas berkas di folder itu, sudah dikonversi |
+| Hook | Entri di `settings.json` | Entri untuk `SessionStart`, `PreToolUse`, dan `Stop` di berkas itu |
+| Server MCP | `mcpServers` di `settings.json` | Ditulis di sana dari profil Anda |
 
-| Tugas | Konfigurasi manual | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan | Memelihara QWEN.md dan file pendukung dengan tangan | Dirender atau dirujuk dari profil bersama |
-| Mengonfigurasi hook | Menyunting entri hook `settings.json` dengan tangan | Dipasang melalui peta hook native Qwen Code |
-| Menulis perintah, keterampilan, agen | Memelihara tiap direktori Qwen dengan tangan | Dikonversi dari kelompok bersama Apothem |
-| Menjaga kelompok selaras dengan lingkungan lain | Manual, per alat | Otomatis pada `apothem update` |
-| Memasang / menghapus permukaan | Manual | `apothem install` / `apothem uninstall` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness qwen-code` |
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Apa yang dikelola Apothem
+## Yang tetap milik Anda
 
-Adapter qwen-code menulis `settings.json`, memasang `QWEN.md`, mengonversi
-perintah garis miring Apothem menjadi file perintah Markdown Qwen, menyalin
-keterampilan ke permukaan keterampilan native, mengadaptasi definisi helper
-sebagai subagen Qwen, dan mendaftarkan dispatcher hook Apothem. Aturan, templat,
-dan material sumber hook tetap berada di pohon pendukung Apothem dan dirujuk
-dari konteks native.
+- Kunci, server MCP, dan hook Anda sendiri di `settings.json`.
 
-## Jalur migrasi
+## Beralih ke Apothem
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum punya.
-2. Pindahkan aturan, perintah, keterampilan, dan agen Qwen Code yang ada ke korpus bersama.
-3. Jalankan `apothem install --harness qwen-code` untuk merender permukaan native.
-4. Jalankan `apothem verify --harness qwen-code` untuk memastikan konfigurasi telah mendarat.
-5. Gunakan `apothem update --harness qwen-code` untuk setiap perubahan berikutnya.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Baca berikutnya
+```bash
+apothem install --harness qwen-code
+apothem verify --harness qwen-code
+```
 
-- [Referensi adapter Qwen Code](/docs/harnesses/qwen-code)
-- [Ikhtisar perbandingan](/docs/comparison)
+Jalankan `apothem update --harness qwen-code` setelah Anda mengubah profil atau memperbarui
+Apothem.
+
+[Halaman Qwen Code](/docs/harnesses/qwen-code) memuat setiap berkas, batas, dan masalah yang diketahui.

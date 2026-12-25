@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """An uninstall removes only what the install record shows Apothem wrote.
 
 Each install record carries the SHA-256 of every file the install wrote. An
@@ -37,6 +35,13 @@ from apothem.lib.harness_materializer import (
 )
 from apothem.lib.install_ledger import LedgerRecord, LedgerTarget
 from apothem.schemas import profile_minimal_path
+from tests._shared.claude_bare_layout import use_bare_claude_layout
+
+
+@pytest.fixture(autouse=True)
+def _bare_layout(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Bare skill and agent folders under ~/.claude, as earlier releases wrote.
+    use_bare_claude_layout(monkeypatch)
 
 
 @pytest.fixture
@@ -482,7 +487,7 @@ def test_a_still_active_install_keeps_the_shared_data_home(
     )
 
     shared = datahome._other_harness_shares_home(
-        current_harness="cursor", shared_home=home
+        current_harness="grok_build", shared_home=home
     )
 
     assert shared is True
@@ -498,15 +503,17 @@ def test_the_same_harness_at_another_root_keeps_the_shared_data_home(
     for root in (first, second):
         install_ledger.append_record(
             LedgerRecord.create(
-                harness="cursor", root=root, kind="install", data_home=str(home)
+                harness="grok_build", root=root, kind="install", data_home=str(home)
             )
         )
 
     shared = datahome._other_harness_shares_home(
-        current_harness="cursor", shared_home=home, current_root=first
+        current_harness="grok_build", shared_home=home, current_root=first
     )
     alone = datahome._other_harness_shares_home(
-        current_harness="cursor", shared_home=tmp_path / "elsewhere", current_root=first
+        current_harness="grok_build",
+        shared_home=tmp_path / "elsewhere",
+        current_root=first,
     )
 
     assert shared is True
@@ -948,12 +955,12 @@ def test_a_store_held_by_a_deleted_project_says_how_to_release_it(
     for root in (current, gone, *((live,) if live_holder else ())):
         install_ledger.append_record(
             LedgerRecord.create(
-                harness="cursor", root=root, kind="install", data_home=str(home)
+                harness="grok_build", root=root, kind="install", data_home=str(home)
             )
         )
 
     result = datahome._remove_data_home(
-        "cursor", root=current, allowed_root=Path.home(), home=home
+        "grok_build", root=current, allowed_root=Path.home(), home=home
     )
 
     assert (home / "memory" / "note.md").read_text(encoding="utf-8") == "kept\n"
@@ -967,10 +974,12 @@ def test_a_store_held_by_a_deleted_project_says_how_to_release_it(
     else:
         assert result.outcome == "warning"
         assert "no longer exists" in result.message
-        assert f"apothem install --harness cursor --project {quoted}" in result.message
+        assert (
+            f"apothem install --harness grok-build --project {quoted}" in result.message
+        )
         assert "--profile <the profile it used>" in result.message
         assert (
-            f"apothem uninstall --harness cursor --project {quoted} --yes"
+            f"apothem uninstall --harness grok-build --project {quoted} --yes"
             in result.message
         )
 
@@ -1051,9 +1060,9 @@ def test_a_folder_the_quotes_cannot_carry_gets_the_steps_in_words() -> None:
     # The apostrophe ends single quotes; the $ expands inside double quotes.
     gone = "/work/it's $site"
 
-    message = datahome._release_steps(Path("/x/.apothem"), "cursor", gone)
+    message = datahome._release_steps(Path("/x/.apothem"), "grok_build", gone)
 
-    assert f"recreate {gone}, run apothem install --harness cursor with" in message
+    assert f"recreate {gone}, run apothem install --harness grok-build with" in message
     assert "--project set to that folder and --profile set to the profile" in message
     assert "apothem uninstall with the same --harness and --project" in message
     assert "--project '" not in message
@@ -1129,7 +1138,7 @@ def test_a_user_scope_holder_gets_steps_not_a_command_for_the_default_folder(
     (home / "memory").mkdir(parents=True)
     current = tmp_path / "project"
     current.mkdir()
-    for harness, root in (("cursor", current), ("codex", tmp_path / "codex-gone")):
+    for harness, root in (("grok_build", current), ("codex", tmp_path / "codex-gone")):
         install_ledger.append_record(
             LedgerRecord.create(
                 harness=harness, root=root, kind="install", data_home=str(home)
@@ -1137,7 +1146,7 @@ def test_a_user_scope_holder_gets_steps_not_a_command_for_the_default_folder(
         )
 
     result = datahome._remove_data_home(
-        "cursor", root=current, allowed_root=Path.home(), home=home
+        "grok_build", root=current, allowed_root=Path.home(), home=home
     )
 
     assert result is not None
@@ -1658,7 +1667,10 @@ def test_an_earlier_release_path_this_release_does_not_write_claims_no_compare()
     assert reason == "no-digests"
     assert "differs" not in message
     assert "writes nothing there to compare it with" in message
-    assert "then run apothem update, then apothem uninstall again" in message
+    assert message.endswith(
+        "then run apothem update --harness <name>, then apothem uninstall "
+        "--harness <name> again"
+    )
 
 
 def _unrecorded_install(claude: Path) -> None:
@@ -2429,14 +2441,14 @@ _FIX_FIRST = (
     "whose warnings name a BEGIN marker with no END after it: an update keeps "
     "that marker and the text below it as they are, and apothem verify fails "
     "until you follow the numbered step in each warning, which changes that "
-    "marker line so it no longer reads as a marker; then run apothem update, "
-    "then apothem uninstall again"
+    "marker line so it no longer reads as a marker; then run apothem update "
+    "--harness claude-code, then apothem uninstall --harness claude-code again"
 )
 
 #: The same step when no warning names an Apothem marker.
 _UPDATE_STEP = (
-    "first copy any listed file you edited or added; then run apothem update, "
-    "then apothem uninstall again"
+    "first copy any listed file you edited or added; then run apothem update "
+    "--harness claude-code, then apothem uninstall --harness claude-code again"
 )
 
 
@@ -2466,7 +2478,8 @@ def test_the_update_step_names_no_marker_when_no_warning_does(
     assert "that hold two different blocks" not in failure
     assert (
         "first copy any listed file you edited or added; then run apothem "
-        "update, then apothem uninstall again"
+        "update --harness claude-code, then apothem uninstall --harness "
+        "claude-code again"
     ) in failure
 
 
@@ -2884,7 +2897,7 @@ def test_the_another_block_advice_names_each_block_and_which_to_delete_whole(
         "1 file(s) hold two different blocks between Apothem's markers, so "
         "Apothem left them as they are; fix each as its warning says, keeping "
         "your own text (follow one of its numbered fixes, which change marker "
-        "lines in place), then run apothem uninstall again"
+        "lines in place), then run apothem uninstall --harness claude-code again"
     ) in failure
     for text in (message, failure):
         assert "marker lines you added" not in text

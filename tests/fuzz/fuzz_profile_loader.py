@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fuzz target: the shared-profile loader, :func:`load_profile_file`.
 
 Every CLI command reads the operator's ``profile.yaml`` first, through the YAML

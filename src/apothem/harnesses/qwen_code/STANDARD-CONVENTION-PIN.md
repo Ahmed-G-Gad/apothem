@@ -1,21 +1,24 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Qwen Code Standard Convention Pin
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
-- Snapshot note: refreshed against `qwenlm.github.io/qwen-code-docs` (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`) and the Qwen Code source. The 2026-10-02 adapter changes followed these pages: hook timeouts are written in seconds, the hook interpreter path is quoted, and the extension's `/apothem` command is Markdown, since TOML commands are deprecated. The 2026-10-24 refresh re-checked skills and hooks against the Qwen Code v0.26.0 source: a skill's tool allow-list is the `allowedTools` array, skills are also read from `.agents/skills/`, and hooks have 22 events (see Skills and Hook Events below). The 2026-11-28 refresh re-read every cited page (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`, tools introduction, web search) and the Qwen Code v0.29.0 source (tag commit `e67a8f7b`, published 2026-11-28). Changed since 2026-10-24: hooks now have 23 events (`FileChanged` was added), and the skill `user-invocable` key is confirmed hyphenated in both the skills page and `parseUserInvocableField`, which settles the earlier `TODO(clarify)` (see Skills and Hook Events below). The tools pages restore a built-in `web_search` (see Web-Fetch below). Previous 2026-10-24, 2026-10-03.
+- Snapshot date: 2026-12-22
+- Snapshot note (settings page, 2026-12-25): the settings page was read in full; the latest npm release was 0.31.1. The keys the adapter writes (`general.gitCoAuthor.commit`, `general.gitCoAuthor.pr`, `mcpServers` and the hooks) agree with it. Added: the `QWEN_HOME` limit below, the permission-rule names (Skills) and the compaction settings (Long Context and Compaction).
+- Snapshot note (2026-12-22): the Qwen Code v0.30.9 source (tag commit `07cb75e1f5f832789a375628bdbe96a836738a66`, published 2026-12-20) was compared with v0.29.0 for the files under Vendor Sources, and its hooks page (`docs/users/features/hooks.md`) and commands page were read at that tag. The skill keys, the skill folders, the extension command folder and the 23 hook events are unchanged. Changes found: new hook behaviour, and hook matcher names the next CLI refuses (see Hook Events below). Every other page keeps its 2026-11-28 reading.
+- Snapshot note (2026-11-28): refreshed against `qwenlm.github.io/qwen-code-docs` (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`) and the Qwen Code source. The 2026-10-02 adapter changes followed these pages: hook timeouts are written in seconds, the hook interpreter path is quoted, and the extension's `/apothem` command is Markdown, since TOML commands are deprecated. The 2026-10-24 refresh re-checked skills and hooks against the Qwen Code v0.26.0 source: a skill's tool allow-list is the `allowedTools` array, skills are also read from `.agents/skills/`, and hooks have 22 events (see Skills and Hook Events below). The 2026-11-28 refresh re-read every cited page (settings, commands, sub-agents, skills, hooks, MCP, `.qwenignore`, tools introduction, web search) and the Qwen Code v0.29.0 source (tag commit `e67a8f7b`, published 2026-11-28). Changed since 2026-10-24: hooks now have 23 events (`FileChanged` was added), and the skill `user-invocable` key is confirmed hyphenated in both the skills page and `parseUserInvocableField`, which settles the earlier `TODO(clarify)` (see Skills and Hook Events below). The tools pages restore a built-in `web_search` (see Web-Fetch below). Previous 2026-10-24, 2026-10-03.
 - Adapter source: `src/apothem/harnesses/qwen_code/`
 - Evidence level: vendor-doc pinned for `~/.qwen/settings.json`, `QWEN.md`
-  (`context.fileName`), Markdown+YAML commands (TOML deprecated),
+  (read by default, beside `AGENTS.md`), Markdown+YAML commands (TOML deprecated),
   `.qwen/skills/`, sub-agents (Markdown+YAML), `mcpServers`, settings hooks, and
   `.qwenignore`. The extension command-directory behavior is pinned to commit
   `a011f66944768e05b432a10548ffa4576f1d8ef8` of `FileCommandLoader.ts` and
-  re-confirmed unchanged at v0.29.0 on 2026-11-28. The
+  re-confirmed at v0.30.9 on 2026-12-22. The
   `settings.json` config renders directly (no Jinja template); the shipped
   instruction template is `templates/QWEN.md`. No vendor-native UI claim is made
   here. Docs pages are mutable — no-immutable-source exception for them.
+- Home folder: `QWEN_HOME` moves Qwen Code's global folder away from `~/.qwen`
+  (settings page, read 2026-12-25). The adapter always writes `~/.qwen/`, so with
+  that variable set to another folder Qwen Code does not read the install.
 - Official references:
   - <https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/>
   - <https://qwenlm.github.io/qwen-code-docs/en/users/features/commands/>
@@ -27,8 +30,8 @@
 ## Web-Fetch / Browser-Retrieval Surface
 
 - Capability: `web_fetch` = **partial**. The backing dimension for
-  `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
-  fetch capability").
+  `rules/authoritative-referencing-access.md §2` step 1 ("a fetch or browser
+  capability").
 - Vendor-confirmed PARTIAL: qwen-code ships a built-in `web_fetch` tool (URL
   retrieval) and a built-in `web_search` tool that appears only when the
   session's provider can back it. The tools page lists `web_search` as
@@ -55,27 +58,67 @@
   snapshot-id living docs; retrieved 2026-11-28. This replaces the
   commit-pinned 2026-06-21 reading, which said web search was MCP-only.
 
+## Commit Attribution
+
+- Vendor-confirmed: `general.gitCoAuthor.commit` (boolean, default `true`) adds
+  a Co-authored-by trailer and a per-file attribution git note
+  (`refs/notes/ai-attribution`) to commits made through Qwen Code, and
+  `general.gitCoAuthor.pr` (boolean, default `true`) appends an attribution
+  line to pull requests opened with `gh pr create`. The materializer writes
+  both as `false` in `~/.qwen/settings.json` as defaults: the install
+  (`install.py` `render_config`) leaves out a switch the operator already set,
+  unless the install record shows Apothem wrote that same value, so the merge
+  neither overwrites it nor records it as Apothem's, and uninstall leaves it in
+  place. Older settings files carry a single boolean `general.gitCoAuthor`,
+  which Qwen Code migrates; the install leaves such a value as it is.
+- Not set by the adapter: `review.attribution` (boolean, default `true`) adds a
+  footer naming the model and CLI version to what `/review` posts; `false` also
+  drops the visible severity markers. The install leaves it to the operator,
+  because switching it off also costs the severity markers.
+- Evidence: <https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/configuration/settings.md>
+  (living docs, no-immutable-source exception), read 2026-12-22. The boolean
+  migration: <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0/packages/cli/src/config/migration/versions/v3-to-v4.ts>,
+  read 2026-12-22.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **vendor-mcp**, desktop **vendor-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser and desktop, vendor MCP server: Computer Use runs through the standalone Node REPL MCP server, registered in user settings (Node.js 22 or later), on macOS, Windows and Linux (X11 only); it handles browser tasks through the Qwen browser extension. The built-in tool list has no browser or desktop tool.
+- Evidence: <https://qwenlm.github.io/qwen-code-docs/en/users/features/computer-use/> and <https://qwenlm.github.io/qwen-code-docs/en/developers/tools/introduction/> (living docs, no-immutable-source exception), read 2026-12-22.
+
 ## Vendor Sources
 
-All retrieved 2026-11-28.
+All retrieved 2026-11-28; the source files at v0.30.9 read 2026-12-22.
 
-- <https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/> (settings file locations, `context.fileName` defaulting to `QWEN.md`, `mcpServers`; page last updated 2026-11-15)
+- <https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/> (settings file locations, `context.fileName`, which the adapter does not set, `mcpServers`; page last updated 2026-11-15)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/core/src/utils/memory-constants.ts> (the default context files, `QWEN.md` then `AGENTS.md`; a `context.fileName` name or list replaces both; read 2026-12-25)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/main/docs/users/features/memory.md> (Qwen Code also reads a repository's `AGENTS.md`; auto memory, on by default, and `/remember`, `/forget`, `/dream`; read 2026-12-25)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/commands/> (Markdown commands in `~/.qwen/commands/` and `.qwen/commands/`; TOML deprecated with a migration prompt; page last updated 2026-11-15)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/> (MCP: `mcpServers` in user or project `settings.json`, `command` / `httpUrl` / `url` transports; page last updated 2026-10-19)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/sub-agents/> (sub-agents: Markdown+YAML in `.qwen/agents/` and `~/.qwen/agents/`, `tools` and `disallowedTools` keys; page last updated 2026-11-13)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/> (skills; page last updated 2026-10-19)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/> (hook events, matchers, timeouts in seconds, `CLAUDE_PROJECT_DIR`)
+- <https://github.com/QwenLM/qwen-code/blob/v0.30.9/docs/users/features/hooks.md> (the same page at the pinned tag: hook output per event, `onFailure`, `if`, `hooks.disabled`)
+- <https://github.com/QwenLM/qwen-code/pull/18960> and <https://github.com/QwenLM/qwen-code/pull/18971> (the tool names the next CLI refuses in settings; read 2026-12-22)
 - <https://qwenlm.github.io/qwen-code-docs/en/users/configuration/qwen-ignore/> (`.qwenignore`, gitignore syntax, project root; page last updated 2026-10-19)
-- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0/packages/core/src/skills/types.ts> (`parseAllowedToolsField`, `parseUserInvocableField`)
-- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0/packages/core/src/config/storage.ts> (`SKILL_PROVIDER_CONFIG_DIRS`)
-- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0/packages/core/src/skills/skill-manager.ts> (skill base directories)
-- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.29.0/packages/core/src/hooks/types.ts> (`HookEventName`)
-- <https://raw.githubusercontent.com/QwenLM/qwen-code/a011f66944768e05b432a10548ffa4576f1d8ef8/packages/cli/src/services/FileCommandLoader.ts> (extension command directories; the v0.29.0 copy still reads the manifest `commands` key in `getExtensionCommandsPaths`)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.30.9/packages/core/src/skills/types.ts> (`parseAllowedToolsField`, `parseUserInvocableField`)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.30.9/packages/core/src/config/storage.ts> (`SKILL_PROVIDER_CONFIG_DIRS`)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.30.9/packages/core/src/skills/skill-manager.ts> (skill base directories)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/v0.30.9/packages/core/src/hooks/types.ts> (`HookEventName`)
+- <https://raw.githubusercontent.com/QwenLM/qwen-code/a011f66944768e05b432a10548ffa4576f1d8ef8/packages/cli/src/services/FileCommandLoader.ts> (extension command directories; the v0.30.9 copy still reads the manifest `commands` key in `getExtensionCommandsPaths`)
+
+## Context Files
+
+- Default: Qwen Code loads `QWEN.md` and `AGENTS.md` from the user folder and the project. A `context.fileName` value, a name or a list, replaces that list, so the install writes none.
+- Retirement: earlier installs wrote `"QWEN.md"` there. An update or uninstall removes it where the install record lists it (or predates ownership recording). Where an install replaced a value the user had, the record does not list the key: the value goes back from the backup that install took, but only while a compaction hook of those releases is still in the file. Without that proof the value stays and the run prints a notice (`context_setting.py`).
 
 ## Skills
 
-Pinned to the Qwen Code v0.29.0 source (tag commit `e67a8f7b`, published
-2026-11-28) and the skills page (last updated 2026-10-19), retrieved 2026-11-28.
+Pinned to the Qwen Code v0.30.9 source (tag commit
+`07cb75e1f5f832789a375628bdbe96a836738a66`, published 2026-12-20), retrieved
+2026-12-22, and the skills page (last updated 2026-10-19), retrieved 2026-11-28.
 First pinned to v0.26.0 on 2026-10-24.
 
 - Tool allow-list key: `SKILL.md` frontmatter only. Qwen Code reads the
@@ -103,12 +146,15 @@ First pinned to v0.26.0 on 2026-10-24.
   another adapter wrote to `~/.agents/skills/` (the Codex adapter does). A stale
   comment in `skill-manager.ts` orders the roots `.qwen > .agent > .cursor`; the
   array is what runs. `.claude/skills` is not a default root.
-- `TODO(clarify)`: the vendor sources do not say how Qwen Code interprets one
-  `allowedTools` entry. Apothem carries each entry as the source writes it,
-  including pattern entries such as `Bash(git status *)`. The hooks page says
-  permission rules accept Claude Code's `Bash`, `Read` and `Write` names, but no
-  check has confirmed the pattern syntax or a mapping to Qwen Code's tool ids.
-- User-invocable key: checked 2026-11-28. Qwen Code reads only the hyphenated
+- Entry syntax: Apothem carries each `allowedTools` entry as the source writes
+  it, including pattern entries such as `Bash(git status *)`. The settings page
+  (read 2026-12-25) says permission rules accept `Bash`, `Read`, `Edit`, `Write`,
+  `Grep`, `Glob`, `WebFetch`, `Agent` and `Skill` as names for Qwen Code's own
+  tools and take patterns such as `Bash(git *)`. It also says the `allowedTools`
+  of a skill from `skills.directories` become session allow rules.
+  `TODO(clarify)`: the page does not say that a skill in `~/.qwen/skills/` is
+  read the same way, and no run has confirmed it.
+- User-invocable key: checked 2026-11-28, source unchanged at v0.30.9. Qwen Code reads only the hyphenated
   `user-invocable` key (`parseUserInvocableField` in
   `packages/core/src/skills/types.ts` reads `frontmatter['user-invocable']`,
   accepts `true`/`false` or their strings, and defaults to user-invocable), and
@@ -121,8 +167,8 @@ First pinned to v0.26.0 on 2026-10-24.
 
 ## Hook Events
 
-Pinned to the Qwen Code v0.29.0 source and the hooks page, retrieved
-2026-11-28. First pinned to v0.26.0 (22 events) on 2026-10-24.
+Pinned to the Qwen Code v0.30.9 source and the hooks page at that tag, retrieved
+2026-12-22. First pinned to v0.26.0 (22 events) on 2026-10-24.
 
 - Qwen Code defines 23 hook events (the `HookEventName` enum in
   `packages/core/src/hooks/types.ts`; the hooks page table lists the same 23):
@@ -137,40 +183,67 @@ Pinned to the Qwen Code v0.29.0 source and the hooks page, retrieved
   `FileChanged`). `SessionDelete`,
   `TodoCreated` and `TodoCompleted` do not; Claude Code names the todo events
   `TaskCreated` and `TaskCompleted`.
-- Apothem emits `SessionStart`, `PreToolUse`, `PreCompact`, `PostCompact` and
-  `Stop`. All five are among the 23, so none is dead config, and none is one of
+- Apothem emits `SessionStart`, `PreToolUse` and `Stop`. All three are among the 23, so none is dead config, and none is one of
   the three Qwen Code-only names. A unit test fails when the materializer emits
-  a name outside its list of Qwen Code events; that list still holds the 22
-  v0.26.0 names and lacks `FileChanged`.
+  a name outside its list of the 23 events.
+- Output per event: a `Stop` or `SubagentStop` hook's `additionalContext`
+  continues the turn with that text, and a `PreCompact` hook can stop the
+  compaction (`decision` `block` or `deny`, or exit code 2); both from v0.29.2.
+  `PreCompact` `additionalContext` or plain text becomes extra instructions for
+  the summary, cut to 4,000 characters for all hooks together
+  (`packages/core/src/services/chatCompressionService.ts`); it would steer the
+  summarizer, which cannot write files. `PostCompact` output is ignored. The
+  adapter registers neither event, because nothing it prints there reaches the
+  model as guidance. After a compaction Qwen Code fires `SessionStart` with the
+  `source` `compact` (the hooks page), and the bootstrap prints the recovery text
+  for that source. TODO(clarify): not yet confirmed in a live session.
+- Failure and conditions: a command or HTTP hook takes `onFailure`, `continue`
+  (the default) or `block` (from v0.29.4), and a hook takes an `if` permission
+  rule (from v0.29.9). From v0.30.0 `hooks.disabled` turns single hooks off, and
+  a failing hook on an event it cannot block is muted for the session; a
+  synchronous hook on a blocking event, such as `PreToolUse`, never is. The
+  adapter sets neither key.
 - Timeouts: the hooks page gives command, HTTP and prompt hook timeouts in
   seconds (defaults 60, 600 and 30); a command-hook value of 1000 or more is
   still read as milliseconds for backward compatibility.
+- Matchers: the next Qwen Code CLI (`packages/qwen` in the same repository, not
+  published yet on 2026-12-22) stops at startup with exit code 52 when a tool
+  hook's matcher matches a 0.28 tool name but not the tool that replaced it
+  (pull requests #18960 and #18971). There `run_shell_command` is `Bash` and
+  `write_file` (display name `WriteFile`) is `Write`, so the adapter writes
+  `^(run_shell_command|Bash)$` and `WriteFile|Write|Edit`, which name the tools
+  of both CLIs.
 - Claude Code compatibility: the hooks page accepts Claude Code tool names in a
   matcher (`"Bash"` and `"Write|Edit"` work unchanged; the matcher is an
   unanchored regex) and sets `CLAUDE_PROJECT_DIR` alongside `QWEN_PROJECT_DIR`. It does not state that the hook input and output JSON
   match Claude Code's, so this pin does not claim it.
 
+## Usage Signals
+
+- Usage signal: **none usable**, so Apothem registers no [usage pause](https://apothem.ahmedgad.com/docs/reference/hooks/#usage-pause) here; the save-state guidance in `rules/context-management.md` is the fallback.
+- What exists: the status line's JSON has the context window and session metrics, and the `Stop` hook has `context_usage`, `context_limit` and `input_tokens`; `rate_limit` is only a matcher of `StopFailure`, after the limit is hit. No field has a quota. The hooks page was read in its first 100,000 characters.
+- Evidence: <https://qwenlm.github.io/qwen-code-docs/en/users/features/status-line/> and <https://github.com/QwenLM/qwen-code> `docs/users/features/hooks.md`, read 2026-12-23.
+
 ## Discovery Targets
 
 - None. No capability cell for this harness is discovery-pending.
-
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. Qwen Code adapter output preserves that suffix when prompt text is materialized.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
 
 ## Long Context and Compaction
 
 - Status: profile-managed.
 - Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Vendor compaction: automatic, at most at `context.autoCompactThreshold` (default 0.85) of the window; a small window may compact earlier. `context.autoCompactTokenLimit` (unset) adds a limit in tokens. It also starts after 20 images returned by tools (`model.chatCompression.screenshotTriggerThreshold`). `compactionModel` picks the model; empty uses the main one.
+- Old tool results: cleared after 60 idle minutes (`context.clearContextOnIdle.toolResultsThresholdMinutes`), keeping the last 5.
+- Memory: Qwen Code's own auto memory is in `~/.qwen/projects/<encoded-workspace-path>/memory/`. `memory.enableManagedAutoMemory` controls saving and `memory.enableManagedAutoDream` the periodic cleanup.
+- Effort: `/effort` or `model.reasoningEffort` (`low` to `max`; unset: the model's default). A subagent's `model` is `inherit` (also when unset), `fast` (the configured `fastModel`) or a model id.
+- Plan Mode: read-only analysis that ends in a plan. `/plan`, `/approval-mode` or `tools.approvalMode: "plan"` turns it on; it is not the default.
+- Parallel work: subagents nest five deep, `model.maxSubagentDepth` (1 to 100). The settings page gives no limit on how many run at once. Forks share the parent's request prefix, so the provider's cached copy of it is reused; a fork cannot start subagents.
+- Evidence: <https://github.com/QwenLM/qwen-code> `docs/users/configuration/settings.md` (read in full 2026-12-25) and <https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/>, and `docs/users/features/sub-agents.md` and `docs/users/features/approval-mode.md` in that repository, read 2026-12-23.
+- Adapter boundary: the install sets none of these keys; `rules/context-management.md` has the state handoff.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 
@@ -190,13 +263,13 @@ artifact to its Qwen-native shape (Markdown+YAML commands/agents, `.qwen/skills/
 
 | Artifact class | Persists extension-alone? | Mechanism / limit |
 |---|---|---|
-| Context anchor (rules-as-text) | Yes | `QWEN.md` is loaded as session context by `context.fileName`; it now embeds the core engineering disciplines (Plans-Locality, Authority hygiene, Definitiveness, Production-ready, Plain-language) so those directives persist as context text. |
+| Context anchor (rules-as-text) | Yes | `QWEN.md` is loaded as session context by the manifest's `contextFileName`; it now embeds the core engineering disciplines (Plans-Locality, Authority hygiene, Definitiveness, Production-ready, Plain-language) so those directives persist as context text. |
 | Commands | Bootstrap only | The bundled `/apothem` command (`qwen-commands/apothem.md`, Markdown with a `description` frontmatter key) persists; it shells `npx @ahmed-g-gad/apothem`. The full converted command cohort (`~/.qwen/commands/`) requires `apothem install`, and the engine converts it to the Markdown+YAML shape. Qwen Code documents TOML commands as deprecated and shows a migration prompt when it finds one, so the Qwen extension no longer reads the Gemini TOML file. |
 | Skills | No — requires `apothem install` | The extension manifest bundles no skills; `~/.qwen/skills/*/SKILL.md` lands only via the engine, with each `allowed-tools` string written as an `allowedTools` list. |
-| Rules (as native primitive) | No — platform limit | Qwen Code has no native rules-directory primitive; Apothem rules persist as the `QWEN.md` context text above, or as the engine-installed `~/.qwen/.apothem/support/rules/` reference tree. |
-| Hooks | No — requires `apothem install` | The adapter's materializer authors the native `settings.json` `hooks` block (SessionStart, PreToolUse, PreCompact, PostCompact, Stop, all among Qwen Code's 23 events); the extension manifest bundles none, so hooks land only via the engine run. Hook helper material lands under `~/.qwen/.apothem/support/hooks/`. |
+| Rules (as native primitive) | No — platform limit | Qwen Code has no native rules-directory primitive; Apothem rules persist as the `QWEN.md` context text above, or as the CLI-installed `~/.qwen/.apothem/support/rules/` reference tree. |
+| Hooks | No — requires `apothem install` | The adapter's materializer authors the native `settings.json` `hooks` block (SessionStart, PreToolUse, Stop, all among Qwen Code's 23 events); the extension manifest bundles none, so hooks land only via the engine run. Hook helper material lands under `~/.qwen/.apothem/support/hooks/`. |
 | MCP servers | No — requires `apothem install` | The adapter's materializer projects the profile's MCP inventory into the native `settings.json` `mcpServers` block; the extension manifest authors no MCP entries, so they land only via the engine run. |
-| Tools / settings | No — requires `apothem install` | `~/.qwen/settings.json` is materializer-rendered by the engine (context anchor, hooks, MCP); the extension manifest writes none of it. |
+| Tools / settings | No — requires `apothem install` | `~/.qwen/settings.json` is materializer-rendered by the engine (co-author switches, hooks, MCP); the extension manifest writes none of it. |
 
 Bundle wiring status: the extension bundle persists the context anchor + the
 `/apothem` bootstrap command. Embedding the full converted command, skill, and

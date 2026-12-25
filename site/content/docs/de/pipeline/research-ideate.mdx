@@ -1,70 +1,39 @@
 ---
 title: "/research-ideate"
-description: "/research-ideate — Formuliert den Problemraum aus einem Domänen-Seed: Chancen- und Lücken-Scan, Scan invalidierter früherer Hypothesen und gerangte Erzeugung kandidierender Forschungsfragen — die Eingangsstufe der /research-Pipeline, die /research-spec speist."
+description: "Findet Forschungsfragen in einem Fachgebiet und ordnet sie nach Rang."
 machineTranslated: true
-sourceHash: "492e201a449bf6d9"
+sourceHash: "708fa6bec32b1bf7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Hauptforscher (Problemformulierung)
-- **Pipeline-Position:** Eingangsstufe
+Stufe 1. Durchsucht ein Fachgebiet nach Lücken, verwirft Ideen, die frühere Arbeiten
+schon widerlegt haben, und ordnet die übrigen Fragen nach Rang. Jede davon lässt sich
+widerlegen.
 
-Formuliert den Problemraum von Grund auf — Chancen- und Lücken-Scan, Scan invalidierter früherer Hypothesen und Erzeugung kandidierender Forschungsfragen mit Rangfolge — die Eingangsstufe der `/research`-Pipeline. Jeder Kandidat wird gegen einen a-priori theoretischen Anker gerahmt, im vorhandenen Stand der Forschung verankert und in einer falsifizierbaren Form formuliert, bereit für `/research-spec`.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/research-ideate
-```
-
-Mit Argumenten:
-
-```bash
+```text
 /research-ideate [path/to/domain-notes] [--suite-name NAME] [--override] [--domain NAME]
 ```
 
-## Eingaben
+| Argument | Was es tut |
+| --- | --- |
+| `path/to/domain-notes` | Notizen zum Fachgebiet, als Datei oder eingefügter Text. |
+| `--domain NAME` | Das Fachgebiet, wenn Sie keine Notizen haben. |
 
-Ein Domänen-Seed — formfreie Domänennotizen (vom Bediener inline oder als Pfad bereitgestellt) oder ein bloßer `--domain`-Name, wenn von Grund auf begonnen wird.
+Er braucht eines von beiden und fragt, wenn beides fehlt.
+Zu `--suite-name` und `--override` siehe die [gemeinsamen Regeln der Forschungsstufen](/docs/pipeline#rules-the-research-stages-share).
 
-## Ausgaben
+## Was Sie erwartet
 
-`_inputs/ideation.md` (der gerahmte Problemraum, der Chancen- und Lücken-Scan, der Scan invalidierter früherer Hypothesen und die gerangte Liste kandidierender Fragen) sowie das Übergabe-Manifest im Ordner der Forschungs-Suite.
+- Jede Frage wird gegen Arbeiten der letzten `research.recency_years` (5) Jahre geprüft.
+- Sie genehmigen die Rangkriterien, etwa Neuheit, Machbarkeit und Wirkung.
+- Eine widerlegte Idee kommt nur zurück, wenn Sie nach einer Replikation fragen.
 
-## Nachgelagert
+## Was geschrieben wird
 
-/research-spec (nachgelagerter Verbraucher — rahmt den gewählten Kandidaten in eine falsifizierbare Spezifikation).
+- `_inputs/ideation.md`: die Lücken, die widerlegten Ideen und die geordneten Fragen.
+- `_inputs/hypothesis-backlog.md`: die Fragen, die Sie nicht gewählt haben.
+- Die [`.gitignore`-Zeilen](/docs/reference/plans-discipline) für `.apothem/`, wenn sie
+  fehlen.
 
-## Workflow-Phasen
-
-Der Befehl folgt dem Standard-Workflow der `/research`-Pipeline:
-
-1. **Kontext laden** — Domänen-Seed, Regeln und den vorhandenen Suite-Zustand lesen.
-2. **Den Chancen- und Lückenraum scannen** — Kartieren, was untersucht wird, was umstritten ist und was im Feld unbearbeitet bleibt.
-3. **Widerlegte Vorannahmen scannen** — Hypothesen zutage fördern, die durch frühere Arbeiten bereits widerlegt sind, damit die Liste keinen bereits geklärten Boden betritt.
-4. **Kandidaten erzeugen und rangieren** — Kandidaten-Forschungsfragen formulieren, jede in falsifizierbarer Form, und nach den vom Operator genehmigten Kriterien rangieren (Neuheit, Machbarkeit, Wirkung, Stärke der Falsifizierbarkeit).
-5. **Ausgaben prüfen** — Bestätigen, dass jeder Kandidat in primärer früherer Arbeit verankert und widerlegbar ist; jede Mehrdeutigkeit über den strukturierten Rückfragekanal klären.
-6. **Die Ideenliste ausgeben** — `_inputs/ideation.md` sowie das Übergabe-Manifest.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Kein falsifizierbarer Kandidat | Domänen-Seed zu breit oder rein beschreibend | Die Domäne über strukturierte Abfrage eingrenzen; Kandidaten als widerlegbare Fragen neu rahmen |
-| Kandidat formuliert eine invalidierte frühere Hypothese neu | Scan des vorhandenen Stands der Forschung übersprungen | Den Scan invalidierter früherer Hypothesen ausführen; den überlappenden Kandidaten verwerfen oder neu rahmen |
-| Fehlender Domänen-Seed | Keine Notizen oder `--domain` bereitgestellt | Domänennotizen inline / als Pfad bereitstellen oder `--domain NAME` übergeben |
-
-## Beispiele
-
-```bash
-# Eine Domäne scannen und gerangte kandidierende Fragen erzeugen
-/research-ideate ~/notes/retrieval-systems.md --suite-name retrieval-latency
-
-# Von einem bloßen Domänennamen ausgehen
-/research-ideate --domain "vector-index recall under drift"
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: [`/research-spec`](/docs/pipeline/research-spec).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 function _apothem_completion;
     set -l response (env _APOTHEM_COMPLETE=fish_complete COMP_WORDS=(commandline -cp) COMP_CWORD=(commandline -t) apothem);
 

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Narrative Marker Leak (FAIL)
 
 This fixture is the FAIL case for the `narrative-marker-leak` sub-check of

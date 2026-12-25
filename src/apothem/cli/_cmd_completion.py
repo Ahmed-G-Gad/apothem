@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem completion`` — emit a sourceable shell-completion script."""
 
 from __future__ import annotations
@@ -118,11 +116,8 @@ add_completion_class(_PowerShellComplete)
 def completion(shell: str) -> None:
     """Print a shell-completion script for SHELL to stdout.
 
-    Supported shells: bash, zsh, fish, powershell. Every script is generated
-    by Click's env-var completion protocol; for PowerShell, Apothem registers
-    its own completion class, since Click ships none. Enabling completion is
-    opt-in: this command only prints the script; pipe or append it to your
-    shell's completion file yourself.
+    Supported shells: bash, zsh, fish, powershell. This command only prints the
+    script; append it to your shell's completion file yourself.
     """
     target = shell.lower()
     completion_cls = get_completion_class(target)

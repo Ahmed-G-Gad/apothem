@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Quote a folder for a command the operator pastes into a shell.
 
 Every command Apothem prints that names a folder (doctor's fixes, verify's
@@ -51,6 +49,15 @@ def shell_quoted(path: str, *, windows: bool | None = None) -> str | None:
     double quotes; elsewhere fish reads them as one inside single quotes); and
     elsewhere also when it ends in a backslash, which escapes fish's closing
     quote.
+
+    Returns:
+        The quoted path, or ``None``.
+
+    Example:
+        >>> shell_quoted("/home/ada/my app", windows=False)
+        "'/home/ada/my app'"
+        >>> shell_quoted("it's", windows=False) is None
+        True
     """
     windows = os.name == "nt" if windows is None else windows
     if any(

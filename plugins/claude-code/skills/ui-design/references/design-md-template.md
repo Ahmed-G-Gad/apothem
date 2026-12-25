@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # DESIGN.md Template
 
 Reference for the [`ui-design`](../SKILL.md) skill. This file holds three templates and the token rules. `DESIGN.md` is the optional locked system. The token sheet and the base sheet are the two stylesheets every build writes by hand; no scaffold command exists. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `tok-00`.
@@ -236,7 +234,8 @@ Map the library's variables to page tokens: background, foreground, card, popove
 Only on request, export the tokens as W3C design-token JSON:
 
 - group tokens by path (`color.paper`, `space.5`), with a `$type` on each;
-- keep OKLCH values as strings; convert to hex only when the consumer requires it, and mark that conversion as lossy;
+- write a color as an object, `{"colorSpace": "oklch", "components": [L, C, H]}`, with L from 0 to 1 and an optional `alpha`; add `hex` only as the fallback a consumer needs, and mark it as lossy;
+- write a dimension as `{"value": 16, "unit": "px"}` (`px` or `rem` only) and a duration as `{"value": 200, "unit": "ms"}` (`ms` or `s`);
 - export a fluid size at its ceiling; the `clamp()` stays in the CSS.
 
 A token export is one of the requests that writes `DESIGN.md` (section 1). Record the JSON path under its `Exports` section.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this module exists — turning resolved records into documents.
 
 The provenance pipeline ends with two artifacts: a JSON envelope the
@@ -45,6 +43,14 @@ def emit_json(
     inventory_sha: str,
     out: Path,
 ) -> None:
+    """Write the suite verdicts and the per-file records as one JSON document.
+
+    Args:
+        records: One record per plan file, written in this order.
+        suite_verdicts: Suite name -> its verdict; written in name order.
+        inventory_sha: The SHA-256 of the inventory the records came from.
+        out: The file to write; its folder is created when missing.
+    """
     by_suite_block: dict[str, dict[str, Any]] = {}
     for suite, verdict in sorted(suite_verdicts.items()):
         by_suite_block[suite] = {
@@ -74,6 +80,14 @@ def emit_json(
 
 
 def record_to_dict(r: ProvenanceRecord) -> dict[str, Any]:
+    """Return one record under the key names the JSON document uses.
+
+    Args:
+        r: The record.
+
+    Returns:
+        A JSON-ready mapping with kebab-case keys.
+    """
     return {
         "path": r.path,
         "suite": r.suite,
@@ -94,6 +108,13 @@ def emit_markdown(
     suite_verdicts: dict[str, SuiteVerdict],
     out: Path,
 ) -> None:
+    """Write the same records as a Markdown report for a reader.
+
+    Args:
+        records: One record per plan file.
+        suite_verdicts: Suite name -> its verdict.
+        out: The file to write; its folder is created when missing.
+    """
     total = len(records)
     by_confidence: dict[str, int] = dict.fromkeys(ALL_CONFIDENCES, 0)
     for r in records:
@@ -148,7 +169,7 @@ def emit_markdown(
             for fragment in suite_verdict.rationale:
                 lines.append(f"- {fragment}")
             lines.append("")
-        lines.append("| Path | Proposed filename |")
+        lines.append("| Path | Proposed destination |")
         lines.append("|------|-------------------|")
         for r in suite_records:
             path_disp = r.path.replace("|", "\\|")
@@ -166,9 +187,9 @@ def emit_markdown(
         lines.append(
             f"The suite `{v.suite}` describes the very ecosystem it"
             f" lives in ({v.file_count} files); the migration leaves"
-            " it in place and the cleanup phase adds `.plans/` to the"
-            " repository's `.gitignore` so the directory carries no"
-            " plan-product through publication."
+            " it in place. List `.plans/` in the repository's"
+            " `.gitignore` so the published tree carries no"
+            " plan-product."
         )
     else:
         lines.append("_No recursive-self records._")

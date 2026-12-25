@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the glm harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter. GLM (Z.ai) is a

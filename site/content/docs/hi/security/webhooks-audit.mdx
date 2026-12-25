@@ -1,40 +1,32 @@
 ---
-title: "वेबहुक ऑडिट"
-description: "Apothem वेबहुक ऑडिट — सीक्रेट रोटेशन, स्कोप-न्यूनीकरण, और Scorecard Webhooks जाँच का प्रमाण।"
+title: "Webhooks ऑडिट"
+description: "Apothem के कोई webhook नहीं हैं, और नए webhook को क्या पूरा करना होगा: एक secret, हस्ताक्षर की जाँच, rotation और यहाँ एक प्रविष्टि।"
 machineTranslated: true
-sourceHash: "6289cbcd626ea521"
+sourceHash: "412294834aa5d9fd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-OpenSSF Scorecard की **Webhooks** जाँच यह सत्यापित करती है कि रिपॉज़िटरी वेबहुक डिलीवरी सतह को प्रमाणित करने के लिए एक साझा सीक्रेट का उपयोग करते हैं — इसके बिना, वेबहुक URL जानने वाला हमलावर इवेंट को रीप्ले या जाली बना सकता है।
+**रिपॉज़िटरी का कोई webhook नहीं है** (2026-12-22 को GitHub API से पढ़ा गया)। यह एक user account की है, इसलिए organization webhooks भी नहीं हैं। Automation GitHub Actions में चलता है, जिसे OpenSSF Scorecard की **Webhooks** जाँच कवर नहीं करती।
 
-## Apothem की वेबहुक मुद्रा
+मौजूदा स्थिति इससे पढ़ें:
 
-| वेबहुक सतह | स्थिति | सीक्रेट रोटेशन ताल |
-|---|---|---|
-| **रिपॉज़िटरी वेबहुक** | रिपॉज़िटरी स्तर पर कोई कॉन्फ़िगर नहीं किया गया। | लागू नहीं |
-| **संगठन वेबहुक** | संगठन स्तर पर कोई कॉन्फ़िगर नहीं किया गया। | लागू नहीं |
-| **वर्कफ़्लो इवेंट** | GitHub-प्रबंधित; Webhooks जाँच के अधीन नहीं। | लागू नहीं |
+```bash
+gh api repos/ahmed-g-gad/apothem/hooks
+```
 
-Apothem वर्तमान में **शून्य बाहरी वेबहुक सतहें** संचालित करता है। प्रत्येक इवेंट-संचालित एकीकरण GitHub-नेटिव वर्कफ़्लो (CI, Scorecard, CodeQL, pip-audit) का उपयोग करता है, जो Scorecard Webhooks जाँच के अधीन नहीं हैं।
+## Webhook जोड़ने से पहले
 
-## भविष्य का वेबहुक शासन
+साझा secret के बिना, webhook का URL जान लेने वाला कोई भी events को जाली बना सकता है या दोबारा भेज सकता है। मेंटेनर के लिए ज़रूरी (MUST) है कि वह:
 
-जब Apothem वेबहुक सतहें बढ़ाता है (उदा., Discord / Matrix रिलीज़ सूचनाएँ, डाउनस्ट्रीम-उपभोक्ता बिल्ड ट्रिगर), तो ऑपरेटर को अवश्य करना चाहिए:
+1. कम से कम 32 bytes का cryptographically random secret बनाए।
+2. उसे रिपॉज़िटरी के encrypted secrets में रखे, सोर्स या workflow YAML में कभी नहीं।
+3. उसे webhook पर सेट करे, ताकि GitHub हर delivery को `X-Hub-Signature-256` header के साथ हस्ताक्षरित करे।
+4. पाने वाले endpoint पर उस हस्ताक्षर को constant-time तुलना से सत्यापित करे।
+5. Secret को हर 12 महीने में, और किसी भी संदिग्ध सेंध के 24 घंटे के भीतर बदले।
+6. Webhook को इस पेज पर उसके उद्देश्य, पाने वाले endpoint और rotation की तारीख़ के साथ दर्ज करे।
 
-1. **एक उच्च-एंट्रॉपी सीक्रेट उत्पन्न करें** (≥ 32 बाइट, क्रिप्टोग्राफ़िक रूप से यादृच्छिक)।
-2. **सीक्रेट को रिपॉज़िटरी की एन्क्रिप्टेड सीक्रेट्स सतह में संग्रहीत करें** — कभी सोर्स में नहीं, कभी वर्कफ़्लो YAML में नहीं।
-3. **सीक्रेट के साथ वेबहुक को कॉन्फ़िगर करें** ताकि GitHub हर डिलीवरी पर `X-Hub-Signature-256` हेडर पर हस्ताक्षर करे।
-4. **प्राप्तकर्ता एंडपॉइंट पर हस्ताक्षर सत्यापित करें**, एक स्थिर-समय तुलना का उपयोग करते हुए।
-5. **सीक्रेट को रोटेट करें** — प्रत्येक 12 महीने में या किसी भी संदिग्ध समझौते के 24 घंटे के भीतर।
-6. **इस ऑडिट फ़ाइल में वेबहुक को प्रलेखित करें** — इसके उद्देश्य, प्राप्तकर्ता एंडपॉइंट और रोटेशन तिथि के साथ।
+हर सुरक्षा ऑडिट में और हर रिलीज़ से पहले इस पेज की समीक्षा करें। जो webhook यहाँ दर्ज नहीं है, वह उच्च गंभीरता का निष्कर्ष है।
 
-## ऑडिट ताल
+## संदर्भ स्रोत
 
-इस फ़ाइल की समीक्षा प्रत्येक `/security-audit` पास पर और प्रत्येक रिलीज़-इंजीनियरिंग प्री-कटओवर चेकपॉइंट पर की जाती है। ड्रिफ़्ट (उदा., यहाँ बिना किसी प्रविष्टि के पेश की गई वेबहुक सतह) एक HIGH-गंभीरता वाली खोज है।
-
-## संदर्भ
-
-- [OpenSSF Scorecard — Webhooks जाँच](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub — वेबहुक सुरक्षा](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
-- [Apothem सुरक्षा नीति](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+- [OpenSSF Scorecard: Webhooks check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
+- [GitHub: Webhook security](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)

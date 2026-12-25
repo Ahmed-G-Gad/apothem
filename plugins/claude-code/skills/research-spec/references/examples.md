@@ -1,15 +1,14 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Example — Default framing run
 
 ```text
-$ /research-spec ./notes/cache-eviction-idea.md --suite-name cache-eviction-study
+$ /research-spec ./notes/port-ledgers.md --suite-name port-ledger-study
 
-[Phase 1] Read 1 notes file (3.2K tokens). Triple-extracted: claim "LRU loses to ARC under scan-heavy workloads"; scope "key-value caches"; success condition "measurable hit-rate delta".
-[Phase 1] Suite folder created: <project-root>/.apothem/plans/cache-eviction-study/_spec/.
-[Phase 2] Crystallized 2 falsifiable hypotheses. H1 null: "ARC hit-rate ≤ LRU hit-rate under scan workload W". H2 carried a non-refutable framing → structured inquiry fired → re-framed with a null.
-[Phase 3] Scope drawn. Inclusion: read-heavy KV caches, ≥1M ops/run. Exclusion: write-through caches, distributed multi-node (one undefined boundary → inquiry → operator excluded multi-node).
-[Phase 4] 1 success metric: hit-rate delta ≥ 3 percentage points, 95% CI excluding 0 (R7 effect-size form). Glossary: 6 terms defined.
+[Phase 1] Read 1 notes file (2.9K tokens). Triple-extracted: claim "customs ledgers under-record coastal trade after the 1840 tariff change"; scope "one port's ledgers, 1830–1850"; success condition "a recorded gap between ledger and independent cargo records".
+[Phase 1] Suite folder created: <project-root>/.apothem/plans/2026-12-20-port-ledger-study/_spec/; mission saved verbatim to _spec/mission.md.
+[Phase 1] Discipline profile written: archival history · argument-based method family · contribution type `interpretation` · reporting standard: none exists (recorded) · theory stage kept · comparison protocol: corroboration across independent record series.
+[Phase 2] Acceptance criteria: the gap holds across two independent record series, with every disagreement explained or listed. H1: "ledger entries fall short of cargo-manifest counts after 1840"; counter-evidence: matching counts in the manifests. H2 carried a non-refutable framing → structured inquiry fired → re-framed with what would count against it.
+[Phase 3] Scope drawn. Inclusion: one port, 1830–1850, ledger and manifest series. Exclusion: inland trade, private merchant letters (one undefined boundary → inquiry → user excluded letters).
+[Phase 4] 1 success metric: the share of matched voyages whose ledger and manifest records disagree, with its uncertainty from the sampling of voyages. Glossary: 6 terms defined.
 [Phase 5] Question-Resolution Audit: 3 invocations, 3 resolved, 0 silent-defaulted. Fifteen-bar gate PASS.
 [Phase 5] Promoted to _spec/research-spec.md; Handoff Manifest emitted; downstream: /research-theory.
 ```

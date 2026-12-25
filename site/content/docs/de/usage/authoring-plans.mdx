@@ -1,44 +1,92 @@
 ---
-title: "Pläne verfassen"
-description: "Verfasse Plan-Suiten mit der /plan-Pipeline."
+title: "Pläne erstellen"
+description: "Mit den /plan-Befehlen Schritt für Schritt von einer Idee zur fertigen Arbeit."
 machineTranslated: true
-sourceHash: "b426b7f278207ec2"
+sourceHash: "b6746ad7bc9dc160"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Die `/plan`-Pipeline verwandelt rohe Prosa-Anforderungen in ausführbare, geprüfte, qualitätsgesicherte Implementierungspläne.
+Die `/plan`-Befehle machen aus einer Idee eine Spezifikation, einen Plan in Phasen und
+gebaute Arbeit, die gegen die Spezifikation geprüft wird. Was jeder Befehl tut, welche
+Optionen und Dateien er hat, steht unter [Pipeline-Befehle](/docs/pipeline).
 
-## Die Kernstufen
+## Ein schneller Plan
 
-Die Pipeline wird als acht erstklassige `/plan-<stage>`-Befehle ausgeliefert. Der Alltagsablauf führt fünf davon aus:
+Für eine kleine Aufgabe schreiben Sie einen kurzen Plan:
 
-1. `/plan-spec` — Verfeinert Prosa zu einem spezifikationsreifen `_spec/spec.md`
-2. `/plan-generate` — Erzeugt das vollständige Gerüst der Plan-Suite
-3. `/plan-review` — Forensisches Audit des generierten Plans
-4. `/plan-execute` — Führt die Phasen eine nach der anderen aus
-5. `/plan-status` — Inspiziert den Fortschritt jederzeit
-
-Drei Stufen runden die Menge ab: `/plan-design` gibt ein Architekturdesign-Artefakt für architekturtragende Suites aus, `/plan-audit` führt eine Closed-Loop-Spec-→-Generate-→-Review-Behebungsumhüllung aus, und `/plan-amend` überarbeitet eine bestehende Suite, ohne aufgelöste Entscheidungen zu verlieren.
-
-## Schnellplan (Einzeldatei)
-
-```bash
-# Writes <project-root>/.apothem/plans/YYYY-MM-DD--my-feature.md (gitignored)
+```text
 /plan-spec --quick my-feature
 ```
 
-## Vollständige Plan-Suite
+Der Befehl schreibt `.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. Wächst die Aufgabe,
+führen Sie `/plan-spec` auf diesem Ordner aus, um daraus einen vollständigen Plan zu machen.
 
-```bash
-# Step 1 — write your requirements to prose.md, then:
-/plan-spec prose.md --suite-name my-project-plan
+## Ein vollständiger Plan
+
+Beginnen Sie mit dem, was Sie haben: einem Satz, Notizen, einem Briefing oder Mockups. Führen
+Sie dann aus:
+
+```text
+/plan-spec notes.md --suite-name my-project
 /plan-generate
 /plan-review
+/plan-verify --mode readiness
 /plan-execute
+/plan-verify --mode conformance
+/plan-doc
+/plan-verify --mode closing
 ```
 
-## Plan-Lebenszyklus
+1. **Spec.** Sie beantworten Fragen, wählen einen Ansatz und genehmigen den Entwurf.
+2. **Generate** schreibt die Phasen. Sie genehmigen sie.
+3. **Review** listet Probleme auf. Über jede Korrektur entscheiden Sie.
+4. **Readiness** muss `READY` melden, bevor Sie bauen.
+5. **Execute** baut eine Phase, prüft sie gegen die Spezifikation und hält an. Führen Sie den
+   Schritt für die nächste Phase erneut aus.
+6. **Conformance** deckt jede gebaute Phase ab. Das Ergebnis muss `CONFORMS` lauten.
+7. **Doc** aktualisiert die Dokumentation des Projekts.
+8. **Closing** prüft alles zusammen. Der Plan ist fertig, wenn das Ergebnis `CONFORMS`
+   lautet.
 
-Pläne durchlaufen: `draft` -> `in-progress` -> `converged` (zu ADR befördert) oder `abandoned`.
+Wenn der Plan die Architektur ändert, führen Sie nach dem Review
+[`/plan-design`](/docs/pipeline/plan-design) aus. Der Befehl kann auch vor der Spezifikation
+aus Notizen ein Design entwerfen.
 
-Siehe [Plan-Disziplin](/docs/reference/plans-discipline) für die vollständige Lebenszyklus-Spezifikation.
+Jeder Schritt arbeitet mit Dateien, Sie können also jeden in einer neuen Sitzung starten.
+[`/plan-status`](/docs/pipeline/plan-status) zeigt, wo Sie stehen.
+
+## Die Schritte mit einem Befehl ausführen
+
+`/plan <mission>` führt die Schritte für Sie aus und hält nach jedem an, bis zu dem Punkt,
+an dem Sie selbst `/plan-execute` ausführen. Mit `--autonomous` hält der Befehl nur an für
+Fragen, für Ihre Genehmigung des Spezifikationsentwurfs, bei Schritten, die sich nicht
+rückgängig machen lassen, und vor dem Bauen. Seine Optionen und die Werkzeuge, die den Namen
+`/plan` für sich behalten, finden Sie unter [/plan](/docs/pipeline/plan).
+
+## Wenn sich etwas ändert
+
+- **Der Plan muss sich ändern:** Führen Sie [`/plan-amend`](/docs/pipeline/plan-amend) aus,
+  dann erneut `/plan-review` und die Bereitschaftsprüfung. Frühere Urteile zählen nicht mehr.
+- **Sie oder andere haben Anmerkungen:** Führen Sie `/plan-amend feedback` mit dem Text oder
+  einer Datei aus, in jeder Stufe.
+- **Eine Prüfung findet Probleme:** Beheben Sie sie und führen Sie dieselbe Prüfung erneut
+  aus. Führen Sie vor dem Wiederholen der Abschlussprüfung `/plan-doc` nur dann aus, wenn die
+  Korrektur etwas geändert hat, das die Dokumentation beschreibt.
+- **Der Bau ist weit von der Spezifikation abgewichen:** Gehen Sie mit dem Gelernten zum
+  Briefing zurück, statt nachzuflicken.
+- **Sie wollen die Befunde beheben lassen, ohne jeden einzeln zu genehmigen:** Verwenden Sie
+  [`/plan-audit`](/docs/pipeline/plan-audit), bevor Sie bauen.
+
+## Wo Pläne liegen
+
+Jeder Plan ist ein Ordner unter `.apothem/plans/<YYYY-MM-DD>-<name>/` in Ihrem Projekt. Sie
+können ihn committen; bewahren Sie private Notizen deshalb in einem Ordner `private/` auf, den
+git ignoriert ([was committet wird](/docs/reference/plans-discipline#the-apothem-workspace)).
+Pläne bleiben immer im Projekt; `workspace.scope` und
+`workspace.directory_name` verschieben nur die gemeinsamen Speicher-, Kontext- und
+Lerndateien.
+
+Ein Plan geht von `draft` zu `in-progress` und dann zu `converged` (seine Entscheidungen als
+Architecture Decision Record festhalten) oder `abandoned`. Die vollständigen Regeln stehen
+unter [Plan-Disziplin](/docs/reference/plans-discipline).
+
+Für eine lange Aufgabe ohne Phasen verwenden Sie [`/goal`](/docs/pipeline/goal).

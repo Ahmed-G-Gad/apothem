@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the provenance resolution core.
 
 ``_resolve_suite`` decides, once per suite, where every file in that suite is

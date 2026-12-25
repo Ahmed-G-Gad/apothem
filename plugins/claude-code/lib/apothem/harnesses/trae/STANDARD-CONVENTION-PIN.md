@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Trae Standard Convention Pin
 
 ## Snapshot
@@ -179,8 +177,8 @@
 ## Web-Fetch / Browser-Retrieval Surface
 
 - Capability: `web_fetch` = **yes**. The backing dimension for
-  `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
-  fetch capability").
+  `rules/authoritative-referencing-access.md §2` step 1 ("a fetch or browser
+  capability").
 - Vendor-confirmed: the Subagents page lists WebFetch ("Fetches webpage
   content") and WebSearch ("Searches the web") among the tools an agent can
   call, and the hook configuration reference lists the same two under its
@@ -188,6 +186,21 @@
 - Evidence: vendor-doc-url <https://docs.trae.ai/ide/subagents> and
   <https://docs.trae.ai/ide/hook-configuration-reference>; snapshot-id living
   docs (`updated_at` 2026-11-06); snapshot-date 2026-11-28.
+
+## Tool Presence Signals
+
+- Executable: none documented. `apothem install` looks for `~/.trae`, then for `~/.trae-cn`.
+- Limit: the pages under Vendor Sources name no command and no install folder, so detection rests on the two configuration folders, and an install that has never run is not detected.
+- Evidence: the pages under Vendor Sources, at the dates given there.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser, built-in: the AI can control the IDE's built-in browser when Settings > Browser allows it, and can route web tasks to Chrome through the vendor's browser extension; the Chat agent cannot control the browser.
+- Desktop, via MCP: no desktop-control tool is documented; an MCP server in `.trae/mcp.json` can add one.
+- Evidence: <https://docs.trae.ai/ide/browser-use> (living docs, no-immutable-source exception), read 2026-12-22.
 
 ## Vendor Sources
 
@@ -218,23 +231,15 @@
   entries. The date is the re-review, staggered across the pins so they do not
   all fall due together.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. Trae rule templates preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic when the context exceeds the window, and a Compact button. Evidence: <https://docs.trae.ai/ide/context-compaction>, read 2026-12-25.
+- Vendor memory: `~/.trae/memory/user_profile.md` and `~/.trae/memory/projects/{project_path}/project_memory.md`, switched on in Settings, Rules & Memories. Evidence: <https://docs.trae.ai/ide/memories>, read 2026-12-25 through a search extract, since the page is rendered by script.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 

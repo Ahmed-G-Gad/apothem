@@ -1,0 +1,69 @@
+---
+title: "Cline"
+description: "What Apothem sets up for Cline: one global rules file and shared skills for the CLI, the IDE extension and the SDK, where each goes, and what stays yours."
+---
+
+Cline, the open-source assistant from Cline Bot, gets one rules file that applies in
+every workspace, plus Apothem's skills. The CLI, the IDE extension and the SDK share
+them. The adapter is generally available (GA).
+
+## Install
+
+Install the Cline CLI first: `npm install -g cline`, with Node.js 20 or later
+([installing Cline](https://docs.cline.bot/getting-started/installing-cline.md)). Then:
+
+```bash
+apothem install --harness cline
+```
+
+## What it writes
+
+| Path | What it is |
+| --- | --- |
+| `~/.cline/rules/apothem-rules.md` | One Apothem block with your profile and the rules in short. Your text around it stays |
+| `~/.cline/.apothem/` | Your data: `contexts/`, `learning/` and `memory/` |
+| `~/.agents/skills/` | [Skills, and commands as skills](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | The full rules and templates the skills cite |
+| `~/.config/apothem/agents/` | Apothem's helpers, for reference |
+
+- **Rules.** The file has no header, so Cline applies it everywhere
+  ([rules](https://docs.cline.bot/customization/cline-rules.md)). Other files in that
+  folder are left alone. Cline also reads `.clinerules/`, `.cline/rules/` and `AGENTS.md`
+  in a workspace, and a workspace rule wins over a global one.
+- **Which files Cline reads there.** Its docs do not say. The CLI source, read on
+  2026-12-21, reads the `.md`, `.markdown` and `.txt` files at the top of the folder.
+- **Skills.** Cline starts one when your request matches its description, or when you type
+  `/` and choose it ([skills](https://docs.cline.bot/customization/skills.md)). Apothem has
+  not confirmed what Cline does with a `SKILL.md` header key it does not list.
+- **Helpers.** Cline documents no file format for its `agents/` folder. The rules file
+  tells it to read a helper's file and give the text to a subagent.
+- **Hooks are not installed.** Cline runs them as code in a JavaScript or TypeScript
+  plugin.
+- **MCP and settings stay yours.** Apothem does not write `cline_mcp_settings.json` or
+  `global-settings.json` in `~/.cline/data/settings/`.
+- **Names left out:** `goal`, `plan` and `research`. Cline uses none of them, but other
+  tools that read `~/.agents/skills/` do.
+
+**Browser and desktop:** Cline has no browser or desktop tool of its own; both come from an MCP server you add.
+
+## Another Cline folder
+
+Set `CLINE_DIR` and both Cline and the install use that folder instead of `~/.cline/`
+([configuration](https://docs.cline.bot/getting-started/config.md)). The skills and the
+files in `~/.config/apothem/` do not move.
+
+- Set it the same way where you run Cline and where you run Apothem.
+- Use a full path. Apothem does not expand a leading `~`, and a relative path depends on
+  the folder you are in.
+- A path inside your home directory that a link leads out of it stops the install and the
+  uninstall before they change anything.
+
+## Problems and fixes
+
+| What you see | What to do |
+| --- | --- |
+| The rules file is in the wrong folder | Check `CLINE_DIR`. Set it the way Cline sees it, then install again |
+
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

@@ -1,53 +1,45 @@
 ---
 title: "आर्किटेक्चर"
-description: "Apothem आर्किटेक्चर का अवलोकन — साझा प्रोफ़ाइल, हार्नेस अडैप्टर अमूर्तन, और सोर्स ट्री किस तरह संगठित है।"
+description: "Apothem के आर्किटेक्चर की झलक — साझा प्रोफ़ाइल, हार्नेस अडैप्टर ऐब्स्ट्रैक्शन, और सोर्स ट्री की व्यवस्था।"
 machineTranslated: true
-sourceHash: "66ba79aa992abb62"
+sourceHash: "589799f373a13899"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem एक ही विचार के इर्द-गिर्द बना है: एक साझा गवर्नेंस प्रोफ़ाइल, जिसे
-प्रति-हार्नेस अडैप्टर द्वारा हर हार्नेस के नेटिव कॉन्फ़िगरेशन
-प्रारूप में मूर्त किया जाता है। यह खंड संरचनात्मक घटकों — अडैप्टर प्रोटोकॉल,
-प्रोफ़ाइल स्कीमा, सोर्स ट्री लेआउट, और उन्हें आपस में जोड़ने वाले इंस्टॉल
-वर्कफ़्लो — की व्याख्या करता है।
-
-## सिस्टम अवलोकन
-
-एक नज़र में, Apothem एक ही पाइपलाइन है: एक साझा प्रोफ़ाइल हार्नेस रजिस्ट्री को फीड
-करती है, जो हर प्रति-हार्नेस अडैप्टर को हल करती है; हर अडैप्टर अपने हार्नेस की
-नेटिव कॉन्फ़िगरेशन सतह को मूर्त करता है, और एक सतत अनुरूपता गेट हर मूर्त सतह की
-जाँच करता है।
+आप एक साझा प्रोफ़ाइल रखते हैं। हर हार्नेस के लिए एक अडैप्टर उस प्रोफ़ाइल और
+Apothem के साथ आने वाली सामग्री को उन फ़ाइलों में बदलता है जिन्हें हार्नेस पढ़ता है। अनुरूपता गेट
+उस सामग्री को जाँचता है।
 
 ```mermaid
 %% provenance: hand-authored %%
-%% verified: 2026-06-23 %%
+%% verified: 2026-12-22 %%
 %% cross-reference: src/apothem/lib/harness_registry.py (runtime registry) + src/apothem/harnesses/ (adapter sub-packages) + src/apothem/conformity/ (conformity gate) %%
 flowchart TD
     accTitle: Apothem end-to-end materialization flow
-    accDescr: One shared profile feeds the harness registry, which resolves seventeen per-harness adapters; each adapter runs its install, uninstall, update, and verify lifecycle, with four single-file-config adapters also rendering a native config file through a materializer, and writes the harness's own native configuration surface. A standing conformity gate checks every materialized surface.
-    P["Shared profile<br/>~/.config/apothem/profile.yaml<br/>synced unit: rules, skills, subagents, slash-commands, hooks, output-styles, statuslines, templates, conformity validators, schemas, per-harness instruction templates, settings template<br/>MCP servers"]
-    R["Harness registry<br/>authoritative at runtime<br/>(resolves every adapter)"]
-    A["17 per-harness adapters<br/>each: install / uninstall / update / verify<br/>+ materializer on 4 single-file-config adapters"]
-    N["Each harness's native config surface<br/>Claude Code settings.json, Cursor .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
-    G["Conformity gate<br/>pre-emission validators"]
+    accDescr: The shared profile and the content Apothem ships feed the harness registry, which resolves twenty adapters. Each adapter can install, update, uninstall and verify, and writes the harness's own configuration files. The conformity gate checks the shipped content.
+    P["Shared profile<br/>~/.config/apothem/profile.yaml"]
+    C["Shipped content<br/>rules, skills, helpers, slash-commands, hooks,<br/>output styles, statuslines, templates"]
+    R["Harness registry"]
+    A["20 adapters<br/>install / update / uninstall / verify<br/>(4 also render a config file)"]
+    N["Each harness's own files<br/>Claude Code settings.json, Grok Build .mdc,<br/>Gemini GEMINI.md, Copilot instructions.md, …"]
+    G["Conformity gate"]
 
     P --> R
+    C --> R
     R --> A
     A --> N
-    G -.->|standing check over every materialized surface| N
+    G -.->|checks| C
 ```
 
-## पृष्ठ
+## पेज
 
-| पृष्ठ | विवरण |
+| पेज | इसमें क्या है |
 |------|-------------|
-| [हार्नेस अडैप्टर अमूर्तन](/docs/architecture/harness-adapter-abstraction) | `HarnessAdapter` प्रोटोकॉल — अडैप्टर साझा प्रोफ़ाइल को प्लेटफ़ॉर्म-नेटिव कॉन्फ़िगरेशन में कैसे अनुवादित करते हैं। |
-| [साझा प्रोफ़ाइल स्कीमा](/docs/architecture/shared-profile-schema) | `~/.config/apothem/profile.yaml` या `--profile PATH` पर स्कीमा-समर्थित YAML प्रोफ़ाइल। |
-| [सोर्स लेआउट](/docs/architecture/source-layout) | Apothem `src/` लेआउट क्यों उपयोग करता है और ट्री किस तरह संगठित है। |
-| [इंस्टॉल वर्कफ़्लो](/docs/architecture/installation-workflow) | `apothem install`, `update`, और `uninstall` एंड-टू-एंड कैसे काम करते हैं। |
-| [प्रत्यायोजित वर्कर्स](/docs/architecture/agents) | इस रिपॉज़िटरी में काम करने वाले बहु-वर्कर रनटाइम के लिए रिपॉज़िटरी-दायरे के निर्देश। |
-| [स्व-निहित रनटाइम](/docs/architecture/self-contained-runtime) | Apothem का इंजन किसी भी checkout से कैसे चलता है — आंतरिक की गई निर्भरताएँ, `PYTHONPATH=src` आह्वान मॉडल, और प्लगइन-ट्री बूटस्ट्रैप। |
-| [निर्भरता आंतरिकीकरण रणनीति](/docs/architecture/vendoring-strategy) | Apothem किन तृतीय-पक्ष पैकेजों को `src/apothem/_vendor/` के अंतर्गत आंतरिक करता है, कौन-से सिस्टम पूर्वापेक्षाएँ बने रहते हैं, और आंतरिक की गई प्रतियाँ कैसे ताज़ा की जाती हैं। |
-| [समूह पैकेजिंग अनुबंध](/docs/architecture/cohort-packaging-contract) | समूह पैकेजिंग और प्लगइन मैनिफ़ेस्ट के लिए स्थिर, अनुप्रवाह-उपभोग्य अनुबंध — मैपिंग को पुनः व्युत्पन्न किए बिना समूह गिनें और उनके प्रति-हार्नेस मूल लक्ष्यों को हल करें। |
-| [CI/CD पाइपलाइन आरेख](/docs/architecture/cicd-pipeline) | बिल्ड, टेस्ट, lint, सुरक्षा और प्रकाशन वर्कफ़्लो चरणों का दृश्य मानचित्र और लेन-विभाजन, जो हर कोड परिवर्तन और रिलीज़ को गेट करते हैं। |
+| [हार्नेस अडैप्टर ऐब्स्ट्रैक्शन](/docs/architecture/harness-adapter-abstraction) | अडैप्टर प्रोटोकॉल और अडैप्टर के प्रकार |
+| [साझा प्रोफ़ाइल का स्कीमा](/docs/architecture/shared-profile-schema) | प्रोफ़ाइल की हर कुंजी का डिफ़ॉल्ट, और प्रोफ़ाइल से नेटिव फ़ाइलें कैसे बनती हैं |
+| [सोर्स लेआउट](/docs/architecture/source-layout) | `src/apothem/` के अंदर हर फ़ोल्डर में क्या है |
+| [इंस्टॉलेशन का वर्कफ़्लो](/docs/architecture/installation-workflow) | `install`, `update`, `uninstall` और `rollback` क्रम से क्या करते हैं |
+| [सबएजेंट](/docs/architecture/agents) | इस रिपॉज़िटरी में काम करने वाले मल्टी-वर्कर टूल के लिए निर्देश |
+| [स्व-निहित रनटाइम](/docs/architecture/self-contained-runtime) | Apothem अपने सोर्स ट्री से कैसे चलता है, और Python कैसे ढूँढता है |
+| [निर्भरता वेंडरिंग की रणनीति](/docs/architecture/vendoring-strategy) | साथ आने वाले पैकेज, वे दो जो आपके पास होने ज़रूरी हैं, और साथ रखी कॉपी को ताज़ा कैसे करें |
+| [समूह पैकेजिंग अनुबंध](/docs/architecture/cohort-packaging-contract) | कोई दूसरा टूल कैसे पढ़े कि हर हार्नेस के लिए क्या कहाँ जाता है |
+| [CI/CD पाइपलाइन का आरेख](/docs/architecture/cicd-pipeline) | हर बदलाव पर होने वाली जाँचें, और रिलीज़ के चरण |

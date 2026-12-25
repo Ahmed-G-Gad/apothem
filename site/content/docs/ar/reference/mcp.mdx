@@ -1,21 +1,27 @@
 ---
 title: "خوادم MCP"
-description: "إعداد خوادم Model Context Protocol — مملوكة للمُشغِّل ومُسجَّلة عبر آلية MCP الأصلية لكل أداة؛ تُسقِط بضعة محوّلات جرد MCP من الملف التعريفي المشترك، ولا يكتب الباقي أي مُدخَلات خوادم."
+description: "أي التثبيتات تكتب خوادم MCP من ملفك التعريفي، وأين تضيف الخوادم بنفسك في الأدوات الأخرى، وكيف تسمح لمساعِد مفوَّض باستدعاء أحدها."
 machineTranslated: true
-sourceHash: "0fdad1bd642d3d81"
+sourceHash: "16fc537771c57528"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-خوادم <bdi>Model Context Protocol</bdi> (<bdi>MCP</bdi>) **مملوكة للمُشغِّل**. يحمل
-<bdi>Apothem</bdi> جرد <bdi>MCP</bdi> في الملف التعريفي المشترك (<bdi>`mcp_servers`</bdi>).
-والمحوّل الذي تحتفظ أداته بخوادم <bdi>MCP</bdi> في ملف إعداد يكتبه <bdi>Apothem</bdi>
-أصلًا يُسقِط ذلك الجرد في الملف؛ أما كل محوّل آخر فلا يكتب أي مُدخَلات خوادم، وتبقى
-الخوادم شأنك تُسجِّلها عبر الأداة.
+اسرد خوادم <bdi>Model Context Protocol (MCP)</bdi> تحت `mcp_servers` في الملف التعريفي.
+يكتبها Apothem في تهيئة Hermes وOpenCode و<bdi>Qwen Code</bdi> نفسها عند التثبيت
+والتحديث. أما كل أداة أخرى فأضِف الخادم من خلال الأداة نفسها.
 
-## المحوّلات التي تُسقِط الجرد
+```yaml
+mcp_servers:
+  filesystem:
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/some/path"]
+```
 
-الجدول أدناه مُولَّد من خلية القدرة <bdi>`mcp_servers`</bdi> في سجلّ أُطُر العمل لكل
-محوّل.
+قيمة `transport` هي `stdio` (مع `command` و`args` و`env`)، أو `streamable-http`
+أو `http` أو `sse` (مع `url` و`headers`). اكتب السر على هيئة إحالة مثل
+`${GITHUB_TOKEN}`، لا قيمتَه أبدًا.
+
+## أي التثبيتات تكتب خوادمك
 
 {/* apothem:generated-reference:start */}
 
@@ -23,15 +29,18 @@ sourceHash: "0fdad1bd642d3d81"
 | --- | --- | --- |
 | Antigravity (`antigravity`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Claude Code (`claude-code`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Cline (`cline`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | CodeBuddy (`codebuddy`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Codex (`codex`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
-| Cursor (`cursor`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| DeepSeek Harness (`deepseek-harness`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Gemini CLI (`gemini-cli`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | GitHub Copilot (`github-copilot`) | Not projected (unsupported) | Copilot MCP is configured in repository settings, the IDE, the Copilot CLI, or a custom agent profile; the adapter authors none of them. |
 | GLM (Z.ai) (`glm`) | Not projected (unsupported) | GLM is a model backend configured via Anthropic/OpenAI-compatible env; it exposes no native MCP-server surface. |
+| Grok Build (`grok-build`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Hermes (`hermes`) | Projected: written into the tool's MCP config | — |
 | Kimi Code (`kimi-code`) | Not projected (discovery-pending) | `.kimi-code/mcp.json` is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Kiro (`kiro`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcp_servers` in the user settings.json is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Open-Claw (`open-claw`) | Not projected (unsupported) | Open-Claw MCP lives in the mcp.servers config block managed via the openclaw mcp CLI; the adapter authors no entries. |
 | OpenCode (`opencode`) | Projected: written into the tool's MCP config | — |
 | Qwen Code (`qwen-code`) | Projected: written into the tool's MCP config | — |
@@ -41,99 +50,16 @@ sourceHash: "0fdad1bd642d3d81"
 
 {/* apothem:generated-reference:end */}
 
-## أين تُسجَّل خوادم <bdi>MCP</bdi>
+يقرأ <bdi>OpenCode</bdi> الصيغة `{env:NAME}` لا `${NAME}`، لذا يعيد التثبيت كتابة الإحالات في
+البيئة والترويسات وعنوان URL، ويحذّرك من كل إحالة لا يستطيع إعادة كتابتها. وتسرد
+[صفحة <bdi>OpenCode</bdi>](/docs/harnesses/opencode) تلك الحالات، والقيم التي قد تمنع
+<bdi>OpenCode 1</bdi> من قراءة تهيئته.
 
-تُسجِّل كل أداة خوادم <bdi>MCP</bdi> عبر آليتها الأصلية الخاصة، ويحترم
-<bdi>Apothem</bdi> ذلك السطح بدلًا من الكتابة فوقه. على <bdi>Claude Code</bdi>، تُسجَّل
-الخوادم بالأمر <bdi>`claude mcp add`</bdi> في <bdi>`~/.claude.json`</bdi> (نطاق
-المستخدم أو النطاق المحلي) وفي <bdi>`.mcp.json`</bdi> على مستوى المشروع؛ ولا يكتب
-محوّل <bdi>Claude Code</bdi> أيًّا من الملفين، ولا تحمل إعدادات <bdi>Claude Code</bdi>
-التي يديرها <bdi>Apothem</bdi> كتلة <bdi>`mcpServers`</bdi> أبدًا.
+## أضِف خادمًا بنفسك
 
-يكتب محوّل <bdi>`OpenCode`</bdi> الجرد في كتلة <bdi>`mcp`</bdi> من
-<bdi>`opencode.json`</bdi>. ويستبدل <bdi>`OpenCode`</bdi> الصيغة <bdi>`{env:NAME}`</bdi>
-في إعداده وليس <bdi>`${NAME}`</bdi>، لذا يكتب المحوّل كل مرجع <bdi>`${NAME}`</bdi> في
-متغيّرات البيئة أو الترويسات أو عنوان <bdi>URL</bdi> الخاصة بخادم على هيئة
-<bdi>`{env:NAME}`</bdi>؛ ويصير المتغيّر غير المضبوط سلسلة فارغة. ويُستبعَد مُدخَل البيئة الذي
-لا يفعل سوى تمرير متغيّر باسمه نفسه، مثل <bdi>`GITHUB_TOKEN: ${GITHUB_TOKEN}`</bdi>، لأن
-<bdi>`OpenCode`</bdi> يبدأ الخادم ببيئته الخاصة، فيبقى المتغيّر غير المضبوط غير مضبوط؛ وتسرد
-[صفحة <bdi>OpenCode</bdi>](/docs/harnesses/opencode) الحالات التي يختلف فيها ذلك. وتُنسَخ
-وسائط الأمر كما كُتبت. أمّا <bdi>`$NAME`</bdi> في قيمة متغيّر بيئة أو ترويسة، أو أي صيغة
-<bdi>`${...}`</bdi> أخرى مثل <bdi>`${NAME:-default}`</bdi> أو <bdi>`${NAME}`</bdi> عادية في
-وسيط أمر، فتُنسَخ كما كُتبت، ويحذّر
-<bdi>`apothem install`</bdi> من أن <bdi>`OpenCode`</bdi> لا يوسّعها، مُسمّيًا موضع المرجع
-لا القيمة. ويُدرِج <bdi>`OpenCode`</bdi> قيمة <bdi>`{env:NAME}`</bdi> في نص الإعداد الذي
-يقرؤه من دون إضافة أحرف الهروب إليها (ولا يضيف <bdi>`OpenCode`</bdi> 2 أحرف الهروب إلا حين
-يتعذّر تحليل ذلك النص بدونها)، لذا فقد تمنع <bdi>`OpenCode`</bdi> 1 من قراءة الملف قيمةٌ تحوي
-شرطة مائلة عكسية أو علامة اقتباس مزدوجة أو حرف تحكّم، وفي كلا الإصدارين يصل
-<bdi>`\t`</bdi> أو <bdi>`\n`</bdi> الوارد فيها إلى الخادم بوصفه حرف تحكّم. ويحذّر
-<bdi>`apothem install`</bdi> من قيمة كهذه؛ فأعِد ذكر ذلك الخادم كاملًا تحت
-<bdi>`harnesses.opencode.mcp_servers.<name>`</bdi>، لأن التجاوز يستبدل الخادم كاملًا، واكتب
-القيمة هناك على هيئة <bdi>`{file:path}`</bdi>؛ وتحتفظ الأدوات الأخرى بالمرجع
-<bdi>`${NAME}`</bdi>.
-
-## منح مساعِد الوصول إلى خوادم <bdi>MCP</bdi>
-
-تُشحَن عوامل البحث المخصّصة للقراءة فقط (<bdi>`research-scout`</bdi>، و<bdi>`citation-auditor`</bdi>)
-مع قائمة <bdi>`tools`</bdi> صريحة هي <bdi>`Read, Glob, Grep, WebSearch, WebFetch`</bdi>. ولا
-يقبل <bdi>Claude Code</bdi> أداة <bdi>MCP</bdi> في القائمة الصريحة لعامل فرعي إلا عندما
-يُسمّي مُدخَلٌ الخادمَ، بالصيغة <bdi>`mcp__<server>__*`</bdi>. ويُسمّي المفتاح
-<bdi>`agent_mcp_servers`</bdi> في الملف التعريفي تلك الخوادم لكل عامل:
-
-```yaml
-agent_mcp_servers:
-  research-scout:
-    - "your-scholarly-server"
-  citation-auditor:
-    - "your-scholarly-server"
-```
-
-يُضيف تثبيت <bdi>Claude Code</bdi> مُدخَلًا واحدًا <bdi>`mcp__<server>__*`</bdi> لكل خادم
-مُسمّى إلى سطر <bdi>`tools`</bdi> لكل عامل مُدرَج، ولا يُغيِّر أي عامل آخر أو سطر آخر.
-ومن دون المفتاح يحتفظ كل عامل بالقائمة العادية، فلا يصل أي عامل إلى أداة <bdi>MCP</bdi>.
-اكتب اسم كل خادم كما يعرضه <bdi>`/mcp`</bdi>. يكتب <bdi>Claude Code</bdi> الحرفين
-<bdi>`:`</bdi> و<bdi>`.`</bdi> بالصورة <bdi>`_`</bdi> في أسماء الأدوات، لذا يُصيِّر التثبيت
-الخادم <bdi>`plugin:bio-research:biorxiv`</bdi> بالصورة
-<bdi>`mcp__plugin_bio-research_biorxiv__*`</bdi>. ويحمل الاسم حروفًا وأرقامًا و<bdi>`-`</bdi>
-و<bdi>`_`</bdi> و<bdi>`:`</bdi> و<bdi>`.`</bdi>، ويبدأ وينتهي بحرف أو رقم، ولا يحمل أبدًا
-اثنين من <bdi>`_`</bdi> و<bdi>`:`</bdi> و<bdi>`.`</bdi> متتاليين (لأن المُدخَل المُصيَّر
-سيحمل <bdi>`__`</bdi>)؛ ويُرفَض <bdi>`*`</bdi> والمسافات البيضاء وكل حرف آخر.
-والمنحة تُسمّي كل أداة من أدوات ذلك الخادم، بما فيها أي أداة تكتب، لذا لا تمنح إلا
-خادمًا تثق به لعمليات البحث؛ فتعليمات العوامل تقصرها على عمليات البحث، لكن إطار العمل
-لا يفرض إلا الأسماء التي تُدرِجها. والمنحة لعامل غير موجود، أو لعامل بلا قائمة
-<bdi>`tools`</bdi> صريحة، يُبلَّغ عنها وتُتخطّى. والتجاوز الخاص بإطار عمل تحت
-<bdi>`harnesses.claude-code`</bdi> يُضيف إلى القوائم المشتركة.
-
-تنطبق المنحة على تثبيت المحرّك (<bdi>`apothem install`</bdi>) على <bdi>`Claude Code`</bdi>
-وعلى <bdi>`Gemini CLI`</bdi>. وعلى <bdi>`Gemini CLI`</bdi> يُضيف التثبيت مُدخَلًا واحدًا
-<bdi>`mcp_<server>_*`</bdi> لكل خادم مُسمّى إلى قائمة سماح <bdi>`tools`</bdi> للعامل
-المُدرَج، مثل <bdi>`mcp_your-scholarly-server_*`</bdi>، ولا يُغيِّر أي عامل آخر أو سطر آخر.
-يُسمّي <bdi>`Gemini CLI`</bdi> كل أداة <bdi>MCP</bdi> بالصيغة
-<bdi>`mcp_{serverName}_{toolName}`</bdi> ويقرأ الخادم من النص حتى أول شرطة سفلية بعد
-<bdi>`mcp_`</bdi>، لذا لا يمكن مخاطبة خادم في اسمه شرطة سفلية هناك. ولا يكتب
-<bdi>Apothem</bdi> منحة <bdi>`Gemini CLI`</bdi> إلا لاسم من حروف وأرقام و<bdi>`-`</bdi>:
-فالاسم الذي فيه شرطة سفلية أو نقطتان رأسيتان أو نقطة صالح لـ <bdi>`Claude Code`</bdi>
-لكنه يُتخطّى لـ <bdi>`Gemini CLI`</bdi> ويُبلَّغ عنه، ولا يُعاد كتابته أبدًا إلى اسم آخر.
-والعامل الذي يصل أصلًا إلى كل خادم <bdi>MCP</bdi> (بلا قائمة <bdi>`tools`</bdi>، أو بقائمة
-تحمل <bdi>`mcp_*`</bdi>) يُترَك دون تغيير ويُبلَّغ عنه. ولا يملك <bdi>`Gemini CLI`</bdi>
-قائمة حظر، لذا فإن الخادم الذي تُسمّيه <bdi>`disallowedTools`</bdi> الخاصة بالعامل لا يحصل
-على مُدخَل ويُبلَّغ عنه: الحظر يغلب، كما على <bdi>`Claude Code`</bdi>. وتقرأ منحة
-<bdi>Gemini</bdi> قوائم <bdi>`agent_mcp_servers`</bdi> المشتركة والتجاوز
-<bdi>`harnesses.gemini-cli`</bdi>، لا التجاوز <bdi>`harnesses.claude-code`</bdi>. وتتجاهل
-أُطُر العمل الأخرى المفتاح: لا يُوثِّق <bdi>`Qwen Code`</bdi> أي مُدخَل لكل خادم في
-<bdi>`tools`</bdi>؛ ويتحكّم <bdi>`OpenCode`</bdi> في الأدوات عبر الأذونات؛ ولا يُصدِر
-<bdi>`Codex`</bdi> و<bdi>`Antigravity`</bdi> أي قائمة أدوات.
-
-تُجمَّع إضافة <bdi>Claude Code</bdi> من دون ملف تعريفي، لذا يحتفظ عاملاها بالقائمة
-العادية. ولمنحهما الوصول إلى الموصِّلات من دون تحرير ملفات الإضافة، عرِّف عاملًا على
-مستوى المستخدم خاصًا بك في <bdi>`~/.claude/agents/`</bdi>، باسم من اختيارك، يحمل قائمة
-<bdi>`tools`</bdi> نفسها المخصّصة للقراءة فقط إضافة إلى مُدخَلات <bdi>`mcp__<server>__*`</bdi>
-التي تريدها.
-
-## إضافة خادم
-
-سجِّل خادمًا عبر الآلية الأصلية لأداتك؛ وشكل المُدخَل المرجعي مفتاح واحد تحت
-<bdi>`mcpServers`</bdi>:
+استعمل أمر الأداة أو ملف تهيئتها، ثم أعِد تشغيل الأداة. في <bdi>Claude Code</bdi>، يكتب
+`claude mcp add` إلى `~/.claude.json`، ويمكن للمشروع أن يحمل `.mcp.json`. ولا يكتب Apothem
+أيًّا منهما. شكل الملف المعتاد:
 
 ```json
 {
@@ -146,10 +72,39 @@ agent_mcp_servers:
 }
 ```
 
-يُحمِّل وقت تشغيل الأداة الخوادمَ المُسجَّلة عند بدء الجلسة؛ أعِد تشغيل الأداة لالتقاط
-الخوادم الجديدة.
+يسمّي <bdi>Claude Code</bdi> أدوات الخادم `mcp__<server>__<tool>`.
 
-## اصطلاح التسمية
+## امنح مساعِدًا مفوَّضًا الوصول إلى خوادم MCP
 
-تظهر أدوات <bdi>MCP</bdi> للمساعد بالصيغة <bdi>`mcp__<server>__<tool>`</bdi> وفق اصطلاح
-التسمية القياسي لأدوات <bdi>MCP</bdi> في الأداة.
+لا يستطيع مساعِد مفوَّض مشحون أن يستدعي إلا الأدوات التي يسردها، ولا يسرد أيٌّ منهم خادم MCP.
+سمِّ الخوادم التي يجوز لمساعِد مفوَّض استدعاؤها تحت `agent_mcp_servers`:
+
+```yaml
+agent_mcp_servers:
+  research-scout:
+    - "your-scholarly-server"
+  citation-auditor:
+    - "your-scholarly-server"
+```
+
+يبحث `research-scout` و`citation-auditor` في المصادر العلمية؛ ودون منحة يستعملان البحث في
+الويب وجلب الصفحات.
+
+**تشمل المنحة كل أدوات ذلك الخادم، ومنها أي أداة تكتب.** لا تمنح إلا خادمًا تثق به في
+عمليات البحث: تعليمات المساعِدين المفوَّضين تقصرهم على البحث، لكن المساعد البرمجي لا يفرض إلا
+الأسماء المسرودة.
+
+| | <bdi>Claude Code</bdi> | <bdi>Gemini CLI</bdi> |
+|---|---|---|
+| المُدخَلة المضافة إلى `tools` الخاصة بالمساعِد المفوَّض | `mcp__<server>__*` | `mcp_<server>_*` |
+| اسم الخادم | كما يعرضه `/mcp`: 64 على الأكثر من الأحرف والأرقام و`-` و`_` و`:` و`.`؛ يبدأ وينتهي بحرف أو رقم؛ ولا يتوالى فيه اثنان من `_` و`:` و`.` | الأحرف والأرقام و`-` فقط. ويُتخطّى أي اسم آخر ويُبلَّغ عنه. |
+| مثال | `plugin:bio-research:biorxiv` يصير `mcp__plugin_bio-research_biorxiv__*` | `mcp_your-scholarly-server_*` |
+| تجاوز لمساعد برمجي واحد، يُضاف إلى القوائم المشتركة | `harnesses.claude-code` | `harnesses.gemini-cli` |
+
+- لا يطبّق المفتاح إلا `apothem install` و`apothem update` على هذين المساعدين البرمجيين؛
+  والبقية تتجاهله. ولا يتغيّر أي مساعِد مفوَّض آخر.
+- يبقى الخادم المذكور في `disallowedTools` الخاصة بالمساعِد المفوَّض نفسه مرفوضًا.
+- المنحة لمساعِد مفوَّض غير موجود، أو ليست له قائمة `tools`، يُبلَّغ عنها وتُتخطّى.
+- إضافة <bdi>Claude Code</bdi> المثبَّتة من مدير الإضافات لا ملف تعريفي لها، فلا تطبّق أي
+  منحة. مع تلك الإضافة وحدها، اكتب مساعِدك المفوَّض الخاص في `~/.claude/agents/`، باسم
+  جديد، بقائمة `tools` نفسها مع مُدخَلات `mcp__<server>__*`.

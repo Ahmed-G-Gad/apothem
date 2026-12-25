@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 # Weekly dependency audit (pip-audit) — runs on a weekly cadence so new
 # CVEs are surfaced even when no code changes. It audits these closures:
-# the resolved-latest apothem tree, the frozen vendored closure, the
+# the resolved-latest Apothem tree, the frozen vendored closure, the
 # hash-locked release build tooling, the hash-locked CI pip, the hash-locked
 # CI dependency locks (scripts/ci/requirements-ci-dev.txt, -runtime.txt,
 # -test.txt and -prereqs.txt) and the hash-locked CI tool locks
@@ -91,7 +89,7 @@ jobs:
 
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -127,7 +125,7 @@ jobs:
           # pip-audit resolves a requirements file itself (a pip dry run into a
           # temporary environment), so nothing is installed into this runner.
           # `--strict` is left off because it treats unaudited deps (including
-          # apothem itself) as hard failures, drowning real CVE signal in
+          # Apothem itself) as hard failures, drowning real CVE signal in
           # environment noise; only a finding fails this step and, through the
           # last step, the run.
           printf '.[dev]\n' > "$RUNNER_TEMP/resolve.txt"

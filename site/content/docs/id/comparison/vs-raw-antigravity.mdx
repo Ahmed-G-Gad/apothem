@@ -1,41 +1,42 @@
 ---
-title: "Apothem versus konfigurasi Antigravity manual"
-description: "Memelihara secara manual konteks global dan berkas plugin Antigravity CLI dibandingkan dengan mengelolanya melalui profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Antigravity"
+description: "Yang Anda tulis manual untuk instruksi global dan berkas plugin Antigravity, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "84f7e66d51e66adc"
+sourceHash: "0ff6961d062d3138"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Antigravity adalah harness propagasi-manifest Kelas I: Apothem menulis jangkar konteks global `~/.gemini/GEMINI.md` dan memasang plugin Apothem di bawah `~/.gemini/config/plugins/apothem/`. Halaman ini membandingkan pemeliharaan tata letak tersebut secara manual dengan pengelolaannya memakai Apothem.
+Antigravity membaca instruksi global dari `~/.gemini/GEMINI.md` dan plugin dari
+`~/.gemini/config/plugins/` ([aturan](https://antigravity.google/docs/rules),
+[plugin](https://antigravity.google/docs/plugins)). Dukungan Apothem masih dalam
+tahap pratinjau.
 
-## Status
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `~/.gemini/GEMINI.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Aturan | Masing-masing satu berkas dalam plugin, masing-masing dengan `trigger` yang valid | Di plugin Apothem, `~/.gemini/config/plugins/apothem/`, dengan trigger sudah diatur |
+| Skill dan perintah | Folder skill dalam plugin | Di plugin Apothem; perintah menjadi skill |
+| Agen pembantu | Berkas agen dalam plugin | Di plugin Apothem, sudah dikonversi |
+| Hook | `hooks.json` | Tidak didaftarkan. Skripnya disimpan sebagai berkas referensi |
 
-**Pratinjau.** Adapter Antigravity menargetkan jangkar konteks `GEMINI.md` dan permukaan plugin Antigravity CLI yang terdokumentasi saat ini. Kohor tanpa permukaan native tetap berupa materi pendukung Apothem.
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Perbandingan upaya
+## Yang tetap milik Anda
 
-| Tugas | Konfigurasi manual mentah | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis aturan | Tulis setiap berkas aturan plugin secara manual | Tulis sekali di korpus bersama |
-| Mempertahankan prompt yang dapat digunakan ulang | Salin prompt command dan skill secara manual ke berkas plugin | Dikonversi atau disalin menjadi skill plugin |
-| Mempertahankan materi pendukung hook | Salin referensi hook secara manual tanpa pengkabelan aktif | Disalin di bawah pohon pendukung plugin Apothem |
-| Menjaga aturan tetap selaras dengan harness lain | Manual, per alat | Otomatis pada `apothem update` |
-| Memasang / menghapus konfigurasi | Salin dan hapus berkas secara manual | `apothem install` / `apothem uninstall` |
-| Memverifikasi konfigurasi sudah benar | Inspeksi manual | `apothem verify --harness antigravity` |
+- `hooks.json`, server MCP Anda, dan plugin Anda yang lain.
 
-## Apa yang dikelola Apothem
+## Beralih ke Apothem
 
-Apothem mengelola berkas konteks global Antigravity, metadata plugin, skill command yang dikonversi, skill yang dapat digunakan ulang, agen yang dikonversi, aturan, templat, dan materi pendukung hook. Berkas hook dipertahankan sebagai materi pendukung; Apothem tidak mendaftarkan event hook Antigravity yang aktif sampai adapter memiliki lapisan terjemahan skema untuk `hooks.json` Antigravity.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Jalur migrasi
+```bash
+apothem install --harness antigravity
+apothem verify --harness antigravity
+```
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum melakukannya.
-2. Pindahkan aturan Antigravity yang sudah ada dan ditulis tangan ke dalam korpus bersama.
-3. Jalankan `apothem install --harness antigravity` untuk menyebarkan korpus.
-4. Jalankan `apothem verify --harness antigravity` untuk memastikan konfigurasi sudah terpasang.
-5. Gunakan `apothem update --harness antigravity` untuk setiap perubahan berikutnya.
+Jalankan `apothem update --harness antigravity` setelah Anda mengubah profil atau memperbarui
+Apothem.
 
-## Baca berikutnya
-
-- [Referensi adapter Antigravity](/docs/harnesses/antigravity)
-- [Ikhtisar perbandingan](/docs/comparison)
+[Halaman Antigravity](/docs/harnesses/antigravity) memuat setiap berkas, batas, dan masalah yang diketahui.

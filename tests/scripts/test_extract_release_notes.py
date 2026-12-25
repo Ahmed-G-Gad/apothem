@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for scripts/release/extract_release_notes.py."""
 
 from __future__ import annotations

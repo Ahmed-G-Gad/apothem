@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the plan-frontmatter grammar.
 
 ``apothem.audit.plan_frontmatter`` answers two questions about a plan file's

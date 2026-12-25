@@ -1,0 +1,41 @@
+---
+title: "Apothem مقارنةً بتهيئة Cline الخام"
+description: "ما تكتبه يدويًا لقواعد Cline العامة ومهاراته، وما يكتبه Apothem لك، وكيف تنتقل."
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+يقرأ <bdi>Cline</bdi> القواعد العامة من `~/.cline/rules/`، والمهارات من `~/.cline/skills/`
+و`~/.agents/skills/`
+([التهيئة](https://docs.cline.bot/getting-started/config.md)). وحين يكون
+`CLINE_DIR` مضبوطًا، يستعمل <bdi>Cline</bdi> ذلك المجلد بدل `~/.cline/`، وكذلك
+Apothem.
+
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | ملفات Markdown في `~/.cline/rules/` | ملف واحد، `~/.cline/rules/apothem-rules.md`، بجانب ملفاتك |
+| المهارات والأوامر | مجلد لكل منها، مع `name` مساوٍ لاسم المجلد | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها |
+| المساعِدون المفوَّضون | تُعدّهم في <bdi>Cline</bdi> | ملفات مرجعية في `~/.config/apothem/agents/` يشير إليها ملف القواعد |
+| الخطّافات | شيفرة إضافة بلغة <bdi>JavaScript</bdi> أو <bdi>TypeScript</bdi> | لا تُثبَّت |
+
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
+
+## ما يبقى لك
+
+- `cline_mcp_settings.json` و`global-settings.json` وملفات قواعدك الخاصة.
+
+## الانتقال من إعدادك الحالي
+
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+شغِّل `apothem update --harness cline` بعد أن تغيّر الملف التعريفي أو تحدِّث Apothem.
+
+تجد في [صفحة Cline](/docs/harnesses/cline) كل ملف وكل قيد وكل مشكلة معروفة.

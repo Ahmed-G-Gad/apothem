@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Notation Drift in Bindings
 
 This fixture is the FAIL case for `binding-reciprocity-grep`. The Bindings
@@ -11,7 +9,7 @@ canonical Unicode arrows. The grep flags each occurrence.
 This artifact has substantive content. The Bindings section below drifts
 from the canonical notation.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives ->** Every downstream consumer of this artifact's output.
 - **Driven by <-** The upstream producer that triggers this artifact.

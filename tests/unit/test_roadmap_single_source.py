@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """ROADMAP.md is the single roadmap; the site page mirrors it.
 
 Two hand-written roadmaps had drifted: seven items appeared in only one of

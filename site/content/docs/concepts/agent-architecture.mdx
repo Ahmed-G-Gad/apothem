@@ -1,147 +1,60 @@
 ---
 title: "Agent Architecture"
-description: "How Apothem projects a single agentic-capability cohort across seventeen harnesses with divergent hook surfaces and rule formats."
+description: "Which hooks each of the twenty harness adapters registers, where its rules go, and whether it renders a configuration file."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This is a dev-facing tech-spec page. It uses Apothem's internal vocabulary —
-adapter classes, materializers, propagation manifest, sibling-convention
-convergence — without softening it for a general audience.
+For adapter authors: which hooks each of the twenty adapters registers, where its rules go,
+and whether it copies files into place or renders a configuration file.
+[Harness adapter abstraction](/docs/architecture/harness-adapter-abstraction) describes the
+protocol they share, and the [harness registry](/docs/reference/harness-registry) lists
+every target and capability.
 
-Apothem reads one shared profile (`~/.config/apothem/profile.yaml`) and
-materializes harness-native configuration for seventeen registered adapters.
-The harnesses do not share an agentic-capability model: some expose
-pre-tool-call hooks, some run rules from flat `.md` files, some embed every
-rule in a single instruction file, and some render a profile-driven config
-at install time. This page maps that divergence and the discipline Apothem
-applies across it.
+## What each adapter registers
 
-## Per-harness agentic-capability matrix
+"Hooks" lists the events the adapter registers. "Support files only" means that the hook
+files are installed for reference and nothing runs them.
+[Adapter classes](#adapter-classes-explained) explains the class column.
 
-The matrix below covers all seventeen harnesses. Columns: the PreToolUse hook
-surface the adapter wires up (where a harness documents hooks that the adapter
-does not register, the cell says so), the format Apothem uses to activate rules,
-the adapter class (see [Adapter classes](#adapter-classes-explained)), and
-whether the adapter renders a native config via a materializer.
+| Harness | Hooks | Where the rules go | Class | Rendered file |
+|---------|-------|--------------------|-------|---------------|
+| antigravity | Support files only, though the vendor has hooks | `GEMINI.md`, plus rules in the Apothem plugin | Class I | none |
+| claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | `.md` files in `rules/`, and a block in `CLAUDE.md` | Class II-A | none (settings template) |
+| cline | None; the vendor documents hooks as plugin code, not a file format | `~/.cline/rules/apothem-rules.md` | Class I | none |
+| codebuddy | SessionStart, PostToolUse in `.codebuddy/settings.local.json`. No PreToolUse: the vendor documents no `additionalContext` there | `.codebuddy/rules/apothem-rules.md` | Class I | none |
+| codex | SessionStart, PreToolUse, Stop in `hooks.json` | `AGENTS.md`, plus rules the installed skills refer to | Class I | none |
+| deepseek-harness | Support files only | `AGENTS.md` in the tool's home folder | Class I | none |
+| gemini-cli | Support files only, though the vendor has hooks | `GEMINI.md`, plus `.gemini/.apothem/support/rules/` | Class I | none |
+| github-copilot | sessionStart, postToolUse, postToolUseFailure in `.github/hooks/apothem.json`. No preToolUse: the vendor reads only permission fields there | `.github/copilot-instructions.md` | Class I | none |
+| glm | None; a model provider, not a tool | None; only `.apothem/providers/glm.toml` | Class I | none |
+| grok-build | sessionStart in the project's `.cursor/hooks.json`, which the desktop and terminal apps both read | One `.mdc` file in `.cursor/rules/`, with `description`, `globs` and `alwaysApply` | Class I | none |
+| hermes | Support files only | `config.yaml`, plus an external skills folder with one skill loaded in every session | Class II-B | `config.yaml` |
+| kimi-code | Support files only | `AGENTS.md`, plus `.kimi-code/.apothem/support/` | Class I | none |
+| kiro | SessionStart, PostCompact in `.kiro/hooks/apothem.json`. No tool-event hook: the vendor ignores their output | `.kiro/steering/apothem-rules.md` | Class I | none |
+| muse-code | None; the vendor documents where hooks go but not their format | A block in `.agents/AGENTS.md`, read when the project has no `AGENTS.md` or `CLAUDE.md` | Class I | none |
+| open-claw | Support files only | `openclaw.json`, plus `apothem/AGENTS.md` in each workspace, loaded by the `bootstrap-extra-files` hook | Class II-B | `openclaw.json` |
+| opencode | Support files only | `opencode.json`, plus native commands, skills and agents | Class II-B | `opencode.json` |
+| qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md`, plus native commands, skills and agents | Class II-B | `settings.json` / `QWEN.md` |
+| trae | None | `.trae/rules/apothem-rules.md` | Class I | none |
+| windsurf | SessionStart, PostToolUse for Devin Local in `.devin/config.local.json`. No PreToolUse: the vendor documents no context channel there | One file in `.devin/rules/`; `.windsurfrules` is not written | Class I | none |
+| zed | None | `.rules` in the project root | Class I | none |
 
+## Adapter classes explained
 
-| Harness | PreToolUse hook surface | Rule-activation format | Adapter class | Materializer |
-|---------|-------------------------|------------------------|---------------|--------------|
-| antigravity | Native hook surface exists; Apothem support material only | `GEMINI.md` plus Antigravity CLI plugin rules | Class I | none |
-| claude-code | Native PreToolUse / PostToolUse / Stop / SessionStart | `.md` flat rules under `rules/` | Class II-A | none (vendor settings templates) |
-| codebuddy | Native SessionStart and PostToolUse in `.codebuddy/settings.local.json`; no PreToolUse guard (the vendor documents no `additionalContext` there) | `.codebuddy/rules/apothem-rules.md` project rules file | Class I | none |
-| codex | Native `hooks.json` lifecycle hooks | `AGENTS.md` plus support rules referenced by installed skills | Class I | none |
-| cursor | Native `sessionStart` in the project's `.cursor/hooks.json`; no tool-event hook yet | One `.mdc` workspace rules file (MDC frontmatter: `description` / `globs` / `alwaysApply`) | Class I | none |
-| gemini-cli | Native hook surface exists; Apothem support material only | `GEMINI.md` plus support rules under `.gemini/.apothem/support/rules/` | Class I | none |
-| github-copilot | Native sessionStart and postToolUse in `.github/hooks/apothem.json`; no preToolUse guard (the vendor reads only permission fields there) | Rules in `.github/copilot-instructions.md` | Class I | none |
-| glm | None (model backend; no agent tool surface) | `.apothem/providers/glm.toml` backend provider config (no rule cohort) | Class I | none |
-| hermes | Support material only | `config.yaml` plus external skill directory | Class II-B | `config.yaml` |
-| kimi-code | Support material only | `AGENTS.md` plus support rules under `.kimi-code/.apothem/support/` | Class I | none |
-| kiro | Native SessionStart and PostCompact in `.kiro/hooks/apothem.json`; no tool-event hook (the vendor ignores their output) | `.kiro/steering/apothem-rules.md` steering file | Class I | none |
-| open-claw | Support material only | `openclaw.json` plus extra skill directory, and a workspace rules file `apothem/AGENTS.md` loaded by the `bootstrap-extra-files` hook | Class II-B | `openclaw.json` |
-| opencode | Support material only | Profile-rendered JSON plus native commands, skills, and agents | Class II-B | `opencode.json` |
-| qwen-code | Native SessionStart / PreToolUse / PreCompact / PostCompact / Stop | `QWEN.md` plus native commands, skills, and agents | Class II-B | `settings.json` / `QWEN.md` |
-| trae | None | `.trae/rules/apothem-rules.md` project rules file | Class I | none |
-| windsurf | Native SessionStart and PostToolUse for Devin Local in `.devin/config.local.json`; no PreToolUse guard (the vendor documents no context channel there) | One rules file in `.devin/rules/` | Class I | none |
-| zed | None | Project-root `.rules` flat file | Class I | none |
+- **Class I** copies or converts the shipped content into the harness's locations. It
+  renders no configuration file from the profile.
+- **Class II-A** does the same and also manages the vendor's settings file from a template.
+- **Class II-B** renders the profile into the harness's own configuration file through a
+  materializer.
 
+## What goes to which harness
 
-Notes on the matrix:
-
-- **claude-code** is the adapter with the widest native surface. It carries
-  native PreToolUse, PostToolUse, Stop, and SessionStart hooks and ships vendor
-  settings templates. It writes one sentinel-delimited managed block into
-  `CLAUDE.md` and leaves operator prose outside the sentinels unchanged.
-- **codex** installs native lifecycle hooks through `hooks.json`, converts
-  agents to TOML, wraps command prompts as Codex skills, and leaves
-  `config.toml` operator-owned.
-- **antigravity** keeps `~/.gemini/GEMINI.md` as the global context anchor
-  and installs an Apothem plugin under `~/.gemini/config/plugins/apothem/`.
-  Hook files are retained as support material until the adapter owns
-  Antigravity hook-schema translation.
-- **cursor** activates rules via one `.mdc` file carrying the vendor MDC
-  frontmatter (`description`, `globs`, `alwaysApply`); the adapter writes
-  no single-file `.cursorrules`.
-- **windsurf** uses `.devin/rules/`; the adapter writes no single-file
-  `.windsurfrules`.
-- **hermes** and **open-claw** render native config files and wire Apothem
-  support skill directories through each harness's documented skill-directory
-  setting. Unsupported shared cohorts stay under Apothem-owned support
-  subtrees.
-- **qwen-code** renders documented `settings.json` keys for context and hook
-  dispatch, then uses Qwen-native commands, skills, and agents directories.
-
-## Cross-harness orchestration discipline
-
-Apothem applies **sibling-convention convergence**: the same
-operator-invokable workflow is projected into each harness's native idiom
-rather than forced into one shared format. A rule that activates as a flat
-`.md` file under claude-code becomes an `.mdc` workspace rule under cursor,
-an embedded section of `GEMINI.md` under gemini-cli, and a concatenated
-reference in qwen-code's `QWEN.md` plus native discovery directories — the
-same intent, each harness's dialect.
-
-The canonical-master cohort lives at:
+The content comes from one source:
 
 ```
 src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
-Each adapter propagates a subset of this cohort. The subset per harness is
-declared in `src/apothem/lib/propagation-manifest.yaml`; the manifest is the
-single source of truth for which artifacts reach which harness and in what
-form. An adapter never invents artifacts outside the manifest, and the
-manifest never assigns an artifact a harness lacks the surface to host.
-
-## Adapter classes explained
-
-Apothem sorts adapters into three classes by how they translate the shared
-profile into harness-native output.
-
-- **Class I — raw-propagation.** The adapter copies the canonical-master
-  artifacts (a manifest-declared subset) directly into the harness's config
-  location with no rendering step. There is no materializer. antigravity,
-  codebuddy, codex, cursor, gemini-cli, github-copilot, glm, kimi-code, kiro,
-  trae, windsurf, and zed are Class I.
-- **Class II-A — raw + vendor-bound settings templates.** The adapter
-  raw-propagates artifacts and additionally manages vendor-specific settings
-  templates bound to the vendor's schema. claude-code is Class II-A.
-- **Class II-B — profile-rendered single-surface materializer.** The adapter
-  renders the shared profile into a single native config surface through a
-  materializer. hermes, open-claw, opencode, and qwen-code are Class II-B.
-
-## Materializer-time behavior
-
-The class distinction surfaces at materializer time — when an operator runs
-the CLI against a harness:
-
-- `apothem install --harness <H>` propagates the manifest subset for `<H>`
-  and, for Class II-A / II-B adapters, renders the harness-native config.
-- `apothem verify --harness <H>` checks that the managed files exist and
-  parse. With `--profile PATH` it also checks them against what that profile
-  would produce and fails on drift.
-- `apothem status` reports whether each harness is installed and whether it
-  has drifted from the current shared profile.
-- `apothem doctor` reports per-harness health across every registered
-  adapter: `ok`, `not_installed`, `needs_project`, `verify_failed`,
-  `hook_failed`, or `error`.
-
-See the [CLI reference](/docs/cli-reference) for full command surfaces.
-
-## Divergence taxonomy
-
-The seventeen harnesses diverge along three axes. Every per-harness difference
-in the matrix reduces to one of these.
-
-
-| Axis | Range observed across the seventeen harnesses |
-|------|---------------------------------------------|
-| Hook surface | Native multi-event (claude-code, codex, qwen-code) → native on the events the vendor delivers to the model (codebuddy: SessionStart and PostToolUse; cursor: sessionStart; github-copilot: sessionStart and postToolUse; kiro: SessionStart and PostCompact; windsurf: SessionStart and PostToolUse) → support-only hook material (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → no hook registered by the adapter (glm, trae, zed) |
-| Rule-activation format | Flat `.md` (claude-code) → plugin rules (antigravity) → `.mdc` workspace (cursor) → directory rules (codebuddy, trae, windsurf) → steering file (kiro) → project-root flat file (zed) → single embedded file (codex, gemini-cli, github-copilot, kimi-code) → hook-loaded workspace rules file (open-claw) → config-referenced support material (hermes, opencode, qwen-code) → backend provider config (glm) |
-| Adapter class | Class I raw-propagation → Class II-A raw + vendor settings → Class II-B profile-rendered single-surface |
-
-
-Apothem's job is to hold one coherent operator intent constant while these
-three axes vary per harness. The propagation manifest and the adapter-class
-contract are the two mechanisms that keep that intent stable across the
-divergence.
+`src/apothem/lib/propagation-manifest.yaml` says which of it reaches which harness, where,
+and in what form. An adapter installs nothing that the manifest does not list, and a harness
+gets nothing it has no place for. The same rule can therefore be a `.md` file in one
+harness, part of an `.mdc` file in another, and a section of `GEMINI.md` in a third.

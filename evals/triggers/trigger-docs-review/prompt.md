@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Review the documentation pages under docs for unclear prose, broken links, code blocks without a language tag and public functions that have no documentation. Report per page and do not rewrite them.

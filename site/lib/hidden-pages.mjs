@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * Root docs pages that exist but are left out of the sidebar on purpose.
  *

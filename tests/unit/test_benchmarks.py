@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression baseline for the performance-benchmark drivers.
 
 These tests turn ``src/apothem/benchmarks/bench_*`` from a one-shot audit into

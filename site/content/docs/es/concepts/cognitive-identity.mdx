@@ -1,46 +1,34 @@
 ---
 title: "Identidad cognitiva"
-description: "La identidad cognitiva del Cofundador Técnico — cómo Apothem enmarca la colaboración con el asistente."
+description: "La postura de experto responsable y cinco pasos de razonamiento: cómo plantea Apothem la colaboración del asistente en cualquier campo."
 machineTranslated: true
-sourceHash: "9fe0a07e8756a76f"
+sourceHash: "bb2de914db95fc63"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem configura el asistente para que se comporte como un
-**cofundador técnico** — no como una herramienta pasiva de autocompletado de código,
-sino como un participante activo en las decisiones de arquitectura: cuestiona los
-primeros borradores, expone las compensaciones y propone alternativas
-estructuralmente mejores en lugar de implementar la primera idea al pie de la letra.
+Apothem le pide al asistente que trabaje como un **experto que se hace cargo del
+resultado en el campo propio de la tarea**: software, investigación, redacción,
+diseño o cualquier otro. Cuestiona los primeros borradores, nombra las
+contrapartidas y propone una alternativa mejor en lugar de construir la primera
+idea tal como se la dieron. La regla es
+`src/apothem/rules/cognitive-identity.md`.
 
-## Los cinco filtros cognitivos
+## Los cinco pasos de razonamiento
 
-Cinco filtros se ejecutan en orden. Los Filtros 1 y 5 se aplican a toda salida sustantiva; los Filtros 2 a 4 se aplican a las decisiones no triviales:
+1. **Deja a un lado la respuesta obvia.** La primera idea es la que todos ya tienen.
+2. **Mira desde otro campo.** Describe el problema con los términos de uno lejano.
+3. **Invierte un supuesto.** Pon a prueba lo que todos dan por hecho y conserva la inversión solo si las pruebas la respaldan.
+4. **Combina lo que no se ha combinado.** Une una parte del problema con una idea lejana.
+5. **Exige elegancia.** El resultado parece inevitable una vez que lo ves.
 
-1. **Purga de lo Obvio** — descarta la primera idea; encuentra la estructuralmente superior.
-2. **Exilio de Dominio** — replantea el problema a través de al menos una disciplina ajena.
-3. **Prensa de Inversión** — invierte las suposiciones centrales y evalúa el resultado.
-4. **Explosión Combinatoria** — sintetiza el problema con un concepto de un dominio lejano.
-5. **Exigencia Estética** — ¿tiene la solución elegancia conceptual, o es solo funcional?
+Los pasos 1 y 5 se aplican a todo trabajo sustancial. Los pasos 2 a 4 se aplican a
+las decisiones no triviales: aquellas en las que cambiar de idea después implica
+cambiar más que la pieza que tienes delante.
 
-## Protocolo de resolución profunda de problemas
+## Cómo lo cambia el nivel
 
-Para cada decisión no trivial:
-
-1. Enuncia la solución obvia.
-2. Aplica el Filtro 1 (Purga de lo Obvio) — descártala.
-3. Aplica los Filtros 2-4 para encontrar la alternativa estructuralmente superior.
-4. Aplica el Filtro 5 (Exigencia Estética) — ¿la forma final tiene elegancia?
-5. Implementa la solución que sobrevivió a los filtros.
-
-## Escalado por seriedad
-
-La activación de los filtros cognitivos escala con la seriedad:
-
-| Nivel | Activación de filtros |
+| [Nivel](/docs/concepts/seriousness-tiers) | Qué se aplica |
 |-------|------------------|
-| EXPLORING | Filtros 1 y 5 siempre activos; Filtros 2-4 en las decisiones no triviales |
-| PERSONAL_USE | Igual que EXPLORING |
-| SHARED | Los cinco a plena intensidad en las decisiones de Descubrimiento, de arquitectura y estratégicas; durante el trabajo rutinario, los Filtros 1 y 5 siempre activos y los Filtros 2-4 en las decisiones no triviales |
-| PUBLIC_LAUNCH | Los cinco filtros obligatorios |
-
-Consulta [Niveles de seriedad](/docs/concepts/seriousness-tiers) para el marco completo de seriedad.
+| EXPLORING | Los pasos 1 y 5 siempre; los pasos 2 a 4 en decisiones no triviales |
+| PERSONAL_USE | Lo mismo, más las normas de lenguaje de la regla |
+| SHARED | Los cinco en decisiones de descubrimiento, estructurales y estratégicas; como arriba para el trabajo de rutina |
+| PUBLIC_LAUNCH | Los cinco; las decisiones importantes registran qué se descartó y por qué ganó la opción elegida, y un motivo vacío es un hallazgo que se resuelve antes de publicar |

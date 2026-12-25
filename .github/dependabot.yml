@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Dependabot version updates. Security updates are turned on in the repository
 # settings and follow these entries too (labels, commit prefix, assignee).
 # Options: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
@@ -130,6 +128,17 @@ updates:
       # Node 22): a newer major lets the type-check accept Node APIs the
       # runtime lacks. Raise its major by hand with the floor.
       - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # fumadocs-mdx 16 has no `fumadocs-mdx` command, which the site's
+      # postinstall script runs, so `npm ci` fails with exit code 127 (checked
+      # 2026-12-24). fumadocs-core and fumadocs-ui 17 wait with it: fumadocs-mdx
+      # 15 accepts only fumadocs-core 16. Raise the three majors by hand together
+      # with that script.
+      - dependency-name: "fumadocs-mdx"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "fumadocs-core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "fumadocs-ui"
         update-types: ["version-update:semver-major"]
 
   # The two tool lockfiles live in tools/, outside .github/, because Dependabot

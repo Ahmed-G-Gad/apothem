@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Pins for the agent-emission registry (``install_driver_agent_emitters``).
 
 Every agent install mode is one :class:`AgentEmitter` row. These tests hold the
@@ -27,9 +25,9 @@ from apothem.harnesses._shared.install_driver_agent_comma_tools import (
     codebuddy_agent_text,
     trae_agent_text,
 )
-from apothem.harnesses._shared.install_driver_agent_copilot_cursor import (
+from apothem.harnesses._shared.install_driver_agent_copilot_grok_build import (
     copilot_agent_text,
-    cursor_agent_text,
+    grok_build_agent_text,
 )
 from apothem.harnesses._shared.install_driver_agent_emitters import (
     AGENT_EMITTERS,
@@ -54,7 +52,7 @@ _REGISTERED_MODES = {
     "codebuddy_agents",
     "trae_agents",
     "copilot_agents",
-    "cursor_agents",
+    "grok_build_agents",
     "kimi_agents",
     "devin_agents",
     "kiro_agents",
@@ -91,7 +89,7 @@ def test_rows_keep_the_renderers_and_target_names_they_always_had() -> None:
         "codebuddy_agents": (codebuddy_agent_text, None, False),
         "trae_agents": (trae_agent_text, None, False),
         "copilot_agents": (copilot_agent_text, "agent.md", False),
-        "cursor_agents": (cursor_agent_text, None, False),
+        "grok_build_agents": (grok_build_agent_text, None, False),
         "kimi_agents": (kimi_agent_text, None, False),
         "devin_agents": (devin_agent_text, None, False),
         "kiro_agents": (kiro_agent_text, None, False),

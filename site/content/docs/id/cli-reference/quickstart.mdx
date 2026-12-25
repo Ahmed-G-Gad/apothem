@@ -1,70 +1,72 @@
 ---
 title: "quickstart"
-description: "Referensi CLI untuk perintah eksekusi pertama terpandu apothem quickstart."
+description: "Referensi CLI untuk perintah penyiapan pertama terpandu apothem quickstart."
 machineTranslated: true
-sourceHash: "a461df3fe9749c28"
+sourceHash: "39e9348323db12f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Eksekusi pertama terpandu: memastikan profil ada, mempratinjau penulisan, lalu
-memasang.
+Penyiapan pertama terpandu: buat profil jika Anda belum punya, pratinjau apa yang akan
+ditulis, pasang, dan cetak apa yang harus dijalankan berikutnya.
 
-## Ringkasan
+## Sinopsis
 
 ```
 apothem quickstart [--harness NAME|all] [--project PATH] [--profile PATH]
-                   [--yes] [--quiet|-q] [--verbose|-v]
+                   [--yes] [--include-absent] [--quiet|-q] [--verbose|-v]
                    [--format plain|json] [--json] [--no-color]
 ```
 
-`quickstart` adalah satu-satunya titik masuk terpandu bagi operator baru. Dalam
-satu alur linear, perintah ini: (1) memastikan profil bersama ada — membuat
-profil awal disertai dorongan untuk mempersonalisasinya jika tidak ditemukan;
-(2) mempratinjau berkas konkret yang akan ditulis oleh harness terpilih,
-dikelompokkan menurut root proyek versus direktori home Anda;
-(3) meminta konfirmasi; (4) memasang dengan keluaran catatan kemampuan yang
-terkelompok dan bebas derau; dan (5) mencetak perintah lanjutan yang
-direkomendasikan.
+Ia hanya dapat mengajukan pertanyaan di terminal, tanpa `--yes` dan tanpa keluaran
+JSON.
 
-Perintah ini menyusun blok pembangun yang sama dengan yang digunakan perintah
-`install` — perintah ini tidak mengimplementasikannya ulang. `--project`
-default-nya direktori saat ini. `--harness` tidak memiliki default: ketika
-dihilangkan, `quickstart` menanyakan harness mana yang akan dipasang, sehingga
-eksekusi pertama menulis konfigurasi satu harness. `--harness all` memasang
-setiap harness yang didukung dan selalu merupakan pilihan eksplisit.
+1. **Harness.** Tanpa `--harness`, ia mencantumkan alat yang ditemukannya
+   (`Found on this machine: …`) dan bertanya harness mana yang akan dipasang. Ketika tidak dapat
+   bertanya, ia berhenti dengan kesalahan penggunaan dan tidak menulis apa pun.
+2. **Profil.** Jika berkas profil tidak ada, ia menawarkan untuk membuat profil
+   awal, atau membuatnya ketika tidak dapat bertanya. Kemudian ia menyebut bidang identitas yang perlu
+   Anda isi.
+3. **Pemeriksaan alat.** Ia mencari alat seperti yang dilakukan
+   [`install`](/docs/cli-reference/install#tool-detection). Harness yang Anda
+   sebut tetapi alatnya tidak ditemukan menghentikan proses dengan `harness.tool_absent` (kode
+   keluar `1`). Profil awal yang dibuat di langkah 2 tetap ada. `--harness all` melewati
+   dan mencantumkan harness yang alatnya tidak ditemukan, serta GLM, yang tidak memiliki alat untuk
+   dideteksi: `--harness glm` memasangnya. `--include-absent`,
+   `APOTHEM_INCLUDE_ABSENT=1`, atau `install.include_absent` di profil mematikan
+   pemeriksaan.
+4. **Pratinjau.** Dengan `--harness all`, ia mencantumkan berkas yang akan ditulisnya di
+   proyek dan di direktori home Anda, dan bertanya sebelum menulis di luar
+   proyek. Dengan `--yes`, keluaran JSON, atau tanpa terminal, ia menulis di sana tanpa
+   bertanya. Satu harness dipasang tanpa pratinjau atau pertanyaan. Jika Anda
+   menolak, tidak ada yang dipasang dan profil awal yang baru tetap ada.
+5. **Instalasi.** Satu catatan per harness menyebut apa yang tidak didukung harness tersebut.
+   `--verbose` menjelaskan masing-masing.
+6. **Langkah berikutnya.** Ia mencetak perintah `apothem verify` yang harus dijalankan, lalu
+   `apothem doctor`.
 
-## Perilaku
-
-- **Harness** — tanpa `--harness`, eksekusi interaktif mencantumkan nama-nama yang didukung (ditambah `all`) dan meminta satu nama sebelum apa pun ditulis. Eksekusi yang tidak dapat bertanya — `--yes`, `--format json`, atau tanpa terminal — berhenti dengan galat penggunaan yang menyebutkan opsi `--harness`, dan tidak menulis apa pun.
-- **Profil** — jika jalur profil yang di-resolve tidak memiliki berkas, `quickstart` menawarkan untuk membuat profil awal (membuatnya otomatis di bawah `--yes`, shell non-interaktif, atau `--format json`) dan menyebutkan bidang identitas placeholder yang perlu dipersonalisasi.
-- **Pratinjau + konfirmasi** — untuk `--harness all`, target dicantumkan di bawah dua judul (root proyek versus direktori home Anda), dan eksekusi interaktif meminta konfirmasi sebelum menulis di luar proyek. Satu harness bernama dipasang tanpa pratinjau atau prompt. `--yes`, shell non-interaktif, dan `--format json` melanjutkan tanpa meminta konfirmasi. Menolak pratinjau `--harness all` membatalkan proses sebelum penulisan instalasi; profil awal yang dibuat pada langkah 1 tetap dipertahankan.
-- **Pemasangan** — kemampuan yang tidak didukung secara native oleh sebuah harness diringkas sebagai satu catatan terkelompok per harness (berikan `--verbose` untuk detail per kemampuan); himpunan lengkapnya selalu ada di larik warnings `--format json`.
-- **Langkah berikutnya** — keluaran terminal menyebutkan perintah lanjutan (`apothem verify …`, `apothem doctor`). Folder `--project` dikutip untuk shell,
-  seperti [`doctor`](/docs/cli-reference/doctor) mengutipnya. Bila tanda kutip tidak dapat
-  menampungnya, keluaran mencetak perintah hingga `--project` dan menyebut folder
-  dengan kata-kata sesudahnya, dan entri `recommended_next` di JSON berbunyi
-  `Run apothem verify --harness … with --project set to <folder>`, yang bukan perintah
-  untuk dijalankan apa adanya.
+Jika instalasi membiarkan sebuah berkas apa adanya karena baris penanda Apothem-nya,
+proses berakhir sebagai parsial (kode keluar `2`). Langkah berikutnya yang pertama adalah memperbaiki berkas itu
+seperti yang dikatakan peringatannya dan menjalankan `apothem update --harness NAME` (lihat
+[Pemecahan masalah](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)).
 
 ## Opsi
 
 | Opsi | Deskripsi |
 |---|---|
-| `--harness NAME` | Adapter harness yang akan dipasang, atau `all` untuk himpunan selingkup registri. Tanpa default: eksekusi interaktif menanyakannya; eksekusi non-interaktif wajib memberikannya. |
-| `--profile PATH` | Jalur ke YAML profil bersama. Default-nya `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Root proyek untuk harness berlingkup-proyek. Default-nya direktori saat ini. |
-| `--yes` | Menjalankan urutan terpandu lengkap secara non-interaktif (melewati setiap prompt). |
-| `--quiet`, `-q` | Menekan keluaran informatif; hanya galat yang dipancarkan. |
-| `--verbose`, `-v` | Mencetak alasan setiap kemampuan yang tidak diproyeksikan alih-alih catatan terkelompok. |
-| `--format plain\|json` | Format keluaran (default: `plain`). |
+| `--harness NAME` | Harness yang dipasang, atau `all`. Wajib ketika quickstart tidak dapat bertanya. |
+| `--profile PATH` | Profil yang digunakan (bawaan: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Folder proyek untuk harness proyek (bawaan: folder saat ini). |
+| `--yes` | Jawab ya untuk setiap pertanyaan. |
+| `--include-absent` | Pasang harness meskipun alatnya tidak ditemukan di mesin ini. |
+| `--quiet`, `-q` | Cetak hanya kesalahan. |
+| `--verbose`, `-v` | Jelaskan setiap fitur yang tidak didukung harness, alih-alih satu catatan per harness. |
+| `--format plain\|json` | Format keluaran (bawaan: `plain`). |
 | `--json` | Singkatan untuk `--format json`. |
-| `--no-color` | Menonaktifkan kode warna ANSI dalam keluaran. |
-| `-h`, `--help` | Menampilkan bantuan dan keluar. |
+| `--no-color` | Nonaktifkan kode warna ANSI dalam keluaran. |
+| `-h`, `--help` | Tampilkan bantuan lalu keluar. |
 
 ## Keluaran JSON
 
-`--format json` memancarkan satu dokumen yang meringkas setiap langkah
-terpandu:
+Satu dokumen mencakup setiap langkah:
 
 ```json
 {
@@ -81,38 +83,29 @@ terpandu:
 }
 ```
 
-Ketika langkah instalasi membiarkan sebuah berkas apa adanya karena baris penanda
-Apothem-nya (lihat [`install`](/docs/cli-reference/install#capability-notes)), kedua nilai
-`status` adalah `"partial"` dan kode keluarnya `2`. Dalam mode biasa, proses
-mencetak baris `✗` milik instalasi, lalu langkah berikutnya yang disarankan. Karena
-`apothem verify` gagal untuk berkas itu sampai Anda memperbaikinya, langkah pertama
-lalu adalah memperbaiki setiap berkas yang dibiarkan instalasi apa adanya, sesuai
-peringatannya, dan menjalankan `apothem update` untuk alat yang sama
-(`Fix the files it left:` dalam mode biasa, dan entri `recommended_next` pertama di
-JSON, `Fix each file the install left as it is, as its warning says, then run apothem update --harness …`),
-sebagai pengganti `apothem verify`.
+Entri `recommended_next` bisa berupa kalimat, bukan perintah: setelah instalasi
+parsial, atau ketika nama folder proyek tidak dapat dikutip dengan aman untuk
+shell (`Run apothem verify --harness … with --project set to <folder>`).
 
 ## Contoh
 
 ```bash
 apothem quickstart                                  # asks which harness
 apothem quickstart --harness claude-code --yes
-apothem quickstart --harness all --project . --yes  # every harness, explicitly
-apothem quickstart --harness claude-code --json
+apothem quickstart --harness all --project . --yes  # every harness whose tool is found
 ```
 
 ## Kode keluar
 
 | Kode | Arti |
 |---|---|
-| 0 | Eksekusi terpandu selesai |
-| 1 | Galat validasi, profil, harness, proyek, atau adapter yang diharapkan |
-| 2 | Parsial: sebuah batch berhenti setelah setidaknya satu penulisan, atau instalasi membiarkan berkas tempat Apothem menyimpan bloknya apa adanya karena baris penanda Apothem-nya |
-| 64 | Galat penggunaan: opsi atau perintah yang tidak dikenal, atau nilai opsi yang hilang atau tidak valid. Di bawah `--json`, galat berupa amplop JSON dengan kode `cli.usage`. |
+| 0 | Selesai. |
+| 1 | Kesalahan yang dapat diperkirakan pada profil, harness, proyek, atau adapter, atau penulisan yang gagal dan sudah dibatalkan. `harness.tool_absent` dan `harness.none_present` berarti alat tidak ditemukan; `profile.required` berarti Anda menolak profil awal. |
+| 2 | Parsial: proses [berhenti dan sesuatu yang ditulisnya masih ada](/docs/cli-reference/install#an-install-that-fails-partway), atau instalasi membiarkan sebuah berkas apa adanya karena baris penanda Apothem-nya. |
+| 64 | Kesalahan penggunaan: opsi atau perintah tidak dikenal, atau nilai opsi hilang atau tidak valid. Dengan `--json`, kesalahannya berupa amplop JSON dengan kode `cli.usage`. |
 
 ## Lihat juga
 
-- [apothem install](/docs/cli-reference/install) — mematerialisasi sebuah harness dari profil bersama
-- [apothem verify](/docs/cli-reference/verify) — memastikan sebuah pemasangan aktif
-- [apothem doctor](/docs/cli-reference/doctor) — kesehatan lingkungan dan pemasangan
-- [Memulai](/docs/install) — panduan pemasangan lengkap
+- [Panduan instalasi](/docs/install): mendapatkan perintah `apothem`
+- [apothem install](/docs/cli-reference/install): memasang tanpa panduan
+- [apothem verify](/docs/cli-reference/verify): memeriksa instalasi

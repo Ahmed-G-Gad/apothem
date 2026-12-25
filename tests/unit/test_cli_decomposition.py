@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Module-boundary pin for the cli/__init__.py decomposition.
 
 Asserts the structural shape the decomposition established and that later
@@ -70,6 +68,8 @@ _EXPECTED_COMMANDS = {
     "profile",
     "harnesses",
     "migrate-workspace",
+    "routing",
+    "learning",
     # Hidden continuous-form aliases (initial-cap + lowercase).
     "Installing",
     "installing",

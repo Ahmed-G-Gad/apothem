@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Fixture: fail
 
 The paragraph below is illustrative — it is the prose that the matcher

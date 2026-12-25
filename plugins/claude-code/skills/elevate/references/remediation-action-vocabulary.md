@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Remediation Action Vocabulary
 
 For each non-surviving nuance, decide the most appropriate remediation. The action vocabulary — a seed to extend comprehensively per the "etc." extension rule:

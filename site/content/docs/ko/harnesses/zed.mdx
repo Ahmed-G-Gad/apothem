@@ -1,15 +1,12 @@
 ---
 title: "Zed"
-description: "Zed(GA)를 위한 Apothem 하니스 어댑터."
+description: "Apothem이 Zed에 설정하는 것: 프로젝트 .rules 파일과 공유 스킬, .rules가 다른 지침 파일을 가릴 수 있는 이유, 원격 프로젝트, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "d521bf95df3d1574"
+sourceHash: "5f257a423860a5f6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **공급업체:** Zed Industries
-- **설치 이름:** `zed`
-- **상태:** GA
-- **네이티브 구성:** `<project>/.rules`
+Zed Industries의 Zed에는 프로젝트 지침 파일 하나와 Apothem의 스킬이 설치됩니다. 어댑터는 정식
+출시(GA) 상태입니다.
 
 ## 설치
 
@@ -17,9 +14,23 @@ sourceHash: "d521bf95df3d1574"
 apothem install --harness zed --project /path/to/project
 ```
 
-어댑터는 공유 Apothem 규칙 및 거버넌스 표면으로부터 프로젝트 범위 Zed 지침 파일
-하나를 작성합니다. Zed는 다음 목록에서 처음으로 일치하는 프로젝트 지침 파일
-하나를 읽습니다.
+## 작성하는 파일
+
+| 경로 | 내용 |
+| --- | --- |
+| `<project>/.rules` | Apothem 블록 하나. 블록 주위의 여러분의 텍스트는 그대로 남습니다 |
+| `~/.agents/skills/` | Apothem의 스킬과 명령. [홈 디렉터리](/docs/harnesses#skills-in-your-user-home)에 설치되며, 인용하는 규칙과 템플릿도 함께 설치됩니다 |
+
+Zed에는 별도 규칙 파일을 위한 폴더가 없으므로 전체 규칙이 `.rules`에 들어갑니다. 전역
+지침(`~/.config/zed/AGENTS.md`, Windows에서는 `%APPDATA%\Zed\AGENTS.md`)과 설정의 MCP
+서버(`context_servers`)는 여러분의 것입니다. Apothem은 둘 다 작성하지 않습니다.
+
+**브라우저와 데스크톱:** Zed Agent에는 자체 브라우저 도구나 데스크톱 도구가 없습니다. 둘 다 직접 추가하는 MCP 서버에서 옵니다.
+
+## `.rules`는 다른 지침 파일을 가립니다
+
+Zed는 프로젝트에서 지침 파일 하나만 읽으며, 다음 목록에서 처음 발견한 파일입니다
+([Zed 지침](https://zed.dev/docs/ai/instructions)).
 
 ```text
 .rules
@@ -33,160 +44,39 @@ CLAUDE.md
 GEMINI.md
 ```
 
-도구별 규칙 디렉터리가 없으므로, 전체 Apothem 표면은 이 목록 맨 위에 있는 평면
-`.rules` 파일에 안착합니다.
+Zed는 `AGENTS.md`를 주 지침 파일이라고 하며 `.rules`는 호환성을 위해 유지합니다. 따라서 새로
+생긴 `.rules`는 프로젝트가 이미 쓰던 `AGENTS.md`나 `CLAUDE.md`를 가립니다. 설치는 이 파일들을
+바꾸지 않습니다. `.rules`에 Apothem 블록만 있고 목록에서 그 아래에 있는 파일에 여러분의 텍스트가
+있으면, 설치와 업데이트는 그 파일 이름을 담은 경고를 출력합니다. 필요한 내용을 `.rules`의
+Apothem 블록 밖에 복사하세요.
 
-또한 Apothem의 스킬과 그 스킬이 인용하는 규칙 및 템플릿을, 프로젝트를 건드리기
-전에 사용자 홈에 작성합니다([프로젝트 외부의 파일](#프로젝트-외부의-파일) 참조).
+Apothem 설치의 안내는 목록에서 앞선 파일이 하나도 없을 때 Zed가 `AGENTS.md` 같은 다른 파일도
+불러온다고 말할 수 있습니다. `.rules`가 있는 동안에는 Zed가 그 파일을 불러오지 않습니다.
 
-**작성되는 파일:**
+## Zed의 스킬
 
-- `<project>/.rules`: 지침 파일.
-- 각 Apothem 스킬과 커맨드에 대한 `~/.agents/skills/<name>/SKILL.md`: 사용자 홈 안.
-- `~/.config/apothem/rules/` 및 `~/.config/apothem/templates/`: 사용자 홈 안.
+- **크기 제한.** Zed는 모든 스킬의 이름과 설명 합계를 50 KB로 제한합니다. 넘치는 스킬은 경고와
+  함께 제외합니다([Zed 스킬](https://zed.dev/docs/ai/skills)). Apothem의 스킬은 약 17 KB를
+  차지합니다.
+- **여러분만 시작할 수 있는 스킬.** `disable-model-invocation: true`가 있는 스킬은 에이전트에
+  제공되지 않습니다. 슬래시 명령으로 실행하거나 @ 멘션으로 지정하세요.
+- **신뢰.** Zed는 신뢰된 worktree에서만 프로젝트 자체의 스킬을 불러옵니다. 문서는 Apothem이
+  사용하는 홈 디렉터리의 폴더에는 이런 조건을 두지 않습니다.
+- **원격 프로젝트.** SSH, WSL, dev container에서 최신 Zed 릴리스는 원격 컴퓨터의 홈 디렉터리에서 스킬을
+  읽습니다([원격 프로젝트](https://zed.dev/docs/ai/skills#remote-projects)). 그곳에서도 설치를
+  실행하세요.
+- **이름.** Zed는 Apothem의 이름을 하나도 사용하지 않지만, 이 폴더를 읽는 다른 도구가 사용하므로
+  `goal`, `plan`, `research`는 뺍니다
+  ([설치별 이름](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **확인되지 않음:** Zed가 목록에 없는 `SKILL.md` 헤더 키를 어떻게 처리하는지.
 
-## 프로젝트 외부의 파일
+## 문제와 해결 방법
 
-설치는 프로젝트의 어떤 것도 변경하기 전에 Apothem의 스킬을 사용자 홈에도
-작성합니다.
-
-| 폴더 | Apothem이 그곳에 작성하는 것 |
+| 보이는 현상 | 해야 할 일 |
 | --- | --- |
-| `~/.agents/skills/` | 각 Apothem 스킬마다 `SKILL.md`가 든 폴더 하나, 그리고 각 Apothem 커맨드마다 폴더 하나(커맨드는 같은 이름의 스킬이 됩니다). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | 스킬과 지침 파일이 참조하는 규칙과 템플릿. |
+| Zed가 더 이상 `AGENTS.md`나 `CLAUDE.md`를 따르지 않음 | `.rules`가 가리고 있습니다. 텍스트를 `.rules`의 Apothem 블록 밖에 복사하세요 |
+| 원격 프로젝트에 Apothem의 스킬이 없음 | 원격 컴퓨터에서 설치를 실행하세요 |
 
-이 폴더들은 공유됩니다. 프로젝트 전용이 아닙니다.
-
-- `zed`를 설치하는 모든 프로젝트와, 그 폴더를 지정하는 다른 모든 Apothem 설치는 같은 사본을 사용하고 같은 파일을 작성하므로, 설치 순서는 중요하지 않습니다. 다른 여러 도구도 `~/.agents/skills/`를 읽습니다. [하니스 레지스트리](/docs/reference/harness-registry#shared-roots)가 그 도구들을 나열합니다.
-- `--project`는 작성할 지침 파일과 설치가 속하는 프로젝트를 선택합니다. 스킬이
-  가는 위치는 바꾸지 않습니다.
-- 설치는 저장소에 스킬 파일이나 규칙 파일을 추가하지 않습니다. 프로젝트에는 지침
-  파일, 그리고 모든 프로젝트 설치가 만드는 데이터 폴더(기본값 `.apothem/`)가 생깁니다.
-- 홈 폴더가 먼저 작성됩니다. 예를 들어 경로의 폴더가 홈 디렉터리 밖으로 나가는
-  링크이거나(홈 안에 머무는 링크는 따라갑니다) 쓸 수 없어서 이 작업이 실패하면,
-  설치는 프로젝트의 어떤 것도 변경되기 전에 오류와 함께 중단됩니다.
-- Apothem 스킬의 이름을 가졌지만 Apothem이 작성하지 않은 스킬 폴더는 그대로 두며,
-  설치는 그 폴더를 명시하는 경고를 출력합니다. 이름을 바꾸거나 옮긴 다음
-  `apothem update`를 실행하세요. 그 이름이 점유되어 있는 동안 `apothem verify`는 실패합니다.
-- 파일은 모두 합쳐 몇 메가바이트입니다.
-
-설치는 `--project` 밖에 작성하는 폴더를 명시하는 안내를 출력하며, `--dry-run`은
-그 폴더들을 나열합니다.
-
-## 프로필에서 네이티브 구성으로의 매핑
-
-어댑터는 Apothem의 공유 프로필을 읽고 매 `apothem install` 또는 `apothem update`
-실행마다 프로젝트 `.rules` 파일을 렌더링합니다. 공유 프로필이 진실의 원천입니다.
-이미 존재하는 모든 `.rules`(또는 생성된 파일에 대한 프로젝트 로컬 편집)는 다음
-동기화가 Apothem 관리 콘텐츠를 교체하기 전에 백업됩니다.
-
-## 호환성 참고 사항
-
-Zed는 `AGENTS.md`를 기본 지침 파일로 지정하고, 프로젝트 `.rules`를 지원되는
-호환성 파일로 유지합니다([Zed 지침](https://zed.dev/docs/ai/instructions)). Zed는
-첫 번째 일치 항목만 읽으므로, 새 `.rules`는 프로젝트가 이미 의존하고 있는
-`AGENTS.md`, `CLAUDE.md`, 또는 목록에서 더 아래에 있는 다른 모든 파일을 가립니다.
-설치는 그 파일들을 절대 편집하지 않습니다. `.rules`에 Apothem 블록만 있고 우선순위가
-더 낮은 파일에 여러분의 텍스트가 있으면, install과 update는 가려진 파일을 명시하는
-경고를 출력합니다. 필요한 지침을 Zed에서 유지하려면 Apothem 블록 바깥의
-`.rules`에 복사하세요.
-
-다른 Apothem 설치가 `AGENTS.md` 또는 목록에서 더 아래에 있는 다른 파일을 작성할
-때 출력하는 안내는 조건부로만 Zed를 독자로 명시합니다. Zed는 프로젝트에 목록에서
-그 파일보다 위에 있는 파일이 하나도 없을 때에만 그 파일을 로드합니다. 이 설치는
-`.rules`를 작성하므로, 이 설치가 실행된 프로젝트에서는 그 안내가 `.rules`를 제거한
-뒤에야 Zed에 적용됩니다. 이 설치가 직접 출력하는 안내도 마찬가지입니다.
-`AGENTS.md` 또는 목록에서 더 아래에 있는 다른 공유 파일에 다른 설치의 Apothem
-블록이 있으면, Zed도 그 파일을 로드한다는 안내에는 조건이 붙으며, 새 `.rules`는
-`.rules`를 제거할 때까지 그 조건을 거짓으로 만듭니다.
-
-전역 `~/.config/zed/AGENTS.md` 지침 파일과 MCP 컨텍스트 서버
-블록(`.zed/settings.json`의 `context_servers`)은 운영자 소유입니다. Apothem은 이를
-작성하지 않습니다.
-
-Zed는 전역 스킬을 `~/.agents/skills/`에서만, 스킬마다 폴더 하나인 평면 레이아웃으로
-로드하며, 이는 설치가 작성하는 레이아웃입니다. Zed는 프로젝트 로컬 스킬을 신뢰할 수
-있는 워크트리로 제한하며, Zed 문서는 전역 폴더에 그러한 제한을 연결하지 않습니다.
-한 보고는 Zed가 모델에 보내는 스킬 카탈로그에 크기 제한이 있다고 했습니다. Apothem은
-이를 확인하지 않았으며, 모델 호출을 끄는 스킬이 그 제한에 포함되는지도 확인하지
-않았습니다. Apothem 스킬의 이름과 설명은 모두 합쳐 약 17 KB입니다. Apothem은 또한
-Zed가 나열하지 않는 `SKILL.md` 헤더 키를 Zed가 어떻게 처리하는지도 확인하지
-않았습니다.
-
-## 검증
-
-```bash
-apothem verify --harness zed --project /path/to/project
-```
-
-verify 명령은 다음을 확인합니다.
-
-1. 네이티브 구성이 예상 경로에 존재합니다.
-2. 각 관리 대상이 존재하고, 관리되는 파일은 비어 있지 않으며, JSON 또는 YAML 구성은 파싱됩니다. 설치된 파일이 그 프로필과도 일치하는지 확인하려면 `--profile PATH`를 추가하세요.
-3. 모든 Apothem 스킬 폴더가 어느 설치가 작성했든 `SKILL.md`와 함께 제자리에
-   있고, Apothem 이름을 가진 스킬 폴더 중 Apothem이 작성하지 않은 것에 속하는
-   폴더는 없습니다. 실패한 검사는 누락되었거나 외부의 폴더를 명시합니다.
-4. 어댑터별 검증 루틴이 성공을 보고합니다.
-
-## 업데이트
-
-```bash
-apothem update --harness zed --project /path/to/project
-```
-
-현재 공유 프로필 상태에서 프로젝트 `.rules` 파일을 다시 도출합니다.
-
-업데이트는 파일이 현재 파일과 다른 스킬 폴더도 다시 작성합니다.
-스킬을 작성하지 않던 이전 릴리스로 설치했다면 업데이트가 스킬을 추가합니다.
-
-## 제거
-
-```bash
-apothem uninstall --harness zed --project /path/to/project
-```
-
-네이티브 구성 파일 `.rules`에서 Apothem의 관리 블록을 제거하고 사용자 고유의 텍스트는 유지합니다. 파일에 다른 내용이 남지 않은 경우에만 파일을 삭제합니다. 변경 전에 파일의 타임스탬프가 찍힌 사본을 `~/.apothem/backups/` 아래에 저장하며, 프로젝트에는 백업 파일이 남지 않습니다. 공유 프로필 YAML과 Apothem 엔진은 영향을 받지 않습니다.
-
-제거는 `~/.agents/skills/`에 작성한 스킬 폴더와 `~/.config/apothem/`의 규칙 및
-템플릿도 제거하지만, 다른 Apothem 설치가 더 이상 사용하지 않을 때만 제거합니다. 다른
-프로젝트나 그 폴더를 공유하는 다른 도구가 사용 중일 수 있습니다. 그 경우 제거는
-폴더를 유지하고 어느 설치가 사용 중인지 출력하며, 마지막 제거가 폴더를
-제거합니다. 그 폴더들에 여러분이 추가한 파일은 남고, 비게 된 폴더는 제거됩니다.
-각 폴더는 제거되기 전에 `~/.apothem/backups/` 아래에 백업됩니다.
-
-## 적합성 게이트
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-프로젝트 폴더에서 실행하세요. Windows에서는 `python3` 대신 `python`과 전체 경로를
-사용하세요. Windows PowerShell과 cmd는 `~`를 확장하지 않기 때문입니다.
-PowerShell에서는 `$HOME\.apothem\src\apothem\conformity\gate.py`, cmd에서는
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`입니다. 이 경로는
-설치 프로그램이 엔진을 두는 곳이며, `-E -s`는 여러분의 `PYTHONPATH`와 사용자
-site-packages가 게이트에 닿지 않게 합니다. [적합성 게이트](/docs/conformity-gate)에서
-둘 다와 다른 설치 방식을 설명합니다.
-
-## 문제 해결
-
-| 증상 | 해결 |
-|---------|-----|
-| 구성 파일을 찾을 수 없음 | `apothem install --harness zed --project /path/to/project`를 다시 실행 |
-| 검증 실패 | `apothem update --harness zed --project /path/to/project`를 실행한 다음 다시 검증 |
-| `apothem verify`가 누락된 스킬 폴더를 명시함 | `apothem install --harness zed --project /path/to/project`를 실행. 이 명령이 폴더를 복원함 |
-| 설치나 업데이트가 스킬 폴더를 건너뛰었다고 경고함 | Apothem 스킬의 이름을 가진 폴더가 이미 스킬 폴더에 있고 Apothem이 작성하지 않았음. 이름을 바꾸거나 옮긴 다음 `apothem update`를 실행 |
-| 설치가 프로젝트를 변경하기 전에 중단됨 | 홈에서의 쓰기가 실패했음. 오류를 읽고, 오류가 명시하는 폴더(홈 디렉터리 밖으로 나가는 링크, 폴더가 있어야 할 자리의 파일, 읽기 전용 폴더)를 고친 다음 다시 설치 |
-| 예기치 않은 구성 내용 | `~/.config/apothem/profile.yaml` 또는 `--profile PATH`를 확인한 다음 `apothem update --harness zed --project /path/to/project`를 다시 실행 |
-
-## 구성 노브
-
-| 플래그 | 기본값 | 설명 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 파일을 작성하지 않고 설치를 미리 봅니다. |
-
-## 함께 보기
-
-- [전체 하니스](/docs/harnesses) — 지원되는 도구의 전체 카탈로그
-- [설치 가이드](/docs/install) — 이 하니스에 Apothem 설치
-- [`apothem harnesses` 참조](/docs/cli-reference/harnesses) — CLI에서 어댑터를 나열하고 검사
+모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
+[적합성 게이트](/docs/harnesses#conformity-gate),
+[자주 발생하는 문제](/docs/harnesses#common-problems).

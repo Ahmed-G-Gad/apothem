@@ -1,44 +1,90 @@
 ---
-title: "Menulis rencana"
-description: "Tulis suite rencana dengan pipeline /plan."
+title: "Menyusun rencana"
+description: "Bawa sebuah ide hingga menjadi pekerjaan selesai dengan perintah /plan, langkah demi langkah."
 machineTranslated: true
-sourceHash: "b426b7f278207ec2"
+sourceHash: "b6746ad7bc9dc160"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Pipeline `/plan` mengubah persyaratan prosa mentah menjadi rencana implementasi yang dapat dieksekusi, ditinjau, dan terjamin kualitas.
+Perintah `/plan` mengubah ide menjadi spesifikasi, rencana berfase, dan hasil kerja yang
+diperiksa terhadap spesifikasi. Untuk fungsi tiap perintah, opsinya, dan berkasnya, lihat
+[Perintah pipeline](/docs/pipeline).
 
-## Tahap inti
+## Rencana cepat
 
-Pipeline ini dikirim sebagai delapan perintah `/plan-<stage>` kelas-satu. Alur sehari-hari menjalankan lima di antaranya:
+Untuk pekerjaan kecil, tulis satu rencana pendek:
 
-1. `/plan-spec` — Menyempurnakan prosa menjadi `_spec/spec.md` setara-spesifikasi
-2. `/plan-generate` — Menghasilkan kerangka suite rencana yang lengkap
-3. `/plan-review` — Audit forensik atas rencana yang dihasilkan
-4. `/plan-execute` — Mengeksekusi fase satu per satu
-5. `/plan-status` — Memeriksa kemajuan kapan saja
-
-Tiga tahap melengkapi set ini: `/plan-design` mengeluarkan artefak desain arsitektural untuk suite ber-arsitektur, `/plan-audit` menjalankan pembungkus remediasi spec → generate → review lingkar-tertutup, dan `/plan-amend` merevisi suite yang ada tanpa kehilangan keputusan yang telah diselesaikan.
-
-## Rencana cepat (berkas tunggal)
-
-```bash
-# Writes <project-root>/.apothem/plans/YYYY-MM-DD--my-feature.md (gitignored)
+```text
 /plan-spec --quick my-feature
 ```
 
-## Suite rencana penuh
+Perintah itu menulis `.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. Jika pekerjaannya
+membesar, jalankan `/plan-spec` pada folder itu untuk menjadikannya rencana penuh.
 
-```bash
-# Step 1 — write your requirements to prose.md, then:
-/plan-spec prose.md --suite-name my-project-plan
+## Rencana penuh
+
+Mulai dari apa yang Anda punya: satu kalimat, catatan, ringkasan (brief), atau mockup. Lalu jalankan:
+
+```text
+/plan-spec notes.md --suite-name my-project
 /plan-generate
 /plan-review
+/plan-verify --mode readiness
 /plan-execute
+/plan-verify --mode conformance
+/plan-doc
+/plan-verify --mode closing
 ```
 
-## Siklus hidup rencana
+1. **Spec.** Anda menjawab pertanyaan, memilih pendekatan, dan menyetujui draf.
+2. **Generate** menulis fase-fase. Anda menyetujuinya.
+3. **Review** mencantumkan masalah. Anda memutuskan tiap perbaikan.
+4. **Readiness** harus berbunyi `READY` sebelum Anda membangun.
+5. **Execute** membangun satu fase, memeriksanya terhadap spesifikasi, lalu berhenti. Jalankan
+   lagi untuk fase berikutnya.
+6. **Conformance** mencakup setiap fase yang sudah dibangun. Hasilnya harus berbunyi `CONFORMS`.
+7. **Doc** memperbarui dokumentasi proyek.
+8. **Closing** memeriksa semuanya secara bersamaan. Rencana selesai ketika hasilnya berbunyi
+   `CONFORMS`.
 
-Rencana bertransisi melalui: `draft` -> `in-progress` -> `converged` (dipromosikan menjadi ADR) atau `abandoned`.
+Bila rencana mengubah arsitektur, jalankan
+[`/plan-design`](/docs/pipeline/plan-design) setelah tinjauan. Perintah itu juga dapat
+menyusun draf desain dari catatan sebelum spesifikasi.
 
-Lihat [Disiplin rencana](/docs/reference/plans-discipline) untuk spesifikasi siklus hidup lengkap.
+Tiap langkah bekerja dari berkas, jadi Anda dapat memulai langkah mana pun di sesi baru.
+[`/plan-status`](/docs/pipeline/plan-status) menunjukkan posisi Anda.
+
+## Biarkan satu perintah menjalankan langkah-langkahnya
+
+`/plan <mission>` menjalankan langkah-langkah untuk Anda dan berhenti setelah tiap langkah,
+sampai titik di mana Anda menjalankan `/plan-execute` sendiri. Dengan `--autonomous`, ia hanya
+berhenti untuk pertanyaan, untuk persetujuan Anda atas draf spesifikasi, untuk langkah yang
+tidak bisa dibatalkan, dan sebelum membangun. Lihat
+[/plan](/docs/pipeline/plan) untuk opsinya, dan untuk alat yang memakai nama `/plan` untuk
+dirinya sendiri.
+
+## Bila ada yang berubah
+
+- **Rencana harus berubah:** jalankan [`/plan-amend`](/docs/pipeline/plan-amend), lalu
+  `/plan-review` dan pemeriksaan kesiapan lagi. Putusan sebelumnya tidak berlaku lagi.
+- **Anda atau orang lain punya komentar:** jalankan `/plan-amend feedback` dengan teksnya atau sebuah
+  berkas, di tahap mana pun.
+- **Pemeriksaan menemukan masalah:** perbaiki dan jalankan pemeriksaan yang sama lagi. Sebelum
+  mengulang pemeriksaan penutup, jalankan `/plan-doc` hanya bila perbaikan mengubah sesuatu
+  yang dijelaskan dokumentasi.
+- **Hasil bangunan sudah menyimpang jauh dari spesifikasi:** kembali ke ringkasan (brief) dengan
+  apa yang Anda pelajari, alih-alih menambal.
+- **Anda ingin temuan diperbaiki tanpa menyetujui satu per satu:** pakai
+  [`/plan-audit`](/docs/pipeline/plan-audit) sebelum membangun.
+
+## Tempat rencana disimpan
+
+Tiap rencana berupa folder di `.apothem/plans/<YYYY-MM-DD>-<name>/` di proyek Anda. Anda bisa
+meng-commit-nya, jadi simpan catatan pribadi di folder `private/`, yang diabaikan git
+([apa yang di-commit](/docs/reference/plans-discipline#the-apothem-workspace)). Rencana selalu tetap berada di proyek; `workspace.scope` dan
+`workspace.directory_name` hanya memindahkan berkas memori, konteks, dan pembelajaran bersama.
+
+Sebuah rencana bergerak dari `draft` ke `in-progress`, lalu ke `converged` (simpan keputusannya
+sebagai architecture decision record) atau `abandoned`.
+[Disiplin rencana](/docs/reference/plans-discipline) memuat aturan lengkapnya.
+
+Untuk satu tugas panjang tanpa fase, pakai [`/goal`](/docs/pipeline/goal).

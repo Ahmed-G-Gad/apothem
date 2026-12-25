@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for ``scripts/dev/channel_smoke.py``, the anonymous install-channel smoke.
 
 The driver is only useful while its commands match what the README tells a new

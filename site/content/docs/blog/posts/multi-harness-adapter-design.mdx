@@ -1,11 +1,10 @@
 ---
 title: "Inside the multi-harness adapter design"
-description: "A technical deep-dive on Apothem's HarnessAdapter protocol and the three adapter classes that materialize one profile into seventeen harnesses."
+description: "A technical deep-dive on Apothem's HarnessAdapter protocol and the three adapter classes that materialize one profile into twenty harnesses."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem materializes one shared profile into seventeen harness-native
-configurations. Seventeen targets, seventeen vendor formats, seventeen install
+Apothem materializes one shared profile into twenty harness-native
+configurations. Twenty targets, twenty vendor formats, twenty install
 locations — and one uniform interface the operator and the CLI both rely on.
 This post explains how the adapter layer holds that contract together.
 
@@ -57,7 +56,7 @@ harness, with no install or uninstall noise to wade through.
 
 ## Three adapter classes
 
-The seventeen harnesses do not all consume configuration the same way. Apothem
+The twenty harnesses do not all consume configuration the same way. Apothem
 sorts them into three classes by how much transformation the profile needs
 before it reaches the harness.
 
@@ -104,7 +103,7 @@ on every `apothem install`; this one rewrites only its managed block.
 
 ## Why the uniformity matters
 
-The protocol gives the operator one mental model across seventeen tools.
+The protocol gives the operator one mental model across twenty tools.
 `apothem install`, `apothem verify`, `apothem uninstall` behave the same way
 whether the target renders a single file or flattens a directory tree. The
 vendor differences live inside the adapter sub-packages, behind the protocol,

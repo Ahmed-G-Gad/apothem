@@ -1,77 +1,51 @@
 ---
 title: "添加工具"
-description: "启用某个工具的适配器，使其原生配置从共享配置档案物化而来。"
+description: "启用一个工具适配器，从共享配置档案物化出它的原生配置。"
 machineTranslated: true
-sourceHash: "d42e0475934c3217"
+sourceHash: "b4ad5f859d89f61c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-目标：再启用一个工具，使 Apothem 从你的共享配置档案物化出该工具的
-原生配置。
+用共享配置档案再配置一个工具。你需要一个配置档案（`apothem profile init` 会创建）和 `apothem`
+命令：如果它不在你的 `PATH` 上，使用 `~/.local/bin/apothem` 或 `npx @ahmed-g-gad/apothem`。
 
-## 前置条件
+## 安装
 
-- 位于 `~/.config/apothem/profile.yaml` 的共享配置档案（若尚不存在，
-  可用 `apothem profile init` 创建一份）。
-- `apothem` CLI 在你的 `PATH` 上。如果你安装的是自包含的源码树，且其文件夹
-  尚未加入 `PATH`，请按完整路径运行 shim（默认为 `~/.local/bin/apothem`），
-  或复制安装器打印出的命令 —— 或者使用
-  `npx @ahmed-g-gad/apothem`。
-
-## 步骤
-
-1. 列出已注册的工具，查看哪些已经安装：
+1. 查找工具的名称，并查看已经安装了什么：
 
    ```bash
    apothem harnesses list
    ```
 
-   `apothem harnesses list` 会打印每个受支持的 id；相同的集合可见于
-   [工具列表](/docs/harnesses) 与源代码生成的
-   [工具注册表](/docs/reference/harness-registry)。请为你的工具挑选对应的
-   id，而不是在此处硬编码该列表 —— 随着适配器的加入，它会不断增长。
-
-2. 检查目标工具，以确认其作用域与输出路径：
+2. 查看它的作用域。`Scope: project` 表示下面每条命令都需要 `--project PATH`；`Scope: user`
+   表示它写入你的用户主目录：
 
    ```bash
-   apothem harnesses show cursor
+   apothem harnesses show grok-build
    ```
 
-   一行 `Scope: project` 表示该适配器物化进项目树，并需要 `--project PATH`；
-   `Scope: user` 表示物化进用户作用域的配置目录，无需 project 标志。
-
-3. 在不写入文件的情况下预览安装：
+3. 预览安装。这一步不写入任何内容：
 
    ```bash
-   apothem install --harness cursor --project /path/to/project --dry-run
+   apothem install --harness grok-build --project /path/to/project --dry-run
    ```
 
-4. 安装该工具。对于用户作用域的工具：
+4. 安装，然后检查它的文件是否存在且能解析：
 
    ```bash
-   apothem install --harness claude-code
+   apothem install --harness grok-build --project /path/to/project
+   apothem verify --harness grok-build --project /path/to/project
    ```
 
-   对于项目作用域的工具，传入项目根目录：
+   以 `is verified` 加一个路径结尾的行表示成功。
 
-   ```bash
-   apothem install --harness cursor --project /path/to/project
-   ```
+`--harness all` 安装本机上存在对应工具的所有工具适配器，配置档案 `exclude_harnesses` 中列出的除外。它同样需要 `--project`。
 
-   用 `--harness all` 一次性安装每个受支持的工具（项目作用域的工具
-   仍需 `--project`；配置文件中 `exclude_harnesses` 内列出的 id 会被跳过）。
+## 找不到工具时
 
-## 验证
+只有当工具在本机上时，Apothem 才会配置它。否则，指名的工具会以 `harness.tool_absent` 停止，`--harness all` 则跳过它。用 `apothem harnesses detect` 查看检测到了什么，或添加
+`--include-absent` 即使找不到也照样安装（见[工具检测](/docs/cli-reference/install#tool-detection)）。
 
-```bash
-apothem verify --harness cursor --project /path/to/project
-```
+## 下一步
 
-一行 `✓ <harness-id> is verified` 确认受管理的目标已存在且可解析。
-`apothem doctor` 给出贯穿每个工具的全系统视图。
-
-## 相关
-
-- [编辑配置文件](/docs/how-to/editing-the-profile) 以更改适配器所物化的
-  内容，然后重新运行 `apothem update`。
-- [安装](/docs/install) 涵盖首次运行的安装。
+[编辑配置档案](/docs/how-to/editing-the-profile)，然后运行 `apothem update --harness <name>`
+应用修改。

@@ -1,51 +1,42 @@
 ---
-title: "로고 사용"
-description: "변형, 래스터 크기, 여백 요구 사항, 허용된 사용과 금지된 사용을 포함한 로고 사용 규칙."
+title: "로고 사용법"
+description: "Apothem 로고 파일을 어디에 쓰는지, 제공되는 크기, 여백, 로고로 해도 되는 일과 안 되는 일."
 machineTranslated: true
-sourceHash: "da2c8ea0e279c788"
+sourceHash: "3a6032f2d249a406"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## 변형
+## 파일
 
-| 변형 | 파일 | 사용 사례 |
+경로에 다른 표시가 없으면 모두
+[`assets/`](https://github.com/ahmed-g-gad/apothem/tree/main/assets)에 있습니다.
+
+| 용도 | 밝은 배경 | 어두운 배경 |
 |---|---|---|
-| 마크, 밝은 표면 | `assets/logo.svg` | README 헤더, 사이트 히어로, 다이어그램, 밝은 배경 |
-| 마크, 어두운 표면 | `assets/logo-dark.svg` | 사이트 히어로와 어두운 배경 |
-| 애니메이션 마크, 밝은 표면 | `assets/logo-animated-light.svg` | 라이트 테마의 사이트 히어로 |
-| 애니메이션 마크, 어두운 표면 | `assets/logo-animated.svg` | 다크 테마의 사이트 히어로 |
-| 워드마크, 밝은 표면 | `assets/logo-wordmark.svg` | 브랜드 이름이 마크와 함께 표시되어야 하는 넓은 록업 |
-| 워드마크, 어두운 표면 | `assets/logo-wordmark-dark.svg` | 어두운 표면 위의 넓은 록업 |
-| 브라우저 파비콘 | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | 브라우저 탭과 ICO 폴백 소비자 |
-| Apple 터치 아이콘 | `assets/apple-touch-icon-180.png` | iOS 북마크 |
-| 앱 및 확장 아이콘 | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | 웹 앱 설치 아이콘, 편집기 확장 목록, 플러그인 카드 |
-| 소셜 카드 | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open Graph 및 Twitter/X 공유 카드(Open Graph 카드는 GitHub 리포지토리의 소셜 이미지이기도 함), README 미리보기 |
+| 마크 | `logo.svg` | `logo-dark.svg` |
+| 애니메이션 마크 | `logo-animated-light.svg` | `logo-animated.svg` |
+| 넓은 공간용, 이름과 태그라인이 있는 마크 | `logo-wordmark.svg` | `logo-wordmark-dark.svg` |
+| PNG 마크 | `logo-<size>.png`: 16, 32, 64, 128, 192, 256, 512, 1024 px | `logo-dark-<size>.png`: 192를 제외한 같은 크기 |
 
-## 래스터 크기
-
-사전 생성된 마크 래스터는 16, 32, 64, 128, 192, 256, 512, 1024px로 제공됩니다.
-밝은 변형과 어두운 변형 모두 제공되지만, 192px 래스터는 예외로 밝은 변형만
-제공됩니다. 호스트가 자체 배경 위에 놓는 아이콘(웹 앱 설치 아이콘, 편집기 확장 아이콘,
-플러그인 로고)은 밝은 표면과 어두운 표면 모두에서 읽히도록 불투명한 어두운 타일 위에
-마크를 표시합니다. 파비콘은 전체 마크가 아니라
-단순화된 모노그램을 사용하므로 브라우저 탭 크기에서도 판독 가능한 상태를
-유지합니다.
+| 모든 배경에서 쓰는 용도 | 파일 |
+|---|---|
+| 브라우저 파비콘 | `favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` |
+| iOS 북마크 | `apple-touch-icon-180.png` |
+| 불투명한 어두운 타일 위의 앱, 확장, 플러그인 아이콘 | `logo-tile-192.png`, `logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` |
+| 소셜 카드 | `og-banner-1200x630.png`(Open Graph와 GitHub 저장소 이미지), `twitter-card.png`, `social-preview.svg`(README) |
 
 ## 여백
 
-모든 측면에서 로고 높이의 1/4에 해당하는 최소 여백을 유지하세요.
-로고를 판독하기 어렵게 만드는 배경 위에 두지 마세요.
-파비콘 모노그램은 작은 정사각형 표면에만 사용하세요. 마크가 숨 쉴 공간이 충분한
-모든 곳에서는 전체 마크 또는 워드마크를 사용하세요.
+모든 면에 로고 높이의 4분의 1 이상을 비워 두고, 로고가 잘 보이는 배경을 사용하세요.
+파비콘은 작은 정사각형 영역에만 쓰고, 그 밖의 모든 곳에는 전체 마크나 워드마크를
+쓰세요.
 
-## 허용된 사용
+## 해도 되는 일
 
-- Apothem 웹사이트 또는 리포지토리로 링크하기
-- Apothem에 관한 통합 문서와 블로그 게시물
-- Apothem을 참조하는 프레젠테이션
+- Apothem 웹사이트나 저장소로 링크합니다.
+- Apothem에 관한 통합 문서, 글, 발표에 로고를 사용합니다.
 
-## 금지된 사용
+## 하면 안 되는 일
 
-- 로고의 모양, 비율, 육각형과 apothem의 기하 구조, 또는 그 색상을 수정하는 것
-- 허가 없이 로고를 사용해 공식 보증을 암시하는 것
-- 새로운 합성 마크를 만드는 방식으로 로고를 다른 마크와 결합하는 것
+- 로고의 모양, 비율, 색상을 바꿉니다.
+- 허가 없이 Apothem이 여러분을 보증하는 것처럼 암시합니다.
+- 로고를 다른 마크와 결합해 새 마크를 만듭니다.

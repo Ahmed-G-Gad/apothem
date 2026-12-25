@@ -2,98 +2,59 @@
 title: "Dependency vendoring strategy"
 description: "Which third-party packages Apothem vendors under src/apothem/_vendor/, which stay system prerequisites, and how vendored copies are refreshed."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Policy
+Apothem carries its Python packages inside its own source tree, except two that your
+Python must provide: `click` and `rich`.
 
-Apothem's [self-contained runtime](/docs/architecture/self-contained-runtime)
-requires the engine's third-party dependencies to be importable from the
-source tree itself. Each runtime dependency is therefore handled one of
-three ways:
+## The two packages you need: `click` and `rich`
 
-- **Vendored as pure-Python source** under `src/apothem/_vendor/`. The
-  bootstrap prepends that directory to `sys.path` ahead of site-packages,
-  so the vendored copy wins the import resolution race over any
-  system-installed version.
-- **Replaced by a pure-Python shim** when the upstream distribution ships a
-  compiled extension that cannot travel as portable source.
-- **Kept as a documented system prerequisite** when vendoring would carry
-  more surface than it saves.
+They draw the command line, and are left out because they are large and widely
+available. The Python that runs Apothem must be able to import both.
 
-The placement rule is strict: only pure-Python distributions live in
-`_vendor/`. A compiled extension (C, Rust/PyO3, Cython) is platform- and
-ABI-specific and never belongs there. Every vendored package carries its
-upstream license file alongside the source.
+- **Script installers** check first. In a terminal they offer to install a missing
+  package; otherwise they stop and print the command that does. `--yes` or
+  `APOTHEM_AUTO_INSTALL_DEPS=1` installs it without asking.
+- **Any other way of starting Apothem** stops with an error that gives the exact `pip`
+  command for that Python, and exits 1. With `--json`, the error code is
+  `runtime.dependency_missing`.
 
-## What is vendored
+On a Python that your system manages, `pip` may refuse to install. Put both packages in
+a virtual environment and activate it before you run Apothem (for the npm launcher, set
+`APOTHEM_PYTHON` to its interpreter), or use your distribution's packages.
 
-| Package | Notes |
+## What is bundled
+
+The copies are in `src/apothem/_vendor/`, each with its license file. They are used
+ahead of any version installed on the machine.
+
+| Package | Why |
 |---|---|
-| `yaml` | The pure-Python parser/emitter. The optional libyaml C extension is a speedup, never a requirement, and is not carried; imports stay `import yaml`. |
-| `jsonschema` | The schema validator used for profile, config, and golden-fixture validation. |
-| `attrs` (and its `attr` alias) | Required by `jsonschema`. |
-| `referencing` | Required by `jsonschema`. |
-| `jsonschema_specifications` | Required by `jsonschema`. |
-| `rpds` | A pure-Python shim, not the upstream distribution — see below. |
-| `typing_extensions` | Required by the vendored validation chain. |
+| `yaml` | Reads and writes YAML. The optional C extension is left out. |
+| `jsonschema` | Checks the profile and the other files that have a schema. |
+| `attrs`, `attr`, `referencing`, `jsonschema_specifications`, `typing_extensions` | `jsonschema` and its parts need them. |
+| `rpds` | A replacement written for Apothem; see below. |
 
-## The `rpds` shim
+Only pure-Python code goes in `_vendor/`. A compiled extension works on one platform and
+Python version only, so it never belongs there.
 
-Upstream `jsonschema` depends on `rpds-py`, a persistent-data-structures
-library implemented in Rust (PyO3) that ships a compiled `.pyd`/`.so` with
-only a thin `.py` wrapper. There is no portable pure-Python source to copy,
-so it cannot be vendored.
-
-Instead, `src/apothem/_vendor/rpds/` is a pure-Python shim that
-reimplements exactly the API subset `jsonschema` and `referencing`
-exercise — `HashTrieMap`, `HashTrieSet`, and `List` — backed by builtin
-`dict` / `frozenset` / `tuple`. The shim honors the upstream persistence
-contract: mutating methods return a new instance and leave the receiver
-unchanged, which the consumers rely on when storing these structures as
-frozen-class field defaults. Apothem's schemas are small, so the
-performance difference against the Rust implementation is irrelevant.
-
-## What is not vendored
-
-- **`click`** — the CLI framework. It is large, terminal-facing, and
-  broadly available, so it remains a system prerequisite the installers
-  check for.
-- **`rich`** — the terminal-rendering library, kept as a system
-  prerequisite for the same reasons.
-- **`rpds-py`** — compiled; replaced by the shim above.
-- **The libyaml C extension** — optional; the vendored pure-Python `yaml`
-  package never requires it.
-
-The installers verify that `click` and `rich` are importable under the
-selected interpreter before doing anything else; if either is missing they
-name it and offer to install it for you — with your confirmation, or
-automatically with `--yes` / `APOTHEM_AUTO_INSTALL_DEPS=1`.
+`jsonschema` normally needs `rpds-py`, which is compiled from Rust. Apothem's `rpds`
+package replaces the part that `jsonschema` and `referencing` use: `HashTrieMap`,
+`HashTrieSet` and `List`, built on Python's own types. As in the original, a change
+returns a new object and leaves the old one alone; the callers rely on that.
 
 ## Refreshing a vendored package
 
-To update a vendored package to a newer upstream version:
+Do all of this in one change:
 
-1. Fetch the upstream source distribution at the target version.
-2. Copy the pure-Python package directory into `src/apothem/_vendor/`,
-   replacing the previous copy, and refresh the adjacent license file.
-3. Update `src/apothem/_vendor/vendor.txt` — the pinned closure — so its
-   `name==version` line for the package matches the new upstream version, and
-   update the package's `[[annotations]]` block in the root `REUSE.toml` if its
-   upstream license or copyright changed. Both are required in the **same
-   change-set** as the copy (the living-dependencies mandate); the supply-chain
-   auditors and the `reuse lint` gate read them.
-4. Leave import paths untouched — consumers import the canonical names and
-   the bootstrap's `sys.path` precedence does the rest.
-5. Run the test suite and the conformity gate; the validation stack's
-   behavior is covered by the profile- and schema-validation tests.
+1. Get the new version's source from upstream.
+2. Replace the package folder in `src/apothem/_vendor/`, and its license file.
+3. Update its `name==version` line in `src/apothem/_vendor/vendor.txt`. If its license or
+   copyright changed, update its `[[annotations]]` block in the root `REUSE.toml` too.
+   The supply-chain checks and `reuse lint` read both.
+4. Leave the imports alone. They use the normal package names.
+5. Run the test suite and the conformity gate.
 
-The `rpds` shim is refreshed differently: it tracks the API subset its
-consumers use, so a `jsonschema`/`referencing` update is checked against
-the shim's implemented surface, and the shim grows only when a new call
-site appears.
-
-## Recommended Next Step
-
-**Read the [self-contained runtime](/docs/architecture/self-contained-runtime)
-page** for how the vendored tree, the `PYTHONPATH=src` invocation model,
-and the plugin-tree bootstrap fit together at run time.
+The `rpds` replacement is not refreshed this way. When you update `jsonschema` or
+`referencing`, check that it still covers what they call, and extend it only for a new
+call. Leave its `rpds-py` pin in `vendor.txt` alone: it records the version whose
+interface it copies.

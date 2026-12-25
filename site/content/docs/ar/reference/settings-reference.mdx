@@ -1,170 +1,141 @@
 ---
 title: "توثيق settings.json"
-description: "اضبط تنفيذ خطّافات Claude Code والأذونات والأحداث والمُهَل وزمن تشغيل Python والتحقّق وأسبقية الإعدادات الطبقيّة لمنظومة Apothem."
+description: "الأذونات ومُدخَلات الخطّافات التي يكتبها apothem install في ملف settings.json الخاص بأداة Claude Code، وكيف تتجاوزها، وكيف تختبر الخطّافات وتعالج مشكلاتها."
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **النطاق.** يصف هذا المستند ملف توصيل الخطّافات
-> (<bdi>`settings.json`</bdi>) الخاصّ بـ **مُحوِّل <bdi>Claude Code</bdi>**.
-> تستخدم بقيّة أُطُر العمل أسطح إعداداتها الأصليّة الخاصّة بها — انظر
-> [<bdi>`site/content/docs/harnesses/<harness>.mdx`</bdi>](/docs/harnesses) لمعرفة
-> نقطة دخول الإعداد المكافئة لكل مُحوِّل.
+تغطّي هذه الصفحة <bdi>Claude Code</bdi>. وتسمّي كل
+[صفحة مساعد برمجي](/docs/harnesses) ملف الإعدادات الخاص بذلك المساعد. وتشرح
+[الإعدادات](/docs/reference/settings) كيف تُدمَج المُدخَلات في ملفك وما يُزيله إلغاء التثبيت.
 
-## نظرة عامة
+## الأذونات
 
-يضبط <bdi>`settings.json`</bdi> تنفيذ خطّافات <bdi>Claude Code</bdi> لمنظومة <bdi>Apothem</bdi>.
-وهو يُصرِّح أيّ الخطّافات تُطلَق على أيّ الأحداث، ومُهَلها، وسطح
-الأذونات على المستوى الأعلى. يشحن <bdi>Apothem</bdi> قالبًا كنسيًّا واحدًا لأنّ <bdi>Claude Code</bdi>
-يُحمِّل <bdi>`~/.claude/settings.json`</bdi> عبر كل المنصّات المدعومة.
+يقرأ <bdi>Claude Code</bdi> أصلًا الملفات ويشغّل أوامر `git` التي للقراءة فقط في مجلدات عملك دون
+أن يسأل. ويسمح Apothem بقراءة المجلدين اللذين يثبّتهما في `~/.claude`، وهما `rules`
+و`.apothem/support`، كي لا تُسأل كلما فُتحت قاعدة. ويرفض:
 
-## زمن تشغيل بـ <bdi>Python</bdi> فقط
+| المرفوض | القواعد |
+|---|---|
+| قراءة الأسرار | ملفات `.env` في أي عمق، `~/.ssh/**` |
+| حذف مجلد الجذر أو مجلدك الرئيسي | `rm -rf /`، `/*`، `~` و`~/` في <bdi>Bash</bdi> |
+| التشغيل بصلاحيات الجذر أو تقييم النص | `sudo` و`eval` و`exec` في <bdi>Bash</bdi>، و`Invoke-Expression` في <bdi>PowerShell</bdi> |
+| الدفع القسري | `git push` مع `--force` أو `--force-with-lease` أو `-f`، في <bdi>Bash</bdi> و<bdi>PowerShell</bdi> |
 
-يستخدم كل خطّاف مُعَدّ شكل أمر <bdi>exec</bdi> الخاص بـ <bdi>Claude Code</bdi>. ويحمل القالب المشحون الرمزين <bdi>`${PYTHON_BIN}`</bdi> و<bdi>`${HARNESS_ROOT}`</bdi>؛ و<bdi>`apothem install`</bdi> يستبدل <bdi>`${PYTHON_BIN}`</bdi> بالمفسِّر المُحلَّل المطلق:
+وفي كل ما سوى ذلك، تقرّر افتراضيات <bdi>Claude Code</bdi> نفسه وقواعدك ووضع الأذونات لديك.
+وتسرد [صفحة <bdi>Claude Code</bdi>](/docs/harnesses/claude-code) ما لا تستطيع هذه القواعد
+التقاطه.
+
+## أحداث الخطّافات
+
+| الحدث | المطابِق | المهلة | ما يعمل |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 ثانية | يحمّل الذاكرة وحالة الخطة، ونص الاستعادة بعد ضغط السياق |
+| `PreToolUse` | `Write`، `Edit` | 30 ثانية لكلٍّ | حرّاس المحتوى، ثم بوابة المطابقة مُدخَلةً ثانية |
+| `PreToolUse` | `NotebookEdit` | 30 ثانية | حرّاس المحتوى |
+| `PreToolUse` | `Bash\|PowerShell` | 30 ثانية | حرّاس git وموقع الخطة والتقييم الديناميكي |
+| `PreToolUse` | `AskUserQuestion` | 30 ثانية | فحص علامة `(Recommended)` |
+| `PreToolUse` | `*` | 30 ثانية | الإيقاف المؤقت عند حدّ الاستخدام. يحتاج إلى شريط حالة Apothem. |
+| `PostToolUse` | `*` | 30 ثانية، في الخلفية | نصيحة حجم السياق |
+| `PostToolUseFailure` | `*` | 30 ثانية، في الخلفية | يسجّل الاستدعاء الفاشل [إشارة تنفيذ](/docs/reference/hooks#execution-signals)؛ ولا يضيف شيئًا إلى المحادثة |
+| `Stop` | `*` | 60 ثانية | تذكير نهاية الجلسة، مُطفأ ما لم يُضبَط `APOTHEM_SESSION_END_ENABLED` |
+
+لا يُسجَّل `PreCompact` و`PostCompact` في <bdi>Claude Code</bdi>. ويقبل الموزِّع أيضًا
+`UserPromptSubmit` و`Notification`، ولا يسجّلهما أي قالب مشحون. وتصف
+[الخطّافات](/docs/reference/hooks) كل حارس والرسائل والمساعدات البرمجية الأخرى.
+
+## مُدخَلات الخطّافات
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-يُصيِّر <bdi>`apothem install`</bdi> الرمز إلى المسار المطلق لجذر إطار العمل
-(صيغة الشرطة المائلة الأماميّة، صالحة على <bdi>Windows</bdi> و<bdi>macOS</bdi> و<bdi>Linux</bdi>)، بحيث
-يستدعي <bdi>`settings.json`</bdi> المثبَّت المُوزِّع المُجَسَّد عند
-<bdi>`~/.claude/.apothem/support/hooks/dispatch.py`</bdi> مباشرةً. المُوزِّع
-وبوّابة المطابقة (<bdi>`~/.claude/.apothem/support/conformity/gate.py`</bdi>، مع فيكسترات
-الـ <bdi>schema</bdi> بجانبها عند <bdi>`~/.claude/.apothem/support/schemas/`</bdi>) كلاهما نصّان برمجيّان
-مستقلّان من المكتبة القياسيّة — لا يلزم على المضيف حزمة <bdi>`apothem`</bdi> قابلة للاستيراد،
-وقالب واحد يخدم كل منصّة. يجعل <bdi>`-E -s`</bdi> لغة <bdi>Python</bdi> تتجاهل <bdi>`PYTHONPATH`</bdi>
-ومتغيّرات <bdi>`PYTHON*`</bdi> الأخرى وتتخطّى حزم <bdi>site-packages</bdi> الخاصة بالمستخدم، فلا
-يُحمَّل شيء من المشروع الذي فتحه المساعد داخل أي خطّاف.
+| الحقل | القيمة |
+|---|---|
+| `matcher` | اسم الأداة أو نمط؛ `*` لكل أداة |
+| `type` | `command` |
+| `command` | مفسِّر Python. يستبدل `apothem install` قيمة `${PYTHON_BIN}` بمساره المطلق. |
+| `args` | `-E -s`، ثم المسار المطلق للسكربت، ثم وسائطه: اسما الحدث والرسالة. ويصير `${HARNESS_ROOT}` مجلد `.claude` لديك، بشرطات مائلة أمامية. |
+| `timeout` | عدد الثواني قبل أن يوقف <bdi>Claude Code</bdi> الخطّاف |
+| `statusMessage` | النص المعروض أثناء عمل الخطّاف |
 
-## مخطّط إعداد الخطّافات
+تُبقي الرايتان `-E -s` متغير `PYTHONPATH` ومتغيرات `PYTHON*` الأخرى وحزم المستخدم
+(site-packages) خارج الخطّاف، فلا يُحمَّل إليه شيء من المشروع الذي فتحته.
+ولا تحتاج السكربتات، تحت `~/.claude/.apothem/support/`، إلا إلى المكتبة القياسية:
+لا حزمة `apothem` ولا صدفة.
 
-### الأذونات
+## ملفات الإعدادات وأسبقيتها
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+يقرأ <bdi>Claude Code</bdi> هذه، الأعلى أسبقيةً أولًا
+([المصدر](https://code.claude.com/docs/en/settings)):
 
-قائمة <bdi>`deny`</bdi> أعلاه مختصرة. يمنع القالب أيضًا قراءة مجلدات الذاكرة المؤقتة والبناء والاعتماديات، و<bdi>`rm -rf`</bdi> على مجلد الجذر أو المجلد الرئيسي، و<bdi>`exec`</bdi>، والدفع القسري (بما فيه <bdi>`--force-with-lease`</bdi>) من <bdi>Bash</bdi> و<bdi>PowerShell</bdi>.
+| المستوى | الملف |
+|---|---|
+| المُدار | تضبطه مؤسستك |
+| سطر الأوامر | `--settings`، لجلسة واحدة |
+| المحلي للمشروع | `.claude/settings.local.json` في المشروع؛ أبقِه خارج git |
+| المشترك للمشروع | `.claude/settings.json` في المشروع |
+| المستخدم | `~/.claude/settings.json`، حيث يكتب `apothem install` |
 
-تتطلّب الأدوات غير الموجودة في <bdi>`allow`</bdi> موافقة صريحة لكل استدعاء أو إذنًا على مستوى مساحة العمل.
-الأدوات للقراءة فقط مُوافَق عليها مسبقًا؛ عمليّات الكتابة (<bdi>`Write`</bdi> و<bdi>`Edit`</bdi> و<bdi>`NotebookEdit`</bdi>
-و<bdi>`Bash`</bdi>) تمرّ عبر مُحقِّق <bdi>`PreToolUse`</bdi>.
+يفوز المستوى الأعلى في القيمة المفردة. أما القوائم مثل `permissions.allow` فتُضَم.
+ولتتجاوز شيئًا في مشروع واحد، أضِف المفتاح إلى `.claude/settings.local.json` في ذلك المشروع؛
+و[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json)
+نقطة انطلاق. يجب أن يكون الملف JSON صالحًا.
 
-### أحداث الخطّافات
+## حل المشكلات
 
-> **قيم المُهَل تُماثِل الميزانيات الكنسيّة لأحداث الخطّافات** — الجدول أدناه
-> يُعيد إنتاجها لراحة القارئ؛ والمصدر الكنسيّ هو الحاكم.
-
-| الحدث | المُطلِق | المُهلة | الغرض | التفويض |
-| ----- | ------- | ------- | ------- | ------- |
-| **<bdi>SessionStart</bdi>** | جلسة <bdi>Claude Code</bdi> جديدة | 30 ثانية | تهيئة السياق، وقراءة الذاكرة، وفحص حالة الخطّة | <bdi>CM-14</bdi> |
-| **<bdi>PreToolUse</bdi>** | قبل <bdi>Write</bdi> و<bdi>Edit</bdi> و<bdi>NotebookEdit</bdi> و<bdi>Bash</bdi> و<bdi>PowerShell</bdi> و<bdi>AskUserQuestion</bdi> | 10 ثوانٍ | فحوص مصطلحات الخطّة والبيانات الأمامية والترويسة وموقع الخطط والاعتماديات والتقييمات؛ بوابة المطابقة على <bdi>Write</bdi> و<bdi>Edit</bdi>؛ فحص العلامة <bdi>`(Recommended)`</bdi> في الأسئلة | <bdi>CM-7</bdi>، <bdi>CM-22</bdi> |
-| **<bdi>PostToolUse</bdi>** | بعد كل استدعاء أداة (المطابِق <bdi>`*`</bdi>) | 10 ثوانٍ | تنبيه استشاري للضغط الاستباقي | إدارة السياق (الضغط الاستباقي) |
-| **<bdi>Stop</bdi>** | نهاية كل دور | 60 ثانية | تذكير نهاية الجلسة، معطَّل ما لم يُضبط <bdi>`APOTHEM_SESSION_END_ENABLED`</bdi> | <bdi>CM-14/CM-22/CM-24/CM-26</bdi> |
-
-يُسجِّل هذا القالب أربعة أحداث. ولا يُسجِّل <bdi>`PreCompact`</bdi> ولا <bdi>`PostCompact`</bdi>؛ أما قالبا <bdi>Codex</bdi> و<bdi>Qwen Code</bdi> فيسجّلانهما، ويسردهما [مرجع الخطّافات](/docs/reference/hooks) لكل إطار عمل على حدة.
-
-يقبل <bdi>`dispatch.py`</bdi> إضافةً <bdi>`UserPromptSubmit`</bdi> و<bdi>`Notification`</bdi> في قائمته
-البيضاء للأحداث. لم يُوصَّل أيٌّ منهما في القوالب المشحونة؛ أضِف كتلة <bdi>matcher</bdi> بنفس
-نمط المُحدِّد + التوزيع لتفعيله.
-
-### الحقول على المستوى الأعلى
-
-| الحقل | الغرض | مطلوب |
-| ----- | ------- | -------- |
-| <bdi>`permissions`</bdi> | كائن بمصفوفة <bdi>`allow`</bdi> تسرد أسماء الأدوات المُوافَق عليها مسبقًا (أدوات القراءة فقط افتراضيًّا) | نعم |
-| <bdi>`hooks`</bdi> | خريطة من اسم الحدث ← مصفوفة كتل <bdi>`{matcher, hooks[]}`</bdi>؛ انظر **أحداث الخطّافات** أدناه | نعم |
-| <bdi>`model`</bdi> | مُحدِّد نموذج قابل للحلّ من قِبَل المضيف. يُقبَل لقبٌ أو معرِّف كامل عندما يختار المُشغِّل ضبط أحدهما. | اختياري |
-| <bdi>`defaultShell`</bdi> | الصَّدَفة الافتراضيّة لاستدعاءات أداة <bdi>`Bash`</bdi>. لا يضبط <bdi>Apothem</bdi> هذا في القالب المشترك. | اختياري |
-| <bdi>`autoUpdatesChannel`</bdi> | قناة تحديث <bdi>Claude Code</bdi>. لا يضبط <bdi>Apothem</bdi> هذا في القالب المشترك. | اختياري |
-| <bdi>`effortLevel`</bdi> | جهد الاستدلال الافتراضيّ (<bdi>`low`</bdi>، <bdi>`medium`</bdi>، <bdi>`high`</bdi>، <bdi>`max`</bdi>) | اختياري |
-
-## التحقّق
-
-ثلاثة مُحقِّقات تُغطّي سطح الخطّافات، بصرامة متصاعدة:
+### اختبر خطّافًا واحدًا
 
 ```bash
-# Structural + Python-hygiene (fast, offline)
-python scripts/dev/validate_hooks.py
-
-# Full ecosystem (structure + frontmatter + delegated hook checks)
-python scripts/dev/validate_ecosystem.py
-
-# Adversarial sweep (storms every configured hook command with degraded inputs)
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-يجب أن تخرج الثلاثة جميعًا بالرمز 0 قبل إيداع تغييرات الخطّافات أو الإعدادات.
+ضع مكان `python` المسار الموجود في `command` بمُدخَلة الخطّاف. يطبع سطر JSON واحدًا فيه
+`hookSpecificOutput`.
 
-اختبار دخان عابر لحدث مفرد:
+### انتهاء مهلة SessionStart
+
+إذا طبع الاختبار أعلاه JSON، فارفع `timeout` في تلك المُدخَلة. وإذا فشل، فالمفسِّر المذكور في
+`command` مفقود أو معطّل: ثبِّت Python 3.10 أو أحدث (وفي <bdi>Windows</bdi> ليس البديل الشكلي من
+<bdi>Microsoft Store</bdi>) ثم شغِّل `apothem update --harness claude-code`.
+
+### كل Write أو Edit يُمنَع
+
+الخطّافات تُرشد فقط، ما لم يكن `APOTHEM_CONFORMITY_STRICT` بقيمة `1` أو `true` أو `yes` أو
+`on` في البيئة التي تعمل فيها. وعندئذ تمنع بوابة المطابقة كل كتابة فيها ملاحظة تدقيق. أصلِح
+الملاحظة التي تسمّيها، أو ألغِ ضبط المتغير.
+
+### لا أثر للإعدادات
+
+شغِّل `/status` في <bdi>Claude Code</bdi> لترى أي ملفات إعدادات حُمِّلت، و`apothem verify --harness claude-code` لفحص التثبيت.
+
+### الخطّافات لا تفعل شيئًا
+
+الخطّاف الذي يفشل يدع استدعاء الأداة يمضي دون رسالة. شغِّل الاختبار أعلاه؛ وتشرح
+[صفحة <bdi>Claude Code</bdi>](/docs/harnesses/claude-code) كيف تمنع عند الإخفاق بدلًا من ذلك.
+وفي نسخة محلية من المستودع، يشغّل `chaos_pass.py` كل خطّاف بمُدخَلات فاسدة.
+
+## افحص تغييرًا في الخطّافات
+
+من نسخة محلية من المستودع، يجب أن تخرج الثلاثة كلها بالرمز 0 قبل أن تُودِع:
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-الخرج المتوقَّع: مظروف <bdi>JSON</bdi> من سطر واحد يحتوي على <bdi>`hookSpecificOutput`</bdi>.
-
-## مشكلات شائعة
-
-### انتهاء مُهلة <bdi>SessionStart</bdi>
-
-الأكثر شيوعًا أنّ مُحدِّد <bdi>`find-python`</bdi> يكتشف شِيم <bdi>Microsoft Store</bdi> ويفشل
-في حلّ مُفسِّر حقيقيّ. تحقّق:
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-إن طبع الأمر مظروف <bdi>JSON</bdi> صالحًا لكن لوحة <bdi>Claude Code</bdi> أظهرت انتهاء مُهلة،
-فارفع <bdi>`timeout`</bdi> الحدث في <bdi>`settings.json`</bdi>. وإن فشل الأمر على مستوى الصَّدَفة،
-فثبِّت <bdi>CPython 3.10+</bdi> حقيقيًّا واضمن أنّه على الـ <bdi>PATH</bdi> أو قابل للاكتشاف بواسطة المُحدِّد.
-
-### كل <bdi>Write/Edit</bdi> مَحظور
-
-الخطّافات تنصح فقط. لا تُحظَر الكتابة إلا عند ضبط <bdi>`APOTHEM_CONFORMITY_STRICT`</bdi>
-على <bdi>`1`</bdi> أو <bdi>`true`</bdi> أو <bdi>`yes`</bdi> أو <bdi>`on`</bdi> في البيئة التي تعمل فيها الخطّافات. عندها
-تحظر بوابة المطابقة الكتابة التي فيها نتيجة. أصلِح النتيجة التي تسمّيها البوابة،
-أو أزِل ضبط المتغيّر للعودة إلى التقارير فقط.
-
-### عدم تحميل <bdi>settings.json</bdi>
-
-يقرأ <bdi>Claude Code</bdi> الملف <bdi>`~/.claude/settings.json`</bdi>. تحقّق من تثبيت <bdi>Apothem</bdi> في
-جذر إطار العمل المتوقَّع وأعِد تشغيل الجلسة بعد تغيير الملف.
-
-### الخطّافات لا تفعل شيئًا بصمت
-
-عقد الخطّاف هو «اخرج دائمًا بالرمز 0، وأصدِر دائمًا <bdi>JSON</bdi> صالحًا». إن تعذّر تحديد موضع
-المُفسِّر، يُعيد المُحدِّد فراغًا ويصير الأمر بلا عمل (<bdi>no-op</bdi>). شغِّل <bdi>`chaos_pass.py`</bdi>
-للتأكّد من أنّ كل خطّاف مُعَدّ يُعيد مظروفًا صالحًا — فهو يلتقط مسارات الحلّ المُتدهورة
-التي ستُخفيها جلسة حيّة.
-
-## الأسبقيّة الطبقيّة
-
-يحلّ <bdi>Claude Code</bdi> كائن الإعدادات الفعّال بتركيب ثلاث طبقات بترتيب
-تصاعديّ للأسبقيّة:
-
-| الطبقة | الموقع | مُودَع؟ | المسوّغ |
-|------|----------|------------|-----------|
-| 1. **النظام** | افتراضيات إطار العمل المُترجَمة داخل <bdi>Claude Code</bdi> نفسه | لا ينطبق (يتحكّم فيه المُورِّد) | الأرضية؛ يرث كل مُشغِّل الخطَّ الأساسي نفسه. |
-| 2. **المشروع** | <bdi>`<harness-root>/settings.json`</bdi> | ✅ مُودَع | أعراف المشروع المشتركة: الخطّافات، والأذونات، وخوادم <bdi>MCP</bdi>، وتوصيل شريط الحالة. ويقع قالب مصدر <bdi>Apothem</bdi> داخل دليل القوالب الخاص بمحوّل <bdi>Claude Code</bdi>. |
-| 3. **محلّيّ للمستخدِم** | <bdi>`<harness-root>/settings.local.json`</bdi> (<bdi>gitignored</bdi>) — مُقَولَب بوصفه <bdi>`settings.local.example.json`</bdi> ضمن <bdi>`examples/harnesses/claude-code/`</bdi> | ❌ <bdi>Gitignored</bdi> | تجاوزات خاصّة بالمُشغِّل: رموز <bdi>API</bdi>، ومسارات محلّيّة للجهاز، وميزات اختيارية. |
-
-تتجاوز قيم الطبقة الأعلى قيم الطبقة الأدنى **على مستوى المفتاح-الورقة** — حين
-تُصرِّح طبقتا المشروع والمحلّيّة للمستخدِم كلتاهما بإدخال <bdi>`permissions.allow`</bdi>، يُؤخَذ
-الاتّحاد؛ وحين تُصرِّحان معًا بقيمة قياسيّة مثل <bdi>`theme`</bdi>، تفوز القيمة المحلّيّة للمستخدِم. أمّا
-دلالة الدمج الدقيقة لكل مفتاح فيملكها إطار العمل الخاصّ بـ <bdi>Claude Code</bdi>.
-
-### إنشاء تجاوُز محلّيّ للمستخدِم
-
-1. انسخ <bdi>`examples/harnesses/claude-code/settings.local.example.json`</bdi> إلى <bdi>`<harness-root>/settings.local.json`</bdi>. يطابق اسم الملف <bdi>`settings.local.json`</bdi> نمط <bdi>`.gitignore`</bdi>، فلا يهبط الملف أبدًا في التحكّم بالإصدارات.
-2. حرِّر النسخة المحلّية، وأبقِ فقط المفاتيح المراد تجاوزها؛ إذ يُركّب إطار العمل الطبقات، فترث المفاتيح الغائبة من طبقة المشروع.
-3. تحقّق من أن الملف يُحلَّل بوصفه <bdi>JSON</bdi> صالحًا قبل الحفظ؛ فإطار العمل يرفض <bdi>JSON</bdi> المُشوَّه عند بدء الجلسة.
+يحذّر `validate_hooks.py` من غياب `PreCompact` و`PostCompact`؛ وهذا متوقّع. ويفشل عند وجود مسار
+مستخدم مكتوب حرفيًا، وعند وجود أي ملف صدفة تحت `src/apothem/hooks/` غير `bootstrap.sh`
+و`find-python.{ps1,sh}` و`find-pwsh.{ps1,sh}`.

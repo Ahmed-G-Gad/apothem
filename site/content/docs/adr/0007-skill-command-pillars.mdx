@@ -1,0 +1,107 @@
+---
+title: "ADR 0007: Skills and commands are separate pillars"
+description: "A skill is reusable know-how loaded on demand; a command is a workflow the user starts. One test sorts every kind of piece, and the two suite templates stay reference skills."
+---
+
+- **Status:** Accepted
+- **Date:** 2026-12-22
+
+## Context
+
+Apothem ships two kinds of instruction files that every supported tool loads
+differently. Skills live in folders under `src/apothem/skills/`; a tool reads
+each skill's short description in every session and loads the full skill only
+when a task matches it. Commands live under `src/apothem/commands/`; the user
+starts them by name, with arguments, and several tools turn them into skills
+at install time.
+
+A contributor adding a piece needs one test that says which kind it is.
+Where a tool keeps skills and commands under one name, a skill and a command
+with the same name cannot both be installed, so the two folders must never
+share a name. Two skills, `plan-suite` and `research-suite`, are invoked by
+nobody, so the test must also say why they sit among the skills.
+
+## Decision
+
+Each piece is sorted by one test:
+
+| The piece is | It ships as |
+| --- | --- |
+| Know-how worth loading only when a matching task comes up, such as a technique, a checklist or a procedure several workflows share | A **skill**, with a `## Detection Signal` section naming the requests it matches |
+| A multi-step job the user starts on purpose, with arguments and a fixed sequence of steps | A **command**, with an `argument-hint` in its frontmatter |
+
+One name is a skill or a command, never both.
+
+The other kinds are sorted the same way, by what the piece does:
+
+| The piece is | It ships as |
+| --- | --- |
+| A standing instruction that holds across tasks, or whenever matching files are touched | A **rule**, always on or limited by a `pathFilter` |
+| Self-contained work that needs its own context and its own tool limits, and returns a summary | A **subagent** |
+| A step that must run at a session event whether or not the model remembers it | A **hook** |
+| The voice and shape of every reply, chosen by the user for a whole session | An **output style** |
+| A file shape that is copied into a workspace and filled in | A **template** |
+| Session state shown to the user, never read by the model | A **statusline** |
+
+`projectify`, for example, is a workflow the user starts with a direction and
+a source, so it is a command that carries its whole procedure: importing a
+chat-app Project as skills, commands, agents, instructions and knowledge files,
+or exporting a repository's knowledge as a Project.
+
+`plan-suite` and `research-suite` stay skills, marked as invocable by neither
+the user nor the model. They are reference templates: each holds the shared
+template, mandates and references that its pipeline's commands read in place,
+by path. They are not moved to `src/apothem/templates/`, because that folder
+holds file shapes that are copied into a workspace and filled in, while the
+suite templates are read where they are and never copied. The skill form also
+gives each one an entry file that points to its references, so a command loads
+only the parts it needs, and every install already ships the skills tree to a
+place the commands can read. More than one hundred and ninety command lines
+cite these paths, so a move would buy nothing and break every one of them.
+
+## Consequences
+
+- A new piece is classified with the tables above before it is written.
+- A name cannot be added to both `skills/` and `commands/`.
+- The only skills nobody invokes are the two reference templates, and each must
+  be read by at least one command.
+
+## Catalog check
+
+On 2026-12-23 every shipped piece was sorted with the two tables, and none had
+to move. The same day the file formats were compared with the vendor pages
+listed under Sources, and these points hold:
+
+- Each skill's `name` equals its folder, its description is under 1,024
+  characters, its `SKILL.md` is under 500 lines, and its reference files sit
+  one level below it.
+- Each subagent has the required `name` and `description`, and sets none of the
+  fields that a plugin's subagents ignore (`hooks`, `mcpServers`, `permissionMode`,
+  `initialPrompt`).
+- `hooks.json` uses the documented matcher groups, and every handler that the
+  session waits for sets its own `timeout`.
+- Each output style sets `keep-coding-instructions: true`, because it changes
+  how replies read and not the engineering behind them.
+
+Claude Code loads command files as skills, so the split between the two is
+Apothem's own.
+
+## Where it is enforced
+
+- `tests/unit/test_pillars.py`: no shared names, only the two templates are
+  uninvocable and each is read by a command, every other skill has a detection
+  signal, and every command declares its arguments. It also checks the format
+  points above and that every template is named by a command, skill or rule.
+- The "Skill or command" paragraph of `src/apothem/skills/README.md`.
+
+## Sources
+
+- `src/apothem/skills/README.md` and `src/apothem/commands/README.md`, which
+  describe the two folders.
+- `src/apothem/commands/projectify.md`, the worked example in the decision.
+- Claude Code documentation on [skills](https://code.claude.com/docs/en/skills),
+  [subagents](https://code.claude.com/docs/en/sub-agents),
+  [hooks](https://code.claude.com/docs/en/hooks) and
+  [output styles](https://code.claude.com/docs/en/output-styles), and the
+  [skill format specification](https://agentskills.io/specification), read on
+  2026-12-23.

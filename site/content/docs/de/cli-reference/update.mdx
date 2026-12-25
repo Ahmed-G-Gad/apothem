@@ -2,136 +2,105 @@
 title: "update"
 description: "CLI-Referenz für den Befehl apothem update."
 machineTranslated: true
-sourceHash: "7e96f7b81b7e328d"
+sourceHash: "89bfe068fabf7ca4"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Installiert eine Harness-Adapterkonfiguration aus dem aktuellen gemeinsamen
-Profil neu.
+Schreibt die Konfiguration eines Harness aus Ihrem aktuellen Profil neu. Führen Sie
+den Befehl aus, nachdem Sie das Profil geändert oder Apothem auf eine neue Version
+aktualisiert haben. Er aktualisiert Apothem selbst nicht; siehe
+[Aktualisieren](/docs/install/updating).
 
-## Übersicht
+## Syntax
 
 ```
 apothem update --harness NAME|all [--profile PATH] [--dry-run]
-                [--project PATH]
+                [--project PATH] [--include-absent]
                 [--quiet|-q] [--verbose|-v]
                 [--format plain|json] [--json] [--no-color]
 ```
 
-`update` materialisiert die Harness-Ausgabe aus dem aktuellen gemeinsamen Profil
-neu. Der Befehl verwendet dieselbe Profilvalidierung, dieselbe Auswahl mit
-`--harness all`, dieselbe Prüfung des Projekt-Geltungsbereichs, dasselbe
-Dry-Run-Verhalten und denselben JSON-Umschlag wie `install` und gibt dieselben
-Empfehlungshinweise aus, einschließlich des Hinweises `instruction_override`,
-wenn eine Datei von Ihnen ein Werkzeug daran hindert, das zu laden, was Apothem
-schreibt (siehe [`install`](/docs/cli-reference/install)). Wie `install`
-zeichnet er den aufgelösten `--project`-Ordner auf und verschiebt eine
-Installation, die unter einer anderen Schreibweise dieses Ordners aufgezeichnet
-ist, auf diese. Er warnt außerdem vor einer Datei, die einen BEGIN-Marker ohne
-nachfolgenden END-Marker enthält: Der Text nach diesem Marker bleibt, wie er
-ist, und der Block von Apothem wird getrennt davon geschrieben, daher nennt die
-Warnung die Zeile des Markers, gibt einen nummerierten Schritt, der diese Zeile
-ändert, und sagt, den END-Marker nicht stattdessen wieder hinzuzufügen, was
-dann zwei Apothem-Blöcke hinterließe (siehe
-[Fehlerbehebung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
-Eine Datei, die zwei oder mehr vollständige Blöcke zwischen den Markern von
-Apothem enthält, bleibt unverändert, mit einer Warnung, die jeden Block mit
-seinen Zeilen nennt (siehe
-[Eine Datei enthält zwei Blöcke zwischen den Markern von Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)).
-Eine Datei, in der Apothem seinen Block nicht von Ihrem Text unterscheiden
-kann, etwa wenn sein Block in einem Codeblock von Ihnen steht, bleibt
-unverändert, solange ein Installationsdatensatz sie auflistet (ein
-Installations-Ledger, der nicht gelesen werden kann, zählt als solcher; ein
-Datensatz unter einer anderen Schreibweise des Ordners, etwa Ihr
-Home-Verzeichnis, über einen Link erreicht, zählt ebenfalls, wie bei der
-Deinstallation, wenn die Schreibweise, unter der Sie ausführen, noch eine
-eigene Installation hat und das Werkzeug die
-[gemeinsamen Ordner in Ihrem Home-Verzeichnis](/docs/cli-reference/install#folders-in-your-home-directory)
-schreibt), mit einer Warnung, die jedes Markerpaar darin und dessen Behebung
+`update` prüft das Profil, gibt Hinweise aus, behandelt gemeinsam genutzte Ordner in
+Ihrem Home-Verzeichnis und formt sein JSON so wie [`install`](/docs/cli-reference/install).
+Diese Seite beschreibt die Unterschiede.
+
+## Was eine Aktualisierung ändert
+
+- **Dateien.** Eine Datei, die Apothem schreibt, wird neu geschrieben, wenn sie abweicht.
+- **Ordner.** Ein Skill-Ordner oder ein Ordner innerhalb der Unterstützungsdateien wie
+  `hooks/lib/` wird als Ganzes ersetzt, wenn irgendetwas darin abweicht. Eine Datei,
+  die Sie darin hinzugefügt haben, oder eine Apothem-Datei, die Sie dort bearbeitet
+  haben, liegt danach nur noch in der Sicherung unter `~/.apothem/backups/`.
+  Verschieben Sie solche Dateien vor der Aktualisierung heraus.
+- **Ihre Dateien neben denen von Apothem.** Eigene Dateien und Ordner, die direkt in
+  einem Ordner liegen, in den Apothem schreibt, etwa `.apothem/support/hooks/mine.py`,
+  werden nicht angerührt.
+- **Dateien, die dieses Release nicht mehr enthält.** Die Aktualisierung sichert und
+  entfernt einen Befehl, einen Skill, einen Subagenten, eine Regel oder eine
+  Unterstützungsdatei aus einem früheren Release, wenn das Installationsprotokoll
+  zeigt, dass Apothem die Datei geschrieben hat, und sie unverändert ist. `rollback`
+  stellt sie nicht wieder her, und `--dry-run` und
+  [`diff`](/docs/cli-reference/diff) führen sie nicht auf. Eine Kopie, die Sie
+  geändert haben, bleibt mit einer Warnung erhalten, ebenso eine aus einem Release,
+  das keine SHA-256 erfasst hat: Entfernen Sie sie von Hand, wenn Sie sie nicht mehr
+  brauchen. In einem gemeinsam genutzten Ordner im Home-Verzeichnis bleibt die Kopie,
+  bis die letzte Installation, die sie aufführt, aktualisiert oder deinstalliert wird.
+
+Ein Skill-Ordner in Ihrem Home-Verzeichnis, den Apothem nicht geschrieben hat oder bei
+dem es das nicht nachweisen kann, wird mit einer Warnung übersprungen, die die Abhilfe
 nennt (siehe
-[Apothem kann seinen Block nicht von Ihrem Text unterscheiden](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-Das gilt auch neben einem BEGIN-Marker, der kein Markerpaar beginnt, etwa dem,
-was vom Block von Apothem übrig ist, nachdem sein END-Marker verloren ging: Die
-Warnung nennt diesen BEGIN-Marker zuerst, und jede nummerierte Behebung in der
-Warnung ändert ihn. Ohne Installationsdatensatz ist ein Markerpaar, das Sie in
-Code zitieren, Ihr Text, und die Aktualisierung fügt ihren Block danach ein, mit
-oder ohne einen solchen BEGIN-Marker, es sei denn, das Paar enthält genau den
-Block, den die Aktualisierung schreibt: Dann lässt sie die Datei unverändert,
-mit der Warnung. Eine Datei, in der ein BEGIN-Marker außerhalb von Code seinen
-END-Marker in Code hat, mit einem weiteren Markerpaar danach, bleibt mit der
-Warnung unverändert, ob mit oder ohne Datensatz. Eine Regel in Ihrem Profil, die
-einen Codeblock öffnet und nie schließt, verursacht das für den Block, den die
-Aktualisierung schreibt, nicht: Die Aktualisierung schließt diesen Codeblock am
-Ende des Blocks. Ein Block, den ein früheres Release aus einer solchen Regel
-geschrieben hat, hat keine solche schließende Zeile und kann es daher
-verursachen. Ein Codeblock von Ihnen, der oberhalb des Blocks von Apothem öffnet
-und nie schließt, ist ein anderer Fall: Eine schließende Zeile im Block schließt
-ihn, sodass der Block als Code gelesen wird, und die Aktualisierung, die einen
-solchen Block schreibt, warnt sofort und nennt den Codeblock, der oberhalb des
-BEGIN-Markers zu schließen ist. Ein Dry-Run liest die Datei, bevor etwas
-geschrieben wird, und zeigt daher nicht, dass der Block nach dem Schreiben als
-Code gelesen würde. In einem Dry-Run sagt die Warnung für eine unverändert
-gelassene Datei, dass Apothem "would leave the file as it is".
+[Ordner in Ihrem Home-Verzeichnis](/docs/cli-reference/install#folders-in-your-home-directory)).
 
-Eine Aktualisierung, die eine Datei wegen ihrer Markerzeilen unverändert lässt
-(zwei oder mehr vollständige Blöcke oder Markerpaare, die Apothem nicht zuordnen
-kann), endet als teilweise, wie eine Installation: Das Werkzeug erhält aus
-dieser Datei keinen aktuellen Apothem-Block, daher gibt sie statt der `✓`-Zeile
-auf der Standardfehlerausgabe eine `✗`-Zeile aus, die die Datei nennt, der
-`status` des `--format json`-Umschlags ist `"partial"`, die Warnung zu dieser
-Datei trägt `"detail": {"left_as_is": "1"}`, und der Exit-Code ist `2`. Jede
-Aktualisierung endet so, bis Sie die Markerzeilen korrigieren, die die Warnung
-nennt; ein Marker-Beispiel von Ihnen in einem Codeblock hält eine solche Datei
-ebenfalls zurück, bis Sie seine BEGIN-Markerzeile ändern. Ohne `--quiet` endet
-eine solche Aktualisierung mit `--harness all` mit einer Zusammenfassungszeile,
-die statt mit `✓` mit `!` beginnt und die unverändert gelassenen Dateien zählt:
+## Dateien, die unverändert bleiben
+
+Eine Aktualisierung lässt eine Datei unverändert, wenn Apothem seinen eigenen Block
+nicht von Ihrem Text unterscheiden kann: Die Datei
+[enthält zwei Blöcke zwischen Apothems Markierungen](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers),
+oder ihre Markierungszeilen
+[können Apothems Block oder Ihren Text kennzeichnen](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text).
+Alles andere schreibt sie, gibt eine Warnung mit einer nummerierten Abhilfe aus und
+endet als teilweise ausgeführt: Eine `✗`-Zeile nennt die Datei, und der Exit-Code ist
+`2`. Jede Aktualisierung endet so, bis Sie die Korrektur umgesetzt haben. Mit
+`--harness all` lautet die Zusammenfassungszeile
 `! Updated <n> harnesses (<m> files written); <k> file(s) left as they are, named above.`
-Ein Dry-Run endet weiterhin mit `status` `"dry_run"` und Exit-Code `0`.
 
-In jedem Ordner, in den Apothem schreibt (ein Skills-Ordner, die
-Unterstützungsdateien unter `.apothem/support/`), vergleicht `update` jeden
-Eintrag, den er schreibt. Ein Dateieintrag wird neu geschrieben, wenn er
-abweicht. Ein Ordnereintrag (ein Skill, der Skill-Ordner eines Befehls oder ein
-Ordner innerhalb der Unterstützungsdateien wie `hooks/lib/`) wird als Ganzes
-ersetzt, wenn irgendetwas darin von dem abweicht, was dieses Release dort
-schreibt: Die Aktualisierung sichert ihn zuerst unter `~/.apothem/backups/`,
-daher ist eine Datei, die Sie darin hinzugefügt haben, oder eine Apothem-Datei,
-die Sie bearbeitet haben, danach nicht mehr darin. Kopieren Sie eine solche
-Datei aus dem Backup-Satz, oder verschieben Sie sie vor der Aktualisierung
-heraus. Eine Datei von Ihnen direkt in einem Ordner, in den Apothem schreibt
-(etwa `.apothem/support/hooks/mine.py`), und Ihre eigenen Ordner neben denen
-von Apothem werden nicht angetastet.
+Eine BEGIN-Markierung ohne END-Markierung hält die Aktualisierung nicht auf. Sie
+schreibt Apothems Block getrennt von dieser Markierung und warnt (siehe
+[Fehlerbehebung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)).
 
-Für die Adapter mit Projekt-Geltungsbereich, die Skills in Ihr Home-Verzeichnis
-schreiben (siehe
-[`install`](/docs/cli-reference/install#folders-in-your-home-directory)),
-bringt `update` auch diese Ordner auf den aktuellen Stand und gibt denselben
-`Note:` aus, der sie benennt. Ein Adapter, der installiert wurde, bevor er Skills
-schrieb, erhält sie bei seiner nächsten Aktualisierung. Ein Skill-Ordner, den
-Apothem nicht geschrieben hat oder bei dem es nicht nachweisen kann, dass es ihn
-geschrieben hat, wird mit einer Warnung übersprungen, die die Behebung nennt, wie bei
-[`install`](/docs/cli-reference/install#folders-in-your-home-directory).
-Eine Installation, die den gemeinsamen Skills-Ordner früher geschrieben hat, wird
-bei ihrer nächsten Aktualisierung in die Form umgeschrieben, die alle
-Installationen gemeinsam verwenden; jeder geänderte Ordner wird zuvor gesichert.
+Eine verlinkte Datei oder eine, die kein UTF-8-Text ist, bricht die Aktualisierung dagegen
+ab: siehe
+[Eine Datei, in die Apothem nicht schreiben darf](/docs/cli-reference/install#a-file-apothem-may-not-write).
 
-Der Alias in Verlaufsform `apothem updating` (auch als `apothem Updating`
-akzeptiert) wird auf denselben Handler aufgelöst.
+## Werkzeugerkennung
+
+`update` wendet die [Werkzeugprüfung](/docs/cli-reference/install#tool-detection) nur
+dort an, wo eine neue Installation entstehen würde:
+
+| Auswahl | Verhalten |
+|---|---|
+| `--harness NAME`, installiert | Wird aktualisiert, ob sein Werkzeug gefunden wird oder nicht. Wird es nicht gefunden, schlägt ein `Note:` `apothem uninstall --harness NAME` vor. |
+| Installiert, aber Apothems Block fehlt in seiner Datei | Wird aktualisiert, ob sein Werkzeug gefunden wird oder nicht, damit der von `verify` ausgegebene Befehl funktioniert. |
+| `--harness NAME`, nicht installiert | Wird installiert, wenn sein Werkzeug gefunden wird. Andernfalls Abbruch mit Exit-Code 1 und `harness.tool_absent`. |
+| `--harness all` | Aktualisiert die installierten Harnesses. Installiert einen noch nicht installierten, wenn sein Werkzeug gefunden wird, mit einem Hinweis, der ihn als neu erkannt nennt. Überspringt die übrigen und listet sie auf. |
+
+`--include-absent`, `APOTHEM_INCLUDE_ABSENT=1` und `install.include_absent` im Profil
+schalten die Prüfung ab.
 
 ## Optionen
 
 | Option | Beschreibung |
 |---|---|
-| `--harness NAME` | Zu aktualisierender Harness-Adapter oder `all` für die registry-weite Menge (erforderlich). Bei `all` werden Harnesses übersprungen, die in `exclude_harnesses` des Profils aufgeführt sind; ein ausdrücklich benannter Harness wird dagegen auch dann aktualisiert, wenn er aufgeführt ist. |
-| `--profile PATH` | Pfad zur YAML-Datei des gemeinsamen Profils. Standard: `~/.config/apothem/profile.yaml`. |
-| `--dry-run` | Vorschau der Aktualisierung, ohne Dateien zu schreiben. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projekt-Geltungsbereich. Erforderlich, wenn die ausgewählte Harness-Menge Adapter mit Projekt-Geltungsbereich enthält. |
-| `--quiet`, `-q` | Unterdrückt informative Ausgaben; nur Fehler werden ausgegeben. |
+| `--harness NAME` | Zu aktualisierender Harness oder `all` (erforderlich). `all` überspringt die `exclude_harnesses` des Profils; ein Harness, den Sie nennen, wird auch dann aktualisiert, wenn er dort steht. |
+| `--profile PATH` | Zu verwendendes Profil (Standard: `~/.config/apothem/profile.yaml`). |
+| `--dry-run` | Vorschau, ohne Dateien zu schreiben. |
+| `--project PATH` | Projektordner. Erforderlich, wenn ein projektbezogener Harness ausgewählt ist. |
+| `--include-absent` | Installiert einen noch nicht installierten Harness auch dann, wenn sein Werkzeug auf diesem Rechner nicht gefunden wird. |
+| `--quiet`, `-q` | Gibt nur Fehler aus. |
 | `--verbose`, `-v` | Gibt zusätzliche Diagnoseausgaben aus. |
 | `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
 | `--json` | Kurzform für `--format json`. |
-| `--no-color` | Deaktiviert ANSI-Farbcodes in der Ausgabe. |
-| `-h`, `--help` | Zeigt die Hilfe an und beendet den Befehl. |
+| `--no-color` | Schaltet ANSI-Farbcodes in der Ausgabe ab. |
+| `-h`, `--help` | Zeigt die Hilfe und beendet den Befehl. |
 
 ## JSON-Ausgabe
 
@@ -152,31 +121,29 @@ akzeptiert) wird auf denselben Handler aufgelöst.
 }
 ```
 
-`--dry-run` gibt `status: "dry_run"` und `files_written: []` zurück. Eine
-Aktualisierung, die eine Datei wegen ihrer Apothem-Markerzeilen unverändert
-gelassen hat, gibt `status: "partial"` zurück und beendet sich mit Code `2`.
+`--dry-run` liefert `"status": "dry_run"` und ein leeres `files_written` und endet mit
+`0`, selbst wenn eine Datei unverändert bleiben würde. Eine Aktualisierung, die eine
+Datei unverändert gelassen hat, liefert `"status": "partial"`, und der
+`warnings`-Eintrag dieser Datei enthält `"detail": {"left_as_is": "1"}`.
 
 ## Beispiele
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness claude-code --dry-run
 apothem update --harness all --project . --dry-run --json
-apothem Updating --harness claude-code   # continuous-form alias
-apothem updating --harness claude-code   # lowercase variant
 ```
 
 ## Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
-| 0 | Adapter erfolgreich aktualisiert oder Dry-Run sauber geplant |
-| 1 | Erwarteter Validierungs-, Profil-, Harness-, Projekt- oder Adapterfehler |
-| 2 | Teilweise: Ein Batch hat nach mindestens einem Schreibvorgang angehalten, oder die Aktualisierung hat eine Datei, in der Apothem seinen Block hält, wegen ihrer Apothem-Markerzeilen unverändert gelassen; `status` ist `"partial"` |
-| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Unter `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
+| 0 | Aktualisiert, oder ein Probelauf wurde fehlerfrei geplant. |
+| 1 | Ein erwarteter Fehler im Profil, Harness, Projekt oder Adapter, oder ein Schreibvorgang, der fehlschlug und rückgängig gemacht wurde. |
+| 2 | Teilweise ausgeführt: Der Lauf [stoppte, und etwas, das er geschrieben hat, ist noch da](/docs/cli-reference/install#an-install-that-fails-partway), oder die Aktualisierung ließ eine Datei wegen ihrer Apothem-Markierungszeilen unverändert. |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 
 ## Siehe auch
 
-- `apothem updating` — Alias in Verlaufsform für diesen Befehl (hier dokumentiert; die CLI akzeptiert beide Formen)
-- [apothem install](/docs/cli-reference/install) — Erstinstallation
-- [Aktualisierungsleitfaden](/docs/install/updating) — Aktualisierungspfade je Installer
+- `apothem updating` und `apothem Updating`: Aliasse dieses Befehls
+- [apothem install](/docs/cli-reference/install): Erstinstallation
+- [Anleitung zum Aktualisieren](/docs/install/updating): Apothem selbst auf eine neue Version aktualisieren

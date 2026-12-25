@@ -1,187 +1,144 @@
 ---
 title: "Lista de verificação de sincronização entre máquinas"
-description: "Procedimento de verificação para confirmar que o adaptador do Claude Code instala, valida e desinstala corretamente em um host novo, com verificações completas de portabilidade."
+description: "Procedimento para confirmar que o adaptador do Claude Code instala, valida e desinstala corretamente em uma máquina nova, com verificações completas de portabilidade."
 machineTranslated: true
-sourceHash: "b241d44d7e0005f9"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Escopo.** Esta lista de verificação verifica a camada de portabilidade de instalação / desinstalação do **adaptador do Claude Code** em um segundo host novo. Os demais harnesses têm suas próprias receitas de verificação por host, documentadas em [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses).
-
-> **Dois caminhos, dois papéis.** Mantenha-os separados ao ler esta lista de verificação. `$HOME/.apothem` é o **diretório do motor** (engine home): é onde a árvore de código-fonte é clonada e de onde os instaladores leem, substituível com `APOTHEM_HOME`. `~/.claude/` é a **raiz de configuração do Claude Code**: a superfície de saída do adaptador, onde o `settings.json` materializado e a subárvore de suporte são gravados. O motor nunca é instalado em `~/.claude/`; substitua pelo caminho de saída nativo do adaptador ao validar outro harness.
-
-> **Verificação conduzida pelo operador da camada de portabilidade de instalação / desinstalação em um segundo host novo.** O nível de publicação (`vX.Y.Z`) foi escrito em um único host Windows; a afirmação de portabilidade (`CLAUDE.md` `portability: universal`) precisa de um exercício de ponta a ponta em um segundo host antes que a invariante multi-host tenha peso. Esta lista de verificação é a receita canônica de verificação no segundo host (adaptador do Claude Code).
-
+sourceHash: "785544f6b6b279c8"
 ---
 
-## 1. Pré-condições no segundo host
+Execute isto em uma segunda máquina, recém-preparada, para conferir que o Apothem instala, passa nas verificações e desinstala nela. Cobre o adaptador do Claude Code; as [páginas dos harnesses](/docs/harnesses) dizem o que conferir nas outras ferramentas.
 
-Execute no segundo host antes de iniciar a verificação:
+Duas pastas são fáceis de confundir:
 
-| Item | Comando | Esperado |
-|------|---------|----------|
-| Git instalado | `git --version` | Git 2.40+ |
-| Python 3.10+ disponível | `python3 --version` (POSIX) ou `py -3 --version` (Windows) | 3.10 / 3.11 / 3.12 / 3.13 |
-| Autenticação no GitHub (opcional, para clonagem autenticada / verificações de API) | `gh auth status` | Conectado com a conta autorizada do repositório ao usar fluxos de trabalho autenticados |
-| Shell disponível | `bash --version` (POSIX) ou `pwsh --version` (Windows) | Bash 4+ ou PowerShell 7+ |
-| Nenhum diretório do motor pré-existente | `ls "$HOME/.apothem" 2>&1` | "No such file or directory" — se presente, faça backup antes de prosseguir |
+- `$HOME/.apothem` contém a árvore de código-fonte. `APOTHEM_HOME` a move.
+- `~/.claude/` é onde o Claude Code lê a configuração dele e onde o adaptador grava. Nunca faça um clone dentro dela.
 
-## 2. Verificação de clonagem e instalação
+## 1. Antes de começar
 
-Execute no segundo host:
+| Você precisa de | Verificação | Esperado |
+|---|---|---|
+| Git | `git --version` | Imprime uma versão |
+| Python | `python3 --version`, ou `py -3 --version` no Windows | 3.10 a 3.15 |
+| Um shell | `bash --version` ou `$PSVersionTable.PSVersion` | Qualquer `sh`; PowerShell 5.1 ou mais recente |
+| Claude Code | `claude --version` | Instalado, ou defina `APOTHEM_INCLUDE_ABSENT=1` para pular a verificação da ferramenta |
+| `gpg` e a [chave do mantenedor](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) | `gpg --list-keys` | Necessário só na seção 3 |
+| Nenhuma instalação anterior | `ls "$HOME/.apothem"` | "No such file or directory". Se existir, faça um backup antes. |
+
+## 2. Instale a partir de um clone
+
+Um instalador que você executa pelo caminho dentro de um clone instala esse clone. Ele não procura uma versão publicada nem confere uma assinatura.
 
 ```bash
-# Clone the published repo to the engine home. This is NOT ~/.claude — that
-# is the Claude Code configuration root the adapter writes into, and cloning
-# a source tree on top of it would bury the harness's own config.
 git clone https://github.com/ahmed-g-gad/apothem.git "$HOME/.apothem"
 cd "$HOME/.apothem"
 
-# (POSIX path) Run scripts/installer/install.sh dry-run first
-bash scripts/installer/install.sh --dry-run                                    # exit 0; prints Dry-run complete — no changes were made.
+# Linux and macOS
+bash scripts/installer/install.sh --dry-run     # exit 0, ends with: Dry-run complete — no changes were made.
+bash scripts/installer/install.sh               # exit 0
 
-# (POSIX path) Run scripts/installer/install.sh for real
-bash scripts/installer/install.sh                                               # exit 0; idempotent
-
-# (Windows path) PowerShell parallel
-pwsh -File scripts/installer/install.ps1 -DryRun                                # exit 0; prints Dry-run complete - no changes were made.
-pwsh -File scripts/installer/install.ps1                                        # exit 0
+# Windows
+pwsh -File scripts/installer/install.ps1 -DryRun
+pwsh -File scripts/installer/install.ps1
 ```
 
-Registre o código de saída e o banner de stdout de cada comando. Grave em `<second-host>/.audit/cross-machine-clone-install.md`.
-
-## 3. A disciplina dos quatro elementos (conforme `src/apothem/rules/production-ready-prs.md`)
-
-Verifique cada uma das quatro invariantes no segundo host:
-
-### 3.1 Segurança do destino existente
+**Execute de novo, cinco vezes seguidas:**
 
 ```bash
-# Re-run installer at the same destination.
-bash scripts/installer/install.sh                                               # POSIX
-pwsh -File scripts/installer/install.ps1                                        # Windows
+for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done        # Linux and macOS
+1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }    # Windows
 ```
 
-**Esperado:** o instalador detecta o diretório do motor existente e faz checkout da tag de lançamento nele em vez de reinstalar ou duplicar; código de saída 0.
+Cada execução sai com 0, não muda nada depois da primeira e não deixa arquivos duplicados. Os instaladores nunca editam o perfil do seu shell.
 
-### 3.2 Verificação de pré-requisitos
+## 3. Instale uma versão publicada
+
+Uma cópia do instalador fora de qualquer clone baixa a versão mais recente e confere a assinatura dela. Use isso para testar o caminho de publicação sem tocar na árvore de código-fonte de `~/.apothem`:
 
 ```bash
-# Run from a copy outside any checkout, with git not on PATH.
-d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/" && PATH=<directory holding python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"                            # POSIX (no git)
+d="$(mktemp -d)" && cp scripts/installer/install.sh "$d/"
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the source tree is in $d/apothem
+APOTHEM_HOME="$d/apothem" bash "$d/install.sh"      # exit 0; the same folder, updated in place
 ```
 
-**Esperado:** o instalador se recusa a executar; emite um diagnóstico explícito "git not found"; código de saída diferente de zero.
+```powershell
+$d = Join-Path $env:TEMP "apothem-check"; New-Item -ItemType Directory $d
+Copy-Item scripts/installer/install.ps1 $d
+$env:APOTHEM_HOME = "$d\apothem"; pwsh -File "$d\install.ps1"
+Remove-Item Env:APOTHEM_HOME
+```
 
-### 3.3 Reexecução idempotente
+O comando `apothem` agora executa essa cópia: rode o instalador da seção 2 mais uma vez para apontá-lo de volta ao clone. Backups e registros de instalação vão para `~/.apothem`, seja qual for o valor de `APOTHEM_HOME`. [Variáveis de ambiente do instalador](/docs/how-to/installer-environment-variables) lista as demais.
+
+**Sem git, o instalador precisa recusar:**
 
 ```bash
-# Run installer N times back-to-back.
-for i in 1 2 3 4 5; do bash scripts/installer/install.sh; done                  # POSIX
-1..5 | ForEach-Object { pwsh -File scripts/installer/install.ps1 }              # Windows
+PATH=<folder with python3, click, rich and coreutils, but no git> /bin/sh "$d/install.sh"
 ```
 
-**Esperado:** cada invocação termina com código 0; nenhum efeito colateral após a primeira invocação; nenhum arquivo duplicado; nenhuma duplicação de RC do shell-profile.
+Esperado: `git not found in PATH` e uma saída diferente de zero.
 
-### 3.4 Configurável por variáveis de ambiente
+## 4. Execute as verificações
 
-```bash
-# Install to a non-default engine home. APOTHEM_HOME is the destination
-# override the installers actually read; see the installer-environment-variables
-# reference for the full set.
-APOTHEM_HOME=/tmp/alt-apothem bash scripts/installer/install.sh                 # POSIX
-$env:APOTHEM_HOME='C:\tmp\alt-apothem'; pwsh -File scripts/installer/install.ps1   # Windows
-```
-
-**Esperado:** o instalador respeita a variável de ambiente; o padrão `$HOME/.apothem` NÃO é criado; o destino alternativo contém o layout esperado.
-
-## 4. Verificação do conjunto de validadores (pós-instalação)
+Elas precisam das ferramentas de desenvolvimento: `pip install -e ".[dev]"` em um ambiente virtual.
 
 ```bash
 cd "$HOME/.apothem"
-make validate                                                 # conformity gate --all --strict; exit 0
-make headers-doctor                                           # file-header-grep → passed:true
-make ai-surfaces-doctor                                       # multi-surface-coherence → passed:true
-make plans-doctor                                             # no-global-plans + plans-discipline-language
-make lint                                                     # ruff check + ruff format --check + mypy
-make test                                                     # exit 0, no failures
+make validate               # the conformity gate, strict
+make ai-surfaces-doctor     # instruction files agree with each other
+make plans-doctor           # plans location and wording
+make lint                   # ruff check, ruff format --check, mypy
+make test                   # the whole test suite
 ```
 
-**Esperado:** todos os portões em verde. Registre os códigos de saída e as linhas de resumo.
+Todos os comandos saem com 0.
 
-## 5. Verificação da desinstalação
+## 5. Desinstale
 
-Execute estes comandos a partir de `$HOME/.apothem`, a pasta para a qual a seção 4
-mudou. A desinstalação remove o shim `apothem`, então as linhas de `verify`
-iniciam o engine a partir do código-fonte mantido com `python3 -m`, que lê módulos
-primeiro da pasta atual: execute-as somente a partir dessa pasta ou de outra pasta
-em que você confia.
+Execute a partir de `$HOME/.apothem`. A desinstalação remove o comando `apothem`, então `verify` parte do código-fonte mantido com `python3 -m`, que lê primeiro os módulos da pasta atual: use só esta pasta ou outra em que você confie.
 
 ```bash
-# POSIX path — interactive uninstall
-bash scripts/installer/uninstall.sh                           # answers: "y" to confirm
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/uninstall.sh             # answer y
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 
-# Re-install from the kept checkout, then uninstall non-interactively
-bash scripts/installer/install.sh
-bash scripts/installer/uninstall.sh --yes
-PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code    # reports the harness as not installed
+bash scripts/installer/install.sh               # install again from the kept clone
+bash scripts/installer/uninstall.sh --yes       # no question this time
+PYTHONPATH="$HOME/.apothem/src/apothem/_vendor:$HOME/.apothem/src" python3 -m apothem verify --harness claude-code
 ```
 
-**Esperado:** o fluxo interativo solicita confirmação; `--yes` dispensa a
-solicitação em execuções em lote; os dois fluxos deixam a raiz de configuração
-do Claude Code livre de arquivos materializados pelo Apothem; o shim `apothem` é
-removido (`~/.local/bin/apothem`; o shim `apothem.cmd` em
-`%LOCALAPPDATA%\Microsoft\WindowsApps` é removido somente por `uninstall.ps1`).
+Depois de cada desinstalação:
 
-## 6. Verificação das salvaguardas de segurança
+- `verify` sai com 1 e diz que o harness está `NOT verified`.
+- `~/.claude/` não contém nenhum arquivo que o Apothem gravou.
+- O comando sumiu: `~/.local/bin/apothem`, ou no Windows `apothem.cmd` em `%LOCALAPPDATA%\Microsoft\WindowsApps`, que só `uninstall.ps1` remove.
 
-A salvaguarda do desinstalador é uma verificação de formato da árvore de código-fonte, não um arquivo sentinela: ela só prossegue quando o alvo contém `src/apothem/` junto com `pyproject.toml` ou `.claude-plugin/`. Execute estas sondagens com `APOTHEM_HOME`, a variável que o script lê. Uma sondagem escrita contra uma variável ignorada pelo script não testa a salvaguarda: ela executa o desinstalador contra a sua instalação real.
+## 6. Confira que o desinstalador recusa a pasta errada
+
+Ele só roda em uma pasta que contenha `src/apothem/` e `pyproject.toml` ou `.claude-plugin/`.
+
+**Defina a variável exatamente como mostrado.** Com `APOTHEM_HOME` vazia ou escrita errado, o script usa `~/.apothem` e desinstala sua instalação real.
 
 ```bash
-# Run uninstall against a directory that is not an apothem source tree.
-mkdir -p /tmp/not-an-apothem-install
-APOTHEM_HOME=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
+e="$(mktemp -d)"
+APOTHEM_HOME="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_SOURCE="$e" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME="$HOME" bash scripts/installer/uninstall.sh --yes
+APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes
 ```
 
-**Esperado:** o desinstalador se recusa e emite `No apothem source found at /tmp/not-an-apothem-install — nothing to uninstall`; código de saída diferente de zero. O caminho NÃO foi tocado.
+Cada uma sai com 1 e não remove nada:
 
-```bash
-# Run uninstall against $HOME and /.
-APOTHEM_HOME=$HOME bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-APOTHEM_HOME=/ bash scripts/installer/uninstall.sh --yes 2>&1 | tail -3
-```
+| Teste | Mensagem |
+|---|---|
+| `APOTHEM_HOME` em uma pasta vazia | `No Apothem source found at <folder> — nothing to uninstall` |
+| `APOTHEM_SOURCE` em uma pasta vazia | `APOTHEM_SOURCE is not an Apothem source tree: <folder>` |
+| `APOTHEM_HOME` na sua pasta do usuário ou em `/` | A primeira mensagem, ou `Could not create the lock` quando você não pode gravar ao lado dessa pasta |
 
-**Esperado:** `APOTHEM_HOME=$HOME` e `APOTHEM_HOME=/` recusam cada um com o diagnóstico `No apothem source found at …`, e nenhum dos dois toca o sistema de arquivos. Um `APOTHEM_HOME` vazio fica de fora de propósito: ele recai em `~/.apothem`, onde pode haver uma instalação real.
+## 7. Registre o resultado
 
-```bash
-# An explicit APOTHEM_SOURCE that is not a source tree is rejected separately.
-APOTHEM_SOURCE=/tmp/not-an-apothem-install bash scripts/installer/uninstall.sh --yes
-```
+- [ ] Seção 1: tudo está no lugar
+- [ ] Seção 2: o clone instala, e executar de novo não muda nada
+- [ ] Seção 3: a versão publicada instala em `APOTHEM_HOME`, e uma máquina sem git é recusada
+- [ ] Seção 4: todas as verificações saem com 0
+- [ ] Seção 5: as duas desinstalações não deixam nada para trás
+- [ ] Seção 6: toda pasta errada é recusada
 
-**Esperado:** recusa com `APOTHEM_SOURCE is not an apothem source tree: /tmp/not-an-apothem-install`; código de saída diferente de zero.
-
-## 7. Relatório
-
-Após a execução no segundo host, registre os resultados em:
-
-- `<second-host>/.audit/cross-machine-clone-install.md` (resultados dos comandos de clonagem e de instalação)
-- `<second-host>/.audit/cross-machine-validators.md` (resultados dos validadores da Seção 4)
-- `<second-host>/.audit/cross-machine-uninstall.md` (resultados de desinstalação e de segurança das Seções 5–6)
-
-Comunique os achados ao mantenedor:
-
-- ✅ todas as invariantes da disciplina dos quatro elementos se sustentam, todos os portões de validadores estão em verde e todas as salvaguardas da desinstalação recusaram alvos inseguros → a afirmação `portability: universal` da publicação fica verificada de ponta a ponta
-- ❌ qualquer falha → abra uma issue em `https://github.com/ahmed-g-gad/apothem/issues/new` com a seção que falhou e a saída capturada; o mantenedor faz a triagem
-
-## 8. Critérios de aceitação
-
-- [ ] §1 pré-condições atendidas
-- [ ] §2 a clonagem e a instalação têm êxito tanto em shells POSIX quanto em shells Windows
-- [ ] §3 a disciplina dos quatro elementos se sustenta (segurança do destino existente; pré-requisitos verificados; idempotente; configurável por variável de ambiente)
-- [ ] §4 todos os portões de validadores em verde
-- [ ] §5 a desinstalação interativa tem êxito; `--yes` tem êxito sem solicitação
-- [ ] §6 cada recusa de salvaguarda é disparada
-- [ ] §7 resultados registrados nos caminhos de auditoria documentados
-
-Quando todas as caixas de seleção acima estiverem marcadas em um segundo host novo, a verificação de sincronização entre máquinas está concluída e a afirmação `portability: universal` fica verificada de ponta a ponta.
+Faça isso uma vez no Windows e uma vez no Linux ou no macOS. Guarde o código de saída e as últimas linhas de cada comando; a pasta `.audit/` do clone é ignorada pelo git. Se um passo falhar, [abra uma issue](https://github.com/ahmed-g-gad/apothem/issues/new) com a seção e a saída.

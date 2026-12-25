@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """REUSE.toml attributes the plugin tree's vendored copies like the originals.
 
 The assembler copies the engine, ``_vendor`` included, into

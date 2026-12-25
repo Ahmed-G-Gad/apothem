@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A test run that skips ``tests/conftest.py`` still cannot write the real home.
 
 Three ways of running a copied test file once sent installs into a developer's
@@ -63,6 +61,7 @@ _ROOT_VARIABLES = (
     "HOMEPATH",
     "CODEX_HOME",
     "CLAUDE_CONFIG_DIR",
+    "HERMES_HOME",
     "CLAUDE_PLUGIN_DATA",
     "XDG_CONFIG_HOME",
     "XDG_STATE_HOME",
@@ -169,6 +168,7 @@ def test_the_pytester_cases_pass(tmp_path: Path) -> None:
         {
             "HOME": str(home),
             "USERPROFILE": str(home),
+            "LOCALAPPDATA": str(home / "AppData" / "Local"),
             **dict.fromkeys(_TEMPORARY_VARIABLES, str(temporary)),
             _REPO_VARIABLE: str(_REPO_ROOT),
             "PYTHONPATH": os.pathsep.join((str(_REPO_ROOT / "src"), str(_REPO_ROOT))),
@@ -229,6 +229,8 @@ def fake_home(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> Pat
         monkeypatch.setenv(name, str(home))
     for name in _ROOT_VARIABLES:
         monkeypatch.delenv(name, raising=False)
+    # On Windows the Hermes home is below LOCALAPPDATA.
+    monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
     return home
 
 

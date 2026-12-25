@@ -1,0 +1,70 @@
+---
+title: "DeepSeek Harness"
+description: "Yang disiapkan Apothem untuk DeepSeek Harness: blok instruksi dan skill bersama, tempat masing-masing, variabel folder yang diikutinya, dan batas ukuran instruksinya."
+machineTranslated: true
+sourceHash: "44e17f33f07c5461"
+---
+
+Perintah `dsh` milik DeepSeek mendapat satu blok Apothem di berkas instruksinya, ditambah
+skill Apothem. Adapter-nya masih pratinjau.
+
+**DeepSeek Harness juga masih pratinjau pengembang.** README-nya menyatakan bahwa perubahan
+yang tidak kompatibel akan datang. Adapter mengikuti satu release candidate, yang disebut di
+`src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md`. Versi berikutnya
+bisa mengubah berkas yang dibacanya, jadi halaman ini diperiksa lagi untuk setiap rilis.
+
+## Instalasi
+
+```bash
+apothem install --harness deepseek-harness
+```
+
+## Yang ditulis
+
+`~/.dsh/` berarti folder yang sedang dipakai, jika Anda [memindahkannya](#pengaturan).
+
+| Path | Apa isinya |
+| --- | --- |
+| `~/.dsh/AGENTS.md` | Satu blok Apothem: aturan secara ringkas, profil Anda, dan path lengkap berkas pendukung. Dimuat pertama di setiap sesi. Teks Anda di sekitarnya tetap |
+| `~/.dsh/.apothem/support/agents/`, `hooks/` | Agen pembantu dan skrip hook, hanya untuk rujukan |
+| `~/.dsh/.apothem/` | Data Anda: `contexts/`, `learning/`, dan `memory/`. [Rencana](/docs/reference/plans-discipline) tetap di setiap proyek |
+| `~/.agents/skills/` | [Skill, dan perintah dalam bentuk skill](/docs/harnesses#skills-in-your-user-home). Jalankan sebagai `/<name>` |
+| `~/.config/apothem/rules/`, `templates/` | Aturan dan templat lengkap |
+
+- **Agen pembantu dan hook tidak berjalan.** DeepSeek Harness mendefinisikan subagen dalam kode plugin dan
+  tidak punya berkas hook.
+- **Kunci skill.** DeepSeek Harness membaca `name`, `description`, `disable-model-invocation`,
+  `user-invocable`, dan `metadata`. Ia tidak membaca `argument-hint` atau `allowed-tools`, jadi
+  petunjuk argumen dan daftar alat sebuah perintah tidak berefek. Skill yang tidak boleh dimulai model hanya berjalan saat
+  Anda mengetik namanya.
+- **Jaga teks Anda tetap pendek.** Secara bawaan ia memuat paling banyak 65.536 byte instruksi global Anda
+  per pesan. Saat `~/.dsh/AGENTS.md` dan `~/.agents/AGENTS.md` bersama-sama melewati
+  batas itu, ia membuang `~/.dsh/AGENTS.md`, beserta blok Apothem di dalamnya.
+- **Berkas proyek juga dimuat:** `AGENTS.md` dan `CLAUDE.md`, dari akar proyek turun ke
+  folder kerja. Jadi ia juga melihat blok Apothem yang ditulis instalasi lain di sana.
+- **Server MCP tetap milik Anda,** di `~/.dsh/cordis.patch.yml` dan `cordis.patch.yml`
+  milik setiap profil. Secara bawaan tidak ada yang diaktifkannya.
+- **Nama yang tidak disertakan:** `goal`, `plan`, dan `research`. Nama itu milik DeepSeek Harness atau milik
+  alat lain yang membaca `~/.agents/skills/`. Nama bawaannya yang lain (`/compact`,
+  `/export`, `/feedback`, `/permission`, `/timeline`, serta skill `office` dan
+  `dsh-badge`) tidak berbenturan dengan apa pun.
+
+**Browser dan desktop:** DeepSeek Harness tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+
+## Masalah dan perbaikan
+
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Instalasi memperingatkan soal `DSH_AGENTS_HOME` | Hapus pengaturannya, atau atur ke `~/.agents`. Lalu mulai DeepSeek Harness lagi |
+| Skill tidak muncul | Periksa `DSH_AGENTS_HOME` seperti di atas, dan bahwa rilis Anda adalah yang diikuti adapter |
+
+## Pengaturan
+
+| Variabel | Bawaan | Fungsinya |
+| --- | --- | --- |
+| `DSH_HOME` | `~/.dsh` | Folder DeepSeek Harness. Apothem membacanya dengan cara yang sama: `~` di awal berfungsi, dan path relatif bergantung pada folder tempat Anda berada. Path di dalam direktori home Anda yang diarahkan oleh tautan ke luar menghentikan instalasi dan pencopotan sebelum keduanya mengubah apa pun |
+| `DSH_AGENTS_HOME` | `~/.agents` | Tempat DeepSeek Harness mencari `skills/`. Instalasi tidak mengikutinya: alat lain memerlukan skill di `~/.agents/skills/` |
+
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

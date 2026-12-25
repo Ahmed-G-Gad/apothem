@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Removal of the stale paths earlier layouts wrote, and its dry-run preview.
 
 The sweep never walks into, deletes through, or backs up through a link. A
@@ -18,7 +16,6 @@ from apothem.lib import home_write_guard
 
 from .install_driver_backup import backup_existing
 from .install_driver_pathsafety import (
-    KEPT_LINKS,
     _is_lexically_within,
     _is_link,
     _is_relative_to,
@@ -28,6 +25,7 @@ from .install_driver_pathsafety import (
     _validate_target_path,
     _walk_without_links,
     _write_boundary,
+    kept_paths,
 )
 from .install_driver_types import (
     MaterializationOutcome,
@@ -53,6 +51,9 @@ def protected_by(stale: Path, protect: frozenset[Path]) -> Path | None:
     stale path a second name for the live folder, and removing it removes the
     live folder with it. A stale path *inside* a current target folder is a
     different case, a stale file in a current folder, and is swept as usual.
+
+    Returns:
+        That target, or ``None``.
     """
     resolved = _normalized(stale)
     for target in sorted(protect):
@@ -98,6 +99,9 @@ def stale_blocker(
     The live-target and link checks run before the write-path check, so a link
     that points out of the allowed root is kept with a warning rather than
     refused with an error, the same way in a dry run and a real run.
+
+    Returns:
+        The result to report, or ``None`` when the path may be swept.
     """
     live = protected_by(stale, protect)
     link = _link_below_floor(stale, allowed_root) if live is not None else None
@@ -150,16 +154,9 @@ def kept_link_warnings(
     """Return one warning per path a removal in *results* left in place.
 
     A path is a link the removal kept, a folder it could not read, or a file it
-    could not remove. Only ``\n`` separates the paths: a name may hold other
-    line breaks (``U+2028``, ``\x85``), which :meth:`str.splitlines` would
-    split on.
+    could not remove.
     """
-    return [
-        _kept_note(Path(kept))
-        for result in results
-        for kept in result.detail.get(KEPT_LINKS, "").split("\n")
-        if kept
-    ]
+    return [_kept_note(kept) for result in results for kept in kept_paths(result)]
 
 
 def links_left_in(
@@ -170,6 +167,9 @@ def links_left_in(
     The folder stays after an uninstall because the link is in it, and the
     link may point at a folder that is gone. Links *known* already carry a
     warning and are skipped.
+
+    Returns:
+        The warnings, in path order.
     """
     seen = {result.path for result in known}
     notes = []
@@ -221,6 +221,9 @@ def stale_needs_sweep(
 
     A stale path that is a *protect* path under another name, or is itself a
     link, is never swept.
+
+    Returns:
+        ``False`` also when nothing is at *stale*.
     """
     if not stale.exists() and not stale.is_symlink():
         return False
@@ -239,7 +242,12 @@ def preview_stale_sweep(
     allowed_root: Path,
     message: str,
 ) -> list[MaterializationResult]:
-    """Return what :func:`sweep_stale` would report for *stale*, writing nothing."""
+    """Return what :func:`sweep_stale` would report for *stale*, writing nothing.
+
+    Returns:
+        The outcome for *stale*, then a warning for each link it would keep; the blocker
+        alone when the path would stay.
+    """
     blocker = stale_blocker(stale, protect, allowed_root)
     if blocker is not None:
         return [blocker]
@@ -331,6 +339,9 @@ def sweep_stale(
     too, in every run. The sweep never removes a link, so an earlier removal
     cannot change a later path's outcome, and a later path that an earlier
     removal took away is reported absent.
+
+    Returns:
+        One result per stale path, then one per link kept inside it.
     """
     results: list[MaterializationResult] = []
     boundary = _write_boundary(allowed_root, root)

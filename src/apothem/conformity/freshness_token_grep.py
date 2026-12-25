@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag freshness-narrative phrases on shipped public surfaces.
 
 Why this enforcement exists. The freshness-facade rule
@@ -36,7 +34,7 @@ match as escaped literals. Matches inside fenced code blocks (triple
 backtick) are excluded — docs legitimately quote a forbidden phrase inside a
 sample or tool-output fence.
 
-Posture. The result carries an advisory flag, honoring apothem's agnostic
+Posture. The result carries an advisory flag, honoring Apothem's agnostic
 gate posture; CI opts into strict enforcement separately. Per the gate's
 advisory contract (``gate.py`` ``Advisory validators exit 0 even when they
 report findings``), ``_main`` always exits 0 — the verdict travels in the
@@ -112,9 +110,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, files_inspected,
-        passed, findings, advisory}``; each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, files_inspected, passed,
+            findings, advisory}``; each finding is flattened through
+            ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -210,6 +209,9 @@ def check(root: Path) -> GrepResult:
     Pre-conditions: ``root`` is the repository root (or an arbitrary subtree).
     Post-conditions: ``result.passed`` is True iff every shipped public
     surface contained zero denylisted phrases outside fenced code blocks.
+
+    Returns:
+        The report; ``files_inspected`` is the number of files in scope.
     """
     tokens = _load_tokens()
     pattern = _compile_tokens(tokens)

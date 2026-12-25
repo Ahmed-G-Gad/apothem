@@ -1,6 +1,6 @@
-// SPDX-License-Identifier: MIT
-
 'use client';
+
+// Gives the pages under a language prefix that language's interface text.
 
 import { I18nProvider } from 'fumadocs-ui/contexts/i18n';
 import { usePathname, useRouter } from 'next/navigation';
@@ -14,6 +14,7 @@ import {
 
 const ROUTED_SET = new Set<string>(ROUTED_LOCALES);
 
+/** The path without its leading locale folder. */
 function stripLocale(pathname: string): string {
   const segments = pathname.split('/').filter((s) => s.length > 0);
   if (segments.length > 0 && ROUTED_SET.has(segments[0]) && segments[0] !== DEFAULT_LOCALE) {

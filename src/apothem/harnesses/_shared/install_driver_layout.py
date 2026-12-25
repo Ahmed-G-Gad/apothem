@@ -1,16 +1,15 @@
-# SPDX-License-Identifier: MIT
-
 """Where an install places the corpus directories Apothem bodies cite.
 
 Apothem rules, skills, commands and helper definitions cite support files by
 repository-style paths: ``rules/<name>.md``, ``templates/...``,
-``schemas/...``, ``hooks/...`` and ``conformity/...``. Each harness install
-copies those directories to its own locations (``~/.claude/rules/`` and
-``~/.claude/.apothem/support/templates/`` for one, ``~/.config/apothem/rules/``
-for another). This module derives each location from the propagation
-manifest's install entries, so the text that tells the model where the files
-are (the instruction anchor's announcement and the per-skill reference note)
-names exactly the directories the install writes, and nothing it does not.
+``schemas/...``, ``agents/...``, ``hooks/...`` and ``conformity/...``. Each
+harness install copies those directories to its own locations
+(``~/.claude/rules/`` and ``~/.claude/.apothem/support/templates/`` for one,
+``~/.config/apothem/rules/`` for another). This module derives each location
+from the propagation manifest's install entries, so the text that tells the
+model where the files are (the instruction anchor's announcement and the
+per-skill reference note) names exactly the directories the install writes,
+and nothing it does not.
 """
 
 from __future__ import annotations
@@ -24,11 +23,14 @@ from typing import Final
 from apothem.lib.propagation import HarnessRules, resolve_target, user_home
 
 #: Corpus directories whose files Apothem bodies cite by relative path, in the
-#: order the announcement lists them.
+#: order the announcement lists them. ``agents`` counts only where an install
+#: copies the helper definitions file for file (a support folder); a harness
+#: that converts them to its own agent format places no citation target.
 CITED_CORPUS_DIRS: Final[tuple[str, ...]] = (
     "rules",
     "templates",
     "schemas",
+    "agents",
     "hooks",
     "conformity",
 )
@@ -83,6 +85,9 @@ class CorpusLayout:
         Under a project-scope ``base`` a path is shown relative to it. One
         outside it, a user-level folder in the home, is shown as ``~/...``, so a
         file that may be committed never carries a user name.
+
+        Returns:
+            The path in forward-slash form.
         """
         if self.base is not None:
             try:
@@ -100,6 +105,9 @@ class CorpusLayout:
         A user-level folder in the home (``~/.config/apothem/rules``) is outside
         it, so the text that names it must not say it is in the project or
         relative to the project root.
+
+        Returns:
+            ``False`` also for a layout with no project.
         """
         if self.base is None:
             return False
@@ -127,6 +135,9 @@ class CorpusLayout:
 
         *citation* is a repository-style path such as ``rules/naming.md``;
         ``None`` when its first segment is not an installed directory.
+
+        Returns:
+            The path, which is not checked to exist, or ``None``.
         """
         head, _, rest = citation.partition("/")
         for name, path in self.dirs:
@@ -170,6 +181,9 @@ def corpus_layout(
     The location comes from the first install entry whose source is the corpus
     directory and whose mode keeps each file's relative path. A directory the
     harness does not install is absent from the layout.
+
+    Returns:
+        The layout; empty when *rules* install no cited directory.
     """
     found: dict[str, Path] = {}
     for entry in rules.install:
@@ -195,6 +209,9 @@ def harness_layout(harness_name: str, root: Path) -> CorpusLayout:
     *root* is the harness root of a user-scope harness or the project root of
     a project-scope one (a harness whose manifest targets use
     ``${PROJECT_ROOT}``). A harness absent from the manifest has no layout.
+
+    Returns:
+        The layout, empty for a harness the manifest does not list.
     """
     try:
         rules = _load_rules(harness_name)
@@ -245,6 +262,12 @@ def support_announcement(layout: CorpusLayout) -> str:
     Harness-neutral: anchors that several tools load carry it unchanged. Empty
     when the install places no cited corpus directory. When the install places
     the rule index, one sentence points at it.
+
+    Args:
+        layout: Where the install puts each cited corpus directory.
+
+    Returns:
+        The section's text, or ``""``.
     """
     root = layout.support_root
     if root is None:
@@ -278,6 +301,9 @@ def with_support_announcement(text: str, harness_name: str, root: Path) -> str:
 
     *root* is the install root (see :func:`harness_layout`). *text* comes back
     unchanged when the harness installs no cited corpus directory.
+
+    Returns:
+        The combined text, or *text* itself.
     """
     announcement = support_announcement(harness_layout(harness_name, root))
     if not announcement:
@@ -292,6 +318,12 @@ def announces_in_profile_document(harness_name: str) -> bool:
     (a ``sentinel_merge`` entry) announces its support files there; the
     single-file-config adapters write no such file, so the profile document
     they project is where the announcement goes.
+
+    Args:
+        harness_name: The harness's package name, as the manifest spells it.
+
+    Returns:
+        ``False`` also for a harness the manifest does not list.
     """
     try:
         rules = _load_rules(harness_name)
@@ -308,6 +340,9 @@ def shared_corpus_layout() -> CorpusLayout:
     every writer installs, spelled ``~/...``. The layout takes no root, so the
     note is the same bytes whoever writes it. A test pins it to the manifest
     entries of every harness that writes those folders.
+
+    Returns:
+        The layout, with the rules and templates folders.
     """
     support = Path("~/.config/apothem")
     return CorpusLayout(
@@ -320,6 +355,9 @@ def reference_note(layout: CorpusLayout) -> str:
 
     It names the installed directory of every cited corpus directory; an empty
     layout yields a note that says no support files are installed.
+
+    Returns:
+        The note's text, starting with a blank line and its heading.
     """
     if not layout:
         return (

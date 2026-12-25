@@ -1,62 +1,38 @@
 ---
 title: "/architecture-review"
-description: "/architecture-review — Revisión de integridad arquitectónica frente al artefacto de diseño del archivo _inputs/design.md."
+description: "Revisa un repositorio según su documento de diseño y sus reglas de capas."
 machineTranslated: true
-sourceHash: "40a1eef33983c17c"
+sourceHash: "de6f6639f86ffc9b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Revisor de arquitectura
-- **Posición en la canalización:** fortaleza
+Compara el código con el diseño de `_inputs/design.md` y enumera dónde
+difieren, en ambos sentidos, indicando qué lado debería cambiar. También comprueba los límites
+entre capas, el acoplamiento y los ciclos de dependencias, según la arquitectura que declara el
+diseño. Cuando el diseño no declara ninguna, usa cuatro capas predeterminadas: dominio, aplicación,
+infraestructura y presentación.
 
-Revisión de integridad arquitectónica frente al artefacto de diseño en `_inputs/design.md`.
+## Uso
 
-## Invocación canónica
-
-```bash
-/architecture-review
+```text
+/architecture-review path/to/repo/ [--focus LAYER] [--dry-run]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/repo/` | Obligatorio. El repositorio. |
+| `--focus LAYER` | Revisa una capa, un segmento o una etapa que el diseño declare, o una de las cuatro capas predeterminadas. |
+| `--dry-run` | Informa qué comprobaría y no escribe nada. |
 
-```bash
-/architecture-review [path/to/repo/] [--focus LAYER] [--dry-run]
-```
+## Sin un documento de diseño
 
-## Entradas
+Se detiene y ofrece tres formas de continuar:
 
-Repositorio anfitrión + `_inputs/design.md`
+- ejecutar primero [`/plan-design`](/docs/pipeline/plan-design) (recomendado);
+- continuar sin él: solo se comprueban las reglas de capas, y el diseño ausente es
+  en sí un hallazgo HIGH;
+- detenerse.
 
-## Salidas
+## Qué escribe
 
-Hallazgos de arquitectura en `_inputs/architecture-review-findings.md`
-
-## Aguas abajo
-
-La etapa de revisión de arquitectura de la Secuencia de Revisión de Auditoría
-
-## Fases del flujo de trabajo
-
-El comando ejecuta cinco fases de auditoría: ingesta de entradas, recorrido de trazabilidad del diseño al código, auditoría de integridad de los límites de capa, barrido de acoplamiento entre paquetes y emisión de hallazgos con la puerta de validación.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Puerta de calidad FAIL | La salida no cumple los estándares | Corrige la salida y vuelve a ejecutar |
-| Falta un archivo de entrada | Falta el artefacto de diseño `_inputs/design.md` | Ejecuta `/plan-design` para crearlo |
-
-## Ejemplos
-
-```bash
-# Dry-run to preview what would happen
-/architecture-review --dry-run
-
-# Execute against a repository root
-/architecture-review path/to/repo/
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Plantilla de Suite de Plan Maestra](/docs/reference/commands)
+`_inputs/architecture-review-findings.md`. Consulta las
+[reglas que comparten las auditorías](/docs/pipeline#rules-the-audits-share).

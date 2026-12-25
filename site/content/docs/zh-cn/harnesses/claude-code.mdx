@@ -1,15 +1,12 @@
 ---
 title: "Claude Code"
-description: "适用于 Claude Code（GA）的 Apothem 工具适配器。"
+description: "Apothem 为 Claude Code 设置什么：含技能和子代理的插件、规则、钩子、权限和状态栏，各自放在哪里，以及可能出现什么问题。"
 machineTranslated: true
-sourceHash: "7a39f5ce6112be72"
+sourceHash: "97d5dd95e0a2934c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **厂商：** Anthropic
-- **安装名称：** `claude-code`
-- **状态：** GA
-- **原生配置：** `~/.claude/`
+Anthropic 的 Claude Code 会得到完整的 Apothem 套件：技能、子代理和输出样式以插件形式提供，另有规则、钩子、权限，以及你的
+`CLAUDE.md` 中的一个区块。此适配器已正式可用（GA）。
 
 ## 安装
 
@@ -17,7 +14,68 @@ sourceHash: "7a39f5ce6112be72"
 apothem install --harness claude-code
 ```
 
-`claude-code` 适配器将共享的 Apothem 语料安装到 Claude Code 的原生发现树中。Markdown 委托、规则、技能、输出样式与设置安装在各自的原生位置；命令提示词转换为技能，使可复用的工作流通过当前的 Claude Code 技能表面保持可见。状态栏渲染器被复制到 `~/.claude/.apothem/support/statuslines/`，但未接入：Claude Code 只从 `statusLine` 设置读取状态栏，而适配器从不写入该设置。要启用它，请把 `~/.claude/.apothem/support/statuslines/conformity.json` 中的 `statusLine` 值复制到 `settings.json`：
+然后重启 Claude Code。它在启动时加载插件。
+
+### 各安装方式写入的内容
+
+你也可以在 Claude Code 内部安装已发布的插件（[插件安装](/docs/install#1-claude-code-plugin)）。它给你的内容较少：
+
+| 部分 | 插件管理器安装 | `apothem install` |
+|------|------------------------|-------------------|
+| 技能和命令 | `/apothem:<name>` | 相同 |
+| 子代理和输出样式 | `apothem:<name>` | 相同 |
+| 钩子 | 插件自带，由其捆绑的 Apothem 副本运行 | 在 `settings.json` 中，由安装时找到的 Python 运行 |
+| 规则 | 在插件中，按请求读取；启动时一条也不加载 | 在 `~/.claude/rules/` 中，Claude Code 从那里加载 |
+| `CLAUDE.md` 区块、权限、支持文件 | 不写入 | 写入 |
+
+**两者只用其一。** 两者同时启用时，安装会打印警告，两份插件副本都会加载，一个 Apothem 钩子可能运行两次。要关闭已发布的那份，运行
+`claude plugin disable apothem@apothem` 或使用 `/plugin`。
+
+## 写入的内容
+
+| 位于 `~/.claude/` 下 | 是什么 |
+| --- | --- |
+| `settings.json` | 权限、钩子和插件条目，[合并到你现有的内容中](/docs/reference/settings) |
+| `CLAUDE.md` | 一个 Apothem 区块：你的配置档案，以及支持文件的位置。它周围你的文字保持不变 |
+| `rules/` | 规则 |
+| `.apothem/support/` | 钩子、规则和技能使用的脚本与文件 |
+| `.apothem/plugins/claude-code/apothem/` | 插件。其本地插件市场名为 `apothem-local` |
+| `.apothem/contexts/`、`learning/`、`memory/` | 你的数据。[计划](/docs/reference/plans-discipline)保留在各项目的 `.apothem/plans/` 下 |
+
+- **共同作者行已关闭。** 安装时设置 `attribution`，使 Claude
+  Code 不在提交和拉取请求中添加关于它自己的行。你在那里或在较旧的
+  `includeCoAuthoredBy` 中设置的值保持不变。仅靠已发布的插件无法设置它；要达到同样效果，在你自己的 `settings.json` 中写入
+  `"attribution": {"commit": "", "pr": "", "sessionUrl": false}`。
+- **钩子以 `-E -s` 启动 Python，** 因此 `PYTHONPATH`、其他 `PYTHON*` 变量和你的用户 site-packages 绝不会加载到钩子中。
+- **你自己的文件会保留，** 包括 `commands/` 和 `hooks/`。早期版本复制到
+  `~/.claude/skills/`、`agents/` 和
+  `output-styles/` 的技能、子代理和输出样式，在安装记录表明是 Apothem
+  写入的情况下，会备份后移除。你修改过的会保留，并给出警告。
+- **其他工具也读取这个 `CLAUDE.md`，** 因此它们也会看到该区块。安装时会列出它们，[工具注册表](/docs/reference/harness-registry#shared-roots)说明各自何时读取。
+- **配置档案的 `workspace` 设置项只移动插件文件夹，** 不移动那三个数据文件夹。当 `workspace.scope: user-home` 且 `CLAUDE_CONFIG_DIR` 不是
+  `~/.claude` 时，该文件夹为 `plugins/claude-code-<id>/apothem/`，因此每个安装保有自己的副本。
+
+### 插件如何启用
+
+当 `claude` 命令在你的 `PATH` 上时，安装会在用户作用域运行
+`claude plugin marketplace add` 和 `claude plugin install apothem@apothem-local`（[插件命令](https://code.claude.com/docs/en/plugins/cli-reference)）。如果没有该命令，或其中一条失败，安装会把 `extraKnownMarketplaces` 和
+`enabledPlugins` 条目写入 `settings.json`，Claude Code 在下次启动时启用插件。
+
+### 其他配置文件夹
+
+设置 `CLAUDE_CONFIG_DIR` 后，Apothem 会像 Claude Code 一样安装到那里，而不是 `~/.claude/`。每次安装和更新都会打印所用的文件夹。在本页中，`~/.claude/` 指实际使用的文件夹。
+
+- **两处都要设置：** 运行 Claude Code 的地方和运行 Apothem 的地方。Apothem 不从你设置文件的 `env` 块读取它。
+- **使用完整路径。** 开头的 `~` 可用。相对路径取决于你所在的文件夹，因此会给出警告。如果该路径是你的用户主目录、其上级文件夹或整个驱动器，安装或更新会停止；`verify` 和 `uninstall` 在那里仍然可用。如果路径在用户主目录内，却经由链接指向主目录之外，安装、卸载和回滚会停止。要使用主目录之外的文件夹，直接给出它自身的路径。
+- **旧文件夹中的安装会保留，** 并有一条说明指出它。要更新或移除它，在取消设置该变量或将其设为那个文件夹后运行命令。
+- **你在 `~/.claude/` 中的文字可能不再加载**（[memory](https://code.claude.com/docs/en/memory)）。要保留你的 `CLAUDE.md`，在新的那份文件中 Apothem 区块之外添加一行 `@~/.claude/CLAUDE.md`。如果
+  `~/.claude/` 也有 Apothem 安装，先卸载它，否则两个区块都会加载。把你自己的规则复制到新的 `rules/` 中。不要把那个文件夹做成链接：安装遇到其写入路径上的链接会停止。
+
+## 开启状态栏
+
+Claude Code 只从 `statusLine` 设置项获取状态栏，而 Apothem
+绝不写入它。把
+`~/.claude/.apothem/support/statuslines/conformity.json` 中的值复制到 `settings.json`。你的路径已经填好：
 
 ```json
 "statusLine": {
@@ -26,164 +84,120 @@ apothem install --harness claude-code
 }
 ```
 
-复制来的文件已经写好你的解释器和主目录。其命令与钩子一样以 `-E -s` 启动 Python，并且不加引号地写出解释器；当解释器路径包含空格且卷上有 Windows 8.3 短名称时，安装会在那里写入该短名称。`settings.json` 中的钩子条目保留完整路径。任何安装或更新都不会改动 `statusLine`，因此如果你复制过早期片段中不带 `-E -s` 的命令，请自行在解释器之后加上 `-E -s`。早期版本把渲染器复制到 `~/.claude/statuslines/`：更新会在这些副本未被修改且你的 `statusLine` 不再运行它们时删除它们，否则会列出保留的每一个，因此请把你的 `statusLine` 指向新路径。更新只为此读取 `~/.claude/settings.json`：如果项目、本地或托管设置文件运行旧的渲染器，也请把该命令指向新路径。更新在删除渲染器时会说明这一点。
+- [用量暂停](/docs/reference/hooks#usage-pause)需要这个状态栏。
+- Python 路径没有加引号。如果你的路径含空格，当驱动器支持时，安装会写入它的
+  Windows 短路径形式。
+- 如果你从早期版本复制过该命令，自行在解释器后添加
+  `-E -s`。任何更新都不修改 `statusLine`。
+- 早期版本把脚本放在 `~/.claude/statuslines/`。一旦你的 `statusLine`
+  不再使用它，更新会移除未改动的副本，并列出保留的每一个。它只检查
+  `~/.claude/settings.json`：任何项目、本地或托管设置文件中的路径由你自行修改。
 
-**写入的文件：** `~/.claude/` 下的 `settings.json`、`CLAUDE.md` 中的 Apothem 区块、`agents/`、`rules/`、`skills/`、`.apothem/support/statuslines/`、`output-styles/`，以及 `.apothem/support/` 支持子树（`.apothem/support/hooks/`、`.apothem/support/conformity/`、`.apothem/support/schemas/`、`.apothem/support/templates/`）。安装还会创建 Apothem 数据文件夹（默认为 `~/.claude/.apothem/`），其中包含 `contexts/`、`learning/` 和 `memory/`。计划只存放在项目中的 `.apothem/plans/` 下。命令文件被转换为子技能目录。钩子调度器和合规闸门从它们的物化副本运行——`settings.json` 中的钩子条目通过绝对路径调用 `~/.claude/.apothem/support/hooks/dispatch.py` 和 `~/.claude/.apothem/support/conformity/gate.py`，因此主机上不需要任何可导入的 `apothem` 包。每个条目都以 `-E -s` 启动 Python，因此 `PYTHONPATH`、其他 `PYTHON*` 变量以及你的用户 site-packages 永远不会到达钩子。
+## 规则
 
-`~/.claude/CLAUDE.md` 仍由操作者所有。适配器向其中写入一个由哨兵标记界定的 Apothem 区块，其中包含配置档案投射（身份、偏好、规则、严肃度以及已选择启用的行为）和一个 Apothem 支持文件小节，并逐字保留哨兵标记之外的每一行。支持文件小节写明已安装的规则、技能和智能体中每种仓库风格的引用所解析到的绝对目录：`rules/<name>.md` 位于 `~/.claude/rules/` 下，`templates/...`、`schemas/...`、`hooks/...` 和 `conformity/...` 位于 `~/.claude/.apothem/support/` 下。它还指向规则索引 `~/.claude/rules/apothem-rule-index.md`。Apothem 治理表面的其余部分通过传播的 `rules/` 树和 SessionStart 钩子触达 Claude Code。OpenCode 1 以及 2026 年 11 月中旬 起的 OpenCode 2 也会在其配置文件夹（默认为 `~/.config/opencode/`）中不存在 `AGENTS.md` 时加载 `~/.claude/CLAUDE.md`，而 Devin Desktop 默认会导入它，因此该区块不把任何单一工具指定为其读取者。
+五条规则在每个会话中加载：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management` 和 `apothem-rule-index`。其他每条规则都有 `paths:` 列表，Claude Code 在读取或编辑匹配的文件时加载它。
 
-## 配置档案到原生配置的映射
+有些规则很少或从不匹配任何路径。它们经由索引进入会话，索引列出每条规则的名称和阅读时机：
 
-在每次 `apothem install` 或 `apothem update` 时，适配器按照传播清单将共享的 `apothem` 语料传播到 `~/.claude/` 中。适配器在可能的情况下直接使用原生目录，并将命令提示词转换为技能文件夹。现有的、相匹配的 Apothem 托管子项会在替换之前被备份；无关的、由操作者编写的条目会被保留。`settings.json` 会被合并，因此由操作者编写的键仍可恢复。
+- Claude Code 只匹配工作文件夹内的路径。因此 `auto-memory` 绝不会按路径加载，从另一个项目编辑 `~/.claude/` 中的文件也不会加载针对它们的规则。
+- 关于 Apothem 自身文件的规则匹配 `skills/`、`commands/` 之类的文件夹，而多数项目没有这些。
+- 上下文压缩后，规则只在再次接触匹配文件时回来，所以如果你依赖它，让助手重新读一遍。
 
-安装与更新不会触碰你在 `~/.claude/` 下自己的文件，包括 `commands/` 中的斜杠命令和 `hooks/` 中的钩子脚本。较早的版本则在每次安装与更新时整体删除那里的一些文件夹（`commands/`、`hooks/`、`scripts/`、`templates/` 等），连同你放入其中的文件；[更新日志](/docs/changelog)列出了这些版本。参见[恢复较早版本删除的文件](#恢复较早版本删除的文件)。
+**不要把你自己的规则命名为 `apothem-rule-index.md`。** 安装会备份它并覆盖它。
 
-### 恢复较早版本删除的文件
+**要让某条规则在每个会话中保持启用，** 可以尝试在 `CLAUDE.md` 中、Apothem
+区块之外导入它，例如 `@rules/definitiveness.md`。Claude Code 的文档记载了导入功能，但没有说明规则的 `paths:` 列表会怎样，Apothem 也没有测试过。用 `InstructionsLoaded` 钩子检查该规则是否在启动时加载，且只加载一次。
 
-每个被删除的文件夹都事先复制到了 `~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`。当前版本绝不会删除保存此类文件夹的备份组，但较早版本的保留策略可能已经删除了更早的备份组。恢复步骤：
+安装的规则和命令技能省去了末尾面向维护者的 `## Bindings`
+章节。[合规闸门](/docs/harnesses#conformity-gate)要求仓库中有该章节，并接受没有它的已安装副本。
 
-1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
-2. 从该副本中手动把你需要的文件复制回 `~/.claude/`。
-3. 之后运行 `apothem update`。
+## 技能和命令
 
-`apothem rollback --install-id` 会撤销整个较早的安装，包括 `settings.json` 和 `CLAUDE.md`，因此它不是恢复这些文件的方法。
+每个技能和命令都是 `/apothem:<name>`。两个模板容器
+`plan-suite` 和 `research-suite` 不在 `/` 菜单中。[Frontmatter](/docs/reference/frontmatter-schema#what-an-install-renames) 列出了安装时重命名的键。
 
-已安装的技能以及 Claude Code 插件中捆绑的技能都携带 `user-invocable`，而不是源语料中的 `userInvocable`，因为 Claude Code 只读取带连字符的键。两个模板容器（`plan-suite`、`research-suite`）将其设为 `false`，因此它们不会出现在 `/` 菜单中。每种输出样式都设置了 `keep-coding-instructions: true`，因此选择其中任意一种都会保留 Claude Code 内置的软件工程指令。
+### Claude Code 已占用的名称
 
-两者还会把 Apothem 专用的前置元数据键（`version`、`updated`、`archetype`、`portability`）按这一固定顺序放在末尾的 `metadata:` 映射下，值为带引号的字符串。Claude Code 会忽略未知的顶层键，而开放技能格式把客户端专属的额外内容放在 `metadata` 中。源文件不会改变。用户级技能文件夹（`~/.agents/skills/`、`~/.codebuddy/skills/`、`~/.kiro/skills/` 和 `~/.trae/skills/`）使用同样的 `metadata` 形式，因此共享同一文件夹的安装绝不会相互重写对方的文件。其他每个工具仍像以前一样在顶层接收这些键。
+Claude Code 有自己的 `/plan`（计划模式）和 `/goal`。Apothem 的是
+`/apothem:plan` 和 `/apothem:goal`，因此两者都可用，互不替代。规划各环节同样带前缀：是 `/apothem:plan-spec`，而不是早期版本中的
+`/plan-spec`。
 
-### 规则以及启动时加载的内容
+`~/.claude/skills/` 中的技能确实会[替换同名的内置技能](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)。Apothem 不在那里写入任何内容，更新会移除早期版本放在那里且未改动的
+`plan`、`goal` 和 `code-review`。
 
-Claude Code 会在启动时加载规则文件，除非其前置元数据带有一个限定其作用范围的 `paths:` 列表。带有 `paths:` 时，它会在读取或编辑一个匹配的文件时加载该规则。仅由 `**` 组成的列表不限定任何范围，因此该规则也会在启动时加载；没有任何 Apothem 规则使用这样的列表。安装会把每条规则的 `pathFilter` 转换为该列表。有五条规则不带该列表，并在每个会话中加载：`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`，以及规则索引 `apothem-rule-index`。其他每条规则都带着 `paths:` 安装在 `~/.claude/rules/` 下，并在触碰到匹配文件时加载。
+### 命令技能和参考文件
 
-Claude Code 以 `.gitignore` 语义，将这些 glob 与文件相对于工作目录的路径进行匹配，并且绝不与工作目录之外的文件匹配。自动记忆目录位于 `~/.claude/projects/` 下，因此 `auto-memory` 和 `auto-memory-topic-files` 永远不会因路径匹配而加载。从另一个项目编辑 `~/.claude/CLAUDE.md` 或 `~/.claude/rules/` 下的文件，也不会加载限定于这些文件的规则。这些规则通过索引触达会话。
+上下文压缩后，Claude Code 只带回技能的前 5,000 token（[skills](https://code.claude.com/docs/en/skills)）。Apothem 最长的命令约 70 KB，因此每个都做了拆分：
 
-索引列出每条规则的名称以及需要用到它的情形。将 `rules/<name>.md` 引用为其流程的步骤会先读取该文件。在上下文压缩之后，请重新读取你正在应用的任何规则：在再次触碰到匹配文件之前，Claude Code 不会重新注入限定路径的规则。名称 `apothem-rule-index.md` 是保留的，因为安装会备份并覆盖具有该名称的规则文件。
+- `SKILL.md` 存放主要步骤，最多 17,000 字节（适用于长度不超过
+  140 个字符的安装路径）。
+- `references/` 下的文件存放其余内容：契约、示例、模式，以及长命令中最大的步骤。每个标题下有一行说明读哪个文件、何时读，另有一条备注让助手在上下文压缩后重新读取。
 
-约束 Apothem 自身表面的规则限定于 `rules/`、`commands/`、`skills/`、`agents/`、`hooks/` 和 `output-styles/` 下的 Markdown。应用程序仓库很少包含这些文件，因此在这样的仓库中，这些规则通过索引、通过引用它们的技能、命令或辅助程序，以及通过钩子触达会话，而不是通过路径匹配。
-
-规则副本在写入时不带其末尾的 `## Bindings` 小节，命令技能也是如此。该小节保存供维护者和合规闸门使用的相互引用。源文件保留它；OpenCode 和 Antigravity 的副本同样不含它。
-
-若要让某条限定范围的规则在每个会话中都保持开启，你可以尝试在 `~/.claude/CLAUDE.md` 中 Apothem 区块之外的文本里导入它，例如 `@rules/definitiveness.md`。Claude Code 的记忆页面记载了这种导入，并说明导入的路径相对于执行导入的文件进行解析。它没有说明被导入规则的 `paths` 列表会如何处理，Apothem 也尚未验证这一点。请使用 `InstructionsLoaded` 钩子检查该规则是否在启动时加载，并且不会因路径匹配而再次加载。
-
-### 命令技能与参考文件
-
-在上下文压缩之后，Claude Code 只会重新附加每个已调用技能的前 5,000 个令牌，并且它建议 `SKILL.md` 不超过约 500 行，把细节放在同级文件中。命令提示词最长达 67 KB，因此 Claude Code 产出会把每个命令拆分为一个精简的 `SKILL.md`，外加 `references/` 下的文件：
-
-- `## Bindings` 小节被删除。它是供合规闸门使用的维护者文本，模型从不需要它。
-- Pipeline Contract、Foundational Stanzas、Decision Tree、示例、模式小节以及少数被引用的清单会移入参考文件。标题保留，其下的一行指引会写明文件名以及何时阅读它。Pipeline Contract 和 Foundational Stanzas 的指引还会列出该文件涵盖的内容。
-- 当 `SKILL.md` 仍超过 15,800 字节时，最大的 Workflow 步骤会按从大到小的顺序移入 `references/step-NN-<slug>.md`，直到它符合要求。slug 是去掉 `Step N:` 前缀、并去掉末尾括号中的强制要求或纪律 id 之后的步骤标题。小于 600 字节的步骤保持内联。如果这还不够，Output、Mandates、Critical Rules 和 Instructions 小节会按此顺序移出。
-- 前言之后的一段简短说明会告诉模型这些文件的位置（`${CLAUDE_SKILL_DIR}/references/`），以及在压缩之后它<strong>必须</strong>重新读取约束其当前步骤的那些文件。
-
-每个产出的 `SKILL.md`，包括安装追加的 `## Installed Reference Paths` 说明，在安装根目录不超过 140 个字符时，都保持在 17,000 字节或以下。插件提供同样的文件，但不带该说明，而且它的命令都是 `skills/` 下的技能，因此它没有 `commands/` 文件夹；调用方式 `/apothem:<name>` 保持不变。拆分是确定性且可逆的：`SKILL.md` 及其参考文件的文本可以重建去掉 Bindings 之后的源命令。源文件以及面向其他每个工具的输出均保持不变。其他工具也从 `~/.claude/skills/` 读取技能，因此它们看到的是同样的文件；`apothem install` 会列出这些工具。
-
-要查看每个命令的数字，请在检出的仓库中运行测量脚本：
+除 `## Bindings` 章节外没有任何内容丢失。在由命令生成的技能中，`apothem install` 还会添加一条备注，给出规则和支持文件的路径。`research-suite` 是唯一超出上限的技能。要查看每个文件的大小，在源码检出目录中运行：
 
 ```bash
 python scripts/dev/measure_claude_skills.py          # per-command table
 python scripts/dev/measure_claude_skills.py --check  # exit 1 when over budget
 ```
 
-它会报告源文件、`SKILL.md` 和参考文件的大小、距离预算的余量以及估算的令牌数，并列出原生技能以供比较。`research-suite` 是一个源文件未被拆分的原生技能，它是唯一超过上限的技能。
+## 限制
 
-### Claude Code 已在使用的名称 [#names-claude-code-already-uses]
+### 当防护检查无法运行时
 
-有两个 Apothem 命令与 Claude Code 的命令同名：`/plan`，在 Claude Code
-中用于进入计划模式；以及 `/code-review`，这是 Claude Code 自带的技能，用于审查
-当前 diff 或 pull request。位于 `~/.claude/skills/` 的技能会代替同名的内置技能
-运行，并且在本地终端会话中会代替同名的内置命令运行
-（[技能页面](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)）。因此在 `apothem install` 之后，`/plan` 运行 Apothem
-从规格到设计的规划命令，`/code-review` 运行 Apothem 逐个文件的审查。Apothem
-有意保留这两个名称：其他每个工具的安装都使用它们，指南和其他命令也引用它们。
-
-Claude Code 自己的版本仍然可以使用：
-
-- 计划模式：按 Shift+Tab 直到模式显示为 plan，或用
-  `claude --permission-mode plan` 启动 Claude Code
-  （[权限模式](https://code.claude.com/docs/en/permission-modes)）。
-- 审查 diff 或 pull request：输入 `/review`。它是内置技能的别名，别名仍然运行
-  内置技能。
-
-插件不受影响。插件的技能带有插件名（`/apothem:plan`、`/apothem:code-review`），
-因此两个版本会并排加载。
-
-## 兼容性说明
-
-命令提示词被转换为技能目录，规则按上文所述进行渲染；技能和输出样式按原样复制，智能体也按原样复制，但配置档案的 `agent_mcp_servers` 键所列出的辅助程序会在其 `tools` 行中为每个指定的服务器增加一个 `mcp__<server>__*` 条目（参见 [MCP 服务器](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)）。安装会校验配置档案格式良好，且 settings.json 中的所有钩子绑定均可解析。适配器不编写任何 MCP 服务器条目：请使用 `claude mcp add` 注册服务器（参见 [MCP 服务器](/docs/reference/mcp)）。
-
-Claude Code 也会读取项目的 `AGENTS.md`，从其[记忆页面](https://code.claude.com/docs/en/memory#agents-md)指出的版本开始。在默认的 **Project instructions** 设置下，仅当工作文件夹或其上级文件夹中没有 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 时，它才会这样做。它会在会话启动时读取那里的 `AGENTS.md` 文件；当其 Read 工具打开工作文件夹下级某个文件夹中的文件、且该文件夹中没有上述三种文件时，它会读取该文件夹的 `AGENTS.md`。`~/.claude/CLAUDE.md` 不计入其中，因此那里的 Apothem 区块会与项目的 `AGENTS.md` 一起继续加载。Kimi Code 安装会向项目的 `AGENTS.md` 写入一个 Apothem 区块，因此在这样的项目中 Claude Code 会加载两个区块；[工具注册表](/docs/reference/harness-registry#shared-roots)列出了该文件的读取者及其条件。
-
-**Project instructions** 是一个用户范围的设置，而不是按项目的设置：在 `/config` 中将其设为 `claude-md` 会让 Claude Code 在每个项目中只使用其 `CLAUDE.md` 文件，而 `claude-md-and-agents-md` 会在任何位置加载这两类文件。有些会话无论设置如何都不读取 `AGENTS.md`：关闭了读取它的内置插件的会话、从无法读取它的版本升级后的部分首次会话，以及在早期版本中，部分运行于 Amazon Bedrock 或关闭了遥测的会话。记忆页面列出了这些情况并指出了相应版本。
-
-`~/.claude/agents/` 是一个由 `Claude Code` 拥有的共享根目录，`~/.claude/skills/` 和 `~/.claude/CLAUDE.md` 也是：其他受支持的工具会加载它们，因此 `Claude Code` 安装写入其中的智能体、技能和 Apothem 区块也会出现在这些工具中，安装会打印一条指出这些工具的说明。[工具注册表](/docs/reference/harness-registry)列出了每个根目录的读取者。
-
-Claude Code 在每次会话启动时应用 settings.json 中的所有钩子绑定。每个适配器都针对其自身的原生工具进行验证——不存在享有特权的“参考”工具。
-
-### 守卫无法运行时
-
-Apothem 的钩子条目不设置 Claude Code 的 `onFailure` 字段，因此守卫在失败时放行：钩子无法启动、以意外代码退出或超时时，写入、编辑或 shell 命令会照常进行，不显示守卫消息。若守卫在自身失败时拦截，那么在 Python 被移动、安装损坏或检查在慢速机器上超时之后，它会在每个会话中阻止每一次写入、编辑和 shell 命令，直到安装被修复。大多数守卫通过一个即使检查失败也会返回裁决的调度器作答，因此它们只会依据自己得出的决定进行拦截。在没有 Git Bash 的 Windows 上，即使未设置该字段，Claude Code 也可能拦截失败的 `PreToolUse` 命令钩子（[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)）。若要在失败时拦截，请在 `settings.json` 的 `PreToolUse` 钩子条目中添加 `"onFailure": "block"`（钩子参考列出了首个读取该字段的 Claude Code 版本），并在每次更新后确认该字段仍在。
+如果钩子无法启动、崩溃或超时，写入、编辑或 shell 命令会照常进行，且没有任何消息。否则，一个损坏的 Python 路径就会让你的所有工作停摆。要改为阻断，在 `settings.json` 的 `PreToolUse` 条目中添加
+`"onFailure": "block"`，并在每次更新后检查它是否还在。[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取它的 Claude Code 版本。
 
 ### 权限规则的限制
 
-设置模板对机密路径和缓存路径（例如 `.env*` 和 `~/.ssh/**`）拒绝 `Read(...)`。Claude Code 将 `Read` 拒绝规则应用于其文件工具、它在 Bash 中识别的文件命令（`cat`、`head`、`tail`、`sed`、`tee`）以及重定向目标。它不会将该拒绝规则应用于在不指明文件的情况下读取文件的搜索（例如 `grep -r pattern .`），也不会应用于自行打开文件的脚本（[权限参考](https://code.claude.com/docs/en/permissions)）。在 macOS、Linux 和 WSL 上，Claude Code 将 `Glob` 和 `Grep` 工具排除在默认工具集之外，转而通过 Bash 进行搜索，因此模板中 `Glob` 和 `Grep` 的允许条目只在这些工具存在的地方生效。要阻止所有进程读取某个路径，请启用 Claude Code 沙箱。
+安装会对机密路径 `.env*` 和 `~/.ssh/**` 拒绝
+`Read`。Claude Code
+[将其应用](https://code.claude.com/docs/en/permissions)于其文件工具、Bash 中的 `cat`、`head`、`tail`、`sed` 和 `tee`，以及重定向。它不会阻止
+`grep -r pattern .`，也不会阻止自行打开该文件的脚本。要阻止所有进程，开启 Claude Code 沙箱。
 
-提及 `TodoWrite` 的技能和辅助程序定义也会提及 `TaskCreate`、`TaskGet`、`TaskList` 和 `TaskUpdate`，因为 Claude Code 默认关闭 `TodoWrite`，转而使用这些工具。
+### 项目的 `AGENTS.md`
 
-## 验证
+较新版本的 Claude Code 会[读取项目的 `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md)。默认仅当工作文件夹及其上级文件夹没有
+`CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md` 时才读取。下级文件夹的
+`AGENTS.md` 在 Claude Code 读取其中某个文件、且该文件夹没有上述三者时加载。`~/.claude/CLAUDE.md` 不算在内。
 
-```bash
-apothem verify --harness claude-code
-```
+- **可能加载两个 Apothem 区块：** `~/.claude/CLAUDE.md` 中的那个，以及
+  [Kimi Code](/docs/harnesses/kimi-code) 安装写入项目 `AGENTS.md` 的那个。
+- **要更改此行为，** 在 `/config` 中设置 **Project instructions**。它适用于你的所有项目：`claude-md` 只读取 `CLAUDE.md` 文件，`claude-md-and-agents-md` 在所有地方读取两种文件。
+- **有些会话从不读取它：** 当负责读取它的内置插件关闭时，升级后的某些首次会话中，以及早期版本中使用 Amazon Bedrock 或关闭遥测的某些会话中。memory 页面列有清单。
 
-verify 命令确认：
+### MCP、浏览器和桌面
 
-1. 原生配置存在于预期路径。
-2. 每个受管目标都存在；受管文件非空，并且 JSON 或 YAML 配置可以解析。添加 `--profile PATH` 还可以确认已安装的文件与该配置档案相符。
-3. 适配器专属的验证例程报告成功。
+- **MCP 服务器：** Apothem 在这里不添加任何服务器。使用 `claude mcp add`。配置档案的
+  `agent_mcp_servers` 让子代理[访问](/docs/reference/mcp#give-a-helper-access-to-mcp-servers)你添加的服务器。
 
-## 更新
+**浏览器与桌面：** 两者都是内置的。浏览器方面，用 `claude --chrome` 启动，或在 `/chrome` 中开启。桌面方面，在 `/mcp` 中开启 `computer-use` 服务器（终端中限 macOS；桌面应用中支持 macOS 和 Windows）。
 
-```bash
-apothem update --harness claude-code
-```
+## 检查、更新与卸载
 
-根据当前的共享配置档案重新派生原生配置。在已安装的 `apothem` 包更新之后运行，使传播的约定表面（智能体、规则、技能、状态栏、输出样式）反映新版本。在 `CLAUDE.md` 中，更新只会重写位于其哨兵标记之间的 Apothem 区块。
+[通用章节](/docs/harnesses#check-update-and-uninstall)涵盖这三项。针对 Claude Code：
 
-## 卸载
+- **Verify** 还检查插件文件夹存在，且
+  `~/.claude/settings.json` 已启用插件。
+- **更新**无需任何插件步骤。Claude Code 在下次启动时加载新文件。
+- **卸载**还会关闭插件，删除其文件夹（包括你在其中添加或修改的任何内容），并移除 `apothem-local`。如果 Claude Code 仍列出它们，而又没有可运行的 `claude` 命令，会有一条警告给出相应命令。当 `apothem rollback` 之后不再有任何启用的 Apothem 插件时，它也执行同样的操作。
 
-```bash
-apothem uninstall --harness claude-code
-```
+### 恢复早期版本移除的文件
 
-从 `~/.claude/CLAUDE.md` 中移除 Apothem 区块，并保留其中的其他任何文本。仅当其中不再剩有任何其他内容时，才会删除该文件。移除适配器添加到 `~/.claude/settings.json` 中的条目（你自己的权限规则、键和钩子处理程序会保留，且仅当该文件由 Apothem 创建并且其中没有留下任何属于你的内容时，才会删除该文件）。同时移除 `~/.claude/agents/`、`~/.claude/rules/`、`~/.claude/skills/`、`~/.claude/.apothem/support/statuslines/`、`~/.claude/output-styles/` 和 `~/.claude/.apothem/support/` 中的 Apothem 文件；这些文件夹中的其他文件保持不变。每个文件在被更改或移除之前，都会先备份到 `~/.apothem/backups/` 下。
-已安装的 `apothem` 包和源代码仓库不受影响。
+某些早期版本在每次安装和更新时从 `~/.claude/` 移除整个文件夹，例如 `commands/`、`hooks/`、`scripts/` 和 `templates/`，连同其中你的文件。[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了相关版本。每个文件夹都先复制到了
+`~/.apothem/backups/<timestamp>/claude_code/.claude/<folder>/`。当前版本绝不删除这类副本，但早期版本可能删过。
 
-## 合规闸门
+1. 在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。
+2. 从中手动把需要的文件复制到 `~/.claude/`。
+3. 运行 `apothem update --harness claude-code`。
 
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
+不要为此使用 `apothem rollback --install-id`。它会撤销整次早期安装，包括 `settings.json` 和 `CLAUDE.md`。
 
-请在你的项目文件夹中运行它。在 Windows 上，请用 `python` 代替 `python3`，并使用完整路径，因为 Windows PowerShell 和 cmd 不会展开 `~`：PowerShell 中为 `$HOME\.apothem\src\apothem\conformity\gate.py`，cmd 中为 `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`。该路径是安装程序放置引擎的位置，`-E -s` 让你的 `PYTHONPATH` 和用户 site-packages 不会进入闸门；[合规闸门](/docs/conformity-gate)解释了这两点以及其他安装方式。
+## 设置
 
-针对仓库运行时，闸门要求每条规则、命令、辅助程序和技能都带有 `## Bindings` 小节。针对已安装的 `~/.claude/` 树运行时，它接受不带该小节的规则或技能副本，因为安装会省去该小节，但仍会检查存在的小节。
-
-## 故障排查
-
-| 症状 | 修复方法 |
-|---------|-----|
-| 找不到配置文件 | 重新运行 `apothem install --harness claude-code` |
-| 验证失败 | 运行 `apothem update --harness claude-code`，然后再次验证 |
-| 意外的配置内容 | 重新运行 `apothem update`；共享的 `apothem` 配置档案才是事实来源，而不是 `~/.claude/` |
-
-## 配置开关
-
-| 标志 | 默认值 | 说明 |
+| 变量 | 默认值 | 作用 |
 |------|---------|-------------|
-| `--dry-run` | `false` | 预览安装而不写入文件。 |
+| `CLAUDE_CONFIG_DIR` | `~/.claude` | 安装到哪个文件夹 |
+| `APOTHEM_CLAUDE_CLI` | `PATH` 上的 `claude` | 注册插件所用的 `claude` 命令。设为 `none` 或空值时改为写入设置条目 |
+| `APOTHEM_CLAUDE_CLI_TIMEOUT` | `120` | 每条 `claude plugin` 命令允许的秒数。除大于 0 的整数外，任何值都表示使用默认值 |
 
-## 另请参阅
-
-- [所有工具](/docs/harnesses)——受支持工具的完整目录
-- [安装指南](/docs/install)——将 Apothem 安装到此工具中
-- [`apothem harnesses` 参考](/docs/cli-reference/harnesses)——从 CLI 列出并检查适配器
+所有工具通用的内容：[检查、更新与卸载](/docs/harnesses#check-update-and-uninstall)、[合规闸门](/docs/harnesses#conformity-gate)和[常见问题](/docs/harnesses#common-problems)。

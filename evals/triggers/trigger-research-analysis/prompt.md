@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Run the preregistered analysis on the experiment data: compute the effect sizes with confidence intervals and apply the multiple-comparison correction.

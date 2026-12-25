@@ -1,18 +1,17 @@
-# SPDX-License-Identifier: MIT
-
-"""Fold Apothem's extra frontmatter keys under ``metadata`` for Claude Code.
+"""Keep Apothem's extra frontmatter keys out of a skill's top level.
 
 Claude Code ignores frontmatter keys it does not know, and the Agent Skills
 standard keeps client-specific extras in a ``metadata`` map of strings
-(https://code.claude.com/docs/en/skills, retrieved 2026-10-24). The source
+(https://code.claude.com/docs/en/skills, retrieved 2026-12-25). The source
 corpus carries ``version``, ``updated``, ``archetype`` and ``portability`` at
-the top level; the Claude Code emission moves them into a trailing
-``metadata:`` map in a fixed order so the top level holds only keys Claude
-Code reads.
+the top level. The skill folders several tools share get them in a trailing
+``metadata:`` map in a fixed order (:func:`fold_apothem_metadata`). The Claude
+Code plugin leaves them out (:func:`drop_apothem_keys`), so each of its headers
+is one documented field per line.
 
-The fold is line-based, like :func:`split_frontmatter`'s other users: it
-touches only unindented ``key:`` lines inside the byte-0 frontmatter block and
-leaves every other line, and the body, byte-identical.
+Both are line-based, like :func:`split_frontmatter`'s other users: they touch
+only unindented lines inside the byte-0 frontmatter block and leave every other
+line, and the body, byte-identical.
 """
 
 from __future__ import annotations
@@ -63,6 +62,10 @@ def fold_apothem_metadata(text: str) -> str:
     Values become double-quoted strings. The fold is idempotent: text with no
     top-level fold key is returned unchanged.
 
+    Returns:
+        The rewritten text, or *text* itself when it has no frontmatter or nothing to
+        fold.
+
     Raises:
         ValueError: A key would be folded but the frontmatter already has a
             top-level ``metadata`` key.
@@ -94,3 +97,30 @@ def fold_apothem_metadata(text: str) -> str:
     folded = [f"  {key}: {found[key]}" for key in METADATA_KEYS if key in found]
     out = [opening, *kept, "metadata:", *folded, closing]
     return "\n".join(out) + newline + rest
+
+
+def drop_apothem_keys(text: str) -> str:
+    """Return *text* without the Apothem-only header keys and header comments.
+
+    The form the Claude Code plugin ships, so that each header holds only
+    fields Claude Code documents, one ``key: value`` per line. Removes every
+    top-level key of :data:`METADATA_KEYS` with a one-line value and every
+    unindented ``#`` line from the byte-0 frontmatter block. The other lines and
+    the body stay byte-identical, and a second pass changes nothing.
+
+    Returns:
+        The rewritten text, or *text* itself when it has no frontmatter.
+    """
+    parts = split_frontmatter(text)
+    if parts is None:
+        return text
+    block, rest = parts
+    kept: list[str] = []
+    for line in block.split("\n"):
+        key, sep, value = line.partition(":")
+        if line.startswith("#"):
+            continue
+        if sep and key in METADATA_KEYS and _quoted_value(value.strip()) is not None:
+            continue
+        kept.append(line)
+    return "\n".join(kept) + rest

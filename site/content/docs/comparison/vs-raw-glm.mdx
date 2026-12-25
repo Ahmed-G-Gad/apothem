@@ -1,52 +1,33 @@
 ---
-title: "Apothem vs. raw GLM backend wiring"
-description: "Why route GLM (Z.ai) backend configuration through Apothem instead of hand-wiring environment variables per project."
+title: "Apothem vs raw GLM backend wiring"
+description: "What you set by hand to point a tool at GLM (Z.ai), what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-GLM (Z.ai) is a model backend a compatible tool points at by setting a
-base URL and a key. You can export those environment variables by hand, per
-project, per machine, forever. Apothem's glm adapter records the backend
-endpoints and operator-configurable placeholders in one provider file and
-writes the same template into every project. This page contrasts hand-wiring
-that backend against managing it with Apothem.
+GLM (Z.ai) is a model backend, not a tool: you point a compatible tool at it with a
+base URL and a key ([Z.ai documentation](https://docs.z.ai/devpack/tool/claude)).
+Apothem writes one file in the project that records those settings, and nothing else.
 
-## Effort comparison
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Anthropic-compatible base URL | Export it in each shell or project | `https://api.z.ai/api/anthropic`, in `.apothem/providers/glm.toml` |
+| OpenAI-compatible base URL | Export it in each shell or project | `https://api.z.ai/api/coding/paas/v4`, in the same file |
+| Key and model names | Set them yourself | Placeholders that you fill in |
+| Instructions, skills, helpers and hooks | Belong to the tool you use with GLM | Install Apothem for that tool |
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Record the backend URLs | Memorize and re-export per project | Written into one provider file |
-| Source of truth | Each shell's own exports | One canonical provider file |
-| Keep backends aligned across projects | Re-wire per project | The same template is written to each project when the file is absent; later edits stay in each project's file |
-| Restore the config | Re-export in every project | `apothem update --harness glm --project <path>` writes the file again only when it is missing |
-| Remove the config | Manual delete | `apothem uninstall` backs the file up, then removes it only while it is the unedited template Apothem wrote |
+## What stays yours
 
-## What Apothem manages
+- Your Z.ai key: Apothem never writes a real one.
+- The whole file, once it exists. An install or update writes it only when it is
+  missing, and an uninstall backs it up and removes it only while it is unedited.
 
-The glm adapter writes a single provider file at
-`<project>/.apothem/providers/glm.toml` and writes nothing else. It records the
-Anthropic-compatible base URL (`https://api.z.ai/api/anthropic`), the
-OpenAI-compatible base URL (`https://api.z.ai/api/coding/paas/v4`), an
-auth-token placeholder, and model-mapping placeholders. Your Z.ai key and your
-model-id choices stay operator-owned — Apothem never writes a real secret and
-pins no version-volatile model id.
+## Move over
 
-## Migration path
+```bash
+apothem install --harness glm --project <path>
+apothem verify --harness glm --project <path>
+```
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-   The glm file takes nothing from the profile, but every install and update run
-   loads it.
-2. Run `apothem install --harness glm --project <path>` to write the
-   `glm.toml` provider file.
-3. Fill in your Z.ai key and the model ids you want from the current
-   [Z.ai documentation](https://docs.z.ai/devpack/tool/claude).
-4. Run `apothem verify --harness glm --project <path>` to confirm the config
-   landed.
-5. Edit `.apothem/providers/glm.toml` for every later change. Apothem never
-   rewrites an existing provider file; `apothem update --harness glm --project
-   <path>` writes it again only when it is missing.
+Then fill in your key and the model names from the Z.ai documentation, and make later
+changes in the file. The file takes nothing from your profile.
 
-## Read next
-
-- [GLM adapter reference](/docs/harnesses/glm)
-- [Comparison overview](/docs/comparison)
+The [GLM page](/docs/harnesses/glm) has every file, limit and known problem.

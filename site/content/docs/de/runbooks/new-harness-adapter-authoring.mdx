@@ -1,80 +1,49 @@
 ---
-title: "Einen neuen Harness-Adapter erstellen"
-description: "Runbook für das Erstellen und Veröffentlichen eines neuen Apothem-Harness-Adapters."
+title: "Einen neuen Harness-Adapter schreiben"
+description: "Runbook zum Schreiben und Veröffentlichen eines neuen Apothem-Harness-Adapters."
 machineTranslated: true
-sourceHash: "052a507105e6d031"
+sourceHash: "8aa64885beabf8fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Verwende dieses Runbook, wenn du einen neuen Harness-Adapter zur nativen Aufnahme
-in Apothem oder als Drittanbieter-Paket erstellst.
+Was ein Pull Request für einen neuen Harness braucht, sobald der Adapter funktioniert. Schreiben Sie den Adapter zuerst mit [Einen Harness-Adapter schreiben](/docs/examples/authoring-a-harness-adapter).
 
-## Voraussetzungen
+## 1. Früheren Vorlagentext festhalten
 
-- Vertrautheit mit dem [HarnessAdapter-Protokoll](/docs/architecture/harness-adapter-abstraction)
-- Verständnis des Konfigurationsformats des Ziel-Harness
-- Python 3.10+
+Das gilt nur, wenn der Adapter eine reine Textvorlage (kein JSON oder YAML) mit `mode: write_text` und `ownership_class: operator-owned` installiert. `uninstall` löscht eine solche Datei nur, solange sie eine unbearbeitete Kopie einer von Apothem ausgelieferten Vorlage ist.
 
-## Schritte
-
-### 1. Implementiere den Adapter
-
-Folge dem Beispiel [Einen Harness-Adapter erstellen](/docs/examples/authoring-a-harness-adapter),
-um `HarnessAdapter` für den Ziel-Harness zu implementieren.
-
-Schreibt der Adapter ein Klartext-Template (eine Datei, die weder JSON noch YAML
-ist) mit `mode: write_text` und `ownership_class: operator-owned`, löscht
-`uninstall` die Datei nur, solange sie eine unbearbeitete Kopie eines Templates
-ist, das Apothem ausgeliefert hat. Wenn ein späteres Release das Template
-ändert, füge in derselben Änderung den SHA-256-Digest des vorherigen Texts zur
-Liste `earlier_digests` dieses Manifest-Eintrags hinzu, sonst lässt `uninstall`
-jede unbearbeitete Kopie liegen, die das frühere Release geschrieben hat.
-Ermittle den Digest des Texts beim neuesten Release-Tag mit
-`git show <tag>:<template path> | sha256sum`; das Template darf kein
-`${...}`-Pfad-Token enthalten. `tests/unit/test_template_digests.py` schlägt
-fehl, wenn ein ausgeliefertes Template nicht berücksichtigt ist.
-
-### 2. Schreibe die Dokumentationsseite
-
-Erstelle `site/content/docs/harnesses/<slug>.mdx`, die Folgendes abdeckt:
-
-- Installationsablauf
-- Abbildung vom Profil auf die native Konfiguration
-- Kompatibilitätsvorbehalte
-- Verifizierungsrezepte
-- Aktualisierungs- und Deinstallationsrezepte
-- Oberfläche des Konformitäts-Gates
-- Fehlerbehebungstabelle
-- Tabelle der Konfigurationsstellschrauben
-
-### 3. Schreibe Tests
+Wenn Sie die Vorlage nach einem Release ändern, fügen Sie in derselben Änderung den SHA-256-Digest des vorherigen Texts zur Liste `earlier_digests` des Manifesteintrags hinzu. Sonst lässt `uninstall` jede unbearbeitete Kopie zurück, die das frühere Release geschrieben hat.
 
 ```bash
-tests/packaging/test_<slug>_adapter.py
-tests/unit/test_<slug>_adapter.py
+git show <latest release tag>:<template path> | sha256sum
 ```
 
-Mindest-Testabdeckung:
-- `test_install_creates_expected_files`
-- `test_verify_passes_after_install`
-- `test_uninstall_removes_files`
+Die Vorlage darf kein Pfad-Token `${...}` enthalten. `tests/unit/test_template_digests.py` schlägt fehl, wenn eine ausgelieferte Vorlage nicht erfasst ist.
 
-### 4. Verifiziere lokal
+## 2. Die Harness-Seite schreiben
 
-Aus dem Wurzelverzeichnis deines Apothem-Checkouts:
+Legen Sie `site/content/docs/harnesses/<slug>.mdx` an. Nehmen Sie eine bestehende Seite als Muster und behandeln Sie:
+
+- wie man ihn installiert, prüft, aktualisiert und deinstalliert
+- wohin jeder Teil des Profils gelangt und jede Einstellung, die Sie ändern können
+- was das Werkzeug damit nicht kann
+- was das Konformitäts-Gate prüft
+- eine Tabelle zur Fehlerbehebung
+
+## 3. Testen
+
+Prüfen Sie in `tests/unit/test_<slug>_adapter.py` mindestens, dass eine Installation die erwarteten Dateien anlegt, dass `verify` danach erfolgreich ist und dass eine Deinstallation sie entfernt und den eigenen Text des Benutzers behält. Die Lebenszyklustests in `tests/integration/` übernehmen den Adapter aus der Registry.
+
+Probieren Sie ihn dann vom Stammverzeichnis Ihres Checkouts aus. Fügen Sie `--project <folder>` für ein projektbezogen konfiguriertes Werkzeug hinzu und `--include-absent` bei `install`, wenn Sie das Werkzeug nicht haben.
 
 ```bash
-apothem install --harness <slug>
-apothem verify --harness <slug>
+PYTHONPATH=src python -m apothem install --harness <slug>
+PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-### 5. Reiche den Pull Request ein
+## 4. Den Pull Request eröffnen
 
-Öffne eine PR mit:
-
-- Adapter-Implementierung
-- Dokumentationsseite unter `site/content/docs/harnesses/<slug>.mdx`
-- Tests
-- Einstiegspunkt-Registrierung in `pyproject.toml`, ein Eintrag `HARNESS_REGISTRY` in `src/apothem/lib/harness_registry_data.py` (dort `SUPPORTED_HARNESS_COUNT` erhöhen) sowie die ID im Enum `harnessId` von `src/apothem/schemas/profile.schema.json`
-- Changelog-Eintrag
+- [ ] Jede Datei aus der [Tabelle im Entwicklerhandbuch](/docs/developer-guide#add-or-change-a-harness-adapter), darunter die Zeile in `HARNESS_REGISTRY`, das um eins erhöhte `SUPPORTED_HARNESS_COUNT`, der Presence-Eintrag und der Wert `harnessId`
+- [ ] Der Einstiegspunkt in `pyproject.toml`
+- [ ] Die Harness-Seite und die Tests
+- [ ] Ein Changelog-Eintrag

@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Memory-tier health audit for the apothem ecosystem.
+"""Memory-tier health audit for the Apothem ecosystem.
 
 Scope
 -----
@@ -74,15 +72,27 @@ class TreeReport:
     findings: list[Finding] = field(default_factory=list)
 
     def fail(self, message: str) -> None:
-        """A blocking finding: the tree violates an audited invariant."""
+        """A blocking finding: the tree violates an audited invariant.
+
+        Args:
+            message: What is wrong, in one line.
+        """
         self.findings.append(Finding("fail", self.root, message))
 
     def warn(self, message: str) -> None:
-        """Record a non-blocking finding the operator should review."""
+        """Record a non-blocking finding the operator should review.
+
+        Args:
+            message: What to look at, in one line.
+        """
         self.findings.append(Finding("warn", self.root, message))
 
     def info(self, message: str) -> None:
-        """Record an observation that carries no verdict, for context only."""
+        """Record an observation that carries no verdict, for context only.
+
+        Args:
+            message: The observation, in one line.
+        """
         self.findings.append(Finding("info", self.root, message))
 
     @property
@@ -97,7 +107,14 @@ class TreeReport:
 
 
 def discover_memory_trees(root: Path) -> list[Path]:
-    """Return every directory that should be audited as a memory tree."""
+    """Return every directory that should be audited as a memory tree.
+
+    Args:
+        root: The folder that holds ``memory/`` and ``projects/``.
+
+    Returns:
+        The shared folder first, then each project's, in name order.
+    """
     trees: list[Path] = []
     global_tree = root / "memory"
     if global_tree.is_dir():
@@ -139,7 +156,11 @@ def _check_iso_date(value: str) -> bool:
 
 
 def audit_tree(tree: Path, *, apply_fix: bool) -> TreeReport:
-    """Run every check against a single memory tree."""
+    """Run every check against a single memory tree.
+
+    Returns:
+        The findings. With *apply_fix*, an index that is too long is cut on disk.
+    """
     report = TreeReport(root=tree)
     index = tree / "MEMORY.md"
     if not index.is_file():
@@ -202,7 +223,12 @@ def audit_tree(tree: Path, *, apply_fix: bool) -> TreeReport:
 
 
 def format_finding(finding: Finding, ecosystem_root: Path) -> str:
-    """Render a single finding as a single line."""
+    """Render a single finding as a single line.
+
+    Returns:
+        The line, without a newline; the folder is shown from *ecosystem_root* when it
+        lies below it.
+    """
     marker = {
         "fail": "[FAIL]",
         "warn": "[WARN]",
@@ -220,7 +246,15 @@ def report(
     *,
     ecosystem_root: Path,
 ) -> int:
-    """Emit findings and return an exit code in {0, 1, 2}."""
+    """Emit findings and return an exit code in {0, 1, 2}.
+
+    Args:
+        tree_reports: One report per folder.
+        ecosystem_root: The folder the printed paths start from.
+
+    Returns:
+        0 when clean, 1 with warnings only, 2 with a failure.
+    """
     total_fail = 0
     total_warn = 0
     total_trees = 0
@@ -243,7 +277,14 @@ def report(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Parse CLI arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The root folder and whether to apply fixes.
+    """
     parser = argparse.ArgumentParser(prog="memory_audit")
     parser.add_argument(
         "--root",
@@ -261,7 +302,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point."""
+    """Entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when clean or nothing was found to audit, 1 with warnings only, 2 with a
+        failure.
+    """
     args = parse_args(argv)
     trees = discover_memory_trees(args.root)
     if not trees:

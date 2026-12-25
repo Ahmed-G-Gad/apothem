@@ -1,69 +1,70 @@
 ---
 title: "/plan-execute"
-description: "/plan-execute — Executes a specific phase from a Master Plan Suite with conformity checking."
+description: "Builds one phase of a reviewed plan, tests it, commits it and checks it against the spec."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Executor
-- **Pipeline position:** terminal
+Builds a phase of a suite: does its tasks, commits as it goes, runs the project's
+checks, uses the result for real, and writes a report.
 
-Executes a specific phase from a Master Plan Suite with conformity checking.
+## Usage
 
-## Canonical invocation
-
-```bash
-/plan-execute
+```text
+/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run] [--no-pause] [--override]
 ```
 
-With arguments:
+It starts only when you type it.
 
-```bash
-/plan-execute [path/to/plan-suite/] [phase-id] [--dry-run]
-```
+| Argument | What it does |
+| --- | --- |
+| `path/to/plan-suite/` | The suite. Default: [the most recent one](/docs/pipeline#rules-the-plan-commands-share). |
+| `phase-id` | One phase, such as `03`; the run stops after it. Default: the next pending phase. |
+| `--dry-run` | Reports what it would build. No files, no commits. |
+| `--no-pause` | Goes from phase to phase without stopping. Without it, the run stops after each phase. The profile setting `enforcement.continuous_execution: true` does the same. |
+| `--override` | Skips the checks below, and records that. |
 
-## Inputs
+## Before it builds
 
-Generated + reviewed plan suite; reviewed `_inputs/handoff-manifest.yml`
+| It checks | If not |
+| --- | --- |
+| [`/plan-review`](/docs/pipeline/plan-review) has scored the suite, and a plan whose parts must fit together has a design | `Blocked: run /plan-review first` |
+| Readiness reads `READY` and is newer than the last amendment | `DIVERGES` or `BLOCKED` stops the run. A missing or old verdict: it recommends the check and asks whether to go on. |
+| The finished phase just before this one reads `CONFORMS` | Missing or old: it runs that check first. `DIVERGES` or `BLOCKED` stops the run. |
+| The phases it depends on are complete, and their outputs exist | It stops and asks how to go on. |
+| The project is a git repository, for a phase that changes files in it | It suggests `git init`. For work other than software you may decline; the report then lists each file with its time and checksum. |
 
-## Outputs
+A failed review score stops the build at `SHARED` and above; at `PUBLIC_LAUNCH` it
+cannot be overridden.
 
-Per-phase REPORT.md files, codebase artifacts, COMPLETION.md
+## During and after a phase
 
-## Downstream
+- Each task that changes files in the project is its own commit, whether the work is code,
+  a manuscript, a course or a design; at `PERSONAL_USE`, a phase may be one
+  commit. The suite's files are never mixed into these commits. When they changed, it offers
+  to commit them on their own, so another machine can go on from them.
+- When the work has drifted far from the spec, it offers a clean restart and waits for
+  your answer.
+- Guides that describe the change are updated, and what the work relies on (packages,
+  sources, datasets, permissions, suppliers) is checked.
+- `PROGRESS.md` is brought up to date after each task, and in full every
+  `plan.progress_every_tasks` tasks (default 3).
+- A failing check gets `review.round_cap` (3) rounds of fixes, then it asks you.
+- When a phase is blocked, the phases that depend on it are skipped, and the run moves
+  to one that does not.
+- Each phase is checked against the spec before the next one starts. On anything but
+  `CONFORMS` the run stops; fix the findings, then run that phase again and choose to
+  re-execute it.
+- After an interruption, run it again. It compares the saved state with git and goes
+  on, and asks about each uncommitted file before reverting it.
 
-`/fortress` hardens the executed work to a release-gated state in one call (detect, verify, remediate, re-audit, gate). By default it pauses for confirmation at each round boundary; `--autonomous` runs the rounds without pausing. `/code-review` — the canonical entry point of the eleven-command audit-fortress sequence, which walks the chain one stage at a time. `/plan-execute` is the terminal stage of the *plan* pipeline; when the final phase completes, the built code hands off to the audit-fortress for review.
+## What it writes
 
-## Workflow phases
+- The work itself with its tests or checks, and the docs, in your project, committed; `CHANGELOG.md` at `SHARED` and above.
+- `phases/NN-topic/REPORT.md` for each phase, and `COMPLETION.md` after the last one
+  (neither at `EXPLORING`).
+- `PROGRESS.md` and `_outputs/verify/conformance.md`.
+- `.apothem/open-items.md`, and a [trace](/docs/reference/tracing) in
+  `.apothem/traces/`.
 
-The command follows the standard `/plan` pipeline workflow:
-
-1. **Load context** — Read plan suite, rules, and Resumption Contract.
-2. **Verify prerequisites** — Confirm dependency phases complete.
-3. **Execute tasks** — Perform the command mission.
-4. **Verify outputs** — Confirm all declared outputs exist and pass quality gates.
-5. **Emit REPORT.md** — Pre-emission gate result recorded.
-6. **Update PROGRESS.md** — Record verified outputs in the Phase Output Registry.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Prerequisite incomplete | Dependent phase not finished | Complete upstream phase first |
-| Quality gate FAIL | Output does not meet standards | Fix the output and re-run |
-| Missing input file | Plan suite file absent | Run `/plan-generate` to create it |
-
-## Examples
-
-```bash
-# Dry-run to preview what would happen
-/plan-execute --dry-run
-
-# Execute against a named plan suite
-/plan-execute path/to/plan-suite/
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Command reference](/docs/reference/commands)
-- [Audit-fortress entry: `/code-review`](/docs/reference/commands) — the review sequence the built code enters once the plan pipeline completes
+Next, after the last phase:
+[`/plan-verify --mode conformance`](/docs/pipeline/plan-verify), then
+[`/plan-doc`](/docs/pipeline/plan-doc), then `/plan-verify --mode closing`.

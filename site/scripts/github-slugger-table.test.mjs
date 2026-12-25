@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for the github-slugger removal table
 // (`scripts/dev/github-slugger-removed.txt`) that the Python anchor guard reads.
 // The site ships no JS test framework, so these run on Node's built-in runner:
@@ -13,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { SPDX_LINE, TABLE_PATH, formatRanges, header, installedSlugger, removedRanges, renderTable } from './github-slugger-table.mjs';
+import { TABLE_PATH, formatRanges, header, installedSlugger, removedRanges, renderTable } from './github-slugger-table.mjs';
 
 describe('removedRanges', () => {
   it('lists each run of removed code points once, in order', () => {
@@ -38,10 +36,9 @@ describe('formatRanges', () => {
 });
 
 describe('renderTable', () => {
-  it('opens with the SPDX line and names the package version', () => {
+  it('names the package version on its first line', () => {
     const lines = header('9.8.7');
-    assert.equal(lines[0], SPDX_LINE);
-    assert.match(lines[2], /github-slugger 9\.8\.7 removes/);
+    assert.match(lines[0], /github-slugger 9\.8\.7 removes/);
     assert.ok(lines.every((line) => line.startsWith('#')));
   });
 });

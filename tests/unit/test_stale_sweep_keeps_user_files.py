@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Install, update and uninstall leave a user's files in the paths 1.5.0 swept.
 
 Releases 1.0.1 to 1.5.0 removed each path below whole on every install and
@@ -134,6 +132,7 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("USERPROFILE", str(folder))
     for name in ("CODEX_HOME", "XDG_CONFIG_HOME", "OPENCODE_CONFIG_DIR"):
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(folder / ".hermes"))
     return folder
 
 
@@ -183,7 +182,7 @@ def test_a_users_files_in_formerly_swept_paths_survive(
 
 def test_no_stale_sweep_entry_names_a_folder_a_user_or_tool_writes() -> None:
     # The sweep removes a listed path whole, so only Apothem's own namespace may
-    # be listed: a path inside an apothem folder, or Kimi Code's .apothem tree.
+    # be listed: a path inside an Apothem folder, or Kimi Code's .apothem tree.
     for name in (
         "claude_code",
         "codex",

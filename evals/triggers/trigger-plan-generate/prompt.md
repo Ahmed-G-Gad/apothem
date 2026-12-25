@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Turn these requirements into a full phased implementation plan: a CLI that syncs dotfiles across machines, encrypts secrets, and has a dry-run mode.

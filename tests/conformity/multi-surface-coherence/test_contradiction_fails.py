@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator emits COHERENCE_CONTRADICTION when surfaces disagree on a claim."""
 
 from __future__ import annotations

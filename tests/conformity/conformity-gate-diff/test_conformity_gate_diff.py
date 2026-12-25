@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the conformity-gate differential helpers.
 
 Why these tests exist. The conformity-gate orchestrator distinguishes

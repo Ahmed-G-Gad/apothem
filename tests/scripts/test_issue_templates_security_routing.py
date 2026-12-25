@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Security-disclosure routing invariant for the GitHub issue templates.
 
 The repository routes vulnerability reports through GitHub Private Vulnerability

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The memory, contexts, and learning schemas carry zero harness-name references.
 
 The data-surface schemas are harness-agnostic by contract.

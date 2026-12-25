@@ -1,16 +1,13 @@
 ---
 title: "Antigravity"
-description: "Adapter harness Apothem untuk Antigravity (Pratinjau)."
+description: "Yang disiapkan Apothem untuk Google Antigravity: plugin untuk CLI, App, dan IDE-nya berisi skill, aturan, dan agen pembantu, tempat setiap bagiannya, dan apa yang dibuang saat pembaruan."
 machineTranslated: true
-sourceHash: "118489f90032784e"
+sourceHash: "3fb75bedaf50414b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** Google
-- **Nama instalasi:** `antigravity`
-- **Status:** Pratinjau
-- **Konfigurasi native:** `~/.gemini/GEMINI.md` ditambah
-  `~/.gemini/config/plugins/apothem/`
+Antigravity milik Google mendapat satu blok di `~/.gemini/GEMINI.md` dan satu plugin
+berisi skill, aturan, dan agen pembantu Apothem. CLI, App, dan IDE semuanya memuat
+plugin itu. Adapter-nya masih pratinjau.
 
 ## Instalasi
 
@@ -18,211 +15,111 @@ sourceHash: "118489f90032784e"
 apothem install --harness antigravity
 ```
 
-Adapter merender profil bersama ke `~/.gemini/GEMINI.md` dan memasang kohor
-pendukung Apothem sebagai plugin Antigravity. Folder plugin itu dipakai bersama
-oleh Antigravity CLI, App, dan IDE, sehingga ketiganya memuat plugin tersebut.
+CLI memperbarui dirinya sendiri. Jika Anda mematikannya dengan
+`AGY_CLI_DISABLE_AUTO_UPDATE=true`, perbarui CLI lebih dulu: rilis lama tidak memuat
+plugin dari folder ini.
 
-**Berkas yang ditulis:** `~/.gemini/GEMINI.md`,
-`~/.gemini/config/plugins/apothem/plugin.json`,
-`~/.gemini/config/plugins/apothem/skills/`,
-`~/.gemini/config/plugins/apothem/rules/`,
-definisi helper lokal yang telah dikonversi di dalam plugin,
-`~/.gemini/config/plugins/apothem/.apothem/support/templates/`, dan
-`~/.gemini/config/plugins/apothem/.apothem/support/hooks/`. Instalasi juga
-membuat folder data Apothem, secara default `~/.gemini/.apothem/`, berisi
-`contexts/`, `learning/`, dan `memory/`. Rencana hanya ada di dalam proyek, di bawah `.apothem/plans/`.
+## Yang ditulis
 
-Blok Apothem di `~/.gemini/GEMINI.md` diakhiri dengan bagian berkas pendukung
-Apothem yang menyebutkan direktori absolut tempat setiap kutipan bergaya
-repositori di-resolve: `rules/<name>.md` di bawah `rules/` milik plugin, serta
-`templates/...` dan `hooks/...` di bawah `.apothem/support/` milik plugin.
+| Di bawah `~/.gemini/` | Apa isinya |
+| --- | --- |
+| `GEMINI.md` | Satu blok Apothem: profil Anda, dan path lengkap berkas pendukung. Teks Anda di sekitarnya tetap |
+| `config/plugins/apothem/plugin.json` | Nama plugin, versi, dan detail daftarnya |
+| `config/plugins/apothem/README.md`, `assets/logo.svg` | Yang ditampilkan halaman plugin |
+| `config/plugins/apothem/skills/` | Skill, dan perintah dalam bentuk skill |
+| `config/plugins/apothem/rules/` | Aturan |
+| `config/plugins/apothem/agents/` | Agen pembantu |
+| `config/plugins/apothem/.apothem/support/` | Templat dan berkas hook, untuk rujukan |
+| `.apothem/` | Data Anda: `contexts/`, `learning/`, dan `memory/`. [Rencana](/docs/reference/plans-discipline) tetap di setiap proyek |
 
-**Folder plugin.** Antigravity memuat plugin dari
-`~/.gemini/config/plugins/<name>/` tanpa langkah pendaftaran
-([dokumentasi plugin Antigravity](https://antigravity.google/docs/plugins)),
-dan adapter menulis plugin Apothem di sana. Rilis CLI saat ini memuat plugin
-dari folder ini; CLI memperbarui dirinya sendiri, jadi jika Anda mematikan
-pembaruan dengan `AGY_CLI_DISABLE_AUTO_UPDATE=true`, perbarui CLI sebelum
-mengandalkan plugin tersebut. Antigravity App dan IDE memuat folder yang sama,
-sehingga plugin Apothem, dengan aturan always-on, skill, dan definisi
-helper-nya, berlaku di ketiganya. Antigravity tidak mendokumentasikan sakelar
-per alat untuk plugin: `plugin.json` tidak memiliki bidang yang membatasi plugin
-pada salah satunya. Rilis Apothem sebelumnya menulis plugin ke
-`~/.gemini/antigravity-cli/plugins/apothem/`, di folder data milik CLI sendiri;
-instalasi atau pembaruan di atas instalasi seperti itu mencadangkan folder itu
-lalu menghapusnya (lihat [Pencopotan](#pencopotan)).
+- **Tanpa langkah pendaftaran.** Antigravity memuat plugin apa pun di
+  `~/.gemini/config/plugins/<name>/`
+  ([plugin](https://antigravity.google/docs/plugins)). Antigravity tidak mendokumentasikan cara membatasi
+  sebuah plugin ke CLI, App, atau IDE saja.
+- **Alat lain juga membaca `~/.gemini/GEMINI.md`,** jadi blok itu tidak menyebut satu alat
+  pun sebagai pembacanya. [Registri](/docs/reference/harness-registry#shared-roots) mencantumkan
+  alat-alat tersebut.
+- **Hook tidak didaftarkan.** Antigravity memakai format `hooks.json` sendiri, yang
+  belum ditulis Apothem.
+- **Menambahkan kunci ke `plugin.json`:** `agy plugin validate` melaporkan setiap kunci yang tidak
+  ada di [skema yang diterbitkan](https://antigravity.google/docs/build-plugins).
 
-**Aturan plugin.** Antigravity membuang setiap berkas di direktori `rules/`
-sebuah plugin yang tidak diawali dengan `trigger` yang valid
-([dokumentasi aturan Antigravity](https://antigravity.google/docs/rules)),
-sehingga setiap aturan Apothem dikonversi saat instalasi. Aturan yang selalu
-berlaku mendapat `trigger: always_on`; aturan yang dibatasi pada jalur tertentu
-mendapat `trigger: glob` dengan pola yang sama di `globs`; aturan lainnya
-mendapat `trigger: model_decision`. Setiap aturan mempertahankan `description`
-miliknya, dan isinya tanpa bagian penutup `## Bindings` yang memuat rujukan
-silang untuk pemelihara. Lima aturan selalu berlaku: `agnostic-posture`,
-`authority-inquiry`, `session-closure`, `context-management`, dan indeks aturan
-`apothem-rule-index`, yang menyebutkan setiap aturan lain dan kapan aturan itu
-perlu dibaca. Aturan lainnya membawa `trigger: glob`. Antigravity membagi satu
-anggaran 20.000 token di antara aturan always-on dan, begitu anggaran itu
-terlampaui, mengubah aturan yang terbesar menjadi penunjuk sesuai permintaan;
-kelima aturan tersebut berjumlah sekitar 5.000 token, sehingga tidak ada yang
-diubah menjadi penunjuk.
+**Browser dan desktop:** kontrol browser sudah bawaan: aplikasi Antigravity menjalankan agen pembantu browser, dan CLI serta IDE menyediakan perintah `/browser` yang menggerakkan Chrome lokal Anda. Kontrol desktop berasal dari server MCP yang Anda tambahkan.
 
-**Manifest plugin.** `plugin.json` hanya membawa `name` dan `description`.
-Skema plugin yang diterbitkan di
-[halaman Build plugins](https://antigravity.google/docs/build-plugins) milik
-Antigravity mewajibkan `name`, juga mencantumkan kunci seperti `displayName`,
-`version`, dan `author`, dan tidak menerima kunci lain, sehingga
-`agy plugin validate` melaporkan kunci yang tidak tercantum di sana.
+### Aturan
 
-**Helper plugin.** Definisi helper di direktori `agents/` milik plugin membawa
-`name` dan `description`. Daftar `tools` Antigravity menggunakan nama alatnya
-sendiri, dan dokumentasinya memperingatkan bahwa nama yang tidak dikenal dapat
-membuat subagen macet, sehingga tidak ada daftar alat yang dipancarkan dan
-helper mewarisi alat milik induknya. Karena tidak ada apa pun di Antigravity
-yang memberlakukan batas read-only, deskripsi helper tersebut menghilangkan
-label "read-only".
+Antigravity mengabaikan aturan plugin yang tidak diawali `trigger` yang valid
+([aturan](https://antigravity.google/docs/rules)), jadi instalasi mengonversi setiap aturan:
 
-**Jangkar pengguna bersama.** `~/.gemini/GEMINI.md` juga merupakan jangkar
-lingkup pengguna untuk perkakas keluarga Gemini. Adapter Antigravity menyimpan
-aturan, skill, definisi helper, templat, dan berkas hook-nya di dalam plugin
-`apothem` di bawah `~/.gemini/config/plugins/`, sehingga tidak mengklaim
-direktori proyek Gemini CLI yang generik. Folder data Apothem berada di luar
-plugin, secara default di `~/.gemini/.apothem/`. Karena lebih dari satu alat memuat
-`~/.gemini/GEMINI.md`, blok Apothem di sana ditulis sebagai panduan global yang
-tidak menyebut satu alat pun sebagai pembacanya.
+- **Lima aturan selalu aktif:** `agnostic-posture`, `authority-inquiry`,
+  `session-closure`, `context-management`, dan `apothem-rule-index`, yang menyebut setiap
+  aturan lain dan kapan membacanya.
+- **Yang lain dimuat berdasarkan path,** dengan `trigger: glob` dan pola aturan tersebut di `globs`.
+- Masing-masing mempertahankan `description` dan teksnya, tanpa bagian penutup `## Bindings`
+  untuk pemelihara.
 
-## Pemetaan profil ke konfigurasi native
+Aturan yang selalu aktif dan aturan global, termasuk milik Anda, berbagi 20.000 token. Lewat batas itu, Antigravity
+mengubah aturan terbesar menjadi penunjuk yang dibacanya saat diperlukan. Lima aturan Apothem memakai sekitar 6.000.
 
-Adapter membaca profil bersama Apothem dan merender jangkar instruksi beserta
-kohor pendukung pada setiap eksekusi `apothem install` atau `apothem update`.
+### Agen pembantu
 
-## Catatan kompatibilitas
+Berkas agen pembantu punya `name` dan `description` tetapi tanpa daftar alat, jadi agen pembantu mendapat alat
+milik induknya. Antigravity punya nama alat sendiri, dan dokumentasinya memperingatkan bahwa nama yang tidak
+dikenal dapat membuat subagen macet. Tidak ada pula yang menegakkan batasan hanya-baca di sana, jadi
+deskripsinya tidak menyebut "read-only".
 
-Adapter pratinjau. Jangkar `GEMINI.md` adalah konten instruksi aktif; plugin
-Antigravity menyimpan skill command yang telah dikonversi, skill yang dapat
-digunakan ulang, definisi helper lokal, aturan, templat, dan materi pendukung
-hook dalam namespace milik Apothem yang jelas.
-Berkas hook tidak didaftarkan sebagai peristiwa hook Antigravity aktif sampai
-adapter memiliki lapisan translasi skema untuk `hooks.json` Antigravity.
+### Nama skill
 
-## Verifikasi
+Dokumentasi Antigravity memberi dua bentuk untuk skill plugin: `apothem:<name>` di satu halaman, dan
+`/<name>` di halaman plugin. Dokumentasi itu tidak menyatakan mana yang berlaku. Untuk melihat milik Anda, jalankan `/skills`
+di CLI, atau di App buka **Settings** (bagian bawah bilah sisi kiri), pilih proyek,
+dan lihat di bawah **Customizations**. `agy plugin list --json` tidak membantu: keluarannya
+tidak menyertakan awalan.
 
-```bash
-apothem verify --harness antigravity
-```
+`/plan` dan `/goal` adalah milik Antigravity sendiri, jadi instalasi tidak menulis skill dengan
+nama itu.
 
-Perintah verify memastikan bahwa:
+Sebuah skill bisa [tercantum dua kali](/docs/reference/harness-registry#skills-listed-twice)
+jika Anda juga memasang Apothem untuk alat yang memakai `~/.agents/skills/`.
 
-1. Berkas konteks native, `~/.gemini/GEMINI.md`, ada dan tidak kosong.
-2. Setiap target terkelola di folder plugin ada di tempatnya: manifest plugin
-   `plugin.json` ada, tidak kosong, dan dapat diurai sebagai JSON, dan folder
-   `skills/`, `rules/`, `agents/`, `.apothem/support/templates/`, dan
-   `.apothem/support/hooks/` milik plugin ada. Folder yang hilang membuat
-   pemeriksaan gagal. Verifikasi tidak memeriksa nama plugin; periksa sendiri
-   bidang tersebut setelah mengubahnya.
+## Periksa, perbarui, dan copot
 
-Tambahkan `--profile PATH` untuk sekaligus memastikan bahwa berkas yang
-terpasang cocok dengan profil tersebut.
+[Bagian bersama](/docs/harnesses#check-update-and-uninstall) mencakup ketiganya. Untuk
+Antigravity:
 
-## Pembaruan
+- **Verify** tidak memeriksa nama plugin di `plugin.json`. Periksa sendiri jika
+  Anda mengubahnya.
+- **Dua path lama dibuang** oleh setiap instalasi, pembaruan, dan pencopotan, beserta berkas
+  Anda yang ada di dalamnya. Keduanya dicadangkan lebih dulu:
+  - `~/.gemini/antigravity-cli/plugins/apothem/`, tempat rilis sebelumnya menaruh plugin.
+  - `~/.antigravity/profile.yaml`. Tidak ada rilis Apothem yang menulisnya, jadi pindahkan lebih dulu
+    berkas milik Anda dari sana.
+- **Tautan menghentikan pembuangan itu.** Tautan simbolis atau junction Windows pada path plugin lama,
+  di atasnya, atau di dalamnya tetap ada, dengan peringatan yang menyebutnya, dan apa yang ditunjuknya
+  tidak disentuh. Jika tautan itu menunjuk ke plugin saat ini, hapus sendiri setelah tidak ada yang
+  memakai path lama.
+- **Pencopotan gagal** jika tidak bisa membuang folder plugin lama.
 
-```bash
-apothem update --harness antigravity
-```
+### Jika data App hilang
 
-Menurunkan ulang konfigurasi native dari status profil bersama saat ini.
-Jalankan setelah menyunting `~/.config/apothem/profile.yaml` atau memutakhirkan
-paket Apothem yang terpasang.
+Rilis sebelumnya membuang `~/.gemini/antigravity/`, folder milik App, pada setiap
+instalasi dan pembaruan. Folder itu menyimpan token masuk untuk server MCP
+(`mcp_oauth_tokens.json`), transkrip sesi (`brain/`), skill global yang lebih lama
+(`skills/`), dan `sidecar_data/`. Rilis ini tidak pernah menyentuhnya. Folder CLI
+(`~/.gemini/antigravity-cli/`) dan IDE (`~/.gemini/antigravity-ide/`) tetap menyimpan
+pengaturan dan riwayatnya.
 
-## Pencopotan
+Setiap pembuangan lebih dulu menyimpan salinan di
+`~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`. Rilis ini tidak pernah
+menghapus salinan seperti itu, tetapi rilis lama hanya menyimpan 10 terbaru dan mungkin sudah menghapusnya.
 
-```bash
-apothem uninstall --harness antigravity
-```
+1. Salin `~/.apothem/backups/` ke tempat lain sebelum menjalankan Apothem lagi.
+2. Salin yang Anda perlukan dari sana kembali ke `~/.gemini/antigravity/` secara manual. Setiap
+   `<timestamp>` menyimpan folder itu sebagaimana keadaannya pada instalasi atau pembaruan tersebut.
 
-Menghapus blok Apothem dari `~/.gemini/GEMINI.md` dan mempertahankan teks lain
-di dalamnya. Berkas itu dihapus hanya jika tidak ada lagi isi lain di dalamnya.
-Juga menghapus kunci milik Apothem dari `plugin.json` di folder plugin
-`~/.gemini/config/plugins/apothem/` dan mempertahankan kunci milik Anda, serta
-menghapus berkas Apothem di subfolder `skills/`, `rules/`, `agents/`, dan
-`.apothem/support/` milik folder itu; berkas lain di sana tetap ada. Penyimpanan
-`memory/`, `contexts/`, dan `learning/` di folder data juga dihapus, kecuali
-instalasi Apothem lain masih memakainya. Setiap berkas dicadangkan di bawah
-`~/.apothem/backups/` sebelum diubah atau dihapus. YAML profil bersama dan
-mesin Apothem tidak terpengaruh.
+[Catatan perubahan](/docs/changelog#data-loss-in-earlier-releases-recover-your-files) menyebut
+rilis-rilis itu.
 
-Instalasi yang dibuat oleh rilis sebelumnya menyimpan plugin di
-`~/.gemini/antigravity-cli/plugins/apothem/`, di folder data milik CLI sendiri.
-Instalasi, pembaruan, atau pencopotan di atas instalasi seperti itu
-mencadangkan folder itu di bawah `~/.apothem/backups/` lalu menghapusnya,
-termasuk berkas milik Anda di dalamnya. Tautan simbolik atau junction Windows di
-jalur itu, di atasnya, atau di dalam folder itu dibiarkan di tempatnya, dengan
-peringatan yang menyebut namanya, dan apa pun yang ditunjuknya tidak diubah atau
-dicadangkan. Tautan di jalur itu yang menunjuk ke folder plugin saat ini
-dibiarkan di tempatnya pada setiap eksekusi, dengan peringatan: tautan itu tetap
-ada setelah pencopotan, jadi hapus sendiri setelah tidak ada lagi yang memakai
-jalur lama. Karena itu, pencopotan menghapus folder lama dan, dari folder saat
-ini, hanya berkas Apothem yang dijelaskan di atas. Pencopotan mencetak setiap
-peringatan, dan melaporkan kegagalan alih-alih keberhasilan bila penghapusan
-folder lama gagal.
-
-Setiap instalasi, pembaruan, dan pencopotan juga mencadangkan
-`~/.antigravity/profile.yaml` di bawah `~/.apothem/backups/` lalu menghapusnya.
-Tidak ada rilis Apothem yang menulis berkas itu, jadi pindahkan berkas milik
-Anda sendiri yang ada di sana sebelum menjalankan salah satu perintah ini.
-
-Instalasi, pembaruan, dan pencopotan tidak pernah menyentuh
-`~/.gemini/antigravity/`, folder data Antigravity App. (Folder data CLI adalah
-`~/.gemini/antigravity-cli/` dan folder data IDE adalah
-`~/.gemini/antigravity-ide/`.) Folder App menyimpan token masuknya untuk server
-MCP (`mcp_oauth_tokens.json`), transkrip sesinya (`brain/`), folder skill global
-lama (`skills/`), dan `sidecar_data/`. Rilis sebelumnya memperlakukan folder itu
-sebagai tata letak yang dipakai Apothem sebelum rilis pertamanya: rilis itu
-mencadangkannya di bawah `~/.apothem/backups/` dan menghapusnya pada setiap
-instalasi dan pembaruan. Pengaturan dan riwayat sesi milik CLI sendiri, di
-`~/.gemini/antigravity-cli/`, tidak terdampak.
-
-Jika sesi masuk App, transkrip sesi, atau skill milik Anda hilang, salinannya
-ada di `~/.apothem/backups/<timestamp>/antigravity/.gemini/antigravity/`: satu
-set untuk setiap instalasi atau pembaruan sebelumnya yang menemukan folder itu,
-masing-masing berisi folder tersebut sebagaimana adanya saat itu. Apothem hanya
-menyimpan 10 set cadangan Antigravity terbaru, sehingga salinan dari instalasi
-yang lebih lama mungkin sudah hilang, dan instalasi, pembaruan, pencopotan, atau
-rollback berikutnya memangkasnya lagi. Salin dulu set yang Anda perlukan keluar
-dari `~/.apothem/backups/`.
-
-## Gerbang konformitas
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Jalankan dari folder proyek Anda. Di Windows, gunakan `python` sebagai pengganti
-`python3` dan jalur lengkapnya, karena Windows PowerShell dan cmd tidak mengekspansi
-`~`: `$HOME\.apothem\src\apothem\conformity\gate.py` di PowerShell, atau
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` di cmd. Jalur itu adalah
-tempat installer menaruh engine, dan `-E -s` menjauhkan `PYTHONPATH` serta
-site-packages pengguna Anda dari gerbang; [Gerbang konformitas](/docs/conformity-gate)
-menjelaskan keduanya dan instalasi lainnya.
-
-## Pemecahan masalah
-
-| Gejala | Perbaikan |
-|---------|-----|
-| Berkas konfigurasi tidak ditemukan | Jalankan ulang `apothem install --harness antigravity` |
-| Verifikasi gagal | Jalankan `apothem update --harness antigravity`, lalu verifikasi lagi |
-| Konten konfigurasi tidak terduga | Periksa `~/.config/apothem/profile.yaml` atau `--profile PATH`, lalu jalankan ulang `apothem update --harness antigravity` |
-
-## Tombol konfigurasi
-
-| Flag | Default | Deskripsi |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pratinjau instalasi tanpa menulis berkas. |
-
-## Lihat juga
-
-- [Semua harness](/docs/harnesses) — katalog lengkap alat yang didukung
-- [Panduan instalasi](/docs/install) — pasang Apothem ke dalam harness ini
-- [Referensi `apothem harnesses`](/docs/cli-reference/harnesses) — tampilkan daftar dan periksa adapter dari CLI
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

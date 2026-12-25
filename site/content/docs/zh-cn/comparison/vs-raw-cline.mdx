@@ -1,0 +1,36 @@
+---
+title: "Apothem 与手工配置 Cline 的对比"
+description: "为 Cline 的全局规则和技能手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
+machineTranslated: true
+sourceHash: "e899ec3170f55830"
+---
+
+Cline 从 `~/.cline/rules/` 读取全局规则，从 `~/.cline/skills/`
+和 `~/.agents/skills/` 读取技能（[配置](https://docs.cline.bot/getting-started/config.md)）。设置了
+`CLINE_DIR` 时，Cline 使用该文件夹代替 `~/.cline/`，Apothem 也一样。
+
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `~/.cline/rules/` 中的 Markdown 文件 | 一个文件 `~/.cline/rules/apothem-rules.md`，与你的文件并列 |
+| 技能和命令 | 每个一个文件夹，`name` 等于文件夹名 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理 | 在 Cline 中设置 | `~/.config/apothem/agents/` 中的参考文件，由规则文件指向它们 |
+| 钩子 | JavaScript 或 TypeScript 插件代码 | 不安装 |
+
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
+
+## 仍归你管理的内容
+
+- `cline_mcp_settings.json`、`global-settings.json` 和你自己的规则文件。
+
+## 迁移过来
+
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
+
+```bash
+apothem install --harness cline
+apothem verify --harness cline
+```
+
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness cline`。
+
+[Cline 页面](/docs/harnesses/cline)列出了所有文件、限制和已知问题。

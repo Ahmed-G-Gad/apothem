@@ -1,87 +1,43 @@
 ---
 title: "harnesses"
-description: "Referencia de la CLI para el grupo de comandos apothem harnesses."
+description: "Referencia de la CLI del grupo de comandos apothem harnesses."
 machineTranslated: true
-sourceHash: "5a91f98922422cf9"
+sourceHash: "3734b614dc00674b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Lista e inspecciona los adaptadores de entorno registrados.
-
-`harnesses` es un grupo de comandos con dos subcomandos: `list` y `show`.
+Enumera los harnesses que admite Apothem, comprueba cuáles de sus herramientas están en esta
+máquina o muestra los detalles de uno.
 
 ## Sinopsis
 
 ```
 apothem harnesses list [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
+apothem harnesses detect [--harness NAME|all]
+                       [--quiet|-q] [--verbose|-v]
+                       [--format plain|json] [--json] [--no-color]
 apothem harnesses show NAME
                        [--quiet|-q] [--verbose|-v]
                        [--format plain|json] [--json] [--no-color]
 ```
 
-## Subcomandos
-
-### `harnesses list`
-
-Lista todos los adaptadores de entorno registrados.
-
-Cada fila JSON incluye `lifecycle`, `active` o `legacy`. Debajo de la tabla,
-la salida en texto añade una línea por cada adaptador heredado con el estado
-del proveedor y el adaptador que los usuarios nuevos deben elegir en su lugar.
-
-| Opción | Descripción |
-|---|---|
-| `--quiet`, `-q` | Suprime la salida informativa; solo se emiten errores. |
-| `--verbose`, `-v` | Se acepta por coherencia con otros comandos; este comando no muestra salida adicional. |
-| `--format plain\|json` | Formato de salida (por defecto: `plain`). |
-| `--json` | Abreviatura de `--format json`. |
-| `--no-color` | Desactiva los códigos de color ANSI en la salida. |
-| `-h`, `--help` | Muestra la ayuda y sale. |
-
-### `harnesses show NAME`
-
-Muestra los detalles de un adaptador de entorno específico. `NAME` es el
-identificador del entorno en kebab-case; ejecuta `apothem harnesses list` para
-ver los identificadores disponibles.
-
-La salida JSON incluye `lifecycle` y `successor` (el adaptador que elegir en
-su lugar, o `null`); la salida en texto añade una línea de estado para un
-adaptador heredado.
-
-| Opción | Descripción |
-|---|---|
-| `NAME` | Adaptador de entorno que se inspecciona (argumento posicional obligatorio). |
-| `--quiet`, `-q` | Suprime la salida informativa; solo se emiten errores. |
-| `--verbose`, `-v` | Se acepta por coherencia con otros comandos; este comando no muestra salida adicional. |
-| `--format plain\|json` | Formato de salida (por defecto: `plain`). |
-| `--json` | Abreviatura de `--format json`. |
-| `--no-color` | Desactiva los códigos de color ANSI en la salida. |
-| `-h`, `--help` | Muestra la ayuda y sale. |
-
-## Ejemplos
-
-```bash
-apothem harnesses list
-apothem harnesses list --json
-apothem harnesses show claude-code
-apothem harnesses show claude-code --json
-```
-
-Los ID de entorno registrados son:
+Los nombres de los harnesses son:
 
 ```text
 antigravity
 claude-code
+cline
 codebuddy
 codex
-cursor
+deepseek-harness
 gemini-cli
 github-copilot
 glm
+grok-build
 hermes
 kimi-code
 kiro
+muse-code
 open-claw
 opencode
 qwen-code
@@ -90,16 +46,81 @@ windsurf
 zed
 ```
 
+## Subcomandos
+
+### `harnesses list`
+
+Enumera cada harness, si Apothem está instalado para él, si su herramienta está en
+esta máquina y dónde escribe Apothem. Una línea debajo de la tabla nombra cada adaptador
+heredado, la situación según el proveedor y el adaptador que conviene elegir en su lugar.
+
+En JSON, cada entrada tiene `name`, `installed`, `output_path`, `lifecycle` (`active`
+o `legacy`), `tool_present` y `tool_signal`: `executable`, `app`,
+`config-home`, `not-applicable`, o `null` cuando no se encontró la herramienta.
+
+### `harnesses detect`
+
+Comprueba si la herramienta de cada harness está en esta máquina, como hace
+[`install`](/docs/cli-reference/install#tool-detection): su comando en
+`PATH` y luego su carpeta o archivo de configuración. No inicia ningún programa ni escribe
+nada. La salida de texto simple imprime una línea por harness:
+
+```text
+✓ kiro: found (kiro-cli on PATH (…))
+✗ kiro: Kiro not found (looked for kiro-cli on PATH; ~/.kiro)
+```
+
+Sale con `0` cuando se encuentra la herramienta indicada (con `all`, cuando se encuentra alguna) y con `1` cuando
+no, así que un script puede ejecutarlo antes de `install`. Un nombre desconocido sale con `64`. Hay dos
+casos distintos:
+
+- GLM no tiene herramienta que detectar. Si lo indicas por nombre, cuenta como encontrada; con `all` no
+  cuenta.
+- Con `APOTHEM_INCLUDE_ABSENT` definida como `1`, `true`, `yes` u `on`, sale con `0`
+  encuentre lo que encuentre, porque entonces `install` no omite nada.
+
+En JSON, cada entrada tiene `name`, `display_name`, `present`, `signal`, `detail`,
+`looked_for` (cada lugar donde buscó) y `fallback_only` (`true` cuando solo se encontró la
+carpeta de configuración de una herramienta sin comando documentado).
+
+### `harnesses show NAME`
+
+Muestra el nombre de un harness, su ámbito (tu carpeta personal o un proyecto), si
+Apothem está instalado para él y dónde escribe Apothem. Un adaptador heredado además tiene
+una línea Status. En JSON, `lifecycle` es `active` o `legacy`, y `successor` es
+el adaptador que conviene elegir en su lugar, o `null`.
+
+## Opciones
+
+| Opción | Descripción |
+|---|---|
+| `NAME` | Harness que se va a mostrar (solo `show`; obligatorio). |
+| `--harness NAME` | Harness que se va a comprobar, o `all` (solo `detect`; predeterminado: `all`). |
+| `--quiet`, `-q` | Imprime solo los errores. |
+| `--verbose`, `-v` | Se acepta por coherencia; no imprime nada más. |
+| `--format plain\|json` | Formato de salida (predeterminado: `plain`). |
+| `--json` | Forma abreviada de `--format json`. |
+| `--no-color` | Desactiva los códigos de color ANSI en la salida. |
+| `-h`, `--help` | Muestra la ayuda y sale. |
+
+## Ejemplos
+
+```bash
+apothem harnesses list
+apothem harnesses detect --harness claude-code --json
+apothem harnesses show claude-code
+```
+
 ## Códigos de salida
 
 | Código | Significado |
 |---|---|
-| 0 | Éxito |
-| 1 | Entorno no encontrado (`harnesses show` con un `NAME` desconocido), o todos los adaptadores fallaron al cargarse o al informar (`harnesses list`) |
-| 2 | Se listó al menos un adaptador, pero al menos uno falló al informar (`harnesses list`) |
-| 64 | Error de uso: una opción o un comando desconocidos, o un valor de opción ausente o no válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
+| 0 | Éxito. |
+| 1 | `NAME` desconocido (`show`), no se encontró la herramienta (`detect`) o ningún adaptador pudo informar (`list`). |
+| 2 | Se enumeraron algunos adaptadores y al menos uno no pudo informar (`list`). |
+| 64 | Nombre de `--harness` desconocido (`detect`, código `harness.unknown` con `--json`). Error de uso: una opción o un comando desconocidos, o un valor de opción que falta o no es válido. Con `--json`, el error es un sobre JSON con el código `cli.usage`. |
 
-## Véase también
+## Ver también
 
-- [apothem doctor](/docs/cli-reference/doctor) — ejecuta diagnósticos de instalación de todo el sistema
-- [apothem verify](/docs/cli-reference/verify) — verifica la instalación de un adaptador de entorno
+- [Adaptadores de harness](/docs/harnesses): una página para cada harness
+- [apothem status](/docs/cli-reference/status): qué está instalado y si coincide con tu perfil

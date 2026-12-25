@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The required-check contract has no spoofable path.
 
 `ci.yml` runs the REAL `quality / <os> / py<ver>` matrix + `coverage`; the
@@ -74,7 +72,13 @@ def test_gated_surfaces_run_the_real_matrix_not_the_stub() -> None:
     ci_paths = set(_on(_load("ci.yml"))["pull_request"]["paths"])
     # The surfaces EN-6 closed: a change to any of these must run ci.yml's REAL
     # quality+coverage, never only the stub echo.
-    for surface in ("scripts/**", ".github/workflows/**", ".pre-commit-config.yaml"):
+    # tools/channel-smoke pins the Claude Code CLI that validates the plugin.
+    for surface in (
+        "scripts/**",
+        "tools/channel-smoke/**",
+        ".github/workflows/**",
+        ".pre-commit-config.yaml",
+    ):
         assert surface in ci_paths, (
             f"{surface} must be in ci.yml's trigger paths so it runs the real "
             "quality+coverage jobs (not the stub)"
@@ -144,13 +148,12 @@ def _context(template: str, cell: dict) -> str:
 
 
 def _required_ci_contexts(ci: dict) -> set[str]:
-    """Return the quality contexts ci.yml reports, the advisory cell left out."""
+    """Return the quality contexts ci.yml reports."""
     quality = ci["jobs"]["quality"]
     windows = ci["jobs"]["quality-windows"]
     return {
         _context(quality["name"], cell)
         for cell in _cells(quality["strategy"]["matrix"])
-        if not cell.get("prerelease")
     } | {
         _context(windows["name"], cell)
         for cell in _cells(windows["strategy"]["matrix"])
@@ -170,12 +173,12 @@ def test_stub_reports_the_required_context_names() -> None:
         _context(jobs["quality"]["name"], cell)
         for cell in _cells(jobs["quality"]["strategy"]["matrix"])
     }
-    assert len(stub_contexts) == 10
+    assert len(stub_contexts) == 12
     assert _required_ci_contexts(ci) == {
         *stub_contexts,
         *(
             f"quality / windows-latest / py{version} / shard {k} of 2"
-            for version in ("3.10", "3.11", "3.12", "3.13", "3.14")
+            for version in ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15")
             for k in (1, 2)
         ),
     }
@@ -195,7 +198,7 @@ def test_each_windows_version_runs_every_shard_and_linux_runs_whole() -> None:
     assert "if" not in pytest
     assert quality["name"].endswith(_SHARD_SUFFIX)
     cells = _cells(quality["strategy"]["matrix"])
-    for version in ("3.10", "3.11", "3.12", "3.13", "3.14"):
+    for version in ("3.10", "3.11", "3.12", "3.13", "3.14", "3.15"):
         shards = sorted(
             c["shard"]
             for c in cells
@@ -208,11 +211,8 @@ def test_each_windows_version_runs_every_shard_and_linux_runs_whole() -> None:
             if c["os"] == "ubuntu-latest" and c["python-version"] == version
         ]
         assert linux == [0], version
-    # Only the advisory pre-release cell may fail without failing the job.
-    assert quality["continue-on-error"] == "${{ matrix.prerelease || false }}"
-    assert [c for c in cells if c.get("prerelease")] == [
-        {"os": "ubuntu-latest", "python-version": "3.15", "prerelease": True}
-    ]
+    # No cell may fail without failing the job.
+    assert "continue-on-error" not in quality
     for step in quality["steps"]:
         assert "continue-on-error" not in step, step.get("name")
 

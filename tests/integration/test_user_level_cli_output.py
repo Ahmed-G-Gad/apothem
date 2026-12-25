@@ -1,9 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """What the CLI says about the shared user-home folders.
 
-Seven project-scope adapters write skills, and the rules and templates they cite,
-to folders in the user home that Codex and other installs write too. The CLI
+The rules-file project-scope adapters write skills, and the rules and
+templates they cite, to folders in the user home that Codex and other installs
+write too. The CLI
 tells the operator three things, and these tests pin each over the real
 install, uninstall and verify paths with the home isolated per test:
 
@@ -27,12 +26,10 @@ from click.testing import CliRunner
 
 from apothem.cli import main
 from apothem.harnesses._shared import install_driver
-from apothem.harnesses._shared.install_driver_skillguard import (
-    unproven_advice,
-    update_command,
-)
+from apothem.harnesses._shared.install_driver_skillguard import unproven_advice
 from apothem.lib import install_ledger
 from apothem.lib.install_ledger import LedgerRecord
+from apothem.lib.next_command import inline_command
 from apothem.lib.propagation import user_home
 from apothem.lib.shell_quote import shell_quoted
 from tests.integration.test_user_level_folders import world  # noqa: F401  # fixture
@@ -55,6 +52,13 @@ def _project(tmp_path: Path, name: str) -> Path:
     project = tmp_path / name
     project.mkdir()
     return project
+
+
+def _command(action: str, project: Path, profile: Path | None = None) -> str:
+    """Return the whole Grok Build command a message prints."""
+    return inline_command(
+        action, harness="grok-build", project=project, profile=profile
+    )
 
 
 def _skills() -> Path:
@@ -108,11 +112,11 @@ def test_an_install_names_the_folders_it_writes_outside_the_project(
 ) -> None:
     project = _project(tmp_path, "a")
     code, payload = _json(
-        "install", "--harness", "cursor", "--profile", str(profile),
+        "install", "--harness", "grok-build", "--profile", str(profile),
         "--project", str(project),
     )  # fmt: skip
     assert code == 0, payload
-    [note] = _advisories(payload, "user_level_write", harness="cursor")
+    [note] = _advisories(payload, "user_level_write", harness="grok-build")
     home = user_home()
     assert set(note["paths"]) == {  # type: ignore[arg-type]
         str(home / ".agents" / "skills"),
@@ -120,7 +124,7 @@ def test_an_install_names_the_folders_it_writes_outside_the_project(
         str(home / ".config" / "apothem" / "templates"),
     }
     message = str(note["message"])
-    assert message.startswith("Cursor also writes outside --project: ~/")
+    assert message.startswith("Grok Build also writes outside --project: ~/")
     assert "~/.agents/skills/" in message
     assert "other tools that load them" in message
     assert str(home) not in message  # a copied report holds no username
@@ -130,27 +134,34 @@ def test_an_install_names_the_folders_it_writes_outside_the_project(
 def test_the_plain_install_prints_the_note(profile: Path, tmp_path: Path) -> None:
     project = _project(tmp_path, "a")
     result = _invoke(
-        "install", "--harness", "cursor", "--profile", str(profile),
+        "install", "--harness", "grok-build", "--profile", str(profile),
         "--project", str(project),
     )  # fmt: skip
     assert result.exit_code == 0, result.output
     flat = " ".join(result.output.split())
-    assert "Note: cursor - Cursor also writes outside --project: ~/" in flat
+    assert "Note: grok-build - Grok Build also writes outside --project: ~/" in flat
     assert "A write failure there stops this install before the project changes" in flat
 
 
 def test_a_dry_run_and_an_update_say_it_too(profile: Path, tmp_path: Path) -> None:
     project = _project(tmp_path, "a")
-    args = ["--harness", "cursor", "--profile", str(profile), "--project", str(project)]
+    args = [
+        "--harness",
+        "grok-build",
+        "--profile",
+        str(profile),
+        "--project",
+        str(project),
+    ]
     code, dry = _json("install", *args, "--dry-run")
     assert code == 0, dry
-    assert _advisories(dry, "user_level_write", harness="cursor")
+    assert _advisories(dry, "user_level_write", harness="grok-build")
     assert not _skills().exists()  # a dry run writes nothing
 
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     code, updated = _json("update", *args)
     assert code == 0, updated
-    assert _advisories(updated, "user_level_write", harness="cursor")
+    assert _advisories(updated, "user_level_write", harness="grok-build")
 
 
 def test_a_harness_with_its_own_folder_says_it_is_shared_by_projects_only(
@@ -189,14 +200,14 @@ def test_the_holder_note_names_the_installs_using_the_folder_and_the_owner_of_re
     _install(profile, "codex")
     project = _project(tmp_path, "a")
     code, payload = _json(
-        "install", "--harness", "cursor", "--profile", str(profile),
+        "install", "--harness", "grok-build", "--profile", str(profile),
         "--project", str(project),
     )  # fmt: skip
     assert code == 0, payload
-    [holder] = _advisories(payload, "shared_root", role="holder", harness="cursor")
-    assert holder["holders"] == ["codex", "cursor"]
+    [holder] = _advisories(payload, "shared_root", role="holder", harness="grok-build")
+    assert holder["holders"] == ["codex", "grok-build"]
     assert holder["owner_of_record"] == "codex"
-    assert str(holder["message"]).endswith("Installs using it now: Codex, Cursor.")
+    assert str(holder["message"]).endswith("Installs using it now: Codex, Grok Build.")
 
 
 def test_a_foreign_skill_folder_is_reported_as_a_warning(
@@ -207,21 +218,22 @@ def test_a_foreign_skill_folder_is_reported_as_a_warning(
     (foreign / "SKILL.md").write_text("mine\n", encoding="utf-8")
     project = _project(tmp_path, "a")
     code, payload = _json(
-        "install", "--harness", "cursor", "--profile", str(profile),
+        "install", "--harness", "grok-build", "--profile", str(profile),
         "--project", str(project),
     )  # fmt: skip
     assert code == 0, payload
     [conflict] = _advisories(payload, "skill_conflict", outcome="warning")
-    assert conflict["harness"] == "cursor"
+    assert conflict["harness"] == "grok-build"
     assert conflict["path"] == str(foreign)
-    assert "rename or move it, then run apothem update" in str(conflict["message"])
+    update = _command("update", project, profile)
+    assert str(conflict["message"]).endswith(f"rename or move it, then run {update}")
     assert (foreign / "SKILL.md").read_text(encoding="utf-8") == "mine\n"
 
     plain = _invoke(
-        "install", "--harness", "cursor", "--profile", str(profile),
+        "install", "--harness", "grok-build", "--profile", str(profile),
         "--project", str(project),
     )  # fmt: skip
-    assert "Warning: cursor - skipped" in " ".join(plain.output.split())
+    assert "Warning: grok-build - skipped" in " ".join(plain.output.split())
 
 
 # --- uninstall ---------------------------------------------------------------
@@ -232,7 +244,7 @@ def test_uninstalling_the_registered_owner_says_what_another_install_keeps(
 ) -> None:
     project = _project(tmp_path, "a")
     _install(profile, "codex")
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     payload = _uninstall("codex")
     retained = _advisories(payload, "shared_root", role="retained")
     assert {a["path"] for a in retained} == {
@@ -244,11 +256,11 @@ def test_uninstalling_the_registered_owner_says_what_another_install_keeps(
         assert advisory["outcome"] == "advisory"
         assert advisory["harness"] == "codex"
         assert advisory["kept"] == advisory["total"]
-        assert advisory["holders"] == [f"cursor ({project})"]
-        assert "was kept: still used by cursor" in str(advisory["message"])
+        assert advisory["holders"] == [f"grok-build ({project})"]
+        assert "was kept: still used by grok-build" in str(advisory["message"])
     assert {p.name for p in _skills().iterdir()} == _FOLDERS  # nothing moved
 
-    last = _uninstall("cursor", project)
+    last = _uninstall("grok-build", project)
     released = _advisories(last, "shared_root", role="released")
     assert len(released) == 3
     assert all(
@@ -262,33 +274,35 @@ def test_uninstall_prints_the_notes_in_plain_mode(
 ) -> None:
     project = _project(tmp_path, "a")
     _install(profile, "codex")
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     result = _invoke("uninstall", "--harness", "codex", "--yes")
     assert result.exit_code == 0, result.output
     flat = " ".join(result.output.split())
     assert "Uninstalled codex" in flat
-    assert "Note: codex - ~/.agents/skills/ was kept: still used by cursor (" in flat
+    assert (
+        "Note: codex - ~/.agents/skills/ was kept: still used by grok-build (" in flat
+    )
     last = " ".join(
-        _invoke("uninstall", "--harness", "cursor", "--project", str(project), "--yes")
+        _invoke("uninstall", "--harness", "grok-build", "--project", str(project), "--yes")
         .output.split()
     )  # fmt: skip
-    assert "Note: cursor - ~/.agents/skills/ was removed: no other Apothem" in last
+    assert "Note: grok-build - ~/.agents/skills/ was removed: no other Apothem" in last
 
 
 def test_two_projects_of_one_harness_release_only_at_the_last_uninstall(
     profile: Path, tmp_path: Path
 ) -> None:
     a, b = _project(tmp_path, "a"), _project(tmp_path, "b")
-    _install(profile, "cursor", a)
-    _install(profile, "cursor", b)
-    first = _uninstall("cursor", a)
+    _install(profile, "grok-build", a)
+    _install(profile, "grok-build", b)
+    first = _uninstall("grok-build", a)
     [skills] = [
         n for n in _advisories(first, "shared_root", role="retained")
         if n["path"] == str(_skills())
     ]  # fmt: skip
-    assert skills["holders"] == [f"cursor ({b})"]
+    assert skills["holders"] == [f"grok-build ({b})"]
     assert {p.name for p in _skills().iterdir()} == _FOLDERS
-    second = _uninstall("cursor", b)
+    second = _uninstall("grok-build", b)
     assert {n["role"] for n in _advisories(second, "shared_root")} == {"released"}
     assert not _skills().exists()
 
@@ -297,15 +311,15 @@ def test_an_install_in_a_deleted_project_is_ignored_and_named(
     profile: Path, tmp_path: Path
 ) -> None:
     a, b = _project(tmp_path, "a"), _project(tmp_path, "b")
-    _install(profile, "cursor", a)
-    _install(profile, "cursor", b)
+    _install(profile, "grok-build", a)
+    _install(profile, "grok-build", b)
     shutil.rmtree(b)
-    payload = _uninstall("cursor", a)
+    payload = _uninstall("grok-build", a)
     [skills] = [
         n for n in _advisories(payload, "shared_root", role="released")
         if n["path"] == str(_skills())
     ]  # fmt: skip
-    assert skills["stale"] == [f"cursor ({b})"]
+    assert skills["stale"] == [f"grok-build ({b})"]
     assert "no longer exists" in str(skills["message"])
     assert not _skills().exists()
 
@@ -316,10 +330,10 @@ def test_an_unreadable_ledger_keeps_the_folders_and_says_so(
     from apothem.cli import _user_level_report as report
 
     project = _project(tmp_path, "a")
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     monkeypatch.setattr(report.LedgerView, "load", classmethod(lambda cls: None))
-    preview = report.preview_uninstall("cursor", project)
-    advisories = report.uninstall_advisories("cursor", preview)
+    preview = report.preview_uninstall("grok-build", project)
+    advisories = report.uninstall_advisories("grok-build", preview)
     assert {a["role"] for a in advisories} == {"retained"}
     assert all("ledger could not be read" in str(a["message"]) for a in advisories)
 
@@ -330,8 +344,8 @@ def test_an_uninstall_without_an_install_record_says_nothing(
     from apothem.cli import _user_level_report as report
 
     project = _project(tmp_path, "a")
-    assert report.preview_uninstall("cursor", project) is None
-    assert report.uninstall_advisories("cursor", None) == []
+    assert report.preview_uninstall("grok-build", project) is None
+    assert report.uninstall_advisories("grok-build", None) == []
     assert report.preview_uninstall("claude-code", project) is None
 
 
@@ -340,8 +354,8 @@ def test_an_uninstall_without_an_install_record_says_nothing(
 
 def test_verify_names_a_missing_skill_folder(profile: Path, tmp_path: Path) -> None:
     project = _project(tmp_path, "a")
-    _install(profile, "cursor", project)
-    args = ["verify", "--harness", "cursor", "--project", str(project)]
+    _install(profile, "grok-build", project)
+    args = ["verify", "--harness", "grok-build", "--project", str(project)]
     assert _json(*args)[0] == 0
 
     shutil.rmtree(_skills() / "beta")
@@ -351,7 +365,7 @@ def test_verify_names_a_missing_skill_folder(profile: Path, tmp_path: Path) -> N
     assert row["verified"] is False
     assert row["user_level"]["missing"] == [str(_skills() / "beta")]
     assert row["user_level"]["unlisted"] == []
-    assert "run apothem install to restore them" in row["message"]
+    assert f"run {_command('install', project)} to restore them" in row["message"]
 
     plain = _invoke(*args)
     assert plain.exit_code != 0
@@ -359,7 +373,7 @@ def test_verify_names_a_missing_skill_folder(profile: Path, tmp_path: Path) -> N
         plain.output.split()
     )
     # install restores it, and verify passes again
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     assert _json(*args)[0] == 0
 
 
@@ -370,13 +384,16 @@ def test_verify_names_a_folder_no_apothem_install_lists(
     foreign.mkdir(parents=True)
     (foreign / "SKILL.md").write_text("mine\n", encoding="utf-8")
     project = _project(tmp_path, "a")
-    _install(profile, "cursor", project)
-    code, payload = _json("verify", "--harness", "cursor", "--project", str(project))
+    _install(profile, "grok-build", project)
+    code, payload = _json(
+        "verify", "--harness", "grok-build", "--project", str(project)
+    )
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
     assert row["user_level"]["unlisted"] == [str(foreign)]
     assert "not listed by any Apothem install" in row["user_level"]["message"]
-    assert "rename or move them, then run apothem update" in row["message"]
+    update = _command("update", project)
+    assert f"rename or move them, then run {update}" in row["message"]
 
 
 def test_verify_names_a_folder_only_a_gone_install_lists(
@@ -384,13 +401,13 @@ def test_verify_names_a_folder_only_a_gone_install_lists(
 ) -> None:
     """The failed row names the folder, the cause and the fix, plain and JSON."""
     gone = _project(tmp_path, "gone")
-    _install(profile, "cursor", gone)
+    _install(profile, "grok-build", gone)
     shutil.rmtree(gone)
     edited = _skills() / "alpha" / "SKILL.md"
     edited.write_text(edited.read_text("utf-8") + "My note.\n", encoding="utf-8")
     project = _project(tmp_path, "b")
-    _install(profile, "cursor", project)  # skips alpha with a warning
-    args = ["verify", "--harness", "cursor", "--project", str(project)]
+    _install(profile, "grok-build", project)  # skips alpha with a warning
+    args = ["verify", "--harness", "grok-build", "--project", str(project)]
     code, payload = _json(*args)
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
@@ -404,7 +421,7 @@ def test_verify_names_a_folder_only_a_gone_install_lists(
     )
     assert "folders that are gone, hold no Apothem files or cannot be read" in message
     assert "move it out of ~/.agents/skills/" in message
-    assert "apothem update --harness cursor --project" in message
+    assert "apothem update --harness grok-build --project" in message
     assert str(project) in message
 
     plain = _invoke(*args)
@@ -429,7 +446,7 @@ def test_verify_names_every_folder_only_a_gone_install_lists(
         skill.parent.mkdir()
         skill.write_text(f"---\nname: {name}\ndescription: D.\n---\n\nB.\n", "utf-8")
     gone = _project(tmp_path, "gone")
-    _install(profile, "cursor", gone)
+    _install(profile, "grok-build", gone)
     shutil.rmtree(gone)
     names = sorted(p.name for p in _skills().iterdir())
     assert len(names) == 5
@@ -437,8 +454,8 @@ def test_verify_names_every_folder_only_a_gone_install_lists(
         with (_skills() / name / "SKILL.md").open("a", encoding="utf-8") as handle:
             handle.write("My note.\n")
     project = _project(tmp_path, "b")
-    _install(profile, "cursor", project)  # skips every folder with a warning
-    plain = _invoke("verify", "--harness", "cursor", "--project", str(project))
+    _install(profile, "grok-build", project)  # skips every folder with a warning
+    plain = _invoke("verify", "--harness", "grok-build", "--project", str(project))
     assert plain.exit_code != 0
     flat = " ".join(plain.output.split())
     assert "cannot prove it wrote 5 skill folder(s)" in flat
@@ -452,12 +469,12 @@ def test_verify_never_names_a_folder_that_holds_what_this_release_writes(
 ) -> None:
     """A gone install without digests lists them, yet install would keep them."""
     seed = _project(tmp_path, "seed")
-    _install(profile, "cursor", seed)
-    record = install_ledger.current_install_record("cursor", root=seed)
+    _install(profile, "grok-build", seed)
+    record = install_ledger.current_install_record("grok_build", root=seed)
     assert record is not None
     install_ledger.append_record(
         LedgerRecord.create(
-            harness="cursor",
+            harness="grok_build",
             root=seed,
             kind="install",
             targets=tuple(
@@ -467,20 +484,22 @@ def test_verify_never_names_a_folder_that_holds_what_this_release_writes(
     )
     shutil.rmtree(seed)
     project = _project(tmp_path, "b")  # not installed: verify fails for that
-    code, payload = _json("verify", "--harness", "cursor", "--project", str(project))
+    code, payload = _json(
+        "verify", "--harness", "grok-build", "--project", str(project)
+    )
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
     assert "user_level" not in row
     dry = _json(
-        "install", "--harness", "cursor", "--project", str(project), "--dry-run"
+        "install", "--harness", "grok-build", "--project", str(project), "--dry-run"
     )
     assert not _advisories(dry[1], "skill_conflict")
 
 
 def _gone_then_edited(profile: Path, tmp_path: Path) -> tuple[Path, Path]:
-    """Install cursor in a project, delete it, edit alpha; return (alpha, project b)."""
+    """Install grok-build in a project, delete it, edit alpha; return (alpha, project b)."""
     gone = _project(tmp_path, "gone")
-    _install(profile, "cursor", gone)
+    _install(profile, "grok-build", gone)
     shutil.rmtree(gone)
     edited = _skills() / "alpha" / "SKILL.md"
     edited.write_text(edited.read_text("utf-8") + "My note.\n", encoding="utf-8")
@@ -492,8 +511,10 @@ def test_verify_names_both_causes_of_an_unproven_folder(
 ) -> None:
     """The operator's own skill is one cause, an earlier release the other."""
     alpha, project = _gone_then_edited(profile, tmp_path)
-    _install(profile, "cursor", project)
-    code, payload = _json("verify", "--harness", "cursor", "--project", str(project))
+    _install(profile, "grok-build", project)
+    code, payload = _json(
+        "verify", "--harness", "grok-build", "--project", str(project)
+    )
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
     message = " ".join(str(row["user_level"]["message"]).split())
@@ -512,23 +533,25 @@ def test_the_install_warning_and_verify_give_the_same_cause_and_fix(
     The dry run's warning is the install's.
     """
     alpha, project = _gone_then_edited(profile, tmp_path)
-    command = "apothem update --harness cursor with the same --project as this run"
+    command = _command("update", project, profile)
     expected = f"skipped {alpha}, which Apothem cannot prove it wrote: " + (
         unproven_advice("~/.agents/skills/", command)
     )
     for dry in (["--dry-run"], []):
         code, payload = _json(
-            "install", "--harness", "cursor", "--profile", str(profile),
+            "install", "--harness", "grok-build", "--profile", str(profile),
             "--project", str(project), *dry,
         )  # fmt: skip
         assert code == 0, payload
         [conflict] = _advisories(payload, "skill_conflict", outcome="warning")
         assert str(conflict["message"]) == expected, dry
         assert "rename" not in str(conflict["message"])
-    code, payload = _json("verify", "--harness", "cursor", "--project", str(project))
+    code, payload = _json(
+        "verify", "--harness", "grok-build", "--project", str(project)
+    )
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
-    command = update_command("cursor", shell_quoted(str(project)))
+    command = _command("update", project)
     assert str(row["user_level"]["message"]).endswith(
         "(alpha). For each one, " + unproven_advice("~/.agents/skills/", command)
     )
@@ -544,7 +567,8 @@ def test_a_user_scope_install_warning_names_the_harness_alone(
     [conflict] = _advisories(payload, "skill_conflict", outcome="warning")
     assert str(conflict["path"]) == str(alpha)
     assert str(conflict["message"]).endswith(
-        "move it out of ~/.agents/skills/, then run apothem update --harness codex"
+        "move it out of ~/.agents/skills/, then run "
+        + inline_command("update", harness="codex", profile=profile)
     )
 
 
@@ -553,20 +577,20 @@ def test_verify_all_names_unproven_folders_only_under_installed_harnesses(
 ) -> None:
     """A harness that is not installed gets no unproven note and no update."""
     alpha, project = _gone_then_edited(profile, tmp_path)
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     args = ["verify", "--harness", "all", "--project", str(project)]
     code, payload = _json(*args)
     assert code != 0
     rows = {str(row["harness"]): row for row in payload["results"]}  # type: ignore[union-attr]
-    assert rows["cursor"]["user_level"]["unproven"] == [str(alpha)]
+    assert rows["grok-build"]["user_level"]["unproven"] == [str(alpha)]
     for harness, row in rows.items():
-        if harness == "cursor":
+        if harness == "grok-build":
             continue
         assert not (row.get("user_level") or {}).get("unproven"), harness
         assert f"--harness {harness}" not in str(row["message"]), harness
     flat = " ".join(_invoke(*args).output.split())
     assert flat.count("cannot prove it wrote") == 1
-    assert "apothem update --harness cursor --project" in flat
+    assert "apothem update --harness grok-build --project" in flat
     for harness in ("codex", "github-copilot", "zed"):
         assert f"apothem update --harness {harness}" not in flat
     for harness in ("codebuddy", "kiro", "trae"):  # not installed: main's note stays
@@ -580,20 +604,22 @@ def test_an_install_again_in_the_same_emptied_project_keeps_the_fix(
 ) -> None:
     """Install and update in that folder again; verify still says unproven."""
     project = _project(tmp_path, "p1")
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     for child in project.iterdir():
         shutil.rmtree(child)
     edited = _skills() / "alpha" / "SKILL.md"
     edited.write_text(edited.read_text("utf-8") + "My note.\n", encoding="utf-8")
-    _install(profile, "cursor", project)  # skips alpha with a warning
+    _install(profile, "grok-build", project)  # skips alpha with a warning
     update = _invoke(
-        "update", "--harness", "cursor", "--project", str(project),
+        "update", "--harness", "grok-build", "--project", str(project),
         "--profile", str(profile),
     )  # fmt: skip
     flat = " ".join(update.output.split())
     assert "which Apothem cannot prove it wrote" in flat
-    assert "--harness cursor with the same --project as this run" in flat
-    code, payload = _json("verify", "--harness", "cursor", "--project", str(project))
+    assert _command("update", project, profile) in flat
+    code, payload = _json(
+        "verify", "--harness", "grok-build", "--project", str(project)
+    )
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
     hint = row["user_level"]
@@ -601,7 +627,7 @@ def test_an_install_again_in_the_same_emptied_project_keeps_the_fix(
     assert hint["unlisted"] == []
     message = " ".join(str(hint["message"]).split())
     assert "move it out of ~/.agents/skills/" in message
-    assert update_command("cursor", shell_quoted(str(project))) in message
+    assert _command("update", project) in message
 
 
 @pytest.mark.parametrize(
@@ -619,19 +645,23 @@ def test_verify_names_a_project_the_quotes_cannot_carry_in_words(
     from functools import partial
 
     from apothem.cli import _user_level_report
+    from apothem.lib import next_command
 
     monkeypatch.setattr(
-        _user_level_report, "shell_quoted", partial(shell_quoted, windows=windows)
+        next_command, "shell_quoted", partial(shell_quoted, windows=windows)
     )
     project = tmp_path / name
     folder = user_home() / ".agents" / "skills" / "alpha"
-    message = _user_level_report._unproven_message("cursor", [folder], project)
+    message = _user_level_report._unproven_message(
+        [folder], _command("update", project)
+    )
     quoted = shell_quoted(str(project), windows=windows)
     if words:
         assert quoted is None
-        command = update_command("cursor", None) + f" with --project set to {project}"
+        command = "apothem update --harness grok-build with --project set to "
+        command += str(project)
     else:
-        command = update_command("cursor", quoted)
+        command = f"apothem update --harness grok-build --project {quoted}"
     assert message.endswith(unproven_advice("~/.agents/skills/", command))
 
 
@@ -639,9 +669,11 @@ def test_a_failed_verify_without_a_user_home_cause_adds_nothing(
     profile: Path, tmp_path: Path
 ) -> None:
     project = _project(tmp_path, "a")
-    _install(profile, "cursor", project)
+    _install(profile, "grok-build", project)
     (project / ".cursor" / "rules" / "apothem-rules.mdc").unlink()
-    code, payload = _json("verify", "--harness", "cursor", "--project", str(project))
+    code, payload = _json(
+        "verify", "--harness", "grok-build", "--project", str(project)
+    )
     assert code != 0
     [row] = payload["results"]  # type: ignore[misc]
     assert "user_level" not in row

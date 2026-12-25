@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Surgical removal of Apothem's contribution from operator-owned configs."""
 
 from __future__ import annotations
@@ -553,6 +551,9 @@ def surgically_remove_materialized_config(
     removed the same way. Backs the target up before mutation. Returns
     ``None`` when the target is absent. This is the surgical replacement for
     the retired whole-file ``backup_file_to_sibling`` rename.
+
+    Returns:
+        What was done to the file, or ``None``.
     """
     recorded = current_target(harness_name, install_root, target)
     # An install that recorded owning nothing here (``owned == ()``) is asked
@@ -612,7 +613,10 @@ def strip_managed_anchor(
     Only the block goes; operator text outside it stays, and the file is
     deleted only when nothing else is left. The file is backed up first. The
     result's operation is ``retire_anchor``, which the install record leaves
-    out. Returns ``None`` when *target* does not exist.
+    out.
+
+    Returns:
+        What was done to the file, or ``None`` when *target* does not exist.
     """
     result = _surgical_remove_from_target(
         target,
@@ -626,10 +630,10 @@ def strip_managed_anchor(
 
 
 def _current_text(target: Path) -> str | None:
-    """Return *target*'s text, or ``None`` when it cannot be read."""
+    """Return *target*'s text, or ``None`` when it cannot be read as UTF-8."""
     try:
         return target.read_text(encoding="utf-8")
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None
 
 

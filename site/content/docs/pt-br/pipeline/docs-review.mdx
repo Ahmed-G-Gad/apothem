@@ -1,62 +1,31 @@
 ---
 title: "/docs-review"
-description: "/docs-review — Passagem de revisão de documentação frente às convenções de prosa e aos padrões de qualidade de dez dimensões."
+description: "Revisa páginas de documentação quanto a clareza, links, cobertura e fatos que o código contradiz."
 machineTranslated: true
-sourceHash: "4688ca106e57863b"
+sourceHash: "b9ca35ca368e70c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Revisor de documentação
-- **Posição no pipeline:** fortaleza
+Revisa as páginas Markdown do projeto, os arquivos da raiz (`README`,
+`CONTRIBUTING`, `CHANGELOG`, `SECURITY`, `SUPPORT`) e os registros de decisão.
+Procura texto confuso, links quebrados, API não documentada, fatos que o código
+contradiz, passos que não têm como funcionar e frontmatter inválido. O guia de
+estilo do seu projeto, quando existe, decide a voz e o uso de maiúsculas nos títulos. Ele não
+reescreve páginas: use [`/plan-doc`](/docs/pipeline/plan-doc) para alinhar a
+documentação com o código.
 
-Passagem de revisão de documentação frente às convenções de prosa e aos padrões de qualidade de dez dimensões.
+## Uso
 
-## Invocação canônica
-
-```bash
-/docs-review
+```text
+/docs-review path/to/repo/ or path/to/docs-source/ [--focus FILE_OR_DIR] [--dry-run]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path` | Obrigatório. O repositório ou a pasta de documentação dele. Ele se recusa a rodar quando não há arquivos de documentação. |
+| `--focus FILE_OR_DIR` | Revisa apenas este arquivo ou pasta. |
+| `--dry-run` | Informa o que verificaria e não grava nada. |
 
-```bash
-/docs-review [path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]
-```
+## O que ele grava
 
-## Entradas
-
-Superfície de documentação do repositório anfitrião
-
-## Saídas
-
-Achados de documentação em `_inputs/docs-review-findings.md`
-
-## Downstream
-
-A etapa de revisão de documentação da Sequência de Revisão de Auditoria
-
-## Fases do fluxo de trabalho
-
-O comando executa cinco fases: ingestão de entrada, percurso por página, triagem por achado, emissão de achados e o portão de validação.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Portão de qualidade FAIL | A saída não atende aos padrões | Corrija a saída e execute novamente |
-| Arquivo de entrada ausente | Nenhum arquivo de documentação é acessível no caminho | Informe uma raiz de repositório ou um diretório de fontes de documentação que contenha páginas em Markdown |
-
-## Exemplos
-
-```bash
-# Dry-run to preview what would happen
-/docs-review --dry-run
-
-# Execute against a repository root
-/docs-review path/to/repo/
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Modelo de Suíte de Planejamento Mestra](/docs/reference/commands)
+`_inputs/docs-review-findings.md`. Veja as
+[regras comuns às auditorias](/docs/pipeline#rules-the-audits-share).

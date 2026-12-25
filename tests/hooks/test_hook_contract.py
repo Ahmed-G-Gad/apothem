@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Hook contract: every registered hook command honours the same eight clauses.
 
 Why this test exists. A hook that cannot start fails silently in the harness: a
@@ -291,6 +289,13 @@ def _payload(
             )
     elif event == "PostToolUse":
         base.update(tool_name="Read", tool_input={}, tool_response="x" * 64)
+    elif event == "PostToolUseFailure":
+        base.update(
+            tool_name="Bash",
+            tool_input={"command": "false"},
+            error="Exit code 1",
+            is_interrupt=False,
+        )
     elif event == "Stop":
         base["stop_hook_active"] = False
     elif event in {"PreCompact", "PostCompact"}:
@@ -409,11 +414,14 @@ def _plugin_entries(plugin_root: Path) -> list[HookEntry]:
 
 def _apothem(home: Path, *argv: str) -> None:
     """Run ``python -m apothem <argv>`` against an isolated HOME and assert success."""
+    # The isolated HOME holds no harness tool, so the install is told to
+    # write the files anyway (the filter above drops the suite's own setting).
     env = _isolated_env(
         home,
         PYTHONPATH=os.pathsep.join(
             [str(SRC_ROOT / "apothem" / "_vendor"), str(SRC_ROOT)]
         ),
+        APOTHEM_INCLUDE_ABSENT="1",
     )
     result = subprocess.run(
         [sys.executable, "-m", "apothem", *argv],

@@ -1,33 +1,57 @@
 ---
 title: "Konvensi penamaan"
-description: "Menetapkan nama berkas kebab-case, format kunci frontmatter, penamaan branch dengan prefiks tipe, dan semantik prefiks numerik untuk urutan artefak terurut."
+description: "Aturan penamaan berkas, kunci frontmatter, branch, dan prefiks angka untuk repositori Apothem, beserta pengecualian dan pemeriksaan yang menegakkannya."
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Referensi kanonik untuk bentuk nama berkas, pengidentifikasi, dan nama branch di seluruh ekosistem.** Ringkasan di [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions adalah deklarasi inline; halaman ini adalah referensi mandiri yang dirujuk kontributor hilir.
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. Nama sistem berkas
+## Berkas dan folder
 
-Berkas dan folder menggunakan **kebab-case** secara default. Pengidentifikasi tidak membawa spasi, garis bawah, maupun camel-case.
+| Apa | Bentuk | Contoh |
+|---|---|---|
+| Berkas dan folder | kebab-case: huruf kecil, angka, tanda hubung | `plan-execute.md` |
+| Modul dan folder paket Python | snake_case; bentuk `_private` dan `__init__` diizinkan | `naming_grep.py` |
+| Catatan keputusan | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| Folder fase dan subfase | `NN-topic`, `NNL-topic` | `03-tests`, `03A-tests` |
+| Skrip migrasi | `NNNN_name` | `0002_add_users` |
 
-Pengecualian huruf besar kanonik disediakan untuk berkas singleton permukaan publikasi yang dikenali setiap kontributor pada perjumpaan pertama: `CLAUDE.md`, `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, dan singleton suite rencana (`MASTER-PLAN.md`, `PROGRESS.md`, `PHASE.md`, `SKILL.md`, `VERSION`). Setiap berkas lainnya menggunakan kebab-case.
+Hanya nama berikut yang mempertahankan huruf kapital:
 
-## 2. Kunci frontmatter
+- **Repositori:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`,
+  `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `MEMORY.md`, `SKILL.md`,
+  `STANDARD-CONVENTION-PIN.md`, `VERSION`, `Makefile`.
+- **Suite rencana:** `MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PHASE.md`,
+  `REPORT.md`, `PLAN-NOTES.md`, `COMPLETION.md`.
 
-Kunci frontmatter command menggunakan `kebab-case` (misalnya, `argument-hint`, `disable-model-invocation`, `allowed-tools`). Kunci skill menggunakan `kebab-case` kecuali `userInvocable`, ejaan camelCase yang dipakai korpus sumber; instalasi Claude Code mengganti namanya menjadi `user-invocable`. Kunci aturan dan pekerja terdelegasi menggunakan camelCase (misalnya, `pathFilter`, `alwaysApply`, `maxTurns`, `disallowedTools`). Tabel kunci wajib pada [skema frontmatter](/docs/reference/frontmatter-schema) mencantumkan kunci untuk setiap kelas.
+## Prefiks angka
 
-## 3. Nama branch
+Gunakan prefiks angka hanya jika urutan menjadi bagian dari maknanya, seperti pada tiga
+baris terakhir tabel. Berkas yang berdiri sendiri di sebuah akar tidak memakainya, karena
+angka akan menyiratkan urutan yang tidak ada. Lihat
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
 
-Branch mengikuti `<type>/<short-description>` dengan tipe yang diambil dari himpunan tertutup `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. Deskripsinya kebab-case dan kurang dari lima puluh karakter.
+## Kunci frontmatter
 
-## 4. Prefiks numerik
+| Kelas | Bentuk huruf | Contoh |
+|---|---|---|
+| Perintah | kebab-case | `argument-hint`, `allowed-tools` |
+| Skill | kebab-case, kecuali `userInvocable` | `disable-model-invocation` |
+| Aturan, agen pembantu | camelCase | `pathFilter`, `maxTurns` |
 
-Prefiks numerik (`NN-`) pada path sistem berkas menyampaikan pengurutan dan hanya berlaku di tempat pengurutan bersifat intrinsik — folder fase, folder subfase, skrip migrasi, dan kelas artefak lain mana pun yang urutannya merupakan bagian dari kontrak. Singleton tingkat-root yang tidak memiliki urutan saudara tidak membawa prefiks numerik; menambahkannya salah menandakan hubungan pengurutan yang tidak ada. Disiplin lengkap berada di [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1.
+[Skema frontmatter](/docs/reference/frontmatter-schema) mencantumkan setiap kunci.
 
-## 5. Validator
+## Branch
 
-naming-grep di `src/apothem/conformity/naming_grep.py` adalah permukaan penegakan mekanis. CI menjalankannya bersama validator lain melalui `python -m apothem.conformity.gate --all . --strict`. Secara lokal, `make validate` menjalankan pemeriksaan yang sama.
+Namai branch `<type>/<short-description>`: sebuah
+[tipe commit](/docs/reference/commit-conventions), lalu deskripsi kebab-case kurang dari
+lima puluh karakter.
+
+## Periksa nama Anda
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+Pemeriksaan ini membaca `src/apothem/` dan melewati `_vendor/`. `make validate` dan CI
+menjalankannya bersama validator lain.

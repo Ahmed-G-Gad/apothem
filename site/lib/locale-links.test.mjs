@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for `localizeDocsHref`, the step that keeps a reader in their
 // language when they follow a body link on a translated docs page. The site
 // ships no JS test framework, so these run on Node's built-in runner, importing

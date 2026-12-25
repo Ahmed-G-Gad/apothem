@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The wheel ships the whole hook package, not just its Python modules.
 
 The npm package, the plugin tree and the source checkout all carry

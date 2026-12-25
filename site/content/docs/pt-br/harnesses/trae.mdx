@@ -1,15 +1,12 @@
 ---
 title: "Trae"
-description: "Adaptador de harness do Apothem para o Trae (GA)."
+description: "O que o Apothem configura para o Trae: um arquivo de regras do projeto, auxiliares como subagentes e skills na sua pasta do usuário, a opção que os subagentes exigem e o que pode dar errado."
 machineTranslated: true
-sourceHash: "1c892ed70350c956"
+sourceHash: "744c7f64ae7549d7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Fornecedor:** ByteDance
-- **Nome de instalação:** `trae`
-- **Status:** GA
-- **Configuração nativa:** `<project>/.trae/rules/apothem-rules.md`
+O Trae, da ByteDance, recebe um arquivo de regras do projeto, os auxiliares do Apothem
+como subagentes e as skills dele. O adaptador tem disponibilidade geral (GA).
 
 ## Instalação
 
@@ -17,225 +14,77 @@ sourceHash: "1c892ed70350c956"
 apothem install --harness trae --project /path/to/project
 ```
 
-O adaptador grava um arquivo de regras do Trae com escopo de projeto a partir da
-superfície compartilhada de regras e governança do Apothem, e os auxiliares do
-Apothem como subagentes do Trae no projeto (consulte [Subagentes](#subagentes)).
+Se o Trae não listar nenhum dos auxiliares, ative **Settings > Beta > Subagents > Enable
+Subagents Directory**. A documentação em inglês do Trae diz que essa opção é necessária. A
+página em chinês, atualizada depois, diz que ela normalmente está ativada.
 
-Ele também grava as skills do Apothem, e as regras e templates que elas citam, no
-seu diretório pessoal, antes de tocar no projeto (consulte
-[Arquivos fora do projeto](#arquivos-fora-do-projeto)).
+## O que ele grava
 
-**Arquivos gravados:**
-
-- `<project>/.trae/rules/apothem-rules.md`, o arquivo de regras.
-- `<project>/.trae/agents/<name>.md` para cada auxiliar do Apothem, no projeto.
-- `~/.trae/skills/<name>/SKILL.md` para cada skill e comando do Apothem, no seu diretório pessoal.
-- `~/.config/apothem/rules/` e `~/.config/apothem/templates/`, no seu diretório pessoal.
-
-## Arquivos fora do projeto
-
-A instalação também grava as skills do Apothem no seu diretório pessoal, antes de
-alterar qualquer coisa no projeto:
-
-| Pasta | O que o Apothem grava ali |
+| Caminho | O que é |
 | --- | --- |
-| `~/.trae/skills/` | Uma pasta com um `SKILL.md` para cada skill do Apothem, e uma para cada comando do Apothem (um comando se torna uma skill de mesmo nome). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | As regras e os templates aos quais as skills e o arquivo de regras se referem. |
+| `<project>/.trae/rules/apothem-rules.md` | As regras. O texto que você adicionar abaixo do bloco do Apothem continua |
+| `<project>/.trae/agents/<name>.md` | Um [subagente](#subagentes) por auxiliar do Apothem |
+| `~/.trae/skills/` | As skills e os comandos do Apothem, [na sua pasta do usuário](/docs/harnesses#skills-in-your-user-home), com as regras e os modelos que eles citam. Só o Trae lê essa pasta |
 
-Essas pastas são compartilhadas. Elas não são privadas do projeto:
+- **As regras sempre valem.** O arquivo começa com `alwaysApply: true` e uma
+  `description`, que é o modo Always Apply do Trae
+  ([regras do Trae](https://docs.trae.ai/ide/rules)).
+- **O restante é seu:** outros arquivos em `.trae/rules/`, regras globais em
+  `~/.trae/user_rules`, skills do projeto em `.trae/skills/` e servidores MCP em
+  `.trae/mcp.json`. O Trae também tem hooks (`.trae/hooks.json`) e arquivos de comando
+  próprios (`.trae/commands/`). O Apothem não grava nenhum dos dois: os comandos dele
+  chegam como skills.
 
-- Todo projeto em que você instala `trae` usa a mesma cópia de `~/.trae/skills/`, e a instalação grava os mesmos arquivos nela a cada vez. O Trae é a única ferramenta que lê essa pasta. As regras e os templates sob `~/.config/apothem/` também são gravados pelas instalações das outras ferramentas, com os mesmos arquivos.
-- `--project` escolhe o arquivo de regras a gravar e a qual projeto a
-  instalação pertence. Ele não muda para onde vão as skills.
-- A instalação não adiciona nenhum arquivo de skill ou de regra ao seu repositório. O projeto
-  recebe o arquivo de regras e os arquivos de subagente em `.trae/agents/`, além da
-  pasta de dados que toda instalação de projeto cria, `.apothem/` por padrão.
-- As pastas do diretório pessoal são gravadas primeiro. Se isso falhar, por exemplo porque uma
-  pasta no caminho é um link que sai do seu diretório pessoal (um link que
-  permanece dentro dele é seguido) ou não pode ser gravada, a instalação para
-  com o erro antes que qualquer coisa no projeto mude.
-- Uma pasta de skill com o nome de uma skill do Apothem que o Apothem não gravou é
-  deixada intacta, e a instalação exibe um aviso que a nomeia. Renomeie-a ou mova-a
-  e depois execute `apothem update`. `apothem verify` falha enquanto esse nome estiver ocupado.
-- Os arquivos somam alguns megabytes.
-
-A instalação exibe uma nota que nomeia as pastas que ela grava fora de `--project`,
-e `--dry-run` as lista.
+**Navegador e área de trabalho:** o controle do navegador é nativo depois que Settings > Browser permite que o Trae controle o navegador embutido dele. O controle da área de trabalho vem de um servidor MCP que você adiciona.
 
 ## Subagentes
 
-O Trae lê um subagente de um arquivo Markdown em `<project>/.trae/agents/`, conforme a
-[documentação de subagentes do Trae](https://docs.trae.ai/ide/subagents). A instalação
-grava um arquivo por auxiliar do Apothem nessa pasta. Ela instala apenas para o
-projeto: a documentação indica a pasta de nível de usuário como `~/.trae-cn/agents/`, enquanto
-todas as outras pastas de usuário do Trae ficam sob `~/.trae/`, e o Apothem não confirmou
-qual delas uma instalação internacional lê, então não grava nenhuma das duas.
-
-Cada arquivo mantém as instruções do auxiliar inalteradas e traz estas chaves de
-frontmatter:
+O Trae lê um arquivo Markdown por subagente em `.trae/agents/`
+([subagentes do Trae](https://docs.trae.ai/ide/subagents)). Os do Apothem são arquivos
+comuns do projeto
+([faça commit deles ou ignore-os](/docs/harnesses#helper-files-in-a-project)).
 
 | Chave | O que o Apothem grava |
 | --- | --- |
-| `name`, `description` | O nome e a descrição do auxiliar. O Trae exige ambos. |
-| `tools` | As ferramentas permitidas ao auxiliar, como uma única string separada por vírgulas. |
-| `disallowedTools` | As ferramentas negadas ao auxiliar, como uma única string separada por vírgulas. O Trae a aplica por cima de `tools`. Omitida quando o auxiliar não tem nenhuma. |
+| `name`, `description` | Os do próprio auxiliar. O Trae exige os dois |
+| `tools` | As ferramentas permitidas, em uma única string separada por vírgulas |
+| `disallowedTools` | As ferramentas negadas, no mesmo formato. O Trae a aplica sobre `tools`. Fica de fora quando não há nenhuma |
 
-Apenas os nomes de ferramentas da página de subagentes do Trae são gravados:
+- **Nomes de ferramentas.** Só são gravados os nomes da página do Trae: `Bash`, `Edit`,
+  `Glob`, `Grep`, `Read`, `Skill`, `TodoWrite`, `WebFetch`, `WebSearch`, `Write` e `LSP`.
+  Outros, como `MultiEdit` ou `PowerShell`, ficam de fora das duas chaves.
+- **Padrões de ferramentas.** `Bash(rm *)` não tem forma nessa lista. Um padrão permitido
+  fica de fora, e um negado nega a ferramenta inteira.
+- **Auxiliares que não podem editar arquivos** continuam sem poder: `Write` e `Edit` são
+  negadas.
+- **Sem limite de turnos.** O Trae não documenta nenhum, então o limite do próprio
+  auxiliar não é gravado.
+- **Modelo.** Nenhuma chave `model` é gravada, então um auxiliar usa o modelo que você
+  escolheu na caixa de chat. Também não é gravada a chave `mcpServers`.
+- **Só no projeto.** A página do Trae coloca a pasta de usuário em `~/.trae-cn/agents/`,
+  enquanto as outras pastas de usuário ficam em `~/.trae/`. O Apothem não confirmou qual
+  delas uma instalação internacional lê, então não grava em nenhuma.
+- **Não documentado pelo Trae:** como ele trata uma chave que não lista e se
+  `.trae/agents/` funciona na segunda janela do “all-new TRAE” unificado como funciona na
+  janela da IDE.
 
-```text
-Bash, Edit, Glob, Grep, Read, Skill, TodoWrite, WebFetch, WebSearch, Write, LSP
-```
+## Skills no Trae
 
-Uma ferramenta que a fonte nomeia e que não está nessa lista (por exemplo `MultiEdit` ou
-`PowerShell`) fica de fora de ambos os campos. Uma ferramenta com padrão, como
-`Bash(rm *)`, não tem forma em uma lista separada por vírgulas: como ferramenta permitida ela fica de fora, e
-como ferramenta negada ela nega a ferramenta inteira. Um auxiliar que não pode editar arquivos mantém
-esse limite: ele não lista `Write` nem `Edit` entre suas ferramentas e nega ambas. O Trae
-não documenta limite de turnos, então o `maxTurns` do auxiliar não é gravado. A instalação
-não grava nenhuma chave `model`, então um auxiliar usa o modelo escolhido na caixa de chat, nem
-nenhuma chave `mcpServers`.
+- **Por que essa pasta.** O Trae só lê a pasta compartilhada `.agents/skills/` quando você
+  ativa **Enable .agents Skills Directory**, então o Apothem usa `~/.trae/skills/`.
+- **A edição chinesa (TRAE CN)** documenta `~/.trae-cn/skills/`. O registro de alterações
+  dela diz que as pastas globais de skills das duas edições são compatíveis, apenas na
+  edição pessoal. O Apothem não confirmou se as outras edições dela leem
+  `~/.trae/skills/`.
+- **Nomes.** O Trae tem um `/plan` próprio, então o do Apothem fica de fora
+  ([nomes em cada instalação](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Não confirmado:** como o Trae trata uma chave de cabeçalho do `SKILL.md` que ele não
+  lista.
 
-Pontos a saber:
+## Problemas e soluções
 
-- A documentação em inglês do Trae diz para ativar **Settings > Beta > Subagents >
-  Enable Subagents Directory** antes que ele carregue `.trae/agents/`. Sua página em
-  chinês, atualizada depois, diz que o recurso costuma vir ativado por padrão. Se o Trae não listar
-  nenhum dos auxiliares, verifique essa opção.
-- Os arquivos de subagente são arquivos comuns do projeto. Faça commit deles com o projeto ou
-  liste `.trae/agents/` no `.gitignore`; o Apothem não escolhe por você.
-- Um arquivo seu com o nome de um auxiliar do Apothem é salvo em
-  `~/.apothem/backups/` e depois substituído. A desinstalação não o restaura.
-  Arquivos com outros nomes nunca são tocados.
-- A documentação do Trae não diz como ele trata uma chave de frontmatter que ela não
-  lista, nem se `.trae/agents/` se aplica na segunda janela do
-  "all-new TRAE" unificado como se aplica na janela do IDE.
+| O que você vê | O que fazer |
+| --- | --- |
+| O Trae não lista nenhum dos auxiliares do Apothem | Ative **Settings > Beta > Subagents > Enable Subagents Directory** e depois inicie um novo chat |
 
-## Mapeamento do perfil para a configuração nativa
-
-O adaptador lê o perfil compartilhado do Apothem e renderiza o arquivo de regras
-do projeto a cada execução de `apothem install` ou `apothem update`. O perfil
-compartilhado é a fonte da verdade; as edições locais do projeto no arquivo
-gerado recebem backup antes que a próxima sincronização substitua o conteúdo
-gerenciado pelo Apothem.
-
-O arquivo começa com um frontmatter YAML que define `alwaysApply: true` e uma
-`description`, o que corresponde ao modo Always Apply do Trae conforme a
-[documentação de regras do Trae](https://docs.trae.ai/ide/rules). O bloco
-gerenciado pelo Apothem vem em seguida; o texto que você adiciona depois do
-bloco é mantido a cada sincronização.
-
-## Notas de compatibilidade
-
-A superfície de regras atual do Trae tem escopo de projeto sob `.trae/rules/`;
-as regras globais ficam sob `~/.trae/user_rules`. O adaptador grava um arquivo
-`apothem-rules.md` dedicado e nunca sobrescreve os outros arquivos de regras
-desse diretório nem as suas regras globais. A
-superfície de servidores de ferramentas `.trae/mcp.json` e a superfície de
-skills `.trae/skills/` do projeto pertencem ao operador; o Apothem não as grava.
-
-O Trae documenta `~/.trae/skills/` para skills globais. Ele lê a pasta
-multiferramenta `.agents/skills/` somente depois que a configuração `Enable .agents Skills
-Directory` é ativada, então a instalação grava a pasta do Trae. A edição da
-China (TRAE CN) documenta `~/.trae-cn/skills/` em vez disso; seu changelog diz que os
-diretórios globais de skills do TRAE CN e da edição internacional são
-compatíveis, apenas para a edição pessoal. A instalação grava somente `~/.trae/skills/`,
-e o Apothem não confirmou se as outras edições do TRAE CN o leem.
-O Apothem também não confirmou como o Trae trata uma chave de cabeçalho de `SKILL.md` que ele não
-lista.
-
-## Verificação
-
-```bash
-apothem verify --harness trae --project /path/to/project
-```
-
-O comando verify confirma que:
-
-1. A configuração nativa existe no caminho esperado.
-2. Cada destino gerenciado existe, incluindo a pasta `.trae/agents/`; os arquivos
-   gerenciados não estão vazios, e as configurações JSON ou YAML podem ser
-   analisadas. Adicione `--profile PATH` para também confirmar que os arquivos
-   instalados correspondem a esse perfil. Para `.trae/agents/` a verificação é que a pasta existe,
-   não que cada arquivo de auxiliar esteja nela; o comando
-   `apothem diff --harness trae --project /path/to/project` lista os arquivos de
-   auxiliar que estão ausentes ou desatualizados.
-3. Toda pasta de skill do Apothem está no lugar com um `SKILL.md`, seja qual for a
-   instalação que a gravou, e nenhuma pasta de skill com um nome do Apothem pertence a
-   algo que o Apothem não gravou. Uma verificação com falha nomeia as pastas ausentes ou
-   alheias.
-4. A rotina de verificação específica do adaptador informa sucesso.
-
-## Atualização
-
-```bash
-apothem update --harness trae --project /path/to/project
-```
-
-Deriva novamente o arquivo de regras do projeto a partir do estado atual do
-perfil compartilhado.
-
-A atualização também regrava qualquer pasta de skill cujos arquivos difiram dos atuais.
-Se você instalou com uma versão anterior que não gravava skills, a atualização as adiciona.
-Ela regrava os arquivos de subagente que diferem dos atuais e adiciona os que estiverem ausentes.
-
-## Desinstalação
-
-```bash
-apothem uninstall --harness trae --project /path/to/project
-```
-
-Remove o bloco do Apothem, e o frontmatter que o Apothem gravou acima dele, de
-`<project>/.trae/rules/apothem-rules.md` e mantém qualquer outro texto nele. O
-arquivo é excluído somente quando nada mais resta nele. Antes da alteração, uma
-cópia do arquivo com carimbo de data e hora é salva em `~/.apothem/backups/`;
-nenhum arquivo de backup é deixado no projeto. O YAML do perfil compartilhado e
-o motor do Apothem não são afetados.
-
-A desinstalação também remove os arquivos de subagente que gravou em `<project>/.trae/agents/`
-e mantém qualquer outro arquivo ali; a pasta é removida quando fica vazia.
-Ela remove as pastas de skill que gravou em `~/.trae/skills/` e as
-regras e templates em `~/.config/apothem/`, mas somente quando nenhuma outra instalação do
-Apothem ainda as usa. Outro projeto, ou outra ferramenta que compartilha a
-pasta, pode usá-las. Nesse caso a desinstalação mantém as pastas, exibe qual instalação
-as usa, e a última desinstalação as remove. Os arquivos que você adicionou a essas
-pastas permanecem, e uma pasta que fica vazia é removida. Cada
-pasta recebe backup em `~/.apothem/backups/` antes de ser removida.
-
-## Conformity gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Execute-o na pasta do seu projeto. No Windows, use `python` no lugar de
-`python3` e o caminho completo, pois o Windows PowerShell e o cmd não expandem
-`~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` no PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` no cmd. O caminho é
-onde o instalador coloca o engine, e `-E -s` mantém seu `PYTHONPATH` e os
-site-packages do usuário fora do gate; [Conformity gate](/docs/conformity-gate)
-explica os dois e as outras instalações.
-
-## Solução de problemas
-
-| Sintoma | Correção |
-|---------|-----|
-| Arquivo de configuração não encontrado | Execute novamente `apothem install --harness trae --project /path/to/project` |
-| Falha na verificação | Execute `apothem update --harness trae --project /path/to/project` e depois verifique novamente |
-| O Trae não lista nenhum dos auxiliares do Apothem | Ative Settings > Beta > Subagents > Enable Subagents Directory e depois inicie um novo chat |
-| `apothem verify` nomeia uma pasta de skill ausente | Execute `apothem install --harness trae --project /path/to/project`; ele restaura a pasta |
-| Uma instalação ou atualização avisa que ignorou uma pasta de skill | Uma pasta com o nome de uma skill do Apothem já existe na pasta de skills e o Apothem não a gravou. Renomeie-a ou mova-a e depois execute `apothem update` |
-| Uma instalação para antes de alterar o projeto | Uma gravação no seu diretório pessoal falhou. Leia o erro, corrija a pasta que ele nomeia (um link que sai do seu diretório pessoal, um arquivo onde deveria haver uma pasta ou uma pasta somente leitura) e instale novamente |
-| Conteúdo de configuração inesperado | Verifique `~/.config/apothem/profile.yaml` ou `--profile PATH` e depois execute novamente `apothem update --harness trae --project /path/to/project` |
-
-## Ajustes de configuração
-
-| Sinalizador | Padrão | Descrição |
-|------|---------|-------------|
-| `--dry-run` | `false` | Pré-visualiza a instalação sem gravar arquivos. |
-
-## Veja também
-
-- [Todos os harnesses](/docs/harnesses) — o catálogo completo de ferramentas suportadas
-- [Guia de instalação](/docs/install) — instale o Apothem neste harness
-- [Referência de `apothem harnesses`](/docs/cli-reference/harnesses) — liste e inspecione adaptadores pela CLI
+Igual em todas as ferramentas: [verificar, atualizar e desinstalar](/docs/harnesses#check-update-and-uninstall), [portão de conformidade](/docs/harnesses#conformity-gate) e [problemas comuns](/docs/harnesses#common-problems).

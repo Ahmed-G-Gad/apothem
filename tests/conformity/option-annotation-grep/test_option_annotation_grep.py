@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the option-annotation-grep per-option Recommended bind (H6)."""
 
 from __future__ import annotations
@@ -214,6 +212,22 @@ def test_narrative_marker_leak_excluded_in_definitional_files() -> None:
     excluded = Path("src/apothem/rules/interactive-questions-canonical-shapes.md")
     result = _MOD.check(body, excluded)
     assert result.passed
+
+
+def test_option_annotation_rule_examples_are_definitional() -> None:
+    # The rule that defines option annotation quotes non-canonical markers as
+    # specification material, so it is excluded like the canonical shapes.
+    body = "\n".join(
+        [
+            "structured inquiry: question `Which path?`",
+            "- `Accept (recommended)`:",
+            "  recommendation: recommended — definitional example.",
+            "multiSelect: false",
+        ]
+    )
+    excluded = Path("src/apothem/rules/interactive-questions-detail.md")
+    assert _MOD.check(body, excluded).passed
+    assert not _MOD.check(body, Path("src/apothem/commands/ship.md")).passed
 
 
 def test_narrative_leak_fixture_flags_the_leak() -> None:

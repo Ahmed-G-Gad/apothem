@@ -2,9 +2,9 @@
 title: "diff"
 description: "CLI reference for the apothem diff command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Preview the pending configuration changes for a single harness.
+Show what `apothem install` would change for one harness right now. It writes
+nothing.
 
 ## Synopsis
 
@@ -14,50 +14,30 @@ apothem diff --harness NAME [--profile PATH] [--project PATH]
              [--format plain|json] [--json] [--no-color]
 ```
 
-`diff` is a read-only inspection command. It runs the same materialization the
-`install` command would run, but in dry-run mode — nothing is written to disk.
-For each pending target it renders a plain-language action (for example
-`Write file`, `Merge directory`, `Install skills`, or `Prune stale files`), the
-target path, a preview status (`would create`, `would update`, `would remove`,
-or `no change`), and — for operator-owned anchors that would be merged — the
-unified diff of the change. The status is computed by comparing the source
-against the current on-disk target, so an already-matching target reads
-`no change` and is hidden from the default view. It is the answer to "what would
-`apothem install` do to this harness right now?" without making the change.
+Each line gives an action (such as `Write file`, `Merge directory`, `Install
+skills` or `Prune stale files`), the path, and a status: `would create`, `would
+update` or `would remove`. For a file that holds your text beside Apothem's
+block, `diff` also prints the lines that would change. Paths that already match
+read `no change` and show only with `--verbose`.
 
-The plan covers every path the install writes: the manifest entries, the
-harness's own config file (for example `opencode.json` or
-`config.yaml`), the instruction anchor or profile document the shared profile
-is projected into (such as `CLAUDE.md`), and the shared data stores under
-`.apothem/`. Right after an install, `diff` reports no pending change; a
-re-install then writes nothing and takes no new backup. `install --dry-run`
-shows the same plan.
-
-For the adapters that write skills to your home directory, the plan lists those
-folders with their home paths, ahead of the project files, and a skill folder
-that Apothem did not write appears as a `skill_conflict` warning.
-
-For operator-owned targets — files that carry both your own content and an
-Apothem-managed block — the diff shows the exact lines that would change. For
-other targets, the planned action and preview status are summarized.
-
-The default view lists only pending changes. Pass `--verbose` to see the full
-plan, including unchanged targets, annotated with the raw internal operation
-kind and outcome. The `--json` envelope is unaffected by the display layer: it
-always carries the raw `operation` and `outcome` fields for machine consumers.
-
-`diff` operates on a single harness. Unlike `install` or `verify`, it does not
-accept `all`; pass one harness name.
+- The plan covers every path the install writes, the skill folders in your home
+  directory and the data folders under `.apothem/` included. It is the plan
+  `apothem install --dry-run` shows.
+- Right after an install, `diff` reports nothing. Installing again then writes
+  nothing and takes no backup.
+- A skill folder that Apothem did not write shows as a `skill_conflict` warning.
+- It does not list the files of an earlier release that
+  [`update`](/docs/cli-reference/update#what-an-update-changes) removes.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--harness NAME` | Harness adapter to preview (required; single harness, not `all`). |
-| `--profile PATH` | Path to shared profile YAML. Defaults to `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Project root for project-scope harnesses. Required when the selected harness is project-scope. |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Show the full plan, including unchanged targets, annotated with the raw operation kind and outcome. |
+| `--harness NAME` | Harness to preview (required). One harness; `all` is not accepted. |
+| `--profile PATH` | Profile to use (default: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Project folder. Required for a project harness. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Also show unchanged paths, and the internal operation and outcome of each. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
@@ -65,10 +45,9 @@ accept `all`; pass one harness name.
 
 ## JSON output
 
-The `--json` envelope mirrors the dry-run install envelope. `status` is
-`dry_run`, `files_written` is always empty, and the `materialization` block
-plus the `results` list carry the full planned-target detail. Each operator-owned
-result row's `detail.diff` field carries the unified diff string.
+The document has the shape of an `install --dry-run` one. `files_written` is
+always empty, `results` lists every path in the plan, and `detail.diff` holds the
+diff of a file you share with Apothem.
 
 ```json
 {
@@ -101,20 +80,18 @@ result row's `detail.diff` field carries the unified diff string.
 
 ```bash
 apothem diff --harness claude-code
-apothem diff --harness cursor --project .
-apothem diff --harness claude-code --json
+apothem diff --harness grok-build --project . --json
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Diff reported (pending changes are reported, not an error) |
-| 1 | Expected validation, profile, harness, or project error |
+| 0 | Plan shown, with or without changes. |
+| 1 | An expected error in the profile, harness or project. |
 | 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- [apothem status](/docs/cli-reference/status) — report install/verify/drift across every harness
-- [apothem verify](/docs/cli-reference/verify) — verify a harness adapter installation
-- [apothem install](/docs/cli-reference/install) — apply the previewed changes
+- [apothem status](/docs/cli-reference/status): drift for every harness
+- [apothem install](/docs/cli-reference/install): apply the changes

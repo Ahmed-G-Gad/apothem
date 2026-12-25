@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """An uninstall never removes the operator's files, and never hides what it left.
 
 Two cases from the Claude Code adapter:
@@ -25,6 +23,13 @@ from click.testing import CliRunner
 from apothem import cli
 from apothem.harnesses._shared import install_driver
 from apothem.harnesses.claude_code import ClaudeCodeAdapter
+from tests._shared.claude_bare_layout import use_bare_claude_layout
+
+
+@pytest.fixture(autouse=True)
+def _bare_layout(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Bare skill and agent folders under ~/.claude, as earlier releases wrote.
+    use_bare_claude_layout(monkeypatch)
 
 
 @pytest.fixture

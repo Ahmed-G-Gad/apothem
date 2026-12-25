@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Command-line contract shared by every conformity entry point.
 
 Every module under ``apothem.conformity`` that runs as a script answers
@@ -45,12 +43,14 @@ _SCRIPT_MODULES: tuple[str, ...] = tuple(
 )
 
 # Standalone validators whose empty scope is legitimate on a clean checkout:
-# plan suites live under the gitignored ``.apothem/plans/`` tree.
+# plan suites are optional state under ``.apothem/plans/``, and
+# workspace-tree-grep reads that ``.apothem/`` folder itself.
 _EMPTY_SCOPE_EXPECTED_ON_CHECKOUT: frozenset[str] = frozenset(
     {
         "plan-suite-structure-grep",
         "plan-next-step-consistency-grep",
         "gate-evidence-grep",
+        "workspace-tree-grep",
     }
 )
 
@@ -199,14 +199,17 @@ def test_gate_all_reports_inspected_count(
 ) -> None:
     """Every standalone validator reports ``inspected: N`` with N > 0 here.
 
-    Only the plan-suite validators may inspect nothing on a clean checkout,
-    and they must say so (``empty_scope_expected``) rather than pass silently.
+    Only the validators of the optional ``.apothem/`` folder may inspect
+    nothing on a clean checkout, and they must say so (``empty_scope_expected``) rather than pass silently.
     """
     entry = _results(all_report)[name]
     inspected = entry.get("inspected")
     assert isinstance(inspected, int), entry
     if name in _EMPTY_SCOPE_EXPECTED_ON_CHECKOUT and inspected == 0:
         assert entry.get("empty_scope_expected") is True
+        if name == "workspace-tree-grep":
+            workspace = _REPO_ROOT / ".apothem"
+            assert not (workspace.is_dir() and any(workspace.iterdir())), entry
     else:
         assert inspected > 0, entry
 

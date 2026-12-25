@@ -1,60 +1,52 @@
 ---
-title: "योजना वॉकथ्रू"
-description: "किसी वास्तविक कार्य के लिए /plan पाइपलाइन का एंड-टू-एंड वॉकथ्रू।"
+title: "प्लान वॉकथ्रू"
+description: "किसी असली काम के लिए /plan पाइपलाइन का शुरू से अंत तक वॉकथ्रू।"
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-यह उदाहरण एक सरल कार्य के लिए संपूर्ण `/plan` पाइपलाइन का वॉकथ्रू करता है: Apothem में एक नया CLI सबकमांड जोड़ना।
+एक छोटा काम लें, अपने टूल के लिए एक नया export कमांड, और उसे `/plan` कमांडों से गुज़ारें। हर कमांड अपने हार्नेस में, प्रोजेक्ट के फ़ोल्डर में लिखें। हर चरण क्या करता है और उसके विकल्प क्या हैं, इसके लिए [प्लान लिखना](/docs/usage/authoring-plans) देखें।
 
-## चरण 1: गद्य आवश्यकताएँ लिखें
+## 1. लिखें कि आपको क्या चाहिए
 
-`prose.md` बनाएँ:
+इसे `notes.md` के रूप में सहेजें:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## चरण 2: विनिर्देश में परिष्कृत करें
+## 2. उसे स्पेक में बदलें
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-यह छह-फ़ेज़ वाला Forge चलाता है, स्पष्टीकरण प्रश्न पूछता है, और `.apothem/plans/apothem-status-command/_spec/spec.md` उत्पन्न करता है।
+यह आपसे सवाल पूछता है, दो या तीन तरीकों की तुलना करता है, और आपको एक मसौदा दिखाता है। आपके स्वीकार करने पर स्पेक `.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md` में होता है, आज की UTC तारीख़ के साथ।
 
-## चरण 3: योजना उत्पन्न करें
+## 3. प्लान बनाएँ और उसकी समीक्षा करें
 
-```bash
+```text
 /plan-generate
-```
-
-`.apothem/plans/apothem-status-command/phases/` के अंतर्गत PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, और प्रति-फ़ेज़ PHASE.md फ़ाइलें उत्पन्न करता है।
-
-## चरण 4: योजना की समीक्षा करें
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-गद्य-निष्ठा, संगति, और गुणवत्ता स्कोर के साथ फोरेंसिक ऑडिट। आगे बढ़ने से पहले किसी भी FAIL निष्कर्ष को ठीक करें।
+`/plan-generate` उसी प्लान फ़ोल्डर में `MASTER-PLAN.md`, `PROGRESS.md` और हर फ़ेज़ के कामों का एक फ़ोल्डर लिखता है। समीक्षा जो भी FAIL बताए, उसे सुधारें। `/plan-verify` का जवाब `READY` होना चाहिए: `/plan-execute` `DIVERGES` या `BLOCKED` पर निर्माण करने से मना करता है, और कोई ताज़ा जवाब न हो तो पहले पूछता है। अगर काम आर्किटेक्चर बदलता है, तो `/plan-verify` से पहले `/plan-design` चलाएँ।
 
-## चरण 5: फ़ेज़ निष्पादित करें
+## 4. उसे बनाएँ
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## चरण 6: प्रगति जाँचें
+यह एक फ़ेज़ बनाता है, उसे स्पेक से मिलाकर जाँचता है, और रुक जाता है। अगले फ़ेज़ के लिए इसे दोबारा चलाएँ। `/plan-status` दिखाता है कि आप कहाँ हैं और आगे क्या है।
 
-```bash
-/plan-status
+## 5. पूरा करें
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-वर्तमान फ़ेज़, सत्यापित आउटपुट, और अगली कार्रवाई की रिपोर्ट देता है।
+पहला जाँचता है कि बनी हुई हर चीज़ स्पेक से मेल खाती है, और मेल खाने पर `CONFORMS` जवाब देता है। दूसरा प्रोजेक्ट के दस्तावेज़ अपडेट करता है।

@@ -1,121 +1,115 @@
 ---
-title: "Dentro del diseño del adaptador multi-entorno"
-description: "Un análisis técnico a fondo del protocolo HarnessAdapter de Apothem y las tres clases de adaptador que materializan un perfil en diecisiete entornos."
+title: "Por dentro del diseño de adaptadores para varios harnesses"
+description: "Un análisis técnico a fondo del protocolo HarnessAdapter de Apothem y de las tres clases de adaptador que materializan un perfil en veinte harnesses."
 machineTranslated: true
-sourceHash: "33968cc40c47c003"
+sourceHash: "4ab7bece99886d0a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem materializa un único perfil compartido en diecisiete configuraciones
-nativas de entorno. Diecisiete objetivos, diecisiete formatos de proveedor, diecisiete
-ubicaciones de instalación — y una única interfaz uniforme de la que tanto el
-operador como la CLI dependen. Esta publicación explica cómo la capa de
-adaptadores mantiene unido ese contrato.
+Apothem materializa un solo perfil compartido en veinte configuraciones nativas
+de harness. Veinte destinos, veinte formatos de proveedor, veinte ubicaciones de
+instalación, y una sola interfaz uniforme de la que dependen tanto el operador como la CLI.
+Esta entrada explica cómo la capa de adaptadores sostiene ese contrato.
 
 ## El protocolo HarnessAdapter
 
-Cada adaptador de entorno implementa un protocolo estructural `HarnessAdapter`.
-El protocolo es la costura entre la CLI y los detalles específicos del
-proveedor. Declara las operaciones que la CLI invoca y los metadatos que la CLI
-lee:
+Cada adaptador de harness implementa un protocolo estructural `HarnessAdapter`. El
+protocolo es la unión entre la CLI y los detalles propios de cada proveedor.
+Declara las operaciones que invoca la CLI y los metadatos que la CLI lee:
 
-- `name` — el identificador registrado del adaptador.
-- `output_path` — dónde termina en disco la configuración materializada.
-- `install` — renderizar y escribir la configuración nativa del entorno.
-- `update` — volver a renderizar la configuración nativa del entorno cuando cambia el perfil.
-- `uninstall` — eliminar la configuración materializada, dejando intacto el perfil compartido.
-- `is_installed` — informar si la configuración del entorno está presente.
-- `verify` — detectar la deriva entre el perfil y la configuración en disco.
+- `name`: el identificador registrado del adaptador.
+- `output_path`: dónde queda en el disco la configuración materializada.
+- `install`: genera y escribe la configuración nativa del harness.
+- `update`: vuelve a generar la configuración nativa del harness cuando cambia el perfil.
+- `uninstall`: elimina la configuración materializada y deja el perfil compartido
+  intacto.
+- `is_installed`: informa si la configuración del harness está presente.
+- `verify`: detecta desviaciones entre el perfil y la configuración en el disco.
 
-Como el contrato es un `typing.Protocol`, un adaptador lo satisface por su
-forma, no por herencia. En tiempo de ejecución la CLI resuelve cada adaptador a
-partir de un registro estático — la tabla `HARNESS_REGISTRY` de
+Como el contrato es un `typing.Protocol`, un adaptador lo cumple por su forma,
+no por herencia. Durante la ejecución, la CLI obtiene cada adaptador de un registro
+estático (la tabla `HARNESS_REGISTRY` de
 `src/apothem/lib/harness_registry_data.py`, que `harness_registry.py` declara
-*autoritativa en tiempo de ejecución* — de modo que un checkout simple carga
-todos los adaptadores sin metadatos de puntos de entrada instalados en
-`sys.path`. La tabla `[project.entry-points."apothem.harnesses"]` de
-`pyproject.toml` y el barrido `discover_adapters()` del sistema de archivos son
-una comprobación de paridad de conformidad, no el resolutor en tiempo de
-ejecución: una prueba afirma que el conjunto de adaptadores descubiertos iguala
-al registro estático, de modo que un adaptador correcto por convención pero no
-registrado aflora como una regresión de cobertura en lugar de resolverse en
-silencio. Por tanto, añadir un entorno significa registrarlo en los datos del
-registro (y reflejarlo en la tabla de puntos de entrada para mantener la
-paridad del empaquetado) — la prueba de paridad falla de forma evidente si se
-omite cualquiera de los dos.
+*authoritative at runtime*), así que una copia local sin más carga todos los adaptadores sin ningún
+metadato de puntos de entrada instalado en `sys.path`. La
+tabla `[project.entry-points."apothem.harnesses"]` de `pyproject.toml` y el
+barrido del sistema de archivos `discover_adapters()` son una comprobación de paridad de conformidad, no el
+mecanismo de resolución durante la ejecución: una prueba afirma que el conjunto de adaptadores descubiertos es igual al
+registro estático, así que un adaptador que sigue la convención pero no está registrado aparece como una
+regresión de cobertura en vez de resolverse sin aviso. Por lo tanto, agregar un harness
+significa registrarlo en los datos del registro (y reflejarlo en la tabla de puntos de
+entrada para mantener la paridad del empaquetado): la prueba de paridad falla de forma visible si se omite cualquiera de los dos.
 
 ## Un subpaquete por adaptador
 
 Cada adaptador vive en su propio subpaquete bajo
 `src/apothem/harnesses/<name>/`:
 
-- `__init__.py` — la clase `<Name>Adapter` que implementa el protocolo y delega
-  en los módulos de acción hermanos.
-- `install.py` / `uninstall.py` / `update.py` / `verify.py` — las
-  implementaciones por acción que la clase del adaptador importa y llama.
-- `materializer.py` — un `materialize_native_config(profile) -> str` opcional
-  que renderiza el perfil compartido en el texto de configuración nativo del
-  entorno.
+- `__init__.py`: la clase `<Name>Adapter`, que implementa el protocolo y
+  delega en los módulos de acción hermanos.
+- `install.py` / `uninstall.py` / `update.py` / `verify.py`: las implementaciones de cada
+  acción, que la clase del adaptador importa y llama.
+- `materializer.py`: un `materialize_native_config(profile) -> str` opcional
+  que convierte el perfil compartido en el texto de la configuración nativa del harness.
 
-Dividir cada acción en su propio módulo mantiene delgada la clase del
-adaptador: es un despachador que conecta los métodos del protocolo con las
-funciones de acción. Un lector que abre `verify.py` ve exactamente la lógica de
-detección de deriva de ese único entorno, sin ruido de instalación o
-desinstalación que sortear.
+Separar cada acción en su propio módulo mantiene delgada la clase del adaptador: es un
+despachador que conecta los métodos del protocolo con las funciones de acción. Quien
+abre `verify.py` ve exactamente la lógica de detección de desviaciones de ese
+harness, sin el ruido de la instalación o la desinstalación.
 
 ## Tres clases de adaptador
 
-Los diecisiete entornos no consumen todos la configuración de la misma manera.
-Apothem los ordena en tres clases según cuánta transformación necesita el
-perfil antes de llegar al entorno.
+Los veinte harnesses no consumen la configuración de la misma manera. Apothem
+los reparte en tres clases según cuánta transformación necesita el perfil
+antes de llegar al harness.
 
-### Clase I — propagación cruda
+### Clase I: propagación de archivos tal cual
 
-El entorno consume los mismos artefactos que Apothem ya escribe — reglas `.md`
-planas, agents, hooks — sin paso de renderizado. El adaptador copia las
-plantillas crudas en el árbol de configuración del entorno. No hay
-`materializer.py`, porque no se renderiza nada; los artefactos del perfil son
-la salida.
+El harness consume los mismos artefactos que Apothem ya escribe (reglas `.md` sueltas,
+agentes, hooks) sin paso de generación. El adaptador copia las plantillas
+originales en el árbol de configuración del harness. No hay `materializer.py`,
+porque no se genera nada; los artefactos del perfil son la salida.
 
-### Clase II-A — crudo más plantillas de proveedor
+### Clase II-A: archivos tal cual más plantillas del proveedor
 
-El entorno consume los artefactos crudos de Apothem Y un conjunto de archivos
-de plantilla específicos del proveedor (archivos de ajustes, manifiesto o
-andamiaje que el entorno requiere). El adaptador copia juntos los artefactos
-crudos y las plantillas de proveedor. Las plantillas de proveedor viven junto
-al adaptador en un directorio `templates/`.
+El harness consume los artefactos originales de Apothem Y un conjunto de archivos de plantilla
+propios del proveedor (archivos de ajustes, de manifiesto o de andamiaje que el harness exige).
+El adaptador copia juntos los artefactos originales y las plantillas del proveedor. Las
+plantillas del proveedor están junto al adaptador, en un directorio `templates/`.
 
-### Clase II-B — renderizado desde el perfil
+### Clase II-B: generado a partir del perfil
 
-El entorno quiere un único archivo de configuración nativo renderizado a partir
-de los campos estructurados del perfil compartido. El `materializer.py` del
-adaptador lee el perfil y emite el texto nativo del entorno — un `config.yaml`
-de Hermes, un `openclaw.json` de Open-Claw, un `opencode.json` de OpenCode o un
-`settings.json` de Qwen Code. La Clase II-B es donde se concentra el trabajo de
-reconciliación de formatos;
-[el análisis a fondo de la convergencia de convenciones](/docs/blog/posts/cross-harness-convention-convergence)
-lo cubre en detalle.
+El harness quiere un solo archivo de configuración nativo generado a partir de los campos
+estructurados del perfil compartido. El `materializer.py` del adaptador lee el perfil
+y produce el texto nativo del harness: un `config.yaml` de Hermes, un
+`openclaw.json` de Open-Claw, un `opencode.json` de OpenCode o un `settings.json` de Qwen Code.
+En la Clase II-B es donde se concentra el trabajo de conciliación de formatos;
+[el análisis a fondo sobre la convergencia de convenciones](/docs/blog/posts/cross-harness-convention-convergence)
+lo trata en detalle.
 
 ## claude-code: el adaptador de superficie completa
 
-El adaptador claude-code tiene la superficie
-de configuración más amplia — reglas, agents, hooks, output-styles, ajustes y
-directorios de convención. Pertenece a la Clase II-A: propaga las plantillas
-crudas de Apothem y aplana los directorios de convención, y envía plantillas de
-ajustes de proveedor bajo
-`src/apothem/harnesses/claude_code/templates/`. No lleva `materializer.py` — no
-renderiza un archivo de configuración nativo a partir del perfil; propaga
-artefactos y directorios de convención directamente.
+El adaptador claude-code tiene la superficie de configuración
+más amplia: reglas, agentes, hooks, estilos de salida, ajustes y directorios de
+convenciones. Pertenece a la Clase II-A: propaga las plantillas originales de Apothem,
+aplana los directorios de convenciones e incluye plantillas de ajustes del proveedor
+bajo `src/apothem/harnesses/claude_code/templates/`. No tiene
+`materializer.py`: no genera un archivo de configuración nativo a partir del perfil;
+propaga directamente los artefactos y los directorios de convenciones.
 
-Un límite deliberado: el adaptador claude-code gestiona solo un bloque delimitado por centinelas dentro de `CLAUDE.md`; la prosa fuera de ese bloque se conserva. El resto de ese archivo es territorio propiedad del operador. Apothem materializa la superficie de configuración que lo rodea (las reglas, los hooks, los ajustes) y conserva la prosa del operador fuera de ese bloque tal cual. Un adaptador que reescribiera todo el archivo borraría las instrucciones escritas a mano en cada `apothem install`; este solo reescribe su bloque gestionado.
+Un límite deliberado: el adaptador claude-code administra solo un bloque delimitado por marcadores
+dentro de `CLAUDE.md`; el texto fuera de ese bloque se conserva. El resto de ese archivo
+es territorio del operador. Apothem materializa la configuración que lo rodea (las
+reglas, los hooks, los ajustes) y conserva al pie de la letra el texto del operador fuera
+de ese bloque. Un adaptador que reescribiera todo el archivo borraría las instrucciones escritas a mano
+en cada `apothem install`; este reescribe solo su bloque administrado.
 
 ## Por qué importa la uniformidad
 
-El protocolo le da al operador un único modelo mental a través de diecisiete
-herramientas. `apothem install`, `apothem verify`, `apothem uninstall` se
-comportan de la misma manera ya sea que el objetivo renderice un único archivo
-o aplane un árbol de directorios. Las diferencias de proveedor viven dentro de
-los subpaquetes de adaptador, detrás del protocolo, donde corresponde.
+El protocolo le da al operador un solo modelo mental para veinte herramientas.
+`apothem install`, `apothem verify` y `apothem uninstall` se comportan igual
+tanto si el destino genera un solo archivo como si aplana un árbol de directorios. Las
+diferencias entre proveedores viven dentro de los subpaquetes de adaptador, detrás del protocolo,
+donde corresponde.
 
-Lee la referencia orientada al operador en [Entornos](/docs/harnesses) y el
+Consulta la referencia para el operador en [Harnesses](/docs/harnesses) y el
 modelo de perfil en [Conceptos](/docs/concepts).

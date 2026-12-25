@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/release/check-release-ready.{sh,ps1}.
 
 The check gates post-release follow-up work. It once read an SPDX file that
@@ -111,7 +109,7 @@ def _build_dist(tmp: Path) -> Path:
         "Metadata-Version: 2.4\n"
         f"Name: apothem\nVersion: {VERSION}\n"
         "License-Expression: MIT\n"
-        "Requires-Dist: pyyaml>=6.0.3\n"
+        "Requires-Dist: pyyaml>=6.0.5\n"
     )
     with zipfile.ZipFile(dist / f"apothem-{VERSION}-py3-none-any.whl", "w") as wheel:
         wheel.writestr(f"apothem-{VERSION}.dist-info/METADATA", metadata)

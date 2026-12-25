@@ -1,55 +1,50 @@
 ---
-title: "OpenSSF-Scorecard-Haltung"
-description: "Apothems OpenSSF-Scorecard-Ziel und die Nachweisoberflächen, mit denen die Bewertung weiter verbessert wird."
+title: "Stand beim OpenSSF Scorecard"
+description: "Womit jede Prüfung des OpenSSF Scorecard für Apothem belegt ist, welche Prüfungen absichtlich unter 10 bleiben und wann die Punktzahl aktualisiert wird."
 machineTranslated: true
-sourceHash: "9f1955ad5cb7c858"
+sourceHash: "9d714d918fb22bdf"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem strebt die maximale OpenSSF-Scorecard-Bewertung an und hält dabei die öffentliche Fassade ehrlich darüber, was Scorecard aus einem neuen Repository mit einem einzigen Maintainer ableiten kann und was nicht. Dieses Dokument zählt jede Prüfung auf, die Nachweisoberfläche, die sie stützt, und die Kontrolle, die die Haltung aktuell hält.
+Apothem strebt die höchste OpenSSF-Scorecard-Punktzahl an, die seine Belege stützen. Die aktuelle Punktzahl sehen Sie im [Scorecard-Viewer](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem). Diese Seite führt auf, womit jede Prüfung belegt ist; die Liste des Scorecard selbst sagt, [was jede einzelne misst](https://github.com/ossf/scorecard/blob/main/docs/checks.md).
 
-Die Live-Bewertung steht im [Scorecard-Viewer](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem); das Badge befindet sich im [README-Kopfbereich](https://github.com/ahmed-g-gad/apothem/blob/main/README.md).
+## Womit jede Prüfung belegt ist
 
-## Nachweismatrix je Prüfung
-
-| Prüfung | Nachweisoberfläche | Hinweise |
+| Prüfung | Beleg | Anmerkungen |
 |---|---|---|
-| **Binary-Artifacts** | [binary-artifacts-sweep.md](/docs/security/binary-artifacts-sweep) | Keine ausführbaren Binärdateien im Quellcode versioniert; generierte Distributionsarchive bleiben in `dist/`. |
-| **Branch-Protection** | [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset) | `main` ist vor der Hochstufung zu einem öffentlichen Release geschützt; Force-Pushes und Löschungen werden blockiert, nachdem der frische Release-Commit gelandet ist. |
-| **CI-Tests** | [`.github/workflows/ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Pytest-Matrix, ruff, mypy, Trivy, Dokumentations-Build und Paketierungs-Smoke-Checks. |
-| **CII-Best-Practices** | [OpenSSF-Best-Practices-Badge](/docs/security/openssf-best-practices) | Die Seite zu OpenSSF Best Practices beantwortet alle 67 Passing-Kriterien, jeweils mit Nachweis. Das Projekt ist auf bestpractices.dev als [Projekt 16427](https://www.bestpractices.dev/en/projects/16427) registriert und hält seit dem 2026-11-08 das Passing-Badge, das diese Prüfung anrechnet. |
-| **Code-Review** | Branch-Schutz + CODEOWNERS | Pull Requests sind für `main` für alle außer Repository-Administratoren erforderlich; der Branch-Schutz verlangt 0 genehmigende Reviews, solange das Projekt einen Maintainer hat (siehe [branch-protection-ruleset.md](/docs/security/branch-protection-ruleset)); der Scorecard-Verlauf bleibt begrenzt, bis geprüfte PRs existieren. |
-| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | Ein neues Projekt mit einem einzigen Maintainer kann keinen Beitragsverlauf über mehrere Organisationen hinweg fabrizieren; dies verbessert sich natürlich, sobald Mitwirkende hinzukommen. |
-| **Dangerous-Workflow** | Workflow-Audit | Kein `pull_request_target`; Actions sind per SHA gepinnt und mit expliziten Berechtigungen eingegrenzt. |
-| **Dependency-Update-Tool** | [`.github/dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Dependabot schlägt gruppierte wöchentliche Updates für die GitHub-Actions-Pins, die Website, die Lockfile des vsce-Packagers, das hash-gesperrte pip der CI, die pre-commit-Hooks und den Digest des Fuzzing-Build-Images vor sowie monatliche Updates für die channel-smoke-Lockfile; Dependabot-Sicherheitsupdates decken jedes erkannte Manifest ab, außer den vollständig gesperrten Abhängigkeits- und Werkzeugsätzen der CI in `scripts/ci/`, die `scripts/dev/refresh_ci_locks.py` neu erzeugt, wenn eine Warnung ein gesperrtes Paket nennt. `.gitattributes` hält genau diese Datei in den Quellarchiven von GitHub, die ein Scan im Standard-Archivmodus der Action liest; der Scorecard-Workflow läuft im Git-Modus und liest sie aus dem Klon. |
-| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz) + [`.github/workflows/fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Fünf Atheris-Fuzz-Ziele decken die Parser ab, die Dateien lesen, die ein Operator schreibt oder die ein Absturz beschädigen kann: den JSONC-/JSON5-Konfigurationsleser (bei jeder Eingabe, die beide akzeptieren, mit `json.loads` abgeglichen), das Zusammenführen und Entfernen von Hook-Einträgen in einer Hook-Datei, die der Operator ebenfalls bearbeiten kann, den Lader des gemeinsamen Profils, das Installations-Ledger und die Frontmatter-Prüfung. ClusterFuzzLite baut sie aus [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) im OSS-Fuzz-Python-Image, per Digest gepinnt. Es fuzzt jeden Pull Request, der `src/apothem/` berührt, fünf Minuten lang und lässt ihn bei jedem gefundenen Absturz fehlschlagen, und es fuzzt jeden Tag fünfzehn Minuten lang, um den gespeicherten Korpus zu erweitern. Scorecard rechnet die `import atheris`-Ziele und das ClusterFuzzLite-Setup an. Jeder CI-Testlauf spielt außerdem die Seed-Eingaben jedes Ziels erneut ab, sodass ein behobener Absturz auf jedem Betriebssystem behoben bleibt. Die Hypothesis-Eigenschaftstests in [`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property) bleiben daneben bestehen; Scorecard zählt sie nicht. |
-| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | MIT-Lizenz im Wurzelverzeichnis des Repositorys. |
-| **Maintained** | Git-Verlauf | Der aktuelle Release-Commit und die aktive Workflow-Kadenz belegen die Pflege; sehr neue Repositorys erhalten möglicherweise eine Alterswarnung. |
-| **Packaging** | [`.github/workflows/`](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | Release-, Pages- und npmjs.com-Workflows, die sdist, Wheel, SBOM, SLSA-Provenienz und Sigstore-Signaturen erzeugen. |
-| **Pinned-Dependencies** | Workflow-Audit + hash-gesperrte Anforderungen | Actions sind per SHA gepinnt, und die Basis des Fuzzing-Build-Images ist per Digest gepinnt; die Release-Werkzeuge, das pip-Upgrade der CI, die Projekt- und Testabhängigkeiten der CI und die CI-Werkzeuge (`ruff`, `bandit`, `pip-audit`, `pip-licenses`, `pre-commit`) werden mit `--require-hashes` installiert. Die Installationen für Projekt, Tests und Werkzeuge lesen die neun Lockfiles in `scripts/ci/`; das pip-Upgrade und die Release-Werkzeuge lesen jeweils eine eigene Lockfile, und das Paket selbst wird mit `--no-deps -e .` installiert. |
-| **SAST** | [`.github/workflows/codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | CodeQL-Abfragen `security-extended` über Python und Actions. |
-| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Richtlinie zur koordinierten Offenlegung, Matrix der unterstützten Versionen und Reaktionszeitplan. |
-| **Signed-Releases** | [`.github/workflows/release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Schlüssellose Sigstore-Signaturen, SLSA-Provenienz, SBOM, Prüfsummen und Release-Artefakte. |
-| **Token-Permissions** | Workflow-Audit | Workflows verwenden standardmäßig schreibgeschützte Berechtigungen; Schreibbereiche sind job-lokal und an Deployment- und Paketoperationen gebunden. |
-| **Vulnerabilities** | [`.github/workflows/pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) + [`.github/workflows/dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | Wöchentlicher Schwachstellen-Scan und CI-Scan mit SARIF-Upload; das Dependency-Review-Gate blockiert Pull Requests, die verwundbare Abhängigkeiten oder Abhängigkeiten mit unzulässiger Lizenz einführen. Die Prüfung selbst schlägt die Abhängigkeiten, die sie in den Manifesten des Repositorys findet, in OSV nach. Deshalb fragt auch `pip-audit.yml` OSV ab (`pip-audit -s osv`), und ein Befund dort entspricht einem Befund der Prüfung. |
+| **Binary-Artifacts** | [Suche nach Binärartefakten](/docs/security/binary-artifacts-sweep) | Keine kompilierten oder gepackten Binärdateien im Quellcode. |
+| **Branch-Protection** | [Branch-Schutz](/docs/security/branch-protection-ruleset) | `main` nimmt Änderungen über Pull Requests mit 12 erforderlichen Prüfungen an. Force-Pushes und Löschungen sind für alle gesperrt; den Rest können Admins umgehen. |
+| **CI-Tests** | [`ci.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/ci.yml) | Pytest-Matrix, ruff, mypy, Trivy, Bau der Dokumentation und Smoke-Tests der Paketierung. |
+| **CII-Best-Practices** | [OpenSSF Best Practices](/docs/security/openssf-best-practices) | [Projekt 16427](https://www.bestpractices.dev/en/projects/16427) trägt seit dem 2026-11-08 das Abzeichen der Stufe „passing“. |
+| **Code-Review** | [Branch-Schutz](/docs/security/branch-protection-ruleset) und [CODEOWNERS](https://github.com/ahmed-g-gad/apothem/blob/main/.github/CODEOWNERS) | Solange das Projekt nur einen Maintainer hat, sind 0 Genehmigungen erforderlich. Deshalb bleibt die Punktzahl niedrig, bis es Pull Requests mit Review gibt. |
+| **Contributors** | [AUTHORS](https://github.com/ahmed-g-gad/apothem/blob/main/AUTHORS) | Ein Maintainer; die Punktzahl kann erst steigen, wenn Mitwirkende aus anderen Organisationen dazukommen. |
+| **Dangerous-Workflow** | Workflow-Dateien | Kein `pull_request_target`. Actions sind per Commit-SHA festgelegt und laufen mit ausdrücklich gesetzten Berechtigungen. |
+| **Dependency-Update-Tool** | [`dependabot.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/dependabot.yml) | Wöchentlich gruppierte Aktualisierungen für die Workflow-Actions, die Website, vsce, das CI-pip, die Pre-Commit-Hooks und das Fuzzing-Image; monatlich für den Smoke-Test der Installation. Sicherheitsaktualisierungen decken auch die übrigen Manifeste ab, ausgenommen die Lockdateien in `scripts/ci/`: Nennt eine Warnung dort ein Paket, führen Sie `scripts/dev/refresh_ci_locks.py` aus. |
+| **Fuzzing** | [`tests/fuzz/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/fuzz), [`.clusterfuzzlite/`](https://github.com/ahmed-g-gad/apothem/tree/main/.clusterfuzzlite) und [`fuzzing.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/fuzzing.yml) | Fünf Atheris-Ziele decken den Leser für JSONC-/JSON5-Konfigurationen, das Zusammenführen und Entfernen von Hook-Einträgen, den Lader des gemeinsamen Profils, das Installationsprotokoll und die Frontmatter-Sonde ab. ClusterFuzzLite fuzzt jeden Pull Request, der `src/apothem/` berührt, fünf Minuten lang und lässt ihn bei einem Absturz fehlschlagen; außerdem fuzzt es jeden Tag fünfzehn Minuten lang. Jeder CI-Testlauf spielt die Seed-Eingaben erneut ab. Die Hypothesis-Tests in [`tests/property/`](https://github.com/ahmed-g-gad/apothem/tree/main/tests/property) zählt Scorecard nicht. |
+| **License** | [LICENSE](https://github.com/ahmed-g-gad/apothem/blob/main/LICENSE) | MIT, im Stammverzeichnis des Repositorys. |
+| **Maintained** | Git-Verlauf | Aktuelle Commits und Aktivität in den Issues. |
+| **Packaging** | [Workflows](https://github.com/ahmed-g-gad/apothem/tree/main/.github/workflows) | Die Workflows für Release, npm und Pages veröffentlichen die Pakete. |
+| **Pinned-Dependencies** | Workflow-Dateien und Anforderungsdateien mit festgeschriebenen Hashes | Absichtlich unter 10; siehe [Einordnung der Punktzahl](#einordnung-der-punktzahl). |
+| **SAST** | [`codeql.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/codeql.yml) | CodeQL-Abfragen aus `security-extended` für Python und Actions. |
+| **Security-Policy** | [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) | Vertrauliches Melden, unterstützte Versionen und Reaktionszeiten. |
+| **Signed-Releases** | [`release.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/release.yml) | Schlüssellose Sigstore-Signaturen, SLSA-Herkunftsnachweis auf Level 3, SBOM und Prüfsummen. |
+| **Token-Permissions** | Workflow-Dateien | Standardmäßig nur lesend; Schreibrechte sind an dem einen Job gesetzt, der sie braucht. |
+| **Vulnerabilities** | [`pip-audit.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pip-audit.yml) und [`dependency-review.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/dependency-review.yml) | Ein wöchentlicher Scan und dazu ein Gate, das Pull Requests blockiert, die eine verwundbare Abhängigkeit oder eine nicht zugelassene Lizenz hinzufügen. Scorecard schlägt Abhängigkeiten in OSV nach, deshalb tut `pip-audit.yml` das auch (`pip-audit -s osv`). |
 
-## Interpretation der Bewertung
+## Einordnung der Punktzahl
 
-Scorecard bewertet jede Prüfung auf einer Skala von 0-10, und die Gesamtbewertung ist ein gewichteter Mittelwert. Kontrollen, die vom Repository-Verlauf, einer Registrierung bei Dritten oder der Vielfalt der Mitwirkenden abhängen, werden explizit verfolgt, statt überzogen beansprucht zu werden. Eine Drift bei einer dateigesteuerten Prüfung löst sofortige Behebung aus.
+Jede Prüfung erhält 0 bis 10 Punkte, und die Gesamtpunktzahl ist ein gewichteter Mittelwert. Code-Review und Contributors hängen von Menschen und Vorgeschichte ab, nicht von einer Datei im Repository. Sinkt eine Prüfung, die eine Datei steuert, wird das sofort behoben.
 
-Der Scorecard-Workflow führt die Action mit `file_mode: git` aus, sodass Scorecard einen Klon des Repositorys liest. Quellarchive lassen `.github/` weg (`export-ignore` in `.gitattributes`). Im Standard-Archivmodus der Action wären die Workflows deshalb für Dangerous-Workflow, Token-Permissions, Pinned-Dependencies und Packaging unsichtbar.
+**Der Workflow scannt einen Klon.** Er führt die Action mit `file_mode: git` aus. So lesen Dangerous-Workflow, Token-Permissions, Pinned-Dependencies und Packaging die Workflows aus dem Repository selbst, unabhängig davon, was ein GitHub-Quellarchiv enthält.
 
-Pinned-Dependencies bleibt bewusst unter 10, aus zwei Gründen. Der SLSA-Generator wird über sein Release-Tag referenziert. Das ist die einzige Ausnahme vom Pinning per SHA, weil seine Provenienz an dieses Tag gebunden ist. Der evals-Workflow installiert die CLI von Claude Code mit `npm install --global` in einer Version, die bei jedem Lauf gewählt wird. Die Python-Installationen in Workflows, die Scorecard scannt, sind hash-gesperrt oder lokale Installationen des Pakets selbst oder von Wheels, die im selben Lauf gebaut wurden. Ein Pin liegt außerhalb dessen, was Scorecard liest: Die ClusterFuzzLite-Actions sind per Commit gepinnt, aber ihre `action.yml` führt die Build- und Run-Images von ClusterFuzzLite über das Tag `v1` aus, was ein Workflow nicht überschreiben kann.
+**Pinned-Dependencies bleibt unter 10**, aus zwei Gründen:
 
-## Aktualisierungskadenz
+- Der SLSA-Generator wird über sein Release-Tag referenziert, die einzige Ausnahme von der Festlegung per SHA, weil sein Herkunftsnachweis an diesem Tag verankert ist.
+- Der Evals-Workflow installiert die Claude-Code-CLI mit `npm install --global`, in einer Version, die für jeden Lauf gewählt wird.
 
-- **Pro Push:** Der Scorecard-Workflow läuft bei jedem Push auf `main` erneut.
-- **Wöchentlich:** Montags um 02:30 UTC — erfasst Änderungen an der Upstream-Bewertungsmethodik + neue Schwachstellen, die gegen bestehende gepinnte Abhängigkeiten offengelegt wurden.
-- **Pro Release:** Vor der öffentlichen Beförderung verifiziert der Maintainer die Live-Oberfläche des Scorecard-Viewers und vermerkt etwaige Grenzen des Plattformzustands.
+Alles andere, was Scorecard liest, ist festgelegt. Python-Installationen in Workflows nutzen `--require-hashes` (neun Lockdateien in `scripts/ci/`, eine für das pip-Upgrade und eine für das Release-Tooling) oder sind lokale Installationen des Pakets selbst oder von Wheels, die im selben Lauf gebaut wurden. Das Basis-Image des Fuzzing-Images ist per Digest festgelegt. Eine Festlegung liegt außerhalb dessen, was Scorecard liest: Die ClusterFuzzLite-Actions sind per Commit festgelegt, führen ihre Build- und Run-Images aber über das Tag `v1` aus, was ein Workflow nicht überschreiben kann.
 
-## Referenzen
+## Wann die Punktzahl aktualisiert wird
 
-- [OpenSSF Scorecard](https://github.com/ossf/scorecard) — Upstream-Projekt
-- [Referenz der Scorecard-Prüfungen](https://github.com/ossf/scorecard/blob/main/docs/checks.md) — Semantik je Prüfung
-- [`ossf/scorecard-action`](https://github.com/ossf/scorecard-action) — GitHub-Actions-Wrapper
-- [SLSA-Framework](https://slsa.dev/) — Lieferketten-Stufen (apothem wird auf SLSA-3 ausgeliefert)
+- Bei jedem Push auf `main`.
+- Jeden Montag um 02:30 UTC. So werden Änderungen an der Bewertung und neu veröffentlichte Schwachstellen erfasst.
+- Vor jedem Release prüft der Maintainer den Viewer und hält jede Grenze fest, die die Plattform setzt.

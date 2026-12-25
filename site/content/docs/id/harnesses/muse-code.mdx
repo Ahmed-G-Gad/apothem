@@ -1,0 +1,92 @@
+---
+title: "Muse Code"
+description: "Yang disiapkan Apothem untuk Muse Code: berkas instruksi proyek dan skill bersama, berkas Anda mana yang menutupinya, dan apa yang bisa salah."
+machineTranslated: true
+sourceHash: "c82bfd6514823ca3"
+---
+
+Muse Code dari Meta (perintah `muse`) mendapat satu berkas instruksi proyek dan skill
+Apothem. Adapternya tersedia umum (GA).
+
+## Instalasi
+
+```bash
+apothem install --harness muse-code --project /path/to/project
+```
+
+Lalu percayai ruang kerja di Muse Code. Ia memuat instruksi proyek hanya di ruang kerja
+tepercaya.
+
+## Yang ditulis
+
+| Path | Isinya |
+| --- | --- |
+| `<project>/.agents/AGENTS.md` | Satu blok Apothem. Teks Anda di sekitarnya tetap ada |
+| `~/.agents/skills/` | Skill dan perintah Apothem, [di direktori home Anda](/docs/harnesses#skills-in-your-user-home), beserta aturan dan templat yang dirujuknya. Muse Code memuatnya di setiap proyek |
+
+Berikut yang dibiarkan apa adanya:
+
+- **`AGENTS.md` dan `CLAUDE.md` milik proyek.** Alat lain berbagi berkas itu, dan instalasi
+  [Kimi Code](/docs/harnesses/kimi-code) menulis bloknya sendiri ke `AGENTS.md`.
+- **`settings.json` Anda,** termasuk server MCP.
+- **Agen pembantu** (`.agents/agents/`, `~/.config/muse/agents/`). Dokumentasi Muse Code
+  tidak mencantumkan nama alat untuk daftar `tools` agen pembantu, sehingga agen pembantu Apothem tidak bisa
+  mempertahankan batasan alatnya.
+- **Hook** (`.muse/hooks.json`, atau `hooks` dalam pengaturan). Muse Code mendokumentasikan tempatnya
+  tetapi tidak formatnya.
+
+**Browser dan desktop:** Muse Code tidak punya alat browser atau desktop sendiri; keduanya berasal dari server MCP yang Anda tambahkan.
+
+## Berkas instruksi yang dibaca Muse Code
+
+Muse Code mencari di setiap folder, dari ruang kerja Anda ke atas sampai folder `.git` terdekat. Di
+tiap folder ia hanya membaca yang pertama ada dari berkas-berkas berikut, bahkan yang kosong
+([konfigurasi Muse Code](https://dev.meta.ai/docs/muse-code/configuration)):
+
+```text
+AGENTS.md
+CLAUDE.md
+.agents/AGENTS.md
+.claude/CLAUDE.md
+```
+
+Instalasi dan pembaruan mencetak peringatan dalam setiap kasus ini:
+
+- **Proyek punya `AGENTS.md` atau `CLAUDE.md`** (`muse init` membuat `AGENTS.md`).
+  Muse Code membaca berkas itu, bukan blok Apothem. Untuk mengubahnya, pindahkan teksnya
+  ke `.agents/AGENTS.md`, di luar blok, dan hapus berkasnya. Alat lain yang
+  membacanya lalu kehilangan teks itu.
+- **`AGENTS.md` itu memuat blok yang ditulis instalasi Kimi Code.** Muse Code membaca blok
+  itu sebagai gantinya. Aturannya sama. Blok itu menyebut folder skill Kimi Code, tetapi Muse
+  Code tetap menemukan skill di `~/.agents/skills/`.
+- **Proyek hanya punya `.claude/CLAUDE.md`, berisi teks Anda.** `.agents/AGENTS.md`
+  yang baru menutupinya. Salin yang Anda perlukan ke sana, di luar blok.
+
+Dua hal lagi yang perlu diketahui:
+
+- **Antigravity juga membaca `.agents/AGENTS.md`,** sehingga ia mendapat blok itu di proyek ini.
+  Instalasi memberi tahu hal itu.
+- **Instalasi Apothem untuk Claude Code menjangkau Muse Code.** Muse Code membaca aturan pengguna
+  dari `~/.claude/CLAUDE.md`, atau dari folder konfigurasinya sendiri jika Anda menyimpannya
+  di sana, sehingga ia juga memuat blok di berkas itu
+  ([siapa yang membacanya](/docs/reference/harness-registry#shared-roots)).
+
+## Nama yang sudah dipakai Muse Code
+
+Muse Code punya skill `/plan` dan perintah `/goal` sendiri. Instalasi tidak menyertakan `goal`,
+`plan`, dan `research`, karena alat yang berbagi folder skill memakainya
+([nama pada tiap instalasi](/docs/reference/harness-registry#command-names-on-each-install-path)).
+
+Dokumentasi Muse Code menamai skill berdasarkan foldernya dan tidak mencantumkan kunci header
+`SKILL.md`. Apothem belum memastikan bagaimana Muse Code memperlakukan kunci yang dibawa skill-nya.
+
+## Masalah dan perbaikan
+
+| Yang Anda lihat | Yang harus dilakukan |
+| --- | --- |
+| Muse Code tidak mengikuti aturan Apothem | Cari `AGENTS.md` atau `CLAUDE.md` di proyek. [Muse Code membaca itu lebih dulu](#berkas-instruksi-yang-dibaca-muse-code) |
+| Muse Code tidak membaca instruksi proyek | Percayai ruang kerja di Muse Code |
+
+Sama untuk semua alat: [periksa, perbarui, dan copot](/docs/harnesses#check-update-and-uninstall),
+[gerbang konformitas](/docs/harnesses#conformity-gate) dan
+[masalah umum](/docs/harnesses#common-problems).

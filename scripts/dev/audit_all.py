@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""One-shot quality orchestrator for the apothem ecosystem.
+"""One-shot quality orchestrator for the Apothem ecosystem.
 
 Runs, in order:
 
@@ -92,7 +90,11 @@ def _stage_slugs() -> list[str]:
 
 
 def run_stage(stage: Stage, cwd: Path, suite_name: str | None = None) -> StageResult:
-    """Execute ``stage`` under ``cwd`` and return its result."""
+    """Execute ``stage`` under ``cwd`` and return its result.
+
+    Returns:
+        The stage with the exit code its command gave.
+    """
     sys.stdout.write(f"\n==> {stage.title}\n")
     sys.stdout.flush()
     command = list(stage.command)
@@ -109,7 +111,17 @@ def run(
     continue_on_error: bool,
     suite_name: str | None,
 ) -> list[StageResult]:
-    """Run each stage in order, honoring the fail-fast policy."""
+    """Run each stage in order, honoring the fail-fast policy.
+
+    Args:
+        stages: The stages, in the order to run them.
+        cwd: The folder each command runs in.
+        continue_on_error: Whether to go on after a stage failed.
+        suite_name: The plan suite given to the stages that take one, or None.
+
+    Returns:
+        One result per stage that ran.
+    """
     results: list[StageResult] = []
     for stage in stages:
         result = run_stage(stage, cwd, suite_name=suite_name)
@@ -120,7 +132,14 @@ def run(
 
 
 def report(results: Sequence[StageResult]) -> int:
-    """Emit a final summary; return 0 on success, 1 otherwise."""
+    """Emit a final summary; return 0 on success, 1 otherwise.
+
+    Args:
+        results: What :func:`run` returned.
+
+    Returns:
+        0 when every stage passed, 1 otherwise.
+    """
     sys.stdout.write("\n=== Summary ===\n")
     fails = 0
     for result in results:
@@ -135,7 +154,14 @@ def report(results: Sequence[StageResult]) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments."""
+    """Parse CLI arguments.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        The parsed options, with one ``--no-<stage>`` switch per stage.
+    """
     parser = argparse.ArgumentParser(
         prog="audit_all",
         description=(
@@ -177,7 +203,14 @@ def _select_stages(args: argparse.Namespace) -> list[Stage]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point."""
+    """Entry point.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when every selected stage passed or none was selected, 1 otherwise.
+    """
     args = parse_args(argv)
     stages = _select_stages(args)
     if not stages:

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Walk every Markdown file and verify each link target is reachable.
 
 Why this scan exists. Cross-references decay silently as the corpus
@@ -307,6 +305,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory, checks each narrative Markdown file's internal paths
     and anchors (and external URLs when ``--check-external`` is set), writes
     the hit envelope, and prints a per-signal summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

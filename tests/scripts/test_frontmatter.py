@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for ``tools.lib.frontmatter`` regex-based YAML probing."""
 
 from __future__ import annotations

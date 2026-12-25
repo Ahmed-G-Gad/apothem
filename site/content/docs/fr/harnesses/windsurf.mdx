@@ -1,451 +1,176 @@
 ---
 title: "Windsurf"
-description: "Adaptateur d'environnement Apothem pour Windsurf (GA)."
+description: "Ce qu'Apothem met en place pour Windsurf, devenu Devin Desktop : un fichier de règles, des sous-agents, deux hooks et des skills partagés, ce que Devin importe d'autres outils, et ce qui peut mal tourner."
 machineTranslated: true
-sourceHash: "d067c1f1c63d278a"
+sourceHash: "23298fc264d008b6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** Devin Desktop (anciennement Codeium Windsurf)
-- **Nom d'installation :** `windsurf`
-- **Statut :** GA
-- **Configuration native :** `<project>/.devin/rules/apothem-rules.md`
+Windsurf, autrefois de Codeium, est maintenant Devin Desktop. Il reçoit un fichier de règles, neuf des
+douze sous-agents d'Apothem, deux hooks et les skills d'Apothem. L'adaptateur est en disponibilité
+générale (GA) et utilise toujours le nom `windsurf`.
 
-Windsurf est désormais Devin Desktop, et `.devin/rules/` est l'emplacement
-privilégié des règles d'espace de travail (il a priorité sur
-`.windsurf/rules/`).
-
-## Installation
+## Installer
 
 ```bash
 apothem install --harness windsurf --project /path/to/project
 ```
 
-L'adaptateur écrit un fichier de règles Windsurf de portée projet à partir des
-règles partagées d'Apothem et de la surface de gouvernance, écrit onze des
-auxiliaires d'Apothem en tant que subagents Devin Local dans le projet (voir
-[Subagents](#subagents)), et enregistre deux hooks Devin Local (voir
-[Hooks](#hooks)).
+**Approuvez ensuite l'espace de travail.** Devin n'exécute aucun hook tant qu'il est en mode restreint
+(Restricted Mode).
 
-Il écrit aussi les skills d'Apothem, ainsi que les règles et templates qu'ils
-citent, dans votre répertoire personnel, avant de toucher au projet (voir
-[Fichiers hors du projet](#fichiers-hors-du-projet)).
+## Ce qui est écrit
 
-**Fichiers écrits :**
-
-- `<project>/.devin/rules/apothem-rules.md`, le fichier de règles.
-- `<project>/.devin/agents/<name>.md` pour onze auxiliaires Apothem, dans le projet.
-- `<project>/.devin/config.local.json`, l'enregistrement des hooks, dans le projet. Vos propres entrées y restent.
-- `<project>/.apothem/support/windsurf/hooks/`, les scripts de hooks, dans le projet.
-- `~/.agents/skills/<name>/SKILL.md` pour chaque skill et chaque commande Apothem, dans votre répertoire personnel.
-- `~/.config/apothem/rules/` et `~/.config/apothem/templates/`, dans votre répertoire personnel.
-
-## Fichiers hors du projet
-
-L'installation écrit aussi les skills d'Apothem dans votre répertoire personnel,
-avant de modifier quoi que ce soit dans le projet :
-
-| Dossier | Ce qu'Apothem y écrit |
+| Chemin | Ce que c'est |
 | --- | --- |
-| `~/.agents/skills/` | Un dossier contenant un `SKILL.md` pour chaque skill Apothem, et un pour chaque commande Apothem (une commande devient un skill du même nom). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Les règles et templates auxquels renvoient les skills et le fichier de règles. |
+| `<project>/.devin/rules/apothem-rules.md` | Les règles, toujours actives (`trigger: always_on`). Le texte que vous ajoutez sous le bloc d'Apothem reste |
+| `<project>/.devin/agents/<name>.md` | Un [sous-agent](#sous-agents) par sous-agent installé |
+| `<project>/.devin/config.local.json` | [Deux hooks](#hooks), fusionnés dans votre fichier |
+| `<project>/.apothem/support/windsurf/hooks/` | Les scripts qu'exécutent les hooks |
+| `~/.agents/skills/` | Les skills et commandes d'Apothem, [dans votre dossier personnel](/docs/harnesses#skills-in-your-user-home), avec les règles et modèles de fichiers qu'ils citent |
 
-Ces dossiers sont partagés. Ils ne sont pas propres au projet :
+- **`.devin/rules/` l'emporte sur l'ancien `.windsurf/rules/`.** Apothem n'écrit ni dans ce
+  dossier ni dans un fichier `.windsurfrules`.
+- **Ces fichiers sont pour Devin Local,** que partagent Devin Desktop et la CLI de Devin. Devin
+  Desktop [ne démarre et n'ouvre plus](https://docs.devin.ai/desktop/cascade.md) les conversations
+  Cascade (page lue le 28 novembre 2026).
+- **Les workflows, les mémoires, les serveurs MCP et le `.devin/config.json` partagé sont à vous.**
+- **La mention de Devin dans les commits et les pull requests est désactivée.** L'installation ajoute
+  `"attribution": false` à votre
+  [configuration utilisateur](https://docs.devin.ai/cli/reference/configuration/config-file)
+  (page lue le 25 décembre 2026). Une valeur que vous avez définie reste, et la dernière désinstallation
+  retire celle d'Apothem. Si le dossier de Devin n'existe pas encore, ou si le fichier contient des
+  commentaires, l'installation n'y change rien et affiche la ligne à ajouter.
 
-- Chaque projet dans lequel vous installez `windsurf`, et chaque autre installation Apothem qui nomme ce dossier, utilise la même copie et écrit les mêmes fichiers, de sorte que l'ordre d'installation n'a pas d'importance. Plusieurs autres outils lisent aussi `~/.agents/skills/` ; le [registre des environnements](/docs/reference/harness-registry#shared-roots) les liste.
-- `--project` choisit le fichier de règles à écrire et le projet auquel
-  l'installation appartient. Il ne change pas l'emplacement des skills.
-- L'installation n'ajoute aucun fichier de skill ni de règle à votre dépôt. Le
-  projet reçoit le fichier de règles, les fichiers de subagents dans
-  `.devin/agents/`, l'enregistrement des hooks dans `.devin/config.local.json`,
-  plus le dossier `.apothem/` que crée toute installation de projet, et qui
-  contient aussi les scripts de hooks.
-- Les dossiers du répertoire personnel sont écrits en premier. Si cela échoue,
-  par exemple parce qu'un dossier du chemin est un lien qui sort de votre
-  répertoire personnel (un lien qui reste à l'intérieur est suivi) ou ne peut
-  pas être écrit, l'installation s'arrête avec l'erreur avant que quoi que ce
-  soit ne change dans le projet.
-- Un dossier de skill portant le nom d'un skill Apothem qu'Apothem n'a pas
-  écrit est laissé tel quel, et l'installation affiche un avertissement qui le
-  nomme. Renommez-le ou déplacez-le, puis exécutez `apothem update`.
-  `apothem verify` échoue tant que ce nom est occupé.
-- Les fichiers totalisent quelques mégaoctets.
+Votre configuration utilisateur est `~/.config/devin/config.json`, ou `%APPDATA%\devin\config.json` sous
+Windows.
 
-L'installation affiche une note qui nomme les dossiers qu'elle écrit hors de
-`--project`, et `--dry-run` les liste.
+**Navigateur et bureau :** le contrôle du navigateur est intégré : Devin Local peut piloter les onglets Browser de Devin Desktop. Le contrôle du bureau passe par un serveur MCP que vous ajoutez ; la fonction d'utilisation de l'ordinateur (computer use) de Devin ne fonctionne que dans les sessions cloud.
 
-## Subagents
+## Sous-agents
 
-Devin Local, sur lequel démarrent les nouveaux onglets de Devin Desktop, lit un
-subagent depuis un fichier Markdown dans `<project>/.devin/agents/`, selon la
-[documentation des subagents de Devin](https://docs.devin.ai/cli/subagents.md).
-Cascade, l'ancien mode, n'a pas de subagents. L'installation écrit onze des
-quatorze auxiliaires d'Apothem dans ce dossier. Elle installe pour le projet
-uniquement et n'écrit aucun dossier de subagents de niveau utilisateur
-(`~/.config/devin/agents/` sous Linux et macOS, `%APPDATA%\devin\agents\` sous
-Windows).
+Devin lit un fichier Markdown par sous-agent dans `.devin/agents/`
+([sous-agents de Devin](https://docs.devin.ai/cli/subagents.md)). Ceux d'Apothem sont des fichiers
+ordinaires du projet ([commitez-les ou ignorez-les](/docs/harnesses#helper-files-in-a-project)). Aucun
+ne va dans votre dossier utilisateur.
 
-Chaque fichier conserve les instructions de l'auxiliaire inchangées et porte
-ces clés de frontmatter :
-
-| Clé | Ce qu'Apothem écrit |
-| --- | --- |
-| `name`, `description` | Le nom et la description de l'auxiliaire. |
-| `allowed-tools` | Les outils que l'auxiliaire peut utiliser, sous forme d'une liste de noms d'outils Devin : `read`, `edit`, `grep`, `glob`, `exec` (le `Bash` de l'auxiliaire) et `write`. |
-
-Devin n'a aucune clé qui refuse un outil ; les outils autorisés de l'auxiliaire,
-moins ses outils refusés, forment donc l'unique liste `allowed-tools`. Le `Bash`
-de l'auxiliaire devient `exec` dans Devin, et un outil pour lequel Devin ne liste
-aucun nom est omis. Les auxiliaires en lecture seule reçoivent `read`, `glob` et
-`grep`, plus `exec` pour ceux qui exécutent des commandes, et jamais `write` ni
-`edit`.
-
-Trois auxiliaires ne sont pas installés : `citation-auditor`, `fact-checker` et
-`research-scout`. Ils ont besoin de la recherche web et de la récupération web,
-et Devin ne documente aucun nom `allowed-tools` pour l'une ni pour l'autre ;
-l'installation les retient donc au lieu d'écrire une version qui ne peut pas
-faire de recherche ou une version qui dispose de tous les outils. Un fichier à
-vous dans `.devin/agents/` portant l'un de ces noms n'est jamais touché.
-
-L'installation n'écrit aucune clé `model`. Devin exécute un subagent sur son
-propre modèle de subagent par défaut, qui n'est pas le modèle de la session
-qui l'a lancé. Elle n'écrit pas non plus de `max-nesting` ni aucune des clés
-`maxTurns`, `version`, `updated` et `portability` d'Apothem.
-
-À savoir :
-
-- Les subagents personnalisés sont expérimentaux. Devin indique que le format
-  et les options sont susceptibles de changer, et Devin Desktop propose un
-  commutateur Subagents (Preview) dans Devin Settings (le paramètre
-  `subagents_enabled` de la CLI Devin est activé par défaut).
-- Les fichiers de subagents sont des fichiers de projet ordinaires.
-  Commitez-les avec le projet ou listez `.devin/agents/` dans `.gitignore` ;
-  Apothem ne choisit pas à votre place.
-- Un fichier à vous portant le nom d'un auxiliaire Apothem est enregistré sous
-  `~/.apothem/backups/` puis remplacé. La désinstallation ne le remet pas en
-  place. Les fichiers portant d'autres noms ne sont jamais touchés.
-- Devin lit aussi le dossier partagé `.agents/agents/`, qu'Apothem n'écrit
-  jamais, et la CLI Devin documente une importation de subagents depuis un
-  dossier `.claude/` sans en nommer le chemin. Devin Local trouve ses fichiers
-  de la même façon que la CLI Devin, donc cette importation s'y applique aussi.
-- Apothem n'a pas confirmé les noms `allowed-tools` des outils web, les valeurs
-  qu'accepte `model`, ni la façon dont une liste `allowed-tools` vide est lue.
-
-{/* TODO(clarify): the allowed-tools names for Devin's web tools (the three held
-back helpers wait on them), the model values, the .claude/ subagent import path,
-and how allowed-tools: [] is read; see the
-subagent entries in src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md. */}
+- **Ils sont expérimentaux.** Devin dit que le format peut changer. Devin Desktop a un réglage
+  **Subagents (Preview)** dans Devin Settings. Dans la CLI, c'est
+  `subagents_enabled`, activé par défaut.
+- **Trois sous-agents ne sont pas installés :** `citation-auditor`, `fact-checker` et
+  `research-scout`. Ils ont besoin de la recherche web et de la lecture de pages web, et Devin ne dit pas
+  que `allowed-tools` accepte l'une ou l'autre. Un fichier à vous portant l'un de ces noms n'est jamais
+  touché.
+- **Outils.** En plus de `name` et de `description`, un fichier a `allowed-tools` : ce que le sous-agent
+  peut utiliser, moins ce qui lui est refusé, parce que Devin n'a pas de clé qui refuse un outil. Les noms
+  sont `read`, `edit`, `grep`, `glob`, `exec` (pour `Bash`) et `write`. Les autres sont
+  omis. Les sous-agents en lecture seule ne reçoivent jamais `write` ni `edit`.
+- **Modèle.** Devin exécute un sous-agent avec son propre modèle de sous-agent par défaut, pas avec le
+  modèle de votre session. Apothem n'écrit ni `model`, ni `max-nesting`, ni limite de tours.
+- **Autres sources.** Devin lit aussi `.agents/agents/`, où Apothem n'écrit jamais, et
+  dit importer des sous-agents d'un dossier `.claude/` sans nommer le chemin.
+- **Non confirmé :** quelles valeurs accepte `model`, et comment est lue une liste `allowed-tools`
+  vide.
 
 ## Hooks
 
-Devin Local exécute les hooks déclarés sous la clé `hooks` de ses fichiers de
-configuration, selon la
-[documentation des hooks de Devin](https://docs.devin.ai/cli/extensibility/hooks/overview.md).
-L'installation en enregistre deux :
+Devin exécute les hooks de ses fichiers de configuration
+([hooks de Devin](https://docs.devin.ai/cli/extensibility/hooks/overview.md)). Les deux d'Apothem
+ajoutent du [contexte pour le modèle](/docs/reference/hooks). Aucun ne bloque un appel d'outil ou une
+session.
 
-| Événement | Ce qui s'exécute |
+| Événement | Ce qu'il ajoute |
 | --- | --- |
-| `SessionStart` | L'amorçage de session : les métadonnées de session, l'index des skills, les résumés de mémoire et de plan et la posture permanente, ajoutés au contexte du modèle. |
-| `PostToolUse` (tous les outils) | Le suivi de compaction proactive. Il compte l'activité et, au plus deux fois par cycle de compaction, demande au modèle d'enregistrer son état ou de compacter. Il reste silencieux le reste du temps. |
+| `SessionStart` | Les informations de la session, l'index des skills, et des résumés de la mémoire et des plans |
+| `PostToolUse` | Après n'importe quel outil, un rappel d'enregistrer l'état de travail ou de compacter, quand la session a grossi. Au plus `context.advisory_limit` fois (2 par défaut) par compaction |
 
-Les deux ajoutent du contexte pour le modèle. Aucun ne bloque un appel d'outil ni
-une session.
+- **Les hooks vont volontairement dans le fichier local.** Ils
+  [ne fonctionnent que sur cette machine](/docs/harnesses#hooks-in-a-project), et Devin garde sa
+  configuration locale hors de git avec `.git/info/exclude`. Vérifiez que git ignore
+  `.apothem/support/`.
+- **Un fichier qui n'est pas du JSON simple est refusé.** Avec des commentaires ou une autre syntaxe
+  JSON5 dans `config.local.json`, l'installation s'arrête, laisse le fichier tel quel et retire ce
+  qu'elle avait commencé à écrire dans le projet.
+- **Pour voir s'ils sont chargés,** ouvrez l'onglet Hooks dans les Customizations de Devin Local, ou
+  exécutez `/hooks` dans la CLI de Devin. Les deux montrent le fichier source de chaque hook.
+- **Pas de garde-fou sur l'écriture, la modification ou le shell.** Devin documente un contexte
+  supplémentaire pour `UserPromptSubmit`, `SessionStart` et `PostToolUse`, mais pas pour `PreToolUse` :
+  un garde-fou pourrait donc n'y rien dire.
+- **Sous Windows,** Devin ne nomme aucun shell pour les commandes de hook. Celles d'Apothem utilisent les
+  guillemets de `sh`, que PowerShell n'exécute pas tels quels. Si elles ne s'y chargent pas, ouvrez une
+  issue.
 
-Apothem n'enregistre aucune garde `PreToolUse` sur Devin. La documentation de
-Devin liste `additionalContext` (le champ par lequel s'expriment les gardes
-d'Apothem) pour `UserPromptSubmit`, `SessionStart` et `PostToolUse`, et ne liste
-qu'une décision et une réécriture de l'entrée pour `PreToolUse`. Une garde
-enregistrée là coûterait un démarrage de processus à chaque appel d'outil et
-pourrait ne rien transmettre ; les gardes d'écriture, d'édition et de shell, la
-vérification `AskUserQuestion` et le protocole de fin de session restent donc sur
-les outils qui les transmettent. Apothem enregistrera une garde sur un événement
-Devin dès que la documentation, ou une sonde, montrera qu'elle atteint le modèle.
-
-Ce sont des hooks Devin Local. L'ancien mode Cascade lit un autre format de hooks
-(`.devin/hooks.json`), que l'installation n'écrit pas.
-
-**Où vont les fichiers**
-
-| Fichier | Ce qu'il contient |
-| --- | --- |
-| `<project>/.devin/config.local.json` | Les deux enregistrements de hooks, fusionnés dans la clé `hooks` du fichier. Devin documente ce fichier comme la surcharge locale, ignorée par git, et exclut lui-même les fichiers de configuration locaux de git via `.git/info/exclude`. |
-| `<project>/.apothem/support/windsurf/hooks/` | Le script répartiteur, ses auxiliaires et ses fichiers de messages. |
-
-Chaque commande enregistrée nomme l'interpréteur qu'Apothem a trouvé lors de son
-exécution, ainsi que le chemin absolu du projet ; elle est donc propre à la
-machine. C'est pourquoi l'installation écrit le fichier local et jamais le
-fichier partagé `<project>/.devin/config.json`, le fichier autonome
-`.devin/hooks.v1.json` ni les paramètres `.claude/`. L'installation ne modifie
-pas `.gitignore`. Devin exclut lui-même ses fichiers de configuration locaux de
-git (via `.git/info/exclude`), de sorte que le checkout d'un coéquipier ne reçoit
-pas de commandes qui pointent vers votre machine ; vérifiez que votre
-`.gitignore` liste `.apothem/`.
-
-**Chemins que le shell interpréterait mal.** Un chemin de projet ou
-d'interpréteur qui contient `$`, un accent grave, un guillemet double ou une
-barre oblique inverse est refusé avant toute écriture : à l'intérieur de la
-commande entre guillemets, il exécuterait un autre fichier, ou casserait le JSON
-dans lequel la commande est écrite. L'erreur nomme le chemin ; déplacez ou
-renommez le projet et relancez l'installation. Une espace ou une apostrophe dans
-un chemin ne pose pas de problème.
-
-Une commande ressemble à ceci, avec votre interpréteur et le chemin de votre
-projet à la place des deux chemins :
-
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/windsurf/hooks/dispatch.py" --contract devin SessionStart
-```
-
-`-E -s` fait ignorer à Python `PYTHONPATH` et les autres variables `PYTHON*`
-et lui fait sauter vos site-packages utilisateur ; aucun fichier du projet ne
-peut ainsi se charger dans le hook.
-
-`--contract devin` fait correspondre les noms d'outils en minuscules de Devin
-(`exec`, `write`, `edit`, `read`, `grep`, `glob`) aux noms que testent les
-gestionnaires d'Apothem, et laisse la sortie sous la même enveloppe que celle que
-lit Claude Code. Aucun matcher n'est écrit : le matcher de Devin est une
-expression régulière, un matcher omis correspond à tous les outils, et
-`SessionStart` n'a aucun outil à faire correspondre.
-
-**À vérifier après l'installation**
-
-- Devin n'exécute aucun hook tant que l'espace de travail est en Restricted
-  Mode. Accordez d'abord votre confiance à l'espace de travail.
-- Pour voir si les hooks se sont chargés, ouvrez l'onglet Hooks dans les
-  Customizations de Devin Local, ou exécutez `/hooks` dans la CLI Devin. Les deux
-  listent chaque hook avec son fichier source.
-- La documentation de Devin ne nomme aucun shell pour les commandes de hooks sous
-  Windows. Les commandes utilisent la syntaxe de guillemets de `sh`, que
-  PowerShell n'analyserait pas sans opérateur d'appel. Apothem n'a pas confirmé
-  ce que Devin Local exécute sous Windows ; si les hooks ne s'y chargent pas,
-  signalez-le dans une issue.
-
-**Devin exécute aussi les hooks écrits par Claude Code.** Devin charge les hooks
-de `~/.claude/settings.json`, `.claude/settings.json` et
-`.claude/settings.local.json` tant que `read_config_from.claude` est activé, ce
-qui est sa valeur par défaut : Devin Local trouve ses fichiers de la même façon
-que la CLI Devin. Si vous avez aussi installé Apothem pour Claude Code,
-les deux ensembles de hooks peuvent s'exécuter. La commande `SessionStart` d'ici
-et sa copie Claude Code partagent un seul marqueur par session dans le dossier
-d'état des hooks d'Apothem ; celle qui s'exécute en second reste donc silencieuse
-et l'amorçage n'atteint le modèle qu'une fois ; Apothem reconnaît Devin grâce à la
-variable `DEVIN_PROJECT_DIR` que Devin définit pour ses hooks. Le marqueur couvre
-dix secondes, de sorte qu'un démarrage ultérieur de la même session transmet
-quand même. Le compteur de taille de contexte s'exécute aux deux endroits, ses
-seuils sont donc atteints plus tôt, et Apothem ne dédoublonne pas les compteurs.
-Pour ne charger que ces hooks, définissez `"claude": false` sous
-`"read_config_from"` dans votre configuration utilisateur
-(`~/.config/devin/config.json`, ou `%APPDATA%\devin\config.json` sous Windows) ou
-dans le fichier `.devin/config.json` du projet ; cela empêche aussi Devin
-d'importer les règles, skills, commandes et serveurs MCP de Claude Code.
-L'installation l'affiche sous forme de note.
-
-**Vos propres hooks.** L'enregistrement est fusionné dans votre fichier clé par
-clé. Les hooks et autres clés que vous avez écrits restent tels quels, un
-gestionnaire à vous sous le même événement reste à côté de celui d'Apothem, et
-une mise à jour ne remplace que les gestionnaires dont la commande exécute le
-répartiteur d'Apothem (`.apothem/support/windsurf/hooks/dispatch.py` avec
-`--contract devin`, quel que soit le chemin de projet sous lequel il a été écrit).
-Un hook à vous qui ne fait que partager le nom, ou qui exécute
-`python -m apothem.conformity.gate`, n'est jamais pris pour celui d'Apothem. Un
-fichier contenant des commentaires ou une autre syntaxe JSON5 ne peut pas être
-réécrit sans les perdre ; l'installation signale donc une erreur
-`config.unparseable` pour ce fichier, le laisse intact et s'arrête, en supprimant
-de nouveau les autres fichiers qu'elle avait commencé à écrire : supprimez les
-commentaires, ou ajoutez vous-même les deux entrées.
-
-**Désactiver les hooks.** Définissez `APOTHEM_HOOKS_DISABLE=1` dans
-l'environnement de Devin pour rendre les hooks Apothem silencieux.
-
-{/* TODO(clarify): the shell Devin Local runs hook commands in on Windows, and
-where fail_closed sits in the schema; see the Hooks
-section of src/apothem/harnesses/windsurf/STANDARD-CONVENTION-PIN.md. */}
-
-## Correspondance entre le profil et la configuration native
-
-L'adaptateur lit le profil partagé d'Apothem et rend le fichier de règles du
-projet à chaque exécution de `apothem install` ou de `apothem update`. Le profil
-partagé est la source de vérité ; les modifications locales au projet apportées
-au fichier généré sont sauvegardées avant que la synchronisation suivante ne
-remplace le contenu géré par Apothem.
-
-Le fichier s'ouvre sur son frontmatter `trigger: always_on`, qui définit le mode
-d'activation de la règle. Le bloc géré par Apothem le suit ; le texte que vous
-ajoutez après le bloc est conservé à chaque synchronisation.
-
-## Notes de compatibilité
-
-La surface de règles actuelle de Windsurf a une portée de projet, sous
-`.devin/rules/` (l'emplacement privilégié, qui a priorité sur le repli de
-rétrocompatibilité `.windsurf/rules/`). Les flux de travail et les mémoires
-locales à la machine sont détenus par l'opérateur ; Apothem ne les écrit pas,
-pas plus que le fichier de hooks de Cascade ni la configuration Devin partagée.
-La forme à fichier unique `.windsurfrules` n'est volontairement pas écrite.
-
-Devin Desktop (Windsurf) découvre `~/.agents/skills/`, de sorte que les skills
-qu'écrit l'installation apparaissent sans configuration supplémentaire. Son
-importation de Claude Code, activée par défaut, ne lit les skills que dans le
-dossier `.claude/skills/` du projet ; il n'est donc pas documenté que les skills
-qu'une installation d'Apothem pour Claude Code écrit dans `~/.claude/skills/` y
-apparaissent aussi.
-
-Devin lit la liste `allowed-tools` d'une skill comme Claude Code : tant que la skill s'exécute, les outils qu'elle liste s'exécutent sans demande d'autorisation, et un outil qu'elle ne liste pas demande comme d'habitude. La liste ne limite pas les outils que la skill peut utiliser. Les skills d'Apothem listent des outils qui lisent, cherchent et planifient, avec les noms d'outils de Claude Code sur une seule ligne séparée par des virgules. La documentation de Devin montre des noms en minuscules dans une liste YAML ; Apothem n'a donc pas confirmé que Devin les reconnaît, et un outil qu'il ne reconnaît pas garde sa demande habituelle. Devin affiche aussi l'`argument-hint` d'une skill après le nom de sa commande. Apothem n'a pas confirmé comment Windsurf traite une clé d'en-tête de `SKILL.md` qu'il ne liste pas ; les skills portent aussi `user-invocable`, `disable-model-invocation`, et une table `metadata`.
-
-Devin importe aussi par défaut le dossier de skills de Kiro, `~/.kiro/skills/`. Sur une machine qui a à la fois l'installation Kiro et l'installation Windsurf, Devin liste chaque skill Apothem deux fois, en `/agents:<name>` et en `/kiro:<name>`, avec le même texte. Pour que chaque skill n'apparaisse qu'une fois, définissez `"read_config_from": {"kiro": false}` dans `~/.config/devin/config.json` (`%APPDATA%\devin\config.json` sous Windows), ce qui arrête l'importation des skills de Kiro par Devin.
-
-Devin Local importe aussi des fichiers de règles qu'utilisent d'autres outils,
-et ces importations sont activées par défaut. Trois d'entre eux peuvent contenir
-un bloc Apothem : le fichier de règles du projet qu'écrit l'installation
-d'Apothem pour un autre éditeur, le fichier `~/.claude/CLAUDE.md` qu'écrit
-l'installation d'Apothem pour Claude Code et le fichier d'instructions du
-projet qu'écrit l'installation d'Apothem pour Kimi Code :
-
-```text
-<project>/.cursor/rules/apothem-rules.mdc
-~/.claude/CLAUDE.md
-<project>/AGENTS.md
-```
-
-Lorsque l'un de ces fichiers contient un bloc Apothem, Devin Local le charge
-en plus du fichier de règles de `.devin/rules/`, et l'installation de `windsurf`
-affiche une note qui nomme le fichier et l'installation qui l'a écrit. Le bloc
-Apothem du premier fichier ne désigne aucun outil unique comme son lecteur, mais
-ses lignes sur le dossier de subagents et le fichier de hooks de cet éditeur
-décrivent cette installation-là et ne s'appliquent pas à Devin ; le dossier de
-skills et `~/.config/apothem/` qu'il nomme sont aussi ceux qu'écrit cette
-installation. Pour que Devin Local ne charge pas les deux
-premiers fichiers, désactivez leurs importations dans
-`~/.config/devin/config.json` (`%APPDATA%\devin\config.json` sous Windows) ou
-dans le fichier `.devin/config.json` du projet :
+Pour garder des commentaires dans le fichier, ajoutez vous-même ces entrées, en remplaçant les deux
+chemins par les vôtres, et relancez l'installation. Utilisez des barres obliques, sous Windows aussi :
 
 ```json
 {
-  "read_config_from": {
-    "cursor": false,
-    "claude": false
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "timeout": 30, "command": "\"/path/to/python\" -E -s \"/path/to/project/.apothem/support/windsurf/hooks/dispatch.py\" --contract devin SessionStart" }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "timeout": 30, "command": "\"/path/to/python\" -E -s \"/path/to/project/.apothem/support/windsurf/hooks/dispatch.py\" --contract devin PostToolUse posttooluse-proactive-compaction" }] }
+    ]
   }
 }
 ```
 
-Désactiver une clé arrête aussi le reste de l'importation de cet outil : la
-première clé arrête en outre l'importation des serveurs MCP de cet éditeur, et
-`claude` arrête l'importation des skills, des commandes, des hooks et des
-serveurs MCP de Claude Code. Le
-troisième fichier arrive par l'importation `agents_standard`, qui lit aussi les
-autres fichiers de règles standard et vos propres instructions de projet ; ne
-définissez donc `"agents_standard": false` que si Devin ne doit lire aucun
-d'entre eux.
+## Ce que Devin importe d'autres outils
 
-## Vérification
+Devin charge aussi des fichiers qu'utilisent d'autres outils, et ces importations sont activées par
+défaut. D'autres installations d'Apothem peuvent donc l'atteindre aussi. L'installation affiche une
+remarque pour chacune qu'elle trouve.
 
-```bash
-apothem verify --harness windsurf --project /path/to/project
+| Ce qui se charge aussi | Réglage |
+| --- | --- |
+| Le bloc de `~/.claude/CLAUDE.md`, et les hooks des fichiers de paramètres de Claude Code | `claude` |
+| Le bloc de `<project>/.cursor/rules/apothem-rules.mdc`. Ses lignes sur les sous-agents et les hooks de cet éditeur ne s'appliquent pas à Devin | `cursor` |
+| Les skills de `~/.kiro/skills/`. Chacun est alors listé deux fois, sous `/agents:<name>` et `/kiro:<name>`, avec le même texte | `kiro` |
+| Le bloc de `<project>/AGENTS.md`, qu'écrit l'installation de [Kimi Code](/docs/harnesses/kimi-code) | `agents_standard` |
+
+Pour désactiver une importation, réglez son paramètre sur `false` dans votre configuration utilisateur ou
+dans le `.devin/config.json` du projet :
+
+```json
+{
+  "read_config_from": {
+    "claude": false,
+    "cursor": false,
+    "kiro": false
+  }
+}
 ```
 
-La commande verify confirme que :
+- **Un réglage arrête toute l'importation** depuis cet outil, pas seulement la part d'Apothem : ses
+  règles, skills et serveurs MCP, et pour `claude` ses hooks aussi.
+- **`agents_standard` couvre aussi vos propres instructions de projet.** Ne le désactivez que si
+  Devin ne doit en lire aucune.
+- **Si les hooks de Claude Code sont activés aussi,** le texte de début de session n'arrive quand même
+  qu'une fois. Les deux copies d'Apothem partagent un marqueur pendant dix secondes. Le rappel compte dans
+  les deux : il arrive donc tôt.
 
-1. La configuration native existe au chemin attendu.
-2. Chaque cible gérée existe, y compris le dossier `.devin/agents/` et
-   l'enregistrement des hooks `.devin/config.local.json` ; les fichiers gérés ne
-   sont pas vides, et les configurations JSON ou YAML s'analysent correctement.
-   Le fichier de hooks doit contenir un gestionnaire qui exécute le répartiteur
-   d'Apothem (la vérification ne l'exécute pas), de sorte qu'un fichier rétabli
-   ou vidé ne passe plus la vérification. Ajoutez `--profile PATH` pour vérifier
-   en plus que les fichiers installés correspondent à ce profil. Pour
-   `.devin/agents/`, la vérification porte sur l'existence du dossier, et non
-   sur la présence de chaque fichier d'auxiliaire ; la commande
-   `apothem diff --harness windsurf --project /path/to/project` liste les
-   fichiers d'auxiliaires manquants ou obsolètes.
-3. Chaque dossier de skill Apothem est en place avec un `SKILL.md`, quelle que
-   soit l'installation qui l'a écrit, et aucun dossier de skill portant un nom
-   Apothem n'appartient à quelque chose qu'Apothem n'a pas écrit. Une
-   vérification en échec nomme les dossiers manquants ou étrangers.
-4. La routine de vérification propre à l'adaptateur signale un succès.
+## Les skills dans Devin
 
-## Mise à jour
+- **`allowed-tools` ne limite rien.** Les outils que liste un skill s'exécutent sans demande
+  d'autorisation pendant qu'il s'exécute, et tout autre outil demande comme d'habitude. Les skills
+  d'Apothem listent des outils qui lisent, cherchent et planifient, sous leurs noms dans Claude Code.
+  Apothem n'a pas confirmé que Devin fait correspondre ces noms. Un outil qu'il ne reconnaît pas continue
+  de demander.
+- **Noms.** Windsurf a son propre `/plan`. L'installation omet `goal`, `plan` et
+  `research`, parce que des outils qui partagent ce dossier utilisent ces noms
+  ([noms sur chaque installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Non confirmé :** comment Devin traite une clé d'en-tête de `SKILL.md` qu'il ne liste pas, comme
+  `user-invocable`, `disable-model-invocation` ou `metadata`.
 
-```bash
-apothem update --harness windsurf --project /path/to/project
-```
+## Problèmes et solutions
 
-Redérive le fichier de règles du projet à partir de l'état actuel du profil
-partagé.
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| Devin Local ne liste aucun des sous-agents d'Apothem | Exécutez `apothem diff --harness windsurf --project /path/to/project`. S'il liste `.devin/agents`, exécutez `apothem update` avec les mêmes options. Sinon, vérifiez le réglage **Subagents (Preview)** et que le projet est ouvert en mode Local, puis ouvrez un nouvel onglet |
+| Les hooks d'Apothem ne s'exécutent pas | Approuvez l'espace de travail, puis regardez l'onglet Hooks ou `/hooks` |
+| L'installation dit que `config.local.json` contient des commentaires, des virgules finales ou une syntaxe JSON5 (`config.unparseable` avec `--json`) | Retirez-les et réinstallez, ou [ajoutez d'abord vous-même les deux hooks](#hooks) |
+| Le rappel de taille du contexte arrive tôt | Les hooks de Claude Code s'exécutent aussi. Réglez `"claude": false` sous `read_config_from` |
 
-La mise à jour réécrit aussi tout dossier de skill dont les fichiers diffèrent
-des fichiers actuels. Si vous avez installé avec une version antérieure qui
-n'écrivait aucun skill, la mise à jour les ajoute. Elle réécrit les fichiers de
-subagents qui diffèrent des fichiers actuels, et ajoute ceux qui manquent.
-Elle actualise aussi les scripts de hooks et les gestionnaires Apothem de
-`.devin/config.local.json`, sans toucher à vos propres entrées.
-
-## Désinstallation
-
-```bash
-apothem uninstall --harness windsurf --project /path/to/project
-```
-
-Supprime le bloc Apothem, ainsi que le frontmatter qu'Apothem a écrit au-dessus,
-de `<project>/.devin/rules/apothem-rules.md` et conserve tout autre texte qu'il
-contient. Le fichier n'est supprimé que si rien d'autre n'y subsiste. Avant la
-modification, une copie horodatée du fichier est enregistrée sous
-`~/.apothem/backups/` ; aucun fichier de sauvegarde n'est laissé dans le projet.
-Le YAML du profil partagé et le moteur Apothem ne sont pas affectés.
-
-La désinstallation supprime aussi les fichiers de subagents qu'elle a écrits
-dans `<project>/.devin/agents/` et conserve tout autre fichier qui s'y trouve ;
-le dossier est supprimé lorsqu'il reste vide. Elle supprime les gestionnaires de
-hooks Apothem de `<project>/.devin/config.local.json`, en les reconnaissant au
-chemin du répartiteur dans leur commande, et conserve vos propres hooks et clés.
-Le fichier n'est supprimé que si Apothem l'a créé et que rien d'autre n'y
-subsiste. Les scripts de hooks de `<project>/.apothem/support/windsurf/hooks/`
-sont supprimés aussi. Elle supprime les dossiers de skills qu'elle a écrits dans
-`~/.agents/skills/` ainsi que les règles et templates de `~/.config/apothem/`,
-mais seulement si aucune autre installation Apothem ne les utilise encore. Un
-autre projet, ou un autre outil qui partage le dossier, peut les utiliser. Dans
-ce cas, la désinstallation conserve les dossiers, affiche quelle installation
-les utilise, et la dernière désinstallation les supprime. Les fichiers que vous
-avez ajoutés à ces dossiers restent, et un dossier laissé vide est supprimé.
-Chaque dossier est sauvegardé sous `~/.apothem/backups/` avant d'être supprimé.
-
-## Portail de conformité
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python` à
-la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-l'emplacement où l'installateur place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness windsurf --project /path/to/project` |
-| Échec de la vérification | Exécutez `apothem update --harness windsurf --project /path/to/project`, puis vérifiez à nouveau |
-| Devin Local ne liste aucun des auxiliaires Apothem | Exécutez `apothem diff --harness windsurf --project /path/to/project`. Une ligne en attente pour le dossier `.devin/agents` signifie que des fichiers d'auxiliaires sont manquants ou obsolètes ; exécutez alors `apothem update --harness windsurf --project /path/to/project`. `apothem verify` ne teste pas cela : il réussit dès que `.devin/agents/` existe, même sans aucun fichier d'auxiliaire dedans. Si `diff` ne signale aucune modification en attente, vérifiez que le paramètre Subagents (Preview) est activé et que le projet est ouvert dans le mode Local de Devin Desktop, puis démarrez un nouvel onglet |
-| Les hooks Apothem ne s'exécutent pas | Devin n'exécute aucun hook dans un espace de travail en Restricted Mode : accordez votre confiance à l'espace de travail. Ouvrez l'onglet Hooks dans les Customizations de Devin Local, ou exécutez `/hooks` dans la CLI Devin, pour voir si les entrées Apothem se sont chargées. Sous Windows, Apothem n'a pas confirmé dans quel shell Devin exécute les commandes de hooks |
-| Une installation signale `config.unparseable` pour `config.local.json` | Le fichier contient des commentaires ou une autre syntaxe qu'une réécriture perdrait. Supprimez les commentaires et relancez l'installation, ou ajoutez vous-même les deux entrées de hooks Apothem |
-| Le contexte Apothem apparaît deux fois, ou le rappel de taille de contexte arrive tôt | Devin exécute aussi les hooks qu'a écrits l'installation Claude Code. Définissez `"claude": false` sous `"read_config_from"` dans votre configuration Devin pour ne charger que les hooks de `.devin/config.local.json` |
-| `apothem verify` nomme un dossier de skill manquant | Exécutez `apothem install --harness windsurf --project /path/to/project` ; il restaure le dossier |
-| Une installation ou une mise à jour avertit qu'elle a ignoré un dossier de skill | Un dossier portant le nom d'un skill Apothem existe déjà dans le dossier des skills et Apothem ne l'a pas écrit. Renommez-le ou déplacez-le, puis exécutez `apothem update` |
-| Une installation s'arrête avant de modifier le projet | Une écriture dans votre répertoire personnel a échoué. Lisez l'erreur, corrigez le dossier qu'elle nomme (un lien qui sort de votre répertoire personnel, un fichier là où un dossier est attendu, ou un dossier en lecture seule), puis relancez l'installation |
-| Contenu de configuration inattendu | Vérifiez `~/.config/apothem/profile.yaml` ou `--profile PATH`, puis relancez `apothem update --harness windsurf --project /path/to/project` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
-
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [vérifier, mettre à jour et désinstaller](/docs/harnesses#check-update-and-uninstall),
+[contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

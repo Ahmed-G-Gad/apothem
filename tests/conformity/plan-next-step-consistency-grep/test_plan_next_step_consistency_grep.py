@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behaviour contract for the plan-next-step-consistency-grep validator.
 
 The validator walks ``<root>/.apothem/plans/`` and flags any infra file whose
@@ -159,6 +157,48 @@ def test_stale_infra_footer_flagged(tmp_path: Path) -> None:
     assert finding.suite == "sample"
     assert "/plan-review" in finding.detail
     assert "/plan-design" in finding.detail
+
+
+def test_verify_and_doc_stages_are_recognized(tmp_path: Path) -> None:
+    """The readiness/conformance and docs stages are pipeline stages too.
+
+    A footer naming ``/plan-verify`` or ``/plan-doc`` must be compared, not
+    silently skipped: a suite whose recorded next stage is ``/plan-verify``
+    passes when every footer agrees, and a stale ``/plan-doc`` footer is
+    flagged against it.
+    """
+    _write_suite(
+        tmp_path,
+        "agrees",
+        progress=_progress(
+            tracker_next="/plan-verify",
+            next_action="/plan-verify",
+            footer="/plan-verify",
+        ),
+        infra={"MASTER-PLAN.md": _infra("/plan-verify")},
+    )
+    _write_suite(
+        tmp_path,
+        "stale",
+        progress=_progress(
+            tracker_next="/plan-verify",
+            next_action="/plan-verify",
+            footer="/plan-verify",
+        ),
+        infra={"MASTER-PLAN.md": _infra("/plan-doc")},
+    )
+    result = _MOD.check(tmp_path)
+    assert result.notes == []
+    assert [f.suite for f in result.findings] == ["stale"]
+    assert "/plan-doc" in result.findings[0].detail
+    assert "/plan-verify" in result.findings[0].detail
+
+
+def test_stage_regex_rejects_longer_words() -> None:
+    """``/plan-docs`` or ``/plan-verifying`` are not stage tokens."""
+    assert _MOD._first_stage(["see /plan-docs and /plan-verifying"]) is None
+    assert _MOD._first_stage(["run `/plan-doc`."]) == "/plan-doc"
+    assert _MOD._first_stage(["run /plan verify"]) == "/plan-verify"
 
 
 def test_progress_self_contradiction_flagged(tmp_path: Path) -> None:

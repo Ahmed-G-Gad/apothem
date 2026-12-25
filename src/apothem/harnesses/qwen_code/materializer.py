@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Materializer for the qwen-code harness — renders JSON settings config.
 
 Qwen Code's canonical user configuration surface is ``~/.qwen/settings.json``.
@@ -19,19 +17,23 @@ from __future__ import annotations
 import json
 import re
 import shlex
+from collections.abc import Collection
 from typing import Any, Final
 
+from apothem.lib.install_ledger import OwnedEntry
 from apothem.lib.profile import coerce_profile
 from apothem.lib.profile_projection import mcp_servers_for, render_mcp_standard
 from apothem.lib.python_resolver import resolve_python_bin
 
-# Per-event hook-timeout budgets (seconds), keyed to the hook-event classes in
-# rules/performance-discipline.md §1: PreToolUse = 10s, SessionStart /
-# PreCompact / PostCompact = 30s, Stop = 60s. Qwen Code documents command-hook
-# ``timeout`` in seconds and reads a value of 1000 or more only as legacy
-# milliseconds, so the budgets are emitted in seconds
+# Per-event hook timeouts (seconds): PreToolUse = 30s, SessionStart = 30s,
+# Stop = 60s. The PreToolUse handler's runtime
+# budget stays 10s (rules/performance-discipline.md §1); the 30s timeout is the
+# kill bound, wide enough for a slow first interpreter start, and matches the
+# Claude Code and Codex templates. Qwen Code documents command-hook ``timeout``
+# in seconds and reads a value of 1000 or more only as legacy milliseconds, so
+# the values are emitted in seconds
 # (https://qwenlm.github.io/qwen-code-docs/en/users/features/hooks/).
-_PRETOOLUSE_TIMEOUT_S = 10
+_PRETOOLUSE_TIMEOUT_S = 30
 _SESSION_TIMEOUT_S = 30
 _STOP_TIMEOUT_S = 60
 
@@ -39,6 +41,14 @@ _STOP_TIMEOUT_S = 60
 #: ``-E`` ignores the ``PYTHON*`` environment variables (``PYTHONPATH`` among
 #: them) and ``-s`` leaves out the user's site-packages.
 HOOK_PYTHON_FLAGS: Final[tuple[str, ...]] = ("-E", "-s")
+
+#: Where Qwen Code keeps its co-author switches in ``settings.json``.
+CO_AUTHOR_PATH: Final[tuple[str, str]] = ("general", "gitCoAuthor")
+
+#: The switches: the co-author trailer and attribution git note on commits, and
+#: the attribution line on pull requests. Both default to true (settings page,
+#: read 2026-12-22).
+CO_AUTHOR_SWITCHES: Final[tuple[str, ...]] = ("commit", "pr")
 
 # Characters that never need shell quoting in the interpreter token. A path made
 # only of these renders bare; any other path (a space in ``C:/Program Files/``
@@ -111,6 +121,10 @@ def _qwen_hooks(python_bin: str) -> dict[str, list[dict[str, object]]]:
     timeout table for the installed dispatcher. Each event's timeout uses its
     budget-class constant (``_SESSION_TIMEOUT_S`` / ``_PRETOOLUSE_TIMEOUT_S`` /
     ``_STOP_TIMEOUT_S``) per ``rules/performance-discipline.md`` §1.
+
+    The two compaction events are left out: Qwen Code passes neither one's
+    text to the model. After a compaction it fires ``SessionStart`` with the
+    source ``compact``, and that handler delivers the recovery text.
     """
     return {
         "SessionStart": [
@@ -127,10 +141,11 @@ def _qwen_hooks(python_bin: str) -> dict[str, list[dict[str, object]]]:
         "PreToolUse": [
             {
                 # Qwen matches a matcher that starts with ``^`` purely as a
-                # regex against the runtime tool id, so the shell tool is
-                # anchored by its id, never by the ``Bash`` display name (which
-                # an anchored regex can never match).
-                "matcher": "^run_shell_command$",
+                # regex against the runtime tool id: ``run_shell_command`` in
+                # the published CLI, ``Bash`` in the next one, which refuses to
+                # start on a matcher that names only the older tool
+                # (https://github.com/QwenLM/qwen-code/pull/18971).
+                "matcher": "^(run_shell_command|Bash)$",
                 "hooks": [
                     _hook(
                         _dispatch(
@@ -147,14 +162,15 @@ def _qwen_hooks(python_bin: str) -> dict[str, list[dict[str, object]]]:
                 "sequential": True,
             },
             {
-                "matcher": "WriteFile|Edit",
+                # ``WriteFile`` is the published CLI's name, ``Write`` the next
+                # one's; ``Edit`` is the same in both.
+                "matcher": "WriteFile|Write|Edit",
                 "hooks": [
                     _hook(
                         _dispatch(
                             python_bin,
                             "PreToolUse",
                             "pretooluse-write",
-                            "pretooluse-write-header-guard",
                             "pretooluse-write-plan-guard",
                             "pretooluse-dependency-guard",
                             "pretooluse-eval-guard",
@@ -164,30 +180,6 @@ def _qwen_hooks(python_bin: str) -> dict[str, list[dict[str, object]]]:
                     ),
                 ],
                 "sequential": True,
-            },
-        ],
-        "PreCompact": [
-            {
-                "matcher": "*",
-                "hooks": [
-                    _hook(
-                        _dispatch(python_bin, "PreCompact", "precompact"),
-                        _SESSION_TIMEOUT_S,
-                        "Externalize state before context compression.",
-                    ),
-                ],
-            },
-        ],
-        "PostCompact": [
-            {
-                "matcher": "*",
-                "hooks": [
-                    _hook(
-                        _dispatch(python_bin, "PostCompact", "postcompact"),
-                        _SESSION_TIMEOUT_S,
-                        "Restore state from durable files after compaction.",
-                    ),
-                ],
             },
         ],
         "Stop": [
@@ -207,15 +199,24 @@ def _qwen_hooks(python_bin: str) -> dict[str, list[dict[str, object]]]:
 def materialize_native_config(profile: dict[str, Any]) -> str:
     """Render the qwen-code native configuration from *profile*.
 
-    Renders the QWEN.md context pointer, the hook wiring, and the profile's MCP
-    inventory into qwen's native ``mcpServers`` surface. Returns a JSON string
-    ready to be written to ``output_path``.
+    Renders the co-author switches (off), the hook wiring, and the profile's
+    MCP inventory into qwen's native ``mcpServers`` surface. It writes no
+    ``context.fileName``: Qwen Code reads ``QWEN.md`` and ``AGENTS.md`` by
+    default, and a value there replaces that list.
+
+    Returns:
+        The JSON text for ``output_path``, ending with a newline.
     """
     for_harness = coerce_profile(profile).for_harness("qwen-code")
     python_bin = resolve_python_bin().as_posix()
     config: dict[str, Any] = {
-        "context": {
-            "fileName": "QWEN.md",
+        # Human-only authorship: Qwen Code credits itself on commits and pull
+        # requests unless these switches are off. They are defaults, not
+        # enforced values: the install (install.py render_config) leaves out a
+        # switch the operator already set, so a user who wants the credit
+        # keeps it, and uninstall leaves that value in place.
+        CO_AUTHOR_PATH[0]: {
+            CO_AUTHOR_PATH[1]: dict.fromkeys(CO_AUTHOR_SWITCHES, False),
         },
         "hooks": _qwen_hooks(python_bin),
     }
@@ -226,3 +227,35 @@ def materialize_native_config(profile: dict[str, Any]) -> str:
     if mcp:
         config["mcpServers"] = mcp
     return json.dumps(config, indent=2, ensure_ascii=False) + "\n"
+
+
+def retired_entries(profile: dict[str, Any]) -> tuple[OwnedEntry, ...]:
+    """Return the context setting earlier releases wrote, whatever the *profile*.
+
+    Qwen Code reads ``QWEN.md`` and ``AGENTS.md`` by default, and a
+    ``context.fileName`` value replaces that list, so the setting kept every
+    project's ``AGENTS.md`` from loading.
+
+    Returns:
+        The setting and the mapping that held it.
+    """
+    del profile
+    return (
+        OwnedEntry(("context", "fileName"), "key", "QWEN.md"),
+        OwnedEntry(("context",), "container"),
+    )
+
+
+def drop_co_author_switches(config: dict[str, Any], names: Collection[str]) -> None:
+    """Take the co-author switches in *names* out of a rendered *config*.
+
+    A mapping this leaves empty goes too, so the merge never writes one.
+    """
+    section, key = CO_AUTHOR_PATH
+    switches = config[section][key]
+    for name in names:
+        del switches[name]
+    if not switches:
+        del config[section][key]
+    if not config[section]:
+        del config[section]

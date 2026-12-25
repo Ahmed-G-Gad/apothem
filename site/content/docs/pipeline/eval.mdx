@@ -1,38 +1,39 @@
 ---
 title: "/eval"
-description: "Reference for the /eval command: invocation, arguments, inputs and outputs."
+description: "Scores a prompt or model over a dataset and compares it with a baseline."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-{/* apothem:generated-page — generated from src/apothem/commands; edit the command definition and rerun site/scripts/update-reference-inventory.mjs */}
+Runs a dataset through the prompt or model you name, scores the answers, and reports
+what got worse since the baseline. It changes neither the prompt nor the model. To
+build a dataset or a scorer, use the `eval-harness` skill.
 
-{/* apothem:generated-reference:start */}
-
-Runs an eval campaign over a dataset and flags regressions against a baseline. Use for 'run an eval campaign' or 'evaluate this prompt'.
-
-## Invocation
+## Usage
 
 ```text
 /eval [--dataset PATH] [--scorer NAME]
 ```
 
-## Pipeline position
+| Argument | What it does |
+| --- | --- |
+| `--dataset PATH` | A JSONL, CSV or Parquet file with an input column, a category column and, for scorers that compare with a reference, an expected-answer column. |
+| `--scorer NAME` | `exact-match`, `semantic-similarity`, `rubric-graded`, `pairwise-preference` or your own. |
 
-Diagnostic surface for the model-quality review track. It consumes the evaluation dataset, the scorer definition, and the candidate endpoint, and emits the campaign findings artifact that release-readiness consumers read. The command mutates neither the candidate nor the dataset; the findings are read-only diagnostics.
+It asks for whichever you leave out, and for the prompt or model to test.
 
-## Inputs
+## What to expect
 
-| Argument | Type | Required | Description |
-| -------- | ---- | -------- | ----------- |
-| `--dataset PATH` | Path | No | Path to the evaluation dataset (JSONL / CSV / Parquet). MUST carry an input column, an expected column where the scorer is reference-based, and a category column for the per-category breakdown. When omitted, Phase 1 surfaces the dataset choice as an inquiry. |
-| `--scorer NAME` | Enum | No | Scorer to apply — exact-match · semantic-similarity · rubric-graded · pairwise-preference · operator-defined. When omitted, Phase 1 surfaces the scorer choice as an inquiry with the candidate set annotated per `rules/option-annotation.md`. |
+- Each pass rate comes with a confidence interval (Wilson by default), at `eval.confidence_level`
+  (0.95).
+- A difference small enough to be noise is reported as `inconclusive`, not as a
+  regression.
 
-## Next step
+## What it writes
 
-Invoke `/perf-audit` to measure the candidate endpoint's runtime against the per-class budgets once the model-quality campaign is clean; the regression ledger at `_inputs/eval-findings.md` is the prerequisite evidence the release-readiness sign-off consumes.
+| File | Holds |
+| --- | --- |
+| `_inputs/eval-baseline.md` | Read, not written: the results to compare with |
+| `_inputs/eval-findings.md` | The scores and regressions |
+| `_inputs/eval-run-log.md` | What ran |
+| `_inputs/eval-manifest.md` | The dataset, scorer and settings, to repeat the run |
 
-## Source
-
-Generated from [`src/apothem/commands/eval.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/eval.md), the command definition every harness installs.
-
-{/* apothem:generated-reference:end */}
+Next: [`/release check`](/docs/pipeline/release), which reads the findings.

@@ -1,108 +1,55 @@
 ---
 title: "Fortsetzbare Planung"
-description: "Wie Apothem den Arbeitszustand in ein projektlokales .apothem/plans/-Set auslagert, damit langlaufende Arbeit Sitzungs-, Konto- und Maschinengrenzen übersteht."
+description: "Wie Apothem den Arbeitsstand in eine projektlokale Suite unter .apothem/plans/ auslagert, damit lang laufende Arbeit Sitzungs-, Konto- und Rechnergrenzen übersteht."
 machineTranslated: true
-sourceHash: "2ba199d059369377"
+sourceHash: "5996ae3e638faff8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Der größte Teil unterstützter Programmierarbeit lebt und stirbt innerhalb einer
-einzigen Unterhaltung. Du schließt den Chat, wechselst die Maschine oder meldest
-dich mit einem anderen Konto an, und der Faden dessen, was du getan hast, ist
-weg — die nächste Sitzung beginnt kalt, ohne Erinnerung an die Entscheidungen,
-die du bereits getroffen hast.
+Lange Arbeit überdauert ein Gespräch: Der Kontext läuft voll, die Sitzung endet, oder Sie
+wechseln den Rechner. Eine `/plan`-Suite hält den Stand der Arbeit in den Dateien Ihres
+Projekts fest, sodass eine neue Sitzung von dort ohne den alten Chat weitermachen kann.
 
-Apothem kehrt das um. Für langlaufende, mehrstufige Arbeit lagert es seinen
-**vollständigen Arbeitszustand** in ein projektlokales `.apothem/plans/`-Set aus —
-Dateien, die in deinem Repository liegen, nicht im Verlauf irgendeines
-Cloud-Chats. Der Zustand ist das dauerhafte Artefakt; die Sitzung ist
-entbehrlich.
+## Wo der Stand liegt
 
-## Die Kernidee
+Jedes Arbeitspaket hat einen eigenen Ordner, `<project-root>/.apothem/plans/{suite}/`:
 
-Ein Plan-Set unter `<project-root>/.apothem/plans/{suite}/` trägt zwei Dinge, die eine
-Sitzung ersetzbar machen:
-
-- **Ein Wiederaufnahmevertrag.** `PROGRESS.md` hält die aktuelle Phase und den
-  Aufgabenstatus fest, die präzise nächste Aktion, die geltenden Konventionen,
-  die bereits getroffenen Entscheidungen und die genauen Dateien, die die nächste
-  Sitzung lesen muss.
-- **Ein Kaltstart-Protokoll.** Eine frische Sitzung liest diese Dateien in einer
-  festen Reihenfolge und stellt das vollständige Bild wieder her, bevor sie
-  irgendeine Arbeit verrichtet — ohne Unterhaltungsverlauf.
-
-Weil dieser Zustand in den Dateien deines Projekts liegt, nimmt eine frische
-Sitzung auf **jedem Konto oder jeder Maschine**, die auf dasselbe Projekt zeigt,
-die Arbeit an Ort und Stelle wieder auf. Nichts ist in einem einzigen
-Chat-Transkript eingeschlossen. Das ist die Eigenschaft, die strukturierte,
-großskalige Arbeit über mehrere Tage — große Korpora, lange Migrationen, große
-Review-Durchläufe — Grenzen überstehen lässt, die sie sonst beenden würden.
+| Datei | Was sie enthält |
+|----------|-------|
+| `PROGRESS.md` | Die aktuelle Phase und Aufgabe, die nächste Aktion, die geltenden Konventionen und die Dateien, die die nächste Sitzung lesen muss |
+| `PLAN-NOTES.md` | Die bereits getroffenen Entscheidungen, damit nicht erneut danach gefragt wird |
+| `phases/NN-topic/` | Die Aufgaben einer Phase und ihr Bericht |
 
 ```mermaid
-%% verified: 2026-06-21 %%
-%% provenance: concepts/resumable-planning.mdx — CLAUDE.md "Operating Loop & Synthesis Posture" + the .apothem/plans/ resumption-contract / blind-bootstrap discipline %%
+%% verified: 2026-12-22 %%
+%% provenance: src/apothem/rules/context-management-protocol.md (what each file holds and the order a new session reads them) %%
 flowchart TD
-    accTitle: Zustandsauslagerung der fortsetzbaren Planung von Apothem und Wiederaufnahme beim Kaltstart
-    accDescr: Der Arbeitszustand wird in ein projektlokales .apothem/plans-Set ausgelagert, das jede spätere Sitzung auf jedem Konto oder jeder Maschine liest, um die Arbeit an Ort und Stelle wieder aufzunehmen.
-    W["Langlaufende Arbeit in einer Sitzung"] --> EX["Zustand auslagern<br/>in ein projektlokales .apothem/plans/-Set"]
-    EX --> PR["PROGRESS.md<br/>Wiederaufnahmevertrag + nächste Aktion"]
-    EX --> NT["PLAN-NOTES.md<br/>getroffene Entscheidungen"]
-    EX --> PH["phases/NN-topic/<br/>Arbeit und Berichte pro Phase"]
-    PR --> CS{Sitzung endet<br/>oder wechselt}
+    accTitle: Apothem resumable-planning state externalization and cold-start resumption
+    accDescr: A session writes its state to three places in the plan folder. When the session ends or moves, a new session reads those files in a fixed order and continues the work.
+    W["Work in a session"] --> PR["PROGRESS.md<br/>status and next action"]
+    W --> NT["PLAN-NOTES.md<br/>decisions"]
+    W --> PH["phases/NN-topic/<br/>tasks and reports"]
+    PR --> CS{"Session ends<br/>or moves"}
     NT --> CS
     PH --> CS
-    CS -->|neue Sitzung · jedes Konto · jede Maschine| BB["Kaltstart-Protokoll<br/>Zustand in fester Reihenfolge lesen"]
-    BB --> RE["Arbeit an Ort und Stelle wieder aufnehmen"]
+    CS -->|new session| BB["Read the files<br/>in a fixed order"]
+    BB --> RE["Continue the work"]
 ```
 
-## Was es genau ist
+Eine neue Sitzung liest zuerst `PROGRESS.md`, dann die Entscheidungen und die aktuelle
+Phase, und beginnt erst danach mit der Arbeit.
 
-Genau formuliert, damit die Garantie klar ist:
+## Auf einen anderen Rechner oder ein anderes Konto wechseln
 
-- **Es ist** in Dateien ausgelagerter Zustand plus ein Kaltstart-Wiederaufnahme-
-  Protokoll. Die Arbeit wird wieder aufgenommen, weil der Zustand in den Dateien
-  deines Projekts liegt, unabhängig von jeder Sitzung, jedem Konto und jeder
-  Maschine.
-- **Es ist kein** automatischer konto-übergreifender Synchronisationsdienst.
-  Apothem schiebt deinen Planzustand nicht von sich aus zwischen Konten — die
-  Dateien reisen so, wie die Dateien deines Projekts ohnehin reisen
-  (Versionskontrolle, ein geteilter Checkout, ein synchronisiertes Verzeichnis).
-  Was Apothem garantiert, ist, dass eine frische Sitzung dort, wo die
-  Projektdateien landen, aus ihnen fortsetzen kann.
+Apothem synchronisiert nichts von selbst. Der Plan-Ordner lässt sich committen: Sind die
+[`.gitignore`-Zeilen](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+eingetragen, committen und pushen Sie ihn, und eine Sitzung in jedem anderen Checkout, auch in
+einem in der Cloud, macht von ihm aus weiter. Ohne Git kopieren Sie den Ordner
+`.apothem/plans/` selbst dorthin.
 
-## Warum das wichtig ist
+Alles in einem Ordner `private/` und die Befunde eines Sicherheitsaudits bleiben auf dem
+Rechner, der sie geschrieben hat. In einem öffentlichen Repository kann jeder lesen, was Sie
+committen, prüfen Sie es also vorher.
 
-Je länger und größer die Arbeit, desto mehr wird eine einzige Unterhaltung zur
-Belastung. Eine mehrtägige Überarbeitung oder ein Durchlauf durch eine große
-Codebasis überdauert jede einzelne Sitzung: Kontextfenster werden verdichtet,
-Sitzungen laufen ab, Maschinen wechseln. Indem Apothem die Projektdateien selbst
-als Quelle der Wahrheit für laufende Arbeit behandelt, macht es die Arbeit
-widerstandsfähig gegenüber allen drei Grenzen: Sitzung, Konto und Maschine.
-
-## Wo der Zustand liegt
-
-| Artefakt | Ort | Enthält |
-|----------|----------|-------|
-| Plan-Set | `<project-root>/.apothem/plans/{suite}/` | Eine in sich geschlossene Einheit laufender Arbeit |
-| Wiederaufnahmevertrag | `<suite>/PROGRESS.md` | Phasen-/Aufgabenstatus, nächste Aktion, Konventionen, Manifest kritischer Dateien |
-| Entscheidungsregister | `<suite>/PLAN-NOTES.md` | Getroffene Entscheidungen, nie erneut gefragt |
-| Arbeit pro Phase | `<suite>/phases/NN-topic/` | Die Aufgaben der Phase und ihr Bericht |
-
-Der Plan-Baum wird durch Apothems kanonisches `.gitignore`-Snippet von der
-Versionskontrolle ausgeschlossen, sodass der Planzustand standardmäßig lokal
-bleibt. Um laufende Arbeit bewusst zwischen Maschinen oder Konten zu tragen,
-verschiebe das `.apothem/plans/`-Set genauso, wie du jede andere Projektdatei
-verschiebst.
-
-## Verwandt
-
-- **[Ernsthaftigkeitsstufen](/docs/concepts/seriousness-tiers)** — wie Governance
-  und die Disziplin der Zustandsauslagerung am Engagement skalieren.
-- **[Die Befehlspipeline](/docs/pipeline)** — die `/plan`-Stufen, die ein Plan-Set
-  erstellen und voranbringen.
-
-## Recommended Next Step
-
-**Lies [Ernsthaftigkeitsstufen](/docs/concepts/seriousness-tiers)**, um zu sehen,
-wie die Auslagerungsdisziplin von einem schnellen Experiment bis zu einer
-mehrtägigen, grenzüberschreitenden Anstrengung skaliert.
+Weiter geht es mit [der Befehlspipeline](/docs/pipeline), die die Stufen von `/plan`
+aufführt, die eine Suite schreiben und voranbringen; die
+[Ernsthaftigkeitsstufen](/docs/concepts/seriousness-tiers) sagen, wie viel sie festhalten.

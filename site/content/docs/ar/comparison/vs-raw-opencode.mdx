@@ -1,44 +1,41 @@
 ---
-title: "\u200FApothem مقابل تهيئة OpenCode اليدوية"
-description: "صيانة تهيئة OpenCode وأوامرها ومهاراتها ووكلائها يدويًّا، مقابل تصييرها من الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة OpenCode الخام"
+description: "ما تكتبه يدويًا لتهيئة OpenCode وأوامره ومهاراته ووكلائه، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "c166739452bbe88a"
+sourceHash: "a8a23afebed23b81"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يقرأ <bdi>OpenCode</bdi> تهيئة <bdi>JSON</bdi> إضافةً إلى أدلّة اكتشاف الأوامر والمهارات
-والوكلاء الأصلية. ويصيّر <bdi>Apothem</bdi> تهيئة <bdi>JSON</bdi> مع قائمة ملفّات
-<bdi>`instructions`</bdi>، ويحوّل المتون المشتركة إلى أدلّة أصلية حيثما يدعمها
-<bdi>OpenCode</bdi>.
+يقرأ <bdi>OpenCode</bdi> الملف `~/.config/opencode/opencode.json`، والأوامر والمهارات والوكلاء
+من مجلدات بجانبه ([التهيئة](https://opencode.ai/v1/docs/config/)،
+[التعليمات](https://opencode.ai/docs/instructions/)).
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | ملفات مذكورة تحت `instructions` في `opencode.json` | ملفات قواعد، تُضاف إلى تلك القائمة |
+| المهارات والأوامر | ملفات في `skills/` و`commands/` | تُكتَب في المجلدين نفسيهما |
+| المساعِدون المفوَّضون | ملفات في `agents/` | اثنا عشر ملفًا في ذلك المجلد، محوَّلة |
+| خوادم MCP | `mcp` في `opencode.json` | تُكتَب هناك من ملفك التعريفي |
+| الخطّافات | شيفرة إضافة | لا تُسجَّل. وتُحفَظ رسائل الخطّافات ملفاتٍ مرجعية |
 
-| المهمة | تهيئة يدوية | يديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة القواعد | تحرير التهيئة ومطالبات الدعم يدويًّا | مُصيَّرة أو مُشار إليها من الملف التعريفي المشترك |
-| كتابة الأوامر والمهارات والوكلاء | صيانة كلّ دليل <bdi>OpenCode</bdi> يدويًّا | محوَّلة من متون <bdi>Apothem</bdi> المشتركة |
-| إبقاء المتون متوائمة مع أُطُر العمل الأخرى | يدويًّا، لكل أداة | تلقائيًّا عند <bdi>`apothem update`</bdi> |
-| تثبيت/إزالة السطح | يدويًّا | <bdi>`apothem install`</bdi> / <bdi>`apothem uninstall`</bdi> |
-| التحقّق من صحّة التهيئة | فحص يدوي | <bdi>`apothem verify --harness opencode`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## ما يبقى لك
 
-يكتب محوِّل <bdi>opencode</bdi> ملفّ <bdi>`opencode.json`</bdi>، ويحوّل أوامر الشَّرطة
-المائلة في <bdi>Apothem</bdi> إلى ملفّات أوامر <bdi>Markdown</bdi> الخاصّة بـ
-<bdi>OpenCode</bdi>، وينسخ المهارات إلى سطح المهارات الأصلي، ويكيّف التعريفات المساعِدة
-بوصفها وكلاء فرعيين بصيغة <bdi>Markdown</bdi>. وتبقى القواعد والقوالب ومطالبات الخطّافات
-تحت شجرة دعم <bdi>Apothem</bdi>؛ ويُشار إلى القواعد من قائمة <bdi>`instructions`</bdi>
-الأصلية.
+- كل مفتاح آخر في `opencode.json`، ومُدخَلاتك الخاصة في `instructions`.
 
-## مسار الترحيل
+## الانتقال من إعدادك الحالي
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل قواعد <bdi>OpenCode</bdi> وأوامرها ومهاراتها ووكلاءها الموجودة إلى المتن المشترك.
-3. شغّل <bdi>`apothem install --harness opencode`</bdi> لتصيير التهيئة الأصلية وأدلّة الاكتشاف.
-4. شغّل <bdi>`apothem verify --harness opencode`</bdi> للتأكّد من وصول التهيئة.
-5. استخدم <bdi>`apothem update --harness opencode`</bdi> مع كل تغيير لاحق.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## اقرأ تاليًا
+```bash
+apothem install --harness opencode
+apothem verify --harness opencode
+```
 
-- [مرجع محوِّل <bdi>OpenCode</bdi>](/docs/harnesses/opencode)
-- [نظرة عامة على المقارنة](/docs/comparison)
+شغِّل `apothem update --harness opencode` بعد أن تغيّر الملف التعريفي أو تحدِّث
+Apothem.
+
+تجد في [صفحة OpenCode](/docs/harnesses/opencode) كل ملف وكل قيد وكل مشكلة معروفة.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Emit a human-readable Markdown mirror of inventory.json.
 
 Why this renderer exists. The machine-readable inventory drives every
@@ -9,15 +7,14 @@ questions like "what scaffolding files do we ship?" or "which agents
 exist?" without parsing JSON.
 
 Output structure. The Markdown carries five sections: aggregate stats
-(file count, class distribution, header-status distribution, header-
-variant distribution); per-class file tables for the small classes
-(agents, commands, skills, hooks, output-styles, statuslines, settings,
-MCP, scaffolding, docs) — each row records path, line-count, SHA-256
-prefix, and header-status; aggregated views for the large classes
+(file count, class distribution); per-class file tables for the small
+classes (agents, commands, skills, hooks, output-styles, statuslines,
+settings, MCP, scaffolding, docs) — each row records path, line-count,
+and SHA-256 prefix; aggregated views for the large classes
 (memory, plan-artifact) since per-file enumeration in the thousands
 is unreadable; a narrative-surface index listing every file that
 influences agent behavior at runtime; and a plan-suite recursive
-sub-section enumerating every suite under ``.plans/`` with per-suite
+sub-section enumerating every suite of the plans tree with per-suite
 file counts.
 """
 
@@ -65,8 +62,6 @@ NARRATIVE_SURFACE_CLASSES: Final[tuple[str, ...]] = (
 # Sub-keys of the inventory to read.
 KEY_FILES: Final[str] = "files"
 KEY_BY_CLASS: Final[str] = "by-class"
-KEY_BY_HEADER_STATUS: Final[str] = "by-header-status"
-KEY_BY_HEADER_VARIANT: Final[str] = "by-header-variant"
 KEY_TOTAL: Final[str] = "total-files"
 KEY_SKIPPED: Final[str] = "skipped-directories"
 KEY_GENERATED: Final[str] = "generated-at"
@@ -77,7 +72,14 @@ EXIT_ERROR: Final[int] = 1
 
 
 def load_inventory(path: Path) -> dict[str, object]:
-    """Read inventory.json and return its parsed payload."""
+    """Read inventory.json and return its parsed payload.
+
+    Args:
+        path: The file ``build_inventory.py`` wrote.
+
+    Returns:
+        The payload.
+    """
     with path.open("r", encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -88,7 +90,14 @@ def _format_int(value: int) -> str:
 
 
 def render_aggregate_section(inventory: dict[str, object]) -> list[str]:
-    """Emit the aggregate-stats section."""
+    """Emit the aggregate-stats section.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+
+    Returns:
+        The section's lines; classes without a file are left out.
+    """
     lines = [
         "## Aggregate stats",
         "",
@@ -109,41 +118,19 @@ def render_aggregate_section(inventory: dict[str, object]) -> list[str]:
         lines.append(f"| `{cls}` | {_format_int(by_class[cls])} |")
     lines.append("")
 
-    lines.extend(
-        [
-            "### By header status",
-            "",
-            "| status | count |",
-            "|--------|------:|",
-        ]
-    )
-    by_hs = inventory[KEY_BY_HEADER_STATUS]
-    for hs in sorted(by_hs, key=lambda k: -by_hs[k]):
-        if by_hs[hs] == 0:
-            continue
-        lines.append(f"| `{hs}` | {_format_int(by_hs[hs])} |")
-    lines.append("")
-
-    lines.extend(
-        [
-            "### By header variant",
-            "",
-            "| variant | count |",
-            "|---------|------:|",
-        ]
-    )
-    by_hv = inventory[KEY_BY_HEADER_VARIANT]
-    for hv in sorted(by_hv, key=lambda k: -by_hv[k]):
-        if by_hv[hv] == 0:
-            continue
-        lines.append(f"| `{hv}` | {_format_int(by_hv[hv])} |")
-    lines.append("")
-
     return lines
 
 
 def render_per_class_section(inventory: dict[str, object]) -> list[str]:
-    """Emit per-class file tables for the enumerated classes."""
+    """Emit per-class file tables for the enumerated classes.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+
+    Returns:
+        The section's lines. A class over :data:`FLAT_TABLE_LIMIT` files is shown by
+        folder instead of by file.
+    """
     files = inventory[KEY_FILES]
     by_cls: dict[str, list[dict[str, object]]] = defaultdict(list)
     for record in files:
@@ -165,27 +152,25 @@ def render_per_class_section(inventory: dict[str, object]) -> list[str]:
             lines.extend(_render_aggregated_subdirs(records))
             continue
 
-        lines.append("| path | lines | sha256 | header-status |")
-        lines.append("|------|------:|--------|---------------|")
+        lines.append("| path | lines | sha256 |")
+        lines.append("|------|------:|--------|")
         for record in records:
             line_count = record["line-count"]
             line_str = _format_int(line_count) if line_count is not None else "—"
             sha_short = str(record["sha256"])[:12]
-            lines.append(
-                f"| `{record['path']}` | {line_str} | `{sha_short}` | "
-                f"`{record['header-status']}` |"
-            )
+            lines.append(f"| `{record['path']}` | {line_str} | `{sha_short}` |")
         lines.append("")
 
     return lines
 
 
 def _render_aggregated_subdirs(records: list[dict[str, object]]) -> list[str]:
-    """Aggregate a large class by top-level subdirectory."""
+    """Aggregate a large class by top-level subdirectory, plans by suite."""
     by_subdir: defaultdict[str, int] = defaultdict(int)
     for record in records:
         parts = record["path"].split("/")
-        subdir = "/".join(parts[:2]) if len(parts) > 1 else parts[0]
+        depth = 3 if parts[:2] == [".apothem", "plans"] else 2
+        subdir = "/".join(parts[:depth])
         by_subdir[subdir] += 1
 
     lines = [
@@ -200,7 +185,14 @@ def _render_aggregated_subdirs(records: list[dict[str, object]]) -> list[str]:
 
 
 def render_aggregated_section(inventory: dict[str, object]) -> list[str]:
-    """Emit aggregated views for large classes (memory, plan-artifact)."""
+    """Emit aggregated views for large classes (memory, plan-artifact).
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+
+    Returns:
+        The section's lines; classes without a file are left out.
+    """
     files = inventory[KEY_FILES]
     by_cls: dict[str, list[dict[str, object]]] = defaultdict(list)
     for record in files:
@@ -219,7 +211,14 @@ def render_aggregated_section(inventory: dict[str, object]) -> list[str]:
 
 
 def render_narrative_surface_section(inventory: dict[str, object]) -> list[str]:
-    """Emit the narrative-surface index."""
+    """Emit the narrative-surface index.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+
+    Returns:
+        The section's lines, with a table sorted by class and path.
+    """
     files = inventory[KEY_FILES]
     surfaces = [r for r in files if r["class"] in NARRATIVE_SURFACE_CLASSES]
     surfaces.sort(key=lambda r: (r["class"], r["path"]))
@@ -251,14 +250,28 @@ def render_narrative_surface_section(inventory: dict[str, object]) -> list[str]:
     return lines
 
 
+def _parts_in_plans_tree(path: str) -> list[str]:
+    """Return the parts of *path* below its plans tree; the suite is the first."""
+    for tree in (".apothem/plans/", ".plans/"):
+        if path.startswith(tree):
+            return path.removeprefix(tree).split("/")
+    return []
+
+
 def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
     """Emit the recursive plan-artifact sub-section.
 
-    The recursive structure of ``.plans/`` hosts one subdirectory per
-    plan suite. Per suite, this section emits the suite name, total
+    The plans tree (``.apothem/plans/``, or a legacy ``.plans/``) holds one
+    folder per plan suite. Per suite, this section emits the suite name, total
     file count, total bytes, and a per-suite-root file list (the
     top-level Markdown documents at each suite's root directory, not
     the deep nested-folder tree which is enumerated only in aggregate).
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+
+    Returns:
+        The section's lines, or an empty list when there is no plan file.
     """
     files = inventory[KEY_FILES]
     plan_files = [r for r in files if r["class"] == "plan-artifact"]
@@ -267,21 +280,20 @@ def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
 
     by_suite: defaultdict[str, list[dict[str, object]]] = defaultdict(list)
     for record in plan_files:
-        parts = record["path"].split("/")
-        if len(parts) < 2:
-            continue
-        suite_name = parts[1]
-        by_suite[suite_name].append(record)
+        parts = _parts_in_plans_tree(str(record["path"]))
+        if parts:
+            by_suite[parts[0]].append(record)
 
     lines = [
         "## Plan-artifact recursive inventory",
         "",
         " ".join(
             (
-                "Every plan suite under `.plans/` is enumerated below. The plan",
-                "suites are project-local working memory — they live on disk",
-                "but are excluded from the published tree by the suite",
-                "gitignore. Per suite, the table records suite name, total",
+                "Every plan suite under `.apothem/plans/`, or a legacy `.plans/`, is",
+                "enumerated below. The plan",
+                "suites are project-local working memory. They may be committed,",
+                "but release archives leave them out.",
+                "Per suite, the table records suite name, total",
                 "file count, and total bytes; the per-suite root files appear",
                 "in the sub-table that follows.",
             )
@@ -307,7 +319,7 @@ def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
         root_files = [
             r
             for r in records
-            if len(r["path"].split("/")) == 3  # .plans/<suite>/<file>
+            if len(_parts_in_plans_tree(str(r["path"]))) == 2  # <suite>/<file>
         ]
         if not root_files:
             continue
@@ -320,7 +332,7 @@ def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
             line_count = record["line-count"]
             line_str = _format_int(line_count) if line_count is not None else "—"
             sha_short = str(record["sha256"])[:12]
-            rel_path = record["path"].split("/", 2)[-1]
+            rel_path = _parts_in_plans_tree(str(record["path"]))[-1]
             lines.append(f"| `{rel_path}` | {line_str} | `{sha_short}` |")
         lines.append("")
 
@@ -328,7 +340,14 @@ def render_plan_suites_section(inventory: dict[str, object]) -> list[str]:
 
 
 def render_skipped_section(inventory: dict[str, object]) -> list[str]:
-    """Emit the skipped-directories list as an appendix."""
+    """Emit the skipped-directories list as an appendix.
+
+    Args:
+        inventory: The payload :func:`load_inventory` returned.
+
+    Returns:
+        The section's lines, one per skipped folder.
+    """
     skipped = inventory[KEY_SKIPPED]
     lines = [
         "## Appendix — skipped directories",
@@ -343,7 +362,11 @@ def render_skipped_section(inventory: dict[str, object]) -> list[str]:
 
 
 def render_inventory(inventory: dict[str, object]) -> str:
-    """Compose the complete Markdown document from the inventory payload."""
+    """Compose the complete Markdown document from the inventory payload.
+
+    Returns:
+        The document, ending in a newline.
+    """
     timestamp = datetime.now(tz=timezone.utc).isoformat()
     lines: list[str] = [
         "# Inventory",
@@ -361,7 +384,14 @@ def render_inventory(inventory: dict[str, object]) -> str:
 
 
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
-    """CLI surface — inventory and output are required."""
+    """Parse the command line; every option is required.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        The two paths as given.
+    """
     parser = argparse.ArgumentParser(
         prog="render_inventory",
         description="Emit a human-readable Markdown mirror of inventory.json.",
@@ -382,7 +412,14 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str]) -> int:
-    """Entry point — returns the exit code."""
+    """Run the script: read the inputs, write the output, print one summary line.
+
+    Args:
+        argv: The arguments without the program name.
+
+    Returns:
+        0 when the document was written, 1 when the inventory is missing.
+    """
     args = parse_arguments(argv)
     inventory_path = args.inventory.resolve()
     output = args.output.resolve()

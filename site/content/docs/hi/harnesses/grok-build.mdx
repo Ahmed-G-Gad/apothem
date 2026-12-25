@@ -1,0 +1,155 @@
+---
+title: "Grok Build"
+description: "Apothem किसी प्रोजेक्ट में Grok Build के डेस्कटॉप और टर्मिनल ऐप के लिए क्या सेट अप करता है, कौन-सा ऐप कौन-सी फ़ाइल पढ़ता है, हुक पर भरोसा कैसे करें, और कौन-से दूसरे टूल नियम लोड करते हैं।"
+machineTranslated: true
+sourceHash: "55760db2d9c4b0a7"
+---
+
+SpaceX Super Intelligence LLC के Grok Build में एक डेस्कटॉप ऐप और एक टर्मिनल ऐप, `grok`, हैं, जो
+एक ही प्रोजेक्ट पर काम करते हैं। एक ही इंस्टॉल दोनों को सेट करता है: प्रोजेक्ट में एक नियम फ़ाइल,
+सबएजेंट और एक हुक, साथ में आपके होम फ़ोल्डर में Apothem की स्किल। यह अडैप्टर आम उपलब्धता (GA)
+में है।
+
+## इंस्टॉल करें
+
+```bash
+apothem install --harness grok-build --project /path/to/project
+```
+
+**फिर टर्मिनल ऐप में प्रोजेक्ट पर भरोसा करें:** `/hooks-trust` टाइप करें, या उसे `grok --trust` से
+शुरू करें। उससे पहले वह प्रोजेक्ट का कोई हुक नहीं चलाता। वह आपका जवाब
+`~/.grok/trusted_folders.toml` में सहेजता है। डेस्कटॉप ऐप में न कोई कदम उठाना है, न उसे
+दोबारा शुरू करना है।
+
+## यह क्या लिखता है
+
+| पाथ | यह क्या है | डेस्कटॉप ऐप | टर्मिनल ऐप |
+| --- | --- | --- | --- |
+| `<project>/.cursor/rules/apothem-rules.mdc` | Apothem का एक ब्लॉक, आपकी प्रोफ़ाइल और संक्षेप में नियमों के साथ। उसके बाद का आपका टेक्स्ट बना रहता है | हाँ | हाँ |
+| `<project>/.cursor/agents/` | [सबएजेंट](#सबएजेंट), हर एक की एक फ़ाइल | हाँ | नहीं |
+| `<project>/.grok/agents/` | वही सबएजेंट | सिर्फ़ third-party imports चालू होने पर | हाँ |
+| `<project>/.cursor/hooks.json` | एक [हुक](#हुक), आपके हुकों में जोड़ा हुआ | हाँ | भरोसा करने के बाद |
+| `<project>/.apothem/` | `support/grok-build/hooks/` में हुक स्क्रिप्ट, और प्रोजेक्ट का डेटा | हुक के ज़रिए | हुक के ज़रिए |
+| `~/.agents/skills/` | [स्किल, और स्किल के रूप में कमांड](/docs/harnesses#skills-in-your-user-home) | हाँ | हाँ |
+| `~/.config/apothem/rules/`, `templates/` | पूरे नियम और टेम्पलेट | नियम फ़ाइल के ज़रिए | नियम फ़ाइल के ज़रिए |
+
+**Third-party imports** डेस्कटॉप की सेटिंग "Include Third-Party Plugins, Skills, and Other
+Configs" है, Settings में Third-Party Imports के नीचे। यह डिफ़ॉल्ट रूप से चालू है।
+
+- **नियम फ़ाइल हर सत्र में लोड होती है** (`alwaysApply: true`), दोनों ऐप में
+  ([desktop rules](https://docs.grok.com/build/agents-window/rules),
+  [terminal rules](https://docs.grok.com/build/features/project-rules))। उसका हेडर सबसे ऊपर
+  रखें: Grok Build नियम का प्रकार उसी से पढ़ता है।
+- **स्किल इसी मशीन पर रहती हैं।** Grok Build `~/.agents/skills/` को क्लाउड या रिमोट SSH सत्रों में
+  कॉपी नहीं करता ([skills](https://docs.grok.com/build/agents-window/skills))।
+- **स्किल की कुंजियाँ।** `disable-model-invocation: true` वाली स्किल तभी चलती है जब आप उसका नाम
+  टाइप करें। Grok Build `allowed-tools` का दस्तावेज़ नहीं देता, इसलिए स्किल की टूल सूची से कुछ भी
+  बिना पूछे नहीं चलता। वह `user-invocable`, `allowed-tools` और `argument-hint` के साथ कैसा बर्ताव
+  करता है, जिन्हें वह सूची में नहीं देता, Apothem ने इसकी पुष्टि नहीं की है।
+- **छोड़े गए नाम:** `goal`, `plan` और `research`। टर्मिनल ऐप के अपने `/plan` और `/goal` हैं
+  ([commands](https://docs.grok.com/build/modes-and-commands)), और फ़ोल्डर पढ़ने वाले एक और टूल के
+  पास `/research` है।
+- **MCP सर्वर आपके ही रहते हैं:** दोनों ऐप के लिए `.cursor/mcp.json`, डेस्कटॉप ऐप के लिए
+  `~/.cursor/mcp.json`, और टर्मिनल ऐप की `config.toml` में `[mcp_servers]`।
+- **आपके उपयोगकर्ता नियम आपके ही रहते हैं,** डेस्कटॉप ऐप के Customize पेज में।
+
+**ब्राउज़र और डेस्कटॉप:** ब्राउज़र नियंत्रण डेस्कटॉप ऐप में पहले से मौजूद है (उसका Browser टूल); टर्मिनल ऐप में कोई नहीं है। डेस्कटॉप नियंत्रण उस MCP सर्वर से आता है जो आप जोड़ते हैं।
+
+### दो और टूल नियम फ़ाइल लोड करते हैं
+
+इंस्टॉल एक नोट छापता है जो दोनों के नाम बताता है। ब्लॉक सबएजेंट और हुक के बारे में जो कहता है वह
+उन पर लागू नहीं होता।
+
+- **[Devin Desktop](/docs/harnesses/windsurf)** डिफ़ॉल्ट रूप से `.cursor/rules/*.mdc` import करता
+  है और इस वाले को हर सत्र में चालू रखता है। इसे रोकने के लिए प्रोजेक्ट की `.devin/config.json` या
+  `~/.config/devin/config.json` (Windows पर `%APPDATA%\devin\config.json`) में
+  `"read_config_from"` के नीचे `"cursor": false` सेट करें। इससे वह `.cursor/mcp.json` के MCP सर्वर
+  import करना भी बंद कर देता है।
+- **[एक और टूल](/docs/harnesses/hermes)** इसे तभी लोड करता है जब प्रोजेक्ट में न उस टूल की अपनी
+  कोई निर्देश फ़ाइल हो और न `AGENTS.override.md`, `AGENTS.md` या `CLAUDE.md` हो।
+
+## सबएजेंट
+
+[प्रोजेक्ट में सबएजेंट फ़ाइलें](/docs/harnesses#helper-files-in-a-project) में git और एक जैसे नाम
+वाली फ़ाइलों की बात है। इंस्टॉल `~/.cursor/agents/` या `~/.grok/agents/` में कुछ नहीं लिखता।
+
+**Grok Build किसी सबएजेंट के टूल सीमित नहीं कर सकता।** हर एक को उसके मूल एजेंट के सारे टूल मिलते हैं।
+अकेली सीमा `readonly: true` है: न फ़ाइल संपादन, न कुछ बदलने वाले शेल कमांड
+([subagents](https://docs.grok.com/build/agents-window/subagents))।
+
+| सबएजेंट | क्या होता है |
+| --- | --- |
+| `citation-auditor`, `convention-auditor`, `fact-checker`, `memory-auditor`, `research-scout` | सिर्फ़-पढ़ने वाले, और Grok Build इसे लागू करता है |
+| `dependency-auditor`, `design-critic`, `prompt-evaluator`, `quality-gate`, `security-scanner` | **सिर्फ़ निर्देश से सिर्फ़-पढ़ने वाले।** `readonly` उनके टेस्ट और लिंटर भी रोक देता, इसलिए वह सेट नहीं है। विवरण अब read-only नहीं कहता, पर निर्देश अब भी कहते हैं, और ऐसी टूल सीमा का ज़िक्र करते हैं जो इस फ़ाइल में नहीं है |
+| `mcp-builder`, `refactor-surgeon` | वे फ़ाइलें लिखते हैं, जैसा इरादा है |
+
+- **कोई मॉडल या टर्न सीमा नहीं लिखी जाती,** इसलिए सबएजेंट अपने मूल एजेंट का मॉडल इस्तेमाल करता है।
+- **अगर दोनों फ़ोल्डरों में एक ही नाम हो,** तो डेस्कटॉप ऐप `.cursor/agents/` वाली प्रति इस्तेमाल
+  करता है। उसके दस्तावेज़ नहीं बताते कि वह दूसरी भी लोड करता है या नहीं।
+- **डेस्कटॉप ऐप `.claude/agents/` और `~/.claude/agents/` भी लोड करता है।** Apothem का Claude Code
+  इंस्टॉल इनमें से कोई नहीं लिखता, इसलिए वहाँ से सिर्फ़ आपकी अपनी फ़ाइलें आती हैं।
+- **टर्मिनल ऐप के दस्तावेज़ कोई फ़ाइल फ़ॉर्मेट नहीं देते।** Apothem वही इस्तेमाल करता है जो डेस्कटॉप
+  दस्तावेज़ बताते हैं।
+
+## हुक
+
+[प्रोजेक्ट में हुक](/docs/harnesses#hooks-in-a-project) में मशीन के पाथ, अस्वीकार किए गए पाथ और
+आपके अपने हुकों की बात है। दोनों ऐप `.cursor/hooks.json` पढ़ते हैं
+([desktop](https://docs.grok.com/build/agents-window/hooks),
+[terminal](https://docs.grok.com/build/features/hooks))।
+
+एक ही हुक है, `sessionStart`। वह मॉडल को सत्र का ब्योरा, स्किल अनुक्रमणिका, मेमोरी और प्लान का
+सार, और स्थायी नियम देता है। वह कुछ नहीं रोकता, और डेस्कटॉप ऐप उसका इंतज़ार नहीं करता।
+
+- **टर्मिनल ऐप में उसका कोई असर न हो, यह संभव है।** दस्तावेज़ नहीं बताते कि वहाँ हुक का आउटपुट
+  मॉडल तक पहुँचता है या नहीं।
+- **क्लाउड सत्रों में वह सत्र शुरू होने पर नहीं चलता।**
+- **और कुछ पंजीकृत नहीं होता।** संदर्भ (context) आकार का काउंटर तब तक रुका है जब तक कोई टेस्ट न
+  दिखाए कि उसका टेक्स्ट मॉडल तक पहुँचता है। लिखने, संपादन, शेल कमांड और सवालों की जाँचें, और सत्र
+  के अंत का प्रोटोकॉल, यहाँ नहीं चलते।
+- **टीमें `hooks.json` कमिट करती हैं,** और Apothem की प्रविष्टि आपकी मशीन के पाथ बताती है। इसे तभी
+  कमिट करें जब आपकी टीम वे पाथ साझा करती हो। दूसरी जगह हुक विफल होता है और सत्र चलता रहता है।
+- **Windows पर कमांड `& ` से शुरू होता है,** क्योंकि डेस्कटॉप ऐप PowerShell इस्तेमाल करता है।
+  टर्मिनल ऐप के दस्तावेज़ उसका शेल नहीं बताते।
+- **फ़ाइल सादा JSON होनी चाहिए।** टिप्पणियाँ, आख़िर में फ़ालतू comma या गलत `hooks` मान हो, तो
+  इंस्टॉल `config.unparseable` के साथ रुक जाता है, फ़ाइल को नहीं छेड़ता और प्रोजेक्ट की वे फ़ाइलें हटा
+  देता है जिन्हें उसने लिखना शुरू किया था।
+
+### Claude Code के साथ
+
+third-party imports चालू रहते डेस्कटॉप ऐप `~/.claude/settings.json` और प्रोजेक्ट की
+`.claude/settings.json` तथा `.claude/settings.local.json` के हुक भी चलाता है। अगर आपने Claude Code के
+लिए भी Apothem इंस्टॉल किया है, तो दोनों सेट चलते हैं। सत्र का टेक्स्ट फिर भी एक बार आता है: दोनों
+प्रतियाँ दस सेकंड के अंदर एक-दूसरे को जाँचती हैं, और बाद की कोई शुरुआत, जैसे कम्पैक्शन के बाद, उसे
+दोबारा पहुँचाती है। Claude Code का संदर्भ आकार काउंटर भी चलता है।
+
+सिर्फ़ यहाँ का हुक चलाने के लिए third-party imports बंद करें। इससे दूसरे प्लगइन, स्किल और कॉन्फ़िग
+का import भी बंद हो जाता है।
+
+{/* TODO(clarify): the desktop app's default hook timeout (the entry sets 30
+seconds), the shell the terminal app runs hook commands in, and whether a
+session-start hook's output reaches the model in the terminal app; see the Hooks
+section of src/apothem/harnesses/grok_build/STANDARD-CONVENTION-PIN.md. */}
+
+## जाँच, अपडेट और अनइंस्टॉल
+
+तीनों [साझा सेक्शन](/docs/harnesses#check-update-and-uninstall) में हैं। Grok Build के लिए:
+
+- **अपडेट** वे हुक स्क्रिप्ट भी हटाता है जो पिछली किसी रिलीज़ ने `.apothem/support/` के किसी दूसरे
+  फ़ोल्डर में रखी थीं।
+- **अनइंस्टॉल** वह हेडर भी हटाता है जो Apothem ने नियम फ़ाइल में लिखा था। जब `hooks.json` में और कुछ
+  न हो तो वह उसे हटा देता है, भले फ़ाइल आपने बनाई हो। पहले बैकअप सहेजा जाता है।
+
+## समस्याएँ और समाधान
+
+| आपको क्या दिखता है | क्या करें |
+| --- | --- |
+| Grok Build कोई Apothem सबएजेंट सूची में नहीं दिखाता | फ़ाइलें गायब होने पर भी `verify` पास हो जाता है, इसलिए `apothem diff --harness grok-build --project /path/to/project` चलाएँ। अगर वह कोई सबएजेंट फ़ोल्डर सूची में दे, तो उन्हीं विकल्पों के साथ `apothem update` चलाएँ। वरना जाँचें कि प्रोजेक्ट ऐप में खुला है और नई chat शुरू करें |
+| टर्मिनल ऐप में हुक नहीं चलता | प्रोजेक्ट पर भरोसा करें: `/hooks-trust`, या `grok --trust` |
+| डेस्कटॉप ऐप में हुक नहीं चलता | Customize में Hooks टैब, या Hooks output channel देखें। किसी दूसरी मशीन की फ़ाइल उस मशीन का Python बताती है: यहाँ `apothem update --harness grok-build --project /path/to/project` चलाएँ |
+| `hooks.json` के लिए `config.unparseable` | टिप्पणियाँ, आख़िर का फ़ालतू comma या `hooks` मान ठीक करें और दोबारा इंस्टॉल करें, या `sessionStart` प्रविष्टि खुद जोड़ें |
+| डेस्कटॉप ऐप में Apothem का टेक्स्ट दो बार आता है | वह Claude Code के हुक भी चलाता है। [third-party imports बंद करें](#claude-code-के-साथ) |
+
+हर टूल के लिए एक जैसा: [जाँच, अपडेट और अनइंस्टॉल](/docs/harnesses#check-update-and-uninstall),
+[अनुरूपता गेट](/docs/harnesses#conformity-gate) और
+[आम समस्याएँ](/docs/harnesses#common-problems)।

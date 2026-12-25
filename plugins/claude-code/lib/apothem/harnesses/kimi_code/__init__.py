@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for kimi_code — project-scope install.
 
-Materializes the apothem instruction surface into the operator-supplied
+Materializes the Apothem instruction surface into the operator-supplied
 project root at ``<project>/AGENTS.md`` — a Kimi Code CLI project
 instruction file per the vendor docs
 (https://moonshotai.github.io/kimi-code/en/customization/agents,
@@ -10,7 +8,7 @@ snapshot-date 2026-10-03). Kimi Code (Moonshot) reads ``AGENTS.md`` or
 ``.kimi-code/AGENTS.md`` from the project tree as agent instructions; project
 configuration lives under ``<project>/.kimi-code/``.
 
-The adapter writes the apothem governance surface into ``AGENTS.md`` as a
+The adapter writes the Apothem governance surface into ``AGENTS.md`` as a
 sentinel-delimited managed block (operator prose outside the sentinels is
 preserved — identical to how the user-scope codex adapter handles its
 ``AGENTS.md``, but project-scoped via ``${PROJECT_ROOT}``). Skills and
@@ -27,7 +25,7 @@ from the instruction anchor. Hooks stay there because Kimi Code documents
 ``[[hooks]]`` in the user-scope ``~/.kimi-code/config.toml``, which this
 project-scope adapter does not write; the convention pin records the gap. The
 ``.kimi-code/mcp.json`` MCP surface is
-operator-owned and out of apothem's adapter scope; the model FAMILY and
+operator-owned and out of Apothem's adapter scope; the model FAMILY and
 its configuration are vendor-pinned, not adapter-authored.
 
 The adapter opts into the project-scope contract via

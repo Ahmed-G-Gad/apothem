@@ -1,77 +1,42 @@
 ---
 title: "/research-paper"
-description: "/research-paper —— 依据综合、设计与分析组装一份顶级论文草稿（从摘要到结论以及参考文献），并验证每条引用均可解析。"
+description: "根据套件撰写论文草稿，并核对每条参考文献。"
 machineTranslated: true
-sourceHash: "d06ed2ae16d3e572"
+sourceHash: "b671d0fb189a6ebb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 首席研究员（撰写）
-- **流水线位置：** 链中
+第 10 环节。仅使用套件自身的结果和来源，撰写从摘要到参考文献的完整论文。学位论文或长报告使用 `document-authoring` 技能。
 
-依据综合、设计与分析组装一份顶级论文草稿——摘要、引言、相关工作、方法、结果、讨论、局限、结论、参考文献。每条引用都经过验证可解析到真实来源；不存在虚构引用。
-
-## 标准调用
-
-```bash
-/research-paper
-```
-
-带参数：
-
-```bash
-/research-paper [--suite-name NAME]
-```
-
-## 输入
-
-`_inputs/synthesis.md`（SOTA 图谱 + 缺口）、`_inputs/study-design.md`（方法）以及 `_outputs/analysis.md`（结果）。
-
-## 输出
-
-位于宿主自然位置（`paper/`）的论文交付物——摘要、引言、相关工作、方法、结果、讨论、局限、结论、参考文献。
-
-该阶段还会写入验证闸门记录。记录中包含每条参考文献的结果，以及已解析的引用数与所声称的引用数的对比：
+## 用法
 
 ```text
+/research-paper [--suite-name NAME] [--override] [--venue STYLE] [--anonymized]
+```
+
+| 参数 | 作用 |
+| --- | --- |
+| `--venue STYLE` | 引用和版式风格，例如 `acm`、`ieee`、`apa` 或 `nature`。项目中看不出时会询问。 |
+| `--anonymized` | 为双盲评审隐去作者、单位、资助和你的系统名称。隐去的细节会保存，便于以后恢复。 |
+
+`--suite-name` 和 `--override` 见[研究环节通用的规则](/docs/pipeline#rules-the-research-stages-share)。它需要综合结果、研究设计和分析。叙述性综述可以跳过设计和分析，并记录原因。
+
+## 预期行为
+
+- 每一节动笔前，你批准其提纲，并提供作者信息。
+- 当项目有 `.tex` 文件或会议期刊模板时，草稿用 LaTeX，否则用 Markdown。
+- 论断以已确认的结果为依据。零结果和脆弱结果也会纳入并加标注。
+- 图表根据记录数据生成，并带有替代文本。
+- 每条参考文献都会查证。不存在或不支持所引句子的文献会更正或移除。缺少依据的陈述标记为 `[citation needed]`。
+
+## 写入的内容
+
+- 论文，放在 `paper/` 或项目存放论文的地方。
+- 参考文献、每项核查的结果，以及长论文的提纲：
+
+```text
+_inputs/reference-ledger.md
 _outputs/paper-attestation.md
+_inputs/paper-outline.md
 ```
 
-## 下游
-
-/research-review（下游消费者）
-
-## 工作流阶段
-
-该命令遵循标准的 `/research` 流水线工作流：
-
-1. **加载上下文** —— 读取综合、研究设计与分析。
-2. **验证序列闸门** —— 确认 `_outputs/analysis.md` 存在；否则以 `Blocked: run /research-analysis first` 中止。
-3. **组装草稿** —— 编写从摘要到结论的内容；引言与相关工作取材于综合，方法取材于设计，结果取材于分析。
-4. **验证引用** —— 每条参考文献都解析到真实来源。
-5. **更新交接清单** —— 记录论文交付物的路径。
-6. **产出论文** —— 位于宿主自然 `paper/` 位置的手稿。
-
-## 严谨性强制底线
-
-在双盲发表场所下，手稿仅承载匿名政策所允许的内容：作者、机构、资助方以及所研究的系统以自然的领域语言描述而不点名，留待单独提交的元数据在指定的去匿名化阶段处理。可复现性与统计报告的深度随目标发表场所的抱负而伸缩。
-
-## 故障模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| Blocked: run /research-analysis first | 无分析 | 运行 `/research-analysis` 以生成 `_outputs/analysis.md` |
-| 虚构引用 | 参考文献无法解析 | 移除或更正该引用；切勿捏造来源 |
-| 结果夸大 | 讨论超出了分析范围 | 将主张约束在已分析的效应量 + 置信区间之内 |
-
-## 示例
-
-```bash
-# 依据综合 + 设计 + 分析组装论文草稿
-/research-paper --suite-name <name>
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [命令参考](/docs/reference/commands)
+下一步：[`/research-review`](/docs/pipeline/research-review)。

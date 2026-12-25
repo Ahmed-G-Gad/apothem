@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag unsupported completion / guarantee claims in cohort prose.
 
 Why this enforcement exists. Spec §4.2 (Output Honesty, Validity, and
@@ -135,6 +133,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     is its destination (used for cohort-scope restriction and exclusion).
     Post-conditions: ``result.passed`` is True when no absolute-guarantee phrase
     from the closed set appears, or when *path* is out of scope.
+
+    Returns:
+        The report, with one finding per claim.
     """
     if not _in_scope(path):
         return GrepResult(grep=GREP_NAME, path=_path_str(path), passed=True)

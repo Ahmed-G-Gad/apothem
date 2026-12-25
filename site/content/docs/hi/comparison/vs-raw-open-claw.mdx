@@ -1,60 +1,36 @@
 ---
-title: "Apothem बनाम कच्चा Open-Claw कॉन्फ़िग"
-description: "Open-Claw कॉन्फ़िग को हाथ से बनाए रखना बनाम उसे Apothem के साझा प्रोफ़ाइल के माध्यम से प्रबंधित करना।"
+title: "Apothem बनाम हाथ से रखा गया Open-Claw कॉन्फ़िगरेशन"
+description: "Open-Claw की openclaw.json और वर्कस्पेस में आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
 machineTranslated: true
-sourceHash: "a63d807f20acee09"
+sourceHash: "94c7d42fedeadfdd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Open-Claw `~/.openclaw/openclaw.json` पढ़ता है। Apothem साझा कमांड समूह और स्किल
-समूह `~/.openclaw/.apothem/support/skills/` के अंतर्गत स्थापित करता है और
-`~/.openclaw/openclaw.json` में दो जगह संपादन करता है। यह उस निर्देशिका को
-`skills.load.extraDirs` में जोड़ता है, ताकि OpenClaw स्किल लोड करे। यह पथ
-`apothem/AGENTS.md` को `hooks.internal.entries.bootstrap-extra-files` हुक प्रविष्टि की पथ सूची में जोड़ता है,
-और यदि वह प्रविष्टि नहीं है तो उसे `enabled: true` के साथ बनाता है, ताकि OpenClaw वह
-Apothem नियम फ़ाइल लोड करे जिसे यह हर वर्कस्पेस में लिखता है। इसका
-`agents.defaults.skills` एक नाम अनुमति-सूची है जिसके स्वामी आप हैं और MCP एक CLI
-सतह है, इसलिए Apothem इनमें से कोई भी नहीं लिखता।
+Open-Claw `~/.openclaw/openclaw.json`, और हर वर्कस्पेस से निर्देश फ़ाइलें पढ़ता है ([skills settings](https://docs.openclaw.ai/tools/skills-config), [workspace files](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap))। Apothem का समर्थन अभी प्रीव्यू में है।
 
-## स्थिति
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | वर्कस्पेस की `AGENTS.md` | हर वर्कस्पेस में `apothem/AGENTS.md`, जिसे `bootstrap-extra-files` हुक लोड करता है; आपके पास उसकी कोई प्रविष्टि न हो तो इंस्टॉल उसे चालू कर देता है |
+| स्किल और कमांड | `~/.openclaw/skills/` या किसी वर्कस्पेस में फ़ोल्डर | `~/.openclaw/.apothem/support/skills/` में, जिसे इंस्टॉल `skills.load.extraDirs` में जोड़ता है |
+| नियम, सबएजेंट और हुक | Open-Claw में सेट किए जाते हैं | `~/.openclaw/.apothem/support/` में रेफ़रेंस फ़ाइलें |
 
-**पूर्वावलोकन।** Open-Claw अडैप्टर वर्तमान में दस्तावेज़ीकृत कॉन्फ़िग फ़ाइल,
-अतिरिक्त स्किल-निर्देशिका सतह और बंडल किए गए `bootstrap-extra-files` हुक को लक्षित करता है।
-नियम वर्कस्पेस फ़ाइल `apothem/AGENTS.md` के माध्यम से लोड होते हैं; टेम्पलेट,
-agents और हुक सामग्री Apothem समर्थन सामग्री बने रहते हैं।
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
 
-## प्रयास की तुलना
+## क्या आपका ही रहता है
 
-| कार्य | कच्चा हाथ से कॉन्फ़िग | Apothem-प्रबंधित |
-| ---- | --------------- | --------------- |
-| पुन: उपयोग योग्य स्किल लिखना | कॉन्फ़िग और स्किल निर्देशिकाएँ हाथ से संपादित करना | साझा कॉर्पस में एक बार लिखना |
-| समूहों को अन्य हार्नेस के साथ संरेखित रखना | प्रति टूल मैनुअल | `apothem update` पर स्वचालित |
-| कॉन्फ़िग स्थापित / हटाना | मैनुअल | `apothem install` / `apothem uninstall` |
-| कॉन्फ़िग सही है यह सत्यापित करना | मैनुअल निरीक्षण | `apothem verify --harness open-claw` |
+- हर वर्कस्पेस की अपनी `AGENTS.md`, और `openclaw.json` की हर दूसरी कुंजी।
+- MCP सर्वर, जिन्हें `openclaw mcp` कमांड संभालता है, और स्किल की अनुमत-सूची `agents.defaults.skills`।
+- किसी Apothem स्किल के नाम वाली आपकी अपनी स्किल: Open-Claw `skills.load.extraDirs` को सबसे आख़िर में पढ़ता है, इसलिए आपकी स्किल इस्तेमाल होती है।
+- अपनी फ़ाइलें `~/.openclaw/apothem/rules/` में न रखें: हर इंस्टॉल और अपडेट वहाँ रखी उस चीज़ का बैकअप लेकर उसे मिटा देता है जिसे Apothem ने नहीं रखा।
 
-## Apothem क्या प्रबंधित करता है
+## Apothem पर आएँ
 
-Open-Claw अडैप्टर `openclaw.json` लिखता है, Apothem के स्लैश कमांड को स्किल के रूप
-में लपेटता है, Apothem स्किल को संदर्भित समर्थन निर्देशिका में कॉपी करता है, और
-नियम, टेम्पलेट, agents तथा हुक सामग्री को Apothem समर्थन उप-वृक्ष के अंतर्गत रखता
-है। यह हर वर्कस्पेस में `apothem/AGENTS.md` भी लिखता है और उसे बंडल किए गए
-`bootstrap-extra-files` हुक के साथ पंजीकृत करता है, ताकि OpenClaw वर्कस्पेस की अपनी
-`AGENTS.md` में कोई बदलाव किए बिना Apothem नियम लोड करे।
-OpenClaw `skills.load.extraDirs` को अपने वर्कस्पेस, `~/.agents/skills`
-और `~/.openclaw/skills` स्रोतों के बाद पढ़ता है, इसलिए इनमें से किसी में भी उसी नाम का
-स्किल Apothem की प्रति के बजाय उपयोग किया जाता है।
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
 
-## माइग्रेशन पथ
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. यदि अब तक नहीं बनाया है तो साझा प्रोफ़ाइल बनाने के लिए `apothem profile init`
-   चलाएँ।
-2. पुन: उपयोग योग्य Open-Claw स्किल या कमांड प्रॉम्प्ट को साझा कॉर्पस में ले जाएँ।
-3. नेटिव कॉन्फ़िग और समर्थन स्किल निर्देशिका को रेंडर करने के लिए
-   `apothem install --harness open-claw` चलाएँ।
-4. कॉन्फ़िग सही जगह पहुँची यह पुष्टि करने के लिए
-   `apothem verify --harness open-claw` चलाएँ।
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness open-claw` चलाएँ।
 
-## आगे पढ़ें
-
-- [Open-Claw अडैप्टर संदर्भ](/docs/harnesses/open-claw)
-- [तुलना अवलोकन](/docs/comparison)
+[Open-Claw पेज](/docs/harnesses/open-claw) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

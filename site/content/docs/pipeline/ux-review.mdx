@@ -1,61 +1,33 @@
 ---
 title: "/ux-review"
-description: "/ux-review — Developer-experience review of CLI ergonomics, docs, and onboarding."
+description: "Reviews the command line, errors, install and docs as a first-time user meets them."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** UX reviewer
-- **Pipeline position:** fortress
+Tries a project the way a newcomer would and reports what gets in the way. It follows
+clig.dev, the Nielsen Norman Group heuristics and the GNU standards. For a critique of
+screens, ask for `design-critic` instead.
 
-Developer-experience review of CLI ergonomics, docs, and onboarding.
+## Usage
 
-## Canonical invocation
-
-```bash
-/ux-review
+```text
+/ux-review path/to/repo/ [--focus SURFACE] [--dry-run]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/repo/` | Required. The repository. |
+| `--focus SURFACE` | `cli`, `install`, `docs`, `errors` or `all` (default). |
+| `--dry-run` | Reports what it would check, and writes nothing. |
 
-```bash
-/ux-review [path/to/repo/] [--focus SURFACE] [--dry-run]
-```
+## What to expect
 
-## Inputs
+- It needs one thing a user touches: a command line, install scripts or a docs site. A
+  missing README is a finding. So is software with no documented way to install, update
+  or uninstall it; a package manager counts as one.
+- It runs the real command or page when it can. Otherwise it reads the source and says
+  so.
 
-Deployed host repository with a README, install scripts, and a CLI entry point
+## What it writes
 
-## Outputs
-
-UX findings in `_inputs/ux-review-findings.md`
-
-## Downstream
-
-The UX-review stage of the Audit Review Sequence
-
-## Workflow phases
-
-The command runs five phases: input ingest, CLI-ergonomics walk, installation-flow and error-recovery audit, documentation-discoverability sweep, and findings emission with the validation gate.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Prerequisite incomplete | Dependent phase not finished | Complete upstream phase first |
-| Quality gate FAIL | Output does not meet standards | Fix the output and re-run |
-| Target not deployed | Target lacks the operator-facing surface | Pass the deployed repository root |
-
-## Examples
-
-```bash
-# Dry-run to preview what would happen
-/ux-review --dry-run
-
-# Execute against a host repository
-/ux-review path/to/repo/
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Master Plan Suite Template](/docs/reference/commands)
+`_inputs/ux-review-findings.md`. See the
+[rules the audits share](/docs/pipeline#rules-the-audits-share).

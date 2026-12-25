@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""The command-to-skill splitter: synthetic edge cases and the 45-command corpus."""
+"""The command-to-skill splitter: synthetic edge cases and the 42-command corpus."""
 
 from __future__ import annotations
 
@@ -26,7 +24,6 @@ from apothem.lib.claude_skill_split import (
     LAST_RESORT,
     LEGEND,
     NOTE_RESERVE_BYTES,
-    REFERENCE_HEADER,
     SKILL_MD_CAP_BYTES,
     SKILL_MD_MAX_LINES,
     SPLIT_BUDGET_BYTES,
@@ -114,8 +111,6 @@ def test_the_cap_is_the_window_at_the_byte_estimate() -> None:
 def test_constants_are_consistent() -> None:
     assert SPLIT_BUDGET_BYTES == SKILL_MD_CAP_BYTES - NOTE_RESERVE_BYTES == 15_800
     assert STEP_MOVE_MIN_BYTES == 600
-    assert REFERENCE_HEADER.startswith("<!-- ")
-    assert REFERENCE_HEADER.endswith(" -->" + chr(10) * 2)
 
 
 def test_slug_is_ascii_bounded_and_cut_at_a_word() -> None:
@@ -587,11 +582,10 @@ def test_crlf_input_is_normalized_to_lf() -> None:
     assert "\r" not in crlf.skill
 
 
-def test_reference_files_have_the_header_and_one_final_newline() -> None:
+def test_reference_files_have_one_final_newline() -> None:
     result = split_command_skill(_workflow_doc([900, 900]), budget=0)
     assert result.references
     for text in result.references.values():
-        assert text.startswith(REFERENCE_HEADER)
         assert text.endswith("\n")
         assert not text.endswith("\n\n")
         assert "Installed Reference Paths" not in text
@@ -614,7 +608,7 @@ def test_restore_rejects_a_missing_or_malformed_reference() -> None:
     with pytest.raises(SkillSplitError, match="missing reference"):
         restore_command_skill(result.skill, {})
     with pytest.raises(SkillSplitError, match="malformed"):
-        restore_command_skill(result.skill, {"references/decision-tree.md": "t\n"})
+        restore_command_skill(result.skill, {"references/decision-tree.md": "t"})
 
 
 def test_the_split_is_deterministic() -> None:
@@ -658,8 +652,8 @@ def _h2_outline(text: str) -> list[str]:
     ]
 
 
-def test_the_corpus_is_the_45_commands() -> None:
-    assert len(_COMMANDS) == 45
+def test_the_corpus_is_the_42_commands() -> None:
+    assert len(_COMMANDS) == 42
 
 
 @_each_command
@@ -727,7 +721,6 @@ def test_reference_files_are_well_formed(name: str) -> None:
     for budget in (SPLIT_BUDGET_BYTES, 0):
         for path, text in _split(name, budget).references.items():
             assert re.fullmatch(r"references/[a-z0-9-]+\.md", path), path
-            assert text.startswith(REFERENCE_HEADER), path
             assert text.endswith("\n"), path
             assert not text.endswith("\n\n"), path
             assert _size(text) <= _REFERENCE_MAX_BYTES, path

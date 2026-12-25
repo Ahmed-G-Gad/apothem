@@ -1,62 +1,42 @@
 ---
 title: "/code-audit"
-description: "/code-audit —— 仓库语料库范围的跨文件取证代码审计。"
+description: "跨文件审计代码库，或用 --lens craft 逐个文件审计。"
 machineTranslated: true
-sourceHash: "e3eda01338fca79b"
+sourceHash: "6d17ae91013f88b9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 审计员
-- **流水线位置：** 堡垒
+找出单看一个文件看不出的问题：紧耦合、分层被破坏、死代码或重复代码、类型和测试的缺口，以及通过了所有检查的逻辑错误。使用 `--lens craft` 时，它改为逐个文件评审可读性、命名、错误处理、复杂度和注释。尚未提交的改动，用你编程工具自带的改动评审。
 
-仓库语料库范围的跨文件取证代码审计。
+## 用法
 
-## 规范调用
-
-```bash
-/code-audit
+```text
+/code-audit path/to/repo/ [--lens forensic|craft|all] [--focus AREA_OR_PATH] [--dry-run]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/repo/` | 必填。仓库。 |
+| `--lens` | `forensic`（默认）跨文件查看，`craft` 逐个文件阅读，`all` 两者都做。 |
+| `--focus` | 对 `forensic`：`type-hints`、`coverage`、`dead-code`、`duplicates`、`architecture`、`logic` 或 `all`（默认）。对 `craft`：文件或文件夹。 |
+| `--dry-run` | 报告将检查什么，不写入任何内容。 |
 
-```bash
-/code-audit [path/to/repo/] [--focus AREA] [--dry-run]
-```
+## 前提条件
 
-## 输入
+`forensic` 视角需要：
 
-具有经批准的源码布局、测试覆盖率基线，以及（在 SHARED+ 级别）通过的 CI 闸门的宿主仓库
+- **通过的 CI**，适用于[严格级别](/docs/concepts/seriousness-tiers) `SHARED` 及以上。先修复失败的 CI；在 `PUBLIC_LAUNCH` 级别，这一条不可覆盖。
+- **测试覆盖率基线**。没有时它会问你如何继续。
 
-## 输出
+## 可设置的限值
 
-语料库级别的发现项位于 `_inputs/code-audit-findings.md`
+| 设置项 | 默认值 | 标记内容 |
+| --- | --- | --- |
+| `audit.coupling_hops` | 3 | 模块间的长调用链 |
+| `audit.duplicate_min_lines` | 6 | 重复的代码块 |
+| `audit.module_max_lines` | 500 | 过大的文件 |
+| `audit.class_max_lines` | 200 | 过大的类 |
+| `audit.feature_envy_calls` | 3 | 使用其他类多于自身类的代码 |
 
-## 下游
+## 写入的内容
 
-审计审查序列的取证代码审计阶段
-
-## 工作流阶段
-
-该命令分为六个取证式阶段：输入摄取、跨文件依赖遍历、类型提示与覆盖率审计、死代码与重复代码检测、架构完整性审计，以及附带校验门的发现项输出。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 质量门 FAIL | 输出未达到标准 | 修复输出并重新运行 |
-| 缺失输入文件 | 在 SHARED+ 级别未运行 CI 闸门，或缺少测试覆盖率基线 | 先运行宿主的 CI 流水线，然后重新运行 |
-
-## 示例
-
-```bash
-# Dry-run to preview what would happen
-/code-audit --dry-run
-
-# Execute against a repository root
-/code-audit path/to/repo/
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [主计划套件模板](/docs/reference/commands)
+`_inputs/code-audit-findings.md`。此前审计已报告过的发现项会标记出来；在认定导出的代码为死代码之前，它会先询问。见[各审计通用的规则](/docs/pipeline#rules-the-audits-share)。

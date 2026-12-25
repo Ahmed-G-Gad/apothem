@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A BEGIN marker with no END marker gets a numbered CHANGE step, not a delete.
 
 Every warning for such a marker (install and update, verify and doctor, the

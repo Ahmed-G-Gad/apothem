@@ -13,7 +13,7 @@ mcp_servers:
     env:
       TOKEN: ${DOCS_TOKEN}
 harnesses:
-  cursor:
+  grok-build:
     preferences:
       style: concise
 exclude_harnesses: [zed]

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Remove a target only as far as its install record shows Apothem wrote it.
 
 An install record carries the SHA-256 of each file the pass wrote (see
@@ -17,6 +15,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from apothem.lib.install_ledger import LedgerTarget
+from apothem.lib.next_command import ANY_UNINSTALL, ANY_UPDATE
 
 from .install_driver_backup import backup_existing
 from .install_driver_blocks import whole_block_left
@@ -347,6 +346,9 @@ def remove_written(
     those, ``kept_files`` for the rest); :func:`kept_file_warnings` reports
     them. Without *expected* (a rollback), such a target is compared with
     nothing, so it stays with a warning that says only that.
+
+    Returns:
+        What was removed or kept, or ``None`` when nothing is at *target*.
     """
     allowed = _write_boundary(allowed_root, install_root)
     entry = None if recorded is None else recorded.get(_path_text(target))
@@ -463,8 +465,8 @@ _NO_ACTIVE_INSTALL = (
 _EARLIER_RELEASE_UNSHIPPED = (
     "the install record (made by an earlier release) cannot show it is "
     "Apothem's, and this release writes nothing there to compare it with; "
-    "copy it first if you edited it, then run apothem update, then apothem "
-    "uninstall again"
+    f"copy it first if you edited it, then run {ANY_UPDATE}, then "
+    f"{ANY_UNINSTALL} again"
 )
 
 #: Why a path an earlier release recorded stays after a rollback, which
@@ -479,15 +481,15 @@ _EARLIER_RELEASE = (
     "the install record (made by an earlier release) cannot show it is "
     "Apothem's, and it differs from what this release writes; apothem update "
     "overwrites it with this release's file (after a backup), so copy it first "
-    "if you edited it, then run apothem update, then apothem uninstall again"
+    f"if you edited it, then run {ANY_UPDATE}, then {ANY_UNINSTALL} again"
 )
 
 #: The same for files kept in a folder.
 _EARLIER_RELEASE_FILES = (
     "the install record (made by an earlier release) cannot show they are "
     "Apothem's; apothem update overwrites them with this release's files "
-    "(after a backup), so copy any you edited first, then run apothem update, "
-    "then apothem uninstall again"
+    f"(after a backup), so copy any you edited first, then run {ANY_UPDATE}, "
+    f"then {ANY_UNINSTALL} again"
 )
 
 
@@ -510,6 +512,12 @@ def kept_file_warnings(
     (``kept_files``). Each warning names its files in ``detail``
     (``kept_files``). A result that is itself a warning already reports its
     target and is skipped, so nothing is reported twice.
+
+    Args:
+        results: The removal results to read.
+
+    Returns:
+        The warnings; empty when nothing was kept.
     """
     warnings = []
     for result in results:
@@ -552,6 +560,9 @@ def still_written(entry: LedgerTarget) -> bool:
     while it carries the whole block, both markers. A BEGIN marker left without
     its END does not count: the uninstall leaves that file as it is (see
     :func:`install_driver_blocks.whole_block_left`).
+
+    Returns:
+        ``True`` also for a path that exists under a record with no digests.
     """
     if entry.mode == "sentinel_merge":
         return whole_block_left(entry)

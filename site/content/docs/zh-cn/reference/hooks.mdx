@@ -1,107 +1,224 @@
 ---
 title: "钩子"
-description: "在 SessionStart、PreToolUse、PostToolUse 和 Stop 上触发的工具事件处理器，加载用于强制执行 git 隔离和计划纪律的消息上下文，并具有经过测试的运行时契约和按用户划分的状态。"
+description: "Apothem 的钩子在会话开始、工具调用前后和会话结束时做什么，在哪些工具上运行，如何调整或静音，以及可能出现的问题。"
 machineTranslated: true
-sourceHash: "679bb1dc3ebba207"
+sourceHash: "10d4b85b8c521e94"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-钩子在工具事件上触发，并加载助手视为附加系统提示词的消息上下文。接线位于 Claude Code 的 `settings.json` 钩子区块（引擎安装）或插件的 `hooks.json`（插件安装）、Codex 的 `hooks.json` 钩子文件、Qwen Code 的 `settings.json` 钩子映射、CodeBuddy 的 `.codebuddy/settings.local.json` 钩子键（仅 SessionStart 和 PostToolUse）、Kiro 钩子文件 `.kiro/hooks/apothem.json`（仅 SessionStart 和 PostCompact）、GitHub Copilot 钩子文件 `.github/hooks/apothem.json`（仅 sessionStart 和 postToolUse）、Windsurf（Devin Local）的 `.devin/config.local.json` 钩子键（仅 SessionStart 和 PostToolUse），以及 Cursor 项目钩子文件 `.cursor/hooks.json`（仅 sessionStart）中。
+钩子在助手开始会话、调用工具或停止时运行。Apothem 的钩子会给助手补充简短的指引。它们只提建议：只有[钩子限制](#各工具的钩子限制)下列出的两种应答能阻止工具调用。
 
-| 事件 | 超时 | 用途 |
-|-------|--------:|---------|
-| SessionStart | 30 秒 | 读取记忆、检查计划状态、报告就绪情况；在压缩之后，提供恢复上下文；标记自其基线以来已发生变化的知识库 |
-| PreCompact | 30 秒 | 在压缩之前验证状态已外部化（Codex、Qwen Code；不在 Claude Code 上注册） |
-| PostCompact | 30 秒 | 在压缩之后恢复工作状态（Codex、Qwen Code；不在 Claude Code 上注册） |
-| Stop | 60 秒 | 会话结束协议，需主动选择启用；关闭时，插件的钩子不启动 Python 即可应答，引擎安装的调度器不加载处理程序即可应答 |
-| PostToolUse | 10 秒（在 Claude Code 上无超时，钩子在后台运行） | 上下文大小建议：在第一个标记处保存状态，在第二个标记处告知操作者会话已经很长；每个压缩周期最多两次；在 Claude Code 上于后台运行 |
-| PreToolUse（shell：Bash、PowerShell、`run_shell_command`） | 10 秒 | Git 工件隔离、计划本地性、动态求值防护 |
-| PreToolUse（Write/Edit/NotebookEdit/apply_patch） | 10 秒 | 计划引用隔离、署名头、计划本地性、依赖防护与动态求值防护 |
-| PreToolUse（AskUserQuestion） | 10 秒 | `(Recommended)` 标记的格式正确性 |
+| 事件 | 作用 |
+|-------|---------|
+| SessionStart | 读取计划状态、[共享项目记忆](/docs/reference/directory-tree#shared-project-memory)以及工具自身不加载的其他记忆，列出[待办事项](#待办事项)，显示[设置提示](#设置提示)，并在上下文压缩后恢复工作状态 |
+| PreToolUse，shell 命令 | 不让计划引用和 AI 署名进入 git，让计划留在项目内；标记对不受信任输入的动态求值 |
+| PreToolUse，文件写入和编辑 | 不让计划引用进入代码库，让计划留在项目内；标记有风险的依赖和动态求值 |
+| PreToolUse，提问 | 检查提问是否正确标出推荐选项并给出理由 |
+| PreToolUse，每个工具（Claude Code） | [用量暂停](#用量暂停) |
+| PostToolUse | 随着[上下文逐渐填满](#上下文窗口大小)，先建议保存状态，再提示会话已经很长；记录一条[执行信号](#执行信号) |
+| PostToolUseFailure（Claude Code、GitHub Copilot） | 记录失败的调用，并在某个工具[持续失败](#连续失败)时给出建议 |
+| PreCompact、PostCompact | 在上下文压缩前要求保存状态，压缩后恢复状态 |
+| Stop | 会话结束规程，默认关闭（[开启方法](#运行时约定)） |
 
-## 调度器
+防护检查没有发现问题时什么也不添加。一旦触发，它会添加一条简短的建议性提示，说明发现了什么，并给出包含完整处理步骤的文件名。
 
-由引擎安装的钩子条目使用安装时解析出的解释器，通过绝对脚本路径调用调度器。模板携带 `${PYTHON_BIN}` 和 `${HARNESS_ROOT}` 令牌，安装程序会在安装时渲染它们。Claude Code 和 Qwen Code 将调度器物化到 `<harness-root>/.apothem/support/hooks/` 下；Codex 则物化到 `<harness-root>/hooks/` 下。Claude Code 条目使用 exec 形式（`command` 加 `args`），因此不需要 shell。Claude Code 插件以 `bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]` 的形式运行每个钩子，所用的是 Claude Code 的默认钩子 shell（在 macOS 和 Linux 上为 `sh`，在 Windows 上为 Git Bash）；该引导脚本会找到一个 Python 3.10+ 解释器并运行捆绑的调度器。它会把找到的解释器缓存在钩子状态目录（见下文）下的 `interpreter-path` 中，并在该程序仍然存在、名为 `python`（或 `python3`、`python3.12` 等）且该程序及其所在文件夹都不比缓存文件新时复用它，因此 PATH 探测只运行一次，而不是在每次工具调用之前都运行。在其文件夹中替换或重新链接该程序的升级会触发重新探测；在链接链更远处的切换（例如用 `update-alternatives` 进行的切换）则不会。删除该缓存文件即可强制重新探测。只有绝对路径的状态目录和绝对路径的缓存路径才会被采纳。
+## 钩子在哪里运行
 
-每条钩子命令都以 `-E -s` 启动 Python，插件的引导程序及其解释器探测也不例外。`-E` 让 Python 忽略 `PYTHONPATH` 和其他 `PYTHON*` 变量，`-s` 则排除你的用户 site-packages。钩子在助手打开的任意文件夹中运行，而 `PYTHONPATH` 中的空条目代表该文件夹，因此如果没有这些标志，放在那里的 `sitecustomize.py` 或 `json.py` 就会在钩子内部运行。钩子只使用标准库和它们自己的文件。调度器和合规闸门会自行以 UTF-8 读取输入，因为 `-E` 也会关闭 `PYTHONUTF8` 和 `PYTHONIOENCODING`。
-
-每个表面为每个事件与匹配器注册一个调度器条目，列出该匹配器评估的每条消息：一个进程只读取一次载荷，运行每个防护，并以一个信封作答，因此一次 Write 只启动一个调度器，而不是每个防护各启动一个。Claude Code 引擎安装还会在 Write 和 Edit 上将合规闸门（`gate.py --hook`）作为单独的条目运行。在未安装 Git for Windows 的 Windows 上，请使用引擎安装（`apothem install --harness claude-code`），其 exec 形式的钩子不需要 shell。调度器是一个独立的标准库脚本：它会自行引导 `sys.path`，因此宿主上无需可导入的 `apothem` 包。在源码检出中，模块形式 `python -m apothem.hooks.dispatch <event>`（配合 `PYTHONPATH=src`，并从检出根目录运行：`-m` 会先从当前文件夹读取模块）会为开发运行相同的代码。适配器写入的命令以 `-E -s` 按路径运行该脚本。调度器加载 `hooks/lib/resolve_root.py` 以进行生态根目录解析，并委托给 `hooks/emit_hook_context.py` 和 `hooks/session_start_bootstrap.py`。
-
-## 厂商契约
-
-非 Claude Code 的工具运行同一个调度器，并在脚本之后加上 `--contract <id>`，例如 `"<python>" -E -s "<project>/.apothem/support/hooks/dispatch.py" --contract codebuddy SessionStart`。契约（`hooks/lib/vendor_contract.py`）将厂商的事件与工具名拼写以及载荷键转换为处理器读取的 Claude 形状，将信封改写为厂商读取的形状，并丢弃厂商不会交给模型的事件。不带该标志时，不进行任何转换，输出逐字节就是 Claude 信封。该标志是调度器已文档化命令行的一部分：`dispatch.py [--contract <id>]
-<Event> [<message> ...]`。
-
-| 契约 | 读取 | 输出 | 交付的事件 |
-| --- | --- | --- | --- |
-| `codebuddy` | Claude 的 stdin | Claude 信封 | SessionStart、UserPromptSubmit、PostToolUse |
-| `devin` | 带小写工具名（`exec`、`write`、`edit`）的 Claude stdin；项目根目录取自 `DEVIN_PROJECT_DIR` | Claude 信封 | SessionStart、UserPromptSubmit、PostToolUse |
-| `cursor` | camelCase 事件、`conversation_id`、`workspace_roots` | `{"additional_context": ...}` | SessionStart |
-| `copilot` | camelCase 的 `sessionId`、`toolName`、`toolArgs`，或 PascalCase 加 snake_case 的形式 | `{"additionalContext": ...}` | SessionStart、PostToolUse、Notification |
-| `kiro` | 类 Claude 的 stdin、Kiro 工具 id（`execute_bash`、`fs_write`、`str_replace`） | 纯文本 | SessionStart、UserPromptSubmit、PostCompact |
-| `claude` | Claude 的 stdin | Claude 信封 | 每个事件 |
-
-`codebuddy`、`copilot`、`cursor`、`devin` 和 `kiro` 契约目前由某个 Apothem 适配器安装（`devin` 由 Windsurf 适配器安装）；`claude` 契约证明默认命令行未被改变。调度器在每种契约下都保持建议性：没有任何形状携带权限、决定、阻断或改写后的工具输入。
-
-Cursor 和 Devin Local 除了加载自身的钩子外，还会加载 Claude Code 设置文件中的钩子，因此当同一台机器上也有 Apothem 的 Claude Code 安装时，可能会运行两套钩子。SessionStart 引导只交付一次：厂商自己的命令（`--contract cursor` 或 `--contract devin`）与 Claude Code 副本（即默认命令行）在钩子状态目录中按会话和来源共享一个标记，后运行的那一个保持静默。只有当进程环境指明宿主（`CURSOR_PROJECT_DIR`、`CURSOR_VERSION` 或 `DEVIN_PROJECT_DIR`）时，默认命令行才会参与；在 Claude Code、Codex 和 Qwen Code 下，它从不读取该标记。该标记的约束持续十秒，因此同一会话之后的一次启动（例如第二次压缩）仍会交付其恢复上下文。PostToolUse 计数器不做去重，因此上下文大小计数器会在两处同时运行，并会提前达到其阈值。安装会打印一条说明，指出用于关闭该导入的厂商开关（Cursor 的“Include Third-Party Plugins, Skills, and Other Configs”；Devin 的 `read_config_from.claude`）。
-
-命令只在厂商会把其输出交给模型的地方注册。Kiro 在 `SessionStart` 和 `UserPromptSubmit` 时将钩子的 stdout 加入上下文，并在压缩之后把 `PostCompact` 钩子的输出加入对话，因此 Kiro 文件注册 `SessionStart` 和 `PostCompact`。Copilot 从 `sessionStart` 和 `postToolUse` 读取 `additionalContext`，而从 `preToolUse` 只读取权限字段，因此 Copilot 文件以其 camelCase 名称注册这两个事件，且不注册任何防护。每个 Copilot 条目都带有一个 `bash` 命令和一个 `powershell` 命令。这两个文件都归 Apothem 所有，并写明执行安装那台机器的解释器和项目路径；各工具页面说明了这对仓库提交的文件意味着什么。
-
-Devin Local 从 `SessionStart`、`UserPromptSubmit` 和 `PostToolUse` 读取 `additionalContext`，且未为 `PreToolUse` 文档化任何此类字段，因此 Windsurf 的注册包含 `SessionStart` 和 `PostToolUse`，且不带匹配器（Devin 的匹配器是正则表达式，省略时匹配所有工具）。它写入本地覆盖文件 `.devin/config.local.json`，Devin 将该文件文档化为已被 gitignore，并自行通过 `.git/info/exclude` 将其排除在 git 之外。Cursor 的 `sessionStart` 钩子会将 `additional_context` 加入对话的初始上下文；第一个版本只注册该事件。Cursor 的 `.cursor/hooks.json` 是唯一的项目钩子文件，因此它归操作者所有：安装会向其中合并一个条目，保留操作者的条目和键，拒绝处理它无法无损改写的文件，并通过命令中的调度器路径识别自己的条目。Cursor 桌面应用在 Windows 上通过 PowerShell 运行钩子命令，因此在 Windows 宿主上，命令以 `& ` 开头。
-
-在全部五个文件中，只要某个条目的命令以 `--contract <id>` 运行 `.apothem/support/[<harness>/]hooks/dispatch.py`，无论它写入时位于哪个项目路径下，该条目都属于 Apothem。因此，被重命名、移动或克隆的项目只保留一套条目，而你自己的钩子（例如你自己树中的 `hooks/dispatch.py` 或 `python -m apothem.conformity.gate`）绝不会被替换或移除。一旦文件中不再剩下任何 Apothem 条目，`apothem verify` 就会报告该注册缺失；无法读取该文件的卸载会将其报告为已跳过。包含 `$`、反引号、双引号或反斜杠的项目路径或解释器路径会在安装时被拒绝并指明该路径，因为加引号的命令会运行另一个文件。
-
-## 消息上下文
-
-按事件划分的 Markdown 上下文位于 `src/apothem/hooks/messages/` 下：
-
-- 会话生命周期：`sessionstart.md`、`skill-index.md`、`precompact.md`、`postcompact.md`、`stop.md`、`posttooluse-proactive-compaction.md`
-- Shell 调用：`pretooluse-bash.md`、`pretooluse-bash-plan-guard.md`
-- 文件写入：`pretooluse-write.md`、`pretooluse-edit.md`、`pretooluse-notebookedit.md`、`pretooluse-write-plan-guard.md`、`pretooluse-write-header-guard.md`、`pretooluse-edit-header-guard.md`、`pretooluse-conformity.md`
-- 针对内容的防护：`pretooluse-dependency-guard.md`、`pretooluse-eval-guard.md`
-- 提问：`pretooluse-askuserquestion-recommended.md`
-
-在 Claude Code 上，`postcompact.md` 由 SessionStart 钩子在会话于压缩后恢复时提供，因为 Claude Code 不会将 PreCompact 或 PostCompact 钩子的输出传递给助手。
-
-`skill-index.md` 是生成的，而非手写的：`scripts/dev/generate_skill_index.py` 从技能与命令目录渲染它，每个任务组一行，手动技能显示为 `/apothem:<name>`。在 Claude Code 上，当该文件存在时，SessionStart 钩子会将其加入会话上下文。它之所以存在，是因为一旦技能列表超出其字符预算，Claude Code 就会从列表中丢弃技能描述，而该索引让每个技能都能按任务被找到。插件安装将手动技能显示为 `/apothem:<name>`；引擎安装则去掉该前缀。该文本保持在 1,600 个字符以内，并且当已提交的文件不再与目录匹配时，`generate_skill_index.py
---check` 会失败。
-
-当 Apothem 仅作为 Claude Code 插件运行时，启动时不会加载任何规则文件。此时 SessionStart 钩子会添加一个指向捆绑的 `rules/` 目录的简短指引。如果该目录包含 `apothem-rule-index.md`，该指引还会以简短形式给出四条核心规则，每条一行，因为在这种姿态下没有任何东西会加载它们（`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`）。它告诉会话在开展某条核心规则所约束的工作之前先完整读取该规则，并点出该索引，索引说明了针对哪项任务应读取哪条规则。规则文件和索引文本都不会被内联，因此会话不再需要在第一项任务之前读取约 35 KB 的规则。`session-closure` 约束的是收尾消息，因此该指引要求在会话结束时读取它。同样，会话启动时的合规消息要求在你亲自编写产物之前读取 `pre-emission-gate.md`，而不是在把任务交给子代理之前。
-
-当项目包含由 `knowledge-wiki` 技能创建的知识库时，SessionStart 钩子会将其指纹与上一次基线时记录的指纹进行比较；如果两者不同，就添加一行建议使用该技能的漂移模式（`--mode drift --kb <path>`）。指纹是页面数加上最新的日志条目；记录的副本是该知识库 `log.md` 中最新的一行 `baseline`，而只有漂移模式会写入它。钩子按顺序查看项目根目录下的四个路径：`knowledge-base/`、`wiki/`、`docs/knowledge-base/` 和 `docs/wiki/`，并且只考虑同时包含 `index.md` 和 `log.md` 的目录。没有知识库的项目付出的开销不到一毫秒。有知识库时，钩子最多读取 `log.md` 的最后 256 KiB，并列出三个扁平目录；它从不遍历整棵树，也从不写入。这一行只携带一个固定路径、一个日期和两个页面数，绝不包含来自知识库的文本。当没有知识库、没有基线、没有变化，或存在它无法读取的文件时，它保持静默；并且它会在每个会话中重复出现，直到漂移模式记录新的基线。位于任何其他路径的知识库在每种技能模式下都能工作，但不会获得会话开始时的这一行。
-
-当某个上下文文件的事件触发、且其上下文参数已在设置文件中注册时，调度器会加载该文件。许可证注释行和结尾的 `## Bindings` 部分会在文本到达助手之前被移除；两者都是为维护者和合规闸门而存在的。
-
-什么都没发现的防护不注入任何内容。触发的防护只注入其消息的 `## Advisory` 部分，并填入它发现的内容（路径、标识符、原语），随后是 `Full procedure: <message-file>`。文件的其余部分是完整流程，助手只在需要细节时才读取。防护判断“在项目内部”时，以工具调用工作目录之上的 git 根目录为准，绝不以安装钩子的那棵树为准。
-
-## 运行时契约
-
-每个已注册的钩子命令都满足同一份契约，由 `tests/hooks/test_hook_contract.py` 在插件、Claude Code 引擎安装、Codex、Qwen Code 和 CodeBuddy 安装上进行检查（Kiro、Copilot、Cursor 和 Windsurf 文件由 `tests/hooks/test_native_hook_registrations.py` 对照其契约检查，并由 `tests/integration/test_native_hook_files_roundtrip.py`、`test_cursor_hooks_roundtrip.py` 和 `test_windsurf_hooks_roundtrip.py` 按厂商的运行方式运行）：
-
-- **可从普通检出运行。** 以 0 退出，且标准输出为空或为一个 JSON 对象。没有任何钩子依赖文件的可执行位。
-- **只注册一次。** 每个事件与匹配器在每个表面上只有一个调度器条目，列出它评估的每条消息，因此一个防护绝不会在一次工具调用上运行两次。
-- **有界。** 任何输出的文本都不超过 10,000 个字符。依赖防护仅在写入的目标是依赖清单或锁文件时才发声，动态求值防护仅在内容或命令包含求值原语或不安全的反序列化原语时才发声。压缩建议每个压缩周期最多触发两次。
-- **使用工具会传递的通道。** PreToolUse 指引通过 `hookSpecificOutput` 传递；AskUserQuestion 防护返回 `additionalContext`，或在选择启用严格模式时返回 `permissionDecision: deny`。Claude Code 会丢弃 PreCompact 和 PostCompact 的输出，因此在 Claude Code 上，压缩后的恢复上下文会随来源为 `compact` 的 SessionStart 事件一同到达。
-- **绝不运行项目代码。** 引导脚本解析其自身的已安装树，绝不从已打开的项目中获取脚本。会话开始指引从已安装树中读取；项目目录仅用于读取计划和记忆摘要以及进行知识库漂移检查。
-- **失败时放行。** 缺失的消息文件、缺失的解释器或损坏的状态都会产生退出码 0 和一个有效的信封。
-
-| 变量 | 默认值 | 效果 |
+| 工具 | 事件 | 注册位置 |
 | --- | --- | --- |
-| `APOTHEM_HOOKS_DISABLE` | 未设置 | `1`、`true`、`yes` 或 `on` 会使每个经调度器路由的钩子以及引擎安装的合规闸门钩子静默 |
-| `APOTHEM_SESSION_END_ENABLED` | 关闭 | `1`、`true`、`yes` 或 `on` 会在 Stop 时启用会话结束协议。返回上下文的 Stop 钩子会让助手继续，因此该协议每个会话会多花费一个轮次；在紧随一次由钩子驱动的继续之后的停止上，它绝不会触发 |
-| `APOTHEM_SESSION_END_MIN_STOPS` | `3` | 会话结束协议可以触发之前所需的轮次结束次数 |
-| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | 开启 | `0`、`false`、`no` 或 `off` 会使压缩建议静默 |
-| `APOTHEM_CONTEXT_WINDOW_TOKENS` | 未设置 | 上下文窗口大小；设置了它（或 Claude Code 的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`）时，建议在窗口的 50% 和 75% 处触发，否则在 120,000 和 250,000 个令牌处触发 |
-| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | 每个建议窗口内的工具调用次数，仅在无法测量上下文大小时使用 |
-| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | 每个建议窗口内的工具输出字节数，仅在无法测量上下文大小时使用 |
-| `APOTHEM_HOOK_STATE_DIR` | 见下文 | 存放按会话钩子状态的目录 |
-| `APOTHEM_CONFORMITY_STRICT` | 未设置 | `1`、`true`、`yes` 或 `on` 会使 AskUserQuestion 防护拒绝格式错误的问题而不只是给出建议，并使引擎安装的合规闸门钩子阻止存在发现项的写入 |
+| Claude Code（插件） | SessionStart、PreToolUse、PostToolUse、PostToolUseFailure、Stop | 插件的 `hooks.json` |
+| Claude Code（CLI 安装） | 同上，另在 Write 和 Edit 上运行合规闸门 | `settings.json` |
+| Codex | SessionStart、PreToolUse、Stop | `hooks.json` |
+| Qwen Code | SessionStart、PreToolUse、Stop | `settings.json` |
+| CodeBuddy | SessionStart、PostToolUse | `.codebuddy/settings.local.json` |
+| Windsurf（Devin Local） | SessionStart、PostToolUse | `.devin/config.local.json` |
+| GitHub Copilot | sessionStart、postToolUse、postToolUseFailure | `.github/hooks/apothem.json` |
+| Kiro | SessionStart、PostCompact | `.kiro/hooks/apothem.json` |
+| Grok Build（桌面版和终端版） | sessionStart | `.cursor/hooks.json` |
 
-压缩建议根据会话记录中最新的用量记录（输入令牌加缓存令牌）测量上下文，因此它反映的是模型实际持有的内容。该大小的骤降标志着一次压缩，并会重新开始两次建议的额度。在没有会话记录可用的地方，它改为统计工具调用次数和输出字节数。
+其他工具没有钩子，指引由规则承载。只有当某个工具会把事件的输出交给助手时，才注册该事件。Claude Code、Codex 和 Qwen Code 对两个压缩事件的输出都不传递，因此在那里，恢复文本随压缩后的会话开始事件一起送达。
 
-按会话的钩子状态位于一个以模式 `0700` 创建的按用户目录中：设置了 `APOTHEM_HOOK_STATE_DIR` 时使用它，否则对 Claude Code 插件使用 `${CLAUDE_PLUGIN_DATA}/state`，否则使用 `$XDG_STATE_HOME/apothem`，否则使用 `~/.local/state/apothem`（在 Windows 上为 `%LOCALAPPDATA%\apothem\state`）。
+### 各工具的钩子限制
 
-## 生成的钩子消息清单
+| 事件 | 时间限制 | 超时、失败或无人应答时 | 如何防止循环 |
+| --- | --- | --- | --- |
+| SessionStart | 30 s | 会话在没有这部分上下文的情况下开始 | 每次启动触发一次 |
+| PreToolUse | 30 s | 工具照常运行；例外是 `-p` 运行中的用量暂停，Claude Code 会拒绝该调用 | 每次调用应答一次；无人批准时，用量暂停最多询问三次 |
+| Claude Code 上的 PostToolUse、PostToolUseFailure | 无：在后台运行 | 跳过建议，或不记录这次失败 | 每个压缩周期最多 `context.advisory_limit` 条建议性提示；每一串连续失败只给一行 |
+| CodeBuddy、Windsurf、GitHub Copilot 上的 PostToolUse | 30 s | 跳过建议 | 同上 |
+| GitHub Copilot 上的 postToolUseFailure | 30 s | 不记录这次失败 | 每一串连续失败只给一行 |
+| PreCompact、PostCompact | 30 s | 跳过这部分上下文 | 每个事件应答一次 |
+| Stop | 60 s | 会话正常结束 | 每个会话一次；`stop_hook_active` 为 `true` 时不输出任何内容 |
+
+后台钩子从不延迟工具结果，也不让会话一直挂着。CLI 安装会给这两个条目写入 30 秒的限制：Claude Code 会忽略它，但 Grok Build 桌面应用和 Devin Local 会导入该设置文件，并在前台运行其中的钩子。
+
+除你开启的会话结束规程外，没有任何钩子要求助手继续工作；开启该协议后，每个会话会多花一个回合。钩子失败不会阻止工具调用，唯一例外是插件的钩子在[没有 bash 的 Windows](#没有-bash-的-windows) 上运行时。
+
+有两种应答会有意阻止工具调用：
+
+- 用量达到暂停点后，[用量暂停](#用量暂停)会在工具运行前先问你。
+- 设置了 `APOTHEM_CONFORMITY_STRICT` 时，提问防护检查和 CLI 安装的合规闸门会阻止它们发现的问题。
+
+## 配置档案中的设置
+
+钩子读取 `~/.config/apothem/profile.yaml` 中共享的 `orchestration`、`context` 和 `memory` 区块，仅装插件的安装也一样。它们不读取 `harnesses.<id>` 下的覆盖项。没有配置档案，或某个区块读不出来时，沿用默认值。[运行时约定](#运行时约定)中的环境变量优先于配置档案。
+
+| 设置项 | 默认值 | 作用 |
+| --- | --- | --- |
+| `orchestration.notify_setup` | `true` | 显示[设置提示](#设置提示) |
+| `orchestration.limits.save_state_at_percent` | `50` | 第一条建议性提示（保存状态）在上下文窗口占用达到该比例时触发。`null` 表示关闭 |
+| `orchestration.limits.compact_at_percent` | `75` | 第二条提示（会话已经很长）在达到该比例时触发。`null` 表示关闭 |
+| `orchestration.limits.pause_at_usage_percent` | `90` | 某个用量窗口达到该比例时，[用量暂停](#用量暂停)会询问你。`null` 表示关闭 |
+| `orchestration.limits.pause_at_five_hour_percent`, `pause_at_seven_day_percent`, `pause_at_spend_percent` | `null` | 仅用于某一个窗口的暂停点。`null` 表示使用 `pause_at_usage_percent`；`false` 表示从不为该窗口询问 |
+| `orchestration.routing.failure_streak` | `3` | 同一工具连续失败多少次后给出[建议行](#连续失败)。`null` 表示关闭 |
+| `orchestration.refine_prompts` | `true` | 在仅装插件的安装上，会话开始时要求助手先复述每个请求再行动；CLI 安装把同样的指示写入指令文件。见[提示词完善](/docs/reference/model-routing#prompt-refinement) |
+| `context.advisory_limit` | `2` | 每个压缩周期的建议性提示条数。`1` 表示只保留最先到期的那条。大于 2 的值仅在无法测量上下文大小时才有意义 |
+| `context.advisory_tool_calls`, `context.advisory_output_bytes` | `18`, `20000` | 无法测量上下文大小时，每条建议性提示对应的工具调用次数和输出字节数 |
+| `context.unknown_window_tokens` | `120000`, `250000` | 窗口大小未知时的两个标记点（`save_state`、`compact`） |
+| `context.session_end_min_stops` | `3` | 会话结束规程可以触发前需经过的回合结束次数 |
+| `context.open_items_shown` | `5` | 会话开始时列出的待办事项和待处理信号各多少条 |
+| `memory.index_max_lines`, `memory.consolidate_after_sessions` | `200`, `null`（从不） | [记忆整理](#记忆整理)提示行何时出现 |
+| `memory.review_notice_days` | `7` | 两次“有经验记录待评审”提示之间相隔的天数 |
+
+### 用量暂停
+
+在 Claude Code 上，当某个用量窗口（五小时、七天或消费上限）达到其暂停点时，下一次工具调用会问你是否继续。提问会写明是哪个窗口、已用比例、本地重置时间，以及由哪个设置项触发。
+
+会话中的每次工具调用（包括子代理的调用）都会询问，直到你批准了一次且该调用已经运行。此后该窗口在重置之前不再询问。如果你什么都不批准，主对话或某个子代理询问满三次后就停止询问：下一次调用照常运行，助手会被告知完成当前步骤、保存状态并停下。同时发出的多次调用算作一次。
+
+`limits.pause_at_usage_percent` 是所有窗口的暂停点。要给某个窗口单独设置：
+
+```bash
+apothem profile set orchestration.limits.pause_at_five_hour_percent 85
+apothem profile set orchestration.limits.pause_at_seven_day_percent false
+```
+
+**它依赖 Apothem 的状态栏**，状态栏会保存 Claude Code 报告的用量。如果你用的是别的状态栏、你的订阅方案不报告用量，或者会话还没有收到第一个回复，就不会暂停。
+
+无人能应答时：
+
+- **在 `dontAsk` 权限模式下**，工具照常运行，助手会被告知完成当前步骤、保存状态并停下。
+- **在非交互的 `-p` 运行中**，Claude Code 拒绝发起询问的调用，最多三次，助手会读到原因。之后的调用照常运行。
+
+Claude Code 也可以自行等待上限重置：启用 [`autoContinueAtUsageLimit`](https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit)（默认开启）时，它在打开的会话中等待，并在重置后继续。用量暂停发生在达到上限之前，并会等你答复，因此如果要让会话跨过上限持续运行，请为它关闭暂停。
+
+要关闭 Apothem 的暂停，把 `limits.pause_at_usage_percent` 设为 `null`；单独设置了百分比的窗口仍会询问。其他工具不向 Apothem 报告用量；在那些工具上，指引要求助手在工具自身警告即将达到上限时停下来询问。对 Apothem 注册了钩子的每个工具，其约定文件 `src/apothem/harnesses/<name>/STANDARD-CONVENTION-PIN.md` 的 Usage Signals 一节写明了厂商的文档说法以及查阅日期。
+
+### 上下文窗口大小
+
+建议性提示根据会话记录测量上下文大小，并与按以下顺序找到的第一个窗口大小比较：
+
+1. `APOTHEM_CONTEXT_WINDOW_TOKENS`。
+2. Claude Code 的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`。
+3. Apothem 状态栏为该会话记录的窗口：即 Claude Code 进行压缩的位置，它可能远小于模型的完整窗口。对 1,000,000 token 窗口的模型，Claude Code 默认在接近 400,000 时压缩。
+
+三者都没有时，标记点取 `context.unknown_window_tokens`。没有会话记录时，钩子改为统计工具调用次数和输出字节数。大小骤降视为发生了一次压缩，并开始新的周期。
+
+### 缓存时间
+
+Claude Code 把对话保存在提示缓存中五分钟；订阅用户在套餐内用量范围内则保存一小时。之后，下一个请求会按全价重新读取整个上下文。当缓存已过期且上下文超过保存状态的标记点时，钩子会跳过第一条建议性提示，立即要求保存状态。随后它建议从已保存的状态开始一个新会话，因为[长时间中断后再压缩](https://code.claude.com/docs/en/prompt-caching#compacting-the-conversation)同样会按全价重新读取整个上下文。缓存有效期依次取自 `CLAUDE_CODE_PROMPT_CACHE_TTL`（`5m` 或 `1h`）、`ENABLE_PROMPT_CACHING_1H`；再否则，状态栏保存过用量记录时为一小时，没有时为五分钟。
+
+### 执行信号
+
+当 `orchestration.blender` 开启时（默认开启），每次工具调用会向项目工作区中的 `routing/signals.jsonl` 添加一行，[`apothem routing`](/docs/cli-reference/routing) 会读取它：
+
+```json
+{"ts":"2026-12-21T10:00:00Z","session":"…","tool":"Bash","duration_ms":1520,"outcome":"ok","model":"…"}
+```
+
+- `outcome` 取值为 `ok`、`error` 或 `interrupted`。工具不提供 `duration_ms` 和 `model` 时，它们为 `null`；对于未指明模型的子代理，`model` 也为 `null`。
+- 只记录已经有 `.apothem/` 文件夹，或有配置档案 `workspace` 区块所指定文件夹的项目。当 `workspace.scope: user-home` 时，所有项目共用一个文件。
+- 超过 5 MB 后，该文件移动为 `signals.jsonl.1`。
+- 把 `orchestration.blender` 设为 `false` 即可停止记录。
+
+**失败的调用**。你取消的调用，或开始前就被拒绝的调用，Claude Code 不发送任何事件，因此记录中没有它们。GitHub Copilot 通过单独的事件报告失败的调用，Apothem 会记录。CodeBuddy 和 Windsurf（Devin Local）在结果表明失败时记录失败。只有为 Windsurf 安装了 Apothem 时，Devin Local 的调用才会被记录，通过它导入的 Claude Code 设置不会记录。
+
+**经验记录**。当 `enforcement.learning_loop` 开启时（默认关闭），失败的调用还会作为一条观察记录保存到工作区的 `learning/` 文件夹；子代理的失败记在该子代理名下。被中断的调用不保存。此功能需要插件随附的 `apothem` 包；无法加载它时，什么也不保存。
+
+每次会话开始时，包括上下文压缩之后，只要 `learning/lessons/main.md` 中有内容，就会要求助手先读它；当子代理有经验记录时，还会要求助手在给该子代理的任务说明中写明它自己的经验记录文件。只要有经验记录等待评审，会话开始时就会显示一行，给出记录数量和用于分组的命令（[`apothem learning review`](/docs/cli-reference/learning)），并统计 `.apothem/learning/skills/` 下等待中的技能草稿数量。助手在运行该命令前会先征求同意。它还会记录你做出的纠正或你确认过的做法：
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>"
+```
+
+`--kind` 为 `correction` 或 `confirmation`；`--agent <name>` 把记录归到某个子代理名下。在插件安装上，会话开始时会改为把插件自带的命令告诉助手。`enforcement.learning_loop` 关闭时不记录任何内容。
+
+### 连续失败
+
+当同一工具连续失败达到 `orchestration.routing.failure_streak` 次时，会有一行建议：先读错误信息、找出原因，再按 `orchestration.routing.escalation` 指定的顺序向上升一级。计数按会话、子代理和工具分别保存；一次成功即清零。它从不更改模型或推理强度。当 `orchestration.blender` 为 `false`、`routing.strategy` 为 `task-class` 或 `failure_streak` 为 `null` 时，以及在不报告失败的工具上，此功能关闭。
+
+## 会话开始时的提示
+
+### 设置提示
+
+一行内容，列出当前设置，以及用于修改它的 `apothem profile set orchestration.<key> <value>` 命令。还没有配置档案时，它列出默认值并给出 `apothem profile init`。它只在新会话中显示，恢复会话、清空、压缩或分叉之后不显示。
+
+Claude Code、CodeBuddy、Codex 和 Qwen Code 直接把它显示给你。在其他工具上，会要求助手在第一条回复中告诉你：在 GitHub Copilot、Grok Build、Kiro 和 Windsurf（Devin Local）上由钩子提出要求，在 Apothem 未注册会话开始钩子的工具上由指令文件提出要求。
+
+### 待办事项
+
+钩子先列出 `.apothem/open-items.md` 中未勾选的条目，再列出 `.apothem/signals.md` 中的条目（某个会话注意到的新工作，或某次发布遗留的工作），每类最多 `context.open_items_shown` 条。格式见[目录树](/docs/reference/directory-tree#the-project-workspace)页面。
+
+### 记忆整理
+
+当某个记忆索引（工具自己的或共享的）超过 `memory.index_max_lines` 行（每种大小只提示一次），或经过 `memory.consolidate_after_sessions` 个新会话后，会有一行提示要求整理记忆。助手在改动任何记忆前都会先征求同意。
+
+### 使用 Apothem 之前的工作
+
+当项目中有旧版的 `.plans/` 文件夹，或者在尚未向 `.apothem/adopted/` 纳入任何内容之前，项目根目录有计划、规格说明或笔记文件，或 Claude Code、Gemini CLI 或 Qwen Code 为该项目保存了记忆时，会有一行建议运行 [`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work)。钩子不移动任何东西。每个项目只显示一次，仅当它所指的内容发生变化时才再次显示。
+
+### 知识库漂移
+
+当由 `knowledge-wiki` 技能创建的知识库在上次基线之后发生变化时，会有一行建议使用该技能的漂移模式，并在每个会话重复出现，直到该模式记录了新的基线。钩子只查找 `knowledge-base/`、`wiki/`、`docs/knowledge-base/` 和 `docs/wiki/`；其他位置的知识库不会得到提示。
+
+### 技能索引和插件规则
+
+在 Claude Code 上，会话开始时会添加一份按任务分类的 Apothem 技能简表，因为当 Claude Code 自己的列表过长时，它会丢弃技能描述。只在你要求时运行的技能显示为 `/apothem:<name>`。
+
+仅装插件的安装在启动时不加载任何规则文件。在这种安装上，会话开始时用每条一行的方式给出四条核心规则，说明如何处理请求以及工作会经过哪些环节，并指向随附的规则索引，因此只有任务需要时才完整读取某条规则。
+
+## 没有 bash 的 Windows
+
+插件的钩子命令以 `bash` 开头。在 Windows 上，如果安装了 Git for Windows，Claude Code 在 Git Bash 中运行它们；否则在 PowerShell 中运行，命令会失败。此时工具调用会照常进行，但没有 Apothem 的检查。较旧的 Claude Code 仍可能阻止它们：[钩子参考](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)指明了首个读取该设置的版本。Windows 为 WSL 附带的 `bash.exe` 不算。
+
+安装 Git for Windows，或改用 CLI 安装 `apothem install --harness claude-code`，它的钩子不需要 shell。[`apothem doctor`](/docs/cli-reference/doctor) 会把这个问题报告为 `hook.plugin_shell_missing`。
+
+## 一台机器上的两个工具
+
+Grok Build 桌面应用和 Devin Local 也会加载 Claude Code 设置中的钩子，因此若为两者都安装了 Apothem，可能有两套钩子同时运行。会话开始文本只送达一次。上下文建议性提示则不然：两处都会计数，提示会提前出现。安装过程会给出关闭导入的开关：Grok Build 的“Include Third-Party Plugins, Skills, and Other Configs”，或 Devin 的 `read_config_from.claude`。
+
+## 你自己的钩子
+
+在你也可以编辑的文件（例如 `.cursor/hooks.json`）中，安装过程添加自己的条目，保留你的条目；如果无法无损地重写该文件，则拒绝处理。它通过条目运行的 `.apothem/support/…/dispatch.py --contract <id>` 命令识别自己的条目，因此项目改名或移动后仍只保留一套，你的钩子也绝不会被替换或移除。卸载时如果读不了该文件，会把它报告为已跳过。
+
+- **条目中写明了执行安装的那台机器上的解释器路径和项目路径**。各工具页面说明了这对提交到仓库的文件意味着什么。
+- **含有 `$`、反引号、双引号或反斜杠的项目路径或解释器路径会被拒绝**，因为加引号的命令会运行另一个文件。
+
+## 运行时约定
+
+- **不运行任何项目代码**。钩子只加载自身安装的文件和标准库，并以 `-E -s` 启动 Python，因此会忽略 `PYTHONPATH` 和所打开文件夹中的 `json.py`。读取项目仅用于计划、记忆和知识库摘要。
+- **钩子出错时放行**。文件缺失或状态损坏时返回空应答，而不是报错。
+- **输出有上限**：最多 10,000 个字符。
+- **需要 Python 3.10 或更高版本**。插件查找一次后会记住它。如果你以插件察觉不到的方式切换了解释器，请删除[状态文件夹](#钩子状态)中的 `interpreter-path`。
+
+| 变量 | 默认值 | 作用 |
+| --- | --- | --- |
+| `APOTHEM_HOOKS_DISABLE` | 未设置 | `1`、`true`、`yes` 或 `on` 让所有 Apothem 钩子静音，包括 CLI 安装的合规闸门 |
+| `APOTHEM_SESSION_END_ENABLED` | 关闭 | `1`、`true`、`yes` 或 `on` 开启会话结束规程 |
+| `APOTHEM_SESSION_END_MIN_STOPS` | `context.session_end_min_stops` | 该协议可以触发前需经过的回合结束次数 |
+| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | 开启 | `0`、`false`、`no` 或 `off` 让上下文建议性提示静音 |
+| `APOTHEM_CONTEXT_WINDOW_TOKENS` | 未设置 | [上下文窗口大小](#上下文窗口大小)，以 token 计 |
+| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `context.advisory_tool_calls` | 无法测量大小时，每条建议性提示对应的工具调用次数 |
+| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `context.advisory_output_bytes` | 无法测量大小时，每条建议性提示对应的输出字节数 |
+| `APOTHEM_HOOK_STATE_DIR` | 见下文 | 钩子状态所在的文件夹 |
+| `APOTHEM_CONFORMITY_STRICT` | 未设置 | `1`、`true`、`yes` 或 `on` 让提问防护检查和 CLI 安装的合规闸门阻止它们发现的问题 |
+
+### 钩子状态
+
+钩子在只有你能读取的文件夹中保存按会话区分的小文件：设置了 `APOTHEM_HOOK_STATE_DIR` 时用它，否则 Claude Code 插件用 `${CLAUDE_PLUGIN_DATA}/state`，再否则用 `$XDG_STATE_HOME/apothem`，最后用 `~/.local/state/apothem`（Windows 上为 `%LOCALAPPDATA%\apothem\state`）。状态栏记录的内容使用相同顺序，但不含插件文件夹，因为 Claude Code 不向状态栏提供该变量。
+
+[钩子文件夹的 README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md) 介绍了分发器、各工具使用的约定以及如何添加事件。
+
+## 自动生成的钩子消息清单
 
 {/* apothem:generated-reference:start */}
 
@@ -109,17 +226,17 @@ Devin Local 从 `SessionStart`、`UserPromptSubmit` 和 `PostToolUse` 读取 `ad
 | --- | --- | --- |
 | `postcompact` | Post-compaction Blind Bootstrap. Restore working state from durable files; conversation context is now compressed. | [`src/apothem/hooks/messages/postcompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/postcompact.md) |
 | `posttooluse-proactive-compaction` | Proactive-compaction tracker for PostToolUse tool calls. | [`src/apothem/hooks/messages/posttooluse-proactive-compaction.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttooluse-proactive-compaction.md) |
+| `posttoolusefailure-execution-signals` | Execution-signal recorder for failed tool calls (PostToolUseFailure). | [`src/apothem/hooks/messages/posttoolusefailure-execution-signals.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttoolusefailure-execution-signals.md) |
 | `precompact` | Pre-compaction protocol. Externalize all in-conversation state BEFORE the harness compresses context. | [`src/apothem/hooks/messages/precompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/precompact.md) |
 | `pretooluse-askuserquestion-recommended` | Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls. | [`src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md) |
 | `pretooluse-bash-plan-guard` | Plans-Discipline write guard for Bash tool calls (companion to `pretooluse-write-plan-guard.md`). | [`src/apothem/hooks/messages/pretooluse-bash-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash-plan-guard.md) |
 | `pretooluse-bash` | Git write guard: plan-internal isolation, numeric-prefix discipline, human-only authorship. | [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) |
-| `pretooluse-conformity` | &gt; Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
+| `pretooluse-conformity` | Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
 | `pretooluse-dependency-guard` | Dependency-manifest supply-chain guard (advisory). | [`src/apothem/hooks/messages/pretooluse-dependency-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-dependency-guard.md) |
-| `pretooluse-edit-header-guard` | SPDX-header inject guard for Edit tool calls. | [`src/apothem/hooks/messages/pretooluse-edit-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit-header-guard.md) |
 | `pretooluse-edit` | Codebase isolation (Edit scope). | [`src/apothem/hooks/messages/pretooluse-edit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit.md) |
 | `pretooluse-eval-guard` | Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defense. | [`src/apothem/hooks/messages/pretooluse-eval-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-eval-guard.md) |
 | `pretooluse-notebookedit` | Codebase isolation (notebook scope). | [`src/apothem/hooks/messages/pretooluse-notebookedit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-notebookedit.md) |
-| `pretooluse-write-header-guard` | SPDX-header inject guard for Write tool calls. | [`src/apothem/hooks/messages/pretooluse-write-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-header-guard.md) |
+| `pretooluse-usage-pause` | Usage pause for PreToolUse tool calls (Claude Code). | [`src/apothem/hooks/messages/pretooluse-usage-pause.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-usage-pause.md) |
 | `pretooluse-write-plan-guard` | Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls. | [`src/apothem/hooks/messages/pretooluse-write-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-plan-guard.md) |
 | `pretooluse-write` | Codebase isolation + frontmatter compliance. | [`src/apothem/hooks/messages/pretooluse-write.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write.md) |
 | `sessionstart` | Session-start conformity posture. | [`src/apothem/hooks/messages/sessionstart.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/sessionstart.md) |

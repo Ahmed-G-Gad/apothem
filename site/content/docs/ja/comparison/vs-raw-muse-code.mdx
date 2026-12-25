@@ -1,0 +1,36 @@
+---
+title: "素の Muse Code 設定と Apothem の比較"
+description: "Muse Code のプロジェクト指示とスキルのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code は、各フォルダーで指示ファイルを 1 つだけ読み込みます。`AGENTS.md`、`CLAUDE.md`、`.agents/AGENTS.md`、`.claude/CLAUDE.md` のうち、最初に存在するものです（[configuration](https://dev.meta.ai/docs/muse-code/configuration)）。
+
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | これらのファイルのいずれか | `.agents/AGENTS.md` 内のマーカーで囲んだ 1 つのブロック。ブロック外のあなたの文章は残ります |
+| スキルとコマンド | `~/.agents/skills/` 内に 1 つにつき 1 フォルダー | `~/.agents/skills/` に書き込みます。すべてのプロジェクトと、そこを読むすべてのツールで 1 つのコピーを共有 |
+| サブエージェントとフック | Muse Code で設定 | インストールしません |
+
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
+
+## そのまま残るもの
+
+- MCP サーバーとフックを含む `settings.json`。
+- あなた自身のサブエージェントと、プロジェクトの `AGENTS.md`。
+
+## 乗り換え
+
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness muse-code --project <path>` を実行してください。
+
+`AGENTS.md` や `CLAUDE.md` が Apothem ブロックを隠しているという警告がインストール時に出た場合は、そのファイルの文章を `.agents/AGENTS.md` のブロックの外に移してから、そのファイルを削除してください。そのファイルを読むほかのツールは、その文章を読めなくなります。
+
+すべてのファイル、制限、既知の問題は [Muse Code のページ](/docs/harnesses/muse-code)にあります。

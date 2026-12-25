@@ -1,69 +1,58 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate — Genera una Suite de Plan Maestra completa a partir del archivo de especificación redactado, _spec/spec.md."
+description: "Convierte una especificación en una suite de fases, cada una con tareas y comprobaciones."
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rol:** Generador
-- **Posición en la canalización:** intermedia
+Lee el `_spec/spec.md` de la suite, pregunta solo por los puntos abiertos que cambiarían el plan y
+escribe un plan por fases. Decide el resto y registra por qué. Se detiene para que lo apruebes y no
+construye nada.
 
-Genera una Suite de Plan Maestra completa a partir del `_spec/spec.md` redactado.
+## Uso
 
-## Invocación canónica
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-Con argumentos:
+| Argumento | Qué hace |
+| --- | --- |
+| `path/to/prose.md` | Se lee solo junto con `--override`. De lo contrario, pasa las notas a `/plan-spec`. |
+| `--mode` | `NEW` para trabajo nuevo, `OVERHAUL` para rehacer un proyecto existente. |
+| `--seriousness` | `EXPLORING`, `PERSONAL_USE`, `SHARED` o `PUBLIC_LAUNCH`. Consulta [niveles de rigor](/docs/concepts/seriousness-tiers). |
+| `--context`, `--mission`, `--domain` | Indícalos de antemano en lugar de que te los pregunte. |
+| `--dry-run` | Muestra la carpeta, las fases, las dependencias y los riesgos principales, y no escribe nada. |
+| `--override` | Se ejecuta aunque falte la etapa anterior y lo registra en `PLAN-NOTES.md`. |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## Qué puede fallar
 
-## Entradas
+- **`Blocked: run /plan-spec first`.** La suite no tiene una especificación aprobada, o su registro está
+  incompleto. Un borrador en `_inputs/` no cuenta.
+- **La suite ya existe.** Pregunta si reanudar, agregar un sufijo, detenerse o
+  sobrescribir. Sobrescribir elimina las fases y los informes anteriores.
+- **Una comprobación sigue fallando.** Después de `review.round_cap` rondas (3), te muestra los
+  hallazgos.
 
-El `_spec/spec.md` redactado + `_inputs/handoff-manifest.yml` de `/plan-spec` (la prosa sola se rechaza: ejecuta `/plan-spec` para redactar `_spec/spec.md`; `--override` omite la puerta y registra un hallazgo en PLAN-NOTES.md).
+## Qué escribe
 
-## Salidas
+| Archivo | Contiene |
+| --- | --- |
+| `PREAMBLE.md` | Contexto, estándares y convenciones |
+| `MASTER-PLAN.md` | Decisiones, fases, su orden y los riesgos |
+| `PROGRESS.md` | Estado y dónde reanudar |
+| `PLAN-NOTES.md` | Decisiones, respuestas y resultados de las comprobaciones |
+| `phases/NN-topic/PHASE.md` | Una fase: alcance, tareas, entradas, salidas y comprobaciones |
 
-`PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md` y los archivos `phases/**/PHASE.md` por fase, más el `_inputs/handoff-manifest.yml` aumentado.
+Una fase se divide cuando supera `plan.phase_max_tasks` (10), `plan.phase_max_files` (5 archivos no
+relacionados) o `plan.phase_max_tokens` (2000). La última fase prueba el resultado completo. El
+trabajo dejado fuera del alcance va a una suite `<suite>-maintenance` aparte.
 
-## Aguas abajo
+Una suite cuenta como mediana a partir de `plan.phase_tiers.medium` (50 fases) o
+`plan.spec_tiers.medium` (100 secciones de la especificación), y como grande a partir de
+`plan.phase_tiers.large` (500) o `plan.spec_tiers.large` (1000). Una suite mediana agrega un índice
+y una tabla de trazabilidad, y organiza sus fases en grupos de `plan.group_phases.min` a
+`plan.group_phases.max` (de 5 a 20). Una grande se divide en varias suites enlazadas.
 
-/plan-review (aguas abajo); `/plan-execute` solo después de que existan las tarjetas de puntuación de revisión (o con `--override`)
-
-## Fases del flujo de trabajo
-
-El comando genera una Suite de Plan Maestra completa a partir de la spec redactada:
-
-1. **Ingerir requisitos** — Lee `_spec/spec.md` y el Manifiesto de Traspaso aguas arriba; rechaza con `Blocked: run /plan-spec first` cuando la spec está ausente.
-2. **Descubrir** — Ejecuta el descubrimiento escalado por seriedad con los Cinco Filtros Cognitivos; resuelve cada brecha de datos autoritativos a través del canal de consulta estructurada.
-3. **Descomponer** — Divide el trabajo en un grafo de fases acíclico con un orden de dependencia explícito.
-4. **Emitir la suite** — Redacta `PREAMBLE.md`, `MASTER-PLAN.md`, `PROGRESS.md`, `PLAN-NOTES.md` y cada `phases/NN-topic/PHASE.md`.
-5. **Ejecutar la puerta de pre-emisión** — Ejecuta el barrido de quince barras frente a cada artefacto emitido; el fallo bloquea la aprobación del usuario hasta resolverse.
-
-## Modos de fallo
-
-| Síntoma | Causa | Recuperación |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | Sin `_spec/spec.md` redactado | Ejecuta `/plan-spec` para redactar la spec y emitir el Manifiesto |
-| Generación frente a un archivo `_inputs/` | La spec sigue en plena elicitación | Promueve `_inputs/forge.md` a `_spec/spec.md` mediante `/plan-spec` primero |
-| Una barra de pre-emisión falla | Un artefacto emitido falla la puerta | Corrige la barra que falla antes de la aprobación del usuario |
-
-## Ejemplos
-
-```bash
-# Dry-run para previsualizar el grafo de fases generado
-/plan-generate --dry-run
-
-# Generar una suite a partir de prosa redactada
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## Referencias cruzadas
-
-- [Visión general de la canalización](/docs/pipeline)
-- [Referencia de comandos](/docs/reference/commands)
+Siguiente: [`/plan-review`](/docs/pipeline/plan-review).

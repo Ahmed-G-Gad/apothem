@@ -1,41 +1,35 @@
 ---
-title: "Apothem 对比手工 Trae 配置"
-description: "手工维护 Trae 在 .trae/rules/ 下的规则，对比通过 Apothem 的共享配置档案来渲染它们。"
+title: "Apothem 与手工配置 Trae 的对比"
+description: "为 Trae 的项目规则和代理手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "a74a13015bc510bf"
+sourceHash: "6170dc8950b6a55c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Trae 从 `.trae/rules/` 目录读取规则，其供应商锚点为 `project_rules.md` 和
-`user_rules.md`。Apothem 的 trae 适配器从共享配置档案在该目录中渲染一个专用的
-`apothem-rules.md` 文件。本页将手工维护那套配置与用 Apothem 管理它作对比。
+Trae 从 `.trae/rules/` 读取项目规则，从 `~/.trae/user_rules`
+读取全局规则（[规则](https://docs.trae.ai/ide/rules)）。
 
-## 工作量对比
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `.trae/rules/` 中的文件 | 一个文件 `.trae/rules/apothem-rules.md`，与你的文件并列 |
+| 技能和命令 | `~/.trae/skills/` 中的文件夹 | 写入该文件夹，所有项目共用一份 |
+| 子代理 | `.trae/agents/` 中的文件 | 该文件夹中的十二个文件，经过转换 |
+| 钩子 | `.trae/` 或 `~/.trae/` 中的 [`hooks.json`](https://docs.trae.ai/ide/hook-configuration-reference) | 不安装 |
 
-| 任务 | 手工配置 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| 编写规则 | 在 `.trae/rules/` 下手写每个文件 | 从共享语料库渲染 |
-| 让 Apothem 表面保持独立 | 记得不要让 `project_rules.md` 过载 | 适配器写入一个专用的 `apothem-rules.md` |
-| 让规则与其他工具保持对齐 | 手工，逐工具 | 在 `apothem update` 时自动完成 |
-| 共享可复用的技能和命令 | 把每个技能文件夹手工复制到 `~/.trae/skills/` 并保持这些副本最新 | 由适配器写入 `~/.trae/skills/`，所有项目共用一份副本，并在 `apothem update` 时刷新 |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness trae --project <path>` |
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## Apothem 管理什么
+## 仍归你管理的内容
 
-trae 适配器把共享规则渲染进 `.trae/rules/` 下一个专用的 `apothem-rules.md` 文件，
-并保持操作者拥有的 `project_rules.md` 和 `user_rules.md` 锚点不受触碰。Trae 没有
-PreToolUse 钩子，因此防护意图寄居于规则散文中，而非工具调用拦截点。共享规则的每次
-更改都会在下一次 `apothem update` 时重新渲染该文件。
+- 你的其他规则文件、全局规则、钩子和 MCP 服务器。
 
-## 迁移路径
+## 迁移过来
 
-1. 如果你还没有创建共享配置档案，运行 `apothem profile init`。
-2. 把现有 `.trae/rules/` 文件中的规则迁入共享语料库。
-3. 运行 `apothem install --harness trae --project <path>`，以渲染 `apothem-rules.md` 文件。
-4. 运行 `apothem verify --harness trae --project <path>` 来确认配置已落地。
-5. 之后的每次更改都使用 `apothem update --harness trae --project <path>`。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 接下来阅读
+```bash
+apothem install --harness trae --project <path>
+apothem verify --harness trae --project <path>
+```
 
-- [Trae 适配器参考](/docs/harnesses/trae)
-- [对比概览](/docs/comparison)
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness trae --project <path>`。
+
+[Trae 页面](/docs/harnesses/trae)列出了所有文件、限制和已知问题。

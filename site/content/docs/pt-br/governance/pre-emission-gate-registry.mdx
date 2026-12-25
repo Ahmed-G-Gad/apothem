@@ -1,41 +1,40 @@
 ---
-title: "Registro do portão de pré-emissão — Verificação obrigatória de quinze barras"
-description: "Verificação de conformidade obrigatória de quinze barras, executada antes da emissão de escopo significativo, com os mapeamentos de ação em caso de falha e o esquema do resultado do portão."
+title: "Registro do portão de pré-emissão"
+description: "As quinze verificações pelas quais uma mudança não trivial passa antes de ser gravada, o que fazer quando uma falha e o formato do resultado registrado."
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registro canônico do portão de pré-emissão de quinze barras.** Este documento contém a tabela completa das quinze barras do portão e o bloco YAML do esquema de resultado do portão; a tabela substantiva e o esquema vivem aqui, operacionalizados por `src/apothem/rules/pre-emission-gate.md`.
+Antes de gravar qualquer mudança [não trivial](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold), execute estas quinze verificações. **Uma única falha bloqueia a mudança: revise até que todas passem e então registre o resultado.** Depois de `review.round_cap` rodadas (padrão 3), pare e informe `BLOCKED` com cada verificação que falhou, para que o usuário decida. A regra é `src/apothem/rules/pre-emission-gate.md`.
 
-Antes de qualquer emissão de artefato de escopo significativo (segundo o limiar entre trivial e não trivial em `site/content/docs/governance/outward-conformity-registry.mdx` §1), execute o portão de pré-emissão de quinze barras. Mecanize via hooks PreToolUse sempre que possível (os greps mecânicos em `src/apothem/conformity/*_grep.py`, orquestrados por `src/apothem/conformity/gate.py`); raciocine onde a mecanização for impossível. **A falha de qualquer barra individual bloqueia a emissão; revise até que cada barra passe; emita com o resultado do portão registrado.**
+Uma verificação *mecânica* é um programa em `src/apothem/conformity/`, executado pelo [portão de conformidade](/docs/usage/conformity-gate). Uma verificação *por raciocínio* é julgada pelo assistente ou pelo revisor. Uma verificação *mista* é em parte programa, em parte julgamento.
 
-| # | Barra | Tipo de verificação | Falha → ação |
+| # | Critério | Tipo | Se falhar |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 agnosticismo do anfitrião | raciocinada | revisar para coincidir com as convenções do anfitrião |
-| 2 | M2 divulgação editorial | raciocinada | adicionar livro-razão de divulgação |
-| 3 | M3 dez dimensões | mista (mecânica + raciocinada) | revisar na dimensão que falha |
-| 4 | M4 autoaplicação | raciocinada (bloco de verificação presente) | registrar o bloco de verificação |
-| 5 | M5 autoridade | mecânica (grep de marcador `<USER-CONFIRM:…>`) | reencaminhar à superfície de consulta |
-| 6 | M6 expertise | raciocinada (seção de lacunas expostas presente) | expor lacunas; citar |
-| 7 | M7 anotação de opções | mecânica (o conjunto de opções carrega marcador de recomendação) | anotar |
-| 8 | M8 definitividade | mecânica (grep de vocabulário de hesitação) | promover as hesitações a condicionais |
-| 9 | M9 alavancagem visual | mista (mecânica: data de verificação do diagrama; raciocinada: existe diagrama onde há estrutura) | criar / atualizar o diagrama |
-| 10 | M10 vinculação bidirecional | mecânica (grep de reciprocidade de vínculos) | fechar as meias-arestas |
-| 11 | M11 sprints ágeis | raciocinada (aparato de sprint instanciado) | reestruturar como sprints |
-| 12 | M12 relatórios de fase e disposição | mecânica (grep de saída órfã) + raciocinada | criar o resumo; realocar |
-| 13 | M13 ofício de código | mecânica (lint / formatação / verificação de tipos; grep de bare-except, número mágico, código comentado) | revisar |
-| 14 | M14 sistematicidade | mista (mecânica: procedência do produtor; raciocinada: declara montante / jusante / pares / aplicadores) | declarar; indexar |
-| 15 | M15 pronto para produção | mecânica (grep de production-ready-pr) + raciocinada | adicionar testes / documentação / CHANGELOG |
+| 1 | M1 agnosticismo em relação ao hospedeiro | por raciocínio | siga as convenções do projeto |
+| 2 | M2 divulgação editorial | por raciocínio | acrescente uma lista de divulgação |
+| 3 | M3 dez dimensões | mista: marcas e links são verificados por programa | revise a dimensão que falhou |
+| 4 | M4 autoaplicação | por raciocínio: o bloco de resultado está presente | registre o bloco de resultado |
+| 5 | M5 autoridade | mecânica: nenhum marcador `<USER-CONFIRM:…>` restante | [pergunte ao usuário](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 perícia | por raciocínio: as lacunas adjacentes são nomeadas | nomeie as lacunas; cite as fontes |
+| 7 | M7 anotação de opções | mecânica: cada conjunto de opções marca uma recomendação | anote |
+| 8 | M8 definitude | mecânica: nenhuma palavra de rodeio | transforme os rodeios em condições |
+| 9 | M9 uso de recursos visuais | mista: a data de verificação do diagrama é conferida por programa | desenhe ou atualize o diagrama |
+| 10 | M10 vínculo bidirecional | mecânica: todo vínculo é declarado nos dois lados | acrescente o lado que falta |
+| 11 | M11 sprints ágeis | por raciocínio | reorganize em sprints |
+| 12 | M12 relatórios de fase e estrutura | mista: saídas fora do lugar são encontradas por programa | escreva o relatório consolidado; mova o arquivo |
+| 13 | M13 qualidade de código | mecânica: `except` vazio, números mágicos, código comentado, segredos vazados; as verificações de lint, formatação e tipos rodam no pre-commit | revise |
+| 14 | M14 sistemicidade | mista: um produtor nomeado é verificado por programa | declare e indexe o componente |
+| 15 | M15 pronto para produção | mista: a forma do pull request, a estabilidade de versão, actions sem versão fixada e segredos vazados são verificados por programa | adicione testes, documentação, CHANGELOG |
 
-## 1. Esquema do resultado do portão
+## 1. Schema do resultado do portão
 
-Cada execução do portão registra o resultado na trilha de trabalho do artefato (um comentário oculto, um bloco de metadados, um arquivo de registro de emissão à parte — o que as convenções do anfitrião permitirem):
+Registre o resultado junto com o trabalho: no corpo do commit, na descrição do pull request, no diário de mudanças ou em um arquivo separado.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-As marcações `n/a` são explícitas e raciocinadas — nunca omissões silenciosas. O campo `ecosystem-version` ancora o resultado do portão a um estado reproduzível do ecossistema de escopo de usuário (o commit git da árvore de fontes ativa do Apothem quando o portão foi executado — por exemplo, o checkout em `~/.claude/` para o adaptador do Claude Code), de modo que auditorias futuras possam repetir o portão contra os mesmos corpos de regras.
+Dê um motivo para cada `n/a`. Defina `ecosystem-version` como o commit do Apothem cujas regras você usou na conferência, para que a verificação possa ser repetida depois.

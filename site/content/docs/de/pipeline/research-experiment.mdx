@@ -1,74 +1,49 @@
 ---
 title: "/research-experiment"
-description: "/research-experiment — Führt die entworfene Studie aus und erfasst Rohdaten mit vollständiger Herkunft sowie ein Reproduzierbarkeitsmanifest (Umgebung, Seed, Protokoll, Versions-Pins)."
+description: "Führt die entworfene Studie aus und zeichnet alles auf, was zur Wiederholung nötig ist."
 machineTranslated: true
-sourceHash: "9d3c481c91eed9f9"
+sourceHash: "7357fb661132a82c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Leitende:r Forscher:in (Ausführung)
-- **Pipeline-Position:** Mitte der Kette
+Stufe 8. Führt die Studie genau so aus, wie der eingefrorene Plan sagt, und zeichnet
+jeden Versuch auf, auch fehlgeschlagene.
 
-Führt die entworfene Studie oder das entworfene Experiment aus und erfasst Rohdaten mit vollständiger Herkunft. Garantiert Reproduzierbarkeit: zeichnet Umgebung, Seed, Protokollprotokoll und Versions-Pins auf, sodass eine unabhängige Partei die Ausführung wiederholen kann.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/research-experiment
+```text
+/research-experiment [--suite-name NAME] [--override] [--data-dir PATH] [--seed N] [--dry-run]
 ```
 
-Mit Argumenten:
+Er startet nur, wenn Sie ihn eintippen.
 
-```bash
-/research-experiment [--suite-name NAME]
-```
+| Argument | Was es tut |
+| --- | --- |
+| `--data-dir PATH` | Wohin die Rohdaten gehen. |
+| `--seed N` | Der Zufalls-Seed. |
+| `--dry-run` | Prüft Protokoll, Umgebung und Datenordner und sagt, ob der Lauf bereit ist. |
 
-## Eingaben
+Er fragt nach Ordner und Seed, wenn Sie sie weglassen.
+Zu `--suite-name` und `--override` siehe die [gemeinsamen Regeln der Forschungsstufen](/docs/pipeline#rules-the-research-stages-share).
 
-`_inputs/study-design.md` (der Entwurf) und `_inputs/preregistration.md` (der eingefrorene Analyseplan).
+Er braucht `_inputs/study-design.md` und `_inputs/preregistration.md`.
 
-## Ausgaben
+## Was Sie erwartet
 
-`_outputs/experiment-log.md` (die zeitgestempelte Protokollspur sowie der Abschlussdatensatz einer autonomen Kampagne), die Rohdaten an einem host-natürlichen Ort und `_outputs/reproducibility-manifest.md` (Umgebung, Seed, Protokoll, Versions-Pins).
+- Pilotläufe legen nur Budgets und Wertebereiche fest. Sie werden nie als Ergebnisse
+  berichtet.
+- Der Code des Experiments wird getestet, bevor Daten erhoben werden.
+- Eine Änderung während des Laufs wird als Abweichung protokolliert; der eingefrorene
+  Plan bleibt, wie er ist.
+- Eine automatische Schleife, die Änderungen ausprobiert und die besseren behält, ist
+  aus, bis Sie sie einschalten. Sie bestätigen Ziel, Metrik, Datensätze und Budget
+  einmal. Ihr Ergebnis gilt als explorativ, außer ein Datensatz, den niemand angefasst
+  hatte, bestätigt es am Ende.
 
-## Nachgelagert
+## Was geschrieben wird
 
-/research-analysis (nachgelagerter Verbraucher)
+- Rohdaten in Ihrem Projekt, etwa in `data/`. Es wird nur ergänzt, nie geändert.
+- `_outputs/experiment-log.md`: jeder Schritt und Versuch.
+- `_outputs/reproducibility-manifest.md`: Umgebung, Seeds, Versionen, Hashes und wie der
+  Lauf wiederholt wird.
 
-## Workflow-Phasen
-
-Der Befehl folgt dem standardmäßigen Workflow der `/research`-Pipeline:
-
-1. **Kontext laden** — Den Studienentwurf und die Präregistrierung lesen.
-2. **Das Sequenz-Gate prüfen** — Bestätigen, dass `_inputs/study-design.md` existiert; andernfalls mit `Blocked: run /research-design first` anhalten.
-3. **Ausführen und aufzeichnen** — Das Protokoll ausführen; Rohdaten mit Herkunft erfassen; die zeitgestempelte Protokollspur aufzeichnen.
-4. **Reproduzierbarkeit erfassen** — Umgebung, Seed, Protokoll und Versions-Pins aufzeichnen.
-5. **Das Übergabe-Manifest aktualisieren** — Den Datenort und das Reproduzierbarkeitsmanifest aufzeichnen.
-6. **Das Protokoll ausgeben** — `_outputs/experiment-log.md` + Rohdaten + `_outputs/reproducibility-manifest.md`.
-
-## Rigorositätsuntergrenze
-
-Die Ausführung startet mit einem Pilotdurchlauf, um Budgets und Wertebereiche zu kalibrieren, dann den vollständigen Vergleich unter einem deklarierten Plan zur Rechenauslastung (Kernzuweisung, Speicherobergrenzen, sichere Parallelisierung unabhängiger Wiederholungen). Jede stochastische Methode durchläuft ihr präregistriertes Wiederholungsregime mit aufgezeichneten Seeds und protokollierter Hardware. Eine optionale, standardmäßig ausgeschaltete autonome Experimentschleife steht bereit. Gegen ein eingefrorenes Harness schlägt sie eine Änderung an einem einzigen veränderlichen Ziel vor, formuliert vor jedem Lauf eine falsifizierbare Vorhersage und führt sie beim festgelegten Budget aus. Die primäre Metrik wird aus dem Laufprotokoll als zwei Signale gelesen: ein Suchsignal, das die Schleife steuert, und ein Zulassungssignal aus einer disjunkten Menge, das eine Änderung bestätigt oder verwirft, bevor sie behalten wird: Die Änderung muss die Suchstufe bestehen und dann den Amtsinhaber bei der Zulassung um mehr als die angegebene Rauschmarge schlagen (oder mit ihm gleichziehen und dabei die Komplexität verringern). Jeder Versuch wird journalisiert, und jede Zulassungsabfrage wird gezählt und offengelegt.
-
-Eine letzte, unberührte Menge wird einmal ausgewertet, beim Abschluss. Eine Kampagne ohne eine solche kennzeichnet ihr Ergebnis als selektionskontaminiert und explorativ, und jede Zahl, die die Kampagne berichtet, wird unter dem oben genannten Wiederholungsregime erneut gemessen. Der Operator bestätigt Ziel, Harness, Metrik, Auswertungsmengen, Annahmeregel, Budget und Arbeitsbereich einmal und kann Abbruchkriterien festlegen; beim Anhalten geht der Abschlussdatensatz (Anzahl der Versuche, Behaltenen, Verworfenen, Abstürze und Zulassungsabfragen, der Gewinn gegenüber der Baseline und das Ergebnis der unberührten Menge) in das Experimentprotokoll ein, sodass die Analysestufe das von der Schleife ausgewählte Ergebnis einordnen kann.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Blocked: run /research-design first | Kein Studienentwurf | `/research-design` ausführen, um `_inputs/study-design.md` zu erzeugen |
-| Ausführung nicht reproduzierbar | Fehlende Seed-/Umgebungsaufzeichnung | Das vollständige Reproduzierbarkeitsmanifest aufzeichnen, bevor fortgefahren wird |
-| Protokollabweichung nicht dokumentiert | Änderung während der Ausführung nicht protokolliert | Die Abweichung im Experimentprotokoll festhalten; bei der Analyse offenlegen |
-| Schleifenergebnis als konfirmatorisch dargestellt | Die Schleife steuerte anhand ihrer Zulassungsmenge, oder beim Abschluss wurde keine unberührte Menge gelesen | Das Ergebnis als selektionskontaminiert und explorativ kennzeichnen; das Suchsignal steuert, das Zulassungssignal entscheidet, und die unberührte Menge wird einmal gelesen |
-
-## Beispiele
-
-```bash
-# Die entworfene Studie ausführen und reproduzierbare Rohdaten erfassen
-/research-experiment --suite-name <name>
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: [`/research-analysis`](/docs/pipeline/research-analysis).

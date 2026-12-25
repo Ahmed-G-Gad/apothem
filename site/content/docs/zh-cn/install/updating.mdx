@@ -1,90 +1,126 @@
 ---
 title: "更新"
-description: "更新 Apothem 与各工具适配器。"
+description: "更新 Apothem 和工具适配器。"
 machineTranslated: true
-sourceHash: "f60d7d26797b0dae"
+sourceHash: "f67ac2f9ee808ea7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-<Callout title="从较早的版本更新？请先保存你的备份">
-  在较早的版本中（更新日志列出了它们），每次安装和更新都会在将某些存放你自己文件的文件夹（例如 Claude Code 斜杠命令和钩子脚本）复制到 `~/.apothem/backups/` 之后将其移除。这些版本中的大多数为每个工具只保留最新的 10 组备份，因此其中任何一个版本的每次后续运行都可能删除最旧的一组，而那可能是你唯一的副本。在再次运行 Apothem 之前，请将 `~/.apothem/backups/` 复制到其他位置。[更新日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了每个受影响的文件夹，以及如何将你的文件复制回来。
+<Callout title="从较早的发布版本更新？先保存你的备份">
+  在再次运行 Apothem 之前，把 `~/.apothem/backups/` 复制到别处。在某些较早的发布版本中，每次安装和更新都会把存放你自己文件的文件夹（例如 Claude Code 斜杠命令和钩子脚本）移进这里。其中大多数版本对每个工具只保留最新的 10 个备份集，因此再运行一次就可能删掉你唯一的副本。[变更日志](/docs/changelog#data-loss-in-earlier-releases-recover-your-files)列出了这些版本和文件夹，并说明如何把文件复制回去。
 </Callout>
+
+先按你安装 Apothem 的方式更新它。然后用 [`apothem update`](#刷新各工具的文件) 刷新它为每个工具写入的文件。
 
 ## 更新 Claude Code 插件
 
-先刷新插件市场列表，然后在 Claude Code 内的 `/plugin` 菜单中更新插件：
+在 Claude Code 中刷新插件市场条目：
 
 ```text title="Inside Claude Code"
 /plugin marketplace update apothem
 ```
 
-打开 `/plugin`，选择 **apothem**，当列出更新版本的插件时选择更新操作。
+然后打开 `/plugin`，选择 **apothem**，当列出更新的版本时选择更新操作。
+
+如果你也为 Claude Code 运行过 `apothem install`，两者只保留一个：两者同时启用时，钩子可能运行两次。`apothem install` 带来相同的技能和子代理，还会写入规则、权限和 `CLAUDE.md` 区块，因此应关闭插件市场的副本：
+
+```bash
+claude plugin disable apothem@apothem
+```
+
+如果要改为保留插件市场的副本：
+
+```bash
+apothem uninstall --harness claude-code
+```
 
 ## 更新 VS Code 扩展
 
-该扩展运行其随附的引擎版本。它的默认运行器是 `npx @ahmed-g-gad/apothem@<extension version>`，因此只有当扩展本身更新时，你才会获得新的引擎。
+每个扩展版本默认运行同一版本号的 Apothem 发布版本，因此更新扩展就会更新 Apothem。VS Code [会自动更新扩展](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_extension-auto-update)，默认在更新发布 12 小时后。要立即更新，或已关闭自动更新时，在扩展视图中对该扩展选择 **Update**。
 
-VS Code 会自行检查并安装扩展更新，正如其[扩展自动更新](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_extension-auto-update)文档所述。默认情况下，它会在更新发布后等待 12 小时。若要立即安装，请在“扩展”视图中选择该扩展的 <strong>Update</strong> 按钮。如果你关闭了自动更新，请运行 <strong>Show Extension Updates</strong> 命令并选择 <strong>Update</strong>，或者运行 <strong>Update All Extensions</strong>。
+对于从 `.vsix` 文件安装的扩展，VS Code 会关闭自动更新。如果你安装的是 `apothem.vsix`，用同样的方式安装较新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) 附带的那一个。
 
-对于从 `.vsix` 文件安装的扩展，VS Code 会关闭自动更新。如果你安装的是 `apothem.vsix`，请以同样的方式安装附加在更新的 [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) 上的 `apothem.vsix`。
+## 更新其他工具的扩展
 
-## npx 始终运行当前发布版本
+来自[方式 5 到 7](/docs/install#tool-extensions) 的扩展或插件运行它自带的 Apothem 发布版本，因此要在对应的工具中更新它。
 
-`npx @ahmed-g-gad/apothem` 在每次运行时都会解析当前已发布的软件包，因此无需手动更新。当 npx 缓存过期、提供旧版副本时，请显式锁定 dist-tag：
+## 更新 npx 用法
+
+没有需要更新的东西：`npx @ahmed-g-gad/apothem` 运行当前发布的版本。如果它运行的是旧版本，指定 `latest`：
 
 ```bash
 npx @ahmed-g-gad/apothem@latest --version
 ```
 
-## 更新基于安装脚本的部署
+## 更新安装脚本的安装
 
-重新运行安装脚本——它具有幂等性：它会获取已有的 git 克隆，检查新的发布标签，然后才检出该克隆，并且它会更新发布归档安装——或者运行专用的更新脚本，它适用于 git 克隆：
+再次运行[安装脚本](/docs/install#3-one-shot-installers)。它适用于所有用安装脚本完成的安装。如果是 git 克隆（不带 cosign 安装时通常如此），也可以改为运行克隆中的更新脚本：
 
 ```bash title="macOS · Linux · WSL2 · BSD"
-bash scripts/installer/update.sh
+sh ~/.apothem/scripts/installer/update.sh
 ```
 
 ```powershell title="Windows · PowerShell"
-pwsh -NoProfile -File scripts/installer/update.ps1
+pwsh -NoProfile -File "$HOME\.apothem\scripts\installer\update.ps1"
 ```
 
-除非传入 `--allow-downgrade`（Windows 上为 `-AllowDowngrade`）或设置
-`APOTHEM_ALLOW_DOWNGRADE=1`，更新脚本和安装程序都会拒绝比 `APOTHEM_HOME` 中
-更旧的发行版，并在获取任何内容之前停止（参见
-[换到更旧的发行版](/docs/how-to/installer-environment-variables#moving-to-an-older-release)）。
-无论哪个发行版，`apothem rollback` 仍会恢复之前的 harness 文件。
+该脚本把位于 `APOTHEM_HOME`（默认 `~/.apothem`）的克隆切换到最新的已签名发布版本，然后对 `APOTHEM_HARNESS` 中的工具（默认 Claude Code）运行 `apothem update`。它需要一份配置档案和此前的一次安装，或 `APOTHEM_SOURCE` 中的一个源码文件夹，缺少任一项时停止。[安装脚本环境变量](/docs/how-to/installer-environment-variables)列出两个脚本读取的设置项，例如用 `APOTHEM_REF` 选择发布版本。
 
-更新脚本会将 `APOTHEM_HOME`（默认为 `~/.apothem`）处的源码树移到 `APOTHEM_REF`。未设置时，它会解析最新的已签名 `vMAJOR.MINOR.PATCH` 发布标签；设置为某个标签值时则固定到该标签；只有同时设置了 `APOTHEM_ALLOW_UNVERIFIED=1` 时，`main` 才会选择会持续变动的分支。若没有该覆盖项，更新会在检出任何内容或重新物化之前中止，因为分支不是已签名的发布标签。它会先获取该引用，并在检出之前用 `git verify-tag` 验证标签签名，因此检查失败时克隆会停留在原来的版本。签名必须由 SECURITY.md 中公布的维护者密钥生成，并且已签名的标签必须是为该发布命名的标签；未签名或被篡改的标签，或由任何其他密钥签名的标签，都会导致中止，除非 `APOTHEM_ALLOW_UNVERIFIED=1` 将中止降级为警告（该变量不会绕过“已签名的标签就是发布标签”这一检查）。由于该变量会放行未签名的标签或由其他密钥签名的标签，该检查只保护带有维护者密钥签名的标签。对于诸如 `main` 的非发布引用，克隆会跟随 origin 上该分支的副本。检出绝不会丢弃本地更改：对已跟踪文件有更改的克隆会使更新停止，你需要提交或贮藏（stash）这些更改后重新运行。在获取之前，出现以下情况时更新也会停止：有文件被标记为 assume-unchanged 或 skip-worktree（git 将看不到它们的更改）；克隆的工作树不是 `APOTHEM_HOME`；克隆中含有子模块；`.git/info/attributes` 指定了过滤器或 diff 驱动（`filter=` 或 `diff=`）；它或某个配置文件不是普通文件；克隆从另一个仓库借用对象（`objects/info/alternates`）；或者克隆的 `.git/config` 或 `.git/config.worktree` 含有以下设置之外的设置：`git clone` 和 `git init` 为完整克隆写入的设置、分支设置（分支的 `remote` 和 `pushremote` 必须是 `origin`）、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase` 和 `pull.ff`。用 `--filter` 创建的部分克隆也会在此停止。消息会指出该设置及其所在的文件，[故障排查](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)列出了被接受的设置。在获取之前，它还会在以下情况下停止：工作树中的某个 `.gitattributes` 文件未被 git 跟踪、与已提交的副本不同，或其已提交副本 git 无法读取或指定了过滤器或 diff 驱动（工作树中的副本也会被读取）；克隆中有 git 未跟踪的 git 仓库，且位于引擎自身的数据文件夹（例如 `backups`）之外（git 会读取其中的 `.gitattributes` 文件）；以及 `src`（任意大小写拼写）下有 git 未跟踪的文件，因为引擎可能会加载它们。检出之后，它会在引擎从克隆运行之前删除 `src` 下的 Python 缓存文件夹（`__pycache__`）。更新期间从不运行克隆的 git 钩子，而 Apothem 之外其他项目的克隆完全不会被更新。更新会为其运行设置 `GIT_NO_REPLACE_OBJECTS=1`、`GIT_NO_LAZY_FETCH=1`、`GIT_ALLOW_PROTOCOL` 和 `GIT_ATTR_NOSYSTEM=1`，并且 git 不会读取克隆之外的任何属性文件（参见[安装程序环境变量](/docs/how-to/installer-environment-variables#the-installer-variables)）。每次运行在其整个过程中都持有一个锁 `<APOTHEM_HOME>.lock`，因此对同一 `APOTHEM_HOME` 的第二次安装、更新或卸载会停止；锁被遗留时，参见[故障排查](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock)。如果签名标签的维护者公钥不在本地密钥环中，更新会中止，并给出导入密钥的指引，指向 [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) 中公布的指纹。随后，它会在刷新后的源码树中运行 `apothem update`，重新物化由 `APOTHEM_HARNESS` 指定的工具（默认工具见[安装程序环境变量](/docs/how-to/installer-environment-variables)表）。该操作要求事先已完成安装：当 `APOTHEM_HOME` 处不存在源码树且未设置 `APOTHEM_SOURCE` 时，它会退出并提示你先运行安装程序。
+- **检查在先**。在检出任何内容之前，先用维护者密钥核对新标签的签名，因此检查失败时克隆保持原样（见[信任模型](/docs/install#trust-model)）。
+- **拒绝较旧的发布版本**，且在拉取任何内容之前就拒绝，除非传入 `--allow-downgrade`（Windows 上为 `-AllowDowngrade`）或设置 `APOTHEM_ALLOW_DOWNGRADE=1`（见[换到较旧的发布版本](/docs/how-to/installer-environment-variables#moving-to-an-older-release)）。
+- **一次只能运行一个**。每次运行都持有锁 `<APOTHEM_HOME>.lock`。如果中途停止的运行把它遗留下来，见[故障排查](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock)。
 
-更新脚本只适用于 git 克隆。使用 cosign 或 `APOTHEM_VERIFY=checksum` 进行的安装放置的是发布归档，因此更新脚本会停止，并提示你在 `PATH` 上有 cosign 和 `gpg` 的情况下重新运行安装程序。该重新运行会换入新的发布，并保留它不随附的每个文件，包括引擎的备份和安装台账。没有 cosign 时，请使用 `--yes`（在 Windows 上为 `-Yes`）重新运行安装程序：它会将归档安装切换为经维护者密钥检查的 git 克隆，并保留不属于源码树的一切，包括备份、台账、计划和记忆。`APOTHEM_VERIFY=checksum` 也会原地更新归档，并且需要 `APOTHEM_ALLOW_UNVERIFIED=1`。校验和模式不会验证该发布。SHA256SUMS 与归档来自同一个发布，因此匹配只表明下载没有损坏；任何能更改该发布文件的人都可以同时更改两者。
+### 什么会阻止克隆的更新
 
-### 当引擎保持某个文件原样时
+你的本地改动绝不会被丢弃，克隆的 git 钩子绝不运行。当克隆出现以下情况时，安装脚本和更新脚本会停止并指出原因：
 
-引擎可能会因为某个包含 Apothem 块的文件（例如 `CLAUDE.md` 或 `AGENTS.md`）的 Apothem 标记行而保持该文件原样：例如，当该文件在 Apothem 的标记之间包含两个完整的块时。随后它会写入其他所有内容，打印一条指出该文件并说明如何修复的警告，并以部分完成结束，退出码为 `2`。引擎在已写入某些内容之后停止时，也会以部分完成结束：例如，在一次 `APOTHEM_HARNESS=all` 运行中，较早的工具已写入其文件之后，某个工具失败。它的错误会说明失败的内容，并且在它之前完成的每个工具在该错误上方都有自己的一行。随后安装程序和更新脚本会再打印一行：
+- 已跟踪的文件有改动（提交或储藏它们），或有标记为 assume-unchanged 或 skip-worktree 的文件；
+- `src` 下有未跟踪的文件，Apothem 可能会加载它们；
+- `.git/config` 或 `.git/config.worktree` 中有 git 在完整克隆时不会写入的设置项（分支设置、`user.name`、`user.email`、`maintenance.auto`、`maintenance.strategy`、`pull.rebase` 和 `pull.ff` 除外）；用 `--filter` 创建的克隆也会在这里停止；
+- `.git/info/attributes` 或某个 `.gitattributes` 文件中指定了过滤器或差异驱动（`filter=` 或 `diff=`），或有未跟踪、被改动或无法读取的 `.gitattributes` 文件；
+- 包含子模块或另一个 git 仓库、从另一个仓库借用对象，或工作树位于别处。
+
+[故障排查](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)给出每条消息的解决办法。Apothem 以外项目的克隆绝不会被更新。
+
+### 更新发布归档安装
+
+用 cosign 或 `APOTHEM_VERIFY=checksum` 完成的安装保存的是发布归档而不是克隆，因此更新脚本会停止。再次运行安装脚本：
+
+| 你有 | 安装脚本的行为 |
+| --- | --- |
+| `PATH` 上有 cosign 和 `gpg` | 换入新的发布版本。 |
+| 只有 `gpg` | 带 `--yes`（Windows 上为 `-Yes`）时，改用经维护者密钥校验的 git 克隆。 |
+| 两者都没有 | 设置 `APOTHEM_VERIFY=checksum` 和 `APOTHEM_ALLOW_UNVERIFIED=1` 时，更新归档。这[不会验证发布版本](/docs/how-to/installer-environment-variables#pick-the-release-check)。 |
+
+三种情况都保留不属于发布版本的所有文件，例如你的备份、安装记录、计划和记忆。
+
+## 刷新各工具的文件
+
+更新 Apothem 或编辑 `~/.config/apothem/profile.yaml` 之后执行此操作。项目作用域的工具需要 `--project`：
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+apothem update --harness all --project /path/to/project
+```
+
+加 `--dry-run` 可预览而不写入任何内容。这个命令绝不更新 Apothem 本身。[`apothem update`](/docs/cli-reference/update) 列出所有选项。
+
+## Apothem 原样保留文件时 [#when-the-engine-leaves-a-file-as-it-is]
+
+以下两种情况，运行以部分完成结束，退出码为 `2`：
+
+- 由于文件中的标记行，它原样保留了某个含有 Apothem 区块的文件，例如 `CLAUDE.md` 或 `AGENTS.md`，比如文件在 Apothem 标记之间有两个完整区块。其他内容都会写入，并有警告指出该文件和解决办法。
+- 它停止了，而它写入的某些内容仍然留在那里：在 `APOTHEM_HARNESS=all` 运行中，一个工具完成后另一个失败，或失败工具的某个文件无法放回原样。错误信息说明什么失败了，并指出这样的文件，上方每个已完成的工具各占一行。单独失败的工具会[被撤销](/docs/cli-reference/install#an-install-that-fails-partway)，并以 `1` 退出。
+
+此时安装脚本和更新脚本会打印下面这一行，完成其余步骤（更新脚本仍以“Update complete.”结束），并以 `2` 退出：
 
 ```text
 ! The engine ended as partial (exit code 2): its messages above name the files it left as they are, or the error that stopped it. Fix what they name, then run 'apothem update --harness claude-code' again.
 ```
 
-它们会像完全成功一样完成运行：安装程序仍会运行验证、放置 `apothem` 命令并打印其结束横幅，更新脚本仍会将 "Update complete." 作为最后一行打印。随后每个脚本都以退出码 `2` 结束。通过管道运行的 PowerShell（`irm ... | iex`）则会将 `$LASTEXITCODE` 保留为 `2`，因此你的 PowerShell 会话会保持打开。一次性的 `pwsh -Command "irm ... | iex"`（或 `powershell -c`）只通过 `$LASTEXITCODE` 报告部分完成的运行，因此进程本身以 `0` 退出。当 CI 作业或脚本需要该退出码时，请以 `; exit $LASTEXITCODE` 结束该命令，或者用 `-File` 按路径运行脚本。从 PowerShell、bash 或其他 POSIX shell 调用时，请将该命令放在单引号中。在双引号中，调用方 shell 会在新进程启动之前代入它自己的 `$LASTEXITCODE`（POSIX shell 会代入空字符串），因此进程不会以该运行的退出码退出。从 cmd.exe 调用时，双引号没有问题。安装程序试运行（`--dry-run`，在 Windows 上为 `-DryRun`）不写入任何内容，因此引擎不会将其作为部分完成结束。修复引擎消息所指出的问题。对于文件，请保留你自己的文本（参见[某个文件在 Apothem 的标记之间包含两个块](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)和[Apothem 无法将其块与你的文本区分开](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)），然后针对该运行未完成的每个工具，再次运行 `apothem update --harness <name>` 或更新脚本。引擎返回的任何其他非零退出码都会使脚本在该处停止。
+解决消息指出的问题，然后对每个未完成的工具运行 `apothem update --harness <name>`。[故障排查](/docs/install/troubleshooting#the-installer-or-update-script-ends-with-exit-code-2)说明解决办法，以及通过管道运行 PowerShell 时如何读取退出码（这种运行不会以该码退出）。试运行不写入任何内容，因此绝不会以部分完成结束。任何其他非零退出码会立即停止脚本。
 
-## 重新生成工具输出
-
-更新引擎或编辑 `~/.config/apothem/profile.yaml` 之后，请重新生成已安装的工具配置。用户范围的适配器不需要 `--project`；项目范围的适配器则需要。
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-apothem update --harness all --project /path/to/project
-```
-
-当你需要一份机器可读的预览且不写入文件系统时，请用 `--dry-run --json` 运行相同的命令。
-
-## 当前命令边界
-
-`apothem update` 仅更新工具输出。该 CLI 未实现 `update --self`、`update --check` 或 `update --apply`；请通过你的安装渠道更新引擎本身——`/plugin` 流程、重新运行一次 `npx`，或上文中的安装/更新脚本。
-
-## 查看引擎版本
+## 检查版本
 
 ```bash
 apothem --version

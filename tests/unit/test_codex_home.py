@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Codex home lookup takes ``CODEX_HOME`` the way Codex does.
 
 Codex reads the variable with ``PathBuf::from`` (``find_codex_home`` in

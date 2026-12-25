@@ -1,726 +1,369 @@
 ---
 title: "Installation"
-description: "Apothem installation overview — eight install channels, each with its prerequisites, one copy-ready command, and a verification step: the Claude Code plugin, the npm shim, the one-shot installers, the VS Code-family extension, the three command-line bootstrap extensions, and the direct engine."
+description: "Pick an install method, run its command and check the result: the Claude Code plugin, npx, the installer scripts, the VS Code extension, three tool extensions, or a checkout."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem installs in under two minutes and works alongside your existing
-harness configuration. Every path runs the same self-contained engine — the
-source tree carries its vendored dependencies and runs from a checkout on
-system Python 3.10 or newer (see
-[the self-contained runtime](/docs/architecture/self-contained-runtime)).
+Every method needs **Python 3.10 or newer** on your `PATH`; some also need
+Node.js or git (see [Prerequisites](#prerequisites-at-a-glance)). Your existing
+settings stay: Apothem merges into the files it shares with you, and backs up a
+file before it replaces it. You can run any method again safely.
 
-**Two prerequisites are shared by every path:** system **Python 3.10 or newer**
-on `PATH`, with the `click` and `rich` packages importable under it. The npm
-shim (channel 2), the VS Code-family extension (channel 4), and the
-command-line bootstraps (channels 5–7) additionally need **Node.js 18 or
-newer** to run `npx`. Python 3.10 and Node.js 18 and 20 are past upstream end
-of life; they remain supported and tested, but newer versions are preferred (see
-[Prerequisites at a glance](#prerequisites-at-a-glance)). Each channel's own
-section below repeats its exact prerequisites, one copy-ready command, and a
-verification step.
+## Choose a method [#choose-a-channel]
 
-## Choose a channel
+| # | Method | Choose it when | Also needs |
+|---|--------|----------------|------------|
+| 1 | [Claude Code plugin](#1-claude-code-plugin) | You use only Claude Code and want its plugin manager to do the install | Claude Code |
+| 2 | [npx](#2-npx) | You want any harness, with nothing to keep up to date | Node.js 18+ |
+| 3 | [One-shot installers](#3-one-shot-installers) | You want an `apothem` command, from a release whose signature is checked | `git` and `gpg` |
+| 4 | [VS Code extension](#4-vs-code-extension) | You want to run Apothem from the editor | VS Code, Node.js 18+ |
+| 5–7 | [Extensions for other tools](#tool-extensions) | You want Apothem listed in your tool's own extension or plugin manager | The tool, Node.js 18+ |
+| 8 | [From a checkout](#8-from-a-checkout) | You want to read or change the source, or have no Node.js | `git` |
 
-Eight install channels are available. Pick by how you already work.
+A *harness* is the tool you configure, such as Claude Code. Method 1 is a plugin
+manager install; the others run `apothem install`, which writes the full
+configuration of any [supported harness](/docs/harnesses). The commands below use
+one harness as the example. Put your tool's install name in its place, and add
+`--project .` for a tool that Apothem configures per project.
 
-| # | Channel | Delivers | Prerequisites |
-|---|---------|----------|---------------|
-| 1 | [Claude Code plugin](#1-claude-code-plugin) | Full harness in Claude Code | Claude Code · Python 3.10+ |
-| 2 | [npm shim (`npx`)](#2-npm-shim-npx) | Full harness, any tool | Node 18+ · Python 3.10+ |
-| 3 | [One-shot installers](#3-one-shot-installers) | Full harness + an `apothem` command | Python 3.10+ (`git` and `gpg` for a network install) |
-| 4 | [VS Code family extension](#4-vs-code-family-extension) | Full harness from the editor | VS Code · Node 18+ · Python 3.10+ |
-| 5 | [Command-line bootstrap (extension host)](#5-command-line-bootstrap-extension-host) | Bootstrap that runs the engine | Its host tool · Node 18+ · Python 3.10+ |
-| 6 | [Command-line bootstrap (`qwen-code` host)](#6-command-line-bootstrap-qwen-code-host) | Bootstrap that runs the engine | Its host tool · Node 18+ · Python 3.10+ |
-| 7 | [Command-line bootstrap (plugin host)](#7-command-line-bootstrap-plugin-host) | Bootstrap that runs the engine | Its host tool · Node 18+ · Python 3.10+ |
-| 8 | [Direct engine (`python -m apothem`)](#8-direct-engine-python--m-apothem) | Full harness from a checkout | Python 3.10+ (`click`, `rich`) |
-
-<Callout title="Which channels deliver the full harness">
-  The npm shim (2), the one-shot installers (3), and the direct engine (8)
-  materialize the whole synced unit for any harness on their own. The three
-  command-line extensions (5–7) install a small **bootstrap** that shells out
-  to the engine (`npx @ahmed-g-gad/apothem install`) to materialize the full
-  harness — they are the entry point, not the full delivery by themselves. The
-  Claude Code plugin (1) carries the engine and runs it directly. The
-  VS Code-family extension (4) carries no engine of its own: its commands run
-  the engine through the npm shim by default.
-</Callout>
-
-Every path is idempotent: re-running is safe and converges to the same state.
+`apothem install` writes a harness only when it finds the tool on your machine;
+see [Tool detection](/docs/cli-reference/install#tool-detection). Command and
+skill names are the same with every method, but an Apothem command never takes
+the name of a tool's own command; the
+[harness registry](/docs/reference/harness-registry#command-names-on-each-install-path)
+lists what is left out.
 
 ## 1. Claude Code plugin
-
-**Prerequisites:** Claude Code, and system Python 3.10+ on `PATH`.
-
-The plugin path runs entirely inside Claude Code. It bundles the Apothem
-engine with its slash commands, delegated workers, skills, rules, and hooks,
-all runnable from the self-contained plugin tree:
 
 ```text title="Inside Claude Code"
 /plugin marketplace add ahmed-g-gad/apothem
 /plugin install apothem@apothem
 ```
 
-After the install, the Apothem command set, the bundled delegated workers, the
-skills, and the four [output styles](/docs/reference/output-styles) (pick one
-with `/output-style` or from `/config`) are available in every Claude Code
-session. The plugin ships each command as a skill, a `SKILL.md` with the
-detail it loads on demand in a `references/` folder beside it, so Claude Code
-invokes it with the plugin's prefix: `/apothem:plan-spec`,
-`/apothem:security-audit`, and the rest. Two names are taken by Claude Code
-itself: `/plan` enters plan mode and `/code-review` runs the bundled review, so
-type `/apothem:plan` and `/apothem:code-review` for the Apothem commands. When
-the Apothem engine installs into Claude Code instead of the plugin, the same
-skills are written to `~/.claude/skills/` without a prefix, and a personal
-`code-review` skill replaces the bundled `/code-review` (its `/review` alias
-still runs the bundled one). Two names, `projectify` and `workflow`, are also
-native skills; the native skill is the one the plugin and the engine install
-ship, not a skill derived from the command. See
-[Claude Code](/docs/harnesses/claude-code#command-skills-and-reference-files)
-for how the commands are split, and [Slash commands](/docs/reference/commands)
-for the full command catalog.
+You get the commands, skills, helpers, hooks and
+[output styles](/docs/reference/output-styles) (pick one with `/output-style` or
+from `/config`). Each command carries the plugin's name, such as
+`/apothem:plan-spec`. Claude Code has its own `/plan` and `/goal`, so type
+`/apothem:plan` and `/apothem:goal` for Apothem's.
 
-**Verify:** run `/plugin` inside Claude Code and confirm **apothem** is listed
-as installed. The engine's own `verify` command checks only the files the
-engine install writes under `~/.claude/`, so it reports a failure when you
-installed only the plugin.
+Claude Code loads no Apothem rules at launch with the plugin, and the plugin
+writes no permissions or `CLAUDE.md` block; `apothem install` does both. See
+[what each install path writes](/docs/harnesses/claude-code#what-each-install-path-writes).
+Use one or the other: with both on, a hook can run twice.
 
-## 2. npm shim (`npx`)
+**Check it:** run `/plugin` and confirm **apothem** is listed as installed.
+`apothem verify` checks only what `apothem install` writes, so it fails when you
+have the plugin alone.
 
-**Prerequisites:** Node.js 18+ (for `npx`) and system Python 3.10+ on `PATH`.
-The shim locates the interpreter and forwards every CLI command to the bundled
-engine — nothing is placed permanently on your system. It tries `python3`,
-`python`, then `py -3` in that order; set **`APOTHEM_PYTHON`** to an
-interpreter path to try it first, which is what you need when Python is
-installed but not on `PATH`, or when several versions are and you want a
-specific one. The interpreter you name still has to pass the Python 3.10+
-check; when it does not, the shim falls back to `python3`, `python`, then
-`py -3`.
+## 2. npx
 
-The shim looks `python3`, `python` and `py` up only in the full-path entries
-of `PATH`, never in the current folder, and starts the one it finds by its
-full path, so a program of that name in a project you run it from never
-starts. `APOTHEM_PYTHON` must be a full path, or a name found the same way.
-
-```bash title="npx"
+```bash title="Install, then check"
 npx @ahmed-g-gad/apothem install --harness claude-code
-```
-
-On a machine with no profile, this first `install` creates the starter profile
-at `~/.config/apothem/profile.yaml` and says so. Its identity fields are
-placeholders: personalize them (`npx @ahmed-g-gad/apothem profile edit`), then
-rerun the command with `update` in place of `install` to apply them.
-
-It also runs straight from the repository:
-
-```bash title="npx from the repository"
-npx github:ahmed-g-gad/apothem install --harness claude-code
-```
-
-Every command in the [CLI reference](/docs/cli-reference) works in this form;
-substitute `npx @ahmed-g-gad/apothem` for `apothem`. This is also the install
-path for OpenCode and every other tool that exposes no separate plugin or
-extension registry — Apothem syncs those straight into their native config
-directory (`npx @ahmed-g-gad/apothem install --harness opencode`).
-
-**Verify:**
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem --version
 npx @ahmed-g-gad/apothem verify --harness claude-code
 ```
 
+If you have no profile, the first install creates one at
+`~/.config/apothem/profile.yaml` with a placeholder name and email. Fill them in
+with `npx @ahmed-g-gad/apothem profile edit`, then run the install command again
+with `update` in place of `install`.
+
+Every command in the [CLI reference](/docs/cli-reference) works this way: type
+`npx @ahmed-g-gad/apothem` in place of `apothem`. Add `--version` to see which
+release you are running. To run the repository's current code instead of the
+published release:
+
+```bash title="From the repository"
+npx github:ahmed-g-gad/apothem install --harness claude-code
+```
+
+**Which Python it uses.** It tries `python3`, `python` and `py -3`, in that
+order, and takes the first that is 3.10 or newer. Set `APOTHEM_PYTHON` to a full
+path, or to a name on your `PATH`, to try that one first. It looks only in the
+full-path entries of `PATH`, never in the current folder.
+
 ## 3. One-shot installers
 
-**Prerequisites:** system Python 3.10+ on `PATH` (the installer offers to add
-the `click` / `rich` prerequisites for you). For a network install: `git`,
-to find the latest release, and `gpg`, to check the signed release tag (Git for
-Windows ships both). [cosign](https://docs.sigstore.dev/cosign/system_config/installation/)
-is optional: with it, the installer also checks the signed release archive.
+**Import the maintainer's signing key, once.** The installer checks the release
+against it and stops when the key is not in your keyring. On Windows, git reads
+the keyring of the `gpg` that ships with Git for Windows, so the import runs
+through Git's own `bash`.
 
-The installer scripts resolve the latest release, check it (see
-[Trust model](#trust-model)), place the Apothem source tree at `~/.apothem`,
-create a starter profile when none exists, materialize your first harness, and
-verify the result, all in one run. The starter profile carries placeholder
-identity fields: edit it, then run `apothem update --harness <name>` to apply
-yours. Re-running is idempotent: a git clone is fetched, its new tag is
-checked, and only then is the clone checked out to the resolved tag; a
-release-archive install is updated in place; and the harness is
-re-materialized. When the engine ends as partial (exit code `2`), the
-installer prints a warning line, still verifies, places the `apothem` command
-and prints its banner, then ends with exit code `2`. The engine ends as
-partial when it leaves a file as it is because of its Apothem marker lines,
-or when it stops after it has written something (see
-[When the engine leaves a file as it is](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is)).
-The verified install is the default and recommended path.
-
-Import the maintainer signing key once first. Every network install checks
-the release tag against it, with or without cosign, and stops when the key is
-not in your keyring. Check that the fingerprint reads
-`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`, the value
-[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key)
-publishes. On Windows, `git verify-tag` reads the keyring of the `gpg` that
-ships with Git for Windows, so the import runs through Git's own `bash`:
-
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-```bash title="macOS · Linux · WSL2 · BSD — latest signed tag, verified"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+The fingerprint must read `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`,
+the value
+[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key)
+publishes.
+
+**Run the installer.**
+
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell — latest signed tag, verified"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-The same scripts ship in a checkout under `scripts/installer/` — `install`,
-`uninstall`, and `update` in `.sh`, `.ps1`, and `.bat` forms — so you can run
-them directly after cloning:
+It finds the latest release and checks it, puts Apothem in `~/.apothem`,
+installs and verifies one harness, and adds the `apothem` command.
 
-```bash title="From a checkout"
-APOTHEM_HARNESS=claude-code sh scripts/installer/install.sh                                 # POSIX
-$env:APOTHEM_HARNESS = 'claude-code'; pwsh -NoProfile -File scripts/installer/install.ps1   # Windows
+- **Harness.** The default is Claude Code. Set `APOTHEM_HARNESS` for another
+  tool that is configured in your home folder; for one configured per project,
+  run `apothem install --harness NAME --project PATH` afterwards. When the tool
+  is not on your machine, the installer skips it with a warning and still adds
+  the `apothem` command: install the tool, then run `apothem quickstart`.
+- **Profile.** With no profile, it copies a sample to
+  `~/.config/apothem/profile.yaml`. The sample holds a placeholder name, example
+  rules and example MCP servers, so
+  [make it yours](/docs/install/quickstart#2-make-the-profile-yours).
+- **The `apothem` command** goes into `~/.local/bin`, or
+  `%LOCALAPPDATA%\Microsoft\WindowsApps` on Windows. The installer never edits
+  your `PATH`: when that folder is not on it, the closing message prints the
+  line that adds it, and the full path to use until then. An `apothem` file
+  there that Apothem did not write [stays as it is](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer).
+- **Exit code `2`** means it finished but
+  [left a file as it is](/docs/install/updating#when-the-engine-leaves-a-file-as-it-is),
+  or stopped with some of the files it wrote still there.
+
+**Check it:**
+
+```bash
+apothem verify --harness claude-code
 ```
 
-A piped one-liner never uses a local tree: `curl ... | sh` and `irm ... | iex`
-ignore the folder you run them from and its parent folders, and fetch and
-verify the release. The installer uses a local tree only when you run the
-checkout's own `scripts/installer/install.sh` (or `install.ps1`) by its path,
-from any folder (for example `sh ~/src/apothem/scripts/installer/install.sh`),
-or when `APOTHEM_SOURCE` names that tree. The installers, updaters and
-uninstallers, the `apothem` shims, the npm launcher, the hooks and the
-conformity gate's validator processes keep the current folder off Python's
-module search path. A `python -m apothem` command you type yourself does not:
-`-m` reads modules from the current folder first.
+To choose the harness or the release, set a variable. Take the tag from the
+[releases page](https://github.com/ahmed-g-gad/apothem/releases).
 
-Empty and relative entries in your own `PYTHONPATH` are not passed on to the
-engine by any launcher (the installers, updaters, uninstallers, the POSIX and
-Windows `apothem` shims, and the npm launcher). A kept entry must be a full
-path: on Windows a drive path such as `C:\lib` or a network path, elsewhere a
-path that starts with `/`. A rooted `\lib` or a drive-relative `C:lib` is
-dropped. The sh scripts ask the Python they run which form it reads, and the
-`apothem` shim they write keeps that form. A Windows Python (the usual one
-under Git Bash) gets the engine paths in Windows form, joined with `;`, and
-keeps only the drive and network paths of your `PYTHONPATH`. A POSIX Python,
-including Cygwin's and MSYS2's own `python3`, gets POSIX paths joined with `:`
-and keeps only entries that start with `/`. The installers' `git` commands
-that do not work on a clone do not read a repository in the current folder.
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=opencode sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_REF=vMAJOR.MINOR.PATCH sh
+```
+
+```powershell title="Windows · PowerShell"
+$env:APOTHEM_HARNESS = 'opencode'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+$env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; irm https://apothem.ahmedgad.com/install.ps1 | iex
+```
+
+[Installer environment variables](/docs/how-to/installer-environment-variables)
+lists the rest.
 
 ### Installer flags
 
-`install.sh` takes the flags below, and `install.ps1` takes the same switches
-as PowerShell parameters. `install.bat` accepts the `install.sh` spelling of
-the first four rows and passes each one to the `install.ps1` beside it; it is
-for a checkout or an extracted release archive, so it stops when no
-`install.ps1` is there, and it starts PowerShell by its full path. A piped one-liner
-cannot pass a PowerShell parameter, so download `install.ps1` first to use one:
+Use these forms to pass a flag, or to read the script before you run it:
 
-```bash title="Pass a flag (POSIX)"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://apothem.ahmedgad.com/install.sh | sh -s -- --dry-run
+
+curl -fsSL -o install.sh https://apothem.ahmedgad.com/install.sh    # download and read it, then:
+sh install.sh
 ```
 
-```powershell title="Pass a flag (Windows PowerShell 5.1 or later)"
-irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1
+```powershell title="Windows · PowerShell 5.1 or later"
+irm https://apothem.ahmedgad.com/install.ps1 -OutFile install.ps1   # download and read it, then:
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -DryRun
 ```
 
 | `install.sh` | `install.ps1` | Effect |
 |---|---|---|
-| `--clean`, `--fresh` | `-Clean`, `-Fresh` | Before the install, back up and remove the four folders in your home directory that [`apothem install`](/docs/cli-reference/install#blast-radius-preview) lists, `~/.claude` and `~/.agents` among them, whichever harness you install, then install fresh. The installer passes it to the engine as `apothem install --clean`, which asks before each removal, keeps the backup under `~/.apothem/backups` and writes your profile back. |
-| `--dry-run` | `-DryRun` | Fetch and check the release in a temporary folder and show what the install would change, without changing anything (see [Trust model](#trust-model)). |
-| `--yes` | `-Yes` | Do not ask before each removal of `--clean`. Also allows the replacements of what is at `APOTHEM_HOME` that the [Trust model](#trust-model) lists as needing `--yes`. Also installs missing Python prerequisites (`click`, `rich`) with pip without asking, as `APOTHEM_AUTO_INSTALL_DEPS=1` does. |
-| `--allow-downgrade` | `-AllowDowngrade` | Install a release older than the one at `APOTHEM_HOME`, which is refused otherwise; `APOTHEM_ALLOW_DOWNGRADE=1` does the same. See [Moving to an older release](/docs/how-to/installer-environment-variables#moving-to-an-older-release). |
-| `-h`, `--help` | none | Print the flags and the trust model, then exit. |
+| `--dry-run` | `-DryRun` | Fetch and check the release in a temporary folder and show what would change. Changes nothing. |
+| `--yes` | `-Yes` | Ask nothing: install missing `click` and `rich` with pip, skip the questions of `--clean`, and allow the installer to [replace or move aside](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home) what it finds in `~/.apothem`. |
+| `--clean`, `--fresh` | `-Clean`, `-Fresh` | Back up to `~/.apothem/backups`, then **remove the four folders below**, [whichever harness you install](/docs/cli-reference/install#blast-radius-preview); then install fresh. Asks before each removal, and puts your profile back. |
+| `--allow-downgrade` | `-AllowDowngrade` | Install a release [older than the one you have](/docs/how-to/installer-environment-variables#moving-to-an-older-release), which is refused otherwise. |
+| `-h`, `--help` | none | Print the flags and the trust model. |
+
+```text title="Folders that --clean removes"
+~/.claude
+~/.codex
+~/.agents
+~/.config/apothem
+```
+
+A checkout holds the same scripts in `scripts/installer/`: `install`, `update`
+and `uninstall`, each as `.sh`, `.ps1` and `.bat` (which takes the `.sh`
+spelling of the flags, and works only beside its `.ps1`). Run by its path, a
+checkout's own script installs from that checkout, without a download or a
+release check; so does `APOTHEM_SOURCE=<folder>`. A piped one-liner never uses a
+checkout, even one in the current folder.
+
+```bash title="From a checkout"
+sh scripts/installer/install.sh                          # POSIX
+pwsh -NoProfile -File scripts/installer/install.ps1      # Windows
+```
 
 ### Trust model
 
-With no `APOTHEM_REF` set, the installer resolves the highest
-`vMAJOR.MINOR.PATCH` release and installs *that* — never the moving `main`
-branch. It checks the release before any configuration is materialized, and
-the check depends on whether `cosign` is on your `PATH`:
+The installer picks the highest `vMAJOR.MINOR.PATCH` release, never the moving
+`main` branch. It checks the release before it writes any configuration or
+changes `~/.apothem`, and installs the exact commit it checked. `APOTHEM_VERIFY`
+picks the check:
 
-- **With cosign**, two checks must both pass. First, the release tag must
-  carry a valid signature from the maintainer key, checked as in the next
-  item, and the signed tag must be the one named for that release: a signed
-  tag for another release, re-pointed at this name, is refused. Then the
-  installer downloads the release's platform archive, its `SHA256SUMS` file
-  and `SHA256SUMS.cosign.bundle`. cosign must confirm that Apothem's release
-  workflow signed `SHA256SUMS` for that exact tag and, through its
-  `--certificate-github-workflow-sha` check, that the certificate it verified
-  was issued to a run on the commit the signed tag points at. The installer
-  does not read the certificate itself. The archive's SHA-256 must then match
-  the listed digest. The workflow runs for any tag that is pushed, so its
-  signature alone is not enough; the tag signature shows the maintainer
-  released that commit.
-- **Without cosign**, or when `APOTHEM_HOME` already holds a git clone, the
-  installer clones or updates the repository and checks the tag alone with
-  `git verify-tag`. The signature must be valid *and* made by the
-  maintainer key published in [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md), and the signed tag must be the one named for
-  the release. A tag signed by any other key is refused,
-  even when your keyring trusts that key. A signed git tag names its commit by
-  a SHA-1 ID; with cosign, the installer also checks the archive's SHA-256.
-  An existing clone is fetched and its new tag is checked *before* the clone
-  is checked out. A failed check leaves the clone as it was, and a clone with
-  changes to tracked files stops the update with a message to commit or stash
-  them, instead of losing them. With a non-release ref such as `main`, an
-  existing clone follows origin's copy of that branch.
-
-The installer ignores the git environment variables that redirect git
-(`GIT_DIR`, `GIT_WORK_TREE` and similar) and the ones that point git at another
-config file (`GIT_CONFIG`, `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM`) or make
-it read attributes from another tree (`GIT_ATTR_SOURCE`; an `attr.tree` in your
-own config is emptied on every git command run on a clone), and stops when
-`APOTHEM_REPO` starts with `-`. `GIT_CONFIG_NOSYSTEM` stays as you
-set it; it only stops git reading the system config. git still reads your own
-global config and, unless you set `GIT_CONFIG_NOSYSTEM`, the system config
-from the places it always looks, and `git`, `gpg` and `cosign` are the
-programs your `PATH` finds: the installer trusts them as found. For the whole
-run the installer sets `GIT_NO_REPLACE_OBJECTS=1`, so git never swaps an
-object through replace refs, `GIT_NO_LAZY_FETCH=1`, so git never fetches a
-missing object from the remote on its own, `GIT_ALLOW_PROTOCOL` to the file,
-git, http, https and ssh transports, so a value in your environment cannot
-widen that list, and `GIT_ATTR_NOSYSTEM=1`; with `core.attributesFile` emptied
-on every git command run on a clone, git then reads no attributes file outside
-the clone, so a macro defined in yours cannot name a filter there. The
-PowerShell script puts all four back when the run ends. The installer
-reads the release tag once, records the commit it names, verifies the tag,
-checks that commit out by ID, and requires `HEAD` to be that commit, so a tag
-moved after the check changes nothing. On Windows PowerShell 5.1 and 7, a
-download that redirects to an address that is not https is refused, as the
-POSIX installers' `curl` does.
-
-`APOTHEM_HOME` must be a folder that only you can write, since anyone who can
-write to it can change the code the `apothem` command runs. On Windows, a
-folder made at the root of a drive, such as `C:\apothem`, can be changed by
-every user who signs in to the computer, under Windows' default permissions.
-The default, `~/.apothem`, is in your own user folder. Each fetched install,
-update and dry run warns, without stopping, when that is not so, or when the
-folder or the one that holds it belongs to someone else, naming the folder,
-who can write to it or owns it, and the fix; an install from a local
-checkout, and an update with `APOTHEM_SOURCE` set, skip the check. On Windows
-the warning comes from
-`install.ps1` and `update.ps1`: `install.sh` and `update.sh` do not check
-under Git Bash, MSYS2 or Cygwin (see
-[Troubleshooting](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)).
-
-A failed check aborts the install before any configuration is written and
-before the installer replaces `APOTHEM_HOME`. A
-signed tag whose maintainer public key is not yet in the local keyring aborts
-with key-import guidance instead: import the key as shown above, check its
-fingerprint against the value published in [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md), and re-run.
-
-A re-run with cosign updates an earlier release-archive install. The new
-source is checked and unpacked in a folder beside `~/.apothem` first, then
-swapped in. Everything in `~/.apothem` that is not part of the source tree
-carries over to the new install: the engine's rollback backups (`backups/`),
-install ledgers (`state/`), plans, memory and its other data. If a step fails
-or you stop the run with Ctrl+C or a termination signal, the earlier install is
-put back unchanged; if even that fails, the message names where the earlier
-files are. A forced kill or a power loss during the swap cannot be caught: it
-can leave folders beside `~/.apothem`, and the next fetched install reports
-them (see below). These rules apply when the installer replaces `~/.apothem`:
-
-- A git clone is not replaced by a release archive without `--yes`. The files
-  the clone does not track move into the new install, and the clone's own tree
-  (its history and source) moves into a new folder,
-  `~/.apothem.before-apothem-<time>`, under its own name (`.apothem`); the
-  installer says where, and you delete it once you no longer need it. Even with
-  `--yes`, the installer refuses while the clone holds local work it would lose:
-  changes, stashes, unpushed commits, or untracked files in its source tree.
-  Commit and push that work, or move it elsewhere, then re-run. This check also
-  runs with `--dry-run`. A `.git` file (a linked worktree) counts as a clone,
-  and so does a `.git` folder.
-- A git clone of anything other than Apothem is treated like any folder that
-  holds no Apothem install (see below), never updated or replaced as a clone.
-- An existing clone is updated in place only when git can see every change in it
-  and nothing in its own setup runs code during the update. Before the fetch,
-  the installer stops when files are marked assume-unchanged or skip-worktree,
-  when git finds no work tree in `APOTHEM_HOME` (as when the clone's config
-  sets `core.bare` to `true`), when the clone holds a submodule (recorded in its
-  index, or kept in `.git/modules`), when `.git/info/attributes` names a
-  filter or diff driver (`filter=` or `diff=`), when it or a config file is not
-  a plain file, or when the clone borrows objects from another repository
-  (`objects/info/alternates`). It also stops on any setting in the clone's own
-  `.git/config` or `.git/config.worktree` other than the ones `git clone` and
-  `git init` write there for a full clone, branch settings (a branch's `remote`
-  and `pushremote` must be `origin`), `user.name`, `user.email`,
-  `maintenance.auto`, `maintenance.strategy`, `pull.rebase` and `pull.ff`, so a
-  partial clone made with `--filter` stops too;
-  [Troubleshooting](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)
-  lists them. The message names the setting and the file it is in. The settings,
-  attributes and object checks run before any git command that reads the
-  clone's index or objects, and also, with the submodule check, when `--yes` is
-  about to replace the clone.
-  Before any git command that applies the work tree's `.gitattributes` files,
-  the installer stops on one that git does not track, that differs from the
-  committed copy, or whose committed copy git cannot read or names a filter or
-  diff driver (the copy in the work tree is read too), and on a git repository
-  in the clone that git does not track, whose `.gitattributes` files git would
-  read too. The engine's own data folders, such as `backups`, where no release
-  writes, are not read for these. Before the fetch it stops
-  on files under `src` (spelled in any case) that git does not track, since
-  the engine could load them. After the checkout, it
-  removes the Python cache folders (`__pycache__`) under `src` before the engine
-  runs from the clone. The clone's git hooks
-  never run during the update, and every git command on the clone runs with no
-  pager, no automatic maintenance, its file-system monitor off, only the file,
-  git, http, https and ssh transports allowed (so an address in the clone's
-  config cannot make git run a helper program such as `ext::`) and no
-  submodule recursion; `git diff` and `git status` skip submodules. A clone
-  that another user owns stops the run with an explanation (see
-  Troubleshooting).
-- A folder that holds only the engine's own data (`backups`, `state`, `plans`,
-  `memory`, `contexts`, `learning`, `providers`) is updated without `--yes`,
-  and that data is kept.
-- A folder that holds no Apothem install is not touched without `--yes`. With
-  `--yes`, the installer moves the whole folder, unchanged, into a new folder,
-  `~/.apothem.before-apothem-<time>` (it keeps its own name inside), says
-  where, and installs fresh.
-- A symbolic link at `APOTHEM_HOME` (on Windows, a symbolic link or a
-  junction) is refused, because replacing it would replace the link and not
-  the folder it leads to. Point `APOTHEM_HOME` at that folder and re-run. The
-  exception is an existing git clone, which is updated in place.
-- On Linux and macOS, a file or folder to carry over whose name has a space or
-  another special character stops the install. Move it out of `APOTHEM_HOME`
-  first.
-
-**One run at a time, and runs that were stopped.** Each run of the install,
-update and uninstall scripts takes a lock beside `APOTHEM_HOME`,
-`~/.apothem.lock` by default, for the whole run, and gives it up when the run
-ends by success, failure, Ctrl+C or a termination signal. The `apothem`
-commands themselves do not take it. A second run stops with "Another Apothem
-install, update or uninstall is running". On POSIX the lock is a folder that
-holds the process ID of the run. A lock left by a run that was killed is
-reported with how to remove it and never taken over, and a lock made in
-another environment (WSL and Git Bash on one machine, say) is reported as one
-whose process cannot be checked from there. On Windows PowerShell the lock is
-a file that Windows closes and deletes when the process ends. When
-`APOTHEM_HOME` is a link, every script takes the lock beside the folder it
-leads to. A dry run takes the lock too, unless the folder that holds
-`APOTHEM_HOME` does not exist yet. So every run, an update in place, an
-uninstall and a dry run included, needs write access to the folder that holds
-`APOTHEM_HOME`; without it the run stops before it changes anything.
-
-A forced kill or a power loss during a swap can leave the earlier install or
-other entries of `APOTHEM_HOME` in `.apothem-old.<name>.*`,
-`.apothem-extract.<name>.*` or `.apothem-clone.<name>.*` beside it, where
-`<name>` is the last part of `APOTHEM_HOME`, or in an
-`APOTHEM_HOME.before-apothem-<time>` folder. The next fetched install for that
-`APOTHEM_HOME`, a dry run included, stops before it changes anything, names
-each folder and the entries that were moved into it, and says how to move them
-back. For a folder an earlier installer made, which does not say which home it
-belongs to, the line may name only the engine data: look inside it. It
-deletes nothing. See
-[Troubleshooting](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home).
-
-`--dry-run` (`-DryRun` on Windows) fetches and checks the release in a
-temporary folder and leaves `~/.apothem` unchanged. It makes the same checks
-as a real run, with one exception for an existing clone: it checks the clone's
-own setup, as listed above, but does not fetch into the clone, and so does not
-check it for changes to tracked files, which a real update does after its
-fetch. Pin a specific release with `APOTHEM_REF`:
-
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH sh -c "$(curl -fsSL https://apothem.ahmedgad.com/install.sh)"
-```
-
-Replace `vMAJOR.MINOR.PATCH` with a tag from the
-[releases page](https://github.com/ahmed-g-gad/apothem/releases). The oldest
-release tag is a lightweight tag with no signature of its own, so the tag
-check aborts on it even though its commit is signed; every later release tag
-is annotated and signed. The
-[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
-release-signing section lists each tag and how to verify it.
-
-Explicit overrides relax the default. `APOTHEM_ALLOW_UNVERIFIED=1` downgrades a
-failed tag check on the clone path to a warning and proceeds, for air-gapped or
-local use, or to install a release that predates tag signing. It never relaxes
-the cosign path, so set `APOTHEM_VERIFY=signature` with it on a host that has
-cosign. It also never relaxes the check that the signed tag is the one named
-for the release. Because the override lets an unsigned tag, or one signed by
-another key, through, that check protects only tags that carry the maintainer
-key's signature. `APOTHEM_REF=main` checks out the moving branch without
-verification only together with `APOTHEM_ALLOW_UNVERIFIED=1`. With
-`APOTHEM_REF=main` alone, the installer fetches `main` into a staging folder
-(into the existing clone, when `APOTHEM_HOME` is one), then aborts before it
-checks anything out, replaces `APOTHEM_HOME` or materializes any
-configuration, because a branch is not a signed release tag. A local checkout via `APOTHEM_SOURCE` fetches nothing and
-skips verification.
-
-Set `APOTHEM_VERIFY` to pick the check yourself. The default is `auto`:
-
-| Value | What the installer checks |
+| Value | What must pass |
 | --- | --- |
-| `auto` (default) | `release` when `cosign` is on `PATH` and `APOTHEM_HOME` is not a git clone, otherwise `signature` |
-| `release` | The release tag's signature from the maintainer key and that the signed tag is the one named for the release, then cosign's check that the release workflow signed `SHA256SUMS` in a run on the tag's commit, then the archive's SHA-256. Stops if cosign or `gpg` is missing |
-| `signature` | The release tag's GPG signature, which must come from the maintainer key, and that the signed tag is the one named for the release |
-| `checksum` | The archive's SHA-256 against `SHA256SUMS` alone. Needs `APOTHEM_ALLOW_UNVERIFIED=1`, and warns before it downloads. Checksum mode does not verify the release. SHA256SUMS comes from the same release as the archive, so a match only shows the download isn't damaged; anyone who can change the release's files can change both. Use it only on a host with neither cosign nor `gpg`, and only when you accept that |
+| `signature` | The release tag is signed by the maintainer key in [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md), and is the tag signed for that release. A tag signed by any other key is refused, even one your keyring trusts. |
+| `release` | The `signature` checks; then [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) confirms that Apothem's release workflow signed `SHA256SUMS` in a run on the tagged commit; then the archive's SHA-256 matches. Needs `gpg` and `cosign`. |
+| `auto` (default) | `release` when `cosign` is on your `PATH` and `~/.apothem` is not a git clone, otherwise `signature`. |
+| `checksum` | Only that the archive matches the `SHA256SUMS` published beside it. **This does not verify the release**: anyone who can change the release's files can change both. It is for a machine with neither `gpg` nor `cosign`, and needs `APOTHEM_ALLOW_UNVERIFIED=1`. |
 
-The installer and the update scripts never move `APOTHEM_HOME` to an older
-release than the one it holds, unless you ask for it; see
-[Moving to an older release](/docs/how-to/installer-environment-variables#moving-to-an-older-release).
+`APOTHEM_ALLOW_UNVERIFIED=1` turns a failed tag signature into a warning. You
+need it for `APOTHEM_REF=main`, and for the oldest release tag, which has no
+signature of its own. It never relaxes `release` mode, so add
+`APOTHEM_VERIFY=signature` if you have cosign, and it never accepts a tag that
+the maintainer signed for another release.
 
-Every archive mode aborts on a digest mismatch before extracting anything.
-Early releases name the bundle `SHA256SUMS.sig`, and the installer reads that
-name when `SHA256SUMS.cosign.bundle` is absent.
+The installer trusts the `git`, `gpg` and `cosign` on your `PATH` and your own
+git config. It ignores environment variables that redirect git or point it at
+another config file (`GIT_CONFIG`, `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_SYSTEM`),
+and refuses a download that redirects away from https.
 
-The engine then runs directly from the placed tree. Every third-party
-dependency except `click` and `rich` is vendored inside the source tree, and
-the entry point puts that vendor directory on `sys.path` itself. The installer
-prints the full path of the `apothem` shim it wrote. When it wrote no shim, it
-prints a command that starts the engine with the current folder kept off
-`sys.path`; copy that command from the banner.
+**Your files in `~/.apothem`.** A new release replaces the old one there and keeps
+your backups, install records, plans and memory; if a step fails, the old release
+is put back. The installer stops, changing nothing, when the folder holds
+something it should not replace, such as a clone with your own changes.
+[What happens to the folder](/docs/how-to/installer-environment-variables#what-happens-to-the-folder-at-apothem_home)
+lists each case and when `--yes` is needed.
 
-Both scripts read the same configuration environment variables
-(`APOTHEM_HOME`, `APOTHEM_REPO`, `APOTHEM_REF`, `APOTHEM_ALLOW_UNVERIFIED`,
-`APOTHEM_ALLOW_DOWNGRADE`, `APOTHEM_VERIFY`, `APOTHEM_RELEASE_BASE`, `APOTHEM_SOURCE`, `APOTHEM_HARNESS`, `APOTHEM_PROFILE`,
-`APOTHEM_SKIP_VERIFY`, `APOTHEM_AUTO_INSTALL_DEPS`, `APOTHEM_BIN_DIR`); see
-[Installer environment variables](/docs/how-to/installer-environment-variables)
-for the full table and
-[Self-contained runtime](/docs/architecture/self-contained-runtime) for how the
-`python -m` invocation model works.
+Keep that folder where only you can write, since anyone who can write there can
+change the code `apothem` runs
+([why, and how to fix a warning](/docs/how-to/installer-environment-variables#keep-apothem_home-private)).
+Only one install, update or uninstall script runs at a time; see
+[the lock](/docs/install/troubleshooting#the-installer-stops-another-run-holds-the-lock).
 
-**The `apothem` command.** After a successful install, the installer writes an
-`apothem` shim that forwards to the bundled engine — POSIX into
-`$HOME/.local/bin`, Windows into `%LOCALAPPDATA%\Microsoft\WindowsApps` (a user
-directory already on the default Windows `PATH`). The installer never edits your
-`PATH`. Once the directory is on `PATH` you run `apothem <command>` directly,
-with no manual `PYTHONPATH`.
+## 4. VS Code extension
 
-**Verify:**
+One extension covers the editors of the VS Code family. Install **Apothem for VS
+Code** from the Extensions view or the
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode),
+or run:
 
-```bash title="Verify"
-apothem verify --harness claude-code
-
-# or, before the shim is on PATH, by the shim's full path:
-~/.local/bin/apothem verify --harness claude-code
+```bash
+code --install-extension ahmed-g-gad.apothem-vscode
 ```
 
-## 4. VS Code family extension
+To install from a file instead, download the signed `apothem.vsix` from the
+latest [GitHub Release](https://github.com/ahmed-g-gad/apothem/releases) and run
+`code --install-extension apothem.vsix`, or use the editor's *Install from
+VSIX…* command. If you have the older extension `ahmed-g-gad.apothem`, uninstall
+it, so that the two do not register the same commands.
 
-**Prerequisites:** VS Code, Node.js 18+, and system Python 3.10+ on `PATH`.
+Then open the command palette and run **Apothem: Install in this workspace**.
+**Verify**, **Update**, **Uninstall** and **Doctor** are there too. All but
+Doctor ask which harness to act on, your editor's own first. The extension runs
+only in a workspace you trust, and calls the Apothem release it shipped with
+through npx. The `apothem.runner` user setting changes that command, for example
+to run a checkout; a workspace cannot change it.
 
-The **Apothem for VS Code** extension is on the
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ahmed-g-gad.apothem-vscode)
-as `ahmed-g-gad.apothem-vscode`: install it from the Extensions view or with
-`code --install-extension ahmed-g-gad.apothem-vscode`. It also installs from an
-`apothem.vsix` package: `code --install-extension apothem.vsix`, or the
-editor's *Install from VSIX…* command. The release workflow signs the package and attaches it to each GitHub
-Release. Releases published before the workflow packaged the extension carry
-no `.vsix`; when the latest release lacks it, build the package from a checkout
-with the vsce release locked in `tools/vsce/` (that vsce release needs
-Node.js 22 or later):
-run `npm ci --prefix tools/vsce --ignore-scripts`, then
-`cd vscode-extension && ../tools/vsce/node_modules/.bin/vsce package --no-dependencies --out apothem.vsix`.
-A copy installed from an earlier `apothem.vsix` carries the identifier
-`ahmed-g-gad.apothem`; uninstall it (`code --uninstall-extension ahmed-g-gad.apothem`)
-so the two copies do not both register the same commands. One extension covers the editors of the VS Code family. Its palette
-commands (`Apothem: Install in this workspace`, `Verify`,
-`Update`, `Uninstall`, `Doctor`) run the same engine through the configured
-runner (`npx @ahmed-g-gad/apothem@<extension version>` by default, so the
-extension runs the engine version it shipped with; point the `apothem.runner`
-user setting at a local checkout to run from source). Install, Verify, Update and Uninstall
-ask which harness to act on, offering the editor's own harness first; `all` is
-a choice, never the default. The `apothem.runner` setting is machine-scoped, so
-a workspace cannot change it, and the extension runs only in a trusted
-workspace.
+**Check it:** run **Apothem: Verify**, or the line for your editor in a terminal
+in the workspace folder:
 
-**Verify:** run the **Apothem: Verify** command from the editor's command
-palette, or from a terminal in the workspace folder. In another editor, put
-that editor's harness name, from its harness page, after `--harness`:
-
-```bash title="Verify"
-npx @ahmed-g-gad/apothem verify --harness github-copilot --project .
+```bash
+npx @ahmed-g-gad/apothem verify --harness github-copilot --project .  # VS Code
+npx @ahmed-g-gad/apothem verify --harness grok-build --project .      # Grok Build
+npx @ahmed-g-gad/apothem verify --harness windsurf --project .        # Windsurf
 ```
 
-## 5. Command-line bootstrap (extension host)
+## 5–7. Extensions for other tools [#tool-extensions]
 
-**Prerequisites:** its host command-line tool, Node.js 18+, and system Python
-3.10+ on `PATH`.
+These add a small entry point to your tool: a context file, a command or a
+skill that calls Apothem. The `apothem install` line writes the full
+configuration, so run both.
 
-> **Legacy:** this host tool gets fixes from Apothem, not new features. Its
-> vendor moved free accounts and individual subscriptions to a successor tool
-> on 2026-06-18. If you are new to Apothem, install the
-> [Antigravity adapter](/docs/harnesses/antigravity) instead;
-> [this adapter's page](/docs/harnesses/gemini-cli) lists the accounts that keep
-> the older tool.
-
-Install Apothem as an extension straight from the repository — the command
-carries the exact host and harness slug:
-
-```bash title="Install the extension"
+```bash title="5. Gemini CLI"
 gemini extensions install https://github.com/ahmed-g-gad/apothem
-```
-
-This extension is a **bootstrap**, not the full install on its own: it loads an
-Apothem context file and adds a `/apothem` command that shells out to the engine
-(`npx @ahmed-g-gad/apothem`). Materialize the full harness by running the
-install through it:
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness gemini-cli --project .
-```
-
-**Verify:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness gemini-cli --project .
 ```
 
-## 6. Command-line bootstrap (`qwen-code` host)
+Method 5 is **legacy**: its adapter gets fixes, not new features, because the
+tool's vendor moved free accounts and individual subscriptions to a successor on
+2026-06-18. If you are new, install [Antigravity](/docs/harnesses/antigravity)
+instead; [the adapter's page](/docs/harnesses/gemini-cli) lists the accounts that
+keep the older tool.
 
-**Prerequisites:** its host command-line tool, Node.js 18+, and system Python
-3.10+ on `PATH`.
-
-Install Apothem as a `--harness qwen-code` extension straight from the
-repository:
-
-```bash title="Install the extension"
+```bash title="6. Qwen Code"
 qwen extensions install ahmed-g-gad/apothem
-```
-
-Like the channel-5 extension, this is a **bootstrap**: it loads an Apothem
-context file and shells out to the engine. Materialize the full harness by
-running the install through it:
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness qwen-code
-```
-
-**Verify:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness qwen-code
 ```
 
-## 7. Command-line bootstrap (plugin host)
+When Qwen Code asks which plugin to install, choose `apothem`. In a script, use
+`qwen extensions install ahmed-g-gad/apothem:apothem --consent`, which asks
+nothing.
 
-**Prerequisites:** its host command-line tool, Node.js 18+, and system Python
-3.10+ on `PATH`.
-
-Add the repository as a plugin marketplace, then install the plugin — the
-command carries the exact host and harness slug:
-
-```bash title="Install the plugin"
+```bash title="7. Codex"
 codex plugin marketplace add ahmed-g-gad/apothem --sparse .agents/plugins --sparse plugins/apothem
 codex plugin add apothem@apothem
-```
-
-The two `--sparse` paths fetch only the marketplace listing and the plugin,
-not the whole repository; a full clone can run past the host's 30-second
-clone limit on a slow disk, such as a Windows drive under WSL.
-
-Like the channel-5 and channel-6 extensions, this is a **bootstrap** that shells
-out to the engine. The plugin bundles one entry skill; its manifest is a root
-`plugin.json`, and the
-[plugin host's harness page](/docs/harnesses/codex#codex-plugin) describes the
-layout and what the plugin leaves to the engine. Materialize the full harness by
-running the install through it:
-
-```bash title="Materialize the full harness"
 npx @ahmed-g-gad/apothem install --harness codex
-```
-
-**Verify:**
-
-```bash title="Verify"
 npx @ahmed-g-gad/apothem verify --harness codex
 ```
 
-## 8. Direct engine (`python -m apothem`)
+The `--sparse` paths fetch only the plugin: a full clone can pass the tool's
+30-second limit on a slow disk, such as a Windows drive under WSL. See
+[the plugin's layout](/docs/harnesses/codex#codex-plugin).
 
-**Prerequisites:** system Python 3.10+ with the `click` and `rich` packages
-importable, plus a checkout of the repository. No Node.js required.
+## 8. From a checkout
 
-Run the engine straight from a clone. The entry point puts the vendored
-dependencies (`src/apothem/_vendor`) on `sys.path`, so with `click` and `rich`
-importable, `PYTHONPATH=src` is the whole setup:
-
-```bash title="Direct engine"
+```bash
 git clone https://github.com/ahmed-g-gad/apothem
 cd apothem
 PYTHONPATH=src python -m apothem install --harness claude-code
-```
-
-`python -m` puts the current folder first on Python's module search path, so a
-file there such as `click.py`, or a folder named `apothem`, would run in
-place of the real module. Run these commands from the checkout root, or from
-another folder you trust. The installed `apothem` command does not read the
-current folder.
-
-As with the npm shim, a first `install` on a machine with no profile creates the
-starter profile at `~/.config/apothem/profile.yaml` and continues.
-
-**Verify:**
-
-```bash title="Verify"
 PYTHONPATH=src python -m apothem verify --harness claude-code
 ```
 
-## Verify any install
+In PowerShell, run `$env:PYTHONPATH = 'src'` first and leave out the prefix. Run
+these from the checkout, or from another folder you trust: `python -m` loads
+modules from the current folder first, so a `click.py` there would run in place
+of the real one. The installed `apothem` command does not. As with npx, a first
+install creates a profile when you have none.
 
-Every channel above names its own verification command. The two general forms
-are:
+## Check any install
 
-```bash title="Installer path"
-apothem verify --harness claude-code
-```
+| To check | Run |
+|---|---|
+| One harness | `apothem verify --harness NAME`, with `--project PATH` for a tool configured per project |
+| Every installed harness, and that its hooks start | `apothem doctor` |
+| The Claude Code plugin | `/plugin` inside Claude Code |
 
-```bash title="npx path"
-npx @ahmed-g-gad/apothem verify --harness claude-code
-```
+`verify` and `doctor` exit `0` when all is well. Put `npx @ahmed-g-gad/apothem`
+in place of `apothem` if you have no `apothem` command, or
+`PYTHONPATH=src python -m apothem` in a checkout.
 
-Replace the harness name with whichever adapter you installed; see the
-[harness list](/docs/harnesses) for all supported names. To check every
-installed adapter at once (its verify and its hook commands), run `doctor`
-in place of `verify --harness NAME`, in whichever form you used above:
-`apothem doctor` (or the shim's full path, or the command the installer
-printed, when its folder is not on `PATH`), or
-`npx @ahmed-g-gad/apothem doctor`. For the plugin path, run
-`/plugin` inside Claude Code and confirm **apothem** is listed as installed.
+## If it fails
+
+Search [Troubleshooting](/docs/install/troubleshooting) for the words of the
+message. The usual causes:
+
+| Message or symptom | Fix |
+|---|---|
+| No Python 3.10 or newer is found | [Install Python](/docs/install/troubleshooting#no-python-310-found) |
+| `click` or `rich` is missing | [Install them](/docs/install/troubleshooting#missing-runtime-dependencies-click-rich) |
+| The maintainer key is not in the keyring | [Import the key](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring) |
+| The shell does not find `apothem` | [Add its folder to `PATH`](/docs/install/troubleshooting#apothem-not-found-after-running-the-installer) |
+| `harness.tool_absent` | Install the tool, or add [`--include-absent`](/docs/cli-reference/install#tool-detection) |
 
 ## Prerequisites at a glance
 
-- **Python 3.10 or later** — the paths that locate it do so by name, and the
-  names differ by path. The npm shim tries `python3`, `python`, then `py -3`.
-  The installers try `python3`, `python`, and the versioned names `python3.14`
-  down to `python3.10`.
-- **`click` and `rich` importable** under that interpreter — the two
-  terminal-facing dependencies the engine does not vendor. The installers
-  check both, name anything missing, and offer to install it for you — with
-  your confirmation, or automatically with `--yes` (`-Yes` on PowerShell) or
-  `APOTHEM_AUTO_INSTALL_DEPS=1`. On every other channel, a missing package
-  stops the engine with an error (exit 1) that names the exact command for the
-  interpreter it found, with the version constraints Apothem is tested
-  against (`<interpreter> -m pip install "click==…" "rich>=…"`); with `--json` the
-  same error arrives as a JSON envelope with code `runtime.dependency_missing`.
-- **Node.js 18 or later** — only the paths that run `npx`: the npm shim (2),
-  the VS Code-family extension (4), and the command-line bootstraps (5–7).
-- **End-of-life runtimes.** Python 3.10 reached upstream end of life on
-  2026-10-01, and Node.js 18 and 20 on 2025-04-30 and 2026-04-30. Apothem
-  still supports them as its declared floors and tests each one in CI, but
-  they no longer receive upstream security fixes, so prefer Python 3.11 or
-  newer and Node.js 22 or newer. The
-  [runtime-floor policy](/docs/governance/release-engineering-policy#runtime-floors)
-  explains how a floor is raised.
-- **Git and GnuPG** — installer path only, and only for the network form (the
-  script finds the latest release and checks its signed tag with them, and,
-  without cosign, clones the source; a local checkout needs neither).
-- **Claude Code** — plugin path only. **VS Code** and each command-line
-  bootstrap's own host tool are needed only for their own channel (4–7).
+| You need | For | Notes |
+|---|---|---|
+| Python 3.10+ | Every method | 3.11 or newer preferred |
+| The `click` and `rich` packages, in that Python | Methods 2–8 | The installers offer to add them. The other methods stop with exit code `1` and the exact `pip` command (`runtime.dependency_missing` with `--json`). Apothem brings its other packages. |
+| Node.js 18+ | Methods 2 and 4–7 | 22 or newer preferred |
+| `git` and `gpg` | Method 3 | Git for Windows has both. An installer run from a checkout needs neither; method 8 needs `git` to clone. |
+| `cosign` | Method 3, optional | Adds a check of the release archive. Use the [minimum version](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version) or later: an older one can accept a forged signature bundle, and the installer does not check the version. |
 
-## Next guides
+Python 3.10 and Node.js 18 and 20 are tested and supported, but no longer get
+security fixes from their makers; see the
+[runtime-floor policy](/docs/governance/release-engineering-policy#runtime-floors).
 
-| Goal | Guide |
-|------|-------|
-| Shortest setup | [Quick start](/docs/install/quickstart) |
-| Add a harness | [Harness setup](/docs/install/harness-setup) |
-| Updating | [Updating](/docs/install/updating) |
-| Uninstalling | [Uninstalling](/docs/install/uninstalling) |
-| Something failed | [Troubleshooting](/docs/install/troubleshooting) |
+## Next
+
+- [Quick start](/docs/install/quickstart): from nothing to a checked setup.
+- [Harness setup](/docs/install/harness-setup): add another tool.
+- [Updating](/docs/install/updating) and
+  [uninstalling](/docs/install/uninstalling).

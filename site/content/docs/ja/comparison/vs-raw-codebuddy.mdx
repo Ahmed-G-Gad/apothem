@@ -1,38 +1,35 @@
 ---
-title: "Apothem と素の CodeBuddy ルールの比較"
-description: "CodeBuddy のプロジェクトルールを、プロジェクトごとに .codebuddy/rules ファイルを手書きするのではなく、Apothem 経由で管理する理由。"
+title: "素の CodeBuddy 設定と Apothem の比較"
+description: "プロジェクトの .codebuddy フォルダーに手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "ff668016a13b79ab"
+sourceHash: "fe8aa2966975d868"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-CodeBuddy Code は、プロジェクトのルールを `.codebuddy/rules/*.md` から読み込みます。これらのファイルは、プロジェクトごとに、いつまでも手作業で作成できます。Apothem の codebuddy アダプターは、共有プロファイルからそのうちの一つをレンダリングし、すべてのハーネスとすべてのプロジェクトにわたって一貫性を保ちます。このページでは、その設定を手作業で管理する場合と、Apothem で管理する場合を比較します。
+CodeBuddy Code は、プロジェクトのルールを `.codebuddy/rules/` から読み込みます（[memory and rules](https://www.codebuddy.ai/docs/cli/memory)）。
 
-## 作業量の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | すべてのプロジェクトの `.codebuddy/rules/` 内のファイル | あなたのファイルと並ぶ 1 つのファイル `.codebuddy/rules/apothem-rules.md` |
+| スキルとコマンド | `~/.codebuddy/skills/` 内のフォルダー | そのフォルダーに書き込みます。すべてのプロジェクトで 1 つのコピーを共有 |
+| サブエージェント | `.codebuddy/agents/` 内のファイル | そのフォルダーに変換した 12 個のファイル |
+| フック | 設定ファイルの `hooks` キー | `.codebuddy/settings.local.json` に 2 つ: `SessionStart` と `PostToolUse`。ツール呼び出し前のガードはありません |
 
-| タスク | 手作業の設定 | Apothem で管理 |
-| ---- | --------------- | --------------- |
-| ルールを作成する | 同じ規律を、プロジェクトごとに `.codebuddy/rules/` へコピー＆ペーストする | 共有コーパスからレンダリングされる |
-| 正とする情報源 | 各プロジェクト独自のファイル | 正規のコホートが一つ |
-| ルールをハーネス間で揃えて保つ | ツールごとに導き直す | 自動的に投影される |
-| ルールを更新する | すべてのプロジェクトを手作業で編集する | `apothem update --harness codebuddy --project <path>` |
-| 設定を削除する | 手作業で削除 | タイムスタンプ付きバックアップを取って `apothem uninstall` |
-| 再利用可能なスキルとコマンドを共有する | 各スキルフォルダーを `~/.codebuddy/skills/` へ手作業でコピーし、コピーを最新に保つ | アダプターが `~/.codebuddy/skills/` に書き込み、すべてのプロジェクトで 1 つのコピーを共有し、`apothem update` で更新される |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理する対象
+## そのまま残るもの
 
-codebuddy アダプターは、共有ルールを専用ファイル `<project>/.codebuddy/rules/apothem-rules.md` にレンダリングします。また、すべてのプロジェクトが共有する 2 つのフォルダーをホームディレクトリに書き込みます。スキルと、スキルとしてラップしたコマンドは `~/.codebuddy/skills/` へ、それらのスキルが参照するルールとテンプレートは `~/.config/apothem/rules/` と `~/.config/apothem/templates/` へ書き込まれます。`CODEBUDDY.md` のメモリファイル、`.codebuddy/settings.json` の権限と MCP サーバー、作成したその他のルールファイルは、すべてオペレーターが所有したままです。アダプターはこれらの面を認識しますが、編集することは決してありません。共有ルールへの変更はすべて、次の `apothem update` の際にルールファイルを再レンダリングします。
+- `CODEBUDDY.md`、権限を含む `.codebuddy/settings.json`、MCP サーバー、ほかのルールファイル。
+- `.codebuddy/settings.local.json` 内のあなた自身のエントリー。
 
-## 移行の手順
+## 乗り換え
 
-1. まだの場合は、`apothem profile init` を実行して共有プロファイルを作成します。
-2. 既存の `.codebuddy/rules/` ファイルにある規律を、
-   共有コーパスへ移します。
-3. `apothem install --harness codebuddy --project <path>` を実行して、手を加えていない自分のルールと並べて `apothem-rules.md` ファイルをレンダリングします。
-4. `apothem verify --harness codebuddy --project <path>` を実行して、設定が配置されたことを確認します。
-5. 以降の変更はすべて `apothem update --harness codebuddy --project <path>` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読むもの
+```bash
+apothem install --harness codebuddy --project <path>
+apothem verify --harness codebuddy --project <path>
+```
 
-- [CodeBuddy アダプターのリファレンス](/docs/harnesses/codebuddy)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness codebuddy --project <path>` を実行してください。
+
+すべてのファイル、制限、既知の問題は [CodeBuddy のページ](/docs/harnesses/codebuddy)にあります。

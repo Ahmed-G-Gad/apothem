@@ -1,24 +1,18 @@
 ---
-title: "Delegierte Worker verwenden"
-description: "Persistente delegierte Worker für spezialisierte Aufgaben definieren und aufrufen."
+title: "Delegierte Helfer verwenden"
+description: "Dauerhafte delegierte Helfer für spezielle Aufgaben definieren und aufrufen."
 machineTranslated: true
-sourceHash: "37cb8e7a6535e923"
+sourceHash: "f22ed58cabe63884"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem-Delegierte-Worker sind persistente, wiederverwendbare
-Worker-Definitionen, die unter dem `src/apothem/`-Baum gespeichert sind (das
-kanonische Verzeichnis ist unten gezeigt — der Name bleibt aus Kompatibilität mit
-dem Runtime-Loader erhalten):
+Ein delegierter Helfer erledigt eine Art von Aufgabe in seinem eigenen Kontext und gibt eine
+Zusammenfassung zurück. Jeder ist eine Datei in:
 
 ```text
 src/apothem/agents/
 ```
 
-Jeder delegierte Worker kodiert eine spezialisierte Rolle, Erkennungssignale
-und einen Satz zugelassener Werkzeuge.
-
-## Struktur der Delegierte-Worker-Datei
+## Einen schreiben
 
 ```markdown
 ---
@@ -39,22 +33,60 @@ Matched when: ...
 ...
 ```
 
-## Beispiele für eingebaute delegierte Worker
+`tools` führt alles auf, was er verwenden darf. Die übrigen Felder und die Schritte stehen im
+[Entwicklerleitfaden](/docs/developer-guide#add-a-helper).
 
-Die Tabelle zeigt vier der mitgelieferten Worker. Die
-[Helfer-Referenz](/docs/reference/agents) listet jeden davon auf, mit seiner
-Beschreibung und seiner Quelldatei.
+## Ihm Arbeit geben
 
-| Delegierter Worker | Zweck |
-|-------|---------|
-| `codebase-explorer` | Tiefe Codebase-Erkundung |
-| `convention-auditor` | Benennungs- und Formatierungsprüfung |
-| `memory-auditor` | Prüfung der Memory-Genauigkeit |
-| `quality-gate` | Lint, Test, Typprüfung, Sicherheits-Scan |
+Die meisten Harnesses wählen einen Helfer, wenn Ihre Anfrage zu seiner Beschreibung passt.
+Sie können ihn auch in Ihrer Anfrage nennen. Die Installation für Claude Code benennt die
+Helfer `apothem:<name>`.
 
-## Delegierte Worker aufrufen
+Apothem liefert Helfer mit wie `convention-auditor` (Benennung und Formatierung),
+`memory-auditor` (ob gespeicherte Notizen noch zutreffen) und `quality-gate` (Lint, Tests,
+Typen und Sicherheit). Die Referenz [Helfer](/docs/reference/agents) führt alle auf.
 
-Delegierte Worker werden vom Orchestrator über das vom Host-Runtime
-bereitgestellte Delegationswerkzeug versendet. Der Orchestrator wählt den
-passenden delegierten Worker anhand der Aufgabenbeschreibung und der
-Erkennungssignale.
+## Einem Helfer mehr Turns geben
+
+Ein Helfer hält nach der Anzahl von Turns an, die in seiner eigenen Datei steht: 15 oder 20.
+Reicht das einem nicht, um fertig zu werden, erhöhen Sie sein Limit und aktualisieren dann
+Ihr Werkzeug:
+
+```bash
+apothem profile set agents.max_turns.quality-gate 30
+apothem update --harness claude-code
+```
+
+Das wirkt in den Werkzeugen, deren Helfer ein Turn-Limit haben:
+[Helfer](/docs/reference/agents#what-each-harness-enforces) führt sie auf.
+
+## Aus Ihren Korrekturen lernen lassen
+
+Ist `enforcement.learning_loop` eingeschaltet (standardmäßig ist es aus), werden eine
+Korrektur von Ihnen, ein Ansatz, den Sie bestätigen, und ein sich wiederholender Fehler als
+kurze Signale im Ordner `.apothem/learning/` des Projekts gespeichert:
+
+```bash
+apothem profile set enforcement.learning_loop true
+apothem learning review
+```
+
+Das Review macht aus den Signalen Lektionsdateien in `.apothem/learning/lessons/`: `main.md`
+für die Hauptunterhaltung und eine je Helfer, die nach ihm benannt ist. Ist die Einstellung
+an, beginnt jede Sitzung mit einer Zeile `Lessons`, die die vorhandenen Dateien nennt. Die
+Hauptunterhaltung liest zuerst ihre eigene, und ein Helfer liest die nach ihm benannte. Eine ausreichend belegte Lektion wird zu einem Skill-Entwurf
+unter `.apothem/learning/skills/`. Lesen Sie einen Entwurf, bevor Sie ihn verwenden:
+Verschieben Sie ihn in den Skills-Ordner Ihres Werkzeugs, um ihn zu behalten, oder löschen
+Sie ihn. Nichts installiert ihn für Sie.
+
+Der Assistent speichert ein Signal mit dem Befehl, den seine Zeile `Learning capture` beim
+Sitzungsstart nennt und der zu Ihrer Installation passt. Ist das Paket `apothem`
+installiert, können Sie ihn auch selbst ausführen:
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>" --agent <helper-name>
+```
+
+Bei einer reinen Plugin-Installation bitten Sie den Assistenten, es für Sie festzuhalten.
+
+Siehe [`apothem learning`](/docs/cli-reference/learning).

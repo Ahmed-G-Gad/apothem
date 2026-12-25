@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Page Shapes
 
 Reference for the [`ui-design`](../SKILL.md) skill. A page shape is a complete set of structural decisions for a page. The entries below name finished structures; they are not options to pick from. Rule ids come from the [rule catalog](rule-catalog.md). This file's catch-all is `shp-00`.

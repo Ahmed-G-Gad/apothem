@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """What a managed-block file shows, and the warnings for the markers left in one.
 
 A managed-block file (``sentinel_merge``) holds the operator's text beside
@@ -43,8 +41,14 @@ from apothem.lib.harness_materializer import (
     whole_blocks,
 )
 from apothem.lib.install_ledger import LedgerTarget
-from apothem.lib.propagation import resolve_target
+from apothem.lib.next_command import ANY_UPDATE
 
+from .install_driver_blockfiles import (
+    manifest_block_files,
+    recorded_block_files,
+    without_repeats,
+)
+from .install_driver_blockfiles import text_at as text_at
 from .install_driver_blocktext import (
     begin_left_report,
     endless_block_report,
@@ -52,9 +56,7 @@ from .install_driver_blocktext import (
     two_blocks_report,
     unclear_block_report,
 )
-from .install_driver_layout import _load_rules
 from .install_driver_pathsafety import _root_for
-from .install_driver_shared import path_key
 from .install_driver_types import (
     KEPT_REASON,
     MaterializationResult,
@@ -92,16 +94,12 @@ UNCLEAR_BLOCK = "unclear-block"
 LEFT_AS_IS = "left_as_is"
 
 
-def text_at(path: Path) -> str:
-    """Return the text of *path*, or ``""`` when it cannot be read."""
-    try:
-        return path.read_bytes().decode("utf-8", errors="replace")
-    except OSError:
-        return ""
-
-
 def stray_begin_at(path: Path) -> bool:
-    """Return True when *path* holds a BEGIN marker that starts no whole block."""
+    """Return True when *path* holds a BEGIN marker that starts no whole block.
+
+    Returns:
+        ``False`` also when the file cannot be read.
+    """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
     except OSError:
@@ -118,6 +116,10 @@ def unclear_block_at(path: Path) -> tuple[int, int | None] | None:
     marker (``None`` when no fence does: the line is indented code or goes on
     a paragraph). ``None`` when the file holds a whole block, no such pair, or
     cannot be read.
+
+    Returns:
+        Two line numbers, the second ``None`` when nothing opens the code; or ``None``
+        alone.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -160,6 +162,9 @@ def markers_to_fix_at(path: Path) -> bool:
     marker pair no rule can place (:func:`unclear_block_at`), or two or more
     whole blocks (:func:`whole_blocks_at`). ``False`` when the file cannot be
     read.
+
+    Returns:
+        Whether any of the three is there.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -193,38 +198,32 @@ def stray_begin_files(
     fail this tool's verify. Each existing file :func:`markers_to_fix_at`
     flags is returned once, manifest targets first, then the records', in
     their own order.
+
+    Returns:
+        The flagged files, without repeats; empty when there is none.
     """
-    rules = _load_rules(harness_name)
-    candidates = [
-        resolve_target(
-            entry.target, harness_root=harness_root, project_root=project_root
-        )
-        for entry in rules.install
-        if entry.mode == "sentinel_merge"
-    ]
     root = _root_for(harness_root, project_root)
     try:
         records = install_ledger.active_install_records(harness_name, root=root)
     except (OSError, install_ledger.LedgerError):
         records = []
-    candidates.extend(
-        Path(target.path)
-        for record in reversed(records)
-        for target in record.targets
-        if target.mode == "sentinel_merge"
-    )
-    unique: dict[str, Path] = {}
-    for path in candidates:
-        unique.setdefault(path_key(path), path)
+    candidates = [
+        *manifest_block_files(
+            harness_name, harness_root=harness_root, project_root=project_root
+        ),
+        *recorded_block_files(reversed(records)),
+    ]
     return [
-        path for path in unique.values() if path.is_file() and markers_to_fix_at(path)
+        path
+        for path in without_repeats(candidates)
+        if path.is_file() and markers_to_fix_at(path)
     ]
 
 
 #: What follows an install or update's warning for a file it cannot place
 #: Apothem's block in.
 _UPDATE_AGAIN = (
-    " Then run apothem update again. apothem verify fails for this tool until "
+    f" Then run {ANY_UPDATE} again. apothem verify fails for this tool until "
     "you fix the file."
 )
 
@@ -254,6 +253,10 @@ def stray_begin_install_warnings(
     leave the file as it is. The warning for a file the merge left as it is
     because of its markers (two or more whole blocks, or marker pairs no
     rule can place) carries :data:`LEFT_AS_IS`, except in a preview.
+
+    Returns:
+        One warning per file that needs one, in the order the files were merged; empty
+        when none does.
     """
     held: dict[str, bool] = {}
     for result in results:
@@ -322,6 +325,9 @@ def whole_block_left(entry: LedgerTarget) -> bool:
     wrote around it (see :func:`install_driver_written.still_written`). A BEGIN
     marker left without its END does not count: the uninstall leaves that file
     as it is.
+
+    Returns:
+        ``False`` also when the file cannot be read.
     """
     try:
         text = Path(entry.path).read_bytes().decode("utf-8", errors="replace")
@@ -339,6 +345,9 @@ def markers_left(entry: LedgerTarget) -> bool:
     open, so the next uninstall runs and names the file: it finishes past a
     BEGIN marker that lost its END marker, and stays unfinished while a
     marker pair no rule can place is there (see :data:`UNCLEAR_BLOCK`).
+
+    Returns:
+        ``False`` for an entry of any other mode.
     """
     if entry.mode != "sentinel_merge":
         return False
@@ -355,6 +364,9 @@ def install_may_be_open(harness_name: str, root: Path) -> bool:
     An install still in effect, and a root the ledger knows nothing about (an
     install from before the ledger, a ledger lost or unreadable), may be open:
     the evidence that depends on it keeps counting there.
+
+    Returns:
+        ``True`` also when the ledger cannot be read.
     """
     try:
         if install_ledger.current_install_record(harness_name, root=root):
@@ -394,6 +406,9 @@ def endless_block_warning(
     preview), the warning says Apothem would leave the file as it is.
     ``None`` when the file holds a whole block, holds no marker, or cannot be
     read.
+
+    Returns:
+        The warning, or ``None`` when there is nothing to warn about.
     """
     try:
         text = target.read_bytes().decode("utf-8", errors="replace")
@@ -431,6 +446,9 @@ def another_block_at(path: Path) -> bool:
     name, and deleting it, as that text says, would make the operator's pair
     the one block in the file, which the next install replaces. ``False``
     when the file cannot be read.
+
+    Returns:
+        Whether either of the two cases above holds.
     """
     try:
         text = path.read_bytes().decode("utf-8", errors="replace")
@@ -473,6 +491,9 @@ def sentinel_refusal(
     Apothem's own and its copies are out. An exact copy of Apothem's block
     goes with it. ``None`` when the strip may go ahead, or when the file
     holds no block.
+
+    Returns:
+        The first of those warnings that applies, or ``None``.
     """
     unclear = unclear_block_warning(target, "surgical_uninstall") if recorded else None
     if unclear is not None:
@@ -507,6 +528,9 @@ def unclear_block_warning(
     whole block or no such pair. The caller checks that an install record
     lists the file: a file Apothem never wrote may quote a pair, and that is
     not Apothem's to report (rule 3 aside, see :func:`endless_block_warning`).
+
+    Returns:
+        The warning, or ``None`` when the file holds nothing unclear.
     """
     text = text_at(target)
     pairs = uncertain_pairs(text)
@@ -572,6 +596,9 @@ def another_block_report(
     so does the warning, with no ``detail``, that an uninstall with no
     install record gives for a bolt-on anchor (see
     :func:`install_driver_retention.unlisted_block_warnings`).
+
+    Returns:
+        The warning's text, with the numbered fixes.
     """
     text = text_at(target)
     found = whole_blocks(text)
@@ -625,6 +652,9 @@ def stray_begin_warnings(
     is the operator's to keep or delete. *why* is the reason the text gives
     (:data:`RETIRED_WHY` for a rules file an update took Apothem's block out
     of).
+
+    Returns:
+        One warning per file; empty when no file holds such a marker.
     """
     rewritten = {
         result.path: result.operation

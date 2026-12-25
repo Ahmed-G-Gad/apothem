@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The PowerShell installer's cosign release mode (``APOTHEM_VERIFY=release``/``auto``),
 its clone path's tag gate and swap, and the PowerShell updater's tag gate.
@@ -119,10 +117,7 @@ requires_windows = pytest.mark.skipif(
 def _zip_bytes() -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(
-            f"{ARCHIVE_ROOT}/src/apothem/__init__.py",
-            "# SPDX-License-Identifier: MIT\n",
-        )
+        archive.writestr(f"{ARCHIVE_ROOT}/src/apothem/__init__.py", "")
         archive.writestr(
             f"{ARCHIVE_ROOT}/pyproject.toml",
             '[project]\nname = "fixture"\nversion = "9.9.9"\n',
@@ -1273,7 +1268,7 @@ def test_a_checkout_that_does_not_match_the_ref_aborts(
     assert result.returncode != 0, plain
     message = (
         f"The checkout in {home} does not match {TAG} after the update. "
-        "Aborting before re-materialization."
+        "Aborting before anything is installed."
     )
     assert _squashed(message) in _squashed(plain), plain
     assert "Source ready at" not in plain, plain

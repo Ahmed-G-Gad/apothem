@@ -1,15 +1,12 @@
 ---
 title: "GitHub Copilot"
-description: "GitHub Copilot(GA)용 Apothem 하니스 어댑터."
+description: "Apothem이 저장소에서 GitHub Copilot에 설정하는 것: 지침, 도우미 프로필, 훅 세 개, 공유 스킬, 클라우드 서비스에 보이는 것, 잘못될 수 있는 것."
 machineTranslated: true
-sourceHash: "8fba01343f05daa8"
+sourceHash: "e1420be7456b9e95"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **벤더:** GitHub / Microsoft
-- **설치 이름:** `github-copilot`
-- **상태:** GA
-- **네이티브 구성:** `<project>/.github/copilot-instructions.md`
+GitHub Copilot에는 저장소에 지침 파일, 도우미 프로필, 훅 세 개가 설치되고, 홈
+디렉터리에 Apothem의 스킬이 설치됩니다. 어댑터는 정식 출시(GA) 상태입니다.
 
 ## 설치
 
@@ -17,360 +14,147 @@ sourceHash: "8fba01343f05daa8"
 apothem install --harness github-copilot --project /path/to/project
 ```
 
-어댑터는 여러분의 공유 프로필과 공유 Apothem 규칙 및 거버넌스 표면으로부터
-프로젝트 지침 파일을 도출하고, Apothem의 도우미를 Copilot 도우미 프로필로
-프로젝트에 작성하며([도우미 프로필](#도우미-프로필) 참조), 훅 두 개를
-등록합니다([훅](#훅) 참조).
+## 작성하는 파일
 
-또한 프로젝트를 건드리기 전에 Apothem의 스킬과, 스킬이 인용하는 규칙 및 템플릿을
-사용자 홈에 작성합니다([프로젝트 외부의 파일](#프로젝트-외부의-파일) 참조).
-
-**작성되는 파일:**
-
-- `<project>/.github/copilot-instructions.md`, 지침 파일.
-- 각 Apothem 도우미마다 `<project>/.github/agents/<name>.agent.md`, 프로젝트 안.
-- `<project>/.github/hooks/apothem.json`, 훅 파일, 프로젝트 안. 그 폴더에 있는 여러분 자신의 훅 파일은 건드리지 않습니다.
-- `<project>/.apothem/support/github-copilot/hooks/`, 훅 스크립트, 프로젝트 안.
-- 각 Apothem 스킬과 커맨드마다 `~/.agents/skills/<name>/SKILL.md`, 사용자 홈 안.
-- `~/.config/apothem/rules/`와 `~/.config/apothem/templates/`, 사용자 홈 안.
-
-## 프로젝트 외부의 파일
-
-설치는 프로젝트에서 무엇이든 변경하기 전에 Apothem의 스킬도 사용자 홈에
-작성합니다.
-
-| 폴더 | Apothem이 그곳에 작성하는 것 |
+| 경로 | 내용 |
 | --- | --- |
-| `~/.agents/skills/` | 각 Apothem 스킬마다 `SKILL.md`가 든 폴더 하나, 그리고 각 Apothem 커맨드마다 폴더 하나(커맨드는 같은 이름의 스킬이 됩니다). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | 스킬과 지침 파일이 참조하는 규칙과 템플릿. |
+| `<project>/.github/copilot-instructions.md` | Apothem 블록 하나: 먼저 프로필, 그다음 규칙 요약. 블록 주변의 여러분의 텍스트는 그대로 남습니다 |
+| `<project>/.github/agents/<name>.agent.md` | [도우미 프로필](#도우미-프로필), 도우미마다 하나 |
+| `<project>/.github/hooks/apothem.json` | [훅](#훅) 세 개 |
+| `<project>/.apothem/` | `support/github-copilot/hooks/`의 훅 스크립트와 프로젝트의 데이터 |
+| `~/.agents/skills/` | [스킬, 그리고 스킬이 된 명령](/docs/harnesses#skills-in-your-user-home) |
+| `~/.config/apothem/rules/`, `templates/` | 스킬이 인용하는 전체 규칙과 템플릿 |
 
-이 폴더들은 공유됩니다. 프로젝트 전용이 아닙니다.
+- **GitHub에서는 저장소만 반영됩니다.** 클라우드 코딩 서비스와 코드 검토는 홈
+  디렉터리를 보지 못하므로 스킬을 받지 못합니다. 그래서 지침 파일이 규칙을 직접
+  담습니다.
+- **프로필이 블록의 맨 앞에 옵니다.** GitHub에 따르면 코드 검토는 짧은 파일을
+  전부 처리할 가능성이 더 높기 때문입니다
+  ([customizing code review](https://docs.github.com/en/copilot/tutorials/customize-code-review)).
+- **IDE의 Copilot 설정은 여러분의 것으로 남습니다.**
+- **Copilot은 다른 설치가 Apothem 블록을 쓰는 프로젝트 파일 두 개를 더
+  로드합니다:** [Kimi Code](/docs/harnesses/kimi-code)의 `AGENTS.md`와
+  [다른 명령줄 도구](/docs/harnesses/gemini-cli)의 컨텍스트 파일입니다. 그중
+  하나가 있으면 설치가 이름을 알려 줍니다. 각 파일을 누가 읽는지는
+  [레지스트리](/docs/reference/harness-registry#shared-roots)에 나와 있습니다.
 
-- `github-copilot`을 설치하는 모든 프로젝트와, 그 폴더를 지정하는 다른 모든 Apothem 설치는 같은 사본을 사용하고 같은 파일을 작성하므로, 설치 순서는 중요하지 않습니다. 다른 여러 도구도 `~/.agents/skills/`를 읽습니다. [하니스 레지스트리](/docs/reference/harness-registry#shared-roots)가 그 도구들을 나열합니다.
-- `--project`는 작성할 지침 파일과 설치가 속하는 프로젝트를 선택합니다.
-  스킬이 가는 위치는 바꾸지 않습니다.
-- 설치는 저장소에 스킬이나 규칙 파일을 추가하지 않습니다. 프로젝트에는
-  지침 파일, `.github/agents/`의 도우미 프로필 파일, 훅 파일
-  `.github/hooks/apothem.json`, 그리고 모든 프로젝트 설치가 만드는 `.apothem/`
-  폴더가 생기며, 이 폴더에는 훅 스크립트도 들어 있습니다.
-- 홈 폴더가 먼저 작성됩니다. 예를 들어 경로상의 폴더가 홈 디렉터리 밖으로
-  나가는 링크이거나(홈 안에 머무는 링크는 따라갑니다) 쓸 수 없어서 이 작업이
-  실패하면, 설치는 프로젝트에서 무엇이든 변경되기 전에 오류와 함께 중단됩니다.
-- Apothem 스킬의 이름을 가졌지만 Apothem이 작성하지 않은 스킬 폴더는 그대로
-  두며, 설치는 그 폴더를 지목하는 경고를 출력합니다. 이름을 바꾸거나 옮긴 다음
-  `apothem update`를 실행하세요. 그 이름이 점유되어 있는 동안 `apothem verify`는 실패합니다.
-- 파일은 합쳐서 몇 메가바이트 정도입니다.
+**브라우저와 데스크톱:** VS Code의 Copilot에는 여러분이 공유하는 페이지를 위한 브라우저 제어가 내장되어 있습니다. Copilot CLI에는 없습니다. 데스크톱 제어는 여러분이 추가하는 MCP 서버에서 옵니다.
 
-설치는 `--project` 밖에 작성하는 폴더를 지목하는 메모를 출력하며,
-`--dry-run`은 그 폴더들을 나열합니다.
+### 스킬
+
+- **목록에 있는 도구는 묻지 않고 실행됩니다.** 스킬이 실행되는 동안 Copilot은
+  `allowed-tools`의 도구를 확인 없이 사용할 수 있습니다. Apothem의 목록에는 읽기,
+  검색, 계획 도구가 있고, 한 스킬에는 읽기 전용 `git` 명령 몇 개가 있습니다. 도구
+  이름은 Claude Code의 것을 쓰며, Copilot 문서는 이를 어떻게 대응시키는지 밝히지
+  않습니다. 대응하지 않는 도구는 평소처럼 확인을 요청합니다.
+- **그 밖의 키.** Copilot CLI는 `user-invocable`, `disable-model-invocation`,
+  `argument-hint`도 읽습니다
+  ([CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)).
+  `metadata` 키를 Copilot이 어떻게 처리하는지 Apothem은 확인하지 않았습니다.
+- **CLI에 스킬이 너무 많습니까?** 2026년 12월 8일 이후 릴리스는 스킬 정보가
+  줄여지거나 빠지면 경고합니다. 제한을 바꾸려면 `SKILL_CHAR_BUDGET`을 설정하세요
+  ([changelog](https://github.com/github/copilot-cli/blob/main/changelog.md)).
+- **제외하는 이름:** `goal`, `plan`, `research`. Copilot은 VS Code 채팅에서
+  `/plan`을, Copilot CLI에서 셋 모두를 사용합니다.
 
 ## 도우미 프로필
 
-Copilot은
-[이 프로필에 대한 GitHub의 참조](https://docs.github.com/en/copilot/reference/custom-agents-configuration)에
-따라 `<project>/.github/agents/<name>.agent.md`에서 도우미 프로필을 읽습니다.
-설치는 Apothem 도우미마다 파일 하나를 그 폴더에 작성합니다. 프로젝트용으로만
-설치하며 `~/.copilot/agents/` 폴더는 작성하지 않습니다.
+git과 이름이 같은 파일에 대해서는
+[프로젝트의 도우미 파일](/docs/harnesses#helper-files-in-a-project)에서 다룹니다.
+설치는 `~/.copilot/agents/`에 아무것도 쓰지 않습니다. 프로필에는 `name`,
+`description`, `tools` 목록이 있습니다
+([reference](https://docs.github.com/en/copilot/reference/custom-agents-configuration)).
 
-각 파일은 도우미의 지침을 변경 없이 유지하며 다음 프런트매터 키를
-담습니다.
+Copilot은 도구 그룹을 허용할 수만 있고 거부할 수는 없습니다. 그래서 도우미가
+그룹의 도구 중 하나를 허용받고 하나도 거부되지 않았을 때 그 그룹을 작성합니다.
 
-| 키 | Apothem이 작성하는 것 |
-| --- | --- |
-| `name`, `description` | 도우미의 이름과 설명. Copilot은 설명을 필요로 합니다. |
-| `tools` | 도우미가 사용할 수 있는 도구로, Copilot 도구 별칭의 목록입니다. 예: `["read", "search", "execute"]`. |
-
-Copilot의 `tools` 키는 별칭의 허용 목록이며, 도구를 거부하는 키는 없습니다.
-그래서 도우미의 허용 도구와 거부 도구가 하나의 목록으로 합쳐집니다.
-
-| Copilot 별칭 | 포괄하는 도구 | 작성되는 경우: 도우미에게 허용된 도구 |
+| Copilot 그룹 | 도우미가 다음을 쓸 수 있을 때 작성 | 함께 포함하는 것 |
 | --- | --- | --- |
-| `read` | Read, NotebookRead | `Read` |
-| `search` | Grep, Glob | `Grep` 또는 `Glob` |
-| `edit` | Edit, MultiEdit, Write, NotebookEdit | `Write`, `Edit` 또는 `MultiEdit` |
-| `execute` | Bash, PowerShell | `Bash` 또는 `PowerShell` |
-| `web` | WebSearch, WebFetch | `WebSearch` 또는 `WebFetch` |
-| `todo` | TodoWrite | `TodoWrite` |
+| `read` | `Read` | NotebookRead |
+| `search` | `Grep` 또는 `Glob` | |
+| `edit` | `Write`, `Edit`, `MultiEdit` 중 하나 | NotebookEdit |
+| `execute` | `Bash` 또는 `PowerShell` | |
+| `web` | `WebSearch` 또는 `WebFetch` | |
+| `todo` | `TodoWrite` | |
 
-Copilot에는 별칭이 하나 더 있는데, 도우미가 다른 도우미를 시작하게 하는
-별칭입니다. 그렇게 하도록 허용된 Apothem 도우미는 없으므로 이 별칭은 결코
-작성되지 않습니다. 별칭이 포괄하는 도구 중 하나라도 도우미가 거부하면 그 별칭은
-빠집니다. 별칭이 있으면 도우미가 그 도구를 사용할 수 있기 때문입니다. 별칭이
-없는 도구(예: `Monitor`)는 빠집니다. `Bash(git status)`처럼 패턴이 붙은 도구는
-별칭 형식이 없습니다. 허용된 도구로서는 빠지고, 거부된 도구로서는 도구 전체를
-거부합니다. 파일을 편집할 수 없는 도우미는 그 제한을 유지합니다. `edit`를 결코
-받지 않습니다.
-도우미의 목록에 있는 모든 도구가 빠지면 파일에는 `tools: []`가 적히며, 이는
-도우미에게 도구를 하나도 주지 않습니다. 키를 생략하면 모든 도구를 주게 되므로
-생략하지 않습니다.
+- **파일을 편집할 수 없는 도우미는 `edit`를 절대 받지 않습니다.**
+- **해당 그룹이 없는 것은 빠집니다:** `Monitor` 같은 도구나 `Bash(git status)`
+  같은 패턴입니다. 거부된 패턴은 도구 전체를 거부합니다.
+- **남는 것이 없으면** 파일에 `tools: []`라고 쓰며, 이는 도구가 없다는 뜻입니다.
+  키를 생략하면 모든 도구가 허용됩니다.
+- **모델이나 턴 제한은 작성하지 않으므로** 도우미는 기본 모델을 씁니다.
+- **어떤 도우미도 다른 도우미를 시작할 수 없습니다.**
 
-설치는 `model` 키를 작성하지 않으므로 도우미는 기본 모델을 사용하며, Copilot이
-문서화하는 다른 키(`target`, `disable-model-invocation`, `user-invocable`,
-`mcp-servers`, `metadata`)도, 턴 제한도, Apothem의 `version`, `updated`,
-`portability` 키도 작성하지 않습니다.
+**클라우드 코딩 서비스에서** Copilot은 저장소에서 프로필을 읽으므로, 거기서
+사용하려면 `.github/agents/`를 커밋하세요. `web`과 `todo`는 거기서 아무것도 하지
+않습니다. 따라서 `citation-auditor`, `fact-checker`, `research-scout`는 거기서
+파일을 읽고 검색할 수 있지만 웹은 쓸 수 없습니다.
 
-알아 둘 사항:
-
-- `.github/agents/`는 저장소의 일부입니다. 팀원과 Copilot의 클라우드 코딩 서비스가
-  같은 파일을 읽으므로, 프로젝트와 함께 커밋하거나 `.github/agents/`를
-  `.gitignore`에 나열하세요. Apothem이 대신 선택하지 않습니다.
-- 클라우드 코딩 서비스는 `web`과 `todo` 별칭을 따르지 않습니다. `web` 별칭은 웹
-  검색과 페이지 가져오기를 모두 포괄하므로, `citation-auditor`, `fact-checker`,
-  `research-scout`는 그곳에서 파일을 읽고 검색할 수는 있지만 웹을 검색하거나
-  페이지를 가져올 수는 없습니다.
-- Copilot CLI는 저장소의 `.claude/agents/`도 읽지만 `~/.claude/agents/`는 읽지
-  않으므로, Claude Code 설치는 Copilot에 닿지 않습니다.
-- Apothem 도우미처럼 이름 붙은(`<name>.agent.md`) 여러분의 파일은
-  `~/.apothem/backups/` 아래에 저장된 다음 교체됩니다. 제거는 이를 되돌려 놓지
-  않습니다. 다른 이름의 파일은 절대 건드리지 않습니다. Copilot의 문서는 폴더에
-  `<name>.md`와 `<name>.agent.md`가 모두 있을 때 어떻게 되는지 밝히지 않습니다.
-- Apothem은 한 이름에 대해 Copilot이 `.github/agents/`와 `.claude/agents/` 중
-  어느 쪽을 우선하는지, 또는 클라우드 코딩 서비스와 VS Code가 자신이 나열하지
-  않는 프런트매터 키를 어떻게 처리하는지 확인하지 않았습니다.
+**두 프로필의 이름이 같으면** Copilot CLI는 `~/.copilot/agents/`, 그다음
+`.github/agents/`, 그다음 `.claude/agents/` 순으로 사용합니다(같은 CLI 레퍼런스).
+클라우드 서비스와 VS Code의 순서와, 목록에 없는 키를 어떻게 처리하는지 Apothem은
+확인하지 않았습니다. 폴더에 `<name>.md`와 `<name>.agent.md`가 모두 있을 때 어떻게
+되는지 Copilot 문서는 밝히지 않습니다.
 
 ## 훅
 
-Copilot은 [Copilot 훅 참조](https://docs.github.com/en/copilot/reference/hooks-reference)에
-따라 `<project>/.github/hooks/`의 JSON 파일에서 훅을 실행합니다. 설치는 그곳에
-파일 하나, `apothem.json`(버전 1)을 작성하며, 훅은 두 개입니다.
+[프로젝트의 훅](/docs/harnesses#hooks-in-a-project)에서 컴퓨터별 경로, 거부되는
+경로, 여러분 자신의 훅을 다룹니다. Copilot의 형식은
+[hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference)에
+있습니다.
 
 | 이벤트 | 실행되는 것 |
 | --- | --- |
-| `sessionStart` | 세션 부트스트랩: 세션 메타데이터, 스킬 인덱스, 메모리 및 계획 요약, 상시 자세를 모델의 컨텍스트에 추가합니다. |
-| `postToolUse`(모든 도구) | 선제적 압축 추적기. 활동을 세고, 압축 주기당 최대 두 번 모델에게 상태를 저장하거나 압축하라고 알립니다. 그 외에는 아무것도 출력하지 않습니다. |
+| `sessionStart` | 모델에게 세션 정보, 스킬 색인, 메모리와 계획의 요약, 상시 규칙을 전달합니다 |
+| `postToolUse`, 모든 도구 | 활동을 세고, 모델에게 상태를 저장하거나 컨텍스트를 압축하라고 알립니다. 압축 주기마다 최대 `context.advisory_limit`회(기본값 2) |
+| `postToolUseFailure`, 모든 도구 | [실패를 기록하고](/docs/reference/hooks#execution-signals), 도구가 [계속 실패하면](/docs/reference/hooks#repeated-failures) 한 줄 조언을 줍니다 |
 
-둘 다 모델에 컨텍스트를 추가합니다. 둘 다 도구 호출이나 세션을 차단하지
-않습니다.
+- **어느 훅도 아무것도 차단하지 않습니다.** 훅이 실패하면 Copilot은 기록하고
+  계속 진행합니다.
+- **도구 실행 전 가드는 없습니다.** `preToolUse`에서 Copilot은 권한과 변경된
+  입력만 읽고 모델에게 줄 텍스트는 읽지 않는데, Apothem의 가드는 그 방식으로
+  동작합니다. 쓰기, 편집, 셸 명령, 질문에 대한 검사와 세션 종료 프로토콜은
+  여기서 실행되지 않습니다.
+- **훅 파일은 팀이 커밋하는 폴더에 있습니다.** 팀이 같은 경로를 공유하지 않는 한
+  `.github/hooks/apothem.json`을 `.gitignore`에 추가하세요. `bash` 명령만 실행하는
+  클라우드 서비스에서는 실행할 것을 찾지 못합니다.
+- **Windows에서** Copilot은 파일의 `powershell` 명령을, 그 밖에서는 `bash` 명령을
+  실행합니다. 둘 다 같은 스크립트를 시작합니다.
+- **`.github/hooks/`의 다른 훅 파일은 읽거나 바꾸지 않으며,** `apothem.json`에
+  추가한 훅은 유지됩니다. 하지만 `apothem.json`이 유효한 JSON이 아니면(주석 하나로
+  충분합니다) 설치가 백업한 뒤 교체합니다.
+- **이 파일 하나만 건너뛰려면** 파일 안에 `"disableAllHooks": true`를 설정하세요.
+- **VS Code의 이전 Local 훅**은 다른 형식을 사용합니다. 이 파일은 거기서 동작하지
+  않습니다.
 
-Apothem은 Copilot에 `preToolUse` 가드를 등록하지 않습니다. `preToolUse`에 대해
-Copilot은 권한 필드와 재작성된 도구 입력만 읽으며, `additionalContext`(Apothem의
-가드가 전달 수단으로 쓰는 필드)는 결코 읽지 않습니다. 그곳에 등록된 가드는 도구
-호출마다 프로세스 시작 비용을 치르면서 아무것도 전달하지 못하므로, 쓰기, 편집,
-셸 가드, `AskUserQuestion` 검사, 세션 종료 프로토콜은 그것들을 전달하는 도구에
-남습니다. 훅은 Copilot의 camelCase 이벤트 이름을 사용합니다. 참조가 그 이름들에
-대해 출력 필드를 나열하기 때문입니다. Copilot이 PascalCase 이벤트에서
-`additionalContext`를 읽는지는 문서화되어 있지 않습니다.
+## 확인, 업데이트, 제거
 
-**파일이 가는 위치**
+세 가지 모두 [공통 섹션](/docs/harnesses#check-update-and-uninstall)에서 다룹니다.
+Copilot의 경우, 제거는 `apothem.json`에 Apothem의 훅만 있었다면 파일을 삭제하며,
+설치 기록이 없어도 동작합니다.
 
-| 파일 | 담고 있는 것 |
+## 문제와 해결 방법
+
+| 보이는 현상 | 할 일 |
 | --- | --- |
-| `<project>/.github/hooks/apothem.json` | 두 훅 등록. Apothem은 이 파일 하나를 소유합니다. |
-| `<project>/.apothem/support/github-copilot/hooks/` | 디스패처 스크립트, 그 보조 스크립트, 메시지 파일. |
+| Copilot이 Apothem 도우미를 나열하지 않습니다 | 사용 중인 브랜치의 `.github/agents/`에 `.agent.md` 파일이 있는지 확인하세요. `verify`는 파일이 없어도 통과하므로 `apothem diff --harness github-copilot --project /path/to/project`를 실행하세요. `.github/agents`가 나열되면 같은 옵션으로 `apothem update`를 실행하세요 |
+| 훅이 실행되지 않습니다 | `.github/hooks/apothem.json`이 여러분의 브랜치에 있고 `.apothem/support/github-copilot/hooks/`가 이 컴퓨터에 있는지 확인하세요. 파일은 설치를 실행한 컴퓨터에서만 동작하므로 컴퓨터마다 설치하세요 |
 
-각 훅에는 `bash` 명령과 `powershell` 명령이 있습니다. 둘은 같은 디스패처를
-실행하며, `powershell` 쪽은 앞에 호출 연산자(`&`)가 붙는데, PowerShell은 따옴표로
-묶인 프로그램 경로 앞에 이것이 필요합니다. `bash` 명령은 다음과 같으며, 두 경로
-자리에 여러분의 인터프리터와 프로젝트 경로가 들어갑니다.
+## Apothem 체크아웃에서
 
-```text
-"/path/to/python" -E -s "/path/to/project/.apothem/support/github-copilot/hooks/dispatch.py" --contract copilot sessionStart
-```
-
-`-E -s`는 Python이 `PYTHONPATH`와 그 밖의 `PYTHON*` 변수를 무시하고 여러분의
-사용자 site-packages를 건너뛰게 하므로, 프로젝트의 어떤 파일도 훅에 로드될 수
-없습니다.
-
-`--contract copilot`은 디스패처가 Copilot의 camelCase 입력을 읽고
-`{"additionalContext": ...}`를 출력하게 하며, 이는 Copilot이 이 두 이벤트에 대해
-읽는 형식입니다.
-
-**신중하게 커밋하세요, 그리고 클라우드 에이전트.** `.github/hooks/`는 저장소의
-일부이며, Copilot의 클라우드 코딩 서비스가 이를 읽습니다. 명령은 Apothem이 실행될
-때 찾은 인터프리터와 프로젝트의 절대 경로를 명시하고, 스크립트는 `.apothem/`에
-있는데, 프로젝트의 `.gitignore` 스니펫이 이를 무시합니다. 다른 어떤 머신에서도,
-그리고 클라우드 서비스(`bash` 명령만 실행함)에서도 명령은 실행할 것을 찾지
-못합니다. 실패한 `sessionStart` 또는 `postToolUse` 훅은 차단하지 않으므로,
-Copilot은 실패를 기록하고 실행은 계속됩니다. `.github/hooks/apothem.json`을
-`.gitignore`에 추가하거나, 같은 구조를 공유하는 팀에서만 커밋하세요. 설치는
-`.gitignore`를 편집하지 않으며 이를 메모로 출력합니다.
-
-**여러분 자신의 훅.** `.github/hooks/`에 있는 여러분의 훅 파일은 절대 읽거나
-변경하지 않습니다. 여러분이 `apothem.json` 자체에 추가한 훅은 유지됩니다.
-업데이트와 제거는 명령이 Apothem 디스패처(어느 프로젝트 경로 아래에 작성되었든
-`--contract copilot`을 붙인 `.apothem/support/github-copilot/hooks/dispatch.py`)를
-실행하는 항목만 교체하거나 제거합니다. 이름만 같거나
-`python -m apothem.conformity.gate`를 실행하는 여러분의 훅은 절대 Apothem의 것으로
-간주되지 않습니다. 유효한 JSON이 아닌 파일은 `~/.apothem/backups/` 아래에 저장된
-다음 교체됩니다.
-
-**셸이 잘못 읽을 경로.** `$`, 백틱, 큰따옴표, 백슬래시가 포함된 프로젝트 또는
-인터프리터 경로는 무엇이든 작성되기 전에 거부됩니다. 따옴표로 묶인 명령 안에서
-그런 경로는 다른 파일을 실행하거나, 명령이 작성되는 JSON을 깨뜨립니다. 오류는 그
-경로를 지목합니다. 프로젝트를 옮기거나 이름을 바꾼 다음 설치를 다시 실행하세요.
-경로의 공백이나 아포스트로피는 문제없습니다.
-
-**훅 끄기.** Apothem 훅을 끄려면 Copilot이 실행되는 환경에
-`APOTHEM_HOOKS_DISABLE=1`을 설정하거나, `apothem.json`에
-`"disableAllHooks": true`를 설정하세요. 후자는 그 파일 하나만 건너뜁니다.
-
-VS Code의 이전 Local 훅 계약(`command`, `windows`, `linux`, `osx` 필드가 있는
-이벤트)은 버전 1 파일이 대상으로 하지 않는 다른 형식입니다.
-
-## 프로필-네이티브 구성 매핑
-
-어댑터는 `apothem install` 또는 `apothem update`를 실행할 때마다 Apothem의
-공유 프로필을 읽고 저장소 전체에 적용되는 Copilot 지침 파일을 렌더링합니다.
-공유 프로필이 진실의 원천입니다. 생성된 파일에 대한 프로젝트 로컬 편집은 다음
-동기화가 Apothem 관리 콘텐츠를 교체하기 전에 백업됩니다.
-
-Apothem 블록 안에서는 여러분의 프로필로부터 렌더링된 섹션(운영자, 선호, 사용자
-지정 규칙, 옵트인한 동작, MCP 서버 이름)이 공유 거버넌스 텍스트보다 앞에
-옵니다. GitHub는 지침 파일이 짧을수록 코드 리뷰가 파일 전체를 처리할 가능성이
-높다고 설명하므로
-([코드 리뷰 사용자 지정](https://docs.github.com/en/copilot/tutorials/customize-code-review)),
-여러분에게 특화된 부분이 파일의 맨 앞에 옵니다.
-
-## 호환성 참고 사항
-
-GitHub Copilot은 이 어댑터가 관리할 수 있는 파일 기반 사용자 전역 지침 경로를
-노출하지 않습니다. Apothem은 문서화된 프로젝트 범위 지침 파일을 대상으로 하며,
-IDE 수준의 사용자 설정은 운영자 소유로 남겨 둡니다. 훅 파일
-`.github/hooks/apothem.json` 하나를 작성하며, `.github/hooks/`의 다른 파일은
-작성하지 않습니다.
-
-Copilot은 다른 Apothem 설치가 블록을 작성하는 프로젝트 파일 두 개도 로드합니다.
-[Kimi Code](/docs/harnesses/kimi-code) 설치가 작성하는 `AGENTS.md` 파일과
-[다른 명령줄 도구용 설치](/docs/harnesses/gemini-cli)가 작성하는 컨텍스트
-파일입니다.
-
-```text
-<project>/AGENTS.md
-<project>/GEMINI.md
-```
-
-따라서 그런 설치가 있는 프로젝트에서는 그 Apothem 블록도 Copilot에 도달합니다.
-두 파일 중 하나에 이미 Apothem 블록이 있으면, `github-copilot` 설치는 그 파일과
-그 파일을 작성한 설치를 명시하는 메모를 출력합니다.
-[하니스 레지스트리](/docs/reference/harness-registry#shared-roots)는 각 파일을
-로드하는 다른 도구를 나열합니다.
-
-Apothem 저장소 안에서 `.github/copilot-instructions.md`는 그 저장소의 어시스턴트
-지침 표면 가운데 하나의 목소리입니다. 해당 저장소의 체크아웃에서 적합성 게이트의
-다중 표면 일관성 검사는 `AGENTS.md`, `CLAUDE.md`,
-`.github/copilot-instructions.md`에 담긴 공유 주장을 비교합니다. 이 검사는 세
-파일 가운데 하나가 빠뜨린 공유 주장과, `AGENTS.md`가 내세우는 주장에 모순되는
-파일을 보고합니다. 이 검사는 Apothem이 여러분의 프로젝트에 작성하는 지침 파일을
-읽지 않습니다. 이 게이트는 기본적으로 권고용입니다. 결과를 보고하고 `0`으로
-종료합니다.
-
-GitHub Copilot은 개인 스킬 위치 가운데 하나로 `~/.agents/skills/`를 나열하므로,
-설치가 작성하는 스킬은 Copilot이 로드할 수 있도록 여러분의 머신에 있습니다.
-GitHub에서 실행되는 표면인 클라우드 코딩 서비스와 코드 리뷰는 다른 곳에서
-실행되어 여러분의 홈 폴더를 보지 못하며, 이것이 지침 파일이 규율 자체를 담는
-이유입니다.
-
-Copilot은 스킬의 `allowed-tools` 목록을 Claude Code와 같은 방식으로 읽습니다. 스킬이 실행되는 동안 Copilot은 목록에 있는 도구를 먼저 묻지 않고 사용할 수 있으며, 목록에 없는 도구는 평소처럼 허락을 구합니다. Apothem의 스킬은 읽기, 검색, 계획용 도구(파일 읽기와 검색, 웹 검색, 작업 목록, 도우미에게 작업 넘기기, 그리고 한 스킬에서는 읽기 전용 `git` 명령 몇 개)를 Claude Code의 도구 이름으로 나열합니다. Copilot 문서는 이 이름을 어떻게 대응시키는지 밝히지 않으며, 대응되지 않는 도구는 평소처럼 허락을 구합니다. Apothem은 Copilot이 자신이 나열하지 않는 `SKILL.md` 헤더 키를 어떻게 처리하는지 확인하지 않았습니다. 스킬은 `user-invocable`, `disable-model-invocation`, `argument-hint`, 그리고 `metadata` 맵도 담습니다.
-
-## 검증
-
-```bash
-apothem verify --harness github-copilot --project /path/to/project
-```
-
-verify 명령은 다음을 확인합니다.
-
-1. 네이티브 구성이 예상 경로에 존재합니다.
-2. `.github/agents/` 폴더를 포함해 각 관리 대상이 존재하고, 관리되는 파일은
-   비어 있지 않으며, JSON 또는 YAML 구성은 파싱됩니다. 설치된 파일이 그 프로필과도
-   일치하는지 확인하려면 `--profile PATH`를 추가하세요. `.github/agents/`에
-   대해서는 각 도우미 파일이 그 안에 있는지가 아니라 폴더가 존재하는지를
-   확인합니다. `apothem diff --harness github-copilot --project /path/to/project`
-   명령은 누락되었거나 오래된 도우미 파일을 나열합니다.
-   훅 파일 `.github/hooks/apothem.json`은 존재하고, 비어 있지 않고, JSON으로
-   파싱되며, Apothem 디스패처를 실행하는 항목을 담고 있어야 하고, 훅 스크립트는
-   `.apothem/support/github-copilot/hooks/`에 있어야 합니다. 검사는 훅을 실행하지
-   않습니다.
-3. 어느 설치가 작성했든 모든 Apothem 스킬 폴더가 `SKILL.md`와 함께 제자리에
-   있으며, Apothem 이름을 가진 스킬 폴더 중 Apothem이 작성하지 않은 것에 속하는
-   폴더가 없습니다. 확인이 실패하면 누락되었거나 외부의 폴더를 지목합니다.
-4. 어댑터별 검증 루틴이 성공을 보고합니다.
-
-## 업데이트
-
-```bash
-apothem update --harness github-copilot --project /path/to/project
-```
-
-현재 공유 프로필 상태에서 프로젝트 지침 파일을 다시 도출합니다.
-
-업데이트는 또한 파일이 현재 파일과 다른 스킬 폴더를 다시 작성합니다.
-스킬을 작성하지 않던 이전 릴리스로 설치했다면 업데이트가 스킬을 추가합니다.
-현재 파일과 다른 도우미 프로필 파일을 다시 작성하고, 누락된 파일은 추가합니다.
-또한 훅 스크립트와 `.github/hooks/apothem.json`의 Apothem 훅을 새로 고치며,
-그 파일에 있는 여러분의 훅은 유지합니다.
-
-## 제거
-
-```bash
-apothem uninstall --harness github-copilot --project /path/to/project
-```
-
-`<project>/.github/copilot-instructions.md`에서 Apothem 블록을 제거하고, 그
-바깥의 텍스트는 그대로 둡니다. 파일에 다른 내용이 남아 있지 않을 때에만 파일을
-삭제합니다. 변경하기 전에 파일의 타임스탬프가 찍힌 사본이
-`~/.apothem/backups/` 아래에 저장됩니다. 공유 프로필 YAML과 Apothem 엔진은
-영향을 받지 않습니다.
-
-제거는 또한 `<project>/.github/agents/`에 작성한 도우미 프로필 파일을 제거하고
-그곳의 다른 파일은 유지합니다. 폴더가 비게 되면 폴더를 제거합니다.
-`<project>/.github/hooks/apothem.json`에서 Apothem 훅을 명령의 디스패처 경로로
-식별하여 제거하므로 설치 기록 없이도 작동하며, 그 파일에 있는 여러분의 훅은
-유지합니다. 파일은 그 안에 다른 것이 없으면 삭제되며, 여러분의 다른 훅 파일은
-건드리지 않습니다. 파일에 제거가 읽을 수 없는 주석이 있으면, 파일을 그대로 두고
-훅을 건너뛴 것으로 이유와 함께 보고합니다. Apothem 항목은 직접 제거하세요.
-`<project>/.apothem/support/github-copilot/hooks/`의 훅 스크립트도 제거됩니다.
-`~/.agents/skills/`에 작성한 스킬 폴더와 `~/.config/apothem/`의 규칙 및 템플릿도
-제거하지만, 다른 Apothem 설치가 더 이상 사용하지 않을 때만 제거합니다. 다른
-프로젝트나 그 폴더를 공유하는 다른 도구가 사용하고 있을 수 있습니다. 그런 경우
-제거는 폴더를 유지하고 어느 설치가 사용 중인지 출력하며, 마지막 제거가 폴더를
-제거합니다. 그 폴더에 여러분이 추가한 파일은 남으며, 비게 된 폴더는 제거됩니다.
-각 폴더는 제거되기 전에 `~/.apothem/backups/` 아래에 백업됩니다.
-
-## 적합성 게이트
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-프로젝트 폴더에서 실행하세요. Windows에서는 `python3` 대신 `python`과 전체 경로를
-사용하세요. Windows PowerShell과 cmd는 `~`를 확장하지 않기 때문입니다.
-PowerShell에서는 `$HOME\.apothem\src\apothem\conformity\gate.py`, cmd에서는
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py`입니다. 이 경로는
-설치 프로그램이 엔진을 두는 곳이며, `-E -s`는 여러분의 `PYTHONPATH`와 사용자
-site-packages가 게이트에 닿지 않게 합니다. [적합성 게이트](/docs/conformity-gate)에서
-둘 다와 다른 설치 방식을 설명합니다.
-
-`--all` 실행은 독립형 검증기를 대상으로 합니다. 호환성 참고 사항에 설명된 다중 표면 일관성 검사는 실행하지 않습니다. 이 검사를 이름으로 실행하려면 Apothem 저장소 체크아웃의 루트에서 체크아웃 자체의 게이트를 실행하세요.
+거기서는 적합성 게이트에 검사가 하나 더 있습니다. `AGENTS.md`, `CLAUDE.md`,
+`.github/copilot-instructions.md`의 내용을 비교해, 어느 한 파일이 빠뜨리거나
+반박하는 공유 주장을 보고합니다. `--all`에는 포함되지 않습니다. 체크아웃
+루트에서 실행하세요.
 
 ```bash
 python3 -E -s src/apothem/conformity/gate.py --check multi-surface-coherence-grep AGENTS.md
 ```
 
-`~/.apothem` 아래에 설치된 사본은 비교할 파일을 자기 옆에서 찾으므로, 체크아웃을
-대상으로 실행하면 검사를 건너뛰고 통과를 보고합니다.
+여기처럼 체크아웃 자체의 사본을 사용하세요. `~/.apothem` 아래의 사본은 검사를
+건너뛰고 통과를 보고합니다. 이 검사는 권고용이며 `0`으로 종료합니다. Apothem이
+여러분의 프로젝트에 쓰는 파일은 읽지 않습니다.
 
-## 문제 해결
-
-| 증상 | 해결 방법 |
-|---------|-----|
-| 구성 파일을 찾을 수 없음 | `apothem install --harness github-copilot --project /path/to/project`를 다시 실행 |
-| 검증 실패 | `apothem update --harness github-copilot --project /path/to/project`를 실행한 후 다시 검증 |
-| Copilot이 Apothem 도우미를 하나도 나열하지 않음 | `.github/agents/`에 `.agent.md` 파일이 있고 그 파일들이 사용 중인 브랜치에 있는지 확인. `apothem diff --harness github-copilot --project /path/to/project`를 실행: `.github/agents` 폴더에 대한 보류 줄은 도우미 파일이 누락되었거나 오래되었다는 뜻이므로, `apothem update --harness github-copilot --project /path/to/project`를 실행. `apothem verify`는 이를 검사하지 않음: 도우미 파일이 하나도 없어도 `.github/agents/`가 존재하면 통과함 |
-| Apothem 훅이 실행되지 않음 | `.github/hooks/apothem.json`이 사용 중인 브랜치에 있고 이 머신에 `.apothem/support/github-copilot/hooks/`가 존재하는지 확인. 명령은 설치를 실행한 머신의 인터프리터와 프로젝트 경로를 명시하므로, 각 머신에서 `apothem install --harness github-copilot --project /path/to/project`를 실행. Copilot의 클라우드 코딩 서비스는 `bash` 명령만 실행하며, 그 경로에 인터프리터가 없음 |
-| `apothem verify`가 누락된 스킬 폴더를 지목함 | `apothem install --harness github-copilot --project /path/to/project`를 실행. 폴더를 복원합니다 |
-| 설치 또는 업데이트가 스킬 폴더를 건너뛰었다고 경고함 | Apothem 스킬의 이름을 가진 폴더가 스킬 폴더에 이미 있고 Apothem이 작성하지 않았습니다. 이름을 바꾸거나 옮긴 다음 `apothem update`를 실행 |
-| 설치가 프로젝트를 변경하기 전에 중단됨 | 홈에서의 쓰기가 실패했습니다. 오류를 읽고 지목된 폴더(홈 디렉터리 밖으로 나가는 링크, 폴더가 있어야 할 자리의 파일, 또는 읽기 전용 폴더)를 고친 다음 다시 설치 |
-| 예기치 않은 구성 내용 | `~/.config/apothem/profile.yaml` 또는 `--profile PATH`를 확인한 후 `apothem update --harness github-copilot --project /path/to/project`를 다시 실행 |
-
-## 구성 노브
-
-| 플래그 | 기본값 | 설명 |
-|------|---------|-------------|
-| `--dry-run` | `false` | 파일을 작성하지 않고 설치를 미리 봅니다. |
-
-## 함께 보기
-
-- [전체 하니스](/docs/harnesses) — 지원되는 도구의 전체 카탈로그
-- [설치 가이드](/docs/install) — 이 하니스에 Apothem 설치
-- [`apothem harnesses` 참조](/docs/cli-reference/harnesses) — CLI에서 어댑터를 나열하고 검사
+모든 도구에 공통인 내용: [확인, 업데이트, 제거](/docs/harnesses#check-update-and-uninstall),
+[적합성 게이트](/docs/harnesses#conformity-gate),
+[자주 발생하는 문제](/docs/harnesses#common-problems).

@@ -1,134 +1,36 @@
 ---
 title: "共有プロファイルのスキーマ"
-description: "Apothem 共有プロファイル YAML のスキーマ。"
+description: "Apothem の共有プロファイル YAML のスキーマ。"
 machineTranslated: true
-sourceHash: "cdd83bde9f17392d"
+sourceHash: "b988a29dfa6ccf33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem の共有プロファイルは、`~/.config/apothem/profile.yaml`
-にある YAML ファイル、または `--profile PATH`
-で指定したパスにある YAML ファイルです。これは、アイデンティティ、設定、共有ルール、
-ハーネスごとのオーバーライド、ハーネスの除外についての、意味論上の信頼できる情報源です。
-アダプターは、このプロファイルとパッケージ化された Apothem
-ペイロード cohort から、ハーネスネイティブなファイルを派生させます。
+プロファイルは 1 つの YAML ファイルで、`~/.config/apothem/profile.yaml`、または `--profile PATH` で指定したファイルです。すべてのハーネスの設定は、このファイルと、Apothem が提供するルール、スキル、コマンドから作られます。
 
-ランタイムモデルは `src/apothem/lib/profile.py` です。JSON スキーマは
-`src/apothem/schemas/profile.schema.json` です。
+- [プロファイルの編集](/docs/how-to/editing-the-profile)では、キーの変え方を説明しています。
+- [プロファイルのフィールド](/docs/reference/profile-fields)には、すべてのキーの型、既定値、意味があります。
+- スキーマは `src/apothem/schemas/profile.schema.json` で、`src/apothem/lib/profile.py` が適用します。
 
-## 最小の有効なプロファイル
-
-唯一の必須フィールドは `identity.name` です。
+必須なのは `identity.name` だけです。コメントはエディターにスキーマの場所を伝えます。
 
 ```yaml
+# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
 identity:
   name: "Example User"
 ```
 
-## `profile init` が書き出すスキャフォールド
+`apothem profile init` は両方に加えて、`schema_version` と、サンプルの `email` と `github` の値を書き込みます。サンプルの識別情報を残したままインストールすると、`install` と `update` は注意を表示して処理を続けます。
 
-`apothem profile init` は、やや充実したスキャフォールド——操作者が個人化することが期待される
-プレースホルダーのアイデンティティフィールド——を書き出し、成功を報告する前にそれを検証します。
+## 確認される内容
 
-```yaml
-# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
-schema_version: 1
-identity:
-  name: Example User
-  email: dev@example.invalid
-  github: example-user
-```
+不明なトップレベルキーやハーネス名、型の誤り、同じハーネスを 2 回除外する指定、形式の不正な識別情報、お使いの Apothem が対応するより新しい `schema_version` があると、`install` と `update` は何も書き込まずに停止します。エラーにはフィールド、理由、修正方法が示され、シークレットらしい値は隠されます。
 
-1 行目は、YAML をサポートするエディターにスキーマの場所を示します。
-`schema_version: 1` はプロファイルスキーマのバージョンです。このコマンドは、アイデンティティのフィールドを名指しする個人化の促しを表示します。プレースホルダーのままの
-アイデンティティが後で `install` や `update`
-に到達した場合、それらのコマンドは助言的な注記を 1 つ表示して続行します——Apothem
-はプレースホルダーのアイデンティティを決して捏造せず、そのために停止することもありません。
+次の 2 つの値は、拒否せずに整えます。`preferences.language` は小文字になり、`rules` 内の改行は LF になります。
 
-## 正規のフィールド
+## 動作の設定
 
-| フィールド | 必須 | デフォルト | 注記 |
-| --- | --- | --- | --- |
-| `schema_version` | いいえ | `1` として読まれる | プロファイルスキーマのバージョン。`profile init` は `1` を書き込みます。エンジンがサポートするより新しいバージョンは拒否されます。 |
-| `identity.name` | はい | なし | 空でない操作者の表示名。 |
-| `identity.role` | いいえ | `senior software engineer` | 共有のロールテキスト。 |
-| `identity.email` | いいえ | 省略 | 存在する場合はメール形式でなければなりません。 |
-| `identity.website` | いいえ | 省略 | 存在する場合は URI 形式でなければなりません。 |
-| `identity.github` | いいえ | 省略 | `@` を含まない GitHub ユーザー名。 |
-| `preferences.language` | いいえ | `python` | 小文字に正規化されます。 |
-| `preferences.style` | いいえ | `concise` | `concise`、`verbose`、`balanced` のいずれか。 |
-| `preferences.formatter` | いいえ | 省略 | 存在する場合は空でない文字列。 |
-| `preferences.test_framework` | いいえ | 省略 | 存在する場合は空でない文字列。 |
-| `rules` | いいえ | `[]` | 一意で空でない文字列。改行は LF に正規化されます。 |
-| `seriousness` | いいえ | `PERSONAL_USE` | `EXPLORING`、`PERSONAL_USE`、`SHARED`、`PUBLIC_LAUNCH` のいずれか。 |
-| `enforcement.*` | いいえ | それぞれ `false` | オプトインのトグル: `sprints`、`agent_teams`、`multitasking`、`continuous_execution`、`learning_loop`。 |
-| `mcp_servers` | いいえ | `{}` | サーバー名をキーとする MCP サーバー。それぞれ `transport`（`stdio`、`http`、`sse`、`streamable-http`）を設定します。`stdio` サーバーには `command` が、それ以外には `url` が必要です。 |
-| `agent_mcp_servers` | いいえ | `{}` | ヘルパーごとに、その名前をキーとして、呼び出してよい MCP サーバー。Claude Code と Gemini CLI のインストールが読み取ります。 |
-| `harnesses` | いいえ | `{}` | サポートされるハーネス ID をキーとする、ハーネスごとのオーバーライド。 |
-| `exclude_harnesses` | いいえ | `[]` | `--harness all` から除外される、サポートされるハーネス ID。 |
-| `workspace.directory_name` | いいえ | `.apothem` | 共有作業フォルダーの名前。1 つのパス要素。 |
-| `workspace.scope` | いいえ | `project-local` | `project-local`（プロジェクトルートの下）または `user-home`（ホームディレクトリの下）。 |
+ルール、コマンド、スキル、サブエージェントは、上限値を名前で参照します。たとえば "the `review.round_cap` setting (default 3)" のように書きます。キーを省くと既定値のままになります。`agents.return_contract_tokens` のように複数のエントリーを持つ設定では、指定したエントリーが既定値に上書きされます。`install` と `update` は、各ツールの指示ファイルに書き込むブロックに、変更した値を列挙します。
 
-## ハーネスキー
+## プロファイルのフィールドからネイティブファイルへ
 
-スキーマは、ちょうど次の 17 個のハーネス ID を受け入れます。
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
-```
-
-未知のトップレベルフィールド、未知のハーネスキー、誤った値の型、重複する除外、そして
-形式の不正なアイデンティティフィールドは、install または update
-の書き込みより前に失敗します。想定されるエラーには、フィールド、理由、修正方法、有用な場合には
-編集済みの安全な値、そして検証失敗時の `files_written: []` が含まれます。
-
-## プロファイルフィールドからネイティブファイルへ
-
-プロファイルは*何を*であり、アダプターは*どのように*です。エンドツーエンドの流れを理解すれば、
-なぜ 1 つの YAML
-ファイルへの単一の編集が、インストール済みのすべてのハーネスを作り変えうるのかが説明できます。
-
-プロファイルフィールドが運ぶのは意味論的な意図であり、文字どおりの設定スニペットではありません。
-`identity.name` は「操作者が誰か」であって、JSON の 1
-行ではありません。パッケージ化されたペイロード cohort（`commands`、`rules`、`skills`、`hooks`、
-`templates`、`statuslines`、`output-styles`、`agents`）は、Apothem
-独自の中立的な形式で振る舞いの内容を運びます。フィールドも cohort
-も、いずれのハーネスの設定がどう見えるかを知りません——その知識はアダプターだけに属します。
-
-`apothem update` を実行すると、流れは次のとおりです。
-
-1. JSON スキーマに照らしてプロファイルを**読み込み、検証します**。プロファイル全体が有効になるまでは
-   何も書き込まれないため、タイプミスが中途半端にインストールされることは決してありません。
-2. 中央レジストリを通じて、選択されたハーネス（または `all`。ただし任意の
-   `exclude_harnesses` を差し引いたもの）について**アダプターを解決します**。
-3. **物質化します**——各アダプターが同じプロファイルと同じ cohort
-   を読み取り、それらを自分のハーネスの方言へ変換します。`preferences.style`
-   のようなフィールドは、あるハーネスではネイティブな設定値になり、別のハーネスでは
-   レンダリングされた指示コンテキストになります。`rules[]` 内の 1 つのルールは、Cursor
-   には `.mdc` ファイルに、Copilot
-   にはリポジトリ全体の指示の一節に、あるいはハーネスにネイティブなルール面がない場合は
-   サポートツリーのエントリーになります。
-4. ネイティブファイルを**書き込みます**——レンダリングされた単一の設定、変換された cohort、
-   またはハーネスのネイティブアンカーから参照されるサポートサブツリー。
-
-同じプロファイルがすべてのハーネスを駆動するため、各物質化が意図について食い違うことはありません。
-ハーネスがサポートしていない（または依然として発見待ちの）能力単元は、いかなる書き込みよりも前に
-構造化された警告として浮かび上がり、存在しないベンダー面へと臆造されることはありません。これこそが
-「一度の編集、多くのハーネス」という保証を本物たらしめるものです。プロファイルは一度だけ編集され、
-各アダプターはその単一の情報源からネイティブファイルを再派生します。
+プロファイルのキーが表すのは意図であり、ファイルに何を書くかではありません。各アダプターは同じキーを、そのハーネス独自の形式に変換します。`preferences.style` は、あるハーネスでは設定値になり、別のハーネスでは指示の 1 行になります。`rules` は、Grok Build の `.mdc` ファイルや GitHub Copilot の指示ファイルに入ります。そのため、1 回編集して `apothem update` を実行すれば、インストールしたすべてのハーネスが変わります。ハーネスが対応していない内容は、警告として報告されます。

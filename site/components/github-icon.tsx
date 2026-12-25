@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * Inline GitHub glyph. The icon library shipped here dropped third-party
  * brand marks, so the mark is rendered as a local SVG path.

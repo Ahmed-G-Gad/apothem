@@ -1,233 +1,158 @@
 ---
-title: "Variables d'environnement de l'installateur"
-description: "Piloter l'installateur par script (destination, source, environnement, profil, vérification) avec des variables d'environnement."
+title: "Variables d'environnement du programme d'installation"
+description: "Contrôlez le script d'installation (destination, source, harnais, profil, vérification) avec des variables d'environnement."
 machineTranslated: true
-sourceHash: "f5d1eb6e485611e5"
+sourceHash: "1e1428a21fa03fb1"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Objectif : piloter `install.sh` / `install.ps1` sans modifier le script, en
-définissant des variables d'environnement avant de l'exécuter.
+Définissez ces variables avant d'exécuter `install.sh` ou `install.ps1` pour changer ce qui est
+installé, à quel endroit, et comment le téléchargement est vérifié. Les scripts de
+[mise à jour](/docs/install/updating#update-an-installer-setup) et de
+[désinstallation](/docs/install/uninstalling#remove-apothem-itself) lisent celles
+qui les concernent.
 
-## Prérequis
+## Définir une variable
 
-- Un shell POSIX (`bash`) ou PowerShell 5.1+. Les exemples PowerShell
-  ci-dessous exécutent `pwsh` (PowerShell 7+). Sous Windows PowerShell 5.1,
-  exécutez plutôt
-  `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`.
-- Les variables sont lues une seule fois, au début de l'installateur ;
-  définissez-les donc dans la même commande (ou exportez-les d'abord), puis
-  exécutez l'installateur.
+Sous macOS, Linux, WSL2 et BSD, n'importe quel shell POSIX convient. Mettez la variable dans la
+même commande. Dans un pipe, elle se place avant `sh`, pas avant `curl` :
 
-## Les variables de l'installateur
+```bash
+APOTHEM_HARNESS=codex sh install.sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=codex sh
+```
 
-| Variable | Contrôle | Valeur par défaut |
+Dans PowerShell 5.1 ou plus récent, définissez-la d'abord sur `$env:`. Elle reste définie jusqu'à ce
+que vous fermiez la session :
+
+```powershell
+$env:APOTHEM_HARNESS = 'codex'
+pwsh -NoProfile -File install.ps1
+```
+
+Windows PowerShell 5.1 n'a pas `pwsh` : exécutez
+`powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1` à la place.
+
+## Les variables du programme d'installation
+
+| Variable | Ce qu'elle définit | Valeur par défaut |
 | --- | --- | --- |
-| `APOTHEM_HOME` | Destination d'installation de l'arborescence source ; ce doit être un dossier dans lequel vous seul pouvez écrire (voir ci-dessous), et les installateurs avertissent lorsque d'autres peuvent écrire dans ce dossier ou dans son dossier parent | `$HOME/.apothem` |
-| `APOTHEM_REPO` | Dépôt Git distant à cloner ; une valeur qui commence par `-` est refusée | `https://github.com/ahmed-g-gad/apothem` |
-| `APOTHEM_REF` | Ref Git à extraire ; non définie, elle résout la dernière étiquette signée `vMAJOR.MINOR.PATCH`, une valeur d'étiquette l'épingle, `main` sélectionne la branche mouvante. Une ref qui n'est pas une étiquette, comme `main`, interrompt l'opération sauf si `APOTHEM_ALLOW_UNVERIFIED=1`. | non définie (dernière étiquette signée) |
-| `APOTHEM_ALLOW_UNVERIFIED` | Lorsqu'elle vaut `1`, rétrograde l'échec du contrôle de l'étiquette sur le chemin du clone d'un arrêt fatal à un avertissement, et autorise `APOTHEM_VERIFY=checksum` ; le chemin `release` ne rétrograde jamais, et aucun réglage n'ignore le contrôle qui vérifie que l'étiquette signée est bien celle nommée pour la publication, mais comme elle laisse passer une étiquette non signée, ou signée par une autre clé, ce contrôle ne protège que les étiquettes qui portent la signature de la clé du mainteneur | `0` (vérification, échec fermé) |
-| `APOTHEM_VERIFY` | `auto` utilise `release` lorsque `cosign` est dans le `PATH` et que `APOTHEM_HOME` n'est pas un clone git, et `signature` sinon ; `release` installe l'archive de plateforme une fois que l'étiquette porte la signature de la clé du mainteneur, que cosign confirme que le workflow de publication a signé `SHA256SUMS` lors d'une exécution sur le commit de l'étiquette, et que le SHA-256 de l'archive y correspond ; `signature` vérifie la signature GPG de l'étiquette de publication par rapport à la clé épinglée du mainteneur ; `checksum` installe l'archive après le seul contrôle SHA-256 et exige `APOTHEM_ALLOW_UNVERIFIED=1`. Le mode checksum ne vérifie pas la publication. SHA256SUMS provient de la même publication que l'archive : une correspondance montre seulement que le téléchargement n'est pas endommagé ; quiconque peut modifier les fichiers de la publication peut modifier les deux. | `auto` |
-| `APOTHEM_ALLOW_DOWNGRADE` | Permet à l'installateur ou au script de mise à jour de faire passer `APOTHEM_HOME` à une version plus ancienne que celle qu'il contient quand la valeur est `1`, comme le fait `--allow-downgrade` (`-AllowDowngrade` sous Windows) ; voir [Revenir à une version plus ancienne](#moving-to-an-older-release) | `0` (une version plus ancienne est refusée) |
-| `APOTHEM_RELEASE_BASE` | Base de téléchargement pour les modes `release` et `checksum` | `<APOTHEM_REPO>/releases/download` |
-| `APOTHEM_SOURCE` | Arborescence source locale explicite à utiliser au lieu de cloner | non définie (clonage) |
-| `APOTHEM_HARNESS` | Environnement de portée utilisateur à installer (`antigravity`, `claude-code`, `codex`, `hermes`, `open-claw`, `opencode`, `qwen-code`). L'installateur ne transmet pas `--project` ; un environnement de portée projet échoue donc avec `project.required` ; installez ceux-ci ensuite avec `apothem install --harness NAME --project PATH`. | `claude-code` |
-| `APOTHEM_PROFILE` | Chemin vers le YAML du profil partagé | `$HOME/.config/apothem/profile.yaml` |
-| `APOTHEM_SKIP_VERIFY` | Lorsqu'elle vaut `1`, ignore l'étape de vérification post-installation | `0` (la vérification s'exécute) |
-| `APOTHEM_AUTO_INSTALL_DEPS` | Lorsqu'elle vaut `1`, installe automatiquement les prérequis `click` / `rich` manquants, sans demande de confirmation | `0` (demande de confirmation, ou refus dans un pipe non interactif) |
-| `APOTHEM_BIN_DIR` | Répertoire du shim de commande `apothem` mis en place | `$HOME/.local/bin` (POSIX) ; `%LOCALAPPDATA%\Microsoft\WindowsApps` (Windows) |
-| `NO_COLOR` | Désactive la sortie en couleur lorsqu'elle est définie, quelle que soit sa valeur ([no-color.org](https://no-color.org/)) ; la couleur est aussi désactivée chaque fois que la sortie n'est pas un terminal (un pipe, un fichier, un journal de CI) | non définie (couleur uniquement dans un terminal interactif) |
+| `APOTHEM_HOME` | Dossier de l'arborescence source d'Apothem. Vous seul devriez pouvoir y écrire (voir [Le garder privé](#garder-apothem_home-privé)). | `$HOME/.apothem` |
+| `APOTHEM_REF` | Tag de version à installer, pris sur la [page des versions](https://github.com/ahmed-g-gad/apothem/releases). Un tag épinglé est vérifié de la même façon. `main` est la branche mouvante et a besoin de `APOTHEM_ALLOW_UNVERIFIED=1`. | non définie (dernier tag signé `vMAJOR.MINOR.PATCH`) |
+| `APOTHEM_VERIFY` | Comment la version est vérifiée : `auto`, `release`, `signature` ou `checksum` (voir [Choisir la vérification de la version](#choisir-la-vérification-de-la-version)). | `auto` |
+| `APOTHEM_ALLOW_UNVERIFIED` | `1` change l'échec de la vérification du tag en avertissement, et autorise `APOTHEM_REF=main` et `APOTHEM_VERIFY=checksum`. | `0` |
+| `APOTHEM_ALLOW_DOWNGRADE` | `1` autorise une version plus ancienne que celle de `APOTHEM_HOME`, comme le fait `--allow-downgrade` (`-AllowDowngrade` sous Windows) (voir [Passer à une version plus ancienne](#passer-à-une-version-plus-ancienne)). | `0` |
+| `APOTHEM_REPO` | Adresse git d'où installer : `file`, `git`, `http`, `https` ou `ssh`, ou un dossier local ou un bundle git. Un chemin relatif part de votre dossier courant. Une valeur qui commence par `-` est refusée. | `https://github.com/ahmed-g-gad/apothem` |
+| `APOTHEM_RELEASE_BASE` | Adresse d'où est téléchargée l'archive de la version. | `<APOTHEM_REPO>/releases/download` |
+| `APOTHEM_SOURCE` | Arborescence source locale à utiliser au lieu d'un téléchargement (voir [Installer depuis une arborescence source locale](#installer-depuis-une-arborescence-source-locale)). | non définie |
+| `APOTHEM_HARNESS` | Harnais de portée utilisateur à installer : `antigravity`, `claude-code`, `cline`, `codex`, `deepseek-harness`, `hermes`, `open-claw`, `opencode` ou `qwen-code`. Les autres ont besoin d'un dossier de projet, que le programme d'installation ne transmet pas : ils s'arrêtent donc avec `project.required`. [Installez-les ensuite](#après-linstallation). | `claude-code` |
+| `APOTHEM_INCLUDE_ABSENT` | `1` installe les fichiers du harnais même quand son outil est introuvable sur cette machine. | non définie (l'ignorer) |
+| `APOTHEM_PROFILE` | Chemin du profil partagé. | `$HOME/.config/apothem/profile.yaml` |
+| `APOTHEM_SKIP_VERIFY` | `1` omet la vérification qui suit l'installation. | `0` |
+| `APOTHEM_AUTO_INSTALL_DEPS` | `1` installe avec pip, sans demander, un `click` ou un `rich` manquant. | `0` (demander ; `curl ... \| sh` ne peut pas demander : il s'arrête donc et affiche la commande pip) |
+| `APOTHEM_BIN_DIR` | Dossier de la commande `apothem`. | `$HOME/.local/bin` ; sous Windows `%LOCALAPPDATA%\Microsoft\WindowsApps` |
+| `NO_COLOR` | Toute valeur non vide [désactive la sortie en couleur](https://no-color.org/). | non définie (couleur seulement dans un terminal interactif) |
 
-`APOTHEM_SOURCE` a priorité sur un clonage : lorsqu'elle pointe vers un checkout
-qui contient `src/apothem`, l'installateur l'utilise directement, ne touche
-jamais à `APOTHEM_REPO` / `APOTHEM_REF`, et ignore la résolution de l'étiquette
-et la vérification de la signature (rien n'est récupéré, donc il n'y a rien à
-vérifier).
+## Choisir la vérification de la version
 
-`APOTHEM_SOURCE` et l'exécution du script d'installation propre à un checkout
-par son chemin (depuis n'importe quel dossier) sont les deux seules façons
-d'utiliser une arborescence locale. Une commande en une ligne via un pipe
-(`curl ... | sh`, `irm ... | iex`) n'en utilise jamais : elle ignore le dossier
-courant et ses dossiers parents, et récupère et vérifie la publication. Les
-installateurs, les scripts de mise à jour et de désinstallation, les shims
-`apothem`, le lanceur npm, les hooks et les processus de validation du portail
-de conformité excluent le dossier courant du chemin de recherche des modules de
-Python. Une commande `python -m apothem` que vous tapez vous-même ne le fait
-pas : `-m` lit d'abord les modules du dossier courant.
+`APOTHEM_VERIFY` choisit ce qui doit réussir avant que quoi que ce soit ne change dans `APOTHEM_HOME`.
+[Modèle de confiance](/docs/install#trust-model) explique les vérifications, et
+[Dépannage](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring)
+comment importer la clé du mainteneur, dont ont besoin les trois premières.
 
-Les entrées vides et relatives de votre propre `PYTHONPATH` ne sont transmises
-au moteur par aucun lanceur (les installateurs, les scripts de mise à jour et
-de désinstallation, les shims `apothem` POSIX et Windows, et le lanceur npm).
-Une entrée conservée doit être un chemin complet : sous Windows, un chemin avec
-lecteur tel que `C:\lib` ou un chemin réseau ; ailleurs, un chemin qui commence
-par `/`. Un chemin enraciné `\lib` ou un chemin relatif à un lecteur `C:lib`
-est écarté. Les scripts sh demandent au Python qu'ils exécutent quelle forme il
-lit, et le shim `apothem` qu'ils écrivent conserve cette forme. Un Python
-Windows (le Python habituel sous Git Bash) reçoit les chemins du moteur sous
-forme Windows, joints par `;`, et ne conserve que les chemins avec lecteur et
-les chemins réseau de votre `PYTHONPATH`. Un Python POSIX, y compris le
-`python3` propre à Cygwin et à MSYS2, reçoit des chemins POSIX joints par `:`
-et ne conserve que les entrées qui commencent par `/`. Les commandes `git` des
-installateurs qui ne travaillent pas sur un clone ne lisent pas de dépôt situé
-dans le dossier courant.
+| Valeur | Ce qui est vérifié | Besoins |
+| --- | --- | --- |
+| `auto` | `release` quand `cosign` est dans le `PATH` et que `APOTHEM_HOME` n'est pas un clone git, sinon `signature`. Une référence comme `main` utilise toujours `signature`. | `gpg` |
+| `release` | La signature du tag, la preuve par cosign que le workflow de publication a signé `SHA256SUMS` pour le commit du tag, et le SHA-256 de l'archive | `gpg`, cosign et un tag `vMAJOR.MINOR.PATCH` |
+| `signature` | La signature du tag avec la clé du mainteneur | `gpg` |
+| `checksum` | Seulement le SHA-256 de l'archive | `APOTHEM_ALLOW_UNVERIFIED=1` et un tag `vMAJOR.MINOR.PATCH` |
 
-Ces commandes `git` s'exécutent depuis un dossier temporaire vide que
-l'installateur crée pour l'exécution : un chemin relatif dans une variable
-d'environnement git (`GIT_SSH`, `GIT_ASKPASS` et similaires) ne pointe donc
-plus là où il pointait auparavant. Utilisez un chemin absolu dans ces
-variables. Un `APOTHEM_REPO` relatif qui désigne un dossier ou un fichier (tel
-qu'un bundle git) est toujours résolu depuis le dossier où vous avez démarré.
+Le mode checksum ne vérifie pas la version. SHA256SUMS vient de la même
+version que l'archive : une correspondance montre donc seulement que le téléchargement n'est pas
+abîmé ; quiconque peut changer les fichiers de la version peut changer les deux.
 
-Les installateurs ignorent les variables d'environnement git qui redirigent git
-(`GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE` et similaires), et ils s'arrêtent
-lorsque `APOTHEM_REPO` commence par `-`, afin qu'une valeur ne puisse pas être
-lue comme une option git.
+`APOTHEM_ALLOW_UNVERIFIED=1` laisse passer, avec un avertissement, un tag non signé ou signé par une
+autre clé. Ne l'utilisez que pour des installations locales ou isolées du réseau, ou pour une
+version antérieure à la signature des tags. Elle n'assouplit jamais `release` : sur une machine
+avec cosign, définissez donc aussi `APOTHEM_VERIFY=signature` :
 
-Les installateurs et les scripts de mise à jour effacent aussi `GIT_CONFIG`,
-`GIT_CONFIG_GLOBAL` et `GIT_CONFIG_SYSTEM`, afin qu'une valeur héritée de votre
-environnement ne puisse pas diriger git vers un autre fichier de configuration,
-ainsi que `GIT_ATTR_SOURCE`, qui ferait lire à git les attributs d'une autre
-arborescence que l'arbre de travail et l'index que lisent les contrôles (un
-`attr.tree` dans votre propre configuration est vidé à chaque commande git
-exécutée sur un clone pour la même raison, tout comme `core.attributesFile`, de
-sorte que git ne lit ni le fichier d'attributs qu'il désigne ni
-`~/.config/git/attributes`, dont les macros pourraient nommer un filtre que les
-contrôles ne voient pas). Si vous définissez l'une d'elles, l'installateur
-l'ignore ;
-les scripts PowerShell la rétablissent à la fin de l'exécution, de sorte
-qu'une exécution `irm ... | iex` laisse votre session telle qu'elle était.
-`GIT_CONFIG_NOSYSTEM` reste tel que vous l'avez défini : il empêche seulement
-git de lire la configuration système. git lit toujours votre propre
-configuration globale (`~/.gitconfig` ou `$XDG_CONFIG_HOME/git/config`) et la
-configuration système aux emplacements habituels, et `git`, `gpg` et `cosign`
-sont les programmes que trouve votre `PATH`. Les installateurs leur font
-confiance tels qu'ils sont trouvés, et font donc confiance à cette
-configuration.
+```bash title="Continue past a failed tag check"
+APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 sh install.sh
+```
 
-Les installateurs et les scripts de mise à jour définissent aussi quatre
-variables git pour toute l'exécution. `GIT_NO_REPLACE_OBJECTS=1` empêche git de
-remplacer un objet par un autre via des refs de remplacement.
-`GIT_NO_LAZY_FETCH=1` empêche git de récupérer de lui-même un objet manquant
-depuis le dépôt distant pendant qu'il lit un clone.
-`GIT_ALLOW_PROTOCOL=file:git:http:https:ssh` n'autorise que ces cinq transports
-pour chaque commande git de l'exécution, de sorte qu'une valeur de votre
-environnement ne peut pas élargir la liste et qu'une adresse ne peut pas faire
-exécuter à git un programme auxiliaire tel que `ext::`. `APOTHEM_REPO` doit
-utiliser l'un d'eux ; un chemin local compte comme `file`.
-`GIT_ATTR_NOSYSTEM=1` empêche git de lire le fichier d'attributs système, dont
-les macros pourraient nommer un filtre. Les scripts PowerShell rétablissent les
-quatre variables telles qu'elles étaient à la fin de l'exécution. Ils
-lisent aussi la sortie de git en UTF-8 pendant l'exécution, quelle que soit la
-page de codes de votre console, et rétablissent le réglage de la console à la
-fin de l'exécution.
+Un tag signé qui nomme une autre version arrête toujours l'installation. Quand cette
+variable est définie, cela ne protège que les tags signés par la clé du mainteneur.
 
-`APOTHEM_HOME` doit être un dossier dans lequel vous seul pouvez écrire.
-Quiconque peut y écrire peut modifier le code qu'exécute la commande `apothem`.
-Sous Windows, un dossier créé à la racine d'un lecteur, tel que `C:\apothem`,
-peut être modifié par chaque utilisateur qui se connecte à l'ordinateur, avec
-les permissions par défaut de Windows. Gardez-le sous votre propre dossier
-utilisateur, comme le fait la valeur par défaut. Les scripts d'installation et
-de mise à jour, exécutions à blanc comprises, avertissent sans s'arrêter lorsque
-d'autres utilisateurs peuvent écrire dans `APOTHEM_HOME` ou dans le dossier qui
-le contient, ou possèdent l'un ou l'autre ; une installation depuis un
-checkout local, et une mise à jour avec `APOTHEM_SOURCE` définie, ignorent ce
-contrôle. Sous Windows,
-l'avertissement provient de `install.ps1` et `update.ps1` : `install.sh` et
-`update.sh` n'effectuent pas ce contrôle sous Git Bash, MSYS2 ou Cygwin ;
-[Dépannage](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)
-montre comment corriger cela.
+## Installer depuis une arborescence source locale
 
-Chaque exécution des scripts d'installation, de mise à jour et de
-désinstallation détient un verrou, `<APOTHEM_HOME>.lock`, pendant toute
-l'exécution ; une deuxième exécution sur le même `APOTHEM_HOME` s'arrête.
-Lorsque `APOTHEM_HOME` est un lien symbolique (ou, sous Windows, une jonction),
-les scripts POSIX comme les scripts PowerShell prennent le verrou à côté du
-dossier vers lequel il mène. Un arrêt forcé ou une coupure de courant peut
-laisser des dossiers à côté de `APOTHEM_HOME`, et la prochaine installation
-récupérée les nomme et s'arrête avant de modifier quoi que ce soit ; voir
-[Dépannage](/docs/install/troubleshooting).
+Réglez `APOTHEM_SOURCE` sur une copie du dépôt qui contient `src/apothem`, ou exécutez par son chemin
+le programme d'installation propre à cette copie. Rien n'est téléchargé, donc rien n'est vérifié, et
+`APOTHEM_REPO` et `APOTHEM_REF` sont ignorées :
 
-Lorsque `APOTHEM_HOME` pointe vers un répertoire existant, ce qui se passe
-dépend de ce qu'il contient.
+```bash
+APOTHEM_SOURCE=/work/apothem APOTHEM_PROFILE=/work/profile.yaml sh install.sh
+sh /work/apothem/scripts/installer/install.sh
+```
 
-- Un clone git est mis à jour par fetch en mode `auto` ou `signature` ; la
-  nouvelle étiquette est d'abord contrôlée, et ce n'est qu'ensuite que le clone
-  est extrait. Un contrôle échoué laisse le clone inchangé, et des
-  modifications de fichiers suivis arrêtent la mise à jour, avec un message
-  invitant à les committer ou à les remiser (stash), au lieu d'être perdues.
-  Avec une ref qui n'est pas une publication, comme `main`, le clone suit la
-  copie de cette branche sur origin. Un fichier `.git` (un worktree lié) compte
-  comme un clone. `release` et `checksum` refusent un clone sans `--yes`, et
-  avec `--yes` ils le refusent encore tant que le clone contient du travail
-  local (modifications, stashes, commits non poussés ou fichiers non suivis
-  dans son arborescence source), y compris lors d'une exécution à blanc. Lorsque
-  `--yes` remplace bien un clone, l'arborescence propre au clone est déplacée
-  dans un nouveau dossier, `<APOTHEM_HOME>.before-apothem-<time>`, sous son
-  propre nom, au lieu d'être supprimée. Avant le fetch, une mise à jour sur
-  place s'arrête lorsque des fichiers sont marqués assume-unchanged ou
-  skip-worktree, lorsque l'arbre de travail du clone n'est pas `APOTHEM_HOME`,
-  lorsque le clone contient un sous-module ou un dépôt git que git ne suit pas
-  (en dehors des dossiers de données propres au moteur, tels que `backups`),
-  lorsque `.git/info/attributes` nomme un filtre ou un pilote de diff,
-  lorsque le clone emprunte des objets à un autre dépôt, lorsqu'un fichier
-  `.gitattributes` de l'arbre de travail n'est pas suivi, diffère de la copie
-  commitée, nomme un tel pilote ou a une copie commitée que git ne peut pas
-  lire, lorsque des fichiers sous `src` ne sont pas suivis, ou lorsque le
-  `.git/config` ou le `.git/config.worktree` du clone contient un réglage autre
-  que ceux que `git clone` et `git init` y écrivent pour un clone complet, les
-  réglages de branche (le `remote` et le `pushremote` d'une branche doivent
-  être `origin`), `user.name`, `user.email`, `maintenance.auto`,
-  `maintenance.strategy`, `pull.rebase` et `pull.ff`
-  ([Dépannage](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)
-  les énumère) ; les hooks git du clone ne s'exécutent jamais pendant la mise
-  à jour. Après l'extraction, la mise à jour supprime les dossiers de cache
-  Python (`__pycache__`) sous `src` avant que le moteur ne s'exécute depuis le
-  clone. Seul un clone
-  d'une source Apothem compte : un clone de toute autre chose est traité comme
-  un dossier qui ne contient aucune installation Apothem.
-- Une installation antérieure depuis une archive de publication est mise à
-  jour par une nouvelle exécution en mode `auto` avec cosign (ou `release`, ou
-  `checksum`).
-- Un dossier qui ne contient aucune installation Apothem est refusé :
-  déplacez-le, faites pointer `APOTHEM_HOME` ailleurs, ou passez `--yes`
-  (`-Yes` sous Windows). Avec `--yes`, l'installateur déplace le dossier
-  entier, inchangé, dans un nouveau dossier,
-  `<APOTHEM_HOME>.before-apothem-<time>`, et effectue une installation neuve.
-- Un répertoire vide obsolète, ou un répertoire qui ne contient que les données
-  propres au moteur (`backups`, `state`, `plans`, `memory`, `contexts`,
-  `learning`, `providers`), est mis à jour sans l'option, et ces données sont
-  conservées.
-- Un lien symbolique (sous Windows, un lien symbolique ou une jonction) est
-  refusé chaque fois que l'installation le remplacerait : faites pointer
-  `APOTHEM_HOME` vers le dossier vers lequel mène le lien. Un clone git
-  existant derrière un lien est mis à jour sur place.
-- Sous Linux et macOS, un fichier ou un dossier à reprendre dont le nom contient
-  une espace ou un autre caractère spécial arrête l'installation : sortez-le
-  d'abord de `APOTHEM_HOME`.
+Une commande d'une ligne transmise par un pipe (`curl ... | sh`, `irm ... | iex`) n'utilise jamais une
+copie du dépôt située dans le dossier d'où vous l'exécutez ou au-dessus.
 
-Pour une installation Apothem qui est remplacée, la nouvelle source est
-contrôlée dans un dossier de préparation à côté de `APOTHEM_HOME` et mise en
-place uniquement une fois que tous les contrôles ont réussi. Tout ce qui, dans
-l'ancienne installation, ne fait pas partie de son arborescence source, y
-compris les sauvegardes, les journaux d'installation, les plans et la mémoire
-du moteur, est conservé. Si une étape échoue ou si l'exécution est arrêtée par
-Ctrl+C ou un signal de terminaison, l'installation précédente est rétablie
-inchangée ; un arrêt forcé ou une coupure de courant peut laisser à côté de
-`APOTHEM_HOME` des dossiers que la prochaine installation récupérée signale.
-`--dry-run` (`-DryRun` sous Windows) effectue ses contrôles dans un dossier
-temporaire et laisse `APOTHEM_HOME` inchangé. Il effectue les mêmes contrôles
-qu'une exécution réelle, sauf qu'il ne fait pas de fetch dans un clone
-existant, et ne le contrôle donc pas à la recherche de modifications de
-fichiers suivis, ce que fait une mise à jour réelle après son fetch.
+## Ce que devient le dossier désigné par APOTHEM_HOME
 
-## Revenir à une version plus ancienne [#moving-to-an-older-release]
+| Ce qu'il contient | Ce que fait le programme d'installation |
+| --- | --- |
+| Un clone git d'Apothem (un arbre de travail lié compte) | Le met à jour sur place, sauf si [quelque chose arrête la mise à jour](/docs/install/updating#what-stops-an-update-of-a-clone). Une référence comme `main` suit la copie de la branche sur origin. `release` et `checksum` remplacent le clone, seulement avec `--yes` et jamais tant qu'il contient du travail local : modifications, stashs, commits non poussés ou fichiers source non suivis. |
+| Une installation depuis l'archive d'une version | La met à jour avec cosign, `release` ou `checksum`. Avec `--yes`, `signature` [la fait passer à un clone](/docs/install/updating#update-a-release-archive-install). |
+| Rien, ou seulement les données propres à Apothem (`backups`, `state`, `plans`, `memory`, `contexts`, `learning`, `providers`) | Installe et garde les données. |
+| Toute autre chose, y compris le clone d'un autre projet | Refuse. Avec `--yes`, met de côté le dossier entier sans le changer et fait une installation neuve. |
+| Un lien symbolique (sous Windows, ou une jonction) | Refuse, sauf s'il mène à un clone à mettre à jour sur place. Faites pointer `APOTHEM_HOME` vers le dossier lui-même. |
 
-Avant de récupérer quoi que ce soit, l'installateur et le script de mise à
-jour comparent l'étiquette de version qu'ils vont installer à la version
-indiquée dans le `pyproject.toml` de l'arborescence Apothem de
-`APOTHEM_HOME`. Si l'étiquette est plus ancienne, ils s'arrêtent sans rien
-modifier. Pour revenir volontairement à la version plus ancienne, passez
-l'option ou définissez la variable :
+`--yes` s'écrit `-Yes` sous Windows. L'arborescence d'un clone remplacé, ou un dossier mis de côté,
+va dans un nouveau dossier, `<APOTHEM_HOME>.before-apothem-<time>`. L'ancienne source d'une
+installation depuis une archive est supprimée, avec les modifications que vous y avez faites.
+
+Un remplacement est d'abord préparé et vérifié à côté de `APOTHEM_HOME`, puis mis en place. Il garde
+tout ce qui ne fait pas partie de la version, comme les sauvegardes, les relevés d'installation,
+les plans et la mémoire. Si une étape échoue ou si vous appuyez sur Ctrl+C, l'installation
+antérieure est remise en place. Après un arrêt forcé ou une coupure de courant, l'installation
+suivante nomme
+[les dossiers restés sur place](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home).
+Sous Linux et macOS, sortez d'abord de `APOTHEM_HOME` tout fichier ou dossier à vous dont le nom
+contient une espace ou un autre caractère spécial, parce qu'il arrête l'installation.
+
+`--dry-run` (`-DryRun`) fait les mêmes vérifications et ne change rien. Cette option ne récupère rien
+dans un clone existant : elle ne voit donc pas les modifications de ses fichiers suivis.
+Sans profil, l'aperçu utilise le profil d'exemple.
+
+### Garder APOTHEM_HOME privé
+
+Quiconque peut écrire dans `APOTHEM_HOME` peut changer le code que la commande `apothem`
+exécute en votre nom. Gardez-le sous votre propre dossier utilisateur, comme par défaut. Sous Windows,
+tout utilisateur qui se connecte peut changer un dossier créé à la racine d'un lecteur, comme
+`C:\apothem`. Les scripts d'installation et de mise à jour
+[avertissent et disent comment corriger cela](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home),
+mais ne s'arrêtent pas.
+
+### Variables qui déplacent le dossier d'un outil
+
+Certains outils lisent une variable qui déplace leur propre dossier. Les programmes d'installation et
+toutes les commandes `apothem` la lisent aussi, et installent dans le dossier qu'elle nomme :
+
+| Variable | Outil | Dossier par défaut |
+| --- | --- | --- |
+| `CLAUDE_CONFIG_DIR` | [Claude Code](/docs/harnesses/claude-code) | `~/.claude` |
+| `CLINE_DIR` | [Cline](/docs/harnesses/cline) | `~/.cline` |
+| `CODEX_HOME` | [Codex](/docs/harnesses/codex) | `~/.codex` |
+| `DSH_HOME` | [DeepSeek Harness](/docs/harnesses/deepseek-harness) | `~/.dsh` |
+| `HERMES_HOME` | [Hermes](/docs/harnesses/hermes) | `~/.hermes` ; `%LOCALAPPDATA%\hermes` sous Windows |
+
+Définissez la variable dans chaque shell qui exécute l'outil ou Apothem. La page de chaque harnais
+dit comment la valeur est lue.
+
+## Passer à une version plus ancienne
+
+Le programme d'installation et le script de mise à jour s'arrêtent, avant tout téléchargement, quand le
+tag qu'ils vont installer est plus ancien que la version indiquée dans le `pyproject.toml` de
+`APOTHEM_HOME`. Pour revenir volontairement en arrière :
 
 ```bash
 APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
@@ -238,160 +163,66 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-`APOTHEM_ALLOW_DOWNGRADE=1` a le même effet pour tous. La vérification ne
-compare que des étiquettes de version : une référence comme `main`, une
-arborescence `APOTHEM_SOURCE` et un dossier dont le `pyproject.toml` n'indique
-pas une simple version `MAJOR.MINOR.PATCH` ne sont pas comparés.
-[`apothem rollback`](/docs/cli-reference/rollback) n'est pas concerné : il
-ramène un harness à l'état qui précédait une installation enregistrée, à
-partir de la sauvegarde faite par cette installation, et ne fait pas passer
-l'arborescence source à une autre version.
+`APOTHEM_ALLOW_DOWNGRADE=1` fait de même pour tous ces scripts. Une version plus ancienne peut
+contenir des bugs que les suivantes ont corrigés. Si vous n'avez pas défini `APOTHEM_REF` et que le
+script s'arrête quand même ainsi, l'adresse d'où vous installez ne liste aucun tag aussi récent que le vôtre.
 
-Sans `APOTHEM_REF`, l'étiquette comparée est la plus récente que liste le dépôt
-distant ; un refus signifie alors que le dépôt distant ne liste aucune étiquette
-aussi récente que la vôtre, ce que causerait un dépôt distant qui masque les
-étiquettes plus récentes. Une version signée plus ancienne peut contenir des
-bogues que des versions ultérieures ont corrigés : ni un `APOTHEM_REF` resté
-fixé dans un environnement partagé ni un tel dépôt distant ne peuvent donc vous
-faire revenir en arrière sans l'option.
+Une référence comme `main`, une arborescence `APOTHEM_SOURCE` et un dossier sans version
+`MAJOR.MINOR.PATCH` simple ne sont pas comparés.
+[`apothem rollback`](/docs/cli-reference/rollback) est autre chose : la commande restaure les fichiers
+d'un harnais à partir d'une sauvegarde et ne touche pas à la version.
 
-## Modèle de confiance
+## Réglages de git et de Python que changent les scripts
 
-Lorsque `APOTHEM_REF` n'est pas définie, l'installateur résout la dernière
-publication et la contrôle avant de matérialiser la moindre configuration. Il
-vérifie toujours l'étiquette de publication avec `git verify-tag` et exige que
-la signature provienne de la clé du mainteneur publiée dans SECURITY.md ; une
-étiquette non signée ou altérée, ou signée par toute autre clé, interrompt
-l'installation, tout comme un objet d'étiquette signé qui n'est pas celui
-nommé pour la publication (une étiquette signée d'une autre publication,
-redirigée vers ce nom). Avec `cosign` dans le `PATH`, il installe ensuite
-l'archive de publication une fois que cosign confirme que le workflow de
-publication a signé `SHA256SUMS` et, grâce à son contrôle
-`--certificate-github-workflow-sha`, que le certificat qu'il a vérifié a été
-délivré à une exécution sur le commit de l'étiquette, et que le SHA-256 de
-l'archive y correspond. Ce chemin exige `gpg` et cosign. Pour un clone git
-existant, l'installateur récupère et contrôle l'étiquette avant d'extraire le
-clone : un contrôle échoué laisse donc le clone tel qu'il était. Une étiquette
-signée dont la clé publique du
-mainteneur est absente du trousseau local interrompt plutôt l'installation avec
-des indications pour importer la clé : importez la clé et comparez son
-empreinte avec la valeur publiée dans
-[SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-Épinglez une publication connue avec `APOTHEM_REF=<tag>`, en prenant l'étiquette
-sur la
-[page des publications](https://github.com/ahmed-g-gad/apothem/releases) ; une
-étiquette épinglée est vérifiée de la même manière. Sélectionnez la branche
-mouvante avec `APOTHEM_REF=main` plus `APOTHEM_ALLOW_UNVERIFIED=1` ; cette
-installation n'est pas vérifiée, et `main` seule interrompt l'installation,
-car une branche n'est pas une étiquette signée. Définissez
-`APOTHEM_ALLOW_UNVERIFIED=1` pour passer outre un échec du contrôle de
-l'étiquette avec un avertissement (usage isolé du réseau, local, ou antérieur
-aux publications signées). Elle ne s'applique qu'au chemin du clone, jamais au
-chemin cosign : sur un hôte doté de cosign, définissez donc
-`APOTHEM_VERIFY=signature` avec elle.
+**Git.** Les programmes d'installation et de mise à jour se fient aux `git`, `gpg` et `cosign` de votre
+`PATH`, ainsi qu'à votre configuration git et à celle du système. Pendant l'exécution, ils :
 
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH bash install.sh
-```
+- ignorent les variables qui font pointer git vers un autre dépôt, un autre fichier de configuration ou
+  un autre jeu d'attributs : `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE` et similaires,
+  `GIT_CONFIG`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM` et `GIT_ATTR_SOURCE`.
+  `GIT_CONFIG_NOSYSTEM` fonctionne toujours ;
+- définissent `GIT_NO_REPLACE_OBJECTS=1`, `GIT_NO_LAZY_FETCH=1`,
+  `GIT_ATTR_NOSYSTEM=1` et `GIT_ALLOW_PROTOCOL=file:git:http:https:ssh`, pour que git
+  ne puisse pas remplacer des objets, récupérer de lui-même ceux qui manquent, lire des attributs
+  hors du clone, ni exécuter un programme auxiliaire comme `ext::`. Pour la même raison, ils
+  ignorent `attr.tree` et `core.attributesFile` dans votre configuration git ;
+- exécutent certaines commandes git depuis un dossier temporaire vide : utilisez donc des chemins
+  complets dans des variables comme `GIT_SSH` et `GIT_ASKPASS`.
 
-```bash title="Require the tag check and the cosign check"
-APOTHEM_VERIFY=release bash install.sh
-```
+Les scripts PowerShell rétablissent ces variables, ainsi que l'encodage du texte de la console,
+quand ils se terminent.
 
-Le mode checksum ne vérifie pas la publication. SHA256SUMS provient de la même
-publication que l'archive : une correspondance montre seulement que le
-téléchargement n'est pas endommagé ; quiconque peut modifier les fichiers de la
-publication peut modifier les deux. L'installateur ne l'exécute que si
-`APOTHEM_ALLOW_UNVERIFIED=1` est également définie.
+**Python.** Les scripts, la commande `apothem`, `npx`, les hooks et les
+vérifications du contrôle de conformité ne chargent jamais de modules depuis le dossier courant.
+`python -m apothem` le fait : ne l'exécutez donc que depuis un dossier auquel vous faites confiance.
+Seuls les chemins complets de votre `PYTHONPATH` sont transmis : `C:\lib` ou un chemin réseau sous
+Windows, un chemin qui commence par `/` ailleurs. Les entrées comme `\lib`, `C:lib` ou `.` sont
+écartées. Sous Git Bash, écrivez-les
+[comme les lit le Python qu'il trouve](/docs/install/troubleshooting#git-bash-my-c-pythonpath-entries-are-ignored).
 
-```bash title="Check the archive digest alone (no cosign, no gpg; does not verify the release)"
-APOTHEM_VERIFY=checksum APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+## Après l'installation
 
-```bash title="Proceed past a failed tag check (interim / air-gapped)"
-APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+Le programme d'installation affiche `✓ Harness <name> installed`, puis `✓ verify passed`. Une
+vérification en échec ne donne qu'un avertissement. Quand l'outil du harnais n'est pas sur cette
+machine, il affiche `<name> not found; skipped` : installez l'outil, puis exécutez
+`apothem quickstart`. Un nom de harnais qu'Apothem ne connaît pas dans `APOTHEM_HARNESS`
+arrête le programme d'installation, qui affiche la liste des noms.
 
-## Étapes (POSIX bash)
-
-1. Installer un environnement de portée utilisateur autre que celui par défaut :
-
-   ```bash
-   APOTHEM_HARNESS=codex bash install.sh
-   ```
-
-2. Épingler la destination d'installation et sélectionner la branche mouvante
-   `main`. Une branche n'est pas une étiquette signée : l'installateur a donc
-   aussi besoin de `APOTHEM_ALLOW_UNVERIFIED=1` :
-
-   ```bash
-   APOTHEM_REF=main APOTHEM_ALLOW_UNVERIFIED=1 APOTHEM_HOME="$HOME/tools/apothem" bash install.sh
-   ```
-
-3. Utiliser un checkout local et un profil personnalisé, en ignorant la
-   vérification :
-
-   ```bash
-   APOTHEM_SOURCE=/work/apothem \
-   APOTHEM_PROFILE=/work/profile.yaml \
-   APOTHEM_SKIP_VERIFY=1 \
-   bash install.sh
-   ```
-
-## Étapes (PowerShell)
-
-Définissez chaque variable sur `$env:` avant d'exécuter l'installateur :
-
-```powershell
-$env:APOTHEM_HARNESS = 'codex'
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_ALLOW_UNVERIFIED = '1'
-$env:APOTHEM_REF = 'main'
-$env:APOTHEM_HOME = "$HOME\tools\apothem"
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_SOURCE = 'C:\work\apothem'
-$env:APOTHEM_PROFILE = 'C:\work\profile.yaml'
-$env:APOTHEM_SKIP_VERIFY = '1'
-pwsh -NoProfile -File install.ps1
-```
-
-## Vérifier
-
-L'installateur affiche `✓ Harness <name> installed`, puis (sauf si
-`APOTHEM_SKIP_VERIFY=1`) `✓ verify passed`. Confirmez de manière indépendante :
+Sans profil, le programme d'installation en crée d'abord un à partir d'un exemple. Le nom et
+l'adresse e-mail y sont fictifs, et il contient des règles d'exemple, deux serveurs MCP d'exemple et
+des paramètres pour certains harnais. Modifiez-le, retirez ce que vous ne voulez pas, puis
+appliquez-le :
 
 ```bash
-apothem verify --harness codex
+apothem profile edit
+apothem update --harness codex
 ```
 
-Pour un environnement de portée projet tel que Cursor, lancez vous-même
-l'installation et la vérification après l'installateur, avec `--project` :
+Installez vous-même un harnais qui a besoin d'un dossier de projet :
 
 ```bash
-apothem install --harness cursor --project /path/to/project
-apothem verify --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
+apothem verify --harness grok-build --project /path/to/project
 ```
 
-Lorsque le profil n'existait pas encore, l'installateur en crée un à partir de
-l'exemple et poursuit l'installation et la vérification au cours de la même
-exécution. Les champs d'identité de l'exemple sont des espaces réservés ;
-l'installation affiche donc une remarque. L'exemple contient aussi des règles
-d'exemple, deux serveurs MCP d'exemple et des surcharges par environnement, et
-un environnement qui prend les serveurs MCP dans le profil, tel qu'OpenCode,
-reçoit les deux serveurs. Modifiez `$APOTHEM_PROFILE`, en retirant ce que vous
-ne voulez pas, puis exécutez `apothem update --harness <name>` pour
-l'appliquer. Un `--dry-run` sans profil effectue l'aperçu avec l'exemple en place et n'écrit
-rien.
-
-## Voir aussi
-
-- [Installation](/docs/install) couvre l'installation réseau en une seule
-  étape.
-- [Ajouter un environnement](/docs/how-to/adding-a-harness) couvre l'ajout
-  d'environnements via la CLI après la première installation.
+[Ajouter un harnais](/docs/how-to/adding-a-harness) donne toutes les étapes.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Detect references to deprecated or renamed features.
 
 Why this scan exists. Narrative artifacts (rules, agents, commands,
@@ -9,7 +7,7 @@ flags are renamed, capabilities are deprecated. A reference to a
 retired feature is functionally a broken pointer — it leads readers
 toward behavior the runtime no longer supports. The scan walks every
 narrative surface for tokens drawn from a curated deprecated list and
-emits a finding per occurrence so the refit phases can replace them.
+emits a finding per occurrence so each one can be replaced.
 
 What this scan covers. Deprecated tokens live in
 ``src/apothem/audit/deprecated-tokens.txt`` (one token per line; comments
@@ -99,6 +97,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory and the deprecated-token catalog, records a hit per
     line containing any listed token across the narrative surfaces, emits the
     JSON envelope, and prints a hit summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

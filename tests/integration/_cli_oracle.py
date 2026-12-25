@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Behavior-diff oracle for the cli/__init__.py decomposition (DX-2 support).
 
 Deterministic, byte-reproducible capture of the whole CLI surface's observable
@@ -16,7 +14,9 @@ per-invocation scratch home, ``Path.home`` is patched, and
 ``install_driver.BACKUP_ROOT`` / ``install_ledger.STATE_ROOT`` point into the
 scratch tree, so ``status`` / ``verify`` / ``diff`` / ``doctor`` /
 ``harnesses list`` see an empty, deterministic world independent of the
-operator's real ``~/.claude`` / ``~/.apothem`` / ``$HOME``. The Rich render
+operator's real ``~/.claude`` / ``~/.apothem`` / ``$HOME``. The tool-presence
+probe runs against a fixed environment (an empty ``PATH`` folder and app-data
+folders in the scratch home), so no tool on the machine shows. The Rich render
 width is pinned via ``COLUMNS`` so table columns never truncate a path on the
 random ``mkdtemp`` suffix, and :func:`_pinned_rich_rendering` removes the
 console-, platform-, and path-length-dependent choices Rich would otherwise
@@ -50,7 +50,7 @@ import apothem
 import apothem.cli
 from apothem.cli import main
 from apothem.harnesses._shared import install_driver
-from apothem.lib import install_ledger
+from apothem.lib import install_ledger, tool_presence
 
 from ._oracle_norm import (
     _ISO_TS_RE,
@@ -261,6 +261,49 @@ def _pinned_bash_probe() -> Iterator[None]:
         BashComplete._check_version = saved  # type: ignore[method-assign]
 
 
+def _probe_env(scratch: Path, home: Path) -> dict[str, str]:
+    """Return the fixed environment the tool-presence probe sees in a capture.
+
+    ``PATH`` names one empty folder, and the home and app-data folders sit in
+    the scratch home, so no tool on the capture machine (a ``claude`` on PATH,
+    an ``%APPDATA%\\Zed``, a ``CLINE_DIR``) reaches the ``harnesses list`` Tool
+    column or an install's skip list.
+    """
+    empty_bin = scratch / "bin"
+    empty_bin.mkdir(parents=True, exist_ok=True)
+    return {
+        "PATH": str(empty_bin),
+        "HOME": str(home),
+        "USERPROFILE": str(home),
+        "APPDATA": str(home / "AppData" / "Roaming"),
+        "LOCALAPPDATA": str(home / "AppData" / "Local"),
+        "XDG_CONFIG_HOME": str(home / ".config"),
+    }
+
+
+@contextlib.contextmanager
+def _pinned_tool_probe(scratch: Path, home: Path) -> Iterator[None]:
+    """Run the real tool-presence probe against :func:`_probe_env` only.
+
+    The CLI calls the probe through ``apothem.cli._probe_harness``; the stand-in
+    runs the same :func:`apothem.lib.tool_presence.probe`, with the scratch home
+    and the fixed environment in place of ``os.environ``. Restored on exit.
+    """
+    env = _probe_env(scratch, home)
+    saved = apothem.cli._probe_harness
+
+    def probe(harness_id: str) -> tool_presence.ToolPresence:
+        return tool_presence.probe(
+            harness_id, home=home, env=env, platform=sys.platform
+        )
+
+    try:
+        apothem.cli._probe_harness = probe
+        yield
+    finally:
+        apothem.cli._probe_harness = saved
+
+
 @contextlib.contextmanager
 def _isolated_home() -> Iterator[Path]:
     scratch = Path(tempfile.mkdtemp(prefix="dx2-cli-"))
@@ -278,6 +321,11 @@ def _isolated_home() -> Iterator[Path]:
             "TTY_COMPATIBLE",
             "CODEX_HOME",
             "OPENCODE_CONFIG_DIR",
+            "CLAUDE_CONFIG_DIR",
+            "HERMES_HOME",
+            "LOCALAPPDATA",
+            "APOTHEM_CLAUDE_CLI",
+            "APOTHEM_INCLUDE_ABSENT",
         )
     }
     saved_home_fn = Path.home
@@ -304,10 +352,25 @@ def _isolated_home() -> Iterator[Path]:
         os.environ.pop("CODEX_HOME", None)
         # An operator's OPENCODE_CONFIG_DIR would add an OpenCode install note.
         os.environ.pop("OPENCODE_CONFIG_DIR", None)
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
+        # The default Hermes home differs on Windows, and `harnesses list` shows
+        # it, so the capture names one folder on every platform.
+        os.environ["HERMES_HOME"] = str(home / ".hermes")
+        os.environ["LOCALAPPDATA"] = str(home / "AppData" / "Local")
+        # APOTHEM_CLAUDE_CLI=none runs no `claude` command (an empty value
+        # would not reach a child process on Windows): the capture is
+        # the same whether or not Claude Code is on PATH, and never starts it.
+        os.environ["APOTHEM_CLAUDE_CLI"] = "none"
+        # The install rows write whatever the tool-presence probe finds, inside
+        # pytest (where conftest sets it) and outside; the probe itself sees
+        # only the fixed environment of _pinned_tool_probe, so the Tool column
+        # of `harnesses list` is the same on every machine.
+        os.environ["APOTHEM_INCLUDE_ABSENT"] = "1"
         Path.home = classmethod(lambda cls: home)  # type: ignore[assignment]
         install_driver.BACKUP_ROOT = scratch / "backups"
         install_ledger.STATE_ROOT = scratch / "ledger-state"
-        yield home
+        with _pinned_tool_probe(scratch, home):
+            yield home
     finally:
         Path.home = saved_home_fn  # type: ignore[assignment]
         install_driver.BACKUP_ROOT = saved_backup

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Pass + fail regression fixture for the brand-mark matcher.
 
 The brand-mark matcher classifies each ``Apothem``/``apothem`` occurrence

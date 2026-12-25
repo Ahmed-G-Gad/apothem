@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """PowerShell shell-completion regressions.
 
 Two defects are pinned here. First, no PowerShell completion class was
@@ -74,9 +72,9 @@ def test_completion_command_emits_registered_class_script() -> None:
 
 
 def test_committed_script_matches_generated_source() -> None:
-    """The committed apothem.ps1 is the class output plus the SPDX header."""
+    """The committed apothem.ps1 is the class output."""
     result = CliRunner().invoke(main, ["completion", "powershell"])
     assert result.exit_code == 0, result.output
-    expected = "# SPDX-License-Identifier: MIT\n\n" + result.output
+    expected = result.output
     committed = _COMMITTED_SCRIPT.read_text(encoding="utf-8")
     assert committed == expected

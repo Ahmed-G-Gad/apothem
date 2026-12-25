@@ -1,14 +1,15 @@
 ---
-title: "규칙 작성"
-description: "Apothem 동작 규칙을 작성하고, 범위를 정하고, 유지 관리합니다."
+title: "규칙 작성하기"
+description: "Apothem 동작 규칙을 작성하고, 범위를 정하고, 관리합니다."
 machineTranslated: true
-sourceHash: "a7a12b4db14fbfe9"
+sourceHash: "ddb2069aa60b188d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-규칙은 `src/apothem/rules/` 아래에 있는 `.md` 확장자의 Markdown 파일입니다.
+규칙은 `src/apothem/rules/`의 Markdown 파일 하나입니다. 자신만의 짧은 규칙이라면 [프로필](/docs/how-to/editing-the-profile)의 `rules` 목록이 더 간단합니다.
 
-## 규칙 프런트매터
+## 프런트매터
+
+네 필드는 모두 필수입니다.
 
 ```yaml
 ---
@@ -21,27 +22,25 @@ alwaysApply: true         # true for always-on; false for path-filtered
 
 ## 규칙 범위
 
-규칙의 범위는 두 프런트매터 필드인 `alwaysApply`와 `pathFilter`로 설정됩니다:
-
-| `alwaysApply` | `pathFilter` | 적용 시점 |
+| `alwaysApply` | `pathFilter` | 로드 시점 |
 |---------------|--------------|--------------|
-| `true` | `""`(빈 값) | 항상 적용: 모든 세션, 모든 파일 |
-| `false` | `"**/*.py"` 같은 glob | 경로 필터: 활성 파일이 glob과 일치할 때만 |
+| `true` | `""` | 모든 세션 |
+| `false` | `"**/*.py"` 같은 glob | 하니스가 일치하는 파일을 다룰 때 |
 
-배포되는 규칙 중 다섯 개가 항상 적용됩니다: `agnostic-posture`, `authority-inquiry`,
-`session-closure`, `context-management`, 그리고 규칙 인덱스입니다. 항상 적용되는 규칙은
-모든 세션에서 컨텍스트를 소비하므로, 새 규칙은 그 규칙이 관할하는 파일을 지정하는 glob으로
-경로 필터를 적용해야 합니다(SHOULD). `**` 하나만으로 된 필터는 아무 범위도 한정하지 않으며,
-Claude Code는 그 규칙을 항상 적용되는 규칙처럼 시작 시점에 로드합니다. 배포되는
-코퍼스는 항상 적용되는 집합을 이 목록과 바이트 상한으로 묶어 둡니다. 항상 적용으로
-승격되는 규칙은 같은 변경에서 둘 다 바꿉니다. 추가하는 각 규칙의 이름을 규칙
-인덱스(`apothem-rule-index`)에 적어, 경로로 규칙 범위를 정하지 않는 하니스의 세션도 그
-규칙을 찾을 수 있게 하세요. 동반 규칙(`<parent>-<aspect>`)은 부모의 `pathFilter` 또는 더
-좁은 필터를 사용하므로, 부모 없이 로드되는 일이 없습니다. 직접 만든 규칙에
-`apothem-rule-index`라는 이름을 붙이지 마세요. 설치 시 그 이름의 규칙 파일을 백업하고
-덮어씁니다.
+- 항상 켜진 규칙은 모든 세션에서 컨텍스트를 소모하므로, 새 규칙은 경로로 필터링하세요. 규칙이 다루는 파일을 지정하세요. Claude Code는 `**`만 있으면 항상 켜진 것으로 취급합니다.
+- 추가하는 규칙은 모두 규칙 색인 `apothem-rule-index`에 이름을 올리세요. 경로로 규칙을 필터링하지 않는 하니스는 거기에서 규칙을 찾습니다.
+- 동반 규칙 `<parent>-<aspect>`는 부모의 `pathFilter`를 그대로 쓰거나 더 좁은 것을 씁니다.
+- 자신의 규칙 이름을 `apothem-rule-index`로 하지 마세요. 설치하면 같은 이름의 규칙 파일을 백업하고 덮어씁니다.
 
-## 예시 규칙
+배포되는 규칙 중 `agnostic-posture`, `authority-inquiry`, `session-closure`, `context-management`, 규칙 색인의 다섯 개는 항상 켜져 있습니다. Apothem 자체에 규칙을 추가할 때 함께 바꿔야 하는 것은 [개발자 가이드](/docs/developer-guide#add-a-rule)에 나와 있습니다.
+
+## 규칙을 추가하기 전에
+
+- 규칙이 언제, 왜 적용되는지 규칙 안에 적으세요. 그래야 규칙에 나오지 않은 경우도 읽는 사람이 판단할 수 있습니다.
+- 단계의 순서는 한 단계에 다른 단계가 필요하거나, 건너뛴 단계를 알아채지 못할 수 있는 곳에서만 고정하세요.
+- 실수를 겪은 뒤 규칙을 만들었다면, 이미 잘되던 사례에도 새 규칙을 시험해 보세요. 그중 하나라도 망친다면 규칙의 범위를 좁히거나 버리세요.
+
+## 예시
 
 ```markdown
 ---
@@ -58,35 +57,27 @@ alwaysApply: false
 - Prefer explicit over implicit.
 ```
 
-## 규칙을 하니스에 적용
+## 확인
 
-규칙을 작성한 뒤에는 설치된 각 하니스 어댑터를 업데이트하십시오. `apothem harnesses list`를 실행하여 설치된 집합을 확인한 다음, 하니스마다 한 번씩 update 명령을 실행하십시오:
-
-```bash
-apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
-```
-
-프로젝트 범위 하니스는 두 번째 줄처럼 update에 `--project`가 필요하며,
-사용자 범위 하니스는 필요하지 않습니다.
-
-## 규칙 검증
-
-작성한 규칙 파일에 대해 프런트매터 검증기를 실행하세요. Apothem 체크아웃의 루트에서는
-`PYTHONPATH=src`가 패키지를 임포트할 수 있게 합니다(`python -m`은 현재 폴더의 모듈을
-먼저 읽으므로 신뢰하는 폴더를 사용하세요).
+`python -m`은 현재 폴더의 코드를 실행하므로, 신뢰하는 Apothem 체크아웃의 루트에서 실행하세요.
 
 ```bash
 PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep src/apothem/rules/<rule>.md
 ```
 
-스크립트로 설치한 뒤에는 게이트를 스크립트 경로로 `-E -s`와 함께 실행하세요
-(이유는 [적합성 게이트](/docs/conformity-gate)에서 설명합니다).
+스크립트로 설치한 뒤에는 다음과 같습니다.
 
 ```bash
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep <rule>.md
 ```
 
-`frontmatter-grep` 같은 쓰기별 검사는 검사할 파일을 받거나, 표준 입력에서 내용을
-읽으려면 `--stdin`을 받습니다. 둘 다 없으면 표준 입력에서 입력을 기다립니다. 독립
-실행형 검사는 그 대신 `--check naming-grep .`처럼 루트 디렉터리를 받습니다.
+파일을 지정하거나 `--stdin`을 전달하세요. 둘 다 없으면 검사가 입력을 기다립니다. Windows 형식과 플래그 설명은 [적합성 게이트 실행하기](/docs/usage/conformity-gate)에 있습니다.
+
+## 적용하기
+
+설치한 각 하니스를 업데이트하세요. `apothem harnesses list`로 어느 것인지 확인할 수 있습니다. 프로젝트 범위 하니스는 `--project`가 필요합니다.
+
+```bash
+apothem update --harness claude-code
+apothem update --harness grok-build --project /path/to/project
+```

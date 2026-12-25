@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
 
 # Minimal hook example — emits a single line to stderr to confirm the hook fired.
 # Wire this into settings.json under "hooks" -> "PreToolUse" with an empty matcher

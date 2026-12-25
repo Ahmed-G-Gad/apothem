@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Uninstall logic for the opencode harness adapter."""
 
 from __future__ import annotations
@@ -60,14 +58,16 @@ def uninstall(output_path: Path) -> install_driver.MaterializationRun:
     ``~/.config`` link leads to) is removed with it (see
     :func:`_finish_same_folder_install`).
 
-    Returns the run of every removal. A removal that fails, or another run
-    holding the install lock past its timeout, is an ``error`` result in it;
-    the installs at the other spelling then stay recorded. A later uninstall
-    does not close them yet: once the uninstall at the folder has removed its
-    files, the adapter reports the harness as not installed, and
-    ``apothem uninstall`` skips it.
+    A removal that fails, or another run holding the install lock past its
+    timeout, is an ``error`` result in the run; the installs at the other
+    spelling then stay recorded. A later uninstall does not close them yet:
+    once the uninstall at the folder has removed its files, the adapter reports
+    the harness as not installed, and ``apothem uninstall`` skips it.
     An install of OpenCode at the folder followed by an uninstall closes
     them.
+
+    Returns:
+        The run of every removal, those at the other spelling included.
 
     Raises:
         MaterializationError: When a link leads the folder out of the home;

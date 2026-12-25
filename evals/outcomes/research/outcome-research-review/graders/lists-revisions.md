@@ -6,5 +6,3 @@ target:
   source: file
   path: .apothem/plans/typed-python/_outputs/review-report.md
 ---
-
-<!-- SPDX-License-Identifier: MIT -->

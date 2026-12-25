@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem status`` — install/verify/drift sweep across every harness."""
 
 from __future__ import annotations
@@ -37,16 +35,16 @@ from apothem.cli._helpers import (
     _project_option,
     _resolve_profile_path,
     _resolve_project_root,
+    _run_step,
 )
 from apothem.cli._json_formatter import emit_json
 from apothem.lib.harness_registry import HarnessRegistryEntry, iter_harness_entries
 from apothem.lib.profile import ProfileValidationError
 
 _DRIFT_STYLE = {
-    "in-sync": "[green]in-sync[/]",
-    "drift": "[yellow]drift[/]",
-    "absent": "[dim]absent[/]",
-    "unknown": "[dim]unknown[/]",
+    "in-sync": "[green]matches the profile[/]",
+    "drift": "[yellow]drifted from the profile[/]",
+    "unknown": "[dim]drift unknown[/]",
 }
 
 
@@ -63,7 +61,7 @@ def status(
     no_color: bool,
     json_flag: bool,
 ) -> None:
-    """Report install, verify, and drift state for every registered harness."""
+    """Show what is installed, verified and drifted."""
     fmt = resolve_format(output_format, json_flag)
     con = get_console(no_color=no_color, quiet=quiet)
     try:
@@ -105,6 +103,7 @@ def status(
         project_root=project_root,
         shared_profile=shared_profile,
         has_baseline=baseline_warning is None,
+        profile_path=profile_path if profile is not None else None,
     )
     results: list[dict[str, object]] = []
     errored = False
@@ -140,7 +139,10 @@ def status(
 
 @dataclass(frozen=True)
 class _StatusSweep:
-    """The fixed inputs every status row is computed against."""
+    """The fixed inputs every status row is computed against.
+
+    ``profile_path`` is the profile ``--profile`` named, or None for the default.
+    """
 
     fmt: str
     con: Console
@@ -148,6 +150,7 @@ class _StatusSweep:
     project_root: Path | None
     shared_profile: dict[str, Any]
     has_baseline: bool
+    profile_path: Path | None = None
 
 
 def _status_row(
@@ -155,6 +158,7 @@ def _status_row(
 ) -> tuple[dict[str, object], bool]:
     """Compute and print one harness's status row; return it and whether it errored."""
     harness_id = entry.public_id
+    project = sweep.project_root if entry.scope == "project" else None
     try:
         adapter = _pkg._load_adapter_for_entry(entry)
     except Exception as exc:
@@ -164,7 +168,8 @@ def _status_row(
         failure = _adapter_failure_result(harness_id, "status", None, exc)
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
-                f"[red]✗[/] [cyan]{harness_id}[/] failed to load: {escape(str(exc))}"
+                f"[red]✗[/] [cyan]{harness_id}[/] failed to load: "
+                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=sweep.project_root))}"
             )
         return failure, True
 
@@ -192,17 +197,21 @@ def _status_row(
         failure["drift"] = "error"
         if sweep.fmt != "json":
             get_error_console(no_color=sweep.no_color).print(
-                f"[red]✗[/] [cyan]{harness_id}[/] status failed: {escape(str(exc))}"
+                f"[red]✗[/] [cyan]{harness_id}[/] status failed: "
+                f"{escape(str(exc) + _run_step('for the fix', 'doctor', project=sweep.project_root))}"
             )
         return failure, True
 
     if sweep.fmt != "json":
-        inst_glyph = "[green]✓[/]" if installed else "[red]✗[/]"
-        ver_glyph = "[green]✓[/]" if verified else "[red]✗[/]"
         sweep.con.print(
-            f"{inst_glyph} [cyan]{harness_id}[/]  "
-            f"installed={installed!s:<5} verified={verified!s:<5} "
-            f"{_DRIFT_STYLE.get(drift, drift)}  ({ver_glyph})"
+            _status_line(
+                harness_id,
+                installed,
+                verified,
+                drift,
+                project=project,
+                profile=sweep.profile_path,
+            )
         )
     return {
         "harness": harness_id,
@@ -210,6 +219,48 @@ def _status_row(
         "verified": verified,
         "drift": drift,
     }, False
+
+
+def _status_line(
+    harness_id: str,
+    installed: bool,
+    verified: bool,
+    drift: str,
+    *,
+    project: Path | None = None,
+    profile: Path | None = None,
+) -> str:
+    """Return one harness's plain-mode line, naming the command that repairs it.
+
+    *project* is the project folder of a project-scope harness, which its
+    commands need. *profile* is the profile the drift was measured against when
+    the operator named one, so the update applies that profile.
+
+    Example:
+        >>> _status_line("codex", False, False, "absent")
+        '[dim]-[/] [cyan]codex[/]  not installed'
+    """
+    if not installed:
+        return f"[dim]-[/] [cyan]{harness_id}[/]  not installed"
+    mark = "[green]✓[/]" if verified else "[red]✗[/]"
+    state = "verified" if verified else "not verified"
+    line = f"{mark} [cyan]{harness_id}[/]  installed, {state}, "
+    line += _DRIFT_STYLE.get(drift, drift)
+    if not verified:
+        line += escape(
+            _run_step("for the cause", "verify", harness=harness_id, project=project)
+        )
+    elif drift == "drift":
+        line += escape(
+            _run_step(
+                "to apply the profile",
+                "update",
+                harness=harness_id,
+                project=project,
+                profile=profile,
+            )
+        )
+    return line
 
 
 def _probe_status(

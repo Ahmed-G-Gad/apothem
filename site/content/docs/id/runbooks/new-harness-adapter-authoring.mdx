@@ -1,80 +1,49 @@
 ---
-title: "Membuat adapter harness baru"
-description: "Runbook untuk membuat dan menerbitkan adapter harness Apothem baru."
+title: "Penulisan adapter harness baru"
+description: "Runbook untuk menulis dan menerbitkan adapter harness Apothem baru."
 machineTranslated: true
-sourceHash: "052a507105e6d031"
+sourceHash: "8aa64885beabf8fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Gunakan runbook ini saat membuat adapter harness baru untuk disertakan secara
-bawaan di Apothem atau sebagai paket pihak ketiga.
+Yang dibutuhkan pull request untuk harness baru, setelah adapternya berfungsi. Tulis adapter lebih dulu dengan [Menulis adapter harness](/docs/examples/authoring-a-harness-adapter).
 
-## Prasyarat
+## 1. Catat teks templat sebelumnya
 
-- Keakraban dengan [protokol HarnessAdapter](/docs/architecture/harness-adapter-abstraction)
-- Pemahaman tentang format konfigurasi harness target
-- Python 3.10+
+Ini hanya berlaku jika adapter memasang templat teks biasa (bukan JSON atau YAML) dengan `mode: write_text` dan `ownership_class: operator-owned`. `uninstall` menghapus berkas seperti itu hanya selama berkas itu merupakan salinan tanpa suntingan dari templat yang disertakan Apothem.
 
-## Langkah
-
-### 1. Implementasikan adapter
-
-Ikuti contoh [Membuat adapter harness](/docs/examples/authoring-a-harness-adapter)
-untuk mengimplementasikan `HarnessAdapter` bagi harness target.
-
-Jika adapter menulis templat teks biasa (berkas yang bukan JSON atau YAML)
-dengan `mode: write_text` dan `ownership_class: operator-owned`, `uninstall`
-menghapus berkas tersebut hanya selama berkas itu merupakan salinan yang belum
-disunting dari templat yang dikirimkan Apothem. Ketika rilis berikutnya mengubah
-templat, tambahkan digest SHA-256 dari teks sebelumnya ke daftar
-`earlier_digests` milik entri manifest tersebut dalam perubahan yang sama, atau
-`uninstall` membiarkan di tempatnya setiap salinan belum disunting yang ditulis
-rilis sebelumnya. Ambil digest teks pada tag rilis terbaru dengan
-`git show <tag>:<template path> | sha256sum`; templat tidak boleh membawa token
-path `${...}`. `tests/unit/test_template_digests.py` gagal ketika templat yang
-dikirimkan tidak diperhitungkan.
-
-### 2. Tulis halaman dokumentasi
-
-Buat `site/content/docs/harnesses/<slug>.mdx` yang mencakup:
-
-- Alur instalasi
-- Pemetaan profil ke konfigurasi native
-- Catatan kompatibilitas
-- Resep verifikasi
-- Resep pembaruan dan pencopotan
-- Permukaan gerbang konformitas
-- Tabel pemecahan masalah
-- Tabel kenop konfigurasi
-
-### 3. Tulis pengujian
+Saat Anda mengubah templat setelah sebuah rilis, tambahkan digest SHA-256 dari teks sebelumnya ke daftar `earlier_digests` pada entri manifes dalam perubahan yang sama. Jika tidak, `uninstall` meninggalkan setiap salinan tanpa suntingan yang ditulis rilis sebelumnya.
 
 ```bash
-tests/packaging/test_<slug>_adapter.py
-tests/unit/test_<slug>_adapter.py
+git show <latest release tag>:<template path> | sha256sum
 ```
 
-Cakupan pengujian minimum:
-- `test_install_creates_expected_files`
-- `test_verify_passes_after_install`
-- `test_uninstall_removes_files`
+Templat tidak boleh memuat token path `${...}`. `tests/unit/test_template_digests.py` gagal saat ada templat yang disertakan tetapi tidak terhitung.
 
-### 4. Verifikasi secara lokal
+## 2. Tulis halaman harness
 
-Dari root checkout Apothem Anda:
+Buat `site/content/docs/harnesses/<slug>.mdx`. Gunakan halaman yang ada sebagai contoh dan bahas:
+
+- cara memasang, memeriksa, memperbarui, dan mencopotnya
+- tempat tiap bagian profil berakhir, dan setiap pengaturan yang bisa Anda ubah
+- apa yang tidak bisa dilakukan alat itu dengannya
+- apa yang diperiksa gerbang konformitas
+- tabel pemecahan masalah
+
+## 3. Uji
+
+Di `tests/unit/test_<slug>_adapter.py`, periksa setidaknya bahwa instalasi membuat berkas yang diharapkan, bahwa `verify` lulus sesudahnya, dan bahwa pencopotan membuang berkas itu serta mempertahankan teks milik pengguna. Pengujian siklus hidup di `tests/integration/` mengambil adapter dari registri.
+
+Lalu coba dari akar checkout Anda. Tambahkan `--project <folder>` untuk alat yang dikonfigurasi per proyek, dan `--include-absent` ke `install` jika Anda tidak memiliki alatnya.
 
 ```bash
-apothem install --harness <slug>
-apothem verify --harness <slug>
+PYTHONPATH=src python -m apothem install --harness <slug>
+PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-### 5. Kirim pull request
+## 4. Buka pull request
 
-Buka PR dengan:
-
-- Implementasi adapter
-- Halaman dokumentasi di `site/content/docs/harnesses/<slug>.mdx`
-- Pengujian
-- Registrasi entry point di `pyproject.toml`, entri `HARNESS_REGISTRY` di `src/apothem/lib/harness_registry_data.py` (naikkan `SUPPORTED_HARNESS_COUNT` di sana), dan ID pada enum `harnessId` di `src/apothem/schemas/profile.schema.json`
-- Entri changelog
+- [ ] Setiap berkas di [tabel panduan pengembang](/docs/developer-guide#add-or-change-a-harness-adapter), di antaranya baris `HARNESS_REGISTRY`, `SUPPORTED_HARNESS_COUNT` yang dinaikkan satu, entri keberadaan, dan nilai `harnessId`
+- [ ] Entry point di `pyproject.toml`
+- [ ] Halaman harness dan pengujiannya
+- [ ] Entri catatan perubahan

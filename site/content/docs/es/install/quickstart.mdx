@@ -1,58 +1,47 @@
 ---
-title: "Guía rápida"
-description: "Instala Apothem, redacta un perfil, materializa tu primer entorno y verifícalo — un recorrido para copiar y pegar con la salida esperada."
+title: "Inicio rápido"
+description: "Instala Apothem, haz tuyo el perfil, aplícalo a tu primera herramienta y comprueba el resultado: un recorrido para copiar y pegar con la salida esperada."
 machineTranslated: true
-sourceHash: "549fab5f56f4cf9e"
+sourceHash: "b3443fffc405529f"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Este es el camino rápido desde cero hasta una configuración de entorno
-verificada: instalar, redactar el perfil compartido, materializar la
-configuración nativa de una herramienta, confirmarla y hacer tu primera edición.
-Cada comando es real y se puede copiar, pegar y ejecutar, y cada paso muestra lo
-que imprime una ejecución limpia. La instalación en sí termina en menos de dos
-minutos; editar el perfil es la única parte que lleva tanto tiempo como quieras
-dedicarle.
+Cinco pasos te llevan de cero a una herramienta configurada a partir de tu propio perfil y
+comprobada. El ejemplo es **Claude Code**, el predeterminado del instalador; pon en su lugar
+cualquier nombre de la [lista de harnesses](/docs/harnesses). Para más explicación de cada
+paso, sigue mejor el [tutorial](/docs/tutorials/getting-started).
 
-Al final tendrás una configuración de entorno funcional generada a partir de un
-perfil que escribiste tú — y conocerás el único comando que vuelve a enviar un
-cambio del perfil a una herramienta o a todas.
+Necesitas Python 3.10 o posterior, `git` y `gpg`. Si prefieres usar npx, el plugin de Claude
+Code o una extensión de editor, consulta
+[Instalación](/docs/install#choose-a-channel).
 
-<Callout title="¿Quieres la versión pausada y narrada?">
-  El [tutorial de primeros pasos](/docs/tutorials/getting-started) recorre el
-  mismo terreno con más explicación de cada paso y de por qué importa. Esta
-  página es el recorrido conciso, centrado en la salida.
-</Callout>
+## 1. Instala Apothem
 
-Usarás **Claude Code** como entorno de ejemplo — es el predeterminado del
-instalador. Cambia el nombre del adaptador en cualquier paso para apuntar a otra
-herramienta; la [lista de entornos](/docs/harnesses) tiene todos los nombres
-admitidos.
+Importa una vez la clave de firma del responsable del mantenimiento. El instalador comprueba
+con ella la versión publicada.
 
-## 1. Instalar Apothem
-
-Apothem se distribuye como un tiempo de ejecución autónomo: el motor se ejecuta directamente desde su árbol de código fuente con dependencias incorporadas. Un solo comando descarga el código fuente, coloca el motor y materializa tu primer entorno. Verifica primero el lanzamiento firmado: comprueba la etiqueta de lanzamiento firmada con la clave del mantenedor y, con [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) instalado, también comprueba el archivo de lanzamiento firmado. Una comprobación fallida detiene la instalación antes de que `~/.apothem` cambie, y un clon de git en esa ubicación con cambios en archivos rastreados detiene la actualización hasta que los confirmes o los guardes con stash. Importa la clave de firma del mantenedor una sola vez antes de la primera instalación y comprueba que la huella digital es `5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163`:
-
-```bash title="macOS · Linux · WSL2 · BSD — import the key once"
+```bash title="macOS · Linux · WSL2 · BSD"
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
 gpg --fingerprint 70396FED9C634163
 ```
 
-```powershell title="Windows · PowerShell — import the key once"
+```powershell title="Windows · PowerShell"
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import && gpg --fingerprint 70396FED9C634163'
 ```
 
-Después, ejecuta el instalador:
+Comprueba que la huella digital sea
+`5C89 98F9 F241 7204 45D3  F28B 7039 6FED 9C63 4163` y luego ejecuta el instalador:
 
-```bash title="macOS · Linux · WSL2"
-curl -fsSL https://apothem.ahmedgad.com/install.sh | bash
+```bash title="macOS · Linux · WSL2 · BSD"
+curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 ```
 
-```powershell title="Windows · PowerShell 5.1+"
+```powershell title="Windows · PowerShell 5.1 or later"
 irm https://apothem.ahmedgad.com/install.ps1 | iex
 ```
 
-El instalador requiere un Python 3.10+ del sistema, además de `git` y `gpg` (y opcionalmente cosign) para la forma por red. Comprueba los requisitos previos y coloca el motor en `~/.apothem`. Cuando falta `click` o `rich`, instala el paquete con tu confirmación o cuando se pasa `--yes` (`-Yes` en PowerShell) o se define `APOTHEM_AUTO_INSTALL_DEPS=1`, y en caso contrario se detiene con el comando de pip que hay que ejecutar (consulta [Requisitos previos de un vistazo](/docs/install#prerequisites-at-a-glance)). Al terminar imprime un banner de próximos pasos; en POSIX, cuando el directorio del shim ya está en `PATH`, el banner tiene este aspecto:
+Coloca Apothem en `~/.apothem`, crea un perfil, instala y verifica la configuración de
+Claude Code y agrega el comando `apothem`. El mensaje final empieza así (el de Windows
+difiere en una o dos palabras):
 
 ```text
 Installation complete.
@@ -60,206 +49,101 @@ Installation complete.
 The 'apothem' command is on your PATH.
 
 Recommended first step — the guided setup (profile -> preview -> install):
-
   apothem quickstart
 ```
 
-<Callout title="Primera ejecución sin perfil">
-  Si todavía no tienes un perfil, el instalador copia el perfil de ejemplo
-  (`src/apothem/schemas/profile.example.yaml` en el árbol de código fuente) en
-  `~/.config/apothem/profile.yaml` y continúa: materializa tu primer entorno y lo
-  verifica en la misma ejecución. El ejemplo es una muestra, no un perfil vacío.
-  Sus campos de identidad son marcadores de posición, por lo que la instalación
-  imprime un aviso, y además contiene tres reglas de muestra, dos servidores MCP
-  de muestra (`docs` en `https://mcp.example.invalid/docs`, y un servidor
-  `filesystem` que se inicia con `npx`), anulaciones por entorno bajo
-  `harnesses:`, y una lista que deja `antigravity` y `open-claw` fuera de
-  `--harness all`. Un entorno que toma servidores MCP del perfil, como OpenCode o
-  Qwen Code, recibe ambos servidores de muestra en su propia configuración. Haz
-  tuyo el perfil en el Paso 2, eliminando lo que no quieras, y después aplícalo
-  con `apothem update --harness <name>` como en el Paso 5.
-</Callout>
+Puedes omitir esa sugerencia: los pasos siguientes hacen lo mismo a mano. Si en cambio el
+mensaje dice que agregues una carpeta a tu `PATH`, hazlo, o usa la ruta completa que imprime
+en lugar de `apothem`. Si el instalador se detuvo, por ejemplo porque falta `click` o
+`rich`, consulta [Si falla](/docs/install#if-it-fails).
 
-<Callout title="El comando apothem">
-  El instalador escribe un shim `apothem` en `$HOME/.local/bin` (POSIX) o en
-  `%LOCALAPPDATA%\Microsoft\WindowsApps` (Windows) y nunca modifica tu `PATH`.
-  Una vez que ese directorio está en `PATH`, ejecutas el motor directamente como
-  `apothem <command>`. Si todavía no está en `PATH`, el banner imprime la ruta
-  completa del shim (`~/.local/bin/apothem` de forma predeterminada) o, cuando no
-  se colocó ningún shim, un comando que inicia el motor manteniendo la carpeta
-  actual fuera de `sys.path`; usa lo que imprimió el banner en lugar de `apothem`
-  en cada comando.
-</Callout>
+## 2. Haz tuyo el perfil
 
-La [guía de instalación](/docs/install) cubre las demás vías de instalación — el
-plugin de Claude Code (`/plugin marketplace add ahmed-g-gad/apothem` y después
-`/plugin install apothem@apothem`); las extensiones de la familia VS Code y otras
-extensiones nativas de cada herramienta; y la forma bajo demanda con npx
-(`npx @ahmed-g-gad/apothem <command>`) — junto con las opciones de variables de
-entorno.
-
-## 2. Crear el perfil compartido
-
-`apothem profile init` escribe el perfil más pequeño válido según el esquema en
-`~/.config/apothem/profile.yaml`. Si ya hay un perfil allí, como cuando el
-instalador del Paso 1 copió el ejemplo, `init` se detiene con un error y deja el
-archivo sin cambios; pasa `--force` para sobrescribirlo, o conserva el archivo y
-edítalo como se muestra más abajo. Pasa `--profile PATH` cuando mantengas en otra
-ubicación un perfil específico de un proyecto o de CI.
+El perfil es un archivo, `~/.config/apothem/profile.yaml`, que contiene lo que recibe cada
+herramienta. El instalador te dejó uno de ejemplo. Ábrelo en tu editor:
 
 ```bash
-apothem profile init
-apothem profile show --json
+apothem profile edit
 ```
 
-El esqueleto usa datos de identidad ficticios como marcadores de posición y es
-seguro editarlo antes de instalar cualquier salida de entorno. `show --json` lo
-vuelve a leer e informa del perfil validado con todos los valores predeterminados
-rellenados, empezando por `schema_version`. Para el esqueleto que escribe
-`profile init`, imprime el documento siguiente en una sola línea; aquí se muestra
-expandido. Si conservaste el perfil de ejemplo que copió el instalador en el
-Paso 1, la salida muestra en su lugar los valores del ejemplo, incluidas sus
-reglas de muestra, servidores MCP y anulaciones por entorno.
+Reemplaza los marcadores de posición del nombre, el correo, el sitio web y el nombre de
+GitHub en `identity:`, y quita lo que no quieras:
 
-```json
-{
-  "schema_version": 1,
-  "identity": {
-    "name": "Example User",
-    "role": "senior software engineer",
-    "email": "dev@example.invalid",
-    "github": "example-user"
-  },
-  "preferences": {
-    "language": "python",
-    "style": "concise"
-  },
-  "rules": [],
-  "seriousness": "PERSONAL_USE",
-  "enforcement": {
-    "sprints": false,
-    "agent_teams": false,
-    "multitasking": false,
-    "continuous_execution": false,
-    "learning_loop": false
-  },
-  "mcp_servers": {},
-  "agent_mcp_servers": {},
-  "harnesses": {},
-  "exclude_harnesses": [],
-  "workspace": {
-    "directory_name": ".apothem",
-    "scope": "project-local"
-  }
-}
-```
+- tres `rules:` de ejemplo;
+- dos servidores de ejemplo en `mcp_servers:`, `filesystem` y `docs`, que recibiría una
+  herramienta que toma sus servidores del perfil, como OpenCode o Qwen Code;
+- ajustes de ejemplo para herramientas concretas en `harnesses:`;
+- `antigravity` y `open-claw` en `exclude_harnesses:`, que `--harness all` deja fuera;
+- `zed` en `install:`, `assume_present:`, que cuenta a Zed como encontrado en tu máquina.
 
-Aquí es también donde aflora una edición malformada: si el YAML no es válido,
-`show` lo informa en este punto, antes de que se escriba cualquier configuración
-de entorno. Haz tuyo el perfil con `apothem profile edit` (lo abre en tu editor)
-o establece una sola clave in situ:
+Para cambiar un valor sin abrir el archivo:
 
 ```bash
 apothem profile set identity.name "Your Name"
 ```
 
-## 3. Instalar adaptadores de entorno
+```text
+✓ Set identity.name = 'Your Name'
+```
 
-Materializa el adaptador de tu entorno principal. Esto lee tu perfil y escribe la
-configuración nativa de esa herramienta:
+`apothem profile show --json` imprime todos los ajustes con sus valores predeterminados
+completados, o nombra el error cuando el archivo no es válido. Para partir en cambio del
+perfil válido más pequeño, ejecuta `apothem profile init --force`, que sobrescribe el
+archivo. [Campos del perfil](/docs/reference/profile-fields) explica cada clave.
+
+## 3. Aplícalo y comprueba
 
 ```bash
-apothem install --harness claude-code
+apothem update --harness claude-code
+apothem verify --harness claude-code
 ```
 
 ```text
-✓ Installed claude-code -> /home/you/.claude/settings.json
+✓ Updated claude-code -> /home/you/.claude/settings.json
+✓ claude-code is verified at /home/you/.claude/settings.json
 ```
 
-Los adaptadores de ámbito de proyecto escriben su archivo de reglas dentro de un
-proyecto, por lo que necesitan un `--project PATH`; siete de ellos también escriben
-skills y reglas compartidas en carpetas de tu directorio personal, y `--project` no
-cambia adónde van. Previsualiza cualquier instalación sin escribir archivos con
-`--dry-run`:
+Puede haber notas encima de estas líneas. `verify` sale con un código distinto de cero cuando
+un archivo falta, está vacío o no es válido, así que un script puede confiar en él. Agrega
+`--profile PATH` para que también falle cuando un archivo instalado ya no coincida con ese
+perfil. `apothem doctor` comprueba a la vez todas las herramientas instaladas, hooks
+incluidos.
+
+Vuelve a ejecutar `apothem update` cada vez que cambies el perfil.
+
+## 4. Agrega otra herramienta
+
+Algunas herramientas se configuran por proyecto y necesitan `--project`. Agrega `--dry-run`
+a cualquier instalación para ver qué escribiría:
 
 ```bash
-apothem install --harness cursor --project . --dry-run
-apothem install --harness cursor --project .
+apothem install --harness grok-build --project . --dry-run
+apothem install --harness grok-build --project .
 ```
 
-Instala de una vez todo el conjunto respaldado por el registro con
-`--harness all`. Como esa selección escribe archivos tanto de ámbito de proyecto
-como de ámbito de usuario, el comando imprime los destinos concretos agrupados
-por ubicación. En una terminal interactiva, pide confirmación antes de escribir
-fuera de la raíz del proyecto. Una ejecución sin terminal, una ejecución con
-`--yes` o una ejecución con `--format json` escribe sin preguntar; `--dry-run` no
-escribe nada. Ejecuta el conjunto completo con:
+Ocho de las herramientas por proyecto también escriben skills y reglas compartidas en
+carpetas de tu carpeta personal, sea cual sea el valor de `--project`;
+[la referencia de install](/docs/cli-reference/install#folders-in-your-home-directory) las
+enumera.
+
+Para configurar todas las herramientas compatibles que se encuentren en esta máquina:
 
 ```bash
 apothem install --harness all --project .
 ```
 
-Consulta la [lista completa de entornos](/docs/harnesses) para ver todos los
-nombres admitidos, y la [referencia de install](/docs/cli-reference/install) para
-el conjunto completo de opciones.
+Nombra cada herramienta que omite, enumera los archivos que va a escribir y pregunta antes de
+escribir fuera del proyecto. Con `--yes` o `--format json`, o sin terminal, escribe sin
+preguntar. GLM no tiene ningún programa que encontrar, así que solo se instala por nombre
+(`--harness glm`).
 
-## 4. Verificar
+## 5. Úsalo
 
-Materializar es solo la mitad del trabajo — `verify` confirma que los archivos de
-configuración esperados del entorno se escribieron y son válidos:
+Abre Claude Code en cualquier proyecto e inicia una sesión: ahora tu perfil le da forma.
 
-```bash
-apothem verify --harness claude-code
-```
-
-```text
-✓ claude-code is verified at /home/you/.claude/settings.json
-```
-
-`verify` termina con un código distinto de cero si falta un destino gestionado,
-si un archivo gestionado está vacío o si una configuración JSON o YAML no se
-analiza. Añade `--profile PATH` para que también falle cuando un archivo
-instalado difiera de ese perfil, lo que convierte a `verify` en una comprobación
-de deriva; sin él, una configuración obsoleta sigue superando la verificación. El
-código de salida distinto de cero permite que `verify` sirva de puerta en un
-script de configuración. Para una comprobación del estado de toda la máquina en
-todos los adaptadores registrados, ejecuta:
-
-```bash
-apothem doctor
-```
-
-`doctor` comprueba cada entorno instalado: debe superar la verificación, y cada
-comando de hook que registró su instalación debe arrancar. Un entorno que no has
-instalado aparece en la lista, pero no cuenta como fallo, por lo que `doctor`
-termina con 0 cuando ninguna comprobación falla, aunque solo haya un entorno
-instalado.
-
-## 5. Tu primera ejecución
-
-Abre el entorno que acabas de configurar — Claude Code, en este ejemplo — e
-inicia una sesión en cualquier proyecto. El perfil que configuraste en el Paso 2
-ya forma parte del comportamiento de esa herramienta. Esa es la primera
-ejecución funcional: un perfil que da forma a una sesión real.
-
-Cuando cambies el perfil más adelante, vuelve a aplicarlo sin reinstalar:
-
-```bash
-apothem update --harness claude-code
-```
-
-Indica otro adaptador para volver a aplicar el perfil a esa herramienta (añade
-`--project PATH` para un adaptador de ámbito de proyecto), o pasa
-`--harness all --project .` para volver a aplicarlo a todos los entornos
-admitidos.
-
-## Próximos pasos
-
-- [Añadir más entornos](/docs/install/harness-setup) — repite el Paso 3 para
-  cada herramienta.
-- [Escribir tu primera regla](/docs/usage/writing-rules) — la unidad que hereda
-  cada entorno.
-- [Redactar un plan](/docs/usage/authoring-plans) — conduce una misión completa
-  a través de la canalización de planes determinista.
-- [Referencia de la CLI](/docs/cli-reference) — cada comando, opción y código de
+- [Escribe tu primera regla](/docs/usage/writing-rules), y todas las herramientas la
+  reciben.
+- [Crea un plan](/docs/usage/authoring-plans) para llevar una tarea más grande desde la idea
+  hasta un resultado comprobado.
+- [Referencia de la CLI](/docs/cli-reference): todos los comandos, opciones y códigos de
   salida.

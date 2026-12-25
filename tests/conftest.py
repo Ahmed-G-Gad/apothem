@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Suite-wide pytest configuration: source bootstrap, state and HOME isolation, shards.
 
 The ``sys.path`` inserts make ``apothem`` importable from a plain checkout
@@ -41,19 +39,20 @@ then give each test its own. The one other home-derived module constant,
 ``apothem.conformity.gate._DEFAULT_CLAUDE_SCOPE``, only names a scope the gate
 compares paths against; nothing writes through it.
 
-Three environment variables decide where a write or a read lands whatever
-``HOME`` says, and they are set twice in the same way. ``CODEX_HOME`` moves the
-Codex root, so a developer's own setting would send a Codex install into their
-real Codex home; it is cleared. ``CLAUDE_CONFIG_DIR`` moves the Claude Code
-folder the session-start hook reads the memory index from; it is cleared too.
+Some environment variables decide where a write or a read lands whatever
+``HOME`` says, and they are set twice in the same way. ``CODEX_HOME``,
+``CLAUDE_CONFIG_DIR``, ``HERMES_HOME`` and ``CLINE_DIR`` move the Codex, Claude
+Code, Hermes and Cline roots, so a developer's own setting would send an install
+into their real folder; they are cleared. On Windows, Hermes keeps its home in
+``LOCALAPPDATA``, so every home redirect points that variable at
+``AppData/Local`` in the temporary home; a child process inherits it.
 ``APOTHEM_HOOK_STATE_DIR`` overrides the folder where the
 session-end gate and the compaction tracker keep their per-session counters.
 Without it that folder comes from ``CLAUDE_PLUGIN_DATA``, ``XDG_STATE_HOME`` or,
-on Windows, ``LOCALAPPDATA``, none of which follows a redirected ``HOME``, so it
-names a temporary folder. ``_isolate_session_home`` does all three for the whole
-session; ``_isolate_user_home`` and ``_isolate_hook_state`` do them again for
-each test. ``LOCALAPPDATA`` stays as it is: every Windows tool a test launches
-reads it, and Apothem reads it only for that hook state folder. Every home
+on Windows, ``LOCALAPPDATA``, so it names a temporary folder.
+``_isolate_session_home`` does all of this for the whole
+session; ``_isolate_user_home`` and ``_isolate_hook_state`` do it again for
+each test. Every home
 redirect also clears the four XDG base directories (``XDG_CONFIG_HOME``,
 ``XDG_STATE_HOME``, ``XDG_DATA_HOME``, ``XDG_CACHE_HOME``), so code and child
 processes that read them fall back to the temporary home.
@@ -64,9 +63,10 @@ later fails the suite until it is redirected here or listed there as read-only.
 Writes made before any fixture runs (collection-time code, a plugin's
 session-scoped fixture) are outside both redirects; the check for those is to run
 pytest with ``HOME`` and ``USERPROFILE`` pointing at an empty folder and confirm
-nothing appears in it afterwards. The ``home-isolation`` job in
-``.github/workflows/ci.yml`` does that for the whole suite, with the XDG base
-directories on empty folders too.
+nothing appears in it afterwards. The two ``coverage-shard`` cells in
+``.github/workflows/ci.yml`` do that, half the suite each, with the XDG base
+directories on empty folders too, and its ``home-isolation`` job fails when
+either cell found something.
 
 Apothem itself refuses the same writes in the product:
 ``apothem.lib.home_write_guard`` raises ``RealHomeWriteError`` for a write into
@@ -292,20 +292,23 @@ before any fixture runs: ``HOME``, ``USERPROFILE``, ``HOMEDRIVE`` with
 points ``HOME`` at a temporary folder for the whole run, that folder is the real
 home. It also captures the real folders Apothem writes or reads in a home: the
 ``.apothem``, ``.config/apothem`` and ``.local/state/apothem`` folders, the
-``.codex``, ``.claude`` and ``.config`` folders, the folders that ``CODEX_HOME``,
-``CLAUDE_CONFIG_DIR`` and ``XDG_CONFIG_HOME`` named at import, and the
+``.codex``, ``.claude``, ``.hermes``, ``AppData/Local/hermes`` and ``.config``
+folders, the folders that ``CODEX_HOME``, ``CLAUDE_CONFIG_DIR``, ``HERMES_HOME``
+and ``XDG_CONFIG_HOME`` named at import, the ``hermes`` folder in
+``LOCALAPPDATA``, and the
 ``apothem`` folders in ``XDG_STATE_HOME`` and ``LOCALAPPDATA``. Before each test
 body it fails the test when ``HOME``, ``USERPROFILE``, ``Path.home()``,
 ``propagation.user_home()``, the data home, the ``~/.config/apothem`` folder, the
 install ledger root, the backup root, ``CODEX_HOME``, ``CLAUDE_CONFIG_DIR``,
+the Hermes home (from ``HERMES_HOME`` or, on Windows, ``LOCALAPPDATA``),
 ``XDG_CONFIG_HOME``, the hook state folder or, when it decides that folder,
 ``CLAUDE_PLUGIN_DATA`` or ``XDG_STATE_HOME``, as Apothem computes them at that
 moment, resolves to a real home, or to one of those folders or into it. A folder
 that only sits somewhere below a real home stays allowed: the Windows temporary
 folder is under ``C:\\Users\\<name>``, and every test's temporary home is in it.
 ``LOCALAPPDATA`` itself is not compared, for the same reason: the temporary folder
-is inside it, and every test inherits it. It counts when Apothem would use it,
-which is when the hook state folder falls back to it. The guard uses ``os.path``
+is inside it. The folders Apothem would use in it count: the Hermes home, and the
+hook state folder when that falls back to it. The guard uses ``os.path``
 rather than ``Path.resolve()``, which on Python 3.10 to 3.12 calls
 ``Path.stat``, a method some tests patch.
 
@@ -331,7 +334,8 @@ What the guard cannot see or stop:
   (a script that calls ``pytest.main`` twice) or outside any: the module is
   cached, so the import registers nothing and binds no registrar.
 - Roots it does not compare: the harness folders in a home other than
-  ``.codex``, ``.claude`` and ``.config`` (such as ``.cursor``, ``.gemini`` or
+  ``.codex``, ``.claude``, ``.hermes`` and ``.config`` (such as ``.cursor``,
+  ``.gemini`` or
   ``.agents``), whether a test names one as its own install root while ``HOME``
   is isolated or ``CODEX_HOME`` or ``XDG_CONFIG_HOME`` points at one;
   ``XDG_DATA_HOME`` and ``XDG_CACHE_HOME``, which Apothem does not read but the
@@ -372,6 +376,7 @@ from json import dumps as _dumps
 from json import loads as _loads
 from pathlib import Path
 from shutil import rmtree as _rmtree
+from time import monotonic as _monotonic
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
@@ -380,10 +385,51 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 import pytest
 
 from apothem.harnesses._shared import install_driver, install_driver_types
+from apothem.harnesses.claude_code import plugin as _claude_plugin
 from apothem.hooks.lib import state_dir
-from apothem.lib import home_write_guard, install_ledger, propagation
+from apothem.lib import home_write_guard, install_ledger, propagation, tool_presence
 from apothem.lib.data_home import resolve_shared_data_home
+from apothem.lib.hermes_home import HERMES_HOME_ENV as _HERMES_HOME_ENV
+from apothem.lib.hermes_home import hermes_home as _hermes_home
 from apothem.lib.profile import DEFAULT_PROFILE_PATH
+
+# No test may start the developer's own `claude` command, whose `claude plugin`
+# subcommands write into the real Claude Code folder. APOTHEM_CLAUDE_CLI=none
+# makes a Claude Code install write the plugin settings entries instead of
+# running a command (not an empty value: Windows drops an empty variable from
+# the environment a child process gets). It is set here, when pytest imports
+# this file, so it already holds for collection, for a plugin's session-scoped
+# fixtures that run before ``_isolate_session_home``, and for every child
+# process a test starts with the inherited environment; the isolation fixtures
+# set it again, and ``_refuse_claude_cli`` stops a test that names a command
+# without standing in for the runner.
+os.environ[_claude_plugin.CLI_ENV] = _claude_plugin.CLI_OFF
+
+# The test machine has none of the harness tools, and roughly a hundred test
+# files run `apothem install`. APOTHEM_INCLUDE_ABSENT=1 installs a harness
+# whatever the tool-presence probe finds, as a CI job declares it, so those
+# tests keep the behavior they assert. The gate itself is exercised by the
+# tests that request the ``presence_gate`` fixture, which takes the variable
+# out again, and by a subprocess test with a scrubbed environment. Set at import
+# for the same reasons as APOTHEM_CLAUDE_CLI above; the isolation fixtures set it
+# again.
+os.environ[tool_presence.INCLUDE_ABSENT_ENV] = "1"
+
+
+class ClaudeCliRefusedError(AssertionError):
+    """A test reached the runner that starts a real ``claude`` command."""
+
+
+def _refuse_claude_cli(args: list[str], env: dict[str, str]) -> tuple[int, str]:
+    """Stand in for ``plugin.run_cli`` for the whole session; always refuse."""
+    del env
+    raise ClaudeCliRefusedError(
+        f"a test tried to run {args!r}. Tests never start a real `claude` "
+        "command: replace apothem.harnesses.claude_code.plugin.run_cli with a "
+        "stand-in in the test (monkeypatch.setattr) before it names a command "
+        "through APOTHEM_CLAUDE_CLI."
+    )
+
 
 #: What ``from tests.conftest import *`` binds. The isolation fixtures and
 #: ``_report_real_home_refusals`` start with ``_``, so a star import carries
@@ -399,11 +445,13 @@ __all__ = [
     "REAL_HOME_GUARD_PLUGIN",
     "Any",
     "Callable",
+    "ClaudeCliRefusedError",
     "Generator",
     "Iterable",
     "Iterator",
     "Mapping",
     "Path",
+    "PresenceGate",
     "RealHomeGuard",
     "RealHomeGuardFailure",
     "Sequence",
@@ -420,6 +468,7 @@ __all__ = [
     "install_driver_types",
     "install_ledger",
     "os",
+    "presence_gate",
     "propagation",
     "pytest",
     "pytest_addoption",
@@ -430,6 +479,7 @@ __all__ = [
     "state_dir",
     "sys",
     "tempfile",
+    "tool_presence",
 ]
 
 _XDG_BASE_DIRECTORIES = (
@@ -455,6 +505,13 @@ def _redirect_home(monkeypatch: pytest.MonkeyPatch, home: Path) -> None:
     # one, keeps its startup profile and telemetry id in $XDG_CACHE_HOME.
     for name in _XDG_BASE_DIRECTORIES:
         monkeypatch.delenv(name, raising=False)
+    # Hermes keeps its home in %LOCALAPPDATA% on Windows, and so does the hook
+    # state folder without its override. The folder is not created, so a test
+    # that lists its home still finds it empty.
+    if sys.platform == "win32":
+        monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
+        # Devin keeps its user settings in %APPDATA% there.
+        monkeypatch.setenv("APPDATA", str(home / "AppData" / "Roaming"))
     resolved = Path.home().resolve()
     assert resolved == home.resolve(), (
         f"test HOME isolation failed: Path.home() is {resolved}, expected {home}"
@@ -483,8 +540,8 @@ def _isolate_session_home(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
     The same goes for the environment variables that place a write or a read
     whatever ``HOME`` says. ``CODEX_HOME`` is cleared, so a module-scoped fixture
     that installs for Codex writes into the session home rather than a
-    developer's own Codex root. ``CLAUDE_CONFIG_DIR`` is cleared, so the
-    session-start hook reads the Claude Code folder in the session home.
+    developer's own Codex root. ``CLAUDE_CONFIG_DIR``, ``HERMES_HOME`` and
+    ``CLINE_DIR`` are cleared for the same reason.
     ``APOTHEM_HOOK_STATE_DIR`` names a session folder, so a fixture that runs a
     stateful hook keeps its counters there rather than in the developer's own
     hook state folder. Each test then gets the same from ``_isolate_user_home``
@@ -501,6 +558,12 @@ def _isolate_session_home(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
         _redirect_home(monkeypatch, home)
         monkeypatch.delenv("CODEX_HOME", raising=False)
         monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("CLINE_DIR", raising=False)
+        # DSH_HOME moves the DeepSeek Harness root, and DSH_AGENTS_HOME adds a
+        # warning to every DeepSeek Harness install a fixture runs.
+        monkeypatch.delenv("DSH_HOME", raising=False)
+        monkeypatch.delenv("DSH_AGENTS_HOME", raising=False)
         # A developer's own OPENCODE_CONFIG_DIR would add an OpenCode install
         # note to every OpenCode install a fixture runs, and OPENCODE_CONFIG
         # can take the opencode.jsonc note away.
@@ -509,6 +572,13 @@ def _isolate_session_home(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
         monkeypatch.setenv(
             "APOTHEM_HOOK_STATE_DIR", str(tmp_path_factory.mktemp("session-hook-state"))
         )
+        # APOTHEM_CLAUDE_CLI=none runs no `claude` command: a Claude Code
+        # install writes the plugin settings entries instead, so no test
+        # starts the developer's own Claude Code.
+        monkeypatch.setenv(_claude_plugin.CLI_ENV, _claude_plugin.CLI_OFF)
+        monkeypatch.setenv(tool_presence.INCLUDE_ABSENT_ENV, "1")
+        # A test that names a command must also stand in for the runner.
+        monkeypatch.setattr(_claude_plugin, "run_cli", _refuse_claude_cli)
         monkeypatch.setattr(install_ledger, "STATE_ROOT", home / ".apothem" / "state")
         # ``install_driver.BACKUP_ROOT`` is the name every reader goes through. It
         # is a copy of the binding ``install_driver_types`` defines, so that one
@@ -530,19 +600,96 @@ def _isolate_user_home(
     fixture. ``CODEX_HOME`` is cleared so a developer's own setting cannot move
     the Codex root; ``_isolate_session_home`` has already cleared it for the
     session, and this clears it again in case a fixture set it.
-    ``CLAUDE_CONFIG_DIR`` is cleared the same way, so the Claude Code folder is
-    the one in this home. ``OPENCODE_CONFIG_DIR`` and ``OPENCODE_CONFIG`` are
+    ``CLAUDE_CONFIG_DIR``, ``HERMES_HOME`` and ``CLINE_DIR`` are cleared the
+    same way, so the Claude Code, Hermes and Cline folders are the ones in this
+    home. ``OPENCODE_CONFIG_DIR`` and ``OPENCODE_CONFIG`` are
     cleared the same way, so a developer's own setting cannot add or take away
     an OpenCode note (``_redirect_home`` clears ``XDG_CONFIG_HOME``, which
-    would move the OpenCode root).
+    would move the OpenCode root). ``APOTHEM_CLAUDE_CLI`` is set to ``none``, so a
+    Claude Code install runs no ``claude`` command; a test that stands in for
+    the command sets it again. ``APOTHEM_INCLUDE_ABSENT`` is set to ``1``, so
+    an install writes a harness whose tool this machine lacks; a test of the
+    tool-presence gate requests ``presence_gate``, which takes it out.
     """
     home = tmp_path_factory.mktemp("user-home")
     _redirect_home(monkeypatch, home)
     monkeypatch.delenv("CODEX_HOME", raising=False)
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("CLINE_DIR", raising=False)
+    monkeypatch.delenv("DSH_HOME", raising=False)
+    monkeypatch.delenv("DSH_AGENTS_HOME", raising=False)
     monkeypatch.delenv("OPENCODE_CONFIG_DIR", raising=False)
     monkeypatch.delenv("OPENCODE_CONFIG", raising=False)
+    monkeypatch.setenv(_claude_plugin.CLI_ENV, _claude_plugin.CLI_OFF)
+    monkeypatch.setenv(tool_presence.INCLUDE_ABSENT_ENV, "1")
     return home
+
+
+class PresenceGate:
+    """Stand-ins for the tools the tool-presence probe looks for.
+
+    :meth:`add_executable` puts a name "on PATH" (the probe's ``shutil.which``
+    answers for it and for nothing else, so a developer's own tools never
+    count); :meth:`add_config_home` creates a folder (or, with ``kind="file"``,
+    a file) under the test's home.
+    """
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, home: Path) -> None:
+        self.home = home
+        self.executables: set[str] = set()
+        fake_bin = home / "fake-bin"
+
+        def _which(name: str, mode: int = 0, path: str | None = None) -> str | None:
+            del mode, path
+            return str(fake_bin / name) if name in self.executables else None
+
+        monkeypatch.setattr(tool_presence.shutil, "which", _which)
+
+    def add_executable(self, name: str) -> None:
+        """Make the probe find *name* on PATH."""
+        self.executables.add(name)
+
+    def add_config_home(self, relative: str, *, kind: str = "dir") -> Path:
+        """Create *relative* (``/``-separated) under the home and return it."""
+        path = self.home.joinpath(*relative.split("/"))
+        if kind == "dir":
+            path.mkdir(parents=True, exist_ok=True)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("{}\n", encoding="utf-8")
+        return path
+
+
+@pytest.fixture
+def presence_gate(
+    monkeypatch: pytest.MonkeyPatch, _isolate_user_home: Path
+) -> PresenceGate:
+    """Turn the tool-presence gate on for one test, with no tool present.
+
+    Takes ``APOTHEM_INCLUDE_ABSENT`` out of the environment the suite sets it
+    in, and returns a :class:`PresenceGate` that adds stand-in tools.
+    """
+    monkeypatch.delenv(tool_presence.INCLUDE_ABSENT_ENV, raising=False)
+    # The Windows probes read %APPDATA% and %LOCALAPPDATA%, which HOME does
+    # not move; point them into the test's home on every platform so a
+    # developer's own tools never count.
+    home = _isolate_user_home
+    monkeypatch.setenv("APPDATA", str(home / "AppData" / "Roaming"))
+    monkeypatch.setenv("LOCALAPPDATA", str(home / "AppData" / "Local"))
+    for name in (
+        "CODEX_HOME",
+        "CLAUDE_CONFIG_DIR",
+        "HERMES_HOME",
+        "CLINE_DIR",
+        "DSH_HOME",
+        "OPENCLAW_STATE_DIR",
+        "OPENCODE_CONFIG_DIR",
+        "KIMI_CODE_HOME",
+        "COPILOT_HOME",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    return PresenceGate(monkeypatch, home)
 
 
 @pytest.fixture(autouse=True)
@@ -643,8 +790,42 @@ def _report_real_home_refusals() -> Iterator[None]:
 #
 # ``--shard=K/N`` runs one of N disjoint parts of the suite. The
 # ``coverage-shard`` job in ``.github/workflows/ci.yml`` runs two in parallel,
-# and so does each Windows Python version of its ``quality`` job and each
-# Windows cell of ``.github/workflows/ci-matrix.yml``.
+# and so does each Windows Python version of its ``quality`` job.
+#
+# ``--fast`` leaves out the tests ``tests/_shared/slow-tests.txt`` names, for a
+# quick local pass. Those tests carry the ``slow`` mark in every run, so
+# ``-m slow`` runs only them. No CI job passes ``--fast``:
+# ``tests/scripts/test_fast_option.py`` checks that, and ``tests/README.md``
+# names the jobs that run the slow tests.
+
+#: The tests that carry the ``slow`` mark, one file or node id per line.
+_SLOW_TESTS = Path(__file__).resolve().parent / "_shared" / "slow-tests.txt"
+
+
+def _slow_entries(path: Path = _SLOW_TESTS) -> frozenset[str]:
+    """Return the entries of *path*: every line but blank ones and ``#`` comments.
+
+    A copy of this file outside the repository has no list beside it, so a
+    missing file means no test is slow there.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return frozenset()
+    lines = (line.strip() for line in text.splitlines())
+    return frozenset(line for line in lines if line and not line.startswith("#"))
+
+
+def _is_slow(node_id: str, entries: frozenset[str]) -> bool:
+    """Say whether *entries* names *node_id*, its function, its class or its file.
+
+    An entry ``tests/a/test_b.py`` covers every test in the file, and
+    ``tests/a/test_b.py::test_c`` covers every parametrized case of the function.
+    """
+    whole_function = node_id.split("[", 1)[0]
+    parts = whole_function.split("::")
+    prefixes = {"::".join(parts[: count + 1]) for count in range(len(parts))}
+    return not entries.isdisjoint(prefixes | {node_id})
 
 
 def _shard(value: str) -> tuple[int, int]:
@@ -667,11 +848,11 @@ _SHARD_ADDED = "_apothem_shard_added"
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Add ``--shard=K/N``.
+    """Add ``--shard=K/N`` and ``--fast``.
 
     A conftest that star-imports this file (advised against, though it still
     carries the isolation through ``__all__``) registers this hook a second
-    time, and the parser mark keeps the second call from adding ``--shard``
+    time, and the parser mark keeps the second call from adding the options
     twice. The mark is on the parser, not in this module: pytest
     can import this file and the star import as two separate modules. A
     ``--shard`` that another plugin added first is not marked, so ``addoption``
@@ -693,20 +874,45 @@ def pytest_addoption(parser: pytest.Parser) -> None:
             "takes K/N for a path before it loads tests/conftest.py."
         ),
     )
+    parser.addoption(
+        "--fast",
+        action="store_true",
+        default=False,
+        help=(
+            "leave out the tests tests/_shared/slow-tests.txt names (they "
+            "carry the slow mark); a quick local pass, not a full run"
+        ),
+    )
     setattr(parser, _SHARD_ADDED, True)
 
 
 def pytest_collection_modifyitems(
     config: pytest.Config, items: list[pytest.Item]
 ) -> None:
-    """Deselect every test outside the part ``--shard=K/N`` names.
+    """Mark the slow tests, then deselect for ``--fast`` and ``--shard=K/N``.
 
     A test is in part ``int(sha256(node id)) % N + 1``. Each xdist worker
     collects the whole suite and runs this hook itself; the node id and its hash
     are the same in every worker and on every machine, so the workers keep the
     same tests and the N parts cover each test once. Python's own ``hash`` of a
-    string would not do: it changes from one process to the next.
+    string would not do: it changes from one process to the next. The parts
+    are cut before ``--fast`` drops anything, so a test keeps its part.
     """
+    entries = _slow_entries()
+    slow = [item for item in items if _is_slow(item.nodeid, entries)]
+    for item in slow:
+        item.add_marker(pytest.mark.slow)
+    _deselect_shard(config, items)
+    if config.getoption("fast"):
+        slow_ids = {item.nodeid for item in slow}
+        drop = [item for item in items if item.nodeid in slow_ids]
+        if drop:
+            config.hook.pytest_deselected(items=drop)
+            items[:] = [item for item in items if item.nodeid not in slow_ids]
+
+
+def _deselect_shard(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Deselect every test outside the part ``--shard=K/N`` names."""
     shard: tuple[int, int] | None = config.getoption("shard")
     if shard is None:
         return
@@ -952,7 +1158,12 @@ def _shown(path: str) -> str:
 _APOTHEM = "the real Apothem folder"
 _CODEX = "the real Codex home"
 _CLAUDE = "the real Claude Code folder"
+_HERMES = "the real Hermes home"
 _CONFIG = "the real config folder"
+
+
+#: The ``LOCALAPPDATA`` this process started with; the isolation moves it.
+_REAL_LOCAL_APPDATA = os.environ.get("LOCALAPPDATA", "").strip()
 
 
 def _startup_folders(
@@ -965,9 +1176,10 @@ def _startup_folders(
     manifest names, and the default profile's folder) and
     ``.local/state/apothem`` (the POSIX hook state folder); then the ``apothem``
     folders in ``XDG_STATE_HOME`` and ``LOCALAPPDATA``, the other hook state
-    folders; then the Codex home, the Claude Code folder and the config folder,
-    each as the home names it and as ``CODEX_HOME``, ``CLAUDE_CONFIG_DIR`` and
-    ``XDG_CONFIG_HOME`` named it at import. The ledger and backup roots as the
+    folders; then the Codex home, the Claude Code folder, the Hermes home and
+    the config folder, each as the home names it and as ``CODEX_HOME``,
+    ``CLAUDE_CONFIG_DIR``, ``HERMES_HOME`` (or, without it, the platform
+    default) and ``XDG_CONFIG_HOME`` named it at import. The ledger and backup roots as the
     product bound them at import are listed too: they come from ``Path.home()``
     at that moment, which is the real home unless something imported them
     earlier under a different one. The Apothem folders come first, so a path in
@@ -991,10 +1203,14 @@ def _startup_folders(
         value = os.environ.get(name, "").strip()
         if value:
             spelled.append((str(Path(value, "apothem")), _APOTHEM))
+    if _REAL_LOCAL_APPDATA:
+        spelled.append((str(Path(_REAL_LOCAL_APPDATA, "hermes")), _HERMES))
     for home in homes:
         spelled += [
             (str(Path(home, ".codex")), _CODEX),
             (str(Path(home, ".claude")), _CLAUDE),
+            (str(Path(home, ".hermes")), _HERMES),
+            (str(Path(home, "AppData", "Local", "hermes")), _HERMES),
             (str(Path(home, ".config")), _CONFIG),
         ]
     # Read the way Apothem reads each one: see _current_locations.
@@ -1002,7 +1218,14 @@ def _startup_folders(
     claude = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
     claude = claude and os.path.expanduser(claude)  # noqa: PTH111 - text only
     config = os.environ.get("XDG_CONFIG_HOME")
-    for value, label in ((codex, _CODEX), (claude, _CLAUDE), (config, _CONFIG)):
+    hermes = os.path.expandvars(os.environ.get(_HERMES_HOME_ENV, "").strip())
+    hermes = hermes and os.path.expanduser(hermes)  # noqa: PTH111 - text only
+    for value, label in (
+        (codex, _CODEX),
+        (claude, _CLAUDE),
+        (hermes, _HERMES),
+        (config, _CONFIG),
+    ):
         if value and not value.startswith("~"):
             spelled.append((value, label))
     resolved = [
@@ -1118,6 +1341,22 @@ def _hook_state_base() -> tuple[str, str | None]:
     return "", None
 
 
+def _hermes_base() -> tuple[str, str | None]:
+    """Return what the Hermes home comes from, and that home, or ``("", None)``.
+
+    ``HERMES_HOME`` when it is set, else ``LOCALAPPDATA`` on Windows. Without
+    either the Hermes home is ``.hermes`` in the home, which ``Path.home()``
+    already covers.
+    """
+    if os.environ.get(_HERMES_HOME_ENV, "").strip():
+        name = _HERMES_HOME_ENV
+    elif sys.platform == "win32" and os.environ.get("LOCALAPPDATA", "").strip():
+        name = "the Hermes home (from LOCALAPPDATA)"
+    else:
+        return "", None
+    return name, _called(lambda: _hermes_home(Path.home()))
+
+
 def _current_locations() -> list[tuple[str, str | None]]:
     """Return ``(name, path)`` for each place Apothem would use right now.
 
@@ -1128,8 +1367,9 @@ def _current_locations() -> list[tuple[str, str | None]]:
     the install ledgers and lock files, ``install_driver.BACKUP_ROOT`` for the
     backups, ``CODEX_HOME`` for the Codex home (``lib/codex_home.py``; a leading
     ``~`` is not expanded, so it names a folder under the current one),
-    ``CLAUDE_CONFIG_DIR`` for the Claude Code folder the session-start hook
-    reads (``~`` expanded), ``XDG_CONFIG_HOME`` for the OpenCode folder, and
+    ``CLAUDE_CONFIG_DIR`` for the Claude Code folder an install writes and the
+    session-start hook reads (``~`` expanded), ``hermes_home()`` for the Hermes
+    home (``_hermes_base``), ``XDG_CONFIG_HOME`` for the OpenCode folder, and
     ``state_dir._state_root()`` for the hook state folder, which on Windows
     falls back to ``LOCALAPPDATA``, and the variable that folder is built on
     (``_hook_state_base``). A variable that is unset or empty is skipped.
@@ -1164,6 +1404,7 @@ def _current_locations() -> list[tuple[str, str | None]]:
         ),
         ("CODEX_HOME", os.environ.get("CODEX_HOME")),
         ("CLAUDE_CONFIG_DIR", claude and os.path.expanduser(claude)),  # noqa: PTH111
+        _hermes_base(),
         ("XDG_CONFIG_HOME", os.environ.get("XDG_CONFIG_HOME")),
         (_hook_state_name(), _called(_hook_state_root)),
         _hook_state_base(),
@@ -1174,7 +1415,8 @@ def _real_home_findings(locations: Iterable[tuple[str, str | None]]) -> list[str
     """Return one line per path that names a real home or a real folder.
 
     Names that share a path share a line, and each path is resolved once. In a
-    test with its own home that is six paths: the home, two folders below it
+    test with its own home that is six paths, and the Hermes home on Windows:
+    the home, the folders below it
     (settled with ``lstat`` while they do not exist), the ledger root, the
     backup root and the hook state folder, so four ``realpath`` calls.
     """
@@ -2274,6 +2516,11 @@ def _take_late(config: pytest.Config) -> None:
         config.stash[_LATE_FOLDER] = None
 
 
+#: How long the controller waits, in all, for workers still running to end their
+#: sessions before it closes their connections.
+_WORKERS_FINISH_SECONDS = 60.0
+
+
 def _end_the_workers(config: pytest.Config) -> None:
     """Tell every xdist worker still running to exit, and wait for it to end.
 
@@ -2281,16 +2528,27 @@ def _end_the_workers(config: pytest.Config) -> None:
     is a plain implementation, and pluggy calls none after one that raises:
     a plain ``pytest_sessionfinish`` hook that pluggy calls before it (a
     ``tryfirst`` one, or one registered after xdist's) and ends the run with
-    ``pytest.exit`` leaves the workers running. ``teardown_nodes`` waits for
-    each worker process to end, as xdist's hook does, and returns at once
-    when they all have. An error here is dropped, and the files are read
-    all the same.
+    ``pytest.exit`` leaves the workers running.
+
+    ``teardown_nodes`` alone is not enough: it closes each worker's connection
+    first, and a worker then has 5 seconds before execnet interrupts it, and
+    10 before xdist kills it, which a busy machine exceeds. So each worker is
+    first asked to finish and given :data:`_WORKERS_FINISH_SECONDS`, for all of
+    them together, to end its session by itself. ``teardown_nodes`` then ends
+    the processes, and returns at once when they have ended. An error here is
+    dropped, and the files are read all the same.
     """
     session = config.pluginmanager.get_plugin("dsession")
     nodes = getattr(session, "nodemanager", None)
-    if nodes is not None:
-        with contextlib.suppress(Exception):
-            nodes.teardown_nodes()
+    if nodes is None:
+        return
+    deadline = _monotonic() + _WORKERS_FINISH_SECONDS
+    for gateway in list(getattr(nodes, "group", ())):
+        with contextlib.suppress(Exception):  # it crashed, or ran out of time
+            gateway.node.shutdown()
+            gateway.node.channel.waitclose(max(0.0, deadline - _monotonic()))
+    with contextlib.suppress(Exception):
+        nodes.teardown_nodes()
 
 
 def _late_report(

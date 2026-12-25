@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the AI-surface scanner's CLI entry point.
 
 ``main`` is the only surface an operator actually invokes, and it was the last

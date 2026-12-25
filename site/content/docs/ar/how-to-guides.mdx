@@ -1,92 +1,57 @@
 ---
-title: "أدلة التأليف وخط الأنابيب العملية"
-description: "إرشادات موجَّهة للمهام لتنقيح المحتوى إلى مواصفات، وتوليد حزم الخطط، ومراجعة الخطط، وتنفيذ المراحل، وإضافة القِطَع، وتشغيل بوابات الجودة."
+title: "إرشادات التأليف وخط المعالجة"
+description: "شروح عملية مرتّبة بحسب المهمة: تحويل المحتوى إلى مواصفات، وتوليد حزم الخطط، ومراجعة الخطط، وتنفيذ الأطوار، وإضافة المكوّنات، وتشغيل بوابات الجودة."
 machineTranslated: true
-sourceHash: "51dd595a3c38f228"
+sourceHash: "20e1140cf44795b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-إرشادات موجَّهة إلى المهام لـ **تأليف قطع <bdi>Apothem</bdi> وتشغيل خط أنابيب الخطّة**. يجيب كل دليل عن سؤال ملموس واحد.
+أي أمر أو صفحة يجيب عن كل سؤال. لمهام الإعداد، راجع
+[الوصفات الإرشادية](/docs/how-to).
 
-لوصفات الإعداد الأول — إضافة إطار عمل، وتحرير الملف التعريفي، وتشغيل المثبّت — انظر قسم [وصفات الإرشاد العملي](/docs/how-to) بدلًا من ذلك.
+## خطّط لعمل ما
 
-## خط أنابيب حزمة الخطّة
+اكتب هذه الأوامر في مساعدك البرمجي. تأخذ `/plan-review` و`/plan-verify` و`/plan-execute` و`/plan-status` مجلد الخطة، أو تستعمل آخر خطة غيّرتها.
 
-### كيف أنقّح محتوى خامًا إلى مواصفة؟
+| لكي | شغِّل |
+| --- | --- |
+| تحوّل الملاحظات إلى مواصفة | `/plan-spec notes.md --suite-name my-feature` |
+| تحوّل المواصفة إلى خطة | `/plan-generate <plan folder>/_spec/spec.md` |
+| تراجع الخطة | `/plan-review` |
+| تتأكّد من أنها جاهزة للبناء | `/plan-verify --mode readiness` |
+| تبني الطور التالي، أو طورًا تسمّيه | `/plan-execute`, `/plan-execute <plan folder> <phase-id>` |
+| تفحص ما بُني مقابل المواصفة | `/plan-verify --mode conformance` |
+| تحدّث وثائق المشروع | `/plan-doc` |
+| ترى أين وصلت الخطة | `/plan-status --verbose` |
 
-استدعِ <bdi>`/plan-spec`</bdi> مع المحتوى الخام مدخلًا. يشغّل دور <bdi>Forge</bdi> ست مراحل تحويل (الاكتشاف، والاعتبار الدقيق، وتخطيط الفاعلية، والتحقق من الحفظ، وتطبيق الخبرة، ومسح حلّ الأسئلة)، ويُصدر المواصفة المُجمَّعة في <bdi>`.apothem/plans/{suite}/_spec/spec.md`</bdi>. انظر <bdi>`src/apothem/commands/plan-spec.md`</bdi> للبروتوكول الكامل.
+عند مستوى الجدّية `SHARED` أو `PUBLIC_LAUNCH`، توقف المراجعة الفاشلة البناء إلى
+أن تصلح ما فيها. يشرح [تأليف الخطط](/docs/usage/authoring-plans) الترتيب، ويمشي [الشرح العملي للخطة](/docs/examples/plan-walkthrough) بمثال واحد.
 
-### كيف أولّد حزمة خطّة من مواصفة؟
+## أضِف إلى Apothem
 
-استدعِ <bdi>`/plan-generate .apothem/plans/{suite}/_spec/spec.md`</bdi> بمجرّد أن يكتب <bdi>`/plan-spec`</bdi> المواصفة. يُصدر المولّد ملفات البنية التحتية المعيارية، إضافةً إلى ملفات <bdi>`phases/NN-kebab-topic/PHASE.md`</bdi> الخاصة بكل مرحلة. انظر <bdi>`src/apothem/commands/plan-generate.md`</bdi>.
+تغيّر هذه الخطوات مصدر Apothem نفسه، فاعمل في نسخة محلية من المستودع. لإضافة قاعدة
+لنفسك وحدك، راجع [قاعدة مخصّصة](/docs/examples/custom-rule).
 
-### كيف أراجع خطّة مولَّدة؟
+| لكي تضيف | ضعه في | الخطوات |
+| --- | --- | --- |
+| قاعدة | `src/apothem/rules/<name>.md` | [أضف قاعدة](/docs/developer-guide#add-a-rule) |
+| أمر شرطة مائلة | `src/apothem/commands/<name>.md` | [أضف أمرًا](/docs/developer-guide#add-a-command) |
+| مساعِدًا مفوَّضًا | `src/apothem/agents/<name>.md` | [أضف مساعِدًا مفوَّضًا](/docs/developer-guide#add-a-helper) |
+| مهارة | `src/apothem/skills/<name>/SKILL.md` | [أضف مهارة](/docs/developer-guide#add-a-skill) |
+| خطّافًا | `src/apothem/hooks/`, مسجَّلًا في `hooks.json` هناك | [أضف خطّافًا أو غيّره](/docs/developer-guide#add-or-change-a-hook) |
+| محوِّل مساعد برمجي | `src/apothem/harnesses/<name>/` | [تأليف محوِّل مساعد برمجي](/docs/examples/authoring-a-harness-adapter) |
 
-استدعِ <bdi>`/plan-review path/to/plan-suite/`</bdi>. يطبّق المراجِع تسع تقنيات للتخطيط ويُصدر بطاقات التقييم. تحجب بطاقات التقييم الفاشلة التنفيذ عند <bdi>SHARED+</bdi> حتى تُحَلّ. انظر <bdi>`src/apothem/commands/plan-review.md`</bdi>.
+الأسماء بصيغة kebab-case، إلا مجلد المحوِّل، فيستعمل الشرطة السفلية. تشمل الخطوات
+جدول `README.md` الذي يحتاج كل ملف جديد إلى صف فيه، والفهرس الذي
+يسمّي كل قاعدة.
 
-### كيف أنفّذ خطّة؟
-
-استدعِ <bdi>`/plan-execute path/to/plan-suite/ [phase-id]`</bdi>. بدون <bdi>`phase-id`</bdi> تُشغَّل المرحلة المعلّقة التالية. ومع معرّف محدّد لا تُشغَّل إلا تلك المرحلة. انظر <bdi>`src/apothem/commands/plan-execute.md`</bdi>.
-
-### كيف أتحقّق من حالة الخطّة؟
-
-استدعِ <bdi>`/plan-status path/to/plan-suite/ [--verbose]`</bdi>. تقرير للقراءة فقط. انظر <bdi>`src/apothem/commands/plan-status.md`</bdi>.
-
-## تأليف القطع
-
-### كيف أضيف قاعدة جديدة؟
-
-1. اختر اسم ملف بصيغة <bdi>kebab-case</bdi> ضمن <bdi>`src/apothem/rules/`</bdi>، مثل
-   <bdi>`src/apothem/rules/my-new-rule.md`</bdi>.
-2. ألّف الـ<bdi>frontmatter</bdi> (<bdi>`name`</bdi>، و<bdi>`description`</bdi>، و<bdi>`pathFilter`</bdi>، و<bdi>`alwaysApply`</bdi>).
-3. اكتب النص بالأقسام المعيارية: <bdi>Purpose</bdi>، و<bdi>Obligations</bdi>، و<bdi>Seriousness Scaling</bdi>، و<bdi>Anti-Patterns</bdi>، و<bdi>Enforcement</bdi>، و<bdi>Bindings</bdi>.
-4. شغّل <bdi>`python scripts/dev/validate_ecosystem.py --check frontmatter-cohort`</bdi> للتحقق.
-
-محمّل القواعد يعتمد على <bdi>glob</bdi>، فهو يلتقط كل ملف يطابق <bdi>`src/apothem/rules/*.md`</bdi>، ولا يحتاج الأمر إلى أي مُدخل في سجلّ؛ إذ إن إسقاط الملف المُسمّى وفق الاصطلاح المعياري داخل المجلد هو التسجيل بأكمله.
-
-### كيف أضيف عاملًا مفوَّضًا جديدًا؟
-
-اختر اسم ملف بصيغة <bdi>kebab-case</bdi> ضمن المجلد المعروض أدناه، على الشكل <bdi>`my-worker.md`</bdi>:
-
-```text
-src/apothem/agents/
-src/apothem/agents/my-worker.md
-```
-
-ثم:
-
-1. ألّف الـ<bdi>frontmatter</bdi>، متضمّنًا <bdi>`name`</bdi>، و<bdi>`version`</bdi>، و<bdi>`updated`</bdi>،
-   و<bdi>`description`</bdi>، و<bdi>`tools`</bdi>، و<bdi>`disallowedTools`</bdi>، و<bdi>`maxTurns`</bdi>، و<bdi>`effort`</bdi>.
-
-2. اكتب موجّه النظام بوصفه متن الملف.
-
-تُحمَّل حزمة العمّال المفوَّضين عبر <bdi>glob</bdi> من <bdi>`src/apothem/agents/*.md`</bdi>، فيُلتقط الملف المُسمّى وفق الاصطلاح المعياري عند وضعه في موضعه، ولا يوجد جدول سجلّ لتحريره.
-
-### كيف أضيف خطّافًا جديدًا؟
-
-1. ألّف رسالة سياق تحت
-   <bdi>`src/apothem/hooks/messages/<event>-<scope>.md`</bdi>.
-2. وصّل الخطّاف في <bdi>`settings.json`</bdi>.
-3. حدّث خط أنابيب الخطّافات.
-4. شغّل <bdi>`python scripts/dev/validate_ecosystem.py`</bdi>.
-
-## بوابات الجودة
-
-### كيف أشغّل بوابات الجودة المحلية؟
+## افحص تغييرك
 
 ```bash
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
-python -m pytest -q
-python scripts/dev/validate_ecosystem.py
-python scripts/dev/chaos_pass.py
-```
-
-يشغّل خط أنابيب التكامل المستمر (<bdi>CI</bdi>) المجموعة ذاتها بالتوازي.
-
-### كيف أتحقّق من الـ<bdi>frontmatter</bdi> لصنف قطعة واحد؟
-
-```bash
 python scripts/dev/validate_ecosystem.py --check frontmatter-cohort
 ```
+
+الأخير يفحص الترويسة (frontmatter) فقط؛ ومن دون `--check` يفحص كل شيء.
+ويسرد [افحص عملك](/docs/developer-guide#check-your-work) الباقي.

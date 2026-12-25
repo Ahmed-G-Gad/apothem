@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Cross-implementation parity for the three real-CPython locators.
 
-The apothem hook machinery locates a real CPython >= 3.10 in three parallel
+The Apothem hook machinery locates a real CPython >= 3.10 in three parallel
 implementations that MUST agree on their shared constants — candidate
 executable names, the interpreter byte-size floor, and the version floor:
 

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Clean-slate installer routine: bounded, backed-up, opt-in target removal.
 
 This module is the engine-side single source of truth for the opt-in
@@ -276,6 +274,9 @@ def _followed(home: Path) -> Path:
 
 def check_home(home: Path) -> Path:
     """Return *home* with ``~`` expanded; raise when it is unsafe to clean under.
+
+    Returns:
+        The expanded home folder.
 
     Raises:
         UnsafeHomeError: The home is empty, not a full path, a filesystem

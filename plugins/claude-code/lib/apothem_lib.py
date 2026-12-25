@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Thin alias shim re-exporting the bundled apothem engine's public API.
+"""Thin alias shim re-exporting the bundled Apothem engine's public API.
 
 Importing ``apothem_lib`` makes the engine's public submodules reachable
 under one flat namespace (``apothem_lib.profile``, ``apothem_lib.adapters``,

@@ -1,81 +1,147 @@
 ---
 title: "Perintah pipeline"
-description: "Referensi perintah pipeline Apothem — alur /plan dan katalog perintah audit."
+description: "Fungsi perintah /plan, /research, audit, dan rilis, cara memulainya, dan tempat mereka menulis."
 machineTranslated: true
-sourceHash: "3f3d8b895fc7fe35"
+sourceHash: "770c741caf963101"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem mengirimkan pipeline `/plan` yang sadar arsitektur, pipeline
-`/research` tiga belas tahap, ditambah urutan audit sebelas perintah —
-memberikan setiap proyek jalur terstruktur dari prosa mentah menuju kode
-berkelas produksi yang ditinjau dari banyak sumbu, dan dari ide mentah menuju
-makalah yang telah ditelaah sejawat dan disebarluaskan.
+Perintah-perintah ini membawa tugas yang lebih besar melalui langkah-langkah yang diperiksa, dengan setiap langkah disimpan ke
+berkas. Pakai [`/plan`](/docs/pipeline/plan) untuk beralih dari gagasan ke pekerjaan yang dibangun,
+[`/research`](/docs/pipeline/research) untuk beralih dari pertanyaan ke makalah, perintah
+audit untuk menemukan masalah di repositori, dan
+[`/release`](/docs/pipeline/release) untuk mengirimkan rilis. Untuk menggerakkan satu tugas panjang sampai selesai
+dan terverifikasi tanpa rencana, pakai [`/goal`](/docs/pipeline/goal).
 
-## Gambaran umum pipeline
+## Memulai perintah
+
+Ketik perintah di obrolan alat pengodean Anda, bukan di terminal. Halaman-halaman di sini menulis
+setiap perintah sebagai `/<name>`:
+
+- **Claude Code** menambahkan nama plugin: `/apothem:plan`.
+- **Antigravity** memasang perintah sebagai plugin, sehingga sebuah nama mungkin memerlukan prefiks
+  yang sama. `/skills` di alat baris perintahnya mencantumkannya.
+- **GLM** tidak mendapat perintah atau skill.
+- Setiap alat lain memakai `/<name>`.
+
+Sebagian alat memakai sendiri sebuah nama, sehingga Apothem tidak menaruh perintahnya sendiri di sana. Untuk
+`/plan` dan `/research`, jalankan sendiri tahap-tahapnya, mulai dari `/plan-spec` atau
+`/research-ideate`. Untuk `/goal`, mintalah dengan kata-kata, seperti yang ditunjukkan
+[halamannya](/docs/pipeline/goal#on-tools-with-their-own-goal-or-loop-command).
+
+```text
+/plan is left out on:      Antigravity, Cline, CodeBuddy, Codex, DeepSeek Harness,
+                           Gemini CLI, GitHub Copilot, Grok Build, Hermes, Kimi Code,
+                           Kiro, Muse Code, Qwen Code, Trae, Windsurf, Zed
+/research is left out on:  Cline, Codex, DeepSeek Harness, GitHub Copilot, Grok Build,
+                           Muse Code, Windsurf, Zed
+```
+
+`/elevate`, `/freshify`, `/goal`, `/plan-execute`, `/release`,
+`/research-experiment`, dan `/research-publish` mengubah hal yang mungkin tidak ingin Anda
+ubah, sehingga hanya dimulai saat Anda mengetiknya, pada alat yang mematuhi
+pengaturan `disable-model-invocation`.
+
+## Ke mana berkas ditulis
+
+Satu proses rencana atau riset adalah sebuah **suite**: satu folder di
+`.apothem/plans/<YYYY-MM-DD>-<name>/` dalam proyek Anda. Git mengabaikannya. Dalam halaman-halaman
+ini, `_spec/`, `_inputs/`, dan `_outputs/` adalah folder di dalam suite. Kode,
+dokumentasi, data, dan makalah yang dihasilkan perintah ditaruh di tempat proyek Anda menyimpan berkas semacam itu.
+
+Setiap tahap mencatat apa yang dibuatnya di `_inputs/handoff-manifest.yml`, dan tahap
+berikutnya membaca berkas, bukan obrolan, sehingga Anda bisa memulai tahap mana pun dalam sesi
+baru. `/plan`, `/plan-execute`, `/research`, `/goal`, `/audit`, `/elevate`, dan
+`/eval` juga menyimpan [jejak (trace)](/docs/reference/tracing) di `.apothem/traces/`. Tidak ada
+perintah yang menulis suite ke folder konfigurasi milik alat.
+
+Bila sebuah fakta tidak ada atau sebuah pilihan ada di tangan Anda, perintah bertanya alih-alih menebak. Pemeriksaan
+yang terus gagal berhenti sebagai BLOCKED setelah `review.round_cap` putaran
+(bawaan 3), atau `research.max_rounds` (bawaan 3) di `/research`. Ubah nilai ini dan
+pengaturan lain yang disebut di halaman-halaman ini dalam
+[profil](/docs/reference/profile-fields) Anda.
+
+## Ikhtisar pipeline
 
 ```mermaid
 flowchart LR
     accTitle: Plan pipeline command flow
-    accDescr: Left-to-right flowchart of the apothem plan pipeline from the spec stage through the generate and review stages, then through a conditional architecture-bearing decision that either runs the design stage or skips directly to the execute stage. The orthogonal audit stage wraps the spec-through-review span as a closed remediation loop, and the re-entrant amend stage revises an existing suite and returns it to review.
+    accDescr: The spec, generate and review stages lead to a question, does the work have parts that must fit together. If yes the design stage runs, and either way the readiness check follows. Execute then builds one phase and the conformance check compares it with the spec, repeating for each phase. After the last phase come the documentation stage and the closing check, which ends the plan. The audit stage loops over spec to review, amend sends a changed suite back to review, and status reads progress at any time.
     A[/plan-spec] --> B[/plan-generate]
     B --> C[/plan-review]
-    AUD[/plan-audit<br/>orthogonal: wraps spec → review] -.->|closed-loop remediation| A
-    AM[/plan-amend<br/>re-entrant: revises an existing suite] -.->|re-review| C
-    C --> Q{Architecture-bearing suite?}
-    Q -->|yes| F[/plan-design<br/>emit _inputs/design.md]
-    Q -->|no| D[/plan-execute]
-    F --> D
-    D --> E[/plan-status]
-    D --> G[Audit review sequence]
-    G --> H[Completion milestone]
+    C --> Q{Parts that must<br/>fit together?}
+    Q -->|yes| F[/plan-design]
+    Q -->|no| V[/plan-verify<br/>readiness]
+    F --> V
+    V -->|READY| D[/plan-execute<br/>one phase]
+    D --> VC[/plan-verify<br/>conformance]
+    VC -->|next phase| D
+    VC -->|last phase conforms| DOC[/plan-doc]
+    DOC --> CL[/plan-verify<br/>closing]
+    CL -->|CONFORMS| DONE([Plan done])
+    AUD[/plan-audit<br/>loops spec to review] -.-> C
+    AM[/plan-amend<br/>changes a suite] -.-> C
+    ST[/plan-status<br/>any time] -.- D
 ```
 
-## Tahap-tahap perencanaan
+## Tahap perencanaan
 
-Pipeline ini dikirimkan sebagai delapan perintah garis miring kelas satu, satu
-per tahap — masing-masing dapat dipanggil secara independen sebagai
-`/plan-<stage>`. Orkestrator [/plan](/docs/pipeline/plan) menggerakkan
-tahap-tahap tersebut dari sebuah misi hingga suite yang telah dieksekusi.
+[`/plan`](/docs/pipeline/plan) menjalankan tahap-tahap ini untuk Anda, kecuali `/plan-execute`, yang Anda
+mulai sendiri. Setiap tahap juga bisa dijalankan sendiri.
+[Menyusun rencana](/docs/usage/authoring-plans) membahasnya secara berurutan.
 
-| Tahap | Peran | Posisi |
+| Tahap | Fungsinya | Kapan |
 |-------|------|----------|
-| [/plan-spec](/docs/pipeline/plan-spec) | Penempa — dari prosa ke spesifikasi | Awal |
-| [/plan-generate](/docs/pipeline/plan-generate) | Generator — dari spesifikasi ke suite rencana | Tengah rantai |
-| [/plan-review](/docs/pipeline/plan-review) | Auditor — audit rencana forensik | Tengah rantai |
-| [/plan-design](/docs/pipeline/plan-design) | Arsitek — `_inputs/design.md` untuk suite yang menyangkut arsitektur | Gerbang bersyarat |
-| [/plan-execute](/docs/pipeline/plan-execute) | Eksekutor — eksekusi fase | Terminal |
-| [/plan-status](/docs/pipeline/plan-status) | Pelapor — status hanya-baca | Hanya-baca |
-| [/plan-audit](/docs/pipeline/plan-audit) | Penjaga — pembungkus lingkar tertutup atas spec → generate → review | Ortogonal (pra-eksekusi) |
-| [/plan-amend](/docs/pipeline/plan-amend) | Pengurus — amandemen re-entran atas suite yang sudah ada | Re-entran |
+| [/plan-spec](/docs/pipeline/plan-spec) | Mengubah catatan menjadi spesifikasi | Pertama |
+| [/plan-generate](/docs/pipeline/plan-generate) | Mengubah spesifikasi menjadi suite berisi fase | Setelah spesifikasi |
+| [/plan-review](/docs/pipeline/plan-review) | Memeriksa suite baris demi baris dan menerapkan perbaikan yang Anda setujui | Setelah generate, dan setelah setiap amendemen |
+| [/plan-design](/docs/pipeline/plan-design) | Menulis desain: bagian-bagiannya dan bagaimana semuanya menyatu, dengan prototipe, gambar, atau simulasi bila membantu | Setelah tinjauan, hanya bila pekerjaan punya bagian yang harus menyatu, di bidang apa pun |
+| [/plan-verify](/docs/pipeline/plan-verify) `--mode readiness` | Memeriksa bahwa suite bisa dibangun sesuai yang tertulis | Sebelum fase pertama |
+| [/plan-execute](/docs/pipeline/plan-execute) | Membangun sebuah fase | Setelah kesiapan berbunyi `READY` |
+| [/plan-verify](/docs/pipeline/plan-verify) `--mode conformance` | Memeriksa pekerjaan yang dibangun terhadap spesifikasi | Setelah setiap fase |
+| [/plan-doc](/docs/pipeline/plan-doc) | Menyelaraskan dokumentasi proyek | Setelah fase terakhir dinyatakan konforman, atau kapan saja |
+| [/plan-verify](/docs/pipeline/plan-verify) `--mode closing` | Memeriksa build, spesifikasi, dan dokumentasi bersama-sama, serta apakah hasilnya berguna bagi penggunanya | Terakhir. Rencana selesai bila berbunyi `CONFORMS` |
+| [/plan-audit](/docs/pipeline/plan-audit) | Menjalankan setiap langkah yang belum ada dari spesifikasi sampai tinjauan, lalu memperbaiki temuan dalam loop | Kapan saja sebelum membangun |
+| [/plan-amend](/docs/pipeline/plan-amend) | Mengubah suite dan mempertahankan keputusannya; memilah umpan balik tentang tahap mana pun | Kapan saja |
+| [/plan-status](/docs/pipeline/plan-status) | Melaporkan kemajuan; hanya baca | Kapan saja |
 
-`/plan-audit` bersifat ortogonal terhadap alur linear, bukan tahap di dalamnya.
-Perintah ini membungkus `/plan-spec → /plan-generate → /plan-review` sebagai
-satu lingkar tertutup, hanya menjalankan tahap hulu yang belum ada, secara aktif
-meremediasi temuan, dan meninggalkan suite dalam keadaan siap untuk
-`/plan-execute`. Perintah ini berbeda dari urutan tinjauan audit di bawah, yang
-mengaudit basis kode yang telah dieksekusi alih-alih suite rencana.
+### Perintah mana untuk pemeriksaan mana
 
-`/plan-design` bukan seremoni universal. `/plan-review` mengklasifikasikan
-apakah suite mengubah permukaan yang menyangkut arsitektur. Jika ya,
-`/plan-design` memancarkan jejak desain yang dikonsumsi `/plan-execute` dan
-`/architecture-review`. Jika tidak, suite yang telah ditinjau langsung masuk ke
-eksekusi.
+| Anda ingin | Pakai |
+|---|---|
+| Mengetahui apakah kebutuhannya sudah cukup baik | `/plan-spec`, yang memeriksanya sebelum Anda menyetujui draf |
+| Menganalisis rencana tanpa mengubahnya | `/plan-review --dry-run` |
+| Meminta temuannya diperbaiki untuk Anda | `/plan-audit` |
+| Mengetahui apakah rencana itu bisa dibangun | `/plan-verify --mode readiness` |
+| Memberi umpan balik kapan saja | `/plan-amend feedback` |
+| Mengetahui apakah pekerjaan sesuai dengan spesifikasi | `/plan-verify --mode conformance` |
+| Mengetahui apakah hasilnya memenuhi kebutuhan orang | `/plan-verify --mode closing` |
+| Menulis dan menjalankan pengujian perangkat lunak | [`/test-suite`](/docs/pipeline/test-suite) |
+
+### Aturan yang berlaku untuk semua perintah plan
+
+- **Suite yang mana.** Tanpa path, perintah mengambil suite yang paling baru diubah
+  dan menyebutkan yang mana. Perintah melewati [rencana cepat](/docs/pipeline/plan-spec#quick-plan) dan
+  suite riset. Tanpa suite, perintah berhenti dan mengarahkan ke `/plan-spec`.
+- **Urutan.** Perintah yang tahap sebelumnya belum ada berhenti dengan baris seperti
+  `Blocked: run /plan-review first`. `--override` tetap melanjutkan dan mencatat
+  langkah yang dilewati di `PLAN-NOTES.md` milik suite. `/plan-generate`, `/plan-review`,
+  `/plan-design`, `/plan-verify`, `/plan-execute`, `/plan-amend`, dan `/plan-audit`
+  menerimanya.
+- **Mencoba dulu.** `--dry-run`, bila sebuah halaman mencantumkannya, melaporkan apa yang akan terjadi
+  dan tidak mengubah apa pun.
+- **Seberapa ketat.** [Tingkat keseriusan](/docs/concepts/seriousness-tiers)
+  proyek menentukan seberapa banyak pemeriksaan yang dilakukan sebuah tahap.
 
 ## Pipeline riset
 
-Pipeline riset dikirimkan sebagai tiga belas perintah garis miring kelas satu,
-satu per tahap — masing-masing dapat dipanggil secara independen sebagai
-`/research-<stage>`, dirangkai oleh Sequence Gate dan Handoff Manifest, di bawah
-sepuluh mandat ketelitian (sumber otoritatif, reprodusibilitas, falsifiabilitas,
-integritas sitasi, praregistrasi, etika / konflik kepentingan, ketelitian
-statistik, sains terbuka / FAIR, kepatuhan pada pedoman pelaporan, landasan
-teoretis / dampak).
+Tiga belas tahap. [`/research`](/docs/pipeline/research) menjalankannya dan memastikan keluaran
+setiap tahap diperiksa sebelum tahap berikutnya membangun di atasnya. `--depth light` memberikan
+laporan bersitasi sekali jalan tanpa tahap-tahap itu.
 
 ```mermaid
 flowchart LR
     accTitle: Research pipeline command flow
-    accDescr: Left-to-right flowchart of the apothem research pipeline from the ideate stage through spec, theory, sources, synthesis, proposal, study design, experiment, analysis, paper, and peer review to publish and disseminate, with a revision loop from review back to paper.
+    accDescr: The research stages in order, from ideate through spec, theory, sources, synthesis, proposal, design, experiment, analysis, paper and review to publish and disseminate. Review sends work back to paper for revision, or to design when it needs new evidence.
     RI[/research-ideate] --> RS[/research-spec]
     RS --> RT[/research-theory]
     RT --> RSO[/research-sources]
@@ -88,116 +154,141 @@ flowchart LR
     RP --> RR[/research-review]
     RR --> RPU[/research-publish]
     RPU --> RDI[/research-disseminate]
-    RR -.->|revision loop| RP
+    RR -.->|revise| RP
+    RR -.->|new evidence| RD
 ```
 
-| Tahap | Peran | Posisi |
-|-------|------|----------|
-| [/research-ideate](/docs/pipeline/research-ideate) | Merumuskan masalah — pertanyaan kandidat dari benih domain | Awal |
-| [/research-spec](/docs/pipeline/research-spec) | Membingkai pertanyaan — hipotesis yang dapat difalsifikasi + cakupan | Tengah rantai |
-| [/research-theory](/docs/pipeline/research-theory) | Kerangka konseptual + teori perubahan | Tengah rantai |
-| [/research-sources](/docs/pipeline/research-sources) | Pengumpulan sumber secara sistematis dengan catatan pencarian yang dapat dijalankan ulang | Tengah rantai |
-| [/research-synthesis](/docs/pipeline/research-synthesis) | Peta SOTA + analisis celah | Tengah rantai |
-| [/research-proposal](/docs/pipeline/research-proposal) | Tujuan + kelayakan + kontingensi + dampak + rencana data + rencana praregistrasi; matriks panggilan pendanaan atau tanggapan pengajuan ulang | Tengah rantai |
-| [/research-design](/docs/pipeline/research-design) | Desain studi + praregistrasi | Tengah rantai |
-| [/research-experiment](/docs/pipeline/research-experiment) | Menjalankan + mencatat, dapat direproduksi | Tengah rantai |
-| [/research-analysis](/docs/pipeline/research-analysis) | Hasil + statistik | Tengah rantai |
-| [/research-paper](/docs/pipeline/research-paper) | Draf makalah kelas atas | Tengah rantai |
-| [/research-review](/docs/pipeline/research-review) | Kritik setara telaah sejawat | Tengah rantai |
-| [/research-publish](/docs/pipeline/research-publish) | Paket venue + pengajuan | Tengah rantai |
-| [/research-disseminate](/docs/pipeline/research-disseminate) | Diseminasi + dampak + pengarsipan FAIR | Terminal |
+| Tahap | Yang dihasilkan |
+|-------|------|
+| [/research-ideate](/docs/pipeline/research-ideate) | Kandidat pertanyaan yang diperingkat |
+| [/research-spec](/docs/pipeline/research-spec) | Pertanyaan sebagai spesifikasi yang bisa diuji |
+| [/research-theory](/docs/pipeline/research-theory) | Kerangka konseptual atau formal |
+| [/research-sources](/docs/pipeline/research-sources) | Sumber yang sudah disaring dan catatan pencarian yang bisa diulang |
+| [/research-synthesis](/docs/pipeline/research-synthesis) | Peta tentang apa yang sudah diketahui, dan celahnya |
+| [/research-proposal](/docs/pipeline/research-proposal) | Proposal, atau jawaban untuk peninjau hibah |
+| [/research-design](/docs/pipeline/research-design) | Desain studi dan rencana analisis yang dibekukan |
+| [/research-experiment](/docs/pipeline/research-experiment) | Data mentah dan catatan untuk mengulang proses |
+| [/research-analysis](/docs/pipeline/research-analysis) | Hasil dengan ukuran efek dan interval |
+| [/research-paper](/docs/pipeline/research-paper) | Draf makalah |
+| [/research-review](/docs/pipeline/research-review) | Tinjauan sejawat, atau jawaban untuk peninjau jurnal |
+| [/research-publish](/docs/pipeline/research-publish) | Paket pengiriman |
+| [/research-disseminate](/docs/pipeline/research-disseminate) | Rencana penyebarluasan makalah yang diterima |
 
-Orkestrator alur kerja terbungkus [/research](/docs/pipeline/research)
-menggerakkan tahap-tahap ini dari pertanyaan mentah hingga makalah yang terbit
-(orkestrator itu sendiri bukan sebuah tahap), dengan memeriksa keluaran setiap
-tahap secara independen sebelum tahap berikutnya dibangun di atasnya; `--quick`
-hanya menjalankan `/research-sources` + `/research-synthesis` untuk laporan
-bersitasi sekali jalan.
+### Aturan yang berlaku untuk semua tahap riset
 
-Tahap-tahap empiris (sumber, desain, eksperimen, analisis) dan tahap-tahap
-penulisan (makalah, tinjauan, publikasi, diseminasi) juga memanfaatkan
-permukaan yang mengoperasionalkan ketelitian — perbandingan multi-metode yang
-adil, provenance pembanding, kerangka program eksperimen, rencana pemanfaatan
-komputasi, lingkar eksperimen otonom yang opt-in, gerbang kemajuan
-definition-of-done, pembutaan dengan pengungkapan bertahap, catatan pencarian,
-perencanaan alokasi studi dan daya, disiplin analisis, kontingensi rencana,
-integritas gambar, serta perencanaan presentasi dan poster — yang menambahkan
-detail operasional pada kesepuluh mandat tanpa memperluasnya.
+- **Suite yang mana.** `--suite-name NAME` memilih folder suite. Tahap pertama
+  membuatnya dengan tanggal hari ini; tahap berikutnya memakainya lagi dan tidak pernah membuat yang kedua.
+  Tanpa flag ini, atau bila beberapa folder cocok, tahap bertanya.
+- **Urutan.** Tahap yang pendahulunya belum dijalankan berhenti dengan
+  `Blocked: run /research-<stage> first` dan menyebut berkas yang tidak ada. Tahap yang tidak
+  diperlukan pekerjaan, seperti proposal bila tidak ada yang mendanainya, boleh dilewati
+  dengan alasan yang dicatat, yang diterima tahap berikutnya. Tinjauan tidak pernah dilewati.
+- **`--override`** melanjutkan bila berkas-berkas sebelumnya ada tetapi catatannya
+  tidak ada atau sudah usang. Anda memberikan alasan, dan tahap mencatatnya.
+- **Tidak ada yang dikarang.** Sumber, angka, penulis, ambang batas, dan nama registri
+  berasal dari suite, sumber yang sudah diperiksa, atau Anda. Bila sumber tepercaya berada di balik
+  paywall, tahap mencari salinan terbuka yang sah dan memakai akses yang sudah Anda miliki,
+  lalu meminta teksnya dari Anda. Tahap tidak pernah menggantinya dengan sumber yang lebih lemah.
+- **Rencana analisis dibekukan** sebelum pengumpulan data. Perubahan setelahnya
+  diungkapkan sebagai deviasi, tidak pernah disisipkan lewat suntingan.
+- **Perubahan diteruskan.** Bila keluaran sebuah tahap berubah setelah tahap berikutnya memakainya,
+  setiap berkas yang bergantung padanya direvisi atau ditandai.
+
+Setiap tahap bekerja dengan sepuluh standar yang sama: sumber yang otoritatif,
+reprodusibilitas, falsifiabilitas, integritas sitasi, praregistrasi, etika dan
+konflik kepentingan, kekuatan bukti, data yang terbuka dan bisa ditemukan, pedoman pelaporan, serta
+teori dan dampak.
 
 ## Urutan tinjauan audit
 
-Orkestrator alur kerja terbungkus [/audit](/docs/pipeline/audit) menyapu kesebelas dimensi di bawah ini dalam satu lintasan paralel — padanan audit-fortress dari `/plan` dan `/research` — dan menyintesis satu laporan temuan yang telah dideduplikasi dan ditriase menurut tingkat keparahan (hanya laporan; remediasi diarahkan ke `/elevate`). Setiap dimensi juga dapat dipanggil secara terpisah.
+[`/audit`](/docs/pipeline/audit) menjalankan kesembilan tinjauan secara paralel dan menulis satu
+laporan berperingkat. Setiap tinjauan juga bisa dijalankan sendiri; untuk menjalankannya satu per satu, pakai urutan ini dan akhiri
+dengan [`/release check`](/docs/pipeline/release).
 
-Orkestrator alur kerja terbungkus [/fortress](/docs/pipeline/fortress) menutup lingkar yang dilaporkan `/audit`: orkestrator ini mendeteksi melalui `/audit`, memverifikasi setiap temuan, meremediasi setiap temuan yang bertahan pada permukaan pemiliknya, mengaudit ulang dalam lingkar yang dibatasi, dan menggerbangkan hasilnya melalui [/release-readiness](/docs/pipeline/release-readiness) — padanan pengerasan produksi dari `/plan` dan `/research`.
-
-| Perintah | Area kualitas |
+| Perintah | Yang ditinjau |
 |---------|--------------|
-| [/code-review](/docs/pipeline/code-review) | Kualitas kode |
-| [/code-audit](/docs/pipeline/code-audit) | Korpus kode |
-| [/security-audit](/docs/pipeline/security-audit) | OWASP / ASVS |
-| [/perf-audit](/docs/pipeline/perf-audit) | Kinerja |
-| [/architecture-review](/docs/pipeline/architecture-review) | Arsitektur |
-| [/ux-review](/docs/pipeline/ux-review) | Pengalaman pengembang |
-| [/a11y-audit](/docs/pipeline/a11y-audit) | Aksesibilitas |
-| [/docs-review](/docs/pipeline/docs-review) | Dokumentasi |
-| [/dependency-audit](/docs/pipeline/dependency-audit) | Dependensi |
-| [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Rantai pasok |
-| [/threat-model-audit](/docs/pipeline/threat-model-audit) | Model ancaman |
+| [/code-audit](/docs/pipeline/code-audit) | Kode, lintas berkas atau berkas demi berkas |
+| [/security-audit](/docs/pipeline/security-audit) | Rahasia, injeksi, dan kelemahan lain |
+| [/architecture-review](/docs/pipeline/architecture-review) | Kode terhadap desain dan aturan lapisannya |
+| [/ux-review](/docs/pipeline/ux-review) | Baris perintah, pesan kesalahan, instalasi, dan dokumentasi, seperti yang dialami pengguna baru |
+| [/a11y-audit](/docs/pipeline/a11y-audit) | Aksesibilitas halaman web |
+| [/docs-review](/docs/pipeline/docs-review) | Halaman dokumentasi |
+| [/dependency-audit](/docs/pipeline/dependency-audit) | Dependensi: kerentanan, lisensi, pin |
+| [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Pipeline rilis |
+| [/threat-model-audit](/docs/pipeline/threat-model-audit) | Ancaman lintas batas kepercayaan |
+
+### Aturan yang berlaku untuk semua audit
+
+- **Audit hanya melaporkan.** Untuk memperbaiki temuannya, jalankan
+  [`/elevate`](/docs/pipeline/elevate) (`--scope security` untuk pengerasan), atau lakukan
+  perubahannya sendiri.
+- **Ke mana temuan ditulis.** Ke `_inputs/<command>-findings.md` milik suite, dengan berkas
+  kerja di sebelahnya. Tanpa suite, perintah membuat satu folder untuk tinjauan itu,
+  `.apothem/plans/<YYYY-MM-DD>-review-<name>/`, dan audit berikutnya dari tinjauan yang sama
+  juga memakainya. `/test-suite`, `/eval`, `/elevate`, dan `/freshify` melakukan hal yang sama.
+  Perintah lebih dulu memastikan git mengabaikan folder itu.
+- **Bentuk sebuah temuan.** Setiap temuan bertingkat HIGH, MEDIUM, atau LOW dan menyebut lokasinya.
+  Tidak menemukan apa pun adalah hasil yang sah, dan pemeriksaan yang tidak bisa dijalankan dilaporkan sebagai
+  tidak dijalankan, tidak pernah sebagai lulus.
+- **Path wajib** untuk audit tunggal: berikan repositori, misalnya `.`.
+  Hanya `/audit` yang memakai proyek saat ini sebagai cadangan.
+- **Peninjau yang terpasang dipakai.** `/a11y-audit`, `/security-audit`, dan
+  `/threat-model-audit` menyerahkan sebagian pekerjaan ke skill atau plugin yang sesuai dan sudah
+  Anda miliki, menyebutnya dalam laporan, dan mengerjakan sisanya sendiri. Mintalah audit milik
+  perintah itu sendiri untuk melewati hal tersebut.
+- **`--dry-run`** melaporkan apa yang akan dibaca dan diperiksa audit tunggal, dan tidak menulis
+  apa pun.
 
 ## Semua perintah
 
-Setiap perintah yang dikirimkan, dihasilkan dari definisinya di bawah
-`src/apothem/commands/`. Perintah tanpa halaman yang ditulis tangan mendapatkan
-halaman yang dihasilkan dari definisi yang sama.
+Setiap perintah yang disertakan, dengan ringkasan dari definisinya di
+`src/apothem/commands/`.
 
 {/* apothem:generated-reference:start */}
 
 | Command | Summary |
 | --- | --- |
-| [/plan](/docs/pipeline/plan) | Runs the whole planning pipeline (spec, generate, review, design) with checks. |
+| [/plan](/docs/pipeline/plan) | Runs the whole planning pipeline (spec, generate, review, design, verify, docs) with checks. |
 | [/plan-spec](/docs/pipeline/plan-spec) | Turns notes or rough requirements into a spec that keeps the author's wording. |
 | [/plan-generate](/docs/pipeline/plan-generate) | Generates a phased plan suite from a spec or requirements. |
 | [/plan-review](/docs/pipeline/plan-review) | Reviews a plan suite line by line, applying only approved fixes. |
-| [/plan-design](/docs/pipeline/plan-design) | Writes the architecture design (components, interfaces, diagrams) for a reviewed plan. |
+| [/plan-design](/docs/pipeline/plan-design) | Writes the design for a reviewed plan in any field: its parts, what each promises the others, diagrams, and any prototypes, drawings or simulations. |
+| [/plan-verify](/docs/pipeline/plan-verify) | Checks a plan suite is ready to build, that built work matches its spec, and closes the pipeline. |
 | [/plan-execute](/docs/pipeline/plan-execute) | Implements one phase of a reviewed plan suite: checks prerequisites and review scorecards, commits per task, runs quality gates and writes the phase report. |
-| [/plan-amend](/docs/pipeline/plan-amend) | Changes an existing plan suite, keeping resolved decisions. |
+| [/plan-doc](/docs/pipeline/plan-doc) | Writes or syncs a project's docs from its code and plans. |
+| [/plan-amend](/docs/pipeline/plan-amend) | Changes an existing plan suite, or sorts feedback on it at any stage, keeping resolved decisions. |
 | [/plan-audit](/docs/pipeline/plan-audit) | Audits a plan suite and fixes findings in a loop without asking per fix. |
 | [/plan-status](/docs/pipeline/plan-status) | Reports plan-suite progress across tasks and phases; read-only. |
-| [/research](/docs/pipeline/research) | Runs the research pipeline from question to peer-reviewed paper. |
+| [/research](/docs/pipeline/research) | Runs the research pipeline from question to benchmarked, reviewed result. |
 | [/research-ideate](/docs/pipeline/research-ideate) | Finds and ranks candidate research questions from gaps. |
 | [/research-spec](/docs/pipeline/research-spec) | Frames a research question as a testable spec with falsifiable hypotheses. |
-| [/research-theory](/docs/pipeline/research-theory) | Builds the conceptual framework for a research question. |
-| [/research-sources](/docs/pipeline/research-sources) | Collects and screens literature for a ratified research spec into a source ledger. |
+| [/research-theory](/docs/pipeline/research-theory) | Builds the conceptual or formal framework for a research question. |
+| [/research-sources](/docs/pipeline/research-sources) | Collects and screens literature for an approved research spec into a source ledger. |
 | [/research-synthesis](/docs/pipeline/research-synthesis) | Turns a research-sources ledger into a state-of-the-art map and gap statement. |
 | [/research-proposal](/docs/pipeline/research-proposal) | Writes a fundable research proposal. |
 | [/research-design](/docs/pipeline/research-design) | Turns a research gap into testable predictions, a study design and a preregistration. |
 | [/research-experiment](/docs/pipeline/research-experiment) | Runs the preregistered study protocol and records raw data with provenance: experiment log, data and a reproducibility manifest. |
 | [/research-analysis](/docs/pipeline/research-analysis) | Runs the preregistered statistical analysis with effect sizes. |
 | [/research-paper](/docs/pipeline/research-paper) | Assembles a paper draft from a research suite, with checked citations. |
-| [/research-review](/docs/pipeline/research-review) | Hostile peer review of a paper or PDF, scoring novelty and rigor. |
+| [/research-review](/docs/pipeline/research-review) | Hostile peer review of a paper or PDF; answers journal reviewers. |
 | [/research-publish](/docs/pipeline/research-publish) | Builds the venue submission package for a reviewed paper: formatting, cover letter, availability and ethics statements, tool-use statement, license, archive … |
-| [/research-disseminate](/docs/pipeline/research-disseminate) | Plans post-acceptance dissemination and rebuttals. |
+| [/research-disseminate](/docs/pipeline/research-disseminate) | Plans post-acceptance dissemination: preprint, archive, talks, impact. |
 | [/audit](/docs/pipeline/audit) | Sweeps a whole repo across every review dimension in one multi-agent run. |
 | [/a11y-audit](/docs/pipeline/a11y-audit) | Audits rendered web pages against WCAG 2.2 AA, ranked per page. |
 | [/architecture-review](/docs/pipeline/architecture-review) | Reviews a repo against its design doc and layer rules. |
-| [/code-audit](/docs/pipeline/code-audit) | Cross-file forensic audit: hidden coupling, dead or duplicate code, type-hint and coverage gaps. |
-| [/code-review](/docs/pipeline/code-review) | Reviews source files one by one for readability, naming, idioms; not a diff or pull request. |
+| [/code-audit](/docs/pipeline/code-audit) | Whole-codebase audit: cross-file coupling, dead or duplicate code, type and coverage gaps; --lens craft reviews files one by one. |
 | [/dependency-audit](/docs/pipeline/dependency-audit) | Audits dependencies for known vulnerabilities, license conflicts and loose pins. |
 | [/docs-review](/docs/pipeline/docs-review) | Reviews doc pages for clarity, broken links and API coverage. |
-| [/perf-audit](/docs/pipeline/perf-audit) | Audits an Apothem checkout's performance budgets with its benchmarks. |
 | [/security-audit](/docs/pipeline/security-audit) | Audits a repo for secrets, injection, unsafe code and vulnerable dependencies. |
 | [/supply-chain-audit](/docs/pipeline/supply-chain-audit) | Audits a release pipeline: provenance, signing, SBOM, pinned actions. |
 | [/threat-model-audit](/docs/pipeline/threat-model-audit) | Threat-models a repo with STRIDE and trust boundaries. |
 | [/ux-review](/docs/pipeline/ux-review) | Reviews a repo's developer experience as a first-time user: CLI, errors, install, docs. |
-| [/fortress](/docs/pipeline/fortress) | Hardens a repository end to end: audit sweep, finding checks, fixes through surgical-guard, secret-rotation and vuln-triage, re-audit within --max-rounds, then … |
 | [/elevate](/docs/pipeline/elevate) | Whole-repository elevation: runs the audit sweep, critiques naming, structure, storytelling and extensibility, fixes what it finds (deletions confirmed) and … |
+| [/release](/docs/pipeline/release) | Release on any forge: check writes a READY or BLOCKED verdict; first cuts a clean first release; next merges ready work, bumps SemVer and publishes. |
 | [/eval](/docs/pipeline/eval) | Runs an eval campaign over a dataset and flags regressions against a baseline. |
 | [/freshify](/docs/pipeline/freshify) | Makes a repository fresh and release-clean: purges caches and stale artifacts, removes legacy narrative, normalizes names, keeps a current-version-only … |
-| [/github-deploy-fresh](/docs/pipeline/github-deploy-fresh) | Gives a GitHub repository one clean first release on origin/main: a single v0.1.0 commit, green workflows, a first-version changelog, no leftover runs, … |
-| [/github-deploy-next](/docs/pipeline/github-deploy-next) | Runs the next release cycle on GitHub: merges ready pull requests, closes addressed issues, derives the SemVer bump, rolls the changelog, publishes a signed … |
-| [/projectify](/docs/pipeline/projectify) | Writes instructions and knowledge files for a chat-app Project or custom assistant. |
-| [/release-readiness](/docs/pipeline/release-readiness) | Pre-release gate: checks lint, format, types, tests, dependency and supply-chain risk, public surfaces, changelog and version-to-tag match, then writes a READY … |
+| [/goal](/docs/pipeline/goal) | Runs a long task to a verified finish from a spec file: primes the transcript, arms the harness's goal loop with a short contract, and loops until every item … |
+| [/projectify](/docs/pipeline/projectify) | Moves knowledge between a chat-app Project and your tools: imports a Project's instructions and files as skills, agents or prompts, or exports a repo's … |
 | [/test-suite](/docs/pipeline/test-suite) | Builds and runs a repo's test suite, triaging failures and coverage gaps. |
-| [/workflow](/docs/pipeline/workflow) | Runs a non-trivial mission as independent parallel subagents under named return contracts, critiques every finding refute-by-default, and discloses any … |
 
 {/* apothem:generated-reference:end */}

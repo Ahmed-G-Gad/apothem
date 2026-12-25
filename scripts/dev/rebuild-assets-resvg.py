@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# SPDX-License-Identifier: MIT
 
 """Regenerate Apothem raster assets from SVG masters.
 
@@ -20,10 +19,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 from PIL import Image
@@ -38,6 +40,13 @@ CODEX_PLUGIN_LOGO = REPO_ROOT / "plugins" / "apothem" / "assets" / "logo.png"
 #: Apothem does not choose is rendered from it: the transparent light-surface
 #: mark loses its slate hexagon on a dark surface (about 1.6:1 contrast).
 TILE_MASTER = SRC / "apple-touch.svg"
+#: Each social card: its SVG source, its PNG, and the PNG's width and height.
+SOCIAL_CARDS = (
+    ("og-banner.svg", "og-banner-1200x630.png", 1200, 630),
+    ("twitter-card.svg", "twitter-card.png", 1200, 628),
+)
+#: The PNG text key that holds the SHA-256 of the SVG a card was rendered from.
+SOURCE_HASH_KEY = "Source-SHA256"
 
 
 def find_resvg(operator_override: str | None) -> Path:
@@ -51,6 +60,12 @@ def find_resvg(operator_override: str | None) -> Path:
     named a binary meant that one. Auto-detection searches ``PATH`` first, then
     the conventional per-user install locations, covering both the POSIX and
     the Windows executable names.
+
+    Returns:
+        The path of the binary.
+
+    Raises:
+        SystemExit: The given path is not a file, or no binary was found.
     """
     if operator_override:
         path = Path(operator_override)
@@ -103,6 +118,43 @@ def render_banner(resvg: Path, svg: Path, png: Path, width: int, height: int) ->
     )
 
 
+def source_hash(svg: Path) -> str:
+    """Return the SHA-256 of *svg*, read with LF line endings."""
+    return hashlib.sha256(svg.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def stamp_source_hash(png: Path, svg: Path) -> None:
+    """Record in *png* which version of *svg* it shows.
+
+    ``tests/unit/test_brand_surfaces.py`` compares the recorded hash with the
+    committed SVG, so an edited source with an old PNG fails there.
+
+    Args:
+        png: The rendered file, changed in place.
+        svg: The source it was rendered from.
+    """
+    data = png.read_bytes()
+    # The text chunk goes right after IHDR: 8 signature bytes, then 4 length,
+    # 4 type, 13 data and 4 checksum bytes.
+    header_end = 8 + 4 + 4 + 13 + 4
+    body = b"tEXt" + f"{SOURCE_HASH_KEY}\0{source_hash(svg)}".encode("latin-1")
+    chunk = struct.pack(">I", len(body) - 4) + body
+    chunk += struct.pack(">I", zlib.crc32(body))
+    png.write_bytes(data[:header_end] + chunk + data[header_end:])
+
+
+def render_social_cards(resvg: Path) -> None:
+    """Render the social cards and record the source of each in its PNG.
+
+    Args:
+        resvg: The ``resvg`` binary.
+    """
+    for source, target, width, height in SOCIAL_CARDS:
+        render_banner(resvg, SRC / source, ASSETS / target, width, height)
+        stamp_source_hash(ASSETS / target, SRC / source)
+        print(f"[OK] {target} ({width}x{height})")
+
+
 def build_favicon_ico(resvg: Path, out: Path) -> None:
     """Build multi-resolution favicon.ico from the favicon SVG master.
 
@@ -110,6 +162,10 @@ def build_favicon_ico(resvg: Path, out: Path) -> None:
     its own size. Pillow embeds an ``append_images`` frame only when its size is
     listed in ``sizes`` and no larger than the base image, so the largest layer
     (48x48) is the base and the smaller layers are appended.
+
+    Args:
+        resvg: The ``resvg`` binary.
+        out: The ``.ico`` file to write.
     """
     with tempfile.TemporaryDirectory(prefix="apothem-favicon-") as tmp:
         tmp_path = Path(tmp)
@@ -174,13 +230,16 @@ def mirror_site_public() -> None:
 
 
 def main() -> int:
-    """Re-render the raster asset set from the SVG masters; return the exit.
+    """Re-render the raster asset set from the SVG masters.
 
     Post-conditions: ``--check-only`` verifies the toolchain is resolvable and
     returns without writing any file, so CI can assert the renderer is
     available without regenerating committed assets. Otherwise every raster is
     re-rendered from its SVG master, keeping the binary assets derivable rather
-    than hand-maintained. Returns ``0`` on success.
+    than hand-maintained.
+
+    Returns:
+        0; a failure raises or exits instead.
     """
     parser = argparse.ArgumentParser(
         description="Regenerate Apothem raster set from SVG masters via resvg."
@@ -259,16 +318,7 @@ def main() -> int:
     print("[OK] favicon.ico (16+32+48)")
 
     # 8) Social cards
-    if (SRC / "og-banner.svg").is_file():
-        render_banner(
-            resvg, SRC / "og-banner.svg", ASSETS / "og-banner-1200x630.png", 1200, 630
-        )
-        print("[OK] og-banner-1200x630.png")
-    if (SRC / "twitter-card.svg").is_file():
-        render_banner(
-            resvg, SRC / "twitter-card.svg", ASSETS / "twitter-card.png", 1200, 628
-        )
-        print("[OK] twitter-card.png (1200x628)")
+    render_social_cards(resvg)
 
     # 9) Site asset mirror: copy the rendered assets into site/public/.
     mirror_site_public()

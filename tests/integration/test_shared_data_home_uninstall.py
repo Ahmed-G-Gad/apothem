@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Integration tests for the shared-data-home uninstall safety guard.
 
 The data home is shared across every harness rooted at the same base, so a

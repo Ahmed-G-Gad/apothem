@@ -1,238 +1,59 @@
 ---
 title: "CLI-Übersicht"
-description: "Übersicht über die Apothem-CLI — alle Unterbefehle und Flags."
+description: "Überblick über die Apothem-CLI – alle Unterbefehle und Flags."
 machineTranslated: true
-sourceHash: "ce86e94ba98910b5"
+sourceHash: "6af2f0c4eaa5dab6"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Die `apothem`-CLI ist die primäre Bedienoberfläche zum Verwalten des gemeinsamen
-Profils und der Harness-Adapter.
+Jeder `apothem`-Befehl und die Flags, die er annimmt, auf einer Seite. Die
+[CLI-Referenz](/docs/cli-reference) hat für jeden Befehl eine eigene Seite mit Verhalten,
+Beispielen und Exit-Codes.
 
-## Globale Flags
+```bash
+apothem quickstart                       # guided first install
+apothem install --harness claude-code    # install for one harness
+apothem update --harness all --project . # apply profile changes everywhere
+apothem status                           # what is installed, and whether it drifted
+apothem doctor                           # check the whole setup
+```
+
+`--harness` nimmt einen Namen aus
+[`apothem harnesses list`](/docs/cli-reference/harnesses) oder `all`. Ein Harness, der in
+ein Projekt installiert, braucht außerdem `--project PATH`.
+
+Diese Flags funktionieren ohne Befehl:
 
 | Flag | Beschreibung |
 |------|-------------|
-| `--version` | Gibt die Apothem-Version aus und beendet sich |
-| `-h`, `--help` | Gibt die Hilfe zum Befehl aus |
+| `--version` | Gibt die Apothem-Version aus und beendet sich. |
+| `-h`, `--help` | Gibt die Hilfe aus und beendet sich. Funktioniert auch nach jedem Befehl. |
 
-Die folgenden Abschnitte behandeln `install`, `update`, `uninstall`, `verify`,
-`status`, `profile`, `harnesses` und `doctor`. Die generierte Tabelle am Ende
-dieser Seite und die [CLI-Referenz](/docs/cli-reference) führen jeden Befehl
-auf, einschließlich `quickstart`, `diff`, `rollback`, `backups`,
-`migrate-workspace` und `completion`.
-
-## Unterbefehle
-
-### `apothem install`
-
-Installiert einen Harness-Adapter aus dem gemeinsamen Profil.
-
-```bash
-apothem install --harness <name|all> [--profile PATH] [--project PATH] [--dry-run] [--clean|--fresh] [--yes]
-```
-
-| Option | Beschreibung |
-|--------|-------------|
-| `--harness <name>` | Name des Harness-Adapters (siehe kanonische Werte unten). Erforderlich. |
-| `--profile PATH` | Pfad zur YAML-Datei des gemeinsamen Profils. Standard: `~/.config/apothem/profile.yaml`. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projektbereich. |
-| `--dry-run` | Vorschau der Installation ohne Schreiben von Dateien. |
-| `--clean`, `--fresh` | Opt-in für einen leeren Ausgangszustand: sichert den bisherigen Installationszustand (`~/.claude`, `~/.codex`, `~/.agents`, `~/.config/apothem`) und entfernt ihn vor der Installation. |
-| `--yes` | Überspringt die Bestätigung je Ziel beim Entfernen für den leeren Ausgangszustand (erforderlich für nicht interaktive `--clean`-Läufe). |
-
-Kanonische `--harness`-Werte:
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
-```
-
-Verwenden Sie `--harness all --project <path>`, um die registryweite Menge
-auszuwählen. Die `exclude_harnesses`-Liste des Profils wird bei der
-Stapelauswahl für Installation/Aktualisierung berücksichtigt.
-
-### `apothem update`
-
-Leitet die native Konfiguration eines Harness-Adapters aus dem aktuellen
-gemeinsamen Profil neu ab.
-
-```bash
-apothem update --harness <name|all> [--profile PATH] [--project PATH] [--dry-run]
-```
-
-| Option | Beschreibung |
-|--------|-------------|
-| `--harness <name>` | Name des Harness-Adapters. Erforderlich. |
-| `--profile PATH` | Pfad zur YAML-Datei des gemeinsamen Profils. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projektbereich. |
-| `--dry-run` | Vorschau der Aktualisierung ohne Schreiben von Dateien. |
-
-`update` materialisiert die Harness-Ausgabe neu. Es aktualisiert nicht die
-Apothem-Engine selbst; aktualisieren Sie die Engine über den Kanal, mit dem Sie
-sie installiert haben (den `/plugin`-Ablauf, `npx` oder die Installer- und
-Update-Skripte), wie unter [Aktualisieren](/docs/install/updating) beschrieben.
-
-### `apothem uninstall`
-
-Entfernt die native Konfiguration eines Harness-Adapters.
-
-```bash
-apothem uninstall --harness <name|all> [--project PATH] [--yes]
-```
-
-| Option | Beschreibung |
-|--------|-------------|
-| `--harness <name>` | Name des Harness-Adapters. Erforderlich. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projektbereich. |
-| `--yes` | Überspringt die Bestätigungsabfrage. |
-
-### `apothem verify`
-
-Prüft, ob die verwalteten Ziele eines Harness-Adapters vorhanden und gültig sind.
-
-```bash
-apothem verify --harness <name|all> [--profile PATH] [--project PATH]
-```
-
-| Option | Beschreibung |
-|--------|-------------|
-| `--harness <name>` | Name des Harness-Adapters oder `all`. Erforderlich. |
-| `--profile PATH` | YAML-Datei des gemeinsamen Profils, gegen die die Treue geprüft wird. Ohne diese Option ist die Prüfung rein strukturell. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projektbereich. |
-
-Ohne `--profile` ist die Prüfung strukturell: Jedes verwaltete Ziel muss
-vorhanden und gültig sein. Mit `--profile` verlangt sie zusätzlich Treue, sodass
-eine Installation, die existiert, aber von diesem Profil abgedriftet ist, bei
-verify durchfällt — verwenden Sie die Option, um zu bestätigen, dass ein
-bestimmtes Profil getreu installiert ist.
-
-Der Exit-Code ist `0`, wenn der Harness verifiziert ist (und, mit `--profile`,
-diesem Profil treu ist), und `1`, wenn ein Ziel fehlt oder ungültig ist oder
-wenn `--profile` angegeben ist und die Installation abgedriftet ist.
-
-### `apothem status`
-
-Meldet den Installations-, Verifizierungs- und Drift-Zustand für jeden
-registrierten Harness.
-
-```bash
-apothem status [--profile PATH] [--project PATH]
-```
-
-| Option | Beschreibung |
-|--------|-------------|
-| `--profile PATH` | Gemeinsames Profil, das als Drift-Basislinie dient. Ein nicht lesbares Standardprofil stuft den Drift auf `unknown` herab, statt den Durchlauf abzubrechen. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projektbereich. Ohne diese Option melden sie `needs-project`. |
-
-Jede Zeile trägt ein `installed`-Flag, ein `verified`-Flag und einen
-Drift-Zustand. Eine Zeile, deren `installed`-Flag false ist, meldet `absent`,
-`needs-project` oder `error`; `in-sync`, `drift` und `unknown` erscheinen nur
-in installierten Zeilen. Der Drift-Zustand hängt nie vom `verified`-Flag ab.
-Für einen installierten Harness vergleicht er die installierte Konfiguration
-mit der Profil-Basislinie oder nennt den Grund, warum kein Vergleich lief:
-
-| Zustand | Bedeutung |
-|-------|---------|
-| `absent` | Apothem hat nicht in diesen Harness installiert. |
-| `in-sync` | Installiert und mit der Profil-Basislinie übereinstimmend. |
-| `drift` | Installiert, aber nicht mehr übereinstimmend — beheben Sie dies mit `apothem update`. |
-| `unknown` | Installiert, aber das Basislinienprofil konnte nicht gelesen werden. |
-| `needs-project` | Ein Harness mit Projektbereich wurde ohne `--project` gemeldet, daher kann sein Ziel nicht aufgelöst werden. |
-| `error` | Der Adapter ist bei der Prüfung fehlgeschlagen; `status` meldet den Fehler und endet mit `2`. |
-
-`installed` beantwortet die Frage „Hat Apothem hier installiert?“, nicht „Ist
-dieser Harness auf dem Rechner vorhanden?“. Es stützt sich auf Apothems eigene
-Artefakte — den verwalteten Block innerhalb eines Anweisungsankers und Inhalte
-unter dem Apothem-eigenen `.apothem/`-Teilbaum —, niemals auf eine vendor-eigene
-Datei, die der Harness für sich selbst schreibt. Ein Harness, dessen
-Konfigurationsverzeichnis existiert, den Apothem aber nie angefasst hat, meldet
-`absent`, und einer, der deinstalliert wurde, meldet `absent`, obwohl die
-geleerten Verzeichnisse bestehen bleiben.
-
-### `apothem profile`
-
-Verwaltet das gemeinsame Apothem-Profil.
-
-```bash
-apothem profile show [--profile PATH]
-apothem profile init [--profile PATH] [--force]
-apothem profile set <key> <value> [--profile PATH]
-apothem profile edit [--profile PATH]
-```
-
-| Unterbefehl | Beschreibung |
-|------------|-------------|
-| `profile init` | Erstellt ein schema-gültiges minimales Profilgerüst. |
-| `profile show` | Gibt das aufgelöste Profil als JSON auf stdout aus. Mit `--json` beginnt das Dokument mit `schema_version`. |
-| `profile set <key> <value>` | Setzt ein Profilfeld. Der Wert wird als literale Zeichenkette gespeichert: Bloße Wörter werden nicht umgewandelt, sodass `no` als `"no"` erhalten bleibt und `1.0` eine Zeichenkette bleibt. Ausgenommen sind `true`/`false` sowie explizite `[...]`- und `{...}`-Eingaben für Listen und Maps. Das zusammengesetzte Profil wird vor dem Schreiben gegen das Schema validiert. |
-| `profile edit` | Öffnet das Profil in `$EDITOR` (greift ersatzweise auf den Plattformstandard zurück). |
-
-Die Option `--profile PATH` richtet jeden Unterbefehl auf eine alternative
-Profildatei aus. Standard: `~/.config/apothem/profile.yaml`.
-
-### `apothem harnesses`
-
-Listet registrierte Harness-Adapter auf und inspiziert sie.
-
-```bash
-apothem harnesses list
-apothem harnesses show <name>
-```
-
-| Unterbefehl | Beschreibung |
-|------------|-------------|
-| `harnesses list` | Gibt eine Tabelle aller registrierten Adapter mit ihrem Installationsstatus-Flag und Ausgabepfad aus. |
-| `harnesses show <name>` | Gibt Name, Installationszustand und Ausgabepfad eines Adapters aus. |
-
-### `apothem doctor`
-
-Führt Systemdiagnosen für die Apothem-Installation aus.
-
-```bash
-apothem doctor
-```
-
-Gibt die Apothem-Version, den Python-Interpreter, die Plattform, den aufgelösten Profilpfad und eine Installationsstatus-Tabelle je Harness aus. Der Exit-Code ist `1`, sobald eine Prüfung fehlschlägt: ein ungültiges Profil, ein installierter Harness, der nicht verifiziert, ein registrierter Hook-Befehl, der nicht starten kann, ein Adapter, der sich nicht laden oder prüfen lässt, oder ein nicht lesbares Ledger. Ein nicht installierter Harness wird gemeldet und gilt nicht als Fehler; Informationshinweise ändern den Exit-Code nicht.
-
-## Generierte Befehls- und Flag-Referenz
+## Generierte Referenz der Befehle und Flags
 
 {/* apothem:generated-reference:start */}
 
 | Command | Flags | Description |
 | --- | --- | --- |
-| `apothem backups prune` | `--dry-run`, `--format`, `--harness`, `--json`, `--keep`, `--no-color`, `--quiet, -q`, `--verbose, -v` | Delete backup sets and install records beyond the newest N per harness. Keeps the newest N backup sets under ~/.apothem/backups/ for each selected harness, and the newest N install records per install root in its ledger under ~/.apothem/state/. A backup set that a kept record, or the latest install record of any install root, still references is never deleted, so rollback of the latest install still restores. |
-| `apothem completion` | — | Print a shell-completion script for SHELL to stdout. Supported shells: bash, zsh, fish, powershell. Every script is generated by Click's env-var completion protocol; for PowerShell, Apothem registers its own completion class, since Click ships none. Enabling completion is opt-in: this command only prints the script; pipe or append it to your shell's completion file yourself. |
-| `apothem diff` | `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Preview the pending configuration changes for a single harness. |
-| `apothem doctor` | `--format`, `--json`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v` | Check the installed harnesses and the shared profile; exit 1 on any failure. Reports the engine version, Python, and platform; validates a present shared profile against the packaged schema; and, for every installed harness, runs the adapter's verify and starts each hook command the install registered with a no-op payload. A harness that is not installed is reported but is not a failure, so a machine with one healthy harness passes. Project-scope harnesses are checked when --project names their root. |
-| `apothem harnesses list` | `--format`, `--json`, `--no-color`, `--quiet, -q`, `--verbose, -v` | List all registered harness adapters. |
-| `apothem harnesses show` | `--format`, `--json`, `--no-color`, `--quiet, -q`, `--verbose, -v` | Show details for a specific harness adapter. |
-| `apothem install` | `--clean, --fresh`, `--dry-run`, `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Install a harness adapter configuration. |
-| `apothem migrate-workspace` | `--dry-run`, `--format`, `--json`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v` | Migrate a legacy per-harness workspace into the shared ``.apothem`` layout. The base is the resolved ``--project`` root when supplied, otherwise the current working directory (the project-local default). Per-harness memory/contexts/learning stores union-merge into the shared store; a conflicting record is skipped, never overwritten; a legacy ``.plans`` tree moves under ``.apothem/plans``; every consumed source is backed up first. The migration is idempotent. |
+| `apothem backups prune` | `--dry-run`, `--format`, `--harness`, `--json`, `--keep`, `--no-color`, `--quiet, -q`, `--verbose, -v` | Delete backup sets and install records beyond the newest N per harness. Keeps the newest N backup sets under ~/.apothem/backups/ for each selected harness, and the newest N install records per install folder under ~/.apothem/state/. A backup set that a kept record, or the latest install record of any install folder, still needs is never deleted, so rollback of the latest install still restores. |
+| `apothem completion` | — | Print a shell-completion script for SHELL to stdout. Supported shells: bash, zsh, fish, powershell. This command only prints the script; append it to your shell's completion file yourself. |
+| `apothem diff` | `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Preview what an install would change for one harness. |
+| `apothem doctor` | `--format`, `--json`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v` | Check the installed harnesses and the shared profile. For each installed harness, doctor checks its files and starts every hook command the install registered, with an empty payload. It also checks the shared profile and reports the Apothem, Python and platform versions. It exits 1 when a check fails. A harness that is not installed is listed, not failed. Pass --project to check project-scope harnesses too. |
+| `apothem harnesses detect` | `--format`, `--harness`, `--json`, `--no-color`, `--quiet, -q`, `--verbose, -v` | Report whether each harness's tool is on this machine. Exits 0 when the named tool is found (with 'all' or no --harness, when any is) and 1 when it is not, so a script can check before it installs. With APOTHEM_INCLUDE_ABSENT turned on, install skips no harness, so the exit code is 0 whatever is found; the report still says what was found. |
+| `apothem harnesses list` | `--format`, `--json`, `--no-color`, `--quiet, -q`, `--verbose, -v` | List every supported harness. |
+| `apothem harnesses show` | `--format`, `--json`, `--no-color`, `--quiet, -q`, `--verbose, -v` | Show the details of one harness. |
+| `apothem install` | `--clean, --fresh`, `--dry-run`, `--format`, `--harness`, `--include-absent`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Install Apothem's configuration for a harness. |
+| `apothem learning review` | `--format`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Group captured signals into lessons and draft a skill from each strong one. |
+| `apothem migrate-workspace` | `--adopt`, `--dry-run`, `--format`, `--json`, `--move`, `--no-color`, `--pattern`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Move an older workspace to the .apothem/ layout. Works on the --project folder, or on the current folder without it. The memory, contexts and learning records of each harness are merged into the shared store; a record that conflicts is skipped, never overwritten. A .plans/ folder moves to .apothem/plans/. Every source is backed up first, and running the command again is safe. |
 | `apothem profile edit` | `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--verbose, -v` | Open the shared profile in the system editor. |
-| `apothem profile init` | `--force`, `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--verbose, -v` | Create a schema-valid shared profile scaffold. |
-| `apothem profile set` | `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--verbose, -v` | Set a key in the shared profile. KEY is a dotted path that descends into the nested profile structure (``identity.name``, ``preferences.style``, ``enforcement.sprints``, ``harnesses.&lt;harness&gt;.preferences.style``); a single key with no dot sets a top-level node. VALUE is stored as a literal string — bare words are not coerced (``no`` stays ``"no"``, ``2024-01-01`` and ``1.0`` stay strings) — except ``true``/``false`` (the boolean enforcement flags) and explicit ``[...]``/``&#123;...&#125;`` list/map input. The fully-assembled profile is validated against the packaged schema BEFORE writing; an invalid set is refused with the standard diagnostic and the profile on disk is unchanged. |
+| `apothem profile init` | `--force`, `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--verbose, -v` | Create a starter shared profile. |
+| `apothem profile set` | `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--verbose, -v` | Set a key in the shared profile. KEY is a dotted path into the profile, such as identity.name, preferences.style, enforcement.sprints or harnesses.&lt;harness&gt;.preferences.style; a KEY with no dot is a top-level field. VALUE is stored as text, so no, 2024-01-01 and 1.0 stay text. true and false are read as switches, [...] and &#123;...&#125; as a list and a map, and a plain number as a number where the field takes one. The result is checked before it is written; an invalid value is refused and the profile stays unchanged. |
 | `apothem profile show` | `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--verbose, -v` | Display the current shared profile. |
-| `apothem quickstart` | `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Guided first run: ensure a profile, preview the writes, then install. Walks a new operator through the canonical path in one linear flow — create a starter profile if none exists (with a personalize nudge), preview the files each harness will write (project root vs your home directory), confirm, then install with the grouped capability-note output — and ends with the recommended next commands. ``--yes`` runs the whole sequence non-interactively; ``--format json`` emits one structured summary of every step. It composes the install building blocks; it does not duplicate them. Without ``--harness`` it asks which harness to install, so the first run writes one harness's configuration rather than all of them; ``all`` is an explicit choice. A run that cannot ask fails with a usage error before anything is written. |
-| `apothem rollback` | `--format`, `--harness`, `--install-id`, `--json`, `--last`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Restore a harness to the state before its recorded install. |
-| `apothem status` | `--format`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Report install, verify, and drift state for every registered harness. |
-| `apothem uninstall` | `--format`, `--harness`, `--json`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Remove a harness adapter configuration. |
-| `apothem update` | `--dry-run`, `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Re-install a harness adapter configuration from the current profile. |
-| `apothem verify` | `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Verify a harness adapter installation. Without ``--profile`` the check is structural: every managed target must be present and valid. With ``--profile`` the check additionally requires profile fidelity, so a present-but-drifted install fails verify — answering "is THIS profile faithfully installed?" rather than merely "does it exist?". |
+| `apothem quickstart` | `--format`, `--harness`, `--include-absent`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Guided first run: create a profile, preview, install. Creates a starter profile if you have none, lists the files each harness will write, asks you to confirm, installs, and ends with the next commands to run. --yes skips the questions; --format json prints one summary of every step. Without --harness it asks which harness to install; 'all' installs every one whose tool is found. A run that cannot ask must name a harness, and stops before writing anything if it does not. |
+| `apothem rollback` | `--format`, `--harness`, `--install-id`, `--json`, `--last`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Restore a harness to its state before an install. |
+| `apothem routing evaluate` | `--baseline`, `--baseline-run`, `--format`, `--json`, `--no-color`, `--profile`, `--quiet, -q`, `--signals`, `--tier`, `--verbose, -v` | Report token use and relative cost under the routing map vs one tier. TRANSCRIPTS are session transcript files (JSON Lines) or folders, searched for *.jsonl. |
+| `apothem status` | `--format`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Show what is installed, verified and drifted. |
+| `apothem uninstall` | `--format`, `--harness`, `--json`, `--no-color`, `--project`, `--quiet, -q`, `--verbose, -v`, `--yes` | Remove Apothem's configuration from a harness. |
+| `apothem update` | `--dry-run`, `--format`, `--harness`, `--include-absent`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Reapply the current profile to a harness. |
+| `apothem verify` | `--format`, `--harness`, `--json`, `--no-color`, `--profile`, `--project`, `--quiet, -q`, `--verbose, -v` | Check that a harness's installed files are in place. Without --profile, verify checks that every file Apothem manages is present and valid. With --profile it also checks that they match that profile, so an install that has drifted from it fails. |
 
 {/* apothem:generated-reference:end */}

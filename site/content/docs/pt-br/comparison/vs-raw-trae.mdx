@@ -1,44 +1,39 @@
 ---
-title: "Apothem versus a configuração manual do Trae"
-description: "Manter à mão as regras do Trae sob .trae/rules/ versus renderizá-las a partir do perfil compartilhado do Apothem."
+title: "Apothem comparado à configuração direta do Trae"
+description: "O que você escreve à mão nas regras de projeto e nos agentes do Trae, o que o Apothem grava por você e como fazer a migração."
 machineTranslated: true
-sourceHash: "a74a13015bc510bf"
+sourceHash: "6170dc8950b6a55c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Trae lê as regras de um diretório `.trae/rules/` cujas âncoras de fornecedor são
-`project_rules.md` e `user_rules.md`. O adaptador trae do Apothem renderiza um arquivo
-`apothem-rules.md` dedicado nesse diretório a partir do perfil compartilhado. Esta
-página contrasta manter essa configuração à mão com gerenciá-la com o Apothem.
+O Trae lê regras de projeto de `.trae/rules/` e regras globais de
+`~/.trae/user_rules` ([regras](https://docs.trae.ai/ide/rules)).
 
-## Comparação de esforço
+| O quê | À mão | Com o Apothem |
+| --- | --- | --- |
+| Instruções | Arquivos em `.trae/rules/` | Um arquivo, `.trae/rules/apothem-rules.md`, ao lado dos seus |
+| Skills e comandos | Pastas em `~/.trae/skills/` | Gravados nessa pasta, uma cópia para todos os projetos |
+| Auxiliares | Arquivos em `.trae/agents/` | Doze arquivos nessa pasta, convertidos |
+| Hooks | [`hooks.json`](https://docs.trae.ai/ide/hook-configuration-reference) em `.trae/` ou `~/.trae/` | Não são instalados |
 
-| Tarefa | Configuração manual | Gerenciada pelo Apothem |
-| ---- | --------------- | --------------- |
-| Escrever regras | Escrever à mão cada arquivo em `.trae/rules/` | Renderizadas a partir do corpus compartilhado |
-| Manter a superfície do Apothem separada | Lembrar de não sobrecarregar `project_rules.md` | O adaptador escreve um `apothem-rules.md` dedicado |
-| Manter as regras alinhadas com outros harnesses | Manual, por ferramenta | Automático no `apothem update` |
-| Compartilhar skills e comandos reutilizáveis | Copiar à mão cada pasta de skill para `~/.trae/skills/` e manter as cópias atualizadas | Gravados em `~/.trae/skills/` pelo adaptador, uma cópia para todos os projetos, e atualizados no `apothem update` |
-| Verificar se a configuração está correta | Inspeção manual | `apothem verify --harness trae --project <path>` |
+Atualizar, verificar e remover funcionam do mesmo jeito em todas as ferramentas:
+veja [À mão ou com o Apothem](/docs/comparison#by-hand-or-with-apothem), que também
+diz quando basta escrever os arquivos você mesmo.
 
-## O que o Apothem gerencia
+## O que continua sendo seu
 
-O adaptador trae renderiza as regras compartilhadas em um arquivo `apothem-rules.md`
-dedicado sob `.trae/rules/` e deixa intactas as âncoras `project_rules.md` e
-`user_rules.md` de propriedade do operador. O Trae não tem um hook PreToolUse, então a
-intenção dos guarda-corpos vive na prosa das regras em vez de em um ponto de
-interceptação de chamadas de ferramenta. Cada mudança nas regras compartilhadas
-re-renderiza o arquivo no próximo `apothem update`.
+- Seus outros arquivos de regras, suas regras globais, seus hooks e seus servidores MCP.
 
-## Caminho de migração
+## Faça a migração
 
-1. Execute `apothem profile init` para criar o perfil compartilhado, caso ainda não o tenha.
-2. Mova as regras dos seus arquivos `.trae/rules/` existentes para o corpus compartilhado.
-3. Execute `apothem install --harness trae --project <path>` para renderizar o arquivo `apothem-rules.md`.
-4. Execute `apothem verify --harness trae --project <path>` para confirmar que a configuração foi gravada.
-5. Use `apothem update --harness trae --project <path>` para cada mudança posterior.
+Coloque em `rules:`, no [seu perfil](/docs/how-to/editing-the-profile), cada regra
+que todas as ferramentas devem seguir e deixe o resto onde está. Depois:
 
-## Leia a seguir
+```bash
+apothem install --harness trae --project <path>
+apothem verify --harness trae --project <path>
+```
 
-- [Referência do adaptador Trae](/docs/harnesses/trae)
-- [Visão geral da comparação](/docs/comparison)
+Execute `apothem update --harness trae --project <path>` depois de mudar o perfil ou
+de atualizar o Apothem.
+
+A [página do Trae](/docs/harnesses/trae) traz todos os arquivos, limites e problemas conhecidos.

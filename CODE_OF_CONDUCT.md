@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Code of Conduct
 
 This project follows the spirit and structure of the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Contributors who want the full canonical text should consult the link above; the sections below capture the same substantive commitments adapted to this project.

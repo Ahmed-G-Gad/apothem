@@ -1,41 +1,40 @@
 ---
-title: "사전 방출 게이트 레지스트리 — 필수 열다섯 항목 검사"
-description: "의미 있는 범위를 방출하기 전에 실행하는 필수 열다섯 막대 적합성 검사입니다. 실패 조치 매핑과 게이트 결과 스키마를 포함합니다."
+title: "출력 전 게이트 레지스트리"
+description: "사소하지 않은 변경을 쓰기 전에 통과해야 하는 열다섯 가지 검사, 실패했을 때의 조치, 결과 기록 형식."
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **열다섯 막대 사전 방출 게이트의 정규 레지스트리.** 이 문서는 열다섯 막대 게이트 표 전체와 게이트 결과 스키마 YAML 블록을 담습니다. 실질적인 표와 스키마는 여기에 있으며, `src/apothem/rules/pre-emission-gate.md`에 의해 운용됩니다.
+[사소하지 않은](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold) 변경을 쓰기 전에 다음 열다섯 가지 검사를 실행합니다. **하나라도 실패하면 변경이 차단됩니다. 모든 검사를 통과할 때까지 고친 다음 결과를 기록하세요.** `review.round_cap`회(기본값 3)의 라운드를 마쳐도 통과하지 못하면, 멈추고 실패한 검사를 각각 적어 `BLOCKED`를 보고해 사용자가 결정하게 합니다. 규칙은 `src/apothem/rules/pre-emission-gate.md`입니다.
 
-의미 있는 범위의 아티팩트를 방출하기 전에(`site/content/docs/governance/outward-conformity-registry.mdx` §1의 사소함과 비사소함 임계값에 따라) 열다섯 막대 사전 방출 게이트를 실행합니다. 가능한 곳에서는 PreToolUse 훅으로 기계화합니다(`src/apothem/conformity/gate.py`가 조율하는 `src/apothem/conformity/*_grep.py`의 기계적 grep). 기계화가 불가능한 곳에서는 추론으로 검토합니다. **막대 하나라도 실패하면 방출이 차단됩니다. 모든 막대가 통과할 때까지 수정하고, 게이트 결과를 기록한 채로 방출합니다.**
+*mechanical* 검사는 [적합성 게이트](/docs/usage/conformity-gate)가 실행하는 `src/apothem/conformity/`의 프로그램입니다. *reasoned* 검사는 어시스턴트나 검토자가 판단합니다. *mixed* 검사는 일부는 프로그램, 일부는 판단입니다.
 
-| # | 막대 | 검사 종류 | 실패 → 조치 |
+| # | 기준 | 종류 | 실패 시 조치 |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 호스트 비종속성 | 추론형 | 호스트 관례에 맞도록 수정 |
-| 2 | M2 편집 공개 | 추론형 | 공개 원장 추가 |
-| 3 | M3 열 가지 차원 | 혼합(기계형 + 추론형) | 실패한 차원에서 수정 |
-| 4 | M4 자기 적용 | 추론형(검증 블록 존재) | 검증 블록 기록 |
-| 5 | M5 권한 | 기계형(`<USER-CONFIRM:…>` 자리표시자 grep) | 질의 표면으로 재라우팅 |
-| 6 | M6 전문성 | 추론형(드러난 공백 섹션 존재) | 공백을 드러내고 인용 |
-| 7 | M7 선택지 주석 | 기계형(선택지 집합에 권장 표시 포함) | 주석 달기 |
-| 8 | M8 확정성 | 기계형(모호 어휘 grep) | 모호한 표현을 조건문으로 승격 |
-| 9 | M9 시각적 지렛대 | 혼합(기계형: 다이어그램 검증 날짜, 추론형: 구조적 위치에 다이어그램 존재) | 다이어그램 작성 / 갱신 |
-| 10 | M10 양방향 바인딩 | 기계형(바인딩 상호성 grep) | 반쪽 간선 닫기 |
-| 11 | M11 애자일 스프린트 | 추론형(스프린트 장치 인스턴스화됨) | 스프린트로 재구성 |
-| 12 | M12 단계 보고 및 레이아웃 | 기계형(고아 출력 grep) + 추론형 | 롤업 작성; 재배치 |
-| 13 | M13 코드 장인 정신 | 기계형(린트 / 포맷 / 타입 검사; bare-except, 매직 넘버, 주석 처리된 코드 grep) | 수정 |
-| 14 | M14 체계성 | 혼합(기계형: 생산자 출처; 추론형: 상류 / 하류 / 동료 / 집행자 선언) | 선언; 색인 |
-| 15 | M15 프로덕션 준비 | 기계형(production-ready-pr grep) + 추론형 | 테스트 / 문서 / CHANGELOG 추가 |
+| 1 | M1 호스트 중립성 | reasoned | 프로젝트의 규약에 맞춥니다 |
+| 2 | M2 편집 내용 공개 | reasoned | 공개 원장을 추가합니다 |
+| 3 | M3 열 가지 차원 | mixed: 브랜드 표시와 링크는 프로그램이 검사 | 실패한 차원을 고칩니다 |
+| 4 | M4 자기 적용 | reasoned: 결과 블록이 있음 | 결과 블록을 기록합니다 |
+| 5 | M5 권한 | mechanical: `<USER-CONFIRM:…>` 자리 표시자가 남아 있지 않음 | [사용자에게 묻습니다](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 전문성 | reasoned: 인접한 빈틈을 명시함 | 빈틈을 명시하고 출처를 인용합니다 |
+| 7 | M7 선택지 주석 | mechanical: 선택지 묶음마다 권장 항목을 표시함 | 주석을 답니다 |
+| 8 | M8 단정성 | mechanical: 얼버무리는 단어가 없음 | 얼버무림을 조건으로 바꿉니다 |
+| 9 | M9 시각 자료 활용 | mixed: 다이어그램의 검증 날짜는 프로그램이 검사 | 다이어그램을 그리거나 갱신합니다 |
+| 10 | M10 양방향 바인딩 | mechanical: 모든 바인딩이 양쪽에 선언됨 | 빠진 쪽을 추가합니다 |
+| 11 | M11 애자일 스프린트 | reasoned | 스프린트로 재구성합니다 |
+| 12 | M12 페이즈 보고와 레이아웃 | mixed: 잘못 놓인 결과물은 프로그램이 찾음 | 종합 보고를 작성하고 파일을 옮깁니다 |
+| 13 | M13 코드 작성 기량 | mechanical: 맨 `except`, 매직 넘버, 주석 처리한 코드, 유출된 비밀 값. 린트, 포맷, 타입 검사는 pre-commit에서 실행 | 고칩니다 |
+| 14 | M14 체계성 | mixed: 명시된 생산자는 프로그램이 검사 | 구성 요소를 선언하고 색인에 등록합니다 |
+| 15 | M15 프로덕션 준비 | mixed: 풀 리퀘스트 형식, 버전 안정성, 고정하지 않은 action, 유출된 비밀 값은 프로그램이 검사 | 테스트, 문서, CHANGELOG를 추가합니다 |
 
 ## 1. 게이트 결과 스키마
 
-각 게이트 실행은 아티팩트의 작업 자취(숨김 주석, 메타데이터 블록, 별도의 발행 로그 파일 — 호스트의 관례가 허용하는 것)에 결과를 기록합니다:
+결과는 작업과 함께 기록합니다. 커밋 본문, 풀 리퀘스트 설명, 변경 원장, 별도 파일 중 한 곳에 남깁니다.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-`n/a` 표시는 명시적이고 추론에 근거한 것입니다. 침묵하는 생략은 결코 없습니다. `ecosystem-version` 필드는 게이트 결과를 사용자 범위 에코시스템의 재현 가능한 상태에 고정합니다. 이 상태는 게이트가 실행된 시점에 활성화되어 있던 Apothem 소스 트리의 git 커밋입니다(예: Claude Code 어댑터의 경우 `~/.claude/` 체크아웃). 그래서 이후의 감사가 같은 규칙 본문을 대상으로 게이트를 재현할 수 있습니다.
+모든 `n/a`에는 이유를 적으세요. 검사를 다시 할 수 있도록 `ecosystem-version`에는 기준으로 삼은 규칙의 Apothem 커밋을 설정합니다.

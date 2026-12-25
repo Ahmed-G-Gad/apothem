@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The sh installers' warning when other users can write to APOTHEM_HOME.
 
 ``install.sh`` and ``update.sh`` call ``warn_home_access`` once, before the

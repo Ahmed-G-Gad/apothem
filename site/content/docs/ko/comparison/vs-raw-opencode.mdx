@@ -1,41 +1,42 @@
 ---
-title: "Apothem 대 수동 OpenCode 구성"
-description: "OpenCode의 구성, 명령, 스킬, 에이전트를 손으로 유지하는 것과 Apothem의 공유 프로필에서 렌더링하는 것의 비교."
+title: "Apothem과 OpenCode 원본 구성 비교"
+description: "OpenCode의 구성, 명령, 스킬, 에이전트에 손으로 작성하는 것, Apothem이 대신 작성하는 것, 옮겨 오는 방법."
 machineTranslated: true
-sourceHash: "c166739452bbe88a"
+sourceHash: "a8a23afebed23b81"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-OpenCode는 JSON 구성과 함께 명령, 스킬, 에이전트의 네이티브 발견 디렉터리를
-읽습니다. Apothem은 `instructions` 파일 목록이 포함된 JSON 구성을 렌더링하고,
-OpenCode가 지원하는 곳에서는 공유 코퍼스를 네이티브 디렉터리로 변환합니다.
+OpenCode는 `~/.config/opencode/opencode.json`을 읽고, 그 옆의 폴더에서 명령,
+스킬, 에이전트를 읽습니다([구성](https://opencode.ai/v1/docs/config/),
+[지침](https://opencode.ai/docs/instructions/)).
 
-## 노력 비교
+| 항목 | 손으로 | Apothem으로 |
+| --- | --- | --- |
+| 지침 | `opencode.json`의 `instructions`에 나열한 파일 | 규칙 파일을 그 목록에 추가 |
+| 스킬과 명령 | `skills/`와 `commands/`의 파일 | 같은 폴더에 작성 |
+| 도우미 | `agents/`의 파일 | 그 폴더에 변환한 파일 12개 |
+| MCP 서버 | `opencode.json`의 `mcp` | 프로필을 바탕으로 그곳에 작성 |
+| 훅 | 플러그인 코드 | 등록하지 않음. 훅 메시지는 참고 파일로 보관 |
 
-| 작업 | 수동 구성 | Apothem 관리 |
-| ---- | --------------- | --------------- |
-| 규칙 작성 | 구성과 지원 프롬프트를 손으로 편집 | 공유 프로필에서 렌더링 또는 참조 |
-| 명령, 스킬, 에이전트 작성 | 각 OpenCode 디렉터리를 손으로 유지 | 공유 Apothem 코퍼스에서 변환 |
-| 코퍼스를 다른 하니스와 맞춰 유지 | 수동, 도구별 | `apothem update` 시 자동 |
-| 표면 설치 / 제거 | 수동 | `apothem install` / `apothem uninstall` |
-| 구성이 올바른지 검증 | 수동 검사 | `apothem verify --harness opencode` |
+업데이트, 확인, 제거는 모든 도구에서 같은 방식으로 합니다.
+[손으로 할 때와 Apothem을 쓸 때](/docs/comparison#by-hand-or-with-apothem)를
+참고하세요. 파일을 직접 작성하는 것으로 충분한 경우도 거기에서 설명합니다.
 
-## Apothem이 관리하는 것
+## 그대로 유지되는 것
 
-opencode 어댑터는 `opencode.json`을 작성하고, Apothem 슬래시 명령을 OpenCode의
-Markdown 명령 파일로 변환하며, 스킬을 네이티브 스킬 표면으로 복사하고, 보조 정의를
-Markdown 서브에이전트로 적응시킵니다. 규칙, 템플릿, 훅 프롬프트는 Apothem의 지원
-서브트리 아래에 남습니다. 규칙은 네이티브 `instructions` 목록에서 참조됩니다.
+- `opencode.json`의 다른 모든 키와 직접 넣은 `instructions` 항목.
 
-## 마이그레이션 경로
+## 옮겨 오기
 
-1. 공유 프로필을 아직 만들지 않았다면 `apothem profile init`을 실행합니다.
-2. 기존 OpenCode 규칙, 명령, 스킬, 에이전트를 공유 코퍼스로 옮깁니다.
-3. `apothem install --harness opencode`를 실행해 네이티브 구성과 발견 디렉터리를 렌더링합니다.
-4. `apothem verify --harness opencode`를 실행해 구성이 안착했는지 확인합니다.
-5. 이후의 모든 변경에는 `apothem update --harness opencode`를 사용합니다.
+모든 도구가 따라야 하는 규칙은 [프로필](/docs/how-to/editing-the-profile)의
+`rules:` 아래에 넣고, 나머지는 있던 자리에 두세요. 그런 다음 실행합니다.
 
-## 다음으로 읽기
+```bash
+apothem install --harness opencode
+apothem verify --harness opencode
+```
 
-- [OpenCode 어댑터 레퍼런스](/docs/harnesses/opencode)
-- [비교 개요](/docs/comparison)
+프로필을 바꾸거나 Apothem을 업데이트한 뒤에는
+`apothem update --harness opencode`를 실행하세요.
+
+모든 파일, 제한, 알려진 문제는 [OpenCode 페이지](/docs/harnesses/opencode)에
+있습니다.

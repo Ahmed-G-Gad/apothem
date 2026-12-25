@@ -1,153 +1,113 @@
 ---
-title: "हार्नेस अडैप्टर अमूर्तन"
-description: "HarnessAdapter प्रोटोकॉल — Apothem अडैप्टर साझा प्रोफ़ाइल का अनुवाद कैसे करते हैं।"
+title: "हार्नेस अडैप्टर ऐब्स्ट्रैक्शन"
+description: "HarnessAdapter प्रोटोकॉल — Apothem के अडैप्टर साझा प्रोफ़ाइल का अनुवाद कैसे करते हैं।"
 machineTranslated: true
-sourceHash: "20a51a9c0e55e94a"
+sourceHash: "fc433a8ce0740f5a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem एक स्कीमा-सत्यापित YAML प्रोफ़ाइल को सत्य के अर्थगत स्रोत के रूप में
-उपयोग करता है और `HarnessAdapter` प्रोटोकॉल को लागू करने वाले अडैप्टर वर्गों के
-माध्यम से प्रत्येक हार्नेस-विशिष्ट इंस्टॉल सतह को व्युत्पन्न करता है। प्रत्येक
-अडैप्टर हार्नेस द्वारा प्रलेखित उपयोगकर्ता या परियोजना स्थान पर लिखता है और
-Apothem-स्वामित्व वाले समर्थन पथों का उपयोग केवल तब करता है जब हार्नेस के पास कोई
-मिलान करने वाला मूल प्रिमिटिव न हो।
+अडैप्टर आपकी एक साझा प्रोफ़ाइल, और Apothem के साथ आने वाले नियमों, कमांडों, स्किल और
+हुकों को, उन फ़ाइलों में बदलता है जिन्हें एक हार्नेस पढ़ता है। कुल बीस अडैप्टर हैं, हर
+हार्नेस के लिए एक। कमांड लाइन सिर्फ़ नीचे वाले `HarnessAdapter` प्रोटोकॉल को जानती है, इसलिए जो बात
+किसी हार्नेस की अपनी है, वह उसके अडैप्टर पैकेज के अंदर ही रहती है।
 
-## अडैप्टर अमूर्तन क्यों
+## अडैप्टर की बनावट
 
-प्रत्येक हार्नेस एक भिन्न कॉन्फ़िगरेशन बोली बोलता है: एक को JSON सेटिंग्स फ़ाइल
-चाहिए, दूसरे को `.mdc` नियम फ़ाइलों की एक डायरेक्टरी, और तीसरे को एक एकल Markdown
-निर्देश फ़ाइल। यदि Apothem उस ज्ञान को CLI में हार्ड-कोड कर देता, तो प्रत्येक
-हार्नेस अपनी मान्यताओं को कोर में रिसा देता, और एक हार्नेस जोड़ने का अर्थ होता
-इंस्टॉल, अपडेट, अनइंस्टॉल, और सत्यापन तर्क को एक साथ छूना।
+- **कॉन्फ़िग रेंडरर** `materializer.py` के ज़रिए प्रोफ़ाइल से हार्नेस की अपनी कॉन्फ़िग फ़ाइल
+  लिखते हैं। ये हैं `hermes`, `open-claw`,
+  `opencode` और `qwen-code`।
+- **सामग्री इंस्टॉलर** नियमों की फ़ाइल वहाँ रखते हैं जहाँ हार्नेस उसे ढूँढता है, जिसका
+  वहाँ कोई नेटिव फ़ॉर्मेट है उसे बदलते हैं, और बाकी को Apothem के अपने सपोर्ट
+  फ़ोल्डर में रखते हैं, जिसकी ओर नियमों की फ़ाइल इशारा करती है। बाकी सभी इसी तरह काम करते हैं।
+- `claude-code` साथ आने वाला सेटिंग्स टेम्पलेट भी
+  `~/.claude/settings.json` में कॉपी करता है, हुकों के लिए Python पाथ भरता है, प्रोफ़ाइल को
+  `CLAUDE.md` में एक चिह्नित ब्लॉक में लिखता है, और स्किल, कमांड,
+  सबएजेंट और आउटपुट शैलियाँ एक प्लगइन के रूप में इंस्टॉल करता है।
 
-अडैप्टर पैटर्न इसे उलट देता है। कोर केवल `HarnessAdapter`
-प्रोटोकॉल को जानता है — जीवनचक्र विधियों का एक छोटा अनुबंध। प्रत्येक हार्नेस की
-बोली एक स्व-निहित उप-पैकेज के भीतर रहती है जो उस अनुबंध को लागू करता है। कोर किसी
-अडैप्टर से *इंस्टॉल* करने को कहता है, बिना यह जाने कि इसका अर्थ JSON फ़ाइल रेंडर करना है,
-नियम डायरेक्टरी लिखना है, या समर्थन वृक्ष बिछाना है। नए हार्नेस प्रोटोकॉल को संतुष्ट
-करके और `src/apothem/lib/harness_registry_data.py` में `HARNESS_REGISTRY` प्रविष्टि जोड़कर
-जुड़ते हैं (वहाँ `SUPPORTED_HARNESS_COUNT` बढ़ाते हुए), `pyproject.toml` में
-`apothem.harnesses` एंट्री पॉइंट में उसे प्रतिबिंबित करके, और `src/apothem/schemas/profile.schema.json`
-में `harnessId` enum में ID जोड़कर। यही वह संरचनात्मक कारण है जिससे Apothem होस्ट-अज्ञेयवादी
-बना रहता है — यह अमूर्तन वह सीमा है जो हार्नेस-विशिष्ट ज्ञान को फैलने से रोकती है।
+**user-scope** अडैप्टर आपके होम फ़ोल्डर के अंदर लिखता है। **project-scope**
+अडैप्टर को `--project <path>` चाहिए और वह अपनी फ़ाइलें वहीं लिखता है। ज़्यादातर project-scope
+अडैप्टर आपके होम फ़ोल्डर के साझा फ़ोल्डरों में भी लिखते हैं, जिन्हें `--project` कहीं
+और नहीं ले जाता;
+[इंस्टॉल रेफ़रेंस](/docs/cli-reference/install#folders-in-your-home-directory)
+उनकी सूची देता है। [हार्नेस रजिस्ट्री](/docs/reference/harness-registry) में हर
+अडैप्टर का scope, लक्ष्य और क्षमताएँ हैं।
 
-## एक अडैप्टर का आकार
+जो क्षमता हार्नेस में नहीं है, या जिसके समर्थन की पुष्टि अभी नहीं हुई, वह कुछ भी
+लिखे जाने से पहले चेतावनी बन जाती है। अडैप्टर कभी ऐसी जगह नहीं गढ़ता जो
+वेंडर के दस्तावेज़ों में नहीं है।
 
-अडैप्टर दो मूर्तीकरण आकारों में विभाजित होते हैं, दोनों रजिस्ट्री में दृश्यमान हैं:
-
-- **एकल-फ़ाइल रेंडरर** प्रोफ़ाइल फ़ील्ड्स को एक हार्नेस-मूल कॉन्फ़िग फ़ाइल में अनुवाद करते हैं। उदाहरण के लिए, OpenCode अडैप्टर साझा प्रोफ़ाइल से अपनी नेटिव कॉन्फ़िग फ़ाइल एक मूर्तीकारक के माध्यम से रेंडर करता है।
-- **नियम-सतह और समर्थन-वृक्ष अडैप्टर** Apothem पेलोड समूह को हार्नेस की प्रलेखित नियम-स्थान में प्रसारित करते हैं, जहाँ नेटिव प्रारूप मौजूद हो वहाँ समूह को उसमें बदलते हैं, और शेष को नेटिव एंकर से संदर्भित Apothem-स्वामित्व वाले समर्थन उप-वृक्ष के अंतर्गत रखते हैं। Cursor अडैप्टर आपूर्ति की गई प्रोजेक्ट रूट में एक एकल `.cursor/rules/apothem-rules.mdc` लिखता है। उस फ़ाइल से पहले वह यूज़र होम में दो साझा फ़ोल्डर लिखता है: स्किल, और स्किल के रूप में लपेटे गए कमांड, `~/.agents/skills/` में जाते हैं, और वे नियम और टेम्पलेट जिनका वे स्किल हवाला देते हैं, `~/.config/apothem/` में जाते हैं। Claude Code अडैप्टर प्रोफ़ाइल से `settings.json` रेंडर नहीं करता। वह बंडल्ड सेटिंग्स टेम्पलेट को हुक इंटरप्रेटर भरकर `~/.claude/settings.json` में कॉपी करता है, उसके बगल में Apothem कन्वेंशन डायरेक्टरियों (`agents/`, `rules/`, `skills/`, …) को समतल करता है, और प्रोफ़ाइल को `CLAUDE.md` में एक सेंटिनल-सीमांकित प्रबंधित ब्लॉक में लिखता है।
-
-कोई दिया गया अडैप्टर या तो **उपयोगकर्ता-दायरे** का होता है (होम डायरेक्टरी के नीचे
-लिखता है) या **परियोजना-दायरे** का (`--project <path>` अपेक्षित करता है और अपनी
-प्रोजेक्ट फ़ाइल उस वृक्ष के भीतर लिखता है); रजिस्ट्री यह दर्ज करती है कि कौन-सा। सात
-परियोजना-दायरे वाले अडैप्टर (cursor, github-copilot, windsurf, zed, codebuddy, kiro,
-और trae) यूज़र होम में साझा फ़ोल्डर भी लिखते हैं, जैसे `~/.agents/skills/` और
-`~/.config/apothem/`, और `--project` यह नहीं बदलता कि वे कहाँ जाते हैं।
-
-## वर्तमान अडैप्टर टोपोलॉजी
+## अडैप्टरों की मौजूदा संरचना
 
 ```mermaid
 %% provenance: hand-authored %%
-%% verified: 2026-10-25 %%
+%% verified: 2026-12-22 %%
 %% cross-reference: src/apothem/harnesses/ (adapter sub-packages) %%
 flowchart TD
     accTitle: Apothem adapter topology
-    accDescr: The single shared profile at the center feeds the adapter layer, which fans out to one adapter per supported harness; each adapter writes to a user-scope or project-scope native surface, rendering a single config file or propagating a rules and support-tree cohort.
-    P["Shared profile (YAML)<br/>~/.config/apothem/profile.yaml<br/>+ packaged payload cohorts"]
-    P --> AL["Adapter layer<br/>HarnessAdapter protocol<br/>(17 registered adapters)"]
+    accDescr: The shared profile feeds the adapter layer, which fans out to one adapter per supported harness. Each adapter writes that harness's own files, in the user's home or in a project.
+    P["Shared profile (YAML)<br/>~/.config/apothem/profile.yaml<br/>+ packaged content"]
+    P --> AL["HarnessAdapter protocol<br/>(20 registered adapters)"]
 
-    AL --> CC["claude-code adapter<br/>(user scope)"]
-    AL --> CX["codex adapter<br/>(user scope)"]
-    AL --> CU["cursor adapter<br/>(project scope)"]
-    AL --> CO["github-copilot adapter<br/>(project scope)"]
-    AL --> WS["windsurf adapter<br/>(project scope)"]
-    AL --> ETC["… 12 more registered adapters<br/>(antigravity, gemini-cli, glm, hermes,<br/>kimi-code, open-claw, opencode, qwen-code,<br/>codebuddy, kiro, trae, zed)"]
+    AL --> CC["claude-code<br/>(user scope)"]
+    AL --> CX["codex<br/>(user scope)"]
+    AL --> CU["grok-build<br/>(project scope)"]
+    AL --> CO["github-copilot<br/>(project scope)"]
+    AL --> WS["windsurf<br/>(project scope)"]
+    AL --> ETC["… 15 more<br/>(antigravity, cline, codebuddy, deepseek-harness,<br/>gemini-cli, glm, hermes, kimi-code, kiro, muse-code,<br/>open-claw, opencode, qwen-code, trae, zed)"]
 
-    CC --> CCN["~/.claude/settings.json<br/>+ flattened convention dirs<br/>(template copy)"]
-    CX --> CXN["~/.codex/AGENTS.md + hooks.json<br/>+ converted TOML agents<br/>(render + support tree)"]
-    CU --> CUN["&lt;project&gt;/.cursor/rules/apothem-rules.mdc<br/>+ ~/.agents/skills/ and ~/.config/apothem/<br/>(project rules file + user-home folders)"]
-    CO --> CON["&lt;project&gt;/.github/copilot-instructions.md<br/>+ ~/.agents/skills/ and ~/.config/apothem/<br/>(project rules file + user-home folders)"]
-    WS --> WSN["&lt;project&gt;/.devin/rules/apothem-rules.md<br/>+ ~/.agents/skills/ and ~/.config/apothem/<br/>(project rules file + user-home folders)"]
-    ETC --> ETCN["each harness's documented<br/>native surface or Apothem-owned<br/>support subtree"]
+    CC --> CCN["~/.claude/settings.json<br/>+ CLAUDE.md block, rules and plugin"]
+    CX --> CXN["~/.codex/AGENTS.md + hooks.json<br/>+ helpers converted to TOML"]
+    CU --> CUN["&lt;project&gt;/.cursor/rules/apothem-rules.mdc<br/>+ shared folders in the home"]
+    CO --> CON["&lt;project&gt;/.github/copilot-instructions.md<br/>+ shared folders in the home"]
+    WS --> WSN["&lt;project&gt;/.devin/rules/apothem-rules.md<br/>+ shared folders in the home"]
+    ETC --> ETCN["each harness's documented files,<br/>or an Apothem-owned support folder"]
 ```
 
-केंद्र-से-किनारे का यह प्रसार वही वास्तुकला है जिसे परियोजना का नाम अंकित करता है:
-कोर में एक प्रोफ़ाइल, और प्रत्येक हार्नेस अपने स्वयं के अडैप्टर के साथ समान दूरी पर
-बाहर की ओर।
+## प्रोटोकॉल की परिभाषा
 
-## प्रोटोकॉल परिभाषा
+प्रोटोकॉल `src/apothem/lib/harness_protocol.py` में है। इसे
+`apothem.harnesses` से इम्पोर्ट करें:
 
 ```python
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from apothem.harnesses._shared.install_driver_types import MaterializationRun
 
 class HarnessAdapter(Protocol):
-    name: str
-    output_path: Path
+    @property
+    def name(self) -> str: ...
 
-    def install(self, profile: dict[str, object]) -> object:
-        ...
+    @property
+    def output_path(self) -> Path: ...
 
-    def update(self, profile: dict[str, object]) -> object:
-        ...
+    def install(self, profile: dict[str, Any]) -> object: ...
 
-    def uninstall(self) -> MaterializationRun | None:
-        ...
+    def update(self, profile: dict[str, Any]) -> object: ...
 
-    def is_installed(self) -> bool:
-        ...
+    def uninstall(self) -> MaterializationRun | None: ...
 
-    def verify(self) -> bool:
-        ...
+    def is_installed(self) -> bool: ...
+
+    def verify(self) -> bool: ...
 ```
 
-शिप किए गए अडैप्टर `uninstall` से एक `MaterializationRun` लौटाते हैं, और CLI
-उसकी चेतावनियों और त्रुटियों की रिपोर्ट करता है; जिस अडैप्टर के पास रिपोर्ट करने को
-कुछ नहीं है, वह `None` लौटा सकता है।
+- `uninstall` एक `MaterializationRun` लौटाता है, जिसकी चेतावनियाँ और त्रुटियाँ
+  कमांड लाइन बताती है, या `None` जब बताने को कुछ न हो।
+- project-scope अडैप्टर इन मेथड पर `project: Path | None` भी स्वीकार करता है और
+  उसमें `resolve_output_path(project)` होता है। कमांड लाइन `--project` सिर्फ़ उस
+  मेथड को देती है जो इसे स्वीकार करता है।
 
-परियोजना-दायरे के अडैप्टर जीवनचक्र विधियों पर अतिरिक्त रूप से `project: Path | None` स्वीकार कर सकते हैं और `resolve_output_path(project)` को उजागर कर सकते हैं।
-CLI `--project PATH` को केवल उन्हीं अडैप्टरों को पास करता है जिनकी विधि हस्ताक्षर
-इसे स्वीकार करती है।
+## पंजीकरण
 
-## एंट्री-पॉइंट पंजीकरण
-
-अडैप्टर `apothem.harnesses` setuptools एंट्री-पॉइंट समूह के माध्यम से पंजीकृत होते
-हैं:
+कमांड लाइन अडैप्टर `src/apothem/lib/harness_registry_data.py` की रजिस्ट्री से
+लोड करती है। `pyproject.toml` वही सेट एंट्री पॉइंट के रूप में दोहराता है,
+और टेस्ट दोनों को बराबर रखते हैं:
 
 ```toml
 [project.entry-points."apothem.harnesses"]
-cursor = "apothem.harnesses.cursor:CursorAdapter"
+grok-build = "apothem.harnesses.grok_build:GrokBuildAdapter"
 ```
 
-`src/apothem/lib/harness_registry.py` पर स्थित केंद्रीय रजिस्ट्री ठीक सत्रह
-सार्वजनिक ID, एंट्री पॉइंट, डॉक्स पथ, लक्ष्य पथ, पैकेज-डेटा
-आवश्यकताएँ, क्षमता स्थितियाँ, और मानक कन्वेंशन पिन पथ दर्ज करती है। CLI प्रत्येक
-कमांड में उत्पाद तथ्यों को फिर से खोजने के बजाय उस रजिस्ट्री के माध्यम से अडैप्टर
-लोड करता है।
-
-## प्रोफ़ाइल-से-मूल मानचित्रण
-
-प्रत्येक अडैप्टर अपने हार्नेस के लिए उपयुक्त अनुवाद तर्क को लागू करता है:
-
-```
-YAML profile + payload cohort    Harness-native surface
------------------------------    ----------------------
-identity / preferences       --> native config fields or rendered instruction context
-commands/*.md                --> native commands or SKILL.md folders
-rules/*.md                   --> native rules where supported, otherwise support trees
-hooks/messages/*.md          --> native hooks where supported, otherwise support trees
-agents/*.md                  --> native agent formats where supported
-skills/*/SKILL.md            --> native skill folders where supported
-```
-
-असमर्थित और खोज-लंबित क्षमता कोशिकाएँ लिखने से पहले संरचित चेतावनियाँ बन जाती हैं।
-उन्हें चुपचाप गढ़ी गई विक्रेता सतहों में प्रक्षेपित नहीं किया जाता।
-
-## एक नया अडैप्टर जोड़ना
-
-चरण-दर-चरण मार्गदर्शिका के लिए [हार्नेस अडैप्टर लिखना](/docs/examples/authoring-a-harness-adapter)
+नया अडैप्टर लिखने के लिए
+[हार्नेस अडैप्टर लिखना](/docs/examples/authoring-a-harness-adapter)
 देखें।

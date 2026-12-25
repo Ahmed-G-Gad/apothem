@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Operator entries in shared settings files survive install and uninstall.
 
 Install merges Apothem's keys into settings files the operator also edits:
@@ -33,6 +31,7 @@ def _adapter(
 ) -> HarnessAdapter:
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
     return load_adapter_class(get_harness_entry(harness_id))()
 
 

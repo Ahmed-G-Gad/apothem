@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the plan-suite-structure-grep validator.
 
 The validator walks every ``<root>/.apothem/plans/<suite>/`` directory and asserts
@@ -12,10 +10,13 @@ used across ``tests/conformity/``.
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
 from types import ModuleType
 from typing import Final
+
+import pytest
 
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
 _GREP_PATH: Final[Path] = (
@@ -148,21 +149,130 @@ def test_forge_md_in_spec_fails(tmp_path: Path) -> None:
     assert "purpose-vocabulary contamination" in issues
 
 
-def test_non_singleton_spec_file_fails(tmp_path: Path) -> None:
-    """A non-spec.md file at the _spec/ root is a finding."""
+def test_unindexed_spec_file_fails(tmp_path: Path) -> None:
+    """A spec file that spec.md never names is an orphan and a finding."""
     suite = _make_conformant_suite(tmp_path)
     (suite / "_spec" / "extra.md").write_text("# extra\n", encoding="utf-8")
     result = _MOD.check(tmp_path)
     assert result.passed is False
     issues = {f.issue for f in result.findings}
-    assert "non-singleton _spec file" in issues
+    assert "unindexed _spec file" in issues
+
+
+def test_multi_file_spec_indexed_by_spec_md_passes(tmp_path: Path) -> None:
+    """Topic spec files named in spec.md form one multi-file spec."""
+    suite = _make_conformant_suite(tmp_path)
+    spec = suite / "_spec"
+    (spec / "spec.md").write_text(
+        "# spec\n\n- mission.md\n- interfaces.md\n- acceptance.md\n",
+        encoding="utf-8",
+    )
+    for name in ("mission.md", "interfaces.md", "acceptance.md"):
+        (spec / name).write_text(f"# {name}\n", encoding="utf-8")
+    result = _MOD.check(tmp_path)
+    assert result.passed is True, [str(f) for f in result.findings]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "- [data](data.md)\n",
+        "- mockups/a.md\n",
+        "- extra-a.md\n",
+        "- a.mdx\n",
+        "- ../a.md\n",
+    ],
+)
+def test_spec_file_named_only_inside_a_longer_name_fails(
+    tmp_path: Path, entry: str
+) -> None:
+    """A longer name or another folder's path does not list ``a.md``."""
+    suite = _make_conformant_suite(tmp_path)
+    spec = suite / "_spec"
+    (spec / "spec.md").write_text(f"# spec\n\n{entry}", encoding="utf-8")
+    (spec / "a.md").write_text("# a\n", encoding="utf-8")
+    result = _MOD.check(tmp_path)
+    assert [(f.path, f.issue) for f in result.findings] == [
+        ("_spec/a.md", "unindexed _spec file")
+    ]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "- [the a file](a.md)\n",
+        "- [the a file](./a.md#part)\n",
+        "| `a.md` | what it holds |\n",
+        "See {suite}/_spec/a.md.\n",
+        "a.md, then the rest\n",
+        "_a.md_\n",
+    ],
+)
+def test_spec_file_named_whole_is_indexed(tmp_path: Path, entry: str) -> None:
+    """A link, a code span, a bare name and a ``_spec/`` path each list a file."""
+    suite = _make_conformant_suite(tmp_path)
+    spec = suite / "_spec"
+    (spec / "spec.md").write_text(entry, encoding="utf-8")
+    (spec / "a.md").write_text("# a\n", encoding="utf-8")
+    result = _MOD.check(tmp_path)
+    assert result.passed is True, [str(f) for f in result.findings]
+
+
+def test_non_markdown_or_non_kebab_spec_file_fails(tmp_path: Path) -> None:
+    """A spec file that is not kebab-case Markdown is outside the layout."""
+    suite = _make_conformant_suite(tmp_path)
+    (suite / "_spec" / "Notes.txt").write_text("x\n", encoding="utf-8")
+    result = _MOD.check(tmp_path)
+    assert result.passed is False
+    issues = {f.issue for f in result.findings}
+    assert "non-vocab _spec file" in issues
+
+
+def test_research_suite_spec_files_pass(tmp_path: Path) -> None:
+    """A research suite's mission.md and research-spec.md are spec files."""
+    suite = tmp_path / ".apothem" / "plans" / "study"
+    spec = suite / "_spec"
+    spec.mkdir(parents=True)
+    (spec / "mission.md").write_text("# mission\n", encoding="utf-8")
+    (spec / "research-spec.md").write_text("# spec\n", encoding="utf-8")
+    (suite / "_inputs").mkdir()
+    (suite / "_inputs" / "source-ledger.md").write_text("# s\n", encoding="utf-8")
+    result = _MOD.check(tmp_path)
+    assert result.passed is True, [str(f) for f in result.findings]
+
+
+def test_checked_in_research_fixture_passes(tmp_path: Path) -> None:
+    """The checked-in research-suite fixture passes, through the CLI too.
+
+    The fixture is stored as a bare suite folder, because a tracked or stray
+    ``.apothem/plans/`` tree in the repository fails ``no-global-plans-grep``;
+    the test places it under a project root's ``.apothem/plans/`` first.
+    """
+    fixture = Path(__file__).resolve().parent / "pass" / "research-suite"
+    root = tmp_path / "project"
+    shutil.copytree(fixture / "demo-study", root / ".apothem" / "plans" / "demo-study")
+    result = _MOD.check(root)
+    assert result.suite_count == 1
+    assert result.passed is True, [str(f) for f in result.findings]
+    assert _MOD._main([str(_GREP_PATH), str(root)]) == _MOD.EXIT_PASS
+
+
+def test_inputs_takes_any_file_type(tmp_path: Path) -> None:
+    """_inputs/ holds source material of any type: data, images, documents."""
+    suite = _make_conformant_suite(tmp_path)
+    for name in ("survey.csv", "sketch.png", "brief.pdf", "api.yaml"):
+        (suite / "_inputs" / name).write_bytes(b"x")
+    result = _MOD.check(tmp_path)
+    assert result.passed is True, [str(f) for f in result.findings]
 
 
 def test_spec_allowed_subdir_passes(tmp_path: Path) -> None:
-    """The allowed _spec/ subdirs (supporting/diagrams/citations) pass."""
+    """The allowed _spec/ subdirs (supporting/diagrams/citations/mockups) pass."""
     suite = _make_conformant_suite(tmp_path)
     (suite / "_spec" / "diagrams").mkdir()
     (suite / "_spec" / "diagrams" / "arch.md").write_text("d\n", encoding="utf-8")
+    (suite / "_spec" / "mockups").mkdir()
+    (suite / "_spec" / "mockups" / "flow-a.html").write_text("<p>\n", encoding="utf-8")
     result = _MOD.check(tmp_path)
     assert result.passed is True, [str(f) for f in result.findings]
 

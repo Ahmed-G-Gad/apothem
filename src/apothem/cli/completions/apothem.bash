@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 _apothem_completion() {
     local IFS=$'\n'
     local response

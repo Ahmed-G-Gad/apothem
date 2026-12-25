@@ -1,41 +1,36 @@
 ---
-title: "Apothem 对比手工 Antigravity 配置"
-description: "手工维护 Antigravity CLI 的全局上下文与插件文件，对比通过 Apothem 的共享配置档案统一管理它们。"
+title: "Apothem 与手工配置 Antigravity 的对比"
+description: "为 Antigravity 的全局指令和插件文件手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
 machineTranslated: true
-sourceHash: "84f7e66d51e66adc"
+sourceHash: "0ff6961d062d3138"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Antigravity 是 I 类清单传播工具：Apothem 会写入全局的 `~/.gemini/GEMINI.md` 上下文锚点，并在 `~/.gemini/config/plugins/apothem/` 下安装一个 Apothem 插件。本页将手工维护该布局与使用 Apothem 管理它进行对比。
+Antigravity 从 `~/.gemini/GEMINI.md` 读取全局指令，从
+`~/.gemini/config/plugins/` 读取插件（[规则](https://antigravity.google/docs/rules)、[插件](https://antigravity.google/docs/plugins)）。Apothem 对它的支持处于预览阶段。
 
-## 状态
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | `~/.gemini/GEMINI.md` | 该文件中的一个带标记的区块。区块外你的文本保持不变 |
+| 规则 | 插件中每条规则一个文件，各带有效的 `trigger` | 位于 Apothem 插件 `~/.gemini/config/plugins/apothem/` 中，已设置触发器 |
+| 技能和命令 | 插件中的技能文件夹 | 位于 Apothem 插件中；命令变为技能 |
+| 子代理 | 插件中的代理文件 | 位于 Apothem 插件中，经过转换 |
+| 钩子 | `hooks.json` | 不注册。脚本作为参考文件保留 |
 
-**预览版。** Antigravity 适配器面向当前已文档化的 `GEMINI.md` 上下文锚点以及 Antigravity CLI 插件表面。没有原生表面的集合仍作为 Apothem 支持材料保留。
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
 
-## 工作量对比
+## 仍归你管理的内容
 
-| 任务 | 手工配置 | Apothem 托管 |
-| ---- | --------------- | --------------- |
-| 编写规则 | 手写每个插件规则文件 | 在共享语料库中写一次 |
-| 保留可复用提示 | 手工将命令提示与技能复制进插件文件 | 转换或复制为插件技能 |
-| 保留钩子支持材料 | 手工复制钩子引用，不做有效接线 | 复制到 Apothem 插件支持子树下 |
-| 使规则与其他工具保持一致 | 手工，逐个工具 | 执行 `apothem update` 时自动完成 |
-| 安装 / 移除配置 | 手工复制与删除文件 | `apothem install` / `apothem uninstall` |
-| 验证配置是否正确 | 手工检查 | `apothem verify --harness antigravity` |
+- `hooks.json`、你的 MCP 服务器和你的其他插件。
 
-## Apothem 管理的内容
+## 迁移过来
 
-Apothem 管理 Antigravity 的全局上下文文件、插件元数据、转换后的命令技能、可复用技能、转换后的委托工作者、规则、模板以及钩子支持材料。钩子文件作为支持材料予以保留；在适配器拥有针对 Antigravity `hooks.json` 的模式翻译层之前，Apothem 不会注册有效的 Antigravity 钩子事件。
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
 
-## 迁移路径
+```bash
+apothem install --harness antigravity
+apothem verify --harness antigravity
+```
 
-1. 如果尚未创建共享配置档案，请运行 `apothem profile init`。
-2. 将你现有手写的 Antigravity 规则迁移到共享语料库中。
-3. 运行 `apothem install --harness antigravity` 以传播语料库。
-4. 运行 `apothem verify --harness antigravity` 以确认配置已落地。
-5. 此后的每次变更都使用 `apothem update --harness antigravity`。
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness antigravity`。
 
-## 接下来阅读
-
-- [Antigravity 适配器参考](/docs/harnesses/antigravity)
-- [对比概览](/docs/comparison)
+[Antigravity 页面](/docs/harnesses/antigravity)列出了所有文件、限制和已知问题。

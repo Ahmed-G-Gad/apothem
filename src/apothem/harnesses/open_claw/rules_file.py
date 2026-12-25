@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Apothem rules file each OpenClaw agent workspace gets.
 
 OpenClaw puts six files from an agent's workspace into its system prompt, and
@@ -7,8 +5,10 @@ its bundled ``bootstrap-extra-files`` hook adds further files that carry one of
 those six names. The install writes one such file, ``apothem/AGENTS.md``, into
 every workspace it finds, and registers it with the hook (see
 :mod:`apothem.harnesses.open_claw.materializer`). The file holds the profile's
-managed block and the pointer to the support tree's rule index, so OpenClaw
-reaches the whole rule set. It is a managed-block file: the install record
+managed block, the pointer to the support tree's rule index, so OpenClaw
+reaches the whole rule set, and the shared disciplines section every
+instruction anchor carries (left out, with a warning, where only that section
+passes OpenClaw's size limits). It is a managed-block file: the install record
 lists it, an uninstall strips the block and deletes the file it leaves empty,
 and ``apothem status`` reports an edited block as drift.
 
@@ -62,7 +62,11 @@ from apothem.harnesses._shared.install_driver_steps import (
     no_steps_text,
     stray_fix,
 )
-from apothem.harnesses._shared.install_driver_types import KEPT_REASON, _path_text
+from apothem.harnesses._shared.install_driver_types import (
+    KEPT_REASON,
+    _path_text,
+    resolve_source,
+)
 from apothem.harnesses.open_claw.materializer import (
     ENTRY_PATH,
     PATTERN_KEYS,
@@ -110,6 +114,11 @@ _MARKED_WHEN_MISSING: Final[tuple[str, ...]] = (
     "IDENTITY.md",
     "BOOTSTRAP.md",
 )
+
+#: The text every single-file instruction anchor shares, and the heading its
+#: section starts at (a comment for maintainers comes before it).
+_DISCIPLINES_SOURCE: Final[str] = "harnesses/_shared/disciplines.md"
+_DISCIPLINES_HEADING: Final[str] = "## Engineering disciplines in force"
 
 #: OpenClaw's agent-id normalization (``packages/normalization-core/src/
 #: agent-id.ts:3-30``): lowercase; characters other than ``a-z0-9_-`` become
@@ -195,6 +204,9 @@ def read_config(config: Path) -> object:
     The file is read as JSON5, the dialect OpenClaw reads. A missing or
     unreadable file reads as ``None``: the install then refuses or creates it
     through the shared native-config path, which reports why.
+
+    Returns:
+        The parsed value, or ``None``.
     """
     try:
         return lenient_json.loads(config.read_text(encoding="utf-8-sig"))
@@ -208,6 +220,12 @@ def editable(config: Path) -> bool:
     Apothem rewrites the file as plain JSON, which would drop comments, so the
     shared write path refuses any change to such a file. A missing or
     unparseable file counts as editable: the shared path reports it.
+
+    Args:
+        config: The ``openclaw.json`` path.
+
+    Returns:
+        ``True`` for plain JSON and for a file nothing can parse.
     """
     try:
         json.loads(config.read_text(encoding="utf-8"))
@@ -223,6 +241,12 @@ def json5_leftovers(config: Path) -> tuple[MaterializationResult, ...]:
     the shared strip leaves the file alone. Reporting it as an error keeps the
     install record and tells the operator what to remove by hand before
     running the uninstall again.
+
+    Args:
+        config: The ``openclaw.json`` path.
+
+    Returns:
+        One error, or an empty tuple when nothing is left or the file is plain JSON.
     """
     if not config.is_file() or editable(config):
         return ()
@@ -304,6 +328,10 @@ def normalize_agent_id(value: object) -> str:
 
     A value that is not a string (an ``agents.list`` item without ``id``) is
     the default id, as ``normalizeAgentId(undefined)`` gives.
+
+    Returns:
+        The id in lower case, with each run of other characters as one hyphen and at
+        most 64 characters.
     """
     if not isinstance(value, str):
         return _DEFAULT_AGENT_ID
@@ -323,6 +351,12 @@ def roster_list(config: object) -> list[tuple[str, dict[str, Any]]]:
     named by its ``id``), which OpenClaw still reads (``agent-roster.ts:89-126,
     138-154``). Values that are not mappings are not entries. Duplicates are
     kept, as OpenClaw keeps them when it counts entries.
+
+    Args:
+        config: The parsed ``openclaw.json``; any other value has no entries.
+
+    Returns:
+        ``(id, entry)`` pairs in the config's order.
     """
     agents = _mapping(config, "agents")
     if "entries" in agents:
@@ -346,7 +380,14 @@ def roster_list(config: object) -> list[tuple[str, dict[str, Any]]]:
 
 
 def roster(config: object) -> dict[str, dict[str, Any]]:
-    """Return the configured entries by normalized id; the first of a duplicate wins."""
+    """Return the configured entries by normalized id; the first of a duplicate wins.
+
+    Args:
+        config: The parsed ``openclaw.json``.
+
+    Returns:
+        Id to entry, in the config's order.
+    """
     found: dict[str, dict[str, Any]] = {}
     for agent_id, entry in roster_list(config):
         found.setdefault(agent_id, entry)
@@ -359,6 +400,12 @@ def default_owner(config: object) -> str | None:
     The one entry marked ``default: true`` (unless ``agents.ownership`` is
     ``"explicit"``), else a sole entry (``agent-roster.ts:217-239``); entries
     are counted as OpenClaw counts them, duplicates included.
+
+    Args:
+        config: The parsed ``openclaw.json``.
+
+    Returns:
+        The entry's id, or ``None`` when no single entry owns it.
     """
     listed = roster_list(config)
     if _mapping(config, "agents").get("ownership") != "explicit":
@@ -384,6 +431,9 @@ def candidate_workspaces(
     without one uses ``<agents.defaults.workspace>/<id>``, else
     ``~/.openclaw/workspace-<id>``, with the id normalized as OpenClaw does.
     The default workspace is always a candidate.
+
+    Returns:
+        ``(workspaces, notes)``; entries that share a folder share one workspace.
     """
     environ = os.environ if env is None else env
     notes: list[str] = []
@@ -437,6 +487,10 @@ def find_workspaces(
     of failing on every run. So is a workspace whose ``apothem`` folder is
     itself another workspace: its rules file would be that workspace's own
     ``AGENTS.md``.
+
+    Returns:
+        The workspaces found, a note for each one skipped, and those whose folder does
+        not exist yet.
     """
     candidates, notes = candidate_workspaces(config, home, env)
     others = {_key(workspace.path) for workspace in candidates}
@@ -496,6 +550,9 @@ def limits_for(config: object, agent_ids: Iterable[str]) -> Limits:
     a positive number gives the built-in default, not the next level. When
     several entries share a workspace, the smallest limit counts, so the file
     fits every one of them.
+
+    Returns:
+        The per-file and the total limit, in characters.
     """
     defaults = _mapping(config, "agents", "defaults")
     entries = roster(config)
@@ -582,6 +639,9 @@ def operator_extras(config: object, workspace: Path) -> list[Path]:
     last. Only files named like one of the six bootstrap files count; the six
     at the workspace root are counted once, as the canonical files, and the
     Apothem rules file never counts against itself.
+
+    Returns:
+        The resolved paths, each once, in the order the hook loads them.
     """
     entry = _mapping(config, *ENTRY_PATH)
     patterns: list[str] = []
@@ -624,6 +684,14 @@ def used_chars(config: object, workspace: Path, limits: Limits) -> int:
     operator's extra files from the same hook entry. OpenClaw trims trailing
     whitespace (``trimEnd``) before it counts a file, so counting it here, as
     this does, errs on the side of refusing.
+
+    Args:
+        config: The parsed ``openclaw.json``.
+        workspace: The workspace folder.
+        limits: The limits that apply to that workspace.
+
+    Returns:
+        The number of characters, counted as OpenClaw counts them.
     """
     used = 0
     for name in CANONICAL_FILES:
@@ -667,6 +735,9 @@ def file_text(
     operator keeps beside the block counts against the limits too. With
     *harness_root*, the install record there says whether an install wrote
     the file (see :func:`fold_block`), as the write itself reads it.
+
+    Returns:
+        The file's whole text, the managed block included.
     """
     existing = (
         _raw_text(workspace.rules_file) if workspace.rules_file.is_file() else None
@@ -694,6 +765,9 @@ def refusal(text: str, config: object, workspace: Workspace) -> str | None:
     the file as it is (see :func:`_stray_reason`). That text need not be all
     of the overage, so the reason still offers shorter custom rules and a
     higher limit.
+
+    Returns:
+        The reason, for a warning, or ``None`` when the file fits.
     """
     size = chars(text)
     limits = limits_for(config, workspace.agent_ids)
@@ -808,6 +882,16 @@ def _no_steps_reason(path: Path, text: str, strays: list[int], opener: int) -> s
     )
 
 
+#: The warning for a rules file written without the disciplines section.
+_SHORT_FILE: Final[str] = (
+    "the Apothem rules file holds your profile and the rule index only: with "
+    "Apothem's working disciplines it would pass OpenClaw's size limits "
+    "(bootstrapMaxChars per file, bootstrapTotalMaxChars in total). To load them "
+    "too, shorten the profile's custom rules or the workspace files, or raise the "
+    "limit, then run `apothem update --harness open-claw`."
+)
+
+
 def fits_somewhere(
     body: str, config: object, home: Path, *, harness_root: Path | None = None
 ) -> bool:
@@ -819,6 +903,9 @@ def fits_somewhere(
     :func:`file_text`). With none yet (OpenClaw is not set up), the per-file
     limit of the configured workspaces decides, so the path is registered for
     the workspaces OpenClaw will create.
+
+    Returns:
+        ``True`` also when every workspace is unusable and none is still to be created.
     """
     found = find_workspaces(config, home)
     if found.found:
@@ -844,19 +931,52 @@ def fits_somewhere(
     )
 
 
-def rules_text(harness_root: Path, profile: dict[str, Any]) -> tuple[str, str]:
-    """Return the managed-block body and the full file text for *profile*."""
+def disciplines_section() -> str:
+    """Return the shared disciplines section, from its heading on.
+
+    Returns:
+        The section, without a closing newline.
+    """
+    text = resolve_source(_DISCIPLINES_SOURCE).read_text(encoding="utf-8")
+    return text[text.index(_DISCIPLINES_HEADING) :].rstrip("\n")
+
+
+def rules_text(
+    harness_root: Path, profile: dict[str, Any], *, disciplines: bool = True
+) -> tuple[str, str]:
+    """Return the managed-block body and the full file text for *profile*.
+
+    The body is the profile document's, then the shared disciplines section.
+
+    Args:
+        harness_root: The OpenClaw folder.
+        profile: The shared profile.
+        disciplines: ``False`` leaves the disciplines section out, for a
+            workspace whose limits the whole file passes.
+
+    Returns:
+        ``(body, text)``; the text is what a new file would hold.
+    """
     body = install_driver.profile_document_body(
         harness_root,
         harness_id=_HARNESS_ID,
         harness_name=_HARNESS_NAME,
         profile=profile,
     )
+    if disciplines:
+        body = f"{body.rstrip()}\n\n{disciplines_section()}\n"
     return body, merge_managed_block("", body)
 
 
 def targets(config_path: Path) -> tuple[Path, ...]:
-    """Return the rules file of every workspace the install writes into."""
+    """Return the rules file of every workspace the install writes into.
+
+    Args:
+        config_path: The ``openclaw.json`` path.
+
+    Returns:
+        The files, which may not exist yet.
+    """
     found = find_workspaces(read_config(config_path), config_path.parent.parent)
     return tuple(workspace.rules_file for workspace in found.found)
 
@@ -1056,6 +1176,15 @@ def retire_earlier_files(
     created it and it is empty. A file reached through a link is left in place
     with a warning, and one whose block could not be taken out is reported and
     tried again next time (it stays in the records still in effect).
+
+    Args:
+        harness_root: The OpenClaw folder the install is recorded for.
+        keep: The rules files this run keeps.
+        dry_run: Whether to report only, writing nothing.
+        strict: Passed on for each file; the uninstall sets it.
+
+    Returns:
+        The results, or an empty list when no earlier file needs a change.
     """
     kept = list(keep)
     earlier, created = _earlier_rules_files(harness_root)
@@ -1076,11 +1205,18 @@ def apply(
 
     *register* is False when the install leaves the hook without Apothem's
     path because the file fits no workspace: then no file is written. A
-    workspace whose limits the file exceeds gets a warning and no file (see
-    :func:`refusal`). Files earlier installs wrote that this run does not
-    keep lose their managed block (see :func:`retire_earlier_files`); a file
-    whose write failed is kept, never retired. A retired file that still
+    workspace whose limits the file exceeds gets the file without the shared
+    disciplines section, and a warning; where that does not fit either, it gets
+    a warning and no file (see :func:`refusal`). A write that is refused or
+    fails ends the call with its error last. The install asks for a preview
+    before its first write and stops on an error there; one that comes later
+    makes it undo its pass. Files earlier installs wrote that this run does not
+    keep lose their managed block (see :func:`retire_earlier_files`).
+    A retired file that still
     holds a BEGIN marker with no END after it is named in a warning.
+
+    Returns:
+        The write results, then the notes and warnings.
     """
     harness_root = config_path.parent
     home = harness_root.parent
@@ -1089,16 +1225,24 @@ def apply(
     results: list[MaterializationResult] = [
         _warning(harness_root, note) for note in found.notes
     ]
-    body, _ = rules_text(harness_root, profile)
+    whole, _ = rules_text(harness_root, profile)
+    short, _ = rules_text(harness_root, profile, disciplines=False)
     keep: list[Path] = []
     for workspace in found.found:
-        text = file_text(workspace, body, harness_root=harness_root)
-        reason = refusal(text, config, workspace)
+
+        def refused(candidate: str, workspace: Workspace = workspace) -> str | None:
+            text = file_text(workspace, candidate, harness_root=harness_root)
+            return refusal(text, config, workspace)
+
+        body = whole if refused(whole) is None else short
+        reason = refused(body)
         if reason is not None:
             results.append(_warning(workspace.rules_file, reason))
             continue
         if not register:
             continue
+        if body is short:
+            results.append(_warning(workspace.rules_file, _SHORT_FILE))
         keep.append(workspace.rules_file)
         results.append(
             install_driver.apply_managed_block_anchor(
@@ -1110,6 +1254,8 @@ def apply(
                 dry_run=dry_run,
             )
         )
+        if results[-1].outcome == "error":
+            return tuple(results)
         results.extend(stray_begin_install_warnings(results[-1:], dry_run=dry_run))
     retired = retire_earlier_files(harness_root, keep, dry_run=dry_run)
     results.extend(retired)
@@ -1128,6 +1274,9 @@ def still_loaded(config: object, path: Path, home: Path) -> bool:
     and the hook entry are on, its workspace is one *config* names, the list
     the hook reads names it (Apothem's path or a pattern of the operator's),
     and it resolves inside that workspace, as :func:`operator_extras` models.
+
+    Returns:
+        ``False`` also when the path cannot be resolved.
     """
     entry = _mapping(config, *ENTRY_PATH)
     if entry.get("enabled") is False:
@@ -1166,6 +1315,12 @@ def before_uninstall(config_path: Path) -> tuple[MaterializationResult, ...]:
     (see :mod:`apothem.lib.home_write_guard`): the uninstall would be refused
     at that step, and a workspace outside ``~/.openclaw`` would have lost its
     rules file by then.
+
+    Args:
+        config_path: The ``openclaw.json`` path.
+
+    Returns:
+        The error alone, or one result per rules file handled.
     """
     operation = "remove Apothem's entries from"
     home_write_guard.refuse_real_home_write(config_path, operation=operation)

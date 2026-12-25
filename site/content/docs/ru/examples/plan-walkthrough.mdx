@@ -1,60 +1,66 @@
 ---
-title: "Прохождение плана"
-description: "Сквозное прохождение конвейера /plan для реальной задачи."
+title: "Разбор планирования"
+description: "Полный разбор конвейера /plan на настоящей задаче."
 machineTranslated: true
-sourceHash: "474f591d305c3c7e"
+sourceHash: "7abb84ab64ba2272"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Этот пример проходит весь конвейер `/plan` для простой задачи: добавления новой подкоманды CLI в Apothem.
+Проведите одну небольшую задачу — новую команду экспорта для вашего инструмента —
+через команды `/plan`. Вводите каждую в своём харнессе, в папке проекта. Что
+делает каждый этап и какие у него параметры, см.
+[Составление планов](/docs/usage/authoring-plans).
 
-## Шаг 1: Написать требования в прозе
+## 1. Запишите, что вам нужно
 
-Создайте `prose.md`:
+Сохраните это как `notes.md`:
 
 ```markdown
-Add a `apothem status` subcommand that prints the current apothem
-version, installed harnesses, and the result of `apothem verify`.
-The output should be machine-parseable (JSON with --json flag) and
-human-readable by default.
+Add an `export` command that writes the current report to a file.
+It should print a readable summary by default, and JSON with --json.
 ```
 
-## Шаг 2: Уточнить до спецификации
+## 2. Превратите это в спецификацию
 
-```bash
-/plan-spec prose.md --suite-name apothem-status-command
+```text
+/plan-spec notes.md --suite-name export-command
 ```
 
-Это запускает шестифазный Forge: он задаёт уточняющие вопросы и создаёт `.apothem/plans/apothem-status-command/_spec/spec.md`.
+Команда задаёт вопросы, сравнивает два-три подхода и показывает черновик. Когда вы
+его примете, спецификация окажется в
+`.apothem/plans/<YYYY-MM-DD>-export-command/_spec/spec.md` с сегодняшней датой по
+UTC.
 
-## Шаг 3: Сгенерировать план
+## 3. Создайте план и проведите ревью
 
-```bash
+```text
 /plan-generate
-```
-
-Создаёт PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md и отдельные файлы PHASE.md для каждой фазы в `.apothem/plans/apothem-status-command/phases/`.
-
-## Шаг 4: Проверить план
-
-```bash
 /plan-review
+/plan-verify --mode readiness
 ```
 
-Криминалистический аудит с оценками верности прозе, согласованности и качества. Исправьте любые находки FAIL перед продолжением.
+`/plan-generate` записывает `MASTER-PLAN.md`, `PROGRESS.md` и по папке задач на
+каждую фазу в той же папке плана. Исправьте каждый FAIL, о котором сообщит ревью.
+`/plan-verify` должна ответить `READY`: `/plan-execute` отказывается строить по
+плану с `DIVERGES` или `BLOCKED`, а когда актуального ответа нет, сначала
+спрашивает. Если задача меняет архитектуру, запустите `/plan-design` до
+`/plan-verify`.
 
-## Шаг 5: Выполнить фазы
+## 4. Реализуйте
 
-```bash
-/plan-execute    # executes the first phase, then pauses
-/plan-execute    # executes the next phase, then pauses
-...
+```text
+/plan-execute
 ```
 
-## Шаг 6: Проверить прогресс
+Команда реализует одну фазу, сверяет её со спецификацией и останавливается. Для
+следующей фазы запустите её снова. `/plan-status` показывает, где вы находитесь и
+что дальше.
 
-```bash
-/plan-status
+## 5. Завершите
+
+```text
+/plan-verify --mode conformance
+/plan-doc
 ```
 
-Сообщает текущую фазу, проверенные выходы и следующее действие.
+Первая команда проверяет, что всё реализованное соответствует спецификации, и
+отвечает `CONFORMS`, когда это так. Вторая обновляет документацию проекта.

@@ -1,143 +1,55 @@
 ---
 title: "Schéma du profil partagé"
-description: "Schéma du YAML du profil partagé d'Apothem."
+description: "Schéma du fichier YAML du profil partagé d'Apothem."
 machineTranslated: true
-sourceHash: "cdd83bde9f17392d"
+sourceHash: "b988a29dfa6ccf33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Le profil partagé d'Apothem est un fichier YAML situé à
-`~/.config/apothem/profile.yaml`, ou au chemin fourni avec `--profile PATH`.
-C'est la source sémantique de vérité pour l'identité, les préférences, les
-règles partagées, les surcharges par environnement et les exclusions
-d'environnements. Les adaptateurs dérivent les fichiers natifs de chaque
-environnement à partir de ce profil et des cohortes de charge utile empaquetées
-d'Apothem.
+Votre profil est un seul fichier YAML, `~/.config/apothem/profile.yaml`, ou le fichier que vous
+nommez avec `--profile PATH`. La configuration de chaque harnais est faite à partir de lui et des
+règles, skills et commandes que fournit Apothem.
 
-Le modèle d'exécution est `src/apothem/lib/profile.py` ; le JSON Schema est
-`src/apothem/schemas/profile.schema.json`.
+- [Modifier le profil](/docs/how-to/editing-the-profile) montre comment changer une clé.
+- [Champs du profil](/docs/reference/profile-fields) énumère chaque clé avec son type, sa valeur
+  par défaut et sa signification.
+- Le schéma est `src/apothem/schemas/profile.schema.json` ; `src/apothem/lib/profile.py`
+  l'applique.
 
-## Profil valide minimal
-
-Le seul champ obligatoire est `identity.name` :
+Seul `identity.name` est obligatoire. Le commentaire indique le schéma à votre éditeur :
 
 ```yaml
+# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
 identity:
   name: "Example User"
 ```
 
-## Échafaudage écrit par `profile init`
+`apothem profile init` écrit les deux, plus `schema_version` et des valeurs d'exemple pour
+`email` et `github`. Si vous installez alors que l'identité d'exemple est encore là, `install` et
+`update` affichent une remarque et continuent.
 
-`apothem profile init` écrit un échafaudage légèrement plus complet — des champs
-d'identité d'espace réservé que l'opérateur est censé personnaliser — et le
-valide avant de signaler le succès :
+## Ce qui est vérifié
 
-```yaml
-# yaml-language-server: $schema=https://apothem.ahmedgad.com/schemas/profile.schema.json
-schema_version: 1
-identity:
-  name: Example User
-  email: dev@example.invalid
-  github: example-user
-```
+Une clé de premier niveau ou un nom de harnais inconnus, un type erroné, un harnais exclu deux
+fois, une identité mal formée ou une `schema_version` plus récente que ce que prend en charge
+votre Apothem arrêtent `install` et `update` avant toute écriture. L'erreur nomme le champ, la
+raison et la correction, et masque les valeurs qui ressemblent à un secret.
 
-La première ligne indique le schéma aux éditeurs qui prennent en charge YAML ;
-`schema_version: 1` est la version du schéma de profil. La commande affiche un
-rappel de personnalisation nommant les champs d'identité. Si une
-identité encore au stade d'espace réservé atteint plus tard `install` ou
-`update`, ces commandes affichent une note informative et poursuivent — Apothem
-ne fabrique jamais ni ne se bloque sur une identité d'espace réservé.
+Deux valeurs sont normalisées plutôt que refusées : `preferences.language` passe en minuscules, et
+les sauts de ligne de `rules` deviennent des LF.
 
-## Champs canoniques
+## Paramètres de travail
 
-| Champ | Obligatoire | Par défaut | Notes |
-| --- | --- | --- | --- |
-| `schema_version` | Non | lu comme `1` | Version du schéma de profil ; `profile init` écrit `1`. Une version plus récente que celle prise en charge par le moteur est rejetée. |
-| `identity.name` | Oui | aucun | Nom d'affichage de l'opérateur non vide. |
-| `identity.role` | Non | `senior software engineer` | Texte de rôle partagé. |
-| `identity.email` | Non | omis | Doit être au format e-mail lorsqu'il est présent. |
-| `identity.website` | Non | omis | Doit être au format URI lorsqu'il est présent. |
-| `identity.github` | Non | omis | Nom d'utilisateur GitHub sans `@`. |
-| `preferences.language` | Non | `python` | Normalisé en minuscules. |
-| `preferences.style` | Non | `concise` | L'un de `concise`, `verbose`, `balanced`. |
-| `preferences.formatter` | Non | omis | Chaîne non vide lorsqu'elle est présente. |
-| `preferences.test_framework` | Non | omis | Chaîne non vide lorsqu'elle est présente. |
-| `rules` | Non | `[]` | Chaînes non vides uniques ; les sauts de ligne se normalisent en LF. |
-| `seriousness` | Non | `PERSONAL_USE` | L'un de `EXPLORING`, `PERSONAL_USE`, `SHARED`, `PUBLIC_LAUNCH`. |
-| `enforcement.*` | Non | `false` pour chacun | Bascules à activer explicitement : `sprints`, `agent_teams`, `multitasking`, `continuous_execution`, `learning_loop`. |
-| `mcp_servers` | Non | `{}` | Serveurs MCP indexés par nom de serveur. Chacun définit `transport` (`stdio`, `http`, `sse` ou `streamable-http`) : un serveur `stdio` nécessite `command`, les autres nécessitent `url`. |
-| `agent_mcp_servers` | Non | `{}` | Pour chaque assistant, indexé par son nom, les serveurs MCP qu'il peut appeler. Lu par les installations de Claude Code et de Gemini CLI. |
-| `harnesses` | Non | `{}` | Surcharges par environnement indexées par l'ID d'environnement pris en charge. |
-| `exclude_harnesses` | Non | `[]` | IDs d'environnement pris en charge exclus de `--harness all`. |
-| `workspace.directory_name` | Non | `.apothem` | Nom du dossier de travail partagé ; un seul composant de chemin. |
-| `workspace.scope` | Non | `project-local` | `project-local` (sous la racine du projet) ou `user-home` (sous votre répertoire personnel). |
+Les règles, commandes, skills et sous-agents citent leurs limites par leur nom, par exemple « le
+paramètre `review.round_cap` (3 par défaut) ». Omettez une clé pour garder sa valeur par défaut.
+Dans un paramètre à plusieurs entrées, comme `agents.return_contract_tokens`, les entrées que vous
+définissez se superposent aux valeurs par défaut. `install` et `update` listent les valeurs que
+vous avez changées dans le bloc qu'ils écrivent dans le fichier d'instructions de chaque outil.
 
-## Clés d'environnement
+## Du champ du profil au fichier natif
 
-Le schéma accepte exactement ces dix-sept IDs d'environnement :
-
-```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
-```
-
-Les champs de niveau supérieur inconnus, les clés d'environnement inconnues, les
-types de valeur erronés, les exclusions en double et les champs d'identité mal
-formés échouent avant que install ou update n'écrivent. Les erreurs attendues
-comprennent un champ, une raison, un correctif, une valeur sûre caviardée
-lorsqu'elle est utile, et `files_written: []` pour les échecs de validation.
-
-## Du champ de profil au fichier natif
-
-Le profil est le *quoi* ; les adaptateurs sont le *comment*. Comprendre le flux
-de bout en bout explique pourquoi une seule modification d'un unique fichier
-YAML peut remodeler chaque environnement installé.
-
-Un champ de profil porte une intention sémantique, et non un extrait de
-configuration littéral. `identity.name` est « qui est l'opérateur », pas une
-ligne de JSON. Les cohortes de charge utile empaquetées (`commands`, `rules`,
-`skills`, `hooks`, `templates`, `statuslines`, `output-styles`, `agents`)
-portent un contenu comportemental dans le format neutre propre à Apothem. Ni le
-champ ni la cohorte ne savent à quoi ressemble la configuration d'un
-environnement — cette connaissance n'appartient qu'aux adaptateurs.
-
-Lorsque vous exécutez `apothem update`, le flux est :
-
-1. **Charger et valider** le profil par rapport au JSON Schema. Rien n'est écrit
-   tant que tout le profil n'est pas valide, de sorte qu'une faute de frappe
-   n'installe jamais à moitié.
-2. **Résoudre les adaptateurs** pour l'environnement sélectionné (ou `all`,
-   moins tout `exclude_harnesses`) via le registre central.
-3. **Matérialiser** — chaque adaptateur lit le même profil et les mêmes cohortes,
-   puis les traduit dans le dialecte de son environnement. Un champ comme
-   `preferences.style` devient une valeur de configuration native dans un
-   environnement et un contexte d'instruction rendu dans un autre ; une règle
-   dans `rules[]` devient un fichier `.mdc` pour Cursor, une section
-   d'instructions à l'échelle du dépôt pour Copilot, ou une entrée d'arbre de
-   support là où l'environnement n'a pas de surface de règles native.
-4. **Écrire** les fichiers natifs — une unique configuration rendue, une cohorte convertie, ou une sous-arborescence de support référencée depuis l'ancre native de
-   l'environnement.
-
-Le même profil pilote chaque environnement, de sorte que les matérialisations ne
-peuvent pas être en désaccord sur l'intention. Les cellules de capacité que
-l'environnement ne prend pas en charge (ou qui sont encore en attente de
-découverte) émergent sous forme d'avertissements structurés avant toute
-écriture, plutôt que d'être inventées dans une surface de fournisseur qui
-n'existe pas. C'est ce qui rend réelle la garantie
-une-modification-plusieurs-environnements : le profil est modifié une fois, et
-chaque adaptateur re-dérive ses fichiers natifs à partir de cette source unique.
+Une clé du profil dit ce que vous voulez, pas ce qui va dans un fichier. Chaque adaptateur donne à
+la même clé la forme propre à son harnais : `preferences.style` est une valeur de configuration
+dans un harnais et une ligne d'instructions dans un autre, et vos `rules` vont dans le fichier
+`.mdc` de Grok Build ou dans le fichier d'instructions de GitHub Copilot. Une seule modification,
+suivie de `apothem update`, change donc tous les harnais que vous avez installés. Ce qu'un harnais
+ne prend pas en charge est signalé par un avertissement.

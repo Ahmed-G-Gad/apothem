@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A ``python3`` for test subprocesses that runs the interpreter running the test.
 
 An installer or an installed hook command that names ``python3`` runs the

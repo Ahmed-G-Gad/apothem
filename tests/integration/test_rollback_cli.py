@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Integration tests for the ``apothem rollback`` CLI command.
 
 Drives the command end-to-end through Click's runner: a real install (which
@@ -98,6 +96,7 @@ def test_rollback_unknown_install_id_is_structured_error(
     envelope = json.loads(result.output)
     assert envelope["status"] == "error"
     assert envelope["error"]["code"] == "rollback.no_record"
+    assert "apothem install --harness <name>" in envelope["error"]["fix"]
     # A structured envelope, never a bare traceback.
     assert "Traceback" not in result.output
 
@@ -176,6 +175,7 @@ def test_rollback_restores_native_config_in_place(
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
     relative, seed = _NATIVE_CONFIG_SEEDS[harness_id]
     config = home / relative
     config.parent.mkdir(parents=True)

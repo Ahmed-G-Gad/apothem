@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 // Unit tests for the redirect stubs written at the URLs of removed docs pages.
 //
 //   cd site && node --test scripts/moved-page-redirects.test.mjs

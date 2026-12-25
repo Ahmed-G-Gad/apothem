@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The OpenCode install under both release lines, OpenCode 1 and OpenCode 2.
 
 OpenCode 1 (v1.19.5) and OpenCode 2 (v2.2.5) read the same configuration
@@ -108,12 +106,12 @@ def test_helpers_carry_only_deny_rules() -> None:
         path.stem: _frontmatter(install_driver._opencode_agent_text(path))
         for path in sources
     }
-    assert len(rendered) == 14
+    assert len(rendered) == 12
     for name, frontmatter in rendered.items():
         rules = frontmatter.get("permission", {})
         assert isinstance(rules, dict)
         assert set(rules.values()) <= {"deny"}, name
-    assert rendered["codebase-explorer"]["permission"] == {
+    assert rendered["quality-gate"]["permission"] == {
         "edit": "deny",
         "todowrite": "deny",
     }

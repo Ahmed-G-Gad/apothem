@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cross-cutting mandates carry one title in the registry and in the corpus.
 
 The public mandate registry (``site/content/docs/governance/

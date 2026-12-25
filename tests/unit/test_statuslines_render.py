@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Coverage for the conformity operating-posture statusline renderer.
 
 ``src/apothem/statuslines/render.py`` is a shipped runtime surface — the
@@ -181,13 +179,22 @@ def test_most_recent_suite_returns_newest(tmp_path: Path) -> None:
     """The most recently modified suite wins."""
     older = tmp_path / "older-suite"
     newer = tmp_path / "newer-suite"
-    older.mkdir()
-    newer.mkdir()
-    import os
-
+    for suite in (older, newer):
+        suite.mkdir()
+        (suite / "PROGRESS.md").write_text("", encoding="utf-8")
     os.utime(older, (1_000, 1_000))
     os.utime(newer, (2_000, 2_000))
     assert render._most_recent_suite(tmp_path) == newer
+
+
+def test_most_recent_suite_ignores_a_newer_review_folder(tmp_path: Path) -> None:
+    """A review started with no suite does not hide the plan being built."""
+    suite = tmp_path / "2026-01-01-plan"
+    suite.mkdir()
+    (suite / "PROGRESS.md").write_text("", encoding="utf-8")
+    os.utime(suite, (1_000, 1_000))
+    (tmp_path / "2026-01-02-review-plan" / "_inputs").mkdir(parents=True)
+    assert render._most_recent_suite(tmp_path) == suite
 
 
 # --- gather -----------------------------------------------------------------
@@ -203,7 +210,9 @@ def test_gather_suite_without_progress(tmp_path: Path) -> None:
 
     The suite exists; it simply has nothing to report.
     """
-    (tmp_path / "suite").mkdir()
+    spec = tmp_path / "suite" / "_spec" / "spec.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text("", encoding="utf-8")
     parts = render.gather(tmp_path)
     assert parts == render.StatuslineParts(
         phase_pointer=None, sprint_goal=None, inquiry_count=0
@@ -532,3 +541,20 @@ def test_command_reads_a_non_ascii_project_folder_from_stdin(tmp_path: Path) -> 
     out = _run_command(project, tmp_path, _clean_env())
 
     assert out.strip() == "[Phase 01-start | 0 inquiries]", out
+
+
+def test_gather_reads_plan_files_that_are_not_utf8(tmp_path: Path) -> None:
+    """One byte that is not UTF-8 in a plan file hides no value."""
+    suite = tmp_path / "suite"
+    phase = suite / "phases" / "03-build"
+    phase.mkdir(parents=True)
+    (suite / "PROGRESS.md").write_bytes(
+        b"# Caf\xe9\n\n- **Active phase:** Phase 03-build\n"
+    )
+    (phase / "PHASE.md").write_bytes(b"Caf\xe9\n\n> **Sprint Goal.** Ship it\n")
+    (suite / "notes.md").write_bytes(b"\xe9 <USER-CONFIRM:pick-one>\n")
+    parts = render.gather(tmp_path)
+    assert parts is not None
+    assert parts.phase_pointer == "Phase 03-build"
+    assert parts.sprint_goal == "Ship it"
+    assert parts.inquiry_count == 1

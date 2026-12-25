@@ -1,83 +1,43 @@
 ---
 title: "/plan-audit"
-description: "/plan-audit — Guardião de laço fechado do pipeline /plan — envolve spec → generate → review e remedia ativamente os achados até a suíte ser um todo revisado e com zero achados."
+description: "Leva uma suíte de planejamento a zero achados, corrigindo o que puder sem perguntar sobre cada correção."
 machineTranslated: true
-sourceHash: "1f5196367610e634"
+sourceHash: "a57cebb0d089e1ae"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Guardião
-- **Posição no pipeline:** envolvente / ortogonal (pré-execução)
+Executa o que a suíte ainda precisar entre `/plan-spec`, `/plan-generate` e
+`/plan-review`, depois a audita, corrige os achados e audita de novo. Para aprovar
+cada correção você mesmo, use [`/plan-review`](/docs/pipeline/plan-review).
 
-Guardião de laço fechado do pipeline `/plan`. Enquanto `/plan-review` reporta e refina uma suíte gerada, `/plan-audit` envolve o ciclo a montante (`/plan-spec → /plan-generate → /plan-review`) e leva a suíte a um todo revisado e com zero achados — executando apenas as etapas a montante que faltam, auditando o resultado, corrigindo no lugar os achados resolvíveis mecanicamente, expondo as bifurcações de julgamento através do canal de inquiry estruturada e repetindo o laço até a suíte estar limpa ou um recuo limitado disparar. Nunca executa trabalho de implementação de fase; deixa a suíte pronta para `/plan-execute`.
+## Uso
 
-## Invocação canônica
-
-```bash
-/plan-audit
+```text
+/plan-audit [suite-path] [--cap N] [--dry-run] [--override]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `suite-path` | A suíte. Padrão: [a mais recente](/docs/pipeline#rules-the-plan-commands-share). |
+| `--cap N` | Rodadas antes de parar. Padrão: `review.round_cap` (3). |
+| `--dry-run` | Informa a etapa da suíte e o que verificaria e não grava nada. |
+| `--override` | Roda mesmo quando a etapa anterior está faltando e registra isso em `PLAN-NOTES.md`. |
 
-```bash
-/plan-audit [suite-path] [--cap N] [--dry-run]
-```
+## O que esperar
 
-## Entradas
+- Erros claros, como uma referência morta ou um nome que divergiu, são corrigidos
+  na hora.
+- Tudo o que exige julgamento chega a você como pergunta.
+- O trabalho fora do escopo do plano vai para uma suíte `<suite>-maintenance`.
+- Ele só tem sucesso quando não sobra nenhum achado. No limite, lista o que resta e
+  termina como falha.
+- `Blocked: run /plan-spec first` significa que ainda não há especificação nem
+  suíte.
 
-O `_spec/spec.md` da suite-alvo, `_inputs/handoff-manifest.yml`, os arquivos de infraestrutura, `phases/**/PHASE.md` e quaisquer relatórios de fase existentes.
+## O que ele grava
 
-## Saídas
+Os arquivos corrigidos da suíte, `_outputs/audit-report-<YYYY-MM-DD>.md` e
+`PROGRESS.md`.
 
-Um relatório persistente e limitado em `<suite>/_outputs/audit-report-<YYYY-MM-DD>.md`; um manifesto de repasse atualizado que carrega o veredito de zero achados, a contagem de achados abertos, o livro-razão de remediação e qualquer reencaminhamento de manutenção; e um status terminal diferente de zero quando restam achados residuais.
-
-## Posição no pipeline
-
-`/plan-audit` é **ortogonal** ao pipeline linear, e não uma etapa dentro dele. A
-sequência linear canônica é
-`/plan-spec → /plan-generate → /plan-review → /plan-design` (condicional, apenas
-para suítes com arquitetura) `→ /plan-execute`. `/plan-audit` engloba
-`/plan-spec → /plan-generate → /plan-review` como um único invólucro de laço
-fechado que pode ser invocado em qualquer ponto: ele inspeciona o estado e
-executa apenas as etapas que faltam. Sem uma especificação redigida nem uma
-suíte gerada, ele se recusa com `Blocked: run /plan-spec first` (`--override`
-contorna o portão e registra o desvio como um achado em PLAN-NOTES.md, com a
-justificativa e a pré-condição ausente nomeadas). Ele é distinto da sequência de
-revisão de auditoria (que entra em `/code-review` e termina em
-`/threat-model-audit`), que audita uma base de código executada, e não uma suíte
-de planejamento.
-
-## Fases do fluxo de trabalho
-
-1. **Resolver o alvo** — Resolve a suíte a partir do argumento, ou escolhe a suíte modificada mais recentemente sob `.apothem/plans/` e declara a resolução.
-2. **Avaliar a etapa** — Detecta quais artefatos existem (spec pronta / gerada / revisada / executada) e nomeia a menor lacuna até um todo revisado e executável.
-3. **Levar a um todo revisável** — Executa apenas as etapas a montante que faltam, delegando ao comando canônico de cada lacuna; nunca reexecute uma etapa satisfeita apenas para refrescar a prosa.
-4. **Auditoria forense** — Aplica as dimensões de auditoria de `/plan-review`, o catálogo de técnicas de planejamento e a comporta de pré-emissão de quinze barras.
-5. **Remediação ativa** — Corrige os achados mecânicos no lugar; expõe as bifurcações de julgamento através do canal de inquiry estruturada; reencaminha o trabalho legitimamente fora de escopo para uma suíte irmã `*-maintenance`.
-6. **Laço com teto e recuo** — Repete auditar-e-remediar até não restarem achados abertos, limitado por um teto de iterações (padrão 3) com um recuo definido ao esgotar o teto.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Teto esgotado com achados residuais | Achados não resolvíveis dentro do teto de iterações | Revise o relatório de auditoria; reencaminhe os itens elegíveis para uma suíte `*-maintenance`; eleve `--cap` apenas com justificativa |
-| Bifurcação de julgamento não resolvida | Um achado requer uma decisão de política/escopo/autoridade | Responda ao prompt de inquiry estruturada; o laço nunca escolhe em silêncio |
-| Falta uma spec autoritativa | Não há `_spec/spec.md` | O invólucro reencaminha para `/plan-spec` para redigi-la |
-| Comporta de qualidade FAIL | A saída não atende aos padrões | A remediação corrige a causa-raiz e reaudita os loci tocados |
-
-## Exemplos
-
-```bash
-# Dry-run: report detected suite, stage, planned audit dimensions, would-write targets
-/plan-audit --dry-run
-
-# Audit and actively remediate a named suite, capping the loop at 2 iterations
-/plan-audit path/to/plan-suite/ --cap 2
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [/plan-review](/docs/pipeline/plan-review)
-- [/plan-execute](/docs/pipeline/plan-execute)
-- [Modelo de Suíte de Planejamento Mestra](/docs/reference/commands)
+Próximos passos: [`/plan-design`](/docs/pipeline/plan-design) quando o plano muda a
+arquitetura e não tem projeto de arquitetura; depois
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

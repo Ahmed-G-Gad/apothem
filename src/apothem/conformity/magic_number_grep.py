@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag magic numbers in source code.
 
 Why this enforcement exists. The code-craft rule M13.10 forbids unnamed
@@ -256,6 +254,9 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Triple-quoted spans (module / class / function docstrings, multi-line
     string literals) are stripped before line iteration so numerals in
     documentation prose do not surface as logic-literal findings.
+
+    Returns:
+        The report, with one finding per repeated number and the lines it occurs on.
     """
     if path is not None and (
         path.suffix.lower() in NON_CODE_SUFFIXES or path.name in NON_CODE_BASENAMES

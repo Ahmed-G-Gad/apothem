@@ -2,160 +2,69 @@
 title: "Deployment Checklist"
 description: "Pre-flight verification checklist for deploying or sharing the Apothem ecosystem"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Pre-flight verification steps before deploying the Apothem ecosystem to a new
-machine, sharing it with others, or treating it as production-ready.
+Go through this before you share a changed copy of the Apothem source tree or put it on another machine. To cut a public release, use the [release cycle](/docs/runbooks/release-cycle) instead.
 
----
+## 1. Run the checks
 
-## 1. YAML Validity
+Fast, offline, and first, because they find most problems:
 
-- [ ] All rule files parse without YAML errors — frontmatter block opens with `---`, closes with `---`, and contains no orphaned content outside the block
-- [ ] All delegated-worker files parse without YAML errors
-- [ ] All command files parse without YAML errors
-- [ ] All skill `SKILL.md` files parse without YAML errors
+- [ ] `python scripts/dev/validate_ecosystem.py`: frontmatter keys, versions, dates, names, description length, links in `CLAUDE.md`, and the hook checks below
+- [ ] `python scripts/dev/validate_hooks.py`: the settings template, hook scripts and hook messages, and no hardcoded user path
+- [ ] `python scripts/dev/chaos_pass.py`: every configured hook answers correctly to broken input
+- [ ] `python -m apothem.conformity.gate --all --strict .`: every conformity check
+- [ ] `python -m pytest`: the whole test suite. For the hooks alone, use `python -m pytest tests/hooks`.
 
-**Verification:** `python scripts/dev/validate_ecosystem.py` parses every artifact's
-frontmatter and flags YAML errors + missing required fields. For ad-hoc
-orphan-list-item detection: `rg -n "^- " src/apothem/rules/*.md`.
+## 2. Check what a script cannot judge
 
----
+[Frontmatter schema](/docs/reference/frontmatter-schema) lists the required keys for each class of file.
 
-## 2. Frontmatter Completeness
+- [ ] **Rules** carry only `name`, `description`, `alwaysApply` and `pathFilter`. `pathFilter` is `""` on an always-on rule and a comma-separated glob list on every other.
+- [ ] **Commands** set `disable-model-invocation: true` only when running them changes something outside the working tree, or when you must choose the moment. They carry no `effort` key.
+- [ ] **Skills** carry `userInvocable` or `user-invocable`, never both.
+- [ ] **Helpers** in the folder below list only the tools they need, name the tools they must not use, and set `maxTurns`, with a comment that gives the reason above 10. One with `Bash` has a reason for it. `memory` is absent unless the helper should remember between sessions; then it is `user`, `project` or `local`.
 
-For each artifact type, verify required fields are present:
-
-### Rules (`src/apothem/rules/*.md`)
-
-- [ ] `name` — kebab-case identifier matching the filename
-- [ ] `description` — single-sentence summary
-- [ ] `alwaysApply` — `true` for always-on rules, `false` for path-filtered rules
-- [ ] `pathFilter` — present on every rule: `""` for always-on rules (`alwaysApply: true`), a comma-separated glob list for path-filtered rules (`alwaysApply: false`)
-
-Rules carry no `version`, `updated`, `scope`, or `portability` key.
-
-### Commands (`src/apothem/commands/*.md`)
-
-- [ ] `name` — kebab-case command name
-- [ ] `version`, `updated`, `description`, `argument-hint`, `portability`, `allowed-tools` present
-- [ ] `disable-model-invocation` present and intentional (`false` for read-only or advisory commands; `true` only when running the command changes state outside the working tree or depends on the operator choosing the moment)
-- [ ] No `effort` key: `command.schema.json` sets `additionalProperties: false` and does not admit it
-
-### Delegated workers
-
-Path:
-
-```text
+```text title="Helpers"
 src/apothem/agents/*.md
 ```
 
-- [ ] `name`, `version`, `updated`, `description` present
-- [ ] `tools` — comma-separated list of allowed tools
-- [ ] `disallowedTools` — explicitly lists disallowed tools
-- [ ] `maxTurns` — set (with rationale comment if > 10)
-- [ ] `permissionMode` — **must NOT be `"bypassPermissions"`**; leave the key unset, since the agnostic posture pre-sets no permission mode
-- [ ] `memory` omitted unless persistent memory is intentional; when set, one of `user`, `project`, `local` (no boolean form)
-
-### Skills (`src/apothem/skills/*/SKILL.md`)
-
-- [ ] `name`, `version`, `updated`, `description`, `archetype`, `disable-model-invocation`, `allowed-tools` present
-- [ ] `userInvocable` declared (true/false). The source spelling is `userInvocable`; a skill carries exactly one of `userInvocable` or `user-invocable` (the Claude Code spelling).
-
----
+- [ ] **Rules agree with each other,** most of all on how strict to be at each seriousness level. Each CM-N mandate has one rule file or definition that enforces it, and the three parts of CM-21 each have one owner.
 
 ## 3. Security
 
-- [ ] **No delegated worker uses `permissionMode: "bypassPermissions"`** — this bypasses interactive confirmation for Write/Bash operations
-- [ ] Worker `tools` lists are minimal — only tools the worker genuinely requires
-- [ ] Workers with `Bash` access are justified and have maxTurns limits
-- [ ] No hardcoded paths, tokens, or secrets in any artifact
-- [ ] Hooks in `settings.json` have reasonable timeouts (≤ 60 seconds) and do not execute arbitrary code from user input
+- [ ] **No helper sets `permissionMode: "bypassPermissions"`.** It turns off the question before a write or a shell command. Leave `permissionMode` out.
+- [ ] No file holds a token, a secret or a personal path such as `C:\Users\name` or `/home/name`.
+- [ ] Hooks in `settings.json` have a timeout of 60 seconds or less and never run code taken from user input.
 
----
+## 4. Indexes and paths
 
-## 4. Cross-Reference Integrity
+- [ ] Every rule, command, skill and helper that an index table lists exists, and every file is listed.
+- [ ] Every hook has an entry in `settings.json`, and every entry has its hook.
+- [ ] Hook commands use the exec form (a program and its arguments, not a shell string), go through the shared dispatch module, and use paths that work on any machine.
 
-- [ ] Every rule listed in `src/apothem/rules/` table exists on disk at the stated path
-- [ ] Every command listed in `src/apothem/commands/` table exists on disk
-- [ ] Every delegated worker listed in the `src/apothem/agents/` registry table exists on disk
-- [ ] Every skill listed in `src/apothem/skills/` table exists on disk
-- [ ] Every hook in `src/apothem/hooks/` table has a corresponding entry in `settings.json`
-- [ ] All `src/apothem/rules/*.md` files exist and resolve their `Bindings` cross-references
+## 5. Documentation
 
----
+- [ ] `CHANGELOG.md` has an entry for every change since the last release.
+- [ ] `README.md` and `developer-guide.mdx` match the files on disk.
+- [ ] `reference/artifact-schema.mdx` matches the frontmatter in use, and `reference/settings-reference.mdx` matches the hooks in `settings.json`.
 
-## 5. Mandate Coverage
+## 6. Versions
 
-- [ ] Every CM-N mandate has an enforcement location (either a rule file or explicit inline definition)
-- [ ] No rule file contradicts another (especially around seriousness scaling)
-- [ ] The CM-21 three-facet delineation is respected — no rule claims ownership of another rule's CM-21 facet
+- [ ] Every `version` is `MAJOR.MINOR.PATCH` and never lower than before.
+- [ ] Every `updated` date is on or after the file's last change in behavior.
+- [ ] `CLAUDE.md` has the highest `version` of any file.
+- [ ] `src/apothem/skills/plan-suite/SKILL.md` and its `master-template.md` name the same template version.
 
----
+## 7. Try it
 
-## 6. Functional Smoke Tests
+- [ ] `/plan-spec <sample-file>` finishes without a command error.
+- [ ] `/plan-generate --dry-run` shows the structure and writes nothing.
+- [ ] `/plan-status` on a finished plan counts its parts correctly.
+- [ ] The `quality-gate` helper, given a small task, finishes within its `maxTurns` and returns its report.
 
-Run the Python validation surface first — it's fast, offline, and catches
-structural regressions:
+## Sign-off
 
-- [ ] `pytest tests` — unit tests for the hook runtime, all green
-- [ ] `python scripts/dev/validate_hooks.py` — hook structure + Python-only hygiene pass
-- [ ] `python scripts/dev/validate_ecosystem.py` — full tree + frontmatter + delegated hook checks pass
-- [ ] `python scripts/dev/chaos_pass.py` — every configured hook command returns a valid JSON envelope under degraded inputs
-
-Then live scenarios:
-
-- [ ] `/plan-spec <sample-file>` — completes ingestion/clarification without command-level errors
-- [ ] `/plan-generate --dry-run` — produces structure preview without writing files
-- [ ] `/plan-status` on a complete plan suite — returns accurate phase counts
-- [ ] Delegated-worker dispatch: `codebase-explorer` worker invoked with a small scope completes within maxTurns and returns structured output
-
----
-
-## 7. Documentation Currency
-
-- [ ] `CHANGELOG.md` (at ecosystem root) reflects every artifact change since the last release; the next release's section is populated before the tag lands, or every change is already cut into a released section
-- [ ] `site/content/docs/developer-guide.mdx` accurately describes the current artifact structure
-- [ ] `site/content/docs/reference/artifact-schema.mdx` matches the frontmatter fields actually present in artifacts
-- [ ] `site/content/docs/reference/settings-reference.mdx` matches the actual hook configuration in `settings.json`
-- [ ] `README.md` is consistent with the on-disk tree
-
----
-
-## 8. Portability (if sharing with others)
-
-- [ ] All paths in hook commands are environment-agnostic or use `~` expansion
-- [ ] Hook commands use exec form and avoid shell-specific command strings
-- [ ] No hardcoded `C:\Users\username` or `/home/username` paths in any artifact
-- [ ] `settings.json` uses one hook event coverage table and the canonical dispatch module path
-
----
-
-## 9. Version Alignment
-
-- [ ] CLAUDE.md `version` is the highest of any artifact in the tree (or equal to the most-recently-bumped artifact's version, by convention)
-- [ ] Every artifact's `version` matches the stated semver (`MAJOR.MINOR.PATCH`)
-- [ ] CHANGELOG.md contains exactly the release entry for the target version before tagging
-- [ ] Every artifact's `updated` field is at-or-after the date of its last behavior-changing edit
-- [ ] No artifact carries a `version` lower than the version at which it was last touched (no regressions)
-- [ ] `src/apothem/skills/plan-suite/SKILL.md` and `src/apothem/skills/plan-suite/master-template.md` are pinned to the same template version line
-
----
-
-## Sign-Off
-
-| Check Category | Status | Notes |
-| -------------- | ------ | ----- |
-| YAML Validity | | |
-| Frontmatter Completeness | | |
-| Security | | |
-| Cross-Reference Integrity | | |
-| Mandate Coverage | | |
-| Functional Smoke Tests | | |
-| Documentation Currency | | |
-| Portability | | |
-| Version Alignment | | |
-
-- **Deployment approved by:** ___________________
+- **Version deployed:** ___________________
+- **Approved by:** ___________________
 - **Date:** ___________________
-- **Ecosystem version deployed:** ___________________
+- **Notes on any unchecked item:** ___________________

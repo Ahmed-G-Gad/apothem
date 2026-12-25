@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The always-on matcher reports what a harness actually loads, in named units.
 
@@ -50,11 +48,10 @@ _FRONTMATTER: Final[str] = (
     '---\nname: "probe"\nalwaysApply: true\npathFilter: ""\n---\n'
 )
 _BODY: Final[str] = (
-    "<!-- SPDX-License-Identifier: MIT -->\n\n"
     "# Rule: Probe\n\n"
     "Directive text with § and → glyphs.\n"
     "(Companion Sub-Rule Anchor) See the companion for the rest.\n\n"
-    "## Bindings (§0.j five-direction)\n\n"
+    "## Bindings\n\n"
     "- **Drives →** ● one peer.\n"
 )
 

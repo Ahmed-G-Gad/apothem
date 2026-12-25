@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Per-subcommand ``--help`` epilog blocks for the apothem CLI.
+"""Per-subcommand ``--help`` epilog blocks for the Apothem CLI.
 
 Each block carries Examples, Related commands, and Exit codes. The blocks are
 line-structured, so every paragraph is marked with Click's no-rewrap marker
@@ -15,20 +13,32 @@ Examples:
   apothem install --harness claude-code
   apothem install --harness all --project .
   apothem install --harness claude-code --dry-run
-  apothem install --harness cursor --profile ~/profile.yaml --json
+  apothem install --harness grok-build --profile ~/profile.yaml --json
+  apothem install --harness zed --include-absent
+
+Tool detection:
+  install writes a harness only when its tool is found on this machine.
+  --harness all skips each harness whose tool is not found and names it;
+  a named harness whose tool is not found is refused. --include-absent,
+  APOTHEM_INCLUDE_ABSENT=1 or install.include_absent in the profile
+  installs it anyway; install.assume_present counts a harness as found.
 
 Related commands:
-  installing  Continuous-form alias for install
+  harnesses detect  Check which tools are on this machine
+  installing  Same as install
   update      Re-apply current profile to a harness
   uninstall   Remove a harness configuration
   verify      Check installation status
 
 Exit codes:
-  0  Adapter installed successfully
-  1  Expected validation, profile, harness, project, or adapter error
-  2  Partial: a batch stopped after at least one write, or a file Apothem
-     keeps its block in was left as it is because of its Apothem marker
-     lines (fix them as the warning says, then run apothem update again)
+  0  Adapter installed successfully (absent tools skipped with --harness all)
+  1  Expected validation, profile, harness, project, or adapter error; the
+     named harness's tool was not found (harness.tool_absent); or no
+     selected tool was found (harness.none_present)
+  2  Partial: the run stopped and something it wrote is still there, or a
+     file Apothem keeps its block in was left as it is because of its
+     Apothem marker lines (fix them as the warning says, then run
+     apothem update --harness <name> again)
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
@@ -40,7 +50,7 @@ Examples:
 
 Related commands:
   install      Install a harness configuration
-  uninstalling Continuous-form alias for uninstall
+  uninstalling Same as uninstall
   verify       Check installation status
 
 Exit codes:
@@ -53,8 +63,8 @@ Exit codes:
      different blocks between Apothem's markers or marker lines Apothem
      cannot tell from your text, an earlier release's files differ from this
      release's, or the install has no record (for the last two, first fix
-     each file a warning names for an Apothem marker, then run apothem
-     update, then uninstall again)
+     each file a warning names for an Apothem marker, then run
+     apothem update --harness <name>, then uninstall again)
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
@@ -62,7 +72,7 @@ _EP_ROLLBACK = """
 Examples:
   apothem rollback --harness claude-code --last
   apothem rollback --harness claude-code --install-id 01J9Z…  --yes
-  apothem rollback --harness cursor --project . --last --json
+  apothem rollback --harness grok-build --project . --last --json
 
 Related commands:
   install    Install a harness configuration
@@ -83,17 +93,25 @@ Examples:
   apothem update --harness all --project .
   apothem update --harness claude-code --dry-run
 
+Tool detection:
+  An installed harness is refreshed whether or not its tool is found (a
+  note suggests uninstall when it is gone). A harness that is not installed
+  yet is treated as install treats it: skipped with --harness all, refused
+  when named, unless --include-absent or APOTHEM_INCLUDE_ABSENT=1 is set.
+
 Related commands:
   install   Install a harness configuration
-  updating  Continuous-form alias for update
+  updating  Same as update
   verify    Check installation status
 
 Exit codes:
   0  Adapter updated successfully
-  1  Expected validation, profile, harness, project, or adapter error
-  2  Partial: a batch stopped after at least one write, or a file Apothem
-     keeps its block in was left as it is because of its Apothem marker
-     lines (fix them as the warning says, then run apothem update again)
+  1  Expected validation, profile, harness, project, or adapter error, or
+     the tool of a harness not yet installed was not found
+  2  Partial: the run stopped and something it wrote is still there, or a
+     file Apothem keeps its block in was left as it is because of its
+     Apothem marker lines (fix them as the warning says, then run
+     apothem update --harness <name> again)
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
@@ -105,8 +123,8 @@ Examples:
   apothem verify --harness claude-code --json
 
 Notes:
-  Without --profile the check is structural (targets present and valid).
-  With --profile it also requires fidelity: a drifted install fails verify.
+  Without --profile, verify checks that the files are there and valid.
+  With --profile it also fails when they do not match that profile.
 
 Related commands:
   install Install a harness configuration
@@ -114,8 +132,8 @@ Related commands:
   status  Report install/verify/drift across every harness
 
 Exit codes:
-  0  Harness is verified (with --profile, also faithful to it)
-  1  Harness is not verified (missing/invalid, or drifted from --profile)
+  0  The files are in place (with --profile, they also match it)
+  1  A file is missing or invalid, or does not match --profile
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
@@ -145,7 +163,7 @@ Exit codes:
 _EP_DIFF = """
 Examples:
   apothem diff --harness claude-code
-  apothem diff --harness cursor --project .
+  apothem diff --harness grok-build --project .
   apothem diff --harness claude-code --json
 
 Related commands:
@@ -221,10 +239,12 @@ Examples:
   apothem profile set preferences.style concise
   apothem profile set seriousness SHARED
   apothem profile set enforcement.sprints true
+  apothem profile set orchestration.limits.pause_at_usage_percent 85
+  apothem profile set orchestration.max_parallel_agents null
+  apothem profile set review.round_cap 4
 
-KEY is a dotted path into the profile; VALUE is stored literally (bare words are
-not coerced) except true/false and explicit [..]/{..} input. The result is
-validated against the schema before writing; an invalid set is refused.
+Where the field may be empty, null and ~ clear it. Quote a VALUE that holds
+spaces, [...] or {...} for your shell.
 
 Related commands:
   profile show  Display the shared profile
@@ -233,6 +253,40 @@ Related commands:
 Exit codes:
   0  Key set successfully
   1  Invalid key, value, or unwritable profile (profile unchanged)
+  64 Usage error: unknown option or command, or a missing or invalid value
+"""
+
+_EP_LEARNING_REVIEW = """
+Examples:
+  apothem learning review
+  apothem learning review --project path/to/project --json
+
+Reads the signals the hooks captured in the project's workspace while
+enforcement.learning_loop is on, rewrites learning/lessons/<agent>.md, and
+writes a draft under learning/skills/ for each lesson that reaches
+memory.lesson_promote_confidence. Nothing is installed.
+
+Exit codes:
+  0  Review finished, or the learning loop is off
+  1  Invalid profile, missing project, or a signal store that cannot be read
+  64 Usage error: unknown option or command, or a missing or invalid value
+"""
+
+_EP_ROUTING_EVALUATE = """
+Examples:
+  apothem routing evaluate ~/.claude/projects/my-project/session.jsonl
+  apothem routing evaluate ~/.claude/projects/my-project --baseline balanced
+  apothem routing evaluate session.jsonl --tier fast=<model id> --tier deep=<model id>
+
+Reads the usage records in each transcript, maps each model to a tier with the
+profile's orchestration.routing.tiers (or --tier), and prices the tokens with
+orchestration.routing.relative_cost. The baseline prices the same tokens as if
+all ran on one tier. Costs are relative, not money; all token kinds count
+equally. A model no tier names is priced at the baseline in both columns.
+
+Exit codes:
+  0  Report written
+  1  No transcript found, an invalid --tier, or an invalid profile
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
@@ -265,6 +319,29 @@ Exit codes:
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
+_EP_HARNESSES_DETECT = """
+Examples:
+  apothem harnesses detect
+  apothem harnesses detect --harness claude-code
+  apothem harnesses detect --harness zed --json
+
+Looks for each tool's executable on PATH, then its configuration folder,
+without starting it. An installer script can run it before install. With
+APOTHEM_INCLUDE_ABSENT=1, install skips no harness, so the exit code is 0
+whatever is found.
+
+Related commands:
+  harnesses list  List all registered harnesses
+  install         Install a harness configuration
+
+Exit codes:
+  0  The named tool was found (with all or no --harness: at least one was),
+     or APOTHEM_INCLUDE_ABSENT is on
+  1  The tool was not found
+  64 Usage error: unknown harness name, option or command, or a missing or
+     invalid value
+"""
+
 _EP_HARNESSES_SHOW = """
 Examples:
   apothem harnesses show claude-code
@@ -285,18 +362,14 @@ Examples:
   apothem backups prune --keep 3 --dry-run
   apothem backups prune --harness claude-code --keep 1 --json
 
-A backup set that a kept install record, or the latest install record of any
-install root, still references is never removed, so rollback of the latest
-install keeps working.
-
 Related commands:
   rollback   Restore a harness to the state before its recorded install
   uninstall  Remove a harness configuration
 
 Exit codes:
   0  Pruned, or nothing to prune
-  1  Unknown harness, or no harness could be pruned (unreadable ledger, or a
-     backup set that could not be removed)
+  1  Unknown harness, or nothing could be pruned (the install records could not
+     be read, or a backup set could not be removed)
   2  Partial prune: at least one harness pruned before a failure
   64 Usage error: unknown option or command, or a missing or invalid value
      (including --keep below 1)
@@ -326,20 +399,24 @@ Examples:
   apothem quickstart --harness claude-code --json
 
 Without --harness, quickstart asks which harness to install; a run that
-cannot ask (--yes, --json, or no terminal) must name one. 'all' installs
-every supported harness and is never the default.
+cannot ask (--yes, --json, or no terminal) must name one. The question
+lists the tools found on this machine first. 'all' installs every supported
+harness whose tool is found and is never the default; a named harness whose
+tool is not found is refused unless --include-absent is passed.
 
 Related commands:
-  install   Materialize a harness from the shared profile
+  install   Install a harness from the shared profile
   verify    Confirm an installation is live
   doctor    Check environment + installation health
 
 Exit codes:
   0  Guided run completed
-  1  Expected validation, profile, harness, project, or adapter error
-  2  Partial: a batch stopped after at least one write, or a file Apothem
-     keeps its block in was left as it is because of its Apothem marker
-     lines (fix them as the warning says, then run apothem update again)
+  1  Expected validation, profile, harness, project, or adapter error, or
+     the tool was not found (harness.tool_absent, harness.none_present)
+  2  Partial: the run stopped and something it wrote is still there, or a
+     file Apothem keeps its block in was left as it is because of its
+     Apothem marker lines (fix them as the warning says, then run
+     apothem update --harness <name> again)
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 
@@ -348,22 +425,26 @@ Examples:
   apothem migrate-workspace
   apothem migrate-workspace --project .
   apothem migrate-workspace --dry-run --json
+  apothem migrate-workspace --adopt --dry-run
 
-Migrates a legacy per-harness data home (.apothem/<harness>/...) and a legacy
-.plans/ tree into the single shared .apothem/{plans,memory,learning,contexts}
-working directory. Per-harness memory/contexts/learning stores union-merge by
-id; learning signals concatenate-dedup; .plans/ moves under .apothem/plans/.
-Every consumed source is backed up first; a conflicting record is skipped, never
-overwritten. The migration is idempotent — re-running on a migrated tree is a
-no-op.
+The records come from .apothem/<harness>/ and go to .apothem/memory/,
+.apothem/contexts/ and .apothem/learning/. A record two harnesses both hold is
+kept once.
+
+--adopt also copies unfinished work (loose plan, spec and notes files, and the
+harness memories kept for this project) into .apothem/adopted/<date>/ with a
+REPORT.md. Sources are kept unless --move is given and confirmed. Running it
+again skips content adopted on any earlier date. In a git repository it copies
+nothing until .gitignore covers .apothem/adopted/.
 
 Related commands:
-  install   Materialize a harness from the shared profile
+  install   Install a harness from the shared profile
   status    Report installed harnesses + drift
 
 Exit codes:
-  0  Migration completed (or no legacy layout found)
-  1  Expected validation or project error
+  0  The move is done, or there was no older layout to move
+  1  The folder cannot be used, or --adopt was refused
+  2  With --adopt: some files could not be copied or removed
   64 Usage error: unknown option or command, or a missing or invalid value
 """
 

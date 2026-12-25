@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — No Hardcoded Secrets
 
 This fixture is the PASS case for `secret-leak-grep`. The artifact

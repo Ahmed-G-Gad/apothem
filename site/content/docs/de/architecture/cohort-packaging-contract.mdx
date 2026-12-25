@@ -1,125 +1,70 @@
 ---
-title: "Vertrag zur Kohorten-Paketierung"
-description: "Der stabile, nachgelagert nutzbare Vertrag für die Kohorten-Paketierung und Plugin-Manifeste — Kohorten aufzählen und ihre harness-spezifischen nativen Ziele auflösen, ohne die Zuordnung neu abzuleiten."
+title: "Vertrag zur Kohortenpaketierung"
+description: "So lesen Sie Apothems Kohorten-Manifest: die benannten Gruppen aus Skills, Agenten, Befehlen, Regeln und Hooks und wo jeder Harness sie ablegt."
 machineTranslated: true
-sourceHash: "1a0de3a00364ce95"
+sourceHash: "0c4573ddb37e5d71"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Dokument spezifiziert den stabilen, nachgelagert nutzbaren Vertrag für die
-Kohorten-Paketierung und Plugin-Manifeste. Ein Konsument liest diesen Vertrag, um
-Kohorten aufzuzählen und ihre harness-spezifischen nativen Ziele aufzulösen,
-**ohne die Zuordnung neu abzuleiten**.
+Eine Kohorte ist eine benannte Gruppe aus Apothems Skills, Agenten, Befehlen, Regeln und
+Hooks. Das Kohorten-Manifest ist für ein Werkzeug gedacht, das eine Gruppe auswählen und
+ablegen will. `apothem install` liest es nicht: Der Befehl installiert immer alles, in
+einem Paket.
 
-## Artefakte
+| Datei | Enthält |
+| --- | --- |
+| `src/apothem/schemas/cohort-manifest.yaml` | Die Kohorten und ihre Mitglieder |
+| `src/apothem/schemas/cohort.schema.json` | Das JSON Schema dieser Datei |
+| `src/apothem/lib/propagation-manifest.yaml` | Wo jeder Harness jede Art von Datei ablegt |
+| `src/apothem/schemas/plugin.schema.json` | Das JSON Schema eines Claude-Code-Plugin-Manifests, `plugin.json` |
 
-| Artefakt | Rolle |
-| -------- | ---- |
-| `src/apothem/schemas/cohort.schema.json` | JSON-Schema für ein Kohorten-Manifest-Dokument. |
-| `src/apothem/schemas/cohort-manifest.yaml` | Die Instanz des Kohorten-Manifests — alle sechs Kohorten (`core`, `developer`, `security`, `research`, `ai-engineering`, `full`), befüllt mit ihren Mitgliedermengen; `full` ist die Vereinigung der anderen fünf. |
-| `src/apothem/schemas/plugin.schema.json` | JSON-Schema für ein Plugin-Manifest je Bundle (`plugin.json`). |
-| `src/apothem/lib/propagation-manifest.yaml` | **Maßgebliche Quelle** für die harness-spezifischen nativen Ziele. |
+## Das Manifest
 
-## Form des Kohorten-Manifests
+- `version`: die SemVer-Version des Manifests.
+- `cohorts[]`: Jede hat `id`, `name`, `description` und `members`. Die ids sind `core`,
+  `developer`, `security`, `research`, `ai-engineering` und `full`. `full` vereint die
+  anderen fünf; es enthält nicht alles, was Apothem mitliefert.
+- `per_harness_targets`: wo die Ordner eines Harness nachzuschlagen sind.
 
-Das Kohorten-Manifest ist ein Objekt auf oberster Ebene mit drei Schlüsseln:
+`members` führt Namen unter `skills`, `agents`, `commands`, `rules` und `hooks` auf. Jeder
+Name ist eine Datei unter `src/apothem/`: `skills/<name>/`, `agents/<name>.md`,
+`commands/<name>.md`, `rules/<name>.md`, und für einen Hook `hooks/<name>.py` oder
+`hooks/messages/<name>.md`.
 
-- `version` — SemVer-Zeichenkette des Manifests.
-- `cohorts[]` — ein Eintrag je Kohorte. Jeder Eintrag hat `id` (aus der
-  geschlossenen Menge `core | developer | security | research | ai-engineering | full`),
-  `name`, `description` und `members` (ein Objekt, das die
-  Mitgliedsbezeichner nach Katalogtyp gruppiert:
-  `skills` / `agents` / `commands` / `rules` / `hooks`).
-- `per_harness_targets` — der Auflösungsvertrag (siehe unten).
+## Finden, wohin ein Mitglied gehört
 
-Jeder Mitgliedsbezeichner ist ein stabiler Name in Kebab-Case, der einem realen
-Artefakt unter `src/apothem/` entspricht (`skills/<name>/`, `agents/<name>.md`,
-`commands/<name>.md`, `rules/<name>.md` oder einem Hooks-Eintrag — entweder ein
-ausführbares `hooks/<name>.py` oder ein beratender Nachrichtenkontext unter
-`hooks/messages/<name>.md`, der über den Dispatcher ausgeliefert wird).
+1. Laden Sie `cohort-manifest.yaml` und validieren Sie es gegen `cohort.schema.json`.
+2. Lesen Sie die Namen unter `members.<type>` der gewünschten Kohorte.
+3. Nehmen Sie in `lib/propagation-manifest.yaml` den Eintrag unter
+   `harnesses.<harness>.install`, dessen `source` `<type>/` ist. Sein `target` ist der
+   Ordner. Verwenden Sie jeden Treffer: `grok_build` hat zwei für Agenten. Der Harness
+   muss einer sein, den `per_harness_targets.harnesses` aufführt.
 
-## Kohorten aufzählen
+Für Skills liefert `opencode` `${HARNESS_ROOT}/skills/` und `gemini_cli`
+`${PROJECT_ROOT}/.gemini/skills/`. Der Adapter setzt `${HARNESS_ROOT}` und
+`${PROJECT_ROOT}` bei der Installation ein.
 
-Ein Konsument lädt `cohort-manifest.yaml`, validiert es gegen
-`cohort.schema.json` und iteriert dann über `cohorts[]`. Für jede Kohorte liest
-er `members.<type>`, um die Mitgliedsbezeichner jedes Katalogtyps zu erhalten.
+Kein Eintrag bedeutet, dass Apothem keinen solchen Ordner in diesen Harness kopiert; raten
+Sie keinen. `claude_code` hat keinen für Skills, Agenten und Befehle, denn diese kommen im
+Claude-Code-Plugin an, und `glm` hat gar keinen.
 
-## Harness-spezifische native Ziele auflösen (ohne Neuableitung)
+## Das Plugin-Manifest
 
-Das Kohorten-Manifest wiederholt die Harness-Zuordnung **nicht**. Stattdessen
-zeigt `per_harness_targets.source` auf `lib/propagation-manifest.yaml`, die
-einzige maßgebliche Quelle. Die Auflösungsregel:
+`plugin.schema.json` verlangt `name`, `version` und `description`. `commands` und `agents`
+führen Dateien auf, `skills` führt Ordner auf, und `hooks` nennt eine `hooks.json`.
 
-> Für ein Kohortenmitglied des Katalogtyps `T` (einer von `skills`, `agents`,
-> `commands`, `rules`, `hooks`) und einen Ziel-Harness `H` (einer der in
-> `per_harness_targets.harnesses` aufgeführten) ist das native Plugin-Ziel das
-> Feld `target` des Eintrags in `lib/propagation-manifest.yaml` unter
-> `harnesses.H.install`, dessen `source` mit `T/` übereinstimmt.
+Das optionale `displayName` wird anstelle von `name` angezeigt; Apothems Plugin setzt es.
 
-Zum Beispiel wird ein Skill der Kohorte `core`, der für `claude_code`
-installiert wird, über den Eintrag `harnesses.claude_code.install` mit
-`source: "skills/"` zu `target: "${HARNESS_ROOT}/skills/"` aufgelöst. Derselbe
-Skill wird für `opencode` zu `${HARNESS_ROOT}/skills/` aufgelöst, für
-`gemini_cli` zu `${PROJECT_ROOT}/.gemini/skills/`. Konsumenten erfinden niemals
-Harness-Ziele — sie schlagen sie nach.
+Das optionale `icon` (ein Pfad innerhalb des Plugins) und die `https://`-Links
+`documentationUrl`, `supportUrl`, `privacyPolicyUrl` und `termsOfServiceUrl` sind für das
+Plugin-Verzeichnis gedacht; Claude Code ignoriert sie beim Laden des Plugins. Apothems
+Plugin setzt `icon`, `documentationUrl` und `supportUrl`. Der Marketplace von claude.ai
+kennt die zwei Links nicht, entfernt sie und zeigt „1 with warnings“ an. Das ist zu
+erwarten, und das Plugin lädt unverändert.
 
-Die Platzhalter `${HARNESS_ROOT}` / `${PROJECT_ROOT}` werden zur
-Installationszeit von jedem Harness-Adapter aufgelöst; Kohorten-Konsumenten
-übernehmen das aufgelöste `target` wörtlich.
+## Warum ein Paket
 
-## Rolle des Plugin-Manifests
-
-`plugin.schema.json` beschreibt ein `plugin.json` — ein selbstbeschreibendes
-Bundle von Katalogmitgliedern (`skills` / `commands` / `agents` / `hooks` / `rules`)
-mit den erforderlichen Feldern `name`, `version` (SemVer) und
-`description`. Optionale Metadaten umfassen `displayName` (der Name, der
-anstelle von `name` angezeigt wird) und die Felder für den Eintrag im
-Plugin-Verzeichnis: `documentationUrl`, `supportUrl`, `privacyPolicyUrl` und
-`termsOfServiceUrl`, jeweils eine `https://`-URL, sowie einen `icon`-Pfad
-innerhalb des Plugins. Das generierte Claude Code-Paket setzt `displayName`,
-`documentationUrl` und `supportUrl`. Das Verzeichnis von Anthropic liest die
-Felder für den Verzeichniseintrag, und Claude Code ignoriert sie beim Laden. Die
-Marketplace-Synchronisierung von claude.ai meldet die beiden Links als nicht
-erkannte Schlüssel und entfernt sie, sodass der Marketplace dort „1 with
-warnings“ anzeigt. Diese Warnung ist erwartet, und das Plugin lädt unverändert.
-Ein Plugin-Manifest ist die Einheit, die
-ein Harness-Adapter in seine native Plugin-Oberfläche materialisiert; Kohorten
-wählen aus, welche Mitglieder ein Plugin trägt, und das Propagation-Manifest
-löst auf, wo diese Mitglieder je Harness landen.
-
-## Paketierungsentscheidung — ein Dach-Bundle, logische Kohorten
-
-Kohorten sind eine **logische Auswahlschicht** (dieses Manifest), keine Menge
-separater, unabhängig installierbarer Bundles. Apothem liefert **ein
-Dach-Bundle** aus, das den vollständigen Katalog trägt; das Kohorten-Manifest
-lässt einen Konsumenten eine kohärente Teilmenge auswählen, und das
-Propagation-Manifest löst auf, wo jedes ausgewählte Mitglied je Harness landet.
-
-Den Katalog in separate Bundles je Kohorte aufzuteilen (z. B. ein Bundle je
-Familie `developer` / `security` / `research`), ist **ohne Duplizierung auf
-Repository-Ebene erreichbar**, und zwar über das dokumentierte
-**Meta-Plugin-Symlink-Muster** der primären Distributionsoberfläche: Ein
-Marketplace-Katalog listet mehrere Kohorten-Plugins, und jedes
-Kohorten-Plugin-Verzeichnis enthält **Symlinks** in den gemeinsamen Katalog aus
-einer einzigen Quelle statt Kopien. Wenn eine Kohorte installiert wird,
-dereferenziert der Harness jeden Symlink innerhalb des Marketplace — er kopiert
-den Inhalt des Ziels in den *Cache* dieser Kohorte —, sodass die installierte
-Kohorte eigenständig ist, während das **Repository eine einzige maßgebliche
-Quelle behält, die über Symlinks verdrahtet ist** (Verdrahtung statt Redundanz,
-genau wie es die Deduplizierungsdisziplin bevorzugt). Die frühere Lesart, dass
-Kohorten-Bundles den Katalog „mechanisch duplizieren“, verwechselte die
-Duplizierung im *Cache zur Installationszeit* (die normale Kopie je Plugin durch
-den Harness) mit der Duplizierung im *Repository*; das Symlink-Muster vermeidet
-Letztere.
-
-Apothem liefert derzeit **ein Dach-Bundle** aus, weil das die einfachste
-Distributionsoberfläche ist, nicht weil Kohorten mechanisch unmöglich wären. Die
-Form je Kohorte zu übernehmen, ist eine echte **Abwägung zwischen UX und
-Wartung**, kein Verstoß gegen die Deduplizierung: Der Vorteil ist ein feineres
-Erlebnis im Sinne von „nur diese Familie installieren“; die Kosten sind die
-Pflege von N Kohorten-Symlink-Verzeichnissen samt ihren Marketplace-Einträgen,
-eine größere Konformitäts- / Test- / Golden-Oberfläche und Cache-Kopien je
-Kohorte zur Installationszeit. Die obige logische Kohortenschicht liefert das
-*Auswahl*-Ergebnis „nur installieren, was Sie brauchen“ bereits aus dem
-einzelnen Bundle; die *Paketierung* je Kohorte ist der nächste Schritt, sobald
-die feinere Installations-UX gewünscht ist.
+Ein Paket lässt sich am einfachsten installieren und pflegen. Ein Plugin je Kohorte ist
+möglich, ohne Dateien im Repository zu kopieren: Jeder Plugin-Ordner enthielte
+symbolische Links auf die gemeinsamen Dateien, und Claude Code kopiert bei der
+Installation, worauf sie zeigen. Der Preis sind für jede Kohorte ein Satz Links, ein
+Marketplace-Eintrag und Tests.

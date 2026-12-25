@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Clean-machine install gate.
 #
 # Two complementary guarantees, both fail-closed:
@@ -13,7 +11,7 @@
 #
 # 2. clean-install-gate + wheel-smoke — provision a clean runner with ONLY the
 #    documented runtime prereqs (click rich pyyaml jsonschema) plus the test
-#    runner — deliberately NOT apothem itself — then exercise the hermetic
+#    runner — deliberately NOT Apothem itself — then exercise the hermetic
 #    install gate and the built-wheel clean-venv smoke. The prereqs install
 #    from hash-locked files (scripts/ci/requirements-ci-runtime.txt for the
 #    shell and shim smokes, requirements-ci-test.txt for the two test jobs),
@@ -64,7 +62,7 @@ jobs:
     steps:
       - name: Harden runner
         if: runner.os == 'Linux'
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -113,6 +111,9 @@ jobs:
         env:
           APOTHEM_SOURCE: ${{ github.workspace }}
           APOTHEM_HARNESS: claude-code
+          # The runner has no Claude Code; configure it whatever the
+          # tool-presence check finds.
+          APOTHEM_INCLUDE_ABSENT: "1"
         run: |
           set -euo pipefail
           # Hash-locked pip; see scripts/ci/requirements-ci-pip.txt.
@@ -133,6 +134,9 @@ jobs:
         env:
           APOTHEM_SOURCE: ${{ github.workspace }}
           APOTHEM_HARNESS: claude-code
+          # The runner has no Claude Code; configure it whatever the
+          # tool-presence check finds.
+          APOTHEM_INCLUDE_ABSENT: "1"
         run: |
           $ErrorActionPreference = 'Stop'
           $files = @(
@@ -168,6 +172,9 @@ jobs:
         env:
           APOTHEM_SOURCE: ${{ github.workspace }}
           APOTHEM_HARNESS: claude-code
+          # The runner has no Claude Code; configure it whatever the
+          # tool-presence check finds.
+          APOTHEM_INCLUDE_ABSENT: "1"
         run: |
           set -euo pipefail
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip.txt
@@ -191,6 +198,9 @@ jobs:
         env:
           APOTHEM_SOURCE: ${{ github.workspace }}
           APOTHEM_HARNESS: claude-code
+          # The runner has no Claude Code; configure it whatever the
+          # tool-presence check finds.
+          APOTHEM_INCLUDE_ABSENT: "1"
           # Pin the shim directory so the smoke is deterministic regardless of
           # whether the runner keeps WindowsApps (the default) on PATH. The
           # installer writes the shim here and never edits PATH.
@@ -226,7 +236,7 @@ jobs:
     steps:
       - name: Harden runner
         if: runner.os == 'Linux'
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -244,7 +254,7 @@ jobs:
           echo "::group::pip pin"
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip.txt
           echo "::endgroup::"
-          echo "::group::runtime prereqs + pytest (NOT apothem)"
+          echo "::group::runtime prereqs + pytest (NOT Apothem)"
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-test.txt
           echo "::endgroup::"
       - name: Run clean-machine install gate
@@ -270,7 +280,7 @@ jobs:
     steps:
       - name: Harden runner
         if: runner.os == 'Linux'
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c  # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
         with:
           egress-policy: audit
       - name: Checkout
@@ -281,12 +291,12 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install locked build + test runner (NOT apothem)
+      - name: Install locked build + test runner (NOT Apothem)
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install --require-hashes -r scripts/ci/requirements-ci-pip.txt
-          # build/pytest drive the gate; the apothem runtime deps let the outer
+          # build/pytest drive the gate; the Apothem runtime deps let the outer
           # pytest import the source-tree test helpers (conftest) — the built
           # wheel is still installed into its own isolated venv inside the test.
           # All of them come from the hash-locked test file.

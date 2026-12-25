@@ -1,62 +1,35 @@
 ---
 title: "/a11y-audit"
-description: "/a11y-audit——针对每个渲染页面进行 WCAG 2.2 AA 无障碍审计。"
+description: "按 WCAG 2.2 AA 审计渲染后的网页。"
 machineTranslated: true
-sourceHash: "541c5f5146eea5d5"
+sourceHash: "e7275f6e180e3bfa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 无障碍审计者
-- **流水线位置：** 堡垒
+按 WCAG 2.2 AA 级检查网站的每个页面，并按页面对发现项排序。如果想要对视觉设计的评议，改用 `design-critic`。
 
-针对每个渲染页面进行 WCAG 2.2 AA 无障碍审计。
+## 用法
 
-## 规范调用
-
-```bash
-/a11y-audit
+```text
+/a11y-audit path/to/site/ or URL [--focus PAGE_OR_DIR] [--dry-run]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/site/ or URL` | 必填。构建好的网站文件夹，或可访问的预发布或生产网站的地址。 |
+| `--focus PAGE_OR_DIR` | 只检查该页面或文件夹。 |
+| `--dry-run` | 报告将检查什么，不写入任何内容。 |
 
-```bash
-/a11y-audit [path/to/site/ or URL] [--focus PAGE_OR_DIR] [--dry-run]
-```
+## 预期行为
 
-## 输入
+- 运行项目自己的无障碍工具；项目没有时，使用 axe-core、Pa11y 和 Lighthouse 等工具。有浏览器可用时，在渲染后的页面上检查键盘操作。
+- 任何工具都无法测试的部分，手动检查或记录为“not checked”。
+- 仅在你批准后检查 AAA 级。
 
-已部署或本地提供的项目网站
+## 可能出现的问题
 
-## 输出
+- **当网站的页面没有明确边界时，它不会启动**。传入 `--focus`。
+- **网站需要登录**。它会询问如何继续。
 
-无障碍发现项位于 `_inputs/a11y-audit-findings.md`
+## 写入的内容
 
-## 下游
-
-审计审查序列中的无障碍审计阶段
-
-## 工作流阶段
-
-该命令分为五个审计阶段：输入摄取、逐页审计、逐项分诊、发现项输出，以及校验门。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| 质量门 FAIL | 输出未达到标准 | 修复输出并重新运行 |
-| 缺失输入文件 | 站点路径或 URL 无法解析 | 传入已构建的站点目录或可访问的 URL |
-
-## 示例
-
-```bash
-# Dry-run to preview what would happen
-/a11y-audit --dry-run
-
-# Execute against a built site directory
-/a11y-audit path/to/site/
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [主计划套件模板](/docs/reference/commands)
+`_inputs/a11y-audit-findings.md`。见[各审计通用的规则](/docs/pipeline#rules-the-audits-share)。

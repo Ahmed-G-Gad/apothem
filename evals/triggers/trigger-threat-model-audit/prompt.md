@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Threat model this repository: apply STRIDE per element across the trust boundaries, classify the threat actors, and rate the residual risk. Report only, no edits.

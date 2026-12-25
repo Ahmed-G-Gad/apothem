@@ -1,41 +1,40 @@
 ---
-title: "Registre du portail de pré-émission — Vérification obligatoire à quinze barres"
-description: "Vérification de conformité obligatoire à quinze barres, exécutée avant l'émission de portée significative, avec les correspondances action-en-cas-d'échec et le schéma du résultat du portail."
+title: "Registre du contrôle avant émission"
+description: "Les quinze vérifications qu'une modification non triviale réussit avant d'être écrite, que faire quand l'une échoue, et le format du résultat consigné."
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Registre canonique du portail de pré-émission à quinze barres.** Ce document porte le tableau complet à quinze barres du portail et le bloc YAML du schéma du résultat du portail ; le tableau substantiel et le schéma vivent ici, opérationnalisés par `src/apothem/rules/pre-emission-gate.md`.
+Avant d'écrire toute modification [non triviale](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold), exécutez ces quinze vérifications. **Un seul échec bloque la modification : révisez jusqu'à ce que chaque vérification réussisse, puis consignez le résultat.** Après `review.round_cap` tours (3 par défaut), arrêtez-vous et signalez `BLOCKED` avec chaque vérification en échec, pour que l'utilisateur décide. La règle est `src/apothem/rules/pre-emission-gate.md`.
 
-Avant toute émission d'artefact de portée significative (selon le seuil trivial / non trivial défini dans `site/content/docs/governance/outward-conformity-registry.mdx` §1), exécute le portail de pré-émission à quinze barres. Mécanise via les hooks PreToolUse lorsque c'est possible (les greps mécaniques dans `src/apothem/conformity/*_grep.py`, orchestrés par `src/apothem/conformity/gate.py`) ; raisonne là où la mécanisation est impossible. **L'échec d'une seule barre bloque l'émission ; révise jusqu'à ce que chaque barre passe ; émets avec le résultat du portail consigné.**
+Une vérification *mécanique* est un programme dans `src/apothem/conformity/`, exécuté par le [contrôle de conformité](/docs/usage/conformity-gate). Une vérification *raisonnée* est jugée par l'assistant ou par la personne qui fait la revue. Une vérification *mixte* relève en partie d'un programme et en partie du jugement.
 
-| # | Barre | Type de vérification | Échec → action |
+| # | Critère | Type | En cas d'échec |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 agnosticisme de l'hôte | raisonnée | réviser pour correspondre aux conventions de l'hôte |
-| 2 | M2 divulgation éditoriale | raisonnée | ajouter le registre de divulgation |
-| 3 | M3 dix dimensions | mixte (mécanique + raisonnée) | réviser sur la dimension en échec |
-| 4 | M4 auto-application | raisonnée (bloc de vérification présent) | consigner le bloc de vérification |
-| 5 | M5 autorité | mécanique (grep du marqueur `<USER-CONFIRM:…>`) | réacheminer vers la surface de demande |
-| 6 | M6 expertise | raisonnée (section des lacunes mises au jour présente) | mettre les lacunes au jour ; citer |
-| 7 | M7 annotation d'options | mécanique (l'ensemble d'options porte le marqueur de recommandation) | annoter |
-| 8 | M8 caractère définitif | mécanique (grep du vocabulaire évasif) | transformer les formulations évasives en conditionnels |
-| 9 | M9 levier visuel | mixte (mécanique : date de vérification du diagramme ; raisonnée : un diagramme existe là où c'est structurel) | créer / actualiser le diagramme |
-| 10 | M10 liaison bidirectionnelle | mécanique (grep de réciprocité des liaisons) | fermer les demi-arêtes |
-| 11 | M11 sprints agiles | raisonnée (appareil de sprint instancié) | restructurer en sprints |
-| 12 | M12 rapports de phase et disposition | mécanique (grep de sortie orpheline) + raisonnée | rédiger la synthèse ; relocaliser |
-| 13 | M13 artisanat du code | mécanique (lint / formatage / vérification de types ; grep de bare-except, de nombre magique, de code commenté) | réviser |
-| 14 | M14 systémicité | mixte (mécanique : provenance du producteur ; raisonnée : déclare amont / aval / pairs / applicateurs) | déclarer ; indexer |
-| 15 | M15 prêt pour la production | mécanique (grep de production-ready-pr) + raisonnée | ajouter tests / documentation / CHANGELOG |
+| 1 | M1 agnosticisme vis-à-vis du projet hôte | raisonnée | suivre les conventions du projet |
+| 2 | M2 signalement éditorial | raisonnée | ajouter un journal des signalements |
+| 3 | M3 dix dimensions | mixte : les marques commerciales et les liens sont vérifiés par programme | réviser la dimension en échec |
+| 4 | M4 application à soi-même | raisonnée : le bloc de résultat est présent | consigner le bloc de résultat |
+| 5 | M5 autorité | mécanique : plus aucune valeur fictive `<USER-CONFIRM:…>` | [demander à l'utilisateur](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 expertise | raisonnée : les lacunes voisines sont nommées | nommer les lacunes ; citer les sources |
+| 7 | M7 annotation des options | mécanique : chaque ensemble d'options marque une recommandation | annoter |
+| 8 | M8 caractère définitif | mécanique : aucun mot évasif | transformer les formules évasives en conditions |
+| 9 | M9 recours au visuel | mixte : la date de vérification du diagramme est vérifiée par programme | dessiner ou actualiser le diagramme |
+| 10 | M10 liaison bidirectionnelle | mécanique : chaque liaison est déclarée des deux côtés | ajouter le côté manquant |
+| 11 | M11 sprints agiles | raisonnée | restructurer en sprints |
+| 12 | M12 rapports de phase et arborescence | mixte : les sorties mal placées sont trouvées par programme | écrire la synthèse ; déplacer le fichier |
+| 13 | M13 qualité du code | mécanique : `except` nu, nombres magiques, code commenté, secrets divulgués ; le lint, le format et les types sont vérifiés dans pre-commit | réviser |
+| 14 | M14 systémicité | mixte : la présence d'un producteur nommé est vérifiée par programme | déclarer et indexer le composant |
+| 15 | M15 prêt pour la production | mixte : la forme de la pull request, la stabilité des versions, les actions non épinglées et les secrets divulgués sont vérifiés par programme | ajouter tests, documentation, CHANGELOG |
 
-## 1. Schéma du résultat du portail
+## 1. Schéma du résultat du contrôle
 
-Chaque exécution du portail enregistre le résultat dans la trace de travail de l'artefact (un commentaire masqué, un bloc de métadonnées, un fichier de journal d'émission distinct — ce que permettent les conventions de l'hôte) :
+Consignez le résultat avec le travail : dans le corps du commit, la description de la pull request, le journal des changements ou un fichier séparé.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-Les marques `n/a` sont explicites et raisonnées — jamais des omissions silencieuses. Le champ `ecosystem-version` ancre le résultat du portail à un état reproductible de l'écosystème à portée utilisateur (le commit git de l'arbre source d'Apothem actif lors de l'exécution du portail — par exemple le checkout `~/.claude/` pour l'adaptateur Claude Code), afin que les audits futurs puissent rejouer le portail sur les mêmes corps de règles.
+Donnez une raison pour chaque `n/a`. Réglez `ecosystem-version` sur le commit d'Apothem dont vous avez appliqué les règles, pour que la vérification puisse être répétée plus tard.

@@ -1,12 +1,11 @@
-# SPDX-License-Identifier: MIT
-
 """Links that lead an install root, spelled inside the home, out of it.
 
 The write guard (:mod:`.install_driver_pathsafety`) checks each target below
 an install root. This module checks the folders above the root: a link there
 that leads out of the home stops an install, update, uninstall or rollback
 before anything is written, unless the operator named the folder outside the
-home by its own path. It also builds the refusal texts the CLI shows.
+home by its own path. It also builds the refusal texts the CLI shows, and
+refuses an install root as wide as the home itself.
 """
 
 from __future__ import annotations
@@ -14,6 +13,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from apothem.lib.harness_registry import public_id_for_package_key
+from apothem.lib.next_command import inline_command
 from apothem.lib.propagation import user_home
 
 from .install_driver_pathsafety import (
@@ -115,6 +116,9 @@ def link_leaving_home_refusal(
     is named. From Python 3.13 resolving a loop does not raise, so this check
     names no link for it; the write that follows cannot pass through the loop
     and stops there.
+
+    Returns:
+        The error result, or ``None``.
     """
     try:
         link = _link_leaving_home(root)
@@ -146,6 +150,10 @@ def link_refusal_text(refusal: MaterializationResult) -> str:
 
     *refusal* is a result from :func:`link_leaving_home_refusal`; the text
     names the link and the folder it leads to, for an error message.
+
+    Returns:
+        The parenthesised text; ``, to <where>`` is left out when the result does not
+        say where the link leads.
     """
     link = refusal.detail.get("symlink", refusal.path)
     leads_to = refusal.detail.get("leads_to")
@@ -170,11 +178,14 @@ def unnamed_link_text(result: MaterializationResult) -> str | None:
     """Return the link and its fix for a refusal whose message does not name them.
 
     A write refused because a link leads it out of the allowed folder keeps
-    the message ``target escapes the allowed materialization root`` and
+    the message ``target escapes the folders Apothem may write to`` and
     records the link in ``detail["symlink"]``. The text is
     ``<link> is a link to <where>. To fix it, replace the link ...``, with no
     final full stop, for a line that reports the refusal. ``None`` when
     *result* names no link, or when its message already does.
+
+    Returns:
+        The text, or ``None``.
     """
     link = result.detail.get("symlink")
     if not link or link in result.message:
@@ -197,8 +208,11 @@ def link_refusal_reason_and_fix(
     :data:`~.install_driver_pathsafety.LINK_FIX_LEAD`: the reason is the part
     before the last one (a folder name may hold the same words), and the fix
     names the link, so it is given once. An escape refusal (``target escapes
-    the allowed materialization root``) names no link in its message, so its
+    the folders Apothem may write to``) names no link in its message, so its
     reason is ``<message>: <link> is a link to <where>``.
+
+    Returns:
+        ``(reason, fix)``, or ``None``.
     """
     link = result.detail.get("symlink")
     if not link:
@@ -240,7 +254,7 @@ def refuse_link_leaving_home(
     refusal = link_leaving_home_refusal(root, operation=operation)
     if refusal is None:
         return
-    verb = "uninstall refused" if uninstall else "materialization write failed"
+    verb = "uninstall refused" if uninstall else "install stopped"
     message = f"{verb}: {refusal.message} {link_refusal_text(refusal)}"
     if uninstall:
         message += f". {refusal.detail['fix']}"
@@ -248,3 +262,48 @@ def refuse_link_leaving_home(
         message,
         MaterializationRun(harness=harness_name, dry_run=dry_run, results=(refusal,)),
     )
+
+
+def refuse_wide_root(
+    harness_name: str,
+    root: Path,
+    problem: str | None,
+    *,
+    operation: str,
+    dry_run: bool = False,
+) -> None:
+    """Raise when *problem* says *root* is too wide a folder to install into.
+
+    *problem* is the text of
+    :func:`apothem.lib.tool_folder.whole_folder_problem`, ``None`` for a folder
+    that is fine. Run before an install or update writes anything. An uninstall,
+    a rollback and a verify never call this, so an install an earlier release
+    recorded in such a folder can still be checked and removed.
+
+    Raises:
+        MaterializationError: When there is a problem.
+    """
+    if problem is None:
+        return
+    uninstall = inline_command(
+        "uninstall", harness=public_id_for_package_key(harness_name)
+    )
+    fix = (
+        "Set the variable to a folder of its own. An install already in this "
+        f"folder can still be removed with: {uninstall}"
+    )
+    refusal = _result("error", operation, root, problem, detail={"fix": fix})
+    raise MaterializationError(
+        f"install refused: {problem}. {fix}",
+        MaterializationRun(harness=harness_name, dry_run=dry_run, results=(refusal,)),
+    )
+
+
+def relative_root_warnings(
+    root: Path, note: str | None, *, operation: str
+) -> list[MaterializationResult]:
+    """Return the warning *note* about the variable that gives *root*, if any.
+
+    *note* is the text of :func:`apothem.lib.tool_folder.relative_folder_note`.
+    """
+    return [] if note is None else [_result("warning", operation, root, note)]

@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Filler-Laden Prose
 
 In this section, we will describe how the scheduler works. Before diving in,

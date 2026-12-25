@@ -1,23 +1,13 @@
 ---
 title: "GLM (Z.ai)"
-description: "設定可能なモデルバックエンドとしての GLM (Z.ai) 向けの Apothem ハーネスアダプター。"
+description: "Apothem が書き込むファイルを使い、互換性のあるコーディングツールを Z.ai の GLM モデルに向ける方法: 3 つのエンドポイント、設定する変数、あなたに任されるモデルの選択。"
 machineTranslated: true
-sourceHash: "88951a3c879e8074"
+sourceHash: "9d4c6182cc88b67a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **ベンダー：** Z.ai
-- **インストール名：** `glm`
-- **ステータス：** GA
-- **ネイティブ設定：** `<project>/.apothem/providers/glm.toml`
+GLM は Z.ai のモデル群で、Apothem がスキルやルールを追加するツールではありません。インストールは、互換性のあるコーディングツールが GLM を使うために必要なアドレスと設定を書いたファイルを、プロジェクトに 1 つ書き込みます。このアダプターは一般提供（GA）です。
 
-`glm` アダプターは、GLM (Z.ai) を**モデルバックエンド**として設定します。
-Anthropic 互換または OpenAI 互換のプロトコルを話すツールを、バックエンドのベース URL とキーを設定することで GLM に向け、他のものと同様に `--harness glm` でアダプターを選択します。
-アダプターは、Z.ai が挙げる各エンドポイントを記録したプロバイダー設定ファイルを書き込むため、互換性のある任意のツールを GLM モデルファミリーに接続できます。
-
-Z.ai は独自のファーストパーティのコーディングツールである ZCode も提供しており、Z.ai の[ドキュメント](https://docs.z.ai/devpack/tool/zcode)はこれを「Agentic Development Environment」と呼んでいます。
-このアダプターは ZCode を設定しません。
-Apothem は ZCode 自身の設定面を確認していないため、アダプターはそれ向けには何も書き込みません。
+Z.ai にはファーストパーティのコーディングツール ZCode もあり、その[ドキュメント](https://docs.z.ai/devpack/tool/zcode)は "Agentic Development Environment" と呼んでいます。Apothem は ZCode を設定せず、ZCode がどのファイルを読むかも確認していません。
 
 ## インストール
 
@@ -25,109 +15,49 @@ Apothem は ZCode 自身の設定面を確認していないため、アダプ�
 apothem install --harness glm --project /path/to/project
 ```
 
-アダプターは、GLM バックエンドのエンドポイントと、オペレーターが設定可能なプレースホルダーを記録した、プロジェクトスコープのプロバイダーファイルを 1 つ書き込みます。
+`--harness all` は GLM を省くため、名前を指定してインストールしてください。次に `<project>/.apothem/providers/glm.toml` を開き、各 `<...>` プレースホルダーを置き換え、ファイルに記載された変数をあなたのツール向けに設定してください。Apothem は実際のキーを書き込みません。プロファイルからこのファイルに追加されるものはありません。
 
-**書き込まれるファイル：** `<project>/.apothem/providers/glm.toml`、および
-プロジェクトへのインストールが毎回作成するデータフォルダー（デフォルトは `.apothem/`。
-`contexts/`、`learning/`、`memory/`、`plans/`）。
+インストールは、プロジェクトのデータフォルダー `.apothem/` も作成します。
 
-## プロファイルからネイティブ設定へのマッピング
+## エンドポイント
 
-プロバイダーファイルは 3 つのバックエンドを記録します。
-Anthropic 互換バックエンドは、ベース URL `https://api.z.ai/api/anthropic` を使用します。Anthropic プロトコルを話すツールは、`ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`、および任意で `API_TIMEOUT_MS` を設定することで GLM へルーティングされます。
-ファイル内の `[backends.anthropic_compatible.env]` テーブルには、これらの変数に加えて `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` も列挙されており、これらはツールの opus、sonnet、haiku の役割を GLM のモデルに対応付けます。
-OpenAI 互換バックエンドは、OpenAI Chat Completions プロトコルを使うツール向けで、ベース URL `https://api.z.ai/api/coding/paas/v4` を使用します。
-OpenAI Responses バックエンドは `https://api.z.ai/api/v1` を使用します。Z.ai の[クイックスタート](https://docs.z.ai/devpack/quick-start)は、このプロトコルを使うツール向けにこれを挙げています。
-認証トークンは、あなた自身の Z.ai キーに置き換えるプレースホルダーです。Apothem が本物のシークレットを書き込むことは決してありません。
-モデル ID はバージョンによって変わりやすいため、Apothem はどれもピン留めしません。ファイルには `<GLM_MODEL_ID>` プレースホルダーが含まれており、最新の [Z.ai ドキュメント](https://docs.z.ai/devpack/tool/claude)を参照して埋めます。
-共有プロファイルの内容がこのファイルに入ることはありません。これは固定のテンプレートです。
+| ツールが使う API | ベース URL | 変数 |
+| --- | --- | --- |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`、必要に応じて `API_TIMEOUT_MS`、加えて [3 つのモデルの役割](#モデルを選ぶ) |
+| OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`、`OPENAI_API_KEY` |
+| OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`、`OPENAI_API_KEY` |
 
-### 役割からモデルへのマッピング
+Z.ai はこれらを [quick-start](https://docs.z.ai/devpack/quick-start) に掲載しています。モデル ID を直接指定するツール向けに、ファイルには `default`、`fast`、`reasoning` を持つ `[models]` テーブルもあります。
 
-役割からモデルへのマッピングについての Z.ai 自身の記述は食い違っているため、ファイルは 3 つの `ANTHROPIC_DEFAULT_*_MODEL` の値をプレースホルダーのまま残し、その上に `TODO(clarify)` コメントを置きます。
-どのマッピングを使うかはあなたが決めます。
+**ブラウザーとデスクトップ:** 該当しません。GLM はモデルのバックエンドなので、GLM を使うツール側で決まります。
 
-- ベンダーの Anthropic 互換セットアップガイドにある手動の `settings.json` の例は、opus と sonnet を `glm-5.4[1m]` に、haiku を `glm-5.3-flash[1m]` に対応付け、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` を `1000000` に設定します。
-- 同じガイドに記載されたデフォルトのマッピングは、3 つの役割すべてに `GLM-5.3-Flash` を挙げています。
-- Z.ai の `@z_ai/coding-helper` ツールは、デフォルトで `glm-5.3-flash` を使い、3 つの役割すべてに `[1m]` を付加し、コンパクションウィンドウとして `1000000`（`glm-5.4` では `512000`）を書き込みます。
+## モデルを選ぶ
 
-Apothem はこれらの値のどれもピン留めせず、それらの間で選択もしません。
+`ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` は、各役割を担う GLM モデルを指定します。Z.ai 自身の記述は食い違っているため（2026-11-28 閲覧）、Apothem はどれかを選ばず、ファイルにはプレースホルダーを入れています。
 
-## 互換性に関する注意
+| 情報源 | Opus と sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
+| --- | --- | --- | --- |
+| [Setup guide](https://docs.z.ai/devpack/tool/claude) の手動 `settings.json` の例 | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `1000000` |
+| 同じガイドの既定の対応 | `GLM-5.3-Flash` | `GLM-5.3-Flash` | 記載なし |
+| [Model-switching guide](https://docs.z.ai/devpack/latest-model) | `glm-5.4[1m]` | `glm-5.4[1m]` | `1000000` |
+| Z.ai のセットアップツール `@z_ai/coding-helper` | `glm-5.3-flash[1m]` | `glm-5.3-flash[1m]` | `1000000`、`glm-5.4` の場合は `512000` |
 
-GLM バックエンドはルール、コマンド、スキル、フックのための面を公開しないため、アダプターはバックエンドのプロバイダーファイルを書き込み、それらの面には何も書き込みません。
-ZCode がそのような面を公開しているかどうかを、Apothem は確認していません。
-すべてのプロジェクトへのインストールと同様に、GLM のインストールも Apothem のデータフォルダー（デフォルトは `<project>/.apothem/`）を作成します。
-あなたの Z.ai キーとモデル ID の選択は、オペレーターの所有のままです。
-アダプターが依拠するベンダー面の規約は `src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md` にピン留めされており、公開中の Z.ai ドキュメントに対してスナップショットが取られています。
+モデル ID はよく変わります。現在の ID はセットアップガイドで確認してください。
 
-GLM は Z.ai の GLM モデルファミリーを実行します。
-現在のバックエンド、モデル、Anthropic 互換の設定面については、[ベンダーの設定リファレンス](https://docs.z.ai/devpack/tool/claude)を参照してください。
+## 確認・更新・アンインストール
 
-## 検証
+このファイルは、いったん作成されるとあなたのものになるため、[共通のルール](/docs/harnesses#check-update-and-uninstall)には従いません。
 
-```bash
-apothem verify --harness glm --project /path/to/project
-```
+- **verify** は、ファイルがあり、空でないことだけを確認します。
+- **インストールと更新は、このファイルを上書きしません。** ファイルがない場合にのみ書き込みます。新しいテンプレートを使うには、自分のファイルを退避させ、`apothem update --harness glm --project /path/to/project` を実行して、値をコピーし直してください。
+- **アンインストールがファイルを削除するのは、あなたが一度も編集しておらず**、Apothem が作成した場合だけです。先にバックアップを保存します。以前のリリースの未編集ファイルは、インストール記録で Apothem が書き込んだとわかる場合が対象です。記録がない場合は、現在のテンプレートの完全なコピーだけを削除します。
 
-verify コマンドは次のことを確認します。
-
-1. ネイティブ設定が想定されたパスに存在すること。
-2. プロバイダーファイルが存在し、空でないこと。
-3. アダプター固有の検証ルーチンが成功を報告すること。
-
-## 更新
-
-```bash
-apothem update --harness glm --project /path/to/project
-```
-
-プロバイダーファイルは、いったん存在すればあなたのものです。
-`install` と `update` はどちらも、`.apothem/providers/glm.toml` が存在しない場合にのみテンプレートを書き込み、その後はどちらもそれを決して上書きしないため、あなたのキー参照とモデルの選択はすべての再実行を経ても残ります。
-より新しいテンプレートを取り込むには、自分のファイルを別の場所へ移動し、`update` を実行してから、自分の値を新しいファイルにコピーしてください。
-
-## アンインストール
-
-```bash
-apothem uninstall --harness glm --project /path/to/project
-```
-
-プロバイダーファイルを削除するのは、Apothem がそれを作成し、かつ編集されていないテンプレートのままである場合のみで、その際は先に Apothem のバックアップルート配下にバックアップします。
-以前のリリースが書き込んだ未編集のファイルも、プロジェクトに対する Apothem のインストール記録がそのファイルを書き込んだことを示していれば対象になります。マニフェストは、そのプロジェクトがこれまでに出荷した各テンプレートのダイジェストを記録しています。
-インストール記録がない場合は、現在のテンプレートと完全に一致するコピーだけが削除されます。
-あなたが作成または編集したファイルはそのまま残されます。
-共有プロファイルの YAML と Apothem エンジンには影響しません。
-
-## コンフォーミティゲート
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-プロジェクトのフォルダーから実行します。Windows では、`python3` の代わりに `python` を使い、
-フルパスを指定します。Windows PowerShell と cmd は `~` を展開しないためです。
-PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、
-cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。このパスは
-インストーラーがエンジンを置く場所で、`-E -s` はあなたの `PYTHONPATH` とユーザーの
-site-packages をゲートから締め出します。両者とその他のインストールについては
-[コンフォーミティゲート](/docs/conformity-gate)で説明しています。
-
-## トラブルシューティング
+## 問題と対処法
 
 | 症状 | 対処 |
-|---------|-----|
-| 設定ファイルが見つからない | `apothem install --harness glm --project /path/to/project` を再実行する |
-| 検証が失敗した | プロバイダーファイルが存在しないか、空である。存在しない場合は、`apothem update --harness glm --project /path/to/project` を実行する。空の場合は、先に `.apothem/providers/glm.toml` を別の場所へ移動してから、`update` を実行し、再度検証する |
-| 想定外の設定内容 | `.apothem/providers/glm.toml` を直接編集する。Apothem が既存のファイルを書き換えることはなく、共有プロファイルがそこに何かを加えることもない。新しいテンプレートが必要な場合は、ファイルを別の場所へ移動してから `apothem update --harness glm --project /path/to/project` を実行する |
+| --- | --- |
+| ファイルがない | `apothem update --harness glm --project /path/to/project` を実行してください |
+| ファイルはあるのに `verify` が失敗する | ファイルが空です。退避させて同じ update を実行し、もう一度 verify してください |
+| 内容が期待と違う | ファイルを編集してください。Apothem は書き直しません。新しいテンプレートが必要な場合は、ファイルを退避させて update を実行してください |
 
-## 設定ノブ
-
-| フラグ | デフォルト | 説明 |
-|------|---------|-------------|
-| `--dry-run` | `false` | ファイルを書き込まずにインストールをプレビューする。 |
-
-## 関連項目
-
-- [すべてのハーネス](/docs/harnesses) — サポート対象ツールの完全なカタログ
-- [インストールガイド](/docs/install) — このハーネスに Apothem をインストールする
-- [`apothem harnesses` リファレンス](/docs/cli-reference/harnesses) — CLI からアダプターを一覧表示して調べる
+どのツールでも共通の内容: [コンフォーミティゲート](/docs/harnesses#conformity-gate)、[よくある問題](/docs/harnesses#common-problems)。

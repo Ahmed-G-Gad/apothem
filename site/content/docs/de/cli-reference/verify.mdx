@@ -2,13 +2,13 @@
 title: "verify"
 description: "CLI-Referenz für den Befehl apothem verify."
 machineTranslated: true
-sourceHash: "59061a40efe2af6f"
+sourceHash: "c34e2dd71b18f9c8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Verifiziert die Installation eines Harness-Adapters.
+Prüft, ob das, was Apothem für einen Harness installiert hat, vorhanden und gültig
+ist. Der Exit-Code ist nur dann 0, wenn jeder ausgewählte Harness besteht.
 
-## Übersicht
+## Syntax
 
 ```
 apothem verify --harness NAME|all [--profile PATH] [--project PATH]
@@ -16,127 +16,90 @@ apothem verify --harness NAME|all [--profile PATH] [--project PATH]
                 [--format plain|json] [--json] [--no-color]
 ```
 
-Ruft die `verify()`-Implementierung jedes ausgewählten Adapters auf. Endet nur
-dann mit Exit-Code 0, wenn alle ausgewählten Adapter melden, dass ihre
-verwalteten Ziele vorhanden und gültig sind. Ohne `--profile` ist die Prüfung
-**strukturell** — jedes verwaltete Ziel muss vorhanden und gültig sein. Mit
-`--profile` verlangt die Prüfung zusätzlich **Profiltreue**, sodass eine
-vorhandene, aber abgedriftete Installation bei verify durchfällt; die Prüfung
-beantwortet also „Ist DIESES Profil originalgetreu installiert?“ statt nur
-„Existiert es?“. Zeilenenden zählen nicht, daher besteht auch eine Datei, die
-mit CRLF- oder CR-Zeilenenden gespeichert wurde.
-In beiden Fällen fällt eine Datei, in der Apothem einen verwalteten Block hält,
-bei verify durch, solange sie einen BEGIN-Marker enthält, der keinen
-vollständigen Block beginnt, etwa einen, dessen END-Marker fehlt (siehe
-[Fehlerbehebung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker)),
-zwei oder mehr vollständige Blöcke zwischen den Markern von Apothem (siehe
-[Eine Datei enthält zwei Blöcke zwischen den Markern von Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers))
-oder keinen vollständigen Block, aber Markerpaare, die Apothem nicht von Ihrem
-Text unterscheiden kann, etwa wenn sein Block in einem Codeblock von Ihnen steht
-(siehe
-[Apothem kann seinen Block nicht von Ihrem Text unterscheiden](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)).
-Eine Aktualisierung behält einen solchen Marker bei oder lässt eine solche Datei
-unverändert, daher behebt `apothem update` den Fehlschlag nicht.
-Geprüft werden die Dateien, in die die Installation des Harness einen Block
-schreibt, und die Dateien, die seine Installationsdatensätze seit der letzten
-abgeschlossenen Deinstallation auflisten, einschließlich einer Regeldatei in
-einem OpenClaw-Workspace, den die Installation nicht mehr verwendet. Ein Marker
-in einer eigenen Datei von Ihnen, etwa der Notizdatei eines Projekts, lässt die
-Prüfung nicht fehlschlagen. Ohne Installationsdatensatz werden `CLAUDE.md` und
-das Profildokument nicht geprüft: Nur der Datensatz zeigt, dass die Installation
-sie geschrieben hat. Das verify von OpenClaw schlägt dennoch fehl, ohne die Datei
-zu nennen, wenn die Regeldatei in einem gefundenen Workspace keinen vollständigen
-Block oder einen BEGIN-Marker enthält, der keinen beginnt.
-Die fehlgeschlagene Zeile nennt jede solche Datei und sagt, was zu korrigieren
-ist: die Zeile des verirrten Markers, mit nummerierten Schritten, die diese Zeile
-und jede andere BEGIN-Markerzeile außer der, die den Block von Apothem öffnet,
-ändern, einschließlich eines BEGIN-Markers, den Sie in Code zitieren, für jede
-Datei einzeln (der Hinweis sagt auch, den END-Marker nicht stattdessen wieder
-hinzuzufügen, was zwei Apothem-Blöcke hinterließe, sobald eine Installation oder
-Aktualisierung den Block von Apothem getrennt davon geschrieben hat); jeden
-vollständigen Block mit seinen Zeilen; oder, bei Markerpaaren, die Apothem nicht
-von Ihrem Text unterscheiden kann, die Zeilen jedes Paares, wie sie gelesen
-werden und wie sie zu beheben sind, zusammen mit jedem BEGIN-Marker, der kein
-Markerpaar beginnt.
-Für eine OpenClaw-Regeldatei, die eine Aktualisierung nur schreibt, solange sie
-in das Limit je Datei von OpenClaw passt, sagt der Hinweis, dass die nächste
-Aktualisierung den Block von Apothem schreibt, wenn die Datei dann in dieses
-Limit passt, auf das alter Apothem-Text, den Sie behalten, angerechnet wird
-(siehe
-[Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)).
-Im Plain-Modus folgt der Zeile eine `Note:`-Zeile, wobei die Zeile dann den
-erwarteten Pfad weglässt, und die JSON-Zeile erhält ein `stray_begin`-Objekt mit
-den `files` und einer `message`.
+## Was geprüft wird
 
-Für einen Adapter, der Skills in Ihr Home-Verzeichnis schreibt, prüft verify
-außerdem, dass jeder erwartete Skill-Ordner mit einer `SKILL.md` existiert,
-gleichgültig, welche Installation ihn geschrieben hat, sodass ein Rechner, auf dem
-nur eines der Werkzeuge installiert ist, die sich einen Ordner teilen, die
-Prüfung besteht. Sie schlägt fehl, wenn ein Ordner fehlt und wenn ein Ordner mit
-dem Namen eines Apothem-Skills zu etwas gehört, das Apothem nicht geschrieben
-hat. Eine fehlgeschlagene Zeile sagt, welcher Fall vorliegt: Im Plain-Modus folgt
-ihr eine `Note:`-Zeile, und in der JSON-Zeile listet ein `user_level`-Objekt
-`missing`-, `unlisted`- und `unproven`-Pfade sowie eine `message` auf. Führen Sie
-[`install`](/docs/cli-reference/install) aus, um einen fehlenden Ordner
-wiederherzustellen; benennen Sie einen fremden Ordner um oder verschieben Sie ihn
-und führen Sie dann [`update`](/docs/cli-reference/update) aus. Ein
-`unproven`-Ordner ist einer, bei dem Apothem nicht nachweisen kann, dass es ihn
-geschrieben hat. Die Installationen, die ihn aufgelistet haben, liegen in
-Ordnern, die nicht mehr existieren, keine Apothem-Dateien enthalten oder nicht
-gelesen werden können, oder sie listen ihn nicht mehr auf. Und er enthält nicht
-genau die Dateien, die sie aufgezeichnet haben (siehe
-[`install`](/docs/cli-reference/install)). Sie haben ihn angelegt oder
-bearbeitet, oder ein früheres Release hat ihn geschrieben, ohne seine Dateien
-aufzuzeichnen. Der Hinweis nennt jeden solchen Ordner und gibt die zwei Wege der
-Installationswarnung an. Um ihn zu behalten, lassen Sie ihn, wo er ist. Um die
-Version von Apothem zu verwenden, verschieben Sie ihn aus dem Skills-Ordner und
-führen Sie dann `update` für diesen Harness aus; für einen Harness mit
-Projekt-Geltungsbereich nennt der Hinweis `--project`, für die Shell so
-quotiert, wie doctor es quotiert, oder in Worten. Ein Ordner, der bereits das
-enthält, was dieses Release schreibt, wird nie genannt, da eine Installation
-ihn behält. Verify sucht nur für einen installierten Harness nach unproven- und
-unlisted-Ordnern, daher nennt `verify --harness all` sie nur unter den
-installierten Harnesses.
+- **Dateien.** Jede Datei, die Apothem für den Harness verwaltet, ist vorhanden und
+  gültig. Ohne `--profile` ist das die gesamte Prüfung.
+- **Ihr Profil.** Mit `--profile` muss der installierte Inhalt außerdem zu diesem
+  Profil passen. Eine Installation, die vorhanden, aber veraltet ist, fällt also
+  durch. Zeilenenden zählen nicht.
+- **Apothems Block.** Eine Datei, die Sie sich mit Apothem teilen, etwa `AGENTS.md` oder
+  `CLAUDE.md`, muss den Block zwischen Apothems Markierungen enthalten. Ohne ihn schlägt
+  die Prüfung fehl, und ein `Note:` nennt die Datei und den Befehl `apothem update`, der
+  den Block zurückschreibt und Ihren eigenen Text behält. Würde diese Aktualisierung
+  [die Datei ablehnen](/docs/cli-reference/install#a-file-apothem-may-not-write), weil sie
+  ein Link oder kein UTF-8-Text ist, sagt der Hinweis zuerst, was zu ändern ist. `CLAUDE.md`
+  und das Profildokument (`apothem/rules/00-apothem-profile.md`) zählen, solange Apothem ein
+  Protokoll der Installation hat, eine Regeldatei in einem OpenClaw-Workspace, solange
+  dieses Protokoll sie aufführt.
+- **Markierungszeilen.** Eine Datei, in der Apothem einen Block führt, fällt durch,
+  solange sie
+  [eine BEGIN-Markierung ohne END-Markierung](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker),
+  [zwei Blöcke zwischen Apothems Markierungen](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers)
+  oder
+  [Markierungen, die Apothem nicht von Ihrem Text unterscheiden kann](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text),
+  enthält. Ein `Note:` nennt die Datei, die Zeilen und eine nummerierte Korrektur.
+  `apothem update` behebt das nicht. Dateien, die nur ein früheres
+  Installationsprotokoll aufführt, zählen ebenfalls, eine eigene Datei von Ihnen
+  dagegen nicht. Ohne Installationsprotokoll werden `CLAUDE.md` und das Profildokument
+  nicht geprüft, und eine Regeldatei in einem OpenClaw-Workspace fällt durch, ohne
+  genannt zu werden (siehe
+  [Open-Claw](/docs/harnesses/open-claw#rules-in-each-workspace)).
+- **Skills in Ihrem Home-Verzeichnis.** Bei einem Harness, der sie dort ablegt, hat
+  jeder erwartete Skill-Ordner eine `SKILL.md`, gleich welche Installation sie
+  geschrieben hat.
 
-Auf eine Zeile, ob verifiziert oder nicht, kann ein Hinweis folgen. Wenn das,
-was Apothem geschrieben hat, vorhanden ist, aber eine Datei von Ihnen das
-Werkzeug daran hindert, es zu laden, nennt eine `Note:`-Zeile diese Datei, und
-`warnings` im JSON-Umschlag erhält einen Eintrag mit
-`"operation": "instruction_override"` (beschrieben unter
-[`install`](/docs/cli-reference/install)). Eine solche Datei ist eine
-`AGENTS.override.md` mit Text neben der `AGENTS.md`, die
-[ein unterstütztes Werkzeug](/docs/harnesses/codex#compatibility-notes) aus
-seinem Home-Ordner lädt. Andere sind Dateien, die
-[OpenCode 1](/docs/harnesses/opencode#compatibility-notes) aus seinem
-Konfigurationsordner lädt: eine `opencode.jsonc` mit einer eigenen
-`instructions`-Liste sowie eine `config.json`, `opencode.json` oder
-`opencode.jsonc`, die OpenCode 1 überhaupt nicht laden kann. Der Hinweis lässt
-die Prüfung nicht fehlschlagen. Es gibt keinen Hinweis, wenn der Apothem-Block
-nicht in dieser `AGENTS.md` steht oder wenn `opencode.json` keinen Eintrag
-auflistet, den die Installation geschrieben hat; der Hinweis für eine
-`opencode.json`, die OpenCode 1 nicht laden kann, setzt nur voraus, dass das
-Profildokument, das die Installation schreibt, den Apothem-Block enthält.
+Fällt ein Skill-Ordner durch, sagt ein `Note:`, welcher Fall vorliegt:
 
-Ein Durchlauf mit `--harness all` berücksichtigt `exclude_harnesses` im Profil —
-dieselben Ausschlüsse, die der `install`/`update`-Batch angewendet hat —, sodass
-verify einen bewusst ausgeschlossenen Harness niemals als fehlend meldet. Die
-Ausschlüsse stammen aus `--profile`, wenn angegeben, andernfalls aus dem
-Standardprofil; ist das Standardprofil nicht lesbar oder fehlt es, fällt der
-Durchlauf auf die vollständige Registry zurück.
+| Fall | Was zu tun ist |
+| --- | --- |
+| Fehlt | Führen Sie [`install`](/docs/cli-reference/install) aus. |
+| Nicht von Apothem geschrieben, unter dem Namen eines Apothem-Skills | Benennen Sie Ihren Ordner um oder verschieben Sie ihn und führen Sie dann [`update`](/docs/cli-reference/update) aus. |
+| Apothem kann nicht nachweisen, dass es ihn geschrieben hat: Sie haben ihn angelegt oder bearbeitet, oder ein früheres Release hat seine Dateien nicht erfasst | Um ihn zu behalten, lassen Sie ihn an seinem Platz; die Prüfung schlägt dann weiterhin fehl. Um Apothems Version zu verwenden, verschieben Sie ihn aus dem Skills-Ordner und führen dann `update` für diesen Harness aus, bei einem projektbezogenen Harness mit `--project`. |
+
+`--harness all` überspringt wie `install` die `exclude_harnesses` des Profils. Sie
+stammen aus `--profile` oder sonst aus dem Standardprofil. Fehlt dieses oder ist es
+nicht lesbar, weist eine Warnung darauf hin, und jeder Harness wird geprüft.
+
+## Was ausgegeben wird
+
+Eine Zeile je Harness. Fällt ein Harness durch, endet die Zeile mit dem Befehl
+`apothem update`, der ihn repariert, sagt, dass er nicht installiert ist, oder ihr
+folgen Hinweise mit den Schritten:
+
+```text
+✓ codex is verified at /home/you/.codex/AGENTS.md
+✗ qwen-code is NOT verified (expected path: /home/you/.qwen/settings.json); to repair it, run: apothem update --harness qwen-code
+✗ opencode is NOT verified (expected path: /home/you/.config/opencode/opencode.json); it is not installed
+✗ gemini-cli is NOT verified
+  Note: /home/you/app/GEMINI.md holds no Apothem block; to write the block back and keep your own text, run: apothem update --harness gemini-cli --project "/home/you/app"
+```
+
+## Hinweise, die die Prüfung nicht scheitern lassen
+
+Ein `Note:` (in JSON ein `warnings`-Eintrag mit
+`"operation": "instruction_override"`) nennt eine Datei von Ihnen, die das Werkzeug
+daran hindert, das von Apothem Geschriebene zu laden:
+
+- eine `AGENTS.override.md` mit Text neben der `AGENTS.md`, die
+  [ein unterstütztes Werkzeug](/docs/harnesses/codex#compatibility-notes) aus seinem
+  eigenen Ordner lädt;
+- eine `opencode.jsonc` mit eigener `instructions`-Liste oder eine Konfigurationsdatei,
+  die [OpenCode 1](/docs/harnesses/opencode#compatibility-notes) nicht laden kann.
 
 ## Optionen
 
 | Option | Beschreibung |
 |---|---|
-| `--harness NAME` | Zu verifizierender Harness-Adapter oder `all` für die registry-weite Menge (erforderlich). |
-| `--profile PATH` | YAML-Datei des gemeinsamen Profils, gegen die die Treue geprüft wird. Ohne die Option ist die Prüfung rein strukturell. |
-| `--project PATH` | Projektwurzel für Harnesses mit Projekt-Geltungsbereich. |
-| `--quiet`, `-q` | Unterdrückt informative Ausgaben; nur Fehler werden ausgegeben. |
-| `--verbose`, `-v` | Wird zur Einheitlichkeit mit anderen Befehlen akzeptiert; dieser Befehl gibt keine zusätzliche Ausgabe aus. |
+| `--harness NAME` | Zu verifizierender Harness oder `all` (erforderlich). |
+| `--profile PATH` | Profil, mit dem der installierte Inhalt verglichen wird. |
+| `--project PATH` | Projektordner. Erforderlich, wenn ein projektbezogener Harness ausgewählt ist, also auch mit `all`, sofern das Profil nicht alle ausschließt. |
+| `--quiet`, `-q` | Gibt nur Fehler aus. |
+| `--verbose`, `-v` | Wird aus Gründen der Einheitlichkeit akzeptiert; gibt nichts zusätzlich aus. |
 | `--format plain\|json` | Ausgabeformat (Standard: `plain`). |
 | `--json` | Kurzform für `--format json`. |
-| `--no-color` | Deaktiviert ANSI-Farbcodes in der Ausgabe. |
-| `-h`, `--help` | Zeigt die Hilfe an und beendet den Befehl. |
+| `--no-color` | Schaltet ANSI-Farbcodes in der Ausgabe ab. |
+| `-h`, `--help` | Zeigt die Hilfe und beendet den Befehl. |
 
 ## JSON-Ausgabe
 
@@ -167,28 +130,35 @@ Durchlauf auf die vollständige Registry zurück.
 }
 ```
 
-Wenn ein ausgewählter Harness fehlt oder ungültig ist, lautet `status` `error`,
-die fehlschlagende Ergebniszeile trägt `verified: false`, und der Prozess endet
-mit dem Code 1.
+Fällt ein Harness durch, ist `status` gleich `"error"`, und seine Zeile hat
+`"verified": false`. Die Zeile kann außerdem enthalten:
+
+- `drift`, wenn Sie `--profile` übergeben (siehe
+  [`status`](/docs/cli-reference/status));
+- `missing_block` mit den `files`, die Apothems Block enthalten müssen und ihn nicht
+  enthalten, und einer `message`;
+- `stray_begin` mit den `files`, deren Markierungszeilen korrigiert werden müssen,
+  und einer `message`;
+- `user_level` mit den Skill-Ordnern unter `missing`, `unlisted` (nicht von Apothem
+  geschrieben) und `unproven` und einer `message`.
 
 ## Beispiele
 
 ```bash
 apothem verify --harness claude-code
-apothem verify --harness claude-code --json
-apothem verify --harness all --project .
+apothem verify --harness claude-code --profile ~/.config/apothem/profile.yaml
+apothem verify --harness all --project . --json
 ```
 
 ## Exit-Codes
 
 | Code | Bedeutung |
 |---|---|
-| 0 | Harness verifiziert — alle verwalteten Ziele vorhanden und gültig |
-| 1 | Harness nicht verifiziert — verwaltete Ziele fehlen oder sind ungültig |
-| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Unter `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
+| 0 | Jeder ausgewählte Harness hat bestanden. |
+| 1 | Ein Harness ist durchgefallen, oder ein erwarteter Fehler hat die Prüfung abgebrochen. |
+| 64 | Verwendungsfehler: eine unbekannte Option oder ein unbekannter Befehl oder ein fehlender oder ungültiger Optionswert. Mit `--json` ist der Fehler ein JSON-Umschlag mit dem Code `cli.usage`. |
 
 ## Siehe auch
 
-- [apothem install](/docs/cli-reference/install) — installiert eine Harness-Konfiguration
-- [apothem update](/docs/cli-reference/update) — wendet das aktuelle Profil erneut auf einen Harness an
-- [apothem doctor](/docs/cli-reference/doctor) — systemweite Installationsdiagnose
+- [apothem status](/docs/cli-reference/status): Installationsstand und Abweichung für jeden Harness
+- [apothem doctor](/docs/cli-reference/doctor): Prüfungen der gesamten Einrichtung

@@ -1,674 +1,232 @@
 ---
-title: "Apothem への貢献 — 開発者ガイド"
-description: "正規スキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、ヘルパー、スキル、フックを作成し、Apothem エコシステムを保守・拡張します。"
+title: "Apothem への貢献: 開発者ガイド"
+description: "正規のスキーマ、フロントマターの要件、検証手順に沿ってルール、コマンド、サブエージェント、スキル、フックを作成し、Apothem のエコシステムを保守・拡張します。"
 machineTranslated: true
-sourceHash: "91b9fc9ddab9769b"
+sourceHash: "dcd48691f77f86be"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-このガイドは、開発者が SOTA の品質基準で Apothem エコシステムを保守・拡張するのを支援します。
+ルール、コマンド、サブエージェント、スキル、フック、ハーネスアダプターの追加や変更の方法と、そのテスト方法を説明します。セットアップ、コミットとプルリクエストのルール、編集後に再生成するファイルは [`CONTRIBUTING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md) を参照してください。
 
-## クイックリファレンス: アーティファクトの種類
+## 成果物の種類を選ぶ
 
-このガイドは 5 種類のアーティファクトを扱い、それぞれに固有の目的があります。
-ルール、コマンド、ヘルパー、スキルは YAML フロントマターを持ちます。フックは `hooks.json` と `settings.json` に登録され、フロントマターを持ちません。
-出力スタイルは、`name` と `description` の 2 つの必須フロントマターキーを持つ、さらに別のアーティファクトクラスです。[フロントマタースキーマ](/docs/reference/frontmatter-schema)を参照してください。
+| 成果物 | パス | 追加する場面 |
+| -------- | ---- | ------------ |
+| **ルール** | `src/apothem/rules/*.md` | ある振る舞いを、どの作業でも守らせたい |
+| **コマンド** | `src/apothem/commands/*.md` | ユーザーが複数ステップのワークフローを `/command-name` として意図的に開始する |
+| **サブエージェント** | `src/apothem/agents/*.md` | 同じ作業を何度も任せる（監査、探索、確認） |
+| **スキル** | `src/apothem/skills/{name}/SKILL.md` | 再利用できる手法を、要求が一致したときに読み込ませたい |
+| **フック** | `src/apothem/hooks/`、`hooks.json`、`settings.json` | ライフサイクルイベントで何かを必ず実行する |
 
-| アーティファクト | パス | 目的 | 作成する時機 |
-| -------- | ---- | ------- | -------------- |
-| **ルール** | `src/apothem/rules/*.md` | 振る舞いに関するマンデート、または運用上の指令 | 新しい原則、ポリシー、またはガバナンスマンデートが確立されたとき |
-| **コマンド** | `src/apothem/commands/*.md` | 複雑なワークフロー向けのスラッシュコマンド（`/command-name`） | 新しい複数ステップのユーザーワークフロー |
-| **ヘルパー** | `src/apothem/agents/*.md` | 並行タスク向けの永続的な委任ワーカー定義 | 新しく繰り返し発生する専門タスク（監査、探索、品質チェック） |
-| **スキル** | `src/apothem/skills/{name}/SKILL.md` | 検出シグナルを伴う再利用可能な手法 | 新しい、検出可能で再利用可能な手法パターン |
-| **フック** | `src/apothem/hooks/` + `hooks.json` + `settings.json` | イベントをトリガーとする検証または状態管理 | 新しいライフサイクルイベント、または検証のニーズ |
+出力スタイルもその一種です。[フロントマタースキーマ](/docs/reference/frontmatter-schema)を参照してください。1 つの名前はコマンドかスキルのどちらかで、両方にはできません。選び方の判定基準は [ADR 0007](/docs/adr/0007-skill-command-pillars) にあります。
 
-## ハーネスアダプターの契約
+## すべての成果物に共通のルール
 
-ハーネスのアイデンティティと能力に関する事実は `src/apothem/lib/harness_registry.py` にあります。
-ハーネスの変更は、次の面がすべて一致したときにのみ完了します:
+`src/apothem/schemas/*.schema.json` の JSON スキーマが仕様の基準です。ページの説明と食い違う場合はスキーマが優先します。コマンドとスキルのスキーマは未知のキーを拒否します。[成果物スキーマ](/docs/reference/artifact-schema)にある、種類ごとのテンプレートと例から始めてください。フックにはフロントマターがありません。
 
-| 面 | 必要な更新 |
-| --- | --- |
-| レジストリの行 | 公開 ID、パッケージキー、エントリーポイント、スコープ、出力形式、ターゲットパス、ドキュメントパス、能力ファイル、標準ピン、フィクスチャテスト、package-data キー、テンプレートソース、能力ステータス。 |
-| アダプターパッケージ | `__init__.py`、`install.py`、`update.py`、`uninstall.py`、`verify.py`。`materializer.py` は、ハーネスがネイティブ設定ファイルをレンダリングする場合にのみ追加します。 |
-| 伝播マニフェスト | マニフェストに基づくアダプター向けの、テンプレートパスとコホートパス。 |
-| 能力 | `src/apothem/harnesses/<package>/capabilities.yml`。必須のすべての能力と、サポート外または discovery-pending の状態についての根拠を記載し、さらに変換されるコマンド、エージェント、ルールの各コホートについて `conversion_losses` マップを含めます（[ハーネスレジストリ](/docs/reference/harness-registry)を参照）。 |
-| 規約ピン | `STANDARD-CONVENTION-PIN.md`。ベンダー URL、スナップショット日付、正規のファイル名/スキーマ、証拠の参照、サポート外の能力についての根拠を記載します。 |
-| テスト | レジストリのパリティ、アダプターのフィクスチャテスト、ゴールデンのインストールプラン行、ドライラン/書き込みなしの挙動、冪等性、package-data のカバレッジ。 |
-| ドキュメント | ハーネスのリファレンスページ、比較ページ、能力/MCP に関する注記、架空のプレースホルダーを使う例。 |
-
-プロジェクトスコープのアダプターは、`requires_project = True` を設定し、ライフサイクルメソッドで `project: Path | None` を受け取り、書き込みの前に、存在しないプロジェクトルートや安全でないプロジェクトルートを拒否しなければなりません。
-ユーザースコープのアダプターは、パスを、ハーネスが文書化しているユーザー設定ルートの配下に保たなければなりません。
-
-## ゴールデンフィクスチャのポリシー
-
-`tests/fixtures/harness-golden-plans.json` は、レジストリにある 17 のハーネスすべてについて、公開インストールプランの形を記録します: 公開 ID、マテリアライズモード、ソースのコホート/テンプレートパス、`<ROOT>` 配下に正規化されたターゲットパスです。
-レジストリ、マニフェスト、またはテンプレートのターゲット挙動を意図的に変更する場合は、差分に挙動の変化が表れるよう、ソースの変更と同じコミットでゴールデンフィクスチャを更新してください。
-
-## 書き込み前の検証
-
-共有のインストールドライバーは、最初の書き込みの前に、すべてのソースとターゲットを検証します。
-存在しないマニフェストソース、ターゲットのトラバーサル、選択したルートの外にあるターゲットパス、シンボリックリンクの横断を拒否します。Windows のジャンクションはシンボリックリンクとしてチェックされます。
-例外は、ドットファイル管理ツールが `~/.config`、または共有のスキル、ルール、テンプレートのフォルダーの位置かその上位に作るリンクで、これらはホームの中にとどまる限りたどられます。
-ドライランも同じ検証を実行し、ファイルを作成せずに、構造化された `skipped` または `unchanged` の結果を返します。
-
-## 伏せ字化とサンプルデータ
-
-プロファイルの診断は、token、secret、password、credential、API key、private key、authorization、auth、header の形をしたフィールドを伏せ字にします。
-ドキュメント、フィクスチャ、例、JSON スニペットでは、本物らしく見えるシークレットや個人アカウントの代わりに、`example.invalid`、`Example User`、`example-user`、そして明白なプレースホルダーを使用します。
-
-## 書き始める前に: 正規スキーマ
-
-**機械可読でゲートによって強制される契約は、`src/apothem/schemas/*.schema.json` 配下のクラスごとの JSON Schema です — `additionalProperties` が未知のキーを拒否するため、コンフォーミティゲートが最終的な判断を下します。**
-人間が読むための 2 つの投影がこれらに追従しています: `site/content/docs/reference/frontmatter-schema.mdx`（必須キーの索引）と `site/content/docs/reference/artifact-schema.mdx`（クラスごとのテンプレートと実例）です。
-ページが JSON Schema と食い違う場合は、スキーマが優先されます。
-
-- `src/apothem/schemas/` 配下で、対象のアーティファクトの種類の JSON Schema を読む
-- テンプレートと実例について、`site/content/docs/reference/artifact-schema.mdx` の §「Schema」を読む
-- 必須フィールドをコピーし、必須の値を埋め、必要に応じて任意フィールドを追加する
-
-## フロントマターのクイックチェック
-
-すべてのアーティファクトのフロントマターは、次のチェックに合格しなければなりません。
-`version`、`updated`、`portability` のチェックは、そのキーを持つクラスにのみ適用してください。ルールはそのいずれも持たず、スキルは `portability` を持ちません。
-
-```yaml
-✓ Valid YAML syntax (use tools: `yamllint` or PowerShell `ConvertFrom-Yaml` where available)
-✓ All mandatory fields present (per schema for artifact type)
-✓ name: uses kebab-case
-✓ version: semantic MAJOR.MINOR.PATCH
-✓ updated: ISO 8601 date (YYYY-MM-DD)
-✓ description: single-line, non-empty
-✓ scope fields valid per artifact type (rules: pathFilter + alwaysApply; CLAUDE.md root: scope)
-✓ portability: string, for example `universal` (the schemas do not enumerate its values)
-✓ No typos in field names — must match canonical schema exactly
-✓ Optional fields use correct enum values
-```
-
-## 命名規約
-
-### アーティファクト名（kebab-case）
-
-- **ルール:** `operational-mandates`、`clean-room-generation`、`context-management`
-- **コマンド:** `plan-execute`、`plan-spec`、`plan-generate`
-- **ヘルパー:** `codebase-explorer`、`convention-auditor`、`quality-gate`
-- **スキル:** `plan-suite`、`ecosystem-audit`
-
-パターン: 小文字、単語の間はハイフン、スペースやアンダースコアは使わない。
-
-### ファイルの命名
-
-- **ルール:** `{name}.md`
-- **コマンド:** `{name}.md`
-- **ヘルパー:** `{name}.md`
-- **スキル:** フォルダ `src/apothem/skills/{name}/SKILL.md` の中（大文字小文字は厳密に `SKILL.md`）
-- **フック:** フォルダ `src/apothem/hooks/` の中。すべてのイベントハンドラーは Python です。Claude Code の `settings.json` テンプレートにあるすべてのフックコマンドは exec 形式を使い、`command` はインストール時に解決されるインタープリターのプレースホルダー `${PYTHON_BIN}`、`args` には `-E`、`-s`、スクリプトのパスとその引数が入ります。この 2 つのフラグは、`PYTHONPATH`、その他の `PYTHON*` 変数、ユーザーの site-packages をすべてのフックから締め出します。追加するフックにも必ず付けてください。このテンプレートは、`${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py <event> [<message-name>]` と `${HARNESS_ROOT}/.apothem/support/conformity/gate.py --hook` を絶対パスで実行するため、インストール済みのコピーにはインポート可能な `apothem` パッケージは不要です。Claude Code プラグインは、代わりに `src/apothem/hooks/hooks.json` にフックを登録します。これらは `bash` を介して `hooks/lib/bootstrap.sh` を実行するシェルコマンドです。このスタブが Python を見つけて `dispatch.py` を実行するため、ハンドラーは Python のままです。新しいフックは、`hooks.json` と Claude Code の `settings.json` テンプレートの両方に登録します。`dispatch.py` は、`SessionStart` を `session_start_bootstrap.main()` へ、AskUserQuestion、コンパクション、セッション終了のメッセージをそれぞれ専用のガードへ、そのほかのすべてのメッセージを `emit_hook_context.run_hook_entry()` へルーティングします。`src/apothem/hooks/` の下で許可されるシェルスタブは、5 つのロケーターおよびブートストラップファイル（`find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.sh`）だけです。そこにあるそれ以外の `.ps1` や `.sh` ファイルは、`scripts/dev/validate_hooks.py` の衛生チェックで不合格になります。
-
-### 相互参照
-
-他のアーティファクトを参照するときは、正確な名前を使用します:
-
-- ルール: `"operational-mandates"`（name フィールドの値）
-- コマンド: `/plan-execute`（人間向けのドキュメントではスラッシュ付き、コード内ではスラッシュなし）
-- ヘルパー: `codebase-explorer`（name フィールドの値）
-- スキル: `plan-suite`（name フィールドの値）
-
-散文の中では、ファイルパスや省略した名前を決して使用しないでください。
-
-## ポータビリティ: Windows と Unix
-
-すべてのコマンドは、`portability` フィールドでポータビリティのステータスを明示的に宣言しなければなりません（MUST）。
-ヘルパーは宣言してもかまいません（MAY）。
-スキル、ルール、出力スタイルは `portability` フィールドを持ちません。
-
-### ユニバーサル
-
-- Windows、macOS、Linux で同一に動作する
-- シェルに関する前提を置かない
-- パスにはスラッシュ（`/`）を使う
-- ハードコードされた絶対パスがない
-- Windows 固有の PowerShell 構文がない
-
-```yaml
-portability: "universal"
-```
-
-### Windows の注意点付きユニバーサル
-
-- POSIX ホスト全体でユニバーサル。コンテンツ内で宣言された Windows プラットフォームのバリアントでは、名指しされた注意点が適用される
-- 注意点をコンテンツ内に明示的に文書化する
-- 例: 「Win 10 より前の Windows ではシンボリックリンクはサポートされない」
-
-```yaml
-portability: "universal-with-windows-caveats"
-```
-
-注意点は、タイトルの直後の注記に文書化します。
-
-### Unix 専用 / Windows 専用
-
-- 明示的に 1 つのプラットフォームに限定される
-- Apothem ではまれ — ほとんどはユニバーサルであるべき
-- プラットフォーム固有の機能が不可欠な場合にのみ使用する
-
-```yaml
-portability: "unix-only"
-```
-
-理由は、アーティファクトの最初のセクションに文書化します。
-
-## スコープ: 常時オンとパスフィルター
-
-### 常時オン
-
-ルールはあらゆる場所に適用されます。常時オンのルールは 5 つです: `agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`、そしてルールインデックス（`apothem-rule-index`）。常時オンのルールはどれもすべてのセッションでコンテキストを消費するため、この集合は小さく保たれています。
-
-```yaml
-pathFilter: ""
-alwaysApply: true
-```
-
-### パスフィルター
-
-ルールはファイルパスに基づいて、条件付きで適用されます。
-
-```yaml
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: false
-```
-
-`pathFilter` は glob パターン（`.gitignore` と同じ形式）を使用します。
-ファイルがフィルターに一致すると、ルールが有効になります。
-
-## バージョンのセマンティクス
-
-バージョンを持つ各アーティファクトは、独自のセマンティックバージョン（`MAJOR.MINOR.PATCH`）を持ちます。
-コマンドとスキルはこれを必須とし、ヘルパーと出力スタイルはこれを持ってもかまわず（MAY）、ルールはこれを持ちません:
-
-- **PATCH** — 既存の指令を、契約を壊さずに修正する挙動の変更。
-- **MINOR** — 追加的で互換性を壊さない変更：新しい任意のセクション、新しい任意のフロントマターフィールド、新しい例。既存の利用者は変更なしで動作し続けます。
-- **MAJOR** — 互換性を壊すスキーマまたは契約の変更：セクションの削除、フィールドの名前変更、既存の指令の挙動の変更、下流のアーティファクトに適応を求める変更。
-
-誤字の修正、リンクの修正、整形、コメントのみ、またはドキュメントのみの編集では、バージョンは変わりません。挙動の変更のみがバージョンを上げます。そのような編集でも、アーティファクトの `updated` の日付は更新されます。
-
-例:
-
-- `vX.Y.Z` → `vX.Y.(Z+1)`（PATCH: 挙動を変える指令の修正）
-- `vX.Y.Z` → `vX.Y.Z`（バージョン据え置き：誤字またはリンクの修正。`updated` は変更）
-- `vX.Y.Z` → `vX.(Y+1).0`（MINOR: 新しい任意セクションを追加）
-- `v0.Y.Z` → `v(0+1).0.0`（MAJOR: 契約を安定版と宣言。新しいアーティファクトは `v0.Y.Z` から始まる）
-- `vX.Y.Z` → `v(X+1).0.0`（MAJOR: 必須のフロントマターフィールドを削除）
-
-それらを持つアーティファクトに対する、挙動を変えるすべての編集で、`version` と `updated` をそろえて更新します。
-アーティファクトの変更を含むリリースについては、エコシステムレベルの `CHANGELOG.md` に対応する行を追記します。
+- **名前**は kebab-case です。ファイルは `{name}.md`、スキルは `SKILL.md` という名前のファイルを持つフォルダー `{name}/` です。
+- **説明**は 1 行です。コマンド、サブエージェント、スキルでは最大 250 文字です。
+- **`version` と `updated`** は、コマンドとスキルでは必須、サブエージェントでは任意です。ルールにはどちらもありません。編集のたびに `updated` を変更してください。`version` を上げるのは動作が変わる場合だけです。どの桁を上げるかは[成果物スキーマ](/docs/reference/artifact-schema)を参照してください。
+- **`portability`** はコマンドでは必須、サブエージェントでは任意で、ほかでは使えません。`universal`、`universal-with-windows-caveats`、`unix-only` のいずれかを使ってください。スキーマはどんな文字列も受け付けます。注意事項はタイトルの直後に書いてください。
+- **関連付け。** すべてのルール、コマンド、サブエージェント、スキルは、末尾に `## Bindings` セクションを置き、何を動かすか、何を満たすか、何によって定められるか、何にゲートされるか、何と相互に関連付けられるかを列挙します。相手側もそれを引用し返します。
+- **本文中の参照**は正確な名前を使います。`operational-mandates` ルール、`/plan-execute`、`quality-gate` サブエージェント、`plan-suite` スキルのように書きます。
+- **例**には `example.invalid`、`Example User`、`example-user`、明らかなプレースホルダーを使い、本物らしいシークレットやアカウントは使わないでください。
+- **形式**は GitHub Flavored Markdown と YAML 1.2、UTF-8 です。pre-commit フックは Ruff、mypy、markdownlint、yamllint を実行します。
+- **登録。** 成果物はそのフォルダーの `README.md` に、変更は `CHANGELOG.md` に追加してください。
 
 ### プランスイートの改訂
 
-上記の成果物のルールは、プランスイートには適用されません。プランスイートのバージョンは、その `MASTER-PLAN.md` のヘッダーと改訂履歴の表に記録された `vX.Y.Z` の値です。プランスイートの誤字修正は、PATCH 番号を上げる改訂です。`/plan-review` のステップ 10.2 が分類を設定し、改訂履歴の行を追加します。
+プランスイートには独自のバージョン規則があります。バージョンは `MASTER-PLAN.md` のヘッダーと改訂履歴（Revision History）の表にある `vX.Y.Z` で、誤字の修正でも PATCH の番号を上げます。`/plan-review` のステップ 10.2 が上げる桁を選び、改訂履歴の行を追加します。
 
-- `vX.Y.Z` → `vX.Y.(Z+1)`（プランスイート、誤字修正：PATCH）
-- `vX.Y.Z` → `vX.Y.Z`（成果物、誤字修正：番号の変更なし。上記の成果物のルールを参照）
+## ルールを追加する
 
-## アーティファクトを編集する時機
+1. 先に `src/apothem/rules/` を検索してください。新しいルールの半分以上が既存のものと重なる場合は、そのルールを拡張してください。
+2. ファイルを書きます。`# Rule: {Title}` の見出し、目的、番号付きの義務、強制の方法、`## Bindings` セクションです。フロントマターの 4 つのフィールドはすべて必須で、ほかは使えません。
 
-### ルール
+   ```yaml
+   ---
+   name: "my-new-rule"
+   description: "Brief one-liner"
+   pathFilter: "**/*.py"
+   alwaysApply: false
+   ---
+   ```
 
-- Mandatory/Optional の構造は全体を支える要素として扱う — これを再構成すると、依存するすべてのアーティファクトに波及する。
-- 理解が深まるにつれて、Anti-Patterns、Seriousness Scaling の例、引用を洗練する。
-- どの構造上の変更についても、その根拠を該当するメモリトピックファイルに記録する。
+3. `src/apothem/rules/README.md` の該当するファミリーの表に行を追加し、`src/apothem/rules/apothem-rule-index.md` で、そのルールが必要になる状況の下に名前を挙げてください。親ルールがインデックスにないと、`tests/unit/test_always_on_core.py` が失敗します。
 
-### コマンド
+[ルールの書き方](/docs/usage/writing-rules)で 2 つのスコープを説明しています。新しいルールはパスで絞り込まれます。常時読み込むルールにするには、同じ変更で `tests/unit/test_always_on_core.py` のコアリストと `src/apothem/conformity/always_on_budget_grep.py` のバイト上限も引き上げます。補助ルール（`<parent>-<aspect>`）は、親の `pathFilter` か、それより狭いものを指定します。
 
-- 引数の形は公開契約の一部である — 明示的な意図がある場合にのみ破壊し、その変更をすべての呼び出し元に伝播する（MAJOR の引き上げ）。
-- ワークフローの手順と返却契約を、簡潔かつ最新の状態に保つ。
-- 自明でない手順の順序は、インラインで文書化する。
+## コマンドを追加する
 
-### ヘルパー
+1. `src/apothem/commands/{name}.md` を、サブフォルダーに入れずに作成します。
 
-- `disallowedTools` は最小限かつ十分に保ち、変更するときはその根拠を文書化する。
-- ヘルパーの役割が成熟するにつれて、Operating Principles と Return Contracts を洗練する（MINOR の引き上げ）。
-- 呼び出し元が期待値を調整し直せるよう、能力の変化をインラインで記録する。
+   ```yaml
+   ---
+   name: "my-command"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this command does"
+   argument-hint: "[path/to/input] [--flag VALUE]"
+   disable-model-invocation: false
+   portability: "universal"
+   allowed-tools: "Read, Glob, Grep"
+   ---
+   ```
 
-### スキル
+2. 誰が開始できるかを選びます。読み取り専用と助言のコマンドの既定である `disable-model-invocation: false` では、要求が説明に一致するとモデルが実行できるため、説明は用途から書き始めてください。コマンドが作業ツリーの外の状態を変える場合や、タイミングをユーザーが選ぶべき場合は `true` にします。
+3. `allowed-tools` は読み取り専用にしてください。これに従うハーネスは、そのツールを確認なしで実行します。それ以外を許可する場合は、`Bash(git log *)` のように範囲を限定したルールで指定してください。スキーマは `"*"` と、範囲指定のない `Bash`、`PowerShell`、`Write`、`Edit`、`NotebookEdit`、`WebFetch` を拒否します。
+4. 本文を書きます。`# /{name} — Title` の見出し、役割、`## Workflow` セクション 1 つ、出力形式、`## Recommended Next Step`、`## Bindings` です。コードフェンスはすべて閉じてください。新しい種類の H2 は `src/apothem/lib/claude_skill_split.py` で分類してください。分類しないと `tests/unit/test_claude_skill_split.py` が失敗します。
+5. `src/apothem/commands/README.md` のセクション表と呼び出し表に行を追加してください。この README には分割ルールの全体もあります。
 
-- Procedure のステップと Examples を、実態と同期させておく。
-- 検出シグナルは、現在の利用における実際のユーザーの言い回しを反映しなければならない。
-- スキルが約 150 行を超えたら分割する（`auto-memory-topic-files.md` の § Topic File Management を参照）。
+コマンドの引数は公開された契約です。引数の削除や名前の変更は MAJOR の変更で、すべての呼び出し元も一緒に変わります。
 
-## ステップバイステップ: 新しいルールの追加
+## サブエージェントを追加する
 
-### 1. 直交性を評価する
+1. ファイルを作成します。
 
-このルールは既存のルールと重複していないか。関連する内容がないか `src/apothem/rules/` を検索します。
+   ```text
+   src/apothem/agents/{name}.md
+   ```
 
-重複が 50% を超える場合は、代わりに既存のルールを拡張することを検討してください。
-`persistent-conventions-vigilance.md` の § Proactive Evolution を参照してください。
+   ```yaml
+   ---
+   name: "my-helper"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this helper specializes in"
+   tools: "Read, Glob, Grep, Bash"
+   disallowedTools: "Write, Edit"
+   maxTurns: 15
+   portability: "universal"
+   ---
+   ```
 
-### 2. 内容を書く
+2. `model`、`effort`、`permissionMode` は省略し、サブエージェントがセッションの設定を使うようにします。永続するスコープ（`user`、`project`、`local`）が必要でなければ、`memory` も省略します。
+3. ツールの一覧は、作業が許す限り小さくしてください。`Bash` を持つサブエージェントはファイルを変更できるため、読み取り専用を意図する場合は本文でそれを禁止する必要があります。10 を超える `maxTurns` の理由は、ヘッダーではなく、フォルダーの `README.md` の Turn limits に書いてください。
+4. 本文を書きます。作業原則、番号付きのワークフロー、返却の取り決め（サイズ、構造、必須フィールド）、`## Bindings` です。
+5. フォルダーの `README.md` の Index の表に行を追加してから、実際の作業で実行してみてください。
 
-次の構造に従います:
+## スキルを追加する
 
-- タイトル: `# Rule: {Title}`
-- Purpose セクション
-- Obligations / Core directives（番号付き、リンク付き）
-- Seriousness Scaling の表（常に必須）
-- Anti-Patterns セクション
-- Enforcement セクション
+ある手法が 3 回以上必要になり、要求のパターンからそれと分かり、手順が繰り返せる場合に、スキルを書いてください。
 
-### 3. フロントマターを作成する
+1. フォルダーを作成します。`examples/` と `templates/` は任意です。参照ファイルは必要なときだけ読み込まれるように、`SKILL.md` と同じ場所に置きます。
 
-`site/content/docs/reference/artifact-schema.mdx` の § Schema: Rules にあるスキーマを使用します。次を設定します:
+   ```text
+   src/apothem/skills/{name}/
+     SKILL.md
+     examples/
+     templates/
+   ```
 
-- `name:` kebab-case の識別子
-- `description:` レジストリ向けの 1 行の要約
-- `pathFilter:` パスフィルター型のルールでは glob のリスト、常時オンのルールでは空文字列（`""`）
-- `alwaysApply:` 常時オンのルールでは `true`、パスフィルター型のルールでは `false`
+2. フロントマターを書きます。`archetype` は `-template` で終わります。`argument-hint` は任意です。
 
-ルールが持つのはこの 4 つのフィールドだけです — `version` / `updated` / `scope` / `portability` / `implements` は持ちません。
+   ```yaml
+   ---
+   name: "skill-name"
+   version: "X.Y.Z"
+   updated: "2026-04-20"
+   description: "What this skill does, in the words a user would type"
+   archetype: "workflow-template"
+   userInvocable: true
+   disable-model-invocation: false
+   allowed-tools: "Read, Glob, Grep"
+   argument-hint: "[args]"
+   ---
+   ```
 
-新しいルールはパスフィルター型です。新しい常時オンのルールを追加するには、同じ変更でコアリストとバイト上限を引き上げる必要があります: `tests/unit/test_always_on_core.py` のリストと、`conformity/always_on_budget_grep.py` の上限です。
-コンパニオンルール（`<parent>-<aspect>`）は、親の `pathFilter`、またはそれより狭いものを使います。
+3. 本文を書きます。目的、使う場面、前提条件、手順、よくある間違い、例、`## Bindings` です。
+4. `src/apothem/skills/README.md` の Index の表に行を追加し、Folder contents の表にはファイルごとに 1 行を追加します。
 
-例:
+## フックを追加・変更する
 
-```yaml
----
-name: "my-new-rule"
-description: "Brief one-liner"
-pathFilter: "**/*.py"
-alwaysApply: false
----
-```
-
-### 4. ルールの README を更新する
-
-`src/apothem/rules/README.md` の Rule families セクションにある、そのルールのファミリーの表に行を追加します:
-
-```markdown
-| `my-new-rule.md` | One-line concern of the new rule. |
-```
-
-関心事がそのルールに合致するファミリーの表を選びます。
-また、`src/apothem/rules/apothem-rule-index.md` の、そのルールを必要とする状況の行にルール名を記載します。ルールがインデックスにない場合、`tests/unit/test_always_on_core.py` は失敗します。
-
-### 5. CHANGELOG.md に追記する
-
-次のリリースの `### Added` セクションの下に、新しいルールを説明する行を追加します。
-
-### 6. 検証を実行する
-
-`ecosystem-audit` スキルを呼び出し、ルール領域に焦点を当てて新しいルールを検証します:
-
-```text
-Invoke the ecosystem-audit skill with --focus rules --fix
-```
-
-新しいルールについて、エラーが報告されていないことを確認します。
-
-## ステップバイステップ: 新しいコマンドの追加
-
-コマンドとは、`/plan-spec`、`/plan-execute`、`/security-audit` などのスラッシュコマンドです。
-
-### 1. 役割を決める
-
-コマンドは、ユーザーが起動するワークフローです。
-モデルがコマンドを単独で実行するのは、その `disable-model-invocation` 設定が `false` の場合に限られます（手順 2）。次を確認します:
-
-- ユーザーが `/command-name` と入力するワークフローか。
-- 複数のステップをオーケストレーションするか。
-- タイムアウトしたり、実行の途中でユーザーの入力を必要としたりする可能性があるか。
-
-いずれかの答えが「いいえ」なら、それはおそらくコマンドではなくスキルです。
-
-### 2. ファイルを作成する
-
-パス: `src/apothem/commands/{name}.md`
-
-フロントマター（`site/content/docs/reference/artifact-schema.mdx` の § Schema: Commands より）:
-
-```yaml
----
-name: "my-command"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this command does"
-argument-hint: "[path/to/input] [--flag VALUE]"
-disable-model-invocation: false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-`disable-model-invocation: true` にすると、コマンドはオペレーターだけが呼び出せるものになります。`false` の場合、リクエストがコマンドの説明に一致するとき、モデルがそれを実行できます。
-読み取り専用のコマンドと助言を行うコマンドでは、既定値は `false` で、説明はユースケースから書き始めます。45 個のコマンドのうち 35 個がこれを使います。
-作業ツリーの外の状態を変更するコマンド、またはオペレーターがタイミングを選ぶことに依存するコマンドは `true` のままです（10 個のコマンド）。
-`src/apothem/commands/README.md` の呼び出し表には、すべてのコマンドの設定が列挙されています。新しいコマンドには行を追加してください。
-`allowed-tools` は読み取り専用に保ってください: それを尊重するハーネスは、確認を求めずにそれらのツールを実行します。
-副作用のあるツールは、`Bash(git log *)` のようなスコープ付きのルールとしてのみ許可してください。スキーマは `"*"` と、スコープなしで書かれた `Bash`、`PowerShell`、`Write`、`Edit`、`NotebookEdit`、`WebFetch` のいずれかを拒否します。
-
-### 3. 内容を書く
-
-構造:
-
-- タイトル: `# /{name} — Human-Readable Title`
-- Role セクション（誰がこれを実行するか）
-- 概要レベルの指示
-- 手順を含む Workflow セクション
-- 返却契約 / 出力形式
-
-あるハーネスのスキル出力は、各コマンドを、スリムな `SKILL.md` と、H2 セクションごとの `references/` ファイルに分割します。
-コマンドには `## Workflow` セクションを 1 つだけ持たせ、すべてのコードフェンスを閉じ、新しい種類の H2 は `src/apothem/lib/claude_skill_split.py` で分類してください。未分類の種類があると、`tests/unit/test_claude_skill_split.py` は失敗します。
-ルールは `src/apothem/commands/README.md` の Skill-emission split contract に記載されています。
-
-### 4. README と CHANGELOG.md を更新する
-
-手順 2 の呼び出し表の行に加えて、`src/apothem/commands/README.md` にある、そのコマンドのセクションの表に行を追加します。次のリリースの `### Added` セクションの下に CHANGELOG の行を追加します。
-
-### 5. 検証する
-
-コマンドに焦点を当てて、`ecosystem-audit` スキルを呼び出します:
+ハンドラーは Python で、`src/apothem/hooks/` にあります。フックは両方のファイルに登録します。
 
 ```text
-Invoke the ecosystem-audit skill with --focus commands --fix
+src/apothem/harnesses/claude_code/templates/settings.json
+src/apothem/hooks/hooks.json
 ```
 
-## ステップバイステップ: 新しいヘルパーの追加
+- Claude Code 向けの `apothem install` は 1 つ目を使います。`command` は `${PYTHON_BIN}`、`args` には `-E`、`-s`、スクリプトの絶対パスとその引数が入ります。
+- Claude Code プラグインは 2 つ目を使います。各フックは `hooks/lib/bootstrap.sh` を実行するシェルコマンドで、このスクリプトが Python を探して `dispatch.py` を実行します。
 
-ヘルパーは、並行作業のための永続的な委任ワーカー定義です。
+追加するフックには必ず `-E -s` を付けてください。`PYTHONPATH`、ほかの `PYTHON*` 変数、ユーザーの site-packages の影響を受けないようにします。`src/apothem/hooks/` 以下に置けるシェルファイルは `find-python.{ps1,sh}`、`find-pwsh.{ps1,sh}`、`bootstrap.sh` だけです。それ以外があると `scripts/dev/validate_hooks.py` が失敗します。イベントの一覧は[フックの開発](/docs/usage/hook-development)にあります。
 
-### 1. パターンを特定する
+フックが新しいものを読み取る、書き込む、または送信するようになったら、`src/apothem/lib/plugin_tree.py` の `_PLUGIN_README` にそのことを書いてください。アセンブラーはその文章をプラグインの `README.md` に書き込み、プラグインディレクトリはそれを掲載ページに表示します。
 
-このヘルパーは、以下に挙げるチームパターンのいずれかに当てはまるか。
+## ハーネスアダプターを追加・変更する
 
-- リサーチチーム: 読み取り専用、情報収集
-- 監査チーム: 検証、一貫性チェック
-- 実装チーム: 並行したコード変更
-- 品質チーム: lint、テスト、型チェック、セキュリティ
-- ドキュメントチーム: ドキュメントの更新
-- その他: 専門タスク
+[ハーネスアダプターの作成](/docs/examples/authoring-a-harness-adapter)と[アダプターのランブック](/docs/runbooks/new-harness-adapter-authoring)に従ってください。次の対象がすべて一致して、はじめて変更は完了です。
 
-### 2. ファイルを作成する
+| 対象 | 内容 |
+| --- | --- |
+| `src/apothem/lib/harness_registry_data.py` | レジストリの行と `SUPPORTED_HARNESS_COUNT` |
+| `pyproject.toml` | `apothem.harnesses` のエントリーポイントと、アダプターの package-data の行 |
+| `src/apothem/schemas/profile.schema.json` | `harnessId` の enum に含まれる ID |
+| `src/apothem/lib/harness-presence.yaml` | `install` がツールを見つける方法: コマンド、次に設定フォルダー |
+| `src/apothem/lib/propagation-manifest.yaml` | 何を、どこに、コピーまたは変換するか |
+| `src/apothem/harnesses/<package>/` | `__init__.py`、`install.py`、`update.py`、`uninstall.py`、`verify.py`。`materializer.py` はアダプターが設定ファイルをレンダリングする場合のみ |
+| そのフォルダーの `capabilities.yml` | すべての機能、未対応または保留の各機能の理由、変換するコマンド、サブエージェント、ルールの各セットの `conversion_losses`（[ハーネスレジストリ](/docs/reference/harness-registry)） |
+| そのフォルダーの `STANDARD-CONVENTION-PIN.md` | ベンダーの URL、確認した日付、ファイル名またはスキーマ、根拠、未対応の機能の理由 |
+| テスト | レジストリの整合性、アダプターのフィクスチャテスト、インストール計画の基準ファイル（ゴールデン）、ドライラン、繰り返しのインストール、パッケージデータ |
+| ドキュメント | ハーネスのページ、比較ページ、機能と MCP の注記 |
 
-パス:
+- プロジェクトスコープのアダプターは、`requires_project = True` を設定し、ライフサイクルメソッドで `project: Path | None` を受け取り、プロジェクトフォルダーがないか安全でない場合は書き込む前に拒否します。ユーザースコープのアダプターは、ハーネスが文書化しているユーザーフォルダー内にとどまります。
+- 共有のインストールドライバーは、最初の書き込みの前に、すべてのコピー元とコピー先を確認します。コピー元がない場合、コピー先が選んだルートの外にある場合、経路上にシンボリックリンクや Windows のジャンクションがある場合は拒否します。たどるのは、dotfile マネージャーが作るリンク（`~/.config`、または共有のスキル、ルール、テンプレートのフォルダーかその上位）だけで、ホームフォルダー内に限ります。ドライランは同じ確認を行い、何も作成しません。
+- `tests/fixtures/harness-golden-plans.json` には、ハーネスごとに、インストールの各ステップのモード、コピー元、`<ROOT>` からの相対パスで表したコピー先を記録しています。意図して変更した場合は、`python scripts/dev/regen-golden-plans.py` を実行し、このファイルも一緒にコミットしてください。
+- プロファイルの診断は、名前に `token`、`secret`、`password`、`credential`、`api_key`、`private_key`、`auth`、`header` を含むフィールドを伏せ字にします。
 
-```text
-src/apothem/agents/{name}.md
-```
+## 作業内容を確認する
 
-フロントマター:
-
-```yaml
----
-name: "my-helper"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this helper specializes in"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit"
-maxTurns: 15
-portability: "universal"
----
-```
-
-ヘルパーがセッションの選択を継承するよう（アグノスティックな姿勢）、`model`、`effort`、`permissionMode` は省略します。
-また、ヘルパーが永続メモリのスコープ（`user`、`project`、または `local`）を必要としない限り、`memory` は省略します。
-
-### 3. 内容を書く
-
-セクション:
-
-- Operating Principles（読み取り専用、証拠に基づく、二値の判定、網羅的）
-- Workflow（番号付きの手順）
-- Return Contract（最大トークン数、構造、必須フィールド）
-
-### 4. README と CHANGELOG.md を更新する
-
-`src/apothem/agents/README.md` の Index 表に行を追加します。次のリリースの `### Added` セクションの下に CHANGELOG の行を追加します。
-
-### 5. テストする
-
-実際のシナリオでヘルパーを投入し、文書どおりに動作することを確認します。
-
-## ステップバイステップ: 新しいスキルの追加
-
-スキルは、再利用可能で検出可能な手法です。
-
-### 1. 再利用性を見極める
-
-スキルを書く前に:
-
-- この問題/手法を 3 回以上見たことがあるか。
-- 検出可能か。（ユーザーのリクエストのパターンがそれを示すか。）
-- 再現可能な形で体系化できるか。
-
-3 つすべてが「はい」なら、スキルを書きます。
-
-### 2. 構造を作成する
-
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-04-27 %%
-%% provenance: site/content/docs/reference/artifact-schema.mdx (skill artifact schema) %%
-%% cross-reference: src/apothem/skills/plan-suite/SKILL.md (canonical example) %%
-flowchart TD
-    accTitle: New skill directory structure
-    accDescr: Top-down flowchart of the directory structure for a new skill under src/apothem/skills: a {skill-name} folder holding the required SKILL.md plus optional examples and templates subfolders.
-    SKILLS["src/apothem/skills/"]
-    SKILLS --> NAME["{skill-name}/"]
-    NAME --> SKILLMD["SKILL.md<br/>(main definition · required)"]
-    NAME --> EX["examples/<br/>(optional · example workflows)"]
-    NAME --> TPL["templates/<br/>(optional · reusable templates)"]
-```
-
-### 3. SKILL.md を書く
-
-フロントマター:
-
-```yaml
----
-name: "skill-name"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
-argument-hint: "[args]"               # optional; if userInvocable
----
-```
-
-内容の構造:
-
-- Purpose
-- When to Use This Skill
-- Prerequisites
-- Step-by-Step Procedure
-- Common Mistakes
-- Examples
-
-### 4. README と CHANGELOG.md を更新する
-
-`src/apothem/skills/README.md` の Index 表に 1 行、Folder contents 表にそのスキルの各ファイルにつき 1 行を追加します。次のリリースの `### Added` セクションの下に CHANGELOG の行を追加します。
-
-### 5. 検証する
-
-スキルに焦点を当てて、`ecosystem-audit` スキルを呼び出します:
-
-```text
-Invoke the ecosystem-audit skill with --focus skills --fix
-```
-
-## コミット前の検証チェックリスト
-
-- [ ] フロントマターが YAML 構文チェックに合格する
-- [ ] スキーマに従って、必須フィールドがすべて存在する
-- [ ] `name` フィールドが kebab-case を使っている
-- [ ] `version`（バージョンを持つクラスのみ。ルールは持たない）がセマンティック（`MAJOR.MINOR.PATCH`）であり、挙動が変わった場合は引き上げられている
-- [ ] そのフィールドを持つ、触れたすべてのアーティファクトについて、`updated` が今日の日付と一致している
-- [ ] `portability` フィールドが設定され、有効である（コマンドでは必須、ヘルパーでは任意）
-- [ ] CHANGELOG.md が、次のリリースのセクションの下の適切なカテゴリに変更を記載している
-- [ ] プラン内部への参照がない（CM-7 への準拠）
-- [ ] 相互参照が他のアーティファクトと一貫している
-- [ ] 新しいアーティファクトが、そのフォルダの README の索引に登録されている
-- [ ] アーティファクトがテストされている（該当する場合）
-- [ ] `ecosystem-audit` スキルがエラーなしで実行される
-- [ ] 内容が構造上の規約（タイトルの形式、セクションなど）に従っている
-
-## 他のアーティファクトの参照
-
-次の規約をそのとおりに使用します:
-
-### ルールを参照する
-
-```markdown
-See `src/apothem/rules/operational-mandates.md` or shorthand: the Operational Mandates rule.
-In prose: ... per CM-1–10 (Operational Mandates rule) ...
-```
-
-### コマンドを参照する
-
-```markdown
-See `/plan-execute` command. Or: Run `/plan-execute`.
-In prose: The `/plan-execute` command handles phase execution.
-```
-
-### ヘルパーを参照する
-
-```markdown
-Deploy the `codebase-explorer` delegated worker.
-In prose: The codebase-explorer worker finds patterns.
-```
-
-### スキルを参照する
-
-```markdown
-Use the `plan-suite` skill.
-In prose: The plan-suite skill provides the Master Plan Suite template.
-```
-
-### CLAUDE.md のセクションを参照する
-
-```markdown
-See CLAUDE.md § Harness Adapter Pattern.
-Or: § Plans Discipline.
-```
-
-## リントとフォーマット
-
-すべてのアーティファクトは次を使用します:
-
-- **Markdown:** GFM（GitHub Flavored Markdown）
-- **YAML:** YAML 1.2 準拠
-- **改行コード:** LF（Unix スタイル）
-- **エンコーディング:** UTF-8
-- **行幅:** コンテンツは 100 文字でソフトラップ（ハードな改行なし）
-
-Python ファイルには `Ruff` のフォーマッター / リンターを使用します。
-Markdown には `prettier` または同等のツールを使用します。
-
-## テストと測定
-
-### スイートを実行する
+コミットの前に毎回、次を実行してください。
 
 ```bash
-python -m pytest                      # unit, integration, property, conformity, scripts
-python -m pytest tests/property       # Hypothesis properties (profile loader, frontmatter, merge)
-python -m pytest tests/fuzz           # replay each fuzz target's seed inputs (no Atheris needed)
+python scripts/dev/validate_hooks.py        # hook structure, Python-only handlers
+python scripts/dev/validate_ecosystem.py    # tree, frontmatter and hook checks
+python scripts/dev/chaos_pass.py            # every hook, with bad input
+python -m apothem.conformity.gate --all --strict .
+python -m pytest
 ```
 
-`tests/fuzz/` のファズターゲットは、CI では Atheris のもとで実行されます。
-自分のマシン（Linux または macOS、Python 3.11 以降）で 1 つをファジングするには、Atheris をインストールし、チェックアウトをパスに追加し、ターゲットにそのシードのコピーを指定します:
-
-```bash
-python -m pip install atheris
-export PYTHONPATH="$PWD/src:$PWD/src/apothem/_vendor"
-mkdir -p /tmp/corpus && cp tests/fuzz/seeds/lenient-json/*.txt /tmp/corpus/
-python tests/fuzz/fuzz_lenient_json.py -max_total_time=60 /tmp/corpus
-```
-
-`tests/fuzz/README.md` には、ターゲットの一覧と、ターゲットがクラッシュを見つけたときの対処が記載されています。
-
-このスイートは外部環境から隔離されています: チェックアウトが `$TMPDIR` 配下にある場合でも、`PATH` 上の `python` に CLI の前提条件が欠けている場合でも合格します。
-これは、統合テストが pytest を実行しているインタープリターを起動し、入れ子になった一時パスとソースパスを長いものから順にトークン化するためです。
-
-### テストは実際のホームに書き込まない
-
-プローブスクリプトや自動化されたアシスタントは、Apothem のインストーラーやアダプターを実際のホームに対して実行してはなりません。
-動作は `tests/` 以下のテストの中で実行してください。そこでは `tests/conftest.py` が、ホーム、インストール台帳、バックアップルートを一時フォルダーに向けます。
-
-Apothem 自身も pytest の実行中はこれらの書き込みを拒否するため、`tests/` からコピーされて `tests/conftest.py` なしで実行されたテストファイルが、Apothem を通じて実際のホームに到達することはできません。
-`PYTEST_CURRENT_TEST` が設定されていて空でない間（テスト中）、または `PYTEST_VERSION` が実行中の pytest のバージョンを保持している間（収集とセッションフックを含むセッション全体）、アカウントの `~/.apothem`、`~/.config/apothem`、ホーム内でハーネスレジストリが挙げるツールフォルダー（`~/.claude`、`~/.qwen`、`~/.config/opencode` など）、またはそれらのフォルダーの外で伝播マニフェストが変更するファイル（以前のリリースが書き込んだ `~/.antigravity/profile.yaml`）に対する書き込み、削除、コピー、名前変更、ロックファイルは、何かが変更される前に停止し、次のようなエラーになります:
+相互参照、古くなった記述、規約を確認するには、ハーネスで監査スキルを実行します。`--fix` はプログラムで確認できる修正だけを適用します。`--focus` には `instructions`、`rules`、`skills`、`commands`、`agents`、`hooks`、`tools`、`memory` を指定できます。
 
 ```text
-RealHomeWriteError: Apothem refused to create the lock file
-C:\Users\you\.apothem\state\codex\<id>.install.lock: it is inside or holds
-C:\Users\you\.apothem, a protected path in this account's real home, while a
-pytest test is running (PYTEST_CURRENT_TEST is set:
-test_probe.py::test_install (call)). Nothing in C:\Users\you\.apothem was
-changed. ...
+/ecosystem-audit --mode apothem --focus rules --fix
 ```
 
-シェルや CI ジョブがエクスポートする `8.2` のようなピンなど、それ以外の値を持つ `PYTEST_VERSION` は数えられず、空の `PYTEST_CURRENT_TEST` も同様です。
-どのテストの外でも、エラーはテストの代わりに `PYTEST_VERSION holds
-the version of the pytest imported in this process, <version>, outside any
-test` と示します。プロセスは pytest を実行せずにインポートできるため、pytest セッションが実行中であるとは主張しません。
-シェルや CI ジョブがインストール済みの pytest の正確なバージョンでエクスポートした `PYTEST_VERSION` は、pytest の外でも同じように数えられ、pytest をインポートしていないプロセスでは、エラーは `PYTEST_VERSION holds the installed pytest's
-version, <version>, though no pytest runs in this process` と示します。
+## テストを実行する
 
-プロジェクトルートがアカウントのホームそのものであるプロジェクトスコープのインストール、更新、アンインストール、ロールバックも、何かを書き込む前に同じように拒否されます。そうしなければ、そのプロジェクトファイルがホームに直接置かれてしまうためです。
-ホーム内のプロジェクトフォルダーは引き続き許可されます。
-ホームの直下にあるデータホームも、プロファイルがどの名前を付けていても（独自の `directory_name` を持つ `workspace.scope: user-home`）、作成される前、およびそのストアが削除される前に拒否されます。
-ホーム直下のフォルダーへのリンク（Windows ではジャンクション）であるデータホームも同じように拒否され、直接またはリンクの連鎖を通じてホームそのものに至り、そのストアがホームの直下に置かれることになるデータホームも同様です。
+```bash
+python -m pytest                      # everything, in parallel
+python -m pytest tests/property       # Hypothesis properties
+python -m pytest tests/fuzz           # each fuzz target's saved inputs
+```
 
-保護されたフォルダーの次の表記も数えられます: それを指すリンクまたはジャンクション、およびテスト中にリンクと入れ替えられたフォルダー。
-Windows では、大文字と小文字の違い、短い（8.3）名前、`\\?\`、`\\.\`、`\??\` の接頭辞、`\\localhost\C$` や `\\--1.ipv6-literal.net\C$` のようなループバックの管理共有、マシン自身のアドレスのいずれかで、またはマップされたドライブを通じて到達する共有、そして代替データストリーム（`.apothem:name`）も数えられ、これらの接頭辞の背後にあるデバイスパス（`GLOBALROOT\Device\HarddiskVolume2` または `Volume{GUID}`）も同様です。
-macOS では大文字と小文字の違いと Unicode 正規化も無視され、`/System/Volumes/Data/<path>` は `/<path>` として読まれます。
-ネットワークに接続しないのはこれらの文字列の規則だけです。共有パスやマップされたドライブ上のパスは、共有のホストに問い合わせてチェックされます。
-`tests/README.md` には、保護されたフォルダー内のファイルへのハードリンク、ホームのバインドマウント、大文字と小文字を区別しない Linux のマウントなど、チェックが検出しない表記が一覧されています。
+結合テストは pytest を実行しているインタープリターを使うため、`PATH` の `python` は影響しません。自分でターゲットをファジングするには、Linux か macOS と Python 3.11 以降が必要です。コマンドとクラッシュした場合の対処は [`tests/fuzz/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/fuzz/README.md) にあります。
 
-CLI は、アンインストールの場合も含め、エラーをそのまま送出します。
-一部の処理は最初の変更の前にパスをチェックするため、そこでの拒否はすべてを元のままにします。
-古い項目の一掃は、古いすべてのパスをチェックします。
-ロールバックは、インストールレコードが挙げるすべてのパス（そのまま残すものも含む）、削除するデータストア、最後に整理するホーム内のユーザーレベルのフォルダーをチェックします。
-ロールバックとアンインストールはバックアップルートと台帳をチェックし、OpenClaw のアンインストールはさらに `openclaw.json` とすべてのワークスペースのルールファイルもチェックします。
-拒否されたアンインストールは、保護されたフォルダーの外のファイルをすでに変更していた場合にだけ（共有の削除より前のステップ、たとえばネイティブ設定のアンインストールの最初のステップでの変更も含む）、未完了のアンインストールを台帳に記録するため、それらのファイルのバックアップは参照されたままになります。
-いくつかの内部の呼び出し元は意図的にエラーを吸収するため（たとえばベストエフォートの台帳の行）、すべての拒否はログにも記録され、`tests/conftest.py` は、拒否が記録された後のテストを、そのテストが `xfail` とマークされていても失敗させます。
-pytest がノードを収集している間にどのテストの外で記録されたものは、そのノードの収集を失敗させます。
-どのテストの外で記録されたそれ以外のもの（セッションの開始時、2 つの収集レポートの間、収集の後、2 つのテストの間、最後のテストの後、サマリー内、または `pytest_unconfigure` 内）は、セッションの終了時に、発生した場所の名前とともに報告され、実行を失敗させます。これは、フックがその後 `pytest.exit(returncode=0)` または `sys.exit(0)`（あるいは、どのシステムでも、256 のように POSIX システムが 0 または 5 に切り詰めるコード）で実行を終了した場合も、別のフックが `sys.exit` または例外でセッションの終了処理を終えた後も、そして並列ワーカー（`-n`）が、拒否をメインプロセスに引き渡す前か後に記録した場合も同様です。
-ワーカーは各拒否を、保持した時点ですぐに、メインプロセスが読み取るファイルに書き込みます。そのため、クラッシュした、またはその引き渡しの前に停止された、あるいはセッション終了フックがそこで停止させる前に保持していた拒否も、実行を失敗させます。
-次の 3 つのケースは引き続き `stderr` にだけ表示され、終了コードはそのままです: ガードの後に pytest が登録した `tryfirst` の `pytest_unconfigure` ラッパーの `yield` の後に記録されたもの、`config.add_cleanup` で登録されたクリーンアップの中で記録されたもの（いずれも、その後に合格の `sys.exit` が実行を終了するか、それより前に 1 つがセッションの終了処理を終えた場合を除く）、そしてワーカーが記録したものの、引き渡しもそのファイルへの書き込みもしなかったものです。後者は、ワーカーが先に終了または停止された（たとえば、セッション終了フックがそれを記録してからワーカーをクラッシュさせた）か、そのファイルを作成または書き込みできなかった場合です（ワーカーのそのファイルへの最後の書き込みが途中で失敗した場合、ファイルに届いた部分は残り、メインプロセスはそれによって実行を失敗させます。その書き込みがファイルを空のままにした場合も同様ですが、引き渡しの横に書き込まれたコピーがすでにファイルを空にしていて、メインプロセスがワーカーの出力を受け取った場合は除きます）。
-その最後のケースでは、出力はワーカーが引き渡した拒否だけを保持します。引き渡しの後に見つかり、その書き込みがファイルを再び空にするものは、ワーカーの `stderr` にだけ表示され、その書き込み中にワーカーがクラッシュした場合はどこにも表示されません。それでも実行は、引き渡された拒否によって失敗します。
-実行の最後に、メインプロセスは各ワーカーに終了を指示します。5 秒後にまだ Python コードを実行しているワーカーは割り込まれ（Windows では、スリープやその他の呼び出しでブロックされているものは除く）、10 秒後にまだ実行中のワーカーは停止されます。
-ガードは、メインプロセスで `os._exit` によって（フック、クリーンアップ、または `atexit` ハンドラーの中で）終了する実行、ガードの後に pytest が登録した `tryfirst` の `pytest_cmdline_main` ラッパーによって終了する実行、またはセッションが実行される前に戻る `pytest_cmdline_main` フックによって終了する実行の終了コードは変更できません。`os._exit` の場合はガードのターミナルレポートも失われることがあり、最初と最後のケースでは、ガードがまだ報告していない拒否は、その `stderr` の行としてだけ表示されます。
-ログはプロセスごとに保持されます。子の Apothem プロセスが吸収した拒否は、子の `stderr` の行としてだけ表示され、テストはそれによって失敗しません。
+### 実際のホームフォルダーには書き込まない
 
-ホームは、`HOME` や `USERPROFILE` ではなく、オペレーティングシステムがアカウントについて記録しているものです。
-読み取り、ドライラン、プレビューは引き続き動作します。完了したアンインストールを台帳に記録する 1 つのステータスチェックは書き込みであるため、静かに拒否されて報告されます。
-意図的に実際のインストールを実行する必要があるテストは、子の環境に `PYTEST_CURRENT_TEST` と `PYTEST_VERSION` を含めずに Apothem を起動します。
+調査用のスクリプトから、実際のホームフォルダーに対して Apothem のインストーラーやアダプターを実行しないでください。確認は `tests/` 内のテストとして書いてください。そこでは `tests/conftest.py` が、ホームフォルダー、インストール台帳、バックアップフォルダーを一時フォルダーに移します。
 
-この拒否は、`CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`XDG_CONFIG_HOME` がデフォルトの名前から、ホームの外または中へ移したフォルダー（`XDG_CONFIG_HOME=~/xdg` は OpenCode のフォルダーを `~/xdg/opencode` に置きます）、フックの状態フォルダー、そしてシェルインストーラーのような Python 以外のプログラムには及びません。
-チェックは書き込みの前にパスによって行われるため、その間にリンクと入れ替えられたフォルダーは検出されません。
-システムにアカウントのホームの記録がない場合（`passwd` エントリーのないコンテナのユーザー）、アカウントのホームはまったく保護されません。
-保護されたフォルダーの中（たとえば `~/.claude` の下）にあるチェックアウトは、テスト中に Apothem の書き込みが拒否されます。
-この拒否は pytest の外では何もしません。つまり、環境が空でない `PYTEST_CURRENT_TEST` も、`PYTEST_VERSION` 内のインストール済みの pytest のバージョンも保持していない場合です。上記の規則が引き続き適用されるのはそのためです。
-`tests/README.md` には、すべての抜け穴が一覧されています。
+pytest の実行中、Apothem は `HOME` の値にかかわらず、OS がアカウントに記録しているホームフォルダー内の自身のフォルダーとツールのフォルダーを変更することも拒否します。書き込みは何かが変わる前に `RealHomeWriteError` で停止し、実行は失敗します。読み取りとドライランは引き続き動作します。この拒否は次のものには及びません。
 
-### パッケージごとのカバレッジ
+- pytest の外で実行するもの。
+- シェルのインストーラーなど、Python ではないプログラム。
+- `CODEX_HOME`、`CLAUDE_CONFIG_DIR`、`HERMES_HOME`、`LOCALAPPDATA`、`XDG_CONFIG_HOME` で移したフォルダー。
+- コンテナーの一部のユーザーのように、ホームが記録されていないアカウント。
 
-CI は 3 つのパッケージを測定し、それぞれに独自の下限を課します。
-どのパッケージも、他のパッケージに統合されることはありません。
+`~/.claude` のような保護対象のフォルダー内にある Apothem のチェックアウトは、テスト中の書き込みが拒否されます。実際のインストールを実行する必要があるテストは、環境から `PYTEST_CURRENT_TEST` と `PYTEST_VERSION` を取り除いて Apothem を起動します。ルールの全文とすべての抜け穴は [`tests/README.md`](https://github.com/ahmed-g-gad/apothem/blob/main/tests/README.md) にあります。
 
-| パッケージ | パス | 下限 | 下限の定義場所 |
+### カバレッジの下限
+
+CI は行と分岐を合わせたカバレッジを測定し、各下限を下回ると失敗します。
+
+| パッケージ | `src/apothem/` 以下のパス | 下限 | `pyproject.toml` の設定箇所 |
 | --- | --- | --- | --- |
-| engine | `cli`、`harnesses`、`lib`、`hooks`、`statuslines` | 80 | `[tool.coverage.report] fail_under` |
-| conformity | `src/apothem/conformity` | 81 | `[tool.coverage.package-floors]` |
-| audit | `src/apothem/audit` | 70 | `[tool.coverage.package-floors]` |
+| engine | `cli`, `harnesses`, `lib`, `hooks`, `statuslines` | 80 | `[tool.coverage.report] fail_under` |
+| conformity | `conformity` | 81 | `[tool.coverage.package-floors]` |
+| audit | `audit` | 70 | `[tool.coverage.package-floors]` |
 
-この数値は行カバレッジと分岐カバレッジを合わせたもので、coverage.py が `branch = true` で報告するのと同じパーセンテージです。メトリクスアーティファクトは、ステートメントのみの数値も `coverage_lines` の下に記録します。
-各パッケージの下限は、測定された行 + 分岐の値を切り捨てたものです。
-カバレッジが上がったら下限を引き上げてください。変更を合格させるために下限を引き下げることは決してしないでください。
-ローカルで確認するには:
+カバレッジが上がったら下限を引き上げてください。変更を通すために下限を下げてはいけません。ローカルで確認するには、次を実行します。
 
 ```bash
 python -m pytest --cov=src/apothem --cov-fail-under=0 --cov-report=json:coverage.json
@@ -676,152 +234,29 @@ python scripts/dev/collect_metrics.py --coverage-json coverage.json --check-floo
   --skip-hooks --skip-coldstart --harness zed
 ```
 
-### メトリクスアーティファクト
+### CI のメトリクス
 
-CI の `metrics` ジョブは、すべてのプッシュとプルリクエストで、両方のカバレッジシャードが合格した後に、それらが測定したカバレッジデータを使って `scripts/dev/collect_metrics.py` を実行し、`metrics.json`（`schema_version: 1`）をアップロードします。
-`null` である値にはすべて、その理由が `nulls` の下に記録されています。
+2 つのカバレッジシャードがどちらも成功すると、CI の `metrics` ジョブが `metrics.json` をアップロードします。値が `null` の場合、理由は `nulls` にあります。
 
-| キー | 測定対象 |
+| キー | 測定する内容 |
 | --- | --- |
-| `coverage.engine`、`coverage.conformity`、`coverage.audit` | パッケージごとの行 + 分岐のパーセンテージと、`coverage_floors`。 |
-| `always_on_bytes[harness]`、`always_on_files[harness]` | 17 のハーネスそれぞれについて、スクラッチの `HOME` とプロジェクトに対して `profile init` と `install --harness <id>` を実行した後の、そのハーネスが起動時に全文を読み込む命令ファイルのディスク上のバイト数。 |
-| `cli_coldstart_ms` | `python -m apothem --version` の中央値（`--help` は `cli_coldstart_detail_ms` の下）。 |
-| `hook_e2e_ms[event]`、`hook_injected_chars[event]` | 登録されたイベントとマッチャーごと（`PreToolUse:Write`、`Stop`、…）: 実際のペイロードでのフックチェーンの合計時間の中央値と、それが注入するコンテキストの文字数。 |
+| `coverage.<package>` | 行と分岐を合わせた割合（`coverage_floors` 付き）。行だけの値は `coverage_lines` にあります |
+| `always_on_bytes[harness]`, `always_on_files[harness]` | 新規インストール後、各ハーネスが起動時に全文を読み込む指示ファイル |
+| `cli_coldstart_ms` | `python -m apothem --version` の実行時間の中央値。`--help` は `cli_coldstart_detail_ms` にあります |
+| `hook_e2e_ms[event]`, `hook_injected_chars[event]` | 実際のペイロードでのフックチェーンの実行時間の中央値と、コンテキストに追加する文字数 |
 
-どのファイルを起動時に読み込まれるものとして数えるかは、ハーネスごとの規則であり、各ベンダーが文書化している命令面から取られています。
-説明だけを持つ一覧（スキル、コマンド、サブエージェント）は数えません。
-規則のテキストは、`rules.always_on_bytes` の下でアーティファクトにも書き込まれます:
+起動時に読み込まれるとみなすファイルは、成果物の `rules.always_on_bytes` と [`collect_metrics.py`](https://github.com/ahmed-g-gad/apothem/blob/main/scripts/dev/collect_metrics.py) にハーネスごとに記録されています。
 
-```text
-antigravity     ~/.gemini/{GEMINI,AGENTS}.md, ~/.gemini/config/{GEMINI,AGENTS}.md,
-                ~/.gemini/config/rules/*.md with trigger: always_on, and in the
-                project GEMINI.md, AGENTS.md, .agents/{GEMINI,AGENTS}.md and
-                .agents/rules/*.md with trigger: always_on, plus, for each
-                plugin in ~/.gemini/config/plugins/ with a plugin.json not
-                marked disabled: true, its rules/AGENTS.md (else
-                rules/GEMINI.md) and its rules/*.md with trigger: always_on.
-                A rule file counts only when its first line opens the
-                frontmatter. Each file counted up to 24,000 bytes. @ includes
-                are not expanded, the user's own plugin on/off choice is not
-                read, and the 20,000-token budget across always-on rules is
-                not modeled.
-claude-code     ~/.claude/CLAUDE.md and ~/.claude/rules/**/*.md without paths:
-                frontmatter, plus the project equivalents and CLAUDE.local.md;
-                the project AGENTS.md and .claude/AGENTS.md only when the
-                project has no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md.
-codebuddy       .codebuddy/rules/**/*.md (project and home) unless enabled:
-                false or alwaysApply: false, ~/.codebuddy/CODEBUDDY.md, the
-                project CODEBUDDY.local.md, and the first of CODEBUDDY.md and
-                .codebuddy/CODEBUDDY.md, else AGENTS.md.
-codex           The first non-empty of ~/.codex/AGENTS.override.md and
-                ~/.codex/AGENTS.md, plus the first of AGENTS.override.md,
-                AGENTS.md and the project_doc_fallback_filenames names that
-                exists in the project (an empty one loads nothing), counted up
-                to project_doc_max_bytes (32 KiB by default).
-cursor          .cursor/rules/**/*.mdc with alwaysApply: true, and AGENTS.md.
-gemini-cli      ~/.gemini/GEMINI.md and the project GEMINI.md.
-github-copilot  .github/copilot-instructions.md and the project AGENTS.md.
-hermes          ~/.hermes/SOUL.md when it holds text, plus the first of these
-                kinds in the project with a non-empty file (Hermes loads one):
-                .hermes.md or HERMES.md (the first of the two that exists is
-                the only candidate), AGENTS.override.md or AGENTS.md,
-                CLAUDE.md, then .cursorrules with .cursor/rules/*.mdc. The
-                support tree and apothem/rules/ are not launch surfaces.
-kimi-code       ~/.kimi-code/AGENTS.md, the first non-empty of
-                ~/.agents/AGENTS.md and ~/.agents/agents.md, and the project
-                .kimi-code/AGENTS.md and AGENTS.md; blank files load nothing.
-                Kimi also reads AGENTS.md in each folder from the git root
-                down; the scratch project has no .git, so only its root is
-                read.
-kiro            .kiro/steering/**/*.md with inclusion: always or no inclusion
-                key, and the project AGENTS.md.
-open-claw       The non-blank bootstrap files in ~/.openclaw/workspace/, in
-                order: AGENTS.md, SOUL.md, IDENTITY.md, USER.md, BOOTSTRAP.md,
-                MEMORY.md; each up to 20,000 characters (USER.md 4,000),
-                60,000 in all. Approximate: OpenClaw's own trimming,
-                head-and-tail truncation, missing-file markers and per-session
-                filtering are not modeled.
-opencode        ~/.config/opencode/AGENTS.md, the project AGENTS.md, and every
-                file the instructions globs in opencode.json match.
-qwen-code       The context files named by context.fileName in
-                ~/.qwen/settings.json (default QWEN.md), in ~/.qwen/ and the project.
-trae            .trae/rules/**/*.md with alwaysApply: true, and
-                ~/.trae/user_rules/*.md.
-windsurf        .devin/rules/**/*.md and .windsurf/rules/**/*.md with
-                trigger: always_on, the global global_rules.md, and AGENTS.md.
-zed             The first of .rules, .cursorrules, .windsurfrules, .clinerules,
-                .github/copilot-instructions.md, AGENT.md, AGENTS.md, CLAUDE.md,
-                GEMINI.md in the project, plus ~/.config/zed/AGENTS.md.
-glm             Nothing: GLM is a model backend and loads no instruction files.
-```
+### 動作の評価（eval）
 
-### 振る舞い評価
+`evals/` 以下のケースは、コマンド、スキル、サブエージェントが適切な要求で起動し、作業をこなせるかをテストします。`python -m pytest tests/unit/test_eval_suite.py` は、ケースファイルを無料で確認します。評価の実行は課金され、手動です。[動作の評価を実行する](/docs/how-to/evals)を参照してください。eval のペアがあるルールや出力スタイルを編集した後は、`python scripts/dev/sync_eval_rule_cases.py` を実行してください。
 
-`evals/` 配下のスイートは、形式ではなく振る舞いを測定します: 148 件のトリガーケース（モデルが呼び出せる各コマンド、スキル、サブエージェントが、その領域のリクエストでは発火し、ニアミスでは反応しないこと、そしてユーザーのみが呼び出せる 6 個のコマンドが自ら開始しないこと）、32 件の結果ケース（計画ステージ、リサーチステージ、監査の観点ごとに 1 件）、6 組のルール効果ペア（抽出したルールのテキストがある場合とない場合）です。
-ケースは単なるデータであり、`python -m pytest tests/unit/test_eval_suite.py` によって無料で検証されます。ケースの実行は課金対象で、手動で行います。
-`Evals` ワークフロー、ローカルでの実行、ケースの追加方法については、[振る舞い評価を実行する](/docs/how-to/evals)を参照してください。
-ペアを持つルールを編集した後は、`python scripts/dev/sync_eval_rule_cases.py` を実行してください。
+### ベンチマークとサイズの上限
 
-### ベンチマーク
+`make benchmarks` は、エコシステムのバリデーター、フック、テスト、ドライランのインストールの時間を測り、それぞれの予算と比較します。各ドライバーは、合格なら `0`、予算超過なら `1`、測定対象の実行が失敗したら `2`、何も測定できなかったら `3` で終了します。各ドライバーとその予算は[ベンチマークの README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/benchmarks/README.md) にあります。
 
-`make benchmarks` は、`bench_agents.py` を除き、`src/apothem/benchmarks/` 配下のクラスごとのドライバーを実行します。
-各ドライバーは、合格で `0`、予算超過で `1`、エラー（測定対象の実行が行われなかった）で `2`、未測定で `3` を返して終了します。
-
-- `bench_hooks.py` は、`hooks/hooks.json` が登録しているすべての `shell: bash` コマンドを、書かれたとおりに、イベントとマッチャーごとの実際のペイロードで実行し、合計時間の中央値、最も遅いコマンド（イベントの予算と照合）、注入された文字数を報告します。
-  登録どおりに実行できないコマンド（スクリプトに実行ビットがない場合の終了コード 126）は、合格ではなくエラーです。
-- `bench_agents.py` は `NOT MEASURED`（終了コード 3）を報告します: サブエージェントの起動には、ホストハーネスとモデル呼び出しが必要だからです。
-  `make benchmarks` はこれを実行しません。
-
-常時オンの予算チェック（`always-on-budget-grep`）は、Bindings セクションと各コンパニオンポインター（マーカーとそれに続く `See` 参照。行の残りは含みません）を除外して、空白区切りの単語を数えます。
-その JSON レポートには `always-on-loaded` も含まれます: ハーネスが読み込む、フロントマターを除去した本文のバイト数、文字数、単語数を、常時オンのルール全体で合計したものです。
-出荷されるルールディレクトリを対象にした場合、この合計がバイト上限（`always-on-ceiling-bytes` として報告されます）を超えるか、ルールインデックスがそれ自体の上限を超えると、チェックは失敗します。
-Claude Code、OpenCode、Antigravity は Bindings セクションを除いたルールのコピーを読み込むため、読み込む量はこのチェックが報告する値より小さくなります。
-レポートには `path-loaded` も含まれます: `README.md`、Python ファイル、`CLAUDE.md`、ドキュメントページなど、日常的な読み込み 14 ケースについて、それぞれの読み込みで読み込まれるパスフィルター付きルールのバイト数と、その読み込みに適用される上限です。
-出荷されるルールディレクトリを対象にした場合、いずれかの読み込みが自身の上限を超えると、チェックは失敗します。
-通常のファイルは 1 つの上限（`path-loaded-ceiling-bytes`）を共有します。`CLAUDE.md`、`AGENTS.md`、`.github/` 配下の指示ファイルの読み込みでは指示ファイル向けのルールだけが読み込まれるため上限が低く、ドキュメントページの読み込みの上限は高くなっています。各上限は、その種類の読み込みが現在読み込む量の約 5% 上にあります。
-
-## エコシステム監査: 検証の実行
-
-2 つの補完的な検証面が、エコシステムをカバーします:
-
-**機械チェック可能（Python バリデーター）** — すべてのコミットの前に実行します:
+ルールの本文にも上限があります。常時読み込むルールは 500 語までで、常時読み込むルール一式、ルールインデックス、通常のファイル読み取りで読み込まれるルールにはバイト上限があります。次のコマンドですべて確認できます。
 
 ```bash
-python scripts/dev/validate_hooks.py       # Hook structure + Python-only hygiene
-python scripts/dev/validate_ecosystem.py   # Full tree + frontmatter + delegated hook checks
-python scripts/dev/chaos_pass.py           # Adversarial sweep across configured hooks
-pytest tests                                    # Unit tests for the hook runtime
+python -m apothem.conformity.always_on_budget_grep src/apothem/rules
 ```
-
-**アシスタント駆動** — 相互参照、説明文、規約の監査向け:
-
-```bash
-/ecosystem-audit --focus all --fix
-```
-
-これは次を並行して実行します:
-
-- **構造監査:** レジストリの正確性、ファイルの存在、フロントマターの妥当性
-- **アーティファクト監査:** 相互参照、マンデートのカバレッジ、パイプラインの順序
-- **メモリ監査:** メモリファイルの主張とファイルシステムの状態の比較
-
-期待される出力: 両方の面から所見ゼロの `PASS`。
-
-`FINDINGS` が報告された場合:
-
-- 各所見の重大度（Critical / Important / Advisory）を確認する
-- Critical の項目には直ちに対処する
-- Important の項目は次のサイクルに計画する
-- Advisory の項目は次の反復で検討する
-
----
-
-## 質問は？
-
-次を参照してください:
-
-- フロントマタースキーマ: `site/content/docs/reference/artifact-schema.mdx`
-- アーティファクトのライフサイクル: `src/apothem/rules/persistent-conventions-vigilance.md` § Proactive Evolution
-- 運用マンデート: `src/apothem/rules/operational-mandates.md` CM-1–10
-- プランスイートのリファレンス: `src/apothem/skills/plan-suite/master-template.md`
-- リリースノート: `CHANGELOG.md`

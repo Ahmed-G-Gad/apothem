@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem backups prune`` bounds history without breaking rollback.
 
 The command runs the install retention on demand: it keeps the newest N backup
@@ -42,7 +40,7 @@ def _install(project: Path) -> None:
     _cli(
         "install",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(project),
         "--profile",
@@ -59,9 +57,9 @@ def _drift(project: Path, marker: str) -> None:
     )
 
 
-def _cursor_sets() -> list[str]:
+def _grok_build_sets() -> list[str]:
     return sorted(
-        path.parent.name for path in install_driver.BACKUP_ROOT.glob("*/cursor")
+        path.parent.name for path in install_driver.BACKUP_ROOT.glob("*/grok_build")
     )
 
 
@@ -77,7 +75,7 @@ def _tree_digest(root: Path) -> dict[str, str]:
 def two_projects(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[Path, Path, str]:
-    """Cursor installed into two projects, the second one more recently.
+    """Grok Build installed into two projects, the second one more recently.
 
     Project A's latest install backs up an operator-edited rules file; project
     B then installs three more times, so project A's latest backup set is
@@ -113,7 +111,7 @@ def two_projects(
 
 
 def _latest_install_sets(project: Path) -> set[str]:
-    record = install_ledger.latest_record("cursor", root=project)
+    record = install_ledger.latest_record("grok_build", root=project)
     assert record is not None
     root = install_driver.BACKUP_ROOT.resolve()
     return {
@@ -129,17 +127,17 @@ def test_prune_never_removes_the_latest_install_backup_so_rollback_restores(
     project_a, project_b, edited = two_projects
     latest_a = _latest_install_sets(project_a)
     latest_b = _latest_install_sets(project_b)
-    before = _cursor_sets()
+    before = _grok_build_sets()
     # The scenario is meaningful only if A's latest set is not among the
     # newest one, so a plain newest-N cut would have removed it.
     assert latest_a
     assert not latest_a & set(before[-1:])
 
-    payload = _cli("backups", "prune", "--harness", "cursor", "--keep", "1")
+    payload = _cli("backups", "prune", "--harness", "grok-build", "--keep", "1")
 
     assert payload["status"] == "success"
     assert payload["command"] == "backups prune"
-    after = _cursor_sets()
+    after = _grok_build_sets()
     assert latest_a <= set(after)
     assert latest_b <= set(after)
     assert len(after) < len(before)
@@ -155,7 +153,7 @@ def test_prune_never_removes_the_latest_install_backup_so_rollback_restores(
     _cli(
         "rollback",
         "--harness",
-        "cursor",
+        "grok-build",
         "--project",
         str(project_a),
         "--last",
@@ -168,11 +166,11 @@ def test_dry_run_reports_without_changing_anything(
     two_projects: tuple[Path, Path, str], tmp_path: Path
 ) -> None:
     backups_before = _tree_digest(install_driver.BACKUP_ROOT)
-    ledger = install_ledger.ledger_path("cursor")
+    ledger = install_ledger.ledger_path("grok_build")
     ledger_before = ledger.read_bytes()
 
     payload = _cli(
-        "backups", "prune", "--harness", "cursor", "--keep", "1", "--dry-run"
+        "backups", "prune", "--harness", "grok-build", "--keep", "1", "--dry-run"
     )
 
     assert payload["status"] == "dry_run"
@@ -213,11 +211,11 @@ def test_unreadable_ledger_is_reported_and_left_alone(
 ) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("USERPROFILE", str(tmp_path / "home"))
-    ledger = install_ledger.ledger_path("cursor")
+    ledger = install_ledger.ledger_path("grok_build")
     ledger.parent.mkdir(parents=True)
     ledger.write_text("not json\n{}\n", encoding="utf-8")
 
-    payload = _cli("backups", "prune", "--harness", "cursor", exit_code=1)
+    payload = _cli("backups", "prune", "--harness", "grok-build", exit_code=1)
 
     assert payload["status"] == "error"
     rows = payload["results"]

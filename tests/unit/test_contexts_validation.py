@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for context-fragment validation + store edge branches.
 
 The main contexts suite exercises the add / enable / read round-trip; these

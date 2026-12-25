@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Codex home folder: ``$CODEX_HOME``, else ``<home>/.codex``.
 
 Codex keeps its ``AGENTS.md``, agents, hooks and configuration in one folder,
@@ -21,6 +19,10 @@ from pathlib import Path
 
 
 def codex_home(home: Path) -> Path:
-    """Return the Codex home for a user whose home folder is *home*."""
+    """Return the Codex home for a user whose home folder is *home*.
+
+    Returns:
+        ``CODEX_HOME`` made absolute when it is set, else ``.codex`` under *home*.
+    """
     configured = os.environ.get("CODEX_HOME")
     return Path(configured).absolute() if configured else home / ".codex"

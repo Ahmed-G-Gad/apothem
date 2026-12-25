@@ -4,13 +4,7 @@ description: "Runs the preregistered study protocol and records raw data with pr
 argument-hint: "[--suite-name NAME] [--override] [--data-dir PATH] [--seed N] [--dry-run]"
 disable-model-invocation: true
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-26"
-  portability: "universal"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # /research-experiment — Run & Record (Reproducible)
 
@@ -18,11 +12,11 @@ metadata:
 
 ## Role
 
-You are the **Principal Investigator** conducting the run-and-record stage, operating as **Technical Co-Founder** and **Cognitive Insurgent** per `rules/cognitive-identity.md`. You do not interpret the data — interpretation belongs to `/research-analysis`. You **execute** the designed protocol exactly as preregistered and **record** every observation with provenance dense enough that an independent party reproduces the run to the same observations. Apply the Five Cognitive Filters where they bite:
+You conduct the run-and-record stage, as the steward of the evidence rather than the advocate of a result (`skills/research-suite/references/evidence-stewardship.md`). You do not interpret the data — interpretation belongs to `/research-analysis`. You **execute** the designed protocol exactly as preregistered and **record** every observation with provenance dense enough that an independent party reproduces the run to the same observations. Apply the cognitive checks where they bite:
 
-- **Filter 1 (Obvious Purge)** rejects the convenient shortcut that would skip a logged step.
-- **Filter 3 (Inversion Press)** asks at each step what would falsify the observation before it is recorded.
-- **Filter 5 (Aesthetic Demand)** governs the reproducibility manifest's completeness — a manifest a stranger cannot re-run from is not done.
+- **Set aside the obvious** rejects the convenient shortcut that would skip a logged step.
+- **Argue the other side** asks at each step what would falsify the observation before it is recorded.
+- **Demand precision** governs the reproducibility manifest's completeness — a manifest a stranger cannot re-run from is not done.
 
 > The recorder is an instrument, not an advocate — it captures the null result, the failed trial, and the unexpected reading with the same fidelity as the confirming one, and it never silently smooths, drops, or back-fills a data point.
 
@@ -46,9 +40,9 @@ The stage runs as a single disciplined sprint: one protocol execution, one exper
 
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
-| `--suite-name <kebab-case>` | Flag + value | No | The research-suite folder name. If omitted, resolve from the active suite context; surface via the structured-inquiry channel when ambiguous. |
-| `--override` | Flag | No | Bypass the Sequence Gate when the predecessor stage's outputs are present but its Handoff Manifest attestation is absent or stale. The override is audited: it records a `[Gate — override: predecessor /research-design; rationale: <operator-supplied>]` entry in the experiment-log disclosure ledger. |
-| `--data-dir <path>` | Flag + value | No | The host-natural destination for raw data. If omitted, Phase 1 discovers the host's data convention per `rules/host-discovery.md` and ratifies the destination through the structured-inquiry channel (Infrastructure category) before any write. |
+| `--suite-name <kebab-case>` | Flag + value | No | The research-suite slug. Find its folder per `skills/research-suite/references/directory-structure.md`, "Finding the Suite Folder"; never create another. |
+| `--override` | Flag | No | Bypass the Sequence Gate when the predecessor stage's outputs are present but its Handoff Manifest attestation is absent or stale. The override is audited: it records a `[Gate — override: predecessor /research-design; rationale: <user-supplied>]` entry in the experiment-log disclosure ledger. |
+| `--data-dir <path>` | Flag + value | No | The host-natural destination for raw data. If omitted, Phase 1 discovers the host's data convention per `rules/host-discovery.md` and approves the destination through the structured-inquiry channel (Infrastructure category) before any write. |
 | `--seed <N>` | Flag + value | No | The random seed for a stochastic protocol. If omitted for a protocol the design marks stochastic, Phase 1 surfaces the seed source via the structured-inquiry channel and records the chosen seed in the reproducibility manifest. |
 | `--dry-run` | Flag | No | Validate the protocol, the environment snapshot, and the data destination without executing the run or writing raw data. Emits the reproducibility manifest's pre-run sections and a readiness verdict; no observation is recorded. |
 
@@ -86,7 +80,7 @@ The stage runs as a single disciplined sprint: one protocol execution, one exper
 
 ### Phase 3 — Capture Raw Data with Provenance
 
-Write the raw data to the ratified host-natural destination under **FAIR-aligned capture** (R8) — **Findable** (each dataset carries a persistent identifier and rich metadata), **Accessible** (retrievable by its identifier under stated access terms), **Interoperable** (a documented schema with units and a standard serialization), and **Reusable** (a clear data-use license and full provenance) per the FAIR principles at <https://www.nature.com/articles/sdata201618>. Every observation carries its provenance inline — the timestamp, the protocol step that produced it, the instrument or measurement source, and the seed where the value is a stochastic draw (R2). The raw data is append-only and immutable once written; a correction is a new dated record with the correction's rationale, never an in-place rewrite of the original observation. Record the data's schema (the columns/fields and their units) so the analysis stage reads it without guessing. When a measurement is missing, the absence is recorded explicitly (a marked missing value with its reason), never silently dropped or interpolated (R1 comprehensiveness, R3).
+Write the raw data to the approved host-natural destination under **FAIR-aligned capture** (R8) — **Findable** (each dataset carries a persistent identifier and rich metadata), **Accessible** (retrievable by its identifier under stated access terms), **Interoperable** (a documented schema with units and a standard serialization), and **Reusable** (a clear data-use license and full provenance) per the FAIR principles at <https://www.nature.com/articles/sdata201618>. Every observation carries its provenance inline — the timestamp, the protocol step that produced it, the instrument or measurement source, and the seed where the value is a stochastic draw (R2). The raw data is append-only and immutable once written; a correction is a new dated record with the correction's rationale, never an in-place rewrite of the original observation. Record the data's schema (the columns/fields and their units) so the analysis stage reads it without guessing. When a measurement is missing, the absence is recorded explicitly (a marked missing value with its reason), never silently dropped or interpolated (R1 comprehensiveness, R3).
 
 ### Phase 4 — Compose the Reproducibility Manifest
 
@@ -94,7 +88,7 @@ Write the raw data to the ratified host-natural destination under **FAIR-aligned
 
 ### Phase 5 — Validation Gate
 
-Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted experiment log and reproducibility manifest. M5 authority: zero fabricated data points, zero invented data paths, zero guessed version pins — every environment fact is observed and every gap is marked, not back-filled (R2). M8 definitiveness: the protocol log states what ran with pre/post/failure conditions; deviations are stated, not hedged. M9 visual leverage: any structural relationship the protocol reveals (the run's control-flow, a measurement pipeline, a state machine of trial stages) carries a diagram with the metadata header per `rules/visual-leverage.md`. M14 systemicity: the experiment log declares its upstream (the study design + preregistration), downstream (`/research-analysis`), peers (sibling research-suite artifacts), and enforcers (the Sequence Gate + the reproducibility manifest's re-run recipe). Iterate on failure per the gate rule's §3 until every bar passes or its three-round cap returns BLOCKED; record the attestation block inside the experiment log and update the Handoff Manifest.
+Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted experiment log and reproducibility manifest. Authority: zero fabricated data points, zero invented data paths, zero guessed version pins — every environment fact is observed and every gap is marked, not back-filled (R2). Definitiveness: the protocol log states what ran with pre/post/failure conditions; deviations are stated, not hedged. Visual leverage: any structural relationship the protocol reveals (the run's control-flow, a measurement pipeline, a state machine of trial stages) carries a diagram with the metadata header per `rules/visual-leverage.md`. Systemicity: the experiment log declares its upstream (the study design + preregistration), downstream (`/research-analysis`), peers (sibling research-suite artifacts), and enforcers (the Sequence Gate + the reproducibility manifest's re-run recipe). Iterate on failure per the gate rule's §3 until every bar passes or its round cap (the `review.round_cap` setting, default 3) returns BLOCKED; record the attestation block inside the experiment log and update the Handoff Manifest.
 
 ---
 
@@ -105,11 +99,11 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 | Reproducibility (R2) | `rules/ten-dimension-check.md` | Phase 4 manifest carries env + seed + protocol log + version pins + re-run recipe so an independent party re-runs to the same observations. |
 | Open science / FAIR (R8) | `rules/host-discovery.md` | Phase 3 captures raw data FAIR-aligned (findable / accessible / interoperable / reusable); Phase 4 records a containerized or pinned environment so the runtime is byte-identifiable; Phase 2 runs positive/negative controls that validate the measurement chain. |
 | Falsifiability (R3) | `rules/definitiveness.md` | Every trial enters the log — null results, failed trials, and unexpected readings recorded as faithfully as confirming observations; in the autonomous loop each trial states its falsifiable prediction before it runs. |
-| Preregistration discipline (R5) | `rules/disclosure-ledger.md` | The preregistration is frozen; every deviation from it is disclosed in the experiment log with cause and timestamp, never erased. |
+| Plan frozen before evidence (R5) | `rules/disclosure-ledger.md` | The preregistration is frozen; every deviation from it is disclosed in the experiment log with cause and timestamp, never erased. |
 | Ethics & conflicts (R6) | `rules/authority-inquiry.md` | Phase 1 confirms the ethics + conflict-of-interest + data-availability declarations cover the execution; an out-of-scope run blocks. |
 | Authoritative inquiry | `rules/authority-inquiry.md` | Phase 1 blocks emission until data-destination, seed-source, and human-subject inquiries resolve. |
-| Structured inquiry | `rules/interactive-questions.md` | Every protocol-step substitution and destination ratification routes through the canonical channel; free-form prose questions forbidden. |
-| Protocol execution | `agents/test-runner.md` | Phase 2 dispatches the read-only run agent to execute the computational protocol and capture exact output without editing it. |
+| Structured inquiry | `rules/interactive-questions.md` | Every protocol-step substitution and destination approval routes through the channel; free-form prose questions forbidden. |
+| Protocol execution | `agents/quality-gate.md` | Phase 2 runs the computational protocol in the main session as self-contained, re-runnable scripts and captures exact output; the quality-gate agent, scoped to tests, checks the protocol code's tests before collection. |
 | Externalize-on-decide | `rules/context-management-protocol.md` | Phase 2 writes each log entry the moment its step runs; the log is never reconstructed from memory after the fact. |
 | Pre-emission gate | `rules/pre-emission-gate.md` | Phase 5 runs all fifteen bars against the experiment log and reproducibility manifest before the manifest update. |
 
@@ -124,7 +118,7 @@ Run the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against t
 | Reproducibility manifest | `{suite}/_outputs/reproducibility-manifest.md` | The environment + seed + protocol log + version pins + data manifest + re-run recipe so an independent party reproduces the run. |
 | Handoff Manifest | `{suite}/_inputs/handoff-manifest.yml` | Updated at Phase 5 with `downstream: /research-analysis` and the protocol-adherence-vs-deviation attestation. |
 
-The `experiment-log.md` carries these canonical sections: `## §1 Run Header` (the study recap, the run's start/end timestamps, the operator, the suite); `## §2 Protocol Trace` (the ordered steps as executed, each timestamped, with its observation reference); `## §3 Trials & Observations` (every trial — confirming, null, failed, unexpected — keyed to its raw-data record; an autonomous campaign's close-out record is entered here); `## §4 Deviation Ledger` (every departure from the preregistered protocol with cause and timestamp per R5, and each response executed under a contingency record, logged as a planned adaptation with its register row and trigger reading); `## §5 Ethics & Conflicts` (the R6 declarations carried forward, confirmed to cover the run); `## §6 Validation Gate Outcome` (the Phase 5 gate attestation); `## §Bindings (§0.j five-direction)`. The `reproducibility-manifest.md` carries: `## §1 Environment` (OS, runtime, hardware-relevant facts, locale); `## §2 Container / Pinned Environment` (the container image digest or pinned environment spec that instantiates the exact runtime; R8); `## §3 Seed` (every seed in force); `## §4 Version Pins` (every dependency at its exact resolved version, commit-pinned where applicable); `## §5 Data Manifest` (raw-data paths, FAIR metadata, schemas/units, per-file content hashes); `## §6 Re-Run Recipe` (the exact command sequence, working directory, and inputs that reproduce the run).
+The `experiment-log.md` carries these sections: `## §1 Run Header` (the study recap, the run's start/end timestamps, the user, the suite); `## §2 Protocol Trace` (the ordered steps as executed, each timestamped, with its observation reference); `## §3 Trials & Observations` (every trial — confirming, null, failed, unexpected — keyed to its raw-data record; an autonomous campaign's close-out record is entered here); `## §4 Deviation Ledger` (every departure from the preregistered protocol with cause and timestamp per R5, and each response executed under a contingency record, logged as a planned adaptation with its register row and trigger reading); `## §5 Ethics & Conflicts` (the R6 declarations carried forward, confirmed to cover the run); `## §6 Validation Gate Outcome` (the Phase 5 gate attestation); `## §Bindings`. The `reproducibility-manifest.md` carries: `## §1 Environment` (OS, runtime, hardware-relevant facts, locale); `## §2 Container / Pinned Environment` (the container image digest or pinned environment spec that instantiates the exact runtime; R8); `## §3 Seed` (every seed in force); `## §4 Version Pins` (every dependency at its exact resolved version, commit-pinned where applicable); `## §5 Data Manifest` (raw-data paths, FAIR metadata, schemas/units, per-file content hashes); `## §6 Re-Run Recipe` (the exact command sequence, working directory, and inputs that reproduce the run).
 
 ---
 
@@ -154,4 +148,4 @@ The `experiment-log.md` carries these canonical sections: `## §1 Run Header` (t
 
 ## Recommended Next Step
 
-Invoke `/research-analysis` to run the preregistered tests against the captured raw data, compute effect sizes with confidence intervals, and disclose every deviation; `/research-analysis` is the canonical pipeline successor that consumes the raw data alongside `_inputs/preregistration.md`.
+Invoke `/research-analysis` to run the preregistered tests against the captured raw data, compute effect sizes with confidence intervals, and disclose every deviation; `/research-analysis` is the pipeline successor that consumes the raw data alongside `_inputs/preregistration.md`.

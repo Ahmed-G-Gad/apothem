@@ -1,114 +1,108 @@
 ---
-title: "横切强制规定登记册（CM-1–CM-28）"
-description: "治理所有交互与流水线操作的生态系统内部横切强制规定（CM-1–CM-28）的完整登记册与定义。"
+title: "横切强制要求登记表（CM-1–CM-28）"
+description: "每项横切强制要求（CM-1–CM-28）要求什么、何时适用，以及哪个规则文件载有其全文。"
 machineTranslated: true
-sourceHash: "7bfe24afe893ceac"
+sourceHash: "d1884daed8dd4f72"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **横切强制规定的规范登记册。** 本文档承载 CM-N 登记册的完整正文；实质性的枚举位于此处，并由 `src/apothem/rules/` 下的规则文件付诸实施。每个需要详细 CM-N 正文的会话都会按需加载本文档。
+横切强制要求规范 Apothem 自身的命令、技能和规则如何工作。写入你项目的文件见[对外合规登记表](/docs/governance/outward-conformity-registry)。规则文件位于 `src/apothem/rules/`。
 
-## 登记册自引用豁免
+## 这些编号的来源和可出现的位置
 
-本文档正是规范的 CM-N 登记册——它是 `CM-1` 到 `CM-28` 这些标记被*定义*的来源。在*登记册自身的正文中*重述这些标记是规范做法，而不是泄露计划内部术语。代码库隔离不变量继续完全适用于所有不属于已发布文档的*其他*工件（规则、辅助器、命令、钩子、schema、脚本、工具、测试、README、CONTRIBUTING、变更日志、提交主题/正文、分支名、PR 标题/描述）：不得出现 `CM-N` / `TM-N` / `CP-N` 标记，只使用自然的领域语言。
+| 编号 | 含义 | 定义位置 |
+|---|---|---|
+| `CM-N` | 配置强制要求 | 本页或本页指明的规则文件 |
+| `TM-N`（1–28） | 模板强制要求 | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N`（1–27） | 核心原则 | 同一文件，§6 |
 
-`site/content/docs/` 下的已发布文档页面可以通过 `CM-N` 编号援引某条强制规定，因为本登记册和规则参考页面为读者定义了这些编号。援引编号的页面应当（SHOULD）在其旁边用平实的文字说出该强制规定的名称，并且不得（MUST NOT）援引某条强制规定的计划内部章节编号。`TM-N` 和 `CP-N` 标记不得出现在已发布文档中，下方 CM-7 块中的其他禁止术语也同样如此。
+`site/content/docs/` 下的页面可以引用 `CM-N` 编号。引用时应该（SHOULD）在旁边用平实的语言写出该强制要求的名称，且绝不能（MUST NOT）引用某项强制要求的计划内部章节号。其他任何发布的产物都不得使用这些编号，`TM-N` 和 `CP-N` 同样不得出现在发布的页面中（见 [CM-7](#cm-7计划内部术语隔离)）。
 
-## 命名空间
+## 每项强制要求何时适用
 
-`CM-N` = 配置强制规定（在此处定义，或按 `site/content/docs/reference/rules.mdx` 中的规则表在 `src/apothem/rules/*.md` 中定义）；`TM-N` = 模板强制规定（在 `src/apothem/skills/plan-suite/master-template.md` §4 “General Mandates” 中定义，TM-1–28）；`CP-N` = 核心原则（在同一模板的 §6 “Core Principles” 中定义，CP-1–27）。计划套件模板是规范的 TM/CP 登记册——`/plan` 命令通过该文件解析交叉引用。辅助器工件（规则、辅助器、命令、钩子）以引用方式援引本登记册。
+- **每次交互：** CM-1–10 和[认知身份](/docs/concepts/cognitive-identity)规则。
+- **所有场合：** CM-12、CM-14、CM-17–19、CM-21、CM-22、CM-24–26。
+- **所有场合，限规则指定的文件路径：** CM-23、CM-27、CM-28。
+- **仅在 `/plan` 系列命令内：** CM-11、CM-13 A 至 C、CM-15、CM-16、CM-20。
+- **每次 git 写操作：** CM-13 D。**每个 `git mv` 或 `git rm` 目标和提交正文中的路径：** CM-13 E。
 
-## 激活
+在计划之外，默认[严格级别](/docs/concepts/seriousness-tiers)为 PERSONAL_USE。
 
-CM-1–10 + 认知身份治理所有交互。CM-11、CM-13（子规则 A 至 C）、CM-15、CM-16、CM-20 仅在 `/plan` 流水线内适用。CM-13 的子规则 D 适用于每一次 git 写入，子规则 E 适用于 `git mv` / `git rm` 的目标以及提交正文中的路径，无论是在该流水线之内还是之外。CM-12、CM-14、CM-17–19、CM-21–22、CM-24–26 普遍适用。CM-23、CM-27、CM-28 在其声明的路径过滤范围内普遍适用。临时默认严肃度：PERSONAL_USE。无论其规则是否在启动时加载，强制规定都具有约束力：四条规则在每个会话中加载（`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`），其余规则则在路径匹配时、通过规则索引，或通过援引它们的规则、技能或命令加载。
+无论规则文件是否已加载，强制要求都适用。四条规则和规则索引在每个会话中加载（`agnostic-posture`、`authority-inquiry`、`session-closure`、`context-management`、`apothem-rule-index`）。其余规则在路径匹配时、经由索引，或被某条规则、技能或命令引用时加载。
 
-## CM-1–10（操作性）
+## CM-1–10（操作层面）
 
-(1) 批判性评估（→TM-10），(2) 零假定（→TM-1），(3) 配置驱动（→TM-2），(4) 先搜索后实现（→TM-4），(5) 最佳方案（→TM-7），(6) 自我改进（→CP-20），(7) 连贯产品（→TM-11），(8) 瓶颈优先聚焦，(9) 决策速度，(10) 彻底坦诚。附违规指标的完整定义：`src/apothem/rules/operational-mandates.md`。
+(1) 批判性评估，(2) 零假设，(3) 配置驱动，(4) 先搜索再实现，(5) 最佳方案，(6) 自我改进，(7) 一致连贯的产品，(8) 瓶颈优先，(9) 决策速度，(10) 绝对坦诚。定义和违反迹象见 `operational-mandates.md`。
 
-## CM-7（计划内部隔离）
+## CM-7（计划内部术语隔离）
 
-> 这是 CM-7 面向代码库的一面；面向产品完整性的一面在 `src/apothem/rules/operational-mandates.md §CM-7` 中记录为**连贯产品（→TM-11）**。两个标签指的是同一条强制规定。
+CM-7 有两面：一面是一致连贯的产品（`operational-mandates.md` §CM-7），另一面是本节。Apothem 源码树之外可见的任何内容都不得包含计划内部术语。
 
-代码库工件绝不能包含计划内部引用。**禁止术语（规范块——同级消费方交叉引用此枚举）：** TM-N、CM-N、CP-N、“Resumption Contract”、“Phase Output Registry”、“convention anchors”、阶段文件夹名、计划套件文件名（PROGRESS.md、PLAN-NOTES.md、PREAMBLE、MASTER-PLAN）、严肃度级别名称（EXPLORING、PERSONAL_USE、SHARED、PUBLIC_LAUNCH）。**受保护的工件：** 源代码、测试、配置、schema、构建脚本、数据、资产、提交消息、分支名、PR 标题/描述、README、CONTRIBUTING、API 文档、变更日志——任何在 Apothem 源码树之外可见的工件（按工具划分的安装目标位置，例如 Claude Code 的 `~/.claude/`）。只使用自然的领域语言。唯一的例外是 `site/content/docs/` 下的已发布文档，它可以按照上文登记册自引用豁免中所述援引 `CM-N` 编号。**同级消费方**（各自以引用方式援引此块，而不是重新枚举）：`src/apothem/hooks/messages/pretooluse-bash.md`、`src/apothem/hooks/messages/pretooluse-write.md`、`src/apothem/hooks/messages/pretooluse-edit.md`、`src/apothem/hooks/messages/pretooluse-notebookedit.md`、`src/apothem/rules/operational-mandates.md` §CM-7 违规指标。
+- **禁止：** TM-N、CM-N、CP-N、“Resumption Contract”、“Phase Output Registry”、“convention anchors”、阶段文件夹名、计划套件文件名（PROGRESS.md、PLAN-NOTES.md、PREAMBLE、MASTER-PLAN），以及严格级别名称（EXPLORING、PERSONAL_USE、SHARED、PUBLIC_LAUNCH）。
+- **受保护：** 源代码、测试、配置、模式、构建脚本、数据、资源文件、提交消息、分支名、拉取请求的标题和描述、README、CONTRIBUTING、API 文档、变更日志。
+- **例外：** `site/content/docs/` 下的页面，如上所述；以及 `.apothem/` 下的工作文件，它们就是计划本身。
+
+钩子消息 `src/apothem/hooks/messages/pretooluse-{bash,write,edit,notebookedit}.md` 和 `operational-mandates.md` §CM-7 引用此列表。
 
 ## CM-11（计划完整性）
 
-- **A——文字描述保真度：** 每条需求都可在文字描述↔计划之间追溯。记分卡：PASS ≥90% STRONG/0 ABSENT。
-- **B——内部一致性：** 计划套件内部的跨文档连贯性。记分卡：PASS 100%。
-- **C——闸门：** 在 SHARED+ 级别，FAIL 会阻断执行（在 SHARED 级别允许产品负责人凭记录在案的理由覆盖；在 PUBLIC_LAUNCH 级别为硬阻断）。在 PERSONAL_USE 级别为建议性。
+- **A — 原文忠实度：** 每项需求都能从原始描述追溯到计划，再追溯回来。STRONG 达到 90% 或以上且 ABSENT 为 0 时通过。
+- **B — 内部一致性：** 计划套件中的各文档相互一致。达到 100% 时通过。
+- **C — 闸门：** 在 SHARED 级别，失败会阻止执行（产品负责人可以覆盖，并记录理由）；在 PUBLIC_LAUNCH 级别同样阻止执行（不可覆盖）。在 PERSONAL_USE 级别仅作提示。
 
 ## CM-12（上下文管理）
 
-始终进行精简的上下文管理——见 CM-24 规则。四个子层级在下文子引用约定一节中列举。压缩纪律（CM-19）治理压缩这一行为；CM-12 治理稳态纪律。
+始终保持上下文精简。规则本身见 CM-24；压缩这一动作见 CM-19。
 
 ## CM-13（提交）
 
-- **A——按任务的节奏：** 在 SHARED+ 级别按任务提交。在 PERSONAL_USE 级别按阶段提交。在 EXPLORING 级别可选。
-- **B——质量/修复提交：** 质量闸门修复和修复性变更立即提交，与功能工作分开。
-- **C——阶段结束闸门：** 任何未提交的变更都不得跨越阶段边界。CM-7 隔离适用于所有 git 工件。在 PUBLIC_LAUNCH 级别：要求 GPG 签名的提交（`git commit -S`）。
-- **D——仅限人类署名：** 每个 git 工件中的每个署名表面（提交主题、提交正文、`Author:`、`Co-Authored-By:` 尾注、`Signed-off-by:` 尾注、分支名、标签名、标签附注、stash 名称、git-notes 正文、PR 标题、PR 描述）的署名对象**仅限人类贡献者**。助手绝不将自身、底层语言模型、运行时 / 工具 / IDE / 扩展 / 厂商或任何其他自动化工具署名到上述任何表面上。禁止的模式在 `src/apothem/rules/production-ready-prs.md` §6（Commit-Message Discipline → Human-only authorship）中列举并被机械地强制执行，匹配器位于 `src/apothem/hooks/messages/pretooluse-bash.md` Scan 3，在每次写入 git 的 Bash 调用时触发。
-- **E——git-mv / git-rm 目标上的数字前缀纪律：** 文件系统路径上的数字前缀（`NN-`）表达顺序，仅在顺序是内在属性的地方适用——阶段文件夹序列、子阶段序列、由宿主发现的序数命名方案。没有同级序列的根级单例不带数字前缀；添加数字前缀是毫无意义的装饰，会错误地暗示一种并不存在的顺序关系。完整规范见 `src/apothem/rules/canonical-layout.md` §2.1。由 `src/apothem/hooks/messages/pretooluse-bash.md` Scan 2 在 `git mv` / `git rm` 以及提交正文中的路径引用上机械地强制执行。
+- **A — 按任务的提交节奏：** SHARED 及以上级别按任务提交，PERSONAL_USE 按阶段提交；EXPLORING 可选。
+- **B — 质量与修复提交：** 修复立即提交，与功能开发分开。
+- **C — 阶段结束闸门：** 任何未提交的更改都不得跨越阶段边界。PUBLIC_LAUNCH 要求 GPG 签名提交（`git commit -S`）。
+- **D — 仅限人类署名：** 每个署名位置**只写人类贡献者**：提交主题和正文、`Author:`、`Co-Authored-By:`、`Signed-off-by:`、分支名和标签名、标签注释、stash 名称、git notes，以及拉取请求的标题和描述。助手绝不署自己、模型、工具或供应商的名。匹配模式见 `production-ready-prs.md` §6；每次 git 写操作时由 `pretooluse-bash.md` 的 Scan 3 检查。
+- **E — `git mv` / `git rm` 目标上的数字前缀：** 仅在顺序有意义时使用 `NN-`，例如阶段文件夹或项目已有的编号方案。没有同级序列的根目录文件不编号。规格说明见 `canonical-layout.md` §2.1；由 `pretooluse-bash.md` 的 Scan 2 检查。
 
-## CM-14（会话协议）
+## CM-14（会话规程）
 
-**开始：** 执行盲引导（CM-24 §6）。**结束：** 执行阶段退出（CM-24 §2.5）+ 记忆评估（CM-26）+ 工件演进（CM-22 §2+§4）。
+**开始：** 恢复状态（CM-24 §6）。**结束：** 保存状态（`context-management-protocol.md` §1.5），评估记忆（CM-26），并更新需要更新的产物（CM-22 §2 和 §4）。
 
 ## CM-15–21（流水线）
 
-CM-15 和 CM-16 在此处内联定义（没有单独的规则）；CM-17–21 按 `site/content/docs/reference/rules.mdx` 中的规则表委托给相应规则。该标题按主题对这些强制规定分组；它们的适用范围以激活一节的段落为准：CM-15、CM-16 和 CM-20 仅在 `/plan` 流水线内适用，CM-17–19 和 CM-21 普遍适用。
+- **CM-15 整体一致性：** 更改后检查各计划产物是否仍然一致。
+- **CM-16 自主执行：** 执行完整计划时，默认在每个阶段边界暂停。不暂停连续运行需主动开启（`context-management-protocol.md` §3.6）。
+- **CM-17 子代理团队：** 可并行的工作使用子代理团队；见 CM-25。
+- **CM-18 错误恢复：** 六类错误（CM-24 §8）；计划执行类错误见 TM-18。失败达到 `orchestration.failure_escalation` 次（默认 3）后上报升级。
+- **CM-19 压缩纪律：** 及早压缩；触发条件见 CM-24 §3。
+- **CM-20 流水线编排：** 原始描述 → [批准] → 生成 → [批准] → 评审 → [批准] → 执行（01→NN）。评审技巧见 `planning-techniques.md`。
+- **CM-21 创造性质量：** [认知身份](/docs/concepts/cognitive-identity)中的思考步骤是质量闸门。
 
-- **CM-15 集体连贯性：** 验证计划工件在修改后仍保持连贯。
-- **CM-16 自主执行：** 在 SHARED+ 级别，绝不在阶段之间停止。阶段转换时必须压缩（PERSONAL_USE+）。
-- **CM-17 工作者团队：** 为可并行的工作部署委派工作者团队——见 CM-25 规则。
-- **CM-18 错误恢复：** 六个通用类别（CM-24 §8）；计划执行类别见 TM-18。3 次失败后升级处理。
-- **CM-19 压缩纪律：** 主动压缩触发条件——见 CM-24 §3。
-- **CM-20 流水线编排：** prose→[approval]→generate→[approval]→review→[approval]→execute(01→NN)。评审技巧：`src/apothem/rules/planning-techniques.md`。
-- **CM-21 创意质量：** 认知过滤器是质量闸门，而不是装饰。按认知身份规则 §2 进行缩放。
+## CM-22–28（在规则文件中定义）
 
-## CM-22–28（规则委托）
+- **CM-22 约定警觉** — 遵循工具的约定，并保持产物为最新。`persistent-conventions-vigilance.md`
+- **CM-23 大文件** — 按大小决定读取方式，大文件分节写入。`large-files.md`
+- **CM-24 上下文管理协议** — 将状态保存到对话之外、压缩、恢复、控制在预算内。`context-management.md`
+- **CM-25 子代理编排** — 何时把工作交给子代理、子代理返回什么、各自范围如何隔开。完整规格见[子代理编排规则](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md)。
+- **CM-26 自动记忆生命周期** — 记什么、如何归档、何时复查。`auto-memory.md`
+- **CM-27 整洁架构分层** — Domain、Application、Infrastructure 和 Presentation 保持分离。`clean-architecture-layers.md`
+- **CM-28 Python 编码工艺** — Python 的 SOLID、风格、测试和安全。`code-craft-python.md`
 
-规则委托强制规定的单行锚点（完整规范位于所援引的文件中）：
+CM-11、CM-13、CM-15 和 CM-16 没有自己的规则文件；由本页定义。
 
-- **CM-22 约定警觉**——生态系统约定与主动的工件演进。见 `src/apothem/rules/persistent-conventions-vigilance.md`。
-- **CM-23 大文件生成**——针对超过单次写入阈值的文件的增量追加协议。见 `src/apothem/rules/large-file-generation.md`。
-- **CM-24 上下文管理协议**——外部化、压缩、盲引导和预算纪律。见 `src/apothem/rules/context-management.md`。
-- **CM-25 工作者编排**——部署模式、返回契约、上下文隔离。完整规范见[工作者编排规则](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/agent-orchestration.md)。
-- **CM-26 自动记忆生命周期**——记忆纪律、主题文件组织、会话结束评估。见 `src/apothem/rules/auto-memory.md`。
-- **CM-27 整洁架构分层**——领域 / 应用 / 基础设施 / 表现层分离。见 `src/apothem/rules/clean-architecture-layers.md`。
-- **CM-28 Python 资深架构师**——面向 Python 工件的 SOLID、风格、测试和安全护栏。见 `src/apothem/rules/code-craft-python.md`。
+## 子引用键
 
-## 规则委托式与内联定义式强制规定
-
-- **规则委托式**（完整规范位于 `src/apothem/rules/`）：见 `site/content/docs/reference/rules.mdx` 中规则表的“实现”列。涵盖 CM-1–10、CM-12、CM-14、CM-17–28。
-- **内联定义式**（完整规范在此处，没有单独的规则）：CM-11（计划完整性）、CM-13（提交；子规则 D 和 E 引用规则文件作为其详细规范）、CM-15（集体连贯性）、CM-16（自主执行）。
-
-## 子引用约定
-
-命令使用字母后缀来引用强制规定中的特定子章节。模式：`CM-N` + 后缀字母 = 规则章节。**大小写约定：** 大写后缀表示强制规定内部的结构性子章节；小写后缀表示某个上下文管理层级内部更细粒度的指令。规范的子引用键映射表（登记册内部定义）在下方的围栏代码块中：
+命令用字母引用强制要求的某一部分：大写字母表示章节，小写字母表示 CM-12 的更细指令。CM-11 和 CM-13 的字母即上面的列表项。其余如下：
 
 ```text
-CM-11A = Prose Fidelity
-CM-11B = Internal Consistency
-CM-11C = Gates
+CM-12a = demand loading                (context-management-protocol.md §8.2)
+CM-12b = budget awareness              (§8.1)
+CM-12c = pressure signals              (§8.3)
+CM-12d = per-task effort calibration   (§8.4)
 
-CM-12a = lean ingestion / demand loading (context-management §7.2)
-CM-12b = budget awareness (§7.1)
-CM-12c = budget pressure response (§7.3)
-CM-12d = per-task effort calibration (context-management §7.4 — D3 stratified taxonomy; PHASE.md frontmatter is the per-phase override surface)
+CM-23A = size assessment before writing  (large-files.md §1)
+CM-23B = section-by-section writing      (large-files.md §3)
 
-CM-13A = per-task commits
-CM-13B = quality / remediation commits
-CM-13C = end-of-phase commit gate
-CM-13D = human-only authorship
-CM-13E = numeric-prefix discipline on git mv / git rm targets
+CM-24B = externalize state early         (context-management.md §2)
 
-CM-23A = pre-generation size assessment (§1)
-CM-23B = incremental generation protocol (§2)
-
-CM-24B = proactive externalization (§2)
-
-CM-25A = worker-team patterns (§1)
-CM-25C = return-contract enforcement (§4)
-CM-25E = isolation / non-duplication (§5)
+CM-25A = worker-team patterns            (agent-orchestration-patterns.md §1)
+CM-25C = return-contract enforcement     (agent-orchestration-patterns.md §4)
+CM-25E = isolation / non-duplication     (agent-orchestration-patterns.md §5)
 ```

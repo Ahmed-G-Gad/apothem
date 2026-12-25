@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """UX-3 regression: post-init personalize nudge + placeholder-identity advisory.
 
 ``profile init`` writes a scaffold whose identity fields still hold shipped
@@ -80,7 +78,7 @@ def test_scaffold_install_emits_single_placeholder_advisory(
     note_lines = [
         line
         for line in plain.output.splitlines()
-        if line.startswith("Note:") and "placeholder" in line.lower()
+        if line.startswith("Note:") and "starter values" in line
     ]
     assert len(note_lines) == 1
 
@@ -121,7 +119,7 @@ def test_personalized_install_emits_no_placeholder_advisory(
         ],
     )
     assert plain.exit_code == 0, plain.output
-    assert "placeholder" not in plain.output.lower()
+    assert "starter values" not in plain.output
 
     js = runner.invoke(
         main,

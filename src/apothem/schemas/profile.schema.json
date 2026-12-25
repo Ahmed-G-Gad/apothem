@@ -30,6 +30,10 @@
       "$ref": "#/$defs/enforcement",
       "default": {}
     },
+    "orchestration": {
+      "$ref": "#/$defs/orchestration",
+      "default": {}
+    },
     "mcp_servers": {
       "$ref": "#/$defs/mcpInventory",
       "default": {}
@@ -50,10 +54,13 @@
         "claude-code": {
           "$ref": "#/$defs/harnessOverride"
         },
+        "cline": {
+          "$ref": "#/$defs/harnessOverride"
+        },
         "codex": {
           "$ref": "#/$defs/harnessOverride"
         },
-        "cursor": {
+        "deepseek-harness": {
           "$ref": "#/$defs/harnessOverride"
         },
         "gemini-cli": {
@@ -62,10 +69,16 @@
         "github-copilot": {
           "$ref": "#/$defs/harnessOverride"
         },
+        "grok-build": {
+          "$ref": "#/$defs/harnessOverride"
+        },
         "hermes": {
           "$ref": "#/$defs/harnessOverride"
         },
         "kimi-code": {
+          "$ref": "#/$defs/harnessOverride"
+        },
+        "muse-code": {
           "$ref": "#/$defs/harnessOverride"
         },
         "open-claw": {
@@ -106,8 +119,84 @@
       },
       "uniqueItems": true
     },
+    "install": {
+      "$ref": "#/$defs/install",
+      "default": {}
+    },
     "workspace": {
       "$ref": "#/$defs/workspace",
+      "default": {}
+    },
+    "agents": {
+      "$ref": "#/$defs/agents",
+      "default": {}
+    },
+    "audit": {
+      "$ref": "#/$defs/audit",
+      "default": {}
+    },
+    "context": {
+      "$ref": "#/$defs/context",
+      "default": {}
+    },
+    "decision": {
+      "$ref": "#/$defs/decision",
+      "default": {}
+    },
+    "diagram": {
+      "$ref": "#/$defs/diagram",
+      "default": {}
+    },
+    "document": {
+      "$ref": "#/$defs/document",
+      "default": {}
+    },
+    "eval": {
+      "$ref": "#/$defs/eval",
+      "default": {}
+    },
+    "files": {
+      "$ref": "#/$defs/files",
+      "default": {}
+    },
+    "i18n": {
+      "$ref": "#/$defs/i18n",
+      "default": {}
+    },
+    "issue": {
+      "$ref": "#/$defs/issue",
+      "default": {}
+    },
+    "memory": {
+      "$ref": "#/$defs/memory",
+      "default": {}
+    },
+    "optimize": {
+      "$ref": "#/$defs/optimize",
+      "default": {}
+    },
+    "plan": {
+      "$ref": "#/$defs/plan",
+      "default": {}
+    },
+    "release": {
+      "$ref": "#/$defs/release",
+      "default": {}
+    },
+    "research": {
+      "$ref": "#/$defs/research",
+      "default": {}
+    },
+    "review": {
+      "$ref": "#/$defs/review",
+      "default": {}
+    },
+    "ui": {
+      "$ref": "#/$defs/ui",
+      "default": {}
+    },
+    "visuals": {
+      "$ref": "#/$defs/visuals",
       "default": {}
     }
   },
@@ -126,8 +215,7 @@
         "role": {
           "type": "string",
           "minLength": 1,
-          "default": "senior software engineer",
-          "description": "Operator role presented to capable harnesses."
+          "description": "Operator role presented to capable harnesses. Unset, no role is written."
         },
         "email": {
           "type": "string",
@@ -182,8 +270,7 @@
         "language": {
           "type": "string",
           "minLength": 1,
-          "default": "python",
-          "description": "Primary programming language in lower-case semantic form."
+          "description": "Primary programming language in lower-case semantic form. Unset, no language is written."
         },
         "style": {
           "type": "string",
@@ -252,7 +339,7 @@
     },
     "workspace": {
       "type": "object",
-      "description": "Where Apothem keeps its shared, gitignored working directory (plans, memory, learning, contexts). One directory shared across every harness; never per-harness.",
+      "description": "Where apothem install creates the shared data stores (memory, contexts, learning); git ignores them, except the Markdown files in memory. One directory shared across every harness; never per-harness. Plans, goals and coverage notes always stay in <project-root>/.apothem/.",
       "additionalProperties": false,
       "default": {},
       "properties": {
@@ -267,7 +354,29 @@
           "type": "string",
           "enum": ["project-local", "user-home"],
           "default": "project-local",
-          "description": "Where the working directory is rooted. 'project-local' places <project-root>/<directory_name>/ (default); 'user-home' places ~/<directory_name>/."
+          "description": "Where the working directory is rooted. 'project-local' (default) roots it at the install root: <project-root>/<directory_name>/ for an install with --project, <harness-config-folder>/<directory_name>/ for a user-scope install. 'user-home' places ~/<directory_name>/. Claude Code, Hermes, OpenClaw and OpenCode keep their stores in their own folder with either value."
+        }
+      }
+    },
+    "install": {
+      "type": "object",
+      "description": "How apothem install treats a harness whose tool is not found on this machine. By default install, quickstart and an update that would create a new install skip (with --harness all) or refuse (with a named harness) a harness whose tool was not found. Like exclude_harnesses, this block selects which harnesses a run writes and is never projected into a harness's configuration.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "include_absent": {
+          "type": "boolean",
+          "default": false,
+          "description": "Install every selected harness whether or not its tool was found, as --include-absent and APOTHEM_INCLUDE_ABSENT=1 do. The flag and the environment variable take precedence over this key."
+        },
+        "assume_present": {
+          "type": "array",
+          "default": [],
+          "description": "Harness ids counted as found in every case, for a tool installed where Apothem does not look.",
+          "items": {
+            "$ref": "#/$defs/harnessId"
+          },
+          "uniqueItems": true
         }
       }
     },
@@ -276,12 +385,15 @@
       "enum": [
         "antigravity",
         "claude-code",
+        "cline",
         "codex",
-        "cursor",
+        "deepseek-harness",
         "gemini-cli",
         "github-copilot",
+        "grok-build",
         "hermes",
         "kimi-code",
+        "muse-code",
         "open-claw",
         "opencode",
         "qwen-code",
@@ -313,6 +425,9 @@
         "enforcement": {
           "$ref": "#/$defs/enforcement"
         },
+        "orchestration": {
+          "$ref": "#/$defs/orchestration"
+        },
         "mcp_servers": {
           "$ref": "#/$defs/mcpInventory"
         },
@@ -321,9 +436,965 @@
         }
       }
     },
+    "percentOrNull": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 100,
+      "description": "A whole percent from 1 to 100, or null to turn this point off."
+    },
+    "usageWindowPercent": {
+      "type": ["integer", "null", "boolean"],
+      "not": {"const": true},
+      "minimum": 1,
+      "maximum": 100,
+      "description": "A whole percent from 1 to 100 for this usage window, null to use pause_at_usage_percent, or false never to ask for this window."
+    },
+    "tierModel": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "The harness's own model id for this tier, or null to leave the harness's choice alone."
+    },
+    "tierCost": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Relative cost of one token on this tier; any positive number."
+    },
+    "orchestration": {
+      "type": "object",
+      "description": "How the agent runs work: delegation to subagents, model tier and effort per task, and the context and usage limits. Unlike enforcement, orchestrator and blender are on by default. A per-harness override merges onto the shared block.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "orchestrator": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the main thread lean: hand searches, reviews and parallel work to subagents."
+        },
+        "blender": {
+          "type": "boolean",
+          "default": true,
+          "description": "Choose a model tier and effort per task instead of one model for all work."
+        },
+        "max_parallel_agents": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "default": null,
+          "description": "Most subagents running at once. null means as many as the task needs."
+        },
+        "max_agent_depth": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "default": null,
+          "description": "How many levels deep agents may start further agents: 1 means only the main thread starts agents. null means the harness's own limit."
+        },
+        "interactive_planning": {
+          "type": "boolean",
+          "default": true,
+          "description": "Interview the user before writing a large plan."
+        },
+        "auto_skill_building": {
+          "type": "boolean",
+          "default": false,
+          "description": "Save a task that passed and was tested again as a reusable skill."
+        },
+        "refine_prompts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Restate each request for its inferred intent before acting on it."
+        },
+        "routing": {
+          "type": "object",
+          "description": "How each task is matched to a model tier and an effort level.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "enum": ["task-class", "execution", "composite"],
+              "default": "composite",
+              "description": "task-class picks a tier from the kind of task; execution adjusts from recent tool results; composite does the first, then the second."
+            },
+            "escalation": {
+              "type": "string",
+              "enum": ["effort-first", "tier-first"],
+              "default": "effort-first",
+              "description": "effort-first raises effort before moving up a tier; tier-first moves up a tier first."
+            },
+            "failure_streak": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "default": 3,
+              "description": "Failures of the same tool in a row, in one session, after which a hook advises raising effort or tier in the escalation order. Needs blender on and strategy execution or composite. null turns the advice off."
+            },
+            "tiers": {
+              "type": "object",
+              "description": "Generic tier to the harness's own model id. null leaves the harness's choice alone.",
+              "additionalProperties": false,
+              "default": {},
+              "properties": {
+                "fast": {"$ref": "#/$defs/tierModel", "default": null},
+                "balanced": {"$ref": "#/$defs/tierModel", "default": null},
+                "deep": {"$ref": "#/$defs/tierModel", "default": null}
+              }
+            },
+            "relative_cost": {
+              "type": "object",
+              "description": "Cost of one token on each tier relative to the others. Read only when comparing a run against a single-tier baseline.",
+              "additionalProperties": false,
+              "default": {},
+              "properties": {
+                "fast": {"$ref": "#/$defs/tierCost", "default": 1},
+                "balanced": {"$ref": "#/$defs/tierCost", "default": 5},
+                "deep": {"$ref": "#/$defs/tierCost", "default": 25}
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "description": "Context and usage points in percent. null turns a point off. save_state_at_percent must be below compact_at_percent. The two context points are shares of the context window, whose size comes from APOTHEM_CONTEXT_WINDOW_TOKENS, else CLAUDE_CODE_AUTO_COMPACT_WINDOW, else the window Apothem's status line records for the session (the window Claude Code measures its context percentage against: total_input_tokens * 100 / used_percentage, capped at context_window_size, which on a 1,000,000-token model is the smaller auto-compact window); with no known size (no variable, no status-line record yet, or no usable session id) the advice comes at the two sizes in context.unknown_window_tokens instead.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "save_state_at_percent": {
+              "$ref": "#/$defs/percentOrNull",
+              "default": 50,
+              "description": "Share of the context window at which the agent saves its working state to files. Applies when the window size is known (see limits); otherwise context.unknown_window_tokens.save_state is used."
+            },
+            "compact_at_percent": {
+              "$ref": "#/$defs/percentOrNull",
+              "default": 75,
+              "description": "Share of the context window at which the user is told to compact. Applies when the window size is known (see limits); otherwise context.unknown_window_tokens.compact is used."
+            },
+            "pause_at_usage_percent": {
+              "$ref": "#/$defs/percentOrNull",
+              "default": 90,
+              "description": "Share of a usage allowance (five-hour, weekly or spend) at which the session asks the user before the next step. Needs Apothem's status line, which records the usage Claude Code reports. Each window can have a point of its own; this one covers the windows without. null turns the question off for those, and with no window left the status line keeps no usage file."
+            },
+            "pause_at_five_hour_percent": {
+              "$ref": "#/$defs/usageWindowPercent",
+              "default": null,
+              "description": "Share of the five-hour usage allowance at which the session asks. null uses pause_at_usage_percent; false never asks for this window."
+            },
+            "pause_at_seven_day_percent": {
+              "$ref": "#/$defs/usageWindowPercent",
+              "default": null,
+              "description": "Share of the weekly usage allowance at which the session asks. null uses pause_at_usage_percent; false never asks for this window."
+            },
+            "pause_at_spend_percent": {
+              "$ref": "#/$defs/usageWindowPercent",
+              "default": null,
+              "description": "Share of the spend limit a gateway sets at which the session asks. null uses pause_at_usage_percent; false never asks for this window."
+            }
+          }
+        },
+        "notify_setup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the active setup once at session start so the user can change it."
+        },
+        "parallel_threshold": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 3,
+          "description": "Fewest independent units of work that are run as a parallel team of agents rather than one after another."
+        },
+        "retry_cap": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "Retries for a failed or malformed agent result, or a failed tool call, before the work moves on or escalates."
+        },
+        "team_failure_threshold": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "Failed agents in one team, after retries, at which the team result is reported as degraded."
+        },
+        "failure_escalation": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Failures in one session, of any kind, after which the agent stops and asks the user."
+        },
+        "fix_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "Failed attempts at the same fix before the agent stops and gets a review instead of trying again."
+        },
+        "trace_exporter": {
+          "type": "string",
+          "enum": ["none", "otlp"],
+          "default": "none",
+          "description": "Where run traces go. none keeps traces local, as JSON Lines in the workspace only; otlp also exports them over OpenTelemetry (OTLP)."
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "description": "Settings for subagents.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "return_contract_tokens": {
+          "type": "object",
+          "description": "Most tokens an agent's summary may use, keyed by team pattern (research, implementation, documentation, audit, quality, generation) or by agent name (the file stem under agents/). An agent's own entry wins over its pattern's. A skill that states a report size reads its own entry, keyed by skill name (the folder under skills/), for example ecosystem-audit. Entries you set are added to the defaults or replace them.",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default": {
+            "research": 500,
+            "implementation": 500,
+            "documentation": 500,
+            "audit": 200,
+            "quality": 200,
+            "generation": 1000,
+            "citation-auditor": 600,
+            "dependency-auditor": 500,
+            "design-critic": 700,
+            "memory-auditor": 500,
+            "prompt-evaluator": 500,
+            "quality-gate": 300,
+            "security-scanner": 500,
+            "ecosystem-audit": 2000,
+            "incident-runbook": 800,
+            "secret-rotation": 800,
+            "test-authoring": 800,
+            "dependency-upgrade": 1500,
+            "refactor-extract": 500
+          }
+        },
+        "max_turns": {
+          "type": "object",
+          "description": "Most turns an agent may take in one run, keyed by agent name (the file stem under agents/). An agent not listed keeps the maxTurns its own file states. Applied by apothem install and update on Claude Code, CodeBuddy and Gemini CLI, whose agent files have a turn limit.",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "default": {}
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "description": "Limits the audits use to rate findings.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "coupling_hops": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 3,
+          "description": "Modules coupled through a chain of at least this many hops, with no abstraction between them, are a finding."
+        },
+        "duplicate_min_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 6,
+          "description": "Fewest lines a block repeated across modules must have to count as duplicate code."
+        },
+        "feature_envy_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Calls or reads on one foreign object at which a method counts as feature envy."
+        },
+        "module_max_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 500,
+          "description": "Lines above which a module is reported as too large."
+        },
+        "class_max_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 200,
+          "description": "Lines above which a class is reported as too large."
+        },
+        "freshness_days": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 90,
+          "description": "Days after which a dated fact, such as a vendor convention or a version, is checked again at its source."
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "description": "When the agent checks and trims its working context in a long session.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "long_session_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Tool calls after which a session counts as long and takes periodic snapshots."
+        },
+        "snapshot_interval_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "description": "Tool calls between snapshots in a long session."
+        },
+        "public_snapshot_interval_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 15,
+          "description": "Tool calls between snapshots in a long session when seriousness is PUBLIC_LAUNCH."
+        },
+        "agent_result_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2000,
+          "description": "Tokens of agent results, summed across waves, at which the agent compacts its context."
+        },
+        "unsaved_facts": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Related facts held only in the conversation past which they are written to a file."
+        },
+        "scratch_topics": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Distinct topics, files or decision threads past which a scratch summary file is kept."
+        },
+        "long_session_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 30,
+          "description": "Minutes after which a session counts as long, as long_session_calls does for tool calls."
+        },
+        "advisory_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "Compaction advisories raised between two compactions. 1 keeps only the first that comes due. When the context size is measured, the compact advisory always ends the cycle, so a value above 2 only matters where tool calls or output are counted instead."
+        },
+        "advisory_tool_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 18,
+          "description": "Tool calls between advisories when the context size cannot be measured. The APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD environment variable overrides it."
+        },
+        "advisory_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20000,
+          "description": "Bytes of tool output between advisories when the context size cannot be measured. The APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD environment variable overrides it."
+        },
+        "unknown_window_tokens": {
+          "type": "object",
+          "description": "Context sizes in tokens that stand in for orchestration.limits.save_state_at_percent and compact_at_percent when the size of the context window is unknown. save_state must be below compact.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "save_state": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 120000
+            },
+            "compact": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 250000
+            }
+          }
+        },
+        "session_end_min_stops": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Finished replies in a session before the session-close reminder may show. The reminder itself is off unless APOTHEM_SESSION_END_ENABLED is on; the APOTHEM_SESSION_END_MIN_STOPS environment variable overrides this number."
+        },
+        "open_items_shown": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Open items, and open signals, listed at session start."
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "description": "Settings for the decision-matrix and perspectives skills.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "sensitivity_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "description": "Percent by which each weight is raised and lowered in the sensitivity check."
+        },
+        "close_call_margin": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.5,
+          "description": "Smallest gap between the top two totals for a clear recommendation; a smaller gap is reported as a close call."
+        },
+        "viewpoints": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 4,
+          "description": "Viewpoints the perspectives skill argues a contested question from when the user names none; at least one for and one against."
+        },
+        "viewpoint_claims": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Most claims each viewpoint makes in the perspectives skill."
+        },
+        "viewpoint_words": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 250,
+          "description": "Most words each viewpoint uses in the perspectives skill."
+        }
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "description": "Settings for the diagram-authoring skill.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "repair_rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "Times a failed render is repaired and rendered again before the failure is reported."
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "description": "Settings for written documents and slide outlines.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "default_format": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "default": null,
+          "description": "Source format to use when the project's own documents do not show one, for example latex or typst. null means ask."
+        },
+        "repair_rounds": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "Times a failed build is repaired and run again before the failure is reported."
+        },
+        "projectify_budget_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.02,
+          "description": "Most of a platform's context window, as a share from 0 to 1, that the knowledge files the projectify command writes may take together."
+        },
+        "slide_max_points": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 4,
+          "description": "Most points on one slide of a slide outline. The user's template or style constraints win."
+        }
+      }
+    },
+    "eval": {
+      "type": "object",
+      "description": "Settings for the eval-harness and eval skills.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "min_cases": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "description": "Fewest cases in an eval dataset; a smaller one is reported as a coverage finding."
+        },
+        "grader_agreement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.6,
+          "description": "Lowest chance-corrected agreement (such as Cohen's kappa) between a grader and human labels before scores are reported."
+        },
+        "confidence_level": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.95,
+          "description": "Confidence level of the interval reported around a pass rate."
+        },
+        "max_cycles": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Most improvement cycles before the eval loop stops."
+        },
+        "discovery_budget": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Rounds of candidate generation per task when a run searches for a better approach at test time; the search stops sooner when a round adds no better candidate."
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "description": "File-size limits the agent reads and writes by.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "size_tiers": {
+          "type": "object",
+          "description": "Upper line counts of the small, medium and large size bands; a file over large is massive. Each must be below the next.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "small": {"type": "integer", "minimum": 1, "default": 200},
+            "medium": {"type": "integer", "minimum": 1, "default": 500},
+            "large": {"type": "integer", "minimum": 1, "default": 1500}
+          }
+        },
+        "large_output_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 500,
+          "description": "Lines of output above which the agent writes a file in parts and compacts its context afterwards."
+        },
+        "prose_tokens": {
+          "type": "object",
+          "description": "Token counts for splitting long notes between agents: above split, the notes are read in parts, each of at most chunk tokens. Chunk must be at or below split.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "chunk": {"type": "integer", "minimum": 1, "default": 10000},
+            "split": {"type": "integer", "minimum": 1, "default": 50000}
+          }
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "description": "Translation settings.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "locales": {
+          "type": "array",
+          "description": "Locales a translated deliverable ships in, source locale first. A locale set by the project itself wins.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*(?![\\s\\S])"
+          },
+          "default": ["en", "zh-cn", "es", "pt-br", "fr", "de", "ja", "ko", "ru", "id", "ar", "hi"]
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "description": "Settings for the issue-lifecycle skill.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "reply_max_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 12,
+          "description": "Most lines in the draft reply that asks a reporter for missing details."
+        }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "description": "Size limits for the agent's memory files, and when memory is consolidated and lessons are learned from them.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "index_max_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 200,
+          "description": "Most lines in the memory index file (MEMORY.md)."
+        },
+        "topic_file_lines": {
+          "type": "object",
+          "description": "Line range a memory topic file is kept within: below min, merge it into a related topic; above max, split it. min must not be above max.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "min": {"type": "integer", "minimum": 1, "default": 50},
+            "max": {"type": "integer", "minimum": 1, "default": 150}
+          }
+        },
+        "consolidate_after_sessions": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "default": null,
+          "description": "Sessions after which the memory auditor merges, prunes and re-indexes the memory files without being asked. null means only when asked or when a size limit is passed."
+        },
+        "lesson_full_support": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Matching learning signals at which a lesson counts as fully confident (confidence 1.0); fewer give a proportional confidence. Read only while enforcement.learning_loop is on."
+        },
+        "lesson_promote_confidence": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 1,
+          "description": "Lowest confidence, from 0 to 1, at which a lesson is saved as a reusable skill as well as kept in its agent's lessons file. Read only while enforcement.learning_loop is on."
+        },
+        "review_notice_days": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 7,
+          "description": "Days between session-start reminders that captured lessons wait for review. Read only while enforcement.learning_loop is on."
+        },
+        "hub_report": {
+          "type": "object",
+          "description": "What the memory report on the most linked pages lists. A knowledge base with more pages than large_base_pages lists large_base_top pages instead of top; samples is how many of a page's links are shown.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "top": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 10
+            },
+            "large_base_pages": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 150
+            },
+            "large_base_top": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            },
+            "samples": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 3
+            }
+          }
+        }
+      }
+    },
+    "optimize": {
+      "type": "object",
+      "description": "Settings for the optimize skill.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "device": {
+          "type": "string",
+          "enum": ["auto", "cpu", "gpu"],
+          "default": "auto",
+          "description": "Where a solve runs. auto checks for a usable GPU and falls back to the CPU."
+        },
+        "time_limit": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 60,
+          "description": "Wall-clock limit for one solve, in seconds."
+        },
+        "gap_tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.01,
+          "description": "Relative gap between the best solution and the best bound at which a solve may stop and report the result optimal within tolerance."
+        },
+        "benchmark_seeds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 30,
+          "description": "Independent seeded runs per randomized method and instance in a benchmark."
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "description": "Size limits for one phase of a plan, past any of which it is split, how often progress is written, how long a hand-off is, and the size at which a plan suite counts as medium or large.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "phase_max_tasks": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 10,
+          "description": "Most tasks in one phase."
+        },
+        "phase_max_files": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Most unrelated files one phase changes."
+        },
+        "phase_max_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2000,
+          "description": "Most tokens of instruction in one phase file."
+        },
+        "progress_every_tasks": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Tasks completed in a phase after which the full progress file is updated again."
+        },
+        "receipt_max_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 15,
+          "description": "Most lines in the hand-off a finished phase leaves for the next one."
+        },
+        "phase_tiers": {
+          "type": "object",
+          "description": "Fewest phases at which a plan suite counts as medium or large; with fewer than medium it is small. medium must be below large.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "medium": {"type": "integer", "minimum": 1, "default": 50},
+            "large": {"type": "integer", "minimum": 1, "default": 500}
+          }
+        },
+        "spec_tiers": {
+          "type": "object",
+          "description": "Fewest spec sections at which a plan suite counts as medium or large; with fewer than medium it is small. medium must be below large.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "medium": {"type": "integer", "minimum": 1, "default": 100},
+            "large": {"type": "integer", "minimum": 1, "default": 1000}
+          }
+        },
+        "group_phases": {
+          "type": "object",
+          "description": "Fewest and most phases in one group of a medium or large plan suite.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "min": {"type": "integer", "minimum": 1, "default": 5},
+            "max": {"type": "integer", "minimum": 1, "default": 20}
+          }
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "description": "Settings for the release command.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "attempt_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Fix attempts per failing workflow or pull request before it is reported as blocked."
+        },
+        "first_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?![\\s\\S])",
+          "default": "0.1.0",
+          "description": "Version of a project's first release, as MAJOR.MINOR.PATCH."
+        }
+      }
+    },
+    "research": {
+      "type": "object",
+      "description": "Settings for the research pipeline.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "max_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Most fix rounds per stage hand-off and most improvement-loop or discovery rounds. --max-rounds overrides it for one run."
+        },
+        "verify_panel": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Critics on the panel that tries to refute each stage hand-off. --verify-panel overrides it for one run."
+        },
+        "repetition_floor": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 30,
+          "description": "Fewest independent runs per instance when the discipline profile opts into the stochastic-method comparison."
+        },
+        "recency_years": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "How many recent years count as recent work in novelty, baseline and citation checks."
+        },
+        "readiness_weights": {
+          "type": "object",
+          "description": "Weight of each component of the submission-readiness score. The weights must add up to 100. A venue profile may override them.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "fit": {"type": "integer", "minimum": 0, "default": 20},
+            "claim_support": {"type": "integer", "minimum": 0, "default": 20},
+            "methods": {"type": "integer", "minimum": 0, "default": 15},
+            "figures": {"type": "integer", "minimum": 0, "default": 15},
+            "citations_and_novelty": {"type": "integer", "minimum": 0, "default": 10},
+            "reporting_and_files": {"type": "integer", "minimum": 0, "default": 10},
+            "reviewer_risk": {"type": "integer", "minimum": 0, "default": 10}
+          }
+        },
+        "readiness_bands": {
+          "type": "object",
+          "description": "Lowest submission-readiness score for each action: ready to submit, fix the top risks first, and revise or retarget; a lower score means diagnose before more writing. Each must be above the next.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "ready": {"type": "integer", "minimum": 1, "maximum": 100, "default": 90},
+            "fix_top_risks": {"type": "integer", "minimum": 1, "maximum": 100, "default": 75},
+            "revise": {"type": "integer", "minimum": 1, "maximum": 100, "default": 60}
+          }
+        },
+        "review_summary_words": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 150,
+          "description": "Most words in the paper summary that opens a review."
+        },
+        "author_question_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Most questions for the authors in a review or a draft critique."
+        },
+        "compare_max_papers": {
+          "type": "integer",
+          "minimum": 2,
+          "default": 5,
+          "description": "Most papers compared side by side in one comparison."
+        },
+        "critique_changes": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Most changes a draft critique ranks."
+        },
+        "source_tiers": {
+          "type": "object",
+          "description": "Fewest sources at which a study counts as medium or large; with fewer than medium it is small. medium must be below large.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "medium": {"type": "integer", "minimum": 1, "default": 50},
+            "large": {"type": "integer", "minimum": 1, "default": 500}
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "description": "Settings shared by the review and audit commands.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "round_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Most revision rounds before a check that still fails stops as blocked."
+        },
+        "verify_panel": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Critics on the panel that tries to refute each finding. The research pipeline uses research.verify_panel instead."
+        },
+        "trivial_max_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 5,
+          "description": "Most changed lines in a single-file edit that still counts as trivial, when it changes no public interface and no behavior. A trivial edit gets a short check instead of the full one."
+        },
+        "conditional_max_important": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 3,
+          "description": "Most Important findings, with no Critical one, at which a plan's consistency check is graded CONDITIONAL instead of FAIL. Every finding is still closed before the plan runs."
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "description": "Settings for the ui-design skill.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "mockup_variants": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Number of clearly different mockups built before a design is chosen."
+        },
+        "direction_rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "Most rounds of opening-screen pictures shown for approval before the page is built without one."
+        },
+        "review_findings": {
+          "type": "object",
+          "description": "Most findings a design review reports: hero for the first screen and for light reviews, finish for the finished design.",
+          "additionalProperties": false,
+          "default": {},
+          "properties": {
+            "hero": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 5
+            },
+            "finish": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 8
+            }
+          }
+        }
+      }
+    },
+    "visuals": {
+      "type": "object",
+      "description": "Settings for diagrams in documents.",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "notation": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])",
+          "default": "mermaid",
+          "description": "Diagram notation used when the project has none of its own, for example mermaid, plantuml or d2."
+        }
+      }
+    },
     "agentMcpServers": {
       "type": "object",
-      "description": "Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. The Claude Code engine install adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_<server>_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key.",
+      "description": "Per subagent, the MCP servers that agent may call, keyed by agent name (the file stem under agents/, for example citation-auditor). Safe by default: with no entry an agent is granted no MCP tool. On Claude Code, `apothem install` adds one wildcard entry per server (that server's tools, and no other server's) to the agent's explicit tools list, and only for an agent whose source has one. Write each server name as /mcp shows it. Claude Code writes a colon or period as an underscore in tool names, so the install renders plugin:bio-research:biorxiv as mcp__plugin_bio-research_biorxiv__*. A name allows letters, digits, hyphen, underscore, colon and period, begins and ends with a letter or digit, holds no two of underscore, colon and period in a row, no asterisk and no whitespace, and is at most 64 characters. A per-harness override unions with the shared lists. The Gemini CLI install adds one mcp_<server>_* entry per server to the explicit tools list of the listed agents, for a server name of letters, digits and hyphen (Gemini CLI cannot address a name with an underscore, so such a name is skipped and reported). Harnesses other than Claude Code and Gemini CLI do not read this key.",
       "propertyNames": {
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(?![\\s\\S])"
       },

@@ -1,69 +1,47 @@
 ---
 title: "/plan-generate"
-description: "/plan-generate——从已编写的规格文件 _spec/spec.md 生成完整的主计划套件。"
+description: "把规格说明变成分阶段的套件，每个阶段带任务和检查。"
 machineTranslated: true
-sourceHash: "1b246b14ee059aad"
+sourceHash: "f1b7354a074d0d07"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **角色：** 生成器
-- **流水线位置：** 中段
+读取套件的 `_spec/spec.md`，只就会改变计划的未定事项向你提问，并编写分阶段的计划。其余事项由它决定，并记录理由。它停下来等你批准，不构建任何东西。
 
-从已编写的 `_spec/spec.md` 生成完整的主计划套件。
+## 用法
 
-## 规范调用
-
-```bash
-/plan-generate
+```text
+/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL]
+               [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
+               [--override]
 ```
 
-带参数：
+| 参数 | 作用 |
+| --- | --- |
+| `path/to/prose.md` | 仅与 `--override` 一起使用时读取。否则把笔记交给 `/plan-spec`。 |
+| `--mode` | 新工作用 `NEW`，返工现有项目用 `OVERHAUL`。 |
+| `--seriousness` | `EXPLORING`、`PERSONAL_USE`、`SHARED` 或 `PUBLIC_LAUNCH`。见[严格级别](/docs/concepts/seriousness-tiers)。 |
+| `--context`、`--mission`、`--domain` | 事先给出这些信息，免得被询问。 |
+| `--dry-run` | 显示文件夹、阶段、依赖关系和主要风险，不写入任何内容。 |
+| `--override` | 即使缺少前一环节也运行，并记录在 `PLAN-NOTES.md` 中。 |
 
-```bash
-/plan-generate [path/to/prose.md] [--mode NEW|OVERHAUL] [--seriousness LEVEL] [--context CONTEXT] [--mission MISSION] [--domain DOMAIN] [--dry-run]
-```
+## 可能出现的问题
 
-## 输入
+- **`Blocked: run /plan-spec first`**。套件没有经批准的规格说明，或其记录不完整。`_inputs/` 中的草稿不算。
+- **套件已存在**。它询问是恢复、添加后缀、停止还是覆盖。覆盖会移除旧的阶段和报告。
+- **某项检查持续失败**。经过 `review.round_cap` 轮（3）后，它向你展示发现项。
 
-来自 `/plan-spec` 的已编写 `_spec/spec.md` 与 `_inputs/handoff-manifest.yml`（仅有散文会被拒绝：请运行 `/plan-spec` 以编写 `_spec/spec.md`；`--override` 会绕过闸门，并在 PLAN-NOTES.md 中记录一条发现项）。
+## 写入的内容
 
-## 输出
+| 文件 | 内容 |
+| --- | --- |
+| `PREAMBLE.md` | 上下文、标准和约定 |
+| `MASTER-PLAN.md` | 决策、阶段及其顺序和风险 |
+| `PROGRESS.md` | 状态和恢复位置 |
+| `PLAN-NOTES.md` | 决策、回答和检查结果 |
+| `phases/NN-topic/PHASE.md` | 一个阶段：范围、任务、输入、输出和检查 |
 
-`PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md` 以及逐阶段的 `phases/**/PHASE.md` 文件，外加增补后的 `_inputs/handoff-manifest.yml`。
+当阶段超过 `plan.phase_max_tasks`（10）、`plan.phase_max_files`（5 个不相关文件）或 `plan.phase_max_tokens`（2000）时会拆分。最后一个阶段测试整体结果。超出范围的工作归入单独的 `<suite>-maintenance` 套件。
 
-## 下游
+达到 `plan.phase_tiers.medium`（50 个阶段）或 `plan.spec_tiers.medium`（规格说明 100 节）的套件算中型，达到 `plan.phase_tiers.large`（500）或 `plan.spec_tiers.large`（1000）的算大型。中型套件会增加一份索引和一张追踪表，并把阶段分组，每组 `plan.group_phases.min` 到 `plan.group_phases.max` 个（5 到 20）。大型套件会拆分成多个相互链接的套件。
 
-/plan-review（下游）；`/plan-execute` 仅在评审记分卡存在之后运行（或使用 `--override`）
-
-## 工作流阶段
-
-该命令从已编写的规格生成一套完整的主计划套件：
-
-1. **摄入需求** — 读取 `_spec/spec.md` 和上游交接清单；当规格缺失时以 `Blocked: run /plan-spec first` 拒绝。
-2. **发现** — 以五道认知滤镜运行按严肃度分级的发现；通过结构化询问通道解决每一处权威数据缺口。
-3. **分解** — 将工作拆解为一张无环的阶段图，并给出明确的依赖顺序。
-4. **发出套件** — 编写 `PREAMBLE.md`、`MASTER-PLAN.md`、`PROGRESS.md`、`PLAN-NOTES.md` 以及每个 `phases/NN-topic/PHASE.md`。
-5. **运行预发出门** — 针对每一件发出的工件运行十五条巡查；失败则阻断操作者批准，直至解决。
-
-## 失败模式
-
-| 症状 | 原因 | 恢复 |
-|---------|-------|----------|
-| Blocked: run /plan-spec first | 没有已编写的 `_spec/spec.md` | 运行 `/plan-spec` 以编写规格并发出交接清单 |
-| 针对 `_inputs/` 文件生成 | 规格仍在征询过程中 | 先通过 `/plan-spec` 将 `_inputs/forge.md` 晋级为 `_spec/spec.md` |
-| 预发出门失败 | 某件发出的工件未通过门 | 在操作者批准之前修复未通过的门 |
-
-## 示例
-
-```bash
-# 试运行以预览生成的阶段图
-/plan-generate --dry-run
-
-# 从已编写的散文生成套件
-/plan-generate path/to/prose.md --mode NEW
-```
-
-## 交叉引用
-
-- [流水线概览](/docs/pipeline)
-- [命令参考](/docs/reference/commands)
+下一步：[`/plan-review`](/docs/pipeline/plan-review)。

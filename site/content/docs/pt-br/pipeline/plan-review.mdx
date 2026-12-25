@@ -1,69 +1,49 @@
 ---
 title: "/plan-review"
-description: "/plan-review — Auditoria forense de uma suíte de planejamento existente — fidelidade da prosa, consistência, qualidade."
+description: "Revisa uma suíte de planejamento linha por linha e aplica só as correções que você aprovar."
 machineTranslated: true
-sourceHash: "e072f6f3237a3a1b"
+sourceHash: "2b65bd07010fbefc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Papel:** Auditor
-- **Posição no pipeline:** intermediária
+Confere uma suíte como se ninguém a tivesse visto antes: ela corresponde à
+especificação, é coerente consigo mesma e se sustenta? Você decide sobre cada
+correção. Para que os achados sejam corrigidos sem perguntar sobre cada um, use
+[`/plan-audit`](/docs/pipeline/plan-audit).
 
-Auditoria forense de uma suíte de planejamento existente — fidelidade da prosa, consistência, qualidade.
+## Uso
 
-## Invocação canônica
-
-```bash
-/plan-review
+```text
+/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]
 ```
 
-Com argumentos:
+| Argumento | O que faz |
+| --- | --- |
+| `path/to/plan-suite/` | A suíte. Padrão: [a mais recente](/docs/pipeline#rules-the-plan-commands-share). |
+| `--focus AREA` | `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture` ou `all` (padrão). |
+| `--dry-run` | Informa notas e achados e não altera nada no plano. |
+| `--override` | Roda mesmo quando a etapa anterior está faltando e registra isso em `PLAN-NOTES.md`. |
 
-```bash
-/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run]
-```
+## O que esperar
 
-## Entradas
+- Cada achado cita o arquivo e a seção, com uma severidade e uma correção proposta.
+- Ele pergunta sobre um achado só quando a correção certa não está clara. As outras
+  correções são listadas com os motivos.
+- Ele para e espera sua aprovação antes de revisar o plano, e depois verifica de
+  novo.
+- [`/plan-execute`](/docs/pipeline/plan-execute) precisa das notas que este comando
+  grava. Depois de uma revisão com `--focus`, as áreas deixadas de fora são
+  listadas; em `PUBLIC_LAUNCH`, a construção então espera uma revisão completa.
+- `Blocked: run /plan-generate first` significa que a suíte ainda não tem fases.
 
-Suíte de planejamento gerada + `_inputs/handoff-manifest.yml` de `/plan-generate`.
+## O que ele grava
 
-## Saídas
+- `PLAN-NOTES.md`: as notas em `## Review Scorecards` e o que cada revisão alterou.
+  A verificação de consistência falha com qualquer achado Critical, ou com mais
+  achados Important do que `review.conditional_max_important` (3) permite. Todo
+  achado é encerrado antes da construção.
+- `PROGRESS.md`: um resumo.
+- `_outputs/`: relatórios longos.
 
-Cartões de pontuação de revisão em `PLAN-NOTES.md` (`## Review Scorecards`), um Resumo de Revisão em `PROGRESS.md`, mapas de impacto de revisão por achado em `PLAN-NOTES.md` (relatórios grandes e duráveis em `_outputs/`) e o `_inputs/handoff-manifest.yml` aumentado que carrega o veredicto da revisão.
-
-## Downstream
-
-`/plan-design` (condicional — apenas suítes com arquitetura) e, em seguida, `/plan-execute`; para suítes sem arquitetura, `/plan-execute` consome os Cartões de pontuação de revisão diretamente para condicionar a execução em SHARED+.
-
-## Fases do fluxo de trabalho
-
-O comando executa uma auditoria forense, cega e linha por linha, e depois refina por meio de perguntas e respostas interativas:
-
-1. **Carregar contexto** — Lê cada arquivo da suíte de planejamento (`phases/**/PHASE.md`, arquivos de infraestrutura, relatórios) e o Manifesto de Transferência a montante; recusa com `Blocked: run /plan-generate first` quando a suíte está ausente.
-2. **Auditar** — Varre as dimensões (fidelidade da prosa, consistência interna, completude, qualidade, risco, padrões, domínio, arquitetura, qualidade criativa) sob o Mandato de Revisão Cega.
-3. **Triar achados** — Dispõe cada achado (aceitar · revisar · rejeitar · adiar) pelo canal de consulta estruturada com contagens de gravidade por achado.
-4. **Executar o portão de pré-emissão** — Executa o portão de quinze barras contra o relatório de revisão e os cartões de pontuação atualizados; a falha bloqueia a promoção.
-5. **Emitir a revisão** — Escreve os Cartões de pontuação de revisão em `PLAN-NOTES.md`, o Resumo de Revisão em `PROGRESS.md` e o Manifesto de Transferência aumentado.
-
-## Modos de falha
-
-| Sintoma | Causa | Recuperação |
-|---------|-------|----------|
-| Blocked: run /plan-generate first | Nenhuma suíte gerada | Execute `/plan-generate` para produzir a suíte que este comando audita |
-| Achados em aberto permanecem | A auditoria revelou defeitos não resolvidos | Disponha cada achado (aceitar · revisar · rejeitar · adiar) antes do veredicto terminal |
-| Cartão de pontuação FAIL | Uma dimensão fica abaixo do limiar CONDITIONAL | Trate a dimensão em falha e reexamine |
-
-## Exemplos
-
-```bash
-# Dry-run para pré-visualizar o escopo da auditoria
-/plan-review --dry-run
-
-# Auditar uma suite de plano nomeada, focada em uma área
-/plan-review path/to/plan-suite/ --focus architecture
-```
-
-## Referências cruzadas
-
-- [Visão geral do pipeline](/docs/pipeline)
-- [Referência de comandos](/docs/reference/commands)
+Próximos passos: [`/plan-design`](/docs/pipeline/plan-design) quando o plano muda a
+arquitetura; caso contrário,
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

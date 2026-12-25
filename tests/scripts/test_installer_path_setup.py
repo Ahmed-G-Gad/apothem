@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression guards for the self-contained installer invocation model.
 
 ``scripts/installer/install.sh`` and ``install.ps1`` install apothem as a

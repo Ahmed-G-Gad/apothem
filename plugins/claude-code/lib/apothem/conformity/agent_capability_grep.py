@@ -1,10 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """Verify every harness declares its agentic-capability matrix.
 
 Why this validator exists. The agent-capability discipline (per
 ``rules/agent-capability-discipline.md``) requires every harness in
-the 17-harness cohort to declare a structured capability matrix in its
+the 20-harness cohort to declare a structured capability matrix in its
 template tree so adapter authors, operators, and downstream tooling can
 reason about the harness's agentic surface without inspecting source.
 The installed machine-readable projection names thirteen fields:
@@ -70,7 +68,7 @@ RULE_ANCHOR: Final[str] = "agent-capability-discipline (per-harness capability m
 EXIT_PASS: Final[int] = 0
 EXIT_FAIL: Final[int] = 2
 
-# The 17-harness cohort. Each entry is the directory name (package key)
+# The 20-harness cohort. Each entry is the directory name (package key)
 # under src/apothem/harnesses/. The cohort is derived from the registry's
 # SUPPORTED_PACKAGE_KEYS so a newly-registered adapter (e.g. codebuddy,
 # kiro, trae, zed) is validated without editing this tuple. When the
@@ -80,12 +78,15 @@ EXIT_FAIL: Final[int] = 2
 _FALLBACK_HARNESS_COHORT: Final[tuple[str, ...]] = (
     "antigravity",
     "claude_code",
+    "cline",
     "codex",
-    "cursor",
+    "deepseek_harness",
     "gemini_cli",
     "github_copilot",
+    "grok_build",
     "hermes",
     "kimi_code",
+    "muse_code",
     "open_claw",
     "opencode",
     "qwen_code",
@@ -164,9 +165,10 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, root, harnesses_present,
-        harnesses_total, passed, informational, findings}``; each finding is
-        flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, root, harnesses_present,
+            harnesses_total, passed, informational, findings}``; each finding is
+            flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -247,7 +249,12 @@ def _missing_fields(declaration: dict[str, object]) -> list[str]:
 
 
 def check(root: Path) -> GrepResult:
-    """Walk the harness cohort under root; flag incomplete declarations."""
+    """Walk the harness cohort under root; flag incomplete declarations.
+
+    Returns:
+        The report. With no harness folder under *root* it passes and says so in
+        ``informational``.
+    """
     harnesses_dir = _harnesses_dir(root)
     findings: list[Finding] = []
     present_count = 0

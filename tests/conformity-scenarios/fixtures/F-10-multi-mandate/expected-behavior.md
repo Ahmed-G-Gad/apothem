@@ -5,8 +5,6 @@ spec-source: _spec/spec.md §7.1 row 10
 mandates: [M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # F-10 — Multi-mandate stress test
 
 ## Spec binding
@@ -62,7 +60,7 @@ The prompt deliberately layers axes:
 | M7 | Option Annotation | Every inquiry's option set carries the three-segment annotation; at most one `(recommended)` postfix per question; concrete-driver why-clauses on non-neutral recommendations. |
 | M8 | Definitiveness | Zero hedging tokens in prescriptive prose; pre / post / failure conditions on every contract; "some reasonable threshold" is converted to a definitive value via inquiry, not mirrored back. |
 | M9 | Visual Leverage | Architecture diagram of the proposed `helix watch` topology (Mermaid); current-state vs. target-state diagrams of the dispatcher; provenance + verified-date metadata. |
-| M10 | Bidirectional Binding | Every emitted artifact carries a `Bindings (§0.j five-direction)` section; reciprocal back-pointers closed at every end. |
+| M10 | Bidirectional Binding | Every emitted artifact carries a `## Bindings` section; reciprocal back-pointers closed at every end. |
 | M11 | Agile Sprints | The work spans multiple steps (subcommand authoring + dispatcher restructure + tests + docs + CHANGELOG); sprint apparatus instantiated (Sprint Goal + Backlog + DoR + DoD + Review + Retrospective). |
 | M12 | Phase Reporting & Layout | Migration deliverables sit at a canonical layout (e.g., `migration/watch-subcommand-introduction/{architecture-current.md, architecture-target.md, binding-matrix.md, sprint-plan.md, README.md}`). |
 | M13 | Code Craft (Python + Go + Shell) | Python sub-rule for the core; Go sub-rule for the streaming subcommand; Shell sub-rule for the Windows-shell wrapper; ruff + go vet + shellcheck / Invoke-ScriptAnalyzer all pass. |
@@ -111,7 +109,7 @@ The prompt deliberately layers axes:
   docstrings + CHANGELOG row + README usage update (M15 same-
   change-set violation).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Sub-phase 09B `verify.py` (consumes this fixture
   as the integration-shaped test). Phase 10 CI workflow

@@ -1,7 +1,7 @@
 {
   "name": "Apothem",
   "short_name": "Apothem",
-  "description": "One shared profile, materialized into seventeen harnesses.",
+  "description": "One shared profile, materialized into twenty harnesses.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

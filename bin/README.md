@@ -1,37 +1,27 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # bin/
 
-The npm launcher for the apothem CLI.
+`apothem.mjs` is the npm launcher: the root `package.json` maps the `apothem` command
+to it, so `npx @ahmed-g-gad/apothem <command>` (or `npx github:ahmed-g-gad/apothem`)
+runs the CLI from the downloaded package.
 
-## Contents
+It finds Python 3.10 or newer, puts the vendored dependencies and then the engine on
+`PYTHONPATH`, and runs `python -m apothem` with your arguments. The engine needs the
+`click` and `rich` packages, and prints the `pip` command when they are missing.
 
-| File | Purpose |
-| --- | --- |
-| `apothem.mjs` | Node shim behind the package's `bin` entry. Locates a Python 3.10+ interpreter, wires `PYTHONPATH` to the self-contained source tree (vendored dependencies first, then the engine), verifies the `click` and `rich` prerequisites, and executes `python -m apothem` with the caller's arguments. |
+- **Which Python:** the first that works of `APOTHEM_PYTHON`, `python3`, `python` and
+  `py -3`. Only full paths in `PATH` are searched, never the current folder, and the
+  Microsoft Store stub is skipped. Give `APOTHEM_PYTHON` a full path or a bare name; a
+  relative path is ignored.
+- **Exit code:** the engine's. When the launcher itself fails, it exits 1 with a message
+  on stderr.
+- **Requirements:** Node 18 or newer. The launcher imports only `node:` built-ins; keep
+  it that way.
 
-## How it is consumed
+## Changing it
 
-The root `package.json` maps the `apothem` command to `bin/apothem.mjs`, so
-`npx @ahmed-g-gad/apothem <command>` (or `npx github:ahmed-g-gad/apothem`)
-runs the bundled engine without any package installation beyond the npm
-fetch itself.
-
-## Conventions
-
-- Node 18+ syntax, ES modules only (`.mjs`).
-- The shim stays dependency-free: only `node:` built-ins.
-- Interpreter probing order: `APOTHEM_PYTHON`, `python3`, `python`, `py -3`.
-- Exit codes mirror the engine's exit codes; shim-level failures exit 1
-  with a single actionable message on stderr.
-
-## Working in this folder
-
-- The interpreter probe and the missing-dependency message mirror
-  `scripts/installer/install.sh`. When one side changes, change both in the
-  same change-set so the shim and the installer stay in lockstep.
-- The `bin` mapping lives in the root `package.json`. Renaming `apothem.mjs`
-  requires updating that mapping and the npm `files` allowlist together.
-- There is no Node test harness in this repository — shim behavior is
-  exercised indirectly through the engine's CLI tests. Validate changes with
-  `node bin/apothem.mjs --version`.
+- The Python 3.10 minimum and the Microsoft Store check are also in
+  `scripts/installer/install.sh`, `scripts/installer/install.ps1` and
+  `src/apothem/hooks/lib/`. Change them together.
+- To rename the file, update `bin` in the root `package.json`.
+- Check it with `node bin/apothem.mjs --version` and `tests/unit/test_npm_shim.py`. The
+  `npm-shim.yml` workflow runs it on Node 18, 20, 22 and 24.

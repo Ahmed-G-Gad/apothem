@@ -1,102 +1,79 @@
 ---
 title: "المقارنة"
-description: "كيف تُقيّم Apothem أمام إعدادات أُطُر العمل المُدارة يدويًا وأمام مناهج الإعداد الأخرى، مع مصفوفة ميزات وصفحات لكل إطار عمل."
+description: "متى تستعمل Apothem، ومتى تكون أداة مزامنة أو مدير ملفات النقطة أو التحرير اليدوي خيارًا أفضل، وما الذي يغطّيه كل منها."
 machineTranslated: true
-sourceHash: "e3a64866567c64ec"
+sourceHash: "e3463a425ad97dac"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-<bdi>Apothem</bdi> مدير إعدادات لأُطُر عمل الذكاء الاصطناعي مستقل عن المضيف. يُجسَّد
-ملف تعريفي مشترك واحد في <bdi>`~/.config/apothem/profile.yaml`</bdi> في سبعة عشر سطح
-إعداد أصليًا لأُطُر العمل. يؤطّر هذا القسم كيفية تقييم <bdi>Apothem</bdi> أمام
-البدائل التي تستخدمها بالفعل.
+| وضعك | استعمل |
+| --- | --- |
+| أداة واحدة، ونادرًا ما تتغيّر ملفاتها | حرّر الملفات يدويًا |
+| الملفات نفسها على عدة أجهزة، دون ترجمة صيغ | مدير ملفات مثل <bdi>chezmoi</bdi> أو <bdi>GNU Stow</bdi> |
+| أكبر عدد من الأدوات، أو مزامنة ملفات التجاهل والأذونات وفحوص المراجعة | <bdi>rulesync</bdi> |
+| مجلد قواعد واحد يُرسَل إلى أدوات كثيرة | <bdi>ruler</bdi> |
+| القواعد والمهارات والمساعِدون المفوَّضون أنفسهم في عدة أدوات من [عشرين أداة](/docs/harnesses)، مع فحوص، وتراجع، وأوامر للتخطيط والبحث والتدقيق | Apothem |
 
-## كيف يُقارَن <bdi>Apothem</bdi>
+## Apothem والأدوات الأخرى
 
-الحقائق المتعلّقة بالأدوات النظيرة في هذه الصفحة صحيحة حتى **<bdi>2026-10-02</bdi>**، وقد قُرئت
-من ملف <bdi>README</bdi> الخاص بكل مشروع أو من وثائقه (راجع [المصادر](#المصادر))؛
-أعد التحقّق منها عند كل إصدار ثانوي.
+المعلومات عن المشاريع الأخرى مأخوذة من ملفات README أو التوثيق الخاصة بها، وقُرئت في
+2026-10-02 ([المصادر](#المصادر)).
 
-تحلّ أدوات أخرى شرائح مجاورة من هذه المشكلة. فمديرو الإعدادات القائمون على الملفات مثل **<bdi>chezmoi</bdi>** و<bdi>**GNU Stow**</bdi> يضعون الملفات أو يربطونها أو يقولبونها، لكنهم لا يترجمون أبدًا مصدرًا واحدًا إلى مخطط الإعداد *الأصلي* لكل إطار عمل. وتولّد أدوات سطر الأوامر للمزامنة عبر الأدوات ملفاتٍ لكل أداة من مصدر واحد: يولّد **<bdi>rulesync</bdi>** إعدادًا أصليًا لـ 60 أداة برمجة ولمعيارين مفتوحين، عبر وحدة مُزامَنة تضيف <bdi>MCP</bdi> وملفات التجاهل والأذونات وفحوص المراجعة، ولا يُزامِن بيان <bdi>Apothem</bdi> أيًّا منها؛ ويُجسِّد <bdi>Apothem</bdi> خوادم <bdi>MCP</bdi> من الملف التعريفي عبر مُجسِّدات المحوّلات التي تُعِدّها. ويوزّع **<bdi>ruler</bdi>** دليل <bdi>`.ruler/`</bdi> واحدًا على 33 هدفًا، فيضمّ القواعد بالتسلسل في ملف تعليمات كل أداة، ويترجم خوادم <bdi>MCP</bdi> والمهارات والعوامل الفرعية إلى إعداد أصلي. أما ما يميّز <bdi>Apothem</bdi> فهو **انضباط الحوكمة ودورة الحياة المرفقُ بالمزامنة**: بوابة مطابقة مُمَكْنَنة، وخطوط أنابيب حتمية، وحصن تدقيق، ودورة حياة قابلة للعكس ومُتحقَّق منها.
-
-| القدرة | <bdi>Apothem</bdi> | مديرو إعدادات الملفات (<bdi>chezmoi</bdi>، <bdi>Stow</bdi>) | <bdi>rulesync</bdi> | <bdi>ruler</bdi> |
-| ---------- | :-----: | :----------------------------------: | :------: | :---: |
-| مصدر واحد إلى المخططات الأصلية لأدوات كثيرة | نعم — سبعة عشر محوّل إطار عمل | لا — نسخ أو ربط رمزي أو قولبة، دون ترجمة | نعم — 60 أداة إضافةً إلى معياري <bdi>AGENTS.md</bdi> و<bdi>Agent Skills</bdi> | جزئيًا — تُضمّ القواعد بالتسلسل في ملف تعليمات كل أداة؛ وتُكتَب <bdi>MCP</bdi> والمهارات والعوامل الفرعية بصيغة أصلية |
-| الوحدة المُزامَنة | القواعد، والمهارات، والعوامل الفرعية، وأوامر الشرطة المائلة، والخطّافات، وأنماط الإخراج، وأشرطة الحالة، والقوالب، ومدقّقات المطابقة، والمخططات، وقوالب تعليمات كل إطار عمل، وقالب إعدادات <bdi>Claude Code</bdi> | ملفات اعتباطية | القواعد، والتجاهل، و<bdi>MCP</bdi>، والأوامر، والعوامل الفرعية، والمهارات، والخطّافات، والأذونات، والفحوص (تعليمات فحوص مراجعة الشيفرة) | القواعد، و<bdi>MCP</bdi>، والمهارات، والعوامل الفرعية |
-| متن الحوكمة (قواعد سلوكية إضافةً إلى بوابة مطابقة آلية) | نعم — السكربت <bdi>`conformity/gate.py`</bdi> | لا | لا — ميزة <bdi>`checks`</bdi> فيه تُزامِن فحوص مراجعة الشيفرة إلى الأدوات؛ ولا توجد بوابة مطابقة على القواعد | لا |
-| خطوط أنابيب حتمية للتخطيط والبحث | نعم — من <bdi>`/plan-spec`</bdi> إلى <bdi>`/plan-execute`</bdi>، و<bdi>`/research`</bdi> بثلاث عشرة مرحلة | لا | لا | لا |
-| حصن تدقيق يكتشف ويعالج | نعم — مسح بأحد عشر أمرًا، وحلقة إعادة التدقيق <bdi>`/fortress`</bdi> | لا | لا | لا |
-| الذاكرة الدائمة عبر الجلسات | نعم — مخزن <bdi>`memory/records.json`</bdi> تحت الدليل الرئيسي لبيانات <bdi>Apothem</bdi>، يُنشأ عند التثبيت | غير مُقارَن | غير مذكور في ملف <bdi>README</bdi> الخاص به | غير مذكور في ملف <bdi>README</bdi> الخاص به |
-| إصدارات مُقوّاة لسلسلة التوريد | نعم — <bdi>SBOM</bdi>، و<bdi>Sigstore</bdi>، و<bdi>SLSA</bdi>، وهدف <bdi>Scorecard</bdi> | غير مُقارَن | غير مذكور في ملف <bdi>README</bdi> الخاص به | غير مذكور في ملف <bdi>README</bdi> الخاص به |
-| دورة حياة قابلة للعكس ومُتحقَّق منها | نعم — نسخ احتياطي، و<bdi>`apothem verify --json`</bdi>، وإلغاء تثبيت لا يزيل إلا ملفات <bdi>Apothem</bdi> ويُبلغ عمّا اضطُرّ إلى تركه | <bdi>chezmoi</bdi>: يتحقّق <bdi>`chezmoi verify`</bdi> من كل هدف؛ <bdi>Stow</bdi>: روابط رمزية فقط | غير مذكور في ملف <bdi>README</bdi> الخاص به | نسخ احتياطية <bdi>`.bak`</bdi> و<bdi>`ruler revert`</bdi>؛ ولا أمر تحقّق في ملف <bdi>README</bdi> الخاص به |
-
-وحيث تكون أداة نظيرة أقوى فإنها تُسمّى: يصل **<bdi>rulesync</bdi>** إلى أكثر من ثلاثة أضعاف عدد الأدوات ويُزامِن <bdi>MCP</bdi> وملفات التجاهل والأذونات وفحوص المراجعة، وهي أمور لا يُزامِنها بيان <bdi>Apothem</bdi>؛ ويصل **<bdi>ruler</bdi>** إلى ما يقارب ضعف عدد الأدوات مع أمر تراجع خاص به. ويُقايض <bdi>Apothem</bdi> العدد الخام للأدوات بانضباط الحوكمة والتدقيق ودورة الحياة المشحون حول المزامنة — بوابة مطابقة، وخطوط أنابيب حتمية للتخطيط والبحث، وحصن تدقيق بأحد عشر أمرًا، وذاكرة دائمة، ودورة حياة قابلة للعكس ومُتحقَّق منها — وهو ما لا تحمله أيٌّ من أداتي المزامنة.
+| | Apothem | <bdi>chezmoi</bdi> و<bdi>GNU Stow</bdi> | <bdi>rulesync</bdi> | <bdi>ruler</bdi> |
+| --- | --- | --- | --- | --- |
+| يكتب صيغة كل أداة الأصلية | نعم، 20 أداة | لا: ينسخ أو يربط أو يملأ قوالب | نعم، 60 أداة إضافة إلى معياري AGENTS.md و<bdi>Agent Skills</bdi> | جزئيًا، 33 أداة: يضمّ القواعد في ملف تعليمات كل أداة، ويحوّل خوادم MCP والمهارات والوكلاء الفرعيين |
+| ما يزامنه | القواعد والمهارات والمساعِدون المفوَّضون والأوامر والخطّافات وأنماط الإخراج وأشرطة الحالة والقوالب. وخوادم MCP في [ثلاث أدوات](/docs/reference/mcp) | أي ملف | القواعد وملفات التجاهل وخوادم MCP والأوامر والوكلاء الفرعيون والمهارات والخطّافات والأذونات وفحوص مراجعة الشيفرة | القواعد وخوادم MCP والمهارات والوكلاء الفرعيون |
+| يأتي بقواعده الخاصة و[فحص](/docs/usage/conformity-gate) للملفات | نعم | لا | لا. ميزة `checks` فيه ترسل فحوص مراجعة الشيفرة إلى الأدوات | لا |
+| أوامر التخطيط والبحث | نعم، `/plan` و`/research` | لا | لا | لا |
+| أوامر التدقيق | نعم: `/audit` يشغّل تسعة، و`/elevate --scope security` يصلح ويعيد الفحص | لا | لا | لا |
+| ذاكرة بين الجلسات | نعم، في ملفات تحت مجلد بيانات Apothem | لم تُقارَن | لا يذكرها ملف README | لا يذكرها ملف README |
+| إصدارات موقَّعة | نعم: SBOM وتوقيعات <bdi>Sigstore</bdi> وإثبات مصدر SLSA | لم تُقارَن | لا يذكرها ملف README | لا يذكرها ملف README |
+| فحص التثبيت والتراجع عنه | `apothem verify` و`rollback` و`uninstall`، مع نسخ احتياطية | <bdi>chezmoi</bdi>: الأمر `chezmoi verify`. <bdi>Stow</bdi>: الروابط فقط | لا يذكره ملف README | نسخ احتياطية `.bak` و`ruler revert`. ولا أمر فحص في ملف README |
 
 ### المصادر
 
-استُرجِعت جميعها في <bdi>2026-10-02</bdi>، بالاستناد إلى أحدث إصدار لكل مشروع في ذلك التاريخ. وأُعيدت قراءة ملفَي <bdi>README</bdi> الخاصّين بـ<bdi>rulesync</bdi> و<bdi>ruler</bdi> في <bdi>2026-10-15</bdi> من أجل صفّ الذاكرة الدائمة؛ ولا يذكر أيٌّ منهما ميزةً للذاكرة.
+أُعيدت قراءة ملفَّي README الخاصين بأداتَي <bdi>rulesync</bdi> و<bdi>ruler</bdi> في 2026-10-15 من أجل صف الذاكرة.
 
-- <bdi>rulesync</bdi> (<bdi>npm `rulesync`</bdi>): [<bdi>README</bdi>](https://github.com/dyoshikawa/rulesync#readme)
-  (جدول الأدوات المدعومة: 60 أداة برمجة ومعياران مفتوحان)
-  و[مرجع صيغ الملفات](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)
-  (ميزة <bdi>`checks`</bdi>).
-- <bdi>ruler</bdi> (<bdi>npm `@intellectronica/ruler`</bdi>): [<bdi>README</bdi>](https://github.com/intellectronica/ruler#readme)
-  (جدول الوكلاء المدعومين، و<bdi>`--backup`</bdi>، و<bdi>`revert`</bdi>).
-- <bdi>chezmoi</bdi>: [الصفحة الرئيسية](https://www.chezmoi.io/)
-  و[<bdi>`chezmoi verify`</bdi>](https://www.chezmoi.io/reference/commands/verify/).
-- <bdi>GNU Stow</bdi>: [صفحة المشروع](https://www.gnu.org/software/stow/)
-  («مدير مزرعة روابط رمزية»).
+- <bdi>rulesync</bdi> (على npm باسم `rulesync`): ‏[README](https://github.com/dyoshikawa/rulesync#readme)،
+  لجدول الأدوات المدعومة، و[صيغ الملفات](https://github.com/dyoshikawa/rulesync/blob/main/docs/reference/file-formats.md)،
+  من أجل `checks`.
+- <bdi>ruler</bdi> (على npm باسم `@intellectronica/ruler`):
+  [README](https://github.com/intellectronica/ruler#readme)، للأدوات المدعومة
+  و`--backup` و`revert`.
+- <bdi>chezmoi</bdi>: [الصفحة الرئيسية](https://www.chezmoi.io/) و[`chezmoi verify`](https://www.chezmoi.io/reference/commands/verify/).
+- <bdi>GNU Stow</bdi>: [صفحة المشروع](https://www.gnu.org/software/stow/).
 
-## كيفية المقارنة
+## يدويًا أو باستعمال Apothem
 
-قارِن على ثلاثة محاور:
+التحرير اليدوي لا يكلّف شيئًا مع أداة واحدة نادرًا ما تتغيّر. ويكبر العمل مع
+كل أداة، ومع كل قاعدة يجب أن تقول الشيء نفسه في كل مكان.
 
-1. **مصدر الحقيقة.** أين تعيش قواعدك وعواملك وأوامرك وإعداداتك؟ يحتفظ
-   <bdi>Apothem</bdi> بمتن مشترك واحد ويرسم منه الصيغة الأصلية لكل إطار عمل. أما
-   الإعداد المُدار يدويًا فيحتفظ بنسخة واحدة لكل أداة.
-2. **كلفة الانحراف.** ماذا يحدث حين تغيّر قاعدة؟ ينشر <bdi>Apothem</bdi> التغيير إلى
-   كل إطار عمل مُثبَّت عند <bdi>`apothem update`</bdi>. أما الإعداد المُدار يدويًا
-   فيتطلّب منك تحرير الملف الأصلي لكل أداة على حدة والإبقاء عليها متوائمة اعتمادًا
-   على الذاكرة.
-3. **التحقّق.** كيف تعرف أن كل إطار عمل مُعَدّ على نحو صحيح؟ يشحن <bdi>Apothem</bdi>
-   الأمرين <bdi>`apothem verify --harness <name>`</bdi> و<bdi>`apothem doctor`</bdi>.
-   أما الإعداد المُدار يدويًا فلا تحقّق مدمجًا فيه.
+| المهمة | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| تغيير قاعدة في كل مكان | تحرّر ملف كل أداة، في كل مشروع | تحرّر الملف التعريفي، ثم `apothem update --harness all --project <path>` |
+| فحص الملفات | تفتحها وتقرؤها | `apothem verify --harness <name>`، أو `apothem doctor` لكل تثبيت على مستوى المستخدم |
+| التراجع عن تغيير | من نسخك الخاصة | `apothem rollback --harness <name>` |
+| الإزالة | تبحث عن كل ملف وتحذفه | `apothem uninstall --harness <name>`: يُزيل ما كتبه Apothem ويسرد ما اضطُرّ إلى تركه |
 
-## مصفوفة الميزات
+للأداة المذكورة في عمود المشروع أدناه، أضِف `--project <path>` إلى كل أمر،
+بما في ذلك `doctor`.
 
-تقابل المصفوفة بين <bdi>Apothem</bdi> والبديلين اللذين يلجأ إليهما المُشغِّلون أولًا:
-صيانة الإعداد الأصلي لكل إطار عمل يدويًا، وإدارة تلك الملفات عبر مدير
-<bdi>dotfiles</bdi> متعدّد الأغراض.
+مهاراتك وأوامرك ومساعِدوك المفوَّضون يبقون حيث تحتفظ بهم: يثبِّت Apothem ما
+يخصّه، ولا يحمل إلا ما في ملفك التعريفي، مثل قواعدك، وفي ثلاث
+أدوات خوادم MCP. وفي ملف تعليمات تكتب فيه أنت أيضًا، يحتفظ بكتلة واحدة
+بين علامتين ويترك نصك كما هو.
 
-| القدرة | إعداد مُدار يدويًا | مدير <bdi>dotfiles</bdi> | <bdi>Apothem</bdi> |
-| ---------- | ---------------------- | --------------- | ------- |
-| مصدر حقيقة مشترك واحد | لا (نسخة واحدة لكل أداة) | لا (يتتبّع ملفات، لا ملفًا تعريفيًا) | نعم (ملف تعريفي واحد) |
-| يرسم الصيغ الأصلية لأُطُر العمل | يدويًا | لا | نعم (مُجسِّد لكل محوّل) |
-| منع الانحراف عبر أُطُر العمل | مواءمة يدوية | مزامنة الملفات فقط | نعم (<bdi>`apothem update`</bdi>) |
-| التثبيت/إلغاء التثبيت لكل إطار عمل | يدويًا | جزئيًا (ربط رمزي/نسخ) | نعم (<bdi>`install`</bdi> / <bdi>`uninstall`</bdi>) |
-| تحقّق مدمج | لا يوجد | لا يوجد | نعم (<bdi>`verify`</bdi> / <bdi>`doctor`</bdi>) |
-| ترجمة الصيغة لكل أداة | لا يوجد | لا يوجد | نعم (<bdi>`.mdc`</bdi>، و<bdi>`.toml`</bdi>، و<bdi>`.md`</bdi> مُضمَّن) |
-| سبعة عشر إطار عمل من مُدخَل واحد | لا | لا | نعم |
+ما كنت ستكتبه يدويًا، وما يكتبه Apothem، لكل أداة:
 
-## صفحات المقارنة
-
-- [<bdi>Apothem</bdi> مقابل أُطُر العمل الأخرى](/docs/comparison/vs-other-harness-frameworks)
-- [مقابل <bdi>antigravity</bdi> الخام](/docs/comparison/vs-raw-antigravity)
-- [مقابل <bdi>claude-code</bdi> الخام](/docs/comparison/vs-raw-claude-code)
-- [مقابل <bdi>codebuddy</bdi> الخام](/docs/comparison/vs-raw-codebuddy)
-- [مقابل <bdi>codex</bdi> الخام](/docs/comparison/vs-raw-codex)
-- [مقابل <bdi>cursor</bdi> الخام](/docs/comparison/vs-raw-cursor)
-- [مقابل <bdi>gemini-cli</bdi> الخام](/docs/comparison/vs-raw-gemini-cli)
-- [مقابل <bdi>github-copilot</bdi> الخام](/docs/comparison/vs-raw-github-copilot)
-- [مقابل <bdi>glm</bdi> الخام](/docs/comparison/vs-raw-glm)
-- [مقابل <bdi>hermes</bdi> الخام](/docs/comparison/vs-raw-hermes)
-- [مقابل <bdi>kimi-code</bdi> الخام](/docs/comparison/vs-raw-kimi-code)
-- [مقابل <bdi>kiro</bdi> الخام](/docs/comparison/vs-raw-kiro)
-- [مقابل <bdi>open-claw</bdi> الخام](/docs/comparison/vs-raw-open-claw)
-- [مقابل <bdi>opencode</bdi> الخام](/docs/comparison/vs-raw-opencode)
-- [مقابل <bdi>qwen-code</bdi> الخام](/docs/comparison/vs-raw-qwen-code)
-- [مقابل <bdi>trae</bdi> الخام](/docs/comparison/vs-raw-trae)
-- [مقابل <bdi>windsurf</bdi> الخام](/docs/comparison/vs-raw-windsurf)
-- [مقابل <bdi>zed</bdi> الخام](/docs/comparison/vs-raw-zed)
-
-لتفاصيل المحوّل لكل إطار عمل، راجع قسم [محوّلات أُطُر العمل](/docs/harnesses).
+| تثبيت على مستوى المستخدم | تثبيت على مستوى المشروع |
+| --- | --- |
+| [Antigravity](/docs/comparison/vs-raw-antigravity) | [CodeBuddy](/docs/comparison/vs-raw-codebuddy) |
+| [Claude Code](/docs/comparison/vs-raw-claude-code) | [Gemini CLI](/docs/comparison/vs-raw-gemini-cli) |
+| [Cline](/docs/comparison/vs-raw-cline) | [GitHub Copilot](/docs/comparison/vs-raw-github-copilot) |
+| [Codex](/docs/comparison/vs-raw-codex) | [GLM (Z.ai)](/docs/comparison/vs-raw-glm) |
+| [DeepSeek Harness](/docs/comparison/vs-raw-deepseek-harness) | [Grok Build](/docs/comparison/vs-raw-grok-build) |
+| [Hermes](/docs/comparison/vs-raw-hermes) | [Kimi Code](/docs/comparison/vs-raw-kimi-code) |
+| [Open-Claw](/docs/comparison/vs-raw-open-claw) | [Kiro](/docs/comparison/vs-raw-kiro) |
+| [OpenCode](/docs/comparison/vs-raw-opencode) | [Muse Code](/docs/comparison/vs-raw-muse-code) |
+| [Qwen Code](/docs/comparison/vs-raw-qwen-code) | [Trae](/docs/comparison/vs-raw-trae) |
+| | [Windsurf](/docs/comparison/vs-raw-windsurf) |
+| | [Zed](/docs/comparison/vs-raw-zed) |

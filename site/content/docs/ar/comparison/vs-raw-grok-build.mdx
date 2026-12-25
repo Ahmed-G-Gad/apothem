@@ -1,0 +1,42 @@
+---
+title: "Apothem مقارنةً بتهيئة Grok Build الخام"
+description: "ما تكتبه يدويًا لقواعد Grok Build ووكلائه الفرعيين وخطّافاته، وما يكتبه Apothem لك، وكيف تنتقل."
+machineTranslated: true
+sourceHash: "a98b0eb84474296c"
+---
+
+لدى <bdi>Grok Build</bdi> تطبيق سطح مكتب وتطبيق طرفية، `grok`. وكلاهما يقرأ قواعد المشروع
+بصيغة MDC (<bdi>Markdown</bdi> مع ترويسة قصيرة) من `.cursor/rules/`
+([قواعد تطبيق سطح المكتب](https://docs.grok.com/build/agents-window/rules)،
+[قواعد تطبيق الطرفية](https://docs.grok.com/build/features/project-rules)).
+
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | ملفات `.mdc`، لكل منها `description` و`globs` و`alwaysApply` | ملف واحد للتطبيقين، `.cursor/rules/apothem-rules.mdc`، مع `alwaysApply: true` كي يحمّل تطبيق الطرفية كل محتواه |
+| المهارات والأوامر | مجلد لكل منها في `~/.agents/skills/` | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها |
+| المساعِدون المفوَّضون | ملفات في `.cursor/agents/` (سطح المكتب) و`.grok/agents/` (الطرفية) | اثنا عشر ملفًا في كل مجلد، محوَّلة |
+| الخطّافات | `.cursor/hooks.json`، ويقرؤه التطبيقان | مُدخَلة `sessionStart` واحدة في ذلك الملف. ولا حارس قبل استدعاء الأداة |
+
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
+
+## ما يبقى لك
+
+- ملفات قواعدك الأخرى، في `.cursor/rules/` و`.grok/rules/`.
+- مُدخَلاتك الخاصة في `.cursor/hooks.json`، وخوادم MCP لديك.
+
+## الانتقال من إعدادك الحالي
+
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
+
+```bash
+apothem install --harness grok-build --project <path>
+apothem verify --harness grok-build --project <path>
+```
+
+شغِّل `apothem update --harness grok-build --project <path>` بعد أن تغيّر
+الملف التعريفي أو تحدِّث Apothem.
+
+تجد في [صفحة Grok Build](/docs/harnesses/grok-build) كل ملف وكل قيد وكل مشكلة معروفة.

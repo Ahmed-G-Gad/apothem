@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-# Purpose: Remove materialized harness config (self-contained - no package
+# Purpose: Remove installed harness config (self-contained - no package
 #          to uninstall) and optionally remove the bundled source tree at
 #          $APOTHEM_HOME (PowerShell parity to uninstall.sh).
 # Usage:   pwsh -NoProfile -File scripts/installer/uninstall.ps1 [-Yes] [-Harness NAME] [-RemoveSource]
@@ -230,7 +228,7 @@ $PY = $null
 $PriorProbePyPath = $env:PYTHONPATH
 $env:PYTHONPATH = Get-SafePythonPath '' $PriorProbePyPath
 try {
-    foreach ($Cmd in @('python3', 'python', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')) {
+    foreach ($Cmd in @('python3', 'python', 'python3.15', 'python3.14', 'python3.13', 'python3.12', 'python3.11', 'python3.10')) {
         $Resolved = Get-Command $Cmd -ErrorAction SilentlyContinue
         if (-not $Resolved) { continue }
         if ($Resolved.Source -and $Resolved.Source -match 'WindowsApps') { continue }
@@ -246,13 +244,13 @@ if (-not $PY) { Write-Fail "No Python >= 3.10 found in PATH - nothing to uninsta
 $Source = $null
 if ($env:APOTHEM_SOURCE) {
     if (-not (Test-Path -LiteralPath $env:APOTHEM_SOURCE) -or -not (Test-ApothemSource $env:APOTHEM_SOURCE)) {
-        Write-Fail "APOTHEM_SOURCE is not an apothem source tree: $($env:APOTHEM_SOURCE)"
+        Write-Fail "APOTHEM_SOURCE is not an Apothem source tree: $($env:APOTHEM_SOURCE)"
     }
     $Source = (Resolve-Path -LiteralPath $env:APOTHEM_SOURCE).Path
 } elseif (Test-ApothemSource $ApothemHome) {
     $Source = $ApothemHome
 }
-if (-not $Source) { Write-Fail "No apothem source found at $ApothemHome - nothing to uninstall" }
+if (-not $Source) { Write-Fail "No Apothem source found at $ApothemHome - nothing to uninstall" }
 $SrcPath = Join-Path $Source 'src'
 
 if (-not $Yes) {

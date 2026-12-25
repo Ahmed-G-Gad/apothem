@@ -1,261 +1,224 @@
 ---
 title: "フック"
-description: "SessionStart、PreToolUse、PostToolUse、Stop で発火するツールイベントハンドラー。git の隔離とプラン規律を強制するメッセージコンテキストを読み込み、テスト済みのランタイム契約とユーザーごとの状態を備えます。"
+description: "Apothem のフックがセッション開始時、ツール呼び出しの前後、セッション終了時に何をするか、どのハーネスで動くか、調整や停止の方法、起こりうる問題を説明します。"
 machineTranslated: true
-sourceHash: "679bb1dc3ebba207"
+sourceHash: "10d4b85b8c521e94"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-フックはツールイベントで発火し、アシスタントが追加のシステムプロンプトとして扱う
-メッセージコンテキストを読み込みます。配線は、Claude Code の `settings.json` のフックブロック
-（エンジンインストール）またはプラグインの `hooks.json`（プラグインインストール）、
-Codex の `hooks.json` フックファイル、Qwen Code の `settings.json` のフックマップ、CodeBuddy の
-`.codebuddy/settings.local.json` のフックキー（SessionStart と PostToolUse のみ）、
-Kiro のフックファイル `.kiro/hooks/apothem.json`（SessionStart と PostCompact のみ）、
-GitHub Copilot のフックファイル `.github/hooks/apothem.json`（sessionStart と
-postToolUse のみ）、Windsurf（Devin Local）の `.devin/config.local.json` のフック
-キー（SessionStart と PostToolUse のみ）、そして Cursor のプロジェクトフックファイル
-`.cursor/hooks.json`（sessionStart のみ）にあります。
+フックは、アシスタントがセッションを開始するとき、ツールを呼び出すとき、停止するときに実行されます。Apothem のフックは、アシスタントに短い手引きを追加します。フックは助言するだけです。ツール呼び出しを止められるのは、[フックの制限](#ハーネスごとのフックの制限)に挙げる 2 つの回答だけです。
 
-| イベント | タイムアウト | 目的 |
-|-------|--------:|---------|
-| SessionStart | 30 秒 | メモリを読み取り、プランの状態を確認し、準備状況を報告する。圧縮の後には、復旧コンテキストを届ける。ベースライン以降に変化したナレッジベースを知らせる |
-| PreCompact | 30 秒 | 圧縮の前に状態が外部化されていることを検証する（Codex、Qwen Code。Claude Code には登録されない） |
-| PostCompact | 30 秒 | 圧縮の後に作業状態を復元する（Codex、Qwen Code。Claude Code には登録されない） |
-| Stop | 60 秒 | セッション終了プロトコル、オプトイン。オフの間、プラグインのフックは Python を起動せずに、エンジンインストールのディスパッチャーはハンドラーを読み込まずに応答します |
-| PostToolUse | 10 秒 (Claude Code ではなし。フックはバックグラウンドで実行される) | コンテキストサイズのアドバイザリー: 最初の目安で状態を保存し、2 番目の目安ではセッションが長くなっていることがオペレーターに伝えられる。圧縮サイクルごとに最大 2 回。Claude Code ではバックグラウンドで実行される |
-| PreToolUse（シェル: Bash、PowerShell、`run_shell_command`） | 10 秒 | git 成果物の隔離、プランの局所性、動的評価ガード |
-| PreToolUse (Write/Edit/NotebookEdit/apply_patch) | 10 秒 | プラン参照の隔離、著作者ヘッダー、プランの局所性、依存関係ガードと動的評価ガード |
-| PreToolUse (AskUserQuestion) | 10 秒 | `(Recommended)` マーカーの整形式性 |
+| イベント | 動作 |
+|-------|---------|
+| SessionStart | プランの状態、[共有のプロジェクトメモリー](/docs/reference/directory-tree#shared-project-memory)、ツールが自分では読み込まないその他のメモリーを読み、[未完了項目](#未完了項目)を一覧にし、[セットアップ通知](#セットアップ通知)を表示し、コンパクション（会話の圧縮）の後に作業状態を復元する |
+| PreToolUse、シェルコマンド | プランへの参照と AI の作者表記を git に入れず、プランをプロジェクト内に保つ。信頼できない入力の動的評価を指摘する |
+| PreToolUse、ファイルの書き込みと編集 | プランへの参照をコードベースに入れず、プランをプロジェクト内に保つ。リスクのある依存関係と動的評価を指摘する |
+| PreToolUse、質問 | 質問が推奨する選択肢を正しく示し、理由を添えているかを確認する |
+| PreToolUse、すべてのツール（Claude Code） | [使用量による一時停止](#使用量による一時停止) |
+| PostToolUse | [コンテキストが埋まる](#コンテキストウィンドウのサイズ)につれて、状態の保存を助言し、その後セッションが長いことを伝える。[実行シグナル](#実行シグナル)を記録する |
+| PostToolUseFailure（Claude Code、GitHub Copilot） | 失敗した呼び出しを記録し、ツールが[失敗し続ける](#繰り返す失敗)と助言する |
+| PreCompact、PostCompact | コンパクションの前に状態の保存を求め、後で復元する |
+| Stop | セッション終了プロトコル。既定ではオフ（[有効にする方法](#ランタイムの仕様)） |
 
-## ディスパッチャー
+何も見つけなかったガードは、何も追加しません。作動したガードは、見つけた内容と、手順全体を記したファイルの名前を添えた短い助言を追加します。
 
-エンジンがインストールしたフックエントリは、インストール時に解決されたインタープリターを使い、
-絶対スクリプトパスでディスパッチャーを呼び出します。テンプレートは `${PYTHON_BIN}` と
-`${HARNESS_ROOT}` のトークンを持ち、インストーラーがインストール時にそれらをレンダリングします。
-Claude Code と Qwen Code はディスパッチャーを `<harness-root>/.apothem/support/hooks/` 配下に、
-Codex は `<harness-root>/hooks/` 配下にマテリアライズします。
-Claude Code のエントリは exec 形式（`command` と `args`）を使うため、シェルを必要としません。
-Claude Code プラグインは、各フックを Claude Code のデフォルトのフックシェル（macOS と Linux では
-`sh`、Windows では Git Bash）で
-`bash "${CLAUDE_PLUGIN_ROOT}/lib/apothem/hooks/lib/bootstrap.sh" <event> [<message-file> ...]`
-として実行します。ブートストラップは Python 3.10 以降のインタープリターを見つけ、同梱の
-ディスパッチャーを実行します。見つけたインタープリターは、フック状態ディレクトリ（後述）の配下の `interpreter-path` にキャッシュされ、そのプログラムがまだ存在し、`python`（または `python3`、`python3.12` など）という名前で、そのプログラムも、それを含むフォルダーもキャッシュファイルより新しくない間は再利用されます。そのため PATH の探索は、ツール呼び出しのたびではなく 1 回だけ実行されます。フォルダー内のプログラムを置き換える、またはリンクし直すアップグレードの後は再び探索されます。`update-alternatives` で行うような、リンクの連鎖の先での切り替えは検出されません。新たな探索を強制するには、キャッシュファイルを削除してください。絶対パスの状態ディレクトリと絶対パスのキャッシュ済みパスだけが尊重されます。
+## フックが実行される場所
 
-すべてのフックコマンドは、プラグインのブートストラップとそのインタープリター探索も含め、Python を `-E -s` 付きで
-起動します。`-E` により Python は `PYTHONPATH` とその他の `PYTHON*` 変数を無視し、`-s` はユーザーの
-site-packages を除外します。フックはアシスタントが開いたフォルダーで実行され、`PYTHONPATH` の空のエントリーは
-そのフォルダーを表すため、これらのフラグがなければ、そこに置かれた `sitecustomize.py` や `json.py` が
-フックの中で実行されてしまいます。フックは標準ライブラリと自身のファイルだけを使います。ディスパッチャーと
-コンフォーミティゲートは入力を自分で UTF-8 として読み取ります。`-E` は `PYTHONUTF8` と
-`PYTHONIOENCODING` も無効にするためです。
-
-すべての面は、イベントとマッチャーごとに 1 つのディスパッチャーエントリを登録し、そのマッチャーが
-評価するすべてのメッセージを列挙します。1 つのプロセスがペイロードを 1 回読み取り、各ガードを実行し、
-1 つのエンベロープで応答するため、Write はガードごとに 1 つではなく 1 つのディスパッチャーを起動します。
-Claude Code のエンジンインストールは、Write と Edit に対してコンフォーミティゲート（`gate.py --hook`）も
-独自のエントリとして実行します。Git for Windows のない Windows では、エンジンインストール
-（`apothem install --harness claude-code`）を使用してください。その exec 形式のフックは
-シェルを必要としません。
-ディスパッチャーは標準ライブラリのみのスタンドアロンスクリプトです。自身の
-`sys.path` をブートストラップするため、ホスト上にインポート可能な `apothem` パッケージは
-必要ありません。ソースチェックアウトからは、モジュール形式の
-`python -m apothem.hooks.dispatch <event>`（`PYTHONPATH=src` を指定し、チェックアウトのルートから実行。`-m` は
-現在のフォルダーのモジュールを先に読み込みます）が、開発用に同じコードを実行します。
-アダプターが書き込むコマンドは、スクリプトをパスで `-E -s` 付きで実行します。ディスパッチャーは、エコシステムルートの解決のために
-`hooks/lib/resolve_root.py` を読み込み、`hooks/emit_hook_context.py` と
-`hooks/session_start_bootstrap.py` に委譲します。
-
-## ベンダー契約
-
-Claude Code ではないハーネスは、同じディスパッチャーを、スクリプトの後に `--contract <id>` を付けて
-実行します。たとえば
-`"<python>" -E -s "<project>/.apothem/support/hooks/dispatch.py" --contract codebuddy SessionStart`
-のようにします。契約（`hooks/lib/vendor_contract.py`）は、ベンダーのイベント名とツール名の綴り、
-およびペイロードのキーを、ハンドラーが読む Claude の形に変換し、エンベロープをベンダーが読む形に
-書き換え、ベンダーがモデルに渡さないイベントを落とします。このフラグがなければ何も変換されず、
-出力はバイト単位で Claude のエンベロープそのものです。このフラグは、ディスパッチャーの
-文書化されたコマンドラインの一部です: `dispatch.py [--contract <id>]
-<Event> [<message> ...]`。
-
-| 契約 | 読み取るもの | 出力 | 届けられるイベント |
-| --- | --- | --- | --- |
-| `codebuddy` | Claude の stdin | Claude のエンベロープ | SessionStart、UserPromptSubmit、PostToolUse |
-| `devin` | 小文字のツール名（`exec`、`write`、`edit`）を持つ Claude の stdin。プロジェクトルートは `DEVIN_PROJECT_DIR` から | Claude のエンベロープ | SessionStart、UserPromptSubmit、PostToolUse |
-| `cursor` | camelCase のイベント、`conversation_id`、`workspace_roots` | `{"additional_context": ...}` | SessionStart |
-| `copilot` | camelCase の `sessionId`、`toolName`、`toolArgs`、または PascalCase と snake_case の形式 | `{"additionalContext": ...}` | SessionStart、PostToolUse、Notification |
-| `kiro` | Claude に似た stdin、Kiro のツール ID（`execute_bash`、`fs_write`、`str_replace`） | 素のテキスト | SessionStart、UserPromptSubmit、PostCompact |
-| `claude` | Claude の stdin | Claude のエンベロープ | すべてのイベント |
-
-`codebuddy`、`copilot`、`cursor`、`devin`、`kiro` の各契約は、現在 Apothem のアダプターによって
-インストールされます（`devin` は Windsurf アダプターによって）。`claude` 契約は、デフォルトの
-コマンドラインが変わっていないことを証明します。ディスパッチャーはどの契約のもとでもアドバイザリーに
-とどまります。どの形も、権限、判定、ブロック、書き換えられたツール入力を運びません。
-
-Cursor と Devin Local は、自身のフックに加えて Claude Code の設定ファイルが持つフックも読み込むため、
-同じマシンに Apothem の Claude Code インストールがあると、2 組のフックが実行されることがあります。
-SessionStart のブートストラップは 1 回だけ届けられます。ベンダー自身のコマンド
-（`--contract cursor` または `--contract devin`）と、デフォルトのコマンドラインである Claude Code の
-コピーは、フック状態ディレクトリにあるセッションとソースごとの 1 つのマーカーを共有し、後から実行された
-ほうは何も出力しません。デフォルトのコマンドラインがこれに参加するのは、プロセス環境がホストを示す
-場合（`CURSOR_PROJECT_DIR`、`CURSOR_VERSION` または `DEVIN_PROJECT_DIR`）だけです。Claude Code、
-Codex、Qwen Code のもとでは、マーカーを読むことは決してありません。マーカーの拘束は 10 秒間なので、
-2 回目の圧縮のような同じセッションの後からの開始でも、復旧コンテキストは届けられます。PostToolUse の
-カウンターは重複排除されないため、コンテキストサイズのカウンターは両方の場所で動き、しきい値に早く
-到達します。インストールは、インポートを無効にするためのベンダーのスイッチを示す注記を出力します
-（Cursor の「Include Third-Party Plugins, Skills, and Other Configs」、Devin の
-`read_config_from.claude`）。
-
-コマンドが登録されるのは、ベンダーがその出力をモデルに渡す場所だけです。Kiro は、`SessionStart` と `UserPromptSubmit` についてフックの stdout をコンテキストに加え、圧縮の後には `PostCompact` フックの出力を会話に加えるため、Kiro のファイルは `SessionStart` と `PostCompact` を登録します。Copilot は `sessionStart` と `postToolUse` から `additionalContext` を
-読み、`preToolUse` からは権限のフィールドしか読まないため、Copilot のファイルはこの 2 つのイベントを
-camelCase の名前で登録し、ガードは登録しません。各 Copilot エントリは `bash` と `powershell` の
-コマンドを持ちます。どちらのファイルも Apothem が所有し、インストールを実行したマシンの
-インタープリターとプロジェクトパスを記します。リポジトリがコミットするファイルにとってそれが何を
-意味するかは、各ハーネスのページで説明しています。
-
-Devin Local は `SessionStart`、`UserPromptSubmit`、`PostToolUse` から `additionalContext` を読み、
-`PreToolUse` については何も文書化していないため、Windsurf の登録は `SessionStart` と `PostToolUse` を
-マッチャーなしで持ちます（Devin のマッチャーは正規表現で、省略するとすべてのツールに一致します）。
-登録はローカルのオーバーライド `.devin/config.local.json` に置かれます。Devin はこのファイルを
-gitignore 対象として文書化し、自身で `.git/info/exclude` を通じて git から除外します。
-Cursor の `sessionStart` フックは、`additional_context` を会話の初期コンテキストに加えます。最初の
-バージョンはそのイベントだけを登録します。Cursor の `.cursor/hooks.json` は唯一のプロジェクト
-フックファイルなので、オペレーターのものです。インストールはそこに 1 つのエントリをマージし、
-オペレーターのエントリとキーを保持し、損失なしに書き換えられないファイルは拒否し、コマンド内の
-ディスパッチャーのパスで自身のエントリを見分けます。Cursor のデスクトップアプリは Windows では
-フックコマンドを PowerShell で実行するため、Windows ホストではコマンドが `& ` で始まります。
-
-5 つのファイルすべてにおいて、エントリが Apothem のものであるのは、そのコマンドが
-`.apothem/support/[<harness>/]hooks/dispatch.py` を `--contract <id>` 付きで実行する場合であり、
-どのプロジェクトパスのもとで書かれたかは問いません。そのため、名前を変えた、移動した、または
-クローンしたプロジェクトでもエントリは 1 組のままで、自分のツリーにある `hooks/dispatch.py` や
-`python -m apothem.conformity.gate` のようなあなた自身のフックが置き換えられたり削除されたりすることは
-決してありません。`apothem verify` は、ファイルに Apothem のエントリが 1 つも残っていなくなった時点で
-登録の欠落を報告し、ファイルを読めないアンインストールはそれをスキップとして報告します。`$`、
-バッククォート、二重引用符、バックスラッシュを含むプロジェクトパスまたはインタープリターパスは、
-引用されたコマンドが別のファイルを実行してしまうため、インストール時にそのパスを示して拒否されます。
-
-## メッセージコンテキスト
-
-イベントごとの Markdown コンテキストは `src/apothem/hooks/messages/` 配下に置かれます。
-
-- セッションのライフサイクル: `sessionstart.md`、`skill-index.md`、`precompact.md`、
-  `postcompact.md`、`stop.md`、`posttooluse-proactive-compaction.md`
-- シェル呼び出し: `pretooluse-bash.md`、`pretooluse-bash-plan-guard.md`
-- ファイル書き込み: `pretooluse-write.md`、`pretooluse-edit.md`、
-  `pretooluse-notebookedit.md`、`pretooluse-write-plan-guard.md`、
-  `pretooluse-write-header-guard.md`、`pretooluse-edit-header-guard.md`、
-  `pretooluse-conformity.md`
-- コンテンツに対するガード: `pretooluse-dependency-guard.md`、
-  `pretooluse-eval-guard.md`
-- 質問: `pretooluse-askuserquestion-recommended.md`
-
-Claude Code では、Claude Code が PreCompact と PostCompact のフック出力をアシスタントに
-渡さないため、`postcompact.md` は、圧縮の後にセッションが再開したときに SessionStart フックに
-よって届けられます。
-
-`skill-index.md` は手で書かれるのではなく生成されます。`scripts/dev/generate_skill_index.py` が
-スキルとコマンドのカタログからそれをレンダリングし、タスクグループごとに 1 行とし、手動スキルは
-`/apothem:<name>` として示されます。Claude Code では、このファイルが存在するとき、SessionStart フックが
-それをセッションのコンテキストに加えます。このファイルが存在するのは、Claude Code がスキルの一覧が
-文字数の予算を超えるとその一覧からスキルの説明を落とすためであり、インデックスはすべてのスキルを
-タスクから見つけられる状態に保ちます。プラグインインストールでは手動スキルが `/apothem:<name>` として
-示され、エンジンインストールではこの接頭辞が落とされます。テキストは 1,600 文字未満に保たれ、
-`generate_skill_index.py
---check` は、コミットされたファイルがカタログと一致しなくなると失敗します。
-
-Apothem を Claude Code プラグインとしてだけ実行する場合、起動時に読み込まれるルールファイルは
-ありません。そのとき SessionStart フックは、同梱の `rules/` ディレクトリへの短いポインターを加えます。
-そのディレクトリに `apothem-rule-index.md` がある場合、ポインターは、この形態では何もそれらを
-読み込まないため 4 つのコアルール（`agnostic-posture`、`authority-inquiry`、`session-closure`、
-`context-management`）をそれぞれ 1 行の要約で示します。そして、コアルールが扱う作業の前にはその
-ルールを全文で読むようセッションに伝え、どのタスクにどのルールを読むべきかを示すインデックスの名前も
-挙げます。ルールファイルもインデックスのテキストもインライン化されないため、セッションは最初のタスクの
-前に約 35 KB のルールを読むことがなくなりました。`session-closure` は締めくくりのメッセージを
-律するため、ポインターはセッションを閉じるときにそれを読むよう伝えます。同様に、セッション開始時の
-コンフォーミティメッセージは、サブエージェントにタスクを渡す前ではなく、自分で成果物を書く前に
-`pre-emission-gate.md` を読むよう伝えます。
-
-プロジェクトに `knowledge-wiki` スキルで作られたナレッジベースがある場合、SessionStart フックは
-そのフィンガープリントを前回のベースラインで記録されたものと比較し、異なっていれば、スキルの
-ドリフトモード（`--mode drift --kb <path>`）を提案する 1 行を加えます。フィンガープリントはページ数と
-最新のログエントリです。記録されたコピーは、ベースの `log.md` にある最新の `baseline` 行で、
-これを書くのはドリフトモードだけです。フックはプロジェクトルート配下の 4 つのパスを順に調べます:
-`knowledge-base/`、`wiki/`、`docs/knowledge-base/`、`docs/wiki/`。対象は `index.md` と `log.md` の
-両方を持つディレクトリだけです。ナレッジベースのないプロジェクトのコストは 1 ミリ秒未満です。
-ある場合、フックは `log.md` の末尾から最大 256 KiB を読み、3 つのフラットなディレクトリを列挙します。
-ツリーを走査することも、書き込むことも決してありません。その行が持つのは固定のパス、日付、2 つの
-ページ数だけで、ベースのテキストを含むことは決してありません。ベースがない、ベースラインがない、
-変化がない、または読めないファイルがある場合には何も出力せず、ドリフトモードが新しいベースラインを
-記録するまで、セッションごとに繰り返されます。それ以外のパスにあるベースは、スキルのすべてのモードで
-動作しますが、セッション開始時の行は得られません。
-
-各コンテキストファイルは、そのイベントが発火し、かつそのコンテキスト引数が設定ファイルに
-登録されているときに、ディスパッチャーによって読み込まれます。ライセンスのコメント行と末尾の
-`## Bindings` セクションは、テキストがアシスタントに届く前に取り除かれます。どちらも
-メンテナーとコンフォーミティゲートのために存在します。
-
-何も見つけなかったガードは何も注入しません。発火したガードは、そのメッセージの `## Advisory`
-セクションだけを、見つけたもの（パス、識別子、プリミティブ）で埋めて注入し、その後に
-`Full procedure: <message-file>` を続けます。ファイルの残りは完全な手順であり、アシスタントは詳細が
-必要なときにだけそれを読みます。ガードは「プロジェクトの内側」を、ツール呼び出しの作業ディレクトリの
-上にある git ルートに対して判断し、フックがインストールされているツリーに対して判断することは
-決してありません。
-
-## ランタイム契約
-
-登録されたすべてのフックコマンドは、同じ契約を満たします。この契約は、プラグイン、
-Claude Code のエンジンインストール、Codex、Qwen Code、CodeBuddy のインストールに対して
-`tests/hooks/test_hook_contract.py` によってチェックされます（Kiro、Copilot、Cursor、Windsurf の
-ファイルは `tests/hooks/test_native_hook_registrations.py` によってそれぞれの契約と照合され、
-`tests/integration/test_native_hook_files_roundtrip.py`、
-`test_cursor_hooks_roundtrip.py`、`test_windsurf_hooks_roundtrip.py` によってベンダーが実行するとおりに
-実行されます）。
-
-- **素のチェックアウトから実行される。** 終了コード 0 で終了し、標準出力は空か 1 つの
-  JSON オブジェクトです。ファイルの実行ビットに依存するフックはありません。
-- **1 回だけ登録される。** 各イベントとマッチャーは面ごとに 1 つのディスパッチャーエントリを持ち、
-  そのエントリが評価するすべてのメッセージを列挙するため、1 回のツール呼び出しでガードが 2 回
-  実行されることは決してありません。
-- **上限がある。** 出力されるテキストが 10,000 文字を超えることはありません。依存関係ガードは、
-  書き込みが依存関係マニフェストまたはロックファイルを対象とする場合にのみ発言し、動的評価ガードは、
-  コンテンツまたはコマンドが評価または安全でないデシリアライズのプリミティブを含む場合にのみ
-  発言します。圧縮アドバイザリーは、圧縮サイクルごとに最大 2 回発火します。
-- **ハーネスが届けるチャネルを使う。** PreToolUse のガイダンスは
-  `hookSpecificOutput` で運ばれます。AskUserQuestion ガードは `additionalContext` を返すか、
-  厳格なオプトインのもとでは `permissionDecision: deny` を返します。Claude Code は
-  PreCompact と PostCompact の出力を破棄するため、Claude Code では、圧縮後の復旧コンテキストは、
-  ソースが `compact` である SessionStart イベントとともに届きます。
-- **プロジェクトのコードを決して実行しない。** ブートストラップは自身のインストール済みツリーを
-  解決し、開かれたプロジェクトからスクリプトを取得することは決してありません。セッション開始時の
-  ガイダンスはインストール済みツリーから読み取られます。プロジェクトディレクトリが読み取られるのは、
-  プランとメモリの要約、およびナレッジベースのドリフトチェックのためだけです。
-- **フェイルオープンする。** メッセージファイルの欠落、インタープリターの欠落、破損した状態は、
-  終了コード 0 と有効なエンベロープをもたらします。
-
-| 変数 | デフォルト | 効果 |
+| ハーネス | イベント | 登録先 |
 | --- | --- | --- |
-| `APOTHEM_HOOKS_DISABLE` | 未設定 | `1`、`true`、`yes`、`on` のいずれかで、ディスパッチャー経由のすべてのフックと、エンジンインストールのコンフォーミティゲートフックを抑止します |
-| `APOTHEM_SESSION_END_ENABLED` | オフ | `1`、`true`、`yes`、`on` のいずれかで、Stop でのセッション終了プロトコルを有効にします。コンテキストを返す Stop フックはアシスタントに処理を続行させるため、このプロトコルはセッションごとに 1 ターン余分にかかります。フックによる続行の後にすでに続いている停止では、決して発火しません |
-| `APOTHEM_SESSION_END_MIN_STOPS` | `3` | セッション終了プロトコルが発火できるようになるまでのターン終了の回数 |
-| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | オン | `0`、`false`、`no`、`off` のいずれかで、圧縮アドバイザリーを抑止します |
-| `APOTHEM_CONTEXT_WINDOW_TOKENS` | 未設定 | コンテキストウィンドウのサイズ。これ（または Claude Code の `CLAUDE_CODE_AUTO_COMPACT_WINDOW`）があるとアドバイザリーはウィンドウの 50% と 75% で発火し、ない場合は 120,000 トークンと 250,000 トークンで発火します |
-| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `18` | アドバイザリーウィンドウあたりのツール呼び出し数。コンテキストサイズを測定できない場合にのみ使われます |
-| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `20000` | アドバイザリーウィンドウあたりのツール出力のバイト数。コンテキストサイズを測定できない場合にのみ使われます |
-| `APOTHEM_HOOK_STATE_DIR` | 下記を参照 | セッションごとのフック状態を置くディレクトリ |
-| `APOTHEM_CONFORMITY_STRICT` | 未設定 | `1`、`true`、`yes`、`on` のいずれかで、AskUserQuestion ガードは形式の誤った質問に助言するだけでなくそれを拒否し、エンジンインストールのコンフォーミティゲートフックは指摘のある書き込みをブロックします |
+| Claude Code（プラグイン） | SessionStart、PreToolUse、PostToolUse、PostToolUseFailure、Stop | プラグインの `hooks.json` |
+| Claude Code（CLI インストール） | 同じイベントに加え、Write と Edit のコンフォーミティゲート | `settings.json` |
+| Codex | SessionStart、PreToolUse、Stop | `hooks.json` |
+| Qwen Code | SessionStart、PreToolUse、Stop | `settings.json` |
+| CodeBuddy | SessionStart、PostToolUse | `.codebuddy/settings.local.json` |
+| Windsurf (Devin Local) | SessionStart、PostToolUse | `.devin/config.local.json` |
+| GitHub Copilot | sessionStart、postToolUse、postToolUseFailure | `.github/hooks/apothem.json` |
+| Kiro | SessionStart、PostCompact | `.kiro/hooks/apothem.json` |
+| Grok Build（デスクトップとターミナル） | sessionStart | `.cursor/hooks.json` |
 
-圧縮アドバイザリーは、セッションのトランスクリプトにある最新の使用量レコード（入力トークンと
-キャッシュ済みトークン）からコンテキストを測定するため、モデルが実際に保持しているものを反映します。
-そのサイズが急激に下がると圧縮とみなされ、2 回のアドバイザリーの予算がリセットされます。
-トランスクリプトが利用できない場合は、代わりにツール呼び出しと出力バイト数を数えます。
+その他のハーネスにはフックがありません。そこではルールが手引きを担います。イベントは、ハーネスがその出力をアシスタントに渡す場合にのみ登録されます。Claude Code、Codex、Qwen Code はコンパクションの 2 つのイベントをどちらも渡さないため、復旧用のテキストはコンパクション直後のセッション開始時に届きます。
 
-セッションごとのフック状態は、モード `0700` で作成されるユーザーごとのディレクトリに置かれます。
-設定されていれば `APOTHEM_HOOK_STATE_DIR`、そうでなければ Claude Code プラグインでは
-`${CLAUDE_PLUGIN_DATA}/state`、そうでなければ `$XDG_STATE_HOME/apothem`、それもなければ
-`~/.local/state/apothem`（Windows では `%LOCALAPPDATA%\apothem\state`）です。
+### ハーネスごとのフックの制限
 
-## 生成されたフックメッセージインベントリ
+| イベント | 制限時間 | 時間切れ、失敗、または回答できる人がいない場合 | ループを止める仕組み |
+| --- | --- | --- | --- |
+| SessionStart | 30 s | コンテキストなしでセッションが始まる | 開始ごとに 1 回だけ実行 |
+| PreToolUse | 30 s | ツールは実行される。ただし `-p` 実行中の使用量による一時停止は、Claude Code が拒否する | 呼び出しごとに回答は 1 つ。使用量による一時停止は、誰も承認しない場合、確認は最大 3 回 |
+| Claude Code の PostToolUse、PostToolUseFailure | なし: バックグラウンドで実行 | 助言が省かれるか、失敗が記録されない | コンパクションの 1 サイクルにつき助言は `context.advisory_limit` 件まで。連続した失敗につき 1 行 |
+| CodeBuddy、Windsurf、GitHub Copilot の PostToolUse | 30 s | 助言が省かれる | 上と同じ |
+| GitHub Copilot の postToolUseFailure | 30 s | 失敗が記録されない | 連続した失敗につき 1 行 |
+| PreCompact、PostCompact | 30 s | コンテキストが省かれる | イベントごとに回答は 1 つ |
+| Stop | 60 s | セッションは通常どおり終了する | セッションごとに 1 回。`stop_hook_active` が `true` のときは何も出さない |
+
+バックグラウンドのフックは、ツールの結果を遅らせることも、セッションを開いたままにすることもありません。CLI インストールは、この 2 つのエントリーに 30 秒の制限を書き込みます。Claude Code はこの制限を無視しますが、Grok Build のデスクトップアプリと Devin Local はその設定ファイルを取り込み、フックをフォアグラウンドで実行します。
+
+アシスタントに作業の継続を求めるフックはありません。例外は、有効にした場合のセッション終了プロトコルで、セッションごとに 1 ターン余分にかかります。失敗したフックがツール呼び出しをブロックすることはありません。例外は、[bash のない Windows](#bash-のない-windows) でのプラグインのフックです。
+
+次の 2 つの回答は、意図してツール呼び出しを止めます。
+
+- [使用量による一時停止](#使用量による一時停止)は、使用量が一時停止の基準に達すると、ツールの実行前に確認を求めます。
+- `APOTHEM_CONFORMITY_STRICT` を設定すると、質問ガードと CLI インストールのコンフォーミティゲートは、見つけたものをブロックします。
+
+## プロファイルの設定
+
+フックは、`~/.config/apothem/profile.yaml` の共有の `orchestration`、`context`、`memory` ブロックを読みます。プラグインだけのインストールでも同じです。`harnesses.<id>` の下の上書きは読みません。プロファイルがない場合や、ブロックを読めない場合は、既定値のままになります。[ランタイムの仕様](#ランタイムの仕様)にある環境変数は、プロファイルより優先されます。
+
+| 設定 | 既定値 | 効果 |
+| --- | --- | --- |
+| `orchestration.notify_setup` | `true` | [セットアップ通知](#セットアップ通知)を表示する |
+| `orchestration.limits.save_state_at_percent` | `50` | 最初の助言（状態の保存）が出る、コンテキストウィンドウの使用割合。`null` で無効 |
+| `orchestration.limits.compact_at_percent` | `75` | 2 つ目の助言（セッションが長い）が出る割合。`null` で無効 |
+| `orchestration.limits.pause_at_usage_percent` | `90` | [使用量による一時停止](#使用量による一時停止)が確認する、利用枠の使用割合。`null` で無効 |
+| `orchestration.limits.pause_at_five_hour_percent`、`pause_at_seven_day_percent`、`pause_at_spend_percent` | `null` | 1 つの利用枠だけに適用する基準。`null` では `pause_at_usage_percent` を使い、`false` ではその利用枠について確認しない |
+| `orchestration.routing.failure_streak` | `3` | [助言の行](#繰り返す失敗)が出るまでの、1 つのツールの連続失敗回数。`null` で無効 |
+| `orchestration.refine_prompts` | `true` | プラグインだけのインストールで、セッション開始時に、行動の前に各依頼を言い直すようアシスタントに求める。CLI インストールは、同じ指示を指示ファイルに書き込む。[プロンプトの言い直し](/docs/reference/model-routing#prompt-refinement)を参照 |
+| `context.advisory_limit` | `2` | コンパクションの 1 サイクルあたりの助言数。`1` では最初に条件を満たしたものだけが残る。2 より大きい値は、コンテキストのサイズを測定できない場合にのみ意味がある |
+| `context.advisory_tool_calls`、`context.advisory_output_bytes` | `18`、`20000` | コンテキストのサイズを測定できない場合の、助言 1 件あたりのツール呼び出し数と出力バイト数 |
+| `context.unknown_window_tokens` | `120000`、`250000` | ウィンドウサイズが不明な場合の 2 つの基準（`save_state`、`compact`） |
+| `context.session_end_min_stops` | `3` | セッション終了プロトコルが実行可能になるまでのターン終了回数 |
+| `context.open_items_shown` | `5` | セッション開始時に一覧にする未完了項目と未完了シグナルの数 |
+| `memory.index_max_lines`、`memory.consolidate_after_sessions` | `200`、`null`（なし） | [メモリーの整理](#メモリーの整理)の行が出る条件 |
+| `memory.review_notice_days` | `7` | レビュー待ちの教訓を知らせる行の間隔（日数） |
+
+### 使用量による一時停止
+
+Claude Code では、利用枠（5 時間、7 日間、または支出上限）が一時停止の基準に達すると、次のツール呼び出しの際に、続けるかどうかを確認します。質問には、利用枠の名前、使用した割合、リセットされる現地時刻、基準となった設定が示されます。
+
+1 つを承認してそれが実行されるまで、サブエージェントのものも含め、セッションのすべてのツール呼び出しで確認します。その後、その利用枠については、リセットされるまで確認しません。何も承認しない場合は、会話または 1 つのサブエージェントが 3 回確認した時点で、確認は止まります。次の呼び出しは実行され、アシスタントは現在の手順を終えて状態を保存し、停止するよう指示されます。同時に行われた呼び出しは 1 回と数えます。
+
+`limits.pause_at_usage_percent` は、すべての利用枠に適用する基準です。1 つの利用枠に専用の基準を設定するには、次のようにします。
+
+```bash
+apothem profile set orchestration.limits.pause_at_five_hour_percent 85
+apothem profile set orchestration.limits.pause_at_seven_day_percent false
+```
+
+**Apothem のステータスラインが必要です。** このステータスラインが、Claude Code の報告する使用量を保存します。別のステータスラインを使っている場合、使用量が報告されないプランの場合、セッションの最初の応答より前の場合は、一時停止しません。
+
+回答できる人がいない場合は次のとおりです。
+
+- **権限モード `dontAsk` の場合**、ツールは実行され、アシスタントは現在の手順を終えて状態を保存し、停止するよう指示されます。
+- **非対話の `-p` 実行の場合**、Claude Code は確認を求める呼び出しを最大 3 回拒否し、アシスタントは理由を読みます。以降の呼び出しは実行されます。
+
+Claude Code は、自分で上限の解除を待つこともできます。[`autoContinueAtUsageLimit`](https://code.claude.com/docs/en/settings-reference#autocontinueatusagelimit)（既定で有効）を使うと、開いたセッションのまま待ち、リセット後に続行します。一時停止は上限の前に入り、あなたの回答を待ちます。そのため、上限をまたいで動かし続けるセッションでは、一時停止を無効にしてください。
+
+Apothem の一時停止を無効にするには、`limits.pause_at_usage_percent` を `null` にします。専用の割合を設定した利用枠については、引き続き確認します。ほかのハーネスは Apothem に使用量を報告しません。そこでは、ツール自体が上限が近いと警告したら停止して確認するよう、手引きがアシスタントに求めます。Apothem がフックを登録する各ツールについては、規約ファイル `src/apothem/harnesses/<name>/STANDARD-CONVENTION-PIN.md` の Usage Signals セクションに、ベンダーが文書化している内容と、それを読んだ日付が記載されています。
+
+### コンテキストウィンドウのサイズ
+
+助言は、セッションのトランスクリプトからコンテキストを測定し、次の順で最初に見つかったウィンドウサイズと比較します。
+
+1. `APOTHEM_CONTEXT_WINDOW_TOKENS`。
+2. Claude Code の `CLAUDE_CODE_AUTO_COMPACT_WINDOW`。
+3. Apothem のステータスラインがそのセッションについて記録したウィンドウ。これは Claude Code がコンパクションを行う地点で、モデルの全ウィンドウよりずっと小さいことがあります。1,000,000 トークンのウィンドウを持つモデルでは、Claude Code は既定で 400,000 付近でコンパクションします。
+
+どれもない場合、基準は `context.unknown_window_tokens` です。トランスクリプトがない場合、フックは代わりにツール呼び出し数と出力バイト数を数えます。サイズが急に大きく減った場合は、コンパクションとみなし、新しいサイクルを始めます。
+
+### キャッシュのタイミング
+
+Claude Code は、会話をプロンプトキャッシュに 5 分間保持します。サブスクリプションの含まれる使用量の範囲内では 1 時間です。それを過ぎると、次のリクエストはコンテキスト全体を通常料金で読み直します。キャッシュが期限切れで、コンテキストが状態保存の基準を超えている場合、フックは最初の助言を飛ばし、すぐに状態の保存を求めます。続いて、保存した状態から始める新しいセッションを提案します。[長い中断の後のコンパクション](https://code.claude.com/docs/en/prompt-caching#compacting-the-conversation)も、コンテキスト全体を通常料金で読み直すためです。保持時間は `CLAUDE_CODE_PROMPT_CACHE_TTL`（`5m` または `1h`）、次に `ENABLE_PROMPT_CACHING_1H` で決まります。どちらもなければ、ステータスラインが使用量の記録を保存していれば 1 時間、そうでなければ 5 分です。
+
+### 実行シグナル
+
+`orchestration.blender` がオン（既定）の場合、ツール呼び出しのたびに、プロジェクトのワークスペースの `routing/signals.jsonl` に 1 行が追加されます。このファイルは [`apothem routing`](/docs/cli-reference/routing) が読みます。
+
+```json
+{"ts":"2026-12-21T10:00:00Z","session":"…","tool":"Bash","duration_ms":1520,"outcome":"ok","model":"…"}
+```
+
+- `outcome` は `ok`、`error`、`interrupted` のいずれかです。ハーネスが値を提供しない場合、`duration_ms` と `model` は `null` です。モデルが指定されていないサブエージェントでも `model` は `null` です。
+- 記録されるのは、すでに `.apothem/` フォルダーがあるプロジェクトか、プロファイルの `workspace` ブロックが指定するフォルダーだけです。`workspace.scope: user-home` では、すべてのプロジェクトが 1 つのファイルを共有します。
+- 5 MB を超えると、ファイルは `signals.jsonl.1` に移動されます。
+- 停止するには、`orchestration.blender` を `false` にします。
+
+**失敗した呼び出し。** キャンセルした呼び出しや開始前に拒否された呼び出しについて、Claude Code はイベントを送らないため、記録されません。GitHub Copilot は失敗した呼び出しを専用のイベントで報告し、Apothem はそれを記録します。CodeBuddy と Windsurf (Devin Local) は、結果が失敗を示すときに失敗を記録します。Devin Local の呼び出しが記録されるのは、Apothem を Windsurf 向けにインストールした場合のみです。取り込まれた Claude Code の設定を通じては記録されません。
+
+**教訓。** `enforcement.learning_loop` がオン（既定ではオフ）の場合、失敗した呼び出しは、ワークスペースの `learning/` フォルダーに観察記録としても保存されます。サブエージェントの失敗は、そのサブエージェントの名前で保存されます。中断された呼び出しは保存されません。これには `apothem` パッケージが必要で、プラグインに同梱されています。パッケージを読み込めない環境では、何も保存されません。
+
+セッション開始のたびに、コンパクションの後も含めて、`learning/lessons/main.md` に内容があれば最初に読むようアシスタントに求めます。サブエージェントに専用の教訓ファイルがある場合は、そのサブエージェントへの指示書でそのファイルを示すことも求めます。教訓がレビュー待ちの間、セッション開始時に、その件数と分類するコマンド（[`apothem learning review`](/docs/cli-reference/learning)）を示す 1 行が表示され、`.apothem/learning/skills/` で待っているスキルの下書きの数も示されます。アシスタントは、そのコマンドを実行する前に確認します。また、あなたが行った訂正や、承認したやり方も記録します。
+
+```bash
+python -m apothem.lib.learning record --kind correction --topic <short-name> --summary "<one sentence>"
+```
+
+`--kind` は `correction` か `confirmation` です。`--agent <name>` を付けると、1 つのサブエージェントの下に分類されます。プラグインインストールでは、セッション開始時に、代わりにプラグイン独自のコマンドがアシスタントに渡されます。`enforcement.learning_loop` がオフの間は、何も記録されません。
+
+### 繰り返す失敗
+
+1 つのツールが `orchestration.routing.failure_streak` 回続けて失敗すると、1 行の助言が出ます。まずエラーを読んで原因を突き止め、それから `orchestration.routing.escalation` が指定する順で次の段階に進む、という内容です。回数は、セッション、サブエージェント、ツールごとに数え、成功するとリセットされます。モデルや effort レベルは変更しません。`orchestration.blender` が `false` の場合、`routing.strategy` が `task-class` の場合、`failure_streak` が `null` の場合、失敗を報告しないハーネスの場合は無効です。
+
+## セッション開始時の通知
+
+### セットアップ通知
+
+1 行で現在の設定と、それを変更する `apothem profile set orchestration.<key> <value>` コマンドを示します。プロファイルがまだない場合は、既定値を一覧にして `apothem profile init` を示します。通知が出るのは新しいセッションのときで、再開、クリア、コンパクション、フォークの後には出ません。
+
+Claude Code、CodeBuddy、Codex、Qwen Code は、通知をあなたに直接表示します。その他のハーネスでは、最初の返信であなたに伝えるようアシスタントに求めます。GitHub Copilot、Grok Build、Kiro、Windsurf (Devin Local) ではフックが、Apothem がセッション開始フックを登録しないハーネスでは指示ファイルが、これを行います。
+
+### 未完了項目
+
+フックは、`.apothem/open-items.md` のチェックされていない項目を一覧にし、次に `.apothem/signals.md` の項目（セッションが気づいた新しい作業や、リリースで残された作業）を一覧にします。それぞれ最大 `context.open_items_shown` 件です。形式は[ディレクトリツリー](/docs/reference/directory-tree#the-project-workspace)のページにあります。
+
+### メモリーの整理
+
+メモリーの索引（ツール自身のもの、または共有のもの）が `memory.index_max_lines` 行を超えると（サイズごとに 1 回）、または `memory.consolidate_after_sessions` 回の新しいセッションの後に、メモリーの整理を求める 1 行が出ます。アシスタントは、メモリーを変更する前に確認します。
+
+### Apothem 導入前の作業
+
+プロジェクトにレガシーの `.plans/` フォルダーがある場合や、`.apothem/adopted/` に何かを取り込むまでの間に、プロジェクトのルートにプラン、仕様書、メモのファイルがあるか、Claude Code、Gemini CLI、Qwen Code がそのプロジェクト用に保持するメモリーがある場合は、[`apothem migrate-workspace --adopt --dry-run`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) を提案する 1 行が出ます。フックは何も移動しません。この行はプロジェクトごとに 1 回表示され、指し示す内容が変わった場合にのみ再び表示されます。
+
+### ナレッジベースのドリフト
+
+`knowledge-wiki` スキルで作成したナレッジベースが、最後の基準以降に変更されている場合、そのスキルのドリフト（内容のずれ）モードを提案する 1 行が出ます。そのモードが新しい基準を記録するまで、セッションのたびに繰り返されます。フックが調べるのは `knowledge-base/`、`wiki/`、`docs/knowledge-base/`、`docs/wiki/` だけです。ほかの場所にあるナレッジベースには、行は出ません。
+
+### スキルの索引とプラグインのルール
+
+Claude Code では、一覧が長くなりすぎると Claude Code が自身の一覧から説明を省くため、セッション開始時にタスク別の Apothem スキルの短い一覧を追加します。指示したときにだけ実行されるスキルは `/apothem:<name>` と表示されます。
+
+プラグインだけのインストールでは、起動時にルールファイルを読み込みません。その場合、セッション開始時に 4 つの中核ルールを 1 行ずつ示し、依頼の扱い方と作業が進むステージを伝え、同梱のルール索引を案内します。そのため、ルール全文はタスクに必要なときにだけ読まれます。
+
+## bash のない Windows
+
+プラグインのフックコマンドは `bash` で始まります。Windows では、Git for Windows がインストールされていれば Claude Code は Git Bash で実行し、なければ PowerShell で実行するため、失敗します。その場合、ツール呼び出しは Apothem のチェックなしでそのまま進みます。古い Claude Code では引き続きブロックされることがあります。この設定を読み取る最初のリリースは[フックのリファレンス](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)に記載されています。Windows が WSL 用に提供する `bash.exe` は対象になりません。
+
+Git for Windows をインストールするか、CLI インストール `apothem install --harness claude-code` を使ってください。後者のフックはシェルを必要としません。[`apothem doctor`](/docs/cli-reference/doctor) は、この問題を `hook.plugin_shell_missing` として報告します。
+
+## 1 台のマシンに 2 つのハーネス
+
+Grok Build のデスクトップアプリと Devin Local は、Claude Code の設定にあるフックも読み込みます。そのため、両方に Apothem をインストールすると、2 組のフックが実行される場合があります。セッション開始時のテキストは 1 回だけ届きます。コンテキストの助言はそうではありません。両方で数えられ、早く出ます。インストール時に、取り込みを無効にするスイッチが示されます。Grok Build の「Include Third-Party Plugins, Skills, and Other Configs」、または Devin の `read_config_from.claude` です。
+
+## 自分のフック
+
+`.cursor/hooks.json` のように自分でも編集できるファイルでは、インストールは独自のエントリーを追加し、あなたのエントリーは残します。内容を失わずに書き直せないファイルは、書き換えを拒否します。自分のエントリーは、それが実行する `.apothem/support/…/dispatch.py --contract <id>` コマンドで見分けます。そのため、プロジェクトの名前を変えたり移動したりしてもエントリーは 1 組のままで、あなたのフックが置き換えられたり削除されたりすることはありません。ファイルを読めないアンインストールは、そのファイルをスキップしたと報告します。
+
+- **エントリーには、インストールを実行したマシンのインタープリターとプロジェクトのパスが含まれます。** リポジトリがコミットするファイルにとってこれが何を意味するかは、各ハーネスのページで説明しています。
+- **`$`、バッククォート、二重引用符、バックスラッシュを含むプロジェクトやインタープリターのパスは拒否されます。** 引用符で囲んだコマンドが別のファイルを実行してしまうためです。
+
+## ランタイムの仕様
+
+- **プロジェクトのコードは実行されません。** フックは、インストールされた自身のファイルと標準ライブラリだけを読み込み、Python を `-E -s` で起動するため、`PYTHONPATH` や開いたフォルダー内の `json.py` は無視されます。プロジェクトは、プラン、メモリー、ナレッジベースの要約のためにだけ読まれます。
+- **フックはフェイルオープンです。** ファイルがない場合や状態が壊れている場合は、エラーではなく空の回答になります。
+- **出力には上限があります。** 最大 10,000 文字です。
+- **Python 3.10 以降が必要です。** プラグインは一度だけ探して記憶します。プラグインが気づかない方法でインタープリターを切り替えた場合は、[状態フォルダー](#フックの状態)の `interpreter-path` を削除してください。
+
+| 変数 | 既定値 | 効果 |
+| --- | --- | --- |
+| `APOTHEM_HOOKS_DISABLE` | 未設定 | `1`、`true`、`yes`、`on` で、CLI インストールのコンフォーミティゲートを含むすべての Apothem フックを停止する |
+| `APOTHEM_SESSION_END_ENABLED` | オフ | `1`、`true`、`yes`、`on` でセッション終了プロトコルを有効にする |
+| `APOTHEM_SESSION_END_MIN_STOPS` | `context.session_end_min_stops` | 実行可能になるまでのターン終了回数 |
+| `APOTHEM_PROACTIVE_COMPACTION_ENABLED` | オン | `0`、`false`、`no`、`off` でコンテキストの助言を停止する |
+| `APOTHEM_CONTEXT_WINDOW_TOKENS` | 未設定 | [コンテキストウィンドウのサイズ](#コンテキストウィンドウのサイズ)（トークン数） |
+| `APOTHEM_PROACTIVE_COMPACTION_TOOL_THRESHOLD` | `context.advisory_tool_calls` | サイズを測定できない場合の、助言 1 件あたりのツール呼び出し数 |
+| `APOTHEM_PROACTIVE_COMPACTION_OUTPUT_THRESHOLD` | `context.advisory_output_bytes` | サイズを測定できない場合の、助言 1 件あたりの出力バイト数 |
+| `APOTHEM_HOOK_STATE_DIR` | 下記参照 | フックの状態を置くフォルダー |
+| `APOTHEM_CONFORMITY_STRICT` | 未設定 | `1`、`true`、`yes`、`on` で、質問ガードと CLI インストールのコンフォーミティゲートが、見つけたものをブロックする |
+
+### フックの状態
+
+フックは、セッションごとの小さなファイルを、あなただけが読めるフォルダーに保存します。`APOTHEM_HOOK_STATE_DIR` が設定されていればそのフォルダー、なければ Claude Code プラグインでは `${CLAUDE_PLUGIN_DATA}/state`、それもなければ `$XDG_STATE_HOME/apothem`、最後に `~/.local/state/apothem`（Windows では `%LOCALAPPDATA%\apothem\state`）です。ステータスラインが記録するものは、プラグインのフォルダーを除いた同じ順で場所が決まります。Claude Code はステータスラインにその変数を渡さないためです。
+
+[hooks フォルダーの README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md) では、ディスパッチャー、各ハーネスが使う仕様、イベントの追加方法を説明しています。
+
+## 生成されたフックメッセージの一覧
 
 {/* apothem:generated-reference:start */}
 
@@ -263,17 +226,17 @@ Claude Code のエンジンインストール、Codex、Qwen Code、CodeBuddy �
 | --- | --- | --- |
 | `postcompact` | Post-compaction Blind Bootstrap. Restore working state from durable files; conversation context is now compressed. | [`src/apothem/hooks/messages/postcompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/postcompact.md) |
 | `posttooluse-proactive-compaction` | Proactive-compaction tracker for PostToolUse tool calls. | [`src/apothem/hooks/messages/posttooluse-proactive-compaction.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttooluse-proactive-compaction.md) |
+| `posttoolusefailure-execution-signals` | Execution-signal recorder for failed tool calls (PostToolUseFailure). | [`src/apothem/hooks/messages/posttoolusefailure-execution-signals.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/posttoolusefailure-execution-signals.md) |
 | `precompact` | Pre-compaction protocol. Externalize all in-conversation state BEFORE the harness compresses context. | [`src/apothem/hooks/messages/precompact.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/precompact.md) |
 | `pretooluse-askuserquestion-recommended` | Call-time `(Recommended)`-marker guard for `AskUserQuestion` tool calls. | [`src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-askuserquestion-recommended.md) |
 | `pretooluse-bash-plan-guard` | Plans-Discipline write guard for Bash tool calls (companion to `pretooluse-write-plan-guard.md`). | [`src/apothem/hooks/messages/pretooluse-bash-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash-plan-guard.md) |
 | `pretooluse-bash` | Git write guard: plan-internal isolation, numeric-prefix discipline, human-only authorship. | [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) |
-| `pretooluse-conformity` | &gt; Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
+| `pretooluse-conformity` | Advisory: this hook reports; it does not block. Mechanical enforcement runs in CI. | [`src/apothem/hooks/messages/pretooluse-conformity.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-conformity.md) |
 | `pretooluse-dependency-guard` | Dependency-manifest supply-chain guard (advisory). | [`src/apothem/hooks/messages/pretooluse-dependency-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-dependency-guard.md) |
-| `pretooluse-edit-header-guard` | SPDX-header inject guard for Edit tool calls. | [`src/apothem/hooks/messages/pretooluse-edit-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit-header-guard.md) |
 | `pretooluse-edit` | Codebase isolation (Edit scope). | [`src/apothem/hooks/messages/pretooluse-edit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-edit.md) |
 | `pretooluse-eval-guard` | Dynamic-eval / unsafe-deserialization guard — advisory prompt-injection defense. | [`src/apothem/hooks/messages/pretooluse-eval-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-eval-guard.md) |
 | `pretooluse-notebookedit` | Codebase isolation (notebook scope). | [`src/apothem/hooks/messages/pretooluse-notebookedit.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-notebookedit.md) |
-| `pretooluse-write-header-guard` | SPDX-header inject guard for Write tool calls. | [`src/apothem/hooks/messages/pretooluse-write-header-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-header-guard.md) |
+| `pretooluse-usage-pause` | Usage pause for PreToolUse tool calls (Claude Code). | [`src/apothem/hooks/messages/pretooluse-usage-pause.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-usage-pause.md) |
 | `pretooluse-write-plan-guard` | Plans-Discipline write guard for Write / Edit / NotebookEdit tool calls. | [`src/apothem/hooks/messages/pretooluse-write-plan-guard.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write-plan-guard.md) |
 | `pretooluse-write` | Codebase isolation + frontmatter compliance. | [`src/apothem/hooks/messages/pretooluse-write.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-write.md) |
 | `sessionstart` | Session-start conformity posture. | [`src/apothem/hooks/messages/sessionstart.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/sessionstart.md) |

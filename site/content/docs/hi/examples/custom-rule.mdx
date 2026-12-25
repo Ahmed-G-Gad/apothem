@@ -1,15 +1,15 @@
 ---
-title: "कस्टम नियम"
-description: "अपनी परियोजना के लिए एक कस्टम सदैव-सक्रिय नियम लिखना।"
+title: "अपना नियम"
+description: "अपने प्रोजेक्ट के लिए हमेशा लागू रहने वाला नियम लिखना।"
 machineTranslated: true
-sourceHash: "b10860a1d73b6100"
+sourceHash: "d203ad296a59deab"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-यह उदाहरण एक परियोजना-विशिष्ट सदैव-सक्रिय नियम जोड़ता है जो सभी फ़ाइलों में एक
-नामकरण कन्वेंशन लागू करता है।
+अपना ऐसा नियम जोड़ें जिसे Claude Code हर सत्र में लोड करे। यह नियम kebab-case फ़ाइल नाम माँगता है।
 
-## नियम फ़ाइल
+## नियम लिखें
+
+इसे `~/.claude/rules/kebab-filenames.md` के रूप में सहेजें:
 
 ```markdown
 ---
@@ -31,11 +31,9 @@ no camelCase, no PascalCase).
 When in doubt, err on the side of more hyphens.
 ```
 
-इसे अपने हार्नेस इंस्टॉल रूट के भीतर `rules/kebab-filenames.md` में सहेजें (Claude Code अडैप्टर के लिए `~/.claude/`; अन्यथा हार्नेस-नेटिव पथ प्रतिस्थापित करें)।
+## जाँच लें
 
-## नियम सही रूप में बना है, इसकी पुष्टि करें
-
-अभी लिखी गई नियम फ़ाइल पर frontmatter वैलिडेटर चलाएँ। Apothem चेकआउट के रूट से पहली कमांड का उपयोग करें, जहाँ `PYTHONPATH=src` पैकेज को आयात-योग्य बनाता है (`python -m` मॉड्यूल पहले वर्तमान फ़ोल्डर से पढ़ता है, इसलिए ऐसे फ़ोल्डर का उपयोग करें जिस पर आपको भरोसा है)। स्क्रिप्ट इंस्टॉल के बाद दूसरी कमांड का उपयोग करें, जहाँ स्रोत `$HOME/.apothem/src` के अंतर्गत रहता है और गेट अपने स्क्रिप्ट पथ से `-E -s` के साथ चलता है, ताकि न `PYTHONPATH` और न ही आपके उपयोगकर्ता site-packages उस तक पहुँचें:
+पहला कमांड Apothem चेकआउट के रूट से चलाएँ, या स्क्रिप्ट से इंस्टॉल के बाद दूसरा:
 
 ```bash
 # From an Apothem checkout
@@ -45,21 +43,15 @@ PYTHONPATH=src python -m apothem.conformity.gate --check frontmatter-grep ~/.cla
 python3 -E -s "$HOME/.apothem/src/apothem/conformity/gate.py" --check frontmatter-grep ~/.claude/rules/kebab-filenames.md
 ```
 
-सही रूप में बना नियम एक साफ़ पास रिपोर्ट करता है:
+वैध frontmatter वाला नियम `"passed": true` छापता है। `python -m` पहले मौजूदा फ़ोल्डर से मॉड्यूल लोड करता है, इसलिए पहला कमांड सिर्फ़ ऐसे फ़ोल्डर से चलाएँ जिस पर आपको भरोसा हो।
 
-```json
-{
-  "orchestrator": "conformity-gate",
-  "passed": true,
-  "grep_count": 1
-}
-```
+[नियम लिखना](/docs/usage/writing-rules) दिखाता है कि किसी नियम को सिर्फ़ कुछ फ़ाइलों के लिए कैसे लोड करें।
 
-## दूसरे हार्नेस तक पहुँचाएँ
+## इसे अपने दूसरे टूल में इस्तेमाल करें
 
-Claude Code फ़ाइल को सीधे `~/.claude/rules/` से पढ़ता है। `apothem update` इसे दूसरे हार्नेस में कॉपी नहीं करता, क्योंकि वह केवल Apothem के साथ आने वाले नियम कॉपी करता है। एक ही नियम हर जगह लागू करने के लिए, उसका एक-पंक्ति वाला रूप `~/.config/apothem/profile.yaml` की `rules:` सूची में जोड़ें। फिर हर इंस्टॉल किए गए हार्नेस के लिए अपडेट कमांड एक बार चलाएँ:
+`apothem update` सिर्फ़ Apothem के साथ आने वाले नियम कॉपी करता है, इसलिए यह फ़ाइल Claude Code के पास ही रहती है। यह नियम हर टूल को देने के लिए `~/.config/apothem/profile.yaml` की `rules:` में इसका एक पंक्ति वाला रूप जोड़ें, फिर अपने इंस्टॉल किए हर हार्नेस को अपडेट करें:
 
 ```bash
 apothem update --harness claude-code
-apothem update --harness cursor --project /path/to/project
+apothem update --harness grok-build --project /path/to/project
 ```

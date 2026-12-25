@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Draw a sequence diagram of our login flow between the browser, the API gateway and the auth service, validate the syntax, and export it as an SVG file.

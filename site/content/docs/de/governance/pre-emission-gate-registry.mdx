@@ -1,41 +1,40 @@
 ---
-title: "Registry des Pre-Emission-Gates — Verpflichtende fünfzehnstufige Prüfung"
-description: "Verpflichtende fünfzehnstufige Konformitätsprüfung vor der Emission von bedeutsamem Umfang, mit Zuordnungen von Fehlschlag zu Maßnahme und dem Schema des Gate-Ergebnisses."
+title: "Register des Pre-Emission-Gates"
+description: "Die fünfzehn Prüfungen, die eine nicht triviale Änderung besteht, bevor sie geschrieben wird, was bei einem Fehlschlag zu tun ist und das Format des festgehaltenen Ergebnisses."
 machineTranslated: true
-sourceHash: "a481dacc5ea669f1"
+sourceHash: "4b711c27d3205b32"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Kanonische Registry des fünfzehnstufigen Pre-Emission-Gates.** Dieses Dokument enthält die vollständige Tabelle der fünfzehn Stufen und den YAML-Block des Gate-Ergebnis-Schemas; die substanzielle Tabelle und das Schema werden hier geführt und durch `src/apothem/rules/pre-emission-gate.md` operationalisiert.
+Führen Sie vor dem Schreiben jeder [nicht trivialen](/docs/governance/outward-conformity-registry#1-trivial-vs-non-trivial-threshold) Änderung diese fünfzehn Prüfungen aus. **Ein Fehlschlag blockiert die Änderung: Überarbeiten Sie, bis jede Prüfung besteht, und halten Sie dann das Ergebnis fest.** Nach `review.round_cap` Runden (Standard 3) halten Sie an und melden `BLOCKED` mit jeder fehlschlagenden Prüfung, damit der Benutzer entscheidet. Die Regel ist `src/apothem/rules/pre-emission-gate.md`.
 
-Vor jeder Artefaktemission von bedeutsamem Umfang (gemäß der Schwelle zwischen trivial und nicht trivial in `site/content/docs/governance/outward-conformity-registry.mdx` §1) führe das fünfzehnstufige Pre-Emission-Gate aus. Mechanisiere es über PreToolUse-Hooks, wo möglich (die mechanischen Greps in `src/apothem/conformity/*_grep.py`, orchestriert von `src/apothem/conformity/gate.py`); urteile dort, wo sich das nicht mechanisieren lässt. **Das Scheitern einer einzelnen Stufe blockiert die Emission; überarbeite, bis jede Stufe besteht; emittiere mit festgehaltenem Gate-Ergebnis.**
+Eine *mechanische* Prüfung ist ein Programm in `src/apothem/conformity/`, das das [Konformitäts-Gate](/docs/usage/conformity-gate) ausführt. Eine *Ermessensprüfung* (reasoned) beurteilt der Assistent oder der Reviewer. Eine *gemischte* Prüfung ist teils Programm, teils Urteil.
 
-| # | Stufe | Prüfart | Fehlschlag → Maßnahme |
+| # | Messlatte | Art | Bei Fehlschlag |
 | - | --- | ---------- | ---------------- |
-| 1 | M1 Host-Agnostizismus | abwägungsbasiert | überarbeiten, damit sie den Host-Konventionen entspricht |
-| 2 | M2 redaktionelle Offenlegung | abwägungsbasiert | Eintrag im Offenlegungsregister ergänzen |
-| 3 | M3 zehn Dimensionen | gemischt (mechanisch + abwägungsbasiert) | bei der nicht bestandenen Dimension überarbeiten |
-| 4 | M4 Selbstanwendung | abwägungsbasiert (Verifizierungsblock vorhanden) | Verifizierungsblock erfassen |
-| 5 | M5 Autorität | mechanisch (Grep nach dem Platzhalter `<USER-CONFIRM:…>`) | an die Rückfrage-Oberfläche weiterleiten |
-| 6 | M6 Expertise | abwägungsbasiert (Abschnitt mit offengelegten Lücken vorhanden) | Lücken offenlegen; zitieren |
-| 7 | M7 Optionsannotation | mechanisch (Optionsmenge trägt Empfehlungsmarkierung) | annotieren |
-| 8 | M8 Bestimmtheit | mechanisch (Grep nach Absicherungsvokabular) | Absicherungsfloskeln zu Bedingungen aufwerten |
-| 9 | M9 visuelle Hebelwirkung | gemischt (mechanisch: Verifizierungsdatum des Diagramms; abwägungsbasiert: Diagramm vorhanden, wo strukturell) | Diagramm erstellen / aktualisieren |
-| 10 | M10 bidirektionale Bindung | mechanisch (Grep nach Bindungs-Reziprozität) | Halbkanten schließen |
-| 11 | M11 agile Sprints | abwägungsbasiert (Sprint-Apparat instanziiert) | als Sprints umstrukturieren |
-| 12 | M12 Phasenberichte & Layout | mechanisch (Grep nach verwaisten Ausgaben) + abwägungsbasiert | Zusammenfassung erstellen; verlagern |
-| 13 | M13 Code-Handwerk | mechanisch (Lint / Formatierung / Typprüfung; Grep nach bare-except, magischen Zahlen, auskommentiertem Code) | überarbeiten |
-| 14 | M14 Systemizität | gemischt (mechanisch: Herkunft des Erzeugers; abwägungsbasiert: deklariert Upstream / Downstream / Peers / Durchsetzer) | deklarieren; indexieren |
-| 15 | M15 Produktionsreife | mechanisch (Grep nach production-ready-pr) + abwägungsbasiert | Tests / Doku / CHANGELOG ergänzen |
+| 1 | M1 Unabhängigkeit vom Host | Ermessen | an die Konventionen des Projekts anpassen |
+| 2 | M2 redaktionelle Offenlegung | Ermessen | ein Offenlegungsprotokoll ergänzen |
+| 3 | M3 zehn Dimensionen | gemischt: Markenzeichen und Links prüft ein Programm | die fehlschlagende Dimension überarbeiten |
+| 4 | M4 Selbstanwendung | Ermessen: der Ergebnisblock ist vorhanden | den Ergebnisblock festhalten |
+| 5 | M5 Autorität | mechanisch: kein Platzhalter `<USER-CONFIRM:…>` mehr übrig | [den Benutzer fragen](/docs/governance/authoritative-inquiry-registry) |
+| 6 | M6 Expertise | Ermessen: angrenzende Lücken sind benannt | die Lücken benennen; Quellen nennen |
+| 7 | M7 Kennzeichnung von Optionen | mechanisch: jeder Optionssatz markiert eine Empfehlung | kennzeichnen |
+| 8 | M8 Eindeutigkeit | mechanisch: keine abschwächenden Wörter | Abschwächungen in Bedingungen umwandeln |
+| 9 | M9 visueller Hebel | gemischt: das Überprüfungsdatum des Diagramms prüft ein Programm | das Diagramm zeichnen oder auffrischen |
+| 10 | M10 beidseitige Bindung | mechanisch: jede Bindung ist auf beiden Seiten deklariert | die fehlende Seite ergänzen |
+| 11 | M11 agile Sprints | Ermessen | als Sprints neu gliedern |
+| 12 | M12 Phasenberichte und Layout | gemischt: falsch abgelegte Ergebnisse findet ein Programm | die Zusammenfassung schreiben; die Datei verschieben |
+| 13 | M13 Codehandwerk | mechanisch: bloßes `except`, magische Zahlen, auskommentierter Code, offengelegte Geheimnisse; Lint-, Format- und Typprüfungen laufen in pre-commit | überarbeiten |
+| 14 | M14 systemische Einbindung | gemischt: ein benannter Erzeuger wird per Programm geprüft | die Komponente deklarieren und im Index erfassen |
+| 15 | M15 produktionsreif | gemischt: Form des Pull-Requests, Versionsstabilität, nicht gepinnte Actions und offengelegte Geheimnisse prüft ein Programm | Tests, Dokumentation, CHANGELOG ergänzen |
 
 ## 1. Schema des Gate-Ergebnisses
 
-Jeder Gate-Lauf zeichnet das Ergebnis in der Arbeitsspur des Artefakts auf (ein verborgener Kommentar, ein Metadatenblock, eine separate Emissions-Log-Datei — was auch immer die Host-Konventionen erlauben):
+Halten Sie das Ergebnis bei der Arbeit fest: im Commit-Text, in der Beschreibung des Pull-Requests, im Changelog oder in einer eigenen Datei.
 
 ```yaml
 conformity-attestation:
   artifact: <path-or-identifier>
-  ecosystem-version: <git-commit-sha-or-equivalent ratifying the rule set in force>
+  ecosystem-version: <git-commit-sha-or-equivalent approving the rule set in force>
   bars:
     M1-host-agnosticism:        pass | n/a (with reason)
     M2-editorial-disclosure:    pass | n/a
@@ -46,9 +45,9 @@ conformity-attestation:
     M7-option-annotation:       pass | n/a (no option set)
     M8-definitiveness:          pass
     M9-visual-leverage:         pass | n/a (subject not structural)
-    M10-bidirectional-binding:  pass
+    M10-bidirectional-binding:  pass | n/a (subject not structural-multi-element)
     M11-agile-sprints:          pass | n/a (trivial work)
-    M12-phase-layout:           pass | n/a
+    M12-phase-layout:           pass | n/a (single-artifact emission)
     M13-code-craft:             pass | n/a (not code)
     M14-systemicity:            pass
     M15-production-ready:       pass | n/a (no host-public-surface change)
@@ -58,4 +57,4 @@ conformity-attestation:
   date: <ISO-8601>
 ```
 
-`n/a`-Markierungen sind explizit und begründet — niemals stille Auslassungen. Das Feld `ecosystem-version` verankert das Gate-Ergebnis an einem reproduzierbaren Zustand des Ökosystems im Benutzerbereich (dem aktiven Git-Commit des Apothem-Quellbaums zum Zeitpunkt des Gate-Laufs — z. B. dem `~/.claude/`-Checkout für den Adapter für Claude Code), sodass künftige Audits das Gate gegen dieselben Regelkörper erneut ablaufen lassen können.
+Begründen Sie jedes `n/a`. Setzen Sie `ecosystem-version` auf den Apothem-Commit, gegen dessen Regeln Sie geprüft haben, damit sich die Prüfung später wiederholen lässt.

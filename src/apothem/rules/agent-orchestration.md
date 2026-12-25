@@ -1,65 +1,95 @@
 ---
 name: "agent-orchestration"
-description: "Agent and agent team orchestration — the six canonical team patterns (Research, Audit, Implementation, Generation, Quality, Documentation), the deploy-when threshold (3+ independent parallel operations, multi-path exploration, heavy reads, multi-dimension verification, multi-file generation), the single-message parallel-launch invariant, explicit return contracts, and context isolation. Canonical specification for CM-17 / CM-25."
-pathFilter: "**/agents/**/*.md, **/commands/plan-*.md, **/skills/**/SKILL.md, **/rules/agent-orchestration*.md"
+description: "When to delegate to agents and how: start with one agent and delegate only for separable parallel work, noisy output, a fresh reviewer or narrowed tools; give every agent a mission, scope and return contract; keep scopes apart; separate the planner, approver and executor; cite path:line; hand long side work to a child session through a handoff file; consult a stronger reviewer at costly decisions. The opt-in independent-critique workflow is specified here too."
+pathFilter: "**/agents/**/*.md, **/commands/plan-*.md, **/skills/**/SKILL.md, **/rules/agent-orchestration*.md, **/*multi-agent*.md, **/*workflow*.md"
 alwaysApply: false
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # Rule: Agent Orchestration
 
 ## Purpose
 
-Govern agent deployment: maximize parallelism, enforce return contracts, isolate context, prevent duplication and contradiction. Canonical specification for CM-17 (Worker Teams) and CM-25 (Worker Orchestration).
+Govern when work is delegated to agents and how: delegate only when it pays, give each agent a clear contract, keep scopes apart, and keep the main thread lean. The tool that spawns agents documents its own parameters; this rule states only the decisions that tool cannot make for you.
 
 ## Obligations
 
-### 1. Standing Directive
+### 1. Delegation gate: one agent first
 
-Deploy agent teams to maximize parallelism, enforce return contracts, isolate context, and prevent duplication and contradiction. Six canonical team patterns — **Research**, **Audit**, **Implementation**, **Generation**, **Quality**, **Documentation** — each binding an agent type, a parallelism shape, and a return-contract template. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §1 for the full team-pattern catalog.
+Start with one agent: the main thread. Delegate only when at least one of these holds:
 
-### 2. Deployment Heuristic
+- **Separable parallel work.** Independent units, at or above the `orchestration.parallel_threshold` setting (default 3), can run at the same time.
+- **Noisy output.** The work produces output the main thread does not need to keep — a broad search, a long log, a large read.
+- **A fresh reviewer.** A check needs eyes that did not write the work.
+- **Narrowed tools.** The work should run with fewer permissions (read-only, no network).
 
-**Deploy** when ANY holds: 3+ independent parallel operations, multi-path exploration, heavy reads that bloat the main context, multi-dimension verification, or multi-file generation. **Skip** when ANY holds: <3 operations, tightly-coupled sequential steps, coordination overhead exceeds the parallelism benefit, or the main context already holds the needed information.
+Skip delegation when the work is tightly sequential, when coordinating costs more than it saves, or when the main thread already holds what is needed. The profile's `orchestration.orchestrator` setting (on by default) makes delegation the default where these conditions hold and the host can spawn agents; `orchestration.max_parallel_agents` caps how many run at once (null: as many as the task needs). Where the host cannot spawn agents, the work runs in the main thread. A command or template step that names a team or a subagent says what may be handed over and to whom; this gate still decides whether it is worth it, and doing a small piece in the main thread is a valid choice, stated in the report. Six team patterns — **Research**, **Audit**, **Implementation**, **Generation**, **Quality**, **Documentation** — each pair an agent type with a parallelism shape and a return contract. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §1–§2 for the catalog and agent-type selection.
 
-**Standing delegation default (lean-context posture).** Where the host exposes agent / subagent dispatch, broad reads, large-corpus consumption, and heavy workloads SHOULD route to a spawned agent **by default** — keeping the main context lean is the standing posture, not only the explicit opt-in path. This is advisory SHOULD-guidance about *where* delegable work runs when dispatch is available; it never makes the heavy multi-agent apparatus a clean-install obligation. The apparatus itself stays default-off per `rules/agnostic-posture.md` §1; this default governs only routing once delegation is reachable. Where the host exposes no dispatch surface, the work runs in the main context. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §2 for agent-type selection (`Explore` / `general-purpose` / `Plan`) and model-tier selection (lightweight / balanced / deep-reasoning).
+### 2. Every agent's brief
 
-### 3. Launch Protocol
+Every agent prompt carries: the mission and what done looks like; the scope as exact paths, plus what is out of scope; the constraints and conventions it must follow; whether it may edit, and which files; the steps with the check that follows each, and the trace run id each step is recorded under (`rules/goal-plan-action.md` §1–§3), where an agent that cannot write returns its trace records and the main thread appends them; and the return contract (§3). Independent agents start together; an agent whose input is another's output waits for it. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §3.
 
-Every agent prompt MUST carry six elements: Mission + Deliverable + Constraints + Context + Return contract + File scope (Implementation Teams). Independent agents MUST launch in a SINGLE message with multiple Agent tool calls; dependent agents are grouped into waves (Wave 1 independent → collect → Wave 2 dependent). Foreground is the default; `run_in_background: true` is for genuinely-independent long-running work — never poll or sleep. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §3 for the full prompt-engineering, parallel-launch, and background/foreground specification.
+### 3. Return contract
 
-### 4. Return Contract Invariant
+Every agent returns in a stated shape: result first, then evidence, then open risks, its summary within its pattern's entry in the `agents.return_contract_tokens` setting (default 200 to 1,000 tokens), with a fallback shape when it cannot finish. Evidence about code or files cites `path:line`, so the main thread can check a claim without re-reading the whole file. The main thread checks each result against the contract, keeps a short synthesis and releases the raw output. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §4.
 
-Every agent launch MUST specify an explicit return contract: format, maximum size, required fields, and fallback shape. Results are processed in a single pass, verified against the contract, synthesized into a compact summary, and the raw output is released — never held in context beyond the turn it is processed. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §4 for contract-specification, result-processing, and context-integration detail.
+### 4. Scopes, roles and failures
 
-### 5. Isolation, Non-Duplication, Error Handling
+- **Non-overlapping scopes.** Agents that would edit the same file run one after another or in separate working copies. The main thread does not repeat work an agent is doing. Parallel outputs are checked against each other before they are merged.
+- **The join, decided first.** Before parallel work starts, state how the results come together: whether every branch must succeed or some may be missing, how long to wait for one that never returns, and what is reported then. A missing branch is named in the result, never passed over. After a fix to one part, check the assembled result again, not only that part.
+- **Depth.** An agent starts further agents only when its own task splits into independent parts, and never deeper than the `orchestration.max_agent_depth` setting (null, the default, is the harness's own limit; 1 means only the main thread starts agents). An agent that needs more depth, or a stronger tier, returns the blocker and what it recommends, and its parent decides.
+- **Separate roles.** The agent that plans a change, the one that approves it and the one that carries it out are different agents or different turns. An executor never approves its own work, and an approver never edits what it reviews. A hard-to-undo step keeps its human sign-off per `rules/human-sign-off.md`.
+- **Failures.** A timed-out agent's partial result is recorded as partial. A failed agent is retried up to the `orchestration.retry_cap` setting (default 1), then escalated; a team whose failures reach the `orchestration.team_failure_threshold` setting (default 2) reports a degraded result; contradictions go back to the main thread and are shown, never reconciled silently. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §5–§6 and the Decision Tree and Anti-Patterns sections.
 
-Each agent operates on a non-overlapping scope; agents touching the same file MUST be sequenced or use `isolation: "worktree"`. The main context MUST NOT duplicate work an agent is performing. Parallel outputs are checked for consistency before integration. Timeouts continue; failures retry once; 2+ team failures degrade the team result; contradictions escalate to the main context. (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` §5–§6 for isolation, non-duplication, coherence-verification, and error-handling detail.
+### 4A. Child sessions and handoff files
 
-### 6. Decision Tree and Anti-Patterns
+Where the harness can start a separate session (a forked, nested or background session, or a new session the user opens), work that is long, independent of the current thread and not needed back in full moves there instead of filling the main thread: a side task the user raised mid-task, a long investigation, a build that will outlast the current context. Before handing off, the parent writes a handoff file at `.apothem/handoffs/<slug>.md` (`<slug>` a short kebab-case name for the task) holding the goal and what done looks like, the remaining plan, the exact paths and branch, the decisions already made, and how to verify the result. The child reads it first and records its outcome there; the parent reads only that outcome. Uncommitted changes stay with the parent unless they are committed first. Without such a surface, the same file lets the user start the work in a new session.
 
-The orchestration decision tree (deploy / skip → agent type → parallel / solo → isolation → return contract → synthesize) and the six canonical anti-patterns (single-agent-for-direct-tool-task, sequential-when-parallel, main-context-duplicating-agent-work, raw-results-held-in-context, no-return-contract, deep-reasoning-on-trivial-task). (Companion Sub-Rule Anchor) See `rules/agent-orchestration-patterns.md` Decision Tree + Anti-Patterns sections.
+### 4B. A stronger reviewer at costly decisions
+
+Ask for an independent review at the deep tier of `rules/model-routing.md` (the harness's advisor tool where it has one, else a read-only agent briefed with the paths, the options, the evidence and the exact question) at four points: before the first edit of a change to a public interface, a data schema, an authentication flow or several interdependent modules; after the same fix has failed the `orchestration.fix_attempts` setting (default 2) times, with no further attempt until the review is in; before abandoning a plan partway; and before declaring complex or security-sensitive work done, after its checks have run. Consult once per event, and again only on new evidence. Follow the advice unless a check or a primary source contradicts a specific claim; then state the conflict and the path chosen.
+
+### 5. The independent-critique workflow (opt-in)
+
+Apothem specifies an independent-critique, open-loop multi-agent workflow so it is discoverable and reachable. It ships **default-off**: a clean install MUST NOT start it. The `orchestration.orchestrator` setting only hands bounded work to subagents; it never starts this workflow. The workflow starts on the user's explicit request or an `enforcement` opt-in flag, as `rules/agnostic-posture.md` §1 governs every default-off behavior; on any conflict, that posture wins. Once started, it has four properties:
+
+- **Independent agents** — no shared context; each reaches its finding without inheriting another's conclusion.
+- **Refuting critique** — each finding is checked by an agent asked to disprove it, so a claim earns its place against the strongest counter-evidence.
+- **Open-loop rounds** — rounds continue until a verifiable convergence or exhaustion condition holds, never a fixed count.
+- **Paced depth** — depth follows the work and the user's stated budget.
+
+It carries no model tier, effort or verbosity of its own: those resolve per `rules/agnostic-posture.md` §4 (the user's explicit choice first; with `orchestration.blender` on, the per-task tier and effort of `rules/model-routing.md`). The main thread stays lean: raw agent output is released after a single-pass synthesis, load-bearing decisions rest on current authoritative sources, and work beyond the mission is disclosed. The node, panel and ledger mechanics are in `rules/agent-orchestration-patterns.md`.
+
+### 6. Parallel attempts at one task (opt-in)
+
+Most agent work splits a task or checks it. This pattern gives the *same* task to several agents and keeps the best answer. It suits work with many good answers and a costly wrong turn: a design, a plan, a hard fault, a title, a proof strategy. A task with one clear answer gets one agent and a check. Run it when the user asks for it, or agrees after you name the number of attempts and that the cost grows with each. A harness that offers its own way to run competing attempts is used instead of a hand-built one.
+
+1. **Prompt.** Refine one prompt, and fix how the answers will be judged before any attempt starts.
+2. **Parallel paths.** Start the attempts together, each isolated and each told to take a different approach. None sees another's work. The count stays within `orchestration.max_parallel_agents`.
+3. **Sub-agents.** An attempt uses helpers of its own only for parts that separate cleanly and only where the harness allows it; they count toward the same limit.
+4. **Review.** A reviewer who wrote none of the attempts judges them against the fixed criteria, by running or checking them where that is possible. It may reject them all. Keep the best one whole; take a part from another only when the combined result passes the same check again.
+5. **Ship.** The result passes the usual checks, and anything that publishes, merges or deletes still waits for the user. Report which attempt won, why, and what the others got wrong.
+
+Attempts that agree are not proof: agents on one model share the same mistakes. A follow-up change to approved work lists exactly what changes, says that everything else stays as it is, and keeps the earlier acceptance checks.
 
 ## Seriousness Scaling
 
-> **Two-axis scaling note.** Unlike most rules (single column), this scaling table tracks two orthogonal dimensions: **deployment requirement** (when to use agents at all) and **agent sophistication** (which model tier to prefer). They scale at different rates with seriousness — e.g., a SHARED project may demand parallel teams (axis 1) while still using balanced-tier models for routine work (axis 2). Read the columns independently.
+Two columns scale independently: whether to use agents, and how capable an agent to prefer. With `orchestration.blender` on (the default), the second column yields to `rules/model-routing.md`; it guides only when the user turns the blender off.
 
-| Level | Agent Team Requirement | Agent Sophistication |
-| ----- | ---------------------- | -------------------- |
-| EXPLORING | Optional | Lightweight tier for cost efficiency |
-| PERSONAL_USE | Encouraged for parallelizable work | Balanced tier for standard tasks |
-| SHARED | Required for 3+ independent parallel operations — strict return contracts enforced | Deep-reasoning tier for critical decisions, balanced tier for standard |
-| PUBLIC_LAUNCH | Required for 2+ independent operations. Isolation verification after parallel completion | Deep-reasoning tier for all agents touching shared/public artifacts |
+| Level | Delegation | Agent capability | Critique workflow (once opted in) |
+| ----- | ---------- | ---------------- | --------------------------------- |
+| EXPLORING | Optional | Lightweight tier | Rarely warranted |
+| PERSONAL_USE | Encouraged for separable work | Balanced tier | Encouraged for parallel critique |
+| SHARED | Encouraged at the parallel threshold; strict return contracts | Deep tier for critical decisions, balanced otherwise | The path for independent multi-dimension checks |
+| PUBLIC_LAUNCH | Encouraged for separable work; an independent review of non-trivial work is expected; isolation verified after parallel runs | Deep tier for agents touching public artifacts | Recommended for refuting checks of public artifacts — still never auto-started |
 
-## Enforcement
+## Failure tells
 
-Applies at every seriousness level, scaling per the table above. Implements CM-17/CM-25. Canonical specification for agent and agent team orchestration.
+An agent spawned for a single direct read. A team where one agent would do. An agent with no return contract, or a result held raw in the main thread. A claim about code with no `path:line`. An executor approving its own change. The critique workflow started on a clean install with no opt-in, or carrying a fixed model tier or effort. A fixed agent count or retry count written into a brief instead of the setting. Parallel branches started with no word on what happens when one fails. A long side task run in the main thread where a child session was available, or handed off with no handoff file.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every agent deployment decision (§2.1 deployment heuristic; §2.2 agent-type selection). ● Every parallel agent team launch (§3.2 single-message parallel-launch invariant). ● Every agent's return-contract enforcement (§4 contract-specification + result-processing). ● Every `/plan-<stage>` command's agent-team specification (each decomposed plan command's Step 1 cites "Research Team", Step 4 cites "Quality Team", etc., per the canonical six team patterns). ◐ The Implementation Team file-scope-non-overlap invariant (§1 + §3.1 file scope; isolation worktree per §5.1).
-- **Satisfies →** ● CM-17 (Worker Teams) and CM-25 (Worker Orchestration; rule-delegated). ● its row in the `rules/README.md` family tables. ● the agents registry (every persistent flat `<name>.md` definition under `agents/` consumes this rule's deployment patterns).
-- **Established by ↑** ● CM-17 + CM-25. ● the artifact directories (agents/ directory class declaration). ● the agents registry (the persistent agent definitions).
-- **Gated by ←** ● This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces). ● The harness's agent-spawn capability (Agent tool surface; subagent-type schema). ● `rules/operational-mandates.md` (CM-1 critical evaluation governs the deploy/skip decision at §2.1).
-- **Cross-bound with ↔** ↔ `rules/agent-orchestration-patterns.md` (path-filtered companion sub-rule carrying the team-pattern catalog, agent-type selection, launch protocol, return-contract enforcement, isolation discipline, error handling, decision tree, and anti-patterns). ↔ `agents/codebase-explorer.md` + `agents/convention-auditor.md` + `agents/quality-gate.md` + `agents/memory-auditor.md` (the four agent definitions, of the persistent flat definitions under `agents/`, that this rule's §1 team patterns dispatch to). ↔ `rules/agent-orchestration-patterns.md` §Decision Tree (the per-subagent dispatch tree the §2.2 agent-type-selection decision tree cross-references). ↔ `rules/context-management.md` (post-multi-agent compaction trigger lives at §3 of that rule; this rule's §6 result-processing externalizes agent results per CM-24). ↔ `rules/operational-mandates.md` (CM-17 + CM-25 inline-defined there; this rule is the canonical specification). ↔ `rules/agent-capability-discipline.md` (CM-17 / CM-25 — agent-capability matrix dispatches under the orchestration patterns declared here). ↔ `rules/agnostic-posture.md` (agent-team dispatch is opt-in under the host-agnostic posture, not a default-on obligation). ↔ `rules/multi-agent-workflow.md` (the independent-critique / open-loop / dynamic multi-agent capability declared there runs through the team-pattern catalog, launch protocol, return contracts, and isolation discipline this rule owns; it references, never duplicates, them). ↔ `rules/refactoring-discipline.md` (§5.1 worktree isolation provides the isolated workspace for one-refactor-at-a-time). ↔ `rules/tool-use-discipline.md` (the §3 single-message parallel-launch invariant this rule binds at the agent tier is generalized down to ordinary tool calls there). ↔ `rules/multi-agent-workflow-shape.md` (the team-pattern catalog, launch protocol, return contracts, and isolation discipline the four-property shape runs through are owned there; this companion enumerates the shape, never duplicates the mechanics). ↔ `rules/tool-use-discipline-failure-tells.md` (§3 single-message parallel-launch — the sequential-where-parallel tell is its violation at the ordinary-tool tier).
+- **Drives →** ● Every delegation decision (§1). ● Every agent brief and return contract (§2–§3). ● The planner, approver and executor split (§4). ● The discoverability and opt-in shape of the independent-critique workflow (§5). ● Every `/plan-<stage>` command's team specification. ● Every child-session handoff and its file under `.apothem/handoffs/` (§4A). ● The deep-tier review at costly decisions (§4B).
+- **Satisfies →** ● The agents registry (every persistent definition under `agents/` follows these patterns). ● The end state where the critique workflow is specified and reachable without being imposed on a clean install.
+- **Established by ↑** ● `rules/operational-mandates.md` (the worker-team and worker-orchestration mandates point here). ● The user's direction that multi-agent critique stay available and opt-in.
+- **Gated by ←** ● This rule's `pathFilter` and `rules/apothem-rule-index.md` (the loading surfaces). ● The host's ability to spawn agents. ● The `orchestration.*` profile settings. ● `rules/agnostic-posture.md` §1 and §4 (default-off precedence; user-chosen model and effort).
+- **Cross-bound with ↔** ↔ `rules/agent-orchestration-patterns.md` (companion carrying the team catalog, launch protocol, return contracts, isolation, error handling, decision tree and anti-patterns). ↔ `agents/convention-auditor.md` + `agents/quality-gate.md` + `agents/memory-auditor.md` (agent definitions the team patterns dispatch to). ↔ `rules/context-management.md` (post-wave compaction and externalized agent results). ↔ `rules/context-management-protocol.md` (the tool-call and spawn-cost calibration). ↔ `rules/operational-mandates.md` (the worker mandates). ↔ `rules/agent-capability-discipline.md` (the per-harness agent capabilities). ↔ `rules/agnostic-posture.md` (delegation and the critique workflow are governed by its default-off precedence). ↔ `rules/refactoring-discipline.md` (separate working copies isolate one refactor at a time). ↔ `rules/tool-use-discipline.md` (the same batch-independent-work discipline at the ordinary-tool tier; the open-loop exit stated there). ↔ `rules/tool-use-discipline-failure-tells.md` (sequential-where-parallel and fixed-count-stop tells). ↔ `rules/model-routing.md` (picks each agent's tier and effort). ↔ `rules/human-sign-off.md` (the approver role and the human gate). ↔ `rules/goal-plan-action.md` (the order of work, step checks and trace every brief carries). ↔ `rules/logic-vigilance.md` (a reviewer agent argues against the result).

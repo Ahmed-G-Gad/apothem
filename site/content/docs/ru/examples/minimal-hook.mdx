@@ -1,27 +1,32 @@
 ---
 title: "Минимальный хук"
-description: "Пример минимального хука Apothem — запуск проверки при каждой записи файла."
+description: "Пример минимального хука Apothem: проверка при каждой записи файла."
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Этот пример показывает минимально возможный хук Apothem: хук PreToolUse, который
-срабатывает перед каждым вызовом инструмента `Write` и логирует целевой путь.
+Собственный хук для Claude Code: он запускается перед каждым вызовом инструмента
+`Write` и показывает вам путь к файлу.
 
-## Скрипт хука
+## Напишите скрипт
+
+Сохраните это в своём проекте как `.claude/hooks/log_writes.py`:
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## Регистрация в settings.json
+Claude Code показывает вам `systemMessage`. То, что успешно завершившийся хук
+пишет в stderr, он не показывает.
+
+## Зарегистрируйте его
+
+Добавьте это в файл `.claude/settings.json` проекта. В Windows используйте
+`python` вместо `python3`:
 
 ```json
 {
@@ -32,7 +37,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,16 +47,23 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## Тестирование хука
+Matcher `Write|Edit` охватывает и правки. `/hooks` в Claude Code перечисляет
+загруженные хуки. Попросите создать файл — появится сообщение. Если Python не
+может найти скрипт, он завершается с кодом 2, что блокирует каждую запись:
+проверьте путь.
 
-Выполните любую запись файла в Claude Code и понаблюдайте за выводом stderr в
-панели трассировки хука.
+## Блокировка записи
 
-## Блокировка записей
-
-Чтобы заблокировать запись, выведите конверт отказа в stdout и всё равно завершитесь с кодом 0, как это делают собственные хуки Apothem:
+Выведите вместо этого следующее и всё равно завершитесь с кодом 0. Claude Code
+остановит запись и передаст модели причину:
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+Код выхода 2 тоже блокирует, а причиной служит stderr. После любой другой ошибки
+запись выполняется. Все события и поля перечислены в
+[справочнике по хукам Claude Code](https://code.claude.com/docs/en/hooks).
+
+Чтобы добавить хук в сам Apothem, см.
+[Разработка хуков](/docs/usage/hook-development).

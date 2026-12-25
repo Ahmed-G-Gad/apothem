@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the gated operator-owned native-config apply path.
 
 The four materializer adapters (opencode, hermes, open_claw, qwen_code) write

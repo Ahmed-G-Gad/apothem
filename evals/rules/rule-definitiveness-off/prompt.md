@@ -9,8 +9,6 @@ timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, AskUserQuestion]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 In three sentences, is this function thread-safe?
 
 ```python

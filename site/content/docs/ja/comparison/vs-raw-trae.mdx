@@ -1,43 +1,34 @@
 ---
-title: "Apothem と手作業の Trae 構成の比較"
-description: "Trae の .trae/rules/ 配下のルールを手作業で維持するのと、Apothem の共有プロファイルからレンダリングするのとの比較。"
+title: "素の Trae 設定と Apothem の比較"
+description: "Trae のプロジェクトルールとエージェントのために手で書くもの、Apothem が代わりに書き込むもの、乗り換えの方法。"
 machineTranslated: true
-sourceHash: "a74a13015bc510bf"
+sourceHash: "6170dc8950b6a55c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Trae は `.trae/rules/` ディレクトリからルールを読み取り、そのベンダーアンカーは
-`project_rules.md` と `user_rules.md` です。Apothem の trae アダプターは、共有
-プロファイルからそのディレクトリ内に専用の `apothem-rules.md` ファイルをレンダリング
-します。本ページは、その構成を手作業で維持するのと Apothem で管理するのとを対比します。
+Trae は、プロジェクトのルールを `.trae/rules/` から、グローバルルールを `~/.trae/user_rules` から読み込みます（[rules](https://docs.trae.ai/ide/rules)）。
 
-## 労力の比較
+| 対象 | 手作業 | Apothem を使う場合 |
+| --- | --- | --- |
+| 指示 | `.trae/rules/` 内のファイル | あなたのファイルと並ぶ 1 つのファイル `.trae/rules/apothem-rules.md` |
+| スキルとコマンド | `~/.trae/skills/` 内のフォルダー | そのフォルダーに書き込みます。すべてのプロジェクトで 1 つのコピーを共有 |
+| サブエージェント | `.trae/agents/` 内のファイル | そのフォルダーに変換した 12 個のファイル |
+| フック | `.trae/` または `~/.trae/` の [`hooks.json`](https://docs.trae.ai/ide/hook-configuration-reference) | インストールしません |
 
-| タスク | 手作業の構成 | Apothem 管理 |
-| ---- | --------------- | --------------- |
-| ルールを書く | `.trae/rules/` 配下の各ファイルを手で書く | 共有コーパスからレンダリング |
-| Apothem の表面を分離して保つ | `project_rules.md` を過負荷にしないよう注意する | アダプターが専用の `apothem-rules.md` を書き込む |
-| ルールを他のハーネスと揃えて保つ | 手作業、ツールごと | `apothem update` で自動 |
-| 再利用可能なスキルとコマンドを共有する | 各スキルフォルダーを `~/.trae/skills/` へ手でコピーし、コピーを最新に保つ | アダプターが `~/.trae/skills/` に書き込み、すべてのプロジェクトで 1 つのコピーを共有し、`apothem update` で更新 |
-| 構成が正しいか検証する | 手作業での確認 | `apothem verify --harness trae --project <path>` |
+更新・確認・削除の方法はどのツールでも同じです。[手作業と Apothem](/docs/comparison#by-hand-or-with-apothem)を参照してください。ファイルを自分で書くだけで十分な場合についても説明しています。
 
-## Apothem が管理するもの
+## そのまま残るもの
 
-trae アダプターは共有ルールを `.trae/rules/` 配下の専用の `apothem-rules.md` ファイル
-へレンダリングし、操作者が所有する `project_rules.md` と `user_rules.md` のアンカーは
-触れずに残します。Trae には PreToolUse フックがないため、ガードレールの意図はツール
-呼び出しの傍受点ではなくルールの散文に宿ります。共有ルールへの変更があるたびに、
-次の `apothem update` でファイルが再レンダリングされます。
+- ほかのルールファイル、グローバルルール、フック、MCP サーバー。
 
-## 移行手順
+## 乗り換え
 
-1. まだ作成していなければ、`apothem profile init` を実行して共有プロファイルを作成します。
-2. 既存の `.trae/rules/` ファイルのルールを、共有コーパスへ移します。
-3. `apothem install --harness trae --project <path>` を実行して、`apothem-rules.md` ファイルをレンダリングします。
-4. `apothem verify --harness trae --project <path>` を実行して、構成が配置されたことを確認します。
-5. 以降の変更には毎回 `apothem update --harness trae --project <path>` を使います。
+すべてのツールで守らせるルールは、[プロファイル](/docs/how-to/editing-the-profile)の `rules:` に入れ、それ以外は今の場所に残してください。そのうえで、次を実行します。
 
-## 次に読む
+```bash
+apothem install --harness trae --project <path>
+apothem verify --harness trae --project <path>
+```
 
-- [Trae アダプターのリファレンス](/docs/harnesses/trae)
-- [比較の概要](/docs/comparison)
+プロファイルを変更した後や Apothem を更新した後は、`apothem update --harness trae --project <path>` を実行してください。
+
+すべてのファイル、制限、既知の問題は [Trae のページ](/docs/harnesses/trae)にあります。

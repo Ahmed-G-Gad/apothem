@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/release/verify-provenance.{sh,ps1} and the documented
 verification identity.
 

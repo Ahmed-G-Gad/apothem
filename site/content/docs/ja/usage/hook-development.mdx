@@ -1,55 +1,44 @@
 ---
-title: "フック開発"
-description: "Apothem のフックパイプラインでフックを作成・登録します。"
+title: "フックの開発"
+description: "Apothem 本体にフックを追加します。フックの動き方、イベント、メッセージファイル、登録と確認の方法を説明します。"
 machineTranslated: true
-sourceHash: "3f0b73e4a7f319cb"
+sourceHash: "f3fa0647b620027c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-フックはハーネスイベントで発火する shell コマンドです。オペレーターの介入なしに
-コンフォーミティを強制し、コンテキストを注入し、品質ゲートを実行します。
+フックは、ツール呼び出しの前などのイベントで、ハーネスが実行するコマンドです。Apothem のフックは、アシスタントにコンテキストと警告を渡します。少数の[ツール呼び出しを止める応答](/docs/reference/hooks#hook-limits-by-harness)を除き、ブロックすることはありません。
 
-## フックイベント
+このページは、Apothem にフックを追加するためのものです。自分用のフックを作る場合は、[最小限のフック](/docs/examples/minimal-hook)に従ってください。
 
-| イベント | 発火するタイミング |
+## イベント
+
+| イベント | Claude Code で発生するタイミング |
 |-------|--------------|
-| `PreToolUse` | すべてのツール呼び出しの前 |
-| `PostToolUse` | すべてのツール呼び出しの後 |
-| `SessionStart` | セッションのブートストラップ時 |
-| `PreCompact` | コンテキスト圧縮の前 |
-| `PostCompact` | コンテキスト圧縮の後 |
-| `Stop` | セッション終了時 |
+| `SessionStart` | セッションの開始、再開、クリア時と、コンパクション（会話の圧縮）の後 |
+| `PreToolUse` | ツール呼び出しの前 |
+| `PostToolUse` | ツール呼び出しが成功した後 |
+| `PostToolUseFailure` | ツール呼び出しが失敗した後 |
+| `Stop` | アシスタントがターンを終えるたび |
 
-## フックメッセージファイル
+一部のハーネスには、コンパクションの前後に実行される `PreCompact` と `PostCompact` もあります。Apothem が登録するのは `PostCompact` だけで、その文章をアシスタントに渡す Kiro のみが対象です。Apothem が各ハーネスに登録するフックと時間制限は、[フック](/docs/reference/hooks)にまとめています。
 
-各フックには `src/apothem/hooks/messages/<event>-<name>.md` に対応する
-メッセージファイルがあり、フックが発火した瞬間にアシスタントへコンテキストを
-提供します。
+## フックを追加する
 
-## フックの登録
+1. **テキストかハンドラーを書きます。** 多くのフックはテキストを送るだけです。その場合は、`src/apothem/hooks/messages/` にメッセージファイルを置き、小文字で `<event>-<name>.md` という名前にします。何かを判断する必要があるフックは、標準ライブラリだけを使う Python のハンドラーを `src/apothem/hooks/` に置き、`dispatch.py` にそのハンドラーへの経路も追加します。
+2. **Claude Code に登録します。** 2 つのインストール方法は別々のファイルを読み、フックは登録された場所でのみ実行されます。既存のエントリーの形式をまねてください。両方のファイルと、`-E -s` を残す必要がある理由は、[開発者ガイド](/docs/developer-guide#add-or-change-a-hook)で説明しています。
 
-フックコマンドを `settings.json` に追加します。
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **プラグインを再ビルドして確認します。** プラグインには `src/apothem/` のコピーが含まれ、そのコピーが古いと CI が失敗します。
 
-## フックディスパッチャー
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-すべてのフックは `src/apothem/hooks/dispatch.py` を経由します。これは任意の
-フックエラーをフェイルオープンのエンベロープに変換するため、フックがハーネスを
-ブロックすることは決してありません。
+`src/apothem/hooks/dispatch.py` は、コンフォーミティゲートのフックを除くすべてのフックを実行します。常に 0 で終了し、エラーはメッセージに変えるため、ハンドラーが壊れていてもハーネスはブロックされません。`APOTHEM_HOOKS_DISABLE=1` は、ゲートのフックを含むすべてのフックを無効にします。
+
+各ハーネスの仕様と、新しいイベントを追加する手順は、[フックの README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md) にあります。

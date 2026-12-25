@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The self-contained plugin runtime — the assembled tree imports the engine
 and its vendored dependencies directly; no package installation occurs.
 

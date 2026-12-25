@@ -1,21 +1,26 @@
 ---
 title: "MCP 서버"
-description: "Model Context Protocol 서버 구성 — 운영자 소유이며 각 도구의 네이티브 MCP 메커니즘을 통해 등록됩니다. 몇몇 어댑터는 공유 프로필의 MCP 인벤토리를 투영하고, 나머지는 서버 항목을 작성하지 않습니다."
+description: "프로필의 MCP 서버를 써 주는 설치, 다른 도구에서 서버를 직접 추가하는 위치, 도우미가 서버를 호출하게 하는 방법을 설명합니다."
 machineTranslated: true
-sourceHash: "0fdad1bd642d3d81"
+sourceHash: "16fc537771c57528"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Model Context Protocol(MCP) 서버는 **운영자 소유**입니다. Apothem은 공유
-프로필(`mcp_servers`)에 MCP 인벤토리를 담습니다. Apothem이 이미 쓰는 구성 파일에
-도구가 MCP 서버를 보관하는 어댑터는 그 인벤토리를 해당 파일에 투영합니다. 다른
-모든 어댑터는 서버 항목을 작성하지 않으며, 서버는 여러분이 도구를 통해 등록할
-몫으로 남습니다.
+Model Context Protocol(MCP) 서버는 프로필의 `mcp_servers` 아래에 나열하세요. Hermes, OpenCode, Qwen
+Code는 설치와 업데이트 때 이 서버가 자체 구성에 작성됩니다. 다른 모든 도구에서는 도구 자체를 통해 서버를
+추가하세요.
 
-## 인벤토리를 투영하는 어댑터
+```yaml
+mcp_servers:
+  filesystem:
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/some/path"]
+```
 
-아래 표는 하니스 레지스트리에서 각 어댑터의 `mcp_servers` 기능 셀로부터
-생성됩니다.
+`transport`는 `stdio`(`command`, `args`, `env` 사용) 또는 `streamable-http`, `http`, `sse`(`url`, `headers`
+사용)입니다. 비밀 값은 값 자체가 아니라 `${GITHUB_TOKEN}` 같은 참조로 쓰세요.
+
+## 어느 설치가 서버를 작성하는지
 
 {/* apothem:generated-reference:start */}
 
@@ -23,15 +28,18 @@ Model Context Protocol(MCP) 서버는 **운영자 소유**입니다. Apothem은 
 | --- | --- | --- |
 | Antigravity (`antigravity`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Claude Code (`claude-code`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Cline (`cline`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | CodeBuddy (`codebuddy`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Codex (`codex`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
-| Cursor (`cursor`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| DeepSeek Harness (`deepseek-harness`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Gemini CLI (`gemini-cli`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | GitHub Copilot (`github-copilot`) | Not projected (unsupported) | Copilot MCP is configured in repository settings, the IDE, the Copilot CLI, or a custom agent profile; the adapter authors none of them. |
 | GLM (Z.ai) (`glm`) | Not projected (unsupported) | GLM is a model backend configured via Anthropic/OpenAI-compatible env; it exposes no native MCP-server surface. |
+| Grok Build (`grok-build`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Hermes (`hermes`) | Projected: written into the tool's MCP config | — |
 | Kimi Code (`kimi-code`) | Not projected (discovery-pending) | `.kimi-code/mcp.json` is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Kiro (`kiro`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcp_servers` in the user settings.json is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Open-Claw (`open-claw`) | Not projected (unsupported) | Open-Claw MCP lives in the mcp.servers config block managed via the openclaw mcp CLI; the adapter authors no entries. |
 | OpenCode (`opencode`) | Projected: written into the tool's MCP config | — |
 | Qwen Code (`qwen-code`) | Projected: written into the tool's MCP config | — |
@@ -41,91 +49,15 @@ Model Context Protocol(MCP) 서버는 **운영자 소유**입니다. Apothem은 
 
 {/* apothem:generated-reference:end */}
 
-## MCP 서버가 등록되는 곳
+OpenCode는 `${NAME}`이 아니라 `{env:NAME}`을 읽으므로, 설치는 환경 변수, 헤더, URL의 참조를 다시 쓰고
+다시 쓸 수 없는 참조는 경고합니다. 이런 경우와, OpenCode 1이 구성을 읽지 못하게 만들 수 있는 값은
+[OpenCode 페이지](/docs/harnesses/opencode)에 나옵니다.
 
-각 도구는 자체 네이티브 메커니즘을 통해 MCP 서버를 등록하며, Apothem은 그
-표면을 덮어쓰지 않고 존중합니다. Claude Code에서는 서버가 `claude mcp add`로
-`~/.claude.json`(사용자 또는 로컬 범위)과 프로젝트 수준의 `.mcp.json`에
-등록됩니다. Claude Code 어댑터는 두 파일 중 어느 것도 쓰지 않으며, Apothem이
-관리하는 Claude Code 설정은 `mcpServers` 블록을 절대 담지 않습니다.
+## 직접 서버 추가하기
 
-`OpenCode` 어댑터는 인벤토리를 `opencode.json`의 `mcp` 블록에 작성합니다.
-`OpenCode`는 구성에서 `${NAME}`이 아니라 `{env:NAME}`을 치환하므로, 어댑터는
-서버의 환경, 헤더 또는 URL에 있는 각 `${NAME}` 참조를 `{env:NAME}`으로
-작성합니다. 설정되지 않은 변수는 빈 문자열이 됩니다. 변수를 같은 이름 그대로 넘기기만
-하는 환경 항목(예: `GITHUB_TOKEN: ${GITHUB_TOKEN}`)은 생략됩니다. `OpenCode`는 서버를 자신의
-환경으로 시작하므로 설정되지 않은 변수는 설정되지 않은 상태로 남기 때문입니다. 이와
-다른 경우는 [OpenCode 페이지](/docs/harnesses/opencode)에 나열되어 있습니다. 명령 인수는
-쓰인 그대로 복사됩니다. 환경 또는 헤더 값에 있는 `$NAME`과, `${NAME:-default}`나 명령
-인수 안의 단순한 `${NAME}` 같은 다른 모든 `${...}` 형태는 쓰인 그대로 복사되며,
-`apothem install`은 값이 아니라 참조가 있는 위치를 명시하여 `OpenCode`가 이를 확장하지
-않는다고 경고합니다. `OpenCode`는
-`{env:NAME}` 값을 자신이 읽는 구성 텍스트에 이스케이프하지 않고 삽입합니다
-(`OpenCode` 2는 그 텍스트가 그렇지 않으면 파싱되지 않는 경우에만 이스케이프합니다).
-그래서 백슬래시, 큰따옴표 또는 제어 문자가 있는 값은 `OpenCode` 1이 파일을 읽지
-못하게 만들 수 있고, 두 버전 모두에서 그 안의 `\t` 또는 `\n`이 서버에 제어 문자로
-전달됩니다. `apothem install`은 그런 값에 대해 경고합니다. 재정의는 서버 전체를
-대체하므로 그 서버 전체를 `harnesses.opencode.mcp_servers.<name>` 아래에 다시 적고,
-거기서 값을 `{file:path}`로 쓰세요. 다른 도구는 `${NAME}` 참조를 유지합니다.
-
-## 도우미에 MCP 서버 접근 권한 부여하기
-
-읽기 전용 리서치 에이전트(`research-scout`, `citation-auditor`)는
-`Read, Glob, Grep, WebSearch, WebFetch`라는 명시적 `tools` 목록과 함께 제공됩니다.
-Claude Code는 항목이 `mcp__<server>__*` 형식으로 서버를 지명할 때만 MCP 도구를
-서브에이전트의 명시적 목록에 허용합니다. 프로필의 `agent_mcp_servers` 키가
-에이전트마다 그 서버들을 지명합니다.
-
-```yaml
-agent_mcp_servers:
-  research-scout:
-    - "your-scholarly-server"
-  citation-auditor:
-    - "your-scholarly-server"
-```
-
-Claude Code 설치는 나열된 각 에이전트의 `tools` 줄에 지명된 서버마다
-`mcp__<server>__*` 항목 하나를 추가하며, 다른 에이전트나 줄은 변경하지 않습니다.
-키가 없으면 모든 에이전트가 평범한 목록을 유지하므로, 어떤 에이전트도 MCP 도구에
-닿지 않습니다. 각 서버 이름은 `/mcp`가 보여 주는 대로 쓰세요. Claude Code는 도구
-이름에서 `:`와 `.`를 `_`로 쓰므로, 설치는 서버 `plugin:bio-research:biorxiv`를
-`mcp__plugin_bio-research_biorxiv__*`로 렌더링합니다. 이름은 문자, 숫자, `-`, `_`,
-`:`, `.`를 담고, 문자나 숫자로 시작하고 끝나며, `_`, `:`, `.` 중 두 개가 연달아
-오는 일이 절대 없습니다(렌더링된 항목에 `__`가 생기기 때문입니다). `*`, 공백 및
-그 밖의 모든 문자는 거부됩니다.
-부여는 그 서버의 모든 도구를, 쓰기를 하는 도구까지 포함해 지명하므로, 조회 용도로
-신뢰하는 서버만 부여하세요. 에이전트의 지침은 에이전트를 조회로 제한하지만,
-하니스는 여러분이 나열한 이름만 강제합니다. 존재하지 않는 에이전트나 명시적
-`tools` 목록이 없는 에이전트에 대한 부여는 보고되고 건너뜁니다.
-`harnesses.claude-code` 아래의 하니스별 재정의는 공유 목록에 더해집니다.
-
-부여는 `Claude Code`와 `Gemini CLI`의 엔진 설치(`apothem install`)에 적용됩니다.
-`Gemini CLI`에서는 설치가 나열된 에이전트의 `tools` 허용 목록에 지명된 서버마다
-`mcp_<server>_*` 항목 하나(예: `mcp_your-scholarly-server_*`)를 추가하며, 다른
-에이전트나 줄은 변경하지 않습니다. `Gemini CLI`는 모든 MCP 도구를
-`mcp_{serverName}_{toolName}`으로 명명하고 `mcp_` 뒤 첫 번째 밑줄까지의 텍스트에서
-서버를 읽으므로, 밑줄이 있는 서버 이름은 그곳에서 지정할 수 없습니다. Apothem은
-문자, 숫자, `-`로 된 이름에 대해서만 `Gemini CLI` 부여를 씁니다. 밑줄, 콜론 또는
-마침표가 있는 이름은 `Claude Code`에서는 유효하지만 `Gemini CLI`에서는 건너뛰고
-보고하며, 절대 다른 이름으로 다시 쓰지 않습니다. 이미 모든 MCP 서버에 닿는
-에이전트(`tools` 목록이 없거나, 목록에 `mcp_*`가 있는 경우)는 변경 없이 두고
-보고합니다. `Gemini CLI`에는 거부 목록이 없으므로, 에이전트 자체의
-`disallowedTools`가 지명한 서버는 항목을 받지 못하고 보고됩니다. `Claude Code`에서와
-마찬가지로 거부가 우선합니다. Gemini 부여는 공유 `agent_mcp_servers` 목록과
-`harnesses.gemini-cli` 재정의를 읽으며, `harnesses.claude-code` 재정의는 읽지
-않습니다. 다른 하니스는 이 키를 무시합니다. `Qwen Code`는 `tools`에 대한 서버별
-항목을 문서화하지 않고, `OpenCode`는 권한으로 도구를 제어하며, `Codex`와
-`Antigravity`는 도구 목록을 방출하지 않습니다.
-
-Claude Code 플러그인은 프로필 없이 조립되므로, 그 두 에이전트는 평범한 목록을
-유지합니다. 플러그인 파일을 편집하지 않고 커넥터 접근 권한을 주려면,
-`~/.claude/agents/`에 원하는 이름으로 사용자 수준 에이전트를 직접 정의하고, 같은
-읽기 전용 `tools` 목록에 원하는 `mcp__<server>__*` 항목을 더해 담으세요.
-
-## 서버 추가
-
-도구의 네이티브 메커니즘을 통해 서버를 등록하세요. 정규 항목 형태는
-`mcpServers` 아래의 키 하나입니다.
+도구 자체의 명령이나 구성 파일을 사용한 다음 도구를 다시 시작하세요. Claude Code에서는
+`claude mcp add`가 `~/.claude.json`에 쓰며, 프로젝트는 `.mcp.json`을 둘 수 있습니다. Apothem은 둘 다 쓰지
+않습니다. 일반적인 파일 형태는 다음과 같습니다.
 
 ```json
 {
@@ -138,10 +70,38 @@ Claude Code 플러그인은 프로필 없이 조립되므로, 그 두 에이전�
 }
 ```
 
-도구의 런타임은 세션 시작 시 등록된 서버를 로드합니다. 새 서버를 반영하려면
-도구를 다시 시작하세요.
+Claude Code는 서버의 도구 이름을 `mcp__<server>__<tool>` 형태로 붙입니다.
 
-## 명명 규약
+## 도우미에게 MCP 서버 접근 권한 주기
 
-MCP 도구는 도구의 표준 MCP 도구 명명 규약에 따라 `mcp__<server>__<tool>`
-형태로 어시스턴트에 노출됩니다.
+배포되는 도우미는 자신이 나열한 도구만 호출할 수 있고, MCP 서버를 나열한 도우미는 없습니다.
+도우미가 호출해도 되는 서버는 `agent_mcp_servers` 아래에 지정하세요.
+
+```yaml
+agent_mcp_servers:
+  research-scout:
+    - "your-scholarly-server"
+  citation-auditor:
+    - "your-scholarly-server"
+```
+
+`research-scout`와 `citation-auditor`는 학술 자료를 찾습니다. 권한을 주지 않으면 웹 검색과 웹 가져오기를
+사용합니다.
+
+**권한을 주면 쓰기를 하는 도구를 포함해 그 서버의 모든 도구가 대상이 됩니다.** 조회용으로 신뢰하는
+서버에만 주세요. 도우미의 지침은 조회만 하도록 제한하지만, 하니스가 강제하는 것은 나열된 이름뿐입니다.
+
+| | Claude Code | Gemini CLI |
+|---|---|---|
+| 도우미의 `tools`에 추가되는 항목 | `mcp__<server>__*` | `mcp_<server>_*` |
+| 서버 이름 | `/mcp`에 표시되는 대로: 글자, 숫자, `-`, `_`, `:`, `.` 최대 64자. 글자나 숫자로 시작하고 끝남. `_`, `:`, `.` 중 두 개가 연속될 수 없음 | 글자, 숫자, `-`만. 그 밖의 이름은 건너뛰고 보고합니다. |
+| 예시 | `plugin:bio-research:biorxiv`는 `mcp__plugin_bio-research_biorxiv__*`가 됩니다 | `mcp_your-scholarly-server_*` |
+| 공유 목록에 더해지는, 하니스 하나에 대한 재정의 | `harnesses.claude-code` | `harnesses.gemini-cli` |
+
+- 이 키는 이 두 하니스에서 `apothem install`과 `apothem update`만 적용합니다. 다른 하니스는 무시합니다.
+  다른 도우미는 바뀌지 않습니다.
+- 도우미 자체의 `disallowedTools`에 지정된 서버는 계속 거부됩니다.
+- 존재하지 않는 도우미나 `tools` 목록이 없는 도우미에 대한 권한은 보고하고 건너뜁니다.
+- 플러그인 관리자에서 설치한 Claude Code 플러그인에는 프로필이 없으므로 권한을 적용하지 않습니다. 이
+  플러그인만 쓴다면 `~/.claude/agents/`에 새 이름으로 도우미를 직접 작성하고, 같은 `tools` 목록에
+  `mcp__<server>__*` 항목을 더하세요.

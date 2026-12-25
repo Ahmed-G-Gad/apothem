@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the opencode harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.
@@ -18,6 +16,7 @@ import apothem.harnesses.opencode as opencode_pkg
 import apothem.harnesses.opencode.materializer as opencode_materializer
 from apothem.harnesses import HarnessAdapter
 from apothem.harnesses._shared import install_driver
+from apothem.harnesses._shared.install_driver_retire import load_retired_names
 from apothem.harnesses.opencode import OpenCodeAdapter
 from apothem.harnesses.opencode.materializer import (
     LEGACY_RULES_GLOB,
@@ -120,7 +119,7 @@ def test_capabilities_declare_native_mcp_and_subagent_dispatch() -> None:
 # --- Always-on instruction scope -------------------------------------------
 #
 # OpenCode combines every file its ``instructions`` list resolves to into every
-# session (https://opencode.ai/docs/rules/). Only the projected profile document
+# session (https://opencode.ai/docs/instructions/). Only the projected profile document
 # and the rules whose frontmatter sets ``alwaysApply: true`` may be listed; the
 # path-scoped rules stay installed for on-demand reading.
 
@@ -297,7 +296,9 @@ def test_uninstall_removes_the_legacy_glob(
 # sets ``alwaysApply: true``. OpenCode scopes no rule by path, so every other
 # rule is read on demand through the index; the 24 that earlier releases listed
 # in ``instructions`` by path must leave that list, whatever the install record
-# says, and they stay installed.
+# says. Those this release ships stay installed; the rest are listed in
+# ``lib/retired-names.yaml``, so an update removes the copies an earlier
+# release wrote.
 
 _CORE_RULES = (
     "agnostic-posture",
@@ -330,16 +331,31 @@ def test_instructions_are_the_profile_the_core_rules_and_the_index() -> None:
     ]
 
 
-def test_the_retired_list_names_24_rules_that_still_ship() -> None:
+def _shipped_demoted_rules() -> list[str]:
+    """The entries of the list whose rule this release still ships."""
+    return [
+        entry
+        for entry in RETIRED_ALWAYS_ON_RULES
+        if (_RULES_SRC / entry.rsplit("/", 1)[1]).is_file()
+    ]
+
+
+def test_the_retired_list_names_24_rules_that_ship_on_demand_or_not_at_all() -> None:
     assert len(RETIRED_ALWAYS_ON_RULES) == 24
     assert len(set(RETIRED_ALWAYS_ON_RULES)) == 24
     assert not set(RETIRED_ALWAYS_ON_RULES) & set(instruction_entries())
     assert len(_earlier_instructions()) == 29  # the profile plus 28 rules
+    assert len(_shipped_demoted_rules()) == 21
+    unshipped = set(load_retired_names()["rules"])
     for entry in RETIRED_ALWAYS_ON_RULES:
         name = entry.rsplit("/", 1)[1]
         assert entry == _rule_entry(name[:-3])
-        # Demoted, not removed: the rule ships and its frontmatter says on-demand.
-        assert (_RULES_SRC / name).is_file(), name
+        if entry not in _shipped_demoted_rules():
+            # Not shipped: listed, so an update removes the copy it left.
+            assert name in unshipped, name
+            continue
+        # Shipped: its frontmatter says on-demand.
+        assert name not in unshipped, name
         assert (field_value(_RULES_SRC / name, "alwaysApply") or "") == "false", name
         assert (field_value(_RULES_SRC / name, "pathFilter") or "").strip(), name
 
@@ -351,7 +367,7 @@ def test_every_demoted_rule_is_still_installed_for_reading(
     support_rules = adapter.output_path.parent / ".apothem" / "support" / "rules"
     installed = {path.stem for path in support_rules.glob("*.md")}
     assert _INDEX_RULE in installed
-    for entry in RETIRED_ALWAYS_ON_RULES:
+    for entry in _shipped_demoted_rules():
         assert entry.rsplit("/", 1)[1][:-3] in installed, entry
 
 

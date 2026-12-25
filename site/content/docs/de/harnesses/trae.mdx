@@ -1,15 +1,12 @@
 ---
 title: "Trae"
-description: "Apothem-Harness-Adapter für Trae (GA)."
+description: "Was Apothem für Trae einrichtet: eine Regeldatei für das Projekt, Helfer als Subagenten und Skills in Ihrem Home-Verzeichnis, der Schalter, den die Subagenten brauchen, und was schiefgehen kann."
 machineTranslated: true
-sourceHash: "1c892ed70350c956"
+sourceHash: "744c7f64ae7549d7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Anbieter:** ByteDance
-- **Installationsname:** `trae`
-- **Status:** GA
-- **Native Konfiguration:** `<project>/.trae/rules/apothem-rules.md`
+ByteDances Trae erhält eine Regeldatei für das Projekt, Apothems Helfer als Subagenten und
+dessen Skills. Der Adapter ist allgemein verfügbar (GA).
 
 ## Installation
 
@@ -17,240 +14,76 @@ sourceHash: "1c892ed70350c956"
 apothem install --harness trae --project /path/to/project
 ```
 
-Der Adapter schreibt aus der gemeinsamen Regel- und Governance-Oberfläche von
-Apothem eine Trae-Regeldatei mit Projektgeltungsbereich sowie die Helfer von
-Apothem als Trae-Subagenten im Projekt (siehe [Subagenten](#subagenten)).
+Wenn Trae keinen der Helfer auflistet, aktivieren Sie **Settings > Beta > Subagents > Enable
+Subagents Directory**. Die englische Dokumentation von Trae sagt, der Schalter sei nötig. Die
+später aktualisierte chinesische Seite sagt, er sei in der Regel eingeschaltet.
 
-Außerdem schreibt er die Skills von Apothem sowie die Regeln und Templates, auf
-die sie verweisen, in Ihr Home-Verzeichnis, bevor er das Projekt anfasst (siehe
-[Dateien außerhalb des Projekts](#dateien-außerhalb-des-projekts)).
+## Was geschrieben wird
 
-**Geschriebene Dateien:**
-
-- `<project>/.trae/rules/apothem-rules.md`, die Regeldatei.
-- `<project>/.trae/agents/<name>.md` für jeden Apothem-Helfer, im Projekt.
-- `~/.trae/skills/<name>/SKILL.md` für jeden Apothem-Skill und -Befehl, in Ihrem Home-Verzeichnis.
-- `~/.config/apothem/rules/` und `~/.config/apothem/templates/`, in Ihrem Home-Verzeichnis.
-
-## Dateien außerhalb des Projekts
-
-Die Installation schreibt außerdem die Skills von Apothem in Ihr
-Home-Verzeichnis, bevor sie irgendetwas im Projekt ändert:
-
-| Ordner | Was Apothem dort schreibt |
+| Pfad | Was es ist |
 | --- | --- |
-| `~/.trae/skills/` | Einen Ordner mit einer `SKILL.md` für jeden Apothem-Skill und einen für jeden Apothem-Befehl (ein Befehl wird zu einem Skill gleichen Namens). |
-| `~/.config/apothem/rules/`, `~/.config/apothem/templates/` | Die Regeln und Templates, auf die die Skills und die Regeldatei verweisen. |
+| `<project>/.trae/rules/apothem-rules.md` | Die Regeln. Text, den Sie unter Apothems Block ergänzen, bleibt |
+| `<project>/.trae/agents/<name>.md` | Ein [Subagent](#subagenten) je Apothem-Helfer |
+| `~/.trae/skills/` | Apothems Skills und Befehle, [in Ihrem Home-Verzeichnis](/docs/harnesses#skills-in-your-user-home), mit den Regeln und Vorlagen, auf die sie verweisen. Nur Trae liest diesen Ordner |
 
-Diese Ordner werden gemeinsam genutzt. Sie gehören nicht exklusiv zum Projekt:
+- **Die Regeln gelten immer.** Die Datei beginnt mit `alwaysApply: true` und einer
+  `description`, das ist Traes Modus Always Apply
+  ([Trae-Regeln](https://docs.trae.ai/ide/rules)).
+- **Der Rest gehört Ihnen:** andere Dateien in `.trae/rules/`, globale Regeln in
+  `~/.trae/user_rules`, Projekt-Skills in `.trae/skills/` und MCP-Server in `.trae/mcp.json`.
+  Trae hat außerdem Hooks (`.trae/hooks.json`) und eigene Befehlsdateien (`.trae/commands/`).
+  Apothem schreibt keine von beiden: Seine Befehle kommen als Skills an.
 
-- Jedes Projekt, in das Sie `trae` installieren, nutzt dieselbe Kopie von `~/.trae/skills/`, und die Installation schreibt jedes Mal dieselben Dateien hinein. Trae ist das einzige Werkzeug, das diesen Ordner liest. Die Regeln und Templates unter `~/.config/apothem/` werden auch von den Installationen der anderen Werkzeuge geschrieben, mit denselben Dateien.
-- `--project` legt fest, welche Regeldatei geschrieben wird und zu welchem
-  Projekt die Installation gehört. Es ändert nicht, wohin die Skills gehen.
-- Die Installation fügt Ihrem Repository keine Skill- oder Regeldatei hinzu. Das
-  Projekt erhält die Regeldatei und die Subagenten-Dateien in `.trae/agents/`
-  sowie den Datenordner, den jede Projektinstallation anlegt, standardmäßig
-  `.apothem/`.
-- Die Home-Ordner werden zuerst geschrieben. Schlägt das fehl, etwa weil ein
-  Ordner im Pfad ein Link ist, der aus Ihrem Home-Verzeichnis herausführt (einem
-  Link, der darin bleibt, wird gefolgt), oder nicht beschreibbar ist, bricht die
-  Installation mit dem Fehler ab, bevor sich im Projekt etwas ändert.
-- Ein Skill-Ordner mit dem Namen eines Apothem-Skills, den Apothem nicht
-  geschrieben hat, bleibt unangetastet, und die Installation gibt eine Warnung
-  aus, die ihn nennt. Benennen Sie ihn um oder verschieben Sie ihn und führen Sie
-  dann `apothem update` aus. `apothem verify` schlägt fehl, solange dieser Name
-  belegt ist.
-- Die Dateien umfassen zusammen einige Megabyte.
-
-Die Installation gibt einen Hinweis aus, der die Ordner nennt, die sie außerhalb
-von `--project` schreibt, und `--dry-run` listet sie auf.
+**Browser und Desktop:** Die Browsersteuerung ist eingebaut, sobald Settings > Browser Trae erlaubt, seinen eingebauten Browser zu steuern. Die Desktopsteuerung stammt aus einem MCP-Server, den Sie hinzufügen.
 
 ## Subagenten
 
-Trae liest einen Subagenten aus einer Markdown-Datei in `<project>/.trae/agents/`,
-laut der [Trae-Dokumentation zu Subagenten](https://docs.trae.ai/ide/subagents).
-Die Installation schreibt eine Datei pro Apothem-Helfer in diesen Ordner. Sie
-installiert nur für das Projekt: Die Dokumentation nennt als Ordner auf
-Benutzerebene `~/.trae-cn/agents/`, während jeder andere Trae-Benutzerordner unter
-`~/.trae/` liegt, und Apothem hat nicht bestätigt, welchen davon eine
-internationale Installation liest, daher schreibt es keinen von beiden.
-
-Jede Datei behält die Anweisungen des Helfers unverändert bei und trägt diese
-Frontmatter-Schlüssel:
+Trae liest je Subagent eine Markdown-Datei aus `.trae/agents/`
+([Trae-Subagenten](https://docs.trae.ai/ide/subagents)). Apothems Dateien sind gewöhnliche
+Projektdateien ([committen oder ignorieren](/docs/harnesses#helper-files-in-a-project)).
 
 | Schlüssel | Was Apothem schreibt |
 | --- | --- |
-| `name`, `description` | Name und Beschreibung des Helfers. Trae benötigt beide. |
-| `tools` | Die erlaubten Werkzeuge des Helfers als eine kommagetrennte Zeichenkette. |
-| `disallowedTools` | Die Werkzeuge, die dem Helfer verweigert werden, als eine kommagetrennte Zeichenkette. Trae wendet sie vorrangig vor `tools` an. Entfällt, wenn der Helfer keine hat. |
+| `name`, `description` | Die des Helfers. Trae braucht beide |
+| `tools` | Die erlaubten Werkzeuge, in einer kommagetrennten Zeichenkette |
+| `disallowedTools` | Die verweigerten Werkzeuge in derselben Form. Trae wendet sie über `tools` an. Fehlt, wenn es keine gibt |
 
-Es werden nur die Werkzeugnamen geschrieben, die auf der Subagenten-Seite von Trae
-stehen:
+- **Werkzeugnamen.** Geschrieben werden nur die Namen auf der Trae-Seite: `Bash`, `Edit`,
+  `Glob`, `Grep`, `Read`, `Skill`, `TodoWrite`, `WebFetch`, `WebSearch`, `Write` und `LSP`.
+  Andere, etwa `MultiEdit` oder `PowerShell`, fehlen in beiden Schlüsseln.
+- **Werkzeugmuster.** Für `Bash(rm *)` gibt es in dieser Liste keine Form. Ein erlaubtes
+  Muster wird weggelassen, ein verweigertes verweigert das ganze Werkzeug.
+- **Helfer, die keine Dateien bearbeiten können,** können es weiterhin nicht: `Write` und
+  `Edit` werden verweigert.
+- **Kein Turn-Limit.** Trae dokumentiert keines, deshalb wird das eigene Limit des Helfers
+  nicht geschrieben.
+- **Modell.** Es wird kein `model`-Schlüssel geschrieben, ein Helfer nutzt also das Modell, das
+  Sie im Chatfeld gewählt haben. Auch kein `mcpServers`-Schlüssel wird geschrieben.
+- **Nur im Projekt.** Die Trae-Seite legt den Benutzerordner nach `~/.trae-cn/agents/`, während
+  die anderen Benutzerordner unter `~/.trae/` liegen. Apothem hat nicht bestätigt, welchen eine
+  internationale Installation liest, und schreibt deshalb in keinen.
+- **Von Trae nicht dokumentiert:** wie es einen Schlüssel behandelt, den es nicht aufführt, und
+  ob `.trae/agents/` im zweiten Fenster des zusammengeführten „all-new TRAE“ so funktioniert
+  wie im IDE-Fenster.
 
-```text
-Bash, Edit, Glob, Grep, Read, Skill, TodoWrite, WebFetch, WebSearch, Write, LSP
-```
+## Skills in Trae
 
-Ein Werkzeug, das die Quelle nennt und das nicht in dieser Liste steht (zum
-Beispiel `MultiEdit` oder `PowerShell`), wird in beiden Feldern weggelassen. Ein
-Werkzeug mit einem Muster, etwa `Bash(rm *)`, hat in einer Kommaliste keine
-Form: Als erlaubtes Werkzeug wird es weggelassen, und als verweigertes Werkzeug
-verweigert es das ganze Werkzeug. Ein Helfer, der keine Dateien bearbeiten darf,
-behält diese Einschränkung: Er führt weder `Write` noch `Edit` unter seinen
-Werkzeugen auf und verweigert beide. Trae dokumentiert kein Turn-Limit, daher
-wird `maxTurns` des Helfers nicht geschrieben. Die Installation schreibt keinen
-Schlüssel `model`, sodass ein Helfer das im Chatfeld gewählte Modell verwendet,
-und keinen Schlüssel `mcpServers`.
+- **Warum dieser Ordner.** Trae liest den gemeinsamen Ordner `.agents/skills/` nur, wenn Sie
+  **Enable .agents Skills Directory** aktivieren, deshalb verwendet Apothem `~/.trae/skills/`.
+- **Die China-Ausgabe (TRAE CN)** dokumentiert `~/.trae-cn/skills/`. Ihr Changelog sagt, die
+  globalen Skill-Ordner der beiden Ausgaben seien kompatibel, nur für die persönliche Ausgabe.
+  Apothem hat nicht bestätigt, ob die anderen Ausgaben `~/.trae/skills/` lesen.
+- **Namen.** Trae hat ein eigenes `/plan`, deshalb fehlt das von Apothem
+  ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Nicht bestätigt:** wie Trae einen Header-Schlüssel in `SKILL.md` behandelt, den es nicht
+  aufführt.
 
-Gut zu wissen:
+## Probleme und Lösungen
 
-- Die englische Dokumentation von Trae sagt, man solle **Settings > Beta >
-  Subagents > Enable Subagents Directory** einschalten, bevor es `.trae/agents/`
-  lädt. Die chinesische Seite, später aktualisiert, sagt, die Funktion sei in der
-  Regel standardmäßig eingeschaltet. Wenn Trae keinen der Helfer auflistet,
-  prüfen Sie diesen Schalter.
-- Die Subagenten-Dateien sind gewöhnliche Projektdateien. Committen Sie sie mit
-  dem Projekt oder tragen Sie `.trae/agents/` in `.gitignore` ein; Apothem
-  entscheidet das nicht für Sie.
-- Eine eigene Datei mit dem Namen eines Apothem-Helfers wird unter
-  `~/.apothem/backups/` gesichert und dann ersetzt. Die Deinstallation stellt sie
-  nicht wieder her. Dateien mit anderen Namen werden nie angefasst.
-- Die Dokumentation von Trae sagt nicht, wie es einen Frontmatter-Schlüssel
-  behandelt, den sie nicht auflistet, oder ob `.trae/agents/` im zweiten Fenster
-  des zusammengeführten „all-new TRAE“ genauso gilt wie im IDE-Fenster.
+| Was Sie sehen | Was zu tun ist |
+| --- | --- |
+| Trae listet keinen der Apothem-Helfer auf | Aktivieren Sie **Settings > Beta > Subagents > Enable Subagents Directory** und starten Sie dann einen neuen Chat |
 
-## Zuordnung von Profil zu nativer Konfiguration
-
-Der Adapter liest Apothems gemeinsames Profil und rendert die Regeldatei des
-Projekts bei jedem Lauf von `apothem install` oder `apothem update`. Das
-gemeinsame Profil ist die Quelle der Wahrheit; projektlokale Änderungen an der
-generierten Datei werden gesichert, bevor die nächste Synchronisierung den von
-Apothem verwalteten Inhalt ersetzt.
-
-Die Datei beginnt mit YAML-Frontmatter, das `alwaysApply: true` und eine
-`description` setzt; das ist laut der
-[Trae-Dokumentation zu Regeln](https://docs.trae.ai/ide/rules) der Modus
-„Always Apply“ von Trae. Der von Apothem verwaltete Block folgt darauf; Text, den
-Sie nach dem Block hinzufügen, bleibt bei jeder Synchronisierung erhalten.
-
-## Kompatibilitätshinweise
-
-Die aktuelle Regel-Oberfläche von Trae hat Projektgeltungsbereich unter
-`.trae/rules/`; globale Regeln liegen unter `~/.trae/user_rules`. Der Adapter
-schreibt eine eigene Datei `apothem-rules.md` und überschreibt niemals die
-anderen Regeldateien in diesem Verzeichnis oder Ihre globalen Regeln. Die
-Tool-Server-Oberfläche `.trae/mcp.json` und die Skill-Oberfläche
-`.trae/skills/` des Projekts gehören dem Operator; Apothem schreibt sie nicht.
-
-Trae dokumentiert `~/.trae/skills/` für globale Skills. Den werkzeugübergreifenden
-Ordner `.agents/skills/` liest es erst, nachdem die Einstellung `Enable .agents Skills
-Directory` eingeschaltet ist, daher schreibt die Installation den Trae-Ordner. Die
-chinesische Edition (TRAE CN) dokumentiert stattdessen `~/.trae-cn/skills/`; ihr
-Changelog sagt, die globalen Skill-Verzeichnisse von TRAE CN und der
-internationalen Edition seien kompatibel, nur für die persönliche Edition. Die
-Installation schreibt nur `~/.trae/skills/`, und Apothem hat nicht bestätigt, ob
-die anderen Editionen von TRAE CN es lesen. Apothem hat auch nicht bestätigt,
-wie Trae einen `SKILL.md`-Header-Schlüssel behandelt, den es nicht auflistet.
-
-## Verifizierung
-
-```bash
-apothem verify --harness trae --project /path/to/project
-```
-
-Der Befehl verify bestätigt Folgendes:
-
-1. Die native Konfiguration existiert am erwarteten Pfad.
-2. Jedes verwaltete Ziel existiert, einschließlich des Ordners `.trae/agents/`;
-   verwaltete Dateien sind nicht leer, und
-   JSON- oder YAML-Konfigurationen lassen sich parsen. Fügen Sie `--profile PATH`
-   hinzu, um außerdem zu bestätigen, dass die installierten Dateien zu diesem
-   Profil passen. Für `.trae/agents/` wird geprüft, dass der Ordner existiert,
-   nicht, dass jede Helferdatei darin liegt; der Befehl
-   `apothem diff --harness trae --project /path/to/project` listet die
-   Helferdateien auf, die fehlen oder veraltet sind.
-3. Jeder Apothem-Skill-Ordner ist mit einer `SKILL.md` vorhanden, gleich welche
-   Installation ihn geschrieben hat, und kein Skill-Ordner mit einem
-   Apothem-Namen gehört zu etwas, das Apothem nicht geschrieben hat. Eine
-   fehlgeschlagene Prüfung nennt die fehlenden oder fremden Ordner.
-4. Die adapterspezifische Verifizierungsroutine meldet Erfolg.
-
-## Aktualisierung
-
-```bash
-apothem update --harness trae --project /path/to/project
-```
-
-Leitet die Regeldatei des Projekts aus dem aktuellen Zustand des gemeinsamen
-Profils neu ab.
-
-Die Aktualisierung schreibt außerdem jeden Skill-Ordner neu, dessen Dateien von
-den aktuellen abweichen. Wenn Sie mit einem früheren Release installiert haben,
-das keine Skills schrieb, fügt die Aktualisierung sie hinzu. Sie schreibt
-Subagenten-Dateien neu, die von den aktuellen abweichen, und fügt fehlende hinzu.
-
-## Deinstallation
-
-```bash
-apothem uninstall --harness trae --project /path/to/project
-```
-
-Entfernt den Apothem-Block und das Frontmatter, das Apothem darüber geschrieben
-hat, aus `<project>/.trae/rules/apothem-rules.md` und behält jeden anderen Text
-darin. Die Datei wird nur gelöscht, wenn darin nichts anderes mehr übrig ist.
-Vor der Änderung wird eine mit Zeitstempel versehene Kopie der Datei unter
-`~/.apothem/backups/` gespeichert; im Projekt bleibt keine Sicherungsdatei
-zurück. Die YAML-Datei des gemeinsamen Profils und die Apothem-Engine bleiben
-unberührt.
-
-Die Deinstallation entfernt außerdem die Subagenten-Dateien, die sie in
-`<project>/.trae/agents/` geschrieben hat, und behält jede andere Datei dort; der
-Ordner wird entfernt, wenn er leer zurückbleibt. Sie entfernt die Skill-Ordner,
-die sie in `~/.trae/skills/` geschrieben hat, sowie die Regeln und Templates in
-`~/.config/apothem/`, aber nur, wenn keine andere Apothem-Installation sie noch
-nutzt. Ein anderes Projekt oder ein anderes Werkzeug, das den Ordner teilt, kann
-das tun. In diesem Fall behält die Deinstallation die Ordner, gibt aus, welche
-Installation sie nutzt, und die letzte Deinstallation entfernt sie. Dateien, die
-Sie diesen Ordnern hinzugefügt haben, bleiben bestehen, und ein leer
-zurückbleibender Ordner wird entfernt. Jeder Ordner wird unter
-`~/.apothem/backups/` gesichert, bevor er entfernt wird.
-
-## Konformitäts-Gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Führen Sie ihn in Ihrem Projektordner aus. Verwenden Sie unter Windows `python`
-statt `python3` und den vollständigen Pfad, da Windows PowerShell und cmd `~`
-nicht expandieren:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell oder
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. Der Pfad ist
-der Ort, an dem der Installer die Engine ablegt, und `-E -s` hält Ihren
-`PYTHONPATH` und Ihre Benutzer-site-packages vom Gate fern;
-[Konformitäts-Gate](/docs/conformity-gate) erklärt beides sowie die anderen
-Installationsarten.
-
-## Fehlerbehebung
-
-| Symptom | Behebung |
-|---------|-----|
-| Konfigurationsdatei nicht gefunden | Führen Sie `apothem install --harness trae --project /path/to/project` erneut aus |
-| Verifizierung fehlgeschlagen | Führen Sie `apothem update --harness trae --project /path/to/project` aus und verifizieren Sie dann erneut |
-| Trae listet keinen der Apothem-Helfer auf | Schalten Sie Settings > Beta > Subagents > Enable Subagents Directory ein und starten Sie dann einen neuen Chat |
-| `apothem verify` nennt einen fehlenden Skill-Ordner | Führen Sie `apothem install --harness trae --project /path/to/project` aus; es stellt den Ordner wieder her |
-| Eine Installation oder Aktualisierung warnt, dass sie einen Skill-Ordner übersprungen hat | Ein Ordner mit dem Namen eines Apothem-Skills existiert bereits im Skills-Ordner, und Apothem hat ihn nicht geschrieben. Benennen Sie ihn um oder verschieben Sie ihn und führen Sie dann `apothem update` aus |
-| Eine Installation bricht ab, bevor sie das Projekt ändert | Ein Schreibvorgang in Ihrem Home-Verzeichnis ist fehlgeschlagen. Lesen Sie den Fehler, beheben Sie das Problem mit dem genannten Ordner (ein Link, der aus Ihrem Home-Verzeichnis herausführt, eine Datei, wo ein Ordner hingehört, oder ein schreibgeschützter Ordner) und installieren Sie erneut |
-| Unerwarteter Konfigurationsinhalt | Prüfen Sie `~/.config/apothem/profile.yaml` oder `--profile PATH` und führen Sie dann `apothem update --harness trae --project /path/to/project` erneut aus |
-
-## Konfigurationsschalter
-
-| Flag | Standard | Beschreibung |
-|------|---------|-------------|
-| `--dry-run` | `false` | Vorschau der Installation, ohne Dateien zu schreiben. |
-
-## Siehe auch
-
-- [Alle Harnesses](/docs/harnesses) — der vollständige Katalog der unterstützten Werkzeuge
-- [Installationsanleitung](/docs/install) — Apothem in diesen Harness installieren
-- [Referenz zu `apothem harnesses`](/docs/cli-reference/harnesses) — Adapter über die CLI auflisten und untersuchen
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

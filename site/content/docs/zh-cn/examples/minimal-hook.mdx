@@ -1,27 +1,31 @@
 ---
 title: "最小钩子"
-description: "最小 Apothem 钩子示例——在每次文件写入时触发一个检查。"
+description: "最小的 Apothem 钩子示例：每次写文件时触发一次检查。"
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-本示例展示最小可能的 Apothem 钩子：一个 PreToolUse 钩子，它在每次 `Write`
-工具调用之前触发并记录目标路径。
+为 Claude Code 写一个你自己的钩子：它在每次 `Write` 工具调用前运行，并向你显示文件路径。
 
-## 钩子脚本
+## 编写脚本
+
+在你的项目中保存为 `.claude/hooks/log_writes.py`：
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## 在 settings.json 中注册
+Claude Code 把 `systemMessage` 显示给你。成功的钩子写到 stderr
+的内容则不会显示。
+
+## 注册它
+
+把以下内容添加到项目的 `.claude/settings.json`。在 Windows 上，用 `python` 代替
+`python3`：
 
 ```json
 {
@@ -32,7 +36,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,15 +46,17 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## 测试钩子
-
-在 Claude Code 中执行任意文件写入，并在钩子追踪面板中观察 stderr 输出。
+用 `Write|Edit` 作为匹配器时，编辑操作也会覆盖到。Claude Code 中的 `/hooks`
+列出它加载的钩子。让它创建一个文件，消息就会出现。如果 Python 找不到脚本，它以 2 退出，这会阻止所有写入：检查路径。
 
 ## 阻止写入
 
-要阻止一次写入，请把拒绝信封打印到 stdout，并仍然以 0 退出，与 Apothem 自身的钩子做法一致：
+改为打印下面的内容，并仍以 0 退出。Claude Code 会停止写入，并把原因告诉模型：
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+退出码 2 也会阻止，以 stderr 作为原因。发生其他任何错误时，写入照常进行。[Claude Code 钩子参考](https://code.claude.com/docs/en/hooks)列出所有事件和字段。
+
+要给 Apothem 本身添加钩子，参见[钩子开发](/docs/usage/hook-development)。

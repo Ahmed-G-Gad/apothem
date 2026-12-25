@@ -1,12 +1,9 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 ## Decision Tree
 
 ```mermaid
 %%{ init: { "theme": "neutral" } }%%
 %% verified: 2026-06-16 %%
-%% provenance: commands/research-ideate.md §Workflow %%
-%% cross-reference: commands/research-spec.md (successor), skills/research-suite/SKILL.md §Thirteen-Stage Research Lifecycle, rules/interactive-questions.md (canonical channel) %%
+%% cross-reference: commands/research-spec.md (successor), skills/research-suite/references/lifecycle.md, rules/interactive-questions.md (channel) %%
 flowchart TD
     Start[/research-ideate invoked/] --> Source{Domain or notes source resolves?}
     Source -->|no| AskSrc[structured inquiry: surface the missing domain · do not invent]
@@ -23,7 +20,7 @@ flowchart TD
     Open -->|yes| AskOpen[structured inquiry: surface each unresolved boundary or criterion]
     AskOpen --> P5
     Open -->|no| Gate{Fifteen-bar pre-emission gate PASS?}
-    Gate -->|no| Revise[Revise the failing bar · re-run the gate]
+    Gate -->|no| Revise[Revise the failing bar · recheck it and any bar touched]
     Revise --> Gate
     Gate -->|yes| Emit[Emit _inputs/ideation.md · emit Handoff Manifest]
 ```

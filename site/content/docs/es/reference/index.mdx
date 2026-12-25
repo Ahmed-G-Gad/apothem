@@ -1,26 +1,43 @@
 ---
 title: "Referencia"
-description: "Registro navegable de clases de artefacto con rutas y disposiciones en disco para reglas, comandos, skills, trabajadores delegados, hooks, servidores MCP, ajustes y output-styles."
+description: "Consulta comandos, opciones, claves del perfil, artefactos incluidos, formatos de archivo y las convenciones que siguen quienes contribuyen."
 machineTranslated: true
-sourceHash: "93f0ade262ddea71"
+sourceHash: "418bcb9400114dd5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Referencia por clase de artefacto. Cada página describe el propósito de la clase, su disposición en disco, el contrato de frontmatter y el registro que lista cada instancia.
+## Usar Apothem
 
-Abajo se muestran rutas relativas al repositorio; cada adaptador las materializa en su directorio de configuración nativo (p. ej. `~/.claude/` para el adaptador de Claude Code; consulta [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) para los destinos de cada entorno).
+| Para consultar | Página |
+|---|---|
+| Todos los comandos, opciones y códigos de salida | [Línea de comandos](/docs/reference/cli) |
+| Cada clave del perfil, sus valores y su valor predeterminado | [Campos del perfil](/docs/reference/profile-fields) |
+| Dónde recibe sus archivos cada harness | [Registro de harnesses](/docs/reference/harness-registry) |
+| En qué modelo se ejecuta una tarea | [Enrutamiento de modelos](/docs/reference/model-routing) |
+| Permisos y hooks en el `settings.json` de Claude Code | [Ajustes](/docs/reference/settings), [Referencia de ajustes](/docs/reference/settings-reference) |
 
-| Clase | Página | Ruta de origen relativa al repositorio |
-|-------|------|--------------|
-| `CLAUDE.md` | [CLAUDE.md](/docs/reference/claude-md) | `CLAUDE.md` |
+## Qué se incluye, por clase
+
+Las rutas son relativas al repositorio. Cada instalación convierte los archivos al
+formato y la carpeta propios del harness.
+
+| Clase | Página | Origen |
+|---|---|---|
 | Reglas | [Reglas](/docs/reference/rules) | `src/apothem/rules/` |
 | Comandos | [Comandos](/docs/reference/commands) | `src/apothem/commands/` |
 | Skills | [Skills](/docs/reference/skills) | `src/apothem/skills/` |
-| Trabajadores delegados | [página de referencia](/docs/reference/agents) | ver el bloque canonical-paths |
+| Ayudantes (subagentes) | [Ayudantes](/docs/reference/agents) | `src/apothem/agents/` |
 | Hooks | [Hooks](/docs/reference/hooks) | `src/apothem/hooks/` |
-| Servidores MCP | [Servidores MCP](/docs/reference/mcp) | perfil compartido — `mcp_servers` |
-| Ajustes | [Ajustes](/docs/reference/settings) | `src/apothem/harnesses/claude_code/templates/settings.json` |
-| Output-styles | [Output-styles](/docs/reference/output-styles) | `src/apothem/output-styles/` |
-| Registro de entornos | [Registro de entornos](/docs/reference/harness-registry) | `src/apothem/lib/harness_registry.py` |
+| Estilos de salida | [Estilos de salida](/docs/reference/output-styles) | `src/apothem/output-styles/` |
+| Servidores MCP | [Servidores MCP](/docs/reference/mcp) | `mcp_servers` en tu perfil |
 
-El registro canónico completo vive en las cohortes de artefactos (`rules/`, `commands/`, `skills/`, `agents/`, `hooks/`). Esta página refleja ese registro en una forma navegable.
+[Registros de artefactos](/docs/reference/artifact-registries) cuenta cada clase e
+indica qué entradas solo puedes iniciar tú.
+
+## Contribuir
+
+| Tema | Página |
+|---|---|
+| Frontmatter | [Claves obligatorias](/docs/reference/frontmatter-schema), [plantillas y versiones](/docs/reference/artifact-schema) |
+| Estilo | [Nombres](/docs/reference/naming-conventions), [Markdown](/docs/reference/markdown-conventions), [prosa](/docs/reference/prose-conventions), [commits](/docs/reference/commit-conventions) |
+| Repositorio | [Árbol de directorios](/docs/reference/directory-tree), [`CLAUDE.md`](/docs/reference/claude-md), [archivos de instrucciones](/docs/reference/ai-conventions), [licencias](/docs/reference/licensing), [versiones fijadas de dependencias](/docs/reference/dependency-pinning-manifest) |
+| Planes | [Disciplina de planes](/docs/reference/plans-discipline) |

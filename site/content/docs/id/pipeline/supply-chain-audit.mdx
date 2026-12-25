@@ -1,63 +1,35 @@
 ---
 title: "/supply-chain-audit"
-description: "/supply-chain-audit — Audit rantai pasok terhadap standar SLSA + Sigstore + SBOM."
+description: "Mengaudit pipeline rilis: asal-usul (provenance), penandatanganan, SBOM, action yang dipin, dan izin."
 machineTranslated: true
-sourceHash: "ead7430551f8a6af"
+sourceHash: "38cdaf3009ea45a5"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Auditor rantai pasok
-- **Posisi pipeline:** benteng
+Memeriksa cara proyek dibangun dan diterbitkan, terhadap track SLSA Build, Sigstore, dan
+OpenSSF Scorecard. Untuk paket yang dipakai proyek, jalankan
+[`/dependency-audit`](/docs/pipeline/dependency-audit); audit ini membaca temuannya
+bila ada.
 
-Audit rantai pasok terhadap standar SLSA + Sigstore + SBOM.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/supply-chain-audit
+```text
+/supply-chain-audit path/to/repo/ [--focus AXIS] [--dry-run]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/repo/` | Wajib. Repositorinya. |
+| `--focus AXIS` | Memeriksa satu area: `slsa`, `sigstore`, `sbom`, `scorecard`, `reuse`, `action-pinning`, atau `permissions`. |
+| `--dry-run` | Melaporkan apa yang akan diperiksa, dan tidak menulis apa pun. |
 
-```bash
-/supply-chain-audit [path/to/repo/] [--focus AXIS] [--dry-run]
-```
+## Yang dibutuhkan
 
-## Masukan
+Setidaknya salah satu dari konfigurasi CI, skrip rilis, atau manifes build; perintah menolak
+bila tidak ada satu pun. Tanpa CI, perintah bertanya sebelum melanjutkan.
 
-Pipeline rilis repositori host
+Proyek yang menandatangani dengan skema selain Sigstore dinilai menurut skemanya sendiri.
 
-## Keluaran
+## Yang ditulis
 
-Temuan rantai pasok di `_inputs/supply-chain-audit-findings.md`
-
-## Hilir
-
-Tahap supply-chain-audit dari Urutan Tinjauan Audit
-
-## Fase alur kerja
-
-Perintah ini menjalankan lima fase audit: penyerapan masukan, penelusuran per-sumbu, triase per-temuan, emisi temuan, dan gerbang validasi.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Prasyarat belum lengkap | Fase dependen belum selesai | Selesaikan dulu fase hulu |
-| Gerbang kualitas FAIL | Keluaran tidak memenuhi standar | Perbaiki keluaran dan jalankan ulang |
-| Target ditolak | Target tidak memiliki permukaan rilis | Berikan root repositori yang berisi .github/workflows/, skrip rilis, atau manifest build |
-
-## Contoh
-
-```bash
-# Dry-run to preview what would happen
-/supply-chain-audit --dry-run
-
-# Execute against a host repository
-/supply-chain-audit path/to/repo/
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Templat Master Plan Suite](/docs/reference/commands)
+`_inputs/supply-chain-audit-findings.md`. Lihat
+[aturan yang berlaku untuk semua audit](/docs/pipeline#rules-the-audits-share).

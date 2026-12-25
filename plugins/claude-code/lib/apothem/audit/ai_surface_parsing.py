@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Why this module exists — turning Markdown into a per-section verdict.
 
 An instruction surface is prose; the coherence pass needs structure. This is
@@ -64,6 +62,12 @@ def parse_headings(content: str) -> list[HeadingBlock]:
     line before the next heading at the same or shallower depth. We use
     a flat slice and the parser keeps every heading level so the
     section-presence heuristic can pick the most specific match.
+
+    Args:
+        content: The Markdown text of one surface.
+
+    Returns:
+        The headings in file order, with 1-based line numbers.
     """
     lines = content.splitlines()
     matches: list[tuple[int, int, str]] = []
@@ -96,7 +100,19 @@ def parse_headings(content: str) -> list[HeadingBlock]:
 
 
 def heading_text_matches(text: str, keywords: tuple[str, ...]) -> bool:
-    """Case-insensitive substring test against any one keyword."""
+    """Case-insensitive substring test against any one keyword.
+
+    Args:
+        text: The heading without its ``#`` marks.
+        keywords: The words to look for; any one is enough.
+
+    Returns:
+        True when at least one keyword occurs in *text*.
+
+    Example:
+        >>> heading_text_matches("Plans Discipline", ("plans", "planning"))
+        True
+    """
     lowered = text.lower()
     return any(keyword.lower() in lowered for keyword in keywords)
 
@@ -128,6 +144,9 @@ def detect_section_presence(
        heading by document order wins.
     4. No heading-text match and no body-signature match anywhere →
        ``absent``.
+
+    Returns:
+        One of the three forms above.
     """
     for heading in headings:
         if heading_text_matches(heading.text, section.heading_keywords):

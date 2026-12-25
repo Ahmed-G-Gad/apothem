@@ -1,12 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Context-emission contract for the hook helper (``hooks.emit_hook_context``).
 
 The helper composes the advisory context a hook injects and must stay robust to
 the deployed invocation shape: typographic punctuation is normalized to ASCII
 (UTF-8 content the map does not name is preserved, not stripped), a degraded or
-missing stdin payload falls back rather than raising, a missing header import
-degrades to the stdlib-only path, the bash/git trigger boundary fires only on
+missing stdin payload falls back rather than raising, the bash/git trigger boundary fires only on
 the intended commands, and every failure converts to a valid-JSON envelope with
 breaking characters escaped. These tests pin each branch so a malformed payload
 or an absent dependency never produces broken output or an unhandled exception.
@@ -224,9 +221,7 @@ class TestHookMode:
 
     Covers the valid JSON envelope and the empty-additional cases: a missing
     context file, and each guard that passes — the write-plan guard, the
-    project-local plan write, and the bash plan guard. The header guard fires on
-    a headerless write in a project that follows the convention, whichever of
-    its four sources names that project.
+    project-local plan write, and the bash plan guard.
     """
 
     def test_emits_valid_json_envelope(
@@ -242,15 +237,16 @@ class TestHookMode:
         assert envelope["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
         assert "Hello hook" in envelope["hookSpecificOutput"]["additionalContext"]
 
-    def test_missing_context_file_emits_empty_additional(
+    def test_missing_context_file_emits_empty_object(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
         ehc.run_hook_mode("Stop", "nonexistent.md", quiet=False, root=tmp_path)
 
-        envelope = json.loads(capsys.readouterr().out)
-        assert envelope["hookSpecificOutput"]["additionalContext"] == ""
+        # No guard fired: the bare empty object, which every harness reads as
+        # "no decision".
+        assert json.loads(capsys.readouterr().out) == {}
 
-    def test_passing_write_plan_guard_emits_empty_additional(
+    def test_passing_write_plan_guard_emits_empty_object(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         stream = io.StringIO(
@@ -274,10 +270,11 @@ class TestHookMode:
             root=_HOOKS_DIR,
         )
 
-        envelope = json.loads(capsys.readouterr().out)
-        assert envelope["hookSpecificOutput"]["additionalContext"] == ""
+        # No guard fired: the bare empty object, which every harness reads as
+        # "no decision".
+        assert json.loads(capsys.readouterr().out) == {}
 
-    def test_project_local_plan_write_guard_emits_empty_additional(
+    def test_project_local_plan_write_guard_emits_empty_object(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         stream = io.StringIO(
@@ -301,10 +298,11 @@ class TestHookMode:
             root=_HOOKS_DIR,
         )
 
-        envelope = json.loads(capsys.readouterr().out)
-        assert envelope["hookSpecificOutput"]["additionalContext"] == ""
+        # No guard fired: the bare empty object, which every harness reads as
+        # "no decision".
+        assert json.loads(capsys.readouterr().out) == {}
 
-    def test_passing_bash_plan_guard_emits_empty_additional(
+    def test_passing_bash_plan_guard_emits_empty_object(
         self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     ) -> None:
         stream = io.StringIO(
@@ -325,64 +323,9 @@ class TestHookMode:
             root=_HOOKS_DIR,
         )
 
-        envelope = json.loads(capsys.readouterr().out)
-        assert envelope["hookSpecificOutput"]["additionalContext"] == ""
-
-    @pytest.mark.parametrize(
-        "named_by",
-        ["payload-cwd", "CLAUDE_PROJECT_DIR", "LLM_PROJECT_DIR", "working-directory"],
-    )
-    def test_missing_header_guard_still_emits_context(
-        self,
-        named_by: str,
-        tmp_path: Path,
-        monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
-    ) -> None:
-        # The guard judges only a file inside a git project that carries the
-        # header fixture, and the hook finds that project from the payload's
-        # ``cwd``, else CLAUDE_PROJECT_DIR, else LLM_PROJECT_DIR, else the git
-        # root above the working directory. The project is built here and named
-        # one way at a time, with the other ways cleared, so the outcome does not
-        # depend on where pytest runs (a checkout export has no ``.git``) or on a
-        # variable the developer's shell exports.
-        project = tmp_path / "project"
-        (project / ".git").mkdir(parents=True)
-        schemas = project / "src" / "apothem" / "schemas"
-        schemas.mkdir(parents=True)
-        tag = "SPDX" + "-License-Identifier: MIT"
-        (schemas / "authorship-header.txt").write_text(f"# {tag}\n", encoding="utf-8")
-        elsewhere = tmp_path / "elsewhere"
-        elsewhere.mkdir()
-        monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
-        monkeypatch.delenv("LLM_PROJECT_DIR", raising=False)
-        monkeypatch.chdir(project if named_by == "working-directory" else elsewhere)
-        payload: dict[str, object] = {
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": str(project / "example.py"),
-                "content": "print('missing header')\n",
-            },
-        }
-        if named_by == "payload-cwd":
-            payload["cwd"] = str(project)
-        elif named_by != "working-directory":
-            monkeypatch.setenv(named_by, str(project))
-        stream = io.StringIO(json.dumps(payload))
-        stream.isatty = lambda: False  # type: ignore[method-assign]
-        monkeypatch.setattr(sys, "stdin", stream)
-
-        ehc.run_hook_mode(
-            "PreToolUse",
-            "messages/pretooluse-write-header-guard.md",
-            quiet=False,
-            root=_HOOKS_DIR,
-        )
-
-        envelope = json.loads(capsys.readouterr().out)
-        assert (
-            "Authorship-Header" in envelope["hookSpecificOutput"]["additionalContext"]
-        )
+        # No guard fired: the bare empty object, which every harness reads as
+        # "no decision".
+        assert json.loads(capsys.readouterr().out) == {}
 
     def test_quiet_suppresses_output(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -629,45 +572,3 @@ class TestSuppressBashHookDegradedStdin:
             ehc.should_suppress_bash_hook("PreToolUse", "pretooluse-write.md", None)
             is False
         )
-
-
-class TestMissingHeaderWithoutApothemPackage:
-    """The header guard still judges a write where ``apothem`` cannot be imported."""
-
-    def test_checker_does_not_need_the_package(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-    ) -> None:
-        import builtins
-
-        real_import = builtins.__import__
-
-        def _fake_import(name: str, *args: object, **kwargs: object) -> object:
-            if name == "apothem" or name.startswith("apothem."):
-                raise ImportError("no apothem package (plugin-alone)")
-            return real_import(name, *args, **kwargs)  # type: ignore[arg-type]
-
-        def _checker_raised(*args: object, **kwargs: object) -> None:
-            raise AssertionError("the checker raised and the guard failed closed")
-
-        monkeypatch.setattr(builtins, "__import__", _fake_import)
-        # A checker that needed the package would raise, and the guard fails closed
-        # to True, which is also the verdict for a missing header. So a True alone
-        # proves nothing: the warning that path logs fails the test, and the guard
-        # must also return False for a file that carries the header.
-        monkeypatch.setattr(ehc._logger, "warning", _checker_raised)
-        root = tmp_path.resolve()
-        (root / ".git").mkdir()
-        schemas = root / "src" / "apothem" / "schemas"
-        schemas.mkdir(parents=True)
-        tag = "SPDX" + "-License-Identifier: MIT"
-        (schemas / "authorship-header.txt").write_text(f"# {tag}\n", encoding="utf-8")
-        message = "pretooluse-write-header-guard.md"
-        target = str(root / "some.py")
-
-        def missing(content: str) -> bool:
-            return ehc._missing_header(
-                message, target, {"content": content}, root, root
-            )
-
-        assert missing("print('no header')\n") is True
-        assert missing(f"# {tag}\n\nprint('headed')\n") is False

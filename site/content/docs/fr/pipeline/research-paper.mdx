@@ -1,77 +1,52 @@
 ---
 title: "/research-paper"
-description: "/research-paper — Assemble un brouillon d'article de premier plan (du résumé à la conclusion plus les références) à partir de la synthèse, de la conception et de l'analyse, chaque citation étant vérifiée pour qu'elle se résolve."
+description: "Écrit le brouillon de l'article à partir de la suite et vérifie chaque référence."
 machineTranslated: true
-sourceHash: "d06ed2ae16d3e572"
+sourceHash: "b671d0fb189a6ebb"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Chercheur principal (rédaction)
-- **Position dans le pipeline :** intermédiaire
+Étape 10. Écrit l'article du résumé aux références, avec seulement les résultats et les
+sources de la suite. Pour une thèse ou un long rapport, utilisez le skill
+`document-authoring`.
 
-Assemble un brouillon d'article de premier plan à partir de la synthèse, de la conception et de l'analyse — résumé, introduction, travaux connexes, méthode, résultats, discussion, limites, conclusion, références. Chaque citation est vérifiée pour qu'elle se résolve vers une source réelle ; aucune citation fantôme.
-
-## Invocation canonique
-
-```bash
-/research-paper
-```
-
-Avec des arguments :
-
-```bash
-/research-paper [--suite-name NAME]
-```
-
-## Entrées
-
-`_inputs/synthesis.md` (carte SOTA + lacune), `_inputs/study-design.md` (méthode) et `_outputs/analysis.md` (résultats).
-
-## Sorties
-
-Le livrable de l'article à un emplacement naturel de l'hôte (`paper/`) — résumé, introduction, travaux connexes, méthode, résultats, discussion, limites, conclusion, références.
-
-L'étape écrit aussi l'enregistrement du portail de validation. Il contient le résultat pour chaque référence, ainsi que le nombre de citations résolues comparé au nombre de citations revendiquées :
+## Utilisation
 
 ```text
+/research-paper [--suite-name NAME] [--override] [--venue STYLE] [--anonymized]
+```
+
+| Argument | Effet |
+| --- | --- |
+| `--venue STYLE` | Le style de citation et de mise en page, comme `acm`, `ieee`, `apa` ou `nature`. Demandé quand le projet ne le montre pas. |
+| `--anonymized` | Masque les auteurs, les affiliations, le financement et le nom de votre système, pour une évaluation en double aveugle. Les détails masqués sont conservés afin de pouvoir être rétablis plus tard. |
+
+Voir les [règles communes aux étapes de recherche](/docs/pipeline#rules-the-research-stages-share) pour `--suite-name` et `--override`.
+L'étape a besoin de la synthèse, de la conception de l'étude et de l'analyse. Une revue
+narrative peut sauter la conception et l'analyse, avec la raison consignée.
+
+## À quoi s'attendre
+
+- Vous approuvez le plan de chaque section avant sa rédaction et fournissez les
+  informations sur les auteurs.
+- Le brouillon est en LaTeX quand le projet contient des fichiers `.tex` ou un modèle
+  de l'éditeur, sinon en Markdown.
+- Les affirmations reposent sur des résultats confirmés. Les résultats nuls et fragiles
+  sont inclus et étiquetés.
+- Les figures sont produites à partir des données enregistrées et ont un texte
+  alternatif.
+- Chaque référence est recherchée. Une référence qui n'existe pas ou n'étaye pas la
+  phrase est corrigée ou retirée. Une affirmation sans appui est marquée
+  `[citation needed]`.
+
+## Ce qui est écrit
+
+- L'article, dans `paper/` ou là où votre projet le range.
+- Les références, le résultat de chaque vérification et, pour un long article, le plan :
+
+```text
+_inputs/reference-ledger.md
 _outputs/paper-attestation.md
+_inputs/paper-outline.md
 ```
 
-## En aval
-
-/research-review (consommateur en aval)
-
-## Phases du flux de travail
-
-La commande suit le flux de travail standard du pipeline `/research` :
-
-1. **Charger le contexte** — Lire la synthèse, la conception de l'étude et l'analyse.
-2. **Vérifier le portail de séquence** — Confirmer que `_outputs/analysis.md` existe ; sinon, s'arrêter avec `Blocked: run /research-analysis first`.
-3. **Assembler le brouillon** — Composer du résumé à la conclusion ; l'introduction et les travaux connexes s'appuient sur la synthèse, la méthode sur la conception, les résultats sur l'analyse.
-4. **Vérifier les citations** — Chaque référence se résout vers une source réelle.
-5. **Mettre à jour le manifeste de transfert** — Enregistrer le chemin du livrable de l'article.
-6. **Émettre l'article** — le manuscrit à l'emplacement naturel de l'hôte `paper/`.
-
-## Seuil de rigueur
-
-Sous un lieu de publication en double aveugle, le manuscrit ne porte que ce que la politique d'anonymat autorise : l'auteur, l'institution, le financement et le système étudié sont décrits dans un langage naturel du domaine sans les nommer, réservés à des métadonnées soumises séparément pour une étape de dé-anonymisation désignée. La profondeur du rapport de reproductibilité et du rapport statistique évolue avec l'ambition du lieu de publication visé.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Blocked: run /research-analysis first | Aucune analyse | Exécutez `/research-analysis` pour produire `_outputs/analysis.md` |
-| Citation fantôme | La référence ne se résout pas | Supprimez ou corrigez la citation ; ne fabriquez jamais de source |
-| Résultats surévalués | La discussion dépasse l'analyse | Limitez les affirmations aux tailles d'effet analysées + les IC |
-
-## Exemples
-
-```bash
-# Assemble the paper draft from synthesis + design + analysis
-/research-paper --suite-name <name>
-```
-
-## Références croisées
-
-- [Vue d'ensemble du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
+Étape suivante : [`/research-review`](/docs/pipeline/research-review).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``apothem rollback`` returns a harness to its exact pre-install state.
 
 Rollback used to restore only the files an install had overwritten: every file
@@ -58,6 +56,7 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.delenv("CODEX_HOME", raising=False)
+    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
     return home
 
 
@@ -78,17 +77,18 @@ def test_rollback_of_a_first_install_restores_the_empty_home(
 def test_rollback_restores_a_replaced_directory_exactly(home: Path) -> None:
     # The operator has their own skills/<name>/ where Apothem ships one: the
     # install replaces it, and rollback must bring back exactly the operator's
-    # directory, not the operator's files plus Apothem's.
-    skills = home / ".claude" / "skills"
+    # directory, not the operator's files plus Apothem's. (Claude Code gets its
+    # skills in the Apothem plugin, so a tool that reads a skills folder is used.)
+    skills = home / ".qwen" / "skills"
     operator_skill = skills / "dev-toolkit"
     operator_skill.mkdir(parents=True)
     (operator_skill / "NOTES.md").write_text("operator notes\n", encoding="utf-8")
     before = _snapshot(home)
-    adapter = load_adapter_class(get_harness_entry("claude-code"))()
+    adapter = load_adapter_class(get_harness_entry("qwen-code"))()
     adapter.install(_PROFILE)
     assert (operator_skill / "SKILL.md").is_file()
 
-    _rollback("claude-code", "--last")
+    _rollback("qwen-code", "--last")
 
     assert _snapshot(home) == before
 

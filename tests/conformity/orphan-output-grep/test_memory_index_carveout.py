@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Regression test for the orphan-output-grep memory-index carve-out.
 
 The auto-memory convention defines ``MEMORY.md`` as a frontmatter-free index

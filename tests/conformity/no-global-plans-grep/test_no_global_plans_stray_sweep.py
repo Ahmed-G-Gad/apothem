@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Self-tests for the no-global-plans-grep filesystem stray-suite sweep (G5).
 
 The git-index check in ``no_global_plans_grep`` catches a *tracked* ``.plans/``
@@ -76,7 +74,7 @@ def test_sweep_helper_flags_sibling_stray_plans(tmp_path: Path) -> None:
 
 
 def test_sweep_helper_skips_vendored_and_cache_trees(tmp_path: Path) -> None:
-    """A .plans/ inside _vendor/ or node_modules/ is NOT a stray apothem suite."""
+    """A .plans/ inside _vendor/ or node_modules/ is NOT a stray Apothem suite."""
     (tmp_path / "_vendor" / "pkg" / ".plans").mkdir(parents=True)
     (tmp_path / "node_modules" / "dep" / ".plans").mkdir(parents=True)
     findings = _MOD._sweep_stray_plans_dirs(tmp_path, frozenset())

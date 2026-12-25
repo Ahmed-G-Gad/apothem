@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every ``--json`` document carries a top-level ``schema_version``.
 
 Scripts and agents that parse CLI output need one field that says which
@@ -53,6 +51,7 @@ def _argvs(world: dict[str, Path]) -> list[list[str]]:
         ["status", "--json"],
         ["verify", "--harness", "claude-code", "--json"],
         ["migrate-workspace", "--project", project, "--dry-run", "--json"],
+        ["learning", "review", "--project", project, "--json"],
         ["profile", "show", "--json"],
         ["profile", "set", "preferences.style", "concise", "--json"],
         ["profile", "init", "--profile", str(world["tmp"] / "p2.yaml"), "--json"],

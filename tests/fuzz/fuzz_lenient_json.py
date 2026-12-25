@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fuzz target: the JSONC / JSON5 reader, :func:`apothem.lib.lenient_json.loads`.
 
 OpenCode's and OpenClaw's config files, which the operator writes by hand, go

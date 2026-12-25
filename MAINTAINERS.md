@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Maintainers
 
 **Purpose:** the GOVERNANCE roster — the people responsible for Apothem, who

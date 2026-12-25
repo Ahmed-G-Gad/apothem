@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A write whose target resolves under ``~/.claude/.plans/`` from a
 downstream-project context is flagged redirect-required.
 

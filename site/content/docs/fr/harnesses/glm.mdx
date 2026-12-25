@@ -1,175 +1,84 @@
 ---
 title: "GLM (Z.ai)"
-description: "Adaptateur d'environnement Apothem pour GLM (Z.ai) en tant que backend de modèle configurable."
+description: "Comment pointer un outil de codage compatible vers les modèles GLM de Z.ai avec le fichier qu'Apothem écrit : ses trois points de terminaison, les variables à définir, et le choix des modèles qui vous revient."
 machineTranslated: true
-sourceHash: "88951a3c879e8074"
+sourceHash: "9d4c6182cc88b67a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Éditeur :** Z.ai
-- **Nom d'installation :** `glm`
-- **Statut :** GA
-- **Configuration native :** `<project>/.apothem/providers/glm.toml`
+GLM est une famille de modèles de Z.ai, et non un outil auquel Apothem ajoute des skills ou
+des règles. L'installation écrit dans votre projet un seul fichier contenant les adresses et
+les paramètres dont un outil de codage compatible a besoin pour utiliser GLM. L'adaptateur
+est en disponibilité générale (GA).
 
-L'adaptateur `glm` configure GLM (Z.ai) en tant que **backend de modèle**. Un
-outil parlant le protocole compatible Anthropic ou compatible OpenAI est dirigé
-vers GLM en définissant une URL de base de backend et une clé, et vous
-sélectionnez l'adaptateur avec `--harness glm`, comme n'importe quel autre. Il
-écrit un fichier de configuration de fournisseur qui consigne chaque point
-d'accès listé par Z.ai, afin que tout outil compatible puisse être raccordé à la
-famille de modèles GLM.
+Z.ai a aussi son propre outil de codage, ZCode, que sa
+[documentation](https://docs.z.ai/devpack/tool/zcode) appelle un « Agentic Development
+Environment ». Apothem ne configure pas ZCode et n'a pas vérifié quels fichiers il lit.
 
-Z.ai fournit aussi un outil de codage officiel en propre, ZCode, que la
-[documentation](https://docs.z.ai/devpack/tool/zcode) de Z.ai qualifie
-d'« Agentic Development Environment ». Cet adaptateur ne configure pas ZCode.
-Apothem n'a pas examiné la surface de configuration propre à ZCode ; l'adaptateur
-n'écrit donc rien pour lui.
-
-## Installation
+## Installer
 
 ```bash
 apothem install --harness glm --project /path/to/project
 ```
 
-L'adaptateur écrit un seul fichier de fournisseur de portée projet, qui
-consigne les points de terminaison du backend GLM et des espaces réservés
-configurables par l'opérateur.
+`--harness all` ignore GLM : installez-le donc par son nom. Ouvrez ensuite
+`<project>/.apothem/providers/glm.toml`, remplacez chaque valeur fictive `<...>` et
+définissez les variables qu'il liste pour votre outil. Apothem n'écrit jamais de vraie clé.
+Votre profil n'ajoute rien à ce fichier.
 
-**Fichiers écrits :** `<project>/.apothem/providers/glm.toml`, plus le dossier
-de données que crée chaque installation de projet, `.apothem/` par défaut
-(`contexts/`, `learning/`, `memory/`, `plans/`).
+L'installation crée aussi le dossier de données du projet, `.apothem/`.
 
-## Correspondance entre le profil et la configuration native
+## Points de terminaison
 
-Le fichier de fournisseur consigne trois backends. Le backend compatible
-Anthropic utilise l'URL de base `https://api.z.ai/api/anthropic` ; un outil qui
-parle le protocole Anthropic est routé vers GLM en définissant
-`ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` et, en option, `API_TIMEOUT_MS`.
-La table `[backends.anthropic_compatible.env]` du fichier liste ces variables
-ainsi que `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` et
-`ANTHROPIC_DEFAULT_HAIKU_MODEL`, qui associent les rôles opus, sonnet et haiku
-de l'outil à des modèles GLM. Le backend compatible OpenAI,
-pour les outils qui utilisent le protocole OpenAI Chat Completions, utilise
-l'URL de base `https://api.z.ai/api/coding/paas/v4`. Le backend OpenAI
-Responses utilise `https://api.z.ai/api/v1` ; le
-[guide de démarrage](https://docs.z.ai/devpack/quick-start) de Z.ai l'indique pour
-les outils qui utilisent ce protocole. Le jeton d'authentification est un
-espace réservé que vous remplacez par votre propre clé Z.ai — Apothem n'écrit
-jamais de véritable secret. Les identifiants de modèle changent d'une version à
-l'autre ; Apothem n'en épingle donc aucun, et le fichier porte des espaces
-réservés `<GLM_MODEL_ID>` que vous renseignez à partir de la
-[documentation de Z.ai](https://docs.z.ai/devpack/tool/claude) actuelle. Rien
-du profil partagé n'entre dans ce fichier ; c'est un template fixe.
+| Votre outil parle | URL de base | Variables |
+| --- | --- | --- |
+| Anthropic | `https://api.z.ai/api/anthropic` | `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` et, si vous voulez, `API_TIMEOUT_MS`, plus les [trois rôles de modèle](#choisir-les-modèles) |
+| OpenAI Chat Completions | `https://api.z.ai/api/coding/paas/v4` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
+| OpenAI Responses | `https://api.z.ai/api/v1` | `OPENAI_BASE_URL`, `OPENAI_API_KEY` |
 
-### Correspondance entre rôles et modèles
+Z.ai les énumère dans son [démarrage rapide](https://docs.z.ai/devpack/quick-start). Pour un
+outil qui prend directement un identifiant de modèle, le fichier contient aussi une table
+`[models]` avec `default`, `fast` et `reasoning`.
 
-Les indications de Z.ai elles-mêmes sur la correspondance entre rôles et modèles
-divergent ; le fichier laisse donc les trois valeurs `ANTHROPIC_DEFAULT_*_MODEL`
-sous forme d'espaces réservés et porte un commentaire `TODO(clarify)` au-dessus
-d'elles. C'est à vous de choisir la correspondance à utiliser :
+**Navigateur et bureau :** sans objet. GLM est un fournisseur de modèles : c'est donc l'outil qui l'utilise qui décide.
 
-- L'exemple manuel de `settings.json` du guide de configuration compatible
-  Anthropic de l'éditeur associe opus et sonnet à `glm-5.4[1m]` et haiku à
-  `glm-5.3-flash[1m]`, et fixe `CLAUDE_CODE_AUTO_COMPACT_WINDOW` à `1000000`.
-- La correspondance par défaut énoncée dans ce même guide indique
-  `GLM-5.3-Flash` pour les trois rôles.
-- L'outil `@z_ai/coding-helper` de Z.ai utilise `glm-5.3-flash` par défaut,
-  ajoute `[1m]` aux trois rôles et écrit une fenêtre de compaction de `1000000`, ou `512000` pour
-  `glm-5.4`.
+## Choisir les modèles
 
-Apothem n'épingle aucune de ces valeurs et ne tranche pas entre elles.
+`ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` et
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` disent quel modèle GLM remplit chaque rôle. Les déclarations
+de Z.ai se contredisent (lu le 2026-11-28) ; Apothem ne tranche donc pas entre elles et le
+fichier contient des valeurs fictives :
 
-## Notes de compatibilité
+| Source | Opus et sonnet | Haiku | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` |
+| --- | --- | --- | --- |
+| [Guide de configuration](https://docs.z.ai/devpack/tool/claude), exemple manuel de `settings.json` | `glm-5.4[1m]` | `glm-5.3-flash[1m]` | `1000000` |
+| Le même guide, correspondance par défaut | `GLM-5.3-Flash` | `GLM-5.3-Flash` | Non indiquée |
+| [Guide de changement de modèle](https://docs.z.ai/devpack/latest-model) | `glm-5.4[1m]` | `glm-5.4[1m]` | `1000000` |
+| `@z_ai/coding-helper`, l'outil de configuration de Z.ai | `glm-5.3-flash[1m]` | `glm-5.3-flash[1m]` | `1000000`, ou `512000` pour `glm-5.4` |
 
-Le backend GLM n'expose aucune surface pour les règles, les commandes, les
-skills ou les hooks ; l'adaptateur écrit donc le fichier de fournisseur du
-backend et aucune de ces surfaces. Apothem n'a pas vérifié si ZCode expose de
-telles surfaces. Comme toute installation de projet, l'installation GLM crée
-aussi le dossier de données Apothem, `<project>/.apothem/` par défaut. Votre clé Z.ai et vos choix d'identifiants de modèle restent détenus
-par l'opérateur. Les conventions de la surface éditeur sur lesquelles
-l'adaptateur s'appuie sont épinglées dans
-`src/apothem/harnesses/glm/STANDARD-CONVENTION-PIN.md`, dont l'instantané a été
-pris par rapport à la documentation en ligne de Z.ai.
+Les identifiants de modèles changent souvent. Consultez le guide de configuration pour les
+identifiants actuels.
 
-GLM exécute la famille de modèles GLM de Z.ai ; consultez la
-[référence de configuration de l'éditeur](https://docs.z.ai/devpack/tool/claude)
-pour connaître le backend, les modèles et la surface de configuration
-compatible Anthropic actuels.
+## Vérifier, mettre à jour et désinstaller
 
-## Vérification
+Ce fichier est à vous dès qu'il existe ; il ne suit donc pas les
+[règles communes](/docs/harnesses#check-update-and-uninstall) :
 
-```bash
-apothem verify --harness glm --project /path/to/project
-```
+- **Verify** vérifie seulement que le fichier est présent et non vide.
+- **L'installation et la mise à jour ne l'écrasent jamais.** Elles ne l'écrivent que s'il
+  manque. Pour obtenir un modèle de fichier plus récent, mettez votre fichier de côté,
+  exécutez `apothem update --harness glm --project /path/to/project` et recopiez vos valeurs.
+- **La désinstallation ne le supprime que si vous ne l'avez jamais modifié** et qu'Apothem
+  l'a créé. Une sauvegarde est enregistrée d'abord. Un fichier non modifié provenant d'une
+  version antérieure compte quand le relevé d'installation montre qu'Apothem l'a écrit. Sans
+  relevé, seule une copie exacte du modèle de fichier actuel est supprimée.
 
-La commande verify confirme que :
+## Problèmes et solutions
 
-1. La configuration native existe au chemin attendu.
-2. Le fichier de fournisseur est présent et non vide.
-3. La routine de vérification propre à l'adaptateur signale un succès.
+| Ce que vous voyez | Que faire |
+| --- | --- |
+| Le fichier manque | Exécutez `apothem update --harness glm --project /path/to/project` |
+| `verify` échoue alors que le fichier est là | Il est vide. Mettez-le de côté, exécutez la même mise à jour, puis vérifiez de nouveau |
+| Le contenu n'est pas celui que vous attendez | Modifiez le fichier. Apothem ne le réécrit pas. Pour un modèle de fichier neuf, mettez-le de côté et exécutez la mise à jour |
 
-## Mise à jour
-
-```bash
-apothem update --harness glm --project /path/to/project
-```
-
-Le fichier de fournisseur vous appartient dès qu'il existe. `install` et
-`update` n'écrivent tous deux le template que lorsque
-`.apothem/providers/glm.toml` est absent, et ni l'un ni l'autre ne l'écrase
-jamais par la suite ; votre référence de clé et vos choix de modèles survivent
-donc à chaque nouvelle exécution. Pour récupérer un template plus récent,
-mettez votre fichier de côté, exécutez `update`, puis recopiez vos valeurs dans
-le nouveau fichier.
-
-## Désinstallation
-
-```bash
-apothem uninstall --harness glm --project /path/to/project
-```
-
-Ne supprime le fichier de fournisseur que si Apothem l'a créé et qu'il s'agit
-toujours d'un template non modifié, en le sauvegardant d'abord sous la racine de
-sauvegarde d'Apothem. Un fichier non modifié écrit par une version antérieure
-compte lorsque l'enregistrement d'installation d'Apothem pour le projet montre
-qu'il a écrit le fichier : le manifeste consigne l'empreinte de chaque template
-que le projet a livré. Sans enregistrement d'installation, seule une copie exacte
-du template actuel est supprimée. Un fichier que vous avez créé ou modifié est
-laissé en place. Le YAML du profil partagé et le moteur Apothem ne sont pas
-affectés.
-
-## Portail de conformité
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Exécutez-le depuis le dossier de votre projet. Sous Windows, utilisez `python`
-à la place de `python3` et le chemin complet, car Windows PowerShell et cmd ne
-développent pas `~` :
-`$HOME\.apothem\src\apothem\conformity\gate.py` dans PowerShell, ou
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` dans cmd. Ce chemin est
-celui où le programme d'installation place le moteur, et `-E -s` tient votre
-`PYTHONPATH` et vos site-packages utilisateur à l'écart du portail ;
-[Portail de conformité](/docs/conformity-gate) explique les deux, ainsi que les
-autres installations.
-
-## Dépannage
-
-| Symptôme | Correctif |
-|---------|-----|
-| Fichier de configuration introuvable | Relancez `apothem install --harness glm --project /path/to/project` |
-| Échec de la vérification | Le fichier de fournisseur est absent ou vide. S'il est absent, exécutez `apothem update --harness glm --project /path/to/project`. S'il est vide, mettez d'abord `.apothem/providers/glm.toml` de côté, puis exécutez `update` et vérifiez à nouveau |
-| Contenu de configuration inattendu | Modifiez directement `.apothem/providers/glm.toml` ; Apothem ne réécrit jamais un fichier existant, et le profil partagé n'y ajoute rien. Pour obtenir un template neuf, mettez le fichier de côté et exécutez `apothem update --harness glm --project /path/to/project` |
-
-## Paramètres de configuration
-
-| Option | Par défaut | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Prévisualise l'installation sans écrire de fichiers. |
-
-## Voir aussi
-
-- [Tous les environnements](/docs/harnesses) — le catalogue complet des outils pris en charge
-- [Guide d'installation](/docs/install) — installer Apothem dans cet environnement
-- [Référence de `apothem harnesses`](/docs/cli-reference/harnesses) — lister et inspecter les adaptateurs depuis la CLI
+Identique pour tous les outils : [contrôle de conformité](/docs/harnesses#conformity-gate) et
+[problèmes courants](/docs/harnesses#common-problems).

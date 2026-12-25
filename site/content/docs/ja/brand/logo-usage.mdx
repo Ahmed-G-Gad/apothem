@@ -1,51 +1,39 @@
 ---
-title: "ロゴの使用"
-description: "バリアント、ラスターサイズ、余白の要件、許可された用途と禁止された用途を含む、ロゴの使用ルール。"
+title: "ロゴの使い方"
+description: "どの Apothem ロゴファイルをどこで使うか、用意されているサイズ、余白、ロゴでしてよいことと、してはいけないこと。"
 machineTranslated: true
-sourceHash: "da2c8ea0e279c788"
+sourceHash: "3a6032f2d249a406"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## バリアント
+## ファイル
 
-| バリアント | ファイル | 使用ケース |
+パスに別の指定がない限り、すべて [`assets/`](https://github.com/ahmed-g-gad/apothem/tree/main/assets) にあります。
+
+| 用途 | 明るい背景 | 暗い背景 |
 |---|---|---|
-| マーク、明るい表面 | `assets/logo.svg` | README ヘッダー、サイトのヒーロー、図、明るい背景 |
-| マーク、暗い表面 | `assets/logo-dark.svg` | サイトのヒーローと暗い背景 |
-| アニメーションマーク、明るい表面 | `assets/logo-animated-light.svg` | ライトテーマのサイトのヒーロー |
-| アニメーションマーク、暗い表面 | `assets/logo-animated.svg` | ダークテーマのサイトのヒーロー |
-| ワードマーク、明るい表面 | `assets/logo-wordmark.svg` | ブランド名をマークとともに表示する必要があるワイドなロックアップ |
-| ワードマーク、暗い表面 | `assets/logo-wordmark-dark.svg` | 暗い表面上のワイドなロックアップ |
-| ブラウザの favicon | `assets/favicon.svg`、`assets/favicon.ico`、`assets/favicon-16x16.png`、`assets/favicon-32x32.png` | ブラウザのタブと ICO フォールバックの利用者 |
-| Apple タッチアイコン | `assets/apple-touch-icon-180.png` | iOS のブックマーク |
-| アプリと拡張機能のアイコン | `assets/logo-tile-192.png`、`assets/logo-tile-512.png`、`vscode-extension/icon.png`、`plugins/apothem/assets/logo.png` | Web アプリのインストールアイコン、エディター拡張機能の掲載ページ、プラグインカード |
-| ソーシャルカード | `assets/og-banner-1200x630.png`、`assets/twitter-card.png`、`assets/social-preview.svg` | Open Graph と Twitter/X の共有カード（Open Graph カードは GitHub リポジトリのソーシャル画像も兼ねる）、README のプレビュー |
+| マーク | `logo.svg` | `logo-dark.svg` |
+| アニメーション付きマーク | `logo-animated-light.svg` | `logo-animated.svg` |
+| 名前とタグライン付きのマーク（横幅に余裕がある場所向け） | `logo-wordmark.svg` | `logo-wordmark-dark.svg` |
+| PNG のマーク | `logo-<size>.png`: 16、32、64、128、192、256、512、1024 px | `logo-dark-<size>.png`: 同じサイズ（192 を除く） |
 
-## ラスターサイズ
-
-事前生成されたマークのラスターは 16、32、64、128、192、256、512、1024px で利用できます。
-明るいバリアントと暗いバリアントの両方が提供されますが、192px のラスターは例外で
-ライトのみです。ホストが独自の背景の上に置くアイコン（Web アプリのインストールアイコン、
-エディター拡張機能のアイコン、プラグインのロゴ）は、明るい表面でも暗い表面でも判読できるよう、
-不透明な暗いタイルの上にマークを表示します。favicon は完全な
-マークではなく簡略化したモノグラムを使用するため、ブラウザのタブサイズでも判読可能な
-まま保たれます。
+| 任意の背景での用途 | ファイル |
+|---|---|
+| ブラウザーのファビコン | `favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` |
+| iOS のブックマーク | `apple-touch-icon-180.png` |
+| アプリ、拡張機能、プラグインのアイコン（不透明な濃色タイル上） | `logo-tile-192.png`, `logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` |
+| ソーシャルカード | `og-banner-1200x630.png`（Open Graph と GitHub リポジトリの画像）、`twitter-card.png`、`social-preview.svg`（README） |
 
 ## 余白
 
-すべての辺で、ロゴの高さの 1/4 を最小余白として確保してください。
-判読不能になるような背景にロゴを配置しないでください。
-favicon のモノグラムは小さな正方形の表面にのみ使用してください。マークが呼吸できる
-だけの余地がある場所では、どこでも完全なマークまたはワードマークを使用してください。
+すべての辺に、少なくともロゴの高さの 4 分の 1 の余白を取り、読みやすさを保てる背景を使ってください。ファビコンは小さな正方形の面にだけ使い、それ以外の場所ではマーク全体かワードマークを使います。
 
-## 許可される用途
+## してよいこと
 
-- Apothem のウェブサイトまたはリポジトリへのリンク
-- Apothem に関する統合ドキュメントやブログ記事
-- Apothem を参照するプレゼンテーション
+- Apothem の Web サイトやリポジトリにリンクする。
+- Apothem についての連携ドキュメント、記事、講演でロゴを使う。
 
-## 禁止される用途
+## してはいけないこと
 
-- ロゴの形状、比率、六角形とアポテムのジオメトリ、またはその色の変更
-- 許可なくロゴを使用して公式な推奨を示唆すること
-- 新しい複合マークを生み出すような方法でロゴを他のマークと組み合わせること
+- ロゴの形、比率、色を変える。
+- 許可なく、Apothem があなたを推奨しているかのように示す。
+- ロゴを別のマークと組み合わせて新しいマークを作る。

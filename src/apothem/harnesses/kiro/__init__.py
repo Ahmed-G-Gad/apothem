@@ -1,15 +1,13 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for kiro — project-scope install.
 
-Materializes the apothem rules surface into the operator-supplied
+Materializes the Apothem rules surface into the operator-supplied
 project root at ``<project>/.kiro/steering/apothem-rules.md`` — a
 dedicated Apothem steering file inside Kiro's documented steering
 directory per https://kiro.dev/docs/steering/. Kiro's foundation
 steering files (``product.md``, ``tech.md``, ``structure.md``) are
 operator-authored; the adapter writes only its own ``apothem-rules.md``
 steering file and never clobbers them. Kiro specs
-(``.kiro/specs/``) are out of apothem's adapter scope.
+(``.kiro/specs/``) are out of Apothem's adapter scope.
 
 The install also writes Apothem's agents into the project as Kiro custom agents,
 one Markdown file each in ``<project>/.kiro/agents/`` (the ``kiro_agents`` mode),

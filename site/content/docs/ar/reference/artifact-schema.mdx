@@ -1,410 +1,138 @@
 ---
-title: "مواصفة مخطط المُنتَجات"
-description: "مخطط البيانات الأمامية المرجعي بصيغة YAML والحقول المطلوبة لكل أنواع المُنتَجات في شجرة مصدر Apothem، مع قوالب لكل صنف وقواعد تحقّق."
+title: "مواصفة مخطط الملفات"
+description: "قالب ترويسة frontmatter لكل صنف من الملفات التي يشحنها Apothem، ومعنى كل مفتاح، وأي جزء من رقم الإصدار ترفعه."
 machineTranslated: true
-sourceHash: "344ef7a692b3f6db"
----
-{/* SPDX-License-Identifier: MIT */}
-
-**قوالب البيانات الأمامية بصيغة <bdi>YAML</bdi> لكل صنف والحقول المطلوبة لكل مُنتَجات منظومة <bdi>Apothem</bdi>.**
-
-> **مصدر الحقيقة.** العقد المقروء آليًا الذي تفرضه البوابة هو مخططات <bdi>JSON Schema</bdi> لكل صنف تحت [<bdi>`src/apothem/schemas/`</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/schemas) (<bdi>`agent.schema.json`</bdi>، و<bdi>`command.schema.json`</bdi>، و<bdi>`skill.schema.json`</bdi>، …). ويُعلِن مخطّطا المهارات والأوامر <bdi>`additionalProperties: false`</bdi>، فيرفضان المفاتيح غير المعروفة؛ أما مخططات العوامل ونمط الإخراج والخطة فتُعلِن <bdi>`additionalProperties: true`</bdi>. هذه الصفحة و[<bdi>`frontmatter-schema.mdx`</bdi>](/docs/reference/frontmatter-schema) هما الإسقاطان المقروءان للبشر لتلك المخططات — تحمل هذه الصفحة **القوالب والأمثلة المحلولة** لكل صنف، ويحمل <bdi>frontmatter-schema</bdi> **فهرس المفاتيح المطلوبة** المُوجَز. وحيثما تخالف صفحةٌ مخططاتِ <bdi>JSON Schema</bdi>، تكون الغلبة للمخططات.
-
-## نظرة عامة
-
-يجب أن تتضمّن كل المُنتَجات في شجرة مصدر <bdi>Apothem</bdi> (تحت <bdi>`src/apothem/`</bdi>
-وسطح الإعداد الجذري) كتلة بيانات أمامية بصيغة <bdi>YAML</bdi> (بين فاصلَي <bdi>`---`</bdi>)
-بحقول إلزامية واختيارية خاصة بنوع المُنتَج. يُعرِّف هذا المستند المخطط المرجعي لكل
-نوع.
-
-**القواعد العامة:**
-
-- البيانات الأمامية متوافقة مع <bdi>YAML 1.2</bdi>
-- تستخدم كل القيم النصية علامات اقتباس مزدوجة، وتُكتب السلسلة الفارغة <bdi>`""`</bdi>
-- ترتيب الحقول: الحقول الإلزامية أولًا، ثم الحقول الاختيارية مُجمَّعة بحسب الصلة
-- تستخدم التعليقات في البيانات الأمامية <bdi>`#`</bdi> متبوعة بمسافة: <bdi>`# comment`</bdi>
-- يجب أن تكون قيم المسارات نسبية (بلا <bdi>`/`</bdi> في البداية) وأن تستخدم الشرطات المائلة الأمامية (<bdi>`/`</bdi>) من أجل التوافق عبر المنصّات
-
-**اصطلاح ترقيم النسخ (أصناف المُنتَجات ذات النسخ — الأوامر، والمساعِدات، والمهارات، و<bdi>CLAUDE.md</bdi>):**
-
-- <bdi>`version`</bdi> **دلالية** (<bdi>`MAJOR.MINOR.PATCH`</bdi>). ارفع <bdi>MAJOR</bdi> للتغييرات الكاسرة في المخطط أو العقد؛ و<bdi>MINOR</bdi> للتغييرات الإضافية غير الكاسرة (حقول اختيارية جديدة، وأقسام إضافية، وأنماط مضادة إضافية)؛ و<bdi>PATCH</bdi> لتغيير سلوكي يُصحّح توجيهًا قائمًا دون كسر العقد.
-- لا تُغيّر إصلاحات الأخطاء المطبعية، وإصلاحات الروابط، والتنسيق، والتعديلات المقتصرة على التعليقات أو على الوثائق قيمةَ <bdi>`version`</bdi>. ولا يرفعها إلا تغيير سلوكي.
-- <bdi>`updated`</bdi> هو **تاريخ <bdi>ISO 8601</bdi>** (<bdi>`YYYY-MM-DD`</bdi>) لأحدث تعديل. يجب أن يتغيّر مع كل رفع لـ<bdi>`version`</bdi>، ويتغيّر أيضًا عند إصلاح خطأ مطبعي أو رابط لا يرفع الإصدار.
-- تبدأ القِطَع الجديدة عند <bdi>`v0.Y.Z`</bdi>. وتدلّ الترقية إلى <bdi>`vX.Y.Z`</bdi> على أن عقد القِطعة مستقرّ بما يكفي ليكون التزامًا عامًّا.
-- حزم الخطط خارج هذا الاصطلاح. يرفع تصحيح خطأ مطبعي في حزمة خطّة رقمَ <bdi>PATCH</bdi> لإصدار الحزمة (من <bdi>`vX.Y.Z`</bdi> إلى <bdi>`vX.Y.(Z+1)`</bdi>)، ويُلحَق صفّ في سجلّ المراجعات. ويصف [دليل المطوّر](/docs/developer-guide) قاعدة حزمة الخطّة في قسم مراجعات حزمة الخطّة.
-
+sourceHash: "e4beec0ebbf51d1f"
 ---
 
-## المخطط: القواعد
+انسخ قالب صنفك. يسرد [مخطط الترويسة](/docs/reference/frontmatter-schema)
+المفاتيح المطلوبة والحدود والفحوص، ويغطّي
+[دليل المطوِّر](/docs/developer-guide) المتن وصفوف الفهرس
+والاختبارات.
 
-**نمط المسار:** <bdi>`src/apothem/rules/*.md`</bdi>
+## المفاتيح المشتركة
 
-**الغرض:** تفويضات سلوكية وتوجيهات تشغيلية.
+| المفتاح | القيمة |
+|---|---|
+| `name` | بصيغة kebab-case. اسم الأمر بلا `/` في أوله؛ واسم المهارة يطابق مجلدها. |
+| `description` | سطر واحد يذكر ما يفعله ومتى تستعمله. يختار المساعد البرمجي مهارة أو أمرًا أو مساعِدًا مفوَّضًا بهذا النص. |
+| `version` | انظر [رقم الإصدار](#رقم-الإصدار) |
+| `updated` | تاريخ آخر تعديل، `YYYY-MM-DD` |
+| `portability` | `universal`، أو القيد، مثل `claude-code-only` |
+| `allowed-tools` | الأدوات التي تعمل دون سؤال ما دامت المهارة أو الأمر نشطين |
+| `disable-model-invocation` | `true`: لا يبدؤه غيرك. `false`: يجوز للنموذج أن يبدأه حين يطابق طلبٌ الوصف. |
 
-### الحقول الإلزامية
+ضع السلاسل بين علامتَي تنصيص مزدوجتين، واكتب الفارغة `""`. المسارات نسبية،
+بشرطات مائلة أمامية.
 
-```yaml
----
-name: "kebab-case-identifier"
-description: "One-line description"
-pathFilter: "**/*.py, **/*.toml"
-alwaysApply: true | false
----
-```
-
-| الحقل | النوع | الغرض | المثال |
-| ----- | ---- | ------- | ------- |
-| <bdi>`name`</bdi> | <bdi>string</bdi> | مُعرِّف مقروء آليًا | <bdi>`"operational-mandates"`</bdi> |
-| <bdi>`description`</bdi> | <bdi>string</bdi> | وصف من سطر واحد للسجلّات | <bdi>`"Operational mandates CM-1–10"`</bdi> |
-| <bdi>`pathFilter`</bdi> | <bdi>string</bdi> | قائمة أنماط <bdi>glob</bdi> مفصولة بفواصل تُحدِّد نطاق قاعدة مُرشَّحة بالمسار؛ والسلسلة الفارغة (<bdi>`""`</bdi>) في القواعد الدائمة التفعيل | <bdi>`"**/*.py, **/*.toml"`</bdi> |
-| <bdi>`alwaysApply`</bdi> | <bdi>boolean</bdi> | <bdi>`true`</bdi> للقواعد الدائمة التفعيل (تُحمَّل في كل مكان)؛ و<bdi>`false`</bdi> للقواعد المُرشَّحة بالمسار (تُحمَّل عندما يطابق <bdi>`pathFilter`</bdi>) | <bdi>`true`</bdi> |
-
-### الحقول الاختيارية
-
-لا تحمل القواعد أيّ حقول اختيارية في البيانات الأمامية، ولا تحمل كذلك — خلافًا لأصناف المُنتَجات الأخرى — حقول <bdi>`version`</bdi> / <bdi>`updated`</bdi> / <bdi>`scope`</bdi> / <bdi>`portability`</bdi>. الحقول الإلزامية الأربعة أعلاه هي عقد البيانات الأمامية الكامل للقاعدة. ويتحقّق <bdi>`frontmatter_grep`</bdi> من وجود <bdi>`name`</bdi> و<bdi>`description`</bdi> و<bdi>`alwaysApply`</bdi>.
-
-### المثال
+## القاعدة
 
 ```yaml
 ---
 name: "operational-mandates"
-description: "Behavioral definitions for CM-1 through CM-10: violation indicators and recovery actions"
+description: "Operational mandates CM-1 to CM-10"
 pathFilter: ""
 alwaysApply: true
 ---
-
-# Rule: Operational Mandates
-...
 ```
 
----
+تحمِّل `alwaysApply: true` القاعدة في كل جلسة. للقاعدة التي لا تُحمَّل إلا
+مع ملفات مطابقة، اضبط `false` واسرد أنماط glob مفصولة بفواصل في `pathFilter`،
+مثل `"**/*.py, **/*.toml"`. لا تقبل القواعد مفتاحًا آخر، ومنه `version`.
 
-## المخطط: الأوامر
-
-**نمط المسار:** <bdi>`src/apothem/commands/*.md`</bdi>
-
-**الغرض:** تعريفات أوامر الشرطة المائلة (<bdi>`/plan-execute`</bdi>، و<bdi>`/freshify`</bdi>، وغيرها).
-
-### الحقول الإلزامية
+## الأمر
 
 ```yaml
 ---
 name: "command-name"
-version: "MAJOR.MINOR.PATCH"
+version: "X.Y.Z"
 updated: "YYYY-MM-DD"
 description: "What this command does"
-argument-hint: "[argument-pattern]"
-disable-model-invocation: true | false
-portability: "universal"
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-| الحقل | النوع | الغرض | المثال |
-| ----- | ---- | ------- | ------- |
-| <bdi>`name`</bdi> | <bdi>string</bdi> | اسم الأمر (بلا <bdi>`/`</bdi> في البداية) | <bdi>`"plan-execute"`</bdi> |
-| <bdi>`version`</bdi> | <bdi>string</bdi> | نسخة دلالية | <bdi>`"X.Y.Z"`</bdi> |
-| <bdi>`updated`</bdi> | <bdi>string</bdi> (<bdi>ISO 8601</bdi>) | تاريخ آخر تحديث | <bdi>`"2026-04-20"`</bdi> |
-| <bdi>`description`</bdi> | <bdi>string</bdi> | وصف قصير | <bdi>`"Executes a phase with quality gates"`</bdi> |
-| <bdi>`argument-hint`</bdi> | <bdi>string</bdi> | نمط الاستخدام، أو <bdi>`"[args...]"`</bdi> إن لم يوجد | <bdi>`"[path/to/plan] [phase-id]"`</bdi> |
-| <bdi>`disable-model-invocation`</bdi> | <bdi>boolean</bdi> | إذا كانت القيمة <bdi>true</bdi>، فلا يبدأ الأمرَ إلا المُشغِّل؛ ولا يستدعيه النموذج من تلقاء نفسه أبدًا | <bdi>`true`</bdi> |
-| <bdi>`portability`</bdi> | <bdi>string</bdi> | تصنيف قابلية النقل عبر محوّلات أُطُر العمل | <bdi>`"universal"`</bdi> |
-| <bdi>`allowed-tools`</bdi> | <bdi>string</bdi> | الأدوات المُعتمَدة مسبقًا أثناء تشغيل الأمر: أدوات القراءة فقط، أما الأدوات ذات الآثار الجانبية فلا تُقبَل إلا بوصفها قواعد محدودة النطاق مثل <bdi>`Bash(git log *)`</bdi>. يُرفَض حرف البدل <bdi>`"*"`</bdi> المجرّد | <bdi>`"Read, Glob, Grep"`</bdi> |
-
-### الحقول الاختيارية
-
-لا تحمل الأوامر أيّ حقول اختيارية في البيانات الأمامية — الحقول الإلزامية الثمانية أعلاه هي عقد البيانات الأمامية الكامل للأمر الذي يفرضه <bdi>`command.schema.json`</bdi> (<bdi>`additionalProperties: false`</bdi>).
-
-### المثال
-
-```yaml
----
-name: "plan-execute"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Executes a specific phase from a Master Plan Suite with conformity checking and quality gates"
-argument-hint: "[path/to/plan-suite/] [phase-id] [--dry-run]"
+argument-hint: "[path/to/plan] [phase-id] [--dry-run]"
 disable-model-invocation: true
 portability: "universal"
 allowed-tools: "Read, Glob, Grep"
 ---
-
-# /plan-execute — Execute a Specific Phase
-...
 ```
 
----
+`argument-hint` هو نص الاستخدام المعروض للمستخدم.
 
-## المخطط: المساعِدات
-
-**نمط المسار:**
-
-```text
-src/apothem/agents/*.md
-```
-
-**الغرض:** تعريفات دائمة للمساعِدات (وتُسمّى أيضًا العاملين المُفوَّض إليهم)
-من أجل الاستكشاف المتوازي، والتدقيق، وبوابات الجودة.
-
-### الحقول الإلزامية
-
-```yaml
----
-name: "agent-name"
-version: "MAJOR.MINOR.PATCH"
-updated: "YYYY-MM-DD"
-description: "What this agent specializes in"
-tools: "Tool1, Tool2, Tool3"
-disallowedTools: "Write, Edit"
-maxTurns: 20
----
-```
-
-| الحقل | النوع | الغرض | المثال |
-| ----- | ---- | ------- | ------- |
-| <bdi>`name`</bdi> | <bdi>string</bdi> | مُعرِّف المساعِد | <bdi>`"codebase-explorer"`</bdi> |
-| <bdi>`version`</bdi> | <bdi>string</bdi> | نسخة دلالية | <bdi>`"X.Y.Z"`</bdi> |
-| <bdi>`updated`</bdi> | <bdi>string</bdi> (<bdi>ISO 8601</bdi>) | تاريخ آخر تحديث | <bdi>`"2026-04-20"`</bdi> |
-| <bdi>`description`</bdi> | <bdi>string</bdi> | وصف التخصّص | <bdi>`"Deep codebase exploration"`</bdi> |
-| <bdi>`tools`</bdi> | <bdi>string</bdi> (مفصولة بفواصل) | الأدوات المسموح بها | <bdi>`"Read, Glob, Grep, Bash"`</bdi> |
-| <bdi>`disallowedTools`</bdi> | <bdi>string</bdi> (مفصولة بفواصل) | الأدوات المحظورة | <bdi>`"Write, Edit, TodoWrite"`</bdi> |
-| <bdi>`maxTurns`</bdi> | <bdi>integer</bdi> | الحدّ الأقصى لأدوار المحادثة (عادةً 5–20؛ وتتطلّب القيم التي تتجاوز 20 تعليق تبرير مُضمَّنًا في السطر) | <bdi>`20`</bdi> |
-
-### الحقول الاختيارية
-
-```yaml
-permissionMode: "default"       # Permission handling
-effort: "high"                  # Overrides the session effort level; no shipped helper sets it
-memory: user | project | local  # Persistent-memory scope; omit for none
-pattern: "Research" | "Audit" | "Implementation" | "Quality"  # Agent team pattern
-portability: "universal"
-```
-
-### المثال
-
-```yaml
----
-name: "codebase-explorer"
-version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Deep codebase exploration — find patterns, trace dependencies, discover conventions, map architecture"
-tools: "Read, Glob, Grep, Bash"
-disallowedTools: "Write, Edit, TodoWrite"
-maxTurns: 20
-effort: "high"
-permissionMode: "default"
-portability: "universal"
----
-
-You are a codebase exploration specialist...
-```
-
----
-
-## المخطط: المهارات
-
-**نمط المسار:** <bdi>`src/apothem/skills/*/SKILL.md`</bdi>
-
-**الغرض:** تعريفات تقنيات قابلة لإعادة الاستخدام مع إشارات اكتشاف وإجراءات
-تنفيذ.
-
-### الحقول الإلزامية
+## المهارة
 
 ```yaml
 ---
 name: "skill-name"
-version: "MAJOR.MINOR.PATCH"
-updated: "YYYY-MM-DD"
-description: "What this skill teaches"
-archetype: "workflow-template"
-userInvocable: true | false
-disable-model-invocation: true | false
-allowed-tools: "Read, Glob, Grep"
----
-```
-
-| الحقل | النوع | الغرض | المثال |
-| ----- | ---- | ------- | ------- |
-| <bdi>`name`</bdi> | <bdi>string</bdi> | مُعرِّف المهارة | <bdi>`"plan-suite"`</bdi> |
-| <bdi>`version`</bdi> | <bdi>string</bdi> | نسخة دلالية | <bdi>`"X.Y.Z"`</bdi> |
-| <bdi>`updated`</bdi> | <bdi>string</bdi> (<bdi>ISO 8601</bdi>) | تاريخ آخر تحديث | <bdi>`"2026-04-20"`</bdi> |
-| <bdi>`description`</bdi> | <bdi>string</bdi> | ما توفّره المهارة | <bdi>`"Master Plan Suite template"`</bdi> |
-| <bdi>`archetype`</bdi> | <bdi>string</bdi> | صنف الشكل، وهو مُعرِّف <bdi>`<class>-template`</bdi> بصيغة <bdi>kebab-case</bdi> | <bdi>`"workflow-template"`</bdi> |
-| <bdi>`userInvocable`</bdi> | <bdi>boolean</bdi> | إذا كانت القيمة <bdi>true</bdi>، يمكن للمستخدم طلب هذه المهارة صراحةً | <bdi>`false`</bdi> |
-| <bdi>`disable-model-invocation`</bdi> | <bdi>boolean</bdi> | إذا كانت القيمة <bdi>true</bdi>، فلا يُوصَل إلى المهارة إلا بالاستدعاء الصريح | <bdi>`true`</bdi> |
-| <bdi>`allowed-tools`</bdi> | <bdi>string</bdi> | الأدوات المُعتمَدة مسبقًا أثناء تشغيل المهارة: أدوات القراءة فقط، أما الأدوات ذات الآثار الجانبية فلا تُقبَل إلا بوصفها قواعد محدودة النطاق مثل <bdi>`Bash(git log *)`</bdi>. يُرفَض حرف البدل <bdi>`"*"`</bdi> المجرّد | <bdi>`"Read, Glob, Grep"`</bdi> |
-
-### الحقول الاختيارية
-
-```yaml
-argument-hint: "[args...]"                           # Usage pattern if userInvocable
-```
-
-### المثال
-
-```yaml
----
-name: "ecosystem-audit"
 version: "X.Y.Z"
-updated: "2026-04-20"
-description: "Comprehensive blind audit of the apothem ecosystem"
+updated: "YYYY-MM-DD"
+description: "What this skill does"
 archetype: "audit-template"
 userInvocable: true
 disable-model-invocation: false
-allowed-tools: "Read, Glob, Grep, Agent, TodoWrite"
+allowed-tools: "Read, Glob, Grep"
 argument-hint: "[--focus area] [--fix]"
 ---
-
-## Purpose
-...
 ```
 
----
+| المفتاح | القيمة |
+|---|---|
+| `archetype` | نوع المهارة، مثل `audit-template` أو `authoring-template` أو `research-template` أو `workflow-template` |
+| `userInvocable` | يُخفي `false` المهارة من قائمتك، حيث يدعم المساعد البرمجي ذلك |
 
-## المخطط: الخطّافات
-
-**نمط المسار:** كتلة <bdi>`hooks`</bdi> في <bdi>`settings.json`</bdi> إضافةً إلى تطبيقات
-<bdi>Python</bdi> تحت <bdi>`src/apothem/hooks/`</bdi>.
-
-**الغرض:** إعلان مدقّقات تُطلِقها الأحداث ومعالِجات لإدارة الحالة يستدعيها المضيف عند
-نقاط محدّدة بوضوح في دورة الحياة.
-
-### مخطط ملف الإعدادات
-
-يربط المفتاح العلوي <bdi>`hooks`</bdi> أسماء الأحداث بمصفوفات من كتل المُطابِقات:
-
-```json
-"hooks": {
-  "<EventName>": [
-    {
-      "matcher": "<pattern>",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "${PYTHON_BIN}",
-          "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "<EventName>", "<message-name>"],
-          "timeout": <seconds>,
-          "statusMessage": "<short human-readable label>"
-        }
-      ]
-    }
-  ]
-}
-```
-
-الصيغة <bdi>`-m apothem.hooks.dispatch`</bdi> مخصّصة للتطوير من نسخة مسحوبة من المصدر مع <bdi>`PYTHONPATH=src`</bdi>.
-
-| الحقل | النوع | الغرض | المثال |
-| ----- | ---- | ------- | ------- |
-| <bdi>`matcher`</bdi> | <bdi>string</bdi> | نمط اسم الأداة (أو <bdi>`"*"`</bdi> للأحداث غير المرتبطة بأداة) | <bdi>`"Write"`</bdi> |
-| <bdi>`hooks[].type`</bdi> | القيمة الحرفية <bdi>`"command"`</bdi> | نوع معالِج الخطّاف الوحيد المدعوم حاليًا | <bdi>`"command"`</bdi> |
-| <bdi>`hooks[].command`</bdi> | <bdi>string</bdi> | أمر قابل للتنفيذ؛ يستخدم <bdi>Apothem</bdi> العنصر النائب <bdi>`${PYTHON_BIN}`</bdi>، ويُحلّ عند التثبيت | <bdi>`"${PYTHON_BIN}"`</bdi> |
-| <bdi>`hooks[].args`</bdi> | مصفوفة سلاسل نصية | وسائط بصيغة <bdi>exec</bdi>: <bdi>`-E`</bdi> و<bdi>`-s`</bdi> (فلا يقرأ <bdi>Python</bdi> أي متغيّر <bdi>`PYTHON*`</bdi> ولا حزم <bdi>site-packages</bdi> الخاصة بالمستخدم)، ومسار نص برمجي تحت <bdi>`${HARNESS_ROOT}/.apothem/support/`</bdi>، ثم وسائطه | <bdi>`["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "SessionStart"]`</bdi> |
-| <bdi>`hooks[].timeout`</bdi> | <bdi>integer</bdi> بالثواني | الحدّ الأقصى لزمن التشغيل قبل أن يُنهي المضيف الخطّاف | <bdi>`30`</bdi> |
-| <bdi>`hooks[].statusMessage`</bdi> | <bdi>string</bdi> | تسمية قصيرة تظهر في واجهة المضيف | <bdi>`"Session start"`</bdi> |
-
-### الأحداث المطلوبة
-
-يُسجِّل قالب <bdi>Claude Code</bdi> أربعة أحداث: <bdi>SessionStart</bdi> و<bdi>PreToolUse</bdi> و<bdi>PostToolUse</bdi> و<bdi>Stop</bdi>. ويتحقّق <bdi>`scripts/dev/validate_hooks.py`</bdi> في <bdi>`settings.json`</bdi> من وجود الأحداث الخمسة الواردة في الجدول أدناه، وهي مجموعة مختلفة، ويُبلغ عن كل حدث لا يجده بوصفه تحذيرًا لا إخفاقًا. و<bdi>PostToolUse</bdi> مُسجَّل لكنه ليس من الأحداث الخمسة. أما <bdi>PreCompact</bdi> و<bdi>PostCompact</bdi> فمن الأحداث الخمسة لكنهما غير مُسجَّلين في <bdi>Claude Code</bdi> ([مرجع الخطّافات](/docs/reference/hooks))، ولذلك تُصدر أداة الفحص تحذيرًا بشأن كليهما هناك.
-
-> **تعكس قيم المهلة ميزانيات أحداث الخطّافات المرجعية** — يُعيد الجدول أدناه إيرادها
-> تيسيرًا على القارئ؛ والمصدر المرجعي هو الحاكم.
-
-| الحدث | المهلة المعتادة | الغرض |
-| ----- | --------------- | ------- |
-| <bdi>`SessionStart`</bdi> | 30 ثانية | قراءة الذاكرة، والتحقّق من حالة الخطّة، والإبلاغ عن الجاهزية |
-| <bdi>`PreToolUse`</bdi> | 10 ثوانٍ | التحقّق من عمليات الكتابة وفق سياسات عزل المحتوى + البيانات الأمامية |
-| <bdi>`PreCompact`</bdi> | 30 ثانية | التحقّق من حفظ الحالة خارجيًا قبل ضغط السياق |
-| <bdi>`PostCompact`</bdi> | 30 ثانية | استعادة حالة العمل بعد ضغط السياق |
-| <bdi>`Stop`</bdi> | 60 ثانية | الحفظ الخارجي عند نهاية الجلسة — حالة الاستئناف، والمخرجات، والقرارات |
-
-يقبل <bdi>`dispatch.py`</bdi> أيضًا <bdi>`UserPromptSubmit`</bdi> و<bdi>`Notification`</bdi> في
-قائمة الأحداث المسموح بها لديه من أجل التوافق المستقبلي؛ ولا يُوصَل أيٌّ منهما في
-القوالب المشحونة. أضِف كتلة مُطابِق بنمط صيغة <bdi>exec</bdi> نفسه للتفعيل.
-
-### طبقة <bdi>Python</bdi>
-
-يمرّ كل أمر خطّاف عبر مُوزِّع <bdi>Python</bdi> نفسه:
-
-| الملف | الدور |
-| ---- | ---- |
-| <bdi>`src/apothem/hooks/dispatch.py`</bdi> | يُوجِّه <bdi>`SessionStart`</bdi> إلى <bdi>`session_start_bootstrap.main()`</bdi>. ويُوجِّه رسالة <bdi>AskUserQuestion</bdi> (<bdi>`PreToolUse`</bdi>) إلى <bdi>`askuserquestion_validator.main()`</bdi>، ورسالة الضغط (<bdi>`PostToolUse`</bdi>) إلى <bdi>`proactive_compaction_tracker.main()`</bdi>، ورسالة نهاية الجلسة (<bdi>`Stop`</bdi>) إلى <bdi>`session_end_gate.main()`</bdi>. ويُرسل كل رسالة أخرى إلى <bdi>`emit_hook_context.run_hook_entry()`</bdi>. يخرج دائمًا بالرمز 0. |
-| <bdi>`src/apothem/hooks/session_start_bootstrap.py`</bdi> | برنامج خطّاف بدء الجلسة — يُصدِر سياق الذاكرة وملخّص حزمة الخطّة. |
-| <bdi>`src/apothem/hooks/emit_hook_context.py`</bdi> | مُصدِر الخطّافات الافتراضي — يكتب مظروفًا صالحًا يحمل حمولة <bdi>`--context-file`</bdi> المُسجَّلة. |
-| <bdi>`src/apothem/hooks/messages/*.md`</bdi> | حمولة سياق ثابتة يُشار إليها عبر <bdi>`--context-file`</bdi>. |
-
-### التحقّق
-
-يفرض <bdi>`scripts/dev/validate_hooks.py`</bdi> عقد الخطّافات:
-
-- يُحلَّل <bdi>`settings.json`</bdi> بوصفه <bdi>JSON</bdi> ويُعلِن كل حدث من الأحداث الخمسة الواردة في الجدول؛ والحدث المفقود تحذير لا إخفاق.
-- توجد برامج <bdi>Python</bdi> النصية الثلاثة جميعها وتُحلَّل بوصفها شيفرة <bdi>Python</bdi> صالحة.
-- توجد سبعة ملفات رسائل أساسية في <bdi>`src/apothem/hooks/messages/`</bdi>: <bdi>`pretooluse-write.md`</bdi> و<bdi>`pretooluse-edit.md`</bdi> و<bdi>`pretooluse-notebookedit.md`</bdi> و<bdi>`pretooluse-bash.md`</bdi> و<bdi>`precompact.md`</bdi> و<bdi>`postcompact.md`</bdi> و<bdi>`stop.md`</bdi>. وغياب أيّ ملف منها تحذير لا إخفاق.
-- لا تظهر مسارات مستخدم مطلقة مكتوبة حرفيًا في الشيفرة (<bdi>`C:\Users\...`</bdi> وما شابه) في <bdi>`src/apothem/hooks/**.py`</bdi>.
-- تقتصر ملفات الصدفة تحت <bdi>`src/apothem/hooks/`</bdi> على الملفات الوسيطة المعتمدة: <bdi>`bootstrap.sh`</bdi> و<bdi>`find-python.{ps1,sh}`</bdi> و<bdi>`find-pwsh.{ps1,sh}`</bdi>.
-
----
-
-## المخطط: <bdi>CLAUDE.md</bdi>
-
-**المسار:** <bdi>`CLAUDE.md`</bdi> (الجذر)
-
-**الغرض:** تعليمات <bdi>Claude Code</bdi> بنطاق المشروع.
-
-### البيانات الأمامية الإلزامية بصيغة <bdi>YAML</bdi>
+## المساعِد المفوَّض
 
 ```yaml
 ---
-name: "CLAUDE"
-version: "MAJOR.MINOR.PATCH"
+name: "helper-name"
+version: "X.Y.Z"
 updated: "YYYY-MM-DD"
-description: "Project-scoped Claude Code instructions for the Apothem source repository"
-scope: "project"
-portability: "project-local"
+description: "What this helper specializes in"
+tools: "Bash, Read, Glob, Grep"
+disallowedTools: "Write, Edit"
+maxTurns: 10
+portability: "universal"
 ---
 ```
 
-### الأقسام
+| المفتاح | القيمة |
+|---|---|
+| `tools`, `disallowedTools` | أسماء الأدوات المسموحة والمرفوضة، مفصولة بفواصل |
+| `maxTurns` | أقصى عدد أدوار قبل أن يتوقّف المساعِد المفوَّض. اشرح القيمة الأعلى من 10 في تعليق بجانبها. |
+| `memory` | `user` أو `project` أو `local`. اتركه لتكون بلا ذاكرة دائمة. |
+| `effort`, `permissionMode`, `model` | اتركها، ليتبع المساعِد المفوَّض الجلسة. المساعِدون المفوَّضون المشحونون لا يضبطون أيًّا منها. |
 
-يُؤلَّف <bdi>`CLAUDE.md`</bdi> في أقسام نثرية، موصوفة في [<bdi>`CLAUDE.md`</bdi>](/docs/reference/claude-md). لا يشترط أي مدقّق قائمة أقسام ثابتة: يفحص <bdi>`scripts/dev/validate_ecosystem.py`</bdi> مفاتيح البيانات الأمامية أعلاه.
+## نمط الإخراج
 
+انظر [كتابة نمط](/docs/reference/output-styles#write-a-style).
+
+## الخطّاف
+
+الخطّاف مُدخَلة في ملف إعدادات، لا ملف Markdown. انظر
+[مُدخَلات الخطّافات](/docs/reference/settings-reference#hook-entries).
+
+## CLAUDE.md
+
+```yaml
 ---
-
-## قائمة فحص التحقّق
-
-يجب أن يستوفي كل مُنتَج هذه الفحوص:
-
-### التحقّق من البيانات الأمامية
-
-- [ ] صيغة <bdi>YAML</bdi> صحيحة نحويًا (بلا أخطاء تحليل)
-- [ ] كل الحقول الإلزامية لنوع المُنتَج موجودة
-- [ ] يتّبع <bdi>`name`</bdi> اصطلاح <bdi>kebab-case</bdi>
-- [ ] <bdi>`version`</bdi> دلالية (<bdi>`MAJOR.MINOR.PATCH`</bdi>)
-- [ ] <bdi>`updated`</bdi> بصيغة تاريخ <bdi>ISO 8601</bdi> (<bdi>`YYYY-MM-DD`</bdi>)
-- [ ] <bdi>`description`</bdi> سلسلة غير فارغة في سطر واحد
-- [ ] تطابق الحقول الاختيارية قيم التعداد المتوقّعة (إن انطبق ذلك)
-- [ ] لا أخطاء إملائية في أسماء الحقول (استخدم الأسماء المرجعية من المخطط)
-- [ ] لا مسافات بيضاء زائدة ولا مشكلات تنسيق
-
-### التحقّق من المحتوى
-
-- [ ] يبدأ المحتوى في سطر جديد بعد <bdi>`---`</bdi> الختامي؛ وفي ملفات عائلة <bdi>Markdown</bdi> يكون سطر ترويسة <bdi>SPDX</bdi> المرجعي هو أول محتوى بعده
-- [ ] لا إشارات داخلية للخطط (امتثالًا لـ <bdi>CM-7</bdi>)
-- [ ] تُحَلّ الإحالات المتقاطعة (إن كان المُنتَج يسرد مُنتَجات أخرى)
-- [ ] تستخدم الروابط مسارات نسبية بشرطات مائلة أمامية
-
-### التحقّق من قابلية النقل
-
-- [ ] لا مسارات مطلقة مكتوبة حرفيًا (استخدم المسارات النسبية)
-- [ ] لا صياغة خاصة بـ <bdi>Windows</bdi> في المُنتَجات ذات النطاق الشامل
-- [ ] تستخدم فواصل المسارات الشرطات المائلة الأمامية
-- [ ] تستخدم متغيّرات البيئة صيغة محايدة للمنصّة (<bdi>`${VAR}`</bdi> أو الصيغة الأصلية للأداة)
-
+name: CLAUDE
+version: X.Y.Z
+updated: YYYY-MM-DD
+description: Project-scoped Claude Code instructions for the Apothem source repository.
+scope: project
+portability: project-local
 ---
+```
 
-## ملاحظات
+## رقم الإصدار
 
-- **الاتساق بوصفه أمانًا:** تُمكِّن البيانات الأمامية المرجعية من التحقّق الآلي والأدوات والتحقّق المتبادل بين المُنتَجات. وتتراكم الانحرافات بسرعة.
-- **إعلان قابلية النقل:** لا يمكن لكل المُنتَجات أن تكون شاملة. أعلِن القيود صراحةً، فتوثيق تحفّظٍ خيرٌ من شحن خلل صامت.
-- **<bdi>kebab-case</bdi> للأسماء:** سهلة الاستخدام في عناوين <bdi>URL</bdi> والبرامج النصية وسياقات سطر الأوامر. تجنّب المسافات والشرطات السفلية و<bdi>camelCase</bdi> في الأسماء.
-- **نظافة رفع النسخة:** يجب أن يرفع كل تعديل يغيّر السلوك <bdi>`version`</bdi> و<bdi>`updated`</bdi> معًا. ولا تُغيّر إصلاحات الأخطاء المطبعية أو الروابط أو التنسيق النسخةَ؛ وترفع الأقسام الاختيارية أو الأنماط المضادة الجديدة <bdi>MINOR</bdi>؛ وترفع إعادة التنظيم البنيوية أو تغييرات العقد <bdi>MAJOR</bdi>.
+تحمل الأوامر والمساعِدون المفوَّضون والمهارات و`CLAUDE.md` مفتاح `version`.
+
+| التغيير | ارفع |
+|---|---|
+| يزيل أو يغيّر شيئًا يعتمد عليه المستدعون | MAJOR |
+| يضيف مفتاحًا اختياريًا أو قسمًا أو نمطًا مضادًّا | MINOR |
+| يصحّح كيفية تصرّف توجيه قائم | PATCH |
+| خطأ إملائي أو رابط أو تنسيق أو تعليق | لا شيء؛ غيّر `updated` فقط |
+
+غيّر `updated` مع كل تعديل. ابدأ الملف الجديد عند `0.y.z`؛ فالقيمة MAJOR 1 تعد
+بعقد مستقر. وتتبع حزم الخطط قاعدتها الخاصة: إصلاح خطأ إملائي يرفع PATCH
+ويضيف صفًا إلى <bdi>Revision History</bdi>.

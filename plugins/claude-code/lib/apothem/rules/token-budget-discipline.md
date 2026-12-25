@@ -5,8 +5,6 @@ pathFilter: "src/apothem/rules/*.md, **/rules/*.md"
 alwaysApply: false
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Token-Budget Discipline for Always-On Rules
 
 ## Purpose
@@ -25,7 +23,7 @@ Always-on rules load every session; body length multiplies every turn's cost. Th
 A substantive word is a whitespace-separated word in the body after excluding three regions:
 
 1. YAML frontmatter (between the head `---` delimiters).
-2. The trailing `## Bindings (§0.j five-direction)` section through end of file.
+2. The trailing `## Bindings` section through end of file.
 3. Each companion pointer: the `(Companion Sub-Rule Anchor)` marker and the `See <path> §N` reference after it.
 
 None of the three is a standing directive — frontmatter classifies, bindings point, pointers name surfaces — so none counts. Every other word on a marker's line counts, so a pointer sits on its own line and cannot carry directive text past the budget.
@@ -90,12 +88,12 @@ A path-filtered rule is outside the word budget and the aggregate ceiling, yet a
 
 ## Enforcement
 
-Path-filtered — demand-loaded when a `rules/*.md` file is edited — at every seriousness level, scaling per the table above. Implements the D1 token-budget ratification. Canonical specification for always-on rule body sizing and the aggregate ceiling.
+Path-filtered — demand-loaded when a `rules/*.md` file is edited — at every seriousness level, scaling per the table above. The specification for always-on rule body sizing and the aggregate ceiling.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** Every always-on `rules/*.md` body's pre-emission size check; the aggregate byte ceiling on the always-on set; the mechanical matcher at `conformity/always_on_budget_grep.py`; the PreToolUse Write/Edit hook entries that fire the matcher on rule-file edits; every decomposition that splits an over-budget always-on rule into a path-filtered companion.
-- **Satisfies →** its row in the `rules/README.md` family tables; the "Always-on rule body budget" sub-mandate; the validation gate sub-mandate "PreToolUse hook fires on rule edits; gate FAILs if any always-on body > 500 substantive words".
-- **Established by ↑** The operator decision to optimize tokens aggressively with explicit budget enforcement; the demand-load companion-sub-rule pattern at `rules/context-management.md` ↔ `rules/context-management-scratch.md` (validated precedent).
+- **Satisfies →** the "Always-on rule body budget" sub-mandate; the validation gate sub-mandate "PreToolUse hook fires on rule edits; gate FAILs if any always-on body > 500 substantive words".
+- **Established by ↑** The user decision to optimize tokens aggressively with explicit budget enforcement; the demand-load companion-sub-rule pattern at `rules/context-management.md` ↔ `rules/context-management-scratch.md` (validated precedent).
 - **Gated by ←** The `pathFilter` rule-file globs (demand-loaded when a `rules/*.md` file is edited); the PreToolUse Write/Edit hook entries that wire the matcher.
-- **Cross-bound with ↔** `rules/context-management.md` §7 Context Budget Discipline (the budget framework this rule tightens for the always-on tier); `rules/large-file-generation.md` (sibling write-side budget protocol; this rule extends to read-side / always-on-tier sizing); `rules/persistent-conventions-vigilance.md` §4 Ecosystem Gap Detection (the demand-load companion-sub-rule pattern is itself a gap-closure); `rules/performance-discipline.md` §1 per-class budgets (the budget methodology); `conformity/always_on_budget_grep.py` (the mechanical matcher); `rules/token-efficiency-rewrite.md` (sizing pair — this rule caps; that rule rewrites to fit the cap); `rules/large-file-reading.md` (read-side analogue of the always-on body-size ceiling; both rules optimize the same gradient on different surfaces). ↔ `rules/context-management-budget.md` (D1 always-on rule body sizing — the rule-body lever; this companion governs the command-invocation lever; both close CM-12d's two-surface token-optimization mandate). ↔ `rules/token-efficiency-rewrite-protocol.md` (the always-on body sizing cap this rewrite fits content into). ↔ `rules/apothem-rule-index.md` (the one always-on file the aggregate ceiling names; the index keeps every path-scoped rule reachable).
+- **Cross-bound with ↔** `rules/context-management.md` §7 Context Budget Discipline (the budget framework this rule tightens for the always-on tier); `rules/persistent-conventions-vigilance.md` §4 Ecosystem Gap Detection (the demand-load companion-sub-rule pattern is itself a gap-closure); `rules/performance-discipline.md` §1 per-class budgets (the budget methodology); `conformity/always_on_budget_grep.py` (the mechanical matcher); `rules/token-efficiency-rewrite.md` (sizing pair — this rule caps; that rule rewrites to fit the cap); `rules/large-files.md` (the same budget applied to reading and writing large files). ↔ `rules/context-management-protocol.md` (always-on rule body sizing — the rule-body lever; this companion governs the command-invocation lever; both close CM-12d's two-surface token-optimization mandate). ↔ `rules/token-efficiency-rewrite-protocol.md` (the always-on body sizing cap this rewrite fits content into). ↔ `rules/apothem-rule-index.md` (the one always-on file the aggregate ceiling names; the index keeps every path-scoped rule reachable).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Passing over lines finds what reading every line finds.
 
 The marker reading (:func:`apothem.lib.harness_materializer._read`) and

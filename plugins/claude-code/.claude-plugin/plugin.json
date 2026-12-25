@@ -2,7 +2,7 @@
   "name": "apothem",
   "displayName": "Apothem",
   "version": "1.6.0",
-  "description": "Host-agnostic AI-harness configuration catalog: review and audit slash-commands, research and quality agents, reusable skills, mechanical conformity hooks, and behavioral rules referenced on-demand \u2014 bundled with the self-contained Apothem engine.",
+  "description": "Planning, research, review and audit commands, helper agents, reusable skills, safety hooks and working rules for Claude Code, with the Apothem engine that sets up the same profile in 20 AI coding tools.",
   "author": {
     "name": "Ahmed G. Gad",
     "email": "me@ahmedgad.com",
@@ -18,11 +18,11 @@
     "agents",
     "commands"
   ],
+  "icon": "./icon.png",
   "documentationUrl": "https://apothem.ahmedgad.com/docs",
   "supportUrl": "https://github.com/ahmed-g-gad/apothem/issues",
   "agents": [
     "./agents/citation-auditor.md",
-    "./agents/codebase-explorer.md",
     "./agents/convention-auditor.md",
     "./agents/dependency-auditor.md",
     "./agents/design-critic.md",
@@ -33,8 +33,7 @@
     "./agents/quality-gate.md",
     "./agents/refactor-surgeon.md",
     "./agents/research-scout.md",
-    "./agents/security-scanner.md",
-    "./agents/test-runner.md"
+    "./agents/security-scanner.md"
   ],
   "skills": [
     "./skills/"

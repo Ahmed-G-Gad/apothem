@@ -1,0 +1,38 @@
+---
+title: "Apothem 与手工配置 Muse Code 的对比"
+description: "为 Muse Code 的项目指令和技能手动要写什么、Apothem 为你写什么，以及如何迁移过来。"
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code 在每个文件夹中读取一个指令文件，即 `AGENTS.md`、`CLAUDE.md`、`.agents/AGENTS.md`
+和 `.claude/CLAUDE.md` 中第一个存在的文件（[配置](https://dev.meta.ai/docs/muse-code/configuration)）。
+
+| 项目 | 手动 | 使用 Apothem |
+| --- | --- | --- |
+| 指令 | 上述文件之一 | `.agents/AGENTS.md` 中的一个带标记的区块。区块外你的文本保持不变 |
+| 技能和命令 | `~/.agents/skills/` 中每个一个文件夹 | 写入 `~/.agents/skills/`，所有项目和所有读取它的工具共用一份 |
+| 子代理和钩子 | 在 Muse Code 中设置 | 不安装 |
+
+所有工具的更新、检查和移除方式都相同：参见[手动管理还是用 Apothem](/docs/comparison#by-hand-or-with-apothem)，那里也说明了什么情况下自己编写文件就够了。
+
+## 仍归你管理的内容
+
+- `settings.json`，其中有你的 MCP 服务器和钩子。
+- 你自己的子代理，以及项目的 `AGENTS.md`。
+
+## 迁移过来
+
+把每条所有工具都应遵循的规则写到[你的配置档案](/docs/how-to/editing-the-profile)的 `rules:` 下，其余保持原处。然后：
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+修改配置档案或更新 Apothem 之后，运行 `apothem update --harness muse-code --project <path>`。
+
+如果安装时警告某个 `AGENTS.md` 或 `CLAUDE.md` 遮蔽了 Apothem
+区块，把该文件的文本移到 `.agents/AGENTS.md` 中区块之外的位置，然后删除该文件。其他读取该文件的工具此后就读不到这些文本。
+
+[Muse Code 页面](/docs/harnesses/muse-code)列出了所有文件、限制和已知问题。

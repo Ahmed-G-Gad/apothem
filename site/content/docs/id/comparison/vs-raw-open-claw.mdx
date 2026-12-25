@@ -1,63 +1,46 @@
 ---
-title: "Apothem vs. konfigurasi Open-Claw mentah"
-description: "Memelihara konfigurasi Open-Claw dengan tangan versus mengelolanya melalui profil bersama Apothem."
+title: "Apothem vs konfigurasi mentah Open-Claw"
+description: "Yang Anda tulis manual di openclaw.json dan ruang kerja Open-Claw, yang ditulis Apothem untuk Anda, dan cara beralih."
 machineTranslated: true
-sourceHash: "a63d807f20acee09"
+sourceHash: "94c7d42fedeadfdd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Open-Claw membaca `~/.openclaw/openclaw.json`. Apothem memasang kohor perintah
-dan skill bersama di bawah `~/.openclaw/.apothem/support/skills/` dan menyunting
-dua tempat di `~/.openclaw/openclaw.json`. Apothem menambahkan direktori itu ke
-`skills.load.extraDirs`, agar OpenClaw memuat skill tersebut. Apothem menambahkan
-jalur `apothem/AGENTS.md` ke daftar jalur entri hook
-`hooks.internal.entries.bootstrap-extra-files`, dan membuat entri itu dengan `enabled: true`
-bila belum ada, agar OpenClaw memuat berkas aturan Apothem yang ditulisnya ke setiap
-workspace. `agents.defaults.skills`-nya adalah daftar nama
-yang diizinkan milik Anda dan MCP adalah permukaan CLI, jadi Apothem tidak
-menulis keduanya.
+Open-Claw membaca `~/.openclaw/openclaw.json`, dan berkas instruksi dari setiap
+ruang kerja ([pengaturan skill](https://docs.openclaw.ai/tools/skills-config),
+[berkas ruang kerja](https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap)).
+Dukungan Apothem masih dalam tahap pratinjau.
 
-## Status
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `AGENTS.md` milik ruang kerja | `apothem/AGENTS.md` di setiap ruang kerja, dimuat oleh hook `bootstrap-extra-files`, yang diaktifkan instalasi jika Anda belum memiliki entri untuknya |
+| Skill dan perintah | Folder di `~/.openclaw/skills/` atau sebuah ruang kerja | Di `~/.openclaw/.apothem/support/skills/`, yang ditambahkan instalasi ke `skills.load.extraDirs` |
+| Aturan, agen pembantu, dan hook | Disiapkan di Open-Claw | Berkas referensi di `~/.openclaw/.apothem/support/` |
 
-**Pratinjau.** Adaptor Open-Claw menyasar berkas konfigurasi yang
-terdokumentasi saat ini, permukaan direktori skill tambahan, dan hook
-`bootstrap-extra-files` bawaan. Aturan dimuat melalui berkas workspace
-`apothem/AGENTS.md`; templat, agents, dan materi hook tetap menjadi materi
-pendukung Apothem.
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
 
-## Perbandingan upaya
+## Yang tetap milik Anda
 
-| Tugas | Config tangan mentah | Dikelola Apothem |
-| ---- | --------------- | --------------- |
-| Menulis skill yang dapat dipakai ulang | Menyunting tangan config dan direktori skill | Menulis sekali di korpus bersama |
-| Menjaga kohor selaras dengan lingkungan lain | Manual, per alat | Otomatis saat `apothem update` |
-| Memasang / menghapus config | Manual | `apothem install` / `apothem uninstall` |
-| Memverifikasi config sudah benar | Inspeksi manual | `apothem verify --harness open-claw` |
+- `AGENTS.md` milik tiap ruang kerja, dan setiap kunci lain di `openclaw.json`.
+- Server MCP, yang dikelola perintah `openclaw mcp`, dan daftar skill yang diizinkan
+  `agents.defaults.skills`.
+- Skill milik Anda yang namanya sama dengan skill Apothem: Open-Claw membaca
+  `skills.load.extraDirs` paling akhir, sehingga milik Anda yang dipakai.
+- Jangan simpan berkas Anda sendiri di `~/.openclaw/apothem/rules/`: setiap instalasi dan pembaruan
+  mencadangkan lalu menghapus apa yang tidak ditaruh Apothem di sana.
 
-## Apa yang dikelola Apothem
+## Beralih ke Apothem
 
-Adaptor Open-Claw menulis `openclaw.json`, membungkus perintah garis miring
-Apothem sebagai skill, menyalin skill Apothem ke direktori pendukung yang
-direferensikan, dan menjaga aturan, templat, agents, dan materi hook di bawah
-pohon pendukung Apothem. Adaptor ini juga menulis `apothem/AGENTS.md` ke setiap
-workspace dan mendaftarkannya pada hook `bootstrap-extra-files` bawaan, agar
-OpenClaw memuat aturan Apothem tanpa mengubah `AGENTS.md` milik workspace itu sendiri.
-OpenClaw membaca `skills.load.extraDirs` setelah sumber workspace-nya, `~/.agents/skills`,
-dan `~/.openclaw/skills`, sehingga skill dengan nama yang sama di salah satunya
-digunakan sebagai ganti salinan Apothem.
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
 
-## Jalur migrasi
+```bash
+apothem install --harness open-claw
+apothem verify --harness open-claw
+```
 
-1. Jalankan `apothem profile init` untuk membuat profil bersama jika Anda belum
-   melakukannya.
-2. Pindahkan skill atau prompt perintah Open-Claw yang dapat dipakai ulang ke
-   korpus bersama.
-3. Jalankan `apothem install --harness open-claw` untuk merender konfigurasi
-   native dan direktori skill pendukung.
-4. Jalankan `apothem verify --harness open-claw` untuk mengonfirmasi bahwa
-   konfigurasi sudah mendarat.
+Jalankan `apothem update --harness open-claw` setelah Anda mengubah profil atau memperbarui
+Apothem.
 
-## Baca berikutnya
-
-- [Referensi adaptor Open-Claw](/docs/harnesses/open-claw)
-- [Ikhtisar perbandingan](/docs/comparison)
+[Halaman Open-Claw](/docs/harnesses/open-claw) memuat setiap berkas, batas, dan masalah yang diketahui.

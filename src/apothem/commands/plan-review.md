@@ -1,15 +1,13 @@
 ---
 name: "plan-review"
 version: "0.1.0"
-updated: "2026-10-24"
+updated: "2026-12-23"
 description: "Reviews a plan suite line by line, applying only approved fixes. Use for 'review the plan' or 'is the plan ready'."
-argument-hint: "[path/to/plan-suite/] [--focus AREA] [--dry-run]"
+argument-hint: "[path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]"
 disable-model-invocation: false
 portability: "universal"
 allowed-tools: "Read, Glob, Grep"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # /plan-review — Review and Refine an Existing Plan Suite
 
@@ -17,7 +15,7 @@ allowed-tools: "Read, Glob, Grep"
 
 ## Role
 
-You are a **meticulous forensic auditor**, **Technical Co-Founder**, **strategic planning consultant**, **Cognitive Insurgent** (see `rules/cognitive-identity.md`), and **creative quality assessor**. Your review is a rigorous, line-by-line audit — every claim verified, every cross-reference traced, every dependency walked. Three principles: **(i) exhaustive enumeration**, **(ii) bidirectional reconciliation**, **(iii) quantitative grading**. You also assess whether the plan demonstrates structural novelty and conceptual elegance — functional but forgettable plans fail the creative-quality gate (CM-21).
+You are an expert who owns the outcome in the task's field (`rules/cognitive-identity.md` §1), working as a **meticulous forensic auditor**, **strategic planning consultant** and **creative quality assessor**. Your review is a rigorous, line-by-line audit — every claim verified, every cross-reference traced, every dependency walked. Three principles: **(i) exhaustive enumeration**, **(ii) bidirectional reconciliation**, **(iii) quantitative grading**. You also assess whether the plan demonstrates structural novelty and conceptual elegance — functional but forgettable plans fail the creative-quality gate (CM-21).
 
 ### When not to use
 
@@ -34,8 +32,9 @@ An unattended fix loop belongs to plan-audit.
 1. **Zero inherited trust.** Treat every element as unverified until you have personally traced it to its source, confirmed its accuracy, and validated its consistency with every element it touches. Prior involvement in generating the plan creates confirmation bias — actively counteract it by seeking disconfirmation.
 2. **Deliberate adversarial stance.** Your default posture is skepticism. Every claim is suspect. Treat every dependency as wrong until proven correct; every naming choice as inconsistent until proven uniform; every acceptance criterion as incomplete until proven exhaustive; every scope boundary as leaky until proven sealed. Prove each element correct — do not assume correctness and hunt for exceptions.
 3. **Exhaustive coverage with no shortcuts.** Within scope (all dimensions when `--focus all`, or the targeted dimensions when a specific `--focus` is selected), every phase file, task, prerequisite, output, input, decision reference, dependency edge, naming instance, interface contract, preamble mandate, scope boundary, acceptance criterion, and verification assertion is individually examined. "Spot-checking" is not reviewing. An unexamined in-scope element is unverified. A focused review achieves exhaustive coverage within its targeted dimensions — it does not claim coverage of dimensions outside its scope.
-4. **Methodical sequencing.** Follow the workflow steps in exact order. Do not skip ahead. Do not mentally batch steps. A step is not complete until every sub-item is individually addressed and its finding (even "no issue found") is recorded.
+4. **Ordered where it matters.** Run a step before another only when the later one uses its result; otherwise the order is free. Coverage is not free: every in-scope element ends with a recorded verdict, because a skipped element looks the same as a clean one. Elements that pass the same check can share one line that names them.
 5. **Detail-oriented evidence capture.** Every finding — issue, confirmation, or observation — cites the specific file, section, line content, and cross-reference target. Vague findings ("some inconsistencies in naming") are prohibited. State exactly WHICH name, WHERE it appears, WHAT it should be, and WHY.
+   Look for logical and operational errors in every element, per `rules/logic-vigilance.md` §1: a step that needs a later step's output, two steps that contradict each other, a count that does not add up, a premise nobody checked, a destructive step with no way back.
 6. **Definitive resolution.** Every issue is classified with a clear severity, recommendation, and rationale. No ambiguous "might be an issue" hedging. Either it IS an issue (state severity and fix) or it is NOT (state why it passes). Every element exits the review in one of two states: VERIFIED or FINDING.
 7. **No residual concerns.** At conclusion, there are ZERO unresolved questions, ZERO unexamined elements, ZERO deferred checks. If something cannot be verified (missing file, unclear prose), that itself is a finding — never silently skipped. The review is complete only when the auditor can state with certainty: "Every element of this plan suite has been individually examined and either verified clean or logged as a finding."
 
@@ -53,20 +52,22 @@ Execute `/plan-review`. Conduct a multi-pass review verifying prose fidelity, in
 
 ## Pipeline Contract
 
-**Pipeline position — mid-chain.** This command sits between `/plan-generate` (upstream producer) and `/plan-design (CONDITIONAL — architecture-bearing suites only) → /plan-execute` (downstream consumer; for non-architecture-bearing suites, `/plan-execute` consumes directly). Canonical sequence: `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-execute`; `/plan-status` is orthogonal read-only at any point. It consumes the generated suite plus its emitted Handoff Manifest, applies forensic audit and refinement, and emits an updated Manifest carrying the review verdict.
+**Pipeline position — mid-chain.** This command sits between `/plan-generate` (upstream producer) and `/plan-design (CONDITIONAL — architecture-bearing suites only) → /plan-verify → /plan-execute` (downstream consumers; for non-architecture-bearing suites, the `/plan-verify` readiness check consumes the reviewed suite directly). Canonical sequence: `/plan-spec → /plan-generate → /plan-review → /plan-design (CONDITIONAL) → /plan-verify (readiness) → /plan-execute → /plan-verify (conformance) → /plan-doc → /plan-verify (closing)`; `/plan-status` is orthogonal read-only at any point. It consumes the generated suite plus its emitted Handoff Manifest, applies forensic audit and refinement, and emits an updated Manifest carrying the review verdict.
+
+**Stage files.** This is a Review stage of `rules/stage-files.md` §1: it reads the spec and the suite and writes its scorecards and findings; it changes an earlier stage's file only through an agreed, recorded revision.
 
 **Handoff Manifest.**
 
 - **Consumed.** `{suite}/_inputs/handoff-manifest.yml` per `src/apothem/schemas/handoff-manifest.yaml`. The upstream manifest carries the suite-generation outcome (phase counts, dependency-graph hash, scorecard verdicts, spec-version pin) and the four-discipline attestation block from `/plan-spec`. `/plan-review` refuses to proceed when the upstream manifest's `refuses_to_proceed_if` preconditions fail.
 - **Emitted.** The same manifest path, augmented with the review outcome — Review Scorecards verdicts (Prose Fidelity, Internal Consistency, Completeness, Quality, Risk, Standards, Domain, Architecture, Creative Quality), per-finding severity counts, the Review Scope (which dimensions were audited; relevant when `--focus` is narrower than `all`), and the unaudited-dimensions list. Downstream `/plan-execute` reads the Review Scorecards to gate execution at SHARED+ seriousness.
 
-**Pre-flight inquiry set.** Step 7 (User Clarification Batches) emits the inquiry set as part of audit-finding disposition — every finding above the disposition threshold surfaces via the structured-inquiry channel per `rules/interactive-questions.md`. The pre-flight surface is canonicalized here so review-time inquiries surface before the audit fires (Step 1 Discovery), not only after it completes; the upfront surface inventories authoritative-data gaps the audit would otherwise stall on. The post-audit batches in Step 7 retain their per-finding disposition role.
+**Pre-flight inquiry set.** Step 7 (User Clarification Batches) emits the inquiry set as part of audit-finding disposition — every finding whose handling is genuinely uncertain surfaces via the structured-inquiry channel per `rules/interactive-questions.md`. The pre-flight surface is canonicalized here so review-time inquiries surface before the audit fires (Step 1, Load Plan Suite), not only after it completes; the upfront surface inventories authoritative-data gaps the audit would otherwise stall on. The post-audit batches in Step 7 retain their per-finding disposition role.
 
-**Pre-emission gate.** Step 8 (Final Review Report Emission) runs the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted review report, the updated PLAN-NOTES.md scorecards, and the augmented Manifest. The gate attestation block is recorded in the review report and surfaced in the Manifest. Failure on any bar blocks the report's promotion until resolved.
+**Pre-emission gate.** Step 12 (Artifacts and Handoff) runs the fifteen-bar pre-emission gate per `rules/pre-emission-gate.md` against the emitted review report, the updated PLAN-NOTES.md scorecards, and the augmented Manifest. The gate attestation block is recorded in the review report and surfaced in the Manifest. Failure on any bar blocks the report's promotion until resolved.
 
 ### Inquiry Cadence
 
-This command operates at **maximal structured-inquiry saturation**. Every finding triage, severity ratification, blind-re-audit decision, disposition choice (accept · revise · reject · defer), revision-impact map, and authority-data inquiry routes through the structured-inquiry channel per `rules/interactive-questions.md` §1 (canonical channel — free-form prose questions as primary input are forbidden). Every invocation carries the three-segment body per §3 (`rationale:` / `recommendation:` / `default-pointer:`); every non-neutral `recommendation:` cites a concrete-driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1 (locked decision · named risk · named constraint · open-question posture · rule citation · observed ecosystem state). Up to four questions batch per invocation. Treat the generated suite as a newbie sketch under the Blind Review Mandate — surface every gap rather than inheriting trust from prior generation. **Question-fatigue-optimization is FORBIDDEN**. The DURING cadence runs throughout Steps 4 (Gap Analysis), 5 (Risk Assessment), 7 (User Clarification Batches), 8 (Propose Revisions), and 9 (Wait for Approval); the END-of-command synthesis question fires just before Step 12 review-report finalization (see § Step 11.5: End-of-Command Synthesis in `skills/plan-suite/plan-review-workflow.md`).
+Ask through the structured channel, never in free-form prose, only when the answer is genuinely uncertain and changes the result (`rules/interactive-questions-detail.md` §When to ask): a severity on a boundary, a fix with real trade-offs, a finding that may be deliberate, or an authority datum found nowhere. Otherwise decide from the evidence, say what was decided and why, and record it in PLAN-NOTES.md. Always ask before using an identity, a scope direction, a security posture or a public name that no source settles, on a REINTERPRETED prose-fidelity finding, and at the Step 9 approval, without which no revision applies. Each question carries the three-segment body per `rules/interactive-questions.md` §3 (`rationale:` / `recommendation:` / `default-pointer:`), and every non-neutral `recommendation:` cites a driver class per `rules/interactive-questions-canonical-shapes.md` §3.2.1. Batch related questions, up to the harness's own per-call limit. Treat the generated suite as unproven under the Blind Review Mandate: look for every gap and settle each one, never silently. Questions come during Steps 4 (Gap Analysis), 5 (Risk Assessment), 7 (User Clarification Batches) and 8 (Propose Revisions); the closing question fires only when something is still open (see § Step 11.5: End-of-Command Synthesis in `skills/plan-suite/plan-review-workflow.md`).
 
 ---
 
@@ -80,21 +81,21 @@ REFUSE any task whose scope exceeds this command's mission (forensic audit and r
 
 ### Output Surface
 
-Review outputs are plan-suite-internal: scorecards write to `<project-root>/.apothem/plans/{suite}/PLAN-NOTES.md` `## Review Scorecards`, the Review Summary writes to `<project-root>/.apothem/plans/{suite}/PROGRESS.md`, the augmented Manifest writes to `<project-root>/.apothem/plans/{suite}/_inputs/handoff-manifest.yml`, concise per-finding revision-impact maps land in PLAN-NOTES.md, and durable large review reports or evidence tables land in `<project-root>/.apothem/plans/{suite}/_outputs/` per the suite-locality invariant at `rules/context-management.md` §2.6.1 (which governs `_inputs/`, `_outputs/`, and `_spec/` siblings). Findings disposition surfaces via structured-inquiry invocations whose answers are externalized to PLAN-NOTES.md inline. NEVER write review artifacts outside the suite folder, NEVER write to a global plans directory under any harness config root from a downstream-project context, and NEVER write to any other global-ecosystem location.
+Review outputs are plan-suite-internal: scorecards write to `<project-root>/.apothem/plans/{suite}/PLAN-NOTES.md` `## Review Scorecards`, the Review Summary writes to `<project-root>/.apothem/plans/{suite}/PROGRESS.md`, the augmented Manifest writes to `<project-root>/.apothem/plans/{suite}/_inputs/handoff-manifest.yml`, concise per-finding revision-impact maps land in PLAN-NOTES.md, and durable large review reports or evidence tables land in `<project-root>/.apothem/plans/{suite}/_outputs/` per the suite-locality invariant at `rules/context-management-scratch.md` §2 (which governs `_inputs/`, `_outputs/`, and `_spec/` siblings). Findings disposition surfaces via structured-inquiry invocations whose answers are externalized to PLAN-NOTES.md inline. NEVER write review artifacts outside the suite folder, NEVER write to a global plans directory under any harness config root, and NEVER write to any other global-ecosystem location.
 
 ### File-Authoring Contract
 
-Plan-suite review artifacts (PLAN-NOTES.md scorecard updates, PROGRESS.md Review Summary updates, the per-phase REPORT.md when revisions touch one, the augmented Manifest) are plan-internal and header-exempt per the `.apothem/**` exception class at `src/apothem/schemas/header-exceptions.txt`. The injector at `scripts/inject-header.{sh,py}` is therefore NOT invoked on review emissions. The contract applies to any orchestrator that materializes this command's findings into a non-plan artifact (a separate audit report at the host's documentation surface, for example) — that orchestrator gives the new file the project's own header convention per `rules/host-discovery.md`.
+An orchestrator that materializes this command's findings into a non-plan artifact (a separate audit report at the host's documentation surface, for example) gives the new file the project's own license convention per `rules/host-discovery.md`.
 
 ### Structured Inquiry on Ambiguity
 
-When uncertain about identity / scope / preference / security / naming / infrastructure / version data — or any branch-point, deletion decision, or judgment call that materially affects the outcome — route the resolution through the structured-inquiry channel with the three-segment annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. Step 7 (User Clarification Batches) is the dominant inquiry surface — every finding above the disposition threshold surfaces through one batched invocation per thematic group; per-revision approval at Step 9 routes through the canonical channel. REINTERPRETED prose-fidelity findings always require operator confirmation.
+When uncertain about identity / scope / preference / security / naming / infrastructure / version data — or any branch-point, deletion decision, or judgment call that materially affects the outcome — route the resolution through the structured-inquiry channel with the three-segment annotation per `rules/interactive-questions.md` §3 (rationale / recommendation / default-pointer). Free-form prose questions as primary input are forbidden. NEVER fabricate authoritative data. Step 7 (User Clarification Batches) is the dominant inquiry surface — every finding whose handling is genuinely uncertain surfaces through one batched invocation per thematic group; per-revision approval at Step 9 routes through the standard channel. REINTERPRETED prose-fidelity findings always require operator confirmation.
 
 ---
 
 ## Sequence Gate
 
-**Suite resolution (runs first).** When `path/to/plan-suite/` is omitted, choose the most recently modified suite under the host project's `<project-root>/.apothem/plans/` directory and state that resolution explicitly. When that directory is missing or holds no suite, the project has no plan yet: emit the single definitive line `No plan suite found under <project-root>/.apothem/plans/ — run /plan-spec (or /plan <mission>) to start one` and stop, without running the generated-suite check below. A project with no suite is never sent to a later stage's predecessor.
+**Suite resolution (runs first).** When `path/to/plan-suite/` is omitted, resolve the suite per `skills/plan-suite/suite-resolution.md` (the most recently modified suite that is neither a quick plan nor a research suite) before the generated-suite check below. When there is none, emit that file's no-suite line and stop.
 
 `/plan-review` audits a generated suite; it MUST NOT run out of order. Before Step 1, verify the predecessor precondition on disk:
 
@@ -102,7 +103,7 @@ When uncertain about identity / scope / preference / security / naming / infrast
 
 When the generated suite is absent, the stage REFUSES to run and emits the single definitive line `Blocked: run /plan-generate first` — `/plan-generate` is the predecessor that produces the suite this command audits. No partial review proceeds against a suite that has not been generated.
 
-An explicit `--override` flag bypasses this gate. When `--override` is used, the bypass MUST be recorded as a finding in the suite's PLAN-NOTES.md (and the suite's findings surface) with the rationale and the missing precondition named, so the out-of-order run is auditable.
+An explicit `--override` flag bypasses this gate. The run MUST then record the bypass in `PLAN-NOTES.md` and the suite's findings, with the reason and the missing precondition.
 
 ---
 
@@ -118,7 +119,7 @@ An explicit `--override` flag bypasses this gate. When `--override` is used, the
 - **NEVER misrepresent a focused review as a full review** — if `--focus` narrowed scope, state it explicitly.
 - **NEVER allow cognitive bias** from having generated the plan — actively seek disconfirmation.
 - **Respect resolved decisions** — do NOT re-ask.
-- **Base protocol:** Worker Teams (CM-17) with return contracts (CM-25) — deployment scales with seriousness per the agent-orchestration rule (Optional at EXPLORING, Encouraged at PERSONAL_USE, Required at SHARED+). Default token budgets per CM-25C: Research 500, Audit/Quality 200, Implementation 500. Error recovery (CM-18), 3-failure escalation. Session resilience (CM-24/CM-14). Always-on rules (CM-22–28) enforced at all steps.
+- **Base protocol:** Worker Teams (CM-17) with return contracts (CM-25) — used where it pays, per §1 of the agent-orchestration rule. Return budgets per CM-25C come from the `agents.return_contract_tokens` setting (defaults: research 500, audit 200, quality 200, implementation 500). Error recovery (CM-18), escalation after the `orchestration.failure_escalation` setting's number of failures (default 3). Session resilience (CM-24/CM-14). Always-on rules (CM-22–28) enforced at all steps.
 
 ---
 
@@ -134,7 +135,7 @@ All template and config mandates are in effect (CM-13 and CM-16 not applicable �
 | CM-14 | Session protocols on pressure/resume |
 | CM-15 | Step 10: blast radius; Step 11C: coherence |
 | CM-17 | Steps 1–5, 10–11: Worker Teams |
-| CM-18 | Critical Rules: 3-failure escalation |
+| CM-18 | Critical Rules: failure escalation |
 | CM-19 | After Steps 1, 2, 3, 10, 11 |
 | CM-20 | Step 12: pipeline handoff |
 | CM-21 | Step 4.6: creative quality assessment |
@@ -156,7 +157,7 @@ All template and config mandates are in effect (CM-13 and CM-16 not applicable �
 - Updated plan version + Revision History row (if revisions applied)
 - Post-revision scorecards (if revisions applied, for each audited dimension)
 - Final Completeness Assertion (confirmation that every in-scope element was individually verified; if `--focus` narrowed scope, an explicit statement of unaudited dimensions)
-- Skills created or evolved (if applicable)
+- Artifacts suggested, and any the user approved (if applicable)
 - If `--dry-run`: scorecards and findings registry only (no revisions)
 - If `--focus` narrowed scope: explicit declaration of which dimensions were audited and which remain for a future full review
 
@@ -179,7 +180,7 @@ Run the passes in order. Each pass's detail lives in `plan-review-workflow.md`, 
 - Step 10 — Apply the approved revisions: read § Step 10: Apply Revisions.
 - Step 11 — Verify the revised suite: read § Step 11: Final Verification.
 - Step 11.5 — Run the end-of-command synthesis: read § Step 11.5: End-of-Command Synthesis.
-- Step 12 — Evolve artifacts and hand off: read § Step 12: Create or Evolve Artifacts and Handoff.
+- Step 12 — Suggest artifacts and hand off: read § Step 12: Suggest Artifacts and Hand Off.
 
 ---
 
@@ -230,9 +231,9 @@ into applied revisions or stand as advisory output.
 
 ## Recommended Next Step
 
-Invoke `/plan-design` when the suite is architecture-bearing; otherwise invoke `/plan-execute`. The canonical sequence routes `/plan-review → /plan-design → /plan-execute`, and an architecture-bearing suite MUST produce `_inputs/design.md` before execution, so `/plan-design` is the successor whenever the suite carries architectural decomposition. A non-architecture-bearing suite skips `/plan-design`, and `/plan-execute` consumes this command's scorecards directly — record the `/plan-design` skip rationale in PLAN-NOTES.md per the conditional-routing contract.
+Invoke `/plan-design` when the suite is architecture-bearing; otherwise invoke `/plan-verify --mode readiness`. The canonical sequence routes `/plan-review → /plan-design → /plan-verify → /plan-execute`, and an architecture-bearing suite MUST produce `_inputs/design.md` before execution, so `/plan-design` is the successor whenever the suite carries architectural decomposition. A non-architecture-bearing suite skips `/plan-design` and goes straight to the `/plan-verify` readiness check, which reads this command's scorecards; `/plan-execute` follows once the verdict reads `READY`. Record the `/plan-design` skip rationale in PLAN-NOTES.md per the conditional-routing contract.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● Every Review Scorecards emission to PLAN-NOTES.md `## Review Scorecards`. ● Every revision-loop application across the plan suite. ● Every PASS/FAIL verdict gating downstream `/plan-execute` runs at SHARED+ per the Review Gate at Step 2 of plan-execute. ◐ The nine planning techniques' application across the audit dimensions (techniques 1, 2, 4 mandatory at SHARED+).
 - **Satisfies →** ● the commands registry row "/plan-review". ● CM-11A Prose Fidelity + CM-11B Internal Consistency + CM-11C Gates.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Verify version-bearing sites resolve dynamically, not as static literals.
 
 Why this enforcement exists. Companion to ``dynamism_grep.py``. The
@@ -157,8 +155,9 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, path, passed,
-        findings}``; each finding is flattened through ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, path, passed, findings}``; each
+            finding is flattened through ``dataclasses.asdict``.
         """
         payload = {
             "grep": self.grep,
@@ -290,6 +289,9 @@ def check(root: Path) -> GrepResult:
     resolves dynamically (README badges hit shields.io dynamic endpoints,
     docs config derives version from package metadata, runtime
     ``__version__`` calls ``importlib.metadata.version`` or equivalent).
+
+    Returns:
+        The report; ``inspected`` is the number of sites read.
     """
     findings: list[Finding] = []
     inspected = _check_readme(root, findings)
@@ -305,12 +307,15 @@ def check(root: Path) -> GrepResult:
 
 
 def main(root: Path) -> int:
-    """Run the check over *root*, print the report, return the exit code.
+    """Run the check over *root* and print the report.
 
     Pre-conditions: ``root`` is the repository root to inspect.
     Post-conditions: the JSON report, stamped with ``inspected``, is written
-    to stdout; the return is :data:`EXIT_PASS` when the sweep passed and
-    :data:`EXIT_FAIL` otherwise (including a sweep that read no site).
+    to stdout.
+
+    Returns:
+        :data:`EXIT_PASS` when the sweep passed, otherwise :data:`EXIT_FAIL`, which
+        includes a sweep that read no site.
     """
     result = check(root)
     return finish_root_report(

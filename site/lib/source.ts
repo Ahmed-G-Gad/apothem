@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The content loader: every docs page and the page tree of each language.
 
 import { docs } from '@/.source/server';
 import { loader } from 'fumadocs-core/source';

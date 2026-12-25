@@ -1,84 +1,40 @@
 ---
 title: "Apothem-Dokumentation"
-description: "Ein einziges gemeinsames Profil, materialisiert in siebzehn Harnesses. Beginne hier: Installation, Nutzung, Harness-Abdeckung, der Befehlsfluss und die vollständige Referenz."
+description: "Ein gemeinsames Profil, materialisiert in zwanzig Harnesses. Hier beginnen Installation, Verwendung, Harness-Abdeckung, die Befehls-Pipeline und die vollständige Referenz."
 machineTranslated: true
-sourceHash: "0441a6b1ecc8cd6c"
+sourceHash: "364862299876560b"
 ---
 
-{/* SPDX-License-Identifier: MIT */}
+Schreiben Sie ein Profil, `~/.config/apothem/profile.yaml`, und Apothem richtet daraus Ihre
+Coding-Assistenten ein: Claude Code, Grok Build, Gemini CLI, GitHub Copilot, Codex, Windsurf,
+Zed und dreizehn [weitere](/docs/harnesses).
 
-Apothem ist ein host-unabhängiger Harness-Konfigurationsmanager. Du
-schreibst ein einziges gemeinsames Profil in `~/.config/apothem/profile.yaml`,
-und Apothem materialisiert es in die native Konfigurationsfläche von siebzehn
-Harnesses: Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex,
-Windsurf, Zed und den Rest des registrierten Katalogs.
+Jedes Werkzeug erhält Ihre Identität, Vorlieben und Regeln sowie das, was Apothem mitbringt:
+Regeln, Skills, Subagenten, Slash-Befehle, Hooks und Ausgabestile. Alles wird im eigenen
+Format des Werkzeugs geschrieben. Wofür ein Werkzeug kein Format hat, das kommt in einen
+Ordner von Apothem, auf den die Anweisungsdatei des Werkzeugs verweist. Das Profil kann auch
+Ihre MCP-Server enthalten.
 
-Die Einheit, die Apothem synchronisiert, ist breiter als nur die Regeln: Regeln,
-Skills, Subagenten, Slash-Befehle, Hooks, Output-Styles, Statuslines, Templates,
-Konformitätsvalidatoren, Schemas, Anweisungs-Templates je Harness
-und das Settings-Template von Claude Code reisen gemeinsam als ein einziges
-geregeltes Korpus. Es wird in das native Format jedes Harness materialisiert oder
-in einen Apothem-eigenen Unterstützungs-Teilbaum, wenn das Werkzeug kein passendes
-Primitiv besitzt. Das gemeinsame Profil trägt außerdem die Definitionen der
-MCP-Server.
+## Neu hier
 
-## Neu hier? Beginne in zwei Schritten
+1. [Wählen Sie, wie Sie installieren](/docs/install#choose-a-channel). Jeder Weg braucht
+   Python 3.10 oder neuer; die Seite führt auf, was jeder Weg sonst noch braucht.
+2. Folgen Sie dem [Schnellstart](/docs/install/quickstart) oder dem
+   [Tutorial](/docs/tutorials/getting-started) für dieselben Schritte mit mehr Erklärung.
 
-1. **[Installation](/docs/install/quickstart)** — wähle einen Installationsweg
-   (werkzeugeigene Plugins und Erweiterungen, `npx` oder Ein-Schritt-Skripte) und
-   führe den geführten ersten Schritt aus. Jeder Weg benötigt System-Python 3.10
-   oder neuer (mit `click` und `rich`); der `npx`-Kanal und die
-   Erweiterungskanäle benötigen zusätzlich [Node.js](https://nodejs.org/) 18 oder
-   neuer.
-2. **[Zum ersten funktionierenden Lauf](/docs/tutorials/getting-started)** —
-   schreibe ein gemeinsames Profil, materialisiere daraus die native Konfiguration
-   eines Harness und verifiziere das Ergebnis. Etwa fünfzehn Minuten, Ende zu Ende.
+## Finden, was Sie brauchen
 
-## Wie Apothem funktioniert
-
-- **Ein Profil, viele native Konfigurationen.** Du schreibst die Absicht einmal;
-  Apothem übersetzt sie in die native Konfigurationsfläche jedes Werkzeugs — ohne
-  Vereinheitlichung auf den kleinsten gemeinsamen Nenner. Siehe
-  [host-unabhängige Haltung](/docs/concepts/ai-platform-agnosticism).
-- **Die Betriebsschleife: planen → härten → ausliefern.** Ein Planungsfluss
-  (`/plan`) führt eine Änderung durch Spezifikation, Generierung, Review und
-  Ausführung; ein Härtungsfluss (`/fortress`) treibt diese Arbeit in einen
-  release-gesicherten Zustand; das Release-Gate schließt die Schleife. Siehe
-  [den Befehlsfluss](/docs/pipeline).
-- **Arbeit, die Grenzen überdauert.** Langlaufende Arbeit lagert ihren vollen
-  Zustand in eine projektlokale `.apothem/plans/`-Suite aus, sodass eine frische Sitzung
-  auf jedem Konto oder Rechner sie an Ort und Stelle fortsetzt. Siehe
-  [fortsetzbare Planung](/docs/concepts/resumable-planning).
-
-## Beginne hier
-
-- **[Installation](/docs/install/quickstart)** — die Installationswege
-  (werkzeugeigene Plugins und Erweiterungen, `npx`, Ein-Schritt-Skripte) und ein
-  geführter erster Lauf.
-- **[Nutzung](/docs/usage/getting-started)** — schreibe dein Profil, installiere
-  es über alle Harnesses hinweg, verifiziere und aktualisiere es.
-- **[Harnesses](/docs/harnesses)** — der Katalog von siebzehn Harnesses mit der
-  nativen Fläche jedes Werkzeugs und seinem Umwandlungsverhalten.
-- **[Der Befehlsfluss](/docs/pipeline)** — die Stufen der Flüsse `/plan` und
-  `/research` sowie die Audit-Review-Sequenz, mit den Orchestratoren `/audit` und
-  `/fortress`, die sie umhüllen.
-
-## Geh in die Tiefe
-
-- **[Konzepte](/docs/concepts/ai-platform-agnosticism)** — das gemeinsame
-  Profil, die Harness-Adapter und das Materialisierungsmodell.
-- **[Architektur](/docs/architecture)** — die Struktur des Quellcodes, die
-  Adapter-Abstraktion, die eigenständige Laufzeit und der CI/CD-Fluss.
-- **[Referenz](/docs/reference)** — die CLI, das Profilschema, die Regeln, die
-  Fähigkeiten, die Befehle, die Hooks und die Ausgabestil-Kataloge.
-- **[Wie Apothem im Vergleich abschneidet](/docs/comparison)** — eine ehrliche
-  Differenzierungsmatrix mit namentlich genannten Mitbewerbern.
-
-## Governance und Sicherheit
-
-- **[Governance](/docs/governance)** — das Disziplinregister, das
-  Konformitäts-Gate und die Versionsfassade.
-- **[Sicherheit](/docs/security)** — die Lieferketten-Haltung und die
-  Sicherheitsrichtlinie.
-- **[Änderungsprotokoll](/docs/changelog)** — die Versionshinweise, aktuelle
-  Version zuerst.
+| Sie möchten | Gehen Sie zu |
+| --- | --- |
+| Eine Aufgabe erledigen: ein Werkzeug hinzufügen, das Profil ändern, aktualisieren, deinstallieren | [Anleitungsrezepte](/docs/how-to) |
+| Regeln, Pläne oder Hooks schreiben | [Verwendung](/docs/usage) |
+| Sehen, was Apothem für Ihr Werkzeug schreibt | [Harnesses](/docs/harnesses) |
+| Arbeit mit `/plan`, `/research` und `/audit` planen, bauen und prüfen | [Befehls-Pipeline](/docs/pipeline) |
+| Lange Arbeit über Sitzungen und Rechner hinweg weiterführen | [Fortsetzbare Planung](/docs/concepts/resumable-planning) |
+| Einen Befehl, eine Option oder ein Profilfeld nachschlagen | [CLI-Referenz](/docs/cli-reference), [Referenz](/docs/reference) |
+| Ein Problem beheben | [Fehlerbehebung](/docs/install/troubleshooting) |
+| Verstehen, wie es aufgebaut ist | [Architektur](/docs/architecture) |
+| Es mit anderen Werkzeugen vergleichen | [Vergleich](/docs/comparison) |
+| Ein Release prüfen oder ein Sicherheitsproblem melden | [Sicherheit](/docs/security) |
+| Sehen, wie das Projekt geführt wird | [Governance](/docs/governance) |
+| Sehen, was sich geändert hat | [Changelog](/docs/changelog) |

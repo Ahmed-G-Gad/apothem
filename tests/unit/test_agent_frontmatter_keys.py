@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Agent frontmatter uses documented fields with documented values.
 
 Claude Code documents ``memory`` as a persistent-memory scope taking ``user``,

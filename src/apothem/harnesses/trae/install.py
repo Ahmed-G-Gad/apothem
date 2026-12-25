@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Install logic for the trae harness adapter.
 
-Materializes the apothem Trae rules surface into the operator-supplied
+Materializes the Apothem Trae rules surface into the operator-supplied
 project root. Trae's canonical rules surface is the project-scope
 Markdown format at ``<project>/.trae/rules/*.md`` (per
 https://docs.trae.ai/ide/rules). The adapter writes a dedicated

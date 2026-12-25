@@ -1,33 +1,60 @@
 ---
 title: "Commit-Konventionen"
-description: "Legt das Format der Commit-Nachrichten, die Release-Markierung, die Disziplin der ausschließlich menschlichen Autorschaft und die Kadenz pro Aufgabe für git-Artefakte und Versionskontrolle fest."
+description: "Format der Commit-Nachricht, ausschließlich menschliche Autorschaft, Release-Tags und Zeitpunkt des Commits für das Apothem-Repository und was jedes davon prüft."
 machineTranslated: true
-sourceHash: "133b64ee26335828"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Kanonische Referenz für git-Commit-Nachrichten, Release-Tags und Autorschaftsdisziplin.** Die Zusammenfassung in [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions ist die Inline-Deklaration; diese Seite ist die eigenständige Referenz, die nachgelagerte Mitwirkende zitieren.
-
+sourceHash: "6790e264d2764955"
 ---
 
-## 1. Conventional Commits
+## Nachricht
 
-Commit-Betreffe folgen der **Conventional-Commits**-Form: `<type>(<scope>): <subject>`. Die geschlossene `<type>`-Menge ist `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}`. Der `<scope>` ist die Oberfläche, die der Commit berührt (z. B. `feat(conformity)`, `docs(adr)`, `fix(ci)`); der Scope wird nur bei übergreifenden Änderungen weggelassen, die sich nicht lokalisieren lassen.
+```text
+<type>(<scope>): <subject>
 
-Der Betreff ist im Imperativ, klein nach dem type/scope-Doppelpunkt, ohne abschließenden Punkt und unter 72 Zeichen. Der Body — durch eine Leerzeile vom Betreff getrennt — erklärt, **warum** die Änderung existiert, nicht was der Diff geändert hat; der Diff ist selbst die kanonische Aufzeichnung des Was.
+<why the change exists>
+```
 
-## 2. Autorschaftsdisziplin (nur Menschen)
+| Teil | Regel |
+|---|---|
+| Typ | `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `ci`, `build`, `style`, `revert` oder `release` |
+| Scope | Was der Commit berührt, etwa `conformity` oder `adr`. Nur bei einer Änderung weglassen, die das ganze Repository durchzieht. |
+| Betreff | Imperativ, nach dem Doppelpunkt kleingeschrieben, ohne Schlusspunkt |
+| Erste Zeile | Höchstens 72 Zeichen. An den Titel eines Pull Requests wird beim Merge ` (#<number>)` angehängt, und das zählt mit. |
+| Textkörper | Warum, nicht was: Das Was zeigt der Diff |
 
-Jede Autorschaftsoberfläche in jedem git-Artefakt (Commit-Betreff, Commit-Body, `Author:`-Feld, `Co-Authored-By:`-Trailer, `Signed-off-by:`-Trailer, Branch-Name, Tag-Name, Tag-Annotation, Stash-Name, git-notes-Body, PR-Titel, PR-Beschreibung) nennt **nur menschliche Mitwirkende**. Die Laufzeit des Harness schreibt sich selbst, dem zugrundeliegenden Sprachmodell, der Laufzeit / Umgebung / IDE / Erweiterung / dem Anbieter oder jedem anderen automatisierten Werkzeug niemals eine dieser Oberflächen zu. Zu den verbotenen Mustern gehören `Co-Authored-By: <model-name>`, `Co-Authored-By: <noreply@*-vendor.com>`, Body-Narrative wie `generated with X` oder `co-authored by an automated helper` und jeder Betreffzeilen-Marker, der nicht-menschliche Autorschaft signalisiert. Die vollständige Spezifikation befindet sich unter [`src/apothem/rules/production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6; die mechanische Durchsetzung befindet sich unter [`src/apothem/hooks/messages/pretooluse-bash.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/messages/pretooluse-bash.md) Scan 3.
+## Autorschaft
 
-## 3. Release-Tags (Semantische Versionierung)
+Genannt werden nur menschliche Mitwirkende, an jeder Stelle, an der git oder GitHub einen
+Autor oder freien Text festhält: Betreff, Textkörper, `Author:`, `Co-Authored-By:`,
+`Signed-off-by:`, Branch, Tag und seine Annotation, Stash-Name, Note, Titel und
+Beschreibung eines Pull Requests. Keine Adresse eines Werkzeugs, Modells, Herstellers
+oder Bots und keine Zeile wie „generated with X“. Ein Produkt als Gegenstand einer
+Änderung zu nennen ist in Ordnung. Die vollständige Regel steht in
+[`production-ready-prs.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/production-ready-prs.md) §6.
 
-Release-Tags folgen der **Semantischen Versionierung** (`vMAJOR.MINOR.PATCH`). Inkompatible Änderungen erhöhen MAJOR, abwärtskompatible Ergänzungen erhöhen MINOR, und Fehlerbehebungen erhöhen PATCH. Das Tag ist annotiert (`git tag -a`) und auf der Veröffentlichungsebene signiert gemäß [`site/content/docs/governance/release-engineering-policy.mdx`](/docs/governance/release-engineering-policy). Die Paketversion befindet sich im Quell-Manifest (`pyproject.toml` `version`), und Laufzeit- / versionstragende Oberflächen werden aus diesen Paket-Metadaten abgeleitet.
+## Release-Tags
 
-## 4. Kadenz pro Aufgabe
+Taggen Sie Releases als `vMAJOR.MINOR.PATCH`: Eine inkompatible Änderung erhöht MAJOR,
+eine abwärtskompatible Ergänzung MINOR, eine Fehlerbehebung PATCH. Tags sind annotiert
+und signiert; siehe die
+[Richtlinie für das Release-Engineering](/docs/governance/release-engineering-policy).
+Die Version selbst ist `version` in `pyproject.toml`.
 
-Commits werden bei SHARED+-Ernsthaftigkeit pro Aufgabe, bei PERSONAL_USE pro Phase und bei EXPLORING optional durchgeführt. Der Commit einer Aufgabe wird unmittelbar nach Bestehen der Verifizierungs-Gates der Aufgabe durchgeführt; aufgeschobene Commits sammeln Kontext an und riskieren, den Umfang zu verlieren. Die vollständige Disziplin befindet sich in [`src/apothem/skills/plan-suite/master-template.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/skills/plan-suite/master-template.md) (Granular Commits, TM-14/CM-13) und in Schritt 3.6 von [`src/apothem/commands/plan-execute.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/commands/plan-execute.md).
+## Wann in einem Plan committet wird
 
-## 5. Validatoren
+Committen Sie direkt, nachdem die Prüfungen einer Aufgabe bestanden sind, je nach
+[Ernsthaftigkeitsstufe](/docs/concepts/seriousness-tiers):
 
-Die pre-commit-Hook-Kette in [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) setzt die Qualitätstore pro Schreibvorgang durch. Die Durchsetzung der Autorschaftsdisziplin am bash-Hook (Scan 3 von `src/apothem/hooks/messages/pretooluse-bash.md`) erkennt verbotene Trailer und Body-Marker, bevor eine git-Schreiboperation durchgeführt wird.
+| Stufe | Commit |
+|---|---|
+| `EXPLORING` | Optional |
+| `PERSONAL_USE` | Je Phase |
+| `SHARED`, `PUBLIC_LAUNCH` | Je Aufgabe |
+
+## Prüfungen
+
+| Prüfung | Umfasst |
+|---|---|
+| `conventional-pre-commit`, ein `commit-msg`-Hook in [`.pre-commit-config.yaml`](https://github.com/ahmed-g-gad/apothem/blob/main/.pre-commit-config.yaml) | Nachrichtenformat |
+| `conventional-commit-grep`, im Konformitäts-Gate | Typ, Länge, Schlusspunkt, Modus |
+| [`pr-title.yml`](https://github.com/ahmed-g-gad/apothem/blob/main/.github/workflows/pr-title.yml) | Länge des Merge-Betreffs, Titel plus Nummer |
+| Der [Hook für Shell-Befehle](/docs/reference/hooks) | Trailer zur Zuschreibung, Markierungen und Bot-Adressen. Er warnt, bevor der Befehl läuft, und blockiert ihn nicht. |

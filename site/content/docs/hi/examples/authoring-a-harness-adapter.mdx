@@ -1,39 +1,17 @@
 ---
 title: "हार्नेस अडैप्टर लिखना"
-description: "नया Apothem हार्नेस अडैप्टर शुरू से लिखने के लिए चरण-दर-चरण गाइड।"
+description: "Apothem का नया हार्नेस अडैप्टर लिखने की चरण-दर-चरण गाइड।"
 machineTranslated: true
-sourceHash: "58a15cfb0b9fdb68"
+sourceHash: "f2eb4ee968d098df"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-यह गाइड `HarnessAdapter` प्रोटोकॉल का उपयोग करते हुए, एक Apothem हार्नेस अडैप्टर
-को शुरू से बनाने की प्रक्रिया समझाती है।
+Apothem को एक और टूल सेट करना सिखाएँ। अडैप्टर Apothem का हिस्सा होता है, अलग पैकेज नहीं: कमांड लाइन सिर्फ़ अपनी रजिस्ट्री के अडैप्टर लोड करती है। आपको Python 3.10 या नया, रिपॉज़िटरी का चेकआउट, और टूल के कॉन्फ़िगरेशन फ़ॉर्मेट का दस्तावेज़ चाहिए।
 
-## पूर्वापेक्षाएँ
+## 1. अडैप्टर लिखें
 
-- Python 3.10+
-- ज्ञात कॉन्फ़िगरेशन प्रारूप वाला एक लक्ष्य हार्नेस
-- [हार्नेस अडैप्टर अमूर्तन](/docs/architecture/harness-adapter-abstraction) की समझ
-
-## चरण 1: अडैप्टर पैकेज बनाएँ
-
-```bash
-mkdir apothem-myadapter
-cd apothem-myadapter
-```
-
-```toml
-# pyproject.toml
-[project]
-name = "apothem-myadapter"
-version = "X.Y.Z"
-requires-python = ">=3.10"
-```
-
-## चरण 2: अडैप्टर लागू करें
+`src/apothem/harnesses/my_harness/__init__.py` बनाएँ, जिसमें ठीक एक ऐसी क्लास हो जिसका नाम `Adapter` पर ख़त्म होता है:
 
 ```python
-# src/apothem_myadapter/adapter.py
 from pathlib import Path
 from typing import Any
 
@@ -41,14 +19,7 @@ from apothem.harnesses import HarnessAdapter
 
 
 class MyHarnessAdapter(HarnessAdapter):
-    """Implements the HarnessAdapter protocol for "My Harness".
-
-    First-party adapters in the apothem tree usually delegate to the
-    ``make_user_scope_adapter`` / ``make_project_scope_adapter`` factories in
-    ``apothem.harnesses._shared.wrapper_factories`` and declare their install
-    rules in ``src/apothem/lib/propagation-manifest.yaml``. Implementing the
-    protocol directly, as shown here, is the clearest way to read its surface.
-    """
+    """Writes the profile's rules to My Harness's config file."""
 
     @property
     def name(self) -> str:
@@ -56,17 +27,17 @@ class MyHarnessAdapter(HarnessAdapter):
 
     @property
     def output_path(self) -> Path:
-        # The single native config file this adapter owns on disk.
+        # The one native config file this adapter owns.
         return Path.home() / ".myharness" / "config.md"
 
     def install(self, profile: dict[str, Any]) -> object:
-        # ``profile`` is the loaded shared-profile dict (rules, skills, hooks...).
+        # ``profile`` is the shared profile, already loaded and validated.
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.output_path.write_text(self._render(profile), encoding="utf-8")
         return self.output_path
 
     def update(self, profile: dict[str, Any]) -> object:
-        return self.install(profile)  # idempotent re-materialization
+        return self.install(profile)
 
     def uninstall(self) -> None:
         self.output_path.unlink(missing_ok=True)
@@ -78,28 +49,30 @@ class MyHarnessAdapter(HarnessAdapter):
         return self.output_path.is_file() and self.output_path.stat().st_size > 0
 
     def _render(self, profile: dict[str, Any]) -> str:
-        # Translate the profile into the harness's native format.
         rules = profile.get("rules", [])
         return "\n\n".join(str(rule) for rule in rules)
 ```
 
-Apothem तृतीय-पक्ष अडैप्टरों की खोज नहीं करता। पहले Apothem चेकआउट में अडैप्टर को `src/apothem/lib/harness_registry_data.py` की `HARNESS_REGISTRY` टपल में जोड़ें। उसी फ़ाइल में `SUPPORTED_HARNESS_COUNT` को एक से बढ़ाएँ। तब तक `apothem install --harness my-harness` उस आईडी को अस्वीकार करता है।
+यह पूरा [प्रोटोकॉल](/docs/architecture/harness-adapter-abstraction#protocol-definition) दिखाता है, पर यह बैकअप के बिना `config.md` को ऊपर से लिख देता और मिटा देता है। साथ आने वाले अडैप्टर ऐसा नहीं करते: वे क्लास को `apothem.harnesses._shared.wrapper_factories` के `make_user_scope_adapter` या `make_project_scope_adapter` से बनाते हैं, और क्या इंस्टॉल करना है यह `src/apothem/lib/propagation-manifest.yaml` में लिखते हैं। असली अडैप्टर के लिए कोई छोटा अडैप्टर कॉपी करें, जैसे `src/apothem/harnesses/zed/`।
 
-## चरण 3: इंस्टॉल करें और परीक्षण करें
+## 2. उसे रजिस्टर करें
+
+[डेवलपर गाइड](/docs/developer-guide#add-or-change-a-harness-adapter) हर उस फ़ाइल की सूची देती है जो आपस में मेल खानी चाहिए। इन दो के बिना `install --harness my-harness` काम नहीं करता:
+
+- **`src/apothem/lib/harness_registry_data.py`**: `HARNESS_REGISTRY` में एक पंक्ति जोड़ें और `SUPPORTED_HARNESS_COUNT` को एक बढ़ाएँ।
+- **`src/apothem/lib/harness-presence.yaml`**: बताएँ कि `install` मशीन पर टूल को कैसे ढूँढे, अडैप्टर की `STANDARD-CONVENTION-PIN.md` से कॉपी किए मानों के साथ। `executables` में उसके कमांड नाम और `config_homes` में उसका अपना कॉन्फ़िगरेशन फ़ोल्डर या फ़ाइल होती है। अगर टूल के दस्तावेज़ में कोई कमांड नहीं है, तो फ़ोल्डर दें और यह बताने वाला `clarify` नोट लिखें। अगर ढूँढने लायक कोई टूल ही नहीं है, तो `gate: not-applicable` सेट करें।
+
+जब इन दो फ़ाइलों में अलग-अलग हार्नेस सूचीबद्ध हों, या pin में आपके इस्तेमाल किए किसी कमांड, पाथ या वेरिएबल का नाम न हो, तो टेस्ट विफल होते हैं।
+
+## 3. उसका परीक्षण करें
+
+`tests/unit/test_my_harness_adapter.py` लिखें: pytest आपका होम फ़ोल्डर एक अस्थायी फ़ोल्डर पर ले जाता है, इसलिए आपकी मशीन पर कुछ नहीं बदलता। फिर चेकआउट रूट से असली इंस्टॉल का पूर्वावलोकन करें:
 
 ```bash
-apothem install --harness my-harness
-apothem verify --harness my-harness
+python -m pytest tests/unit/test_my_harness_adapter.py
+PYTHONPATH=src python -m apothem install --harness my-harness --dry-run --include-absent
 ```
 
-## चरण 4: pyproject.toml दस्तावेज़ में जोड़ें
+## 4. उसे जमा करें
 
-[हार्नेस पेज टेम्पलेट](/docs/harnesses) का अनुसरण करते हुए
-`site/content/docs/harnesses/my-harness.mdx` में हार्नेस को दस्तावेज़ करें।
-
-## चरण 5: समावेशन के लिए सबमिट करें
-
-Apothem रिपॉज़िटरी पर एक पुल रिक्वेस्ट खोलें जिसमें हो:
-- अडैप्टर पैकेज (या उसका एक लिंक)
-- दस्तावेज़ पेज
-- `tests/packaging/test_myadapter_install.py` पर एक सत्यापन परीक्षण
+हार्नेस पेज `site/content/docs/harnesses/my-harness.mdx` जोड़ें और पुल रिक्वेस्ट खोलें। [अडैप्टर रनबुक](/docs/runbooks/new-harness-adapter-authoring) बताती है कि पेज और पुल रिक्वेस्ट में क्या होना चाहिए।

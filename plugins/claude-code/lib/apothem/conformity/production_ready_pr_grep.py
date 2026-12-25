@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag commits whose change-set lacks the production-ready four-class shape.
 
 Why this enforcement exists. The production-ready discipline M15 requires

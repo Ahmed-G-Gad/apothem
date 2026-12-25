@@ -1,22 +1,27 @@
 ---
 title: "Server MCP"
-description: "Konfigurasi server Model Context Protocol — dimiliki operator dan didaftarkan melalui mekanisme MCP native setiap tool; beberapa adapter memproyeksikan inventaris MCP dari profil bersama, sisanya tidak menulis entri server apa pun."
+description: "Instalasi mana yang menulis server MCP dari profil Anda, tempat menambahkan server sendiri untuk alat lain, dan cara mengizinkan agen pembantu memanggilnya."
 machineTranslated: true
-sourceHash: "0fdad1bd642d3d81"
+sourceHash: "16fc537771c57528"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Server Model Context Protocol (MCP) **dimiliki operator**. Apothem membawa
-inventaris MCP di profil bersama (`mcp_servers`). Adapter yang tool-nya
-menyimpan server MCP di berkas konfigurasi yang sudah ditulis Apothem
-memproyeksikan inventaris itu ke dalam berkas tersebut; setiap adapter lain
-tidak menulis entri server apa pun, dan pendaftaran server tetap menjadi urusan
-Anda melalui tool tersebut.
+Cantumkan server Model Context Protocol (MCP) Anda di bawah `mcp_servers` di profil.
+Hermes, OpenCode, dan Qwen Code mendapatkannya tertulis di konfigurasi mereka sendiri
+saat instalasi dan pembaruan. Untuk alat lain, tambahkan server lewat alat itu sendiri.
 
-## Adapter mana yang memproyeksikan inventaris
+```yaml
+mcp_servers:
+  filesystem:
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "/some/path"]
+```
 
-Tabel di bawah dihasilkan dari sel kapabilitas `mcp_servers` di registri harness
-untuk setiap adapter.
+`transport` bernilai `stdio` (dengan `command`, `args`, `env`), atau `streamable-http`,
+`http`, atau `sse` (dengan `url`, `headers`). Tulis rahasia sebagai referensi seperti
+`${GITHUB_TOKEN}`, jangan pernah sebagai nilainya.
+
+## Instalasi yang menulis server Anda
 
 {/* apothem:generated-reference:start */}
 
@@ -24,15 +29,18 @@ untuk setiap adapter.
 | --- | --- | --- |
 | Antigravity (`antigravity`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Claude Code (`claude-code`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Cline (`cline`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | CodeBuddy (`codebuddy`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Codex (`codex`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
-| Cursor (`cursor`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| DeepSeek Harness (`deepseek-harness`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Gemini CLI (`gemini-cli`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | GitHub Copilot (`github-copilot`) | Not projected (unsupported) | Copilot MCP is configured in repository settings, the IDE, the Copilot CLI, or a custom agent profile; the adapter authors none of them. |
 | GLM (Z.ai) (`glm`) | Not projected (unsupported) | GLM is a model backend configured via Anthropic/OpenAI-compatible env; it exposes no native MCP-server surface. |
+| Grok Build (`grok-build`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
 | Hermes (`hermes`) | Projected: written into the tool's MCP config | — |
 | Kimi Code (`kimi-code`) | Not projected (discovery-pending) | `.kimi-code/mcp.json` is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Kiro (`kiro`) | Not projected (discovery-pending) | MCP lives in an operator-owned config surface (file / CLI / service state); the adapter names it but authors no entries. |
+| Muse Code (`muse-code`) | Not projected (discovery-pending) | `mcp_servers` in the user settings.json is the recognized operator-owned MCP surface; Apothem names it but defers authoring entries. |
 | Open-Claw (`open-claw`) | Not projected (unsupported) | Open-Claw MCP lives in the mcp.servers config block managed via the openclaw mcp CLI; the adapter authors no entries. |
 | OpenCode (`opencode`) | Projected: written into the tool's MCP config | — |
 | Qwen Code (`qwen-code`) | Projected: written into the tool's MCP config | — |
@@ -42,102 +50,16 @@ untuk setiap adapter.
 
 {/* apothem:generated-reference:end */}
 
-## Tempat server MCP didaftarkan
+OpenCode membaca `{env:NAME}`, bukan `${NAME}`, sehingga instalasi menulis ulang referensi
+di environment, header, dan URL, serta memberi peringatan tentang referensi yang tidak bisa
+ditulis ulang. [Halaman OpenCode](/docs/harnesses/opencode) mencantumkan kasus-kasus itu,
+serta nilai yang dapat menghentikan OpenCode 1 membaca konfigurasinya.
 
-Setiap tool mendaftarkan server MCP melalui mekanisme native-nya sendiri, dan
-Apothem menghormati permukaan itu alih-alih menimpanya. Di Claude Code, server
-didaftarkan dengan `claude mcp add` ke `~/.claude.json` (lingkup user atau local)
-dan `.mcp.json` tingkat proyek; adapter Claude Code tidak menulis kedua berkas
-itu, dan pengaturan Claude Code terkelola milik Apothem tidak pernah membawa blok
-`mcpServers`.
+## Menambahkan server sendiri
 
-Adapter `OpenCode` menulis inventaris ke blok `mcp` di `opencode.json`. `OpenCode`
-melakukan substitusi `{env:NAME}` di konfigurasinya, bukan `${NAME}`, sehingga
-adapter menulis setiap referensi `${NAME}` di lingkungan, header, atau URL sebuah
-server sebagai `{env:NAME}`; variabel yang tidak disetel menjadi string kosong.
-Entri lingkungan yang hanya meneruskan variabel dengan namanya sendiri, seperti
-`GITHUB_TOKEN: ${GITHUB_TOKEN}`, dihilangkan, karena `OpenCode` menjalankan server
-dengan lingkungannya sendiri, sehingga variabel yang tidak disetel tetap tidak
-disetel; [halaman OpenCode](/docs/harnesses/opencode) mencantumkan kasus yang berbeda.
-Argumen command disalin apa adanya. `$NAME` di dalam nilai lingkungan atau header,
-atau bentuk `${...}` lain apa pun, seperti `${NAME:-default}` atau `${NAME}` biasa
-di argumen command, disalin apa adanya, dan `apothem install` memperingatkan bahwa
-`OpenCode` tidak mengekspansinya, dengan menyebutkan letak referensi itu, bukan
-nilainya. `OpenCode` menyisipkan nilai
-`{env:NAME}` ke dalam teks konfigurasi yang dibacanya tanpa meng-escape-nya
-(`OpenCode` 2 meng-escape-nya hanya ketika teks itu tidak dapat diurai tanpa itu),
-sehingga nilai dengan backslash, tanda kutip ganda, atau karakter kontrol dapat
-membuat `OpenCode` 1 gagal membaca berkas, dan di kedua versi `\t` atau `\n` di
-dalamnya sampai ke server sebagai karakter kontrol. `apothem install`
-memperingatkan tentang nilai semacam itu; nyatakan ulang seluruh server tersebut di
-bawah `harnesses.opencode.mcp_servers.<name>`, karena penggantian menggantikan
-seluruh server, dan tulis nilainya di sana sebagai `{file:path}`; tool lain tetap
-memegang referensi `${NAME}`.
-
-## Memberi helper akses ke server MCP
-
-Agen riset hanya-baca (`research-scout`, `citation-auditor`) dikirimkan dengan
-daftar `tools` eksplisit berisi `Read, Glob, Grep, WebSearch, WebFetch`. Claude
-Code menerima tool MCP ke dalam daftar eksplisit sebuah subagen hanya ketika
-sebuah entri menyebut servernya, dalam bentuk `mcp__<server>__*`. Kunci
-`agent_mcp_servers` di profil menyebut server-server tersebut per agen:
-
-```yaml
-agent_mcp_servers:
-  research-scout:
-    - "your-scholarly-server"
-  citation-auditor:
-    - "your-scholarly-server"
-```
-
-Pemasangan Claude Code menambahkan satu entri `mcp__<server>__*` per server yang
-disebut ke baris `tools` setiap agen yang tercantum, dan tidak mengubah agen
-atau baris lain. Tanpa kunci ini setiap agen mempertahankan daftar polos,
-sehingga tidak ada agen yang menjangkau tool MCP. Tulis setiap nama server
-sebagaimana `/mcp` menampilkannya. Claude Code menulis `:` dan `.` sebagai `_`
-dalam nama tool, sehingga pemasangan merender server `plugin:bio-research:biorxiv`
-sebagai `mcp__plugin_bio-research_biorxiv__*`. Sebuah nama memuat huruf, angka,
-`-`, `_`, `:` dan `.`, diawali dan diakhiri dengan huruf atau angka, dan tidak
-pernah memuat dua dari `_`, `:` dan `.` secara berurutan (entri yang dirender
-akan memuat `__`); `*`, spasi putih, dan setiap karakter lain ditolak.
-Sebuah pemberian akses menyebut setiap tool dari server tersebut, termasuk tool
-yang menulis, jadi berikan akses hanya ke server yang Anda percayai untuk
-pencarian; instruksi agen membatasinya pada pencarian, tetapi harness hanya
-menegakkan nama-nama yang Anda cantumkan. Pemberian akses untuk agen yang tidak
-ada, atau agen tanpa daftar `tools` eksplisit, dilaporkan dan dilewati. Override
-per harness di bawah `harnesses.claude-code` menambah daftar bersama.
-
-Pemberian akses berlaku untuk pemasangan mesin (`apothem install`) di `Claude Code` dan di
-`Gemini CLI`. Di `Gemini CLI` pemasangan menambahkan satu entri `mcp_<server>_*` per
-server yang disebut ke daftar-izin `tools` agen yang tercantum, misalnya
-`mcp_your-scholarly-server_*`, dan tidak mengubah agen atau baris lain.
-`Gemini CLI` menamai setiap tool MCP `mcp_{serverName}_{toolName}` dan membaca
-server dari teks hingga garis bawah pertama setelah `mcp_`, sehingga nama server
-yang memuat garis bawah tidak dapat dialamatkan di sana. Apothem menulis
-pemberian akses `Gemini CLI` hanya untuk nama yang terdiri dari huruf, angka, dan
-`-`: nama yang memuat garis bawah, titik dua, atau titik valid untuk `Claude Code`
-tetapi dilewati untuk `Gemini CLI` dan dilaporkan, tidak pernah ditulis ulang
-menjadi nama lain. Agen yang sudah menjangkau setiap server MCP (tanpa daftar
-`tools`, atau dengan daftar yang memuat `mcp_*`) dibiarkan tidak berubah dan
-dilaporkan. `Gemini CLI` tidak memiliki daftar penolakan, sehingga server yang
-disebut oleh `disallowedTools` milik agen itu sendiri tidak mendapat entri dan
-dilaporkan: penolakan yang menang, seperti halnya di `Claude Code`. Pemberian
-akses Gemini membaca daftar `agent_mcp_servers` bersama dan override
-`harnesses.gemini-cli`, bukan override `harnesses.claude-code`. Harness lain
-mengabaikan kunci ini: `Qwen Code` tidak mendokumentasikan entri per server untuk
-`tools`; `OpenCode` mengendalikan tool melalui izin; `Codex` dan `Antigravity`
-tidak memancarkan daftar tool.
-
-Plugin Claude Code dirakit tanpa profil, sehingga kedua agennya mempertahankan
-daftar polos. Untuk memberi keduanya akses konektor tanpa menyunting berkas
-plugin, definisikan agen tingkat pengguna milik Anda sendiri di
-`~/.claude/agents/`, dengan nama pilihan Anda, yang membawa daftar `tools`
-hanya-baca yang sama ditambah entri `mcp__<server>__*` yang Anda inginkan.
-
-## Menambahkan server
-
-Daftarkan server melalui mekanisme native tool Anda; bentuk entri kanonisnya
-adalah satu kunci di bawah `mcpServers`:
+Gunakan perintah atau berkas konfigurasi milik alat, lalu mulai ulang alat. Di Claude Code,
+`claude mcp add` menulis ke `~/.claude.json`, dan sebuah proyek bisa menyertakan `.mcp.json`.
+Apothem tidak menulis keduanya. Bentuk berkas yang lazim adalah:
 
 ```json
 {
@@ -150,10 +72,42 @@ adalah satu kunci di bawah `mcpServers`:
 }
 ```
 
-Runtime tool memuat server yang terdaftar saat sesi dimulai; mulai ulang tool
-untuk memuat server baru.
+Claude Code menamai alat sebuah server `mcp__<server>__<tool>`.
 
-## Konvensi penamaan
+## Memberi agen pembantu akses ke server MCP
 
-Tool MCP tampil ke asisten sebagai `mcp__<server>__<tool>` sesuai konvensi
-penamaan tool MCP standar milik tool tersebut.
+Agen pembantu yang disertakan hanya dapat memanggil alat yang dicantumkannya, dan tidak ada
+yang mencantumkan server MCP. Sebutkan server yang boleh dipanggil agen pembantu di bawah
+`agent_mcp_servers`:
+
+```yaml
+agent_mcp_servers:
+  research-scout:
+    - "your-scholarly-server"
+  citation-auditor:
+    - "your-scholarly-server"
+```
+
+`research-scout` dan `citation-auditor` mencari sumber ilmiah; tanpa pemberian akses,
+keduanya memakai pencarian web dan pengambilan halaman web.
+
+**Pemberian akses mencakup setiap alat server itu, termasuk yang menulis.** Beri akses hanya
+kepada server yang Anda percaya untuk pencarian: instruksi agen pembantu membatasinya pada
+pencarian, tetapi harness hanya menegakkan nama yang dicantumkan.
+
+| | Claude Code | Gemini CLI |
+|---|---|---|
+| Entri yang ditambahkan ke `tools` milik agen pembantu | `mcp__<server>__*` | `mcp_<server>_*` |
+| Nama server | Seperti yang ditampilkan `/mcp`: paling banyak 64 huruf, angka, `-`, `_`, `:`, dan `.`; diawali dan diakhiri huruf atau angka; tidak ada dua dari `_`, `:`, `.` yang berurutan | Hanya huruf, angka, dan `-`. Nama lain dilewati dan dilaporkan. |
+| Contoh | `plugin:bio-research:biorxiv` menjadi `mcp__plugin_bio-research_biorxiv__*` | `mcp_your-scholarly-server_*` |
+| Penimpaan untuk satu harness, ditambahkan ke daftar bersama | `harnesses.claude-code` | `harnesses.gemini-cli` |
+
+- Hanya `apothem install` dan `apothem update` pada kedua harness ini yang menerapkan kunci
+  tersebut; harness lain mengabaikannya. Agen pembantu lain tidak berubah.
+- Server yang disebut di `disallowedTools` milik agen pembantu itu sendiri tetap ditolak.
+- Pemberian akses untuk agen pembantu yang tidak ada, atau yang tidak memiliki daftar
+  `tools`, dilaporkan dan dilewati.
+- Plugin Claude Code dari pengelola plugin tidak memiliki profil, sehingga tidak menerapkan
+  pemberian akses. Jika hanya memakai plugin itu, tulis agen pembantu Anda sendiri di
+  `~/.claude/agents/`, dengan nama baru, berisi daftar `tools` yang sama ditambah entri
+  `mcp__<server>__*`.

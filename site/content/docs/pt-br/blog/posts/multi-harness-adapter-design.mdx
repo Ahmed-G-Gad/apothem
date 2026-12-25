@@ -1,125 +1,119 @@
 ---
-title: "Por dentro do design do adaptador multi-harness"
-description: "Um mergulho técnico no protocolo HarnessAdapter do Apothem e nas três classes de adaptador que materializam um perfil em dezessete harnesses."
+title: "Por dentro do design de adaptadores para vários harnesses"
+description: "Uma análise técnica do protocolo HarnessAdapter do Apothem e das três classes de adaptador que materializam um único perfil em vinte harnesses."
 machineTranslated: true
-sourceHash: "33968cc40c47c003"
+sourceHash: "4ab7bece99886d0a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-O Apothem materializa um único perfil compartilhado em dezessete configurações
-nativas de harness. Dezessete alvos, dezessete formatos de fornecedor, dezessete locais
-de instalação — e uma única interface uniforme da qual tanto o operador quanto
-a CLI dependem. Este post explica como a camada de adaptadores mantém esse
-contrato coeso.
+O Apothem materializa um único perfil compartilhado em vinte configurações nativas
+de harness. Vinte destinos, vinte formatos de fornecedor, vinte locais de
+instalação, e uma única interface uniforme da qual o operador e a CLI dependem.
+Este artigo explica como a camada de adaptadores sustenta esse contrato.
 
 ## O protocolo HarnessAdapter
 
-Cada adaptador de harness implementa um protocolo estrutural `HarnessAdapter`.
-O protocolo é a costura entre a CLI e os detalhes específicos do fornecedor.
-Ele declara as operações que a CLI invoca e os metadados que a CLI lê:
+Cada adaptador de harness implementa um protocolo estrutural `HarnessAdapter`. O
+protocolo é a junção entre a CLI e os detalhes específicos de cada fornecedor. Ele
+declara as operações que a CLI invoca e os metadados que a CLI lê:
 
-- `name` — o identificador registrado do adaptador.
-- `output_path` — onde a configuração materializada é gravada no disco.
-- `install` — renderizar e gravar a configuração nativa do harness.
-- `update` — renderizar novamente a configuração nativa do harness após mudanças no perfil.
-- `uninstall` — remover a configuração materializada, deixando o perfil compartilhado intocado.
-- `is_installed` — relatar se a configuração do harness está presente.
-- `verify` — detectar desvio entre o perfil e a configuração em disco.
+- `name`: o identificador registrado do adaptador.
+- `output_path`: onde a configuração materializada fica no disco.
+- `install`: renderiza e grava a configuração nativa do harness.
+- `update`: renderiza novamente a configuração nativa do harness depois que o perfil muda.
+- `uninstall`: remove a configuração materializada, sem tocar no perfil
+  compartilhado.
+- `is_installed`: informa se a configuração do harness está presente.
+- `verify`: detecta divergência entre o perfil e a configuração no disco.
 
 Como o contrato é um `typing.Protocol`, um adaptador o satisfaz pela forma, não
 por herança. Em tempo de execução, a CLI resolve cada adaptador a partir de um
-registro estático — a tabela `HARNESS_REGISTRY` em
+registro estático (a tabela `HARNESS_REGISTRY` em
 `src/apothem/lib/harness_registry_data.py`, que `harness_registry.py` declara
-*autoritativa em tempo de execução* — de modo que um checkout simples carrega
-todos os adaptadores sem nenhum metadado de ponto de entrada instalado no
-`sys.path`. A tabela `[project.entry-points."apothem.harnesses"]` em
-`pyproject.toml` e a varredura `discover_adapters()` do sistema de arquivos são
-uma verificação de paridade de conformidade, não o resolvedor em tempo de
-execução: um teste assegura que o conjunto de adaptadores descobertos seja igual
-ao registro estático, de modo que um adaptador correto na convenção, mas não
-registrado, apareça como regressão de cobertura em vez de ser resolvido em
-silêncio. Adicionar um harness significa, portanto, registrá-lo nos dados do
-registro (e espelhá-lo na tabela de pontos de entrada, para paridade de
-empacotamento) — o teste de paridade falha de forma explícita se um dos dois for
-esquecido.
+*authoritative at runtime*), de modo que um checkout simples carrega todos os
+adaptadores sem nenhum metadado de ponto de entrada instalado em `sys.path`. A
+tabela `[project.entry-points."apothem.harnesses"]` em `pyproject.toml` e a
+varredura `discover_adapters()` do sistema de arquivos são uma verificação de
+paridade de conformidade, não o resolvedor em tempo de execução: um teste exige que
+o conjunto de adaptadores descobertos seja igual ao registro estático, de modo que
+um adaptador correto quanto à convenção, mas não registrado, aparece como uma
+regressão de cobertura em vez de ser resolvido em silêncio. Adicionar um harness
+significa, portanto, registrá-lo nos dados do registro (e espelhá-lo na tabela de
+pontos de entrada, para manter a paridade do empacotamento); o teste de paridade
+falha de forma evidente se um dos dois for esquecido.
 
 ## Um subpacote por adaptador
 
-Cada adaptador vive em seu próprio subpacote sob
+Cada adaptador fica no próprio subpacote em
 `src/apothem/harnesses/<name>/`:
 
-- `__init__.py` — a classe `<Name>Adapter` que implementa o protocolo e delega
-  aos módulos de ação irmãos.
-- `install.py` / `uninstall.py` / `update.py` / `verify.py` — as implementações
-  por ação que a classe do adaptador importa e chama.
-- `materializer.py` — um `materialize_native_config(profile) -> str` opcional
-  que renderiza o perfil compartilhado no texto de configuração nativo do
-  harness.
+- `__init__.py`: a classe `<Name>Adapter`, que implementa o protocolo e
+  delega para os módulos de ação vizinhos.
+- `install.py` / `uninstall.py` / `update.py` / `verify.py`: as implementações de
+  cada ação, que a classe do adaptador importa e chama.
+- `materializer.py`: um `materialize_native_config(profile) -> str` opcional,
+  que renderiza o perfil compartilhado no texto de configuração nativo do harness.
 
-Dividir cada ação em seu próprio módulo mantém a classe do adaptador enxuta:
-ela é um despachante que conecta os métodos do protocolo às funções de ação. Um
-leitor que abre `verify.py` vê exatamente a lógica de detecção de desvio
-daquele único harness, sem ruído de instalação ou desinstalação para
-atravessar.
+Separar cada ação em um módulo próprio mantém enxuta a classe do adaptador: ela é
+um despachante que liga os métodos do protocolo às funções de ação. Quem abre
+`verify.py` vê exatamente a lógica de detecção de divergência daquele harness, sem
+ruído de instalação ou desinstalação no caminho.
 
 ## Três classes de adaptador
 
-Os dezessete harnesses não consomem a configuração todos da mesma maneira. O
-Apothem os ordena em três classes de acordo com quanta transformação o perfil
-precisa antes de chegar ao harness.
+Os vinte harnesses não consomem a configuração da mesma forma. O Apothem os divide
+em três classes conforme o grau de transformação que o perfil exige antes de
+chegar ao harness.
 
-### Classe I — propagação bruta
+### Classe I: propagação direta
 
-O harness consome os mesmos artefatos que o Apothem já escreve — regras `.md`
-planas, agents, hooks — sem etapa de renderização. O adaptador copia os
-modelos brutos para a árvore de configuração do harness. Não há
-`materializer.py`, porque nada é renderizado; os artefatos do perfil são a
-saída.
+O harness consome os mesmos artefatos que o Apothem já escreve (regras `.md`
+soltas, agentes, hooks), sem passo de renderização. O adaptador copia os modelos
+originais para a árvore de configuração do harness. Não há `materializer.py`,
+porque nada é renderizado; os artefatos do perfil são a saída.
 
-### Classe II-A — bruto mais modelos de fornecedor
+### Classe II-A: artefatos originais mais modelos do fornecedor
 
-O harness consome os artefatos brutos do Apothem E um conjunto de arquivos de
-modelo específicos do fornecedor (arquivos de configurações, manifesto ou
-andaime que o harness exige). O adaptador copia juntos os artefatos brutos e os
-modelos de fornecedor. Os modelos de fornecedor vivem ao lado do adaptador em
+O harness consome os artefatos originais do Apothem E um conjunto de arquivos de
+modelo específicos do fornecedor (configurações, manifesto ou arquivos de
+estrutura que o harness exige). O adaptador copia juntos os artefatos originais e
+os modelos do fornecedor. Os modelos do fornecedor ficam ao lado do adaptador, em
 um diretório `templates/`.
 
-### Classe II-B — renderizado a partir do perfil
+### Classe II-B: renderizado a partir do perfil
 
 O harness quer um único arquivo de configuração nativo renderizado a partir dos
-campos estruturados do perfil compartilhado. O `materializer.py` do adaptador lê
-o perfil e emite o texto nativo do harness — um `config.yaml` do Hermes, um
-`openclaw.json` do Open-Claw, um `opencode.json` do OpenCode ou um
-`settings.json` do Qwen Code. A Classe II-B é onde o trabalho de reconciliação
-de formato se concentra;
-[o mergulho na convergência de convenções](/docs/blog/posts/cross-harness-convention-convergence)
-o cobre em detalhe.
+campos estruturados do perfil compartilhado. O `materializer.py` do adaptador lê o
+perfil e emite o texto nativo do harness: um `config.yaml` do Hermes, um
+`openclaw.json` do Open-Claw, um `opencode.json` do OpenCode ou um `settings.json`
+do Qwen Code. É na Classe II-B que se concentra o trabalho de reconciliação de
+formatos; [a análise detalhada da convergência de convenções](/docs/blog/posts/cross-harness-convention-convergence)
+trata disso em detalhes.
 
 ## claude-code: o adaptador de superfície completa
 
-O adaptador claude-code tem a superfície de configuração mais ampla — regras, agents, hooks, output-styles, configurações e
-diretórios de convenção. Ele pertence à Classe II-A: propaga os modelos brutos
-do Apothem e achata os diretórios de convenção, e entrega modelos de
-configurações de fornecedor sob
-`src/apothem/harnesses/claude_code/templates/`. Ele não carrega
-`materializer.py` — não renderiza um arquivo de configuração nativo a partir do
-perfil; propaga artefatos e diretórios de convenção diretamente.
+O adaptador claude-code tem a superfície de configuração mais ampla: regras,
+agentes, hooks, estilos de saída, configurações e diretórios de convenção. Ele
+pertence à Classe II-A: propaga os modelos originais do Apothem, achata os
+diretórios de convenção e distribui modelos de configurações do fornecedor em
+`src/apothem/harnesses/claude_code/templates/`. Ele não tem `materializer.py`: não
+renderiza um arquivo de configuração nativo a partir do perfil, mas propaga
+artefatos e diretórios de convenção diretamente.
 
-Um limite deliberado: o adaptador claude-code gerencia apenas um bloco delimitado por
-sentinelas dentro de `CLAUDE.md`; a prosa fora desse bloco é preservada. O restante
-desse arquivo é território de propriedade do operador. O Apothem materializa a
-superfície de configuração ao redor — as regras, os hooks, as configurações — e mantém
-a prosa do operador fora desse bloco intacta. Um adaptador que reescrevesse o arquivo
-inteiro apagaria instruções escritas à mão a cada `apothem install`; este reescreve
-apenas o seu bloco gerenciado.
+Há um limite deliberado: o adaptador claude-code gerencia apenas um bloco
+delimitado por sentinelas dentro do `CLAUDE.md`; o texto fora desse bloco é
+preservado. O resto do arquivo é território do operador. O Apothem materializa a
+superfície de configuração ao redor (as regras, os hooks, as configurações) e
+mantém na íntegra o texto do operador fora desse bloco. Um adaptador que
+reescrevesse o arquivo inteiro apagaria instruções escritas à mão a cada
+`apothem install`; este reescreve apenas o bloco que gerencia.
 
 ## Por que a uniformidade importa
 
-O protocolo dá ao operador um único modelo mental através de dezessete
-ferramentas. `apothem install`, `apothem verify`, `apothem uninstall` se
-comportam da mesma maneira, quer o alvo renderize um único arquivo ou achate
-uma árvore de diretórios. As diferenças de fornecedor vivem dentro dos
-subpacotes de adaptador, por trás do protocolo, onde devem ficar.
+O protocolo dá ao operador um único modelo mental para vinte ferramentas.
+`apothem install`, `apothem verify` e `apothem uninstall` se comportam da mesma
+forma, quer o destino renderize um único arquivo, quer achate uma árvore de
+diretórios. As diferenças entre fornecedores ficam dentro dos subpacotes de
+adaptador, atrás do protocolo, onde devem estar.
 
-Leia a referência voltada ao operador em [Harnesses](/docs/harnesses) e o
-modelo de perfil em [Conceitos](/docs/concepts).
+Leia a referência voltada ao operador em [Harnesses](/docs/harnesses) e o modelo de
+perfil em [Conceitos](/docs/concepts).

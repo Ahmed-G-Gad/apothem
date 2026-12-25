@@ -1,13 +1,12 @@
-# SPDX-License-Identifier: MIT
+"""The rules-file adapters declare the skills and corpus they install.
 
-"""The seven rules-file adapters declare the skills and corpus they install.
-
-GitHub Copilot, Cursor, Windsurf, Zed, CodeBuddy, Kiro and Trae write a rules
-file into the project and, ahead of it, three user-level things: the skills and
-the commands wrapped as skills, in a folder in the user home, and the rules and
-templates corpus those skills cite, in ``~/.config/apothem/``. Cursor, GitHub
-Copilot, Windsurf and Zed read the shared ``~/.agents/skills/``; CodeBuddy, Kiro
-and Trae use the user folder their own vendor documents. This module pins what
+GitHub Copilot, Grok Build, Windsurf, Zed, Muse Code, CodeBuddy, Kiro and Trae
+write a rules file into the project and, ahead of it, three user-level things:
+the skills and the commands wrapped as skills, in a folder in the user home, and
+the rules and templates corpus those skills cite, in ``~/.config/apothem/``.
+Grok Build, GitHub Copilot, Windsurf, Zed and Muse Code read the shared
+``~/.agents/skills/``; CodeBuddy, Kiro and Trae use the user folder their own
+vendor documents. This module pins what
 every declaration surface says about that, without installing anything: the
 manifest entries, the registry cells and paths, the capability dossier, the
 anchor template, the convention pin and the compatibility matrix.
@@ -33,20 +32,21 @@ _PKG = _REPO / "src" / "apothem"
 _MATRIX = _PKG / "schemas" / "compatibility-matrix.yaml"
 
 #: public id -> (package key, home-relative skills folder)
-_SEVEN = {
-    "cursor": ("cursor", ".agents/skills"),
+_RULES_ADAPTERS = {
+    "grok-build": ("grok_build", ".agents/skills"),
     "github-copilot": ("github_copilot", ".agents/skills"),
     "windsurf": ("windsurf", ".agents/skills"),
     "zed": ("zed", ".agents/skills"),
+    "muse-code": ("muse_code", ".agents/skills"),
     "codebuddy": ("codebuddy", ".codebuddy/skills"),
     "kiro": ("kiro", ".kiro/skills"),
     "trae": ("trae", ".trae/skills"),
 }
-_IDS = sorted(_SEVEN)
+_IDS = sorted(_RULES_ADAPTERS)
 
 #: The adapters that also write the agents cohort as native subagents.
 _WITH_AGENTS = frozenset(
-    {"codebuddy", "cursor", "github-copilot", "kiro", "trae", "windsurf"}
+    {"codebuddy", "grok-build", "github-copilot", "kiro", "trae", "windsurf"}
 )
 
 #: The adapters that also register hooks natively, and the manifest modes of the
@@ -54,25 +54,32 @@ _WITH_AGENTS = frozenset(
 #: key-merged registration), which follow the instruction anchor.
 _HOOK_MODES = {
     "codebuddy": ["merge_tree_entries", "write_text"],
-    "cursor": ["merge_tree_entries", "native_hooks"],
+    "grok-build": ["merge_tree_entries", "native_hooks"],
     "github-copilot": ["merge_tree_entries", "native_hooks"],
     "kiro": ["merge_tree_entries", "native_hooks"],
     "windsurf": ["merge_tree_entries", "write_text"],
 }
 
 #: The harnesses that write ``~/.agents/skills/`` with the registered owner.
-_SHARED_AGENTS_SKILLS = ("cursor", "github-copilot", "windsurf", "zed")
+_SHARED_AGENTS_SKILLS = (
+    "cline",
+    "github-copilot",
+    "grok-build",
+    "muse-code",
+    "windsurf",
+    "zed",
+)
 
 
 def _rules(public_id: str):
-    return load_manifest()[_SEVEN[public_id][0]]
+    return load_manifest()[_RULES_ADAPTERS[public_id][0]]
 
 
 @pytest.mark.parametrize("public_id", _IDS)
 def test_manifest_has_the_four_user_level_entries_before_the_project_anchor(
     public_id: str,
 ) -> None:
-    folder = _SEVEN[public_id][1]
+    folder = _RULES_ADAPTERS[public_id][1]
     install = _rules(public_id).install
     user = [entry for entry in install if entry.user_level]
     assert [(e.source, e.mode, e.target) for e in user] == [
@@ -101,7 +108,7 @@ def test_manifest_blocks_name_no_harness_root(public_id: str) -> None:
 @pytest.mark.parametrize("public_id", _IDS)
 def test_registry_lists_the_user_level_folders_and_cells(public_id: str) -> None:
     entry = get_harness_entry(public_id)
-    folder = _SEVEN[public_id][1]
+    folder = _RULES_ADAPTERS[public_id][1]
     assert f"~/{folder}/" in entry.target_paths
     assert "~/.config/apothem/{rules,templates}/" in entry.target_paths
     status = entry.capability_status
@@ -127,15 +134,14 @@ def test_registry_lists_the_user_level_folders_and_cells(public_id: str) -> None
         assert entry.unsupported_rationale["agents"].strip()
 
 
-def test_the_seven_are_the_only_project_scope_rules_adapters_with_user_folders() -> (
-    None
-):
+def test_the_rules_adapters_are_the_only_project_scope_ones_with_user_folders() -> None:
     with_user_level = {
         entry.public_id
         for entry in HARNESS_REGISTRY
         if any(e.user_level for e in load_manifest()[entry.package_key].install)
     }
-    assert with_user_level == {"codex", *_SEVEN}
+    # Codex, Cline and DeepSeek Harness are the user-scope adapters that write them.
+    assert with_user_level == {"cline", "codex", "deepseek-harness", *_RULES_ADAPTERS}
 
 
 @pytest.mark.parametrize("public_id", _IDS)
@@ -159,7 +165,7 @@ def test_anchor_template_names_the_skills_folder_and_no_longer_says_rules_only(
     public_id: str,
 ) -> None:
     entry = get_harness_entry(public_id)
-    folder = _SEVEN[public_id][1]
+    folder = _RULES_ADAPTERS[public_id][1]
     text = " ".join((_PKG / entry.template_sources[0]).read_text("utf-8").split())
     assert f"`~/{folder}/`" in text
     assert "`~/.config/apothem/`" in text
@@ -175,7 +181,7 @@ def test_convention_pin_records_the_skills_surface_and_the_open_probe(
     public_id: str,
 ) -> None:
     entry = get_harness_entry(public_id)
-    folder = _SEVEN[public_id][1]
+    folder = _RULES_ADAPTERS[public_id][1]
     pin = (_REPO / entry.standard_pin_path).read_text("utf-8")
     flat = " ".join(pin.split())
     snapshot = re.search(r"^- Snapshot date: (\d{4}-\d{2}-\d{2})$", pin, re.MULTILINE)
@@ -228,7 +234,7 @@ def test_compatibility_matrix_lists_the_skills_delivery(public_id: str) -> None:
     classes = matrix["asset_classes"]
     for cohort in ("skills", "commands", "templates"):
         assert public_id in classes[cohort]["compatible_harnesses"], cohort
-    folder = _SEVEN[public_id][1]
+    folder = _RULES_ADAPTERS[public_id][1]
     assert f"~/{folder}/" in classes["skills"]["materialisation_strategy"][public_id]
     assert f"~/{folder}/" in classes["commands"]["materialisation_strategy"][public_id]
     assert (
@@ -242,7 +248,10 @@ def test_agents_skills_writers_are_the_registered_co_installers() -> None:
 
     root = next(r for r in SHARED_ROOTS if r.path == "~/.agents/skills/")
     assert root.owner == "codex"
-    assert root.co_installers == _SHARED_AGENTS_SKILLS
+    # DeepSeek Harness, a user-scope adapter, writes the folder too.
+    assert root.co_installers == tuple(
+        sorted(("deepseek-harness", *_SHARED_AGENTS_SKILLS))
+    )
     # CodeBuddy, Kiro and Trae document their own folders and not this one.
     assert {"codebuddy", "kiro", "trae"}.isdisjoint(
         {*root.readers, *root.co_installers}
@@ -280,7 +289,7 @@ def _catalog_bytes(name: str, skill_text: str) -> int:
 def test_manifest_comments_no_longer_call_the_seven_rules_only() -> None:
     manifest = (_PKG / "lib" / "propagation-manifest.yaml").read_text("utf-8")
     for public_id in _IDS:
-        key = _SEVEN[public_id][0]
+        key = _RULES_ADAPTERS[public_id][0]
         start = manifest.index(f"\n  {key}:\n")
         end = manifest.find("\n\n  ", start + 5)
         block = manifest[start : end if end != -1 else None]

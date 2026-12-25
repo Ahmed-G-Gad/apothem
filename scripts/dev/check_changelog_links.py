@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when a CHANGELOG version heading has no matching link definition.
 
 Why this check exists. Keep a Changelog renders each ``## [x.y.z]`` heading
@@ -42,7 +40,14 @@ def _names_tag(url: str, version: str) -> bool:
 
 
 def find_problems(text: str) -> list[str]:
-    """Return one human-readable message per link-definition defect."""
+    """Return one human-readable message per link-definition defect.
+
+    Args:
+        text: The changelog's text.
+
+    Returns:
+        The messages; empty when every heading and definition match.
+    """
     headings = _HEADING.findall(text)
     definitions = dict(_DEFINITION.findall(text))
     versions = [h for h in headings if _VERSION.match(h)]
@@ -75,7 +80,14 @@ def find_problems(text: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 without problems, 1 with them, 2 when the changelog cannot be read.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--changelog",

@@ -1,48 +1,44 @@
 ---
-title: "\u200FApothem مقابل تهيئة Windsurf الخام"
-description: "صيانة قواعد Windsurf يدويًا ضمن \u2066.devin/rules/\u2069 مقابل رسمها من ملف تعريف apothem المشترك."
+title: "Apothem مقارنةً بتهيئة Windsurf الخام"
+description: "ما تكتبه يدويًا لقواعد Windsurf (Devin Desktop) ووكلائه الفرعيين وخطّافاته، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "8449f086072b1afe"
+sourceHash: "45b6dd46f8fea57c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-أصبح <bdi>Windsurf</bdi> الآن <bdi>Devin Desktop</bdi>، ويقرأ القواعد من مجلد <bdi>`.devin/rules/`</bdi>
-(الموقع المفضَّل، الذي يتقدّم على الموقع الاحتياطي <bdi>`.windsurf/rules/`</bdi>). يرسم محوِّل
-<bdi>windsurf</bdi> في <bdi>Apothem</bdi> القواعد المعتمدة على المجلد من الملف التعريفي المشترك. تقابل هذه الصفحة بين صيانة تلك التهيئة يدويًا وإدارتها مع
-<bdi>apothem</bdi>.
+صار <bdi>Windsurf</bdi> الآن <bdi>Devin Desktop</bdi>. وهو يقرأ القواعد من `.devin/rules/`، وما زال يحمّل
+`.windsurf/rules/` و`.windsurfrules` الأقدمين
+([ملفات القواعد](https://docs.devin.ai/desktop/devin-local/customizations.md#rule-files)).
 
-## مقارنة الجهد
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | ملفات في `.devin/rules/` | ملف واحد، `.devin/rules/apothem-rules.md`، بجانب ملفاتك |
+| المهارات والأوامر | مجلد لكل منها في `~/.agents/skills/` | تُكتَب في `~/.agents/skills/`، نسخة واحدة لكل المشاريع ولكل أداة تقرؤها |
+| المساعِدون المفوَّضون | ملفات في `.devin/agents/`، بأسماء أدوات <bdi>Devin</bdi> | تسعة ملفات في ذلك المجلد، محوَّلة. وتُترك الثلاثة التي تحتاج إلى أدوات الويب إلى أن يوثّق <bdi>Devin</bdi> أسماء تلك الأدوات |
+| الخطّافات | المفتاح `hooks` في ملف تهيئة <bdi>Devin</bdi> | اثنان في `.devin/config.local.json`: `SessionStart` و`PostToolUse`. ولا حارس قبل استدعاء الأداة، ولا شيء لوضع <bdi>Cascade</bdi> الأقدم الذي يقرأ `hooks.json` |
 
-| المهمة | تهيئة يدوية خام | مُدارة بـ <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| تأليف القواعد | كتابة كل ملف يدويًا ضمن <bdi>`.windsurf/rules/`</bdi> | مُصيَّرة من الحزمة المشتركة |
-| الإبقاء على صيغة قواعد واحدة | الاختيار يدويًا بين <bdi>`.windsurf/rules/`</bdi> وملف <bdi>`.windsurfrules`</bdi> المفرد | يكتب المحوِّل <bdi>`.devin/rules/`</bdi> فقط |
-| إبقاء القواعد متوائمة مع أُطُر عمل أخرى | يدويًا، لكل أداة | تلقائيًا عند <bdi>`apothem update`</bdi> |
-| مشاركة المهارات والأوامر القابلة لإعادة الاستخدام | نسخ كل مجلد مهارة يدويًا إلى <bdi>`~/.agents/skills/`</bdi> وإبقاء النسخ محدَّثة | يكتبها المحوِّل في <bdi>`~/.agents/skills/`</bdi>، نسخة واحدة لكل المشاريع، ويُحدِّثها عند <bdi>`apothem update`</bdi> |
-| إبقاء المساعِدات القابلة لإعادة الاستخدام متزامنة | كتابة كل ملف وكيل فرعي لـ <bdi>Devin Local</bdi> يدويًا ضمن <bdi>`.devin/agents/`</bdi> وتتبّع أسماء أدوات <bdi>Devin</bdi> | أحد عشر مساعِدًا تُكتب في <bdi>`.devin/agents/`</bdi> مع ترجمة أدواتها، وتُحدَّث عند <bdi>`apothem update`</bdi> |
-| التحقّق من صحة التهيئة | فحص يدوي | <bdi>`apothem verify --harness windsurf --project <path>`</bdi> |
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## ما الذي يديره <bdi>apothem</bdi>
+## ما يبقى لك
 
-يرسم محوِّل <bdi>windsurf</bdi> القواعد المشتركة في ملف واحد،
-<bdi>`<project>/.devin/rules/apothem-rules.md`</bdi>؛ وهو لا يكتب ملف <bdi>`.windsurfrules`</bdi> مفردًا.
-ويكتب أيضًا أحد عشر من مساعِدات <bdi>Apothem</bdi> بوصفها وكلاء فرعيين لـ <bdi>Devin Local</bdi>
-في <bdi>`<project>/.devin/agents/`</bdi>؛ أما الثلاثة التي تحتاج إلى أدوات الويب فتنتظر إلى أن يوثّق
-<bdi>Devin</bdi> أسماء أدواتها. ويسجّل خطّافين لـ <bdi>Devin Local</bdi>، تمهيدًا للجلسة وتنبيهًا
-استشاريًا لحجم السياق، في <bdi>`<project>/.devin/config.local.json`</bdi>؛ أما وضع <bdi>Cascade</bdi>
-الأقدم فيقرأ صيغة خطّافات مختلفة (<bdi>`hooks.json`</bdi>) لا يكتبها المحوِّل. ولا يسجّل أيّ حارس
-لاستدعاءات الأدوات، لذا يعيش قصد المتراس في نثر القاعدة لا في نقطة اعتراض لاستدعاء الأداة.
-كل تغيير في القواعد المشتركة يعيد رسم الملف عند <bdi>`apothem update`</bdi> التالي.
+- ملفات قواعدك الأخرى، وخوادم MCP لديك، وتهيئة <bdi>Devin</bdi> المشتركة.
+- مُدخَلاتك الخاصة في `.devin/config.local.json`.
 
-## مسار الترحيل
+## الانتقال من إعدادك الحالي
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت بعد.
-2. انقل القواعد من <bdi>`.windsurf/rules/`</bdi> الموجود لديك (وأي ملف <bdi>`.windsurfrules`</bdi> مفرد) إلى الحزمة المشتركة.
-3. شغّل <bdi>`apothem install --harness windsurf --project <path>`</bdi> لتصيير مجلد <bdi>`.devin/rules/`</bdi>.
-4. شغّل <bdi>`apothem verify --harness windsurf --project <path>`</bdi> للتأكّد من وصول التهيئة.
-5. استخدم <bdi>`apothem update --harness windsurf --project <path>`</bdi> مع كل تغيير لاحق.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## اقرأ بعد ذلك
+```bash
+apothem install --harness windsurf --project <path>
+apothem verify --harness windsurf --project <path>
+```
 
-- [مرجع محوِّل <bdi>Windsurf</bdi>](/docs/harnesses/windsurf)
-- [نظرة عامة على المقارنة](/docs/comparison)
+شغِّل `apothem update --harness windsurf --project <path>` بعد أن تغيّر
+الملف التعريفي أو تحدِّث Apothem.
+
+القواعد المتروكة في `.windsurf/rules/` أو `.windsurfrules` تظل تُحمَّل بجانب ملف
+Apothem، فأزِل منها ما يقول الشيء نفسه.
+
+تجد في [صفحة Windsurf](/docs/harnesses/windsurf) كل ملف وكل قيد وكل مشكلة معروفة.

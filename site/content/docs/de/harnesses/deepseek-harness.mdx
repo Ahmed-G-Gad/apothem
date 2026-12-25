@@ -1,0 +1,70 @@
+---
+title: "DeepSeek Harness"
+description: "Was Apothem für DeepSeek Harness einrichtet: einen Anweisungsblock und gemeinsame Skills, wohin alles kommt, welchen Ordnervariablen es folgt und seine Größengrenze für Anweisungen."
+machineTranslated: true
+sourceHash: "44e17f33f07c5461"
+---
+
+DeepSeeks Befehl `dsh` erhält einen Apothem-Block in seiner Anweisungsdatei, dazu
+Apothems Skills. Der Adapter ist eine Vorschau.
+
+**Auch DeepSeek Harness ist eine Developer-Preview.** Seine README sagt, dass inkompatible
+Änderungen kommen werden. Der Adapter folgt einem Release Candidate, der in
+`src/apothem/harnesses/deepseek_harness/STANDARD-CONVENTION-PIN.md` genannt ist. Ein späterer
+kann die Dateien ändern, die er liest, deshalb wird diese Seite für jedes Release erneut geprüft.
+
+## Installation
+
+```bash
+apothem install --harness deepseek-harness
+```
+
+## Was geschrieben wird
+
+`~/.dsh/` bedeutet den verwendeten Ordner, falls Sie [ihn verschoben haben](#einstellungen).
+
+| Pfad | Was es ist |
+| --- | --- |
+| `~/.dsh/AGENTS.md` | Ein Apothem-Block: die Regeln in Kurzform, Ihr Profil und die vollständigen Pfade der Unterstützungsdateien. Wird in jeder Sitzung zuerst geladen. Ihr Text darum herum bleibt |
+| `~/.dsh/.apothem/support/agents/`, `hooks/` | Helfer und Hook-Skripte, nur zum Nachschlagen |
+| `~/.dsh/.apothem/` | Ihre Daten: `contexts/`, `learning/` und `memory/`. [Pläne](/docs/reference/plans-discipline) bleiben in jedem Projekt |
+| `~/.agents/skills/` | [Skills, und Befehle als Skills](/docs/harnesses#skills-in-your-user-home). Führen Sie einen mit `/<name>` aus |
+| `~/.config/apothem/rules/`, `templates/` | Die vollständigen Regeln und Vorlagen |
+
+- **Helfer und Hooks laufen nicht.** DeepSeek Harness definiert Subagenten in Plugin-Code und
+  hat keine Hook-Datei.
+- **Skill-Schlüssel.** Es liest `name`, `description`, `disable-model-invocation`,
+  `user-invocable` und `metadata`. `argument-hint` und `allowed-tools` liest es nicht, deshalb bewirken
+  der Hinweis und die Werkzeugliste eines Befehls nichts. Ein Skill, den das Modell nicht starten darf, läuft nur, wenn
+  Sie seinen Namen eingeben.
+- **Halten Sie Ihren eigenen Text kurz.** Es lädt standardmäßig höchstens 65.536 Bytes Ihrer globalen Anweisungen
+  je Nachricht. Überschreiten `~/.dsh/AGENTS.md` und `~/.agents/AGENTS.md` zusammen diesen Wert,
+  lässt es `~/.dsh/AGENTS.md` weg, samt dem Apothem-Block darin.
+- **Auch Projektdateien werden geladen:** `AGENTS.md` und `CLAUDE.md`, vom Projektstamm bis zum
+  Arbeitsordner. Es sieht also auch einen Apothem-Block, den eine andere Installation dort geschrieben hat.
+- **MCP-Server bleiben Ihnen,** in `~/.dsh/cordis.patch.yml` und der `cordis.patch.yml` jedes
+  Profils. Standardmäßig aktiviert es keinen.
+- **Ausgelassene Namen:** `goal`, `plan` und `research`. Sie gehören DeepSeek Harness oder
+  einem anderen Werkzeug, das `~/.agents/skills/` liest. Seine anderen eingebauten Namen (`/compact`,
+  `/export`, `/feedback`, `/permission`, `/timeline` und die Skills `office` und
+  `dsh-badge`) kollidieren mit nichts.
+
+**Browser und Desktop:** DeepSeek Harness hat kein eigenes Browser- oder Desktop-Werkzeug; beides kommt von einem MCP-Server, den Sie hinzufügen.
+
+## Probleme und Lösungen
+
+| Was Sie sehen | Was zu tun ist |
+| --- | --- |
+| Die Installation warnt vor `DSH_AGENTS_HOME` | Entfernen Sie die Variable oder setzen Sie sie auf `~/.agents`. Starten Sie dann DeepSeek Harness neu |
+| Skills erscheinen nicht | Prüfen Sie `DSH_AGENTS_HOME` wie oben und ob Ihr Release das ist, dem der Adapter folgt |
+
+## Einstellungen
+
+| Variable | Standard | Was sie bewirkt |
+| --- | --- | --- |
+| `DSH_HOME` | `~/.dsh` | Der DeepSeek-Harness-Ordner. Apothem liest die Variable genauso: Ein führendes `~` funktioniert, und ein relativer Pfad hängt von dem Ordner ab, in dem Sie sich befinden. Ein Pfad innerhalb Ihres Home-Verzeichnisses, aus dem ein Link hinausführt, bricht die Installation und die Deinstallation ab, bevor sie etwas ändern |
+| `DSH_AGENTS_HOME` | `~/.agents` | Wo DeepSeek Harness nach `skills/` sucht. Die Installation folgt ihr nicht: Andere Werkzeuge brauchen die Skills in `~/.agents/skills/` |
+
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

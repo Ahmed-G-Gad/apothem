@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Run every documented install channel the way an anonymous new user would.
 
 Why this check exists. The README and the install pages promise eight install
@@ -307,6 +305,13 @@ def anonymous_env(home: Path) -> dict[str, str]:
     Git is pointed at an empty global config so no credential helper, URL
     rewrite, or stored token from the host applies, and its terminal prompt is
     disabled so a private source fails at once instead of waiting for input.
+
+    Args:
+        home: The folder that stands in for the home folder; the tool folders and the
+            empty git config are made in it.
+
+    Returns:
+        The environment for the channel's commands.
     """
     env = {
         name: value
@@ -329,6 +334,7 @@ def anonymous_env(home: Path) -> dict[str, str]:
             "XDG_CACHE_HOME": str(home / ".cache"),
             "CLAUDE_CONFIG_DIR": str(home / ".claude"),
             "CODEX_HOME": str(home / ".codex"),
+            "HERMES_HOME": str(home / ".hermes"),
             "GIT_CONFIG_GLOBAL": str(git_config),
             "GIT_CONFIG_NOSYSTEM": "1",
             "GIT_TERMINAL_PROMPT": "0",
@@ -386,7 +392,12 @@ def _stop_gpg_agents(env: dict[str, str]) -> None:
 def run_channel(
     channel: Channel, *, allow_missing_tools: bool = False
 ) -> dict[str, object]:
-    """Run one channel in a fresh temporary home and return its result record."""
+    """Run one channel in a fresh temporary home and return its result record.
+
+    Returns:
+        The channel's ``status``, with a ``reason`` when it could not start and one
+        entry in ``steps`` per command run.
+    """
     record: dict[str, object] = {"channel": channel.id, "title": channel.title}
     absent = missing_tools(channel)
     if absent:
@@ -431,7 +442,15 @@ def run_channel(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Parse arguments, run the selected channels, and print a JSON report."""
+    """Parse arguments, run the selected channels, and print a JSON report.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when no selected channel failed, 1 when one did, or the usage code for an
+        unknown channel.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--list", action="store_true", help="print channel ids as JSON")

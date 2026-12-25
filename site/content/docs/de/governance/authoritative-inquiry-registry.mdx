@@ -1,42 +1,38 @@
 ---
-title: "Registry maßgeblicher Rückfragen — Pflichtkategorien"
-description: "Sieben Pflicht-Rückfragekategorien und Ausnahmen für automatische Entscheidungen, die regeln, was der Assistent fragen muss versus entscheiden darf, wenn er an Host-Projekten operiert."
+title: "Register der verbindlichen Rückfragen"
+description: "Die sieben Arten von Entscheidungen, nach denen der Assistent Sie fragen muss, statt sie zu erfinden, und die fünf, die er selbst treffen darf."
 machineTranslated: true
-sourceHash: "b9bbc589f119f0a2"
+sourceHash: "03bc1d6d2bdcea65"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **Kanonische Registry der Disziplin der maßgeblichen Rückfragen.** Dieses Dokument trägt den Katalog der sieben Pflichtkategorien, die Aufzählung der ausgenommenen automatischen Entscheidungen und die Bindungsdeklaration; die substanziellen Tabellen und Bindungen leben hier, operationalisiert durch `src/apothem/rules/authority-inquiry.md`.
+Wenn der Assistent in Ihrem Projekt arbeitet, ermittelt oder erfragt er alles, was nur Sie wissen können. Er erfindet es nie. Diese Seite führt die sieben Arten von Entscheidungen auf, die darunter fallen, und die fünf, die der Assistent allein treffen darf. Die Regel dahinter ist `src/apothem/rules/authority-inquiry.md`, mit dem vollständigen Katalog in `authority-inquiry-categories.md` daneben.
 
-Beim Operieren an einem Host-Projekt frage nach — erfinde nicht — zu den sieben Kategorien unten. Rückfragen werden über den Kanal für strukturierte Rückfragen gemäß `src/apothem/rules/interactive-questions.md` geleitet. Jede Option trägt die dreiteilige Annotation (Begründung / Empfehlung / Standardzeiger) und eine Empfehlungsmarkierung gemäß M7.
+## Was der Assistent nicht erfinden darf
 
-| Kategorie | Erfinden verboten | Nachfragen, weil |
+| Kategorie | Wird nie erfunden | Warum er fragt |
 | -------- | ------------------- | --------------- |
-| Identität | Namen, E-Mails, Handles, Pronomen, Organisationen, Mandanten, Teamzugehörigkeiten, Rollenbeschreibungen | Bindet an eine reale Person; erzeugt reale Artefakte (Commits, PRs, öffentliche Zuschreibung) |
-| Geltungsbereichsrichtung | Welcher Teilbaum, welcher Branch, welche Umgebung (dev/staging/prod), welches Ziel (Bibliotheken vs. Dienste), welches benutzergerichtet vs. nur intern | Der Benutzer hat impliziten Kontext, der dem Assistenten fehlt; stille Auswahlen führen zu Fehlausrichtung |
-| Präferenz | Formatter, Linter, Test-Framework, Dokumentationsgenerator, CI-Anbieter, Branch-Strategie, Commit-Message-Konvention, Release-Signierung, Versionierungsschema, Lizenz — *wo der Host sich auf keine festgelegt hat* | Jede ist eine langlebige Festlegung, die sich der stillen Übernahme widersetzt |
-| Sicherheit | Kadenz der Geheimnisrotation, erlaubte Shells, erlaubter Netzwerk-Ausgang, Liste akzeptierter Risiken, Allowlist vertrauenswürdiger Aktionen, Spezifika des MCP-Server-Auth-Endpunkts | Sicherheits-Fehlkonfiguration ist folgenschwer; stille Auswahlen riskieren einen stillen Einbruch |
-| Benennung | Eine neue Konvention, die eingeführt wird, wo der Host keine hat, oder eine Namensbindung (Funktion, CLI-Flag, Unterbefehl, Konfigurationsschlüssel), wo der Benutzer implizite Präferenzen hat | Namen sind dauerhaft; stille Auswahlen summieren sich zu Namensraumverschmutzung |
-| Infrastruktur | Endpunkte, Hosts, Ports, Pfade, Regionen, Warteschlangennamen, Themennamen, Tabellennamen | Binden an reale Ressourcen; Erfindung verursacht reale Ausfälle |
-| Versions-Pins | Welche Version welcher Abhängigkeit, wo der Host nicht gepinnt hat und die Wahl von Bedeutung ist (sicherheitsrelevante Abhängigkeiten, Verhaltensänderungs-Abhängigkeiten, semver-major-Grenzen) | Long-Tail-Folgen; stille Auswahlen belasten den Benutzer |
+| Identität | Namen, E-Mail-Adressen, Handles, Pronomen, Organisationen, Mandanten, Teamzugehörigkeiten, Rollenbeschreibungen | Sie verweisen auf eine reale Person und erscheinen in Commits, Pull Requests und öffentlichen Nennungen |
+| Richtung des Umfangs | Welcher Teilbaum, Branch, welche Umgebung (dev, staging, prod) oder welches Ziel (Bibliotheken oder Dienste), und was nach außen sichtbar oder intern ist | Sie haben Kontext, der dem Assistenten fehlt |
+| Vorliebe | Formatter, Linter, Testframework, Dokumentationsgenerator, CI-Anbieter, Branch-Strategie, Konvention für Commit-Nachrichten, Release-Signierung, Versionsschema, Lizenz, *wo Ihr Projekt sich noch nicht festgelegt hat* | Jede ist eine langfristige Festlegung |
+| Sicherheit | Rotationsintervall für Geheimnisse, erlaubte Shells, erlaubter ausgehender Netzwerkverkehr, Liste akzeptierter Risiken, Allowlist vertrauenswürdiger Aktionen, Authentifizierungsendpunkte von MCP-Servern | Eine falsche Vermutung kann unbemerkt eine Sicherheitslücke öffnen |
+| Benennung | Eine neue Konvention, wo Ihr Projekt keine hat, oder der Name einer Funktion, eines CLI-Flags, Unterbefehls oder Konfigurationsschlüssels, bei dem Sie eine Vorliebe haben könnten | Namen bleiben lange bestehen |
+| Infrastruktur | Endpunkte, Hosts, Ports, Pfade, Regionen, Namen von Warteschlangen, Topics und Tabellen | Sie verweisen auf echte Ressourcen; eine erfundene schlägt fehl |
+| Versionsfestlegungen | Welche Version einer Abhängigkeit, wo Ihr Projekt sie nicht festgelegt hat und die Wahl zählt (Sicherheit, Verhalten, eine Major-Versionsgrenze) | Sie tragen die Folgen lange |
 
-**Pflicht-Rückfragen** (Identität, Geltungsbereichsrichtung, Sicherheitshaltung, Benennung öffentlicher Oberflächen sind stets pflichtig) blockieren abhängige Artefakte; die Emission erzeugt `<USER-CONFIRM:id=<id>>`-Platzhalter. **Optionale Rückfragen** kann der Benutzer durch Schweigen ablehnen; der Assistent greift dann auf die empfohlene Option zurück und protokolliert den Rückgriff als Befund, damit der Benutzer sieht, dass eine Entscheidung getroffen wurde.
+**Erforderlich:** Identität, Richtung des Umfangs, Sicherheit und Benennung von allem Öffentlichen. Arbeit, die von der Antwort abhängt, hält an. Bis Sie antworten, enthält die Datei einen Platzhalter `<USER-CONFIRM:id=<id>>`, den das [Pre-Emission-Gate](/docs/governance/pre-emission-gate-registry) ablehnt.
 
-## 1. Ausgenommene automatische Entscheidungen
+**Optional:** der Rest. Antworten Sie nicht, nimmt der Assistent die Option, die er als empfohlen gekennzeichnet hat, und hält das fest, sodass Sie sehen, dass eine Entscheidung getroffen wurde.
 
-Das Folgende entscheidet der Assistent ohne Rückfrage — im Änderungs-Ledger offengelegt als „standardmäßig angewendet; rückgängig machen, wenn anders beabsichtigt":
+Fragen laufen über die strukturierte Frageaufforderung des Werkzeugs (`src/apothem/rules/interactive-questions.md`). Jede Option nennt ihre Begründung, ihre Empfehlung und ihren Standard.
 
-- **Reine Gültigkeit.** Syntaxfehler, Schemaverletzungen, eindeutige Tippfehler.
-- **Reine Strenge.** Folklore → zitiert; fehlende Daten ergänzt; nicht überprüfbare Behauptungen markiert.
-- **Universell sichere Sicherheit.** `deny .env*`, `deny ~/.ssh/**` Lesezugriffe, `deny rm -rf:*`, `deny sudo:*`, `deny git push --force*` auf geschützte Branches, `deny eval`/`exec` auf nicht vertrauenswürdige Eingaben.
-- **Reine Formatierungsnormalisierung.** EOL, nachgestellte Leerzeichen, einheitlicher Anführungszeichen-Stil je Datei *wo der Host einen etablierten Stil hat und das Artefakt abweicht*.
-- **Reparatur interner Referenzen, wo die Korrektur eindeutig ist.** Toter Pfad → eindeutiger lebender Pfad, per Suche entdeckt.
+## Was der Assistent allein entscheiden darf
 
-Alles außerhalb dieser Ausnahme läuft über die Rückfrageoberfläche.
+Jede davon hält er im Changelog als `[Default — applied: <decision>; class: <carve-out>]` fest:
 
-## 2. Bindungen (§0.j five-direction)
+- **Reine Gültigkeit.** Syntaxfehler, Schemaverstöße, eindeutige Tippfehler.
+- **Reine Sorgfalt.** Eine fehlende Quelle oder ein fehlendes Datum ergänzen; eine nicht überprüfbare Aussage kennzeichnen.
+- **Allgemein sichere Sicherheitsvorgaben.** `deny .env*`, `deny ~/.ssh/**`-Lesezugriffe, `deny rm -rf:*`, `deny sudo:*`, `deny git push --force*` auf geschützte Branches, `deny eval`/`exec` auf nicht vertrauenswürdige Eingaben.
+- **Formatierung.** Zeilenenden, Leerzeichen am Zeilenende und ein einheitlicher Anführungsstil je Datei, *wo Ihr Projekt einen Stil hat und die Datei davon abweicht*.
+- **Reparatur von Verweisen.** Ein toter Pfad, den eine Suche auf genau einen existierenden Pfad auflöst.
 
-- **Drives →** Jede Host-Projekt-Artefakt-Emission (das Pre-Emission-Gate feuert bei jedem Schreibvorgang von bedeutsamem Umfang gemäß `site/content/docs/governance/pre-emission-gate-registry.mdx`). Jede Mehrfach-Options-Präsentation wird über den Kanal für strukturierte Rückfragen gemäß der Kanonischer-Kanal-Verpflichtung geleitet. Die Durchsetzung des mechanischen Anteils in `src/apothem/conformity/*_grep.py`. Die regelweise Durchsetzung in `src/apothem/rules/{authority-inquiry,host-discovery,disclosure-ledger,ten-dimension-check,pre-emission-gate,expertise-posture,option-annotation,definitiveness,visual-leverage,bidirectional-binding,agile-sprints,canonical-layout,code-craft-*,systemic-participation,production-ready-prs}.md`.
-- **Satisfies →** Die als erstklassige Governance-Dimension neben der CM-N-Achse deklarierte Achse externer Konformität (M = Host-Projekt-Artefakte; CM = ökosystem-interne Artefakte; beide orthogonal, beide gelten, wo beide gelten). Die Verpflichtung zu Daueranweisungen, dass jeder Sitzungsstart das M-Set als stets aktiven Kontext erbt.
-- **Established by ↑** `CLAUDE.md` selbst (die Registry ist dem stets aktiven Kontext intrinsisch, nicht aus externem Zustand abgeleitet). Die Ratifizierung der Trivial-vs.-Nicht-trivial-Schwelle in `site/content/docs/governance/outward-conformity-registry.mdx` §1.
-- **Cross-bound with ↔** Jede Regel, die in der Tabelle der Registry externer Konformität in `site/content/docs/governance/outward-conformity-registry.mdx` genannt wird (der kanonische Mandatskörper). `src/apothem/conformity/*_grep.py` (die Durchsetzung des mechanischen Anteils des Gates). `src/apothem/rules/interactive-questions.md` (die Rückfrageoberfläche wird über die Kanonischer-Kanal-Verpflichtung geleitet, die jene Regel definiert).
+Alles andere geht an Sie.

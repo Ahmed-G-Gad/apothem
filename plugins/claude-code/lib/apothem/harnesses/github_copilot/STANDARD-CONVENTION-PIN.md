@@ -1,12 +1,11 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # GitHub Copilot Standard Convention Pin
 
 ## Snapshot
 
-- Snapshot date: 2026-11-28
-- Snapshot note (re-read): every page under Vendor Sources was re-read on 2026-11-28, plus the CLI create-skills page and the CLI changelog through 1.0.117 (2026-11-27, raw file). Corrections: the CLI reads more instruction files (user-level `~/.copilot/copilot-instructions.md` and `~/.copilot/instructions/`, `.claude/CLAUDE.md`, `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`) and path-specific files take an `excludeAgent` key; the skills pages document `license` and `allowed-tools` (tools Copilot may use without asking) besides `name` and `description`; agent id clashes now have documented winners (CLI: personal over repository; GitHub: repository over organization over enterprise) and CLI ids of agents in subfolders join the folder with `--`; VS Code's agent reference now names the keys each harness accepts (the Copilot harness does not accept `agents`, `handoffs`, `argument-hint` or `advancedOptions`) and adds `skills`, `strict-tools-list`, `github` and `advancedOptions`; the hooks reference now gives one load order, says which events have no PascalCase alias, and documents `timeout`, `http` and `prompt` entries and managed policies that block repository hooks; VS Code's Local harness is deprecated and is removed in February 2027. Previous 2026-10-28.
-- Snapshot note (2026-11-29 follow-ups): the CLI create-skills page, the custom-agents reference and the VS Code custom-agent file reference were read again. `allowed-tools` now maps to the native key in `conversion_losses`, and the two open questions on the cloud agent's unlisted keys and `tools: []` are resolved from the docs (see the agents and skills entries under Official Surface Refresh).
+- Snapshot date: 2026-12-22
+- Snapshot note (2026-12-22): the CLI changelog from 1.0.118 to 1.0.129 (published 2026-12-18) was searched by keyword, and the CLI command reference (<https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>, its command, skill and custom agent tables) and the CLI add-skills page were read; every other source keeps its 2026-11-28 reading. Changes found: the reference documents the skill keys `argument-hint`, `user-invocable` and `disable-model-invocation` and the order of the agent folders, the CLI warns when skill information does not fit its budget, and trusted workspaces load `.copilot/skills/` and `.copilot/mcp-config.json` (see the agents, skills and MCP entries under Official Surface Refresh).
+- Snapshot note (re-read): every page under Vendor Sources was re-read on 2026-11-28, plus the CLI add-skills page and the CLI changelog through 1.0.117 (2026-11-27, raw file). Corrections: the CLI reads more instruction files (user-level `~/.copilot/copilot-instructions.md` and `~/.copilot/instructions/`, `.claude/CLAUDE.md`, `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`) and path-specific files take an `excludeAgent` key; the skills pages document `license` and `allowed-tools` (tools Copilot may use without asking) besides `name` and `description`; agent id clashes now have documented winners (CLI: personal over repository; GitHub: repository over organization over enterprise) and CLI ids of agents in subfolders join the folder with `--`; VS Code's agent reference now names the keys each harness accepts (the Copilot harness does not accept `agents`, `handoffs`, `argument-hint` or `advancedOptions`) and adds `skills`, `strict-tools-list`, `github` and `advancedOptions`; the hooks reference now gives one load order, says which events have no PascalCase alias, and documents `timeout`, `http` and `prompt` entries and managed policies that block repository hooks; VS Code's Local harness is deprecated and is removed in February 2027. Previous 2026-10-28.
+- Snapshot note (2026-11-29 follow-ups): the CLI add-skills page, the custom-agents reference and the VS Code custom-agent file reference were read again. `allowed-tools` now maps to the native key in `conversion_losses`, and the two open questions on the cloud agent's unlisted keys and `tools: []` are resolved from the docs (see the agents and skills entries under Official Surface Refresh).
 - Snapshot note (hooks): the adapter now registers hooks in `<project>/.github/hooks/apothem.json`. The hooks reference was re-read on 2026-10-28, and the VS Code hooks pages and the Copilot CLI changelog on 2026-10-27. Previous 2026-10-28 (review) and 2026-10-27.
 - Snapshot note (review): the tool aliases table of the custom-agents reference was re-read on 2026-10-28 for the `web` and `todo` cloud-agent notes and the `agent` alias. Previous 2026-10-27.
 - Snapshot note (agents): the adapter now installs Apothem's agents as custom agent profiles in `<project>/.github/agents/`. The custom-agents reference and how-to pages, the CLI config-directory reference, the VS Code agent pages and the Copilot CLI changelog were read on 2026-10-27 (the changelog from its raw file, whole). Previous 2026-10-24.
@@ -114,10 +113,15 @@
 - Committed folder: `.github/agents/` is part of the repository. Teammates and the
   cloud coding agent read the same files, unlike the skills in
   `~/.agents/skills/`, which stay on the machine.
-- TODO(clarify): whether Copilot prefers `.github/agents/` or `.claude/agents/`
-  when both hold an agent of one name, and what it does when a folder holds both
-  `x.md` and `x.agent.md` (still undocumented 2026-11-28; the CLI's `/agent` shows
-  each same-named agent once with its source, changelog 1.0.115).
+- Agent folder order in the CLI (read 2026-12-22, <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>): the
+  first agent loaded with an id wins, from `~/.copilot/agents/`, then
+  `.github/agents/`, then `.claude/agents/`, then folders added with
+  `--add-dir`, plugins, and organization or enterprise agents. The two project
+  folders are read from the working directory up to the Git root.
+- TODO(clarify): what Copilot does when a folder holds both `x.md` and
+  `x.agent.md` (not stated in the reference read 2026-12-22; the CLI's `/agent`
+  shows each same-named agent once with its source, changelog 1.0.115), and which
+  project folder the cloud agent and VS Code prefer.
 - Resolved 2026-11-29 (unlisted keys): the adapter writes only `name`,
   `description` and `tools`, three keys the custom-agents reference lists
   (<https://docs.github.com/en/copilot/reference/custom-agents-configuration>,
@@ -144,16 +148,19 @@
   re-read the reference when the CLI documents that option.
 - Skills: the agent-skills page lists `~/.agents/skills/` among the personal
   skill locations, so the adapter writes Apothem's skills, plus its commands
-  wrapped as skills, to that one user-level copy shared with Codex, Cursor,
+  wrapped as skills, to that one user-level copy shared with Codex, Grok Build,
   Windsurf, and Zed. The folder is on the machine: the cloud agent and code review
   on GitHub run elsewhere and do not see it (the repository's own `.github/skills/`
   is what they read), so the instructions block carries the disciplines in full.
   Read 2026-11-28: the project folders are `.github/skills`, `.claude/skills` and
   `.agents/skills`, the personal ones `~/.copilot/skills` and `~/.agents/skills`
   (cloud sandbox sessions take personal skills from `.copilot/skills` in the
-  dotfiles repository). The CLI create-skills page
-  (<https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills>,
-  re-read 2026-11-29) documents `name` and `description` (required) and
+  dotfiles repository). From 1.0.129 the CLI also loads `.copilot/skills/` in a
+  trusted workspace (<https://github.com/github/copilot-cli/releases/tag/v1.0.129>,
+  read 2026-12-22; the reference's table of skill locations does not list it).
+  The CLI add-skills page
+  (<https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills>,
+  re-read 2026-12-22) documents `name` and `description` (required) and
   `license` and `allowed-tools` (optional); "you can use the `allowed-tools`
   field to list the tools Copilot may use without asking for confirmation each
   time", a tool not listed is prompted for, and "In Copilot CLI, omitting a tool
@@ -169,15 +176,26 @@
   `Bash`, `WebSearch` and `Task` to its aliases for an agent's `tools`, case
   insensitively, but says nothing about skills. A name Copilot does not match only
   keeps its normal permission prompt.
+  Skill keys in the CLI (read 2026-12-22, <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>): the reference
+  lists `name`, `description`, `argument-hint` (a hint shown in the skill
+  picker), `allowed-tools` (a comma-separated string or a YAML list),
+  `user-invocable` (default `true`) and `disable-model-invocation` (default
+  `false`; `true` stops the agent from invoking the skill on its own). The shared
+  emission writes `argument-hint`, `user-invocable` and
+  `disable-model-invocation` top-level with those meanings, so
+  `conversion_losses` maps the two a command carries to the native keys.
   TODO(clarify): the vendor docs do not say how Copilot treats a `SKILL.md`
-  frontmatter key it does not list. The shared emission sets `user-invocable`,
-  `disable-model-invocation`, `argument-hint`, and a `metadata` map that Copilot's
-  skills pages do not list (the CLI does honor disabled model invocation for a
-  skill, changelog 1.0.107, so `disable-model-invocation` stays `ignored` in
-  `conversion_losses` only until a docs page lists it); probe Copilot with the full set before a release and,
+  frontmatter key it does not list. The shared emission also writes a `metadata`
+  map, which no Copilot page lists; probe Copilot with it before a release and,
   if it rejects extras, change `SHARED_TOPLEVEL_KEYS` in `install_driver_shared.py`.
+- Skill budget in the CLI (read 2026-12-22,
+  <https://github.com/github/copilot-cli/releases/tag/v1.0.123>): from 1.0.123
+  Copilot CLI warns when skill information is shortened or omitted because it
+  exceeds the prompt budget, and `SKILL_CHAR_BUDGET` adjusts the limit. No page
+  read gives the default.
 - MCP (re-read 2026-11-28): configured in repository settings for the cloud agent,
-  in IDE configuration, in the Copilot CLI (`~/.copilot/mcp-config.json`), or in a
+  in IDE configuration, in the Copilot CLI (`~/.copilot/mcp-config.json`, and from 1.0.129
+  `.copilot/mcp-config.json` in a trusted workspace), or in a
   custom agent profile (`mcp-servers`; VS Code's Copilot schema also has `github`). The adapter
   authors no entries, so `capabilities.yml` `mcp_servers` stays `[]`.
 
@@ -241,7 +259,9 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
 - Command contract (camelCase events): one JSON object on stdin with `sessionId`,
   `timestamp` (Unix ms) and `cwd`; `sessionStart` adds `source` and
   `initialPrompt` (`source` is `startup`, `resume` or `new`), `preToolUse` adds
-  `toolName` and `toolArgs`, `postToolUse` adds `toolArgs` and `toolResult`. Stdout
+  `toolName` and `toolArgs`, `postToolUse` adds `toolArgs` and `toolResult`,
+  and `postToolUseFailure` adds `toolName`, `toolArgs` and `error` (a string; read
+  2026-12-23). Stdout
   is at most one JSON decision object (single-line `{"type":"progress"}` lines
   aside); empty or invalid output means no output, and a `null`
   `additionalContext` is absent. Only `additionalContext` is consumed for
@@ -252,12 +272,16 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
   warning, and a denial only for `preToolUse` and `permissionRequest`; any other
   non-zero code is logged and fail-open, except `preToolUse`, which denies. A
   timeout kills the hook and fails open for every event.
-- Why `sessionStart` and `postToolUse`: those are the events whose
-  `additionalContext` reaches the model. A `preToolUse` guard that speaks through
+- `postToolUseFailure` fires after a tool completes with a failure, in the CLI and
+  the cloud agent. Its `additionalContext` gives the model recovery guidance, and
+  exit 2 appends the hook's stdout to the failure the agent sees (read 2026-12-23).
+- Why `sessionStart`, `postToolUse` and `postToolUseFailure`: those are the events
+  whose `additionalContext` reaches the model. A `preToolUse` guard that speaks through
   `additionalContext` would run on every tool call and be ignored, so no guard is
   registered. The adapter registers the bootstrap on `sessionStart` and the
   compaction tracker on `postToolUse`, with no `matcher` (the matcher is compiled as
-  `^(?:PATTERN)$` and an invalid one skips the entry). The dispatcher never emits
+  `^(?:PATTERN)$` and an invalid one skips the entry), and the failed-call recorder
+  on `postToolUseFailure`, which takes no matcher. The dispatcher never emits
   a permission, a decision or a rewritten result, and never exits 2.
 - Shells: `bash` runs on macOS and Linux and `powershell` on Windows. The cloud
   agent runs `bash` only and ignores `powershell`. The adapter writes both. The
@@ -266,7 +290,7 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
   not vendor text.
 - Files the adapter writes: the dispatcher tree at
   `<project>/.apothem/support/github-copilot/hooks/` (Apothem-owned; the project's
-  `.gitignore` snippet ignores `.apothem/*`) and the hook file
+  `.gitignore` snippet ignores `.apothem/support/`) and the hook file
   `<project>/.github/hooks/apothem.json` (the `native_hooks` mode, Apothem-owned).
   An uninstall removes only the entries whose command runs the Apothem dispatcher (the `.apothem/support/<harness>/hooks/dispatch.py` path with a `--contract` argument, read from the command text alone, so the project path it was written under does not matter and an operator's own `hooks/dispatch.py` or `python -m apothem.conformity.gate` is never taken for Apothem's), with or without an install record, deletes the file when
   nothing else is in it, and leaves the operator's own hook files untouched. An uninstall that finds the file unreadable (comments, trailing commas) while it still names the dispatcher leaves it as it is and reports the entry as skipped, with the reason, instead of a success. `verify` requires the file to hold at least one such entry. A project or interpreter path holding `$`, a backtick, a double quote, a backslash or a control character is refused at install (the plan validation reports it before anything is written): one escape rule cannot serve `sh`, Git Bash and PowerShell, and inside the quoted command such a path runs a different file. The
@@ -275,8 +299,8 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
 - Committed file: `.github/hooks/` is part of the repository, and the cloud agent
   and teammates read the same file. The commands name an absolute interpreter and
   project path of the machine that ran the install, and the dispatcher sits under
-  the gitignored `.apothem/`. Anywhere else the command finds nothing to run; for
-  these two events Copilot logs the failure and the run goes on.
+  the gitignored `.apothem/support/`. Anywhere else the command finds nothing to run; for
+  these events Copilot logs the failure and the run goes on.
 - TODO(clarify): whether Copilot reads `additionalContext` from the output of a
   PascalCase event. The reference states the output field names only for
   `agentStop`, so the adapter registers the camelCase names, whose output fields
@@ -288,8 +312,8 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
 ## Web-Fetch / Browser-Retrieval Surface
 
 - Capability: `web_fetch` = **yes**. The backing dimension for
-  `rules/source-accessibility.md` step 1 ("retrieve through the host's browser /
-  fetch capability").
+  `rules/authoritative-referencing-access.md §2` step 1 ("a fetch or browser
+  capability").
 - Vendor-confirmed: GitHub Copilot CLI (the agent-invocable surface, distinct
   from the IDE extension) ships a `web_fetch` tool that retrieves URL content.
   URL permissions apply to it: `--allow-url` pre-approves a domain and
@@ -301,48 +325,61 @@ the VS Code hooks pages, and the CLI changelog through 1.0.117); previous
   snapshot-id living docs; retrieved 2026-11-28 (previous 2026-10-19); the page
   still names `web_fetch` and both flags.
 
+## Tool Presence Signals
+
+- Executable: the npm package `@github/copilot` (Copilot CLI) installs the command `copilot` (registry `bin` map; 1.0.129 read 2026-12-22). `apothem install` looks for `copilot` on PATH before `$COPILOT_HOME`.
+- Limit: VS Code keeps extensions in `~/.vscode/extensions`, but no page names a Copilot folder in it, so a Copilot install inside VS Code only, with no `copilot` CLI and no `~/.copilot`, is not detected.
+- Evidence: <https://registry.npmjs.org/@github%2fcopilot/latest>, read 2026-12-22, and <https://code.visualstudio.com/docs/configure/extensions/extension-marketplace>, read 2026-12-23.
+
+## Browser and Computer Use
+
+- Capability: `computer_use` = browser **built-in**, desktop **via-mcp**.
+  The backing dimension for `rules/tool-use-discipline.md` §4 (the most
+  direct tool first; desktop control only where nothing else reaches).
+- Browser, built-in in VS Code: Copilot's agent has browser tools for the integrated browser (generally available 2026-07-01), on by default through `workbench.browser.enableChatTools`; the agent sees only pages the user shares. Copilot CLI has no browser tool.
+- Desktop, via MCP: no built-in desktop-control tool is documented; an MCP server configured in the IDE, the CLI or an agent profile can add one.
+- Evidence: <https://code.visualstudio.com/docs/agents/run/browser-tools> and <https://blog.github.com/changelog/2026-07-01-browser-tools-for-github-copilot-in-vs-code-are-generally-available/> (living docs, no-immutable-source exception), read 2026-12-22.
+
 ## Vendor Sources
 
-Every source re-read 2026-11-28 (previous retrievals 2026-10-02 to 2026-10-28).
+Every source re-read 2026-11-28 unless a later date is given (previous retrievals 2026-10-02 to 2026-10-28).
 
 - <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions> (instruction files)
 - <https://docs.github.com/en/copilot/tutorials/customize-code-review> (code review and instruction length)
 - <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions> (Copilot CLI instructions, including `~/.copilot/` and `.claude/CLAUDE.md`)
 - <https://docs.github.com/en/copilot/concepts/customizations/agent-skills> (skills; the folder the adapter writes)
-- <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills> (`SKILL.md` keys `name`, `description`, `license`, `allowed-tools`; added 2026-11-28)
+- <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills> (`SKILL.md` keys `name`, `description`, `license`, `allowed-tools`; added 2026-11-28, re-read 2026-12-22)
+- <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference> (the CLI's slash commands, skill keys and locations, and agent folder order; those tables read 2026-12-22)
 - <https://docs.github.com/en/copilot/tutorials/customization-library/prompt-files/your-first-prompt-file> (prompt files)
 - <https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/create-custom-agents> (agent profiles in `.github/agents/`, the folder the adapter writes agents to)
 - <https://docs.github.com/en/copilot/reference/custom-agents-configuration> (agent keys, `tools` and the tool aliases)
 - <https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli> (CLI agent folders and ids)
 - <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference> (`~/.copilot/agents/` and `COPILOT_HOME`)
-- <https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md> (custom agents 0.0.353, unknown keys warn 0.0.415, `~/.claude/` agents dropped 1.0.36, `.claude/agents` discovery 1.0.62, `search`/`web` aliases 1.0.107, `.claude/CLAUDE.md` 1.0.115, explicit tool exposure 1.0.117)
+- <https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md> (custom agents 0.0.353, unknown keys warn 0.0.415, `~/.claude/` agents dropped 1.0.36, `.claude/agents` discovery 1.0.62, `search`/`web` aliases 1.0.107, `.claude/CLAUDE.md` 1.0.115, explicit tool exposure 1.0.117, `SKILL_CHAR_BUDGET` 1.0.123, `.copilot/skills/` and `.copilot/mcp-config.json` 1.0.129; searched 2026-12-22)
 - <https://code.visualstudio.com/docs/agent-customization/custom-agents> (VS Code agent folders)
 - <https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference> (VS Code agent keys)
 - <https://docs.github.com/en/copilot/reference/hooks-reference> (hook files, the version 1 schema, events, stdin and stdout per event, exit codes, matchers, the cloud agent environment)
 - <https://code.visualstudio.com/docs/agent-customization/hooks> (VS Code hook locations and the shared Copilot harness)
 - <https://code.visualstudio.com/docs/agents/reference/hooks-reference> (the legacy Local harness contract, not targeted)
 
+## Usage Signals
+
+- Usage signal: **none usable**, so Apothem registers no [usage pause](https://apothem.ahmedgad.com/docs/reference/hooks/#usage-pause) here; the save-state guidance in `rules/context-management.md` is the fallback.
+- What exists: no hook input has a quota, premium-request or rate field. The CLI's `statusLine` command gets "session JSON on stdin", whose fields the page does not list; its built-in footer has a `showQuota` item.
+- Evidence: <https://docs.github.com/en/copilot/reference/hooks-reference> and <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference> (its first 200,000 characters), read 2026-12-23.
+
 ## Discovery Targets
 
 - None. No capability cell for this harness is discovery-pending.
 
-## Recommended Postfix Rendering
-
-- Status: supported as plain text.
-- Mechanism: Apothem emits the literal ` (Recommended)` suffix in the option label. GitHub Copilot instruction templates preserve that suffix as authored.
-- Boundary: this pin does not claim a harness-native recommended-option widget. It only pins the text-rendered convention used by `rules/interactive-questions.md`.
-
 ## Long Context and Compaction
 
-- Status: profile-managed.
-- Mechanism: Apothem keeps full-suite `/plan-execute` runs continuous by externalizing state to `.apothem/plans/`, compacting or restarting the harness session at phase boundaries as needed, and restoring via the Blind Bootstrap sequence.
-- Boundary: this pin does not claim vendor-native autocompaction or a long-context size. It pins the adapter-local state handoff and compaction-restoration convention used by `rules/context-management.md`.
+- Status: profile-managed, as [the harness contract](../README.md#what-every-pin-shares) describes.
+- Vendor compaction: automatic in Copilot CLI, starting in the background at about 80% of the window, and on request with `/compact`; other clients differ, and the Xcode IDE has none. Evidence: <https://docs.github.com/en/copilot/concepts/prompting-and-context/context-management>, read 2026-12-25.
 
 ## Large-Codebase Practice Projection
 
-- Layered context: declared in `capabilities.yml` under `layered_context_surface`; no vendor-native hierarchy is claimed beyond the adapter's documented file/template surface.
-- LSP symbol navigation: `tracked-gap` until a vendor-ratified plugin or tool surface is pinned.
-- Hook learning capture: routed through the `persistent-conventions-vigilance` artifact-evolution cycle; pass-class hooks stay silent and recurring findings become rule, skill, hook, or documentation updates.
+- Layered context, LSP navigation and hook learning: the [shared state](../README.md#what-every-pin-shares).
 
 ## Plugin-alone Persistence
 
@@ -363,7 +400,7 @@ artifact requires the full
 | Rules (instructions-as-text) | No — requires `apothem install` | The merged `copilot-instructions.md` (carrying the embedded behavioral mandates) is written only by the engine into the vendor-native `.github/` directory. Nothing persists before that run. |
 | Skills and commands | No — requires `apothem install` | The engine writes them as skills to the user-level `~/.agents/skills/`, one copy shared by every project and every tool that reads that folder. Nothing persists before that run, and GitHub-hosted surfaces do not read it. |
 | Agents | No — requires `apothem install` | The engine writes them as custom agent profiles to the project's `.github/agents/`. Nothing persists before that run. |
-| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/github-copilot/hooks/` and registers sessionStart and postToolUse in `<project>/.github/hooks/apothem.json`. Nothing persists before that run, and the cloud agent cannot run the entries (they name this machine's interpreter). |
+| Hooks | No — requires `apothem install` | The engine writes the dispatcher to `<project>/.apothem/support/github-copilot/hooks/` and registers sessionStart, postToolUse and postToolUseFailure in `<project>/.github/hooks/apothem.json`. Nothing persists before that run, and the cloud agent cannot run the entries (they name this machine's interpreter). |
 | Plugins / prompt files | No — Apothem ships no bundle | Copilot's `plugin.json` and prompt files (`.github/prompts/`) accept these cohorts, but Apothem authors none of them. |
 | MCP / Settings | No — operator-owned | MCP lives in repository settings, IDE configuration, the Copilot CLI, or a custom agent profile; the adapter authors no entries (`mcp_servers` stays `[]`). |
 

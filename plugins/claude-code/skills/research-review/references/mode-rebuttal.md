@@ -1,0 +1,10 @@
+## Mode: `--rebuttal` (Answer the Reviewers)
+
+`--rebuttal <comments>` answers the reviewers of the user's own paper after a decision that invites revision. It follows `skills/research-suite/references/rebuttal-and-recovery.md` §Rebuttal; read that file before step 1. It runs in suite mode or on a supplied paper, and it never invents a change, a result or an experiment.
+
+1. **Read the constraints first.** Read the venue's rules for the response stage (length cap, anonymity of response files, link policy, whether new results or a revised manuscript are admitted) from the publication record's dated venue-rule register, or from the venue's official page with the address and date recorded. A response that breaks a constraint is never called ready.
+2. **Triage.** Start from the editor's note. Number every comment exactly as the venue numbers it and type it: missing experiment or evidence, methods, literature, overclaim, disagreement, minor. Rank the one or two issues that drive the decision.
+3. **Route evidence requests.** A comment that asks for evidence is answered with new evidence, not reassurance: write it as a finding and route it back to `/research-design` or `/research-experiment` through the `/research` improvement loop, or, outside a suite, list the work it needs.
+4. **Draft the response.** For each comment, quote it, state the action (changed, clarified, declined), and point to the revised locus with the page or line and the quoted new text for key edits. Comply first; decline only for incorrectness, scope or conflict, with evidence and an alternative. Keep new experiments apart from wording changes.
+5. **Check the manuscript against the letter.** Re-read each comment against the revised locus and mark it `answered`, `partly-answered` or `not-answered`, with the supporting text. A comment below `answered` returns to the user through the structured-inquiry channel. Run the numbers-and-citations check of Phase 2 on the two drafts. Provide clean and tracked copies when the venue asks.
+6. **Emit** `{suite}/_outputs/rebuttal-<round>.md` (or the `--out` path), labelled a draft the user signs.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The table of hash-locked requirement files that ``refresh_ci_locks.py`` compiles.
 
 CI installs its Python dependencies from the files in ``scripts/ci/`` with
@@ -86,6 +84,11 @@ class Lock:
 
     @property
     def relpath(self) -> str:
+        """Return the lock file's path from the repository root.
+
+        Returns:
+            The POSIX path.
+        """
         return f"{CI_DIR}/{self.filename}"
 
     @property
@@ -224,25 +227,23 @@ LOCKS: tuple[Lock, ...] = (
         stdin_requirements=("pre-commit==4.7.0",),
         python_floor="3.11",
         tool=True,
-        # virtualenv 21.14.12, the newest release before the 2026-10-22 cutoff, is
-        # in GHSA-cx6f-vjhg-g3cc (high). 21.14.13 fixes it and was uploaded at
-        # 2026-10-22T20:10Z. Dependabot's cooldown does not apply to its security
-        # updates, so neither does this lock's for virtualenv. Delete the entry at
-        # the first refresh whose cutoff passes the timestamp: the refresh says so.
-        cooldown_exceptions=(("virtualenv", "2026-10-23T00:00:00Z"),),
         note=(
             "pre-commit 4.7.0 requires Python 3.11 or later, so this lock is "
-            "compiled for 3.11 and does not install on Python 3.10. virtualenv is "
-            "locked past the cutoff, as the Cooldown exception line below records: "
-            "21.14.12, the newest release before it, is in GHSA-cx6f-vjhg-g3cc "
-            "(high), which 21.14.13 fixes."
+            "compiled for 3.11 and does not install on Python 3.10."
         ),
     ),
 )
 
 
 def lock_by_filename(filename: str) -> Lock:
-    """Return the table row for ``filename``; raise ``KeyError`` when absent."""
+    """Return the table row for ``filename``; raise ``KeyError`` when absent.
+
+    Returns:
+        The row.
+
+    Raises:
+        KeyError: No row has that file name.
+    """
     for lock in LOCKS:
         if lock.filename == filename:
             return lock

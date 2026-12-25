@@ -1,12 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Strip maintainer-only text from a hook message before it reaches the model.
 
-Why this module exists. Every hook message file under ``hooks/messages/`` opens
-with the single-line SPDX license comment, and the conformity gate expects a
-closing ``## Bindings`` section that records the message's place in the rule
-graph. Both serve maintainers and the gate, which read the source file. Neither
-helps the model, and every byte a hook injects is paid on the turn it fires. The
+Why this module exists. Every hook message file under ``hooks/messages/`` closes
+with a ``## Bindings`` section that records the message's place in the rule
+graph. It serves maintainers and the gate, which read the source file. It
+does not help the model, and every byte a hook injects is paid on the turn it fires. The
 emitters (``emit_hook_context``, ``session_end_gate``,
 ``session_start_bootstrap``) pass message bodies through this one function, so
 the rule cannot drift between them. Stdlib-only: the hook runtime ships without
@@ -48,6 +45,13 @@ def strip_maintainer_text(text: str) -> str:
     Everything from a ``## Bindings`` heading onward is dropped: the section is
     the closing block of a message file by convention. Leading and trailing
     blank lines are trimmed.
+
+    Returns:
+        The text the model reads; ``""`` when nothing else is left.
+
+    Example:
+        >>> strip_maintainer_text("<!-- note -->\\nBe brief.\\n\\n## Bindings\\n- x\\n")
+        'Be brief.'
     """
     kept: list[str] = []
     for line in text.splitlines():
@@ -67,6 +71,13 @@ def advisory_section(text: str) -> str | None:
     a firing guard injects. The section runs to the next ``##`` heading. A message
     without the section returns ``None`` so the caller can fall back to the whole
     stripped body.
+
+    Returns:
+        The section's text without comments, or ``None`` also when it is empty.
+
+    Example:
+        >>> advisory_section("Long.\\n\\n## Advisory\\nShort.\\n\\n## More\\n")
+        'Short.'
     """
     lines = text.splitlines()
     for index, line in enumerate(lines):

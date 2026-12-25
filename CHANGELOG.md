@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Changelog — Apothem
 
 All notable changes to this project are documented in this file.
@@ -9,590 +7,404 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Before you update
+
+- **Update Apothem, then run `apothem update` for each tool** (`--harness all --project
+  PATH` for all of them). It writes the new files and removes unchanged ones an earlier
+  release wrote that this one does not include. A file you changed stays, with a warning
+  (see [Updating](https://apothem.ahmedgad.com/docs/install/updating)).
+- **In Claude Code, type `/apothem:<name>`.** `apothem install` now registers the Apothem
+  plugin there, so `/plan` is Claude Code's own plan mode and Apothem's is `/apothem:plan`.
+  Its subagents and output styles are `apothem:<name>` too, so if you use an Apothem output
+  style, pick it again. The install runs the `claude` command when it finds one;
+  `APOTHEM_CLAUDE_CLI=none` stops that.
+  If you also added the plugin from the marketplace, keep one of the two, or hooks can run
+  twice (see [Claude Code](https://apothem.ahmedgad.com/docs/harnesses/claude-code#what-each-install-path-writes)).
+- **In scripts and CI, set `APOTHEM_INCLUDE_ABSENT=1`** if you install for tools that are not
+  on the machine. `install` now writes only for tools it finds
+  (see [Tool detection](https://apothem.ahmedgad.com/docs/cli-reference/install#tool-detection)).
+- **Point your own `statusLine` at the new folder** if it runs Apothem's status line from
+  `~/.claude/statuslines/`: it is now in `~/.claude/.apothem/support/statuslines/`. An
+  update keeps the old copy while `~/.claude/settings.json` runs it, but does not read your
+  project, local or managed settings.
+- **If you set `CLAUDE_CONFIG_DIR`,** Apothem now installs into that folder. An install already
+  in `~/.claude` stays until you remove it
+  (see [Claude Code](https://apothem.ahmedgad.com/docs/harnesses/claude-code#another-configuration-folder)).
+- **If you rely on the default role or language,** set `identity.role` and
+  `preferences.language` in your profile. With neither set, Apothem writes no role and no
+  language into your tools' instructions.
+- **Type these names now:**
+
+  | Before | Type now |
+  | --- | --- |
+  | `/code-review` | `/code-audit --lens craft` |
+  | `/fortress` | `/elevate --scope security` |
+  | `/release-readiness` | `/release check` |
+  | `/github-deploy-fresh` | `/release first` |
+  | `/github-deploy-next` | `/release next` |
+  | `/workflow` | Your request in words, such as "use several agents for this" |
+  | `/perf-audit` | `make benchmarks`, in an Apothem checkout |
+  | `multi-source-research` | `/research --depth light` |
+  | `source-synthesis` | `knowledge-wiki --mode synthesize` |
+  | `projectify` for a chat Project | `/projectify export` |
+  | `/research --quick` | `/research --depth light` |
+  | `dev-toolkit --mode tdd` | `dev-toolkit --mode check` |
+  | `incident-runbook --service` | `incident-runbook --system` |
+  | `codebase-explorer` subagent | Your tool's own exploration agent |
+  | `test-runner` subagent | `quality-gate` |
+  | Output styles Default, Concise Engineer | Baseline, Code First |
+
+- **If a script runs the conformity gate with `--check`,** compare its names with the
+  [list of checks](https://apothem.ahmedgad.com/docs/conformity-gate#validators). The gate exits
+  `3` on a name it does not know.
+
 ### Added
 
-- **The docs site has a decision records section.** The new
-  [decision records](https://apothem.ahmedgad.com/docs/adr) page explains
-  what an architecture decision record (ADR) is in Apothem, when one is
-  written (a plan settles a lasting decision, or an instruction file departs
-  from `AGENTS.md` on purpose), how records are numbered and marked, and the
-  template. Six records cover decisions the rules already rely on:
-  project-local plans, the one-line SPDX header, `AGENTS.md` as the canonical
-  instruction file, the static harness registry, the Apothem-owned support
-  folder, and additive releases. The reference pages that cited record
-  numbers and specification sections that are not in the repository link to
-  these records instead, in every language. The instruction-file coherence
-  check now also covers human-only authorship, plain language, the operating
-  loop, the synthesis posture and the living-documentation rule, and counts a
-  numbered `.mdx` record as the pairing for an override marker.
-
-- **Kiro gets the post-compaction hook.** The Kiro install now registers a
-  second hook in `.kiro/hooks/apothem.json`: after Kiro compacts the
-  conversation, it adds the steps that restore the working state from files,
-  the same recovery text the other tools get. Kiro documents the hook for
-  Kiro CLI 3.1.0 and later and Kiro IDE 1.4.121 and later. Apothem has not yet
-  confirmed that the IDE runs it from the hook file, or that older releases
-  skip the new entry and still run the session-start hook, and Kiro Web does
-  not run it. No `PreCompact` hook is registered, because Kiro hands that
-  output to the summarizer or adds it just before the compaction, when the
-  model cannot act on it. The Kiro install note and page also stop saying that
-  Kiro Web runs no hooks: Web runs the session-start hook from a committed
-  hook file, and the command fails there because it names this machine's
-  paths. They now say that V3 is the default from Kiro CLI 3.0.0. The Kiro
-  page says all of this in every language.
+- **Four more tools:** [Grok Build](https://apothem.ahmedgad.com/docs/harnesses/grok-build),
+  [Cline](https://apothem.ahmedgad.com/docs/harnesses/cline),
+  [Muse Code](https://apothem.ahmedgad.com/docs/harnesses/muse-code) and
+  [DeepSeek Harness](https://apothem.ahmedgad.com/docs/harnesses/deepseek-harness) (preview).
+- **Settings for how the agent works.** The profile's `orchestration` block sets delegation,
+  parallel helpers, the model tier per task, and when to save state, compact and pause.
+  Delegation, tier choice, restating your request, an interview before a large plan and a
+  one-line setup notice are on by default
+  (see [Profile fields](https://apothem.ahmedgad.com/docs/reference/profile-fields)).
+- **More limits are settings.** The new blocks `agents`, `audit`, `context`, `decision`,
+  `diagram`, `document`, `eval`, `files`, `i18n`, `install`, `issue`, `memory`, `optimize`,
+  `plan`, `release`, `research`, `review`, `ui` and `visuals` hold values such as
+  `review.round_cap`, the points on a slide, or the size at which a study or a plan counts as medium
+  or large. Each install writes the ones you changed into the tool's instructions, and
+  `apothem profile set` accepts numbers and `null`
+  (see [Profile fields](https://apothem.ahmedgad.com/docs/reference/profile-fields)).
+- **OpenClaw and Hermes load Apothem's working disciplines in every session.** These are the short
+  rules the other tools get in their instruction file. OpenClaw reads them from the
+  `apothem/AGENTS.md` file in each workspace; they are left out, with a warning, where they would
+  pass its size limits. Hermes loads them through a short skill, `apothem-disciplines`, named in
+  `skills.auto_load` in its `config.yaml`; `SOUL.md` stays as it is
+  (see [OpenClaw](https://apothem.ahmedgad.com/docs/harnesses/open-claw#rules-in-each-workspace) and
+  [Hermes](https://apothem.ahmedgad.com/docs/harnesses/hermes#working-disciplines)).
+- **Goal, plan, action.** The working disciplines now ask the agent to fix the goal, give each step
+  a check, run the check before the next step, and keep a record of each step.
+- **Turn limits per helper.** `agents.max_turns` changes how many turns a helper may take on
+  Claude Code, CodeBuddy and Gemini CLI
+  (see [Helpers](https://apothem.ahmedgad.com/docs/reference/agents#what-each-harness-enforces)).
+- **`apothem harnesses detect`** shows which tools Apothem finds. `--include-absent` and the
+  profile's `install` block install for one it does not find
+  (see [harnesses](https://apothem.ahmedgad.com/docs/cli-reference/harnesses)).
+- **Model routing.** Guidance picks a model tier and effort for each task, and
+  `apothem routing evaluate` compares the cost and results of your Claude Code sessions with
+  one model for everything. For this, each tool call in a project with an `.apothem/` folder adds
+  a line to `.apothem/routing/signals.jsonl`; `orchestration.blender: false` stops it
+  (see [Model routing](https://apothem.ahmedgad.com/docs/reference/model-routing)).
+- **A pause near your usage limit.** In Claude Code with Apothem's status line, a hook asks
+  before the next tool call once a usage window reaches 90%.
+  `orchestration.limits.pause_at_usage_percent` changes it, and `null` turns it off;
+  `pause_at_five_hour_percent`, `pause_at_seven_day_percent` and `pause_at_spend_percent` set one
+  window. It asks until you approve a call, and gives way after asking three times without an approval
+  (see [Usage pause](https://apothem.ahmedgad.com/docs/reference/hooks#usage-pause)).
+- **`/goal` runs a long task to a verified finish.** It turns a spec file into a counted
+  checklist, ends with evidence for every item and can resume
+  (see [/goal](https://apothem.ahmedgad.com/docs/pipeline/goal)).
+- **`/plan-verify` and `/plan-doc`.** The first checks that a plan is ready and that the built
+  work matches it; the second documents the result. `/plan` runs both, and starts from a short
+  brief you review (`--no-brief` skips it). It also waits for you to approve the draft spec, even
+  with `--autonomous`, unless you pass `--no-draft-review`
+  (see [/plan](https://apothem.ahmedgad.com/docs/pipeline/plan)).
+- **`/plan-design` can make what it designs.** Where a question needs it, it proposes a prototype,
+  drawing, simulation, storyboard or animation, and makes the ones you agree to with the tools you
+  have (`--artifacts`)
+  (see [/plan-design](https://apothem.ahmedgad.com/docs/pipeline/plan-design)).
+- **`/plan-amend feedback`** sorts comments on any stage, from the brief to the built work, and
+  agrees with you what to do with each
+  (see [/plan-amend](https://apothem.ahmedgad.com/docs/pipeline/plan-amend)).
+- **Plans are checked against the need, not only the spec.** `/plan-spec` checks each requirement
+  before you approve the draft, and `/plan-verify --mode closing` tries the finished work with its
+  users in mind (see [/plan-verify](https://apothem.ahmedgad.com/docs/pipeline/plan-verify)).
+- **An `optimize` skill** for schedules, routes, budgets, mixes and parameter tuning. It checks
+  its answer against a baseline and can use a GPU
+  (see [Skills](https://apothem.ahmedgad.com/docs/reference/skills)).
+- **Settling a method by trying it.** When reading cannot decide a method or a parameter value,
+  `/plan-execute`, `/eval`, `optimize` and others score the candidates, then confirm the best on
+  cases the search never saw. `eval.discovery_budget` caps the rounds (5).
+- **New skill modes:** `dev-toolkit` `interview`, `mockup`, `skills-first`, `restart` and `goal`;
+  `ui-design --mockup`; `paper-toolkit --mode novelty`; `eval-harness --mode skill`;
+  `document-authoring --kind manual`. `/elevate --release-gate` ends the run with `/release check`.
+- **A learning loop you can turn on.** With `enforcement.learning_loop: true`, Apothem keeps
+  failed tool calls and your corrections as notes, and `apothem learning review` turns them into
+  lessons and draft skills. A session start names the lessons file to read. A draft does nothing
+  until you move it into your skills folder
+  (see [learning](https://apothem.ahmedgad.com/docs/cli-reference/learning)).
+- **`apothem migrate-workspace --adopt`** copies plans, notes and Claude Code, Gemini CLI and Qwen
+  Code memories from before Apothem into `.apothem/adopted/`. `--dry-run` lists them; `--move`
+  also removes the project files it copied, after you confirm. `apothem install` points to the dry
+  run when it finds such files, and a session start does when it finds memories
+  (see [migrate-workspace](https://apothem.ahmedgad.com/docs/cli-reference/migrate-workspace#adopting-unfinished-work)).
+- **Open items.** Work left open is kept in `.apothem/open-items.md`, and a new session lists it
+  (see [Directory tree](https://apothem.ahmedgad.com/docs/reference/directory-tree#the-project-workspace)).
+- **Run traces.** `/plan` and `/goal` write one line per step to `.apothem/traces/`.
+  `orchestration.trace_exporter: otlp` also sends them to an OpenTelemetry collector
+  (see [Tracing](https://apothem.ahmedgad.com/docs/reference/tracing)).
+- **Hooks for more events.** A Kiro hook restores the working state after compaction, in the
+  versions [its page](https://apothem.ahmedgad.com/docs/harnesses/kiro#hooks) lists. Claude Code and
+  GitHub Copilot record failed calls and suggest finding the cause when one tool keeps failing
+  (see [Hooks](https://apothem.ahmedgad.com/docs/reference/hooks)).
+- **`apothem doctor` finds a missing `bash` on Windows,** which the Claude Code plugin's hooks
+  need (see [Windows without bash](https://apothem.ahmedgad.com/docs/reference/hooks#windows-without-bash)).
+- **An output style, Direct Specialist,** for short answers between peers
+  (see [Output styles](https://apothem.ahmedgad.com/docs/reference/output-styles)).
+- **Four conformity checks:** `cited-path-grep` fails on guidance that cites a missing path or
+  section. `workspace-tree-grep`, `docstring-sections-grep` and `field-convention-grep` only
+  advise; the last points out a ban on a style that states no default and no reason.
+  `brand-mark-grep` now also finds lowercase "apothem" used as the product name in a sentence
+  (see [Conformity gate](https://apothem.ahmedgad.com/docs/conformity-gate#validators)).
+- **Python 3.15 is supported.**
+- **New pages:** [decision records](https://apothem.ahmedgad.com/docs/adr),
+  [plugin directories](https://apothem.ahmedgad.com/docs/install/directory-readiness), and, on
+  each tool's page, whether it can use a browser or the desktop.
+- **More plugin listings are ready.** Grok Build has a marketplace file in the repository, and the
+  Antigravity plugin has a version, a logo, a README and starter prompts. The Claude Code plugin
+  has a README that says what its hooks and commands run, read, write and send, and how to turn
+  the hooks off.
+- **Copy your repository to cloud storage after each push.** A ready GitHub Actions job sends your
+  files to Google Drive or another service. It is off until you set it up and stops before it
+  removes many files. A dry run, the default when you start it by hand, never stops a copy that is
+  under way
+  (see [Copy a repository to cloud storage](https://apothem.ahmedgad.com/docs/how-to/cloud-copy)).
+- **A check before you go public.** `/release first` looks for secrets and private details in the
+  files and every past version, then helps people find the work
+  (see [/release](https://apothem.ahmedgad.com/docs/pipeline/release)).
+- **Several attempts at one task.** Ask for it, and helpers try the same task in different ways; a
+  separate reviewer keeps the best.
+- **Suggestions for what is missing.** When a step came back, the assistant may suggest one helper
+  at the end of a session, such as a rule, skill, hook, connector or script. It can also suggest
+  short product, design and security principles files, a way to run and check the product, and
+  scheduled upkeep. It creates nothing before you say yes, and `/ecosystem-audit --mode config`
+  lists the gaps on request.
+- **Clearer approval requests.** A request shows the exact action and target, the consequences,
+  the remaining doubt and how to undo it. A changed detail needs a new approval.
+- **Safer long and parallel work.** Before parallel work starts, the agent states how the results
+  join and what happens when one never returns. On resume it looks before repeating an outward
+  action. It plans around the time, token and cost limits it is shown, and says early when work
+  will not fit.
+- **More guidance for the agent:** report inputs that disagree, offer a short visual or
+  interactive explanation for hard results, prefer general tools over narrow ones, and keep a
+  video to two or three ideas in plain words, for someone who watches once. Also: try past
+  failures again when a better model arrives, read the finished text once from start to end
+  before delivery, and make CI faster without dropping checks.
 
 ### Changed
 
-- **Apothem's skills fit in Claude Code's skill list again.** Claude Code gives
-  every skill description a shared budget of about 1% of the context window.
-  Apothem's 54 skills used about 13,500 characters, over that budget, so most
-  of their descriptions were dropped and Claude could not pick those skills
-  from a request. Each description now says what the skill does and when to
-  use it in about 120 characters; with the names, the list is about 7,200
-  characters. The notes on which other
-  skill to use instead moved into each skill's body. The `plan-review` command is
-  shorter too: its rules and output come first, and the per-pass detail is in
-  a linked reference file, so the rules survive when Claude Code compacts the
-  conversation. Long reference files in the skills now open with a contents
-  list.
-
-- **A session no longer reads two rule files before its first task.** Eval
-  traces showed sessions spending their first turns reading `session-closure`
-  (6 KB) and the pre-emission gate (8 KB) in full before any work. The
-  plugin's session-start pointer now
-  says to read `session-closure` when the session closes, and the
-  session-start conformity message says to read the pre-emission gate before
-  you write an artifact yourself, not before you hand a task to a subagent.
-  The rules themselves are unchanged. Two trigger eval cases also measure
-  routing again: `trigger-paper-toolkit` seeds PDFs that readers can open, and
-  `trigger-memory-auditor` names the seeded `memory/MEMORY.md`.
-
-- **Claude Code now hands narrow jobs to Apothem's subagents.** Each of the
-  14 subagents' descriptions now says when to use it proactively (for example
-  "run the tests" for `test-runner` or "find every caller of X" for
-  `codebase-explorer`), the wording Claude Code's documentation gives for
-  automatic delegation. Fourteen commands and skills that overlap a subagent
-  (among them `dependency-audit`, `security-audit`, `test-suite`, `ui-design`
-  and `refactor-extract`) now hand that sweep to the subagent as their default
-  step, even on a small repository, and do it themselves only when the
-  subagent is unavailable. The `agnostic-posture` rule now says that handing
-  one bounded task to a single subagent is not agent-team dispatch, which stays
-  off by default.
-
-- **The Claude Code plugin starts a session with the core rules in short.**
-  Installed as a plugin alone, Apothem used to tell each new session to read
-  its four core rules in full before anything else: about 35 KB of rule text
-  and a turn before the first task. The session-start message now gives each
-  core rule in one line and says to read a rule in full before work it
-  governs; the rule index says the same. The behavioral eval cases that test
-  whether a request reaches the right subagent, skill or command now seed the
-  files their prompts name, so a run measures routing rather than an empty
-  folder.
-
-- **Eleven instruction files now carry the same short rule
-  summary.** The "Engineering disciplines in force" list differed from tool to
-  tool: Cursor had eight entries, Gemini CLI six, and Codex, Kimi Code and
-  Qwen Code had none. All eleven instruction files now carry one shared list of
-  ten, which adds the end-of-session close. The Antigravity file leaves it out
-  because Antigravity loads the full rules. The install, uninstall and backup
-  instructions at the end of each file, which loaded into every session, are
-  now one sentence; the full steps stay on each tool's page.
-
-- **The session-start notes are shorter and fit the session.** The fixed
-  "Conformity posture" text added at the start of every session went from
-  about 2,600 characters to about 420 when no plan is in progress. The two
-  paragraphs about an active plan (where to pick up, and which open
-  questions to raise first) now appear only when the project has one. A
-  paragraph that only said nothing happens at session start is gone, the
-  pre-emission check is now one pointer to its rule, and the text no longer
-  names a single tool's instruction file.
-
-- **OpenCode and Antigravity load less rule text in every session.** Both
-  load the always-on rules whole, and each rule ended with a `## Bindings`
-  section of cross-references for maintainers, about 14 KB across the five
-  files. Their rule copies now leave that section out, as the Claude Code
-  copies already did, so each session starts with about 4,000 fewer tokens.
-  The source rules keep the section.
-
-- **Eight rules no longer load on nearly every file read.** `propagation`,
-  `surgical-manipulation`, `code-craft-markdown`, `large-file-generation`,
-  `large-file-reading`, `authority-inquiry-categories`,
-  `bidirectional-binding` and `visual-leverage` matched every Markdown file,
-  and the first two also every Python, JSON, YAML and script file, so a tool
-  that loads rules by path pulled them into almost every session. Each now
-  names only the files it governs, and the rule index still points to it for
-  everything else. Reading a README now loads 13 rules instead of 21, and a
-  Python file 3 instead of 5. The always-on rules check also adds up the
-  scoped rules that fourteen routine file reads load (`README.md`, a Python
-  file, `package.json`, `CLAUDE.md`, a documentation page and others),
-  reports them as `path-loaded`, and fails when an ordinary file read is over
-  115,000 bytes. Reads of `CLAUDE.md`, `AGENTS.md` and documentation pages
-  have their own ceilings.
-
-- **Reading `CLAUDE.md`, `AGENTS.md` or a docs page loads far fewer rules.**
-  Most of the 34 rules that loaded on a `CLAUDE.md` read apply to any writing,
-  not to instruction files: `clean-room-generation`, `definitiveness`,
-  `pre-emission-gate` and 24 others. Three more that are not writing rules
-  loaded there too: `bidirectional-binding`, `visual-leverage` and
-  `authority-inquiry-categories`, and the first and last of these also loaded
-  on every documentation page. These rules now load on the rule, command,
-  skill, agent, hook and output-style files they cover. The rule index still
-  points to them everywhere else, and a new index entry names the rules for
-  editing an instruction file. Reading `CLAUDE.md` now loads 4 rules (about
-  30 KB) instead of 34 (about 300 KB), and `AGENTS.md` 3 instead of 30. A page
-  under `docs/` loads about 125 KB instead of 153 KB, and a page of the docs
-  site about 140 KB instead of 168 KB. The
-  check's ceilings for those reads drop to 32,000 and 147,000 bytes.
-  Reading `.github/copilot-instructions.md` now loads 2 rules (about 12 KB)
-  instead of 8 (about 77 KB): `production-ready-prs`, `sota-elevation` and
-  `systemic-participation` load on the `.github` files they govern, such as
-  workflows and issue templates, not on the whole folder, and the check holds
-  that read to the 32,000-byte ceiling too.
-
-- **The docs say what skill tool lists and user-only skills do in more tools.**
-  GitHub Copilot and Windsurf (Devin) read a skill's `allowed-tools` as tools
-  that run without a permission prompt while the skill runs, and Cursor reads
-  `disable-model-invocation: true` as "load only when the user types its
-  `/name`", the meanings Claude Code gives both keys. The skills Apothem writes
-  to `~/.agents/skills/` already carry both keys, and the files do not change.
-  Apothem's user-only skills and commands load only on request. The tools a
-  skill lists (reading and searching files, web search, the task list, handing
-  work to a helper, and a few read-only `git` commands) can run without asking
-  where the tool recognizes Claude Code's tool names. Apothem has not confirmed
-  that match yet, and a tool that does not match keeps its usual prompt. The
-  GitHub Copilot, Windsurf and Cursor pages explain this in every language.
-
-- **The install notes name the folders other tools now share.** The Codex
-  install no longer calls `~/.codex/agents/` shared, because Cursor's docs no
-  longer list that folder. The Kiro install names Windsurf (Devin), which
-  imports `~/.kiro/skills/` by default, and the Codex install and the other
-  installs that write `~/.agents/skills/` name Antigravity, which loads that
-  folder from CLI 1.5.16 and App 2.36.0. On a machine with both installs, Devin
-  and Antigravity list each Apothem skill twice; the harness registry and
-  Windsurf pages say why and how to turn Devin's Kiro import off, in every
-  language.
-
-- **The notes on each supported tool match the tools' current docs.** Every
-  supported tool's documented files, folders and settings were checked again
-  against its vendor's pages on 2026-11-28. OpenCode 2 now reads
-  `~/.claude/CLAUDE.md` from v2.3.1 when its configuration folder holds no
-  `AGENTS.md`, as OpenCode 1 does, so the Claude Code install note no longer
-  says "only in OpenCode 1", and the Claude Code, OpenCode and harness
-  registry pages say the same in every language. The web-fetch entry now
-  records a built-in web reader for Antigravity, CodeBuddy, Kiro, Open-Claw
-  and Trae, and a partial one for Hermes and Zed.
-
-- **Gemini CLI is a legacy adapter; new users pick Antigravity.** Google
-  stopped serving Gemini CLI to free accounts and to the Pro and Ultra
-  individual subscriptions on 2026-06-18; Gemini Code Assist Standard or
-  Enterprise accounts and paid API keys keep it. The adapter stays installable
-  and gets fixes, not new features. `apothem harnesses list` and
-  `apothem harnesses show` say so and name Antigravity as the adapter to pick
-  instead, and their JSON output carries `lifecycle` (and, for `show`,
-  `successor`). The README, the Gemini CLI page, the harness registry
-  reference, the install page's extension-host section, the harness list and
-  the Gemini CLI comparison page say the same.
-
-- **The Claude Code page says the guards fail open.** A new section explains
-  that Apothem's hook entries leave `onFailure` unset, so a guard that cannot
-  start or times out lets the write, edit or shell command go ahead, why that
-  was chosen, and how to set `"onFailure": "block"` instead (Claude Code
-  v2.1.295 or later). The harness registry reference now also says that a
-  pin's dated claims are counted from its snapshot date, so a claim can be up
-  to 180 days old before the pin check fails.
-
-- **The GLM provider file records Z.ai's third endpoint.** A new
-  `glm.toml` lists the OpenAI Responses base URL, `https://api.z.ai/api/v1`,
-  beside the Anthropic and OpenAI Chat Completions ones, and its model-mapping
-  note quotes Z.ai's current statements (`glm-5.4[1m]` in the manual example,
-  a `512000` compaction window for `glm-5.4` from Z.ai's setup helper). An
-  existing `glm.toml` is never rewritten, and `apothem uninstall` still
-  removes an unedited copy that 1.3.0 to 1.6.0 wrote.
-
-- **Icons stay visible on dark backgrounds.** The VS Code extension icon
-  and the web-app install icons were the light-surface mark on a transparent
-  background, so the slate hexagon nearly vanished on the dark Marketplace
-  banner, a dark editor theme and the dark install splash. They are now the
-  mark on an opaque dark tile, rendered by the asset generator from the same
-  master as the Apple touch icons. The installed web app is labelled
-  `Apothem`, and the Codex plugin now shows as Apothem with that logo, a short
-  description, the website and a brand color instead of the bare `apothem`
-  id.
-
-- **Package listings read in full.** The npm and Python package descriptions
-  were cut off mid-sentence on the npm page, because the registry keeps only
-  the first 255 characters; the new description fits. The npm package, the
-  Claude Code plugin and its marketplace entry, and the Gemini CLI and Qwen
-  Code extensions now declare the same license expression as the wheel,
-  naming the Python Software Foundation license of the vendored
-  `typing_extensions` beside MIT. The Marketplace's Source and Get Started
-  links no longer end in `.git`. `SECURITY-INSIGHTS.yml` now lists the
-  release channels, the changelog and the release signatures and provenance in
-  its `repository.release` block.
-
-- **Rules, skills, docs and code comments use plain words.** Figurative
-  working terms are replaced: depth calibration is a four-level scale, the
-  ecosystem audit's first phase is Inventory, the CI pipeline page names
-  stages, the research ideation output is a ranked list of candidate
-  questions, and research write-ups name their main results. The eval rule-effect tags are now
-  `condition:rule-on` and `condition:rule-off`; the `arm` grader field keeps
-  its name because the plugin eval runner defines it. The audit provenance
-  tool's suite-name hints use neutral example names, and the unenforced
-  per-claim register under `scripts/dev/` is removed with its pointers. The
-  translated pages carry the same wording.
+- **Plans and other working state can be committed**, so a session on another machine or in
+  the cloud can go on from them. New lines for `.gitignore` let git take plans, goals,
+  handoffs, open items and Markdown memory, and keep the rest of `.apothem/` out, `private/`
+  folders and audit findings included. Nothing is committed unless you say so, and a project
+  that ignores all of `.apothem/` stays as it is
+  (see [Plans discipline](https://apothem.ahmedgad.com/docs/reference/plans-discipline)).
+- **The `no-global-plans` check** now accepts committed plans in `.apothem/plans/`. It fails when
+  git holds a file there that the new `.gitignore` lines keep out, or a known kind of credential,
+  even when the copy on your disk is already clean.
+- **The secret check knows more keys:** GitHub fine-grained tokens, Anthropic keys, and OpenAI
+  project, service-account and admin keys. It also reports a known kind of key on a line that
+  names an author.
+- **`apothem status` answers in plain sentences.** When one command repairs or explains a problem,
+  `status` and `verify` print it in full, ready to run
+  (see [status](https://apothem.ahmedgad.com/docs/cli-reference/status)).
+- **`install`, `quickstart` and an `update` that would add a tool write only for tools on your
+  machine.** `--harness all` skips and names the rest; naming a tool that is not found stops
+  with `harness.tool_absent`. GLM has no tool to find, so name it with `--harness glm`
+  (see [Tool detection](https://apothem.ahmedgad.com/docs/cli-reference/install#tool-detection)).
+- **No install takes a name the tool uses itself,** such as `/plan`, `/goal` or `/research`. Each
+  stage, such as `/plan-spec`, still installs everywhere
+  (see [the names each tool leaves out](https://apothem.ahmedgad.com/docs/reference/harness-registry#command-names-on-each-install-path)).
+- **Apothem leaves more to the tool itself.** Automatic compaction stays as each tool sets it:
+  Apothem saves state and suggests a manual one only at a break. A response style you pick in the
+  tool wins over the profile's. In Claude Code the install allows reads of its own two folders
+  only, no longer blocks `build`, `dist`, `node_modules` and cache folders, and does not repeat
+  the memory Claude Code loads. In Codex and Qwen Code it no longer registers `PreCompact` and
+  `PostCompact`, whose text does not reach the model; recovery text comes with the session start
+  after compaction. An update removes the old entries, and so does an uninstall of an old Qwen
+  Code install.
+- **Memory has one home.** The assistant uses a tool's own project memory when that is on, keeps no
+  second copy, and never turns it on or off for you. Facts that travel with the repository go to
+  `.apothem/memory/MEMORY.md`
+  (see [Shared project memory](https://apothem.ahmedgad.com/docs/reference/directory-tree#shared-project-memory)).
+- **AI co-author lines are off in Claude Code, CodeBuddy, Devin and Qwen Code.** Each adds one to
+  commits and pull requests by default. The install turns it off and keeps a value you set
+  yourself. For CodeBuddy and Devin it adds the setting to your own settings file, and the last
+  uninstall takes it out (see [CodeBuddy](https://apothem.ahmedgad.com/docs/harnesses/codebuddy)
+  and [Windsurf](https://apothem.ahmedgad.com/docs/harnesses/windsurf)).
+- **On Windows without Git Bash, the Claude Code plugin no longer stops your work.** Its hooks
+  cannot run there, so tool calls go ahead without Apothem's checks. An older Claude Code can still
+  stop them
+  (see [Windows without bash](https://apothem.ahmedgad.com/docs/reference/hooks#windows-without-bash)).
+- **`/release` works with any code host, or none,** and `next` and `first` stop when `check` says
+  `BLOCKED` (see [/release](https://apothem.ahmedgad.com/docs/pipeline/release)).
+- **Plans check more.** A plan's spec is a folder of linked files. `/plan-execute` starts a phase
+  only when the phase before it conforms. It and `/plan-generate` try a failing check up to
+  `review.round_cap` times (3) before they ask you
+  (see [/plan-execute](https://apothem.ahmedgad.com/docs/pipeline/plan-execute)).
+- **Apothem asks less.** Commands, agents, skills and generated plans settle an unclear point from
+  the evidence and record the choice with its reason. They ask when it stays uncertain and would
+  change the result, and always about identity, scope, security and public names. A closing question
+  appears only when something is still open. Your approvals stay.
+- **Plan templates no longer force a new idea.** An assumption turned on its head stays only when the
+  evidence supports it, and surprise, generativity and tension are asked for only where the work is
+  meant to be new.
+- **Research looks for a paper before asking you for it.** The commands use a lawful open copy or the
+  library access you already have, and `/research-sources` asks about that access at most once.
+  Teaching packs do the same
+  (see [/research-sources](https://apothem.ahmedgad.com/docs/pipeline/research-sources)).
+- **The research pipeline fits any discipline.** The spec records the field and what counts as
+  evidence, and later stages follow it, in the field's, funder's or venue's own form. Work that
+  tests no hypothesis is supported, and experiments need the 30-run minimum only when the field's
+  profile asks for it. `--depth light|full|extended` sets how far a run goes, and review findings
+  go back into new work for up to `research.max_rounds` rounds
+  (see [/research](https://apothem.ahmedgad.com/docs/pipeline/research)).
+- **Your project's conventions come first.** The `/plan-spec` logs, `/docs-review`, `/a11y-audit`,
+  `/dependency-audit` and the `optimize`, `decision-matrix`, `teaching-pack`, `ui-design` and
+  `ecosystem-audit` skills use the notation, style guide, tools or schedule you already have.
+  Apothem's own choices are stated defaults.
+- **Architecture checks use your architecture.** `/architecture-review`, `/code-audit`,
+  `/threat-model-audit` and `/elevate` check against the one the project declares; the four layers
+  are the default. `/architecture-review --focus` accepts any layer, slice or stage it declares
+  (see [/architecture-review](https://apothem.ahmedgad.com/docs/pipeline/architecture-review)).
+- **Audits report less that does not apply.** `/ux-review` accepts a package manager in place of
+  install scripts, `/supply-chain-audit` judges the signing scheme the project adopted on any CI
+  system, and `/freshify` keeps released entries of a cumulative changelog.
+- **The conformity gate judges your project by what applies to it.** With `--all`, checks of
+  Apothem's own choices still report, with `applies: false`, and no longer fail the run. The
+  workflow security checks count for every project
+  (see [Check another project](https://apothem.ahmedgad.com/docs/usage/conformity-gate#check-a-project-other-than-apothem)).
+- **The repository stays within the size limits of Claude's plugin directory.** It holds fewer than
+  10,000 files and folders, and no `.gitattributes` line leaves files out of an archive. The release
+  archives hold the same files as before; GitHub's own "Source code" archives now hold every
+  tracked file, `tests/` and `.github/` included
+  (see [Plugin directories](https://apothem.ahmedgad.com/docs/install/directory-readiness)).
+- **`gitattributes-presence-grep` reports attributes that Claude's plugin directory refuses.** It
+  fails on `export-ignore`, `export-subst`, `filter`, `ident` or `working-tree-encoding` in the root
+  `.gitattributes`, and no longer asks for `export-ignore` lines.
+- **`apothem verify --harness hermes` also checks the `skills.auto_load` entry,** so it fails on an
+  earlier install until `apothem update` adds it. A `config.yaml` with your own comments is not
+  rewritten; a warning names the entry to add by hand
+  (see [Comments in `config.yaml`](https://apothem.ahmedgad.com/docs/harnesses/hermes#comments-in-configyaml)).
+- **The comment at the top of Hermes's `config.yaml`** now says which entries Apothem adds and that
+  every other key is yours to edit. An update replaces the earlier comment.
+- **The dependency guard knows more ecosystems,** among them Maven, Gradle, NuGet, Composer, Pub,
+  Swift, Deno, Elixir, Julia, Haskell, Conan and Helm.
+- **Goals say what counts.** Only a person changes the requirements of a goal. Working assumptions
+  are listed apart, and each requirement carries a measure and a target where one exists.
+- **Checks repeat less.** After a fix, the agent checks again what failed and what the fix touched;
+  `/plan-execute` then runs the full set once. A failed check is first traced to the setup or to
+  the work, and `/test-suite` reports setup failures separately.
+- **Research review and papers.** `/research-review --rebuttal` answers journal reviewers and
+  `--recover` plans the step after a rejection. `/research-paper` writes LaTeX or Markdown, and a
+  retracted source cited without saying so blocks the paper
+  (see [/research-review](https://apothem.ahmedgad.com/docs/pipeline/research-review)).
+- **`/projectify` works both ways:** it imports a chat Project as skills, agents or prompts, or
+  exports a repository as a Project
+  (see [/projectify](https://apothem.ahmedgad.com/docs/pipeline/projectify)).
+- **`ecosystem-audit` checks your own agent setup;** `--mode apothem` checks an Apothem checkout.
+  Other skills, such as `incident-runbook` and `test-authoring`, fit any language or platform.
+- **Sessions start with far less text.** Rules load only for the files they govern: reading
+  `CLAUDE.md` loads about 30 KB of rules instead of 300 KB. Descriptions are at most 250
+  characters, so Apothem's skills fit in Claude Code's skill list
+  (see [When a rule loads](https://apothem.ahmedgad.com/docs/reference/rules#when-a-rule-loads)).
+- **Narrow jobs go to subagents by default.** `/security-audit`, `/dependency-audit`, `/test-suite`
+  and others hand their sweep to one. For a small job a command may do it itself, and says so in
+  its report. Agent teams stay off by default.
+- **The agent says when it disagrees,** gives a reason for what it recommends, and asks for your
+  sign-off only where it is needed.
+- **New files follow your project's license convention,** and get no license line when it has none.
+- **Gemini CLI is a legacy adapter.** It gets fixes, not features. Google stopped serving it to
+  free, Pro and Ultra accounts on 2026-06-18, so new users pick Antigravity
+  (see [Gemini CLI](https://apothem.ahmedgad.com/docs/harnesses/gemini-cli)).
+- **A new `glm.toml` lists Z.ai's OpenAI Responses address.** An existing one is not rewritten
+  (see [GLM](https://apothem.ahmedgad.com/docs/harnesses/glm)).
 
 ### Fixed
 
-- **A failing Stop hook no longer keeps the session going.** When an Apothem
-  hook failed on Stop, its error note went out as context that Claude Code
-  answers with another turn. It is now a plain message, and a Notification
-  hook reports the same way: Claude Code reads no hook-specific output from
-  that event, so the failure no longer uses a shape the event rejects.
-  The plugin's asynchronous activity hook no longer sets a timeout that Claude
-  Code ignores; the engine install keeps it for tools that import Claude Code's
-  settings and run the hook synchronously.
-
-- **Stale references point to real files.** Skill, command, template and rule
-  pages, and six reference pages on the docs site, cited rule sections that do
-  not exist, or sent readers to `CLAUDE.md` for a section, registry or template
-  path it does not hold. Each now names the file or heading that holds the
-  text.
-
-- **The docs match the code again.** About a hundred statements in the README,
-  the docs site, the folder READMEs, the root files and the GitHub templates had
-  fallen behind the code, and each now says what the code does. Among them:
-  `quickstart` previews its writes only with `--harness all`; the installers
-  take a fourth flag, `--allow-downgrade`; a Claude Code marketplace is removed
-  by its name, `apothem`; and the editor extension is checked with the
-  editor's own harness name, not `claude-code`. The changed pages are updated
-  in every language.
-
-- **The ui-design skill grades bounce in UI state under one rule.** The
-  motion reference's "UI state never bounces or overshoots" sentence now cites
-  `scl-00.genre-registers`, the rule the hero reference already uses for
-  bounce. A playful direction's spring waiver can now close it, where before
-  it graded as an open polish item.
-
-- **The pull-request fuzz check no longer runs into its time limit.** Before
-  fuzzing, ClusterFuzzLite looked for a coverage report to skip the fuzz
-  targets a change cannot reach. The project saves no such report, so the
-  check kept every target anyway, but the search went through every run
-  artifact the repository stores and sometimes did not stop until GitHub
-  refused further requests. The check then hit its 25-minute limit and was
-  cancelled. The check now keeps every target without searching, as it did in
-  practice before, and finishes in a few minutes.
-
-- **The PowerShell installers wait longer for a Git Bash run's lock.**
-  `install.sh`, `update.sh` and `uninstall.sh` make their lock folder first
-  and write their process ID into it a moment later. `install.ps1`,
-  `update.ps1` and `uninstall.ps1` looked once more after 1 second, so a run
-  on a busy machine could call a live lock one that a stopped run left. They
-  now keep looking for up to 3 seconds and report the lock as held as soon as
-  the process ID appears.
-
-- **`apothem migrate-workspace` reports a `.plans/` folder it cannot move.**
-  When `.apothem/plans/` already holds plans, the legacy `.plans/` folder
-  stays where it is. The command used to print "nothing to migrate" and leave
-  another empty backup folder on every run. It now says the folder was not
-  moved and where to merge it from by hand, creates no backup folder when
-  there is nothing to move, and `--dry-run` says the same. When that folder
-  is the only thing left, `--dry-run` no longer tells you to run the command.
-
-- **The session start finds plans and memory it used to miss.** Every install
-  creates an empty `.apothem/plans/`, so a project whose plans were still in a
-  legacy `.plans/` folder showed "No active plan suite detected". The session
-  start now reads the legacy folder while the new one holds no plan, and says
-  to run `apothem migrate-workspace`. The memory summary looks up a project's
-  memory folder by the name Claude Code gives it (letters and digits kept as
-  they are, every other character turned into `-`), so a project path with an
-  underscore or a space is found, and a project is never given the memory of
-  another project whose name ends the same way. On a harness with no
-  per-project memory folder, `MEMORY.md` can live in the project's
-  `.apothem/memory/`, and the session start reads it there when the project
-  has no Claude Code memory folder.
-
-- **A user-scope install no longer creates a global plans folder.**
-  Installing into `~/.claude`, or with `workspace.scope: user-home`, created
-  `~/.claude/.apothem/plans/` or `~/.apothem/plans/`, the global plans
-  folders the plans rules forbid. The memory, contexts and learning stores are
-  still created there; the plans folder is created only in a project. The
-  harness pages say so in every language.
-
-- **The shell plan check no longer reads quoted text as a write.** A `>` or
-  `|` inside quotes, such as a search pattern, was taken for a redirect or a
-  pipe, so a read-only `grep` could be reported as a write to a plans folder.
-  Quoted and escaped characters are now data, and `>|` counts as a redirect.
-  A quote inside a `#` comment, as in `# don't`, no longer hides the lines
-  after it, and a PowerShell command is read with PowerShell's quoting, where
-  a backslash is a path separator.
-
-- **The shell plan check reads PowerShell block comments and here-strings as
-  data.** In a PowerShell command, text inside a `<# ... #>` block comment or
-  a `@' ... '@` or `@" ... "@` here-string could be taken for a redirect or a
-  write, and its lines for separate commands, so a note or a string value could
-  be reported as a write to a plans folder. That text is now data, a redirect
-  after the closing delimiter still counts, and a block comment or here-string
-  that is never closed holds the rest of the command. Typographic quotes count
-  as quotes, a `$( ... )` inside a double-quoted string keeps its own quotes,
-  and a `#` after an escaped character starts no comment.
-
-- **The plan commands, rules and messages match what the code does.**
-  `/plan-spec --quick` and `/research-spec --quick` write every frontmatter
-  field the plan schema requires, and `/plan-spec --quick` adds the
-  documented `.gitignore` lines (`.apothem/*` and `!.apothem/.keep`).
-  `/plan-execute`, `/plan-design`, `/plan-review` and
-  `/plan-status` pick the most recently changed plan when none is named, and
-  in a project with no plan they say so and point to `/plan-spec` instead of
-  sending you to another stage. With no plan, the step before context
-  compaction writes notes to a dated plan in `.apothem/plans/`, never into a
-  harness configuration folder, and the compaction messages name the
-  harnesses that run them. The memory rule says which memory store each
-  harness uses, and the plan-folder rule loads for a legacy `.plans/` folder
-  as its text says. The plans scan also finds today's global plans paths
-  (`~/.apothem/plans/`, `~/.claude/.apothem/plans/` and the like) and points
-  to `.apothem/plans/` in the project.
-
-- **The plans rules page describes the plan check as it works.** The page
-  now says the check is advisory (it reports a write to a global plans folder
-  and never blocks it), names `/plan-spec --quick` as the quick-plan command,
-  gives the frontmatter fields as the plan schema defines them, and no longer
-  claims that a tool keeps `INDEX.md` up to date or checks plans against the
-  schema on every write. All 12 languages are updated.
-
-- **The 500-word limit on always-on rules counts every instruction.** The
-  check used to skip any line that carried a pointer to a companion rule, so
-  instructions written on the same line went uncounted, and three of the four
-  core rules were over the limit while the check passed. It now skips only the
-  pointer itself. `context-management`, `authority-inquiry` and
-  `session-closure` were shortened to fit, with the detail moved into the
-  companion rules that load on demand, and the always-on rules now load about
-  5 KB less in every session. The rule and the rules folder README now state
-  the limit as 500 words, which is what the check counts.
-
-- **Skills that compete for one request now name each other.** A model
-  picks a skill from its description, so each description that shared a
-  request with a sibling now says which skill handles the neighbouring case:
-  `dev-toolkit` and `issue-lifecycle` (splitting a requirement into issues or
-  filing one), `paper-toolkit` and `research-review` (a list of likely
-  reviewer questions or a full referee review), `research-proposal` and
-  `research-disseminate` (grant reviewers or journal reviewers),
-  `threat-model-audit` and `security-audit`, `diagram-authoring`,
-  `research-theory`, `research-analysis`, `docs-review` and
-  `supply-chain-audit`. `code-review` turns away a review of a diff or pull
-  request, and `perf-audit` turns away profiling an application's own code.
-  The session-start skill index marks `perf-audit` and `ecosystem-audit` as
-  checks of an Apothem tree only.
-
-- **Skill, command and agent descriptions are at most 250 characters.**
-  Each tool loads the description of every installed skill, command and
-  agent into each session's list, and all 85 were longer, up to 1,058
-  characters. Each now says what the artifact does and the requests that
-  call it, then which sibling handles the neighbouring case, in 250
-  characters or fewer; together they went from about 33,000 characters to
-  about 20,000. `scripts/dev/validate_ecosystem.py` fails a longer one, and
-  the skills reference page states the limit.
-
-- **The Claude Code page explains the `/plan` and `/code-review` names.**
-  After `apothem install`, these Apothem commands run in place of Claude
-  Code's own `/plan` (plan mode) and its bundled `/code-review`. Apothem keeps
-  the names; the page says how to reach Claude Code's versions (Shift+Tab or
-  `claude --permission-mode plan` for plan mode, `/review` for its review).
-  The plugin namespaces its skills and is not affected.
-
-- **The Codex page explains the skill list budget.** Codex lists skills
-  within 2% of the context window, or 8,000 characters, and shortens
-  descriptions first; the Codex install writes more than 16,000 characters of
-  them. The page shows how to raise the budget with `skills.max_context_tokens`
-  in `~/.codex/config.toml`.
-
-- **The install docs name the installers' clean-slate flags and what
-  `--clean` removes.** `install.sh --clean` (or `--fresh`) and
-  `install.ps1 -Clean` (or `-Fresh`) were described only in the scripts' own
-  help. The install page now has a table of every installer flag, and the
-  README lists them. The `apothem install` page said `--clean` removes "the prior
-  per-harness install state"; it removes the same four folders whichever
-  harness `--harness` names: `~/.claude`, `~/.codex`, `~/.agents` and
-  `~/.config/apothem`.
-
-- **Skills and commands no longer stamp Apothem's license header in your
-  project.** Their instructions told the assistant to run Apothem's own
-  header script and add Apothem's one-line MIT license header to every
-  new file, even in a project with its own header convention or none.
-  New files now follow the project's own header and license convention, and
-  Apothem's header applies only inside the Apothem repository. Related
-  fixes: `/perf-audit` names the real Apothem paths and reports itself as
-  not applicable on any other repository, including inside the `/audit`
-  sweep; `ui-design` audits a page against its floor before a redesign,
-  while `design-critic` critiques it and ranks fixes; the `workflow` and
-  `projectify` commands carry the same description as the skills of the same
-  name; the read-only helpers that keep a shell now say that the shell can
-  still write, so staying read-only is an instruction they follow; and the
-  token-efficiency rewrite protocol no longer loads on every Markdown file
-  without its parent rule.
-
-- **Conformity findings on a write now reach the assistant.** The Claude Code
-  install runs the conformity check on every Write and Edit to its settings
-  folders. It wrote its findings only to the error stream, which Claude Code
-  drops when a hook succeeds, so they were never seen. They now come back as
-  context the assistant reads, one line per finding that names the matched
-  text and its line where the check records them (at most 4,000 characters),
-  with a one-line notice for you; a clean write answers `{}`. With `--strict`
-  a finding still blocks the write. `gate.py --hook --json` prints the full
-  report.
-
-- **Hooks before every tool call are faster.** Measured on Windows: a write
-  to a project file no longer loads the conformity check's matchers just to
-  skip them (about 525 ms down to about 160 ms), and the Bash, Write and Edit
-  checks no longer load Python's logging package (about 320 ms down to about
-  230 ms). With the session-end protocol off (the default), the Stop hook
-  answers without loading its handler (about 305 ms down to about 170 ms),
-  and the plugin's Stop hook answers without starting Python at all (about
-  385 ms down to about 75 ms); its status message now says what it checks.
-
-- **Writing a file whose text mentions `git commit` no longer draws a git
-  warning.** The shell check read the whole command, here-document bodies
-  included, so `cat > notes.txt <<EOF` with a commit trailer in the text was
-  reported as a commit with an attribution line. It now reads only the words
-  of commands that run `git`, also inside a subshell, an `if` or loop body, a
-  `$( )` substitution or a `bash -c` script, so a trailer printed by `echo`
-  before `git commit` is no longer reported either. A `git commit` run
-  through another command is still read: `xargs`, `timeout 60`, `env -C <dir>`,
-  `nice`, `wsl`, `cmd /c` and `pwsh -Command`. Git's global options no longer
-  hide the commit, so `git -C <dir> commit`, `git -c <key>=<value> commit` and
-  `git --no-pager commit` are checked too. A here-document is read
-  only when it supplies the commit message: fed with `-F -` or
-  `"$(cat <<EOF ...)"`, or written to the file a `git commit -F <file>` in the
-  same command reads. A message file written by an earlier command is not
-  checked.
-
-- **The session-start context stays inside Claude Code's size limit.** Over
-  10,000 characters Claude Code replaces the whole context with a file path
-  and a short preview. The context is now kept within 8,000 characters by
-  leaving out the skill index first, then the standing posture, then the
-  memory summary, and it says what it left out. The plugin's rules pointer
-  names the rules folder once. The posture no longer says the conformity
-  checks run on every write: they run in CI and pre-commit, and on each write
-  only to the settings folders under the engine install.
-
-- **Hooks on macOS and Linux run the Python the install found.** The Codex
-  `hooks.json` ran whatever `python3` came first on Codex's `PATH`, so a
-  missing or older Python broke every hook. Each hook now runs the
-  interpreter the install resolved, as it already did on Windows.
-
-- **The plugin hook re-checks a cached interpreter.** `bootstrap.sh` used any
-  program its interpreter cache named. It now looks again when the cached
-  program is not named `python...`, or when the program or the folder that
-  holds it is newer than the cache, as after an upgrade or downgrade that
-  replaces or relinks the program in its folder. A switch further along a
-  chain of links, such as one made with `update-alternatives`, is not seen:
-  delete the `interpreter-path` file in the hook state folder to force a new
-  look.
-
-- **The status line ships with the other support files.** Claude Code runs a
-  status line only from the `statusLine` setting and reads no `statuslines/`
-  folder. The renderer and its snippet now install to
-  `~/.claude/.apothem/support/statuslines/`; the snippet keeps only the keys
-  Claude Code documents. The install still never writes `statusLine`, so the
-  setting stays yours: copy the snippet from `conformity.json` there to turn
-  the status line on, or point an existing `statusLine` at the new path. An
-  update removes the copies an earlier release left in `~/.claude/statuslines/`
-  when they are unchanged and the `statusLine` in `~/.claude/settings.json` no
-  longer runs them, and names any it keeps. It reads no project, local or
-  managed settings file, so when it removes the renderer it says to point any
-  such `statusLine` at the new path.
-
-- **The unused PowerShell hook bootstrap is gone.** No hook configuration ran
-  `hooks/lib/bootstrap.ps1`, and it had drifted from `bootstrap.sh`. The
-  plugin runs `bootstrap.sh` through `bash`, and the engine install runs
-  Python directly, so nothing changes for a working install. An update does
-  not remove the copy an earlier engine install left in its hooks support
-  folder (`hooks/lib/bootstrap.ps1`); nothing runs it, and you can delete it.
-
-- **The homepage badges describe the badge, not the link.** Each external
-  badge's image text no longer ends in "(opens in new tab)"; the link carries
-  that hint as hidden text instead, so a screen reader hears it once, for the
-  link.
-
-- **The README's diagrams point to the site.** Pages that show the README
-  without diagram support, such as the npm package page, show its two
-  diagrams as code. A line after each one now links to the site page that
-  covers the same flow. The VS Code extension's README no longer says it runs
-  your installed Apothem version: by default it runs the engine release
-  pinned to the extension. The X (Twitter) share card now carries the same
-  text as the Open Graph card.
+- **Installs go where the tool reads them.** Apothem follows `CLAUDE_CONFIG_DIR` and `HERMES_HOME`,
+  and on Windows installs Hermes into `%LOCALAPPDATA%\hermes`. An update moves an Apothem install
+  out of `~/.hermes` there, unless that folder holds anything else
+  (see [Hermes](https://apothem.ahmedgad.com/docs/harnesses/hermes#where-it-installs)).
+- **Qwen Code reads your projects' `AGENTS.md` again.** Earlier installs set `context.fileName` to
+  `QWEN.md`, which hid that file and replaced a list you had set. An update or uninstall removes
+  the value Apothem added, or puts yours back from the install's backup. When nothing shows who
+  set the value, it stays and the run prints a note
+  (see [Qwen Code](https://apothem.ahmedgad.com/docs/harnesses/qwen-code)).
+- **Kiro and Kimi Code notes are right.** Kiro's steering file counts both of its hooks, and a
+  Kimi Code install names Qwen Code among the tools that load the project's `AGENTS.md`.
+- **The status line shows a phase or goal in any script** when its output is UTF-8.
+- **Hermes connects to SSE servers as SSE.**
+- **The documentation fills gaps on tool settings.** The Qwen Code page says that Apothem does not
+  follow `QWEN_HOME`, and the Hermes page how to show more of each skill's description. The model
+  routing page lists the subagent model and limits in Hermes, the token limit for compaction in Qwen
+  Code, and the Grok Build desktop app
+  (see [Model routing](https://apothem.ahmedgad.com/docs/reference/model-routing)).
+- **A rollback keeps your memory, contexts and learning files**
+  (see [rollback](https://apothem.ahmedgad.com/docs/cli-reference/rollback)).
+- **Plans live only in projects.** An install in your home folder no longer creates a `plans/`
+  folder there. A new session reads a project's older `.plans/` folder, and
+  `apothem migrate-workspace` says when it cannot move one.
+- **Session start finds more.** It reads the memory of a project whose path has a space or an
+  underscore, never another project's, and stays within Claude Code's size limit. A tool's own
+  memory no longer hides the project's shared `.apothem/memory/MEMORY.md`: each has its own
+  summary, and the note about a long index names the one it means. The instruction files Apothem
+  installs also point to the shared one.
+- **Conformity findings reach the assistant.** In Claude Code, findings on a write to your settings
+  folders come back as context, and `gate.py --hook --json` prints the full report.
+- **Fewer false warnings.** The shell checks no longer read quoted text, comments or
+  here-documents as a write or a commit, and they also check commits run as `git -C <dir> commit`
+  or through another command.
+- **Hooks are faster and more reliable.** They answer sooner on Windows, use the Python the install
+  found on macOS and Linux, notice when that Python was replaced, and never keep a session going
+  after a failure.
+- **The context advice comes before Claude Code compacts** on models with a 1,000,000-token window
+  (see [Context window size](https://apothem.ahmedgad.com/docs/reference/hooks#context-window-size)).
+- **Commands Apothem prints run as typed.** They name the tool, and your project or profile when
+  the command needs one. The update that `apothem verify` prints also works when the tool is not
+  on the machine.
+- **An install says when it replaced a file that no Apothem install lists,** and where the copy from
+  before is.
+- **`apothem verify` and `apothem doctor` notice when Apothem's block is gone** from a file such
+  as `GEMINI.md` or `CLAUDE.md`, and `verify` keeps failing until it is back. In `doctor`, a tool
+  whose only trace was that block, such as Codex, shows as not installed. `verify` prints the update
+  that writes it back and keeps your own text, and says what to change first when that update
+  cannot write the file
+  (see [verify](https://apothem.ahmedgad.com/docs/cli-reference/verify#what-it-checks)).
+- **`install` and `update` stop when they cannot write Apothem's block.** When `CLAUDE.md` or
+  Apothem's profile document is a link, is not UTF-8 text or holds a NUL character, they exit `1`,
+  leave your files as they were, and name the file and the fix. An OpenClaw workspace rules file
+  is checked the same way, before anything is written
+  (see [A file Apothem may not write](https://apothem.ahmedgad.com/docs/cli-reference/install#a-file-apothem-may-not-write)).
+- **A failed install reports only what is still there.** It exits `1` once its files are undone,
+  and `2` when something the run wrote stays, such as when the Claude Code plugin could not be
+  written or turned on. The empty folders it created are removed
+  (see [An install that fails partway](https://apothem.ahmedgad.com/docs/cli-reference/install#an-install-that-fails-partway)).
+- **The Hermes uninstall question names each `config.yaml`** it will clean.
+- **The PowerShell installers no longer take a running Git Bash install for a stopped one.**
+- **Icons are visible on dark backgrounds,** and the npm, Python and editor listings show their full
+  description and license.
 
 ### Security
 
-- **Release verification checks the maintainer's tag signature and ties
-  each signature to that tag's commit.** The release workflow signs the files
-  of any tag pushed to the repository, so cosign signatures and SLSA
-  provenance alone do not show that the maintainer released those files.
-  `scripts/release/verify-provenance.sh` and `verify-provenance.ps1` now
-  run four checks. The first fetches the release tag alone and requires a
-  valid signature from the maintainer key that `SECURITY.md` publishes, with
-  a signed tag object that names the release; a signature from any other key
-  fails, even one the local keyring trusts. Every cosign check then passes
-  `--certificate-github-workflow-sha` with the commit that signed tag names.
-  `--require-all` (`-RequireAll`) now needs `--tag` (`-Tag`): without it the
-  scripts read the tag from the wheel's file name, which only says which
-  release the files claim to be, and they say so. `--git-repo` (`-GitRepo`)
-  takes a local clone for an offline check. The last line reads
-  `chain OK (4 of 4 layers verified: ...)`. The security page's manual
-  commands add `git verify-tag` and `--certificate-github-workflow-sha`.
-
-- **Release verification no longer opens the paths an unchecked
-  `SHA256SUMS` names.** The scripts ran `sha256sum -c SHA256SUMS` before
-  cosign had checked that file, and `sha256sum -c` opens every path the file
-  lists, absolute and `../` paths, devices and named pipes included, so a
-  crafted file in the download folder could hang the check or probe which
-  local files exist. cosign now checks `SHA256SUMS` first, and the scripts
-  hash only the release's own archive names; a line naming any other path
-  fails the check without opening it.
-
-- **The npm launcher never starts a Python from the current folder.**
-  `npx @ahmed-g-gad/apothem` started `python3`, `python` and `py` by bare
-  name. On Windows that looks in the current folder before `PATH`, so a
-  `python3.exe` in a project you ran it from would start before any check.
-  The launcher now looks each name up in the full-path entries of `PATH`
-  only (with `.com` and `.exe` on Windows) and starts what it finds by its
-  full path. `APOTHEM_PYTHON` must be a full path, or a name found the same
-  way.
-
-- **The installers and updaters refuse to move to an older release.**
-  `install.sh`, `install.ps1`, `update.sh` and `update.ps1` accepted any
-  release tag the maintainer signed, so a pinned `APOTHEM_REF` left in a
-  shared environment, or a remote that hides newer tags, could roll an
-  install back to an older release with bugs that later releases fixed. They
-  now compare the release tag they are about to install with the version of
-  the Apothem tree at `APOTHEM_HOME` and stop, before fetching anything, when
-  the tag is older. To go back on purpose, pass `--allow-downgrade`
-  (`-AllowDowngrade` on Windows, where `install.bat` and `update.bat`
-  translate the flag) or set `APOTHEM_ALLOW_DOWNGRADE=1`. The update scripts
-  take this one flag; any other argument is still ignored, now with a
-  warning. `apothem rollback`, which restores harness configuration from its
-  backups, is not affected. See
-  [Moving to an older release](https://apothem.ahmedgad.com/docs/how-to/installer-environment-variables#moving-to-an-older-release).
-
-- **The CMD wrappers run only the PowerShell script beside them.**
-  `install.bat`, `update.bat` and `uninstall.bat` started PowerShell by its
-  bare name, which cmd.exe looks up in the current folder first, so a
-  `powershell.exe` or `powershell.bat` placed there would run instead. They
-  now start it by its full path. `install.bat` also carried a comment
-  suggesting it be downloaded alone, yet it runs the `install.ps1` beside it,
-  so in a download folder it would run whatever `install.ps1` was there. It
-  now stops when no `install.ps1` is beside it, and the docs site no longer
-  serves the `.bat` files; they ship in the checkout and the release
-  archives, next to the scripts they run.
-
-- **The VS Code packaging tool's lockfile takes the `minimatch` 11.0.10 fixes.**
-  The locked `vsce` toolchain (`tools/vsce`) moves its transitive `minimatch`
-  from 11.0.1 to 11.0.10, which fixes GHSA-cf2h-pxjq-68xw (a denial of service:
-  long wildcard patterns take quadratic time to compile in 11.0.0 through
-  11.0.6) and GHSA-3924-r96c-gp9w (a `__proto__` key in one caller's options
-  poisons the shared matcher cache for later callers in 11.0.6 through 11.0.9). vsce 4.1.1 still requires `minimatch` 10.x, so Dependabot cannot
-  update it and `tools/vsce/package.json` overrides it. vsce matches only its
-  own ignore list and the extension's `.vscodeignore`, so it did not compile
-  attacker-chosen patterns. The packaged extension is unchanged.
+- **The installers and updaters refuse an older release** than the one you have, so a forgotten
+  `APOTHEM_REF` cannot bring back fixed bugs. To go back on purpose, pass `--allow-downgrade`
+  (`-AllowDowngrade` in PowerShell) or set `APOTHEM_ALLOW_DOWNGRADE=1`
+  (see [Moving to an older release](https://apothem.ahmedgad.com/docs/how-to/installer-environment-variables#moving-to-an-older-release)).
+- **Release verification checks the maintainer's signature on the tag** and ties every file to that
+  tag's commit. `--require-all` now needs `--tag`, `--git-repo` checks offline, and success now
+  reads `chain OK (4 of 4 layers verified: ...)`. The scripts no
+  longer open paths that an unchecked `SHA256SUMS` names
+  (see [Verify a release](https://apothem.ahmedgad.com/docs/security#verify-a-release)).
+- **Nothing starts from the current folder by accident.** `npx @ahmed-g-gad/apothem` looks for Python
+  only in full `PATH` folders, and `APOTHEM_PYTHON` must be a full path or a name found that way. The
+  `.bat` installers start PowerShell by its full path, and `install.bat` needs `install.ps1` beside
+  it, so take both from a checkout or a release archive.
+- **The bundled PyYAML fixes [CVE-2026-142207](https://github.com/advisories/GHSA-q489-h3j7-j39m):**
+  a crafted number in a project's YAML file could stall a check.
+- **Check your cosign version.** An old one can accept a forged signature, and the installers do not
+  check it (see [the minimum version](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version)).
 
 ## [1.6.0] - 2026-11-28
 

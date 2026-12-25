@@ -2,68 +2,43 @@
 title: "Concepts"
 description: "Glossary defining shared profiles, harness adapters, rules, hooks, conformity gates, skills, and delegated workers in Apothem."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-A quick reference for the terms you will encounter throughout the Apothem documentation.
+You write one **shared profile**. For each **harness** (a coding-assistant tool,
+such as Claude Code), an **adapter** turns the profile and the files Apothem
+ships into that tool's own configuration. The [glossary](/docs/glossary) covers
+the other terms.
 
-## Shared profile
+## The pieces you work with
 
-A schema-validated YAML file at `~/.config/apothem/profile.yaml` (override with `--profile PATH`).
-It is the single source of truth for your identity, preferences, and configuration; every harness
-adapter reads it on install and derives that harness's native config from it.
+| Term | What it is |
+| --- | --- |
+| Shared profile | A YAML file at `~/.config/apothem/profile.yaml` (or `--profile PATH`) with your identity, preferences, rules and tool settings. See [Edit the profile](/docs/how-to/editing-the-profile). |
+| Harness adapter | The part of Apothem that writes one tool's files. There are [twenty](/docs/harnesses). |
+| User scope, project scope | A user-scope harness is configured in your home folder, a project-scope one inside a project that you name with `--project`. |
 
-## Harness adapter
+## What an install writes
 
-A per-platform adapter that translates the shared profile into the native config format for a
-specific harness. The supported runtimes are listed in:
+| Item | What it does |
+| --- | --- |
+| Rule | A Markdown file that tells the assistant how to behave. Five load in every session, the others only for certain files. See [Writing rules](/docs/usage/writing-rules). |
+| Slash command | A named task you start by typing it, such as `/plan-spec`. See [Slash commands](/docs/reference/commands). |
+| Skill | A `SKILL.md` file with instructions for one kind of task, loaded when the task calls for it. See [Skills](/docs/reference/skills). |
+| Delegated worker | A helper with its own instructions and tool limits, such as a fact checker or a security scanner. See [Delegated workers](/docs/reference/agents). |
+| Hook | A script the harness runs on an event, such as session start or just before a file is written. By default, hooks remind and warn. See [Hooks](/docs/reference/hooks). |
+| Output style | A choice of voice and answer format. See [Output styles](/docs/reference/output-styles). |
 
-```text
-Claude Code, Cursor, Gemini CLI, etc.
-```
-
-Installing Apothem always means: install the shared profile, then materialize one or more
-adapters.
-
-## Behavioral rule
-
-A Markdown file under src/apothem/rules/ that is loaded on every interaction (always-on) or
-only when editing files under a specific path (path-filtered). Rules codify how the
-harness should behave. Four rules are always-on: `agnostic-posture`, `authority-inquiry`,
-`session-closure` and `context-management`. The rule index, `apothem-rule-index`, loads with
-them and names every other rule and when to read it. A harness that does not scope rules by
-path loads none of the others, so the index is how a session finds them.
-
-## Hook
-
-A Python script registered in a harness's hook configuration (settings.json for Claude Code)
-that fires on lifecycle events such as PreToolUse, PostToolUse, SessionStart and Stop; some
-adapters also register PreCompact and PostCompact. Hooks enforce conformity mandates in real
-time before output reaches disk. Adapters for harnesses without a hook mechanism omit it.
+What a tool cannot load in its own format is kept in a folder of Apothem's and
+named in the tool's instruction file. Each [harness page](/docs/harnesses) lists
+what goes where.
 
 ## Conformity gate
 
-The mechanical fraction of the fifteen-bar pre-emission gate (M1-M15) — the machine-checkable
-validators that run before an artifact is emitted; advisory by default, blocking
-under `--strict`. The pre-emission gate is the quality floor; the
-conformity gate runs its machine-checkable bars, and hooks enforce individual bars in real-time.
+Automatic checks on files before they are written or committed, such as a
+missing field in a rule file. It reports what it finds and blocks only when you
+add `--strict`. See [Conformity gate](/docs/usage/conformity-gate).
 
 ## Plan suite
 
-A structured directory at &lt;project-root&gt;/.apothem/plans/&lt;suite-name&gt;/ containing a spec, a master plan, per-phase
-PHASE.md files, and output artifacts. The /plan pipeline manages plan suites.
-
-## Skill
-
-A reusable, slash-command-invocable technique bundled as a SKILL.md file under
-src/apothem/skills/&lt;name&gt;/. Skills extend the slash-command surface beyond the built-in
-/plan pipeline.
-
-## Delegated worker
-
-A persistent, purpose-scoped assistant defined at the canonical path:
-
-```text
-src/apothem/agents/<name>.md
-```
-
-Delegated workers handle research, auditing, quality checking, and memory management.
+A dated folder of linked planning files under `<project>/.apothem/plans/`, which
+the `/plan` commands create and work through. A new session can pick it up where
+the last one stopped. See [Authoring plans](/docs/usage/authoring-plans).

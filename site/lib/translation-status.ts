@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// Tells whether a translated page is older than its English source.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +20,7 @@ export type TranslationState = 'fallback' | 'current' | 'stale';
 // Each English page is hashed once per build, not once per locale.
 const englishHashes = new Map<string, string>();
 
+/** The source hash of an English page, read once per build. */
 function englishHash(englishPath: string): string {
   let hash = englishHashes.get(englishPath);
   if (hash === undefined) {

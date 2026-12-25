@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Hash-locked requirements for CI: ruff, the linter and formatter, at the exact
 # version of the dev extra.
 # Installed by conformity.yml (conformity-fixture-sweep). Install command:
@@ -14,10 +12,10 @@
 # One universal lock for Python 3.10 and later on every platform: a line that
 # carries an environment marker applies only where the marker is true. Every
 # package carries the hashes of all its files, wheels and sdist, so an
-# interpreter without a wheel yet (the advisory pre-release cell) builds from
-# the hashed sdist; pip prefers a wheel wherever one exists. pip checks hashes
-# only when it downloads: a runner that already has a version reports
-# "Requirement already satisfied" and verifies nothing.
+# interpreter that a package has no wheel for builds it from the hashed sdist;
+# pip prefers a wheel wherever one exists. pip checks hashes only when it
+# downloads: a runner that already has a version reports "Requirement already
+# satisfied" and verifies nothing.
 #
 # The lock holds only files uploaded before the cutoff below, the lock date
 # minus the cooldown, so a release younger than the cooldown is not installed
@@ -34,10 +32,10 @@
 #   python scripts/dev/refresh_ci_locks.py --check
 # tests/scripts/test_ci_locks_fresh.py fails when a lock drifts from its inputs.
 #
-# Locked as of: 2026-10-29T00:00:00Z
+# Locked as of: 2026-12-23T00:00:00Z
 # Cooldown: 7 days
-# Cutoff: 2026-10-22T00:00:00Z
-# Compiled with: uv 0.11.14
+# Cutoff: 2026-12-16T00:00:00Z
+# Compiled with: uv 0.11.22
 ruff==0.17.1 \
     --hash=sha256:056c5d5fa0ac790051ae165d7035c7bf956d02de2db557f2e9b31d877a505fca \
     --hash=sha256:1796c41eafec66f4635125dd1e074a7aa27b8d20c187d484360acf11d247fc4a \

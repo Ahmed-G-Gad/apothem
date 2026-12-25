@@ -1,62 +1,31 @@
 ---
 title: "/docs-review"
-description: "/docs-review — Dokumentations-Review-Durchlauf gegen die Prosakonventionen und die Qualitätsstandards der zehn Dimensionen."
+description: "Prüft Dokumentationsseiten auf Klarheit, Links, Abdeckung und Fakten, denen der Code widerspricht."
 machineTranslated: true
-sourceHash: "4688ca106e57863b"
+sourceHash: "b9ca35ca368e70c3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Dokumentationsprüfer
-- **Pipeline-Position:** Festung
+Prüft die Markdown-Seiten des Projekts, seine Dateien im Wurzelverzeichnis (`README`,
+`CONTRIBUTING`, `CHANGELOG`, `SECURITY`, `SUPPORT`) und Entscheidungsprotokolle. Es sucht
+nach unklarem Text, kaputten Links, undokumentierter API, Fakten, denen der Code
+widerspricht, Schritten, die nicht funktionieren können, und fehlerhaftem Frontmatter. Gibt
+es in Ihrem Projekt einen Styleguide, entscheidet er über den Ton und die Groß- und
+Kleinschreibung der Überschriften. Es schreibt keine Seiten um: Um die Dokumentation mit
+dem Code in Einklang zu bringen, verwenden Sie [`/plan-doc`](/docs/pipeline/plan-doc).
 
-Dokumentations-Review-Durchlauf gegen die Prosakonventionen und die Qualitätsstandards der zehn Dimensionen.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/docs-review
+```text
+/docs-review path/to/repo/ or path/to/docs-source/ [--focus FILE_OR_DIR] [--dry-run]
 ```
 
-Mit Argumenten:
+| Argument | Was es tut |
+| --- | --- |
+| `path` | Erforderlich. Das Repository oder sein Dokumentationsordner. Es lehnt ab, wenn es keine Dokumentationsdateien gibt. |
+| `--focus FILE_OR_DIR` | Prüft nur diese Datei oder diesen Ordner. |
+| `--dry-run` | Berichtet, was geprüft würde, und schreibt nichts. |
 
-```bash
-/docs-review [path/to/repo/ or path/to/docs-source/] [--focus FILE_OR_DIR] [--dry-run]
-```
+## Was geschrieben wird
 
-## Eingaben
-
-Dokumentationsfläche des Host-Repositorys
-
-## Ausgaben
-
-Dokumentationsbefunde unter `_inputs/docs-review-findings.md`
-
-## Nachgelagert
-
-Die Dokumentations-Review-Stufe der Audit-Review-Sequenz
-
-## Workflow-Phasen
-
-Der Befehl durchläuft fünf Phasen: Eingabeaufnahme, Durchlauf pro Seite, Triage je Befund, Ausgabe der Befunde und das Validierungs-Gate.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Qualitätstor FAIL | Die Ausgabe erfüllt die Standards nicht | Behebe die Ausgabe und führe erneut aus |
-| Fehlende Eingabedatei | Unter dem Pfad sind keine Dokumentationsdateien erreichbar | Übergib ein Repository-Wurzelverzeichnis oder ein Verzeichnis mit Dokumentationsquellen, das Markdown-Seiten enthält |
-
-## Beispiele
-
-```bash
-# Dry-run to preview what would happen
-/docs-review --dry-run
-
-# Execute against a repository root
-/docs-review path/to/repo/
-```
-
-## Querverweise
-
-- [Pipeline-Überblick](/docs/pipeline)
-- [Master-Plan-Suite-Vorlage](/docs/reference/commands)
+`_inputs/docs-review-findings.md`. Siehe die
+[gemeinsamen Regeln der Audits](/docs/pipeline#rules-the-audits-share).

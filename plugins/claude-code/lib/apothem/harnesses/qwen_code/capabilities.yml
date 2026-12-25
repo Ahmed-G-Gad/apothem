@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # Per rules/agent-capability-discipline.md §1 / §3 / §7. qwen_code
 # anchors ~/.qwen/settings.json and QWEN.md, then uses Qwen Code's documented
 # commands, skills (.qwen/skills/), and SubAgents discovery directories.
@@ -26,8 +24,8 @@ lsp_symbol_navigation: "tracked-gap-no-adapter-owned-LSP-surface"
 hook_learning_capture: "settings.json-hooks"
 standard_convention_pin: "STANDARD-CONVENTION-PIN.md"
 # web-fetch / browser-retrieval surface — the backing capability dimension for
-# rules/source-accessibility.md step 1 ("retrieve through the host's browser /
-# fetch capability"). Vendor-confirmed PARTIAL: qwen-code ships a built-in
+# rules/authoritative-referencing-access.md §2 step 1 ("a fetch or browser
+# capability"). Vendor-confirmed PARTIAL: qwen-code ships a built-in
 # `web_fetch` tool (URL retrieval); its built-in `web_search` tool appears only
 # when a DashScope or Qwen subscription backend can back it, and other
 # providers use MCP search servers. The evidence (vendor-doc-url, snapshot-id,
@@ -40,7 +38,7 @@ tool_surface_restrictions:
   - destructive-shell-ops
   - network-write-unsigned
 system_prompt_template_path: "templates/QWEN.md"
-agent_memory_surface: "n/a"
+agent_memory_surface: "~/.qwen/projects/<encoded path>/memory/ (vendor-managed)"
 # What each source frontmatter key becomes in a converted cohort (see
 # tests/unit/test_conversion_losses.py for the value vocabulary). Markdown
 # commands carry description only; agents keep their tool lists in Qwen names.
@@ -63,3 +61,11 @@ conversion_losses:
     version: "dropped"
     updated: "dropped"
     portability: "dropped"
+# Browser and desktop control, per rules/tool-use-discipline.md §4. Values:
+# built-in (the tool ships it), vendor-mcp (the vendor's own MCP server, set
+# up by the user), via-mcp (no native tool; an MCP server the user adds can
+# supply one), not-applicable-model-backend. Evidence: STANDARD-CONVENTION-PIN.md
+# "Browser and Computer Use".
+computer_use:
+  browser: "vendor-mcp"
+  desktop: "vendor-mcp"

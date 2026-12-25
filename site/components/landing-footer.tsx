@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The footer of the landing pages.
 
 import Link from 'next/link';
 import { BrandMark } from '@/components/brand-mark';

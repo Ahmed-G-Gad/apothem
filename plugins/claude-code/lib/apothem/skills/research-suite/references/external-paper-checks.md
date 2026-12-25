@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # External-Paper Checks and Reviewer Roles
 
 Reference surface for the [`research-suite`](../SKILL.md) skill, read by
@@ -8,7 +6,9 @@ synthesis, study design, preregistration, or analysis to check against, so the
 review checks the paper against itself and against the sources it cites. This
 file holds the paper types, the reviewer roles, and the checks that replace the
 suite cross-checks. Section 11, the claim types and recurring appraisal errors,
-also serves the statistical-review and rigor axes of a suite-mode review.
+also serves the statistical-review and rigor axes of a suite-mode review, and
+§2 (roles, literature retrieval, reviewer standards) and §3 (notation) serve
+every review mode.
 Loads selectively, beside `SKILL.md`.
 
 ## Contents
@@ -38,13 +38,19 @@ type selects the checks.
 | Benchmark or dataset | The data or the benchmark is the contribution | §5 on the benchmark, §7, §8, §9; plus data documentation, licensing, collection ethics, and leakage between splits |
 | Survey | Scope, taxonomy, and synthesis are the contribution | §9, §7, and a check that each description of a cited work matches that work |
 | Position | An argument is the contribution | §7, §9, and a check that each claim has evidence offered for it |
+| Qualitative or interpretive | Interviews, fieldwork, texts, or archival sources are read for meaning | §7, §9, a check that each quoted or cited source says what the paper reports, the sampling or source-selection rationale, and the reflexivity and corroboration the field expects |
 | Human-participant study | People, animals, or respondents are enrolled, assigned, or surveyed | §7, §8, §9, the allocation and masking statements and the registered outcomes and analyses compared with the reported ones (§11), and the field's reporting checklist through the `ethics-and-reporting` role |
+
+A paper that fits no row (a field or laboratory study of materials, an analysis of
+existing data, a design study) takes the checks whose objects it contains, and
+the report header names them. A paper that fits two rows takes both sets.
 
 §11 applies to every paper that makes an inferential claim, whatever its type.
 
 **Cost detection.** For an empirical method or system paper, note whether the
-paper reports cost (parameters, training or inference compute, latency, memory,
-data volume) for its own method and for each baseline. A claim of efficiency
+paper reports cost for its own method and for each baseline, in the terms its
+field uses: compute, latency, memory and data volume for a computational method;
+materials, time, staff and money for a physical or clinical one. A claim of efficiency
 with no cost column for the baselines cannot be judged at equal budget; record
 it as a finding at MEDIUM, or HIGH when efficiency is the main claim.
 
@@ -61,6 +67,8 @@ default set is `methods`, `domain`, and `skeptical`; `--roles` replaces it.
 | `ethics-and-reporting` (optional) | Are people, data, and disclosures handled as the field requires? | Consent and approval statements, data provenance and licence, conflicts, the reporting-guideline checklist, anonymisation | Ethics and reporting findings |
 | `statistics` (optional) | Do the tests, intervals, and corrections fit the data? | Every inferential claim, against the claim types and errors of §11 | Findings against the statistical-review axis |
 | `reader` (optional) | Can a reader from the adjacent field follow the argument? | Abstract to conclusion, figures, terms | Clarity findings |
+| `baseline-scout` (optional) | Are the strongest current baselines, datasets, and test cases present? | The comparison set, the closest recent work from the retrieval rounds below | Each missing baseline, dataset, or test case named by title or identifier, with whether its absence changes the main claim |
+| `novelty` (optional) | Is the contribution new, and how large is it? | The contribution sentence, the retrieval rounds below | The decision of `novelty-check.md`: one-sentence contribution, type, closest competitor, failure class, skeptical objection |
 
 **Skeptical alternatives to test.** Leakage between training and test data;
 selection on the test set; choice of seeds, datasets, or metrics after seeing
@@ -74,6 +82,28 @@ stopped. An empty search never becomes "no prior work" (provenance §3); the
 report writes "not found in the searches recorded". The novelty axis confidence
 stays at 3 or lower unless the record covers a scholarly index and the closest
 works were opened.
+
+**Literature retrieval.** The `domain`, `baseline-scout` and `novelty` roles
+search in three bounded rounds, each recorded in the search record:
+
+1. **Sub-domain anchor** — the paper's own problem and its named neighbours.
+2. **Method anchor** — the method or technique class, across fields that use
+   it under other names.
+3. **Recent expansion** — work from the last `research.recency_years` years
+   (default 5), including preprints, that cites the closest works found.
+
+A round that returns nothing new ends the search early; a round cut short is
+marked incomplete.
+
+**Academic reviewer standards.** Every role, in every mode, holds to the
+duties a referee owes any venue: read the whole paper before judging it;
+judge the work and never the authors, their institution or their venue's
+standing; declare any conflict and any part outside the reviewer's
+competence; keep the paper and the review confidential; make every criticism
+specific, located and actionable, with the evidence it rests on; separate
+what must change from what would be nice; never ask for citations to the
+reviewer's own work without a stated reason; and never use the paper's ideas
+before publication. The review is a draft for the human who signs it.
 
 **How roles run.**
 
@@ -90,7 +120,11 @@ works were opened.
 - Agreement between roles is coverage of the paper, not independent
   confirmation: the same reader and the same model sit behind every role.
   Confidence rises only with evidence that was checked.
-- Fan-out is opt-in. When the operator asks for independent reads, or the paper
+- The role that answers questions about the paper (what a symbol means, what
+  a result shows) is never the role that asked them; where roles cannot run
+  in separate contexts, the report labels the run a weaker, single-context
+  check.
+- Fan-out is opt-in. When the user asks for independent reads, or the paper
   exceeds what one pass holds, dispatch one subagent per role in a single
   message per `rules/agent-orchestration.md`, each given the claim inventory,
   its role row, and the file path, and returning findings in the finding
@@ -185,7 +219,8 @@ ranking. Record the locus of the footnote or caption.
 Compare every number that appears more than once: abstract, introduction,
 results, conclusion, tables, and figures. Recompute every derived number.
 
-- Group sizes sum to the stated total; percentages sum to their whole.
+- Group sizes sum to the stated total; percentages sum to their whole within
+  rounding.
 - A confidence interval contains its point estimate.
 - A p-value matches its test statistic and degrees of freedom where both are
   given.
@@ -200,7 +235,7 @@ results, conclusion, tables, and figures. Recompute every derived number.
   splice or a duplicated region the statement does not mention, is a finding at
   its locus. The review runs no image forensics and alleges no manipulation: it
   reports what is visible and what is missing, and routes a suspected
-  alteration to the operator.
+  alteration to the user.
 
 ## 8. Reproducibility pointers (no re-run)
 
@@ -213,7 +248,7 @@ gives a reader who wants to re-run it.
   the method from the text.
 - The evaluation script or protocol is named.
 
-A link is opened only when the operator allows network access; a link that was
+A link is opened only when the user allows network access; a link that was
 not opened is recorded as `not opened`.
 
 ## 9. Citation spot-check
@@ -324,5 +359,5 @@ attaches to the result it affects, not to the paper as a whole.
   registry entry by its identifier and compare; an entry that cannot be reached
   leaves the check `unchecked`. An outcome that differs from the registered one
   with no reported reason is HIGH (`venue-profiles.md`,
-  `human-subjects-journal`); a change the paper reports with its reason is a
+  `participant-research-journal`); a change the paper reports with its reason is a
   deviation to weigh, not a hidden switch.

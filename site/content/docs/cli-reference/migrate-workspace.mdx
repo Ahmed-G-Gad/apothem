@@ -2,52 +2,93 @@
 title: "migrate-workspace"
 description: "CLI reference for the apothem migrate-workspace command."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Migrate a legacy per-harness workspace into the shared `.apothem` layout.
+Move an older Apothem layout into the shared `.apothem/` folder, or, with
+`--adopt`, bring work you began before Apothem into it.
 
 ## Synopsis
 
 ```
 apothem migrate-workspace [--project PATH] [--dry-run]
+                          [--adopt [--move [--yes]] [--pattern GLOB]...]
                           [--quiet|-q] [--verbose|-v]
                           [--format plain|json] [--json] [--no-color]
 ```
 
-`migrate-workspace` collapses a legacy per-harness data home
-(`.apothem/<harness>/...`) and a legacy `.plans/` tree into the single shared
-`.apothem/{plans,memory,learning,contexts}` working directory. The base is the
-resolved `--project` root when supplied, otherwise the current working
-directory (the project-local default).
+It works in the `--project` folder, or the current one.
 
-Per-harness memory, contexts, and learning stores union-merge into the shared
-store by id; learning signals concatenate-dedup; a conflicting record (same id,
-different body) is skipped, never overwritten. A legacy `.plans/` tree moves
-under `.apothem/plans/` when that folder is missing or empty. When
-`.apothem/plans/` already has content, `.plans/` stays where it is, and the
-run adds a note (also in the JSON `notes`) naming the folder to merge by hand.
-Every consumed source is backed up first. The
-migration is idempotent — re-running on an already-migrated tree is a no-op.
+## What it migrates
+
+- **Per-harness stores**, `.apothem/<harness>/{memory,contexts,learning}`: merged into
+  `.apothem/memory/`, `contexts/` and `learning/`. A record with the same id and a
+  different body is skipped, never overwritten. Repeated learning signals are kept once.
+- **`.plans/`**: moved to `.apothem/plans/` when that folder is missing or empty.
+  Otherwise it stays, and a note names the folder to merge by hand.
+
+Everything it takes is backed up first. Running it again changes nothing.
+
+## Adopting unfinished work
+
+`--adopt` runs the migration above when there is an older layout, then copies:
+
+- **Loose working files** directly in the project folder, by name: `plan.md`, `plans.md`,
+  `master-plan.md`, `spec.md`, `specs.md`, `requirements.md`, `roadmap.md`, `tasks.md`,
+  `notes.md`, `todo.md`, `progress.md`, `handoff.md`, `open-items.md`, names ending in
+  `-plan.md`, `-spec.md` or `-notes.md` (or with `_` instead of `-`), and names ending in
+  `.plan.md`. Case does not matter. `--pattern` replaces this list. A file git tracks is
+  never adopted; when git cannot list what it tracks, no project file is.
+- **The memories a harness keeps for this project** in a private folder.
+  [Memory folders](/docs/reference/directory-tree#memory-folders) lists the harnesses and paths.
+
+Until something was adopted, `apothem install` names the dry run when it finds such files. Where hooks run,
+the session start names it too, also for memories.
+
+Links are not followed, and files named `.env*`, `*.pem`, `*.key` or `id_*` are never
+adopted, whatever the pattern. A note names each one left out.
+
+**Where copies go.** `.apothem/adopted/<YYYY-MM-DD>/`: files under `files/`, memories under
+`memories/<harness>/`, and a `REPORT.md` that lists each source and its copy.
+
+**Your originals stay.** With `--move`, each adopted project file is removed once every copy
+is made, the report is written and its copy has the same content. It asks first unless you
+add `--yes`; under `--json` it refuses without `--yes`. Memories are never removed, because
+the harness still reads them.
+
+**Git must ignore `.apothem/adopted/`.** Memories are private, so in a git repository nothing is
+copied until the project folder's `.gitignore` covers it. The
+[full block](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+does, and lets plans be committed. These two lines do too, and keep everything out of git:
+
+```text
+.apothem/*
+!.apothem/.keep
+```
+
+It also copies nothing when `.apothem/`, `adopted/` or the dated folder is a link.
+
+**Running it again is safe.** A file already adopted with the same content is skipped. One
+changed since an earlier day is copied into the new day's folder; one changed the same day is
+listed as a conflict and left as it is. A file that cannot be copied or removed is listed
+under `failed`, and the rest go on.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--project PATH` | Folder whose legacy layout is migrated. Without it, the current working directory is used. |
-| `--dry-run` | Detect the legacy layout and report what would migrate without writing. |
-| `--quiet`, `-q` | Suppress informational output; only errors are emitted. |
-| `--verbose`, `-v` | Accepted for consistency with other commands; this command prints no extra output. |
+| `--project PATH` | Folder to work in (default: the current one). |
+| `--dry-run` | Report what would happen; write nothing. |
+| `--adopt` | Also copy unfinished work into `.apothem/adopted/<YYYY-MM-DD>/`. |
+| `--move` | With `--adopt`: remove each adopted project file after its copy is checked. |
+| `--yes` | With `--adopt --move`: remove without asking. |
+| `--pattern GLOB` | With `--adopt`: a file-name pattern to use in place of the default list; repeatable. |
+| `--quiet`, `-q` | Print only errors. |
+| `--verbose`, `-v` | Accepted for consistency; prints nothing extra. |
 | `--format plain\|json` | Output format (default: `plain`). |
 | `--json` | Shorthand for `--format json`. |
 | `--no-color` | Disable ANSI color codes in output. |
 | `-h`, `--help` | Show help and exit. |
 
 ## JSON output
-
-The `--json` envelope carries the migration outcome. On a completed migration
-`status` is `success` and the payload reports the merged record counts, whether
-a `.plans/` tree was relocated, the backup root, and any skipped conflicts. A
-`--dry-run` invocation instead reports `legacy_layout_detected`.
 
 ```json
 {
@@ -66,37 +107,36 @@ a `.plans/` tree was relocated, the backup root, and any skipped conflicts. A
 }
 ```
 
-When no legacy layout is present, `migrated` is `false` and nothing is written.
-The `--dry-run` envelope omits the outcome counts and reports detection only:
-
-```json
-{
-  "schema_version": 1,
-  "command": "migrate-workspace",
-  "base": "/home/example/project",
-  "dry_run": true,
-  "legacy_layout_detected": false
-}
-```
+- With no older layout, `migrated` is `false` and nothing is written.
+- `--dry-run` gives `base`, `"dry_run": true` and `legacy_layout_detected` instead of the
+  counts.
+- `--adopt` gives `migration` (the outcome above, or `null`) and `adoption`: `base`, the
+  dated `folder`, the `adopted`, `skipped` and `conflicts` lists (each entry has `kind`,
+  `origin`, `source` and `target`), the `moved` sources, the `failed` list (`path` and
+  `reason`), the `notes`, and the `report` path, or `null` when none was written. `status`
+  is `partial` when a file failed.
+- `--adopt --dry-run` adds `notes`, an `adoptable` list with the same entry keys and, with
+  `--move`, the `would_remove` paths.
 
 ## Examples
 
 ```bash
-apothem migrate-workspace
+apothem migrate-workspace --dry-run
 apothem migrate-workspace --project .
-apothem migrate-workspace --dry-run --json
+apothem migrate-workspace --adopt --dry-run
+apothem migrate-workspace --adopt --move
 ```
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
-| 0 | Migration completed, or no legacy layout was found (nothing to migrate) |
-| 1 | Expected error — a validation or project-root error, or a migration failure |
-| 64 | Usage error: an unknown option or command, or a missing or invalid option value. Under `--json` the error is a JSON envelope with code `cli.usage`. |
+| 0 | Done, or nothing to migrate. |
+| 1 | Expected error: a bad project folder, a failed migration, or an adoption that was refused. |
+| 2 | With `--adopt`: some files could not be copied or removed; the rest were adopted. |
+| 64 | Usage error: an unknown option or command, a missing or invalid option value, `--move` or `--pattern` without `--adopt`, or `--yes` without `--move`. Under `--json` the error is a JSON envelope with code `cli.usage`. |
 
 ## See also
 
-- [apothem install](/docs/cli-reference/install) — materialize a harness from the shared profile
-- [apothem status](/docs/cli-reference/status) — report install, verify, and drift state
-- [Plans discipline](/docs/reference/plans-discipline) — the shared `.apothem/plans/` layout
+- [apothem status](/docs/cli-reference/status): install state and drift
+- [Plans discipline](/docs/reference/plans-discipline): what goes in `.apothem/`

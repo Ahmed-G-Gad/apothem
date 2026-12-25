@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Replay every fuzz target over its seed corpus, without Atheris.
 
 The targets in this folder run under Atheris in ClusterFuzzLite

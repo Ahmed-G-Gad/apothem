@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unified conformance / security auditor — config scan, secret detection, conformance.
 
 This module is the single auditor that subsumes the standalone conformity
@@ -74,8 +72,8 @@ _PLACEHOLDER_HINTS: Final[tuple[str, ...]] = (
     "...",
 )
 
-#: Owner-identity strings that legitimately appear in the leading SPDX header
-#: comment and maintainer-identity surfaces and must never be flagged as secrets.
+#: Owner-identity strings that legitimately appear in
+#: maintainer-identity surfaces and must never be flagged as secrets.
 _IDENTITY_ALLOWLIST: Final[tuple[str, ...]] = (
     "ahmedgad.com",
     "me@ahmedgad.com",
@@ -108,7 +106,11 @@ class Location:
     column: int | None = None
 
     def to_dict(self) -> dict[str, object]:
-        """Return the schema-shaped location mapping (omitting absent fields)."""
+        """Return the schema-shaped location mapping (omitting absent fields).
+
+        Returns:
+            ``path``, plus ``line`` and ``column`` when they are known.
+        """
         out: dict[str, object] = {"path": self.path}
         if self.line is not None:
             out["line"] = self.line
@@ -287,6 +289,12 @@ def resolve_strict(flag: bool) -> bool:
     Strict is enabled when the ``--strict`` flag is passed OR the
     ``APOTHEM_AUDITOR_STRICT`` environment variable is truthy. The shipped default
     is advisory (``False``).
+
+    Args:
+        flag: True when the command line carried ``--strict``.
+
+    Returns:
+        True when a finding is to fail the run.
     """
     if flag:
         return True

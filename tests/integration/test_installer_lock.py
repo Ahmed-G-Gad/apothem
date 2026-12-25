@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The POSIX installers hold one lock per APOTHEM_HOME for their whole run.
 
 install.sh, update.sh and uninstall.sh each make the folder
@@ -71,15 +69,17 @@ pytestmark = pytest.mark.skipif(
 )
 
 # The fake engine: records its command and the process ID the lock
-# holds while it runs, then does what FAKE_ENGINE_MODE asks.
+# holds while it runs, then does what FAKE_ENGINE_MODE asks. The tool check
+# an install starts with (harnesses detect) reports the tool as found.
 _ENGINE = """\
-# SPDX-License-Identifier: MIT
 import os
 import signal
 import sys
 import time
 from pathlib import Path
 
+if sys.argv[1:3] == ["harnesses", "detect"]:
+    sys.exit(0)
 lock = Path(os.environ["APOTHEM_HOME"] + ".lock")
 held = (lock / "pid").read_text(encoding="utf-8").strip() if lock.is_dir() else "-"
 with open(os.environ["FAKE_ENGINE_RECORD"], "a", encoding="utf-8") as record:

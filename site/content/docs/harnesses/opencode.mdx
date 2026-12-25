@@ -1,444 +1,202 @@
 ---
 title: "OpenCode"
-description: "Apothem harness adapter for OpenCode (Beta)."
+description: "What Apothem sets up for OpenCode 1 and 2: config, rules, commands, skills, helpers and MCP servers, how to install through a linked ~/.config, and the fix for each note about a config file."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Vendor:** OpenCode
-- **Install name:** `opencode`
-- **Status:** Beta
-- **Native config:** `~/.config/opencode/` (or `$XDG_CONFIG_HOME/opencode/`)
+OpenCode gets a config entry that loads Apothem's rules, plus Apothem's commands, skills,
+helpers and your profile's MCP servers. One install serves OpenCode 1 and OpenCode 2. The
+adapter is in Beta.
 
-## Installation
+## Install
 
 ```bash
 apothem install --harness opencode
 ```
 
-The adapter writes OpenCode's JSON config, installs Apothem skills into the
-OpenCode skills surface, converts command prompts to OpenCode Markdown command
-files, and normalizes Apothem helper definitions as OpenCode subhelpers.
+## What it writes
 
-**Files written:**
+| Under `~/.config/opencode/` | What it is |
+| --- | --- |
+| `opencode.json` | The `instructions` list and your profile's [MCP servers](#mcp-servers), merged into yours |
+| `apothem/rules/00-apothem-profile.md` | Your identity and preferences, with the full paths of the support files |
+| `commands/`, `skills/`, `agents/` | Apothem's commands, skills and helpers. Your files with other names stay |
+| `.apothem/support/` | The rules, templates and hook texts |
+| `.apothem/contexts/`, `learning/`, `memory/` | Your data. The profile's `workspace` settings do not move it. [Plans](/docs/reference/plans-discipline) stay in each project, under `.apothem/plans/` |
 
-```text
-~/.config/opencode/opencode.json
-~/.config/opencode/apothem/rules/00-apothem-profile.md
-~/.config/opencode/commands/
-~/.config/opencode/skills/
-~/.config/opencode/agents/
-~/.config/opencode/.apothem/support/{rules,templates,hooks}/
-```
+- **What loads in every session.** OpenCode
+  [loads every file in `instructions`](https://opencode.ai/docs/instructions/). Apothem
+  lists your profile document, the rules `agnostic-posture`, `authority-inquiry`,
+  `context-management` and `session-closure`, and `apothem-rule-index`. The index says
+  when to read each other rule, because OpenCode cannot load a rule by path. Your own
+  entries stay.
+- **Rules are shorter here.** They leave out the closing `## Bindings` section, which is
+  for maintainers.
+- **Helpers only deny tools.** OpenCode allows every tool by default and asks before it
+  reads a `.env` file. An `allow` rule in a helper would switch that question off and
+  override a stricter rule of yours, so Apothem writes none. Helpers follow your
+  `permission` settings.
+- **Keep nothing of yours in `~/.config/opencode/apothem/rules/`.** Every install and
+  update deletes each file there that Apothem did not write. It is saved under
+  `~/.apothem/backups/` first, but that copy goes once 10 newer backup sets exist.
+- **Do not reuse an Apothem name** for a command, skill or helper of yours in these folders.
+  Install and update replace it, with a copy under `~/.apothem/backups/` but no message.
 
-The install also creates the Apothem data folder,
-`~/.config/opencode/.apothem/` by default, with `contexts/`, `learning/`
-and `memory/` in it.
-Plans live only in a project, under `.apothem/plans/`.
+**Browser and desktop:** browser control is built in to the OpenCode desktop app. Desktop control comes from an MCP server you add.
 
-These are the default paths. When `XDG_CONFIG_HOME` is set to an absolute
-folder, the adapter writes to `$XDG_CONFIG_HOME/opencode/` instead, the folder
-both OpenCode 1 and OpenCode 2 read. A relative value or a filesystem root is
-not used, and the install says so. `OPENCODE_CONFIG_DIR` is not followed:
-OpenCode 1 reads that folder as well as the default one, but OpenCode 2 reads it
-instead, so when it names another folder the install warns that OpenCode 2 does
-not load the install.
+## Another configuration folder
 
-A `~/.config` that is a link into your home directory, as dotfile managers
-make it, is followed. On Windows a junction counts as a link. When that link
-leads outside your home directory, the install stops with `target path crosses
-a symlink` before it writes any file. On a first run, with no profile yet, it
-stops one step earlier, before the starter profile is written, with `Apothem
-could not create the starter profile`. To keep the profile outside your home
-directory, create it there with `apothem profile init --profile PATH` and pass
-the same `--profile PATH` to the install; the install then still needs
-`XDG_CONFIG_HOME`, as described below. An `XDG_CONFIG_HOME` spelled inside
-your home directory that a link leads out of it, such as `~/xdg` linked to
-another drive, stops the install, the uninstall and `apothem rollback` too. A
-link on a path the install writes inside `~/.config/opencode/` stops it as
-well, with `target path crosses a link`, or with `target escapes the
-allowed materialization root` when that link leads out of `~/.config`.
+Set `XDG_CONFIG_HOME` to a full path and Apothem installs in `$XDG_CONFIG_HOME/opencode/`,
+the folder both OpenCode versions then read. A relative value or a filesystem root (`/` or
+`C:\`) is not used: Apothem installs in `~/.config/opencode/`, and a note says that OpenCode
+does not load it there. Another spelling of `~/.config` inside your home directory keeps
+the install in `~/.config/opencode/`.
 
-To install through a `~/.config` link that leaves your home directory, set
-`XDG_CONFIG_HOME` to the folder the link leads to, spelled as that folder's own
-path, outside your home directory. Only the path as you spell it counts: a
-path outside your home directory is followed wherever its links lead. The
-install then writes there, and the `instructions` entries an install made
-earlier in `~/.config/opencode` wrote are replaced, so the config lists each
-file once. An uninstall with the same setting removes that earlier install as
-well, also when nothing was installed with the setting first: its
-`opencode.json`, once only Apothem's entries were in it, is copied into the
-Apothem backup root (`~/.apothem/backups/`) before it goes, and the empty
-folders that install created go too. When `XDG_CONFIG_HOME` names `~/.config`
-by another spelling inside your home directory (`$HOME/.config` through a
-link, another case, or a short name), the install keeps using
-`~/.config/opencode`, so it stays one install.
+- **Check it before you run Apothem in a project folder that sets it,** for example in
+  `.envrc`. Install, update, uninstall and `apothem rollback` change files in the folder it
+  names, also outside your home directory.
+- **`OPENCODE_CONFIG_DIR` is not followed.** OpenCode 1 reads that folder as well, but
+  OpenCode 2 reads it instead. The install warns that OpenCode 2 will not load Apothem.
 
-`XDG_CONFIG_HOME` does not have to come from your shell profile. A project's
-`.envrc` or a script you source can set it too. When it names a folder outside
-your home directory, install, update, uninstall and `apothem rollback` change
-files in that folder, because that is the folder it names. Check
-`XDG_CONFIG_HOME` before you run Apothem in a project folder that sets it.
+### When `~/.config` is a link
 
-## Profile-to-native-config mapping
+A link that stays inside your home directory is followed. A Windows junction counts as a
+link. If it leads outside, the install stops with `target path crosses a link`, or, with no
+profile yet, `Apothem could not create the starter profile`. To install there:
 
-The adapter renders `opencode.json` with an `instructions` file list naming
-your profile document, the four core rules, and the rule index, then propagates
-each shared Apothem cohort into either a native OpenCode surface or an
-Apothem-owned support subtree. Existing matching Apothem-managed children are
-backed up before replacement.
+1. Set `XDG_CONFIG_HOME` to the folder the link leads to. Use that folder's own path,
+   outside your home directory. A path inside your home that a link leads out of it, such
+   as `~/xdg`, stops install, uninstall and rollback too.
+2. With no profile yet, run `apothem profile init --profile PATH`. Write PATH as the real
+   path too, not through the link. Give the install the same `--profile PATH`.
+3. Run the install. Keep the variable set for every later update and uninstall: without it
+   they stop at the link.
 
-## Compatibility notes
+A link further down, inside `~/.config/opencode/`, also stops it, with `target path crosses
+a link` or `target escapes the folders Apothem may write to`. Replace it with a real folder.
 
-The install works with OpenCode 1 and OpenCode 2. It writes one
-configuration, which OpenCode 1 reads as it is and OpenCode 2 translates:
-both read the same configuration folder, and OpenCode 2 converts the OpenCode
-1 forms the install writes in memory, without rewriting the file. The helper
-`permission` lists and the `mcp` server entries load in OpenCode 2 through
-that translation. OpenCode 1, and OpenCode 2 releases from mid-November 2026,
-also load the block a Claude Code install writes to `~/.claude/CLAUDE.md` when their
-configuration folder holds no `AGENTS.md` and neither
-`OPENCODE_DISABLE_CLAUDE_CODE` nor `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT` is
-set; OpenCode 2 releases before mid-November 2026 do not load that file.
+### An older install in `~/.config/opencode/`
 
-Helper definitions carry only `deny` rules, for the tools a helper must not
-use. OpenCode allows every tool by default and asks before it reads a `.env` or
-`.env.*` file. An `allow` rule in a helper would turn that question off and
-would override a stricter rule in your own OpenCode config, so a helper follows
-your `permission` settings.
+- **The folder the link leads to is the same one.** The install replaces the older
+  `instructions` entries, so each file is listed once. An uninstall with the same setting
+  removes the older install too.
+- **`XDG_CONFIG_HOME` named another folder all along.** An earlier release still wrote to
+  `~/.config/opencode/`, where OpenCode never read it. The next install tells you. To
+  remove it, run the uninstall with the variable unset. If that is refused with `target
+  path crosses a link`, set the variable to the folder the note names and run it again.
 
-When the shared profile lists MCP servers, the install writes them to the `mcp`
-block of `opencode.json`. OpenCode substitutes `{env:NAME}`, not `${NAME}`, so
-each `${NAME}` in a server's environment, headers or URL is written as
-`{env:NAME}`, except the pass-through environment entry described below.
-Command arguments are copied as written: a reference there is left for the
-server, or a shell it runs, to expand. The install warns about
-two kinds of `$` reference OpenCode does not expand, which the server then
-receives as written: a `$NAME` in an environment or header value, and any
-other `${...}` form, a plain `${NAME}` in a command argument included. The
-warning names where the reference sits, such as `environment.TOKEN`, and never
-prints the value.
+## OpenCode 1 and OpenCode 2 [#compatibility-notes]
 
-The install leaves out an environment entry that only passes a variable on
-under its own name, such as `GITHUB_TOKEN: ${GITHUB_TOKEN}`, and writes no
-`environment` for a server left with none. OpenCode 1 and OpenCode 2 start a
-local server with OpenCode's own environment and add the server's
-`environment` on top, so the server still receives the `GITHUB_TOKEN` OpenCode
-runs with. Leaving the entry out differs from writing it as
-`{env:GITHUB_TOKEN}` in these ways:
+Both read the same folder. Apothem writes the OpenCode 1 form, and OpenCode 2 translates it
+in memory, without changing the file. They treat a problem in your files differently:
 
-- When the variable is not set, the server sees it unset. Written as
-  `{env:GITHUB_TOKEN}`, it would be set to an empty string.
-- OpenCode 1 sets some variables itself after it reads its config:
-  `AWS_BEARER_TOKEN_BEDROCK` and `AICORE_SERVICE_KEY` from a provider login it
-  stores, and `OPENCODE_CONSOLE_TOKEN`. OpenCode 2 sets `AICORE_SERVICE_KEY`
-  from the `serviceKey` setting of the provider that uses it, when it first
-  uses that provider. The server gets the value such a variable has when the
-  server starts; written as `{env:NAME}`, it would hold the value from when
-  the config was read, which is often an empty string.
-- OpenCode 1 also fills `{env:NAME}` from an organization login made with
-  `opencode auth login <url>`, and reads that login's token before its own
-  environment, but does not put the token in its environment. When only the
-  login sets a variable, the server does not get it; when both set it, the
-  server gets the environment's value. Written as `{env:NAME}`, it would get
-  the login's in both cases.
-- An application built on the OpenCode SDK can register a workspace provider
-  that runs a server inside a sandbox; the `opencode` CLI and desktop app
-  register none. According to OpenCode's source, such a server gets the
-  sandbox's environment, not the one OpenCode runs in, so a variable set only
-  where OpenCode runs does not reach it.
-- On Windows, where variable names ignore case, when OpenCode's environment
-  holds the name in another case than the entry's key, such as `Github_Token`
-  for `GITHUB_TOKEN`, the server gets it in that case; written as
-  `{env:GITHUB_TOKEN}`, the entry would pass it as `GITHUB_TOKEN`. A program
-  that reads names with their case, such as a Git Bash or Cygwin shell, may
-  then not find it.
-- Written as `{env:NAME}`, a value that itself holds `{file:path}` text would
-  have that file's content put in its place, and a `BUN_BE_BUN` entry on a
-  server whose command is `opencode` would replace the `1` OpenCode sets
-  there. Left out, the value reaches the server as it is, and OpenCode's `1`
-  stays.
+| In your configuration folder | OpenCode 1 | OpenCode 2 |
+| --- | --- | --- |
+| `config.json` | Reads it first | Does not read it |
+| An `instructions` list in `opencode.jsonc`, even an empty one | It replaces the list in `opencode.json`, so Apothem's rules do not load | Joins both lists |
+| A file it cannot parse, or whose top level is not an object | Stops and loads no configuration | Skips that file |
+| An `instructions` value that is not a list of text | Stops | Ignores it, or the items that are not text |
+| A `{file:path}` it cannot read | Stops | Puts in empty text |
+| An `{env:NAME}` value that breaks the file | Stops. The error prints the config with the values, secrets included | Escapes the value |
 
-When a server needs what the entry gave it, restate that server under
-`harnesses.opencode.mcp_servers.<name>` with the value written as
-`{env:NAME}`, which the install copies as it is. That brings back the
-OpenCode 1 risk described below.
+- **Claude Code's file.** OpenCode 1, and OpenCode 2 since mid-November 2026, also load the
+  Apothem block in `~/.claude/CLAUDE.md` when their folder has no `AGENTS.md`. To stop that,
+  set `OPENCODE_DISABLE_CLAUDE_CODE` or `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT`.
+- **What counts as valid.** OpenCode 1 accepts JSON with comments and trailing commas, and
+  nothing more: no unquoted keys, no single quotes, no `NaN`, and no file with only spaces
+  or comments. A completely empty file is fine in current releases. A `{file:path}` counts
+  even inside a `/* */` comment, but not on a line that starts with `//`.
 
-An entry that renames a variable (`TOKEN: ${FS_TOKEN}`), a reference inside a
-longer value, every header and URL reference, and an `{env:NAME}` written in an
-override are still written as `{env:NAME}`, and the next paragraph applies to
-them.
+### Notes about your files
 
-OpenCode inserts an `{env:NAME}` value into the config text it reads without
-escaping it; OpenCode 2 escapes it only when that text would not parse
-otherwise. So a value with a backslash (such as a Windows path), a double
-quote or a control character can stop OpenCode 1 from reading the file, and
-OpenCode 1's error then prints the config text with each value filled in,
-secrets included. In both lines a `\t` or `\n` in such a value reaches the
-server as a control character. The install checks each such variable when it
-runs and warns about one that holds those characters. Restate that whole
-server under `harnesses.opencode.mcp_servers.<name>`, since an override
-replaces the whole server, and write the value there as `{file:path}`; the
-other tools keep the `${NAME}` reference.
+Install, update and `verify` print a note for each file that keeps OpenCode 1 from loading
+Apothem's rules. A note changes nothing and does not fail the check.
+[Problems and fixes](#troubleshooting) has the fix for each.
 
-OpenCode combines every file the `instructions` list names into every session
-([OpenCode rules](https://opencode.ai/docs/rules/)). The list therefore names
-your profile document first, then only the rules whose `alwaysApply` is
-`true`, one explicit path each, `~/.config/opencode/.apothem/support/rules/<name>.md`
-by default. OpenCode expands a leading `~/` against your home directory; the
-path is absolute when the configuration folder is outside it, and the
-support tree always sits under the configuration folder. Those rules are
-`agnostic-posture`, `authority-inquiry`, `context-management`,
-`session-closure`, and the rule index, `apothem-rule-index`. Every rule copy
-leaves out the closing `## Bindings` section of maintainer cross-references,
-since OpenCode loads these files whole in every session. OpenCode scopes no
-rule by path, so every other rule is read on demand. It stays installed as
-reference material under `~/.config/opencode/.apothem/support/`, and the index
-names each rule and the situation that calls for it. A rule, skill, or command
-that cites a rule, template, or hook prompt reads it from there. Commands,
-skills, and helper definitions use native discovery locations.
+- **`opencode.jsonc` holds some or all of Apothem's entries.** The note says how many.
+  OpenCode 1 loads those, but no update refreshes them.
+- **No note for that list** while `OPENCODE_CONFIG_DIR` names this folder or
+  `OPENCODE_CONFIG` names this `opencode.json`, because OpenCode 1 then reads the file again
+  and joins the lists.
+- **An `opencode.json` that Apothem cannot parse either** stops install and update with an
+  error that names it (`config.unparseable` with `--json`).
 
-OpenCode 1 reads `config.json`, `opencode.json` and then `opencode.jsonc` from
-its configuration folder, and a list in a later file replaces the list in an
-earlier one. This is the same in every OpenCode 1 release whose source was
-checked, from the first to the newest. So an `instructions` list in an
-`opencode.jsonc` beside the `opencode.json` Apothem writes, even an empty one,
-keeps OpenCode 1 from loading the profile document and the rules. `apothem
-install`, `apothem update` and `apothem verify` print a note that names the file
-when that happens; verify prints it only while `opencode.json` lists an entry
-the install wrote, and the note does not fail the check. When the list in
-`opencode.jsonc` already holds every entry Apothem writes, OpenCode 1 loads
-them, but from a copy that installs and updates do not refresh, and the note
-says so. When it holds only some of them, the note says how many it holds and
-that the others do not reach OpenCode 1. OpenCode 2 joins the `instructions`
-lists of every file it reads, so the note is about OpenCode 1 only.
+No note does not prove that a file is fine. Apothem checks only the top level, the
+`instructions` value and what `{env:NAME}` and `{file:path}` put in. It gives no note for:
 
-Apart from the files described below that stop OpenCode 1, there is no note
-for an `opencode.jsonc` with no `instructions` list, or for a symbolic link to
-`opencode.json`. There is no note while `OPENCODE_CONFIG_DIR`
-names this folder, because current OpenCode 1 releases then read both files
-there a second time and join their lists (the first OpenCode 1 release did not
-read them again). There is none while `OPENCODE_CONFIG` names this
-`opencode.json` either, because OpenCode 1 then reads that file again after the
-others and joins its list. To load the list in OpenCode 1, remove the
-`instructions` key from `opencode.jsonc`, or move its entries into the list in
-`opencode.json`, where installs and updates keep the entries they did not
-write.
+- a pipe, a device, a very large file, or one whose references put in more than 16 MiB or
+  name more than 1,000 paths;
+- a file you may not read on Linux and macOS, which only earlier OpenCode 1 releases stop
+  for.
 
-OpenCode 1 reads `config.json`, `opencode.json` and `opencode.jsonc` as JSONC:
-JSON with comments and trailing commas, and nothing more. In each file it first
-replaces each `{env:NAME}` with that variable's value and each `{file:path}`
-with the text of that file. It stops with an error and loads none of its
-configuration, so the profile document and the rules do not reach it either,
-when one of those files:
+It uses the variables of its own environment, so run it where OpenCode runs. It cannot see
+values OpenCode 1 takes from `opencode auth`, so a note about such a value can be wrong. A
+note never shows a variable's value.
 
-- cannot be parsed once those values are in. JSON5 syntax such as unquoted keys
-  or single quotes, `NaN`, a comment that is never closed, and a file that
-  holds only spaces or only comments all count. So does a file that is only one
-  `{env:NAME}` or `{file:path}` that puts in nothing. OpenCode 1 puts in an
-  `{env:NAME}` value as it is, so a value with a backslash, such as a Windows
-  path, a double quote or a control character can break a file that is
-  otherwise valid; that note says so, and says too when the file has a top
-  level or an `instructions` value OpenCode 1 refuses once the value is
-  fixed. Apothem itself writes an `{env:NAME}` into `opencode.json` for each
-  `${NAME}` in the environment, headers or URL of an MCP server in your
-  profile, and an update writes it back when you remove it from the file, so
-  for such a reference the note names the server and its fix: restate that
-  server under `harnesses.opencode.mcp_servers.<name>` with the value saved
-  in a file and written as a `{file:path}` that names it.
-- has a top level that is not an object, or an `instructions` value that is not
-  a list of text.
-- has a `{file:path}` that names a file OpenCode 1 cannot read, even inside a
-  `/* */` comment. A `{file:path}` on a line that starts with `//` is left as
-  it is. A socket cannot be read. On Linux and macOS, OpenCode 1 uses an
-  absolute path exactly as it is written, and keeps a trailing `/` on a `~/`
-  path, so a path to a file written with a trailing `/`, or with a trailing
-  `/.` on an absolute path, cannot be read.
-- is a folder, or a file OpenCode 1 cannot read for a reason other than the
-  ones described below, such as a symbolic link that leads back to itself.
+## MCP servers
 
-`apothem install`, `apothem update` and `apothem verify` print a note that names
-each such file, and the note stays even while `OPENCODE_CONFIG_DIR` or
-`OPENCODE_CONFIG` is set, because OpenCode 1 still reads the file. Two of these
-names that lead to one file through a symbolic link get one note between them;
-names in a loop of symbolic links lead to no file, so each gets its own note.
-The check looks at the top level and the `instructions` value only, not at every
-setting OpenCode reads, and it does not read a file that is not a regular file,
-such as a named pipe or a device, or a very large one. A configuration file of
-that kind gets no note. A `{file:path}` that names a very large file, that comes
-after the first 16 MiB that the file's `{env:NAME}` values and `{file:path}`
-files put in (counted as the text put in, escaped, so a control character counts
-as six characters), or that on Windows starts at a root without a drive letter
-(OpenCode 1 reads it on the drive of the folder it was started in), is checked
-as empty text while it sits inside a string value, where its text cannot change
-the outcome, so the rest of the file is still checked. So is, on Windows, one
-naming anything but a file or a folder, such as the `NUL` device, or a path with
-a part that ends in a dot or a space, which Windows usually reads without that
-dot or space but OpenCode 1 may not; its note adds that if OpenCode 1 cannot
-read that file, it stops at that reference first. In a key, outside quotes,
-within an escape sequence such as `\u00`, or after a `/*` comment that is never
-closed, its text decides the outcome, and the file gets no note unless another
-`{file:path}` in it names a file OpenCode 1 cannot read. `{env:NAME}` values
-that put in more than 16 MiB leave the file without a note too, and so do
-`{file:path}` tokens that name more than 1,000 different paths. A `{file:path}`
-naming the null device, `/dev/null`, reads as empty text wherever it sits, as it
-does for OpenCode 1. One naming a named pipe or another device on Linux and
-macOS leaves the file without a note, since OpenCode 1 may wait on it forever. A
-note names an `{env:NAME}` reference, never its value, and shows a `{file:path}`
-with its control characters escaped and cut to 200 characters. Verify prints
-these notes while `opencode.json` lists an entry the install wrote; the note for
-`opencode.json` itself also prints while the profile document holds the Apothem
-block, since such a file may list nothing Apothem can read. When install or
-update cannot parse `opencode.json` even as JSON5, they stop with a
-`config.unparseable` error that names it instead of the note; verify, which then
-fails the check, prints the note.
+The install writes your profile's servers to `mcp` in `opencode.json`
+([MCP servers](/docs/reference/mcp)). OpenCode reads `{env:NAME}`, not `${NAME}`, so each
+reference in a server's environment, headers or URL is rewritten.
 
-OpenCode 2 reads no `config.json`. It skips an `opencode.json` or
-`opencode.jsonc` it cannot parse or whose top level is not an object, so it
-still loads `opencode.json` when only `opencode.jsonc` is broken. It escapes
-`{env:NAME}` values when a file would not parse with them as they are, puts in
-empty text for a `{file:path}` it cannot read, ignores an `instructions` value
-that is not a list, a single text value included, and drops the items of a list
-that are not text, so none of those stops it from loading the file. A note says
-what OpenCode 2 does with its file when that is known.
+- **Not expanded:** a `$NAME` in an environment or header value, `${...}` in any other form,
+  and every reference in a command argument. The server gets the text as written. The
+  install warns and names the place, never the value.
+- **Values that can stop OpenCode 1:** one with a backslash (such as a Windows path), a
+  double quote or a control character. In both versions, `\t` or `\n` in a value becomes a
+  control character. The install warns about each. Save the value in a file and write the
+  whole server again, with `{file:path}` as the value, under
+  `harnesses.opencode.mcp_servers.<name>` in your profile. Other tools keep `${NAME}`.
 
-Apothem replaces `{env:NAME}` with the value in its own environment, so the
-note is right when Apothem runs with the environment variables OpenCode sees.
-OpenCode 1 also takes values for `{env:NAME}` from the providers you signed in
-to with `opencode auth`, which Apothem cannot see, so a token outside quotes
-that holds such a value can get a parse note OpenCode 1 does not agree with.
+### Variables passed on under their own name
 
-In current OpenCode 1 releases, a file with no bytes at all, or only a byte
-order mark, is read as an empty configuration and gets no note. On Linux and
-macOS, current OpenCode 1 releases skip a file they are not allowed to read
-(`Permission denied`), so it gets no note there; a read the system refuses
-with `Operation not permitted` stops them, and gets a note. On Windows they
-stop for a file they are not allowed to read, so it gets a note. Earlier
-OpenCode 1 releases stop for it on every system, but Apothem notes it only on
-Windows.
+An entry such as `GITHUB_TOKEN: ${GITHUB_TOKEN}` is left out, because a local server already
+gets OpenCode's own environment. This differs from `{env:GITHUB_TOKEN}` in a few cases:
 
-Every install and update deletes every file in
-`~/.config/opencode/apothem/rules/` that Apothem did not put there, after
-saving it in a backup set under `~/.apothem/backups/`. That backup is deleted
-once 10 newer backup sets of the harness exist, so keep your own files
-elsewhere.
+- **The variable is not set:** the server sees no variable, not an empty one.
+- **OpenCode sets it itself** after it reads the config (`AWS_BEARER_TOKEN_BEDROCK`,
+  `AICORE_SERVICE_KEY`, `OPENCODE_CONSOLE_TOKEN`): the server gets the value from when it
+  starts.
+- **Only an `opencode auth login <url>` login sets it:** the server does not get it. If the
+  environment sets it too, the server gets that value.
+- **The server runs in a sandbox** that an app built on the OpenCode SDK provides: it gets
+  the sandbox's environment. The `opencode` command and desktop app do not do this.
+- **On Windows the name has other capitals,** such as `Github_Token`: the server gets it
+  that way, and a program that minds capitals, such as Git Bash, may not find it.
+- **The value holds `{file:path}` text, or the entry is `BUN_BE_BUN`** for a server whose
+  command is `opencode`: the value arrives unchanged, and OpenCode's own `1` stays.
 
-The profile document `~/.config/opencode/apothem/rules/00-apothem-profile.md`
-carries your identity and preferences from the shared profile, and ends with
-an Apothem support files section that names the absolute directory under
-`~/.config/opencode/.apothem/support/` each repository-style citation
-(`rules/<name>.md`, `templates/...`, `hooks/...`) resolves against. It is the
-first `instructions` entry, so OpenCode loads it in every session.
+If a server needs the entry, write the whole server under
+`harnesses.opencode.mcp_servers.<name>` with `{env:NAME}`. The install copies it as it is.
+The risk above for OpenCode 1 then applies.
 
-An `opencode.json` written by an earlier release lists the single glob
-`~/.config/opencode/.apothem/support/rules/*.md`, which loads every rule, or an
-explicit path for each of the 28 rules that were then always-on. `apothem
-install` and `apothem update` replace either form with the list above, which
-drops the 24 paths that no longer load at launch, and `apothem uninstall`
-removes all of them. Your own `instructions` entries are kept in every case.
+### If you move a server to `mcp.servers`
 
-## Verification
+OpenCode 2 also reads servers from `mcp.servers`. If you moved one of Apothem's there and
+changed nothing else:
 
-```bash
-apothem verify --harness opencode
-```
+- **An update** writes it under `mcp` again, for OpenCode 1. OpenCode 2 uses yours. To turn
+  the server off in both, remove it from the profile.
+- **An uninstall** removes your copy too. A server of your own that is exactly the same
+  cannot be told apart and goes with it, after a backup.
 
-The verify command confirms that:
+A server you edited or disabled stays as it is. Both need an install record that lists what
+Apothem wrote, which the oldest installs do not have.
 
-1. The native config exists at the expected path.
-2. Each managed target exists; managed files are non-empty, and JSON or YAML
-   configs parse. Add `--profile PATH` to also confirm that the installed files
-   match that profile.
-3. The adapter-specific verification routine reports success.
+## Problems and fixes [#troubleshooting]
 
-## Updating
+The files are in the configuration folder. The first seven rows are notes about OpenCode 1.
 
-```bash
-apothem update --harness opencode
-```
+| What you see | What to do |
+| --- | --- |
+| It reads the `instructions` list in `opencode.jsonc` | Remove that key, or move its entries into the list in `opencode.json`. Updates keep them there |
+| It cannot parse a file | Make it JSON with only comments and trailing commas added: quote every key, use double quotes, close every `/*`. Or remove it |
+| It cannot parse a file once it puts in its `{env:NAME}` values | Change the variable so it has no backslash, double quote or control character (on Windows, use forward slashes in paths), or remove the reference. If the note says Apothem writes it for an MCP server, an update puts it back: [use `{file:path}` in your profile](#mcp-servers). If the note names a second problem, fix that too |
+| It needs an object at the top level, or an `instructions` value that is a list of text | Make the file one JSON object and the value a list such as `["notes.md"]`, or remove the key |
+| It cannot read the file that a `{file:path}` names | Create the file, correct the path, or remove the reference. On Linux and macOS, a path to a file must not end in `/`. On Windows, avoid device names and parts that end in a dot or a space |
+| A file is a folder | Move or rename the folder |
+| It cannot read a file | Give your account access, replace a symbolic link that leads back to itself, or remove the file |
+| The install stops at a link | [Set `XDG_CONFIG_HOME`](#when-config-is-a-link) |
 
-Refreshes `opencode.json`, native commands, skills, helper definitions, and the
-Apothem support tree. An MCP server the install wrote that you converted to
-OpenCode 2's `mcp.servers` shape, without changing it, is written back under
-`mcp`, where both OpenCode lines read it. A server under `mcp.servers` counts
-as that conversion only when its `mcp` entry is gone and it matches what the
-install wrote as a whole; your own server of the same name, a conversion you
-edited and one you disabled are left as they are. Beside such a conversion,
-the update writes the server under `mcp` again, so OpenCode 1 uses that copy
-and OpenCode 2 the converted one; to keep the server off in both lines,
-remove it from the profile. This needs an install record that lists the
-entries the install wrote; a record from before Apothem kept that list is not
-covered.
-
-## Uninstalling
-
-```bash
-apothem uninstall --harness opencode
-```
-
-Removes the entries the adapter added to `~/.config/opencode/opencode.json`
-(your own keys, MCP servers, and `instructions` entries stay, and the file is
-deleted only when Apothem created it and nothing of yours is left). An MCP
-server the install wrote that you converted to OpenCode 2's `mcp.servers` shape
-without changing it is removed too, as a whole; other servers under
-`mcp.servers` stay. A server of your own under `mcp.servers` that matches one
-the install wrote, after you removed the install's `mcp` entry, cannot be told
-from a converted copy and is removed with it; the file is backed up first.
-Removes the
-Apothem block from the profile document
-`~/.config/opencode/apothem/rules/00-apothem-profile.md` and keeps any other
-text in it; that file is deleted only when nothing else remains in it. Also
-removes the Apothem files in `~/.config/opencode/commands/`,
-`~/.config/opencode/skills/`, `~/.config/opencode/agents/`, and
-`~/.config/opencode/.apothem/support/`; other files in those folders stay.
-Each file is backed up under `~/.apothem/backups/` before it is changed or
-removed. The shared profile YAML and Apothem engine are unaffected.
-
-An install made by an earlier release in `~/.config/opencode/` while
-`XDG_CONFIG_HOME` named another folder stays there, and OpenCode never read it.
-The next install says so while its files are there; to remove it, run the
-uninstall with `XDG_CONFIG_HOME` unset. When `~/.config` has since become a
-link that leads out of your home directory, that uninstall is refused with
-`target path crosses a link`, and the note names the folder the link leads
-to instead: run the uninstall with `XDG_CONFIG_HOME` set to that folder.
-
-## Conformity gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Run it from your project folder. On Windows, use `python` in place of
-`python3` and the full path, since Windows PowerShell and cmd do not expand
-`~`:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell, or
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. The path is
-where the installer puts the engine, and `-E -s` keeps your `PYTHONPATH` and
-user site-packages out of the gate; [Conformity gate](/docs/conformity-gate)
-explains both and the other installs.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---------|-----|
-| Config file not found | Re-run `apothem install --harness opencode` |
-| Verification failed | Run `apothem update --harness opencode`, then verify again |
-| Unexpected config content | Check `~/.config/apothem/profile.yaml` or `--profile PATH`, then re-run `apothem update --harness opencode` |
-| A note says OpenCode 1 reads the `instructions` list in `opencode.jsonc` | Remove the `instructions` key from `opencode.jsonc` in the configuration folder, or move its entries into the list in `opencode.json` |
-| A note says OpenCode 1 cannot parse a file | Correct that file in the configuration folder so it is JSON with only comments and trailing commas added (quote every key, use double quotes, close every `/*` comment), or remove it |
-| A note says OpenCode 1 cannot parse a file once it puts in its `{env:NAME}` values | Change the variable so its value holds no backslash, double quote or control character (on Windows, write a path with forward slashes), or remove that `{env:NAME}`. When the note says Apothem writes that reference for an MCP server in your profile, an update writes it back if you remove it, so change the variable or, to keep it as it is, restate that server under `harnesses.opencode.mcp_servers.<name>` with the value saved in a file and written as a `{file:path}` that names it. When the note names a second problem, fix that too |
-| A note says OpenCode 1 needs an object at the top level of a file, or an `instructions` value that is a list of text | Make the file one JSON object, and make `instructions` a list of text such as `["notes.md"]`, or remove that key |
-| A note says OpenCode 1 cannot read the file that a `{file:path}` names | Create that file, correct the path, or remove the `{file:path}` |
-| A note says a file is a folder | Move or rename that folder in the configuration folder |
-| A note says OpenCode 1 cannot read a file | Let your user account read the file, replace a symbolic link that leads back to itself, or remove the file |
-
-## Configuration knobs
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--dry-run` | `false` | Preview install without writing files. |
-
-## See also
-
-- [All harnesses](/docs/harnesses) — the full catalog of supported tools
-- [Install guide](/docs/install) — install Apothem into this harness
-- [`apothem harnesses` reference](/docs/cli-reference/harnesses) — list and inspect adapters from the CLI
+The same for every tool: [check, update and uninstall](/docs/harnesses#check-update-and-uninstall),
+[conformity gate](/docs/harnesses#conformity-gate) and
+[common problems](/docs/harnesses#common-problems).

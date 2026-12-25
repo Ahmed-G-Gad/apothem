@@ -1,12 +1,3 @@
----
-name: "canonical-layout-reporting-tiers"
-description: "Path-filtered companion rule carrying the operational depth of `rules/canonical-layout.md` — the two-tier reporting body (per-sub-phase + phase rollup), the numeric-prefix discipline, the orphan-output recovery surface, the reciprocal producer / consumer cross-reference body, the surface-imposition table, and the M11 ↔ M12 correspondence table; demand-loaded on plan-suite / phase / migration touches."
-pathFilter: "**/.apothem/plans/**, **/.plans/**, **/phases/**, **/REPORT.md, **/PHASE.md, **/MASTER-PLAN.md, **/PROGRESS.md, **/migrations/**"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Canonical Layout — Reporting Tiers & Operational Body (Companion Sub-Rule)
 
 ## Purpose
@@ -19,9 +10,9 @@ Carry the operational depth of the canonical-layout discipline declared at the p
 
 #### 1.1 Per-Sub-Phase Report (Working Tier)
 
-Every sub-phase produces a report at the sub-phase folder's canonical filename (`REPORT.md` is the plan-suite convention; the host's discovered convention overrides per M1). This is the **working tier** — fine-grained, as-it-happens, capturing the sub-phase's substantive work.
+Every sub-phase produces a report at the sub-phase folder's standard filename (`REPORT.md` is the plan-suite convention; the host's discovered convention overrides per M1). This is the **working tier** — fine-grained, as-it-happens, capturing the sub-phase's substantive work.
 
-Canonical sections:
+Standard sections:
 
 - **Summary** — one-paragraph statement of what the sub-phase produced.
 - **Tasks executed** — enumeration of tasks completed, mapped to the sub-phase's `PHASE.md` task list.
@@ -29,7 +20,7 @@ Canonical sections:
 - **Verification results** — every per-sub-phase verification item with its outcome.
 - **Disclosure ledger** — the sub-phase's amendments, extensions, refinements, deferrals, defaults, and inquiry outcomes per `rules/disclosure-ledger.md`.
 - **Pre-emission gate attestation** — the fifteen-bar attestation per `rules/pre-emission-gate.md`.
-- **Bindings (§0.j five-direction)** — reciprocal cross-references per `rules/bidirectional-binding.md`.
+- **Bindings** — reciprocal cross-references per `rules/bidirectional-binding.md`.
 
 #### 1.2 Phase-Level Rollup Report (Reviewing Tier)
 
@@ -38,7 +29,7 @@ Every phase produces a rollup report aggregating across its sub-phases — the *
 **The rollup is NOT a concatenation of sub-phase report links.** A document that lists the sub-phase reports as bullets and stops is non-conformant. The rollup carries five required behaviors:
 
 1. **Summarizes each sub-phase's outputs in a uniform template.** Each sub-phase gets the same shape — same headings, same fields, same reading order. Heterogeneous sub-phase summaries (one verbose, another a stub, a third in a different format) violate the uniform-template requirement.
-2. **Aggregates metrics across sub-phases.** Counts (artifacts emitted, lines authored, tests passed, verifications cleared), durations (sub-phase elapsed time, sprint velocity per `rules/agile-sprints.md` §1.7), trajectories (defect rate, churn, finding density) are aggregated and presented at the phase level.
+2. **Aggregates metrics across sub-phases.** Counts (artifacts emitted, lines authored, tests passed, verifications cleared), durations (sub-phase elapsed time, sprint velocity per `rules/agile-sprints-elements.md` §1.7), trajectories (defect rate, churn, finding density) are aggregated and presented at the phase level.
 3. **Surfaces phase-level patterns invisible at any single sub-phase.** Patterns that emerge only across sub-phases — recurring failure modes, convergent decisions, drift between sub-phases — are surfaced explicitly. The phase-level pattern surface is the rollup's **unique** value over per-sub-phase concatenation.
 4. **Carries a phase-level self-check.** The rollup runs the pre-emission gate at the **phase level**, not just the per-sub-phase level. The phase's own bindings, the phase's own definitiveness, the phase's own production-readiness are inspected as a whole.
 5. **Advances the phase's outward declarations on behalf of the whole phase.** The rollup commits the phase's outputs to the phase's downstream consumers — the next phase's inputs, the parent suite's progress tracker, the host's index registries.
@@ -47,11 +38,11 @@ The rollup's filename convention follows the host's discovery; the established p
 
 ### 2. Canonical Layout — Predictable Locations with Provenance
 
-Generated outputs sit at **predictable, canonical locations** with provenance and reciprocal cross-references. The exact form of "canonical" — directory naming, filename conventions, structural-marker prefixes, per-directory index conventions — is **delegated to the host's discovered conventions** per `rules/host-discovery.md`. Where the host is silent on layout, the choice surfaces as an inquiry per `rules/authority-inquiry.md` with apothem's recommendation per `rules/option-annotation.md`.
+Generated outputs sit at **predictable, standard locations** with provenance and reciprocal cross-references. The exact form of "standard" — directory naming, filename conventions, structural-marker prefixes, per-directory index conventions — is **delegated to the host's discovered conventions** per `rules/host-discovery.md`. Where the host is silent on layout, the choice surfaces as an inquiry per `rules/authority-inquiry.md` with Apothem's recommendation per `rules/interactive-questions-detail.md`.
 
 **No artifact is laid as a flat file at an ad-hoc location.** Every emitted output has:
 
-- A **canonical directory** the host has ratified for outputs of its kind (e.g., test files under the host's tests directory; documentation pages under the host's docs directory; CI workflows under `.github/workflows/`; migration scripts under the host's migrations directory).
+- A **standard directory** the host has adopted for outputs of its kind (e.g., test files under the host's tests directory; documentation pages under the host's docs directory; CI workflows under `.github/workflows/`; migration scripts under the host's migrations directory).
 - A **filename matching the host's sibling convention** (kebab-case / snake_case / PascalCase / etc. — whatever the siblings use).
 - A **provenance record** — either embedded in the artifact (frontmatter, header comment, docstring) or recorded in the producer's report. Every emitted artifact answers "where did this come from?" by inspection.
 - An **index entry** in the enclosing directory's index where the host maintains one (`__init__.py`, `index.md`, TOC, sidebar, package manifest).
@@ -64,27 +55,27 @@ Numeric prefixes on filesystem paths (`00-`, `01-`, `02-`, `NN-`) **convey order
 
 - **Phase-ordering folders** under `phases/` (`phases/00-discovery/`, `phases/01-foo/`, `phases/02-bar/`) — the prefix carries the ordering the phase apparatus depends on. The `NN-` prefix is mandatory on every phase folder.
 - **Sub-phase folders** under a parent phase (`phases/02-foo/02A-subtopic/`, `02B-subtopic/`) — the prefix-plus-letter carries the sub-phase ordering. Mandatory.
-- **Migration scripts** where the host orders by numeric prefix (`migrations/0042_user_schema.sql`) — honor the host's ratified scheme.
-- **Any other artifact class where the host has ratified ordinal-prefix naming** as a convention — discovered per `rules/host-discovery.md` and honored.
+- **Migration scripts** where the host orders by numeric prefix (`migrations/0042_user_schema.sql`) — honor the host's agreed scheme.
+- **Any other artifact class where the host has adopted ordinal-prefix naming** as a convention — discovered per `rules/host-discovery.md` and honored.
 
 **Numeric prefixes are forbidden on artifacts that have no sibling sequence** — root-level singletons, lone configuration files, top-of-suite infrastructure files. Adding a prefix to a file that has no `01-` / `02-` siblings is **meaningless decoration that mis-signals an ordering relationship that does not exist**, and is a structural failure on the same axis as the orphan-output failure at §3.
 
 **Suite-root infrastructure files** at every plan-suite root (`<project-root>/.apothem/plans/{suite}/`) — the suite preamble, the master index, the progress tracker, the plan-notes ledger, the completion attestation, every other root-level singleton — carry **no numeric prefix**. They are siblings of one another, not items in an ordered sequence; the prefix would falsely imply an ordering the contract does not require. The same discipline extends to **any new root-level singleton class** the ecosystem admits in the future: the prefix appears only where ordering is intrinsic, never as decoration.
 
-**Failure tells.** A `00-FOO.md` at any root level where there is no `01-FOO.md` sibling is a finding. A renamed file gaining the prefix when its prior sibling-set never carried one is a finding. A new artifact class whose first instance is `00-X.md` ratifies a prefix the second instance (`01-X.md`?) would have to honor — preferable: drop the prefix on the first instance unless ordering is genuinely intrinsic.
+**Failure tells.** A `00-FOO.md` at any root level where there is no `01-FOO.md` sibling is a finding. A renamed file gaining the prefix when its prior sibling-set never carried one is a finding. A new artifact class whose first instance is `00-X.md` establishes a prefix the second instance (`01-X.md`?) would have to honor — preferable: drop the prefix on the first instance unless ordering is genuinely intrinsic.
 
 ### 2.2 Plan-Suite `_outputs/` Emission Surface
 
-Every plan suite may carry a suite-local `_outputs/` sibling beside `_inputs/`, `_spec/`, and `phases/`. `_outputs/` is the canonical home for durable generated emissions that are useful after the session but too detailed for PROGRESS.md or PLAN-NOTES.md: audit reports, report mirrors, rollups, metrics, exports, and bounded operator-facing summaries.
+Every plan suite may carry a suite-local `_outputs/` sibling beside `_inputs/`, `_spec/`, and `phases/`. `_outputs/` is the single home for durable generated emissions that are useful after the session but too detailed for PROGRESS.md or PLAN-NOTES.md: audit reports, report mirrors, rollups, metrics, exports, and bounded user-facing summaries.
 
 Placement discipline:
 
 - `/plan-audit` writes bounded audit reports to `<suite>/_outputs/audit-report-<YYYY-MM-DD>.md`.
-- `/plan-execute` writes phase implementation reports at `phases/NN-topic/REPORT.md` and may mirror operator-facing summaries at `<suite>/_outputs/<phase-slug>/REPORT.md`.
+- `/plan-execute` writes phase implementation reports at `phases/NN-topic/REPORT.md` and may mirror user-facing summaries at `<suite>/_outputs/<phase-slug>/REPORT.md`.
 - `/plan-review` keeps scorecards and concise findings state in PLAN-NOTES.md, but durable large review reports or revision-impact detail maps move to `_outputs/` with backlinks.
 - `/plan-status` remains read-only; if another orchestrator persists its prose output, that file belongs under `_outputs/report-<YYYY-MM-DD>.md` unless the host has a more specific documentation surface.
 
-Every `_outputs/` artifact must carry producer attribution and a consumer/index reference: the producer report's `Outputs emitted` section, PROGRESS.md Phase Output Registry, a local README/index if the suite maintains one, or the Handoff Manifest. `_outputs/` artifacts are evidence, not authoritative requirements; requirement traceability still resolves to the suite specification, MASTER-PLAN.md, PHASE.md, or operator-ratified decisions.
+Every `_outputs/` artifact must carry producer attribution and a consumer/index reference: the producer report's `Outputs emitted` section, PROGRESS.md Phase Output Registry, a local README/index if the suite maintains one, or the Handoff Manifest. `_outputs/` artifacts are evidence, not authoritative requirements; requirement traceability still resolves to the suite specification, MASTER-PLAN.md, PHASE.md, or user-approved decisions.
 
 ### 2.3 Anti-Inflation Reporting Discipline
 
@@ -125,7 +116,7 @@ Orphan outputs are **structural failures**. The `orphan-output-grep` mechanical 
 - **Add the consumer.** If the artifact is genuinely needed but no consumer exists, surface the gap as a finding for the user's decision (the artifact's existence is justifiable but its consumer is missing).
 - **Add the index entry.** Update the enclosing directory's index in the same change-set. The index update is part of the artifact's emission, not a follow-up.
 - **Add the producer attribution.** Update the producer's report to record the artifact's emission. Update the artifact's frontmatter / header to cite the producer.
-- **Retire the artifact.** When investigation reveals the artifact has no genuine consumer, it is retired in the same change-set rather than left as an orphan. Retirement routes through the destructive-op confirmation surface at `rules/interactive-questions-canonical-shapes.md` §5.4 (the canonical Delete option set).
+- **Retire the artifact.** When investigation reveals the artifact has no genuine consumer, it is retired in the same change-set rather than left as an orphan. Retirement routes through the destructive-op confirmation surface at `rules/interactive-questions-canonical-shapes.md` §5.4 (the standard Delete option set).
 
 ### 4. Reciprocal Producer / Consumer Cross-References
 
@@ -140,12 +131,12 @@ When an output's consumer changes (added, removed, renamed), the producer's repo
 
 | Surface | Layout obligation |
 |---|---|
-| `CLAUDE.md` | Carries the standing directive that non-trivial multi-step work lays outputs under the canonical layout with two-tier reporting (M12 row in §8 fifteen-mandate registry). |
+| `CLAUDE.md` | Carries the standing directive that non-trivial multi-step work lays outputs under the canonical layout with two-tier reporting (the M12 row of the fifteen-mandate registry). |
 | `skills/*/SKILL.md` | Procedures spanning sub-phases specify the sub-phase partitioning and the expected reports; per-sub-phase report shape is declared in the procedure. |
 | `agents/*.md` | Agents with multi-artifact remits return a work-root path with the canonical layout populated. The return format includes the per-sub-phase reports and the rollup. |
 | `commands/*.md` | Commands declare their place in the host's pipeline conventions. Each command's outputs section names the canonical layout the command honors. |
 | Multi-phase plans at `<project-root>/.apothem/plans/*/` | Each phase folder follows `phases/NN-topic/{REPORT.md, NNL-subtopic/}` shape. Sub-phase folders follow `phases/NN-topic/NNL-subtopic/{PHASE.md, REPORT.md, …}` shape. Cross-phase synthesis sits at the suite-root level (`MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PLAN-NOTES.md`); durable generated emissions sit under `_outputs/`. |
-| Hook scripts at `conformity/` | The `orphan-output-grep` and the `non-canonical-location-grep` matchers operationalize §3 and §2 respectively at the pre-emission gate. |
+| Validators at `conformity/` | `orphan-output-grep` checks §3 at the pre-emission gate; `workspace-tree-grep` checks the `.apothem/` part of §2. |
 
 ### 6. The M11 ↔ M12 Correspondence
 
@@ -171,9 +162,9 @@ The two-tier reporting discipline at §1 governs intra-phase / intra-suite repor
 
 | Tier | Phase count | Spec count | Validation cadence | Indexing | Decomposition |
 |---|---|---|---|---|---|
-| `small` | <50 | <100 | Full-suite each pass — `/plan-review` audits every phase, every spec section, every constraint per cycle | In-line refs (PLAN-NOTES.md narrative trace tables) | Monolithic — single suite at `<project-root>/.apothem/plans/{suite}/` |
-| `medium` | 50–500 | 100–1000 | Incremental + sampled-rollup — per-phase validation continues, plus phase-group rollups (5–20 phases each) sampled per cycle | Suite-root `MASTER-INDEX.md` per `src/apothem/templates/master-index-template.md` | Phase-grouped — `phases/NN-group/NNL-phase/` two-level shape, groups of 5–20 phases |
-| `large` | ≥500 | ≥1000 | Index-driven + on-demand drilldown — `MASTER-INDEX.md` is queried first, sub-suite REPORTs read on demand | `MASTER-INDEX.md` per sub-suite + suite-of-suites parent index | Sub-suite federation — multiple plan suites with parent-child relationship; each child suite is small or medium |
+| `small` | Fewer than `medium` | Fewer than `medium` | Full-suite each pass — `/plan-review` audits every phase, every spec section, every constraint per cycle | In-line refs (PLAN-NOTES.md narrative trace tables) | Monolithic — single suite at `<project-root>/.apothem/plans/{suite}/` |
+| `medium` | From the `plan.phase_tiers.medium` setting (default 50) up to `large` | From the `plan.spec_tiers.medium` setting (default 100) up to `large` | Incremental + sampled-rollup — per-phase validation continues, plus phase-group rollups sampled per cycle | Suite-root `MASTER-INDEX.md` per `src/apothem/templates/master-index-template.md` | Phase-grouped — `phases/NN-group/NNL-phase/` two-level shape, each group holds from the `plan.group_phases.min` setting (default 5) to the `plan.group_phases.max` setting (default 20) phases |
+| `large` | From the `plan.phase_tiers.large` setting (default 500) | From the `plan.spec_tiers.large` setting (default 1000) | Index-driven + on-demand drilldown — `MASTER-INDEX.md` is queried first, sub-suite REPORTs read on demand | `MASTER-INDEX.md` per sub-suite + suite-of-suites parent index | Sub-suite federation — multiple plan suites with parent-child relationship; each child suite is small or medium |
 
 #### 7.2 Drift-Prevention Mechanisms
 
@@ -184,29 +175,29 @@ The two-tier reporting discipline at §1 governs intra-phase / intra-suite repor
 | `MASTER-INDEX.md` | medium+ | Suite-root index of every phase + every spec section + every constraint + every named decision per `src/apothem/templates/master-index-template.md`. |
 | Sub-suite federation | large | Plan decomposes into multiple plan suites with parent-child relationship; each child suite is small or medium; the parent index aggregates. |
 | Per-phase verification | All tiers | Every phase emits a per-phase REPORT.md per §1.1. |
-| Phase-rollup verification | medium+ | Every group of 5–20 phases emits a rollup REPORT per §1.2. |
+| Phase-rollup verification | medium+ | Every phase group (§7.1) emits a rollup REPORT per §1.2. |
 | Suite-rollup verification | large | Every child suite emits a final rollup; federation aggregates child-suite rollups at the parent. |
 
 #### 7.3 Borderline-Tier Inquiry
 
-When a plan suite's phase count sits within ±10% of a tier boundary (45–55 phases for the small/medium boundary; 450–550 phases for the medium/large boundary), the agent MUST surface a tier-classification choice through the structured-inquiry channel per `rules/authority-inquiry.md` (preference category) rather than silent-pick. Question shape: `Plan suite phase count is within ±10% of a tier boundary; which scalability tier should govern this suite?`; header `Tier`; options `Small / Medium / Large` each with three-segment body citing the boundary thresholds and any host-discoverable prior-suite tier conventions per `rules/host-discovery.md`; `default-pointer:` `no-default: user decision required` (long-lived ratification per the §7.2 stable-ID convention; silent default would commit the suite to a tier without the operator's awareness of boundary proximity).
+When a plan suite's phase count sits within ±10% of a tier boundary (at the defaults, 45–55 phases for small/medium and 450–550 for medium/large), the agent MUST surface a tier-classification choice through the structured-inquiry channel per `rules/authority-inquiry.md` (preference category) rather than silent-pick. Question shape: `Plan suite phase count is within ±10% of a tier boundary; which scalability tier should govern this suite?`; header `Tier`; options `Small / Medium / Large` each with three-segment body citing the boundary thresholds and any host-discoverable prior-suite tier conventions per `rules/host-discovery.md`; `default-pointer:` `no-default: user decision required` (long-lived approval per the §7.2 stable-ID convention; silent default would commit the suite to a tier without the user's awareness of boundary proximity).
 
 #### 7.4 Small-Tier Worked Example
 
-The `sample-overhaul` plan suite at `<project-root>/.apothem/plans/sample-overhaul/` is a worked small-tier example: 24 PHASE.md files (well under the 50-phase boundary) governed by full-suite validation per cycle, in-line cross-references inside `PLAN-NOTES.md`, and a monolithic single-suite layout at the suite root. No `MASTER-INDEX.md` is materialized; no formal trace-matrix file is produced; the narrative trace tables inside `PLAN-NOTES.md` carry the all-tier trace-matrix obligation at the small-tier alternative form.
+A plan suite with 24 PHASE.md files, well under the default 50-phase boundary, is a small-tier suite: it is governed by full-suite validation per cycle, in-line cross-references inside `PLAN-NOTES.md`, and a monolithic single-suite layout at the suite root. It has no `MASTER-INDEX.md` and no formal trace-matrix file; the narrative trace tables inside `PLAN-NOTES.md` carry the all-tier trace-matrix obligation at the small-tier alternative form.
 
 #### 7.5 Tier Transition
 
-When a small-tier suite grows past the 50-phase boundary (or a medium-tier suite past 500), the transition is a deliberate operator decision routed through `/plan-review` plus a tier-classification structured inquiry. The transition emits the medium-tier (or large-tier) infrastructure in the same change-set: `MASTER-INDEX.md` materialized, stable IDs assigned to existing phases / requirements, trace-matrix file produced per `src/apothem/templates/trace-matrix-template.md`, sub-suite federation laid out (large only). Silent transitions are non-conformant — a 51-phase suite with no `MASTER-INDEX.md` is a structural failure on the same axis as a missing per-phase REPORT.md.
+When a small-tier suite reaches the `medium` boundary of §7.1 (or a medium-tier suite the `large` one), the transition is a deliberate user decision routed through `/plan-review` plus a tier-classification structured inquiry. The transition emits the medium-tier (or large-tier) infrastructure in the same change-set: `MASTER-INDEX.md` materialized, stable IDs assigned to existing phases / requirements, trace-matrix file produced per `src/apothem/templates/trace-matrix-template.md`, sub-suite federation laid out (large only). Silent transitions are non-conformant — a suite past the boundary with no `MASTER-INDEX.md` is a structural failure on the same axis as a missing per-phase REPORT.md.
 
 ## Enforcement
 
 Path-filtered (the eight glob patterns in this rule's `pathFilter` field — `**/.apothem/plans/**`, `**/.plans/**`, `**/phases/**`, `**/REPORT.md`, `**/PHASE.md`, `**/MASTER-PLAN.md`, `**/PROGRESS.md`, `**/migrations/**`), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/canonical-layout.md`: the parent owns the M12 standing directive and per-section summaries; this companion owns the operational bodies for §1 two-tier reporting, §2 / §2.1 layout and numeric-prefix discipline, §2.2 `_outputs/`, §2.3 anti-inflation, §2.4 maintenance suites, §3 orphan-output recovery, §4 reciprocal cross-references, §5 surface imposition, §6 M11 ↔ M12 correspondence, and §7 three-tier scalability (D7).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
-- **Drives →** ● Every sub-phase `REPORT.md` body across every plan suite (§1.1 canonical-sections list). ● Every phase rollup `REPORT.md`'s five required behaviors (§1.2 — uniform template, aggregate metrics, surface patterns, phase-level self-check, advance outward declarations). ● Every phase folder's `NN-` prefix and every sub-phase folder's `NNL-` suffix (§2 numeric-prefix discipline). ● Every `_outputs/` durable emission and anti-inflation backlink (§2.2-§2.3). ● Every `*-maintenance` suite routing (§2.4). ● Every orphan-recovery action (§3 — add consumer / add index entry / add producer attribution / retire). ● Every producer-side / consumer-side reciprocal cross-reference closure (§4). ◐ The `orphan-output-grep` mechanical matcher at `conformity/orphan_output_grep.py`.
+- **Drives →** ● Every sub-phase `REPORT.md` body across every plan suite (§1.1 standard-sections list). ● Every phase rollup `REPORT.md`'s five required behaviors (§1.2 — uniform template, aggregate metrics, surface patterns, phase-level self-check, advance outward declarations). ● Every phase folder's `NN-` prefix and every sub-phase folder's `NNL-` suffix (§2 numeric-prefix discipline). ● Every `_outputs/` durable emission and anti-inflation backlink (§2.2-§2.3). ● Every `*-maintenance` suite routing (§2.4). ● Every orphan-recovery action (§3 — add consumer / add index entry / add producer attribution / retire). ● Every producer-side / consumer-side reciprocal cross-reference closure (§4). ◐ The `orphan-output-grep` mechanical matcher at `conformity/orphan_output_grep.py`.
 - **Satisfies →** ● the fifteen-mandate registry row **M12 — Phase Reporting & Canonical Layout** (operational depth tier; standing-directive tier is the parent rule). ● `rules/canonical-layout.md` per-section anchors (each anchor's `(Companion Sub-Rule Anchor)` pointer line resolves to a section here).
-- **Established by ↑** ● `rules/canonical-layout.md` (parent rule; this companion carries the operational depth the parent's anchors point to). ● the fifteen-mandate registry (ratifies M12). ● the Pre-Emission Gate row 12.
+- **Established by ↑** ● `rules/canonical-layout.md` (parent rule; this companion carries the operational depth the parent's anchors point to). ● the fifteen-mandate registry (establishes M12). ● the Pre-Emission Gate row 12.
 - **Gated by ←** ● The path-filter (the eight glob patterns) — this rule demand-loads only on plan-suite / phase / migration artifact touches. ● `rules/canonical-layout.md` baseline (parent rule must be live for the per-section anchors to surface and resolve here). ● The trivial-vs-non-trivial threshold (trivial-scope work bypasses the two-tier requirement; this rule's body never engages).
-- **Cross-bound with ↔** ↔ `rules/canonical-layout.md` (parent rule; per-section anchors bind this companion). ↔ `rules/agile-sprints.md` (M11 — the §6 M11 ↔ M12 correspondence table is the mutual-reinforcement surface; sprint apparatus and layout / reporting surface bind both ways). ↔ `rules/bidirectional-binding.md` (M10 — §4 reciprocal producer / consumer cross-references operationalize M10 reciprocity at the artifact layer). ↔ `rules/host-discovery.md` (M1 — §1.1 / §1.2 / §2 honor host-discovered conventions for filenames and prefix schemes). ↔ `rules/pre-emission-gate.md` (M4 — bar 12 enforces this rule's two-tier + canonical-layout + orphan-prevention invariants). ↔ `rules/disclosure-ledger.md` (M2 — output / report / orphan-resolution emissions are recorded in the parent's ledger). ↔ `rules/interactive-questions.md` (§6.4 destructive-op canonical option set governs §3's orphan-retirement path; §7.3 borderline-tier inquiry routes through the canonical channel). ↔ `src/apothem/templates/master-index-template.md` (medium+ tier suite-root index per §7.2). ↔ `src/apothem/templates/trace-matrix-template.md` (all-tier trace-matrix surface per §7.2; small tier substitutes a narrative trace table in the plan suite's notes file).
+- **Cross-bound with ↔** ↔ `rules/canonical-layout.md` (parent rule; per-section anchors bind this companion). ↔ `rules/agile-sprints.md` (M11 — the §6 M11 ↔ M12 correspondence table is the mutual-reinforcement surface; sprint apparatus and layout / reporting surface bind both ways). ↔ `rules/bidirectional-binding.md` (M10 — §4 reciprocal producer / consumer cross-references operationalize M10 reciprocity at the artifact layer). ↔ `rules/host-discovery.md` (M1 — §1.1 / §1.2 / §2 honor host-discovered conventions for filenames and prefix schemes). ↔ `rules/pre-emission-gate.md` (M4 — bar 12 enforces this rule's two-tier + canonical-layout + orphan-prevention invariants). ↔ `rules/disclosure-ledger.md` (M2 — output / report / orphan-resolution emissions are recorded in the parent's ledger). ↔ `rules/interactive-questions.md` (§3's orphan retirement uses its destructive-operation option set; §7.3's borderline-tier inquiry routes through the structured channel). ↔ `src/apothem/templates/master-index-template.md` (medium+ tier suite-root index per §7.2). ↔ `src/apothem/templates/trace-matrix-template.md` (all-tier trace-matrix surface per §7.2; small tier substitutes a narrative trace table in the plan suite's notes file).

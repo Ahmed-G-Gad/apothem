@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The PowerShell installer and updater: what an existing clone may hold
 before git reads its objects or runs a filter, and before the engine runs
 from it.

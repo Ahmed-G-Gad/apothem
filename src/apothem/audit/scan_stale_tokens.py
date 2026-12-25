@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Detect hard-coded model identifiers, version pins, and stale dates.
 
 Why this scan exists. Narrative artifacts that bake a specific model
@@ -8,7 +6,7 @@ prose ("requires foo >= 1.2.3"), or an "as of <date>" claim referring
 to a date older than twelve months become stale silently. Stale claims
 mislead readers and violate the visual-leverage staleness invariant
 that says current-reality assertions carry their own freshness proof.
-This scan surfaces every occurrence so refit phases can replace each
+This scan surfaces every occurrence so each can be replaced
 with a parameterised reference, a relative date, or an updated value
 with a fresh verification stamp.
 
@@ -265,6 +263,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory, computes the twelve-month staleness cutoff, walks
     each narrative surface for the three token families, emits the envelope,
     and prints a per-signal summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

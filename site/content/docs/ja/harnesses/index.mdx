@@ -1,122 +1,140 @@
 ---
 title: "ハーネスアダプター"
-description: "Apothem のハーネスアダプター — 1 つの共有プロファイル、17 のサポート対象ターゲット。"
+description: "Apothem が設定する 20 のツール、インストール方法、すべてに共通する内容: チェック、更新、アンインストール、共有スキル、フック、よくある問題。"
 machineTranslated: true
-sourceHash: "5b74613efea54d7b"
+sourceHash: "e0165e0700e3eb40"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem は 17 個の組み込みハーネスアダプターを提供します。各アダプターは、同じ共有コホートを、
-プラットフォームがサポートする場合はプラットフォームネイティブのファイルへ、サポートしない
-場合は Apothem 所有のサポートツリーへと変換します。
+Apothem は 1 つのプロファイルから 20 のツールを設定します。各ツールには、そのツールが読むファイルを書き込むアダプターと、そのファイルの内容を説明するページがあります。このページには、すべてに共通する内容をまとめています。
 
-## サポート対象ハーネス
+## 対応ハーネス
 
-サポート対象のレジストリには、ちょうど 17 個のアダプターが含まれます。`--harness` には以下の
-正確なインストール名を使用するか、決定的なレジストリセットには `all` を使用します。
+`--harness` には次の名前を指定します。
 
 ```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
+Set up once, in your home directory
+  antigravity  claude-code  cline  codex  deepseek-harness
+  hermes  open-claw  opencode  qwen-code
+
+Set up in each project, with --project PATH
+  codebuddy  gemini-cli  github-copilot  glm  grok-build  kimi-code
+  kiro  muse-code  trae  windsurf  zed
 ```
 
-この一覧のアダプターのうち 1 つはレガシーで、修正は受けますが新機能は追加されません。そのツールを引き続き使うアカウントは [そのページ](/docs/harnesses/gemini-cli) に記載されており、新しく使い始める場合は代わりに [Antigravity アダプター](/docs/harnesses/antigravity) を選びます。
+このうち 1 つはレガシーで、修正は入りますが新機能は追加されません。そのツールを引き続き使えるアカウントは、[そのページ](/docs/harnesses/gemini-cli)に一覧があります。新しいユーザーは代わりに [Antigravity](/docs/harnesses/antigravity) を選んでください。
 
-詳細なレジストリマトリクス、ターゲットパス、機能の状態、MCP サポート、規約ピンの根拠は、
-[技術レジストリリファレンス](/docs/reference/harness-registry)にあります。
+[ハーネスレジストリ](/docs/reference/harness-registry)では、各ハーネスを比較できます。書き込むファイル、対応する機能、ほかのツールのファイルを読むツールがわかります。アダプターの作りについては[ハーネスアダプターの抽象化](/docs/architecture/harness-adapter-abstraction)を読んでください。
 
-## 複数のハーネスをインストールする
-
-1 つのハーネスをインストールするか、`all` を使ってレジストリを決定的な順序で選択します。
-プロジェクトスコープのハーネスには `--project PATH` が必要です。レジストリにはユーザースコープと
-プロジェクトスコープの両方のターゲットが含まれるため、`all` もこれに該当します。
+## インストール
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
 apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## インストールを検証する
+- **ツールがマシンにある必要があります。** 見つからないツールを指定するとエラーで停止し、`all` はそのツールを省きます。`--include-absent` を付けると、それでもインストールします（[ツールの検出方法](/docs/cli-reference/install#tool-detection)）。
+- **`all` が省くものはほかにもあります。** プロファイルの `exclude_harnesses` にあるツールと、名前を指定してインストールする[モデルプロバイダー](/docs/harnesses/glm)です。`--project` が必要なのは、設定するツールの中にプロジェクト単位のツールがある場合だけです。
+- `--dry-run` は、書き込まれる内容を表示するだけで、何も書き込みません。
+- `--profile PATH` は、`~/.config/apothem/profile.yaml` 以外のプロファイルを使います。
 
-各ハーネスアダプターを個別に検証するか、登録済みのすべてのアダプターにわたるアダプターごとの
-インストール状況のサマリーを得るために `apothem doctor` を呼び出します。
+すべてのオプションは [`apothem install`](/docs/cli-reference/install) にあります。
+
+## 確認・更新・アンインストール [#check-update-and-uninstall]
+
+プロジェクト単位のツールでは `--project /path/to/project` を付けてください。
 
 ```bash
-apothem verify --harness claude-code
-apothem verify --harness all --project /path/to/project
-apothem doctor
+apothem verify --harness <name>
+apothem update --harness <name>
+apothem uninstall --harness <name>
 ```
 
-## アダプターの仕組み
+`--harness all` はどのコマンドでも使えます。その場合、対象にプロジェクト単位のツールがあれば `--project` が必要です。[`apothem doctor`](/docs/cli-reference/doctor) は、ホームフォルダーのインストールをまとめて確認し、`--project` を付ければ 1 つのプロジェクトのインストールも確認して、フックが起動することをテストします。
 
-各アダプターは `HarnessAdapter` プロトコルを実装し、CLI がアダプターを解決する静的な
-ハーネスレジストリ(`src/apothem/lib/harness_registry.py`)に登録されています。`pyproject.toml` の
-`apothem.harnesses` エントリーポイントにも同じアダプターが並び、テストが 2 つのリストを
-一致させていますが、CLI はエントリーポイントを読まないため、別のパッケージがエントリー
-ポイントを宣言してアダプターを追加することはできません。インストール時、CLI は共有 YAML プロファイルを読み込んで検証し、レジストリを通じて
-アダプターを解決し、マテリアライズ計画を検証し、プラットフォームネイティブの設定をハーネスの
-ネイティブなユーザーまたはプロジェクトの場所に書き込みます。更新時には、現在のプロファイルの
-状態から再導出します。
+**[verify](/docs/cli-reference/verify)** は、Apothem が管理するすべてのファイルがあり、空でなく、JSON や YAML なら解析できることを確認します。`--profile PATH` を付けると、内容がそのプロファイルと一致することも確認します。Apothem ブロック内の編集には気付きません。これは [`apothem diff --harness <name>`](/docs/cli-reference/diff) で確認できます。さらに次の点も確認します。
 
-```
-profile.yaml + packaged cohorts
-    identity / preferences / rules
-    commands / skills / delegated definitions / hooks / templates
-         |
-         +-- antigravity    --> ~/.gemini/GEMINI.md + ~/.gemini/config/plugins/apothem/
-         +-- claude-code    --> ~/.claude/ native folders + ~/.claude/.apothem/support/
-         +-- codex          --> ~/.codex/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- cursor         --> <project>/.cursor/rules/*.mdc + <project>/.cursor/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- gemini-cli     --> <project>/GEMINI.md + <project>/.gemini/
-         +-- github-copilot --> <project>/.github/copilot-instructions.md + <project>/.github/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- windsurf       --> <project>/.devin/rules/ + <project>/.devin/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- ...
-```
+- インストールが[ホームフォルダーにスキルを書き込む](#ホームフォルダー内のスキル)場合、すべてのスキルフォルダーに `SKILL.md` があり、そのすべてが Apothem の書き込んだものである必要があります。失敗した場合は、そのフォルダー名を示します。
+- [サブエージェントファイル](#プロジェクト内のサブエージェントファイル)は、フォルダーだけを確認します。不足しているファイルや古いファイルは `apothem diff --harness <name>` が一覧にします。
+- [プロジェクトのフックファイル](#プロジェクト内のフック)には、Apothem のスクリプトを起動するエントリーが必要です。このチェックはスクリプトを実行しません。
 
-## ユーザーホーム内のスキル
+**[update](/docs/cli-reference/update)** は、プロファイルからファイルを書き直します。プロファイルを編集したあとや Apothem をアップグレードしたあとに実行してください。足りないものを追加し、Apothem が書き込んだものを置き換え、Apothem ブロックの外のあなたの文章と、あなた自身のエントリーは残します。2 回実行しても、それ以上は何も変わりません。
 
-プロジェクトスコープの 7 つのアダプターは、プロジェクトにルールファイルを 1 つ書き込み（そのうち 6 つは
-Apothem のヘルパーもサブエージェントファイルとしてそこに書き込みます。各ハーネスのページがそのフォルダーを
-挙げています）、さらに Apothem のスキルと、スキルが引用するルールとテンプレートを、あなたのユーザーホーム内の
-フォルダーに書き込みます。
+**Apothem がコピーするフォルダー内にファイルを置かないでください。** たとえば、スキルフォルダーや、サポートファイル内の `hooks/lib/` です。そうしたフォルダーの中に違いがあると、update はフォルダー全体を置き換え、あなたのファイルはバックアップにしか残りません。
+
+**[アンインストール](/docs/cli-reference/uninstall)** は、Apothem が書き込んだものを削除します。
+
+- Apothem と共有するファイルでは、Apothem のブロックまたはエントリーだけを削除します。ほかに何も残らなければファイルを削除します。設定ファイルは、Apothem が作成した場合にのみ削除します。フックファイルの扱いが違うツールは、そのページに記載しています。
+- ほかのあなたのファイルは残ります。あなたが編集した Apothem のファイルも、警告を出して残します。空になったフォルダーは削除します。
+- 複数のインストールが共有するホームフォルダー内のフォルダーは、それを使う最後のインストールと一緒に削除します。それまでは残し、使っているインストールを示します。
+- `.apothem/` 配下の `memory/`、`contexts/`、`learning/` にあるあなたのデータは、それを使う最後のインストールと一緒に削除されます（[データフォルダー](/docs/cli-reference/uninstall#data-folders)）。
+- プラン、プロファイル、Apothem 自体は残ります。
+
+インストール、更新、アンインストールはいずれも、変更または削除するものを先に `~/.apothem/backups/` に保存します。プロジェクト内には保存しません。Apothem が残すのは[ツールごとに最新の 10 個のバックアップセット](/docs/cli-reference/backups)だけなので、残したいものはコピーして外に出してください。
+
+## ホームフォルダー内のスキル
+
+次のインストールは、Apothem のスキルとコマンド（コマンドは同じ名前のスキルになります）ごとに `SKILL.md` を含むフォルダーを 1 つと、スキルが引用するルールとテンプレートを書き込みます。
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+~/.agents/skills/     cline, codex, deepseek-harness, github-copilot,
+                      grok-build, muse-code, windsurf, zed
+~/.codebuddy/skills/  codebuddy
+~/.kiro/skills/       kiro
+~/.trae/skills/       trae
+
+~/.config/apothem/rules/ and ~/.config/apothem/templates/   all of the above
+~/.config/apothem/agents/                                   cline
 ```
 
-- フォルダーを指定するすべてのインストールが同じファイルを書き込むため、インストールの順序は関係なく、
-  1 つのコピーがすべてのプロジェクトに使われます。
-- インストールはホームのフォルダーを最初に書き込みます。それが失敗した場合、プロジェクトを変更する前に
-  停止し、あなたのリポジトリにスキルファイルもルールファイルも追加しません。
-- アンインストールは、それをまだ使っている他の Apothem のインストールがない場合にのみ共有フォルダーを削除し、
-  どのインストールがそれを残しているかを表示します。
-- Apothem のスキルの名前を持ち、Apothem が書き込んだのではないスキルフォルダーは、警告とともにそのまま
-  残されます。
+- **1 つのコピーをすべてのプロジェクトで使います。** `--project` を指定しても、スキルの書き込み先は変わりません。どのインストールも同じファイルを書き込むため、順序は関係ありません。
+- **ほかのツールもこれらのフォルダーを読みます。** 一覧は[レジストリ](/docs/reference/harness-registry#shared-roots)にあります。
+- **リポジトリに入るスキルやルールのファイル**は、ツールのページに記載されたものと `.apothem/` データフォルダーだけです。
+- **ホームフォルダー内のフォルダーは最初に書き込まれます。** それに失敗した場合、プロジェクトには触れません。ホームフォルダー内にとどまるリンクはたどります。ホームフォルダーの外を指すリンクがあると、インストールは停止します。
+- **Apothem のスキルと同じ名前のあなたのフォルダーは、警告を出して変更せずに残します。** 名前を変えるか移動して `apothem update --harness <name>` を実行するまで、`verify` は失敗します。
 
-各ハーネスのページが、そのフォルダーを一覧にしています。
-[ハーネスレジストリ](/docs/reference/harness-registry#shared-roots)は、どのツールがどのフォルダーを
-共有しているかを示しています。
+これらのファイルは数メガバイトになります。インストールは注記でフォルダー名を示し、`--dry-run` は一覧にします。スキルを書き込まなかったリリースのインストールには、次の更新でスキルが入ります。そのほかの場合は[ホームフォルダー内のフォルダー](/docs/cli-reference/install#folders-in-your-home-directory)を参照してください。
 
-プロトコルの仕様については[ハーネスアダプター抽象化](/docs/architecture/harness-adapter-abstraction)を
-参照してください。
+## プロジェクト内のサブエージェントファイル
+
+一部のプロジェクト単位のツールには、Apothem のサブエージェントもサブエージェントファイルとして入ります。サブエージェントごとに 1 ファイルで、フォルダーはそのツールのページに記載しています。サブエージェントの指示は変えません。
+
+- 通常のプロジェクトファイルです。コミットするか、フォルダーを `.gitignore` に記載してください。どちらにするかを Apothem は決めません。
+- Apothem のサブエージェントと同じ名前のあなたのファイルは、`~/.apothem/backups/` に保存してから置き換えます。アンインストールは元に戻しません。名前の違うファイルには触れません。
+
+## プロジェクト内のフック
+
+一部のプロジェクト単位のツールには、[Apothem のフック](/docs/reference/hooks)も入ります。フックファイルは、インストールが見つけた Python で、プロジェクトの `.apothem/support/` フォルダーにあるスクリプトを起動します。
+
+- **このマシンでのみ動作します。** コマンドには、その Python とプロジェクトの完全なパスが含まれ、`.apothem/support/` は通常 git が無視します。チームメイトのチェックアウトやクラウドセッションでは、実行するものが見つかりません。チームで同じパスを使っている場合を除き、フックファイルは git に含めないでください。インストールは `.gitignore` を編集しません。
+- **あなた自身のフックは残ります。** 更新とアンインストールは、Apothem のスクリプトを起動するエントリーだけに触れます。ファイル内のコメントのためにアンインストールがファイルを読み取れない場合は、ファイルを残し、スキップしたと報告します。Apothem のエントリーは手作業で取り除いてください。
+- **一部のパスは拒否されます。** プロジェクトまたは Python のパスのフォルダー名に `$`、バッククォート、二重引用符、バックスラッシュがあると、シェルが誤って解釈するため、インストールは何も書き込まずに停止します。フォルダーを移動するか名前を変えてください。スペース、アポストロフィ、Windows のフォルダー区切りの `\` は問題ありません。
+- **プロジェクトのファイルがフックに読み込まれることはありません。** Python は `-E -s` を付けて起動し、`PYTHONPATH`、ほかの `PYTHON*` 変数、ユーザー単位の site-packages を無視します。
+- **フックを無効にするには**、ツールを実行する環境で `APOTHEM_HOOKS_DISABLE=1` を設定してください。
+
+## コンフォーミティゲート
+
+[コンフォーミティゲート](/docs/conformity-gate)は、プロジェクトを Apothem の品質基準と照合します。どのツールでも同じです。プロジェクトフォルダーから実行してください。
+
+```bash
+python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
+```
+
+Windows では、`python3` の代わりに `python` を使い、完全なパスを指定してください。PowerShell では `$HOME\.apothem\src\apothem\conformity\gate.py`、cmd では `%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` です。スクリプトインストーラーを使わなかった場合、ファイルは[別の場所](/docs/conformity-gate#why-the-script-path-and-its-flags)にあります。レポートの読み方は[コンフォーミティゲートの実行](/docs/usage/conformity-gate)で説明しています。
+
+## よくある問題
+
+`<name>` にはツール名を指定し、プロジェクト単位のツールでは `--project` を付けてください。
+
+| 症状 | 対処 |
+| --- | --- |
+| 設定ファイルがない | `apothem install --harness <name>` を実行してください |
+| `verify` が失敗する | `apothem update --harness <name>` を実行してから、もう一度 verify してください。メッセージがマーカー行を示している場合は、[先にそれを直してください](/docs/install/troubleshooting#apothem-verify-reports-a-failing-adapter) |
+| `verify` がスキルフォルダーの不足を示す | `apothem install --harness <name>` を実行してください |
+| スキルフォルダーをスキップしたという警告が出る | そのスキルと同じ名前のフォルダーがあります。名前を変えるか移動してから、`apothem update --harness <name>` を実行してください |
+| 内容が期待と違う | `~/.config/apothem/profile.yaml`、または `--profile` で渡したファイルを確認してから、`apothem update --harness <name>` を実行してください。Apothem ブロック内の編集は、次の更新で置き換えられます |
+| インストールがプロジェクトを変更する前に停止する | ホームフォルダーに書き込めませんでした。エラーが示すフォルダーを直してください。ホームフォルダーの外を指すリンク、フォルダーがあるべき場所にあるファイル、読み取り専用のフォルダーなどです |
+| 設定ファイルが "carries comments, trailing commas or JSON5 syntax"（`--json` では `config.unparseable`） | ツールの設定ファイルが素の JSON や YAML ではありません。Apothem はそのファイルを変更せずに残します。コメントや末尾のカンマなどを取り除いてから再インストールするか、エントリーを自分で追加してください |
+| `/plan` などの名前がツール自身のコマンドを実行する | ツールがその名前をすでに使っています。`/plan-spec` などの各段階を使ってください（[インストールごとのコマンド名](/docs/reference/harness-registry#command-names-on-each-install-path)） |
+
+インストーラーやそのほかの問題は[トラブルシューティング](/docs/install/troubleshooting)で説明しています。

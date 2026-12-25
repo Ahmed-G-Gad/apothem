@@ -1,78 +1,41 @@
 ---
 title: "Documentation d'Apothem"
-description: "Un seul profil partagé, matérialisé dans dix-sept environnements. Commencez ici : installation, utilisation, couverture des environnements, le flux de commandes et la référence complète."
+description: "Un seul profil partagé, matérialisé dans vingt harnais. Commencez ici pour l'installation, l'utilisation, les harnais pris en charge, le pipeline de commandes et la référence complète."
 machineTranslated: true
-sourceHash: "0441a6b1ecc8cd6c"
+sourceHash: "364862299876560b"
 ---
 
-{/* SPDX-License-Identifier: MIT */}
+Écrivez un seul profil, `~/.config/apothem/profile.yaml`, et Apothem configure vos
+assistants de codage à partir de lui : Claude Code, Grok Build, Gemini CLI, GitHub Copilot,
+Codex, Windsurf, Zed et treize [autres](/docs/harnesses).
 
-Apothem est un gestionnaire de configuration d'environnements indépendant de
-l'hôte. Vous rédigez un seul profil partagé dans
-`~/.config/apothem/profile.yaml`, et Apothem le matérialise dans la surface de
-configuration native de dix-sept environnements : Claude Code, Cursor,
-Gemini CLI, GitHub Copilot, Codex, Windsurf, Zed et le reste du catalogue
-enregistré.
+Chaque outil reçoit votre identité, vos préférences et vos règles, plus ce que fournit Apothem :
+des règles, des skills, des sous-agents, des commandes slash, des hooks et des styles de sortie. Tout
+est écrit dans le format propre à l'outil. Ce pour quoi un outil n'a pas de format va dans un dossier
+d'Apothem auquel renvoie le fichier d'instructions de l'outil. Le profil peut aussi contenir
+vos serveurs MCP.
 
-L'unité qu'Apothem synchronise est plus large que les seules règles : les règles, les skills, les sous-agents, les commandes slash, les hooks, les output-styles, les statuslines, les templates, les validateurs de conformité, les schémas, les templates d'instructions propres à chaque environnement et le template de settings de Claude Code voyagent ensemble comme un seul corpus gouverné, matérialisé dans le format natif de chaque environnement ou dans une sous-arborescence de support détenue par Apothem lorsque l'outil n'a pas de primitive équivalente. Le profil partagé porte aussi les définitions de serveurs MCP.
+## Vous débutez
 
-## Vous débutez ? Commencez en deux étapes
+1. [Choisissez comment installer](/docs/install#choose-a-channel). Toutes les méthodes ont besoin de
+   Python 3.10 ou plus récent ; cette page dit ce qu'il faut d'autre à chacune.
+2. Suivez le [démarrage rapide](/docs/install/quickstart), ou le
+   [tutoriel](/docs/tutorials/getting-started) pour les mêmes étapes avec plus
+   d'explications.
 
-1. **[Installation](/docs/install/quickstart)** — choisissez une voie
-   d'installation (plugins et extensions natifs des outils, `npx` ou scripts en une
-   seule étape) et lancez la première étape guidée. Toutes les voies ont besoin
-   de Python 3.10 ou plus récent du système (avec `click` et `rich`) ; les canaux
-   `npx` et d'extension ont en plus besoin de [Node.js](https://nodejs.org/) 18
-   ou plus récent.
-2. **[Atteignez votre première exécution fonctionnelle](/docs/tutorials/getting-started)** —
-   rédigez un profil partagé, matérialisez-en la configuration native d'un
-   environnement et vérifiez le résultat. Environ quinze minutes, de bout en bout.
+## Trouver ce qu'il vous faut
 
-## Comment fonctionne Apothem
-
-- **Un profil, de nombreuses configurations natives.** Vous rédigez l'intention
-  une seule fois ; Apothem la traduit dans la surface de configuration native de
-  chaque outil, sans aplatissement au plus petit dénominateur commun. Voir
-  [la posture indépendante de l'hôte](/docs/concepts/ai-platform-agnosticism).
-- **La boucle opératoire : planifier → durcir → livrer.** Un flux de planification
-  (`/plan`) fait passer un changement par la spécification, la génération, la
-  révision et l'exécution ; un flux de durcissement (`/fortress`) amène ce travail
-  à un état verrouillé pour la publication ; le portail de publication ferme la
-  boucle. Voir [le flux de commandes](/docs/pipeline).
-- **Un travail qui survit aux frontières.** Le travail de longue durée externalise
-  tout son état dans une suite `.apothem/plans/` locale au projet, de sorte qu'une nouvelle
-  session sur n'importe quel compte ou machine le reprend sur place. Voir
-  [la planification reprenable](/docs/concepts/resumable-planning).
-
-## Commencez ici
-
-- **[Installation](/docs/install/quickstart)** — les voies d'installation
-  (les plugins et extensions natifs des outils, `npx` et les scripts en une seule
-  étape) et une première exécution guidée.
-- **[Utilisation](/docs/usage/getting-started)** — rédigez votre profil,
-  installez-le dans tous les environnements, vérifiez-le et mettez-le à jour.
-- **[Environnements](/docs/harnesses)** — le catalogue de dix-sept environnements
-  avec la surface native de chaque outil et son comportement de conversion.
-- **[Le flux de commandes](/docs/pipeline)** — les étapes des flux `/plan` et
-  `/research` ainsi que la séquence de revue d'audit, avec les orchestrateurs
-  `/audit` et `/fortress` qui les enveloppent.
-
-## Approfondissez
-
-- **[Concepts](/docs/concepts/ai-platform-agnosticism)** — le profil partagé,
-  les adaptateurs d'environnement et le modèle de matérialisation.
-- **[Architecture](/docs/architecture)** — la structure du code source,
-  l'abstraction de l'adaptateur, le runtime autonome et le flux CI/CD.
-- **[Référence](/docs/reference)** — la CLI, le schéma du profil, les règles, les
-  skills, les commandes, les hooks et les catalogues d'output-styles.
-- **[Comment Apothem se compare](/docs/comparison)** — une matrice de
-  différenciation honnête, avec des concurrents nommés.
-
-## Gouvernance et sécurité
-
-- **[Gouvernance](/docs/governance)** — le registre des disciplines, le portail
-  de conformité et la façade de versions.
-- **[Sécurité](/docs/security)** — la posture de chaîne d'approvisionnement et la
-  politique de sécurité.
-- **[Journal des modifications](/docs/changelog)** — les notes de version, la
-  version actuelle en premier.
+| Vous voulez | Allez à |
+| --- | --- |
+| Faire une tâche : ajouter un outil, changer le profil, mettre à jour, désinstaller | [Guides pas à pas](/docs/how-to) |
+| Écrire des règles, des plans ou des hooks | [Utilisation](/docs/usage) |
+| Voir ce qu'écrit Apothem pour votre outil | [Harnais](/docs/harnesses) |
+| Planifier, construire et revoir un travail avec `/plan`, `/research` et `/audit` | [Pipeline de commandes](/docs/pipeline) |
+| Poursuivre un long travail d'une session et d'une machine à l'autre | [Planification reprenable](/docs/concepts/resumable-planning) |
+| Chercher une commande, une option ou un champ du profil | [Référence de la CLI](/docs/cli-reference), [Référence](/docs/reference) |
+| Résoudre un problème | [Dépannage](/docs/install/troubleshooting) |
+| Comprendre comment il est construit | [Architecture](/docs/architecture) |
+| Le comparer à d'autres outils | [Comparaison](/docs/comparison) |
+| Vérifier une version ou signaler un problème de sécurité | [Sécurité](/docs/security) |
+| Voir comment le projet est géré | [Gouvernance](/docs/governance) |
+| Voir ce qui a changé | [Journal des modifications](/docs/changelog) |

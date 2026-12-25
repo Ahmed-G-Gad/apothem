@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The docs collection: page frontmatter and code highlighting.
 
 import { defineDocs, defineConfig, frontmatterSchema } from 'fumadocs-mdx/config';
 import { z } from 'zod';

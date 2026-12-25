@@ -1,52 +1,58 @@
 ---
 title: "Hook development"
-description: "Author and register hooks in the Apothem hook pipeline."
+description: "Add a hook to Apothem itself: how a hook runs, the events, the message files, and how to register and check one."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hooks are shell commands that fire on harness events. They enforce conformity,
-inject context, and run quality gates without operator intervention.
+A hook is a command that the harness runs on an event, such as before a tool call. Apothem's
+hooks give the assistant context and warnings; except for the few
+[answers that stop a tool call](/docs/reference/hooks#hook-limits-by-harness), they never
+block.
 
-## Hook events
+This page is for adding a hook to Apothem. For a hook of your own, follow
+[Minimal hook](/docs/examples/minimal-hook).
 
-| Event | When it fires |
+## Events
+
+| Event | When it fires on Claude Code |
 |-------|--------------|
-| `PreToolUse` | Before every tool call |
-| `PostToolUse` | After every tool call |
-| `SessionStart` | At session bootstrap |
-| `PreCompact` | Before context compaction |
-| `PostCompact` | After context compaction |
-| `Stop` | At session end |
+| `SessionStart` | When a session starts, resumes or is cleared, and after compaction |
+| `PreToolUse` | Before a tool call |
+| `PostToolUse` | After a tool call that succeeded |
+| `PostToolUseFailure` | After a tool call that failed |
+| `Stop` | Each time the assistant finishes a turn |
 
-## Hook message files
+Some harnesses also have `PreCompact` and `PostCompact`, before and after compaction. Apothem registers only `PostCompact`, and only on Kiro, which passes its text to the assistant.
+[Hooks](/docs/reference/hooks) lists what Apothem registers for each harness, with the time
+limits.
 
-Each hook has a corresponding message file at
-`src/apothem/hooks/messages/<event>-<name>.md` that provides
-context to the assistant at the moment the hook fires.
+## Add one
 
-## Registering a hook
+1. **Write the text or the handler.** Most hooks only send text: a message file in
+   `src/apothem/hooks/messages/`, named `<event>-<name>.md` in lowercase. A hook that has to
+   decide something also needs a Python handler in `src/apothem/hooks/`, using only the
+   standard library, and a route to it in `dispatch.py`.
+2. **Register it for Claude Code.** The two install paths read different files, and a hook runs
+   only where it is registered. Copy the form of the entries already there. The
+   [developer guide](/docs/developer-guide#add-or-change-a-hook) explains both, and why `-E -s`
+   must stay.
 
-Add the hook command to `settings.json`:
+   ```text
+   src/apothem/harnesses/claude_code/templates/settings.json   apothem install
+   src/apothem/hooks/hooks.json                                the Claude Code plugin
+   ```
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python src/apothem/hooks/my-check.py"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+3. **Rebuild the plugin and check.** The plugin ships a copy of `src/apothem/`, and CI fails
+   when that copy is out of date:
 
-## The hook dispatcher
+   ```bash
+   python scripts/dev/assemble_plugin_tree.py
+   python scripts/dev/validate_hooks.py
+   python -m pytest tests/hooks
+   ```
 
-All hooks route through `src/apothem/hooks/dispatch.py`, which converts any
-hook error to a fail-open envelope so hooks never block the harness.
+`src/apothem/hooks/dispatch.py` runs every hook but the conformity gate's. It always exits 0
+and turns an error into a message, so a broken handler never blocks the harness.
+`APOTHEM_HOOKS_DISABLE=1` silences all of them, the gate's included.
+
+The [hooks README](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/hooks/README.md)
+has the contract for each harness and the steps for a new event.

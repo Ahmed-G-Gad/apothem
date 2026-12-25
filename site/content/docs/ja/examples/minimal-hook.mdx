@@ -1,27 +1,29 @@
 ---
-title: "最小フック"
-description: "最小の Apothem フックの例——ファイル書き込みごとにチェックを発火させる。"
+title: "最小限のフック"
+description: "Apothem の最小限のフックの例。ファイルを書き込むたびにチェックを実行します。"
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-この例では、可能な限り最小の Apothem フックを示します。`Write` ツールの呼び出しごとに
-その前に発火し、ターゲットパスをログに記録する PreToolUse フックです。
+Claude Code 用の独自のフックです。すべての `Write` ツール呼び出しの前に実行され、ファイルのパスを表示します。
 
-## フックスクリプト
+## スクリプトを書く
+
+次の内容を、プロジェクトの `.claude/hooks/log_writes.py` として保存します。
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## settings.json への登録
+Claude Code は `systemMessage` をユーザーに表示します。成功したフックが stderr に書き込んだ内容は表示しません。
+
+## 登録する
+
+次の内容を、プロジェクトの `.claude/settings.json` に追加します。Windows では `python3` の代わりに `python` を使ってください。
 
 ```json
 {
@@ -32,7 +34,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,16 +44,16 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## フックのテスト
+matcher を `Write|Edit` にすると、編集も対象になります。Claude Code の `/hooks` で、読み込んだフックの一覧を確認できます。ファイルの作成を依頼すると、メッセージが表示されます。Python がスクリプトを見つけられないと終了コード 2 で終了し、すべての書き込みがブロックされます。パスを確認してください。
 
-Claude Code で任意のファイル書き込みを行い、フックトレースパネルで stderr 出力を
-観察します。
+## 書き込みをブロックする
 
-## 書き込みのブロック
-
-書き込みをブロックするには、Apothem 自身のフックと同様に、拒否用のエンベロープを stdout に出力し、それでも終了コードは 0 のままにします。
+代わりに次の内容を出力し、終了コードは 0 のままにします。Claude Code は書き込みを止め、理由をモデルに伝えます。
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+終了コード 2 でもブロックでき、その場合は stderr が理由になります。それ以外のエラーでは、書き込みは実行されます。すべてのイベントとフィールドは [Claude Code hooks reference](https://code.claude.com/docs/en/hooks) にあります。
+
+Apothem 本体にフックを追加するには、[フックの開発](/docs/usage/hook-development)を参照してください。

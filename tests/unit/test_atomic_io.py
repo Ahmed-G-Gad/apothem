@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the shared atomic-write / durable-append / advisory-lock util."""
 
 from __future__ import annotations

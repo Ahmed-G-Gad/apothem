@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Rewrite sdist archives so identical sources produce identical bytes.
 
 Why this script exists. The release wheel rebuilds bit-for-bit from its tag,
@@ -70,7 +68,11 @@ def _normalized(member: tarfile.TarInfo, epoch: int) -> tarfile.TarInfo:
 
 
 def normalize(path: Path, epoch: int) -> None:
-    """Rewrite the ``.tar.gz`` at *path* deterministically, in place."""
+    """Rewrite the ``.tar.gz`` at *path* deterministically, in place.
+
+    Raises:
+        NormalizeError: A file in the archive cannot be read; *path* is left as it was.
+    """
     raw = io.BytesIO()
     with (
         tarfile.open(path, "r:gz") as source,
@@ -102,7 +104,15 @@ def normalize(path: Path, epoch: int) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The archives to rewrite; None reads the command line.
+
+    Returns:
+        0 when every archive was rewritten, 1 when one failed, 2 without an archive or
+        with ``SOURCE_DATE_EPOCH`` unset.
+    """
     args = sys.argv[1:] if argv is None else argv
     if not args or args[0] in {"-h", "--help"}:
         print(__doc__)

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """No write leaves the home through a link, past the install commands.
 
 ``apothem rollback`` and every profile write follow the rule the installs

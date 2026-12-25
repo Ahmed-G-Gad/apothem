@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Mechanical parity guard for the paired POSIX / PowerShell installers.
 
 ``scripts/installer/install.sh`` and ``update.sh`` (POSIX) and their
@@ -664,7 +662,7 @@ def test_checksum_mode_messages_agree() -> None:
         "Proceeding because APOTHEM_ALLOW_UNVERIFIED=1.",
         "needs a vMAJOR.MINOR.PATCH release tag",
         "lists no",
-        "does not hold an apothem source under",
+        "does not hold an Apothem source under",
         "Could not download",
         "Could not extract",
         "Could not create the parent directory of",
@@ -758,14 +756,43 @@ def test_swap_messages_agree() -> None:
         assert phrase in PS1, f"install.ps1 lacks {phrase!r}"
 
 
-@pytest.mark.parametrize(
-    ("sh_name", "ps1_name", "after"),
-    [
-        ("install.sh", "install.ps1", "materialized."),
-        ("update.sh", "update.ps1", "re-materialized."),
-    ],
-)
-def test_tag_gate_messages_agree(sh_name: str, ps1_name: str, after: str) -> None:
+def _project_dependency(name: str) -> str:
+    """The requirement pyproject.toml declares for NAME."""
+    text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(rf'^\s*"({name}[=<>~!][^"]*)"', text, re.MULTILINE)
+    assert match, f"pyproject.toml declares no {name}"
+    return match.group(1)
+
+
+def test_all_four_scripts_install_the_versions_the_project_declares() -> None:
+    """A missing prerequisite is installed at pyproject.toml's version by the
+    installers and the updaters alike, and the manual command each prints
+    quotes it, since a shell reads the ``>`` of a bare ``rich>=`` as a
+    redirection."""
+    click, rich = _project_dependency("click"), _project_dependency("rich")
+    helper = _sh_function(SH, "dep_spec")
+    assert f"printf '{click}'" in helper
+    assert f"printf '{rich}'" in helper
+    for name in ("install.sh", "update.sh"):
+        script = SCRIPTS[name]
+        assert _sh_function(script, "dep_spec") == helper, name
+        assert "install_runtime_deps $_specs" in script, name
+        assert "install_runtime_deps $MISSING_DEPS" not in script, name
+        assert '}\'$(dep_spec "$_dep")\'"' in script, name
+        assert "-m pip install ${_specs} " in script, name
+    specs = f"$RuntimeDepSpecs = @{{ click = '{click}'; rich = '{rich}' }}"
+    for name in ("install.ps1", "update.ps1"):
+        script = SCRIPTS[name]
+        assert specs in script, name
+        assert (
+            "Install-RuntimeDependency -Interpreter $PY -Deps $MissingSpecs" in script
+        )
+        assert "\"'$($RuntimeDepSpecs[$_])'\"" in script, name
+        assert "-m pip install $($MissingSpecs -join ' ') " in script, name
+
+
+@pytest.mark.parametrize(("sh_name", "ps1_name"), RELEASE_TAG_PAIRS)
+def test_tag_gate_messages_agree(sh_name: str, ps1_name: str) -> None:
     """Each pair checks a fetched tag before checking it out and says the
     same thing when the check or the checkout fails.
 
@@ -777,24 +804,24 @@ def test_tag_gate_messages_agree(sh_name: str, ps1_name: str, after: str) -> Non
     for phrase in (
         "carries the maintainer key's signature, but the signed tag object is not the",
         "release tag (it names another tag, or no commit), so it was re-pointed "
-        "(possible tampering). Aborting before anything is checked out or " + after,
+        "(possible tampering). Aborting before anything is checked out or installed.",
         "is unsigned or its signature did not verify (possible tampering). "
-        "Aborting before anything is checked out or " + after,
+        "Aborting before anything is checked out or installed.",
         "A release tag must be signed by the maintainer key",
         "that SECURITY.md publishes, and by no other key (possible tampering). "
-        "Aborting before anything is checked out or " + after,
+        "Aborting before anything is checked out or installed.",
         "the keys ",
         "cat-file tag",
         "Could not fetch from the origin of",
         "If a local tag differs from origin's, delete it with",
         "tag -d <tag>', then re-run.",
         "If it has local changes, commit or stash them, then re-run.",
-        "checkout --quiet --end-of-options",
+        "rev-parse --verify --quiet --end-of-options",
         "is not a signed release tag and cannot be verified",
         "has changes to tracked files. Commit or stash them, then re-run.",
         "diff --quiet --no-textconv --no-ext-diff HEAD",
         "diff --cached --quiet --no-textconv --no-ext-diff",
-        "after the update. Aborting before re-materialization.",
+        "after the update. Aborting before anything is installed.",
         "status --porcelain --untracked-files=no",
         "checkout --quiet --detach",
         "refs/remotes/origin/",
@@ -1864,7 +1891,7 @@ CACHE_REMOVAL_STEPS: dict[str, tuple[str, str, str]] = {
         '"$PY" -c "$ENGINE_PROGRAM"',
     ),
     "update.sh": (
-        'checkout --quiet --end-of-options "$APOTHEM_REF"',
+        'checkout --quiet --detach "$_co_id"',
         'remove_source_caches "$APOTHEM_HOME"',
         '"$PY" -c "$ENGINE_PROGRAM"',
     ),
@@ -1874,7 +1901,7 @@ CACHE_REMOVAL_STEPS: dict[str, tuple[str, str, str]] = {
         "& $PY -c $EngineProgram",
     ),
     "update.ps1": (
-        "checkout --quiet --end-of-options $ApothemRef",
+        'checkout --quiet --detach "$CoCommit"',
         "Remove-SourceCache $ApothemHome",
         "& $PY -c $EngineProgram",
     ),
@@ -2034,7 +2061,7 @@ LEFTOVER_PHRASES = (
     ": move it to a folder of your own if you still need it",
     "Nothing was changed. If ",
     " is missing, move the earlier install back to it first. Then move every "
-    "entry listed above as moved into a new source back into the home it came "
+    "entry listed above as moved into a new source back into the Apothem folder it came "
     "from, remove the folders listed above, and re-run.",
     ".apothem-old.",
     ".apothem-extract.",
@@ -2500,7 +2527,7 @@ def _closing_line(home: str) -> str:
     return (
         f"    Nothing was changed. If {home} is missing, move the earlier install "
         "back to it first. Then move every entry listed above as moved into a "
-        "new source back into the home it came from, remove the folders listed "
+        "new source back into the Apothem folder it came from, remove the folders listed "
         "above, and re-run."
     )
 

@@ -1,0 +1,44 @@
+---
+title: "Apothem или настройка DeepSeek Harness вручную"
+description: "Что вы пишете вручную для AGENTS.md и навыков DeepSeek Harness, что записывает Apothem и как перейти на него."
+machineTranslated: true
+sourceHash: "9bad317695b2c101"
+---
+
+DeepSeek Harness читает инструкции из `$DSH_HOME/AGENTS.md`, по умолчанию
+`~/.dsh/AGENTS.md`, а навыки из `~/.agents/skills/`
+([инструкции](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md),
+[навыки](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)).
+Это предварительная версия для разработчиков.
+
+| Что | Вручную | С Apothem |
+| --- | --- | --- |
+| Инструкции | `$DSH_HOME/AGENTS.md` | Один помеченный блок в этом файле. Ваш текст вне блока остаётся |
+| Навыки и команды | По папке на каждый в `~/.agents/skills/` | Записываются в `~/.agents/skills/`, одна копия на все проекты и все инструменты, которые читают эту папку. Установка предупреждает, когда `DSH_AGENTS_HOME` называет другую папку |
+| Помощники | Код плагина | Справочные файлы в `$DSH_HOME/.apothem/support/` |
+| Хуки | Код плагина | Справочные файлы в той же папке; ни один не регистрируется |
+
+Обновление, проверка и удаление для всех инструментов устроены одинаково: см.
+[Вручную или с Apothem](/docs/comparison#by-hand-or-with-apothem), где также
+сказано, когда достаточно писать файлы самостоятельно.
+
+## Что остаётся вашим
+
+- Файлы `cordis.patch.yml` с вашими MCP-серверами и настройками плагинов.
+
+## Переход
+
+Перенесите каждое правило, которому должны следовать все инструменты, под `rules:`
+в [вашем профиле](/docs/how-to/editing-the-profile), а остальное оставьте на
+месте. Затем:
+
+```bash
+apothem install --harness deepseek-harness
+apothem verify --harness deepseek-harness
+```
+
+Запускайте `apothem update --harness deepseek-harness` после изменения профиля или
+обновления Apothem.
+
+Все файлы, ограничения и известные проблемы — на странице
+[DeepSeek Harness](/docs/harnesses/deepseek-harness).

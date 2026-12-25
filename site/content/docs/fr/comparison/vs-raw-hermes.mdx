@@ -1,59 +1,51 @@
 ---
-title: "Apothem face à la configuration Hermes brute"
-description: "Maintenir à la main la configuration de Hermes plutôt que la gérer via le profil partagé d'Apothem."
+title: "Apothem et la configuration brute de Hermes"
+description: "Ce que vous écrivez à la main dans le fichier config.yaml et les dossiers de skills de Hermes, ce qu'Apothem écrit pour vous et comment migrer."
 machineTranslated: true
-sourceHash: "c84a80aba06cd6d1"
+sourceHash: "c8b1fba2318b1968"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Hermes lit `~/.hermes/config.yaml`. Apothem écrit la configuration YAML native
-(en projetant l'inventaire MCP du profil dans `mcp_servers`) et installe les
-cohortes partagées de commandes et de skills sous
-`~/.hermes/.apothem/support/skills/`, qu'il liste sous `skills.external_dirs`
-afin que Hermes les charge. Le `skills.config` propre à Hermes contient les
-réglages de chaque skill ; Apothem ne le rédige donc pas.
+Hermes lit `config.yaml` dans son dossier propre : `~/.hermes/`, sous Windows
+`%LOCALAPPDATA%\hermes\`, ou le dossier que désigne `HERMES_HOME`. Cette page
+l'écrit `~/.hermes/`
+([configuration](https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/docs/user-guide/configuration.md)).
+La prise en charge par Apothem est en préversion.
 
-## Statut
+| Élément | À la main | Avec Apothem |
+| --- | --- | --- |
+| Skills et commandes | Des dossiers dans `~/.hermes/skills/` | Dans `~/.hermes/.apothem/support/skills/`, que l'installation ajoute à `skills.external_dirs` |
+| Instructions pour chaque session | `SOUL.md`, ou des skills que vous listez dans `skills.auto_load` | Le skill `apothem-disciplines`, que l'installation ajoute à `skills.auto_load`. `SOUL.md` n'est pas modifié |
+| Serveurs MCP | `mcp_servers` dans `config.yaml` | Écrits à cet endroit à partir de votre profil |
+| Règles, sous-agents et hooks | Configurés dans Hermes | Des fichiers de référence dans `~/.hermes/.apothem/support/` ; aucun n'est enregistré |
 
-**Aperçu.** L'adaptateur Hermes cible le fichier de configuration documenté
-actuel et la surface de découverte des skills. Les cohortes autres que les
-skills restent du matériel de support Apothem.
+La mise à jour, la vérification et la suppression fonctionnent de la même façon pour
+tous les outils : voir
+[À la main ou avec Apothem](/docs/comparison#by-hand-or-with-apothem), qui indique
+aussi quand il suffit d'écrire les fichiers vous-même.
 
-## Comparaison de l'effort
+## Ce qui reste à vous
 
-| Tâche | Configuration brute à la main | Géré par Apothem |
-| ---- | --------------- | --------------- |
-| Rédiger des skills réutilisables | Modifier à la main la configuration et les répertoires de skills | Écrire une seule fois dans le corpus partagé |
-| Garder les cohortes alignées avec les autres environnements | Manuel, outil par outil | Automatique lors de `apothem update` |
-| Installer / supprimer la configuration | Manuel | `apothem install` / `apothem uninstall` |
-| Vérifier que la configuration est correcte | Inspection manuelle | `apothem verify --harness hermes` |
+- Toutes les autres clés de `config.yaml`, `skills.config` comprise.
+- `SOUL.md`, et vos propres entrées dans `skills.auto_load`.
+- Un skill à vous portant le même nom qu'un skill d'Apothem : `skills.external_dirs`
+  arrive en dernier dans l'ordre de Hermes, donc le vôtre masque la copie d'Apothem,
+  et Hermes signale dans son journal que cette copie est masquée. Un skill dans le
+  projet ou dans `skills.create_dir` fait de même.
+- Ne placez pas vos propres fichiers dans `~/.hermes/apothem/rules/` : chaque
+  installation et chaque mise à jour sauvegardent puis suppriment ce qu'Apothem n'y
+  a pas mis.
 
-## Ce qu'Apothem gère
+## Migrer
 
-L'adaptateur Hermes écrit `config.yaml`, enveloppe les commandes slash
-d'Apothem sous forme de skills, copie les skills d'Apothem dans le répertoire de
-support, et conserve les règles, les templates, les agents et le matériel de
-hooks sous la sous-arborescence de support d'Apothem. Il ajoute aussi
-`~/.hermes/.apothem/support/skills` à `skills.external_dirs` dans `config.yaml`,
-afin que Hermes charge ces skills. Cette liste vient en dernier dans l'ordre de
-priorité documenté de Hermes, donc un skill du même nom dans votre projet ou dans
-`~/.hermes/skills/` prendra probablement le pas sur la copie d'Apothem ; la
-documentation de Hermes consultée n'énonce pas la règle en cas de conflit.
+Placez sous `rules:` dans [votre profil](/docs/how-to/editing-the-profile) chaque
+règle que tous les outils doivent suivre, et laissez le reste où il est. Puis :
 
-## Chemin de migration
+```bash
+apothem install --harness hermes
+apothem verify --harness hermes
+```
 
-1. Exécutez `apothem profile init` pour créer le profil partagé si ce n'est pas
-   encore fait.
-2. Déplacez les skills ou les prompts de commande Hermes réutilisables dans le
-   corpus partagé.
-3. Exécutez `apothem install --harness hermes` pour générer la configuration
-   native, qui liste le répertoire de skills de support sous
-   `skills.external_dirs`, et pour installer les skills. `apothem update`
-   conserve les clés que vous ajoutez à `config.yaml`.
-4. Exécutez `apothem verify --harness hermes` pour confirmer que la
-   configuration est bien en place.
+Exécutez `apothem update --harness hermes` après avoir modifié le profil ou mis à
+jour Apothem.
 
-## À lire ensuite
-
-- [Référence de l'adaptateur Hermes](/docs/harnesses/hermes)
-- [Vue d'ensemble de la comparaison](/docs/comparison)
+La [page Hermes](/docs/harnesses/hermes) liste chaque fichier, limite et problème connu.

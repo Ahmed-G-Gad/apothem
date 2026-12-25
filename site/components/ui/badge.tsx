@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// The badge and its color variants.
 
 import * as React from 'react';
 import { Slot } from 'radix-ui';
@@ -26,6 +26,7 @@ const badgeVariants = cva(
   }
 );
 
+/** A small label. `asChild` styles the child element instead of a `<span>`. */
 function Badge({
   className,
   variant,

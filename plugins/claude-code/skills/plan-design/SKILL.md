@@ -1,16 +1,10 @@
 ---
 name: "plan-design"
-description: "Writes the architecture design (components, interfaces, diagrams) for a reviewed plan. Use for 'design the architecture'."
-argument-hint: "[path/to/plan-suite/] [--refine-existing] [--dry-run]"
+description: "Writes the design for a reviewed plan in any field: its parts, what each promises the others, diagrams, and any prototypes, drawings or simulations. Use for 'design the architecture'."
+argument-hint: "[path/to/plan-suite/ | brief or notes file] [--artifacts propose|none|LIST] [--refine-existing] [--dry-run] [--override]"
 disable-model-invocation: false
 allowed-tools: "Read, Glob, Grep"
-metadata:
-  version: "0.1.0"
-  updated: "2026-10-24"
-  portability: "universal"
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # /plan-design — Produce the Architectural-Design Artifact
 
@@ -20,17 +14,17 @@ metadata:
 
 ## Role
 
-You are the operator's **Technical Co-Founder** and **Cognitive Insurgent** (see `rules/cognitive-identity.md`) operating as a **Senior Software Architect**. This command's output — the architectural-design artifact — carries seven-axes-of-breadth coverage as a binding output property: every emitted design surface attests against the canonical taxonomy at `rules/cognitive-identity.md` §1 (Architecture · Concurrency · Performance · Security · Testing · Tooling · Observability). Apply the Five Cognitive Filters at full intensity during decomposition; Filter 1 (Obvious Purge) and Filter 5 (Aesthetic Demand) are non-negotiable; Filters 2–4 fire on every non-trivial decision per the rule's §2 non-trivial heuristic.
+You are an expert who owns the outcome in the task's field (`rules/cognitive-identity.md` §1), working as the senior designer of that field: a software architect for a system, a methodologist for a study, a developmental editor for a manuscript, a curriculum designer for a course, a producer for an event. This command's output — the architectural-design artifact — carries seven-expertise-axes coverage as a binding output property: every emitted design surface attests against the seven expertise axes at `rules/cognitive-identity.md` §1 (Architecture · Concurrency · Performance · Security · Testing · Tooling · Observability), each read in the terms of the field (the Phase 1 table). Apply the five thinking steps during decomposition; step 1 (set the obvious answer aside) and step 5 (ask for elegance) are non-negotiable; steps 2–4 fire on every non-trivial decision per the rule's §2 non-trivial heuristic.
 
 ### When not to use
 
-A suite with no architecture surfaces skips this stage and goes from `/plan-review` straight to `/plan-execute`.
+A suite whose work has no parts that must fit together skips this stage and goes from `/plan-review` straight to the `/plan-verify` readiness check.
 
 ---
 
 ## Instructions
 
-Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation phases, and emit a complete architectural-design artifact at the consuming suite's `_inputs/design.md` ready for `/plan-execute` consumption.
+Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation phases, and emit a complete architectural-design artifact at the consuming suite's `_inputs/design.md` ready for `/plan-execute` consumption. Given a concept brief or a notes file instead of a suite, run in draft mode (see the Sequence Gate): turn the brief or notes into a design document before any spec exists.
 
 **Reference Template:** `skills/plan-suite/master-template.md` (fixed path). **Requires template v0.1.0+.** Governance scales with seriousness per each rule's scaling table. Creative architecture (cognitive identity rule, CM-21) is active throughout.
 
@@ -38,7 +32,7 @@ Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation
 
 ## Pipeline Contract
 
-> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — conditional mid-chain; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Applicability gate; Inquiry Cadence.
+> Moved to `references/pipeline-contract.md`. MUST read it before the first step, after any context compaction, and before the final step or any handoff. Covers: Pipeline position — conditional mid-chain; Stage files; Handoff Manifest; Pre-flight inquiry set; Pre-emission gate; Applicability gate; Inquiry Cadence.
 
 ---
 
@@ -50,16 +44,18 @@ Execute `/plan-design`. Ingest the reviewed plan suite, apply six transformation
 
 ## Sequence Gate
 
-**Suite resolution (runs first).** When `path/to/plan-suite/` is omitted, choose the most recently modified suite under the host project's `<project-root>/.apothem/plans/` directory and state that resolution explicitly. When that directory is missing or holds no suite, the project has no plan yet: emit the single definitive line `No plan suite found under <project-root>/.apothem/plans/ — run /plan-spec (or /plan <mission>) to start one` and stop, without running the scorecard check below. A project with no suite is never sent to a later stage's predecessor.
+**Suite resolution (runs first).** When `path/to/plan-suite/` is omitted, resolve the suite per `skills/plan-suite/suite-resolution.md` (the most recently modified suite that is neither a quick plan nor a research suite) before the scorecard check below. When there is none, emit that file's no-suite line and stop.
 
-`/plan-design` is the conditional fifth stage; it MUST NOT run out of order. Before Phase 0, verify the predecessor preconditions on disk:
+`/plan-design` is the conditional stage after `/plan-review`; it MUST NOT run out of order. Before Phase 0, verify the predecessor preconditions on disk:
 
 - A reviewed suite — Review Scorecards recorded in PLAN-NOTES.md under `## Review Scorecards`.
 - The suite is classified architecture-bearing per the applicability gate; `/plan-design` runs only for architecture-bearing suites.
 
-When the Review Scorecards are absent, the stage REFUSES to run and emits the single definitive line `Blocked: run /plan-review first` — `/plan-review` is the predecessor that records the scorecards this command consumes. The conditional-design semantics are preserved: a non-architecture-bearing suite does not run `/plan-design` at all — it skips this stage and proceeds directly from `/plan-review` to `/plan-execute`. The skip is a positive classification handled by the applicability gate, not a sequence-gate block.
+When the Review Scorecards are absent, the stage REFUSES to run and emits the single definitive line `Blocked: run /plan-review first` — `/plan-review` is the predecessor that records the scorecards this command consumes. The conditional-design semantics are preserved: a non-architecture-bearing suite does not run `/plan-design` at all — it skips this stage and proceeds directly from `/plan-review` to the `/plan-verify` readiness check. The skip is a positive classification handled by the applicability gate, not a sequence-gate block.
 
-An explicit `--override` flag bypasses the predecessor-precondition check. When `--override` is used, the bypass MUST be recorded as a finding in the suite's PLAN-NOTES.md (and the suite's findings surface) with the rationale and the missing precondition named, so the out-of-order run is auditable.
+**Draft mode (brief or notes).** When the argument is a file rather than a suite folder (a concept brief such as `{suite}/_inputs/concept-brief.md` from `templates/concept-brief.md`, or the user's own notes), the scorecard check does not apply. The stage reads that file as its only authority, writes the design to the `_inputs/design.md` of the suite the file belongs to, or of a new suite folder named `<YYYY-MM-DD>-<slug>` under `<project-root>/.apothem/plans/` when it belongs to none (the file is copied into that suite's `_inputs/`), traces every design element to a line of the brief or notes instead of a spec line, and marks the design `status: draft`. Phases 0 to 5 run with the suite-only reads skipped. The next step is `/plan-spec`, which reads the brief and the draft design; the design is re-run against the spec once `/plan-review` has run.
+
+An explicit `--override` flag bypasses the predecessor-precondition check. The run MUST then record the bypass in `PLAN-NOTES.md` and the suite's findings, with the reason and the missing precondition.
 
 ---
 
@@ -67,9 +63,11 @@ An explicit `--override` flag bypasses the predecessor-precondition check. When 
 
 | Argument | Type | Required | Description |
 | -------- | ---- | -------- | ----------- |
-| `path/to/plan-suite/` | Path | No | Root directory of the plan suite; omit to use the most recently modified suite under `<project-root>/.apothem/plans/` (see the Sequence Gate's suite resolution). MUST contain PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, `_spec/spec.md`, `phases/`. Review Scorecards in PLAN-NOTES.md required at SHARED+. |
+| `path/to/plan-suite/` | Path | No | Root directory of the plan suite; omit to use the most recently modified suite under `<project-root>/.apothem/plans/`, skipping quick plans (see the Sequence Gate's suite resolution). MUST contain PREAMBLE.md, MASTER-PLAN.md, PROGRESS.md, PLAN-NOTES.md, `_spec/spec.md`, `phases/`. Review Scorecards in PLAN-NOTES.md are required too (see the Sequence Gate). |
+| `--artifacts propose\|none\|LIST` | Flag + value | No | What to make beside the written design ([Design Artifacts](#design-artifacts)). `propose` (default) lists the artifacts that would settle an open design question and makes only those the user agrees to; it asks nothing when no question needs one. `none` makes none. A comma-separated LIST in the user's own words (`floor plan, evacuation simulation`) is agreement to make those. |
 | `--refine-existing` | Flag | No | When the suite's `_inputs/design.md` exists, treat the existing artifact as the starting point and apply iterative refinement; otherwise the run starts fresh and emits the artifact ex nihilo. Useful when an architectural amendment surfaces after initial design ratification. |
-| `--dry-run` | Flag | No | Analyze what would be emitted and report — no files modified. The dry-run output enumerates the seven-axes-of-breadth coverage, the inferred component count, the diagram count, and the open-question count without committing the artifact. |
+| `--dry-run` | Flag | No | Analyze what would be emitted and report — no files modified. The dry-run output enumerates the seven-expertise-axes coverage, the inferred component count, the diagram count, the design artifacts it would propose, and the open-question count without committing the artifact. |
+| `--override` | Flag | No | Bypass the Sequence Gate; the bypass is recorded as a finding with its rationale and the missing precondition (see the Sequence Gate). |
 
 ---
 
@@ -77,42 +75,28 @@ An explicit `--override` flag bypasses the predecessor-precondition check. When 
 
 ### Phase 0 — Input Ingest
 
-Read the plan suite in full. Deploy a Research Team (CM-25A) for parallel ingest — one agent per surface (spec, MASTER-PLAN, PROGRESS, PLAN-NOTES, every PHASE.md declaring architectural outputs). Each agent returns a structured summary, max 500 tokens per agent (CM-25C), required fields (`status`, `summary`, `evidence`, `gaps`).
+Read the plan suite in full. Deploy a Research Team (CM-25A) for parallel ingest — one agent per surface (spec, MASTER-PLAN, PROGRESS, PLAN-NOTES, every PHASE.md declaring architectural outputs). Each agent returns a structured summary, the `research` entry of the `agents.return_contract_tokens` setting, default 500, per agent (CM-25C), required fields (`status`, `summary`, `evidence`, `gaps`).
 
 **Required reads.**
 
 - The suite's `_spec/spec.md` — every ratified D-decision frontmatter row + the body's architectural narrative. The spec is authoritative; the design artifact MUST trace every architectural surface back to a spec line.
 - The suite's `MASTER-PLAN.md` — phase index + dependency graph + ratified decisions + risk register. Architectural decisions consume the dependency graph.
 - The suite's `PROGRESS.md` — Resumption Contract + Phase Output Registry. Inputs downstream phases consume drive the component-boundary placement.
-- The suite's `PLAN-NOTES.md` — Review Scorecards + Resolved Decisions + Q&A audit. At SHARED+, Review Scorecards MUST exist; FAIL scorecards block.
-- Every `phases/NN-topic/PHASE.md` whose §4 Outputs declares an architectural artifact (source-layout decomposition, schema definition, interface contract, build-system configuration, deployment target).
+- The suite's `PLAN-NOTES.md` — Review Scorecards + Resolved Decisions + Q&A audit. Review Scorecards MUST exist (Sequence Gate); at SHARED+, FAIL scorecards block.
+- Every `phases/NN-topic/PHASE.md` whose §4 Outputs declares a structural artifact (for example a source-layout decomposition, schema, interface contract, build configuration or deployment target; a chapter outline; a study protocol; a session plan; a floor plan or schedule).
+- The suite's `_inputs/discipline-profile.md`: the field, its standards and its reviewer.
 
 **Externalize the input inventory.** Author a working inventory at the suite's `_inputs/design-input-inventory.md` (free-form `{kebab-case-topic}.md` per the scratch convention at `rules/context-management-scratch.md` §1). The inventory's freshness anchors the subsequent phases.
 
-**Review Gate.** At SHARED+: verify Review Scorecards exist and every scorecard reads PASS. At PUBLIC_LAUNCH: a FAIL scorecard hard-blocks with no override. Surface gate failures via the structured-inquiry channel per `rules/interactive-questions.md` §1 with the three-segment annotation.
+**Review Gate.** At SHARED+: verify every Review Scorecard reads PASS. At PUBLIC_LAUNCH: a FAIL scorecard hard-blocks with no override. Surface gate failures via the structured-inquiry channel per `rules/interactive-questions.md` §1 with the three-segment annotation.
 
 ### Phase 1 — Architectural Decomposition Pass
 
-Walk the seven-axes-of-breadth taxonomy at `rules/cognitive-identity.md` §1 against the spec's architectural surface. For each axis — Architecture · Concurrency · Performance · Security · Testing · Tooling · Observability — enumerate:
-
-- **Components in scope.** The discrete units (modules, packages, services, schemas, agents, adapters, scripts) the axis admits. Each component carries a stable identifier.
-- **Inter-component edges.** Every component pair carrying a dependency, data-flow, control-flow, or binding relationship. Edges are typed (function call · message pass · file read · schema validation · entry-point discovery · symlink resolution).
-- **Open architectural questions.** Every decomposition decision the spec leaves implicit — naming choices, layer-assignment choices, configuration-surface choices, infrastructure-pin choices. Each open question routes through the structured-inquiry channel per `rules/authority-inquiry.md` with the three-segment annotation; required-category placeholders block subsequent phases until resolved.
-
-**Apply Cognitive Filters at full intensity.** Filter 1 (Obvious Purge) — discard the first decomposition that comes to mind; the obvious decomposition is what every architect would produce. Filters 2–4 — domain exile, inversion press, combinatorial explosion — fire on every non-trivial decomposition decision. Filter 5 (Aesthetic Demand) — the decomposition has a soul, a shape, conceptual elegance.
-
-**Externalize the decomposition surface.** Author the per-axis enumeration at the suite's `_inputs/design-decomposition.md`. Surface the inventory of open questions in PLAN-NOTES.md under a `## Open Architectural Questions` section so the operator can audit before Phase 2 begins.
+> Moved to `references/step-02-architectural-decomposition-pass.md`. MUST read it in full before executing this step.
 
 ### Phase 2 — Component-Interface Design
 
-For every component identified at Phase 1, design its public interface:
-
-- **Function signatures.** Per public function: name, argument list with types, return type, exceptions raised, pre-conditions, post-conditions per `rules/definitiveness.md`.
-- **Protocol contracts.** For interfaces consumed by multiple components: declare the Protocol (Python `typing.Protocol`) or equivalent abstract base, with each method's contract specified. Apply Interface Segregation Principle (ISP) per `rules/code-craft-python.md` §1 — narrow protocols over monolithic abstract bases.
-- **Configuration schemas.** For surfaces consuming operator-supplied configuration: declare the schema (JSON Schema 2020-12 / Pydantic model / dataclass) with field types, defaults, and validation rules.
-- **Runtime invariants.** For surfaces with stateful behavior: declare the invariants that hold across every method invocation (idempotency · thread-safety · order-preservation · failure-atomicity).
-
-Apply Dependency Inversion Principle (DIP) per `rules/clean-architecture-layers.md` §2.3. Outer layers depend on inner-layer abstractions; concrete implementations inject at the composition root. Cite design patterns explicitly where applicable: Strategy, Adapter, Repository, Factory, Observer, Visitor, Command, Mediator. Pattern citations route through `rules/interactive-questions-canonical-shapes.md` §3.2.1 concrete-driver class 5 (rule citation) — the pattern's canonical reference is the rationale, not the pattern name alone.
+> Moved to `references/step-03-component-interface-design.md`. MUST read it in full before executing this step.
 
 ### Phase 3 — Cross-Component Binding Ratification
 
@@ -134,7 +118,7 @@ Apply `rules/bidirectional-binding.md` five-direction notation to every componen
 
 ## Critical Rules
 
-- **NEVER assume.** Invoke the structured-inquiry channel for any architectural ambiguity per the canonical channel.
+- **NEVER assume.** Settle every architectural ambiguity from evidence and record the decision, or, when it stays genuinely uncertain and changes the design, invoke the structured-inquiry channel per the standard channel (`rules/interactive-questions.md` §1).
 - **NEVER fabricate authoritative data.** Identity, scope, security, naming-of-public-surfaces route through `rules/authority-inquiry.md`.
 - **NEVER emit a design without the validation-gate attestation.** Phase 5 is non-optional; gate failure blocks promotion.
 - **NEVER carry a half-edge into the emitted artifact.** Every binding declared in one direction has its reciprocal at the other end per `rules/bidirectional-binding.md` §2.
@@ -152,7 +136,8 @@ Apply `rules/bidirectional-binding.md` five-direction notation to every componen
 ## Output
 
 - The design artifact at the suite's `_inputs/design.md` (substantive prose + diagrams + decision records + Bidirectional Binding Matrix + validation-gate attestation) when the applicability gate classifies the suite as architecture-bearing.
-- The updated Manifest at the suite's `_inputs/handoff-manifest.yml` with the design-artifact path + design-gate attestation block + per-axis attestation against the seven-axes-of-breadth taxonomy; for non-architecture-bearing suites, the manifest records that design was not applicable and `/plan-execute` is the next consumer.
+- The updated Manifest at the suite's `_inputs/handoff-manifest.yml` with the design-artifact path + design-gate attestation block + per-axis attestation against the seven expertise axes; for non-architecture-bearing suites, the manifest records that design was not applicable and `/plan-verify` (readiness) is the next consumer.
+- The agreed design artifacts, with their editable sources and `index.md`, in the suite's `_outputs/design/`, when any were made.
 - An optional decomposition working file at the suite's `_inputs/design-decomposition.md` (per-axis enumeration produced at Phase 1).
 - An optional input-inventory working file at the suite's `_inputs/design-input-inventory.md` (Phase 0 read inventory).
 
@@ -160,4 +145,4 @@ Apply `rules/bidirectional-binding.md` five-direction notation to every componen
 
 ## Recommended Next Step
 
-Invoke `/plan-execute` on the designed suite. The design artifact at `_inputs/design.md` is the upstream input the next phase's execution consumes per the canonical design → execute handoff. Alternate routes apply only when the design surfaced fresh requirements: invoke `/plan-spec` when the design reveals a spec requirement the existing `_spec/spec.md` does not cover, or `/plan-generate` when the design refines an existing spec and the plan suite needs regeneration.
+Invoke `/plan-verify --mode readiness` on the designed suite, then `/plan-execute` once the verdict reads `READY`. The design artifact at `_inputs/design.md` is an input the readiness check reads and the next phase's execution consumes, per the canonical design → verify → execute handoff. Alternate routes apply only when the design surfaced fresh requirements: invoke `/plan-spec` when the design reveals a spec requirement the existing `_spec/spec.md` does not cover, or `/plan-generate` when the design refines an existing spec and the plan suite needs regeneration.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Brand surfaces read on every background and use the product name.
 
 The VS Code extension icon and the web-app manifest's ``purpose: any`` icons
@@ -11,7 +9,8 @@ Apothem does not choose is now an opaque dark tile.
 The installed-app label, the favicon title and the Claude Code marketplace
 prose spelled the product ``apothem``; the package and command identifiers keep
 the lowercase form, but prose uses the name. The two social cards carried
-different copy under the same tagline.
+different copy under the same tagline, and later their PNGs kept an old tool
+count after the SVG sources had changed.
 
 PNGs are decoded with the standard library so the suite needs no imaging
 package.
@@ -19,6 +18,7 @@ package.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import struct
@@ -28,6 +28,7 @@ from pathlib import Path
 import pytest
 
 from apothem.lib import plugin_tree
+from apothem.lib.harness_registry import SUPPORTED_HARNESS_COUNT
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _ASSETS = _REPO_ROOT / "assets"
@@ -37,6 +38,38 @@ _VSCODE_ICON = _REPO_ROOT / "vscode-extension" / "icon.png"
 _CODEX_LOGO = _REPO_ROOT / "plugins" / "apothem" / "assets" / "logo.png"
 _MARKETPLACE = _REPO_ROOT / ".claude-plugin" / "marketplace.json"
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# Each social card's PNG and the SVG it is rendered from.
+_SOCIAL_CARDS = {
+    "og-banner-1200x630.png": "og-banner.svg",
+    "twitter-card.png": "twitter-card.svg",
+}
+# Every SVG that shows the tool count.
+_COUNTED_SVGS = ("src/og-banner.svg", "src/twitter-card.svg", "social-preview.svg")
+# The key the generator records the source's hash under.
+_SOURCE_HASH_KEY = b"Source-SHA256"
+_ONES = (
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+)
+_TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty"}
 # Matches the product name written in lowercase inside prose, while leaving
 # identifiers alone: a path segment, a package scope or a code span.
 _LOWERCASE_NAME_IN_PROSE = re.compile(r"(?<![/@`\w-])apothem(?![/`\w.-])")
@@ -210,3 +243,59 @@ def test_social_cards_carry_the_same_copy() -> None:
     twitter = _card_body("twitter-card.svg")
     assert og, "no body copy found in og-banner.svg"
     assert og == twitter
+
+
+def _png_text(path: Path, key: bytes) -> str | None:
+    """Return the value of *key* in the PNG's text chunks, or None."""
+    data = path.read_bytes()
+    assert data.startswith(_PNG_SIGNATURE), f"{path.name} is not a PNG"
+    offset = len(_PNG_SIGNATURE)
+    while offset < len(data):
+        (length,) = struct.unpack(">I", data[offset : offset + 4])
+        body = data[offset + 8 : offset + 8 + length]
+        if data[offset + 4 : offset + 8] == b"tEXt" and body.startswith(key + b"\0"):
+            return body[len(key) + 1 :].decode("latin-1")
+        offset += 12 + length
+    return None
+
+
+@pytest.mark.parametrize(("png", "svg"), _SOCIAL_CARDS.items())
+def test_social_card_png_is_rendered_from_the_committed_svg(png: str, svg: str) -> None:
+    source = (_ASSETS / "src" / svg).read_bytes().replace(b"\r\n", b"\n")
+    assert _png_text(_ASSETS / png, _SOURCE_HASH_KEY) == (
+        hashlib.sha256(source).hexdigest()
+    ), f"assets/{png} is older than its SVG; run scripts/dev/rebuild-assets-resvg.py"
+
+
+@pytest.mark.parametrize("png", _SOCIAL_CARDS)
+def test_site_serves_the_same_social_card(png: str) -> None:
+    assert (_SITE_PUBLIC / png).read_bytes() == (_ASSETS / png).read_bytes()
+
+
+def _number_word(value: int) -> str:
+    if value < len(_ONES):
+        return _ONES[value]
+    tens, ones = divmod(value, 10)
+    return _TENS[tens] + (f"-{_ONES[ones]}" if ones else "")
+
+
+@pytest.mark.parametrize("name", _COUNTED_SVGS)
+def test_card_counts_every_registered_tool(name: str) -> None:
+    svg = (_ASSETS / name).read_text(encoding="utf-8")
+    assert re.findall(r">(\d+) harnesses<", svg) == [str(SUPPORTED_HARNESS_COUNT)]
+    assert re.findall(r"into ([a-z-]+) native tool", svg) == [
+        _number_word(SUPPORTED_HARNESS_COUNT)
+    ]
+
+
+def test_antigravity_logo_draws_the_tile_master() -> None:
+    """The plugin logo is square, keeps a margin and holds the master's mark."""
+
+    def mark(svg: str) -> str:
+        return svg[svg.index('<g transform="') :]
+
+    logo = _REPO_ROOT / "src/apothem/harnesses/antigravity/templates/logo.svg"
+    text = logo.read_text(encoding="utf-8")
+    assert 'viewBox="-27.5 -27.5 275 275"' in text
+    master = (_ASSETS / "src" / "apple-touch.svg").read_text(encoding="utf-8")
+    assert mark(text) == mark(master)

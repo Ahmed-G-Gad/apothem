@@ -1,0 +1,122 @@
+---
+title: "Tracing"
+description: "How Apothem records each step of a goal, plan or pipeline run, how to read a trace, and how to send traces to an OpenTelemetry collector."
+---
+
+Each step of a `/goal` run, a plan or a pipeline stage can leave one record in a trace
+file, so when a run goes wrong you can see which step failed and why. The format is the
+same on every harness.
+
+## Where traces live
+
+One file per run, one JSON object per line:
+
+```text
+<project-root>/.apothem/traces/<run_id>.jsonl
+```
+
+A run id is up to 128 lowercase letters, digits, `.`, `_` and `-`, starting with a letter
+or digit. It comes from the run's folder, so a resumed run finds its own trace:
+
+| Run | Run id |
+|---|---|
+| `/plan` | The plan's folder name, such as `2026-12-22-auth-refactor` |
+| `/goal` | `goal-<slug>`, such as `goal-auth-refactor` |
+| Other work | `<YYYY-MM-DD>-<slug>` |
+
+Keep traces out of git with the
+[`.gitignore` lines](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)
+for `.apothem/`; they ignore `traces/`.
+
+## Find the step that failed
+
+From a project with Apothem installed:
+
+```bash
+python -m apothem.lib.tracing summarize --run-id 2026-12-22-auth-refactor
+```
+
+It prints how many steps ended each way and the first step that `failed` or was
+`blocked`.
+
+## What a record holds
+
+```json
+{"action": "ran the unit tests", "check": "tests pass", "detail": "2 failures in test_upload.py", "inputs_digest": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "model": null, "outcome": "failed", "run_id": "2026-12-22-auth-refactor", "schema_version": 1, "stage": "check", "ts": "2026-12-22T10:04:12Z"}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `schema_version` | yes | Always `1`. |
+| `ts` | yes | When the step ended, in UTC. |
+| `run_id` | yes | The run; also the file name. |
+| `stage` | yes | Such as `goal`, `plan`, `action`, `check` or a pipeline stage. |
+| `action` | yes | What the step did, in a few words. |
+| `inputs_digest` | yes | `sha256:` and the SHA-256 of the inputs the step read, so two runs can be compared without storing the inputs. `null` when the writer cannot compute it. |
+| `outcome` | yes | `ok`, `failed`, `retried`, `skipped` or `blocked`. |
+| `detail` | no | The failed check, the error, or why a step was skipped. |
+| `check` | no | The check point the step evaluated. |
+| `model` | no | The model that ran the step, or `null` when unknown. |
+| `tokens` | no | `{"input": n, "output": n}` when the harness reports them. |
+| `duration_ms` | no | How long the step took. |
+
+A record that does not match `src/apothem/schemas/trace.schema.json` is refused, and
+nothing is written.
+
+**Never put a secret in a record.** As a safety net, the tracing module replaces common
+credential shapes in `action`, `detail` and `check` with `***`: well-known token prefixes,
+`Bearer` values, private keys, a user name or password in an address, and values given to
+names such as `password=`. Other forms are not recognized, and a line added by hand is not
+checked.
+
+## Write a record
+
+The commands write records for you. In a tool without a shell, the agent adds the JSON
+line itself, with `inputs_digest` set to `null`. To write one yourself:
+
+```bash
+python -m apothem.lib.tracing append --run-id 2026-12-22-auth-refactor \
+  --stage check --action "ran the unit tests" --outcome failed \
+  --check "tests pass" --detail "2 failures in test_upload.py" --input tests/test_upload.py
+```
+
+| Option of `append` | Meaning |
+|---|---|
+| `--run-id`, `--stage`, `--action`, `--outcome` | The required fields. |
+| `--input PATH` | A file the step read, for the digest; repeatable. |
+| `--input-text TEXT` | Other input for the digest, such as the request text. |
+| `--detail`, `--check`, `--model` | The optional text fields. |
+| `--tokens-in N`, `--tokens-out N`, `--duration-ms N` | The optional counts. |
+| `--project PATH` | The project root (default: the current folder); `summarize` takes it too. |
+| `--exporter none\|otlp` | Overrides the profile setting for this record. |
+| `--profile PATH` | The profile to read the exporter setting from. |
+| `--harness ID` | The tool the step runs in, such as `claude-code`. Its `harnesses.<id>.orchestration.trace_exporter`, when set, wins over the shared setting. |
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Written, or summarized. |
+| 1 | Written, but the export failed. |
+| 2 | A bad option or field value, or the file could not be written. For `summarize`: no trace for the run, or an unreadable one. |
+
+## Sending traces to OpenTelemetry
+
+Traces stay in the file unless you turn on the exporter:
+
+```bash
+apothem profile set orchestration.trace_exporter otlp
+```
+
+Each record is then also sent as one span to an OpenTelemetry collector, over OTLP/HTTP
+with a JSON body. Every step of a run shares one trace id, so a trace viewer shows the run
+as one timeline. Model and token counts use the OpenTelemetry generative-AI names
+(`gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`).
+
+| Variable | Use |
+|---|---|
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | The full traces address; used first. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The collector's base address; `/v1/traces` is added. |
+| `OTEL_EXPORTER_OTLP_TIMEOUT` | The time limit for one send, in milliseconds (default 10000). |
+
+With neither address set, records go to `http://localhost:4318/v1/traces`. Only `http` and
+`https` addresses without a user name or password are used, and a redirect counts as a
+failure. A failed send never loses the record: it is already in the file.

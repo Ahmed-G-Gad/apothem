@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the self-contained engine-import bootstrap.
 
 Each test builds a minimal fake plugin tree under ``tmp_path`` and asserts

@@ -1,40 +1,32 @@
 ---
 title: "웹훅 감사"
-description: "Apothem 웹훅 감사 — 시크릿 순환, 범위 최소화, Scorecard Webhooks 검사 증거."
+description: "Apothem에는 웹훅이 없습니다. 새 웹훅이 충족해야 하는 조건은 시크릿, 서명 확인, 교체, 이 페이지의 항목입니다."
 machineTranslated: true
-sourceHash: "6289cbcd626ea521"
+sourceHash: "412294834aa5d9fd"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-OpenSSF Scorecard의 **Webhooks** 검사는 저장소 웹훅이 공유 시크릿을 사용해 전달 표면을 인증하는지 검증합니다 — 시크릿이 없으면 웹훅 URL을 알아낸 공격자가 이벤트를 재생하거나 위조할 수 있습니다.
+**저장소에는 웹훅이 없습니다**(2026-12-22에 GitHub API에서 확인). 저장소는 사용자 계정에 속하므로 조직 웹훅도 없습니다. 자동화는 GitHub Actions에서 실행되며, OpenSSF Scorecard의 **Webhooks** 검사는 Actions를 다루지 않습니다.
 
-## Apothem의 웹훅 자세
+현재 상태는 다음으로 확인합니다.
 
-| 웹훅 표면 | 상태 | 시크릿 순환 주기 |
-|---|---|---|
-| **저장소 웹훅** | 저장소 수준에서 구성된 것이 없습니다. | 해당 없음 |
-| **조직 웹훅** | 조직 수준에서 구성된 것이 없습니다. | 해당 없음 |
-| **워크플로 이벤트** | GitHub 관리; Webhooks 검사 대상 아님. | 해당 없음 |
+```bash
+gh api repos/ahmed-g-gad/apothem/hooks
+```
 
-Apothem은 현재 **외부 웹훅 표면을 0개** 운영합니다. 모든 이벤트 기반 통합은 GitHub 네이티브 워크플로(CI, Scorecard, CodeQL, pip-audit)를 사용하며, 이들은 Scorecard Webhooks 검사 대상이 아닙니다.
+## 웹훅을 추가하기 전에
 
-## 향후 웹훅 거버넌스
+공유 시크릿이 없으면 웹훅 URL을 알게 된 누구든 이벤트를 위조하거나 재전송할 수 있습니다. 메인테이너는 다음을 MUST 따릅니다.
 
-Apothem이 웹훅 표면을 늘릴 때(예: Discord / Matrix 릴리스 알림, 다운스트림 소비자 빌드 트리거), 운영자는 반드시 다음을 수행해야 합니다:
+1. 32바이트 이상의 암호학적으로 안전한 무작위 시크릿을 생성합니다.
+2. 저장소의 암호화된 시크릿에 저장합니다. 소스나 워크플로 YAML에는 절대 저장하지 않습니다.
+3. 웹훅에 설정하여 GitHub가 모든 전송에 `X-Hub-Signature-256` 헤더로 서명하게 합니다.
+4. 수신 엔드포인트에서 상수 시간 비교로 그 서명을 검증합니다.
+5. 시크릿은 12개월마다 교체하고, 유출이 의심되면 24시간 안에 교체합니다.
+6. 웹훅의 목적, 수신 엔드포인트, 교체 날짜를 이 페이지에 기록합니다.
 
-1. **고엔트로피 시크릿을 생성합니다**(≥ 32바이트, 암호학적으로 무작위).
-2. **시크릿을 저장소의 암호화된 시크릿 표면에 저장합니다** — 소스에 절대 두지 않고, 워크플로 YAML에도 절대 두지 않습니다.
-3. **시크릿으로 웹훅을 구성합니다**. 그러면 GitHub가 매 전달마다 `X-Hub-Signature-256` 헤더에 서명합니다.
-4. **수신 엔드포인트에서 서명을 검증합니다**. 상수 시간 비교를 사용합니다.
-5. **시크릿을 순환합니다**. 12개월마다, 또는 침해가 의심되면 24시간 이내에.
-6. **이 감사 파일에 웹훅을 문서화합니다**. 그 목적, 수신 엔드포인트, 순환 날짜를 포함합니다.
+모든 보안 감사와 매 릴리스 전에 이 페이지를 검토하세요. 여기에 기록되지 않은 웹훅은 심각도 high 발견 사항입니다.
 
-## 감사 주기
+## 참고 자료
 
-이 파일은 모든 `/security-audit` 통과 시점과 모든 릴리스 엔지니어링 사전 전환 체크포인트에서 검토됩니다. 드리프트(예: 여기 항목 없이 도입된 웹훅 표면)는 HIGH 심각도 발견 사항입니다.
-
-## 참조
-
-- [OpenSSF Scorecard — Webhooks 검사](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
-- [GitHub — 웹훅 보안](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)
-- [Apothem 보안 정책](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md)
+- [OpenSSF Scorecard: Webhooks 검사](https://github.com/ossf/scorecard/blob/main/docs/checks.md#webhooks)
+- [GitHub: 웹훅 보안](https://docs.github.com/en/webhooks/using-webhooks/securing-your-webhooks)

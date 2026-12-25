@@ -1,84 +1,45 @@
 ---
 title: "Runbook zum Release-Zyklus"
-description: "Vollständiger Release-Workflow von den lokalen Gates über das signierte GitHub Release bis zur npm-Veröffentlichung."
+description: "Der vollständige Release-Ablauf von den lokalen Gates über das signierte GitHub Release bis zur Veröffentlichung auf npm."
 machineTranslated: true
-sourceHash: "13ef74332c60b24f"
+sourceHash: "f88dd19cae911d74"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Dieses Runbook führt ein `vX.Y.Z`-Release von `apothem` von einem sauberen
-Arbeitsbaum zu verifizierten Distributionsoberflächen. Das Verfahren ist für
-den Maintainer geschrieben, der `gh`, `git` und die Shell der Release-Ebene
-bedient; es endet mit einer verifizierten Release-Seite, einem abgelegten
-CHANGELOG und einem Installationspfad-Smoke-Test, der bestätigt, dass jede
-benutzerseitige Oberfläche auf den kanonischen Installationsbefehl antwortet.
+Wie Sie `vX.Y.Z` erstellen, von einem grünen `main` bis zu einem geprüften Release. Schlägt ein Schritt fehl, gehen Sie zu [Abschnitt 6](#6-wiederherstellung-nach-fehlern).
 
-Das Release-Modell ist **additiv**. Jedes Release fügt einen Commit auf `main`
-(den Squash-Merge eines Release-Pull-Requests) und ein signiertes, annotiertes
-`vX.Y.Z`-Tag hinzu; nichts wird per Force-Push
-übertragen, und kein früheres Tag, kein GitHub Release und keine npm-Version
-wird entfernt. Jedes Release behält sein Tag, sein GitHub Release und seine npm-Version, und alle bleiben veröffentlicht:
-npm-Versionen sind unveränderlich (ein veröffentlichtes `name@version` kann
-niemals ersetzt werden), und gepinnte Installationen hängen von den Tags ab.
+Releases sind **additiv**: Jedes fügt auf `main` einen Commit und ein signiertes Tag hinzu. Nichts wird per Force-Push überschrieben, und jedes veröffentlichte Tag, GitHub Release und jede npm-Version bleibt. npm-Versionen sind unveränderlich, eine veröffentlichte lässt sich also nie ersetzen.
 
-Der Tag-Push startet drei Workflows. `.github/workflows/release.yml` baut,
-signiert, attestiert und veröffentlicht das GitHub Release mit seinem
-vollständigen Artefaktsatz: sdist, Wheel, CycloneDX-SBOM,
-Sigstore-cosign-Bundles, SLSA-3-Provenienz und die Plattform-Laufzeitarchive.
-`publish-npm.yml` veröffentlicht `@ahmed-g-gad/apothem` über npm Trusted
-Publishing auf npmjs.com, und `publish-vscode.yml` paketiert die
-VS Code-Erweiterung und veröffentlicht sie im Visual Studio Marketplace. Der
-versionierte CHANGELOG-Abschnitt landet im
-Release-Commit; der Operator führt den Installationspfad-Smoke-Test aus,
-nachdem alle drei Workflows abgeschlossen sind.
+Das Pushen des Tags startet drei Workflows nebeneinander:
+
+| Workflow | Veröffentlicht |
+|---|---|
+| `release.yml` | Das GitHub Release: sdist, Wheel, SBOM, VS-Code-Paket, Plattformarchive, Signaturen und SLSA-Herkunftsnachweis der Stufe 3 |
+| `publish-npm.yml` | `@ahmed-g-gad/apothem` auf npmjs.com |
+| `publish-vscode.yml` | `ahmed-g-gad.apothem-vscode` im Visual Studio Marketplace |
+
+Jeder hält vor dem Veröffentlichen an und wartet auf Ihre Genehmigung in der Umgebung `release`.
 
 ## 1. Voraussetzungen
 
-Der Maintainer bestätigt vor dem Taggen Folgendes:
-
-- **Arbeitsbaum.** Sauber (`git status` zeigt nichts Ausstehendes). Die gesamte
-  Feature-Arbeit für das Release ist auf `main`.
-- **CI grün.** Der neueste CI-Lauf auf `main` war erfolgreich:
-  `gh run list --workflow ci.yml --branch=main --limit=1 --json conclusion
-  --jq '.[0].conclusion'` gibt `success` zurück. Ohne `--workflow` liest der
-  Befehl den neuesten Lauf eines beliebigen Workflows (etwa Badges), nicht CI.
-  Die Bereitschaftsprüfung in §2.4 prüft später jeden erforderlichen Workflow
-  für den Release-Commit; `scripts/release/check-release-ready.sh` listet sie
-  auf.
-- **Werkzeuge.** `gh` (GitHub CLI) Version 2.40 oder neuer, authentifiziert
-  gegen `ahmed-g-gad`; `git` 2.40 oder neuer mit geladenem
-  GPG-Signier-Unterschlüssel; die npm-Trusted-Publisher-Bindung für
-  `@ahmed-g-gad/apothem` ist aktiv (verifiziert gemäß dem
-  [Runbook zur Einrichtung des Publisher-Kontos](/docs/runbooks/publisher-account-setup)).
-- **Versionsanker ausgerichtet.** Die in `pyproject.toml` deklarierte
-  Versionszeichenkette stimmt ohne das `v`-Präfix mit dem geplanten Tag überein
-  (§2.1 setzt sie, zusammen mit jedem anderen Anker). Verifizieren Sie:
+- [ ] **Alles liegt auf `main`,** und `git status` ist sauber.
+- [ ] **Die CI ist grün.** Ausgegeben wird `success`. Ohne `--workflow` liest der Befehl den neuesten Lauf irgendeines Workflows, nicht den der CI.
 
   ```bash
-  grep '^version' pyproject.toml
+  gh run list --workflow ci.yml --branch main --limit 1 --json conclusion --jq '.[0].conclusion'
   ```
 
-  Erwartete Ausgabe (für ein `vX.Y.Z`-Release; die Platzhalter stehen für das
-  laufende Release-Tag):
-
-  ```text
-  version = "X.Y.Z"
-  ```
-
-- **CHANGELOG-Einträge vorbereitet.** Die Release-Punkte stehen unter
-  `## [Unreleased]` in Keep-a-Changelog-Überschriften; §2.1 macht daraus den
-  datierten Versionsabschnitt in dem Commit, der das Tag landet.
+- [ ] **Die Werkzeuge sind bereit.** `gh` 2.40 oder neuer, angemeldet als `ahmed-g-gad`; `git` 2.40 oder neuer, mit geladenem GPG-Signaturschlüssel; und der [vertrauenswürdige Publisher auf npm](/docs/runbooks/publisher-account-setup) ist eingerichtet.
+- [ ] **Der Changelog ist bereit.** Die Einträge stehen unter `## [Unreleased]`.
+- [ ] **Keine Binärdatei ist hineingerutscht.** Führen Sie den Befehl unter [Suche nach Binärartefakten](/docs/security/binary-artifacts-sweep) aus. Er gibt nichts aus.
+- [ ] **Die Sicherheitsseiten stimmen.** Vergleichen Sie [Branch-Schutz](/docs/security/branch-protection-ruleset) und [Webhook-Audit](/docs/security/webhooks-audit) mit den aktiven Einstellungen.
 
 ## 2. Taggen und auslösen
 
-### 2.1 Den Release-Commit verfassen
+### 2.1 Den Release-Commit erstellen
 
-Der Release-Commit gelangt wie jede andere Änderung über einen Pull Request,
-der per Squash gemergt wird, auf `main`. Der Branch-Schutz bindet keinen
-Admin, der direkt auf `main` pushen könnte; dieses Runbook nutzt diese
-Umgehung nicht. Erstellen Sie den Commit auf einem Branch `release/vX.Y.Z`. Die
-Version steht in mehr als einem Dutzend Dateien, bearbeiten Sie sie also nicht
-von Hand. Ein einziger Befehl ändert sie alle:
+Der Release-Commit läuft wie jede andere Änderung über einen Pull Request. Als Administrator könnten Sie direkt auf `main` pushen; tun Sie das nicht.
+
+**1. Setzen Sie die Version.** Sie steht in mehr als einem Dutzend Dateien, überlassen Sie das also dem Skript:
 
 ```bash
 git checkout main
@@ -88,79 +49,27 @@ npm ci --prefix site
 python scripts/release/bump_version.py X.Y.Z
 ```
 
-`bump_version.py` aktualisiert jeden Versionsanker gemeinsam:
+| Option | Wirkung |
+|---|---|
+| `--dry-run` | Listet die Änderungen auf und schreibt nichts |
+| `--date YYYY-MM-DD` | Setzt das Release-Datum. Standard: heute in UTC. |
+| `--no-regen` | Überspringt das Neubauen des Plugin-Pakets, der Test-Goldens und der Dokumentationsseiten |
 
-- Jedes Paketierungs-, Erweiterungs-, Plugin- und Marketplace-Manifest sowie
-  die Zitationsdatei (Version und Release-Datum):
+Das Skript hält an, bevor es etwas ändert, wenn `site/node_modules` fehlt, die Version fehlerhaft ist oder sie zurückgehen würde. Ein erneuter Lauf mit derselben Version korrigiert nur übersehene Dateien. `JSON_ANCHORS` und `NPX_PIN_ANCHORS` im Skript listen die Dateien auf, die es ändert.
 
-  ```text
-  pyproject.toml
-  package.json
-  site/package.json
-  site/package-lock.json            (the project entries only)
-  vscode-extension/package.json
-  gemini-extension.json
-  qwen-extension.json
-  .claude-plugin/marketplace.json   (top level and metadata)
-  plugins/apothem/plugin.json
-  plugins/apothem/.codex-plugin/plugin.json
-  CITATION.cff
-  ```
+**2. Nehmen Sie in `SECURITY.md` zwei Änderungen von Hand vor.** Das Skript fügt nur bei einer neuen Minor-Version eine unterstützte Zeile `X.Y.x` hinzu.
 
-- Die Wrapper-Dateien, die die Engine über npx ausführen und deren Aufrufe
-  `npx @ahmed-g-gad/apothem@X.Y.Z` auf das Release gepinnt sind:
-
-  ```text
-  commands/apothem.toml
-  qwen-commands/apothem.md
-  GEMINI.md
-  QWEN.md
-  plugins/apothem/skills/apothem/SKILL.md
-  vscode-extension/extension.js
-  vscode-extension/package.json
-  vscode-extension/README.md
-  ```
-
-  Die beiden Listen sind `JSON_ANCHORS` und `NPX_PIN_ANCHORS` in
-  `scripts/release/bump_version.py`; maßgeblich ist das Skript, nicht diese
-  Seite.
-
-- `CHANGELOG.md`: Die `[Unreleased]`-Einträge werden zu einem datierten
-  `## [X.Y.Z]`-Abschnitt, `[Unreleased]` vergleicht ab `vX.Y.Z`, und ein
-  `[X.Y.Z]`-Link wird hinzugefügt.
-- `SECURITY.md`: Eine neue Minor-Version erhält eine unterstützte `X.Y.x`-Zeile.
-  Ob ältere Minor-Versionen gelistet bleiben, entscheiden Sie; das Skript gibt
-  eine Erinnerung aus.
-
-Zwei Änderungen an `SECURITY.md` nehmen Sie selbst von Hand im selben Commit
-vor:
-
-- Fügen Sie das neue Tag oben in die Tabelle der signierten Tags unter
-  „Release tags are not all the same kind of object“ ein. Das Skript ändert
-  diese Tabelle nicht. Die Zeile lautet:
+- Fügen Sie das Tag oben in der Tabelle unter „Release tags are not all the same kind of object“ hinzu:
 
   ```text
   | `vX.Y.Z` | annotated, GPG-signed | `git verify-tag vX.Y.Z` |
   ```
 
-- Ändern Sie bei einer neuen Minor-Version die Zeile der vorherigen
-  Minor-Version auf die Unterstützung, die Sie für sie beibehalten, etwa
-  „Critical security fixes only, until `<date>`“.
+- Ändern Sie bei einer neuen Minor-Version die Zeile der vorherigen in die Unterstützung, die Sie dafür beibehalten, etwa „Critical security fixes only, until `<date>`“. Ob ältere Minor-Versionen aufgeführt bleiben, entscheiden Sie.
 
-Danach erzeugt es die abgeleiteten Bäume neu: das Claude Code-Plugin-Paket, die
-Behavior-Diff-Goldens sowie die Referenz- und Changelog-Seiten der
-Dokumentation. Übergeben Sie `--dry-run`, um die Änderungen zuerst aufzulisten,
-`--date
-YYYY-MM-DD`, um das Release-Datum festzulegen (Standard: heute in UTC), oder
-`--no-regen`, um die Neuerzeugung zu überspringen. Die Dokumentationsseiten
-werden mit Markdown-Paketen aus `site/node_modules` gebaut; fehlt dieser
-Ordner, bricht das Skript daher ab, bevor es eine Datei ändert;
-`npm ci --prefix site` installiert ihn. Das Skript lehnt eine fehlerhafte
-Version oder ein Downgrade ab, und ein erneuter Aufruf mit der aktuellen
-Version richtet nur abweichende Anker neu aus.
+**3. Prüfen Sie das Ergebnis.** In `pyproject.toml` steht `version = "X.Y.Z"`, und die Changelog-Überschrift lautet `## [X.Y.Z] - YYYY-MM-DD` ([Abschnitt 4](#4-changelog-disziplin)). Prüfen Sie den gesamten Diff.
 
-Prüfen Sie den Diff, committen Sie dann, pushen Sie den Branch und öffnen Sie
-den Pull Request:
+**4. Eröffnen Sie den Pull Request.** `-s` fügt die Zeile `Signed-off-by` hinzu, die eine Pflichtprüfung in jedem Commit erwartet. Der Titel plus ` (#N)` wird zur Betreffzeile des Commits und muss in 72 Zeichen passen.
 
 ```bash
 git add -A
@@ -170,13 +79,7 @@ gh pr create --base main --head release/vX.Y.Z \
   --title "chore(release): cut vX.Y.Z" --body "Release vX.Y.Z."
 ```
 
-Das Flag `-s` fügt die Zeile `Signed-off-by` hinzu, nach der die erforderliche
-Prüfung `Require Signed-off-by` bei jedem Commit des Pull Requests sucht. Der
-Betreff des Squash-Commits ist der Titel des Pull Requests plus ` (#N)` und
-muss in 72 Zeichen passen.
-
-Warten Sie auf die erforderlichen Prüfungen, mergen Sie den Pull Request dann
-per Squash und holen Sie den Merge-Commit in Ihren Klon:
+**5. Mergen Sie ihn, wenn die Prüfungen bestehen:**
 
 ```bash
 gh pr checks release/vX.Y.Z --required --watch
@@ -186,82 +89,52 @@ git pull --ff-only origin main
 git log -1 --format='%h %s'
 ```
 
-Der letzte Befehl gibt den kurzen Hash gefolgt von
-`chore(release): cut vX.Y.Z (#N)` aus. GitHub erstellt den Squash-Commit und
-signiert ihn mit seinem eigenen Schlüssel, daher trägt der Commit nicht Ihre
-GPG-Signatur. Ihre Signatur des Release ist die des Tags (§2.2), die die
-Installer prüfen. Der Merge startet die Standard-CI-Matrix (lint, test, build)
-auf `main`; warten Sie auf Grün, bevor Sie taggen.
+Die letzte Zeile gibt den Hash und `chore(release): cut vX.Y.Z (#N)` aus. GitHub signiert diesen Commit mit seinem eigenen Schlüssel. Ihre Signatur ist die am Tag, und die prüfen die Installationsskripte.
 
-Die Prüfung in §2.4 setzt außerdem voraus, dass CodeQL und Conformity für den
-Release-Commit grün sind. Beide Workflows laufen nur, wenn sich ihre eigenen
-Pfade ändern, und ein Release-Commit ändert in der Regel keinen dieser Pfade.
-Starten Sie sie daher, sobald der Release-Commit der HEAD von `main` ist, und
-bestätigen Sie anschließend, dass jeder Lauf diesem Commit zugeordnet ist:
+**6. Bringen Sie jeden Pflicht-Workflow auf diesem Commit auf Grün.** Die Prüfung in §2.4 braucht alle zwölf, die `scripts/release/check-release-ready.sh` auflistet; `release.yml` läuft vom Tag, die übrigen von `main`. Manche laufen nur, wenn sich ihre eigenen Pfade ändern. CodeQL und Conformity starten bei einem Release-Commit meist nicht, starten Sie sie also selbst:
 
 ```bash
 gh workflow run codeql.yml --ref main
 gh workflow run conformity.yml --ref main
-gh run list --workflow codeql.yml --commit "$(git rev-parse HEAD)" --limit 1
-gh run list --workflow conformity.yml --commit "$(git rev-parse HEAD)" --limit 1
+gh run list --commit "$(git rev-parse HEAD)" --limit 30
 ```
 
-Warten Sie, bis beide erfolgreich abgeschlossen sind, bevor Sie taggen, und
-mergen Sie bis zur Veröffentlichung des Releases nichts anderes in `main`: Ein
-späterer Merge verschiebt `main` vom Release-Commit weg, und CI bricht einen
-noch laufenden Lauf auf demselben Branch ab.
+Starten Sie jeden anderen fehlenden auf dieselbe Weise und warten Sie auf alle. **Mergen Sie nichts weiter in `main`, bis das Release veröffentlicht ist:** Ein Merge verschiebt `main` hinter den Release-Commit, und die CI bricht einen noch laufenden Lauf auf dem Branch ab.
 
 ### 2.2 Das Tag signieren und pushen
 
-Taggen Sie den Squash-Commit aus §2.1, der in Ihrem Klon der HEAD von `main`
-ist:
+Taggen Sie den Squash-Commit, der in Ihrem Klon jetzt die Spitze von `main` ist:
 
 ```bash
 git tag -a -s vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
-Die Kombination `-a -s` erzeugt ein annotiertes, GPG-signiertes Tag. Ein
-fehlender oder gesperrter Signierschlüssel lässt bereits `git tag` scheitern,
-bevor etwas gepusht wird (§6). Der Push löst `.github/workflows/release.yml` aus, das baut, signiert, attestiert und
-veröffentlicht.
+Ohne Signaturschlüssel schlägt `git tag` fehl, bevor etwas gepusht wird. Pushen Sie nur Tags der Form `vX.Y.Z`: Ein Tag wie `vX.Y.Z-rc.1` startet dieselben drei Workflows.
 
-### 2.3 Bestätigen, dass der Release-Workflow abgeschlossen ist
-
-```bash
-gh run watch $(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
-```
-
-Der Workflow führt den Build (sdist + Wheel, danach ein CycloneDX-SBOM dieser
-Distributionen, das neben sie geschrieben wird), die schlüssellose
-cosign-Signierung, die Erzeugung und Verifizierung der SLSA-3-Provenienz, die
-Plattform-Archiv-Builds (darwin / linux / windows), die Archiv-Signierung mit
-einem aggregierten `SHA256SUMS`-Manifest und die finale Veröffentlichung des
-GitHub Release aus. Der Maintainer durchsucht das Protokoll des Jobs
-`publish GitHub Release` nach den Bestätigungen der Asset-Uploads.
-
-Der Job `publish GitHub Release` läuft in der Umgebung `release`, die die
-Genehmigung des Maintainers verlangt. Daher wartet der Lauf dort, sobald die
-vorherigen Jobs erfolgreich abgeschlossen sind. Genehmigen Sie ihn auf der
-Seite des Laufs (**Review deployments**) oder über die Shell:
+### 2.3 Bestätigen, dass der Release-Workflow durchgelaufen ist
 
 ```bash
 run_id=$(gh run list --workflow=release.yml --limit=1 --json databaseId --jq '.[0].databaseId')
+gh run watch "$run_id"
+```
+
+Er baut, signiert, erzeugt und verifiziert den Herkunftsnachweis, packt die Plattformarchive und wartet dann bei `publish GitHub Release`. Genehmigen Sie ihn auf der Seite des Laufs (**Review deployments**) oder in der Shell:
+
+```bash
 env_id=$(gh api repos/ahmed-g-gad/apothem/environments/release --jq .id)
 gh api -X POST "repos/ahmed-g-gad/apothem/actions/runs/${run_id}/pending_deployments" \
   -F "environment_ids[]=${env_id}" -f state=approved -f comment="vX.Y.Z"
 ```
 
-Der Tag-Push startet außerdem die Workflows für npm und die VS Code-Erweiterung.
-Deren Veröffentlichungsjobs warten auf dieselbe Genehmigung, bis Sie §2.4
-erreichen.
+Lassen Sie die Läufe für npm und VS Code warten, bis §2.4 besteht.
 
-### 2.4 Die npm-Veröffentlichung bestätigen
+### 2.4 Die Veröffentlichung auf npm bestätigen
 
-Der Tag-Push führt auch `publish-npm.yml` neben `release.yml` aus. Der npm-Workflow wartet nicht auf den Release-Workflow; die Genehmigung der Umgebung `release` ist das Gate. Sobald der Release-Workflow aus §2.3 abgeschlossen ist, bestätigen Sie die Bereitschaft. Die Prüfung liest Releases, Workflow-Läufe und die veröffentlichte SBOM; richten Sie daher zuerst zwei Eingaben ein:
+**Prüfen Sie zuerst, dass das Release bereit ist.** Das Skript braucht zwei Dinge:
 
-- **`GH_TOKEN`.** Das Skript verweigert den Lauf ohne dieses Token, selbst wenn `gh` bereits angemeldet ist. Verwenden Sie ein feingranulares persönliches Zugriffstoken, das auf `ahmed-g-gad/apothem` beschränkt ist, mit **Actions: Read** (Workflow-Läufe) und **Contents: Read** (Releases). Die Prüfung schreibt nichts, daher ist keine Schreibberechtigung nötig. Ein Token aus `gh auth token` trägt jeden Geltungsbereich der Anmeldung; bevorzugen Sie daher das feingranulare Token.
-- **Die veröffentlichte SBOM.** Die Prüfung liest `dist/release-assets/sbom.cdx.json`, die CycloneDX-Datei, die das Release anhängt. Laden Sie die Kopie herunter, die das Release veröffentlicht hat, statt eines lokalen Builds.
+- **`GH_TOKEN`,** auch wenn `gh` angemeldet ist. Verwenden Sie ein feingranulares persönliches Zugriffstoken, beschränkt auf `ahmed-g-gad/apothem`, mit **Actions: Read** und **Contents: Read**. Die Prüfung schreibt nichts. Vermeiden Sie `gh auth token`, das jeden Scope Ihrer Anmeldung trägt.
+- **Die veröffentlichte SBOM,** nicht eine selbst gebaute.
 
 ```bash
 read -rs GH_TOKEN && export GH_TOKEN
@@ -271,129 +144,51 @@ gh release download vX.Y.Z --repo ahmed-g-gad/apothem \
 bash scripts/release/check-release-ready.sh vX.Y.Z
 ```
 
-Die Prüfung schlägt fehl, wenn das Release ein Entwurf oder eine Vorabversion ist, wenn ein erforderlicher Workflow für den Commit des Tags nicht grün ist, wenn die SBOM fehlt, wenn sie eine andere Version beschreibt oder wenn sie ein vendorisiertes Paket auslässt. Die Fehlermeldung nennt die Ursache.
+Die Prüfung schlägt fehl und nennt den Grund, wenn das Release ein Entwurf oder Vorab-Release ist, wenn ein Pflicht-Workflow auf dem Commit des Tags nicht grün ist oder wenn die SBOM fehlt, eine andere Version nennt oder ein mitgeliefertes Paket auslässt.
 
-Wenn die Prüfung besteht, genehmigen Sie den wartenden Lauf `Publish npm` auf
-dieselbe Weise wie in §2.3 (seine Lauf-ID stammt aus
-`gh run list --workflow=publish-npm.yml`). Der Workflow veröffentlicht
-`@ahmed-g-gad/apothem@X.Y.Z` über npm Trusted Publishing (OIDC) auf npmjs.com;
-im Repository ist kein Registry-Token gespeichert. Genehmigen Sie außerdem den
-wartenden Lauf `Publish VS Code Extension`. Er paketiert `apothem.vsix` und
-veröffentlicht es im Visual Studio Marketplace als `ahmed-g-gad.apothem-vscode`.
-Der Veröffentlichungsschritt läuft nur, solange die Repository-Variable
-`VSCODE_MARKETPLACE_READY` den Wert `true` hat und eine Zugangsberechtigung
-konfiguriert ist: die Variable `VSCE_AUTH=oidc` (Marketplace Trusted Publishing,
-kein gespeichertes Secret), die Variablen `VSCE_AUTH=entra`, `AZURE_CLIENT_ID`
-und `AZURE_TENANT_ID` (ein kurzlebiges Microsoft Entra ID-Token, kein
-gespeichertes Secret) oder das Secret `VSCE_PAT`. Ist keine davon konfiguriert,
-paketiert der Lauf die Erweiterung und überspringt die Veröffentlichung. Die
-Zugangsberechtigung ist ein Schalter, kein Wiederholungsversuch: Eine
-fehlgeschlagene Veröffentlichung auf einem Weg fällt nicht von selbst auf einen
-anderen zurück. Die Einrichtung jedes Wegs steht unten in
-[Marketplace-Veröffentlichung mit Trusted Publishing](#marketplace-veröffentlichung-mit-trusted-publishing)
-(bevorzugt) und
-[Marketplace-Veröffentlichung mit Microsoft Entra ID](#marketplace-veröffentlichung-mit-microsoft-entra-id).
+**Genehmigen Sie dann die beiden anderen Läufe** wie in §2.3. Ihre IDs erhalten Sie mit `--workflow=publish-npm.yml` und `--workflow=publish-vscode.yml`.
 
-Um nach einem fehlgeschlagenen Lauf erneut zu veröffentlichen, starten Sie den
-Workflow für dasselbe Tag
-(`gh workflow run publish-npm.yml --field tag=vX.Y.Z`). Er überspringt die
-Veröffentlichung, wenn die Version bereits in der Registry ist, weil
-npm-Versionen unveränderlich sind.
+- **npm** veröffentlicht über das vertrauenswürdige Veröffentlichen von npm; das Repository speichert kein npm-Token. Um es erneut zu versuchen, führen Sie `gh workflow run publish-npm.yml --field tag=vX.Y.Z` aus. Eine bereits veröffentlichte Version wird übersprungen.
+- **VS Code** veröffentlicht nur, solange die Repository-Variable `VSCODE_MARKETPLACE_READY` den Wert `true` hat und eine der Anmeldearten unten eingerichtet ist. Sonst packt der Workflow die Erweiterung, überspringt das Veröffentlichen und **endet trotzdem grün**, lesen Sie also die Anmerkungen des Laufs.
 
-#### Marketplace-Veröffentlichung mit Trusted Publishing
+| Anmeldeart | Einstellen | Gespeichertes Secret |
+|---|---|---|
+| [Trusted Publishing](#veröffentlichen-im-marketplace-mit-trusted-publishing) (bevorzugt) | `VSCE_AUTH=oidc` | Keines |
+| [Microsoft Entra ID](#veröffentlichen-im-marketplace-mit-microsoft-entra-id) | `VSCE_AUTH=entra`, `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` | Keines |
+| Persönliches Zugriffstoken | `VSCE_AUTH` nicht gesetzt | `VSCE_PAT` |
 
-Mit Trusted Publishing akzeptiert der Marketplace das GitHub-OIDC-Token dieses
-Repositorys direkt: `vsce publish --oidc` tauscht das Token des
-Veröffentlichungsjobs gegen eine kurzlebige Marketplace-Zugangsberechtigung.
-Es gibt kein gespeichertes Secret und keine Azure-Ressource, daher ist dies der
-bevorzugte Weg. Der Entra-Weg unten und das Secret `VSCE_PAT` bleiben als
-Alternativen bestehen, die der Operator auswählt.
+Der Workflow weicht nie von einer Anmeldeart auf eine andere aus. Eine fehlgeschlagene Veröffentlichung hat nichts veröffentlicht, ändern Sie also die Einstellung und führen Sie ihn für dasselbe Tag erneut aus. Sehen Sie zuerst auf die Marketplace-Seite, weil sich eine dort angekommene Version nicht zweimal veröffentlichen lässt.
 
-1. **Ein vsce-Release verwenden, das ihn unterstützt.** Auf diesem Weg prüft
-   der Veröffentlichungsjob vor dem Veröffentlichen das in `tools/vsce`
-   gesperrte vsce-Release und bricht mit einem Fehler ab, der das
-   Mindest-Release nennt, wenn die Sperre älter ist. Dependabot schlägt
-   vsce-Updates für diese Lockdatei vor; mergen Sie dasjenige, das das Minimum
-   erreicht, bevor Sie umschalten.
-2. **Die Richtlinie anlegen.** Melden Sie sich als Owner des Publishers an,
-   öffnen Sie
-   `https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad` und
-   fügen Sie unter **Trusted Publishing** eine Richtlinie hinzu:
-   - Richtlinienname: ein beliebiger Name, etwa `apothem-release`
-   - Repository-Eigentümer: `Ahmed-G-Gad`
-   - Repository: `apothem`
-   - Workflow: `publish-vscode.yml`
-   - Umgebung: `release`
+```bash
+gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
+```
 
-   Die Feldnamen sind die, die der VS Code-Veröffentlichungsleitfaden in seinem
-   Abschnitt zur Veröffentlichung mit GitHub Actions und Trusted Publishing
-   aufführt
-   (`https://code.visualstudio.com/api/working-with-extensions/publishing-extension`).
-   Unbestätigt: ob jeder Publisher den Tab Trusted Publishing bereits sieht.
-   Wenn Ihrer ihn nicht sieht, verwenden Sie den Entra-Weg.
-3. **Den Weg umschalten.** Lassen Sie `VSCODE_MARKETPLACE_READY` auf `true`
-   und setzen Sie den Selektor. Setzen Sie ihn, wenn kein Tag wartet, denn der
-   nächste Tag-Push veröffentlicht über diesen Weg.
+Ändern Sie diese Einstellungen nur, wenn kein Tag wartet: Die nächste Veröffentlichung verwendet sie.
+
+#### Veröffentlichen im Marketplace mit Trusted Publishing
+
+Der Marketplace akzeptiert die eigene GitHub-Identität des Workflows, es gibt also weder ein Secret noch ein Azure-Konto. Dafür braucht es vsce 4.1 oder neuer in `tools/vsce`; der Veröffentlichungsjob hält an, wenn es älter ist.
+
+1. Melden Sie sich als Owner des Publishers an, öffnen Sie `https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad` und fügen Sie unter **Trusted Publishing** eine Richtlinie hinzu: beliebiger Name, Repository-Eigentümer `Ahmed-G-Gad`, Repository `apothem`, Workflow `publish-vscode.yml`, Umgebung `release`. Die [Anleitung zum Veröffentlichen für VS Code](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) beschreibt die Felder.
+2. Wechseln Sie darauf und lassen Sie `VSCODE_MARKETPLACE_READY` auf `true`:
 
    ```bash
    gh variable set VSCE_AUTH --body oidc
    ```
 
-4. **Veröffentlichen.** Der nächste Tag-Push oder ein Start für ein bestehendes
-   Tag veröffentlicht über Trusted Publishing. Dieser Weg hat keinen
-   Probelauf: Die erste Veröffentlichung ist die Prüfung, und ein Start mit
-   `dry_run` warnt nur, dass nichts verifiziert wurde.
-5. **Bei einem Fehlschlag zurückfallen.** Löschen Sie den Selektor und starten
-   Sie erneut für dasselbe Tag; ist das Secret `VSCE_PAT` gesetzt, veröffentlicht
-   der Token-Weg. Eine fehlgeschlagene Veröffentlichung hat nichts
-   veröffentlicht, daher kann dasselbe Tag erneut gestartet werden.
+3. Veröffentlichen Sie. Dieser Weg hat keinen Probelauf: Mit `dry_run` warnt der Workflow nur, dass nichts geprüft wurde.
 
-   ```bash
-   gh variable delete VSCE_AUTH
-   ```
+Um diesen Weg zu verlassen, führen Sie `gh variable delete VSCE_AUTH` aus. Der Workflow verwendet dann `VSCE_PAT` oder überspringt das Veröffentlichen, wenn dieses Secret nicht gesetzt ist.
 
-#### Marketplace-Veröffentlichung mit Microsoft Entra ID
+#### Veröffentlichen im Marketplace mit Microsoft Entra ID
 
-Der Entra-Weg ersetzt das gespeicherte persönliche Zugriffstoken durch ein
-kurzlebiges Token. `publish-vscode.yml` fordert bei GitHub ein OIDC-Token an,
-die Aktion `Azure/login` tauscht es über eine föderierte Zugangsberechtigung
-gegen eine Entra-Anmeldung, und `vsce publish --azure-credential`
-veröffentlicht mit dem resultierenden Token. Es existiert kein Client-Secret.
-Das Secret `VSCE_PAT` bleibt als Rückfalloption bestehen, die der Operator
-auswählt; der Workflow wechselt nie von selbst darauf.
+Verwenden Sie das nur, wenn Trusted Publishing nicht verfügbar ist. Dafür braucht es einen Entra-Mandanten, eine App-Registrierung und eine Mitgliedschaft im Publisher. **Dieser Weg wurde noch für kein Release verwendet;** für die als „unbestätigt“ markierten Schritte gibt es keine Quelle, die sie klärt.
 
-Das in `tools/vsce` gepinnte vsce-Release unterstützt diesen Weg. Er erfordert
-einen Entra-Mandanten, eine Anwendungsregistrierung und eine
-Publisher-Mitgliedschaft, was Trusted Publishing oben nicht erfordert;
-verwenden Sie ihn, wenn Trusted Publishing für den Publisher nicht verfügbar
-ist.
+1. **Finden Sie die Konten:** den Eigentümer des Publishers (Tab Members der Publisher-Seite) und einen Entra-Mandanten, in dem Sie eine Anwendung registrieren können. Unbestätigt: ob deren Mandanten übereinstimmen müssen und ob die Azure-DevOps-Organisation `Ahmed-G-Gad` mit Entra verbunden sein muss. Prüfen Sie das zuerst, wenn Schritt 5 oder 6 fehlschlägt.
 
-1. **Die Voraussetzungen prüfen.** Ermitteln Sie das Konto, dem der Publisher
-   `ahmed-g-gad` gehört (der Tab Members unter
-   `https://marketplace.visualstudio.com/manage/publishers/ahmed-g-gad`), und
-   den Entra-Mandanten, in dem Sie Anwendungen registrieren können.
-   Unbestätigt: ob der Mandant des Publisher-Eigentümers mit dem Mandanten der
-   Anwendung übereinstimmen muss und ob die Azure DevOps-Organisation
-   `Ahmed-G-Gad` mit Entra verbunden sein muss (`dev.azure.com/Ahmed-G-Gad`,
-   Organization settings, Microsoft Entra). Keine Quelle nennt eines von
-   beiden. Wenn Schritt 5 oder 6 fehlschlägt, prüfen Sie diese Punkte zuerst.
+2. **Registrieren Sie die Anwendung** unter `https://entra.microsoft.com`, App registrations, New registration: Name `apothem-vscode-publish`, einzelner Mandant, keine Umleitungs-URI, kein Client-Secret, keine API-Berechtigung. Dafür brauchen Sie Eigentümerrechte an der Anwendung oder eine Rolle wie Application Administrator. Kopieren Sie die Application (client) ID und die Directory (tenant) ID.
 
-2. **Die Anwendung registrieren.** Öffnen Sie in
-   `https://entra.microsoft.com` App registrations und dann New registration.
-   Nennen Sie sie `apothem-vscode-publish`, wählen Sie einen einzelnen
-   Mandanten und lassen Sie die Umleitungs-URI leer. Kopieren Sie unter
-   Overview die Application (client) ID und die Directory (tenant) ID. Legen
-   Sie kein Client-Secret an und erteilen Sie keine API-Berechtigung. Der
-   Schritt erfordert Anwendungseigentümerrechte oder eine Entra-Rolle wie
-   Application Administrator.
-
-3. **Die föderierte Zugangsberechtigung hinzufügen.** Öffnen Sie in dieser
-   Anwendung Certificates & secrets, Federated credentials, Add credential, und
-   wählen Sie das Szenario „GitHub Actions deploying Azure resources“. Geben
-   Sie die Organisation `Ahmed-G-Gad`, das Repository `apothem`, den
-   Entitätstyp `Environment`, den Umgebungsnamen `release` und den Namen der
-   Zugangsberechtigung `apothem-release` ein. Die erzeugten Felder müssen
-   lauten:
+3. **Fügen Sie die Verbundanmeldeinformation hinzu** unter Certificates & secrets, Federated credentials, mit dem Szenario „GitHub Actions deploying Azure resources“: Organisation `Ahmed-G-Gad`, Repository `apothem`, Entitätstyp `Environment`, Umgebung `release`, Name der Anmeldeinformation `apothem-release`. Die Felder müssen exakt so lauten, einschließlich Groß- und Kleinschreibung:
 
    ```text
    issuer:   https://token.actions.githubusercontent.com
@@ -401,18 +196,7 @@ ist.
    audience: api://AzureADTokenExchange
    ```
 
-   Der Abgleich ist exakt und unterscheidet Groß- und Kleinschreibung. Wenn
-   eine spätere Anmeldung mit AADSTS700213 oder AADSTS7002138 fehlschlägt,
-   vergleichen Sie die Zugangsberechtigung mit der Zeile `subject claim`, die
-   `Azure/login` in das Job-Protokoll schreibt. AADSTS70021 direkt nach dem
-   Anlegen bedeutet, dass sich die Zugangsberechtigung noch nicht verbreitet
-   hat; warten Sie einige Minuten und versuchen Sie es erneut.
-
-4. **Die Repository-Variablen setzen.** Solange `VSCODE_MARKETPLACE_READY`
-   den Wert `true` hat, ist der Entra-Weg aktiv, sobald alle drei gesetzt sind;
-   setzen Sie sie daher, wenn kein Release-Tag auf Genehmigung wartet. Ohne
-   `VSCODE_MARKETPLACE_READY=true` meldet sich nichts an, und der Lauf
-   überspringt die Veröffentlichung.
+4. **Setzen Sie die Variablen.** Steht `VSCODE_MARKETPLACE_READY` auf `true`, ist der Weg aktiv, sobald alle drei gesetzt sind. Ist eine ID leer, warnt der Lauf und verwendet `VSCE_PAT`, oder er veröffentlicht nichts und endet trotzdem grün.
 
    ```bash
    gh variable set AZURE_CLIENT_ID --body "<application-client-id>"
@@ -420,144 +204,49 @@ ist.
    gh variable set VSCE_AUTH --body entra
    ```
 
-   Lassen Sie `VSCODE_MARKETPLACE_READY` und `VSCE_PAT` unverändert. Wenn
-   `VSCE_AUTH` den Wert `entra` hat, `AZURE_CLIENT_ID` oder `AZURE_TENANT_ID`
-   aber leer ist, protokolliert der Workflow eine Warnung, unabhängig davon, ob
-   `VSCE_PAT` gesetzt ist, und verwendet den Entra-Weg nicht. Er verwendet dann
-   das Secret `VSCE_PAT`, sofern es gesetzt ist; ohne Secret veröffentlicht er
-   nichts, und der Lauf endet trotzdem grün; achten Sie daher auf die Warnung.
-
-5. **Den Probelauf ausführen.** Starten Sie den Workflow für ein bestehendes
-   Release-Tag mit gesetztem `dry_run`. Auf dem Entra-Weg meldet er sich an,
-   gibt das Azure DevOps-Profil aus und verifiziert den Publisher-Zugriff, ohne
-   zu veröffentlichen. Der Token-Weg hat keinen Probelauf: Zeigt das Protokoll
-   `Marketplace credential mode: pat`, endet der Lauf grün mit einer Warnung
-   und hat nichts verifiziert. Genehmigen Sie den wartenden Lauf der Umgebung
-   `release`.
+5. **Führen Sie einen Probelauf** auf einem vorhandenen Tag aus und genehmigen Sie ihn. Er meldet sich an und prüft Ihren Zugriff, ohne zu veröffentlichen.
 
    ```bash
    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z -f dry_run=true
    ```
 
-   Erwartet: `Marketplace credential mode: entra`, eine Zeile `subject claim`,
-   die dem Subjekt aus Schritt 3 entspricht, sowie die Profil-Werte `id` und
-   `displayName`, die der erste Probelauf-Schritt ausgibt. Der
-   Verifizierungsschritt schlägt erwartungsgemäß bis Schritt 6 mit einem 403
-   fehl. Unbestätigt: dass eine Anmeldung ohne Azure-Abonnement über die
-   Azure CLI ein Token für den Marketplace liefert. Dieser Lauf ist der erste
-   Test dafür. Schlägt er hier fehl, registrieren Sie stattdessen eine
-   benutzerseitig zugewiesene verwaltete Identität in einem Abonnement; das ist
-   der Weg, den Microsoft dokumentiert.
+   Erwarten Sie `Marketplace credential mode: entra` (`pat` heißt, dass nichts geprüft wurde), eine Zeile `subject claim`, die dem Subject aus Schritt 3 entspricht, und eine Profil-`id`. Der Verifizierungsschritt schlägt bis Schritt 6 mit 403 fehl. Unbestätigt: dass eine Anmeldung ohne Azure-Abonnement ein Marketplace-Token erhalten kann. Kann sie das nicht, verwenden Sie eine benutzerseitig zugewiesene verwaltete Identität in einem Abonnement, den Weg, den Microsoft dokumentiert.
 
-6. **Die Anwendung zum Publisher hinzufügen.** Melden Sie sich im Tab Members
-   aus Schritt 1 als Owner des Publishers an und fügen Sie ein Mitglied mit der
-   Profil-`id` aus Schritt 5 und der Rolle Contributor hinzu. Unbestätigt: die
-   Feldbezeichnung des Dialogs und ob er die ID akzeptiert, bevor die Anwendung
-   Mitglied einer Azure DevOps-Organisation ist. Azure DevOps fügt
-   Anwendungsidentitäten in der Regel pro Organisation hinzu. Lehnt der Dialog
-   die ID ab, fügen Sie den Dienstprinzipal der Organisation `Ahmed-G-Gad` hinzu
-   (Organization settings, Users, mit der Object ID der Enterprise application)
-   und versuchen Sie es erneut. Ebenfalls unbestätigt: ob das Profil vor dem
-   ersten Azure DevOps-Aufruf der Identität existiert.
+6. **Fügen Sie die Anwendung dem Publisher hinzu.** Fügen Sie als Publisher-Owner im Tab Members ein Mitglied mit der Profil-`id` aus Schritt 5 und der Rolle Contributor hinzu. Unbestätigt: ob der Dialog die ID annimmt, bevor die Anwendung zu einer Azure-DevOps-Organisation gehört. Wenn nicht, fügen Sie den Dienstprinzipal zu `Ahmed-G-Gad` hinzu (Organization settings, Users, mit der Object ID der Enterprise application) und versuchen Sie es erneut.
 
-7. **Den Probelauf wiederholen.** Der Verifizierungsschritt gelingt nun mit
-   „verification succeeded for the publisher“; seine Meldungen sprechen
-   weiterhin von Personal Access Token, weil das Entra-Token denselben Pfad
-   nimmt. Die Prüfung belegt die Publisher-Mitgliedschaft (Creator, Owner,
-   Contributor oder Reader), nicht Veröffentlichungsrechte. Unbestätigt: dass
-   Contributor genügt, um ein Update zu veröffentlichen. Microsofts
-   Rollenbeschreibung sagt, dass es genügt, und keine Quelle zeigt eine
-   Veröffentlichung damit; daher ist die erste echte Veröffentlichung der
-   Beweis.
+7. **Wiederholen Sie den Probelauf.** Er sagt jetzt „verification succeeded for the publisher“ und erwähnt weiterhin ein Personal Access Token. Das belegt die Mitgliedschaft, nicht das Recht zu veröffentlichen. Unbestätigt: dass Contributor ausreicht. Die erste echte Veröffentlichung ist also der Beweis.
 
-8. **Ein Release veröffentlichen.** Taggen Sie wie in §2.2 und genehmigen Sie
-   den Lauf. Der Schritt
-   `Publish to Visual Studio Marketplace (Entra ID)` läuft, sein
-   Umgebungs-Header führt nur `AZURE_TENANT_ID` auf, der Token-Rückfallschritt
-   wird übersprungen, und vsce gibt `DONE Published ahmed-g-gad.apothem-vscode`
-   aus. Die Marketplace-Galerie führt die neue Version nach etwa vier Minuten
-   auf.
+8. **Veröffentlichen Sie.** vsce gibt `DONE Published ahmed-g-gad.apothem-vscode` aus. Der Marketplace führt die Version einige Minuten später auf.
 
-9. **Über das Token entscheiden.** Behalten Sie `VSCE_PAT` bis zur ersten
-   erfolgreichen Entra-Veröffentlichung und löschen Sie das Secret dann, wenn
-   keine Rückfalloption gewünscht ist. Sobald es entfernt ist, lässt eine
-   gelöschte oder leere Entra-Variable den Lauf ohne Veröffentlichung grün
-   enden: mit einer Warnung, wenn `VSCE_AUTH` noch `entra` ist, und nur mit dem
-   Überspringen-Hinweis, wenn nicht. Lesen Sie nach jedem Tag die Annotationen
-   des Laufs. Um eine Rückfalloption über die Abschaffung globaler persönlicher
-   Zugriffstoken hinaus zu behalten, erstellen Sie ein auf die Organisation
-   beschränktes Token für `Ahmed-G-Gad` mit dem benutzerdefinierten
-   Geltungsbereich Marketplace Manage und der kürzesten Ablaufzeit, die Sie
-   akzeptieren, und speichern Sie es als `VSCE_PAT`. Unbestätigt: Die
-   Portal-Bezeichnungen in diesem Schritt stammen aus dem Gedächtnis, nicht aus
-   einer Primärquelle; Microsoft bezeichnet auf die Organisation beschränkte
-   Token als vorübergehende Notlösung und kann aufhören, sie anzuerkennen; und
-   Microsofts Seiten widersprechen sich beim Abschaffungsdatum globaler Token.
+9. **Entscheiden Sie über `VSCE_PAT`.** Behalten Sie es bis zur ersten erfolgreichen Veröffentlichung über Entra und löschen Sie es dann, sofern Sie keine Rückfalloption wollen. Microsoft stellt Tokens ein, die alle Organisationen abdecken, und nennt enger gefasste eine vorübergehende Umgehungslösung. Beschränken Sie ein Rückfall-Token auf die Organisation `Ahmed-G-Gad`, mit dem benutzerdefinierten Scope Marketplace Manage und der kürzesten Ablaufzeit, die Sie akzeptieren.
 
-10. **Auf das Token zurückfallen.** Löschen Sie den Selektor, starten Sie
-    erneut und genehmigen Sie dann den Lauf. Eine fehlgeschlagene
-    Entra-Veröffentlichung hat nichts veröffentlicht, daher kann dasselbe Tag
-    erneut gestartet werden; prüfen Sie zuerst die Marketplace-Seite, denn eine
-    gelandete Version kann nicht zweimal veröffentlicht werden.
+| Fehler | Prüfen |
+|---|---|
+| `AADSTS700213` oder `AADSTS7002138` | Die Anmeldeinformation gegen die Zeile `subject claim`, die `Azure/login` protokolliert |
+| `AADSTS70021` kurz nach der Einrichtung | Warten Sie ein paar Minuten; die Anmeldeinformation ist noch nicht aktiv |
+| „Can not acquire a Microsoft Entra ID access token“ | Den Schritt `Sign in to Microsoft Entra ID` und die Verbundanmeldeinformation. Ist die Anmeldung grün, entfernen Sie `AZURE_TENANT_ID` aus dem `env` des vsce-Schritts. |
+| „InvalidAccessException“ oder „not allowed“ | Die Profil-`id` gegen den Tab Members |
+| 403 im Verifizierungsschritt des Probelaufs | Die Anwendung hat noch keine Rolle |
 
-    ```bash
-    gh variable delete VSCE_AUTH
-    gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z
-    ```
+Kennen Sie die Grenzen, bevor Sie diesen Weg wählen:
 
-Wenn die Entra-Veröffentlichung fehlschlägt, lesen Sie das Schrittprotokoll:
+- Jeder Schritt des Veröffentlichungsjobs kann ein Identitätstoken anfordern, egal welchen Weg Sie verwenden. Das Token ist an die Umgebung `release` gebunden, die Ihre Genehmigung braucht.
+- Diese Umgebung hat keine Branch- oder Tag-Richtlinie, daher kann jede Ref, die Sie genehmigen, ein solches Token erhalten. Bevor Sie sie auf Tags der Form `v*.*.*` beschränken, prüfen Sie, was `release.yml` und `publish-npm.yml` auslösen.
+- Das Umbenennen oder Verschieben des Repositorys ändert das Subject und macht die Anmeldeinformation ohne Warnung ungültig. Kopieren Sie das neue Subject aus dem Protokoll von `Azure/login`.
 
-- Eine Meldung, die mit „Can not acquire a Microsoft Entra ID access token“
-  beginnt, bedeutet, dass die Anmeldung oder die Kette der Zugangsberechtigungen
-  fehlgeschlagen ist. Prüfen Sie zuerst den Schritt
-  `Sign in to Microsoft Entra ID` und die föderierte Zugangsberechtigung. Ist
-  die Anmeldung grün, entfernen Sie `AZURE_TENANT_ID` aus dem `env` des
-  vsce-Schritts im Workflow; GitHubs eigener Release-Workflow für Erweiterungen
-  exportiert es nicht.
-- „InvalidAccessException“ oder „not allowed“ bedeutet, dass die Identität des
-  Tokens kein Publisher-Mitglied ist. Vergleichen Sie die Profil-`id` aus dem
-  Probelauf mit dem Tab Members.
-- Ein 403 aus dem Verifizierungsschritt des Probelaufs bedeutet, dass die
-  Anwendung noch keine Rolle hat.
+### 2.5 Den Pin der Vorlagen-Digests auffrischen
 
-Für diesen Weg gelten drei Einschränkungen:
+Setzen Sie in der nächsten Änderung an `main` in `tests/unit/test_template_digests.py` die Werte `_LATEST_RELEASE` und `_LATEST_RELEASE_DIGESTS` auf das neue Release und den Digest jeder reinen Textvorlage, die es ausgeliefert hat:
 
-- `id-token: write` wird dem gesamten Veröffentlichungsjob gewährt, daher kann
-  jeder Schritt darin ein OIDC-Token anfordern, auch im Token-Modus. Das
-  Subjekt des Tokens ist an die Umgebung `release` gebunden, die die
-  Genehmigung eines Reviewers verlangt.
-- Die Umgebung `release` hat keine Deployment-Richtlinie für Branches oder
-  Tags, daher kann jede Ref, die ein Maintainer genehmigt, das
-  Umgebungs-Subjekt-Token erhalten. Eine Beschränkung auf `v*.*.*`-Tags
-  erfordert zuerst eine Prüfung dessen, was `release.yml` und
-  `publish-npm.yml` starten.
-- Eine Umbenennung oder Übertragung des Repositorys ändert das Format des
-  OIDC-Subjekts und bricht die föderierte Zugangsberechtigung stillschweigend.
-  Kopieren Sie nach jeder Umbenennung das Subjekt aus dem `Azure/login`-Protokoll
-  erneut in die Zugangsberechtigung.
+```bash
+git show vX.Y.Z:<template path> | sha256sum
+```
 
-### 2.5 Den Template-Digest-Pin aktualisieren
+Hat sich eine Vorlage geändert, fügen Sie auch ihren vorherigen Digest zu `earlier_digests` des Manifesteintrags hinzu. Der CI-Job `release-preflight` schlägt fehl, bis das erledigt ist.
 
-Sobald das Tag existiert, setzen Sie `_LATEST_RELEASE` und
-`_LATEST_RELEASE_DIGESTS` in `tests/unit/test_template_digests.py` auf das neue
-Release und den SHA-256-Digest jedes Klartext-Templates, wie dieses Release es
-ausgeliefert hat (`git show vX.Y.Z:<template path> | sha256sum`). Tun Sie dies
-in der nächsten Änderung an `main`, und fügen Sie den vorherigen Digest zu den
-`earlier_digests` des Manifest-Eintrags hinzu, wenn sich das Template geändert
-hat. Der CI-Job `release-preflight` checkt jedes Tag aus und schlägt daher mit
-den Tag-Namen fehl, bis der Pin aktualisiert ist.
+### 2.6 Die Badges, die Site und den Kanal-Smoketest auffrischen
 
-### 2.6 Die Badges, die Website und den Kanal-Smoke-Test aktualisieren
-
-Der Badges-Workflow liest nach jedem CI-Lauf auf `main` das neueste Tag mit
-`git describe`. CI für den Release-Commit war fertig, bevor das Tag existierte,
-daher nennt das veröffentlichte Release-Badge noch das vorherige Release.
-Starten Sie drei Workflows von Hand, in dieser Reihenfolge, sobald die
-Veröffentlichungen auf npm und im Marketplace aus §2.4 abgeschlossen sind.
-Jeder muss erfolgreich sein, bevor Sie den nächsten starten: Die
-Veröffentlichung der Website kopiert die Badges aus dem neuesten erfolgreichen
-Badges-Lauf, und der Kanal-Smoke-Test installiert von der veröffentlichten
-Website und aus den Registrys.
+Die CI auf dem Release-Commit lief, bevor das Tag existierte, daher nennt das Release-Badge noch die vorherige Version. Sind npm und der Marketplace fertig, führen Sie Folgendes der Reihe nach aus. Jeder Schritt muss vor dem nächsten erfolgreich sein: Die Site kopiert die Badges, und der Smoketest installiert von der Site und aus den Registries.
 
 ```bash
 gh workflow run badges.yml --ref main
@@ -569,35 +258,21 @@ gh run watch "$(gh run list --workflow channel-smoke.yml --event workflow_dispat
 curl -fsSL https://apothem.ahmedgad.com/badges/release.json
 ```
 
-`--event workflow_dispatch` hält den Badges-Lauf, den CI auf `main` von selbst
-startet, aus der Liste heraus. Ein gestarteter Lauf kann einige Sekunden
-brauchen, bis er in `gh run list` erscheint; prüfen Sie daher, dass der Lauf,
-dem jedes `gh run watch` folgt, der ist, den Sie gerade gestartet haben, und
-nicht ein früherer Start. Der letzte Befehl gibt JSON aus, dessen `message`
-`vX.Y.Z` ist.
+Ein neuer Lauf erscheint manchmal erst nach einigen Sekunden, prüfen Sie also, dass `gh run watch` den Lauf verfolgt, den Sie gerade gestartet haben. Der letzte Befehl gibt JSON aus, dessen `message` `vX.Y.Z` ist.
 
 ### 2.7 Die Sicherheitshinweise veröffentlichen, die das Release behebt
 
-Ein Release, das eine gemeldete Schwachstelle behebt, wird ausgeliefert,
-während sein Repository-Sicherheitshinweis noch ein Entwurf ist.
-Veröffentlichen Sie jeden erst, wenn die behobene Version auf npm live ist
-(`npm view @ahmed-g-gad/apothem version` gibt `X.Y.Z` aus), und erst, nachdem
-Sie ihn vollständig gelesen haben. Listen Sie die Entwürfe auf:
+Tun Sie das erst, nachdem `npm view @ahmed-g-gad/apothem version` den Wert `X.Y.Z` ausgibt. Listen Sie die Entwürfe auf:
 
 ```bash
 gh api "repos/Ahmed-G-Gad/apothem/security-advisories?state=draft" \
   --jq '.[] | [.ghsa_id, .severity, .summary] | @tsv'
 ```
 
-Für jeden Entwurf, den dieses Release behebt:
+Für jeden, den dieses Release behebt:
 
-1. Lesen Sie seine Beschreibung. Der Text unter Patches nennt `X.Y.Z` als
-   behobene Version und gibt den Upgrade-Schritt an, und kein
-   `TODO(clarify)` ist übrig. Bearbeiten Sie ihn andernfalls auf der Seite des
-   Hinweises.
-2. Setzen Sie die gepatchte Version für jedes betroffene Paket. Die API ersetzt
-   die gesamte Liste `vulnerabilities`; senden Sie daher jeden Eintrag mit
-   gesetztem `patched_versions` zurück:
+1. **Lesen Sie ihn durch.** Der Text unter Patches nennt `X.Y.Z` und den Aktualisierungsschritt, und kein `TODO(clarify)` ist übrig. Korrigieren Sie es andernfalls auf der Seite des Sicherheitshinweises.
+2. **Setzen Sie die korrigierte Version bei jedem Paket.** Die API ersetzt die ganze Liste, senden Sie also jeden Eintrag zurück:
 
    ```bash
    ghsa=GHSA-xxxx-xxxx-xxxx
@@ -607,107 +282,66 @@ Für jeden Entwurf, den dieses Release behebt:
          --input - --jq '.vulnerabilities'
    ```
 
-   Die Ausgabe des ersten Aufrufs geht über eine Pipe direkt in den zweiten,
-   sodass keine Datei in Ihrem Klon zurückbleibt. Die Ausgabe listet jedes
-   Paket mit `patched_versions` `X.Y.Z` auf.
-3. Veröffentlichen Sie ihn:
+   Die Ausgabe zeigt für jedes Paket `patched_versions` `X.Y.Z`.
+3. **Veröffentlichen Sie ihn.** Der Befehl gibt `published` aus:
 
    ```bash
    gh api -X PATCH "repos/Ahmed-G-Gad/apothem/security-advisories/${ghsa}" \
      -f state=published --jq '.state'
    ```
 
-   Der Befehl gibt `published` aus.
+Prüfen Sie dann, ob sich eine Antwort bei [OpenSSF Best Practices](/docs/security/openssf-best-practices) geändert hat.
 
-## 3. Distributionsoberflächen
+## 3. Vertriebswege
 
-Jede Oberfläche hat einen Verifizierungsbefehl, der die Frage „Ist das Release
-hier gelandet?“ beantwortet:
+Ist das Release überall angekommen?
 
-| # | Oberfläche | Artefakt | Verifizierung |
-|---|---|---|---|
-| 1 | GitHub Release (Python-Distributionen) | `apothem-X.Y.Z.tar.gz` (sdist) + `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` enthält beide Dateinamen |
-| 2 | GitHub Release (SBOM) | `sbom.cdx.json` + `sbom.cdx.json.cosign.bundle` | die Asset-Liste enthält beide; das `metadata.component.purl` des SBOM ist `pkg:pypi/apothem@X.Y.Z`, und seine Komponenten umfassen jedes Paket in `src/apothem/_vendor/vendor.txt` |
-| 3 | GitHub Release (Signaturen) | ein `<asset>.cosign.bundle` je sdist, Wheel, SBOM, VS Code-Erweiterung, Plattformarchiv und `SHA256SUMS` (frühere Releases benennen die Archiv- und `SHA256SUMS`-Bundles `<asset>.sig`) | `cosign verify-blob` mit der exakten Identität aus §5.5 endet mit 0 |
-| 4 | GitHub Release (Provenienz) | `provenance.intoto.jsonl` | `bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>` endet mit 0 und gibt `chain OK (4 of 4 layers verified: ...)` aus (§5.5) |
-| 5 | GitHub Release (Plattformarchive) | `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` | die Asset-Liste enthält jedes Archiv plus `SHA256SUMS`. Die darwin- und linux-Archive sind dieselben Bytes unter zwei Namen (die Laufzeit ist plattformneutral; `--platform` wählt nur tar.gz oder zip), daher zeigen ihre `SHA256SUMS`-Zeilen denselben Digest zweimal |
-| 6 | GitHub Release (VS Code-Erweiterung) | `apothem.vsix` + `apothem.vsix.cosign.bundle` | die Asset-Liste enthält beide; `code --install-extension apothem.vsix` installiert sie. Releases aus der Zeit, bevor der Release-Workflow die Erweiterung paketierte, enthalten keines von beiden |
-| 7 | npmjs.com | `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` gibt `X.Y.Z` zurück; `npx @ahmed-g-gad/apothem@X.Y.Z --version` gibt `Apothem, version X.Y.Z` aus |
-| 8 | Pages (Skript-Installer) | `install.sh` / `install.ps1` auf der Dokumentationsseite | `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` gibt den Skript-Header zurück |
-| 9 | Visual Studio Marketplace | `ahmed-g-gad.apothem-vscode` Version `X.Y.Z` | die Marketplace-Seite der Erweiterung führt `X.Y.Z` auf; `code --install-extension ahmed-g-gad.apothem-vscode` installiert sie |
-
-Das GitHub Release ist die kanonische Artefaktoberfläche; das npm-Paket und die
-Skript-Installer sind die darauf aufsetzenden Installationspfade. Die
-npm-Veröffentlichung läuft beim selben Tag-Push neben dem Release-Workflow.
+| # | Oberfläche | Prüfen |
+|---|---|---|
+| 1 | GitHub Release: `apothem-X.Y.Z.tar.gz`, `apothem-X.Y.Z-py3-none-any.whl` | `gh release view vX.Y.Z --json assets --jq '.assets[].name'` listet beide und alles aus den Zeilen 2 bis 6 auf |
+| 2 | SBOM: `sbom.cdx.json` | `metadata.component.purl` ist `pkg:pypi/apothem@X.Y.Z`, und die Komponenten enthalten jedes Paket aus `src/apothem/_vendor/vendor.txt` |
+| 3 | Signaturen: `<asset>.cosign.bundle` für sdist, Wheel, SBOM, VS-Code-Paket, jedes Archiv und `SHA256SUMS` | Der Befehl in §5.5 |
+| 4 | Herkunftsnachweis: `provenance.intoto.jsonl` | Der Befehl in §5.5 |
+| 5 | Archive: `apothem-vX.Y.Z-darwin.tar.gz`, `apothem-vX.Y.Z-linux.tar.gz`, `apothem-vX.Y.Z-windows.zip` und `SHA256SUMS` | Alle aufgeführt. Die darwin- und linux-Archive sind byteidentisch, daher erscheint ein Digest zweimal. |
+| 6 | VS-Code-Paket: `apothem.vsix` | `code --install-extension apothem.vsix` installiert es |
+| 7 | npm: `@ahmed-g-gad/apothem@X.Y.Z` | `npm view @ahmed-g-gad/apothem version` gibt `X.Y.Z` aus |
+| 8 | Installationsskripte auf der Site | `curl -fsSL https://apothem.ahmedgad.com/install.sh \| head -n 1` gibt die erste Zeile des Skripts aus |
+| 9 | Visual Studio Marketplace | Die Seite der Erweiterung listet `X.Y.Z`; `code --install-extension ahmed-g-gad.apothem-vscode` installiert sie |
 
 ## 4. CHANGELOG-Disziplin
 
-`CHANGELOG.md` trägt einen Abschnitt pro Release nach der
-Keep-a-Changelog-Konvention. Die CHANGELOG-Bearbeitung des Release-Commits:
+Ein Abschnitt je Release, im Format von Keep a Changelog:
 
-- Bestätigt, dass der Versionsabschnitt die Überschrift `## [X.Y.Z] - YYYY-MM-DD`
-  verwendet (ein Bindestrich; `bump_version.py` schreibt sie, und
-  `extract_release_notes.py` gleicht das Präfix `## [X.Y.Z]` ab).
-- Braucht für die Seite des GitHub Release keine Kürzung. GitHub lehnt einen
-  Release-Text über 125.000 Zeichen ab, daher kürzt `extract_release_notes.py`
-  im Release-Job einen längeren Abschnitt auf 120.000: Es behält die
-  `###`-Überschriften, kürzt Einträge auf ihre fett gesetzten Titel (Security
-  und den Abschnitt zum Datenverlust zuletzt), lässt Einträge nur weg, wenn
-  Titel nicht genügen, sagt, wie viele es ausgelassen hat, und verlinkt die
-  vollständigen Notes in der getaggten `CHANGELOG.md`. Es kürzt nur Notes, die
-  aus `###`-Abschnitten mit `- `-Einträgen bestehen, deren weitere Zeilen mit
-  zwei Leerzeichen beginnen. Enthalten Notes, die gekürzt werden müssen, eine
-  andere Zeile (Text vor der ersten Überschrift, eine `####`-Überschrift, einen
-  Absatz, ein anderes Listenzeichen, einen Tab, eine Trennlinie oder
-  Überschriften-Unterstreichung, einen Code-Zaun, einen HTML-Block oder eine
-  Linkdefinition), bricht es mit einem Fehler ab, der die Zeile nennt. Ein
-  CI-Test schickt jedes Release in der `CHANGELOG.md` hindurch, sodass eine
-  solche Zeile vor dem Tag scheitert.
-- Bestätigt, dass die Standardüberschriften — Added, Changed, Deprecated,
-  Removed, Fixed, Security — verwendet werden, wo zutreffend. Leere Überschriften
-  werden aus der gerenderten Datei entfernt.
-- Erfasst **Fähigkeiten**, nicht die Implementierung. Nur Domänensprache; keine
-  plan-internen Referenzen; keine Commit-Hashes; keine Plan- oder
-  Phasenbezeichner.
+- **Überschrift:** `## [X.Y.Z] - YYYY-MM-DD`, mit Bindestrich. `bump_version.py` schreibt sie.
+- **Gruppen:** Added, Changed, Deprecated, Removed, Fixed, Security. Lassen Sie leere weg.
+- **Einträge:** was sich für den Benutzer geändert hat, in klaren Worten. Keine Commit-Hashes und keine internen Planungsnamen.
+- **Form:** `###`-Überschriften und `- `-Einträge, deren weitere Zeilen mit zwei Leerzeichen beginnen, nichts anderes.
 
-Ein CHANGELOG-Abschnitt, der die Prüfung durch den Maintainer überstanden hat,
-dient als Release-Notes-Anker für die Ankündigungserzählung.
+GitHub lehnt Release Notes über 125.000 Zeichen ab. Der Release-Job kürzt einen längeren Abschnitt auf 120.000: Er kürzt Einträge auf ihre fett gesetzten Titel, Security zuletzt, und verlinkt den vollständigen Text. Er bricht mit einem Fehler ab, wenn eine Zeile nicht der oben beschriebenen Form entspricht. Ein CI-Test lässt die Notes jedes Releases durch ihn laufen, sodass Sie es vor dem Tag erfahren.
 
-Nachdem das Release gemergt ist, ist der Abschnitt der Version geschlossen. Ein
-Branch, der vor dem Release abgezweigt wurde, kann das Release ohne Konflikt
-hineinmergen und seinen Eintrag im veröffentlichten Abschnitt zurücklassen;
-verschieben Sie daher jeden solchen Eintrag nach dem Merge von Hand zurück
-unter `[Unreleased]`. Die Prüfung `quality / ubuntu-latest /
-py3.12` führt `check_changelog_released_sections.py` aus, das einen Pull
-Request scheitern lässt, der einen veröffentlichten Abschnitt ändert, und ihn
-nennt. CI läuft auf einem Pull Request nicht erneut, wenn sich main bewegt, und
-ein erneutes Ausführen seiner Prüfungen testet denselben alten Merge; mergen
-Sie daher nach einem Release main in jeden offenen Pull Request (oder
-schließen und öffnen Sie ihn erneut), bevor er gemergt wird. Dieselbe Prüfung
-läuft bei jedem Push auf main gegen die Spitze vor dem Push und meldet einen
-Abschnitt, der sich dort geändert hat; ein Push-Lauf, den ein neuerer Push
-abbricht, prüft nichts. Eine bewusste Korrektur veröffentlichter Notes
-besteht, wenn ein Commit den Trailer
-`Changelog-Released-Edit: <version> <reason>` trägt, der nur den Abschnitt
-dieser Version freigibt. Git liest Trailer aus dem letzten Absatz einer
-Nachricht; wird dieser Pull Request per Squash gemergt, beenden Sie die
-Squash-Nachricht daher mit dem Trailer, neben `Signed-off-by`.
+**Ein veröffentlichter Abschnitt ist geschlossen.** Ein vor dem Release abgezweigter Branch kann sauber mergen und seinen Eintrag trotzdem im veröffentlichten Abschnitt hinterlassen. Nach jedem Release:
 
-## 5. Installationspfad-Smoke-Test
+1. Mergen Sie `main` in jeden offenen Pull Request oder schließen und öffnen Sie ihn erneut. Die CI läuft nicht von selbst erneut, wenn sich `main` bewegt, und das erneute Ausführen alter Prüfungen testet den alten Merge.
+2. Verschieben Sie jeden Eintrag, der im veröffentlichten Abschnitt gelandet ist, wieder unter `[Unreleased]`.
 
-Nachdem beide Stufen abgeschlossen sind, führt der Maintainer den Smoke-Test
-aus. Der Smoke-Test ist die kanonische Verifizierung, dass die
-benutzerseitigen Installationsbefehle antworten.
+`check_changelog_released_sections.py` lässt einen Pull Request fehlschlagen, der einen veröffentlichten Abschnitt ändert. Um veröffentlichte Notes absichtlich zu korrigieren, beenden Sie die Commit-Nachricht und die Squash-Nachricht mit diesem Trailer neben `Signed-off-by`:
 
-### 5.1 Claude Code-Plugin
+```text
+Changelog-Released-Edit: <version> <reason>
+```
+
+## 5. Smoketest der Installationswege
+
+Wenn alle drei Workflows fertig sind, führen Sie jeden Installationsbefehl für Benutzer aus. Notieren Sie für jeden PASS oder FAIL in Ihrem Release-Protokoll.
+
+### 5.1 Claude-Code-Plugin
 
 ```text
 /plugin marketplace add ahmed-g-gad/apothem
 /plugin install apothem@apothem
 ```
 
-Erwartet: Das Plugin wird installiert, und die `apothem`-Befehle sind innerhalb
-von Claude Code verfügbar.
+Das Plugin wird installiert und seine Befehle erscheinen.
 
 ### 5.2 Node.js (npx)
 
@@ -715,11 +349,9 @@ von Claude Code verfügbar.
 npx @ahmed-g-gad/apothem@X.Y.Z --version
 ```
 
-Erwartete Ausgabe: `Apothem, version X.Y.Z`.
+Dieser und die nächsten zwei geben `Apothem, version X.Y.Z` aus.
 
-### 5.3 Ein-Schritt-Skript-Installer (POSIX)
-
-Der Installer schreibt den Starter `apothem` nach `~/.local/bin` oder in das Verzeichnis, das `APOTHEM_BIN_DIR` nennt, sofern diese Variable gesetzt ist. Die Prüfung unten braucht dieses Verzeichnis in `PATH`. Ist das nicht der Fall, gibt der Installer die Zeile `export PATH` aus, die hinzugefügt werden muss. Solange dieses Verzeichnis nicht in `PATH` liegt, findet die Shell `apothem` nicht, und die Prüfung schlägt fehl. Kann der Installer den Starter nicht ablegen, gibt er eine Warnung aus und keine Zeile `export PATH`. Auf einem Host, der den Maintainer-Signaturschlüssel noch nicht hat, importiert die erste Zeile ihn; ohne diesen Schlüssel bricht der Installer ab.
+### 5.3 Ein-Schritt-Installationsskript (POSIX)
 
 ```bash
 curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import
@@ -727,11 +359,11 @@ curl -fsSL https://apothem.ahmedgad.com/install.sh | sh
 apothem --version
 ```
 
-Erwartete Ausgabe: `Apothem, version X.Y.Z`.
+Die erste Zeile importiert den Schlüssel des Maintainers, den das Installationsskript braucht. Der `apothem`-Befehl kommt nach `~/.local/bin` oder nach `APOTHEM_BIN_DIR`. Findet die Shell ihn nicht, fügen Sie die Zeile `export PATH` hinzu, die das Installationsskript ausgegeben hat.
 
-### 5.4 Ein-Schritt-Skript-Installer (Windows)
+### 5.4 Ein-Schritt-Installationsskript (Windows)
 
-Die erste Zeile importiert den Maintainer-Signaturschlüssel über Gits eigene `bash`, deren `gpg`-Schlüsselbund derjenige ist, den `git verify-tag` liest.
+Die erste Zeile importiert den Schlüssel über die eigene `bash` von Git, weil `git verify-tag` diesen Schlüsselbund liest.
 
 ```powershell
 & "$env:ProgramFiles\Git\bin\bash.exe" -c 'curl -fsSL https://github.com/ahmed-g-gad.gpg | gpg --import'
@@ -739,88 +371,40 @@ irm https://apothem.ahmedgad.com/install.ps1 | iex
 apothem --version
 ```
 
-Erwartete Ausgabe: `Apothem, version X.Y.Z`.
-
-### 5.5 Artefakt-Verifizierung (Lieferketten-Nachweis)
-
-Laden Sie jedes Asset in ein leeres Verzeichnis herunter und verifizieren Sie
-dann. Die Zertifikatsidentität ist der Release-Workflow bei genau diesem Tag.
-Identitätsprüfungen unterscheiden Groß- und Kleinschreibung, und die
-Zertifikate tragen den Eigentümer so, wie GitHub ihn meldet, `Ahmed-G-Gad`;
-ein kleingeschriebener Eigentümer schlägt daher fehl.
+### 5.5 Verifizierung der Artefakte (Lieferkettennachweis)
 
 ```bash
 mkdir release-vX.Y.Z && cd release-vX.Y.Z
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
-cosign verify-blob \
-  --bundle apothem-X.Y.Z-py3-none-any.whl.cosign.bundle \
-  --certificate-identity https://github.com/Ahmed-G-Gad/apothem/.github/workflows/release.yml@refs/tags/vX.Y.Z \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  apothem-X.Y.Z-py3-none-any.whl
-slsa-verifier verify-artifact \
-  --provenance-path provenance.intoto.jsonl \
-  --source-uri github.com/Ahmed-G-Gad/apothem \
-  --source-tag vX.Y.Z \
-  apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 bash ../scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all .
 ```
 
-Erwartet: `Verified OK`, `PASSED: SLSA verification passed` und
-`verify-provenance: chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`.
-Das Skript prüft in einem Lauf die Signatur des Release-Tags durch den
-Maintainer-Schlüssel, jedes Signatur-Bundle gegen den Commit, den dieses
-signierte Tag nennt, `SHA256SUMS` und die Provenienz. Die cosign- und
-SLSA-Prüfungen allein zeigen nicht, dass Sie die Dateien veröffentlicht haben:
-Der Release-Workflow signiert die Dateien jedes gepushten Tags. Mit
-`--require-all` braucht der Lauf `--tag vX.Y.Z` (`-Tag` für
-`verify-provenance.ps1`), das Release, das Sie prüfen wollten; ohne die Option
-liest das Skript das Tag aus dem Wheel-Namen. Es überspringt eine Prüfung,
-deren Werkzeug oder Datei fehlt, und gibt dann `partial check` mit den
-übersprungenen Prüfungen statt `chain OK` aus. Die Tag-Prüfung ist die Ausnahme, sobald `git` im `PATH` liegt: Sie schlägt fehl, statt übersprungen zu werden, wenn `gpg` fehlt oder das Remote nicht erreichbar ist; für eine Prüfung ohne Netz übergeben Sie `--git-repo` einen lokalen Klon, der das Tag enthält. Ohne `--require-all` endet eine
-Teilprüfung trotzdem mit 0; mit der Option (`-RequireAll` für
-`verify-provenance.ps1`) endet jede übersprungene Prüfung mit 1, sodass der
-Exit-Status allein eine vollständige von einer Teilprüfung unterscheidet.
+Ausgegeben werden muss `chain OK (4 of 4 layers verified: tag signature, cosign signatures, SHA256SUMS manifest, SLSA provenance)`. [Ein Release verifizieren](/docs/security#verify-a-release) erklärt das Teilergebnis, das Windows-Skript, die Offline-Prüfung und dieselben Schritte von Hand.
 
-Der Smoke-Test erzeugt eine einzeilige PASS / FAIL-Zeile pro Oberfläche;
-vermerken Sie die Zeilen im Release-Protokoll des Maintainers.
+## 6. Wiederherstellung nach Fehlern
 
-## 6. Fehlerbehebung
+[Release-Wiederherstellung](/docs/runbooks/release-recovery) sagt, wie man jede Veröffentlichung wiederholt, wann ein Tag gelöscht werden darf und wie man ein fehlerhaftes Release ersetzt. Die folgenden Fehler sind an einen einzelnen Schritt gebunden:
 
-Der Release-Workflow hat dokumentierte Fehlermodi für die Release-Engine und
-den npm-Publisher:
+| Fehler | Was zu tun ist |
+|---|---|
+| `git tag -a -s` bricht mit einem gpg-Fehler ab, etwa `gpg failed to sign the data` | Es wurde kein Tag erstellt und nichts gepusht. Prüfen Sie den Schlüssel mit `gpg --list-secret-keys --keyid-format=long` und taggen Sie dann erneut (§2.2). |
+| Der Build hält bei `Check the plugin version changed with the plugin` an | Das Plugin hat sich geändert, seine Version aber nicht. Siehe [die Schritte unten](#die-plugin-version-wurde-nicht-geändert). |
+| `verify SLSA provenance artifact` schlägt fehl | Suchen Sie im Herkunftsnachweis nach einem Digest, der nicht zu seiner Datei passt. Der Herkunftsnachweis ist an die exakten Bytes gebunden, führen Sie also den ganzen Workflow erneut aus, nicht nur einen Job. |
+| npm lehnt die Veröffentlichung ab, oft mit einem `404` bei `PUT` | Der [vertrauenswürdige Publisher](/docs/runbooks/publisher-account-setup) auf npmjs.com passt nicht. |
 
-| Fehler | Diagnose | Behebung |
-|---|---|---|
-| Tag-Signierung scheitert | `git tag -a -s vX.Y.Z` bricht mit einem gpg-Fehler ab (etwa `gpg failed to sign the data`) und erstellt kein Tag, daher wird nichts gepusht | Verifizieren Sie, dass der GPG-Unterschlüssel geladen ist (`gpg --list-secret-keys --keyid-format=long`); führen Sie, nachdem Sie den Schlüsselbund repariert haben, den Befehl `git tag -a -s` erneut aus und pushen Sie dann das Tag (§2.2) |
-| Release-Build stoppt bei `Check the plugin version changed with the plugin` | Das Protokoll des Build-Jobs nennt das Plugin und das vorherige Tag; es wurde kein Asset gebaut oder veröffentlicht | Das Plugin-Paket hat sich seit dem vorherigen Release geändert, seine Version aber nicht. `publish-npm.yml` und `publish-vscode.yml` laufen neben dem Release-Workflow; prüfen Sie daher zuerst, dass keiner von beiden veröffentlicht hat (`npm view @ahmed-g-gad/apothem version` gibt nicht `X.Y.Z` aus, und der Marketplace führt die Version nicht auf). Hat einer von beiden veröffentlicht, lassen Sie das Tag bestehen und erstellen Sie das nächste Patch-Release. Andernfalls löschen Sie das Tag (`git push --delete origin vX.Y.Z`, `git tag -d vX.Y.Z`), führen `python scripts/release/bump_version.py X.Y.Z` aus, bringen die Änderung wie in §2.1 über einen Pull Request ein und signieren und pushen das Tag dann erneut (§2.2). Das Tag benennt dann den neuen Release-Commit, was das [Runbook zur Release-Wiederherstellung](/docs/runbooks/release-recovery) §2 nur erlaubt, weil aus dem ersten nichts veröffentlicht wurde. Dieselbe Prüfung läuft bei jedem Pull Request als Warnungs-Annotation, sodass dies normalerweise vor dem Taggen auffällt |
-| Ein `release.yml`-Job scheitert an einer einzelnen Stufe | `gh run view <run-id> --log` nennt den fehlgeschlagenen Job (build, der auch das SBOM schreibt / sign / provenance / archive / publish) | Führen Sie den fehlgeschlagenen Job allein über `gh run rerun <run-id> --failed` erneut aus; wenn der Fehler erneut auftritt, beheben Sie die Eingabe des Jobs an ihrer Quelle, bevor Sie neu taggen |
-| Die SLSA-Provenienz-Verifizierung scheitert | Der Job `verify SLSA provenance artifact` endet mit einem Wert ungleich null | Untersuchen Sie das Provenienz-Artefakt auf eine Abweichung des Subjekt-Digests; bauen Sie aus demselben Tag neu — die Provenienz bindet sich an die exakten Artefakt-Digests, sodass jede Neuerzeugung eines Artefakts eine vollständige erneute Ausführung des Workflows erfordert |
-| Veröffentlichung auf npmjs.com abgelehnt | Der npm-Job endet während `npm publish` mit einem Wert ungleich null; ein Registry-`404` während `PUT` ist eine Abweichung bei Autorisierung / Trusted Publisher, kein Beweis dafür, dass der Paketcode fehlt | Verifizieren Sie, dass npm Trusted Publishing für `@ahmed-g-gad/apothem` den Eigentümer `ahmed-g-gad`, das Repository `apothem`, den Workflow `publish-npm.yml` und die erlaubte Aktion `npm publish` nennt; bestätigen Sie, dass der Job mit der Node-Version und dem npm-CLI-OIDC-Mindeststand läuft, die im Workflow gepinnt sind |
-| Tag sichtbar, aber Assets fehlen | `gh release view vX.Y.Z` gibt ein Stub-Release zurück | Führen Sie den Publish-Job des Release-Workflows erneut aus; er bearbeitet das bestehende Release und lädt jedes Asset erneut hoch. Löschen Sie das Tag und taggen Sie neu nur dann, wenn nichts aus dem Tag Benutzer erreicht hat (keine Assets, keine npm-Version); andernfalls korrigieren Sie nach vorn mit dem nächsten Patch-Release ([Runbook zur Release-Wiederherstellung](/docs/runbooks/release-recovery) §2) |
+Schlägt ein Vertriebsweg auch nach einem weiteren Versuch fehl, sagen Sie das in den Release Notes mit einem Link auf ein offenes Issue, verweisen Sie die Benutzer auf die funktionierenden Wege und beheben Sie es in einem Patch-Release.
 
-Wenn ein Behebungszyklus eine Oberfläche nicht innerhalb eines einzigen
-Diagnosedurchlaufs landen kann, wird die Oberfläche als bekannter Fehler in den
-Release-Notes mit einem Link zum offenen Issue protokolliert; nachgelagerte
-Benutzer werden auf die funktionierenden Oberflächen verwiesen, während die
-defekte in einem Patch-Release behoben wird.
+### Die Plugin-Version wurde nicht geändert
 
-## 7. Querverweise
+Die anderen zwei Workflows liefen neben diesem, prüfen Sie also, ob etwas veröffentlicht wurde: Gibt `npm view @ahmed-g-gad/apothem version` den Wert `X.Y.Z` aus, oder führt der Marketplace ihn auf?
 
-- **Publisher-Einrichtung.** Das
-  [Runbook zur Einrichtung des Publisher-Kontos](/docs/runbooks/publisher-account-setup)
-  etabliert die npm-Trusted-Publisher-Bindung und die GitHub-seitigen
-  Voraussetzungen, von denen dieses Runbook ausgeht.
-- **Wiederherstellungsablauf.** Das [Runbook zur Release-Wiederherstellung](/docs/runbooks/release-recovery)
-  folgt demselben additiven Modell: Es stellt ein fehlgeschlagenes Tag oder
-  einen fehlgeschlagenen Publisher Stufe für Stufe wieder her und rollt zurück,
-  indem es die Korrektur als neue Patch-Version veröffentlicht, niemals durch
-  Löschen oder Neuausrichten eines veröffentlichten Tags, eines Releases oder
-  einer npm-Version.
-- **Pages-Aktivierung.** Der Workflow `publish-static-site.yml` validiert und
-  deployt die Projekt-Website auf die benutzerdefinierte Domain; das
-  Pages-Aktivierungs-Runbook (`site/content/docs/runbooks/pages-enablement.mdx`)
-  ist das vorgelagerte Verfahren, das die benutzerdefinierte Domain
-  ursprünglich eingerichtet hat.
-- **Versionierungsrichtlinie.** `site/content/docs/governance/release-engineering-policy.mdx`
-  enthält die Richtlinie zu SemVer + Signierung + Veraltung, die dieses Runbook
-  einhält.
+- **Etwas wurde veröffentlicht:** Lassen Sie das Tag stehen und erstellen Sie das nächste Patch-Release.
+- **Nichts wurde veröffentlicht:** Löschen Sie das Tag, führen Sie das Versionsskript erneut aus, bringen Sie die Änderung über einen Pull Request ein (§2.1) und signieren und pushen Sie dann das Tag auf dem neuen Commit (§2.2).
+
+  ```bash
+  git push --delete origin vX.Y.Z
+  git tag -d vX.Y.Z
+  python scripts/release/bump_version.py X.Y.Z
+  ```
+
+Jeder Pull Request zeigt dieselbe Prüfung als Warnung, sodass Sie sie normalerweise vor dem Taggen sehen.

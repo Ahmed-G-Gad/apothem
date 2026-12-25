@@ -1,0 +1,36 @@
+---
+title: "Apothem बनाम हाथ से रखा गया Muse Code कॉन्फ़िगरेशन"
+description: "Muse Code के प्रोजेक्ट निर्देशों और स्किल के लिए आप हाथ से क्या लिखते हैं, Apothem आपके लिए क्या लिखता है, और Apothem पर कैसे आएँ।"
+machineTranslated: true
+sourceHash: "302ac6ece5baf2df"
+---
+
+Muse Code हर फ़ोल्डर में एक निर्देश फ़ाइल पढ़ता है: `AGENTS.md`, `CLAUDE.md`, `.agents/AGENTS.md` और `.claude/CLAUDE.md` में से जो पहली मौजूद हो ([configuration](https://dev.meta.ai/docs/muse-code/configuration))।
+
+| क्या | हाथ से | Apothem से |
+| --- | --- | --- |
+| निर्देश | उन फ़ाइलों में से कोई एक | `.agents/AGENTS.md` में मार्कर वाला एक ब्लॉक। ब्लॉक के बाहर का आपका टेक्स्ट बना रहता है |
+| स्किल और कमांड | `~/.agents/skills/` में हर एक का एक फ़ोल्डर | `~/.agents/skills/` में लिखे जाते हैं, हर प्रोजेक्ट और उसे पढ़ने वाले हर टूल के लिए एक ही कॉपी |
+| सबएजेंट और हुक | Muse Code में सेट किए जाते हैं | इंस्टॉल नहीं होते |
+
+अपडेट, जाँच और हटाना हर टूल के लिए एक ही तरह से होता है: [हाथ से या Apothem से](/docs/comparison#by-hand-or-with-apothem) देखें, जिसमें यह भी बताया है कि फ़ाइलें खुद लिखना कब काफ़ी है।
+
+## क्या आपका ही रहता है
+
+- `settings.json`, आपके MCP सर्वर और हुक के साथ।
+- आपके अपने सबएजेंट, और प्रोजेक्ट की `AGENTS.md`।
+
+## Apothem पर आएँ
+
+जिस नियम का हर टूल पालन करे, उसे [अपनी प्रोफ़ाइल](/docs/how-to/editing-the-profile) में `rules:` के नीचे रखें, और बाकी को वहीं रहने दें। फिर:
+
+```bash
+apothem install --harness muse-code --project <path>
+apothem verify --harness muse-code --project <path>
+```
+
+प्रोफ़ाइल बदलने या Apothem अपडेट करने के बाद `apothem update --harness muse-code --project <path>` चलाएँ।
+
+अगर इंस्टॉल चेतावनी दे कि कोई `AGENTS.md` या `CLAUDE.md` Apothem के ब्लॉक को छिपाती है, तो उस फ़ाइल का टेक्स्ट `.agents/AGENTS.md` में, ब्लॉक के बाहर, ले जाएँ और वह फ़ाइल मिटा दें। उसे पढ़ने वाले दूसरे टूल को तब वह टेक्स्ट नहीं मिलेगा।
+
+[Muse Code पेज](/docs/harnesses/muse-code) पर हर फ़ाइल, सीमा और ज्ञात समस्या दी गई है।

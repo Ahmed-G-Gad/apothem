@@ -1,80 +1,49 @@
 ---
 title: "Criação de um novo adaptador de harness"
-description: "Manual operacional para criar e publicar um novo adaptador de harness do Apothem."
+description: "Runbook para criar e publicar um novo adaptador de harness do Apothem."
 machineTranslated: true
-sourceHash: "052a507105e6d031"
+sourceHash: "8aa64885beabf8fa"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Use este manual operacional ao criar um novo adaptador de harness para inclusão
-nativa no Apothem ou como um pacote de terceiros.
+O que um pull request para um novo harness precisa, depois que o adaptador funciona. Primeiro escreva o adaptador com [Criação de um adaptador de harness](/docs/examples/authoring-a-harness-adapter).
 
-## Pré-requisitos
+## 1. Registre o texto anterior do modelo
 
-- Familiaridade com o [protocolo HarnessAdapter](/docs/architecture/harness-adapter-abstraction)
-- Compreensão do formato de configuração do harness de destino
-- Python 3.10+
+Isso só se aplica quando o adaptador instala um modelo de texto puro (não JSON nem YAML) com `mode: write_text` e `ownership_class: operator-owned`. `uninstall` só apaga um arquivo desses enquanto ele é uma cópia não editada de um modelo que o Apothem distribuiu.
 
-## Passos
-
-### 1. Implemente o adaptador
-
-Siga o exemplo [Criação de um adaptador de harness](/docs/examples/authoring-a-harness-adapter)
-para implementar `HarnessAdapter` para o harness de destino.
-
-Se o adaptador gravar um template de texto simples (um arquivo que não é JSON
-nem YAML) com `mode: write_text` e `ownership_class: operator-owned`,
-`uninstall` exclui o arquivo somente enquanto ele for uma cópia não editada de
-um template que o Apothem entregou. Quando um lançamento posterior mudar o
-template, adicione o digest SHA-256 do texto anterior à lista `earlier_digests`
-dessa entrada do manifesto na mesma mudança, ou `uninstall` deixará no lugar
-toda cópia não editada que o lançamento anterior gravou. Obtenha o digest do
-texto na tag de lançamento mais recente com
-`git show <tag>:<template path> | sha256sum`; o template não deve conter nenhum
-token de caminho `${...}`. `tests/unit/test_template_digests.py` falha quando um
-template entregue não está contabilizado.
-
-### 2. Escreva a página de documentação
-
-Crie `site/content/docs/harnesses/<slug>.mdx` cobrindo:
-
-- Fluxo de instalação
-- Mapeamento do perfil para a configuração nativa
-- Ressalvas de compatibilidade
-- Receitas de verificação
-- Receitas de atualização e desinstalação
-- Superfície da porta de conformidade
-- Tabela de resolução de problemas
-- Tabela de ajustes de configuração
-
-### 3. Escreva os testes
+Quando você mudar o modelo depois de uma versão publicada, adicione o resumo SHA-256 do texto anterior à lista `earlier_digests` da entrada no manifesto, na mesma mudança. Caso contrário, `uninstall` deixa todas as cópias não editadas que a versão anterior gravou.
 
 ```bash
-tests/packaging/test_<slug>_adapter.py
-tests/unit/test_<slug>_adapter.py
+git show <latest release tag>:<template path> | sha256sum
 ```
 
-Cobertura mínima de testes:
-- `test_install_creates_expected_files`
-- `test_verify_passes_after_install`
-- `test_uninstall_removes_files`
+O modelo não pode conter nenhum token de caminho `${...}`. `tests/unit/test_template_digests.py` falha quando um modelo distribuído não é contabilizado.
 
-### 4. Verifique localmente
+## 2. Escreva a página do harness
 
-A partir da raiz do seu checkout do Apothem:
+Crie `site/content/docs/harnesses/<slug>.mdx`. Use uma página existente como modelo e cubra:
+
+- como instalar, verificar, atualizar e desinstalar
+- onde cada parte do perfil vai parar e toda configuração que você pode mudar
+- o que a ferramenta não consegue fazer com ele
+- o que o portão de conformidade verifica
+- uma tabela de solução de problemas
+
+## 3. Teste
+
+Em `tests/unit/test_<slug>_adapter.py`, verifique pelo menos que uma instalação cria os arquivos esperados, que `verify` passa depois dela e que uma desinstalação os remove e mantém o texto do próprio usuário. Os testes de ciclo de vida em `tests/integration/` pegam o adaptador do registro.
+
+Depois experimente a partir da raiz do seu checkout. Adicione `--project <folder>` para uma ferramenta configurada por projeto e `--include-absent` a `install` quando você não tiver a ferramenta.
 
 ```bash
-apothem install --harness <slug>
-apothem verify --harness <slug>
+PYTHONPATH=src python -m apothem install --harness <slug>
+PYTHONPATH=src python -m apothem verify --harness <slug>
 python3 -E -s src/apothem/conformity/gate.py --all .
 ```
 
-### 5. Envie o pull request
+## 4. Abra o pull request
 
-Abra um PR com:
-
-- A implementação do adaptador
-- A página de documentação em `site/content/docs/harnesses/<slug>.mdx`
-- Os testes
-- O registro do ponto de entrada em `pyproject.toml`, uma entrada `HARNESS_REGISTRY` em `src/apothem/lib/harness_registry_data.py` (incrementando `SUPPORTED_HARNESS_COUNT` ali) e o ID no enum `harnessId` de `src/apothem/schemas/profile.schema.json`
-- Entrada no CHANGELOG
+- [ ] Todos os arquivos da [tabela do guia do desenvolvedor](/docs/developer-guide#add-or-change-a-harness-adapter), entre eles a linha em `HARNESS_REGISTRY`, `SUPPORTED_HARNESS_COUNT` aumentado em um, a entrada de presença e o valor `harnessId`
+- [ ] O ponto de entrada em `pyproject.toml`
+- [ ] A página do harness e os testes
+- [ ] Uma entrada no registro de alterações

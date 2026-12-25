@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Generate the CycloneDX SBOM for the built apothem distributions.
+    Generate the CycloneDX SBOM for the built Apothem distributions.
 
 .DESCRIPTION
     A thin wrapper around generate_sbom.py, the same generator the release

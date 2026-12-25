@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
   Drift fixtures for `oidc-trusted-publishing-grep`.
 

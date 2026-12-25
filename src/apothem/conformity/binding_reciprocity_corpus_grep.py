@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cross-file binding-reciprocity corpus walk — the ↔-symmetric half-edge check.
 
 Why this enforcement exists. The bidirectional-binding rule M10 (§2) declares
@@ -79,11 +77,9 @@ _RULES_SUBTREES: Final[tuple[tuple[str, ...], ...]] = (
     ("rules",),
 )
 
-# The canonical Bindings-section heading — the same form the per-file
-# ``binding_reciprocity_grep`` accepts (with or without the parenthetical).
-_BINDINGS_HEADING_RE: Final[re.Pattern[str]] = re.compile(
-    r"^##\s+Bindings(?:\s+\(§0\.j\s+five-direction\))?\s*$"
-)
+# The Bindings-section heading, in the same form the per-file
+# ``binding_reciprocity_grep`` accepts.
+_BINDINGS_HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^##\s+Bindings\b")
 _NEXT_HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^##?\s+\S")
 
 # Fenced-code delimiter. ``bidirectional-binding.md`` (and any rule quoting the
@@ -205,6 +201,10 @@ def check(root: Path) -> RootGrepResult:
     citations to non-rule surfaces and to rules absent from the corpus are
     skipped. ``result.passed`` is True iff no half-edge is found. The result is
     advisory (``advisory=True``): the CLI always exits 0.
+
+    Returns:
+        The report, with one finding per half-edge; ``inspected`` is 0 when no rules
+        corpus was found.
     """
     rules_dir = _resolve_rules_dir(root)
     if rules_dir is None:

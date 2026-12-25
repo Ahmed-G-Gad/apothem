@@ -1,78 +1,49 @@
 ---
 title: "/research-disseminate"
-description: "/research-disseminate — Treibt Verbreitung und Wirkung nach der Annahme voran: Preprint-Ankündigung, öffentliche Artefakte, FAIR-Archivierungs-Deposit, Altmetrics-Verfolgung, die Erwiderungs- / Revisionsschleife der Gutachter und der Stufe-2-Pfad des registrierten Reports — die Abschlussstufe des /research-Flows, nach /research-publish."
+description: "Plant, wie ein angenommenes Paper verbreitet wird: Preprint, Archiv, Vorträge und Wirkung. Veröffentlichen tun Sie."
 machineTranslated: true
-sourceHash: "b4daf838ecb0e125"
+sourceHash: "565be5428a74fda9"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rolle:** Hauptforscher (Verbreitung & Wirkung)
-- **Position im Flow:** Abschluss
+Stufe 13, die letzte. Plant die Ankündigung des Preprints, das Archiv für Daten und Code,
+Vorträge, Poster und Beiträge und wie sich die Reichweite des Papers verfolgen lässt. Er
+veröffentlicht selbst nichts. Ein interner Bericht darf ihn mit Begründung überspringen.
 
-Treibt Verbreitung und Wirkung nach der Annahme voran. Der Operator führt die öffentlichen Aktionen aus; die Stufe endet bei einem fertigen Verbreitungsplan und veröffentlicht niemals automatisch.
+## Verwendung
 
-## Kanonischer Aufruf
-
-```bash
-/research-disseminate
-```
-
-Mit Argumenten:
-
-```bash
+```text
 /research-disseminate [--suite-name NAME] [--override] [--archive REPO] [--preprint SERVER]
 ```
 
-## Eingaben
+| Argument | Was es tut |
+| --- | --- |
+| `--archive REPO` | Wohin Daten und Code gehen. Wird erfragt, wenn er fehlt. |
+| `--preprint SERVER` | Wohin der Preprint geht. Standard: der aus dem Publikationseintrag. |
 
-Die `_outputs/publication-record.md` der Suite (das Venue-Paket + der Einreichungsdatensatz, erzeugt von `/research-publish`).
+Zu `--suite-name` und `--override` siehe die [gemeinsamen Regeln der Forschungsstufen](/docs/pipeline#rules-the-research-stages-share).
+Er braucht `_outputs/publication-record.md` mit dem Urteil `ready` oder Ihre Annahme dessen,
+was offen ist. `--override` überspringt das nicht.
 
-## Ausgaben
+## Was Sie erwartet
 
-`_outputs/dissemination-plan.md` (die Preprint-Ankündigung, der Plan für öffentliche Artefakte mit der Aufnahme, dem Zeitbudget und der Fragen- und Reserveliste jedes Vortrags, der Abschnittskarte jedes Posters, einer Tabelle zur Herkunft der Abbildungen und dem Ergebnis des kompilierten Artefakts, der Datensatz des FAIR-Archivierungs-Deposits, der Plan für Altmetrics und Wirkungsverfolgung, die Erwiderungs- / Revisionsschleife und der Stufe-2-Pfad des registrierten Reports).
+- Er prüft die Regeln des Verlags zum Teilen, eine etwaige Sperrfrist und ob Namen schon
+  gezeigt werden dürfen.
+- Sie bestätigen Titel, Autoren und Abstract, bevor sie in einen Vortrag, ein Poster oder
+  einen Beitrag einfließen.
+- Jede öffentliche Aussage muss eine sein, die das Paper trifft. DOIs und Zahlen zur
+  Reichweite werden nie erfunden.
+- Abbildungen sind die des Papers selbst oder aus den aufgezeichneten Daten neu erzeugt,
+  nie nachgezeichnet.
+- Für einen Vortrag fragt er nach Länge des Zeitfensters, Publikum und Zeit für Fragen.
+- War das Design ein Registered Report, plant er die Einreichung der zweiten Stufe.
+- Spätere Anzeichen, die neue Arbeit verlangen, etwa eine gescheiterte Replikation,
+  kommen nach `.apothem/signals.md`, das `/plan` und `/goal` anbieten.
 
-## Nachgelagert
+## Was geschrieben wird
 
-Abschluss — der Verbreitungsplan ist das letzte Artefakt der Pipeline. Die Schleife aus Erwiderung der Gutachter und Revision führt das überarbeitete Paper über `/research-review` zurück, um die Strenge erneut zu prüfen, und ruft danach `/research-publish` erneut auf, um das Paket neu zu erstellen.
+- `_outputs/dissemination-plan.md`: der Plan und seine Checkliste.
+- Entwürfe für einen Vortrag, ein Poster oder einen Beitrag, dort, wo Ihr Projekt
+  Dokumente aufbewahrt.
+- Optional: `_inputs/dissemination-requirements.md`.
 
-## Workflow-Phasen
-
-Der Befehl folgt dem Standard-Workflow des `/research`-Flows:
-
-1. **Kontext laden** — `_outputs/publication-record.md`, die Regeln und jeden bestehenden Suite-Zustand lesen.
-2. **Preprint und öffentliche Artefakte planen** — Die Preprint-Ankündigung entwerfen und jeden Vortrag und jedes Poster nach Aufnahme, Zeitbudget, Fragen- und Reserveliste und Herkunft der Abbildungen planen, mit einer Prüfung des kompilierten PDFs für alles, was erstellt wird.
-3. **Das FAIR-Archivierungs-Deposit festhalten** — Das Deposit von Daten + Code in ein FAIR-Repository mit persistenten Bezeichnern planen.
-4. **Wirkungsverfolgung einrichten** — Altmetrics und Wirkungsverfolgung gegenüber dem Wirkungspfad des Vorschlags planen.
-5. **Die Erwiderungsschleife vorbereiten** — Vor dem Entwerfen die Einschränkungen des Publikationsorts für die Antwortphase aus dem Register der Regeln des Publikationsorts im Publikationsdatensatz lesen, dann die Gutachter-Erwiderung und gegebenenfalls den Stufe-2-Pfad des registrierten Reports entwerfen.
-6. **Verifizieren und ausgeben** — Bestätigen, dass der Plan umsetzbar ist; `_outputs/dissemination-plan.md` plus das Übergabe-Manifest ausgeben. Der Operator führt die öffentlichen Aktionen aus.
-
-## Rigorositätsuntergrenze
-
-Öffentliche Artefakte tragen natürliche Fachsprache; wo die Verbreitung der De-Anonymisierung vorausgeht, werden Autor, Institution und Systemidentität für die dafür vorgesehene Stufe zurückgehalten. Das FAIR-Deposit ist das dauerhafte, zitierbare Reproduzierbarkeitsnachweis-Paket, skaliert nach dem Anspruch des Publikationsorts, das es einer unabhängigen Partei erlaubt, die Studie zu reproduzieren.
-
-Vorträge und Poster werden ausgehend von ihrer Aufnahme geplant: Länge des Slots, Art des Vortrags, Publikum und ob Fragen den Slot teilen, werden erfragt, nie angenommen. Die Abschnitte summieren sich zur Redezeit, und Redezeit plus Fragen im Slot, Übergänge und Reserve summieren sich zum Slot. Eine Datenabbildung ist die eigene Datei des Papers oder eine Neuerzeugung aus den erfassten Daten, nie von Hand oder mit einem generativen Werkzeug neu gezeichnet. Eine Antwort, die eine genannte Einschränkung des Publikationsorts verletzt (Längenbegrenzung, Anonymität der Antwortdateien, Link-Richtlinie, Zulassung neuer Ergebnisse), wird nicht als fertig bezeichnet.
-
-## Fehlermodi
-
-| Symptom | Ursache | Behebung |
-|---------|-------|----------|
-| Kein FAIR-Deposit-Datensatz | Archivierungsschritt übersprungen | Ein FAIR-Repository auswählen (`--archive`) und den Deposit-Plan mit persistenten Bezeichnern festhalten |
-| Plan versucht automatisch zu veröffentlichen | Stufengrenze überschritten | Beim fertigen Plan anhalten; der Operator führt jede öffentliche Aktion aus |
-| Publikationsdatensatz fehlt | `/research-publish` noch nicht ausgeführt | Zuerst `/research-publish` ausführen, um das Venue-Paket zu erzeugen |
-| Neu gezeichnete Datenabbildung in einem Vortrag oder Poster | Die Abbildung wurde neu gezeichnet statt wiederverwendet | Die Datei des Papers verwenden oder sie aus den erfassten Daten neu erzeugen |
-| Zeitbudget des Vortrags geht nicht auf | Slot, Redezeit, Fragen oder Reserve ungeplant gelassen | Die Aufnahme erfragen, dann die Abschnitte so bemessen, dass das Budget den Slot ergibt |
-
-## Beispiele
-
-```bash
-# Verbreitung nach der Annahme planen
-/research-disseminate --suite-name retrieval-latency
-
-# Den Preprint-Server und das FAIR-Archiv festlegen
-/research-disseminate --preprint arXiv --archive Zenodo
-```
-
-## Querverweise
-
-- [Flow-Überblick](/docs/pipeline)
-- [Befehlsreferenz](/docs/reference/commands)
+Nächste Schritte: Führen Sie den Plan selbst aus.

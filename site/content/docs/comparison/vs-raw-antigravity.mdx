@@ -1,48 +1,40 @@
 ---
 title: "Apothem vs raw Antigravity config"
-description: "Hand-maintaining Antigravity CLI global context and plugin files versus managing them through Apothem's shared profile."
+description: "What you write by hand for Antigravity's global instructions and plugin files, what Apothem writes for you, and how to move over."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Antigravity is a Class I manifest-propagation harness: Apothem writes the
-global `~/.gemini/GEMINI.md` context anchor and installs an Apothem plugin under
-`~/.gemini/config/plugins/apothem/`. This page contrasts hand-maintaining that
-layout against managing it with Apothem.
+Antigravity reads global instructions from `~/.gemini/GEMINI.md` and plugins from
+`~/.gemini/config/plugins/` ([rules](https://antigravity.google/docs/rules),
+[plugins](https://antigravity.google/docs/plugins)). Apothem's support is in
+preview.
 
-## Status
+| What | By hand | With Apothem |
+| --- | --- | --- |
+| Instructions | `~/.gemini/GEMINI.md` | One marked block in that file. Your text outside the block stays |
+| Rules | One file each in a plugin, each with a valid `trigger` | In the Apothem plugin, `~/.gemini/config/plugins/apothem/`, with the trigger set |
+| Skills and commands | Skill folders in a plugin | In the Apothem plugin; commands become skills |
+| Helpers | Agent files in a plugin | In the Apothem plugin, converted |
+| Hooks | `hooks.json` | Not registered. The scripts are kept as reference files |
 
-**Preview.** The Antigravity adapter targets the current documented `GEMINI.md`
-context anchor and the Antigravity CLI plugin surface. Cohorts without a native
-surface remain Apothem support material.
+Updating, checking and removing work the same way for every tool: see
+[By hand or with Apothem](/docs/comparison#by-hand-or-with-apothem), which also says
+when writing the files yourself is enough.
 
-## Effort comparison
+## What stays yours
 
-| Task | Raw hand-config | Apothem-managed |
-| ---- | --------------- | --------------- |
-| Author rules | Write each plugin rule file by hand | Write once in the shared corpus |
-| Preserve reusable prompts | Hand-copy command prompts and skills into plugin files | Converted or copied into plugin skills |
-| Preserve hook support material | Hand-copy hook references without active wiring | Copied under the Apothem plugin support tree |
-| Keep rules aligned with other harnesses | Manual, per tool | Automatic on `apothem update` |
-| Install / remove the config | Copy and delete files by hand | `apothem install` / `apothem uninstall` |
-| Verify the config is correct | Manual inspection | `apothem verify --harness antigravity` |
+- `hooks.json`, your MCP servers and your other plugins.
 
-## What Apothem manages
+## Move over
 
-Apothem manages the Antigravity global context file, plugin metadata, converted
-command skills, reusable skills, converted agents, rules, templates, and hook
-support material. Hook files are retained as support material; Apothem does not
-register active Antigravity hook events until the adapter owns a schema
-translation layer for Antigravity `hooks.json`.
+Put each rule that every tool should follow under `rules:` in
+[your profile](/docs/how-to/editing-the-profile), and leave the rest where it is. Then:
 
-## Migration path
+```bash
+apothem install --harness antigravity
+apothem verify --harness antigravity
+```
 
-1. Run `apothem profile init` to create the shared profile if you have not yet.
-2. Move your existing hand-written Antigravity rules into the shared corpus.
-3. Run `apothem install --harness antigravity` to propagate the corpus.
-4. Run `apothem verify --harness antigravity` to confirm the config landed.
-5. Use `apothem update --harness antigravity` for every later change.
+Run `apothem update --harness antigravity` after you change the profile or update
+Apothem.
 
-## Read next
-
-- [Antigravity adapter reference](/docs/harnesses/antigravity)
-- [Comparison overview](/docs/comparison)
+The [Antigravity page](/docs/harnesses/antigravity) has every file, limit and known problem.

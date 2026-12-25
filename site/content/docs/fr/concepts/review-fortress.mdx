@@ -1,64 +1,45 @@
 ---
-title: "Séquence de revue d'audit"
-description: "La séquence d'audit à onze commandes qui vérifie Apothem avant la publication."
+title: "Séquence de revue par audits"
+description: "La séquence de neuf commandes d'audit qui vérifie un projet avant publication."
 machineTranslated: true
-sourceHash: "2b1029dc646db101"
+sourceHash: "33938f07882258a7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-La séquence de revue d'audit est le balayage d'assurance qualité à onze
-commandes qui vérifie un projet avant la publication. Chaque commande audite un
-domaine de qualité et émet des constats qui doivent être corrigés ou
-explicitement statués.
+Neuf commandes vérifient chacune un aspect d'un projet et rapportent leurs
+constats. Aucune ne modifie votre code. `/audit` exécute les neuf, fait vérifier
+chaque constat par des évaluateurs indépendants et rédige un seul rapport sans
+doublons, classé par gravité. Vous pouvez aussi en exécuter une seule.
 
-Deux orchestrateurs canoniques pilotent ces onze dimensions. `/audit` les exécute
-en parallèle en une seule passe en lecture seule — il produit un rapport de
-constats dédupliqué et trié par sévérité, et ne modifie jamais le code source.
-`/fortress` est la boucle fermée de remédiation (détecter → vérifier → remédier →
-ré-auditer → portail) qui durcit un projet jusqu'à un état régi par le portail de
-publication. Chaque dimension reste également invocable individuellement.
-
-## Les onze domaines d'audit
-
-| Commande | Axe | Standard |
+| Commande | Vérifie | Par rapport à |
 |---------|------|----------|
-| /code-review | Qualité du code | Revue d'artisanat fichier par fichier |
-| /code-audit | Corpus de code | Investigation inter-fichiers |
-| /security-audit | Sécurité | OWASP ASVS v4 + Top 10 |
-| /perf-audit | Performance | Core Web Vitals + méthode USE |
-| /architecture-review | Architecture | Conformité de l'artefact de conception |
-| /ux-review | Expérience développeur | Ergonomie de la CLI + prise en main |
-| /a11y-audit | Accessibilité | WCAG 2.2 AA |
-| /docs-review | Documentation | Qualité sur dix dimensions |
-| /dependency-audit | Dépendances | Licence + CVE + fraîcheur |
-| /supply-chain-audit | Chaîne d'approvisionnement | SLSA + Sigstore + SBOM |
-| /threat-model-audit | Modèle de menaces | STRIDE + PASTA |
+| `/code-audit` | Le code | Les problèmes qui touchent plusieurs fichiers ; un fichier à la fois avec `--lens craft` |
+| `/security-audit` | La sécurité | OWASP ASVS 5.0, OWASP Top 10 et CWE Top 25 |
+| `/architecture-review` | L'architecture | Le document de conception du projet |
+| `/ux-review` | L'expérience développeur | L'ergonomie en ligne de commande et la prise en main |
+| `/a11y-audit` | L'accessibilité | WCAG 2.2 AA |
+| `/docs-review` | La documentation | Les dix dimensions de qualité |
+| `/dependency-audit` | Les dépendances | Les licences, les vulnérabilités connues et l'ancienneté |
+| `/supply-chain-audit` | La chaîne d'approvisionnement | SLSA, Sigstore et SBOM |
+| `/threat-model-audit` | Le modèle de menaces | STRIDE et PASTA |
 
-## Portails d'aptitude à la publication
+Elles sont séparées parce qu'une seule revue a tendance à manquer ce qui tombe
+entre deux domaines. Avant une publication, corrigez chaque constat ou écrivez
+pourquoi vous l'acceptez.
 
-La séquence contribue aux portails d'aptitude à la publication :
+## Corriger ce qu'elles trouvent
 
-- **Portail local :** les vérifications de conformité locales passent.
-- **Portail GitHub** (pré-bascule) : vérification côté GitHub — workflows de CI
-  au vert sur chaque commit, chaque vérification.
-- **Portail d'audit :** séquence de revue complète terminée — les onze domaines
-  audités, les constats statués, les points de vigilance documentés.
+- `/elevate` exécute les audits, corrige les constats et les exécute de nouveau. Elle
+  demande avant de supprimer quoi que ce soit.
+- `/elevate --scope security` fait de même pour les audits de sécurité, de
+  dépendances, de chaîne d'approvisionnement et de modèle de menaces. Elle répète
+  jusqu'à ce qu'il ne reste aucun constat de gravité élevée, que chaque constat
+  moyen soit corrigé ou accepté avec un responsable, et que `/release check`
+  indique READY. Elle s'arrête après `review.round_cap` passages (3 par défaut, ou
+  définissez `--max-passes N`) et liste ce qui reste.
 
-## Boucle de remédiation
+## Vérifier que vous pouvez publier
 
-Les commandes d'audit sont en lecture seule : elles font remonter des constats,
-n'appliquent jamais de correctifs. La remédiation passe par `/fortress`, la boucle
-fermée qui suit le motif d'itération jusqu'au vert : les constats sont triés et
-vérifiés, les correctifs sont appliqués sur la surface propriétaire de chaque
-constat, l'audit est ré-exécuté, et la boucle se poursuit jusqu'à ce que les
-constats soient résolus et que le portail de publication passe. L'élévation de tout
-le dépôt au meilleur standard actuel passe par `/elevate`.
-
-## Pourquoi la séquence existe
-
-La qualité logicielle se dégrade sur plusieurs dimensions à la fois. Une seule
-revue peut manquer des défauts situés entre la qualité du code, la sécurité, la
-performance, l'architecture, l'accessibilité, la documentation, la posture des
-dépendances et la posture de la chaîne d'approvisionnement. La séquence d'audit
-applique ces lentilles séparément afin que le portail de publication voie le
-profil de risque complet.
+`/release check` exécute les linters, les vérifications de types et les tests du
+projet, examine les risques liés aux dépendances et à la chaîne d'approvisionnement
+et compare le journal des modifications, la version et les tags. Elle répond READY
+ou BLOCKED, avec la liste de ce qui bloque la publication.

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The POSIX installer's checksum-only mode (``APOTHEM_VERIFY=checksum``).
 
@@ -74,7 +72,7 @@ def _archive_bytes(*, root: str | None = ARCHIVE_ROOT) -> bytes:
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
         for name, body in (
-            ("src/apothem/__init__.py", b"# SPDX-License-Identifier: MIT\n"),
+            ("src/apothem/__init__.py", b""),
             ("pyproject.toml", b'[project]\nname = "fixture"\nversion = "9.9.9"\n'),
         ):
             info = tarfile.TarInfo(prefix + name)
@@ -242,7 +240,7 @@ def test_archive_without_the_release_root_is_refused(tmp_path: Path) -> None:
     result = _run(tmp_path, _release(tmp_path, root=None))
     combined = result.stdout + result.stderr
     assert result.returncode != 0, combined
-    assert f"does not hold an apothem source under {ARCHIVE_ROOT}/" in combined, (
+    assert f"does not hold an Apothem source under {ARCHIVE_ROOT}/" in combined, (
         combined
     )
     assert not (tmp_path / "apothem-home" / "src").exists()

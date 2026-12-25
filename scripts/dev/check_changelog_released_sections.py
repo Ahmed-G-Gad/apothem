@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Fail when a change edits a released section of CHANGELOG.md.
 
 Why this check exists. A release renames ``## [Unreleased]`` to
@@ -63,7 +61,18 @@ def _strip_link_block(lines: list[str]) -> list[str]:
 
 
 def released_sections(text: str) -> dict[str, list[str]]:
-    """Map each ``x.y.z`` heading to its lines, without the closing links."""
+    """Map each ``x.y.z`` heading to its lines, without the closing links.
+
+    Args:
+        text: The changelog's text, with either kind of line ending.
+
+    Returns:
+        Version -> its lines, heading included and trailing blank lines dropped.
+
+    Example:
+        >>> released_sections("## [Unreleased]\\n\\n## [1.0.0] - 2026-01-02\\n- First\\n\\n")
+        {'1.0.0': ['## [1.0.0] - 2026-01-02', '- First']}
+    """
     lines = _strip_link_block(text.replace("\r\n", "\n").split("\n"))
     sections: dict[str, list[str]] = {}
     current: list[str] | None = None
@@ -81,7 +90,15 @@ def released_sections(text: str) -> dict[str, list[str]]:
 
 
 def changed_sections(base_text: str, head_text: str) -> dict[str, str]:
-    """Map each changed or removed released version to a short report."""
+    """Map each changed or removed released version to a short report.
+
+    Args:
+        base_text: The changelog before the change.
+        head_text: The changelog after it.
+
+    Returns:
+        Version -> its report. A version only *head_text* has is not a change.
+    """
     base = released_sections(base_text)
     head = released_sections(head_text)
     changed: dict[str, str] = {}
@@ -138,7 +155,11 @@ def _git(*args: str) -> str:
 
 
 def allowed_versions(base: str) -> dict[str, str]:
-    """Map each version a ``base..HEAD`` trailer allows to its reason."""
+    """Map each version a ``base..HEAD`` trailer allows to its reason.
+
+    Returns:
+        Version -> the reason given, or ``""`` when the trailer gave none.
+    """
     out = _git(
         "log", f"{base}..HEAD", f"--format=%(trailers:key={TRAILER},valueonly,unfold)"
     )
@@ -151,7 +172,15 @@ def allowed_versions(base: str) -> dict[str, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point. Returns the process exit code."""
+    """CLI entry point. Returns the process exit code.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when no released section changed or every change is allowed, 1 when one is
+        not, 2 when a changelog cannot be read.
+    """
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure is not None:

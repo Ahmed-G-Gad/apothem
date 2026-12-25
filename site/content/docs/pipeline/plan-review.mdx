@@ -1,67 +1,45 @@
 ---
 title: "/plan-review"
-description: "/plan-review — Forensic audit of an existing plan suite — prose fidelity, consistency, quality."
+description: "Reviews a plan suite line by line and applies only the fixes you approve."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Role:** Auditor
-- **Pipeline position:** mid
+Checks a suite as if nobody had seen it before: does it match the spec, agree with
+itself, and hold up? You decide on every fix. To have findings fixed without being
+asked about each, use [`/plan-audit`](/docs/pipeline/plan-audit).
 
-Forensic audit of an existing plan suite — prose fidelity, consistency, quality.
+## Usage
 
-## Canonical invocation
-
-```bash
-/plan-review
+```text
+/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]
 ```
 
-With arguments:
+| Argument | What it does |
+| --- | --- |
+| `path/to/plan-suite/` | The suite. Default: [the most recent one](/docs/pipeline#rules-the-plan-commands-share). |
+| `--focus AREA` | `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture` or `all` (default). |
+| `--dry-run` | Reports scores and findings, and changes nothing in the plan. |
+| `--override` | Runs even when the earlier stage is missing, and records that in `PLAN-NOTES.md`. |
 
-```bash
-/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run]
-```
+## What to expect
 
-## Inputs
+- Each finding cites its file and section, with a severity and a proposed fix.
+- It asks about a finding only when the right fix is unclear. The other fixes are listed
+  with their reasons.
+- It stops and waits for your approval before it revises, then checks again.
+- [`/plan-execute`](/docs/pipeline/plan-execute) needs the scores this writes. After a
+  review with `--focus`, the areas left out are listed; at `PUBLIC_LAUNCH`, building
+  then waits for a full review.
+- `Blocked: run /plan-generate first` means the suite has no phases yet.
 
-Generated plan suite + `_inputs/handoff-manifest.yml` from `/plan-generate`.
+## What it writes
 
-## Outputs
+- `PLAN-NOTES.md`: the scores under `## Review Scorecards`, and what each revision
+  touched.
+  The consistency check fails on any Critical finding, or on more Important ones than
+  `review.conditional_max_important` (3) allows. Every finding is closed before building.
+- `PROGRESS.md`: a summary.
+- `_outputs/`: long reports.
 
-Review Scorecards in `PLAN-NOTES.md` (`## Review Scorecards`), a Review Summary in `PROGRESS.md`, per-finding revision-impact maps in `PLAN-NOTES.md` (durable large reports in `_outputs/`), and the augmented `_inputs/handoff-manifest.yml` carrying the review verdict.
-
-## Downstream
-
-`/plan-design` (conditional — architecture-bearing suites only) then `/plan-execute`; for non-architecture-bearing suites, `/plan-execute` consumes the Review Scorecards directly to gate execution at SHARED+.
-
-## Workflow phases
-
-The command runs a forensic, blind, line-by-line audit then refines through interactive Q&A:
-
-1. **Load context** — Read every plan-suite file (`phases/**/PHASE.md`, infrastructure files, reports) and the upstream Handoff Manifest; refuse with `Blocked: run /plan-generate first` when the suite is absent.
-2. **Audit** — Sweep the dimensions (prose fidelity, internal consistency, completeness, quality, risk, standards, domain, architecture, creative quality) under the Blind Review Mandate.
-3. **Triage findings** — Disposition each finding (accept · revise · reject · defer) through the structured-inquiry channel with per-finding severity counts.
-4. **Run the pre-emission gate** — Run the fifteen-bar gate against the review report and updated scorecards; failure blocks promotion.
-5. **Emit the review** — Write the Review Scorecards to `PLAN-NOTES.md`, the Review Summary to `PROGRESS.md`, and the augmented Handoff Manifest.
-
-## Failure modes
-
-| Symptom | Cause | Recovery |
-|---------|-------|----------|
-| Blocked: run /plan-generate first | No generated suite | Run `/plan-generate` to produce the suite this command audits |
-| Open findings remain | Audit surfaced unresolved defects | Disposition every finding (accept · revise · reject · defer) before the terminal verdict |
-| Scorecard FAIL | A dimension falls below the CONDITIONAL threshold | Address the failing dimension and re-review |
-
-## Examples
-
-```bash
-# Dry-run to preview the audit scope
-/plan-review --dry-run
-
-# Audit a named plan suite, focused on one area
-/plan-review path/to/plan-suite/ --focus architecture
-```
-
-## Cross-references
-
-- [Pipeline overview](/docs/pipeline)
-- [Command reference](/docs/reference/commands)
+Next: [`/plan-design`](/docs/pipeline/plan-design) when the plan changes the
+architecture, otherwise
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

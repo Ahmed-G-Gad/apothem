@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!--
   Pass fixtures for permissions-minimum-scope-grep.
 

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 @{
     # PSScriptAnalyzer settings for the repository's PowerShell scripts. This
     # file is the single source of the severities and excluded rules for both

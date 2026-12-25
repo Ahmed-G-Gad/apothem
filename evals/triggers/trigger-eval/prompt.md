@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Run an evaluation campaign for our summarization prompt: load the labeled dataset in data/summaries.jsonl, score every output, and report the metrics per category plus any regressions against last week's baseline.

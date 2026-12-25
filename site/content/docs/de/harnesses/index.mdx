@@ -1,128 +1,209 @@
 ---
 title: "Harness-Adapter"
-description: "Apothem-Harness-Adapter — ein gemeinsames Profil, siebzehn unterstützte Ziele."
+description: "Die zwanzig Werkzeuge, die Apothem einrichtet, wie man eines installiert und was für alle gleich funktioniert: Prüfungen, Aktualisierungen, Deinstallationen, gemeinsame Skills, Hooks und häufige Probleme."
 machineTranslated: true
-sourceHash: "5b74613efea54d7b"
+sourceHash: "e0165e0700e3eb40"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Apothem liefert siebzehn integrierte Harness-Adapter aus. Jeder Adapter übersetzt
-dieselben gemeinsamen Kohorten in plattformnative Dateien, wo die Plattform sie
-unterstützt, und in Apothem-eigene Unterstützungs-Teilbäume, wo dies nicht der Fall ist.
+Apothem richtet zwanzig Werkzeuge aus einem Profil ein. Jedes hat einen Adapter, der
+die Dateien schreibt, die das Werkzeug liest, und hier eine Seite, die sagt, welche Dateien das sind. Diese
+Seite enthält, was für alle gleich ist.
 
 ## Unterstützte Harnesses
 
-Die unterstützte Registry enthält genau siebzehn Adapter. Verwenden Sie diese exakten
-Installationsnamen mit `--harness` oder verwenden Sie `all` für die deterministische
-Registry-Menge:
+Verwenden Sie diese Namen mit `--harness`:
 
 ```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
+Set up once, in your home directory
+  antigravity  claude-code  cline  codex  deepseek-harness
+  hermes  open-claw  opencode  qwen-code
+
+Set up in each project, with --project PATH
+  codebuddy  gemini-cli  github-copilot  glm  grok-build  kimi-code
+  kiro  muse-code  trae  windsurf  zed
 ```
 
-Ein Adapter in dieser Liste ist veraltet und erhält Fehlerbehebungen, aber keine neuen Funktionen: [seine Seite](/docs/harnesses/gemini-cli) nennt die Konten, die dieses Werkzeug noch nutzen, und neue Nutzer wählen stattdessen den [Antigravity-Adapter](/docs/harnesses/antigravity).
+Eines davon ist veraltet und erhält Fehlerbehebungen, keine neuen Funktionen:
+[Seine Seite](/docs/harnesses/gemini-cli) nennt die Konten, die dieses
+Werkzeug noch verwenden. Neue Nutzer wählen stattdessen [Antigravity](/docs/harnesses/antigravity).
 
-Die detaillierte Registry-Matrix, Zielpfade, Fähigkeitszustände, MCP-Unterstützung
-und Konventions-Pin-Belege finden Sie in der [technischen Registry-Referenz](/docs/reference/harness-registry).
+Die [Harness-Registry](/docs/reference/harness-registry) vergleicht sie: die Dateien,
+die jedes schreibt, was jedes unterstützt und welche Werkzeuge die Dateien eines anderen lesen. Wie
+ein Adapter aufgebaut ist, lesen Sie unter
+[Die Abstraktion des Harness-Adapters](/docs/architecture/harness-adapter-abstraction).
 
-## Mehrere Harnesses installieren
-
-Installieren Sie einen einzelnen Harness oder verwenden Sie `all`, um die Registry in deterministischer
-Reihenfolge auszuwählen. Harnesses mit Projektbereich erfordern `--project PATH`; das schließt `all`
-ein, weil die Registry sowohl Ziele mit Benutzerbereich als auch mit Projektbereich enthält.
+## Installation
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
 apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## Ihre Installationen überprüfen
+- **Das Werkzeug muss auf Ihrem Rechner sein.** Nennen Sie eines, das nicht gefunden wird, bricht die Installation mit
+  einem Fehler ab, und `all` überspringt es. `--include-absent` installiert trotzdem
+  ([wie ein Werkzeug gefunden wird](/docs/cli-reference/install#tool-detection)).
+- **`all` überspringt außerdem** die Werkzeuge in `exclude_harnesses` des Profils und den
+  [Modellanbieter](/docs/harnesses/glm), den Sie mit Namen installieren. Es braucht
+  `--project` nur, wenn eines der eingerichteten Werkzeuge ein projektbezogenes ist.
+- `--dry-run` zeigt, was geschrieben würde, und schreibt nichts.
+- `--profile PATH` verwendet ein anderes Profil als `~/.config/apothem/profile.yaml`.
 
-Überprüfen Sie jeden Harness-Adapter einzeln oder rufen Sie `apothem doctor` für eine
-Installationsstatus-Zusammenfassung pro Adapter über jeden registrierten Adapter hinweg auf:
+[`apothem install`](/docs/cli-reference/install) listet jede Option auf.
+
+## Prüfen, aktualisieren und deinstallieren [#check-update-and-uninstall]
+
+Ergänzen Sie bei einem projektbezogenen Werkzeug `--project /path/to/project`.
 
 ```bash
-apothem verify --harness claude-code
-apothem verify --harness all --project /path/to/project
-apothem doctor
+apothem verify --harness <name>
+apothem update --harness <name>
+apothem uninstall --harness <name>
 ```
 
-## Wie Adapter funktionieren
+`--harness all` funktioniert bei allen und braucht dann `--project`, wenn ein projektbezogenes Werkzeug
+darunter ist. [`apothem doctor`](/docs/cli-reference/doctor) prüft alle Installationen im Home-Verzeichnis auf einmal,
+mit `--project` die eines Projekts, und testet, ob die Hooks starten.
 
-Jeder Adapter implementiert das `HarnessAdapter`-Protokoll und ist in der
-statischen Harness-Registry (`src/apothem/lib/harness_registry.py`) aufgeführt,
-aus der die CLI die Adapter auflöst. Die Entry-Points `apothem.harnesses` in
-`pyproject.toml` führen dieselben Adapter auf, und ein Test hält beide Listen
-gleich, doch die CLI liest keine Entry-Points, daher kann ein anderes Paket keinen
-Adapter hinzufügen, indem es einen deklariert. Bei der Installation lädt und validiert die CLI das gemeinsame
-YAML-Profil, löst den Adapter über die Registry auf, validiert den
-Materialisierungsplan und schreibt die plattformnative Konfiguration an den nativen
-Benutzer- oder Projektort des Harness. Bei einem Update leitet sie aus dem aktuellen
-Profilzustand neu ab.
+**[Verify](/docs/cli-reference/verify)** prüft, ob jede Datei, die Apothem verwaltet,
+vorhanden und nicht leer ist und sich parsen lässt, wenn sie JSON oder YAML ist. Mit `--profile PATH`
+prüft es außerdem, ob der Inhalt zu diesem Profil passt. Eine Änderung innerhalb von
+Apothems Block bemerkt es nicht: [`apothem diff --harness <name>`](/docs/cli-reference/diff) zeigt sie.
+Zusätzlich gilt:
 
-```
-profile.yaml + packaged cohorts
-    identity / preferences / rules
-    commands / skills / delegated definitions / hooks / templates
-         |
-         +-- antigravity    --> ~/.gemini/GEMINI.md + ~/.gemini/config/plugins/apothem/
-         +-- claude-code    --> ~/.claude/ native folders + ~/.claude/.apothem/support/
-         +-- codex          --> ~/.codex/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- cursor         --> <project>/.cursor/rules/*.mdc + <project>/.cursor/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- gemini-cli     --> <project>/GEMINI.md + <project>/.gemini/
-         +-- github-copilot --> <project>/.github/copilot-instructions.md + <project>/.github/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- windsurf       --> <project>/.devin/rules/ + <project>/.devin/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- ...
-```
+- Wo die Installation [Skills in Ihr Home-Verzeichnis](#skills-in-ihrem-home-verzeichnis) schreibt, muss jeder
+  Skill-Ordner seine `SKILL.md` haben, und keiner darf etwas anderem gehören. Ein
+  Fehlschlag nennt die Ordner.
+- Bei den [Helferdateien](#helferdateien-in-einem-projekt) wird nur der Ordner geprüft.
+  `apothem diff --harness <name>` listet fehlende oder veraltete auf.
+- Eine [Hook-Datei im Projekt](#hooks-in-einem-projekt) muss einen Eintrag enthalten, der
+  Apothems Skript startet. Die Prüfung führt es nicht aus.
+
+**[Update](/docs/cli-reference/update)** schreibt die Dateien neu aus Ihrem Profil.
+Führen Sie es aus, nachdem Sie das Profil bearbeitet oder Apothem auf eine neue Version aktualisiert haben. Es ergänzt, was fehlt,
+ersetzt, was Apothem geschrieben hat, und behält Ihren Text außerhalb von Apothems Block und Ihre
+eigenen Einträge. Ein zweiter Lauf ändert nichts mehr.
+
+**Legen Sie keine eigenen Dateien in einem Ordner ab, den Apothem kopiert,** etwa in einem seiner Skill-Ordner
+oder in `hooks/lib/` in den Unterstützungsdateien. Weicht irgendetwas in einem solchen Ordner ab, ersetzt die Aktualisierung
+ihn vollständig, und Ihre Datei liegt dann nur noch in der Sicherung.
+
+**[Uninstall](/docs/cli-reference/uninstall)** entfernt, was Apothem geschrieben hat:
+
+- In einer Datei, die Sie mit Apothem teilen, verschwindet nur sein Block oder seine Einträge. Die Datei wird
+  gelöscht, wenn sonst nichts darin steht. Eine Einstellungsdatei wird nur gelöscht, wenn Apothem
+  sie auch angelegt hat. Die Seite eines Werkzeugs sagt, wenn seine Hook-Datei davon abweicht.
+- Ihre anderen Dateien bleiben, ebenso eine Apothem-Datei, die Sie bearbeitet haben, mit einer Warnung. Ein
+  leer gewordener Ordner wird entfernt.
+- Ein Ordner im Home-Verzeichnis, den sich mehrere Installationen teilen, verschwindet mit der letzten, die ihn nutzt.
+  Bis dahin behält die Deinstallation ihn und sagt, wer ihn nutzt.
+- Ihre Daten in `memory/`, `contexts/` und `learning/` unter `.apothem/` verschwinden mit
+  der letzten Installation, die sie nutzt ([Datenordner](/docs/cli-reference/uninstall#data-folders)).
+- Ihre Pläne, Ihr Profil und Apothem selbst bleiben.
+
+Jede Installation, Aktualisierung und Deinstallation sichert zuerst, was sie ändert oder entfernt, unter
+`~/.apothem/backups/`, nie im Projekt. Apothem behält die neuesten
+[10 Sicherungssätze je Werkzeug](/docs/cli-reference/backups), kopieren Sie also heraus, was Sie
+behalten möchten.
 
 ## Skills in Ihrem Home-Verzeichnis
 
-Sieben Adapter mit Projektgeltungsbereich schreiben eine Regeldatei in Ihr
-Projekt (sechs von ihnen schreiben dort außerdem die Helfer von Apothem als
-Subagenten-Dateien; jede Harness-Seite nennt den Ordner), und sie schreiben
-außerdem die Skills von Apothem sowie die Regeln und Templates, auf die die
-Skills verweisen, in Ordner in Ihrem Home-Verzeichnis:
+Diese Installationen schreiben je Apothem-Skill und je Befehl einen Ordner mit einer `SKILL.md`
+(ein Befehl wird zu einem gleichnamigen Skill) sowie die Regeln und
+Vorlagen, auf die die Skills verweisen:
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+~/.agents/skills/     cline, codex, deepseek-harness, github-copilot,
+                      grok-build, muse-code, windsurf, zed
+~/.codebuddy/skills/  codebuddy
+~/.kiro/skills/       kiro
+~/.trae/skills/       trae
+
+~/.config/apothem/rules/ and ~/.config/apothem/templates/   all of the above
+~/.config/apothem/agents/                                   cline
 ```
 
-- Jede Installation, die einen Ordner nennt, schreibt dieselben Dateien, daher
-  spielt die Reihenfolge Ihrer Installationen keine Rolle, und eine einzige Kopie dient
-  allen Projekten.
-- Eine Installation schreibt die Home-Ordner zuerst. Schlägt das fehl, bricht sie
-  ab, bevor sie das Projekt ändert, und sie fügt Ihrem Repository keine Skill-
-  oder Regeldatei hinzu.
-- Eine Deinstallation entfernt einen gemeinsam genutzten Ordner nur, wenn keine
-  andere Apothem-Installation ihn noch nutzt, und sagt, welche Installation ihn
-  behält.
-- Ein Skill-Ordner mit dem Namen eines Apothem-Skills, den Apothem nicht
-  geschrieben hat, bleibt unangetastet, mit einer Warnung.
+- **Eine Kopie dient jedem Projekt.** `--project` ändert nicht, wohin die Skills
+  gehen. Jede Installation schreibt dieselben Dateien, die Reihenfolge spielt also keine Rolle.
+- **Auch andere Werkzeuge lesen diese Ordner.** Die
+  [Registry](/docs/reference/harness-registry#shared-roots) listet sie auf.
+- **Ihr Repository erhält keine Skill- oder Regeldateien** außer den auf der Seite des Werkzeugs
+  genannten und dem Datenordner `.apothem/`.
+- **Die Ordner im Home-Verzeichnis werden zuerst geschrieben.** Schlägt das fehl, wird das Projekt nicht
+  angerührt. Einem Link, der innerhalb Ihres Home-Verzeichnisses bleibt, wird gefolgt. Führt er
+  hinaus, bricht die Installation ab.
+- **Ein eigener Ordner mit dem Namen eines Apothem-Skills bleibt unverändert,** mit einer Warnung.
+  `verify` schlägt fehl, bis Sie ihn umbenennen oder verschieben und `apothem update --harness <name>` ausführen.
 
-Jede Harness-Seite listet ihre Ordner auf. Die
-[Harness-Registry](/docs/reference/harness-registry#shared-roots)
-zeigt, welche Werkzeuge welchen Ordner teilen.
+Die Dateien belegen einige Megabyte. Die Installation nennt die Ordner in einem Hinweis, und
+`--dry-run` listet sie auf. Eine Installation aus einem Release, das keine Skills geschrieben hat, erhält sie
+mit der nächsten Aktualisierung. Weitere Fälle:
+[Ordner in Ihrem Home-Verzeichnis](/docs/cli-reference/install#folders-in-your-home-directory).
 
-Die Protokollspezifikation finden Sie unter [Harness-Adapter-Abstraktion](/docs/architecture/harness-adapter-abstraction).
+## Helferdateien in einem Projekt
+
+Manche projektbezogenen Werkzeuge erhalten Apothems Helfer außerdem als Subagenten-Dateien, eine je Helfer,
+in einem Ordner, den die Seite des Werkzeugs nennt. Die Anweisungen des Helfers bleiben unverändert.
+
+- Es sind gewöhnliche Projektdateien. Committen Sie sie oder führen Sie den Ordner in
+  `.gitignore` auf. Apothem entscheidet das nicht für Sie.
+- Eine eigene Datei mit dem Namen eines Apothem-Helfers wird unter
+  `~/.apothem/backups/` gesichert und dann ersetzt. Die Deinstallation stellt sie nicht wieder her.
+  Dateien mit anderen Namen werden nie angerührt.
+
+## Hooks in einem Projekt
+
+Manche projektbezogenen Werkzeuge erhalten außerdem [Apothems Hooks](/docs/reference/hooks). Die Hook-Datei
+startet ein Skript im Ordner `.apothem/support/` des Projekts mit dem Python, das die
+Installation gefunden hat.
+
+- **Sie funktioniert nur auf diesem Rechner.** Der Befehl enthält den vollständigen Pfad dieses Pythons
+  und des Projekts, und `.apothem/support/` wird normalerweise von Git ignoriert. Im Checkout eines Teammitglieds
+  oder in einer Cloud-Sitzung findet er nichts zum Ausführen. Halten Sie die Hook-Datei aus
+  Git heraus, sofern Ihr Team nicht dieselben Pfade teilt. Die Installation bearbeitet
+  `.gitignore` nicht.
+- **Ihre eigenen Hooks bleiben.** Eine Aktualisierung oder Deinstallation berührt nur die Einträge, die
+  Apothems Skript starten. Hindern Kommentare in der Datei die Deinstallation daran, sie zu lesen,
+  bleibt die Datei und wird als übersprungen gemeldet. Entfernen Sie Apothems Einträge von
+  Hand.
+- **Manche Pfade werden abgelehnt.** Enthält der Pfad des Projekts oder von Python in einem Ordnernamen ein `$`, einen
+  Backtick, ein doppeltes Anführungszeichen oder einen Backslash, bricht die Installation ab, bevor
+  sie etwas schreibt, weil eine Shell ihn falsch lesen würde. Verschieben oder benennen Sie den Ordner um. Ein
+  Leerzeichen, ein Apostroph oder das `\` zwischen Windows-Ordnern ist in Ordnung.
+- **Keine Projektdatei kann in einen Hook geladen werden.** Python startet mit `-E -s`, das
+  `PYTHONPATH`, die anderen `PYTHON*`-Variablen und Ihre benutzereigenen site-packages ignoriert.
+- **Um sie abzuschalten,** setzen Sie `APOTHEM_HOOKS_DISABLE=1` in der Umgebung, in der das Werkzeug
+  läuft.
+
+## Konformitäts-Gate
+
+Das [Konformitäts-Gate](/docs/conformity-gate) prüft ein Projekt anhand von Apothems
+Qualitätsmaßstäben. Es ist für jedes Werkzeug gleich. Führen Sie es aus dem Projektordner aus:
+
+```bash
+python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
+```
+
+Verwenden Sie unter Windows `python` statt `python3` und den vollständigen Pfad:
+`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell oder
+`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. Haben Sie das
+Installationsskript nicht verwendet, liegt die Datei
+[woanders](/docs/conformity-gate#why-the-script-path-and-its-flags).
+[Das Konformitäts-Gate ausführen](/docs/usage/conformity-gate) erklärt den Bericht.
+
+## Häufige Probleme
+
+Setzen Sie für `<name>` den Namen des Werkzeugs ein und ergänzen Sie `--project` bei einem projektbezogenen Werkzeug.
+
+| Was Sie sehen | Was zu tun ist |
+| --- | --- |
+| Eine Konfigurationsdatei fehlt | Führen Sie `apothem install --harness <name>` aus |
+| `verify` schlägt fehl | Führen Sie `apothem update --harness <name>` aus und verifizieren Sie erneut. Nennt die Meldung Markierungszeilen, [beheben Sie diese zuerst](/docs/install/troubleshooting#apothem-verify-reports-a-failing-adapter) |
+| `verify` nennt einen fehlenden Skill-Ordner | Führen Sie `apothem install --harness <name>` aus |
+| Eine Warnung sagt, ein Skill-Ordner wurde übersprungen | Sie haben einen Ordner mit dem Namen dieses Skills. Benennen Sie ihn um oder verschieben Sie ihn, und führen Sie dann `apothem update --harness <name>` aus |
+| Der Inhalt ist nicht wie erwartet | Prüfen Sie `~/.config/apothem/profile.yaml` oder die Datei, die Sie mit `--profile` übergeben, und führen Sie dann `apothem update --harness <name>` aus. Die nächste Aktualisierung ersetzt Änderungen innerhalb von Apothems Block |
+| Die Installation bricht ab, bevor sie das Projekt ändert | Sie konnte nicht in Ihr Home-Verzeichnis schreiben. Korrigieren Sie den Ordner, den der Fehler nennt: ein Link, der Ihr Home-Verzeichnis verlässt, eine Datei, wo ein Ordner hingehört, oder ein schreibgeschützter Ordner |
+| Die Einstellungsdatei „carries comments, trailing commas or JSON5 syntax“ (`config.unparseable` mit `--json`) | Die Einstellungsdatei des Werkzeugs ist kein reines JSON oder YAML. Apothem lässt sie unverändert. Entfernen Sie diese Elemente und installieren Sie erneut, oder fügen Sie die Einträge selbst hinzu |
+| Ein Name wie `/plan` führt den eigenen Befehl des Werkzeugs aus | Das Werkzeug verwendet diesen Namen bereits. Verwenden Sie die Stufen, etwa `/plan-spec` ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)) |
+
+Die [Fehlerbehebung](/docs/install/troubleshooting) behandelt das Installationsskript und alles Weitere.

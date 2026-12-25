@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the provenance builder's CLI entry point.
 
 ``main`` runs the whole three-pass pipeline: scan each plan file's body,
@@ -24,6 +22,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -213,12 +213,130 @@ def test_main_anchors_the_envelope_to_the_inventory_digest(
 
 
 def test_main_gives_every_record_a_proposed_filename(workspace: Path) -> None:
-    """Each record carries the name the migration would move it to.
+    """Each record carries the path the migration would move it to.
 
-    The frontmatter title wins over the heading, so the declared "Progress"
-    is what the slug comes from.
+    A file inside a suite keeps its name and its place in the suite; only the
+    suite folder takes the dated ``<date>-<slug>`` name.
     """
     run(workspace)
     record = payload_of(workspace)["files"][0]
 
-    assert record["proposed-destination-filename"].endswith("--progress.md")
+    assert re.fullmatch(
+        rf"\d{{4}}-\d{{2}}-\d{{2}}-{SUITE}/PROGRESS\.md",
+        record["proposed-destination-filename"],
+    )
+
+
+def test_main_files_every_file_of_a_suite_under_one_dated_folder(
+    workspace: Path,
+) -> None:
+    """The suite folder is dated once, from the earliest of its files.
+
+    Two files with different start dates still land in the same folder, so a
+    suite is never split across two dated folders.
+    """
+    suite_dir = workspace / ".plans" / SUITE
+    (suite_dir / "phases" / "01-setup").mkdir(parents=True)
+    (suite_dir / "phases" / "01-setup" / "PHASE.md").write_text(
+        "---\ncreated: 2026-03-02\n---\n# Setup\n", encoding="utf-8"
+    )
+    (suite_dir / "MASTER-PLAN.md").write_text(
+        "---\ncreated: 2026-01-15\n---\n# Master\n", encoding="utf-8"
+    )
+    inventory = workspace / ".audit" / "inventory.json"
+    payload = json.loads(inventory.read_text(encoding="utf-8"))
+    payload["files"] = [
+        {"path": f".plans/{SUITE}/phases/01-setup/PHASE.md", "class": "plan-artifact"},
+        {"path": f".plans/{SUITE}/MASTER-PLAN.md", "class": "plan-artifact"},
+    ]
+    inventory.write_text(json.dumps(payload), encoding="utf-8")
+
+    run(workspace)
+    proposed = {
+        f["path"]: f["proposed-destination-filename"]
+        for f in payload_of(workspace)["files"]
+    }
+
+    assert proposed == {
+        f".plans/{SUITE}/phases/01-setup/PHASE.md": (
+            f"2026-01-15-{SUITE}/phases/01-setup/PHASE.md"
+        ),
+        f".plans/{SUITE}/MASTER-PLAN.md": f"2026-01-15-{SUITE}/MASTER-PLAN.md",
+    }
+
+
+def test_main_gives_a_loose_plan_file_its_own_dated_folder(workspace: Path) -> None:
+    """A file straight under ``.plans/`` is a whole plan: it becomes plan.md.
+
+    The frontmatter title wins over the heading, so the declared "Rollout"
+    is what the slug comes from.
+    """
+    (workspace / ".plans" / "notes.md").write_text(
+        "---\ntitle: Rollout\ncreated: 2026-02-01\n---\n# Heading\n",
+        encoding="utf-8",
+    )
+    inventory = workspace / ".audit" / "inventory.json"
+    payload = json.loads(inventory.read_text(encoding="utf-8"))
+    payload["files"] = [{"path": ".plans/notes.md", "class": "plan-artifact"}]
+    inventory.write_text(json.dumps(payload), encoding="utf-8")
+
+    run(workspace)
+    record = payload_of(workspace)["files"][0]
+
+    assert record["proposed-destination-filename"] == "2026-02-01-rollout/plan.md"
+
+
+def _set_inventory(workspace: Path, paths: list[str]) -> None:
+    """Replace the inventory's records with plan artifacts at *paths*."""
+    inventory = workspace / ".audit" / "inventory.json"
+    payload = json.loads(inventory.read_text(encoding="utf-8"))
+    payload["files"] = [{"path": p, "class": "plan-artifact"} for p in paths]
+    inventory.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def test_main_files_an_undated_suite_file_under_the_suites_earliest_date(
+    workspace: Path,
+) -> None:
+    """A file with no mtime and no file on disk never empties the folder date.
+
+    Its date is unknown, so the suite's earliest known date names the folder;
+    the folder never comes out as a bare ``-<slug>``.
+    """
+    (workspace / ".plans" / SUITE / "MASTER-PLAN.md").write_text(
+        "---\ncreated: 2026-01-15\n---\n# Master\n", encoding="utf-8"
+    )
+    _set_inventory(
+        workspace,
+        [f".plans/{SUITE}/MASTER-PLAN.md", f".plans/{SUITE}/notes/gone.md"],
+    )
+
+    run(workspace)
+    proposed = {
+        f["path"]: f["proposed-destination-filename"]
+        for f in payload_of(workspace)["files"]
+    }
+
+    assert proposed == {
+        f".plans/{SUITE}/MASTER-PLAN.md": f"2026-01-15-{SUITE}/MASTER-PLAN.md",
+        f".plans/{SUITE}/notes/gone.md": f"2026-01-15-{SUITE}/notes/gone.md",
+    }
+
+
+def test_main_dates_a_suite_with_no_known_date_with_today(workspace: Path) -> None:
+    """With no date anywhere in the suite, today's UTC date names the folder."""
+    _set_inventory(workspace, [f".plans/{SUITE}/notes/gone.md", ".plans/gone.md"])
+    before = datetime.now(timezone.utc).date().isoformat()
+
+    run(workspace)
+    after = datetime.now(timezone.utc).date().isoformat()
+    proposed = {
+        f["path"]: f["proposed-destination-filename"]
+        for f in payload_of(workspace)["files"]
+    }
+
+    assert proposed[f".plans/{SUITE}/notes/gone.md"] in {
+        f"{day}-{SUITE}/notes/gone.md" for day in (before, after)
+    }
+    assert proposed[".plans/gone.md"] in {
+        f"{day}-gone/plan.md" for day in (before, after)
+    }

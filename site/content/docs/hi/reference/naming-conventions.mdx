@@ -1,33 +1,57 @@
 ---
-title: "नामकरण परंपराएँ"
-description: "kebab-case फ़ाइल नाम, frontmatter कुंजी प्रारूप, टाइप उपसर्गों के साथ ब्रांच नामकरण, और क्रमबद्ध आर्टिफ़ैक्ट अनुक्रमों के लिए संख्यात्मक उपसर्ग शब्दार्थ निर्धारित करता है।"
+title: "नामकरण कन्वेंशन"
+description: "Apothem रिपॉज़िटरी के लिए फ़ाइल, frontmatter कुंजी, ब्रांच और संख्या-उपसर्ग के नामकरण नियम, उनके अपवादों और उन्हें लागू करने वाली जाँच के साथ।"
 machineTranslated: true
-sourceHash: "7d2123c9c7fe25a0"
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **पूरे पारिस्थितिकी तंत्र में फ़ाइल नाम, पहचानकर्ता और ब्रांच नाम के स्वरूप के लिए विहित संदर्भ।** [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Coding Conventions में दिया गया सारांश इनलाइन घोषणा है; यह पृष्ठ वह स्वतंत्र संदर्भ है जिसे डाउनस्ट्रीम योगदानकर्ता उद्धृत करते हैं।
-
+sourceHash: "251439e30392edc2"
 ---
 
-## 1. फ़ाइल सिस्टम नाम
+## फ़ाइलें और फ़ोल्डर
 
-फ़ाइलें और फ़ोल्डर डिफ़ॉल्ट रूप से **kebab-case** का उपयोग करते हैं। पहचानकर्ताओं में कोई रिक्त स्थान, कोई अंडरस्कोर, और कोई कैमल-केस नहीं होता।
+| क्या | आकार | उदाहरण |
+|---|---|---|
+| फ़ाइलें और फ़ोल्डर | kebab-case: छोटे अक्षर, अंक, हाइफ़न | `plan-execute.md` |
+| Python मॉड्यूल और पैकेज फ़ोल्डर | snake_case; `_private` और `__init__` रूप मान्य हैं | `naming_grep.py` |
+| निर्णय रिकॉर्ड | `NNNN-kebab-topic` | `0004-static-harness-registry.mdx` |
+| फ़ेज़ और उप-फ़ेज़ फ़ोल्डर | `NN-topic`, `NNL-topic` | `03-tests`, `03A-tests` |
+| माइग्रेशन स्क्रिप्ट | `NNNN_name` | `0002_add_users` |
 
-विहित अपरकेस अपवाद उन प्रकाशन-सतह सिंगलटन फ़ाइलों के लिए आरक्षित हैं जिन्हें हर योगदानकर्ता पहली ही मुठभेड़ में पहचान लेता है: `CLAUDE.md`, `README.md`, `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, और प्लान-सूट सिंगलटन (`MASTER-PLAN.md`, `PROGRESS.md`, `PHASE.md`, `SKILL.md`, `VERSION`)। बाकी हर फ़ाइल kebab-case का उपयोग करती है।
+सिर्फ़ ये नाम बड़े अक्षर रखते हैं:
 
-## 2. frontmatter कुंजियाँ
+- **रिपॉज़िटरी:** `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `QWEN.md`,
+  `README.md`, `LICENSE`, `NOTICE`, `CHANGELOG.md`, `SECURITY.md`, `SUPPORT.md`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `MEMORY.md`, `SKILL.md`,
+  `STANDARD-CONVENTION-PIN.md`, `VERSION`, `Makefile`।
+- **प्लान सूट:** `MASTER-PLAN.md`, `PREAMBLE.md`, `PROGRESS.md`, `PHASE.md`,
+  `REPORT.md`, `PLAN-NOTES.md`, `COMPLETION.md`।
 
-कमांड frontmatter की कुंजियाँ `kebab-case` का उपयोग करती हैं (उदाहरण के लिए, `argument-hint`, `disable-model-invocation`, `allowed-tools`)। स्किल की कुंजियाँ `kebab-case` का उपयोग करती हैं, सिवाय `userInvocable` के, जो स्रोत कॉर्पस द्वारा उपयोग की गई camelCase वर्तनी है; Claude Code इंस्टॉल उसका नाम `user-invocable` कर देता है। नियम और प्रत्यायोजित-कार्यकर्ता की कुंजियाँ camelCase हैं (उदाहरण के लिए, `pathFilter`, `alwaysApply`, `maxTurns`, `disallowedTools`)। [frontmatter स्कीमा](/docs/reference/frontmatter-schema) की आवश्यक-कुंजी तालिका हर वर्ग की कुंजियाँ सूचीबद्ध करती है।
+## संख्या-उपसर्ग
 
-## 3. ब्रांच नाम
+संख्या वाला उपसर्ग सिर्फ़ वहीं लगाएँ जहाँ क्रम अर्थ का हिस्सा हो, जैसे तालिका की आख़िरी तीन
+पंक्तियों में। जो फ़ाइल किसी रूट पर अकेली हो, उसमें उपसर्ग नहीं लगता, क्योंकि संख्या
+ऐसे क्रम का संकेत देती जो है ही नहीं। देखें
+[`canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1।
 
-ब्रांच `<type>/<short-description>` का अनुसरण करते हैं, जहाँ टाइप बंद समुच्चय `{feat, fix, chore, docs, refactor, test, perf, ci, build, style, revert, release}` से लिया जाता है। विवरण kebab-case में और पचास वर्णों से कम होता है।
+## Frontmatter कुंजियाँ
 
-## 4. संख्यात्मक उपसर्ग
+| वर्ग | अक्षर-शैली | उदाहरण |
+|---|---|---|
+| कमांड | kebab-case | `argument-hint`, `allowed-tools` |
+| स्किल | kebab-case, `userInvocable` को छोड़कर | `disable-model-invocation` |
+| नियम, सबएजेंट | camelCase | `pathFilter`, `maxTurns` |
 
-फ़ाइल सिस्टम पथों पर संख्यात्मक उपसर्ग (`NN-`) क्रम का संप्रेषण करते हैं और केवल वहीं लागू होते हैं जहाँ क्रम अंतर्निहित है — चरण फ़ोल्डर, उप-चरण फ़ोल्डर, माइग्रेशन स्क्रिप्ट, और कोई भी अन्य आर्टिफ़ैक्ट वर्ग जिसका अनुक्रम अनुबंध का हिस्सा है। जिन रूट-स्तरीय सिंगलटन के पास कोई सहोदर अनुक्रम नहीं है, वे कोई संख्यात्मक उपसर्ग नहीं लेते; उपसर्ग जोड़ना एक ऐसे क्रम संबंध का गलत संकेत देता है जो मौजूद नहीं है। पूर्ण अनुशासन [`src/apothem/rules/canonical-layout.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/canonical-layout.md) §2.1 में रहता है।
+[Frontmatter स्कीमा](/docs/reference/frontmatter-schema) हर कुंजी गिनाता है।
 
-## 5. सत्यापनकर्ता
+## ब्रांच
 
-`src/apothem/conformity/naming_grep.py` पर naming-grep यांत्रिक प्रवर्तन सतह है। CI इसे अन्य सत्यापनकर्ताओं के साथ `python -m apothem.conformity.gate --all . --strict` के माध्यम से चलाता है। स्थानीय रूप से, `make validate` वही जाँच चलाता है।
+ब्रांच का नाम `<type>/<short-description>` रखें: एक
+[कमिट प्रकार](/docs/reference/commit-conventions), फिर पचास अक्षरों से कम का
+kebab-case विवरण।
+
+## अपने नाम जाँचें
+
+```bash
+python -m apothem.conformity.gate --check naming-grep .
+```
+
+यह जाँच `src/apothem/` पढ़ती है और `_vendor/` छोड़ देती है। `make validate` और CI इसे
+बाकी वैलिडेटरों के साथ चलाते हैं।

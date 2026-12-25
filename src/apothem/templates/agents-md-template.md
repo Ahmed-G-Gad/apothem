@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Agent-Facing Folder Guidance Template
 
 Per the root-only convention at
@@ -19,8 +17,8 @@ Use this template in one of two ways:
   readers.
 - **Rare — author a standalone companion.** Where a folder genuinely needs a
   standalone agent companion beyond its README, copy the skeleton into
-  `<folder>/AGENTS.md`, keep the frontmatter and the single-line SPDX license
-  header, replace every `<PLACEHOLDER>`, and delete the guidance comments.
+  `<folder>/AGENTS.md`, keep the frontmatter, replace every
+  `<PLACEHOLDER>`, and delete the guidance comments.
 
 ## What to fill, and what to leave out
 
@@ -33,7 +31,7 @@ Use this template in one of two ways:
   model or effort preference. A folder describing one harness adapter names it
   by its catalog slug, never by a privileging brand phrase.
 - **Stay canon-coherent.** Extend the root `AGENTS.md` canon; contradict none
-  of its shared claims (plans locality, authorship headers, ambiguity
+  of its shared claims (plans locality, ambiguity
   handling, naming, release freshness, human-only authorship, plain-language).
 
 ## Skeleton
@@ -48,8 +46,6 @@ scope: folder
 portability: repo-local
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 # <folder/path> — Agent Guide
 
 > **Role.** <One sentence: what this folder is for and what depends on it.>
@@ -63,7 +59,7 @@ paragraph or a compact list.>
 ## Conventions an agent must respect
 
 <The concrete invariants for acting in this folder. Examples to adapt:
-file-header form, frontmatter contract, naming scheme, where this folder's
+the naming scheme and file format in use, any license or metadata header, where this folder's
 artifacts register (an index/README/registry), gate requirements that run on
 a change here, and any mutation guard.>
 
@@ -71,7 +67,8 @@ a change here, and any mutation guard.>
 
 <How to add, modify, or remove an artifact here safely, and which checks
 verify the change. State the command(s) that validate a change to this
-folder (lint, type-check, the relevant conformity matcher, tests).>
+folder, as the project itself runs them (its tests, linters or review
+steps).>
 
 ## Relationships
 

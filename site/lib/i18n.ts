@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * Locale-cohort declaration for the Apothem documentation site.
  *
@@ -185,6 +183,7 @@ export const i18n: I18nConfig = {
 const routeKey = (locale: CohortLocale): string =>
   locale.code === DEFAULT_LOCALE ? locale.code : locale.path;
 
+/** The language menu's entries, in the order of `COHORT_LOCALES`. */
 export const LOCALE_SWITCHER_ITEMS = COHORT_LOCALES.filter((locale) =>
   ROUTED_LOCALES.includes(routeKey(locale)),
 ).map((locale) => ({ name: locale.label, locale: routeKey(locale) }));

@@ -1,53 +1,42 @@
 ---
 title: "Logo-Verwendung"
-description: "Regeln zur Logo-Verwendung einschließlich Varianten, Rastergrößen, Anforderungen an den Freiraum sowie erlaubter versus verbotener Anwendungen."
+description: "Welche Apothem-Logodatei wohin gehört, welche Größen es gibt, der Schutzraum und was Sie mit dem Logo tun dürfen und was nicht."
 machineTranslated: true
-sourceHash: "da2c8ea0e279c788"
+sourceHash: "3a6032f2d249a406"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-## Varianten
+## Dateien
 
-| Variante | Datei | Anwendungsfall |
+Alle liegen in [`assets/`](https://github.com/ahmed-g-gad/apothem/tree/main/assets),
+sofern der Pfad nichts anderes sagt.
+
+| Verwendung | Auf hellem Hintergrund | Auf dunklem Hintergrund |
 |---|---|---|
-| Bildmarke, helle Oberfläche | `assets/logo.svg` | README-Kopfzeile, Site-Hero, Diagramme, helle Hintergründe |
-| Bildmarke, dunkle Oberfläche | `assets/logo-dark.svg` | Site-Hero und dunkle Hintergründe |
-| Animierte Bildmarke, helle Oberfläche | `assets/logo-animated-light.svg` | Site-Hero im hellen Theme |
-| Animierte Bildmarke, dunkle Oberfläche | `assets/logo-animated.svg` | Site-Hero im dunklen Theme |
-| Wortmarke, helle Oberfläche | `assets/logo-wordmark.svg` | Breite Sperrungen, bei denen der Markenname mit der Bildmarke mitgeführt werden muss |
-| Wortmarke, dunkle Oberfläche | `assets/logo-wordmark-dark.svg` | Breite Sperrungen auf dunklen Oberflächen |
-| Browser-Favicon | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-16x16.png`, `assets/favicon-32x32.png` | Browser-Tabs und ICO-Fallback-Konsumenten |
-| Apple-Touch-Icon | `assets/apple-touch-icon-180.png` | iOS-Lesezeichen |
-| App- und Erweiterungs-Icons | `assets/logo-tile-192.png`, `assets/logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` | Installations-Icon der Web-App, Eintrag der Editor-Erweiterung, Plugin-Karte |
-| Social Cards | `assets/og-banner-1200x630.png`, `assets/twitter-card.png`, `assets/social-preview.svg` | Open-Graph- und Twitter/X-Vorschaukarten (die Open-Graph-Karte ist zugleich das Social-Bild des GitHub-Repositorys), README-Vorschau |
+| Zeichen | `logo.svg` | `logo-dark.svg` |
+| Animiertes Zeichen | `logo-animated-light.svg` | `logo-animated.svg` |
+| Zeichen mit Name und Slogan, für breite Flächen | `logo-wordmark.svg` | `logo-wordmark-dark.svg` |
+| Zeichen als PNG | `logo-<size>.png`: 16, 32, 64, 128, 192, 256, 512, 1024 px | `logo-dark-<size>.png`: dieselben Größen, ohne 192 |
 
-## Rastergrößen
+| Verwendung auf jedem Hintergrund | Datei |
+|---|---|
+| Browser-Favicon | `favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png` |
+| iOS-Lesezeichen | `apple-touch-icon-180.png` |
+| Icons für App, Erweiterung und Plugin, auf deckender dunkler Kachel | `logo-tile-192.png`, `logo-tile-512.png`, `vscode-extension/icon.png`, `plugins/apothem/assets/logo.png` |
+| Social Cards | `og-banner-1200x630.png` (Open Graph und das Bild des GitHub-Repositorys), `twitter-card.png`, `social-preview.svg` (README) |
 
-Vorgenerierte Bildmarken-Raster sind in 16, 32, 64, 128, 192, 256, 512 und 1024px verfügbar.
-Sowohl helle als auch dunkle Varianten werden bereitgestellt, außer beim 192px-Raster, das
-nur hell vorliegt. Icons, die ein Host auf einen eigenen Hintergrund legt (das
-Installations-Icon der Web-App, das Icon der Editor-Erweiterung und das Plugin-Logo),
-zeigen die Bildmarke stattdessen auf einer deckenden dunklen Kachel, damit sie auf hellen
-und dunklen Flächen lesbar bleiben. Das Favicon verwendet ein
-vereinfachtes Monogramm, nicht die vollständige Bildmarke, damit es bei
-Browser-Tab-Größen lesbar bleibt.
+## Schutzraum
 
-## Freiraum
+Lassen Sie auf jeder Seite mindestens ein Viertel der Logohöhe frei und verwenden Sie
+einen Hintergrund, auf dem es lesbar bleibt. Verwenden Sie das Favicon nur auf kleinen
+quadratischen Flächen und überall sonst das vollständige Zeichen oder die Wortmarke.
 
-Halte auf allen Seiten einen Mindest-Freiraum von 1/4 der Logohöhe ein.
-Platziere das Logo nicht auf Hintergründen, die es unleserlich machen.
-Verwende das Favicon-Monogramm nur für kleine quadratische Oberflächen; verwende
-die vollständige Bildmarke oder die Wortmarke überall dort, wo die Bildmarke genug
-Raum zum Atmen hat.
+## Was Sie dürfen
 
-## Erlaubte Verwendungen
+- Auf die Website oder das Repository von Apothem verlinken.
+- Das Logo in Integrationsdokumentation, Artikeln und Vorträgen über Apothem verwenden.
 
-- Verlinkung auf die Apothem-Website oder das Repository
-- Integrationsdokumentation und Blogbeiträge über Apothem
-- Präsentationen, die auf Apothem verweisen
+## Was Sie nicht dürfen
 
-## Verbotene Verwendungen
-
-- Ändern der Form, der Proportionen, der Sechseck-und-Apothem-Geometrie oder der Farben des Logos
-- Verwendung des Logos, um ohne Erlaubnis eine offizielle Befürwortung zu suggerieren
-- Kombinieren des Logos mit anderen Marken in einer Weise, die eine neue zusammengesetzte Marke erzeugt
+- Form, Proportionen oder Farben des Logos ändern.
+- Ohne Erlaubnis den Eindruck erwecken, Apothem unterstütze Sie.
+- Das Logo mit einem anderen Zeichen zu einem neuen verbinden.

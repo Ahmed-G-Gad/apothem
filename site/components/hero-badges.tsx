@@ -1,5 +1,3 @@
-// SPDX-License-Identifier: MIT
-
 /**
  * Hero badge row. Each badge is a shields.io endpoint that resolves its value
  * live against the upstream service (GitHub Actions, npm, Codecov, OSSF
@@ -67,6 +65,7 @@ const badges: BadgeLink[] = [
   },
 ];
 
+/** The landing page's row of live status badges, each a link to its source. */
 export function HeroBadges() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">

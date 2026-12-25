@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem CLI — host-agnostic AI harness configuration manager.
 
 Entry point: the Click group ``apothem.cli:main``. There is no
@@ -190,6 +188,15 @@ if TYPE_CHECKING:
     from apothem.cli._materialize import (
         _materialize as _materialize,
     )
+    from apothem.cli._presence_gate import (
+        _detected_ids as _detected_ids,
+    )
+    from apothem.cli._presence_gate import (
+        _gate_selection as _gate_selection,
+    )
+    from apothem.cli._presence_gate import (
+        _probe_harness as _probe_harness,
+    )
     from apothem.lib.harness_registry import (
         get_harness_entry as get_harness_entry,
     )
@@ -205,6 +212,7 @@ _VERSION = apothem.__version__
 _HELPERS = "apothem.cli._helpers"
 _MATERIALIZE = "apothem.cli._materialize"
 _REGISTRY = "apothem.lib.harness_registry"
+_PRESENCE = "apothem.cli._presence_gate"
 
 #: Names re-exported on this package, mapped to the module that defines them.
 #: The command modules and orchestrators resolve these through ``apothem.cli``
@@ -261,6 +269,9 @@ _LAZY_EXPORTS: dict[str, str] = {
     ),
     "_dry_run_materialization": _MATERIALIZE,
     "_materialize": _MATERIALIZE,
+    "_gate_selection": _PRESENCE,
+    "_probe_harness": _PRESENCE,
+    "_detected_ids": _PRESENCE,
     "get_harness_entry": _REGISTRY,
     "iter_harness_entries": _REGISTRY,
 }

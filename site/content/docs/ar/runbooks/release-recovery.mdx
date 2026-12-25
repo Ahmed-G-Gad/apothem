@@ -1,40 +1,29 @@
 ---
-title: "دليل تشغيل استرداد الإصدار"
-description: "إجراءات استرداد إصدار يفشل أثناء تنفيذه ضمن نموذج الإصدار التراكمي، مرحلةً بمرحلة، دون إعادة كتابة التاريخ المنشور."
+title: "دليل تشغيل استعادة الإصدار"
+description: "إجراءات الاستعادة لإصدار يفشل في منتصف الطريق ضمن نموذج الإصدار التراكمي، مرحلة مرحلة، دون إعادة كتابة التاريخ المنشور."
 machineTranslated: true
-sourceHash: "d3bcc2874d9e87b5"
+sourceHash: "a5acfb69d0d84771"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يستعيد دليل التشغيل هذا حالةً عاملة عندما يفشل إصدار <bdi>`vX.Y.Z`</bdi> من
-<bdi>`ahmed-g-gad/apothem`</bdi> في منتصف الطريق. ويتبع نموذج الإصدار نفسه الذي
-يتبعه [دليل تشغيل دورة الإصدار](/docs/runbooks/release-cycle): نموذجًا **تراكميًا**.
-يضيف كل إصدار كوميتًا واحدًا على <bdi>`main`</bdi> ووسمًا واحدًا موقَّعًا ومُعلَّقًا؛
-ويُشغِّل دفعُ الوسم سيرَي عمل الإصدار و<bdi>npm</bdi>. لا يُدفَع أي شيء بالقوة،
-ولا يُعاد أبدًا كتابة التاريخ على <bdi>`main`</bdi>.
+ما تفعله حين يفشل إصدار `vX.Y.Z` في منتصفه، أو يتبيّن أنه سيئ.
 
-التاريخ المنشور دائم. يبقى منشورًا كلُّ وسم إصدار، وكلُّ إصدار <bdi>GitHub</bdi>،
-وكلُّ نسخة <bdi>npm</bdi> نشرها المشروع. نسخ <bdi>npm</bdi>
-غير قابلة للتغيير: لا يمكن أبدًا استبدال <bdi>`name@version`</bdi> منشور، ولا يمكن
-أبدًا استخدام رقم نسخة أُلغي نشره مرة أخرى. لذلك يمضي الاسترداد إلى الأمام بإصدار
-تصحيحي جديد؛ فهو لا يحذف ولا يُعيد توجيه أي شيء ربما يكون المستخدم قد ثبّته بالفعل.
+**استعِد بالتقدّم إلى الأمام.** الإصدارات تراكمية: يبقى كل وسم منشور وكل <bdi>GitHub Release</bdi> وكل نسخة npm، ولا يُعاد أبدًا كتابة التاريخ على `main`. نسخ npm غير قابلة للتغيير: لا يمكن أبدًا استبدال نسخة منشورة، ولا يمكن أبدًا إعادة استعمال رقم أُلغي نشره. لذا متى أمكن أن يكون أحد قد ثبّت نسخة، فالإصلاح إصدار تصحيحي جديد.
 
-## 1. تصنيف المراحل
+## 1. حدِّد المرحلة التي فشلت
 
-| المرحلة | الإجراء | نمط الفشل | مسار الاسترداد |
-|---|---|---|---|
-| 1 | إنزال كوميت الإصدار على <bdi>`main`</bdi> (القسم 2.1 من دليل تشغيل دورة الإصدار) | يفشل <bdi>CI</bdi> على كوميت الإصدار | أصلِح إلى الأمام بكوميت آخر على <bdi>`main`</bdi>؛ لا تضع الوسم حتى يصبح <bdi>CI</bdi> أخضر |
-| 2 | دفع الوسم الموقَّع والمُعلَّق | يُرفَض الدفع، أو يكون الوسم غير موقَّع أو على الكوميت الخطأ | القسم 2 أدناه |
-| 3 | يبني <bdi>`release.yml`</bdi> إصدار <bdi>GitHub</bdi> ويوقّعه وينشره | تفشل إحدى المهام، أو تكون الأصول مفقودة | القسم 3 أدناه |
-| 4 | ينشر <bdi>`publish-npm.yml`</bdi> الحزمة <bdi>`@ahmed-g-gad/apothem`</bdi> (ويعمل على دفع الوسم نفسه) | يفشل النشر | القسم 3 أدناه |
-| 5 | <bdi>Pages</bdi> والبيانات الوصفية للمستودع | الموقع أو البيانات الوصفية قديمة | القسم 3 أدناه |
+| المرحلة | الإخفاق | اذهب إلى |
+|---|---|---|
+| إيداع الإصدار على `main` | يفشل CI | أصلِحه بإيداع آخر. لا تضع الوسم حتى يصير CI أخضر. |
+| دفع الوسم | مرفوض، أو غير موقَّع، أو على الإيداع الخطأ | [القسم 2](#2-أصلِح-الوسم) |
+| `release.yml` | تفشل مهمة، أو تنقص ملفات منشورة | [القسم 3](#3-أعِد-محاولة-ناشر) |
+| `publish-npm.yml` أو `publish-vscode.yml` | يفشل النشر | [القسم 3](#3-أعِد-محاولة-ناشر) |
+| الموقع أو تفاصيل المستودع | قديمة | [القسم 3](#3-أعِد-محاولة-ناشر) |
 
-كل إجراء استرداد متماثل الأثر عند تكراره. تشغيله على حالة نظيفة لا يفعل شيئًا؛
-وتشغيله على حالة جزئية يستعيد الحالة المتوقَّعة لما بعد المرحلة.
+كل خطوة أدناه يمكن تشغيلها مرتين بأمان.
 
-## 2. استرداد الوسم
+## 2. أصلِح الوسم
 
-شخِّص الوسم:
+انظر إلى الوسم:
 
 ```bash
 git fetch origin --tags
@@ -43,70 +32,43 @@ git cat-file -t vX.Y.Z      # "tag" for an annotated tag
 git tag -v vX.Y.Z           # signature check
 ```
 
-يتوقف ما تفعله على ما إذا كان أي شيء قد نُشِر من الوسم:
+ثم افحص هل نُشر منه شيء: <bdi>GitHub Release</bdi> فيه ملفات، أو نسخة npm، أو نسخة المتجر.
 
-- **لم يُنشَر شيء بعد** (فشل سير عمل الإصدار قبل مهمة النشر الخاصة به، ولم ينشر
-  <bdi>`publish-npm.yml`</bdi> شيئًا، ولم ينشر <bdi>`publish-vscode.yml`</bdi> شيئًا إلى
-  <bdi>Visual Studio Marketplace</bdi>): احذف الوسم وأعِد وضع الوسم على الكوميت نفسه
-  باستخدام <bdi>`-a -s`</bdi>. وحين يتطلّب الإخفاق إصلاحًا على <bdi>`main`</bdi> أولًا، مثل
-  رفع إصدار الإضافة الذي فات، فضَع الوسم على كوميت الإصدار الجديد بدلًا من ذلك (انظر
-  جدول الإخفاقات في دليل تشغيل دورة الإصدار).
+**إذا نُشر شيء،** فلا تنقل الوسم ولا تحذفه ولا تُعِد استعماله أبدًا. أصدِر الإصلاح بصفة `vX.Y.(Z+1)`.
 
-  ```bash
-  git push --delete origin vX.Y.Z
-  git tag -d vX.Y.Z
-  git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
-  git push origin vX.Y.Z
-  ```
+**إذا لم يُنشَر شيء من أيٍّ من سيور العمل الثلاثة،** فاحذف الوسم ووقِّعه من جديد. استعمل الإيداع نفسه، أو إيداع الإصدار الجديد إذا احتاج الإخفاق إلى إصلاح على `main` أولًا:
 
-- **نُشِر أي شيء** (إصدار <bdi>GitHub</bdi> بأصول، أو نسخة <bdi>npm</bdi>، أو نسخة <bdi>Marketplace</bdi>):
-  لا تنقل الوسم أبدًا، ولا تحذفه، ولا تُعِد استخدامه. أصلِح إلى الأمام بـ
-  <bdi>`vX.Y.(Z+1)`</bdi>.
+```bash
+git push --delete origin vX.Y.Z
+git tag -d vX.Y.Z
+git tag -a -s vX.Y.Z -m "vX.Y.Z" <release-commit-sha>
+git push origin vX.Y.Z
+```
 
-متى نُشِر أي شيء من وسمٍ ما، لا يُعاد أبدًا استخدام اسمه لكوميت مختلف.
+## 3. أعِد محاولة ناشر
 
-## 3. استرداد الناشرين
-
-يُعاد تشغيل كل ناشر بمفرده:
-
-| السطح | التشخيص | الاسترداد |
+| السطح | انظر | استعِد |
 |---|---|---|
-| سير عمل الإصدار | يُسمّي <bdi>`gh run view <run-id> --log`</bdi> المهمة الفاشلة | <bdi>`gh run rerun <run-id> --failed`</bdi>. يعني الفشل عند <bdi>`Check the plugin version changed with the plugin`</bdi> أن رقم النسخة لم يُرفَع: راجع جدول حالات الفشل في دليل تشغيل دورة الإصدار |
-| إصدار <bdi>GitHub</bdi> | <bdi>`gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets`</bdi> | أعِد تشغيل مهمة <bdi>`publish GitHub Release`</bdi>؛ فهي تُعدِّل الإصدار الموجود وتُعيد رفع الأصول باستخدام <bdi>`--clobber`</bdi> |
-| <bdi>npm</bdi> | <bdi>`npm view @ahmed-g-gad/apothem version`</bdi> و<bdi>`npx @ahmed-g-gad/apothem@X.Y.Z --version`</bdi> | أعِد تشغيل <bdi>`publish-npm.yml`</bdi> لـ <bdi>`vX.Y.Z`</bdi> (<bdi>`gh workflow run publish-npm.yml --field tag=vX.Y.Z`</bdi>) بعد التأكد من تفعيل النشر الموثوق في <bdi>npm</bdi> للحزمة. إذا كانت النسخة موجودة بالفعل في السجلّ، يتخطّى سير العمل النشر، لأن نسخ <bdi>npm</bdi> غير قابلة للتغيير |
-| <bdi>Pages</bdi> | <bdi>`gh run list --workflow=publish-static-site.yml --limit=1`</bdi> و<bdi>`curl -sSI https://apothem.ahmedgad.com/`</bdi> | أعِد تشغيل <bdi>`publish-static-site.yml`</bdi>؛ وتحقّق من أن سجلّ <bdi>CNAME</bdi> لا يزال يُحَلّ إلى <bdi>`ahmed-g-gad.github.io`</bdi> |
-| البيانات الوصفية للمستودع | <bdi>`gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility`</bdi> | رقِّع الوصف والصفحة الرئيسية والمواضيع في مكانها؛ لا تُعِد إنشاء المستودع أبدًا |
+| سير عمل الإصدار | يسمّي `gh run view <run-id> --log` المهمة الفاشلة | `gh run rerun <run-id> --failed`. إذا فشل من جديد، فأصلِح السبب قبل أن تضع الوسم مرة أخرى. أما `Check the plugin version changed with the plugin` فانظر [دورة الإصدار](/docs/runbooks/release-cycle#the-plugin-version-did-not-change). |
+| <bdi>GitHub Release</bdi> | `gh release view vX.Y.Z --json tagName,isDraft,isPrerelease,assets` | شغِّل مهمة `publish GitHub Release` من جديد. تعدّل الإصدار وتستبدل ملفاته. |
+| npm | `npm view @ahmed-g-gad/apothem version` و`npx @ahmed-g-gad/apothem@X.Y.Z --version` | افحص [الناشر الموثوق](/docs/runbooks/publisher-account-setup)، ثم `gh workflow run publish-npm.yml --field tag=vX.Y.Z`. يتخطّى النسخة المنشورة أصلًا. |
+| <bdi>VS Code Marketplace</bdi> | صفحة الامتداد في المتجر، وملاحظات التشغيل | `gh workflow run publish-vscode.yml --ref main -f tag=vX.Y.Z`، فقط حين لا تسرد الصفحة النسخة |
+| الموقع | `gh run list --workflow=publish-static-site.yml --limit=1` و`curl -sSI https://apothem.ahmedgad.com/` | `gh workflow run publish-static-site.yml`. إذا كانت المشكلة في النطاق، فانظر [تفعيل Pages](/docs/runbooks/pages-enablement#4-when-it-fails). |
+| تفاصيل المستودع | `gh repo view ahmed-g-gad/apothem --json description,homepageUrl,repositoryTopics,visibility` | عدِّلها في مكانها. لا تُعِد إنشاء المستودع أبدًا. |
 
-## 4. التراجع
+## 4. استبدِل إصدارًا سيئًا
 
-يُتراجَع عن الإصدار المعيب بإصدار إصلاحه، لا بإزالته:
+1. ألغِ الإيداعات السيئة على `main` بإيداع revert عادي.
+2. أخرِج `vX.Y.(Z+1)` وفق [دورة الإصدار](/docs/runbooks/release-cycle).
+3. علِّم النسخة السيئة، كي لا يختارها أحد خطأً:
+   - أضِف ملاحظة `### Yanked` إلى قسمها في `CHANGELOG.md`. هذا يعدّل ملاحظات صادرة، فيحتاج الإيداع إلى [السطر الختامي `Changelog-Released-Edit`](/docs/runbooks/release-cycle#4-changelog-discipline).
+   - وجِّه ملاحظات <bdi>GitHub Release</bdi> الخاص بها إلى الإصلاح.
+   - أعلِن إيقافها على npm:
 
-1. اعكِس الكوميتات المُسبِّبة للخلل على <bdi>`main`</bdi> (كوميت عكس عادي).
-2. أصدِر <bdi>`vX.Y.(Z+1)`</bdi> باتباع دليل تشغيل دورة الإصدار.
-3. علِّم النسخة المعيبة: أضِف ملاحظة <bdi>`### Yanked`</bdi> إلى قسمها في
-   <bdi>`CHANGELOG.md`</bdi>، وعدِّل ملاحظات إصدار <bdi>GitHub</bdi> الخاص بها لتشير
-   إلى الإصلاح، وأعلِن إهمالها على <bdi>npm</bdi>:
+     ```bash
+     npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
+     ```
 
-   ```bash
-   npm deprecate @ahmed-g-gad/apothem@X.Y.Z "Contains <defect>; use X.Y.(Z+1)"
-   ```
+4. سجِّلها حادثة إصدار.
 
-يبقى الوسم المعيب وإصدار <bdi>GitHub</bdi> ونسخة <bdi>npm</bdi> منشورة، بحيث تظل
-عمليات التثبيت المقيّدة بنسخة محدّدة وعمليات البناء القابلة لإعادة الإنتاج قابلةً
-للحلّ. سجِّل التراجع بوصفه حادثة إصدار.
-
-## 5. قاعدة واجهة الإصدار
-
-تنصّ قاعدة واجهة الإصدار في المستودع (قسم <bdi>Release Facade</bdi> في تعليمات
-المساهمين) على النموذج التراكمي المذكور أعلاه: يبقى منشورًا كلُّ ما نُشِر من وسوم وإصدارات
-<bdi>GitHub</bdi> ونسخ <bdi>npm</bdi>. ويسري شرطُ الإصدار الحالي فقط على ما تقوله
-الأسطح العامة. ولا يحذف هذا الدليل أبدًا وسمًا منشورًا أو إصدار <bdi>GitHub</bdi>
-أو نسخة <bdi>npm</bdi>، ولا يُعيد كتابة أيٍّ منها.
-
-## 6. الإحالات المرجعية
-
-- إجراء الإصدار: [دليل تشغيل دورة الإصدار](/docs/runbooks/release-cycle).
-- سياسة الإصدار: [سياسة هندسة الإصدار](/docs/governance/release-engineering-policy).
-- كائنات الوسوم وكيفية التحقق من كلٍّ منها: قسم توقيع الإصدارات في
-  [<bdi>SECURITY.md</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-- إعداد <bdi>Pages</bdi>: <bdi>`site/content/docs/runbooks/pages-enablement.mdx`</bdi>.
+يبقى الوسم السيئ و<bdi>GitHub Release</bdi> ونسخة npm منشورة، فتظل التثبيتات المقيَّدة بنسخة تعمل. تذكر [سياسة هندسة الإصدارات](/docs/governance/release-engineering-policy) السبب، ويذكر [SECURITY.md](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) كيف تتحقّق من كل وسم.

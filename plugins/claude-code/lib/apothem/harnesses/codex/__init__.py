@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem harness adapter for codex — raw-propagation (no materializer).
 
-Propagates the apothem convention surface into ``$CODEX_HOME`` (default
+Propagates the Apothem convention surface into ``$CODEX_HOME`` (default
 ``~/.codex/``) per the canonical manifest at
 ``src/apothem/lib/propagation-manifest.yaml``.
 Per the declared divergence at ``rules/harness-adapter-shape-schemas.md`` §2

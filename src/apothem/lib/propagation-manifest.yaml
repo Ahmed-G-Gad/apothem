@@ -1,9 +1,7 @@
-# SPDX-License-Identifier: MIT
-
 # Apothem propagation manifest — per-harness include/exclude rules.
 #
 # This file declares, per harness, exactly which artifacts from the
-# apothem source tree propagate to the harness's native config root
+# Apothem source tree propagate to the harness's native config root
 # at `apothem install --harness <name>` invocation time. The manifest
 # is the single source of truth for what propagates; per-harness
 # adapters at `src/apothem/harnesses/<name>/install.py` are expected
@@ -32,7 +30,7 @@
 #                      | `generated` | `immutable`). Operator-owned targets
 #                      get backup + full diff + the destructive-authorization
 #                      gate; vendor-reserved / immutable targets are refused.
-#                      Source paths are relative to the apothem source
+#                      Source paths are relative to the Apothem source
 #                      package root (`src/apothem/`). Target paths use
 #                      `${HARNESS_ROOT}` as the placeholder for the
 #                      harness's native config root resolved at install
@@ -57,8 +55,9 @@
 #                      closed set of folders (`.agents/skills`,
 #                      `.codebuddy/skills`, `.kiro/skills`, `.trae/skills`
 #                      for the `native_skills` and `command_skills` modes;
-#                      `.config/apothem/rules` and
-#                      `.config/apothem/templates` for `merge_tree_entries`),
+#                      `.config/apothem/rules`,
+#                      `.config/apothem/templates` and
+#                      `.config/apothem/agents` for `merge_tree_entries`),
 #                      must be `apothem-owned`, and comes before the block's
 #                      other entries: a failure writing the user folder then
 #                      aborts the install before the project or harness root
@@ -77,6 +76,21 @@
 #                      path in Apothem's own namespace that a release
 #                      installed into, never a folder a user or the tool
 #                      also writes (~/.claude/commands, ~/.codex/rules).
+#       retired:       Install entries an earlier release applied and this one
+#                      no longer does, in the install-entry shape. Each must be
+#                      apothem-owned, outside the user home, and use a mode
+#                      that writes one file or folder per source member
+#                      (`apothem.lib.propagation.RETIRABLE_MODES`). An install
+#                      removes what one wrote, member by member, as far as the
+#                      install record shows Apothem wrote it and the user did
+#                      not change it, together with what it wrote for a
+#                      member lib/retired-names.yaml lists as no longer
+#                      shipped; an uninstall walks them too.
+#       plugin:        Source folders whose content the install delivers in a
+#                      plugin it writes and registers rather than through an
+#                      install entry (Claude Code: harnesses/claude_code/
+#                      plugin.py). The registry-capability gate counts each
+#                      as evidence for its cohort.
 #       per-directory-filters:
 #                      Per-directory filename exclusions. When the
 #                      adapter copies one of the listed directories, the
@@ -112,30 +126,18 @@ harnesses:
         target: "${HARNESS_ROOT}/settings.json"
         mode: write_text
         ownership_class: operator-owned
-      # claude_agents copies each agent as written and, for an agent the
-      # profile's agent_mcp_servers key lists, appends one mcp__<server>__*
-      # entry per named server to its explicit tools list. With no setting the
-      # files match their sources byte for byte.
-      - source: "agents/"
-        target: "${HARNESS_ROOT}/agents/"
-        mode: claude_agents
-        ownership_class: apothem-owned
-      - source: "commands/"
-        target: "${HARNESS_ROOT}/skills/"
-        mode: command_skills
-        ownership_class: apothem-owned
+      # Skills, commands, agents and output styles are not listed: the install
+      # registers the Apothem plugin with Claude Code instead (see
+      # harnesses/claude_code/plugin.py), so they load as /apothem:<name> and
+      # apothem:<agent>, as a plugin manager install loads them, and never take
+      # a name Claude Code uses for its own command or skill. The `retired`
+      # list below removes the bare copies earlier releases wrote.
       # Claude Code reads only `paths:` from a rule; claude_rules renders the
       # corpus pathFilter as that list so path-scoped rules stop loading at launch,
       # and leaves the closing `## Bindings` section out of each copy.
       - source: "rules/"
         target: "${HARNESS_ROOT}/rules/"
         mode: claude_rules
-        ownership_class: apothem-owned
-      # native_skills renames source skill keys to the spelling Claude Code
-      # reads (userInvocable -> user-invocable).
-      - source: "skills/"
-        target: "${HARNESS_ROOT}/skills/"
-        mode: native_skills
         ownership_class: apothem-owned
       # The Apothem-owned support subtree (templates, hooks, the conformity
       # gate, and its schema fixtures) lives under the shared `.apothem/`
@@ -171,13 +173,32 @@ harnesses:
         target: "${HARNESS_ROOT}/.apothem/support/statuslines/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
-      # output-styles is a Claude Code-native surface — the operator selects a
-      # style via `/output-style`, and only claude_code exposes the
-      # output-styles/ discovery directory. The cohort therefore propagates
-      # ONLY to claude_code by design; the other harnesses carry no equivalent
-      # output-style primitive, so routing it into their support subtrees would
-      # ship inert content. Capability backing: output_style_support = yes for
-      # claude_code, no/discovery-pending elsewhere per agent-capability-discipline.
+
+    # The cohorts the Apothem plugin the install registers carries.
+    plugin:
+      - "agents/"
+      - "commands/"
+      - "skills/"
+      - "output-styles/"
+
+    # What earlier releases wrote under bare names and the plugin now carries.
+    # An install removes each copy the install record shows Apothem wrote and
+    # the user did not change (backed up first); an uninstall walks them too.
+    # output-styles stays a Claude Code-only cohort: the plugin's default
+    # output-styles/ folder carries it, and no other harness has the primitive.
+    retired:
+      - source: "agents/"
+        target: "${HARNESS_ROOT}/agents/"
+        mode: claude_agents
+        ownership_class: apothem-owned
+      - source: "commands/"
+        target: "${HARNESS_ROOT}/skills/"
+        mode: command_skills
+        ownership_class: apothem-owned
+      - source: "skills/"
+        target: "${HARNESS_ROOT}/skills/"
+        mode: native_skills
+        ownership_class: apothem-owned
       - source: "output-styles/"
         target: "${HARNESS_ROOT}/output-styles/"
         mode: merge_tree_entries
@@ -212,9 +233,9 @@ harnesses:
     # snippet (`conformity.json`, whose command points at the installed
     # renderer via the `${HARNESS_ROOT}` token) propagate alongside the
     # operator-readable Markdown (`statusline.md`).
-    # A command and a skill that share a name (projectify and workflow ship as
-    # both) would both author skills/<name>/SKILL.md here, because command_skills
-    # renders commands/ into the same skills/ directory the skills/ tree writes.
+    # A command and a skill that share a name would both author
+    # skills/<name>/SKILL.md here, because command_skills renders commands/
+    # into the same skills/ directory the skills/ tree writes.
     # The driver leaves such a command out, so the skill is the sole writer: the
     # body Claude Code itself picks when a skill and a command share a name
     # (code.claude.com/docs/en/skills.md#resolve-skills-that-share-a-name), and
@@ -223,6 +244,67 @@ harnesses:
     per-directory-filters:
       statuslines:
         - "__init__.py"
+
+  cline:
+    # The Cline CLI keeps its configuration in ~/.cline/, shared with the IDE
+    # extension and the SDK; the CLINE_DIR environment variable replaces that
+    # folder (https://docs.cline.bot/getting-started/config.md, read
+    # 2026-12-21). The adapter's harness root is that folder, ${CLINE_DIR} (by
+    # default ~/.cline), so Apothem's working folder lands at
+    # ~/.cline/.apothem/, as it lands at ~/.claude/.apothem/ for Claude Code.
+    # The anchor apothem-rules.md goes in the global rules folder rules/ under
+    # it, which Cline reads as global rules
+    # (https://docs.cline.bot/customization/cline-rules.md, read 2026-12-21). A
+    # rule file with no frontmatter is always active, so the anchor carries
+    # none. No other install entry targets the rules folder, so the anchor is
+    # the only file Apothem puts there. Skills and command
+    # skills install at the cross-tool ~/.agents/skills/, which the config page
+    # lists as a global Cline skills folder, with the same bytes as the other
+    # installs that write it. Cline documents no file format for its agents
+    # folder, so Apothem's agents install as reference files in
+    # ~/.config/apothem/agents/, beside the rules and templates corpus. Cline
+    # runs hooks as JavaScript or TypeScript plugin code and documents no file
+    # format for its hooks folder, so no hooks are written.
+    # global-settings.json and cline_mcp_settings.json stay operator-owned.
+    install:
+      # User-level entries run first, so a failure writing the user home
+      # aborts the install before the Cline rules folder changes.
+      - source: "rules/"
+        target: "${USER_HOME}/.config/apothem/rules/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "skills/"
+        target: "${USER_HOME}/.agents/skills/"
+        mode: native_skills
+        ownership_class: apothem-owned
+      - source: "commands/"
+        target: "${USER_HOME}/.agents/skills/"
+        mode: command_skills
+        ownership_class: apothem-owned
+      - source: "templates/"
+        target: "${USER_HOME}/.config/apothem/templates/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "agents/"
+        target: "${USER_HOME}/.config/apothem/agents/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "harnesses/cline/templates/apothem-rules.md"
+        target: "${HARNESS_ROOT}/rules/apothem-rules.md"
+        mode: sentinel_merge
+        ownership_class: operator-owned
+
+    exclude:
+      - "__pycache__"
+      - ".mypy_cache"
+      - ".pytest_cache"
+      - "*.pyc"
+      - "README.md"
+      - "AGENTS.md"
+
+    stale-sweep: []
+
+    per-directory-filters: {}
 
   codex:
     # Codex native surfaces: ~/.codex/AGENTS.md, ~/.codex/hooks.json,
@@ -307,6 +389,16 @@ harnesses:
         ownership_class: operator-owned
       - source: "harnesses/antigravity/templates/plugin.json"
         target: "${HARNESS_ROOT}/config/plugins/apothem/plugin.json"
+        mode: write_text
+        ownership_class: apothem-owned
+      # The Marketplace page shows the plugin's README and the logo that
+      # plugin.json names.
+      - source: "harnesses/antigravity/templates/plugin-readme.md"
+        target: "${HARNESS_ROOT}/config/plugins/apothem/README.md"
+        mode: write_text
+        ownership_class: apothem-owned
+      - source: "harnesses/antigravity/templates/logo.svg"
+        target: "${HARNESS_ROOT}/config/plugins/apothem/assets/logo.svg"
         mode: write_text
         ownership_class: apothem-owned
       - source: "commands/"
@@ -488,14 +580,15 @@ harnesses:
       # never read or changed, and an entry an operator added to apothem.json is
       # kept (the entries Apothem wrote are told apart by the dispatcher path in
       # their command, which holds with or without an install record). The file
-      # registers two camelCase events, the ones whose additionalContext Copilot
-      # hands to the model: sessionStart and postToolUse. preToolUse is not
+      # registers three camelCase events: sessionStart and postToolUse, whose
+      # additionalContext Copilot hands to the model, and postToolUseFailure,
+      # which records a failed tool call. preToolUse is not
       # registered, because Copilot reads only its permission fields. Each entry
       # carries a bash and a powershell command (the cloud agent runs bash only).
       # The commands name the install-resolved interpreter and the project path,
       # which are machine-specific, in a file inside the repository; the
       # dispatcher sits in the Apothem-owned support tree under the project's
-      # gitignored .apothem/, so a fresh clone has a hook that points at nothing
+      # gitignored .apothem/support/, so a fresh clone has a hook that points at nothing
       # and Copilot ignores the failure (a non-2 exit is fail-open for these
       # events). The support tree is nested under the harness name, so another
       # project-scope hook adapter's uninstall cannot remove this dispatcher.
@@ -533,7 +626,7 @@ harnesses:
     # The legacy single-file .windsurfrules target stays excluded. Windsurf /
     # Devin workflows (<project>/.windsurf/workflows/) are operator-authored;
     # memories (~/.codeium/windsurf/memories/) are machine-local; both are out
-    # of apothem's adapter scope. The harness slug stays "windsurf". The adapter
+    # of Apothem's adapter scope. The harness slug stays "windsurf". The adapter
     # at src/apothem/harnesses/windsurf/ opts into the project-scope contract
     # (requires_project = True) and supplies the operator-supplied --project
     # value via the project-scope CLI plumbing. Skills and command skills
@@ -640,19 +733,24 @@ harnesses:
 
     per-directory-filters: {}
 
-  cursor:
-    # Cursor's canonical surface is the project-scope MDC ruleset
-    # at <project>/.cursor/rules/*.mdc (vendor doc:
-    # https://cursor.com/docs/rules). The legacy single-file
-    # ~/.cursorrules target is intentionally excluded: apothem targets
-    # the current multi-file rules surface only. The
-    # adapter at src/apothem/harnesses/cursor/ opts into the
-    # project-scope contract (requires_project = True) and supplies the
-    # operator-supplied --project value via the project-scope CLI plumbing; the
-    # manifest entry uses ${PROJECT_ROOT} rather than ${HARNESS_ROOT}. Skills and
-    # command skills install at the shared user-level skills folder
-    # ~/.agents/skills/ (vendor docs at https://cursor.com/docs/skills) and the
-    # rules and templates corpus at ~/.config/apothem/, ahead of the project rule.
+  grok_build:
+    # Grok Build has two apps that read one project: the desktop app (the
+    # Agents Window) and the terminal app (`grok`). Each file is written once,
+    # in the folder both apps read where one exists (docs pages under
+    # https://docs.grok.com/build, retrieved 2026-12-21). The desktop app's
+    # project rules are the MDC files in <project>/.cursor/rules/, and the
+    # terminal app reads the .mdc files directly in that folder too, loading one
+    # with alwaysApply: true in full (agents-window/rules,
+    # features/project-rules), so no .grok/rules/ copy is written. The adapter at
+    # src/apothem/harnesses/grok_build/ opts into the project-scope contract
+    # (requires_project = True) and supplies the operator-supplied --project
+    # value via the project-scope CLI plumbing; the manifest entry uses
+    # ${PROJECT_ROOT} rather than ${HARNESS_ROOT}. Skills and command skills
+    # install at ~/.agents/skills/, the one skills folder both apps read
+    # (agents-window/skills), and the rules and templates corpus at
+    # ~/.config/apothem/, ahead of the project rule. MCP servers stay the
+    # operator's: .cursor/mcp.json, which both apps read, and the terminal app's
+    # [mcp_servers] table in ~/.grok/config.toml (agents-window/mcp).
     install:
       # User-level entries run first, so a failure writing the user home
       # aborts the install before anything in the project changes.
@@ -672,73 +770,92 @@ harnesses:
         target: "${USER_HOME}/.config/apothem/templates/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
-      - source: "harnesses/cursor/templates/apothem-rules.mdc"
+      - source: "harnesses/grok_build/templates/apothem-rules.mdc"
         target: "${PROJECT_ROOT}/.cursor/rules/apothem-rules.mdc"
         mode: sentinel_merge
         ownership_class: operator-owned
-      # Cursor reads subagents from <project>/.cursor/agents/<name>.md
-      # (https://cursor.com/docs/subagents, retrieved 2026-10-27). cursor_agents
-      # writes each agent with name, description and, for an agent that is
-      # read-only and holds no shell, readonly: true; Cursor has no tools key.
-      # A native .cursor/agents/ file wins over the same name in .claude/agents/
-      # or .codex/agents/ (the documented precedence), so the project copy
-      # supersedes the ~/.claude/agents/ import Claude Code's install feeds.
-      # A same-named file the operator wrote is backed up first.
-      # TODO(clarify): whether Cursor loads both the .cursor/agents/ copy and a
-      # ~/.claude/agents/ copy of one name or drops the lower one.
+      # The desktop app reads subagents from <project>/.cursor/agents/<name>.md
+      # and the terminal app from <project>/.grok/agents/
+      # (https://docs.grok.com/build/agents-window/subagents, retrieved
+      # 2026-12-21), so each app gets one copy. grok_build_agents writes each
+      # agent with name, description and, for an agent that is read-only and
+      # holds no shell, readonly: true; Grok Build has no tools key. The desktop
+      # app also reads .grok/agents/ while its third-party import switch is on,
+      # and keeps the .cursor/ copy on a name clash, so it shows each agent
+      # once; a native .cursor/agents/ file also wins over the same name in
+      # .claude/agents/. A same-named file the operator wrote is backed up first.
+      # TODO(clarify): the terminal app's own pages name .grok/agents/ but not
+      # the file format or keys it reads; the desktop page gives the format for
+      # that folder (a Markdown file with YAML frontmatter).
       - source: "agents/"
         target: "${PROJECT_ROOT}/.cursor/agents/"
-        mode: cursor_agents
+        mode: grok_build_agents
         ownership_class: apothem-owned
-      # Cursor runs hooks from <project>/.cursor/hooks.json (version 1, a map
-      # from camelCase event to a flat array of {command, type, timeout, ...}
-      # entries; https://cursor.com/docs/hooks, retrieved 2026-10-28). That is
-      # the one project hook file, so it is the operator's: native_hooks merges
-      # into it without the matcher nesting of a Claude settings file, keeps the
-      # operator's entries and other keys ahead of Apothem's, tells Apothem's
-      # entries apart by the dispatcher path in their command (which holds with
-      # or without an install record), and refuses a file it would have to
-      # damage (JSON with comments, or not a hook registration) instead of
-      # replacing it. Cursor documents no uncommitted variant of the file, and a
-      # project hook file "is checked into version control with your project", so
-      # the command, which names the install-resolved interpreter and the project
-      # path, is machine-specific in a file a team shares; the install prints
-      # that hazard. Only sessionStart is registered (version 1 of the adapter's
-      # hooks): the session bootstrap, whose additional_context Cursor adds to
-      # the conversation's initial context. The hooks page also lists
-      # additional_context for postToolUse, which stays unregistered until a probe
-      # shows it reaches the model, and Apothem's PreToolUse guards are not
-      # registered, because Cursor documents agent_message only for a denied
-      # action and the guards never deny. Cursor runs
-      # hook commands through PowerShell on Windows, where a quoted program path
-      # needs the call operator: ${CALL_OP} is "& " on a Windows host and empty
-      # elsewhere. The dispatcher sits in the Apothem-owned support tree under
-      # the project's gitignored .apothem/, nested under the harness name, so a
-      # fresh clone has a hook that points at nothing; Cursor reports a command
-      # it cannot resolve as failed and the session goes on (a non-2 exit is
-      # fail-open). Cursor also imports the hooks the Claude Code install wrote
-      # to ~/.claude/settings.json (Third-Party Imports, on by default) and runs
-      # every matching hook from every source, so the install prints an advisory
-      # naming that switch; the SessionStart command and the Claude Code copy of
-      # it share one marker per session (the default command line takes part when
-      # CURSOR_PROJECT_DIR or CURSOR_VERSION is set), so whichever runs second is
-      # silent. An entry is Apothem's when its command runs
-      # .apothem/support/cursor/hooks/dispatch.py with --contract, whichever
+      - source: "agents/"
+        target: "${PROJECT_ROOT}/.grok/agents/"
+        mode: grok_build_agents
+        ownership_class: apothem-owned
+      # The desktop app runs hooks from <project>/.cursor/hooks.json (version 1,
+      # a map from camelCase event to a flat array of {command, type, timeout,
+      # ...} entries; https://docs.grok.com/build/agents-window/hooks, retrieved
+      # 2026-12-21), and the terminal app reads that file too, accepting its
+      # camelCase event names (https://docs.grok.com/build/features/hooks), so no
+      # .grok/hooks/ file is written. It is the one project hook file, so it is
+      # the operator's: native_hooks merges into it without the matcher nesting
+      # of a Claude settings file, keeps the operator's entries and other keys
+      # ahead of Apothem's, tells Apothem's entries apart by the dispatcher path
+      # in their command (which holds with or without an install record), and
+      # refuses a file it would have to damage (JSON with comments, or not a hook
+      # registration) instead of replacing it. Grok Build documents no
+      # uncommitted variant of the file, and a project hook file "is checked into
+      # version control with your project", so the command, which names the
+      # install-resolved interpreter and the project path, is machine-specific in
+      # a file a team shares; the install prints that hazard. Only sessionStart is
+      # registered (version 1 of the adapter's hooks): the session bootstrap,
+      # whose additional_context the desktop app adds to the conversation's
+      # initial context. The hooks page also lists additional_context for
+      # postToolUse, which stays unregistered until a probe shows it reaches the
+      # model, and Apothem's PreToolUse guards are not registered, because the
+      # page documents agent_message only for a denied action and the guards
+      # never deny. The desktop app runs hook commands through PowerShell on
+      # Windows, where a quoted program path needs the call operator: ${CALL_OP}
+      # is "& " on a Windows host and empty elsewhere. The dispatcher sits in the
+      # Apothem-owned support tree under the project's gitignored .apothem/support/,
+      # nested under the harness name, so a fresh clone has a hook that points at
+      # nothing; Grok Build reports a command it cannot resolve as failed and the
+      # session goes on (a non-2 exit is fail-open). The desktop app also imports
+      # the hooks the Claude Code install wrote to ~/.claude/settings.json
+      # (Third-Party Imports, on by default) and runs every matching hook from
+      # every source, so the install prints an advisory naming that switch; the
+      # SessionStart command and the Claude Code copy of it share one marker per
+      # session (the default command line takes part when CURSOR_PROJECT_DIR or
+      # CURSOR_VERSION is set, which the desktop app sets for every hook), so
+      # whichever runs second is silent. An entry is Apothem's when its command
+      # runs .apothem/support/<name>/hooks/dispatch.py with --contract, whichever
       # project path it was written under. A project or interpreter path holding
       # $, a backtick, a double quote or a backslash is refused at install.
-      # TODO(clarify): how Cursor's CLI and other non-desktop surfaces run hook
-      # commands on Windows, and whether any one command string is valid under
-      # both sh and PowerShell.
+      # TODO(clarify): how the terminal app runs hook commands on Windows, whether
+      # it hands a sessionStart command's additional_context to the model, and
+      # whether any one command string is valid under both sh and PowerShell.
       # TODO(clarify): the default hook timeout is not documented; the entry
       # sets one.
+      - source: "hooks/"
+        target: "${PROJECT_ROOT}/.apothem/support/grok-build/hooks/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "harnesses/grok_build/templates/apothem-hooks.json"
+        target: "${PROJECT_ROOT}/.cursor/hooks.json"
+        mode: native_hooks
+        ownership_class: operator-owned
+
+    # An earlier release kept the hook scripts in this support folder. An
+    # install, update or uninstall removes what it wrote there, as far as the
+    # install record shows Apothem wrote it.
+    retired:
       - source: "hooks/"
         target: "${PROJECT_ROOT}/.apothem/support/cursor/hooks/"
         mode: merge_tree_entries
         ownership_class: apothem-owned
-      - source: "harnesses/cursor/templates/apothem-hooks.json"
-        target: "${PROJECT_ROOT}/.cursor/hooks.json"
-        mode: native_hooks
-        ownership_class: operator-owned
 
     exclude:
       - "__pycache__"
@@ -750,6 +867,69 @@ harnesses:
 
     stale-sweep: []
 
+    per-directory-filters: {}
+
+  deepseek_harness:
+    # DeepSeek Harness (dsh, developer preview, pinned at dsh-v0.3.0-rc.4) reads
+    # $DSH_HOME/AGENTS.md (default ~/.dsh/AGENTS.md) as the first file of its
+    # user-global instruction chain, and scans $DSH_HOME/skills and
+    # $DSH_AGENTS_HOME/skills (default ~/.agents/skills) among its skill roots
+    # (packages/context/agent-instructions/README.md and
+    # packages/skill/skill-filesystem/README.md at the pinned tag). The skills
+    # and command skills go to the shared user-level ~/.agents/skills/ folder,
+    # with the same bytes every other install of it writes: a user-invocable
+    # skill runs as /<name> (packages/skill/tool-skill/README.md). Slash
+    # commands and subagents are plugin code with no Markdown file surface, so
+    # the helper definitions and hook helpers are support material under
+    # ${HARNESS_ROOT}/.apothem/support/, named by the AGENTS.md block. The MCP
+    # rows in cordis.patch.yml stay the operator's. The user-level entries come
+    # first: a failure writing the user home then aborts the install before
+    # $DSH_HOME changes.
+    install:
+      - source: "rules/"
+        target: "${USER_HOME}/.config/apothem/rules/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "skills/"
+        target: "${USER_HOME}/.agents/skills/"
+        mode: native_skills
+        ownership_class: apothem-owned
+      - source: "commands/"
+        target: "${USER_HOME}/.agents/skills/"
+        mode: command_skills
+        ownership_class: apothem-owned
+      - source: "templates/"
+        target: "${USER_HOME}/.config/apothem/templates/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "harnesses/deepseek_harness/templates/AGENTS.md"
+        target: "${HARNESS_ROOT}/AGENTS.md"
+        mode: sentinel_merge
+        ownership_class: operator-owned
+      - source: "agents/"
+        target: "${HARNESS_ROOT}/.apothem/support/agents/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "hooks/"
+        target: "${HARNESS_ROOT}/.apothem/support/hooks/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+
+    exclude:
+      - "__pycache__"
+      - ".mypy_cache"
+      - ".pytest_cache"
+      - "*.pyc"
+      - "README.md"
+      - "AGENTS.md"
+
+    # Only folders in Apothem's own namespace that a release installed into.
+    # A folder a user or the tool also writes (~/.claude/commands, ~/.claude/hooks,
+    # ~/.codex/rules) is never listed: the sweep removes a listed path whole.
+    stale-sweep: []
+
+    # A command sharing a source skill's name is left to the skill; see the
+    # claude_code entry.
     per-directory-filters: {}
 
   opencode:
@@ -856,14 +1036,20 @@ harnesses:
     per-directory-filters: {}
 
   hermes:
-    # ~/.hermes/config.yaml is rendered by materializer.py, not copied from the
-    # tree, so it has no install entry below. The profile's MCP servers are
+    # config.yaml in the Hermes home is rendered by materializer.py, not copied
+    # from the tree, so it has no install entry below. The profile's MCP servers are
     # written there under the top-level mcp_servers key, together with
     # skills.external_dirs, the documented list of extra skill directories, which
     # carries the support skills directory. Commands and skills land under the
     # Apothem support subtree; skills.config holds per-skill settings and stays
-    # operator-owned.
+    # operator-owned. The apothem-disciplines skill under templates/skills/ is the
+    # one Hermes loads whole at the start of a session: the materializer names it
+    # in skills.auto_load.
     install:
+      - source: "harnesses/hermes/templates/skills/"
+        target: "${HARNESS_ROOT}/.apothem/support/skills/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
       - source: "commands/"
         target: "${HARNESS_ROOT}/.apothem/support/skills/"
         mode: command_skills
@@ -982,7 +1168,7 @@ harnesses:
     #             which this project-scope adapter does not write (the pin
     #             records the gap).
     # The <project>/.kimi-code/mcp.json MCP surface is operator-owned and out
-    # of apothem's adapter scope. The adapter at
+    # of Apothem's adapter scope. The adapter at
     # src/apothem/harnesses/kimi_code/ opts into the project-scope contract
     # (requires_project = True).
     install:
@@ -1046,15 +1232,73 @@ harnesses:
     # claude_code entry.
     per-directory-filters: {}
 
+  muse_code:
+    # Muse Code (Meta, executable `muse`) walks up from the workspace root to
+    # the nearest .git folder and in each folder reads the first file that
+    # exists of AGENTS.md, CLAUDE.md, .agents/AGENTS.md and .claude/CLAUDE.md,
+    # only in a workspace the user trusts
+    # (https://dev.meta.ai/docs/muse-code/configuration, retrieved 2026-12-21).
+    # The Apothem block goes in <project>/.agents/AGENTS.md: the project
+    # AGENTS.md carries the Kimi Code install's block, and one file holds one
+    # Apothem block. The adapter warns when a project AGENTS.md or CLAUDE.md
+    # hides .agents/AGENTS.md from Muse Code. Skills and command skills
+    # install at the shared user-level ~/.agents/skills/, a user skills folder
+    # Muse Code documents (https://dev.meta.ai/docs/muse-code/extending,
+    # retrieved 2026-12-21), and the rules and templates corpus at
+    # ~/.config/apothem/, ahead of the project file. No agents: an unknown key
+    # is documented as invalid for JSON agent definitions and undocumented for
+    # Markdown agent files, and no tool names are documented
+    # (https://dev.meta.ai/docs/muse-code/agents). No hooks: .muse/hooks.json
+    # and the hooks settings key have no documented schema. No MCP: the
+    # mcp_servers block of the user's settings.json is operator-owned. The
+    # adapter at src/apothem/harnesses/muse_code/ opts into the project-scope
+    # contract (requires_project = True).
+    install:
+      # User-level entries run first, so a failure writing the user home
+      # aborts the install before anything in the project changes.
+      - source: "rules/"
+        target: "${USER_HOME}/.config/apothem/rules/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "skills/"
+        target: "${USER_HOME}/.agents/skills/"
+        mode: native_skills
+        ownership_class: apothem-owned
+      - source: "commands/"
+        target: "${USER_HOME}/.agents/skills/"
+        mode: command_skills
+        ownership_class: apothem-owned
+      - source: "templates/"
+        target: "${USER_HOME}/.config/apothem/templates/"
+        mode: merge_tree_entries
+        ownership_class: apothem-owned
+      - source: "harnesses/muse_code/templates/AGENTS.md"
+        target: "${PROJECT_ROOT}/.agents/AGENTS.md"
+        mode: sentinel_merge
+        ownership_class: operator-owned
+
+    exclude:
+      - "__pycache__"
+      - ".mypy_cache"
+      - ".pytest_cache"
+      - "*.pyc"
+      - "README.md"
+      - "AGENTS.md"
+
+    stale-sweep: []
+
+    per-directory-filters: {}
+
   codebuddy:
     # CodeBuddy Code's rules surface is the project-scope Markdown
     # format at <project>/.codebuddy/rules/*.md, per the CLI memory page
     # (https://www.codebuddy.ai/docs/cli/memory, section "Modular Rules with
-    # .codebuddy/rules/"); the IDE Rules page describes a folder per rule
-    # holding a RULE.mdc instead, see the pin. The adapter writes a dedicated
-    # apothem-rules.md file so operator-authored rules are never clobbered. CodeBuddy's CODEBUDDY.md memory file and the committed
+    # .codebuddy/rules/"), and the IDE Rules page
+    # (https://www.codebuddy.ai/docs/ide/User-guide/Rules). The adapter writes
+    # a dedicated apothem-rules.md file so operator-authored rules are never
+    # clobbered. CodeBuddy's CODEBUDDY.md memory file and the committed
     # .codebuddy/settings.json (permissions/MCP) are operator-owned and out
-    # of apothem's adapter scope; the hooks go in the uncommitted
+    # of Apothem's adapter scope; the hooks go in the uncommitted
     # .codebuddy/settings.local.json (see the hooks entries below). The
     # adapter at src/apothem/harnesses/codebuddy/ opts into the project-scope
     # contract (requires_project = True). Skills and command skills install at
@@ -1097,7 +1341,7 @@ harnesses:
       # CodeBuddy runs hook commands from the `hooks` key of its settings files
       # (https://www.codebuddy.ai/docs/cli/hooks, retrieved 2026-10-28). The
       # dispatcher and its messages sit in the Apothem-owned support tree under
-      # <project>/.apothem/, which a project's gitignore snippet keeps out of
+      # <project>/.apothem/support/, which a project's gitignore snippet keeps out of
       # version control. The registration goes in the uncommitted
       # <project>/.codebuddy/settings.local.json, never the committed
       # settings.json, because each command names the install-resolved
@@ -1210,7 +1454,7 @@ harnesses:
       # registered. The user folder ~/.kiro/hooks/ is not written. The command names the install-resolved
       # interpreter and the project path, which are machine-specific, in a file
       # the project can share through version control; the dispatcher sits in the Apothem-owned
-      # support tree under the project's gitignored .apothem/, so a fresh clone has
+      # support tree under the project's gitignored .apothem/support/, so a fresh clone has
       # a hook that points at nothing, and Kiro shows a warning for the failure.
       # The support tree is nested under the harness name, so another
       # project-scope hook adapter's uninstall cannot remove this dispatcher.
@@ -1242,9 +1486,9 @@ harnesses:
     # Trae's canonical rules surface is the project-scope Markdown format at
     # <project>/.trae/rules/*.md (per https://docs.trae.ai/ide/rules). The
     # vendor anchors project_rules.md and user_rules.md are operator-owned
-    # and never clobbered; apothem writes only its own apothem-rules.md file.
+    # and never clobbered; Apothem writes only its own apothem-rules.md file.
     # The project .trae/mcp.json and .trae/skills/ surfaces are operator-owned
-    # and out of apothem's adapter scope. Skills and command skills install at
+    # and out of Apothem's adapter scope. Skills and command skills install at
     # Trae's user-level skills folder ~/.trae/skills/, and the rules and templates
     # corpus at ~/.config/apothem/, ahead of the project rule.
     # The English skills page gives ~/.trae/skills and the Chinese-edition page
@@ -1310,7 +1554,7 @@ harnesses:
     # https://zed.dev/docs/ai/instructions) — a divergence from the cohort's
     # rules-directory shape. The global ~/.config/zed/AGENTS.md target and
     # the .zed/settings.json context_servers MCP block are operator-owned and
-    # out of apothem's adapter scope. The adapter at
+    # out of Apothem's adapter scope. The adapter at
     # src/apothem/harnesses/zed/ opts into the project-scope contract
     # (requires_project = True); the shared driver backs up any pre-existing
     # .rules before replace. Skills and command skills install at the shared

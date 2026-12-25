@@ -1,69 +1,48 @@
 ---
 title: "/plan-review"
-description: "/plan-review — Audit forensik suite rencana yang ada — fidelitas prosa, konsistensi, kualitas."
+description: "Meninjau suite rencana baris demi baris dan hanya menerapkan perbaikan yang Anda setujui."
 machineTranslated: true
-sourceHash: "e072f6f3237a3a1b"
+sourceHash: "2b65bd07010fbefc"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Peran:** Auditor
-- **Posisi pipeline:** tengah
+Memeriksa suite seolah belum pernah dilihat siapa pun: apakah sesuai dengan spesifikasi, konsisten dengan
+dirinya sendiri, dan tahan uji? Anda memutuskan setiap perbaikan. Agar temuan diperbaiki tanpa
+ditanyai satu per satu, pakai [`/plan-audit`](/docs/pipeline/plan-audit).
 
-Audit forensik suite rencana yang ada — fidelitas prosa, konsistensi, kualitas.
+## Penggunaan
 
-## Pemanggilan kanonik
-
-```bash
-/plan-review
+```text
+/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run] [--override]
 ```
 
-Dengan argumen:
+| Argumen | Fungsinya |
+| --- | --- |
+| `path/to/plan-suite/` | Suite-nya. Bawaan: [yang paling baru](/docs/pipeline#rules-the-plan-commands-share). |
+| `--focus AREA` | `prose-fidelity`, `completeness`, `consistency`, `quality`, `risk`, `standards`, `domain`, `architecture`, atau `all` (bawaan). |
+| `--dry-run` | Melaporkan skor dan temuan, dan tidak mengubah apa pun dalam rencana. |
+| `--override` | Tetap berjalan walaupun tahap sebelumnya belum ada, dan mencatatnya di `PLAN-NOTES.md`. |
 
-```bash
-/plan-review [path/to/plan-suite/] [--focus AREA] [--dry-run]
-```
+## Yang perlu Anda ketahui
 
-## Masukan
+- Setiap temuan menyebut berkas dan bagiannya, dengan tingkat keparahan dan usulan perbaikan.
+- Perintah menanyakan sebuah temuan hanya bila perbaikan yang tepat belum jelas. Perbaikan lainnya
+  dicantumkan beserta alasannya.
+- Perintah berhenti menunggu persetujuan Anda sebelum merevisi, lalu memeriksa lagi.
+- [`/plan-execute`](/docs/pipeline/plan-execute) memerlukan skor yang ditulis perintah ini. Setelah
+  tinjauan dengan `--focus`, area yang tidak disertakan dicantumkan; pada `PUBLIC_LAUNCH`, pembangunan
+  lalu menunggu tinjauan penuh.
+- `Blocked: run /plan-generate first` berarti suite belum punya fase.
 
-Suite rencana yang dihasilkan + `_inputs/handoff-manifest.yml` dari `/plan-generate`.
+## Yang ditulis
 
-## Keluaran
+- `PLAN-NOTES.md`: skor di bawah `## Review Scorecards`, dan apa saja yang diubah tiap
+  revisi.
+  Pemeriksaan konsistensi gagal bila ada temuan Critical, atau bila temuan Important lebih banyak
+  daripada yang diizinkan `review.conditional_max_important` (3). Setiap temuan ditutup sebelum
+  pembangunan.
+- `PROGRESS.md`: ringkasan.
+- `_outputs/`: laporan panjang.
 
-Kartu Skor Tinjauan di `PLAN-NOTES.md` (`## Review Scorecards`), sebuah Ringkasan Tinjauan di `PROGRESS.md`, peta dampak-revisi per-temuan di `PLAN-NOTES.md` (laporan besar yang awet di `_outputs/`), dan `_inputs/handoff-manifest.yml` yang diperkaya membawa putusan tinjauan.
-
-## Hilir
-
-`/plan-design` (kondisional — hanya suite yang mengandung arsitektur) lalu `/plan-execute`; untuk suite yang tidak mengandung arsitektur, `/plan-execute` mengonsumsi Kartu Skor Tinjauan secara langsung untuk menggerbang eksekusi pada SHARED+.
-
-## Fase alur kerja
-
-Perintah ini menjalankan audit forensik, buta, baris demi baris lalu menyempurnakan melalui tanya-jawab interaktif:
-
-1. **Memuat konteks** — Membaca setiap berkas suite rencana (`phases/**/PHASE.md`, berkas infrastruktur, laporan) dan Manifes Serah-Terima hulu; menolak dengan `Blocked: run /plan-generate first` ketika suite tidak ada.
-2. **Audit** — Menyapu dimensi (fidelitas prosa, konsistensi internal, kelengkapan, kualitas, risiko, standar, domain, arsitektur, kualitas kreatif) di bawah Mandat Tinjauan Buta.
-3. **Pilah temuan** — Mendisposisikan setiap temuan (terima · revisi · tolak · tunda) melalui kanal kueri terstruktur dengan jumlah keparahan per-temuan.
-4. **Jalankan gerbang pra-emisi** — Menjalankan gerbang lima belas batang terhadap laporan tinjauan dan kartu skor yang diperbarui; kegagalan memblokir promosi.
-5. **Pancarkan tinjauan** — Menulis Kartu Skor Tinjauan ke `PLAN-NOTES.md`, Ringkasan Tinjauan ke `PROGRESS.md`, dan Manifes Serah-Terima yang diperkaya.
-
-## Mode kegagalan
-
-| Gejala | Penyebab | Pemulihan |
-|---------|-------|----------|
-| Blocked: run /plan-generate first | Tidak ada suite yang dihasilkan | Jalankan `/plan-generate` untuk menghasilkan suite yang diaudit perintah ini |
-| Temuan terbuka tersisa | Audit memunculkan cacat yang belum terselesaikan | Disposisikan setiap temuan (terima · revisi · tolak · tunda) sebelum putusan terminal |
-| Kartu skor FAIL | Sebuah dimensi jatuh di bawah ambang CONDITIONAL | Tangani dimensi yang gagal dan tinjau ulang |
-
-## Contoh
-
-```bash
-# Dry-run untuk mempratinjau cakupan audit
-/plan-review --dry-run
-
-# Audit suite plan bernama, terfokus pada satu area
-/plan-review path/to/plan-suite/ --focus architecture
-```
-
-## Referensi silang
-
-- [Ikhtisar pipeline](/docs/pipeline)
-- [Referensi perintah](/docs/reference/commands)
+Selanjutnya: [`/plan-design`](/docs/pipeline/plan-design) bila rencana mengubah
+arsitektur, jika tidak
+[`/plan-verify --mode readiness`](/docs/pipeline/plan-verify).

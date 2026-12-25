@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """oidc-trusted-publishing-grep against its documented fixtures.
 
 The fail fixture's README documents four drift classes for the npm workflow,

@@ -1,25 +1,17 @@
 ---
-title: "سير العمل الأساسية"
-description: "سير عمل Apothem الأساسية الأربعة — الملف التعريفي، والقواعد، والخطط، وبوابة المطابقة."
+title: "سير العمل الأساسي"
+description: "مسارات العمل الأربعة الأساسية في Apothem — الملف التعريفي، والقواعد، والخطط، وبوابة المطابقة."
 machineTranslated: true
-sourceHash: "2c2b69afe24907e5"
+sourceHash: "4ecc3d79e2b32fd3"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يوفّر <bdi>Apothem</bdi> أربع قدرات أساسية: ملفًا تعريفيًا مشتركًا للحوكمة، ومدوّنة
-قواعد، وخط أنابيب تخطيط مُهيكَل، وبوابة مطابقة في الوقت الفعلي.
-
-<Callout title="هل أنت جديد هنا؟">
-  للحصول على جولة إرشادية من الصفر حتى أول تشغيل، ابدأ من
-  [درس البدء التعليمي](/docs/tutorials/getting-started). هذه الصفحة مرجع سريع لسير
-  العمل الأساسية الأربعة بعد أن تنتهي من الإعداد.
-</Callout>
+الأشياء الأربعة التي تفعلها مع Apothem بعد إعداده. إذا كنت جديدًا، فابدأ بالدرس
+التطبيقي [البدء](/docs/tutorials/getting-started).
 
 ## الملف التعريفي المشترك
 
-يقع ملف <bdi>Apothem</bdi> التعريفي الخاص بك في
-<bdi>`~/.config/apothem/profile.yaml`</bdi> ما لم تمرّر <bdi>`--profile PATH`</bdi>.
-وهو مصدر الحقيقة الوحيد الذي يشتقّ منه كل محوّل خاص بإطار عمل إعداده الأصلي:
+ملفك التعريفي هو `~/.config/apothem/profile.yaml`، ما لم تمرّر `--profile PATH`. منه
+تُصنَع كل تهيئة للمساعدات البرمجية.
 
 ```yaml
 identity:
@@ -30,10 +22,9 @@ rules:
   - "Validate external input before writing files."
 ```
 
-أنشئ الملف التعريفي إن لم يكن موجودًا بعد، ثم افحصه. تكتب المُثبِّتات بخطوة واحدة
-والأمر <bdi>`apothem install`</bdi> ملفًا تعريفيًا مبدئيًا في أول تشغيل، ويتوقّف
-<bdi>`profile init`</bdi> بخطأ ويترك الملف الموجود دون تغيير ما لم تمرّر
-<bdi>`--force`</bdi>.
+يكتب المثبِّت و`apothem install` ملفًا تعريفيًا مبدئيًا عند التشغيل الأول. وإلا
+فأنشئه. يحتفظ `profile init` بالملف الموجود أصلًا ويتوقف بخطأ، ما لم
+تمرّر `--force`.
 
 ```bash
 apothem profile init
@@ -42,10 +33,7 @@ apothem profile show --json
 
 ## القاعدة الأولى
 
-أضِف قواعد مشتركة إلى ملف <bdi>YAML</bdi> الخاص بالملف التعريفي، ثم أعِد تجسيد
-إطار العمل المختار. وعندما تتضمّن تلك القواعد بيانات أمثلة، استخدم قيمًا نائبة
-وهمية حتى لا تصل أي هوية أو بيانات اعتماد حقيقية إلى ملف تعريفي مشترك أو إلى تشغيل
-<bdi>CI</bdi>.
+أضف قاعدة، ثم اكتب ملفات المساعد البرمجي من جديد:
 
 ```bash
 apothem profile set rules '["Always include a brief summary at the end of every response."]'
@@ -53,39 +41,34 @@ apothem update --harness claude-code
 apothem verify --harness claude-code
 ```
 
+يستبدل هذا القائمة كلها؛ ولإضافة شيء إليها استعمل `apothem profile edit`. استعمل بيانات مختلَقة في
+الأمثلة، كي لا ينتهي اسم حقيقي أو كلمة مرور في ملفات أداة.
+
 ## الخطة الأولى
 
-يعمل خط أنابيب <bdi>`/plan`</bdi> داخل إطار العمل الخاص بك بوصفه أوامر الشرطة
-المائلة، لا عبر الملف التنفيذي <bdi>`apothem`</bdi>. بمجرد تثبيت إطار عمل، ابدأ
-خطة من محادثة الأداة:
+تعمل أوامر `/plan` في محادثة مساعدك البرمجي، لا في الطرفية:
 
 ```text
 /plan-spec
 ```
 
-يصقل <bdi>`/plan-spec`</bdi> نصّك الحرّ إلى مواصفة، ويجسّد
-<bdi>`/plan-generate`</bdi> حزمة خطّة ضمن
-<bdi>`<project-root>/.apothem/plans/{suite}/`</bdi>. راجع
-[مرجع أوامر خط الأنابيب](/docs/pipeline) للاطّلاع على التدفق الكامل.
+يحوّل الأمر ملاحظاتك إلى مواصفة. ثم يكتب `/plan-generate` خطة تحت
+`<project-root>/.apothem/plans/{suite}/`. وفي
+[مرجع خط المعالجة](/docs/pipeline) كل المراحل.
 
 ## بوابة المطابقة
 
-من نسخة مسحوبة من <bdi>Apothem</bdi>، شغّلها من جذر النسخة المسحوبة (يقرأ <bdi>`python -m`</bdi>
-الوحدات من المجلد الحالي أولًا، لذا استخدم مجلدًا تثق به):
+تفحص البوابة المشروع مقابل اصطلاحات Apothem. بعد التثبيت بالسكربت، شغِّلها من
+المشروع الذي تريد فحصه:
 
-```bash
-PYTHONPATH=src python -m apothem.conformity.gate --all .
-```
-
-بعد التثبيت بالسكربت، شغّل البوابة عبر مسار السكربت الخاص بها مع <bdi>`-E -s`</bdi>، من
-المشروع الذي تريد فحصه. على <bdi>Windows</bdi>، استخدم <bdi>`python`</bdi> بدلًا من
-<bdi>`python3`</bdi>، و<bdi>`$HOME\.apothem\...`</bdi> في <bdi>PowerShell</bdi> أو
-<bdi>`%USERPROFILE%\.apothem\...`</bdi> في <bdi>cmd</bdi> بدلًا من <bdi>`~/.apothem/...`</bdi>، لأنّ
-<bdi>Windows PowerShell</bdi> و<bdi>cmd</bdi> لا يوسّعان <bdi>`~`</bdi>؛ ويشرح
-[بوابة المطابقة](/docs/conformity-gate) هذه الخيارات:
-
-```bash
+```bash title="macOS, Linux"
 python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
 ```
 
-يُشغِّل جميع فحوص المطابقة الميكانيكية ويُبلِغ عن النجاح/الفشل لكل شريط.
+```powershell title="Windows PowerShell"
+python -E -s "$HOME\.apothem\src\apothem\conformity\gate.py" --all .
+```
+
+في `cmd`، يبدأ المسار هكذا: `%USERPROFILE%\.apothem\`. تطبع البوابة ما وجده كل
+فحص. وتغطي صفحة [تشغيل بوابة المطابقة](/docs/usage/conformity-gate) النسخة المحلية من المستودع، والفحوص
+المفردة، ورموز الخروج.

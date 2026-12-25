@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The installers and updaters refuse to move to an older release.
 
 install.sh, update.sh and their PowerShell counterparts read the version from the

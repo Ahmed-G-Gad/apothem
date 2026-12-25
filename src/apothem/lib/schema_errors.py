@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared jsonschema-validation error formatting.
 
 Several surfaces validate a candidate mapping against a packaged JSON schema and,
@@ -22,6 +20,9 @@ def format_schema_errors(validator: Draft202012Validator, data: object) -> str |
     instance ``path`` so the joined message is deterministic, and joins the
     per-error messages with ``; ``. Returns ``None`` when *data* satisfies the
     schema, so a caller can raise only on a truthy result.
+
+    Returns:
+        One line of messages, or ``None``.
     """
     # Type-stable sort key: an error path mixes str mapping keys with int
     # array indices, and comparing those directly raises TypeError.

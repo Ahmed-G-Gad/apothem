@@ -1,169 +1,117 @@
 ---
 title: "settings.json 文档"
-description: "为 Apothem 生态配置 Claude Code 的钩子执行、权限、事件、超时、Python 运行时、校验以及分层设置优先级。"
+description: "apothem install 写入 Claude Code settings.json 的权限和钩子条目、如何覆盖它们，以及如何测试和排查钩子故障。"
 machineTranslated: true
-sourceHash: "30f2c5d8f7bafd06"
+sourceHash: "84f60302cdf6793d"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-> **范围。** 本文档描述 **Claude Code 适配器** 的钩子
-> 接线文件（`settings.json`）。其他工具
-> 使用各自的原生设置面板——参见
-> [`site/content/docs/harnesses/<harness>.mdx`](/docs/harnesses) 了解每个适配器的
-> 等价配置入口。
+本页针对 Claude Code。每个[工具页面](/docs/harnesses)会指明该工具自己的设置文件。[设置](/docs/reference/settings)说明这些条目如何合并进你的文件，以及卸载时移除什么。
 
-## 概览
+## 权限
 
-`settings.json` 为 Apothem 生态配置 Claude Code 的钩子执行。
-它声明哪些钩子在哪些事件上触发、它们的超时，以及顶层
-权限面板。Apothem 只随附一份规范模板，因为 Claude Code
-会在所有受支持平台上加载 `~/.claude/settings.json`。
+Claude Code 本来就可以在你的工作文件夹中读取文件并运行只读的 `git` 命令，无需询问。Apothem 允许读取它安装在 `~/.claude` 中的两个文件夹，即 `rules` 和 `.apothem/support`，这样打开规则时不会每次都询问你。它拒绝：
 
-## 仅限 Python 的运行时
+| 拒绝项 | 规则 |
+|---|---|
+| 读取密钥 | 任意深度的 `.env` 文件、`~/.ssh/**` |
+| 删除根目录或用户主目录 | Bash 中的 `rm -rf /`、`/*`、`~` 和 `~/` |
+| 以 root 身份运行或对文本求值 | Bash 中的 `sudo`、`eval` 和 `exec`，PowerShell 中的 `Invoke-Expression` |
+| 强制推送 | Bash 和 PowerShell 中带 `--force`、`--force-with-lease` 或 `-f` 的 `git push` |
 
-每个已配置的钩子都使用 Claude Code 的 exec 形式命令结构。随附模板携带 `${PYTHON_BIN}` 和 `${HARNESS_ROOT}` 令牌；`apothem install` 会把 `${PYTHON_BIN}` 替换为解析后的绝对解释器路径：
+其他一切由 Claude Code 自身的默认设置、你的规则和你的权限模式决定。[Claude Code 页面](/docs/harnesses/claude-code)列出了这些规则拦不住的情况。
+
+## 钩子事件
+
+| 事件 | 匹配器 | 超时 | 运行内容 |
+|---|---|---:|---|
+| `SessionStart` | `*` | 30 s | 加载记忆、计划状态，以及压缩后的恢复文本 |
+| `PreToolUse` | `Write`, `Edit` | 各 30 s | 内容防护检查，然后是作为第二个条目的合规闸门 |
+| `PreToolUse` | `NotebookEdit` | 30 s | 内容防护检查 |
+| `PreToolUse` | `Bash\|PowerShell` | 30 s | Git、计划位置和动态求值防护检查 |
+| `PreToolUse` | `AskUserQuestion` | 30 s | `(Recommended)` 标记检查 |
+| `PreToolUse` | `*` | 30 s | 用量暂停。它需要 Apothem 的状态栏。 |
+| `PostToolUse` | `*` | 30 s，后台运行 | 上下文大小建议 |
+| `PostToolUseFailure` | `*` | 30 s，后台运行 | 把失败的调用记录为一条[执行信号](/docs/reference/hooks#execution-signals)；不向对话添加任何内容 |
+| `Stop` | `*` | 60 s | 会话结束提醒，除非设置了 `APOTHEM_SESSION_END_ENABLED`，否则关闭 |
+
+Claude Code 上不注册 `PreCompact` 和 `PostCompact`。分发器还接受 `UserPromptSubmit` 和 `Notification`，但随附模板都不注册它们。[钩子](/docs/reference/hooks)页面介绍了每个防护检查、消息内容和其他工具。
+
+## 钩子条目
 
 ```json
 {
-  "type": "command",
-  "command": "${PYTHON_BIN}",
-  "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"]
+  "matcher": "Write",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "${PYTHON_BIN}",
+      "args": ["-E", "-s", "${HARNESS_ROOT}/.apothem/support/hooks/dispatch.py", "PreToolUse", "pretooluse-write"],
+      "timeout": 30,
+      "statusMessage": "Checking the write target and content"
+    }
+  ]
 }
 ```
 
-`apothem install` 会把该令牌渲染为工具根目录的绝对路径
-（正斜杠形式，在 Windows、macOS 和 Linux 上均有效），因此安装后的
-`settings.json` 会直接调用物化于
-`~/.claude/.apothem/support/hooks/dispatch.py` 的分发器。该分发器与
-合规闸门（`~/.claude/.apothem/support/conformity/gate.py`，其 schema
-fixture 位于其旁的 `~/.claude/.apothem/support/schemas/`）都是独立的标准库
-脚本——主机上无需可导入的 `apothem` 包，且一份
-模板即可服务每个平台。`-E -s` 让 Python 忽略 `PYTHONPATH` 和其他 `PYTHON*` 变量，并跳过用户的 site-packages，因此助手打开的项目中的任何内容都不会加载到钩子中。
+| 字段 | 值 |
+|---|---|
+| `matcher` | 工具名称或模式；`*` 表示所有工具 |
+| `type` | `command` |
+| `command` | Python 解释器。`apothem install` 会把 `${PYTHON_BIN}` 替换为它的绝对路径。 |
+| `args` | `-E -s`、脚本的绝对路径，然后是其参数：事件名和消息名。`${HARNESS_ROOT}` 变为你的 `.claude` 文件夹，使用正斜杠。 |
+| `timeout` | Claude Code 在多少秒后停止该钩子 |
+| `statusMessage` | 钩子运行时显示的文本 |
 
-## 钩子配置 Schema
+`-E -s` 让钩子不受 `PYTHONPATH`、其他 `PYTHON*` 变量和你的用户 site-packages 影响，因此你打开的项目中没有任何内容会被加载进去。位于 `~/.claude/.apothem/support/` 下的脚本只需要标准库：不需要 `apothem` 包，也不需要 shell。
 
-### 权限
+## 设置文件与优先级
 
-```json
-"permissions": {
-  "allow": ["Read", "Glob", "Grep", "Bash(git log:*)"],
-  "deny": ["Read(.env*)", "Read(**/.env)", "Read(**/.env.*)", "Read(~/.ssh/**)", "Bash(sudo:*)", "Bash(eval:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "PowerShell(Invoke-Expression:*)"]
-}
-```
+Claude Code 按从高到低的顺序读取以下文件（[来源](https://code.claude.com/docs/en/settings)）：
 
-上面的 `deny` 列表有所删减。模板还会拒绝读取缓存、构建和依赖文件夹，
-拒绝对根目录或主目录执行 `rm -rf`、拒绝 `exec`，并拒绝来自 Bash 和 PowerShell 的
-强制推送（包括 `--force-with-lease`）。
+| 层级 | 文件 |
+|---|---|
+| 受管 | 由你的组织设置 |
+| 命令行 | `--settings`，仅对一个会话生效 |
+| 项目本地 | 项目中的 `.claude/settings.local.json`；不要提交到 git |
+| 项目共享 | 项目中的 `.claude/settings.json` |
+| 用户 | `~/.claude/settings.json`，`apothem install` 写入此处 |
 
-不在 `allow` 中的工具需要显式的逐调用批准或工作区级权限。
-只读工具已预先批准；写操作（`Write`、`Edit`、`NotebookEdit`、
-`Bash`）会经过 `PreToolUse` 校验器。
+单个值以较高层级为准。`permissions.allow` 之类的列表会合并。要在某个项目中覆盖某项，把该键添加到项目的 `.claude/settings.local.json`；[`settings.local.example.json`](https://github.com/ahmed-g-gad/apothem/blob/main/examples/harnesses/claude-code/settings.local.example.json) 可作为起点。该文件必须是有效的 JSON。
 
-### 钩子事件
+## 故障排查
 
-> **超时值镜像规范的钩子事件预算**——下表
-> 为方便读者而复现它们；以规范的来源为准。
-
-| 事件 | 触发条件 | 超时 | 用途 | 强制项 |
-| ----- | ------- | ------- | ------- | ------- |
-| **SessionStart** | 新的 Claude Code 会话 | 30 秒 | 初始化上下文、读取记忆、检查计划状态 | CM-14 |
-| **PreToolUse** | 在 Write、Edit、NotebookEdit、Bash、PowerShell 和 AskUserQuestion 之前 | 10 秒 | 计划术语、frontmatter、文件头、计划位置、依赖和 eval 检查；对 Write 和 Edit 运行合规闸门；对提问检查 `(Recommended)` 标记 | CM-7、CM-22 |
-| **PostToolUse** | 在每次工具调用之后（匹配器 `*`） | 10 秒 | 主动压缩建议 | 上下文管理（主动压缩） |
-| **Stop** | 每轮结束时 | 60 秒 | 会话结束提醒；除非设置了 `APOTHEM_SESSION_END_ENABLED`，否则关闭 | CM-14/CM-22/CM-24/CM-26 |
-
-本模板注册四个事件。它不注册 `PreCompact` 或 `PostCompact`；Codex 与 Qwen Code 的模板会注册这两者，[钩子参考](/docs/reference/hooks) 按工具列出了它们。
-
-`dispatch.py` 还在其事件白名单中接受 `UserPromptSubmit` 和 `Notification`。
-两者在随附模板中均未接线；添加一个使用相同
-定位器 + 分发模式的 matcher 块即可启用。
-
-### 顶层字段
-
-| 字段 | 用途 | 必填 |
-| ----- | ------- | -------- |
-| `permissions` | 包含 `allow` 数组的对象，列出预先批准的工具名（默认是只读工具） | 是 |
-| `hooks` | 事件名 → `{matcher, hooks[]}` 块数组的映射；见下方 **钩子事件** | 是 |
-| `model` | 主机可解析的模型选择器。当操作者选择设置时，别名或完整标识符均可接受。 | 可选 |
-| `defaultShell` | 工具 `Bash` 调用的默认 shell。Apothem 在共享模板中不设置此项。 | 可选 |
-| `autoUpdatesChannel` | Claude Code 的更新通道。Apothem 在共享模板中不设置此项。 | 可选 |
-| `effortLevel` | 默认推理强度（`low`、`medium`、`high`、`max`） | 可选 |
-
-## 校验
-
-三个校验器以递增的严格度覆盖钩子面板：
+### 测试单个钩子
 
 ```bash
-# 结构 + Python 卫生（快速、离线）
-python scripts/dev/validate_hooks.py
-
-# 完整生态（结构 + frontmatter + 委派的钩子检查）
-python scripts/dev/validate_ecosystem.py
-
-# 对抗性扫描（用降级输入冲击每个已配置的钩子命令）
-python scripts/dev/chaos_pass.py
+echo '{}' | python -E -s ~/.claude/.apothem/support/hooks/dispatch.py SessionStart
 ```
 
-在提交钩子或设置更改之前，三者都必须以 0 退出。
-
-对单个事件的临时冒烟测试：
-
-```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
-```
-
-预期输出：一行包含 `hookSpecificOutput` 的 JSON 信封。
-
-## 常见问题
+把 `python` 换成钩子条目 `command` 中的路径。它会打印一行带 `hookSpecificOutput` 的 JSON。
 
 ### SessionStart 超时
 
-最常见的原因是 `find-python` 定位器发现了 Microsoft Store 的占位程序，
-未能解析到真正的解释器。请验证：
+如果上面的测试打印出 JSON，调大该条目的 `timeout`。如果测试失败，说明 `command` 中指定的解释器缺失或损坏：安装 Python 3.10 或更高版本（在 Windows 上，不要用 Microsoft Store 的占位程序），然后运行 `apothem update --harness claude-code`。
+
+### 每次 Write 或 Edit 都被阻止
+
+钩子只提建议，除非其运行环境中 `APOTHEM_CONFORMITY_STRICT` 为 `1`、`true`、`yes` 或 `on`。这时合规闸门会阻止带有发现项的写入。修复它指出的发现项，或取消设置该变量。
+
+### 设置不生效
+
+在 Claude Code 中运行 `/status` 查看加载了哪些设置文件，并运行 `apothem verify --harness claude-code` 检查安装。
+
+### 钩子没有任何作用
+
+钩子失败时会放行工具调用，且不给任何消息。运行上面的测试；[Claude Code 页面](/docs/harnesses/claude-code)说明了如何改为在失败时阻断。在源码检出目录中，`chaos_pass.py` 用错误输入运行每个钩子。
+
+## 检查对钩子的改动
+
+在源码检出目录中，提交前这三条命令都必须以 0 退出：
 
 ```bash
-python src/apothem/hooks/dispatch.py --event-name SessionStart
+python scripts/dev/validate_hooks.py       # settings shape, scripts, message files
+python scripts/dev/validate_ecosystem.py   # tree, frontmatter and the hook checks
+python scripts/dev/chaos_pass.py           # every hook, with bad input
 ```
 
-如果命令打印了有效的 JSON 信封但 Claude Code 面板显示超时，
-请在 `settings.json` 中提高该事件的 `timeout`。如果命令在 shell 层级失败，
-请安装真正的 CPython 3.10+ 并确保它在 PATH 上或可被定位器发现。
-
-### 每个 Write/Edit 都被阻止
-
-这些钩子只提供建议。只有在钩子运行的环境中把 `APOTHEM_CONFORMITY_STRICT`
-设为 `1`、`true`、`yes` 或 `on` 时，写入才会被阻止。此时
-合规闸门会阻止带有发现项的写入。修复闸门指出的发现项，
-或者取消设置该变量即可恢复为仅报告。
-
-### settings.json 未加载
-
-Claude Code 读取 `~/.claude/settings.json`。请验证 Apothem 是否已安装到
-预期的工具根目录，并在更改该文件后重启会话。
-
-### 钩子静默无操作
-
-钩子契约是「始终以 0 退出，始终发出有效 JSON」。如果无法定位
-解释器，定位器会返回空，命令便成为无操作。运行 `chaos_pass.py`
-以确认每个已配置的钩子都返回有效信封——它能捕获实时会话会隐藏的
-降级解析路径。
-
-## 分层优先级
-
-Claude Code 通过按递增的优先级顺序组合三层来解析有效设置对象：
-
-| 层级 | 位置 | 是否提交？ | 理由 |
-|------|----------|------------|-----------|
-| 1. **系统** | 编译进 Claude Code 自身的工具默认值 | 不适用（由厂商控制） | 底线；每位操作者都继承相同的基线。 |
-| 2. **项目** | `<harness-root>/settings.json` | ✅ 已提交 | 项目共享约定：钩子、权限、MCP 服务器、状态栏接线。Apothem 源模板位于 Claude Code 适配器的 templates 目录内。 |
-| 3. **用户本地** | `<harness-root>/settings.local.json`（gitignored）——在 `examples/harnesses/claude-code/` 下以 `settings.local.example.json` 作为模板 | ❌ Gitignored | 操作者专属覆盖项：API 令牌、本机路径、可选启用的功能。 |
-
-更高层级的值会**在叶键级别**覆盖更低层级的值——当
-项目层与用户本地层都声明了 `permissions.allow` 条目时，取并集；
-当两者都声明了像 `theme` 这样的标量时，用户本地的值胜出。确切的
-逐键合并语义由 Claude Code 工具拥有。
-
-### 创建用户本地覆盖
-
-1. 将 `examples/harnesses/claude-code/settings.local.example.json` 复制为 `<harness-root>/settings.local.json`。`settings.local.json` 文件名与 `.gitignore` 模式相匹配，因此该文件绝不会进入版本控制。
-2. 编辑本地副本，只保留需要覆盖的键；工具会组合各层，因此缺失的键会从项目层继承。
-3. 保存前验证该文件可解析为有效 JSON；工具会在会话开始时拒绝格式错误的 JSON。
+`validate_hooks.py` 会警告缺少 `PreCompact` 和 `PostCompact`；这是预期行为。当存在硬编码的用户路径，或 `src/apothem/hooks/` 下除 `bootstrap.sh`、`find-python.{ps1,sh}` 和 `find-pwsh.{ps1,sh}` 以外的任何 shell 文件时，它会失败。

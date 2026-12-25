@@ -1,124 +1,203 @@
 ---
-title: "محوّلات أُطُر العمل"
-description: "محوّلات أُطُر عمل Apothem — ملف تعريفي مشترك واحد، وسبعة عشر هدفًا مدعومًا."
+title: "محوِّلات المساعدات البرمجية"
+description: "الأدوات العشرون التي يُعدّها Apothem، وكيف تثبِّت إحداها، وما يعمل بالطريقة نفسها فيها كلها: الفحوص والتحديثات وإلغاء التثبيت والمهارات المشتركة والخطّافات والمشكلات الشائعة."
 machineTranslated: true
-sourceHash: "5b74613efea54d7b"
+sourceHash: "e0165e0700e3eb40"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-يأتي <bdi>Apothem</bdi> مع سبعة عشر محوّل إطار عمل مدمجًا. يترجم كل محوّل
-الحزم المشتركة نفسها إلى ملفات أصلية للمنصّة حيث تدعمها
-المنصّة، وإلى أشجار دعم يملكها <bdi>Apothem</bdi> حيث لا تدعمها.
+يُعدّ Apothem عشرين أداة من ملف تعريفي واحد. لكلٍّ منها محوِّل يكتب
+الملفات التي تقرؤها الأداة، وصفحة هنا تقول ما تلك الملفات. أما هذه
+الصفحة ففيها ما هو مشترك بينها كلها.
 
-## أُطُر العمل المدعومة
+## المساعدات البرمجية المدعومة
 
-يحتوي السجلّ المدعوم على سبعة عشر محوّلًا بالضبط. استخدم أسماء التثبيت
-هذه تحديدًا مع <bdi>`--harness`</bdi>، أو استخدم <bdi>`all`</bdi> للحصول على مجموعة السجلّ
-الحتمية:
+استعمل هذه الأسماء مع `--harness`:
 
 ```text
-antigravity
-claude-code
-codebuddy
-codex
-cursor
-gemini-cli
-github-copilot
-glm
-hermes
-kimi-code
-kiro
-open-claw
-opencode
-qwen-code
-trae
-windsurf
-zed
+Set up once, in your home directory
+  antigravity  claude-code  cline  codex  deepseek-harness
+  hermes  open-claw  opencode  qwen-code
+
+Set up in each project, with --project PATH
+  codebuddy  gemini-cli  github-copilot  glm  grok-build  kimi-code
+  kiro  muse-code  trae  windsurf  zed
 ```
 
-أحد المحوّلات في هذه القائمة قديم ويتلقّى إصلاحات لا ميزات جديدة: تسرد [صفحته](/docs/harnesses/gemini-cli) الحسابات التي ما زالت تستخدم تلك الأداة، ويختار المستخدمون الجدد [محوّل <bdi>Antigravity</bdi>](/docs/harnesses/antigravity) بدلًا منه.
+واحدة منها قديمة وتتلقّى إصلاحات لا ميزات جديدة:
+تسرد [صفحتها](/docs/harnesses/gemini-cli) الحسابات التي ما زالت تستعمل تلك
+الأداة. ويختار المستخدمون الجدد [Antigravity](/docs/harnesses/antigravity) بدلًا منها.
 
-تقيم مصفوفة السجلّ المفصّلة، والمسارات المستهدفة، وحالات القدرات، ودعم <bdi>MCP</bdi>،
-وأدلّة تثبيت الاتفاقيات في [مرجع السجلّ التقني](/docs/reference/harness-registry).
+يقارن [سجلّ المساعدات البرمجية](/docs/reference/harness-registry) بينها: الملفات
+التي يكتبها كلٌّ منها، وما يدعمه كلٌّ منها، وأي الأدوات تقرأ ملفات غيرها. ولترى
+كيف يُبنى المحوِّل، اقرأ
+[تجريد محوِّل المساعد البرمجي](/docs/architecture/harness-adapter-abstraction).
 
-## تثبيت أُطُر عمل متعدّدة
-
-ثبّت إطار عمل واحدًا، أو استخدم <bdi>`all`</bdi> لتحديد السجلّ بترتيب
-حتمي. تتطلّب أُطُر العمل ذات نطاق المشروع <bdi>`--project PATH`</bdi>؛ ويشمل ذلك <bdi>`all`</bdi>
-لأنّ السجلّ يتضمّن أهدافًا ذات نطاق المستخدم وأهدافًا ذات نطاق المشروع معًا.
+## التثبيت
 
 ```bash
 apothem install --harness claude-code
-apothem install --harness cursor --project /path/to/project
 apothem install --harness kiro --project /path/to/project
 apothem install --harness all --project /path/to/project
 ```
 
-## تحقّق من تثبيتاتك
+- **يجب أن تكون الأداة على جهازك.** تسمية أداة غير موجودة يوقف الأمر
+  بخطأ، ويتخطّاها `all`. و`--include-absent` يثبِّت على أي حال
+  ([كيف يُعثَر على الأداة](/docs/cli-reference/install#tool-detection)).
+- **ويتخطّى `all` أيضًا** الأدوات التي في `exclude_harnesses` بالملف التعريفي، و[مزوّد النماذج](/docs/harnesses/glm)، الذي تثبِّته باسمه. ولا يحتاج إلى
+  `--project` إلا عندما تكون إحدى الأدوات التي يُعدّها أداة مشروع.
+- يُظهر `--dry-run` ما كان سيُكتَب ولا يكتب شيئًا.
+- يستعمل `--profile PATH` ملفًا تعريفيًا آخر غير `~/.config/apothem/profile.yaml`.
 
-تحقّق من كل محوّل إطار عمل على حدة، أو استدعِ <bdi>`apothem doctor`</bdi> للحصول على
-ملخّص حالة التثبيت لكل محوّل عبر كل محوّل مُسجَّل:
+يسرد [`apothem install`](/docs/cli-reference/install) كل الخيارات.
+
+## الفحص والتحديث وإلغاء التثبيت [#check-update-and-uninstall]
+
+أضِف `--project /path/to/project` لأداة المشروع.
 
 ```bash
-apothem verify --harness claude-code
-apothem verify --harness all --project /path/to/project
-apothem doctor
+apothem verify --harness <name>
+apothem update --harness <name>
+apothem uninstall --harness <name>
 ```
 
-## كيف تعمل المحوّلات
+يعمل `--harness all` مع كلٍّ منها، ويحتاج حينئذ إلى `--project` إن كانت أداة مشروع بينها.
+ويفحص [`apothem doctor`](/docs/cli-reference/doctor) كل تثبيتات المجلد الرئيسي دفعة واحدة،
+وتثبيت مشروع واحد مع `--project`، ويختبر أن الخطّافات تبدأ.
 
-ينفّذ كل محوّل بروتوكول <bdi>`HarnessAdapter`</bdi> ويُدرَج في سجلّ أُطُر العمل
-الثابت (<bdi>`src/apothem/lib/harness_registry.py`</bdi>)، الذي تحلّ واجهة سطر الأوامر المحوّلات
-منه. وتسرد نقاط الدخول <bdi>`apothem.harnesses`</bdi> في <bdi>`pyproject.toml`</bdi> المحوّلات نفسها،
-ويُبقي اختبارٌ القائمتين متطابقتين، لكن واجهة سطر الأوامر لا تقرأ نقاط الدخول، لذا لا
-تستطيع حزمة أخرى إضافة محوّل بالتصريح عن نقطة دخول. عند التثبيت، تُحمِّل واجهة سطر الأوامر الملف التعريفي
-المشترك بصيغة <bdi>YAML</bdi> وتتحقّق منه، وتحلّ المحوّل عبر السجلّ، وتتحقّق من
-خطّة التجسيد، وتكتب الإعداد الأصلي للمنصّة إلى موقع المستخدم أو المشروع
-الأصلي لإطار العمل. وعند التحديث، تعيد الاشتقاق من حالة الملف التعريفي
-الحالية.
+يفحص **[Verify](/docs/cli-reference/verify)** أن كل ملف يديره Apothem
+موجود وغير فارغ وصالح الصياغة إن كان JSON أو YAML. ومع `--profile PATH`
+يفحص أيضًا أن المحتوى يطابق ذلك الملف التعريفي. ولا يلاحظ تعديلًا داخل
+كتلة Apothem: يُظهر ذلك [`apothem diff --harness <name>`](/docs/cli-reference/diff).
+وإضافةً إلى ذلك:
 
-```
-profile.yaml + packaged cohorts
-    identity / preferences / rules
-    commands / skills / delegated definitions / hooks / templates
-         |
-         +-- antigravity    --> ~/.gemini/GEMINI.md + ~/.gemini/config/plugins/apothem/
-         +-- claude-code    --> ~/.claude/ native folders + ~/.claude/.apothem/support/
-         +-- codex          --> ~/.codex/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- cursor         --> <project>/.cursor/rules/*.mdc + <project>/.cursor/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- gemini-cli     --> <project>/GEMINI.md + <project>/.gemini/
-         +-- github-copilot --> <project>/.github/copilot-instructions.md + <project>/.github/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- windsurf       --> <project>/.devin/rules/ + <project>/.devin/agents/ + ~/.agents/skills/ + ~/.config/apothem/{rules,templates}/
-         +-- ...
-```
+- حيث يكتب التثبيت [مهارات في مجلدك الرئيسي](#المهارات-في-مجلدك-الرئيسي)، يجب أن يكون في كل
+  مجلد مهارة ملف `SKILL.md`، ويجب ألا ينتمي أي منها إلى شيء آخر. وعند الإخفاق تُسمّى المجلدات.
+- من [ملفات المساعِدين المفوَّضين](#ملفات-المساعِدين-المفوَّضين-في-المشروع)، لا يُفحص إلا المجلد.
+  ويسرد `apothem diff --harness <name>` المفقود منها أو القديم.
+- يجب أن يحوي [ملف خطّافات المشروع](#الخطّافات-في-المشروع) مُدخَلة تبدأ
+  سكربت Apothem. ولا يشغّله الفحص.
 
-## المهارات في دليلك المنزلي
+يكتب **[Update](/docs/cli-reference/update)** الملفات من جديد من ملفك التعريفي.
+شغِّله بعد أن تعدّل الملف التعريفي أو ترقّي Apothem. يضيف المفقود،
+ويستبدل ما كتبه Apothem، ويُبقي نصّك خارج كتلة Apothem ومُدخَلاتك. وتشغيله مرتين لا يغيّر شيئًا إضافيًا.
 
-تكتب سبعة محوّلات ذات نطاق المشروع ملف قواعد واحدًا في مشروعك (وستّة منها تكتب
-أيضًا مساعِدات <bdi>Apothem</bdi> هناك بوصفها ملفات عوامل فرعية؛ وتسمّي صفحة كل إطار عمل
-المجلّد)، وتكتب أيضًا مهارات <bdi>Apothem</bdi>، والقواعد والقوالب التي تستشهد بها المهارات،
-في مجلّدات داخل دليلك المنزلي:
+**لا تحتفظ بملفات داخل مجلد ينسخه Apothem،** مثل أحد مجلدات مهاراته
+أو `hooks/lib/` في ملفات الدعم. عندما يختلف أي شيء في مثل هذا المجلد، يستبدله التحديث
+كاملًا، فيصير ملفك في النسخة الاحتياطية وحدها.
+
+يُخرج **[Uninstall](/docs/cli-reference/uninstall)** ما كتبه Apothem:
+
+- في ملف تتشاركه مع Apothem، لا تزول إلا كتلته أو مُدخَلاته. ويُحذف
+  الملف عندما لا يبقى فيه شيء آخر. ولا يُحذف ملف الإعدادات إلا إذا كان Apothem
+  هو من أنشأه أيضًا. وتقول صفحة الأداة متى يختلف ملف خطّافاتها.
+- تبقى ملفاتك الأخرى، ويبقى كذلك ملف من Apothem عدّلته، مع تحذير.
+  والمجلد الذي يبقى فارغًا يُزال.
+- المجلد الذي في مجلدك الرئيسي وتتشاركه عدة تثبيتات يزول مع آخر تثبيت يستعمله.
+  وحتى ذلك الحين يُبقيه إلغاء التثبيت ويقول من يستعمله.
+- بياناتك في `memory/` و`contexts/` و`learning/` تحت `.apothem/` تزول مع
+  آخر تثبيت يستعملها ([مجلدات البيانات](/docs/cli-reference/uninstall#data-folders)).
+- تبقى خططك وملفك التعريفي وApothem نفسه.
+
+يحفظ كل تثبيت وتحديث وإلغاء تثبيت أولًا ما يغيّره أو يزيله تحت
+`~/.apothem/backups/`، لا داخل المشروع أبدًا. ويحتفظ Apothem بأحدث
+[10 مجموعات نسخ احتياطية لكل أداة](/docs/cli-reference/backups)، فانسخ خارجها ما تريد
+الاحتفاظ به.
+
+## المهارات في مجلدك الرئيسي
+
+تكتب هذه التثبيتات مجلدًا واحدًا فيه `SKILL.md` لكل مهارة من Apothem ولكل أمر (يصير الأمر مهارة بالاسم نفسه)، إضافةً إلى القواعد والقوالب التي تستشهد بها المهارات:
 
 ```text
-cursor, github-copilot, windsurf, zed  ->  ~/.agents/skills/ (codex writes it too)
-codebuddy                               ->  ~/.codebuddy/skills/
-kiro                                    ->  ~/.kiro/skills/
-trae                                    ->  ~/.trae/skills/
-all seven                               ->  ~/.config/apothem/rules/ and templates/ (codex uses them too)
+~/.agents/skills/     cline, codex, deepseek-harness, github-copilot,
+                      grok-build, muse-code, windsurf, zed
+~/.codebuddy/skills/  codebuddy
+~/.kiro/skills/       kiro
+~/.trae/skills/       trae
+
+~/.config/apothem/rules/ and ~/.config/apothem/templates/   all of the above
+~/.config/apothem/agents/                                   cline
 ```
 
-- كل تثبيت يسمّي مجلّدًا يكتب الملفات نفسها، لذا لا يهمّ الترتيب الذي تثبّت
-  به، وتخدم نسخة واحدة كل المشاريع.
-- يكتب التثبيت المجلّدات المنزلية أولًا. فإن فشل ذلك، يتوقّف قبل أن يغيّر
-  المشروع، ولا يضيف أي ملف مهارة أو قاعدة إلى مستودعك.
-- لا يُزيل إلغاء التثبيت مجلّدًا مشتركًا إلا حين لا يعود أي تثبيت آخر لـ <bdi>Apothem</bdi>
-  يستخدمه، ويذكر أي تثبيت يُبقيه.
-- مجلّد المهارة الذي يحمل اسم مهارة من <bdi>Apothem</bdi> ولم يكتبه <bdi>Apothem</bdi> يُترَك كما
-  هو، مع تحذير.
+- **نسخة واحدة تخدم كل المشاريع.** لا يغيّر `--project` موضع
+  المهارات. يكتب كل تثبيت الملفات نفسها، فلا يهم الترتيب.
+- **تقرأ أدوات أخرى هذه المجلدات أيضًا.** ويسردها
+  [السجلّ](/docs/reference/harness-registry#shared-roots).
+- **لا يحصل مستودعك على أي ملفات مهارات أو قواعد** سوى ما تسرده
+  صفحة الأداة، ومجلد البيانات `.apothem/`.
+- **تُكتَب مجلدات المجلد الرئيسي أولًا.** وإذا أخفق ذلك، لا يُمسّ
+  المشروع. ويُتَّبع الرابط الذي يبقى داخل مجلدك الرئيسي. أما الذي
+  يخرج منه فيوقف التثبيت.
+- **يُترَك مجلد لك يحمل اسم مهارة من Apothem كما هو،** مع تحذير.
+  ويخفق `verify` حتى تعيد تسميته أو تنقله وتشغّل `apothem update --harness <name>`.
 
-تسرد صفحة كل إطار عمل مجلّداتها. ويُبيّن
-[سجلّ أُطُر العمل](/docs/reference/harness-registry#shared-roots) أي الأدوات
-تتشارك أي مجلّد.
+تشغل الملفات بضعة ميغابايتات. يسمّي التثبيت المجلدات في ملاحظة،
+ويسردها `--dry-run`. والتثبيت من إصدار لم يكن يكتب مهارات يحصل عليها
+مع التحديث التالي. حالات أخرى:
+[المجلدات في مجلدك الرئيسي](/docs/cli-reference/install#folders-in-your-home-directory).
 
-راجع [تجريد محوّل إطار العمل](/docs/architecture/harness-adapter-abstraction)
-للاطّلاع على مواصفة البروتوكول.
+## ملفات المساعِدين المفوَّضين في المشروع
+
+تحصل بعض أدوات المشاريع أيضًا على مساعِدي Apothem المفوَّضين على هيئة ملفات وكلاء فرعيين، ملف لكل
+مساعِد مفوَّض، في مجلد تسمّيه صفحة الأداة. تعليمات المساعِد المفوَّض دون تغيير.
+
+- هي ملفات مشروع عادية. أودِعها، أو أدرِج المجلد في
+  `.gitignore`. لا يختار Apothem نيابةً عنك.
+- الملف الذي لك ويحمل اسم مساعِد مفوَّض من Apothem يُحفظ تحت
+  `~/.apothem/backups/` ثم يُستبدل. ولا يعيده إلغاء التثبيت.
+  أما الملفات ذات الأسماء الأخرى فلا تُمسّ أبدًا.
+
+## الخطّافات في المشروع
+
+تحصل بعض أدوات المشاريع أيضًا على [خطّافات Apothem](/docs/reference/hooks). يبدأ ملف
+الخطّافات سكربتًا في مجلد `.apothem/support/` بالمشروع بواسطة Python الذي
+وجده التثبيت.
+
+- **يعمل على هذا الجهاز وحده.** يحمل الأمر المسار الكامل لنسخة Python تلك وللمشروع، و`.apothem/support/` يتجاهله git عادة. فلا يجد في نسخة زميلك المحلية
+  من المستودع أو في جلسة سحابية ما يشغّله. أبقِ ملف الخطّافات خارج
+  git ما لم يكن فريقك يتشارك المسارات نفسها. ولا يعدّل التثبيت
+  `.gitignore`.
+- **تبقى خطّافاتك.** لا يمسّ التحديث أو إلغاء التثبيت إلا المُدخَلات التي
+  تبدأ سكربت Apothem. وإذا منعت تعليقاتٌ في الملف إلغاءَ التثبيت من قراءته،
+  يبقى الملف ويُبلَّغ عنه على أنه متخطّى. أخرِج مُدخَلات Apothem
+  يدويًا.
+- **تُرفَض بعض المسارات.** إذا كان في مسار المشروع أو Python `$` أو
+  علامة اقتباس خلفية أو علامة تنصيص مزدوجة أو شرطة مائلة خلفية في اسم مجلد، يتوقف التثبيت قبل
+  أن يكتب أي شيء، لأن الصدفة ستقرؤه خطأ. انقل المجلد أو أعِد تسميته. أما
+  الفراغ أو الفاصلة العليا أو `\` الفاصلة بين مجلدات Windows فلا بأس بها.
+- **لا يمكن لأي ملف من المشروع أن يُحمَّل في خطّاف.** يبدأ Python مع `-E -s`، الذي
+  يتجاهل `PYTHONPATH` ومتغيرات `PYTHON*` الأخرى وحزم <bdi>site-packages</bdi> الخاصة بالمستخدم.
+- **لإيقافها،** اضبط `APOTHEM_HOOKS_DISABLE=1` في البيئة التي تعمل فيها
+  الأداة.
+
+## بوابة المطابقة
+
+تفحص [بوابة المطابقة](/docs/conformity-gate) مشروعًا وفق معايير الجودة
+لدى Apothem. وهي نفسها لكل الأدوات. شغِّلها من مجلد المشروع:
+
+```bash
+python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
+```
+
+على Windows، استعمل `python` بدلًا من `python3` والمسار الكامل:
+`$HOME\.apothem\src\apothem\conformity\gate.py` في <bdi>PowerShell</bdi>، أو
+`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` في cmd. وإذا لم تستعمل
+سكربت التثبيت، فالملف
+[في مكان آخر](/docs/conformity-gate#why-the-script-path-and-its-flags).
+ويشرح [تشغيل بوابة المطابقة](/docs/usage/conformity-gate) التقرير.
+
+## المشكلات الشائعة
+
+استعمل اسم الأداة مكان `<name>`، وأضِف `--project` لأداة المشروع.
+
+| ما تراه | ما تفعله |
+| --- | --- |
+| ملف تهيئة مفقود | شغِّل `apothem install --harness <name>` |
+| يخفق `verify` | شغِّل `apothem update --harness <name>`، ثم تحقّق من جديد. وإذا سمّت الرسالة أسطر العلامات، [فأصلحها أولًا](/docs/install/troubleshooting#apothem-verify-reports-a-failing-adapter) |
+| يسمّي `verify` مجلد مهارة مفقودًا | شغِّل `apothem install --harness <name>` |
+| يقول تحذير إن مجلد مهارة تُخُطّي | لديك مجلد باسم تلك المهارة. أعِد تسميته أو انقله، ثم شغِّل `apothem update --harness <name>` |
+| المحتوى ليس ما تتوقّعه | تحقّق من `~/.config/apothem/profile.yaml`، أو الملف الذي تمرّره مع `--profile`، ثم شغِّل `apothem update --harness <name>`. يستبدل التحديث التالي التعديلات داخل كتلة Apothem |
+| يتوقف التثبيت قبل أن يغيّر المشروع | لم يستطع الكتابة في مجلدك الرئيسي. أصلح المجلد الذي يسمّيه الخطأ: رابط يخرج من مجلدك الرئيسي، أو ملف حيث ينبغي أن يكون مجلد، أو مجلد للقراءة فقط |
+| ملف الإعدادات "<bdi>carries comments, trailing commas or JSON5 syntax</bdi>" (`config.unparseable` مع `--json`) | ملف إعدادات الأداة ليس JSON أو YAML عاديًا. يتركه Apothem كما هو. أزِل التعليقات والفواصل الزائدة وصياغة JSON5 وثبِّت من جديد، أو أضِف المُدخَلات بنفسك |
+| اسم مثل `/plan` يشغّل أمر الأداة نفسها | تستعمل الأداة ذلك الاسم أصلًا. استعمل المراحل، مثل `/plan-spec` ([الأسماء في كل تثبيت](/docs/reference/harness-registry#command-names-on-each-install-path)) |
+
+ويغطي [حلّ المشكلات](/docs/install/troubleshooting) المثبِّت وسائر الأمور.

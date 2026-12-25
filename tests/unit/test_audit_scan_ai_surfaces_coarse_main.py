@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Characterization coverage for the coarse surface scanner's CLI.
 
 ``scan_ai_surfaces_coarse`` is the cheap pre-scan that runs before the detailed

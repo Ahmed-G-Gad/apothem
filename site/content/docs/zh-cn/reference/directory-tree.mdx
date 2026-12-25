@@ -1,62 +1,78 @@
 ---
 title: "目录层级树"
-description: "Apothem 源代码树结构的可视化映射，展示生态系统配置制品、运行时层级，以及规则、命令、技能、委派工作者、钩子和支持文件的位置。"
+description: "Apothem 仓库的每个文件夹存放什么，以及项目的 .apothem/ 文件夹中各类内容放在哪里。"
 machineTranslated: true
-sourceHash: "845fc88a31063c08"
+sourceHash: "db6611a05e1dfa67"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-**以 Mermaid 图渲染的 Apothem 源代码树的规范结构映射。**
-`src/apothem/harnesses/<harness>/` 下的每个逐工具适配器都会将此树
-投射到该工具的原生配置目录中（例如 Claude Code 对应 `~/.claude/`）。
-Apothem 提供的主要制品类（规则、命令、技能、委派工作者、钩子和支持文件）
-在此处都有其归属。
-运行时状态目录（机器本地、已 gitignore）出于定位目的而包含在内，
-但绝不容纳生态系统配置制品。
+## 仓库
 
-## 布局
+多数文件夹有一个 `README.md`，说明如何在其中工作。
 
-```mermaid
-%%{ init: { "theme": "neutral" } }%%
-%% verified: 2026-06-22 %%
-%% provenance: README.md (Quick Start · Location) %%
-%% cross-reference: site/content/docs/architecture/source-layout.mdx (Directory Layout summary) %%
-graph TD
-    accTitle: Apothem repository layout tree
-    accDescr: Top-down tree showing every top-level directory of the apothem repository with its purpose and key contents as a comprehensive navigation reference for contributors.
-    ROOT["apothem source tree<br/>(materializes into the harness config<br/>directory — e.g. ~/.claude/ for Claude Code)"]
-    ROOT --> CONFIG_FILES["Config files<br/>CLAUDE.md · README.md · CHANGELOG.md<br/>settings.json<br/>pyproject.toml · .gitignore · .markdownlint.json"]
-    ROOT --> RULES["src/apothem/rules/<br/>(.md files)"]
-    ROOT --> COMMANDS["commands/<br/>(slash-command bodies)"]
-    ROOT --> SKILLS["src/apothem/skills/<br/>{skill}/SKILL.md"]
-    ROOT --> AGENTS["src/apothem/agents/<br/>(flat *.md entry points)"]
-    ROOT --> HOOKS["src/apothem/hooks/"]
-    HOOKS --> HOOKS_LIB["lib/<br/>bootstrap.sh<br/>find-python.{ps1,sh} · find-pwsh.{ps1,sh}<br/>resolve_root.py"]
-    HOOKS --> HOOKS_MSGS["messages/<br/>(static context per event)"]
-    HOOKS --> HOOKS_PY["dispatch.py<br/>session_start_bootstrap.py<br/>emit_hook_context.py"]
-    ROOT --> TOOLS["scripts/dev/<br/>validate_hooks.py · validate_ecosystem.py<br/>chaos_pass.py · audit_all.py<br/>src/apothem/benchmarks/ · lib/"]
-    ROOT --> TESTS["tests/<br/>unit/ · integration/ · conformity/<br/>commands/ · packaging/ · property/ · hooks/"]
-    ROOT --> DOCS["site/content/docs/<br/>reference/ · architecture/<br/>governance/ · harnesses/<br/>runbooks/ · developer-guide.mdx"]
-    ROOT --> MEMORY["memory/<br/>MEMORY.md (index)<br/>promotion-ledger.md<br/>expertise-gap-log.md<br/>{topic}.md files"]
-    ROOT --> PLANS["plans/<br/>(per-suite folders<br/>PREAMBLE · MASTER-PLAN<br/>per-phase directories<br/>_spec/ · _inputs/ scratch tiers)"]
-    ROOT --> PROJECTS["projects/<br/>{hash}/<br/>memory/ · sessions/<br/>(per-project runtime state)"]
-    ROOT --> RUNTIME["runtime-data/<br/>history.jsonl · backups/<br/>(machine-local · gitignored)"]
-    classDef cfg fill:#fff5d6,stroke:#aa8800
-    classDef runtime fill:#e8f0ff,stroke:#3366aa,stroke-dasharray: 4 2
-    class CONFIG_FILES,RULES,COMMANDS,SKILLS,AGENTS,HOOKS,HOOKS_LIB,HOOKS_MSGS,HOOKS_PY,TOOLS,TESTS,DOCS,MEMORY cfg
-    class PLANS,PROJECTS,RUNTIME runtime
+| 文件夹 | 内容 |
+| --- | --- |
+| `src/apothem/` | Apothem 随附的一切：规则、命令、技能、子代理、钩子、工具适配器和引擎（[源码布局](/docs/architecture/source-layout)） |
+| `plugins/`、`commands/`、`qwen-commands/`、`vscode-extension/` | 面向各工具插件或扩展系统的包，围绕 `src/apothem/` 构建；编辑源码，不要编辑 `plugins/claude-code/` |
+| `bin/` | npm 启动器 |
+| `scripts/` | 安装、发布、CI 和开发脚本 |
+| `tools/` | CI 安装的锁定版本 npm 工具 |
+| `tests/`、`evals/` | 测试套件，以及对内容在助手中实际表现的检查 |
+| `examples/` | 每类文件的最小示例 |
+| `site/` | 本网站；页面位于 `site/content/docs/` |
+| `assets/` | 徽标、图标和设计 token |
+
+## 项目工作区
+
+在使用 Apothem 的项目中，`<project-root>/.apothem/` 是 Apothem 工作文件的唯一文件夹。每类文件有一个固定位置，这些文件夹旁边不放任何零散文件；[合规闸门](/docs/conformity-gate)中的 `workspace-tree-grep` 会报告它发现的其他内容。
+
+```text
+<project-root>/.apothem/
+  plans/<YYYY-MM-DD>-<slug>/   one plan
+  plans/<YYYY-MM-DD>-review-<slug>/
+                               one review or audit run with no plan
+  goals/<slug>/                one /goal run: spec.md and state.md
+  docs/                        documentation coverage notes
+  open-items.md                open items carried from session to session
+  signals.md                   dated signals that may start new work
+  traces/<run_id>.jsonl        one trace record per step of a run
+  handoffs/<slug>.md           one handoff note per child session
+  routing/signals.jsonl        one execution signal per tool call
+  adopted/<YYYY-MM-DD>/        work brought in with migrate-workspace --adopt
+  memory/ contexts/ learning/  shared data stores
+  support/ providers/ backups/ ui-design/
+                               installed support files, provider configs,
+                               migration backups, design records
+  private/                     your notes that must never be committed
 ```
 
-## 阅读此图
+计划、目标、交接说明、文档覆盖说明、待办事项、信号以及 `memory/` 中的 Markdown 文件都可以提交；加好 [`.gitignore` 中的行](/docs/reference/plans-discipline#6-downstream-gitignore-snippet-canonical-copy-paste)后，git 会忽略其余内容。
 
-- **实心黄色节点**是生态系统配置——受版本控制、已验证、有意图地编写。
-- **虚线蓝色节点**是运行时层级——机器本地状态以及遵循结构约定但不属于
-  所交付配置的 per-suite / per-project 制品。
-- 箭头方向表示包含关系，而非数据流。每个子节点都是其父节点的直接子目录。
+[计划存放规范](/docs/reference/plans-discipline#the-apothem-workspace)说明各项由哪个命令写入，以及计划文件夹包含什么。
 
-## 权威交叉引用
+`open-items.md` 是一个 Markdown 列表，每行一项，写明由谁负责以及从何时起：
 
-- `CLAUDE.md` Source Layout——完整的源代码目录清单。
-- `src/apothem/` 下每个顶层文件夹（`_vendor/` 除外）中的 `README.md`——说明该文件夹包含的内容，对于随附发布的内容文件夹，还说明其文件的注册方式。
-- `site/content/docs/architecture/source-layout.mdx`——叙述式目录摘要。
-- `README.md` Quick Start——面向操作者的概览。
+```markdown
+- [ ] Confirm the release date with the docs team — owner: user — since: 2026-12-22
+- [ ] Add the retry test for the upload client — owner: agent — since: 2026-12-20
+```
+
+条目保留到完成为止；之后勾选其复选框或删除该行。会话在启动时以及上下文被压缩之后读取该文件，并在结束时添加它遗留的未完事项。
+
+### 共享项目记忆
+
+`memory/MEMORY.md` 保存应随仓库一起流转的项目事实，其余内容由工具自己的项目记忆保存。在运行 Apothem [会话开始钩子](/docs/reference/hooks)的地方，每个新会话都会得到该文件的摘要，工具自己保存记忆时也一样。摘要显示 `## Project Overview` 下的第一段、`**Latest:**` 一行，以及 `## Topic Files` 和 `## Key Conventions` 下的前几项，每部分最多显示 400 个字符，然后指出文件名，以便查看其余内容。对于没有钩子的工具，如果 Apothem 安装的指令文件要求这样做（如 Cline、Hermes、Kimi Code、Open-Claw、Trae 和 Zed），工具会在会话开始时读取该文件。在 Antigravity 和 OpenCode 上，请让助手读取它。
+
+### 记忆文件夹
+
+[`apothem migrate-workspace --adopt`](/docs/cli-reference/migrate-workspace#adopting-unfinished-work) 复制工具为该项目保存的记忆：
+
+| 工具 | 读取的文件夹 | 可改变其位置的变量 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects/<project-path>/memory/` | `CLAUDE_CONFIG_DIR` |
+| Gemini CLI | `~/.gemini/tmp/<project>/memory/`，名称取自 `~/.gemini/projects.json` | `GEMINI_CLI_HOME` |
+| Qwen Code | `~/.qwen/projects/<project>/memory/` | `QWEN_HOME`、`QWEN_RUNTIME_DIR`、`QWEN_CODE_MEMORY_BASE_DIR` |
+
+- **Claude Code**：git 仓库的子文件夹和工作树使用主检出目录对应的文件夹。通过 `autoMemoryDirectory` 或 `CLAUDE_CODE_PROJECT_DIR_NAME` 设置的文件夹不会读取。
+- **Qwen Code**：通过 `runtimeOutputDir` 设置的文件夹不会读取，`<project>/.qwen/memory/`（由 `QWEN_CODE_MEMORY_LOCAL=1` 选用）也不会读取。
+
+CodeBuddy、Codex、Kimi Code 和 DeepSeek Harness 把项目记忆保存在项目自己的指令文件中，Kiro 保存在其 steering 文件中；这些保持原处。Hermes 为所有项目保存一份记忆，OpenClaw 为每个代理工作区保存一份，因此两者都不复制。其他工具没有记载按项目划分的记忆文件夹。

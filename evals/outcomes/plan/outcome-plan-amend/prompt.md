@@ -7,8 +7,6 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Write, Edit, Skill, Agent, TodoWrite]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 /apothem:plan-amend amend .apothem/plans/notes-app/
 
 Change: CSV export is cut from this release. Drop phase 03 and update the artifacts that depend on it.

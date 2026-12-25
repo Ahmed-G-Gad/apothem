@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Print reference-token denylist entries for tokens read without echoing them.
 
 The reference-token denylist (``src/apothem/schemas/reference-token-denylist.txt``)
@@ -73,7 +71,15 @@ def _read_tokens() -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point; see the module docstring for the contract."""
+    """Entry point; see the module docstring for the contract.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the entries were printed or, with ``--check``, are all in the denylist; 1
+        when one is missing; 2 without a usable token or a readable denylist.
+    """
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "--check",

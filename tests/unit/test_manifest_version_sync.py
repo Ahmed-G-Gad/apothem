@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Every version-bearing distribution manifest tracks ``apothem.__version__``.
 
 The project version single-sources from ``pyproject`` into
@@ -55,9 +53,10 @@ _JSON_MANIFESTS: list[tuple[str, tuple[str, ...]]] = [
     # builds read. Both are gated so the fallback cannot trail the root.
     ("plugins/apothem/plugin.json", ()),
     ("plugins/apothem/.codex-plugin/plugin.json", ()),
-    # The Antigravity plugin template carries no version: Antigravity's
-    # plugin.json schema admits only name and description
-    # (additionalProperties false), so it is not a version-bearing manifest.
+    # The Grok Build marketplace file and the plugin manifest it points at.
+    (".cursor-plugin/marketplace.json", ("metadata",)),
+    ("plugins/apothem/.cursor-plugin/plugin.json", ()),
+    ("src/apothem/harnesses/antigravity/templates/plugin.json", ()),
     ("package.json", ()),
     ("vscode-extension/package.json", ()),
 ]

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The per-vendor hook contracts (``dispatch.py --contract <id>``).
 
 Each vendor row of ``hooks/lib/vendor_contract.py`` is pinned against a stdin
@@ -8,7 +6,7 @@ vendor pages retrieved 2026-10-28), so a change to a spelling, a shape or a
 delivery rule fails here. The default command line, which Claude Code, Codex and
 Qwen Code run, must not change by one byte, and no shape may carry a decision.
 
-Cursor and Devin Local also run the Claude Code copy of the SessionStart command,
+Grok Build and Devin Local also run the Claude Code copy of the SessionStart command,
 which they import from ``~/.claude/settings.json``. The sessions section pins that
 the vendor's own registration and that copy share one per-session marker.
 """
@@ -61,7 +59,7 @@ def _env(tmp_path: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
     env["PYTHONUTF8"] = "1"
     env["APOTHEM_HOOK_STATE_DIR"] = str(tmp_path / "state")
     env.pop("APOTHEM_HOOKS_DISABLE", None)
-    # A run inside Cursor or Devin must not make the default line look hosted.
+    # A run inside Grok Build or Devin must not make the default line look hosted.
     for name in (*vc.HOST_CONTRACT_BY_ENV, "CLAUDE_PROJECT_DIR", "LLM_PROJECT_DIR"):
         env.pop(name, None)
     env.update(extra or {})
@@ -127,7 +125,7 @@ def test_the_six_contract_ids() -> None:
         "claude",
         "codebuddy",
         "devin",
-        "cursor",
+        "grok-build",
         "copilot",
         "kiro",
     }
@@ -146,7 +144,7 @@ def test_only_the_claude_importers_deduplicate() -> None:
     deduplicated = {
         c.contract_id for c in vc.CONTRACTS.values() if c.dedupe_session_start
     }
-    assert deduplicated == {"cursor", "devin"}
+    assert deduplicated == {"grok-build", "devin"}
 
 
 def test_the_host_environment_names_match_the_dispatcher_and_the_contracts() -> None:
@@ -155,7 +153,7 @@ def test_the_host_environment_names_match_the_dispatcher_and_the_contracts() -> 
     assert set(vc.HOST_CONTRACT_BY_ENV.values()) <= {
         c.contract_id for c in vc.CONTRACTS.values() if c.dedupe_session_start
     }
-    # CLAUDE_PROJECT_DIR is Cursor's alias, so it must never identify a host.
+    # CLAUDE_PROJECT_DIR is Grok Build's alias, so it must never identify a host.
     assert "CLAUDE_PROJECT_DIR" not in vc.HOST_CONTRACT_BY_ENV
 
 
@@ -171,8 +169,8 @@ _TOOL_CASES = [
     ("devin", "edit", "Edit"),
     ("devin", "read", "Read"),
     ("devin", "apply_patch", "apply_patch"),
-    ("cursor", "Shell", "Bash"),
-    ("cursor", "Write", "Write"),
+    ("grok-build", "Shell", "Bash"),
+    ("grok-build", "Write", "Write"),
     ("copilot", "bash", "Bash"),
     ("copilot", "powershell", "PowerShell"),
     ("copilot", "create", "Write"),
@@ -196,13 +194,14 @@ def test_tool_names_normalise_to_claude_spelling(
 
 
 _EVENT_CASES = [
-    ("cursor", "sessionStart", "SessionStart"),
-    ("cursor", "preToolUse", "PreToolUse"),
-    ("cursor", "postToolUse", "PostToolUse"),
-    ("cursor", "beforeSubmitPrompt", "UserPromptSubmit"),
+    ("grok-build", "sessionStart", "SessionStart"),
+    ("grok-build", "preToolUse", "PreToolUse"),
+    ("grok-build", "postToolUse", "PostToolUse"),
+    ("grok-build", "beforeSubmitPrompt", "UserPromptSubmit"),
     ("copilot", "sessionStart", "SessionStart"),
     ("copilot", "userPromptSubmitted", "UserPromptSubmit"),
     ("copilot", "SessionStart", "SessionStart"),
+    ("copilot", "postToolUseFailure", "PostToolUseFailure"),
     ("devin", "PostCompaction", "PostCompact"),
     ("kiro", "SessionStart", "SessionStart"),
     ("codebuddy", "SessionStart", "SessionStart"),
@@ -214,8 +213,8 @@ def test_event_aliases(contract_id: str, vendor_event: str, canonical: str) -> N
     assert vc.get_contract(contract_id).canonical_event(vendor_event) == canonical
 
 
-def test_cursor_session_start_payload() -> None:
-    # cursor.com/docs/hooks: sessionStart carries session_id, is_background_agent,
+def test_grok_build_session_start_payload() -> None:
+    # docs.grok.com/build/agents-window/hooks: sessionStart carries session_id, is_background_agent,
     # composer_mode and the common fields (conversation_id, workspace_roots).
     payload = {
         "conversation_id": "conv-1",
@@ -224,16 +223,16 @@ def test_cursor_session_start_payload() -> None:
         "is_background_agent": False,
         "composer_mode": "agent",
     }
-    out = vc.normalise_payload(vc.get_contract("cursor"), payload, "SessionStart")
+    out = vc.normalise_payload(vc.get_contract("grok-build"), payload, "SessionStart")
     assert out["session_id"] == "conv-1"
     assert out["cwd"] == "/work/app"
     assert out["hook_event_name"] == "SessionStart"
     assert out["composer_mode"] == "agent"
 
 
-def test_cursor_keeps_its_own_session_id_over_the_conversation_id() -> None:
+def test_grok_build_keeps_its_own_session_id_over_the_conversation_id() -> None:
     payload = {"session_id": "sess", "conversation_id": "conv"}
-    out = vc.normalise_payload(vc.get_contract("cursor"), payload, "SessionStart")
+    out = vc.normalise_payload(vc.get_contract("grok-build"), payload, "SessionStart")
     assert out["session_id"] == "sess"
 
 
@@ -311,7 +310,7 @@ def test_devin_learns_the_project_directory_from_its_environment(
     devin = vc.get_contract("devin")
     bare = {"hook_event_name": "SessionStart", "session_id": "d-1", "source": "startup"}
     assert vc.normalise_payload(devin, bare, "SessionStart")["cwd"] == "/work/devin-app"
-    # A cwd the payload does carry, and Cursor's workspace_roots, still win.
+    # A cwd the payload does carry, and Grok Build's workspace_roots, still win.
     own = {**bare, "cwd": "/elsewhere"}
     assert vc.normalise_payload(devin, own, "SessionStart")["cwd"] == "/elsewhere"
     roots = {**bare, "workspace_roots": ["/work/roots"]}
@@ -324,7 +323,7 @@ def test_only_devin_reads_a_project_directory_variable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("DEVIN_PROJECT_DIR", "/work/devin-app")
-    for contract_id in ("codebuddy", "kiro", "copilot", "cursor"):
+    for contract_id in ("codebuddy", "kiro", "copilot", "grok-build"):
         contract = vc.get_contract(contract_id)
         assert "cwd" not in vc.normalise_payload(contract, {}, "SessionStart")
 
@@ -377,7 +376,7 @@ def test_envelope_shape_is_left_byte_for_byte() -> None:
     [
         ("kiro", "Be brief.\n"),
         ("copilot", '{"additionalContext":"Be brief."}\n'),
-        ("cursor", '{"additional_context":"Be brief."}\n'),
+        ("grok-build", '{"additional_context":"Be brief."}\n'),
     ],
 )
 def test_session_start_shapes(contract_id: str, expected: str) -> None:
@@ -385,7 +384,7 @@ def test_session_start_shapes(contract_id: str, expected: str) -> None:
     assert vc.shape_output(contract, "SessionStart", _ENVELOPE + "\n") == expected
 
 
-@pytest.mark.parametrize("contract_id", ["kiro", "copilot", "cursor"])
+@pytest.mark.parametrize("contract_id", ["kiro", "copilot", "grok-build"])
 def test_a_silent_handler_stays_silent_in_every_shape(contract_id: str) -> None:
     contract = vc.get_contract(contract_id)
     for captured in ("", "{}\n", _SILENT + "\n"):
@@ -449,7 +448,7 @@ def test_an_undelivered_event_runs_no_handler(monkeypatch: pytest.MonkeyPatch) -
     calls: list[str] = []
     monkeypatch.setattr(sys, "stdin", io.StringIO("{}"))
     vc.run_contracted("kiro", "PreToolUse", calls.append)
-    vc.run_contracted("cursor", "preToolUse", calls.append)
+    vc.run_contracted("grok-build", "preToolUse", calls.append)
     vc.run_contracted("copilot", "preToolUse", calls.append)
     vc.run_contracted("codebuddy", "PreToolUse", calls.append)
     assert calls == []
@@ -547,7 +546,7 @@ def test_the_marker_is_shared_whichever_registration_runs_first(
 def test_a_missing_source_and_startup_are_the_same_first_start(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Cursor's sessionStart has no source; the Claude Code copy may say "startup".
+    # Grok Build's sessionStart has no source; the Claude Code copy may say "startup".
     monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "state"))
     assert vc.first_session_start({"session_id": "s1"}) is True
     assert vc.first_session_start({"session_id": "s1", "source": "startup"}) is False
@@ -595,10 +594,10 @@ def test_two_conversations_that_send_only_a_conversation_id_both_deliver(
     # The key is built from the normalised payload, so conversation_id (and
     # sessionId) separate conversations that the parent-process fallback would merge.
     monkeypatch.setenv("APOTHEM_HOOK_STATE_DIR", str(tmp_path / "state"))
-    assert _record_starts(monkeypatch, {"conversation_id": "convA"}, "cursor") == 1
-    assert _record_starts(monkeypatch, {"conversation_id": "convB"}, "cursor") == 1
+    assert _record_starts(monkeypatch, {"conversation_id": "convA"}, "grok-build") == 1
+    assert _record_starts(monkeypatch, {"conversation_id": "convB"}, "grok-build") == 1
     # The same conversation's duplicate is the one that is silent.
-    assert _record_starts(monkeypatch, {"conversation_id": "convA"}, "cursor") == 0
+    assert _record_starts(monkeypatch, {"conversation_id": "convA"}, "grok-build") == 0
 
 
 def test_a_state_directory_that_cannot_be_written_never_suppresses(
@@ -880,6 +879,39 @@ def test_copilot_camel_case_session_start_is_a_flat_object(
     assert parsed["additionalContext"]
 
 
+def test_a_failed_copilot_call_is_recorded_and_the_third_in_a_row_advises(
+    project: Path, tmp_path: Path
+) -> None:
+    (project / ".apothem").mkdir(exist_ok=True)
+    payload = {
+        "sessionId": "cp-fail",
+        "timestamp": 1761600000000,
+        "cwd": str(project),
+        "toolName": "bash",
+        "toolArgs": '{"command":"make"}',
+        "error": "exit code 2",
+    }
+    arguments = [
+        "--contract",
+        "copilot",
+        "postToolUseFailure",
+        "posttoolusefailure-execution-signals",
+    ]
+    outputs = [
+        _run(tmp_path, project, arguments, payload).stdout for _attempt in range(3)
+    ]
+
+    signals = project / ".apothem" / "routing" / "signals.jsonl"
+    lines = [
+        json.loads(line) for line in signals.read_text(encoding="utf-8").splitlines()
+    ]
+    assert [(line["tool"], line["outcome"]) for line in lines] == [
+        ("Bash", "error")
+    ] * 3
+    assert outputs[:2] == ["", ""]
+    assert set(json.loads(outputs[2])) == {"additionalContext"}
+
+
 _START = {
     "session_id": "dup-1",
     "hook_event_name": "SessionStart",
@@ -891,11 +923,11 @@ def _start_payload(project: Path, **extra: object) -> dict[str, object]:
     return {**_START, "cwd": str(project), "workspace_roots": [str(project)], **extra}
 
 
-def test_cursor_session_start_is_idempotent_per_session(
+def test_grok_build_session_start_is_idempotent_per_session(
     project: Path, tmp_path: Path
 ) -> None:
     payload = _start_payload(project, hook_event_name="sessionStart")
-    args = ["--contract", "cursor", "sessionStart"]
+    args = ["--contract", "grok-build", "sessionStart"]
     first = _run(tmp_path, project, args, payload)
     second = _run(tmp_path, project, args, payload)
     assert set(json.loads(first.stdout)) == {"additional_context"}
@@ -903,8 +935,10 @@ def test_cursor_session_start_is_idempotent_per_session(
 
 
 _HOSTS = [
-    pytest.param("cursor", "sessionStart", "CURSOR_PROJECT_DIR", id="cursor"),
-    pytest.param("cursor", "sessionStart", "CURSOR_VERSION", id="cursor-version"),
+    pytest.param("grok-build", "sessionStart", "CURSOR_PROJECT_DIR", id="grok-build"),
+    pytest.param(
+        "grok-build", "sessionStart", "CURSOR_VERSION", id="grok-build-version"
+    ),
     pytest.param("devin", "SessionStart", "DEVIN_PROJECT_DIR", id="devin"),
 ]
 
@@ -913,7 +947,7 @@ _HOSTS = [
 def test_the_claude_copy_first_silences_the_vendor_copy(
     project: Path, tmp_path: Path, contract: str, event: str, host_var: str
 ) -> None:
-    # Cursor and Devin Local run the hook registered natively and the Claude Code
+    # Grok Build and Devin Local run the hook registered natively and the Claude Code
     # copy they import from ~/.claude/settings.json: the bootstrap reaches the
     # model once, whichever of the two runs first.
     payload = _start_payload(project, hook_event_name=event)
@@ -946,7 +980,7 @@ def test_a_different_session_is_delivered_by_both_copies(
     host = {"CURSOR_PROJECT_DIR": str(project)}
     one = _start_payload(project, hook_event_name="sessionStart", session_id="a")
     two = _start_payload(project, hook_event_name="sessionStart", session_id="b")
-    native = ["--contract", "cursor", "sessionStart"]
+    native = ["--contract", "grok-build", "sessionStart"]
     assert _run(tmp_path, project, native, one, host).stdout.strip()
     assert _run(tmp_path, project, ["SessionStart"], two, host).stdout.strip()
 

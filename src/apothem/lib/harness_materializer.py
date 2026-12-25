@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared building blocks for per-harness materializers.
 
 These helpers cover profile-to-Markdown field extraction and the legacy
@@ -22,7 +20,11 @@ from typing import Any, Final
 import yaml
 
 from apothem.lib.frontmatter import split_frontmatter
-from apothem.lib.profile import DEFAULT_LANGUAGE, DEFAULT_STYLE, coerce_profile
+from apothem.lib.profile import (
+    DEFAULT_STYLE,
+    SETTING_BLOCKS,
+    coerce_profile,
+)
 
 # Canonical sentinel pair delimiting the Apothem-managed block inside an
 # operator-owned Markdown instruction anchor (AGENTS.md, GEMINI.md, QWEN.md,
@@ -43,6 +45,9 @@ def defuse_sentinels(body: str) -> str:
     uninstall would then keep the tail as if it were operator prose. Each
     sentinel's opening ``<!--`` is written as the entity ``&lt;!--``: the text
     still reads the same, but it no longer matches the frozen sentinel strings.
+
+    Returns:
+        The text without a live marker; *body* unchanged when it holds none.
     """
     for sentinel in (APOTHEM_BLOCK_BEGIN, APOTHEM_BLOCK_END):
         body = body.replace(sentinel, "&lt;" + sentinel[1:])
@@ -60,6 +65,15 @@ def wrap_managed_block(body: str) -> str:
     fence the body leaves open (a profile rule that opens one and never closes
     it) is closed on a line of its own (see :func:`_close_fence`), so the END
     sentinel never reads as code.
+
+    Returns:
+        The BEGIN line, the cleaned body and the END line, with a final newline.
+
+    Example:
+        >>> print(wrap_managed_block("\\nBe brief.\\n"), end="")
+        <!-- BEGIN APOTHEM MANAGED BLOCK -->
+        Be brief.
+        <!-- END APOTHEM MANAGED BLOCK -->
     """
     safe = _close_fence(defuse_sentinels(body.strip()))
     return f"{APOTHEM_BLOCK_BEGIN}\n{safe}\n{APOTHEM_BLOCK_END}\n"
@@ -83,6 +97,13 @@ def trailing_fence(text: str) -> tuple[int, str] | None:
     of the fence's opener, and a line that closes it: a run of the fence's
     character as long as its opener, at the content column of the list item
     the fence sits in. ``None`` when *text* ends in no fenced code block.
+
+    Returns:
+        ``(line, closing_line)``, or ``None``.
+
+    Example:
+        >>> trailing_fence("intro\\n~~~~py\\nx = 1\\n")
+        (2, '~~~~')
     """
     lines = _Lines(text)
     state = _MarkdownState(lines, None)
@@ -250,6 +271,13 @@ def numbered_lines(text: str) -> list[str]:
 
     Split at ``\n``, ``\r\n`` and ``\r``, without their line endings; a byte
     order mark at offset 0 is no part of the first line.
+
+    Returns:
+        The lines in order; an empty list for empty text.
+
+    Example:
+        >>> numbered_lines("a\\r\\nb\\n")
+        ['a', 'b']
     """
     lines = _one_ending(text).split("\n")
     if lines[-1] == "":
@@ -1126,6 +1154,9 @@ def uncertain_pairs(text: str) -> list[UncertainPair]:
     code block of the operator's that a later fence closes is one; so is a
     pair the operator quotes in code. An install that recorded a block in the
     file leaves it as it is (see :func:`merge_managed_block`).
+
+    Returns:
+        The pairs in file order; empty when *text* holds a whole block or no pair.
     """
     if APOTHEM_BLOCK_BEGIN not in text or APOTHEM_BLOCK_END not in text:
         # No pair to place, so no reading for code: an install check reads
@@ -1155,6 +1186,9 @@ def lone_begins(text: str) -> list[int]:
     it are fixed, it can pair with an END marker below it. Empty when *text*
     holds a whole block: a BEGIN marker beside one is the stray marker
     :func:`has_stray_begin` reports.
+
+    Returns:
+        The line numbers in ascending order.
     """
     _, pairs, scan = _read(text)
     if any(marker.paired for marker in scan.markers):
@@ -1173,6 +1207,9 @@ def uncertain_block(text: str) -> tuple[int, int | None] | None:
     and the 1-based line of the fence that holds it, or that hides its END
     marker when rule 3 fired on it (``None`` when no fence does). ``None``
     when *text* holds a whole block or no such pair.
+
+    Returns:
+        ``(begin_line, fence_line)``, or ``None``.
     """
     found = uncertain_pairs(text)
     if not found:
@@ -1235,6 +1272,9 @@ def complete_managed_block(text: str) -> str | None:
     further down does follow it, though: with no marker pair after them, the
     two read as a whole block (see :func:`_marker_lines`), so the text between
     them is taken for the block.
+
+    Returns:
+        The block's text with both marker lines, or ``None``.
     """
     span = _block_span(text)
     return None if span is None else text[span[0] : span[1]]
@@ -1277,6 +1317,9 @@ def extract_managed_block(text: str) -> str | None:
     sentinel to the end of the text, so callers can tell such a marker is there
     (an uninstall names the file; an install keeps the text). Nothing removes
     or replaces that region. ``None`` only when no begin sentinel is present.
+
+    Returns:
+        The block, the open-ended region after a lone BEGIN marker, or ``None``.
     """
     span = _block_span(text)
     if span is not None:
@@ -1326,6 +1369,21 @@ def merge_managed_block(existing: str, body: str, *, recorded: bool = False) -> 
     activation keys a harness reads from byte 0) is emitted frontmatter first;
     see :func:`_merge_frontmatter_block`. A byte order mark at offset 0 of
     *existing* stays there, in front of everything the merge returns.
+
+    Args:
+        existing: The file's current text; empty for a file that does not exist.
+        body: What the block is to hold, without markers.
+        recorded: True when an install record lists the file.
+
+    Returns:
+        The text to write; equal to *existing* when nothing is to change.
+
+    Example:
+        >>> text = merge_managed_block("# Mine\\n", "Be brief.")
+        >>> text.startswith("# Mine\\n\\n<!-- BEGIN APOTHEM MANAGED BLOCK -->")
+        True
+        >>> remove_managed_block(text)
+        '# Mine\\n'
     """
     bom, rest = _split_bom(existing)
     return bom + _merge_block(rest, body, recorded=recorded)
@@ -1371,7 +1429,7 @@ def _owned_frontmatter_split(text: str) -> tuple[str, str] | None:
     item and another ``---`` line right above the BEGIN marker. Frontmatter
     that YAML cannot read is Apothem's when a line of it starts with one of
     the rule-file templates' keys (see :data:`_TEMPLATE_KEY`): the operator
-    may have edited a value Cursor reads but YAML does not, such as
+    may have edited a value Grok Build reads but YAML does not, such as
     ``globs: **/*.ts``.
     """
     parts = split_frontmatter(text)
@@ -1453,6 +1511,10 @@ def remove_managed_block(existing: str) -> str:
     reads as Apothem's frontmatter once the block above it is out) stays too.
     A byte order mark at offset 0 stays in front of what is left, and goes
     with the file when nothing else is left.
+
+    Returns:
+        The operator's text, ``""`` when nothing else is left, or *existing* itself when
+        it holds no whole block.
     """
     bom, rest = _split_bom(existing)
     first = complete_managed_block(rest)
@@ -1499,14 +1561,15 @@ class MarkdownProfileFields:
 
     Carries the full identity (name/role/email/website/github), both
     preference scalars (language/style), the seriousness band, the rules
-    list (+ its pre-rendered block), and the opted-in enforcement flags. The
+    list (+ its pre-rendered block), the opted-in enforcement flags, the
+    orchestration block and the work-setting blocks. The
     optional fields default to absent so an empty profile renders cleanly; the
     projection seam omits any field with no value.
     """
 
     name: str
-    role: str
-    language: str
+    role: str | None
+    language: str | None
     rules: list[str]
     seriousness: str
     extra_rules_block: str
@@ -1515,6 +1578,8 @@ class MarkdownProfileFields:
     website: str | None = None
     github: str | None = None
     enforcement: Mapping[str, bool] = field(default_factory=dict)
+    orchestration: Mapping[str, Any] = field(default_factory=dict)
+    settings: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
 
 
 def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
@@ -1523,6 +1588,10 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
     The defaults are delegated to the canonical profile model so Markdown
     helpers and schema-backed profile loading cannot drift. Accepts either a
     raw profile dict or a ``CanonicalProfile.for_harness`` projection.
+
+    Returns:
+        The fields with every default filled in; ``role``, ``language``, ``email``,
+        ``website`` and ``github`` are None when the profile leaves them out.
     """
     canonical = coerce_profile(profile)
     normalized = canonical.to_dict()
@@ -1531,8 +1600,8 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
     rules: list[str] = normalized["rules"]
     return MarkdownProfileFields(
         name=identity["name"],
-        role=identity["role"],
-        language=preferences["language"],
+        role=identity.get("role"),
+        language=preferences.get("language"),
         rules=rules,
         seriousness=normalized["seriousness"],
         extra_rules_block=_render_extra_rules_block(rules),
@@ -1541,6 +1610,8 @@ def extract_markdown_fields(profile: dict[str, Any]) -> MarkdownProfileFields:
         website=identity.get("website"),
         github=identity.get("github"),
         enforcement=dict(normalized["enforcement"]),
+        orchestration=dict(normalized["orchestration"]),
+        settings={block: dict(normalized[block]) for block in SETTING_BLOCKS},
     )
 
 
@@ -1561,8 +1632,16 @@ def build_yaml_managed_config(profile: dict[str, Any], header: str) -> str:
 
     Retained for compatibility with earlier generic materializers. The body
     carries the apothem-managed sentinel, the full identity + preferences
-    sub-dicts (with their per-key defaults), the seriousness band, and an
+    sub-dicts (a role or language only when the profile sets one), the seriousness band, and an
     optional rules list.
+
+    Args:
+        profile: The profile, as a raw dict or a projection of one.
+        header: Text put before the YAML as it is, such as a comment block that ends in
+            a newline.
+
+    Returns:
+        *header* followed by the YAML document.
     """
     normalized = coerce_profile(profile).to_dict()
     identity = normalized["identity"]
@@ -1573,12 +1652,11 @@ def build_yaml_managed_config(profile: dict[str, Any], header: str) -> str:
         "apothem_managed": True,
         "identity": {
             "name": identity.get("name", ""),
-            "role": identity.get("role", ""),
+            **({"role": identity["role"]} if "role" in identity else {}),
             "email": identity.get("email", ""),
         },
         "preferences": {
-            "language": preferences.get("language", DEFAULT_LANGUAGE),
-            "style": preferences.get("style", DEFAULT_STYLE),
+            key: preferences[key] for key in ("language", "style") if key in preferences
         },
         "apothem_support": "apothem",
         "seriousness": normalized["seriousness"],

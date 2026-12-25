@@ -1,39 +1,19 @@
 ---
 title: "設定"
-description: "ツールの権限とフックの配線を扱う、settings.json における Claude Code ハーネスの設定。"
+description: "apothem install が Claude Code の settings.json に追加するもの、自分のエントリーとのマージ方法、アンインストールで削除されるものを説明します。"
 machineTranslated: true
-sourceHash: "5e0246ae26324b2a"
+sourceHash: "abe6cf50a05da8a8"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`settings.json` は、Apothem があなたのファイルにマージする Claude Code ハーネスの設定を保持します: ツールの権限とフックの配線です。
-
-完全な正規リファレンスは [settings-reference.md](/docs/reference/settings-reference) にあります。このページは契約を要約し、より詳しいリファレンスを案内します。
-
-## セクション
-
-| セクション | 目的 |
-|---------|---------|
-| `$schema` | エディターがファイルのチェックに使うスキーマ URL |
-| `permissions` | マッチャーごとのツールのホワイトリストとブラックリスト |
-| `hooks` | イベントをキーとするフックコマンドの表（正規の配線） |
-
-Apothem のテンプレートはそれ以外のキーを設定しないため、`env` や `statusLine` などのキーは
-あなたのものとして残ります。ステータスラインのレンダラーは `~/.claude/.apothem/support/statuslines/` にコピーされますが、
-配線はされません。[Claude Code のページ](/docs/harnesses/claude-code)に、自分で追加する
-`statusLine` エントリーが示されています。
-
-## 単一テンプレートの不変条件
-
-Claude Code アダプターは、1 つの `settings.json` テンプレートを出荷します。フックコマンドはシェル固有のコマンド文字列ではなく exec 形式（`command` と `args`）を使用するため、OS をまたぐ動作は 1 つのファイルの中でレビューされます。新しい権限エントリとフックイベントは、そのファイルにアトミックに追加されます。
+`apothem install --harness claude-code` は、`~/.claude/settings.json` に次を追加します。`permissions`（許可・拒否するツール）、`hooks`、`attribution`（Claude Code は自身に関する行をコミットやプルリクエストに追加しなくなります）、Apothem プラグインの `extraKnownMarketplaces` と `enabledPlugins` のエントリー、エディター向けのヒント `$schema` です。そのほかのキーは設定しないため、`env` などのキーは変わりません。ステータスラインは[自分で有効にします](/docs/harnesses/claude-code)。[設定リファレンス](/docs/reference/settings-reference)にすべてのエントリーがあります。
 
 ## 自分の設定ファイルへのマージ
 
-`settings.json` はあなた自身のファイルでもあります。インストールはテンプレートでファイルを置き換えるのではなく、テンプレートをファイルにマージし、どのキーとリストエントリを追加したかをインストール台帳（`~/.apothem/state/<harness>/ledger.jsonl`）に正確に記録します:
+インストールは、ファイルを置き換えるのではなく、エントリーをファイルにマージし、追加した内容を `~/.apothem/state/<harness>/ledger.jsonl` に記録します。
 
-- `permissions.allow` と `permissions.deny` は和集合としてマージされます: あなたのルールが先頭に残り、Apothem のルールが末尾に追加されます。あなたが書いた拒否ルールは必ず残り、Claude Code は許可ルールより前に拒否ルールを適用します。
-- あなた自身のフックハンドラーはそのまま残ります。ハンドラーが Apothem のものとみなされるのは、Apothem がハーネスルート配下にインストールしたスクリプトを実行する場合だけです。そのため、ほかの `hooks/dispatch.py` を呼び出すハンドラーはあなたのものです。
-- 再インストールでは、Apothem が前回追加したものだけが置き換えられます。そのため、テンプレートから外れたエントリは削除され、あなたが追加したエントリは保持されます。
-- アンインストールでは、台帳が Apothem のものとして記録しているエントリだけが削除されます。たまたま Apothem のルールと同じであるルール（たとえば、最初のインストールより前にあなた自身の `allow` リストにあった `Read`）は残ります。ファイルが削除されるのは、Apothem がそのファイルを作成し、あなたのものが何も残っていない場合だけです。
+- **権限:** `allow` と `deny` は和集合になり、あなたのルールが先に並びます。あなたが書いた deny ルールは必ず残ります。Claude Code は deny を allow より先に適用します。
+- **フック:** あなたのハンドラーは残ります。ハンドラーが Apothem のものとみなされるのは、ハーネスのルート配下に Apothem がインストールしたスクリプトを実行する場合だけです。そのため、別の `hooks/dispatch.py` を呼び出すものはあなたのものです。
+- **再インストールまたは更新:** 前回 Apothem が追加したものだけを置き換えます。Apothem が提供しなくなったエントリーは消え、あなたが追加したエントリーは残ります。
+- **アンインストール:** 記録されたエントリーだけを削除します。最初のインストール前から `deny` にあった `Bash(sudo:*)` のように、Apothem のものと同じあなたのルールは残ります。ファイルが削除されるのは、Apothem がそのファイルを作成し、あなたのものが何も残っていない場合だけです。
 
-同じルールは、Qwen Code の `settings.json` や OpenCode の `opencode.json` にある MCP サーバーのマップなど、Apothem がマージする他の設定ファイルにも適用されます。
+Apothem がマージするほかの設定ファイル、たとえば Qwen Code の `settings.json` や OpenCode の `opencode.json` の MCP サーバーマップにも、同じルールが適用されます。

@@ -1,15 +1,12 @@
 ---
 title: "Kimi Code"
-description: "Apothem-Harness-Adapter für Kimi Code (GA)."
+description: "Was Apothem für Kimi Code einrichtet: einen Block in der AGENTS.md des Projekts, Skills und Subagenten in .kimi-code, wie ein Helfer zum Einsatz kommt und was eine Aktualisierung löscht."
 machineTranslated: true
-sourceHash: "0ae31afd4f1fbbbd"
+sourceHash: "6dc4061ee4048f33"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Anbieter:** Moonshot
-- **Installationsname:** `kimi-code`
-- **Status:** GA
-- **Native Konfiguration:** `<project>/AGENTS.md`, `<project>/.kimi-code/skills/`, `<project>/.kimi-code/agents/` und `<project>/.kimi-code/.apothem/support/`
+Moonshots Kimi Code erhält einen Block in der `AGENTS.md` des Projekts sowie Apothems
+Skills, Befehle und Helfer, alles innerhalb des Projekts. Der Adapter ist allgemein verfügbar (GA).
 
 ## Installation
 
@@ -17,277 +14,111 @@ sourceHash: "0ae31afd4f1fbbbd"
 apothem install --harness kimi-code --project /path/to/project
 ```
 
-Der Adapter schreibt die gemeinsame Governance-Oberfläche von Apothem als durch
-Sentinels begrenzten verwalteten Block in die `AGENTS.md` im
-Projektstammverzeichnis (vom Operator verfasste Prosa außerhalb der Sentinels
-bleibt erhalten). Er installiert Skills sowie als Skills verpackte Commands im
-nativen Projekt-Skills-Verzeichnis von Kimi Code, `<project>/.kimi-code/skills/`,
-und die Helfer von Apothem als Kimi-Code-Subagenten in
-`<project>/.kimi-code/agents/` (siehe [Subagenten](#subagenten)). Die übrigen
-Kohorten bleiben im Apothem-eigenen Unterstützungs-Teilbaum unter
-`<project>/.kimi-code/.apothem/support/`.
-Eine Projekt-`AGENTS.md` wird außer von Kimi Code von vielen weiteren
-Coding-Werkzeugen gelesen, daher wird der Block als projektweite Anleitung
-geschrieben, die kein einzelnes Werkzeug als ihren Leser nennt. Einige dieser
-Werkzeuge laden sie nur in manchen Projekten, Versionen oder Einstellungen,
-etwa nur dann, wenn das Projekt
-keine eigene Anweisungsdatei hat, und der Installationshinweis nennt jedes
-solche Werkzeug mit seiner Bedingung (die
-[Harness-Registry](/docs/reference/harness-registry#shared-roots) listet sie
-auf).
+Geben Sie als `--project` das Wurzelverzeichnis des Repositorys an. Kimi Code nimmt den
+nächstgelegenen Ordner mit `.git` als Projekt und sucht dort nach `.kimi-code/`.
 
-Kimi Code liest die Anweisungsdatei `AGENTS.md` im Projektstammverzeichnis gemäß
-der universellen AGENTS.md-Konvention, und die Projektkonfiguration liegt unter
-`<project>/.kimi-code/`. Kimi Code betrachtet als Projektstammverzeichnis das
-nächstgelegene Verzeichnis, das `.git` enthält, und sucht dabei vom
-Arbeitsverzeichnis aus aufwärts; übergeben Sie daher das Repository-Stammverzeichnis
-als `--project`. Die Oberfläche `<project>/.kimi-code/mcp.json` gehört
-dem Operator; Apothem benennt sie, verfasst aber keine Einträge.
+## Was geschrieben wird
 
-**Geschriebene Dateien:** `<project>/AGENTS.md` (verwalteter Block), die Skills und
-die Commands (als Skills) unter `<project>/.kimi-code/skills/`, eine
-`<project>/.kimi-code/agents/<name>.md` für jeden Apothem-Helfer, die
-Kohorten Hooks, Regeln und Templates unter `<project>/.kimi-code/.apothem/support/`
-sowie der Datenordner, den jede Projektinstallation anlegt, standardmäßig
-`<project>/.apothem/` (`contexts/`, `learning/`, `memory/`, `plans/`).
+| Im Projekt | Was es ist |
+| --- | --- |
+| `AGENTS.md` | Ein Apothem-Block mit Pfaden relativ zum Projekt. Ihr Text darum herum bleibt |
+| `.kimi-code/skills/` | Apothems Skills und seine Befehle als Skills |
+| `.kimi-code/agents/<name>.md` | Ein [Subagent](#subagenten) je Apothem-Helfer |
+| `.kimi-code/.apothem/support/` | Regeln, Vorlagen und Hook-Skripte. Kimi Code lädt sie nicht. Der Block in `AGENTS.md` verweist auf sie |
+| `.apothem/` | Ihre Daten und Pläne |
+
+- **Auch andere Werkzeuge lesen `AGENTS.md`,** deshalb nennt der Block kein einzelnes
+  Werkzeug. Die Installation nennt jedes Werkzeug, das die Datei liest, und wann es sie liest
+  ([Registry](/docs/reference/harness-registry#shared-roots)).
+- **`.kimi-code/AGENTS.md`** wird nicht geschrieben. Die Dokumentation legt keine Rangfolge
+  gegenüber der `AGENTS.md` des Projekts fest. Laut Quellcode liest Kimi Code beide,
+  `.kimi-code/AGENTS.md` zuerst.
+- **MCP-Server** in `.kimi-code/mcp.json` gehören Ihnen. Apothem fügt keine hinzu.
+- **Modelle und Einstellungen:** siehe die
+  [Konfigurationsdateien](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files)
+  von Kimi Code.
+
+**Browser und Desktop:** Kimi Code hat kein eigenes Browser- oder Desktop-Werkzeug; beides stammt aus einem MCP-Server, den Sie hinzufügen.
 
 ## Subagenten
 
-Kimi Code liest einen Subagenten aus einer Markdown-Datei in `.kimi-code/agents/`
-(oder `.agents/agents/`), laut der
-[Kimi-Code-Dokumentation zu benutzerdefinierten Subagenten](https://moonshotai.github.io/kimi-code/en/customization/agents.md).
-Die Installation schreibt für alle vierzehn Helfer je eine Datei pro Apothem-Helfer
-in `<project>/.kimi-code/agents/`. Sie installiert nur für das Projekt und schreibt
-keinen Ordner `~/.kimi-code/agents/`.
+Kimi Code liest je Subagent eine Markdown-Datei aus `.kimi-code/agents/`
+([eigene Subagenten](https://moonshotai.github.io/kimi-code/en/customization/agents.md),
+gelesen am 2026-10-27). Apothems Dateien sind gewöhnliche Projektdateien
+([committen oder ignorieren](/docs/harnesses#helper-files-in-a-project)). Keine davon landet in
+`~/.kimi-code/agents/`.
 
-Jede Datei behält die Anweisungen des Helfers unverändert bei und trägt diese
-Frontmatter-Schlüssel:
+**Fordern Sie einen Helfer mit Namen an,** in einer Nachricht oder in `AGENTS.md`. Seit dem
+Release vom 2026-10-25 erledigt Kimi Code die Arbeit selbst, sofern Sie nicht ausdrücklich
+das Delegieren verlangen. Die obige Seite beschreibt noch das automatische Delegieren, das
+kann sich also ändern.
 
 | Schlüssel | Was Apothem schreibt |
 | --- | --- |
-| `name`, `description` | Name und Beschreibung des Helfers. |
-| `tools` | Die erlaubten Werkzeuge des Helfers, als Liste von Kimi-Code-Werkzeugnamen. |
-| `disallowedTools` | Die verweigerten Werkzeuge des Helfers, als Liste von Kimi-Code-Werkzeugnamen. Kimi Code wendet sie nach `tools` an. |
+| `name`, `description` | Die des Helfers |
+| `tools` | Die erlaubten Werkzeuge als Liste von Werkzeugnamen in Kimi Code |
+| `disallowedTools` | Die verweigerten Werkzeuge in derselben Form. Kimi Code wendet sie nach `tools` an |
 
-Kimi Code gleicht Werkzeugnamen exakt ab, einschließlich Großbuchstaben, und warnt
-bei einem Namen, für den es kein Werkzeug hat. Daher benennt die Installation die
-beiden Werkzeuge um, die Kimi Code anders schreibt, `WebFetch` in `FetchURL` und
-`TodoWrite` in `TodoList`, und lässt die Namen weg, für die Kimi Code kein Werkzeug
-hat: `MultiEdit`, `NotebookEdit`, `PowerShell`, `Monitor`, `Artifact`, `TaskCreate`
-und `TaskUpdate`. Ein verweigertes Werkzeug bleibt verweigert. Fallen auf diese
-Weise alle erlaubten Werkzeuge eines Helfers weg, trägt die Datei `tools: []`, was
-kein Werkzeug erlaubt; ein weggelassenes `tools` würde jedes Werkzeug erlauben.
+- **Werkzeugnamen müssen exakt übereinstimmen.** Die Installation schreibt `FetchURL` für
+  `WebFetch` und `TodoList` für `TodoWrite`. Sie lässt `MultiEdit`, `NotebookEdit`,
+  `PowerShell`, `Monitor`, `Artifact`, `TaskCreate` und `TaskUpdate` weg, die Kimi Code nicht
+  hat. Ein Helfer, dem kein erlaubtes Werkzeug bleibt, erhält `tools: []`, was keines
+  erlaubt. Ohne den Schlüssel bekäme er jedes Werkzeug.
+- **Modell.** Kimi Code hat keinen Modellschlüssel für Subagenten. Ein Subagent nutzt das
+  Modell der Hauptsitzung oder `[secondary_model]` in `config.toml`.
+- **Eingebaute Subagenten bleiben.** `override`, womit eine Projektdatei einen davon ersetzen
+  könnte, wird nie geschrieben. `subagents`, `whenToUse` und das Turn-Limit des Helfers
+  ebenfalls nicht.
+- **Derselbe Name an zwei Orten.** Eine Projektdatei hat Vorrang vor den Ebenen für
+  zusätzliche, Benutzer- und Plugin-Dateien. Eine Helferdatei, die Sie in der Befehlszeile
+  übergeben, und eine, die Ihre Organisation in einem verwalteten Plugin ausliefert, haben
+  Vorrang vor der Projektdatei. Laut Quellcode zieht Kimi Code außerdem `.kimi-code/agents/`
+  `.agents/agents/` vor. In Letzteres schreibt Apothem nie.
 
-Die Installation schreibt nie `model` (Kimi Code hat keinen Modellschlüssel für
-einen Subagenten, der das Modell der Hauptsitzung oder das `[secondary_model]` in
-`config.toml` verwendet), `override` (damit könnte eine Projektdatei einen
-eingebauten Subagenten ersetzen), `subagents`, `whenToUse` oder die Apothem-Schlüssel
-`maxTurns`, `version`, `updated` und `portability`.
+## Skills
 
-Gut zu wissen:
+- **Verwenden Sie den Namen eines Apothem-Skills nicht in `.kimi-code/skills/`.** Ein eigener
+  Skill mit diesem Namen bleibt hier nicht unverändert: Installation und Aktualisierung
+  ersetzen ihn, die Deinstallation entfernt ihn. Eine Kopie liegt unter
+  `~/.apothem/backups/`, eine Meldung gibt es aber nicht. Skills mit anderen Namen bleiben.
+- **Derselbe Name in zwei Ordnern.** Projekt-Skills haben Vorrang vor denen in Ihrem
+  Home-Verzeichnis, etwa vor denen, die eine andere Apothem-Installation in `~/.agents/skills/`
+  ablegt. Die Dokumentation legt keine Rangfolge zwischen `.kimi-code/skills/` und
+  `.agents/skills/` des Projekts fest. Laut Quellcode gewinnt der erste.
+- **Werkzeugbeschränkungen gelten nicht.** Kimi Code
+  [dokumentiert](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)
+  sechs Schlüssel für `SKILL.md` (gelesen am 2026-10-24): `name`, `description`, `type`,
+  `whenToUse`, `disableModelInvocation` (oder `disable-model-invocation`) und `arguments`. Zu
+  anderen sagt die Dokumentation nichts. Laut Quellcode werden sie behalten, aber nicht
+  verwendet, `allowed-tools` eines Skills beschränkt also nichts.
+- **Namen.** Kimi Code hat eigene `/plan` und `/goal`, deshalb fehlen die von Apothem
+  ([Namen je Installation](/docs/reference/harness-registry#command-names-on-each-install-path)).
 
-- Die Subagenten-Dateien sind gewöhnliche Projektdateien. Committen Sie sie mit
-  dem Projekt oder tragen Sie `.kimi-code/agents/` in `.gitignore` ein; Apothem
-  entscheidet das nicht für Sie.
-- Kimi Code verwendet einen Helfer, wenn eine Delegation angefordert wird. Seit
-  seinem Release vom 2026-10-25 erledigt es Aufgaben standardmäßig selbst, statt
-  von sich aus Subagenten zu starten; fordern Sie einen Helfer daher mit Namen an,
-  in einer Nachricht oder in `AGENTS.md`. Die Seite des Anbieters zu
-  benutzerdefinierten Subagenten beschreibt noch eine automatische Zuteilung,
-  daher kann sich das ändern.
-- Eine Datei auf Projektebene in `.kimi-code/agents/` hat Vorrang vor einer
-  gleichnamigen Definition auf der Extra-, Benutzer- und Plugin-Ebene. Geben Sie
-  Ihren eigenen Helfern Namen, die sich von denen von Apothem unterscheiden. Der
-  Code von Kimi Code liest außerdem `.kimi-code/agents/` vor dem gemeinsamen Ordner
-  `.agents/agents/`, den Apothem nie schreibt, und behält die erste von zwei
-  gleichnamigen Dateien; die Dokumentation sagt dazu nichts.
-- Eine eigene Datei mit dem Namen eines Apothem-Helfers wird unter
-  `~/.apothem/backups/` gesichert und dann ersetzt. Die Deinstallation stellt sie
-  nicht wieder her. Dateien mit anderen Namen werden nie angefasst.
-- Frühere Releases legten die Helferdateien im Unterstützungs-Teilbaum ab, unter
-  `.kimi-code/.apothem/support/agents/`, wo Kimi Code sie nicht lud. Ein
-  `apothem update` oder `apothem uninstall` entfernt diese Kopie, nachdem es sie
-  unter `~/.apothem/backups/` gesichert hat.
+## Keine Hooks
 
-## Zuordnung von Profil zu nativer Konfiguration
+Kimi Code liest Hooks nur aus `~/.kimi-code/config.toml` oder
+`$KIMI_CODE_HOME/config.toml`
+([Hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), gelesen am
+2026-10-24). Apothem schreibt keine: Die Datei liegt außerhalb des Projekts, ein Eintrag mit
+einem Feld neben `event`, `command`, `matcher` und `timeout` verhindert, dass die ganze Datei
+geladen wird, und Apothem könnte später nicht nur seine eigenen Einträge entfernen.
 
-Der Adapter liest Apothems gemeinsames Profil und rendert die Anweisungsoberfläche
-`AGENTS.md` im Projektstammverzeichnis bei jedem Lauf von `apothem install` oder
-`apothem update`. Die Verhaltensregeln und der Governance-Korpus landen im
-verwalteten Block der `AGENTS.md`. Jeder Skill und jeder als Skill verpackte
-Command landet unter `.kimi-code/skills/<name>/SKILL.md`, einem
-Projekt-Skills-Verzeichnis, das Kimi Code lädt. Der Adapter schreibt nur diesen
-Kimi-spezifischen Ordner und nie `.agents/skills/`, das auch andere Werkzeuge
-lesen. Skills, die Sie selbst unter anderen Namen in `.kimi-code/skills/`
-hinzufügen, bleiben bei Installation, Aktualisierung und Deinstallation erhalten.
-Ein Skill dort mit demselben Namen wie ein Apothem-Skill wird ersetzt: Installation
-und Aktualisierung überschreiben ihn, die Deinstallation entfernt ihn, jeweils nach
-einer mit Zeitstempel versehenen Kopie unter `~/.apothem/backups/`, und die
-Installation gibt keinen Hinweis auf die Kollision aus. Geben Sie Ihren eigenen
-Skills Namen, die sich von denen von Apothem unterscheiden.
+## Prüfen, aktualisieren und deinstallieren
 
-Die Kohorten Hooks, Regeln und Templates werden unter
-`.kimi-code/.apothem/support/` abgelegt und von der Anweisungsoberfläche
-referenziert. Kimi Code lädt sie nicht aus dem Unterstützungs-Teilbaum; die
-dortigen Apothem-Kopien sind daher Referenzmaterial, auf das der
-`AGENTS.md`-Block verweist. Der Block endet mit einem Abschnitt zu den
-Apothem-Unterstützungsdateien, der relativ zum Projektstammverzeichnis das
-Verzeichnis unter `.kimi-code/.apothem/support/` nennt, gegen das jeder Verweis im
-Repository-Stil (`rules/<name>.md`, `templates/...`, `hooks/...`) aufgelöst wird,
-sodass eine committete `AGENTS.md` keinen maschinenspezifischen Pfad enthält.
-(Verhalten von Kimi Code gemäß seinen Anpassungsseiten zu
-[Skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html),
-[Helferdefinitionen](https://moonshotai.github.io/kimi-code/en/customization/agents.md) und
-[Hooks](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/hooks.html), gelesen
-am 2026-10-24 für Skills und Hooks, am 2026-10-27 für Helferdefinitionen.)
+[Der gemeinsame Abschnitt](/docs/harnesses#check-update-and-uninstall) behandelt alle drei.
+Für Kimi Code gilt: **Aktualisierung und Deinstallation löschen zwei Ordner, die frühere
+Releases genutzt haben**, `.kimi-code/.apothem/support/skills/` und
+`.kimi-code/.apothem/support/agents/`, samt allen Dateien von Ihnen darin. Eine Kopie geht
+zuvor nach `~/.apothem/backups/` und wird gelöscht, sobald es 10 neuere Sicherungssätze gibt.
+Bewahren Sie Ihre Dateien deshalb anderswo auf.
 
-## Nicht nativ installiert
+## Probleme und Lösungen
 
-Kimi Code dokumentiert einen nativen Ort für Hooks. Der Adapter schreibt noch
-nicht dorthin, und zwar aus diesen Gründen.
+| Was Sie sehen | Was zu tun ist |
+| --- | --- |
+| Skills oder Helfer fehlen in Kimi Code | Prüfen Sie, ob `--project` der Ordner mit `.git` ist, und installieren Sie dann erneut |
+| Kimi Code verwendet nie einen Helfer | Fordern Sie ihn mit Namen an |
 
-- **Hooks.** Kimi Code liest Hooks aus dem `[[hooks]]`-Array in
-  `~/.kimi-code/config.toml` (`$KIMI_CODE_HOME/config.toml`, wenn diese Variable
-  gesetzt ist). Apothem schreibt keine. Diese Datei gilt auf Benutzerebene,
-  während dieser Adapter unter das Projektstammverzeichnis schreibt; ein Eintrag
-  erlaubt nur vier Felder (`event` und `command` erforderlich, `matcher` und
-  `timeout` optional), und ein zusätzliches Feld verhindert das Laden der
-  Konfiguration; und Apothem hat keine TOML-Zusammenführung, die später nur seine
-  eigenen Einträge entfernen könnte. Die Hook-Hilfsskripte bleiben im
-  Unterstützungs-Teilbaum.
-- **Skill-Frontmatter.** Die Seite des Anbieters dokumentiert die
-  `SKILL.md`-Schlüssel `name` und `description` (beide erforderlich), `type`,
-  `whenToUse`, `disableModelInvocation` (auch als `disable-model-invocation`
-  akzeptiert) und `arguments`. Für andere Schlüssel nennt sie keine Regel. Skills
-  werden mit dem Frontmatter installiert, das sie in der Apothem-Quelle haben,
-  sodass Schlüssel wie `version`, `updated`, `archetype`, `userInvocable`,
-  `argument-hint`, `portability` und `allowed-tools` Kimi Code erreichen, das sie
-  möglicherweise ignoriert oder ablehnt.
-- **Gleichnamige Skills.** Kimi Code gibt der Projektebene Vorrang vor der
-  Benutzerebene, sodass ein Skill in `<project>/.kimi-code/skills/` Vorrang vor
-  einem gleichnamigen Skill in `~/.agents/skills/` hat, den ein anderer
-  Apothem-Adapter schreibt. Die Seite des Anbieters sagt nicht, wie
-  `.kimi-code/skills/` und `.agents/skills/` innerhalb der Projektebene
-  zueinander gewichtet werden.
-
-{/* TODO(clarify): the hook install decision (user-scope TOML merge with
-surgical uninstall), whether the main session delegates to the helpers on its own
-(the vendor's page on custom subagents and its changelog of 2026-10-25 disagree), how Kimi Code treats a SKILL.md
-key outside the documented list, and how .kimi-code/skills/ ranks against
-.agents/skills/ inside the project level are open; see Open Questions in
-src/apothem/harnesses/kimi_code/STANDARD-CONVENTION-PIN.md. */}
-
-## Kompatibilitätshinweise
-
-Kimi Code liest Projektanweisungen aus `AGENTS.md` oder
-`.kimi-code/AGENTS.md` und erkennt `.kimi-code/mcp.json` als die dem Operator
-gehörende MCP-Oberfläche; Apothem benennt diese Oberfläche, verfasst aber keine
-Einträge darin. Von den beiden Anweisungsdateien schreibt der Adapter nur die
-`AGENTS.md` im Projektstammverzeichnis, die Kimi Code als Projektanweisungen
-liest; die Kimi-Code-Dokumentation sagt nicht, welche der beiden Dateien Vorrang
-hat, wenn beide existieren. Kimi Code stellt keine Dateioberfläche für
-Statuszeilen oder Output-Styles bereit, daher werden diese Kohorten nicht
-materialisiert.
-
-Kimi Code läuft auf der Kimi-Modellfamilie von Moonshot; das aktuelle Modell und
-die aktuelle Konfigurationsoberfläche finden Sie in der
-[Konfigurationsreferenz des Anbieters](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/config-files).
-
-## Verifizierung
-
-```bash
-apothem verify --harness kimi-code --project /path/to/project
-```
-
-Der Befehl verify bestätigt Folgendes:
-
-1. Die native Konfiguration existiert am erwarteten Pfad.
-2. Jedes verwaltete Ziel existiert, einschließlich der Skills- und
-   Subagenten-Verzeichnisse; verwaltete Dateien sind nicht leer, und
-   JSON- oder YAML-Konfigurationen lassen sich parsen. Fügen Sie `--profile PATH`
-   hinzu, um außerdem zu bestätigen, dass die installierten Dateien zu diesem
-   Profil passen. Für `.kimi-code/agents/` wird geprüft, dass der Ordner
-   existiert, nicht dass jede Helferdatei darin liegt; der Befehl
-   `apothem diff --harness kimi-code --project /path/to/project` listet die
-   Helferdateien auf, die fehlen oder veraltet sind.
-3. Die adapterspezifische Verifizierungsroutine meldet Erfolg.
-
-## Aktualisierung
-
-```bash
-apothem update --harness kimi-code --project /path/to/project
-```
-
-Leitet den verwalteten Block der `AGENTS.md` im Projektstammverzeichnis, die
-Skills, die Subagenten-Dateien und die Unterstützungskohorten aus dem aktuellen
-Zustand des gemeinsamen Profils neu ab. Eine Aktualisierung über eine
-Installation, die erstellt wurde, bevor die Skills nach `.kimi-code/skills/`
-umzogen, entfernt das alte Verzeichnis
-`<project>/.kimi-code/.apothem/support/skills/`, sodass jeder Skill nur einmal
-vorhanden ist. Eine Aktualisierung über eine Installation aus der Zeit, bevor die
-Helfer nach `.kimi-code/agents/` umzogen, entfernt das alte Verzeichnis
-`<project>/.kimi-code/.apothem/support/agents/` auf dieselbe Weise. Zuvor wird
-von jedem entfernten Verzeichnis eine mit Zeitstempel versehene Kopie unter
-`~/.apothem/backups/` gespeichert. Jede eigene Datei in diesen beiden alten
-Verzeichnissen wird mit ihnen entfernt; ihre Sicherung wird gelöscht, sobald 10
-neuere Backup-Sätze des Harness existieren, bewahren Sie Ihre Dateien daher an
-einem anderen Ort auf.
-
-## Deinstallation
-
-```bash
-apothem uninstall --harness kimi-code --project /path/to/project
-```
-
-Entfernt den Apothem-Block aus der `AGENTS.md` im Projektstammverzeichnis und
-behält jeden Text außerhalb der Sentinels. Die Datei wird nur gelöscht, wenn
-darin nichts anderes übrig bleibt. Entfernt außerdem die Skills, die Apothem
-unter `<project>/.kimi-code/skills/` abgelegt hat (Skills, die Sie dort unter
-anderen Namen hinzugefügt haben, bleiben erhalten), die Subagenten-Dateien unter
-`<project>/.kimi-code/agents/` (Dateien, die Sie dort unter anderen Namen
-hinzugefügt haben, bleiben erhalten, und der Ordner wird entfernt, wenn er leer
-zurückbleibt) sowie die Unterstützungsdateien unter
-`<project>/.kimi-code/.apothem/support/`, einschließlich der alten Verzeichnisse
-`skills/` und `agents/` im Unterstützungs-Teilbaum einer Installation, die nie
-aktualisiert wurde. Vor der Änderung wird von jeder Datei eine mit Zeitstempel
-versehene Kopie unter `~/.apothem/backups/` gespeichert; im Projekt bleibt keine
-Sicherungsdatei zurück. Die YAML-Datei des gemeinsamen Profils und die
-Apothem-Engine bleiben unberührt.
-
-## Konformitäts-Gate
-
-```bash
-python3 -E -s ~/.apothem/src/apothem/conformity/gate.py --all .
-```
-
-Führen Sie ihn aus Ihrem Projektordner aus. Unter Windows verwenden Sie `python`
-statt `python3` und den vollständigen Pfad, da Windows PowerShell und cmd `~`
-nicht expandieren:
-`$HOME\.apothem\src\apothem\conformity\gate.py` in PowerShell oder
-`%USERPROFILE%\.apothem\src\apothem\conformity\gate.py` in cmd. Der Pfad ist der
-Ort, an den der Installer die Engine legt, und `-E -s` hält Ihren `PYTHONPATH`
-und die Site-Packages des Benutzers aus dem Gate heraus;
-[Konformitäts-Gate](/docs/conformity-gate) erklärt beides und die anderen
-Installationen.
-
-## Fehlerbehebung
-
-| Symptom | Behebung |
-|---------|-----|
-| Konfigurationsdatei nicht gefunden | Führen Sie `apothem install --harness kimi-code --project /path/to/project` erneut aus |
-| Verifizierung fehlgeschlagen | Führen Sie `apothem update --harness kimi-code --project /path/to/project` aus und verifizieren Sie dann erneut |
-| Skills oder Helfer fehlen in Kimi Code | Prüfen Sie, dass `--project` das Repository-Stammverzeichnis nennt (das Verzeichnis, das `.git` enthält), und führen Sie dann die Installation erneut aus |
-| Kimi Code verwendet nie einen Helfer | Fordern Sie ihn mit Namen an. Kimi Code erledigt Aufgaben selbst, sofern keine Delegation angefordert wird |
-| Unerwarteter Konfigurationsinhalt | Prüfen Sie `~/.config/apothem/profile.yaml` oder `--profile PATH` und führen Sie dann `apothem update --harness kimi-code --project /path/to/project` erneut aus |
-
-## Konfigurationsschalter
-
-| Flag | Standard | Beschreibung |
-|------|---------|-------------|
-| `--dry-run` | `false` | Vorschau der Installation, ohne Dateien zu schreiben. |
-
-## Siehe auch
-
-- [Alle Harnesses](/docs/harnesses) — der vollständige Katalog der unterstützten Werkzeuge
-- [Installationsanleitung](/docs/install) — Apothem in diesen Harness installieren
-- [Referenz zu `apothem harnesses`](/docs/cli-reference/harnesses) — Adapter über die CLI auflisten und untersuchen
+Für jedes Werkzeug gleich: [Prüfen, aktualisieren und deinstallieren](/docs/harnesses#check-update-and-uninstall),
+[Konformitäts-Gate](/docs/harnesses#conformity-gate) und
+[häufige Probleme](/docs/harnesses#common-problems).

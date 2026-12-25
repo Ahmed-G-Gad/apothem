@@ -5,5 +5,3 @@ flags: i
 target: last_message
 match: not_contains
 ---
-
-<!-- SPDX-License-Identifier: MIT -->

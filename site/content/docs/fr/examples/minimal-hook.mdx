@@ -1,27 +1,32 @@
 ---
 title: "Hook minimal"
-description: "Exemple de hook Apothem minimal — déclencher une vérification à chaque écriture de fichier."
+description: "Exemple minimal de hook Apothem : déclencher une vérification à chaque écriture de fichier."
 machineTranslated: true
-sourceHash: "714a1269e07cc416"
+sourceHash: "325d5d9eb2945a7b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Cet exemple montre le plus petit hook Apothem possible : un hook PreToolUse qui
-se déclenche avant chaque appel de l'outil `Write` et journalise le chemin cible.
+Un hook à vous pour Claude Code : il s'exécute avant chaque appel de l'outil `Write`
+et vous montre le chemin du fichier.
 
-## Script du hook
+## Écrire le script
+
+Enregistrez ceci dans votre projet sous `.claude/hooks/log_writes.py` :
 
 ```python
-# src/apothem/hooks/log_writes.py
 import json, sys
 
 data = json.load(sys.stdin)
 path = data.get("tool_input", {}).get("file_path", "unknown")
-print(f"[apothem] Writing to: {path}", file=sys.stderr)
-sys.exit(0)  # always exit 0; block with the deny envelope below
+print(json.dumps({"systemMessage": f"Writing to: {path}"}))
 ```
 
-## Enregistrement dans settings.json
+Claude Code vous affiche `systemMessage`. Il n'affiche pas ce qu'un hook qui réussit
+écrit sur stderr.
+
+## L'enregistrer
+
+Ajoutez ceci au fichier `.claude/settings.json` du projet. Sous Windows, utilisez
+`python` à la place de `python3` :
 
 ```json
 {
@@ -32,7 +37,8 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
         "hooks": [
           {
             "type": "command",
-            "command": "python src/apothem/hooks/log_writes.py"
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log_writes.py"]
           }
         ]
       }
@@ -41,16 +47,24 @@ sys.exit(0)  # always exit 0; block with the deny envelope below
 }
 ```
 
-## Tester le hook
+Le filtre `Write|Edit` couvre aussi les modifications. `/hooks` dans Claude Code liste
+les hooks qu'il a chargés. Demandez-lui de créer un fichier, et le message apparaît.
+Si Python ne trouve pas le script, il se termine avec le code 2, ce qui bloque toutes
+les écritures : vérifiez le chemin.
 
-Effectuez n'importe quelle écriture de fichier dans Claude Code et observez la
-sortie stderr dans le panneau de trace du hook.
+## Bloquer une écriture
 
-## Bloquer les écritures
-
-Pour bloquer une écriture, imprimez l'enveloppe de refus sur stdout et terminez quand même avec le code 0, comme le font les hooks d'Apothem :
+Affichez ceci à la place, et terminez quand même avec le code 0. Claude Code arrête
+l'écriture et donne la raison au modèle :
 
 ```python
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "blocked by log_writes"}}))
-sys.exit(0)
 ```
+
+Le code de sortie 2 bloque aussi, avec stderr comme raison. Après toute autre erreur,
+l'écriture a lieu. La
+[référence des hooks Claude Code](https://code.claude.com/docs/en/hooks) liste chaque
+événement et chaque champ.
+
+Pour ajouter un hook à Apothem lui-même, voir
+[Développement de hooks](/docs/usage/hook-development).

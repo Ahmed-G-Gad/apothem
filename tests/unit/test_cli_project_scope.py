@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """CLI-surface tests for the project-scope --project lifecycle.
 
 The project-scope adapters (the ten adapters whose registry scope is
@@ -9,7 +7,7 @@ accept --project and thread it to the adapter; commands invoked against
 a project-scope adapter without --project must fail with a clear error
 rather than silently operating on the wrong (or empty) location.
 
-These tests drive the real cursor adapter (a representative project-scope
+These tests drive the real grok-build adapter (a representative project-scope
 adapter) through a temporary project root, so the install -> verify ->
 uninstall round-trip and the missing---project guard are exercised
 end-to-end through the CLI.
@@ -52,7 +50,7 @@ def test_project_scope_install_verify_uninstall_round_trip(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -63,13 +61,13 @@ def test_project_scope_install_verify_uninstall_round_trip(
     assert target.is_file()
 
     verify = runner.invoke(
-        main, ["verify", "--harness", "cursor", "--project", str(project)]
+        main, ["verify", "--harness", "grok-build", "--project", str(project)]
     )
     assert verify.exit_code == 0, verify.output
 
     uninstall = runner.invoke(
         main,
-        ["uninstall", "--harness", "cursor", "--project", str(project), "--yes"],
+        ["uninstall", "--harness", "grok-build", "--project", str(project), "--yes"],
     )
     assert uninstall.exit_code == 0, uninstall.output
     assert not target.exists()
@@ -86,7 +84,7 @@ def test_project_scope_install_json_reports_materialization_results(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -114,7 +112,7 @@ def test_project_scope_install_dry_run_reports_without_writes(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -137,7 +135,7 @@ def test_project_scope_verify_reports_not_installed(
     empty = tmp_path / "empty"
     empty.mkdir()
     result = runner.invoke(
-        main, ["verify", "--harness", "cursor", "--project", str(empty)]
+        main, ["verify", "--harness", "grok-build", "--project", str(empty)]
     )
     assert result.exit_code == 1
     assert "NOT verified" in result.output
@@ -154,7 +152,7 @@ def test_project_scope_rejects_file_path(
         [
             "install",
             "--harness",
-            "cursor",
+            "grok-build",
             "--profile",
             str(profile),
             "--project",
@@ -173,7 +171,7 @@ def test_project_scope_rejects_file_path(
 def test_project_scope_command_without_project_errors(
     runner: CliRunner, command: str, profile: Path
 ) -> None:
-    args = [command, "--harness", "cursor"]
+    args = [command, "--harness", "grok-build"]
     if command == "update":
         args.extend(["--profile", str(profile)])
     if command == "uninstall":

@@ -3,7 +3,7 @@
   "pages": [
     "vs-other-harness-frameworks",
     "vs-raw-claude-code",
-    "vs-raw-cursor",
+    "vs-raw-grok-build",
     "vs-raw-gemini-cli",
     "vs-raw-github-copilot",
     "vs-raw-codex",
@@ -18,6 +18,9 @@
     "vs-raw-hermes",
     "vs-raw-open-claw",
     "vs-raw-kimi-code",
+    "vs-raw-muse-code",
+    "vs-raw-cline",
+    "vs-raw-deepseek-harness",
     "vs-raw-glm",
     "..."
   ]

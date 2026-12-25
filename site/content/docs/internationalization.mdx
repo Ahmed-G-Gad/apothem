@@ -1,171 +1,105 @@
 ---
 title: "Internationalization (i18n)"
-description: "How the Apothem documentation site declares its locale cohort, emits hreflang alternate-language links, and renders right-to-left across twelve languages."
+description: "The twelve languages of this site, how to add or refresh a translated page, and how links work on it."
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-This page documents how the Apothem documentation site handles multiple
-languages: the locale cohort it declares, the `hreflang` mechanism it emits, its
-right-to-left rendering, and how each language's pages are wired into routing.
+This site is in twelve languages. English is the source and is served without a prefix;
+every other language has its own. A page that a language does not have is shown in
+English. If you want to translate, start with
+[`TRANSLATING.md`](https://github.com/ahmed-g-gad/apothem/blob/main/TRANSLATING.md).
 
-## Decision summary
+| Language | Path | `hreflang` code |
+| --- | --- | --- |
+| English | `/` | `en` |
+| Arabic (right to left) | `/ar/` | `ar` |
+| Chinese, Simplified | `/zh-cn/` | `zh-CN` |
+| French | `/fr/` | `fr` |
+| German | `/de/` | `de` |
+| Hindi | `/hi/` | `hi` |
+| Indonesian | `/id/` | `id` |
+| Japanese | `/ja/` | `ja` |
+| Korean | `/ko/` | `ko` |
+| Portuguese, Brazil | `/pt-br/` | `pt-BR` |
+| Russian | `/ru/` | `ru` |
+| Spanish | `/es/` | `es` |
 
-- **Platform: Next.js App Router + Fumadocs.** The site is built from `site/`.
-  The locale cohort is declared in `site/lib/i18n.ts`, and the
-  alternate-language link mechanism lives in `site/lib/hreflang.ts`.
-- **Locale cohort: twelve languages.** The Modern Dev Cohort of twelve locales
-  is the canonical source of truth, with English as the source locale and each
-  of the eleven targets machine-seeded from the English page set; per-locale
-  human review is in progress, and `fallbackLanguage: 'en'` covers
-  any page a locale has not yet authored.
-- **Per-locale routing: enabled across the cohort.** Every locale is wired into
-  routing and reachable at its own URL prefix (`/es/`, `/zh-cn/`, …); English is
-  served at the site root.
-- **`hreflang` mechanism: active.** Every page emits a `<link rel="alternate">`
-  set covering each locale plus an `x-default` fallback, so search engines see
-  the full alternate-language cluster. The links are resolved per-file from the
-  filesystem, so a page is advertised in a locale only when that locale has it.
-- **Right-to-left rendering: active.** The shared stylesheets use logical CSS
-  properties throughout, so Arabic pages render correctly under `dir="rtl"`.
-- **Translation review: tracked per page.** Machine-seeded locale pages are
-  served and carry `machineTranslated: true` in their frontmatter until a human
-  reviews them; the flag is review-tracking metadata and the page does not
-  display it. English is the fallback for any page a locale lacks. Having 80% of
-  a locale's pages reviewed is a review target, not a gate on publishing.
-- **Translation freshness: tracked per page.** Each locale page records the
-  English text it was translated from. When the English page changes later,
-  the translated page shows a one-line note linking the English page, which
-  stays authoritative.
+## Add or refresh a translated page
 
-## The locale cohort
+1. Write it at `site/content/docs/<language>/<path>.mdx`, where `<language>` is the folder
+   in the Path column and `<path>` is the same as on the English page. Keep the same
+   headings, links and code.
+2. From `site/`, record the English text you translated. This writes `sourceHash` in the
+   page's header:
 
-The Modern Dev Cohort declares twelve locales. English is served at the site
-root; the eleven targets are each machine-seeded from the English page set at
-their own URL prefix, with `fallbackLanguage: 'en'` covering any not-yet-authored
-page.
+   ```bash
+   node scripts/translation-sources.mjs --stamp <language>/<path>.mdx
+   ```
 
-| Code | Path | Language | Direction |
-|------|------|----------|-----------|
-| `en` | `/` | English | LTR |
-| `zh-CN` | `/zh-cn/` | Simplified Chinese | LTR |
-| `es` | `/es/` | Spanish | LTR |
-| `pt-BR` | `/pt-br/` | Brazilian Portuguese | LTR |
-| `fr` | `/fr/` | French | LTR |
-| `de` | `/de/` | German | LTR |
-| `ja` | `/ja/` | Japanese | LTR |
-| `ko` | `/ko/` | Korean | LTR |
-| `ru` | `/ru/` | Russian | LTR |
-| `id` | `/id/` | Indonesian | LTR |
-| `ar` | `/ar/` | Arabic | RTL |
-| `hi` | `/hi/` | Hindi | LTR |
+3. From the repository root, run `python scripts/dev/check_site_anchor_links.py`.
 
-The cohort is the single source of truth; amendments to it route through a
-deliberate decision, never a silent edit.
+The next build adds the page and its `hreflang` link. A page that nobody has reviewed has
+`machineTranslated: true` in its header, which the site does not show.
 
-## How `hreflang` works
-
-`site/lib/hreflang.ts` builds the `alternates.languages` map that Next.js
-renders into each page's `<head>`. Its construction honors one rule: a locale's
-alternate-language link is emitted **only** when that locale has authored that
-page, resolved per-file from the filesystem (`site/lib/translated-pages.ts`). A
-fully-translated page therefore emits the complete cluster:
-
-```html
-<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/..." />
-<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/..." />
-<link rel="alternate" hreflang="ar" href="https://apothem.ahmedgad.com/ar/..." dir="rtl" />
-<!-- … one per cohort locale … -->
-<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/..." />
-```
-
-The page's `canonical` link is always its own URL — it never points across
-locales.
-
-## Right-to-left rendering
-
-Arabic is the cohort's right-to-left locale, and the site renders it correctly:
-
-- **Logical CSS properties only.** The shared stylesheets and components use
-  logical properties (`margin-inline-start`, `padding-inline-end`,
-  `text-align: start`, `inset-inline-start`) rather than physical ones
-  (`margin-left`, `text-align: left`). Logical properties flip automatically
-  under `dir="rtl"`, so the same stylesheet serves both directions correctly.
-- **Direction attribute.** Arabic pages set `dir="rtl"` on the `<html>` element
-  alongside `lang="ar"`.
-- **Bidirectional content.** Mixed-direction strings — for example an English
-  command inside an Arabic paragraph — are wrapped in `<bdi>` so the embedded
-  left-to-right run renders correctly within the right-to-left flow.
-
-## Adding or updating a locale
-
-The cohort and routing are driven by `site/lib/i18n.ts`:
-
-1. Author the page under `content/docs/<locale>/` mirroring the English source.
-2. Record the English text it translates: from `site/`, run
-   `node scripts/translation-sources.mjs --stamp <locale>/<path>.mdx`, which
-   writes the English page's hash into the locale page's `sourceHash`
-   frontmatter.
-3. Confirm the locale is listed in `ROUTED_LOCALES` (all twelve cohort locales
-   are routed today).
-4. Its `hreflang` link and routes resolve automatically from the filesystem.
+A new language also needs an entry in `COHORT_LOCALES`, `ROUTED_LOCALES` and
+`SIDEBAR_TOGGLE_HINT`, all in `site/lib/i18n.ts`.
 
 ## Stale translations
 
-A locale page's `sourceHash` is the hash of the English page it was translated
-from, covering the English frontmatter and prose but not the generated tables
-the reference generator rewrites in every language at once. At build time the
-site hashes the current English page; when the two differ, the translated page
-shows a note that the English page has changed since the translation was made,
-with a link to it. Run `node scripts/translation-sources.mjs` from `site/` to
-list the stale pages per locale, then refresh each translation and stamp it as
-in step 2 above. A page a locale has not translated at all is served from the
-English source, marked as English text.
-
-English remains the source of truth; each locale page mirrors its English
-counterpart's structure, links, and code samples verbatim. The one exception is
-a link to a section of the same page; see
-[Links on translated pages](#links-on-translated-pages).
+When the English page changes after you record it, the translated page shows a one-line
+note with a link to the English page, which is the correct one. Tables that a script
+writes do not count as a change. To list the stale pages of each language, run
+`node scripts/translation-sources.mjs` from `site/`, then update each page and repeat
+step 2. A stale page never fails the build.
 
 ## Links on translated pages
 
-A link to another docs page is written once and is the same in every language:
-`/docs/<page>` or `/docs/<page>#<section-id>`. On a translated page the site
-turns it into a link to the translated copy of that page when the language has
-one, so a reader who follows it stays in their language. A link to a page the
-language has not translated opens the English page.
+Write a link to another docs page the same way in every language: `/docs/<page>` or
+`/docs/<page>#<section-id>`. On a translated page, the site points it at that language's
+copy, or at the English page when there is none.
 
-A section id is made from the heading text of its own page, so a translated page
-has translated ids. Two rules follow:
+A section id comes from the heading text of its own page, so a translated page has
+translated ids:
 
-- A link to a section of **another** page carries the **English** id, copied from
-  the English page. The site maps it to the translated heading at the same
-  position, so both pages need the same headings at the same levels. When they do
-  not, the link opens the English page at that section.
-- A link to a section of the **same** page carries the id the translated heading
-  has on that page, because the site does not change it.
+- For a section of **another** page, use the **English** id. The site finds the translated
+  heading at the same position, so both pages need the same headings at the same levels.
+  Otherwise the link opens the English page at that section.
+- For a section of the **same** page, use the id of the translated heading.
 
-`python scripts/dev/check_site_anchor_links.py` checks both rules on every page
-without building the site, and the test suite runs it on every change to the
-site. It fails when:
+`check_site_anchor_links.py` reads the page sources, and the test suite runs it too. It
+fails when:
 
-- a link with a `#section` names a heading the page it opens does not have;
-- a translation that records the current English text has other headings than the
-  English page, which would break the mapping;
-- an explicit element such as `<a href="/docs/…">` or `<Card href="/docs/…">`
-  carries a docs link, because only Markdown links are pointed at the translated
-  page;
-- a link is written by hand as `/<language>/docs/<page>` for a page that language
-  has not translated, which is an English duplicate;
-- a heading is a setext heading (underlined with `===` or `---`) or is empty,
-  because the check cannot place it among the page's headings.
+- a link names a section that the page it opens does not have;
+- a translation that is up to date has different headings from the English page;
+- an element such as `<a href="/docs/…">` or `<Card href="/docs/…">` holds a docs link;
+  only Markdown links are pointed at the translated page;
+- a link is written as `/<language>/docs/<page>` and that language has no such page;
+- a heading is empty, or is underlined with `===` or `---` instead of starting with `#`.
 
-A heading whose text the check cannot turn into an id exactly takes an explicit
-id instead: `## Heading [#custom-id]`. Renaming a heading changes its id, so a
-link to it on any page, translations included, then fails the check: update the
-links, or keep the old id on the renamed heading with `[#old-id]`.
+Renaming a heading changes its id and breaks links to it in every language. Update them,
+or keep the old id: `## New heading [#old-id]`. Use the same form when the check cannot
+work out a heading's id.
 
-The site chooses a link's target page while it is built, so the `docs-build` job
-also runs `python scripts/dev/check_built_docs_links.py site/dist` on the finished
-site. It fails when a link on a translated page still opens the English page
-although its language has a copy the site could have used, and when a section
-link names an id the built page it opens does not have.
+The `docs-build` job also runs `python scripts/dev/check_built_docs_links.py site/dist` on
+the finished site. It fails when a link opens the English page although the language has a
+copy the site could have used, or names a section the built page does not have.
+
+## Search engines
+
+Each page lists its own translations, and only the ones that exist, plus an `x-default`
+link to the English page:
+
+```html
+<link rel="alternate" hreflang="en" href="https://apothem.ahmedgad.com/docs/..." />
+<link rel="alternate" hreflang="es" href="https://apothem.ahmedgad.com/es/docs/..." />
+<link rel="alternate" hreflang="x-default" href="https://apothem.ahmedgad.com/docs/..." />
+```
+
+A page's `canonical` link is always its own address, never another language's. Both come
+from `site/lib/hreflang.ts`.
+
+## Right-to-left pages
+
+Arabic pages have `<html lang="ar" dir="rtl">`. For the layout to work in both directions,
+style with logical properties (`margin-inline-start`, `padding-inline-end`,
+`inset-inline-start`, `text-align: start`), not with left and right. Inside Arabic text,
+wrap an English name or command in `<bdi>`.

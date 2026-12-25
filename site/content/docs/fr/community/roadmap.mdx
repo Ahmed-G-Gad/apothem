@@ -1,85 +1,84 @@
 ---
 title: "Feuille de route"
-description: "La feuille de route publique d'Apothem — fonctionnalités à venir et améliorations prévues."
+description: "Feuille de route publique d'Apothem : fonctionnalités à venir et améliorations prévues."
 machineTranslated: true
-sourceHash: "33c9705aa2328d03"
+sourceHash: "01c4efb1b9fca5b7"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
 {/* apothem:roadmap:start */}
 
 Cette feuille de route décrit la direction que prend Apothem. C'est une
-déclaration d'intention, non un engagement ; les priorités évoluent à mesure que
-le projet et ses utilisateurs évoluent. Pour ce qui a déjà été livré, consultez
-le [changelog](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md).
-Le
+déclaration d'intention, pas un engagement ; les priorités évoluent avec le projet
+et ses utilisateurs. Pour ce qui a déjà été livré, voir le
+[journal des modifications](https://github.com/ahmed-g-gad/apothem/blob/main/CHANGELOG.md).
+Le fichier
 [ROADMAP.md](https://github.com/ahmed-g-gad/apothem/blob/main/ROADMAP.md) du
 dépôt est l'unique feuille de route ; la
 [page de la feuille de route](https://apothem.ahmedgad.com/docs/community/roadmap)
-du site web du projet est générée à partir de celui-ci.
+du site du projet en est générée.
 
-Légende des statuts : **prévu** · **en cours** · **livré**.
+Légende des statuts : **planned** · **in-progress** · **shipped**.
 
-## Publication actuelle
+## Version actuelle
 
-La ligne actuelle livre le gestionnaire de configuration d'environnements
-indépendant de l'hôte : un profil partagé (`~/.config/apothem/profile.yaml`)
-matérialisé en configuration native des environnements pour les adaptateurs
-enregistrés, piloté par la ligne de commande `apothem` (`quickstart` ·
-`install` · `update` · `uninstall` · `rollback` · `backups` · `verify` ·
-`status` · `diff` · `harnesses` · `profile` · `doctor` · `migrate-workspace` ·
+La lignée actuelle livre le gestionnaire de configuration de harnais, indépendant
+de l'hôte : un profil partagé (`~/.config/apothem/profile.yaml`) matérialisé en
+configuration native pour les adaptateurs enregistrés, piloté par la ligne de
+commande `apothem` (`quickstart` · `install` · `update` · `uninstall` ·
+`rollback` · `backups` · `verify` · `status` · `diff` · `harnesses` ·
+`profile` · `doctor` · `migrate-workspace` · `routing` · `learning` ·
 `completion`).
 
-| Élément | Statut | Notes |
+| Élément | Statut | Remarques |
 | ---- | ------ | ----- |
-| Dix-sept adaptateurs d'environnement | livré | Chacun avec installation, désinstallation, mise à jour et vérification ; les pages des [environnements pris en charge](https://apothem.ahmedgad.com/docs/harnesses) les répertorient |
-| Propagation de templates pilotée par manifeste | livré | Une source de vérité unique pour la propagation, à `src/apothem/lib/propagation-manifest.yaml` |
-| Site de documentation | livré | Site public avec des index de référence générés, des ressources de marque, un index du site lisible par machine et des runbooks de publication |
-| Publications signées | livré | Chaque GitHub Release porte des artefacts signés, un SBOM et une provenance de compilation |
-| Pipelines `/plan` et `/research` | livré | Le pipeline de planification par étapes (spécification, génération, revue et exécution), plus le pipeline de recherche à treize étapes |
-| Commandes d'audit et boucle `/fortress` | livré | Audits à la demande de sécurité, de code, d'accessibilité, de performance, de dépendances, de chaîne d'approvisionnement, de modèle de menace, d'architecture, de revue de code, de revue de documentation et d'UX, encapsulés par la boucle de durcissement `/fortress` |
-| Infrastructure d'audit et de revue de dérive | livré | Scanners d'inventaire et de dérive sur lesquels reposent les commandes d'audit |
-| Portail de conformité | livré | Validateurs des en-têtes d'auteur, du nommage, de la facture du code, des formulations évasives et de la réciprocité des liaisons sur chaque surface matérialisée, avec des goldens de behavior-diff qui verrouillent la sortie de chaque adaptateur |
-| Mémoire durable et apprentissage continu sur option | livré | Un niveau de mémoire persistant et une boucle d'apprentissage sur option qui transmettent les conventions confirmées d'une session à l'autre |
-| Distribution npm / npx | livré | Le paquet `@ahmed-g-gad/apothem` exécute le moteur via `npx @ahmed-g-gad/apothem` |
-| Fiche du plugin Claude Code | livré | Installé avec `/plugin marketplace add ahmed-g-gad/apothem` |
-| Pipeline CI/CD et chaîne d'approvisionnement des publications signées | livré | Chaque changement est conditionné au lint, aux tests, aux vérifications de types, à une compilation de la documentation et à des contrôles de chaîne d'approvisionnement avant la publication |
+| Vingt adaptateurs de harnais | shipped | Chacun avec installation, désinstallation, mise à jour et vérification ; les pages des [harnais pris en charge](https://apothem.ahmedgad.com/docs/harnesses) les listent |
+| Propagation des modèles pilotée par manifeste | shipped | Une source unique de vérité pour la propagation, dans `src/apothem/lib/propagation-manifest.yaml` |
+| Site de documentation | shipped | Site public avec index de référence générés, éléments de marque, index du site lisible par machine et procédures de publication |
+| Versions signées | shipped | Chaque GitHub Release porte des fichiers signés, un SBOM et la provenance de construction |
+| Pipelines `/plan` et `/research` | shipped | Le pipeline de planification par étapes (spécification, génération, revue et exécution), plus le pipeline de recherche en treize étapes |
+| Commandes d'audit et boucle de durcissement | shipped | Audits à la demande du code, de la sécurité, de l'architecture, de l'UX, de l'accessibilité, de la documentation, des dépendances, de la chaîne d'approvisionnement et du modèle de menaces, enveloppés par la boucle de durcissement `/elevate --scope security` |
+| Infrastructure d'audit et de revue de dérive | shipped | Analyseurs d'inventaire et de dérive derrière les commandes d'audit |
+| Contrôle de conformité | shipped | Vérifications de nommage, de qualité du code, de formulations évasives et de réciprocité des liaisons sur toute surface matérialisée, avec des références de différences de comportement qui verrouillent la sortie de chaque adaptateur |
+| Mémoire durable et apprentissage continu facultatif | shipped | Une couche de mémoire persistante et une boucle d'apprentissage à activer, qui conservent les conventions confirmées d'une session à l'autre |
+| Distribution npm / npx | shipped | `npx @ahmed-g-gad/apothem` exécute toute commande `apothem` à partir du paquet publié |
+| Référencement du plugin Claude Code | shipped | S'installe avec `/plugin marketplace add ahmed-g-gad/apothem` |
+| Pipeline CI/CD et chaîne d'approvisionnement des versions signées | shipped | Chaque changement passe le lint, les tests, la vérification des types, la construction de la documentation et les vérifications de la chaîne d'approvisionnement avant publication |
 
 ## À court terme
 
-| Élément | Statut | Notes |
+| Élément | Statut | Remarques |
 | ---- | ------ | ----- |
-| Guides de documentation | en cours | Davantage de guides orientés tâches, de diagrammes et d'exemples pour des configurations d'environnement réelles |
-| Couverture de plateformes de npx | prévu | Garder le point d'entrée npx `@ahmed-g-gad/apothem` aligné sur chaque publication et élargir sa couverture de plateformes |
-| Croissance de la fiche du plugin | prévu | Développer la fiche du plugin à mesure que la surface de la marketplace se stabilise |
-| Davantage d'adaptateurs d'environnement | prévu | Des environnements supplémentaires à mesure que leurs conventions de configuration se stabilisent et que les utilisateurs les demandent |
-| Améliorations du schéma de profil | prévu | Des surfaces de surcharge par environnement plus riches et des diagnostics de validation plus stricts |
-| Validation du profil dans le portail de conformité | prévu | Valider le profil partagé par rapport à son schéma en tant que contrôle du portail |
-| Versionnage et migration du profil | en cours | Le profil comporte un champ `schema_version`, et Apothem refuse un profil plus récent que lui-même. La migration des profils plus anciens vers le format actuel arrivera avec la prochaine version du schéma |
-| `apothem update --watch` | prévu | Re-matérialiser la configuration des environnements lorsque le profil change |
+| Guides de documentation | in-progress | Davantage de guides centrés sur les tâches, de schémas et d'exemples pour des configurations réelles de harnais |
+| Couverture des plateformes npx | planned | Garder le point d'entrée npx `@ahmed-g-gad/apothem` aligné sur chaque version et élargir sa couverture de plateformes |
+| Développement du référencement du plugin | planned | Développer le référencement du plugin à mesure que la marketplace se stabilise |
+| Davantage d'adaptateurs de harnais | planned | D'autres harnais, à mesure que leurs conventions de configuration se stabilisent et que les utilisateurs les demandent |
+| Améliorations du schéma de profil | planned | Des surfaces de remplacement plus riches par harnais et des diagnostics de validation plus stricts |
+| Validation du profil dans le contrôle de conformité | planned | Valider le profil partagé par rapport à son schéma comme vérification du contrôle |
+| Versions et migration du profil | in-progress | Le profil possède un champ `schema_version`, et Apothem refuse un profil plus récent que lui. La migration des anciens profils arrivera avec la prochaine version du schéma |
+| `apothem update --watch` | planned | Matérialiser à nouveau la configuration des harnais quand le profil change |
 
 ## À plus long terme
 
-| Élément | Statut | Notes |
+| Élément | Statut | Remarques |
 | ---- | ------ | ----- |
-| Synchronisation de profil hébergée dans le cloud | prévu | Optionnelle et contrôlée par l'opérateur |
-| Gestion de profil partagé en équipe | prévu | Un seul profil partagé au sein d'une équipe |
-| Extension d'éditeur avec retour de conformité en direct | prévu | Les constats de conformité pendant que vous modifiez, dans les éditeurs de la famille VS Code |
+| Synchronisation du profil hébergée dans le cloud | planned | Facultative et contrôlée par l'opérateur |
+| Gestion d'un profil partagé en équipe | planned | Un profil partagé par toute une équipe |
+| Extension d'éditeur avec retour de conformité en direct | planned | Constats de conformité pendant que vous modifiez, dans les éditeurs de la famille VS Code |
 
 ## Vision à long terme
 
-Apothem vise à être la manière par défaut dont chacun gère la configuration des
-environnements dans tous les outils qu'il utilise : écrire les conventions une
-seule fois, les matérialiser partout, et les garder synchronisées à mesure que
-les préférences comme les environnements évoluent.
+Apothem vise à devenir la manière par défaut de gérer la configuration des
+harnais à travers tous les outils que l'on utilise : écrire les conventions une
+fois, les matérialiser partout et les garder synchronisées à mesure que les
+préférences et les harnais évoluent.
 
 ## Comment influencer la feuille de route
 
-- Ouvrez une issue, ou votez pour une issue existante, dans le
-  [suivi des issues](https://github.com/ahmed-g-gad/apothem/issues) ; une
-  demande de fonctionnalité déposée là est le moyen de proposer un élément de
-  feuille de route. Les demandes populaires avancent plus vite.
+- Ouvrez un ticket ou votez pour un ticket dans le
+  [suivi des tickets](https://github.com/ahmed-g-gad/apothem/issues) ; c'est là
+  qu'une demande de fonctionnalité permet de proposer un élément de la feuille de
+  route. Les demandes populaires avancent plus vite.
 - Consultez [CONTRIBUTING.md](https://github.com/ahmed-g-gad/apothem/blob/main/CONTRIBUTING.md)
-  pour savoir comment proposer des changements et les faire intégrer.
+  pour savoir comment proposer et intégrer des changements.
 
 {/* apothem:roadmap:end */}

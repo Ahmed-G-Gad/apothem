@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The Installed Reference Paths note names only directories the install wrote.
 
 Every command an install wraps as a skill carries a note telling the model
@@ -23,7 +21,7 @@ from apothem.lib.propagation import load_manifest, resolve_target, user_home
 _SPAN = re.compile(r"`([^`]+)`")
 
 #: The citation forms the note explains, which are not locations themselves.
-_CITATION = re.compile(r"^(?:rules|templates|schemas|hooks|conformity)/")
+_CITATION = re.compile(r"^(?:rules|templates|schemas|agents|hooks|conformity)/")
 
 
 def _named_paths(section: str, root: Path) -> list[Path]:
@@ -70,9 +68,36 @@ def _install(harness: str, tmp_path: Path) -> tuple[Path, Path | None, Path | No
 
 
 def test_every_command_skill_harness_is_covered() -> None:
-    assert {"claude_code", "codex", "hermes", "kimi_code", "open_claw"} <= set(
+    assert {"codex", "hermes", "kimi_code", "open_claw"} <= set(
         _COMMAND_SKILL_HARNESSES
     )
+
+
+def test_the_claude_code_plugin_note_names_folders_the_install_wrote(
+    tmp_path: Path,
+) -> None:
+    # Claude Code gets its command skills in the Apothem plugin the install
+    # writes and registers; their note names the folders under ~/.claude.
+    from apothem.harnesses.claude_code import install as claude_install
+    from apothem.harnesses.claude_code import plugin as claude_plugin
+    from apothem.lib.data_home import resolve_install_data_home
+
+    root = tmp_path / ".claude"
+    root.mkdir()
+    claude_install.install(root / "settings.json", {})
+    data_home = resolve_install_data_home(root, profile=None).root
+    skills = claude_plugin.plugin_root(data_home) / "skills"
+    notes = [
+        text
+        for skill_md in sorted(skills.glob("*/SKILL.md"))
+        if REFERENCE_NOTE_HEADING in (text := skill_md.read_text(encoding="utf-8"))
+    ]
+    assert notes
+    named: set[Path] = set()
+    for note in notes:
+        named.update(_named_paths(note.split(REFERENCE_NOTE_HEADING, 1)[1], root))
+    assert named
+    assert sorted(str(path) for path in named if not path.is_dir()) == []
 
 
 @pytest.mark.parametrize("harness", _COMMAND_SKILL_HARNESSES)

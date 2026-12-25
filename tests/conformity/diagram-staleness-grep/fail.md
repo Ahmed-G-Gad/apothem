@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Sample Artifact — Stale + Missing Verification
 
 This fixture is the FAIL case for `diagram-staleness-grep`. Two

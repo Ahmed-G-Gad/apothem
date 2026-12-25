@@ -1,0 +1,58 @@
+# The slow tests: tests/conftest.py marks them `slow`, and `pytest --fast`
+# leaves them out. CI runs them in every job that runs the suite; tests/README.md
+# names those jobs.
+#
+# One entry per line: a test file, or a node id without its parameters. An entry
+# covers every test under it. To choose entries, time a file by itself:
+#
+#   python scripts/dev/test_timing.py run --out timing.json <file> -- -n 2
+#
+# A file belongs here when its tests take 100 seconds or more together on a
+# machine with two processors. When only some of its tests are slow, list those.
+
+# Tests that install harnesses.
+tests/integration/test_hermes_home_move.py
+tests/integration/test_install_driver_behavior_diff.py::test_behavior_diff_real_install_representative
+tests/integration/test_multi_harness_parity.py::test_install_accepts_empty_profile
+tests/integration/test_multi_harness_parity.py::test_uninstall_is_idempotent
+tests/integration/test_multi_harness_parity.py::test_uninstall_leaves_no_apothem_file_residue
+tests/integration/test_multi_harness_parity.py::test_uninstall_removes_managed_output_after_install
+tests/integration/test_multi_harness_parity.py::test_update_runs_and_is_idempotent_after_install
+tests/integration/test_multi_harness_parity.py::test_verify_reports_faithful_then_drift
+tests/integration/test_multi_harness_parity.py::test_verify_returns_false_when_a_manifest_target_is_missing
+tests/integration/test_multi_harness_parity.py::test_verify_returns_truthy_after_install
+tests/integration/test_native_hook_files_roundtrip.py
+tests/unit/test_antigravity_adapter.py::test_a_dry_run_leaves_a_linked_old_folder_alone
+tests/unit/test_antigravity_adapter.py::test_a_failed_uninstall_can_be_run_again
+tests/unit/test_antigravity_adapter.py::test_a_link_between_the_plugin_folders_keeps_the_live_plugin
+tests/unit/test_antigravity_adapter.py::test_a_link_directly_inside_the_plugin_folder_is_named_at_uninstall
+tests/unit/test_antigravity_adapter.py::test_a_link_inside_an_installed_folder_stays_with_a_warning
+tests/unit/test_antigravity_adapter.py::test_an_exception_inside_the_older_layout_sweep_reports_and_records_nothing
+tests/unit/test_antigravity_adapter.py::test_an_old_folder_behind_a_dotfiles_link_lets_uninstall_finish
+tests/unit/test_antigravity_adapter.py::test_install_accepts_empty_profile
+tests/unit/test_antigravity_adapter.py::test_old_plugin_folder_alone_reads_installed_and_is_uninstalled
+tests/unit/test_antigravity_adapter.py::test_old_plugin_folder_reads_installed_but_unverified_until_updated
+tests/unit/test_antigravity_adapter.py::test_uninstall_over_the_old_plugin_folder_removes_it_after_a_backup
+tests/unit/test_antigravity_adapter.py::test_uninstall_strips_block_and_keeps_operator_prose
+tests/unit/test_antigravity_adapter.py::test_update_moves_the_plugin_out_of_the_old_folder_after_a_backup
+tests/unit/test_builtin_name_retirement.py
+tests/unit/test_cli_blast_radius_preview.py
+tests/unit/test_harness_golden_contract.py
+tests/unit/test_install_advisories.py
+tests/unit/test_installed_reference_note.py
+tests/unit/test_managed_block_frontmatter.py
+tests/unit/test_retired_name_cleanup.py
+tests/unit/test_support_announcement.py
+
+# Tests that run the installer scripts.
+tests/integration/test_installer_checksum_mode_ps1.py
+tests/integration/test_installer_clone_trust_ps1.py
+tests/integration/test_installer_cwd_isolation_ps1.py
+tests/integration/test_installer_downgrade.py
+tests/integration/test_installer_hardening_ps1.py
+tests/integration/test_installer_long_paths.py
+tests/integration/test_installer_partial_exit.py
+tests/integration/test_installer_release_mode_ps1.py
+
+# Tests that assemble the plugin tree.
+tests/unit/test_plugin_tree.py

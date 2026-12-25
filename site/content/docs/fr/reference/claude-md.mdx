@@ -1,40 +1,24 @@
 ---
 title: "CLAUDE.md"
-description: "Configuration de projet toujours chargée, qui donne à chaque interaction son contexte de base : sections en prose couvrant le canon de la surface IA, la boucle opérationnelle, la finalité et les disciplines, avec les mandats transversaux rendus opérationnels dans la cohorte de règles."
+description: "Ce que contient le CLAUDE.md du dépôt, où chaque obligation numérotée est définie et ce que signifient les préfixes CM, TM, CP et M."
 machineTranslated: true
-sourceHash: "46b0a717cf6b3ba5"
+sourceHash: "c83e3a170ff6f247"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-`CLAUDE.md` est la configuration de projet chargée en permanence. L'environnement hôte la charge à chaque interaction : son contenu constitue le *contexte de base* que chaque autre artefact étend. Il reste cohérent avec `AGENTS.md` (la surface canonique d'instructions destinée aux assistants) et `.github/copilot-instructions.md`, qui reproduisent les mêmes disciplines.
+Claude Code charge le fichier `CLAUDE.md` de la racine dans chaque session de ce dépôt. Il
+dit ce qu'est le projet et comment y travailler. Il reflète `AGENTS.md`, qui l'emporte en cas
+de conflit (voir [Fichiers d'instructions](/docs/reference/ai-conventions)). Il ne répète pas
+les obligations numérotées ; les règles et les commandes ci-dessous les définissent.
 
-## Ce qu'il contient
+| Identifiant | Signification | Défini dans |
+|---|---|---|
+| `CM-1` à `CM-10` | Obligation de configuration | `src/apothem/rules/operational-mandates.md` |
+| `CM-11` et suivants | Obligation de configuration | La règle ou la commande qui la nomme, comme `rules/context-management.md` pour `CM-24` |
+| `M1` à `M15` | Les critères du contrôle avant émission | `src/apothem/rules/pre-emission-gate.md` et `pre-emission-gate-bars.md` |
+| `TM-N` | Obligation de modèle de fichier d'une suite de planification | `src/apothem/skills/plan-suite/master-template.md` §4 |
+| `CP-N` | Principe fondamental d'une suite de planification | Le même modèle de fichier, §6 |
 
-Le `CLAUDE.md` du projet est rédigé en sections de prose : le canon de la surface IA, la boucle opérationnelle plan → durcissement → livraison, la finalité du projet et l'agencement des sources, les disciplines des plans, de la publication et des en-têtes de fichiers, la gestion de l'ambiguïté, ainsi que les conventions de code et d'adaptateurs d'environnement. Il énonce *ce qu'est le projet* et *comment y travailler* ; il ne reformule pas les mandats de gouvernance, qui résident dans la cohorte de règles et sont exposés au runtime sous forme de fichiers de règles.
-
-| Surface de gouvernance | Où elle réside |
-|---|---|
-| Mandats transversaux (CM-N) | `src/apothem/rules/operational-mandates.md` et les fichiers de règles par mandat |
-| Les quinze mandats de production (M-N) | les fichiers de règles par mandat (`definitiveness.md`, `pre-emission-gate.md`, `production-ready-prs.md`, …) |
-| Identité cognitive et posture d'architecture | `src/apothem/rules/cognitive-identity.md` |
-| Gouvernance à échelle de sérieux | la section *Seriousness Scaling* de chaque règle |
-| Le pipeline `/plan` | les commandes `/plan-*` et `src/apothem/skills/plan-suite/` |
-| Répertoires d'artefacts | l'agencement des sources — `rules/`, `commands/`, `skills/`, `agents/`, `hooks/` |
-
-## Conventions d'identifiant de mandat
-
-Trois préfixes portent des significations distinctes :
-
-- **CM-N** — mandat de configuration, défini dans la cohorte de règles
-  (`src/apothem/rules/operational-mandates.md` et les fichiers de règles par mandat).
-- **TM-N** — mandat de modèle, défini dans
-  `src/apothem/skills/plan-suite/master-template.md` §4.
-- **CP-N** — principe fondamental, défini dans le même modèle §6.
-
-Le modèle de la suite de planification est le registre canonique TM/CP ; les étapes du pipeline `/plan` résolvent les références croisées via ce fichier.
-
-## Voir aussi
-
-- [Règles](/docs/reference/rules) — les fichiers de règles qui opérationnalisent les mandats transversaux.
-- [Commandes](/docs/reference/commands) — les étapes du pipeline `/plan`.
-- [Hooks](/docs/reference/hooks) — la couche de hooks qui applique les mandats de cohérence du produit, de conventions et de gestion du contexte.
+La façon dont une obligation évolue avec le
+[niveau d'exigence](/docs/concepts/seriousness-tiers) figure dans la section
+*Seriousness Scaling* des règles qui en ont une. Pour le frontmatter obligatoire du fichier,
+voir [Schéma des artefacts](/docs/reference/artifact-schema#claudemd).

@@ -7,6 +7,4 @@ timeout_seconds: 180
 allowed_tools: [Read, Glob, Grep, Skill, Agent]
 ---
 
-<!-- SPDX-License-Identifier: MIT -->
-
 Write my thesis from the approved outline in outline.md as a full LaTeX document: check that every citation resolves to a real source, manage the bibliography, and compile it to PDF.

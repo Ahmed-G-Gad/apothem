@@ -1,70 +1,74 @@
 ---
 title: "/plan-spec"
-description: "/plan-spec — Affine de la prose libre ou des notes brutes en une spécification de niveau spec, enregistrée dans le fichier _spec/spec.md et prête pour la commande /plan-generate."
+description: "Transforme des notes ou des exigences sommaires en une spécification qui garde vos mots."
 machineTranslated: true
-sourceHash: "c6bb0de7af947e80"
+sourceHash: "690fd823708ed239"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Forge
-- **Position dans le pipeline :** tête
+Vous interroge, compare deux ou trois approches, met à l'épreuve celle que vous
+choisissez et écrit une spécification avec vos propres mots. Pour cadrer une
+question de recherche, utilisez
+[`/research-spec`](/docs/pipeline/research-spec).
 
-Affine de la prose libre ou des notes brutes en une spécification `_spec/spec.md` de niveau spec prête pour `/plan-generate`.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/plan-spec
+```text
+/plan-spec path/to/notes [--suite-name NAME] [--refine-existing] [--standalone]
+           [--no-brief] [--no-draft-review] [--quick SLUG [--tag TAG]]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/notes` | Obligatoire, sauf avec `--quick`. Un fichier, un dossier ou du texte collé. Vous pouvez aussi placer des fichiers de tout type dans `_inputs/` de la suite. |
+| `--suite-name NAME` | Le nom de la suite, en mots en minuscules reliés par des traits d'union. Demandé quand il manque. |
+| `--refine-existing` | Améliore la spécification existante de la suite. Saute aussi la note de cadrage. |
+| `--no-brief` | Saute l'entretien et la comparaison des approches, quand l'approche est déjà arrêtée. |
+| `--no-draft-review` | Accepte le brouillon sans attendre votre approbation. |
+| `--standalone` | Consigne qu'aucun plan ne suivra. |
+| `--quick SLUG` | Écrit à la place un [plan rapide](#plan-rapide). Incompatible avec `--refine-existing`. |
+| `--tag TAG` | Ajoute une étiquette à un plan rapide. Répétez l'option pour plusieurs étiquettes. |
 
-```bash
-/plan-spec [path/to/prose-source] [--suite-name NAME] [--refine-existing] [--standalone] [--quick SLUG [--tag TAG]]
-```
+## À quoi s'attendre
 
-## Entrées
+1. **Cadrage.** Vous répondez à quelques questions et choisissez une approche ; le
+   test le moins coûteux qui pourrait la réfuter s'exécute en premier. Pour un
+   travail avec une interface, vous choisissez entre des maquettes
+   (`ui.mockup_variants` fixe leur nombre). Avec
+   `orchestration.interactive_planning` désactivé, il n'y a pas de questions : la
+   note de cadrage vient de vos notes, chaque hypothèse étant signalée. Un fichier
+   `concept-brief.md` que vous avez déjà placé dans `_inputs/` est utilisé tel
+   quel.
+2. **Spécification.** La commande garde vos formulations et transforme chaque
+   exigence en quelque chose de vérifiable. Elle pose la question en cas de
+   contradiction au lieu de trancher, et pour une exigence peu claire, impossible
+   dans vos limites ou inutile. Ce que vos notes ou votre projet règlent déjà,
+   elle le décide, et elle liste chaque choix avec sa raison. Une question finale
+   n'est posée que s'il reste un point ouvert.
+3. **Revue du brouillon.** Vous lisez le brouillon et l'approuvez ou listez les
+   changements. Rien ne devient la spécification avant votre approbation.
 
-Prose libre, notes brutes ou exigences ad hoc (fournies par l'opérateur en ligne ou via un chemin).
+## Plan rapide
 
-## Sorties
+`/plan-spec --quick my-feature` saute tout cela et écrit un seul fichier court,
+`.apothem/plans/<YYYY-MM-DD>-my-feature/plan.md`. La commande ajoute les
+[lignes `.gitignore`](/docs/reference/plans-discipline) quand elles manquent.
 
-`_spec/spec.md` (la spec promue) + `_inputs/handoff-manifest.yml`. `--quick` écrit à la place un unique fichier de plan léger local au projet à `<project-root>/.apothem/plans/<YYYY-MM-DD>--<kebab-slug>.md`.
+- Hors d'un dépôt git, elle demande quel dossier utiliser.
+- Elle refuse le dossier de configuration d'un outil ou un autre emplacement
+  global.
+- Elle n'écrase jamais : quand le dossier existe, elle demande un autre nom.
+- Pour faire d'un plan rapide une suite complète, exécutez `/plan-spec` sur son
+  dossier.
 
-## En aval
+## Ce qui est écrit
 
-/plan-generate (consommateur en aval)
+| Fichier | Contenu |
+| --- | --- |
+| `_spec/spec.md` | La spécification, et la liste des autres fichiers |
+| `_spec/mission.md` | Votre demande, mot pour mot |
+| Cinq journaux dans `_spec/` | La façon dont vos mots ont été conservés, et chaque question posée ou tranchée à votre place |
+| `_spec/mockups/` | Les maquettes que vous avez choisies, le cas échéant |
+| `_inputs/concept-brief.md` | Les approches et votre choix |
+| `_inputs/discipline-profile.md` | Le domaine, les outils, les vérifications et le relecteur utilisés par les étapes suivantes |
 
-## Phases du flux de travail
-
-La Forge exécute six phases de transformation (la spec est promue de `_inputs/forge.md` vers `_spec/spec.md` à G4) :
-
-1. **Découverte et extraction** — Lire la prose / les notes et extraire chaque exigence, décision et contrainte.
-2. **Considération méticuleuse** — Raisonner sur chaque surface ; faire émerger chaque contradiction via le canal d'interrogation structurée.
-3. **Cartographie de la puissance** — Associer chaque exigence à son levier en aval.
-4. **Vérification de la préservation** — Exécuter le portail de pré-émission à quinze barres (G4) sur la spec candidate avant la promotion.
-5. **Application de l'expertise** — Appliquer l'expertise du domaine ; consigner les constats de lacune d'expertise.
-6. **Balayage de résolution des questions** — Résoudre chaque interrogation ouverte à travers les portails G0–G5, puis émettre `_spec/spec.md` ainsi que le manifeste de transfert.
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Entrée de prose manquante | Aucune prose / note fournie | Fournissez la prose libre en ligne ou via un chemin |
-| Contradiction non résolue | La prose porte des exigences conflictuelles | Arrêt à G3 (Pré-amendement) ; résolvez via interrogation structurée, jamais silencieusement |
-| La spec échoue au portail | Une barre de pré-émission échoue à G4 | Corrigez la barre défaillante avant la promotion depuis `_inputs/forge.md` |
-
-## Exemples
-
-```bash
-# Forger des notes brutes en une spécification de niveau spec
-/plan-spec ~/notes/feature.md --suite-name my-feature
-
-# Fichier de plan léger local au projet (contourne l'élicitation de la Forge)
-/plan-spec --quick my-feature
-```
-
-## Références croisées
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
+Étape suivante : [`/plan-generate`](/docs/pipeline/plan-generate).

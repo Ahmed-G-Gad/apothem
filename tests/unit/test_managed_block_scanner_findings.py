@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """How Apothem finds its managed block next to code an operator wrote.
 
 Each test is one input the review of the marker scanner found, run through

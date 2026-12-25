@@ -1,17 +1,8 @@
----
-name: "systemic-participation-relations"
-description: "Path-filtered companion rule carrying the operational detail of M14 systemic participation — the four systemic relations table, sibling-convention convergence detail, index/registry update table, the three orphan classes, the three silo classes, retirement discipline, and the cross-component reference graph invariant. Demand-loaded when the parent `systemic-participation.md` rule's anchors surface on host-project component touches."
-pathFilter: "**/rules/**/*.md, **/commands/**/*.md, **/skills/**/*.md, **/agents/**/*.md, **/hooks/**/*.md, **/output-styles/**/*.md, **/__init__.py, **/CONTRIBUTING.md, **/CODEOWNERS, **/migrations/**, **/.github/workflows/**, **/.github/actions/**"
-alwaysApply: false
----
-
-<!-- SPDX-License-Identifier: MIT -->
-
 # Rule: Systemic-Participation Relations (Companion Sub-Rule)
 
 ## Purpose
 
-Carry the operational detail of M14 systemic participation that the parent rule `rules/systemic-participation.md` anchors. The companion is path-filtered: it loads when the assistant edits a governed-core authoring surface (rule, command, skill, agent, hook, and output-style Markdown files), CI workflows and actions under `.github/`, migrations, a package `__init__.py`, or a contribution surface (`CONTRIBUTING.md`, `CODEOWNERS`). The parent rule retains the canonical directive paragraph, the pre-conditions, the disclosure surface, and the failure-tells catalog; this companion carries the seven sub-section bodies that operationalize the directive at the component-touch surface.
+Carry the operational detail of M14 systemic participation that the parent rule `rules/systemic-participation.md` anchors. The companion is path-filtered: it loads when the assistant edits a governed-core authoring surface (rule, command, skill, agent, hook, and output-style Markdown files), CI workflows and actions under `.github/`, migrations, a package `__init__.py`, or a contribution surface (`CONTRIBUTING.md`, `CODEOWNERS`). The parent rule retains the standard directive paragraph, the pre-conditions, the disclosure surface, and the failure-tells catalog; this companion carries the seven sub-section bodies that operationalize the directive at the component-touch surface.
 
 ## Obligations
 
@@ -26,7 +17,7 @@ Every newly-introduced component declares four relations:
 | **Peers** | Sibling components of the same kind (other tests, other docs, other workflows, other modules) | The reader can answer "what convention does this follow, and what conventions does it bind?" |
 | **Enforcers** | Host quality gates that govern this component (CI workflows, linters, type-checkers, security scans, code review owners) | The reader can answer "what gates pass / fail when this changes?" |
 
-The four relations MUST be declared in two places: inline in the artifact (header comment, frontmatter, or a dedicated `## Bindings` section per `rules/bidirectional-binding.md`) AND in the host's adjacent registry (the index file the host maintains for components of this kind).
+The four relations MUST be declared inline in the artifact, in the form its peers use (header comment, frontmatter, or a `## Bindings` section per `rules/bidirectional-binding.md`), and in the host's adjacent registry (the index file the host maintains for components of this kind) where one exists. Where peers carry no inline declaration, the pull-request description carries it, so the new component does not diverge from them.
 
 ### 2. Sibling-Convention Convergence
 
@@ -37,7 +28,7 @@ Every newly-introduced component **converges with its peers** on every observabl
 - **Frontmatter / header / preamble.** When peers carry a frontmatter contract or a header-comment shape, the new component carries the same contract / shape with the same field set (host-discovered required fields per `rules/host-discovery.md`).
 - **Internal idioms.** The component's body uses the same idioms its peers use — same fixture pattern in tests, same heading hierarchy in docs, same action-pinning policy in CI workflows, same import order in source files, same logging surface in scripts.
 
-**Sibling-convergence threshold.** When the host has at least three peer components of the same kind, the dominant observable convention is the ratified convention; new components honor it. When the host has fewer than three peers, the observable conventions are advisory; the new component adopts one and the choice is recorded in the disclosure ledger so future siblings converge on the same.
+**Sibling-convergence threshold.** When the host has at least three peer components of the same kind, the dominant observable convention is the agreed convention; new components honor it. When the host has fewer than three peers, the observable conventions are advisory; the new component adopts one and the choice is recorded in the disclosure ledger so future siblings converge on the same.
 
 ### 3. Index / Registry Update — Same-Change Discipline
 
@@ -56,11 +47,7 @@ The same-change discipline forbids "I'll add the index entry in a follow-up": th
 
 ### 4. Orphan Prevention — The Three Orphan Classes
 
-An orphan is an artifact satisfying any one of the three conditions enumerated at `rules/canonical-layout.md` §3:
-
-- **No consumer.** Nothing in the host's reference graph reads / imports / executes / links / references the artifact.
-- **No index entry.** The artifact is not listed in the enclosing directory's index where the host maintains one.
-- **No producer attribution.** The artifact carries no provenance — no frontmatter `provenance:` field, no header comment naming the producer, no record in the producer's report.
+An orphan is an artifact that meets any one of the three conditions at `rules/canonical-layout-reporting-tiers.md` §3: no consumer, no index entry, or no producer attribution.
 
 This rule extends the orphan-prevention discipline from `rules/canonical-layout.md` (which governs orphans within multi-step work session outputs) to **every** newly-introduced component in the host project (regardless of whether the component originated from multi-step work or a single-step touch).
 
@@ -76,7 +63,7 @@ Silo recovery: the silo is either (a) merged into the existing component it dupl
 
 ### 6. Retirement Discipline — Symmetric to Introduction
 
-When apothem removes a component, the four relations are unwound:
+When Apothem removes a component, the four relations are unwound:
 
 - **Upstream.** Triggers / dependencies that point at the removed component are updated or removed in the same change-set. A CI workflow's `runs-on` reference to a removed runner; a configuration entry's reference to a removed environment variable.
 - **Downstream.** Consumers that depend on the removed component are updated or removed in the same change-set. Code that imports the removed module; documentation pages that link to the removed page.
@@ -90,19 +77,19 @@ The retirement is **complete** at the change-set boundary. A removed component w
 The host's reference graph is the union of every component's four relations:
 
 - **Connectivity.** Every component is reachable from at least one entry point (the host's main entry, the host's documentation root, the host's CI configuration). Unreachable components are orphans.
-- **Acyclicity (where applicable).** Module dependency graphs that the host's language requires acyclic (Python, ES modules, Rust, Go) honor the constraint. Documentation cross-references may form cycles (forward + back-reference is a feature, not a violation).
+- **Acyclicity (where applicable).** Go rejects import cycles between packages, and Cargo rejects them between crates (dev-dependencies aside). Python and ES modules allow them at the price of partly initialized modules, so there honor the host's import-cycle lint, and add no new cycle where it has none. Documentation cross-references may form cycles (forward + back-reference is a feature, not a violation).
 - **Density.** Sparse references (a component referenced from only one site) are inspected for whether the component is over-isolated or under-developed; dense references (a component referenced from many sites) are inspected for whether the component has become a god-object peer.
 
 The reference-graph state is the host's **systemic invariant**. Every change preserves the invariant or surfaces the invariant change as a finding.
 
 ## Enforcement
 
-Path-filtered (the twelve glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/systemic-participation.md`. The parent rule carries the canonical M14 directive, pre-conditions, disclosure surface, and failure-tells catalog; this companion carries the seven operational sub-sections (four relations, sibling convergence, index/registry update, orphan classes, silo classes, retirement, reference graph).
+Path-filtered (the twelve glob patterns in this rule's `pathFilter` field), always-on at every seriousness level when in scope. Demand-loaded companion to `rules/systemic-participation.md`. The parent rule carries the standard M14 directive, pre-conditions, disclosure surface, and failure-tells catalog; this companion carries the seven operational sub-sections (four relations, sibling convergence, index/registry update, orphan classes, silo classes, retirement, reference graph).
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** ● The four-relations declaration at every newly-introduced host-project component (the §1 table is the operational floor). ● The sibling-convergence walk at §2. ● The index / registry update at §3 across every component class. ● The orphan-recovery and silo-recovery actions at §4 and §5. ● The retirement-discipline unwinding at §6. ● The reference-graph invariant preservation at §7.
 - **Satisfies →** ● the fifteen-mandate registry row **M14 — Ecosystem Systemicity** (operational detail tier). ● `rules/systemic-participation.md` companion-sub-rule anchors.
-- **Established by ↑** ● `rules/systemic-participation.md` (parent-rule anchor). ● the fifteen-mandate registry (ratifies M14). ● the Pre-Emission Gate row 14.
+- **Established by ↑** ● `rules/systemic-participation.md` (parent-rule anchor). ● the fifteen-mandate registry (establishes M14). ● the Pre-Emission Gate row 14.
 - **Gated by ←** ● The path-filter (twelve glob patterns covering the governed-core authoring surfaces, CI workflows and actions, migrations, package inits, and contribution files) — this rule demand-loads only on component touches. ● `rules/systemic-participation.md` baseline (parent rule must be live for the anchors to surface).
 - **Cross-bound with ↔** ↔ `rules/systemic-participation.md` (parent rule; companion-sub-rule anchors bind this companion). ↔ `rules/canonical-layout.md` (M12 — orphan-prevention discipline at §3 of that rule extends through this companion's §4 to all newly-introduced components). ↔ `rules/bidirectional-binding.md` (M10 — the four systemic relations populate the M10 five-direction binding section). ↔ `rules/host-discovery.md` (M1 — sibling-convergence walks the host-discovery surface). ↔ `rules/code-craft-conventions.md` (universal-delegation stub's sibling-convergence enforcement at §2 binds here for code-language artifacts). ↔ `rules/disclosure-ledger.md` (M2 — systemic-participation outcomes recorded in the ledger). ↔ `rules/harness-adapter-shape-schemas.md` (M14 — convergence-vs-divergence at §2).

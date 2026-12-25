@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Detect secrets, PII tokens, and host-specific absolute paths.
 
 Why this scan exists. Three risks live in the same scan because they
@@ -203,6 +201,13 @@ def main(argv: list[str] | None = None) -> int:
     Loads the inventory, runs the secret-pattern, non-banner-email, and
     home-path scans across each narrative record, emits the envelope, and
     prints a per-signal summary.
+
+    Args:
+        argv: The arguments without the program name; None reads the command line.
+
+    Returns:
+        0 when the output was written, whatever it holds; 1 when the inventory is
+        missing.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(

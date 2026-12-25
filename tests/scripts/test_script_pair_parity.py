@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Cross-OS executable parity for shell scripts.
 
 The project ships paired install / update / uninstall and dev / release
@@ -31,13 +29,6 @@ SHELL_SCRIPT_ROOTS: tuple[Path, ...] = (
 # reason the parity requirement does not apply. Keyed by repo-relative
 # POSIX path so the assertion message names the precise script.
 NO_PARITY_EXCEPTIONS: dict[str, str] = {
-    "scripts/inject-header.sh": (
-        "Reflex convenience wrapper that locates a Python interpreter and "
-        "delegates to scripts/inject-header.py; the substantive work is the "
-        "already-cross-platform Python script, which Windows operators invoke "
-        "directly. The wrapper's own docstring states it exists for shell-"
-        "reflex parity, not as the canonical entrypoint."
-    ),
     "src/apothem/hooks/lib/bootstrap.sh": (
         "The Claude Code plugin's hook launcher, which the plugin runs through "
         "bash on every platform, Windows included. No shipped hook "

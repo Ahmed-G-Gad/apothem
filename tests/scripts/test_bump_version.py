@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for scripts/release/bump_version.py.
 
 A release bump touches every version-bearing manifest at once. These tests run

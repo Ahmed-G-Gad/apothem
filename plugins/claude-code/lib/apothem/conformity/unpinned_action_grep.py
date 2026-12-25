@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Flag GitHub Actions workflows that pin actions to mutable refs.
 
 Why this enforcement exists. The production-ready discipline M15 + the
@@ -80,6 +78,10 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     Post-conditions: `result.passed` is True iff every `uses: <action>@<ref>`
     declaration's ref is a 40-character commit SHA, or the action is a
     local in-repo reference exempt from supply-chain pinning.
+
+    Returns:
+        The report, with one finding per reference that is not a commit SHA. A line with
+        the exemption comment is skipped.
     """
     findings: list[Finding] = []
     for line_index, line in enumerate(content.splitlines(), start=1):

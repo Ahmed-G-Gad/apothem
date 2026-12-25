@@ -1,8 +1,6 @@
-# SPDX-License-Identifier: MIT
-
 """Fuzz target: merging Apothem's hooks into a hook file the operator may edit.
 
-Kiro's and GitHub Copilot's ``apothem.json`` and Cursor's ``.cursor/hooks.json``
+Kiro's and GitHub Copilot's ``apothem.json`` and Grok Build's ``.cursor/hooks.json``
 (which a team edits and commits) go through :func:`merge_registration` on
 install and :func:`strip_registration` on uninstall. The first input byte picks
 one of the three templates (byte modulo 3) and whether the file is
@@ -54,8 +52,8 @@ def _rendered(harness: str) -> str:
 
 
 #: The rendered templates, read once: Kiro's list shape, then the event-map
-#: shape of GitHub Copilot and Cursor.
-_RENDERED = tuple(_rendered(name) for name in ("kiro", "github_copilot", "cursor"))
+#: shape of GitHub Copilot and Grok Build.
+_RENDERED = tuple(_rendered(name) for name in ("kiro", "github_copilot", "grok_build"))
 
 
 def _operator_entries(document: object) -> str | None:

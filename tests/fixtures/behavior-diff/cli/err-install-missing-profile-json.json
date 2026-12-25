@@ -15,7 +15,7 @@
       "field": "profile",
       "files_written": [],
       "fix": "Create one with the 'profile init' subcommand of the command you ran, or pass an existing profile with --profile PATH.",
-      "message": "Apothem validation failed.",
+      "message": "No profile was found.",
       "profile_path": "<HOME>/.config/apothem/missing.yaml",
       "reason": "profile file does not exist",
       "safe_value": null
@@ -29,5 +29,5 @@
     "status": "error",
     "warnings": []
   },
-  "stdout": "{\"schema_version\": 1, \"status\": \"error\", \"command\": \"install\", \"harness\": \"claude-code\", \"profile_path\": \"<HOME>/.config/apothem/missing.yaml\", \"project\": null, \"files_written\": [], \"results\": [], \"warnings\": [], \"error\": {\"code\": \"profile.not_found\", \"message\": \"Apothem validation failed.\", \"profile_path\": \"<HOME>/.config/apothem/missing.yaml\", \"field\": \"profile\", \"reason\": \"profile file does not exist\", \"fix\": \"Create one with the 'profile init' subcommand of the command you ran, or pass an existing profile with --profile PATH.\", \"safe_value\": null, \"files_written\": []}}\n"
+  "stdout": "{\"schema_version\": 1, \"status\": \"error\", \"command\": \"install\", \"harness\": \"claude-code\", \"profile_path\": \"<HOME>/.config/apothem/missing.yaml\", \"project\": null, \"files_written\": [], \"results\": [], \"warnings\": [], \"error\": {\"code\": \"profile.not_found\", \"message\": \"No profile was found.\", \"profile_path\": \"<HOME>/.config/apothem/missing.yaml\", \"field\": \"profile\", \"reason\": \"profile file does not exist\", \"fix\": \"Create one with the 'profile init' subcommand of the command you ran, or pass an existing profile with --profile PATH.\", \"safe_value\": null, \"files_written\": []}}\n"
 }

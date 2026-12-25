@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Pack templates
 
 The shapes the six parts take. Placeholders sit in angle brackets. A line that
@@ -97,9 +95,9 @@ them. A symbol the source uses without defining is listed with
 ### E1. <Name> - for W1
 
 Inputs: <values> [§<x> | built from §<x>]
-1. <operation>: <intermediate value>.
+1. <operation>: <intermediate value>. [§<x> | built from §<x>]
 2. ...
-Result: <value>.
+Result: <value>. [§<x> | built from §<x>]
 Arithmetic: <machine-checked, with the calculation run | hand-computed>.
 Sanity check: <what the result should look like, and why> [built from §<x>]
 Slip to watch: <optional; one step where a wrong move is easy> [built from §<x>]
@@ -118,7 +116,7 @@ A) <option> B) <option> C) <option> D) <option>      (choice items only)
 
 ```markdown
 **K1.** <Answer.> [§<x>]
-Why: <one or two sentences.>
+Why: <one or two sentences.> [§<x> | built from §<x>]
 Why the tempting option fails: <the near-miss it echoes> [§<x>]
 ```
 

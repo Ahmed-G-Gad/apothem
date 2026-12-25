@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """``--shard=K/N`` splits the suite into N parts that cover each test once.
 
 ``tests/conftest.py`` adds the option. The CI ``coverage`` check runs the suite

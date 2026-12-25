@@ -2,14 +2,13 @@
 title: "status"
 description: "Referência da CLI para o comando apothem status."
 machineTranslated: true
-sourceHash: "89da63b01cee914c"
+sourceHash: "1e17fefdc5971c3e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Relata o estado de instalação, de verificação e de desvio de cada harness
-registrado.
+Mostra, para cada harness registrado, se ele está instalado, se os arquivos dele
+são válidos e se ainda correspondem ao seu perfil. Não grava nada.
 
-## Sinopse
+## Sintaxe
 
 ```
 apothem status [--profile PATH] [--project PATH]
@@ -17,67 +16,55 @@ apothem status [--profile PATH] [--project PATH]
                [--format plain|json] [--json] [--no-color]
 ```
 
-`status` é um comando de inspeção somente leitura. Ele percorre cada adaptador
-de harness registrado e relata três fatos por harness: se ele está instalado, se
-os seus alvos gerenciados passam na verificação e se a configuração instalada se
-desviou do perfil compartilhado. Ele não grava nada em disco.
+Ele imprime uma linha por harness: `✓` quando os arquivos são válidos, `✗` quando não são, `-` quando
+nada está instalado ou o harness precisa de `--project`. Quando uma instalação exige uma ação, a linha dela
+termina com o comando a executar:
 
-Para cada harness, `status` relata:
+```text
+✓ claude-code  installed, verified, matches the profile
+✓ codex  installed, verified, drifted from the profile; to apply the profile, run: apothem update --harness codex
+✗ qwen-code  installed, not verified, matches the profile; for the cause, run: apothem verify --harness qwen-code
+- kiro needs --project (project-scope harness)
+- opencode  not installed
+```
 
-| Coluna | Significado |
+Com `--json`, cada harness tem estes campos:
+
+| Campo | Significado |
 |---|---|
-| `installed` | A configuração gerenciada do adaptador existe no seu caminho de destino. |
-| `verified` | Os alvos gerenciados do adaptador estão presentes e são válidos. |
-| `drift` | O veredito de fidelidade ao perfil (veja abaixo). |
+| `installed` | Um arquivo de instruções contém o bloco do Apothem, ou uma pasta em que o Apothem instala, em `.apothem/`, contém algum arquivo, mesmo um que você adicionou. Um arquivo criado pelo fornecedor da ferramenta não conta. Depois de uma [desinstalação que não terminou](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish), mais arquivos contam. |
+| `verified` | Os arquivos que o Apothem gerencia estão presentes e são válidos. |
+| `drift` | Como a instalação se compara com o seu perfil, seja qual for o valor de `verified`. |
 
-O valor de `drift` é um dos seguintes:
+| `drift` | Linha em texto simples | Significado |
+|---|---|---|
+| `in-sync` | `matches the profile` | O texto do perfil dentro dos arquivos instalados corresponde ao seu perfil atual. Uma edição em qualquer outro ponto dos arquivos do Apothem não conta: [`apothem diff`](/docs/cli-reference/diff) a mostra. |
+| `drift` | `drifted from the profile` | Já não corresponde: execute `apothem update --harness <name>`. Ou um arquivo que a instalação atual grava tem linhas de marcação a corrigir à mão: uma [linha de marcação BEGIN sem a linha END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker), [dois blocos](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers) ou [linhas de marcação que o Apothem não consegue distinguir do seu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text). [`verify`](/docs/cli-reference/verify) indica o arquivo. |
+| `absent` | `not installed` | Não instalado. |
+| `needs-project` | `needs --project` | Um harness de projeto, e você não passou `--project PATH`. |
+| `unknown` | `drift unknown` | Instalado, mas o perfil padrão não pôde ser carregado. Corrija o perfil. |
+| `error` | O erro e `for the fix, run: apothem doctor` | A verificação do harness falhou. |
 
-| Valor | Significado |
-|---|---|
-| `in-sync` | A configuração instalada carrega, textualmente, o perfil compartilhado recém-projetado. |
-| `drift` | O harness está instalado, mas o conteúdo de perfil projetado nele não corresponde mais ao perfil compartilhado atual, ou um arquivo em que a instalação atual mantém um bloco gerenciado contém um marcador BEGIN que não inicia nenhum bloco inteiro, dois ou mais blocos inteiros entre os marcadores do Apothem, ou pares de marcadores que o Apothem não consegue distinguir do seu texto. Um arquivo que apenas um registro de instalação anterior lista, como o arquivo de regras em um workspace do OpenClaw que a instalação não usa mais, não conta aqui; `apothem verify` e `apothem doctor` o nomeiam. Execute `apothem update` para aplicar o perfil atual; corrija esses marcadores à mão (consulte [Resolução de problemas](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker), [Um arquivo contém dois blocos entre os marcadores do Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers) e [O Apothem não consegue distinguir o bloco dele do seu texto](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)). |
-| `absent` | O harness não está instalado, portanto não há nada a comparar. |
-| `needs-project` | Um harness com escopo de projeto foi relatado sem `--project`, então o seu alvo não pode ser resolvido. Passe `--project PATH` para inspecioná-lo. |
-| `unknown` | O perfil padrão não pôde ser carregado, então um harness instalado não tem nenhuma linha de base com a qual ser comparado. Corrija o perfil para restaurar o veredito de desvio. |
-| `error` | O adaptador falhou ao relatar o seu status. A linha também carrega `outcome: "error"` e uma `message`, e o comando sai com o código 2. |
-
-O desvio é relatado, nunca tratado como erro: `status` sai com 0 mesmo quando um
-ou mais harnesses relatam `drift`. O desvio é um fato sobre a sua configuração,
-não uma falha do comando.
-
-Se o perfil compartilhado padrão não puder ser carregado, o desvio é rebaixado
-para `unknown` nos harnesses instalados (os fatos de instalação e de verificação
-continuam sendo relatados), em vez de abortar a varredura. Um `--profile`
-explícito que não pode ser carregado é um erro do usuário e, em vez disso,
-aborta com um erro estruturado.
-
-O rebaixamento é sempre relatado: `status` imprime um aviso que nomeia o perfil
-e a correção, e o envelope `--json` carrega uma entrada
-`drift_baseline_unavailable` correspondente em `warnings`. Isso importa mais
-quando nenhum harness está instalado — todas as linhas então mostram `absent` e
-não existe nenhuma célula `unknown`, de modo que o aviso é o único sinal de que a
-linha de base nunca foi carregada.
+A divergência não muda o código de saída. Quando o perfil padrão não pode ser carregado,
+`status` ainda informa o restante e imprime um aviso que indica o perfil e
+a correção. Um `--profile` que você passa e que não pode ser carregado é um erro.
 
 ## Opções
 
 | Opção | Descrição |
 |---|---|
-| `--profile PATH` | YAML do perfil compartilhado que seleciona a linha de base do desvio. Sem ele, é usado o perfil padrão (`~/.config/apothem/profile.yaml`). |
-| `--project PATH` | Raiz do projeto para os harnesses com escopo de projeto. Sem ela, os harnesses com escopo de projeto relatam `needs-project`. |
-| `--quiet`, `-q` | Suprime a saída informativa; apenas erros são emitidos. |
-| `--verbose`, `-v` | Aceito por consistência com os outros comandos; este comando não imprime nenhuma saída adicional. |
+| `--profile PATH` | Perfil com que comparar (padrão: `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Pasta do projeto, para harnesses de projeto. |
+| `--quiet`, `-q` | Imprime apenas erros. |
+| `--verbose`, `-v` | Aceita por consistência; não imprime nada a mais. |
 | `--format plain\|json` | Formato de saída (padrão: `plain`). |
-| `--json` | Abreviação de `--format json`. |
+| `--json` | Atalho para `--format json`. |
 | `--no-color` | Desativa os códigos de cor ANSI na saída. |
 | `-h`, `--help` | Mostra a ajuda e sai. |
 
 ## Saída JSON
 
-O envelope `--json` carrega uma linha de resultado por harness registrado. Cada
-linha carrega as chaves documentadas `harness`, `installed`, `verified` e
-`drift`. `warnings` fica vazio em uma varredura limpa; quando o perfil padrão
-não pôde ser carregado, ele carrega uma entrada `drift_baseline_unavailable` com
-`path`, `code`, `reason` e `fix`.
+Uma linha em `results` por harness registrado:
 
 ```json
 {
@@ -95,7 +82,7 @@ não pôde ser carregado, ele carrega uma entrada `drift_baseline_unavailable` c
       "drift": "in-sync"
     },
     {
-      "harness": "cursor",
+      "harness": "grok-build",
       "installed": false,
       "verified": false,
       "drift": "needs-project"
@@ -106,30 +93,28 @@ não pôde ser carregado, ele carrega uma entrada `drift_baseline_unavailable` c
 }
 ```
 
-Isolamento de falhas por adaptador: se um único adaptador lançar uma exceção ao
-relatar o seu status, a linha desse harness carrega `outcome: "error"` e uma
-`message`, os harnesses restantes continuam relatando normalmente, e o processo
-sai com o código 2.
+- Quando a verificação de um harness falha, a linha dele tem `"outcome": "error"` e uma
+  `message`, e os outros harnesses continuam sendo informados.
+- Quando o perfil padrão não pode ser carregado, `warnings` tem uma
+  entrada `drift_baseline_unavailable` com `path`, `code`, `reason` e `fix`.
 
 ## Exemplos
 
 ```bash
 apothem status
-apothem status --project .
-apothem status --json
+apothem status --project . --json
 ```
 
 ## Códigos de saída
 
 | Código | Significado |
 |---|---|
-| 0 | Status relatado (o desvio é relatado, não é um erro) |
-| 1 | Erro de validação esperado (`--profile` inválido, ou um caminho de `--project` que não existe) |
-| 2 | Pelo menos um adaptador falhou ao relatar o seu status |
-| 64 | Erro de uso: uma opção ou um comando desconhecido, ou um valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
+| 0 | Status informado, com ou sem divergência. |
+| 1 | O `--profile` é inválido, ou a pasta de `--project` não existe. |
+| 2 | A verificação de pelo menos um harness falhou. |
+| 64 | Erro de uso: opção ou comando desconhecido, ou valor de opção ausente ou inválido. Com `--json`, o erro é um envelope JSON com o código `cli.usage`. |
 
 ## Veja também
 
-- [apothem verify](/docs/cli-reference/verify) — verifica a instalação de um adaptador de harness
-- [apothem diff](/docs/cli-reference/diff) — mostra uma prévia das alterações pendentes de um harness
-- [apothem harnesses](/docs/cli-reference/harnesses) — lista e inspeciona os harnesses registrados
+- [apothem verify](/docs/cli-reference/verify): verificar um harness, com o motivo de cada falha
+- [apothem diff](/docs/cli-reference/diff): prévia do que uma instalação mudaria

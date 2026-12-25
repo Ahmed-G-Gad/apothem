@@ -1,6 +1,4 @@
-# SPDX-License-Identifier: MIT
-
-"""Per-agent MCP grants for the Claude Code engine install.
+"""Per-agent MCP grants for the Claude Code CLI install.
 
 A Claude Code subagent that declares an explicit ``tools`` list reaches an MCP
 tool only when an entry names the server; the documented form is
@@ -33,6 +31,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Final
 
+from apothem.lib.agent_turns import with_turn_limit
 from apothem.lib.frontmatter import split_frontmatter
 
 #: An MCP server name a grant may carry, spelled as ``/mcp`` shows it: letters,
@@ -76,6 +75,20 @@ def normalize_grants(raw: object) -> dict[str, tuple[str, ...]]:
 
     Empty server lists are dropped. A malformed agent or server name raises, so a
     mapping that skipped schema validation still cannot widen a grant.
+
+    Args:
+        raw: The profile's ``agent_mcp_servers`` value; None means no grants.
+
+    Returns:
+        The grants in agent-name order, without agents whose list is empty.
+
+    Raises:
+        ValueError: *raw* is not a mapping, a value is not a list, or an agent or server
+            name is malformed.
+
+    Example:
+        >>> normalize_grants({"reviewer": ["github", "docs", "docs"], "writer": []})
+        {'reviewer': ('docs', 'github')}
     """
     if raw is None:
         return {}
@@ -107,6 +120,13 @@ def tool_entries(servers: Iterable[str]) -> list[str]:
     Each name is rendered the way Claude Code spells it in tool names, with
     ``:`` and ``.`` written as ``_`` (``plugin:a:b`` becomes
     ``mcp__plugin_a_b__*``), so a name pasted from ``/mcp`` matches.
+
+    Returns:
+        One wildcard entry per distinct server; an empty list for no servers.
+
+    Example:
+        >>> tool_entries(["plugin:a:b", "github"])
+        ['mcp__github__*', 'mcp__plugin_a_b__*']
     """
     spelled = {_TOOL_NAME_UNSAFE.sub("_", name) for name in servers}
     return [f"mcp__{name}__*" for name in sorted(spelled)]
@@ -114,7 +134,19 @@ def tool_entries(servers: Iterable[str]) -> list[str]:
 
 @contextmanager
 def agent_mcp_grants(raw: object) -> Iterator[None]:
-    """Render agents with the grants in *raw* for the length of the block."""
+    """Render agents with the grants in *raw* for the length of the block.
+
+    Args:
+        raw: The profile's ``agent_mcp_servers`` value; None clears every grant for the
+            block.
+
+    Yields:
+        Nothing; :func:`claude_agent_text` reads the grants while the block runs, and
+        the earlier grants return when it ends.
+
+    Raises:
+        ValueError: *raw* is malformed (see :func:`normalize_grants`).
+    """
     token = _GRANTS.set(normalize_grants(raw))
     try:
         yield
@@ -123,15 +155,26 @@ def agent_mcp_grants(raw: object) -> Iterator[None]:
 
 
 def claude_agent_text(source_path: Path) -> str:
-    """Render an agent for ``~/.claude/agents/``, adding its granted MCP entries.
+    """Render an agent for Claude Code with its MCP grants and turn limit.
 
-    Returns the source text unchanged unless the active grants list this agent
-    and its frontmatter has an explicit single-line ``tools`` value. Then the
-    ``mcp__<server>__*`` entries not already present are appended, sorted, in
-    the quoting the line already uses. Nothing else in the file changes.
+    The source text is returned unchanged unless the profile names this agent. A grant
+    needs an explicit single-line ``tools`` value: the ``mcp__<server>__*`` entries not
+    already present are appended, sorted, in the quoting the line already uses. A turn
+    limit replaces the ``maxTurns`` number (:mod:`apothem.lib.agent_turns`). Nothing
+    else in the file changes.
+
+    Args:
+        source_path: The shipped agent file; its stem is the agent name both use.
+
+    Returns:
+        The agent file's full text.
     """
     text = source_path.read_text(encoding="utf-8")
-    servers = (_GRANTS.get() or {}).get(source_path.stem)
+    return with_turn_limit(_with_grants(text, source_path.stem), source_path.stem)
+
+
+def _with_grants(text: str, agent: str) -> str:
+    servers = (_GRANTS.get() or {}).get(agent)
     if not servers:
         return text
     split = split_frontmatter(text)
@@ -160,6 +203,16 @@ def grant_problems(agents_dir: Path, raw: object) -> list[str]:
 
     A grant names an agent that does not exist, or one whose source has no
     explicit ``tools`` line (which inherits every tool and so is not narrowed).
+
+    Args:
+        agents_dir: The folder of shipped agent files, one ``<agent>.md`` each.
+        raw: The profile's ``agent_mcp_servers`` value.
+
+    Returns:
+        The messages in agent-name order; empty when every grant takes effect.
+
+    Raises:
+        ValueError: *raw* is malformed (see :func:`normalize_grants`).
     """
     problems: list[str] = []
     for agent in normalize_grants(raw):

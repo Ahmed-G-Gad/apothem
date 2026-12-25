@@ -1,208 +1,156 @@
 ---
-title: "متغيّرات بيئة المُثبِّت"
-description: "تحكّم في مُثبِّت السكربت (الوجهة، والمصدر، وإطار العمل، والملف التعريفي، والتحقّق) بمتغيّرات البيئة."
+title: "متغيّرات بيئة المثبِّت"
+description: "تحكَّم في مثبِّت السكربت (الوجهة والمصدر والمساعد البرمجي والملف التعريفي والتحقّق) بواسطة متغيّرات البيئة."
 machineTranslated: true
-sourceHash: "f5d1eb6e485611e5"
+sourceHash: "1e1428a21fa03fb1"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-الهدف: التحكّم في <bdi>`install.sh`</bdi> / <bdi>`install.ps1`</bdi> دون تحرير السكربت،
-بضبط متغيّرات البيئة قبل تشغيله.
+اضبط هذه المتغيّرات قبل أن تشغّل `install.sh` أو `install.ps1` لتغيّر ما
+يثبِّته، وأين، وكيف يفحص التنزيل. ويقرأ سكربتا
+[التحديث](/docs/install/updating#update-an-installer-setup) و[إلغاء التثبيت](/docs/install/uninstalling#remove-apothem-itself) المتغيّرات
+التي تنطبق عليهما.
 
-## المتطلّبات المسبقة
+## اضبط متغيّرًا
 
-- صدفة <bdi>POSIX</bdi> (<bdi>`bash`</bdi>) أو <bdi>PowerShell 5.1+</bdi>. تُشغِّل
-  أمثلة <bdi>PowerShell</bdi> أدناه الأمر <bdi>`pwsh`</bdi>
-  (<bdi>PowerShell 7+</bdi>). وفي <bdi>Windows PowerShell 5.1</bdi> شغِّل بدلًا من
-  ذلك الأمر
-  <bdi>`powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`</bdi>.
-- تُقرأ المتغيّرات مرة واحدة في بداية المُثبِّت، لذا اضبطها في الأمر نفسه (أو
-  صدِّرها أولًا)، ثم شغِّل المُثبِّت.
+على macOS وLinux وWSL2 وBSD تصلح أي صدفة POSIX. ضع المتغيّر في
+الأمر نفسه. وفي أمر الأنبوب يوضع قبل `sh`، لا قبل `curl`:
 
-## متغيّرات المُثبِّت
+```bash
+APOTHEM_HARNESS=codex sh install.sh
+curl -fsSL https://apothem.ahmedgad.com/install.sh | APOTHEM_HARNESS=codex sh
+```
 
-| المتغيّر | يتحكّم في | القيمة الافتراضية |
+في <bdi>PowerShell 5.1</bdi> أو أحدث، اضبطه على `$env:` أولًا. يبقى مضبوطًا حتى تغلق
+الجلسة:
+
+```powershell
+$env:APOTHEM_HARNESS = 'codex'
+pwsh -NoProfile -File install.ps1
+```
+
+ليس في <bdi>Windows PowerShell 5.1</bdi> الأمر `pwsh`: شغِّل
+`powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1` بدلًا منه.
+
+## متغيّرات المثبِّت
+
+| المتغيّر | ما يضبطه | الافتراضي |
 | --- | --- | --- |
-| <bdi>`APOTHEM_HOME`</bdi> | وجهة التثبيت لشجرة المصدر؛ ويجب أن يكون مجلدًا لا يكتب فيه أحد سواك (انظر أدناه)، وتُحذِّر المُثبِّتات حين يستطيع غيرك الكتابة فيه أو في المجلد الذي يحويه | <bdi>`$HOME/.apothem`</bdi> |
-| <bdi>`APOTHEM_REPO`</bdi> | مستودع <bdi>Git</bdi> البعيد المراد استنساخه؛ وتُرفَض القيمة التي تبدأ بـ <bdi>`-`</bdi> | <bdi>`https://github.com/ahmed-g-gad/apothem`</bdi> |
-| <bdi>`APOTHEM_REF`</bdi> | مرجع <bdi>Git</bdi> المراد سحبه؛ وغير المضبوط يَحُلّ أحدث وسم <bdi>`vMAJOR.MINOR.PATCH`</bdi> موقَّع، وقيمة الوسم تثبّته، و<bdi>`main`</bdi> يختار الفرع المتحرّك. ويُجهَض التثبيت عند أي مرجع ليس وسمًا، مثل <bdi>`main`</bdi>، ما لم يُضبَط <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi> | غير مضبوط (أحدث وسم موقَّع) |
-| <bdi>`APOTHEM_ALLOW_UNVERIFIED`</bdi> | عند ضبطه على <bdi>`1`</bdi> يُخفِّض فشل فحص الوسم في مسار الاستنساخ من إجهاض فادح إلى تحذير، ويسمح بـ <bdi>`APOTHEM_VERIFY=checksum`</bdi>؛ أما مسار <bdi>`release`</bdi> فلا يُخفَّض أبدًا، ولا يتخطّى أي إعداد الفحصَ الذي يتأكّد من أن الوسم الموقَّع هو الوسم المسمّى للإصدار، لكن بما أنه يُمرِّر وسمًا غير موقَّع، أو موقَّعًا بمفتاح آخر، فإن ذلك الفحص لا يحمي إلا الوسوم التي تحمل توقيع مفتاح المشرف | <bdi>`0`</bdi> (يتحقّق، ويرفض عند الفشل) |
-| <bdi>`APOTHEM_VERIFY`</bdi> | <bdi>`auto`</bdi> يستخدم <bdi>`release`</bdi> حين يكون <bdi>`cosign`</bdi> على <bdi>`PATH`</bdi> ولا يكون <bdi>`APOTHEM_HOME`</bdi> نسخة <bdi>git</bdi> مُستنسَخة، و<bdi>`signature`</bdi> فيما عدا ذلك؛ و<bdi>`release`</bdi> يُثبِّت أرشيف المنصّة بعد أن يحمل الوسم توقيع مفتاح المشرف، ويؤكّد <bdi>cosign</bdi> أن سير عمل الإصدار وقّع <bdi>`SHA256SUMS`</bdi> في تشغيل على إيداع الوسم، وتطابق بصمة <bdi>SHA-256</bdi> للأرشيف ما فيه؛ و<bdi>`signature`</bdi> يفحص توقيع <bdi>GPG</bdi> لوسم الإصدار مقابل مفتاح المشرف المثبَّت؛ و<bdi>`checksum`</bdi> يُثبِّت الأرشيف بعد فحص <bdi>SHA-256</bdi> وحده ويحتاج إلى <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>. وضع المجموع الاختباري لا يتحقّق من الإصدار. فملف <bdi>SHA256SUMS</bdi> يأتي من الإصدار نفسه الذي يأتي منه الأرشيف، لذا لا يُثبت التطابق إلا أن التنزيل غير تالف؛ ومن يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين. | <bdi>`auto`</bdi> |
-| <bdi>`APOTHEM_ALLOW_DOWNGRADE`</bdi> | عند ضبطه على <bdi>`1`</bdi> يسمح للمثبّت أو لنص التحديث بنقل <bdi>`APOTHEM_HOME`</bdi> إلى إصدار أقدم من الموجود فيه، كما يفعل <bdi>`--allow-downgrade`</bdi> (<bdi>`-AllowDowngrade`</bdi> على Windows)؛ راجع [الانتقال إلى إصدار أقدم](#moving-to-an-older-release) | <bdi>`0`</bdi> (يُرفض الإصدار الأقدم) |
-| <bdi>`APOTHEM_RELEASE_BASE`</bdi> | قاعدة التنزيل لوضعَي <bdi>`release`</bdi> و<bdi>`checksum`</bdi> | <bdi>`<APOTHEM_REPO>/releases/download`</bdi> |
-| <bdi>`APOTHEM_SOURCE`</bdi> | شجرة مصدر محلية صريحة تُستخدَم بدلًا من الاستنساخ | غير مضبوط (استنساخ) |
-| <bdi>`APOTHEM_HARNESS`</bdi> | إطار العمل ذو نطاق المستخدم المراد تثبيته (<bdi>`antigravity`</bdi>، <bdi>`claude-code`</bdi>، <bdi>`codex`</bdi>، <bdi>`hermes`</bdi>، <bdi>`open-claw`</bdi>، <bdi>`opencode`</bdi>، <bdi>`qwen-code`</bdi>). لا يمرّر المُثبِّت <bdi>`--project`</bdi>، لذا يفشل إطار العمل ذو نطاق المشروع بالرمز <bdi>`project.required`</bdi>؛ ثبِّت تلك الأُطُر بعد ذلك بالأمر <bdi>`apothem install --harness NAME --project PATH`</bdi>. | <bdi>`claude-code`</bdi> |
-| <bdi>`APOTHEM_PROFILE`</bdi> | مسار ملف <bdi>YAML</bdi> للملف التعريفي المشترك | <bdi>`$HOME/.config/apothem/profile.yaml`</bdi> |
-| <bdi>`APOTHEM_SKIP_VERIFY`</bdi> | يتخطّى خطوة التحقّق اللاحقة للتثبيت عند ضبطه على <bdi>`1`</bdi> | <bdi>`0`</bdi> (يعمل التحقّق) |
-| <bdi>`APOTHEM_AUTO_INSTALL_DEPS`</bdi> | يُثبِّت المتطلّبات المسبقة المفقودة <bdi>`click`</bdi> / <bdi>`rich`</bdi> تلقائيًا، دون مطالبة، عند ضبطه على <bdi>`1`</bdi> | <bdi>`0`</bdi> (يطالب، أو يرفض في أنبوب غير تفاعلي) |
-| <bdi>`APOTHEM_BIN_DIR`</bdi> | دليل غلاف الأمر <bdi>`apothem`</bdi> الذي يضعه المُثبِّت | <bdi>`$HOME/.local/bin`</bdi> (<bdi>POSIX</bdi>)؛ <bdi>`%LOCALAPPDATA%\Microsoft\WindowsApps`</bdi> (<bdi>Windows</bdi>) |
-| <bdi>`NO_COLOR`</bdi> | يُطفئ الخرج الملوَّن عند ضبطه على أي قيمة ([<bdi>no-color.org</bdi>](https://no-color.org/))؛ ويكون التلوين مُطفأً أيضًا كلما لم يكن الخرج طرفية (أنبوب، أو ملف، أو سجلّ <bdi>CI</bdi>) | غير مضبوط (التلوين على طرفية تفاعلية فقط) |
+| `APOTHEM_HOME` | مجلد شجرة مصدر Apothem. يجب ألا يستطيع الكتابة فيه غيرك (راجع [أبقِه خاصًّا بك](#أبقِ-apothem_home-خاصًّا-بك)). | `$HOME/.apothem` |
+| `APOTHEM_REF` | وسم الإصدار المراد تثبيته، من [صفحة الإصدارات](https://github.com/ahmed-g-gad/apothem/releases). يُفحَص الوسم المثبَّت (pinned) بالطريقة نفسها. `main` هو الفرع المتحرّك ويحتاج إلى `APOTHEM_ALLOW_UNVERIFIED=1`. | غير مضبوط (أحدث وسم `vMAJOR.MINOR.PATCH` موقَّع) |
+| `APOTHEM_VERIFY` | كيف يُفحَص الإصدار: `auto` أو `release` أو `signature` أو `checksum` (راجع [اختر فحص الإصدار](#اختر-فحص-الإصدار)). | `auto` |
+| `APOTHEM_ALLOW_UNVERIFIED` | `1` يحوّل فشل فحص الوسم إلى تحذير، ويسمح بالقيمة `APOTHEM_REF=main` و`APOTHEM_VERIFY=checksum`. | `0` |
+| `APOTHEM_ALLOW_DOWNGRADE` | `1` يسمح بإصدار أقدم من الذي في `APOTHEM_HOME`، كما يفعل `--allow-downgrade` (`-AllowDowngrade` على Windows) (راجع [الرجوع إلى إصدار أقدم](#الرجوع-إلى-إصدار-أقدم)). | `0` |
+| `APOTHEM_REPO` | عنوان git الذي يُثبَّت منه: `file` أو `git` أو `http` أو `https` أو `ssh`، أو مجلد محلي أو حزمة git (bundle). يبدأ المسار النسبي من مجلدك الحالي. وتُرفَض القيمة التي تبدأ بالرمز `-`. | `https://github.com/ahmed-g-gad/apothem` |
+| `APOTHEM_RELEASE_BASE` | العنوان الذي يُنزَّل منه أرشيف الإصدار. | `<APOTHEM_REPO>/releases/download` |
+| `APOTHEM_SOURCE` | شجرة مصدر محلية تُستعمَل بدلًا من التنزيل (راجع [التثبيت من شجرة مصدر محلية](#التثبيت-من-شجرة-مصدر-محلية)). | غير مضبوط |
+| `APOTHEM_HARNESS` | المساعد البرمجي ذو نطاق المستخدم المراد تثبيته: `antigravity` أو `claude-code` أو `cline` أو `codex` أو `deepseek-harness` أو `hermes` أو `open-claw` أو `opencode` أو `qwen-code`. أما البقية فتحتاج إلى مجلد مشروع لا يمرّره المثبِّت، فتتوقف برسالة `project.required`: [ثبِّتها بعد ذلك](#بعد-التثبيت). | `claude-code` |
+| `APOTHEM_INCLUDE_ABSENT` | `1` يثبِّت ملفات المساعد البرمجي حتى حين لا توجد أداته على هذا الجهاز. | غير مضبوط (يتخطّاه) |
+| `APOTHEM_PROFILE` | مسار الملف التعريفي المشترك. | `$HOME/.config/apothem/profile.yaml` |
+| `APOTHEM_SKIP_VERIFY` | `1` يتخطّى الفحص بعد التثبيت. | `0` |
+| `APOTHEM_AUTO_INSTALL_DEPS` | `1` يثبِّت `click` أو `rich` الناقص بواسطة pip دون أن يسأل. | `0` (يسأل؛ ولا يستطيع <bdi>`curl ... \| sh`</bdi> أن يسأل، فيتوقف ويطبع أمر pip) |
+| `APOTHEM_BIN_DIR` | مجلد الأمر `apothem`. | `$HOME/.local/bin`؛ وعلى Windows `%LOCALAPPDATA%\Microsoft\WindowsApps` |
+| `NO_COLOR` | أي قيمة غير فارغة [توقف الخرج الملوّن](https://no-color.org/). | غير مضبوط (اللون في الطرفية التفاعلية فقط) |
 
-يتقدّم <bdi>`APOTHEM_SOURCE`</bdi> على الاستنساخ: عند ضبطه على نسخة مسحوبة تحتوي
-على <bdi>`src/apothem`</bdi>، يستخدمها المُثبِّت مباشرةً، ولا يمسّ
-<bdi>`APOTHEM_REPO`</bdi> / <bdi>`APOTHEM_REF`</bdi> أبدًا، ويتخطّى حلّ الوسم
-والتحقّق من التوقيع (لا يُجلَب شيء للتحقّق منه).
+## اختر فحص الإصدار
 
-<bdi>`APOTHEM_SOURCE`</bdi>، وتشغيل سكربت المُثبِّت الخاص بنسخة مسحوبة عبر مساره (من
-أي مجلد)، هما الطريقتان الوحيدتان لاستخدام شجرة محلية. أما الأمر ذو السطر الواحد
-المُمرَّر عبر أنبوب (<bdi>`curl
-... | sh`</bdi>، <bdi>`irm ... | iex`</bdi>) فلا يستخدم شجرة محلية أبدًا: إنه يتجاهل
-المجلد الحالي والمجلدات الأم له، ويجلب الإصدار ويتحقّق منه. وتُبقي المُثبِّتات
-والمُحدِّثات وأدوات إزالة التثبيت، وأغلفة <bdi>`apothem`</bdi>، ومُشغِّل <bdi>npm</bdi>،
-والخطّافات، وعمليات المُدقِّقات في بوابة المطابقة، المجلدَ الحالي خارج مسار بحث
-الوحدات في <bdi>Python</bdi>. أما أمر <bdi>`python -m apothem`</bdi> الذي تكتبه بنفسك
-فلا يفعل ذلك: إذ يقرأ <bdi>`-m`</bdi> الوحدات من المجلد الحالي أولًا.
+يختار `APOTHEM_VERIFY` ما يجب أن ينجح قبل أن يتغيّر أي شيء في `APOTHEM_HOME`.
+يشرح [نموذج الثقة](/docs/install#trust-model) الفحوص، ويشرح
+[حلّ المشكلات](/docs/install/troubleshooting#the-installer-stops-the-maintainer-public-key-is-not-in-the-local-keyring)
+كيف تستورد مفتاح المشرف على المشروع الذي تحتاج إليه الثلاثة الأولى.
 
-لا يمرّر أي مُشغِّل (المُثبِّتات، والمُحدِّثات، وأدوات إزالة التثبيت، وغلافا
-<bdi>`apothem`</bdi> لـ <bdi>POSIX</bdi> و<bdi>Windows</bdi>، ومُشغِّل <bdi>npm</bdi>) المُدخَلات
-الفارغة والنسبية في <bdi>`PYTHONPATH`</bdi> الخاص بك إلى المحرّك. ويجب أن يكون
-المُدخَل المُبقى عليه مسارًا كاملًا: على <bdi>Windows</bdi> مسار محرّك أقراص مثل
-<bdi>`C:\lib`</bdi> أو مسار شبكة، وفي غيره مسارًا يبدأ بـ <bdi>`/`</bdi>. ويُسقَط
-المسار المُجذَّر <bdi>`\lib`</bdi> والمسار النسبي لمحرّك الأقراص <bdi>`C:lib`</bdi>. وتسأل
-سكربتات <bdi>sh</bdi> نسخة <bdi>Python</bdi> التي تُشغِّلها عن الصيغة التي تقرؤها، ويُبقي
-غلاف <bdi>`apothem`</bdi> الذي تكتبه تلك الصيغة. فنسخة <bdi>Python</bdi> لـ <bdi>Windows</bdi>
-(المعتادة تحت <bdi>Git Bash</bdi>) تتلقّى مسارات المحرّك بصيغة <bdi>Windows</bdi>،
-مفصولة بـ <bdi>`;`</bdi>، ولا تُبقي إلا مسارات محرّكات الأقراص والشبكة من
-<bdi>`PYTHONPATH`</bdi> الخاص بك. أما نسخة <bdi>Python</bdi> لـ <bdi>POSIX</bdi>، بما فيها
-<bdi>`python3`</bdi> الخاص بـ <bdi>Cygwin</bdi> و<bdi>MSYS2</bdi>، فتتلقّى مسارات <bdi>POSIX</bdi>
-مفصولة بـ <bdi>`:`</bdi> ولا تُبقي إلا المُدخَلات التي تبدأ بـ <bdi>`/`</bdi>. ولا تقرأ
-أوامر <bdi>`git`</bdi> في المُثبِّتات التي لا تعمل على نسخة مُستنسَخة مستودعًا في
-المجلد الحالي.
+| القيمة | ما يُفحَص | يحتاج إلى |
+| --- | --- | --- |
+| `auto` | `release` حين يكون `cosign` في `PATH` ولا يكون `APOTHEM_HOME` نسخة git مستنسَخة، وإلا `signature`. والمرجع (ref) مثل `main` يستعمل `signature` دائمًا. | `gpg` |
+| `release` | توقيع الوسم، وإثبات cosign أن سير عمل الإصدار وقّع `SHA256SUMS` لإيداع الوسم، وقيمة SHA-256 للأرشيف | `gpg` وcosign ووسم `vMAJOR.MINOR.PATCH` |
+| `signature` | توقيع الوسم مقابل مفتاح المشرف على المشروع | `gpg` |
+| `checksum` | قيمة SHA-256 للأرشيف فقط | `APOTHEM_ALLOW_UNVERIFIED=1` ووسم `vMAJOR.MINOR.PATCH` |
 
-تعمل أوامر <bdi>`git`</bdi> تلك من مجلد مؤقّت فارغ يُنشئه المُثبِّت للتشغيل، لذا لم
-يَعُد المسار النسبي في متغيّر بيئة لـ <bdi>git</bdi> (<bdi>`GIT_SSH`</bdi>، و<bdi>`GIT_ASKPASS`</bdi>
-وما شابههما) يشير إلى حيث كان يشير من قبل. استخدم مسارًا مطلقًا في تلك المتغيّرات.
-أما <bdi>`APOTHEM_REPO`</bdi> النسبي الذي يسمّي مجلدًا أو ملفًا (مثل حزمة <bdi>git</bdi>)
-فلا يزال يُحَلّ من المجلد الذي بدأت منه.
+وضع المجموع الاختباري لا يتحقّق من الإصدار. يأتي SHA256SUMS من الإصدار
+نفسه الذي يأتي منه الأرشيف، فالتطابق يثبت فقط أن التنزيل غير تالف؛ ومن
+يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين.
 
-تتجاهل المُثبِّتات متغيّرات بيئة <bdi>git</bdi> التي تعيد توجيه <bdi>git</bdi>
-(<bdi>`GIT_DIR`</bdi>، و<bdi>`GIT_WORK_TREE`</bdi>، و<bdi>`GIT_INDEX_FILE`</bdi> وما شابهها)،
-وتتوقّف حين يبدأ <bdi>`APOTHEM_REPO`</bdi> بـ <bdi>`-`</bdi>، حتى لا تُقرأ القيمة على أنها
-خيار لـ <bdi>git</bdi>.
+يمرّر `APOTHEM_ALLOW_UNVERIFIED=1` وسمًا غير موقَّع، أو موقَّعًا بمفتاح آخر،
+مع تحذير. استعمله فقط للتثبيت المحلي أو المعزول عن الشبكة، أو لإصدار
+سابق لتوقيع الوسوم. وهو لا يخفّف `release` أبدًا، فعلى جهاز
+فيه cosign اضبط `APOTHEM_VERIFY=signature` أيضًا:
 
-وتمسح المُثبِّتات والمُحدِّثات أيضًا <bdi>`GIT_CONFIG`</bdi> و<bdi>`GIT_CONFIG_GLOBAL`</bdi>
-و<bdi>`GIT_CONFIG_SYSTEM`</bdi>، حتى لا تستطيع قيمة موروثة من بيئتك توجيه <bdi>git</bdi>
-إلى ملف إعداد آخر، وكذلك <bdi>`GIT_ATTR_SOURCE`</bdi>، الذي قد يجعل <bdi>git</bdi> يقرأ
-السمات من شجرة غير شجرة العمل والفهرس اللذين تقرؤهما الفحوص (ويُفرَّغ
-<bdi>`attr.tree`</bdi> في إعدادك الخاص في كل أمر <bdi>git</bdi> يعمل على نسخة مُستنسَخة
-للسبب نفسه، وكذلك <bdi>`core.attributesFile`</bdi>، فلا يقرأ <bdi>git</bdi> ملف السمات الذي
-يسمّيه ولا <bdi>`~/.config/git/attributes`</bdi>، اللذين قد تسمّي وحدات الماكرو فيهما
-مُرشِّحًا لا تراه الفحوص). وإن ضبطت أحدها، يتجاهله المُثبِّت؛
-وتعيده سكربتات <bdi>PowerShell</bdi> عند انتهاء التشغيل، فيترك تشغيل
-<bdi>`irm ... | iex`</bdi> جلستك كما كانت. ويبقى <bdi>`GIT_CONFIG_NOSYSTEM`</bdi> كما ضبطته:
-فهو لا يفعل إلا أن يمنع <bdi>git</bdi> من قراءة إعداد النظام. ولا يزال <bdi>git</bdi> يقرأ
-إعدادك العام الخاص (<bdi>`~/.gitconfig`</bdi> أو <bdi>`$XDG_CONFIG_HOME/git/config`</bdi>)
-وإعداد النظام من الأماكن التي يبحث فيها دائمًا، و<bdi>`git`</bdi> و<bdi>`gpg`</bdi>
-و<bdi>`cosign`</bdi> هي البرامج التي يعثر عليها <bdi>`PATH`</bdi> الخاص بك. وتثق المُثبِّتات
-بها كما وُجدت، ولذلك تثق بذلك الإعداد.
+```bash title="Continue past a failed tag check"
+APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 sh install.sh
+```
 
-وتضبط المُثبِّتات والمُحدِّثات أيضًا أربعة متغيّرات لـ <bdi>git</bdi> طوال التشغيل.
-<bdi>`GIT_NO_REPLACE_OBJECTS=1`</bdi> يمنع <bdi>git</bdi> من استبدال كائن بآخر عبر مراجع
-الاستبدال. و<bdi>`GIT_NO_LAZY_FETCH=1`</bdi> يمنع <bdi>git</bdi> من جلب كائن مفقود من
-المستودع البعيد من تلقاء نفسه أثناء قراءته نسخة مُستنسَخة.
-و<bdi>`GIT_ALLOW_PROTOCOL=file:git:http:https:ssh`</bdi> لا يسمح إلا بوسائل النقل
-الخمس تلك لكل أمر <bdi>git</bdi> في التشغيل، فلا تستطيع قيمة في بيئتك توسيع القائمة،
-ولا يستطيع عنوانٌ جعل <bdi>git</bdi> يُشغِّل برنامجًا مساعدًا مثل <bdi>`ext::`</bdi>.
-ويجب أن يستخدم <bdi>`APOTHEM_REPO`</bdi> إحداها؛ والمسار المحلي يُعَدّ <bdi>`file`</bdi>.
-و<bdi>`GIT_ATTR_NOSYSTEM=1`</bdi> يمنع <bdi>git</bdi> من قراءة ملف سمات النظام، الذي قد
-تسمّي وحدات الماكرو فيه مُرشِّحًا. وتعيد سكربتات <bdi>PowerShell</bdi> المتغيّرات الأربعة
-كلها إلى ما كانت عليه عند انتهاء التشغيل. كما
-تقرأ خرج <bdi>git</bdi> بترميز <bdi>UTF-8</bdi> طوال التشغيل، أيًّا كانت صفحة الترميز في
-وحدة التحكّم لديك، وتعيد إعداد وحدة التحكّم عند انتهاء التشغيل.
+الوسم الموقَّع الذي يسمّي إصدارًا آخر يوقف التثبيت دائمًا. ومع ضبط هذا
+المتغيّر لا يحمي ذلك إلا الوسوم الموقَّعة بمفتاح المشرف على المشروع.
 
-يجب أن يكون <bdi>`APOTHEM_HOME`</bdi> مجلدًا لا يستطيع أحد سواك الكتابة فيه. فمن
-يستطيع الكتابة فيه يستطيع تغيير الشيفرة التي يُشغِّلها الأمر <bdi>`apothem`</bdi>. وعلى
-<bdi>Windows</bdi>، يستطيع كل مستخدم يسجّل الدخول إلى الحاسوب تغيير المجلد المُنشأ في
-جذر محرّك أقراص، مثل <bdi>`C:\apothem`</bdi>، وفق الأذونات الافتراضية لـ
-<bdi>Windows</bdi>. أبقِه تحت مجلد المستخدم الخاص بك، كما هو الافتراضي. وتُحذِّر
-سكربتات التثبيت والتحديث، بما فيها التشغيلات التجريبية، دون أن تتوقّف، حين يستطيع
-مستخدمون آخرون الكتابة في <bdi>`APOTHEM_HOME`</bdi> أو في المجلد الذي يحويه، أو حين
-يملكون أيًّا منهما؛ ويتخطّى التثبيتُ من نسخة مسحوبة محلية، والتحديثُ مع ضبط
-<bdi>`APOTHEM_SOURCE`</bdi>، هذا الفحص. وعلى
-<bdi>Windows</bdi> يأتي التحذير من <bdi>`install.ps1`</bdi> و<bdi>`update.ps1`</bdi>: إذ لا يفحص
-<bdi>`install.sh`</bdi> و<bdi>`update.sh`</bdi> ذلك تحت <bdi>Git Bash</bdi> أو <bdi>MSYS2</bdi> أو
-<bdi>Cygwin</bdi>؛ ويبيّن
-[استكشاف الأخطاء وإصلاحها](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)
-كيفية إصلاحه.
+## التثبيت من شجرة مصدر محلية
 
-يحمل كل تشغيل لسكربتات التثبيت والتحديث وإزالة التثبيت قفلًا،
-<bdi>`<APOTHEM_HOME>.lock`</bdi>، طوال التشغيل؛ ويتوقّف تشغيل ثانٍ على
-<bdi>`APOTHEM_HOME`</bdi> نفسه. وحين يكون <bdi>`APOTHEM_HOME`</bdi> رابطًا رمزيًا (أو، على
-<bdi>Windows</bdi>، نقطة وصل)، تأخذ سكربتات <bdi>POSIX</bdi> و<bdi>PowerShell</bdi> كلتاهما القفل
-بجوار المجلد الذي يؤدّي إليه. وقد يترك الإنهاء القسري أو انقطاع الكهرباء مجلدات
-بجوار <bdi>`APOTHEM_HOME`</bdi>، فيسمّيها التثبيت المجلوب التالي ويتوقّف قبل تغيير أي
-شيء؛ انظر
-[استكشاف الأخطاء وإصلاحها](/docs/install/troubleshooting).
+اضبط `APOTHEM_SOURCE` على نسخة محلية من المستودع فيها `src/apothem`، أو شغِّل
+مثبِّت النسخة المحلية نفسها بمساره. لا يُجلَب شيء، فلا يُتحقَّق من شيء، ويُتجاهَل `APOTHEM_REPO` و`APOTHEM_REF`:
 
-عندما يشير <bdi>`APOTHEM_HOME`</bdi> إلى دليل موجود، يتوقّف ما يحدث على ما
-يحويه.
+```bash
+APOTHEM_SOURCE=/work/apothem APOTHEM_PROFILE=/work/profile.yaml sh install.sh
+sh /work/apothem/scripts/installer/install.sh
+```
 
-- النسخة المُستنسَخة بـ <bdi>git</bdi> تُجلَب في وضع <bdi>`auto`</bdi> أو <bdi>`signature`</bdi>؛ ويُفحَص
-  الوسم الجديد أولًا، ولا تُسحَب النسخة المُستنسَخة إلا بعد ذلك. والفحص الفاشل يترك
-  النسخة دون تغيير، والتغييرات على الملفات المتتبَّعة توقف التحديث، مع رسالة
-  تطلب إيداعها أو تخبئتها، بدلًا من أن تضيع. ومع مرجع ليس إصدارًا مثل
-  <bdi>`main`</bdi>، تتبع النسخة المُستنسَخة نسخة <bdi>origin</bdi> من ذلك الفرع. ويُعَدّ ملف
-  <bdi>`.git`</bdi> (شجرة عمل مرتبطة) نسخة مُستنسَخة. ويرفض <bdi>`release`</bdi> و<bdi>`checksum`</bdi>
-  النسخة المُستنسَخة دون <bdi>`--yes`</bdi>، ومع <bdi>`--yes`</bdi> يظلّان يرفضانها ما دامت
-  تحوي عملًا محليًا (تغييرات، أو مخبّآت، أو إيداعات غير مدفوعة، أو ملفات غير
-  متتبَّعة في شجرة مصدرها)، وكذلك في التشغيل التجريبي. وحين يستبدل <bdi>`--yes`</bdi>
-  نسخة مُستنسَخة فعلًا، تنتقل شجرة النسخة نفسها إلى مجلد جديد،
-  <bdi>`<APOTHEM_HOME>.before-apothem-<time>`</bdi>، باسمها الخاص، بدلًا من أن
-  تُحذَف. وقبل الجلب، يتوقّف التحديث في المكان حين تُعلَّم ملفات بـ
-  <bdi>assume-unchanged</bdi> أو <bdi>skip-worktree</bdi>، أو حين لا تكون شجرة عمل النسخة
-  المُستنسَخة هي <bdi>`APOTHEM_HOME`</bdi>، أو حين تحوي النسخة وحدة فرعية أو مستودع
-  <bdi>git</bdi> لا يتتبّعه <bdi>git</bdi> (خارج مجلدات بيانات المحرّك نفسه، مثل
-  <bdi>`backups`</bdi>)، أو حين يسمّي <bdi>`.git/info/attributes`</bdi> مُرشِّحًا أو مُشغِّل
-  فروق، أو حين تستعير النسخة كائنات من مستودع آخر، أو حين يكون ملف
-  <bdi>`.gitattributes`</bdi> في شجرة العمل غير متتبَّع، أو يختلف عن النسخة المودَعة، أو
-  يسمّي مُشغِّلًا كهذا، أو له نسخة مودَعة لا يستطيع <bdi>git</bdi> قراءتها،
-  أو حين تكون ملفات تحت <bdi>`src`</bdi> غير متتبَّعة، أو حين يحوي
-  <bdi>`.git/config`</bdi> أو <bdi>`.git/config.worktree`</bdi> في النسخة إعدادًا غير تلك التي
-  يكتبها <bdi>`git clone`</bdi> و<bdi>`git init`</bdi> هناك لنسخة مُستنسَخة كاملة، وإعدادات
-  الفروع (يجب أن يكون <bdi>`remote`</bdi> و<bdi>`pushremote`</bdi> لأي فرع هو <bdi>`origin`</bdi>)،
-  و<bdi>`user.name`</bdi>، و<bdi>`user.email`</bdi>، و<bdi>`maintenance.auto`</bdi>،
-  و<bdi>`maintenance.strategy`</bdi>، و<bdi>`pull.rebase`</bdi> و
-  <bdi>`pull.ff`</bdi>
-  ([استكشاف الأخطاء وإصلاحها](/docs/install/troubleshooting#the-installer-stops-the-existing-clone-is-set-up-in-a-way-the-update-would-trust)
-  يسردها)؛ ولا تعمل خطّافات <bdi>git</bdi> الخاصة بالنسخة أبدًا أثناء التحديث. وبعد
-  السحب، يزيل التحديث مجلدات ذاكرة <bdi>Python</bdi> المؤقّتة (<bdi>`__pycache__`</bdi>) تحت
-  <bdi>`src`</bdi> قبل أن يعمل المحرّك من النسخة المُستنسَخة. ولا يُعَدّ إلا نسخة مُستنسَخة
-  من مصدر <bdi>Apothem</bdi>: أما نسخة مُستنسَخة من أي شيء آخر فتُعامَل معاملة مجلد
-  لا يحوي تثبيتًا لـ <bdi>Apothem</bdi>.
-- التثبيت السابق من أرشيف إصدار يُحدَّث بإعادة التشغيل في وضع <bdi>`auto`</bdi>
-  مع <bdi>cosign</bdi> (أو <bdi>`release`</bdi>، أو <bdi>`checksum`</bdi>).
-- المجلد الذي لا يحوي تثبيتًا لـ <bdi>Apothem</bdi> يُرفَض: انقله جانبًا، أو وجِّه
-  <bdi>`APOTHEM_HOME`</bdi> إلى مكان آخر، أو مرِّر <bdi>`--yes`</bdi> (<bdi>`-Yes`</bdi> على
-  <bdi>Windows</bdi>). ومع <bdi>`--yes`</bdi>، ينقل المُثبِّت المجلد كله، دون تغيير، إلى مجلد
-  جديد، <bdi>`<APOTHEM_HOME>.before-apothem-<time>`</bdi>، ويُثبِّت من جديد.
-- الدليل الفارغ المتقادم، أو الذي لا يحوي إلا بيانات المحرّك نفسه
-  (<bdi>`backups`</bdi>، و<bdi>`state`</bdi>، و<bdi>`plans`</bdi>، و<bdi>`memory`</bdi>، و<bdi>`contexts`</bdi>،
-  و<bdi>`learning`</bdi>، و<bdi>`providers`</bdi>)، يُحدَّث دون الراية، وتُحفَظ تلك البيانات.
-- الرابط الرمزي (على <bdi>Windows</bdi>، رابط رمزي أو نقطة وصل) يُرفَض
-  كلما كان التثبيت سيستبدله: وجِّه <bdi>`APOTHEM_HOME`</bdi> إلى المجلد الذي يؤدّي إليه
-  الرابط. أما النسخة المُستنسَخة بـ <bdi>git</bdi> الموجودة خلف رابط فتُحدَّث في مكانها.
-- على <bdi>Linux</bdi> و<bdi>macOS</bdi>، يوقف التثبيتَ ملفٌ أو مجلد مراد نقله يحوي اسمه
-  مسافة أو محرفًا خاصًا آخر: انقله خارج <bdi>`APOTHEM_HOME`</bdi>
-  أولًا.
+سطر التثبيت المُمرَّر مباشرة إلى الصدفة (`curl ... | sh`، `irm ... | iex`) لا يستعمل أبدًا نسخة محلية في
+المجلد الذي تشغّله منه ولا فوقه.
 
-بالنسبة إلى تثبيت <bdi>Apothem</bdi> الذي يُستبدَل، يُفحَص المصدر الجديد في مجلد تجهيز
-بجوار <bdi>`APOTHEM_HOME`</bdi> ولا يُبدَّل إليه إلا بعد نجاح كل الفحوص.
-ويُحفَظ كل ما في التثبيت القديم مما ليس جزءًا من شجرة مصدره، بما في ذلك
-النسخ الاحتياطية للمحرّك، وسجلّات التثبيت، والخطط، والذاكرة. وإن فشلت خطوة أو
-أُوقف التشغيل بـ <bdi>Ctrl+C</bdi> أو بإشارة إنهاء، يُعاد التثبيت السابق دون تغيير؛
-وقد يترك الإنهاء القسري أو انقطاع الكهرباء مجلدات بجوار
-<bdi>`APOTHEM_HOME`</bdi> يُبلِغ عنها التثبيت المجلوب التالي. ويُجري <bdi>`--dry-run`</bdi>
-(<bdi>`-DryRun`</bdi> على <bdi>Windows</bdi>) فحوصه في مجلد مؤقّت ويترك <bdi>`APOTHEM_HOME`</bdi>
-دون تغيير. وهو يُجري الفحوص نفسها التي يُجريها التشغيل الفعلي، إلا أنه لا
-يجلب إلى نسخة مُستنسَخة موجودة، ولذلك لا يفحصها بحثًا عن تغييرات على الملفات
-المتتبَّعة، وهو ما يفعله التحديث الفعلي بعد الجلب.
+## ماذا يحدث للمجلد الذي في APOTHEM_HOME
 
-## الانتقال إلى إصدار أقدم [#moving-to-an-older-release]
+| ما يحويه | ما يفعله المثبِّت |
+| --- | --- |
+| نسخة git مستنسَخة من Apothem (وتُحتسَب <bdi>linked worktree</bdi>) | يحدّثها في مكانها، ما لم [يوقف شيء التحديث](/docs/install/updating#what-stops-an-update-of-a-clone). والمرجع مثل `main` يتبع نسخة origin من الفرع. أما `release` و`checksum` فلا يستبدلان النسخة المستنسَخة إلا مع `--yes`، ولا يستبدلانها أبدًا ما دامت تحوي عملًا محليًا: تغييرات، أو مخزونات stash، أو إيداعات غير مدفوعة، أو ملفات مصدر غير متتبَّعة. |
+| تثبيت من أرشيف إصدار | يحدّثه مع cosign أو `release` أو `checksum`. ومع `--yes`، [يحوّله](/docs/install/updating#update-a-release-archive-install) `signature` إلى نسخة مستنسَخة. |
+| لا شيء، أو بيانات Apothem وحدها (`backups`، `state`، `plans`، `memory`، `contexts`، `learning`، `providers`) | يثبِّت ويحتفظ بالبيانات. |
+| أي شيء آخر، ومنه نسخة مستنسَخة من مشروع آخر | يرفض. ومع `--yes`، ينقل المجلد كله جانبًا دون تغيير ويثبِّت من جديد. |
+| رابط رمزي (أو <bdi>junction</bdi> على Windows) | يرفض، ما لم يؤدِّ إلى نسخة مستنسَخة تُحدَّث في مكانها. وجِّه `APOTHEM_HOME` إلى المجلد نفسه. |
 
-قبل جلب أي شيء، يقارن المثبّت ونص التحديث وسم الإصدار الذي سيثبّتانه بالإصدار
-المذكور في <bdi>`pyproject.toml`</bdi> لشجرة Apothem في <bdi>`APOTHEM_HOME`</bdi>. إذا كان الوسم أقدم،
-يتوقفان ولا يغيّران شيئًا. للانتقال إلى الإصدار الأقدم عن قصد، مرّر الخيار أو
-اضبط المتغيّر:
+`--yes` هو `-Yes` على Windows. تذهب شجرة النسخة المستنسَخة المستبدَلة، أو المجلد المنقول
+جانبًا، إلى مجلد جديد، `<APOTHEM_HOME>.before-apothem-<time>`. أما المصدر
+القديم لتثبيت أرشيف الإصدار فيُحذَف، مع أي تعديلات أجريتها عليه.
+
+يُحضَّر البديل ويُفحَص بجانب `APOTHEM_HOME` أولًا، ثم يُوضَع
+مكانه. ويحتفظ بكل ما ليس جزءًا من الإصدار، مثل النسخ الاحتياطية وسجلات
+التثبيت والخطط والذاكرة. وإذا فشلت خطوة أو ضغطت Ctrl+C، يُعاد التثبيت
+السابق إلى مكانه. وبعد إنهاء قسري أو انقطاع كهرباء، يسمّي التثبيت التالي
+[المجلدات التي تُركت](/docs/install/troubleshooting#the-installer-stops-an-earlier-run-left-folders-beside-apothem_home).
+على Linux وmacOS، انقل أولًا من `APOTHEM_HOME` أي ملف أو مجلد لك في اسمه مسافة أو
+محرف خاص آخر، لأنه يوقف
+التثبيت.
+
+يجري `--dry-run` (`-DryRun`) الفحوص نفسها ولا يغيّر شيئًا. ولا يجلب
+إلى نسخة مستنسَخة موجودة، فلا يرى التغييرات على ملفاتها المتتبَّعة.
+وبلا ملف تعريفي، يعاين بنموذج الملف التعريفي.
+
+### أبقِ APOTHEM_HOME خاصًّا بك
+
+من يستطيع الكتابة في `APOTHEM_HOME` يستطيع تغيير الشيفرة التي يشغّلها الأمر `apothem`
+بصلاحياتك. أبقِه تحت مجلد المستخدم الخاص بك، كما هو الافتراضي. على Windows،
+يستطيع كل مستخدم يسجّل الدخول تغيير مجلد أُنشئ في جذر قرص، مثل
+`C:\apothem`. [يحذّر](/docs/install/troubleshooting#the-installer-warns-other-users-can-change-apothem_home)
+سكربتا التثبيت والتحديث ويقولان كيف تصلح ذلك،
+لكنهما لا يتوقفان.
+
+### متغيّرات تنقل مجلد أداة
+
+تقرأ بعض الأدوات متغيّرًا ينقل مجلدها. يقرؤه المثبِّتان وكل
+أمر من أوامر `apothem` أيضًا، ويثبِّتون في المجلد الذي يسمّيه:
+
+| المتغيّر | الأداة | المجلد الافتراضي |
+| --- | --- | --- |
+| `CLAUDE_CONFIG_DIR` | [<bdi>Claude Code</bdi>](/docs/harnesses/claude-code) | `~/.claude` |
+| `CLINE_DIR` | [<bdi>Cline</bdi>](/docs/harnesses/cline) | `~/.cline` |
+| `CODEX_HOME` | [<bdi>Codex</bdi>](/docs/harnesses/codex) | `~/.codex` |
+| `DSH_HOME` | [<bdi>DeepSeek Harness</bdi>](/docs/harnesses/deepseek-harness) | `~/.dsh` |
+| `HERMES_HOME` | [<bdi>Hermes</bdi>](/docs/harnesses/hermes) | `~/.hermes`؛ و`%LOCALAPPDATA%\hermes` على Windows |
+
+اضبط المتغيّر في كل صدفة تشغّل الأداة أو Apothem. وتقول صفحة كل مساعد برمجي
+كيف تُقرأ القيمة.
+
+## الرجوع إلى إصدار أقدم
+
+يتوقف المثبِّت وسكربت التحديث، قبل أن يجلبا أي شيء، حين يكون
+الوسم الذي سيثبِّتانه أقدم من النسخة المذكورة في ملف
+`pyproject.toml` داخل `APOTHEM_HOME`. للرجوع عن قصد:
 
 ```bash
 APOTHEM_REF=vMAJOR.MINOR.PATCH sh install.sh --allow-downgrade
@@ -213,145 +161,62 @@ APOTHEM_REF=vMAJOR.MINOR.PATCH sh scripts/installer/update.sh --allow-downgrade
 $env:APOTHEM_REF = 'vMAJOR.MINOR.PATCH'; pwsh -NoProfile -File install.ps1 -AllowDowngrade
 ```
 
-يؤدي <bdi>`APOTHEM_ALLOW_DOWNGRADE=1`</bdi> الأثر نفسه في جميعها. يقارن الفحص وسوم
-الإصدارات فقط: فلا تُقارن مرجعية مثل <bdi>`main`</bdi>، ولا شجرة <bdi>`APOTHEM_SOURCE`</bdi>، ولا مجلد
-لا يذكر <bdi>`pyproject.toml`</bdi> فيه إصدارًا بسيطًا بصيغة <bdi>`MAJOR.MINOR.PATCH`</bdi>. لا يتأثر
-[<bdi>`apothem rollback`</bdi>](/docs/cli-reference/rollback): فهو يعيد إطار العمل إلى
-حالته قبل تثبيت مسجَّل، من النسخة الاحتياطية التي أخذها ذلك التثبيت، ولا ينقل
-شجرة المصدر إلى إصدار آخر.
+`APOTHEM_ALLOW_DOWNGRADE=1` يفعل الشيء نفسه لها جميعًا. قد يحوي الإصدار الأقدم
+أخطاء أصلحتها إصدارات لاحقة. وإذا لم تضبط `APOTHEM_REF` وما زلت ترى
+هذا التوقف، فالعنوان الذي تثبِّت منه لا يعرض وسمًا بحداثة وسمك.
 
-حين لا يكون <bdi>`APOTHEM_REF`</bdi> مضبوطًا، يكون الوسم الذي تقارنه هو أحدث وسم
-يسرده المستودع البعيد، فيعني الرفض حينها أن المستودع البعيد لا يسرد وسمًا بحداثة
-إصدارك، وهو ما يسبّبه مستودع بعيد يُخفي الوسوم الأحدث. قد يحمل إصدار موقَّع أقدم
-أخطاءً أصلحتها إصدارات لاحقة، لذا لا تستطيع قيمة <bdi>`APOTHEM_REF`</bdi> بقيت
-مثبّتة في بيئة مشتركة، ولا مستودع بعيد كهذا، أن تُرجعك إلى إصدار أقدم من دون
-الخيار.
+لا تُقارَن المراجع مثل `main`، ولا شجرة `APOTHEM_SOURCE`، ولا مجلد تثبيت Apothem ليست له نسخة
+`MAJOR.MINOR.PATCH` صِرفة.
+أما [`apothem rollback`](/docs/cli-reference/rollback) فشيء منفصل: يستعيد
+ملفات مساعد برمجي واحد من نسخة احتياطية ويترك الإصدار كما هو.
 
-## نموذج الثقة
+## إعدادات git وPython التي تغيّرها السكربتات
 
-حين لا يكون <bdi>`APOTHEM_REF`</bdi> مضبوطًا، يَحُلّ المُثبِّت أحدث إصدار ويفحصه قبل
-تجسيد أي إعداد. فهو يتحقّق دائمًا من وسم الإصدار بالأمر <bdi>`git verify-tag`</bdi>
-ويشترط أن يأتي التوقيع من مفتاح المشرف المنشور في <bdi>SECURITY.md</bdi>؛ والوسم غير
-الموقَّع أو المُتلاعَب به، أو الموقَّع بأي مفتاح آخر، يُجهِض التثبيت، وكذلك كائن
-الوسم الموقَّع الذي ليس هو المسمّى للإصدار (وسم موقَّع لإصدار آخر، أُعيد توجيهه
-إلى هذا الاسم). ومع وجود <bdi>`cosign`</bdi> على <bdi>`PATH`</bdi>، يُثبِّت بعد ذلك أرشيف
-الإصدار متى أكّد <bdi>cosign</bdi> أن سير عمل الإصدار وقّع <bdi>`SHA256SUMS`</bdi>، وأكّد عبر
-فحص <bdi>`--certificate-github-workflow-sha`</bdi> أن الشهادة التي تحقّق منها صدرت لتشغيل
-على إيداع الوسم، وتطابقت بصمة <bdi>SHA-256</bdi> للأرشيف مع ما فيه. ويحتاج ذلك المسار
-إلى <bdi>`gpg`</bdi> و<bdi>cosign</bdi>. وبالنسبة إلى نسخة <bdi>git</bdi> مُستنسَخة موجودة، يجلب
-المُثبِّت الوسم ويفحصه قبل أن يسحب النسخة، فيترك الفحص الفاشل النسخة كما كانت.
-أما الوسم الموقَّع الذي يغيب
-المفتاح العام لمشرفه عن حلقة المفاتيح المحلية فيُجهِض التثبيت بدلًا من ذلك مع
-إرشادات لاستيراد المفتاح — استورِد المفتاح وطابِق بصمته مع القيمة المنشورة في
-[<bdi>SECURITY.md</bdi>](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
-ثبِّت إصدارًا معروفًا عبر <bdi>`APOTHEM_REF=<tag>`</bdi>، آخذًا الوسم من
-[صفحة الإصدارات](https://github.com/ahmed-g-gad/apothem/releases)؛ ويُتحقَّق من
-الوسم المثبَّت بالطريقة نفسها. اختر الفرع المتحرّك عبر <bdi>`APOTHEM_REF=main`</bdi>
-مع <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>؛ ذلك التثبيت غير مُتحقَّق منه، ويُجهِض
-<bdi>`main`</bdi> وحده التثبيت لأن الفرع ليس وسمًا موقَّعًا. اضبط
-<bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi> للمضيّ بعد فشل فحص الوسم مع تحذير
-(للاستخدام المعزول عن الشبكة، أو المحلي، أو مع الإصدارات السابقة لاعتماد التوقيع).
-وهو لا ينطبق إلا على مسار الاستنساخ، ولا ينطبق أبدًا على مسار <bdi>cosign</bdi>، لذا
-على مضيف فيه <bdi>cosign</bdi> اضبط معه <bdi>`APOTHEM_VERIFY=signature`</bdi>.
+**<bdi>Git</bdi>.** يثق المثبِّتان والمحدِّثان بالأدوات `git` و`gpg` و`cosign` التي في
+`PATH`، وبتهيئة git الخاصة بك وبالنظام. وأثناء التشغيل:
 
-```bash title="Pinned, verified install"
-APOTHEM_REF=vMAJOR.MINOR.PATCH bash install.sh
-```
+- يتجاهلون المتغيّرات التي توجّه git إلى مستودع آخر أو ملف تهيئة آخر أو مجموعة
+  سمات أخرى: `GIT_DIR` و`GIT_WORK_TREE` و`GIT_INDEX_FILE` وما شابهها،
+  و`GIT_CONFIG` و`GIT_CONFIG_GLOBAL` و`GIT_CONFIG_SYSTEM` و`GIT_ATTR_SOURCE`.
+  ويبقى `GIT_CONFIG_NOSYSTEM` عاملًا؛
+- يضبطون `GIT_NO_REPLACE_OBJECTS=1` و`GIT_NO_LAZY_FETCH=1` و`GIT_ATTR_NOSYSTEM=1` و`GIT_ALLOW_PROTOCOL=file:git:http:https:ssh`، حتى لا يستطيع git
+  تبديل الكائنات، ولا جلب الناقص منها من تلقاء نفسه، ولا قراءة السمات من
+  خارج النسخة المستنسَخة، ولا تشغيل مساعد مثل <bdi>`ext::`</bdi>. وللسبب نفسه
+  يتجاهلون `attr.tree` و`core.attributesFile` في تهيئة git لديك؛
+- يشغّلون بعض أوامر git من مجلد مؤقت فارغ، فاستعمل مسارات كاملة في
+  متغيّرات مثل `GIT_SSH` و`GIT_ASKPASS`.
 
-```bash title="Require the tag check and the cosign check"
-APOTHEM_VERIFY=release bash install.sh
-```
+وتستعيد سكربتات <bdi>PowerShell</bdi> هذه المتغيّرات، وترميز نص وحدة التحكّم،
+عند انتهائها.
 
-وضع المجموع الاختباري لا يتحقّق من الإصدار. فملف <bdi>SHA256SUMS</bdi> يأتي من الإصدار
-نفسه الذي يأتي منه الأرشيف، لذا لا يُثبت التطابق إلا أن التنزيل غير تالف؛ ومن
-يستطيع تغيير ملفات الإصدار يستطيع تغيير الاثنين. ولا يُشغِّله المُثبِّت إلا مع ضبط
-<bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi> أيضًا.
+**<bdi>Python</bdi>.** لا تحمّل السكربتات ولا الأمر `apothem` ولا `npx` ولا الخطّافات ولا
+أدوات التحقّق في بوابة المطابقة وحدات (modules) من المجلد الحالي أبدًا.
+أما `python -m apothem` فيفعل، فلا تشغّله إلا من مجلد تثق به. ولا تُمرَّر من
+`PYTHONPATH` لديك إلا المسارات الكاملة: `C:\lib` أو مسار شبكة على Windows، ومسار
+يبدأ بالرمز `/` في غيره. وتُسقَط المُدخَلات مثل `\lib` أو `C:lib` أو
+`.`. وتحت <bdi>Git Bash</bdi>، اكتبها
+[بالطريقة التي يقرؤها بها Python الذي يجده](/docs/install/troubleshooting#git-bash-my-c-pythonpath-entries-are-ignored).
 
-```bash title="Check the archive digest alone (no cosign, no gpg; does not verify the release)"
-APOTHEM_VERIFY=checksum APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+## بعد التثبيت
 
-```bash title="Proceed past a failed tag check (interim / air-gapped)"
-APOTHEM_VERIFY=signature APOTHEM_ALLOW_UNVERIFIED=1 bash install.sh
-```
+يطبع المثبِّت `✓ Harness <name> installed`، ثم `✓ verify passed`. والفحص
+الفاشل يحذّر فقط. وحين لا تكون أداة المساعد البرمجي على هذا الجهاز،
+يطبع `<name> not found; skipped`: ثبِّت الأداة، ثم شغِّل
+`apothem quickstart`. واسم المساعد البرمجي الذي لا يعرفه Apothem في `APOTHEM_HARNESS`
+يوقف المثبِّت مع قائمة الأسماء.
 
-## الخطوات (<bdi>POSIX bash</bdi>)
-
-1. ثبِّت إطار عمل غير افتراضي ذا نطاق المستخدم:
-
-   ```bash
-   APOTHEM_HARNESS=codex bash install.sh
-   ```
-
-2. قيِّد وجهة التثبيت، واختر الفرع المتحرّك <bdi>`main`</bdi>. فالفرع ليس وسمًا
-   موقَّعًا، لذلك يحتاج المُثبِّت أيضًا إلى <bdi>`APOTHEM_ALLOW_UNVERIFIED=1`</bdi>:
-
-   ```bash
-   APOTHEM_REF=main APOTHEM_ALLOW_UNVERIFIED=1 APOTHEM_HOME="$HOME/tools/apothem" bash install.sh
-   ```
-
-3. استخدم نسخة مسحوبة محلية وملفًا تعريفيًا مخصّصًا، مع تخطّي التحقّق:
-
-   ```bash
-   APOTHEM_SOURCE=/work/apothem \
-   APOTHEM_PROFILE=/work/profile.yaml \
-   APOTHEM_SKIP_VERIFY=1 \
-   bash install.sh
-   ```
-
-## الخطوات (<bdi>PowerShell</bdi>)
-
-اضبط كل متغيّر على <bdi>`$env:`</bdi> قبل تشغيل المُثبِّت:
-
-```powershell
-$env:APOTHEM_HARNESS = 'codex'
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_ALLOW_UNVERIFIED = '1'
-$env:APOTHEM_REF = 'main'
-$env:APOTHEM_HOME = "$HOME\tools\apothem"
-pwsh -NoProfile -File install.ps1
-```
-
-```powershell
-$env:APOTHEM_SOURCE = 'C:\work\apothem'
-$env:APOTHEM_PROFILE = 'C:\work\profile.yaml'
-$env:APOTHEM_SKIP_VERIFY = '1'
-pwsh -NoProfile -File install.ps1
-```
-
-## التحقّق
-
-يطبع المُثبِّت <bdi>`✓ Harness <name> installed`</bdi>، ثم (ما لم يكن
-<bdi>`APOTHEM_SKIP_VERIFY=1`</bdi>) <bdi>`✓ verify passed`</bdi>. أكِّد ذلك بشكل
-مستقل:
+وبلا ملف تعريفي، ينشئ المثبِّت واحدًا أولًا من نموذج. الاسم والبريد الإلكتروني فيه قيم مؤقتة، ويحوي قواعد نموذجية، وخادمَي MCP نموذجيين، وإعدادات لبعض المساعدات البرمجية. عدِّله، وأزِل ما لا تريده، ثم طبِّقه:
 
 ```bash
-apothem verify --harness codex
+apothem profile edit
+apothem update --harness codex
 ```
 
-لإطار عمل ذي نطاق المشروع مثل <bdi>Cursor</bdi>، شغِّل التثبيت والتحقّق بنفسك بعد
-المُثبِّت، مع <bdi>`--project`</bdi>:
+ثبِّت بنفسك المساعد البرمجي الذي يحتاج إلى مجلد مشروع:
 
 ```bash
-apothem install --harness cursor --project /path/to/project
-apothem verify --harness cursor --project /path/to/project
+apothem install --harness grok-build --project /path/to/project
+apothem verify --harness grok-build --project /path/to/project
 ```
 
-عندما لا يكون الملف التعريفي موجودًا بعد، يُنشئ المُثبِّت ملفًا من المثال ويتابع
-إلى التثبيت والتحقّق في التشغيل نفسه. حقول الهوية في المثال عناصر نائبة، لذا
-يطبع التثبيت ملاحظة. ويحوي المثال أيضًا قواعد نموذجية، وخادمَي <bdi>MCP</bdi> نموذجيين،
-وتجاوزات خاصة بكل إطار عمل، وإطار العمل الذي يأخذ خوادم <bdi>MCP</bdi> من الملف
-التعريفي، مثل <bdi>OpenCode</bdi>، يحصل على الخادمين كليهما. حرِّر
-<bdi>`$APOTHEM_PROFILE`</bdi>، مُزيلًا ما لا تريده، ثم شغِّل
-<bdi>`apothem update --harness <name>`</bdi> لتطبيقه. وتشغيل
-<bdi>`--dry-run`</bdi> دون ملف تعريفي يُعايِن باستخدام المثال في مكانه ولا يكتب
-شيئًا.
-
-## ذات صلة
-
-- يغطّي [التثبيت](/docs/install) التثبيت الشبكي بخطوة واحدة.
-- يغطّي [إضافة إطار عمل](/docs/how-to/adding-a-harness) إضافة أُطُر العمل عبر
-  <bdi>CLI</bdi> بعد التثبيت الأول.
+وفي [أضف مساعدًا برمجيًا](/docs/how-to/adding-a-harness) الخطوات كاملة.

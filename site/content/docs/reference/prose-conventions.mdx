@@ -1,35 +1,24 @@
 ---
 title: "Prose Conventions"
-description: "Enforce RFC 2119 modal hierarchy, prohibit marketing adjectives and hedging filler, use absolute ISO-8601 dates, and validate directive prose airtightness."
----
-{/* SPDX-License-Identifier: MIT */}
-
-> **Canonical reference for prose discipline across every authored Markdown surface.** The summary at [`CLAUDE.md`](https://github.com/ahmed-g-gad/apothem/blob/main/CLAUDE.md) Forbidden Patterns is the inline declaration; this page is the standalone reference downstream contributors cite.
-
+description: "Binding words, forbidden vocabulary and date format for every Markdown file in the Apothem repository, and the checks that look for them."
 ---
 
-## 1. Modal Hierarchy (RFC 2119)
+| Rule | Applies to | Detail |
+|---|---|---|
+| Binding words | Directives | Use `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` and `MAY` in the [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) sense. In lowercase they bind nothing, so keep them for narrative. |
+| No marketing adjectives | Text users read | Not `powerful`, `seamless`, `robust`, `cutting-edge`, `next-generation`, `world-class`, `enterprise-grade` or the like, unless a benchmark, measurement, comparison or outside source next to the word supports it. |
+| No filler | Directives | Not `basically`, `kind of`, `sort of`, `in some sense`, `to some extent` or the like. |
+| No hedges | Directives | Not `maybe`, `might`, `could`, `should probably`, `usually`, `generally speaking`, `in most cases`, `mostly`, `typically`, `often`, `or similar`, `etc.` or `and so on`. A line that quotes one of these words as its subject is exempt. |
+| Absolute dates | Any file that outlives the session | Write `YYYY-MM-DD`, never `yesterday`, `last week` or `recently`. |
+| Plain words | Pages users read | Follow [`plain-language.md`](https://github.com/ahmed-g-gad/apothem/blob/main/src/apothem/rules/plain-language.md), which lists the internal terms to leave out. |
 
-Directive prose uses the **RFC 2119** modal hierarchy: `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, `MAY`. Each carries the binding-strength the RFC defines. Lowercase modals (`must`, `should`) carry no normative weight and are used only in narrative prose where no obligation is being declared.
+## Checks
 
-## 2. Forbidden Vocabulary
+| Check | Reads | On a finding |
+|---|---|---|
+| `scripts/dev/validate_ecosystem.py` | `CLAUDE.md` and the hook messages, for the hedges | Fails |
+| `plain-language-grep` | The root `README.md` and the pages under `site/content/docs/`, for the internal terms | Fails under `--strict` |
+| `hedging-grep`, `token-efficiency-grep`, `link-check` | Tracked files, in pre-commit and CI; the file being written, in the Claude Code write hook | Reports only |
 
-### 2.1 Marketing adjectives
-
-The terms `powerful`, `seamless`, `robust`, `cutting-edge`, `next-generation`, `world-class`, `enterprise-grade`, and equivalents are forbidden in user-facing artifacts unless concretely substantiated with measured evidence. The substantiation cites a benchmark, a comparison, a measurement, or an external validation source.
-
-### 2.2 Hedging filler
-
-The terms `basically`, `kind of`, `sort of`, `in some sense`, `to some extent`, and equivalents are forbidden in directive text. Directive prose is binding; hedging concedes the binding force the prose claims.
-
-### 2.3 UDA airtightness
-
-The Universal-Directive-Airtightness check at `scripts/dev/validate_ecosystem.py` enforces a closed hedge lexicon (`maybe`, `might`, `could`, `should probably`, `usually`, `generally speaking`, `in most cases`, `mostly`, `typically`, `often`, `or similar`, `etc.`, `and so on`) on lines that carry binding prescription. Hedge tokens cited as the rule's own subject matter (e.g., a list of forbidden words on a forbid-list page) are exempt by the validator's definitional-marker mechanism.
-
-## 3. Date References
-
-Dates are absolute ISO-8601 (`YYYY-MM-DD`) at every reference. Relative dates (`yesterday`, `last week`, `recently`) are forbidden in artifacts that persist beyond their authoring session.
-
-## 4. Validators
-
-`scripts/dev/validate_ecosystem.py`'s UDA airtightness check is the mechanical enforcement surface for §2.3. The per-write conformity validators, among them `hedging-grep`, `token-efficiency-grep`, `link-check` and `file-header-grep`, check the broader prose-quality bar at PreToolUse Write/Edit hook boundaries. Of these, only `file-header-grep` blocks; the other three are advisory: they report their findings and block nothing.
+With `APOTHEM_CONFORMITY_STRICT` on, the write hook blocks on any finding. See
+[Settings reference](/docs/reference/settings-reference#every-write-or-edit-is-blocked).

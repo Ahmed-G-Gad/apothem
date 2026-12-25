@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 Session-end protocol: externalize state; evaluate memory and artifacts.
 
 **Phase A — Mandatory externalization** (every session end)
@@ -12,11 +10,11 @@ Session-end protocol: externalize state; evaluate memory and artifacts.
 
 **Phase B — Evaluation** (skip only on immediate-exit signal)
 
-1. Memory evaluation (`rules/auto-memory-topic-files.md`): scan session for stable patterns / preferences / architectural decisions / debugging insights; write or update memory entries; prune any entry this session contradicted.
-2. Artifact evolution (`rules/persistent-conventions-vigilance.md`): detect patterns that recurred 2+ times this session and need a new or updated rule, skill, command, hook, or agent.
+1. Memory evaluation (`rules/auto-memory.md` §5): scan session for stable patterns / preferences / architectural decisions / debugging insights; write or update memory entries; prune any entry this session contradicted.
+2. Artifact evolution (`rules/persistent-conventions-vigilance-checklist.md` §2): when a pattern came back this session, suggest the one rule, skill, command, agent, hook, connector, tool or extension that would help most. Suggest only; create nothing unasked.
 3. Convention sweep: verify cross-references still resolve, no orphan artifacts were created, naming remains consistent.
 
-No active suite: skip Phase A entirely; execute Phase B against working notes accumulated this session.
+No active suite: in place of Phase A, append what is still open to `<project-root>/.apothem/open-items.md` (`- [ ] <item> — owner: <who> — since: <YYYY-MM-DD>`) and check off what closed; then run Phase B against the working notes of this session. When the profile's `enforcement.learning_loop` is on, record a correction or a confirmed approach with the command in the session-start `Learning capture` line; without that line, use `python -m apothem.lib.learning record --kind <correction|confirmation> --topic <short-name> --summary "<one sentence>"`, which needs the `apothem` package.
 
 **No re-narration (no repeated messages).** Phases A–C externalize state to durable files; they are file-side, not conversational output. The session's single conversational close is the three-element close per `rules/session-closure.md` §3 — do not re-narrate these phases as additional end-of-session messages, and do not re-emit a close already emitted this session. On a Stop-condition / goal / loop re-engagement, advance the work and report only the delta; never re-print the prior close.
 
@@ -26,8 +24,8 @@ No active suite: skip Phase A entirely; execute Phase B against working notes ac
 2. Unresolved-inquiry flush. Walk the active suite for concrete-id `<USER-CONFIRM:…>` placeholders and any `unresolved-inquiries:` arrays in this session's emitted phase reports' fifteen-bar gate attestation blocks. Surface every unresolved inquiry in the Resumption Contract Watch Items section so the next session inherits the inventory and does not silently re-invent.
 3. Mandate-axis findings. If this session emitted any findings (host-discovery gaps, code-craft drift, supply-chain regressions, production-readiness gaps), summarize them in the Resumption Contract so the next session inherits the audit signal alongside its task pointer.
 
-## Bindings (§0.j five-direction)
+## Bindings
 
 - **Drives →** The session-end protocol: externalize task state and decisions, then run the memory evaluation and the artifact-evolution sweep. `hooks/session_end_gate.py` (emits this body at most once per session).
 - **Established by ↑** The Stop registration in `hooks/hooks.json` and the harness settings templates. `rules/session-closure.md` (the formal close every session ends with).
-- **Cross-bound with ↔** `rules/context-management.md` + `rules/context-management-protocol.md` (the externalization procedure this context runs). `rules/auto-memory.md` + `rules/auto-memory-topic-files.md` (the session-end memory evaluation). `hooks/messages/sessionstart.md` (the session's opening counterpart).
+- **Cross-bound with ↔** `rules/context-management.md` + `rules/context-management-protocol.md` (the externalization procedure this context runs). `rules/auto-memory.md` §3–§5 (topic files and the session-end memory evaluation). `hooks/messages/sessionstart.md` (the session's opening counterpart).

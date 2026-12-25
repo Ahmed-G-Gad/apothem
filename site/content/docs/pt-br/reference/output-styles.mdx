@@ -1,35 +1,33 @@
 ---
-title: "Output-styles"
-description: "Perfis de tom de operador (Arquiteto Sênior, Engenheiro Conciso, Auditor Forense) ativados por sessão pelo comando /output-style."
+title: "Estilos de saída"
+description: "Os cinco estilos de saída que o Apothem distribui para o Claude Code, como mudar para um deles e como escrever o seu."
 machineTranslated: true
-sourceHash: "10398ef985dd81e8"
+sourceHash: "1ac6304ef42dd84c"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Os perfis de output-style ficam em `src/apothem/output-styles/` e carregam
-orientações de tom de operador por estilo. O harness host ativa um
-estilo por sessão via `/output-style <name>`.
+Um estilo de saída define como o Claude Code apresenta as respostas durante uma sessão inteira.
+Troque com `/output-style <name>`; `/output-style` sozinho lista os nomes.
 
-## Perfis canônicos
+| Estilo | Use para | Origem, em `src/apothem/output-styles/` |
+|---|---|---|
+| Baseline | As convenções sobre as quais os outros se apoiam | `baseline.md` |
+| Default Architect | Trabalho de arquitetura: analítico, com evidência para cada afirmação | `default-architect.md` |
+| Code First | Respostas de engenharia que começam pelo código | `code-first.md` |
+| Direct Specialist | Prosa entre pares, a resposta direta primeiro, pontuação conforme o guia do veículo | `direct-specialist.md` |
+| Forensic Auditor | Revisões e auditorias, achado por achado | `forensic-auditor.md` |
 
-| Perfil | Arquivo | Tom |
-|---------|------|------|
-| Padrão | `src/apothem/output-styles/default.md` | Tom de base que todos os outros estilos complementam |
-| Arquiteto padrão | `src/apothem/output-styles/default-architect.md` | Tom de Arquiteto de Software Sênior |
-| Engenheiro conciso | `src/apothem/output-styles/concise-engineer.md` | Tom de engenharia em formato curto |
-| Auditor forense | `src/apothem/output-styles/forensic-auditor.md` | Tom de auditoria achado por achado |
+Só o Claude Code recebe esses estilos. Tanto a instalação pelo gerenciador de plugins quanto
+`apothem install --harness claude-code` os entregam dentro do plugin do Apothem.
+Nenhum tem o mesmo nome de um estilo que o próprio Claude Code traz: para os padrões dele ou
+para respostas curtas, escolha o Default ou o Concise internos.
+`apothem install` não grava nada em `~/.claude/output-styles/`; ele remove de lá os arquivos
+de estilo que o registro de instalação mostra que o Apothem gravou e mantém os que você
+alterou.
 
-## Onde os estilos são instalados
+## Escreva um estilo
 
-`apothem install --harness claude-code` copia os estilos para
-`~/.claude/output-styles/`. O plugin do Claude Code distribui os mesmos arquivos
-na sua pasta `output-styles/`, que o Claude Code varre em busca de output-styles
-de plugins ([referência de plugins](https://code.claude.com/docs/en/plugins-reference)),
-de modo que os estilos podem ser selecionados com apenas o plugin instalado.
-Nenhum outro harness tem uma superfície de output-style, então nenhuma outra
-instalação os distribui.
-
-## Contrato de frontmatter
+Salve `<name>.md` em `~/.claude/output-styles/` para você, ou em
+`src/apothem/output-styles/` para adicionar um ao Apothem:
 
 ```yaml
 ---
@@ -39,18 +37,9 @@ keep-coding-instructions: true
 ---
 ```
 
-`name` e `description` são obrigatórios. Todo estilo distribuído também define
-`keep-coding-instructions: true`. O Claude Code deixa as suas instruções
-internas de engenharia de software (como delimitar o escopo de mudanças, escrever
-comentários e verificar o trabalho) fora de qualquer output-style personalizado,
-a menos que esta chave seja `true`; o padrão dela é `false`. Os estilos do
-Apothem mudam a forma como o trabalho é apresentado, não a forma como ele é
-feito, por isso mantêm essas instruções. Consulte a
-[referência de output-styles do Claude Code](https://code.claude.com/docs/en/output-styles).
-
-## Redigir um novo perfil
-
-Crie um novo arquivo `<name>.md` em `src/apothem/output-styles/` com o
-frontmatter canônico, incluindo `keep-coding-instructions: true`, a menos que o
-estilo não se destine a trabalho de engenharia; declare o tom no corpo e
-ratifique invocando `/output-style <name>` no início da sua próxima sessão.
+O Apothem exige `name` e `description`. `keep-coding-instructions` tem `false` como padrão,
+e então o Claude Code descarta as instruções internas de engenharia de software: como delimitar
+mudanças, escrever comentários e verificar o trabalho. Todos os estilos distribuídos o definem
+como `true`; omita-o só em um estilo que não seja para engenharia. Reinicie o Claude Code depois
+de adicionar ou editar um arquivo de estilo. Veja a
+[página de estilos de saída do Claude Code](https://code.claude.com/docs/en/output-styles).

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """always-on-budget-grep: body-budget conformity matcher for always-on rules.
 Pointed at a rules directory it also holds the loaded always-on set and the rule
 index to byte ceilings.
@@ -25,7 +23,7 @@ rule body with three regions excluded:
   1. YAML frontmatter — content between the opening `---` and the second
      `---` delimiters at file head. Frontmatter declares the rule's
      classification, not its directive content.
-  2. The trailing `## Bindings (§0.j five-direction)` section — bindings
+  2. The trailing `## Bindings` section — bindings
      are pointers to peer artifacts, not standing directives. They
      consume context but do not raise body-content load.
   3. Companion-sub-rule pointers — the literal marker
@@ -231,17 +229,17 @@ class GrepResult:
     def to_json(self) -> str:
         """Return this report as a two-space-indented JSON string.
 
-        Post-conditions: the payload carries ``{grep, passed, count-unit,
-        max-substantive-words, warn-band-threshold, always-on-ceiling-bytes,
-        always-on-loaded, path-loaded-ceiling-bytes, path-loaded, findings}``;
-        ``always-on-loaded`` sums the loaded size of the always-on findings
-        (``{rules, bytes, chars, words}``), ``always-on-ceiling-bytes`` is the
-        byte ceiling that sum is held to in directory mode,
-        ``path-loaded-ceiling-bytes`` is the ceiling for ordinary file reads,
-        ``path-loaded`` maps each probe path to the scoped rules it loads and
-        the ceiling it is held to (``{rules, bytes, ceiling}``; empty unless
-        the target is a directory), and each finding is flattened through
-        ``dataclasses.asdict``.
+        Returns:
+            The JSON text. Its payload carries ``{grep, passed, count-unit,
+            max-substantive-words, warn-band-threshold, always-on-ceiling-bytes,
+            always-on-loaded, path-loaded-ceiling-bytes, path-loaded, findings}``;
+            ``always-on-loaded`` sums the loaded size of the always-on findings
+            (``{rules, bytes, chars, words}``), ``always-on-ceiling-bytes`` is the byte
+            ceiling that sum is held to in directory mode, ``path-loaded-ceiling-bytes``
+            is the ceiling for ordinary file reads, ``path-loaded`` maps each probe path
+            to the scoped rules it loads and the ceiling it is held to (``{rules, bytes,
+            ceiling}``; empty unless the target is a directory), and each finding is
+            flattened through ``dataclasses.asdict``.
         """
         always_on = [f for f in self.findings if f.always_on]
         payload = {
@@ -275,8 +273,8 @@ def parse_frontmatter(content: str) -> tuple[dict[str, str], str]:
         stripped of surrounding quotes; missing keys yield an empty
         mapping. When no frontmatter is present, returns ({}, content).
 
-    The parser tolerates a leading authorship-header banner (HTML comment
-    block on Markdown rules) preceding the frontmatter — it locates the
+    The parser tolerates a leading HTML comment
+    block on Markdown rules preceding the frontmatter — it locates the
     first `---` delimiter line that opens a YAML block whose immediate
     content lines look like `key: value` pairs.
     """
@@ -312,6 +310,13 @@ def loaded_body(content: str) -> str:
     the original text, so line endings and the trailing newline are kept and
     the byte count is the on-disk count. With no frontmatter block, the whole
     content loads.
+
+    Returns:
+        The text after the closing ``---``, or *content* when no block is closed.
+
+    Example:
+        >>> loaded_body("---\\nalwaysApply: true\\n---\\n# Rule\\n")
+        '# Rule\\n'
     """
     lines = content.splitlines(keepends=True)
     start_index = -1
@@ -332,6 +337,16 @@ def measure_loaded(content: str) -> tuple[int, int, int]:
 
     Bytes are UTF-8; words are whitespace-separated, the same unit the budget
     counter uses, but with nothing excluded beyond the frontmatter.
+
+    Args:
+        content: The rule file's whole text, frontmatter included.
+
+    Returns:
+        The three counts, in that order.
+
+    Example:
+        >>> measure_loaded("---\\nalwaysApply: true\\n---\\n# Rule\\n")
+        (7, 7, 2)
     """
     body = loaded_body(content)
     return len(body.encode("utf-8")), len(body), len(body.split())
@@ -343,6 +358,15 @@ def is_always_on(frontmatter: dict[str, str]) -> bool:
     A rule is always-on iff `alwaysApply` is the literal string `true`
     AND `pathFilter` is empty (absent or whitespace-only). Path-filtered
     rules demand-load on glob match and are exempt from the body budget.
+
+    Returns:
+        True for an always-on rule.
+
+    Example:
+        >>> is_always_on({"alwaysApply": "true"})
+        True
+        >>> is_always_on({"alwaysApply": "true", "pathFilter": "**/*.py"})
+        False
     """
     apply_value = frontmatter.get("alwaysApply", "").lower()
     path_filter = frontmatter.get("pathFilter", "").strip()
@@ -350,11 +374,17 @@ def is_always_on(frontmatter: dict[str, str]) -> bool:
 
 
 def strip_bindings_section(body: str) -> str:
-    """Remove the trailing `## Bindings (§0.j five-direction)` section.
+    """Remove the trailing `## Bindings` section.
 
     Bindings are reciprocal pointers to peer artifacts, not standing
     directives; they are excluded from the substantive token count per
     the rule's exclusion list.
+
+    Args:
+        body: The rule text without its frontmatter.
+
+    Returns:
+        The lines above the heading; *body* itself when it has none.
     """
     lines = body.splitlines()
     cut = -1
@@ -390,6 +420,9 @@ def count_substantive_words(body: str) -> int:
 
 def measure(content: str) -> tuple[bool, int]:
     """Measure the always-on classification and the substantive word count.
+
+    Args:
+        content: The rule file's whole text, frontmatter included.
 
     Returns:
         Tuple of (always_on, substantive_word_count). When the rule is
@@ -437,6 +470,10 @@ def check(content: str, path: Path | None = None) -> GrepResult:
     is the target file path or None.
     Post-conditions: `result.passed` is True iff the artifact is not an
     over-budget always-on rule body.
+
+    Returns:
+        A failing report with one finding for an over-budget rule; a passing one without
+        findings otherwise.
     """
     path_str = str(path) if path is not None else "<stdin>"
     if path is not None and not path_str.endswith(".md"):
@@ -448,7 +485,14 @@ def check(content: str, path: Path | None = None) -> GrepResult:
 
 
 def discover_rule_files(target: Path) -> list[Path]:
-    """Resolve a target into the rule files to inspect."""
+    """Resolve a target into the rule files to inspect.
+
+    Returns:
+        The file itself, or every rule file below the folder in name order.
+
+    Raises:
+        FileNotFoundError: *target* does not exist.
+    """
     if target.is_file():
         return [target]
     if target.is_dir():
@@ -462,6 +506,9 @@ def over_byte_ceiling(findings: list[Finding], *, single_file: bool = False) -> 
     The aggregate ceiling is meaningful only over a whole rules directory, so a
     single-file run never trips it. The index ceiling applies to the index file
     wherever it appears in *findings*.
+
+    Returns:
+        True when either ceiling that applies is exceeded.
     """
     index_over = any(
         Path(f.path).stem == INDEX_RULE_STEM and f.loaded_bytes > MAX_INDEX_LOADED_BYTES
@@ -474,7 +521,18 @@ def over_byte_ceiling(findings: list[Finding], *, single_file: bool = False) -> 
 
 
 def path_globs(frontmatter: dict[str, str]) -> list[str]:
-    """Return the rule's ``pathFilter`` as a list of globs (empty when unscoped)."""
+    """Return the rule's ``pathFilter`` as a list of globs (empty when unscoped).
+
+    Args:
+        frontmatter: The rule's frontmatter fields as text.
+
+    Returns:
+        The globs, split at commas and stripped.
+
+    Example:
+        >>> path_globs({"pathFilter": "**/*.py, tests/**"})
+        ['**/*.py', 'tests/**']
+    """
     raw = frontmatter.get("pathFilter", "")
     return [item.strip() for item in raw.split(",") if item.strip()]
 
@@ -515,7 +573,11 @@ def _glob_regex(pattern: str) -> re.Pattern[str]:
 
 
 def glob_matches(patterns: Sequence[str], path: str) -> bool:
-    """Return True when any of *patterns* matches *path* or a directory above it."""
+    """Return True when any of *patterns* matches *path* or a directory above it.
+
+    Returns:
+        True on the first match; False for an empty list of patterns.
+    """
     parts = path.split("/")
     candidates = ["/".join(parts[:end]) for end in range(1, len(parts) + 1)]
     regexes = [_glob_regex(pattern) for pattern in patterns]
@@ -529,6 +591,12 @@ def measure_path_loaded(paths: Sequence[Path]) -> dict[str, dict[str, int]]:
     ``pathFilter`` globs matches the probe path; its loaded bytes are the
     frontmatter-stripped text, as for the always-on set. Each entry also
     carries the probe's ceiling from :data:`PROBE_CEILINGS`.
+
+    Args:
+        paths: The rule files to measure.
+
+    Returns:
+        Probe path -> ``{"rules", "bytes", "ceiling"}``.
     """
     scoped: list[tuple[list[str], int]] = []
     for path in paths:

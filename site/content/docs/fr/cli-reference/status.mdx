@@ -1,13 +1,12 @@
 ---
 title: "status"
-description: "Référence de la CLI pour la commande apothem status."
+description: "Référence CLI de la commande apothem status."
 machineTranslated: true
-sourceHash: "89da63b01cee914c"
+sourceHash: "1e17fefdc5971c3e"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Signale l'état d'installation, de vérification et de dérive de chaque
-environnement enregistré.
+Affichez, pour chaque harnais enregistré, s'il est installé, si ses fichiers sont valides et s'ils
+correspondent encore à votre profil. La commande n'écrit rien.
 
 ## Synopsis
 
@@ -17,68 +16,55 @@ apothem status [--profile PATH] [--project PATH]
                [--format plain|json] [--json] [--no-color]
 ```
 
-`status` est une commande d'inspection en lecture seule. Elle parcourt chaque
-adaptateur d'environnement enregistré et signale trois faits par
-environnement : s'il est installé, si ses cibles gérées passent la
-vérification, et si la configuration installée a dérivé par rapport au profil
-partagé. Elle n'écrit rien sur le disque.
+Elle affiche une ligne par harnais : `✓` quand les fichiers sont valides, `✗` quand ils ne le sont pas, `-` quand
+rien n'est installé ou que le harnais a besoin de `--project`. Quand une installation demande une
+action, sa ligne se termine par la commande à exécuter :
 
-Pour chaque environnement, `status` signale :
+```text
+✓ claude-code  installed, verified, matches the profile
+✓ codex  installed, verified, drifted from the profile; to apply the profile, run: apothem update --harness codex
+✗ qwen-code  installed, not verified, matches the profile; for the cause, run: apothem verify --harness qwen-code
+- kiro needs --project (project-scope harness)
+- opencode  not installed
+```
 
-| Colonne | Signification |
+Avec `--json`, chaque harnais a ces champs :
+
+| Champ | Signification |
 |---|---|
-| `installed` | La configuration gérée de l'adaptateur existe à son chemin cible. |
-| `verified` | Les cibles gérées de l'adaptateur sont présentes et valides. |
-| `drift` | Le verdict de fidélité au profil (voir ci-dessous). |
+| `installed` | Un fichier d'instructions contient le bloc d'Apothem, ou un dossier où Apothem s'installe sous `.apothem/` contient un fichier quelconque, même ajouté par vous. Un fichier créé par l'éditeur de l'outil ne compte pas. Après une [désinstallation qui ne s'est pas terminée](/docs/cli-reference/uninstall#an-uninstall-that-did-not-finish), davantage de fichiers comptent. |
+| `verified` | Les fichiers que gère Apothem sont présents et valides. |
+| `drift` | Comment l'installation se compare à votre profil, quoi que dise `verified`. |
 
-La valeur de `drift` est l'une des suivantes :
+| `drift` | Ligne simple | Signification |
+|---|---|---|
+| `in-sync` | `matches the profile` | Le texte du profil dans les fichiers installés correspond à votre profil actuel. Une modification ailleurs dans les fichiers d'Apothem ne compte pas : [`apothem diff`](/docs/cli-reference/diff) la montre. |
+| `drift` | `drifted from the profile` | Il ne correspond plus : exécutez `apothem update --harness <name>`. Ou bien un fichier qu'écrit l'installation actuelle a des lignes de marqueur à corriger à la main : un [marqueur BEGIN sans marqueur END](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker), [deux blocs](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers) ou des [marqueurs qu'Apothem ne peut pas distinguer de votre texte](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text). [`verify`](/docs/cli-reference/verify) nomme le fichier. |
+| `absent` | `not installed` | Non installé. |
+| `needs-project` | `needs --project` | Un harnais de projet, et vous n'avez pas passé `--project PATH`. |
+| `unknown` | `drift unknown` | Installé, mais le profil par défaut n'a pas pu être chargé. Corrigez le profil. |
+| `error` | L'erreur, et `for the fix, run: apothem doctor` | La vérification du harnais a échoué. |
 
-| Valeur | Signification |
-|---|---|
-| `in-sync` | La configuration installée porte mot pour mot le profil partagé fraîchement projeté. |
-| `drift` | L'environnement est installé, mais le contenu de profil projeté ne correspond plus au profil partagé actuel, ou un fichier dans lequel l'installation actuelle conserve un bloc géré contient un marqueur BEGIN qui n'ouvre aucun bloc complet, deux blocs complets ou plus entre les marqueurs d'Apothem, ou des paires de marqueurs qu'Apothem ne peut pas distinguer de votre texte. Un fichier que seul un enregistrement d'installation antérieur liste, comme le fichier de règles d'un espace de travail OpenClaw que l'installation n'utilise plus, n'est pas compté ici ; `apothem verify` et `apothem doctor` le nomment. Lancez `apothem update` pour appliquer le profil actuel ; corrigez ces marqueurs à la main (voir [Dépannage](/docs/install/troubleshooting#a-file-has-an-apothem-begin-marker-with-no-end-marker), [Un fichier contient deux blocs entre les marqueurs d'Apothem](/docs/install/troubleshooting#a-file-holds-two-blocks-between-apothems-markers) et [Apothem ne distingue pas son bloc de votre texte](/docs/install/troubleshooting#apothem-cannot-tell-its-block-from-your-text)). |
-| `absent` | L'environnement n'est pas installé ; il n'y a donc rien à comparer. |
-| `needs-project` | Un environnement à portée de projet a été signalé sans `--project` ; sa cible ne peut donc pas être résolue. Passez `--project PATH` pour l'inspecter. |
-| `unknown` | Le profil par défaut n'a pas pu être chargé ; un environnement installé n'a donc aucune base de référence à laquelle se comparer. Corrigez le profil pour rétablir le verdict de dérive. |
-| `error` | L'adaptateur a échoué en signalant son état. La ligne porte aussi `outcome: "error"` et un `message`, et la commande se termine avec le code 2. |
-
-La dérive est signalée, jamais traitée comme une erreur : `status` se termine
-avec 0 même lorsqu'un ou plusieurs environnements signalent `drift`. La dérive
-est un fait concernant votre configuration, et non un échec de la commande.
-
-Si le profil partagé par défaut ne peut pas être chargé, la dérive se dégrade
-en `unknown` pour les environnements installés (les faits installed/verified
-sont toujours signalés) au lieu d'interrompre le balayage. Un `--profile`
-explicite qui ne peut pas être chargé est en revanche une erreur de
-l'utilisateur et interrompt la commande avec une erreur structurée.
-
-La dégradation est toujours signalée : `status` affiche un avis qui nomme le
-profil et la correction, et l'enveloppe `--json` porte une entrée
-`drift_baseline_unavailable` correspondante dans `warnings`. Cela compte
-surtout lorsqu'aucun environnement n'est installé — chaque ligne affiche alors
-`absent` et aucune cellule `unknown` n'existe ; l'avis est donc le seul signal
-indiquant que la base de référence n'a jamais été chargée.
+La dérive ne change pas le code de sortie. Quand le profil par défaut ne peut pas être chargé,
+`status` signale quand même le reste et affiche un avertissement qui nomme le profil et
+la solution. Un `--profile` que vous passez et qui ne peut pas être chargé est une erreur.
 
 ## Options
 
 | Option | Description |
 |---|---|
-| `--profile PATH` | YAML du profil partagé qui sélectionne la base de référence de la dérive. Sans cette option, le profil par défaut (`~/.config/apothem/profile.yaml`) est utilisé. |
-| `--project PATH` | Racine de projet pour les environnements à portée de projet. Sans cette option, les environnements à portée de projet signalent `needs-project`. |
-| `--quiet`, `-q` | Supprime la sortie informative ; seules les erreurs sont émises. |
-| `--verbose`, `-v` | Accepté par cohérence avec les autres commandes ; cette commande n'affiche aucune sortie supplémentaire. |
+| `--profile PATH` | Profil auquel comparer (par défaut : `~/.config/apothem/profile.yaml`). |
+| `--project PATH` | Dossier du projet, pour les harnais de projet. |
+| `--quiet`, `-q` | N'affiche que les erreurs. |
+| `--verbose`, `-v` | Acceptée par cohérence ; n'affiche rien de plus. |
 | `--format plain\|json` | Format de sortie (par défaut : `plain`). |
-| `--json` | Raccourci de `--format json`. |
+| `--json` | Raccourci pour `--format json`. |
 | `--no-color` | Désactive les codes de couleur ANSI dans la sortie. |
 | `-h`, `--help` | Affiche l'aide et quitte. |
 
 ## Sortie JSON
 
-L'enveloppe `--json` porte une ligne de résultat par environnement enregistré.
-Chaque ligne porte les clés documentées `harness`, `installed`, `verified` et
-`drift`. `warnings` est vide lors d'un balayage sans problème ; lorsque le
-profil par défaut n'a pas pu être chargé, il porte une entrée
-`drift_baseline_unavailable` avec `path`, `code`, `reason` et `fix`.
+Une ligne `results` par harnais enregistré :
 
 ```json
 {
@@ -96,7 +82,7 @@ profil par défaut n'a pas pu être chargé, il porte une entrée
       "drift": "in-sync"
     },
     {
-      "harness": "cursor",
+      "harness": "grok-build",
       "installed": false,
       "verified": false,
       "drift": "needs-project"
@@ -107,30 +93,28 @@ profil par défaut n'a pas pu être chargé, il porte une entrée
 }
 ```
 
-Isolation des défaillances par adaptateur : si un seul adaptateur lève une
-exception en signalant son état, la ligne de cet environnement porte
-`outcome: "error"` et un `message`, les autres environnements continuent de
-signaler normalement, et le processus se termine avec le code 2.
+- Quand la vérification d'un harnais échoue, sa ligne a `"outcome": "error"` et un
+  `message`, et les autres harnais donnent quand même leur état.
+- Quand le profil par défaut ne peut pas être chargé, `warnings` a une entrée
+  `drift_baseline_unavailable` avec `path`, `code`, `reason` et `fix`.
 
 ## Exemples
 
 ```bash
 apothem status
-apothem status --project .
-apothem status --json
+apothem status --project . --json
 ```
 
 ## Codes de sortie
 
 | Code | Signification |
 |---|---|
-| 0 | État signalé (la dérive est signalée ; ce n'est pas une erreur) |
-| 1 | Erreur de validation attendue (`--profile` invalide, ou chemin `--project` inexistant) |
-| 2 | Au moins un adaptateur n'a pas pu signaler son état |
-| 64 | Erreur d'utilisation : une option ou une commande inconnue, ou une valeur d'option manquante ou invalide. Sous `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
+| 0 | État affiché, avec ou sans dérive. |
+| 1 | Le `--profile` est invalide, ou le dossier `--project` n'existe pas. |
+| 2 | La vérification d'au moins un harnais a échoué. |
+| 64 | Erreur d'utilisation : option ou commande inconnue, ou valeur d'option manquante ou non valide. Avec `--json`, l'erreur est une enveloppe JSON avec le code `cli.usage`. |
 
 ## Voir aussi
 
-- [apothem verify](/docs/cli-reference/verify) — vérifie l'installation d'un adaptateur d'environnement
-- [apothem diff](/docs/cli-reference/diff) — prévisualise les changements en attente pour un environnement
-- [apothem harnesses](/docs/cli-reference/harnesses) — liste et inspecte les environnements enregistrés
+- [apothem verify](/docs/cli-reference/verify) : vérifier un harnais, avec la raison de chaque échec
+- [apothem diff](/docs/cli-reference/diff) : prévisualiser ce qu'une installation changerait

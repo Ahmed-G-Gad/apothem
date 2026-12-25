@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 # REUSE-IgnoreStart
 """The PowerShell installer's checksum-only mode (``APOTHEM_VERIFY=checksum``).
 
@@ -67,9 +65,7 @@ def _zip_bytes(*, root: str | None) -> bytes:
     prefix = f"{root}/" if root else ""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(
-            f"{prefix}src/apothem/__init__.py", "# SPDX-License-Identifier: MIT\n"
-        )
+        archive.writestr(f"{prefix}src/apothem/__init__.py", "")
         archive.writestr(
             f"{prefix}pyproject.toml",
             '[project]\nname = "fixture"\nversion = "9.9.9"\n',
@@ -300,7 +296,7 @@ def test_archive_without_the_release_root_is_refused(
 
     plain = _plain(result.stdout + result.stderr)
     assert result.returncode != 0, plain
-    expected = f"does not hold an apothem source under {ARCHIVE_ROOT}"
+    expected = f"does not hold an Apothem source under {ARCHIVE_ROOT}"
     assert expected in plain, plain
     assert not (tmp_path / "apothem-home" / "src").exists()
     assert _leftovers(tmp_path) == []

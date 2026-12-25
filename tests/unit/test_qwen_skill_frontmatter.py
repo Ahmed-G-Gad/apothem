@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Qwen Code reads a skill's tool allow-list from ``allowedTools``, as an array.
 
 Qwen Code reads the camelCase ``allowedTools`` frontmatter key and ignores the

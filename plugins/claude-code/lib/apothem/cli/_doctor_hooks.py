@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Find and start the hook commands an install registered, for ``doctor``.
 
 The check is harness-neutral: it holds no vendor config format. It reads the
@@ -14,7 +12,7 @@ in :data:`_ARGS_KEYS`), so a line kept under a key the tool does not read is
 neither judged nor started. Both registration shapes in use resolve to an
 argv: exec form (the command is the interpreter, ``args`` the script and its
 arguments) and shell form (one command string, split with :mod:`shlex`). On
-Windows, a shell-form line written for PowerShell (Cursor's, and Copilot's
+Windows, a shell-form line written for PowerShell (Grok Build's, and Copilot's
 ``powershell``) starts with the call operator ``&``, which is PowerShell
 syntax rather than part of the argv, so it is dropped first.
 
@@ -726,7 +724,8 @@ def _start(argv: list[str], *, display: str) -> HookProbe:
                 [*argv, "--help"],
                 input="{}",
                 capture_output=True,
-                text=True,
+                encoding="utf-8",
+                errors="replace",
                 cwd=scratch,
                 env=env,
                 timeout=_PROBE_TIMEOUT_SECONDS,

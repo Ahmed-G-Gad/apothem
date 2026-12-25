@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Unit tests for the gemini-cli harness adapter.
 
 Protocol-conformance and install-smoke tests for the adapter.

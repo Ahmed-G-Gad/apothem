@@ -1,154 +1,48 @@
 ---
 title: "Politique des badges"
-description: "Spécifier les sources de badges dynamiques et statiques du README, en couvrant le statut de flux de travail natif GitHub, le JSON d'endpoint shields.io et les formes de badge statique."
+description: "Quelle forme de badge utiliser dans le README, d'où chaque badge tire sa valeur et comment en ajouter ou en retirer un."
 machineTranslated: true
-sourceHash: "f29b1ee5b0648b5b"
+sourceHash: "6dc3376b5095c71b"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Ce document est la référence canonique pour la bande de badges du README et
-l'infrastructure qui publie ses sources de données dynamiques. Chaque badge du
-README du projet se résout via l'une des quatre formes spécifiées ici ; les
-nouveaux badges ajoutés à l'avenir suivent les mêmes formes ou sont rejetés en
-revue.
+Un badge statique `https://img.shields.io/badge/X-Y-Z` ne change jamais de lui-même : il devient donc périmé. Une valeur qui évolue demande par conséquent un badge dynamique. Les badges statiques sont réservés aux valeurs qui changent rarement. Chaque badge du README utilise l'une des quatre formes ci-dessous ; un badge de toute autre forme est rejeté à la revue.
 
-## 1. Contexte
+## Choisir une forme
 
-Les URL statiques `https://img.shields.io/badge/X-Y-Z` ne changent jamais
-d'elles-mêmes, de sorte qu'elles s'écartent de l'état réel du projet — un
-badge `release-vN-blue` continue d'afficher `vN` longtemps après la sortie de
-`vN+1`. La politique exige donc des formes dynamiques pour chaque valeur qui
-évolue, et réserve les badges statiques au petit ensemble de valeurs (licence,
-version cible de Python) qui changent rarement, pour lesquelles la forme
-statique est honnête.
+| Forme | À utiliser pour | URL | D'où vient la valeur |
+|---|---|---|---|
+| Natif GitHub | L'état d'exécution d'un workflow | `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg` | La dernière exécution sur la branche par défaut |
+| Point de terminaison shields.io | Un nombre, une version ou une note qui change | `https://img.shields.io/endpoint?url=<published-json>` | Du JSON au [schéma de point de terminaison shields.io](https://shields.io/badges/endpoint-badge), publié sur `apothem.ahmedgad.com/badges/*.json` |
+| Statique shields.io | Une valeur qui change rarement, comme la licence | `https://img.shields.io/badge/<label>-<message>-<color>` | L'URL elle-même |
+| Registre ou scorecard | Une valeur qu'un tiers calcule à partir de données publiques | Fixée par le tiers | Le registre npm, l'API OpenSSF Scorecard ou bestpractices.dev |
 
-## 2. Architecture
+Ne publiez pas les métriques du projet via un Gist public ; utilisez un badge à point de terminaison.
 
-Quatre formes couvrent chaque badge du projet :
+## Les badges du README, dans l'ordre
 
-1. **Badges de statut de flux de travail natifs GitHub.** L'URL de badge d'un
-   flux de travail a la forme
-   `https://github.com/<owner>/<repo>/actions/workflows/<file>/badge.svg` et
-   reflète la dernière exécution sur la branche par défaut. GitHub sert le
-   badge à partir des métadonnées publiques du dépôt.
-2. **Badges d'endpoint shields.io.** Un badge d'endpoint shields.io résout une
-   URL `https://img.shields.io/endpoint?url=<published-json>` dont le JSON est
-   conforme au schéma d'endpoint shields.io (`schemaVersion`, `label`,
-   `message`, `color`). Le JSON publié se trouve à
-   `apothem.ahmedgad.com/badges/*.json` ; son contenu est généré par un flux de
-   travail CI à chaque exécution CI réussie. Les badges d'endpoint maintiennent
-   les métriques sous une publication contrôlée par le projet plutôt que dans un
-   magasin mutable tiers.
-3. **Badges statiques shields.io.** Un badge statique a la forme
-   `https://img.shields.io/badge/<label>-<message>-<color>` sans source de
-   données réactive. Réservés aux valeurs qui changent véritablement rarement
-   (identifiant de licence, version cible de Python).
-4. **Badges de registre et de scorecard.** Un badge dont la valeur est calculée
-   par un tiers à partir de données publiques qu'il détient déjà : le registre
-   npm (version et téléchargements, rendus par shields.io), l'API OpenSSF
-   Scorecard et bestpractices.dev, qui sert le badge OpenSSF Best Practices à
-   partir de l'entrée du projet sur ce site. Le projet ne publie rien pour ces
-   badges ; le tiers en est la source.
-
-La publication des métriques du projet via des Gists publics est exclue par
-conception. Les endpoints shields.io sur le domaine contrôlé par le projet en
-sont le substitut canonique.
-
-## 3. Spécification par badge
-
-Le tableau liste la bande de badges du README dans l'ordre. La dernière colonne
-signale les badges dont l'image ne s'affiche que tant que le dépôt est public :
-GitHub ne sert le badge de flux de travail d'un dépôt privé qu'aux membres
-connectés, et Scorecard n'analyse que les dépôts publics.
-
-| Badge | Forme | Source | Forme de l'URL | Nécessite un dépôt public |
+| Badge | Forme | Source | URL | Exige un dépôt public |
 |---|---|---|---|---|
-| Dernière publication | Endpoint shields.io | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | Non |
-| Statut CI | Natif GitHub | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | Oui |
-| Licence | Statique shields.io | `LICENSE` (MIT) | `https://img.shields.io/badge/license-MIT-0F172A` | Non |
-| Version npm | Registre | Registre npm | `https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm` | Non |
-| Portail de couverture | Statique shields.io | `pyproject.toml` `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | Non |
-| OpenSSF Scorecard | Scorecard | Résultats de `.github/workflows/scorecard.yml` | `https://api.securityscorecards.dev/projects/github.com/Ahmed-G-Gad/apothem/badge` | Oui |
-| OpenSSF Best Practices | Registre | L'entrée du projet sur bestpractices.dev | `https://www.bestpractices.dev/projects/16427/badge` | Non |
-| Retours | Statique shields.io | GitHub Issues | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | Non |
-| Documentation | Statique shields.io | Le site de documentation | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | Non |
-| Téléchargements npm | Registre | Registre npm | `https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads` | Non |
+| Latest release | point de terminaison | `badges/release.json` | `https://img.shields.io/endpoint?url=https%3A%2F%2Fapothem.ahmedgad.com%2Fbadges%2Frelease.json` | Non |
+| CI status | natif GitHub | `.github/workflows/ci.yml` | `https://github.com/ahmed-g-gad/apothem/actions/workflows/ci.yml/badge.svg?branch=main` | Oui |
+| License | statique | `LICENSE` (MIT) | `https://img.shields.io/badge/license-MIT-0F172A` | Non |
+| npm version | registre | registre npm | `https://img.shields.io/npm/v/%40ahmed-g-gad%2Fapothem?color=10B981&label=npm` | Non |
+| Coverage gate | statique | `pyproject.toml` `fail_under = 80` | `https://img.shields.io/badge/coverage%20gate-%E2%89%A580%25-2563EB` | Non |
+| OpenSSF Scorecard | scorecard | résultats de `.github/workflows/scorecard.yml` | `https://api.securityscorecards.dev/projects/github.com/Ahmed-G-Gad/apothem/badge` | Oui |
+| OpenSSF Best Practices | registre | la fiche du projet sur bestpractices.dev | `https://www.bestpractices.dev/projects/16427/badge` | Non |
+| Feedback | statique | GitHub Issues | `https://img.shields.io/badge/feedback-GitHub%20issues-7C3AED` | Non |
+| Docs | statique | le site de documentation | `https://img.shields.io/badge/docs-Fumadocs-0F172A` | Non |
+| npm downloads | registre | registre npm | `https://img.shields.io/npm/dm/%40ahmed-g-gad%2Fapothem?color=10B981&label=downloads` | Non |
 
-La cible du lien de chaque badge sur `github.com` (publications, flux de
-travail, fichier de licence, issues) ne s'ouvre que tant que le dépôt est
-public.
+La dernière colonne concerne l'image. Les liens vers des pages `github.com` ne s'ouvrent que tant que le dépôt est public.
 
-Le flux de travail des badges publie aussi les fichiers d'endpoint
-`coverage.json`, `security.json`, `supply-chain.json` et `docs.json` pour de
-futurs badges ; le README ne les affiche pas aujourd'hui.
+## Comment le JSON des points de terminaison est publié
 
-CodeQL s'exécute comme un flux de travail dédié `.github/workflows/codeql.yml`
-qui analyse les surfaces Python et Actions ; le job `security-scan` de
-`ci.yml` n'exécute que bandit, et laisse la publication SARIF de CodeQL à
-`codeql.yml`. Le badge de sécurité consomme le JSON d'endpoint publié par le
-flux de travail des badges plutôt qu'un badge de flux de travail natif GitHub,
-ce qui garde le badge stable quelle que soit la topologie du scanner
-sous-jacent.
+1. `.github/workflows/badges.yml` s'exécute après une exécution de `ci` réussie sur un push vers ce dépôt, ou quand vous la déclenchez.
+2. Il lit le tag de la dernière version avec `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'`. La copie extraite doit avoir tout l'historique (`fetch-depth: 0`) ; sans cela, le badge affiche `unreleased`.
+3. Il écrit `release.json`, `coverage.json`, `security.json`, `supply-chain.json` et `docs.json` avec `jq -n` (`schemaVersion: 1`, `label`, `message`, `color`), vérifie chacun avec `jq -e` et les téléverse comme artefact `badges`. Aujourd'hui, le README n'utilise que `release.json`.
+4. `.github/workflows/publish-static-site.yml` télécharge le dernier artefact `badges` réussi dans `site/dist/badges/` quand il construit le site. Si l'artefact manque ou a expiré, le site est quand même déployé et le journal le signale.
 
-## 4. Mécanisme de publication du JSON
+## Ajouter ou retirer un badge
 
-Les JSON d'endpoint sont produits par `.github/workflows/badges.yml`. Le flux
-de travail :
-
-- Se déclenche sur `workflow_run` après l'achèvement du flux de travail `ci`
-  (et sur un `workflow_dispatch` manuel pour une republication sans exécution
-  CI).
-- Résout la dernière étiquette de publication avec
-  `git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*'` sur un
-  checkout à historique complet (`fetch-depth: 0` ; sur un checkout de
-  profondeur 1, aucun commit étiqueté n'est atteignable et le badge affiche
-  `unreleased`), et la conclusion de la CI parente depuis l'événement
-  `workflow_run`.
-- Génère chaque JSON via `jq -n` afin que la sortie corresponde strictement au
-  schéma d'endpoint shields.io (`schemaVersion: 1`, plus `label`, `message`,
-  `color`).
-- Valide chaque JSON émis avec `jq -e` avant le téléversement.
-- Téléverse le répertoire en tant qu'artefact de flux de travail nommé
-  `badges`.
-
-Le déploiement des artefacts vers `apothem.ahmedgad.com/badges/` est géré par
-`.github/workflows/publish-static-site.yml`. Pendant la construction du site,
-ce flux de travail télécharge le dernier artefact `badges` réussi et le place
-sous `site/dist/badges/`. Si l'artefact est absent ou expiré, le site se
-déploie quand même et consigne l'artefact de badge manquant dans les journaux
-du flux de travail au lieu de publier du JSON cassé.
-
-## 5. Protocole de maintenance
-
-Ajoutez un nouveau badge en décidant d'abord de sa forme :
-
-- Si le badge reflète l'état d'exécution d'un flux de travail CI, préférez la
-  forme native GitHub. L'URL du badge est fixée par le fichier de flux de
-  travail ; aucune infrastructure de publication n'est nécessaire.
-- Si le badge reflète une métrique (un décompte, un pourcentage, une chaîne de
-  version, un libellé gradué) qui se met à jour au fil du temps, utilisez la
-  forme d'endpoint shields.io. Ajoutez une étape de génération de JSON à
-  `.github/workflows/badges.yml` à côté des cinq existantes et ajoutez l'URL
-  consommatrice `apothem.ahmedgad.com/badges/<name>.json` à la bande de badges
-  du README.
-- Si le badge reflète une valeur qui change véritablement rarement (licence,
-  langage cible, mode de gouvernance), utilisez la forme statique shields.io.
-  Documentez la cadence de changement dans le tableau par badge de ce fichier
-  lors de l'ajout du badge.
-
-Retirez un badge en le supprimant d'abord du README, puis en supprimant son
-étape de génération de JSON du flux de travail des badges, et enfin en
-supprimant sa ligne du tableau par badge ci-dessus. Gardez la suppression
-atomique afin que le README ne référence jamais un artefact JSON que le flux de
-travail ne produit pas.
-
-## 6. Références croisées
-
-- Le flux de travail CI dont le badge CI natif GitHub reflète l'état
-  d'exécution : `.github/workflows/ci.yml`.
-- Le flux de travail des badges qui publie les JSON d'endpoint :
-  `.github/workflows/badges.yml`.
-- Le domaine du site statique qui sert les JSON :
-  `apothem.ahmedgad.com`.
-- La référence du schéma d'endpoint shields.io :
-  [https://shields.io/badges/endpoint-badge](https://shields.io/badges/endpoint-badge).
+- **Ajouter :** choisissez la forme ci-dessus et ajoutez une ligne au tableau du README présenté ici. Pour un badge à point de terminaison, ajoutez aussi à `badges.yml` une étape qui écrit son JSON, et utilisez `apothem.ahmedgad.com/badges/<name>.json` dans le README. Pour un badge statique, notez dans la ligne à quelle fréquence la valeur change.
+- **Retirer :** en un seul changement, supprimez le badge du README, son étape de `badges.yml` et sa ligne ici. Le README ne doit jamais pointer vers un JSON que le workflow n'écrit pas.

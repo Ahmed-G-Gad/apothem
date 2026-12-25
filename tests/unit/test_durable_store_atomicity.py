@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Durable stores persist through the shared atomic-write utility.
 
 Regression wall complementing ``test_store_concurrency.py`` (which proves

@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Validator passes with LICENSE_PENDING warning on the pending placeholder."""
 
 from __future__ import annotations

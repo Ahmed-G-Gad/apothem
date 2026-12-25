@@ -1,0 +1,42 @@
+---
+title: "Apothem vs konfigurasi mentah DeepSeek Harness"
+description: "Yang Anda tulis manual untuk AGENTS.md dan skill DeepSeek Harness, yang ditulis Apothem untuk Anda, dan cara beralih."
+machineTranslated: true
+sourceHash: "9bad317695b2c101"
+---
+
+DeepSeek Harness membaca instruksi dari `$DSH_HOME/AGENTS.md`, secara bawaan
+`~/.dsh/AGENTS.md`, dan skill dari `~/.agents/skills/`
+([instruksi](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/context/agent-instructions/README.md),
+[skill](https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3/packages/skill/skill-filesystem/README.md)).
+Ini pratinjau untuk pengembang.
+
+| Apa | Manual | Dengan Apothem |
+| --- | --- | --- |
+| Instruksi | `$DSH_HOME/AGENTS.md` | Satu blok bertanda di berkas itu. Teks Anda di luar blok tetap ada |
+| Skill dan perintah | Masing-masing satu folder di `~/.agents/skills/` | Ditulis ke `~/.agents/skills/`, satu salinan untuk setiap proyek dan setiap alat yang membacanya. Instalasi memberi peringatan jika `DSH_AGENTS_HOME` menunjuk folder lain |
+| Agen pembantu | Kode plugin | Berkas referensi di `$DSH_HOME/.apothem/support/` |
+| Hook | Kode plugin | Berkas referensi di folder yang sama; tidak ada yang didaftarkan |
+
+Memperbarui, memeriksa, dan membuang bekerja dengan cara yang sama untuk setiap alat: lihat
+[Manual atau dengan Apothem](/docs/comparison#by-hand-or-with-apothem), yang juga menjelaskan
+kapan menulis berkas sendiri sudah cukup.
+
+## Yang tetap milik Anda
+
+- Berkas `cordis.patch.yml`, berisi server MCP dan pengaturan plugin Anda.
+
+## Beralih ke Apothem
+
+Letakkan setiap aturan yang harus diikuti semua alat di bawah `rules:` di
+[profil Anda](/docs/how-to/editing-the-profile), dan biarkan sisanya di tempatnya. Lalu:
+
+```bash
+apothem install --harness deepseek-harness
+apothem verify --harness deepseek-harness
+```
+
+Jalankan `apothem update --harness deepseek-harness` setelah Anda mengubah profil atau
+memperbarui Apothem.
+
+[Halaman DeepSeek Harness](/docs/harnesses/deepseek-harness) memuat setiap berkas, batas, dan masalah yang diketahui.

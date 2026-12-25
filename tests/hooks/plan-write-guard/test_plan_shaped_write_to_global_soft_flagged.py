@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """A write of plan-shaped content to a non-``.plans/`` global-ecosystem
 location triggers the soft-flag verdict.
 

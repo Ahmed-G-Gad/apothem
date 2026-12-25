@@ -1,68 +1,37 @@
 ---
 title: "/threat-model-audit"
-description: "/threat-model-audit — Passe d'audit de modélisation des menaces face aux méthodologies STRIDE + PASTA."
+description: "Modélise les menaces d'un dépôt avec STRIDE, PASTA et une carte de ses frontières de confiance."
 machineTranslated: true
-sourceHash: "b37737d629f69239"
+sourceHash: "dcb05ce3e2833e82"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-- **Rôle :** Modélisateur de menaces
-- **Position dans le pipeline :** forteresse
+Cartographie les endroits où la confiance change dans un système et liste les façons dont
+chaque partie pourrait être attaquée. La commande utilise STRIDE et PASTA avec OWASP Threat
+Modeling et MITRE ATT&CK, et pour les systèmes construits sur des modèles de langage, aussi
+MITRE ATLAS et l'injection de prompts. Les attaquants sont classés selon la liste de types
+d'attaquants propre à votre projet, ou selon une liste par défaut quand il n'en a pas.
 
-Passe d'audit de modélisation des menaces face aux méthodologies STRIDE + PASTA.
+## Utilisation
 
-## Invocation canonique
-
-```bash
-/threat-model-audit
+```text
+/threat-model-audit path/to/repo/ [--focus BOUNDARY_OR_ACTOR] [--dry-run]
 ```
 
-Avec des arguments :
+| Argument | Effet |
+| --- | --- |
+| `path/to/repo/` | Obligatoire. Le dépôt. |
+| `--focus` | Couvre une frontière de confiance ou un type d'attaquant. |
+| `--dry-run` | Indique ce qui serait vérifié, sans rien écrire. |
 
-```bash
-/threat-model-audit [path/to/target/] [--dry-run]
-```
+## À quoi s'attendre
 
-## Entrées
+- La commande lit les constats de sécurité, de dépendances et de chaîne
+  d'approvisionnement quand ils existent : exécutez donc ces audits d'abord.
+- Elle refuse quand elle ne peut pas dire où se trouvent les frontières de confiance.
 
-Architecture et flux de données du dépôt hôte.
+## Ce qui est écrit
 
-## Sorties
-
-Un rapport de constats de modélisation des menaces dédupliqué et trié par gravité (rapport uniquement ; la remédiation passe par `/fortress` / `/elevate`).
-
-## En aval
-
-La dimension de modélisation des menaces de la séquence de relecture d'audit — balayée en parallèle par `/audit` et remédiée par `/fortress`.
-
-## Phases du flux de travail
-
-La commande exécute une passe d'audit de modélisation des menaces sur le dépôt hôte :
-
-1. **Cartographier la surface** — Énumérer l'architecture, les points d'entrée, les frontières de confiance et les flux de données.
-2. **Modéliser les menaces** — Appliquer les méthodologies STRIDE + PASTA à chaque frontière et actif.
-3. **Trier les constats** — Classer chaque menace par gravité avec une justification à moteur concret.
-4. **Émettre le rapport** — Synthétiser les constats dédupliqués et triés par gravité (rapport uniquement).
-
-## Modes de défaillance
-
-| Symptôme | Cause | Récupération |
-|---------|-------|----------|
-| Aucune surface d'architecture | La cible n'a pas de frontières de flux de données découvrables | Pointez l'audit vers un dépôt avec des points d'entrée et des frontières de confiance cartographiables |
-| Constat sans périmètre | Menace affirmée sans locus | Joignez l'actif / la frontière affecté et la cellule de méthodologie qu'il met en défaut |
-| Remédiation attendue | L'audit est en rapport uniquement | Acheminez les constats vers `/fortress` (remédiation) ou `/elevate` |
-
-## Exemples
-
-```bash
-# Dry-run pour prévisualiser la portée de l'audit
-/threat-model-audit --dry-run
-
-# Auditer un dépôt cible
-/threat-model-audit path/to/target/
-```
-
-## Références croisées
-
-- [Aperçu du pipeline](/docs/pipeline)
-- [Référence des commandes](/docs/reference/commands)
+`_inputs/threat-model-audit-findings.md`, avec un diagramme des frontières de confiance.
+C'est le dernier audit de l'ordre ; vient ensuite
+[`/release check`](/docs/pipeline/release). Voir les
+[règles communes aux audits](/docs/pipeline#rules-the-audits-share).

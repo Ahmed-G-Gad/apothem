@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Shared resolver for a bash executable usable by test subprocesses.
 
 On Windows hosts ``shutil.which("bash")`` can resolve to the WSL launcher

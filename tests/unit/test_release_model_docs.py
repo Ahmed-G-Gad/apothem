@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The release docs describe one release model: additive, nothing rewritten.
 
 Each release adds a commit and a signed tag, and the project keeps every tag,

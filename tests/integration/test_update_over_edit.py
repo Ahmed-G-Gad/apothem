@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Update-over-edit reversibility integration test.
 
 Proves the documented update contract: after a profile install, a recognizable
@@ -14,8 +12,8 @@ adapter's native ``output_path`` suffix:
   top-level key survives the merge in place.
 - Markdown / instruction anchors written via ``sentinel_merge`` (codex
   ``AGENTS.md``, antigravity ``GEMINI.md``, and every project-scope rules
-  anchor — cursor, gemini-cli, github-copilot, windsurf, codebuddy, kiro,
-  trae, zed) preserve operator prose OUTSIDE the apothem managed block; an
+  anchor — grok-build, gemini-cli, github-copilot, windsurf, codebuddy, kiro,
+  trae, zed) preserve operator prose OUTSIDE the Apothem managed block; an
   operator line appended after the block survives in place.
 
 A regression that SILENTLY CLOBBERS the operator edit (the edit is gone from
@@ -53,9 +51,9 @@ _OPERATOR_KEY: str = "operatorSentinelKey"
 # Fate classes for the operator edit's documented survival.
 #
 # ``replace-with-backup`` covers operator-owned ``write_text`` targets that are
-# NOT key-mergeable config (JSON / YAML) and carry NO apothem managed block to
+# NOT key-mergeable config (JSON / YAML) and carry NO Apothem managed block to
 # preserve prose around — e.g. the glm backend-provider ``.toml``. GLM is a
-# model backend, not a rule-bearing harness, so apothem projects no managed
+# model backend, not a rule-bearing harness, so Apothem projects no managed
 # block into it; ``write_text`` overwrites the file with the clean template on
 # update, but the driver backs the prior bytes up first, so the operator edit
 # is recovered from the backup root rather than preserved in place. A silent
@@ -125,7 +123,7 @@ def _operator_owned_write_text_target(
     """Return the first operator-owned ``write_text`` target, if any.
 
     The glm backend-provider ``.toml`` is the sole such target: a model backend
-    is not rule-bearing, so apothem folds no managed block into it and writes it
+    is not rule-bearing, so Apothem folds no managed block into it and writes it
     via ``write_text``. The operator edit is recovered from the backup root
     after an overwriting update rather than preserved in place.
     """
@@ -181,7 +179,7 @@ def _resolve_edit_target(
         return EditTarget(sentinel, "sentinel-preserved")
 
     # No sentinel_merge anchor: the adapter materializes an operator-owned
-    # ``write_text`` target with no apothem managed block (the glm
+    # ``write_text`` target with no Apothem managed block (the glm
     # backend-provider ``.toml``). The operator edit is recovered from the
     # backup root after an overwriting update, not preserved in place.
     replace_target = _operator_owned_write_text_target(
@@ -200,7 +198,7 @@ def _resolve_edit_target(
 def _apply_operator_edit(target: EditTarget) -> None:
     """Write the recognizable operator edit where the contract preserves it."""
     if target.fate == "sentinel-preserved":
-        # An operator line appended AFTER the apothem managed block is operator
+        # An operator line appended AFTER the Apothem managed block is operator
         # prose outside the sentinels and must survive a sentinel re-merge.
         text = target.path.read_text(encoding="utf-8")
         target.path.write_text(
@@ -240,7 +238,7 @@ def _operator_edit_survives_in_place(target: EditTarget) -> bool:
 def _backup_recovers_operator_edit(tmp_path: Path) -> bool:
     """Return True when a backup under the temp backup root carries the edit.
 
-    The driver copies an operator-owned target into the apothem backup root
+    The driver copies an operator-owned target into the Apothem backup root
     before any overwrite. A replace-class fate (overwrite-with-backup) is
     recoverable when one of those backups still contains the operator token.
     """

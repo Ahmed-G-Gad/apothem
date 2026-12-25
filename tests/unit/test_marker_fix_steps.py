@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The numbered fixes for marker lines Apothem cannot place, followed literally.
 
 Every step changes one BEGIN marker line in place, by a word added inside
@@ -658,7 +656,11 @@ def test_the_unlisted_block_fix_changes_your_marker_lines_left_behind(
 def test_the_fixes_need_no_markdown_reader_of_their_own() -> None:
     """lifecycle-r6-1: the fixes are built from the lines, with no markdown-it."""
     root = Path(steps.__file__).parent
-    for name in ("install_driver_steps.py", "install_driver_blocktext.py"):
+    for name in (
+        "install_driver_steps.py",
+        "install_driver_viewer.py",
+        "install_driver_blocktext.py",
+    ):
         source = (root / name).read_text(encoding="utf-8")
         assert "markdown_it" not in source, name
     assert not (root / "install_driver_stepcheck.py").exists()

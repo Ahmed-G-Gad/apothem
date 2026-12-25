@@ -1,140 +1,66 @@
 ---
 title: "Arquitectura de agentes"
-description: "Cómo Apothem proyecta una única cohorte de capacidades agénticas sobre diecisiete entornos con superficies de hooks y formatos de reglas divergentes."
+description: "Qué hooks registra cada uno de los veinte adaptadores de harness, adónde van sus reglas y si genera un archivo de configuración."
 machineTranslated: true
-sourceHash: "010507f641498ee1"
+sourceHash: "4eb8c405ecfca70a"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Esta es una página de especificación técnica orientada a desarrolladores. Usa el
-vocabulario interno de Apothem —clases de adaptador, materializadores, manifiesto
-de propagación, convergencia de convenciones entre pares— sin suavizarlo para una
-audiencia general.
+Para quienes escriben adaptadores: qué hooks registra cada uno de los veinte
+adaptadores, adónde van sus reglas y si copia los archivos a su lugar o genera un
+archivo de configuración.
+[Abstracción del adaptador de harness](/docs/architecture/harness-adapter-abstraction)
+describe el protocolo que comparten, y el
+[registro de harnesses](/docs/reference/harness-registry) lista todos los destinos
+y capacidades.
 
-Apothem lee un único perfil compartido (`~/.config/apothem/profile.yaml`) y
-materializa la configuración nativa de cada entorno para diecisiete adaptadores
-registrados. Los entornos no comparten un modelo de capacidades: algunos exponen
-hooks previos a la llamada de herramienta, algunos ejecutan reglas desde archivos
-`.md` planos, algunos incrustan cada regla en un único archivo de instrucciones, y
-algunos renderizan una configuración derivada del perfil en el momento de la
-instalación. Esta página mapea esa divergencia y la disciplina que Apothem aplica
-sobre ella.
+## Qué registra cada adaptador
 
-## Matriz de capacidades por entorno
+"Hooks" lista los eventos que registra el adaptador. "Solo archivos de soporte"
+significa que los archivos de hooks se instalan como referencia y nada los ejecuta.
+[Clases de adaptador](#clases-de-adaptador-explicadas) explica la columna de la clase.
 
-La matriz a continuación cubre los diecisiete entornos. Columnas: la superficie de hook
-PreToolUse que el adaptador conecta (cuando un entorno documenta hooks que el adaptador
-no registra, la celda lo indica), el formato que Apothem usa para activar reglas,
-la clase de adaptador (consulta [Clases de adaptador](#clases-de-adaptador-explicadas))
-y si el adaptador renderiza una configuración nativa mediante un materializador.
+| Harness | Hooks | Adónde van las reglas | Clase | Archivo generado |
+|---------|-------|--------------------|-------|---------------|
+| antigravity | Solo archivos de soporte, aunque el proveedor tiene hooks | `GEMINI.md`, más reglas en el plugin de Apothem | Class I | ninguno |
+| claude-code | SessionStart, PreToolUse, PostToolUse, PostToolUseFailure, Stop | Archivos `.md` en `rules/` y un bloque en `CLAUDE.md` | Class II-A | ninguno (plantilla de ajustes) |
+| cline | Ninguno; el proveedor documenta los hooks como código de plugin, no como un formato de archivo | `~/.cline/rules/apothem-rules.md` | Class I | ninguno |
+| codebuddy | SessionStart, PostToolUse en `.codebuddy/settings.local.json`. Sin PreToolUse: el proveedor no documenta `additionalContext` ahí | `.codebuddy/rules/apothem-rules.md` | Class I | ninguno |
+| codex | SessionStart, PreToolUse, Stop en `hooks.json` | `AGENTS.md`, más las reglas a las que remiten las skills instaladas | Class I | ninguno |
+| deepseek-harness | Solo archivos de soporte | `AGENTS.md` en la carpeta propia de la herramienta | Class I | ninguno |
+| gemini-cli | Solo archivos de soporte, aunque el proveedor tiene hooks | `GEMINI.md`, más `.gemini/.apothem/support/rules/` | Class I | ninguno |
+| github-copilot | sessionStart, postToolUse, postToolUseFailure en `.github/hooks/apothem.json`. Sin preToolUse: el proveedor solo lee ahí los campos de permisos | `.github/copilot-instructions.md` | Class I | ninguno |
+| glm | Ninguno; es un proveedor de modelos, no una herramienta | Ninguna; solo `.apothem/providers/glm.toml` | Class I | ninguno |
+| grok-build | sessionStart en el `.cursor/hooks.json` del proyecto, que leen tanto la aplicación de escritorio como la de terminal | Un archivo `.mdc` en `.cursor/rules/`, con `description`, `globs` y `alwaysApply` | Class I | ninguno |
+| hermes | Solo archivos de soporte | `config.yaml`, más una carpeta externa de skills con una skill que se carga en cada sesión | Class II-B | `config.yaml` |
+| kimi-code | Solo archivos de soporte | `AGENTS.md`, más `.kimi-code/.apothem/support/` | Class I | ninguno |
+| kiro | SessionStart, PostCompact en `.kiro/hooks/apothem.json`. Ningún hook de eventos de herramientas: el proveedor ignora su salida | `.kiro/steering/apothem-rules.md` | Class I | ninguno |
+| muse-code | Ninguno; el proveedor documenta dónde van los hooks, pero no su formato | Un bloque en `.agents/AGENTS.md`, que se lee cuando el proyecto no tiene `AGENTS.md` ni `CLAUDE.md` | Class I | ninguno |
+| open-claw | Solo archivos de soporte | `openclaw.json`, más `apothem/AGENTS.md` en cada espacio de trabajo, que carga el hook `bootstrap-extra-files` | Class II-B | `openclaw.json` |
+| opencode | Solo archivos de soporte | `opencode.json`, más comandos, skills y agentes nativos | Class II-B | `opencode.json` |
+| qwen-code | SessionStart, PreToolUse, Stop | `QWEN.md`, más comandos, skills y agentes nativos | Class II-B | `settings.json` / `QWEN.md` |
+| trae | Ninguno | `.trae/rules/apothem-rules.md` | Class I | ninguno |
+| windsurf | SessionStart, PostToolUse para Devin Local en `.devin/config.local.json`. Sin PreToolUse: el proveedor no documenta ahí ningún canal de contexto | Un archivo en `.devin/rules/`; `.windsurfrules` no se escribe | Class I | ninguno |
+| zed | Ninguno | `.rules` en la raíz del proyecto | Class I | ninguno |
 
+## Clases de adaptador explicadas
 
-| Entorno | Superficie de hook PreToolUse | Formato de activación de reglas | Clase de adaptador | Materializador |
-|---------|-------------------------------|---------------------------------|--------------------|----------------|
-| antigravity | Existe superficie de hook nativa; Apothem solo aporta material de soporte | `GEMINI.md` más reglas del plugin de Antigravity CLI | Clase I | ninguno |
-| claude-code | PreToolUse / PostToolUse / Stop / SessionStart nativos | reglas planas `.md` bajo `rules/` | Clase II-A | ninguno (plantillas de ajustes del proveedor) |
-| codebuddy | SessionStart y PostToolUse nativos en `.codebuddy/settings.local.json`; sin protección PreToolUse (el proveedor no documenta ningún `additionalContext` ahí) | archivo de reglas de proyecto `.codebuddy/rules/apothem-rules.md` | Clase I | ninguno |
-| codex | hooks de ciclo de vida nativos `hooks.json` | `AGENTS.md` más reglas de soporte referenciadas por las skills instaladas | Clase I | ninguno |
-| cursor | `sessionStart` nativo en el `.cursor/hooks.json` del proyecto; todavía sin hook de eventos de herramienta | un solo archivo de reglas de workspace `.mdc` (frontmatter MDC: `description` / `globs` / `alwaysApply`) | Clase I | ninguno |
-| gemini-cli | Existe superficie de hook nativa; Apothem solo aporta material de soporte | `GEMINI.md` más reglas de soporte bajo `.gemini/.apothem/support/rules/` | Clase I | ninguno |
-| github-copilot | sessionStart y postToolUse nativos en `.github/hooks/apothem.json`; sin protección preToolUse (el proveedor solo lee ahí los campos de permisos) | reglas en `.github/copilot-instructions.md` | Clase I | ninguno |
-| glm | Ninguna (backend de modelo; sin superficie de herramientas de agente) | configuración de proveedor backend `.apothem/providers/glm.toml` (sin cohorte de reglas) | Clase I | ninguno |
-| hermes | Solo material de soporte | `config.yaml` más directorio de skills externo | Clase II-B | `config.yaml` |
-| kimi-code | Solo material de soporte | `AGENTS.md` más reglas de soporte bajo `.kimi-code/.apothem/support/` | Clase I | ninguno |
-| kiro | SessionStart y PostCompact nativos en `.kiro/hooks/apothem.json`; sin hook de eventos de herramienta (el proveedor ignora su salida) | archivo de dirección `.kiro/steering/apothem-rules.md` | Clase I | ninguno |
-| open-claw | Solo material de soporte | `openclaw.json` más directorio de skills adicional, y un archivo de reglas de espacio de trabajo `apothem/AGENTS.md` que carga el hook `bootstrap-extra-files` | Clase II-B | `openclaw.json` |
-| opencode | Solo material de soporte | JSON renderizado desde el perfil más comandos, skills y agentes nativos | Clase II-B | `opencode.json` |
-| qwen-code | SessionStart / PreToolUse / PreCompact / PostCompact / Stop nativos | `QWEN.md` más comandos, skills y agentes nativos | Clase II-B | `settings.json` / `QWEN.md` |
-| trae | Ninguna | archivo de reglas de proyecto `.trae/rules/apothem-rules.md` | Clase I | ninguno |
-| windsurf | SessionStart y PostToolUse nativos para Devin Local en `.devin/config.local.json`; sin protección PreToolUse (el proveedor no documenta ningún canal de contexto ahí) | un solo archivo de reglas en `.devin/rules/` | Clase I | ninguno |
-| zed | Ninguna | archivo plano `.rules` en la raíz del proyecto | Clase I | ninguno |
+- **Class I** copia o convierte el contenido publicado en las ubicaciones del
+  harness. No genera ningún archivo de configuración a partir del perfil.
+- **Class II-A** hace lo mismo y además administra el archivo de ajustes del
+  proveedor a partir de una plantilla.
+- **Class II-B** genera el perfil en el archivo de configuración propio del harness
+  mediante un materializador.
 
+## Qué va a cada harness
 
-Notas sobre la matriz:
-
-- **claude-code** es el adaptador con la superficie nativa más amplia. Incorpora hooks nativos PreToolUse, PostToolUse, Stop y SessionStart, y distribuye plantillas de ajustes del proveedor. Escribe un único bloque gestionado delimitado por centinelas en `CLAUDE.md` y deja sin cambios la prosa del operador fuera de los centinelas.
-- **codex** instala hooks de ciclo de vida nativos mediante `hooks.json`, convierte los agentes a TOML, envuelve los prompts de comando como skills de Codex y deja `config.toml` en propiedad del operador.
-- **antigravity** mantiene `~/.gemini/GEMINI.md` como ancla de contexto global e instala un plugin de Apothem en `~/.gemini/config/plugins/apothem/`. Los archivos de hook se conservan como material de soporte hasta que el adaptador asuma la traducción del esquema de hooks de Antigravity.
-- **cursor** activa las reglas mediante un solo archivo `.mdc` que lleva el frontmatter MDC del proveedor (`description`, `globs`, `alwaysApply`); el adaptador no escribe ningún `.cursorrules` de archivo único.
-- **windsurf** usa `.devin/rules/`; el adaptador no escribe ningún `.windsurfrules` de archivo único.
-- **hermes** y **open-claw** renderizan archivos de configuración nativos y conectan los directorios de skills de soporte de Apothem mediante el ajuste de directorio de skills documentado por cada entorno. Las cohortes compartidas no soportadas permanecen en subárboles de soporte propiedad de Apothem.
-- **qwen-code** renderiza las claves documentadas de `settings.json` para el contexto y el despacho de hooks, y después usa los directorios nativos de comandos, skills y agentes de Qwen.
-
-## Disciplina de orquestación entre entornos
-
-Apothem aplica **convergencia de convenciones entre pares**: el mismo flujo de trabajo
-invocable por el operador se proyecta al idioma nativo de cada entorno en lugar de
-forzarlo a un único formato compartido. Una regla que se activa como archivo plano
-`.md` en claude-code se convierte en una regla de workspace `.mdc` en cursor, en una
-sección incrustada de `GEMINI.md` en gemini-cli, y en una referencia concatenada en el
-`QWEN.md` de qwen-code más sus directorios de descubrimiento nativos — la misma
-intención, el dialecto de cada entorno.
-
-La cohorte maestra canónica reside en:
+El contenido sale de una sola fuente:
 
 ```
 src/apothem/{rules,commands,skills,agents,output-styles,hooks,conformity,statuslines,templates,schemas}/
 ```
 
-Cada adaptador propaga un subconjunto de esta cohorte. El subconjunto por entorno se
-declara en `src/apothem/lib/propagation-manifest.yaml`; el manifiesto es la única
-fuente de verdad sobre qué artefactos llegan a qué entorno y en qué forma. Un
-adaptador nunca inventa artefactos fuera del manifiesto, y el manifiesto nunca asigna
-a un entorno un artefacto que carece de la superficie para alojarlo.
-
-## Clases de adaptador explicadas
-
-Apothem clasifica los adaptadores en tres clases según cómo traducen el perfil
-compartido a salida nativa del entorno.
-
-- **Clase I — propagación directa.** El adaptador copia los artefactos de la cohorte
-  maestra canónica (un subconjunto declarado en el manifiesto) directamente a la
-  ubicación de configuración del entorno sin paso de renderizado. No hay
-  materializador. antigravity, codebuddy, codex, cursor, gemini-cli, github-copilot,
-  glm, kimi-code, kiro, trae, windsurf y zed son de Clase I.
-- **Clase II-A — directa + plantillas de ajustes ligadas al proveedor.** El adaptador
-  propaga directamente los artefactos y además gestiona plantillas de ajustes
-  específicas del proveedor ligadas al esquema del proveedor. claude-code es de
-  Clase II-A.
-- **Clase II-B — materializador de superficie única renderizada desde el perfil.** El
-  adaptador renderiza el perfil compartido a una única superficie de configuración
-  nativa mediante un materializador. hermes, open-claw, opencode y qwen-code son de
-  Clase II-B.
-
-## Comportamiento en el momento de la materialización
-
-La distinción de clase se manifiesta en el momento de la materialización — cuando un
-operador ejecuta la CLI contra un entorno:
-
-- `apothem install --harness <H>` propaga el subconjunto del manifiesto para `<H>`
-  y, para los adaptadores de Clase II-A / II-B, renderiza la configuración nativa del
-  entorno.
-- `apothem verify --harness <H>` comprueba que los archivos gestionados existen y
-  se analizan correctamente. Con `--profile PATH` también los comprueba contra lo
-  que ese perfil produciría y falla si hay desviación.
-- `apothem status` informa de si cada entorno está instalado y de si se ha
-  desviado del perfil compartido actual.
-- `apothem doctor` informa de la salud por entorno en cada adaptador registrado:
-  `ok`, `not_installed`, `needs_project`, `verify_failed`, `hook_failed` o
-  `error`.
-
-Consulta la [referencia de la CLI](/docs/cli-reference) para ver las superficies de
-comando completas.
-
-## Taxonomía de la divergencia
-
-Los diecisiete entornos divergen a lo largo de tres ejes. Cada diferencia por entorno en
-la matriz se reduce a uno de ellos.
-
-
-| Eje | Rango observado entre los diecisiete entornos |
-|------|---------------------------------------------|
-| Superficie de hook | Multi-evento nativo (claude-code, codex, qwen-code) → nativo en los eventos que el proveedor entrega al modelo (codebuddy: SessionStart y PostToolUse; cursor: sessionStart; github-copilot: sessionStart y postToolUse; kiro: SessionStart y PostCompact; windsurf: SessionStart y PostToolUse) → solo material de soporte de hooks (antigravity, gemini-cli, hermes, kimi-code, open-claw, opencode) → ningún hook registrado por el adaptador (glm, trae, zed) |
-| Formato de activación de reglas | `.md` plano (claude-code) → reglas de plugin (antigravity) → workspace `.mdc` (cursor) → reglas de directorio (codebuddy, trae, windsurf) → archivo de dirección (kiro) → archivo plano en la raíz del proyecto (zed) → archivo único incrustado (codex, gemini-cli, github-copilot, kimi-code) → archivo de reglas de espacio de trabajo cargado por hook (open-claw) → material de soporte referenciado por la configuración (hermes, opencode, qwen-code) → configuración de proveedor backend (glm) |
-| Clase de adaptador | Clase I, propagación directa → Clase II-A, directa más ajustes del proveedor → Clase II-B, superficie única renderizada desde el perfil |
-
-
-El trabajo de Apothem es mantener constante una única intención coherente del
-operador mientras estos tres ejes varían por entorno. El manifiesto de propagación y
-el contrato de clase de adaptador son los dos mecanismos que mantienen esa intención
-estable a través de la divergencia.
+`src/apothem/lib/propagation-manifest.yaml` dice qué parte llega a cada harness,
+adónde y en qué forma. Un adaptador no instala nada que el manifiesto no liste, y
+un harness no recibe nada para lo que no tiene lugar. Por eso la misma regla puede
+ser un archivo `.md` en un harness, parte de un archivo `.mdc` en otro y una
+sección de `GEMINI.md` en un tercero.

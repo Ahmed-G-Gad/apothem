@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """The real-home guard in ``tests/conftest.py`` stops a test before it can write.
 
 Importing ``tests/conftest.py`` registers ``real_home_guard`` with the pytest
@@ -748,17 +746,20 @@ def test_only_a_real_home_and_its_real_folders_count(
     home = next(iter(conftest._REAL_HOMES))
 
     def real(*parts: str) -> str | None:
-        path = str(Path(home, *parts))  # text only: no Path.resolve, no disk access
+        # Text only: no Path.resolve, no disk access.
+        path = os.path.normcase(str(Path(home, *parts)))
         return conftest._real_location(path, path)
 
     assert real() is not None
     assert real(".apothem") is not None
-    assert real(".apothem", "state", "cursor", "ledger.jsonl") is not None
+    assert real(".apothem", "state", "grok-build", "ledger.jsonl") is not None
     assert real(".config", "apothem", "rules") is not None
     assert real(".local", "state", "apothem", "session-end-gate") is not None
     assert real(".codex") is not None
     assert real(".codex", "agents") is not None
     assert real(".claude") is not None
+    assert real(".hermes", "config.yaml") is not None
+    assert real("AppData", "Local", "hermes") is not None
     assert real(".config") is not None
     assert real(".config", "opencode") is not None
     # The Windows temporary folder sits below the home; so does any other folder.
@@ -773,9 +774,10 @@ def test_only_a_real_home_and_its_real_folders_count(
 def test_only_the_apothem_folder_of_the_real_localappdata_counts(
     request: pytest.FixtureRequest,
 ) -> None:
-    """The isolation leaves ``LOCALAPPDATA`` as the process started with it."""
+    """Of the real ``LOCALAPPDATA``, only what Apothem writes in it counts."""
     conftest = _suite_conftest(request.config)
-    local = os.path.normcase(os.environ["LOCALAPPDATA"])
+    # The isolation moves the variable, so read the value captured at import.
+    local = os.path.normcase(conftest._REAL_LOCAL_APPDATA)
 
     def real(*parts: str) -> str | None:
         path = str(Path(local, *parts))
@@ -785,6 +787,9 @@ def test_only_the_apothem_folder_of_the_real_localappdata_counts(
     assert real("Temp", "pytest-of-x", "hook-state0") is None
     assert real("apothem") is not None
     assert real("apothem", "state") is not None
+    assert real("hermes") is not None
+    assert real("hermes", "config.yaml") is not None
+    assert real("hermes-other") is None
 
 
 def test_a_captured_folder_that_holds_a_home_or_the_temporary_folder_is_left_out(
@@ -1558,6 +1563,7 @@ def fake_real_home(
         "HOMEPATH",
         "CODEX_HOME",
         "CLAUDE_CONFIG_DIR",
+        "HERMES_HOME",
         "CLAUDE_PLUGIN_DATA",
         "XDG_CONFIG_HOME",
         "XDG_STATE_HOME",
@@ -1641,8 +1647,8 @@ def case_a_star_import_isolates_and_runs(
     """``__all__`` carries the isolation fixtures through a star import.
 
     A developer's own ``CODEX_HOME``, ``CLAUDE_CONFIG_DIR`` and
-    ``XDG_CONFIG_HOME`` are cleared by them, and the inherited ``LOCALAPPDATA``
-    is left alone without stopping the test. The temporary folders sit inside
+    ``XDG_CONFIG_HOME`` are cleared by them, and on Windows the inherited
+    ``LOCALAPPDATA`` moves into the temporary home. The temporary folders sit inside
     the real home, as on Windows: allowed.
     """
     monkeypatch.setenv("CODEX_HOME", str(fake_real_home / "codex-home"))
@@ -1925,9 +1931,10 @@ def case_localappdata_counts_once_the_hook_state_falls_back_to_it(
         assert _written(pytester, _SENTINELS) == list(_SENTINELS)
         return
     _assert_stopped(result, pytester)
-    assert _flagged(result) == {"the hook state folder (from LOCALAPPDATA)"}, (
-        result.stdout.str()
-    )
+    assert _flagged(result) == {
+        "the hook state folder (from LOCALAPPDATA)",
+        "the Hermes home (from LOCALAPPDATA)",
+    }, result.stdout.str()
     assert str(Path(local, "apothem")) in result.stdout.str()
 
 
@@ -2853,14 +2860,16 @@ def pytest_sessionfinish(session):
 """
 
 #: An unconfigure hook that absorbs the refusal in an xdist worker after a
-#: pause, so the worker is still running when the controller unconfigures.
+#: pause, so the worker is still running when the controller unconfigures. The
+#: pause is longer than the 5 seconds execnet gives a worker once its connection
+#: closes.
 _ABSORBED_LATE_AT_A_WORKERS_UNCONFIGURE = """
 
 def pytest_unconfigure(config):
     if hasattr(config, "workerinput"):
         import time
 
-        time.sleep(1)
+        time.sleep(7)
         _absorb()
 """
 

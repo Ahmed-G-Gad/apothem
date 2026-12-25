@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Apothem owns only the hook handlers that run its own installed scripts.
 
 Hook ownership used to be decided by substring: any handler mentioning

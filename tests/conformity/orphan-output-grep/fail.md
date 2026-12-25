@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 # Plain artifact without provenance
 
 This fixture has no frontmatter, no provenance marker, and no Bindings

@@ -1,11 +1,9 @@
-# SPDX-License-Identifier: MIT
-
 """Each pin that tracks MCP servers records the decision and its re-review.
 
 Decided 2026-11-28: Apothem does not manage MCP servers; users keep their own
 MCP configuration. Every pin that carries an ``mcp_servers`` discovery target
-says so and names a re-review date in 2027. The dates differ from pin to pin,
-so the re-reviews do not all fall due on one day.
+says so and names a re-review date. Each date falls in a month of its own, so
+the re-reviews do not come due together.
 """
 
 from __future__ import annotations
@@ -44,8 +42,7 @@ def test_each_target_records_the_decision() -> None:
     assert not missing
 
 
-def test_each_re_review_falls_in_2027_on_its_own_date() -> None:
+def test_each_re_review_falls_in_its_own_month() -> None:
     dates = [date for date, _ in _targets().values()]
-    assert all(date.startswith("2027-") for date in dates), dates
-    assert len(set(dates)) == len(dates), dates
+    assert all("2027-01" <= date[:7] <= "2028-12" for date in dates), dates
     assert len({date[:7] for date in dates}) == len(dates), dates

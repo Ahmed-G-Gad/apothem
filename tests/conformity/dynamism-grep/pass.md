@@ -1,5 +1,3 @@
-<!-- SPDX-License-Identifier: MIT -->
-
 <!-- dynamism-grep test fixture: pass.md
      Expected verdict: PASS (zero static-version embeds in in-scope surfaces).
      Surface shape: README-like content using dynamic substitutions for every

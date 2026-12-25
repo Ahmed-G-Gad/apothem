@@ -1,5 +1,3 @@
-# SPDX-License-Identifier: MIT
-
 """Tests for the harness-adapter discovery conformance utility.
 
 Discovery is a registry-vs-filesystem PARITY check, not the runtime resolver
@@ -84,7 +82,7 @@ def test_missing_adapter_class_raises_naming_dir(tmp_path: Path) -> None:
     harnesses = tmp_path / "harnesses"
     _write_package(
         harnesses / "brokenadapter",
-        "# SPDX-License-Identifier: MIT\n\nVALUE = 1\n",
+        "VALUE = 1\n",
     )
 
     with pytest.raises(AdapterDiscoveryError) as excinfo:
@@ -98,11 +96,7 @@ def test_multiple_adapter_classes_raise_naming_dir(tmp_path: Path) -> None:
     harnesses = tmp_path / "harnesses"
     _write_package(
         harnesses / "doubleadapter",
-        (
-            "# SPDX-License-Identifier: MIT\n\n"
-            "class FirstAdapter:\n    pass\n\n\n"
-            "class SecondAdapter:\n    pass\n"
-        ),
+        ("class FirstAdapter:\n    pass\n\n\nclass SecondAdapter:\n    pass\n"),
     )
 
     with pytest.raises(AdapterDiscoveryError) as excinfo:
@@ -124,7 +118,7 @@ def test_unregistered_convention_correct_adapter_breaks_parity(tmp_path: Path) -
     harnesses = tmp_path / "harnesses"
     _write_package(
         harnesses / "frobtool",
-        "# SPDX-License-Identifier: MIT\n\nclass FrobtoolAdapter:\n    pass\n",
+        "class FrobtoolAdapter:\n    pass\n",
     )
 
     discovered = discover_adapters(tmp_path)

@@ -1,10 +1,8 @@
-# SPDX-License-Identifier: MIT
-
 """UX-1 regression: the capability-warning plain-mode downgrade.
 
 Install/update materialization emits one capability-projection warning per
 registry cell that is ``unsupported``/``discovery-pending`` for a harness —
-83 across the seventeen adapters. The pre-UX-1 plain-text render printed one
+83 across the twenty adapters. The pre-UX-1 plain-text render printed one
 ``Warning:`` line per cell, a flood that buried the ``✓`` success lines on a
 plain ``install --harness all``.
 
@@ -19,7 +17,7 @@ the other tools loading a path an install writes) are not capability cells.
 They print as their own ``Note:`` lines in both modes and ride the same JSON
 ``warnings`` array, so the grouped count covers capability cells only.
 
-These tests drive the real seventeen-adapter registry through the CLI install
+These tests drive the real twenty-adapter registry through the CLI install
 path under an isolated HOME so no real harness state is touched.
 """
 
@@ -35,10 +33,10 @@ from click.testing import CliRunner
 from apothem.cli import main
 from apothem.harnesses._shared import install_driver
 
-# ``Note: <harness> - N capabilit{y,ies} not projected; pass --verbose for detail``
+# ``Note: <harness> - N capabilit{y,ies} not installed; pass --verbose for detail``
 _NOTE_RE = re.compile(
     r"^Note:\s+(?P<harness>[a-z0-9-]+)\s+-\s+(?P<count>\d+)\s+"
-    r"capabilit(?:y|ies)\s+not projected; pass --verbose for detail$"
+    r"capabilit(?:y|ies)\s+not installed; pass --verbose for detail$"
 )
 _PROFILE = (
     "identity:\n  name: Test User\n"
@@ -211,7 +209,7 @@ def test_single_harness_plain_groups_verbose_expands(
             [
                 "install",
                 "--harness",
-                "cursor",
+                "grok-build",
                 "--profile",
                 str(profile),
                 "--project",
@@ -226,7 +224,7 @@ def test_single_harness_plain_groups_verbose_expands(
     plain_proj = tmp_path / "plain"
     plain_proj.mkdir()
     plain = run(plain_proj)
-    # Cursor writes the shared ~/.agents/skills/ and a project rules file that
+    # Grok Build writes the shared ~/.agents/skills/ and a project rules file that
     # Hermes and Windsurf also load, so every install also carries a note about
     # each, one naming the folders it writes outside --project, and two notes
     # about its hook file; the capability summary is the other one.

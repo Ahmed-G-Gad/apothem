@@ -1,136 +1,66 @@
 ---
 title: "Keamanan"
-description: "Postur keamanan Apothem — target OpenSSF Scorecard, pelaporan kerentanan, permukaan pengerasan."
+description: "Cara melaporkan kerentanan, memverifikasi rilis Apothem, serta apa yang akan dan tidak akan ditulis Apothem di mesin Anda."
 machineTranslated: true
-sourceHash: "2f2dd415ec82a4f5"
+sourceHash: "32904c21434d3521"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-Postur keamanan Apothem dibangun di atas lima pilar: pengerasan rantai pasok, respons kerentanan, proteksi branch, penandatanganan rilis, dan analisis keamanan berkelanjutan. Bagian ini mendokumentasikan setiap permukaan.
+**Laporkan kerentanan** lewat [Private Vulnerability Reporting](https://github.com/ahmed-g-gad/apothem/security) di tab Security repositori, jangan pernah di issue publik. [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) memuat alamat email, waktu tanggapan, versi yang didukung, dan kunci penandatanganan pemelihara.
+
+| Halaman | Yang dibahas |
+|---|---|
+| [Proteksi branch](/docs/security/branch-protection-ruleset) | Aturan aktif pada `main` dan pemeriksaan wajibnya |
+| [Postur OpenSSF Scorecard](/docs/security/openssf-scorecard-target) | Apa yang mendukung tiap pemeriksaan; [skor terkini](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) |
+| [Lencana OpenSSF Best Practices](/docs/security/openssf-best-practices) | Jawaban dan bukti untuk tiap kriteria passing |
+| [Penyisiran artefak biner](/docs/security/binary-artifacts-sweep) | Cara memeriksa bahwa sumber tidak memuat biner |
+| [Audit webhook](/docs/security/webhooks-audit) | Apothem tidak memiliki webhook; aturan untuk menambahkannya |
 
 ## Model ancaman
 
-Apothem adalah materializer konfigurasi. Apothem membaca profil bersama dan
-menulis berkas konfigurasi native-harness ke dalam direktori yang dibaca oleh
-setiap harness. Fungsi tunggal itu membatasi apa yang dipercayainya dan apa
-yang tidak.
+Apothem membaca satu profil bersama dan menulis berkas konfigurasi di tempat tiap alat mencarinya.
 
-- **Apa yang dipercayai Apothem.** Profil bersama yang Anda tulis dan pohon sumber terbundel yang ditempatkan oleh pemasang. Profil adalah niat yang Anda deklarasikan; mesin memperlakukannya sebagai masukan otoritatif setelah validasi skema.
-- **Apa yang tidak dipercayai Apothem.** Isi profil mencapai sistem berkas hanya setelah validasi: kegagalan skema, ID harness yang tidak dikenal, jalur proyek yang tidak aman, sumber manifest yang hilang, traversal target, dan penyeberangan symlink semuanya berhenti sebelum penulisan apa pun dan mengembalikan diagnostik terstruktur dengan `files_written: []`.
-  Pengecualiannya adalah tautan yang dibuat pengelola dotfile di `~/.config`,
-  atau di atau di atas folder skill, aturan, atau templat bersama, yang diikuti
-  selama tautan itu mengarah ke suatu tempat di dalam direktori home Anda. Di
-  Windows, junction dihitung sebagai tautan.
-- **Apa yang tidak pernah dibawa keluaran termaterialisasi.** Tidak ada rahasia. Diagnostik profil meredaksi kunci yang menyerupai rahasia dan nilai berbentuk token sebelum mencapai keluaran teks polos, JSON, log, cuplikan dokumentasi, atau pengujian, dan contoh publik menggunakan identitas dan domain placeholder palsu. Konfigurasi termaterialisasi dimaksudkan untuk di-commit dan dibagikan; konfigurasi itu tidak membawa kredensial.
-- **Lantai penolakan universal.** `settings.json` Claude Code yang dimaterialisasikan Apothem membawa lantai penolakan yang tidak dapat ditawar, terlepas dari daftar-izin per-harness mana pun; pada harness lain, lantai yang sama berupa teks kebijakan dalam aturan yang dimaterialisasikan, bukan daftar penolakan tingkat-pengaturan — mencakup jalur rahasia (`.env*`, `~/.ssh/**`, penyimpanan kredensial), operasi shell destruktif (`rm -rf`, `sudo`, force-push ke cabang terproteksi), dan eksekusi masukan yang tidak tepercaya. Tidak ada daftar-izin yang diam-diam memperluas lantai ini.
-- **Radius dampak.** Penulisan dibatasi pada direktori harness dan pohon pendukung milik Apothem. Target terkelola yang ada dicadangkan sebelum penggantian dan direktori penemuan bersama digabungkan anak demi anak, sehingga berkas tak terkait yang ditulis operator tetap di tempatnya.
+- **Ia memercayai** profil yang Anda tulis dan pohon sumber yang diletakkan pemasang.
+- **Ia memvalidasi sebelum menulis.** Kesalahan skema, harness yang tidak dikenal, path proyek yang tidak aman, berkas sumber yang hilang, path yang keluar dari folder tujuannya, atau [tautan yang tidak diikutinya](#tautan-yang-diikuti-apothem) menghentikan perintah sebelum penulisan apa pun. `--dry-run` melakukan pemeriksaan yang sama dan tidak menulis apa pun.
+- **Ia tidak menambahkan rahasianya sendiri.** Token yang Anda taruh di `env` atau `headers` sebuah server MCP disalin ke konfigurasi alat sebagaimana tertulis, dengan [sebuah catatan](/docs/cli-reference/install#other-notes). Tulis referensi seperti `${GITHUB_TOKEN}` sebagai gantinya. Kesalahan profil menyembunyikan kunci yang tampak rahasia dan nilai berbentuk token di keluaran biasa, JSON, dan log.
+- **Ia menjaga berkas Anda.** Penulisan tetap berada di folder alat dan folder pendukung milik Apothem sendiri. Berkas yang dikelola Apothem dicadangkan sebelum diganti, dan folder bersama digabungkan butir demi butir.
+- **Ia menolak yang terburuk secara bawaan di Claude Code.** `settings.json` yang ditulis Apothem menolak pembacaan berkas `.env` dan `~/.ssh/`, `rm -rf` pada `/` atau folder home Anda, `sudo`, push paksa, `eval`, `exec`, dan `Invoke-Expression` PowerShell, apa pun isi daftar allow. Aturan deny [tidak menangkap semuanya](/docs/harnesses/claude-code#permission-rule-limits). Di alat lain, batas dasar yang sama berupa teks dalam aturan, bukan pengaturan yang memblokir.
 
-## Postur keselamatan runtime
+### Tautan yang diikuti Apothem
 
-Perintah siklus hidup harness dan penulisan profil memvalidasi sebelum
-menulis. Kegagalan skema profil, ID harness yang tidak dikenal, jalur proyek
-yang tidak aman, sumber manifest yang hilang, traversal target, dan
-penyeberangan symlink berhenti sebelum penulisan sistem berkas dan
-mengembalikan diagnostik terstruktur dengan `files_written: []`. Junction
-Windows dihitung sebagai symlink. Pengecualiannya adalah tautan di `~/.config`,
-atau di atau di atas folder skill, aturan, atau templat bersama, yang tetap
-berada di dalam direktori home Anda, serta folder home yang dirinya sendiri
-adalah tautan. Tautan tidak pernah membawa penulisan ke folder sebuah alat di
-direktori home Anda, atau ke profil, keluar dari direktori home Anda kecuali
-Anda sendiri menyebutkan folder di luarnya, melalui `XDG_CONFIG_HOME` atau
-`CODEX_HOME` yang dieja sebagai jalur di luar direktori home Anda, atau melalui
-`--profile PATH` yang dieja dengan cara yang sama untuk profil. Jalur yang
-dieja seperti itu diikuti ke mana pun tautannya mengarah. Folder proyek
-mengikuti aturannya sendiri, di bawah. Aturan tautan berlaku untuk install,
-update, uninstall, `apothem rollback`, dan perintah `apothem profile`, termasuk
-`profile set` dan `profile init --force` atas profil yang sudah ada, serta untuk
-profil yang ditulis kembali oleh `install --clean`. `install --clean` berhenti
-sebelum mencadangkan atau menghapus apa pun ketika `~/.config` adalah tautan
-yang mengarah keluar dari direktori home Anda, dan ia menghapus target yang
-dirinya sendiri adalah tautan sebagai tautan, tanpa memasukinya. Karena itu, di
-Windows, junction di atau di dalam folder sebuah alat menghentikan pemasangan,
-juga ketika junction itu mengarah ke suatu tempat di dalam direktori home Anda;
-ganti junction itu dengan foldernya sendiri.
+Junction Windows dihitung sebagai tautan. Ketentuan ini mencakup instalasi, pembaruan, pencopotan, `apothem rollback`, dan setiap penulisan ke profil.
 
-Folder yang Anda sebutkan dengan `--project` diikuti ke mana pun ia mengarah,
-begitu pula tautan di atasnya. Hal itu berlaku ketika folder itu sendiri adalah
-tautan, termasuk `~/.config`, dan ketika tautan mengarah keluar dari direktori
-home Anda, karena Anda yang menyebutkan folder itu. Tautan di dalam folder
-proyek, pada jalur yang ditulis pemasangan di sana, menghentikan pemasangan.
-Hal itu juga berlaku ketika tautan mengarah kembali ke dalam folder proyek, dan
-ketika `--project` menyebutkan direktori home Anda. Alat yang juga menulis di
-direktori home Anda, seperti di `~/.config/apothem`, memeriksa jalur tersebut
-dengan aturan home di atas. Jadi tautan `~/.config` yang mengarah keluar dari
-direktori home Anda menghentikan pemasangan alat itu bahkan ketika `--project`
-menyebutkan `~/.config`.
+- **Di `~/.config`, dan di atau di atas folder skill, aturan, atau templat bersama,** sebuah tautan diikuti selama mengarah ke suatu tempat di dalam folder home Anda. Tautan yang mengarah ke luar menghentikan perintah. Folder home yang berupa tautan tidak masalah.
+- **Tautan lain apa pun di atau di dalam folder alat,** seperti `~/.claude`, menghentikan instalasi atau pembaruan yang menulis melewatinya, bahkan jika mengarah ke dalam folder home Anda. Ganti dengan folder atau berkas asli.
+- **Folder yang Anda sebut di luar folder home diikuti ke mana pun mengarah:** `XDG_CONFIG_HOME`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `HERMES_HOME`, atau `--profile PATH`, ditulis sebagai path di luar folder home. Di Windows dengan `HERMES_HOME` tidak diatur, `LOCALAPPDATA` juga demikian, karena folder bawaan alat itu berada di dalam folder yang disebutnya. `.envrc` sebuah proyek atau skrip yang Anda source bisa mengatur variabel ini, jadi periksa sebelum Anda menjalankan Apothem di proyek yang bukan Anda tulis.
+- **Dengan `--project`,** folder yang Anda sebut dan tautan di atasnya diikuti ke mana pun mengarah. Tautan di dalam proyek, pada path yang ditulis instalasi, menghentikannya, bahkan jika mengarah kembali ke dalam proyek atau `--project` menyebut folder home Anda. Berkas yang disimpan alat yang sama di folder home Anda mengikuti ketentuan folder home.
+- **`install --clean`** berhenti sebelum mencadangkan atau membuang apa pun saat `~/.config` mengarah ke luar folder home Anda. Target yang berupa tautan dibuang sebagai tautan, tidak dimasuki.
+- **`~/.apothem` tidak diperiksa.** Folder ini menampung cadangan dan catatan instalasi. Jika Anda menjadikannya tautan, Apothem menulis ke mana pun tautan itu mengarah, dan `apothem backups prune` serta pembersihan otomatis menghapus cadangan lama di sana.
 
-`XDG_CONFIG_HOME` dan `CODEX_HOME` dapat berasal dari `.envrc` sebuah proyek
-atau skrip yang Anda source, tidak hanya dari profil shell Anda. Ketika salah
-satunya menyebutkan folder di luar direktori home Anda, Apothem mengubah berkas
-di sana, karena itulah folder yang disebutkannya.
+## Memverifikasi rilis
 
-Folder milik Apothem sendiri, `~/.apothem`, tidak diperiksa dengan cara ini.
-Folder itu menyimpan cadangan, ledger instalasi, dan berkas kuncinya; ketika
-folder itu adalah tautan, setiap perintah yang menulis di sana mengikutinya ke
-mana pun ia mengarah, dan `apothem backups
-prune` serta retensi cadangan otomatis menghapus set cadangan lama di ujung
-lain tautan itu.
+Setiap GitHub Release membawa [tanda tangan cosign dan asal-usul (provenance) build SLSA level 3](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#release-signing) serta SBOM CycloneDX (`sbom.cdx.json`: paket, setiap paket yang disertakan beserta lisensinya, persyaratan runtime, dan SHA-256 tiap distribusi). Paket npm memiliki pernyataan provenance sendiri.
 
-Operasi pemasangan dan pembaruan mempertahankan target terkelola yang ada
-dengan mencadangkannya sebelum penggantian. Direktori penemuan bersama
-digabungkan anak demi anak sehingga berkas tak terkait yang ditulis operator
-tetap di tempatnya. `--dry-run` melakukan validasi yang sama dan melaporkan
-hasil yang direncanakan tanpa membuat direktori atau berkas.
+Pertama, [impor kunci pemelihara](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#maintainer-signing-key) dan periksa bahwa sidik jarinya `5C8998F9F241720445D3F28B70396FED9C634163`.
 
-Diagnostik profil meredaksi kunci yang menyerupai rahasia dan nilai berbentuk
-token sebelum mencapai keluaran teks polos, keluaran JSON, log, cuplikan
-dokumentasi, atau pengujian. Contoh publik menggunakan identitas dan domain
-placeholder palsu.
+### Dengan satu perintah
 
-## Tautan cepat
+Dari sebuah klon, dengan rilis yang diunduh ke folder kosong:
 
-- [**Postur OpenSSF Scorecard**](/docs/security/openssf-scorecard-target) — bukti per pemeriksaan dan batasan platform yang diketahui
-- [**Lencana OpenSSF Best Practices**](/docs/security/openssf-best-practices) — jawaban atas kriteria passing, dengan bukti dan celah yang tersisa
-- [**Audit webhook**](/docs/security/webhooks-audit) — bukti higiene rahasia webhook
-- [**Proteksi branch**](/docs/security/branch-protection-ruleset) — persyaratan pull request, pemeriksaan status yang diwajibkan, serta pemblokiran force-push dan penghapusan
-- [**Sapuan artefak biner**](/docs/security/binary-artifacts-sweep) — bukti bahwa pohon sumber tidak memuat berkas biner
-- [Kebijakan keamanan](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md) — pelaporan kerentanan & versi yang didukung
-- [Lencana OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/Ahmed-G-Gad/apothem) — skor langsung
+```bash
+gh release download vX.Y.Z --repo ahmed-g-gad/apothem --dir <download-dir>
+bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>
+```
 
-## Melaporkan kerentanan
+Skrip ini memeriksa tanda tangan tag, setiap bundel cosign terhadap commit tag bertanda tangan, `SHA256SUMS`, dan provenance SLSA dari wheel, sdist, `apothem.vsix`, serta SBOM. Periksa dulu [versi cosign](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md#minimum-cosign-version) Anda: versi lama bisa menerima bundel palsu. Di Windows, gunakan `verify-provenance.ps1` dengan `-Tag` dan `-RequireAll`.
 
-Gunakan [Pelaporan Kerentanan Privat](https://github.com/ahmed-g-gad/apothem/security) pada tab Security repositori. Kebijakan lengkap, matriks versi yang didukung, dan lini masa respons ada di [`SECURITY.md`](https://github.com/ahmed-g-gad/apothem/blob/main/SECURITY.md).
+**Hanya `chain OK (4 of 4 layers verified: ...)` yang berarti rilis terverifikasi.** Baris yang diawali `partial check` berarti sebuah alat (`git`, `cosign`, `slsa-verifier`) atau `SHA256SUMS` tidak ada, dan menyebut apa yang dilewati. Dengan `--require-all`, pemeriksaan parsial keluar dengan kode 1; tanpa itu, keluar dengan kode 0.
 
-## Bukti pendukung rilis rantai pasok
+- Selalu berikan `--tag`. Tanpanya, skrip membaca tag dari nama berkas wheel, yang hanya menyatakan rilis mana yang diklaim berkas itu.
+- Pemeriksaan tag memerlukan `gpg` dan jaringan. Dengan `git` terpasang, pemeriksaan gagal saat salah satunya tidak ada. Secara luring, berikan `--git-repo` sebuah klon lokal yang memuat tag itu.
 
-Setiap GitHub Release membawa bukti ini. Berkas yang dicakupnya berbeda untuk
-setiap butir:
+### Secara manual
 
-- **Tanda tangan Sigstore** melalui [`sigstore/cosign-installer`](https://github.com/sigstore/cosign-installer)
-  untuk setiap berkas yang didistribusikan: sdist, wheel, paket VS Code
-  `apothem.vsix`, SBOM `sbom.cdx.json`, tiga arsip platform, dan `SHA256SUMS`.
-  Masing-masing memiliki `<file>.cosign.bundle` sendiri. Berkas provenance
-  `provenance.intoto.jsonl` tidak memiliki bundel cosign; generator SLSA
-  menandatanganinya di dalam amplop DSSE miliknya sendiri.
-- **Provenance build SLSA-3** melalui [`slsa-framework/slsa-github-generator`](https://github.com/slsa-framework/slsa-github-generator)
-  di `provenance.intoto.jsonl` untuk empat berkas: sdist, wheel,
-  `apothem.vsix`, dan `sbom.cdx.json`. Alur kerja rilis juga meminta GitHub
-  menyimpan catatan provenance build-nya sendiri untuk berkas yang sama, sebuah
-  catatan yang terpisah dari berkas ini; langkah itu tidak menjadi gerbang
-  rilis, sehingga sebuah rilis dapat tidak memilikinya. Arsip platform dan
-  `SHA256SUMS` tidak memiliki provenance SLSA; tanda tangan cosign-nya dan tag
-  rilis yang ditandatangani mencakup keduanya.
-- **SBOM CycloneDX** dari wheel dan sdist yang dirilis, ditulis oleh `scripts/release/generate_sbom.py`: paket apothem, setiap paket yang di-vendor di bawah `apothem/_vendor` beserta lisensinya, persyaratan runtime yang dideklarasikan, dan SHA-256 setiap distribusi. SBOM ditandatangani dan dicakup oleh provenance build seperti halnya distribusi
-- **Pernyataan provenance npm** melalui OIDC Trusted Publishing pada `@ahmed-g-gad/apothem`
-- **Tag git bertanda tangan GPG** (kunci EDDSA `70396FED9C634163`)
-
-## Verifikasi rilis
-
-Unduh semua aset sebuah rilis ke direktori kosong, lalu periksa tag rilis,
-tanda tangan, dan provenans build. Ganti `vX.Y.Z` dan `X.Y.Z` dengan rilis
-yang ingin Anda unduh. Impor dulu kunci penandatanganan pemelihara, seperti
-yang ditunjukkan `SECURITY.md`, dan periksa bahwa sidik jarinya adalah
-`5C8998F9F241720445D3F28B70396FED9C634163`.
+Jalankan ini di folder kosong. Ganti `vX.Y.Z` dan `X.Y.Z` dengan rilis yang ingin Anda unduh, dan `<commit>` dengan commit yang dicetak `git rev-parse`.
 
 ```bash
 gh release download vX.Y.Z --repo ahmed-g-gad/apothem
@@ -151,67 +81,28 @@ slsa-verifier verify-artifact \
   apothem-X.Y.Z-py3-none-any.whl apothem-X.Y.Z.tar.gz
 ```
 
-`git verify-tag --raw` mencetak baris `VALIDSIG` yang kolom terakhirnya
-adalah sidik jari kunci pemelihara; tanda tangan dari kunci lain tidak
-dihitung, bahkan dari kunci yang dipercaya keyring Anda. `git cat-file tag` mencetak header objek tag bertanda tangan: header itu harus menunjukkan `type commit` dan `tag vX.Y.Z`. Nama tag lain apa pun berarti seseorang mengarahkan `vX.Y.Z` ke objek tag bertanda tangan yang lebih lama, jadi berhentilah di situ. Masukkan commit yang
-dicetak `git rev-parse` di tempat `<commit>`. `cosign` mencetak `Verified OK`
-dan `slsa-verifier` mencetak `PASSED: SLSA verification passed`. Ulangi
-perintah `cosign` untuk aset lain dengan `<asset>.cosign.bundle`-nya (rilis
-sebelumnya menamai bundel arsip platform dan `SHA256SUMS` sebagai
-`<asset>.sig`). Arsip darwin dan linux adalah byte yang sama dengan dua nama,
-jadi `SHA256SUMS` mencantumkan satu digest dua kali.
+| Perintah | Yang harus Anda lihat |
+|---|---|
+| `git verify-tag --raw` | Baris `VALIDSIG` yang bidang terakhirnya adalah sidik jari di atas. Tanda tangan dari kunci lain tidak dihitung, bahkan yang dipercaya keyring Anda. |
+| `git cat-file tag` | `type commit` dan `tag vX.Y.Z`. Nama tag lain apa pun berarti `vX.Y.Z` diarahkan ke tag bertanda tangan yang lebih lama: berhenti. |
+| `cosign verify-blob` | `Verified OK`. Ulangi untuk tiap berkas dengan `<asset>.cosign.bundle`-nya (`<asset>.sig` untuk arsip dan `SHA256SUMS` pada rilis hingga 1.1). |
+| `slsa-verifier` | `PASSED: SLSA verification passed` |
 
-Pemeriksaan cosign dan SLSA saja tidak menunjukkan bahwa pemelihara merilis
-berkas-berkas ini. Alur kerja rilis menandatangani berkas dari tag apa pun yang
-di-push ke repositori, sehingga tag yang tidak pernah ditandatangani
-pemelihara pun mendapat bundel cosign dan provenans SLSA yang sah. Tanda
-tangan pemelihara pada tag, dan `--certificate-github-workflow-sha` yang
-mengikat setiap bundel ke commit yang dinamai tag bertanda tangan itu, menutup
-celah tersebut.
+**Periksa tag, bukan hanya cosign dan SLSA.** Workflow rilis menandatangani berkas dari tag apa pun yang di-push, sehingga tag yang tidak pernah ditandatangani pemelihara tetap mendapat bundel dan provenance yang valid. Tanda tangan pemelihara pada tag, dan `--certificate-github-workflow-sha`, menutup celah itu.
 
-Dari sebuah klon,
-`bash scripts/release/verify-provenance.sh --tag vX.Y.Z --require-all <download-dir>`
-menjalankan keempat pemeriksaan sekaligus: tanda tangan pemelihara pada tag
-(skrip hanya mengambil tag; `--git-repo` mengarahkannya ke klon lokal sebagai
-gantinya), setiap bundel cosign yang terikat ke commit tag bertanda tangan,
-manifes `SHA256SUMS`, dan provenans SLSA dari wheel, sdist, `apothem.vsix`,
-serta SBOM yang ditandatangani. Skrip memeriksa manifes hanya setelah cosign
-memeriksa tanda tangannya, dan hanya membuka nama arsip milik rilis itu
-sendiri, tidak pernah jalur yang disebut manifes. Skrip melewati pemeriksaan
-yang alatnya (`git`, `cosign`, `slsa-verifier`) atau berkasnya (`SHA256SUMS`)
-tidak ada, dan baris terakhirnya menyebut pemeriksaan yang berjalan dan yang
-dilewati. Pemeriksaan tag menjadi pengecualian begitu `git` ada di `PATH`: pemeriksaan itu gagal, bukan dilewati, saat `gpg` tidak ada atau remote tidak dapat dijangkau, jadi untuk pemeriksaan luring berikan `--git-repo` klon lokal yang memuat tag tersebut. Hanya `chain OK (4 of 4 layers verified: ...)` yang berarti rilis
-terverifikasi; baris yang diawali `partial check` tidak berarti demikian.
-Dengan `--require-all` (`-RequireAll` untuk `verify-provenance.ps1`),
-pemeriksaan sebagian keluar dengan kode 1, dan proses memerlukan `--tag`
-(`-Tag`): tanpanya skrip membaca tag dari nama berkas wheel, yang hanya
-menyatakan rilis mana yang diakui oleh berkas-berkas itu. Tanpa
-`--require-all`, pemeriksaan sebagian keluar dengan kode 0.
+**Eja pemiliknya `Ahmed-G-Gad`.** Pemeriksaan identitas peka huruf besar-kecil, dan pemilik berhuruf kecil membuat kedua alat gagal.
 
-Dua detail menentukan apakah verifikasi bermakna:
+**Gunakan identitas yang persis.** Untuk menerima tag rilis apa pun, jangkarkan pola di kedua ujungnya. Tanpa jangkar, pola itu juga cocok dengan subjek palsu yang sekadar memuat teks tersebut, misalnya workflow di repositori lain:
 
-- **Huruf besar-kecil pemilik.** Pemeriksaan identitas peka huruf besar-kecil,
-  dan sertifikat membawa pemilik sebagaimana dilaporkan GitHub: `Ahmed-G-Gad`.
-  Pemilik dengan huruf kecil gagal di kedua alat.
-- **Identitas persis.** Utamakan `--certificate-identity` dengan subjek lengkap
-  di atas. Untuk menerima tag rilis apa pun, jangkarkan pola di kedua ujungnya:
+```bash
+--certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
+```
 
-  ```bash
-  --certificate-identity-regexp '^https://github\.com/Ahmed-G-Gad/apothem/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$'
-  ```
+Arsip darwin dan linux berisi byte yang sama dengan dua nama, sehingga `SHA256SUMS` mencantumkan satu digest dua kali.
 
-  Pola tanpa jangkar seperti `github.com/Ahmed-G-Gad/apothem` juga cocok
-  dengan subjek palsu yang hanya memuat teks tersebut, misalnya alur kerja di
-  repositori lain pada branch yang dinamai menurut repositori ini.
+### Membangun ulang rilis dan membandingkan
 
-[Runbook siklus rilis](/docs/runbooks/release-cycle) mencatat perintah yang
-sama sebagai pemeriksaan pascarilis pemelihara.
-
-### Bangun ulang rilis dan bandingkan
-
-Wheel dan sdist dapat direproduksi: membangun ulang tag dengan toolchain rilis
-menghasilkan digest SHA-256 yang dipublikasikan. Gunakan Python 3.12 di Linux,
-seperti yang dilakukan rilis:
+Wheel dan sdist bisa direproduksi. Bangun ulang tag dengan Python 3.12 di Linux, seperti yang dilakukan rilis, lalu bandingkan digest-nya dengan berkas yang diterbitkan:
 
 ```bash
 git clone https://github.com/ahmed-g-gad/apothem && cd apothem
@@ -224,7 +115,4 @@ python scripts/release/normalize_sdist.py dist/*.tar.gz
 sha256sum dist/*
 ```
 
-Bandingkan digest tersebut dengan wheel dan sdist yang dipublikasikan. Build
-menggunakan setuptools yang dikunci-hash yang dipatok `pyproject.toml`, dan
-`normalize_sdist.py` menghapus waktu build, pemilik berkas, dan cap waktu
-checkout dari sdist.
+`normalize_sdist.py` membuang waktu build, pemilik berkas, dan stempel waktu checkout dari sdist.

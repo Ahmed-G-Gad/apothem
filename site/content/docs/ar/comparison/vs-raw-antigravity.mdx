@@ -1,41 +1,42 @@
 ---
-title: "\u200FApothem مقابل تهيئة Antigravity اليدوية"
-description: "صيانة السياق العام وملفات إضافة Antigravity CLI يدويًّا، مقابل إدارتها عبر الملف التعريفي المشترك لـ Apothem."
+title: "Apothem مقارنةً بتهيئة Antigravity الخام"
+description: "ما تكتبه يدويًا لتعليمات Antigravity العامة وملفات إضافاته، وما يكتبه Apothem لك، وكيف تنتقل."
 machineTranslated: true
-sourceHash: "84f7e66d51e66adc"
+sourceHash: "0ff6961d062d3138"
 ---
-{/* SPDX-License-Identifier: MIT */}
 
-<bdi>Antigravity</bdi> إطار عمل من الصنف <bdi>I</bdi> لنشر البيان (<bdi>manifest-propagation</bdi>): يكتب <bdi>Apothem</bdi> مرساة السياق العامّة <bdi>`~/.gemini/GEMINI.md`</bdi> ويثبّت إضافة <bdi>Apothem</bdi> تحت <bdi>`~/.gemini/config/plugins/apothem/`</bdi>. وتقارن هذه الصفحة بين صيانة ذلك التخطيط يدويًا وإدارته بواسطة <bdi>Apothem</bdi>.
+يقرأ <bdi>Antigravity</bdi> التعليمات العامة من `~/.gemini/GEMINI.md`، والإضافات من
+`~/.gemini/config/plugins/` ([القواعد](https://antigravity.google/docs/rules)،
+[الإضافات](https://antigravity.google/docs/plugins)). ودعم Apothem له في
+مرحلة المعاينة.
 
-## الحالة
+| ما | يدويًا | باستعمال Apothem |
+| --- | --- | --- |
+| التعليمات | `~/.gemini/GEMINI.md` | كتلة واحدة بين علامتين في ذلك الملف. ويبقى نصك خارج الكتلة |
+| القواعد | ملف لكل قاعدة في إضافة، ولكل منها `trigger` صالح | في إضافة Apothem، `~/.gemini/config/plugins/apothem/`، مع ضبط المُشغِّل |
+| المهارات والأوامر | مجلدات مهارات في إضافة | في إضافة Apothem؛ وتصبح الأوامر مهارات |
+| المساعِدون المفوَّضون | ملفات وكلاء في إضافة | في إضافة Apothem، محوَّلة |
+| الخطّافات | `hooks.json` | لا تُسجَّل. وتُحفَظ السكربتات ملفاتٍ مرجعية |
 
-**مرحلة معاينة.** يستهدف محوّل <bdi>Antigravity</bdi> مرساة السياق <bdi>`GEMINI.md`</bdi> الموثّقة حاليًا وسطح إضافات واجهة سطر أوامر <bdi>Antigravity</bdi>. أما الحزم التي لا تملك سطحًا أصليًا فتبقى مادة دعم تابعة لـ<bdi>Apothem</bdi>.
+التحديث والفحص والإزالة تعمل بالطريقة نفسها لكل أداة: انظر
+[يدويًا أو باستعمال Apothem](/docs/comparison#by-hand-or-with-apothem)، وفيه أيضًا
+متى يكفي أن تكتب الملفات بنفسك.
 
-## مقارنة الجهد
+## ما يبقى لك
 
-| المهمة | التهيئة اليدوية الخام | تديرها <bdi>Apothem</bdi> |
-| ---- | --------------- | --------------- |
-| كتابة القواعد | كتابة كل ملف قاعدة للإضافة يدويًا | كتابتها مرّةً واحدة في المتن المشترك |
-| الحفاظ على المطالبات القابلة لإعادة الاستخدام | نسخ مطالبات الأوامر والمهارات إلى ملفات الإضافة يدويًا | محوَّلة أو منسوخة بوصفها مهارات للإضافة |
-| الحفاظ على مادة دعم الخطّافات | نسخ مراجع الخطّافات يدويًا دون توصيل فعّال | منسوخة ضمن شجرة دعم إضافة <bdi>Apothem</bdi> |
-| إبقاء القواعد متوائمة مع أُطُر العمل الأخرى | يدويّ، لكل أداة | تلقائيًا عند <bdi>`apothem update`</bdi> |
-| تثبيت التهيئة وإزالتها | نسخ الملفات وحذفها يدويًا | <bdi>`apothem install`</bdi> / <bdi>`apothem uninstall`</bdi> |
-| التحقق من صحة التهيئة | فحص يدوي | <bdi>`apothem verify --harness antigravity`</bdi> |
+- `hooks.json`، وخوادم MCP لديك، وإضافاتك الأخرى.
 
-## ما الذي يديره <bdi>Apothem</bdi>
+## الانتقال من إعدادك الحالي
 
-يدير <bdi>Apothem</bdi> ملف السياق العام لـ<bdi>Antigravity</bdi>، وبيانات الإضافة الوصفية، ومهارات الأوامر المحوَّلة، والمهارات القابلة لإعادة الاستخدام، والعوامل المحوَّلة، والقواعد، والقوالب، ومادة دعم الخطّافات. تُحفَظ ملفات الخطّافات بوصفها مادة دعم؛ ولا يسجّل <bdi>Apothem</bdi> أحداث خطّافات <bdi>Antigravity</bdi> الفعّالة حتى يمتلك المحوّل طبقة ترجمة مخطّطية لملف <bdi>`hooks.json`</bdi> الخاص بـ<bdi>Antigravity</bdi>.
+ضع كل قاعدة ينبغي أن تتبعها كل أداة تحت `rules:` في
+[ملفك التعريفي](/docs/how-to/editing-the-profile)، واترك الباقي مكانه. ثم:
 
-## مسار الترحيل
+```bash
+apothem install --harness antigravity
+apothem verify --harness antigravity
+```
 
-1. شغّل <bdi>`apothem profile init`</bdi> لإنشاء الملف التعريفي المشترك إن لم تكن قد فعلت ذلك بعد.
-2. انقل قواعد <bdi>Antigravity</bdi> المكتوبة يدويًا إلى المتن المشترك.
-3. شغّل <bdi>`apothem install --harness antigravity`</bdi> لنشر المتن.
-4. شغّل <bdi>`apothem verify --harness antigravity`</bdi> للتأكّد من وصول التهيئة إلى وجهتها.
-5. استخدم <bdi>`apothem update --harness antigravity`</bdi> مع كل تغيير لاحق.
+شغِّل `apothem update --harness antigravity` بعد أن تغيّر الملف التعريفي أو تحدِّث
+Apothem.
 
-## اقرأ تاليًا
-
-- [مرجع محوّل <bdi>Antigravity</bdi>](/docs/harnesses/antigravity)
-- [نظرة عامة على المقارنة](/docs/comparison)
+تجد في [صفحة Antigravity](/docs/harnesses/antigravity) كل ملف وكل قيد وكل مشكلة معروفة.
